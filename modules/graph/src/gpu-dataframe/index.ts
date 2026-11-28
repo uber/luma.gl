@@ -4,6 +4,7 @@
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuDF.
 
 export {GPUDataFrame} from './gpu-data-frame';
+export {CompiledGPUDataFrameUnionAll} from './gpu-union-all';
 export type {
   GPUDataFrameColumn,
   GPUDataFrameDictionaries,

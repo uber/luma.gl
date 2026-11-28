@@ -167,6 +167,30 @@ the branch. Numeric column branches must have the same scalar format. An omitted
   in source order. Per-batch join row IDs and validity remain aligned with the final page.
   Qualify the ON operands when the join sides cannot be determined from their field names.
 
+## Compound queries
+
+`UNION ALL` combines row-returning SELECT branches, including projections, filters,
+and unique-right joins. Fields align by SELECT position and take their names from the
+first branch. Corresponding GPU formats and dictionary codebooks must match. If
+any branch is nullable, the combined column is nullable.
+
+```sql
+SELECT id, score FROM current_rows WHERE score > :minimum
+UNION ALL
+SELECT archive_id, archived_score FROM archived_rows
+ORDER BY score DESC, 1 ASC
+LIMIT 100 OFFSET 20
+```
+
+Duplicates are preserved. The trailing ORDER BY, LIMIT, and OFFSET apply to the
+combined result. Without ORDER BY, branches retain their input order. ORDER BY accepts
+output names and one-based positions and preserves branch and row order across ties.
+
+The `CompiledGPUDataFrameUnionAll` result keeps the branch batches on the GPU. Read
+`globalRowIndices` and `globalSelectedCount` for ordered results, or use
+`rowIndices` and `selectedCounts` in source order. Aggregate and grouped UNION ALL
+branches are outside the current GPU route.
+
 SQL keywords and registered table names are case-insensitive. Column names must match the
 dataframe schema exactly, even when unquoted. Double-quote reserved names such as `"limit"`
 and `"order"`. A quoted identifier such as `"fare.total"` names a single field. In

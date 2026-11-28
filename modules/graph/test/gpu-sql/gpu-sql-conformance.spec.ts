@@ -12,6 +12,7 @@ import {
   CompiledGPUDataFrameGlobalSort,
   CompiledGPUDataFrameGroupedAggregation,
   CompiledGPUDataFrameJoin,
+  CompiledGPUDataFrameUnionAll,
   GPUDataFrame
 } from '@luma.gl/graph/gpu-dataframe';
 import {GPUSQLContext} from '@luma.gl/graph/gpu-sql';
@@ -1250,6 +1251,82 @@ test('duplicate signed escape keys invalidate the unique-right contract across b
   expect(result.numRows).toBe(0);
 });
 
+test.each([
+  {
+    suffix: 'ORDER BY 2 DESC NULLS LAST, id ASC LIMIT 4 OFFSET 1',
+    identifiers: [2, 3, 5, 6],
+    scores: [8, 5, 5, null]
+  },
+  {suffix: 'LIMIT 3 OFFSET 2', identifiers: [4, 5, 6], scores: [9, 5, null]}
+])('UNION ALL applies compound $suffix across nullable branches', async ({
+  suffix,
+  identifiers,
+  scores
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const first = arrow.tableFromArrays({
+    id: Uint32Array.of(1, 2, 3),
+    score: Float32Array.of(0, 8, 5)
+  });
+  const second = makeSamples([4, 5, 6], [9, 5, null]);
+  const sql = `SELECT id, score FROM samples WHERE id >= :minimum UNION ALL SELECT id AS account, score AS payload FROM payloads ${suffix}`;
+  const reference = queryArrowSQL(
+    sql,
+    new Map([
+      ['samples', makeSamples([1, 2, 3], [null, 8, 5])],
+      ['payloads', second]
+    ]),
+    {parameters: {minimum: 2}}
+  );
+  const result = await executeGPUQuery(device, first, sql, {minimum: 2}, second);
+  expect(result.schema.fields.map(field => field.name)).toEqual(['id', 'score']);
+  expect(Array.from(result.getChild('id') ?? [])).toEqual(identifiers);
+  expect(Array.from(result.getChild('score') ?? [])).toEqual(scores);
+  expect(Array.from(result.getChild('id') ?? [])).toEqual(
+    Array.from(reference.getChild('id') ?? [])
+  );
+  expect(Array.from(result.getChild('score') ?? [])).toEqual(
+    Array.from(reference.getChild('score') ?? [])
+  );
+});
+
+test('UNION ALL preserves branch order, duplicates, and computed outputs', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const result = await executeGPUQuery(
+    device,
+    samples,
+    'SELECT id, score + 1 AS value FROM samples WHERE id = 2 UNION ALL SELECT id, score + 1 AS other FROM samples WHERE id = 2'
+  );
+  expect(Array.from(result.getChild('id') ?? [])).toEqual([2, 2]);
+  expect(Array.from(result.getChild('value') ?? [])).toEqual([-1.5, -1.5]);
+});
+
+test('UNION ALL composes a join with a source branch and retains join selection', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const right = makeSamples([2, 4, 5], [6, 3, null]);
+  const sql =
+    'SELECT l.id AS id, r.score AS score FROM samples l INNER JOIN payloads r ON l.id = r.id UNION ALL SELECT id, score FROM samples WHERE id = 1 ORDER BY id';
+  const result = await executeGPUQuery(device, samples, sql, undefined, right);
+  expect(Array.from(result.getChild('id') ?? [])).toEqual([1, 2, 4, 5]);
+  expect(Array.from(result.getChild('score') ?? [])).toEqual([null, 6, 3, null]);
+});
+
+test('UNION ALL accepts a schema-only branch without discarding remaining batches', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const result = await executeGPUQuery(
+    device,
+    new arrow.Table(samples.schema),
+    'SELECT id FROM samples UNION ALL SELECT id AS other FROM payloads LIMIT 2',
+    undefined,
+    samples
+  );
+  expect(Array.from(result.getChild('id') ?? [])).toEqual([1, 2]);
+});
+
 /** Builds a native Arrow table with stable input types and nullable scores. */
 function makeSamples(identifiers: number[], scores: (number | null)[]): arrow.Table {
   return arrow.tableFromArrays({
@@ -1290,7 +1367,8 @@ async function executeGPUQuery(
       const selection =
         result instanceof CompiledGPUDataFrameGlobalSort ||
         ((result instanceof CompiledGPUDataFrameGroupedAggregation ||
-          result instanceof CompiledGPUDataFrameJoin) &&
+          result instanceof CompiledGPUDataFrameJoin ||
+          result instanceof CompiledGPUDataFrameUnionAll) &&
           result.globalRowIndices)
           ? {
               globalRowIndices: result.globalRowIndices,
