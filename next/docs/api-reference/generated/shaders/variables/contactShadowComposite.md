@@ -2,7 +2,7 @@
 
 > `const` **contactShadowComposite**: `object`
 
-Defined in: [modules/lighting/contact-shadow/contact-shadow.ts:292](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/lighting/contact-shadow/contact-shadow.ts#L292)
+Defined in: [modules/lighting/contact-shadow/contact-shadow.ts:290](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/lighting/contact-shadow/contact-shadow.ts#L290)
 
 ## Type Declaration[​](#type-declaration "Direct link to Type Declaration")
 
@@ -21,10 +21,6 @@ Defined in: [modules/lighting/contact-shadow/contact-shadow.ts:292](https://gith
 ### name[​](#name "Direct link to name")
 
 > `readonly` **name**: `"contactShadowComposite"` = `'contactShadowComposite'`
-
-### passes[​](#passes "Direct link to passes")
-
-> `readonly` **passes**: \[{ `sampler`: `true`; }]
 
 ### props[​](#props "Direct link to props")
 

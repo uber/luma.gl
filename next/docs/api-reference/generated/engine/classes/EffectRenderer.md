@@ -1,14 +1,10 @@
 # Class: EffectRenderer\<Options>
 
-Defined in: [modules/engine/src/passes/effect-renderer.ts:300](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L300)
+Defined in: [modules/engine/src/passes/effect-renderer.ts:314](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L314)
 
 Runs a chain of reusable fullscreen effects for a single device.
 
 Resize to the desired output size before rendering. Supply scene textures and per-frame uniforms to the render call. Reset history when the camera cuts or scene changes invalidate temporal data, and destroy the renderer when the chain is no longer needed.
-
-## Extends[​](#extends "Direct link to Extends")
-
-* [`ShaderPassRenderer`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderPassRenderer.md)
 
 ## Type Parameters[​](#type-parameters "Direct link to Type Parameters")
 
@@ -22,7 +18,7 @@ Resize to the desired output size before rendering. Supply scene textures and pe
 
 > **new EffectRenderer**<`Options`>(`device`, `__namedParameters`): `EffectRenderer`<`Options`>
 
-Defined in: [modules/engine/src/passes/effect-renderer.ts:303](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L303)
+Defined in: [modules/engine/src/passes/effect-renderer.ts:317](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L317)
 
 #### Parameters[​](#parameters "Direct link to Parameters")
 
@@ -38,69 +34,27 @@ Defined in: [modules/engine/src/passes/effect-renderer.ts:303](https://github.co
 
 `EffectRenderer`<`Options`>
 
-#### Overrides[​](#overrides "Direct link to Overrides")
-
-[`ShaderPassRenderer`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderPassRenderer.md).[`constructor`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderPassRenderer.md#constructor)
-
 ## Properties[​](#properties "Direct link to Properties")
 
 ### device[​](#device-1 "Direct link to device")
 
-> **device**: `Device`
+> `readonly` **device**: `Device`
 
-Defined in: [modules/engine/src/passes/shader-pass-renderer.ts:104](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/shader-pass-renderer.ts#L104)
+Defined in: [modules/engine/src/passes/effect-renderer.ts:315](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L315)
 
-#### Inherited from[​](#inherited-from "Direct link to Inherited from")
-
-[`ShaderPassRenderer`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderPassRenderer.md).[`device`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderPassRenderer.md#device)
-
-***
-
-### passRenderers[​](#passrenderers "Direct link to passRenderers")
-
-> **passRenderers**: `PassRenderer`\[]
-
-Defined in: [modules/engine/src/passes/shader-pass-renderer.ts:106](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/shader-pass-renderer.ts#L106)
-
-#### Inherited from[​](#inherited-from-1 "Direct link to Inherited from")
-
-[`ShaderPassRenderer`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderPassRenderer.md).[`passRenderers`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderPassRenderer.md#passrenderers)
-
-***
+## Accessors[​](#accessors "Direct link to Accessors")
 
 ### shaderInputs[​](#shaderinputs "Direct link to shaderInputs")
 
-> **shaderInputs**: [`ShaderInputs`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderInputs.md)
+#### Get Signature[​](#get-signature "Direct link to Get Signature")
 
-Defined in: [modules/engine/src/passes/shader-pass-renderer.ts:105](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/shader-pass-renderer.ts#L105)
+> **get** **shaderInputs**(): [`ShaderInputs`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderInputs.md)
 
-#### Inherited from[​](#inherited-from-2 "Direct link to Inherited from")
+Defined in: [modules/engine/src/passes/effect-renderer.ts:344](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L344)
 
-[`ShaderPassRenderer`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderPassRenderer.md).[`shaderInputs`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderPassRenderer.md#shaderinputs)
+##### Returns[​](#returns-1 "Direct link to Returns")
 
-***
-
-### swapFramebuffers[​](#swapframebuffers "Direct link to swapFramebuffers")
-
-> **swapFramebuffers**: [`SwapFramebuffers`](https://luma.gl/next/docs/api-reference/generated/engine/classes/SwapFramebuffers.md)
-
-Defined in: [modules/engine/src/passes/shader-pass-renderer.ts:107](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/shader-pass-renderer.ts#L107)
-
-#### Inherited from[​](#inherited-from-3 "Direct link to Inherited from")
-
-[`ShaderPassRenderer`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderPassRenderer.md).[`swapFramebuffers`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderPassRenderer.md#swapframebuffers)
-
-***
-
-### textureModel[​](#texturemodel "Direct link to textureModel")
-
-> **textureModel**: [`BackgroundTextureModel`](https://luma.gl/next/docs/api-reference/generated/engine/classes/BackgroundTextureModel.md)
-
-Defined in: [modules/engine/src/passes/shader-pass-renderer.ts:108](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/shader-pass-renderer.ts#L108)
-
-#### Inherited from[​](#inherited-from-4 "Direct link to Inherited from")
-
-[`ShaderPassRenderer`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderPassRenderer.md).[`textureModel`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderPassRenderer.md#texturemodel)
+[`ShaderInputs`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderInputs.md)
 
 ## Methods[​](#methods "Direct link to Methods")
 
@@ -108,17 +62,11 @@ Defined in: [modules/engine/src/passes/shader-pass-renderer.ts:108](https://gith
 
 > **destroy**(): `void`
 
-Defined in: [modules/engine/src/passes/shader-pass-renderer.ts:141](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/shader-pass-renderer.ts#L141)
+Defined in: [modules/engine/src/passes/effect-renderer.ts:325](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L325)
 
-Destroys resources created by this ShaderPassRenderer
-
-#### Returns[​](#returns-1 "Direct link to Returns")
+#### Returns[​](#returns-2 "Direct link to Returns")
 
 `void`
-
-#### Inherited from[​](#inherited-from-5 "Direct link to Inherited from")
-
-[`ShaderPassRenderer`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderPassRenderer.md).[`destroy`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderPassRenderer.md#destroy)
 
 ***
 
@@ -126,9 +74,7 @@ Destroys resources created by this ShaderPassRenderer
 
 > **encodeToScreen**(`commandEncoder`, `options`): `boolean`
 
-Defined in: [modules/engine/src/passes/shader-pass-renderer.ts:173](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/shader-pass-renderer.ts#L173)
-
-Records the shader-pass chain and presentation into a caller-owned command encoder. The encoder must belong to this renderer's device and have no active pass. This method does not finish or submit the encoder.
+Defined in: [modules/engine/src/passes/effect-renderer.ts:360](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L360)
 
 #### Parameters[​](#parameters-1 "Direct link to Parameters")
 
@@ -138,15 +84,11 @@ Records the shader-pass chain and presentation into a caller-owned command encod
 
 ##### options[​](#options-1 "Direct link to options")
 
-[`ShaderPassRendererRenderOptions`](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ShaderPassRendererRenderOptions.md)
+`EffectFrameInputs`
 
-#### Returns[​](#returns-2 "Direct link to Returns")
+#### Returns[​](#returns-3 "Direct link to Returns")
 
 `boolean`
-
-#### Inherited from[​](#inherited-from-6 "Direct link to Inherited from")
-
-[`ShaderPassRenderer`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderPassRenderer.md).[`encodeToScreen`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderPassRenderer.md#encodetoscreen)
 
 ***
 
@@ -154,9 +96,7 @@ Records the shader-pass chain and presentation into a caller-owned command encod
 
 > **encodeToTexture**(`commandEncoder`, `options`): `Texture` | `null`
 
-Defined in: [modules/engine/src/passes/shader-pass-renderer.ts:223](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/shader-pass-renderer.ts#L223)
-
-Records the shader-pass chain into a caller-owned command encoder. The encoder must belong to this renderer's device and have no active pass. This method does not finish or submit the encoder.
+Defined in: [modules/engine/src/passes/effect-renderer.ts:356](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L356)
 
 #### Parameters[​](#parameters-2 "Direct link to Parameters")
 
@@ -166,15 +106,11 @@ Records the shader-pass chain into a caller-owned command encoder. The encoder m
 
 ##### options[​](#options-2 "Direct link to options")
 
-[`ShaderPassRendererRenderOptions`](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ShaderPassRendererRenderOptions.md)
+`EffectFrameInputs`
 
-#### Returns[​](#returns-3 "Direct link to Returns")
+#### Returns[​](#returns-4 "Direct link to Returns")
 
 `Texture` | `null`
-
-#### Inherited from[​](#inherited-from-7 "Direct link to Inherited from")
-
-[`ShaderPassRenderer`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderPassRenderer.md).[`encodeToTexture`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderPassRenderer.md#encodetotexture)
 
 ***
 
@@ -184,7 +120,7 @@ Records the shader-pass chain into a caller-owned command encoder. The encoder m
 
 > **render**(`options`): `Texture` | `null`
 
-Defined in: [modules/engine/src/passes/effect-renderer.ts:311](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L311)
+Defined in: [modules/engine/src/passes/effect-renderer.ts:365](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L365)
 
 Records a frame and returns a borrowed texture, or whether presentation was recorded.
 
@@ -192,9 +128,9 @@ Records a frame and returns a borrowed texture, or whether presentation was reco
 
 ###### options[​](#options-3 "Direct link to options")
 
-[`ShaderPassRendererRenderOptions`](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ShaderPassRendererRenderOptions.md) & `object` & `object`
+[`EffectRenderOptions`](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/EffectRenderOptions.md) & `object`
 
-##### Returns[​](#returns-4 "Direct link to Returns")
+##### Returns[​](#returns-5 "Direct link to Returns")
 
 `Texture` | `null`
 
@@ -202,7 +138,7 @@ Records a frame and returns a borrowed texture, or whether presentation was reco
 
 > **render**(`options`): `boolean`
 
-Defined in: [modules/engine/src/passes/effect-renderer.ts:312](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L312)
+Defined in: [modules/engine/src/passes/effect-renderer.ts:366](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L366)
 
 Records a frame and returns a borrowed texture, or whether presentation was recorded.
 
@@ -210,9 +146,9 @@ Records a frame and returns a borrowed texture, or whether presentation was reco
 
 ###### options[​](#options-4 "Direct link to options")
 
-[`ShaderPassRendererRenderOptions`](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ShaderPassRendererRenderOptions.md) & `object` & `object`
+[`EffectRenderOptions`](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/EffectRenderOptions.md) & `object`
 
-##### Returns[​](#returns-5 "Direct link to Returns")
+##### Returns[​](#returns-6 "Direct link to Returns")
 
 `boolean`
 
@@ -220,7 +156,7 @@ Records a frame and returns a borrowed texture, or whether presentation was reco
 
 > **render**(`options`): `boolean` | `Texture` | `null`
 
-Defined in: [modules/engine/src/passes/effect-renderer.ts:313](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L313)
+Defined in: [modules/engine/src/passes/effect-renderer.ts:367](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L367)
 
 Records a frame and returns a borrowed texture, or whether presentation was recorded.
 
@@ -230,7 +166,7 @@ Records a frame and returns a borrowed texture, or whether presentation was reco
 
 [`EffectRenderOptions`](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/EffectRenderOptions.md)
 
-##### Returns[​](#returns-6 "Direct link to Returns")
+##### Returns[​](#returns-7 "Direct link to Returns")
 
 `boolean` | `Texture` | `null`
 
@@ -240,21 +176,17 @@ Records a frame and returns a borrowed texture, or whether presentation was reco
 
 > **renderToScreen**(`options`): `boolean`
 
-Defined in: [modules/engine/src/passes/shader-pass-renderer.ts:164](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/shader-pass-renderer.ts#L164)
+Defined in: [modules/engine/src/passes/effect-renderer.ts:352](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L352)
 
 #### Parameters[​](#parameters-6 "Direct link to Parameters")
 
 ##### options[​](#options-6 "Direct link to options")
 
-[`ShaderPassRendererRenderOptions`](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ShaderPassRendererRenderOptions.md)
+`EffectFrameInputs`
 
-#### Returns[​](#returns-7 "Direct link to Returns")
+#### Returns[​](#returns-8 "Direct link to Returns")
 
 `boolean`
-
-#### Inherited from[​](#inherited-from-8 "Direct link to Inherited from")
-
-[`ShaderPassRenderer`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderPassRenderer.md).[`renderToScreen`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderPassRenderer.md#rendertoscreen)
 
 ***
 
@@ -262,25 +194,17 @@ Defined in: [modules/engine/src/passes/shader-pass-renderer.ts:164](https://gith
 
 > **renderToTexture**(`options`): `Texture` | `null`
 
-Defined in: [modules/engine/src/passes/shader-pass-renderer.ts:214](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/shader-pass-renderer.ts#L214)
-
-Runs the shaderPasses in sequence on the sourceTexture and returns a texture with the results.
+Defined in: [modules/engine/src/passes/effect-renderer.ts:348](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L348)
 
 #### Parameters[​](#parameters-7 "Direct link to Parameters")
 
 ##### options[​](#options-7 "Direct link to options")
 
-[`ShaderPassRendererRenderOptions`](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ShaderPassRendererRenderOptions.md)
+`EffectFrameInputs`
 
-#### Returns[​](#returns-8 "Direct link to Returns")
+#### Returns[​](#returns-9 "Direct link to Returns")
 
 `Texture` | `null`
-
-null if the the sourceTexture has not yet been loaded
-
-#### Inherited from[​](#inherited-from-9 "Direct link to Inherited from")
-
-[`ShaderPassRenderer`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderPassRenderer.md).[`renderToTexture`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderPassRenderer.md#rendertotexture)
 
 ***
 
@@ -288,17 +212,11 @@ null if the the sourceTexture has not yet been loaded
 
 > **resetHistory**(): `void`
 
-Defined in: [modules/engine/src/passes/shader-pass-renderer.ts:158](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/shader-pass-renderer.ts#L158)
+Defined in: [modules/engine/src/passes/effect-renderer.ts:333](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L333)
 
-Invalidates persistent composite-pass targets without destroying their allocations.
-
-#### Returns[​](#returns-9 "Direct link to Returns")
+#### Returns[​](#returns-10 "Direct link to Returns")
 
 `void`
-
-#### Inherited from[​](#inherited-from-10 "Direct link to Inherited from")
-
-[`ShaderPassRenderer`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderPassRenderer.md).[`resetHistory`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderPassRenderer.md#resethistory)
 
 ***
 
@@ -306,7 +224,7 @@ Invalidates persistent composite-pass targets without destroying their allocatio
 
 > **resize**(`size?`): `void`
 
-Defined in: [modules/engine/src/passes/shader-pass-renderer.ts:149](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/shader-pass-renderer.ts#L149)
+Defined in: [modules/engine/src/passes/effect-renderer.ts:329](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L329)
 
 #### Parameters[​](#parameters-8 "Direct link to Parameters")
 
@@ -314,10 +232,26 @@ Defined in: [modules/engine/src/passes/shader-pass-renderer.ts:149](https://gith
 
 \[`number`, `number`]
 
-#### Returns[​](#returns-10 "Direct link to Returns")
+#### Returns[​](#returns-11 "Direct link to Returns")
 
 `void`
 
-#### Inherited from[​](#inherited-from-11 "Direct link to Inherited from")
+***
 
-[`ShaderPassRenderer`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderPassRenderer.md).[`resize`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderPassRenderer.md#resize)
+### setColorSampler()[​](#setcolorsampler "Direct link to setColorSampler()")
+
+> **setColorSampler**(`sampler`): `void`
+
+Defined in: [modules/engine/src/passes/effect-renderer.ts:338](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L338)
+
+Uses a borrowed sampler for both color-chain textures. Set again after resizing.
+
+#### Parameters[​](#parameters-9 "Direct link to Parameters")
+
+##### sampler[​](#sampler "Direct link to sampler")
+
+`Sampler`
+
+#### Returns[​](#returns-12 "Direct link to Returns")
+
+`void`

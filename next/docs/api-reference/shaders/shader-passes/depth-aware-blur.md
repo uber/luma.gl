@@ -1,6 +1,6 @@
 # Depth-Aware Blur
 
-Smooth noisy screen-space results without bleeding across foreground/background boundaries. `depthAwareBlurCompositeShaderPass` combines Gaussian spatial weights with scene-depth similarity in two separable bilateral-filter passes.
+Smooth noisy screen-space results without bleeding across foreground/background boundaries. `depthAwareBlurEffect` combines Gaussian spatial weights with scene-depth similarity in two separable bilateral-filter passes.
 
 ### Advanced Effects: Visualization City
 
@@ -24,26 +24,26 @@ Scroll page · Ctrl/⌘ + scroll to interact
 
 ## At a Glance[​](#at-a-glance "Direct link to At a Glance")
 
-| Property             | Value                                                    |
-| -------------------- | -------------------------------------------------------- |
-| Exports              | `depthAwareBlur` and `depthAwareBlurCompositeShaderPass` |
-| Backend              | WebGPU                                                   |
-| Render passes        | Two separable bilateral-filter passes                    |
-| Required binding     | `depthTexture`                                           |
-| Intermediate storage | One renderer-owned scratch texture                       |
+| Property             | Value                                       |
+| -------------------- | ------------------------------------------- |
+| Exports              | `depthAwareBlur` and `depthAwareBlurEffect` |
+| Backend              | WebGPU                                      |
+| Render passes        | Two separable bilateral-filter passes       |
+| Required binding     | `depthTexture`                              |
+| Intermediate storage | One renderer-owned scratch texture          |
 
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {ShaderPassRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine';
 
-import {depthAwareBlurCompositeShaderPass} from '@luma.gl/engine/effects';
+import {depthAwareBlurEffect} from '@luma.gl/engine/effects';
 
 
 
-const renderer = new ShaderPassRenderer(device, {
+const renderer = new EffectRenderer(device, {
 
-  shaderPasses: [depthAwareBlurCompositeShaderPass]
+  effects: [depthAwareBlurEffect]
 
 });
 

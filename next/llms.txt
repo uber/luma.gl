@@ -241,7 +241,7 @@ luma.gl applications must provide the shader source code that will ultimately
 - [Rendering Techniques and Tradeoffs](https://luma.gl/next/docs/api-guide/shaders/rendering-techniques.md): luma.gl deliberately provides several approaches to similar visual problems. A cheap effect,
 - [Shader Assembly](https://luma.gl/next/docs/api-guide/shaders/shader-assembly.md): A core luma.gl principle is that applications remain in full control of their
 - [Shader Injection](https://luma.gl/next/docs/api-guide/shaders/shader-injection.md): Shader injection lets an application keep control of its shader source while optional
-- [Shader Passes](https://luma.gl/next/docs/api-guide/shaders/shader-passes.md): A shader pass is a shader module that can run as a fullscreen texture-processing
+- [Shader Passes](https://luma.gl/next/docs/api-guide/shaders/shader-passes.md): A fullscreen shader pass transforms a texture. In @luma.gl/engine, an
 - [Transparency](https://luma.gl/next/docs/api-guide/shaders/transparency.md): Transparency has two independent concerns: how each surface is shaded and how overlapping
 - [Writing Portable Shaders](https://luma.gl/next/docs/api-guide/shaders/writing-portable-shaders.md): luma.gl does not transpile an application shader from WGSL to GLSL or from GLSL
 
@@ -423,7 +423,7 @@ Render models with geometry and shader inputs, manage redraw and interaction, an
 - [loadImageBitmap](https://luma.gl/next/docs/api-reference/engine/load-image-bitmap.md): A simple small utility to load images from URLs. The loaded ImageBitmaps can be used to create textures.
 - [Model](https://luma.gl/next/docs/api-reference/engine/model.md): Model is the main engine-level rendering class in luma.gl.
 - [OrbitControls](https://luma.gl/next/docs/api-reference/engine/orbit-controls.md): OrbitControls adds pointer-driven orbiting, optional two-finger camera roll, wheel and pinch zoom, optional panning, automatic orbiting, and configurable camera bounds to an HTML canvas. The controls maintain a camera position and up direction around a target without depending on a specific renderer, scene graph, or GPU backend.
-- [ShaderPassRenderer](https://luma.gl/next/docs/api-reference/engine/passes/shader-pass-renderer.md): ShaderPassRenderer applies one or more ShaderPass or CompositeShaderPass definitions to a source texture and either renders the result back to a texture or draws it to the screen.
+- [EffectRenderer](https://luma.gl/next/docs/api-reference/engine/passes/effect-renderer.md): EffectRenderer runs fullscreen effects from @luma.gl/engine. It allocates each
 - [PhysicsController](https://luma.gl/next/docs/api-reference/engine/physics-controller.md): Application-facing GPU physics for an existing engine scenegraph. Import from
 - [PickingManager](https://luma.gl/next/docs/api-reference/engine/picking-manager.md): PickingManager manages an offscreen picking framebuffer and the shader-input updates needed for luma.gl's engine picking modules.
 - [GroupNode](https://luma.gl/next/docs/api-reference/engine/scenegraph/group-node.md): GroupNode extends ScenegraphNode with child-node management and traversal helpers.
@@ -818,7 +818,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Class: DirectionalLightModel](https://luma.gl/next/docs/api-reference/generated/engine/classes/DirectionalLightModel.md): Defined in22
 - [Class: DynamicBuffer](https://luma.gl/next/docs/api-reference/generated/engine/classes/DynamicBuffer.md): Defined in45
 - [Class: DynamicTexture](https://luma.gl/next/docs/api-reference/generated/engine/classes/DynamicTexture.md): Defined in37
-- [Class: EffectRenderer<Options>](https://luma.gl/next/docs/api-reference/generated/engine/classes/EffectRenderer.md): Defined in300
+- [Class: EffectRenderer<Options>](https://luma.gl/next/docs/api-reference/generated/engine/classes/EffectRenderer.md): Defined in314
 - [Class: Geometry](https://luma.gl/next/docs/api-reference/generated/engine/classes/Geometry.md): Defined in20
 - [Class: GeometryNode](https://luma.gl/next/docs/api-reference/generated/engine/classes/GeometryNode.md): Defined in12
 - [Class: GPUGeometry](https://luma.gl/next/docs/api-reference/generated/engine/classes/GPUGeometry.md): Defined in39
@@ -848,7 +848,6 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Class: ScenegraphNode](https://luma.gl/next/docs/api-reference/generated/engine/classes/ScenegraphNode.md): Defined in31
 - [Class: SceneMetadata](https://luma.gl/next/docs/api-reference/generated/engine/classes/SceneMetadata.md): Defined in6
 - [Class: ShaderInputs<ShaderPropsT>](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderInputs.md): Defined in42
-- [Class: ShaderPassRenderer](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderPassRenderer.md): Defined in103
 - [Class: SkinController](https://luma.gl/next/docs/api-reference/generated/engine/classes/SkinController.md): Defined in33
 - [Class: SphereGeometry](https://luma.gl/next/docs/api-reference/generated/engine/classes/SphereGeometry.md): Defined in71
 - [Class: SpotLightModel](https://luma.gl/next/docs/api-reference/generated/engine/classes/SpotLightModel.md): Defined in22
@@ -958,9 +957,11 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Type Alias: DynamicBufferRange](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/DynamicBufferRange.md): DynamicBufferRange = object
 - [Type Alias: DynamicTextureProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/DynamicTextureProps.md): DynamicTextureProps = Omit\ & TextureDataAsyncProps & object
 - [Type Alias: EffectDefinition<TargetName>](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/EffectDefinition.md): EffectDefinition\ = object
-- [Type Alias: EffectPass<TargetName>](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/EffectPass.md): EffectPass\ = CompositeShaderPass\\["steps"\]\[number\] & object \| Omit\\["steps"\]\[number\], "shaderPass"\> & object
-- [Type Alias: EffectRendererProps<Options>](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/EffectRendererProps.md): EffectRendererProps\ = Omit\ & object
-- [Type Alias: EffectRenderOptions](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/EffectRenderOptions.md): EffectRenderOptions = ShaderPassRendererRenderOptions & object
+- [Type Alias: EffectInputSource<TargetNameT>](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/EffectInputSource.md): EffectInputSource\ = "original" \| "previous" \| TargetNameT
+- [Type Alias: EffectPass<TargetName>](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/EffectPass.md): EffectPass\ = FullscreenEffectPlan\\["steps"\]\[number\] & object \| Omit\\["steps"\]\[number\], "shaderPass"\> & object
+- [Type Alias: EffectRendererProps<Options>](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/EffectRendererProps.md): EffectRendererProps\ = object
+- [Type Alias: EffectRenderOptions](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/EffectRenderOptions.md): EffectRenderOptions = object
+- [Type Alias: EffectResource](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/EffectResource.md): EffectResource = object
 - [Type Alias: GeometryAttribute](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/GeometryAttribute.md): GeometryAttribute = object
 - [Type Alias: GeometryAttributeInput](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/GeometryAttributeInput.md): GeometryAttributeInput = GeometryAttribute \| TypedArray
 - [Type Alias: GeometryNodeProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/GeometryNodeProps.md): GeometryNodeProps = ScenegraphNodeProps & object
@@ -1047,10 +1048,6 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Type Alias: ScenegraphTransformFrame](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphTransformFrame.md): ScenegraphTransformFrame = object
 - [Type Alias: ShaderInputBinding](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ShaderInputBinding.md): ShaderInputBinding = Binding \| TextureBindingSource
 - [Type Alias: ShaderInputsProps<ShaderPropsT>](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ShaderInputsProps.md): ShaderInputsProps\ = Partial\ }\> & object`
-- [Type Alias: ShaderPassBinding](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ShaderPassBinding.md): ShaderPassBinding = Binding \| TextureBindingSource
-- [Type Alias: ShaderPassRendererProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ShaderPassRendererProps.md): ShaderPassRendererProps = object
-- [Type Alias: ShaderPassRendererRenderOptions](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ShaderPassRendererRenderOptions.md): ShaderPassRendererRenderOptions = object
-- [Type Alias: ShaderPassSourceTexture](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ShaderPassSourceTexture.md): ShaderPassSourceTexture = DynamicTexture \| Texture
 - [Type Alias: SkinBinding](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/SkinBinding.md): SkinBinding = object
 - [Type Alias: SkinControllerProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/SkinControllerProps.md): SkinControllerProps = object
 - [Type Alias: SkinJointMatricesProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/SkinJointMatricesProps.md): SkinJointMatricesProps = object
@@ -1131,9 +1128,6 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Type Alias: CloudUniforms](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/CloudUniforms.md): CloudUniforms = object
 - [Type Alias: ColorsProps](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ColorsProps.md): ColorsProps = object
 - [Type Alias: ColorsUniforms](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ColorsUniforms.md): ColorsUniforms = object
-- [Type Alias: CompositeShaderPass<TargetNameT>](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/CompositeShaderPass.md): CompositeShaderPass\ = object
-- [Type Alias: CompositeShaderPassComputeOptimization<TargetNameT>](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/CompositeShaderPassComputeOptimization.md): CompositeShaderPassComputeOptimization\ = object
-- [Type Alias: CompositeShaderPassStep<TargetNameT>](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/CompositeShaderPassStep.md): CompositeShaderPassStep\ = object
 - [Type Alias: ContactBlurUniforms](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ContactBlurUniforms.md): ContactBlurUniforms = object
 - [Type Alias: ContactShadowBindings<TextureT>](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ContactShadowBindings.md): ContactShadowBindings\ = object
 - [Type Alias: ContactShadowProps<TextureT>](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ContactShadowProps.md): ContactShadowProps\ = Partial\ & object
@@ -1205,13 +1199,9 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Type Alias: ShaderModuleUniformLayoutStage](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ShaderModuleUniformLayoutStage.md): ShaderModuleUniformLayoutStage = "vertex" \| "fragment" \| "wgsl"
 - [Type Alias: ShaderModuleUniformLayoutValidationResult](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ShaderModuleUniformLayoutValidationResult.md): ShaderModuleUniformLayoutValidationResult = object
 - [Type Alias: ShaderModuleUniformValue](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ShaderModuleUniformValue.md): ShaderModuleUniformValue = UniformValue \| ShaderModuleUniformStruct \| ShaderModuleUniformArray
-- [Type Alias: ShaderPass<PropsT, UniformsT, BindingsT, RenderTargetNameT>](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ShaderPass.md): ShaderPass\ = ShaderModule\ & object
-- [Type Alias: ShaderPassInputSource<TargetNameT>](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ShaderPassInputSource.md): ShaderPassInputSource\ = "original" \| "previous" \| TargetNameT
-- [Type Alias: ShaderPassRenderTarget](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ShaderPassRenderTarget.md): ShaderPassRenderTarget = object
 - [Type Alias: ShaderPlugin](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ShaderPlugin.md): ShaderPlugin = object
 - [Type Alias: ShaderPluginInterStageVariable](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ShaderPluginInterStageVariable.md): ShaderPluginInterStageVariable = object
 - [Type Alias: ShaderPluginInterStageVariableInterpolation](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ShaderPluginInterStageVariableInterpolation.md): ShaderPluginInterStageVariableInterpolation = "smooth" \| "flat"
-- [Type Alias: ShaderSubPass<UniformsT, BindingNameT, RenderTargetNameT>](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ShaderSubPass.md): ShaderSubPass\ = object
 - [Type Alias: ShaderTranspileProps](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ShaderTranspileProps.md): ShaderTranspileProps = object
 - [Type Alias: ShaderTranspiler](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ShaderTranspiler.md): ShaderTranspiler = object
 - [Type Alias: ShaderTranspilerEntryPoints](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ShaderTranspilerEntryPoints.md): ShaderTranspilerEntryPoints = object
@@ -1352,6 +1342,7 @@ Describe GPU computations, bind data, and compose execution with rendering.
 - [GPUDataView](https://luma.gl/next/docs/api-reference/graph/gpu-data-view.md): From v9.4
 - [Overview](https://luma.gl/next/docs/api-reference/graph/gpu-evaluation.md): Evaluate portable GPU data operations and compose vectors, custom operations, and precision-aware compute workflows.
 - [GPUExpressionOperation](https://luma.gl/next/docs/api-reference/graph/gpu-expression-operation.md): GPUExpressionOperation describes a numeric expression over named graph declarations.
+- [GPUFullscreenDrawOperation](https://luma.gl/next/docs/api-reference/graph/gpu-fullscreen-draw-operation.md): GPUFullscreenDrawOperation draws one fullscreen triangle into an operation-owned texture.
 - [GPU Geometry](https://luma.gl/next/docs/api-reference/graph/gpu-geometry.md): @luma.gl/graph/gpu-geometry provides experimental WebGPU mesh operations that compose in a
 - [Mutable graph state](https://luma.gl/next/docs/api-reference/graph/gpu-graph-state.md): A compiled GPUGraph describes a reusable program. Its mutable state is supplied separately,
 - [Texture values and execution bindings](https://luma.gl/next/docs/api-reference/graph/gpu-graph-textures.md): Reusable GPUGraph programs declare texture inputs without allocating storage or fixing their
@@ -1362,7 +1353,6 @@ Describe GPU computations, bind data, and compose execution with rendering.
 - [Rigid-body collision coverage](https://luma.gl/next/docs/api-reference/graph/gpu-physics-collision-coverage.md): This is an executable coverage contract, not a claim of complete geometry qualification.
 - [GPU Point Cloud](https://luma.gl/next/docs/api-reference/graph/gpu-pointcloud.md): @luma.gl/graph/gpu-pointcloud provides experimental WebGPU voxel sampling, radius filtering and additive octree construction
 - [GPURigidBodyWorld](https://luma.gl/next/docs/api-reference/graph/gpu-rigid-body-world.md): General-shape GPU rigid bodies, solver configuration, capacity, diagnostics and resource ownership.
-- [GPUShaderPassOperation](https://luma.gl/next/docs/api-reference/graph/gpu-shader-pass-operation.md): GPUShaderPassOperation draws one fullscreen triangle into an operation-owned texture.
 - [GPUSimpleGraph](https://luma.gl/next/docs/api-reference/graph/gpu-simple-graph.md): @luma.gl/graph/gpu-simple-graph provides portable expression and transfer execution and the lazy evaluator
 - [GPUSphereWorld](https://luma.gl/next/docs/api-reference/graph/gpu-sphere-world.md): GPU-resident sphere dynamics, controls, contacts, events and bounded continuous collision detection.
 - [Upload and copy operations](https://luma.gl/next/docs/api-reference/graph/gpu-transfer-operations.md): GPUUploadOperation and GPUCopyOperation use the same descriptions in GPUGraph and
@@ -1406,7 +1396,6 @@ Assemble reusable WGSL and GLSL shader modules, injection targets, injections, p
 - [sketchStroke](https://luma.gl/next/docs/api-reference/shaders/shader-modules/sketch-stroke.md): Reusable GLSL and WGSL fragment coverage for solid or pencil-like strokes. Import sketchStroke
 - [skin](https://luma.gl/next/docs/api-reference/shaders/shader-modules/skin.md): The skin shader module provides GPU skinning helpers for skinned meshes,
 - [unlitMaterial](https://luma.gl/next/docs/api-reference/shaders/shader-modules/unlit-material.md): unlitMaterial from @luma.gl/shaders preserves incoming surface color without
-- [ShaderPass](https://luma.gl/next/docs/api-reference/shaders/shader-pass.md): ShaderPass is a ShaderModule
 - [Bloom](https://luma.gl/next/docs/api-reference/shaders/shader-passes/bloom.md): Spread bright scene highlights into a controllable photographic glow. luma.gl provides a compact
 - [Brightness and Contrast](https://luma.gl/next/docs/api-reference/shaders/shader-passes/brightness-contrast.md): Shape overall exposure and tonal separation with a compact, single-pass color adjustment. Use
 - [Bulge and Pinch](https://luma.gl/next/docs/api-reference/shaders/shader-passes/bulge-pinch.md): Push image coordinates outward or pull them inward inside a circular region. bulgePinch

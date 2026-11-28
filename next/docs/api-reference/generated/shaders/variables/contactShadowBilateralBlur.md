@@ -2,7 +2,7 @@
 
 > `const` **contactShadowBilateralBlur**: `object`
 
-Defined in: [modules/lighting/contact-shadow/contact-shadow.ts:184](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/lighting/contact-shadow/contact-shadow.ts#L184)
+Defined in: [modules/lighting/contact-shadow/contact-shadow.ts:183](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/lighting/contact-shadow/contact-shadow.ts#L183)
 
 ## Type Declaration[​](#type-declaration "Direct link to Type Declaration")
 
@@ -21,10 +21,6 @@ Defined in: [modules/lighting/contact-shadow/contact-shadow.ts:184](https://gith
 ### name[​](#name "Direct link to name")
 
 > `readonly` **name**: `"contactShadowBilateralBlur"` = `'contactShadowBilateralBlur'`
-
-### passes[​](#passes "Direct link to passes")
-
-> `readonly` **passes**: \[{ `sampler`: `true`; }]
 
 ### props[​](#props "Direct link to props")
 

@@ -120,7 +120,7 @@ renderer.render({
 
     pointLights,
 
-    ...clusteredLightGrid.getShaderPassBindings()
+    ...clusteredLightGrid.getBindings()
 
   },
 
@@ -138,7 +138,7 @@ renderer.render({
 
       directionalLightIntensity,
 
-      ...clusteredLightGrid.getShaderPassUniforms(nearPlane, farPlane)
+      ...clusteredLightGrid.getUniformsForDepthRange(nearPlane, farPlane)
 
     }
 
@@ -159,17 +159,17 @@ Creates the count/index storage buffers and the two compute kernels that clear a
 
 Encodes clear and binning dispatches into the supplied command encoder. `options` contains the point-light buffer and active count plus the projection matrix and near/far planes.
 
-### `getShaderPassBindings()`[​](#getshaderpassbindings "Direct link to getshaderpassbindings")
+### `getBindings()`[​](#getbindings "Direct link to getbindings")
 
 Returns `clusterLightCounts` and `clusterLightIndices` for `clusteredDeferredLighting`.
 
-### `getShaderPassUniforms(nearPlane, farPlane)`[​](#getshaderpassuniformsnearplane-farplane "Direct link to getshaderpassuniformsnearplane-farplane")
+### `getUniformsForDepthRange(nearPlane, farPlane)`[​](#getuniformsfordepthrangenearplane-farplane "Direct link to getuniformsfordepthrangenearplane-farplane")
 
 Returns the dimensions, retained capacity, active point-light count from the latest `encode()`, and logarithmic depth-range uniforms needed by the fullscreen resolve.
 
 ### `clusteredDeferredLightingEffect`[​](#clustereddeferredlightingeffect "Direct link to clustereddeferredlightingeffect")
 
-Returns a one-step `CompositeShaderPass` that resolves the current cluster's point-light list into the ordered `previous` color chain.
+Returns a one-pass `EffectDefinition` that resolves the current cluster's point-light list into the ordered `previous` color chain.
 
 ## Related pages[​](#related-pages "Direct link to Related pages")
 

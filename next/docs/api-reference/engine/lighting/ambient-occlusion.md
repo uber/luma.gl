@@ -1,6 +1,6 @@
 # Ambient Occlusion Visibility
 
-`AmbientOcclusionPass` from `@luma.gl/engine/lighting` produces an ambient visibility mask using the existing SSAO (Screen-Space Ambient Occlusion) or GTAO (Ground-Truth Ambient Occlusion) evaluator and shared depth-aware blur. It uses `ShaderPassRenderer` for execution. See the [lighting effects guide](https://luma.gl/next/docs/api-guide/engine/lighting-effects.md) for choosing none/cheap/good and composing AO with environments, shadow maps and contact shadows.
+`AmbientOcclusionPass` from `@luma.gl/engine/lighting` produces an ambient visibility mask using the existing SSAO (Screen-Space Ambient Occlusion) or GTAO (Ground-Truth Ambient Occlusion) evaluator and shared depth-aware blur. It uses `EffectRenderer` for execution. See the [lighting effects guide](https://luma.gl/next/docs/api-guide/engine/lighting-effects.md) for choosing none/cheap/good and composing AO with environments, shadow maps and contact shadows.
 
 ## Construction[​](#construction "Direct link to Construction")
 
@@ -21,7 +21,7 @@ const occlusion = new AmbientOcclusionPass(device, {
 
 SSAO and GTAO evaluation require WebGPU; explicitly choose `'none'` on unsupported backends. None records no draws and returns an owned 1×1 white texture. The application can sample it as unoccluded visibility at any viewport size. This fallback does not silently change a requested evaluation algorithm.
 
-Active evaluation uses `ShaderPassRenderer`, which currently requires a canvas context on the device at construction even when rendering to offscreen textures. Mode `none` does not construct that renderer.
+Active evaluation uses `EffectRenderer`, which currently requires a canvas context on the device at construction even when rendering to offscreen textures. Mode `none` does not construct that renderer.
 
 ## Render[​](#render "Direct link to Render")
 

@@ -2,7 +2,7 @@
 
 [Spectral Caustics](https://luma.gl/next/docs/api-reference/anari/spectral-caustics-renderer.md)[Glass](https://luma.gl/next/docs/api-reference/engine/experimental/glass-material.md)[Reflective](https://luma.gl/next/docs/api-reference/engine/experimental/reflective-material.md)[A-Buffer](https://luma.gl/next/docs/api-reference/anari/a-buffer-renderer.md)[WBOIT](https://luma.gl/next/docs/api-reference/anari/wboit-renderer.md)
 
-`WBOITRenderer` implements weighted blended order-independent transparency on WebGPU and WebGL2. It owns floating-point accumulation and revealage targets, records geometry capture passes, and resolves the captured transparency over an application-owned opaque color texture through a `CompositeShaderPass`.
+`WBOITRenderer` implements weighted blended order-independent transparency on WebGPU and WebGL2. It owns floating-point accumulation and revealage targets, records geometry capture passes, and resolves the captured transparency over an application-owned opaque color texture through a `EffectDefinition`.
 
 ## Usage[​](#usage "Direct link to Usage")
 

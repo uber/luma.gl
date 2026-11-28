@@ -12,7 +12,7 @@ These snippets show the smallest useful descriptor or assembly action. Add both 
 | Extend a shader                  | `inject`                           | Ordered code at a supported target       |
 | Share lower-level behavior       | `dependencies`                     | De-duplicated module ordering            |
 | Package optional behavior        | `ShaderPlugin`                     | Modules, inputs, defines, and injections |
-| Define an image operation        | `ShaderPass`                       | A reusable fullscreen stage              |
+| Define an image operation        | `EffectDefinition`                 | A reusable fullscreen stage              |
 
 ## Author a module[​](#author-a-module "Direct link to Author a module")
 
@@ -113,6 +113,12 @@ Attach it with `new Model(device, {...props, plugins: [tintPlugin]})`.
 ## Author a pass[​](#author-a-pass "Direct link to Author a pass")
 
 ```
+import {EffectRenderer, type EffectDefinition} from '@luma.gl/engine';
+
+import type {ShaderModule} from '@luma.gl/shaders';
+
+
+
 const vignette = {
 
   name: 'vignette',
@@ -121,14 +127,26 @@ const vignette = {
 
   fs: vignetteGLSL,
 
-  uniformTypes: {amount: 'f32'},
+  uniformTypes: {amount: 'f32'}
 
-  passes: [{sampler: true}]
+} as const satisfies ShaderModule<{amount: number}>;
 
-} as const satisfies ShaderPass<{amount: number}>;
+
+
+const effect = {
+
+  name: 'vignette',
+
+  passes: [{kind: 'sample', module: vignette}]
+
+} satisfies EffectDefinition;
+
+
+
+const renderer = new EffectRenderer(device, {effects: [effect]});
+
+renderer.render({sourceTexture, target: null});
 ```
-
-Execute it with Engine’s `ShaderPassRenderer`. Each subpass is a draw and may need an intermediate texture.
 
 ## Related pages[​](#related-pages "Direct link to Related pages")
 

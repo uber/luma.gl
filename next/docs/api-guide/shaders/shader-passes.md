@@ -2,7 +2,7 @@
 
 [Assembly](https://luma.gl/next/docs/api-guide/shaders/shader-assembly.md)[Injection](https://luma.gl/next/docs/api-guide/shaders/shader-injection.md)[Portability](https://luma.gl/next/docs/api-guide/shaders/writing-portable-shaders.md)[Passes](https://luma.gl/next/docs/api-guide/shaders/shader-passes.md)
 
-A shader pass is a shader module that can run as a fullscreen texture-processing stage. The pass descriptor lives in `@luma.gl/shaders`; the renderer that executes pass chains lives in `@luma.gl/engine` as `ShaderPassRenderer`.
+A fullscreen shader pass transforms a texture. In `@luma.gl/engine`, an `EffectDefinition` describes the ordered passes and resources for an effect, and [`EffectRenderer`](https://luma.gl/next/docs/api-reference/engine/passes/effect-renderer.md) executes the chain.
 
 Choose an effect and adjust its parameters to see a shader pass update the source texture live:
 
@@ -26,29 +26,18 @@ s
 
 Scroll page · Ctrl/⌘ + scroll to interact
 
-## Components[​](#components "Direct link to Components")
-
-| Component                                                                                                        | Role                                                                                                   |
-| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| [`ShaderPassRenderer`](https://luma.gl/next/docs/api-reference/engine/passes/shader-pass-renderer.md)       | Owns the fullscreen draw path, swap framebuffers, named targets, shader inputs, and presentation step. |
-| [`CompositeShaderPass`](https://luma.gl/next/docs/api-reference/shaders/shader-pass.md#compositeshaderpass) | Chains existing passes with named intermediate render targets.                                         |
-| [`ShaderPass`](https://luma.gl/next/docs/api-reference/shaders/shader-pass.md)                              | Describes one standalone texture-processing effect and its optional subpasses.                         |
-| [`ShaderSubPass`](https://luma.gl/next/docs/api-reference/shaders/shader-pass.md#shadersubpass)             | Describes one draw inside a pass, including source routing, output routing, and subpass uniforms.      |
-
-Use a plain `ShaderPass` when each stage only needs the original input texture or the previous result. Use a `CompositeShaderPass` when later steps need named intermediate textures such as an extracted highlight texture and its blurred version.
-
 ## Execution Model[​](#execution-model "Direct link to Execution Model")
 
-`ShaderPassRenderer` receives a source texture, runs each plain pass or composite-pass step, and either returns the final texture or presents it to the current framebuffer. It always exposes two logical texture sources:
+`EffectRenderer` receives a source texture, runs the ordered passes in each effect, and either returns the final texture or presents it to the current framebuffer. It always exposes two logical texture sources:
 
 | Source     | Meaning                                                          |
 | ---------- | ---------------------------------------------------------------- |
 | `original` | The texture passed to `renderToTexture()` or `renderToScreen()`. |
 | `previous` | The current output in the shared pass chain.                     |
 
-Composite passes may add named render targets. The renderer validates routing, manages their size, and prevents a subpass from reading and writing the same named target in one draw. Transient targets with non-overlapping lifetimes can set `aliasFor` to reuse an earlier allocation with identical dimensions, format, and sampler; persistent history targets cannot be aliased. Composite passes can also declare an optional WebGPU compute replacement while retaining equivalent fragment steps as the WebGL or unsupported-device fallback.
+Effects may add named render targets. The renderer validates routing, manages their size, and prevents a subpass from reading and writing the same named target in one draw. Transient targets with non-overlapping lifetimes can set `aliasFor` to reuse an earlier allocation with identical dimensions, format, and sampler; persistent history targets cannot be aliased. Effects can also declare an optional WebGPU compute replacement while retaining equivalent fragment steps as the WebGL or unsupported-device fallback.
 
-Built-in effects consume `previous`, so the `shaderPasses` array has strict ordered-composition semantics even when it mixes plain `ShaderPass` objects and multi-step `CompositeShaderPass` objects. Route an input from `original` only when an effect intentionally needs to bypass all preceding color processing.
+Built-in effects consume `previous`, so effects run in the order supplied in the `effects` array. Route an input from `original` when an effect needs to read the chain's initial input.
 
 Scene-aware effects may also sample application-owned depth, normal, or velocity attachments. Color adjustments can be placed anywhere in the chain, but an effect that warps screen coordinates should run after scene-aware effects unless the application applies the same transform to those auxiliary attachments.
 
@@ -57,7 +46,7 @@ Scene-aware effects may also sample application-owned depth, normal, or velocity
 The advanced-effects path has three separate responsibilities:
 
 1. Application geometry produces one scene color texture plus semantic surface attachments.
-2. `ShaderPassRenderer` orders fullscreen effects and owns their internal named and temporal targets.
+2. `EffectRenderer` orders fullscreen effects and owns their internal named and temporal targets.
 3. The application presents the final texture, or passes it to another explicit workflow such as transparency capture and resolve.
 
 On WebGPU, experimental [`GBuffer`](https://luma.gl/next/docs/api-reference/anari/g-buffer.md) packages the common surface attachments without owning scene traversal or material shading. Multiple render targets (MRT) means one fragment shader writes several color attachments in the same render pass:
@@ -161,7 +150,7 @@ effects.render({
 
   sourceTexture: gBuffer.colorTexture,
 
-  bindings: gBuffer.getShaderPassBindings()
+  bindings: gBuffer.getBindings()
 
 });
 ```
@@ -253,7 +242,7 @@ effects.render({
 
   sourceTexture: gBuffer.colorTexture,
 
-  bindings: {...gBuffer.getShaderPassBindings(), ambientLightingTexture}
+  bindings: {...gBuffer.getBindings(), ambientLightingTexture}
 
 });
 ```
@@ -277,7 +266,7 @@ SSGI adds diffuse energy; GTAO removes unavailable ambient energy, while SSR add
 
 ### Screen-space reflection composition[​](#screen-space-reflection-composition "Direct link to Screen-space reflection composition")
 
-`ssr` consumes the already-lit `previous` color plus the shared depth, normal/roughness, and velocity attachments. Its six explicit stages demonstrate how a complex effect remains one `CompositeShaderPass`:
+`ssr` consumes the already-lit `previous` color plus the shared depth, normal/roughness, and velocity attachments. Its six explicit stages demonstrate how a complex effect remains one `EffectDefinition`:
 
 1. Trace stochastic, roughness-aware reflection rays against the G-buffer depth at configurable resolution, defaulting to full resolution.
 2. Reproject persistent reflection history with screen-space velocity and reject depth disocclusions.
@@ -302,7 +291,7 @@ Mirror-like materials retain narrow highlights, while rough surfaces accumulate 
 
 This is the higher-fidelity alternative to `volumetricFog`, whose compact height fog does not evaluate the real scene-light storage buffers. Both remain composable ordered composite passes; normally choose one atmospheric implementation rather than stacking both.
 
-Unlike the generic `GBuffer` examples above, clustered volumetric lighting requires more than `gBuffer.getShaderPassBindings()`. Encode a `ClusteredLightGrid` for the current point-light buffer each frame, add `pointLights`, `clusteredLightGrid.getShaderPassBindings()`, depth, and velocity to the renderer bindings, and merge `clusteredLightGrid.getShaderPassUniforms(nearPlane, farPlane)` into the `clusteredVolumetricTrace` uniforms alongside its camera, media, and light settings. Provide `inverseViewProjectionMatrix` and `previousViewProjectionMatrix` to `clusteredVolumetricTemporal`, plus `inverseProjectionMatrix` to both the temporal and linear-depth history-copy stages. See the [`ClusteredLightGrid` usage guide](https://luma.gl/next/docs/api-reference/anari/clustered-lighting.md) for the buffer setup and encode sequence.
+Unlike the generic `GBuffer` examples above, clustered volumetric lighting requires more than `gBuffer.getBindings()`. Encode a `ClusteredLightGrid` for the current point-light buffer each frame, add `pointLights`, `clusteredLightGrid.getBindings()`, depth, and velocity to the renderer bindings, and merge `clusteredLightGrid.getUniformsForDepthRange(nearPlane, farPlane)` into the `clusteredVolumetricTrace` uniforms alongside its camera, media, and light settings. Provide `inverseViewProjectionMatrix` and `previousViewProjectionMatrix` to `clusteredVolumetricTemporal`, plus `inverseProjectionMatrix` to both the temporal and linear-depth history-copy stages. See the [`ClusteredLightGrid` usage guide](https://luma.gl/next/docs/api-reference/anari/clustered-lighting.md) for the buffer setup and encode sequence.
 
 SSAO, GTAO, screen-space global illumination, reflections, and clustered volumetric lighting default to full-resolution intermediate framebuffers. Pass `resolutionScale: 0.5`, for example, to explicitly trade edge quality for fewer shaded pixels and smaller history textures.
 
@@ -342,7 +331,7 @@ Enable optional photographic optics through `lens`: aperture-diffraction starbur
 
 For full-kernel optical convolution, `GPUConvolutionBloom` from `@luma.gl/graph/gpu-effects` provides a separate WebGPU implementation. It accepts generated or measured point-spread functions, including independent red, green, and blue kernels; packs those channels into one forward and one inverse FFT schedule; and uses zero-padded guard bands to prevent opposite-edge wraparound. Optional lens artifacts, sampled dirt, and temporal history execute in its existing final compute pass. An optional GPU-resident exposure texture supplies adapted exposure without CPU readback. At 1920 x 1080 with quarter-resolution sampling and the default 12.5% guard band, the FFT uses a 1024 x 512 transform, 48 MiB of complex buffers, and 45 steady-state compute dispatches. Disabling the guard band reduces that configuration to a 512 x 512 transform, 24 MiB, and 43 dispatches while removing edge-wrap protection. Changing the optical kernel adds 21 initialization dispatches for the guarded configuration.
 
-Keep bloom in linear floating-point scene color before tone mapping. The stock deck.gl `PostProcessEffect` accepts shader-pass modules, but does not execute named-target `CompositeShaderPass` compositions or the WebGPU FFT renderer. Its current intermediate buffers default to `rgba8unorm`, so an integration requiring unclamped HDR highlights must first arrange floating-point scene/postprocessing targets.
+Keep bloom in linear floating-point scene color before tone mapping. The stock deck.gl `PostProcessEffect` accepts shader-pass modules, but does not execute named-target effect compositions or the WebGPU FFT renderer. Its current intermediate buffers default to `rgba8unorm`, so an integration requiring unclamped HDR highlights must first arrange floating-point scene/postprocessing targets.
 
 Related technical references:
 
@@ -369,11 +358,11 @@ This is a default, not a hard rule. A debug view may intentionally bypass earlie
 
 ### Temporal history and resize[​](#temporal-history-and-resize "Direct link to Temporal history and resize")
 
-`CompositeShaderPass` objects with persistent history targets keep those textures inside `EffectRenderer`. Call `renderer.resetHistory()` after a camera cut, a discontinuous animation jump, or a semantic change in the G-buffer. When the drawing size changes, call both `gBuffer.resize()` and `renderer.resize()`; resizing invalidates history because old pixels no longer describe the same screen locations.
+Effects with persistent history targets keep those textures inside `EffectRenderer`. Call `renderer.resetHistory()` after a camera cut, a discontinuous animation jump, or a semantic change in the G-buffer. When the drawing size changes, call both `gBuffer.resize()` and `renderer.resize()`; resizing invalidates history because old pixels no longer describe the same screen locations.
 
 ### Transparency composition[​](#transparency-composition "Direct link to Transparency composition")
 
-Opaque geometry should populate the G-buffer first. [`WBOITRenderer`](https://luma.gl/next/docs/api-reference/anari/wboit-renderer.md) and [`ABufferRenderer`](https://luma.gl/next/docs/api-reference/anari/a-buffer-renderer.md) keep transparent geometry capture separate, then expose resolve as ordinary `CompositeShaderPass` steps. Put the chosen resolve composite pass into the same ordered `shaderPasses` array so transparency participates in later effects without creating a second postprocessing system.
+Opaque geometry should populate the G-buffer first. [`WBOITRenderer`](https://luma.gl/next/docs/api-reference/anari/wboit-renderer.md) and [`ABufferRenderer`](https://luma.gl/next/docs/api-reference/anari/a-buffer-renderer.md) keep transparent geometry capture separate, then expose resolve as fullscreen effect passes. Put the chosen resolve composite pass into the same ordered `shaderPasses` array so transparency participates in later effects without creating a second postprocessing system.
 
 The [Advanced Effects example](https://luma.gl/next/examples/experimental/advanced-effects) shows the full MRT surface pass feeding shadows, SSAO, SSR, fog, outlines, TAA, motion blur, and debug views.
 
@@ -398,7 +387,7 @@ import {EffectRenderer} from '@luma.gl/engine';
 
 const renderer = new EffectRenderer(device, {
 
-  effects: [myShaderPass, myCompositeShaderPass]
+  effects: [myEffect, myMultiPassEffect]
 
 });
 
@@ -407,7 +396,7 @@ const renderer = new EffectRenderer(device, {
 const outputTexture = renderer.renderToTexture({sourceTexture});
 ```
 
-For descriptor fields, see [`ShaderPass`](https://luma.gl/next/docs/api-reference/shaders/shader-pass.md). For execution methods and routing details, see [`EffectRenderer`](https://luma.gl/next/docs/api-reference/engine/passes/shader-pass-renderer.md). The current built-in effect catalog is under [Shader Pass Catalog](https://luma.gl/next/docs/api-reference/shaders/shader-passes/image-processing.md).
+For descriptor fields, see the [declarative effects guide](https://luma.gl/next/docs/api-guide/shaders/declarative-effects.md). For execution methods and routing details, see [`EffectRenderer`](https://luma.gl/next/docs/api-reference/engine/passes/effect-renderer.md). The current built-in effect catalog is under [Shader Pass Catalog](https://luma.gl/next/docs/api-reference/shaders/shader-passes/image-processing.md).
 
 ### Analytic height fog[​](#analytic-height-fog "Direct link to Analytic height fog")
 

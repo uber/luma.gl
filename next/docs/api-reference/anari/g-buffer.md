@@ -2,7 +2,7 @@
 
 [GBuffer](https://luma.gl/next/docs/api-reference/anari/g-buffer.md)[Deferred Lighting](https://luma.gl/next/docs/api-reference/anari/deferred-lighting.md)[Clustered Lighting](https://luma.gl/next/docs/api-reference/anari/clustered-lighting.md)[Shadow Maps](https://luma.gl/next/docs/api-reference/anari/shadow-map-renderer.md)
 
-`GBuffer` is an experimental WebGPU-only owner for the multiple render targets (MRTs) used by scene-aware fullscreen effects. It gives geometry shaders one stable attachment contract and gives `ShaderPassRenderer` the depth, normal, and optional velocity bindings expected by SSAO, SSR, outlines, TAA, motion blur, depth-aware blur, and related pipelines.
+`GBuffer` is an experimental WebGPU-only owner for the multiple render targets (MRTs) used by scene-aware fullscreen effects. It gives geometry shaders one stable attachment contract and gives `EffectRenderer` the depth, normal, and optional velocity bindings expected by SSAO, SSR, outlines, TAA, motion blur, depth-aware blur, and related pipelines.
 
 `GBuffer` owns render targets and semantic bindings. It is not a scene renderer: applications still draw geometry, choose clear values, and decide whether additional attachments carry lighting, material, picking, or debug data. The separate [`deferredLighting`](https://luma.gl/next/docs/api-reference/anari/deferred-lighting.md) shader-pass pipeline provides one reusable material-lighting resolve without coupling target ownership to scene traversal.
 
@@ -10,14 +10,14 @@
 
 Scene color and normal-roughness are always present. Velocity is enabled by default, giving the standard fragment-output order:
 
-| Fragment output  | Texture                  | Meaning                                                               |
-| ---------------- | ------------------------ | --------------------------------------------------------------------- |
-| `@location(0)`   | `colorTexture`           | Shaded scene color passed to `ShaderPassRenderer` as `sourceTexture`. |
-| `@location(1)`   | `normalRoughnessTexture` | View-space normal encoded into RGB plus roughness in A.               |
-| `@location(2)`   | `velocityTexture`        | Current-minus-previous screen UV velocity in RG.                      |
-| depth attachment | `depthTexture`           | Sampleable scene depth for reconstruction and depth-aware effects.    |
+| Fragment output  | Texture                  | Meaning                                                            |
+| ---------------- | ------------------------ | ------------------------------------------------------------------ |
+| `@location(0)`   | `colorTexture`           | Shaded scene color passed to `EffectRenderer` as `sourceTexture`.  |
+| `@location(1)`   | `normalRoughnessTexture` | View-space normal encoded into RGB plus roughness in A.            |
+| `@location(2)`   | `velocityTexture`        | Current-minus-previous screen UV velocity in RG.                   |
+| depth attachment | `depthTexture`           | Sampleable scene depth for reconstruction and depth-aware effects. |
 
-Named `extraColorAttachments` are appended in declaration order after the enabled standard color channels: they begin at location 3 by default or location 2 when `velocity: false`. Their names are caller-defined, while `color`, `normalRoughness`, `velocity`, and `depth` are reserved. Disabling velocity also makes the `velocityTexture` and `getShaderPassBindings()` accessors throw; pipelines requiring motion vectors, such as TAA or motion blur, must retain the default configuration.
+Named `extraColorAttachments` are appended in declaration order after the enabled standard color channels: they begin at location 3 by default or location 2 when `velocity: false`. Their names are caller-defined, while `color`, `normalRoughness`, `velocity`, and `depth` are reserved. Disabling velocity also makes the `velocityTexture` and `getBindings()` accessors throw; pipelines requiring motion vectors, such as TAA or motion blur, must retain the default configuration.
 
 ## Usage[​](#usage "Direct link to Usage")
 
@@ -86,7 +86,7 @@ effects.render({
 
   bindings: {
 
-    ...gBuffer.getShaderPassBindings(),
+    ...gBuffer.getBindings(),
 
     emissiveTexture: gBuffer.getExtraColorTexture('emissive')
 
@@ -180,7 +180,7 @@ Construction rejects non-WebGPU devices, unsupported formats, dimensions outside
 
 ## Methods[​](#methods "Direct link to Methods")
 
-### `getShaderPassBindings(): GBufferShaderPassBindings`[​](#getshaderpassbindings-gbuffershaderpassbindings "Direct link to getshaderpassbindings-gbuffershaderpassbindings")
+### `getBindings(): GBufferBindings`[​](#getbindings-gbufferbindings "Direct link to getbindings-gbufferbindings")
 
 Returns:
 
@@ -196,7 +196,7 @@ Returns:
 }
 ```
 
-Spread this object into `ShaderPassRenderer.renderToTexture()` or `renderToScreen()` bindings. This velocity-dependent accessor throws when the G-buffer was created with `velocity: false`; compact renderers bind the depth, normal, and named extra textures explicitly.
+Spread this object into `EffectRenderer.renderToTexture()` or `renderToScreen()` bindings. This velocity-dependent accessor throws when the G-buffer was created with `velocity: false`; compact renderers bind the depth, normal, and named extra textures explicitly.
 
 ### `velocityTexture: Texture`[​](#velocitytexture-texture "Direct link to velocitytexture-texture")
 
@@ -218,5 +218,5 @@ Destroys the framebuffer and every owned texture.
 
 * [Shader Passes](https://luma.gl/next/docs/api-guide/shaders/shader-passes.md) explains the composable render-stack model and effect ordering.
 * [Deferred Lighting](https://luma.gl/next/docs/api-reference/anari/deferred-lighting.md) defines the material attachment convention and fullscreen lighting resolve.
-* [`ShaderPassRenderer`](https://luma.gl/next/docs/api-reference/engine/passes/shader-pass-renderer.md) documents routing, named targets, runtime bindings, and temporal history.
+* [`EffectRenderer`](https://luma.gl/next/docs/api-reference/engine/passes/effect-renderer.md) documents routing, named targets, runtime bindings, and temporal history.
 * [`WBOITRenderer`](https://luma.gl/next/docs/api-reference/anari/wboit-renderer.md) and [`ABufferRenderer`](https://luma.gl/next/docs/api-reference/anari/a-buffer-renderer.md) add transparent geometry capture and resolve pipelines.

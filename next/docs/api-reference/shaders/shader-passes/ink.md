@@ -34,15 +34,15 @@ Scroll page · Ctrl/⌘ + scroll to interact
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {ShaderPassRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine';
 
-import {brightnessContrast, ink} from '@luma.gl/engine/effects';
+import {brightnessContrastEffect, inkEffect} from '@luma.gl/engine/effects';
 
 
 
-const renderer = new ShaderPassRenderer(device, {
+const renderer = new EffectRenderer(device, {
 
-  shaderPasses: [brightnessContrast, ink]
+  effects: [brightnessContrastEffect, inkEffect]
 
 });
 

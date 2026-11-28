@@ -1,6 +1,6 @@
 # Depth of Field
 
-Keep a selected camera-space distance sharp while softening nearer and farther geometry. `dofCompositeShaderPass` reconstructs depth from the scene attachment and applies separable horizontal and vertical lens blur.
+Keep a selected camera-space distance sharp while softening nearer and farther geometry. `depthOfField` reconstructs depth from the scene attachment and applies separable horizontal and vertical lens blur.
 
 ### Depth of Field
 
@@ -26,7 +26,7 @@ Scroll page · Ctrl/⌘ + scroll to interact
 
 | Property             | Value                                      |
 | -------------------- | ------------------------------------------ |
-| Exports              | `dof` and `dofCompositeShaderPass`         |
+| Exports              | `dof` and `depthOfField`                   |
 | Backends             | WebGPU and WebGL2                          |
 | Render passes        | Two separable depth-driven sampling passes |
 | Required binding     | `depthTexture`                             |
@@ -35,15 +35,15 @@ Scroll page · Ctrl/⌘ + scroll to interact
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {ShaderPassRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine';
 
-import {dofCompositeShaderPass} from '@luma.gl/engine/effects';
+import {depthOfField} from '@luma.gl/engine/effects';
 
 
 
-const renderer = new ShaderPassRenderer(device, {
+const renderer = new EffectRenderer(device, {
 
-  shaderPasses: [dofCompositeShaderPass]
+  effects: [depthOfField]
 
 });
 
@@ -100,13 +100,13 @@ The supplied `depthTexture` must correspond to the same camera, viewport, and sc
 Use `bokehDof` in `shaderPasses` and supply lens uniforms under `bokehDof` instead of `dof` for a single-pass circular aperture. It uses 48 equal-area disk samples, avoiding the rectangular highlights produced by separable blur. The same depth binding and public parameters apply. The maximum blur diameter is 20 source pixels. Zero aperture preserves sharp detail.
 
 ```
-import {bokehDof} from '@luma.gl/engine/effects';
+import {bokehDofEffect} from '@luma.gl/engine/effects';
 
 
 
-const renderer = new ShaderPassRenderer(device, {
+const renderer = new EffectRenderer(device, {
 
-  shaderPasses: [bokehDof],
+  effects: [bokehDofEffect],
 
   colorFormat: 'rgba16float'
 

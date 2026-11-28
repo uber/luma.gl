@@ -34,13 +34,13 @@ Scroll page · Ctrl/⌘ + scroll to interact
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {ShaderPassRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine';
 
-import {tiltShift} from '@luma.gl/engine/effects';
+import {tiltShiftEffect} from '@luma.gl/engine/effects';
 
 
 
-const renderer = new ShaderPassRenderer(device, {shaderPasses: [tiltShift]});
+const renderer = new EffectRenderer(device, {effects: [tiltShiftEffect]});
 
 
 

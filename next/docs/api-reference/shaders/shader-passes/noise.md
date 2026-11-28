@@ -34,13 +34,13 @@ Scroll page · Ctrl/⌘ + scroll to interact
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {ShaderPassRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine';
 
-import {noise, sepia} from '@luma.gl/engine/effects';
+import {noiseEffect, sepiaEffect} from '@luma.gl/engine/effects';
 
 
 
-const renderer = new ShaderPassRenderer(device, {shaderPasses: [sepia, noise]});
+const renderer = new EffectRenderer(device, {effects: [sepiaEffect, noiseEffect]});
 
 
 

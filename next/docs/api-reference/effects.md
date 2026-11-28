@@ -2,24 +2,24 @@
 
 `@luma.gl/engine/effects` provides shader passes and multi-pass pipelines for image adjustment, blur, bloom, antialiasing, depth-aware lighting, temporal reconstruction, atmosphere, and stylization.
 
-Install `@luma.gl/engine` to use this optional subpath. Effects are not re-exported from the engine root. Shader-pass contracts remain in shaders; graph executes caller-supplied pass definitions without depending on engine.
+Install `@luma.gl/engine` to use this optional subpath. Effects are not re-exported from the engine root. Effect definitions describe the passes that Engine executes.
 
 ## When to use it[​](#when-to-use-it "Direct link to When to use it")
 
-Use Effects after rendering a scene into textures that can be consumed by a fullscreen `ShaderPassRenderer`. Use a Shaders shader module instead when the behavior belongs inside an object's material shader rather than a post-processing stage.
+Use Effects after rendering a scene into textures that can be consumed by a fullscreen `EffectRenderer`. Use a Shaders shader module instead when the behavior belongs inside an object's material shader rather than a post-processing stage.
 
 ## Quick start[​](#quick-start "Direct link to Quick start")
 
 ```
-import {brightnessContrast, toneMapping} from '@luma.gl/engine/effects';
+import {brightnessContrastEffect, toneMappingEffect} from '@luma.gl/engine/effects';
 
-import {ShaderPassRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine';
 
 
 
-const renderer = new ShaderPassRenderer(device, {
+const renderer = new EffectRenderer(device, {
 
-  shaderPasses: [brightnessContrast, toneMapping]
+  effects: [brightnessContrastEffect, toneMappingEffect]
 
 });
 
@@ -32,7 +32,7 @@ renderer.destroy();
 
 ## Core concepts[​](#core-concepts "Direct link to Core concepts")
 
-* A `ShaderPass` describes one fullscreen texture-processing stage.
+* An `EffectPass` describes one fullscreen draw.
 * A shader-pass pipeline composes several ordered stages and owns its intermediate render targets.
 * Temporal and depth-aware pipelines require explicit history, depth, velocity, or camera inputs.
 * The caller owns source textures and command submission unless a renderer states otherwise.
@@ -59,7 +59,7 @@ Simple fullscreen passes support WebGPU and WebGL 2 when both shader variants ar
 ## Related modules[​](#related-modules "Direct link to Related modules")
 
 * [`@luma.gl/shaders`](https://luma.gl/next/docs/api-reference/shaders.md)
-* [`ShaderPassRenderer`](https://luma.gl/next/docs/api-reference/engine/passes/shader-pass-renderer.md)
+* [`EffectRenderer`](https://luma.gl/next/docs/api-reference/engine/passes/effect-renderer.md)
 * [Experimental deferred rendering](https://luma.gl/next/docs/api-reference/anari/deferred-scene-renderer.md)
 
 ## Selection outlines[​](#selection-outlines "Direct link to Selection outlines")
@@ -67,13 +67,13 @@ Simple fullscreen passes support WebGPU and WebGL 2 when both shader variants ar
 `selectionOutline` draws an outer contour around a caller-provided `selectionTexture`. Supply an `r8unorm` mask with selected visible surfaces set to one and other pixels to zero. The mask and source must use the same UV orientation. Render the mask against opaque scene depth when the outline should respect occlusion.
 
 ```
-import {selectionOutline} from '@luma.gl/engine/effects';
+import {selectionOutlineEffect} from '@luma.gl/engine/effects';
 
-import {ShaderPassRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine';
 
 
 
-const renderer = new ShaderPassRenderer(device, {shaderPasses: [selectionOutline]});
+const renderer = new EffectRenderer(device, {effects: [selectionOutlineEffect]});
 
 renderer.resize([width, height]);
 

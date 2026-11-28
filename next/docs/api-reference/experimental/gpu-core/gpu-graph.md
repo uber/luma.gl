@@ -1,6 +1,6 @@
 # GPUGraph
 
-For portable fullscreen image processing on WebGPU, use [`GPUShaderPassOperation`](https://luma.gl/next/docs/api-reference/graph/gpu-shader-pass-operation.md) with named texture inputs and scalar parameters. The same operation description also runs on WebGPU GPUSimpleGraph.
+For portable fullscreen image processing on WebGPU, use [`GPUFullscreenDrawOperation`](https://luma.gl/next/docs/api-reference/graph/gpu-fullscreen-draw-operation.md) with named texture inputs and scalar parameters. The same operation description also runs on WebGPU GPUSimpleGraph.
 
 ## Overview[​](#overview "Direct link to Overview")
 

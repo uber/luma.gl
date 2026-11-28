@@ -66,7 +66,7 @@ renderer.render({
 
   sourceTexture: gBuffer.colorTexture,
 
-  bindings: gBuffer.getShaderPassBindings(),
+  bindings: gBuffer.getBindings(),
 
   uniforms: {
 

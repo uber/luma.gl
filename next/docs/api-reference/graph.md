@@ -8,7 +8,7 @@
 2. [Inputs, results, and state](https://luma.gl/next/docs/api-reference/graph/gpu-graph-values.md): types, dimensions, ownership, storage reuse, and caller-owned encoding. For persistent simulations, continue with [mutable state](https://luma.gl/next/docs/api-reference/graph/gpu-graph-state.md).
 3. [Expression syntax](https://luma.gl/next/docs/api-reference/graph/gpu-expression-operation.md): arithmetic, functions, casts, components, and typed rows.
 4. [Upload and copy](https://luma.gl/next/docs/api-reference/graph/gpu-transfer-operations.md) and [capacity/count results](https://luma.gl/next/docs/api-reference/graph/gpu-compaction-operation.md): data movement and GPU-sized selection.
-5. [Texture values](https://luma.gl/next/docs/api-reference/graph/gpu-graph-textures.md) and [fullscreen shader passes](https://luma.gl/next/docs/api-reference/graph/gpu-shader-pass-operation.md): image inputs, operation-owned results, and shared WebGPU effects.
+5. [Texture values](https://luma.gl/next/docs/api-reference/graph/gpu-graph-textures.md) and [fullscreen shader passes](https://luma.gl/next/docs/api-reference/graph/gpu-fullscreen-draw-operation.md): image inputs, operation-owned results, and shared WebGPU effects.
 6. [Operation contracts](https://luma.gl/next/docs/api-reference/graph/gpu-operation.md): extend the graph with explicit logical effects and lowerings.
 7. [Command-graph concepts](https://luma.gl/next/docs/api-reference/experimental/gpu-core/concepts.md): scheduling and physical resources when implementing a lowering or diagnosing execution.
 

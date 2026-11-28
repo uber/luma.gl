@@ -36,7 +36,7 @@ Scroll page · Ctrl/⌘ + scroll to interact
 
 ## Usage[​](#usage "Direct link to Usage")
 
-Individual [`ShaderPass`](https://luma.gl/next/docs/api-reference/shaders/shader-pass.md) descriptors and complete [`CompositeShaderPass`](https://luma.gl/next/docs/api-reference/shaders/shader-pass.md#compositeshaderpass) graphs can share one ordered [`EffectRenderer`](https://luma.gl/next/docs/api-reference/engine/passes/shader-pass-renderer.md):
+[Effect definitions](https://luma.gl/next/docs/api-guide/shaders/declarative-effects.md) can share one ordered [`EffectRenderer`](https://luma.gl/next/docs/api-reference/engine/passes/effect-renderer.md):
 
 ```
 import {EffectRenderer} from '@luma.gl/engine';
@@ -103,5 +103,5 @@ deck.gl's existing [`PostProcessEffect`](https://deck.gl/docs/api-reference/core
 
 * [Shader Passes](https://luma.gl/next/docs/api-guide/shaders/shader-passes.md) explains routing, history, and complete HDR render stacks.
 * [Rendering Techniques and Tradeoffs](https://luma.gl/next/docs/api-guide/shaders/rendering-techniques.md) compares blur, occlusion, reflections, transparency, and temporal techniques.
-* [EffectRenderer](https://luma.gl/next/docs/api-reference/engine/passes/shader-pass-renderer.md) documents execution, bindings, intermediate targets, and presentation.
+* [EffectRenderer](https://luma.gl/next/docs/api-reference/engine/passes/effect-renderer.md) documents execution, bindings, intermediate targets, and presentation.
 * Many classic image filters are derived from Evan Wallace's [glfx.js](https://github.com/evanw/glfx.js).

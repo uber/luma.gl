@@ -35,15 +35,15 @@ Scroll page · Ctrl/⌘ + scroll to interact
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {ShaderPassRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine';
 
-import {fxaa, toneMapping} from '@luma.gl/engine/effects';
+import {fxaaEffect, toneMappingEffect} from '@luma.gl/engine/effects';
 
 
 
-const renderer = new ShaderPassRenderer(device, {
+const renderer = new EffectRenderer(device, {
 
-  shaderPasses: [toneMapping, fxaa]
+  effects: [toneMappingEffect, fxaaEffect]
 
 });
 

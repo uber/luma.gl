@@ -19,4 +19,4 @@ Projection-style blocks stay in group `0` when they mix camera data with object-
 
 For the current public guidance, see the [Bind Groups and Bindings Guide](https://luma.gl/next/docs/api-guide/gpu/gpu-bindings.md).
 
-For shader module descriptor fields, see [`ShaderModule`](https://luma.gl/next/docs/api-reference/shaders/shader-module.md). For passes that run shader modules through an engine renderer, see [`ShaderPass`](https://luma.gl/next/docs/api-reference/shaders/shader-pass.md).
+For shader module descriptor fields, see [`ShaderModule`](https://luma.gl/next/docs/api-reference/shaders/shader-module.md). For passes that run shader modules through an engine renderer, see [declarative effects](https://luma.gl/next/docs/api-guide/shaders/declarative-effects.md).

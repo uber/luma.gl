@@ -139,7 +139,7 @@ Point-light positions and the directional-light direction are view-space values.
 
 ### `deferredLighting`[​](#deferredlighting "Direct link to deferredlighting")
 
-The exported `ShaderPass` descriptor. It samples:
+The exported fullscreen shader module. It samples:
 
 * `depthTexture`
 * `normalTexture`
@@ -149,7 +149,7 @@ The exported `ShaderPass` descriptor. It samples:
 
 Its uniforms are `inverseProjectionMatrix`, `ambientColor`, `directionalLightDirectionView`, `directionalLightColor`, `directionalLightIntensity`, and `pointLightCount`.
 
-### `deferredLightingEffect: CompositeShaderPass`[​](#deferredlightingeffect-compositeshaderpass "Direct link to deferredlightingeffect-compositeshaderpass")
+### `deferredLightingEffect: EffectDefinition`[​](#deferredlightingeffect-effectdefinition "Direct link to deferredlightingeffect-effectdefinition")
 
 Returns a one-step pipeline that reads the current `previous` color and writes the lighting result back into `previous`. Put it before SSAO, reflections, temporal accumulation, bloom, and tone mapping unless a deliberate stylized ordering needs otherwise.
 

@@ -426,7 +426,7 @@ export default class LightstormMegacityAnimationLoopTemplate extends AnimationLo
           emissiveOcclusionTexture:
             resources.sceneGBuffer.getExtraColorTexture('emissiveOcclusion'),
           pointLights: this.pointLightBuffer,
-          ...this.clusteredLightGrid.getShaderPassBindings()
+          ...this.clusteredLightGrid.getBindings()
         },
         uniforms: {
           clusteredDeferredLighting: {
@@ -435,7 +435,7 @@ export default class LightstormMegacityAnimationLoopTemplate extends AnimationLo
             directionalLightDirectionView,
             directionalLightColor: [1, 0.84, 0.68],
             directionalLightIntensity: 2.25,
-            ...this.clusteredLightGrid.getShaderPassUniforms(NEAR_PLANE, cameraState.farPlane)
+            ...this.clusteredLightGrid.getUniformsForDepthRange(NEAR_PLANE, cameraState.farPlane)
           },
           lightstormDeferredComposite: {
             inverseProjectionMatrix: cameraState.inverseProjectionMatrix,

@@ -22,10 +22,6 @@ Defined in: [modules/lighting/contact-shadow/contact-shadow.ts:34](https://githu
 
 > `readonly` **name**: `"contactShadowTrace"` = `'contactShadowTrace'`
 
-### passes[​](#passes "Direct link to passes")
-
-> `readonly` **passes**: \[{ `sampler`: `true`; }]
-
 ### props[​](#props "Direct link to props")
 
 > `readonly` **props**: `Partial`<[`ContactTraceUniforms`](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ContactTraceUniforms.md)> & [`ContactShadowBindings`](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ContactShadowBindings.md)<`unknown`>

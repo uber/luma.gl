@@ -34,13 +34,13 @@ Scroll page · Ctrl/⌘ + scroll to interact
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {ShaderPassRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine';
 
-import {bloom, vignette} from '@luma.gl/engine/effects';
+import {bloomEffect, vignetteEffect} from '@luma.gl/engine/effects';
 
 
 
-const renderer = new ShaderPassRenderer(device, {shaderPasses: [bloom, vignette]});
+const renderer = new EffectRenderer(device, {effects: [bloomEffect, vignetteEffect]});
 
 
 

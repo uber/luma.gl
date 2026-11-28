@@ -80,11 +80,11 @@ renderer.render({
 
   bindings: {
 
-    ...gBuffer.getShaderPassBindings(),
+    ...gBuffer.getBindings(),
 
     pointLights,
 
-    ...clusteredLightGrid.getShaderPassBindings()
+    ...clusteredLightGrid.getBindings()
 
   },
 
@@ -102,7 +102,7 @@ renderer.render({
 
       directionalLightColor,
 
-      ...clusteredLightGrid.getShaderPassUniforms(nearPlane, farPlane),
+      ...clusteredLightGrid.getUniformsForDepthRange(nearPlane, farPlane),
 
       density: 0.055,
 

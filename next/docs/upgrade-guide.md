@@ -4,6 +4,18 @@
 
 This section covers upgrades from stable luma.gl 9.x to 10.0. Update the luma.gl packages together and regenerate your lockfile.
 
+### Fullscreen effects[​](#fullscreen-effects "Direct link to Fullscreen effects")
+
+Replace `ShaderPassRenderer` with `EffectRenderer` from `@luma.gl/engine`. Pass effect definitions through the `effects` option. Use definitions from `@luma.gl/engine/effects` for built-in effects.
+
+For custom effects, move `ShaderPass` draws into an `EffectDefinition`. Declare each draw as a `filter` or `sample` pass with a `ShaderModule`. Move `CompositeShaderPass` render targets into `resources` and its ordered steps into `passes`. Use `EffectRendererProps` and `EffectRenderOptions` for construction and frame options. See the [declarative effects guide](https://luma.gl/next/docs/api-guide/shaders/declarative-effects.md) for examples.
+
+Built-in effect configuration types use the `EffectOptions` suffix, such as `BloomEffectOptions` and `SSREffectOptions`. For G-buffer and clustered lighting bindings, use `getBindings()`. To supply a depth range explicitly, use `ClusteredLightGrid.getUniformsForDepthRange(nearPlane, farPlane)`. The corresponding public types are `GBufferBindings` and `ClusteredLightGridUniforms`.
+
+### Graph fullscreen draws[​](#graph-fullscreen-draws "Direct link to Graph fullscreen draws")
+
+Use `GPUFullscreenDrawOperation` and `GPUFullscreenDrawOperationProps` from `@luma.gl/graph`. The operation type is now `fullscreen-draw`. Its WGSL fragment source, named inputs, parameters, and output descriptor work as before.
+
 ### Package imports[​](#package-imports "Direct link to Package imports")
 
 | v9 package                          | v10 entry point                                                                                                    |

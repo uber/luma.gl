@@ -164,15 +164,15 @@ For opaque-depth handling, sorted-alpha fallbacks, scene-color capture, and back
 
 ## Bloom, Blur, and Depth of Field[​](#bloom-blur-and-depth-of-field "Direct link to Bloom, Blur, and Depth of Field")
 
-| Technique            | Public entry point                  | Choose it when                                                            | Avoid confusing it with                                               |
-| -------------------- | ----------------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Compact bloom        | `bloom`                             | A lightweight single-pass highlight glow is sufficient.                   | Multiscale bloom or physically based reflected light.                 |
-| Multiscale bloom     | `bloomCompositeShaderPass`          | Highlights should spread across several image scales with softer falloff. | A duplicate bloom layer; normally choose this **instead of** `bloom`. |
-| Gaussian blur        | `gaussianBlur`                      | A smooth, general-purpose image blur is needed.                           | Depth-aware filtering or camera lens simulation.                      |
-| Triangle blur        | `triangleBlur`                      | A simpler separable smoothing kernel is sufficient.                       | A Gaussian distribution or edge-preserving bilateral blur.            |
-| Edge-preserving blur | `depthAwareBlurCompositeShaderPass` | Depth discontinuities must stay sharp while denoising.                    | Lens depth of field; this pass filters by depth similarity.           |
-| Lens depth of field  | `dofCompositeShaderPass`            | Blur should vary with focus distance and scene depth.                     | The low-level `dof` pass, which represents one separable blur axis.   |
-| Motion blur          | `motionBlur`                        | Real screen-space velocity should produce motion streaks.                 | `zoomBlur`, which intentionally applies a stylized radial effect.     |
+| Technique            | Public entry point         | Choose it when                                                            | Avoid confusing it with                                               |
+| -------------------- | -------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Compact bloom        | `bloom`                    | A lightweight single-pass highlight glow is sufficient.                   | Multiscale bloom or physically based reflected light.                 |
+| Multiscale bloom     | `bloomCompositeShaderPass` | Highlights should spread across several image scales with softer falloff. | A duplicate bloom layer; normally choose this **instead of** `bloom`. |
+| Gaussian blur        | `gaussianBlur`             | A smooth, general-purpose image blur is needed.                           | Depth-aware filtering or camera lens simulation.                      |
+| Triangle blur        | `triangleBlur`             | A simpler separable smoothing kernel is sufficient.                       | A Gaussian distribution or edge-preserving bilateral blur.            |
+| Edge-preserving blur | `depthAwareBlurEffect`     | Depth discontinuities must stay sharp while denoising.                    | Lens depth of field; this pass filters by depth similarity.           |
+| Lens depth of field  | `depthOfField`             | Blur should vary with focus distance and scene depth.                     | The low-level `dof` pass, which represents one separable blur axis.   |
+| Motion blur          | `motionBlur`               | Real screen-space velocity should produce motion streaks.                 | `zoomBlur`, which intentionally applies a stylized radial effect.     |
 
 For bloom and depth of field, the pipeline owns the appropriate intermediate targets and ordering. The low-level pass remains useful when building a custom pipeline, but does not need to be added alongside its own complete pipeline.
 
@@ -249,7 +249,7 @@ renderer.render({
 
   bindings: {
 
-    ...gBuffer.getShaderPassBindings(),
+    ...gBuffer.getBindings(),
 
     baseColorMetallicTexture: gBuffer.getExtraColorTexture('baseColorMetallic'),
 
@@ -257,7 +257,7 @@ renderer.render({
 
     pointLights,
 
-    ...clusteredLightGrid.getShaderPassBindings()
+    ...clusteredLightGrid.getBindings()
 
   },
 
@@ -267,7 +267,7 @@ renderer.render({
 
       inverseProjectionMatrix,
 
-      ...clusteredLightGrid.getShaderPassUniforms(nearPlane, farPlane)
+      ...clusteredLightGrid.getUniformsForDepthRange(nearPlane, farPlane)
 
     },
 

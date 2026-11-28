@@ -1,6 +1,6 @@
 # Persistence
 
-Accumulate the current frame into a fading history texture to create luminous motion trails and long-exposure visualizations. `persistenceEffect` keeps history ownership explicit so applications can control reset behavior and ping-pong resources.
+Accumulate the current frame into a fading history texture to create luminous motion trails and long-exposure visualizations. `persistence` owns its history texture and exposes explicit reset controls.
 
 ### Persistence
 
@@ -24,57 +24,33 @@ Scroll page · Ctrl/⌘ + scroll to interact
 
 ## At a Glance[​](#at-a-glance "Direct link to At a Glance")
 
-| Property                 | Value                                      |
-| ------------------------ | ------------------------------------------ |
-| Export                   | `persistenceEffect`                        |
-| Shader uniform namespace | `persistence`                              |
-| Backends                 | WebGPU and WebGL2                          |
-| Render passes            | One fullscreen color-filter pass per frame |
-| Required binding         | Application-owned `persistenceTexture`     |
+| Property                 | Value                                                |
+| ------------------------ | ---------------------------------------------------- |
+| Export                   | `persistence`                                        |
+| Shader uniform namespace | `persistence`                                        |
+| Backends                 | WebGPU and WebGL2                                    |
+| Render passes            | One accumulation pass and one history read per frame |
+| History                  | Renderer-owned accumulation texture                  |
 
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import type {Texture} from '@luma.gl/core';
+import {EffectRenderer} from '@luma.gl/engine';
 
-import {ShaderPassRenderer} from '@luma.gl/engine';
-
-import {persistenceEffect} from '@luma.gl/engine/effects';
+import {persistence} from '@luma.gl/engine/effects';
 
 
 
-const accumulationRenderers = [
+const renderer = new EffectRenderer(device, {effects: [persistence]});
 
-  new ShaderPassRenderer(device, {shaderPasses: [persistenceEffect]}),
-
-  new ShaderPassRenderer(device, {shaderPasses: [persistenceEffect]})
-
-];
+renderer.resize([width, height]);
 
 
 
-let previousAccumulationTexture = clearedHistoryTexture;
-
-
-
-function accumulateFrame(frameIndex: number, currentSceneTexture: Texture): Texture {
-
-  const renderer = accumulationRenderers[frameIndex % accumulationRenderers.length];
-
-  previousAccumulationTexture = renderer.renderToTexture({
-
-    sourceTexture: currentSceneTexture,
-
-    bindings: {persistenceTexture: previousAccumulationTexture}
-
-  });
-
-  return previousAccumulationTexture;
-
-}
+const accumulatedTexture = renderer.render({sourceTexture: currentSceneTexture});
 ```
 
-Alternating renderers prevents one pass from sampling and writing the same internal output texture. Clear or replace the history whenever canvas dimensions or scene ownership change.
+Call `resetHistory()` when a scene change invalidates the accumulated image.
 
 ## Parameters[​](#parameters "Direct link to Parameters")
 
@@ -89,7 +65,7 @@ The current implementation has no public scalar uniforms. Its visual response is
 
 ## Composition and Cost[​](#composition-and-cost "Direct link to Composition and Cost")
 
-The shader adds one fullscreen pass and samples the caller-supplied previous accumulation. Unlike named-history `CompositeShaderPass` effects, the standalone pass does not allocate, clear, or rotate history automatically. Use a cleared initial texture and explicitly avoid read/write aliasing.
+The accumulation pass combines the current image with retained history. A second pass copies the updated history into the color chain for downstream effects.
 
 ## Related Effects[​](#related-effects "Direct link to Related Effects")
 

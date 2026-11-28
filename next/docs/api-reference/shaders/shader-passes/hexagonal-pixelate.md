@@ -34,13 +34,13 @@ Scroll page · Ctrl/⌘ + scroll to interact
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {ShaderPassRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine';
 
-import {hexagonalPixelate} from '@luma.gl/engine/effects';
+import {hexagonalPixelateEffect} from '@luma.gl/engine/effects';
 
 
 
-const renderer = new ShaderPassRenderer(device, {shaderPasses: [hexagonalPixelate]});
+const renderer = new EffectRenderer(device, {effects: [hexagonalPixelateEffect]});
 
 
 

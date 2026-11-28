@@ -62,7 +62,7 @@ renderer.render({
 
   sourceTexture: litSceneTexture,
 
-  bindings: {...gBuffer.getShaderPassBindings(), ambientLightingTexture},
+  bindings: {...gBuffer.getBindings(), ambientLightingTexture},
 
   uniforms: {
 

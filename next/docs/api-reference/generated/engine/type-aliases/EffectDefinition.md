@@ -2,7 +2,7 @@
 
 > **EffectDefinition**<`TargetName`> = `object`
 
-Defined in: [modules/engine/src/passes/effect-renderer.ts:38](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L38)
+Defined in: [modules/engine/src/passes/effect-renderer.ts:46](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L46)
 
 A reusable, device-independent description of a fullscreen effect.
 
@@ -24,13 +24,13 @@ Names of textures owned by this effect.
 
 > `optional` **initialPasses?**: `object`
 
-Defined in: [modules/engine/src/passes/effect-renderer.ts:55](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L55)
+Defined in: [modules/engine/src/passes/effect-renderer.ts:63](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L63)
 
 Optional backend alternatives for a stage before the shared passes. Both implementations must produce the named textures the shared passes consume. The renderer selects the implementation once when constructed.
 
 #### compute?[​](#compute "Direct link to compute?")
 
-> `optional` **compute?**: `NonNullable`<`CompositeShaderPass`<`TargetName`>\[`"initialPasses"`]>\[`"compute"`]
+> `optional` **compute?**: `NonNullable`<`FullscreenEffectPlan`<`TargetName`>\[`"initialPasses"`]>\[`"compute"`]
 
 A fused WebGPU dispatch. Declare each storage output by binding name, and mark the corresponding resource with `storage: true`. The first listed output determines dispatch dimensions. The renderer checks device limits and storage-format support and chooses the fragment sequence if needed.
 
@@ -46,7 +46,7 @@ Portable fullscreen draws in execution order.
 
 > **name**: `string`
 
-Defined in: [modules/engine/src/passes/effect-renderer.ts:40](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L40)
+Defined in: [modules/engine/src/passes/effect-renderer.ts:48](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L48)
 
 Label used to identify the effect and its GPU resources in diagnostics.
 
@@ -56,7 +56,7 @@ Label used to identify the effect and its GPU resources in diagnostics.
 
 > **passes**: [`EffectPass`](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/EffectPass.md)<`TargetName`>\[]
 
-Defined in: [modules/engine/src/passes/effect-renderer.ts:73](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L73)
+Defined in: [modules/engine/src/passes/effect-renderer.ts:81](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L81)
 
 Shared fullscreen draws in execution order. Use `previous` to read or update the color chain, `original` to read the stack's input image, and a local resource name to route a texture between draws within the effect.
 
@@ -64,8 +64,8 @@ Shared fullscreen draws in execution order. Use `previous` to read or update the
 
 ### resources?[​](#resources "Direct link to resources?")
 
-> `optional` **resources?**: `NonNullable`<`CompositeShaderPass`<`TargetName`>\[`"renderTargets"`]>
+> `optional` **resources?**: `Record`<`TargetName`, [`EffectResource`](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/EffectResource.md)>
 
-Defined in: [modules/engine/src/passes/effect-renderer.ts:48](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L48)
+Defined in: [modules/engine/src/passes/effect-renderer.ts:56](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L56)
 
 Textures owned by each occurrence of this effect. A target's scale is relative to the renderer size. History targets retain their prior frame value and may declare how to initialize it. Use an empty object for an effect that only writes to the shared color chain.

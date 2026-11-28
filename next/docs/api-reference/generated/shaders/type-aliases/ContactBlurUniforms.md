@@ -2,7 +2,7 @@
 
 > **ContactBlurUniforms** = `object`
 
-Defined in: [modules/lighting/contact-shadow/contact-shadow.ts:177](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/lighting/contact-shadow/contact-shadow.ts#L177)
+Defined in: [modules/lighting/contact-shadow/contact-shadow.ts:176](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/lighting/contact-shadow/contact-shadow.ts#L176)
 
 ## Properties[​](#properties "Direct link to Properties")
 
@@ -10,7 +10,7 @@ Defined in: [modules/lighting/contact-shadow/contact-shadow.ts:177](https://gith
 
 > **depthSigma**: `number`
 
-Defined in: [modules/lighting/contact-shadow/contact-shadow.ts:180](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/lighting/contact-shadow/contact-shadow.ts#L180)
+Defined in: [modules/lighting/contact-shadow/contact-shadow.ts:179](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/lighting/contact-shadow/contact-shadow.ts#L179)
 
 ***
 
@@ -18,7 +18,7 @@ Defined in: [modules/lighting/contact-shadow/contact-shadow.ts:180](https://gith
 
 > **direction**: \[`number`, `number`]
 
-Defined in: [modules/lighting/contact-shadow/contact-shadow.ts:178](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/lighting/contact-shadow/contact-shadow.ts#L178)
+Defined in: [modules/lighting/contact-shadow/contact-shadow.ts:177](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/lighting/contact-shadow/contact-shadow.ts#L177)
 
 ***
 
@@ -26,7 +26,7 @@ Defined in: [modules/lighting/contact-shadow/contact-shadow.ts:178](https://gith
 
 > **normalPower**: `number`
 
-Defined in: [modules/lighting/contact-shadow/contact-shadow.ts:181](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/lighting/contact-shadow/contact-shadow.ts#L181)
+Defined in: [modules/lighting/contact-shadow/contact-shadow.ts:180](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/lighting/contact-shadow/contact-shadow.ts#L180)
 
 ***
 
@@ -34,4 +34,4 @@ Defined in: [modules/lighting/contact-shadow/contact-shadow.ts:181](https://gith
 
 > **radius**: `number`
 
-Defined in: [modules/lighting/contact-shadow/contact-shadow.ts:179](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/lighting/contact-shadow/contact-shadow.ts#L179)
+Defined in: [modules/lighting/contact-shadow/contact-shadow.ts:178](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/lighting/contact-shadow/contact-shadow.ts#L178)

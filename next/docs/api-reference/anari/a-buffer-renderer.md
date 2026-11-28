@@ -7,7 +7,7 @@
 The renderer owns the per-frame linked-list buffers and runs two stages:
 
 * one or more translucent capture slices,
-* a fullscreen `CompositeShaderPass` resolve for each captured slice.
+* a fullscreen effect resolve for each captured slice.
 
 ## Usage[​](#usage "Direct link to Usage")
 

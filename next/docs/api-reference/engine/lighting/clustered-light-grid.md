@@ -40,7 +40,7 @@ Use a rigid camera view transform, negative Z forward, nonnegative finite radii,
 
 `getBindings()` returns owned storage buffers `clusterLightCounts` and `clusterLightIndices`. Counts contain total candidate membership, including overflow. Each cluster has `maxLightsPerCluster` index slots. Read only `min(count, maxLightsPerCluster)` slots; unused slots are unspecified. Retained indices are in ascending input-record order. Consumers may instead use total counts to detect overflow and implement their own fallback.
 
-`getUniforms()` returns a snapshot of dimensions, capacity, active count and the latest encoded near/far range. Call it after encoding. `getShaderPassBindings()` and `getShaderPassUniforms(near, far)` remain compatibility accessors; the latter retains caller-supplied depth parameters.
+`getUniforms()` returns a snapshot of dimensions, capacity, active count and the latest encoded near/far range. Call it after encoding. Use `getUniformsForDepthRange(near, far)` to supply an explicit depth range.
 
 The `clusteredLightGrid` shader module from `@luma.gl/shaders` provides WGSL `clusteredLightGrid_getIndex(coordinates, viewDepth, dimensions, nearPlane, farPlane)`. Pass normalized top-left screen coordinates, positive view depth and `vec3u` dimensions. Flattening is `(depthSlice * countY + tileY) * countX + tileX`.
 

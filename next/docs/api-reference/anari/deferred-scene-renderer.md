@@ -164,7 +164,7 @@ For a compatible scene, the renderer:
 1. Retains one [`GBuffer`](https://luma.gl/next/docs/api-reference/anari/g-buffer.md) per frame identifier and resizes its attachments when the render dimensions change.
 2. Reuses `SceneRenderer` surface preparation, PBR material specialization, and instanced model batches to draw geometry into scene color, normal/roughness, velocity, and two named material attachments: `baseColorMetallic` and `emissiveOcclusion`.
 3. Converts ambient, directional, point, and spot light descriptors into deferred scene-light inputs; local lights use the existing bounded point-light storage buffer. Spot lights are currently approximated as omnidirectional point lights, dropping their authored direction and cone angles; use the forward renderer when faithful spot cones are required.
-4. Runs [`deferredLighting`](https://luma.gl/next/docs/api-reference/anari/deferred-lighting.md) through the existing engine `ShaderPassRenderer`, applying exposure and fog in the fullscreen resolve.
+4. Runs [`deferredLighting`](https://luma.gl/next/docs/api-reference/anari/deferred-lighting.md) through the existing engine `EffectRenderer`, applying exposure and fog in the fullscreen resolve.
 
 The G-buffer, light buffer, deferred shader pass, and lazily created forward-fallback renderer are owned by `DeferredSceneRenderer`. Application geometry, materials descriptors, textures, and camera state remain caller-owned.
 

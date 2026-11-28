@@ -41,13 +41,13 @@ Applications can provide complete WGSL or GLSL shaders, but a more typical use c
 
 ## Choosing The Primitive[​](#choosing-the-primitive "Direct link to Choosing The Primitive")
 
-| Need                                                                                      | Prefer                                 |
-| ----------------------------------------------------------------------------------------- | -------------------------------------- |
-| Import static reusable functions, uniform blocks, bindings, or dependencies into shaders. | `ShaderModule`                         |
-| Expose a callable target owned by a base shader.                                          | Injection target                       |
-| Insert declarations or a short statement at a built-in target.                            | Injection                              |
-| Attach dynamic optional reusable behavior to `Model` or `Computation`.                    | `ShaderPlugin`                         |
-| Run a shader module as a fullscreen texture-processing stage.                             | `ShaderPass` with `ShaderPassRenderer` |
+| Need                                                                                      | Prefer                                   |
+| ----------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Import static reusable functions, uniform blocks, bindings, or dependencies into shaders. | `ShaderModule`                           |
+| Expose a callable target owned by a base shader.                                          | Injection target                         |
+| Insert declarations or a short statement at a built-in target.                            | Injection                                |
+| Attach dynamic optional reusable behavior to `Model` or `Computation`.                    | `ShaderPlugin`                           |
+| Run a shader module as a fullscreen texture-processing stage.                             | `EffectDefinition` with `EffectRenderer` |
 
 Modules and plugins are related but not interchangeable. A module is like a static library import: it contributes reusable shader code and its shader-facing data whenever the shader is assembled. A plugin is a dynamic, optional extension: it can add modules, defines, shader-facing vertex inputs, and injections when a `Model` or `Computation` opts into that behavior. Callable injection targets are the contract a base shader exposes when attached code must participate in its flow.
 
