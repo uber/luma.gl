@@ -28,6 +28,8 @@ import type {GPUDataFrameNormalizedSortOptions} from '../gpu-dataframe/gpu-sort-
 import {
   GPUExpression,
   column,
+  getGPUExpressionColumnNames,
+  getGPUExpressionResultFormats,
   isGPUBinaryScalarFunction,
   isGPUScalarFunction,
   parameter,
@@ -332,6 +334,8 @@ function buildGPUSQLPlan(
     let aggregateJoin: GPUAggregateJoin | undefined;
     const rightColumns: GPUJoinRightColumn[] = [];
     const joinedFormats = new Map<string, string | undefined>();
+    /** Scalar inputs that depend on the joined payload and run after gathering it. */
+    const joinedExpressions: GPUDataFrameDerivedColumn[] = [];
     if (statement.join) {
       const {right, leftKey, rightKey} = bindJoin(statement.join);
       const type = statement.join.type;
@@ -341,6 +345,7 @@ function buildGPUSQLPlan(
         type,
         options: join.options,
         rightColumns,
+        expressions: joinedExpressions,
         maxProjectionScratchBytes: maxJoinProjectionScratchBytes
       };
     }
@@ -350,16 +355,10 @@ function buildGPUSQLPlan(
     const aggregateOutputs = new Map<string, string>();
     let inputIndex = 0;
 
-    /** Binds direct right fields to internal aggregate inputs without changing the left selection. */
-    const bindAggregateInput = (expression: Expression): GPUExpressionNode => {
+    /** Binds fields in aggregate inputs and grouping keys to the correct join side. */
+    const resolveAggregateSource = (reference: GPUSQLColumnReference, register = true): string => {
       const join = statement.join;
-      if (
-        aggregateJoin &&
-        join &&
-        (expression.type === 'MemberExpression' ||
-          (expression.type === 'Identifier' && !('gpuSQLParameter' in expression)))
-      ) {
-        const reference = readGPUSQLColumn(expression);
+      if (aggregateJoin && join) {
         const right = aggregateJoin.right;
         if (
           matchesGPUSQLColumn(reference, join.alias ?? join.table, right.columnNames) &&
@@ -369,7 +368,8 @@ function buildGPUSQLPlan(
             throw new Error('GPUSQL right aggregate inputs require INNER or LEFT JOIN');
           }
           const existing = rightColumns.find(candidate => candidate.source === reference.name);
-          if (existing) return column(existing.name).node;
+          if (existing) return existing.name;
+          if (!register) throw new Error('GPUSQL group key does not reference this right column');
           let name: string;
           do {
             name = '__sqlJoinAggregateInput' + inputIndex++;
@@ -380,10 +380,35 @@ function buildGPUSQLPlan(
             name,
             right.schema.fields.find(field => field.name === reference.name)?.format
           );
-          return column(name).node;
+          return name;
         }
       }
-      return lowerSQLExpression(expression, parameters, resolve);
+      return resolve(reference);
+    };
+
+    /** Lowers source expressions with both sides of a unique-right join in scope. */
+    const bindAggregateInput = (expression: Expression): GPUExpressionNode =>
+      lowerSQLExpression(expression, parameters, reference => resolveAggregateSource(reference));
+
+    /** Schedules computed join inputs after gathering only when they depend on right payloads. */
+    const materializeAggregateSource = (name: string, node: GPUExpressionNode): void => {
+      const expression = new GPUExpression<number | null, string>(node);
+      if (
+        !getGPUExpressionColumnNames(expression).some(columnName => joinedFormats.has(columnName))
+      ) {
+        query = query.withColumn(name, expression);
+        return;
+      }
+      const formats = new Map<string, string | undefined>(
+        frame.schema.fields.map(field => [
+          field.name,
+          frame.table.gpuColumns[field.name]?.format ?? field.format
+        ])
+      );
+      for (const [columnName, format] of joinedFormats) formats.set(columnName, format);
+      const format = getGPUExpressionResultFormats(node, formats).values().next().value;
+      joinedFormats.set(name, format ?? 'float32');
+      joinedExpressions.push({name, expression});
     };
 
     /** Registers an aggregate and materializes its computed input when needed. */
@@ -400,7 +425,7 @@ function buildGPUSQLPlan(
           inputColumn = '__sqlAggregateInput' + inputIndex++;
         } while (reservedNames.has(inputColumn));
         reservedNames.add(inputColumn);
-        query = query.withColumn(inputColumn, new GPUExpression<number | null, string>(input));
+        materializeAggregateSource(inputColumn, input);
       }
       const sourceName = rightColumns.find(candidate => candidate.name === inputColumn)?.source;
       const name = alias ?? `${operation}_${sourceName ?? inputColumn ?? 'all'}`;
@@ -487,15 +512,20 @@ function buildGPUSQLPlan(
         } while (reservedNames.has(source));
         reservedNames.add(source);
         derivedColumnsForGrouping.add(source);
-        query = query.withColumn(source, new GPUExpression<number | null, string>(expression));
+        materializeAggregateSource(source, expression);
         return source;
       };
       for (const item of keyItems) {
         if (!item.expression) {
           throw new Error('GPUSQL grouped SELECT requires explicit key expressions');
         }
-        const expression = lowerSQLExpression(item.expression, parameters, resolve);
-        const output = item.alias ?? (expression.kind === 'column' ? expression.name : undefined);
+        const expression = bindAggregateInput(item.expression);
+        const output =
+          item.alias ??
+          (expression.kind === 'column'
+            ? (rightColumns.find(candidate => candidate.name === expression.name)?.source ??
+              expression.name)
+            : undefined);
         if (!output) throw new Error('GPUSQL computed group keys require an explicit AS alias');
         if (occupied.has(output)) {
           throw new Error('GPUSQL output column "' + output + '" is duplicated');
@@ -523,12 +553,13 @@ function buildGPUSQLPlan(
         if (
           reference.type === 'Identifier' &&
           !('gpuSQLParameter' in reference) &&
-          !frame.columnNames.includes(reference.name)
+          !frame.columnNames.includes(reference.name) &&
+          !aggregateJoin?.right.columnNames.includes(reference.name)
         ) {
           const alias = keyItems.find(item => item.alias === reference.name);
           if (alias) return keyByItem.get(alias)!;
         }
-        const expression = lowerSQLExpression(reference, parameters, resolve);
+        const expression = bindAggregateInput(reference);
         const signature = JSON.stringify(expression);
         const existing = selectedKeys.get(signature) ?? hiddenKeys.get(signature);
         if (existing) return existing;
@@ -574,7 +605,7 @@ function buildGPUSQLPlan(
       /** Resolves names in terminal expressions against the grouped result. */
       const resolveGroupedColumn = (reference: GPUSQLColumnReference): string => {
         if (!reference.qualifier && columns.includes(reference.name)) return reference.name;
-        const key = publishKey(column(resolve(reference)).node);
+        const key = publishKey(column(resolveAggregateSource(reference)).node);
         if (!key)
           throw new Error('GPUSQL grouped expression requires a SELECT output or group key');
         return key;
@@ -591,7 +622,9 @@ function buildGPUSQLPlan(
           return undefined;
         let node: GPUExpressionNode;
         try {
-          node = lowerSQLExpression(expression, parameters, resolve);
+          node = lowerSQLExpression(expression, parameters, reference =>
+            resolveAggregateSource(reference, false)
+          );
         } catch {
           // Aliases and aggregates are resolved by the terminal expression binder.
           return undefined;
@@ -660,7 +693,9 @@ function buildGPUSQLPlan(
 
       if (observed) {
         for (const {source} of keys) {
-          const format = frame.schema.fields.find(field => field.name === source)?.format;
+          const format =
+            joinedFormats.get(source) ??
+            frame.schema.fields.find(field => field.name === source)?.format;
           if (
             !derivedColumns.some(column => column.name === source) &&
             format !== 'uint32' &&

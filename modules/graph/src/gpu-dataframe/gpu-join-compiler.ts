@@ -643,6 +643,8 @@ export type GPUAggregateJoin = Readonly<{
   type: GPUDataFrameJoinType;
   /** Right payload fields gathered into the left-aligned aggregate input. */
   rightColumns?: readonly GPUJoinRightColumn[];
+  /** Derived group keys and reduction inputs compiled on gathered join rows. */
+  expressions?: readonly GPUDataFrameDerivedColumn[];
   /** Optional combined budget for staging gathered payloads. */
   maxProjectionScratchBytes?: number;
 }>;
@@ -666,6 +668,8 @@ export function prepareGPUJoinAggregation<
   const right = join.right.select(join.right.columnNames);
   const ownedVectors: GPUVector[] = [];
   let projection: ReturnType<typeof projectGPUJoinColumns<Selection, GPUTypeMap>> | undefined;
+  /** Projection containing expressions over the gathered right payload. */
+  let computed: ReturnType<typeof addGPUDataFrameResultProjection<Selection>> | undefined;
   const id = context.queryId + '-aggregate-join';
   try {
     const state = buildGPUJoinIndex(context, right, join.options, ownedVectors, id);
@@ -718,13 +722,40 @@ export function prepareGPUJoinAggregation<
         join.maxProjectionScratchBytes ?? Infinity
       );
     }
-    const result = prepare({...context, ...projection, selectionMask: included});
+    if (projection && join.expressions?.length) {
+      const joined = new GPUDataFrame<Selection>({
+        ...projection,
+        ownership: 'borrowed'
+      });
+      try {
+        computed = addGPUDataFrameResultProjection(
+          graph,
+          id + '-expressions',
+          joined,
+          [
+            ...joined.columnNames,
+            ...join.expressions.map(column => column.name)
+          ] as readonly (keyof Selection & string)[],
+          join.expressions,
+          ownedVectors
+        );
+      } finally {
+        joined.destroy();
+      }
+    }
+    const result = prepare({...context, ...projection, ...computed, selectionMask: included});
     return {
       ...result,
       ownedVectors: [...ownedVectors, ...(result.ownedVectors ?? [])],
-      ownedTables: [...(result.ownedTables ?? []), ...(projection ? [projection] : []), right]
+      ownedTables: [
+        ...(result.ownedTables ?? []),
+        ...(computed ? [computed] : []),
+        ...(projection ? [projection] : []),
+        right
+      ]
     };
   } catch (error) {
+    computed?.destroy();
     projection?.destroy();
     for (const vector of ownedVectors) vector.destroy();
     right.destroy();
