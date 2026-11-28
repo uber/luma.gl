@@ -42,7 +42,7 @@ The dense field includes matching seam endpoints and one world vector at each po
 
 ## Bounded execution and ownership[​](#bounded-execution-and-ownership "Direct link to Bounded execution and ownership")
 
-`advance(duration)` and `continue()` each submit a bounded batch of dense dispatches and read all counters together (36 bytes per dispatch). Set `dispatchesPerReadback` to an integer from 1 to 32. It defaults to 1. Idle dispatches in the batch preserve state. They return `ScientificFlowTraceResult`, including statuses, accepted/rejected work, pending slots, committed/target clocks, the actual graph encoding and optional GPU compute duration. No particle-state readback occurs implicitly. `complete` means each slot reached the horizon or terminated explicitly. The committed `time` stays unchanged until completion.
+`advance(duration)` and `continue()` each submit a bounded batch of dense dispatches and read all counters together (36 bytes per dense dispatch or 44 per persistent dispatch). Set `dispatchesPerReadback` to an integer from 1 to 32. It defaults to 1. Idle dispatches in the batch preserve state. They return `ScientificFlowTraceResult`, including statuses, accepted/rejected work, pending slots, committed/target clocks, the actual graph encoding and optional GPU compute duration. No particle-state readback occurs implicitly. `complete` means each slot reached the horizon or terminated explicitly. The committed `time` stays unchanged until completion.
 
 Calls must not overlap; finish pending work before starting another horizon or rotating snapshots. Await outstanding readback before `destroy()`. A submission or readback failure prevents further advancement. Constructor failures release allocated resources. Particle indices remain stable; no respawning occurs. `lifetime` defaults to 1e30 seconds and clips the final accepted step to the expiration age.
 
@@ -52,11 +52,11 @@ Calls must not overlap; finish pending work before starting another horizon or r
 | `previous`      | State before the latest advance/continue call                                                  |
 | `diagnostics`   | Request elapsed seconds, proposed timestep, `ScientificParticleStatus`, last accepted timestep |
 
-The spherical tracer uses dense scheduling. Larger batches reduce synchronization frequency at the cost of more dense dispatches after a horizon completes.
+Dense scheduling is the default. Set `scheduling: 'persistent'` to scan stable slots once per horizon, then use indirect dispatches over unfinished particles. The queues add `8 * (particleCount + 1) + 36` bytes of GPU storage. The initialization scan is excluded from integration-slot and workgroup counters. Both modes capture previous positions once per call.
 
 ## Inspection and qualification[​](#inspection-and-qualification "Direct link to Inspection and qualification")
 
-`commandGraph` exposes `reset-spherical-counters` and `trace-sphere-rk45`. Register it with the graph inspector and record `result.encoding` for each call. Execute through `advance()`/`continue()`; direct graph encoding bypasses request lifecycle. GPU time covers integration, excluding counter readback and trail rendering.
+The dense graph exposes `reset-spherical-counters` and `trace-sphere-rk45`. The persistent graph adds queue preparation, conditional initialization and indirect integration. Register it with the graph inspector and record `result.encoding` for each call. Execute through `advance()`/`continue()`; direct graph encoding bypasses request lifecycle. GPU time covers integration, excluding counter readback and trail rendering.
 
 Vector Observatory enables Adaptive RK45 in the **Pole-crossing globe · spherical** preset, with tolerance, Diagnostics, Graph and Trace controls. It retains the bounded Cartesian trail history and great-circle rendering used by RK2/RK4.
 

@@ -218,9 +218,9 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
   atomicAdd(&statistics[7], accepted);
   atomicAdd(&statistics[8], rejected);
 }
-`}Pn(!1);function Fn(e){return`
+`}Pn(!1);function Fn(e,t=!1){return`
 struct Parameters {
-  domain: vec4<f32>, integration: vec4<f32>, counters: vec4<u32>, temporal: vec4<f32>
+  ${t?`integration: vec4<f32>, limits: vec4<f32>, temporal: vec4<f32>, counters: vec4<u32>`:`domain: vec4<f32>, integration: vec4<f32>, counters: vec4<u32>, temporal: vec4<f32>`}
 };
 @group(0) @binding(0) var<uniform> parameters: Parameters;
 @group(0) @binding(1) var<storage, read> particles: array<vec4<f32>>;
@@ -234,9 +234,9 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
   let index = invocation.x;
   if (index >= parameters.counters.x) {return;}
   // Lifecycle applies to every stable slot, even if it is absent from the queue.
-  if ((parameters.counters.w & 2u) != 0u) {previous[index] = particles[index];}
+  if (!${t} && (parameters.counters.w & 2u) != 0u) {previous[index] = particles[index];}
   var state = diagnostics[index];
-  if ((parameters.counters.w & 1u) != 0u) {
+  if ((parameters.counters.${t?`z`:`w`} & 1u) != 0u) {
     state.x = 0.0;
     diagnostics[index] = state;
   }
@@ -1622,4 +1622,4 @@ button[aria-expanded]:not([aria-haspopup='listbox']) > span:first-child > span:f
 [data-gpu-trace] .gpu-trace-bar {position: absolute; top: 2px; height: 14px; min-width: 2px; max-width: 100%; border-radius: 3px; background: #38bdf8;}
 [data-gpu-trace] [data-trace-clock='gpu'] .gpu-trace-bar {background: #a78bfa;}
 [data-gpu-trace] .gpu-trace-bar:focus {outline: 2px solid currentColor; outline-offset: 2px;}
-`,Bc=class{inspector=new En;inspectorPanel=new Nc({inspector:this.inspector});tracePanel;graphs=new Map;sampleCounts=new Map;latestEncoding=null;generation=0;latestGraphId;constructor(e={}){this.tracePanel=new Fc({title:e.traceTitle})}encode(e,t,n){let r=(this.graphs.get(e.id)===e?this.sampleCounts.get(e.id):0)%60==0&&t.getTimeProfilingQuerySet()===null&&t.device.features.has(`timestamp-query`)&&t.withTimeProfilingQuerySet?t.device.createQuerySet({type:`timestamp`,count:Math.min(8192,Math.max(2,e.stats.nodeOrder.length*2))}):void 0,i;try{i=r?t.withTimeProfilingQuerySet(r,()=>e.encode(t,n)):e.encode(t,n)}catch(e){throw r?.destroy(),e}return this.record(e,i,r),i}record(e,t,n){this.graphs.get(e.id)!==e&&(this.graphs.set(e.id,e),this.sampleCounts.set(e.id,0),this.inspector.registerGraph(e)),this.inspector.recordEncoding(e.id,t);let r=this.sampleCounts.get(e.id);if(this.sampleCounts.set(e.id,r+1),r%60!=0)return;this.latestEncoding=t,this.latestGraphId=e.id,this.inspectorPanel.update(this.inspector.getSnapshot(),e.id);let i=this.generation;queueMicrotask(()=>{if(i!==this.generation||this.graphs.get(e.id)!==e){n?.destroy();return}this.inspector.recordGPUTimings(e.id,t).then(n=>{i!==this.generation||this.graphs.get(e.id)!==e||(this.inspectorPanel.update(this.inspector.getSnapshot(),this.latestGraphId),this.latestEncoding===t&&this.tracePanel.update(n??t.stats,e.id))}).catch(()=>{i===this.generation&&this.latestEncoding===t&&this.tracePanel.update(t.stats,e.id)}).finally(()=>n?.destroy())})}clear(){this.generation++,this.latestEncoding=null,this.latestGraphId=void 0,this.graphs.clear(),this.sampleCounts.clear(),this.inspector.clear(),this.inspectorPanel.update(this.inspector.getSnapshot()),this.tracePanel.update(void 0)}};export{ie as S,_e as _,ws as a,D as b,Ui as c,Nn as d,wn as f,ge as g,Ue as h,Ps as i,Ln as l,Ke as m,Gs as n,Ss as o,Cn as p,As as r,xs as s,Bc as t,In as u,ye as v,E as x,fe as y};
+`,Bc=class{inspector=new En;inspectorPanel=new Nc({inspector:this.inspector});tracePanel;graphs=new Map;sampleCounts=new Map;latestEncoding=null;generation=0;latestGraphId;constructor(e={}){this.tracePanel=new Fc({title:e.traceTitle})}encode(e,t,n){let r=(this.graphs.get(e.id)===e?this.sampleCounts.get(e.id):0)%60==0&&t.getTimeProfilingQuerySet()===null&&t.device.features.has(`timestamp-query`)&&t.withTimeProfilingQuerySet?t.device.createQuerySet({type:`timestamp`,count:Math.min(8192,Math.max(2,e.stats.nodeOrder.length*2))}):void 0,i;try{i=r?t.withTimeProfilingQuerySet(r,()=>e.encode(t,n)):e.encode(t,n)}catch(e){throw r?.destroy(),e}return this.record(e,i,r),i}record(e,t,n){this.graphs.get(e.id)!==e&&(this.graphs.set(e.id,e),this.sampleCounts.set(e.id,0),this.inspector.registerGraph(e)),this.inspector.recordEncoding(e.id,t);let r=this.sampleCounts.get(e.id);if(this.sampleCounts.set(e.id,r+1),r%60!=0)return;this.latestEncoding=t,this.latestGraphId=e.id,this.inspectorPanel.update(this.inspector.getSnapshot(),e.id);let i=this.generation;queueMicrotask(()=>{if(i!==this.generation||this.graphs.get(e.id)!==e){n?.destroy();return}this.inspector.recordGPUTimings(e.id,t).then(n=>{i!==this.generation||this.graphs.get(e.id)!==e||(this.inspectorPanel.update(this.inspector.getSnapshot(),this.latestGraphId),this.latestEncoding===t&&this.tracePanel.update(n??t.stats,e.id))}).catch(()=>{i===this.generation&&this.latestEncoding===t&&this.tracePanel.update(t.stats,e.id)}).finally(()=>n?.destroy())})}clear(){this.generation++,this.latestEncoding=null,this.latestGraphId=void 0,this.graphs.clear(),this.sampleCounts.clear(),this.inspector.clear(),this.inspectorPanel.update(this.inspector.getSnapshot()),this.tracePanel.update(void 0)}};export{ie as C,E as S,ge as _,ws as a,fe as b,Ui as c,Fn as d,Nn as f,Ue as g,Ke as h,Ps as i,Ln as l,Cn as m,Gs as n,Ss as o,wn as p,As as r,xs as s,Bc as t,In as u,_e as v,D as x,ye as y};
