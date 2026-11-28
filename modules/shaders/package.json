@@ -1,6 +1,6 @@
 {
   "name": "@luma.gl/shaders",
-  "version": "10.0.0-beta.2",
+  "version": "10.0.0-rc.2",
   "description": "Shader module system for luma.gl",
   "type": "module",
   "license": "MIT",
@@ -64,7 +64,7 @@
     "prepublishOnly": "npm run build-minified-bundle && npm run build-dev-bundle"
   },
   "dependencies": {
-    "@math.gl/core": "^5.0.0"
+    "@math.gl/core": "^5.0.5"
   },
   "gitHead": "c636c34b8f1581eed163e94543a8eb1f4382ba8e"
 }

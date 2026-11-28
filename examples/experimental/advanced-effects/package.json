@@ -1,6 +1,6 @@
 {
   "name": "luma.gl-examples-experimental-advanced-effects",
-  "version": "10.0.0-beta.2",
+  "version": "10.0.0-rc.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,12 +10,12 @@
     "test:fog": "node scripts/fog-smoke.mjs"
   },
   "dependencies": {
-    "@deck.gl-community/panels": "https://github.com/visgl/deck.gl-community.git#workspace=@deck.gl-community/panels&commit=ede78777382aaf1c821a9c427cdb48eb4e77e20e",
-    "@luma.gl/anari": "10.0.0-beta.2",
-    "@luma.gl/core": "10.0.0-beta.2",
-    "@luma.gl/engine": "10.0.0-beta.2",
-    "@luma.gl/shaders": "10.0.0-beta.2",
-    "@math.gl/core": "^5.0.0"
+    "@deck.gl-community/panels": "9.4.10",
+    "@luma.gl/anari": "10.0.0-rc.2",
+    "@luma.gl/core": "10.0.0-rc.2",
+    "@luma.gl/engine": "10.0.0-rc.2",
+    "@luma.gl/shaders": "10.0.0-rc.2",
+    "@math.gl/core": "^5.0.5"
   },
   "devDependencies": {
     "typescript": "^6.0.3",

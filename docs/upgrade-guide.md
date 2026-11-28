@@ -30,14 +30,26 @@ for array types, and `@math.gl/geometry/primitives` for geometry classes.
 Use hyphenated projection subpaths such as
 `@math.gl/geospatial/projection-types`.
 
+### WebGPU device feature levels
+
+Use `featureLevel: 'core-max'` where you previously requested `'max'`. Update
+comparisons of `device.info.featureLevel` and use `webgpu-core-max` for the
+corresponding example backend and browser tooling.
+
 ### Shaders and drawing
 
 - Create a `GLSLShaderAssembler` or `WGSLShaderAssembler` and pass it as
   `shaderAssembler` when an application needs shared hooks or modules.
+- Import `GL` from `@luma.gl/core/webgl-constants`. The `@luma.gl/core/webgl` adapter entry no longer exports it.
 - On WebGL, indexed draws take `firstIndex` in index elements. Divide an old byte
   offset by the index element size. Use `firstVertex` for non-indexed draws.
 - If application code draws a model’s retained pipeline directly, pass the model’s
   current draw parameters. Calls through `Model.draw()` do this automatically.
+
+- The fullscreen effect factories and `configureEffect` were removed. Pass
+  the effect definition and its construction options inline as `{effect, options}`.
+  See the [declarative effects guide](api-guide/shaders/declarative-effects.md).
+
 
 ### Resources and assets
 
@@ -50,6 +62,23 @@ Use hyphenated projection subpaths such as
   separately if your application uses it for asset loading.
 - Validate all geometry indices against the supplied vertices, including indices
   outside an explicit draw count. See the [geometry reference](./api-reference/engine/geometry/geometry.md).
+
+### GPUGroupAggregation sum and mean limits
+
+`GPUGroupAggregation` `sum` and `mean` now reduce graph-owned partials in a fixed order instead
+of using float atomics. The props are unchanged, but the operation has new capacity limits:
+
+- An unpartitioned pass with more than 16,777,215 groups throws when the operation adds its command nodes.
+  Count, minimum, and maximum keep their previous limits.
+- Each operation allocates a transient partial-sum array of up to about 4 MB, or `4 × groupCount`
+  bytes above about one million groups. Mean allocates a second array of the same size for
+  partial counts. The `maxMeanScratchBytes` option caps each mean array. The graph throws when one array exceeds the device's
+  `maxStorageBufferBindingSize`.
+- Results are bitwise repeatable across runs on the same device, but can differ from earlier
+  releases in the last bits because the addition order changed. Accumulation is still
+  sequential `float32`, so cancellation-heavy inputs can lose small terms.
+
+See [GPUGroupAggregation](./api-reference/experimental/gpu-core/gpu-group-aggregation) for details.
 
 ## Upgrading to v9.4
 

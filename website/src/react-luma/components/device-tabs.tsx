@@ -9,7 +9,7 @@ export type DeviceTabSelection =
   | 'webgl2'
   | 'webgpu'
   | 'webgpu-core'
-  | 'webgpu-max'
+  | 'webgpu-core-max'
   | 'webgpu-compatibility';
 
 interface DeviceTabsProps {
@@ -19,24 +19,24 @@ interface DeviceTabsProps {
 }
 
 const DEFAULT_DEVICE_TYPES: DeviceType[] = [
-  'webgpu-max',
+  'webgpu-core-max',
   'webgpu-core',
   'webgpu-compatibility',
   'webgl'
 ];
 
-const WEBGPU_DEVICE_TYPES: DeviceType[] = ['webgpu-max', 'webgpu-core', 'webgpu-compatibility'];
+const WEBGPU_DEVICE_TYPES: DeviceType[] = ['webgpu-core-max', 'webgpu-core', 'webgpu-compatibility'];
 
 const DEVICE_TAB_LABELS: Record<DeviceType, string> = {
   'webgpu-core': 'WebGPU',
-  'webgpu-max': 'WebGPU',
+  'webgpu-core-max': 'WebGPU',
   'webgpu-compatibility': 'WebGPU',
   webgl: 'WebGL2'
 };
 
 const DEVICE_TAB_BADGES: Partial<Record<DeviceType, string>> = {
   'webgpu-core': 'CORE',
-  'webgpu-max': 'MAX',
+  'webgpu-core-max': 'CORE MAX',
   'webgpu-compatibility': 'COMPAT'
 };
 

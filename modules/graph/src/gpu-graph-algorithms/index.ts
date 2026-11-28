@@ -15,10 +15,11 @@ export type {
   GPUGraphAlgorithmsAdjacency,
   GPUGraphAlgorithmsTopologyProps
 } from './gpu-graph-topology';
-export {GPUGraphAlgorithmsDegree} from './gpu-graph-degree';
+export {addGPUGraphAlgorithmsDegree, GPUGraphAlgorithmsDegree} from './gpu-graph-degree';
 export type {
   GPUGraphAlgorithmsDegreeDirection,
-  GPUGraphAlgorithmsDegreeProps
+  GPUGraphAlgorithmsDegreeProps,
+  GPUGraphAlgorithmsDegreeViews
 } from './gpu-graph-degree';
 export {GPUGraphAlgorithmsBreadthFirstSearch} from './gpu-graph-breadth-first-search';
 export type {
@@ -30,8 +31,14 @@ export type {
   GPUGraphAlgorithmsSingleSourceShortestPathDirection,
   GPUGraphAlgorithmsSingleSourceShortestPathProps
 } from './gpu-graph-single-source-shortest-path';
-export {GPUGraphAlgorithmsConnectedComponents} from './gpu-graph-connected-components';
-export type {GPUGraphAlgorithmsConnectedComponentsProps} from './gpu-graph-connected-components';
+export {
+  addGPUGraphAlgorithmsConnectedComponents,
+  GPUGraphAlgorithmsConnectedComponents
+} from './gpu-graph-connected-components';
+export type {
+  GPUGraphAlgorithmsConnectedComponentsProps,
+  GPUGraphAlgorithmsConnectedComponentsViews
+} from './gpu-graph-connected-components';
 export {GPUGraphAlgorithmsCoreNumber} from './gpu-graph-core-number';
 export type {GPUGraphAlgorithmsCoreNumberProps} from './gpu-graph-core-number';
 export {GPUGraphAlgorithmsLabelPropagation} from './gpu-graph-label-propagation';
@@ -48,3 +55,6 @@ export {GPUGraphAlgorithmsForceLayout} from './gpu-graph-force-layout';
 export type {GPUGraphAlgorithmsForceLayoutProps} from './gpu-graph-force-layout';
 export {GPUGraphAlgorithmsSpatialForceLayout} from './gpu-graph-spatial-force-layout';
 export type {GPUGraphAlgorithmsSpatialForceLayoutProps} from './gpu-graph-spatial-force-layout';
+
+export {addGPUGraphAlgorithmsModularity} from './gpu-graph-modularity-views';
+export type {GPUGraphAlgorithmsModularityViews} from './gpu-graph-modularity-views';

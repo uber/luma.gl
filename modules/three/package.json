@@ -3,7 +3,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "version": "10.0.0-beta.2",
+  "version": "10.0.0-rc.2",
   "description": "Experimental Three.js rendering and GPU interoperability for luma.gl",
   "license": "MIT",
   "type": "module",
@@ -56,14 +56,14 @@
   ],
   "sideEffects": false,
   "dependencies": {
-    "@luma.gl/core": "10.0.0-beta.2"
+    "@luma.gl/core": "10.0.0-rc.2"
   },
   "peerDependencies": {
-    "@deck.gl/core": "9.4.0",
+    "@deck.gl/core": "10.0.0-alpha.2",
     "three": "0.187.0"
   },
   "devDependencies": {
-    "@deck.gl/core": "patch:@deck.gl/core@npm%3A9.4.0#~/.yarn/patches/@deck.gl-core-npm-9.4.0-707f3fb147.patch",
+    "@deck.gl/core": "10.0.0-alpha.2",
     "@types/three": "0.187.0",
     "three": "0.187.0"
   },

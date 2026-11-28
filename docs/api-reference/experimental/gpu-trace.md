@@ -45,7 +45,7 @@ hold Ctrl or ⌘ while scrolling over the example to zoom its timeline.
   gpuOutput="Visible span IDs, edge candidates, labels, analytics, and indirect commands"
   cpuReadback="Only bounded picking, chart, validation, and telemetry results"
   execution="Invalidation-driven rendering with resumable global analysis"
-  compatibility="Desktop MAX WebGPU; 25M is an explicit hardware-qualified preset"
+  compatibility="Desktop WebGPU core-max; 25M is an explicit hardware-qualified preset"
   fullPageHref="/examples/experimental/gpu-trace-viewer"
   sourceHref="https://github.com/visgl/luma.gl/tree/master/examples/experimental/gpu-trace-viewer"
   inspectorHref="/examples/experimental/gpu-trace-viewer?panel=graph"

@@ -1056,7 +1056,7 @@ function getGLTFReferenceDeviceSelection(): NonNullable<LumaExampleProps['device
   const deviceType = window.localStorage.getItem('luma-device-type');
   switch (deviceType) {
     case 'webgpu-core':
-    case 'webgpu-max':
+    case 'webgpu-core-max':
     case 'webgpu-compatibility':
       return deviceType;
     case 'webgl':
@@ -1797,7 +1797,7 @@ export const AdvancedEffectsExample: React.FC<WebsiteExampleProps> = props => (
     directory="experimental"
     loadTemplate={loadAdvancedEffectsApp}
     config={exampleConfig}
-    devices={['webgpu-max']}
+    devices={['webgpu-core-max']}
     requiredDeviceLimits={{maxColorAttachmentBytesPerSample: 44}}
     {...props}
   />
@@ -1810,7 +1810,7 @@ export const DeferredRenderingExample: React.FC<WebsiteExampleProps> = props => 
     directory="experimental"
     loadTemplate={loadDeferredRenderingApp}
     config={exampleConfig}
-    devices={['webgpu-max', 'webgpu-core']}
+    devices={['webgpu-core-max', 'webgpu-core']}
     requiredDeviceLimits={{
       maxColorAttachments: 5,
       maxColorAttachmentBytesPerSample: 32
@@ -2184,7 +2184,7 @@ export const GPUTraceViewerExample: React.FC = props => (
     id="gpu-trace-viewer"
     title="GPU Hierarchical Trace Viewer"
     directory="experimental"
-    devices={['webgpu-max']}
+    devices={['webgpu-core-max']}
     loadTemplate={loadGPUTraceViewerApp}
     config={exampleConfig}
     {...props}
@@ -2209,7 +2209,7 @@ export const GPUTraceSceneExample: React.FC = props => (
     id="gpu-trace-scene"
     title="GPU Scene Trace Explorer"
     directory="experimental"
-    devices={['webgpu-max']}
+    devices={['webgpu-core-max']}
     loadTemplate={loadGPUTraceSceneApp}
     config={exampleConfig}
     {...props}
@@ -2221,7 +2221,7 @@ export const GPUSceneGraphExample: React.FC = props => (
     id="gpu-scene-graph"
     title="GPU Scene Graph Explorer"
     directory="experimental"
-    devices={['webgpu-max']}
+    devices={['webgpu-core-max']}
     loadTemplate={loadGPUSceneGraphApp}
     config={exampleConfig}
     {...props}
@@ -2245,7 +2245,7 @@ export const GPUParquetConstellationExample: React.FC = props => (
     id="gpu-parquet-constellation"
     title="GPU Parquet Constellation"
     directory="experimental"
-    devices={['webgpu-max']}
+    devices={['webgpu-core-max']}
     loadTemplate={loadGPUParquetConstellationApp}
     config={exampleConfig}
     {...props}

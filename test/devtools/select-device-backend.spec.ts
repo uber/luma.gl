@@ -8,24 +8,24 @@ import {
 describe('selectDeviceBackend', () => {
   test('returns false when a rendered device tab is disabled', async () => {
     const page = makeDeviceTabsPage({
-      'webgpu-max': {disabled: true}
+      'webgpu-core-max': {disabled: true}
     });
 
-    expect(await selectDeviceBackend(page, 'webgpu-max')).toBe(false);
-    expect(page.getTab('webgpu-max').clickCount).toBe(0);
+    expect(await selectDeviceBackend(page, 'webgpu-core-max')).toBe(false);
+    expect(page.getTab('webgpu-core-max').clickCount).toBe(0);
   });
 });
 
 describe('selectPreferredDeviceBackend', () => {
-  test('falls back when the requested max WebGPU tab is disabled', async () => {
+  test('falls back when the requested WebGPU core-max tab is disabled', async () => {
     const page = makeDeviceTabsPage({
-      'webgpu-max': {disabled: true},
+      'webgpu-core-max': {disabled: true},
       'webgpu-core': {},
       webgl: {}
     });
 
-    expect(await selectPreferredDeviceBackend(page, 'webgpu-max')).toBe('webgpu-core');
-    expect(page.getTab('webgpu-max').clickCount).toBe(0);
+    expect(await selectPreferredDeviceBackend(page, 'webgpu-core-max')).toBe('webgpu-core');
+    expect(page.getTab('webgpu-core-max').clickCount).toBe(0);
     expect(page.getTab('webgpu-core').selected).toBe(true);
   });
 });

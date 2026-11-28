@@ -12,10 +12,13 @@ import {
 } from './scenegraph-bounds';
 import type {ScenegraphBounds} from './scenegraph-bounds';
 import {Model} from '../model/model';
+import type {ScenegraphGPUAnimationResources} from '../animation/scenegraph-gpu-animation';
 
 export type ModelNodeProps = ScenegraphNodeProps & {
   model: Model;
   managedResources?: any[];
+  /** Optional baked pose storage used by the primitive shader. */
+  gpuAnimation?: ScenegraphGPUAnimationResources;
   /** Bounds of one model instance before instance and node transforms. */
   bounds?: ScenegraphBounds;
   /** Optional per-instance transforms used to calculate aggregate local bounds. */
@@ -24,6 +27,7 @@ export type ModelNodeProps = ScenegraphNodeProps & {
 
 export class ModelNode extends ScenegraphNode {
   readonly model: Model;
+  readonly gpuAnimation?: ScenegraphGPUAnimationResources;
   readonly instanceMatrices: readonly NumericArray[] | null;
   bounds: ScenegraphBounds | null = null;
   managedResources: any[];
@@ -38,6 +42,7 @@ export class ModelNode extends ScenegraphNode {
 
     // Create new Model or used supplied Model
     this.model = props.model;
+    this.gpuAnimation = props.gpuAnimation;
     this.managedResources = props.managedResources || [];
     this.instanceMatrices = props.instanceMatrices || null;
     this.bounds = props.bounds

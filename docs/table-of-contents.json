@@ -553,6 +553,7 @@
           },
           "api-reference/graph/getting-started",
           "api-reference/graph/gpu-graph-values",
+          "api-reference/graph/gpu-graph-state",
           "api-reference/graph/data-flow",
           "api-reference/graph/gpu-graph-textures",
           "api-reference/graph/gpu-shader-pass-operation",
@@ -941,6 +942,9 @@
               "api-reference/experimental/mls-mpm-fluid-simulation",
               "api-reference/experimental/spectral-ocean-simulation",
               "api-reference/experimental/scientific-flow-tracer",
+              "api-reference/experimental/staggered-flow-fields",
+              "api-reference/experimental/spherical-flow-graph",
+              "api-reference/experimental/spherical-flow-tracer",
               "api-reference/experimental/volumetric-fire-simulation"
             ]
           },
@@ -1189,6 +1193,7 @@
                 "label": "Effects and transparency",
                 "items": [
                   "api-guide/shaders/rendering-techniques",
+                  "api-guide/shaders/declarative-effects",
                   "api-guide/shaders/transparency"
                 ]
               },
@@ -1282,6 +1287,7 @@
             "label": "Animation",
             "items": [
               "api-reference/engine/animation/animation-mixer",
+              "api-reference/engine/animation/scenegraph-gpu-animation",
               "api-reference/engine/animation/morph-targets",
               "api-reference/engine/animation/key-frames",
               "api-reference/engine/animation/timeline"

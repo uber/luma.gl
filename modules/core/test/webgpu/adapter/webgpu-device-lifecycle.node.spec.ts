@@ -119,7 +119,7 @@ describe('WebGPU device creation lifecycle', () => {
     device.destroy();
   });
 
-  test('requiredLimits merges with featureLevel max', async () => {
+  test('requiredLimits merges with featureLevel core-max', async () => {
     const pendingLoss = makeDeferred<GPUDeviceLostInfo>();
     const nativeDevice = makeNativeDevice(pendingLoss.promise);
     const nativeAdapter = makeNativeAdapter(nativeDevice.device);
@@ -131,7 +131,7 @@ describe('WebGPU device creation lifecycle', () => {
 
     const adapter = new MockWebGPUAdapter([nativeAdapter.adapter]);
     const device = await adapter.create({
-      featureLevel: 'max',
+      featureLevel: 'core-max',
       requiredLimits: {
         maxBufferSize: 512 * 1024 * 1024
       }
@@ -146,6 +146,7 @@ describe('WebGPU device creation lifecycle', () => {
         })
       })
     );
+    expect(device.info.featureLevel).toBe('core-max');
     device.destroy();
   });
 
@@ -185,6 +186,23 @@ describe('WebGPU device creation lifecycle', () => {
     expect(destroyedDevice.device.destroy).toHaveBeenCalledTimes(1);
   });
 
+  test.each([
+    [{}, 'navigator.gpu is unavailable'],
+    [{gpu: {}}, 'navigator.gpu.requestAdapter is unavailable']
+  ] as const)('identifies a missing WebGPU entry point', async (environment, message) => {
+    vi.stubGlobal('navigator', environment);
+    await expect(new WebGPUAdapter().create({})).rejects.toThrow(message);
+  });
+
+  test('identifies a rejected adapter request and preserves its cause', async () => {
+    const cause = new Error('Adapter access denied');
+    vi.mocked(navigator.gpu.requestAdapter).mockRejectedValue(cause);
+    await expect(new WebGPUAdapter().create({})).rejects.toMatchObject({
+      message: 'navigator.gpu.requestAdapter() failed',
+      cause
+    });
+  });
+
   test('preserves native request failures as causes of ordinary errors', async () => {
     const nativeError = new Error('Invalid required limit');
     const nativeAdapter = {
@@ -198,7 +216,7 @@ describe('WebGPU device creation lifecycle', () => {
     const adapter = new MockWebGPUAdapter([nativeAdapter]);
 
     await expect(adapter.create({} as DeviceProps)).rejects.toMatchObject({
-      message: 'WebGPU device request failed',
+      message: 'GPUAdapter.requestDevice() failed',
       cause: nativeError
     });
   });
@@ -371,8 +389,8 @@ describe('WebGPU device creation lifecycle', () => {
     {featureLevel: 'core', hasCoreFeature: false, expected: 'core'},
     {featureLevel: 'compatibility', hasCoreFeature: true, expected: 'core'},
     {featureLevel: 'best-available', hasCoreFeature: false, expected: 'compatibility'},
-    {featureLevel: 'max', hasCoreFeature: false, expected: 'compatibility'},
-    {featureLevel: 'max', hasCoreFeature: true, expected: 'core'}
+    {featureLevel: 'core-max', hasCoreFeature: false, expected: 'compatibility'},
+    {featureLevel: 'core-max', hasCoreFeature: true, expected: 'core'}
   ] as const)('attach reports featureLevel $expected for requested $featureLevel (core feature: $hasCoreFeature)', async ({
     featureLevel,
     hasCoreFeature,

@@ -1,6 +1,6 @@
 {
   "name": "luma.gl-examples-texture-3d",
-  "version": "10.0.0-beta.2",
+  "version": "10.0.0-rc.2",
   "private": true,
   "scripts": {
     "start": "vite",
@@ -8,10 +8,10 @@
     "serve": "vite preview"
   },
   "dependencies": {
-    "@luma.gl/core": "10.0.0-beta.2",
-    "@luma.gl/engine": "10.0.0-beta.2",
-    "@luma.gl/shaders": "10.0.0-beta.2",
-    "@math.gl/core": "^5.0.0"
+    "@luma.gl/core": "10.0.0-rc.2",
+    "@luma.gl/engine": "10.0.0-rc.2",
+    "@luma.gl/shaders": "10.0.0-rc.2",
+    "@math.gl/core": "^5.0.5"
   },
   "devDependencies": {
     "typescript": "^6.0.3",

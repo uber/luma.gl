@@ -7,6 +7,7 @@ import {Matrix4} from '@math.gl/core/matrix';
 import {expect, it} from 'vitest';
 import {createMaterialFixture} from './ray-material-fixture';
 
+// The PBR case has taken more than three minutes on software WebGPU CI.
 it.each([
   'diffuse',
   'pbr'
@@ -75,4 +76,4 @@ it.each([
   } finally {
     destroy();
   }
-}, 180_000);
+}, 240_000);
