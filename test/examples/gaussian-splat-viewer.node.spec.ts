@@ -93,6 +93,28 @@ describe('published Gaussian splat viewer', () => {
     device.destroy();
   });
 
+  test('uses GPU graph rendering when a compatibility device meets the splat limits', () => {
+    installViewerWindow();
+    const device = makeViewerWebGPUDevice();
+    Object.assign(device.info, {featureLevel: 'compatibility'});
+    const animationProps = {device, width: 640, height: 480} as AnimationProps;
+
+    expect(() => new GaussianSplatsAnimationLoopTemplate(animationProps)).toThrow(
+      'The selected WebGPU adapter does not meet the Gaussian splat renderer limits.'
+    );
+
+    Object.assign(device.limits, {
+      maxStorageBuffersInVertexStage: 2,
+      maxStorageBuffersPerShaderStage: 8,
+      maxComputeInvocationsPerWorkgroup: 256,
+      maxComputeWorkgroupSizeX: 256
+    });
+    const animation = new GaussianSplatsAnimationLoopTemplate(animationProps);
+    expect(animation.renderer).toBeInstanceOf(GPUSplatGraphRenderer);
+    animation.renderer.destroy();
+    device.destroy();
+  });
+
   test('uses an isolated per-instance default scene to select the paged RAD renderer', () => {
     installViewerWindow();
     const device = makeViewerWebGPUDevice();

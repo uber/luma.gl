@@ -120,6 +120,7 @@ export type LumaExampleProps = React.PropsWithChildren<
     >;
     canvasContextProfile?: CanvasContextProfile;
     xrCompatible?: boolean;
+    compatibilityMax?: boolean;
     templateInfoPlacement?: 'header' | 'page';
     headerControls?: React.ReactNode;
   }
@@ -600,16 +601,19 @@ export const LumaExample: FC<LumaExampleProps> = (props: LumaExampleProps) => {
     ): Promise<Device> => {
       const requiresXRCompatibleDevice =
         props.xrCompatible === true && exampleDeviceType.startsWith('webgpu-');
+      const compatibilityMax =
+        props.compatibilityMax === true && exampleDeviceType === 'webgpu-compatibility';
       const usesCustomCanvasContext =
         props.canvasContextProfile !== undefined && props.canvasContextProfile !== 'default';
 
-      if (!requiresXRCompatibleDevice && !usesCustomCanvasContext && sharedDevice) {
+      if (!requiresXRCompatibleDevice && !compatibilityMax && !usesCustomCanvasContext && sharedDevice) {
         return sharedDevice;
       }
 
       try {
         return await createDevice(exampleDeviceType, props.canvasContextProfile, {
-          xrCompatible: requiresXRCompatibleDevice
+          xrCompatible: requiresXRCompatibleDevice,
+          compatibilityMax
         });
       } catch (error) {
         if (!requiresXRCompatibleDevice) {
@@ -617,11 +621,11 @@ export const LumaExample: FC<LumaExampleProps> = (props: LumaExampleProps) => {
         }
 
         logError('XR-compatible WebGPU unavailable; continuing with desktop preview', error);
-        if (!usesCustomCanvasContext && sharedDevice) {
+        if (!compatibilityMax && !usesCustomCanvasContext && sharedDevice) {
           return sharedDevice;
         }
 
-        return await createDevice(exampleDeviceType, props.canvasContextProfile);
+        return await createDevice(exampleDeviceType, props.canvasContextProfile, {compatibilityMax});
       }
     };
 
@@ -681,6 +685,7 @@ export const LumaExample: FC<LumaExampleProps> = (props: LumaExampleProps) => {
     device,
     props.canvasContextProfile,
     props.xrCompatible,
+    props.compatibilityMax,
     props.requiredDeviceLimits?.maxColorAttachments,
     props.requiredDeviceLimits?.maxColorAttachmentBytesPerSample,
     requestedDeviceTypesKey,

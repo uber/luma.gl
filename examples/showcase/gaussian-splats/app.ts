@@ -180,6 +180,19 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
       device.type,
       typeof window === 'undefined' ? '' : window.location.search
     );
+    const isCompatibilityDevice = device.info.featureLevel === 'compatibility';
+    if (
+      isCompatibilityDevice &&
+      (device.limits.maxStorageBuffersInVertexStage < (this.executionMode === 'graph' ? 2 : 8) ||
+        (this.executionMode === 'graph' &&
+          (device.limits.maxStorageBuffersPerShaderStage < 8 ||
+            device.limits.maxComputeInvocationsPerWorkgroup < 256 ||
+            device.limits.maxComputeWorkgroupSizeX < 256)))
+    ) {
+      throw new Error(
+        'The selected WebGPU adapter does not meet the Gaussian splat renderer limits.'
+      );
+    }
     this.diagnostics = this.executionMode === 'graph' ? new GPUGraphDiagnostics() : undefined;
     this.localLoadersConfiguration = getLocalGaussianSplatLoadersConfiguration(
       defaultScene,
@@ -187,6 +200,7 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
     );
     this.supportsGlassPane =
       device.type === 'webgpu' &&
+      !isCompatibilityDevice &&
       (!this.localLoadersConfiguration || this.localLoadersConfiguration.sceneId === 'cat');
     const isRADScene = this.localLoadersConfiguration?.sourceFormat === 'RAD';
     this.clearColor =

@@ -17,10 +17,10 @@ export type DeviceType = 'webgl' | 'webgpu-core' | 'webgpu-core-max' | 'webgpu-c
 export type CanvasContextProfile = 'default' | 'high-dynamic-range';
 export type DeviceRequestOptions = {
   xrCompatible?: boolean;
+  compatibilityMax?: boolean;
 };
 type DeviceCacheKey =
-  | `${DeviceType}:${CanvasContextProfile}`
-  | `${DeviceType}:${CanvasContextProfile}:xr-compatible`;
+  `${DeviceType | 'compatibility-max'}:${CanvasContextProfile}${'' | ':xr-compatible'}`;
 
 const WEBGPU_FEATURE_LEVELS = {
   'webgpu-core': 'core',
@@ -59,13 +59,13 @@ export async function createDevice(
 ): Promise<Device> {
   const resolvedCanvasContextProfile = resolveCanvasContextProfile(type, canvasContextProfile);
   const xrCompatible = options.xrCompatible === true && isWebGPUDeviceType(type);
-  const cacheKey: DeviceCacheKey = xrCompatible
-    ? `${type}:${resolvedCanvasContextProfile}:xr-compatible`
-    : `${type}:${resolvedCanvasContextProfile}`;
+  const compatibilityMax = type === 'webgpu-compatibility' && options.compatibilityMax;
+  const cacheKey: DeviceCacheKey = `${compatibilityMax ? 'compatibility-max' : type}:${resolvedCanvasContextProfile}${xrCompatible ? ':xr-compatible' : ''}`;
   cachedDevice[cacheKey] ||= (async () => {
     const device = await luma.createDevice({
       adapters: [webgl2Adapter, webgpuAdapter],
       ...getDeviceRequestProps(type),
+      ...(compatibilityMax ? {featureLevel: 'compatibility-max'} : {}),
       ...(xrCompatible ? {xrCompatible: true} : {}),
       debugGPUTime: true,
       createCanvasContext: {
