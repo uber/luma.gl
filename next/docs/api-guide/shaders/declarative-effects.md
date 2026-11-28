@@ -331,7 +331,7 @@ graph.add(new GPUEffectOperation({
 const compiled = graph.compile(device, {lowerings: [effectOperationLowering]});
 ```
 
-Call `run` for submission or `prepare` to bind logical textures for a caller-owned command encoder. Other graph operations can consume the named result. Effect options, pass ordering, and compute fallback selection use the same plan as `EffectRenderer`. The graph tracks each draw and dispatch with its texture uses, so effect-local scratch textures can be reused across passes when lifetimes allow. Use the command graph integration below for velocity TAA. Other history-backed effects use `EffectRenderer`.
+Call `run` for submission or `prepare` to bind logical textures for a caller-owned command encoder. Other graph operations can consume the named result. Effect options, pass ordering, and compute fallback selection use the same plan as `EffectRenderer`. The graph tracks each draw and dispatch with its texture uses, so effect-local scratch textures can be reused across passes when lifetimes allow. Use the command graph integration below for velocity TAA. Use `GPUCommandEffectOperation` on a command graph to bind retained roles to effect occurrences.
 
 For WebGL, use `createEffectRenderOperation` from `@luma.gl/engine/effects` with the device-bound `GPUSimpleGraph`. Give it caller-owned input and output textures and register it with `graph.addRenderOperation`. This path uses the same fullscreen plan and fragment fallback as the WebGPU graph. Choose effects with GLSL implementations. The graph owns any transient scratch textures and borrows the input, output, and optional shader bindings.
 
@@ -468,3 +468,57 @@ compiled.encode(commandEncoder, {
 ```
 
 Set `resetHistory` on the first frame and camera cuts. After submitting the frame, advance both physical history pairs together. Accumulation reads both previous views and writes both current views as MRT attachments. Sharpening samples current color and writes the output. The velocity texture uses the shared XY convention and supplies expected previous depth and validity in Z/W. Recreate the compiled graph and history pairs after resizing.
+
+#### Chain graph GTAO and SSGI[​](#chain-graph-gtao-and-ssgi "Direct link to Chain graph GTAO and SSGI")
+
+`GPUCommandEffectOperation` accepts the same effect definitions and construction options as `EffectRenderer`. Each occurrence can bind previous/current history roles by resource name, map shader uniforms to named frame fields, and override uniforms on reset. These mappings also work for custom effects.
+
+For GTAO and SSGI, use full-resolution hardware depth, normals, and motion (current minus previous unjittered UV). Use `rgba8unorm` for AO history and `rgba16float` for indirect radiance and both packed depth histories. Size each pair from the effect's `resolutionScale` using rounded dimensions with a minimum of one pixel.
+
+```
+graph.add(new GPUCommandEffectOperation({
+
+  id: 'screen-space-lighting',
+
+  input: sceneColor,
+
+  output: litColor,
+
+  bindings: {depthTexture: depth, normalTexture: normals, velocityTexture: velocity},
+
+  effects: [
+
+    {
+
+      effect: gtao,
+
+      options: {resolutionScale: 0.5},
+
+      history: {gtaoHistory: aoHistory, gtaoHistoryDepth: aoDepthHistory},
+
+      frameUniforms: {gtaoEvaluate: traceUniforms, gtaoTemporal: temporalUniforms},
+
+      resetUniforms: {gtaoTemporal: {historyWeight: 0}}
+
+    },
+
+    {
+
+      effect: ssgi,
+
+      options: {resolutionScale: 0.5},
+
+      history: {ssgiHistory: indirectHistory, ssgiHistoryDepth: indirectDepthHistory},
+
+      frameUniforms: {ssgiTrace: traceUniforms, ssgiTemporal: temporalUniforms},
+
+      resetUniforms: {ssgiTemporal: {historyWeight: 0}}
+
+    }
+
+  ]
+
+}));
+```
+
+Map the trace uniforms to frame fields for projection, inverse projection, and sampling index. Map the temporal uniforms to inverse projection and both jitter values. Supply all four history pairs' bindings to each encoding and advance them together after submission.
