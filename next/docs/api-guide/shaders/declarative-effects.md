@@ -58,9 +58,22 @@ The effects below run on WebGPU and WebGL and retain the input alpha. A typical 
 
 * `lutColorGradingEffect` reads the caller-owned `colorLut` texture. Pack an N³ LUT into an N² by N texture, with red advancing across each slice, green advancing down the rows, and blue selecting the horizontal slice. The shader interpolates across all three axes. Use a numeric format such as `rgba8unorm` or `rgba16float` so GPU sRGB decoding does not alter LUT entries. The LUT author defines the input and output color spaces. The effect applies no transfer function and clamps lookup coordinates to \[0, 1]. Set `options.intensity` to blend with the input.
 * `sharpenEffect` uses a five-tap neighborhood with bounded overshoot and keeps coverage edges intact. Set `options.strength` from zero to one.
+* `chromaticAberrationEffect` shifts red and blue in opposite radial directions over the full image. `options.amount` controls each channel's displacement in source pixels at a corner (default two). The offset fades to zero at the center. Green and alpha stay at the original sample. Place it before output dithering.
 * `outputDitheringEffect` uses a stable 4 × 4 ordered pattern. Set `options.bitDepth` to the target RGB precision, from one to sixteen (default eight). Run it at output resolution after the display transfer function when targeting encoded RGB. Use a non-sRGB destination for already encoded colors. The pass quantizes RGB and leaves alpha intact.
 
+## Smooth jagged edges with SMAA[​](#smooth-jagged-edges-with-smaa "Direct link to Smooth jagged edges with SMAA")
+
+Subpixel Morphological Antialiasing (SMAA) detects jagged edges in a rendered image, measures their shapes, and blends neighboring pixels to smooth the stair steps. SMAA 1× works on a single frame without motion vectors or history. It is useful for map lines, labels, and thin geometry.
+
+`smaaEffect` runs three passes on WebGPU and WebGL. This implementation uses the reference Medium preset's orthogonal path. Use it in place of FXAA at output resolution, after tone mapping and before output dithering.
+
+Loading interactive example…
+
+Add `{effect: smaaEffect, options: {threshold: 0.1}}` to the effect chain. Supply the [reference lookup tables](https://github.com/iryoku/smaa/tree/master/Textures) as bindings named `smaaAreaTexture` (160 × 560, `rg8unorm`) and `smaaSearchTexture` (64 × 16, `r8unorm`). Upload the raw table bytes in their original row order and use linear clamp-to-edge sampling for both. The [example loader](https://github.com/visgl/luma.gl/blob/master/examples/showcase/postprocessing/smaa-lookups.ts) shows the upload.
+
 ## Apply glfx image filters[​](#apply-glfx-image-filters "Direct link to Apply glfx image filters")
+
+Loading interactive example…
 
 Import `sepiaEffect`, `vignetteEffect`, or another glfx definition from `@luma.gl/engine/effects` and add it to the stack. Use uniforms keyed by the shader name, for example `uniforms: {sepia: {amount: 0.6}}`.
 
