@@ -52,6 +52,7 @@ export const EFFECT_CATEGORY_ORDER: readonly EffectCategory[] = [
   'Finish & Detail'
 ];
 
+/** Full definitions for gallery effects with explicit passes or resource bindings. */
 export const EFFECT_DEFINITIONS: Record<string, EffectDefinition<never>> = {
   levels: levelsEffect,
   [smaaEffect.passes[0].module.name]: smaaEffect

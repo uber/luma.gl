@@ -733,6 +733,7 @@ function cloneEffectValue(value: unknown): EffectPropValue | undefined {
   return undefined;
 }
 
+/** Derives slider bounds and precision for a numeric shader control. */
 export function getControlBounds(
   value: number,
   propType: ShaderPropType

@@ -5,6 +5,7 @@
 import type {ShaderModule} from '@luma.gl/shaders';
 import type {ConfigurableEffectDefinition} from '../../../../passes/effect-renderer';
 
+/** One normalized control value for each color channel. */
 type RGB = readonly [red: number, green: number, blue: number];
 
 /** Per-channel controls for the normalized RGB levels adjustment. */
@@ -21,9 +22,12 @@ export type LevelsProps = {
   outputWhite?: RGB;
 };
 
+/** Neutral lower endpoint for all three channels. */
 const BLACK = [0, 0, 0] as const;
+/** Neutral upper endpoint or unity gamma. */
 const WHITE = [1, 1, 1] as const;
 
+/** Remaps normalized input RGB while retaining source alpha. */
 const module = {
   name: 'levels',
   source: /* wgsl */ `
