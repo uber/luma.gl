@@ -102,7 +102,7 @@ Unsegmented scans automatically use WebGPU subgroup operations when the created 
 
 See [Optional WebGPU and WGSL features](https://luma.gl/next/docs/api-reference/webgpu/optional-features.md) for why these two capabilities use different discovery and request mechanisms.
 
-This path is especially relevant to GPU-resident trace visualization: hierarchy layout and stable visibility compaction both scan large flag arrays on interactive updates. The GPU Trace Viewer uses `featureLevel: 'max'`, so recent Chrome releases opt into the fast path automatically when the adapter supports it and report the selected path in the inspector.
+This path is especially relevant to GPU-resident trace visualization: hierarchy layout and stable visibility compaction both scan large flag arrays on interactive updates. The GPU Trace Viewer uses `featureLevel: 'core-max'`, so recent Chrome releases opt into the fast path automatically when the adapter supports it and report the selected path in the inspector.
 
 ### Live benchmark[​](#live-benchmark "Direct link to Live benchmark")
 

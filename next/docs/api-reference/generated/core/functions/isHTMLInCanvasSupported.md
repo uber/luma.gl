@@ -2,7 +2,7 @@
 
 > **isHTMLInCanvasSupported**(): `boolean`
 
-Defined in: [modules/core/src/api/adapter/device.ts:288](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L288)
+Defined in: [modules/core/src/api/adapter/device.ts:297](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L297)
 
 Whether the browser exposes the canvas-side HTML-in-Canvas proposal APIs.
 

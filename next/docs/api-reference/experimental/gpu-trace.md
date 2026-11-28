@@ -66,7 +66,7 @@ The trace viewer below is the primary interactive tour. It combines the GPU-resi
 
 * Compatibility
 
-  Desktop MAX WebGPU; 25M is an explicit hardware-qualified preset
+  Desktop WebGPU core-max; 25M is an explicit hardware-qualified preset
 
 [Open full page](https://luma.gl/next/examples/experimental/gpu-trace-viewer)[View source](https://github.com/visgl/luma.gl/tree/master/examples/experimental/gpu-trace-viewer)[Inspect graph](https://luma.gl/next/examples/experimental/gpu-trace-viewer?panel=graph)[Small](https://luma.gl/next/examples/experimental/gpu-trace-viewer?spans=250000\&dependencies=250000)[Representative](https://luma.gl/next/examples/experimental/gpu-trace-viewer?spans=4000000\&dependencies=4000000)[Stress](https://luma.gl/next/examples/experimental/gpu-trace-viewer?spans=25000000\&dependencies=25000000)
 

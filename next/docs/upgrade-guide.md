@@ -24,6 +24,10 @@ Use the [package index](https://luma.gl/next/docs/packages.md) to find APIs form
 
 For direct math.gl 5.0 imports, use the public subpaths. Use `@math.gl/core/matrix` for matrix and vector helpers, `@math.gl/core/types` for array types, and `@math.gl/geometry/primitives` for geometry classes. Use hyphenated projection subpaths such as `@math.gl/geospatial/projection-types`.
 
+### WebGPU device feature levels[​](#webgpu-device-feature-levels "Direct link to WebGPU device feature levels")
+
+Use `featureLevel: 'core-max'` where you previously requested `'max'`. Update comparisons of `device.info.featureLevel` and use `webgpu-core-max` for the corresponding example backend and browser tooling.
+
 ### Shaders and drawing[​](#shaders-and-drawing "Direct link to Shaders and drawing")
 
 * Create a `GLSLShaderAssembler` or `WGSLShaderAssembler` and pass it as `shaderAssembler` when an application needs shared hooks or modules.

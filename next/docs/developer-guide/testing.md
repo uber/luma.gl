@@ -52,7 +52,7 @@ yarn website-debug --example api/animation --backend webgpu-core
 yarn website-debug --example persistence --backend webgl2
 ```
 
-An example can be specified by route segment, full `/examples/...` route, alias, or full URL. Backend choices include `webgpu-core`, `webgpu-max`, `webgpu-compatibility`, and `webgl2`; `webgpu` is an alias for `webgpu-core`. Without an explicit backend, the runner prefers core WebGPU, then compatibility WebGPU, then WebGL2.
+An example can be specified by route segment, full `/examples/...` route, alias, or full URL. Backend choices include `webgpu-core`, `webgpu-core-max`, `webgpu-compatibility`, and `webgl2`; `webgpu` is an alias for `webgpu-core`. Without an explicit backend, the runner prefers core WebGPU, then compatibility WebGPU, then WebGL2.
 
 The runner writes a screenshot, WebGPU probe, page diagnostics, and the last URL to `.playwright-artifacts/`. For an interactive debugging connection, launch a managed browser with a debugging port or attach to a browser that was already started with one:
 

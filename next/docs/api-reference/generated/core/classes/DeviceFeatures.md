@@ -1,6 +1,6 @@
 # Class: DeviceFeatures
 
-Defined in: [modules/core/src/api/adapter/device.ts:261](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L261)
+Defined in: [modules/core/src/api/adapter/device.ts:270](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L270)
 
 Set-like class for features (lets apps check for WebGL / WebGPU extensions)
 
@@ -10,7 +10,7 @@ Set-like class for features (lets apps check for WebGL / WebGPU extensions)
 
 > **new DeviceFeatures**(`features?`, `disabledFeatures`): `DeviceFeatures`
 
-Defined in: [modules/core/src/api/adapter/device.ts:265](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L265)
+Defined in: [modules/core/src/api/adapter/device.ts:274](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L274)
 
 #### Parameters[​](#parameters "Direct link to Parameters")
 
@@ -32,7 +32,7 @@ Defined in: [modules/core/src/api/adapter/device.ts:265](https://github.com/visg
 
 > **\[iterator]**(): `IterableIterator`<[`DeviceFeature`](https://luma.gl/next/docs/api-reference/generated/core/type-aliases/DeviceFeature.md)>
 
-Defined in: [modules/core/src/api/adapter/device.ts:273](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L273)
+Defined in: [modules/core/src/api/adapter/device.ts:282](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L282)
 
 #### Returns[​](#returns-1 "Direct link to Returns")
 
@@ -44,7 +44,7 @@ Defined in: [modules/core/src/api/adapter/device.ts:273](https://github.com/visg
 
 > **has**(`feature`): `boolean`
 
-Defined in: [modules/core/src/api/adapter/device.ts:277](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L277)
+Defined in: [modules/core/src/api/adapter/device.ts:286](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L286)
 
 #### Parameters[​](#parameters-1 "Direct link to Parameters")
 

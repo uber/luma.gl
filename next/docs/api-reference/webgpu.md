@@ -47,7 +47,7 @@ const device = await luma.createDevice({
 
   adapters: [webgpuAdapter],
 
-  featureLevel: 'max'
+  featureLevel: 'core-max'
 
 });
 ```
@@ -66,7 +66,7 @@ const device = await luma.createDevice({
 });
 ```
 
-Device features must be requested before the `GPUDevice` is created and are reported through `device.features`. WGSL language extensions are different: the browser exposes them dynamically through `device.wgslLanguageFeatures`, and WGSL can validate one with a `requires` directive. `featureLevel: 'max'` requests every adapter device feature and maximum supported limit; WGSL language extensions never need to be added to the device descriptor.
+Device features must be requested before the `GPUDevice` is created and are reported through `device.features`. WGSL language extensions are different: the browser exposes them dynamically through `device.wgslLanguageFeatures`, and WGSL can validate one with a `requires` directive. `featureLevel: 'core-max'` requests every adapter device feature and maximum supported limit; WGSL language extensions never need to be added to the device descriptor.
 
 See [Optional WebGPU and WGSL features](https://luma.gl/next/docs/api-reference/webgpu/optional-features.md) for the full request, discovery, shader-gating, fallback, and limit-selection model.
 

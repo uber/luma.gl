@@ -8,18 +8,18 @@ See also [Issuing GPU Commands](https://luma.gl/next/docs/api-guide/gpu/gpu-comm
 
 `device.limits` exposes the main caps that influence buffer sizing, GPU data representation, and binding pressure.
 
-| Limit                             | WebGPU<br />max | WebGPU<br />core | WebGPU<br />compat | WebGL2 | Why it matters                                                  |
-| --------------------------------- | --------------- | ---------------- | ------------------ | ------ | --------------------------------------------------------------- |
-| `maxBufferSize`                   | `N/A`           | `N/A`            | `N/A`              | `N/A`  | Upper bound for one GPU buffer allocation.                      |
-| `maxUniformBufferBindingSize`     | `N/A`           | `N/A`            | `N/A`              | `N/A`  | Maximum bytes visible through one uniform-buffer binding.       |
-| `maxStorageBufferBindingSize`     | `N/A`           | `N/A`            | `N/A`              | `N/A`  | Maximum bytes visible through one storage-buffer binding.       |
-| `maxVertexBuffers`                | `N/A`           | `N/A`            | `N/A`              | `N/A`  | Total vertex-buffer bindings available to a render pipeline.    |
-| `maxVertexAttributes`             | `N/A`           | `N/A`            | `N/A`              | `N/A`  | Total shader vertex attributes available.                       |
-| `maxUniformBuffersPerShaderStage` | `N/A`           | `N/A`            | `N/A`              | `N/A`  | Uniform-buffer binding pressure within one shader stage.        |
-| `maxStorageBuffersPerShaderStage` | `N/A`           | `N/A`            | `N/A`              | `N/A`  | Storage-buffer binding pressure within one shader stage.        |
-| `maxStorageBuffersInVertexStage`  | `N/A`           | `N/A`            | `N/A`              | `N/A`  | Storage-buffer binding pressure available to vertex shaders.    |
-| `maxBindingsPerBindGroup`         | `N/A`           | `N/A`            | `N/A`              | `N/A`  | Total bindings available inside one WebGPU bind group.          |
-| `maxBindGroupsPlusVertexBuffers`  | `N/A`           | `N/A`            | `N/A`              | `N/A`  | Combined WebGPU pressure across bind groups and vertex buffers. |
+| Limit                             | WebGPU<br />core-max | WebGPU<br />core | WebGPU<br />compat | WebGL2 | Why it matters                                                  |
+| --------------------------------- | -------------------- | ---------------- | ------------------ | ------ | --------------------------------------------------------------- |
+| `maxBufferSize`                   | `N/A`                | `N/A`            | `N/A`              | `N/A`  | Upper bound for one GPU buffer allocation.                      |
+| `maxUniformBufferBindingSize`     | `N/A`                | `N/A`            | `N/A`              | `N/A`  | Maximum bytes visible through one uniform-buffer binding.       |
+| `maxStorageBufferBindingSize`     | `N/A`                | `N/A`            | `N/A`              | `N/A`  | Maximum bytes visible through one storage-buffer binding.       |
+| `maxVertexBuffers`                | `N/A`                | `N/A`            | `N/A`              | `N/A`  | Total vertex-buffer bindings available to a render pipeline.    |
+| `maxVertexAttributes`             | `N/A`                | `N/A`            | `N/A`              | `N/A`  | Total shader vertex attributes available.                       |
+| `maxUniformBuffersPerShaderStage` | `N/A`                | `N/A`            | `N/A`              | `N/A`  | Uniform-buffer binding pressure within one shader stage.        |
+| `maxStorageBuffersPerShaderStage` | `N/A`                | `N/A`            | `N/A`              | `N/A`  | Storage-buffer binding pressure within one shader stage.        |
+| `maxStorageBuffersInVertexStage`  | `N/A`                | `N/A`            | `N/A`              | `N/A`  | Storage-buffer binding pressure available to vertex shaders.    |
+| `maxBindingsPerBindGroup`         | `N/A`                | `N/A`            | `N/A`              | `N/A`  | Total bindings available inside one WebGPU bind group.          |
+| `maxBindGroupsPlusVertexBuffers`  | `N/A`                | `N/A`            | `N/A`              | `N/A`  | Combined WebGPU pressure across bind groups and vertex buffers. |
 
 See [Device Limits](https://luma.gl/next/docs/api-reference/core/device-limits.md) for the complete portable limit surface.
 
