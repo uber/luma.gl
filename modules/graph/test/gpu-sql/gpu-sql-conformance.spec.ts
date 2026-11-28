@@ -793,6 +793,59 @@ test('grouped ORDER BY matches a hidden computed key', async () => {
   expect(Array.from(result.getChild('total') ?? [])).toEqual([2]);
 });
 
+test('grouped HAVING uses a hidden computed key and ORDER BY uses a nested aggregate', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const actual = await executeGPUQuery(
+    device,
+    samples,
+    'SELECT COUNT(*) AS total FROM samples GROUP BY FLOOR(score) HAVING FLOOR(score) >= 0 ORDER BY ABS(SUM(score) - 3) ASC, FLOOR(score) DESC LIMIT 1'
+  );
+  expect(actual.schema.fields.map(field => field.name)).toEqual(['total']);
+  expect(Array.from(actual.getChild('total') ?? [])).toEqual([2]);
+});
+
+test('grouped ordering computes nullable expressions from output aliases', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const actual = await executeGPUQuery(
+    device,
+    samples,
+    'SELECT score AS key FROM samples GROUP BY score ORDER BY ABS(key) DESC NULLS FIRST, key ASC LIMIT 3'
+  );
+  const reference = queryArrowSQL(
+    'SELECT score, ABS(score) AS sort_key, COUNT(*) AS total FROM samples GROUP BY score, ABS(score) ORDER BY sort_key DESC NULLS FIRST, score ASC LIMIT 3',
+    new Map([['samples', samples]]),
+    {functions: [ABS]}
+  );
+  expect(actual.schema.fields.map(field => field.name)).toEqual(['key']);
+  expect(Array.from(actual.getChild('key') ?? [])).toEqual(
+    Array.from(reference.getChild('score') ?? [])
+  );
+  expect(Array.from(actual.getChild('key') ?? [])).toEqual([null, 3.75, -2.5]);
+});
+
+test('dense categorical grouping sorts by a computed aggregate expression', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const type = new arrow.Dictionary(new arrow.Utf8(), new arrow.Uint32(), 1);
+  const bucket = new arrow.Vector([
+    arrow.makeData({
+      type,
+      length: 3,
+      data: Uint32Array.of(2, 0, 2),
+      dictionary: arrow.vectorFromArray(['first', 'unused', 'last'], new arrow.Utf8())
+    })
+  ]);
+  const output = await executeGPUQuery(
+    device,
+    arrow.tableFromArrays({bucket}),
+    'SELECT bucket, COUNT(*) AS total FROM samples GROUP BY bucket ORDER BY total + 1 DESC'
+  );
+  expect(Array.from(output.getChild('bucket') ?? [])).toEqual(['last', 'first', 'unused']);
+  expect(Array.from(output.getChild('total') ?? [])).toEqual([2, 1, 0]);
+});
+
 /** Builds a native Arrow table with stable input types and nullable scores. */
 function makeSamples(identifiers: number[], scores: (number | null)[]): arrow.Table {
   return arrow.tableFromArrays({
