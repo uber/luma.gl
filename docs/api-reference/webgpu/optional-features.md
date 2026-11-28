@@ -50,19 +50,20 @@ WGSL conservative fragment depth is a language capability. Check `device.wgslLan
 
 ### Feature levels
 
-Use `featureLevel` to select a broader feature and limit policy:
+Use `featureLevel` to choose the validation rules, features, and limits the device starts with.
 
-| Feature level | Intended use |
-| --- | --- |
-| `'core'` | Default portable WebGPU profile. Optional adapter features are not requested unless listed in `optionalFeatures`. |
-| `'max'` | Requests every feature and maximum limit exposed by the selected adapter. Useful for capability-rich examples, diagnostics, and applications with several optional fast paths. |
-| `'compatibility'` | Requests the WebGPU compatibility profile. |
-| `'best-available'` | Starts with a compatibility adapter and upgrades it to core when supported. |
+| Feature level | Features and limits | Intended use |
+| --- | --- | --- |
+| `core` | Core WebGPU defaults. | The default for applications targeting desktop-class WebGPU. |
+| `max` | Core WebGPU with all supported adapter features and limits. | Diagnostics and applications that use the capabilities available on each core adapter. |
+| `compatibility` | WebGPU compatibility defaults. | The broadest portability across supported desktop and mobile adapters, including adapters that offer only compatibility mode. |
+| `compatibility-max` | Compatibility validation with all supported adapter features and limits, excluding the feature that upgrades to core. | Applications that run in compatibility mode and can make use of extra capabilities on the selected adapter, including mobile adapters. |
+| `best-available` | Starts from a compatibility adapter and upgrades to core defaults when supported. | Applications that work with both sets of defaults and prefer core where available. |
 
-`'max'` means “request everything this adapter supports,” not “guarantee every feature defined by
-WebGPU.” Feature-dependent code must still check `device.features`. Targeted libraries generally
-prefer `optionalFeatures` because it records their actual requirements and avoids requesting
-unrelated capabilities.
+Both max profiles depend on the hardware and browser. Check `device.features` and `device.limits`
+before using capabilities beyond the profile defaults. Explicit `requiredLimits` override the
+limits requested by either max profile. Use `optionalFeatures` to request individual features
+without enabling a max profile.
 
 ## Discover WGSL language features dynamically
 
