@@ -71,6 +71,36 @@ Loading interactive example…
 
 Add `{effect: smaaEffect, options: {threshold: 0.1}}` to the effect chain. Supply the [reference lookup tables](https://github.com/iryoku/smaa/tree/master/Textures) as bindings named `smaaAreaTexture` (160 × 560, `rg8unorm`) and `smaaSearchTexture` (64 × 16, `r8unorm`). Upload the raw table bytes in their original row order and use linear clamp-to-edge sampling for both. The [example loader](https://github.com/visgl/luma.gl/blob/master/examples/showcase/postprocessing/smaa-lookups.ts) shows the upload.
 
+## Adjust image levels[​](#adjust-image-levels "Direct link to Adjust image levels")
+
+Add `levelsEffect` to adjust normalized RGB. Each channel maps its input black point to its output black point and its input white point to its output white point. Gamma above one brightens the midtones. Use equal components to apply the same adjustment to all three channels. Use it after tone mapping for display-referred adjustments. The effect preserves alpha.
+
+```
+import {levelsEffect} from '@luma.gl/engine/effects';
+
+
+
+const levels = {
+
+  effect: levelsEffect,
+
+  options: {
+
+    inputBlack: [0.06, 0.06, 0.06],
+
+    inputWhite: [0.92, 0.92, 0.92],
+
+    gamma: [1.15, 1, 0.94]
+
+  }
+
+} as const;
+
+// Include levels in the EffectRenderer effects array.
+```
+
+Loading interactive example…
+
 ## Apply glfx image filters[​](#apply-glfx-image-filters "Direct link to Apply glfx image filters")
 
 Loading interactive example…
