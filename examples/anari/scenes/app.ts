@@ -93,6 +93,7 @@ export default class ANARIShowcase extends AnimationLoopTemplate {
   private readonly raySubmissionPacer = new GPUCommandGraphSubmissionPacer();
   /** Calibrates the ray trace dispatch independently of queue pacing. */
   private readonly rayBatchBudget = new RayBatchBudget();
+  /** Frame-rate indicator for the bottom row of the preview. */
   private readonly previewFrameRate = new PreviewFrameRate(document.getElementById('preview-fps'));
   private lastStatisticsUpdate = 0;
   private readonly deferredRendererAvailable: boolean;

@@ -53,6 +53,7 @@ export default class ANARIPlayground extends AnimationLoopTemplate {
   private rendererSubtype: ANARIRendererSubtype = 'default';
   private temporalAntialiasingEnabled = true;
   private rayRendererSettings: ANARIRendererParameters = {};
+  /** Frame-rate indicator for the bottom row of the preview. */
   private readonly previewFrameRate = new PreviewFrameRate(
     document.getElementById('scene-preview-fps')
   );
