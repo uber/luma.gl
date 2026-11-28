@@ -199,7 +199,7 @@ export function addGPUDataFrameSourcePage<Selection extends GPUTypeMap>(
 }
 
 /** Validates source identity, packed sort length, and storage capacity before GPU allocations. */
-function validateGPUGlobalSortCapacity<Source extends GPUTypeMap>(
+export function validateGPUGlobalSortCapacity<Source extends GPUTypeMap>(
   source: GPUDataFrame<Source>,
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>
 ): void {
