@@ -155,7 +155,7 @@ fn main(
       usage: writable ? 'storage-write' : 'storage-read'
     })),
     compile: ({device}) => {
-      const kernel = new Kernel(device, {id, source, shaderLayout: {attributes: [], bindings}});
+      const kernel = new Kernel(device, {id, source, shaderLayout: {bindings}});
       return {
         encode: ({computePass, getBuffer}) => {
           kernel.dispatch(computePass, {
