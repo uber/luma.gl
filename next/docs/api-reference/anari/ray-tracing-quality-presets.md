@@ -208,7 +208,7 @@ node scripts/playwright/chart-baseline-capture.mjs --sample-traversal \
   --frames 4 --width 640 --height 480
 ```
 
-The capture reports raw counts from the final encoded frame. Each 8×8 dispatch tile samples its top-left lane when that lane maps to a valid pixel. The report includes sampled pixels, primary and guide rays, shadow queries, continuation rays, TLAS and BLAS nodes visited by the nearest-hit and any-hit walkers, and triangle intersection tests. Counts describe the selected lanes and active interleave phase. Spatial correlation can bias them, so use matched scenes, resolutions, and phase settings when comparing results.
+The capture reports raw counts from the final encoded frame. Each 8×8 dispatch tile samples its top-left lane when that lane maps to a valid pixel. The report includes sampled pixels, primary and guide rays, shadow queries, continuation rays, TLAS and BLAS nodes visited by the nearest-hit and any-hit walkers, and triangle intersection tests. The `byRayType` breakdown attributes these counts to primary, guide, shadow, and continuation rays. Shadow work includes the point query used to initialize transmissive shadow media. Counts describe the selected lanes and active interleave phase. Spatial correlation can bias them, so use matched scenes, resolutions, and phase settings when comparing results.
 
 Applications can enable `sampleTraversal` on the ray-tracing renderer and call `statistics.rayTracing?.readTraversalCounters?.()` after submitting the frame and before encoding the next one. The diagnostic is disabled by default. When an application wraps frame encoding in an encoder timestamp-query scope, `statistics.rayTracing?.readGraphTimings?.()` reads the per-stage reports after submission.
 
