@@ -27,7 +27,7 @@ export type EffectPass<TargetName extends string = string> =
   | (FullscreenEffectPlan<TargetName>['steps'][number] & {kind: 'fullscreen'})
   | (Omit<FullscreenEffectPlan<TargetName>['steps'][number], 'shaderPass'> & {
       kind: 'filter' | 'sample';
-      module: ShaderModule;
+      module: ShaderModule<any, any, any>;
     });
 
 /**
