@@ -557,21 +557,16 @@ fn intersectBlasNodeBounds(
 fn intersectShadowBounds(origin: vec3<f32>, inverseDirection: vec3<f32>,
     parallelAxes: vec3<bool>, minimum: vec3<f32>, maximum: vec3<f32>,
     maximumDistance: f32) -> f32 {
-  if (any(minimum > maximum) ||
-      any(select(vec3<bool>(false), origin < minimum, parallelAxes)) ||
-      any(select(vec3<bool>(false), origin > maximum, parallelAxes))) {
-    return RAY_INFINITY;
-  }
+  let outsideSlabs = select(origin > maximum, vec3<bool>(true), origin < minimum);
+  let invalidSlabs = select(minimum > maximum, outsideSlabs, parallelAxes);
   let first = (minimum - origin) * inverseDirection;
   let second = (maximum - origin) * inverseDirection;
   let enters = select(min(first, second), vec3<f32>(0.0), parallelAxes);
   let exits = select(max(first, second), vec3<f32>(maximumDistance), parallelAxes);
   let nearest = max(0.0, max(enters.x, max(enters.y, enters.z)));
   let farthest = min(maximumDistance, min(exits.x, min(exits.y, exits.z)));
-  if (nearest > farthest || farthest <= RAY_EPSILON || nearest >= maximumDistance) {
-    return RAY_INFINITY;
-  }
-  return nearest;
+  let intervalValid = vec3<bool>(nearest <= farthest, farthest > RAY_EPSILON, nearest < maximumDistance);
+  return select(RAY_INFINITY, nearest, all(intervalValid) && !any(invalidSlabs));
 }
 
 fn intersectShadowNodeBounds(origin: vec3<f32>, inverseDirection: vec3<f32>,
