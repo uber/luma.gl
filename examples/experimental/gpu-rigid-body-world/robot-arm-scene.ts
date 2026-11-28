@@ -127,7 +127,15 @@ export class RobotArmScene {
       );
       for (const body of telescoping ? [5, 6] : [4, 5]) {
         add('finger-' + body, body, cube, steel, [0, 0, 0.37], [0.046, 0.043, 0.37]);
-        add('pad-' + body, body, sphere, graphite, [0, 0, 0], [0.095, 0.095, 0.095]);
+        const padHalfExtents = workcell?.padHalfExtents;
+        add(
+          'pad-' + body,
+          body,
+          padHalfExtents ? cube : sphere,
+          graphite,
+          [0, 0, 0],
+          padHalfExtents ?? [0.095, 0.095, 0.095]
+        );
         add('knuckle-' + body, body, sphere, enamel, [0, 0, 0.74], [0.095, 0.095, 0.095]);
       }
       if (workcell) return;
