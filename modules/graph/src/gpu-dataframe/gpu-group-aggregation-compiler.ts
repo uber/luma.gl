@@ -414,6 +414,9 @@ function addGPUGroupedAggregationToGraph<Selection extends GPUTypeMap, Result ex
       outputVectors,
       columns && [
         ...columns,
+        ...groupingKeys.flatMap(({output}) =>
+          output !== undefined && !columns.includes(output) ? [output] : []
+        ),
         ...definitions
           .filter(definition => !columns.includes(definition.name))
           .map(definition => definition.name)

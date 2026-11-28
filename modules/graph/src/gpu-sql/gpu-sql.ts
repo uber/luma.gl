@@ -328,7 +328,7 @@ function buildGPUSQLPlan(
   if (statement.having && !statement.groupBy && !aggregates.length) {
     throw new Error('GPUSQL HAVING requires GROUP BY or an aggregate');
   }
-  if (aggregates.length > 0 || statement.having || (statement.groupBy && statement.orderBy)) {
+  if (aggregates.length > 0 || statement.having || statement.groupBy) {
     let aggregateJoin: GPUAggregateJoin | undefined;
     const rightColumns: GPUJoinRightColumn[] = [];
     const joinedFormats = new Map<string, string | undefined>();
@@ -454,15 +454,10 @@ function buildGPUSQLPlan(
       return column(registerAggregate(operation, input, hiddenName)).node;
     };
     /** Binds a post-aggregation predicate against SELECT output and hidden reductions. */
-    const bindHaving = (columns: readonly string[]) =>
+    const bindHaving = (resolveColumn: (reference: GPUSQLColumnReference) => string) =>
       statement.having
         ? new GPUExpression<boolean, string>(
-            lowerSQLExpression(
-              statement.having,
-              parameters,
-              reference => resolveGPUSQLColumn(reference, '', columns),
-              bindAggregateCall
-            )
+            lowerSQLExpression(statement.having, parameters, resolveColumn, bindAggregateCall)
           )
         : undefined;
     /** Page bounds independent of the terminal execution route. */
@@ -514,7 +509,8 @@ function buildGPUSQLPlan(
         outputNames.set(item, output);
       }
 
-      const hiddenKeys = new Map<string, {source: string}>();
+      /** Unprojected groups keyed by their bound expression. */
+      const hiddenKeys = new Map<string, {source: string; output?: string}>();
       const keys = statement.groupBy.map<{source: string; output?: string}>(reference => {
         if (reference.type === 'Literal' && typeof reference.value === 'number') {
           const item = getGPUSQLProjectionItem(statement.items, reference.value, 'GROUP BY');
@@ -550,21 +546,61 @@ function buildGPUSQLPlan(
 
       const columns = statement.items.map(item => outputNames.get(item)!);
       for (const name of columns) reservedNames.add(name);
-      const having = bindHaving(columns);
+      /** Key-only and hidden-key queries emit observed groups, including dictionary inputs. */
+      const observed =
+        aggregates.length === 0 ||
+        keys.length > 1 ||
+        keys[0].output === undefined ||
+        !frame.dictionaries[keys[0].source];
+
+      /** Publishes only the hidden grouping keys referenced by a terminal clause. */
+      const publishKey = (expression: GPUExpressionNode): string | undefined => {
+        /** Canonical signature shared with SELECT and GROUP BY binding. */
+        const signature = JSON.stringify(expression);
+        /** Existing group descriptor also used by the execution planner. */
+        const key = selectedKeys.get(signature) ?? hiddenKeys.get(signature);
+        if (!key) return undefined;
+        if (key.output === undefined) {
+          /** Temporary column name reserved until final projection. */
+          let name = '__sqlPostGroupKey';
+          while (reservedNames.has(name) || Object.hasOwn(definitions, name)) name += '_';
+          reservedNames.add(name);
+          key.output = name;
+        }
+        return key.output;
+      };
+      /** Binds HAVING against public outputs and direct grouping keys. */
+      const having = bindHaving(reference => {
+        if (!reference.qualifier && columns.includes(reference.name)) return reference.name;
+        /** Output field holding the grouped source column. */
+        const key = publishKey(column(resolve(reference)).node);
+        if (!key) throw new Error('GPUSQL HAVING requires a SELECT output or group key');
+        return key;
+      });
+      /** Stable sort keys evaluated on the grouped result. */
       const ordering: GPUGlobalSortKey[] | undefined = statement.orderBy?.map(
         ({expression, direction, nulls}, index) => {
-          const column =
+          /** Resolve public outputs before matching bound group expressions. */
+          const output =
             expression.type === 'Literal' && typeof expression.value === 'number'
               ? getGPUSQLProjectionItem(columns, expression.value, 'ORDER BY')
-              : expression.type === 'Identifier' && !('gpuSQLParameter' in expression)
+              : expression.type === 'Identifier' &&
+                  !('gpuSQLParameter' in expression) &&
+                  columns.includes(expression.name)
                 ? expression.name
                 : undefined;
+          /** Hidden reduction if ORDER BY names an aggregate call directly. */
           const aggregate =
             expression.type === 'CallExpression' ? bindAggregateCall(expression) : undefined;
-          const sortColumn = aggregate?.kind === 'column' ? aggregate.name : column;
-          if (sortColumn === undefined || (!aggregate && !columns.includes(sortColumn))) {
+          /** Published field used by the GPU sorter. */
+          const sortColumn =
+            output ??
+            (aggregate?.kind === 'column'
+              ? aggregate.name
+              : publishKey(lowerSQLExpression(expression, parameters, resolve)));
+          if (sortColumn === undefined) {
             throw new Error(
-              'GPUSQL grouped ORDER BY requires a SELECT output name, position, or aggregate call'
+              'GPUSQL grouped ORDER BY requires a SELECT output, position, group key, or aggregate call'
             );
           }
           return {
@@ -580,17 +616,17 @@ function buildGPUSQLPlan(
         }
       );
       const {predicates, selectedColumns, derivedColumns} = query;
-      if (Object.keys(definitions).length === 0) {
-        throw new Error('GPUSQL GROUP BY requires at least one aggregation');
-      }
-      const normalized = normalizeGPUDataFrameAggregations<GPUTypeMap, string, GPUTypeMap>(
-        {...query, source: frame},
-        keys[0].output,
-        definitions,
-        joinedFormats
-      );
+      /** A key-only result uses observed groups without scheduling aggregate reductions. */
+      const normalized = Object.keys(definitions).length
+        ? normalizeGPUDataFrameAggregations<GPUTypeMap, string, GPUTypeMap>(
+            {...query, source: frame},
+            keys[0].output,
+            definitions,
+            joinedFormats
+          )
+        : [];
 
-      if (keys.length > 1 || keys[0].output === undefined || !frame.dictionaries[keys[0].source]) {
+      if (observed) {
         for (const {source} of keys) {
           const format = frame.schema.fields.find(field => field.name === source)?.format;
           if (
@@ -664,7 +700,7 @@ function buildGPUSQLPlan(
     /** Public aggregate names in SELECT order. */
     const columns = statement.items.map(item => outputNames.get(item)!);
     /** Bind before normalization to include hidden reductions in the compiled plan. */
-    const having = bindHaving(columns);
+    const having = bindHaving(reference => resolveGPUSQLColumn(reference, '', columns));
     for (const {expression} of statement.orderBy ?? []) {
       if (expression.type === 'Literal' && typeof expression.value === 'number') {
         getGPUSQLProjectionItem(columns, expression.value, 'ORDER BY');
@@ -697,9 +733,6 @@ function buildGPUSQLPlan(
       query.selectedColumns
     );
   }
-  if (statement.groupBy !== undefined)
-    throw new Error('GPUSQL GROUP BY requires at least one aggregation');
-
   const selected: string[] = [];
   const rightColumns: GPUJoinRightColumn[] = [];
   const joinedExpressions: GPUDataFrameDerivedColumn[] = [];
