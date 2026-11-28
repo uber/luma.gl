@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {RayTracingSceneRenderer, type RayTracingSceneRenderOptions} from '@luma.gl/anari';
+import {Buffer} from '@luma.gl/core';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {Geometry} from '@luma.gl/engine';
 import {Matrix4} from '@math.gl/core/matrix';
@@ -60,6 +61,24 @@ it('traces and picks the same placements with a surface-area build and retained 
       transforms: placements.map(x => new Matrix4().translate([x, x === 0 ? 1.7 : 0, 0]))
     };
 
+    /** Reads the center identifier from the independent full-resolution channel shader. */
+    async function readCenterIdentifier(id: string): Promise<number> {
+      const channels = renderer.captureChannels(id)!;
+      const region = {x: 16, y: 16, width: 1, height: 1};
+      const buffer = device.createBuffer({
+        byteLength: channels.identifierTexture.computeMemoryLayout(region).byteLength,
+        usage: Buffer.COPY_DST | Buffer.MAP_READ
+      });
+      try {
+        channels.identifierTexture.readBuffer(region, buffer);
+        const bytes = await buffer.readAsync();
+        return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(0, true);
+      } finally {
+        buffer.destroy();
+        channels.destroy();
+      }
+    }
+
     /** Capture color and picking at the initial and refitted poses. */
     async function capture(tlasBuilder: 'morton' | 'surfaceArea') {
       const id = tlasBuilder;
@@ -67,10 +86,12 @@ it('traces and picks the same placements with a surface-area build and retained 
       device.submit();
       const first = await renderer.readRadiance(id);
       const initialPick = await renderer.pick(id, 16, 16);
+      expect(await readCenterIdentifier(id)).toBe(4);
       const moved = renderer.render({...scene, id, tlasBuilder, surfaces: [movedSurface]});
       device.submit();
       const second = await renderer.readRadiance(id);
       const movedPick = await renderer.pick(id, 16, 16);
+      expect(await readCenterIdentifier(id)).toBe(0);
       expect(initial.rayTracing?.graph?.acceleration).toBeDefined();
       expect(moved.rayTracing?.graph?.refit).toBeDefined();
       expect(moved.rayTracing?.graph?.acceleration).toBeUndefined();

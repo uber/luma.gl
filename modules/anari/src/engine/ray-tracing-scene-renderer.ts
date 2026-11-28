@@ -50,6 +50,7 @@ import {GPUTextureHistory} from '@luma.gl/graph/gpu-core';
 import {createTransientView, getViewBinding, getViewElementOffset} from '@luma.gl/graph/gpu-core';
 import {
   getRayTracingScenePresentationShader,
+  getRayTracingTraversalShader,
   rayTracingPresentationUsesGuides,
   RAY_TRACING_BOUNDS_SHADER,
   RAY_BLEND_ALPHA_MODE,
@@ -814,8 +815,10 @@ export class RayTracingSceneRenderer {
     {source: string; computation: Computation}
   >();
   private readonly geometryCache = new Map<string, CompiledRayGeometry>();
-  private pickMaterialRevision?: string;
-  private channelMaterialRevision?: string;
+  /** Material and traversal layout for the cached picking computation. */
+  private pickShaderRevision?: string;
+  /** Material and traversal layout for the cached channel computation. */
+  private channelShaderRevision?: string;
   private pickComputation?: Computation;
   private channelComputation?: Computation;
 
@@ -1373,7 +1376,6 @@ export class RayTracingSceneRenderer {
         packedTriangleCount: resources.packedTriangleCount,
         primitiveCapacity: resources.primitiveCapacity,
         leafCapacity: resources.leafCapacity,
-        useSurfaceAreaBVH,
         lightCount: resources.lightCount,
         emitterCount: options.emitterSampling ? resources.emitterPrimitiveIndices.length : 0,
         directLightCount: lights.reduce(
@@ -1555,15 +1557,17 @@ export class RayTracingSceneRenderer {
     const commandEncoder = this.device.createCommandEncoder();
     let commandBuffer: ReturnType<typeof commandEncoder.finish> | undefined;
     try {
-      if (this.pickMaterialRevision !== resources.materialTextureRevision) {
+      /** Material bindings and the top-level node layout both specialize this pipeline. */
+      const shaderRevision = `${resources.materialTextureRevision}:${resources.useSurfaceAreaBVH}`;
+      if (this.pickShaderRevision !== shaderRevision) {
         this.pickComputation?.destroy();
         this.pickComputation = undefined;
-        this.pickMaterialRevision = resources.materialTextureRevision;
+        this.pickShaderRevision = shaderRevision;
       }
       this.pickComputation ??= new Computation(this.device, {
         id: 'ray-scene-picking',
         source: getRayMaterialTextureShader(
-          RAY_TRACING_PICK_SHADER,
+          getRayTracingTraversalShader(RAY_TRACING_PICK_SHADER, resources.useSurfaceAreaBVH),
           resources.retainedSurfaces,
           true
         ),
@@ -1689,15 +1693,17 @@ export class RayTracingSceneRenderer {
       textures.push(normalTexture);
       const projectedDepthTexture = createTexture('r32float');
       textures.push(projectedDepthTexture);
-      if (this.channelMaterialRevision !== resources.materialTextureRevision) {
+      /** Material bindings and the top-level node layout both specialize this pipeline. */
+      const shaderRevision = `${resources.materialTextureRevision}:${resources.useSurfaceAreaBVH}`;
+      if (this.channelShaderRevision !== shaderRevision) {
         this.channelComputation?.destroy();
         this.channelComputation = undefined;
-        this.channelMaterialRevision = resources.materialTextureRevision;
+        this.channelShaderRevision = shaderRevision;
       }
       this.channelComputation ??= new Computation(this.device, {
         id: 'ray-scene-channels',
         source: getRayMaterialTextureShader(
-          RAY_TRACING_CHANNEL_SHADER,
+          getRayTracingTraversalShader(RAY_TRACING_CHANNEL_SHADER, resources.useSurfaceAreaBVH),
           resources.retainedSurfaces,
           true
         ),
@@ -1820,7 +1826,7 @@ export class RayTracingSceneRenderer {
     assert(output.format === 'rgba16float');
     const textures = getRayMaterialTextures(resources.retainedSurfaces);
     const source = getRayMaterialTextureShader(
-      RAY_TRACING_IRRADIANCE_SHADER,
+      getRayTracingTraversalShader(RAY_TRACING_IRRADIANCE_SHADER, resources.useSurfaceAreaBVH),
       resources.retainedSurfaces
     );
     let cached = this.irradianceComputations.get(frameIdentifier);
@@ -2123,6 +2129,7 @@ export class RayTracingSceneRenderer {
       props.useSurfaceAreaBVH ? 'refit' : undefined
     );
     const traceGraph = this.createTraceGraph({
+      useSurfaceAreaBVH: props.useSurfaceAreaBVH,
       surfaces: props.surfaces,
       shaderOptions: props.shaderOptions,
       frameIdentifier,
@@ -2266,6 +2273,7 @@ export class RayTracingSceneRenderer {
       ? this.createTraversalTexture(internalWidth, internalHeight)
       : undefined;
     resources.traceGraph = this.createTraceGraph({
+      useSurfaceAreaBVH: resources.useSurfaceAreaBVH,
       surfaces: resources.retainedSurfaces,
       shaderOptions,
       frameIdentifier,
@@ -2303,6 +2311,7 @@ export class RayTracingSceneRenderer {
     shaderOptions: RayTracingShaderOptions
   ): void {
     const traceGraph = this.createTraceGraph({
+      useSurfaceAreaBVH: resources.useSurfaceAreaBVH,
       surfaces: resources.retainedSurfaces,
       shaderOptions,
       frameIdentifier,
@@ -3551,6 +3560,8 @@ export class RayTracingSceneRenderer {
   }
 
   private createTraceGraph(props: {
+    /** Chooses the compiled top-level traversal layout. */
+    useSurfaceAreaBVH: boolean;
     surfaces: readonly SceneSurface[];
     shaderOptions: RayTracingShaderOptions;
     frameIdentifier: string;
@@ -3880,9 +3891,12 @@ export class RayTracingSceneRenderer {
           props.traversalTexture
         )
       );
-    const traceSource = momentViews
-      ? getRayTracingMomentShader(RAY_TRACING_SCENE_SHADER)
-      : RAY_TRACING_SCENE_SHADER;
+    /** Base shader specialized for the retained top-level node layout. */
+    const traversalSource = getRayTracingTraversalShader(
+      RAY_TRACING_SCENE_SHADER,
+      props.useSurfaceAreaBVH
+    );
+    const traceSource = momentViews ? getRayTracingMomentShader(traversalSource) : traversalSource;
     graph.addComputePass({
       id: `${props.frameIdentifier}-trace-rays`,
       resources: [
@@ -5000,8 +5014,6 @@ function makeUniformData(props: {
   packedTriangleCount: number;
   primitiveCapacity: number;
   leafCapacity: number;
-  /** Whether the top-level buffer contains explicit links per node. */
-  useSurfaceAreaBVH: boolean;
   lightCount: number;
   directLightCount: number;
   emitterCount: number;
@@ -5040,7 +5052,7 @@ function makeUniformData(props: {
   data.set(fogColor, 32);
   data[35] = props.options.fogDensity ?? 0;
   unsignedData[36] = props.leafCapacity - 1;
-  unsignedData[37] = Number(props.useSurfaceAreaBVH);
+  unsignedData[37] = props.leafCapacity;
   unsignedData[38] = props.primitiveCapacity;
   unsignedData[39] = props.options.samplingFrameIndex ?? props.frameIndex;
   unsignedData[40] = props.displayWidth;
