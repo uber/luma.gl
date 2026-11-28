@@ -250,6 +250,12 @@
         text-align: right;
       }
 
+      #preview-fps {
+        min-width: 3ch;
+        color: #fff;
+        font-weight: 700;
+      }
+
       .meta-value {
         margin-top: 8px;
         color: rgba(238, 242, 255, 0.87);
@@ -337,7 +343,7 @@
         }
       }
     </style>
-    <script type="module" crossorigin src="./assets/showcase-Bz-SqY9N.js"></script>
+    <script type="module" crossorigin src="./assets/showcase-Bh0BqqxY.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/log-BpCqB9wS.js">
     <link rel="modulepreload" crossorigin href="./assets/buffer-layout-utils-Db1eZwfH.js">
     <link rel="modulepreload" crossorigin href="./assets/debug-hooks-CR467mn2.js">
@@ -349,7 +355,7 @@
     <link rel="modulepreload" crossorigin href="./assets/globals-Cmx-RtSw.js">
     <link rel="modulepreload" crossorigin href="./assets/log-17xwjbvQ.js">
     <link rel="modulepreload" crossorigin href="./assets/globals-DNyGuCwz.js">
-    <link rel="modulepreload" crossorigin href="./assets/usd-samples-CXcO0SYq.js">
+    <link rel="modulepreload" crossorigin href="./assets/usd-samples-DJdX9wjh.js">
   </head>
   <body>
     <div class="veil" aria-hidden="true"></div>
@@ -393,6 +399,10 @@
       <a class="playground-link" href="./playground.html">JSON LAB ↗</a>
     </aside>
     <aside class="telemetry">
+      <div title="Rendered preview frames per second, including pauses between ray batches">
+        <div class="meta-label">FPS</div>
+        <div id="preview-fps" class="meta-value">—</div>
+      </div>
       <div>
         <div class="meta-label">Instances</div>
         <div id="instance-count" class="meta-value">—</div>

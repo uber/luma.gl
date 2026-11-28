@@ -507,6 +507,12 @@
         text-align: right;
       }
 
+      #scene-preview-fps {
+        min-width: 3ch;
+        color: #fff;
+        font-weight: 700;
+      }
+
       .statistic-value {
         margin-top: 6px;
         color: rgba(242, 245, 255, 0.92);
@@ -581,7 +587,7 @@
         }
       }
     </style>
-    <script type="module" crossorigin src="./assets/playground-D1hkaBCk.js"></script>
+    <script type="module" crossorigin src="./assets/playground-MIfArcWy.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/log-BpCqB9wS.js">
     <link rel="modulepreload" crossorigin href="./assets/buffer-layout-utils-Db1eZwfH.js">
     <link rel="modulepreload" crossorigin href="./assets/debug-hooks-CR467mn2.js">
@@ -593,7 +599,7 @@
     <link rel="modulepreload" crossorigin href="./assets/globals-Cmx-RtSw.js">
     <link rel="modulepreload" crossorigin href="./assets/log-17xwjbvQ.js">
     <link rel="modulepreload" crossorigin href="./assets/globals-DNyGuCwz.js">
-    <link rel="modulepreload" crossorigin href="./assets/usd-samples-CXcO0SYq.js">
+    <link rel="modulepreload" crossorigin href="./assets/usd-samples-DJdX9wjh.js">
     <link rel="modulepreload" crossorigin href="./assets/memory-copy-utils-lw12n3re.js">
     <link rel="modulepreload" crossorigin href="./assets/glb-writer-C8l5M6L9.js">
     <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-DK3Fl9T5.js">
@@ -757,6 +763,10 @@
           </div>
           <div class="preview-footer">
             <div class="preview-statistics">
+              <div title="Rendered preview frames per second, including pauses between ray batches">
+                <div class="statistic-label">FPS</div>
+                <div id="scene-preview-fps" class="statistic-value">—</div>
+              </div>
               <div>
                 <div class="statistic-label">INSTANCES</div>
                 <div id="scene-instance-count" class="statistic-value">—</div>
