@@ -54,6 +54,9 @@ describe('@luma.gl/engine/text-fonts package boundary', () => {
     }
 
     expect(typeof fontsModule.createTextKerning).toBe('function');
+    expect(fontsModule.MAX_CANVAS_WIDTH, 'atlas width is exported from the fonts subpath').toBe(
+      1024
+    );
     expect(fontsModule.helvetiker.familyName).toBe('Helvetiker');
     expect('helvetiker' in textModule, 'bundled font data stays off the text root').toBe(false);
   });

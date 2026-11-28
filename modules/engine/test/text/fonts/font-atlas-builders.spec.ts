@@ -7,6 +7,7 @@ import {isBrowser} from 'probe.gl/env';
 import {
   buildBitmapFontAtlas,
   buildSdfFontAtlas,
+  getCharacterAtlasPage,
   type BitmapFontAtlasSettings,
   type FontAtlas
 } from '../../../src/text/fonts';
@@ -30,6 +31,28 @@ function assertCommonFontAtlasShape(fontAtlas: FontAtlas, label: string): void {
   expect(fontAtlas.width, `${label} reports its page width`).toBe(fontAtlas.pages[0]?.width);
   expect(fontAtlas.height, `${label} reports its page height`).toBe(fontAtlas.pages[0]?.height);
   expect(Object.keys(fontAtlas.mapping), `${label} maps requested glyphs`).toEqual(['A', 'B']);
+}
+
+/** Largest alpha on the border of each glyph frame. Zero means the distance field fits the frame. */
+function getFrameEdgeAlphas(fontAtlas: FontAtlas): Record<string, number> {
+  const edgeAlphas: Record<string, number> = {};
+  for (const [character, frame] of Object.entries(fontAtlas.mapping)) {
+    const canvas = fontAtlas.pages[getCharacterAtlasPage(frame)] as
+      | HTMLCanvasElement
+      | OffscreenCanvas;
+    const context = canvas.getContext('2d')!;
+    const {data, width, height} = context.getImageData(frame.x, frame.y, frame.width, frame.height);
+    let maxEdgeAlpha = 0;
+    for (let row = 0; row < height; row++) {
+      for (let column = 0; column < width; column++) {
+        if (row === 0 || column === 0 || row === height - 1 || column === width - 1) {
+          maxEdgeAlpha = Math.max(maxEdgeAlpha, data[(row * width + column) * 4 + 3]);
+        }
+      }
+    }
+    edgeAlphas[character] = maxEdgeAlpha;
+  }
+  return edgeAlphas;
 }
 
 it('fonts subpath bitmap and SDF builders return the common FontAtlas format', () => {
@@ -107,21 +130,14 @@ it('SDF glyph frames contain the full distance field without changing layout', (
   const characterSet = 'Hgjy_|.';
   const bitmapAtlas = buildBitmapFontAtlas({fontFamily: 'sans-serif', characterSet});
   const sdfAtlas = buildSdfFontAtlas({fontFamily: 'sans-serif', characterSet});
-  const canvas = sdfAtlas.pages[0] as HTMLCanvasElement | OffscreenCanvas;
-  const context = canvas.getContext('2d')!;
+  const edgeAlphas = getFrameEdgeAlphas(sdfAtlas);
   for (const character of characterSet) {
     const frame = sdfAtlas.mapping[character];
     const bitmapFrame = bitmapAtlas.mapping[character];
-    const {data, width, height} = context.getImageData(frame.x, frame.y, frame.width, frame.height);
-    let maxEdgeAlpha = 0;
-    for (let row = 0; row < height; row++) {
-      for (let column = 0; column < width; column++) {
-        if (row === 0 || column === 0 || row === height - 1 || column === width - 1) {
-          maxEdgeAlpha = Math.max(maxEdgeAlpha, data[(row * width + column) * 4 + 3]);
-        }
-      }
-    }
-    expect(maxEdgeAlpha, character + ' distance field reaches zero at the frame edges').toBe(0);
+    expect(
+      edgeAlphas[character],
+      character + ' distance field reaches zero at the frame edges'
+    ).toBe(0);
     expect(frame.advance).toBe(bitmapFrame.advance);
     expect(frame.width).toBe(bitmapFrame.width + 18);
     expect(frame.layoutOffsetX).toBe(-9);
@@ -138,13 +154,32 @@ it('SDF padding preserves larger caller buffers and caps oversized distance fiel
   const paddedAtlas = buildSdfFontAtlas({fontFamily: 'sans-serif', characterSet: 'H', buffer: 20});
   expect(paddedAtlas.mapping.H.width).toBe(bitmapAtlas.mapping.H.width + 40);
   expect(paddedAtlas.mapping.H.layoutOffsetX).toBe(-20);
-  const largeRadiusAtlas = buildSdfFontAtlas({
-    fontFamily: 'sans-serif',
-    characterSet: 'H',
-    radius: 1400
-  });
-  const frame = largeRadiusAtlas.mapping.H;
-  expect(frame.x + frame.width).toBeLessThanOrEqual(largeRadiusAtlas.width);
-  expect(frame.anchorX).toBeGreaterThan(0);
-  expect(frame.anchorX).toBeLessThan(frame.width);
+  for (const fontSize of [64, 512]) {
+    const largeRadiusAtlas = buildSdfFontAtlas({
+      fontFamily: 'sans-serif',
+      fontSize,
+      characterSet: 'H',
+      radius: 1400
+    });
+    const frame = largeRadiusAtlas.mapping.H;
+    const label = `fontSize ${fontSize} glyph`;
+    expect(frame.x + frame.width, `${label} fits the atlas width`).toBeLessThanOrEqual(
+      largeRadiusAtlas.width
+    );
+    // The anchor is the glyph center. It falls outside the frame if the bitmap is clipped.
+    expect(frame.anchorX, `${label} is inside its frame`).toBeGreaterThan(0);
+    expect(frame.anchorX, `${label} is inside its frame`).toBeLessThan(frame.width);
+  }
+});
+
+it('SDF glyph frames contain the full distance field with a large font', () => {
+  if (!isBrowser()) {
+    return;
+  }
+  // deck.gl#10780: the padding cap must not drop below the default field padding at large sizes
+  const sdfAtlas = buildSdfFontAtlas({fontFamily: 'sans-serif', fontSize: 512, characterSet: 'Hg'});
+  expect(
+    getFrameEdgeAlphas(sdfAtlas),
+    'distance field reaches zero inside each glyph frame'
+  ).toEqual({H: 0, g: 0});
 });

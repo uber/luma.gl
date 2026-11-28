@@ -1,0 +1,199 @@
+// luma.gl
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
+
+import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
+import {Buffer} from '@luma.gl/core';
+import {makeGPUAnalyticsTableFromArrowTable} from '@luma.gl/graph/arrow';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUDataFrame} from '@luma.gl/graph/gpu-dataframe';
+import type {GPUVector} from '@luma.gl/graph/gpu-data';
+import * as arrow from 'apache-arrow';
+import {expect, test} from 'vitest';
+
+/** Reads the dense prefix published by a join or its three diagnostic words. */
+async function readWords(vector: GPUVector<'uint32'>, length = vector.length): Promise<number[]> {
+  if (!length) return [];
+  const {buffer} = vector.data[0];
+  const bytes = await (buffer instanceof Buffer ? buffer : buffer.buffer).readAsync(0, length * 4);
+  return Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset, length));
+}
+
+test.each([
+  {
+    type: 'inner',
+    capacity: 3,
+    counts: [4, 3, 1],
+    left: [0, 0, 1],
+    right: [0, 3, 0],
+    validity: [1, 1, 1]
+  },
+  {
+    type: 'left',
+    capacity: 8,
+    counts: [7, 7, 0],
+    left: [0, 0, 1, 1, 2, 3, 4],
+    right: [0, 3, 0, 3, 0xffffffff, 0xffffffff, 0xffffffff],
+    validity: [1, 1, 1, 1, 0, 0, 0]
+  },
+  {
+    type: 'semi',
+    capacity: 8,
+    counts: [2, 2, 0],
+    left: [0, 1],
+    right: [0xffffffff, 0xffffffff],
+    validity: [0, 0]
+  },
+  {
+    type: 'anti',
+    capacity: 8,
+    counts: [3, 3, 0],
+    left: [2, 3, 4],
+    right: [0xffffffff, 0xffffffff, 0xffffffff],
+    validity: [0, 0, 0]
+  },
+  {type: 'inner', capacity: 0, counts: [4, 0, 1], left: [], right: [], validity: []}
+] as const)('joins composite numeric keys across batches for $type at capacity $capacity', async expected => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const leftTable = arrow.tableFromArrays({
+    department: arrow.vectorFromArray([2, 2, 3, null, 2], new arrow.Int32()),
+    shift: arrow.vectorFromArray([-0, 0, 1, 0, NaN], new arrow.Float32())
+  });
+  const rightTable = arrow.tableFromArrays({
+    unit: Uint32Array.of(2, 2, 7, 2, 2),
+    slot: Float32Array.of(0, 1, 1, -0, NaN)
+  });
+  const left = new GPUDataFrame({
+    ...makeGPUAnalyticsTableFromArrowTable(
+      device,
+      new arrow.Table([...leftTable.slice(0, 1).batches, ...leftTable.slice(1).batches])
+    ),
+    ownership: 'owned'
+  });
+  const right = new GPUDataFrame({
+    ...makeGPUAnalyticsTableFromArrowTable(
+      device,
+      new arrow.Table([...rightTable.slice(0, 2).batches, ...rightTable.slice(2).batches])
+    ),
+    ownership: 'owned'
+  });
+  try {
+    const compiled = left.joinPairs(
+      right,
+      {
+        keys: [
+          {left: 'department', right: 'unit'},
+          {left: 'shift', right: 'slot'}
+        ],
+        type: expected.type,
+        capacity: expected.capacity
+      },
+      new GPUCommandGraph(device)
+    );
+    try {
+      left.destroy();
+      right.destroy();
+      for (let execution = 0; execution < 2; execution++) {
+        const encoder = device.createCommandEncoder();
+        compiled.encode(encoder);
+        device.submit(encoder.finish());
+        expect(await readWords(compiled.counts)).toEqual(expected.counts);
+        expect(await readWords(compiled.leftRowIndices, expected.left.length)).toEqual(
+          expected.left
+        );
+        expect(await readWords(compiled.rightRowIndices, expected.right.length)).toEqual(
+          expected.right
+        );
+        expect(await readWords(compiled.rightValidity, expected.validity.length)).toEqual(
+          expected.validity
+        );
+      }
+    } finally {
+      compiled.destroy();
+    }
+  } finally {
+    left.destroy();
+    right.destroy();
+  }
+});
+
+test('counts every repeated right key while bounding output across right tiles', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const left = new GPUDataFrame({
+    ...makeGPUAnalyticsTableFromArrowTable(
+      device,
+      arrow.tableFromArrays({key: Int32Array.of(-1, -1)})
+    ),
+    ownership: 'owned'
+  });
+  const right = new GPUDataFrame({
+    ...makeGPUAnalyticsTableFromArrowTable(
+      device,
+      arrow.tableFromArrays({key: new Int32Array(300).fill(-1)})
+    ),
+    ownership: 'owned'
+  });
+  try {
+    const compiled = left.joinPairs(
+      right,
+      {keys: [{left: 'key', right: 'key'}], capacity: 258},
+      new GPUCommandGraph(device)
+    );
+    try {
+      const encoder = device.createCommandEncoder();
+      compiled.encode(encoder);
+      device.submit(encoder.finish());
+      expect(await readWords(compiled.counts)).toEqual([600, 258, 1]);
+      expect(await readWords(compiled.rightRowIndices)).toEqual(
+        Array.from({length: 258}, (_, index) => index)
+      );
+      expect(await readWords(compiled.leftRowIndices)).toEqual(new Array(258).fill(0));
+    } finally {
+      compiled.destroy();
+    }
+  } finally {
+    left.destroy();
+    right.destroy();
+  }
+});
+
+test('left joins publish unmatched rows for a schema-only right input', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const left = new GPUDataFrame({
+    ...makeGPUAnalyticsTableFromArrowTable(
+      device,
+      arrow.tableFromArrays({key: Uint32Array.of(0xffffffff, 7)})
+    ),
+    ownership: 'owned'
+  });
+  const right = new GPUDataFrame({
+    ...makeGPUAnalyticsTableFromArrowTable(
+      device,
+      new arrow.Table(new arrow.Schema([new arrow.Field('key', new arrow.Uint32())]))
+    ),
+    ownership: 'owned'
+  });
+  try {
+    const compiled = left.joinPairs(
+      right,
+      {keys: [{left: 'key', right: 'key'}], capacity: 1, type: 'left'},
+      new GPUCommandGraph(device)
+    );
+    try {
+      const encoder = device.createCommandEncoder();
+      compiled.encode(encoder);
+      device.submit(encoder.finish());
+      expect(await readWords(compiled.counts)).toEqual([2, 1, 1]);
+      expect(await readWords(compiled.leftRowIndices)).toEqual([0]);
+      expect(await readWords(compiled.rightValidity)).toEqual([0]);
+    } finally {
+      compiled.destroy();
+    }
+  } finally {
+    left.destroy();
+    right.destroy();
+  }
+});

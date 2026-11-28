@@ -8,6 +8,7 @@ import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils'
 import {EffectRenderer} from '@luma.gl/engine';
 import {
   chromaticAberrationEffect,
+  levelsEffect,
   lutColorGradingEffect,
   outputDitheringEffect,
   sharpenEffect
@@ -43,6 +44,32 @@ it.each([
   const ramp = [20, 60, 100, 140, 180];
   const rampPixels = ramp.flatMap(value => [value, value, value, 127]);
   const scenarios = [
+    {
+      effect: levelsEffect,
+      options: {},
+      width: 1,
+      height: 1,
+      data: [128, 64, 192, 127],
+      expected: [128],
+      expectedGreen: [64],
+      expectedBlue: [192]
+    },
+    {
+      effect: levelsEffect,
+      options: {
+        inputBlack: [64 / 255, 0, 0],
+        inputWhite: [192 / 255, 128 / 255, 192 / 255],
+        gamma: [1, 0.5, 1],
+        outputBlack: [16 / 255, 0, 0],
+        outputWhite: [1, 1, 128 / 255]
+      },
+      width: 2,
+      height: 1,
+      data: [128, 64, 192, 127, 0, 255, 255, 127],
+      expected: [136, 16],
+      expectedGreen: [64, 255],
+      expectedBlue: [128, 128]
+    },
     {
       effect: chromaticAberrationEffect,
       options: {amount: Math.hypot(5, 1) / 2},

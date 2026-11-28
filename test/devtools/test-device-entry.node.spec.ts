@@ -185,19 +185,17 @@ test('full material conformance remains scheduled and cannot silently omit a cas
     (step: {name: string}) => step.name === 'Verify the entire matrix executed'
   ).run;
   expect(verification).toContain(
-    `assert.equal(totalTests, ${RENDER_CONFORMANCE_TEST_PATTERNS.length + 14},`
+    `assert.equal(totalTests, ${RENDER_CONFORMANCE_TEST_PATTERNS.length + 18},`
   );
   expect(verification).toContain('<skipped');
   for (const path of RENDER_CONFORMANCE_TEST_PATTERNS) {
     const source = readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
-    if (
-      path.endsWith('ray-secondary-emitter-mis.spec.ts') ||
-      path.endsWith('ray-environment-lighting.spec.ts')
-    ) {
+    if (path.endsWith('ray-secondary-emitter-mis.spec.ts')) {
+      expect(source).toContain("const TRANSPORT_MODES = ['diffuse', 'pbr']");
+      expect(source.match(/^it\.each\(\s*TRANSPORT_MODES\s*\)/gm), path).toHaveLength(3);
+    } else if (path.endsWith('ray-environment-lighting.spec.ts')) {
       expect(source.match(/^it\.each\(/gm), path).toHaveLength(1);
-      expect(source.match(/^it\(/gm) ?? [], path).toHaveLength(
-        path.endsWith('ray-environment-lighting.spec.ts') ? 1 : 0
-      );
+      expect(source.match(/^it\(/gm), path).toHaveLength(1);
     } else if (path.endsWith('gltf-area-lights-render.spec.ts')) {
       expect(source.match(/^test\.each\(/gm), path).toHaveLength(2);
     } else if (path.endsWith('geographic-renderer.spec.ts')) {
