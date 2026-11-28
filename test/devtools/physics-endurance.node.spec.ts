@@ -37,6 +37,17 @@ test('nightly physics is scheduled, manually runnable, and fails on test failure
       'modules/graph/test/gpu-physics/physics-test-utils.ts'
     ])
   );
+  const alternatives = [
+    ...workflow.jobs.endurance.strategy.matrix.include.matchAll(/'(\[[^']+\])'/g)
+  ].map((match: RegExpMatchArray) => JSON.parse(match[1]));
+  expect(alternatives[0]).toEqual([
+    expect.objectContaining({group: 'physics-endurance', shard: '1/1'})
+  ]);
+  expect(alternatives[1]).toEqual([
+    expect.objectContaining({group: 'physics-endurance', shard: '1/1'}),
+    expect.objectContaining({group: 'physics', shard: '1/2'}),
+    expect.objectContaining({group: 'physics', shard: '2/2'})
+  ]);
   const step = workflow.jobs.endurance.steps.find(
     (entry: {name?: string}) => entry.name === 'Run full endurance matrix'
   );

@@ -35,9 +35,17 @@ concurrency:
 
 jobs:
   endurance:
-    name: Full physics endurance matrix
+    name: ${{ matrix.name }}
     runs-on: macos-15
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(github.event_name == 'pull_request' &&
+          '[{"name":"Full physics endurance matrix","group":"physics-endurance","shard":"1/1","artifact":"physics-endurance-results"}]' ||
+          '[{"name":"Full physics endurance matrix","group":"physics-endurance","shard":"1/1","artifact":"physics-endurance-results"},
+            {"name":"Native physics (1/2)","group":"physics","shard":"1/2","artifact":"physics-native-1-results"},
+            {"name":"Native physics (2/2)","group":"physics","shard":"2/2","artifact":"physics-native-2-results"}]') }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6
@@ -68,11 +76,20 @@ jobs:
       - name: Require WebGPU and WebGL presentation
         timeout-minutes: 2
         run: yarn test-presentation
+      - name: Run native physics shard
+        if: matrix.group == 'physics'
+        shell: bash
+        env:
+          LUMA_TEST_BROWSER_GROUP: physics
+        run: |
+          yarn test-headless --shard=${{ matrix.shard }} --no-coverage --reporter=default --reporter=junit --outputFile.junit=test-results/physics.xml 2>&1 | tee physics.log
       - name: Run full endurance matrix
+        if: matrix.group == 'physics-endurance'
         shell: bash
         run: |
           yarn test-physics-endurance --reporter=default --reporter=junit --outputFile.junit=test-results/physics-endurance.xml 2>&1 | tee physics-endurance.log
       - name: Verify the entire matrix executed
+        if: matrix.group == 'physics-endurance'
         run: |
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
@@ -85,9 +102,9 @@ jobs:
         if: always()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
-          name: physics-endurance-results
+          name: ${{ matrix.artifact }}
           path: |
-            test-results/physics-endurance.xml
-            physics-endurance.log
+            test-results/physics*.xml
+            physics*.log
           retention-days: 14
           if-no-files-found: warn

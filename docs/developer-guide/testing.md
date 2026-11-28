@@ -107,8 +107,8 @@ diagnostic. On Linux, an X display is required; use
 `yarn test-physics-endurance` runs the full-duration physics endurance specs
 without coverage instrumentation. The standard local headless suite includes the
 full-duration specs; release CI uses a separate group that excludes the endurance
-qualification. The dedicated physics workflow also runs the full matrix on a
-schedule and by manual dispatch.
+qualification. Scheduled and manually dispatched physics workflows run both the
+regular native physics shards and the full endurance matrix.
 
 ### Benchmarks and visual checks
 
