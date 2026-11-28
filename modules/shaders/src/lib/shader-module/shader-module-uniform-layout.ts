@@ -235,15 +235,14 @@ function extractShaderUniformBlockFieldNames(
 
   const fieldNames: string[] = [];
 
-  for (const sourceStatement of sourceBody.split(';')) {
-    const line = sourceStatement
-      .replace(/\/\/.*$/, '')
-      .replace(/\s+/g, ' ')
-      .trim();
-    if (!line || line.startsWith('#')) {
-      continue;
-    }
+  const declarationBody = sourceBody.replace(/\/\/.*$/gm, '');
+  const declarations =
+    language === 'wgsl'
+      ? declarationBody.split(/;|,(?=\s*[A-Za-z0-9_]+\s*:)/)
+      : declarationBody.replace(/^\s*#.*$/gm, '').split(';');
 
+  for (const declaration of declarations) {
+    const line = declaration.replace(/\s+/g, ' ').trim();
     const fieldMatch =
       language === 'wgsl'
         ? line.match(/^([A-Za-z0-9_]+)\s*:/)
