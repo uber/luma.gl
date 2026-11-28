@@ -28,6 +28,9 @@ export type ShadowsHighlightsProps = TonalUniforms & {
 /** Identity adjustment and its default tonal ranges. */
 const TONAL_DEFAULTS = {shadows: 0, highlights: 0, shadowWidth: 0.4, highlightWidth: 0.4};
 
+/** Default guide radius in half-resolution texels. */
+const DEFAULT_RADIUS = 8;
+
 /** Half-resolution texture sampling that remains portable across both backends. */
 const GUIDE_TARGET = {
   format: 'rgba8unorm',
@@ -118,7 +121,7 @@ vec4 shadowsHighlights_filterColor_ext(vec4 color, vec2 texSize, vec2 texCoord) 
  */
 export const shadowsHighlightsEffect = {
   name: tonalModule.name,
-  optionDefaults: {...TONAL_DEFAULTS, radius: 8},
+  optionDefaults: {...TONAL_DEFAULTS, radius: DEFAULT_RADIUS},
   optionUniforms: {
     gaussianBlur: {radius: {option: 'radius'}},
     shadowsHighlights: {
@@ -135,14 +138,14 @@ export const shadowsHighlightsEffect = {
       kind: 'sample',
       module: gaussianBlur,
       inputs: {sourceTexture: 'luma'},
-      uniforms: {delta: [1, 0]},
+      uniforms: {delta: [1, 0], radius: DEFAULT_RADIUS},
       output: 'horizontal'
     },
     {
       kind: 'sample',
       module: gaussianBlur,
       inputs: {sourceTexture: 'horizontal'},
-      uniforms: {delta: [0, 1]},
+      uniforms: {delta: [0, 1], radius: DEFAULT_RADIUS},
       output: 'guide'
     },
     {
