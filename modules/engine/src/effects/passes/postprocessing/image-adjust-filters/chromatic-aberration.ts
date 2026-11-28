@@ -29,12 +29,12 @@ fn chromaticAberration_sampleColor(
   let center = textureSample(sourceTexture, sourceTextureSampler, texCoord);
   let amount = max(chromaticAberration.amount, 0.0);
   if (amount == 0.0) { return center; }
-  let offset = (texCoord - 0.5) * amount / length(texSize * 0.5);
+  let offset = (texCoord - vec2f(0.5)) * amount / length(texSize * 0.5);
   let halfTexel = 0.5 / texSize;
   let red = textureSampleLevel(sourceTexture, sourceTextureSampler,
-    clamp(texCoord + offset, halfTexel, 1.0 - halfTexel), 0.0);
+    clamp(texCoord + offset, halfTexel, vec2f(1.0) - halfTexel), 0.0);
   let blue = textureSampleLevel(sourceTexture, sourceTextureSampler,
-    clamp(texCoord - offset, halfTexel, 1.0 - halfTexel), 0.0);
+    clamp(texCoord - offset, halfTexel, vec2f(1.0) - halfTexel), 0.0);
   return vec4f(red.r, center.g, blue.b, center.a);
 }
 `,
