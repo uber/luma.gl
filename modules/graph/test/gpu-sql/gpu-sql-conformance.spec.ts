@@ -1327,6 +1327,19 @@ test('UNION ALL accepts a schema-only branch without discarding remaining batche
   expect(Array.from(result.getChild('id') ?? [])).toEqual([1, 2]);
 });
 
+test('all-empty UNION ALL retains the first branch schema', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const empty = new arrow.Table(samples.schema);
+  const result = await executeGPUQuery(
+    device,
+    empty,
+    'SELECT id AS identifier, score FROM samples UNION ALL SELECT id, score FROM samples ORDER BY identifier LIMIT 2'
+  );
+  expect(result.numRows).toBe(0);
+  expect(result.schema.fields.map(field => field.name)).toEqual(['identifier', 'score']);
+});
+
 /** Builds a native Arrow table with stable input types and nullable scores. */
 function makeSamples(identifiers: number[], scores: (number | null)[]): arrow.Table {
   return arrow.tableFromArrays({

@@ -220,7 +220,7 @@ function makeUnionSource(
       /** The shared codebook for the compound column. */
       const dictionary = branches[0].dictionaries[field.name];
       if (dictionary) dictionaries[field.name] = dictionary;
-      if (!field.nullable) continue;
+      if (!field.nullable || !batches.length) continue;
       /** Preserved validity chunks, supplemented by all-valid masks. */
       const chunks = branches.flatMap((branch, branchIndex) => {
         /** Original output name in this branch. */
@@ -248,10 +248,9 @@ function makeUnionSource(
       ownedVectors.push(validity[field.name]!);
     }
     /** Combined table whose values still live in their original buffers. */
-    const table = new GPUTable({
-      batches,
-      schema: {fields, metadata: new Map(branches[0].table.schema.metadata)}
-    });
+    /** A schema-only table retains names and types when every branch is empty. */
+    const schema = {fields, metadata: new Map(branches[0].table.schema.metadata)};
+    const table = batches.length ? new GPUTable({batches, schema}) : new GPUTable({schema});
     return new GPUDataFrame({table, validity, dictionaries, ownership: 'owned'});
   } catch (error) {
     for (const batch of batches) batch.destroy();
