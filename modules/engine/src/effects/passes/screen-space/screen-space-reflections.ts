@@ -9,6 +9,7 @@ import {
 import type {Texture} from '@luma.gl/core';
 import type {FullscreenEffectModule} from '../../../passes/fullscreen-effect-module';
 import type {NumberArray16} from '@math.gl/core/types';
+import {temporalMotionReprojectionWGSL, type TemporalFrameJitter} from './temporal-frame';
 import {temporalHelpers} from './screen-space-shader-helpers';
 import {
   ssrCameraTemporal,
@@ -46,7 +47,7 @@ type SSRTraceUniforms = {
   frameIndex: number;
 };
 
-type SSRTemporalUniforms = {
+type SSRTemporalUniforms = TemporalFrameJitter & {
   inverseProjectionMatrix: Readonly<NumberArray16>;
   historyWeight: number;
   depthThreshold: number;
@@ -288,10 +289,13 @@ export const ssrTemporal = {
   name: 'ssrTemporal',
   source: /* wgsl */ `\
 ${temporalHelpers}
+${temporalMotionReprojectionWGSL}
 struct SSRTemporalUniforms {
   inverseProjectionMatrix: mat4x4f,
   historyWeight: f32,
   depthThreshold: f32,
+  currentJitter: vec2f,
+  previousJitter: vec2f,
 };
 
 @group(0) @binding(auto) var<uniform> ssrTemporal: SSRTemporalUniforms;
@@ -316,8 +320,12 @@ fn ssrTemporal_sampleColor(
     return vec4f(0.0);
   }
 
+  if (ssrTemporal.historyWeight <= 0.0) { return current; }
+
   let velocity = textureSampleLevel(velocityTexture, velocityTextureSampler, texCoord, 0).xy;
-  let previousCoord = texCoord - velocity;
+  let previousCoord = temporal_reprojectMotion(
+    texCoord - ssrTemporal.currentJitter, velocity
+  ) + ssrTemporal.previousJitter;
   let validCoordinate = all(previousCoord >= vec2f(0.0)) &&
     all(previousCoord <= vec2f(1.0));
   let clampedPreviousCoord = clamp(previousCoord, vec2f(0.0), vec2f(1.0));
@@ -371,9 +379,13 @@ fn ssrTemporal_sampleColor(
   uniformTypes: {
     inverseProjectionMatrix: 'mat4x4<f32>',
     historyWeight: 'f32',
-    depthThreshold: 'f32'
+    depthThreshold: 'f32',
+    currentJitter: 'vec2<f32>',
+    previousJitter: 'vec2<f32>'
   },
   propTypes: {
+    currentJitter: {value: [0, 0], private: true},
+    previousJitter: {value: [0, 0], private: true},
     inverseProjectionMatrix: {value: IDENTITY_MATRIX, private: true},
     historyWeight: {value: 0.86, min: 0, max: 0.97},
     depthThreshold: {value: 0.018, min: 0.0001, softMax: 0.1}

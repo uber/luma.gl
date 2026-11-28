@@ -11,6 +11,7 @@ import {
   GPUCommandEffectOperation,
   gtao,
   ssgi,
+  ssr,
   addGraphTAA,
   importTemporalGraphHistory,
   type TemporalFrame
@@ -332,6 +333,202 @@ it('composes half-resolution GTAO and SSGI with independent retained histories',
         encoder.destroy();
       }
     }
+  } finally {
+    for (const resource of resources.reverse()) resource.destroy();
+  }
+});
+
+it.each([
+  'velocity',
+  'camera'
+] as const)('graph SSR restores $0 history weight after a reset and rejects disocclusion', async (reprojection, context) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return context.skip();
+  const width = 4;
+  const height = 4;
+  const graph = new GPUCommandGraph<TemporalFrame>(device);
+  const resources: {destroy(): void}[] = [];
+  function own<Resource extends {destroy(): void}>(resource: Resource): Resource {
+    resources.push(resource);
+    return resource;
+  }
+  function makeView<Format extends TextureFormat>(id: string, texture: Texture, format: Format) {
+    return graph.createTextureView(
+      graph.importTexture(
+        {
+          id,
+          format,
+          width: texture.width,
+          height: texture.height,
+          usage: texture.props.usage
+        },
+        texture
+      )
+    );
+  }
+  function makeHistory<Format extends TextureFormat>(id: string, format: Format, size = 2) {
+    const pair = own(
+      new GPUTextureHistory(graph.device, {
+        id,
+        format,
+        width: size,
+        height: size,
+        usage: Texture.SAMPLE | Texture.RENDER
+      })
+    );
+    return {pair, roles: importTemporalGraphHistory(graph, id, pair)};
+  }
+  try {
+    const source = own(
+      device.createTexture({
+        width,
+        height,
+        format: 'rgba8unorm',
+        usage: Texture.SAMPLE | Texture.COPY_DST,
+        data: new Uint8Array(width * height * 4)
+      })
+    );
+    const normal = own(
+      device.createTexture({
+        width,
+        height,
+        format: 'rgba8unorm',
+        usage: Texture.SAMPLE | Texture.COPY_DST,
+        data: Uint8Array.from(Array.from({length: width * height}, () => [128, 128, 255, 0]).flat())
+      })
+    );
+    const velocity = own(
+      device.createTexture({
+        width,
+        height,
+        format: 'rgba8unorm',
+        usage: Texture.SAMPLE | Texture.COPY_DST,
+        data: new Uint8Array(width * height * 4)
+      })
+    );
+    const depth = own(
+      device.createTexture({
+        width,
+        height,
+        format: 'depth24plus',
+        usage: Texture.SAMPLE | Texture.RENDER
+      })
+    );
+    const depthTarget = own(
+      device.createFramebuffer({width, height, depthStencilAttachment: depth})
+    );
+    const output = own(
+      device.createTexture({
+        width,
+        height,
+        format: 'rgba8unorm',
+        usage: Texture.RENDER | Texture.COPY_SRC
+      })
+    );
+    const reflection = makeHistory('reflection', 'rgba16float');
+    const previousDepth = makeHistory(
+      'reflection-depth',
+      reprojection === 'camera' ? 'rgba8unorm' : 'rgba16float',
+      reprojection === 'camera' ? width : 2
+    );
+    const previousNormal =
+      reprojection === 'camera' ? makeHistory('reflection-normal', 'rgba8unorm', width) : undefined;
+    const history = {
+      ssrHistory: reflection.roles,
+      ssrHistoryDepth: previousDepth.roles,
+      ...(previousNormal ? {ssrHistoryNormal: previousNormal.roles} : {})
+    };
+    graph.add(
+      new GPUCommandEffectOperation<TemporalFrame>({
+        id: 'ssr',
+        input: makeView('color', source, 'rgba8unorm'),
+        output: makeView('output', output, 'rgba8unorm'),
+        bindings: {
+          depthTexture: makeView('depth', depth, 'depth24plus'),
+          normalTexture: makeView('normal', normal, 'rgba8unorm'),
+          ...(reprojection === 'velocity'
+            ? {velocityTexture: makeView('velocity', velocity, 'rgba8unorm')}
+            : {})
+        },
+        effects: [
+          {
+            effect: ssr,
+            options: {quality: 'balanced' as const, reprojection},
+            history,
+            // Deliberately miss all new rays so retained confidence is visible.
+            uniforms: {ssrTrace: {intensity: 0}, ssrComposite: {debugMode: 1}},
+            frameUniforms: {
+              ssrTemporal: {currentJitter: 'currentJitter', previousJitter: 'previousJitter'}
+            },
+            resetUniforms: {
+              [reprojection === 'camera' ? 'ssrCameraTemporal' : 'ssrTemporal']: {historyWeight: 0}
+            }
+          }
+        ]
+      })
+    );
+    const compiled = own(graph.compile());
+    const layout = output.computeMemoryLayout();
+    const readback = own(
+      device.createBuffer({byteLength: layout.byteLength, usage: Buffer.COPY_DST | Buffer.MAP_READ})
+    );
+    const histories = [reflection, previousDepth, ...(previousNormal ? [previousNormal] : [])];
+
+    async function renderFrame(resetHistory: boolean, currentDepth: number): Promise<number> {
+      const encoder = graph.device.createCommandEncoder();
+      const targets = [
+        {texture: reflection.pair.previousTexture, color: [1, 0, 0, 1] as const},
+        {
+          texture: previousDepth.pair.previousTexture,
+          color:
+            reprojection === 'camera' ? ([128 / 255, 0, 0, 1] as const) : ([0.5, 0, 0, 1] as const)
+        },
+        ...(previousNormal
+          ? [
+              {
+                texture: previousNormal.pair.previousTexture,
+                color: [128 / 255, 128 / 255, 1, 0] as const
+              }
+            ]
+          : [])
+      ].map(({texture, color}) => ({
+        framebuffer: graph.device.createFramebuffer({
+          width: texture.width,
+          height: texture.height,
+          colorAttachments: [texture]
+        }),
+        color
+      }));
+      try {
+        for (const {framebuffer, color} of targets) {
+          encoder.beginRenderPass({framebuffer, clearColor: [...color]}).end();
+        }
+        encoder
+          .beginRenderPass({framebuffer: depthTarget, clearColor: false, clearDepth: currentDepth})
+          .end();
+        compiled.encode(encoder, {
+          parameters: {currentJitter: [0, 0], previousJitter: [0, 0], resetHistory},
+          textures: Object.assign({}, ...histories.map(({roles}) => roles.getBindings()))
+        });
+        encoder.copyTextureToBuffer({
+          sourceTexture: output,
+          destinationBuffer: readback,
+          bytesPerRow: layout.bytesPerRow,
+          width,
+          height
+        });
+        graph.device.submit(encoder.finish());
+        for (const {pair} of histories) pair.advance();
+        return (await readback.readAsync())[layout.bytesPerRow + 4];
+      } finally {
+        for (const {framebuffer} of targets) framebuffer.destroy();
+        encoder.destroy();
+      }
+    }
+
+    expect(await renderFrame(true, 0.5)).toBe(0);
+    expect(await renderFrame(false, 0.5)).toBeCloseTo(204, -1);
+    expect(await renderFrame(false, 0.75)).toBe(0);
   } finally {
     for (const resource of resources.reverse()) resource.destroy();
   }
