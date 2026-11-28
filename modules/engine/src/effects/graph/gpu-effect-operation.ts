@@ -24,19 +24,6 @@ import {
   type CompositeShaderPass,
   type ShaderPassRenderTarget
 } from '@luma.gl/shaders';
-import type {NumberArray16} from '@math.gl/core/types';
-import {
-  gtao,
-  gtaoEvaluate,
-  gtaoTemporal,
-  type GTAOCompositeShaderPassOptions
-} from '../passes/screen-space/gtao';
-import {
-  ssgi,
-  ssgiTrace,
-  ssgiTemporal,
-  type SSGICompositeShaderPassOptions
-} from '../passes/screen-space/screen-space-global-illumination';
 import {taa, taaResolve} from '../passes/screen-space/temporal-antialiasing';
 import type {TemporalFrame} from '../passes/screen-space/temporal-frame';
 import type {TemporalGraphHistory} from './temporal-graph-history';
@@ -44,7 +31,6 @@ import {copyPass} from '../passes/screen-space/copy-pass';
 import {
   resolveEffect,
   resolveEffectEntries,
-  resolveEffectOptions,
   type EffectEntries
 } from '../../passes/effect-renderer';
 import {
@@ -338,154 +324,52 @@ export function addGraphTAA<Frame extends TemporalFrame>(
   }
 }
 
-/** Frame values for motion-reprojected screen-space lighting. */
-export type ScreenSpaceLightingFrame = TemporalFrame & {
-  /** Projection used to render the current G-buffer. */
-  projectionMatrix: Readonly<NumberArray16>;
-  /** Inverse of the current G-buffer projection. */
-  inverseProjectionMatrix: Readonly<NumberArray16>;
-  /** Sampling sequence index, supplied independently of history rotation. */
-  frameIndex: number;
+/** Declarative frame inputs for a single occurrence in the command graph. */
+type GraphEffectFrameBindings<Frame> = {
+  /** Retained texture roles keyed by logical history resource name. */
+  history?: Readonly<Record<string, TemporalGraphHistory>>;
+  /** Frame field to read for each shader module uniform. */
+  frameUniforms?: Readonly<Record<string, Readonly<Record<string, Extract<keyof Frame, string>>>>>;
+  /** Uniform overrides applied only on a history reset. */
+  resetUniforms?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
 };
 
-/** Borrowed graph resources for a motion-reprojected lighting effect. */
-type GraphScreenSpaceLightingProps<HistoryFormat extends TextureFormatColor> = {
-  /** Node ID prefix. */
+/** A fullscreen effect chain with logical views and optional temporal bindings. */
+export type GraphEffectsProps<Frame, Options extends readonly unknown[]> = {
+  /** Scope for generated graph nodes. */
   id: string;
-  /** Full-resolution scene color. */
+  /** Source color view. */
   input: GraphTextureView<TextureFormatColor>;
-  /** Full-resolution composited color. */
+  /** Destination color view. */
   output: GraphTextureView<TextureFormatColor>;
-  /** Full-resolution hardware depth. */
-  depth: GraphTextureView;
-  /** Full-resolution G-buffer normals. */
-  normal: GraphTextureView;
-  /** Full-resolution motion in unjittered top-left UV units, current minus previous. */
-  velocity: GraphTextureView;
-  /** Retained lighting signal at the configured effect resolution. */
-  history: TemporalGraphHistory<HistoryFormat>;
-  /** Packed hardware depth at the configured effect resolution. */
-  depthHistory: TemporalGraphHistory<'rgba16float'>;
-  /** Optional module settings, keyed by shader module name. */
-  uniforms?: Readonly<Record<string, Record<string, unknown>>>;
+  /** Shared sampled texture bindings keyed by shader binding name. */
+  bindings?: Readonly<Record<string, GraphTextureView>>;
+  /** Typed effect entries with optional per-occurrence history and frame mappings. */
+  effects: GPUEffectEntries<Options, GraphTextureView> & {
+    readonly [Index in keyof Options]: GraphEffectFrameBindings<Frame>;
+  };
 };
 
-/** GTAO graph inputs and the optional direct/ambient separation. */
-export type GraphGTAOProps = GraphScreenSpaceLightingProps<'rgba8unorm'> & {
-  /** AO resolution and composition mode. */
-  options?: GTAOCompositeShaderPassOptions;
-  /** Required when applying AO only to the ambient contribution. */
-  ambientLighting?: GraphTextureView;
-};
-
-/** SSGI graph inputs and trace resolution options. */
-export type GraphSSGIProps = GraphScreenSpaceLightingProps<'rgba16float'> & {
-  /** Diffuse tracing and accumulation resolution. */
-  options?: SSGICompositeShaderPassOptions;
-};
-
-/** Adds GTAO evaluation, reprojection, denoising and composition to a WebGPU command graph. */
-export function addGraphGTAO<Frame extends ScreenSpaceLightingFrame>(
-  graph: GPUCommandGraph<Frame>,
-  props: GraphGTAOProps
-): void {
-  // Ambient-only composition needs the separate ambient-light buffer.
-  assert(props.options?.composition !== 'ambient-only' || props.ambientLighting);
-  addGraphScreenSpaceLighting(graph, props, {
-    definition: resolveEffect(
-      resolveEffectOptions<GTAOCompositeShaderPassOptions, keyof typeof gtao.resources>(
-        gtao,
-        props.options
-      )
-    ),
-    history: {gtaoHistory: props.history, gtaoHistoryDepth: props.depthHistory},
-    traceModule: gtaoEvaluate.name,
-    temporalModule: gtaoTemporal.name,
-    defaultHistoryWeight: gtaoTemporal.propTypes.historyWeight.value,
-    ...(props.ambientLighting ? {bindings: {ambientLightingTexture: props.ambientLighting}} : {})
-  });
-}
-
-/** Adds SSGI tracing, reprojection, denoising and composition to a WebGPU command graph. */
-export function addGraphSSGI<Frame extends ScreenSpaceLightingFrame>(
-  graph: GPUCommandGraph<Frame>,
-  props: GraphSSGIProps
-): void {
-  addGraphScreenSpaceLighting(graph, props, {
-    definition: resolveEffect(
-      resolveEffectOptions<SSGICompositeShaderPassOptions, keyof typeof ssgi.resources>(
-        ssgi,
-        props.options
-      )
-    ),
-    history: {ssgiHistory: props.history, ssgiHistoryDepth: props.depthHistory},
-    traceModule: ssgiTrace.name,
-    temporalModule: ssgiTemporal.name,
-    defaultHistoryWeight: ssgiTemporal.propTypes.historyWeight.value
-  });
-}
-
-/** Maps frame uniforms and caller-owned history to the shared render-node lowering. */
-function addGraphScreenSpaceLighting<Frame extends ScreenSpaceLightingFrame>(
-  graph: GPUCommandGraph<Frame>,
-  props: GraphScreenSpaceLightingProps<TextureFormatColor>,
-  config: {
-    definition: CompositeShaderPass;
-    history: Readonly<Record<string, TemporalGraphHistory>>;
-    traceModule: string;
-    temporalModule: string;
-    defaultHistoryWeight: number;
-    bindings?: Readonly<Record<string, GraphTextureView>>;
-  }
-): void {
+/** Append declarative effects and their retained resources to a WebGPU command graph. */
+export function addGraphEffects<
+  Frame extends {resetHistory?: boolean},
+  Options extends readonly unknown[]
+>(graph: GPUCommandGraph<Frame>, props: GraphEffectsProps<Frame, Options>): void {
   assert(graph.device.type === 'webgpu');
-  for (const view of [
-    props.input,
-    props.depth,
-    props.normal,
-    props.velocity,
-    ...Object.values(config.bindings ?? {})
-  ]) {
-    assert(
-      view.width === props.output.width &&
-        view.height === props.output.height &&
-        view.dimension === '2d' &&
-        view.texture.samples === 1
-    );
-  }
-  const configuredWeight = props.uniforms?.[config.temporalModule]?.['historyWeight'];
-  const historyWeight =
-    typeof configuredWeight === 'number' ? configuredWeight : config.defaultHistoryWeight;
+  const effects = planEffectOccurrences<Options, GraphTextureView>(props.effects).map(
+    (effect, index) => ({
+      ...effect,
+      temporal: props.effects[index]
+    })
+  );
   const nodes = buildEffectNodes<GraphTextureView, Frame>(graph, {
     id: graph.getUniqueResourceId(props.id),
     source: props.input,
     output: props.output,
     resolveTexture: view => view,
-    bindings: {
-      depthTexture: props.depth,
-      normalTexture: props.normal,
-      velocityTexture: props.velocity,
-      ...config.bindings
-    },
-    effects: [{definition: config.definition}],
-    history: config.history,
-    uniforms: props.uniforms,
-    getFrameUniforms: ({
-      projectionMatrix,
-      inverseProjectionMatrix,
-      frameIndex,
-      currentJitter,
-      previousJitter,
-      resetHistory
-    }) => ({
-      [config.traceModule]: {projectionMatrix, inverseProjectionMatrix, frameIndex},
-      [config.temporalModule]: {
-        inverseProjectionMatrix,
-        currentJitter,
-        previousJitter,
-        historyWeight: resetHistory ? 0 : historyWeight
-      }
-    })
+    bindings: props.bindings ?? {},
+    effects,
+    allowCompute: true
   });
   for (const node of nodes) {
     if (node.type === 'render') graph.addRenderPass(node);
@@ -502,7 +386,9 @@ function buildEffectNodes<TextureBinding, Frame = void>(
     output: GraphTextureView<TextureFormatColor>;
     resolveTexture: (value: TextureBinding, bindingName: string) => GraphTextureView;
     bindings: Readonly<Record<string, TextureBinding>>;
-    effects: readonly PlannedEffectOccurrence<TextureBinding>[];
+    effects: readonly (PlannedEffectOccurrence<TextureBinding> & {
+      temporal?: GraphEffectFrameBindings<Frame>;
+    })[];
     uniforms?: Readonly<Record<string, Record<string, unknown>>>;
     flipY?: boolean;
     allowCompute?: boolean;
@@ -526,10 +412,11 @@ function buildEffectNodes<TextureBinding, Frame = void>(
       ])
     );
   const sharedBindings = resolveBindings(props.bindings);
-  const plans = props.effects.map(({definition: effect, bindings, uniforms}) => ({
+  const plans = props.effects.map(({definition: effect, bindings, uniforms, temporal}) => ({
     effect,
     bindings: {...sharedBindings, ...resolveBindings(bindings)},
     uniforms,
+    temporal,
     ...planFullscreenPasses(graph.device, effect, {
       allowCompute: props.allowCompute === true,
       colorFormat
@@ -557,16 +444,17 @@ function buildEffectNodes<TextureBinding, Frame = void>(
 
   for (const [
     planIndex,
-    {effect, bindings: effectBindings, uniforms, compute, passes}
+    {effect, bindings: effectBindings, uniforms, temporal, compute, passes}
   ] of plans.entries()) {
     const targets: Record<string, Target> = Object.create(null);
     const written = new Set<GraphTextureView>();
+    const historyRoles = temporal?.history ?? props.history;
     for (const [name, spec] of Object.entries(effect.renderTargets ?? {})) {
       if (name === 'original' || name === 'previous') {
         throw new Error(effect.name + ': reserved target ' + name);
       }
       if (spec.lifetime === 'history') {
-        const history = props.history?.[name];
+        const history = historyRoles?.[name];
         if (!history) throw new Error(effect.name + ': missing history roles for ' + name);
         for (const view of [history.previous, history.current]) {
           assert(
@@ -599,7 +487,7 @@ function buildEffectNodes<TextureBinding, Frame = void>(
       if (name === 'previous') return previous;
       const target = targets[name];
       if (target && !written.has(target.view)) {
-        const history = props.history?.[name];
+        const history = historyRoles?.[name];
         if (history) return {view: history.previous, sampler: target.sampler};
       }
       if (!target || !written.has(target.view)) {
@@ -684,7 +572,7 @@ function buildEffectNodes<TextureBinding, Frame = void>(
             : createTarget('previous')
           : targets[name];
       if (!destination) throw new Error(effect.name + ': unknown output ' + name);
-      emitRender(pass, bindings, destination, flipY, uniforms?.[pass.shaderPass.name]);
+      emitRender(pass, bindings, destination, flipY, uniforms?.[pass.shaderPass.name], temporal);
       written.add(destination.view);
       if (name === 'previous') previous = destination;
     }
@@ -719,7 +607,8 @@ function buildEffectNodes<TextureBinding, Frame = void>(
     bindings: Record<string, Target>,
     destination: Target,
     flip: boolean,
-    uniforms?: Readonly<Record<string, unknown>>
+    uniforms?: Readonly<Record<string, unknown>>,
+    temporal?: GraphEffectFrameBindings<Frame>
   ) {
     const inputs = new GPURenderInputs({
       textures: Object.fromEntries(
@@ -738,8 +627,30 @@ function buildEffectNodes<TextureBinding, Frame = void>(
             .filter(([, target]) => target.sampler)
             .map(([name, target]) => [name, device.createSampler(target.sampler!)])
         );
+        const moduleName = pass.shaderPass.name;
+        const frameMappings = temporal?.frameUniforms?.[moduleName];
+        const resetOverrides = temporal?.resetUniforms?.[moduleName];
+        // Shader uniforms persist across encodings, so restore overridden defaults after reset.
+        const resetDefaults = resetOverrides
+          ? Object.fromEntries(
+              Object.keys(resetOverrides).map(name => [
+                name,
+                pass.shaderPass.defaultUniforms?.[name] ?? pass.shaderPass.propTypes?.[name]?.value
+              ])
+            )
+          : undefined;
         return {
           prepare: encoding => {
+            const frame = encoding.parameters;
+            const frameUniforms = frameMappings
+              ? Object.fromEntries(
+                  Object.entries(frameMappings).map(([uniform, field]) => [
+                    uniform,
+                    frame[field as keyof Frame]
+                  ])
+                )
+              : undefined;
+            const reset = (frame as {resetHistory?: boolean} | undefined)?.resetHistory;
             const textures = inputs.resolveBindings(
               executable.model.pipeline.shaderLayout,
               encoding
@@ -756,10 +667,13 @@ function buildEffectNodes<TextureBinding, Frame = void>(
               bindings: {...textures, ...resolvedSamplers},
               textureScale: calculateTextureScale(sourceView, destination.view),
               uniforms: {
+                ...resetDefaults,
                 ...pass.uniforms,
                 ...props.uniforms?.[pass.shaderPass.name],
                 ...uniforms,
-                ...props.getFrameUniforms?.(encoding.parameters)[pass.shaderPass.name]
+                ...props.getFrameUniforms?.(frame)[moduleName],
+                ...frameUniforms,
+                ...(reset ? resetOverrides : undefined)
               }
             });
           },

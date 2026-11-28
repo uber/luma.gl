@@ -4,14 +4,15 @@
 
 import {expect, it} from 'vitest';
 import {Buffer, Texture, type TextureFormat} from '@luma.gl/core';
+import type {NumberArray16} from '@math.gl/core/types';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUCommandGraph, GPUTextureHistory} from '@luma.gl/graph/gpu-core';
 import {
-  addGraphGTAO,
-  addGraphSSGI,
+  addGraphEffects,
+  gtao,
+  ssgi,
   addGraphTAA,
   importTemporalGraphHistory,
-  type ScreenSpaceLightingFrame,
   type TemporalFrame
 } from '@luma.gl/engine/effects';
 
@@ -171,7 +172,13 @@ it('composes half-resolution GTAO and SSGI with independent retained histories',
 
   const width = 4;
   const height = 4;
-  const graph = new GPUCommandGraph<ScreenSpaceLightingFrame>(device);
+  const graph = new GPUCommandGraph<
+    TemporalFrame & {
+      projectionMatrix: Readonly<NumberArray16>;
+      inverseProjectionMatrix: Readonly<NumberArray16>;
+      frameIndex: number;
+    }
+  >(device);
   const resources: {destroy(): void}[] = [];
   function own<Resource extends {destroy(): void}>(resource: Resource): Resource {
     resources.push(resource);
@@ -243,40 +250,45 @@ it('composes half-resolution GTAO and SSGI with independent retained histories',
         usage: Texture.RENDER | Texture.COPY_SRC
       })
     );
-    const scene = {
-      depth: importTexture('depth', depth, 'depth24plus'),
-      normal: importTexture('normal', normal, 'rgba8unorm'),
-      velocity: importTexture('velocity', velocity, 'rgba8unorm'),
-      options: {resolutionScale: 0.5}
-    };
-    const intermediate = graph.createTextureView(
-      graph.createTransientTexture({
-        id: 'ao-color',
-        width,
-        height,
-        format: 'rgba8unorm',
-        usage: Texture.RENDER | Texture.SAMPLE
-      })
-    );
     const ao = makeHistory('ao', 'rgba8unorm');
     const aoDepth = makeHistory('ao-depth', 'rgba16float');
     const diffuse = makeHistory('diffuse', 'rgba16float');
     const diffuseDepth = makeHistory('diffuse-depth', 'rgba16float');
-    addGraphGTAO(graph, {
-      ...scene,
-      id: 'gtao',
+    const trace = {
+      projectionMatrix: 'projectionMatrix',
+      inverseProjectionMatrix: 'inverseProjectionMatrix',
+      frameIndex: 'frameIndex'
+    } as const;
+    const temporal = {
+      inverseProjectionMatrix: 'inverseProjectionMatrix',
+      currentJitter: 'currentJitter',
+      previousJitter: 'previousJitter'
+    } as const;
+    addGraphEffects(graph, {
+      id: 'lighting',
       input: importTexture('source', source, 'rgba8unorm'),
-      output: intermediate,
-      history: ao.roles,
-      depthHistory: aoDepth.roles
-    });
-    addGraphSSGI(graph, {
-      ...scene,
-      id: 'ssgi',
-      input: intermediate,
       output: importTexture('output', output, 'rgba8unorm'),
-      history: diffuse.roles,
-      depthHistory: diffuseDepth.roles
+      bindings: {
+        depthTexture: importTexture('depth', depth, 'depth24plus'),
+        normalTexture: importTexture('normal', normal, 'rgba8unorm'),
+        velocityTexture: importTexture('velocity', velocity, 'rgba8unorm')
+      },
+      effects: [
+        {
+          effect: gtao,
+          options: {resolutionScale: 0.5},
+          history: {gtaoHistory: ao.roles, gtaoHistoryDepth: aoDepth.roles},
+          frameUniforms: {gtaoEvaluate: trace, gtaoTemporal: temporal},
+          resetUniforms: {gtaoTemporal: {historyWeight: 0}}
+        },
+        {
+          effect: ssgi,
+          options: {resolutionScale: 0.5},
+          history: {ssgiHistory: diffuse.roles, ssgiHistoryDepth: diffuseDepth.roles},
+          frameUniforms: {ssgiTrace: trace, ssgiTemporal: temporal},
+          resetUniforms: {ssgiTemporal: {historyWeight: 0}}
+        }
+      ]
     });
     const compiled = own(graph.compile());
     const layout = output.computeMemoryLayout();
