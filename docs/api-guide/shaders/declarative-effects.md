@@ -71,6 +71,11 @@ sharpening, and finally output dithering.
   Set `options.intensity` to blend with the input.
 - `sharpenEffect` uses a five-tap neighborhood with bounded overshoot and
   keeps coverage edges intact. Set `options.strength` from zero to one.
+- `chromaticAberrationEffect` shifts red and blue in opposite radial
+  directions over the full image. `options.amount` controls each channel's
+  displacement in source pixels at a corner (default two). The offset fades
+  to zero at the center. Green and alpha stay at the original sample.
+  Place it before output dithering.
 - `outputDitheringEffect` uses a stable 4 × 4 ordered pattern. Set
   `options.bitDepth` to the target RGB precision, from one to sixteen
   (default eight). Run it at output resolution after the display transfer

@@ -6,7 +6,12 @@ import {expect, it} from 'vitest';
 import {Buffer} from '@luma.gl/core';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {EffectRenderer} from '@luma.gl/engine';
-import {lutColorGradingEffect, outputDitheringEffect, sharpenEffect} from '@luma.gl/engine/effects';
+import {
+  chromaticAberrationEffect,
+  lutColorGradingEffect,
+  outputDitheringEffect,
+  sharpenEffect
+} from '@luma.gl/engine/effects';
 
 it.each([
   {backend: 'WebGL', getDevice: getWebGLTestDevice},
@@ -33,7 +38,29 @@ it.each([
   });
   const canvas = device.getCanvasContext();
   const previousSize = canvas.getDrawingBufferSize();
+  const ramp = [20, 60, 100, 140, 180];
+  const rampPixels = ramp.flatMap(value => [value, value, value, 127]);
   const scenarios = [
+    {
+      effect: chromaticAberrationEffect,
+      options: {amount: Math.hypot(5, 1) / 2},
+      width: 5,
+      height: 1,
+      data: rampPixels,
+      expected: [20, 20, 100, 180, 180],
+      expectedGreen: ramp,
+      expectedBlue: [100, 100, 100, 100, 100]
+    },
+    {
+      effect: chromaticAberrationEffect,
+      options: {amount: 0},
+      width: 5,
+      height: 1,
+      data: rampPixels,
+      expected: ramp,
+      expectedGreen: ramp,
+      expectedBlue: ramp
+    },
     {
       effect: lutColorGradingEffect,
       options: {intensity: 0.5},
@@ -97,6 +124,10 @@ it.each([
           for (let column = 0; column < width; column++) {
             const offset = row * layout.bytesPerRow + column * 4;
             reds.push(bytes[offset]);
+            if ('expectedBlue' in scenario) {
+              expect(bytes[offset + 1]).toBe(scenario.expectedGreen[column]);
+              expect(bytes[offset + 2]).toBe(scenario.expectedBlue[column]);
+            }
             expect(bytes[offset + 3], scenario.effect.name).toBe(127);
           }
         }

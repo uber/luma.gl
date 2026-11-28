@@ -283,3 +283,8 @@ export {
   outputDitheringEffect,
   type OutputDitheringProps
 } from './passes/postprocessing/image-adjust-filters/output-dithering';
+
+export {
+  chromaticAberrationEffect,
+  type ChromaticAberrationProps
+} from './passes/postprocessing/image-adjust-filters/chromatic-aberration';
