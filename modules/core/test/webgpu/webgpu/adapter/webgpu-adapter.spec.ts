@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
+import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {
   getEffectiveWebGPUFeatureLevel,
   getRequiredWebGPUFeatures,
@@ -148,7 +149,8 @@ it('compatibility-max opts into adapter features without upgrading to core', () 
 
 it('compatibility-max requests an adapter limit and respects explicit overrides', async context => {
   const adapter = await navigator.gpu?.requestAdapter({featureLevel: 'compatibility'});
-  if (!adapter) {
+  const standardDevice = await getWebGPUTestDevice('compatibility');
+  if (!adapter || standardDevice?.info.featureLevel !== 'compatibility') {
     context.skip();
     return;
   }
