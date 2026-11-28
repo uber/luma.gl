@@ -27,6 +27,7 @@ import {
 } from '../../example-panels';
 import {loadSMAALookups} from './smaa-lookups';
 import {makeOpticalPreviewTextures} from './optical-preview';
+import {makeCurvesPreviewTexture} from './curves-preview';
 import {EFFECT_DEFINITIONS, EFFECT_DETAILS, EFFECT_SHADER_PASSES} from './effect-catalog';
 import {kineticSceneEffect, kineticScenePass} from './kinetic-scene-pass';
 import {layerPreviewBackdrop} from './layer-preview';
@@ -73,6 +74,8 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
 
   readonly device: Device;
   readonly sourceTexture: Texture;
+  /** The RGBA lookup table used by the Curves preview. */
+  private readonly curveTexture: Texture;
   /** Procedural RG field used by the displacement preview. */
   private readonly displacementTexture: Texture;
   /** The synthetic highlight and visibility fields supplied to the optical effects. */
@@ -108,6 +111,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     });
     this.displacementTexture = makeDisplacementTexture(device);
     this.opticalTextures = makeOpticalPreviewTextures(device);
+    this.curveTexture = makeCurvesPreviewTexture(device);
     this.shaderPassMap = getShaderPasses();
     this.effectValuesByName = getInitialEffectValues(this.shaderPassMap);
     this.applyLookValues(LOOK_DEFINITIONS[this.selectedLookName]);
@@ -152,6 +156,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     this.settingsPanel.finalize();
     this.panels.finalize();
     this.sourceTexture.destroy();
+    this.curveTexture.destroy();
     this.displacementTexture.destroy();
     for (const texture of Object.values(this.opticalTextures)) texture.destroy();
     for (const texture of Object.values(this.smaaLookups)) texture.destroy();
@@ -186,6 +191,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
       bindings: {
         ...this.smaaLookups,
         ...this.opticalTextures,
+        curveTexture: this.curveTexture,
         displacementTexture: this.displacementTexture
       }
     });

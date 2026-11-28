@@ -8,6 +8,7 @@ import {
   brightnessContrast,
   bulgePinch,
   colorHalftone,
+  curvesEffect,
   denoise,
   displacementMapEffect,
   dotScreen,
@@ -20,12 +21,14 @@ import {
   ink,
   lensFlareEffect,
   levelsEffect,
+  liftGammaGainEffect,
   lightShaftsEffect,
   magnify,
   noise,
   posterizeEffect,
   selectiveGlowEffect,
   sepia,
+  shadowsHighlightsEffect,
   smaaEffect,
   swirl,
   thresholdEffect,
@@ -64,6 +67,9 @@ export const EFFECT_CATEGORY_ORDER: readonly EffectCategory[] = [
 
 /** Full definitions whose render passes extend beyond the gallery's shader metadata. */
 export const EFFECT_DEFINITIONS: Record<string, EffectDefinition> = {
+  curves: curvesEffect,
+  liftGammaGain: liftGammaGainEffect,
+  shadowsHighlights: shadowsHighlightsEffect,
   lensFlare: lensFlareEffect,
   lightShafts: lightShaftsEffect,
   selectiveGlow: selectiveGlowEffect,
@@ -79,6 +85,9 @@ export const EFFECT_DEFINITIONS: Record<string, EffectDefinition> = {
 export const EFFECT_SHADER_PASSES: Record<string, ShaderModule> = {
   brightnessContrast,
   hueSaturation,
+  curves: curvesEffect.passes[0].module,
+  liftGammaGain: liftGammaGainEffect.passes[0].module,
+  shadowsHighlights: shadowsHighlightsEffect.passes[3].module,
   levels: levelsEffect.passes[0].module,
   sepia,
   toneMapping,
@@ -129,6 +138,21 @@ export const EFFECT_SHADER_PASSES: Record<string, ShaderModule> = {
 };
 
 export const EFFECT_DETAILS: Record<string, EffectDetails> = {
+  curves: {
+    label: 'Curves',
+    description: 'Remaps each color channel through a sampled response curve.',
+    category: 'Color & Tone'
+  },
+  liftGammaGain: {
+    label: 'Lift, Gamma, Gain',
+    description: 'Adjusts shadows, midtones, and overall RGB independently.',
+    category: 'Color & Tone'
+  },
+  shadowsHighlights: {
+    label: 'Shadows and Highlights',
+    description: 'Recovers dark or bright regions using local luminance.',
+    category: 'Color & Tone'
+  },
   bevel: {
     label: 'Bevel',
     description: 'Highlights and shades the edge of an alpha layer.',

@@ -41,6 +41,8 @@ export const FOCUSED_EFFECT_PREVIEW_VALUES: Record<string, EffectState> = {
     decay: 0.96,
     color: [1, 0.72, 0.48]
   },
+  liftGammaGain: {lift: [0.04, 0, 0.02], gamma: [1.2, 0.95, 1.1], gain: [1.05, 0.9, 1]},
+  shadowsHighlights: {shadows: 0.22, highlights: 0.25, shadowWidth: 0.6, highlightWidth: 0.5},
   toneMapping: {exposure: 1.8, maximumLuminance: 1},
   vibrance: {amount: 0.45},
   bloom: {radius: 9, threshold: 0.48, intensity: 1.85},

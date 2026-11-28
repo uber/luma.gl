@@ -136,6 +136,52 @@ const levels = {
   <PostprocessingExample effect="levels" embedded showStats={false} />
 </ClientOnlyLiveExample>
 
+## Grade color and recover tonal detail
+
+- **Curves** uses a caller-owned `curveTexture`. Pack equally spaced input
+  samples across the width of a numeric RGBA texture with one row. Store
+  the red, green, and blue response curves in RGB. Optionally store the
+  master curve in alpha and enable `options.useMaster` to apply it first.
+  Use a linear clamp sampler. The output preserves the source image alpha.
+- **Lift, Gamma, Gain** adjusts shadows, midtones, and overall channel
+  levels in that order. Lift tapers to zero at white. Gamma above one
+  brightens midtones. Gain multiplies the result. Set the same values in
+  all three channels for global controls, or vary them to adjust the
+  color balance.
+- **Shadows and Highlights** uses the blurred local luminance to decide
+  where to lift shadows or reduce highlights. The final pass adjusts the
+  full-resolution color. Use this effect on normalized RGB after tone
+  mapping. Set the radius in half-resolution texels.
+
+```ts
+import {curvesEffect, liftGammaGainEffect, shadowsHighlightsEffect} from '@luma.gl/engine/effects';
+
+const grading = [
+  {effect: liftGammaGainEffect, options: {gamma: [1.1, 1, 0.95]}},
+  {effect: shadowsHighlightsEffect, options: {shadows: 0.2, highlights: 0.15}},
+  {effect: curvesEffect, options: {useMaster: true}}
+] as const;
+// Pass grading to EffectRenderer, and bind curveTexture on the frame.
+```
+
+<Tabs>
+  <TabItem value="curves" label="Curves">
+    <ClientOnlyLiveExample activationLabel="Run the Curves example" height={460}>
+      <PostprocessingExample effect="curves" embedded showStats={false} />
+    </ClientOnlyLiveExample>
+  </TabItem>
+  <TabItem value="lift-gamma-gain" label="Lift, Gamma, Gain">
+    <ClientOnlyLiveExample activationLabel="Run the lift, gamma, gain example" height={460}>
+      <PostprocessingExample effect="liftGammaGain" embedded showStats={false} />
+    </ClientOnlyLiveExample>
+  </TabItem>
+  <TabItem value="shadows-highlights" label="Shadows and Highlights">
+    <ClientOnlyLiveExample activationLabel="Run the shadows and highlights example" height={460}>
+      <PostprocessingExample effect="shadowsHighlights" embedded showStats={false} />
+    </ClientOnlyLiveExample>
+  </TabItem>
+</Tabs>
+
 ## Apply glfx image filters
 
 <ClientOnlyLiveExample activationLabel="Run the sepia example" height={460}>
