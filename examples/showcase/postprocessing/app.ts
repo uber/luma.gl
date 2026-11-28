@@ -25,6 +25,8 @@ import {
   makeExampleTabbedPanel,
   makeHtmlCustomPanel
 } from '../../example-panels';
+import {smaaEffect} from '@luma.gl/engine/effects';
+import {loadSMAALookups} from './smaa-lookups';
 import {EFFECT_DETAILS, EFFECT_SHADER_PASSES} from './effect-catalog';
 import {kineticSceneEffect, kineticScenePass} from './kinetic-scene-pass';
 import {
@@ -126,10 +128,19 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     this.setEffects(this.getActiveEffects());
   }
 
+  /** Lookup textures shared across all gallery uses of SMAA. */
+  private smaaLookups: Record<string, Texture> = {};
+
+  /** Load the SMAA tables before rendering the gallery. */
+  override async onInitialize(): Promise<void> {
+    this.smaaLookups = await loadSMAALookups(this.device);
+  }
+
   onFinalize(): void {
     this.settingsPanel.finalize();
     this.panels.finalize();
     this.sourceTexture.destroy();
+    for (const texture of Object.values(this.smaaLookups)) texture.destroy();
     this.shaderPassRenderer?.destroy();
     this.originalEffectRenderer.destroy();
   }
@@ -155,7 +166,8 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
       : this.shaderPassRenderer;
     activeRenderer.renderToScreen({
       sourceTexture: this.sourceTexture,
-      uniforms: this.makeActiveUniforms()
+      uniforms: this.makeActiveUniforms(),
+      bindings: this.activePassNames.includes('smaa') ? this.smaaLookups : undefined
     });
   }
 
@@ -223,7 +235,12 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     const effectPasses = this.activePassNames
       .map(passName => this.shaderPassMap[passName])
       .filter((shaderPass): shaderPass is ShaderModule => Boolean(shaderPass));
-    return [kineticSceneEffect, ...effectPasses.map(makeEffect)];
+    return [
+      kineticSceneEffect,
+      ...effectPasses.map(shader =>
+        shader.name === smaaEffect.passes[0].module.name ? smaaEffect : makeEffect(shader)
+      )
+    ];
   }
 
   private makeActiveUniforms(): Record<string, EffectState> {

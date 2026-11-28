@@ -11,6 +11,19 @@
   "sources": [
     {
       "files": [
+        "modules/engine/src/effects/passes/postprocessing/smaa.ts"
+      ],
+      "markers": [
+        "Jorge Jimenez",
+        "SMAA reference"
+      ],
+      "notices": [
+        "modules/engine/licenses/smaa.txt",
+        "examples/showcase/postprocessing/assets/smaa-LICENSE.txt"
+      ]
+    },
+    {
+      "files": [
         "modules/core/src/webgpu/adapter/helpers/generate-mipmaps-webgpu.ts"
       ],
       "markers": [

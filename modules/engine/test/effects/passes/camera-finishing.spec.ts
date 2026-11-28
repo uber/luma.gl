@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {Buffer} from '@luma.gl/core';
+import {Buffer, Texture} from '@luma.gl/core';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {EffectRenderer} from '@luma.gl/engine';
 import {
@@ -12,6 +12,8 @@ import {
   outputDitheringEffect,
   sharpenEffect
 } from '@luma.gl/engine/effects';
+import {smaaEffect} from '@luma.gl/engine/effects';
+import {loadSMAALookups} from '../../../../../examples/showcase/postprocessing/smaa-lookups';
 
 it.each([
   {backend: 'WebGL', getDevice: getWebGLTestDevice},
@@ -144,5 +146,68 @@ it.each([
   } finally {
     canvas.setDrawingBufferSize(...previousSize);
     lookup.destroy();
+  }
+});
+
+it.each([
+  {backend: 'WebGL', getDevice: getWebGLTestDevice},
+  {backend: 'WebGPU', getDevice: getWebGPUTestDevice}
+])('SMAA softens a staircase and preserves flat regions on $backend', async ({
+  getDevice
+}, context) => {
+  const device = await getDevice();
+  if (!device) return context.skip();
+  const width = 16;
+  const height = 16;
+  const canvas = device.getCanvasContext();
+  const previous = canvas.getDrawingBufferSize();
+  canvas.setDrawingBufferSize(width, height);
+  const data = new Uint8Array(width * height * 4);
+  for (let row = 0; row < height; row++) {
+    for (let column = 0; column < width; column++) {
+      const value = column > row ? 255 : 0;
+      data.set([value, value, value, 255], (row * width + column) * 4);
+    }
+  }
+  const source = device.createTexture({
+    width,
+    height,
+    format: 'rgba8unorm',
+    data,
+    usage: Texture.SAMPLE | Texture.COPY_DST
+  });
+  const lookups = await loadSMAALookups(device);
+  const renderer = new EffectRenderer(device, {effects: [smaaEffect], colorFormat: 'rgba8unorm'});
+  renderer.resize([width, height]);
+  try {
+    const handle = device.type === 'webgpu' ? (device.handle as GPUDevice) : undefined;
+    handle?.pushErrorScope('validation');
+    const output = renderer.renderToTexture({sourceTexture: source, bindings: lookups});
+    device.submit();
+    expect(await handle?.popErrorScope()).toBe(handle ? null : undefined);
+    if (!output) throw new Error('SMAA did not produce an output texture');
+    const layout = output.computeMemoryLayout();
+    const readback = device.createBuffer({
+      byteLength: layout.byteLength,
+      usage: Buffer.COPY_DST | Buffer.MAP_READ
+    });
+    try {
+      output.readBuffer({width, height}, readback);
+      const pixels = await readback.readAsync();
+      const reds = Array.from(
+        {length: width * height},
+        (_, pixel) => pixels[Math.floor(pixel / width) * layout.bytesPerRow + (pixel % width) * 4]
+      );
+      expect(reds.filter(red => red > 0 && red < 255).length).toBeGreaterThan(8);
+      expect(reds.filter(red => red === 0).length).toBeGreaterThan(64);
+      expect(reds.filter(red => red === 255).length).toBeGreaterThan(64);
+    } finally {
+      readback.destroy();
+    }
+  } finally {
+    renderer.destroy();
+    for (const texture of Object.values(lookups)) texture.destroy();
+    source.destroy();
+    canvas.setDrawingBufferSize(...previous);
   }
 });
