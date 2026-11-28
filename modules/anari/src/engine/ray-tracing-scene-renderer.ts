@@ -1179,13 +1179,16 @@ export class RayTracingSceneRenderer {
     const progressive = options.progressive ?? true;
     const temporalReprojection = options.temporalReprojection ?? true;
     const needsTemporalGuides = progressive && temporalReprojection;
+    /** Presentation modes that depend on stable pixel-center guides. */
     const needsPresentationGuides = rayTracingPresentationUsesGuides(
       presentation.denoiseRadius,
       presentation.debugView
     );
+    /** Radiance rays can select a different surface for alpha-blended materials. */
     const usesStochasticCoverage = options.surfaces.some(
       surface => surface.material.alphaMode === 'BLEND'
     );
+    /** The jittered radiance hit can supply metadata for this single-sample frame. */
     const usePrimaryHitGuides =
       options.primaryHitGuides === true &&
       needsTemporalGuides &&
@@ -4347,6 +4350,7 @@ function getLightRevision(options: RayTracingSceneRenderOptions, lights: readonl
   return JSON.stringify([lights, options.emitterSampling, options.emitterSelection]);
 }
 
+/** Captures settings that invalidate retained radiance and guide history. */
 function getRenderRevision(
   options: RayTracingSceneRenderOptions,
   inverseViewProjection: Matrix4,
