@@ -50,7 +50,7 @@ type BloomTargetName =
   | 'blurEighth';
 
 /** Construction options for HDR-capable multiscale bloom. */
-export type BloomCompositeShaderPassOptions = BloomProps & {
+export type BloomEffectOptions = BloomProps & {
   /** Controls the number of bloom pyramid levels: low=2, medium=3, high=4, ultra=5. */
   quality?: keyof typeof BLOOM_QUALITY_LEVELS;
   /** Normalized contribution from progressively wider bloom levels. Defaults to 0.55. */
@@ -256,7 +256,7 @@ vec4 bloomExtract_sampleColor(sampler2D sourceTexture, vec2 texSize, vec2 texCoo
   passes: [{sampler: true}]
 } as const satisfies FullscreenEffectModule<
   Pick<
-    BloomCompositeShaderPassOptions,
+    BloomEffectOptions,
     'threshold' | 'softKnee' | 'fireflyReduction' | 'exposure' | 'exposureCompensation'
   >,
   Pick<BloomUniforms, 'threshold'> & {
@@ -1141,13 +1141,13 @@ export const hdrBloom = {
       passes: steps.filter(step => !extractionSteps.includes(step)).map(toBloomEffectPass)
     };
   }
-} as const satisfies ConfigurableEffectDefinition<BloomCompositeShaderPassOptions>;
+} as const satisfies ConfigurableEffectDefinition<BloomEffectOptions>;
 
 function toBloomEffectPass(step: FullscreenEffectStep): EffectPass {
   return {...step, kind: 'fullscreen'};
 }
 
-function buildBloomPyramid(options: BloomCompositeShaderPassOptions) {
+function buildBloomPyramid(options: BloomEffectOptions) {
   const resolutionScale = options.resolutionScale ?? 1;
   const colorFormat = options.colorFormat ?? 'rgba16float';
   const energyConserving = options.energyConserving ?? false;

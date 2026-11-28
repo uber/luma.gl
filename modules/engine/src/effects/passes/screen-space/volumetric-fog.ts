@@ -7,7 +7,7 @@ import type {FullscreenEffectModule} from '../../../passes/fullscreen-effect-mod
 import {copyPass} from './copy-pass';
 import {heightFog} from './height-fog';
 
-export type VolumetricFogCompositeShaderPassOptions = {
+export type VolumetricFogEffectOptions = {
   /** Existing stylized screen-space fog, or analytic metre-space height fog without history. */
   mode?: 'screen-space' | 'height';
 };
@@ -81,7 +81,7 @@ fn volumetricFog_sampleColor(
 } as const satisfies FullscreenEffectModule;
 
 /** Default to the screen-space fog pass with temporal history. */
-const volumetricFogOptionDefaults: Required<VolumetricFogCompositeShaderPassOptions> = {
+const volumetricFogOptionDefaults: Required<VolumetricFogEffectOptions> = {
   mode: 'screen-space'
 };
 
@@ -105,4 +105,4 @@ export const volumetricFog = {
       output: 'previous'
     }
   ]
-} as const satisfies ConfigurableEffectDefinition<VolumetricFogCompositeShaderPassOptions>;
+} as const satisfies ConfigurableEffectDefinition<VolumetricFogEffectOptions>;

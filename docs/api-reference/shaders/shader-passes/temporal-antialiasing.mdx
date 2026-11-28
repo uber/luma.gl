@@ -32,7 +32,7 @@ const renderer = new EffectRenderer(device, {
 renderer.render({
   target: null,
   sourceTexture: gBuffer.colorTexture,
-  bindings: gBuffer.getShaderPassBindings(),
+  bindings: gBuffer.getBindings(),
   uniforms: {
     taaResolve: {
       historyWeight: 0.9,

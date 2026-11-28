@@ -9,7 +9,7 @@ import type {NumberArray3, NumberArray16} from '@math.gl/core/types';
 import {depthAwareBlur} from './depth-aware-blur';
 
 /** Construction options for clustered participating-media integration. */
-export type ClusteredVolumetricLightingCompositeShaderPassOptions = {
+export type ClusteredVolumetricLightingEffectOptions = {
   /** Fractional integration, history, and denoising resolution. Defaults to full resolution. */
   resolutionScale?: number;
 };
@@ -711,7 +711,7 @@ fn clusteredVolumetricComposite_sampleColor(
 >;
 
 /** Use full-resolution evaluation and history textures by default. */
-const clusteredVolumetricLightingOptionDefaults: Required<ClusteredVolumetricLightingCompositeShaderPassOptions> =
+const clusteredVolumetricLightingOptionDefaults: Required<ClusteredVolumetricLightingEffectOptions> =
   {
     resolutionScale: 1
   };
@@ -795,7 +795,7 @@ export const clusteredVolumetricLighting = {
     }
   ]
 } as const satisfies ConfigurableEffectDefinition<
-  ClusteredVolumetricLightingCompositeShaderPassOptions,
+  ClusteredVolumetricLightingEffectOptions,
   | 'clusteredVolumeRaw'
   | 'clusteredVolumeHistory'
   | 'clusteredVolumeDepthHistory'

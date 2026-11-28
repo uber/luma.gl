@@ -535,7 +535,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
       projectionMatrix,
       directionalLightDirectionView
     );
-    const clusterUniforms = this.clusteredLightGrid.getShaderPassUniforms(NEAR_PLANE, FAR_PLANE);
+    const clusterUniforms = this.clusteredLightGrid.getUniformsForDepthRange(NEAR_PLANE, FAR_PLANE);
     this.renderer.renderToScreen({
       sourceTexture: this.sceneGBuffer.colorTexture,
       bindings: {
@@ -546,7 +546,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
         emissiveOcclusionTexture,
         ...(ambientLightingTexture ? {ambientLightingTexture} : {}),
         pointLights: this.pointLightBuffer,
-        ...this.clusteredLightGrid.getShaderPassBindings()
+        ...this.clusteredLightGrid.getBindings()
       },
       uniforms: {
         clusteredDeferredLighting: {

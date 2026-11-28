@@ -71,7 +71,7 @@ export type GBufferProps = {
 };
 
 /** Bindings consumed by luma.gl screen-space shader-pass pipelines. */
-export type GBufferShaderPassBindings = {
+export type GBufferBindings = {
   depthTexture: Texture;
   normalTexture: Texture;
   velocityTexture: Texture;
@@ -160,7 +160,7 @@ export class GBuffer {
   }
 
   /** Returns the bindings expected by depth-, normal-, and velocity-aware shader passes. */
-  getShaderPassBindings(): GBufferShaderPassBindings {
+  getBindings(): GBufferBindings {
     return {
       depthTexture: this.depthTexture,
       normalTexture: this.normalRoughnessTexture,

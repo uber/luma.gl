@@ -8,7 +8,7 @@ import type {FullscreenEffectModule} from '../../../passes/fullscreen-effect-mod
 import type {NumberArray16} from '@math.gl/core/types';
 
 /** Construction options for temporally stabilized diffuse screen-space global illumination. */
-export type SSGICompositeShaderPassOptions = {
+export type SSGIEffectOptions = {
   /** Fractional tracing, history, and denoising resolution. Defaults to full resolution. */
   resolutionScale?: number;
 };
@@ -524,7 +524,7 @@ fn ssgiComposite_sampleColor(
 } as const satisfies FullscreenEffectModule<Partial<SSGICompositeUniforms>, SSGICompositeUniforms>;
 
 /** Use full-resolution intermediate textures by default. */
-const ssgiOptionDefaults: Required<SSGICompositeShaderPassOptions> = {resolutionScale: 1};
+const ssgiOptionDefaults: Required<SSGIEffectOptions> = {resolutionScale: 1};
 
 /** Creates a hemisphere-traced, temporally stabilized screen-space diffuse GI pipeline. */
 export const ssgi = {
@@ -596,6 +596,6 @@ export const ssgi = {
     }
   ]
 } as const satisfies ConfigurableEffectDefinition<
-  SSGICompositeShaderPassOptions,
+  SSGIEffectOptions,
   'ssgiRaw' | 'ssgiHistory' | 'ssgiHistoryDepth' | 'ssgiScratch' | 'ssgiIndirect'
 >;

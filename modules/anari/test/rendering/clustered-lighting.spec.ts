@@ -231,7 +231,7 @@ it('clustered light grid bins lights and resolves materials on WebGPU', async ()
           baseColorMetallicTexture,
           emissiveOcclusionTexture,
           pointLights,
-          ...clusteredLightGrid.getShaderPassBindings()
+          ...clusteredLightGrid.getBindings()
         },
         uniforms: {
           clusteredDeferredLighting: {
@@ -240,7 +240,7 @@ it('clustered light grid bins lights and resolves materials on WebGPU', async ()
             directionalLightDirectionView: [0.2, 0.7, -0.5],
             directionalLightColor: [1, 0.95, 0.9],
             directionalLightIntensity: 2,
-            ...clusteredLightGrid.getShaderPassUniforms(0.1, 20)
+            ...clusteredLightGrid.getUniformsForDepthRange(0.1, 20)
           }
         }
       });
@@ -263,7 +263,7 @@ it('clustered light grid bins lights and resolves materials on WebGPU', async ()
       'overflow compaction retains a deterministic light-index prefix'
     ).toEqual([0, 1]);
     expect(
-      clusteredLightGrid.getShaderPassUniforms(0.1, 20).pointLightCount,
+      clusteredLightGrid.getUniformsForDepthRange(0.1, 20).pointLightCount,
       'the fullscreen resolve receives the active point-light prefix'
     ).toBe(clusteredTestLights.length);
     expect(

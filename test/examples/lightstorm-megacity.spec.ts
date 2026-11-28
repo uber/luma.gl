@@ -320,7 +320,7 @@ describe('Lightstorm Megacity', () => {
           baseColorMetallicTexture: sceneGBuffer.getExtraColorTexture('baseColorMetallic'),
           emissiveOcclusionTexture: sceneGBuffer.getExtraColorTexture('emissiveOcclusion'),
           pointLights: lightBuffer,
-          ...clusteredLightGrid.getShaderPassBindings()
+          ...clusteredLightGrid.getBindings()
         },
         uniforms: {
           clusteredDeferredLighting: {
@@ -329,7 +329,7 @@ describe('Lightstorm Megacity', () => {
             directionalLightDirectionView: [0.36, 0.82, 0.44],
             directionalLightColor: [1, 0.84, 0.68],
             directionalLightIntensity: 0,
-            ...clusteredLightGrid.getShaderPassUniforms(nearPlane, farPlane)
+            ...clusteredLightGrid.getUniformsForDepthRange(nearPlane, farPlane)
           },
           lightstormDeferredComposite: {
             inverseProjectionMatrix: new Matrix4(projectionMatrix).invert(),

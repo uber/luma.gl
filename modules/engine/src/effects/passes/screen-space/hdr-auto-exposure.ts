@@ -7,7 +7,7 @@ import type {Texture} from '@luma.gl/core';
 import type {FullscreenEffectModule} from '../../../passes/fullscreen-effect-module';
 
 /** Construction options for GPU-resident HDR luminance metering and adaptation. */
-export type HDRAutoExposureCompositeShaderPassOptions = {
+export type HDRAutoExposureEffectOptions = {
   /**
    * Initial luminance-metering resolution. Defaults to one quarter of the drawing buffer.
    * Values below 0.25 are clamped to 0.25 so the fixed 4x4 extraction footprint covers the
@@ -258,7 +258,7 @@ fn hdrAutoExposureApply_sampleColor(
 >;
 
 /** Builds a logarithmic luminance pyramid, persistent adaptation, and HDR exposure resolve. */
-const hdrExposureOptionDefaults: Required<HDRAutoExposureCompositeShaderPassOptions> = {
+const hdrExposureOptionDefaults: Required<HDRAutoExposureEffectOptions> = {
   meteringScale: 0.25,
   initialExposure: 1
 };
@@ -363,7 +363,7 @@ export const hdrAutoExposure = {
     }
   ]
 } as const satisfies ConfigurableEffectDefinition<
-  HDRAutoExposureCompositeShaderPassOptions,
+  HDRAutoExposureEffectOptions,
   | 'hdrLuminanceQuarter'
   | 'hdrLuminanceSixteenth'
   | 'hdrLuminanceSixtyFourth'

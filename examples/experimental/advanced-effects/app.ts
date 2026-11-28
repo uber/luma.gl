@@ -481,7 +481,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     this.renderer.renderToScreen({
       sourceTexture: colorTexture,
       bindings: {
-        ...this.sceneGBuffer.getShaderPassBindings(),
+        ...this.sceneGBuffer.getBindings(),
         unshadowedColorTexture,
         directionalDirectTexture,
         shadowDebugTexture

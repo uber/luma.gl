@@ -37,7 +37,7 @@ const renderer = new EffectRenderer(device, {
 renderer.render({
   target: null,
   sourceTexture: gBuffer.colorTexture,
-  bindings: gBuffer.getShaderPassBindings(),
+  bindings: gBuffer.getBindings(),
   uniforms: {
     ssaoEvaluate: {
       nearPlane: 0.1,

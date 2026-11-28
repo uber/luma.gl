@@ -197,7 +197,7 @@ const lighting = new EffectRenderer(device, {
 lighting.resize([width, height]);
 const litColor = lighting.renderToTexture({
   sourceTexture: gBuffer.colorTexture,
-  bindings: {...gBuffer.getShaderPassBindings(), ...clusteredLightBindings},
+  bindings: {...gBuffer.getBindings(), ...clusteredLightBindings},
   uniforms: lightingUniforms
 });
 ```

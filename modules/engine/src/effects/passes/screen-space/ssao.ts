@@ -12,7 +12,7 @@ import type {FullscreenEffectModule} from '../../../passes/fullscreen-effect-mod
 import {depthAwareBlur} from './depth-aware-blur';
 import {depthHelpers} from './screen-space-shader-helpers';
 
-export type SSAOCompositeShaderPassOptions = {
+export type SSAOEffectOptions = {
   normalSource?: 'reconstruct-from-depth' | 'normal-texture';
   /** Fractional intermediate framebuffer resolution. Defaults to full resolution. */
   resolutionScale?: number;
@@ -168,7 +168,7 @@ export const ssao = {
   ]
 } as const satisfies EffectDefinition<'ssaoRaw' | 'ssaoScratch' | 'ssaoBlurred'>;
 
-const ssaoOptionDefaults: Required<SSAOCompositeShaderPassOptions> = {
+const ssaoOptionDefaults: Required<SSAOEffectOptions> = {
   normalSource: 'reconstruct-from-depth',
   resolutionScale: 1
 };
@@ -195,6 +195,6 @@ export const ssaoEffect = {
     }
   }
 } as const satisfies ConfigurableEffectDefinition<
-  SSAOCompositeShaderPassOptions,
+  SSAOEffectOptions,
   'ssaoRaw' | 'ssaoScratch' | 'ssaoBlurred'
 >;

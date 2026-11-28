@@ -290,16 +290,16 @@ renderer.render({
   target: null,
   sourceTexture: gBuffer.colorTexture,
   bindings: {
-    ...gBuffer.getShaderPassBindings(),
+    ...gBuffer.getBindings(),
     baseColorMetallicTexture: gBuffer.getExtraColorTexture('baseColorMetallic'),
     emissiveOcclusionTexture: gBuffer.getExtraColorTexture('emissiveOcclusion'),
     pointLights,
-    ...clusteredLightGrid.getShaderPassBindings()
+    ...clusteredLightGrid.getBindings()
   },
   uniforms: {
     clusteredDeferredLighting: {
       inverseProjectionMatrix,
-      ...clusteredLightGrid.getShaderPassUniforms(nearPlane, farPlane)
+      ...clusteredLightGrid.getUniformsForDepthRange(nearPlane, farPlane)
     },
     gtaoEvaluate: {projectionMatrix, inverseProjectionMatrix},
     gtaoTemporal: {inverseProjectionMatrix},

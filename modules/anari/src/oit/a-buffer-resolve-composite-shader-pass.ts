@@ -6,7 +6,7 @@ import type {ConfigurableEffectDefinition} from '@luma.gl/engine';
 import type {Buffer} from '@luma.gl/core';
 import type {ShaderModule} from '@luma.gl/shaders';
 
-export type ABufferResolveCompositeShaderPassOptions = {
+export type ABufferResolveEffectOptions = {
   /** Maximum captured fragments sorted for one pixel. */
   maxFragmentsPerPixel: number;
 };
@@ -182,4 +182,4 @@ export const aBufferResolveEffect = {
       ]
     };
   }
-} as const satisfies ConfigurableEffectDefinition<ABufferResolveCompositeShaderPassOptions, never>;
+} as const satisfies ConfigurableEffectDefinition<ABufferResolveEffectOptions, never>;

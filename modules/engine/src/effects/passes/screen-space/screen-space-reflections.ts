@@ -26,7 +26,7 @@ export const SSR_QUALITY_PRESETS = {
 } as const;
 
 /** Construction options for temporally stabilized screen-space reflections. */
-export type SSRCompositeShaderPassOptions = {
+export type SSREffectOptions = {
   /** Fractional ray-tracing, history, and denoising resolution. Defaults to full resolution. */
   resolutionScale?: number;
   /** Optional workload preset. Omission preserves the original pass defaults. */
@@ -655,7 +655,7 @@ fn ssrComposite_sampleColor(
 >;
 
 /** Creates a roughness-aware, temporally stabilized screen-space reflection pipeline. */
-const ssrOptionDefaults: SSRCompositeShaderPassOptions = {reprojection: 'velocity'};
+const ssrOptionDefaults: SSREffectOptions = {reprojection: 'velocity'};
 /** Targets shared by the reflection passes, with velocity history as the default. */
 const ssrTargets = {
   ssrRaw: {scale: [1, 1], format: 'rgba16float'},
@@ -814,4 +814,4 @@ export const ssr = {
       }
     }
   }
-} as const satisfies ConfigurableEffectDefinition<SSRCompositeShaderPassOptions>;
+} as const satisfies ConfigurableEffectDefinition<SSREffectOptions>;

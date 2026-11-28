@@ -31,7 +31,7 @@ standard fragment-output order:
 Named `extraColorAttachments` are appended in declaration order after the enabled standard color
 channels: they begin at location 3 by default or location 2 when `velocity: false`. Their names are
 caller-defined, while `color`, `normalRoughness`, `velocity`, and `depth` are reserved. Disabling
-velocity also makes the `velocityTexture` and `getShaderPassBindings()` accessors throw; pipelines
+velocity also makes the `velocityTexture` and `getBindings()` accessors throw; pipelines
 requiring motion vectors, such as TAA or motion blur, must retain the default configuration.
 
 ## Usage
@@ -69,7 +69,7 @@ effects.render({
   target: null,
   sourceTexture: gBuffer.colorTexture,
   bindings: {
-    ...gBuffer.getShaderPassBindings(),
+    ...gBuffer.getBindings(),
     emissiveTexture: gBuffer.getExtraColorTexture('emissive')
   }
 });
@@ -153,7 +153,7 @@ domain, duplicate or reserved extra names, and color-attachment counts above
 
 ## Methods
 
-### `getShaderPassBindings(): GBufferShaderPassBindings`
+### `getBindings(): GBufferBindings`
 
 Returns:
 

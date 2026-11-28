@@ -49,7 +49,7 @@ it('GBuffer owns semantic MRT attachments and shader-pass bindings', async () =>
   );
   expect(gBuffer.depthTexture.format, 'depth uses the default format').toBe('depth24plus');
   expect(
-    gBuffer.getShaderPassBindings(),
+    gBuffer.getBindings(),
     'semantic textures map to existing shader-pass binding names'
   ).toEqual({
     depthTexture: gBuffer.depthTexture,
@@ -120,7 +120,7 @@ it('GBuffer omits unused velocity attachments on portable WebGPU devices', async
     /velocity attachment is disabled/
   );
   expect(
-    () => gBuffer.getShaderPassBindings(),
+    () => gBuffer.getBindings(),
     'velocity-aware shader-pass bindings reject disabled attachments'
   ).toThrow(/velocity attachment is disabled/);
 

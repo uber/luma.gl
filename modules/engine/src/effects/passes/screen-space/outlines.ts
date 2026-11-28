@@ -6,7 +6,7 @@ import {type ConfigurableEffectDefinition} from '../../../passes/effect-renderer
 import type {FullscreenEffectModule} from '../../../passes/fullscreen-effect-module';
 import {depthHelpers} from './screen-space-shader-helpers';
 
-export type OutlineCompositeShaderPassOptions = {
+export type OutlineEffectOptions = {
   mode?: 'depth-normal' | 'image';
   normalSource?: 'reconstruct-from-depth' | 'normal-texture';
   quality?: 'fast' | 'high';
@@ -174,7 +174,7 @@ vec4 imageOutline_sampleColor(sampler2D sourceTexture, vec2 texSize, vec2 texCoo
 } as const satisfies FullscreenEffectModule;
 
 /** Use depth and reconstructed normals with the full sample pattern. */
-const outlineOptionDefaults: Required<OutlineCompositeShaderPassOptions> = {
+const outlineOptionDefaults: Required<OutlineEffectOptions> = {
   mode: 'depth-normal',
   normalSource: 'reconstruct-from-depth',
   quality: 'high'
@@ -220,4 +220,4 @@ export const outlines = {
   passes: [
     {kind: 'sample', module: outlinePass, inputs: {sourceTexture: 'previous'}, output: 'previous'}
   ]
-} as const satisfies ConfigurableEffectDefinition<OutlineCompositeShaderPassOptions>;
+} as const satisfies ConfigurableEffectDefinition<OutlineEffectOptions>;

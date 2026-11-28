@@ -62,7 +62,7 @@ export type {
   PBRSurfaceRenderView
 } from './pbr-surface-pass';
 
-export type {ContactShadowCompositeShaderPassOptions} from './contact-shadow-composite';
+export type {ContactShadowEffectOptions} from './contact-shadow-composite';
 export {contactShadows} from './contact-shadow-composite';
 
 export {ContactShadowPass, contactShadowVisibilityEffect} from './contact-shadow-pass';
@@ -80,8 +80,7 @@ export type {
   ClusteredLightGridProps,
   ClusteredLightGridEncodeOptions,
   ClusteredLightGridBindings,
-  ClusteredLightGridUniforms,
-  ClusteredLightGridShaderPassUniforms
+  ClusteredLightGridUniforms
 } from './clustered-light-grid';
 export {AmbientOcclusionPass, ambientOcclusionVisibilityEffect} from './ambient-occlusion-pass';
 export type {

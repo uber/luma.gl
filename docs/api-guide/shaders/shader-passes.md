@@ -110,7 +110,7 @@ const effects = new EffectRenderer(device, {
 effects.render({
   target: null,
   sourceTexture: gBuffer.colorTexture,
-  bindings: gBuffer.getShaderPassBindings()
+  bindings: gBuffer.getBindings()
 });
 ```
 
@@ -168,7 +168,7 @@ const effects = new EffectRenderer(device, {
 effects.render({
   target: null,
   sourceTexture: gBuffer.colorTexture,
-  bindings: {...gBuffer.getShaderPassBindings(), ambientLightingTexture}
+  bindings: {...gBuffer.getBindings(), ambientLightingTexture}
 });
 ```
 
@@ -244,9 +244,9 @@ compact height fog does not evaluate the real scene-light storage buffers. Both 
 ordered composite passes; normally choose one atmospheric implementation rather than stacking both.
 
 Unlike the generic `GBuffer` examples above, clustered volumetric lighting requires more than
-`gBuffer.getShaderPassBindings()`. Encode a `ClusteredLightGrid` for the current point-light buffer
-each frame, add `pointLights`, `clusteredLightGrid.getShaderPassBindings()`, depth, and velocity to
-the renderer bindings, and merge `clusteredLightGrid.getShaderPassUniforms(nearPlane, farPlane)`
+`gBuffer.getBindings()`. Encode a `ClusteredLightGrid` for the current point-light buffer
+each frame, add `pointLights`, `clusteredLightGrid.getBindings()`, depth, and velocity to
+the renderer bindings, and merge `clusteredLightGrid.getUniformsForDepthRange(nearPlane, farPlane)`
 into the `clusteredVolumetricTrace` uniforms alongside its camera, media, and light settings.
 Provide `inverseViewProjectionMatrix` and `previousViewProjectionMatrix` to
 `clusteredVolumetricTemporal`, plus `inverseProjectionMatrix` to both the temporal and linear-depth

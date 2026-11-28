@@ -12,13 +12,13 @@ export type {
   ClusteredLightGridProps,
   ClusteredLightGridEncodeOptions,
   ClusteredLightGridBindings,
-  ClusteredLightGridShaderPassUniforms
+  ClusteredLightGridUniforms
 } from '@luma.gl/engine/lighting';
 import type {EffectDefinition} from '@luma.gl/engine';
 import {DEFAULT_CLUSTER_DIMENSIONS, DEFAULT_MAX_LIGHTS_PER_CLUSTER} from '@luma.gl/engine/lighting';
 import type {
   ClusteredLightGridBindings,
-  ClusteredLightGridShaderPassUniforms
+  ClusteredLightGridUniforms
 } from '@luma.gl/engine/lighting';
 import type {Buffer} from '@luma.gl/core';
 import type {NumberArray3, NumberArray16} from '@math.gl/core/types';
@@ -27,7 +27,7 @@ import type {ShaderModule} from '@luma.gl/shaders';
 
 const IDENTITY_MATRIX: NumberArray16 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 
-type ClusteredDeferredLightingUniforms = ClusteredLightGridShaderPassUniforms & {
+type ClusteredDeferredLightingUniforms = ClusteredLightGridUniforms & {
   inverseProjectionMatrix: Readonly<NumberArray16>;
   ambientColor: Readonly<NumberArray3>;
   directionalLightDirectionView: Readonly<NumberArray3>;

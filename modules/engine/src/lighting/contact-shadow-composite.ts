@@ -12,10 +12,10 @@ import {
 import {SHADOW_QUALITY_SETTINGS} from './shadow-quality';
 
 /** Builds the quality-scaled trace, bilateral cleanup, and direct-light composite pipeline. */
-export type ContactShadowCompositeShaderPassOptions = {quality?: 'low' | 'balanced' | 'cinematic'};
+export type ContactShadowEffectOptions = {quality?: 'low' | 'balanced' | 'cinematic'};
 
 /** Use the balanced contact shadow preset by default. */
-const contactShadowOptionDefaults: Required<ContactShadowCompositeShaderPassOptions> = {
+const contactShadowOptionDefaults: Required<ContactShadowEffectOptions> = {
   quality: 'balanced'
 };
 
@@ -90,6 +90,6 @@ export const contactShadows = {
     }
   ]
 } as const satisfies ConfigurableEffectDefinition<
-  ContactShadowCompositeShaderPassOptions,
+  ContactShadowEffectOptions,
   'contactShadowRaw' | 'contactShadowScratch' | 'contactShadowFiltered'
 >;

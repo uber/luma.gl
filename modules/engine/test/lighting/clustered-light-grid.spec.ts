@@ -33,8 +33,7 @@ it('clustered grid preserves deterministic overflow, clears frames and borrows i
       submit.mockClear();
       grid.encode(device.commandEncoder, options);
       expect(submit).not.toHaveBeenCalled();
-      expect(grid.getBindings()).toEqual(grid.getShaderPassBindings());
-      expect(grid.getUniforms()).toEqual(grid.getShaderPassUniforms(0.1, 10));
+      expect(grid.getUniforms()).toEqual(grid.getUniformsForDepthRange(0.1, 10));
       device.submit();
       expect(Array.from(await readUnsigned(grid.clusterLightCounts))).toEqual(Array(8).fill(4));
       expect(Array.from(await readUnsigned(grid.clusterLightIndices))).toEqual(

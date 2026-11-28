@@ -18,6 +18,13 @@ into `passes`. Use `EffectRendererProps` and `EffectRenderOptions` for
 construction and frame options. See the
 [declarative effects guide](./api-guide/shaders/declarative-effects.md) for examples.
 
+Built-in effect configuration types use the `EffectOptions` suffix, such as
+`BloomEffectOptions` and `SSREffectOptions`. For G-buffer and clustered lighting
+bindings, use `getBindings()`. To supply a depth range explicitly, use
+`ClusteredLightGrid.getUniformsForDepthRange(nearPlane, farPlane)`.
+The corresponding public types are `GBufferBindings` and
+`ClusteredLightGridUniforms`.
+
 ### Package imports
 
 | v9 package | v10 entry point |

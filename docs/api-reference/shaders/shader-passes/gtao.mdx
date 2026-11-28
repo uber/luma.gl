@@ -35,7 +35,7 @@ const renderer = new EffectRenderer(device, {
 renderer.render({
   target: null,
   sourceTexture: litSceneTexture,
-  bindings: {...gBuffer.getShaderPassBindings(), ambientLightingTexture},
+  bindings: {...gBuffer.getBindings(), ambientLightingTexture},
   uniforms: {
     gtaoEvaluate: {projectionMatrix, inverseProjectionMatrix, radius: 2.2, intensity: 3.2},
     gtaoTemporal: {inverseProjectionMatrix, historyWeight: 0.88, depthThreshold: 0.015},

@@ -9,7 +9,7 @@ import {Matrix4} from '@math.gl/core/matrix';
 import {depthAwareBlur} from './depth-aware-blur';
 
 /** Construction options for the horizon-based GTAO pipeline. */
-export type GTAOCompositeShaderPassOptions = {
+export type GTAOEffectOptions = {
   /** Fractional AO evaluation, history, and denoising resolution. Defaults to full resolution. */
   resolutionScale?: number;
   /** Apply visibility to the full image or only to a separately supplied ambient-light texture. */
@@ -556,7 +556,7 @@ const gtaoCompositeStep = {
 } as const;
 
 /** Use full resolution and composite over the entire color buffer. */
-const gtaoOptionDefaults: Required<GTAOCompositeShaderPassOptions> = {
+const gtaoOptionDefaults: Required<GTAOEffectOptions> = {
   resolutionScale: 1,
   composition: 'color'
 };
@@ -596,6 +596,6 @@ export const gtao = {
   },
   passes: [...gtaoPreparationPasses, gtaoCompositeStep]
 } as const satisfies ConfigurableEffectDefinition<
-  GTAOCompositeShaderPassOptions,
+  GTAOEffectOptions,
   'gtaoRaw' | 'gtaoHistory' | 'gtaoHistoryDepth' | 'gtaoScratch' | 'gtaoBlurred'
 >;
