@@ -21,6 +21,7 @@ import {
   type GPUInputSchema
 } from './gpu-input-schema';
 import {GPUConstant} from '@luma.gl/graph/gpu-data';
+import {assertStorageBufferOffsetAligned} from './gpu-storage-offset-alignment';
 import type {GPUData} from '@luma.gl/graph/gpu-data';
 import type {GPUTable} from '../table/gpu-table';
 import {getGPUVectorFormatInfo, isFixedSizeListGPUVectorFormat} from '@luma.gl/graph/gpu-data';
@@ -161,6 +162,8 @@ function prepareBindings(
   const storageInputs = gpuInputSchema.filter(
     input => input.storageBindingName && storageBindingNames.has(input.storageBindingName)
   );
+  // Check storage views before any reused buffer is written, so a failed update leaves them intact.
+  assertStorageOffsetsAligned(device, table, storageInputs);
   const ownedBuffers = new Map<string, OwnedBuffer>();
   const varyingLayouts = getVaryingAttributeLayouts(table, attributeInputs);
   const constantAttributes: Record<string, TypedArray> = {};
@@ -306,6 +309,22 @@ function prepareBindings(
       0
     )
   };
+}
+
+/** Checks that every varying storage view in a non-empty batch starts at an aligned byte offset. */
+function assertStorageOffsetsAligned(
+  device: Device,
+  table: GPUTable,
+  storageInputs: GPUInputSchema
+): void {
+  for (const batch of table.batches) {
+    for (const input of storageInputs) {
+      const data = batch.gpuData[input.columnName];
+      if (data && !table.gpuConstants[input.columnName]) {
+        assertStorageBufferOffsetAligned(device, data.byteOffset, batch.numRows);
+      }
+    }
+  }
 }
 
 function sortBufferLayoutsByShaderLocation(
