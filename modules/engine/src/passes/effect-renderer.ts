@@ -292,14 +292,17 @@ export function resolveEffectEntries<Options extends readonly unknown[]>(
   effects: EffectEntries<Options>
 ): FullscreenEffectPlan[] {
   return effects.map(entry => {
-    const wrapped = 'effect' in entry;
-    const effect = wrapped ? entry.effect : entry;
-    if ('optionDefaults' in effect || (wrapped && 'configure' in effect && effect.configure)) {
+    if (!('effect' in entry)) {
       return resolveEffect(
-        resolveEffectOptions(
-          effect as ConfigurableEffectDefinition<Options[number]>,
-          wrapped ? entry.options : undefined
-        )
+        'optionDefaults' in entry
+          ? resolveEffectOptions(entry as ConfigurableEffectDefinition<Options[number]>)
+          : entry
+      );
+    }
+    const {effect} = entry;
+    if (('configure' in effect && effect.configure) || 'optionDefaults' in effect) {
+      return resolveEffect(
+        resolveEffectOptions(effect as ConfigurableEffectDefinition<Options[number]>, entry.options)
       );
     }
     return resolveEffect(effect);
