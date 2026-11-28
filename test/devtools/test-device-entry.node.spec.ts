@@ -161,7 +161,7 @@ test('full material conformance remains scheduled and cannot silently omit a cas
       'modules/core/src/**'
     ])
   );
-  expect(workflow.jobs.conformance.strategy.matrix.shard).toEqual([1, 2, 3]);
+  expect(workflow.jobs.conformance.strategy.matrix.shard).toEqual([1, 2, 3, 4]);
   expect(workflow.jobs.verify.needs).toBe('conformance');
   expect(workflow.jobs.verify.if).toBe('${{ !cancelled() }}');
   expect(workflow.jobs.verify.steps[0]).toMatchObject({
@@ -180,7 +180,7 @@ test('full material conformance remains scheduled and cannot silently omit a cas
     (step: {name: string}) => step.name === 'Run full material matrix'
   ).run;
   expect(command).toContain('LUMA_TEST_BROWSER_GROUP=render-conformance');
-  expect(command).toContain('yarn test-headless --shard=${{ matrix.shard }}/3');
+  expect(command).toContain('yarn test-headless --shard=${{ matrix.shard }}/4');
   const verification = workflow.jobs.verify.steps.find(
     (step: {name: string}) => step.name === 'Verify the entire matrix executed'
   ).run;
