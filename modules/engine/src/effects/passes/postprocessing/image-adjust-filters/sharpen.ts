@@ -11,6 +11,7 @@ export type SharpenProps = {
   strength?: number;
 };
 
+/** Sharpens a cross-shaped pixel neighborhood on WebGPU and WebGL. */
 const module = {
   name: 'sharpen',
   source: /* wgsl */ `

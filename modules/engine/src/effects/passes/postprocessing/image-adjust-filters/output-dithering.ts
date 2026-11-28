@@ -11,6 +11,7 @@ export type OutputDitheringProps = {
   bitDepth?: number;
 };
 
+/** Applies ordered quantization in the input RGB encoding. */
 const module = {
   name: 'outputDithering',
   source: /* wgsl */ `

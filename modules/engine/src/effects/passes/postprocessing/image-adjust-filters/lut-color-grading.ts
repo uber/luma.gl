@@ -11,6 +11,7 @@ export type LutColorGradingProps = {
   intensity?: number;
 };
 
+/** Samples a packed RGB cube with sampler-independent trilinear interpolation. */
 const module = {
   name: 'lutColorGrading',
   source: /* wgsl */ `
