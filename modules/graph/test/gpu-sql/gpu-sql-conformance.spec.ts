@@ -1019,6 +1019,48 @@ test('computed SELECT preserves null aggregates on empty inputs', async () => {
   expect(Array.from(result.getChild('fallback') ?? [])).toEqual([1]);
 });
 
+test.each([
+  {
+    type: new arrow.Float32(),
+    dividends: [8, 8, null, 8, 3e38, -9],
+    divisors: [0, -0, 0, null, 0.5, 2],
+    expected: [7, 7, null, null, 7, -4.5]
+  },
+  {
+    type: new arrow.Int32(),
+    dividends: [8, -2147483648, null, 8, -9],
+    divisors: [0, -1, 0, null, 2],
+    expected: [7, 7, null, null, -4]
+  },
+  {
+    type: new arrow.Uint32(),
+    dividends: [8, null, 8, 9],
+    divisors: [0, 0, null, 2],
+    expected: [7, null, null, 4]
+  }
+])('TRY catches scalar division errors for $type and preserves genuine nulls', async ({
+  type,
+  dividends,
+  divisors,
+  expected
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const input = arrow.tableFromArrays({
+    dividend: arrow.vectorFromArray(dividends, type),
+    divisor: arrow.vectorFromArray(divisors, type)
+  });
+  const sql =
+    'SELECT TRY(dividend / divisor, 7) AS recovered, TRY(dividend / divisor) AS nullable FROM samples';
+  const reference = queryArrowSQL(sql, new Map([['samples', input]]));
+  const actual = await executeGPUQuery(device, input, sql);
+  expect(Array.from(actual.getChild('recovered') ?? [])).toEqual(expected);
+  expect(Array.from(reference.getChild('recovered') ?? [])).toEqual(expected);
+  expect(Array.from(actual.getChild('nullable') ?? [])).toEqual(
+    Array.from(reference.getChild('nullable') ?? [])
+  );
+});
+
 /** Builds a native Arrow table with stable input types and nullable scores. */
 function makeSamples(identifiers: number[], scores: (number | null)[]): arrow.Table {
   return arrow.tableFromArrays({
