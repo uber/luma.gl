@@ -26,6 +26,7 @@ import {
   makeHtmlCustomPanel
 } from '../../example-panels';
 import {loadSMAALookups} from './smaa-lookups';
+import {makeOpticalPreviewTextures} from './optical-preview';
 import {EFFECT_DEFINITIONS, EFFECT_DETAILS, EFFECT_SHADER_PASSES} from './effect-catalog';
 import {kineticSceneEffect, kineticScenePass} from './kinetic-scene-pass';
 import {layerPreviewBackdrop} from './layer-preview';
@@ -74,6 +75,8 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
   readonly sourceTexture: Texture;
   /** Procedural RG field used by the displacement preview. */
   private readonly displacementTexture: Texture;
+  /** The synthetic highlight and visibility fields supplied to the optical effects. */
+  private readonly opticalTextures: ReturnType<typeof makeOpticalPreviewTextures>;
   readonly shaderPassMap: Record<string, ShaderModule>;
   readonly settingsPanel: ExampleSettingsPanelManager;
   readonly panels: ExamplePanelManager;
@@ -104,6 +107,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
       format: 'rgba8unorm'
     });
     this.displacementTexture = makeDisplacementTexture(device);
+    this.opticalTextures = makeOpticalPreviewTextures(device);
     this.shaderPassMap = getShaderPasses();
     this.effectValuesByName = getInitialEffectValues(this.shaderPassMap);
     this.applyLookValues(LOOK_DEFINITIONS[this.selectedLookName]);
@@ -149,6 +153,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     this.panels.finalize();
     this.sourceTexture.destroy();
     this.displacementTexture.destroy();
+    for (const texture of Object.values(this.opticalTextures)) texture.destroy();
     for (const texture of Object.values(this.smaaLookups)) texture.destroy();
     this.shaderPassRenderer?.destroy();
     this.originalEffectRenderer.destroy();
@@ -179,10 +184,9 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
       sourceTexture: this.sourceTexture,
       uniforms: this.makeActiveUniforms(),
       bindings: {
-        ...(this.activePassNames.includes('smaa') ? this.smaaLookups : {}),
-        ...(this.activePassNames.includes('displacementMap')
-          ? {displacementTexture: this.displacementTexture}
-          : {})
+        ...this.smaaLookups,
+        ...this.opticalTextures,
+        displacementTexture: this.displacementTexture
       }
     });
   }
@@ -253,14 +257,10 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
   }
 
   private getActiveEffects(): EffectDefinition[] {
-    const effectPasses = this.activePassNames
-      .map(passName => this.shaderPassMap[passName])
-      .filter((shaderPass): shaderPass is ShaderModule => Boolean(shaderPass));
-    return [
-      kineticSceneEffect,
-      ...effectPasses.map(makeEffect),
-      ...(this.isLayerPreview ? [layerPreviewBackdrop] : [])
-    ];
+    const effects = this.activePassNames
+      .filter(name => this.shaderPassMap[name])
+      .map(name => EFFECT_DEFINITIONS[name] ?? makeEffect(this.shaderPassMap[name]));
+    return [kineticSceneEffect, ...effects, ...(this.isLayerPreview ? [layerPreviewBackdrop] : [])];
   }
 
   private makeActiveUniforms(): Record<string, EffectState> {
@@ -812,11 +812,5 @@ export function getControlBounds(
 }
 
 function makeEffect(shaderPass: ShaderModule): EffectDefinition<never> {
-  return (
-    EFFECT_DEFINITIONS[shaderPass.name] ?? {
-      name: shaderPass.name,
-      resources: {},
-      passes: [{kind: 'fullscreen', shaderPass}]
-    }
-  );
+  return {name: shaderPass.name, resources: {}, passes: [{kind: 'fullscreen', shaderPass}]};
 }

@@ -18,10 +18,13 @@ import {
   hexagonalPixelate,
   hueSaturation,
   ink,
+  lensFlareEffect,
   levelsEffect,
+  lightShaftsEffect,
   magnify,
   noise,
   posterizeEffect,
+  selectiveGlowEffect,
   sepia,
   smaaEffect,
   swirl,
@@ -59,10 +62,13 @@ export const EFFECT_CATEGORY_ORDER: readonly EffectCategory[] = [
   'Layer Styles'
 ];
 
-/** Full effect definitions keyed by the shader modules used for gallery controls. */
-export const EFFECT_DEFINITIONS: Record<string, EffectDefinition<never>> = {
+/** Full definitions whose render passes extend beyond the gallery's shader metadata. */
+export const EFFECT_DEFINITIONS: Record<string, EffectDefinition> = {
+  lensFlare: lensFlareEffect,
+  lightShafts: lightShaftsEffect,
+  selectiveGlow: selectiveGlowEffect,
+  smaa: smaaEffect,
   levels: levelsEffect,
-  [smaaEffect.passes[0].module.name]: smaaEffect,
   bevel: bevelEffect,
   displacementMap: displacementMapEffect,
   dropShadow: dropShadowEffect,
@@ -104,6 +110,20 @@ export const EFFECT_SHADER_PASSES: Record<string, ShaderModule> = {
       radius: {value: dropShadowEffect.optionDefaults.radius, min: 0, softMax: 48}
     }
   },
+  selectiveGlow: {name: selectiveGlowEffect.name},
+  lensFlare: {
+    ...lensFlareEffect.passes[1].module,
+    propTypes: {
+      ghostIntensity: {value: lensFlareEffect.optionDefaults.ghostIntensity, min: 0, softMax: 2},
+      haloIntensity: {value: lensFlareEffect.optionDefaults.haloIntensity, min: 0, softMax: 2},
+      starburstIntensity: {
+        value: lensFlareEffect.optionDefaults.starburstIntensity,
+        min: 0,
+        softMax: 2
+      }
+    }
+  },
+  lightShafts: lightShaftsEffect.passes[0].module,
   noise,
   vignette
 };
@@ -133,6 +153,21 @@ export const EFFECT_DETAILS: Record<string, EffectDetails> = {
     label: 'Displacement Map',
     description: 'Warps the image using horizontal and vertical offsets from a texture.',
     category: 'Warp & Lens'
+  },
+  selectiveGlow: {
+    label: 'Selective Glow',
+    description: 'Blurs and adds a selected RGB highlight field.',
+    category: 'Blur & Glow'
+  },
+  lensFlare: {
+    label: 'Lens Flare',
+    description: 'Adds lens ghosts, halos, and diffraction rays from highlights.',
+    category: 'Warp & Lens'
+  },
+  lightShafts: {
+    label: 'Light Shafts',
+    description: 'Streaks visible light away from a projected source.',
+    category: 'Blur & Glow'
   },
   smaa: {
     label: 'SMAA',

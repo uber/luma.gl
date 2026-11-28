@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {EFFECT_CATEGORY_ORDER, EFFECT_DETAILS, EFFECT_SHADER_PASSES} from './effect-catalog';
+import {OPTICAL_PREVIEW_LIGHT_POSITION} from './optical-preview';
 import type {EffectState} from './app';
 
 export const DEFAULT_LOOK_NAME: LookName = 'Neon Bloom';
@@ -34,6 +35,12 @@ export const FOCUSED_EFFECT_PREVIEW_VALUES: Record<string, EffectState> = {
   displacementMap: {scale: [40, 32]},
   dropShadow: {offset: [16, 13], opacity: 0.75},
   bevel: {radius: 6, strength: 0.65, angle: -0.7},
+  lensFlare: {ghostIntensity: 0.9, haloIntensity: 0.5, starburstIntensity: 0.35},
+  lightShafts: {
+    lightPosition: [...OPTICAL_PREVIEW_LIGHT_POSITION],
+    decay: 0.96,
+    color: [1, 0.72, 0.48]
+  },
   toneMapping: {exposure: 1.8, maximumLuminance: 1},
   vibrance: {amount: 0.45},
   bloom: {radius: 9, threshold: 0.48, intensity: 1.85},

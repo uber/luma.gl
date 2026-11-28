@@ -308,3 +308,13 @@ export {
   dropShadowEffect,
   type DropShadowProps
 } from './passes/postprocessing/layer-styles/drop-shadow';
+
+export {lensFlareEffect, type LensFlareProps} from './passes/postprocessing/optical/lens-flare';
+export {
+  lightShaftsEffect,
+  type LightShaftsProps
+} from './passes/postprocessing/optical/light-shafts';
+export {
+  selectiveGlowEffect,
+  type SelectiveGlowProps
+} from './passes/postprocessing/optical/selective-glow';

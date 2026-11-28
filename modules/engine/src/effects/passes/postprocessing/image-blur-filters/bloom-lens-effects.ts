@@ -102,7 +102,7 @@ fn bloomLens_sampleSpectralHighlight(
 }
 
 fn bloomLens_sampleStarburst(texCoord: vec2f) -> vec3f {
-  let directionCount = max(bloomLens.starburstSpikes * 0.5, 1.0);
+  let directionCount = clamp(floor(bloomLens.starburstSpikes * 0.5 + 0.5), 1.0, f32(BLOOM_LENS_MAX_DIRECTIONS));
   let glowDimensions = vec2f(textureDimensions(glowTexture));
   var streakColor = vec3f(0.0);
   var totalWeight = 0.0;
@@ -146,18 +146,19 @@ fn bloomLens_sampleGhosts(
 ) -> vec3f {
   let centeredCoordinate = texCoord - vec2f(0.5);
   let reflectedCoordinate = vec2f(1.0) - texCoord;
+  let ghostCount = clamp(floor(bloomLens.ghostCount + 0.5), 1.0, f32(BLOOM_LENS_MAX_GHOSTS));
   var ghostColor = vec3f(0.0);
   var totalWeight = 0.0;
 
   for (var ghostIndex = 0; ghostIndex < BLOOM_LENS_MAX_GHOSTS; ghostIndex += 1) {
-    if (f32(ghostIndex) >= bloomLens.ghostCount) {
+    if (f32(ghostIndex) >= ghostCount) {
       continue;
     }
 
     let ghostCoordinate = reflectedCoordinate +
       centeredCoordinate * f32(ghostIndex) * bloomLens.ghostSpacing;
     let radialFalloff = max(1.0 - length(ghostCoordinate - vec2f(0.5)) * 1.41421356, 0.0);
-    let ghostWeight = radialFalloff * (1.0 - f32(ghostIndex) / (bloomLens.ghostCount + 1.0));
+    let ghostWeight = radialFalloff * (1.0 - f32(ghostIndex) / (ghostCount + 1.0));
     ghostColor += bloomLens_sampleSpectralHighlight(
       sourceTexture,
       sourceTextureSampler,
@@ -247,7 +248,7 @@ vec3 bloomLens_sampleSpectralHighlight(
 }
 
 vec3 bloomLens_sampleStarburst(vec2 texCoord) {
-  float directionCount = max(bloomLens.starburstSpikes * 0.5, 1.0);
+  float directionCount = clamp(floor(bloomLens.starburstSpikes * 0.5 + 0.5), 1.0, float(BLOOM_LENS_MAX_DIRECTIONS));
   vec2 glowDimensions = vec2(textureSize(glowTexture, 0));
   vec3 streakColor = vec3(0.0);
   float totalWeight = 0.0;
@@ -288,18 +289,19 @@ vec3 bloomLens_sampleGhosts(
 ) {
   vec2 centeredCoordinate = texCoord - vec2(0.5);
   vec2 reflectedCoordinate = vec2(1.0) - texCoord;
+  float ghostCount = clamp(floor(bloomLens.ghostCount + 0.5), 1.0, float(BLOOM_LENS_MAX_GHOSTS));
   vec3 ghostColor = vec3(0.0);
   float totalWeight = 0.0;
 
   for (int ghostIndex = 0; ghostIndex < BLOOM_LENS_MAX_GHOSTS; ghostIndex++) {
-    if (float(ghostIndex) >= bloomLens.ghostCount) {
+    if (float(ghostIndex) >= ghostCount) {
       continue;
     }
 
     vec2 ghostCoordinate = reflectedCoordinate +
       centeredCoordinate * float(ghostIndex) * bloomLens.ghostSpacing;
     float radialFalloff = max(1.0 - length(ghostCoordinate - vec2(0.5)) * 1.41421356, 0.0);
-    float ghostWeight = radialFalloff * (1.0 - float(ghostIndex) / (bloomLens.ghostCount + 1.0));
+    float ghostWeight = radialFalloff * (1.0 - float(ghostIndex) / (ghostCount + 1.0));
     ghostColor += bloomLens_sampleSpectralHighlight(
       sourceTexture,
       ghostCoordinate,
