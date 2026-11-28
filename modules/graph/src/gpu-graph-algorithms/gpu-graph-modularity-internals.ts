@@ -37,6 +37,7 @@ type ImportedModularity = {
   targetVertices: GraphVectorView<'uint32'>;
   edgeWeights?: GraphVectorView<'float32'>;
   communities: GraphDataView<'uint32'>;
+  vertexMask?: GraphDataView<'uint32'>;
   outgoingVolumes: GraphDataView<'float32'>;
   incomingVolumes?: GraphDataView<'float32'>;
   internalWeights: GraphDataView<'float32'>;
@@ -67,71 +68,75 @@ export function addGPUGraphAlgorithmsModularityToGraphWithDispatchLimit<Paramete
   commandGraph: GPUCommandGraph<Parameters>,
   maxComputeWorkgroupsPerDimension: number
 ): void {
-  const vertexCount = modularity.graph.vertexCount;
+  addModularityViews(
+    commandGraph,
+    {
+      id: modularity.id,
+      vertexCount: modularity.graph.vertexCount,
+      directed: modularity.graph.directed,
+      resolution: Math.fround(modularity.resolution),
+      sourceVertices: commandGraph.importGPUVector(
+        modularity.id + '-source',
+        modularity.graph.sourceVertices
+      ),
+      targetVertices: commandGraph.importGPUVector(
+        modularity.id + '-target',
+        modularity.graph.targetVertices
+      ),
+      edgeWeights: modularity.graph.edgeWeights
+        ? commandGraph.importGPUVector(modularity.id + '-weights', modularity.graph.edgeWeights)
+        : undefined,
+      communities: commandGraph.importGPUVector(
+        modularity.id + '-communities',
+        modularity.communities
+      ).data[0],
+      output: commandGraph.importGPUVector(modularity.id + '-output', modularity.output).data[0],
+      contributions: modularity.communityContributions
+        ? commandGraph.importGPUVector(
+            modularity.id + '-contributions',
+            modularity.communityContributions
+          ).data[0]
+        : undefined,
+      valid: modularity.valid
+        ? commandGraph.importGPUVector(modularity.id + '-valid', modularity.valid).data[0]
+        : undefined
+    },
+    maxComputeWorkgroupsPerDimension
+  );
+}
+
+/** Shared edge-view implementation for CSR and physical graph adapters. @internal */
+export function addModularityViews<Parameters>(
+  commandGraph: GPUCommandGraph<Parameters>,
+  props: Pick<
+    ImportedModularity,
+    | 'id'
+    | 'vertexCount'
+    | 'directed'
+    | 'resolution'
+    | 'sourceVertices'
+    | 'targetVertices'
+    | 'edgeWeights'
+    | 'vertexMask'
+    | 'communities'
+    | 'output'
+    | 'valid'
+  > & {contributions?: GraphDataView<'float32'>},
+  maxComputeWorkgroupsPerDimension: number
+): void {
+  const {id, vertexCount} = props;
   const state: ImportedModularity = {
-    id: modularity.id,
-    vertexCount,
-    directed: modularity.graph.directed,
-    resolution: Math.fround(modularity.resolution),
-    sourceVertices: commandGraph.importGPUVector(
-      `${modularity.id}-source-vertices`,
-      modularity.graph.sourceVertices
-    ),
-    targetVertices: commandGraph.importGPUVector(
-      `${modularity.id}-target-vertices`,
-      modularity.graph.targetVertices
-    ),
-    ...(modularity.graph.edgeWeights
-      ? {
-          edgeWeights: commandGraph.importGPUVector(
-            `${modularity.id}-source-weights`,
-            modularity.graph.edgeWeights
-          )
-        }
-      : {}),
-    communities: commandGraph.importGPUVector(
-      `${modularity.id}-communities`,
-      modularity.communities
-    ).data[0],
-    outgoingVolumes: createTransientView(
-      commandGraph,
-      `${modularity.id}-outgoing-volumes`,
-      'float32',
-      vertexCount
-    ),
-    ...(modularity.graph.directed
-      ? {
-          incomingVolumes: createTransientView(
-            commandGraph,
-            `${modularity.id}-incoming-volumes`,
-            'float32',
-            vertexCount
-          )
-        }
-      : {}),
-    internalWeights: createTransientView(
-      commandGraph,
-      `${modularity.id}-internal-weights`,
-      'float32',
-      vertexCount
-    ),
-    contributions: modularity.communityContributions
-      ? commandGraph.importGPUVector(
-          `${modularity.id}-community-contributions`,
-          modularity.communityContributions
-        ).data[0]
-      : createTransientView(
-          commandGraph,
-          `${modularity.id}-contribution-scratch`,
-          'float32',
-          vertexCount
-        ),
-    totalVolume: createTransientView(commandGraph, `${modularity.id}-total-volume`, 'float32', 1),
-    status: createTransientView(commandGraph, `${modularity.id}-invalid-status`, 'uint32', 1),
-    output: commandGraph.importGPUVector(`${modularity.id}-output`, modularity.output).data[0],
-    ...(modularity.valid
-      ? {valid: commandGraph.importGPUVector(`${modularity.id}-valid`, modularity.valid).data[0]}
-      : {}),
+    ...props,
+    outgoingVolumes: createTransientView(commandGraph, id + '-outgoing', 'float32', vertexCount),
+    incomingVolumes: props.directed
+      ? createTransientView(commandGraph, id + '-incoming', 'float32', vertexCount)
+      : undefined,
+    internalWeights: createTransientView(commandGraph, id + '-internal', 'float32', vertexCount),
+    contributions:
+      props.contributions ??
+      createTransientView(commandGraph, id + '-contributions', 'float32', vertexCount),
+    totalVolume: createTransientView(commandGraph, id + '-volume', 'float32', 1),
+    status: createTransientView(commandGraph, id + '-status', 'uint32', 1),
     maxComputeWorkgroupsPerDimension
   };
 
@@ -202,13 +207,16 @@ fn main() {
   });
 }
 
-/** Clears dense community volumes and rejects every out-of-domain label, including isolates. */
+/** Clears dense community volumes and rejects out-of-domain labels on included vertices, including isolates. */
 function addCommunityInitializationPass<Parameters>(
   commandGraph: GPUCommandGraph<Parameters>,
   state: ImportedModularity
 ): void {
   const bindings: Record<string, ModularityBinding> = {
     communities: {view: state.communities, usage: 'storage-read'},
+    ...(state.vertexMask
+      ? {vertexMask: {view: state.vertexMask, usage: 'storage-read' as const}}
+      : {}),
     outgoingVolumes: {view: state.outgoingVolumes, usage: 'storage-write', atomic: true},
     ...(state.incomingVolumes
       ? {incomingVolumes: {view: state.incomingVolumes, usage: 'storage-write', atomic: true}}
@@ -236,7 +244,7 @@ fn main(
   ${initializeIncoming}
   atomicStore(&internalWeights[${getViewElementOffset(state.internalWeights)}u + index], 0u);
   contributions[${getViewElementOffset(state.contributions)}u + index] = 0.0;
-  if (communities[${getViewElementOffset(state.communities)}u + index] >= VERTEX_COUNT) {
+  if (${state.vertexMask ? `vertexMask[${getViewElementOffset(state.vertexMask)}u + index] != 0u && ` : ''}communities[${getViewElementOffset(state.communities)}u + index] >= VERTEX_COUNT) {
     atomicStore(&status[${getViewElementOffset(state.status)}u], 1u);
   }
 }`;

@@ -39,9 +39,13 @@ concurrency:
 
 jobs:
   conformance:
-    name: Full material transport matrix
+    name: Material transport (${{ matrix.shard }}/4)
     runs-on: ubuntu-22.04
-    timeout-minutes: 30
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       - uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6
@@ -75,23 +79,56 @@ jobs:
       - name: Run full material matrix
         shell: bash
         run: |
-          LUMA_TEST_BROWSER_GROUP=render-conformance yarn test-headless --no-coverage --reporter=default --reporter=junit --outputFile.junit=test-results/render-conformance.xml 2>&1 | tee render-conformance.log
-      - name: Verify the entire matrix executed
-        run: |
-          node --input-type=module <<'NODE'
-          import assert from 'node:assert/strict';
-          import {readFileSync} from 'node:fs';
-          const report = readFileSync('test-results/render-conformance.xml', 'utf8');
-          assert.match(report, /<testsuites\b[^>]*\btests="37"/);
-          assert.doesNotMatch(report, /<skipped(?:\s|\/|>)/);
-          NODE
+          LUMA_TEST_BROWSER_GROUP=render-conformance yarn test-headless --shard=${{ matrix.shard }}/4 --no-coverage --reporter=default --reporter=junit --outputFile.junit=test-results/render-conformance.xml 2>&1 | tee render-conformance.log
       - name: Upload material results
         if: always()
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
-          name: render-conformance-results
+          name: render-conformance-results-${{ matrix.shard }}
           path: |
             test-results/render-conformance.xml
             render-conformance.log
           retention-days: 14
           if-no-files-found: warn
+
+  verify:
+    name: Full material transport matrix
+    needs: conformance
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - name: Require all material shards to pass
+        env:
+          CONFORMANCE_RESULT: ${{ needs.conformance.result }}
+        run: |
+          if [ "$CONFORMANCE_RESULT" != "success" ]; then
+            echo "::error::Material transport shards finished with status: $CONFORMANCE_RESULT"
+            exit 1
+          fi
+
+      - name: Download material results
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          pattern: render-conformance-results-*
+          path: material-results
+
+      - name: Verify the entire matrix executed
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+
+          let totalTests = 0;
+          for (const shard of [1, 2, 3, 4]) {
+            const report = readFileSync(
+              `material-results/render-conformance-results-${shard}/test-results/render-conformance.xml`,
+              'utf8'
+            );
+            const testCount = report.match(/<testsuites\b[^>]*\btests="(\d+)"/);
+            assert(testCount && Number(testCount[1]) > 0, `Shard ${shard} produced no test results`);
+            assert.doesNotMatch(report, /<skipped(?:\s|\/>|>)/, `Shard ${shard} skipped a case`);
+            totalTests += Number(testCount[1]);
+          }
+          assert.equal(totalTests, 40, 'Expected all 40 material transport cases');
+          NODE

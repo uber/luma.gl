@@ -12,7 +12,7 @@ import {BatchConformanceFixture} from './batch-conformance-utils';
 
 for (const strategy of ['scalar-row', 'subgroup-row', 'workgroup-row', 'long-row'] as const) {
   test(`fragmented SpMV reuses gathered entries with ${strategy}`, async ({skip}) => {
-    const device = await getWebGPUTestDevice(strategy === 'subgroup-row' ? 'max' : 'core');
+    const device = await getWebGPUTestDevice(strategy === 'subgroup-row' ? 'core-max' : 'core');
     if (
       !device ||
       (strategy === 'subgroup-row' &&

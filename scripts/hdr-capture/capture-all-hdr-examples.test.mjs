@@ -37,7 +37,7 @@ const EXPECTED_CATALOG = [
   [
     'experimental/deferred-rendering',
     'website/static/images/examples/experimental/deferred-rendering.jpg',
-    'webgpu-max'
+    'webgpu-core-max'
   ],
   ['experimental/fluid-foundry', 'website/static/images/examples/experimental/fluid-foundry.jpg'],
   [

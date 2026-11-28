@@ -1,6 +1,6 @@
 {
   "name": "luma.gl-examples-deck-gpu-spatial-taxi",
-  "version": "10.0.0-beta.2",
+  "version": "10.0.0-rc.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,10 +11,10 @@
   "dependencies": {
     "@deck.gl-community/gpu-layers": "workspace:*",
     "@deck.gl/core": "10.0.0-alpha.2",
-    "@luma.gl/core": "10.0.0-beta.2",
-    "@luma.gl/engine": "10.0.0-beta.2",
-    "@luma.gl/shaders": "10.0.0-beta.2",
-    "maplibre-gl": "^5.20.0"
+    "@luma.gl/core": "10.0.0-rc.2",
+    "@luma.gl/engine": "10.0.0-rc.2",
+    "@luma.gl/shaders": "10.0.0-rc.2",
+    "maplibre-gl": "6.4.1"
   },
   "devDependencies": {
     "typescript": "^6.0.3",

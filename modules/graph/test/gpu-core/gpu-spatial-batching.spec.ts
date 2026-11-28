@@ -13,7 +13,7 @@ import {
 } from '@luma.gl/graph/gpu-core';
 import {BATCH_PARTITIONS, BatchConformanceFixture} from './batch-conformance-utils';
 
-for (const featureLevel of ['core', 'max'] as const) {
+for (const featureLevel of ['core', 'core-max'] as const) {
   for (const gridSize of [
     [1, 1],
     [2, 2],

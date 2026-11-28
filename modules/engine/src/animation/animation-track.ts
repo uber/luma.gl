@@ -9,10 +9,15 @@ import {
   type AnimationValueType
 } from './animation-interpolation';
 
+import type {GroupNode} from '../scenegraph/group-node';
+import type {NodePoseProperty} from './node-animation-binding';
+
 /** Read/write connection between an animation track and an application property. */
 export type AnimationBinding = {
   /** Stable identity used to blend tracks that address the same property. */
   id?: string;
+  /** Resolved pose property that can be sampled into a GPU animation atlas. */
+  poseTarget?: {node: GroupNode; property: NodePoseProperty};
   /** Reads the unanimated property value when an action has less than full influence. */
   getValue?: () => readonly number[];
   /** Applies an interpolated or blended property value. */

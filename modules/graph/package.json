@@ -3,7 +3,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "version": "10.0.0-beta.2",
+  "version": "10.0.0-rc.2",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -242,8 +242,8 @@
     }
   },
   "peerDependencies": {
-    "@luma.gl/core": "~10.0.0-beta.2",
-    "@luma.gl/shaders": "~10.0.0-beta.2",
+    "@luma.gl/core": "~10.0.0-rc.2",
+    "@luma.gl/shaders": "~10.0.0-rc.2",
     "apache-arrow": ">=17.0.0"
   },
   "peerDependenciesMeta": {
@@ -252,10 +252,10 @@
     }
   },
   "dependencies": {
-    "@math.gl/core": "^5.0.3",
-    "@math.gl/geometry": "^5.0.3",
-    "@math.gl/geospatial": "^5.0.3",
-    "@math.gl/sql": "^5.0.3",
+    "@math.gl/core": "^5.0.5",
+    "@math.gl/geometry": "^5.0.5",
+    "@math.gl/geospatial": "^5.0.5",
+    "@math.gl/sql": "^5.0.5",
     "probe.gl": "^5.0.0"
   }
 }

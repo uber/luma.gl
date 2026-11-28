@@ -101,7 +101,7 @@ describe('writeHDRScreenshotArtifacts', () => {
     };
     const previousCaptureFunction = globalScope.lumaCaptureHDRScreenshot;
     const staleCaptureFunction = Object.assign(async () => makeBrowserCapture(), {
-      deviceType: 'webgpu-max'
+      deviceType: 'webgpu-core-max'
     });
     const selectedCaptureFunction = Object.assign(async () => makeBrowserCapture(), {
       deviceType: 'webgpu-core'

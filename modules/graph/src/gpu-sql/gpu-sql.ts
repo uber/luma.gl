@@ -17,15 +17,20 @@ import {
   compileGPUDataFrameGroupedAggregation,
   compileGPUDataFrameObservedAggregation
 } from '../gpu-dataframe/gpu-group-aggregation-compiler';
+import {normalizeGPUDataFrameGlobalAggregations} from '../gpu-dataframe/gpu-global-aggregation-query';
 import {normalizeGPUDataFrameAggregations} from '../gpu-dataframe/gpu-group-by-query';
 import {
   compileGPUDataFrameGlobalSort,
+  compileGPUDataFrameSourcePage,
   type GPUGlobalSortKey
 } from '../gpu-dataframe/gpu-global-sort-compiler';
 import type {GPUDataFrameNormalizedSortOptions} from '../gpu-dataframe/gpu-sort-query';
 import {
   GPUExpression,
   column,
+  getGPUExpressionColumnNames,
+  getGPUExpressionResultFormats,
+  isGPUBinaryScalarFunction,
   isGPUScalarFunction,
   parameter,
   type GPUExpressionNode
@@ -33,6 +38,7 @@ import {
 import {lowerPortableExpression} from '../gpu-dataframe/portable-expression';
 import {compileGPUDataFrameAggregation} from '../gpu-dataframe/gpu-global-aggregation-compiler';
 import type {GPUDataFrameAggregationDefinition} from '../gpu-dataframe/gpu-group-by-query';
+import type {GPUJoinRightColumn} from '../gpu-dataframe/gpu-join-projection';
 import {compileGPUDataFrameJoin, type GPUAggregateJoin} from '../gpu-dataframe/gpu-join-compiler';
 import type {
   GPUDataFrameJoinType,
@@ -52,6 +58,10 @@ export type GPUSQLQueryOptions = Readonly<{
   parameters?: GPUDataFrameQueryParameters;
   /** Maximum temporary count bytes per grouped AVG operation. */
   maxMeanScratchBytes?: number;
+  /** Combined byte limit per grouped deterministic SUM or AVG. */
+  maxReductionScratchBytes?: number;
+  /** Combined byte cap on staged right-side JOIN payloads and validity. Zero disables staging. */
+  maxJoinProjectionScratchBytes?: number;
 }>;
 
 /** A source column name with its optional, separately parsed table qualifier. */
@@ -92,6 +102,7 @@ type GPUSQLStatement = Readonly<{
 /** Execution route selected by the GPU SQL planner. */
 export type GPUSQLExecution =
   | 'projection'
+  | 'source-page'
   | 'global-sort'
   | 'global-aggregation'
   | 'dense-grouping'
@@ -104,7 +115,7 @@ export type GPUSQLExplanation = Readonly<{
   table: string;
   /** Whether a source-row WHERE predicate runs before the terminal operation. */
   filtered: boolean;
-  /** A post-aggregation HAVING predicate filters the grouped result. */
+  /** A post-aggregation HAVING predicate filters the aggregate result. */
   having?: true;
   /** Terminal GPU dataframe execution route. */
   execution: GPUSQLExecution;
@@ -191,10 +202,24 @@ export class GPUSQLContext {
 
   /** Parses and validates one immutable SELECT plan without touching registered GPU sources. */
   query(source: string, options: GPUSQLQueryOptions = {}): GPUSQLQuery {
+    const {maxJoinProjectionScratchBytes} = options;
+    if (
+      maxJoinProjectionScratchBytes !== undefined &&
+      (!Number.isSafeInteger(maxJoinProjectionScratchBytes) || maxJoinProjectionScratchBytes < 0)
+    ) {
+      throw new Error('GPUSQL join projection scratch budget must be a nonnegative safe integer');
+    }
     const statement = parseGPUSQLStatement(source);
     return new GPUSQLQuery(
       source,
-      buildGPUSQLPlan(this.tables, statement, options.parameters ?? {}, options.maxMeanScratchBytes)
+      buildGPUSQLPlan(
+        this.tables,
+        statement,
+        options.parameters ?? {},
+        options.maxMeanScratchBytes,
+        options.maxReductionScratchBytes,
+        maxJoinProjectionScratchBytes
+      )
     );
   }
 }
@@ -227,7 +252,9 @@ function buildGPUSQLPlan(
   tables: Readonly<Record<string, GPUDataFrame>>,
   statement: GPUSQLStatement,
   parameters: GPUDataFrameQueryParameters,
-  maxMeanScratchBytes?: number
+  maxMeanScratchBytes?: number,
+  maxReductionScratchBytes?: number,
+  maxJoinProjectionScratchBytes?: number
 ): GPUSQLBoundPlan {
   const frame = tables[statement.table.toLowerCase()];
   if (!frame) throw new Error(`GPUSQL table "${statement.table}" is not registered`);
@@ -235,12 +262,31 @@ function buildGPUSQLPlan(
   const qualifier = statement.alias ?? statement.table;
   const resolve = (reference: GPUSQLColumnReference): string =>
     resolveGPUSQLColumn(reference, qualifier, frame.columnNames);
+  /** Right-dependent predicates must see the null-extended joined rows. */
+  let joinedWhere: Expression | undefined;
   if (statement.predicate) {
-    query = query.filter(
-      new GPUExpression<boolean, string>(
-        lowerSQLExpression(statement.predicate, parameters, resolve)
-      )
-    );
+    const join = statement.join;
+    const right = join && tables[join.table.toLowerCase()];
+    let usesRight = false;
+    const node = lowerSQLExpression(statement.predicate, parameters, reference => {
+      if (
+        join &&
+        right &&
+        matchesGPUSQLColumn(reference, join.alias ?? join.table, right.columnNames) &&
+        !matchesGPUSQLColumn(reference, qualifier, frame.columnNames)
+      ) {
+        usesRight = true;
+        return reference.name;
+      }
+      return resolve(reference);
+    });
+    if (usesRight) {
+      if (join?.type !== 'inner' && join?.type !== 'left')
+        throw new Error('GPUSQL right WHERE inputs require INNER or LEFT JOIN');
+      joinedWhere = statement.predicate;
+    } else {
+      query = query.filter(new GPUExpression<boolean, string>(node));
+    }
   }
 
   /** Captures the route chosen by the same branch that supplies the executable plan. */
@@ -300,30 +346,104 @@ function buildGPUSQLPlan(
   } as const;
 
   const aggregates = statement.items.filter(item => item.aggregate);
-  if (statement.having && !statement.groupBy) {
-    throw new Error('GPUSQL HAVING requires GROUP BY');
+  /** SELECT items evaluated after their nested aggregate calls have completed. */
+  const computedAggregates = new Set(
+    statement.items.filter(item => item.expression && containsGPUSQLAggregate(item.expression))
+  );
+  const aggregateCount = aggregates.length + computedAggregates.size;
+  if (statement.having && !statement.groupBy && !aggregateCount) {
+    throw new Error('GPUSQL HAVING requires GROUP BY or an aggregate');
   }
-  if (aggregates.length > 0 || statement.having || (statement.groupBy && statement.orderBy)) {
-    if (
-      !statement.groupBy &&
-      (statement.orderBy || statement.limit !== undefined || statement.offset !== undefined)
-    ) {
-      throw new Error(
-        'GPUSQL aggregate queries without GROUP BY do not yet support ordering or pagination'
-      );
-    }
+  if (aggregateCount > 0 || statement.having || statement.groupBy) {
     let aggregateJoin: GPUAggregateJoin | undefined;
+    const rightColumns: GPUJoinRightColumn[] = [];
+    const joinedFormats = new Map<string, string | undefined>();
+    /** Scalar inputs that depend on the joined payload and run after gathering it. */
+    const joinedExpressions: GPUDataFrameDerivedColumn[] = [];
     if (statement.join) {
       const {right, leftKey, rightKey} = bindJoin(statement.join);
       const type = statement.join.type;
       const join = query[joinMethods[type]](right, {leftOn: leftKey, rightOn: rightKey});
-      aggregateJoin = {right, type, options: join.options};
+      aggregateJoin = {
+        right,
+        type,
+        options: join.options,
+        rightColumns,
+        expressions: joinedExpressions,
+        maxProjectionScratchBytes: maxJoinProjectionScratchBytes
+      };
     }
     const definitions: GPUSQLAggregationDefinitions = Object.create(null);
     const reservedNames = new Set(frame.columnNames);
     const outputNames = new Map<GPUSQLSelectItem, string>();
     const aggregateOutputs = new Map<string, string>();
+    /** Computed SELECT fields produced by the post-aggregate projection. */
+    const resultExpressions: GPUDataFrameDerivedColumn[] = [];
     let inputIndex = 0;
+
+    /** Binds fields in aggregate inputs and grouping keys to the correct join side. */
+    const resolveAggregateSource = (reference: GPUSQLColumnReference, register = true): string => {
+      const join = statement.join;
+      if (aggregateJoin && join) {
+        const right = aggregateJoin.right;
+        if (
+          matchesGPUSQLColumn(reference, join.alias ?? join.table, right.columnNames) &&
+          !matchesGPUSQLColumn(reference, qualifier, frame.columnNames)
+        ) {
+          if (join.type !== 'inner' && join.type !== 'left') {
+            throw new Error('GPUSQL right aggregate inputs require INNER or LEFT JOIN');
+          }
+          const existing = rightColumns.find(candidate => candidate.source === reference.name);
+          if (existing) return existing.name;
+          if (!register) throw new Error('GPUSQL group key does not reference this right column');
+          let name: string;
+          do {
+            name = '__sqlJoinAggregateInput' + inputIndex++;
+          } while (reservedNames.has(name));
+          reservedNames.add(name);
+          rightColumns.push({name, source: reference.name});
+          joinedFormats.set(
+            name,
+            right.schema.fields.find(field => field.name === reference.name)?.format
+          );
+          return name;
+        }
+      }
+      return resolve(reference);
+    };
+
+    /** Lowers source expressions with both sides of a unique-right join in scope. */
+    const bindAggregateInput = (expression: Expression): GPUExpressionNode =>
+      lowerSQLExpression(expression, parameters, reference => resolveAggregateSource(reference));
+
+    if (joinedWhere && aggregateJoin) {
+      aggregateJoin = {
+        ...aggregateJoin,
+        predicate: new GPUExpression<boolean, string>(bindAggregateInput(joinedWhere))
+      };
+    }
+
+    /** Schedules computed join inputs after gathering only when they depend on right payloads. */
+    const materializeAggregateSource = (name: string, node: GPUExpressionNode): void => {
+      const expression = new GPUExpression<number | null, string>(node);
+      if (
+        !getGPUExpressionColumnNames(expression).some(columnName => joinedFormats.has(columnName))
+      ) {
+        query = query.withColumn(name, expression);
+        return;
+      }
+      const formats = new Map<string, string | undefined>(
+        frame.schema.fields.map(field => [
+          field.name,
+          frame.table.gpuColumns[field.name]?.format ?? field.format
+        ])
+      );
+      for (const [columnName, format] of joinedFormats) formats.set(columnName, format);
+      const format = getGPUExpressionResultFormats(node, formats).values().next().value;
+      joinedFormats.set(name, format ?? 'float32');
+      joinedExpressions.push({name, expression});
+    };
+
     /** Registers an aggregate and materializes its computed input when needed. */
     const registerAggregate = (
       operation: NonNullable<GPUSQLSelectItem['aggregate']>,
@@ -338,9 +458,10 @@ function buildGPUSQLPlan(
           inputColumn = '__sqlAggregateInput' + inputIndex++;
         } while (reservedNames.has(inputColumn));
         reservedNames.add(inputColumn);
-        query = query.withColumn(inputColumn, new GPUExpression<number | null, string>(input));
+        materializeAggregateSource(inputColumn, input);
       }
-      const name = alias ?? `${operation}_${inputColumn ?? 'all'}`;
+      const sourceName = rightColumns.find(candidate => candidate.name === inputColumn)?.source;
+      const name = alias ?? `${operation}_${sourceName ?? inputColumn ?? 'all'}`;
       if (Object.hasOwn(definitions, name)) {
         throw new Error(`GPUSQL aggregate alias "${name}" is duplicated`);
       }
@@ -358,10 +479,74 @@ function buildGPUSQLPlan(
       return name;
     };
     for (const item of aggregates) {
-      const input =
-        item.aggregateInput && lowerSQLExpression(item.aggregateInput, parameters, resolve);
+      const input = item.aggregateInput && bindAggregateInput(item.aggregateInput);
       outputNames.set(item, registerAggregate(item.aggregate!, input, item.alias));
     }
+    /** Resolves or registers an aggregate used by a post-group clause. */
+    const bindAggregateCall = (call: Extract<Expression, {type: 'CallExpression'}>) => {
+      const operation = getGPUSQLAggregateOperation(call);
+      if (!operation) return undefined;
+      if (call.arguments.length !== 1) throw new Error('GPUSQL aggregates require one argument');
+      const argument = call.arguments[0] as Expression;
+      const wildcard = argument.type === 'Identifier' && argument['sqlWildcard'] === true;
+      if (wildcard && operation !== 'count') {
+        throw new Error('GPUSQL only permits COUNT(*) as a wildcard aggregation');
+      }
+      const input = wildcard ? undefined : bindAggregateInput(argument);
+      const output = aggregateOutputs.get(JSON.stringify([operation, input ?? null]));
+      if (output !== undefined) return column(output).node;
+      let hiddenName: string;
+      do {
+        hiddenName = '__sqlPostGroupAggregate' + inputIndex++;
+      } while (reservedNames.has(hiddenName) || Object.hasOwn(definitions, hiddenName));
+      reservedNames.add(hiddenName);
+      return column(registerAggregate(operation, input, hiddenName)).node;
+    };
+    /** Names computed fields up front so hidden reductions cannot collide with them. */
+    const reserveAggregateOutputs = (occupied: Set<string>): void => {
+      for (const item of computedAggregates) {
+        const name = item.alias;
+        if (!name)
+          throw new Error('GPUSQL computed aggregate outputs require an explicit AS alias');
+        if (occupied.has(name))
+          throw new Error('GPUSQL output column "' + name + '" is duplicated');
+        occupied.add(name);
+        reservedNames.add(name);
+        outputNames.set(item, name);
+      }
+    };
+    /** Binds aggregate expressions without allowing a SELECT item to read another SELECT alias. */
+    const bindAggregateOutputs = (
+      resolveSource: (reference: GPUSQLColumnReference) => string,
+      resolveKey?: (expression: Expression) => GPUExpressionNode | undefined
+    ): void => {
+      for (const item of computedAggregates) {
+        const node = lowerSQLExpression(
+          item.expression!,
+          parameters,
+          resolveSource,
+          bindAggregateCall,
+          resolveKey
+        );
+        resultExpressions.push({
+          name: outputNames.get(item)!,
+          expression: new GPUExpression<number | null, string>(node)
+        });
+      }
+    };
+
+    /** Binds a post-aggregation predicate against SELECT output and hidden reductions. */
+    const bindHaving = (resolveColumn: (reference: GPUSQLColumnReference) => string) =>
+      statement.having
+        ? new GPUExpression<boolean, string>(
+            lowerSQLExpression(statement.having, parameters, resolveColumn, bindAggregateCall)
+          )
+        : undefined;
+    /** Page bounds independent of the terminal execution route. */
+    const page =
+      statement.offset !== undefined || statement.limit !== undefined
+        ? {offset: statement.offset ?? 0, limit: statement.limit ?? 0xffffffff}
+        : undefined;
     if (statement.groupBy !== undefined) {
       if (
         maxMeanScratchBytes !== undefined &&
@@ -369,12 +554,15 @@ function buildGPUSQLPlan(
       ) {
         throw new Error('GPUSQL mean scratch budget requires at least four bytes');
       }
-      const keyItems = statement.items.filter(item => !item.aggregate);
+      const keyItems = statement.items.filter(
+        item => !item.aggregate && !computedAggregates.has(item)
+      );
       const occupied = new Set(Object.keys(definitions));
       const selectedKeys = new Map<string, {source: string; output: string}>();
       const keyByItem = new Map<GPUSQLSelectItem, {source: string; output: string}>();
       /** Reuses a source field or creates an internal column for a computed group key. */
 
+      const derivedColumnsForGrouping = new Set<string>();
       const materializeKey = (expression: GPUExpressionNode): string => {
         if (expression.kind === 'column') return expression.name;
         let source: string;
@@ -382,15 +570,21 @@ function buildGPUSQLPlan(
           source = '__sqlGroupKey' + inputIndex++;
         } while (reservedNames.has(source));
         reservedNames.add(source);
-        query = query.withColumn(source, new GPUExpression<number | null, string>(expression));
+        derivedColumnsForGrouping.add(source);
+        materializeAggregateSource(source, expression);
         return source;
       };
       for (const item of keyItems) {
         if (!item.expression) {
           throw new Error('GPUSQL grouped SELECT requires explicit key expressions');
         }
-        const expression = lowerSQLExpression(item.expression, parameters, resolve);
-        const output = item.alias ?? (expression.kind === 'column' ? expression.name : undefined);
+        const expression = bindAggregateInput(item.expression);
+        const output =
+          item.alias ??
+          (expression.kind === 'column'
+            ? (rightColumns.find(candidate => candidate.name === expression.name)?.source ??
+              expression.name)
+            : undefined);
         if (!output) throw new Error('GPUSQL computed group keys require an explicit AS alias');
         if (occupied.has(output)) {
           throw new Error('GPUSQL output column "' + output + '" is duplicated');
@@ -406,7 +600,8 @@ function buildGPUSQLPlan(
         outputNames.set(item, output);
       }
 
-      const hiddenKeys = new Map<string, {source: string}>();
+      /** Unprojected groups keyed by their bound expression. */
+      const hiddenKeys = new Map<string, {source: string; output?: string}>();
       const keys = statement.groupBy.map<{source: string; output?: string}>(reference => {
         if (reference.type === 'Literal' && typeof reference.value === 'number') {
           const item = getGPUSQLProjectionItem(statement.items, reference.value, 'GROUP BY');
@@ -417,12 +612,13 @@ function buildGPUSQLPlan(
         if (
           reference.type === 'Identifier' &&
           !('gpuSQLParameter' in reference) &&
-          !frame.columnNames.includes(reference.name)
+          !frame.columnNames.includes(reference.name) &&
+          !aggregateJoin?.right.columnNames.includes(reference.name)
         ) {
           const alias = keyItems.find(item => item.alias === reference.name);
           if (alias) return keyByItem.get(alias)!;
         }
-        const expression = lowerSQLExpression(reference, parameters, resolve);
+        const expression = bindAggregateInput(reference);
         const signature = JSON.stringify(expression);
         const existing = selectedKeys.get(signature) ?? hiddenKeys.get(signature);
         if (existing) return existing;
@@ -440,64 +636,102 @@ function buildGPUSQLPlan(
         );
       }
 
+      reserveAggregateOutputs(occupied);
       const columns = statement.items.map(item => outputNames.get(item)!);
-      if (!statement.orderBy && (statement.limit !== undefined || statement.offset !== undefined)) {
-        throw new Error('GPUSQL LIMIT or OFFSET currently requires ORDER BY');
-      }
-      /** Resolves or registers an aggregate used by a post-group clause. */
-      const bindAggregateCall = (call: Extract<Expression, {type: 'CallExpression'}>) => {
-        const name =
-          call.callee.type === 'Identifier' ? String(call.callee['name']).toLowerCase() : '';
-        const operation = name === 'avg' ? 'mean' : name;
+      for (const name of columns) reservedNames.add(name);
+      /** Key-only and hidden-key queries emit observed groups, including dictionary inputs. */
+      const observed =
+        aggregateCount === 0 ||
+        keys.length > 1 ||
+        keys[0].output === undefined ||
+        !frame.dictionaries[keys[0].source];
+
+      /** Publishes only the hidden grouping keys referenced by a terminal clause. */
+      const publishKey = (expression: GPUExpressionNode): string | undefined => {
+        /** Canonical signature shared with SELECT and GROUP BY binding. */
+        const signature = JSON.stringify(expression);
+        /** Existing group descriptor also used by the execution planner. */
+        const key = selectedKeys.get(signature) ?? hiddenKeys.get(signature);
+        if (!key) return undefined;
+        if (key.output === undefined) {
+          /** Temporary column name reserved until final projection. */
+          let name = '__sqlPostGroupKey';
+          while (reservedNames.has(name) || Object.hasOwn(definitions, name)) name += '_';
+          reservedNames.add(name);
+          key.output = name;
+        }
+        return key.output;
+      };
+      /** Resolves source fields that are grouped directly. */
+      const resolveGroupedSource = (reference: GPUSQLColumnReference): string => {
+        const key = publishKey(column(resolveAggregateSource(reference)).node);
+        if (!key)
+          throw new Error('GPUSQL grouped expression requires a SELECT output or group key');
+        return key;
+      };
+      /** Whether a terminal expression can contain a computed source key as a subtree. */
+      const hasComputedKey = keys.some(key => derivedColumnsForGrouping.has(key.source));
+      /** Converts an exact computed key occurrence to its grouped output. */
+      const resolveGroupedKey = (expression: Expression): GPUExpressionNode | undefined => {
         if (
-          operation !== 'count' &&
-          operation !== 'sum' &&
-          operation !== 'min' &&
-          operation !== 'max' &&
-          operation !== 'mean'
+          !hasComputedKey ||
+          expression.type === 'Identifier' ||
+          expression.type === 'MemberExpression'
         )
           return undefined;
-        if (call.arguments.length !== 1) throw new Error('GPUSQL aggregates require one argument');
-        const argument = call.arguments[0] as Expression;
-        const wildcard = argument.type === 'Identifier' && argument['sqlWildcard'] === true;
-        if (wildcard && operation !== 'count') {
-          throw new Error('GPUSQL only permits COUNT(*) as a wildcard aggregation');
+        let node: GPUExpressionNode;
+        try {
+          node = lowerSQLExpression(expression, parameters, reference =>
+            resolveAggregateSource(reference, false)
+          );
+        } catch {
+          // Aliases and aggregates are resolved by the terminal expression binder.
+          return undefined;
         }
-        const input = wildcard ? undefined : lowerSQLExpression(argument, parameters, resolve);
-        const output = aggregateOutputs.get(JSON.stringify([operation, input ?? null]));
-        if (output !== undefined) return column(output).node;
-        let hiddenName: string;
-        do {
-          hiddenName = '__sqlPostGroupAggregate' + inputIndex++;
-        } while (occupied.has(hiddenName));
-        occupied.add(hiddenName);
-        return column(registerAggregate(operation, input, hiddenName)).node;
+        const key = publishKey(node);
+        return key === undefined ? undefined : column(key).node;
       };
+      bindAggregateOutputs(resolveGroupedSource, resolveGroupedKey);
+      /** HAVING and ORDER BY can also see SELECT aliases. */
+      const resolveGroupedColumn = (reference: GPUSQLColumnReference): string =>
+        !reference.qualifier && columns.includes(reference.name)
+          ? reference.name
+          : resolveGroupedSource(reference);
+      /** Shares the grouped scope between HAVING and ORDER BY. */
+      const bindGroupedExpression = (expression: Expression) =>
+        lowerSQLExpression(
+          expression,
+          parameters,
+          resolveGroupedColumn,
+          bindAggregateCall,
+          resolveGroupedKey
+        );
+      /** Predicate evaluated on group rows before ordering. */
       const having = statement.having
-        ? new GPUExpression<boolean, string>(
-            lowerSQLExpression(
-              statement.having,
-              parameters,
-              reference => resolveGPUSQLColumn(reference, '', columns),
-              bindAggregateCall
-            )
-          )
+        ? new GPUExpression<boolean, string>(bindGroupedExpression(statement.having))
         : undefined;
+      /** Numeric expressions computed on group rows for sort keys. */
+      const sortExpressions: GPUDataFrameDerivedColumn[] = [];
+      /** Stable sort keys evaluated on the grouped result. */
       const ordering: GPUGlobalSortKey[] | undefined = statement.orderBy?.map(
         ({expression, direction, nulls}, index) => {
-          const column =
+          /** Resolve an ordinal to its public output before lowering scalar expressions. */
+          const node =
             expression.type === 'Literal' && typeof expression.value === 'number'
-              ? getGPUSQLProjectionItem(columns, expression.value, 'ORDER BY')
-              : expression.type === 'Identifier' && !('gpuSQLParameter' in expression)
-                ? expression.name
-                : undefined;
-          const aggregate =
-            expression.type === 'CallExpression' ? bindAggregateCall(expression) : undefined;
-          const sortColumn = aggregate?.kind === 'column' ? aggregate.name : column;
-          if (sortColumn === undefined || (!aggregate && !columns.includes(sortColumn))) {
-            throw new Error(
-              'GPUSQL grouped ORDER BY requires a SELECT output name, position, or aggregate call'
-            );
+              ? column(getGPUSQLProjectionItem(columns, expression.value, 'ORDER BY')).node
+              : bindGroupedExpression(expression);
+          let sortColumn: string;
+          if (node.kind === 'column') {
+            sortColumn = node.name;
+          } else {
+            sortColumn = '__sqlPostGroupSort';
+            while (reservedNames.has(sortColumn) || Object.hasOwn(definitions, sortColumn))
+              sortColumn += '_';
+            reservedNames.add(sortColumn);
+            sortExpressions.push({
+              name: sortColumn,
+              expression: new GPUExpression<number | null, string>(node)
+            });
           }
           return {
             column: sortColumn,
@@ -512,18 +746,21 @@ function buildGPUSQLPlan(
         }
       );
       const {predicates, selectedColumns, derivedColumns} = query;
-      if (Object.keys(definitions).length === 0) {
-        throw new Error('GPUSQL GROUP BY requires at least one aggregation');
-      }
-      const normalized = normalizeGPUDataFrameAggregations<GPUTypeMap, string, GPUTypeMap>(
-        {...query, source: frame},
-        keys[0].output,
-        definitions
-      );
+      /** A key-only result uses observed groups without scheduling aggregate reductions. */
+      const normalized = Object.keys(definitions).length
+        ? normalizeGPUDataFrameAggregations<GPUTypeMap, string, GPUTypeMap>(
+            {...query, source: frame},
+            keys[0].output,
+            definitions,
+            joinedFormats
+          )
+        : [];
 
-      if (keys.length > 1 || keys[0].output === undefined || !frame.dictionaries[keys[0].source]) {
+      if (observed) {
         for (const {source} of keys) {
-          const format = frame.schema.fields.find(field => field.name === source)?.format;
+          const format =
+            joinedFormats.get(source) ??
+            frame.schema.fields.find(field => field.name === source)?.format;
           if (
             !derivedColumns.some(column => column.name === source) &&
             format !== 'uint32' &&
@@ -548,7 +785,11 @@ function buildGPUSQLPlan(
                 ordering,
                 having,
                 aggregateJoin,
-                maxMeanScratchBytes
+                maxMeanScratchBytes,
+                maxReductionScratchBytes,
+                ordering ? undefined : page,
+                sortExpressions,
+                resultExpressions
               )
           },
           'observed-grouping',
@@ -576,7 +817,11 @@ function buildGPUSQLPlan(
               ordering,
               having,
               aggregateJoin,
-              maxMeanScratchBytes
+              maxMeanScratchBytes,
+              maxReductionScratchBytes,
+              ordering ? undefined : page,
+              sortExpressions,
+              resultExpressions
             )
         },
         'dense-grouping',
@@ -585,35 +830,89 @@ function buildGPUSQLPlan(
         1
       );
     }
-    if (aggregates.length !== statement.items.length) {
+    if (aggregateCount !== statement.items.length) {
       throw new Error('GPUSQL global aggregates cannot mix ordinary source columns');
     }
-    const aggregate = query.aggregate(definitions);
+    reserveAggregateOutputs(new Set(Object.keys(definitions)));
+    bindAggregateOutputs(() => {
+      throw new Error('GPUSQL global aggregate expressions cannot reference an ungrouped column');
+    });
+    /** Public aggregate names in SELECT order. */
+    const columns = statement.items.map(item => outputNames.get(item)!);
+    /** Bind before normalization to include hidden reductions in the compiled plan. */
+    const having = bindHaving(reference => resolveGPUSQLColumn(reference, '', columns));
+    for (const {expression} of statement.orderBy ?? []) {
+      if (expression.type === 'Literal' && typeof expression.value === 'number') {
+        getGPUSQLProjectionItem(columns, expression.value, 'ORDER BY');
+      } else if (!(expression.type === 'CallExpression' && bindAggregateCall(expression))) {
+        resolveGPUSQLColumn(readGPUSQLColumn(expression), '', columns);
+      }
+    }
+    const normalized = normalizeGPUDataFrameGlobalAggregations<GPUTypeMap, string, GPUTypeMap>(
+      {...query, source: frame},
+      definitions,
+      joinedFormats
+    );
     const {predicates, selectedColumns, derivedColumns} = query;
     return describe(
-      aggregateJoin
-        ? {
-            compile: graph =>
-              compileGPUDataFrameAggregation(
-                frame,
-                predicates,
-                selectedColumns,
-                derivedColumns,
-                aggregate.definitions,
-                graph,
-                aggregateJoin
-              )
-          }
-        : aggregate,
+      {
+        compile: graph =>
+          compileGPUDataFrameAggregation(
+            frame,
+            predicates,
+            selectedColumns,
+            derivedColumns,
+            normalized,
+            graph,
+            aggregateJoin,
+            {columns, having, page, expressions: resultExpressions}
+          )
+      },
       'global-aggregation',
-      statement.items.map(item => outputNames.get(item)!),
+      columns,
       query.selectedColumns
     );
   }
-  if (statement.groupBy !== undefined)
-    throw new Error('GPUSQL GROUP BY requires at least one aggregation');
-
   const selected: string[] = [];
+  const rightColumns: GPUJoinRightColumn[] = [];
+  const joinedExpressions: GPUDataFrameDerivedColumn[] = [];
+  const joinedLeftInputs = new Set<string>();
+  const joinedRightInputs = new Map<string, string>();
+  const boundJoin = statement.join && bindJoin(statement.join);
+  const rightQualifier = statement.join && (statement.join.alias ?? statement.join.table);
+  const reservedNames = new Set([
+    ...frame.columnNames,
+    ...(boundJoin?.right.columnNames ?? []),
+    ...statement.items.flatMap(item => (item.alias ? [item.alias] : []))
+  ]);
+  /** Binds modelled left and right inputs used by SELECT and hidden ORDER BY expressions. */
+  const bindJoinedProjection = (expression: Expression) => {
+    let usesRight = false;
+    const leftInputs = new Set<string>();
+    const node = lowerSQLExpression(expression, parameters, reference => {
+      if (
+        boundJoin &&
+        rightQualifier &&
+        matchesGPUSQLColumn(reference, rightQualifier, boundJoin.right.columnNames) &&
+        !matchesGPUSQLColumn(reference, qualifier, frame.columnNames)
+      ) {
+        usesRight = true;
+        let name = joinedRightInputs.get(reference.name);
+        if (!name) {
+          name = `__gpu_join_right_${joinedRightInputs.size}`;
+          while (reservedNames.has(name)) name += '_';
+          reservedNames.add(name);
+          joinedRightInputs.set(reference.name, name);
+          rightColumns.push({name, source: reference.name});
+        }
+        return name;
+      }
+      const name = resolve(reference);
+      leftInputs.add(name);
+      return name;
+    });
+    return {node, usesRight, leftInputs};
+  };
   for (const item of statement.items) {
     if (item.star) {
       if (statement.items.length !== 1)
@@ -621,10 +920,48 @@ function buildGPUSQLPlan(
       selected.push(...frame.columnNames);
       continue;
     }
-    const node = lowerSQLExpression(item.expression!, parameters, resolve);
+    const expression = item.expression!;
+    if (
+      boundJoin &&
+      rightQualifier &&
+      (expression.type === 'MemberExpression' ||
+        (expression.type === 'Identifier' && !('gpuSQLParameter' in expression)))
+    ) {
+      const reference = readGPUSQLColumn(expression);
+      const matchesRight = matchesGPUSQLColumn(
+        reference,
+        rightQualifier,
+        boundJoin.right.columnNames
+      );
+      const matchesLeft = matchesGPUSQLColumn(reference, qualifier, frame.columnNames);
+      if (matchesRight && !matchesLeft) {
+        if (statement.join?.type !== 'inner' && statement.join?.type !== 'left') {
+          throw new Error('GPUSQL right projections require INNER or LEFT JOIN');
+        }
+        const name = item.alias ?? reference.name;
+        if (selected.includes(name))
+          throw new Error(`GPUSQL output column "${name}" is duplicated`);
+        selected.push(name);
+        rightColumns.push({name, source: reference.name});
+        continue;
+      }
+    }
+    const {node, usesRight, leftInputs} = bindJoinedProjection(expression);
     const name = item.alias ?? (node.kind === 'column' ? node.name : undefined);
     if (!name) throw new Error('GPUSQL computed SELECT expressions require an explicit AS alias');
     if (selected.includes(name)) throw new Error(`GPUSQL output column "${name}" is duplicated`);
+    if (usesRight) {
+      if (statement.join?.type !== 'inner' && statement.join?.type !== 'left') {
+        throw new Error('GPUSQL right projections require INNER or LEFT JOIN');
+      }
+      if (frame.columnNames.includes(name)) {
+        throw new Error(`GPUSQL derived alias "${name}" conflicts with an existing source column`);
+      }
+      joinedExpressions.push({name, expression: new GPUExpression<number | null, string>(node)});
+      for (const input of leftInputs) joinedLeftInputs.add(input);
+      selected.push(name);
+      continue;
+    }
     if (node.kind !== 'column' || node.name !== name) {
       if (frame.columnNames.includes(name)) {
         throw new Error(`GPUSQL derived alias "${name}" conflicts with an existing source column`);
@@ -635,16 +972,85 @@ function buildGPUSQLPlan(
   }
 
   if (statement.join) {
-    if (statement.orderBy || statement.limit !== undefined || statement.offset !== undefined) {
-      throw new Error('GPUSQL joined results do not yet support ORDER BY or pagination');
+    /** Predicate inputs are retained even when the SELECT list omits them. */
+    let predicate: GPUExpression<boolean, string> | undefined;
+    if (joinedWhere) {
+      const {node, leftInputs} = bindJoinedProjection(joinedWhere);
+      for (const input of leftInputs) joinedLeftInputs.add(input);
+      predicate = new GPUExpression<boolean, string>(node);
     }
-    const {right, leftKey, rightKey} = bindJoin(statement.join);
-    const keyIsSelected = selected.includes(leftKey);
-    const workingColumns = keyIsSelected ? selected : [...selected, leftKey];
+    /** Explicit page bounds for either ordered or source-order join results. */
+    const page =
+      statement.limit !== undefined || statement.offset !== undefined
+        ? {offset: statement.offset ?? 0, limit: statement.limit ?? 0xffffffff}
+        : undefined;
+    /** Working outputs include hidden sort expressions until the final projection. */
+    const orderedColumns = [...selected];
+    /** Joined ORDER BY binds aliases, ordinals, and source expressions. */
+    const ordering = statement.orderBy?.map(
+      ({expression, direction, nulls}, index): GPUGlobalSortKey => {
+        let name: string;
+        if (expression.type === 'Literal' && typeof expression.value === 'number') {
+          name = getGPUSQLProjectionItem(selected, expression.value, 'ORDER BY');
+        } else if (
+          expression.type === 'Identifier' &&
+          !('gpuSQLParameter' in expression) &&
+          selected.includes(expression.name)
+        ) {
+          name = expression.name;
+        } else {
+          const {node, usesRight, leftInputs} = bindJoinedProjection(expression);
+          if (usesRight && statement.join?.type !== 'inner' && statement.join?.type !== 'left')
+            throw new Error('GPUSQL right sort keys require INNER or LEFT JOIN');
+          for (const input of leftInputs) joinedLeftInputs.add(input);
+          name = '__sqlJoinSortKey';
+          while (reservedNames.has(name)) name += '_';
+          reservedNames.add(name);
+          orderedColumns.push(name);
+          joinedExpressions.push({
+            name,
+            expression: new GPUExpression<number | null, string>(node)
+          });
+        }
+        return {
+          column: name,
+          options: {
+            direction,
+            nulls: nulls ?? 'last',
+            nans: 'last',
+            algorithm: 'auto',
+            ...(index === 0 ? page : undefined)
+          }
+        };
+      }
+    );
+    const {right, leftKey, rightKey} = boundJoin!;
+    for (const {name} of rightColumns) {
+      if (joinedLeftInputs.has(name)) {
+        throw new Error(
+          `GPUSQL right output alias "${name}" conflicts with a joined expression input`
+        );
+      }
+    }
+    const joinedExpressionNames = new Set(joinedExpressions.map(column => column.name));
+    const projectedColumns = selected.filter(name => !joinedExpressionNames.has(name));
+    const leftColumns = [
+      ...new Set([
+        ...projectedColumns.filter(name => !rightColumns.some(column => column.name === name)),
+        ...joinedLeftInputs
+      ])
+    ];
+    const projectionColumns = [
+      ...new Set([...projectedColumns, ...joinedLeftInputs, ...joinedRightInputs.values()])
+    ];
+    const keyIsSelected = leftColumns.includes(leftKey);
+    const workingColumns = keyIsSelected ? leftColumns : [...leftColumns, leftKey];
     const workingQuery = query.select(workingColumns);
     const joinType = statement.join.type;
     const join = workingQuery[joinMethods[joinType]](right, {leftOn: leftKey, rightOn: rightKey});
-    if (keyIsSelected) return describe(join, 'unique-right-join', selected, workingColumns, 1);
+    if (keyIsSelected && rightColumns.length === 0 && !ordering && !page) {
+      return describe(join, 'unique-right-join', selected, workingColumns, 1);
+    }
 
     const {predicates, derivedColumns} = workingQuery;
     return describe(
@@ -659,7 +1065,15 @@ function buildGPUSQLPlan(
             join.options,
             joinType,
             graph,
-            selected
+            projectionColumns,
+            rightColumns,
+            maxJoinProjectionScratchBytes,
+            joinedExpressions.length
+              ? {columns: orderedColumns, derivedColumns: joinedExpressions}
+              : undefined,
+            ordering || page || predicate
+              ? {columns: selected, ordering, page, predicate}
+              : undefined
           )
       },
       'unique-right-join',
@@ -741,8 +1155,24 @@ function buildGPUSQLPlan(
       plans.length
     );
   }
-  if (statement.limit !== undefined || statement.offset !== undefined)
-    throw new Error('GPUSQL LIMIT or OFFSET currently requires ORDER BY');
+  if (statement.limit !== undefined || statement.offset !== undefined) {
+    return describe(
+      {
+        compile: graph =>
+          compileGPUDataFrameSourcePage(
+            frame,
+            query.predicates,
+            selected,
+            query.derivedColumns,
+            statement.offset ?? 0,
+            statement.limit ?? 0xffffffff,
+            graph
+          )
+      },
+      'source-page',
+      selected
+    );
+  }
   return describe(query.select(selected), 'projection', selected);
 }
 
@@ -820,6 +1250,50 @@ function splitGPUSQLHaving(source: string): {select: string; having?: string} {
       };
 }
 
+/** Reads the reduction supported by GPU SQL, including the SQL AVG spelling. */
+function getGPUSQLAggregateOperation(
+  call: Extract<Expression, {type: 'CallExpression'}>
+): GPUSQLSelectItem['aggregate'] {
+  const name = call.callee.type === 'Identifier' ? String(call.callee['name']).toLowerCase() : '';
+  switch (name) {
+    case 'count':
+    case 'sum':
+    case 'min':
+    case 'max':
+    case 'mean':
+      return name;
+    case 'avg':
+      return 'mean';
+    default:
+      return undefined;
+  }
+}
+
+/** Detects reduction calls nested in a scalar SELECT expression. */
+function containsGPUSQLAggregate(expression: Expression): boolean {
+  switch (expression.type) {
+    case 'CallExpression':
+      return (
+        Boolean(getGPUSQLAggregateOperation(expression)) ||
+        expression.arguments.some(argument => containsGPUSQLAggregate(argument as Expression))
+      );
+    case 'BinaryExpression':
+    case 'LogicalExpression':
+      return (
+        containsGPUSQLAggregate(expression.left as Expression) ||
+        containsGPUSQLAggregate(expression.right as Expression)
+      );
+    case 'UnaryExpression':
+      return containsGPUSQLAggregate(expression.argument as Expression);
+    case 'ConditionalExpression':
+      return [expression.test, expression.consequent, expression.alternate].some(child =>
+        containsGPUSQLAggregate(child as Expression)
+      );
+    default:
+      return false;
+  }
+}
+
 /** Parses the SQL subset supported by the GPU relational planner. */
 function parseGPUSQLStatement(source: string): GPUSQLStatement {
   const {select, having} = splitGPUSQLHaving(source);
@@ -835,30 +1309,18 @@ function parseGPUSQLStatement(source: string): GPUSQLStatement {
     throw new Error('GPUSQL LIMIT must fit an unsigned 32-bit row count');
   }
   const items: GPUSQLSelectItem[] = statement.select?.map(({expression, alias}) => {
-    if (expression.type === 'CallExpression' && expression.callee.type === 'Identifier') {
-      const name = String(expression.callee['name']).toLowerCase();
-      const aggregate = name === 'avg' ? 'mean' : name;
-      switch (aggregate) {
-        case 'count':
-        case 'sum':
-        case 'min':
-        case 'max':
-        case 'mean': {
-          if (expression.arguments.length !== 1) {
-            throw new Error('GPUSQL aggregates require one argument');
-          }
-          const argument = expression.arguments[0] as Expression;
-          const wildcard = argument.type === 'Identifier' && argument['sqlWildcard'] === true;
-          if (wildcard && aggregate !== 'count') {
-            throw new Error('GPUSQL only permits COUNT(*) as a wildcard aggregation');
-          }
-          return {
-            aggregate,
-            ...(wildcard ? {} : {aggregateInput: argument}),
-            alias
-          };
-        }
+    const aggregate =
+      expression.type === 'CallExpression' ? getGPUSQLAggregateOperation(expression) : undefined;
+    if (aggregate && expression.type === 'CallExpression') {
+      if (expression.arguments.length !== 1) {
+        throw new Error('GPUSQL aggregates require one argument');
       }
+      const argument = expression.arguments[0] as Expression;
+      const wildcard = argument.type === 'Identifier' && argument['sqlWildcard'] === true;
+      if (wildcard && aggregate !== 'count') {
+        throw new Error('GPUSQL only permits COUNT(*) as a wildcard aggregation');
+      }
+      return {aggregate, ...(wildcard ? {} : {aggregateInput: argument}), alias};
     }
     return {expression, alias};
   }) ?? [{star: true}];
@@ -948,11 +1410,14 @@ function lowerSQLExpression(
   resolve: (reference: GPUSQLColumnReference) => string,
   resolveCall?: (
     call: Extract<Expression, {type: 'CallExpression'}>
-  ) => GPUExpressionNode | undefined
+  ) => GPUExpressionNode | undefined,
+  resolveExpression?: (expression: Expression) => GPUExpressionNode | undefined
 ): GPUExpressionNode {
   const expression = node as Expression;
   try {
     return lowerPortableExpression(expression, leaf => {
+      const replacement = resolveExpression?.(leaf);
+      if (replacement) return replacement;
       if (leaf.type === 'Identifier' && 'gpuSQLParameter' in leaf) {
         const name = leaf.name;
         if (!Object.hasOwn(parameters, name)) {
@@ -976,6 +1441,8 @@ function lowerSQLExpression(
           name !== 'cast' &&
           functionName !== 'coalesce' &&
           functionName !== 'nullif' &&
+          functionName !== 'try' &&
+          !isGPUBinaryScalarFunction(functionName) &&
           !isGPUScalarFunction(functionName)
         ) {
           throw new Error(`GPUSQL does not support SQL expression "${name}"`);

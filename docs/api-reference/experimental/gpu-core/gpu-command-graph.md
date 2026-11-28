@@ -355,8 +355,8 @@ increase for that handle, and match every `frameTextures` and `externalTextures`
 to the same encoding. The concrete `ExternalTexture` wrapper must also be fresh; incrementing the
 frame ID cannot make an earlier opaque browser binding valid again.
 
-Only render nodes may declare `{externalTexture, usage: 'sampled'}`. Executables resolve the current
-snapshot with `getExternalTexture(handle)`. This intentionally rules out views, copies, storage,
+Only render nodes may declare `{externalTexture, usage: 'sampled'}`. Each render node must declare every external image it samples, even when another node already
+declares the same image. Its executable resolves the current snapshot with `getExternalTexture(handle)`. This intentionally rules out views, copies, storage,
 attachments, transient allocation, and implicit conversion. Use a normal `Texture` import when a
 workflow needs those operations.
 
@@ -970,3 +970,61 @@ For application-sized dispatches, call the budget controller's
 budget used for that submission. Its recommendation applies to future batches.
 The live ANARI examples use this to vary trace coverage at sweep boundaries
 while reusing their progressive history.
+
+## Capturing intermediate buffer values
+
+`GPUBufferCapture` copies a typed view into a caller-owned output view at its position in the
+command graph. A later operation can overwrite the source or reuse its transient allocation while
+the copied snapshot remains available. Submit the graph before reading the output buffer. Each
+encoding replaces the same snapshot, so read it before submitting another encoding when every
+run must be retained.
+
+```ts
+import {GPUBufferCapture} from '@luma.gl/graph/gpu-core';
+
+graph.add(new GPUBufferCapture({id: 'scan-snapshot', source: prefixes, output: snapshotView}));
+```
+
+The views have equal format, length, and row width, and use distinct buffers. The output is an
+imported buffer with `COPY_DST` usage; add `COPY_SRC` when reading it back. The graph supplies copy
+usage for transient sources, while imported sources need `COPY_SRC`. Offsets, strides, and row
+widths are multiples of four bytes. Packed views use one copy; strided views copy each logical row
+and preserve output padding. Empty views add no commands.
+
+A capture inserts a copy boundary between compute passes. Its preflight entry reports the copy
+count and bytes read and written. The caller owns snapshot allocation and destruction.
+
+## Reusing GPU-gated iteration batches
+
+`GPUIterationBatch` compiles a fixed number of rounds and reuses that graph across submissions.
+A borrowed four-byte `active` buffer holds a uint32 continuation flag. Nonzero permits work and
+zero means convergence. Supply `COPY_SRC | COPY_DST` usage and initialize it before a new solve.
+The executor reads this word once after each submission, then submits another batch if needed.
+
+```ts
+import {GPUIterationBatch} from '@luma.gl/graph/gpu-core';
+
+const iterations = new GPUIterationBatch(device, {
+  active: continuationBuffer,
+  iterationsPerBatch: 16,
+  createIteration: ({graph, active, index}) => makeRelaxationNodes(graph, active, index)
+});
+const status = await iterations.run({maximumIterations: 1000, parameters: undefined});
+iterations.destroy();
+```
+
+The factory builds unconditional compute nodes and gives each round distinct node and scratch
+IDs. Annotate every node's exact direct dispatch with `setGPUComputeDispatchWorkgroups(node,
+[x, y, z])`. The executor generates indirect gates for those dispatches. The final node of a round
+clears `active` on convergence; remaining rounds dispatch zero workgroups. Caller-owned state
+buffers carry algorithm state across batches. Import shared buffers through `importGPUData` or
+`importGPUVector` so repeated round factories use the same logical handle. Per-round scratch is
+local to the compiled batch. The factory receives a scalar view from a sealed arena and can create
+ordinary transient buffers for its own scratch.
+
+`run` enforces the total budget, compiling a shorter final batch when needed. `scheduledIterations`
+is an upper bound because gating can skip converged rounds. `budgetExhausted` reports an active
+continuation flag at the budget limit, and a later run can continue from that state. Overlapping
+runs and destruction during a run are rejected. `destroy` releases compiled resources; input and
+state buffers remain caller-owned. The caller can use the returned batch count and compiled node
+count to compare execution with an unrolled plan.

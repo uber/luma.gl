@@ -2,79 +2,72 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {Device} from '@luma.gl/core';
 import type {GLTFPostprocessed} from '../types/gltf-postprocessed-schema';
+import {
+  planScenegraphGPUAnimation,
+  type ScenegraphGPUAnimationOptions,
+  type ScenegraphGPUAnimationLayout,
+  type ScenegraphGPUAnimationPlan
+} from '../../animation/scenegraph-gpu-animation-layout';
 
-/** Optional one-time animation baking followed by GPU vertex-stage sampling. */
-export type GLTFCrowdGPUAnimationOptions = {
-  /** Enables GPU sampling without changing the established CPU-animation default. */
-  enabled?: boolean;
-  /** Number of baked poses per second. Defaults to 30. */
-  sampleRate?: number;
-  /** Maximum combined baked frames before gracefully retaining CPU animation. Defaults to 8192. */
-  maxFrames?: number;
-};
+export type {
+  ScenegraphGPUAnimationClip as GLTFCrowdGPUAnimationClip,
+  ScenegraphGPUAnimationLayout as GLTFCrowdGPUAnimationLayout,
+  ScenegraphGPUAnimationOptions as GLTFGPUAnimationOptions,
+  ScenegraphGPUAnimationOptions as GLTFCrowdGPUAnimationOptions,
+  ScenegraphGPUAnimationStats as GLTFGPUAnimationStats,
+  ScenegraphGPUAnimationFallbackReason as GLTFGPUAnimationFallbackReason,
+  ScenegraphGPUAnimationFallbackReason as GLTFCrowdGPUAnimationFallbackReason
+} from '../../animation/scenegraph-gpu-animation-layout';
+export {getScenegraphGPUAnimationFrames as getGLTFCrowdGPUAnimationFrames} from '../../animation/scenegraph-gpu-animation-layout';
 
-/** One named clip stored inside a shared frame-address space. */
-export type GLTFCrowdGPUAnimationClip = {
-  name: string;
-  duration: number;
-  frameOffset: number;
-  frameCount: number;
-};
-
-/** Immutable baked-frame layout shared by all actor draw groups. */
-export type GLTFCrowdGPUAnimationLayout = {
-  sampleRate: number;
-  frameCount: number;
-  clips: readonly GLTFCrowdGPUAnimationClip[];
-};
-
-/** Creates bounded clip/frame metadata without decoding or duplicating loader-owned accessors. */
-export function createGLTFCrowdGPUAnimationLayout(
+/** Adapts source accessors and mesh layouts to the scenegraph atlas planner. */
+export function planGLTFCrowdGPUAnimation(
   gltf: GLTFPostprocessed,
-  options: GLTFCrowdGPUAnimationOptions = {}
-): GLTFCrowdGPUAnimationLayout | null {
+  options: ScenegraphGPUAnimationOptions,
+  device?: Pick<Device, 'type' | 'limits'>
+): ScenegraphGPUAnimationPlan {
   if (options.enabled === false || !gltf.animations?.length) {
-    return null;
+    return planScenegraphGPUAnimation([], [], options, device);
   }
-
-  const sampleRate = options.sampleRate ?? 30;
-  const maxFrames = options.maxFrames ?? 8192;
-  if (!Number.isFinite(sampleRate) || sampleRate <= 0 || !Number.isSafeInteger(maxFrames)) {
-    return null;
-  }
-
-  let frameCount = 0;
   const clips = gltf.animations.map((animation, animationIndex) => {
     let duration = 0;
     for (const sampler of animation.samplers || []) {
-      const values = gltf.accessors[sampler.input]?.value;
-      for (const value of values || []) {
-        duration = Math.max(duration, Number(value));
+      for (const value of gltf.accessors[sampler.input]?.value || []) {
+        const time = Number(value);
+        if (!Number.isFinite(time) || time < 0) {
+          return {name: animation.name || `Animation-${animationIndex}`, duration: NaN};
+        }
+        duration = Math.max(duration, time);
       }
     }
-    const clipFrameCount = Math.max(1, Math.ceil(duration * sampleRate) + 1);
-    const clip: GLTFCrowdGPUAnimationClip = {
-      name: animation.name || `Animation-${animationIndex}`,
-      duration,
-      frameOffset: frameCount,
-      frameCount: clipFrameCount
-    };
-    frameCount += clipFrameCount;
-    return clip;
+    return {name: animation.name || `Animation-${animationIndex}`, duration};
   });
+  const jointsPerInstance = Math.max(0, ...(gltf.skins || []).map(skin => skin.joints.length));
+  const meshReferenceCounts = new Map<string, number>();
+  for (const node of gltf.nodes) {
+    if (node.mesh) {
+      meshReferenceCounts.set(node.mesh.id, (meshReferenceCounts.get(node.mesh.id) || 0) + 1);
+    }
+  }
 
-  return frameCount <= maxFrames ? {sampleRate, frameCount, clips} : null;
+  const primitives = gltf.meshes.flatMap(mesh =>
+    mesh.primitives.map(primitive => ({
+      jointCount:
+        primitive.attributes['JOINTS_0'] && primitive.attributes['WEIGHTS_0']
+          ? jointsPerInstance
+          : 0,
+      morphTargetCount: primitive.targets?.length || 0,
+      count: Math.max(1, meshReferenceCounts.get(mesh.id) || 0)
+    }))
+  );
+  return planScenegraphGPUAnimation(clips, primitives, options, device);
 }
 
-/** Resolves adjacent baked frames while retaining interpolation on the GPU. */
-export function getGLTFCrowdGPUAnimationFrames(
-  clip: GLTFCrowdGPUAnimationClip,
-  time: number,
-  sampleRate: number
-): readonly [number, number, number] {
-  const frame = Math.min(Math.max(time, 0) * sampleRate, clip.frameCount - 1);
-  const firstFrame = Math.floor(frame);
-  const secondFrame = Math.min(firstFrame + 1, clip.frameCount - 1);
-  return [clip.frameOffset + firstFrame, clip.frameOffset + secondFrame, frame - firstFrame];
+export function createGLTFCrowdGPUAnimationLayout(
+  gltf: GLTFPostprocessed,
+  options: ScenegraphGPUAnimationOptions = {}
+): ScenegraphGPUAnimationLayout | null {
+  return planGLTFCrowdGPUAnimation(gltf, options).layout;
 }

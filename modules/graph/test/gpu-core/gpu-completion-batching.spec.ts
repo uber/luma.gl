@@ -29,7 +29,7 @@ import {BatchConformanceFixture} from './batch-conformance-utils';
 
 for (const strategy of ['scalar-row', 'subgroup-row', 'workgroup-row', 'long-row'] as const) {
   test(`chunked CSR preserves ${strategy} across independently split rows, nonzeros, and vector`, async () => {
-    const device = await getWebGPUTestDevice(strategy === 'subgroup-row' ? 'max' : 'core');
+    const device = await getWebGPUTestDevice(strategy === 'subgroup-row' ? 'core-max' : 'core');
     if (
       !device ||
       (strategy === 'subgroup-row' &&
