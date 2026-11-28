@@ -220,7 +220,7 @@ yarn test-headless --no-coverage --reporter=json --outputFile=lighting-workflow-
   modules/engine/test/lighting/lighting-workflow.spec.ts
 ```
 
-It runs on baseline and max-feature WebGPU, plus WebGL for combined PBR receiving. The shared
+It runs on WebGPU core and core-max devices, plus WebGL for combined PBR receiving. The shared
 frame records surfaces, GTAO, contact shadows, clustered lists and a bake update. It verifies no
 new texture or persistent-buffer allocations after warm-up, and that ordered-upload staging buffers
 are destroyed after submission. Its timing annotations (also in JSON reporter test metadata) discard five warm-up frames and reports medians

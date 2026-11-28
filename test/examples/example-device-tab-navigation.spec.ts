@@ -128,7 +128,7 @@ function makeBackendTabs(): [HTMLButtonElement, HTMLButtonElement, HTMLButtonEle
   tabList.setAttribute('role', 'tablist');
   document.body.appendChild(tabList);
 
-  const backends = ['webgpu-core', 'webgpu-max', 'webgl'].map((backend, index) => {
+  const backends = ['webgpu-core', 'webgpu-core-max', 'webgl'].map((backend, index) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.disabled = index === 1;

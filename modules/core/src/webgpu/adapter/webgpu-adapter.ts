@@ -86,7 +86,17 @@ export function getRequiredWebGPULimits(
  * @returns Effective WebGPU feature level to request.
  */
 export function getWebGPUFeatureLevel(props: DeviceProps): RequestedWebGPUFeatureLevel {
-  return props.featureLevel ?? 'core';
+  const featureLevel = props.featureLevel ?? 'core';
+  switch (featureLevel) {
+    case 'core':
+    case 'core-max':
+    case 'compatibility':
+    case 'compatibility-max':
+    case 'best-available':
+      return featureLevel;
+    default:
+      throw new Error(`Unsupported WebGPU feature level: ${featureLevel}`);
+  }
 }
 
 /**
@@ -127,9 +137,9 @@ export function getRequiredWebGPUFeatures(
   featureLevel: RequestedWebGPUFeatureLevel,
   optionalFeatures: readonly WebGPUDeviceFeature[] = []
 ): GPUFeatureName[] {
-  if (featureLevel === 'max' || featureLevel === 'compatibility-max') {
+  if (featureLevel === 'core-max' || featureLevel === 'compatibility-max') {
     const features = Array.from(supportedFeatures) as GPUFeatureName[];
-    return featureLevel === 'max'
+    return featureLevel === 'core-max'
       ? features
       : features.filter(feature => feature !== CORE_FEATURES_AND_LIMITS);
   }
@@ -182,7 +192,7 @@ export function getEffectiveWebGPUFeatureLevel(
  * @param deviceFeatures Features exposed by the attached WebGPU device.
  * @returns `'core'` when the device exposes `core-features-and-limits` or the application
  * asserts `'core'` (browsers without compatibility mode never expose the feature),
- * otherwise `'compatibility'`. `'max'` is not reported because luma did not request the device.
+ * otherwise `'compatibility'`. `'core-max'` is not reported because luma did not request the device.
  */
 export function getAttachedWebGPUFeatureLevel(
   requestedFeatureLevel: DeviceProps['featureLevel'],
@@ -271,7 +281,7 @@ export class WebGPUAdapter extends Adapter {
 
     // Explicit limits override adapter maximums.
     const requiredLimits = {
-      ...(requestedFeatureLevel === 'max' || requestedFeatureLevel === 'compatibility-max'
+      ...(requestedFeatureLevel === 'core-max' || requestedFeatureLevel === 'compatibility-max'
         ? getRequiredWebGPULimits(adapter.limits)
         : {}),
       ...props.requiredLimits

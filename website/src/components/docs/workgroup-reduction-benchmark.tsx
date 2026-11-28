@@ -67,9 +67,9 @@ export function WorkgroupReductionBenchmark(): ReactNode {
       }
       onRun={async () => {
         const device =
-          selectedDevice?.type === 'webgpu' && selectedDevice.info.featureLevel === 'max'
+          selectedDevice?.type === 'webgpu' && selectedDevice.info.featureLevel === 'core-max'
             ? selectedDevice
-            : await createDevice('webgpu-max');
+            : await createDevice('webgpu-core-max');
         const report = await runGPUWorkgroupReductionBenchmark(device, {
           workgroupCount,
           roundCount

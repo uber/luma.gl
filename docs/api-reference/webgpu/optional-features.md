@@ -55,7 +55,7 @@ Use `featureLevel` to choose the validation rules, features, and limits the devi
 | Feature level | Features and limits | Intended use |
 | --- | --- | --- |
 | `core` | Core WebGPU defaults. | The default for applications targeting desktop-class WebGPU. |
-| `max` | Core WebGPU with all supported adapter features and limits. | Diagnostics and applications that use the capabilities available on each core adapter. |
+| `core-max` | Core WebGPU with all supported adapter features and limits. | Diagnostics and applications that use the capabilities available on each core adapter. |
 | `compatibility` | WebGPU compatibility defaults. | The broadest portability across supported desktop and mobile adapters, including adapters that offer only compatibility mode. |
 | `compatibility-max` | Compatibility validation with all supported adapter features and limits, excluding the feature that upgrades to core. | Applications that run in compatibility mode and can make use of extra capabilities on the selected adapter, including mobile adapters. |
 | `best-available` | Starts from a compatibility adapter and upgrades to core defaults when supported. | Applications that work with both sets of defaults and prefer core where available. |
@@ -180,7 +180,7 @@ unavailable, the same public operation records its portable shader.
 The narrow keyed-atomic thresholds are deliberate: the coalescing shader has bounded work
 proportional to the number of possible keys. Larger outputs retain the existing workgroup-local or
 direct global atomic implementations. The live GPU Sort and GPU Data Analysis examples request the
-`'max'` feature level, validate results against CPU oracles, and therefore exercise these paths on
+`'core-max'` feature level, validate results against CPU oracles, and therefore exercise these paths on
 supporting browsers without changing their public controls.
 
 ## Related references

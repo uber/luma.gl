@@ -83,14 +83,14 @@ export type DeviceInfo = {
 /**
  * WebGPU feature/limit profile requested during device creation.
  * - `'core'` requests the portable WebGPU core profile.
- * - `'max'` requests every adapter feature and supported limit that luma.gl can forward.
+ * - `'core-max'` requests every adapter feature and supported limit that luma.gl can forward.
  * - `'compatibility'` requests WebGPU compatibility mode.
  * - `'compatibility-max'` requests adapter features and limits while staying in compatibility mode.
  * - `'best-available'` requests compatibility mode, then upgrades to core when available.
  */
 export type WebGPUFeatureLevel =
   | 'core'
-  | 'max'
+  | 'core-max'
   | 'compatibility'
   | 'compatibility-max'
   | 'best-available';
@@ -404,9 +404,9 @@ export type DeviceProps = {
   powerPreference?: 'default' | 'high-performance' | 'low-power';
   /** Hints that device creation should fail if no hardware GPU is available (if the system performance is "low"). */
   failIfMajorPerformanceCaveat?: boolean;
-  /** WebGPU only: selects the feature/limit profile. Defaults to `'core'`; use `'max'` to request every supported adapter feature and limit, `'compatibility'` to opt into compatibility mode, or `'best-available'` to upgrade a compatibility adapter to core when possible. */
+  /** WebGPU only: selects the feature and limit profile. Defaults to `'core'`. */
   featureLevel?: WebGPUFeatureLevel;
-  /** WebGPU only: additional supported device features to request without enabling the full `'max'` profile. Unsupported entries are ignored. */
+  /** WebGPU only: additional supported device features to request without enabling the full `'core-max'` profile. Unsupported entries are ignored. */
   optionalFeatures?: readonly WebGPUDeviceFeature[];
   /** WebGPU only: requests an adapter that can present frames to a WebXR session. */
   xrCompatible?: boolean;

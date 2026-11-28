@@ -119,7 +119,7 @@ describe('WebGPU device creation lifecycle', () => {
     device.destroy();
   });
 
-  test('requiredLimits merges with featureLevel max', async () => {
+  test('requiredLimits merges with featureLevel core-max', async () => {
     const pendingLoss = makeDeferred<GPUDeviceLostInfo>();
     const nativeDevice = makeNativeDevice(pendingLoss.promise);
     const nativeAdapter = makeNativeAdapter(nativeDevice.device);
@@ -131,7 +131,7 @@ describe('WebGPU device creation lifecycle', () => {
 
     const adapter = new MockWebGPUAdapter([nativeAdapter.adapter]);
     const device = await adapter.create({
-      featureLevel: 'max',
+      featureLevel: 'core-max',
       requiredLimits: {
         maxBufferSize: 512 * 1024 * 1024
       }
@@ -146,6 +146,7 @@ describe('WebGPU device creation lifecycle', () => {
         })
       })
     );
+    expect(device.info.featureLevel).toBe('core-max');
     device.destroy();
   });
 
@@ -388,8 +389,8 @@ describe('WebGPU device creation lifecycle', () => {
     {featureLevel: 'core', hasCoreFeature: false, expected: 'core'},
     {featureLevel: 'compatibility', hasCoreFeature: true, expected: 'core'},
     {featureLevel: 'best-available', hasCoreFeature: false, expected: 'compatibility'},
-    {featureLevel: 'max', hasCoreFeature: false, expected: 'compatibility'},
-    {featureLevel: 'max', hasCoreFeature: true, expected: 'core'}
+    {featureLevel: 'core-max', hasCoreFeature: false, expected: 'compatibility'},
+    {featureLevel: 'core-max', hasCoreFeature: true, expected: 'core'}
   ] as const)('attach reports featureLevel $expected for requested $featureLevel (core feature: $hasCoreFeature)', async ({
     featureLevel,
     hasCoreFeature,

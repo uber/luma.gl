@@ -45,7 +45,13 @@ it('getRequiredWebGPULimits reads non-enumerable supported limits directly', () 
 
 it('WebGPUAdapter feature level helpers map luma props to WebGPU requests', () => {
   expect(getWebGPUFeatureLevel({}), 'defaults to core').toBe('core');
-  expect(getWebGPUFeatureLevel({featureLevel: 'max'}), 'explicit level is returned').toBe('max');
+  expect(() =>
+    // @ts-expect-error JavaScript callers can still pass the removed profile name.
+    getWebGPUFeatureLevel({featureLevel: 'max'})
+  ).toThrow('Unsupported WebGPU feature level: max');
+  expect(getWebGPUFeatureLevel({featureLevel: 'core-max'}), 'explicit level is returned').toBe(
+    'core-max'
+  );
   expect(
     getWebGPUFeatureLevel({featureLevel: 'compatibility'}),
     'compatibility level is returned'
@@ -60,8 +66,8 @@ it('WebGPUAdapter feature level helpers map luma props to WebGPU requests', () =
     'core requests core and omits default power preference'
   ).toEqual({featureLevel: 'core'});
   expect(
-    getWebGPURequestAdapterOptions({featureLevel: 'max', powerPreference: 'low-power'}),
-    'max requests a core adapter'
+    getWebGPURequestAdapterOptions({featureLevel: 'core-max', powerPreference: 'low-power'}),
+    'core-max requests a core adapter'
   ).toEqual({featureLevel: 'core', powerPreference: 'low-power'});
   expect(
     getWebGPURequestAdapterOptions({featureLevel: 'compatibility'}),
@@ -95,8 +101,8 @@ it('WebGPUAdapter feature helpers keep requested profiles separate', () => {
     'core requests supported targeted features and ignores unsupported or duplicate entries'
   ).toEqual(['texture-compression-bc']);
   expect(
-    getRequiredWebGPUFeatures(coreFeatures, 'max'),
-    'max requests all adapter features'
+    getRequiredWebGPUFeatures(coreFeatures, 'core-max'),
+    'core-max requests all adapter features'
   ).toEqual(['core-features-and-limits', 'texture-compression-bc']);
   expect(
     getRequiredWebGPUFeatures(coreFeatures, 'compatibility'),

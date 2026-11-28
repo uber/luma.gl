@@ -91,8 +91,8 @@ Specifies props to use when luma creates the device.
 | `createCanvasContext?: CanvasContextProps` \| `true` | [CanvasContexProps][canvas-context-props] | Create a default `CanvasContext` for the new `Device`. `true` creates a context with default props. |
 | `powerPreference?: string` | `'default'` | `'default' \| 'high-performance' \| 'low-power'` for WebGL and WebGPU. WebGPU omits the adapter hint for `default`. |
 | `featureLevel?: WebGPUFeatureLevel` | `'core'` | Selects the [WebGPU feature level](/docs/api-reference/webgpu/optional-features#feature-levels). WebGL and null devices ignore this prop. |
-| `optionalFeatures?: WebGPUDeviceFeature[]` | `[]` | WebGPU device features to request in addition to the selected profile. Unsupported entries are ignored. Use this for targeted capabilities such as `'subgroups'` without enabling the full `'max'` profile. |
-| `requiredLimits?: Partial<Record<keyof DeviceLimits, number>>` | `undefined` | WebGPU device limits to request, using the same names as `device.limits`. The device gets exactly the requested value when it is better than the WebGPU spec default (for example above the default 8 `maxStorageBuffersPerShaderStage`), which lets a high-end development GPU enforce the limits the application targets. Values worse than the spec default are raised to the default, so this cannot make a device stricter than the spec defaults. Values the adapter cannot provide, and limit names the browser does not support, make device creation fail. Explicit values override the limits requested by `max` and `compatibility-max`. Ignored by `attach()`, which wraps an existing device, and by WebGL and null devices. |
+| `optionalFeatures?: WebGPUDeviceFeature[]` | `[]` | WebGPU device features to request in addition to the selected profile. Unsupported entries are ignored. Use this for targeted capabilities such as `'subgroups'` without enabling the full `'core-max'` profile. |
+| `requiredLimits?: Partial<Record<keyof DeviceLimits, number>>` | `undefined` | WebGPU device limits to request, using the same names as `device.limits`. The device gets exactly the requested value when it is better than the WebGPU spec default (for example above the default 8 `maxStorageBuffersPerShaderStage`), which lets a high-end development GPU enforce the limits the application targets. Values worse than the spec default are raised to the default, so this cannot make a device stricter than the spec defaults. Values the adapter cannot provide, and limit names the browser does not support, make device creation fail. Explicit values override the limits requested by `core-max` and `compatibility-max`. Ignored by `attach()`, which wraps an existing device, and by WebGL and null devices. |
 | `xrCompatible?: boolean` | `false` | Request a WebGPU adapter that can present frames to a WebXR session. Standard adapter requests remain unchanged unless this is enabled. |
 | `failIfMajorPerformanceCaveat?: boolean` | `false` | Fail device creation if only a low-performance or software GPU is available. |
 | `webgl?: WebGLContextAttributes` | [`WebGLContextAttributes`][webgl-attributes] | Attributes passed on to WebGL (`canvas.getContext('webgl2', props.webgl)` |
@@ -194,7 +194,7 @@ Get debug information about the device:
 | `version` | `string` | WebGL version |
 | `gpu` | `string` | GPU name |
 | `gpuBackend?` | `string` | `'angle' \| 'metal' \| 'unknown'` |
-| `featureLevel?` | `'core' \| 'max' \| 'compatibility'` | Effective WebGPU feature level. |
+| `featureLevel?` | `'core' \| 'core-max' \| 'compatibility'` | Effective WebGPU feature level. |
 | `subgroupMinSize?` | `number` | Minimum subgroup size reported by the WebGPU adapter. |
 | `subgroupMaxSize?` | `number` | Maximum subgroup size reported by the WebGPU adapter. |
 | `shadingLanguage` | `string` | shading language (`'glsl' \| 'wgsl'`) |
