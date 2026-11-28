@@ -270,6 +270,7 @@ it('ShaderModule uniform block validation skips comments and GLSL directives', (
       'struct commentedUniforms {',
       '  weights: array<f32, 4>,',
       '  // ignored: f32,',
+      '  /* ignoredBlock: f32, } */',
       '  thickness: f32,',
       '};'
     ].join('\n')

@@ -224,22 +224,21 @@ function extractShaderUniformBlockFieldNames(
   language: 'glsl' | 'wgsl',
   uniformBlockName: string
 ): string[] | null {
+  const uncommentedSource = stripShaderComments(shaderSource);
   const sourceBody =
     language === 'wgsl'
-      ? extractWGSLStructBody(shaderSource, uniformBlockName)
-      : extractGLSLUniformBlockBody(shaderSource, uniformBlockName);
+      ? extractWGSLStructBody(uncommentedSource, uniformBlockName)
+      : extractGLSLUniformBlockBody(uncommentedSource, uniformBlockName);
 
   if (!sourceBody) {
     return null;
   }
 
   const fieldNames: string[] = [];
-
-  const declarationBody = sourceBody.replace(/\/\/.*$/gm, '');
   const declarations =
     language === 'wgsl'
-      ? declarationBody.split(/;|,(?=\s*[A-Za-z0-9_]+\s*:)/)
-      : declarationBody.replace(/^\s*#.*$/gm, '').split(';');
+      ? sourceBody.split(/;|,(?=\s*[A-Za-z0-9_]+\s*:)/)
+      : sourceBody.replace(/^\s*#.*$/gm, '').split(';');
 
   for (const declaration of declarations) {
     const line = declaration.replace(/\s+/g, ' ').trim();
