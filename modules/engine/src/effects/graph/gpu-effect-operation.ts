@@ -453,7 +453,7 @@ function addGraphScreenSpaceLighting<Frame extends ScreenSpaceLightingFrame>(
         view.texture.samples === 1
     );
   }
-  const configuredWeight = props.uniforms?.[config.temporalModule]?.historyWeight;
+  const configuredWeight = props.uniforms?.[config.temporalModule]?.['historyWeight'];
   const historyWeight =
     typeof configuredWeight === 'number' ? configuredWeight : config.defaultHistoryWeight;
   const nodes = buildEffectNodes<GraphTextureView, Frame>(graph, {
