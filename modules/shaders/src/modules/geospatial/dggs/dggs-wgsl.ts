@@ -1941,38 +1941,31 @@ fn dggs_h3_geo_az_distance_rads(center: vec2f, azimuth: f32, distance: f32) -> v
 }
 
 fn dggs_h3_hex2d_to_lnglat(point: vec2f, face: u32, resolution: u32, substrate: bool) -> vec2f {
-  var radius = length(point);
-  let center = dggs_h3_get_face_center_geo(face);
-  if (radius < 1.0e-7) {
-    return vec2f(center.y * DGGS_RADIANS_TO_DEGREES, center.x * DGGS_RADIANS_TO_DEGREES);
+  let classIII = dggs_h3_is_resolution_class_iii(resolution);
+  var direction = point;
+  if (!substrate && classIII) {
+    direction = vec2f(
+      0.944911182523 * point.x - 0.327326835354 * point.y,
+      0.327326835354 * point.x + 0.944911182523 * point.y
+    );
   }
-
-  var theta = atan2(point.y, point.x);
-  var resolutionIndex = 0u;
-  loop {
-    if (resolutionIndex >= resolution) {
-      break;
-    }
-    radius *= DGGS_H3_RSQRT7;
-    resolutionIndex += 1u;
+  var scale = DGGS_H3_RES0_U_GNOMONIC;
+  for (var level = 0u; level < resolution; level += 1u) {
+    scale *= DGGS_H3_RSQRT7;
   }
-
   if (substrate) {
-    radius *= DGGS_H3_ONETHIRD;
-    if (dggs_h3_is_resolution_class_iii(resolution)) {
-      radius *= DGGS_H3_RSQRT7;
-    }
-  } else if (dggs_h3_is_resolution_class_iii(resolution)) {
-    theta = dggs_h3_positive_angle_rads(theta + DGGS_H3_AP7_ROT_RADS);
+    scale *= DGGS_H3_ONETHIRD;
+    if (classIII) { scale *= DGGS_H3_RSQRT7; }
   }
-
-  radius = atan(radius * DGGS_H3_RES0_U_GNOMONIC);
-  theta = dggs_h3_positive_angle_rads(dggs_h3_get_face_axis_azimuths(face).x - theta);
-  let latitudeLongitude = dggs_h3_geo_az_distance_rads(center, theta, radius);
-  return vec2f(
-    latitudeLongitude.y * DGGS_RADIANS_TO_DEGREES,
-    latitudeLongitude.x * DGGS_RADIANS_TO_DEGREES
+  // The Cartesian basis avoids subtracting nearly equal spherical terms near the poles.
+  let position = dggs_h3_get_face_unit_vector_basis(face, 0u) + scale * (
+    direction.x * dggs_h3_get_face_unit_vector_basis(face, 1u) +
+    direction.y * dggs_h3_get_face_unit_vector_basis(face, 2u)
   );
+  return vec2f(
+    atan2(position.y, position.x),
+    atan2(position.z, length(position.xy))
+  ) * DGGS_RADIANS_TO_DEGREES;
 }
 
 fn dggs_h3_project_boundary_vertex(boundary: DggsH3Boundary, vertexIndex: u32) -> vec2f {
