@@ -25,9 +25,8 @@ import {
   makeExampleTabbedPanel,
   makeHtmlCustomPanel
 } from '../../example-panels';
-import {smaaEffect} from '@luma.gl/engine/effects';
 import {loadSMAALookups} from './smaa-lookups';
-import {EFFECT_DETAILS, EFFECT_SHADER_PASSES} from './effect-catalog';
+import {EFFECT_DEFINITIONS, EFFECT_DETAILS, EFFECT_SHADER_PASSES} from './effect-catalog';
 import {kineticSceneEffect, kineticScenePass} from './kinetic-scene-pass';
 import {
   DEFAULT_LOOK_NAME,
@@ -235,12 +234,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     const effectPasses = this.activePassNames
       .map(passName => this.shaderPassMap[passName])
       .filter((shaderPass): shaderPass is ShaderModule => Boolean(shaderPass));
-    return [
-      kineticSceneEffect,
-      ...effectPasses.map(shader =>
-        shader.name === smaaEffect.passes[0].module.name ? smaaEffect : makeEffect(shader)
-      )
-    ];
+    return [kineticSceneEffect, ...effectPasses.map(makeEffect)];
   }
 
   private makeActiveUniforms(): Record<string, EffectState> {
@@ -739,7 +733,8 @@ function cloneEffectValue(value: unknown): EffectPropValue | undefined {
   return undefined;
 }
 
-function getControlBounds(
+/** Derives slider bounds and precision for a numeric shader control. */
+export function getControlBounds(
   value: number,
   propType: ShaderPropType
 ): {
@@ -754,7 +749,7 @@ function getControlBounds(
     propType.softMax ??
     (value >= 0 && value <= 1 ? 1 : Math.max(Math.abs(value) * 2, min + 1));
   const step =
-    Number.isInteger(value) && Number.isInteger(min) && Number.isInteger(max)
+    max - min > 1 && Number.isInteger(value) && Number.isInteger(min) && Number.isInteger(max)
       ? 1
       : Math.max(Number(((max - min) / 200).toFixed(4)), 0.001);
 
@@ -762,9 +757,12 @@ function getControlBounds(
 }
 
 function makeEffect(shaderPass: ShaderModule): EffectDefinition<never> {
-  return {
-    name: shaderPass.name,
-    resources: {},
-    passes: [{kind: 'fullscreen', shaderPass}]
-  };
+  const effect = EFFECT_DEFINITIONS[shaderPass.name];
+  return (
+    effect ?? {
+      name: shaderPass.name,
+      resources: {},
+      passes: [{kind: 'fullscreen', shaderPass}]
+    }
+  );
 }

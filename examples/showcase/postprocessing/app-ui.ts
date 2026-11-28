@@ -28,6 +28,7 @@ export const FOCUSED_EFFECT_PREVIEW_VALUES: Record<string, EffectState> = {
   brightnessContrast: {brightness: 0.08, contrast: 0.28},
   hueSaturation: {hue: -0.08, saturation: 0.32},
   sepia: {amount: 0.7},
+  levels: {inputBlack: [0.07, 0.05, 0.03], inputWhite: [0.82, 0.93, 1], gamma: [1.25, 1.08, 0.94]},
   toneMapping: {exposure: 1.8, maximumLuminance: 1},
   vibrance: {amount: 0.45},
   bloom: {radius: 9, threshold: 0.48, intensity: 1.85},

@@ -288,3 +288,4 @@ export {
 } from './passes/postprocessing/image-adjust-filters/chromatic-aberration';
 
 export {smaaEffect, type SMAAProps} from './passes/postprocessing/smaa';
+export {levelsEffect, type LevelsProps} from './passes/postprocessing/image-adjust-filters/levels';
