@@ -40,20 +40,42 @@ test('iteration batches stop on the GPU, reuse bounded graphs, and exhaust exact
       return [
         setGPUComputeDispatchWorkgroups(
           createGPUComputeCommandNode({
-            id: 'round-' + index,
+            id: 'update-' + index,
+            resources: [{buffer: view, usage: 'storage-read-write'}],
+            compile: () => {
+              const kernel = new Kernel(device, {
+                source:
+                  '@group(0) @binding(0) var<storage, read_write> state: array<u32>; @compute @workgroup_size(1) fn main() { state[0] += 1u; }',
+                shaderLayout: {bindings: [{name: 'state', group: 0, location: 0, type: 'storage'}]}
+              });
+              return {
+                encode: ({computePass, getBuffer}) =>
+                  kernel.dispatch(computePass, {
+                    bindings: {state: getViewBinding(view, getBuffer)},
+                    x: 1
+                  }),
+                destroy: () => kernel.destroy()
+              };
+            }
+          }),
+          [1, 1, 1]
+        ),
+        setGPUComputeDispatchWorkgroups(
+          createGPUComputeCommandNode({
+            id: 'converge-' + index,
             resources: [
-              {buffer: active, usage: 'storage-read-write'},
-              {buffer: view, usage: 'storage-read-write'}
+              {buffer: active, usage: 'storage-write'},
+              {buffer: view, usage: 'storage-read'}
             ],
             compile: () => {
               const kernel = new Kernel(device, {
                 source: `@group(0) @binding(0) var<storage, read_write> continuationState: array<u32>;
-@group(0) @binding(1) var<storage, read_write> state: array<u32>;
-@compute @workgroup_size(1) fn main() { state[0] += 1u; continuationState[${getViewElementOffset(active)}u] = select(1u, 0u, state[0] >= state[1]); }`,
+@group(0) @binding(1) var<storage, read> state: array<u32>;
+@compute @workgroup_size(1) fn main() { continuationState[${getViewElementOffset(active)}u] = select(1u, 0u, state[0] >= state[1]); }`,
                 shaderLayout: {
                   bindings: [
                     {name: 'continuationState', group: 0, location: 0, type: 'storage'},
-                    {name: 'state', group: 0, location: 1, type: 'storage'}
+                    {name: 'state', group: 0, location: 1, type: 'read-only-storage'}
                   ]
                 }
               });

@@ -32,6 +32,7 @@ export type GPUIterationBatchResult = {
   batchCount: number;
   /** Upper bound on rounds executed; GPU gating skips remaining rounds after convergence. */
   scheduledIterations: number;
+  /** Maximum node count of any batch graph used by this run. */
   compiledNodeCount: number;
 };
 
@@ -146,9 +147,16 @@ export class GPUIterationBatch<Parameters = void> {
           })
       })
     });
-    for (const nodes of rounds) graph.add(gateGPUCommandNodes(graph, nodes, active));
+    let previousNode = 'load-continuation';
+    for (const nodes of rounds) {
+      for (const node of gateGPUCommandNodes(graph, nodes, active)) {
+        graph.add({...node, dependsOn: [...(node.dependsOn ?? []), previousNode]});
+        previousNode = node.id;
+      }
+    }
     graph.addCopyPass({
       id: 'store-continuation',
+      dependsOn: [previousNode],
       resources: [
         {buffer: active.view, usage: 'copy-source'},
         {buffer: external, usage: 'copy-destination'}
