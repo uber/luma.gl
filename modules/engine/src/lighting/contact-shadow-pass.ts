@@ -53,22 +53,22 @@ function configureContactShadowVisibility(
     },
     passes: [
       {
-        kind: 'fullscreen',
-        shaderPass: contactShadowTrace,
+        kind: 'sample',
+        module: contactShadowTrace,
         inputs: {sourceTexture: 'original'},
         output: 'contactShadowRaw',
         uniforms: {stepCount: settings.contactStepCount}
       },
       {
-        kind: 'fullscreen',
-        shaderPass: contactShadowBilateralBlur,
+        kind: 'sample',
+        module: contactShadowBilateralBlur,
         inputs: {sourceTexture: 'contactShadowRaw'},
         output: 'contactShadowScratch',
         uniforms: {direction: [1, 0]}
       },
       {
-        kind: 'fullscreen',
-        shaderPass: contactShadowBilateralBlur,
+        kind: 'sample',
+        module: contactShadowBilateralBlur,
         inputs: {sourceTexture: 'contactShadowScratch'},
         output: 'previous',
         uniforms: {direction: [0, 1]}

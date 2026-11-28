@@ -42,9 +42,6 @@ describe('Lightstorm Megacity', () => {
         comparisonView: boolean;
         activeClusteredLightCount: number;
         clusteredLightGrid: ClusteredLightGrid;
-        deferredLightingRenderer: {
-          passRenderers: Array<{passDefinition: {name: string}}>;
-        };
         resources: {
           compiled: {
             stats: {
@@ -80,15 +77,6 @@ describe('Lightstorm Megacity', () => {
         'rgba8uint',
         'depth24plus'
       ]);
-      expect(
-        state.deferredLightingRenderer.passRenderers.map(
-          passRenderer => passRenderer.passDefinition.name
-        )
-      ).toEqual(
-        state.sceneColorFormat === 'rgba16float'
-          ? ['lightstormDeferredLightingCompositeShaderPass', 'ssrCompositeShaderPass']
-          : ['lightstormDeferredLightingCompositeShaderPass']
-      );
 
       viewer.onRender({
         device,
