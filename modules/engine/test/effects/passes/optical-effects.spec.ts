@@ -53,6 +53,12 @@ it.each([
       },
       {
         effect: lightShaftsEffect,
+        options: undefined,
+        bindings: {lightShaftsMask},
+        expected: [66, 76, 86, 127]
+      },
+      {
+        effect: lightShaftsEffect,
         options: {decay: 1, color: [1, 0.5, 0], intensity: 0.5},
         bindings: {lightShaftsMask},
         expected: [72, 66, 60, 127]
