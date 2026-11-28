@@ -6,7 +6,7 @@ import {articulationLoopShader} from './articulation-loop-shader';
 import {worldBoxDeclaration} from './articulation-world-contacts';
 import {getPayloadDeclarations} from './articulation-payload-shader';
 
-/** Fixed-base joint-space forward dynamics. One invocation owns a whole small tree. */
+/** Joint-space forward dynamics. One invocation owns a whole small tree. */
 export function getArticulationTreeShader(
   count: number,
   contact = false,

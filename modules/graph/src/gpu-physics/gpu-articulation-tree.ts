@@ -102,7 +102,7 @@ export type GPUArticulationPayload = {
   supportFriction: number;
 };
 
-/** Small fixed-base trees. The graph owns the kernel and the tree owns the buffers. */
+/** Small fixed- or floating-base trees. The graph owns the kernel and the tree owns the buffers. */
 export class GPUArticulationTree {
   readonly timeStep: number;
   readonly id: string;
@@ -164,6 +164,7 @@ export class GPUArticulationTree {
     id?: string;
     links: readonly GPUArticulationLink[];
     base?: Vector;
+    /** Replaces the fixed world anchor with a dynamic chassis shared by all root links. */
     floatingBase?: GPUArticulationFloatingBase;
     gravity?: Vector;
     timeStep?: number;

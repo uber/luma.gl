@@ -115,9 +115,9 @@ export function makeLandingRig({
       position: chassisPosition,
       mass: totalBaseMass,
       inertiaDiagonal: baseInertia,
-      colliders: [
-        {position: [-baseOffset, 0, 0], shape: chassisShape, material: {friction: FRICTION}}
-      ]
+      friction: FRICTION,
+      restitution: 0,
+      colliders: [{position: [-baseOffset, 0, 0], shape: chassisShape}]
     });
   }
   const world = new GPURigidBodyWorld({
