@@ -398,7 +398,8 @@ result. Effect options, pass ordering, and compute fallback selection use the
 same plan as `EffectRenderer`. The graph tracks each draw and dispatch with its
 texture uses, so effect-local scratch textures can be reused across passes
 when lifetimes allow. Use the command graph integration below for velocity TAA.
-Other history-backed effects use `EffectRenderer`.
+GTAO and SSGI also support caller-owned history through `addGraphGTAO()` and
+`addGraphSSGI()`. Other history-backed effects use `EffectRenderer`.
 
 For WebGL, use `createEffectRenderOperation` from `@luma.gl/engine/effects`
 with the device-bound `GPUSimpleGraph`. Give it caller-owned input and
@@ -515,3 +516,31 @@ previous views and writes both current views as MRT attachments. Sharpening
 samples current color and writes the output. The velocity texture uses the
 shared XY convention and supplies expected previous depth and validity in Z/W.
 Recreate the compiled graph and history pairs after resizing.
+
+#### Chain graph GTAO and SSGI
+
+Use `GPUCommandGraph<ScreenSpaceLightingFrame>` for camera projection, its
+inverse, the sampling index, and temporal jitter and reset. Both effects
+consume full-resolution hardware depth, normals, and motion (current minus
+previous unjittered UV). Each effect retains a separate signal and depth
+pair. Use `rgba8unorm` for AO, `rgba16float` for indirect radiance, and
+`rgba16float` for both depth pairs. Size each pair from the effect's
+`resolutionScale` using rounded dimensions, with a minimum of one pixel.
+
+```ts
+addGraphGTAO(graph, {
+  id: 'ao', input: sceneColor, output: colorWithAO,
+  depth, normal, velocity, options: {resolutionScale: 0.5},
+  history: aoHistory, depthHistory: aoDepthHistory
+});
+addGraphSSGI(graph, {
+  id: 'indirect', input: colorWithAO, output: litColor,
+  depth, normal, velocity, options: {resolutionScale: 0.5},
+  history: indirectHistory, depthHistory: indirectDepthHistory
+});
+```
+
+Supply all four pairs' bindings to each encoding and advance them together
+after submission. Use `resetHistory` to skip retained samples while
+writing fresh history. For ambient-only GTAO, supply the separate ambient
+lighting view and set `options.composition` to `'ambient-only'`.

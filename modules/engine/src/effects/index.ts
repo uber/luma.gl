@@ -265,8 +265,13 @@ export type {
   GPUEffectOperationProps
 } from './graph/gpu-effect-operation';
 
-export {addGraphTAA} from './graph/gpu-effect-operation';
-export type {GraphTAAProps} from './graph/gpu-effect-operation';
+export {addGraphGTAO, addGraphSSGI, addGraphTAA} from './graph/gpu-effect-operation';
+export type {
+  GraphGTAOProps,
+  GraphSSGIProps,
+  GraphTAAProps,
+  ScreenSpaceLightingFrame
+} from './graph/gpu-effect-operation';
 export {importTemporalGraphHistory} from './graph/temporal-graph-history';
 export type {TemporalGraphHistory} from './graph/temporal-graph-history';
 export type {TemporalFrame} from './passes/screen-space/temporal-frame';

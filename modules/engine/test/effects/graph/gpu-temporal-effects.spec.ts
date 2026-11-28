@@ -3,10 +3,17 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {Buffer, Texture} from '@luma.gl/core';
+import {Buffer, Texture, type TextureFormat} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUCommandGraph, GPUTextureHistory} from '@luma.gl/graph/gpu-core';
-import {addGraphTAA, importTemporalGraphHistory, type TemporalFrame} from '@luma.gl/engine/effects';
+import {
+  addGraphGTAO,
+  addGraphSSGI,
+  addGraphTAA,
+  importTemporalGraphHistory,
+  type ScreenSpaceLightingFrame,
+  type TemporalFrame
+} from '@luma.gl/engine/effects';
 
 /** Three identical rows with a neighborhood that permits retained middle-pixel colors. */
 function makePixels(center: number): Uint8Array {
@@ -155,5 +162,164 @@ it('uses retained color and depth on the next graph frame and discards them on r
     velocity.destroy();
     output.destroy();
     source.destroy();
+  }
+});
+
+it('composes half-resolution GTAO and SSGI with independent retained histories', async context => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return context.skip();
+
+  const width = 4;
+  const height = 4;
+  const graph = new GPUCommandGraph<ScreenSpaceLightingFrame>(device);
+  const resources: {destroy(): void}[] = [];
+  function own<Resource extends {destroy(): void}>(resource: Resource): Resource {
+    resources.push(resource);
+    return resource;
+  }
+  function importTexture<Format extends TextureFormat>(
+    id: string,
+    texture: Texture,
+    format: Format
+  ) {
+    return graph.createTextureView(
+      graph.importTexture(
+        {
+          id,
+          width,
+          height,
+          format,
+          usage: texture.props.usage
+        },
+        texture
+      )
+    );
+  }
+  function makeHistory<Format extends TextureFormat>(id: string, format: Format) {
+    const pair = own(
+      new GPUTextureHistory(graph.device, {
+        id,
+        width: 2,
+        height: 2,
+        format,
+        usage: Texture.SAMPLE | Texture.RENDER
+      })
+    );
+    return {pair, roles: importTemporalGraphHistory(graph, id, pair)};
+  }
+
+  try {
+    const sampledColor = (data: Uint8Array) =>
+      own(
+        device.createTexture({
+          width,
+          height,
+          format: 'rgba8unorm',
+          data,
+          usage: Texture.SAMPLE | Texture.COPY_DST
+        })
+      );
+    const source = sampledColor(
+      new Uint8Array(Array.from({length: width * height}, () => [48, 96, 144, 255]).flat())
+    );
+    const normal = sampledColor(new Uint8Array(width * height * 4));
+    const velocity = sampledColor(new Uint8Array(width * height * 4));
+    const depth = own(
+      device.createTexture({
+        width,
+        height,
+        format: 'depth24plus',
+        usage: Texture.SAMPLE | Texture.RENDER
+      })
+    );
+    const depthTarget = own(
+      device.createFramebuffer({width, height, depthStencilAttachment: depth})
+    );
+    const output = own(
+      device.createTexture({
+        width,
+        height,
+        format: 'rgba8unorm',
+        usage: Texture.RENDER | Texture.COPY_SRC
+      })
+    );
+    const scene = {
+      depth: importTexture('depth', depth, 'depth24plus'),
+      normal: importTexture('normal', normal, 'rgba8unorm'),
+      velocity: importTexture('velocity', velocity, 'rgba8unorm'),
+      options: {resolutionScale: 0.5}
+    };
+    const intermediate = graph.createTextureView(
+      graph.createTransientTexture({
+        id: 'ao-color',
+        width,
+        height,
+        format: 'rgba8unorm',
+        usage: Texture.RENDER | Texture.SAMPLE
+      })
+    );
+    const ao = makeHistory('ao', 'rgba8unorm');
+    const aoDepth = makeHistory('ao-depth', 'rgba16float');
+    const diffuse = makeHistory('diffuse', 'rgba16float');
+    const diffuseDepth = makeHistory('diffuse-depth', 'rgba16float');
+    addGraphGTAO(graph, {
+      ...scene,
+      id: 'gtao',
+      input: importTexture('source', source, 'rgba8unorm'),
+      output: intermediate,
+      history: ao.roles,
+      depthHistory: aoDepth.roles
+    });
+    addGraphSSGI(graph, {
+      ...scene,
+      id: 'ssgi',
+      input: intermediate,
+      output: importTexture('output', output, 'rgba8unorm'),
+      history: diffuse.roles,
+      depthHistory: diffuseDepth.roles
+    });
+    const compiled = own(graph.compile());
+    const layout = output.computeMemoryLayout();
+    const readback = own(
+      device.createBuffer({byteLength: layout.byteLength, usage: Buffer.COPY_DST | Buffer.MAP_READ})
+    );
+    const projectionMatrix = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] as const;
+    const histories = [ao, aoDepth, diffuse, diffuseDepth];
+    for (const frameIndex of [0, 1]) {
+      const encoder = device.createCommandEncoder();
+      device.handle.pushErrorScope('validation');
+      try {
+        encoder.beginRenderPass({framebuffer: depthTarget, clearColor: false, clearDepth: 1}).end();
+        compiled.encode(encoder, {
+          parameters: {
+            projectionMatrix,
+            inverseProjectionMatrix: projectionMatrix,
+            frameIndex,
+            currentJitter: [0, 0],
+            previousJitter: [0, 0],
+            resetHistory: frameIndex === 0
+          },
+          textures: Object.assign({}, ...histories.map(({roles}) => roles.getBindings()))
+        });
+        encoder.copyTextureToBuffer({
+          sourceTexture: output,
+          destinationBuffer: readback,
+          bytesPerRow: layout.bytesPerRow,
+          width,
+          height
+        });
+        device.submit(encoder.finish());
+        expect(await device.handle.popErrorScope()).toBeNull();
+        for (const {pair} of histories) pair.advance();
+        const bytes = await readback.readAsync();
+        expect(Array.from(bytes.slice(layout.bytesPerRow + 4, layout.bytesPerRow + 8))).toEqual([
+          48, 96, 144, 255
+        ]);
+      } finally {
+        encoder.destroy();
+      }
+    }
+  } finally {
+    for (const resource of resources.reverse()) resource.destroy();
   }
 });

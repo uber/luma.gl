@@ -24,6 +24,19 @@ import {
   type CompositeShaderPass,
   type ShaderPassRenderTarget
 } from '@luma.gl/shaders';
+import type {NumberArray16} from '@math.gl/core/types';
+import {
+  gtao,
+  gtaoEvaluate,
+  gtaoTemporal,
+  type GTAOCompositeShaderPassOptions
+} from '../passes/screen-space/gtao';
+import {
+  ssgi,
+  ssgiTrace,
+  ssgiTemporal,
+  type SSGICompositeShaderPassOptions
+} from '../passes/screen-space/screen-space-global-illumination';
 import {taa, taaResolve} from '../passes/screen-space/temporal-antialiasing';
 import type {TemporalFrame} from '../passes/screen-space/temporal-frame';
 import type {TemporalGraphHistory} from './temporal-graph-history';
@@ -31,6 +44,7 @@ import {copyPass} from '../passes/screen-space/copy-pass';
 import {
   resolveEffect,
   resolveEffectEntries,
+  resolveEffectOptions,
   type EffectEntries
 } from '../../passes/effect-renderer';
 import {
@@ -324,6 +338,145 @@ export function addGraphTAA<Frame extends TemporalFrame>(
   }
 }
 
+/** Frame values for motion-reprojected screen-space lighting. */
+export type ScreenSpaceLightingFrame = TemporalFrame & {
+  /** Projection used to render the current G-buffer. */
+  projectionMatrix: Readonly<NumberArray16>;
+  /** Inverse of the current G-buffer projection. */
+  inverseProjectionMatrix: Readonly<NumberArray16>;
+  /** Sampling sequence index, supplied independently of history rotation. */
+  frameIndex: number;
+};
+
+/** Borrowed graph resources for a motion-reprojected lighting effect. */
+type GraphScreenSpaceLightingProps<HistoryFormat extends TextureFormatColor> = {
+  /** Node ID prefix. */
+  id: string;
+  /** Full-resolution scene color. */
+  input: GraphTextureView<TextureFormatColor>;
+  /** Full-resolution composited color. */
+  output: GraphTextureView<TextureFormatColor>;
+  /** Full-resolution hardware depth. */
+  depth: GraphTextureView;
+  /** Full-resolution G-buffer normals. */
+  normal: GraphTextureView;
+  /** Full-resolution motion in unjittered top-left UV units, current minus previous. */
+  velocity: GraphTextureView;
+  /** Retained lighting signal at the configured effect resolution. */
+  history: TemporalGraphHistory<HistoryFormat>;
+  /** Packed hardware depth at the configured effect resolution. */
+  depthHistory: TemporalGraphHistory<'rgba16float'>;
+  /** Optional module settings, keyed by shader module name. */
+  uniforms?: Readonly<Record<string, Record<string, unknown>>>;
+};
+
+/** GTAO graph inputs and the optional direct/ambient separation. */
+export type GraphGTAOProps = GraphScreenSpaceLightingProps<'rgba8unorm'> & {
+  /** AO resolution and composition mode. */
+  options?: GTAOCompositeShaderPassOptions;
+  /** Required when applying AO only to the ambient contribution. */
+  ambientLighting?: GraphTextureView;
+};
+
+/** SSGI graph inputs and trace resolution options. */
+export type GraphSSGIProps = GraphScreenSpaceLightingProps<'rgba16float'> & {
+  /** Diffuse tracing and accumulation resolution. */
+  options?: SSGICompositeShaderPassOptions;
+};
+
+/** Adds GTAO evaluation, reprojection, denoising and composition to a WebGPU command graph. */
+export function addGraphGTAO<Frame extends ScreenSpaceLightingFrame>(
+  graph: GPUCommandGraph<Frame>,
+  props: GraphGTAOProps
+): void {
+  // Ambient-only composition needs the separate ambient-light buffer.
+  assert(props.options?.composition !== 'ambient-only' || props.ambientLighting);
+  addGraphScreenSpaceLighting(graph, props, {
+    definition: resolveEffect(resolveEffectOptions(gtao, props.options)),
+    history: {gtaoHistory: props.history, gtaoHistoryDepth: props.depthHistory},
+    traceModule: gtaoEvaluate.name,
+    temporalModule: gtaoTemporal.name,
+    ...(props.ambientLighting ? {bindings: {ambientLightingTexture: props.ambientLighting}} : {})
+  });
+}
+
+/** Adds SSGI tracing, reprojection, denoising and composition to a WebGPU command graph. */
+export function addGraphSSGI<Frame extends ScreenSpaceLightingFrame>(
+  graph: GPUCommandGraph<Frame>,
+  props: GraphSSGIProps
+): void {
+  addGraphScreenSpaceLighting(graph, props, {
+    definition: resolveEffect(resolveEffectOptions(ssgi, props.options)),
+    history: {ssgiHistory: props.history, ssgiHistoryDepth: props.depthHistory},
+    traceModule: ssgiTrace.name,
+    temporalModule: ssgiTemporal.name
+  });
+}
+
+/** Maps frame uniforms and caller-owned history to the shared render-node lowering. */
+function addGraphScreenSpaceLighting<Frame extends ScreenSpaceLightingFrame>(
+  graph: GPUCommandGraph<Frame>,
+  props: GraphScreenSpaceLightingProps<TextureFormatColor>,
+  config: {
+    definition: CompositeShaderPass;
+    history: Readonly<Record<string, TemporalGraphHistory>>;
+    traceModule: string;
+    temporalModule: string;
+    bindings?: Readonly<Record<string, GraphTextureView>>;
+  }
+): void {
+  assert(graph.device.type === 'webgpu');
+  for (const view of [
+    props.input,
+    props.depth,
+    props.normal,
+    props.velocity,
+    ...Object.values(config.bindings ?? {})
+  ]) {
+    assert(
+      view.width === props.output.width &&
+        view.height === props.output.height &&
+        view.dimension === '2d' &&
+        view.texture.samples === 1
+    );
+  }
+  const nodes = buildEffectNodes<GraphTextureView, Frame>(graph, {
+    id: graph.getUniqueResourceId(props.id),
+    source: props.input,
+    output: props.output,
+    resolveTexture: view => view,
+    bindings: {
+      depthTexture: props.depth,
+      normalTexture: props.normal,
+      velocityTexture: props.velocity,
+      ...config.bindings
+    },
+    effects: [{definition: config.definition}],
+    history: config.history,
+    uniforms: props.uniforms,
+    getFrameUniforms: ({
+      projectionMatrix,
+      inverseProjectionMatrix,
+      frameIndex,
+      currentJitter,
+      previousJitter,
+      resetHistory
+    }) => ({
+      [config.traceModule]: {projectionMatrix, inverseProjectionMatrix, frameIndex},
+      [config.temporalModule]: {
+        inverseProjectionMatrix,
+        currentJitter,
+        previousJitter,
+        ...(resetHistory ? {historyWeight: 0} : {})
+      }
+    })
+  });
+  for (const node of nodes) {
+    if (node.type === 'render') graph.addRenderPass(node);
+    else graph.addComputePass(node);
+  }
+}
+
 /** Creates the same concrete render commands for either graph entry point. */
 function buildEffectNodes<TextureBinding, Frame = void>(
   graph: GPURenderOperationResources<Frame>,
@@ -399,6 +552,15 @@ function buildEffectNodes<TextureBinding, Frame = void>(
       if (spec.lifetime === 'history') {
         const history = props.history?.[name];
         if (!history) throw new Error(effect.name + ': missing history roles for ' + name);
+        for (const view of [history.previous, history.current]) {
+          assert(
+            view.width === targetSize(output.view.width, spec.scale?.[0]) &&
+              view.height === targetSize(output.view.height, spec.scale?.[1]) &&
+              view.format === (spec.format ?? colorFormat) &&
+              view.dimension === '2d' &&
+              view.texture.samples === 1
+          );
+        }
         targets[name] = {view: history.current, sampler: spec.sampler};
       } else if (spec.aliasFor) {
         const target = targets[spec.aliasFor];

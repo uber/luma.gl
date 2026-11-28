@@ -8,6 +8,8 @@ import type {ShaderPass} from '@luma.gl/shaders';
 import {Matrix4} from '@math.gl/core/matrix';
 import {depthAwareBlur} from './depth-aware-blur';
 
+import {temporalMotionReprojectionWGSL, type TemporalFrameJitter} from './temporal-frame';
+
 /** Construction options for the horizon-based GTAO pipeline. */
 export type GTAOCompositeShaderPassOptions = {
   /** Fractional AO evaluation, history, and denoising resolution. Defaults to full resolution. */
@@ -25,7 +27,7 @@ type GTAOEvaluateUniforms = {
   frameIndex: number;
 };
 
-type GTAOTemporalUniforms = {
+type GTAOTemporalUniforms = TemporalFrameJitter & {
   inverseProjectionMatrix: Matrix4;
   historyWeight: number;
   depthThreshold: number;
@@ -285,6 +287,8 @@ struct GTAOTemporalUniforms {
   inverseProjectionMatrix: mat4x4f,
   historyWeight: f32,
   depthThreshold: f32,
+  currentJitter: vec2f,
+  previousJitter: vec2f,
 };
 
 @group(0) @binding(auto) var<uniform> gtaoTemporal: GTAOTemporalUniforms;
@@ -297,6 +301,7 @@ struct GTAOTemporalUniforms {
 @group(0) @binding(auto) var previousDepthTexture: texture_2d<f32>;
 @group(0) @binding(auto) var previousDepthTextureSampler: sampler;
 
+${temporalMotionReprojectionWGSL}
 fn gtaoTemporal_reconstructViewDepth(texCoord: vec2f, depth: f32) -> f32 {
   let clip = vec4f(texCoord.x * 2.0 - 1.0, 1.0 - texCoord.y * 2.0, depth, 1.0);
   let viewPosition = gtaoTemporal.inverseProjectionMatrix * clip;
@@ -310,8 +315,9 @@ fn gtaoTemporal_sampleColor(
   texCoord: vec2f
 ) -> vec4f {
   let current = textureSample(sourceTexture, sourceTextureSampler, texCoord);
+  if (gtaoTemporal.historyWeight <= 0.0) { return current; }
   let velocity = textureSample(velocityTexture, velocityTextureSampler, texCoord).xy;
-  let previousCoord = texCoord - velocity;
+  let previousCoord = temporal_reprojectMotion(texCoord - gtaoTemporal.currentJitter, velocity) + gtaoTemporal.previousJitter;
   let validCoord = all(previousCoord >= vec2f(0.0)) && all(previousCoord <= vec2f(1.0));
   let clampedPreviousCoord = clamp(previousCoord, vec2f(0.0), vec2f(1.0));
   let currentDepth = textureSample(depthTexture, depthTextureSampler, texCoord);
@@ -363,9 +369,12 @@ fn gtaoTemporal_sampleColor(
   bindings: {} as GTAOTemporalBindings,
   uniformTypes: {
     inverseProjectionMatrix: 'mat4x4<f32>',
+    currentJitter: 'vec2<f32>',
+    previousJitter: 'vec2<f32>',
     historyWeight: 'f32',
     depthThreshold: 'f32'
   },
+  defaultUniforms: {currentJitter: [0, 0], previousJitter: [0, 0]},
   propTypes: {
     inverseProjectionMatrix: {value: new Matrix4(), private: true},
     historyWeight: {value: 0.88, min: 0, max: 0.97},
