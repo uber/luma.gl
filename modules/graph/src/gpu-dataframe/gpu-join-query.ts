@@ -294,7 +294,12 @@ function normalizeGPUDataFrameJoinOptions<
   if (right.table.gpuConstants[options.rightOn]) {
     throw new Error(`GPUDataFrame right join key "${options.rightOn}" cannot be constant`);
   }
-  assertCompatibleGPUDataFrameJoinDictionaries(query, right, options.leftOn, options.rightOn);
+  assertCompatibleGPUDataFrameJoinDictionaries(
+    (query.source.dictionaries as Readonly<Record<string, GPUDataFrameDictionary | undefined>>)[
+      options.leftOn
+    ],
+    right.dictionaries[options.rightOn]
+  );
   if (!Number.isSafeInteger(right.numRows) || right.numRows < 0 || right.numRows > MAXIMUM_UINT32) {
     throw new Error('GPUDataFrame right join row counts must fit uint32');
   }
@@ -347,21 +352,10 @@ function normalizeGPUDataFrameJoinOptions<
 }
 
 /** Prevents incompatible dictionary codebooks from silently joining different logical labels. */
-function assertCompatibleGPUDataFrameJoinDictionaries<
-  Logical extends GPUTypeMap,
-  SelectedColumns extends keyof Logical & string,
-  Right extends GPUTypeMap,
-  Source extends GPUTypeMap
->(
-  query: GPUDataFrameQuery<Logical, SelectedColumns, Source>,
-  right: GPUDataFrame<Right>,
-  leftOn: string,
-  rightOn: keyof Right & string
+export function assertCompatibleGPUDataFrameJoinDictionaries(
+  leftDictionary: GPUDataFrameDictionary | undefined,
+  rightDictionary: GPUDataFrameDictionary | undefined
 ): void {
-  const leftDictionary = (
-    query.source.dictionaries as Readonly<Record<string, GPUDataFrameDictionary | undefined>>
-  )[leftOn];
-  const rightDictionary = right.dictionaries[rightOn];
   if (!leftDictionary && !rightDictionary) {
     return;
   }

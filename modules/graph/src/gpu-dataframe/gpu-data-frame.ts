@@ -3,6 +3,13 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuDF.
 
+import {
+  compileGPUDataFrameJoinPairs,
+  type CompiledGPUDataFrameJoinPairs,
+  type GPUDataFrameJoinPairsOptions
+} from './gpu-join-pairs';
+import type {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import type {GPUDataFrameQueryParameters} from './gpu-query-compiler';
 import type {BufferLayout} from '@luma.gl/core';
 import type {GPUExpressionNumericValue} from './gpu-expression';
 import {GPUData, GPUVector, type GPUVectorFormat} from '@luma.gl/graph/gpu-data';
@@ -334,6 +341,16 @@ export class GPUDataFrame<T extends GPUTypeMap = GPUTypeMap> {
       limit,
       options
     );
+  }
+
+  /** Compiles a bounded GPU row-pair join that accepts repeated and composite keys. */
+  joinPairs<Right extends GPUTypeMap>(
+    right: GPUDataFrame<Right>,
+    options: GPUDataFrameJoinPairsOptions<keyof T & string, keyof Right & string>,
+    graph: GPUCommandGraph<GPUDataFrameQueryParameters>
+  ): CompiledGPUDataFrameJoinPairs {
+    this.assertAvailable();
+    return compileGPUDataFrameJoinPairs(this, right, options, graph);
   }
 
   /** Plans a stable unique-right numeric inner join without materializing either dataframe. */
