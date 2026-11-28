@@ -356,13 +356,14 @@ fn ssgiTemporal_sampleColor(
   bindings: {} as SSGITemporalBindings,
   uniformTypes: {
     inverseProjectionMatrix: 'mat4x4<f32>',
-    currentJitter: 'vec2<f32>',
-    previousJitter: 'vec2<f32>',
     historyWeight: 'f32',
-    depthThreshold: 'f32'
+    depthThreshold: 'f32',
+    currentJitter: 'vec2<f32>',
+    previousJitter: 'vec2<f32>'
   },
-  defaultUniforms: {currentJitter: [0, 0], previousJitter: [0, 0]},
   propTypes: {
+    currentJitter: {value: [0, 0], private: true},
+    previousJitter: {value: [0, 0], private: true},
     inverseProjectionMatrix: {value: IDENTITY_MATRIX, private: true},
     historyWeight: {value: 0.89, min: 0, max: 0.97},
     depthThreshold: {value: 0.022, min: 0.0001, softMax: 0.1}

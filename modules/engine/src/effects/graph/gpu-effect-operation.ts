@@ -392,10 +392,16 @@ export function addGraphGTAO<Frame extends ScreenSpaceLightingFrame>(
   // Ambient-only composition needs the separate ambient-light buffer.
   assert(props.options?.composition !== 'ambient-only' || props.ambientLighting);
   addGraphScreenSpaceLighting(graph, props, {
-    definition: resolveEffect(resolveEffectOptions(gtao, props.options)),
+    definition: resolveEffect(
+      resolveEffectOptions<GTAOCompositeShaderPassOptions, keyof typeof gtao.resources>(
+        gtao,
+        props.options
+      )
+    ),
     history: {gtaoHistory: props.history, gtaoHistoryDepth: props.depthHistory},
     traceModule: gtaoEvaluate.name,
     temporalModule: gtaoTemporal.name,
+    defaultHistoryWeight: gtaoTemporal.propTypes.historyWeight.value,
     ...(props.ambientLighting ? {bindings: {ambientLightingTexture: props.ambientLighting}} : {})
   });
 }
@@ -406,10 +412,16 @@ export function addGraphSSGI<Frame extends ScreenSpaceLightingFrame>(
   props: GraphSSGIProps
 ): void {
   addGraphScreenSpaceLighting(graph, props, {
-    definition: resolveEffect(resolveEffectOptions(ssgi, props.options)),
+    definition: resolveEffect(
+      resolveEffectOptions<SSGICompositeShaderPassOptions, keyof typeof ssgi.resources>(
+        ssgi,
+        props.options
+      )
+    ),
     history: {ssgiHistory: props.history, ssgiHistoryDepth: props.depthHistory},
     traceModule: ssgiTrace.name,
-    temporalModule: ssgiTemporal.name
+    temporalModule: ssgiTemporal.name,
+    defaultHistoryWeight: ssgiTemporal.propTypes.historyWeight.value
   });
 }
 
@@ -422,6 +434,7 @@ function addGraphScreenSpaceLighting<Frame extends ScreenSpaceLightingFrame>(
     history: Readonly<Record<string, TemporalGraphHistory>>;
     traceModule: string;
     temporalModule: string;
+    defaultHistoryWeight: number;
     bindings?: Readonly<Record<string, GraphTextureView>>;
   }
 ): void {
@@ -440,6 +453,9 @@ function addGraphScreenSpaceLighting<Frame extends ScreenSpaceLightingFrame>(
         view.texture.samples === 1
     );
   }
+  const configuredWeight = props.uniforms?.[config.temporalModule]?.historyWeight;
+  const historyWeight =
+    typeof configuredWeight === 'number' ? configuredWeight : config.defaultHistoryWeight;
   const nodes = buildEffectNodes<GraphTextureView, Frame>(graph, {
     id: graph.getUniqueResourceId(props.id),
     source: props.input,
@@ -467,7 +483,7 @@ function addGraphScreenSpaceLighting<Frame extends ScreenSpaceLightingFrame>(
         inverseProjectionMatrix,
         currentJitter,
         previousJitter,
-        ...(resetHistory ? {historyWeight: 0} : {})
+        historyWeight: resetHistory ? 0 : historyWeight
       }
     })
   });

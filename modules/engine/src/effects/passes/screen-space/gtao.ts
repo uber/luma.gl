@@ -369,13 +369,14 @@ fn gtaoTemporal_sampleColor(
   bindings: {} as GTAOTemporalBindings,
   uniformTypes: {
     inverseProjectionMatrix: 'mat4x4<f32>',
-    currentJitter: 'vec2<f32>',
-    previousJitter: 'vec2<f32>',
     historyWeight: 'f32',
-    depthThreshold: 'f32'
+    depthThreshold: 'f32',
+    currentJitter: 'vec2<f32>',
+    previousJitter: 'vec2<f32>'
   },
-  defaultUniforms: {currentJitter: [0, 0], previousJitter: [0, 0]},
   propTypes: {
+    currentJitter: {value: [0, 0], private: true},
+    previousJitter: {value: [0, 0], private: true},
     inverseProjectionMatrix: {value: new Matrix4(), private: true},
     historyWeight: {value: 0.88, min: 0, max: 0.97},
     depthThreshold: {value: 0.015, min: 0.0001, softMax: 0.1}
