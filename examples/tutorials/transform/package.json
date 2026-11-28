@@ -1,6 +1,6 @@
 {
   "name": "luma.gl-examples-wandering",
-  "version": "10.0.0-alpha.2",
+  "version": "10.0.0-rc.1",
   "private": true,
   "scripts": {
     "start": "vite",
@@ -8,15 +8,12 @@
     "serve": "vite preview"
   },
   "dependencies": {
-    "@luma.gl/arrow": "10.0.0-alpha.2",
-    "@luma.gl/core": "10.0.0-alpha.2",
-    "@luma.gl/engine": "10.0.0-alpha.2",
-    "@luma.gl/experimental": "10.0.0-alpha.2",
-    "@luma.gl/gpgpu": "10.0.0-alpha.2",
-    "@luma.gl/shadertools": "10.0.0-alpha.2",
-    "@luma.gl/webgl": "10.0.0-alpha.2",
-    "@probe.gl/log": "^4.1.1",
-    "apache-arrow": "^17.0.0"
+    "@luma.gl/core": "10.0.0-rc.1",
+    "@luma.gl/engine": "10.0.0-rc.1",
+    "@luma.gl/graph": "10.0.0-rc.1",
+    "@luma.gl/shaders": "10.0.0-rc.1",
+    "apache-arrow": "^17.0.0",
+    "probe.gl": "^5.0.0"
   },
   "devDependencies": {
     "typescript": "^6.0.3",

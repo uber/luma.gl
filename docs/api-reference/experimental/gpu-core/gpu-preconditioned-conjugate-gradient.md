@@ -92,7 +92,7 @@ follows the right-hand side topology and remains graph-owned. Input storage is b
 solution and declared scratch are written.
 
 ```ts
-import {GPUJacobiPCG} from '@luma.gl/gpgpu/gpu-core/gpu-pcg';
+import {GPUJacobiPCG} from '@luma.gl/graph/gpu-core';
 
 const solver = new GPUJacobiPCG({
   rowOffsets, columnIndices, values, rhs, solution,
@@ -117,7 +117,7 @@ Such a solve preserves its last valid solution instead of dividing by zero. This
 these checks do not establish that an arbitrary input matrix is positive definite. Small positive
 curvature and ill-conditioned inputs remain subject to ordinary float32 accuracy limits.
 
-`createGPUConjugateGradientProgram()` provides the unpreconditioned semantic program path. It
+`createGPUConjugateGradientGraph()` provides the unpreconditioned semantic program path. It
 also checks the initial residual before entering its loop, stops on nonpositive curvature, and
 returns `residualSquared` and `breakdown` program scalars in addition to its resource bindings.
 
@@ -158,3 +158,21 @@ The important property is interactivity: changing the domain changes real GPU co
 ## Future preconditioners
 
 The solver should accept preconditioners as composable operations rather than encode Jacobi as a permanent special case. More sophisticated options can be considered after the PCG composition and hero workload are proven. Jacobi provides the baseline contract.
+
+
+## Compose a Jacobi-PCG solve with named graph ports
+
+A custom operation can declare named CSR, right-hand side, and initial
+solution inputs, plus a solution output shaped like the right-hand side.
+Register a lowering for that operation when compiling the reusable
+GPU graph. Resolve the named ports with `context.resolveVector()`, copy
+the initial guess into the output, and add `GPUJacobiPCG` to
+`context.graph`. The solver updates the solution in place and owns its
+scratch in the command graph.
+
+A downstream `GPUCPUOperation` can consume the named solution. Use
+`compiled.run()` so the graph can submit the GPU work and read back
+the solution for the CPU callback. The
+[WebGPU composition test](https://github.com/visgl/luma.gl/blob/master/modules/graph/test/gpu-core/gpu-solver-numerical.spec.ts)
+shows the full lowering and runs it twice with different right-hand sides.
+The public lowering and command-node contributor APIs suffice for this case.

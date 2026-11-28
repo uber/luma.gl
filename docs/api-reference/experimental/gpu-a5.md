@@ -5,12 +5,12 @@ import {DGGSCellProjectionBenchmark} from '@site/src/components/docs/dggs-cell-p
 
 <ExperimentalDocsTabs active="gpu-a5" />
 
-`@luma.gl/gpgpu/gpu-a5` brings the same GPU-resident cell-center workflow to A5 indexes. Its API is
+`@luma.gl/graph/gpu-a5` brings the same GPU-resident cell-center workflow to A5 indexes. Its API is
 intentionally identical to the H3 adapter, allowing graph builders to change the grid family
 without changing buffer layouts or downstream coordinate consumers.
 
 ```ts
-import {GPUA5CellProjection} from '@luma.gl/gpgpu/gpu-a5';
+import {GPUA5CellProjection} from '@luma.gl/graph/gpu-a5';
 
 new GPUA5CellProjection({
   cells,
@@ -74,3 +74,9 @@ The module decodes A5 cell centers. Boundary generation, neighborhood traversal,
 transforms, and coordinate-to-cell encoding are not part of this first API. They can reuse the
 shared split-64-bit and command-graph infrastructure while defining their own capacity and
 precision contracts.
+
+## Cell boundaries
+
+`GPUA5CellBoundary` writes closed paths into caller-owned GPU views.
+See the [shared resident boundary contract](./gpu-dggs#resident-cell-boundaries) for
+slot capacity, counts, and coverage.

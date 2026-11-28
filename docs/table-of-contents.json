@@ -1,199 +1,145 @@
 [
-  "README",
-  "getting-started",
   {
     "type": "category",
-    "label": "Capabilities",
+    "label": "Overview",
     "items": [
-      "capabilities",
-      "capabilities/gpu-data-compute",
-      "capabilities/rendering-visualization"
+      "README",
+      "whats-new",
+      "upgrade-guide",
+      "credits",
+      "references-and-credits"
     ]
   },
   {
     "type": "category",
-    "label": "Fundamentals",
+    "label": "Getting Started",
     "items": [
-      "tutorials/README",
+      "developer-guide/README",
       {
         "type": "category",
-        "label": "Rendering basics",
+        "label": "How luma.gl fits together",
         "items": [
-          "tutorials/hello-triangle",
-          "tutorials/hello-cube",
-          "tutorials/hello-instancing",
-          "tutorials/lighting"
-        ]
-      },
-      {
-        "type": "category",
-        "label": "Shader composition",
-        "items": [
-          "tutorials/shader-modules",
-          "tutorials/shader-hooks",
-          "tutorials/shader-plugins"
-        ]
-      },
-      {
-        "type": "category",
-        "label": "Compute and integration",
-        "items": [
-          "tutorials/transform",
-          "tutorials/transform-feedback",
-          "tutorials/external-webgl-context",
-          "tutorials/whats-next"
-        ]
-      }
-    ]
-  },
-  "faq",
-  "glossary",
-  "whats-new",
-  "upgrade-guide",
-  {
-    "type": "category",
-    "label": "API Guide",
-    "items": [
-      {
-        "type": "category",
-        "label": "API overview",
-        "items": [
-          "api-guide/README",
           "api-guide/luma-layers",
-          "api-guide/background/api-design",
-          "api-guide/background/learning-resources",
+          "api-guide/README"
+        ]
+      },
+      {
+        "type": "category",
+        "label": "Start with a task",
+        "items": [
+          "getting-started",
+          "developer-guide/installing",
+          "tutorials/README",
+          {
+            "type": "link",
+            "label": "Create GPU resources",
+            "href": "/docs/api-guide/gpu/gpu-resources"
+          },
+          {
+            "type": "link",
+            "label": "Compose shaders",
+            "href": "/docs/api-guide/shaders/shader-assembly"
+          },
+          {
+            "type": "link",
+            "label": "Compute on the GPU",
+            "href": "/docs/api-guide/gpu/gpgpu"
+          },
+          {
+            "type": "link",
+            "label": "Render a first scene",
+            "href": "/docs/tutorials/hello-triangle"
+          }
+        ]
+      },
+      {
+        "type": "category",
+        "label": "Capabilities and compatibility",
+        "items": [
+          "capabilities",
+          "capabilities/gpu-data-compute",
+          "capabilities/rendering-visualization",
           "api-guide/background/webgpu-vs-webgl"
         ]
       },
       {
         "type": "category",
-        "label": "Graphics Engine Programming",
+        "label": "Background and help",
         "items": [
-          "api-guide/engine/engine",
-          "api-guide/engine/cookbook",
-          "api-guide/engine/interactivity",
-          "api-guide/engine/scenegraph",
-          "api-guide/engine/animation",
-          {
-            "type": "category",
-            "label": "Rendering and data flow",
-            "items": [
-              "api-guide/engine/materials",
-              "api-guide/engine/transforms",
-              "api-guide/engine/redraw",
-              "api-guide/engine/shader-inputs"
-            ]
-          },
-          {
-            "type": "category",
-            "label": "ANARI rendering",
-            "items": [
-              "api-guide/engine/anari-rendering",
-              "api-guide/engine/anari-first-scene",
-              "api-guide/engine/anari-architecture",
-              "api-guide/engine/anari-json-scenes"
-            ]
-          }
-        ]
-      },
-      {
-        "type": "category",
-        "label": "Core GPU Programming",
-        "items": [
-          "api-guide/gpu/README",
-          "api-guide/gpu/cookbook",
-          {
-            "type": "category",
-            "label": "Device and resources",
-            "items": [
-              "api-guide/gpu/gpu-initialization",
-              "api-guide/gpu/gpu-resources"
-            ]
-          },
-          {
-            "type": "category",
-            "label": "Memory and buffers",
-            "items": [
-              "api-guide/gpu/gpu-memory",
-              "api-guide/gpu/gpu-memory-layouts",
-              "api-guide/gpu/gpu-buffers",
-              "api-guide/gpu/gpu-storage-buffers"
-            ]
-          },
-          {
-            "type": "category",
-            "label": "Commands and rendering",
-            "items": [
-              "api-guide/gpu/gpu-commands",
-              "api-guide/gpu/gpu-rendering",
-              "api-guide/gpu/gpu-antialiasing",
-              "api-guide/gpu/gpu-parameters"
-            ]
-          },
-          {
-            "type": "category",
-            "label": "Bindings and shader data",
-            "items": [
-              "api-guide/gpu/gpu-bindings",
-              "api-guide/gpu/gpu-attributes",
-              "api-guide/gpu/gpu-uniforms"
-            ]
-          },
-          {
-            "type": "category",
-            "label": "Textures and presentation",
-            "items": [
-              "api-guide/gpu/gpu-textures",
-              "api-guide/gpu/video-textures",
-              "api-guide/gpu/html-in-canvas"
-            ]
-          }
-        ]
-      },
-      {
-        "type": "category",
-        "label": "Shader-Level Programming",
-        "items": [
-          "api-guide/shaders/README",
-          "api-guide/shaders/cookbook",
-          "api-guide/shaders/shader-assembly",
-          "api-guide/shaders/writing-customizable-shaders",
-          "api-guide/shaders/writing-portable-shaders",
-          {
-            "type": "category",
-            "label": "Passes and rendering techniques",
-            "items": [
-              "api-guide/shaders/shader-passes",
-              "api-guide/shaders/rendering-techniques",
-              "api-guide/shaders/transparency",
-              "api-guide/shaders/glass-effects"
-            ]
-          }
-        ]
-      },
-      {
-        "type": "category",
-        "label": "GPGPU Programming",
-        "items": [
-          "api-guide/gpu/gpgpu",
-          "api-guide/gpu/gpu-data-processing",
-          "api-guide/shaders/gpu-floating-point-precision",
-          "api-guide/gpu/gpu-tables",
-          "api-guide/gpu/tabular-data-in-wgsl"
+          "api-guide/background/api-design",
+          "api-guide/background/learning-resources",
+          "tutorials/whats-next",
+          "faq",
+          "glossary"
         ]
       }
     ]
   },
   {
     "type": "category",
-    "label": "API Reference",
+    "label": "Packages",
     "items": [
       "api-reference/README",
       {
         "type": "category",
         "label": "@luma.gl/core",
         "items": [
-          "api-reference/core/README",
+          {
+            "type": "category",
+            "label": "Guide",
+            "link": {
+              "type": "doc",
+              "id": "api-guide/gpu/README"
+            },
+            "items": [
+              "api-guide/gpu/gpu-initialization",
+              "api-guide/gpu/gpu-resources",
+              "api-guide/gpu/resource-ownership",
+              {
+                "type": "category",
+                "label": "Memory and buffers",
+                "items": [
+                  "api-guide/gpu/gpu-memory",
+                  "api-guide/gpu/gpu-memory-layouts",
+                  "api-guide/gpu/gpu-buffers",
+                  "api-guide/gpu/gpu-storage-buffers"
+                ]
+              },
+              {
+                "type": "category",
+                "label": "Textures",
+                "items": [
+                  "api-guide/gpu/gpu-textures",
+                  "api-guide/gpu/video-textures"
+                ]
+              },
+              "api-guide/gpu/cookbook",
+              {
+                "type": "category",
+                "label": "Commands and rendering",
+                "items": [
+                  "api-guide/gpu/gpu-commands",
+                  "api-guide/gpu/gpu-rendering",
+                  "api-guide/gpu/gpu-antialiasing",
+                  "api-guide/gpu/gpu-parameters",
+                  "api-guide/gpu/depth-buffers",
+                  "api-guide/gpu/stencil-buffers"
+                ]
+              },
+              {
+                "type": "category",
+                "label": "Debugging and Performance",
+                "items": [
+                  "developer-guide/debugging",
+                  "developer-guide/profiling",
+                  "developer-guide/bundling"
+                ]
+              },
+              "developer-guide/multiple-canvases"
+            ]
+          },
+          "api-reference/core/dynamic/dynamic-buffer",
+          "api-reference/core/dynamic/dynamic-texture",
           {
             "type": "category",
             "label": "Device and adapters",
@@ -223,7 +169,6 @@
             "type": "category",
             "label": "Formats and factories",
             "items": [
-              "api-reference/core/shader-types",
               "api-reference/core/vertex-formats",
               "api-reference/core/texture-formats",
               "api-reference/core/pipeline-factory",
@@ -236,6 +181,7 @@
             "label": "Buffers and textures",
             "items": [
               "api-reference/core/resources/resource",
+              "api-reference/core/resources/device-resource",
               "api-reference/core/resources/buffer",
               "api-reference/core/resources/texture",
               "api-reference/core/resources/texture-view",
@@ -269,136 +215,393 @@
               "api-reference/core/resources/query-set",
               "api-reference/core/resources/vertex-array"
             ]
+          },
+          {
+            "type": "category",
+            "label": "@luma.gl/core/webgpu",
+            "items": [
+              "api-reference/webgpu/optional-features"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/webgpu/README"
+            }
+          },
+          {
+            "type": "category",
+            "label": "@luma.gl/core/webgl",
+            "items": [
+              "api-reference/webgl/constants"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/webgl/README"
+            }
+          },
+          {
+            "type": "category",
+            "label": "@luma.gl/core/test-utils",
+            "items": [
+              "api-reference/test-utils/snapshot-test-runner"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/test-utils/README"
+            }
+          },
+          {
+            "type": "doc",
+            "id": "api-reference/constants/README",
+            "label": "@luma.gl/core/webgl-constants"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/core/wgsl",
+            "id": "api-reference/core/entry-points/wgsl"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/core/wgsl-binding-scan",
+            "id": "api-reference/core/entry-points/wgsl-binding-scan"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/core/webgl-debug",
+            "id": "api-reference/core/entry-points/webgl-debug"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/core/dynamic",
+            "id": "api-reference/core/entry-points/dynamic"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/core/shadertypes",
+            "id": "api-reference/core/shader-types"
           }
-        ]
+        ],
+        "link": {
+          "type": "doc",
+          "id": "api-reference/core/README"
+        }
       },
       {
         "type": "category",
-        "label": "@luma.gl/engine",
+        "label": "@luma.gl/shaders",
         "items": [
-          "api-reference/engine/README",
           {
             "type": "category",
-            "label": "Models and frame lifecycle",
-            "items": [
-              "api-reference/engine/model",
-              "api-reference/engine/shader-inputs",
-              "api-reference/engine/animation-loop",
-              "api-reference/engine/animation-loop-template",
-              "api-reference/engine/clip-space",
-              "api-reference/engine/background-texture-model"
-            ]
-          },
-          {
-            "type": "category",
-            "label": "Geometry and dynamic data",
-            "items": [
-              "api-reference/engine/geometry/geometries",
-              "api-reference/engine/geometry/geometry",
-              "api-reference/engine/geometry/stroke-geometry",
-              "api-reference/engine/geometry/gpu-geometry",
-              "api-reference/engine/dynamic-buffer",
-              "api-reference/engine/dynamic-texture",
-              "api-reference/engine/video-texture",
-              "api-reference/engine/load-image-bitmap"
-            ]
-          },
-          {
-            "type": "category",
-            "label": "Interaction and scenegraphs",
-            "items": [
-              "api-reference/engine/orbit-controls",
-              "api-reference/engine/picking-manager",
-              "api-reference/engine/scenegraph/group-node",
-              "api-reference/engine/scenegraph/model-node",
-              "api-reference/engine/scenegraph/scenegraph-node"
-            ]
-          },
-          {
-            "type": "category",
-            "label": "Animation",
-            "items": [
-              "api-reference/engine/animation/animation-mixer",
-              "api-reference/engine/animation/morph-targets",
-              "api-reference/engine/animation/key-frames",
-              "api-reference/engine/animation/timeline"
-            ]
-          },
-          {
-            "type": "category",
-            "label": "Compute and passes",
-            "items": [
-              "api-reference/engine/passes/shader-pass-renderer",
-              "api-reference/engine/compute/swap",
-              "api-reference/engine/compute/computation",
-              "api-reference/engine/compute/kernel",
-              "api-reference/engine/compute/buffer-transform",
-              "api-reference/engine/compute/texture-transform"
-            ]
-          }
-        ]
-      },
-      {
-        "type": "category",
-        "label": "@luma.gl/scene (Experimental)",
-        "items": [
-          "api-reference/scene/README",
-          {
-            "type": "category",
-            "label": "Scene objects",
-            "items": [
-              "api-reference/scene/anari-device",
-              "api-reference/scene/anari-geometry",
-              "api-reference/scene/anari-materials-and-lights",
-              "api-reference/scene/anari-animation",
-              "api-reference/scene/anari-scene"
-            ]
-          },
-          {
-            "type": "category",
-            "label": "Rendering and interchange",
-            "items": [
-              "api-reference/scene/anari-rendering",
-              "api-reference/scene/raymarch",
-              "api-reference/scene/anari-schemas",
-              "api-reference/scene/anari-api-mapping"
-            ]
-          }
-        ]
-      },
-      {
-        "type": "category",
-        "label": "@luma.gl/experimental",
-        "items": [
-          "api-reference/experimental/README",
-          {
-            "type": "category",
-            "label": "GPU Tables",
-            "items": [
-              "api-reference/experimental/gpu-tables/README",
-              "api-reference/experimental/gpu-tables/gpu-table-structure",
-              "api-reference/experimental/gpu-tables/gpu-table-lifecycle",
-              "api-reference/experimental/gpu-tables/gpu-table",
-              "api-reference/experimental/gpu-tables/gpu-record-batch",
-              "api-reference/experimental/gpu-tables/gpu-schema",
-              "api-reference/experimental/gpu-tables/gpu-input-schema",
-              "api-reference/experimental/gpu-tables/gpu-table-shader-bindings",
-              "api-reference/experimental/gpu-tables/gpu-table-buffer-planner"
-            ]
-          },
-          {
-            "type": "category",
-            "label": "GPU Core",
+            "label": "Guide",
+            "link": {
+              "type": "doc",
+              "id": "api-guide/shaders/README"
+            },
             "items": [
               {
                 "type": "category",
-                "label": "Learn GPU Core",
+                "label": "Bindings and shader data",
                 "items": [
-                  "api-reference/experimental/gpu-core/README",
-                  "api-reference/experimental/gpu-core/tutorial",
-                  "api-reference/experimental/gpu-core/recipes"
+                  "api-guide/gpu/gpu-bindings",
+                  "api-guide/gpu/gpu-attributes",
+                  "api-guide/gpu/gpu-uniforms"
                 ]
               },
+              "api-guide/engine/shader-inputs",
+              {
+                "type": "category",
+                "label": "Shader composition",
+                "items": [
+                  "tutorials/shader-modules",
+                  "tutorials/shader-injection",
+                  "tutorials/shader-plugins",
+                  "api-guide/shaders/shader-assembly",
+                  "api-guide/shaders/shader-injection"
+                ]
+              },
+              {
+                "type": "category",
+                "label": "Conventions and portability",
+                "items": [
+                  "api-reference/shaders/shader-conventions",
+                  "api-reference/shaders/wgsl-support"
+                ]
+              },
+              "api-guide/shaders/writing-portable-shaders",
+              "api-guide/shaders/cookbook",
+              "api-guide/shaders/shader-passes",
+              "api-guide/shaders/gpu-floating-point-precision"
+            ]
+          },
+          {
+            "type": "category",
+            "label": "Core APIs",
+            "items": [
+              "api-reference/shaders/shader-module",
+              "api-reference/shaders/shader-pass",
+              "api-reference/shaders/shader-plugin",
+              "api-reference/shaders/shader-assembler",
+              "api-reference/shaders/shader-info"
+            ]
+          },
+          {
+            "type": "category",
+            "label": "Shader Module Catalog",
+            "items": [
+              {
+                "type": "category",
+                "label": "Precision and utility",
+                "items": [
+                  "api-reference/shaders/shader-modules/float-colors",
+                  "api-reference/shaders/shader-modules/fp32",
+                  "api-reference/shaders/shader-modules/fp64",
+                  "api-reference/shaders/shader-modules/fp64-arithmetic",
+                  "api-reference/shaders/shader-modules/random",
+                  "api-reference/shaders/shader-modules/pattern-fill",
+                  "api-reference/shaders/shader-modules/sketch-stroke",
+                  "api-reference/shaders/shader-modules/point-glow"
+                ]
+              },
+              {
+                "type": "category",
+                "label": "Lighting and materials",
+                "items": [
+                  "api-reference/shaders/shader-modules/dirlight",
+                  "api-reference/shaders/shader-modules/unlit-material",
+                  "api-reference/shaders/shader-modules/lambert-material",
+                  "api-reference/shaders/shader-modules/lighting",
+                  "api-reference/shaders/shader-modules/pbr-material",
+                  "api-reference/shaders/shader-modules/phong-material",
+                  "api-reference/shaders/shader-modules/gouraud-material"
+                ]
+              },
+              {
+                "type": "category",
+                "label": "Projection and interaction",
+                "items": [
+                  "api-reference/shaders/shader-modules/dggs",
+                  "api-reference/shaders/shader-modules/gpu-picking",
+                  "api-reference/shaders/shader-modules/picking",
+                  "api-reference/shaders/shader-modules/path-dash",
+                  "api-reference/shaders/shader-modules/project",
+                  "api-reference/shaders/shader-modules/skin"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "category",
+            "label": "Shader Pass Catalog",
+            "items": [
+              {
+                "type": "category",
+                "label": "Color and Tone",
+                "items": [
+                  "api-reference/shaders/shader-passes/image-processing",
+                  "api-reference/shaders/shader-passes/brightness-contrast",
+                  "api-reference/shaders/shader-passes/hue-saturation",
+                  "api-reference/shaders/shader-passes/sepia",
+                  "api-reference/shaders/shader-passes/vibrance",
+                  "api-reference/shaders/shader-passes/tone-mapping",
+                  "api-reference/shaders/shader-passes/hdr-auto-exposure"
+                ]
+              },
+              {
+                "type": "category",
+                "label": "Blur, Bloom and Focus",
+                "items": [
+                  "api-reference/shaders/shader-passes/bloom",
+                  "api-reference/shaders/shader-passes/gaussian-blur",
+                  "api-reference/shaders/shader-passes/triangle-blur",
+                  "api-reference/shaders/shader-passes/tilt-shift",
+                  "api-reference/shaders/shader-passes/zoom-blur",
+                  "api-reference/shaders/shader-passes/depth-of-field",
+                  "api-reference/shaders/shader-passes/depth-aware-blur"
+                ]
+              },
+              {
+                "type": "category",
+                "label": "Temporal and Antialiasing",
+                "items": [
+                  "api-reference/shaders/shader-passes/persistence",
+                  "api-reference/shaders/shader-passes/fxaa",
+                  "api-reference/shaders/shader-passes/temporal-antialiasing",
+                  "api-reference/shaders/shader-passes/camera-reprojection-antialiasing",
+                  "api-reference/shaders/shader-passes/motion-blur"
+                ]
+              },
+              {
+                "type": "category",
+                "label": "Lighting and Visibility",
+                "items": [
+                  "api-reference/shaders/shader-passes/ssao",
+                  "api-reference/shaders/shader-passes/gtao",
+                  "api-reference/shaders/shader-passes/screen-space-global-illumination",
+                  "api-reference/shaders/shader-passes/screen-space-reflections",
+                  "api-reference/shaders/shader-passes/outlines",
+                  "api-reference/shaders/shader-passes/volumetric-fog",
+                  "api-reference/shaders/shader-passes/clustered-volumetric-lighting"
+                ]
+              },
+              {
+                "type": "category",
+                "label": "Stylization",
+                "items": [
+                  "api-reference/shaders/shader-passes/color-halftone",
+                  "api-reference/shaders/shader-passes/dot-screen",
+                  "api-reference/shaders/shader-passes/edge-work",
+                  "api-reference/shaders/shader-passes/hexagonal-pixelate"
+                ]
+              },
+              {
+                "type": "category",
+                "label": "Detail and finishing",
+                "items": [
+                  "api-reference/shaders/shader-passes/ink",
+                  "api-reference/shaders/shader-passes/noise",
+                  "api-reference/shaders/shader-passes/vignette",
+                  "api-reference/shaders/shader-passes/denoise"
+                ]
+              },
+              {
+                "type": "category",
+                "label": "Warp and Lens",
+                "items": [
+                  "api-reference/shaders/shader-passes/bulge-pinch",
+                  "api-reference/shaders/shader-passes/magnify",
+                  "api-reference/shaders/shader-passes/swirl"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/shaders/wgsl",
+            "id": "api-reference/shaders/entry-points/wgsl"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/shaders/glsl",
+            "id": "api-reference/shaders/entry-points/glsl"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/shaders/types",
+            "id": "api-reference/shaders/entry-points/types"
+          }
+        ],
+        "link": {
+          "type": "doc",
+          "id": "api-reference/shaders/README"
+        }
+      },
+      {
+        "type": "category",
+        "label": "@luma.gl/graph",
+        "items": [
+          {
+            "type": "category",
+            "label": "Guide",
+            "link": {
+              "type": "doc",
+              "id": "api-guide/gpu/gpgpu"
+            },
+            "items": [
+              {
+                "type": "category",
+                "label": "Simple Computations",
+                "items": [
+                  "tutorials/transform",
+                  "tutorials/transform-feedback"
+                ]
+              },
+              {
+                "type": "category",
+                "label": "GPU Evaluations",
+                "items": [
+                  "api-guide/gpu/gpu-evaluations"
+                ]
+              },
+              {
+                "type": "category",
+                "label": "GPU Graph",
+                "items": [
+                  "api-reference/experimental/gpu-core/concepts",
+                  "api-reference/experimental/gpu-core/webgpu-foundations",
+                  "api-reference/experimental/gpu-core/execution-techniques",
+                  "api-guide/gpu/batch-semantics",
+                  "api-reference/experimental/gpu-core/debugging",
+                  {
+                    "type": "category",
+                    "label": "Examples",
+                    "items": [
+                      "api-reference/experimental/gpu-core/tutorial",
+                      "api-reference/experimental/gpu-core/recipes"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "category",
+                "label": "Data processing",
+                "items": [
+                  "api-guide/gpu/gpu-data-processing",
+                  "api-guide/gpu/gpu-tables",
+                  "api-guide/gpu/tabular-data-in-wgsl"
+                ]
+              }
+            ]
+          },
+          "api-reference/graph/getting-started",
+          "api-reference/graph/gpu-graph-values",
+          "api-reference/graph/gpu-graph-state",
+          "api-reference/graph/data-flow",
+          "api-reference/graph/gpu-graph-textures",
+          "api-reference/graph/gpu-shader-pass-operation",
+          "api-reference/graph/gpu-expression-operation",
+          "api-reference/graph/gpu-transfer-operations",
+          "api-reference/graph/gpu-compaction-operation",
+          "api-reference/graph/gpu-operation",
+          {
+            "type": "category",
+            "label": "GPU Data",
+            "items": [
+              "api-reference/graph/gpu-constant",
+              "api-reference/graph/gpu-vector",
+              "api-reference/graph/gpu-data",
+              "api-reference/graph/gpu-data-view",
+              "api-reference/graph/gpu-vector-format"
+            ]
+          },
+          {
+            "type": "category",
+            "label": "Kernels",
+            "items": [
+              "api-reference/graph/kernel",
+              "api-reference/graph/render-kernel"
+            ]
+          },
+          {
+            "type": "category",
+            "label": "Evaluator APIs",
+            "items": [
+              "api-reference/graph/gpu-evaluation",
+              "api-reference/graph/gpu-data-evaluator",
+              "api-reference/graph/operations",
+              "api-reference/graph/clean-evaluate",
+              "api-reference/graph/custom-operation"
+            ]
+          },
+          {
+            "type": "category",
+            "label": "Command graphs",
+            "items": [
+              "api-reference/experimental/gpu-core/gpu-command-graph"
+            ]
+          },
+          {
+            "type": "category",
+            "label": "@luma.gl/graph/gpu-core",
+            "items": [
               {
                 "type": "category",
                 "label": "Compute Foundations",
@@ -410,7 +613,8 @@
                   "api-reference/experimental/gpu-core/gpu-scalar-operation",
                   "api-reference/experimental/gpu-core/gpu-reduction-substrate",
                   "api-reference/experimental/gpu-core/gpu-cg-integration",
-                  "api-reference/experimental/gpu-core/gpu-transient-lifetimes"
+                  "api-reference/experimental/gpu-core/gpu-transient-lifetimes",
+                  "api-reference/experimental/gpu-core/resources"
                 ]
               },
               {
@@ -421,17 +625,16 @@
                   "api-reference/experimental/gpu-core/gpu-operation-metadata",
                   "api-reference/experimental/gpu-core/gpu-control-flow-operation",
                   "api-reference/experimental/gpu-core/gpu-operation-lowering",
-                  "api-reference/experimental/gpu-core/gpu-program",
-                  "api-reference/experimental/gpu-core/gpu-program-lowering",
+                  "api-reference/experimental/gpu-core/gpu-graph",
+                  "api-reference/experimental/gpu-core/gpu-graph-lowering",
                   "api-reference/experimental/gpu-core/webgpu-runtime-control",
-                  "api-reference/experimental/gpu-core/gpu-program-pcg"
+                  "api-reference/experimental/gpu-core/gpu-graph-pcg"
                 ]
               },
               {
                 "type": "category",
                 "label": "Sparse Numerics",
                 "items": [
-                  "api-reference/experimental/gpu-data/gpu-sparse-matrix",
                   "api-reference/experimental/gpu-core/gpu-strategy-selection",
                   "api-reference/experimental/gpu-core/gpu-adaptive-reduction",
                   "api-reference/experimental/gpu-core/gpu-adaptive-spmv-execution",
@@ -441,11 +644,8 @@
               },
               {
                 "type": "category",
-                "label": "Graph Execution",
+                "label": "Execution Helpers",
                 "items": [
-                  "api-reference/experimental/gpu-core/concepts",
-            "api-guide/gpu/batch-semantics",
-                  "api-reference/experimental/gpu-core/gpu-command-graph",
                   "api-reference/experimental/gpu-core/gpu-incremental-execution",
                   "api-reference/experimental/gpu-core/gpu-texture-history",
                   "api-reference/experimental/gpu-core/gpu-readback-ring",
@@ -487,14 +687,14 @@
                     "type": "category",
                     "label": "Sorting and Aggregation",
                     "items": [
-                  "api-reference/experimental/gpu-core/gpu-sort",
-                  "api-reference/experimental/gpu-core/gpu-segmented-sort",
-                  "api-reference/experimental/gpu-core/gpu-transpose",
-                  "api-reference/experimental/gpu-core/gpu-finite-differences",
-                  "api-reference/experimental/gpu-core/gpu-fft1d",
-                  "api-reference/experimental/gpu-core/gpu-fft2d",
-                  "api-reference/experimental/gpu-core/gpu-convolution",
-                  "api-reference/experimental/gpu-core/gpu-reduction",
+                      "api-reference/experimental/gpu-core/gpu-sort",
+                      "api-reference/experimental/gpu-core/gpu-segmented-sort",
+                      "api-reference/experimental/gpu-core/gpu-transpose",
+                      "api-reference/experimental/gpu-core/gpu-finite-differences",
+                      "api-reference/experimental/gpu-core/gpu-fft1d",
+                      "api-reference/experimental/gpu-core/gpu-fft2d",
+                      "api-reference/experimental/gpu-core/gpu-convolution",
+                      "api-reference/experimental/gpu-core/gpu-reduction",
                       "api-reference/experimental/gpu-core/gpu-segmented-reduction",
                       "api-reference/experimental/gpu-core/gpu-run-length-encode",
                       "api-reference/experimental/gpu-core/gpu-histogram",
@@ -559,27 +759,105 @@
                   "api-reference/experimental/gpu-core/gpu-hash-join",
                   "api-reference/experimental/gpu-core/gpu-batch-hash-join"
                 ]
-              }
-            ]
+              },
+              "api-reference/experimental/gpu-data/gpu-sparse-matrix"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/experimental/gpu-core/README"
+            }
           },
           {
             "type": "category",
-            "label": "GPU Graph",
+            "label": "@luma.gl/graph/gpu-graph-algorithms",
             "items": [
-              "api-reference/experimental/gpu-graph",
               "api-reference/experimental/gpu-graph-operations",
               "api-reference/experimental/gpu-graph-topology",
               "api-reference/experimental/gpu-graph-traversal",
               "api-reference/experimental/gpu-graph-connectivity",
               "api-reference/experimental/gpu-graph-metrics",
               "api-reference/experimental/gpu-graph-layouts"
-            ]
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/experimental/gpu-graph"
+            }
+          },
+          {
+            "type": "doc",
+            "id": "api-reference/graph/gpu-parse",
+            "label": "@luma.gl/graph/gpu-parse"
           },
           {
             "type": "category",
-            "label": "GPU Raster",
+            "label": "@luma.gl/graph/gpu-physics",
             "items": [
-              "api-reference/experimental/gpu-raster/README",
+              "api-reference/graph/gpu-physics-collision-coverage",
+              "api-reference/graph/gpu-sphere-world",
+              "api-reference/graph/gpu-rigid-body-world"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/graph/gpu-physics"
+            }
+          },
+          {
+            "type": "doc",
+            "id": "api-reference/graph/gpu-vector-search",
+            "label": "@luma.gl/graph/gpu-vector-search"
+          },
+          {
+            "type": "doc",
+            "id": "api-reference/experimental/gpu-timeseries",
+            "label": "@luma.gl/graph/gpu-timeseries"
+          },
+          {
+            "type": "doc",
+            "id": "api-reference/graph/gpu-geometry",
+            "label": "@luma.gl/graph/gpu-geometry"
+          },
+          {
+            "type": "doc",
+            "id": "api-reference/graph/gpu-pointcloud",
+            "label": "@luma.gl/graph/gpu-pointcloud"
+          },
+          {
+            "type": "doc",
+            "id": "api-reference/experimental/gpu-dggs",
+            "label": "@luma.gl/graph/gpu-dggs"
+          },
+          {
+            "type": "doc",
+            "id": "api-reference/experimental/gpu-h3",
+            "label": "@luma.gl/graph/gpu-h3"
+          },
+          {
+            "type": "doc",
+            "id": "api-reference/experimental/gpu-a5",
+            "label": "@luma.gl/graph/gpu-a5"
+          },
+          {
+            "type": "category",
+            "label": "@luma.gl/graph/gpu-tables",
+            "items": [
+              "api-reference/experimental/gpu-tables/gpu-table-structure",
+              "api-reference/experimental/gpu-tables/gpu-table-lifecycle",
+              "api-reference/experimental/gpu-tables/gpu-table",
+              "api-reference/experimental/gpu-tables/gpu-record-batch",
+              "api-reference/experimental/gpu-tables/gpu-schema",
+              "api-reference/experimental/gpu-tables/gpu-input-schema",
+              "api-reference/experimental/gpu-tables/gpu-table-shader-bindings",
+              "api-reference/experimental/gpu-tables/gpu-table-buffer-planner"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/experimental/gpu-tables/README"
+            }
+          },
+          {
+            "type": "category",
+            "label": "@luma.gl/graph/gpu-raster",
+            "items": [
               "api-reference/experimental/gpu-raster/concepts",
               "api-reference/experimental/gpu-raster/operations",
               {
@@ -594,25 +872,21 @@
                   "api-reference/experimental/gpu-raster/operations-regions-contours"
                 ]
               }
-            ]
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/experimental/gpu-raster/README"
+            }
           },
-          "api-reference/experimental/lucim",
           {
-            "type": "category",
-            "label": "GPU Project",
-            "items": [
-              "api-reference/experimental/gpu-project",
-              "api-reference/experimental/geospatial",
-              "api-reference/experimental/gpu-dggs",
-              "api-reference/experimental/gpu-h3",
-              "api-reference/experimental/gpu-a5"
-            ]
+            "type": "doc",
+            "label": "@luma.gl/graph/gpu-project",
+            "id": "api-reference/experimental/gpu-project"
           },
           {
             "type": "category",
-            "label": "GPU Trace",
+            "label": "@luma.gl/graph/gpu-trace",
             "items": [
-              "api-reference/experimental/gpu-trace",
               "api-reference/experimental/gpu-trace-algorithms",
               {
                 "type": "category",
@@ -634,399 +908,730 @@
                   "api-reference/experimental/gpu-trace/picking"
                 ]
               }
-            ]
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/experimental/gpu-trace"
+            }
           },
           {
             "type": "category",
-            "label": "GPU Dataframe",
+            "label": "@luma.gl/graph/gpu-dataframe",
             "items": [
-              "api-reference/experimental/gpu-dataframe",
               "api-reference/experimental/gpu-dataframe-operations",
               "api-reference/experimental/gpu-dataframe-expressions",
               "api-reference/experimental/gpu-dataframe-aggregation",
               "api-reference/experimental/gpu-dataframe-sorting",
               "api-reference/experimental/gpu-dataframe-indexes-joins",
               "api-reference/experimental/gpu-sql"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/experimental/gpu-dataframe"
+            }
+          },
+          {
+            "type": "doc",
+            "id": "api-reference/experimental/gpu-crossfilter",
+            "label": "@luma.gl/graph/gpu-crossfilter"
+          },
+          {
+            "type": "category",
+            "label": "Simulation",
+            "items": [
+              "api-reference/experimental/mls-mpm-fluid-simulation",
+              "api-reference/experimental/spectral-ocean-simulation",
+              "api-reference/experimental/scientific-flow-tracer",
+              "api-reference/experimental/staggered-flow-fields",
+              "api-reference/experimental/spherical-flow-graph",
+              "api-reference/experimental/spherical-flow-tracer",
+              "api-reference/experimental/volumetric-fire-simulation"
             ]
           },
           {
             "type": "category",
-            "label": "GPU Crossfilter",
+            "label": "@luma.gl/graph/arrow",
             "items": [
-              "api-reference/experimental/gpu-crossfilter"
-            ]
+              "api-reference/arrow/arrow-representations",
+              "api-reference/arrow/arrow-conversion",
+              "api-reference/arrow/supported-arrow-types",
+              "api-reference/arrow/deck-target-api",
+              "api-reference/arrow/arrow-utils"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/arrow/README"
+            }
           },
           {
-            "type": "category",
-            "label": "Renderer",
-            "items": [
-              "api-reference/experimental/comparison-splitter",
-              {
-                "type": "category",
-                "label": "Scene Rendering",
-                "items": [
-                  "api-reference/experimental/scene-renderer",
-                  "api-reference/experimental/deferred-scene-renderer",
-                  "api-reference/experimental/pbr-environment"
-                ]
-              },
-              {
-                "type": "category",
-                "label": "Lighting and Shadows",
-                "items": [
-                  "api-reference/experimental/g-buffer",
-                  "api-reference/experimental/deferred-lighting",
-                  "api-reference/experimental/clustered-lighting",
-                  "api-reference/experimental/shadow-map-renderer"
-                ]
-              },
-              {
-                "type": "category",
-                "label": "Materials and Transparency",
-                "items": [
-                  "api-reference/experimental/spectral-caustics-renderer",
-                  "api-reference/experimental/glass-material",
-                  "api-reference/experimental/reflective-material",
-                  "api-reference/experimental/a-buffer-renderer",
-                  "api-reference/experimental/wboit-renderer"
-                ]
-              },
-              {
-                "type": "category",
-                "label": "Simulation",
-                "items": [
-                  "api-reference/experimental/mls-mpm-fluid-simulation",
-                  "api-reference/experimental/spectral-ocean-simulation",
-                  "api-reference/experimental/volumetric-fire-simulation"
-                ]
-              }
-            ]
+            "type": "doc",
+            "label": "@luma.gl/graph/gpu-graph",
+            "id": "api-reference/graph/entry-points/gpu-graph"
           },
           {
-            "type": "category",
-            "label": "WebXR",
-            "items": [
-              "api-reference/experimental/webxr/README",
-              "api-reference/experimental/webxr/webxr-camera-texture",
-              "api-reference/experimental/webxr/webxr-manager"
-            ]
+            "type": "doc",
+            "label": "@luma.gl/graph/gpu-graph-algorithms-benchmarks",
+            "id": "api-reference/graph/entry-points/gpu-graph-algorithms-benchmarks"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/graph/gpu-dggs-benchmarks",
+            "id": "api-reference/graph/entry-points/gpu-dggs-benchmarks"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/graph/geospatial",
+            "id": "api-reference/experimental/geospatial"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/graph/lucim",
+            "id": "api-reference/experimental/lucim"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/graph/gpu-project-benchmarks",
+            "id": "api-reference/graph/entry-points/gpu-project-benchmarks"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/graph/gpu-project-geoarrow",
+            "id": "api-reference/graph/entry-points/gpu-project-geoarrow"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/graph/gpu-project-graph",
+            "id": "api-reference/graph/entry-points/gpu-project-graph"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/graph/gpu-project-crs",
+            "id": "api-reference/graph/entry-points/gpu-project-crs"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/graph/gpu-sql",
+            "id": "api-reference/graph/entry-points/gpu-sql"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/graph/gpu-simulation",
+            "id": "api-reference/graph/entry-points/gpu-simulation"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/graph/gpu-effects",
+            "id": "api-reference/graph/entry-points/gpu-effects"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/graph/gpu-simple-graph",
+            "id": "api-reference/graph/gpu-simple-graph"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/graph/experimental-simulation",
+            "id": "api-reference/graph/entry-points/experimental-simulation"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/graph/experimental-models",
+            "id": "api-reference/graph/entry-points/experimental-models"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/graph/experimental",
+            "id": "api-reference/graph/entry-points/experimental"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/graph/gpu-data",
+            "id": "api-reference/graph/entry-points/gpu-data"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/graph/gpu-simple-graph-cpu",
+            "id": "api-reference/graph/entry-points/gpu-simple-graph-cpu"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/graph/gpu-simple-graph-webgl",
+            "id": "api-reference/graph/entry-points/gpu-simple-graph-webgl"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/graph/gpu-simple-graph-webgpu",
+            "id": "api-reference/graph/entry-points/gpu-simple-graph-webgpu"
           }
-        ]
+        ],
+        "link": {
+          "type": "doc",
+          "id": "api-reference/graph/README"
+        }
       },
       {
         "type": "category",
-        "label": "@luma.gl/effects",
-        "items": [
-          "api-reference/effects/README"
-        ]
-      },
-      {
-        "type": "category",
-        "label": "@luma.gl/constants",
-        "items": [
-          "api-reference/constants/README"
-        ]
-      },
-      {
-        "type": "category",
-        "label": "@luma.gl/gpgpu",
-        "items": [
-          "api-reference/gpgpu/README",
-          "api-reference/gpgpu/gpu-vector-search",
-          {
-            "type": "category",
-            "label": "GPU Data",
-            "items": [
-              "api-reference/gpgpu/gpu-constant",
-              "api-reference/gpgpu/gpu-vector",
-              "api-reference/gpgpu/gpu-data",
-              "api-reference/gpgpu/gpu-data-view",
-              "api-reference/gpgpu/gpu-vector-format"
-            ]
-          },
-          "api-reference/gpgpu/gpu-data-evaluator",
-          "api-reference/gpgpu/operations",
-          "api-reference/gpgpu/custom-operation",
-          "api-reference/gpgpu/clean-evaluate"
-        ]
-      },
-      {
-        "type": "category",
-        "label": "@luma.gl/arrow",
-        "items": [
-          "api-reference/arrow/README",
-          "api-reference/arrow/arrow-representations",
-          "api-reference/arrow/arrow-conversion",
-          "api-reference/arrow/supported-arrow-types",
-          "api-reference/arrow/deck-target-api",
-          "api-reference/arrow/arrow-utils"
-        ]
-      },
-      {
-        "type": "category",
-        "label": "@luma.gl/text",
-        "items": [
-          "api-reference/text/README"
-        ]
-      },
-      {
-        "type": "category",
-        "label": "@luma.gl/splats (Experimental)",
-        "items": [
-          "api-reference/splats/README",
-          "api-reference/splats/renderers",
-          "api-reference/splats/data-and-shading",
-          "api-reference/splats/streaming-and-residency",
-          "api-reference/splats/picking-and-scenes",
-          "api-reference/splats/formats-and-loaders"
-        ]
-      },
-      {
-        "type": "category",
-        "label": "@luma.gl/gltf",
-        "items": [
-          "api-reference/gltf/README",
-          "api-reference/gltf/gltf-materials",
-          "api-reference/gltf/gltf-native-extensions",
-          "api-reference/gltf/gltf-animation",
-          {
-            "type": "category",
-            "label": "Animated crowds",
-            "items": [
-              "api-reference/gltf/gltf-animated-crowd",
-              "api-reference/gltf/gltf-crowd-usage",
-              "api-reference/gltf/gltf-crowd-performance",
-              "api-reference/gltf/gltf-crowd-api"
-            ]
-          },
-          "api-reference/gltf/gltf-interchange",
-          "api-reference/gltf/gltf-extensions"
-        ]
-      },
-      {
-        "type": "category",
-        "label": "@luma.gl/slang (Private)",
-        "items": [
-          "api-reference/slang/README"
-        ]
-      },
-      {
-        "type": "category",
-        "label": "@luma.gl/shadertools",
+        "label": "@luma.gl/engine",
         "items": [
           {
             "type": "category",
-            "label": "Core APIs",
-            "items": [
-              "api-reference/shadertools/README",
-              "api-reference/shadertools/shader-module",
-              "api-reference/shadertools/shader-pass",
-              "api-reference/shadertools/shader-plugin",
-              "api-reference/shadertools/shader-assembler",
-              "api-reference/shadertools/shader-info"
-            ]
-          },
-          {
-            "type": "category",
-            "label": "Conventions and portability",
-            "items": [
-              "api-reference/shadertools/shader-conventions",
-              "api-reference/shadertools/wgsl-support"
-            ]
-          },
-          {
-            "type": "category",
-            "label": "Shader Module Catalog",
+            "label": "Guide",
+            "link": {
+              "type": "doc",
+              "id": "api-guide/engine/engine"
+            },
             "items": [
               {
                 "type": "category",
-                "label": "Precision and utility",
+                "label": "First renders",
                 "items": [
-                  "api-reference/shadertools/shader-modules/float-colors",
-                  "api-reference/shadertools/shader-modules/fp32",
-                  "api-reference/shadertools/shader-modules/fp64",
-                  "api-reference/shadertools/shader-modules/fp64-arithmetic",
-                  "api-reference/shadertools/shader-modules/random",
-                  "api-reference/shadertools/shader-modules/pattern-fill",
-                  "api-reference/shadertools/shader-modules/sketch-stroke",
-                  "api-reference/shadertools/shader-modules/point-glow"
+                  "tutorials/hello-triangle",
+                  "tutorials/hello-cube",
+                  "tutorials/hello-instancing"
                 ]
               },
               {
                 "type": "category",
-                "label": "Lighting and materials",
+                "label": "Models and frame lifecycle",
                 "items": [
-                  "api-reference/shadertools/shader-modules/dirlight",
-                  "api-reference/shadertools/shader-modules/lambert-material",
-                  "api-reference/shadertools/shader-modules/lighting",
-                  "api-reference/shadertools/shader-modules/pbr-material",
-                  "api-reference/shadertools/shader-modules/phong-material",
-                  "api-reference/shadertools/shader-modules/gouraud-material"
+                  "api-guide/engine/transforms",
+                  "api-guide/engine/redraw",
+                  "api-guide/engine/cookbook"
                 ]
               },
               {
                 "type": "category",
-                "label": "Projection and interaction",
+                "label": "Materials and lighting",
                 "items": [
-                  "api-reference/shadertools/shader-modules/dggs",
-                  "api-reference/shadertools/shader-modules/gpu-picking",
-                  "api-reference/shadertools/shader-modules/picking",
-                  "api-reference/shadertools/shader-modules/path-dash",
-                  "api-reference/shadertools/shader-modules/project",
-                  "api-reference/shadertools/shader-modules/skin"
+                  "api-guide/engine/materials",
+                  "api-guide/engine/lighting-effects",
+                  "tutorials/lighting",
+                  "api-guide/engine/features/lighting",
+                  {
+                    "type": "category",
+                    "label": "PBR Materials",
+                    "items": [
+                      "api-guide/engine/features/README",
+                      "api-guide/engine/features/metallic-roughness",
+                      "api-guide/engine/features/metallic",
+                      "api-guide/engine/features/roughness",
+                      "api-guide/engine/features/base-color",
+                      "api-guide/engine/features/opacity",
+                      "api-guide/engine/features/double-sided",
+                      "api-guide/engine/features/occlusion",
+                      "api-guide/engine/features/unlit",
+                      "api-guide/engine/features/emission",
+                      "api-guide/engine/features/emissive-strength",
+                      "api-guide/engine/features/specular",
+                      "api-guide/engine/features/index-of-refraction",
+                      "api-guide/engine/features/transmission",
+                      "api-guide/engine/features/volume",
+                      "api-guide/engine/features/dispersion",
+                      "api-guide/engine/features/clearcoat",
+                      "api-guide/engine/features/sheen",
+                      "api-guide/engine/features/iridescence",
+                      "api-guide/engine/features/anisotropy",
+                      "api-guide/engine/features/surface-detail",
+                      "api-guide/engine/features/normal-mapping",
+                      "api-guide/engine/features/bump-mapping",
+                      "api-guide/engine/features/diffuse-transmission",
+                      "api-guide/engine/features/volume-scattering",
+                      "api-guide/engine/features/thin-wall-scattering",
+                      "api-guide/engine/features/texture-coordinates",
+                      "api-guide/engine/features/lightmaps"
+                    ]
+                  },
+                  "api-guide/shaders/glass-effects",
+                  "api-reference/engine/experimental/glass-material",
+                  "api-reference/engine/experimental/reflective-material",
+                  "api-reference/anari/pbr-environment"
+                ]
+              },
+              {
+                "type": "category",
+                "label": "Scenegraphs",
+                "items": [
+                  "api-guide/engine/scenegraph",
+                  "api-guide/engine/scene-controllers",
+                  {
+                    "type": "category",
+                    "label": "Animation and deformation",
+                    "items": [
+                      "api-guide/engine/animation",
+                      "api-guide/engine/features/animation",
+                      "api-guide/engine/scenegraph-skins",
+                      "api-guide/engine/scenegraph-morphs",
+                      "api-guide/engine/features/animated-crowds"
+                    ]
+                  },
+                  {
+                    "type": "category",
+                    "label": "Interactivity and physics",
+                    "items": [
+                      "api-guide/engine/scenegraph-interactivity",
+                      "api-guide/engine/interactivity",
+                      "api-guide/engine/scenegraph-physics",
+                      "api-guide/engine/scenegraph-joints"
+                    ]
+                  },
+                  {
+                    "type": "category",
+                    "label": "Scene capabilities",
+                    "items": [
+                      "api-guide/engine/features/visibility",
+                      "api-guide/engine/features/instancing",
+                      "api-guide/engine/features/material-variants",
+                      "api-guide/engine/scenegraph-billboards",
+                      "api-guide/engine/scenegraph-lights",
+                      "api-guide/engine/scenegraph-audio"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "category",
+                "label": "Effects and transparency",
+                "items": [
+                  "api-guide/shaders/rendering-techniques",
+                  "api-guide/shaders/declarative-effects",
+                  "api-guide/shaders/transparency"
+                ]
+              },
+              {
+                "type": "category",
+                "label": "ANARI rendering",
+                "items": [
+                  "api-guide/engine/anari-rendering",
+                  "api-guide/engine/anari-first-scene",
+                  "api-guide/engine/anari-architecture",
+                  "api-guide/engine/anari-json-scenes"
+                ]
+              },
+              {
+                "type": "category",
+                "label": "Integration",
+                "items": [
+                  "tutorials/external-webgl-context",
+                  "api-guide/gpu/html-in-canvas",
+                  "api-guide/engine/features/asset-compression"
+                ]
+              },
+              {
+                "type": "category",
+                "label": "Physics",
+                "items": [
+                  "api-guide/physics/overview",
+                  "api-guide/physics/getting-started",
+                  "api-guide/physics/bodies-and-collisions",
+                  "api-guide/physics/joints-and-mechanisms",
+                  "api-guide/physics/scenes-and-gltf",
+                  "api-guide/physics/large-worlds",
+                  "api-guide/physics/performance",
+                  "api-guide/gpu/gpu-physics"
                 ]
               }
             ]
           },
           {
             "type": "category",
-            "label": "Shader Pass Catalog",
+            "label": "Models and frame lifecycle",
             "items": [
-              {
-                "type": "category",
-                "label": "Color and Tone",
-                "items": [
-                  "api-reference/shadertools/shader-passes/image-processing",
-                  "api-reference/shadertools/shader-passes/brightness-contrast",
-                  "api-reference/shadertools/shader-passes/hue-saturation",
-                  "api-reference/shadertools/shader-passes/sepia",
-                  "api-reference/shadertools/shader-passes/vibrance",
-                  "api-reference/shadertools/shader-passes/tone-mapping",
-                  "api-reference/shadertools/shader-passes/hdr-auto-exposure"
-                ]
-              },
-              {
-                "type": "category",
-                "label": "Blur, Bloom and Focus",
-                "items": [
-                  "api-reference/shadertools/shader-passes/bloom",
-                  "api-reference/shadertools/shader-passes/gaussian-blur",
-                  "api-reference/shadertools/shader-passes/triangle-blur",
-                  "api-reference/shadertools/shader-passes/tilt-shift",
-                  "api-reference/shadertools/shader-passes/zoom-blur",
-                  "api-reference/shadertools/shader-passes/depth-of-field",
-                  "api-reference/shadertools/shader-passes/depth-aware-blur"
-                ]
-              },
-              {
-                "type": "category",
-                "label": "Temporal and Antialiasing",
-                "items": [
-                  "api-reference/shadertools/shader-passes/persistence",
-                  "api-reference/shadertools/shader-passes/fxaa",
-                  "api-reference/shadertools/shader-passes/temporal-antialiasing",
-                  "api-reference/shadertools/shader-passes/camera-reprojection-antialiasing",
-                  "api-reference/shadertools/shader-passes/motion-blur"
-                ]
-              },
-              {
-                "type": "category",
-                "label": "Lighting and Visibility",
-                "items": [
-                  "api-reference/shadertools/shader-passes/ssao",
-                  "api-reference/shadertools/shader-passes/gtao",
-                  "api-reference/shadertools/shader-passes/screen-space-global-illumination",
-                  "api-reference/shadertools/shader-passes/screen-space-reflections",
-                  "api-reference/shadertools/shader-passes/outlines",
-                  "api-reference/shadertools/shader-passes/volumetric-fog",
-                  "api-reference/shadertools/shader-passes/clustered-volumetric-lighting"
-                ]
-              },
-              {
-                "type": "category",
-                "label": "Stylization",
-                "items": [
-                  "api-reference/shadertools/shader-passes/color-halftone",
-                  "api-reference/shadertools/shader-passes/dot-screen",
-                  "api-reference/shadertools/shader-passes/edge-work",
-                  "api-reference/shadertools/shader-passes/hexagonal-pixelate"
-                ]
-              },
-              {
-                "type": "category",
-                "label": "Detail and finishing",
-                "items": [
-                  "api-reference/shadertools/shader-passes/ink",
-                  "api-reference/shadertools/shader-passes/noise",
-                  "api-reference/shadertools/shader-passes/vignette",
-                  "api-reference/shadertools/shader-passes/denoise"
-                ]
-              },
-              {
-                "type": "category",
-                "label": "Warp and Lens",
-                "items": [
-                  "api-reference/shadertools/shader-passes/bulge-pinch",
-                  "api-reference/shadertools/shader-passes/magnify",
-                  "api-reference/shadertools/shader-passes/swirl"
-                ]
-              }
+              "api-reference/engine/model",
+              "api-reference/engine/shader-inputs",
+              "api-reference/engine/animation-loop",
+              "api-reference/engine/animation-loop-template",
+              "api-reference/engine/clip-space",
+              "api-reference/engine/background-texture-model",
+              "api-reference/engine/lighting/pbr-model",
+              "api-reference/engine/lighting/clustered-light-grid",
+              "api-reference/engine/lighting/shadow-map-renderer",
+              "api-reference/engine/lighting/pbr-shadows",
+              "api-reference/engine/lighting/pbr-surface-pass",
+              "api-reference/engine/lighting/contact-shadows",
+              "api-reference/engine/lighting/ambient-occlusion",
+              "api-reference/engine/lighting/pbr-material",
+              "api-reference/engine/lighting/lightmap-baker",
+              "api-reference/engine/lighting/pbr-environment",
+              "api-reference/engine/lighting/prefiltered-environment",
+              "api-reference/engine/text-3d"
             ]
+          },
+          {
+            "type": "category",
+            "label": "Geometry and dynamic data",
+            "items": [
+              "api-reference/engine/geometry/geometries",
+              "api-reference/engine/geometry/geometry",
+              "api-reference/engine/geometry/stroke-geometry",
+              "api-reference/engine/geometry/gpu-geometry",
+              "api-reference/engine/dynamic-buffer",
+              "api-reference/engine/dynamic-texture",
+              "api-reference/engine/video-texture",
+              "api-reference/engine/load-image-bitmap"
+            ]
+          },
+          {
+            "type": "category",
+            "label": "Interaction and scenegraphs",
+            "items": [
+              "api-reference/engine/orbit-controls",
+              "api-reference/engine/picking-manager",
+              "api-reference/engine/scenegraph/group-node",
+              "api-reference/engine/physics-controller",
+              "api-reference/engine/scenegraph/model-node",
+              "api-reference/engine/scenegraph/scenegraph-node"
+            ]
+          },
+          {
+            "type": "category",
+            "label": "Animation",
+            "items": [
+              "api-reference/engine/animation/animation-mixer",
+              "api-reference/engine/animation/morph-targets",
+              "api-reference/engine/animation/key-frames",
+              "api-reference/engine/animation/timeline"
+            ]
+          },
+          {
+            "type": "category",
+            "label": "Compute and passes",
+            "items": [
+              "api-reference/engine/passes/shader-pass-renderer",
+              "api-reference/engine/compute/swap",
+              "api-reference/engine/compute/computation",
+              "api-reference/engine/compute/buffer-transform",
+              "api-reference/engine/tables/table-transform",
+              "api-reference/engine/compute/texture-transform"
+            ]
+          },
+          {
+            "type": "category",
+            "label": "Experimental utilities",
+            "items": [
+              "api-reference/engine/experimental/README",
+              "api-reference/engine/experimental/comparison-splitter",
+              "api-reference/engine/experimental/webxr/webxr-camera-texture",
+              "api-reference/engine/experimental/webxr/webxr-manager"
+            ]
+          },
+          {
+            "type": "doc",
+            "id": "api-reference/effects/README",
+            "label": "@luma.gl/engine/effects"
+          },
+          {
+            "type": "category",
+            "label": "@luma.gl/engine/splats",
+            "items": [
+              "api-reference/splats/renderers",
+              "api-reference/splats/data-and-shading",
+              "api-reference/splats/streaming-and-residency",
+              "api-reference/splats/picking-and-scenes",
+              "api-reference/splats/formats-and-loaders"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/splats/README"
+            }
+          },
+          {
+            "type": "category",
+            "label": "@luma.gl/engine/gltf",
+            "items": [
+              "api-reference/gltf/post-process-gltf",
+              "api-reference/gltf/gltf-materials",
+              "api-reference/gltf/gltf-native-extensions",
+              "api-reference/gltf/gltf-animation",
+              "api-reference/gltf/gltf-billboard",
+              "api-reference/gltf/gltf-lightmap",
+              "api-reference/gltf/gltf-area-lights",
+              "api-reference/gltf/gltf-materials-scatter",
+              "api-reference/gltf/gltf-audio",
+              "api-reference/gltf/gltf-audio-environment",
+              {
+                "type": "category",
+                "label": "Animated crowds",
+                "items": [
+                  "api-reference/gltf/gltf-animated-crowd",
+                  "api-reference/gltf/gltf-crowd-usage",
+                  "api-reference/gltf/gltf-crowd-performance",
+                  "api-reference/gltf/gltf-crowd-api"
+                ]
+              },
+              "api-reference/gltf/gltf-interchange",
+              "api-reference/gltf/gltf-extensions"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/gltf/README"
+            }
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/engine/experimental-controls",
+            "id": "api-reference/engine/entry-points/experimental-controls"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/engine/experimental-materials",
+            "id": "api-reference/engine/entry-points/experimental-materials"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/engine/experimental-textures",
+            "id": "api-reference/engine/entry-points/experimental-textures"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/engine/experimental-webxr",
+            "id": "api-reference/engine/experimental/webxr/README"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/engine/physics",
+            "id": "api-reference/engine/entry-points/physics"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/engine/tables",
+            "id": "api-reference/engine/entry-points/tables"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/engine/models",
+            "id": "api-reference/engine/entry-points/models"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/engine/gltf-physics",
+            "id": "api-reference/engine/entry-points/gltf-physics"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/engine/text",
+            "id": "api-reference/engine/text/README"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/engine/text-fonts",
+            "id": "api-reference/engine/entry-points/text-fonts"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/engine/text-3d",
+            "id": "api-reference/engine/entry-points/text-3d"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/engine/text-experimental",
+            "id": "api-reference/engine/entry-points/text-experimental"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/engine/arrow",
+            "id": "api-reference/engine/entry-points/arrow"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/engine/lighting",
+            "id": "api-reference/engine/entry-points/lighting"
           }
-        ]
+        ],
+        "link": {
+          "type": "doc",
+          "id": "api-reference/engine/README"
+        }
       },
       {
         "type": "category",
-        "label": "@luma.gl/test-utils",
+        "label": "@luma.gl/anari 🧪",
         "items": [
-          "api-reference/test-utils/README",
-          "api-reference/test-utils/snapshot-test-runner"
-        ]
+          {
+            "type": "category",
+            "label": "Scene objects",
+            "items": [
+              "api-reference/anari/anari-device",
+              "api-reference/anari/anari-geometry",
+              "api-reference/anari/anari-materials-and-lights",
+              "api-reference/anari/anari-animation",
+              "api-reference/anari/anari-scene"
+            ]
+          },
+          {
+            "type": "category",
+            "label": "Rendering and interchange",
+            "items": [
+              "api-reference/anari/anari-rendering",
+              {
+                "type": "category",
+                "label": "Renderers",
+                "items": [
+                  "api-reference/anari/forward-renderer",
+                  "api-reference/anari/deferred-renderer",
+                  "api-reference/anari/ray-tracing-renderer",
+                  "api-reference/anari/raymarch",
+                  "api-reference/anari/debug-normals-renderer",
+                  "api-reference/anari/debug-depth-renderer"
+                ]
+              },
+              "api-reference/anari/anari-schemas",
+              "api-reference/anari/anari-api-mapping"
+            ]
+          },
+          {
+            "type": "category",
+            "label": "Scene Rendering",
+            "items": [
+              "api-reference/anari/scene-renderer",
+              "api-reference/anari/deferred-scene-renderer",
+              "api-reference/anari/selection-outline",
+              "api-reference/anari/depth-texture-copy",
+              "api-reference/anari/ray-tracing-quality-presets"
+            ]
+          },
+          {
+            "type": "category",
+            "label": "Lighting and Shadows",
+            "items": [
+              "api-reference/anari/g-buffer",
+              "api-reference/anari/deferred-lighting",
+              "api-reference/anari/clustered-lighting",
+              "api-reference/anari/shadow-map-renderer"
+            ]
+          },
+          {
+            "type": "category",
+            "label": "Materials and Transparency",
+            "items": [
+              "api-reference/anari/spectral-caustics-renderer",
+              "api-reference/anari/a-buffer-renderer",
+              "api-reference/anari/wboit-renderer"
+            ]
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/anari/forward",
+            "id": "api-reference/anari/entry-points/forward"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/anari/deferred",
+            "id": "api-reference/anari/entry-points/deferred"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/anari/raytrace",
+            "id": "api-reference/anari/entry-points/raytrace"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/anari/raymarch",
+            "id": "api-reference/anari/entry-points/raymarch"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/anari/schemas",
+            "id": "api-reference/anari/entry-points/schemas"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/anari/gltf",
+            "id": "api-reference/anari/entry-points/gltf"
+          }
+        ],
+        "link": {
+          "type": "doc",
+          "id": "api-reference/anari/README"
+        }
       },
       {
         "type": "category",
-        "label": "@luma.gl/webgl",
+        "label": "@luma.gl/slang 🧪",
         "items": [
-          "api-reference/webgl/README",
-          "api-reference/webgl/constants"
-        ]
+          "api-reference/slang/reflection",
+          {
+            "type": "doc",
+            "label": "@luma.gl/slang/luma",
+            "id": "api-reference/slang/entry-points/luma"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/slang/wgsl",
+            "id": "api-reference/slang/wgsl"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/slang/inspect",
+            "id": "api-reference/slang/inspect"
+          }
+        ],
+        "link": {
+          "type": "doc",
+          "id": "api-reference/slang/README"
+        }
       },
       {
         "type": "category",
-        "label": "@luma.gl/webgpu",
+        "label": "@luma.gl/three 🧪",
         "items": [
-          "api-reference/webgpu/README",
-          "api-reference/webgpu/optional-features"
-        ]
+          {
+            "type": "doc",
+            "label": "@luma.gl/three/objects",
+            "id": "api-reference/three/entry-points/objects"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/three/backend",
+            "id": "api-reference/three/entry-points/backend"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/three/interop",
+            "id": "api-reference/three/entry-points/interop"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/three/deck",
+            "id": "api-reference/three/entry-points/deck"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/three/overlay",
+            "id": "api-reference/three/entry-points/overlay"
+          },
+          {
+            "type": "doc",
+            "label": "@luma.gl/three/interleaved",
+            "id": "api-reference/three/entry-points/interleaved"
+          }
+        ],
+        "link": {
+          "type": "doc",
+          "id": "api-reference/three/README"
+        }
       }
-    ]
+    ],
+    "link": {
+      "type": "doc",
+      "id": "packages"
+    }
   },
   {
     "type": "category",
-    "label": "Developer Guide",
+    "label": "Community",
     "items": [
-      "developer-guide/README",
+      "community",
+      "developer-guide/contributing",
+      "developer-guide/testing",
       {
-        "type": "category",
-        "label": "Setup and contribution",
-        "items": [
-          "developer-guide/installing",
-          "developer-guide/editing",
-          "developer-guide/multiple-canvases",
-          "developer-guide/contributing",
-          "developer-guide/documentation"
-        ]
+        "type": "doc",
+        "id": "developer-guide/releasing",
+        "label": "Releasing"
       },
       {
-        "type": "category",
-        "label": "Quality and delivery",
-        "items": [
-          "developer-guide/testing",
-          "developer-guide/debugging",
-          "developer-guide/profiling",
-          "developer-guide/bundling",
-          "developer-guide/releasing",
-          "developer-guide/working-with-ai"
-        ]
-      },
-      {
-        "type": "category",
-        "label": "Test tooling",
-        "items": [
-          "developer/dev-tools/llm-friendly-test-setup",
-          "developer/dev-tools/playwright",
-          "developer/dev-tools/browser-debug"
-        ]
+        "type": "doc",
+        "id": "developer-guide/working-with-ai",
+        "label": "AI Agents"
       }
     ]
   },
@@ -1034,9 +1639,7 @@
     "type": "category",
     "label": "Legacy Guides",
     "items": [
-      "legacy/porting-guide",
-      "legacy/legacy-upgrade-guide",
-      "legacy/legacy-whats-new"
+      "legacy/porting-guide"
     ]
   }
 ]

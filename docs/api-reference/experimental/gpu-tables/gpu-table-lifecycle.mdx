@@ -11,7 +11,7 @@ import {GPUTablesDocsTabs} from '@site/src/components/docs/gpu-tables-docs-tabs'
 </DocumentationBadges>
 
 This page documents the lifecycle of generic GPU table objects in
-`@luma.gl/experimental/gpu-tables`: ownership, batching, packing, table-backed rendering,
+`@luma.gl/graph/gpu-tables`: ownership, batching, packing, table-backed rendering,
 transform, compute, and buffer planning. For Apache Arrow column compatibility
 and preparation helpers, see
 [Supported Arrow Types](/docs/api-reference/arrow/supported-arrow-types).
@@ -21,7 +21,7 @@ and preparation helpers, see
 `GPUData`, `GPUVector`, `GPUConstant`, `GPURecordBatch`, `GPUTable`, and `GPUSchema`
 are GPU-side representations for typed table columns and batches. Arrow vectors,
 record batches, and tables are common construction inputs through
-`@luma.gl/arrow`; the generic GPU objects do not retain references to those
+`@luma.gl/graph/arrow`; the generic GPU objects do not retain references to those
 sources after extracting the buffer data and metadata they need.
 
 The object model is batch-preserving by default:
@@ -36,7 +36,9 @@ The object model is batch-preserving by default:
   `DynamicBuffer`.
 - `GPUTableModel.drawBatches(renderPass)` draws preserved GPU batches by reusing one
   compatible layout/pipeline and deriving each batch's attribute buffers and
-  reserved `indices` index buffer from its `gpuData`.
+  reserved `indices` index buffer from its `gpuData`. Batches with zero rows are
+  skipped, because WebGPU rejects zero-size storage bindings. The batches stay
+  in the table.
 
 This means a multi-batch Arrow table stays multi-batch after GPU upload. If the
 application prefers fewer draw units, it packs explicitly:
@@ -104,7 +106,7 @@ example, `unorm8x4` can feed `vec4<f32>`, while `uint32x4` cannot feed
 `vec4<f32>`.
 
 See [GPUSchema](/docs/api-reference/experimental/gpu-tables/gpu-schema) and
-[GPUVectorFormat](/docs/api-reference/gpgpu/gpu-vector-format) for the type
+[GPUVectorFormat](/docs/api-reference/graph/gpu-vector-format) for the type
 reference. A model's accepted prepared vector inputs are declared separately
 with
 [`GPUInputSchema`](/docs/api-reference/experimental/gpu-tables/gpu-input-schema).
@@ -116,9 +118,9 @@ method signatures live on the individual reference pages:
 
 | Object | Responsibility | Detailed reference |
 | --- | --- | --- |
-| `GPUData` | One GPU buffer plus row/stride metadata and buffer ownership. | [GPUData](/docs/api-reference/gpgpu/gpu-data) |
-| `GPUVector` | One logical column over ordered `GPUData[]` chunks. | [GPUVector](/docs/api-reference/gpgpu/gpu-vector) |
-| `GPUConstant` | One table-wide fixed-width logical column value. | [GPUConstant](/docs/api-reference/gpgpu/gpu-constant) |
+| `GPUData` | One GPU buffer plus row/stride metadata and buffer ownership. | [GPUData](/docs/api-reference/graph/gpu-data) |
+| `GPUVector` | One logical column over ordered `GPUData[]` chunks. | [GPUVector](/docs/api-reference/graph/gpu-vector) |
+| `GPUConstant` | One table-wide fixed-width logical column value. | [GPUConstant](/docs/api-reference/graph/gpu-constant) |
 | `GPURecordBatch` | One immutable preserved batch with batch-local data chunks and layout metadata. | [GPURecordBatch](/docs/api-reference/experimental/gpu-tables/gpu-record-batch) |
 | `GPUTable` | Table-level owner that preserves batches, exposes aggregate vectors, and controls packing/detach/destruction. | [GPUTable](/docs/api-reference/experimental/gpu-tables/gpu-table) |
 | `GPUSchema` | Selected-column metadata with `GPUVectorFormat` fields. | [GPUSchema](/docs/api-reference/experimental/gpu-tables/gpu-schema) |
@@ -193,62 +195,11 @@ indexed tables until packing can rebase those local indices correctly.
 
 ### `TableTransform`
 
-`TableTransform` is the WebGL transform-feedback counterpart. It consumes a
-generic `GPUTable`, merges the table attribute layouts into the underlying
-`BufferTransform`, accepts already-created `GPUVector` inputs, and can run one
-preserved GPU batch at a time. Use `makeGPUTableFromArrowTable()` before construction
-when the source data starts as an Arrow table:
-
-```ts
-const transform = new TableTransform(device, {
-  vs,
-  varyings,
-  shaderLayout,
-  table: makeGPUTableFromArrowTable(device, arrowTable, {shaderLayout}),
-  tableCount: 'vertex'
-});
-
-transform.dispatchBatches({
-  outputBuffers: (batch, batchIndex) => makeOutputBuffers(batch, batchIndex)
-});
-```
-
-For a compute-like update path, pass `inputVectors` plus
-`copyOutputToInputVectors`. `outputs` is inferred from the copy map when it is
-omitted:
-
-```ts
-const transform = new TableTransform(device, {
-  vs,
-  shaderLayout,
-  inputVectors: {
-    particlePositions,
-    particleVelocities
-  },
-  copyOutputToInputVectors: {
-    nextParticlePositions: 'particlePositions',
-    nextParticleVelocities: 'particleVelocities'
-  }
-});
-```
-
-Transform feedback writes a dense output stream, so automatic copy-back targets
-tightly packed, directly bindable GPUVectors. It can not scatter-copy into
-padded or interleaved rows.
-
-Use `TableTransform` only for attribute-backed WebGL transform feedback. It is
-not a storage-buffer compute abstraction.
-
-Relevant public types:
-
-| Type | Meaning |
-| --- | --- |
-| `TableTransformProps` | Construction props, including `table`, `inputVectors`, `copyOutputToInputVectors`, and `tableCount`. |
-| `TableTransformBatchOptions` | `dispatchBatches()` options, including fixed or per-batch `outputBuffers`. |
+[TableTransform](/docs/api-reference/engine/tables/table-transform) is the WebGL transform-feedback adapter in `@luma.gl/engine/tables`. It consumes graph tables and primitive GPU vectors without changing their ownership or batch structure. Import it from engine; graph does not re-export it.
 
 ### `GPUTableComputation`
 
-`GPUTableComputation` is the WebGPU compute helper for table vectors exposed as
+`GPUTableComputation` delegates to Kernel and accepts assembled WGSL plus explicit resource bindings. Shader assembly and uniform-buffer ownership belong to the caller. It is the WebGPU compute helper for table vectors exposed as
 storage bindings. Supply `GPUVector` objects by binding name:
 
 ```ts
@@ -264,7 +215,9 @@ const computation = new GPUTableComputation(device, {
 
 Direct single-buffer vectors bind once. Multi-batch aggregate vectors use
 `dispatchBatches(computePass, batch => workgroupCount)` so each batch is rebound
-with the correct storage-buffer range before dispatch.
+with the correct storage-buffer range before dispatch. Batches with zero rows are
+skipped, because WebGPU rejects zero-size storage bindings. Their output chunks stay
+in place, so batch boundaries are preserved.
 
 Relevant public types:
 
@@ -297,9 +250,9 @@ for modes, options, and output shapes.
 - [GPU Table Structure](/docs/api-reference/experimental/gpu-tables/gpu-table-structure)
 - [GPUTable](/docs/api-reference/experimental/gpu-tables/gpu-table)
 - [GPURecordBatch](/docs/api-reference/experimental/gpu-tables/gpu-record-batch)
-- [GPUVector](/docs/api-reference/gpgpu/gpu-vector)
-- [GPUData](/docs/api-reference/gpgpu/gpu-data)
+- [GPUVector](/docs/api-reference/graph/gpu-vector)
+- [GPUData](/docs/api-reference/graph/gpu-data)
 - [GPUSchema](/docs/api-reference/experimental/gpu-tables/gpu-schema)
 - [GPUInputSchema](/docs/api-reference/experimental/gpu-tables/gpu-input-schema)
-- [GPUVectorFormat](/docs/api-reference/gpgpu/gpu-vector-format)
+- [GPUVectorFormat](/docs/api-reference/graph/gpu-vector-format)
 - [GPUTableBufferPlanner](/docs/api-reference/experimental/gpu-tables/gpu-table-buffer-planner)

@@ -1,6 +1,6 @@
 {
   "name": "luma.gl-examples-deck-gpu-culled-trace",
-  "version": "10.0.0-alpha.2",
+  "version": "10.0.0-rc.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,14 +10,11 @@
   },
   "dependencies": {
     "@deck.gl-community/arrow-layers": "workspace:*",
-    "@deck.gl/core": "patch:@deck.gl/core@npm%3A9.4.0#~/.yarn/patches/@deck.gl-core-npm-9.4.0-707f3fb147.patch",
-    "@luma.gl/arrow": "10.0.0-alpha.2",
-    "@luma.gl/core": "10.0.0-alpha.2",
-    "@luma.gl/engine": "10.0.0-alpha.2",
-    "@luma.gl/experimental": "10.0.0-alpha.2",
-    "@luma.gl/shadertools": "10.0.0-alpha.2",
-    "@luma.gl/text": "10.0.0-alpha.2",
-    "@luma.gl/webgpu": "10.0.0-alpha.2",
+    "@deck.gl/core": "10.0.0-alpha.2",
+    "@luma.gl/core": "10.0.0-rc.1",
+    "@luma.gl/engine": "10.0.0-rc.1",
+    "@luma.gl/graph": "10.0.0-rc.1",
+    "@luma.gl/shaders": "10.0.0-rc.1",
     "apache-arrow": "^17.0.0"
   },
   "devDependencies": {

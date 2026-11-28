@@ -1,18 +1,20 @@
-import {mkdir, writeFile} from 'node:fs/promises';
+import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {brotliCompressSync, constants, gzipSync} from 'node:zlib';
 
 import esbuild from 'esbuild';
+import typescript from 'typescript';
+import inlineWebGLConstants from '../dev-modules/ts-transform-inline-webgl-constants/index.cjs';
 
 import {BUNDLE_SIZE_FIXTURES} from '../test/size/bundle-size.config.mjs';
 
 const SOURCE_ENTRIES = {
   '@luma.gl/core': 'modules/core/src/index.ts',
-  '@luma.gl/webgl': 'modules/webgl/src/index.ts',
-  '@luma.gl/webgpu': 'modules/webgpu/src/index.ts'
+  '@luma.gl/core/webgl': 'modules/core/src/webgl/index.ts',
+  '@luma.gl/core/webgpu': 'modules/core/src/webgpu/index.ts'
 };
 
-const SOURCE_PACKAGE_PATTERN = /^@luma\.gl\/(core|webgl|webgpu)$/;
+const SOURCE_PACKAGE_PATTERN = /^@luma\.gl\/core(?:\/(?:webgl|webgpu))?$/;
 const BYTE_FORMATTER = new Intl.NumberFormat('en-US');
 
 const outputDirectory = parseOutputDirectory(process.argv.slice(2));
@@ -22,6 +24,46 @@ const sourceAliasesPlugin = {
     build.onResolve({filter: SOURCE_PACKAGE_PATTERN}, resolveArguments => ({
       path: resolve(SOURCE_ENTRIES[resolveArguments.path])
     }));
+  }
+};
+
+// Backend fixtures measure their own contribution; the combined fixtures add core
+// separately. Core is now reached through relative imports inside one package.
+const externalCorePlugin = {
+  name: 'external-portable-core',
+  setup(build) {
+    build.onResolve({filter: /^\./}, resolveArguments => {
+      const resolvedPath = resolve(resolveArguments.resolveDir, resolveArguments.path);
+      const coreEntry = resolve(SOURCE_ENTRIES['@luma.gl/core']);
+      if (resolvedPath === coreEntry || `${resolvedPath}.ts` === coreEntry) {
+        return {path: '@luma.gl/core', external: true};
+      }
+      return undefined;
+    });
+  }
+};
+
+const constantsSource = await readFile('modules/core/src/webgl-constants/webgl-constants.ts', 'utf8');
+const {code: constantsModule} = await esbuild.transform(constantsSource, {loader: 'ts', format: 'esm'});
+const {GL} = await import(`data:text/javascript;base64,${Buffer.from(constantsModule).toString('base64')}`);
+const inlineConstants = inlineWebGLConstants(undefined, {constants: GL}, {ts: typescript});
+const printer = typescript.createPrinter();
+
+/** Applies the same WebGL constant transform used by the package build before esbuild bundles sources. */
+const inlineWebGLConstantsPlugin = {
+  name: 'inline-webgl-constants',
+  setup(build) {
+    build.onLoad({filter: /[/\\]modules[/\\]core[/\\]src[/\\].*\.ts$/}, async ({path}) => {
+      const source = await readFile(path, 'utf8');
+      if (!/\b(?:GL|gl)\s*[.[]/.test(source)) return undefined;
+      const sourceFile = typescript.createSourceFile(path, source, typescript.ScriptTarget.Latest, true);
+      const result = typescript.transform(sourceFile, [inlineConstants]);
+      try {
+        return {contents: printer.printFile(result.transformed[0]), loader: 'ts'};
+      } finally {
+        result.dispose();
+      }
+    });
   }
 };
 
@@ -43,7 +85,7 @@ const markdownReport = formatMarkdownReport(results, failures);
 const jsonReport = `${JSON.stringify(
   {
     version: 1,
-    bundler: {name: 'esbuild', version: esbuild.version},
+    bundler: {name: 'esbuild', version: esbuild.version, webglConstantsInlined: true},
     results,
     failures
   },
@@ -74,7 +116,11 @@ async function measureFixture(fixture) {
     logLevel: 'silent',
     minify: true,
     platform: 'browser',
-    plugins: fixture.sourceAliases ? [sourceAliasesPlugin] : [],
+    plugins: [
+      inlineWebGLConstantsPlugin,
+      ...(fixture.sourceAliases ? [sourceAliasesPlugin] : []),
+      ...(fixture.external.includes('@luma.gl/core') ? [externalCorePlugin] : [])
+    ],
     target: ['chrome110', 'firefox110', 'safari15'],
     treeShaking: true,
     write: false
@@ -155,7 +201,7 @@ function formatMarkdownReport(results, failures) {
     );
   }
 
-  lines.push('', `Bundled with esbuild ${esbuild.version}; gzip level 9; Brotli quality 11.`, '');
+  lines.push('', `Bundled with esbuild ${esbuild.version} after WebGL constant inlining; gzip level 9; Brotli quality 11.`, '');
 
   if (failures.length > 0) {
     lines.push('## Budget failures', '');

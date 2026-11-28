@@ -5,7 +5,10 @@ import {DocumentationContract} from '@site/src/components/docs/foundation-docs';
 
 <EngineDocsTabs group="geometry" active="geometry" />
 
-`Geometry` is the CPU-side geometry container used by engine classes.
+`Geometry` is a compatibility adapter over the CPU-side container from `@math.gl/geometry/primitives`.
+New code can import `Geometry` directly from `@math.gl/geometry/primitives` and pass it to `Model`.
+The math.gl container stores source attributes without shader layout metadata; luma.gl creates
+shader layouts when uploading it.
 It stores typed-array attributes, optional indices, and a `bufferLayout`.
 When a layout is not supplied, `Geometry` creates a one-buffer-per-attribute layout automatically.
 Use `makeInterleavedGeometry()` to pack multiple CPU attributes into one vertex buffer while still
@@ -85,7 +88,7 @@ Optional index attribute.
 ### `attributes`
 
 Named CPU geometry attributes. `Geometry` preserves the keys supplied to the constructor. Built-in
-geometries and `@luma.gl/gltf` use glTF mesh attribute semantics such as `POSITION`, `NORMAL`, and
+geometries and `@luma.gl/engine/gltf` use glTF mesh attribute semantics such as `POSITION`, `NORMAL`, and
 `TEXCOORD_0`; glTF calls these mesh attribute semantics, while each semantic points to accessor data in
 `mesh.primitive.attributes`. See the official [glTF 2.0 specification](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html).
 

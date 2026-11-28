@@ -4,7 +4,7 @@ import {GltfDocsTabs} from '@site/src/components/docs/gltf-docs-tabs';
 
 <GltfDocsTabs active="animation" />
 
-`@luma.gl/gltf` interprets glTF animation channels and connects them to the format-independent
+`@luma.gl/engine/gltf` interprets glTF animation channels and connects them to the format-independent
 animation and deformation primitives in `@luma.gl/engine`. It does not introduce a separate
 animation mixer, interpolation implementation, or skinning shader.
 
@@ -12,8 +12,9 @@ animation mixer, interpolation implementation, or skinning shader.
 
 ```ts
 import {load} from '@loaders.gl/core';
-import {GLTFLoader, postProcessGLTF} from '@loaders.gl/gltf';
-import {createScenegraphsFromGLTF, parseGLTFAnimations} from '@luma.gl/gltf';
+import {GLTFLoader} from '@loaders.gl/scene/gltf';
+import {postProcessGLTF} from '@luma.gl/engine/gltf';
+import {createScenegraphsFromGLTF, parseGLTFAnimations} from '@luma.gl/engine/gltf';
 
 const asset = await load('/models/character.glb', GLTFLoader);
 const gltf = postProcessGLTF(asset);
@@ -30,6 +31,11 @@ channels are converted to shared `AnimationTrack`, `AnimationClip`, and `Animati
 by `GLTFAnimator`. `scenegraphs.animations` retains the parsed source channels;
 `scenegraphs.animator` owns their shared runtime actions; `scenegraphs.skins` owns reusable,
 automatically updated source skin palettes.
+
+`GLTFAnimator` is an import adapter over engine `ScenegraphAnimator`; playback,
+property updates and texture-transform math are shared with programmatic scenes.
+See [Scenegraph controllers](/docs/api-guide/engine/scene-controllers) for the runtime
+architecture, deformation paths and resource ownership.
 
 ## `GLTFAnimator`
 
@@ -210,24 +216,26 @@ matrix and strict extension diagnostics.
 
 Parsed geometry preserves the glTF `JOINTS_0` and `WEIGHTS_0` attributes. Authored normalized
 integer joint weights retain their intended normalized interpretation at the consumer boundary.
-The existing shared `skin` shader module in `@luma.gl/shadertools` applies joint palettes; its
+The existing shared `skin` shader module in `@luma.gl/shaders` applies joint palettes; its
 current uniform-array capacity is 64 joints.
 
-`createScenegraphsFromGLTF()` automatically builds a source-aware `GLTFSkinController`. Each
-binding maps one authored mesh node to its source skin, animated joints, optional inverse bind
+For native palette construction, ownership, and update order, see
+[Skins and skeletal deformation](/docs/api-guide/engine/scenegraph-skins).
+
+`createScenegraphsFromGLTF()` maps source skins into an engine `SkinController`. Each
+binding maps one resolved mesh node to its animated joints, optional inverse bind
 matrices, reusable mesh-local joint palette, and existing primitive models:
 
 ```ts
 for (const binding of scenegraphs.skins.bindings) {
   console.log({
-    sourceNode: binding.nodeIndex,
-    sourceSkin: binding.skinIndex,
+    node: binding.node.id,
     jointCount: binding.joints.length,
     palette: binding.jointMatrices
   });
 }
 
-const skinBinding = scenegraphs.skins.getBinding(2);
+const skinBinding = scenegraphs.skins.getBinding(scenegraphs.gltfNodeIndexToNodeMap.get(2));
 console.log(skinBinding?.models.length);
 ```
 
@@ -244,12 +252,12 @@ scenegraphs.skins.update();
 ```
 
 The shared
-[experimental SceneRenderer](/docs/api-reference/experimental/scene-renderer) consumes the
+[experimental SceneRenderer](/docs/api-reference/anari/scene-renderer) consumes the
 format-independent palette through its surface skin descriptor.
 
 The optional ANARI glTF integration also maps retained source skin bindings to the same generic
 joint-palette helper and updates its palettes after each animation frame. It remains an optional
-`@luma.gl/scene/gltf` adapter: the ANARI core does not own a loader, animation mixer, or skinning
+`@luma.gl/anari/gltf` adapter: the ANARI core does not own a loader, animation mixer, or skinning
 shader.
 
 ## Morph targets
@@ -264,4 +272,4 @@ tangent's handedness component. Shared interpolation and buffer updates are impl
 [engine morph-target utilities](/docs/api-reference/engine/animation/morph-targets).
 
 For retained JSON morph playback, see
-[ANARI animation and glTF integration](/docs/api-reference/scene/anari-animation).
+[ANARI animation and glTF integration](/docs/api-reference/anari/anari-animation).

@@ -3,7 +3,6 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {
-  type DeviceFeature,
   type ComputePipelineProps,
   type Shader,
   type Binding,
@@ -22,19 +21,20 @@ import {
 import {
   type ShaderModule,
   type ShaderPlugin,
-  type PlatformInfo,
   mergeShaderPluginModules,
   resolveShaderPlugins,
-  ShaderAssembler,
-  WGSLShaderAssembler
-} from '@luma.gl/shadertools';
-import {type TypedArray, isNumericArray} from '@math.gl/types';
+  ShaderAssembler
+} from '@luma.gl/shaders';
+import {WGSLShaderAssembler} from '@luma.gl/shaders/wgsl';
+import type {TypedArray} from '@math.gl/core/types';
+import {isUniformValue} from '../model/split-uniforms-and-bindings';
 import {ShaderInputs} from '../shader-inputs';
 import {
   mergeShaderModules,
   mergeShaderModuleBindingsIntoLayout,
   shaderModuleHasUniforms
 } from '../utils/shader-module-utils';
+import {getPlatformInfo} from '../utils/get-platform-info';
 import {uid} from '../utils/uid';
 // import {getDebugTableForShaderLayout} from '../debug/debug-shader-layout';
 
@@ -43,10 +43,12 @@ const LOG_DRAW_TIMEOUT = 10000;
 
 export type ComputationProps = Omit<ComputePipelineProps, 'shader'> & {
   source?: string;
+  /** Input language compiled by the application-registered shader assembler transpiler. */
+  sourceLanguage?: string;
 
-  /** Shadertools shader modules added to shader code. */
+  /** Shader modules added to shader code. */
   modules?: ShaderModule[];
-  /** Shadertools boolean or numeric preprocessor defines that configure shader code. */
+  /** Shader boolean or numeric preprocessor defines that configure shader code. */
   defines?: Record<string, boolean | number>;
   /** Reusable shader assembly plugins resolved for WGSL compute assembly. */
   plugins?: ShaderPlugin[];
@@ -73,7 +75,7 @@ export type ComputationProps = Omit<ComputePipelineProps, 'shader'> & {
  * A model
  * - automatically reuses pipelines (programs) when possible
  * - automatically rebuilds pipelines if necessary to accommodate changed settings
- * shadertools integration
+ * shaders integration
  * - accepts modules and performs shader transpilation
  */
 export class Computation {
@@ -114,6 +116,7 @@ export class Computation {
     userData: {},
 
     source: '',
+    sourceLanguage: undefined!,
     modules: [],
     defines: {},
     plugins: [],
@@ -123,7 +126,7 @@ export class Computation {
 
     pipelineFactory: undefined!,
     shaderFactory: undefined!,
-    shaderAssembler: ShaderAssembler.getDefaultShaderAssembler('wgsl'),
+    shaderAssembler: undefined!,
 
     debugShaders: undefined!
   };
@@ -134,7 +137,7 @@ export class Computation {
   readonly pipelineFactory: PipelineFactory;
   readonly shaderFactory: ShaderFactory;
 
-  userData: {[key: string]: any} = {};
+  userData: {[key: string]: unknown} = {};
 
   /** Bindings (textures, samplers, uniform buffers) */
   bindings: Record<string, Binding> = {};
@@ -166,7 +169,14 @@ export class Computation {
       throw new Error('Computation is only supported in WebGPU');
     }
 
-    this.props = {...Computation.defaultProps, ...props};
+    this.props = {
+      ...Computation.defaultProps,
+      ...props,
+      shaderAssembler:
+        props.shaderAssembler ??
+        Computation.defaultProps.shaderAssembler ??
+        new WGSLShaderAssembler()
+    };
     props = this.props;
     this.id = props.id || uid('model');
     this.device = device;
@@ -175,11 +185,16 @@ export class Computation {
 
     const platformInfo = getPlatformInfo(device);
     const resolvedPlugins = resolveShaderPlugins(this.props.plugins, platformInfo.shaderLanguage);
+    if (resolvedPlugins.injectionTargets.length > 0) {
+      throw new Error('Computation does not support ShaderPlugin render hooks');
+    }
     if (
       Object.keys(resolvedPlugins.vertexInputs).length > 0 ||
-      Object.keys(resolvedPlugins.varyings).length > 0
+      Object.keys(resolvedPlugins.interStageVariables).length > 0
     ) {
-      throw new Error('Computation does not support ShaderPlugin vertex inputs or varyings');
+      throw new Error(
+        'Computation does not support ShaderPlugin vertex inputs or interStageVariables'
+      );
     }
 
     // Setup shader module inputs
@@ -212,17 +227,21 @@ export class Computation {
     const {
       source,
       getUniforms,
+      entryPoints = {},
       shaderLayout: assembledShaderLayout
     } = shaderAssembler.assembleWGSLShader({
       platformInfo,
       ...this.props,
       modules,
       defines,
+      shaderStage: 'compute',
+      computeEntryPoint: this.props.entryPoint,
       scanVertexAttributes: false,
       pluginInjections: resolvedPlugins.injections
     });
 
     this.source = source;
+    this.props.entryPoint = entryPoints.compute || this.props.entryPoint;
     // @ts-ignore
     this._getModuleUniforms = getUniforms;
     const inferredShaderLayout =
@@ -348,9 +367,7 @@ export class Computation {
     // TODO better way to extract bindings
     const keys = Object.keys(uniforms).filter(k => {
       const uniform = uniforms[k];
-      return (
-        !isNumericArray(uniform) && typeof uniform !== 'number' && typeof uniform !== 'boolean'
-      );
+      return !isUniformValue(uniform);
     });
     const bindings: Record<string, Binding> = {};
     for (const k of keys) {
@@ -471,17 +488,4 @@ export class Computation {
       attribute instanceof Buffer ? new TypedArrayConstructor(attribute.debugData) : attribute;
     return typedArray.toString();
   }
-}
-
-/** Create a shadertools platform info from the Device */
-export function getPlatformInfo(device: Device): PlatformInfo {
-  return {
-    type: device.type,
-    shaderLanguage: device.info.shadingLanguage,
-    shaderLanguageVersion: device.info.shadingLanguageVersion as 100 | 300,
-    gpu: device.info.gpu,
-    limits: device.limits as unknown as Record<string, number | undefined>,
-    // HACK - we pretend that the DeviceFeatures is a Set, it has a similar API
-    features: device.features as unknown as Set<DeviceFeature>
-  };
 }

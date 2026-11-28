@@ -5,15 +5,12 @@
 import * as React from 'react';
 
 import {load, registerLoaders, selectLoader, fetchFile, type LoaderOptions} from '@loaders.gl/core';
-import {
-  BASIS_EXTERNAL_LIBRARIES,
-  BasisLoader,
-  CRUNCH_EXTERNAL_LIBRARIES,
-  CompressedTextureLoader,
-  CrunchWorkerLoader
-} from '@loaders.gl/textures';
-import type {GPUTextureFormat} from '@loaders.gl/schema';
-import {ImageLoader, type ImageType} from '@loaders.gl/images';
+import {BasisLoader} from '@loaders.gl/images/basis/bundled';
+import {CrunchLoader} from '@loaders.gl/images/crunch/bundled';
+import {CompressedTextureLoader} from '@loaders.gl/images/texture/bundled';
+import type {GPUTextureFormat} from '@loaders.gl/core/schema';
+import {ImageLoader} from '@loaders.gl/images/image/bundled';
+import type {ImageType} from '@loaders.gl/images/api';
 
 import {
   type Device,
@@ -22,29 +19,43 @@ import {
   type TextureFormat,
   textureFormatDecoder
 } from '@luma.gl/core';
-import {DynamicTexture, Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine';
+import {DynamicTexture} from '@luma.gl/core/dynamic';
 import {type TextureSource} from '../textures-data';
 
 const TEXTURES_BASE_URL =
-  'https://raw.githubusercontent.com/visgl/loaders.gl/master/modules/textures/test/data/';
+  'https://raw.githubusercontent.com/visgl/loaders.gl/v5.0.0-beta.2/modules/images/test/textures/data/';
 const BASIS_TRANSCODER_JS_URL = new URL(
-  '../../../../node_modules/@loaders.gl/textures/dist/libs/basis_transcoder.js',
+  '../../../../node_modules/@loaders.gl/images/dist/libs/basis_transcoder.js',
   import.meta.url
 ).href;
 const BASIS_TRANSCODER_WASM_URL = new URL(
-  '../../../../node_modules/@loaders.gl/textures/dist/libs/basis_transcoder.wasm',
+  '../../../../node_modules/@loaders.gl/images/dist/libs/basis_transcoder.wasm',
   import.meta.url
 ).href;
 const BASIS_ENCODER_JS_URL = new URL(
-  '../../../../node_modules/@loaders.gl/textures/dist/libs/basis_encoder.js',
+  '../../../../node_modules/@loaders.gl/images/dist/libs/basis_encoder.js',
   import.meta.url
 ).href;
 const BASIS_ENCODER_WASM_URL = new URL(
-  '../../../../node_modules/@loaders.gl/textures/dist/libs/basis_encoder.wasm',
+  '../../../../node_modules/@loaders.gl/images/dist/libs/basis_encoder.wasm',
   import.meta.url
 ).href;
 const CRUNCH_JS_URL = new URL(
-  '../../../../node_modules/@loaders.gl/textures/dist/libs/crunch.js',
+  '../../../../node_modules/@loaders.gl/images/dist/libs/crunch.js',
+  import.meta.url
+).href;
+
+const BASIS_TRANSCODER_MODULE_URL = new URL(
+  '../../../../node_modules/@loaders.gl/images/dist/libs/basis_transcoder.mjs',
+  import.meta.url
+).href;
+const BASIS_ENCODER_MODULE_URL = new URL(
+  '../../../../node_modules/@loaders.gl/images/dist/libs/basis_encoder.mjs',
+  import.meta.url
+).href;
+const CRUNCH_MODULE_URL = new URL(
+  '../../../../node_modules/@loaders.gl/images/dist/libs/crunch.mjs',
   import.meta.url
 ).href;
 
@@ -263,11 +274,14 @@ export class CompressedTexture extends React.PureComponent<
   getLoadOptions(device: Device): TextureLoaderOptions {
     return {
       modules: {
-        [BASIS_EXTERNAL_LIBRARIES.TRANSCODER]: BASIS_TRANSCODER_JS_URL,
-        [BASIS_EXTERNAL_LIBRARIES.TRANSCODER_WASM]: BASIS_TRANSCODER_WASM_URL,
-        [BASIS_EXTERNAL_LIBRARIES.ENCODER]: BASIS_ENCODER_JS_URL,
-        [BASIS_EXTERNAL_LIBRARIES.ENCODER_WASM]: BASIS_ENCODER_WASM_URL,
-        [CRUNCH_EXTERNAL_LIBRARIES.DECODER]: CRUNCH_JS_URL
+        'basis_transcoder.mjs': BASIS_TRANSCODER_MODULE_URL,
+        'basis_encoder.mjs': BASIS_ENCODER_MODULE_URL,
+        'crunch.mjs': CRUNCH_MODULE_URL,
+        'basis_transcoder.js': BASIS_TRANSCODER_JS_URL,
+        'basis_transcoder.wasm': BASIS_TRANSCODER_WASM_URL,
+        'basis_encoder.js': BASIS_ENCODER_JS_URL,
+        'basis_encoder.wasm': BASIS_ENCODER_WASM_URL,
+        'crunch.js': CRUNCH_JS_URL
       },
       supportedTextureFormats: getSupportedGPUTextureFormatFamilies(device),
       basis: {
@@ -317,7 +331,7 @@ export class CompressedTexture extends React.PureComponent<
 
       const loader = usesBasisLoader
         ? BasisLoader
-        : await selectLoader(src, [CompressedTextureLoader, CrunchWorkerLoader, ImageLoader]);
+        : await selectLoader(src, [CompressedTextureLoader, CrunchLoader, ImageLoader]);
       if (!loader) {
         throw new Error(`No texture loader found for ${src}`);
       }

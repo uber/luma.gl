@@ -16,6 +16,26 @@ const config = {
   },
 
   aliases: {
+    '@luma.gl/graph/gpu-simple-graph-cpu': join(packageRoot, 'modules/graph/src/gpu-simple-graph/operations/cpu'),
+    '@luma.gl/graph/gpu-simple-graph-webgl': join(packageRoot, 'modules/graph/src/gpu-simple-graph/operations/webgl'),
+    '@luma.gl/graph/gpu-simple-graph-webgpu': join(packageRoot, 'modules/graph/src/gpu-simple-graph/operations/webgpu'),
+
+    '@luma.gl/graph/_internal/arrow': join(packageRoot, 'modules/graph/src/arrow/internal.ts'),
+    '@luma.gl/graph/arrow': join(packageRoot, 'modules/graph/src/arrow/index.ts'),
+    '@luma.gl/engine/arrow': join(packageRoot, 'modules/engine/src/arrow/index.ts'),
+    '@luma.gl/core/test-utils': join(packageRoot, 'modules/core/src/test-utils'),
+
+    '@luma.gl/engine/effects': join(packageRoot, 'modules/engine/src/effects'),
+    '@luma.gl/engine/text-fonts': join(packageRoot, 'modules/engine/src/text/fonts'),
+    '@luma.gl/engine/text-3d': join(packageRoot, 'modules/engine/src/text/text-3d'),
+    '@luma.gl/engine/text-experimental': join(packageRoot, 'modules/engine/src/text/experimental.ts'),
+    '@luma.gl/engine/text': join(packageRoot, 'modules/engine/src/text'),
+    '@luma.gl/engine/gltf-physics': join(packageRoot, 'modules/engine/src/gltf/physics'),
+    '@luma.gl/engine/gltf': join(packageRoot, 'modules/engine/src/gltf'),
+    '@luma.gl/engine/splats': join(packageRoot, 'modules/engine/src/splats'),
+    // Match the graph export map instead of appending _internal to the package directory.
+    '@luma.gl/graph/_internal': join(packageRoot, 'modules/graph/src/execution'),
+
     // DEV MODULES
     'dev-modules': devModules,
 
@@ -35,24 +55,42 @@ const config = {
       examples: {
         animation: '/examples/api/animation',
         'algebraic-varieties': '/examples/showcase/algebraic-varieties',
-        scenes: '/examples/showcase/scene',
+        scenes: '/examples/anari/scenes',
         'arrow-points': '/examples/arrow/arrow-points',
         'arrow-filtering': '/examples/arrow/arrow-filtering',
         cubemap: '/examples/api/cubemap',
         fp64: '/examples/experimental/fp64',
+        three: '/examples/experimental/three',
+        'pool': '/examples/experimental/gpu-pool',
+        'rigid-body-lab': '/examples/experimental/gpu-rigid-body-world',
+        'wrecking-ball': '/examples/experimental/gpu-rigid-body-world/wrecking-ball.html',
+        'vector-observatory': '/examples/experimental/vector-observatory',
+        'physics-batch': '/examples/experimental/physics-batch',
+        'physics-stress': '/examples/experimental/physics-stress',
+        'sphere-world': '/examples/experimental/gpu-sphere-world',
         'webxr-kaleidoscope': '/examples/experimental/webxr-kaleidoscope',
         'external-context': '/examples/integrations/external-context',
         'arrow-text-2d': '/examples/arrow/arrow-text-2d',
         'arrow-text-3d': '/examples/arrow/arrow-text-3d',
         'gaussian-splats': '/examples/showcase/gaussian-splats',
-        gltf: '/examples/showcase/gltf',
+        gltf: '/examples/gltf/asset-studio',
+        'gltf-interactivity': '/examples/deck/gltf-interactivity',
+        'gltf-physics': '/examples/gltf/physics',
+        'authored-scene-stress': '/examples/gltf/authored-scene-stress',
         'hello-cube': '/examples/tutorials/hello-cube',
         'hello-instancing': '/examples/tutorials/hello-instancing',
         'hello-triangle-geometry': '/examples/tutorials/hello-triangle-geometry',
+        'gltf-audio': '/examples/showcase/gltf-audio',
+        'gltf-audio-environment': '/examples/showcase/gltf-audio-environment',
+        'gltf-audio-graph': '/examples/showcase/gltf-audio-graph',
         'hello-gltf': '/examples/tutorials/hello-gltf',
         'hello-triangle': '/examples/tutorials/hello-triangle',
         globe: '/examples/showcase/globe',
         instancing: '/examples/showcase/instancing',
+        'pbr-shadows': '/examples/api/pbr-shadows',
+        'lightmap-baking': '/examples/api/lightmap-baking',
+        'baked-cornell-box': '/examples/api/baked-cornell-box',
+        'prefiltered-environment': '/examples/api/prefiltered-environment',
         'render-bundles': '/examples/api/render-bundles',
         'instanced-cubes': '/examples/tutorials/instanced-cubes',
         lighting: '/examples/tutorials/lighting',
@@ -63,8 +101,10 @@ const config = {
         'vector-field-lab': '/examples/showcase/vector-field-lab',
         'quantum-state-studio': '/examples/showcase/quantum-state-studio',
         'react-strict-mode': '/examples/integrations/react-strict-mode',
-        'shader-hooks': '/examples/tutorials/shader-hooks',
+        'shader-injection': '/examples/tutorials/shader-injection',
         'shader-modules': '/examples/tutorials/shader-modules',
+        'slang-shaders': '/examples/tutorials/slang-shaders',
+        'slang-particles': '/examples/tutorials/slang-particles',
         'texture-3d': '/examples/api/texture-3d',
         'texture-tester': '/examples/api/texture-tester',
         'video-texture': '/examples/api/video-texture',
@@ -87,9 +127,9 @@ const config = {
 
   entry: {
     size: 'test/size/import-nothing.js',
-    'modules/webgl/test/context/create-context.spec.ts':
-      'modules/webgl/test/context/create-browser-context.spec.ts',
-    'modules/webgl/test/context/create-context.spec.ts-browser': 'test/index.html'
+    'modules/core/test/webgl/context/create-context.spec.ts':
+      'modules/core/test/webgl/context/create-browser-context.spec.ts',
+    'modules/core/test/webgl/context/create-context.spec.ts-browser': 'test/index.html'
   }
 };
 

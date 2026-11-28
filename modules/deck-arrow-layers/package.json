@@ -1,6 +1,6 @@
 {
   "name": "@deck.gl-community/arrow-layers",
-  "version": "10.0.0-alpha.2",
+  "version": "10.0.0-rc.1",
   "private": true,
   "description": "deck.gl layers backed by Apache Arrow and luma.gl GPU vectors",
   "license": "MIT",
@@ -22,18 +22,18 @@
   "files": [
     "src",
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE",
+    "THIRD-PARTY-NOTICES.md"
   ],
   "sideEffects": false,
   "dependencies": {
-    "@deck.gl-community/gpu-layers": "10.0.0-alpha.2",
-    "@deck.gl/core": "patch:@deck.gl/core@npm%3A9.4.0#~/.yarn/patches/@deck.gl-core-npm-9.4.0-707f3fb147.patch",
-    "@luma.gl/arrow": "10.0.0-alpha.2",
-    "@luma.gl/core": "10.0.0-alpha.2",
-    "@luma.gl/engine": "10.0.0-alpha.2",
-    "@luma.gl/experimental": "10.0.0-alpha.2",
-    "@luma.gl/gpgpu": "10.0.0-alpha.2",
-    "@luma.gl/shadertools": "10.0.0-alpha.2",
+    "@deck.gl-community/gpu-layers": "10.0.0-rc.1",
+    "@deck.gl/core": "10.0.0-alpha.2",
+    "@luma.gl/core": "10.0.0-rc.1",
+    "@luma.gl/engine": "10.0.0-rc.1",
+    "@luma.gl/graph": "10.0.0-rc.1",
+    "@luma.gl/shaders": "10.0.0-rc.1",
     "apache-arrow": "^17.0.0"
   }
 }

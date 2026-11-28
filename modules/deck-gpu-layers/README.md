@@ -2,44 +2,96 @@
 
 Reusable deck.gl layers for geographic rendering that consume caller-owned GPU buffers.
 
-## Water surfaces
+## Materialized Cartesian points
 
-`WaterSurfaceLayer` shades flat, triangulated water polygons on WebGPU and WebGL2 using the shared
-`@luma.gl/shadertools` water material. Supply packed `float32x3` positions in local east/north/up
-meters, `vertexCount`, and Deck's `coordinateOrigin`. The layer borrows the position buffer and owns
-only its render model; the application must release the buffer after removing/finalizing the layer.
+Use `GPUMaterializedPointLayer` to draw borrowed local `float32x2` positions and a
+row-aligned `uint32` validity mask. A `GPUH3ProjectedPointSource` can produce those vectors
+directly from resident split-uint64 H3 IDs. The source keeps the projected buffers across
+updates. The layer reuses them for color rendering and picking.
 
 ```ts
-const water = new WaterSurfaceLayer({
-  id: 'river',
-  style: 'river',
-  positions,
-  vertexCount,
-  coordinateOrigin: [-74.006, 40.7128, 0],
-  data: [{name: 'River'}],
-  pickable: true,
-  time: () => elapsedSeconds,
-  material: {normalStrength: 0.55, coordinateScale: [0.22, 0.22]}
+import {GPUH3ProjectedPointSource, GPUMaterializedPointLayer} from '@deck.gl-community/gpu-layers';
+
+const source = new GPUH3ProjectedPointSource(device, {
+  cells, // GPUVector<'uint32x2'> with little-endian H3 IDs
+  transform // ProjectionRenderTransform prepared for longitude/latitude input
+});
+source.updateChunks(); // Initial projection in source chunk order.
+
+const layer = new GPUMaterializedPointLayer({
+  id: 'h3-centers',
+  positions: source.positions,
+  validity: source.validity,
+  transform: source.transform,
+  getSourcePosition, // Optional CPU lookup for the picked row, for example from its H3 ID.
+  pickable: true
+});
+
+// After a GPU producer updates the resident H3 buffer for chunk 1:
+source.updateChunks([1]);
+deck.redraw('H3 chunk updated');
+```
+
+Submit producer writes on the same device before calling `updateChunks`. Only the listed
+nonempty chunks run H3 decoding and projection. Camera changes within the same frame and
+picks need no source update. A pick returns global row and physical chunk identity. Supplying
+both `transform` and `getSourcePosition` adds CPU projection metadata for the selected row.
+
+The H3 source snapshots topology and the render frame. Create a replacement source when either
+changes. Its inputs remain caller-owned. Detach the layer and let queued work finish before
+destroying the source. The layer owns its draw model and leaves the position and validity
+vectors with their owner. Pairing is opt-in via `groupChunks: true` and requires at least nine
+storage bindings. A one-chunk update always uses a single projection dispatch.
+
+## Materialized H3 points on a map
+
+Use `GPUH3MapPointSource` with `GPUMaterializedMapPointLayer` in a Deck `MapView`:
+
+```ts
+import {GPUH3MapPointSource, GPUMaterializedMapPointLayer} from '@deck.gl-community/gpu-layers';
+
+const source = new GPUH3MapPointSource(device, {
+  cells, // resident little-endian H3 IDs in GPUVector<'uint32x2'>
+  bounds: [-122.42, 37.78, -122.38, 37.82]
+});
+source.updateChunks();
+
+const layer = new GPUMaterializedMapPointLayer({
+  id: 'h3-map-centers',
+  source,
+  getSourcePosition, // Optional longitude/latitude lookup for the picked row.
+  pickable: true
 });
 ```
 
-Import `WaterSurfaceLayer` from `@deck.gl-community/gpu-layers`. All triangles form one pickable
-surface (`index: 0`). Supply separate layers for independently selectable surfaces. `time` accepts
-seconds or a callback; the caller schedules frames, for example with Deck's `_animate` option, and
-disables animation when paused. Material defaults use opaque water and planar UV coordinates in
-local meters, so ripple wavelength is independent of the polygon's triangulation.
-`style: 'river'` selects the separate layered-ripple material; `'classic'` retains the original
-material and remains the default. The River material includes a directional sky fallback using
-a horizon tint derived from `material.fresnelColor` and `material.skyZenithColor` above it, in linear RGB.
-`material.skyUpDirection` defaults to `[0, 0, 1]`, appropriate for this local map layer. These
-parameters use the same coordinate frame as the material normal. The sky approximation adds no
-textures or capture passes and remains available when screen-space reflections are disabled.
+Supply an ordered longitude/latitude region within one Web Mercator world. H3 centers outside
+the region are masked. A region spanning the antimeridian needs separate sources. The source
+projects to EPSG:3857 and stores offsets from the region midpoint in Deck common units. Deck
+applies its viewport rebasing during drawing and picking, so zoom, bearing, and pan reuse the
+buffers. The map layer draws points at ground level in a Web Mercator viewport. The H3 producer
+uses float32 longitude/latitude centers, which limit high-zoom positional precision.
 
-The prototype assumes a flat local surface with a +Z normal and fixed ambient/directional lighting.
-It provides animated normal shading, not geometry displacement, terrain draping, scene reflections,
-or general LayerExtension support. See `examples/deck/city-scene` for a complete application.
+Pick information includes global row and physical chunk identity. Deck's `coordinate` is the
+picked geographic screen location. If supplied, `getSourcePosition` adds reference longitude/latitude,
+EPSG:3857 coordinates and the origin-relative common position for the selected row. The source
+uses the same explicit dirty-chunk updates and ownership rules as materialized Cartesian points.
+Pairing requires an explicit `groupChunks: true` on the source.
 
-## Spatial points
+## Inline CRS-projected points
+
+`GPUProjectedPointLayer` renders raw binary64 coordinate pairs (`GPUVector<'uint32x4'>`) through a
+prepared `ProjectionRenderTransform`, with an aligned `GPUVector<'uint32'>` validity mask. It borrows
+vertex buffers and preserves their physical chunks. Projection and origin subtraction use the shared
+platform-selected double-single implementation before narrowing local render coordinates to float32.
+
+Use a non-geospatial Cartesian viewport such as `OrthographicView`, with explicit destination origin,
+axis order and signed unit scales. Map/globe viewports, model matrices, extra coordinate origins and
+altitude transforms are intentionally unsupported. The caller's `getSourcePosition(rowIndex)` CPU
+mirror provides exact retained-transform picking metadata without reading the input buffers back.
+
+See [GPU Project](https://luma.gl/docs/api-reference/experimental/gpu-project#inline-cartesian-rendering-and-cpu-picking)
+for the frame, validity, invalidation and ownership contracts. This is interoperability coverage,
+not a native projection optimization or a claim of GPU speedup.
 
 ## GPUVector layer core
 
@@ -83,21 +135,21 @@ features into these GPU cores. The same rule applies to future classic JavaScrip
 binary compatibility: each input family converts or borrows GPUVectors and delegates to the same
 renderer.
 
-`LuSpatialPointLayer` binds caller-owned position and point-ID buffers directly and replays a
+`GPUSpatialPointLayer` binds caller-owned position and point-ID buffers directly and replays a
 caller-owned `DrawCommandBuffer`. The layer owns only its render model and style-uniform buffer;
 query results, indirect commands, and source positions remain owned by the application.
 
 The command buffer must use the non-indexed `draw` layout. Its selected record keeps
 `vertexCount: 6` and `firstVertex: 0`; GPU queries normally update only `instanceCount`.
 
-The root layer entry point deliberately does not import Arrow, GeoArrow, or the luSpatial query
+The root layer entry point deliberately does not import Arrow, GeoArrow, or the GPU Spatial query
 algorithms. Applications can produce the fixed-width buffers with any ingestion and query pipeline;
 the optional query entry point described below supplies one reusable geographic workflow.
 
 ```ts
-import {LuSpatialPointLayer} from '@deck.gl-community/gpu-layers';
+import {GPUSpatialPointLayer} from '@deck.gl-community/gpu-layers';
 
-const layer = new LuSpatialPointLayer({
+const layer = new GPUSpatialPointLayer({
   id: 'selected-points',
   pickable: true,
   positions,
@@ -125,13 +177,13 @@ resident row indices and keep any global corpus-ID mapping in the application.
 The optional `@deck.gl-community/gpu-layers/query` subpath adds a WebGPU Deck effect that projects
 WGS84 longitude/latitude rows into local kilometres, builds a flat uniform-grid index once, and
 runs viewport-bounds plus local-radius queries before each draw. It keeps result IDs and clamped
-counts on the GPU; the two `outputs` objects can be passed directly to `LuSpatialPointLayer`.
+counts on the GPU; the two `outputs` objects can be passed directly to `GPUSpatialPointLayer`.
 
 ```ts
-import {LuSpatialPointLayer} from '@deck.gl-community/gpu-layers';
-import {LuSpatialGeographicPointQueryEffect} from '@deck.gl-community/gpu-layers/query';
+import {GPUSpatialPointLayer} from '@deck.gl-community/gpu-layers';
+import {GPUSpatialGeographicPointQueryEffect} from '@deck.gl-community/gpu-layers/query';
 
-const queryEffect = new LuSpatialGeographicPointQueryEffect(device, {
+const queryEffect = new GPUSpatialGeographicPointQueryEffect(device, {
   longitudeLatitudes,
   sourceBounds: [-74.1, 40.65, -73.84, 40.85],
   projectionOrigin: [-73.97, 40.75],
@@ -142,11 +194,11 @@ const queryEffect = new LuSpatialGeographicPointQueryEffect(device, {
   onStats: stats => updateInspector(stats.inspectorSnapshot)
 });
 
-const contextLayer = new LuSpatialPointLayer({
+const contextLayer = new GPUSpatialPointLayer({
   id: 'context-points',
   ...queryEffect.outputs.viewport
 });
-const selectionLayer = new LuSpatialPointLayer({
+const selectionLayer = new GPUSpatialPointLayer({
   id: 'selected-points',
   ...queryEffect.outputs.selection
 });
@@ -157,7 +209,7 @@ queryEffect.setSelection([-73.99, 40.75], 0.5);
 
 The caller supplies source bounds in WGS84 degrees and projected bounds in the same
 cuSpatial-compatible sinusoidal space selected by `projectionOrigin`. The effect compiles an
-adaptive luProj plan once and uses it for both resident rows and mutable selections. This keeps
+adaptive GPU Project plan once and uses it for both resident rows and mutable selections. This keeps
 ingestion and source metadata outside the package. Use
 `setSelection`, `setSelectionRadius`, and `getSelection` for the mutable radius query. Set
 `viewportId` when a Deck instance has multiple views; otherwise the first viewport is queried.
@@ -178,242 +230,68 @@ Tiled GPUVector and Arrow adapters are intentionally outside this layer core. Th
 with deck.gl's proposed shared tile layer so cache ownership, refinement, cancellation, and request
 deduplication remain common infrastructure rather than being reimplemented in this package.
 
-## FlowParticleLayer
+## Visual effects
 
-`FlowParticleLayer` draws `FlowParticleSimulation` state textures as depth-tested streaks.
-Pass `particles` from `simulation.step(...)`, `particleCount`, and the field `bounds`.
-When stepping in `onBeforeRender`, pass `particles: () => currentParticles` so the layer
-reads the current buffers and their time interval together at draw time. Deck prepares
-layer props before that callback; replacing a snapshot there would lag one frame.
-Use `COORDINATE_SYSTEM.METER_OFFSETS` with a coordinate origin for a local metre grid,
-or `COORDINATE_SYSTEM.LNGLAT` for geographic bounds. `widthPixels` is screen-space;
-`trailSeconds` extrapolates the latest motion vector rather than retaining a curved trail.
-Picking returns `{id}` with the stable row-major particle index. The simulation and both
-state textures remain caller-owned. Run the simulation before Deck renders, and finalize
-Deck before destroying the simulation. See the riverfront flow example for integration.
-## Architectural strokes
+The Deck visual effects and Wind Atlas are maintained in the [deck.gl-community examples gallery](https://visgl.github.io/deck.gl-community/examples).
 
-`SketchEdgeLayer` renders solid or pencil-like independent segments on WebGPU and WebGL2.
-The caller owns an interleaved float32 buffer with eight values per segment:
-`start.xyz, end.xyz, featureIndex, seed`. Use a stable seed for each geometric edge and a row
-index into `data` for picking. Local meter offsets are the default coordinate system.
+### Resident XY tables and paths
+
+Use `GPUTableMapPointSource` when a resident table already contains XY coordinates. The
+column holds two little-endian binary64 coordinates in each packed `uint32x4` row.
+An optional `uint32` input validity column masks invalid source rows. Supply bounds
+and a stable local origin in the source CRS, using its XY convention. Use one bounded,
+non-wrapping Web Mercator region per source.
 
 ```ts
-import {SketchEdgeLayer} from '@deck.gl-community/gpu-layers';
-
-const edges = new SketchEdgeLayer({
-  id: 'building-edges',
-  segments,
-  segmentCount,
-  coordinateOrigin: [-74.006, 40.7128, 0],
-  data: buildings,
-  pickable: true,
-  color: [35, 31, 29, 255],
-  style: {width: 2, jitter: 0.7, variation: 0.35, grain: 0.45, extension: 3, sketch: 1}
+const frame = {
+  from: 'EPSG:32610',
+  bounds: [551500, 4183500, 553000, 4184600] as const,
+  sourceOrigin: [552000, 4183900] as const,
+  tolerance: 0.05
+};
+const start = new GPUTableMapPointSource(device, {
+  ...frame, id: 'start', table, positions: 'startXY'
 });
-```
-
-Width, jitter, and endpoint extension use CSS pixels. Set `sketch: 0` for solid strokes on the
-same geometry. Draw opaque fill layers first to hide rear edges. The layer owns its model and
-quad buffer, and borrows `segments`; the application destroys that buffer after finalizing Deck.
-It does not extract mesh boundaries, join paths, or drape lines over terrain. The
-[Sketch buildings example](../../examples/deck/sketch-edges) demonstrates the controls, picking,
-and hidden-edge rendering. The underlying `sketchStroke` shader in `@luma.gl/shadertools`
-can also be used by non-Deck renderers.
-## Auxiliary scene buffers
-
-`SceneBufferEffect` captures participating layers into luma.gl `GBuffer` textures before Deck's
-normal display pass. This WebGPU adapter makes HDR scene color, sampleable opaque depth, encoded
-view normals/roughness, and an optional opaque selection mask available to subsequent effects. It does not
-replace Deck's display output or modify the picking pass.
-
-```ts
-import {SceneBufferEffect} from '@deck.gl-community/gpu-layers';
-
-const sceneBuffers = new SceneBufferEffect({
-  history: true,
-  selection: true,
-  getLayerOptions: layer => {
-    if (layer.id === 'buildings') {
-      return {mode: 'opaque', surfaceBuffer: true, selected: true};
-    }
-    if (layer.id === 'glass') return {mode: 'transparent'};
-    return null;
-  }
+const end = new GPUTableMapPointSource(device, {
+  ...frame, id: 'end', table, positions: 'endXY'
 });
-deck.setProps({effects: [sceneBuffers]});
+start.updateChunks();
+end.updateChunks();
 
-// Read after SceneBufferEffect.preRender, for example from another effect's postRender.
-const frame = sceneBuffers.getFrame('main');
-if (frame) {
-  const colorTexture = frame.buffer.colorTexture;
-  const depthTexture = frame.buffer.depthTexture;
-  const normalTexture = frame.buffer.normalRoughnessTexture;
-  const selectionTexture = frame.buffer.getExtraColorTexture('selection');
-  // Pass these borrowed textures to a luma.gl shader-pass pipeline.
-}
+const points = new GPUMaterializedMapPointLayer({id: 'points', source: start, pickable: true});
+const paths = new GPUMaterializedMapLineLayer({id: 'paths', start, end, pickable: true});
 ```
 
-Opaque participants write color and depth. Transparent participants blend color afterward without
-changing opaque depth, normals, or selection. Declare their alpha/blending parameters as for normal
-Deck rendering. Layer visibility, filtering, projection, transitions, and shader-module effects are
-handled by Deck's layer pass. Place capture after effects whose pre-render work its layers need.
-`selection: true` allocates an `r8unorm` mask and adds its capture pass; it defaults to false.
-Only request it when a downstream effect consumes the mask. Selection includes only visible opaque fragments from selected layers implementing `surfaceBuffer`.
-Nonparticipating layers and an external basemap are not represented in these textures.
+Each path row describes one straight segment. A segment disappears from drawing and
+picking when either endpoint is invalid. Picks report the original table row, physical
+batch index, and row within that batch. Pre-segment longer paths and supply `getFeatureIndex(segmentRow)` to attach the original
+feature index to a pick.
 
-### Normal and selection output
+### Materialized projection contract
 
-A participating mesh opts into the exported `surfaceBuffer` shader module. Its fragment shader must
-branch before material output:
+`MaterializedProjectionSource` is the shared owner contract for Cartesian H3, map H3,
+and resident XY sources. `MaterializedMapProjectionSource` adds a fixed Web Mercator
+anchor. Layers consume the borrowed `MaterializedProjectionOutput` or the existing
+`MaterializedMapPointSource` draw shape. Pick metadata may use the fixed CPU transform
+for a selected row when the caller supplies that row's original coordinates.
 
-```wgsl
-if (surfaceBuffer.enabled != 0) {
-  return surfaceBuffer_encode(commonSpaceNormal, roughness);
-}
-```
+- **Ownership and topology.** Sources borrow input storage and own projected vectors and
+  compute resources. Physical chunk indices, including empty chunks, remain stable. Build
+  a new source to replace buffers, change chunk boundaries or change the render frame.
+- **Precision and validity.** Origin-relative positions are `float32x2` in render units.
+  H3 uses GPU-computed float32 cell centers. The table path accepts packed binary64 XY.
+  The chunk-aligned `uint32` mask defines validity. A zero mask leaves the position
+  unspecified and suppresses rendering and picking.
+- **Submission and reuse.** Submit producer writes to the same device before calling
+  `updateChunks()`. Initialize populated output before drawing. Omit indices to update
+  all nonempty chunks. Duplicate indices coalesce, empty selections submit nothing, and
+  an invalid index rejects the entire request. Outputs retain their descriptors and buffers
+  across updates. Camera changes and picks reuse these outputs.
+- **Destruction.** Detach consumers and finish queued work before calling `destroy()`.
+  Repeated destruction is safe. Updates after destruction throw. The caller releases the
+  borrowed inputs when they are no longer in use.
 
-The module converts the supplied common-space normal to view space, packs it into RGB in [0, 1],
-and stores roughness in alpha. Apply any model/projection normal transformation before calling it.
-The capture pass also uses this function for white selection-mask output. Normal material output
-uses `enabled = 0`; the adapter restores that mode and model render parameters after auxiliary
-passes. Layers without the module may still provide scene color and opaque depth; their normal
-pixels retain the default roughness of 1.
-
-### Layer participation
-
-| Participating layer | Captured color | Opaque depth | Normal/roughness | Selection mask |
-| --- | --- | --- | --- | --- |
-| Opaque custom layer with `surfaceBuffer` | Yes, including HDR values | Yes | Shader-provided | When selected and requested |
-| Opaque stock layer without `surfaceBuffer` | Yes | Yes | Default roughness 1; no surface normal supplied | No |
-| Transparent layer | Blended over opaque color | Preserved | Preserved | Preserved |
-| Nonparticipating layer or external basemap | Absent | Absent | Absent | Absent |
-
-The GPU integration test exercises the unmodified `ScatterplotLayer` from Deck 9.4.0: opaque
-color/depth capture, transparent blending, exclusion, native picking, and removal of the effect.
-It does not establish compatibility with every stock layer or create normals for them. The pinned
-stock WebGPU shaders do not expose a consistent fragment normal/color-extension hook; supplying
-`surfaceBuffer` output currently requires a participating shader implementation.
-
-`SceneBufferEffect` itself leaves ordinary Deck rendering and picking in place. Removing it releases
-its textures and keeps stock-layer picking working. A final effect that replaces the image with
-captured color must explicitly compose any omitted layers or basemap; capture alone cannot include
-a separately rendered map. Create this adapter only on WebGPU, or retain ordinary rendering without
-it on an unsupported backend.
-
-### Views and history
-
-Each view ID has separate full-canvas targets. `viewportBounds` locates its region in top-origin
-physical texture pixels. Normal rendering, side-by-side views, and vertically split views use the
-same pinned Deck viewport-origin correction. The adapter supplies its own cleared targets, so it
-omits per-view clear operations that would nest WebGPU render passes in this Deck version.
-
-`history: true` retains the previous completed capture in a second slot. `previousBuffer` is absent
-on the first frame, after allocation resize, or after viewport bounds change. Call
-`sceneBuffers.resetHistory(viewId)` for camera cuts, teleports, discontinuous time changes, or scene
-replacement; omit the ID to reset all views. Camera matrices are copied per frame in Deck's native
-common-space/OpenGL clip convention. They are not motion vectors, and retaining history does not
-perform reprojection or temporal filtering by itself.
-
-All returned textures are borrowed. Do not destroy them or retain them beyond the slot's next reuse.
-Removing a view destroys its targets. Resize replaces its targets. Removing the effect or finalizing
-Deck releases all captures; repeated cleanup is safe. Default formats use approximately 16 bytes per
-canvas pixel per view, or 17 with selection, doubled when history is enabled, plus driver overhead.
-Capture issues three passes per view, or four with selection, and preserves the normal Deck display pass, so callers should measure the cost for
-their scenes. The adapter currently requires WebGPU and explicit layer participation.
-
-The repository's pinned Deck patch also adds depth to the first postprocessing scene target.
-Without it, depth-writing layers are incompatible with that color-only WebGPU target as soon
-as a `postRender` effect is installed. The second fullscreen swap target remains color-only.
-## WeatherParticleLayer
-
-`WeatherParticleLayer` draws seeded rain or snow in `COORDINATE_SYSTEM.METER_OFFSETS`.
-Provide a local `coordinateOrigin`, an application-owned `time` in seconds (or a getter),
-`particleCount`, and `precipitation` shader props. A function may supply precipitation props
-from the current viewport when the volume should follow the camera. Keep the volume size
-constant while moving its center to retain particle positions in overlapping space.
-
-`weather`, `widthPixels`, `streakLength` in metres, and linear RGBA `color` control appearance.
-`fog` accepts `heightFog` props or a callback returning them, allowing a shared animation clock
-to drive drifting density without rebuilding layer geometry. Zero variation keeps uniform fog.
-The optional borrowed `surfaceTexture` is an `r32float`
-height field with local metre bounds `[west, south, east, north]`; row zero is south and
-samples are texel-centered. It hides particles below the highest surface. Outside the field,
-zero is used as the surface height. Opaque scene layers must draw before weather and write
-depth. Transparent occluders are not represented by this height field.
-
-The layer owns its model, corner buffer, and one-texel fallback texture. It never destroys a
-supplied surface texture and performs no CPU particle updates. Particles are decorative and
-are not pickable. See the riverfront weather example for clock, volume, and teardown usage.
-
-## Glow points
-
-`GlowPointLayer` renders depth-tested additive sprites on WebGPU and WebGL2. It borrows a buffer
-of 32-byte float32 rows: position XYZ, linear RGB tint, opacity, and feature index. The layer owns
-its model and its six-corner vertex buffer. Set `pointCount` explicitly, including zero for an
-empty draw. Replace `points` to bind a different caller-owned buffer.
-
-```ts
-import {GlowPointLayer} from '@deck.gl-community/gpu-layers';
-
-const lights = new GlowPointLayer({
-  id: 'lights',
-  points,
-  pointCount,
-  radiusPixels: 18,
-  pickingRadiusPixels: 5,
-  style: {coreRadius: 0.12, coreIntensity: 1, haloIntensity: 0.6, falloff: 5},
-  pickable: true,
-  data: features
-});
-```
-
-Positions use the normal Deck coordinate-system and origin props. Both radii use CSS pixels and
-stay constant with perspective depth. `pickingRadiusPixels` is clamped to the outer radius. The
-buffer's feature index selects `data` entries through Deck's normal picking API; use integer
-indices through `16_777_214`, or a negative index for an unpickable sprite.
-
-The `style` object supplies `PointGlowProps`. Intensity can exceed one for HDR output. Radius and
-style updates reuse geometry. Layer opacity and per-point opacity scale radiance; depth writes
-are disabled, and the default blend state adds RGB while preserving destination alpha. Use an
-opaque presentation surface or an explicit HDR composition pass. The example requests an opaque
-canvas on both backends. Opaque occluders must also participate in Deck's picking pass to prevent
-selection through buildings. The sprite uses its center's depth, so intersecting geometry can clip
-part of its halo. This layer does not illuminate nearby geometry or cast shadows.
-
-See the Riverfront lights website example for both renderers and the shared `pointGlow` module
-for applications that supply their own geometry and composition.
-
-## Shader-pass graphs in Deck
-
-`ShaderPassEffect` adapts the existing luma.gl `ShaderPassRenderer` to Deck's postprocessing
-chain. It owns the renderer and presentation model, resizes intermediate targets with the
-source, resets history on size changes, respects explicit output targets and downstream
-effects, and releases its resources on removal. It does not participate in picking.
-
-```ts
-const composite = new ShaderPassEffect({
-  id: 'scene-composite',
-  shaderPasses: [createBloomCompositeShaderPass({downsample: 'render'}), toneMapping],
-  colorFormat: 'rgba16float',
-  getRenderOptions: options => {
-    const viewport = options.viewports[0];
-    const frame = viewport && capture.getFrame(viewport.id);
-    return frame ? {sourceTexture: frame.buffer.colorTexture} : null;
-  }
-});
-```
-
-Without `getRenderOptions`, the source is Deck's ordinary color input; floating-point
-intermediate targets do not recover highlights already clipped in that input. Supply an
-HDR capture to retain highlight energy. Input textures, framebuffers, and auxiliary bindings
-are borrowed. The callback can also supply uniforms, bindings, and `resetHistory`; returning
-null leaves the incoming frame unchanged. Effects with their own camera state can delegate
-to `render(options, inputs)` instead of implementing presentation again.
-
-`setShaderPasses` replaces the graph and releases its previous resources. `resetHistory`
-invalidates temporal targets without replacing them. Removing the effect releases all its
-owned resources; adding it again creates a fresh renderer. Backend support follows the passes
-provided, not just this adapter. The renderer processes one supplied image per frame; an
-application selecting a per-view capture must arrange its own multi-view composition and
-history isolation. Tone mapping and output transfer remain explicit steps in the graph.
+Resident XY projection emits one dispatch per selected nonempty batch. H3 may pair
+adjacent dirty chunks when explicitly enabled on an adapter with at least nine storage
+bindings. Inline projection stays deferred. H3 cell-center generation belongs to
+`@luma.gl/graph/gpu-h3`. The Deck H3 sources compose it with coordinate projection.

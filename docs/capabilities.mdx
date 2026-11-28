@@ -22,15 +22,15 @@ visual effects, or retained three-dimensional scenes.
     <span className="docs-api-card__kind">GPU-native computation</span>
     <strong>Compute, tables, and Arrow</strong>
     <span>Connect GPU-resident columns, reusable operations, command graphs, filtering, aggregation, and large-scale visualization.</span>
-    <span className="docs-api-card__meta">@luma.gl/gpgpu · @luma.gl/experimental</span>
-    <span className="docs-api-card__meta">@luma.gl/arrow · experimental / private</span>
+    <span className="docs-api-card__meta">@luma.gl/graph/gpu-simple-graph · @luma.gl/graph</span>
+    <span className="docs-api-card__meta">Optional /arrow subpaths · experimental</span>
   </a>
   <a className="docs-api-card" href="/docs/api-reference/experimental">
     <span className="docs-api-card__kind">Experimental GPU analytics</span>
     <strong>Dataframes, graphs, and rasters</strong>
     <span>Query GPU-resident tables, discover graph communities, and analyze cached scientific or geospatial raster tiles without unnecessary readback.</span>
     <span className="docs-api-card__meta">GPU Dataframe · GPU Graph · GPURaster</span>
-    <span className="docs-api-card__meta">@luma.gl/experimental · private</span>
+    <span className="docs-api-card__meta">@luma.gl/graph</span>
   </a>
   <a className="docs-api-card" href="/docs/api-reference/core">
     <span className="docs-api-card__logos" role="group" aria-label="Supported graphics backends">
@@ -54,7 +54,7 @@ visual effects, or retained three-dimensional scenes.
     <span className="docs-api-card__kind">Portable GPU foundation</span>
     <strong>Core, WebGPU, and WebGL</strong>
     <span>One application-facing device API for buffers, textures, pipelines, commands, and explicit GPU resource ownership.</span>
-    <span className="docs-api-card__meta">@luma.gl/core · @luma.gl/webgpu · @luma.gl/webgl</span>
+    <span className="docs-api-card__meta">@luma.gl/core · @luma.gl/core/webgpu · @luma.gl/core/webgl</span>
   </a>
   <a className="docs-api-card" href="/docs/api-reference/engine">
     <span className="docs-api-card__kind">Rendering engine</span>
@@ -62,19 +62,29 @@ visual effects, or retained three-dimensional scenes.
     <span>Build with models, GPU geometry, picking, instancing, render loops, and reusable animation mixing.</span>
     <span className="docs-api-card__meta">@luma.gl/engine</span>
   </a>
-  <a className="docs-api-card" href="/docs/api-reference/shadertools">
+  <a className="docs-api-card" href="/docs/api-reference/shaders">
     <span className="docs-api-card__kind">Shader programming</span>
     <strong>Reusable shaders and modules</strong>
     <span>Compose WGSL and GLSL with typed shader modules, injection hooks, lighting, and high-precision visualization tools.</span>
-    <span className="docs-api-card__meta">@luma.gl/shadertools</span>
+    <span className="docs-api-card__meta">@luma.gl/shaders</span>
+  </a>
+  <a className="docs-api-card" href="/docs/api-reference/slang">
+    <span className="docs-api-card__logos" role="group" aria-label="Slang shader language">
+      <img className="docs-api-card__logo docs-api-card__logo--primary docs-api-card__logo--on-light" src="/img/standards/slang-light.svg" alt="Slang" width="160" height="50" loading="lazy" />
+    </span>
+    <span className="docs-api-card__kind">Experimental shader authoring</span>
+    <strong>Slang shaders and reflection</strong>
+    <span>Write a practical Slang subset once for WGSL and GLSL, with reflected resource layouts and an application-registered compiler.</span>
+    <span className="docs-api-card__meta">@luma.gl/slang · experimental · since v10</span>
+    <span className="docs-api-card__disclaimer">Subset implementation; not the upstream Slang compiler.</span>
   </a>
   <a className="docs-api-card" href="/docs/api-guide/shaders/shader-passes">
     <span className="docs-api-card__kind">Visual effects</span>
     <strong>Composable image processing</strong>
     <span>Combine bloom, ambient occlusion, reflections, indirect light, volumetrics, motion blur, and temporal antialiasing.</span>
-    <span className="docs-api-card__meta">@luma.gl/effects</span>
+    <span className="docs-api-card__meta">@luma.gl/engine/effects</span>
   </a>
-  <a className="docs-api-card" href="/docs/api-reference/scene">
+  <a className="docs-api-card" href="/docs/api-reference/anari">
     <span
       className="docs-api-card__logos"
       role="group"
@@ -107,8 +117,8 @@ visual effects, or retained three-dimensional scenes.
     </span>
     <span className="docs-api-card__kind">Experimental retained scenes</span>
     <strong>ANARI / Scene API</strong>
-    <span>Describe cameras, geometry, lights, and renderers; explore glTF and experimental OpenUSD import in the ANARI Playground.</span>
-    <span className="docs-api-card__meta">@luma.gl/scene · experimental / private</span>
+    <span>Build retained 3D scenes, import glTF or supported OpenUSD assets, and switch between raster rendering and progressive WebGPU ray tracing in the ANARI Playground.</span>
+    <span className="docs-api-card__meta">@luma.gl/anari · experimental</span>
     <span className="docs-api-card__disclaimer">ANARI-inspired; not an ANARI-conformant implementation.</span>
   </a>
   <a className="docs-api-card" href="/docs/api-reference/gltf">
@@ -141,13 +151,13 @@ visual effects, or retained three-dimensional scenes.
     <span className="docs-api-card__kind">Assets and materials</span>
     <strong>glTF and physically based shading</strong>
     <span>Render portable PBR assets, native glTF extensions, skeletal and morph animations, and independently animated GPU-instanced crowds.</span>
-    <span className="docs-api-card__meta">@luma.gl/gltf</span>
+    <span className="docs-api-card__meta">@luma.gl/engine/gltf</span>
   </a>
   <a className="docs-api-card" href="/docs/api-reference/splats">
     <span className="docs-api-card__kind">Experimental neural rendering</span>
     <strong>Streaming Gaussian splats</strong>
     <span>Render progressively streamed captured scenes with view-dependent harmonics, semantic picking and filtering, and bounded tile residency.</span>
-    <span className="docs-api-card__meta">@luma.gl/splats · experimental / private</span>
+    <span className="docs-api-card__meta">@luma.gl/engine/splats · experimental</span>
   </a>
 </div>
 

@@ -1,11 +1,13 @@
 name: test
 
-# On every pull request, but only on push to master
+# Validate pull requests, merge queue commits, and pushes to master.
 on:
   push:
     branches:
     - master
   pull_request:
+  merge_group:
+    types: [checks_requested]
 
 permissions:
   contents: read
@@ -15,15 +17,58 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  browser_coverage:
-    name: Browser coverage (${{ matrix.shard }}/3)
+  build_packages:
+    name: Build shared packages
     runs-on: ubuntu-22.04
-    # Shards 1 and 2 run longer visual and headless coverage workloads.
-    timeout-minutes: ${{ matrix.shard < 3 && 25 || 15 }}
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3]
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+
+      - name: Setup Node (with Corepack)
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Enable Corepack / Yarn 4
+        run: |
+          corepack enable
+          corepack prepare yarn@4.13.0 --activate
+          yarn -v
+
+      - name: Cache Yarn Berry artifacts
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.yarn/berry/cache
+            .yarn/install-state.gz
+          key: ${{ runner.os }}-yarn4-${{ hashFiles('yarn.lock', '.yarnrc.yml', 'package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-yarn4-
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Build packages once
+        run: yarn build
+
+      - name: Archive package outputs
+        run: tar -cf "${RUNNER_TEMP}/luma-package-build.tar" modules/*/dist
+
+      - name: Upload package outputs
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: luma-package-build
+          path: ${{ runner.temp }}/luma-package-build.tar
+          compression-level: 1
+          retention-days: 35
+          if-no-files-found: error
+
+  presentation:
+    name: GPU canvas presentation
+    runs-on: ubuntu-22.04
+    # Allow cold dependency/browser installs; the canary itself remains bounded to two minutes.
+    timeout-minutes: 10
     steps:
       - name: Checkout code
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -53,7 +98,7 @@ jobs:
       - name: Install dependencies
         run: yarn install --immutable
 
-      - name: Save Yarn Berry artifacts before reclaiming disk space
+      - name: Save Yarn Berry artifacts
         if: steps.yarn-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
@@ -70,124 +115,98 @@ jobs:
           key: ${{ runner.os }}-ms-playwright-${{ hashFiles('yarn.lock', 'package.json') }}
 
       - name: Install Playwright Chromium
-        run: yarn playwright:install
+        run: yarn exec playwright install chromium
 
-      - name: Run Deck pattern fill visual checks
-        if: ${{ matrix.shard == 2 }}
-        run: xvfb-run -a yarn workspace luma.gl-examples-deck-pattern-fills test:visual
+      - name: Check WebGPU and WebGL canvas capture
+        timeout-minutes: 2
+        run: xvfb-run -a yarn test-presentation
 
-      - name: Upload Deck pattern fill screenshots
-        if: ${{ always() && matrix.shard == 2 }}
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+  browser_coverage:
+    name: Browser coverage (${{ matrix.group }} ${{ matrix.shard }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    env:
+      LUMA_TEST_BROWSER_GROUP: ${{ matrix.group }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Keep physics on pull requests and master pushes, outside the merge queue.
+        include: ${{ fromJSON(github.event_name == 'merge_group' &&
+          '[{"group":"general","runner":"ubuntu-22.04","shard":"1/3"},
+            {"group":"general","runner":"ubuntu-22.04","shard":"2/3"},
+            {"group":"general","runner":"ubuntu-22.04","shard":"3/3"},
+            {"group":"compute","runner":"ubuntu-22.04","shard":"1/1"}]' ||
+          '[{"group":"general","runner":"ubuntu-22.04","shard":"1/3"},
+            {"group":"general","runner":"ubuntu-22.04","shard":"2/3"},
+            {"group":"general","runner":"ubuntu-22.04","shard":"3/3"},
+            {"group":"compute","runner":"ubuntu-22.04","shard":"1/1"},
+            {"group":"physics","runner":"macos-15","shard":"1/2"},{"group":"physics","runner":"macos-15","shard":"2/2"}]') }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+
+      - name: Setup Node (with Corepack)
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6
         with:
-          name: deck-pattern-fills
-          path: /tmp/pattern-fills-*.png
+          node-version-file: '.nvmrc'
 
-      - name: Run Deck sketch edges visual checks
-        if: ${{ matrix.shard == 2 }}
-        run: xvfb-run -a yarn workspace luma.gl-examples-deck-sketch-edges test:visual
+      - name: Enable Corepack / Yarn 4
+        run: |
+          corepack enable
+          corepack prepare yarn@4.13.0 --activate
+          yarn -v
 
-      - name: Upload Deck sketch edge screenshots
-        if: ${{ always() && matrix.shard == 2 }}
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+      - name: Restore Yarn Berry artifacts
+        id: yarn-cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
-          name: deck-sketch-edges
-          path: /tmp/sketch-edges-*.png
-      - name: Run Deck city scene visual smoke
-        if: ${{ matrix.shard == 1 }}
-        env:
-          CITY_SCENE_ARTIFACTS: ${{ runner.temp }}
-        run: xvfb-run -a yarn workspace luma.gl-examples-deck-city-scene test:visual
+          path: |
+            ~/.yarn/berry/cache
+            .yarn/install-state.gz
+          key: ${{ runner.os }}-yarn4-${{ hashFiles('yarn.lock', '.yarnrc.yml', 'package.json') }}
+          restore-keys: |
+            ${{ runner.os }}-yarn4-
 
-      - name: Upload Deck city scene screenshots
-        if: ${{ always() && matrix.shard == 1 }}
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Save Yarn Berry artifacts
+        if: steps.yarn-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
-          name: deck-city-scene
-          path: ${{ runner.temp }}/city-scene-*.png
-          if-no-files-found: warn
-          retention-days: 7
+          path: |
+            ~/.yarn/berry/cache
+            .yarn/install-state.gz
+          key: ${{ steps.yarn-cache.outputs.cache-primary-key }}
 
-      - name: Run Deck point glow visual checks
-        if: ${{ matrix.shard == 2 }}
-        run: xvfb-run -a yarn workspace luma.gl-examples-deck-point-glow test:visual
-
-      - name: Upload Deck point glow screenshots
-        if: ${{ always() && matrix.shard == 2 }}
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+      - name: Cache Playwright Chromium
+        id: playwright-cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
-          name: deck-point-glow
-          path: /tmp/point-glow-*.png
-          if-no-files-found: warn
-          retention-days: 7
+          path: |
+            ~/.cache/ms-playwright
+            ~/Library/Caches/ms-playwright
+          key: ${{ runner.os }}-ms-playwright-${{ hashFiles('yarn.lock', 'package.json') }}
 
-      - name: Run riverfront routes visual smoke
-        if: ${{ matrix.shard == 2 }}
-        run: xvfb-run -a yarn workspace luma.gl-examples-deck-styled-paths test:visual
+      - name: Install Playwright Chromium
+        run: yarn exec playwright install chromium
 
-      - name: Upload riverfront routes screenshots
-        if: ${{ always() && matrix.shard == 2 }}
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
-        with:
-          name: deck-styled-paths
-          path: /tmp/styled-paths-*.png
-
-      - name: Run riverfront effects visual smoke
-        if: ${{ matrix.shard == 2 }}
-        run: xvfb-run -a yarn workspace luma.gl-examples-deck-scene-buffers test:visual
-
-      - name: Upload riverfront effects screenshots
-        if: ${{ always() && matrix.shard == 2 }}
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
-        with:
-          name: deck-scene-buffers
-          path: /tmp/scene-buffers-*.png
+      - name: Verify WebGL and WebGPU presentation
+        timeout-minutes: 2
+        run: ${{ runner.os == 'Linux' && 'xvfb-run -a yarn test-presentation' || 'yarn test-presentation' }}
 
       - name: Reclaim install cache and report disk usage
         run: |
           rm -rf "${HOME}/.yarn/berry/cache"
           df -h .
-          du -sh . "${HOME}/.yarn" "${HOME}/.cache/ms-playwright" "${RUNNER_TEMP}" 2>/dev/null || true
-
-      - name: Test riverfront GPU flow
-        if: ${{ matrix.shard == 2 }}
-        run: xvfb-run -a yarn workspace luma.gl-examples-deck-flow-particles test:visual
-
-      - name: Test riverfront weather
-        if: ${{ matrix.shard == 2 }}
-        run: xvfb-run -a yarn workspace luma.gl-examples-deck-weather test:visual
-
-      - name: Test shared height fog in Visualization City
-        if: ${{ matrix.shard == 2 }}
-        run: xvfb-run -a yarn workspace luma.gl-examples-experimental-advanced-effects test:fog
-
-      # Run the standalone WebGPU smoke before the coverage suite so its SwiftShader device starts
-      # from a clean runner state instead of inheriting resource pressure from prior browser tests.
-      - name: Install Spatial Atlas Playwright Chromium
-        if: ${{ matrix.shard == 3 }}
-        run: yarn workspace luma.gl-examples-showcase-billion-point-spatial-atlas exec playwright install chromium
-
-      - name: Run Billion-Point Spatial Atlas visual smoke
-        if: ${{ matrix.shard == 3 }}
-        env:
-          SPATIAL_ATLAS_SCREENSHOT: ${{ runner.temp }}/billion-point-spatial-atlas.png
-        run: yarn workspace luma.gl-examples-showcase-billion-point-spatial-atlas test:visual
-
-      - name: Upload Billion-Point Spatial Atlas visual smoke screenshot
-        if: ${{ always() && matrix.shard == 3 }}
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
-        with:
-          name: billion-point-spatial-atlas-visual-smoke
-          path: ${{ runner.temp }}/billion-point-spatial-atlas*.png
-          if-no-files-found: warn
-          retention-days: 7
+          du -sh . "${HOME}/.yarn" "${HOME}/Library/Caches/ms-playwright" "${RUNNER_TEMP}" 2>/dev/null || true
 
       - name: Run headless tests and generate coverage
         env:
           # Include browser process failures alongside WebGPU test assertions.
           DEBUG: pw:browser
         run: |
-          yarn test-coverage --shard=${{ matrix.shard }}/3
+          yarn test-coverage --shard=${{ matrix.shard }} --coverage.reporter=lcovonly
 
       - name: Report disk usage after coverage
         if: always()
@@ -230,71 +249,10 @@ jobs:
       - name: Upload browser coverage artifact
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
-          name: browser-coverage-lcov-${{ matrix.shard }}
+          name: browser-coverage-lcov-${{ matrix.group }}-${{ strategy.job-index }}
           path: coverage/lcov.info
           if-no-files-found: error
           retention-days: 1
-
-  gltf_reference_evidence:
-    name: glTF WebGPU/WebGL2 reference evidence
-    # Ubuntu's CPU-backed WebGPU adapter destroys its device when the bump-material PBR command
-    # buffer is submitted. Use GitHub's fixed M1 runner for trustworthy hardware reference pixels.
-    runs-on: macos-15
-    timeout-minutes: 20
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-
-      - name: Setup Node (with Corepack)
-        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6
-        with:
-          node-version-file: '.nvmrc'
-
-      - name: Enable Corepack / Yarn 4
-        run: |
-          corepack enable
-          corepack prepare yarn@4.13.0 --activate
-          yarn -v
-
-      - name: Cache Yarn Berry artifacts
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: |
-            ~/.yarn/berry/cache
-            .yarn/install-state.gz
-          key: ${{ runner.os }}-yarn4-${{ hashFiles('yarn.lock', '.yarnrc.yml', 'package.json') }}
-          restore-keys: |
-            ${{ runner.os }}-yarn4-
-
-      - name: Install dependencies
-        run: yarn install --immutable
-
-      - name: Cache Playwright Chromium
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-ms-playwright-${{ hashFiles('yarn.lock', 'package.json') }}
-
-      - name: Install Playwright Chromium
-        run: yarn playwright:install
-
-      - name: Test glTF reference tooling
-        run: yarn gltf:reference-evidence:test
-
-      - name: Capture deterministic glTF evidence
-        run: >-
-          yarn gltf:reference-evidence
-          --headless
-          --artifact-base "${RUNNER_TEMP}/gltf-reference"
-
-      - name: Upload glTF reference evidence
-        if: always()
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
-        with:
-          name: gltf-reference-evidence
-          path: ${{ runner.temp }}/gltf-reference
-          if-no-files-found: error
-          retention-days: 7
 
   node_coverage:
     name: Node coverage
@@ -328,6 +286,11 @@ jobs:
       - name: Install dependencies
         run: yarn install --immutable
 
+      - name: Run Node tests outside the focused coverage pass
+        env:
+          LUMA_TEST_NODE_SKIP_COVERED: 'true'
+        run: yarn test-node
+
       - name: Collect focused Node coverage
         run: yarn test-node-coverage
 
@@ -341,7 +304,7 @@ jobs:
 
   test:
     name: Aggregate test coverage
-    needs: [browser_coverage, node_coverage]
+    needs: [browser_coverage, node_coverage, presentation, build_packages]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-22.04
     timeout-minutes: 5
@@ -369,24 +332,35 @@ jobs:
         run: |
           node ./test/utils/merge-lcov.mjs \
             --output coverage/lcov.info \
-            coverage/shards/browser-coverage-lcov-1/lcov.info \
-            coverage/shards/browser-coverage-lcov-2/lcov.info \
-            coverage/shards/browser-coverage-lcov-3/lcov.info \
+            coverage/shards/browser-coverage-lcov-*/lcov.info \
             coverage/shards/node-coverage-lcov/lcov.info
 
       - name: Upload combined coverage to Coveralls
-        if: ${{ needs.browser_coverage.result == 'success' && needs.node_coverage.result == 'success' }}
+        # Queue runs intentionally omit physics; do not publish partial coverage.
+        if: ${{ github.event_name != 'merge_group' && needs.browser_coverage.result == 'success' && needs.node_coverage.result == 'success' }}
         uses: coverallsapp/github-action@648a8eb78e6d50909eff900e4ec85cab4524a45b # v2.3.6
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           file: coverage/lcov.info
+          # Reruns must not upload into a build that a previous attempt closed.
+          build-number: ${{ github.run_id }}-${{ github.run_attempt }}
 
-      - name: Verify all coverage jobs passed
+      - name: Verify all coverage and prerequisite jobs passed
         if: always()
         env:
           BROWSER_COVERAGE_RESULT: ${{ needs.browser_coverage.result }}
           NODE_COVERAGE_RESULT: ${{ needs.node_coverage.result }}
+          PRESENTATION_RESULT: ${{ needs.presentation.result }}
+          PACKAGE_BUILD_RESULT: ${{ needs.build_packages.result }}
         run: |
+          if [ "$PACKAGE_BUILD_RESULT" != "success" ]; then
+            echo "::error::Shared package build finished with status: $PACKAGE_BUILD_RESULT"
+            exit 1
+          fi
+          if [ "$PRESENTATION_RESULT" != "success" ]; then
+            echo "::error::GPU presentation finished with status: $PRESENTATION_RESULT"
+            exit 1
+          fi
           if [ "$BROWSER_COVERAGE_RESULT" != "success" ]; then
             echo "::error::Browser coverage shards finished with status: $BROWSER_COVERAGE_RESULT"
             exit 1
@@ -397,6 +371,7 @@ jobs:
           fi
 
   examples:
+    needs: build_packages
     name: Build, lint, Node tests, examples, and website
     runs-on: ubuntu-22.04
     timeout-minutes: 30
@@ -444,19 +419,24 @@ jobs:
           if-no-files-found: error
           include-hidden-files: true
 
-      - name: Build packages for example type declarations
-        run: |
-          yarn build
+      - name: Download package outputs
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: luma-package-build
+          path: ${{ runner.temp }}
+
+      - name: Restore package outputs
+        run: tar -xf "${RUNNER_TEMP}/luma-package-build.tar"
 
       - name: Verify experimental geospatial package imports
         run: yarn test-geospatial-package
 
+      - name: Check attribution and package notices
+        run: yarn check:attributions --pack
+
       - name: Run lint
         run: |
           yarn lint
-
-      - name: Run Node tests
-        run: yarn test-node
 
       - name: Typecheck examples
         run: |

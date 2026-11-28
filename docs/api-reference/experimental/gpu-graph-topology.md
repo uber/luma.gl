@@ -9,19 +9,19 @@ import {ExperimentalDocsTabs} from '@site/src/components/docs/experimental-docs-
 
 <ExperimentalDocsTabs active="gpu-graph-topology" />
 
-## Describe existing relationships with GPUGraph
+## Describe existing relationships with GPUGraphAlgorithmsData
 
 **Question: Which existing GPU columns describe the people, accounts, services, or documents in
 this network?**
 
-`GPUGraph` is the ownership-preserving entry point. Construct it when an application already has
+`GPUGraphAlgorithmsData` is the ownership-preserving entry point. Construct it when an application already has
 aligned `GPUVector<'uint32'>` source and target identifiers and knows how many vertices exist,
 including isolated vertices that never appear in an edge.
 
 ```ts
-import {GPUGraph} from '@luma.gl/gpgpu/gpu-graph';
+import {GPUGraphAlgorithmsData} from '@luma.gl/graph/gpu-graph-algorithms';
 
-const graph = new GPUGraph({
+const graph = new GPUGraphAlgorithmsData({
   vertexCount,
   sourceVertices,
   targetVertices,
@@ -41,12 +41,12 @@ Use this lightweight representation when existing GPU tables or render inputs al
 network. It is a description, not an upload helper: first create or adapt your GPU vectors through
 the application or the appropriate data adapter.
 
-## Build reusable adjacency with GPUGraphTopology
+## Build reusable adjacency with GPUGraphAlgorithmsTopology
 
 **Question: Given a particular vertex, which other vertices does it connect to?**
 
 An edge list answers “what are all relationships?” but repeatedly scanning every edge to discover
-one vertex's neighbors is expensive. `GPUGraphTopology` builds compressed sparse row (CSR) adjacency
+one vertex's neighbors is expensive. `GPUGraphAlgorithmsTopology` builds compressed sparse row (CSR) adjacency
 once so later operations can find each vertex's neighbor interval from adjacent offsets.
 
 For example, a transaction list might contain millions of transfers while an investigator wants
@@ -54,9 +54,9 @@ only the accounts directly connected to account 42. Its CSR offset interval iden
 account's neighbors without asking each later analysis to rescan the entire edge list.
 
 ```ts
-import {GPUGraphTopology} from '@luma.gl/gpgpu/gpu-graph';
+import {GPUGraphAlgorithmsTopology} from '@luma.gl/graph/gpu-graph-algorithms';
 
-const topology = new GPUGraphTopology({
+const topology = new GPUGraphAlgorithmsTopology({
   graph,
   forward: {
     offsets: outgoingOffsets,
@@ -93,18 +93,18 @@ Invalid endpoints are excluded and counted. `count` reports the complete number 
 adjacency entries even if neighbor capacity is insufficient; `overflow` makes truncation explicit.
 Neighbor order within each vertex is intentionally unspecified.
 
-## Count relationships with GPUGraphDegree
+## Count relationships with GPUGraphAlgorithmsDegree
 
 **Question: How many direct relationships does each vertex have?**
 
-`GPUGraphDegree` answers the simplest structural question: how many outgoing or incoming
+`GPUGraphAlgorithmsDegree` answers the simplest structural question: how many outgoing or incoming
 relationships does each vertex have? Use it to identify network hubs, size junction markers,
 detect isolated accounts, or find unusually connected infrastructure and dependency nodes.
 
 ```ts
-import {GPUGraphDegree} from '@luma.gl/gpgpu/gpu-graph';
+import {GPUGraphAlgorithmsDegree} from '@luma.gl/graph/gpu-graph-algorithms';
 
-const degree = new GPUGraphDegree({
+const degree = new GPUGraphAlgorithmsDegree({
   topology,
   output: outgoingDegrees,
   direction: 'outgoing'
@@ -120,8 +120,57 @@ remain exact even when the corresponding adjacency reports neighbor overflow. De
 when raw connectivity is the question; it does not account for whether a vertex's neighbors are
 themselves important.
 
+If the caller's command graph already produces CSR, pass the packed offset
+and output views directly. The graph schedules degree after the offset
+producer and before any consumers of the output view.
+
+```ts
+import {addGPUGraphAlgorithmsDegree} from '@luma.gl/graph/gpu-graph-algorithms';
+
+addGPUGraphAlgorithmsDegree(commandGraph, {offsets: forwardOffsets, output: degrees});
+```
+
+Supply one offset per vertex plus a sentinel and one output row per vertex.
+Choose forward offsets for outgoing degree or reverse offsets for incoming
+degree. Every stored slot counts once, including parallel edges and self-loops.
+With no masks, the pass computes each degree by subtracting consecutive
+offsets. Add an `adjacencyMask` with one packed `uint32` flag per slot to
+exclude individual edges. To count degree in an induced subgraph, supply
+`vertexMask` and `neighbors`. A slot counts when both its row vertex and
+its neighbor have nonzero flags. A masked-out vertex receives zero. The
+masks combine by intersection and may be produced by earlier graph passes.
+
+Use the same CSR orientation for offsets, neighbors, and slot flags. Slot
+indices are relative to the start of the supplied views. Supply both slots
+for each mirrored undirected edge if the filter should preserve symmetry.
+Masked degree scans the supplied slots, so its work is O(V + E).
+
 ## Related pages
 
 - [GPU Graph overview](/docs/api-reference/experimental/gpu-graph)
 - [GPU Graph operations index](/docs/api-reference/experimental/gpu-graph-operations)
 - [GPU Core](/docs/api-reference/experimental/gpu-core)
+
+
+## Weak components over caller-owned CSR
+
+Use `addGPUGraphAlgorithmsConnectedComponents(commandGraph, {offsets, neighbors, output})`
+when an upstream graph pass already publishes CSR. Forward CSR is sufficient.
+A directed slot connects both endpoints for weak connectivity. Optional packed
+`vertexMask` and `adjacencyMask` views use the same nonzero inclusion semantics
+as masked degree. The pass writes `0xffffffff` for excluded vertices. Component
+labels retain their original vertex IDs. An optional one-row `converged` view
+reports whether the final iteration reached a fixed point. If the CSR sentinel
+exceeds the neighbor view capacity, all labels are invalid and convergence is zero.
+
+### How modularity would use these views
+
+A CSR modularity scorer can reuse offsets, neighbors, and both masks. It also
+needs optional per-slot weights and one community label per enabled vertex.
+The scorer should compute total, internal, and endpoint weights over the same
+filtered slots. Directed CSR can use outgoing rows directly. For undirected
+CSR, define how mirrored slots, parallel edges, and self-loops contribute
+before reusing the existing edge-list formula. In particular, a loop contributes
+twice to undirected volume, while the existing topology stores a single loop slot.
+Excluded vertices must be skipped before checking community label validity.
+Keep scoring separate from community optimization.

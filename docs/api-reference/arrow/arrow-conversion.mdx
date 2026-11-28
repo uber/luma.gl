@@ -14,7 +14,7 @@ passes, ownership, reasons, and lossy-conversion warnings before any GPU resourc
 is allocated.
 
 ```ts
-import {convertArrowToGPUVector, planArrowGPUConversion} from '@luma.gl/arrow';
+import {convertArrowToGPUVector, planArrowGPUConversion} from '@luma.gl/graph/arrow';
 
 const plan = planArrowGPUConversion(device, sourceVector, {
   semantic: 'color',
@@ -65,9 +65,35 @@ boundaries, source row offsets, field metadata, null metadata, and one owned GPU
 allocation per output chunk; it never implicitly packs streaming batches.
 
 `convertArrowRecordBatchesToGPURecordBatches()` accepts sync or async record-batch
-streams and yields independently owned GPU batches. It preserves batch/row source
+streams (or bare async iterators) and yields independently owned GPU batches. It preserves batch/row source
 identity and carries the first resolved temporal origin into later batches, so a
 long timestamp stream does not silently change coordinate systems at each batch.
+
+Pass an optional fourth argument `{signal}` to cancel pending input reads and stop
+further conversion. Cancellation does not forcibly stop source I/O or an in-flight
+GPU conversion. A conversion already underway finishes and its unyielded result is
+destroyed. Iterator cleanup is requested without waiting for a stalled `next()` on
+abort. Consumers still own all previously yielded batches.
+
+Each output column must retain the first batch's GPU format. A format change destroys
+the unyielded batch and throws an error identifying the column and expected/actual
+formats. Arrow source types may differ if they convert to the same GPU format.
+
+```ts
+for await (const prepared of convertArrowRecordBatchesToGPURecordBatches(
+  device, source, schema, {signal: controller.signal}
+)) {
+  try {
+    await consumeBatch(prepared.batch);
+  } finally {
+    prepared.destroy();
+  }
+}
+```
+
+Streaming pulls one input per requested output; it does not prefetch or concatenate
+batches. Early consumer exit closes the source iterator.
+
 
 ```ts
 const prepared = await convertArrowTableToGPUTable(device, arrowTable, {
@@ -106,7 +132,7 @@ generic in TypeScript; Arrow's runtime `FixedSizeList` type cannot otherwise
 encode the numeric width in its compile-time type.
 
 ```ts
-import {makeGPUTableFromArrowTable} from '@luma.gl/arrow';
+import {makeGPUTableFromArrowTable} from '@luma.gl/graph/arrow';
 
 const table = makeGPUTableFromArrowTable(device, arrowTable, {
   shaderLayout: {
@@ -188,31 +214,80 @@ path vertices.
 
 ## Color Columns
 
-`canConvertColors()`, `convertColors()`, `convertArrowColors()`, and
-`convertArrowColorsToArrow()` normalize
-fixed-width RGB and RGBA rows into the canonical
-`GPUVector<'unorm8x4'>` representation used by renderers. Supported Arrow
-sources are `FixedSizeList<Uint8 | Float16 | Float32, 3 | 4>`; equivalent
-fixed-width GPU vectors can enter through `convertColors()` without an Arrow
-round trip.
+`convertColors(device, gpuVector, options)` and `convertArrowColors(device, arrowVector, options)`
+convert fixed-width RGB/RGBA columns to `unorm8x4` (default), `float16x4`, or `float32x4`.
+Arrow inputs support `FixedSizeList<Uint8 | Float16 | Float32, 3 | 4>`.
+`canConvertColors(source)` checks the input representation, not device rendering capabilities.
 
-`convertArrowColorsToArrow()` performs the same lowering and returns canonical
-Arrow Uint8 RGBA rows for CPU-side conversion pipelines.
+```typescript
+import {convertArrowToGPUVector} from '@luma.gl/graph/arrow';
 
-Uint8 channels are preserved, while Float16 and Float32 channels are clamped to
-`[0, 1]`, scaled to `[0, 255]`, and rounded. Three-channel inputs receive an
-opaque alpha channel. This is a normalized display/style-color conversion, not
-a lossless scene-linear or HDR conversion for values outside `[0, 1]`.
+// The consumer declares its supported storage representations.
+const acceptedFormats = ['unorm8x4', 'float16x4', 'float32x4'] as const;
+const prepared = await convertArrowToGPUVector(device, colors, {
+  semantic: 'color',
+  acceptedFormats,
+  format: 'preserve'
+});
+// Use prepared.vector until the consumer has finished; then prepared.destroy().
 
-Conversion preserves source chunk boundaries and nullable row validity. The
-returned vector owns distinct output buffers; caller-owned input buffers remain
-borrowed. WebGPU performs the conversion with compute, while WebGL devices use
-the equivalent CPU/readback fallback.
+// Explicitly halve Float32 RGBA storage from 16 to 8 bytes per row.
+const compact = await convertArrowToGPUVector(device, colors, {
+  semantic: 'color', acceptedFormats, format: 'float16x4'
+});
+```
 
-Arrow path, polygon, and text layers apply this normalization automatically to
-fixed-width per-row colors. Specialized nested per-vertex or per-character
-`vertex-list<unorm8x4>` inputs already satisfy the renderer contract and pass
-through without fixed-width normalization.
+| Output policy | Behavior |
+| --- | --- |
+| `unorm8x4` | 4 bytes per row. Uint8 channels are preserved; floats clamp to `[0, 1]`, scale to 255 and round. |
+| `float16x4` | 8 bytes per row. Uint8 divides by 255; floats retain negative/HDR values with binary16 rounding. |
+| `float32x4` | 16 bytes per row. Uint8 divides by 255; floating channels retain their numeric interpretation. |
+| `preserve` | Preserve the source channel representation: Uint8 → unorm8, Float16 → Float16, Float32 → Float32. RGB expands to RGBA. Compatible GPU storage is borrowed; compatible Arrow payloads upload directly. |
+
+Missing alpha is 255 in RGBA8 and 1 in floating output. These are storage conversions:
+no sRGB/linear transfer function, premultiplication, tone mapping, or implicit display-range
+clamping is applied to floating output. Binary16 has less precision than binary32 and a maximum
+finite magnitude of 65,504; rounding can overflow to infinity. Applications must choose an
+appropriate representation for their data and renderer. Normalized bytes do not identify a color space.
+
+The optional `acceptedFormats` constraint is independent of the requested `format`. An unsupported
+preserved representation throws unless `fallbackFormat` explicitly names an accepted output.
+An explicit output that the consumer does not accept also throws. The existing planner `formats`
+option still selects the first supported color target in the supplied order; use `acceptedFormats`
+with `format` to distinguish a conversion policy from consumer capabilities. Omitting these
+options retains the existing RGBA8 behavior.
+
+`planArrowGPUConversion()` reports the resolved format, bytes, upload/pass counts, and precision
+warnings before allocation. `policy: 'prefer-cpu'` converts Arrow payloads on CPU before uploading
+only the final output. WebGL/CPU-backed Arrow conversion uses that path automatically; WebGPU
+otherwise converts on GPU. GPU-resident WebGL input still requires the CPU/readback fallback.
+
+Conversion preserves chunk boundaries and row validity, including empty chunks. Format-changing
+results own output buffers. `convertColors(..., {format: 'preserve'})` returns a borrowed wrapper
+when GPU storage already matches; destroying that wrapper does not destroy the source. Keep the
+source alive while consuming it. The planner's prepared result reports `ownsVector` and its
+idempotent `destroy()` releases only owned storage. `convertArrowColorsToArrow()` reads the selected
+output representation back into Arrow; use the CPUVector helper for a CPU-only pipeline.
+
+```typescript
+import {convertCPUColors} from '@luma.gl/graph/gpu-data';
+
+const compactCPU = convertCPUColors(cpuColors, {format: 'float16x4'});
+// No device allocation, upload, or readback; chunks and validity remain separate.
+```
+
+The Arrow-free `convertCPUColors(source, options)` accepts Uint8/unorm8, Float16, or Float32
+RGB/RGBA CPUVector rows and the same format/preservation constraints. Packed Float16 RGB
+stored as `uint16x3-webgl` requires `inputFormat: 'float16x3'` to distinguish half-float
+bits from unsigned integer channels. Compatible preservation
+borrows the existing chunks; conversion allocates CPU payloads only. Low-level
+`convertColorData(source, {format})` returns a lazy evaluator; the WebGPU handler supports
+`GPUEvaluationScope`, encoding into its caller-owned command stream without private submission.
+
+Existing Arrow path/polygon/text consumers still request RGBA8. Requesting floating output does
+not make a renderer support HDR automatically. Shared named-operation graph descriptors currently
+cover packed 32-bit rows; compact color formats are available through CPUVector helpers, conversion
+planning and evaluator/scoped execution. Extending those descriptor formats is a separate change.
 
 ## Matrix Columns
 
@@ -261,7 +336,7 @@ geometry, defaulting to one interleaved vertex buffer plus a separate optional
 index buffer.
 
 For lower-level table pipelines, import `GPUTableBufferPlanner` from
-`@luma.gl/experimental/gpu-tables` to produce deterministic GPU allocation plans from column
+`@luma.gl/graph/gpu-tables` to produce deterministic GPU allocation plans from column
 descriptors while respecting device vertex and storage buffer limits.
 
 ## GPU Input Programming Guidelines
@@ -279,13 +354,13 @@ ArrowInputSchema
   -> validates the result against GPUInputSchema
 ```
 
-`GPUInputSchema` belongs to `@luma.gl/experimental/gpu-tables`. It declares required and optional
+`GPUInputSchema` belongs to `@luma.gl/graph/gpu-tables`. It declares required and optional
 prepared vector names, accepted `GPUVector.format` values, semantic kinds, and
 which inputs are internal. It deliberately does not mention Arrow `DataType`
 objects, source column paths, temporal origins, tessellation, text dictionaries,
 or fallback-vector generation.
 
-`ArrowInputSchema` belongs to `@luma.gl/arrow`. It combines an Arrow-free
+`ArrowInputSchema` belongs to `@luma.gl/graph/arrow`. It combines an Arrow-free
 `gpuInputSchema` with adapter-owned `resolveSourceVectors`,
 `convertToGPUVectors`, and `getGPUInputVectors` functions. The
 `prepareArrowInput()` helper runs that pipeline and calls
@@ -294,7 +369,7 @@ or fallback-vector generation.
 Use a simple Arrow input schema for direct one-column uploads. Keep model-family
 adapters for cross-column conversions such as path normalization, polygon
 tessellation, temporal conversion, and text glyph preparation. Do not make
-`@luma.gl/gpgpu` or `@luma.gl/experimental` depend on Apache Arrow to describe those policies.
+`@luma.gl/graph/gpu-simple-graph` or `@luma.gl/graph` depend on Apache Arrow to describe those policies.
 
 
 ## BufferLayouts
@@ -303,7 +378,7 @@ The module can derive GPU `BufferLayout` entries from Arrow schemas and create p
 and experimental table objects from compatible Arrow columns through
 `makeGPUDataFromArrowData()`, `makeGPUVectorFromArrow()`, `makeGPURecordBatchFromArrowRecordBatch()`, and
 `makeGPUTableFromArrowTable()`. Primitive storage is documented in the
-[GPGPU data reference](/docs/api-reference/gpgpu/gpu-data), while the higher-level object model is
+[GPGPU data reference](/docs/api-reference/graph/gpu-data), while the higher-level object model is
 documented in [Experimental GPU Tables](/docs/api-reference/experimental/gpu-tables) and
 [GPU Table Structure](/docs/api-reference/experimental/gpu-tables/gpu-table-structure).
 
@@ -320,3 +395,64 @@ Streaming helpers preserve batch and buffer boundaries by creating one immutable
 uploaded into a new `GPUData` with its own buffer, and `GPUTable` aggregate
 vectors expose the logical column through `GPUVector.data[]`.
 instead of merging previous batches into one larger buffer.
+
+### Checking a column schema
+
+`getArrowConversionFormat(type, options)` checks Arrow type metadata against
+the numeric vertex conversion rules and returns the GPU format. Pass
+`semantic: 'position'` to require numeric XY or XYZ rows, or
+`semantic: 'color'` to require RGB or RGBA rows. The check needs no device
+and reads no row values. Conversion still checks nulls and transformed widths.
+
+### Budgeted batch consumption
+
+Use `consumeArrowGPURecordBatches(device, source, schema, consume, {maxBatchPayloadBytes, signal})` to await each consumer callback and release its GPU batch before reading the next. The callback borrows the batch until its promise settles and should await any GPU work that uses it.
+
+The budget checks estimated prepared payload bytes before conversion. Transient conversion allocations, metadata, and unrelated GPU memory are outside that estimate. The iterator API also accepts the budget option and transfers batch ownership to the caller.
+
+Set `maxBatchGPUBytes` to check estimated peak conversion memory as well. The estimate includes already prepared columns, the active column output, temporary GPU source uploads, and temporal configuration buffers. It excludes driver overhead and allocations made by the consumer. Set both limits to enforce both checks.
+
+Use `splitOversizedBatches: true` to retry oversized batches as smaller contiguous row slices before upload. Slices retain the original source batch index and carry their own global row offsets. A single row that cannot fit stops the stream with a budget error.
+
+## Fixed-width column streams
+
+`convertArrowColumnsToGPUVectors(device, source, columnOptions, {signal})` converts
+an iterable, async iterable, or bare async iterator of Arrow vectors. Each yielded
+result supports format inference and position, scalar, or color validation through
+`semantic`. Null rows are rejected unless `preserveNulls` is enabled. Each yielded
+result has the same `vector`, optional `residualVector` and `validityVector`, and
+`destroy()` contract as `convertArrowColumnToGPUVector`, plus
+`sourceBatchIndex` and `sourceRowIndexOffset`. Column options retain `format`,
+`color`, `preserveNulls`, `fp64`, and per-row `transform` behavior.
+
+`convertArrowRecordBatchesToGPUColumns(device, source, columns, {signal})` applies
+those options to named fields in each record batch. Each column descriptor adds a
+unique `name` and optional `source` field path. Results contain a `columns` map,
+`length`, `sourceBatchIndex`, `sourceRowIndexOffset`, and an idempotent `destroy()`
+that releases all column outputs, including residual and validity buffers.
+
+```typescript
+import {convertArrowRecordBatchesToGPUColumns} from '@luma.gl/graph/arrow';
+
+for await (const prepared of convertArrowRecordBatchesToGPUColumns(device, batches, [
+  {name: 'position', format: 'float32x3', color: false, preserveNulls: false, fp64: true}
+], {signal})) {
+  try {
+    // Consume prepared.columns.position.vector and its residualVector here.
+  } finally {
+    prepared.destroy();
+  }
+}
+```
+
+Both APIs share the generic record-batch converter's abortable iterator. They read
+one input per pull and yield one result per input. Byte budgets and automatic batch
+splitting are available on the generic record-batch converter only. To cap memory
+for a fixed-width column stream, supply smaller input chunks or batches. Empty inputs retain their stream
+positions. Output formats and the presence of companion vectors must remain stable;
+a mismatch releases the rejected result. Failure partway through a batch releases
+columns already converted for that batch. Abort interrupts pending reads and requests
+source cleanup without waiting for a stalled iterator's `return()`. Synchronous
+conversion cannot be interrupted mid-call; its result is released if abort is observed
+before yielding. Already yielded results always remain caller-owned, including when
+the consumer breaks out of the loop.

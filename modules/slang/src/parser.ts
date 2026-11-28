@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {isSlangResource} from './resources';
+
 import type {
   Attribute,
   Expression,
@@ -9,6 +11,7 @@ import type {
   SlangType,
   Statement,
   Structure,
+  SwitchClause,
   Token,
   Variable
 } from './ast';
@@ -36,6 +39,11 @@ const PRECEDENCE: Record<string, number> = {
   '*=': 1,
   '/=': 1,
   '%=': 1,
+  '&=': 1,
+  '|=': 1,
+  '^=': 1,
+  '<<=': 1,
+  '>>=': 1,
   '||': 3,
   '&&': 4,
   '|': 5,
@@ -47,6 +55,8 @@ const PRECEDENCE: Record<string, number> = {
   '>': 9,
   '<=': 9,
   '>=': 9,
+  '<<': 10,
+  '>>': 10,
   '+': 11,
   '-': 11,
   '*': 12,
@@ -61,9 +71,15 @@ export class SlangParser {
 
   constructor(
     source: string,
-    private sourceName: string
+    private sourceName: string,
+    private options: {
+      typeNames?: readonly string[];
+      tokens?: Token[];
+      allowPrototypes?: boolean;
+    } = {}
   ) {
-    this.tokens = tokenizeSlang(source, sourceName);
+    this.tokens = options.tokens || tokenizeSlang(source, sourceName);
+    options.typeNames?.forEach(name => this.typeNames.add(name));
     // Slang permits using structures before their declarations.
     for (let index = 0; index < this.tokens.length - 1; index++) {
       if (this.tokens[index].text === 'struct') {
@@ -178,7 +194,9 @@ export class SlangParser {
           parameters,
           semantic,
           attributes,
-          body: this.parseBlock(),
+          ...(this.options.allowPrototypes && this.peek().text === ';'
+            ? {prototype: true, body: {...this.take(), kind: 'empty' as const}}
+            : {body: this.parseBlock()}),
           location: name
         };
         declarations.push(declaration);
@@ -226,16 +244,7 @@ export class SlangParser {
   }
   private parseType(): SlangType {
     const name = this.identifier();
-    if (
-      !this.isType(name.text) &&
-      ![
-        'ConstantBuffer',
-        'StructuredBuffer',
-        'RWStructuredBuffer',
-        'Texture2D',
-        'SamplerState'
-      ].includes(name.text)
-    ) {
+    if (!this.isType(name.text) && !isSlangResource({name: name.text})) {
       this.fail(`Unsupported type or declaration ${name.text}`, name);
     }
     const type: SlangType = {name: name.text};
@@ -246,6 +255,15 @@ export class SlangParser {
     return type;
   }
   private parseVariable(): Variable {
+    if (['let', 'var'].includes(this.peek().text)) {
+      const immutable = this.take().text === 'let';
+      const name = this.identifier();
+      const type = this.match(':') ? this.parseType() : {name: '$inferred'};
+      const variable = this.finishVariable(type, name, immutable ? ['let'] : [], []);
+      if (!variable.initializer && (immutable || type.name === '$inferred'))
+        this.fail('Inferred variables and let declarations require an initializer', name);
+      return variable;
+    }
     const attributes = this.parseAttributes();
     const modifiers = this.parseModifiers();
     const type = this.parseType();
@@ -346,6 +364,39 @@ export class SlangParser {
       const alternate = this.match('else') ? this.parseStatement() : undefined;
       return {...location, kind: 'if', condition, consequent, alternate};
     }
+    if (this.match('switch')) {
+      this.expect('(');
+      const selector = this.parseExpression();
+      this.expect(')');
+      this.expect('{');
+      const clauses: SwitchClause[] = [];
+      while (!this.match('}')) {
+        const clauseLocation = this.peek();
+        const labels: (Expression | null)[] = [];
+        do {
+          if (this.match('case')) labels.push(this.parseExpression());
+          else if (this.match('default')) labels.push(null);
+          else this.fail('Switch bodies require case or default labels');
+          this.expect(':');
+        } while (['case', 'default'].includes(this.peek().text));
+        const statements: Statement[] = [];
+        while (!['case', 'default', '}'].includes(this.peek().text)) {
+          if (this.peek().kind === 'end') this.fail('Unterminated switch');
+          statements.push(this.parseStatement());
+        }
+        clauses.push({...clauseLocation, labels, statements});
+      }
+      return {...location, kind: 'switch', selector, clauses};
+    }
+    if (this.match('do')) {
+      const body = this.parseStatement();
+      this.expect('while');
+      this.expect('(');
+      const condition = this.parseExpression();
+      this.expect(')');
+      this.expect(';');
+      return {...location, kind: 'do', condition, body};
+    }
     if (this.match('while')) {
       this.expect('(');
       const condition = this.parseExpression();
@@ -376,6 +427,7 @@ export class SlangParser {
   private parseSimpleStatement(): Statement {
     const location = this.peek();
     if (
+      ['let', 'var'].includes(location.text) ||
       MODIFIERS.has(location.text) ||
       (this.isType(location.text) && this.peek(1).kind === 'identifier')
     ) {
@@ -421,6 +473,17 @@ export class SlangParser {
         operand: this.parsePrefix(),
         postfix: false
       };
+    }
+    if (token.text === '{') {
+      const elements: Expression[] = [];
+      if (!this.match('}')) {
+        do {
+          if (this.peek().text === '}') break;
+          elements.push(this.parseExpression());
+        } while (this.match(','));
+        this.expect('}');
+      }
+      return {...token, kind: 'initializer', elements};
     }
     if (token.text === '(') {
       if (this.isType(this.peek().text) && this.peek(1).text === ')') {

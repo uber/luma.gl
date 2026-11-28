@@ -17,31 +17,34 @@ import {GLTFExample} from '@site/src/examples';
 
 <GltfDocsTabs active="overview" />
 
-`@luma.gl/gltf` is a standards-first asset runtime for physically based materials, animated
+`@luma.gl/engine/gltf` is a standards-first asset runtime for physically based materials, animated
 characters, morph deformation, native animation pointers, and source-faithful `.gltf` / `.glb`
 interchange across WebGPU and WebGL. It turns postprocessed glTF assets into ordinary luma.gl
 scenegraphs and exports generic scene descriptors without depending on a particular renderer.
 
-File loading, decompression, and glTF postprocessing belong to `@loaders.gl/gltf`; animation
+File loading, decompression, and glTF postprocessing belong to `@loaders.gl/scene/gltf`; animation
 primitives, geometry, and shader modules remain in their existing luma.gl packages.
 
 <GLTFExample embedded showStats={false} />
 
+The glTF runtime is an optional engine subpath; it is not loaded by the engine root.
+Use `@luma.gl/engine/gltf-physics` for its physics integration.
+
 ## Installation
 
 ```bash
-npm install @luma.gl/gltf @loaders.gl/core @loaders.gl/gltf
+npm install @luma.gl/engine @loaders.gl/core @loaders.gl/scene
 ```
 
 A rendering application also needs a configured `Device` from `@luma.gl/core`, backed by
-`@luma.gl/webgl` or `@luma.gl/webgpu`.
+`@luma.gl/core/webgl` or `@luma.gl/core/webgpu`.
 
 ## Load and animate an asset
 
 ```ts
 import {load} from '@loaders.gl/core';
-import {GLTFLoader, postProcessGLTF} from '@loaders.gl/gltf';
-import {createScenegraphsFromGLTF} from '@luma.gl/gltf';
+import {GLTFLoader} from '@loaders.gl/scene/gltf';
+import {createScenegraphsFromGLTF, postProcessGLTF} from '@luma.gl/engine/gltf';
 
 const asset = await load('/models/model.glb', GLTFLoader);
 const gltf = postProcessGLTF(asset);
@@ -68,15 +71,20 @@ requestAnimationFrame(renderFrame);
 [glTF animation and deformation](/docs/api-reference/gltf/gltf-animation) before mixing the
 legacy wall-clock API with direct mixer controls.
 
-## What loaders.gl already provides
+## Loading and postprocessing
 
-`@loaders.gl/gltf` is the asset decoder for the complete luma.gl pipeline. Its `GLTFLoader`,
-`postProcessGLTF()`, and `GLBWriter` already own these format-level capabilities:
+`@luma.gl/engine/gltf` owns its glTF document types and `postProcessGLTF()`. The postprocessor accepts
+standard glTF JSON plus resolved buffers and images, without fetching resources or importing
+loaders.gl. `GLTFLoader` remains an optional application-level decoder for file loading,
+compression, and texture transcoding. The package still uses loaders.gl for GLB writing and
+PBR environment image loading in this migration stage.
+
+The pipeline separates these responsibilities:
 
 | Loader capability | Existing behavior |
 | --- | --- |
 | `.gltf` and `.glb` containers | Parse JSON and binary glTF containers, linked binary buffers, embedded data URIs, and referenced images. |
-| Postprocessed accessors | Resolve scene references and materialize typed accessor values, including interleaved buffer views and authored normalization metadata. |
+| Postprocessed accessors (luma.gl) | Resolve scene references and materialize typed accessor values, including interleaved and sparse buffer views and authored normalization metadata. |
 | `KHR_draco_mesh_compression` | Decompress supported Draco mesh primitives before luma.gl builds GPU geometry. |
 | `EXT_meshopt_compression` | Decode meshopt-compressed buffer views before their accessor values reach the renderer. |
 | `KHR_meshopt_compression` | Decode Khronos meshopt-compressed buffer views before their accessor values reach the renderer. |
@@ -87,10 +95,11 @@ legacy wall-clock API with direct mixer controls.
 | Legacy `KHR_texture_transform` preprocessing | Optionally bake supported source UV transforms. Runtime per-slot shader transforms and animated texture pointers remain renderer-owned. |
 | Binary GLB output | Encode aligned GLB container headers and JSON/BIN chunks through the existing `GLBWriter`. |
 
-Call `postProcessGLTF()` explicitly: loaders.gl v4 does not apply it automatically. Runtime
-animation and geometry consume the resulting accessor `value` and `components`; luma.gl does not
-need a second buffer-view decoder. `exportGLTF()` still owns scene-to-glTF descriptor mapping,
-while `GLBWriter` owns the binary container envelope.
+Call luma.gl's `postProcessGLTF()` explicitly after loading. Existing loaders.gl postprocessed
+results remain structurally compatible with luma.gl's scenegraph, material, and animation APIs.
+Runtime animation and geometry consume the resulting accessor `value` and `components`.
+The shared example exporter owns scene-to-glTF descriptor mapping and uses loaders.gl
+`GLBWriter` for the binary container envelope. Neither is shipped by `@luma.gl/engine/gltf`.
 
 The installed loader supports both `EXT_meshopt_compression` and the newer
 `KHR_meshopt_compression` release candidate. Generic browser AVIF decoding still does not imply
@@ -101,14 +110,41 @@ loaders.gl also has a legacy CPU `KHR_texture_transform` preprocessing path. lum
 shader-side per-material transforms because animated pointers and independent texture slots are
 render-time concerns; an authored transform must not be applied twice across those layers.
 
+## `postProcessGLTF()` and document types
+
+```ts
+import {postProcessGLTF, type GLTFWithBuffers} from '@luma.gl/engine/gltf';
+
+const asset: GLTFWithBuffers = {
+  json: gltfJSON,
+  buffers: [{arrayBuffer: binaryBuffer, byteOffset: 0, byteLength: binaryBuffer.byteLength}],
+  images: decodedImages
+};
+const gltf = postProcessGLTF(asset);
+```
+
+`GLTF` describes indexed source JSON. `GLTFWithBuffers` pairs that JSON with caller-supplied
+buffer ranges and optional decoded images. `GLTFPostprocessed` describes resolved runtime
+references and typed accessor values. These types are exported by `@luma.gl/engine/gltf`, along with
+their accessor, mesh, node, material, texture, scene, and skin types. Source animation types
+are exported as `GLTFAnimationJSON`, `GLTFAnimationChannelJSON`, and `GLTFAnimationSamplerJSON`
+to distinguish them from the existing runtime animation API. The source sampler type is
+`GLTFSamplerJSON`; `GLTFSampler` retains its existing sampler conversion meaning.
+
+Postprocessing preserves the input JSON and resource bytes and borrows decoded images.
+It does not decompress Draco or meshopt data, transcode textures, or load external URIs.
+Supply resources in the same array order as the source JSON, with compression extensions
+already decoded by a loader when necessary. Animation accessor and node indices remain
+available to luma.gl's animation parser. Call postprocessing once on the loaded container;
+pass its resolved result directly to `createScenegraphsFromGLTF()`.
+
 ## `createScenegraphsFromGLTF()`
 
 ```ts
 const scenegraphs = createScenegraphsFromGLTF(device, gltf, options);
 ```
 
-`gltf` is the object returned by calling `postProcessGLTF()` on the loaded asset. loaders.gl v4
-does not postprocess automatically. The returned `GLTFScenegraphs`
+`gltf` is the object returned by calling `postProcessGLTF()` on the loaded asset. The returned `GLTFScenegraphs`
 bundle contains:
 
 | Property | Contents |
@@ -154,7 +190,7 @@ textures. The application-owned device and borrowed image-based-lighting texture
 type ParseGLTFOptions = {
   modelOptions?: Partial<ModelProps>;
   pbrDebug?: boolean;
-  imageBasedLightingEnvironment?: PBREnvironment;
+  imageBasedLightingEnvironment?: PBREnvironment | PBRLightingEnvironment;
   lights?: boolean;
   useTangents?: boolean;
   useByteColors?: boolean;
@@ -164,6 +200,10 @@ type ParseGLTFOptions = {
 - `modelOptions` supplies additional props to generated primitive models.
 - `pbrDebug` enables shader-level material debugging.
 - `imageBasedLightingEnvironment` supplies existing diffuse, specular, and BRDF lookup textures.
+  It accepts a loaded `PBREnvironment`, or a linear-light
+  [`PBRLightingEnvironment`](/docs/api-reference/engine/lighting/pbr-environment) such as the
+  textures of `createPrefilteredEnvironment()`. See
+  [image-based lighting](/docs/api-reference/gltf/gltf-materials#image-based-lighting).
 - `lights` controls the generated material's punctual-light shader configuration. The returned
   `lights` array is still parsed from the source asset.
 - `useTangents` enables existing authored `TANGENT` attributes; it does not generate missing
@@ -213,13 +253,14 @@ and Animation Studio controls.
 
 ## Source-faithful asset interchange
 
-`exportGLTF()` serializes renderer-independent glTF scene descriptors as embedded JSON or binary
+The shared [example exporter](https://github.com/visgl/luma.gl/blob/master/examples/gltf/gltf-exporter.ts)
+provides `exportGLTF()` as application code. It serializes scene descriptors as embedded JSON or binary
 GLB. Existing hierarchy, skins, inverse bind matrices, morph targets, animation clips, material
 pointers, variants, GPU instancing, cameras, punctual lights, sampler settings, and authored
 physical materials remain available to the output asset.
 
 ```ts
-import {exportGLTF, type GLTFExportScene} from '@luma.gl/gltf';
+import {exportGLTF, type GLTFExportScene} from './gltf-exporter';
 
 const scene: GLTFExportScene = {name: 'Exported scene', nodes: [{name: 'Root'}]};
 const document: string = exportGLTF(scene);
@@ -231,10 +272,31 @@ RGBA vertex colors, normalized joint weights, animation pointers, and resource o
 
 ## Package ownership
 
-- `@loaders.gl/gltf` owns container parsing, linked resources, codec decoding, accessor
-  postprocessing, loader-supported extension decoding, and binary GLB container encoding.
-- `@luma.gl/gltf` interprets glTF-specific scene, material, sampler, light, and animation data.
+- `@loaders.gl/scene/gltf` owns container parsing, linked resources, codec decoding,
+  loader-supported extension decoding, and binary GLB container encoding.
+- Applications choose loaders and writers; luma.gl modules have no loaders.gl dependency.
+- `@luma.gl/engine/gltf` owns accessor postprocessing and interprets glTF-specific scene, material, sampler, light, and animation data.
 - `@luma.gl/engine` owns generic scenegraph, animation, and morph-target primitives.
-- `@luma.gl/shadertools` owns the shared PBR, lighting, and skinning shader modules.
-- `@luma.gl/scene/gltf`, when explicitly imported, adapts decoded glTF data to retained ANARI
+- `@luma.gl/shaders` owns the shared PBR, lighting, and skinning shader modules.
+- `@luma.gl/anari/gltf`, when explicitly imported, adapts decoded glTF data to retained ANARI
   objects without making the core ANARI entry point a glTF loader.
+
+## Experimental physics import
+
+The optional `@luma.gl/engine/gltf-physics` entry point provides `parseGLTFPhysics(rawJSON)`
+and `createGLTFPhysicsWorld(description)`. Install the optional `@luma.gl/graph` peer
+when using it. The importer implements a pinned sphere/box subset of the unratified
+rigid-body and implicit-shape drafts, with explicit per-asset capability issues.
+It supports compound ownership, authored mass properties, kinematics, material
+policies and filtering. This adapter creates a bounded WebGPU simulation; render
+scenegraph synchronization and automatic animation/behavior integration are later
+increments. Ordinary scenegraph loading does not start physics.
+
+## Explore engine features
+
+Learn each material aspect and rendering capability through its API and a live sample in the
+[engine feature guide](/docs/api-guide/engine/features). glTF core and extension mappings are
+described within each feature page; this reference retains the format-specific contracts.
+
+See [`postProcessGLTF`](/docs/api-reference/gltf/post-process-gltf) for the input/output contract,
+resolved types, resource ownership, and migration from loaders.gl.

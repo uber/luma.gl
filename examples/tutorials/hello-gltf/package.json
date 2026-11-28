@@ -1,6 +1,6 @@
 {
   "name": "luma.gl-examples-hello-gltf",
-  "version": "10.0.0-alpha.2",
+  "version": "10.0.0-rc.1",
   "private": true,
   "scripts": {
     "start": "vite",
@@ -8,15 +8,12 @@
     "serve": "vite preview"
   },
   "dependencies": {
-    "@loaders.gl/core": "~5.0.0-alpha.8",
-    "@loaders.gl/gltf": "~5.0.0-alpha.8",
-    "@luma.gl/core": "10.0.0-alpha.2",
-    "@luma.gl/engine": "10.0.0-alpha.2",
-    "@luma.gl/gltf": "10.0.0-alpha.2",
-    "@luma.gl/shadertools": "10.0.0-alpha.2",
-    "@luma.gl/webgl": "10.0.0-alpha.2",
-    "@luma.gl/webgpu": "10.0.0-alpha.2",
-    "@math.gl/core": "5.0.0-alpha.11"
+    "@loaders.gl/core": "^5.0.3",
+    "@loaders.gl/scene": "^5.0.3",
+    "@luma.gl/core": "10.0.0-rc.1",
+    "@luma.gl/engine": "10.0.0-rc.1",
+    "@luma.gl/shaders": "10.0.0-rc.1",
+    "@math.gl/core": "^5.0.5"
   },
   "devDependencies": {
     "typescript": "^6.0.3",

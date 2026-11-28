@@ -1,6 +1,6 @@
 {
   "name": "luma.gl-examples-experimental-gpu-parquet-constellation",
-  "version": "10.0.0-alpha.2",
+  "version": "10.0.0-rc.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,13 +10,12 @@
     "serve": "vite preview"
   },
   "dependencies": {
-    "@loaders.gl/core": "~5.0.0-alpha.8",
-    "@loaders.gl/parquet": "~5.0.0-alpha.8",
-    "@luma.gl/core": "10.0.0-alpha.2",
-    "@luma.gl/engine": "10.0.0-alpha.2",
-    "@luma.gl/gpgpu": "10.0.0-alpha.2",
-    "@luma.gl/shadertools": "10.0.0-alpha.2",
-    "@luma.gl/webgpu": "10.0.0-alpha.2",
+    "@loaders.gl/core": "^5.0.3",
+    "@loaders.gl/tables": "^5.0.3",
+    "@luma.gl/core": "10.0.0-rc.1",
+    "@luma.gl/engine": "10.0.0-rc.1",
+    "@luma.gl/graph": "10.0.0-rc.1",
+    "@luma.gl/shaders": "10.0.0-rc.1",
     "apache-arrow": "^21.1.0",
     "compress-utils": "^0.8.0"
   },

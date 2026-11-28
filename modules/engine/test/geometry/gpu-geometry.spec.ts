@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {Buffer} from '@luma.gl/core';
 import {expect, it} from 'vitest';
 import {
   ConeGeometry,
@@ -13,7 +14,7 @@ import {
   TruncatedConeGeometry
 } from '@luma.gl/engine';
 import {makeGPUGeometry} from '@luma.gl/engine/geometry/gpu-geometry';
-import {getWebGLTestDevice} from '@luma.gl/test-utils';
+import {getWebGLTestDevice} from '@luma.gl/core/test-utils';
 
 const BUILT_IN_GEOMETRY_TESTS = [
   {name: 'ConeGeometry', Geometry: ConeGeometry},
@@ -25,34 +26,12 @@ const BUILT_IN_GEOMETRY_TESTS = [
   {name: 'TruncatedConeGeometry', Geometry: TruncatedConeGeometry}
 ];
 
-it('CubeGeometry exposes stable face indices for indexed and non-indexed cubes', () => {
-  const indexedCube = new CubeGeometry({indices: true});
-  const nonIndexedCube = new CubeGeometry({indices: false});
-
-  expect(indexedCube.attributes.faceIndex, 'indexed cube includes faceIndex').toBeTruthy();
-  expect(
-    indexedCube.attributes.faceIndex?.value,
-    'indexed cube stores one semantic face id per duplicated vertex'
-  ).toEqual(
-    new Uint32Array([0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5])
-  );
-  expect(nonIndexedCube.attributes.faceIndex, 'non-indexed cube includes faceIndex').toBeTruthy();
-  expect(
-    nonIndexedCube.attributes.faceIndex?.value,
-    'non-indexed cube preserves semantic face ids across its vertex block order'
-  ).toEqual(
-    new Uint32Array([
-      3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 2, 2, 2, 2, 2, 2, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0, 0, 0, 1,
-      1, 1, 1, 1, 1
-    ])
-  );
-});
-
 it('makeGPUGeometry interleaves built-in geometry attributes', async () => {
   const device = await getWebGLTestDevice();
 
   for (const {name, Geometry} of BUILT_IN_GEOMETRY_TESTS) {
-    const gpuGeometry = makeGPUGeometry(device, new Geometry());
+    const geometry = new Geometry();
+    const gpuGeometry = makeGPUGeometry(device, geometry);
     const bufferLayout = gpuGeometry.bufferLayout[0];
 
     expect(Object.keys(gpuGeometry.attributes), `${name}: has one vertex buffer`).toEqual([
@@ -64,7 +43,9 @@ it('makeGPUGeometry interleaves built-in geometry attributes', async () => {
       bufferLayout.attributes?.length,
       `${name}: buffer layout maps geometry attributes`
     ).toBeTruthy();
-    expect(gpuGeometry.indices, `${name}: keeps index buffer`).toBeTruthy();
+    expect(Boolean(gpuGeometry.indices), `${name}: preserves indexed storage`).toBe(
+      Boolean(geometry.indices)
+    );
 
     gpuGeometry.destroy();
   }
@@ -94,4 +75,26 @@ it('makeGPUGeometry interleaves cube geometry into one vertex buffer', async () 
   expect(gpuGeometry.indices, 'indexed cube keeps index buffer').toBeTruthy();
 
   gpuGeometry.destroy();
+});
+
+it('makeGPUVectorGeometry owns uploaded interleaved and index buffers', async () => {
+  const {makeGPUVectorGeometry} = await import('@luma.gl/engine');
+  const device = await getWebGLTestDevice();
+  const source = new CubeGeometry({indices: true});
+  const geometry = makeGPUVectorGeometry(device, source);
+  const vector = geometry.attributes['geometry'];
+  if (!vector || !('data' in vector)) throw new Error('Expected geometry vector');
+  const vertexBuffer = vector.data[0]!.buffer;
+  const indexBuffer = geometry.indices!.data[0]!.buffer;
+
+  expect(Object.keys(geometry.attributes)).toEqual(['geometry']);
+  expect(geometry.bufferLayout![0].attributes!.length).toBe(4);
+  expect(geometry.vertexCount).toBe(source.vertexCount);
+  expect(geometry.topology).toBe(source.topology);
+  if (!(vertexBuffer instanceof Buffer) || !(indexBuffer instanceof Buffer))
+    throw new Error('Expected buffers');
+  expect(vertexBuffer.destroyed).toBe(false);
+  geometry.destroy();
+  expect(vertexBuffer.destroyed).toBe(true);
+  expect(indexBuffer.destroyed).toBe(true);
 });

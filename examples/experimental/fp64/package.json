@@ -1,6 +1,6 @@
 {
   "name": "luma.gl-examples-experimental-fp64",
-  "version": "10.0.0-alpha.2",
+  "version": "10.0.0-rc.1",
   "private": true,
   "scripts": {
     "start": "vite",
@@ -8,11 +8,9 @@
     "serve": "vite preview"
   },
   "dependencies": {
-    "@luma.gl/core": "10.0.0-alpha.2",
-    "@luma.gl/engine": "10.0.0-alpha.2",
-    "@luma.gl/shadertools": "10.0.0-alpha.2",
-    "@luma.gl/webgl": "10.0.0-alpha.2",
-    "@luma.gl/webgpu": "10.0.0-alpha.2",
+    "@luma.gl/core": "10.0.0-rc.1",
+    "@luma.gl/engine": "10.0.0-rc.1",
+    "@luma.gl/shaders": "10.0.0-rc.1",
     "react": "^18.2.0",
     "react-dom": "^18.2.0"
   },

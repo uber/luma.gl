@@ -37,20 +37,15 @@ const SPDX_FILE_COPYRIGHT_TEXT_PATTERN = /^\s*(?:\/\/|\/\*+|\*)\s*SPDX-FileCopyr
 
 // Embedded third-party material needs its actual owners and license expressions reviewed before
 // these existing headers can be normalized without incorrectly assigning ownership to vis.gl.
-const TEMPORARY_MIXED_LICENSE_EXCEPTIONS = new Set([
-  'modules/effects/src/passes/postprocessing/fxaa/fxaa.ts',
-  'modules/engine/src/geometries/plane-geometry.ts',
-  'modules/engine/src/geometries/truncated-cone-geometry.ts',
-  'modules/engine/src/geometries/sphere-geometry.ts'
-]);
+const TEMPORARY_MIXED_LICENSE_EXCEPTIONS = new Set<string>();
 
 // This declaration file was copied from Spector.js and must retain its independently reviewed
 // upstream ownership instead of receiving a speculative vis.gl copyright claim.
-const THIRD_PARTY_SOURCE_EXCEPTIONS = new Set(['modules/webgl/src/context/debug/spector-types.ts']);
+const THIRD_PARTY_SOURCE_EXCEPTIONS = new Set(['modules/core/src/webgl-debug/spector-types.ts']);
 
 const PBR_SHADER_SOURCE_FILES = [
-  'modules/shadertools/src/modules/lighting/pbr-material/pbr-material-glsl.ts',
-  'modules/shadertools/src/modules/lighting/pbr-material/pbr-material-wgsl.ts'
+  'modules/shaders/src/modules/lighting/pbr-material/pbr-material-glsl.ts',
+  'modules/shaders/src/modules/lighting/pbr-material/pbr-material-wgsl.ts'
 ];
 
 function listRepositorySourceFiles(): string[] {
