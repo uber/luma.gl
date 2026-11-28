@@ -40,6 +40,9 @@ export function mergeShaderModuleBindingsIntoLayout<TShaderLayout extends AnySha
         if (binding && bindingLayout.visibility !== undefined) {
           binding.visibility = bindingLayout.visibility;
         }
+        if (binding?.type === 'texture' && bindingLayout.sampleType !== undefined) {
+          binding.sampleType = bindingLayout.sampleType;
+        }
       }
     }
   }

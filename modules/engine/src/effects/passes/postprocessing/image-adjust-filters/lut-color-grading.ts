@@ -294,7 +294,7 @@ const module = {
     interpolationMode: 'f32'
   },
   defaultUniforms: {...DEFAULTS, interpolationMode: 0},
-  bindingLayout: [{name: 'colorLut', group: 0}]
+  bindingLayout: [{name: 'colorLut', group: 0, sampleType: 'unfilterable-float'}]
 } as const satisfies ShaderModule<LutUniforms>;
 
 /** The opt-in variant samples the 1D shaper before the 3D table. */
@@ -302,7 +302,10 @@ const moduleWithShaper = {
   ...module,
   source: makeLookupWGSL('shaper-cube'),
   fs: makeLookupGLSL('shaper-cube'),
-  bindingLayout: [...module.bindingLayout, {name: 'colorLutShaper', group: 0}]
+  bindingLayout: [
+    ...module.bindingLayout,
+    {name: 'colorLutShaper', group: 0, sampleType: 'unfilterable-float'}
+  ]
 } as const satisfies ShaderModule<LutUniforms>;
 
 /** The standalone 1D variant requires no 3D table. */
@@ -310,7 +313,7 @@ const moduleShaperOnly = {
   ...module,
   source: makeLookupWGSL('shaper'),
   fs: makeLookupGLSL('shaper'),
-  bindingLayout: [{name: 'colorLutShaper', group: 0}]
+  bindingLayout: [{name: 'colorLutShaper', group: 0, sampleType: 'unfilterable-float'}]
 } as const satisfies ShaderModule<LutUniforms>;
 
 /**

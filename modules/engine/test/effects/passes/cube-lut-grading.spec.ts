@@ -10,7 +10,7 @@ import {lutColorGradingEffect, packColorLut} from '@luma.gl/engine/effects';
 
 it.each([
   {backend: 'WebGL', getDevice: getWebGLTestDevice},
-  {backend: 'WebGPU', getDevice: getWebGPUTestDevice}
+  {backend: 'WebGPU core', getDevice: () => getWebGPUTestDevice('core')}
 ])('LUT grading handles domains, interpolation, and multirow layouts on $backend', async ({
   getDevice
 }, context) => {
