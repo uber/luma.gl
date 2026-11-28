@@ -73,3 +73,7 @@ No implicit upload or readback occurs. The caller retains ownership of every buf
 ## Current scope[​](#current-scope "Direct link to Current scope")
 
 The module decodes A5 cell centers. Boundary generation, neighborhood traversal, hierarchy transforms, and coordinate-to-cell encoding are not part of this first API. They can reuse the shared split-64-bit and command-graph infrastructure while defining their own capacity and precision contracts.
+
+## Cell boundaries[​](#cell-boundaries "Direct link to Cell boundaries")
+
+`GPUA5CellBoundary` writes closed paths into caller-owned GPU views. See the [shared resident boundary contract](https://luma.gl/next/docs/api-reference/experimental/gpu-dggs.md#resident-cell-boundaries) for slot capacity, counts, and coverage.

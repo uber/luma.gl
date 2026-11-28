@@ -98,3 +98,7 @@ The center decoder already supplies the hard pieces future operations need: spli
 * a hybrid coordinate encoder with an ambiguity mask;
 * fixed-radius neighborhood expansion with explicit output capacity;
 * parent/child transforms that remain entirely in integer space.
+
+## Cell boundaries[​](#cell-boundaries "Direct link to Cell boundaries")
+
+`GPUH3CellBoundary` writes closed paths into caller-owned GPU views. See the [shared resident boundary contract](https://luma.gl/next/docs/api-reference/experimental/gpu-dggs.md#resident-cell-boundaries) for slot capacity, counts, and coverage.
