@@ -36,6 +36,7 @@ import {GPUExpression} from './gpu-expression';
 import type {GPUDataFrameAggregationDefinition} from './gpu-group-by-query';
 import {
   CompiledGPUDataFrameQuery,
+  addGPUDataFrameAggregateProjections,
   addGPUDataFrameResultPredicate,
   projectGPUDataFrameQueryResult,
   compileGPUDataFrameQuery,
@@ -63,6 +64,8 @@ export class CompiledGPUDataFrameAggregation<
 type GPUGlobalAggregationResultOptions = {
   /** Visible aggregate columns in SELECT order. */
   columns: readonly string[];
+  /** Computed SELECT fields over the singleton reduction row. */
+  expressions?: readonly GPUDataFrameDerivedColumn[];
   /** Predicate bound to the reduction outputs. */
   having?: GPUExpression<boolean, string>;
   /** Singleton page bounds applied after aggregation. */
@@ -114,6 +117,8 @@ function addGPUGlobalAggregationsToGraph<Selection extends GPUTypeMap, Result ex
   const ownedVectors: GPUVector[] = [];
   /** Borrowed projection that drops internal aggregate outputs. */
   let projection: GPUDataFrame<Result> | undefined;
+  /** Retains each computed projection until the command graph is destroyed. */
+  const computedTables: {destroy(): void}[] = [];
   let table: ReturnType<typeof createGPUAnalyticsResultTable<Selection, Result>> | undefined;
 
   try {
@@ -195,6 +200,15 @@ function addGPUGlobalAggregationsToGraph<Selection extends GPUTypeMap, Result ex
     const resultValidity = Object.freeze(validity) as Readonly<GPUDataFrameValidity<Result>>;
     /** Global reductions do not carry source dictionaries. */
     const dictionaries = Object.freeze({}) as Readonly<GPUDataFrameDictionaries<Result>>;
+    /** Aggregate columns exposed to HAVING and the final projection. */
+    const prepared = addGPUDataFrameAggregateProjections<Result>(
+      context.graph,
+      prefix + '-result-expressions',
+      {table, validity: resultValidity, dictionaries},
+      result?.expressions ?? [],
+      ownedVectors,
+      computedTables
+    );
     /** Aggregate-row selection, independent of the query's source-row selection. */
     let selection:
       | {mask: GPUVector<'uint32'>; rows: GPUVector<'uint32'>; count: GPUVector<'uint32'>}
@@ -242,9 +256,7 @@ function addGPUGlobalAggregationsToGraph<Selection extends GPUTypeMap, Result ex
       const maskView = context.graph.importGPUVector(prefix + '-result-mask-view', mask);
       /** The working aggregate table includes hidden reductions until HAVING is evaluated. */
       const aggregateFrame = new GPUDataFrame({
-        table,
-        validity: resultValidity,
-        dictionaries,
+        ...prepared,
         ownership: 'borrowed'
       });
       try {
@@ -268,17 +280,17 @@ function addGPUGlobalAggregationsToGraph<Selection extends GPUTypeMap, Result ex
         })
       );
     }
-    if (result && result.columns.length !== fields.length) {
+    if (result && (computedTables.length || result.columns.length !== fields.length)) {
       projection = projectGPUDataFrameQueryResult(
-        {table, validity: resultValidity, dictionaries},
+        prepared,
         result.columns as readonly (keyof Result & string)[]
       );
     }
     return {
-      table: projection?.table ?? table,
-      validity: projection?.validity ?? resultValidity,
+      table: projection?.table ?? prepared.table,
+      validity: projection?.validity ?? prepared.validity,
       dictionaries,
-      ownedTables: projection ? [projection, table] : [table],
+      ownedTables: [...(projection ? [projection] : []), ...computedTables, table],
       ownedVectors,
       createCompiled: props =>
         new CompiledGPUDataFrameAggregation(
@@ -305,6 +317,7 @@ function addGPUGlobalAggregationsToGraph<Selection extends GPUTypeMap, Result ex
     };
   } catch (error) {
     projection?.destroy();
+    for (const computed of computedTables) computed.destroy();
     table?.destroy();
     for (const vector of ownedVectors) {
       vector.destroy();

@@ -813,6 +813,37 @@ export function addGPUDataFrameResultProjection<T extends GPUTypeMap>(
   return {table, validity, dictionaries, destroy: () => table.destroy()};
 }
 
+/** Materializes each post-aggregate expression with an independent storage binding budget. */
+export function addGPUDataFrameAggregateProjections<Result extends GPUTypeMap>(
+  graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+  id: string,
+  source: Pick<GPUDataFrame<Result>, 'table' | 'validity' | 'dictionaries'>,
+  expressions: readonly GPUDataFrameDerivedColumn[],
+  ownedVectors: GPUVector[],
+  ownedTables: {destroy(): void}[]
+): Pick<GPUDataFrame<Result>, 'table' | 'validity' | 'dictionaries'> {
+  /** Each projection retains the previous stage's values and adds one computed field. */
+  let prepared = source;
+  for (const [index, expression] of expressions.entries()) {
+    const frame = new GPUDataFrame<Result>({...prepared, ownership: 'borrowed'});
+    try {
+      const projection = addGPUDataFrameResultProjection(
+        graph,
+        id + '-' + index,
+        frame,
+        [...frame.columnNames, expression.name as keyof Result & string],
+        [expression],
+        ownedVectors
+      );
+      ownedTables.push(projection);
+      prepared = projection;
+    } finally {
+      frame.destroy();
+    }
+  }
+  return prepared;
+}
+
 /** Emits one closed-AST expression kernel for one preserved, nonempty source record batch. */
 function addGPUQueryPredicatePass(
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>,

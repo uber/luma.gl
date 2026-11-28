@@ -967,6 +967,58 @@ test('joined WHERE filters the input to both global and grouped aggregation', as
   expect(Array.from(global.getChild('total') ?? [])).toEqual([4]);
 });
 
+test('global SELECT evaluates scalar expressions over aggregate outputs before HAVING', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const result = await executeGPUQuery(
+    device,
+    samples,
+    'SELECT COALESCE(SUM(score), 0) * :factor AS scaled, COUNT(*) AS total, MAX(score) - MIN(score) AS spread FROM samples HAVING scaled > 0 ORDER BY 1',
+    {factor: 2}
+  );
+  const reductions = queryArrowSQL(
+    'SELECT SUM(score) AS total, MIN(score) AS low, MAX(score) AS high FROM samples',
+    new Map([['samples', samples]])
+  );
+  const reference = queryArrowSQL(
+    'SELECT COALESCE(total, 0) * 2 AS scaled, high - low AS spread FROM reductions',
+    new Map([['reductions', reductions]])
+  );
+  expect(result.schema.fields.map(field => field.name)).toEqual(['scaled', 'total', 'spread']);
+  expect(Array.from(result.getChild('total') ?? [])).toEqual([6]);
+  expect(Array.from(result.getChild('scaled') ?? [])).toEqual(
+    Array.from(reference.getChild('scaled') ?? [])
+  );
+  expect(Array.from(result.getChild('spread') ?? [])).toEqual(
+    Array.from(reference.getChild('spread') ?? [])
+  );
+});
+
+test('grouped SELECT combines a hidden computed key and reductions before sorting and paging', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const result = await executeGPUQuery(
+    device,
+    samples,
+    'SELECT SUM(score) + FLOOR(score) AS adjusted, COUNT(*) AS total FROM samples GROUP BY FLOOR(score) HAVING adjusted > 0 ORDER BY adjusted DESC LIMIT 1 OFFSET 1'
+  );
+  expect(result.schema.fields.map(field => field.name)).toEqual(['adjusted', 'total']);
+  expect(Array.from(result.getChild('adjusted') ?? [])).toEqual([4]);
+  expect(Array.from(result.getChild('total') ?? [])).toEqual([2]);
+});
+
+test('computed SELECT preserves null aggregates on empty inputs', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const result = await executeGPUQuery(
+    device,
+    new arrow.Table(samples.schema),
+    'SELECT SUM(score) + 1 AS adjusted, COALESCE(SUM(score), 0) + 1 AS fallback FROM samples LIMIT 1'
+  );
+  expect(Array.from(result.getChild('adjusted') ?? [])).toEqual([null]);
+  expect(Array.from(result.getChild('fallback') ?? [])).toEqual([1]);
+});
+
 /** Builds a native Arrow table with stable input types and nullable scores. */
 function makeSamples(identifiers: number[], scores: (number | null)[]): arrow.Table {
   return arrow.tableFromArrays({
