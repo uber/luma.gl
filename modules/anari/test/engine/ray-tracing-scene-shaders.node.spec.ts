@@ -223,12 +223,20 @@ describe('graph-accelerated ray tracing shaders', () => {
       RAY_TRACING_SCENE_SHADER.match(
         /let inverseDirection = makeInverseRayDirection\(ray\.direction\);/g
       )
-    ).toHaveLength(2);
+    ).toHaveLength(1);
     expect(
       RAY_TRACING_SCENE_SHADER.match(
         /let inverseLocalDirection = makeInverseRayDirection\(localDirection\);/g
       )
-    ).toHaveLength(2);
+    ).toHaveLength(1);
+    expect(RAY_TRACING_SCENE_SHADER).toContain(
+      'vec3<f32>(1.0) / select(ray.direction, vec3<f32>(1.0), parallelAxes)'
+    );
+    expect(RAY_TRACING_SCENE_SHADER).toContain(
+      'vec3<f32>(1.0) / select(localDirection, vec3<f32>(1.0), parallelAxes)'
+    );
+    expect(RAY_TRACING_SCENE_SHADER).toContain('fn intersectShadowNodeBounds');
+    expect(RAY_TRACING_SCENE_SHADER).toContain('fn intersectShadowBlasBounds');
     expect(
       RAY_TRACING_SCENE_SHADER.match(
         /var pendingNodes: array<PendingRayNode, BVH_STACK_CAPACITY>;/g

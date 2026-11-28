@@ -181,6 +181,17 @@ it('reports sampled traversal counts from the submitted frame', async () => {
     expect(counters?.tlasNodes).toBeGreaterThan(0);
     expect(counters?.shadowRays).toBeGreaterThan(0);
     expect(counters?.continuationRays).toBeGreaterThan(0);
+    expect(counters?.byRayType.primary).toMatchObject({rays: 4});
+    expect(counters?.byRayType.guide).toMatchObject({rays: 4});
+    expect(counters?.byRayType.shadow.rays).toBe(counters?.shadowRays);
+    expect(counters?.byRayType.continuation.rays).toBe(counters?.continuationRays);
+    expect(counters?.byRayType.shadow.tlasNodes).toBeGreaterThan(0);
+    expect(counters?.byRayType.continuation.tlasNodes).toBeGreaterThan(0);
+    for (const metric of ['tlasNodes', 'blasNodes', 'triangleTests'] as const) {
+      expect(Object.values(counters!.byRayType).reduce((sum, ray) => sum + ray[metric], 0)).toBe(
+        counters![metric]
+      );
+    }
     const primaryHitGuides = {
       ...scene,
       background: [0, 0, 0, 1] as const,
