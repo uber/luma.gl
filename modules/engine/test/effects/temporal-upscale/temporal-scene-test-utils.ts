@@ -97,8 +97,9 @@ type SceneOptions = {
 /** Per-frame public tuning knobs accepted by the fixture. */
 type TuningOptions = Pick<
   TemporalUpscalerRenderOptions,
-  'kernelSharpness' | 'responsiveness' | 'reset' | 'debugView'
->;
+  'kernelSharpness' | 'responsiveness' | 'resetHistory' | 'debugView'
+> &
+  Partial<Pick<TemporalUpscalerRenderOptions, 'target'>>;
 
 /** Tiny offscreen fixture with explicit ownership, including cleanup after partial setup. */
 export function createTemporalScene(
@@ -289,12 +290,13 @@ export function createTemporalScene(
         );
         draw(inputPipeline, inputTarget);
         draw(referencePipeline, referenceTarget);
+        const {target = outputTarget, ...tuningOptions} = tuning;
         const options: TemporalUpscalerGraphFrame = {
           currentJitter: [jitter[0] / renderSize[0], jitter[1] / renderSize[1]],
           sharpness: 0,
           // The tests state the responsiveness; the library default is not 0.
           responsiveness: 0,
-          ...tuning
+          ...tuningOptions
         };
         if (graphRender) {
           graphRender(options);
@@ -304,7 +306,7 @@ export function createTemporalScene(
             colorTexture,
             depthTexture,
             velocityTexture,
-            target: outputTarget
+            target
           });
           device.submit();
         }
