@@ -34,11 +34,12 @@ The font preparation subpath has no GPU runtime or loaders.gl imports. Existing 
   distance fields and records the required threshold and smoothing settings.
 
 SDF atlases request `ceil(radius * (1 - cutoff))` pixels of padding (9 pixels with the
-defaults). Following deck.gl, this automatic padding is capped at
-`floor(atlasWidth / 2 - fontSize)` to leave room for wide glyphs. Very large font sizes or
-distance-field radii can therefore still truncate the field. Larger caller-provided
-`buffer` values are preserved. Glyph frames from `buildSdfFontAtlas()` include the
-rasterized padding while layout advances and baselines remain unchanged.
+defaults). This automatic padding is capped at `floor((MAX_CANVAS_WIDTH - fontSize) / 5)` so
+that TinySDF bitmaps, which are at most `fontSize + 5 * buffer` pixels wide, fit the
+1024-pixel atlas. Very large font sizes or distance-field radii can therefore still truncate
+the field. Larger caller-provided `buffer` values are preserved. Glyph frames from
+`buildSdfFontAtlas()` include the rasterized padding while layout advances and baselines remain
+unchanged.
 
 Both builders cache identical inputs and incrementally add newly requested characters.
 
@@ -235,7 +236,7 @@ diagnostic tools.
 ## Custom browser font atlases
 
 `@luma.gl/engine/text-fonts` exports `buildBrowserFontAtlas`, `resolveBrowserFontAtlasSettings`,
-and the `BrowserFontRenderer` type for integrations that supply their own glyph images.
+the atlas width `MAX_CANVAS_WIDTH`, and the `BrowserFontRenderer` type for integrations that supply their own glyph images.
 The renderer measures glyphs and font-wide metrics and returns `ImageData` for each glyph.
 Omitting `cacheKey` builds an independent atlas; callers that opt into shared caching must
 provide a key that uniquely identifies the renderer and all rasterization settings.

@@ -40,9 +40,11 @@ const DEFAULT_SDF_FONT_ATLAS_SETTINGS: Required<
 export function buildSdfFontAtlas(props: SdfFontAtlasSettings = {}): FontAtlas {
   const {cutoff, radius, smoothing} = {...DEFAULT_SDF_FONT_ATLAS_SETTINGS, ...props};
   const settings = resolveBrowserFontAtlasSettings(props);
-  // deck.gl#10780: reserve the full exterior distance field in both packing and rasterization.
+  // Reserve the full exterior distance field in both packing and rasterization (deck.gl#10780).
   const fieldPadding = Math.ceil(radius * (1 - cutoff));
-  const maxPadding = Math.floor(MAX_CANVAS_WIDTH / 2 - settings.fontSize);
+  // TinySDF clips glyphs to `fontSize + 3 * buffer` and pads each side by `buffer`, so bitmaps are
+  // at most `fontSize + 5 * buffer` wide. Cap the padding so that width fits the atlas.
+  const maxPadding = Math.floor((MAX_CANVAS_WIDTH - settings.fontSize) / 5);
   settings.buffer = Math.max(settings.buffer, Math.min(fieldPadding, maxPadding));
   const {fontFamily, fontWeight, fontSize, buffer} = settings;
   return buildBrowserFontAtlas({

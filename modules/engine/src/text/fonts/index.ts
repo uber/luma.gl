@@ -45,6 +45,7 @@ export {
 
 export {
   buildBrowserFontAtlas,
+  MAX_CANVAS_WIDTH,
   resolveBrowserFontAtlasSettings,
   setFontAtlasCacheLimit,
   ensureFontAtlasCacheCapacity,

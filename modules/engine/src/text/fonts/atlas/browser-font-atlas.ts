@@ -66,6 +66,7 @@ const DEFAULT_BROWSER_FONT_ATLAS_SETTINGS: ResolvedBrowserFontAtlasSettings = {
   fontSize: 64,
   buffer: 4
 };
+/** Width in pixels of the canvas that browser font atlases pack glyphs into. */
 export const MAX_CANVAS_WIDTH = 1024;
 const DEFAULT_ASCENT = 0.9;
 const DEFAULT_DESCENT = 0.3;
