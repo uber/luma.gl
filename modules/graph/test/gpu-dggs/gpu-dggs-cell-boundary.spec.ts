@@ -26,6 +26,8 @@ it('decodes native resident H3 and A5 views with sliced buffers and per-cell cou
     const capacity = getDGGSCellBoundaryCapacity(family);
     const format = h3 ? 'float32x2' : 'float32x4';
     const components = h3 ? 2 : 4;
+    // Use the geographic tolerances from the existing Arrow boundary parity suite.
+    const tolerance = h3 ? 0.03 : 0.01;
     const wordOrder = h3 ? 'little-endian' : 'high-low';
     const Boundary = h3 ? GPUH3CellBoundary : GPUA5CellBoundary;
     const words = new Uint32Array(1 + keys.length * 2);
@@ -106,8 +108,20 @@ it('decodes native resident H3 and A5 views with sliced buffers and per-cell cou
         for (let vertexIndex = 0; vertexIndex < capacity; vertexIndex++) {
           const [longitude, latitude] = expected[vertexIndex] ?? expected[0] ?? [0, 0];
           const offset = 1 + (rowIndex * capacity + vertexIndex) * components;
-          expect(values[offset]).toBeCloseTo(longitude, 2);
-          expect(values[offset + 1]).toBeCloseTo(latitude, 2);
+          if (expected.length === 0) {
+            expect([...values.slice(offset, offset + components)]).toEqual(
+              new Array(components).fill(0)
+            );
+          } else {
+            expect(Math.abs(values[offset] - longitude)).toBeLessThanOrEqual(tolerance);
+            expect(Math.abs(values[offset + 1] - latitude)).toBeLessThanOrEqual(tolerance);
+            if (vertexIndex >= expected.length - 1) {
+              const firstOffset = 1 + rowIndex * capacity * components;
+              expect([...values.slice(offset, offset + components)]).toEqual([
+                ...values.slice(firstOffset, firstOffset + components)
+              ]);
+            }
+          }
           if (!h3) expect([...values.slice(offset + 2, offset + 4)]).toEqual([0, 0]);
         }
       }
