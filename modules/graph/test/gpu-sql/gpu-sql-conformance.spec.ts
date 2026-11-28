@@ -908,6 +908,65 @@ test('joined computed group keys can feed hidden HAVING and sort aggregates', as
   expect(Array.from(result.getChild('total') ?? [])).toEqual([4, 1]);
 });
 
+test.each([
+  {
+    join: 'LEFT',
+    where: 'r.score IS NULL',
+    suffix: 'ORDER BY l.id DESC LIMIT 2 OFFSET 1',
+    expected: [5, 3]
+  },
+  {join: 'LEFT', where: 'r.score > :minimum OR l.id = 1', suffix: 'LIMIT 2', expected: [1, 2]},
+  {join: 'INNER', where: 'r.score IS NULL', suffix: 'ORDER BY l.id', expected: [5]}
+])('joined WHERE applies before pagination for $join JOIN with $where', async ({
+  join,
+  where,
+  suffix,
+  expected
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const right = makeSamples([2, 4, 5], [6, 3, null]);
+  const parameters = {minimum: 4};
+  const from = `FROM samples l ${join} JOIN payloads r ON l.id = r.id WHERE ${where}`;
+  const sql = `SELECT l.id AS id ${from} ${suffix}`;
+  const reference = queryArrowSQL(
+    sql.replace('ORDER BY l.id', 'ORDER BY id'),
+    new Map([
+      ['samples', samples],
+      ['payloads', right]
+    ]),
+    {parameters}
+  );
+  const result = await executeGPUQuery(device, samples, sql, parameters, right);
+  expect(result.schema.fields.map(field => field.name)).toEqual(['id']);
+  expect(Array.from(reference.getChild('id') ?? [])).toEqual(expected);
+  expect(Array.from(result.getChild('id') ?? [])).toEqual(expected);
+});
+
+test('joined WHERE filters the input to both global and grouped aggregation', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const right = makeSamples([2, 4, 5], [6, 3, null]);
+  const from = 'FROM samples l LEFT JOIN payloads r ON l.id = r.id WHERE r.score IS NULL';
+  const grouped = await executeGPUQuery(
+    device,
+    samples,
+    `SELECT r.score AS bucket, COUNT(*) AS total ${from} GROUP BY r.score`,
+    undefined,
+    right
+  );
+  const global = await executeGPUQuery(
+    device,
+    samples,
+    `SELECT COUNT(*) AS total ${from} HAVING COUNT(*) > 0`,
+    undefined,
+    right
+  );
+  expect(Array.from(grouped.getChild('bucket') ?? [])).toEqual([null]);
+  expect(Array.from(grouped.getChild('total') ?? [])).toEqual([4]);
+  expect(Array.from(global.getChild('total') ?? [])).toEqual([4]);
+});
+
 /** Builds a native Arrow table with stable input types and nullable scores. */
 function makeSamples(identifiers: number[], scores: (number | null)[]): arrow.Table {
   return arrow.tableFromArrays({

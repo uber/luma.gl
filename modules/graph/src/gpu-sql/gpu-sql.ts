@@ -262,12 +262,31 @@ function buildGPUSQLPlan(
   const qualifier = statement.alias ?? statement.table;
   const resolve = (reference: GPUSQLColumnReference): string =>
     resolveGPUSQLColumn(reference, qualifier, frame.columnNames);
+  /** Right-dependent predicates must see the null-extended joined rows. */
+  let joinedWhere: Expression | undefined;
   if (statement.predicate) {
-    query = query.filter(
-      new GPUExpression<boolean, string>(
-        lowerSQLExpression(statement.predicate, parameters, resolve)
-      )
-    );
+    const join = statement.join;
+    const right = join && tables[join.table.toLowerCase()];
+    let usesRight = false;
+    const node = lowerSQLExpression(statement.predicate, parameters, reference => {
+      if (
+        join &&
+        right &&
+        matchesGPUSQLColumn(reference, join.alias ?? join.table, right.columnNames) &&
+        !matchesGPUSQLColumn(reference, qualifier, frame.columnNames)
+      ) {
+        usesRight = true;
+        return reference.name;
+      }
+      return resolve(reference);
+    });
+    if (usesRight) {
+      if (join?.type !== 'inner' && join?.type !== 'left')
+        throw new Error('GPUSQL right WHERE inputs require INNER or LEFT JOIN');
+      joinedWhere = statement.predicate;
+    } else {
+      query = query.filter(new GPUExpression<boolean, string>(node));
+    }
   }
 
   /** Captures the route chosen by the same branch that supplies the executable plan. */
@@ -389,6 +408,13 @@ function buildGPUSQLPlan(
     /** Lowers source expressions with both sides of a unique-right join in scope. */
     const bindAggregateInput = (expression: Expression): GPUExpressionNode =>
       lowerSQLExpression(expression, parameters, reference => resolveAggregateSource(reference));
+
+    if (joinedWhere && aggregateJoin) {
+      aggregateJoin = {
+        ...aggregateJoin,
+        predicate: new GPUExpression<boolean, string>(bindAggregateInput(joinedWhere))
+      };
+    }
 
     /** Schedules computed join inputs after gathering only when they depend on right payloads. */
     const materializeAggregateSource = (name: string, node: GPUExpressionNode): void => {
@@ -901,6 +927,13 @@ function buildGPUSQLPlan(
   }
 
   if (statement.join) {
+    /** Predicate inputs are retained even when the SELECT list omits them. */
+    let predicate: GPUExpression<boolean, string> | undefined;
+    if (joinedWhere) {
+      const {node, leftInputs} = bindJoinedProjection(joinedWhere);
+      for (const input of leftInputs) joinedLeftInputs.add(input);
+      predicate = new GPUExpression<boolean, string>(node);
+    }
     /** Explicit page bounds for either ordered or source-order join results. */
     const page =
       statement.limit !== undefined || statement.offset !== undefined
@@ -993,7 +1026,9 @@ function buildGPUSQLPlan(
             joinedExpressions.length
               ? {columns: orderedColumns, derivedColumns: joinedExpressions}
               : undefined,
-            ordering || page ? {columns: selected, ordering, page} : undefined
+            ordering || page || predicate
+              ? {columns: selected, ordering, page, predicate}
+              : undefined
           )
       },
       'unique-right-join',
