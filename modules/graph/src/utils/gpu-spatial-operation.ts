@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {assert} from '@luma.gl/core';
+import {getGPUVectorFormatInfo} from '../gpu-data/gpu-vector-format';
 import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
 import {createChunkNode, validateChunkViews} from '../gpu-core/gpu-chunk-utils';
 import {
@@ -15,7 +16,9 @@ import {
   getBoundedInvocationIndexSource
 } from '../gpu-core/gpu-dispatch-utils';
 
+/** Packed scalar and float-vector formats supported by spatial kernels. */
 const SPATIAL_FORMATS = ['float32x2', 'float32x3', 'float32x4', 'uint32', 'float32'] as const;
+/** A graph view with a format supported by the spatial WGSL accessors. */
 type SpatialView = GraphDataView<(typeof SPATIAL_FORMATS)[number]>;
 
 /** Shared packed spatial kernel plumbing. No allocation, submission, or ownership transfer. @internal */
@@ -60,7 +63,7 @@ export function getSpatialOperationNodes<Parameters>(
       // Atomic outputs are uint32 counters and representative IDs only.
       assert(!atomic || view.format === 'uint32');
       const scalar = view.format === 'uint32' ? 'u32' : 'f32';
-      const components = Number(view.format.split('x')[1] ?? 1);
+      const components = getGPUVectorFormatInfo(view.format).components;
       const valueType = components === 1 ? scalar : `vec${components}f`;
       const address = `${getViewElementOffset(view)}u + row * ${components}u`;
       const title = name[0].toUpperCase() + name.slice(1);

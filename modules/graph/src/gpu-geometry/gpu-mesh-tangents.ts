@@ -6,27 +6,39 @@ import {assert} from '@luma.gl/core';
 import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
 import {getSpatialOperationNodes} from '../utils/gpu-spatial-operation';
 
+/** Packed views borrowed by a tangent-generation graph operation. */
 export type GPUMeshTangentsProps = {
+  /** Optional command node ID. */
   id?: string;
+  /** One object-space position per vertex. */
   positions: GraphDataView<'float32x3'>;
+  /** One object-space normal per vertex. The operation normalizes each input normal. */
   normals: GraphDataView<'float32x3'>;
+  /** One UV pair per vertex for the tangent frame's texture coordinate set. */
   textureCoordinates: GraphDataView<'float32x2'>;
   /** One glTF tangent per vertex. Zero marks a zero normal or conflicting handedness. */
   tangents: GraphDataView<'float32x4'>;
   /** Omit for an unindexed triangle list. */
   topology?: {
+    /** Packed triangle-list indices, with three vertex IDs per face. */
     indices: GraphDataView<'uint32'>;
     /** CSR vertex-to-face incidence offsets, one per vertex plus a sentinel. */
     offsets: GraphDataView<'uint32'>;
+    /** Packed incident face IDs, with each incident face listed once per vertex. */
     faceIndices: GraphDataView<'uint32'>;
   };
 };
 
 /** Computes tangents for a GPU-resident triangle mesh without changing topology. */
 export class GPUMeshTangents {
+  /** Command node ID. */
   readonly id: string;
+  /** Mesh inputs, topology, and destination buffer. */
+  readonly props: GPUMeshTangentsProps;
 
-  constructor(readonly props: GPUMeshTangentsProps) {
+  /** Creates an operation for the supplied mesh views. */
+  constructor(props: GPUMeshTangentsProps) {
+    this.props = props;
     this.id = props.id ?? 'gpu-mesh-tangents';
     const {positions, normals, textureCoordinates, tangents, topology} = props;
     // All vertex attributes need the same row count.
@@ -40,6 +52,7 @@ export class GPUMeshTangents {
     );
   }
 
+  /** Builds the WebGPU compute node using the graph’s borrowed storage views. */
   getCommandNodes<Parameters>(graph: GPUCommandGraph<Parameters>) {
     const {positions, normals, textureCoordinates, tangents, topology} = this.props;
     return getSpatialOperationNodes(graph, {
