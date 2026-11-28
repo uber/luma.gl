@@ -30,6 +30,12 @@ for array types, and `@math.gl/geometry/primitives` for geometry classes.
 Use hyphenated projection subpaths such as
 `@math.gl/geospatial/projection-types`.
 
+### WebGPU device feature levels
+
+Use `featureLevel: 'core-max'` where you previously requested `'max'`. Update
+comparisons of `device.info.featureLevel` and use `webgpu-core-max` for the
+corresponding example backend and browser tooling.
+
 ### Shaders and drawing
 
 - Create a `GLSLShaderAssembler` or `WGSLShaderAssembler` and pass it as

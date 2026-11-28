@@ -42,14 +42,14 @@ type TestDeviceType =
   | 'webgl'
   | 'webgpu'
   | 'webgpu-core'
-  | 'webgpu-max'
+  | 'webgpu-core-max'
   | 'webgpu-compatibility'
   | 'null'
   | 'unknown';
 
 /**
  * Returns available test devices for the requested backend types.
- * @param types Backend types to create. `'webgpu'` preserves the legacy max-feature WebGPU test device.
+ * @param types Backend types to create. `'webgpu'` preserves the core-max WebGPU test device.
  */
 export async function getTestDevices(
   types: Readonly<TestDeviceType[]> = ['webgl', 'webgpu']
@@ -68,11 +68,11 @@ export async function getTestDevice(type: TestDeviceType): Promise<Device | null
     case 'webgl':
       return getOrCreateWebGLTestDevicePromise();
     case 'webgpu':
-      return getWebGPUTestDevice('max');
+      return getWebGPUTestDevice('core-max');
     case 'webgpu-core':
       return getWebGPUTestDevice('core');
-    case 'webgpu-max':
-      return getWebGPUTestDevice('max');
+    case 'webgpu-core-max':
+      return getWebGPUTestDevice('core-max');
     case 'webgpu-compatibility':
       return getWebGPUTestDevice('compatibility');
     case 'null':
@@ -84,10 +84,10 @@ export async function getTestDevice(type: TestDeviceType): Promise<Device | null
 
 /**
  * Returns a WebGPU test device for one feature level, or `null` when WebGPU is unavailable.
- * @param featureLevel WebGPU feature level to request. Defaults to `'max'` for existing tests.
+ * @param featureLevel WebGPU feature level to request. Defaults to `'core-max'` for existing tests.
  */
 export async function getWebGPUTestDevice(
-  featureLevel: NonNullable<DeviceProps['featureLevel']> = 'max'
+  featureLevel: NonNullable<DeviceProps['featureLevel']> = 'core-max'
 ): Promise<WebGPUDevice | null> {
   return _refreshLostCachedTestDevice(
     () => getOrCreateWebGPUTestDevicePromise(featureLevel),
@@ -99,10 +99,10 @@ export async function getWebGPUTestDevice(
 
 /**
  * Returns available WebGPU test devices for the requested feature levels.
- * @param featureLevels WebGPU feature levels to request. Defaults to both `'core'` and `'max'`.
+ * @param featureLevels WebGPU feature levels to request. Defaults to both `'core'` and `'core-max'`.
  */
 export async function getWebGPUTestDevices(
-  featureLevels: Readonly<NonNullable<DeviceProps['featureLevel']>[]> = ['core', 'max']
+  featureLevels: Readonly<NonNullable<DeviceProps['featureLevel']>[]> = ['core', 'core-max']
 ): Promise<WebGPUDevice[]> {
   const devices = await Promise.all(
     featureLevels.map(featureLevel => getWebGPUTestDevice(featureLevel))

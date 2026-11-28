@@ -18,7 +18,7 @@ import './gpu-paged-splat-renderer.node.spec';
 // Run the offscreen readback before tests that exercise the browser swapchain.
 it('draws transformed and tinted pages into a color-only host pass with blending disabled', async () => {
   const device = await webgpuAdapter.create({
-    featureLevel: 'max',
+    featureLevel: 'core-max',
     createCanvasContext: false,
     debug: true
   });

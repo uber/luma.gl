@@ -21,7 +21,7 @@ const RELATIVE_TOLERANCE = 1e-4;
 
 type BenchmarkOperation = (typeof OPERATIONS)[number];
 
-const FEATURE_LEVELS = ['core', 'max'] as const;
+const FEATURE_LEVELS = ['core', 'core-max'] as const;
 
 type BenchmarkInput = {keys: Uint32Array; values: Float32Array};
 let benchmarkInput: BenchmarkInput | undefined;

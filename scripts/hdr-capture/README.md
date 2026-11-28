@@ -78,7 +78,7 @@ The catalog is intentionally explicit and contains these 11 routes:
 - `experimental/volumetric-fire-forge`
 - `experimental/bloom`
 
-The batch selects `webgpu-core` (and `webgpu-max` for Deferred Rendering's filterable float
+The batch selects `webgpu-core` (and `webgpu-core-max` for Deferred Rendering's filterable float
 history target), captures each route sequentially into its own artifact directory,
 and rejects any capture that is not exactly `1280x720`. Capture mode selects CSS/DPR-compatible
 drawing-buffer sizing and a `1580x780` website viewport to account for the canvas layout, navbar,

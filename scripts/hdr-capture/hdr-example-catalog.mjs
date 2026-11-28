@@ -59,7 +59,7 @@ export const HDR_EXAMPLE_CATALOG = Object.freeze(
       id: 'experimental-deferred-rendering',
       route: 'experimental/deferred-rendering',
       outputPath: 'website/static/images/examples/experimental/deferred-rendering.jpg',
-      backend: 'webgpu-max'
+      backend: 'webgpu-core-max'
     },
     {
       id: 'experimental-fluid-foundry',

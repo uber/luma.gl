@@ -109,7 +109,7 @@ class GPUDataAnalysisExample {
     try {
       const device = await luma.createDevice({
         type: 'webgpu',
-        featureLevel: 'max',
+        featureLevel: 'core-max',
         adapters: [webgpuAdapter]
       });
       if (this.destroyed) {

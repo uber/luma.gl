@@ -993,7 +993,7 @@ function getRequestedDeviceTypes(devices?: DeviceTabSelection[]): DeviceType[] |
   for (const device of devices) {
     const mappedDeviceTypes =
       device === 'webgpu'
-        ? (['webgpu-max', 'webgpu-core', 'webgpu-compatibility'] as const)
+        ? (['webgpu-core-max', 'webgpu-core', 'webgpu-compatibility'] as const)
         : device === 'webgl2'
           ? (['webgl'] as const)
           : ([device] as const);

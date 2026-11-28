@@ -1,6 +1,6 @@
 const DEVICE_TAB_LABELS = {
   'webgpu-core': 'WebGPU',
-  'webgpu-max': 'WebGPU',
+  'webgpu-core-max': 'WebGPU',
   'webgpu-compatibility': 'WebGPU',
   webgl: 'WebGL2',
   webgl2: 'WebGL2',
@@ -23,9 +23,9 @@ export function normalizeBackend(backend) {
     case 'webgpu-core':
     case 'core':
       return 'webgpu-core';
-    case 'webgpu-max':
-    case 'max':
-      return 'webgpu-max';
+    case 'webgpu-core-max':
+    case 'core-max':
+      return 'webgpu-core-max';
     case 'webgpu-compatibility':
       return 'webgpu-compatibility';
     default:
