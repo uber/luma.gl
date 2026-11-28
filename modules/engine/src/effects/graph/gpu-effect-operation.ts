@@ -350,30 +350,35 @@ export type GraphEffectsProps<Frame, Options extends readonly unknown[]> = {
   };
 };
 
-/** Append declarative effects and their retained resources to a WebGPU command graph. */
-export function addGraphEffects<
-  Frame extends {resetHistory?: boolean},
-  Options extends readonly unknown[]
->(graph: GPUCommandGraph<Frame>, props: GraphEffectsProps<Frame, Options>): void {
-  assert(graph.device.type === 'webgpu');
-  const effects = planEffectOccurrences<Options, GraphTextureView>(props.effects).map(
-    (effect, index) => ({
-      ...effect,
-      temporal: props.effects[index]
-    })
-  );
-  const nodes = buildEffectNodes<GraphTextureView, Frame>(graph, {
-    id: graph.getUniqueResourceId(props.id),
-    source: props.input,
-    output: props.output,
-    resolveTexture: view => view,
-    bindings: props.bindings ?? {},
-    effects,
-    allowCompute: true
-  });
-  for (const node of nodes) {
-    if (node.type === 'render') graph.addRenderPass(node);
-    else graph.addComputePass(node);
+/** Effect command-node contributor for a WebGPU command graph. */
+export class GPUCommandEffectOperation<
+  Frame = void,
+  Options extends readonly unknown[] = readonly unknown[]
+> {
+  /** Declarative chain and its graph resource bindings. */
+  constructor(readonly props: GraphEffectsProps<Frame, Options>) {}
+
+  /** Lowers the chain into ordinary render and compute command nodes. */
+  getCommandNodes(
+    graph: GPUCommandGraph<Frame>
+  ): readonly (GPURenderCommandNode<Frame> | GPUCommandGraphComputeNode<Frame>)[] {
+    const {props} = this;
+    assert(graph.device.type === 'webgpu');
+    const effects = planEffectOccurrences<Options, GraphTextureView>(props.effects).map(
+      (effect, index) => ({
+        ...effect,
+        temporal: props.effects[index]
+      })
+    );
+    return buildEffectNodes<GraphTextureView, Frame>(graph, {
+      id: graph.getUniqueResourceId(props.id),
+      source: props.input,
+      output: props.output,
+      resolveTexture: view => view,
+      bindings: props.bindings ?? {},
+      effects,
+      allowCompute: true
+    });
   }
 }
 
@@ -633,10 +638,14 @@ function buildEffectNodes<TextureBinding, Frame = void>(
         // Shader uniforms persist across encodings, so restore overridden defaults after reset.
         const resetDefaults = resetOverrides
           ? Object.fromEntries(
-              Object.keys(resetOverrides).map(name => [
-                name,
-                pass.shaderPass.defaultUniforms?.[name] ?? pass.shaderPass.propTypes?.[name]?.value
-              ])
+              Object.keys(resetOverrides).map(name => {
+                const property = pass.shaderPass.propTypes?.[name];
+                return [
+                  name,
+                  pass.shaderPass.defaultUniforms?.[name] ??
+                    (property && 'value' in property ? property.value : undefined)
+                ];
+              })
             )
           : undefined;
         return {

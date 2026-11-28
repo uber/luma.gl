@@ -8,7 +8,7 @@ import type {NumberArray16} from '@math.gl/core/types';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUCommandGraph, GPUTextureHistory} from '@luma.gl/graph/gpu-core';
 import {
-  addGraphEffects,
+  GPUCommandEffectOperation,
   gtao,
   ssgi,
   addGraphTAA,
@@ -172,13 +172,12 @@ it('composes half-resolution GTAO and SSGI with independent retained histories',
 
   const width = 4;
   const height = 4;
-  const graph = new GPUCommandGraph<
-    TemporalFrame & {
-      projectionMatrix: Readonly<NumberArray16>;
-      inverseProjectionMatrix: Readonly<NumberArray16>;
-      frameIndex: number;
-    }
-  >(device);
+  type LightingFrame = TemporalFrame & {
+    projectionMatrix: Readonly<NumberArray16>;
+    inverseProjectionMatrix: Readonly<NumberArray16>;
+    frameIndex: number;
+  };
+  const graph = new GPUCommandGraph<LightingFrame>(device);
   const resources: {destroy(): void}[] = [];
   function own<Resource extends {destroy(): void}>(resource: Resource): Resource {
     resources.push(resource);
@@ -264,32 +263,34 @@ it('composes half-resolution GTAO and SSGI with independent retained histories',
       currentJitter: 'currentJitter',
       previousJitter: 'previousJitter'
     } as const;
-    addGraphEffects(graph, {
-      id: 'lighting',
-      input: importTexture('source', source, 'rgba8unorm'),
-      output: importTexture('output', output, 'rgba8unorm'),
-      bindings: {
-        depthTexture: importTexture('depth', depth, 'depth24plus'),
-        normalTexture: importTexture('normal', normal, 'rgba8unorm'),
-        velocityTexture: importTexture('velocity', velocity, 'rgba8unorm')
-      },
-      effects: [
-        {
-          effect: gtao,
-          options: {resolutionScale: 0.5},
-          history: {gtaoHistory: ao.roles, gtaoHistoryDepth: aoDepth.roles},
-          frameUniforms: {gtaoEvaluate: trace, gtaoTemporal: temporal},
-          resetUniforms: {gtaoTemporal: {historyWeight: 0}}
+    graph.add(
+      new GPUCommandEffectOperation<LightingFrame>({
+        id: 'lighting',
+        input: importTexture('source', source, 'rgba8unorm'),
+        output: importTexture('output', output, 'rgba8unorm'),
+        bindings: {
+          depthTexture: importTexture('depth', depth, 'depth24plus'),
+          normalTexture: importTexture('normal', normal, 'rgba8unorm'),
+          velocityTexture: importTexture('velocity', velocity, 'rgba8unorm')
         },
-        {
-          effect: ssgi,
-          options: {resolutionScale: 0.5},
-          history: {ssgiHistory: diffuse.roles, ssgiHistoryDepth: diffuseDepth.roles},
-          frameUniforms: {ssgiTrace: trace, ssgiTemporal: temporal},
-          resetUniforms: {ssgiTemporal: {historyWeight: 0}}
-        }
-      ]
-    });
+        effects: [
+          {
+            effect: gtao,
+            options: {resolutionScale: 0.5},
+            history: {gtaoHistory: ao.roles, gtaoHistoryDepth: aoDepth.roles},
+            frameUniforms: {gtaoEvaluate: trace, gtaoTemporal: temporal},
+            resetUniforms: {gtaoTemporal: {historyWeight: 0}}
+          },
+          {
+            effect: ssgi,
+            options: {resolutionScale: 0.5},
+            history: {ssgiHistory: diffuse.roles, ssgiHistoryDepth: diffuseDepth.roles},
+            frameUniforms: {ssgiTrace: trace, ssgiTemporal: temporal},
+            resetUniforms: {ssgiTemporal: {historyWeight: 0}}
+          }
+        ]
+      })
+    );
     const compiled = own(graph.compile());
     const layout = output.computeMemoryLayout();
     const readback = own(

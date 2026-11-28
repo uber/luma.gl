@@ -398,7 +398,7 @@ result. Effect options, pass ordering, and compute fallback selection use the
 same plan as `EffectRenderer`. The graph tracks each draw and dispatch with its
 texture uses, so effect-local scratch textures can be reused across passes
 when lifetimes allow. Use the command graph integration below for velocity TAA.
-Use `addGraphEffects()` on a command graph to bind retained roles to effect occurrences.
+Use `GPUCommandEffectOperation` on a command graph to bind retained roles to effect occurrences.
 
 For WebGL, use `createEffectRenderOperation` from `@luma.gl/engine/effects`
 with the device-bound `GPUSimpleGraph`. Give it caller-owned input and
@@ -518,7 +518,7 @@ Recreate the compiled graph and history pairs after resizing.
 
 #### Chain graph GTAO and SSGI
 
-`addGraphEffects()` accepts the same effect definitions and construction
+`GPUCommandEffectOperation` accepts the same effect definitions and construction
 options as `EffectRenderer`. Each occurrence can bind previous/current
 history roles by resource name, map shader uniforms to named frame fields,
 and override uniforms on reset. These mappings also work for custom effects.
@@ -530,7 +530,7 @@ each pair from the effect's `resolutionScale` using rounded dimensions with
 a minimum of one pixel.
 
 ```ts
-addGraphEffects(graph, {
+graph.add(new GPUCommandEffectOperation({
   id: 'screen-space-lighting',
   input: sceneColor,
   output: litColor,
@@ -551,7 +551,7 @@ addGraphEffects(graph, {
       resetUniforms: {ssgiTemporal: {historyWeight: 0}}
     }
   ]
-});
+}));
 ```
 
 Map the trace uniforms to frame fields for projection, inverse projection,
