@@ -364,7 +364,9 @@ describe('GPUSQL immutable GPU dataframe planning', () => {
       execution: 'source-page',
       page: {offset: 0, limit: 1}
     });
-    expect(() => context.query('SELECT fare FROM trips GROUP BY 0')).toThrow(/aggregation/);
+    expect(() => context.query('SELECT fare FROM trips GROUP BY 0')).toThrow(
+      /one-based SELECT column/
+    );
     expect(() =>
       context.query(
         'SELECT category, identifier, COUNT(*) FROM trips GROUP BY category, identifier'
@@ -403,9 +405,9 @@ describe('GPUSQL immutable GPU dataframe planning', () => {
     expect(() => context.query('SELECT category, COUNT(*) FROM trips GROUP BY 0')).toThrow(
       /one-based SELECT column/
     );
-    expect(() =>
-      context.query('SELECT category FROM trips GROUP BY category ORDER BY category')
-    ).toThrow('GPUSQL GROUP BY requires at least one aggregation');
+    expect(
+      context.query('SELECT category FROM trips GROUP BY category ORDER BY category').explain()
+    ).toMatchObject({execution: 'observed-grouping'});
     expect(context.query('SELECT fare FROM trips OFFSET 1').explain()).toMatchObject({
       execution: 'source-page',
       page: {offset: 1}

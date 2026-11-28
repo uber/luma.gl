@@ -723,6 +723,76 @@ test('TRY catches MOD division by zero and does not replace a null dividend', as
   expect(Array.from(result.getChild('result') ?? [])).toEqual([9, null, 1.5, -3]);
 });
 
+test('key-only grouping deduplicates nullable keys across Arrow batches before pagination', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const reference = queryArrowSQL(
+    'SELECT score, COUNT(*) AS total FROM samples GROUP BY score ORDER BY score ASC NULLS LAST LIMIT 3 OFFSET 1',
+    new Map([['samples', samples]])
+  );
+  const result = await executeGPUQuery(
+    device,
+    samples,
+    'SELECT score FROM samples GROUP BY score ORDER BY score ASC NULLS LAST LIMIT 3 OFFSET 1'
+  );
+  expect(result.schema.fields.map(field => field.name)).toEqual(['score']);
+  expect(Array.from(result.getChild('score') ?? [])).toEqual(
+    Array.from(reference.getChild('score') ?? [])
+  );
+  expect(Array.from(result.getChild('score') ?? [])).toEqual([-0.75, 1.5, 3.75]);
+});
+
+test('key-only dictionary grouping emits observed values and preserves dictionary readback', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const type = new arrow.Dictionary(new arrow.Utf8(), new arrow.Uint32(), 1);
+  const bucket = new arrow.Vector([
+    arrow.makeData({
+      type,
+      length: 3,
+      data: Uint32Array.of(2, 0, 2),
+      dictionary: arrow.vectorFromArray(['first', 'unused', 'last'], new arrow.Utf8())
+    })
+  ]);
+  const result = await executeGPUQuery(
+    device,
+    arrow.tableFromArrays({bucket}),
+    'SELECT bucket FROM samples GROUP BY bucket'
+  );
+  expect(Array.from(result.getChild('bucket') ?? []).sort()).toEqual(['first', 'last']);
+});
+
+test('grouped HAVING and ORDER BY use keys omitted from SELECT', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const reference = queryArrowSQL(
+    'SELECT score, COUNT(*) AS total FROM samples WHERE score >= 0 GROUP BY score ORDER BY score DESC LIMIT 2',
+    new Map([['samples', samples]])
+  );
+  const result = await executeGPUQuery(
+    device,
+    samples,
+    'SELECT COUNT(*) AS total FROM samples s GROUP BY s.score HAVING s.score >= 0 ORDER BY s.score DESC LIMIT 2'
+  );
+  expect(result.schema.fields.map(field => field.name)).toEqual(['total']);
+  expect(Array.from(result.getChild('total') ?? [])).toEqual(
+    Array.from(reference.getChild('total') ?? [], Number)
+  );
+  expect(Array.from(result.getChild('total') ?? [])).toEqual([1, 2]);
+});
+
+test('grouped ORDER BY matches a hidden computed key', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const result = await executeGPUQuery(
+    device,
+    samples,
+    'SELECT COUNT(*) AS total FROM samples GROUP BY FLOOR(score) ORDER BY FLOOR(score) DESC NULLS LAST LIMIT 1 OFFSET 1'
+  );
+  expect(result.schema.fields.map(field => field.name)).toEqual(['total']);
+  expect(Array.from(result.getChild('total') ?? [])).toEqual([2]);
+});
+
 /** Builds a native Arrow table with stable input types and nullable scores. */
 function makeSamples(identifiers: number[], scores: (number | null)[]): arrow.Table {
   return arrow.tableFromArrays({
