@@ -17,6 +17,7 @@ import {
   fxaa,
   gaussianBlur,
   hexagonalPixelate,
+  highPassEffect,
   hueSaturation,
   ink,
   lensFlareEffect,
@@ -24,6 +25,8 @@ import {
   liftGammaGainEffect,
   lightShaftsEffect,
   magnify,
+  localContrastEffect,
+  sharpenEffect,
   noise,
   posterizeEffect,
   selectiveGlowEffect,
@@ -56,6 +59,12 @@ export type EffectDetails = {
   category: EffectCategory;
 };
 
+/** Reuses the production sharpening variant as a focused gallery entry. */
+const unsharpMaskPreview = {
+  name: 'unsharpMask',
+  ...sharpenEffect.variants.values['unsharp-mask']
+} as const satisfies EffectDefinition;
+
 export const EFFECT_CATEGORY_ORDER: readonly EffectCategory[] = [
   'Color & Tone',
   'Blur & Glow',
@@ -78,6 +87,9 @@ export const EFFECT_DEFINITIONS: Record<string, EffectDefinition> = {
   bevel: bevelEffect,
   displacementMap: displacementMapEffect,
   dropShadow: dropShadowEffect,
+  highPass: highPassEffect,
+  localContrast: localContrastEffect,
+  unsharpMask: unsharpMaskPreview,
   posterize: posterizeEffect,
   threshold: thresholdEffect
 };
@@ -133,6 +145,9 @@ export const EFFECT_SHADER_PASSES: Record<string, ShaderModule> = {
     }
   },
   lightShafts: lightShaftsEffect.passes[0].module,
+  highPass: highPassEffect.passes[2].module,
+  localContrast: localContrastEffect.passes[2].module,
+  unsharpMask: unsharpMaskPreview.passes[2].module,
   noise,
   vignette
 };
@@ -192,6 +207,21 @@ export const EFFECT_DETAILS: Record<string, EffectDetails> = {
     label: 'Light Shafts',
     description: 'Streaks visible light away from a projected source.',
     category: 'Blur & Glow'
+  },
+  highPass: {
+    label: 'High Pass',
+    description: 'Displays detail around a neutral gray background.',
+    category: 'Finish & Detail'
+  },
+  localContrast: {
+    label: 'Local Contrast',
+    description: 'Increases contrast relative to the neighboring luminance.',
+    category: 'Finish & Detail'
+  },
+  unsharpMask: {
+    label: 'Unsharp Mask',
+    description: 'Sharpens detail by subtracting an adjustable Gaussian blur.',
+    category: 'Finish & Detail'
   },
   smaa: {
     label: 'SMAA',

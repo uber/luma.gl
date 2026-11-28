@@ -683,6 +683,12 @@ describe('postprocessing effect settings', () => {
     expect(getInitialPostprocessingPassNames('toString')).toEqual(['bloom', 'vignette']);
   });
 
+  test('opens the detail effects from the shared documentation example', () => {
+    for (const effect of ['highPass', 'localContrast', 'unsharpMask']) {
+      expect(getInitialPostprocessingPassNames(effect)).toEqual([effect]);
+    }
+  });
+
   test('opens the creative filters from the shared documentation example', () => {
     for (const effect of ['threshold', 'posterize', 'displacementMap', 'dropShadow', 'bevel']) {
       expect(getInitialPostprocessingPassNames(effect)).toEqual([effect]);
