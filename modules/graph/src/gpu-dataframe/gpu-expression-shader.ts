@@ -268,7 +268,7 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
       case 'unary':
         return this.emitUnary(node.operator, node.operand, expected);
       case 'binary':
-        return this.emitBinary(node.operator, node.left, node.right, expected);
+        return this.emitBinary(node, expected);
       default:
         throw new Error('GPUDataFrame expression contains an unsupported operation');
     }
@@ -581,11 +581,11 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
   }
 
   private emitBinary(
-    operator: GPUExpressionBinaryOperator,
-    leftNode: GPUExpressionNode,
-    rightNode: GPUExpressionNode,
+    node: Extract<GPUExpressionNode, {kind: 'binary'}>,
     expected?: GPUQueryValueFormat
   ): GPUQueryExpressionShaderValue {
+    /** Carries SQL-specific range semantics through to the scalar shader. */
+    const {operator, left: leftNode, right: rightNode, checkedArithmetic} = node;
     if (operator === 'and' || operator === 'or') {
       const left = this.emit(leftNode, 'boolean');
       const right = this.emit(rightNode, 'boolean');
@@ -647,10 +647,9 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
       );
     }
     if (
-      (operator === 'add' ||
-        operator === 'subtract' ||
-        operator === 'multiply' ||
-        operator === 'divide') &&
+      (operator === 'divide' ||
+        (checkedArithmetic &&
+          (operator === 'add' || operator === 'subtract' || operator === 'multiply'))) &&
       (format === 'float32' || format === 'sint32' || format === 'uint32')
     ) {
       /** Avoid evaluating division by zero or the unrepresentable Int32 quotient. */
