@@ -11,7 +11,7 @@ import {GPUScalarLiteral} from '../../src/gpu-core/gpu-scalar-literal';
 import {createGPUScalar} from '../../src/gpu-core/gpu-scalar';
 import {BatchConformanceFixture} from './batch-conformance-utils';
 
-for (const profile of ['core', 'max'] as const) {
+for (const profile of ['core', 'core-max'] as const) {
   test(`hierarchical dot uses bounded per-level gates (${profile})`, async () => {
     const device = await getWebGPUTestDevice(profile);
     if (!device) return;

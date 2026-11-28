@@ -11,7 +11,7 @@ test('measure CORTAO and GTAO GPU pass time and scaled CORTAO reconstruction', a
   const canvas = document.createElement('canvas');
   const device = await webgpuAdapter.create({
     createCanvasContext: {canvas},
-    featureLevel: 'max',
+    featureLevel: 'core-max',
     debugGPUTime: true
   });
   try {

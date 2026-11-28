@@ -1,6 +1,6 @@
 {
   "name": "luma.gl-examples-arrow-filtering",
-  "version": "10.0.0-rc.1",
+  "version": "10.0.0-rc.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,10 +10,10 @@
   },
   "dependencies": {
     "@deck.gl-community/panels": "9.4.10",
-    "@luma.gl/core": "10.0.0-rc.1",
-    "@luma.gl/engine": "10.0.0-rc.1",
-    "@luma.gl/graph": "10.0.0-rc.1",
-    "@luma.gl/shaders": "10.0.0-rc.1",
+    "@luma.gl/core": "10.0.0-rc.2",
+    "@luma.gl/engine": "10.0.0-rc.2",
+    "@luma.gl/graph": "10.0.0-rc.2",
+    "@luma.gl/shaders": "10.0.0-rc.2",
     "apache-arrow": "^17.0.0"
   },
   "devDependencies": {

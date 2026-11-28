@@ -11,6 +11,7 @@ import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
 import {
   CompiledGPUDataFrameGlobalSort,
   CompiledGPUDataFrameGroupedAggregation,
+  CompiledGPUDataFrameJoin,
   GPUDataFrame
 } from '@luma.gl/graph/gpu-dataframe';
 import {GPUSQLContext} from '@luma.gl/graph/gpu-sql';
@@ -680,6 +681,48 @@ test('unordered grouped pagination applies after HAVING', async () => {
   expect(Array.from(output.getChild('total') ?? [])).toEqual([2]);
 });
 
+test.each([
+  {clause: 'ORDER BY COALESCE(r.score, 0) DESC, 1 ASC LIMIT 3 OFFSET 1', ordered: true},
+  {clause: 'LIMIT 2 OFFSET 2', ordered: false}
+])('GPU left join agrees with Arrow for $clause', async ({clause, ordered}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const right = makeSamples([2, 4, 5], [6, 3, null]);
+  const from = 'FROM samples l LEFT JOIN payloads r ON l.id = r.id';
+  const reference = queryArrowSQL(
+    ordered
+      ? `SELECT l.id AS id, COALESCE(r.score, 0) AS key ${from} ORDER BY key DESC, id ASC LIMIT 3 OFFSET 1`
+      : `SELECT l.id AS id ${from} ${clause}`,
+    new Map([
+      ['samples', samples],
+      ['payloads', right]
+    ])
+  );
+  const result = await executeGPUQuery(
+    device,
+    samples,
+    `SELECT l.id AS id ${from} ${clause}`,
+    undefined,
+    right
+  );
+  expect(Array.from(result.getChild('id') ?? [])).toEqual(
+    Array.from(reference.getChild('id') ?? [])
+  );
+  expect(Array.from(result.getChild('id') ?? [])).toEqual(ordered ? [4, 1, 3] : [3, 4]);
+  expect(result.schema.fields.map(field => field.name)).toEqual(['id']);
+});
+
+test('TRY catches MOD division by zero and does not replace a null dividend', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const input = makeSamples([1, 2, 3, 4], [1.5, null, 5, -3]);
+  const sql = 'SELECT TRY(MOD(score, score - 1.5), 9) AS result FROM samples';
+  const reference = queryArrowSQL(sql, new Map([['samples', input]]), {functions: [MOD]});
+  const result = await executeGPUQuery(device, input, sql);
+  expect(Array.from(reference.getChild('result') ?? [])).toEqual([9, null, 1.5, -3]);
+  expect(Array.from(result.getChild('result') ?? [])).toEqual([9, null, 1.5, -3]);
+});
+
 /** Builds a native Arrow table with stable input types and nullable scores. */
 function makeSamples(identifiers: number[], scores: (number | null)[]): arrow.Table {
   return arrow.tableFromArrays({
@@ -719,7 +762,9 @@ async function executeGPUQuery(
       device.submit(encoder.finish());
       const selection =
         result instanceof CompiledGPUDataFrameGlobalSort ||
-        (result instanceof CompiledGPUDataFrameGroupedAggregation && result.globalRowIndices)
+        ((result instanceof CompiledGPUDataFrameGroupedAggregation ||
+          result instanceof CompiledGPUDataFrameJoin) &&
+          result.globalRowIndices)
           ? {
               globalRowIndices: result.globalRowIndices,
               globalSelectedCount: result.globalSelectedCount

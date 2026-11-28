@@ -713,7 +713,11 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
           `gpuDataFrameFloatMod(select(0u, ${dividend}, ${valid}), select(0x3f800000u, ${divisor}, ${valid}))`,
           valid,
           true,
-          combineCheckedErrors(left.error, right.error)
+          combineCheckedErrors(
+            left.error,
+            right.error,
+            `(${left.valid} && ${right.valid} && ${divisor} == 0u)`
+          )
         );
       }
       if (format !== 'sint32' && format !== 'uint32') {
@@ -730,7 +734,11 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
         `(${left.value} % select(1${suffix}, ${right.value}, ${safe}))`,
         `(${left.valid} && ${nonzero})`,
         true,
-        combineCheckedErrors(left.error, right.error)
+        combineCheckedErrors(
+          left.error,
+          right.error,
+          `(${left.valid} && ${right.valid} && ${right.value} == 0${suffix})`
+        )
       );
     }
     if (operator === 'coalesce') {

@@ -712,6 +712,34 @@ function buildGPUSQLPlan(
     ...(boundJoin?.right.columnNames ?? []),
     ...statement.items.flatMap(item => (item.alias ? [item.alias] : []))
   ]);
+  /** Binds modelled left and right inputs used by SELECT and hidden ORDER BY expressions. */
+  const bindJoinedProjection = (expression: Expression) => {
+    let usesRight = false;
+    const leftInputs = new Set<string>();
+    const node = lowerSQLExpression(expression, parameters, reference => {
+      if (
+        boundJoin &&
+        rightQualifier &&
+        matchesGPUSQLColumn(reference, rightQualifier, boundJoin.right.columnNames) &&
+        !matchesGPUSQLColumn(reference, qualifier, frame.columnNames)
+      ) {
+        usesRight = true;
+        let name = joinedRightInputs.get(reference.name);
+        if (!name) {
+          name = `__gpu_join_right_${joinedRightInputs.size}`;
+          while (reservedNames.has(name)) name += '_';
+          reservedNames.add(name);
+          joinedRightInputs.set(reference.name, name);
+          rightColumns.push({name, source: reference.name});
+        }
+        return name;
+      }
+      const name = resolve(reference);
+      leftInputs.add(name);
+      return name;
+    });
+    return {node, usesRight, leftInputs};
+  };
   for (const item of statement.items) {
     if (item.star) {
       if (statement.items.length !== 1)
@@ -745,30 +773,7 @@ function buildGPUSQLPlan(
         continue;
       }
     }
-    let usesRight = false;
-    const leftInputs = new Set<string>();
-    const node = lowerSQLExpression(expression, parameters, reference => {
-      if (
-        boundJoin &&
-        rightQualifier &&
-        matchesGPUSQLColumn(reference, rightQualifier, boundJoin.right.columnNames) &&
-        !matchesGPUSQLColumn(reference, qualifier, frame.columnNames)
-      ) {
-        usesRight = true;
-        let name = joinedRightInputs.get(reference.name);
-        if (!name) {
-          name = `__gpu_join_right_${joinedRightInputs.size}`;
-          while (reservedNames.has(name)) name += '_';
-          reservedNames.add(name);
-          joinedRightInputs.set(reference.name, name);
-          rightColumns.push({name, source: reference.name});
-        }
-        return name;
-      }
-      const name = resolve(reference);
-      leftInputs.add(name);
-      return name;
-    });
+    const {node, usesRight, leftInputs} = bindJoinedProjection(expression);
     const name = item.alias ?? (node.kind === 'column' ? node.name : undefined);
     if (!name) throw new Error('GPUSQL computed SELECT expressions require an explicit AS alias');
     if (selected.includes(name)) throw new Error(`GPUSQL output column "${name}" is duplicated`);
@@ -794,9 +799,51 @@ function buildGPUSQLPlan(
   }
 
   if (statement.join) {
-    if (statement.orderBy || statement.limit !== undefined || statement.offset !== undefined) {
-      throw new Error('GPUSQL joined results do not yet support ORDER BY or pagination');
-    }
+    /** Explicit page bounds for either ordered or source-order join results. */
+    const page =
+      statement.limit !== undefined || statement.offset !== undefined
+        ? {offset: statement.offset ?? 0, limit: statement.limit ?? 0xffffffff}
+        : undefined;
+    /** Working outputs include hidden sort expressions until the final projection. */
+    const orderedColumns = [...selected];
+    /** Joined ORDER BY binds aliases, ordinals, and source expressions. */
+    const ordering = statement.orderBy?.map(
+      ({expression, direction, nulls}, index): GPUGlobalSortKey => {
+        let name: string;
+        if (expression.type === 'Literal' && typeof expression.value === 'number') {
+          name = getGPUSQLProjectionItem(selected, expression.value, 'ORDER BY');
+        } else if (
+          expression.type === 'Identifier' &&
+          !('gpuSQLParameter' in expression) &&
+          selected.includes(expression.name)
+        ) {
+          name = expression.name;
+        } else {
+          const {node, usesRight, leftInputs} = bindJoinedProjection(expression);
+          if (usesRight && statement.join?.type !== 'inner' && statement.join?.type !== 'left')
+            throw new Error('GPUSQL right sort keys require INNER or LEFT JOIN');
+          for (const input of leftInputs) joinedLeftInputs.add(input);
+          name = '__sqlJoinSortKey';
+          while (reservedNames.has(name)) name += '_';
+          reservedNames.add(name);
+          orderedColumns.push(name);
+          joinedExpressions.push({
+            name,
+            expression: new GPUExpression<number | null, string>(node)
+          });
+        }
+        return {
+          column: name,
+          options: {
+            direction,
+            nulls: nulls ?? 'last',
+            nans: 'last',
+            algorithm: 'auto',
+            ...(index === 0 ? page : undefined)
+          }
+        };
+      }
+    );
     const {right, leftKey, rightKey} = boundJoin!;
     for (const {name} of rightColumns) {
       if (joinedLeftInputs.has(name)) {
@@ -821,7 +868,7 @@ function buildGPUSQLPlan(
     const workingQuery = query.select(workingColumns);
     const joinType = statement.join.type;
     const join = workingQuery[joinMethods[joinType]](right, {leftOn: leftKey, rightOn: rightKey});
-    if (keyIsSelected && rightColumns.length === 0) {
+    if (keyIsSelected && rightColumns.length === 0 && !ordering && !page) {
       return describe(join, 'unique-right-join', selected, workingColumns, 1);
     }
 
@@ -842,8 +889,9 @@ function buildGPUSQLPlan(
             rightColumns,
             maxJoinProjectionScratchBytes,
             joinedExpressions.length
-              ? {columns: selected, derivedColumns: joinedExpressions}
-              : undefined
+              ? {columns: orderedColumns, derivedColumns: joinedExpressions}
+              : undefined,
+            ordering || page ? {columns: selected, ordering, page} : undefined
           )
       },
       'unique-right-join',

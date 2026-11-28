@@ -33,6 +33,12 @@ import {
   validateGPUAnalyticsSource
 } from './gpu-analytics-compiler-utils';
 import {GPUDataFrame} from './gpu-data-frame';
+import {
+  addGPUDataFrameSourcePage,
+  addGPUGlobalOrdering,
+  validateGPUGlobalSortCapacity,
+  type GPUGlobalSortKey
+} from './gpu-global-sort-compiler';
 import {projectGPUJoinColumns, type GPUJoinRightColumn} from './gpu-join-projection';
 import type {GPUDataFrameDerivedColumn} from './gpu-data-frame-query';
 import type {GPUExpression} from './gpu-expression';
@@ -67,6 +73,16 @@ type GPUJoinResultExpressions = {
   derivedColumns: readonly GPUDataFrameDerivedColumn[];
 };
 
+/** Terminal result operations supported by unique-right SQL joins. */
+type GPUJoinResultWindow = {
+  /** User-visible columns after hidden sort keys are removed. */
+  columns: readonly string[];
+  /** Stable key order with optional bounds on the first key. */
+  ordering?: readonly GPUGlobalSortKey[];
+  /** For an unordered query, select a page in left source order. */
+  page?: {offset: number; limit: number};
+};
+
 type GPUJoinCommonResources<Right extends GPUTypeMap> = {
   right: GPUDataFrame<Right>;
   rightRowIndices: GPUVector<'uint32'>;
@@ -80,6 +96,8 @@ type GPUJoinResources<Right extends GPUTypeMap> = GPUJoinCommonResources<Right> 
   rightValidity: GPUVector<'uint32'>;
   requiredCounts: GPUVector<'uint32'>;
   overflows: GPUVector<'uint32'>;
+  /** Present when the query requests global ordering. */
+  ordering?: ReturnType<typeof addGPUGlobalOrdering>;
 };
 
 type GPULookupResources<Right extends GPUTypeMap> = GPUJoinCommonResources<Right> & {
@@ -139,6 +157,10 @@ export class CompiledGPUDataFrameJoin<
   readonly requiredCounts: GPUVector<'uint32'>;
   /** One source-index or per-batch publication overflow flag for each original left batch. */
   readonly overflows: GPUVector<'uint32'>;
+  /** Dense globally ordered left source IDs for an ordered SQL join. */
+  readonly globalRowIndices?: GPUVector<'uint32'>;
+  /** Number of usable entries in the global ordering vector. */
+  readonly globalSelectedCount?: GPUVector<'uint32'>;
 
   /** @internal */
   constructor(props: CompiledGPUDataFrameQueryProps<Left>, resources: GPUJoinResources<Right>) {
@@ -147,6 +169,8 @@ export class CompiledGPUDataFrameJoin<
     this.rightValidity = resources.rightValidity;
     this.requiredCounts = resources.requiredCounts;
     this.overflows = resources.overflows;
+    this.globalRowIndices = resources.ordering?.globalRowIndices;
+    this.globalSelectedCount = resources.ordering?.globalSelectedCount;
   }
 }
 
@@ -185,9 +209,11 @@ export function compileGPUDataFrameJoin<
   resultColumns?: readonly (keyof Selection & string)[],
   rightColumns: readonly GPUJoinRightColumn[] = [],
   maxProjectionScratchBytes = Infinity,
-  resultExpressions?: GPUJoinResultExpressions
+  resultExpressions?: GPUJoinResultExpressions,
+  window?: GPUJoinResultWindow
 ): CompiledGPUDataFrameJoin<Selection, Right> {
   validateGPUJoinSources(source, right, options, graph);
+  if (window?.ordering) validateGPUGlobalSortCapacity(source, graph);
   const retainedRight = right.select(right.columnNames);
   try {
     return compileGPUDataFrameQuery<
@@ -205,7 +231,8 @@ export function compileGPUDataFrameJoin<
           resultColumns,
           rightColumns,
           maxProjectionScratchBytes,
-          resultExpressions
+          resultExpressions,
+          window
         )
     });
   } catch (error) {
@@ -290,7 +317,8 @@ function addGPUJoinToGraph<Left extends GPUTypeMap, Right extends GPUTypeMap>(
   resultColumns: readonly (keyof Left & string)[] | undefined,
   rightColumns: readonly GPUJoinRightColumn[],
   maxProjectionScratchBytes: number,
-  resultExpressions?: GPUJoinResultExpressions
+  resultExpressions?: GPUJoinResultExpressions,
+  window?: GPUJoinResultWindow
 ): GPUDataFrameQueryExtensionResult<Left, CompiledGPUDataFrameJoin<Left, Right>> {
   const ownedVectors: GPUVector[] = [];
   const ownedTables: {destroy(): void}[] = [];
@@ -465,6 +493,62 @@ function addGPUJoinToGraph<Left extends GPUTypeMap, Right extends GPUTypeMap>(
         ownedTables.push(projection);
       } finally {
         joined.destroy();
+      }
+    }
+    if (window) {
+      /** Prepared selection and projected values, including any hidden sort expressions. */
+      const result = {
+        ...context,
+        queryId: id + '-result-window',
+        table: projection?.table ?? context.table,
+        validity: projection?.validity ?? context.validity,
+        dictionaries: projection?.dictionaries ?? context.dictionaries
+      };
+      if (window.ordering) {
+        resources.ordering = addGPUGlobalOrdering(
+          result,
+          window.ordering,
+          ownedVectors,
+          result.queryId
+        );
+      } else if (window.page) {
+        addGPUDataFrameSourcePage(result, window.page.offset, window.page.limit);
+      }
+      if (window.page) {
+        // Paging changes the compacted left rows. Rebuild the paired right IDs with the same mask.
+        let sourceOffset = 0;
+        for (const [batchIndex, batch] of result.table.batches.entries()) {
+          if (batch.numRows) {
+            const batchId = result.queryId + '-batch-' + batchIndex;
+            const mask = context.selectionMask.data[batchIndex];
+            const offsets = createTransientView(
+              context.graph,
+              batchId + '-offsets',
+              'uint32',
+              batch.numRows
+            );
+            context.graph.add(new GPUScan({id: batchId + '-scan', input: mask, output: offsets}));
+            addGPUJoinScatterPass(context.graph, batchId + '-publish', {
+              included: mask,
+              matches: matches.data[batchIndex],
+              offsets,
+              matchedRightRows: matchedRightRows.data[batchIndex],
+              leftRows: context.rowIndices.data[batchIndex],
+              rightRows: rightRows.data[batchIndex],
+              rightValidity: rightValid.data[batchIndex],
+              firstLeftRow: batch.sourceInfo?.sourceRowIndexOffset ?? sourceOffset,
+              capacity: batch.numRows
+            });
+          }
+          sourceOffset += batch.numRows;
+        }
+      }
+      if (result.table.schema.fields.length !== window.columns.length) {
+        projection = projectGPUDataFrameQueryResult(
+          result,
+          window.columns as readonly (keyof Left & string)[]
+        );
+        ownedTables.push(projection);
       }
     }
     return {

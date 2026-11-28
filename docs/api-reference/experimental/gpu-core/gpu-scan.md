@@ -123,7 +123,7 @@ two capabilities use different discovery and request mechanisms.
 
 This path is especially relevant to GPU-resident trace visualization: hierarchy layout and stable
 visibility compaction both scan large flag arrays on interactive updates. The GPU Trace Viewer uses
-`featureLevel: 'max'`, so recent Chrome releases opt into the fast path automatically when the
+`featureLevel: 'core-max'`, so recent Chrome releases opt into the fast path automatically when the
 adapter supports it and report the selected path in the inspector.
 
 ### Live benchmark

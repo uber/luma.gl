@@ -26,7 +26,7 @@ const fftCases = [
 for (const [configurationIndex, configuration] of fftCases.entries()) {
   for (const strategy of ['portable', 'auto'] as const) {
     test(`FFT batching: case ${configurationIndex}, ${strategy}`, async () => {
-      const device = await getWebGPUTestDevice(strategy === 'auto' ? 'max' : 'core');
+      const device = await getWebGPUTestDevice(strategy === 'auto' ? 'core-max' : 'core');
       if (!device) return;
       const fixture = new BatchConformanceFixture(device);
       const {length, batchCount} = configuration;
