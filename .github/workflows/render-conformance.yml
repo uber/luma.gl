@@ -94,9 +94,19 @@ jobs:
   verify:
     name: Full material transport matrix
     needs: conformance
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     steps:
+      - name: Require all material shards to pass
+        env:
+          CONFORMANCE_RESULT: ${{ needs.conformance.result }}
+        run: |
+          if [ "$CONFORMANCE_RESULT" != "success" ]; then
+            echo "::error::Material transport shards finished with status: $CONFORMANCE_RESULT"
+            exit 1
+          fi
+
       - name: Download material results
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
         with:

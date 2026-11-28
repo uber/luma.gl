@@ -135,6 +135,12 @@ test('full material conformance remains scheduled and cannot silently omit a cas
   );
   expect(workflow.jobs.conformance.strategy.matrix.shard).toEqual([1, 2, 3]);
   expect(workflow.jobs.verify.needs).toBe('conformance');
+  expect(workflow.jobs.verify.if).toBe('${{ !cancelled() }}');
+  expect(workflow.jobs.verify.steps[0]).toMatchObject({
+    name: 'Require all material shards to pass',
+    env: {CONFORMANCE_RESULT: '${{ needs.conformance.result }}'}
+  });
+  expect(workflow.jobs.verify.steps[0].run).toContain('"$CONFORMANCE_RESULT" != "success"');
   const steps = workflow.jobs.conformance.steps;
   expect(
     steps.find((step: {name: string}) => step.name === 'Require WebGPU and WebGL presentation')
