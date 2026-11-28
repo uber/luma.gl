@@ -8,6 +8,9 @@ import {Device, DeviceProps} from './device';
 /** Identifies a null initial WebGPU adapter across bundles so best-available can use WebGL2. */
 export const WEBGPU_ADAPTER_UNAVAILABLE = 'LUMA_WEBGPU_ADAPTER_UNAVAILABLE';
 
+/** Identifies a recoverable native WebGPU device request failure before canvas initialization. */
+export const WEBGPU_DEVICE_UNAVAILABLE = 'LUMA_WEBGPU_DEVICE_UNAVAILABLE';
+
 /**
  * Create and attach devices for a specific backend.
  */

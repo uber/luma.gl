@@ -12,7 +12,7 @@ import {
   type WebGPUDeviceFeature,
   log
 } from '../../index';
-import {WEBGPU_ADAPTER_UNAVAILABLE} from '../../api/adapter/adapter';
+import {WEBGPU_ADAPTER_UNAVAILABLE, WEBGPU_DEVICE_UNAVAILABLE} from '../../api/adapter/adapter';
 import type {WebGPUDevice} from './webgpu-device';
 
 type WebGPUSupportedLimitName = Exclude<keyof GPUSupportedLimits, '__brand'>;
@@ -273,7 +273,16 @@ export class WebGPUAdapter extends Adapter {
     try {
       gpuDevice = await adapter.requestDevice(deviceDescriptor);
     } catch (error) {
-      throw new Error('GPUAdapter.requestDevice() failed', {cause: error});
+      const requestError = new Error('GPUAdapter.requestDevice() failed', {cause: error});
+      // WebGL cannot honor explicit WebGPU limits. Keep those failures visible to the caller.
+      if (
+        error instanceof DOMException &&
+        error.name === 'OperationError' &&
+        !Object.keys(props.requiredLimits ?? {}).length
+      ) {
+        throw Object.assign(requestError, {code: WEBGPU_DEVICE_UNAVAILABLE});
+      }
+      throw requestError;
     }
 
     const immediateLoss = await getImmediateDeviceLoss(gpuDevice);

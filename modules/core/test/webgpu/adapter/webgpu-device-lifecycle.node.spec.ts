@@ -3,7 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {afterEach, beforeEach, describe, expect, test, vi} from 'vitest';
-import {type DeviceProps} from '@luma.gl/core';
+import {luma, type Adapter, type DeviceProps} from '@luma.gl/core';
+import {nullAdapter} from '@luma.gl/core/test-utils';
 import {WebGPUAdapter, getWebGPUAdapterInfo} from '../../../src/webgpu/adapter/webgpu-adapter';
 
 type Deferred<T> = {
@@ -218,6 +219,60 @@ describe('WebGPU device creation lifecycle', () => {
       message: 'GPUAdapter.requestDevice() failed',
       cause: nativeError
     });
+  });
+
+  test.each([
+    {
+      type: 'best-available',
+      errorName: 'OperationError',
+      requiredLimits: undefined,
+      fallback: true
+    },
+    {type: 'webgpu', errorName: 'OperationError', requiredLimits: undefined, fallback: false},
+    {
+      type: 'best-available',
+      errorName: 'OperationError',
+      requiredLimits: {maxBufferSize: 1024},
+      fallback: false
+    },
+    {type: 'best-available', errorName: 'TypeError', requiredLimits: undefined, fallback: false}
+  ] as const)('handles requestDevice failure with $type and $errorName (limits: $requiredLimits)', async ({
+    type,
+    errorName,
+    requiredLimits,
+    fallback
+  }) => {
+    const cause =
+      errorName === 'TypeError'
+        ? new TypeError('Invalid device request')
+        : new DOMException('Device unavailable', errorName);
+    const nativeDevice = makeNativeDevice(makeDeferred<GPUDeviceLostInfo>().promise);
+    const nativeAdapter = makeNativeAdapter(nativeDevice.device);
+    nativeAdapter.requestDevice.mockRejectedValue(cause);
+    const createWebGL = vi.fn((props: DeviceProps) => nullAdapter.create(props));
+    const webglAdapter = {
+      type: 'webgl',
+      isSupported: () => true,
+      create: createWebGL
+    } as unknown as Adapter;
+
+    const result = luma.createDevice({
+      type,
+      adapters: [new MockWebGPUAdapter([nativeAdapter.adapter]), webglAdapter],
+      featureLevel: 'core',
+      requiredLimits,
+      waitForPageLoad: false
+    });
+
+    if (fallback) {
+      const device = await result;
+      device.destroy();
+      expect(createWebGL).toHaveBeenCalledOnce();
+    } else {
+      await expect(result).rejects.toMatchObject({cause});
+      expect(createWebGL).not.toHaveBeenCalled();
+    }
+    expect(nativeAdapter.requestDevice).toHaveBeenCalledOnce();
   });
 
   test('cleans up the native device if preparing wrapper props fails', async () => {
