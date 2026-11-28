@@ -1,6 +1,6 @@
 {
   "name": "luma.gl-examples-gltf-showcase",
-  "version": "10.0.0-rc.1",
+  "version": "10.0.0-rc.2",
   "private": true,
   "scripts": {
     "start": "vite",
@@ -12,9 +12,9 @@
     "@loaders.gl/core": "^5.0.3",
     "@loaders.gl/images": "^5.0.3",
     "@loaders.gl/scene": "^5.0.3",
-    "@luma.gl/core": "10.0.0-rc.1",
-    "@luma.gl/engine": "10.0.0-rc.1",
-    "@luma.gl/shaders": "10.0.0-rc.1",
+    "@luma.gl/core": "10.0.0-rc.2",
+    "@luma.gl/engine": "10.0.0-rc.2",
+    "@luma.gl/shaders": "10.0.0-rc.2",
     "@math.gl/core": "^5.0.5"
   },
   "devDependencies": {
