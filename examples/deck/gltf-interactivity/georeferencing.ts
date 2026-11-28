@@ -2,10 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Deck, MapView} from '@deck.gl/core';
 import {PathLayer} from '@deck.gl/layers';
 import {ScenegraphLayer} from '@deck.gl/mesh-layers';
-import {getDeckExampleProps} from '../deck-example-device';
 
 /** EPSG:3857 radius in meters. */
 const MERCATOR_RADIUS = 6378137;
@@ -96,88 +94,52 @@ function makeBuildingGLTF(halfWidth: number, halfDepth: number): string {
   return 'data:model/gltf+json;base64,' + btoa(JSON.stringify(scene));
 }
 
-/** Mounts the placement comparison in the existing example canvas. */
-function mountGeoreferencing(): void {
-  /** Projected corners used by both the proxy mesh and the reference outline. */
-  const [west, south, east, north] = BOUNDS;
-  /** Geographic anchor corresponding to the recentered projected mesh. */
-  const [longitude, latitude] = unprojectMercator((west + east) / 2, (south + north) / 2);
-  /** Converts local projected horizontal units to ground meters at the anchor. */
-  const groundScale = Math.cos((latitude * Math.PI) / 180);
-  /** Independent footprint derived by inverse-projecting the original corners. */
-  const footprint = [
-    [west, south],
-    [east, south],
-    [east, north],
-    [west, north],
-    [west, south]
-  ].map(([easting, northing]) => unprojectMercator(easting, northing));
-  /** The reusable proxy asset has the same horizontal projected extent as the report. */
-  const building = makeBuildingGLTF((east - west) / 2, (north - south) / 2);
-  /** Checkbox and status live in the existing example shell. */
-  const controls = document.querySelector<HTMLElement>('#georeferencing-controls')!;
-  /** Enables the latitude-dependent horizontal conversion. */
-  const correction = document.querySelector<HTMLInputElement>('#mercator-correction')!;
-  /** Describes the comparison and current horizontal scale. */
-  const help = document.querySelector<HTMLElement>('#scene-help')!;
-  controls.hidden = false;
+const [west, south, east, north] = BOUNDS;
+const [longitude, latitude] = unprojectMercator((west + east) / 2, (south + north) / 2);
+const groundScale = Math.cos((latitude * Math.PI) / 180);
+const footprint = [
+  [west, south],
+  [east, south],
+  [east, north],
+  [west, north],
+  [west, south]
+].map(([easting, northing]) => unprojectMercator(easting, northing));
+const building = makeBuildingGLTF((east - west) / 2, (north - south) / 2);
 
-  /** Returns the reference outline and a model in east, north, up meter offsets. */
-  function getLayers() {
-    /** The uncorrected view deliberately treats projected units as ground meters. */
-    const horizontalScale = correction.checked ? groundScale : 1;
-    /** Rotates glTF +Y up to map +Z up and scales only the projected horizontal axes. */
-    const transform = [horizontalScale, 0, 0, 0, 0, 0, 1, 0, 0, -horizontalScale, 0, 0, 0, 0, 0, 1];
-    return [
-      new ScenegraphLayer({
-        id: 'georeferenced-building',
-        data: [0],
-        scenegraph: building,
-        coordinateSystem: 'meter-offsets',
-        coordinateOrigin: [longitude, latitude, 0],
-        getPosition: [0, 0, 0],
-        getTransformMatrix: transform,
-        getColor: [60, 124, 202],
-        _lighting: 'flat'
-      }),
-      new PathLayer({
-        id: 'reference-footprint',
-        data: [footprint],
-        getPath: path => path,
-        getColor: [235, 144, 28],
-        getWidth: 3,
-        widthUnits: 'pixels',
-        parameters: {depthCompare: 'always', depthWriteEnabled: false}
-      })
-    ];
-  }
-
-  /** Updates the status without changing the map camera. */
-  function updateStatus(): void {
-    help.textContent = `San Francisco · ${latitude.toFixed(4)}° N · Horizontal scale ${correction.checked ? groundScale.toFixed(3) : '1.000'} · Orange EPSG:3857 footprint`;
-  }
-
-  /** Keep the wider uncorrected footprint visible on narrow screens. */
-  const parent = document.querySelector<HTMLDivElement>('#scene')!;
-  /** Fit the comparison relative to its 900 by 580 desktop view. */
-  const zoom = 16.5 + Math.log2(Math.min(1, parent.clientWidth / 900, parent.clientHeight / 580));
-  /** One map view owns the scenegraph and the footprint. */
-  const deck = new Deck({
-    ...getDeckExampleProps({deviceType: 'webgl'}),
-    parent,
-    views: new MapView({controller: true, orthographic: true}),
-    initialViewState: {longitude, latitude, zoom, pitch: 0, bearing: -25},
-    layers: getLayers(),
-    onError: error => {
-      help.textContent = error.message;
-    }
-  });
-  updateStatus();
-  correction.addEventListener('change', () => {
-    deck.setProps({layers: getLayers()});
-    updateStatus();
-  });
-  window.addEventListener('pagehide', () => deck.finalize(), {once: true});
+export function getGeoreferencingViewState(width: number, height: number) {
+  const zoom = 16.5 + Math.log2(Math.min(1, width / 900, height / 580));
+  return {longitude, latitude, zoom, pitch: 0, bearing: -25};
 }
 
-mountGeoreferencing();
+export function getGeoreferencingStatus(correctScale: boolean): string {
+  const horizontalScale = correctScale ? groundScale : 1;
+  return `San Francisco · ${latitude.toFixed(4)}° N · Horizontal scale ${horizontalScale.toFixed(3)} · Orange EPSG:3857 footprint`;
+}
+
+export function createGeoreferencingLayers(correctScale: boolean) {
+  const horizontalScale = correctScale ? groundScale : 1;
+  // Rotate glTF +Y to map +Z and scale only the projected horizontal axes.
+  const transform = [horizontalScale, 0, 0, 0, 0, 0, 1, 0, 0, -horizontalScale, 0, 0, 0, 0, 0, 1];
+  return [
+    new ScenegraphLayer({
+      id: 'georeferenced-building',
+      data: [0],
+      scenegraph: building,
+      coordinateSystem: 'meter-offsets',
+      coordinateOrigin: [longitude, latitude, 0],
+      getPosition: [0, 0, 0],
+      getTransformMatrix: transform,
+      getColor: [60, 124, 202],
+      _lighting: 'flat'
+    }),
+    new PathLayer({
+      id: 'reference-footprint',
+      data: [footprint],
+      getPath: path => path,
+      getColor: [235, 144, 28],
+      getWidth: 3,
+      widthUnits: 'pixels',
+      parameters: {depthCompare: 'always', depthWriteEnabled: false}
+    })
+  ];
+}

@@ -33,9 +33,9 @@ intact. Texture atlas transforms are preserved for the PBR renderer.
 Network access to raw.githubusercontent.com is required. Assets are not bundled.
 Asset credit: © 2025 The Khronos Group and Needle, CC BY 4.0 International.
 
-## Georeferencing mode
+## EPSG:3857 georeferencing
 
-Open **Georeferencing** in the same example, or append `?mode=georeferencing`.
+Select **EPSG:3857 georeferencing** in the sample picker.
 The map draws a synthetic glTF building using the bounds reported in
 [luma.gl #1381](https://github.com/visgl/luma.gl/issues/1381). The orange reference
 outline comes from inverse-projecting each EPSG:3857 corner.

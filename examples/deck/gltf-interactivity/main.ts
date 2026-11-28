@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Interactivity} from '@luma.gl/engine';
-import {Deck, OrbitView} from '@deck.gl/core';
+import {Deck, MapView, OrbitView, type OrbitViewState} from '@deck.gl/core';
 import type {GroupNode, Material} from '@luma.gl/engine';
 import {ScenegraphLayer} from '@deck.gl/mesh-layers';
 import {TextLayer} from '@deck.gl/layers';
@@ -12,7 +12,12 @@ import {GLTFLoader} from '@loaders.gl/scene/gltf';
 
 import {getDeckExampleProps} from '../deck-example-device';
 import {createInteractivityInfoBox} from './info-box';
-import {INTERACTIVITY_SAMPLES} from './samples';
+import {SAMPLES, type InteractivitySample} from './samples';
+import {
+  createGeoreferencingLayers,
+  getGeoreferencingStatus,
+  getGeoreferencingViewState
+} from './georeferencing';
 import {Matrix4} from '@math.gl/core/matrix';
 
 let selectedSampleIndex = 0;
@@ -25,7 +30,7 @@ let generation = 0;
 
 // Replace the tiny atlas glyphs with pixel-sized labels, retaining the source
 // nodes and their graph bindings. Keep the label plates light.
-async function loadReadableScenegraph(sample: (typeof INTERACTIVITY_SAMPLES)[number]) {
+async function loadReadableScenegraph(sample: InteractivitySample) {
   const gltf = await load(sample.url, GLTFLoader, {
     gltf: {excludeExtensions: {KHR_texture_transform: false}}
   });
@@ -73,7 +78,18 @@ let runtime: Interactivity | null = null;
 
 let lastError = '';
 let sourceOperationCount = 0;
-let deck: Deck<OrbitView>;
+const correction = document.querySelector<HTMLInputElement>('#mercator-correction')!;
+const georeferencingControls = document.querySelector<HTMLElement>('#georeferencing-controls')!;
+const orbitView = new OrbitView({
+  id: 'orbit',
+  controller: true,
+  orbitAxis: 'Y',
+  orthographic: true
+});
+const mapView = new MapView({id: 'map', controller: true, orthographic: true});
+const orbitViewState: OrbitViewState = {target: [0, 0, 0], rotationX: 0, rotationOrbit: 0, zoom: 6};
+const orbitHelp = sceneHelp.textContent;
+let deck: Deck<OrbitView | MapView>;
 let deviceType = 'initializing';
 let modelScene: GroupNode | null = null;
 let sourceExtension: ConstructorParameters<typeof Interactivity>[0] | null = null;
@@ -85,6 +101,12 @@ const trafficTargets: {element: HTMLButtonElement; position: number[]}[] = [];
 const initialPositions = new Map<number, number[]>();
 
 function fitModel(): void {
+  if (SAMPLES[selectedSampleIndex].id === 'georeferencing') {
+    deck.setProps({
+      initialViewState: getGeoreferencingViewState(parent.clientWidth, parent.clientHeight)
+    });
+    return;
+  }
   const bounds = modelScene?.getBounds();
   if (!bounds) return;
   const [minimum, maximum] = bounds;
@@ -113,7 +135,7 @@ function resetChecks(): void {
   sourceMaterials.forEach((material, index) =>
     material.setProps({pbrMaterial: {baseColorFactor: initialMaterialColors[index]}})
   );
-  const traffic = INTERACTIVITY_SAMPLES[selectedSampleIndex].id === 'traffic-light';
+  const traffic = SAMPLES[selectedSampleIndex].id === 'traffic-light';
   result.value = traffic
     ? 'Click a blue-ringed button: left plays a sequence; right advances a phase.'
     : 'Test suite · Run tests executes every check; the icons are results.';
@@ -128,12 +150,7 @@ function resetChecks(): void {
 }
 
 function runChecks(): void {
-  if (
-    !sourceExtension ||
-    INTERACTIVITY_SAMPLES[selectedSampleIndex].id === 'traffic-light' ||
-    loading
-  )
-    return;
+  if (!sourceExtension || SAMPLES[selectedSampleIndex].id === 'traffic-light' || loading) return;
   resetChecks();
   const diagnostics: string[] = [];
   let lastEvent = '';
@@ -272,7 +289,7 @@ function createLabelLayer() {
 
 function createTrafficTargets(): void {
   clearTrafficTargets();
-  if (INTERACTIVITY_SAMPLES[selectedSampleIndex].id !== 'traffic-light') return;
+  if (SAMPLES[selectedSampleIndex].id !== 'traffic-light') return;
   for (const [nodeIndex, label] of [
     [5, 'Play sequence'],
     [10, 'Next phase']
@@ -306,7 +323,8 @@ function createTrafficTargets(): void {
 }
 
 function createLayers() {
-  const sample = INTERACTIVITY_SAMPLES[selectedSampleIndex];
+  const sample = SAMPLES[selectedSampleIndex];
+  if (sample.id === 'georeferencing') return createGeoreferencingLayers(correction.checked);
   const currentGeneration = ++generation;
   const sceneLayer = new ScenegraphLayer({
     id: `khr-interactivity-scene-${currentGeneration}`,
@@ -357,6 +375,7 @@ function createLayers() {
       modelScene = data.scenes[data.gltf?.scene ?? 0] ?? data.scenes[0];
       queueMicrotask(() => {
         try {
+          if (currentGeneration !== generation) return;
           if (!original) throw new Error('The source asset has no KHR_interactivity extension');
           resetChecks();
           if (sample.id !== 'traffic-light' && !lastError) runChecks();
@@ -378,19 +397,19 @@ function createLayers() {
 
 run.disabled = reset.disabled = sampleSelector.disabled = previous.disabled = next.disabled = true;
 
-deck = new Deck({
+deck = new Deck<OrbitView | MapView>({
   parent,
   onDeviceInitialized: device => {
     deviceType = device.type;
   },
   ...getDeckExampleProps({deviceType: 'webgl'}),
-  views: new OrbitView({id: 'orbit', controller: true, orbitAxis: 'Y', orthographic: true}),
-  initialViewState: {target: [0, 0, 0], rotationX: 0, rotationOrbit: 0, zoom: 6},
+  views: orbitView,
+  initialViewState: orbitViewState,
   controller: true,
   _animate: true,
   onAfterRender: () => {
     infoBox.redraw();
-    if (!loading && runtime && INTERACTIVITY_SAMPLES[selectedSampleIndex].id === 'traffic-light') {
+    if (!loading && runtime && SAMPLES[selectedSampleIndex].id === 'traffic-light') {
       runtime.tick(performance.now() / 1000 - trafficStartTime);
       const viewport = deck.getViewports()[0];
       for (const target of trafficTargets) {
@@ -405,6 +424,7 @@ deck = new Deck({
     lastError = error.message;
     status.value = lastError;
     result.value = lastError;
+    if (SAMPLES[selectedSampleIndex].id === 'georeferencing') sceneHelp.textContent = lastError;
     loading = false;
     sampleSelector.disabled = previous.disabled = next.disabled = false;
   }
@@ -427,12 +447,14 @@ window.addEventListener('pagehide', () => {
 
 function selectSample(index: number): void {
   if (loading) return;
-  selectedSampleIndex = (index + INTERACTIVITY_SAMPLES.length) % INTERACTIVITY_SAMPLES.length;
+  selectedSampleIndex = (index + SAMPLES.length) % SAMPLES.length;
   sampleSelector.selectedIndex = selectedSampleIndex;
   loading = true;
   clearTrafficTargets();
   readableLabels = [];
   runtime = null;
+  modelScene = null;
+  activeSceneLayer = undefined;
   sourceExtension = null;
   lastError = '';
   run.disabled =
@@ -443,8 +465,31 @@ function selectSample(index: number): void {
       true;
   result.value = 'Loading asset…';
   status.value = '';
-  deck.setProps({layers: createLayers()});
+  const sample = SAMPLES[selectedSampleIndex];
+  const isGeoreferencing = sample.id === 'georeferencing';
+  georeferencingControls.hidden = !isGeoreferencing;
+  run.hidden = reset.hidden = isGeoreferencing;
+  if (isGeoreferencing) {
+    generation++;
+    loading = false;
+    sampleSelector.disabled = previous.disabled = next.disabled = false;
+    result.value = 'Compare the building against the projected bounds.';
+    infoBox.setGraph([], sample.sourceUrl, true);
+    sceneHelp.textContent = getGeoreferencingStatus(correction.checked);
+    deck.setProps({
+      views: mapView,
+      initialViewState: getGeoreferencingViewState(parent.clientWidth, parent.clientHeight),
+      layers: createLayers()
+    });
+    return;
+  }
+  sceneHelp.textContent = orbitHelp;
+  deck.setProps({views: orbitView, initialViewState: orbitViewState, layers: createLayers()});
 }
+correction.addEventListener('change', () => {
+  deck.setProps({layers: createGeoreferencingLayers(correction.checked)});
+  sceneHelp.textContent = getGeoreferencingStatus(correction.checked);
+});
 sampleSelector.addEventListener('change', () => selectSample(sampleSelector.selectedIndex));
 previous.addEventListener('click', () => selectSample(selectedSampleIndex - 1));
 next.addEventListener('click', () => selectSample(selectedSampleIndex + 1));

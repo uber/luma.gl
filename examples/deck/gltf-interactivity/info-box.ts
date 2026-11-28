@@ -9,7 +9,7 @@ import {
   makeHtmlCustomPanel
 } from '../../example-panels';
 import {applyExampleTheme} from '../../example-theme';
-import {INTERACTIVITY_SAMPLES} from './samples';
+import {SAMPLES} from './samples';
 import '../../gltf/gltf-example-panel.css';
 
 export function createInteractivityInfoBox() {
@@ -23,9 +23,12 @@ export function createInteractivityInfoBox() {
     '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" role="presentation" focusable="false"><path d="m10 3-5 5 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   controls.innerHTML = `<div class="gltf-example-toolbar">
 <button id="previous" class="gltf-example-caret" aria-label="Previous sample" title="Previous sample">${caret}</button>
-<select id="sample" aria-label="Sample">${INTERACTIVITY_SAMPLES.map(sample => `<option value="${sample.id}">${sample.title}</option>`).join('')}</select>
+<select id="sample" aria-label="Sample">${SAMPLES.map(sample => `<option value="${sample.id}">${sample.title}</option>`).join('')}</select>
 <button id="next" class="gltf-example-caret gltf-example-caret-next" aria-label="Next sample" title="Next sample">${caret}</button>
 <button id="run">Run</button><button id="reset">Reset</button></div>
+<div id="georeferencing-controls" hidden>
+  <label><input id="mercator-correction" type="checkbox" checked> Correct Web Mercator scale</label>
+</div>
 <output id="result" class="gltf-example-status" aria-live="polite">Loading asset…</output>`;
   const mountContent = (root: HTMLElement, content: HTMLElement) => {
     configurePanelHostElement(root, 'cinematic');
@@ -88,10 +91,12 @@ export function createInteractivityInfoBox() {
     redraw() {
       manager.onRedraw({viewports: [], layers: []});
     },
-    setGraph(operations: readonly string[], sourceUrl: string) {
+    setGraph(operations: readonly string[], sourceUrl: string, georeferencing = false) {
       graphContent.replaceChildren();
       const summary = document.createElement('p');
-      summary.textContent = `${operations.length} authored behavior nodes · CPU interpreter`;
+      summary.textContent = georeferencing
+        ? 'The synthetic glTF building has no behavior graph.'
+        : `${operations.length} authored behavior nodes · CPU interpreter`;
       graphContent.append(summary);
       const list = document.createElement('ol');
       list.style.cssText =
@@ -103,7 +108,11 @@ export function createInteractivityInfoBox() {
       }
       graphContent.append(list);
       const source = document.querySelector<HTMLAnchorElement>('#asset-source');
-      if (source) source.href = sourceUrl;
+      if (source) {
+        source.href = sourceUrl;
+        source.textContent = georeferencing ? 'Original georeferencing report ↗' : 'Asset source ↗';
+      }
+      document.querySelector<HTMLElement>('#asset-credit')!.hidden = georeferencing;
     },
     destroy() {
       manager.finalize();
