@@ -9,7 +9,8 @@ export const RAY_OPAQUE_ALPHA_MODE = -1;
 /** Packed alpha selector for stochastic blend coverage. */
 export const RAY_BLEND_ALPHA_MODE = -2;
 
-const RAY_TRACING_SCENE_TYPES = /* wgsl */ `
+/** Uniform and primitive declarations shared by ray tracing graph passes. */
+export const RAY_TRACING_SCENE_TYPES = /* wgsl */ `
 struct RayTracingUniforms {
   inverseViewProjection: mat4x4<f32>,
   cameraPosition: vec4<f32>,
@@ -782,6 +783,20 @@ fn intersectsPrimitive(ray: Ray, primitiveIndex: u32, maximumDistance: f32) -> b
   return false;
 }
 
+// The surface-area tree stores explicit links at the same binding used by the
+// Morton tree's leaf order. Both encode a leaf as (primitive, invalid).
+fn getTopLevelNodeLinks(node: u32) -> vec2<u32> {
+  if (uniforms.acceleration.y != 0u) {
+    let start = node * 4u;
+    return vec2<u32>(leafPrimitiveIds[start], leafPrimitiveIds[start + 1u]);
+  }
+  if (node >= uniforms.acceleration.x) {
+    return vec2<u32>(leafPrimitiveIds[node - uniforms.acceleration.x], 0xffffffffu);
+  }
+  let left = node * 2u + 1u;
+  return vec2<u32>(left, left + 1u);
+}
+
 fn intersectScene(ray: Ray, maximumDistance: f32) -> RayHit {
   var closestHit = RayHit(maximumDistance, vec3<f32>(0.0), 0u, true, vec2<f32>(0.0), vec2<f32>(0.0), 0xffffffffu, 0.0, vec4<f32>(1.0), vec2<f32>(0.0));
   if (uniforms.dimensions.z == 0u) {
@@ -807,9 +822,9 @@ fn intersectScene(ray: Ray, maximumDistance: f32) -> RayHit {
     }
     let nodeIndex = pendingNode.nodeIndex;
 
-    if (nodeIndex >= uniforms.acceleration.x) {
-      let leafIndex = nodeIndex - uniforms.acceleration.x;
-      let primitiveIndex = leafPrimitiveIds[leafIndex];
+    let links = getTopLevelNodeLinks(nodeIndex);
+    if (links.y == 0xffffffffu) {
+      let primitiveIndex = links.x;
       if (primitiveIndex < uniforms.dimensions.z) {
         let primitiveHit = intersectPrimitive(ray, primitiveIndex, closestHit.distance);
         if (primitiveHit.distance < closestHit.distance) {
@@ -819,8 +834,8 @@ fn intersectScene(ray: Ray, maximumDistance: f32) -> RayHit {
       continue;
     }
 
-    let leftNode = nodeIndex * 2u + 1u;
-    let rightNode = leftNode + 1u;
+    let leftNode = links.x;
+    let rightNode = links.y;
     let leftDistance = intersectNodeBounds(ray, inverseDirection, leftNode, closestHit.distance);
     let rightDistance = intersectNodeBounds(ray, inverseDirection, rightNode, closestHit.distance);
     let leftFirst = leftDistance <= rightDistance;
@@ -866,9 +881,9 @@ fn intersectsScene(ray: Ray, maximumDistance: f32) -> bool {
     }
     let nodeIndex = pendingNode.nodeIndex;
 
-    if (nodeIndex >= uniforms.acceleration.x) {
-      let leafIndex = nodeIndex - uniforms.acceleration.x;
-      let primitiveIndex = leafPrimitiveIds[leafIndex];
+    let links = getTopLevelNodeLinks(nodeIndex);
+    if (links.y == 0xffffffffu) {
+      let primitiveIndex = links.x;
       if (primitiveIndex < uniforms.dimensions.z &&
           intersectsPrimitive(ray, primitiveIndex, maximumDistance)) {
         return true;
@@ -876,8 +891,8 @@ fn intersectsScene(ray: Ray, maximumDistance: f32) -> bool {
       continue;
     }
 
-    let leftNode = nodeIndex * 2u + 1u;
-    let rightNode = leftNode + 1u;
+    let leftNode = links.x;
+    let rightNode = links.y;
     let leftDistance = intersectNodeBounds(ray, inverseDirection, leftNode, maximumDistance);
     let rightDistance = intersectNodeBounds(ray, inverseDirection, rightNode, maximumDistance);
     let leftFirst = leftDistance <= rightDistance;
@@ -1267,9 +1282,10 @@ fn findInitialShadowMedium(origin: vec3<f32>) -> u32 {
   while (pendingCount > 0u) {
     pendingCount--;
     let node = pendingNodes[pendingCount];
-    if (node < uniforms.acceleration.x) {
-      let left = node * 2u + 1u;
-      for (var child = left; child <= left + 1u; child++) {
+    let links = getTopLevelNodeLinks(node);
+    if (links.y != 0xffffffffu) {
+      for (var index = 0u; index < 2u; index++) {
+        let child = links[index];
         if (intersectNodeBounds(pointRay, vec3<f32>(0.0), child, 1.0) < 1.0) {
           pendingNodes[pendingCount] = child;
           pendingCount++;
@@ -1277,7 +1293,7 @@ fn findInitialShadowMedium(origin: vec3<f32>) -> u32 {
       }
       continue;
     }
-    let primitiveIndex = leafPrimitiveIds[node - uniforms.acceleration.x];
+    let primitiveIndex = links.x;
     if (primitiveIndex >= uniforms.dimensions.z) { continue; }
     let primitive = primitives[primitiveIndex];
     if (primitive.properties.y <= 0.0 || primitive.material.x != OPAQUE_ALPHA_MODE || primitive.materialFlags.x > 0.0 ||

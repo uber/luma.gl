@@ -170,12 +170,13 @@ describe('graph-accelerated ray tracing shaders', () => {
     expect(RAY_TRACING_SCENE_SHADER).toContain('previousTransform: mat4x4<f32>');
   });
 
-  test('traverses implicit BVH children and terminates shadow rays on the first hit', () => {
-    expect(RAY_TRACING_SCENE_SHADER).toContain('let leftNode = nodeIndex * 2u + 1u');
+  test('traverses both BVH layouts and terminates shadow rays on the first hit', () => {
+    expect(RAY_TRACING_SCENE_SHADER).toContain('let left = node * 2u + 1u');
+    expect(RAY_TRACING_SCENE_SHADER).toContain('leafPrimitiveIds[node - uniforms.acceleration.x]');
     expect(RAY_TRACING_SCENE_SHADER).toContain(
-      'let leafIndex = nodeIndex - uniforms.acceleration.x'
+      'vec2<u32>(leafPrimitiveIds[start], leafPrimitiveIds[start + 1u])'
     );
-    expect(RAY_TRACING_SCENE_SHADER).toContain('let primitiveIndex = leafPrimitiveIds[leafIndex]');
+    expect(RAY_TRACING_SCENE_SHADER).toContain('let links = getTopLevelNodeLinks(nodeIndex)');
     expect(RAY_TRACING_SCENE_SHADER).toContain('primitiveIndex < uniforms.dimensions.z');
     expect(RAY_TRACING_SCENE_SHADER).toContain('abs(direction) < 0.0000001');
     expect(RAY_TRACING_SCENE_SHADER).toContain(
