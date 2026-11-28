@@ -37,6 +37,7 @@ type ImportedModularity = {
   targetVertices: GraphVectorView<'uint32'>;
   edgeWeights?: GraphVectorView<'float32'>;
   communities: GraphDataView<'uint32'>;
+  vertexMask?: GraphDataView<'uint32'>;
   outgoingVolumes: GraphDataView<'float32'>;
   incomingVolumes?: GraphDataView<'float32'>;
   internalWeights: GraphDataView<'float32'>;
@@ -116,6 +117,7 @@ export function addModularityViews<Parameters>(
     | 'sourceVertices'
     | 'targetVertices'
     | 'edgeWeights'
+    | 'vertexMask'
     | 'communities'
     | 'output'
     | 'valid'
@@ -205,13 +207,16 @@ fn main() {
   });
 }
 
-/** Clears dense community volumes and rejects every out-of-domain label, including isolates. */
+/** Clears dense community volumes and rejects out-of-domain labels on included vertices, including isolates. */
 function addCommunityInitializationPass<Parameters>(
   commandGraph: GPUCommandGraph<Parameters>,
   state: ImportedModularity
 ): void {
   const bindings: Record<string, ModularityBinding> = {
     communities: {view: state.communities, usage: 'storage-read'},
+    ...(state.vertexMask
+      ? {vertexMask: {view: state.vertexMask, usage: 'storage-read' as const}}
+      : {}),
     outgoingVolumes: {view: state.outgoingVolumes, usage: 'storage-write', atomic: true},
     ...(state.incomingVolumes
       ? {incomingVolumes: {view: state.incomingVolumes, usage: 'storage-write', atomic: true}}
@@ -239,7 +244,7 @@ fn main(
   ${initializeIncoming}
   atomicStore(&internalWeights[${getViewElementOffset(state.internalWeights)}u + index], 0u);
   contributions[${getViewElementOffset(state.contributions)}u + index] = 0.0;
-  if (communities[${getViewElementOffset(state.communities)}u + index] >= VERTEX_COUNT) {
+  if (${state.vertexMask ? `vertexMask[${getViewElementOffset(state.vertexMask)}u + index] != 0u && ` : ''}communities[${getViewElementOffset(state.communities)}u + index] >= VERTEX_COUNT) {
     atomicStore(&status[${getViewElementOffset(state.status)}u], 1u);
   }
 }`;

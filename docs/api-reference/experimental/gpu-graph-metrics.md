@@ -192,7 +192,8 @@ Each accepted CSR slot is one edge. `directed` defaults to true. For undirected 
 symmetric adjacency and set `directed: false`. Every stored slot, including a self-loop, contributes
 once to internal and total edge weight. The scoring implementation contributes an undirected
 edge to both endpoint volumes, including twice for a self-loop. Degree counts each stored slot
-once. Community labels must be below the vertex count, including labels of excluded vertices.
+once. Included vertices require community labels below the vertex count. Excluded vertices may retain
+the `0xffffffff` sentinel produced by weak components.
 Weights and scoring validity follow `GPUGraphAlgorithmsModularity`; floating-point atomics retain
 the existing accumulation behavior.
 

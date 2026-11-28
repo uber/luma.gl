@@ -37,6 +37,7 @@ test.each([true, false])('CSR modularity matches a CPU reference (directed=%s)',
   }
   const offsets = unsigned('offsets', [1, 4, 5, 6, 8]);
   const neighbors = unsigned('neighbors', [99, 0, 1, 1, 0, 3, 2, 99, 0]);
+  const communityBufferIndex = buffers.length;
   const communities = unsigned('communities', [0, 0, 2, 2]);
   const weights = floating('weights', [99, 2, 1, 3, 1, 4, 5, -1, 99]);
   const maskBufferIndex = buffers.length;
@@ -64,6 +65,10 @@ test.each([true, false])('CSR modularity matches a CPU reference (directed=%s)',
       buffers[maskBufferIndex].write(new Uint32Array([1, 1, 1, includeSecondComponent ? 1 : 0]), 4);
       buffers[slotMaskBufferIndex].write(
         new Uint32Array([1, 1, includeSecondComponent ? 0 : 1, 1, 1, 1, 1, 1, 1]),
+        4
+      );
+      buffers[communityBufferIndex].write(
+        new Uint32Array([0, 0, 2, includeSecondComponent ? 2 : 0xffffffff]),
         4
       );
       const encoder = device.createCommandEncoder();

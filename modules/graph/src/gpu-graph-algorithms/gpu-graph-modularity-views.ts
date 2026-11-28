@@ -163,6 +163,7 @@ fn main(@builtin(workgroup_id) workgroupId: vec3u, @builtin(local_invocation_ind
       targetVertices: vector(views.neighbors),
       edgeWeights: views.weights ? vector(views.weights) : undefined,
       communities: views.communities,
+      vertexMask: views.vertexMask,
       output: views.output,
       valid: views.valid,
       contributions: views.communityContributions
