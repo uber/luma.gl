@@ -168,6 +168,7 @@ export function encodeGPUQueryExpressionControls(
       floatingPointWords[valueIndex] = value;
     } else {
       const minimum = control.format === 'sint32' ? MINIMUM_SINT32 : 0;
+      /** A negative product may have magnitude 2^31, one more than a positive product. */
       const maximum = control.format === 'sint32' ? MAXIMUM_SINT32 : MAXIMUM_UINT32;
       if (control.convertInteger) value = Math.min(maximum, Math.max(minimum, Math.trunc(value)));
       if (!Number.isInteger(value) || value < minimum || value > maximum) {
@@ -655,8 +656,10 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
     ) {
       /** Avoid evaluating division by zero or the unrepresentable Int32 quotient. */
       let divisor = right.value;
+      /** Domain failure for the original operands. */
       let invalid = 'false';
       if (operator === 'divide') {
+        /** Detects zero in the input format, including negative Float32 zero. */
         const zero =
           format === 'float32'
             ? `((bitcast<u32>(${right.value}) & 0x7fffffffu) == 0u)`
@@ -665,9 +668,11 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
           format === 'sint32'
             ? `(${zero} || (${left.value} == bitcast<i32>(0x80000000u) && ${right.value} == -1i))`
             : zero;
+        /** Safe replacement divisor for rows that cannot produce a quotient. */
         const unit = format === 'float32' ? '1.0' : format === 'sint32' ? '1i' : '1u';
         divisor = `select(${right.value}, ${unit}, ${invalid} || !${right.valid})`;
       }
+      /** Typed arithmetic result before the validity and error checks. */
       const result = this.addValue(
         format,
         `(${left.value} ${getGPUQueryBinaryOperator(operator)} ${divisor})`,
@@ -678,7 +683,9 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
         format === 'float32'
           ? `((bitcast<u32>(${left.value}) & 0x7fffffffu) < 0x7f800000u && (bitcast<u32>(${right.value}) & 0x7fffffffu) < 0x7f800000u && (bitcast<u32>(${result}) & 0x7fffffffu) >= 0x7f800000u)`
           : getGPUIntegerArithmeticOverflow(operator, format, left.value, right.value, result);
+      /** SQL nulls remain null even when the other operand would cause an error. */
       const validOperands = `(${left.valid} && ${right.valid})`;
+      /** Combines domain and representable-range failures. */
       const failed = `(${invalid} || ${overflow})`;
       return this.addValue(
         format,
@@ -1038,8 +1045,11 @@ function getGPUIntegerArithmeticOverflow(
   }
   /** Unsigned magnitudes can represent abs(Int32 minimum) exactly. */
   const leftBits = `bitcast<u32>(${left})`;
+  /** Reinterprets the right operand without a saturating conversion. */
   const rightBits = `bitcast<u32>(${right})`;
+  /** Computes the left magnitude in Uint32, including the Int32 minimum. */
   const leftMagnitude = `select(${leftBits}, 0u - ${leftBits}, ${left} < 0i)`;
+  /** Computes the right magnitude in Uint32 for the safe division bound. */
   const rightMagnitude = `select(${rightBits}, 0u - ${rightBits}, ${right} < 0i)`;
   const maximum = `select(0x7fffffffu, 0x80000000u, (${left} < 0i) != (${right} < 0i))`;
   return `(${right} != 0i && ${leftMagnitude} > ${maximum} / max(1u, ${rightMagnitude}))`;
