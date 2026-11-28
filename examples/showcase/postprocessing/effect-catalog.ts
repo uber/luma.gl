@@ -3,12 +3,15 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {
+  bevelEffect,
   bloom,
   brightnessContrast,
   bulgePinch,
   colorHalftone,
   denoise,
+  displacementMapEffect,
   dotScreen,
+  dropShadowEffect,
   edgeWork,
   fxaa,
   gaussianBlur,
@@ -18,9 +21,11 @@ import {
   levelsEffect,
   magnify,
   noise,
+  posterizeEffect,
   sepia,
   smaaEffect,
   swirl,
+  thresholdEffect,
   tiltShift,
   toneMapping,
   triangleBlur,
@@ -36,7 +41,8 @@ export type EffectCategory =
   | 'Blur & Glow'
   | 'Stylize'
   | 'Warp & Lens'
-  | 'Finish & Detail';
+  | 'Finish & Detail'
+  | 'Layer Styles';
 
 export type EffectDetails = {
   label: string;
@@ -49,13 +55,19 @@ export const EFFECT_CATEGORY_ORDER: readonly EffectCategory[] = [
   'Blur & Glow',
   'Stylize',
   'Warp & Lens',
-  'Finish & Detail'
+  'Finish & Detail',
+  'Layer Styles'
 ];
 
-/** Full definitions for gallery effects with explicit passes or resource bindings. */
+/** Full effect definitions keyed by the shader modules used for gallery controls. */
 export const EFFECT_DEFINITIONS: Record<string, EffectDefinition<never>> = {
   levels: levelsEffect,
-  [smaaEffect.passes[0].module.name]: smaaEffect
+  [smaaEffect.passes[0].module.name]: smaaEffect,
+  bevel: bevelEffect,
+  displacementMap: displacementMapEffect,
+  dropShadow: dropShadowEffect,
+  posterize: posterizeEffect,
+  threshold: thresholdEffect
 };
 
 export const EFFECT_SHADER_PASSES: Record<string, ShaderModule> = {
@@ -71,21 +83,57 @@ export const EFFECT_SHADER_PASSES: Record<string, ShaderModule> = {
   triangleBlur,
   zoomBlur,
   colorHalftone,
+  posterize: posterizeEffect.passes[0].module,
+  threshold: thresholdEffect.passes[0].module,
   dotScreen,
   edgeWork,
   hexagonalPixelate,
   ink,
   bulgePinch,
+  displacementMap: displacementMapEffect.passes[0].module,
   magnify,
   swirl,
   denoise,
   fxaa,
   smaa: smaaEffect.passes[0].module,
+  bevel: bevelEffect.passes[0].module,
+  dropShadow: {
+    ...dropShadowEffect.passes[2].module,
+    propTypes: {
+      ...dropShadowEffect.passes[2].module.propTypes,
+      radius: {value: dropShadowEffect.optionDefaults.radius, min: 0, softMax: 48}
+    }
+  },
   noise,
   vignette
 };
 
 export const EFFECT_DETAILS: Record<string, EffectDetails> = {
+  bevel: {
+    label: 'Bevel',
+    description: 'Highlights and shades the edge of an alpha layer.',
+    category: 'Layer Styles'
+  },
+  dropShadow: {
+    label: 'Drop Shadow',
+    description: 'Places a blurred shadow behind an alpha layer.',
+    category: 'Layer Styles'
+  },
+  threshold: {
+    label: 'Threshold',
+    description: 'Turns the image into black and white at a chosen brightness cutoff.',
+    category: 'Stylize'
+  },
+  posterize: {
+    label: 'Posterize',
+    description: 'Reduces the range of colors to visible bands.',
+    category: 'Stylize'
+  },
+  displacementMap: {
+    label: 'Displacement Map',
+    description: 'Warps the image using horizontal and vertical offsets from a texture.',
+    category: 'Warp & Lens'
+  },
   smaa: {
     label: 'SMAA',
     description: 'Smooths jagged edges using a single frame.',

@@ -10,6 +10,8 @@ export type KineticSceneProps = {
   time?: number;
   /** Controls the scene's motion and luminous accents. */
   energy?: number;
+  /** Crops the scene to a translucent layer for alpha-based effect previews. */
+  layerMode?: number;
 };
 
 export type KineticSceneUniforms = KineticSceneProps;
@@ -18,6 +20,7 @@ const source = /* wgsl */ `\
 struct kineticSceneUniforms {
   time: f32,
   energy: f32,
+  layerMode: f32,
 };
 
 @group(0) @binding(auto) var<uniform> kineticScene: kineticSceneUniforms;
@@ -160,7 +163,11 @@ fn kineticScene_sampleColor(
   // A compact filmic curve guarantees every output channel remains in the SDR-safe 0..1 range.
   color = vec3f(1.0) - exp(-max(color, vec3f(0.0)) * 1.35);
   color = pow(clamp(color, vec3f(0.0), vec3f(1.0)), vec3f(0.92));
-  return vec4f(color, 1.0);
+  if (kineticScene.layerMode == 0.0) { return vec4f(color, 1.0); }
+  let roundedEdge = length(max(abs(sceneTexCoord - 0.5) - vec2f(0.31, 0.28), vec2f(0.0)));
+  let softness = 1.0 / max(1.0, min(texSize.x, texSize.y));
+  let layerAlpha = 1.0 - smoothstep(0.03 - softness, 0.03 + softness, roundedEdge);
+  return vec4f(color, layerAlpha);
 }
 `;
 
@@ -168,6 +175,7 @@ const fs = /* glsl */ `\
 layout(std140) uniform kineticSceneUniforms {
   float time;
   float energy;
+  float layerMode;
 } kineticScene;
 
 float kineticScene_hash21(vec2 point) {
@@ -297,7 +305,11 @@ vec4 kineticScene_sampleColor(
 
   color = vec3(1.0) - exp(-max(color, vec3(0.0)) * 1.35);
   color = pow(clamp(color, vec3(0.0), vec3(1.0)), vec3(0.92));
-  return vec4(color, 1.0);
+  if (kineticScene.layerMode == 0.0) { return vec4(color, 1.0); }
+  float roundedEdge = length(max(abs(sceneTexCoord - 0.5) - vec2(0.31, 0.28), vec2(0.0)));
+  float softness = 1.0 / max(1.0, min(texSize.x, texSize.y));
+  float layerAlpha = 1.0 - smoothstep(0.03 - softness, 0.03 + softness, roundedEdge);
+  return vec4(color, layerAlpha);
 }
 `;
 
@@ -311,11 +323,13 @@ export const kineticScenePass = {
   uniforms: {} as KineticSceneUniforms,
   uniformTypes: {
     time: 'f32',
-    energy: 'f32'
+    energy: 'f32',
+    layerMode: 'f32'
   },
   propTypes: {
     time: {value: 0, private: true},
-    energy: {value: 0.9, private: true}
+    energy: {value: 0.9, private: true},
+    layerMode: {value: 0, private: true}
   },
 
   passes: [{sampler: true}]
