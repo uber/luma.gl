@@ -72,7 +72,7 @@ Attach mode can reuse a page matching a URL or title, or open one in the attache
 
 ### Physics endurance[​](#physics-endurance "Direct link to Physics endurance")
 
-`yarn test-physics-endurance` runs the full-duration physics endurance specs without coverage instrumentation. The standard local headless suite includes the full-duration specs; release CI uses a separate group that excludes the endurance qualification. The dedicated physics workflow also runs the full matrix on a schedule and by manual dispatch.
+`yarn test-physics-endurance` runs the full-duration physics endurance specs without coverage instrumentation. The standard local headless suite includes the full-duration specs; release CI uses a separate group that excludes the endurance qualification. Scheduled and manually dispatched physics workflows run both the regular native physics shards and the full endurance matrix.
 
 ### Benchmarks and visual checks[​](#benchmarks-and-visual-checks "Direct link to Benchmarks and visual checks")
 
