@@ -141,3 +141,11 @@ Use the same CSR orientation for offsets, neighbors, and slot flags. Slot indice
 * [GPU Graph overview](https://luma.gl/next/docs/api-reference/experimental/gpu-graph.md)
 * [GPU Graph operations index](https://luma.gl/next/docs/api-reference/experimental/gpu-graph-operations.md)
 * [GPU Core](https://luma.gl/next/docs/api-reference/experimental/gpu-core.md)
+
+## Weak components over caller-owned CSR[​](#weak-components-over-caller-owned-csr "Direct link to Weak components over caller-owned CSR")
+
+Use `addGPUGraphAlgorithmsConnectedComponents(commandGraph, {offsets, neighbors, output})` when an upstream graph pass already publishes CSR. Forward CSR is sufficient. A directed slot connects both endpoints for weak connectivity. Optional packed `vertexMask` and `adjacencyMask` views use the same nonzero inclusion semantics as masked degree. The pass writes `0xffffffff` for excluded vertices. Component labels retain their original vertex IDs. An optional one-row `converged` view reports whether the final iteration reached a fixed point. If the CSR sentinel exceeds the neighbor view capacity, all labels are invalid and convergence is zero.
+
+### How modularity would use these views[​](#how-modularity-would-use-these-views "Direct link to How modularity would use these views")
+
+A CSR modularity scorer can reuse offsets, neighbors, and both masks. It also needs optional per-slot weights and one community label per enabled vertex. The scorer should compute total, internal, and endpoint weights over the same filtered slots. Directed CSR can use outgoing rows directly. For undirected CSR, define how mirrored slots, parallel edges, and self-loops contribute before reusing the existing edge-list formula. In particular, a loop contributes twice to undirected volume, while the existing topology stores a single loop slot. Excluded vertices must be skipped before checking community label validity. Keep scoring separate from community optimization.
