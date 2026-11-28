@@ -1145,6 +1145,111 @@ test.each([
   expect(Array.from(actual.getChild('result') ?? [])).toEqual(expected);
 });
 
+test.each([
+  {
+    type: new arrow.Float32(),
+    leftKeys: [0, -2.5, NaN, null, Infinity, 4],
+    rightKeys: [-0, -2.5, NaN, Infinity, null],
+    expected: [10, 20, null, null, 40, null]
+  },
+  {
+    type: new arrow.Int32(),
+    leftKeys: [-1, -2147483648, null, 2147483647, 0, -1],
+    rightKeys: [-1, -2147483648, null, 2147483647, 9],
+    expected: [10, 20, null, 40, null, 10]
+  }
+])('joins $type keys across input batches and feeds reductions', async ({
+  type,
+  leftKeys,
+  rightKeys,
+  expected
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const left = arrow.tableFromArrays({
+    id: Uint32Array.of(1, 2, 3, 4, 5, 6),
+    join_key: arrow.vectorFromArray(leftKeys, type)
+  });
+  const right = arrow.tableFromArrays({
+    join_key: arrow.vectorFromArray(rightKeys, type),
+    score: Float32Array.of(10, 20, 30, 40, 50)
+  });
+  const leftBatches = new arrow.Table([...left.slice(0, 3).batches, ...left.slice(3).batches]);
+  const rightBatches = new arrow.Table([...right.slice(0, 2).batches, ...right.slice(2).batches]);
+  const inputs = new Map([
+    ['samples', leftBatches],
+    ['payloads', rightBatches]
+  ]);
+  const from = 'FROM samples l LEFT JOIN payloads r ON l.join_key = r.join_key';
+  const sql = `SELECT l.id AS id, r.score AS score ${from} ORDER BY id`;
+  const reference = queryArrowSQL(sql, inputs);
+  const result = await executeGPUQuery(device, leftBatches, sql, undefined, rightBatches);
+  expect(Array.from(reference.getChild('score') ?? [])).toEqual(expected);
+  expect(Array.from(result.getChild('score') ?? [])).toEqual(expected);
+  for (const kind of ['INNER', 'SEMI', 'ANTI']) {
+    const query = `SELECT l.id AS id FROM samples l ${kind} JOIN payloads r ON l.join_key = r.join_key ORDER BY id`;
+    const expectedIds = queryArrowSQL(query, inputs).getChild('id');
+    const rows = await executeGPUQuery(device, leftBatches, query, undefined, rightBatches);
+    expect(Array.from(rows.getChild('id') ?? [])).toEqual(Array.from(expectedIds ?? []));
+  }
+  const aggregate = await executeGPUQuery(
+    device,
+    leftBatches,
+    `SELECT SUM(r.score) AS total ${from} HAVING COUNT(*) = 6`,
+    undefined,
+    rightBatches
+  );
+  expect(Array.from(aggregate.getChild('total') ?? [])).toEqual([
+    expected.reduce<number>((sum, score) => sum + (score ?? 0), 0)
+  ]);
+});
+
+test.each([
+  false,
+  true
+])('mixed signed and unsigned joins only match their common numeric range (reverse=%s)', async reverse => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const signed = Int32Array.of(-1, 0, 2147483647, -2147483648);
+  const unsigned = Uint32Array.of(4294967295, 0, 2147483647, 2147483648);
+  const left = arrow.tableFromArrays({
+    id: Uint32Array.of(1, 2, 3, 4),
+    join_key: reverse ? unsigned : signed
+  });
+  const right = arrow.tableFromArrays({
+    score: Float32Array.of(10, 20, 30, 40),
+    join_key: reverse ? signed : unsigned
+  });
+  const sql =
+    'SELECT l.id AS id, r.score AS score FROM samples l LEFT JOIN payloads r ON l.join_key = r.join_key ORDER BY id';
+  const reference = queryArrowSQL(
+    sql,
+    new Map([
+      ['samples', left],
+      ['payloads', right]
+    ])
+  );
+  const result = await executeGPUQuery(device, left, sql, undefined, right);
+  expect(Array.from(reference.getChild('score') ?? [])).toEqual([null, 20, 30, null]);
+  expect(Array.from(result.getChild('score') ?? [])).toEqual([null, 20, 30, null]);
+});
+
+test('duplicate signed escape keys invalidate the unique-right contract across batches', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const left = arrow.tableFromArrays({id: Uint32Array.of(1), join_key: Int32Array.of(-1)});
+  const right = arrow.tableFromArrays({join_key: Int32Array.of(-1, -1)});
+  const rightBatches = new arrow.Table([...right.slice(0, 1).batches, ...right.slice(1).batches]);
+  const result = await executeGPUQuery(
+    device,
+    left,
+    'SELECT l.id AS id FROM samples l LEFT JOIN payloads r ON l.join_key = r.join_key',
+    undefined,
+    rightBatches
+  );
+  expect(result.numRows).toBe(0);
+});
+
 /** Builds a native Arrow table with stable input types and nullable scores. */
 function makeSamples(identifiers: number[], scores: (number | null)[]): arrow.Table {
   return arrow.tableFromArrays({
