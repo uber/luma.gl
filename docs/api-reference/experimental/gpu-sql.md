@@ -126,13 +126,17 @@ the branch. Numeric column branches must have the same scalar format. An omitted
   page through the usual per-batch selection mask, row indices, and selected counts.
 - `COUNT(*)`, `COUNT(column)`, `SUM`, `MIN`, `MAX`, and `AVG`, with optional `GROUP BY`.
   `COUNT(column)` counts valid values after filtering, while `COUNT(*)` counts all selected rows.
+  Without GROUP BY, HAVING filters the single aggregate row. It accepts SELECT aliases and
+  aggregate calls, including calls omitted from SELECT. ORDER BY can refer to an output name,
+  position, or aggregate call. LIMIT and OFFSET apply after HAVING.
+  Read the filtered or paged row using `rowIndices` and `selectedCounts`.
   Numeric aggregate expressions such as `SUM(fare * 2) AS total` require an explicit output alias.
 
 
   Refer to a selected key by source name, a matching expression, a one-based SELECT position, or an unqualified alias that does not shadow a source column.
   GROUP BY keys may be omitted from SELECT. Queries with hidden keys return only groups observed after WHERE.
   A projected computed key such as `FLOOR(fare) AS bucket` requires an explicit SELECT alias. Computed keys use observed grouping.
-  HAVING filters grouped results before ordering and pagination. It can reference SELECT output names and aggregate calls, including calls omitted from SELECT. For unordered HAVING results, pass `rowIndices` and `selectedCounts` to Arrow readback.
+  HAVING filters grouped results before ordering and pagination. Without ORDER BY, LIMIT and OFFSET page the groups in GPU emission order. It can reference SELECT output names and aggregate calls, including calls omitted from SELECT. For unordered HAVING results, pass `rowIndices` and `selectedCounts` to Arrow readback.
   Set `maxReductionScratchBytes` in the query options to cap temporary partial buffers per grouped SUM or AVG. AVG counts both the sum and count buffers. The GPU reuses scratch across key ranges. `maxMeanScratchBytes` can also constrain the size of an individual AVG partial buffer.
   Grouped queries accept ORDER BY on SELECT output names, positions, or aggregate calls. Aggregate sort keys may be omitted from SELECT. Apply LIMIT and OFFSET to the sorted groups. Pass `globalRowIndices` and `globalSelectedCount` to Arrow readback for ordered groups.
   Grouped results preserve SELECT column order and retain key dictionaries under their output names.
