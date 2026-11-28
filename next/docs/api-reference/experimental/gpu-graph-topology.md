@@ -122,6 +122,18 @@ Its caller-owned output has one packed `uint32` row per vertex. Outgoing degree 
 
 Degrees come from complete CSR offsets rather than the capacity-bounded neighbor list, so they remain exact even when the corresponding adjacency reports neighbor overflow. Degree is useful when raw connectivity is the question; it does not account for whether a vertex's neighbors are themselves important.
 
+If the caller's command graph already produces CSR, pass the packed offset and output views directly. The graph schedules degree after the offset producer and before any consumers of the output view.
+
+```
+import {addGPUGraphAlgorithmsDegree} from '@luma.gl/graph/gpu-graph-algorithms';
+
+
+
+addGPUGraphAlgorithmsDegree(commandGraph, {offsets: forwardOffsets, output: degrees});
+```
+
+Supply one offset per vertex plus a sentinel and one output row per vertex. Choose forward offsets for outgoing degree or reverse offsets for incoming degree. Every stored slot counts once, including parallel edges and self-loops. The degree pass needs only the offsets. They must already reflect any filtering or topology convention the application wants counted.
+
 ## Related pages[​](#related-pages "Direct link to Related pages")
 
 * [GPU Graph overview](https://luma.gl/next/docs/api-reference/experimental/gpu-graph.md)
