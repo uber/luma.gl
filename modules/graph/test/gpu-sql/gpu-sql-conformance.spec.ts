@@ -846,6 +846,68 @@ test('dense categorical grouping sorts by a computed aggregate expression', asyn
   expect(Array.from(output.getChild('total') ?? [])).toEqual([2, 1, 0]);
 });
 
+test('joined global aggregates evaluate mixed-side expressions before reducing', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const right = makeSamples([2, 4, 5], [6, 3, null]);
+  const sql =
+    'SELECT SUM(COALESCE(l.score, 0) + COALESCE(r.score, 0)) AS total FROM samples l LEFT JOIN payloads r ON l.id = r.id';
+  const reference = queryArrowSQL(
+    sql,
+    new Map([
+      ['samples', samples],
+      ['payloads', right]
+    ])
+  );
+  const result = await executeGPUQuery(
+    device,
+    samples,
+    sql + ' HAVING COUNT(*) = 6',
+    undefined,
+    right
+  );
+  expect(Array.from(result.getChild('total') ?? [])).toEqual(
+    Array.from(reference.getChild('total') ?? [])
+  );
+  expect(Array.from(result.getChild('total') ?? [])).toEqual([12.5]);
+});
+
+test('joined GROUP BY preserves unmatched and matched-null rows in one right-key group', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const right = makeSamples([2, 4, 5], [6, 3, null]);
+  const sql =
+    'SELECT r.score AS bucket, COUNT(*) AS total FROM samples l LEFT JOIN payloads r ON l.id = r.id GROUP BY r.score ORDER BY bucket ASC NULLS LAST';
+  const reference = queryArrowSQL(
+    sql,
+    new Map([
+      ['samples', samples],
+      ['payloads', right]
+    ])
+  );
+  const result = await executeGPUQuery(device, samples, sql, undefined, right);
+  expect(Array.from(result.getChild('bucket') ?? [])).toEqual([3, 6, null]);
+  expect(Array.from(result.getChild('total') ?? [])).toEqual(
+    Array.from(reference.getChild('total') ?? [], Number)
+  );
+  expect(Array.from(result.getChild('total') ?? [])).toEqual([1, 1, 4]);
+});
+
+test('joined computed group keys can feed hidden HAVING and sort aggregates', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const right = makeSamples([2, 4, 5], [6, 3, null]);
+  const result = await executeGPUQuery(
+    device,
+    samples,
+    'SELECT COUNT(*) AS total FROM samples l LEFT JOIN payloads r ON l.id = r.id GROUP BY COALESCE(r.score, 0) HAVING COALESCE(r.score, 0) < 6 AND SUM(COALESCE(r.score, 1)) >= 3 ORDER BY SUM(COALESCE(r.score, 1)) DESC',
+    undefined,
+    right
+  );
+  expect(result.schema.fields.map(field => field.name)).toEqual(['total']);
+  expect(Array.from(result.getChild('total') ?? [])).toEqual([4, 1]);
+});
+
 /** Builds a native Arrow table with stable input types and nullable scores. */
 function makeSamples(identifiers: number[], scores: (number | null)[]): arrow.Table {
   return arrow.tableFromArrays({
