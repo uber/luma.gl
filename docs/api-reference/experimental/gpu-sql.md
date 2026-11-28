@@ -79,13 +79,15 @@ remainder is computed without materializing a floating-point quotient.
 negative bases. GPU Float32 overflow and invalid domains yield null. Results use GPU
 floating-point precision and very small results may round to zero.
 
-`TRY(expression[, fallback])` can recover checked row errors from `POWER` and domain-checked
+`TRY(expression[, fallback])` can recover checked row errors from scalar division, `POWER`, zero divisors in `MOD`, and domain-checked
 unary math such as `SQRT` and `LN`. Genuine nulls remain null. An omitted fallback yields null.
 The fallback must use the same scalar format. Boolean TRY expressions are supported in predicates.
 As in Arrow SQL, COALESCE and null tests do not catch checked math errors inside TRY.
 GPU execution evaluates both expressions and
-chooses the fallback only for tracked errors. General arithmetic and cast errors are outside
-this support.
+chooses the fallback only for tracked errors. Scalar `/` checks Float32, Int32, and Uint32
+division by zero, Int32 overflow, and Float32 overflow from finite inputs. Integer quotients
+truncate toward zero. A checked division error produces null unless TRY supplies a fallback.
+Other arithmetic and cast errors are outside this support.
 
 `CAST` supports scalar Float32, Int32, and Uint32 results. Float-to-integer casts truncate toward zero
 and clamp out-of-range finite values to the target limits. Null and non-finite inputs produce null
@@ -126,15 +128,25 @@ the branch. Numeric column branches must have the same scalar format. An omitted
   page through the usual per-batch selection mask, row indices, and selected counts.
 - `COUNT(*)`, `COUNT(column)`, `SUM`, `MIN`, `MAX`, and `AVG`, with optional `GROUP BY`.
   `COUNT(column)` counts valid values after filtering, while `COUNT(*)` counts all selected rows.
-  Numeric aggregate expressions such as `SUM(fare * 2) AS total` require an explicit output alias.
+  Without GROUP BY, HAVING filters the single aggregate row. It accepts SELECT aliases and
+  aggregate calls, including calls omitted from SELECT. ORDER BY can refer to an output name,
+  position, or aggregate call. LIMIT and OFFSET apply after HAVING.
+  Read the filtered or paged row using `rowIndices` and `selectedCounts`.
+  Numeric aggregate inputs such as `SUM(fare * 2) AS total` require an explicit output alias.
+  SELECT can also compute expressions over reductions and group keys. For example,
+  `MAX(fare) - MIN(fare) AS spread` evaluates after the reductions. Computed aggregate
+  outputs require an alias, which HAVING and ORDER BY can reference.
 
 
   Refer to a selected key by source name, a matching expression, a one-based SELECT position, or an unqualified alias that does not shadow a source column.
+  GROUP BY without aggregates returns one row per observed key or key tuple, including nulls.
+  It supports HAVING, ORDER BY, LIMIT, and OFFSET. For example, use
+  `SELECT fare FROM trips GROUP BY fare ORDER BY fare LIMIT 20` to page through unique fares.
   GROUP BY keys may be omitted from SELECT. Queries with hidden keys return only groups observed after WHERE.
   A projected computed key such as `FLOOR(fare) AS bucket` requires an explicit SELECT alias. Computed keys use observed grouping.
-  HAVING filters grouped results before ordering and pagination. It can reference SELECT output names and aggregate calls, including calls omitted from SELECT. For unordered HAVING results, pass `rowIndices` and `selectedCounts` to Arrow readback.
+  HAVING filters grouped results before ordering and pagination. Without ORDER BY, LIMIT and OFFSET page the groups in GPU emission order. It can reference SELECT output names, grouping keys (including exact computed grouping expressions), and aggregate calls. Grouping keys and aggregate calls can be omitted from SELECT. For unordered HAVING results, pass `rowIndices` and `selectedCounts` to Arrow readback.
   Set `maxReductionScratchBytes` in the query options to cap temporary partial buffers per grouped SUM or AVG. AVG counts both the sum and count buffers. The GPU reuses scratch across key ranges. `maxMeanScratchBytes` can also constrain the size of an individual AVG partial buffer.
-  Grouped queries accept ORDER BY on SELECT output names, positions, or aggregate calls. Aggregate sort keys may be omitted from SELECT. Apply LIMIT and OFFSET to the sorted groups. Pass `globalRowIndices` and `globalSelectedCount` to Arrow readback for ordered groups.
+  Grouped queries accept ORDER BY on SELECT positions or numeric expressions over SELECT output names, grouping keys, and aggregate calls. Grouping expressions and aggregate calls can be omitted from SELECT. Apply LIMIT and OFFSET to the sorted groups. Pass `globalRowIndices` and `globalSelectedCount` to Arrow readback for ordered groups.
   Grouped results preserve SELECT column order and retain key dictionaries under their output names.
   A projected single dictionary key returns the full category domain. Single numeric keys and multi-key queries return only groups observed after WHERE.
   Observed grouping supports uint32, sint32, float32, and dictionary-encoded keys, including nulls. Float keys group both signed zeros together and treat all NaNs as a single value.
@@ -144,7 +156,11 @@ the branch. Numeric column branches must have the same scalar format. An omitted
 
 - One `INNER`, `LEFT`, `SEMI`, or `ANTI JOIN` over a single equality key.
   Aggregates can consume the selected left rows of a unique-right join directly on the GPU. The join and aggregate execute in one graph. An invalid right key index contributes no rows.
-  The SELECT list controls result order and may omit either join key. `INNER JOIN` and `LEFT JOIN` can project direct right-side packed 32-bit numeric columns, including two- to four-component vectors and dictionary codes with adapter metadata. For example, `SELECT t.identifier, a.score AS account_score FROM trips AS t LEFT JOIN accounts AS a ON t.identifier = a.identifier`. The GPU gathers right payloads into the original left batch layout. For multiple left batches, the join can stage contiguous right payload chunks in GPU scratch, then gather each staged range once per left batch and projected column. Each staged range spans consecutive right chunks that fit in one storage binding. The GPU copies chunks with copy-source usage directly and can stage storage-only chunks with compute passes when the staging and gather steps together use fewer compute passes than direct gathering. The join gathers directly from any remaining source chunks. Set `maxJoinProjectionScratchBytes` to cap the combined staged payload and validity bytes across projected right columns. The planner considers columns in SELECT order and can stage a partial range when the whole column exceeds the remaining budget. A budget of zero disables staging. The cap applies to projection staging only. Multiple aliases for the same right source column share its gather work, GPU values, validity mask, and staging allocation. The result retains each alias in SELECT order. An unmatched left row yields null for every right field. SELECT expressions can combine left and right numeric inputs and use named parameters. Expressions run after matching, so COALESCE can replace a null from an unmatched right row. Right-side predicates remain outside this projection path. Global and grouped aggregates over INNER and LEFT JOIN can consume direct right payload columns, including in HAVING and aggregate sort expressions. COUNT excludes unmatched and null right values. Joined GROUP BY keys and computed right aggregate arguments remain outside this path.
+  The SELECT list controls result order and may omit either join key. `INNER JOIN` and `LEFT JOIN` can project direct right-side packed 32-bit numeric columns, including two- to four-component vectors and dictionary codes with adapter metadata. For example, `SELECT t.identifier, a.score AS account_score FROM trips AS t LEFT JOIN accounts AS a ON t.identifier = a.identifier`. The GPU gathers right payloads into the original left batch layout. For multiple left batches, the join can stage contiguous right payload chunks in GPU scratch, then gather each staged range once per left batch and projected column. Each staged range spans consecutive right chunks that fit in one storage binding. The GPU copies chunks with copy-source usage directly and can stage storage-only chunks with compute passes when the staging and gather steps together use fewer compute passes than direct gathering. The join gathers directly from any remaining source chunks. Set `maxJoinProjectionScratchBytes` to cap the combined staged payload and validity bytes across projected right columns. The planner considers columns in SELECT order and can stage a partial range when the whole column exceeds the remaining budget. A budget of zero disables staging. The cap applies to projection staging only. Multiple aliases for the same right source column share its gather work, GPU values, validity mask, and staging allocation. The result retains each alias in SELECT order. An unmatched left row yields null for every right field. SELECT expressions can combine left and right numeric inputs and use named parameters. Expressions run after matching, so COALESCE can replace a null from an unmatched right row. WHERE predicates that read right columns run after INNER or LEFT JOIN matching and before aggregation, ordering, or pagination. On a LEFT JOIN, `WHERE r.score IS NULL` can retain unmatched rows, while `WHERE r.score > 0` excludes them. Predicates that read only left columns can still filter before matching. Global and grouped aggregates over INNER and LEFT JOIN can consume direct right columns or scalar expressions over both inputs, including in HAVING and aggregate sort expressions. GROUP BY accepts direct and computed right keys and emits observed groups for those keys. Unmatched rows have null right inputs, so COUNT of a direct right column excludes them. A computed input can explicitly substitute a value with COALESCE.
+  Joined row results support ORDER BY on numeric left and right expressions, output aliases,
+  and SELECT positions. With ORDER BY, use `globalRowIndices` and `globalSelectedCount`
+  for ordered Arrow readback. Without ORDER BY, LIMIT and OFFSET page matching left rows
+  in source order. Per-batch join row IDs and validity remain aligned with the final page.
   Qualify the ON operands when the join sides cannot be determined from their field names.
 
 SQL keywords and registered table names are case-insensitive. Column names must match the

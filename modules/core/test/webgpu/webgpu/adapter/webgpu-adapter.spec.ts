@@ -3,12 +3,14 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
+import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {
   getEffectiveWebGPUFeatureLevel,
   getRequiredWebGPUFeatures,
   getRequiredWebGPULimits,
   getWebGPUFeatureLevel,
-  getWebGPURequestAdapterOptions
+  getWebGPURequestAdapterOptions,
+  webgpuAdapter
 } from '../../../../src/webgpu/adapter/webgpu-adapter';
 import {isHighDynamicRangeCanvasConfiguration} from '../../../../src/webgpu/adapter/webgpu-canvas-context';
 
@@ -43,7 +45,13 @@ it('getRequiredWebGPULimits reads non-enumerable supported limits directly', () 
 
 it('WebGPUAdapter feature level helpers map luma props to WebGPU requests', () => {
   expect(getWebGPUFeatureLevel({}), 'defaults to core').toBe('core');
-  expect(getWebGPUFeatureLevel({featureLevel: 'max'}), 'explicit level is returned').toBe('max');
+  expect(() =>
+    // @ts-expect-error JavaScript callers can still pass the removed profile name.
+    getWebGPUFeatureLevel({featureLevel: 'max'})
+  ).toThrow('Unsupported WebGPU feature level: max');
+  expect(getWebGPUFeatureLevel({featureLevel: 'core-max'}), 'explicit level is returned').toBe(
+    'core-max'
+  );
   expect(
     getWebGPUFeatureLevel({featureLevel: 'compatibility'}),
     'compatibility level is returned'
@@ -58,8 +66,8 @@ it('WebGPUAdapter feature level helpers map luma props to WebGPU requests', () =
     'core requests core and omits default power preference'
   ).toEqual({featureLevel: 'core'});
   expect(
-    getWebGPURequestAdapterOptions({featureLevel: 'max', powerPreference: 'low-power'}),
-    'max requests a core adapter'
+    getWebGPURequestAdapterOptions({featureLevel: 'core-max', powerPreference: 'low-power'}),
+    'core-max requests a core adapter'
   ).toEqual({featureLevel: 'core', powerPreference: 'low-power'});
   expect(
     getWebGPURequestAdapterOptions({featureLevel: 'compatibility'}),
@@ -93,8 +101,8 @@ it('WebGPUAdapter feature helpers keep requested profiles separate', () => {
     'core requests supported targeted features and ignores unsupported or duplicate entries'
   ).toEqual(['texture-compression-bc']);
   expect(
-    getRequiredWebGPUFeatures(coreFeatures, 'max'),
-    'max requests all adapter features'
+    getRequiredWebGPUFeatures(coreFeatures, 'core-max'),
+    'core-max requests all adapter features'
   ).toEqual(['core-features-and-limits', 'texture-compression-bc']);
   expect(
     getRequiredWebGPUFeatures(coreFeatures, 'compatibility'),
@@ -127,6 +135,44 @@ it('WebGPUAdapter feature helpers keep requested profiles separate', () => {
   ).toBe('compatibility');
 
   void 0;
+});
+
+it('compatibility-max opts into adapter features without upgrading to core', () => {
+  const features = new Set([
+    'core-features-and-limits',
+    'texture-compression-bc'
+  ]) as GPUSupportedFeatures;
+  expect(getWebGPURequestAdapterOptions({featureLevel: 'compatibility-max'})).toEqual({
+    featureLevel: 'compatibility'
+  });
+  expect(getRequiredWebGPUFeatures(features, 'compatibility-max')).toEqual([
+    'texture-compression-bc'
+  ]);
+  expect(
+    getEffectiveWebGPUFeatureLevel('compatibility-max', new Set() as GPUSupportedFeatures)
+  ).toBe('compatibility');
+});
+
+it('compatibility-max requests an adapter limit and respects explicit overrides', async context => {
+  const adapter = await navigator.gpu?.requestAdapter({featureLevel: 'compatibility'});
+  const standardDevice = await getWebGPUTestDevice('compatibility');
+  if (!adapter || standardDevice?.info.featureLevel !== 'compatibility') {
+    context.skip();
+    return;
+  }
+
+  const device = await webgpuAdapter.create({
+    featureLevel: 'compatibility-max',
+    requiredLimits: {maxComputeWorkgroupsPerDimension: 65_535}
+  });
+  try {
+    expect(device.info.featureLevel).toBe('compatibility');
+    expect(device.handle.features.has('core-features-and-limits')).toBe(false);
+    expect(device.limits.maxBufferSize).toBe(adapter.limits.maxBufferSize);
+    expect(device.handle.limits.maxComputeWorkgroupsPerDimension).toBe(65_535);
+  } finally {
+    device.destroy();
+  }
 });
 
 it('isHighDynamicRangeCanvasConfiguration verifies accepted HDR presentation', () => {

@@ -50,6 +50,8 @@
   `GPUData.transferBufferOwnership()` now rejects a target that already owns a reference.
   [GPUData ownership](./api-reference/graph/gpu-data.mdx#ownership)
 
+- **GPU pose playback for ordinary glTF scenes.** Baked GPU transform, skeletal, and morph sampling is available to scenegraphs and through the ordinary glTF importer. [Scenegraph GPU animation](./api-reference/engine/animation/scenegraph-gpu-animation.md)
+
 See the [Upgrade Guide](./upgrade-guide.md#upgrading-to-v100) to move from v9.
 
 ## Version 9.4

@@ -22,7 +22,7 @@ test('GPU SQL right projection benchmark across fixed-row batch layouts and scra
   annotate,
   skip
 }) => {
-  const device = await getWebGPUTestDevice('max');
+  const device = await getWebGPUTestDevice('core-max');
   if (!device) skip('WebGPU is unavailable');
 
   const identifiers = Uint32Array.from({length: ROW_COUNT}, (_, index) => index);

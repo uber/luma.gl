@@ -13,7 +13,7 @@ import SpectralCausticsAnimationLoopTemplate, {
 
 describe('Spectral Caustics: Prism Cathedral', () => {
   test('traces finite HDR caustics and renders them into the floating-point beauty target', async () => {
-    const device = await getWebGPUTestDevice('max');
+    const device = await getWebGPUTestDevice('core-max');
     if (!device) {
       return;
     }

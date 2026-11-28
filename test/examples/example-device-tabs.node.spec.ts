@@ -36,10 +36,10 @@ describe('example graphics backend tab semantics', () => {
   });
 
   test('keeps only the selected, enabled backend in the document tab order', () => {
-    const html = renderBackendTabs('webgpu-max');
+    const html = renderBackendTabs('webgpu-core-max');
 
     expect(getBackendTabMarkup(html, 'webgpu-core')).toContain('tabindex="-1"');
-    expect(getBackendTabMarkup(html, 'webgpu-max')).toContain('tabindex="0"');
+    expect(getBackendTabMarkup(html, 'webgpu-core-max')).toContain('tabindex="0"');
     expect(getBackendTabMarkup(html, 'webgl')).toContain('tabindex="-1"');
     expect(html.match(/tabindex="0"/g)).toHaveLength(1);
   });
@@ -66,7 +66,7 @@ describe('compact example graphics backend selection', () => {
     expect(html).toContain('<select aria-label="Graphics backend"');
     expect(html).toContain('data-luma-device-select=""');
     expect(html).toContain('<option value="webgpu-core" selected="">WebGPU CORE</option>');
-    expect(html).toContain('<option value="webgpu-max">WebGPU MAX</option>');
+    expect(html).toContain('<option value="webgpu-core-max">WebGPU CORE MAX</option>');
     expect(html).toContain('<option value="webgpu-compatibility">WebGPU COMPAT</option>');
     expect(html).toContain('<option value="webgl">WebGL2</option>');
   });
@@ -176,10 +176,10 @@ function renderBackendTabs(selectedItem: string = 'webgpu-core'): string {
         badge: 'CORE'
       }),
       React.createElement(Tab, {
-        key: 'webgpu-max',
+        key: 'webgpu-core-max',
         title: 'WebGPU',
-        tag: 'webgpu-max',
-        badge: 'MAX'
+        tag: 'webgpu-core-max',
+        badge: 'CORE MAX'
       }),
       React.createElement(Tab, {
         key: 'webgl',

@@ -255,3 +255,5 @@ Returns the sampled numeric array, or `null` when the sampler does not contain u
 - [AnimationLoop](/docs/api-reference/engine/animation-loop)
 - [Timeline](/docs/api-reference/engine/animation/timeline)
 - [KeyFrames](/docs/api-reference/engine/animation/key-frames)
+
+For pre-sampled poses, see [Baked GPU Scenegraph Animation](./scenegraph-gpu-animation.md).

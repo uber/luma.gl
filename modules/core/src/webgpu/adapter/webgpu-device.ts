@@ -688,6 +688,9 @@ function getWebGPUDeviceLimits(limits: GPUSupportedLimits): DeviceLimits {
 function getWebGPUDeviceFeatureLevel(
   featureLevel: DeviceProps['featureLevel']
 ): NonNullable<DeviceInfo['featureLevel']> {
+  if (featureLevel === 'compatibility-max') {
+    return 'compatibility';
+  }
   return featureLevel === 'best-available' ? 'core' : featureLevel || 'core';
 }
 

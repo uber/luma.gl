@@ -6,14 +6,9 @@ import type {AnimationBinding} from './animation-track';
 import type {GroupNode} from '../scenegraph/group-node';
 import {setMorphWeights} from '../scenegraph/controllers/morph-controller';
 
-export type NodeAnimationProperty =
-  | 'translation'
-  | 'rotation'
-  | 'scale'
-  | 'weights'
-  | 'visibility'
-  | 'selectable'
-  | 'hoverable';
+export type NodePoseProperty = 'translation' | 'rotation' | 'scale' | 'weights';
+
+export type NodeAnimationProperty = NodePoseProperty | 'visibility' | 'selectable' | 'hoverable';
 
 /** Bind a property once to a node reference; playback does not resolve asset IDs. */
 export function makeNodeAnimationBinding(
@@ -23,6 +18,12 @@ export function makeNodeAnimationBinding(
 ): AnimationBinding {
   return {
     id: options.id,
+    ...(property === 'translation' ||
+    property === 'rotation' ||
+    property === 'scale' ||
+    property === 'weights'
+      ? {poseTarget: {node, property}}
+      : {}),
     getValue: () => {
       switch (property) {
         case 'translation':

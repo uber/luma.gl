@@ -1287,6 +1287,7 @@
             "label": "Animation",
             "items": [
               "api-reference/engine/animation/animation-mixer",
+              "api-reference/engine/animation/scenegraph-gpu-animation",
               "api-reference/engine/animation/morph-targets",
               "api-reference/engine/animation/key-frames",
               "api-reference/engine/animation/timeline"

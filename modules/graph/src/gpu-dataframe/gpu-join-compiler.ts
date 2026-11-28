@@ -19,7 +19,7 @@ import {
   GPU_HASH_INDEX_STATISTICS_LENGTH,
   GPU_HASH_QUERY_STATISTICS_LENGTH
 } from '@luma.gl/graph/gpu-core';
-import {GPUScan} from '@luma.gl/graph/gpu-core';
+import {GPUMask, GPUScan} from '@luma.gl/graph/gpu-core';
 import {
   createTransientVectorView,
   createTransientView,
@@ -33,11 +33,18 @@ import {
   validateGPUAnalyticsSource
 } from './gpu-analytics-compiler-utils';
 import {GPUDataFrame} from './gpu-data-frame';
+import {
+  addGPUDataFrameSourcePage,
+  addGPUGlobalOrdering,
+  validateGPUGlobalSortCapacity,
+  type GPUGlobalSortKey
+} from './gpu-global-sort-compiler';
 import {projectGPUJoinColumns, type GPUJoinRightColumn} from './gpu-join-projection';
 import type {GPUDataFrameDerivedColumn} from './gpu-data-frame-query';
 import type {GPUExpression} from './gpu-expression';
 import type {GPUDataFrameJoinType, GPUDataFrameNormalizedJoinOptions} from './gpu-join-query';
 import {
+  addGPUDataFrameResultPredicate,
   addGPUDataFrameResultProjection,
   CompiledGPUDataFrameQuery,
   compileGPUDataFrameQuery,
@@ -67,6 +74,18 @@ type GPUJoinResultExpressions = {
   derivedColumns: readonly GPUDataFrameDerivedColumn[];
 };
 
+/** Terminal result operations supported by unique-right SQL joins. */
+type GPUJoinResultWindow = {
+  /** SQL WHERE evaluated against null-extended join values. */
+  predicate?: GPUExpression<boolean, string>;
+  /** User-visible columns after hidden sort keys are removed. */
+  columns: readonly string[];
+  /** Stable key order with optional bounds on the first key. */
+  ordering?: readonly GPUGlobalSortKey[];
+  /** For an unordered query, select a page in left source order. */
+  page?: {offset: number; limit: number};
+};
+
 type GPUJoinCommonResources<Right extends GPUTypeMap> = {
   right: GPUDataFrame<Right>;
   rightRowIndices: GPUVector<'uint32'>;
@@ -80,6 +99,8 @@ type GPUJoinResources<Right extends GPUTypeMap> = GPUJoinCommonResources<Right> 
   rightValidity: GPUVector<'uint32'>;
   requiredCounts: GPUVector<'uint32'>;
   overflows: GPUVector<'uint32'>;
+  /** Present when the query requests global ordering. */
+  ordering?: ReturnType<typeof addGPUGlobalOrdering>;
 };
 
 type GPULookupResources<Right extends GPUTypeMap> = GPUJoinCommonResources<Right> & {
@@ -139,6 +160,10 @@ export class CompiledGPUDataFrameJoin<
   readonly requiredCounts: GPUVector<'uint32'>;
   /** One source-index or per-batch publication overflow flag for each original left batch. */
   readonly overflows: GPUVector<'uint32'>;
+  /** Dense globally ordered left source IDs for an ordered SQL join. */
+  readonly globalRowIndices?: GPUVector<'uint32'>;
+  /** Number of usable entries in the global ordering vector. */
+  readonly globalSelectedCount?: GPUVector<'uint32'>;
 
   /** @internal */
   constructor(props: CompiledGPUDataFrameQueryProps<Left>, resources: GPUJoinResources<Right>) {
@@ -147,6 +172,8 @@ export class CompiledGPUDataFrameJoin<
     this.rightValidity = resources.rightValidity;
     this.requiredCounts = resources.requiredCounts;
     this.overflows = resources.overflows;
+    this.globalRowIndices = resources.ordering?.globalRowIndices;
+    this.globalSelectedCount = resources.ordering?.globalSelectedCount;
   }
 }
 
@@ -185,9 +212,11 @@ export function compileGPUDataFrameJoin<
   resultColumns?: readonly (keyof Selection & string)[],
   rightColumns: readonly GPUJoinRightColumn[] = [],
   maxProjectionScratchBytes = Infinity,
-  resultExpressions?: GPUJoinResultExpressions
+  resultExpressions?: GPUJoinResultExpressions,
+  window?: GPUJoinResultWindow
 ): CompiledGPUDataFrameJoin<Selection, Right> {
   validateGPUJoinSources(source, right, options, graph);
+  if (window?.ordering) validateGPUGlobalSortCapacity(source, graph);
   const retainedRight = right.select(right.columnNames);
   try {
     return compileGPUDataFrameQuery<
@@ -205,7 +234,8 @@ export function compileGPUDataFrameJoin<
           resultColumns,
           rightColumns,
           maxProjectionScratchBytes,
-          resultExpressions
+          resultExpressions,
+          window
         )
     });
   } catch (error) {
@@ -290,7 +320,8 @@ function addGPUJoinToGraph<Left extends GPUTypeMap, Right extends GPUTypeMap>(
   resultColumns: readonly (keyof Left & string)[] | undefined,
   rightColumns: readonly GPUJoinRightColumn[],
   maxProjectionScratchBytes: number,
-  resultExpressions?: GPUJoinResultExpressions
+  resultExpressions?: GPUJoinResultExpressions,
+  window?: GPUJoinResultWindow
 ): GPUDataFrameQueryExtensionResult<Left, CompiledGPUDataFrameJoin<Left, Right>> {
   const ownedVectors: GPUVector[] = [];
   const ownedTables: {destroy(): void}[] = [];
@@ -359,10 +390,8 @@ function addGPUJoinToGraph<Left extends GPUTypeMap, Right extends GPUTypeMap>(
       indexState.indexStatistics
     ).data[0];
 
-    let firstLeftRow = 0;
-    for (const [batchIndex, batch] of context.table.batches.entries()) {
+    for (const batchIndex of context.table.batches.keys()) {
       const batchId = `${id}-batch-${batchIndex}`;
-      const capacity = Math.min(options.capacity ?? batch.numRows, batch.numRows);
       context.graph.add(
         new GPUHashIndexQuery({
           id: batchId,
@@ -383,41 +412,6 @@ function addGPUJoinToGraph<Left extends GPUTypeMap, Right extends GPUTypeMap>(
         included: included.data[batchIndex],
         joinType
       });
-      const offsets = createTransientView(
-        context.graph,
-        `${batchId}-match-offsets`,
-        'uint32',
-        batch.numRows
-      );
-      context.graph.add(
-        new GPUScan({
-          id: `${batchId}-published-offsets`,
-          input: included.data[batchIndex],
-          output: offsets
-        })
-      );
-      addGPUJoinCountPass(context.graph, `${batchId}-count`, {
-        included: included.data[batchIndex],
-        offsets,
-        selection: context.selectionMask.data[batchIndex],
-        required: required.data[batchIndex],
-        published: context.selectedCounts.data[batchIndex],
-        overflow: overflow.data[batchIndex],
-        indexStatistics,
-        capacity
-      });
-      addGPUJoinScatterPass(context.graph, `${batchId}-publish`, {
-        included: included.data[batchIndex],
-        matches: matches.data[batchIndex],
-        offsets,
-        matchedRightRows: matchedRightRows.data[batchIndex],
-        leftRows: context.rowIndices.data[batchIndex],
-        rightRows: rightRows.data[batchIndex],
-        rightValidity: rightValid.data[batchIndex],
-        firstLeftRow: batch.sourceInfo?.sourceRowIndexOffset ?? firstLeftRow,
-        capacity
-      });
-      firstLeftRow += batch.numRows;
     }
 
     const resources: GPUJoinResources<Right> = {
@@ -446,6 +440,53 @@ function addGPUJoinToGraph<Left extends GPUTypeMap, Right extends GPUTypeMap>(
           )
         : projectGPUDataFrameQueryResult(context, resultColumns));
     if (projection) ownedTables.push(projection);
+
+    /** Row mask after join classification and any predicate on joined values. */
+    const filtered =
+      projection && window?.predicate
+        ? addGPUJoinedPredicate(context, id, projection, window.predicate, included)
+        : included;
+
+    let firstLeftRow = 0;
+    for (const [batchIndex, batch] of context.table.batches.entries()) {
+      const batchId = `${id}-batch-${batchIndex}`;
+      const capacity = Math.min(options.capacity ?? batch.numRows, batch.numRows);
+      const offsets = createTransientView(
+        context.graph,
+        `${batchId}-match-offsets`,
+        'uint32',
+        batch.numRows
+      );
+      context.graph.add(
+        new GPUScan({
+          id: `${batchId}-published-offsets`,
+          input: filtered.data[batchIndex],
+          output: offsets
+        })
+      );
+      addGPUJoinCountPass(context.graph, `${batchId}-count`, {
+        included: filtered.data[batchIndex],
+        offsets,
+        selection: context.selectionMask.data[batchIndex],
+        required: required.data[batchIndex],
+        published: context.selectedCounts.data[batchIndex],
+        overflow: overflow.data[batchIndex],
+        indexStatistics,
+        capacity
+      });
+      addGPUJoinScatterPass(context.graph, `${batchId}-publish`, {
+        included: filtered.data[batchIndex],
+        matches: matches.data[batchIndex],
+        offsets,
+        matchedRightRows: matchedRightRows.data[batchIndex],
+        leftRows: context.rowIndices.data[batchIndex],
+        rightRows: rightRows.data[batchIndex],
+        rightValidity: rightValid.data[batchIndex],
+        firstLeftRow: batch.sourceInfo?.sourceRowIndexOffset ?? firstLeftRow,
+        capacity
+      });
+      firstLeftRow += batch.numRows;
+    }
     if (projection && resultExpressions) {
       const joined = new GPUDataFrame<Left>({
         table: projection.table,
@@ -465,6 +506,62 @@ function addGPUJoinToGraph<Left extends GPUTypeMap, Right extends GPUTypeMap>(
         ownedTables.push(projection);
       } finally {
         joined.destroy();
+      }
+    }
+    if (window) {
+      /** Prepared selection and projected values, including any hidden sort expressions. */
+      const result = {
+        ...context,
+        queryId: id + '-result-window',
+        table: projection?.table ?? context.table,
+        validity: projection?.validity ?? context.validity,
+        dictionaries: projection?.dictionaries ?? context.dictionaries
+      };
+      if (window.ordering) {
+        resources.ordering = addGPUGlobalOrdering(
+          result,
+          window.ordering,
+          ownedVectors,
+          result.queryId
+        );
+      } else if (window.page) {
+        addGPUDataFrameSourcePage(result, window.page.offset, window.page.limit);
+      }
+      if (window.page) {
+        // Paging changes the compacted left rows. Rebuild the paired right IDs with the same mask.
+        let sourceOffset = 0;
+        for (const [batchIndex, batch] of result.table.batches.entries()) {
+          if (batch.numRows) {
+            const batchId = result.queryId + '-batch-' + batchIndex;
+            const mask = context.selectionMask.data[batchIndex];
+            const offsets = createTransientView(
+              context.graph,
+              batchId + '-offsets',
+              'uint32',
+              batch.numRows
+            );
+            context.graph.add(new GPUScan({id: batchId + '-scan', input: mask, output: offsets}));
+            addGPUJoinScatterPass(context.graph, batchId + '-publish', {
+              included: mask,
+              matches: matches.data[batchIndex],
+              offsets,
+              matchedRightRows: matchedRightRows.data[batchIndex],
+              leftRows: context.rowIndices.data[batchIndex],
+              rightRows: rightRows.data[batchIndex],
+              rightValidity: rightValid.data[batchIndex],
+              firstLeftRow: batch.sourceInfo?.sourceRowIndexOffset ?? sourceOffset,
+              capacity: batch.numRows
+            });
+          }
+          sourceOffset += batch.numRows;
+        }
+      }
+      if (result.table.schema.fields.length !== window.columns.length) {
+        projection = projectGPUDataFrameQueryResult(
+          result,
+          window.columns as readonly (keyof Left & string)[]
+        );
+        ownedTables.push(projection);
       }
     }
     return {
@@ -559,6 +656,10 @@ export type GPUAggregateJoin = Readonly<{
   type: GPUDataFrameJoinType;
   /** Right payload fields gathered into the left-aligned aggregate input. */
   rightColumns?: readonly GPUJoinRightColumn[];
+  /** Derived group keys and reduction inputs compiled on gathered join rows. */
+  expressions?: readonly GPUDataFrameDerivedColumn[];
+  /** SQL WHERE evaluated before grouping or reduction. */
+  predicate?: GPUExpression<boolean, string>;
   /** Optional combined budget for staging gathered payloads. */
   maxProjectionScratchBytes?: number;
 }>;
@@ -582,6 +683,8 @@ export function prepareGPUJoinAggregation<
   const right = join.right.select(join.right.columnNames);
   const ownedVectors: GPUVector[] = [];
   let projection: ReturnType<typeof projectGPUJoinColumns<Selection, GPUTypeMap>> | undefined;
+  /** Projection containing expressions over the gathered right payload. */
+  let computed: ReturnType<typeof addGPUDataFrameResultProjection<Selection>> | undefined;
   const id = context.queryId + '-aggregate-join';
   try {
     const state = buildGPUJoinIndex(context, right, join.options, ownedVectors, id);
@@ -634,17 +737,74 @@ export function prepareGPUJoinAggregation<
         join.maxProjectionScratchBytes ?? Infinity
       );
     }
-    const result = prepare({...context, ...projection, selectionMask: included});
+    if (projection && join.expressions?.length) {
+      const joined = new GPUDataFrame<Selection>({
+        ...projection,
+        ownership: 'borrowed'
+      });
+      try {
+        computed = addGPUDataFrameResultProjection(
+          graph,
+          id + '-expressions',
+          joined,
+          [
+            ...joined.columnNames,
+            ...join.expressions.map(column => column.name)
+          ] as readonly (keyof Selection & string)[],
+          join.expressions,
+          ownedVectors
+        );
+      } finally {
+        joined.destroy();
+      }
+    }
+    /** Reductions and observed grouping consume only rows surviving the joined predicate. */
+    const filtered =
+      projection && join.predicate
+        ? addGPUJoinedPredicate(context, id, projection, join.predicate, included)
+        : included;
+    const result = prepare({...context, ...projection, ...computed, selectionMask: filtered});
     return {
       ...result,
       ownedVectors: [...ownedVectors, ...(result.ownedVectors ?? [])],
-      ownedTables: [...(result.ownedTables ?? []), ...(projection ? [projection] : []), right]
+      ownedTables: [
+        ...(result.ownedTables ?? []),
+        ...(computed ? [computed] : []),
+        ...(projection ? [projection] : []),
+        right
+      ]
     };
   } catch (error) {
+    computed?.destroy();
     projection?.destroy();
     for (const vector of ownedVectors) vector.destroy();
     right.destroy();
     throw error;
+  }
+}
+
+/** Intersects a SQL predicate on joined values with the join's source-aligned inclusion mask. */
+function addGPUJoinedPredicate<Selection extends GPUTypeMap>(
+  context: GPUDataFrameQueryExtensionContext<Selection>,
+  id: string,
+  projection: Pick<GPUDataFrame<Selection>, 'table' | 'validity' | 'dictionaries'>,
+  predicate: GPUExpression<boolean, string>,
+  included: GraphVectorView<'uint32'>
+): GraphVectorView<'uint32'> {
+  const {graph} = context;
+  /** Shader result treats false and SQL unknown as excluded. */
+  const predicateMask = createTransientVectorView(graph, id + '-predicate-mask', included);
+  /** Retains the original batch topology and excludes rows rejected by the join itself. */
+  const filtered = createTransientVectorView(graph, id + '-filtered-mask', included);
+  const joined = new GPUDataFrame<Selection>({...projection, ownership: 'borrowed'});
+  try {
+    addGPUDataFrameResultPredicate(graph, id + '-where', joined, predicate, predicateMask);
+    graph.add(
+      new GPUMask({id: id + '-filter', inputs: [included, predicateMask], output: filtered})
+    );
+    return filtered;
+  } finally {
+    joined.destroy();
   }
 }
 

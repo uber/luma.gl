@@ -16,7 +16,7 @@ const renderer = anariDevice.newRenderer('deferred', {
 Its compact G-buffer uses four color attachments: HDR scene color (`rgba16float`), normal and
 roughness (`rgba8unorm`), base color and metallic (`rgba8unorm`), and HDR emissive color with
 occlusion (`rgba16float`). WebGPU charges eight render-target bytes for each format, totaling the
-default CORE limit of 32 bytes per sample. No elevated device limits or `featureLevel: 'max'` are
+default CORE limit of 32 bytes per sample. No elevated device limits or `featureLevel: 'core-max'` are
 required. The omitted velocity target previously contained only zeroes; HDR, physically based
 material channels, direct lighting, and emissive output remain intact.
 

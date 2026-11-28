@@ -29,6 +29,14 @@ import {gpuAnimation, pbrMaterial, skin} from '@luma.gl/shaders';
 import type {NumericArray} from '@math.gl/core/types';
 import {type ParsedPBRMaterial} from '../pbr/pbr-material';
 import type {GLTFCrowdGPUAnimationLayout} from './gltf-gpu-animation';
+import {
+  getScenegraphGPUAnimationFrameStride,
+  type ScenegraphGPUAnimationModelOptions
+} from '../../animation/scenegraph-gpu-animation-layout';
+import {
+  createScenegraphGPUAnimationStorage,
+  ScenegraphGPUAnimationResources
+} from '../../animation/scenegraph-gpu-animation';
 
 const SHADER = /* WGSL */ `
 struct VertexInputs {
@@ -499,6 +507,8 @@ export type CreateGLTFModelOptions = {
   material?: Material | null;
   /** Additional model props merged into the generated model. */
   modelOptions?: Partial<ModelProps>;
+  /** Resolved scenegraph playback requested for an ordinary primitive. */
+  scenegraphGPUAnimation?: ScenegraphGPUAnimationModelOptions;
   /** Source primitive bounds before node and optional instance transforms. */
   bounds?: ScenegraphBounds;
   /** Source-authored local transforms for `EXT_mesh_gpu_instancing`. */
@@ -612,15 +622,19 @@ export function createGLTFModel(device: Device, options: CreateGLTFModelOptions)
   const instanceBufferLayout: BufferLayout[] = [];
   const transformBuffers: Buffer[] = [];
   const transformColumns: Float32Array[] = [];
-  const hasGPUAnimation = Boolean(crowd?.gpuAnimation);
-  if (instanceMatrices || crowd) {
+  const sceneAnimation = options.scenegraphGPUAnimation;
+  const animationLayout = sceneAnimation?.layout || crowd?.gpuAnimation;
+  const hasGPUAnimation = Boolean(animationLayout);
+  const instanced = Boolean(instanceMatrices || crowd || sceneAnimation);
+  if (instanced) {
     for (let columnIndex = 0; columnIndex < 4; columnIndex++) {
-      const values = new Float32Array((crowd?.capacity || instanceMatrices?.length || 0) * 4);
+      const values = new Float32Array((crowd?.capacity || instanceMatrices?.length || 1) * 4);
       instanceMatrices?.forEach((matrix, instanceIndex) => {
         for (let rowIndex = 0; rowIndex < 4; rowIndex++) {
           values[instanceIndex * 4 + rowIndex] = matrix[columnIndex * 4 + rowIndex];
         }
       });
+      if (sceneAnimation) values[columnIndex] = 1;
       const attributeName = `instanceModelMatrixCol${columnIndex}`;
       const buffer = device.createBuffer({
         id: `${id || 'gltf'}-${attributeName}`,
@@ -635,35 +649,10 @@ export function createGLTFModel(device: Device, options: CreateGLTFModelOptions)
     }
   }
 
-  let animationParameters: Float32Array | undefined;
-  let animationParameterBuffer: Buffer | undefined;
-  let animationBlend: Float32Array | undefined;
-  let animationBlendBuffer: Buffer | undefined;
-  if (crowd && hasGPUAnimation) {
-    animationParameters = new Float32Array(crowd.capacity * 4);
-    animationBlend = new Float32Array(crowd.capacity * 4);
-    for (const [attributeName, values] of [
-      ['instanceAnimationFrames', animationParameters],
-      ['instanceAnimationBlend', animationBlend]
-    ] as const) {
-      const buffer = device.createBuffer({
-        id: `${id || 'gltf'}-${attributeName}`,
-        data: values,
-        usage: Buffer.VERTEX | Buffer.COPY_DST
-      });
-      instanceAttributes[attributeName] = buffer;
-      instanceBufferLayout.push({name: attributeName, format: 'float32x4', stepMode: 'instance'});
-      managedResources.push(buffer);
-      if (attributeName === 'instanceAnimationFrames') {
-        animationParameterBuffer = buffer;
-      } else {
-        animationBlendBuffer = buffer;
-      }
-    }
-  }
-
   const hasSkin = Boolean(parsedPPBRMaterial.defines['HAS_SKIN']);
-  const hasLargeSkinPalette = Boolean(usesLargeSkinPalette && hasSkin && !crowd);
+  const hasLargeSkinPalette = Boolean(
+    usesLargeSkinPalette && hasSkin && !crowd && !hasGPUAnimation
+  );
   const hasInstancedSkin = Boolean(crowd && hasSkin && !hasGPUAnimation);
   let skinJointMatrices: Buffer | Texture | undefined;
   let jointMatrices: Float32Array | undefined;
@@ -713,7 +702,7 @@ export function createGLTFModel(device: Device, options: CreateGLTFModelOptions)
       }
     }
 
-    morphTargetData = createGPUAnimationResource(
+    morphTargetData = createScenegraphGPUAnimationStorage(
       device,
       `${id || 'gltf'}-crowd-morph-targets`,
       targetValues,
@@ -726,7 +715,7 @@ export function createGLTFModel(device: Device, options: CreateGLTFModelOptions)
       const packedTargetCount = Math.ceil(morphTargetCount / 4);
       const morphInstanceCount = crowd?.capacity || 1;
       morphWeights = new Float32Array(morphInstanceCount * packedTargetCount * 4);
-      morphWeightData = createGPUAnimationResource(
+      morphWeightData = createScenegraphGPUAnimationStorage(
         device,
         `${id || 'gltf'}-crowd-morph-weights`,
         morphWeights,
@@ -737,22 +726,28 @@ export function createGLTFModel(device: Device, options: CreateGLTFModelOptions)
     }
   }
 
-  const animationJointCount = hasSkin && crowd ? crowd.jointsPerInstance : 0;
-  const animationFrameStride = 4 + animationJointCount * 4 + morphTargetCount;
-  let animationFrames: Buffer | Texture | undefined;
-  let animationFrameValues: Float32Array | undefined;
-  if (crowd?.gpuAnimation) {
-    animationFrameValues = new Float32Array(
-      crowd.gpuAnimation.frameCount * animationFrameStride * 4
-    );
-    animationFrames = createGPUAnimationResource(
-      device,
-      `${id || 'gltf'}-crowd-animation-frames`,
-      animationFrameValues,
-      animationFrameStride,
-      crowd.gpuAnimation.frameCount
-    );
-    managedResources.push(animationFrames);
+  const animationJointCount = hasSkin
+    ? sceneAnimation?.jointCount || crowd?.jointsPerInstance || 0
+    : 0;
+  const animationFrameStride = getScenegraphGPUAnimationFrameStride(
+    animationJointCount,
+    morphTargetCount
+  );
+  const animationResources = animationLayout
+    ? new ScenegraphGPUAnimationResources(
+        device,
+        animationLayout,
+        animationJointCount,
+        morphTargetCount,
+        crowd?.capacity || 1,
+        id
+      )
+    : undefined;
+  const animationFrames = animationResources?.animationFrames;
+  if (animationResources) {
+    Object.assign(instanceAttributes, animationResources.attributes);
+    instanceBufferLayout.push(...animationResources.bufferLayout);
+    managedResources.push(animationResources);
   }
 
   let source = SHADER;
@@ -777,16 +772,16 @@ export function createGLTFModel(device: Device, options: CreateGLTFModelOptions)
     modules: [
       pbrMaterial,
       skin,
-      ...(crowd || morphTargetData ? [gpuAnimation] : []),
+      ...(animationResources || morphTargetData ? [gpuAnimation] : []),
       ...(options.publishedTransforms ? [publishedTransforms] : [])
     ],
     ...modelOptions,
 
-    ...(instanceMatrices || crowd
+    ...(instanced
       ? {
           attributes: {...modelOptions.attributes, ...instanceAttributes},
           bufferLayout: [...(modelOptions.bufferLayout || []), ...instanceBufferLayout],
-          instanceCount: instanceMatrices?.length || 0,
+          instanceCount: sceneAnimation ? 1 : instanceMatrices?.length || 0,
           isInstanced: true
         }
       : {}),
@@ -794,18 +789,18 @@ export function createGLTFModel(device: Device, options: CreateGLTFModelOptions)
       ...parsedPPBRMaterial.defines,
       ...(options.publishedTransforms ? {HAS_PUBLISHED_TRANSFORMS: true} : {}),
       ...modelOptions.defines,
-      ...(instanceMatrices || crowd ? {HAS_GLTF_INSTANCING: true} : {}),
+      ...(instanced ? {HAS_GLTF_INSTANCING: true} : {}),
       ...(hasInstancedSkin
         ? {HAS_INSTANCED_SKIN: true, CROWD_JOINTS_PER_INSTANCE: crowd!.jointsPerInstance}
         : {}),
       ...(hasLargeSkinPalette ? {HAS_LARGE_SKIN: true} : {}),
-      ...(hasGPUAnimation
-        ? {HAS_GPU_CROWD_ANIMATION: true, CROWD_ANIMATION_FRAME_STRIDE: animationFrameStride}
-        : {}),
+      ...animationResources?.defines,
       ...(morphTargetData
         ? {HAS_INSTANCED_MORPH: true, CROWD_MORPH_TARGET_COUNT: morphTargetCount}
         : {}),
-      ...(crowd || morphTargetData ? {CROWD_ANIMATION_JOINT_COUNT: animationJointCount} : {})
+      ...(animationResources || morphTargetData
+        ? {CROWD_ANIMATION_JOINT_COUNT: animationJointCount}
+        : {})
     },
     parameters: {...parameters, ...parsedPPBRMaterial.parameters, ...modelOptions.parameters}
   };
@@ -842,13 +837,14 @@ export function createGLTFModel(device: Device, options: CreateGLTFModelOptions)
   if (animationFrames || morphTargetData || morphWeightData) {
     model.shaderInputs.setProps({
       gpuAnimation: {
-        ...(animationFrames ? {gpuAnimationFrames: animationFrames} : {}),
+        ...animationResources?.bindings,
         ...(morphTargetData ? {gpuMorphTargets: morphTargetData} : {}),
         ...(morphWeightData ? {gpuMorphWeights: morphWeightData} : {})
       }
     });
   }
   const modelNode = new ModelNode({
+    gpuAnimation: animationResources,
     managedResources,
     model,
     bounds: options.bounds,
@@ -874,43 +870,16 @@ export function createGLTFModel(device: Device, options: CreateGLTFModelOptions)
       morphWeights,
       morphWeightData,
       animationFrames,
-      animationFrameValues,
+      animationFrameValues: animationResources?.animationFrameValues,
       animationFrameStride,
       animationJointCount,
-      animationParameters,
-      animationParameterBuffer,
-      animationBlend,
-      animationBlendBuffer
+      animationParameters: animationResources?.animationParameters,
+      animationParameterBuffer: animationResources?.animationParameterBuffer,
+      animationBlend: animationResources?.animationBlend,
+      animationBlendBuffer: animationResources?.animationBlendBuffer
     } satisfies GLTFCrowdModelResources;
   }
   return modelNode;
-}
-
-function createGPUAnimationResource(
-  device: Device,
-  id: string,
-  values: Float32Array,
-  width: number,
-  height: number
-): Buffer | Texture {
-  if (device.type === 'webgpu') {
-    return device.createBuffer({
-      id,
-      data: values,
-      usage: Buffer.STORAGE | Buffer.COPY_DST
-    });
-  }
-
-  const texture = device.createTexture({
-    id,
-    format: 'rgba32float',
-    width,
-    height,
-    usage: Texture.SAMPLE | Texture.COPY_DST,
-    sampler: {minFilter: 'nearest', magFilter: 'nearest', mipmapFilter: 'nearest'}
-  });
-  texture.writeData(values, {width, height});
-  return texture;
 }
 
 function isMaterialBindingResource(value: unknown): boolean {

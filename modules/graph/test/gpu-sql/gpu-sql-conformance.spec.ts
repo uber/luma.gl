@@ -11,6 +11,7 @@ import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
 import {
   CompiledGPUDataFrameGlobalSort,
   CompiledGPUDataFrameGroupedAggregation,
+  CompiledGPUDataFrameJoin,
   GPUDataFrame
 } from '@luma.gl/graph/gpu-dataframe';
 import {GPUSQLContext} from '@luma.gl/graph/gpu-sql';
@@ -583,6 +584,483 @@ test('GROUP BY agrees with math.gl on nullable keys and ordered pagination', asy
   );
 });
 
+test.each([
+  {predicate: 'total > 0 AND known = 5', tail: 'ORDER BY COUNT(score) LIMIT 1', expected: [3.5]},
+  {predicate: 'total > 0 AND known = 5', tail: 'ORDER BY 1 LIMIT 0', expected: []},
+  {predicate: 'known = 5', tail: 'OFFSET 1', expected: []},
+  {predicate: 'total < 0', tail: '', expected: []},
+  {predicate: 'total > NULL', tail: '', expected: []}
+])('global HAVING matches Arrow execution for $predicate $tail', async ({
+  predicate,
+  tail,
+  expected
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const referenceInput = queryArrowSQL(
+    'SELECT SUM(score) AS total, COUNT(score) AS known FROM samples',
+    new Map([['samples', samples]])
+  );
+  // The installed math.gl version predates HAVING. Execute the same stages through Arrow SQL.
+  const reference = queryArrowSQL(
+    `SELECT total FROM aggregated WHERE ${predicate} ${tail.replace('COUNT(score)', 'total').replace('ORDER BY 1', 'ORDER BY total')}`,
+    new Map([['aggregated', referenceInput]])
+  );
+  const actual = await executeGPUQuery(
+    device,
+    samples,
+    `SELECT SUM(score) AS total FROM samples HAVING ${predicate.replace('known', 'COUNT(score)')} ${tail}`
+  );
+  expect(Array.from(reference.getChild('total') ?? [])).toEqual(expected);
+  expect(Array.from(actual.getChild('total') ?? [])).toEqual(expected);
+  expect(actual.schema.fields.map(field => field.name)).toEqual(['total']);
+});
+
+test('global HAVING retains the empty-input aggregate row when COUNT is zero', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const empty = new arrow.Table(samples.schema);
+  const output = await executeGPUQuery(
+    device,
+    empty,
+    'SELECT COUNT(*) AS total FROM samples HAVING COUNT(*) = 0'
+  );
+  expect(Array.from(output.getChild('total') ?? [])).toEqual([0]);
+});
+
+test('joined global HAVING can filter an alias with a hidden right aggregate', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const right = makeSamples([2, 4, 5], [6, 3, null]);
+  const from = 'FROM samples l LEFT JOIN payloads r ON l.id = r.id';
+  const aggregate = queryArrowSQL(
+    `SELECT SUM(r.score) AS total, COUNT(r.score) AS known ${from}`,
+    new Map([
+      ['samples', samples],
+      ['payloads', right]
+    ])
+  );
+  const parameters = {minimum: 8};
+  const reference = queryArrowSQL(
+    'SELECT total FROM aggregated WHERE total > :minimum AND known = 2 LIMIT 1',
+    new Map([['aggregated', aggregate]]),
+    {parameters}
+  );
+  const result = await executeGPUQuery(
+    device,
+    samples,
+    `SELECT SUM(r.score) AS total ${from} HAVING total > :minimum AND COUNT(r.score) = 2 LIMIT 1`,
+    parameters,
+    right
+  );
+  expect(Array.from(reference.getChild('total') ?? [])).toEqual([9]);
+  expect(Array.from(result.getChild('total') ?? [])).toEqual([9]);
+  expect(result.schema.fields.map(field => field.name)).toEqual(['total']);
+});
+
+test('unordered grouped pagination applies after HAVING', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const input = makeSamples([1, 2, 3, 4, 5], [1, 1, 2, 3, 3]);
+  const aggregated = queryArrowSQL(
+    'SELECT score, COUNT(*) AS total FROM samples GROUP BY score',
+    new Map([['samples', input]])
+  );
+  const expected = queryArrowSQL(
+    'SELECT score FROM aggregated WHERE total > 1 LIMIT 1 OFFSET 1',
+    new Map([['aggregated', aggregated]])
+  );
+  const output = await executeGPUQuery(
+    device,
+    input,
+    'SELECT score, COUNT(*) AS total FROM samples GROUP BY score HAVING total > 1 LIMIT 1 OFFSET 1'
+  );
+  expect(Array.from(output.getChild('score') ?? [])).toEqual(
+    Array.from(expected.getChild('score') ?? [])
+  );
+  expect(Array.from(output.getChild('total') ?? [])).toEqual([2]);
+});
+
+test.each([
+  {clause: 'ORDER BY COALESCE(r.score, 0) DESC, 1 ASC LIMIT 3 OFFSET 1', ordered: true},
+  {clause: 'LIMIT 2 OFFSET 2', ordered: false}
+])('GPU left join agrees with Arrow for $clause', async ({clause, ordered}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const right = makeSamples([2, 4, 5], [6, 3, null]);
+  const from = 'FROM samples l LEFT JOIN payloads r ON l.id = r.id';
+  const reference = queryArrowSQL(
+    ordered
+      ? `SELECT l.id AS id, COALESCE(r.score, 0) AS key ${from} ORDER BY key DESC, id ASC LIMIT 3 OFFSET 1`
+      : `SELECT l.id AS id ${from} ${clause}`,
+    new Map([
+      ['samples', samples],
+      ['payloads', right]
+    ])
+  );
+  const result = await executeGPUQuery(
+    device,
+    samples,
+    `SELECT l.id AS id ${from} ${clause}`,
+    undefined,
+    right
+  );
+  expect(Array.from(result.getChild('id') ?? [])).toEqual(
+    Array.from(reference.getChild('id') ?? [])
+  );
+  expect(Array.from(result.getChild('id') ?? [])).toEqual(ordered ? [4, 1, 3] : [3, 4]);
+  expect(result.schema.fields.map(field => field.name)).toEqual(['id']);
+});
+
+test('TRY catches MOD division by zero and does not replace a null dividend', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const input = makeSamples([1, 2, 3, 4], [1.5, null, 5, -3]);
+  const sql = 'SELECT TRY(MOD(score, score - 1.5), 9) AS result FROM samples';
+  const reference = queryArrowSQL(sql, new Map([['samples', input]]), {functions: [MOD]});
+  const result = await executeGPUQuery(device, input, sql);
+  expect(Array.from(reference.getChild('result') ?? [])).toEqual([9, null, 1.5, -3]);
+  expect(Array.from(result.getChild('result') ?? [])).toEqual([9, null, 1.5, -3]);
+});
+
+test('key-only grouping deduplicates nullable keys across Arrow batches before pagination', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const reference = queryArrowSQL(
+    'SELECT score, COUNT(*) AS total FROM samples GROUP BY score ORDER BY score ASC NULLS LAST LIMIT 3 OFFSET 1',
+    new Map([['samples', samples]])
+  );
+  const result = await executeGPUQuery(
+    device,
+    samples,
+    'SELECT score FROM samples GROUP BY score ORDER BY score ASC NULLS LAST LIMIT 3 OFFSET 1'
+  );
+  expect(result.schema.fields.map(field => field.name)).toEqual(['score']);
+  expect(Array.from(result.getChild('score') ?? [])).toEqual(
+    Array.from(reference.getChild('score') ?? [])
+  );
+  expect(Array.from(result.getChild('score') ?? [])).toEqual([-0.75, 1.5, 3.75]);
+});
+
+test('key-only dictionary grouping emits observed values and preserves dictionary readback', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const type = new arrow.Dictionary(new arrow.Utf8(), new arrow.Uint32(), 1);
+  const bucket = new arrow.Vector([
+    arrow.makeData({
+      type,
+      length: 3,
+      data: Uint32Array.of(2, 0, 2),
+      dictionary: arrow.vectorFromArray(['first', 'unused', 'last'], new arrow.Utf8())
+    })
+  ]);
+  const result = await executeGPUQuery(
+    device,
+    arrow.tableFromArrays({bucket}),
+    'SELECT bucket FROM samples GROUP BY bucket'
+  );
+  expect(Array.from(result.getChild('bucket') ?? []).sort()).toEqual(['first', 'last']);
+});
+
+test('grouped HAVING and ORDER BY use keys omitted from SELECT', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const reference = queryArrowSQL(
+    'SELECT score, COUNT(*) AS total FROM samples WHERE score >= 0 GROUP BY score ORDER BY score DESC LIMIT 2',
+    new Map([['samples', samples]])
+  );
+  const result = await executeGPUQuery(
+    device,
+    samples,
+    'SELECT COUNT(*) AS total FROM samples s GROUP BY s.score HAVING s.score >= 0 ORDER BY s.score DESC LIMIT 2'
+  );
+  expect(result.schema.fields.map(field => field.name)).toEqual(['total']);
+  expect(Array.from(result.getChild('total') ?? [])).toEqual(
+    Array.from(reference.getChild('total') ?? [], Number)
+  );
+  expect(Array.from(result.getChild('total') ?? [])).toEqual([1, 2]);
+});
+
+test('grouped ORDER BY matches a hidden computed key', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const result = await executeGPUQuery(
+    device,
+    samples,
+    'SELECT COUNT(*) AS total FROM samples GROUP BY FLOOR(score) ORDER BY FLOOR(score) DESC NULLS LAST LIMIT 1 OFFSET 1'
+  );
+  expect(result.schema.fields.map(field => field.name)).toEqual(['total']);
+  expect(Array.from(result.getChild('total') ?? [])).toEqual([2]);
+});
+
+test('grouped HAVING uses a hidden computed key and ORDER BY uses a nested aggregate', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const actual = await executeGPUQuery(
+    device,
+    samples,
+    'SELECT COUNT(*) AS total FROM samples GROUP BY FLOOR(score) HAVING FLOOR(score) >= 0 ORDER BY ABS(SUM(score) - 3) ASC, FLOOR(score) DESC LIMIT 1'
+  );
+  expect(actual.schema.fields.map(field => field.name)).toEqual(['total']);
+  expect(Array.from(actual.getChild('total') ?? [])).toEqual([2]);
+});
+
+test('grouped ordering computes nullable expressions from output aliases', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const actual = await executeGPUQuery(
+    device,
+    samples,
+    'SELECT score AS key FROM samples GROUP BY score ORDER BY ABS(key) DESC NULLS FIRST, key ASC LIMIT 3'
+  );
+  const reference = queryArrowSQL(
+    'SELECT score, ABS(score) AS sort_key, COUNT(*) AS total FROM samples GROUP BY score, ABS(score) ORDER BY sort_key DESC NULLS FIRST, score ASC LIMIT 3',
+    new Map([['samples', samples]]),
+    {functions: [ABS]}
+  );
+  expect(actual.schema.fields.map(field => field.name)).toEqual(['key']);
+  expect(Array.from(actual.getChild('key') ?? [])).toEqual(
+    Array.from(reference.getChild('score') ?? [])
+  );
+  expect(Array.from(actual.getChild('key') ?? [])).toEqual([null, 3.75, -2.5]);
+});
+
+test('dense categorical grouping sorts by a computed aggregate expression', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const type = new arrow.Dictionary(new arrow.Utf8(), new arrow.Uint32(), 1);
+  const bucket = new arrow.Vector([
+    arrow.makeData({
+      type,
+      length: 3,
+      data: Uint32Array.of(2, 0, 2),
+      dictionary: arrow.vectorFromArray(['first', 'unused', 'last'], new arrow.Utf8())
+    })
+  ]);
+  const output = await executeGPUQuery(
+    device,
+    arrow.tableFromArrays({bucket}),
+    'SELECT bucket, COUNT(*) AS total FROM samples GROUP BY bucket ORDER BY total + 1 DESC'
+  );
+  expect(Array.from(output.getChild('bucket') ?? [])).toEqual(['last', 'first', 'unused']);
+  expect(Array.from(output.getChild('total') ?? [])).toEqual([2, 1, 0]);
+});
+
+test('joined global aggregates evaluate mixed-side expressions before reducing', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const right = makeSamples([2, 4, 5], [6, 3, null]);
+  const sql =
+    'SELECT SUM(COALESCE(l.score, 0) + COALESCE(r.score, 0)) AS total FROM samples l LEFT JOIN payloads r ON l.id = r.id';
+  const reference = queryArrowSQL(
+    sql,
+    new Map([
+      ['samples', samples],
+      ['payloads', right]
+    ])
+  );
+  const result = await executeGPUQuery(
+    device,
+    samples,
+    sql + ' HAVING COUNT(*) = 6',
+    undefined,
+    right
+  );
+  expect(Array.from(result.getChild('total') ?? [])).toEqual(
+    Array.from(reference.getChild('total') ?? [])
+  );
+  expect(Array.from(result.getChild('total') ?? [])).toEqual([12.5]);
+});
+
+test('joined GROUP BY preserves unmatched and matched-null rows in one right-key group', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const right = makeSamples([2, 4, 5], [6, 3, null]);
+  const sql =
+    'SELECT r.score AS bucket, COUNT(*) AS total FROM samples l LEFT JOIN payloads r ON l.id = r.id GROUP BY r.score ORDER BY bucket ASC NULLS LAST';
+  const reference = queryArrowSQL(
+    sql,
+    new Map([
+      ['samples', samples],
+      ['payloads', right]
+    ])
+  );
+  const result = await executeGPUQuery(device, samples, sql, undefined, right);
+  expect(Array.from(result.getChild('bucket') ?? [])).toEqual([3, 6, null]);
+  expect(Array.from(result.getChild('total') ?? [])).toEqual(
+    Array.from(reference.getChild('total') ?? [], Number)
+  );
+  expect(Array.from(result.getChild('total') ?? [])).toEqual([1, 1, 4]);
+});
+
+test('joined computed group keys can feed hidden HAVING and sort aggregates', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const right = makeSamples([2, 4, 5], [6, 3, null]);
+  const result = await executeGPUQuery(
+    device,
+    samples,
+    'SELECT COUNT(*) AS total FROM samples l LEFT JOIN payloads r ON l.id = r.id GROUP BY COALESCE(r.score, 0) HAVING COALESCE(r.score, 0) < 6 AND SUM(COALESCE(r.score, 1)) >= 3 ORDER BY SUM(COALESCE(r.score, 1)) DESC',
+    undefined,
+    right
+  );
+  expect(result.schema.fields.map(field => field.name)).toEqual(['total']);
+  expect(Array.from(result.getChild('total') ?? [])).toEqual([4, 1]);
+});
+
+test.each([
+  {
+    join: 'LEFT',
+    where: 'r.score IS NULL',
+    suffix: 'ORDER BY l.id DESC LIMIT 2 OFFSET 1',
+    expected: [5, 3]
+  },
+  {join: 'LEFT', where: 'r.score > :minimum OR l.id = 1', suffix: 'LIMIT 2', expected: [1, 2]},
+  {join: 'INNER', where: 'r.score IS NULL', suffix: 'ORDER BY l.id', expected: [5]}
+])('joined WHERE applies before pagination for $join JOIN with $where', async ({
+  join,
+  where,
+  suffix,
+  expected
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const right = makeSamples([2, 4, 5], [6, 3, null]);
+  const parameters = {minimum: 4};
+  const from = `FROM samples l ${join} JOIN payloads r ON l.id = r.id WHERE ${where}`;
+  const sql = `SELECT l.id AS id ${from} ${suffix}`;
+  const reference = queryArrowSQL(
+    sql.replace('ORDER BY l.id', 'ORDER BY id'),
+    new Map([
+      ['samples', samples],
+      ['payloads', right]
+    ]),
+    {parameters}
+  );
+  const result = await executeGPUQuery(device, samples, sql, parameters, right);
+  expect(result.schema.fields.map(field => field.name)).toEqual(['id']);
+  expect(Array.from(reference.getChild('id') ?? [])).toEqual(expected);
+  expect(Array.from(result.getChild('id') ?? [])).toEqual(expected);
+});
+
+test('joined WHERE filters the input to both global and grouped aggregation', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const right = makeSamples([2, 4, 5], [6, 3, null]);
+  const from = 'FROM samples l LEFT JOIN payloads r ON l.id = r.id WHERE r.score IS NULL';
+  const grouped = await executeGPUQuery(
+    device,
+    samples,
+    `SELECT r.score AS bucket, COUNT(*) AS total ${from} GROUP BY r.score`,
+    undefined,
+    right
+  );
+  const global = await executeGPUQuery(
+    device,
+    samples,
+    `SELECT COUNT(*) AS total ${from} HAVING COUNT(*) > 0`,
+    undefined,
+    right
+  );
+  expect(Array.from(grouped.getChild('bucket') ?? [])).toEqual([null]);
+  expect(Array.from(grouped.getChild('total') ?? [])).toEqual([4]);
+  expect(Array.from(global.getChild('total') ?? [])).toEqual([4]);
+});
+
+test('global SELECT evaluates scalar expressions over aggregate outputs before HAVING', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const result = await executeGPUQuery(
+    device,
+    samples,
+    'SELECT COALESCE(SUM(score), 0) * :factor AS scaled, COUNT(*) AS total, MAX(score) - MIN(score) AS spread FROM samples HAVING scaled > 0 ORDER BY 1',
+    {factor: 2}
+  );
+  const reductions = queryArrowSQL(
+    'SELECT SUM(score) AS total, MIN(score) AS low, MAX(score) AS high FROM samples',
+    new Map([['samples', samples]])
+  );
+  const reference = queryArrowSQL(
+    'SELECT COALESCE(total, 0) * 2 AS scaled, high - low AS spread FROM reductions',
+    new Map([['reductions', reductions]])
+  );
+  expect(result.schema.fields.map(field => field.name)).toEqual(['scaled', 'total', 'spread']);
+  expect(Array.from(result.getChild('total') ?? [])).toEqual([6]);
+  expect(Array.from(result.getChild('scaled') ?? [])).toEqual(
+    Array.from(reference.getChild('scaled') ?? [])
+  );
+  expect(Array.from(result.getChild('spread') ?? [])).toEqual(
+    Array.from(reference.getChild('spread') ?? [])
+  );
+});
+
+test('grouped SELECT combines a hidden computed key and reductions before sorting and paging', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const result = await executeGPUQuery(
+    device,
+    samples,
+    'SELECT SUM(score) + FLOOR(score) AS adjusted, COUNT(*) AS total FROM samples GROUP BY FLOOR(score) HAVING adjusted > 0 ORDER BY adjusted DESC LIMIT 1 OFFSET 1'
+  );
+  expect(result.schema.fields.map(field => field.name)).toEqual(['adjusted', 'total']);
+  expect(Array.from(result.getChild('adjusted') ?? [])).toEqual([4]);
+  expect(Array.from(result.getChild('total') ?? [])).toEqual([2]);
+});
+
+test('computed SELECT preserves null aggregates on empty inputs', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const result = await executeGPUQuery(
+    device,
+    new arrow.Table(samples.schema),
+    'SELECT SUM(score) + 1 AS adjusted, COALESCE(SUM(score), 0) + 1 AS fallback FROM samples LIMIT 1'
+  );
+  expect(Array.from(result.getChild('adjusted') ?? [])).toEqual([null]);
+  expect(Array.from(result.getChild('fallback') ?? [])).toEqual([1]);
+});
+
+test.each([
+  {
+    type: new arrow.Float32(),
+    dividends: [8, 8, null, 8, 3e38, -9],
+    divisors: [0, -0, 0, null, 0.5, 2],
+    expected: [7, 7, null, null, 7, -4.5]
+  },
+  {
+    type: new arrow.Int32(),
+    dividends: [8, -2147483648, null, 8, -9],
+    divisors: [0, -1, 0, null, 2],
+    expected: [7, 7, null, null, -4]
+  },
+  {
+    type: new arrow.Uint32(),
+    dividends: [8, null, 8, 9],
+    divisors: [0, 0, null, 2],
+    expected: [7, null, null, 4]
+  }
+])('TRY catches scalar division errors for $type and preserves genuine nulls', async ({
+  type,
+  dividends,
+  divisors,
+  expected
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const input = arrow.tableFromArrays({
+    dividend: arrow.vectorFromArray(dividends, type),
+    divisor: arrow.vectorFromArray(divisors, type)
+  });
+  const sql =
+    'SELECT TRY(dividend / divisor, 7) AS recovered, TRY(dividend / divisor) AS nullable FROM samples';
+  const reference = queryArrowSQL(sql, new Map([['samples', input]]));
+  const actual = await executeGPUQuery(device, input, sql);
+  expect(Array.from(actual.getChild('recovered') ?? [])).toEqual(expected);
+  expect(Array.from(reference.getChild('recovered') ?? [])).toEqual(expected);
+  expect(Array.from(actual.getChild('nullable') ?? [])).toEqual(
+    Array.from(reference.getChild('nullable') ?? [])
+  );
+});
+
 /** Builds a native Arrow table with stable input types and nullable scores. */
 function makeSamples(identifiers: number[], scores: (number | null)[]): arrow.Table {
   return arrow.tableFromArrays({
@@ -622,7 +1100,9 @@ async function executeGPUQuery(
       device.submit(encoder.finish());
       const selection =
         result instanceof CompiledGPUDataFrameGlobalSort ||
-        (result instanceof CompiledGPUDataFrameGroupedAggregation && result.globalRowIndices)
+        ((result instanceof CompiledGPUDataFrameGroupedAggregation ||
+          result instanceof CompiledGPUDataFrameJoin) &&
+          result.globalRowIndices)
           ? {
               globalRowIndices: result.globalRowIndices,
               globalSelectedCount: result.globalSelectedCount

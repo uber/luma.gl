@@ -34,8 +34,11 @@ describe('GPUSQL immutable GPU dataframe planning', () => {
           )
           .explain().having
       ).toBe(true);
-      expect(() => context.query('SELECT COUNT(*) FROM trips HAVING COUNT(*) > 0')).toThrow(
-        /HAVING requires GROUP BY/
+      expect(
+        context.query('SELECT COUNT(*) FROM trips HAVING COUNT(*) > 0').explain()
+      ).toMatchObject({execution: 'global-aggregation', having: true});
+      expect(() => context.query('SELECT fare FROM trips HAVING fare > 0')).toThrow(
+        /HAVING requires GROUP BY or an aggregate/
       );
       expect(() =>
         context.query('SELECT category, COUNT(*) FROM trips GROUP BY category HAVING SUM(fare) > 0')
@@ -361,7 +364,9 @@ describe('GPUSQL immutable GPU dataframe planning', () => {
       execution: 'source-page',
       page: {offset: 0, limit: 1}
     });
-    expect(() => context.query('SELECT fare FROM trips GROUP BY 0')).toThrow(/aggregation/);
+    expect(() => context.query('SELECT fare FROM trips GROUP BY 0')).toThrow(
+      /one-based SELECT column/
+    );
     expect(() =>
       context.query(
         'SELECT category, identifier, COUNT(*) FROM trips GROUP BY category, identifier'
@@ -400,9 +405,9 @@ describe('GPUSQL immutable GPU dataframe planning', () => {
     expect(() => context.query('SELECT category, COUNT(*) FROM trips GROUP BY 0')).toThrow(
       /one-based SELECT column/
     );
-    expect(() =>
-      context.query('SELECT category FROM trips GROUP BY category ORDER BY category')
-    ).toThrow('GPUSQL GROUP BY requires at least one aggregation');
+    expect(
+      context.query('SELECT category FROM trips GROUP BY category ORDER BY category').explain()
+    ).toMatchObject({execution: 'observed-grouping'});
     expect(context.query('SELECT fare FROM trips OFFSET 1').explain()).toMatchObject({
       execution: 'source-page',
       page: {offset: 1}

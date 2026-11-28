@@ -17,6 +17,8 @@ export const BIN_ANGLES = [-0.68, 0, 0.68] as const;
 export const BIN_LIFT_ANGLE = -0.55;
 export const STACK_RELEASE_ANGLE = -0.32;
 export const FINGER_LENGTH = 0.74;
+/** Local X, Y, and Z half-extents in meters, shared by collision and rendering. */
+export const CROWDED_BIN_PAD_HALF_EXTENTS: Vector = [0.13, 0.095, 0.12];
 export const BIN_DESTINATION = 1.65;
 export const RING_RETRACTION = 0.44;
 export type BinScenario = {
@@ -188,6 +190,7 @@ export function makeBinWorkcell(bin: BinScenario, reach: number, mass: number) {
   return {
     root,
     ring: Boolean(bin.ring),
+    padHalfExtents: bin.parts ? CROWDED_BIN_PAD_HALF_EXTENTS : undefined,
     bodies: definition.world.bodies,
     bind(matrices: Buffer, count: number, ordered: boolean) {
       const bindings = new Map<SceneMeshNode, ScenegraphTransformBinding>();

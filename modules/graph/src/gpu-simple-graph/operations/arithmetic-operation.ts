@@ -45,6 +45,25 @@ export class ArithmeticOperation extends Operation<ArithmeticOperationInputs> {
     const firstInput = evaluatorArgs.find(
       (arg): arg is GPUDataEvaluator => arg instanceof GPUDataEvaluator
     );
+    const segmentedInput = evaluatorArgs.find(
+      (arg): arg is GPUDataEvaluator => arg instanceof GPUDataEvaluator && Boolean(arg.startIndices)
+    );
+    const startIndices = segmentedInput?.startIndices;
+    for (const input of evaluatorArgs) {
+      const inputStartIndices = input instanceof GPUDataEvaluator && input.startIndices;
+      if (!inputStartIndices || inputStartIndices === startIndices) continue;
+
+      const expectedOffsets = startIndices?.value;
+      const offsets = inputStartIndices.value;
+      if (
+        !expectedOffsets ||
+        !offsets ||
+        offsets.length !== expectedOffsets.length ||
+        offsets.some((offset, index) => offset !== expectedOffsets[index])
+      ) {
+        throw new Error('Segmented arithmetic inputs must have matching row boundaries');
+      }
+    }
     this.output = new GPUDataEvaluator({
       isConstant,
       type,
@@ -53,6 +72,8 @@ export class ArithmeticOperation extends Operation<ArithmeticOperationInputs> {
       format: firstInput
         ? getCompatibleGPUDataEvaluatorFormat(firstInput, type, size, firstInput.normalized)
         : undefined,
+      startIndices: segmentedInput?.startIndices,
+      segmentedFormat: segmentedInput?.segmentedFormat,
       source: this
     });
   }

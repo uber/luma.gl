@@ -86,7 +86,17 @@ export function getRequiredWebGPULimits(
  * @returns Effective WebGPU feature level to request.
  */
 export function getWebGPUFeatureLevel(props: DeviceProps): RequestedWebGPUFeatureLevel {
-  return props.featureLevel ?? 'core';
+  const featureLevel = props.featureLevel ?? 'core';
+  switch (featureLevel) {
+    case 'core':
+    case 'core-max':
+    case 'compatibility':
+    case 'compatibility-max':
+    case 'best-available':
+      return featureLevel;
+    default:
+      throw new Error(`Unsupported WebGPU feature level: ${featureLevel}`);
+  }
 }
 
 /**
@@ -98,7 +108,9 @@ export function getWebGPURequestAdapterOptions(props: DeviceProps): GPURequestAd
   const featureLevel = getWebGPUFeatureLevel(props);
   const options: GPURequestAdapterOptions = {
     featureLevel:
-      featureLevel === 'compatibility' || featureLevel === 'best-available'
+      featureLevel === 'compatibility' ||
+      featureLevel === 'compatibility-max' ||
+      featureLevel === 'best-available'
         ? 'compatibility'
         : 'core'
   };
@@ -125,8 +137,11 @@ export function getRequiredWebGPUFeatures(
   featureLevel: RequestedWebGPUFeatureLevel,
   optionalFeatures: readonly WebGPUDeviceFeature[] = []
 ): GPUFeatureName[] {
-  if (featureLevel === 'max') {
-    return Array.from(supportedFeatures) as GPUFeatureName[];
+  if (featureLevel === 'core-max' || featureLevel === 'compatibility-max') {
+    const features = Array.from(supportedFeatures) as GPUFeatureName[];
+    return featureLevel === 'core-max'
+      ? features
+      : features.filter(feature => feature !== CORE_FEATURES_AND_LIMITS);
   }
 
   const requiredFeatures: GPUFeatureName[] = [];
@@ -158,13 +173,17 @@ export function getEffectiveWebGPUFeatureLevel(
   deviceFeatures: GPUSupportedFeatures
 ): EffectiveWebGPUFeatureLevel {
   if (
-    (requestedFeatureLevel === 'compatibility' || requestedFeatureLevel === 'best-available') &&
+    (requestedFeatureLevel === 'compatibility' ||
+      requestedFeatureLevel === 'compatibility-max' ||
+      requestedFeatureLevel === 'best-available') &&
     deviceFeatures.has(CORE_FEATURES_AND_LIMITS)
   ) {
     return 'core';
   }
 
-  return requestedFeatureLevel === 'best-available' ? 'compatibility' : requestedFeatureLevel;
+  return requestedFeatureLevel === 'best-available' || requestedFeatureLevel === 'compatibility-max'
+    ? 'compatibility'
+    : requestedFeatureLevel;
 }
 
 /**
@@ -173,7 +192,7 @@ export function getEffectiveWebGPUFeatureLevel(
  * @param deviceFeatures Features exposed by the attached WebGPU device.
  * @returns `'core'` when the device exposes `core-features-and-limits` or the application
  * asserts `'core'` (browsers without compatibility mode never expose the feature),
- * otherwise `'compatibility'`. `'max'` is not reported because luma did not request the device.
+ * otherwise `'compatibility'`. `'core-max'` is not reported because luma did not request the device.
  */
 export function getAttachedWebGPUFeatureLevel(
   requestedFeatureLevel: DeviceProps['featureLevel'],
@@ -260,9 +279,11 @@ export class WebGPUAdapter extends Adapter {
       deviceDescriptor.requiredFeatures = requiredFeatures;
     }
 
-    // Explicitly requested limits override the adapter maximums requested by 'max'
+    // Explicit limits override adapter maximums.
     const requiredLimits = {
-      ...(requestedFeatureLevel === 'max' ? getRequiredWebGPULimits(adapter.limits) : {}),
+      ...(requestedFeatureLevel === 'core-max' || requestedFeatureLevel === 'compatibility-max'
+        ? getRequiredWebGPULimits(adapter.limits)
+        : {}),
       ...props.requiredLimits
     };
     if (Object.keys(requiredLimits).length > 0) {

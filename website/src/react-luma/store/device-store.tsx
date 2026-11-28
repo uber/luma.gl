@@ -13,7 +13,7 @@ const DEVICE_TYPE_STORAGE_KEY = 'luma-device-type';
 const DEFAULT_DEVICE_TYPE: DeviceType = 'webgpu-core';
 const FALLBACK_DEVICE_TYPE_ORDER: DeviceType[] = ['webgpu-core', 'webgpu-compatibility', 'webgl'];
 
-export type DeviceType = 'webgl' | 'webgpu-core' | 'webgpu-max' | 'webgpu-compatibility';
+export type DeviceType = 'webgl' | 'webgpu-core' | 'webgpu-core-max' | 'webgpu-compatibility';
 export type CanvasContextProfile = 'default' | 'high-dynamic-range';
 export type DeviceRequestOptions = {
   xrCompatible?: boolean;
@@ -24,7 +24,7 @@ type DeviceCacheKey =
 
 const WEBGPU_FEATURE_LEVELS = {
   'webgpu-core': 'core',
-  'webgpu-max': 'max',
+  'webgpu-core-max': 'core-max',
   'webgpu-compatibility': 'compatibility'
 } as const satisfies Partial<Record<DeviceType, NonNullable<DeviceProps['featureLevel']>>>;
 
@@ -303,7 +303,7 @@ function isDeviceType(type: string | null): type is DeviceType {
   return (
     type === 'webgl' ||
     type === 'webgpu-core' ||
-    type === 'webgpu-max' ||
+    type === 'webgpu-core-max' ||
     type === 'webgpu-compatibility'
   );
 }

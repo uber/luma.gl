@@ -646,6 +646,42 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
         right.error ? `(${failure} && ${right.error})` : undefined
       );
     }
+    if (
+      operator === 'divide' &&
+      (format === 'float32' || format === 'sint32' || format === 'uint32')
+    ) {
+      /** Signed and unsigned zero, or either sign of Float32 zero. */
+      const zero =
+        format === 'float32'
+          ? `((bitcast<u32>(${right.value}) & 0x7fffffffu) == 0u)`
+          : `(${right.value} == ${format === 'sint32' ? '0i' : '0u'})`;
+      /** Int32's minimum value divided by -1 has no representable result. */
+      const invalid =
+        format === 'sint32'
+          ? `(${zero} || (${left.value} == bitcast<i32>(0x80000000u) && ${right.value} == -1i))`
+          : zero;
+      /** Avoid evaluating undefined integer division even when the result will be null. */
+      const unit = format === 'float32' ? '1.0' : format === 'sint32' ? '1i' : '1u';
+      const result = this.addValue(
+        format,
+        `(${left.value} / select(${right.value}, ${unit}, ${invalid} || !${right.valid}))`,
+        'true'
+      ).value;
+      /** Match Arrow's checked overflow for finite Float32 operands. */
+      const overflow =
+        format === 'float32'
+          ? `((bitcast<u32>(${left.value}) & 0x7fffffffu) < 0x7f800000u && (bitcast<u32>(${right.value}) & 0x7fffffffu) < 0x7f800000u && (bitcast<u32>(${result}) & 0x7fffffffu) >= 0x7f800000u)`
+          : 'false';
+      const validOperands = `(${left.valid} && ${right.valid})`;
+      const failed = `(${invalid} || ${overflow})`;
+      return this.addValue(
+        format,
+        result,
+        `(${validOperands} && !${failed})`,
+        true,
+        combineCheckedErrors(left.error, right.error, `(${validOperands} && ${failed})`)
+      );
+    }
     if (operator === 'power') {
       if (format !== 'float32') throw new Error('GPUDataFrame POWER requires Float32 arguments');
       /** Finite arguments with a real-valued result. */
@@ -713,7 +749,11 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
           `gpuDataFrameFloatMod(select(0u, ${dividend}, ${valid}), select(0x3f800000u, ${divisor}, ${valid}))`,
           valid,
           true,
-          combineCheckedErrors(left.error, right.error)
+          combineCheckedErrors(
+            left.error,
+            right.error,
+            `(${left.valid} && ${right.valid} && ${divisor} == 0u)`
+          )
         );
       }
       if (format !== 'sint32' && format !== 'uint32') {
@@ -730,7 +770,11 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
         `(${left.value} % select(1${suffix}, ${right.value}, ${safe}))`,
         `(${left.valid} && ${nonzero})`,
         true,
-        combineCheckedErrors(left.error, right.error)
+        combineCheckedErrors(
+          left.error,
+          right.error,
+          `(${left.valid} && ${right.valid} && ${right.value} == 0${suffix})`
+        )
       );
     }
     if (operator === 'coalesce') {

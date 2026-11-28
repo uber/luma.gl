@@ -45,7 +45,7 @@ Options:
   --ultrahdr-app <path>     Explicit ultrahdr_app binary; otherwise use the normal resolver.
   --help                    Show this help message.
 
-The batch uses core WebGPU except where a catalog entry requires max WebGPU, and validates a
+The batch uses core WebGPU except where a catalog entry requires WebGPU core-max, and validates a
 1280x720 version-2 manifest for every example.
 All captures and encodes finish successfully before any website image is replaced.
 `;
@@ -246,7 +246,7 @@ export function validateHDRExampleCatalog(catalog) {
         `${example.route} duplicates targetPeakNits; peak luminance must come from its manifest.`
       );
     }
-    if (example.backend !== undefined && example.backend !== 'webgpu-max') {
+    if (example.backend !== undefined && example.backend !== 'webgpu-core-max') {
       throw new Error(`Invalid HDR example backend: ${example.backend}`);
     }
     if (

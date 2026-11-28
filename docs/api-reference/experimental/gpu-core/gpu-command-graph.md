@@ -993,3 +993,38 @@ and preserve output padding. Empty views add no commands.
 
 A capture inserts a copy boundary between compute passes. Its preflight entry reports the copy
 count and bytes read and written. The caller owns snapshot allocation and destruction.
+
+## Reusing GPU-gated iteration batches
+
+`GPUIterationBatch` compiles a fixed number of rounds and reuses that graph across submissions.
+A borrowed four-byte `active` buffer holds a uint32 continuation flag. Nonzero permits work and
+zero means convergence. Supply `COPY_SRC | COPY_DST` usage and initialize it before a new solve.
+The executor reads this word once after each submission, then submits another batch if needed.
+
+```ts
+import {GPUIterationBatch} from '@luma.gl/graph/gpu-core';
+
+const iterations = new GPUIterationBatch(device, {
+  active: continuationBuffer,
+  iterationsPerBatch: 16,
+  createIteration: ({graph, active, index}) => makeRelaxationNodes(graph, active, index)
+});
+const status = await iterations.run({maximumIterations: 1000, parameters: undefined});
+iterations.destroy();
+```
+
+The factory builds unconditional compute nodes and gives each round distinct node and scratch
+IDs. Annotate every node's exact direct dispatch with `setGPUComputeDispatchWorkgroups(node,
+[x, y, z])`. The executor generates indirect gates for those dispatches. The final node of a round
+clears `active` on convergence; remaining rounds dispatch zero workgroups. Caller-owned state
+buffers carry algorithm state across batches. Import shared buffers through `importGPUData` or
+`importGPUVector` so repeated round factories use the same logical handle. Per-round scratch is
+local to the compiled batch. The factory receives a scalar view from a sealed arena and can create
+ordinary transient buffers for its own scratch.
+
+`run` enforces the total budget, compiling a shorter final batch when needed. `scheduledIterations`
+is an upper bound because gating can skip converged rounds. `budgetExhausted` reports an active
+continuation flag at the budget limit, and a later run can continue from that state. Overlapping
+runs and destruction during a run are rejected. `destroy` releases compiled resources; input and
+state buffers remain caller-owned. The caller can use the returned batch count and compiled node
+count to compare execution with an unrolled plan.

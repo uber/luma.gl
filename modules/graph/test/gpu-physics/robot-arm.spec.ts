@@ -248,7 +248,15 @@ it.for([
       if (phase === 1)
         expect(state).toMatchObject({padContactMasks: scenario === 'split' ? [2, 4] : [4, 4]});
       if (phase === 3 && scenario === 'crowded') {
-        expect(state).toMatchObject({contactOverflow: false, activeContacts: 2, reusedContacts: 2});
+        expect(state).toMatchObject({contactOverflow: false, padContactMasks: [4, 4]});
+        if (!('contactPairs' in state)) throw new Error('Expected indexed contact diagnostics');
+        expect(state.contactPairs.every(pair => pair.body === 2)).toBe(true);
+        for (const collider of [0, 1]) {
+          expect(
+            state.contactPairs.filter(pair => pair.collider === collider).length
+          ).toBeGreaterThan(1);
+        }
+        expect(state.reusedContacts).toBe(state.activeContacts);
         expect('candidatePairs' in state && Number(state.candidatePairs)).toBeLessThan(40);
         expect(trial.binWorld!.count).toBe(69);
       }

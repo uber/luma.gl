@@ -25,12 +25,14 @@ import {
   type PBRTextureTransformSlot
 } from '../pbr/texture-transform';
 import {GLTFAnimation, GLTFAnimationChannel} from './animations/animations';
+import {getScenegraphGPUPlaybackClip} from '../../animation/scenegraph-gpu-animation';
 
 /** Construction props for a single glTF animation controller. */
 export type GLTFAnimationClipProps = {
   properties?: InteractivityPropertyAdapter;
   /** Animation data to evaluate. */
   animation: GLTFAnimation;
+  evaluateNodeTransforms?: boolean;
   /** Mapping from glTF node ids to scenegraph nodes. */
   gltfNodeIdToNodeMap: Map<string, GroupNode>;
   /** Refreshes runtime punctual lights after a node-visibility channel changes. */
@@ -52,6 +54,8 @@ export type GLTFAnimationClipProps = {
 /** Import adapter: resolves source channels into engine tracks and playback. */
 export class GLTFAnimationClip extends MixerAnimationClip {
   readonly animation: GLTFAnimation;
+  /** Resolved tracks for sampling against an independent scenegraph pose. */
+  readonly sourceClip: AnimationClip;
   readonly gltfNodeIdToNodeMap: Map<string, GroupNode>;
   readonly materials: Material[];
   readonly materialTextureTransformState: Map<
@@ -65,13 +69,17 @@ export class GLTFAnimationClip extends MixerAnimationClip {
       Partial<Record<PBRTextureTransformSlot, PBRTextureTransform>>
     >();
     const name = props.animation.name || 'unnamed';
+    const sourceClip = new AnimationClip({
+      name,
+      tracks: props.animation.channels.map(channel => createAnimationTrack(channel, props, state))
+    });
     super(
-      new AnimationClip({
-        name,
-        tracks: props.animation.channels.map(channel => createAnimationTrack(channel, props, state))
-      }),
+      props.evaluateNodeTransforms === false
+        ? getScenegraphGPUPlaybackClip(sourceClip)
+        : sourceClip,
       props.mixer
     );
+    this.sourceClip = sourceClip;
     this.animation = props.animation;
     this.gltfNodeIdToNodeMap = props.gltfNodeIdToNodeMap;
     this.materials = props.materials || [];
@@ -212,6 +220,8 @@ export type GLTFAnimatorProps = {
   onUpdate?: () => void;
   /** Optional initial clip policy; omitted preserves legacy simultaneous playback. */
   autoplay?: 'all' | 'first' | false;
+  /** @internal Baked playback evaluates node transforms in the shader. */
+  evaluateNodeTransforms?: boolean;
 };
 
 /** Optional transition settings when choosing an imported animation clip. */
@@ -237,6 +247,7 @@ export class GLTFAnimator extends ScenegraphAnimator<GLTFAnimationClip> {
           onLightChange: props.onLightChange,
           materials: props.materials,
           materialInstances: props.materialInstances,
+          evaluateNodeTransforms: props.evaluateNodeTransforms,
           mixer,
           animation: {name, channels: animation.channels}
         });
