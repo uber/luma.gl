@@ -1,0 +1,1 @@
+import{n as e}from"./gltf-loader-Bw3KcmPg.js";export{e as parse};
