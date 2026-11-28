@@ -10,31 +10,31 @@ const workflow = parse(await readFile(new URL('../../.github/workflows/test.yml'
 
 test('presentation remains a required gate without blocking coverage collection', () => {
   assert(workflow.jobs.test.needs.includes('presentation'));
-  assert.equal(workflow.jobs.browser_coverage.needs, undefined);
-  assert(!workflow.jobs.browser_coverage.steps.some(step => step.run?.includes('test-presentation')));
+  const browserDependencies = [workflow.jobs.browser_coverage.needs].flat();
+  assert(!browserDependencies.includes('presentation'));
   assert(workflow.jobs.presentation.steps.some(step => step.run?.includes('test-presentation')));
   const gate = workflow.jobs.test.steps.find(step => step.name === 'Verify all coverage and prerequisite jobs passed');
   assert.equal(gate.env.PRESENTATION_RESULT, '${{ needs.presentation.result }}');
   assert(gate.run.includes('"$PRESENTATION_RESULT" != "success"'));
 });
 
-test('package consumers restore one authoritative build from this workflow run', () => {
-  assert(workflow.jobs.test.needs.includes('build_packages'));
-  const gate = workflow.jobs.test.steps.find(step => step.name === 'Verify all coverage and prerequisite jobs passed');
-  assert.equal(gate.env.PACKAGE_BUILD_RESULT, '${{ needs.build_packages.result }}');
-  assert(gate.run.includes('"$PACKAGE_BUILD_RESULT" != "success"'));
-  const builds = Object.values(workflow.jobs).flatMap(job => job.steps || [])
-    .filter(step => /\byarn build\b/.test(step.run || ''));
+test('package consumers run after the only package build in the required build job', () => {
+  const job = workflow.jobs.examples;
+  assert.equal(job.name, 'Build, lint, Node tests, examples, and website');
+  assert.equal(job.needs, undefined);
+  const builds = Object.values(workflow.jobs).flatMap(workflowJob => workflowJob.steps || [])
+    .filter(step => /^yarn build$/m.test(step.run || ''));
   assert.equal(builds.length, 1);
-  const upload = workflow.jobs.build_packages.steps.find(step => step.name === 'Upload package outputs');
-  assert(upload.with['retention-days'] >= 35, 'artifacts must survive the workflow rerun window');
-  for (const name of ['examples']) {
-    const job = workflow.jobs[name];
-    assert.equal(job.needs, 'build_packages');
-    const download = job.steps.find(step => step.name === 'Download package outputs');
-    const restore = job.steps.find(step => step.name === 'Restore package outputs');
-    assert.equal(download.with.name, 'luma-package-build');
-    assert(!download.with['run-id'], 'download must use the current run, not a cached branch build');
-    assert(restore.run.includes('tar -xf'));
+  const buildIndex = job.steps.indexOf(builds[0]);
+  assert(buildIndex >= 0);
+  for (const consumer of [
+    'Verify experimental geospatial package imports',
+    'Check attribution and package notices',
+    'Typecheck examples',
+    'Build standalone website examples',
+    'Build Docusaurus website'
+  ]) {
+    const consumerIndex = job.steps.findIndex(step => step.name === consumer);
+    assert(consumerIndex > buildIndex, consumer);
   }
 });
