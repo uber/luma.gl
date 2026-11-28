@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {ShaderModule} from '@luma.gl/shaders';
+import type {EffectResource} from '../../../../passes/fullscreen-effect-module';
 
 /** Selects the RGB highlight field without carrying alpha into the blur. */
 export const opticalHighlights = {
@@ -70,4 +71,4 @@ export const OPTICAL_TARGET = {
     addressModeU: 'clamp-to-edge',
     addressModeV: 'clamp-to-edge'
   }
-} as const;
+} as const satisfies EffectResource;

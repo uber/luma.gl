@@ -8,7 +8,7 @@ import type {ShaderModule, ShaderModuleUniformValue} from '@luma.gl/shaders';
 export type EffectResource = {
   /** Width and height scale relative to the renderer output size. */
   scale?: [number, number];
-  /** Render target format. Defaults to the device preferred color format. */
+  /** Render target format. Defaults to the color chain format. */
   format?: TextureFormat;
   /** Optional sampling behavior when later passes read this target. */
   sampler?: SamplerProps;
