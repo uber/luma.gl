@@ -34,12 +34,16 @@ export function compileGPUUnnestFromArrow(
   collection: Vector,
   options: GPUDataFrameUnnestOptions
 ): CompiledGPUDataFrameUnnest {
+  /** Arrow schema for the collection and its child fields. */
   const {type} = collection;
+  /** Maps emit two fields from their entry struct. */
   const isMap = DataType.isMap(type);
+  /** Fixed-size lists derive offsets from the declared width. */
   const fixed = DataType.isFixedSizeList(type);
   if (!isMap && !fixed && !DataType.isList(type)) {
     throw new Error('Arrow GPU UNNEST requires List, FixedSizeList, or Map');
   }
+  /** Published child names and exact GPU scalar formats. */
   const fields = isMap
     ? type.children[0].type.children.map((field, index) => ({
         name: index === 0 ? 'key' : 'value',
@@ -48,16 +52,23 @@ export function compileGPUUnnestFromArrow(
     : [{name: 'value', format: getUnnestFormat(type.children[0].type)}];
   /** Every GPU buffer is released if the adapter fails before transferring ownership. */
   const uploaded: GPUData<GPUAnalyticsScalarFormat>[] = [];
+  /** Collection batches prepared in their original Arrow order. */
   let batches: GPUUnnestBatch[];
   try {
     batches = collection.data.map((data, batchIndex) => {
+      /** Child offsets rebased to the beginning of this slice. */
       const offsets = getUnnestOffsets(data, fixed ? type.listSize : undefined);
+      /** Number of child entries referenced by this batch. */
       const length = offsets[offsets.length - 1];
+      /** Offset into the variable-width child vector before rebasing. */
       const first = fixed ? 0 : (data.valueOffsets?.[0] ?? 0);
+      /** Logical child slice covered by the parent collection. */
       const entries = data.children[0]?.slice(first, length);
       if (!entries || entries.length !== length)
         throw new Error('Arrow GPU UNNEST collection offsets exceed its child data');
+      /** One scalar child for lists or one field per map entry component. */
       const children = isMap ? entries.children : [entries];
+      /** Null map entries invalidate both key and value. */
       const entryValidity = isMap ? makeUnnestValidity(entries) : undefined;
       if (children.length !== fields.length)
         throw new Error('Arrow GPU UNNEST child schema mismatch');
@@ -66,14 +77,17 @@ export function compileGPUUnnestFromArrow(
         validity: makeUnnestValidity(data),
         children: children.map((child, childIndex): GPUUnnestChild => {
           if (child.length !== length) throw new Error('Arrow GPU UNNEST child length mismatch');
+          /** Original packed scalar bytes or one dummy word for empty storage. */
           const values = length
             ? getArrowDataBufferSource(child as Data<Float32 | Int32 | Uint32>)
             : new Uint32Array(1);
+          /** Owned GPU storage for one flattened child field. */
           const buffer = graph.device.createBuffer({
             id: `arrow-unnest-${batchIndex}-child-${childIndex}`,
             usage: Buffer.STORAGE,
             data: values
           });
+          /** GPU wrapper that transfers ownership of the uploaded child buffer. */
           let gpuData: GPUData<GPUAnalyticsScalarFormat>;
           try {
             gpuData = new GPUData({
@@ -87,6 +101,7 @@ export function compileGPUUnnestFromArrow(
             throw error;
           }
           uploaded.push(gpuData);
+          /** Optional child mask aligned with the uploaded values. */
           const validity = makeUnnestValidity(child);
           if (validity && entryValidity) {
             for (let row = 0; row < length; row++) validity[row] &= entryValidity[row];
@@ -111,6 +126,7 @@ function getUnnestFormat(type: DataType): GPUAnalyticsScalarFormat {
 
 /** Normalizes a sliced Arrow list's offsets without expanding parent rows on the CPU. */
 function getUnnestOffsets(data: Data, width: number | undefined): Uint32Array {
+  /** Child offsets rebased to the beginning of this slice. */
   const offsets = new Uint32Array(data.length + 1);
   if (width !== undefined) {
     if (data.length * width > 0xffffffff)
@@ -118,6 +134,7 @@ function getUnnestOffsets(data: Data, width: number | undefined): Uint32Array {
     for (let row = 1; row <= data.length; row++) offsets[row] = row * width;
     return offsets;
   }
+  /** Chunk-local Arrow offsets, which may start above zero after slicing. */
   const original = data.valueOffsets;
   if (!data.length) return offsets;
   if (!original || original.length < offsets.length || original[0] < 0) {
