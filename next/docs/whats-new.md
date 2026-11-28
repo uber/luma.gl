@@ -14,6 +14,8 @@
 
 * **Font atlas cache capacity.** Use `ensureFontAtlasCacheCapacity()` from `@luma.gl/engine/text-fonts` to grow the shared bitmap and SDF atlas cache while retaining cached atlases.
 
+* **GPU mesh tangents.** [GPUMeshTangents](https://luma.gl/next/docs/api-reference/graph/gpu-geometry.md#generate-vertex-tangents) generates packed vertex tangents for indexed and unindexed WebGPU meshes.
+
 * **Independent graph state.** Reuse a compiled graph with separate [mutable state instances](https://luma.gl/next/docs/api-reference/graph/gpu-graph-state.md) that borrow or copy GPU vectors and can be reset explicitly.
 
 * **GPU graphs.** [Graph](https://luma.gl/next/docs/api-reference/graph.md) composes compute and render operations, manages transient resources, and processes GPU vectors and tables.
