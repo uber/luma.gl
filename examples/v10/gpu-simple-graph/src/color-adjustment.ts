@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Device, Texture} from '@luma.gl/core';
-import {GPUGraph, GPUShaderPassOperation, gpuGraph} from '@luma.gl/graph';
+import {GPUGraph, GPUFullscreenDrawOperation, gpuGraph} from '@luma.gl/graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 /** The same color-adjustment operation runs through either WebGPU graph executor. */
@@ -12,7 +12,7 @@ export function compileColorAdjustment(device: Device, useSimpleGraph = false) {
   graph.addInput('image', gpuGraph.texture({format: 'rgba8unorm'}));
   graph.addInput('gain', gpuGraph.scalar('float32'));
   graph.add(
-    new GPUShaderPassOperation({
+    new GPUFullscreenDrawOperation({
       inputs: {imageTexture: 'image'},
       samplers: {imageSampler: {minFilter: 'nearest', magFilter: 'nearest'}},
       parameters: {gain: 'gain'},

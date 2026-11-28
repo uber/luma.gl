@@ -3,7 +3,7 @@ import {GPUOperationContract} from '@site/src/components/docs/gpu-operation-cont
 # GPUGraph
 
 For portable fullscreen image processing on WebGPU, use
-[`GPUShaderPassOperation`](../../graph/gpu-shader-pass-operation.md) with named texture inputs
+[`GPUFullscreenDrawOperation`](../../graph/gpu-fullscreen-draw-operation.md) with named texture inputs
 and scalar parameters. The same operation description also runs on WebGPU GPUSimpleGraph.
 
 ## Overview

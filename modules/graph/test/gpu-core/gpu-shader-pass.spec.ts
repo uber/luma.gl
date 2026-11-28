@@ -7,7 +7,7 @@ import {Buffer, Texture, type Device, type TextureView} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {
   GPUGraph,
-  GPUShaderPassOperation,
+  GPUFullscreenDrawOperation,
   GPUCopyOperation,
   GPUExpressionOperation,
   RenderKernel,
@@ -55,7 +55,7 @@ for (const simple of [false, true]) {
       ['effect-parameters-1', 'result']
     ]) {
       graph.add(
-        new GPUShaderPassOperation({
+        new GPUFullscreenDrawOperation({
           id: 'effect',
           inputs: {imageTexture: input},
           samplers: {imageSampler: {}},
@@ -116,7 +116,7 @@ for (const simple of [false, true]) {
     graph.addInput('image', gpuGraph.texture({format: 'rgba8unorm'}));
     graph.addInput('overlay', gpuGraph.texture({format: 'rgba8unorm'}));
     graph.add(
-      new GPUShaderPassOperation({
+      new GPUFullscreenDrawOperation({
         inputs: {imageTexture: 'image', overlayTexture: 'overlay'},
         samplers: {nearestSampler: {}, linearSampler: {minFilter: 'linear', magFilter: 'linear'}},
         output: 'result',
@@ -250,7 +250,7 @@ for (const simple of [false, true]) {
     graph.addInput('blue', gpuGraph.scalar('uint32'));
     graph.add(new GPUExpressionOperation({output: 'effectiveGain', expression: 'gain * 2'}));
     graph.add(
-      new GPUShaderPassOperation({
+      new GPUFullscreenDrawOperation({
         inputs: {imageTexture: 'image'},
         samplers: {imageSampler: {}},
         parameters: {gain: 'effectiveGain', offset: 'offset', blue: 'blue'},
@@ -297,7 +297,7 @@ for (const simple of [false, true]) {
     const graph = simple ? new GPUSimpleGraph() : new GPUGraph();
     graph.addInput('image', gpuGraph.texture({format: 'rgba8unorm'}));
     graph.add(
-      new GPUShaderPassOperation({
+      new GPUFullscreenDrawOperation({
         inputs: {imageTexture: 'image'},
         samplers: {imageSampler: {}},
         output: 'result',

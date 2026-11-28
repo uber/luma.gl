@@ -195,8 +195,8 @@ export type {
 } from './gpu-core/gpu-operation-contract';
 
 export {GPUUploadOperation, GPUCopyOperation} from './gpu-core/gpu-transfer-operation';
-export {GPUShaderPassOperation} from './gpu-core/gpu-shader-pass-operation';
-export type {GPUShaderPassOperationProps} from './gpu-core/gpu-shader-pass-operation';
+export {GPUFullscreenDrawOperation} from './gpu-core/gpu-fullscreen-draw-operation';
+export type {GPUFullscreenDrawOperationProps} from './gpu-core/gpu-fullscreen-draw-operation';
 export type {
   GPUUploadOperationProps,
   GPUCopyOperationProps

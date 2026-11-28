@@ -25,6 +25,12 @@ bindings, use `getBindings()`. To supply a depth range explicitly, use
 The corresponding public types are `GBufferBindings` and
 `ClusteredLightGridUniforms`.
 
+### Graph fullscreen draws
+
+Use `GPUFullscreenDrawOperation` and `GPUFullscreenDrawOperationProps` from
+`@luma.gl/graph`. The operation type is now `fullscreen-draw`. Its WGSL
+fragment source, named inputs, parameters, and output descriptor work as before.
+
 ### Package imports
 
 | v9 package | v10 entry point |

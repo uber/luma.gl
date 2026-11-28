@@ -28,7 +28,7 @@ import {
   type GPUGraphRunOptions
 } from './gpu-expression-plan';
 import {GPUExpressionKernel} from './gpu-expression-kernel';
-import {GPUShaderPassOperation} from './gpu-shader-pass-operation';
+import {GPUFullscreenDrawOperation} from './gpu-fullscreen-draw-operation';
 import {GPUShaderPassKernel} from './gpu-shader-pass-kernel';
 import {GPUCPUOperation} from './gpu-cpu-operation';
 import {GPUCPUExecution} from './gpu-cpu-execution';
@@ -39,7 +39,7 @@ export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = Record<string, G
   private readonly stageLowerings: readonly GPUOperationLowering[];
   private readonly compiler: GPUGraphCompiler;
   private readonly kernels = new Map<GPUExpressionOperation, GPUExpressionKernel>();
-  private readonly shaderPasses = new Map<GPUShaderPassOperation, GPUShaderPassKernel>();
+  private readonly shaderPasses = new Map<GPUFullscreenDrawOperation, GPUShaderPassKernel>();
   private destroyed = false;
   private runningCPU = false;
   private cpuExecution?: GPUCPUExecution;
@@ -58,8 +58,8 @@ export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = Record<string, G
     this.compiler = new GPUGraphCompiler(device, [
       ...(lowerings ?? options.lowerings ?? []),
       {
-        type: 'shader-pass',
-        lower: (operation: GPUShaderPassOperation, context) =>
+        type: 'fullscreen-draw',
+        lower: (operation: GPUFullscreenDrawOperation, context) =>
           this.shaderPasses.get(operation)!.lower(context)
       },
       {
@@ -84,7 +84,7 @@ export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = Record<string, G
       for (const plan of this.program.expressions)
         this.kernels.set(plan.operation, new GPUExpressionKernel(device, this.program, plan));
       for (const operation of this.program.operations)
-        if (operation instanceof GPUShaderPassOperation)
+        if (operation instanceof GPUFullscreenDrawOperation)
           this.shaderPasses.set(
             operation,
             new GPUShaderPassKernel(device, operation, this.program)

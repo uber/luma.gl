@@ -156,7 +156,7 @@ submission, and failure cleanup, returning selected outputs only on success.
 
 - GPUGraph supports texture copies and custom lowerings alongside numeric operations, through
   both `run()` and caller-owned `prepare()`/`encode()`.
-- Both graphs support [fullscreen shader-pass operations](./gpu-shader-pass-operation.md) on WebGPU.
+- Both graphs support [fullscreen shader-pass operations](./gpu-fullscreen-draw-operation.md) on WebGPU.
 - SimpleGraph supports mixed numeric, texture-copy and shader-pass operations through `run()` on WebGPU.
   Its `prepare()` path supports texture-copy and shader-pass programs; numeric evaluator
   preparation remains asynchronous and is not exposed through that path.
