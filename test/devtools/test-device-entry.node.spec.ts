@@ -161,6 +161,14 @@ test('full material conformance remains scheduled and cannot silently omit a cas
       'modules/core/src/**'
     ])
   );
+  expect(workflow.jobs.conformance.strategy.matrix.shard).toEqual([1, 2, 3]);
+  expect(workflow.jobs.verify.needs).toBe('conformance');
+  expect(workflow.jobs.verify.if).toBe('${{ !cancelled() }}');
+  expect(workflow.jobs.verify.steps[0]).toMatchObject({
+    name: 'Require all material shards to pass',
+    env: {CONFORMANCE_RESULT: '${{ needs.conformance.result }}'}
+  });
+  expect(workflow.jobs.verify.steps[0].run).toContain('"$CONFORMANCE_RESULT" != "success"');
   const steps = workflow.jobs.conformance.steps;
   expect(
     steps.find((step: {name: string}) => step.name === 'Require WebGPU and WebGL presentation')
@@ -172,11 +180,13 @@ test('full material conformance remains scheduled and cannot silently omit a cas
     (step: {name: string}) => step.name === 'Run full material matrix'
   ).run;
   expect(command).toContain('LUMA_TEST_BROWSER_GROUP=render-conformance');
-  expect(command).toContain('yarn test-headless');
-  const verification = steps.find(
+  expect(command).toContain('yarn test-headless --shard=${{ matrix.shard }}/3');
+  const verification = workflow.jobs.verify.steps.find(
     (step: {name: string}) => step.name === 'Verify the entire matrix executed'
   ).run;
-  expect(verification).toContain(`tests="${RENDER_CONFORMANCE_TEST_PATTERNS.length + 14}"`);
+  expect(verification).toContain(
+    `assert.equal(totalTests, ${RENDER_CONFORMANCE_TEST_PATTERNS.length + 14},`
+  );
   expect(verification).toContain('<skipped');
   for (const path of RENDER_CONFORMANCE_TEST_PATTERNS) {
     const source = readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
