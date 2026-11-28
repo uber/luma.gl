@@ -3,8 +3,13 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, NativeFloat16ArrayConstructor, type Device} from '@luma.gl/core';
-import {GPUDataEvaluator} from '@luma.gl/graph/gpu-simple-graph';
-import {GPUVector, type GPUVectorFormat} from '@luma.gl/graph/gpu-data';
+import {
+  getGPUDataEvaluator,
+  GPUDataEvaluator,
+  GPUVectorEvaluator,
+  add
+} from '@luma.gl/graph/gpu-simple-graph';
+import {GPUData, GPUVector, type GPUVectorFormat} from '@luma.gl/graph/gpu-data';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {expect, test, vi} from 'vitest';
 
@@ -163,6 +168,134 @@ test('GPUDataEvaluator.fromGPUData validates fixed-width chunks and preserves st
   device.destroy();
 });
 
+test('GPUDataEvaluator.fromGPUData accepts segmented data', async () => {
+  const device = new NullDevice({});
+  const values = new Float32Array([0, 0, 1, 1, 2, 2]);
+  const valueOffsets = new Int32Array([0, 2, 3]);
+  const buffer = device.createBuffer({
+    usage: Buffer.VERTEX | Buffer.STORAGE | Buffer.COPY_DST | Buffer.COPY_SRC,
+    data: values
+  });
+  const vector = new GPUVector({
+    type: 'data',
+    name: 'paths',
+    format: 'vertex-list<float32x2>',
+    data: [
+      new GPUData({
+        buffer,
+        format: 'vertex-list<float32x2>',
+        length: 2,
+        valueLength: 3,
+        stride: 2,
+        byteStride: 8,
+        rowByteLength: 8,
+        ownsBuffer: true,
+        valueOffsets,
+        valueByteLength: values.byteLength
+      })
+    ],
+    ownsData: true
+  });
+
+  const evaluator = GPUDataEvaluator.fromGPUData(vector.data[0], {id: vector.name});
+
+  expect(evaluator.type).toBe('float32');
+  expect(evaluator.size).toBe(2);
+  expect(evaluator.length).toBe(3);
+  expect(evaluator.format).toBe('float32x2');
+  expect(evaluator.gpuVector.format).toBe('vertex-list<float32x2>');
+  expect(evaluator.segmentedFormat).toBe('vertex-list<float32x2>');
+  expect(evaluator.startIndices?.length).toBe(3);
+  expect(Array.from(evaluator.startIndices!.value!)).toEqual([0, 2, 3]);
+  expect(Array.from(await evaluator.readValue())).toEqual(Array.from(values));
+
+  evaluator.destroy();
+  vector.destroy();
+  device.destroy();
+});
+
+test('GPUVectorEvaluator preserves batch-local segmented offsets', async () => {
+  const device = new NullDevice({});
+  const firstValues = new Float32Array([0, 0, 1, 1, 2, 2]);
+  const secondValues = new Float32Array([3, 3, 4, 4, 5, 5, 6, 6]);
+  const firstData = new GPUData({
+    buffer: device.createBuffer({
+      usage: Buffer.VERTEX | Buffer.STORAGE | Buffer.COPY_DST | Buffer.COPY_SRC,
+      data: firstValues
+    }),
+    format: 'vertex-list<float32x2>',
+    length: 2,
+    valueLength: 3,
+    stride: 2,
+    byteStride: 8,
+    rowByteLength: 8,
+    valueOffsets: new Int32Array([0, 2, 3]),
+    valueByteLength: firstValues.byteLength,
+    ownsBuffer: true
+  });
+  const secondData = new GPUData({
+    buffer: device.createBuffer({
+      usage: Buffer.VERTEX | Buffer.STORAGE | Buffer.COPY_DST | Buffer.COPY_SRC,
+      data: secondValues
+    }),
+    format: 'vertex-list<float32x2>',
+    length: 2,
+    valueLength: 4,
+    stride: 2,
+    byteStride: 8,
+    rowByteLength: 8,
+    valueOffsets: new Int32Array([0, 1, 4]),
+    valueByteLength: secondValues.byteLength,
+    ownsBuffer: true
+  });
+  const vector = new GPUVector({
+    type: 'data',
+    name: 'paths',
+    format: 'vertex-list<float32x2>',
+    data: [firstData, secondData],
+    ownsData: true
+  });
+  const sourceEvaluator = GPUVectorEvaluator.fromGPUVector(vector);
+  const transformedEvaluator = sourceEvaluator.mapGPUData(
+    source =>
+      new GPUDataEvaluator({
+        type: source.type,
+        size: source.size,
+        length: source.length,
+        format: source.format,
+        source
+      })
+  );
+  const result = await transformedEvaluator.evaluate(device, {name: 'transformed-paths'});
+
+  expect(sourceEvaluator.length).toBe(4);
+  expect(sourceEvaluator.gpuDataEvaluators.map(data => data.length)).toEqual([3, 4]);
+  expect(result.format).toBe('vertex-list<float32x2>');
+  expect(result.length).toBe(4);
+  expect(result.valueLength).toBe(7);
+  expect(result.data.map(data => Array.from(data.valueOffsets!))).toEqual([
+    [0, 2, 3],
+    [0, 1, 4]
+  ]);
+
+  transformedEvaluator.destroy();
+  sourceEvaluator.destroy();
+  vector.destroy();
+  device.destroy();
+});
+
+test('getGPUDataEvaluator converts numeric inputs to constants', () => {
+  const scalar = getGPUDataEvaluator(2);
+  expect(scalar.isConstant).toBe(true);
+  expect(scalar.size).toBe(1);
+  expect(Array.from(scalar.value!)).toEqual([2]);
+
+  const vector = getGPUDataEvaluator([1, 2]);
+  expect(vector.isConstant).toBe(true);
+  expect(vector.size).toBe(2);
+  expect(Array.from(vector.value!)).toEqual([1, 2]);
+});
+
 test('GPUDataEvaluator.readValue only reads requested rows from GPU buffers', async () => {
   const device = new NullDevice({});
   const packed = makeFloat32Vector(device, 'packed-values', [10, 11, 20, 21, 30, 31, 40, 41], 2);
@@ -275,3 +408,21 @@ function getFloat32VectorFormat(stride: number): GPUVectorFormat {
 function getUint16VectorFormat(stride: number): GPUVectorFormat {
   return (stride === 1 ? 'uint16' : `uint16x${stride}`) as GPUVectorFormat;
 }
+
+test('segmented arithmetic rejects different row boundaries for equal-length values', () => {
+  const first = new GPUDataEvaluator({
+    type: 'float32',
+    size: 1,
+    value: new Float32Array([1, 2, 3]),
+    startIndices: GPUDataEvaluator.fromArray(new Int32Array([0, 1, 3]), {size: 1}),
+    segmentedFormat: 'value-list<float32>'
+  });
+  const second = new GPUDataEvaluator({
+    type: 'float32',
+    size: 1,
+    value: new Float32Array([4, 5, 6]),
+    startIndices: GPUDataEvaluator.fromArray(new Int32Array([0, 2, 3]), {size: 1}),
+    segmentedFormat: 'value-list<float32>'
+  });
+  expect(() => add(first, second)).toThrow('matching row boundaries');
+});
