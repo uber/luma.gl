@@ -684,7 +684,7 @@ describe('postprocessing effect settings', () => {
   });
 
   test('opens the creative filters from the shared documentation example', () => {
-    for (const effect of ['threshold', 'posterize', 'displacementMap']) {
+    for (const effect of ['threshold', 'posterize', 'displacementMap', 'dropShadow', 'bevel']) {
       expect(getInitialPostprocessingPassNames(effect)).toEqual([effect]);
     }
   });

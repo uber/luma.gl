@@ -302,3 +302,9 @@ export {
   displacementMapEffect,
   type DisplacementMapProps
 } from './passes/postprocessing/image-warp-filters/displacement-map';
+
+export {bevelEffect, type BevelProps} from './passes/postprocessing/layer-styles/bevel';
+export {
+  dropShadowEffect,
+  type DropShadowProps
+} from './passes/postprocessing/layer-styles/drop-shadow';

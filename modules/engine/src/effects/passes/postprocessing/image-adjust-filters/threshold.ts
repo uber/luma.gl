@@ -11,6 +11,7 @@ export type ThresholdProps = {
   threshold?: number;
 };
 
+/** Computes input luma and applies a binary cutoff while retaining alpha. */
 const module = {
   name: 'threshold',
   source: /* wgsl */ `

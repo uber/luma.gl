@@ -6,7 +6,13 @@ import {expect, it} from 'vitest';
 import {Buffer} from '@luma.gl/core';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {EffectRenderer} from '@luma.gl/engine';
-import {displacementMapEffect, posterizeEffect, thresholdEffect} from '@luma.gl/engine/effects';
+import {
+  bevelEffect,
+  displacementMapEffect,
+  dropShadowEffect,
+  posterizeEffect,
+  thresholdEffect
+} from '@luma.gl/engine/effects';
 
 it.each([
   {backend: 'WebGL', getDevice: getWebGLTestDevice},
@@ -27,6 +33,37 @@ it.each([
   });
   try {
     const scenarios = [
+      {
+        effect: dropShadowEffect,
+        options: {radius: 0, offset: [1, 0], opacity: 1, color: [1, 0, 0]},
+        pixels: [0, 0, 0, 0, 64, 96, 128, 255, 0, 0, 255, 128],
+        expected: [0, 0, 0, 0, 64, 96, 128, 255, 127, 0, 128, 255]
+      },
+      {
+        effect: dropShadowEffect,
+        options: {radius: 2, offset: [0, 0], opacity: 1, color: [0, 1, 0]},
+        height: 3,
+        pixels: Array.from({length: 9}, (_, index) =>
+          index === 4 ? [64, 96, 128, 255] : [0, 0, 0, 0]
+        ).flat(),
+        expected: [
+          [0, 255, 0, 16],
+          [0, 255, 0, 24],
+          [0, 255, 0, 16],
+          [0, 255, 0, 24],
+          [64, 96, 128, 255],
+          [0, 255, 0, 24],
+          [0, 255, 0, 16],
+          [0, 255, 0, 24],
+          [0, 255, 0, 16]
+        ].flat()
+      },
+      {
+        effect: bevelEffect,
+        options: {radius: 1, strength: 1, angle: 0},
+        pixels: [0, 0, 0, 0, 64, 96, 128, 255, 64, 96, 128, 255],
+        expected: [0, 0, 0, 0, 255, 255, 255, 255, 0, 0, 0, 255]
+      },
       {
         effect: thresholdEffect,
         options: {threshold: 0.6},
@@ -49,11 +86,12 @@ it.each([
     ] as const;
 
     for (const scenario of scenarios) {
-      const width = scenario.pixels.length / 4;
-      canvas.setDrawingBufferSize(width, 1);
+      const height = 'height' in scenario ? scenario.height : 1;
+      const width = scenario.pixels.length / (4 * height);
+      canvas.setDrawingBufferSize(width, height);
       const sourceTexture = device.createTexture({
         width,
-        height: 1,
+        height,
         format: 'rgba8unorm',
         data: new Uint8Array(scenario.pixels)
       });
@@ -62,23 +100,26 @@ it.each([
         colorFormat: 'rgba8unorm'
       });
       try {
-        renderer.resize([width, 1]);
+        renderer.resize([width, height]);
         const result = renderer.renderToTexture({
           sourceTexture,
           bindings: 'bindings' in scenario ? scenario.bindings : undefined
         });
         if (!result) throw new Error('Expected an effect output texture');
+        const layout = result.computeMemoryLayout();
         const readback = device.createBuffer({
-          byteLength: result.computeMemoryLayout().byteLength,
+          byteLength: layout.byteLength,
           usage: Buffer.COPY_DST | Buffer.MAP_READ
         });
         try {
           device.submit();
-          result.readBuffer({width, height: 1}, readback);
+          result.readBuffer({width, height}, readback);
           const bytes = await readback.readAsync();
-          expect(Array.from(bytes.subarray(0, width * 4)), scenario.effect.name).toEqual(
-            scenario.expected
-          );
+          const pixels = Array.from({length: height}, (_, index) => {
+            const offset = index * layout.bytesPerRow;
+            return Array.from(bytes.subarray(offset, offset + width * 4));
+          }).flat();
+          expect(pixels, scenario.effect.name).toEqual(scenario.expected);
         } finally {
           readback.destroy();
         }

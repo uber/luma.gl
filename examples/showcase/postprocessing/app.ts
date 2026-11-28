@@ -28,6 +28,7 @@ import {
 import {loadSMAALookups} from './smaa-lookups';
 import {EFFECT_DEFINITIONS, EFFECT_DETAILS, EFFECT_SHADER_PASSES} from './effect-catalog';
 import {kineticSceneEffect, kineticScenePass} from './kinetic-scene-pass';
+import {layerPreviewBackdrop} from './layer-preview';
 import {
   DEFAULT_LOOK_NAME,
   LookName,
@@ -71,11 +72,14 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
 
   readonly device: Device;
   readonly sourceTexture: Texture;
+  /** Procedural RG field used by the displacement preview. */
   private readonly displacementTexture: Texture;
   readonly shaderPassMap: Record<string, ShaderModule>;
   readonly settingsPanel: ExampleSettingsPanelManager;
   readonly panels: ExamplePanelManager;
   readonly originalEffectRenderer: EffectRenderer;
+  /** Presents the unstyled version of the layer on the same comparison background. */
+  private readonly originalLayerRenderer: EffectRenderer;
   effectValuesByName: Record<string, EffectState>;
   shaderPassRenderer!: EffectRenderer;
   selectedLookName: LookName = DEFAULT_LOOK_NAME;
@@ -126,6 +130,9 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     this.originalEffectRenderer = new EffectRenderer(this.device, {
       effects: [kineticSceneEffect]
     });
+    this.originalLayerRenderer = new EffectRenderer(this.device, {
+      effects: [kineticSceneEffect, layerPreviewBackdrop]
+    });
     this.setEffects(this.getActiveEffects());
   }
 
@@ -145,6 +152,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     for (const texture of Object.values(this.smaaLookups)) texture.destroy();
     this.shaderPassRenderer?.destroy();
     this.originalEffectRenderer.destroy();
+    this.originalLayerRenderer.destroy();
   }
 
   onRender({time}: AnimationProps): void {
@@ -162,10 +170,11 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
       Math.max(Math.round(drawingBufferWidth * resolutionScale), 1),
       Math.max(Math.round(drawingBufferHeight * resolutionScale), 1)
     ]);
-    this.originalEffectRenderer.resize([drawingBufferWidth, drawingBufferHeight]);
-    const activeRenderer = this.comparisonOriginal
-      ? this.originalEffectRenderer
-      : this.shaderPassRenderer;
+    const originalRenderer = this.isLayerPreview
+      ? this.originalLayerRenderer
+      : this.originalEffectRenderer;
+    originalRenderer.resize([drawingBufferWidth, drawingBufferHeight]);
+    const activeRenderer = this.comparisonOriginal ? originalRenderer : this.shaderPassRenderer;
     activeRenderer.renderToScreen({
       sourceTexture: this.sourceTexture,
       uniforms: this.makeActiveUniforms(),
@@ -238,18 +247,28 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     this.syncPanels(focusSelector);
   }
 
+  /** Selects the alpha-layer input when the stack includes a layer style. */
+  private get isLayerPreview(): boolean {
+    return this.activePassNames.some(name => EFFECT_DETAILS[name]?.category === 'Layer Styles');
+  }
+
   private getActiveEffects(): EffectDefinition[] {
     const effectPasses = this.activePassNames
       .map(passName => this.shaderPassMap[passName])
       .filter((shaderPass): shaderPass is ShaderModule => Boolean(shaderPass));
-    return [kineticSceneEffect, ...effectPasses.map(makeEffect)];
+    return [
+      kineticSceneEffect,
+      ...effectPasses.map(makeEffect),
+      ...(this.isLayerPreview ? [layerPreviewBackdrop] : [])
+    ];
   }
 
   private makeActiveUniforms(): Record<string, EffectState> {
     const uniforms: Record<string, EffectState> = {
       [kineticScenePass.name]: {
         time: this.sceneTime,
-        energy: this.sceneEnergy
+        energy: this.sceneEnergy,
+        layerMode: Number(this.isLayerPreview)
       }
     };
     for (const passName of this.activePassNames) {
@@ -514,6 +533,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
   };
 }
 
+/** Creates a smooth, repeating distortion field for the gallery. */
 function makeDisplacementTexture(device: Device): Texture {
   const size = 32;
   const data = new Uint8Array(size * size * 2);

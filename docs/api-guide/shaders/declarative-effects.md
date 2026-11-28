@@ -200,6 +200,36 @@ renderer.renderToScreen({sourceTexture, bindings: {displacementTexture}});
   <PostprocessingExample effect="displacementMap" embedded showStats={false} />
 </ClientOnlyLiveExample>
 
+## Style an alpha layer
+
+Apply `bevelEffect` to add a highlight and shade along opposite sides of an
+alpha edge. The radius sets the edge width in source pixels. Strength controls
+the amount of shading, and angle gives its direction in radians.
+
+Add `dropShadowEffect` to blur the layer's alpha, translate it, and composite
+a tinted shadow behind the image. Set the radius, offset, opacity, and color
+independently. Leave transparent space around the layer for the shadow.
+Both effects take straight-alpha color and return straight-alpha color.
+When stacking both, apply bevel first so it shades the source layer's edge.
+
+```ts
+import {bevelEffect, dropShadowEffect} from '@luma.gl/engine/effects';
+
+
+const layerEffects = [
+  {effect: bevelEffect, options: {radius: 4, strength: 0.4, angle: -0.7}},
+  {effect: dropShadowEffect, options: {radius: 12, offset: [10, 8], opacity: 0.65}}
+] as const;
+```
+
+<ClientOnlyLiveExample activationLabel="Run the drop shadow example" height={460}>
+  <PostprocessingExample effect="dropShadow" embedded showStats={false} />
+</ClientOnlyLiveExample>
+
+<ClientOnlyLiveExample activationLabel="Run the bevel example" height={460}>
+  <PostprocessingExample effect="bevel" embedded showStats={false} />
+</ClientOnlyLiveExample>
+
 ## Configure an effect
 
 Set an effect entry’s `options` field for settings that affect resources or pass

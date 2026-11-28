@@ -32,6 +32,8 @@ export const FOCUSED_EFFECT_PREVIEW_VALUES: Record<string, EffectState> = {
   threshold: {threshold: 0.35},
   posterize: {levels: 4},
   displacementMap: {scale: [40, 32]},
+  dropShadow: {offset: [16, 13], opacity: 0.75},
+  bevel: {radius: 6, strength: 0.65, angle: -0.7},
   toneMapping: {exposure: 1.8, maximumLuminance: 1},
   vibrance: {amount: 0.45},
   bloom: {radius: 9, threshold: 0.48, intensity: 1.85},

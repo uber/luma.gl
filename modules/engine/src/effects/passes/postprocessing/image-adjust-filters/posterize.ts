@@ -11,6 +11,7 @@ export type PosterizeProps = {
   levels?: number;
 };
 
+/** Quantizes RGB to evenly spaced finite values in the source encoding. */
 const module = {
   name: 'posterize',
   source: /* wgsl */ `

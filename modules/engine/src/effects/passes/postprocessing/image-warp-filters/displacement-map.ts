@@ -11,8 +11,10 @@ export type DisplacementMapProps = {
   scale?: readonly [horizontal: number, vertical: number];
 };
 
+/** Default displacement amplitude on both texture axes, in source pixels. */
 const DEFAULT_SCALE = [16, 16] as const;
 
+/** Decodes the RG field and clamps displaced lookups to the source image. */
 const module = {
   name: 'displacementMap',
   source: /* wgsl */ `
