@@ -148,6 +148,12 @@ The live Playground and Observatory sample WebGPU timestamps when available. The
 
 Batch size changes preserve the render resolution, history textures, and sample sequence. Reported progress in this mode counts completed sweeps. Devices without usable GPU timestamps keep the existing renderer policy. Offline captures keep their configured batch size.
 
+### Top-level BVH builders[​](#top-level-bvh-builders "Direct link to Top-level BVH builders")
+
+Set `tlasBuilder: 'surfaceArea'` to build an explicit top-level hierarchy with binned surface-area splits. Both builders compute bounds from the same instance transforms and retained mesh BVHs. Motion refits the existing tree between periodic rebuilds. Surface-area construction runs on one GPU workgroup and uses Morton above 1,024 placements.
+
+In the Observatory, open `/?tlasBuilder=surfaceArea` and select **RAYTRACE** on Chromatic Atlas. Use the same canvas and internal ray resolution to compare with the default Morton builder. GPU Graph timings report top-level construction and refit separately from the `trace-rays` pass.
+
 ### Primary-hit guides for single-sample previews[​](#primary-hit-guides-for-single-sample-previews "Direct link to Primary-hit guides for single-sample previews")
 
 Set `primaryHitGuides: true` to reuse the jittered radiance hit as the temporal guide when the preview traces one sample per pixel. Reprojection still validates previous samples against the current hit's instance, normal, and depth. The renderer uses centered guides for denoising, guide-based debug views, multiple samples per pixel, and scenes with stochastic alpha blending. Chromatic Atlas enables this option for its live ray-traced preview.
