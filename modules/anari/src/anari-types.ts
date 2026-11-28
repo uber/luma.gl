@@ -382,6 +382,20 @@ export type ANARIRayTraversalCounters = {
   tlasNodes: number;
   blasNodes: number;
   triangleTests: number;
+  /** Traversal work attributed to the ray class that triggered it. */
+  byRayType: Record<
+    'primary' | 'guide' | 'shadow' | 'continuation',
+    {
+      /** Rays or shadow segments issued, excluding point queries. */
+      rays: number;
+      /** Top-level nodes visited, including point queries for shadow media. */
+      tlasNodes: number;
+      /** Mesh hierarchy nodes visited. */
+      blasNodes: number;
+      /** Triangle intersection attempts. */
+      triangleTests: number;
+    }
+  >;
 };
 
 /** GPU Graph node timings for the stages encoded in one ray-tracing frame. */

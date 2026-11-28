@@ -7,33 +7,50 @@ import {Matrix4} from '@math.gl/core/matrix';
 import {expect, it} from 'vitest';
 import {createMaterialFixture} from './ray-material-fixture';
 
-it('renders glTF unlit base color independently of analytic and environment lighting', async () => {
-  if (!webgpuAdapter.isSupported()) return;
-  const {options, surface, readPixel, destroy} = await createMaterialFixture();
-  try {
-    options.progressive = false;
-    options.samplingFrameIndex = 0;
-    options.lights = [];
-    const unlitSurface = {
-      ...surface,
-      material: {
-        ...surface.material,
-        uniforms: {...surface.material.uniforms, unlit: true}
-      }
-    };
-    options.surfaces = [unlitSurface];
-    for (const transportMode of ['diffuse', 'pbr'] as const) {
-      options.transportMode = transportMode;
-      options.maxBounces = 2;
-      options.lights = [];
-      options.environmentRadiance = [0, 0, 0];
-      expect(await readPixel()).toEqual([255, 0, 0]);
-      options.lights = [{type: 'ambient', intensity: 10}];
-      options.environmentRadiance = [0, 1, 1];
-      expect(await readPixel()).toEqual([255, 0, 0]);
+/** Creates a static textured fixture with the glTF unlit flag enabled. */
+async function createUnlitFixture() {
+  const fixture = await createMaterialFixture();
+  const {options, surface} = fixture;
+  options.progressive = false;
+  options.samplingFrameIndex = 0;
+  options.lights = [];
+  options.environmentRadiance = [0, 0, 0];
+  /** Retained surface whose material flag is edited by the glass regression. */
+  const unlitSurface = {
+    ...surface,
+    material: {
+      ...surface.material,
+      uniforms: {...surface.material.uniforms, unlit: true}
     }
-    options.lights = [];
-    options.environmentRadiance = [0, 0, 0];
+  };
+  options.surfaces = [unlitSurface];
+  return {...fixture, unlitSurface};
+}
+
+it.each([
+  'diffuse',
+  'pbr'
+] as const)('renders glTF unlit base color independently of lighting in %s transport', async transportMode => {
+  if (!webgpuAdapter.isSupported()) return;
+  const {options, readPixel, destroy} = await createUnlitFixture();
+  try {
+    options.transportMode = transportMode;
+    options.maxBounces = 2;
+    expect(await readPixel()).toEqual([255, 0, 0]);
+    options.lights = [{type: 'ambient', intensity: 10}];
+    options.environmentRadiance = [0, 1, 1];
+    expect(await readPixel()).toEqual([255, 0, 0]);
+  } finally {
+    destroy();
+  }
+}, 180_000);
+
+it('preserves glTF unlit through glass and observes retained material edits', async () => {
+  if (!webgpuAdapter.isSupported()) return;
+  const {options, surface, unlitSurface, readPixel, destroy} = await createUnlitFixture();
+  try {
+    options.transportMode = 'pbr';
+    options.maxBounces = 2;
     options.surfaces = [
       {
         ...surface,

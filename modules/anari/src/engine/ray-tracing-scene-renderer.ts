@@ -58,6 +58,7 @@ import {
   RAY_TRACING_HISTORY_CARRY_SHADER,
   getRayTracingMomentShader,
   getSampledRayTraversalShader,
+  RAY_TRAVERSAL_TEXELS_PER_TILE,
   getSplitRayTracingHistoryShader,
   RAY_TRACING_SCENE_SHADER,
   RAY_TRACING_IRRADIANCE_SHADER,
@@ -1464,7 +1465,9 @@ export class RayTracingSceneRenderer {
     }
 
     const traversalTexture = resources.traversalTexture;
-    const traversalWidth = 2 * Math.ceil(Math.ceil(resources.internalWidth / activePhaseCount) / 8);
+    const traversalWidth =
+      RAY_TRAVERSAL_TEXELS_PER_TILE *
+      Math.ceil(Math.ceil(resources.internalWidth / activePhaseCount) / 8);
     const encodedFrameIndex = resources.frameIndex;
     const statistics = {
       surfaceCount: options.surfaces.length,
@@ -2341,7 +2344,7 @@ export class RayTracingSceneRenderer {
   private createTraversalTexture(width: number, height: number): Texture {
     return this.device.createTexture({
       id: 'anari-sampled-ray-traversal',
-      width: 2 * Math.ceil(width / 8),
+      width: RAY_TRAVERSAL_TEXELS_PER_TILE * Math.ceil(width / 8),
       height: Math.ceil(height / 8),
       format: 'rgba32uint',
       usage: Texture.STORAGE | Texture.COPY_SRC
@@ -4224,33 +4227,41 @@ async function readSampledTraversalCounters(
     texture.readBuffer(options, buffer);
     const bytes = await buffer.readAsync();
     const values = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    const totals = Array<number>(8).fill(0);
+    /** Four uint32 counters per texel, ordered by the shader's diagnostic layout. */
+    const totals = Array<number>(RAY_TRAVERSAL_TEXELS_PER_TILE * 4).fill(0);
     for (let row = 0; row < texture.height; row++) {
-      for (let offset = 0; offset < width * 16; offset += 32) {
+      for (let offset = 0; offset < width * 16; offset += totals.length * 4) {
         for (let counter = 0; counter < totals.length; counter++) {
           totals[counter] += values.getUint32(row * bytesPerRow + offset + counter * 4, true);
         }
       }
     }
-    const [
-      primaryRays,
-      guideRays,
-      shadowRays,
-      continuationRays,
-      tlasNodes,
-      blasNodes,
-      triangleTests,
-      sampledPixels
-    ] = totals;
+    /** Decode one lane across the counts, instance visits, mesh visits, and triangle tests. */
+    const readRayType = (index: number) => ({
+      rays: totals[index],
+      tlasNodes: totals[4 + index],
+      blasNodes: totals[8 + index],
+      triangleTests: totals[12 + index]
+    });
+    /** Per-class counts retain the exact work from the instrumented invocation. */
+    const byRayType = {
+      primary: readRayType(0),
+      guide: readRayType(1),
+      shadow: readRayType(2),
+      continuation: readRayType(3)
+    };
+    /** The flat totals remain available to existing diagnostics clients. */
+    const rayTypes = Object.values(byRayType);
     return {
-      sampledPixels,
-      primaryRays,
-      guideRays,
-      shadowRays,
-      continuationRays,
-      tlasNodes,
-      blasNodes,
-      triangleTests
+      sampledPixels: totals[16],
+      primaryRays: byRayType.primary.rays,
+      guideRays: byRayType.guide.rays,
+      shadowRays: byRayType.shadow.rays,
+      continuationRays: byRayType.continuation.rays,
+      tlasNodes: rayTypes.reduce((sum, ray) => sum + ray.tlasNodes, 0),
+      blasNodes: rayTypes.reduce((sum, ray) => sum + ray.blasNodes, 0),
+      triangleTests: rayTypes.reduce((sum, ray) => sum + ray.triangleTests, 0),
+      byRayType
     };
   } finally {
     buffer.destroy();

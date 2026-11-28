@@ -405,7 +405,22 @@ fn intersectSphere(ray: Ray, radius: f32, minimumDistance: f32, maximumDistance:
 const SAMPLE_TRAVERSAL = /* SAMPLE_TRAVERSAL */ false;
 var<private> traversalSampled: bool;
 var<private> rayCounts: vec4<u32>;
-var<private> traversalCounts: vec3<u32>;
+// Counter lanes follow primary, guide, shadow, and continuation rays.
+const PRIMARY_RAY = 0u;
+const GUIDE_RAY = 1u;
+const SHADOW_RAY = 2u;
+const CONTINUATION_RAY = 3u;
+var<private> traversalRayType: u32;
+var<private> topLevelVisits: vec4<u32>;
+var<private> bottomLevelVisits: vec4<u32>;
+var<private> triangleTests: vec4<u32>;
+
+fn countTraversalRay(rayType: u32) {
+  if (SAMPLE_TRAVERSAL && traversalSampled) {
+    traversalRayType = rayType;
+    rayCounts[rayType]++;
+  }
+}
 /* TRAVERSAL_COUNTER_BINDING */
 
 fn loadRayTrianglePositions(triangleIndex: u32) -> RayTrianglePositions {
@@ -425,7 +440,7 @@ fn loadRayTriangle(triangleIndex: u32, positions: RayTrianglePositions) -> RayTr
 }
 
 fn intersectTriangle(ray: Ray, triangle: RayTrianglePositions, maximumDistance: f32) -> vec3<f32> {
-  if (SAMPLE_TRAVERSAL && traversalSampled) { traversalCounts.z++; }
+  if (SAMPLE_TRAVERSAL && traversalSampled) { triangleTests[traversalRayType]++; }
   let firstEdge = triangle.secondPosition.xyz - triangle.firstPosition.xyz;
   let secondEdge = triangle.thirdPosition.xyz - triangle.firstPosition.xyz;
   let perpendicular = cross(ray.direction, secondEdge);
@@ -537,6 +552,38 @@ fn intersectBlasNodeBounds(
   return nearestDistance;
 }
 
+// Both shadow hierarchies use the same interval reduction. A parallel slab
+// only rejects an origin outside the box and otherwise leaves the interval alone.
+fn intersectShadowBounds(origin: vec3<f32>, inverseDirection: vec3<f32>,
+    parallelAxes: vec3<bool>, minimum: vec3<f32>, maximum: vec3<f32>,
+    maximumDistance: f32) -> f32 {
+  let outsideSlabs = select(origin > maximum, vec3<bool>(true), origin < minimum);
+  let invalidSlabs = select(minimum > maximum, outsideSlabs, parallelAxes);
+  let first = (minimum - origin) * inverseDirection;
+  let second = (maximum - origin) * inverseDirection;
+  let enters = select(min(first, second), vec3<f32>(0.0), parallelAxes);
+  let exits = select(max(first, second), vec3<f32>(maximumDistance), parallelAxes);
+  let nearest = max(0.0, max(enters.x, max(enters.y, enters.z)));
+  let farthest = min(maximumDistance, min(exits.x, min(exits.y, exits.z)));
+  let intervalValid = vec3<bool>(nearest <= farthest, farthest > RAY_EPSILON, nearest < maximumDistance);
+  return select(RAY_INFINITY, nearest, all(intervalValid) && !any(invalidSlabs));
+}
+
+fn intersectShadowNodeBounds(origin: vec3<f32>, inverseDirection: vec3<f32>,
+    parallelAxes: vec3<bool>, nodeIndex: u32, maximumDistance: f32) -> f32 {
+  let offset = nodeIndex * 3u;
+  let minimum = vec3<f32>(nodeMinima[offset], nodeMinima[offset + 1u], nodeMinima[offset + 2u]);
+  let maximum = vec3<f32>(nodeMaxima[offset], nodeMaxima[offset + 1u], nodeMaxima[offset + 2u]);
+  return intersectShadowBounds(origin, inverseDirection, parallelAxes, minimum, maximum, maximumDistance);
+}
+
+fn intersectShadowBlasBounds(origin: vec3<f32>, inverseDirection: vec3<f32>,
+    parallelAxes: vec3<bool>, nodeIndex: u32, maximumDistance: f32) -> f32 {
+  let node = blasNodes[nodeIndex];
+  return intersectShadowBounds(origin, inverseDirection, parallelAxes,
+    node.minimum.xyz, node.maximum.xyz, maximumDistance);
+}
+
 fn isOneSidedTriangle(primitive: RayPrimitive) -> bool {
   return primitive.properties.y <= 0.0 && primitive.materialFlags.z > 0.0 &&
     primitive.material.y <= 0.0;
@@ -611,7 +658,7 @@ fn intersectPrimitive(ray: Ray, primitiveIndex: u32, maximumDistance: f32) -> Ra
   var pendingBlasCount = 1u;
   pendingBlasNodes[0] = PendingRayNode(0u, rootBlasDistance);
   while (pendingBlasCount > 0u) {
-    if (SAMPLE_TRAVERSAL && traversalSampled) { traversalCounts.y++; }
+    if (SAMPLE_TRAVERSAL && traversalSampled) { bottomLevelVisits[traversalRayType]++; }
     pendingBlasCount--;
     let pendingBlasNode = pendingBlasNodes[pendingBlasCount];
     if (pendingBlasNode.entryDistance >= closestHit.distance) {
@@ -713,10 +760,12 @@ fn intersectsPrimitive(ray: Ray, primitiveIndex: u32, maximumDistance: f32) -> b
     return false;
   }
 
-  let inverseLocalDirection = makeInverseRayDirection(localDirection);
-  let rootBlasDistance = intersectBlasNodeBounds(
-    localRay,
+  let parallelAxes = abs(localDirection) < vec3<f32>(0.0000001);
+  let inverseLocalDirection = vec3<f32>(1.0) / select(localDirection, vec3<f32>(1.0), parallelAxes);
+  let rootBlasDistance = intersectShadowBlasBounds(
+    localOrigin,
     inverseLocalDirection,
+    parallelAxes,
     packedNodeStart,
     maximumDistance
   );
@@ -728,7 +777,7 @@ fn intersectsPrimitive(ray: Ray, primitiveIndex: u32, maximumDistance: f32) -> b
   var pendingBlasCount = 1u;
   pendingBlasNodes[0] = PendingRayNode(0u, rootBlasDistance);
   while (pendingBlasCount > 0u) {
-    if (SAMPLE_TRAVERSAL && traversalSampled) { traversalCounts.y++; }
+    if (SAMPLE_TRAVERSAL && traversalSampled) { bottomLevelVisits[traversalRayType]++; }
     pendingBlasCount--;
     let pendingBlasNode = pendingBlasNodes[pendingBlasCount];
     if (pendingBlasNode.entryDistance >= maximumDistance) {
@@ -753,15 +802,17 @@ fn intersectsPrimitive(ray: Ray, primitiveIndex: u32, maximumDistance: f32) -> b
 
     let leftNode = localNodeIndex * 2u + 1u;
     let rightNode = leftNode + 1u;
-    let leftBlasDistance = intersectBlasNodeBounds(
-      localRay,
+    let leftBlasDistance = intersectShadowBlasBounds(
+      localOrigin,
       inverseLocalDirection,
+      parallelAxes,
       packedNodeStart + leftNode,
       maximumDistance
     );
-    let rightBlasDistance = intersectBlasNodeBounds(
-      localRay,
+    let rightBlasDistance = intersectShadowBlasBounds(
+      localOrigin,
       inverseLocalDirection,
+      parallelAxes,
       packedNodeStart + rightNode,
       maximumDistance
     );
@@ -800,7 +851,7 @@ fn intersectScene(ray: Ray, maximumDistance: f32) -> RayHit {
   pendingNodes[0] = PendingRayNode(0u, rootDistance);
 
   while (pendingCount > 0u) {
-    if (SAMPLE_TRAVERSAL && traversalSampled) { traversalCounts.x++; }
+    if (SAMPLE_TRAVERSAL && traversalSampled) { topLevelVisits[traversalRayType]++; }
     pendingCount--;
     let pendingNode = pendingNodes[pendingCount];
     if (pendingNode.entryDistance >= closestHit.distance) {
@@ -843,13 +894,14 @@ fn intersectScene(ray: Ray, maximumDistance: f32) -> RayHit {
 }
 
 fn intersectsScene(ray: Ray, maximumDistance: f32) -> bool {
-  if (SAMPLE_TRAVERSAL && traversalSampled) { rayCounts.z++; }
+  countTraversalRay(SHADOW_RAY);
   if (uniforms.dimensions.z == 0u || maximumDistance <= RAY_EPSILON) {
     return false;
   }
 
-  let inverseDirection = makeInverseRayDirection(ray.direction);
-  let rootDistance = intersectNodeBounds(ray, inverseDirection, 0u, maximumDistance);
+  let parallelAxes = abs(ray.direction) < vec3<f32>(0.0000001);
+  let inverseDirection = vec3<f32>(1.0) / select(ray.direction, vec3<f32>(1.0), parallelAxes);
+  let rootDistance = intersectShadowNodeBounds(ray.origin, inverseDirection, parallelAxes, 0u, maximumDistance);
   if (rootDistance >= maximumDistance) {
     return false;
   }
@@ -859,7 +911,7 @@ fn intersectsScene(ray: Ray, maximumDistance: f32) -> bool {
   pendingNodes[0] = PendingRayNode(0u, rootDistance);
 
   while (pendingCount > 0u) {
-    if (SAMPLE_TRAVERSAL && traversalSampled) { traversalCounts.x++; }
+    if (SAMPLE_TRAVERSAL && traversalSampled) { topLevelVisits[traversalRayType]++; }
     pendingCount--;
     let pendingNode = pendingNodes[pendingCount];
     if (pendingNode.entryDistance >= maximumDistance) {
@@ -879,8 +931,8 @@ fn intersectsScene(ray: Ray, maximumDistance: f32) -> bool {
 
     let leftNode = nodeIndex * 2u + 1u;
     let rightNode = leftNode + 1u;
-    let leftDistance = intersectNodeBounds(ray, inverseDirection, leftNode, maximumDistance);
-    let rightDistance = intersectNodeBounds(ray, inverseDirection, rightNode, maximumDistance);
+    let leftDistance = intersectShadowNodeBounds(ray.origin, inverseDirection, parallelAxes, leftNode, maximumDistance);
+    let rightDistance = intersectShadowNodeBounds(ray.origin, inverseDirection, parallelAxes, rightNode, maximumDistance);
     let leftFirst = leftDistance <= rightDistance;
     let nearerNode = select(rightNode, leftNode, leftFirst);
     let fartherNode = select(leftNode, rightNode, leftFirst);
@@ -1268,6 +1320,7 @@ fn findInitialShadowMedium(origin: vec3<f32>) -> u32 {
   while (pendingCount > 0u) {
     pendingCount--;
     let node = pendingNodes[pendingCount];
+    if (SAMPLE_TRAVERSAL && traversalSampled) { topLevelVisits[SHADOW_RAY]++; }
     if (node < uniforms.acceleration.x) {
       let left = node * 2u + 1u;
       for (var child = left; child <= left + 1u; child++) {
@@ -1311,7 +1364,7 @@ fn getAnalyticShadowTransmission(ray: Ray, maximumDistance: f32) -> vec3<f32> {
   var mediumStart = 0.0;
   for (var interfaceIndex = 0u; interfaceIndex <= 8u; interfaceIndex++) {
     let remaining = maximumDistance - traveled;
-    if (SAMPLE_TRAVERSAL && traversalSampled) { rayCounts.z++; }
+    countTraversalRay(SHADOW_RAY);
     let blocker = intersectScene(segment, remaining);
     if (blocker.distance >= remaining) {
       if (medium == 0xffffffffu) { return transmission; }
@@ -2481,7 +2534,7 @@ fn evaluatePBRTransport(primaryRay: Ray, primaryHit: RayHit, pixel: vec2<u32>, s
     }
     ray = makeSurfaceRay(ray, receiverDistance,
       position + normal * select(-0.002, 0.002, dot(normal, sample.direction) >= 0.0), sample.direction);
-    if (SAMPLE_TRAVERSAL && traversalSampled) { rayCounts.w++; }
+    countTraversalRay(CONTINUATION_RAY);
     hit = intersectScene(ray, RAY_INFINITY);
     if (hit.distance >= RAY_INFINITY) {
       // A camera backdrop remains visible through dielectric paths without
@@ -2582,7 +2635,7 @@ fn evaluateDiffuseTransport(primaryRay: Ray, primaryHit: RayHit, pixel: vec2<u32
     let surfaceNormal = getFaceNormal(hit, ray);
     if (dot(surfaceNormal, direction) <= 0.0) { break; }
     ray = makeSurfaceRay(ray, receiverDistance, position + surfaceNormal * 0.002, normalize(direction));
-    if (SAMPLE_TRAVERSAL && traversalSampled) { rayCounts.w++; }
+    countTraversalRay(CONTINUATION_RAY);
     hit = intersectScene(ray, RAY_INFINITY);
     if (hit.distance >= RAY_INFINITY) {
       if (ENVIRONMENT_LIGHTING_ENABLED) {
@@ -2644,7 +2697,7 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
   var guideRay: Ray;
   var guideHit: RayHit;
   if (guideMode == 1u) {
-    if (SAMPLE_TRAVERSAL && traversalSampled) { rayCounts.y++; }
+    countTraversalRay(GUIDE_RAY);
     guideRay = makeGuideCameraRay(pixel);
     guideHit = intersectScene(guideRay, RAY_INFINITY);
   }
@@ -2654,7 +2707,7 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
   for (var sampleIndex = 0u; sampleIndex < sampleCount; sampleIndex++) {
     let sampleOffset = makeRadianceSampleOffset(pixel, sampleIndex);
     let ray = makeCameraRay(pixel, sampleIndex);
-    if (SAMPLE_TRAVERSAL && traversalSampled) { rayCounts.x++; }
+    countTraversalRay(PRIMARY_RAY);
     var hit = intersectScene(ray, RAY_INFINITY);
     if (guideMode == 3u) {
       // The one-sample preview uses the same surface for radiance and reprojection.
@@ -2783,7 +2836,10 @@ fn intersectScene(`
     );
 }
 
-/** Adds one pair of counter texels per 8×8 dispatch tile, without a storage buffer binding. */
+/** Counter texels per sampled 8×8 dispatch tile. */
+export const RAY_TRAVERSAL_TEXELS_PER_TILE = 5;
+
+/** Records one tile's per-ray counters without a storage buffer binding. */
 export function getSampledRayTraversalShader(source: string): string {
   return source
     .replace('/* SAMPLE_TRAVERSAL */ false', 'true')
@@ -2794,20 +2850,24 @@ export function getSampledRayTraversalShader(source: string): string {
     .replace(
       '/* TRAVERSAL_SAMPLE */',
       `traversalSampled = all(invocation.xy % 8u == vec2<u32>(0u));
-  let counterPixel = vec2<i32>(invocation.xy / 8u) * vec2<i32>(2, 1);`
+  let counterPixel = vec2<i32>(invocation.xy / 8u) * vec2<i32>(${RAY_TRAVERSAL_TEXELS_PER_TILE}, 1);`
     )
     .replace(
       '/* TRAVERSAL_EMPTY */',
       `if (traversalSampled) {
-      textureStore(traversalOutput, counterPixel, vec4<u32>(0u));
-      textureStore(traversalOutput, counterPixel + vec2<i32>(1, 0), vec4<u32>(0u));
+      for (var texel = 0; texel < ${RAY_TRAVERSAL_TEXELS_PER_TILE}; texel++) {
+        textureStore(traversalOutput, counterPixel + vec2<i32>(texel, 0), vec4<u32>(0u));
+      }
     }`
     )
     .replace(
       '/* TRAVERSAL_STORE */',
       `if (traversalSampled) {
     textureStore(traversalOutput, counterPixel, rayCounts);
-    textureStore(traversalOutput, counterPixel + vec2<i32>(1, 0), vec4<u32>(traversalCounts, 1u));
+    textureStore(traversalOutput, counterPixel + vec2<i32>(1, 0), topLevelVisits);
+    textureStore(traversalOutput, counterPixel + vec2<i32>(2, 0), bottomLevelVisits);
+    textureStore(traversalOutput, counterPixel + vec2<i32>(3, 0), triangleTests);
+    textureStore(traversalOutput, counterPixel + vec2<i32>(4, 0), vec4<u32>(1u, 0u, 0u, 0u));
   }`
     );
 }

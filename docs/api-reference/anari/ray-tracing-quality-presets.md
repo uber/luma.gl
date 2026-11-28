@@ -417,7 +417,9 @@ The capture reports raw counts from the final encoded frame. Each 8×8 dispatch
 tile samples its top-left lane when that lane maps to a valid pixel. The report
 includes sampled pixels, primary and guide rays, shadow queries, continuation
 rays, TLAS and BLAS nodes visited by the nearest-hit and any-hit walkers, and
-triangle intersection tests. Counts describe the selected lanes and active
+triangle intersection tests. The `byRayType` breakdown attributes these counts to
+primary, guide, shadow, and continuation rays. Shadow work includes the
+point query used to initialize transmissive shadow media. Counts describe the selected lanes and active
 interleave phase. Spatial correlation can bias them, so use matched scenes,
 resolutions, and phase settings when comparing results.
 
