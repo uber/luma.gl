@@ -144,7 +144,10 @@ export function makeFourBar({
       childAnchor: second.position,
       axis: [0, 1, 0],
       mass: linkBodies[index].mass!,
-      inertia: getBodyInertia(linkBodies[index].mass!, linkBodies[index].shape ?? armShape)
+      inertia: getBodyInertia(
+        linkBodies[index].mass!,
+        index === 1 ? {type: 'box', halfExtents: PLATFORM_SIZE} : armShape
+      )
     })
   );
   const closure = resolved[3];

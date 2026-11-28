@@ -39,10 +39,20 @@ export type GPUArticulationLink = {
   speed?: number;
 };
 
+/** Attachment frame at one end of a planar hinge closure. */
+type GPUArticulationLoopEndpoint = {
+  /** ID of the articulation link that owns this endpoint. */
+  link: string;
+  /** Anchor relative to the link's center of mass, in link-local meters. */
+  anchor: Vector;
+};
+
 /** One planar hinge closure between two links. All moving axes must preserve the plane. */
 export type GPUArticulationLoop = {
-  first: {link: string; anchor: Vector};
-  second: {link: string; anchor: Vector};
+  /** First attachment of the closing hinge. */
+  first: GPUArticulationLoopEndpoint;
+  /** Second attachment of the closing hinge. */
+  second: GPUArticulationLoopEndpoint;
   /** World-space unit normal of the plane of motion. */
   normal: Vector;
 };
