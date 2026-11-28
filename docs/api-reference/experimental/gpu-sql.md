@@ -130,7 +130,10 @@ the branch. Numeric column branches must have the same scalar format. An omitted
   aggregate calls, including calls omitted from SELECT. ORDER BY can refer to an output name,
   position, or aggregate call. LIMIT and OFFSET apply after HAVING.
   Read the filtered or paged row using `rowIndices` and `selectedCounts`.
-  Numeric aggregate expressions such as `SUM(fare * 2) AS total` require an explicit output alias.
+  Numeric aggregate inputs such as `SUM(fare * 2) AS total` require an explicit output alias.
+  SELECT can also compute expressions over reductions and group keys. For example,
+  `MAX(fare) - MIN(fare) AS spread` evaluates after the reductions. Computed aggregate
+  outputs require an alias, which HAVING and ORDER BY can reference.
 
 
   Refer to a selected key by source name, a matching expression, a one-based SELECT position, or an unqualified alias that does not shadow a source column.
