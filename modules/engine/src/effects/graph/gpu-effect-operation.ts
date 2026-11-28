@@ -322,6 +322,64 @@ export function addGraphTAA<Frame extends TemporalFrame>(
   }
 }
 
+/** Declarative frame inputs for a single occurrence in the command graph. */
+type GraphEffectFrameBindings<Frame> = {
+  /** Retained texture roles keyed by logical history resource name. */
+  history?: Readonly<Record<string, TemporalGraphHistory>>;
+  /** Frame field to read for each shader module uniform. */
+  frameUniforms?: Readonly<Record<string, Readonly<Record<string, Extract<keyof Frame, string>>>>>;
+  /** Uniform overrides applied only on a history reset. */
+  resetUniforms?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
+};
+
+/** A fullscreen effect chain with logical views and optional temporal bindings. */
+export type GraphEffectsProps<Frame, Options extends readonly unknown[]> = {
+  /** Scope for generated graph nodes. */
+  id: string;
+  /** Source color view. */
+  input: GraphTextureView<TextureFormatColor>;
+  /** Destination color view. */
+  output: GraphTextureView<TextureFormatColor>;
+  /** Shared sampled texture bindings keyed by shader binding name. */
+  bindings?: Readonly<Record<string, GraphTextureView>>;
+  /** Typed effect entries with optional per-occurrence history and frame mappings. */
+  effects: GPUEffectEntries<Options, GraphTextureView> & {
+    readonly [Index in keyof Options]: GraphEffectFrameBindings<Frame>;
+  };
+};
+
+/** Effect command-node contributor for a WebGPU command graph. */
+export class GPUCommandEffectOperation<
+  Frame = void,
+  Options extends readonly unknown[] = readonly unknown[]
+> {
+  /** Declarative chain and its graph resource bindings. */
+  constructor(readonly props: GraphEffectsProps<Frame, Options>) {}
+
+  /** Lowers the chain into ordinary render and compute command nodes. */
+  getCommandNodes(
+    graph: GPUCommandGraph<Frame>
+  ): readonly (GPURenderCommandNode<Frame> | GPUCommandGraphComputeNode<Frame>)[] {
+    const {props} = this;
+    assert(graph.device.type === 'webgpu');
+    const effects = planEffectOccurrences<Options, GraphTextureView>(props.effects).map(
+      (effect, index) => ({
+        ...effect,
+        temporal: props.effects[index]
+      })
+    );
+    return buildEffectNodes<GraphTextureView, Frame>(graph, {
+      id: graph.getUniqueResourceId(props.id),
+      source: props.input,
+      output: props.output,
+      resolveTexture: view => view,
+      bindings: props.bindings ?? {},
+      effects,
+      allowCompute: true
+    });
+  }
+}
+
 /** Creates the same concrete render commands for either graph entry point. */
 function buildEffectNodes<TextureBinding, Frame = void>(
   graph: GPURenderOperationResources<Frame>,
@@ -331,7 +389,9 @@ function buildEffectNodes<TextureBinding, Frame = void>(
     output: GraphTextureView<TextureFormatColor>;
     resolveTexture: (value: TextureBinding, bindingName: string) => GraphTextureView;
     bindings: Readonly<Record<string, TextureBinding>>;
-    effects: readonly PlannedEffectOccurrence<TextureBinding>[];
+    effects: readonly (PlannedEffectOccurrence<TextureBinding> & {
+      temporal?: GraphEffectFrameBindings<Frame>;
+    })[];
     uniforms?: Readonly<Record<string, Record<string, unknown>>>;
     flipY?: boolean;
     allowCompute?: boolean;
@@ -355,10 +415,11 @@ function buildEffectNodes<TextureBinding, Frame = void>(
       ])
     );
   const sharedBindings = resolveBindings(props.bindings);
-  const plans = props.effects.map(({definition: effect, bindings, uniforms}) => ({
+  const plans = props.effects.map(({definition: effect, bindings, uniforms, temporal}) => ({
     effect,
     bindings: {...sharedBindings, ...resolveBindings(bindings)},
     uniforms,
+    temporal,
     ...planFullscreenPasses(graph.device, effect, {
       allowCompute: props.allowCompute === true,
       colorFormat
@@ -386,17 +447,27 @@ function buildEffectNodes<TextureBinding, Frame = void>(
 
   for (const [
     planIndex,
-    {effect, bindings: effectBindings, uniforms, compute, passes}
+    {effect, bindings: effectBindings, uniforms, temporal, compute, passes}
   ] of plans.entries()) {
     const targets: Record<string, Target> = Object.create(null);
     const written = new Set<GraphTextureView>();
+    const historyRoles = temporal?.history ?? props.history;
     for (const [name, spec] of Object.entries(effect.renderTargets ?? {})) {
       if (name === 'original' || name === 'previous') {
         throw new Error(effect.name + ': reserved target ' + name);
       }
       if (spec.lifetime === 'history') {
-        const history = props.history?.[name];
+        const history = historyRoles?.[name];
         if (!history) throw new Error(effect.name + ': missing history roles for ' + name);
+        for (const view of [history.previous, history.current]) {
+          assert(
+            view.width === targetSize(output.view.width, spec.scale?.[0]) &&
+              view.height === targetSize(output.view.height, spec.scale?.[1]) &&
+              view.format === (spec.format ?? colorFormat) &&
+              view.dimension === '2d' &&
+              view.texture.samples === 1
+          );
+        }
         targets[name] = {view: history.current, sampler: spec.sampler};
       } else if (spec.aliasFor) {
         const target = targets[spec.aliasFor];
@@ -419,7 +490,7 @@ function buildEffectNodes<TextureBinding, Frame = void>(
       if (name === 'previous') return previous;
       const target = targets[name];
       if (target && !written.has(target.view)) {
-        const history = props.history?.[name];
+        const history = historyRoles?.[name];
         if (history) return {view: history.previous, sampler: target.sampler};
       }
       if (!target || !written.has(target.view)) {
@@ -504,7 +575,7 @@ function buildEffectNodes<TextureBinding, Frame = void>(
             : createTarget('previous')
           : targets[name];
       if (!destination) throw new Error(effect.name + ': unknown output ' + name);
-      emitRender(pass, bindings, destination, flipY, uniforms?.[pass.shaderPass.name]);
+      emitRender(pass, bindings, destination, flipY, uniforms?.[pass.shaderPass.name], temporal);
       written.add(destination.view);
       if (name === 'previous') previous = destination;
     }
@@ -539,7 +610,8 @@ function buildEffectNodes<TextureBinding, Frame = void>(
     bindings: Record<string, Target>,
     destination: Target,
     flip: boolean,
-    uniforms?: Readonly<Record<string, unknown>>
+    uniforms?: Readonly<Record<string, unknown>>,
+    temporal?: GraphEffectFrameBindings<Frame>
   ) {
     const inputs = new GPURenderInputs({
       textures: Object.fromEntries(
@@ -558,8 +630,34 @@ function buildEffectNodes<TextureBinding, Frame = void>(
             .filter(([, target]) => target.sampler)
             .map(([name, target]) => [name, device.createSampler(target.sampler!)])
         );
+        const moduleName = pass.shaderPass.name;
+        const frameMappings = temporal?.frameUniforms?.[moduleName];
+        const resetOverrides = temporal?.resetUniforms?.[moduleName];
+        // Shader uniforms persist across encodings, so restore overridden defaults after reset.
+        const resetDefaults = resetOverrides
+          ? Object.fromEntries(
+              Object.keys(resetOverrides).map(name => {
+                const property = pass.shaderPass.propTypes?.[name];
+                return [
+                  name,
+                  pass.shaderPass.defaultUniforms?.[name] ??
+                    (property && 'value' in property ? property.value : undefined)
+                ];
+              })
+            )
+          : undefined;
         return {
           prepare: encoding => {
+            const frame = encoding.parameters;
+            const frameUniforms = frameMappings
+              ? Object.fromEntries(
+                  Object.entries(frameMappings).map(([uniform, field]) => [
+                    uniform,
+                    frame[field as keyof Frame]
+                  ])
+                )
+              : undefined;
+            const reset = (frame as {resetHistory?: boolean} | undefined)?.resetHistory;
             const textures = inputs.resolveBindings(
               executable.model.pipeline.shaderLayout,
               encoding
@@ -576,10 +674,13 @@ function buildEffectNodes<TextureBinding, Frame = void>(
               bindings: {...textures, ...resolvedSamplers},
               textureScale: calculateTextureScale(sourceView, destination.view),
               uniforms: {
+                ...resetDefaults,
                 ...pass.uniforms,
                 ...props.uniforms?.[pass.shaderPass.name],
                 ...uniforms,
-                ...props.getFrameUniforms?.(encoding.parameters)[pass.shaderPass.name]
+                ...props.getFrameUniforms?.(frame)?.[moduleName],
+                ...frameUniforms,
+                ...(reset ? resetOverrides : undefined)
               }
             });
           },
