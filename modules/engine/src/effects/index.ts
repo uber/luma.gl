@@ -274,6 +274,11 @@ export {
   type LutColorGradingProps
 } from './passes/postprocessing/image-adjust-filters/lut-color-grading';
 export {
+  packColorLut,
+  type PackColorLutOptions,
+  type PackedColorLut
+} from './passes/postprocessing/image-adjust-filters/pack-color-lut';
+export {
   sharpenEffect,
   type SharpenProps
 } from './passes/postprocessing/image-adjust-filters/sharpen';
