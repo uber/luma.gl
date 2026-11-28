@@ -67,8 +67,9 @@ key uses the queue ref, keeping independent merge groups separate from PR runs.
 Queue runs include the three general browser shards, compute tests, Node tests, package
 builds, GPU presentation, lint, examples, and the website build. The physics browser shard
 runs on PRs and master pushes but is excluded from the queue. The separate physics
-reference and endurance workflows retain their existing triggers. Queue coverage is not
-published to Coveralls because it omits physics.
+reference and endurance workflows retain their existing triggers. Queue runs execute the
+scheduled browser and Node tests without generating or uploading coverage. PRs and
+master pushes generate and publish coverage.
 
 After merging the workflow preparation, a repository administrator can enable the queue
 for `master` in Settings → Branches (the existing protection rule), or in a branch ruleset:

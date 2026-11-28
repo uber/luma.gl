@@ -201,20 +201,28 @@ jobs:
           df -h .
           du -sh . "${HOME}/.yarn" "${HOME}/Library/Caches/ms-playwright" "${RUNNER_TEMP}" 2>/dev/null || true
 
+      - name: Run merge-queue headless tests
+        if: github.event_name == 'merge_group'
+        env:
+          DEBUG: pw:browser
+        run: yarn test-headless --shard=${{ matrix.shard }} --no-coverage
+
       - name: Run headless tests and generate coverage
+        if: github.event_name != 'merge_group'
         env:
           # Include browser process failures alongside WebGPU test assertions.
           DEBUG: pw:browser
         run: |
           yarn test-coverage --shard=${{ matrix.shard }} --coverage.reporter=lcovonly
 
-      - name: Report disk usage after coverage
+      - name: Report disk usage after browser tests
         if: always()
         run: |
           df -h .
           du -sh . coverage "${HOME}/.yarn" "${HOME}/.cache/ms-playwright" "${RUNNER_TEMP}" 2>/dev/null || true
 
       - name: Sanitize lcov for Coveralls
+        if: github.event_name != 'merge_group'
         run: |
           node - <<'NODE'
           const fs = require('fs');
@@ -247,6 +255,7 @@ jobs:
           NODE
 
       - name: Upload browser coverage artifact
+        if: github.event_name != 'merge_group'
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: browser-coverage-lcov-${{ matrix.group }}-${{ strategy.job-index }}
@@ -286,15 +295,17 @@ jobs:
       - name: Install dependencies
         run: yarn install --immutable
 
-      - name: Run Node tests outside the focused coverage pass
+      - name: Run Node tests
         env:
-          LUMA_TEST_NODE_SKIP_COVERED: 'true'
+          LUMA_TEST_NODE_SKIP_COVERED: ${{ github.event_name != 'merge_group' }}
         run: yarn test-node
 
       - name: Collect focused Node coverage
+        if: github.event_name != 'merge_group'
         run: yarn test-node-coverage
 
       - name: Upload Node coverage artifact
+        if: github.event_name != 'merge_group'
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: node-coverage-lcov
@@ -310,25 +321,25 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Checkout code for coverage reporting
-        if: ${{ needs.browser_coverage.result == 'success' && needs.node_coverage.result == 'success' }}
+        if: ${{ github.event_name != 'merge_group' && needs.browser_coverage.result == 'success' && needs.node_coverage.result == 'success' }}
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
 
       - name: Download browser coverage artifacts
-        if: ${{ needs.browser_coverage.result == 'success' && needs.node_coverage.result == 'success' }}
+        if: ${{ github.event_name != 'merge_group' && needs.browser_coverage.result == 'success' && needs.node_coverage.result == 'success' }}
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
         with:
           pattern: browser-coverage-lcov-*
           path: coverage/shards
 
       - name: Download Node coverage artifact
-        if: ${{ needs.browser_coverage.result == 'success' && needs.node_coverage.result == 'success' }}
+        if: ${{ github.event_name != 'merge_group' && needs.browser_coverage.result == 'success' && needs.node_coverage.result == 'success' }}
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
         with:
           name: node-coverage-lcov
           path: coverage/shards/node-coverage-lcov
 
       - name: Merge browser and Node coverage reports
-        if: ${{ needs.browser_coverage.result == 'success' && needs.node_coverage.result == 'success' }}
+        if: ${{ github.event_name != 'merge_group' && needs.browser_coverage.result == 'success' && needs.node_coverage.result == 'success' }}
         run: |
           node ./test/utils/merge-lcov.mjs \
             --output coverage/lcov.info \
@@ -336,7 +347,6 @@ jobs:
             coverage/shards/node-coverage-lcov/lcov.info
 
       - name: Upload combined coverage to Coveralls
-        # Queue runs intentionally omit physics; do not publish partial coverage.
         if: ${{ github.event_name != 'merge_group' && needs.browser_coverage.result == 'success' && needs.node_coverage.result == 'success' }}
         uses: coverallsapp/github-action@648a8eb78e6d50909eff900e4ec85cab4524a45b # v2.3.6
         with:
@@ -362,11 +372,11 @@ jobs:
             exit 1
           fi
           if [ "$BROWSER_COVERAGE_RESULT" != "success" ]; then
-            echo "::error::Browser coverage shards finished with status: $BROWSER_COVERAGE_RESULT"
+            echo "::error::Browser shards finished with status: $BROWSER_COVERAGE_RESULT"
             exit 1
           fi
           if [ "$NODE_COVERAGE_RESULT" != "success" ]; then
-            echo "::error::Node coverage job finished with status: $NODE_COVERAGE_RESULT"
+            echo "::error::Node checks finished with status: $NODE_COVERAGE_RESULT"
             exit 1
           fi
 
