@@ -126,7 +126,51 @@ The alias follows the selected left fields and inherits the right column's packe
 
 The six GPU-resident index statistic words are, in order, unique entries, duplicate keys, index overflow, invalid keys, total probe count, and maximum probe count. For UInt32-to-UInt32 joins, a valid key equal to `0xffffffff` is reserved. Null right keys and Float32 NaNs are ignored. Int32 -1 uses a separate slot and contributes to the same unique-entry and duplicate counters. Duplicate right keys, reserved valid keys, or incomplete hash-index construction set `contractViolation` and suppress all published rows in every join mode instead of returning ambiguous results or treating an incomplete index as missing matches. Dictionary-encoded keys must have identical labels and ordering on both sides.
 
-Many-to-many joins, right/full outer joins, multi-key joins, string-key hashing, and CPU-side result materialization remain intentionally unsupported.
+## Bounded joins with repeated or composite keys[​](#bounded-joins-with-repeated-or-composite-keys "Direct link to Bounded joins with repeated or composite keys")
+
+Use `joinPairs` when either side can repeat a key or matching requires multiple fields. Specify a global capacity for the GPU-resident output. The graph emits pairs in left batch and row order, then in right batch and row order within each left row.
+
+```
+const result = customers.joinPairs(
+
+  activity,
+
+  {
+
+    keys: [
+
+      {left: 'regionId', right: 'regionId'},
+
+      {left: 'customerId', right: 'customerId'}
+
+    ],
+
+    type: 'left',
+
+    capacity: 65536
+
+  },
+
+  new GPUCommandGraph(device)
+
+);
+
+
+
+const encoder = device.createCommandEncoder();
+
+result.encode(encoder);
+
+device.submit(encoder.finish());
+```
+
+Use the compiled `CompiledGPUDataFrameJoinPairs` result to consume the prefix of `leftRowIndices` and `rightRowIndices` identified by the published count. `counts` contains the required count, the published count, and an overflow flag. A capacity of zero counts pairs without publishing rows. `rightValidity` distinguishes unmatched left rows and existence-join results from valid right IDs. Inner and left joins emit every matching pair. Semi and anti joins emit at most one row per left row.
+
+Keys support one to four packed 32-bit scalar comparisons. Float32 treats signed zero as equal. Null and NaN key components never match. Mixed signed and unsigned integers compare within their common numeric range. Dictionary keys require identical labels and ordering.
+
+The GPU counts candidates in bounded right-side tiles and scans counts before writing pairs. Working storage grows with source rows and the explicit output capacity, without a materialized Cartesian product. Comparison work can still grow as the product of input row counts. The worst-case pair count must fit Uint32. The compiled result keeps source buffers alive until `destroy()` and publishes source IDs for downstream gathers.
+
+GPU SQL uses the unique-right join path. Right and full outer joins and raw string-key hashing remain outside the current native join surface.
 
 ## Share GPU outputs with rendering and GPUCrossfilter[​](#share-gpu-outputs-with-rendering-and-gpucrossfilter "Direct link to Share GPU outputs with rendering and GPUCrossfilter")
 
