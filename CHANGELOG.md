@@ -2,6 +2,16 @@
 
 ## v10.0
 
+### v10.0.0-rc.2
+
+- Upgrade to math.gl 5.0.5 and loaders.gl 5.0.3. Use Arrow SQL aggregates to verify GPU filter results in the GPU Data Analysis example.
+- Expand GPU SQL with math functions, source-order pagination, and filtering and paging after aggregation. Extend GPU data evaluation to segmented data and reject unaligned GPU table storage offsets.
+- Add GPU mesh tangent generation, vertex degree and weak-component labeling over caller-owned CSR, and compact GPU H3 boundary rings that support pentagons and face crossings.
+- Compose GPU command producers through named ports, capture GPU buffers, and support temporal antialiasing and upscaling in WebGPU command graphs. Add baked GPU scenegraph animation.
+- Improve ANARI ray tracing with a surface-area top-level BVH, reuse of primary hits, independent diffuse and specular histories, and tiled PNG and HDR export.
+- Expand GPU articulated dynamics with load-bearing contacts and improve spherical advection with batched RK45 and persistent survivor queues.
+- Add the WebGPU compatibility-max limit profile and rename max to core-max. Fix parsing of inline shader uniform declarations.
+
 ### v10.0.0-rc.1
 
 - Upgrade to math.gl 5.0.4 and loaders.gl 5.0.1 and adopt the updated loader entry points.
