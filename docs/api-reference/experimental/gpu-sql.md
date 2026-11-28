@@ -81,7 +81,9 @@ floating-point precision and very small results may round to zero.
 
 `TRY(expression[, fallback])` can recover checked row errors from `POWER` and domain-checked
 unary math such as `SQRT` and `LN`. Genuine nulls remain null. An omitted fallback yields null.
-The fallback must use the same scalar format. GPU execution evaluates both expressions and
+The fallback must use the same scalar format. Boolean TRY expressions are supported in predicates.
+As in Arrow SQL, COALESCE and null tests do not catch checked math errors inside TRY.
+GPU execution evaluates both expressions and
 chooses the fallback only for tracked errors. General arithmetic and cast errors are outside
 this support.
 

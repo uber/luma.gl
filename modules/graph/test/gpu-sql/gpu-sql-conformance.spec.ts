@@ -453,6 +453,31 @@ test('TRY propagates nested math errors only from selected CASE branches', async
   expect(Array.from(result.getChild('result') ?? [])).toEqual([5, 9, null, 3]);
 });
 
+test('Boolean TRY can recover a predicate or preserve an unknown result', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const input = makeSamples([1, 2, 3, 4], [-1, null, 0, 4]);
+  const sql = 'SELECT id FROM samples WHERE TRY(SQRT(score) > 0, TRUE)';
+  const reference = queryArrowSQL(sql, new Map([['samples', input]]), {functions: [SQRT]});
+  const result = await executeGPUQuery(device, input, sql);
+  expect(Array.from(reference.getChild('id') ?? [])).toEqual([1, 4]);
+  expect(Array.from(result.getChild('id') ?? [])).toEqual([1, 4]);
+});
+
+test.each([
+  'COALESCE(SQRT(score), 1)',
+  'CASE WHEN SQRT(score) IS NULL THEN 1 ELSE 2 END'
+])('TRY distinguishes checked errors from null handling in %s', async expression => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const input = makeSamples([1, 2], [-1, null]);
+  const sql = `SELECT TRY(${expression}, 9) AS result FROM samples`;
+  const reference = queryArrowSQL(sql, new Map([['samples', input]]), {functions: [SQRT]});
+  const result = await executeGPUQuery(device, input, sql);
+  expect(Array.from(reference.getChild('result') ?? [])).toEqual([9, 1]);
+  expect(Array.from(result.getChild('result') ?? [])).toEqual([9, 1]);
+});
+
 test('binds quoted dotted columns separately from table-qualified columns', async () => {
   const device = await getWebGPUTestDevice();
   if (!device) return;

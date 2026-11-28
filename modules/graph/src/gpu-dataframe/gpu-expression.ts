@@ -625,6 +625,8 @@ export function isBooleanExpressionNode(node: GPUExpressionNode): boolean {
     case 'unary':
       return node.operator === 'not' || node.operator === 'is-valid' || node.operator === 'is-null';
     case 'binary':
+      if (node.operator === 'try')
+        return isBooleanExpressionNode(node.left) || isBooleanExpressionNode(node.right);
       return (
         node.operator === 'equal' ||
         node.operator === 'not-equal' ||

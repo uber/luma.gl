@@ -629,7 +629,7 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
       'float32';
     if (
       format === 'boolean' &&
-      (arithmetic || (operator !== 'equal' && operator !== 'not-equal'))
+      (arithmetic || (operator !== 'equal' && operator !== 'not-equal' && operator !== 'try'))
     ) {
       throw new Error('GPUDataFrame comparison requires numeric expressions');
     }
