@@ -745,3 +745,9 @@ export {GPUCommandOperation} from './gpu-command-operation';
 export type {GPUCommandOperationProps, GPUCommandOperationContext} from './gpu-command-operation';
 export {GPUBufferCapture} from './gpu-buffer-capture';
 export type {GPUBufferCaptureProps} from './gpu-buffer-capture';
+
+export {GPUIterationBatch} from './gpu-iteration-batch';
+export type {GPUIterationBatchProps, GPUIterationBatchResult} from './gpu-iteration-batch';
+
+export {setGPUComputeDispatchWorkgroups} from './gpu-command-dispatch-metadata';
+export type {GPUComputeDispatchWorkgroups} from './gpu-command-dispatch-metadata';
