@@ -102,3 +102,5 @@ The center decoder already supplies the hard pieces future operations need: spli
 ## Cell boundaries[​](#cell-boundaries "Direct link to Cell boundaries")
 
 `GPUH3CellBoundary` writes closed hexagon and pentagon paths into caller-owned GPU views, including intersection vertices at icosahedral face crossings. See the [shared resident boundary contract](https://luma.gl/next/docs/api-reference/experimental/gpu-dggs.md#resident-cell-boundaries) for slot capacity, counts, and coverage.
+
+For variable-length rings, see [compact H3 boundaries](https://luma.gl/next/docs/api-reference/experimental/gpu-dggs.md#compact-h3-boundaries).
