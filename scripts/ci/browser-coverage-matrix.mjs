@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {appendFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 
-// Include the native physics suites, their shared dependencies, fixtures, and the test harness.
+/** Directories containing native physics suites, dependencies, fixtures, and browser tools. */
 const PHYSICS_PATH_PREFIXES = [
   '.yarn/',
   'examples/experimental/gpu-rigid-body-world/',
@@ -22,6 +22,7 @@ const PHYSICS_PATH_PREFIXES = [
   'scripts/playwright/'
 ];
 
+/** Individual configuration and entry files that can change native physics coverage. */
 const PHYSICS_PATHS = new Set([
   '.github/workflows/test.yml',
   '.nvmrc',
