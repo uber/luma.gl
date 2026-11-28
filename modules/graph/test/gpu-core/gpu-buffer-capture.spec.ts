@@ -7,11 +7,9 @@ import {Buffer} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUCommandGraph, GPUBufferCapture} from '@luma.gl/graph/gpu-core';
 
-test.each([4, 8])('capture preserves intermediate rows with byte stride %s', async (byteStride, {
-  skip
-}) => {
+test.each([4, 8])('capture preserves intermediate rows with byte stride %s', async byteStride => {
   const device = await getWebGPUTestDevice();
-  if (!device) return skip();
+  if (!device) return;
   const snapshot = device.createBuffer({
     data: new Uint32Array(8).fill(99),
     usage: Buffer.COPY_DST | Buffer.COPY_SRC

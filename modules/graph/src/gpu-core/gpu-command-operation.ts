@@ -2,16 +2,27 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert} from '@luma.gl/core';
+import {assert, type TextureFormat} from '@luma.gl/core';
+import type {
+  GPUCommandGraph,
+  GraphVectorView,
+  GraphTextureHandle,
+  GraphTextureView
+} from './gpu-command-graph';
+import type {GPUGraphVectorFormat} from './gpu-graph-value';
+import type {GPUScalar} from './gpu-scalar';
 import type {GPUOperation} from './gpu-operation';
 import type {GPUOperationContract} from './gpu-operation-contract';
 import type {GPUOperationLoweringContext} from './gpu-graph-lowering';
 import type {GPUNode} from './gpu-command-node';
 
-export type GPUCommandOperationContext<Parameters = void> = Pick<
-  GPUOperationLoweringContext<Parameters>,
-  'graph' | 'resolveScalar' | 'resolveVector' | 'resolveTexture' | 'resolveTextureView'
->;
+export type GPUCommandOperationContext<Parameters = void> = {
+  graph: GPUCommandGraph<Parameters>;
+  resolveScalar<T extends 'float32' | 'uint32' | 'sint32'>(port: string): GPUScalar<T>;
+  resolveVector<T extends GPUGraphVectorFormat>(port: string): GraphVectorView<T>;
+  resolveTexture<Format extends TextureFormat>(port: string): GraphTextureHandle<Format>;
+  resolveTextureView<Format extends TextureFormat>(port: string): GraphTextureView<Format>;
+};
 
 export type GPUCommandOperationProps<Parameters = void> = {
   id: string;
@@ -52,16 +63,10 @@ export class GPUCommandOperation<Parameters = void> implements GPUOperation {
     context.graph.add(
       this.createNodes({
         graph: context.graph,
-        resolveScalar: port =>
-          context.resolveScalar(getValue(typeof port === 'string' ? port : port.id)),
-        resolveVector: port =>
-          context.resolveVector(getValue(typeof port === 'string' ? port : port.id)),
-        resolveTexture: port =>
-          context.resolveTexture(getValue(typeof port === 'string' ? port : port.id)),
-        resolveTextureView: port => {
-          assert(typeof port === 'string');
-          return context.resolveTextureView(getValue(port));
-        }
+        resolveScalar: port => context.resolveScalar(getValue(port)),
+        resolveVector: port => context.resolveVector(getValue(port)),
+        resolveTexture: port => context.resolveTexture(getValue(port)),
+        resolveTextureView: port => context.resolveTextureView(getValue(port))
       })
     );
   }

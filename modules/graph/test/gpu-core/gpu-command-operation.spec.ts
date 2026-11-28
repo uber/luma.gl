@@ -19,13 +19,25 @@ test('named command ports compose CPU inputs, GPU primitives, and CPU consumers 
       id: 'values',
       inputs: {length: 'length'},
       outputs: {values: gpuGraph.vector('uint32')},
-      execute: ({inputs}) => ({values: new Uint32Array(Number(inputs.length)).fill(2)})
+      execute: ({inputs}) => {
+        const length = Number(inputs.length);
+        const firstLength = Math.min(length, 2);
+        return {
+          values: {
+            chunks: [
+              {values: new Uint32Array(firstLength).fill(2)},
+              {values: new Uint32Array(0)},
+              {values: new Uint32Array(length - firstLength).fill(2)}
+            ]
+          }
+        };
+      }
     })
   );
   graph.add(
     new GPUCommandOperation({
       id: 'prefix',
-      ports: {input: 'values', output: 'prefixes'},
+      ports: {constructor: 'values', output: 'prefixes'},
       contract: {
         outputs: {prefixes: gpuGraph.vector('uint32')},
         values: [
@@ -36,7 +48,7 @@ test('named command ports compose CPU inputs, GPU primitives, and CPU consumers 
       createNodes: ({resolveVector}) =>
         new GPUScan({
           id: 'prefix-kernel',
-          input: resolveVector<'uint32'>('input'),
+          input: resolveVector<'uint32'>('constructor'),
           output: resolveVector<'uint32'>('output')
         })
     })
