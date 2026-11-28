@@ -18,7 +18,6 @@ import {Matrix4} from '@math.gl/core/matrix';
 import {afterEach, describe, expect, test, vi} from 'vitest';
 
 afterEach(() => vi.restoreAllMocks());
-import type {GLTFCrowdModelResources} from '../../../src/gltf/gltf/create-gltf-model';
 
 async function loadFixture(
   name: 'SimpleSkin.gltf' | 'AnimatedMorphCube.glb' = 'SimpleSkin.gltf'
@@ -40,8 +39,9 @@ function getModelNode(scenegraphs: GLTFScenegraphs, nodeIndex = 0): ModelNode {
   return (mesh as GroupNode).children.find((node): node is ModelNode => node instanceof ModelNode)!;
 }
 
-function getResources(modelNode: ModelNode): GLTFCrowdModelResources {
-  return modelNode.userData['gltfAnimatedCrowd'] as GLTFCrowdModelResources;
+function getResources(modelNode: ModelNode) {
+  expect(modelNode.gpuAnimation).toBeDefined();
+  return modelNode.gpuAnimation!;
 }
 
 function addTranslationClip(
@@ -222,8 +222,8 @@ describe('GPU pose playback for ordinary glTF scenes', () => {
     try {
       scenegraphs.animator.setTime(500);
       expect(resources.morphTargetCount).toBe(2);
-      expect(resources.morphWeights).toBeUndefined();
-      expect(resources.morphTargetData).toBeInstanceOf(Texture);
+      expect(modelNode.userData['morphWeightTransport']).toBeUndefined();
+      expect(resources.animationFrames).toBeInstanceOf(Texture);
       expect(Array.from(await vertexBuffer.readAsync())).toEqual(initialVertices);
       expect(scenegraphs.gltfNodeIndexToNodeMap.get(nodeIndex)!.userData['morphWeights']).toEqual(
         initialWeights
@@ -343,7 +343,7 @@ describe('GPU pose playback for ordinary glTF scenes', () => {
         mode: 'cpu',
         fallbackReason: 'byte-budget'
       });
-      expect(getModelNode(scenegraphs).userData['gltfAnimatedCrowd']).toBeUndefined();
+      expect(getModelNode(scenegraphs).gpuAnimation).toBeUndefined();
       scenegraphs.animator.setTime(500);
       expect(updateSkins).toHaveBeenCalledOnce();
       expect(scenegraphs.animator.getAnimations()[0].clip.tracks.length).toBeGreaterThan(0);

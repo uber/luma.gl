@@ -21,11 +21,8 @@ import {
   type MorphTargetAttributes
 } from '@luma.gl/engine';
 import {pbrMaterial, SKIN_MAX_JOINTS} from '@luma.gl/shaders';
-import {
-  createGLTFMaterial,
-  createGLTFModel,
-  type GLTFCrowdModelConfiguration
-} from '../gltf/create-gltf-model';
+import {createGLTFMaterial, createGLTFModel} from '../gltf/create-gltf-model';
+import type {ScenegraphGPUAnimationModelOptions} from '../../animation/scenegraph-gpu-animation-layout';
 import {type GLTFGPUInstancing, getGLTFNodeInstancing} from '../gltf/gltf-instancing';
 import {
   type GLTFNodeLightmapExtension,
@@ -56,6 +53,8 @@ export type ParseGLTFOptions = {
   storageSkinPalettes?: boolean;
   /** Additional model props applied to each generated primitive model. */
   modelOptions?: Partial<ModelProps>;
+  /** @internal Resolved atlas layout for ordinary scenegraph playback. */
+  scenegraphGPUAnimation?: ScenegraphGPUAnimationModelOptions | null;
   /** Enables shader-level PBR debug output. */
   pbrDebug?: boolean;
   /**
@@ -91,6 +90,7 @@ const defaultOptions: Required<ParseGLTFOptions> = {
   publishedTransforms: null,
   storageSkinPalettes: false,
   modelOptions: {},
+  scenegraphGPUAnimation: null,
   pbrDebug: false,
   imageBasedLightingEnvironment: undefined!,
   lights: true,
@@ -169,11 +169,6 @@ export function parseGLTF(
   const gltfNodeIdToNodeMap = new Map<string, GroupNode>();
   // Step 1/2: Generate a GroupNode for each gltf node. (1:1 mapping).
   const assignedMorphMeshes = new Set<string>();
-  const sceneAnimation = (
-    combinedOptions.modelOptions.userData?.['gltfAnimatedCrowd'] as
-      | GLTFCrowdModelConfiguration
-      | undefined
-  )?.sceneAnimation;
   const assignedMeshes = new Set<string>();
   const independentlySkinnedMeshes = new Set<string>();
   gltf.nodes.forEach((gltfNode, idx) => {
@@ -239,7 +234,7 @@ export function parseGLTF(
       const sharedMesh = gltfMeshIdToNodeMap.get(sourceMesh.id);
       const needsIndependentSkin =
         assignedMeshes.has(sourceMesh.id) &&
-        (sceneAnimation ||
+        (combinedOptions.scenegraphGPUAnimation ||
           gltfNode.skin !== undefined ||
           independentlySkinnedMeshes.has(sourceMesh.id));
       const ownedMesh =
@@ -265,7 +260,10 @@ export function parseGLTF(
         const weights =
           gltfNode.weights || sourceMesh.weights || new Array<number>(targetCount).fill(0);
         node.userData['morphMeshes'] = [ownedMesh];
-        if (combinedOptions.modelOptions?.userData?.['gltfAnimatedCrowd']) {
+        if (
+          combinedOptions.scenegraphGPUAnimation ||
+          combinedOptions.modelOptions?.userData?.['gltfAnimatedCrowd']
+        ) {
           node.userData['morphWeights'] = [...weights];
         } else {
           setGLTFMorphWeights(node, weights);
@@ -469,6 +467,7 @@ function createNodeForGLTFPrimitive({
         : null,
     parsedPPBRMaterial,
     modelOptions: options.modelOptions,
+    scenegraphGPUAnimation: options.scenegraphGPUAnimation ?? undefined,
     publishedTransforms: options.publishedTransforms ?? undefined,
     vertexCount,
     bounds: [gltfPrimitive.attributes.POSITION.min, gltfPrimitive.attributes.POSITION.max],

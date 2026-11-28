@@ -25,6 +25,7 @@ import {
   type PBRTextureTransformSlot
 } from '../pbr/texture-transform';
 import {GLTFAnimation, GLTFAnimationChannel} from './animations/animations';
+import {getScenegraphGPUPlaybackClip} from '../../animation/scenegraph-gpu-animation';
 
 /** Construction props for a single glTF animation controller. */
 export type GLTFAnimationClipProps = {
@@ -53,6 +54,8 @@ export type GLTFAnimationClipProps = {
 /** Import adapter: resolves source channels into engine tracks and playback. */
 export class GLTFAnimationClip extends MixerAnimationClip {
   readonly animation: GLTFAnimation;
+  /** Resolved tracks for sampling against an independent scenegraph pose. */
+  readonly sourceClip: AnimationClip;
   readonly gltfNodeIdToNodeMap: Map<string, GroupNode>;
   readonly materials: Material[];
   readonly materialTextureTransformState: Map<
@@ -66,24 +69,17 @@ export class GLTFAnimationClip extends MixerAnimationClip {
       Partial<Record<PBRTextureTransformSlot, PBRTextureTransform>>
     >();
     const name = props.animation.name || 'unnamed';
+    const sourceClip = new AnimationClip({
+      name,
+      tracks: props.animation.channels.map(channel => createAnimationTrack(channel, props, state))
+    });
     super(
-      new AnimationClip({
-        name,
-        duration: Math.max(
-          0,
-          ...props.animation.channels.map(channel => channel.sampler.input.at(-1) || 0)
-        ),
-        tracks: props.animation.channels
-          .filter(
-            channel =>
-              props.evaluateNodeTransforms !== false ||
-              channel.type !== 'node' ||
-              channel.path === 'visibility'
-          )
-          .map(channel => createAnimationTrack(channel, props, state))
-      }),
+      props.evaluateNodeTransforms === false
+        ? getScenegraphGPUPlaybackClip(sourceClip)
+        : sourceClip,
       props.mixer
     );
+    this.sourceClip = sourceClip;
     this.animation = props.animation;
     this.gltfNodeIdToNodeMap = props.gltfNodeIdToNodeMap;
     this.materials = props.materials || [];

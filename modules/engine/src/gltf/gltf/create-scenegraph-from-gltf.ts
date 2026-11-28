@@ -37,7 +37,7 @@ import {
 } from './gltf-gpu-animation';
 import {
   canUseGLTFSceneGPUAnimation,
-  GLTFGPUAnimationController
+  bindGLTFSceneGPUAnimation
 } from './gltf-gpu-animation-controller';
 import {parseGLTFMaterialVariants} from './gltf-material-variants';
 import {parseGLTFBillboards} from './gltf-billboard';
@@ -161,17 +161,9 @@ export function createScenegraphsFromGLTF(
   const parseOptions = layout
     ? {
         ...options,
-        modelOptions: {
-          ...options?.modelOptions,
-          userData: {
-            ...options?.modelOptions?.userData,
-            gltfAnimatedCrowd: {
-              capacity: 1,
-              sceneAnimation: true,
-              jointsPerInstance: Math.max(0, ...(gltf.skins || []).map(skin => skin.joints.length)),
-              gpuAnimation: layout
-            }
-          }
+        scenegraphGPUAnimation: {
+          layout,
+          jointCount: Math.max(0, ...(gltf.skins || []).map(skin => skin.joints.length))
         }
       }
     : options;
@@ -374,8 +366,7 @@ export function createScenegraphsFromGLTF(
   };
   if (layout) {
     try {
-      const gpuController = new GLTFGPUAnimationController(device, scenegraphs, layout);
-      animator.setUpdateHandler(() => gpuController.update());
+      bindGLTFSceneGPUAnimation(scenegraphs, layout);
     } catch (error) {
       destroy();
       throw error;

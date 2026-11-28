@@ -31,7 +31,7 @@ import {generateGLTFLODLevels, getGLTFNodeLODs} from './gltf-lod';
 import {SkinController} from '@luma.gl/engine';
 import {parseGLTFSkins} from './gltf-skin';
 import {createGLTFAnimationNodes} from './gltf-animation-nodes';
-import {bakeGLTFGPUAnimationFrames} from './gltf-gpu-animation-controller';
+import {bakeScenegraphGPUAnimation} from '../../animation/scenegraph-gpu-animation';
 
 /** Authored or generated screen-space detail selection for independently animated crowd actors. */
 export type GLTFCrowdLODOptions = {
@@ -845,11 +845,19 @@ export class GLTFAnimatedCrowd {
     if (!this.gpuAnimationLayout) {
       return;
     }
-    const bindings = this.primitiveGroups.flatMap(group => {
-      const modelNode = findCrowdModelNode(this.scenegraphs, group.sourceNodeIndex, group.model);
-      return modelNode ? [{nodeIndex: group.nodeIndex, modelNode}] : [];
+    const scenegraphs = this.scenegraphs;
+    const targets = this.primitiveGroups.flatMap(group => {
+      const node = scenegraphs.gltfNodeIndexToNodeMap.get(group.nodeIndex);
+      const modelNode = findCrowdModelNode(scenegraphs, group.sourceNodeIndex, group.model);
+      return node && modelNode?.gpuAnimation ? [{node, resources: modelNode.gpuAnimation}] : [];
     });
-    bakeGLTFGPUAnimationFrames(this.device, this.scenegraphs, this.gpuAnimationLayout, bindings);
+    bakeScenegraphGPUAnimation({
+      scenes: scenegraphs.scenes,
+      clips: scenegraphs.animator.getAnimations().map(animation => animation.sourceClip),
+      skins: scenegraphs.skins.bindings,
+      layout: this.gpuAnimationLayout,
+      targets
+    });
   }
 
   private writeGPUAnimationParameters(

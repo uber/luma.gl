@@ -45,7 +45,7 @@
 - Arrow analytics uploads can pack small streamed record batches into one buffer per
   column with `packBatches`. [GPU DataFrame operations](./api-reference/experimental/gpu-dataframe-operations.md#upload-arrow-data-or-borrow-an-existing-table)
 
-- **GPU pose playback for ordinary glTF scenes.** Opt into baked GPU transform, skeletal, and morph sampling with the ordinary scene importer. [glTF animation](./api-reference/gltf/gltf-animation.md#move-pose-playback-to-the-gpu)
+- **GPU pose playback for ordinary glTF scenes.** Baked GPU transform, skeletal, and morph sampling is available to scenegraphs and through the ordinary glTF importer. [Scenegraph GPU animation](./api-reference/engine/animation/scenegraph-gpu-animation.md)
 
 See the [Upgrade Guide](./upgrade-guide.md#upgrading-to-v100) to move from v9.
 
