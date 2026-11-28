@@ -1,4 +1,68 @@
-import{h as e,m as t,r as n}from"./gpu-rigid-body-world-D5pqV3vF.js";import{z as r}from"./wgsl-interface-scan-BeLN4x0P.js";function i(e,t){return`
+import{h as e,m as t,r as n}from"./gpu-rigid-body-world-D5pqV3vF.js";import{z as r}from"./wgsl-interface-scan-BeLN4x0P.js";var i=`
+struct LoopClosure {
+  firstJacobian:array<f32,N>, secondJacobian:array<f32,N>,
+  firstResponse:array<f32,N>, secondResponse:array<f32,N>,
+  effectiveMass:mat2x2f, targetVelocity:vec2f
+}
+
+fn prepareLoop(dt:f32,inverse:ptr<function,array<array<f32,N>,N>>)->LoopClosure {
+  var closure:LoopClosure;
+  let first=i32(settings.loopFirst.w);
+  let second=i32(settings.loopSecond.w);
+  let firstPoint=solved[first].position.xyz+rotate(solved[first].rotation,settings.loopFirst.xyz);
+  let secondPoint=solved[second].position.xyz+rotate(solved[second].rotation,settings.loopSecond.xyz);
+  let normal=settings.loopNormal.xyz;
+  for(var link=0u;link<N;link++){
+    let direction=axis[link];
+    let projection=abs(dot(direction,normal));
+    let valid=select(length(cross(direction,normal))<1e-4,projection<1e-4,links[link].childAnchor.w!=0.);
+    if(!valid){counters[1]=1u;return closure;}
+  }
+  let reference=select(vec3f(1,0,0),vec3f(0,1,0),abs(normal.x)>0.8);
+  let tangent=normalize(cross(normal,reference));
+  let bitangent=cross(normal,tangent);
+  let error=secondPoint-firstPoint;
+  if(abs(dot(error,normal))>1e-4){counters[1]=1u;return closure;}
+  closure.targetVelocity=clamp(-0.35/dt*vec2f(dot(error,tangent),dot(error,bitangent)),vec2f(-2),vec2f(2));
+  for(var joint=first;joint>=0;joint=i32(links[joint].parentAnchor.w)){
+    let column=linearColumn(joint,firstPoint);
+    closure.firstJacobian[joint]-=dot(column,tangent);
+    closure.secondJacobian[joint]-=dot(column,bitangent);
+  }
+  for(var joint=second;joint>=0;joint=i32(links[joint].parentAnchor.w)){
+    let column=linearColumn(joint,secondPoint);
+    closure.firstJacobian[joint]+=dot(column,tangent);
+    closure.secondJacobian[joint]+=dot(column,bitangent);
+  }
+  var firstMass=0.;var secondMass=0.;var crossMass=0.;
+  for(var row=0u;row<N;row++){
+    for(var column=0u;column<N;column++){
+      closure.firstResponse[row]+=(*inverse)[row][column]*closure.firstJacobian[column];
+      closure.secondResponse[row]+=(*inverse)[row][column]*closure.secondJacobian[column];
+    }
+    firstMass+=closure.firstJacobian[row]*closure.firstResponse[row];
+    secondMass+=closure.secondJacobian[row]*closure.secondResponse[row];
+    crossMass+=closure.firstJacobian[row]*closure.secondResponse[row];
+  }
+  let determinant=firstMass*secondMass-crossMass*crossMass;
+  // Stop at a rank-deficient mechanism instead of publishing a partially solved step.
+  if(!(determinant>1e-6*firstMass*secondMass)){counters[1]=1u;return closure;}
+  closure.effectiveMass=mat2x2f(secondMass,-crossMass,-crossMass,firstMass)*(1./determinant);
+  return closure;
+}
+
+fn solveLoop(closure:ptr<function,LoopClosure>)->f32 {
+  var velocity=vec2f(0);
+  for(var joint=0u;joint<N;joint++){
+    velocity+=speed[joint]*vec2f((*closure).firstJacobian[joint],(*closure).secondJacobian[joint]);
+  }
+  let impulse=(*closure).effectiveMass*((*closure).targetVelocity-velocity);
+  for(var joint=0u;joint<N;joint++){
+    speed[joint]+=(*closure).firstResponse[joint]*impulse.x+(*closure).secondResponse[joint]*impulse.y;
+  }
+  return length(impulse);
+}
+`;function a(e,t){return`
 const CAPACITY=24u;
 var<private> contactCount:u32;
 var<private> boxIds:array<u32,CAPACITY>;
@@ -140,7 +204,7 @@ fn publishLinkContacts(){
   boxes[i].velocity=vec4f(velocities[i],boxes[i].velocity.w);boxes[i].spin=vec4f(spins[i],boxes[i].spin.w);
  }
 }
-`}function a(e,t){return`
+`}function o(e,t){return`
 struct ContactRow {
  direction:vec3f, arm:vec3f, angularResponse:vec3f, effectiveInverseMass:f32,
  jacobian:array<f32,N>, response:array<f32,N>, accumulated:f32
@@ -185,7 +249,7 @@ fn prepareContact(index:u32, link:i32, point:vec3f, normal:vec3f, gap:f32, dt:f3
   contacts[index].rows[component]=row;
  }
 }
-${t?i(e,t):`fn preparePayload(dt:f32,inverse:ptr<function,array<array<f32,N>,N>>){
+${t?a(e,t):`fn preparePayload(dt:f32,inverse:ptr<function,array<array<f32,N>,N>>){
  ${e?`for(var index=0u;index<${e}u;index++){
  currentBox=index;let box=boxes[index];
  payload=Pose(box.position,box.rotation,box.velocity,box.spin);
@@ -252,13 +316,13 @@ fn solvePayload()->f32{
  }
  return change;
 }
-`}function o(e,t=!1,r=!1,i=!1,o=0,s=0,c=!1){return`
+`}function s(e,t=!1,r=!1,a=!1,s=0,c=0,l=!1,u=!1){return`
 const N = ${e}u;
 struct Link {
   parentAnchor:vec4f, childAnchor:vec4f, axisMass:vec4f, inertia:vec4f, rest:vec4f
 }
 struct Pose { position:vec4f, rotation:vec4f, velocity:vec4f, spin:vec4f }
-struct Settings { base:vec4f, gravityStep:vec4f, boxCenterRadius:vec4f, boxExtentsLink:vec4f ${i||o?`, payloadSizeMass:vec4f, surface:vec4f, pads:array<vec4f,${s?3*s:2}>`:``} }
+struct Settings { base:vec4f, gravityStep:vec4f, boxCenterRadius:vec4f, boxExtentsLink:vec4f ${a||s?`, payloadSizeMass:vec4f, surface:vec4f, pads:array<vec4f,${c?3*c:2}>`:``} ${u?`, loopFirst:vec4f, loopSecond:vec4f, loopNormal:vec4f`:``} }
 @group(0) @binding(0) var<storage,read> links:array<Link>;
 @group(0) @binding(1) var<storage,read> drives:array<vec4f>;
 @group(0) @binding(2) var<storage,read_write> coordinates:array<vec4f>;
@@ -281,11 +345,11 @@ fn inertia(i:u32,v:vec3f)->vec3f{
  return rotate(q,links[i].inertia.xyz*rotate(vec4f(-q.xyz,q.w),v));
 }
 fn linearColumn(j:i32,point:vec3f)->vec3f{
- ${c?`if(links[j].childAnchor.w!=0.){return axis[j];}`:``}
+ ${l?`if(links[j].childAnchor.w!=0.){return axis[j];}`:``}
  return cross(axis[j],point-pivot[j]);
 }
 fn angularColumn(j:i32)->vec3f{
- ${c?`if(links[j].childAnchor.w!=0.){return vec3f(0);}`:``}
+ ${l?`if(links[j].childAnchor.w!=0.){return vec3f(0);}`:``}
  return axis[j];
 }
 // Propagate pose, twist and bias acceleration (joint accelerations held at zero).
@@ -298,7 +362,7 @@ fn kinematics(){
   let offset=rotate(previous.rotation,link.parentAnchor.xyz);
   pivot[i]=previous.position.xyz+offset;
   axis[i]=rotate(previous.rotation,link.axisMass.xyz);
-  ${c?`if(link.childAnchor.w!=0.){
+  ${l?`if(link.childAnchor.w!=0.){
    let rotation=normalize(product(previous.rotation,link.rest));
    let travel=offset+axis[i]*angle[i]+rotate(rotation,-link.childAnchor.xyz);
    let rate=axis[i]*speed[i];let spin=previous.spin.xyz;
@@ -318,9 +382,10 @@ fn kinematics(){
   solved[i]=Pose(vec4f(pivot[i]+radius,1),rotation,vec4f(velocity,0),vec4f(spin,0));
  }
 }
-${o?`${n}
+${s?`${n}
 @group(0) @binding(${r?7:6}) var<storage,read_write> boxes:array<WorldBox>;`:``}
-${i||o?a(o,s):``}
+${a||s?o(s,c):``}
+${u?i:``}
 fn finite(v:vec4f)->bool{return all(abs(v)<=vec4f(3.4028234e38));}
 @compute @workgroup_size(1) fn main(){
  if(counters[1]!=0u){return;}
@@ -383,7 +448,8 @@ fn finite(v:vec4f)->bool{return all(abs(v)<=vec4f(3.4028234e38));}
  // Speculate across the remaining gap; correct existing overlap gradually.
  let separationSpeed=select(-gap/dt,min(2.0,0.2*max(0.0,-gap-0.0001)/dt),gap<0.0);
  var normalImpulse=0.0;`:``}
-${i||o?`preparePayload(dt,&inverse);if(counters[1]!=0u){return;}`:``}
+${a||s?`preparePayload(dt,&inverse);if(counters[1]!=0u){return;}`:``}
+${u?`var closure=prepareLoop(dt,&inverse);if(counters[1]!=0u){return;}`:``}
  // Implicit spring/damper impulses in coupled joint space. Project each update
  // onto its torque budget and propagate the resulting velocity change to all axes.
  for(var sweep=0u;sweep<64u;sweep++){
@@ -402,7 +468,8 @@ ${i||o?`preparePayload(dt,&inverse);if(counters[1]!=0u){return;}`:``}
    let delta=next-normalImpulse;normalImpulse=next;change=max(change,abs(delta));
    for(var j=0u;j<N;j++){speed[j]+=response[j]*delta;}
   }`:``}
-${i||o?`change=max(change,solvePayload());`:``}
+${a||s?`change=max(change,solvePayload());`:``}
+${u?`change=max(change,solveLoop(&closure));`:``}
   if(change<1e-7){break;}
  }
  for(var i=0u;i<N;i++){angle[i]+=dt*speed[i];}
@@ -410,14 +477,14 @@ ${i||o?`change=max(change,solvePayload());`:``}
  for(var i=0u;i<N;i++){let pose=solved[i];
   if(!finite(vec4f(angle[i],speed[i],impulse[i]/dt,0))||!finite(pose.position)||!finite(pose.rotation)||!finite(pose.velocity)||!finite(pose.spin)){counters[1]=1u;return;}
  }
- ${i?`payload.position+=dt*payload.velocity;
+ ${a?`payload.position+=dt*payload.velocity;
  payload.rotation=normalize(payload.rotation+0.5*dt*product(vec4f(payload.spin.xyz,0),payload.rotation));
  if(!finite(payload.position)||!finite(payload.rotation)||!finite(payload.velocity)||!finite(payload.spin)){counters[1]=1u;return;}
  poses[N]=payload;`:``}
-${s?`publishLinkContacts();if(counters[1]!=0u){return;}`:o?`for(var index=0u;index<${o}u;index++){
+${c?`publishLinkContacts();if(counters[1]!=0u){return;}`:s?`for(var index=0u;index<${s}u;index++){
  if(!finite(vec4f(velocities[index],0))||!finite(vec4f(spins[index],0))){counters[1]=1u;return;}
  }
- for(var index=0u;index<${o}u;index++){
+ for(var index=0u;index<${s}u;index++){
  for(var pad=0u;pad<2u;pad++){
    if(index==0u){counters[2u+pad]=0u;}
    if(contacts[index*2u+pad].rows[0].accumulated>1e-8){counters[2u+pad]|=1u<<index;}
@@ -426,10 +493,10 @@ ${s?`publishLinkContacts();if(counters[1]!=0u){return;}`:o?`for(var index=0u;ind
  }`:``}
  for(var i=0u;i<N;i++){coordinates[i]=vec4f(angle[i],speed[i],impulse[i]/dt,0);poses[i]=solved[i];}
  ${t?`counters[2]=bitcast<u32>(normalImpulse/dt);`:``}
- ${r?`for(var i=0u;i<${i?`N+1u`:`N`};i++){
+ ${r?`for(var i=0u;i<${a?`N+1u`:`N`};i++){
   let pose=poses[i];let q=pose.rotation;
   matrices[i]=mat4x4f(vec4f(rotate(q,vec3f(1,0,0)),0),vec4f(rotate(q,vec3f(0,1,0)),0),vec4f(rotate(q,vec3f(0,0,1)),0),pose.position);
  }`:``}
  counters[0]++;
 }
-`}var s=class n{timeStep;id;links;indices=new Map;buffers=[];base;gravity;contact;payload;publishMatrices;get poseMatrices(){return this.buffers[6]??null}initialState;worldContacts=!1;destroyed=!1;static fromRoots(e,t={}){let r=[];for(let t of e){let e=r.length;for(let[n,i]of t.links.entries()){if(!Number.isInteger(i.parent)||i.parent<-1||i.parent>=n)throw Error(`Invalid local parent`);let[a,o,s]=i.parentAnchor;r.push(i.parent===-1?{...i,parentAnchor:[t.base[0]+a,t.base[1]+o,t.base[2]+s]}:{...i,parent:e+i.parent})}}return new n({...t,links:r})}constructor(e){this.id=e.id??`articulation-tree`,this.timeStep=e.timeStep??1/120,this.payload=structuredClone(e.payload),this.contact=structuredClone(e.contact),this.publishMatrices=!!e.publishMatrices,this.links=structuredClone([...e.links]),this.base=[...e.base??[0,0,0]],this.gravity=[...e.gravity??[0,0,-9.81]];let t=e=>Number.isFinite(Math.fround(e));if(!this.links.length||this.links.length>16||!t(this.timeStep)||Math.fround(this.timeStep)<=0||![...this.base,...this.gravity].every(t))throw Error(`Invalid articulation settings`);for(let[e,n]of this.links.entries()){if(!n.id||n.jointType===`prismatic`&&!n.axis||this.indices.has(n.id)||!Number.isInteger(n.parent)||n.parent<-1||n.parent>=e||!t(n.mass)||Math.fround(n.mass)<=0||!n.inertia.every(e=>t(e)&&Math.fround(e)>0)||![...n.parentAnchor,...n.childAnchor,n.angle??0,n.speed??0].every(t)||(n.axis?!(Math.abs(Math.hypot(...n.axis)-1)<1e-6):n.angle||n.speed)||n.restOrientation&&!(Math.abs(Math.hypot(...n.restOrientation)-1)<1e-6))throw Error(`Invalid articulation link`);this.indices.set(n.id,e)}let n=this.payload;if(n&&(n.pads.length!==2||n.pads[0].link===n.pads[1].link||!n.pads.every(e=>this.indices.has(e.link))||![...n.position,n.supportHeight].every(t)||![n.mass,...n.halfExtents,...n.pads.map(e=>e.radius)].every(e=>t(e)&&Math.fround(e)>0)||![n.friction,n.supportFriction].every(e=>t(e)&&e>=0)))throw Error(`Invalid articulation payload`);let r=this.contact;if(r&&(!this.indices.has(r.link)||!r.center.every(t)||![r.radius,...r.halfExtents].every(e=>t(e)&&Math.fround(e)>0)))throw Error(`Invalid articulation contact`)}addToGraph(n,i){let a=i?.colliders,s=a?.flatMap(({link:e,shape:t,faceManifold:n,position:r=[0,0,0],orientation:i=[0,0,0,1]})=>{let a=t.type===`box`?[...t.halfExtents]:t.type===`capsule`?[t.radiusTop,t.height/2,0]:[t.radius,0,0];if(!this.indices.has(e)||n&&t.type!==`box`||t.type===`capsule`&&t.radiusTop!==t.radiusBottom||![...r,...i,...a].every(Number.isFinite)||Math.abs(Math.hypot(...i)-1)>1e-5||a[0]<=0||a[1]<0||t.type===`box`&&(a[1]<=0||a[2]<=0))throw Error(`Invalid link collider`);return[...r,this.indices.get(e),...i,...a,t.type===`sphere`?0:t.type===`capsule`?1:n?3:2]});if(i&&(this.payload||this.contact||(a?a.length===0||a.length>16:!i.pads||i.pads.length!==2||i.pads[0].link===i.pads[1].link)||!Number.isFinite(i.friction)||i.friction<0||i.pads?.some(e=>!this.indices.has(e.link)||!Number.isFinite(e.radius)||e.radius<=0)))throw Error(`Invalid world contact pads`);if(this.destroyed||this.buffers.length)throw Error(`Inactive or already registered articulation`);let c=[`links`,`drives`,`coordinates`,`poses`,`counters`,`settings`],l=this.links.length+Number(!!this.payload),u=new Float32Array(l*16);this.payload&&u.set([...this.payload.position,1,0,0,0,1],this.links.length*16);let d=[new Float32Array(this.links.flatMap(e=>[...e.parentAnchor,e.parent,...e.childAnchor,Number(e.jointType===`prismatic`),...e.axis??[0,0,0],e.mass,...e.inertia,0,...e.restOrientation??[0,0,0,1]])),new Float32Array(this.links.length*4),new Float32Array(this.links.flatMap(e=>[e.angle??0,e.speed??0,0,0])),u,new Uint32Array(a?296:4),new Float32Array([...this.base,0,...this.gravity,this.timeStep,...this.contact?.center??[0,0,0],this.contact?.radius??0,...this.contact?.halfExtents??[0,0,0],this.contact?this.indices.get(this.contact.link):0,...this.payload?[...this.payload.halfExtents,this.payload.mass,this.payload.supportHeight,this.payload.friction,this.payload.supportFriction,0,...this.payload.pads.flatMap(e=>[this.indices.get(e.link),e.radius,0,0])]:i?[0,0,0,0,0,i.friction,0,0,...s??i.pads.flatMap(e=>[this.indices.get(e.link),e.radius,0,0])]:[]])];this.publishMatrices&&(c.push(`matrices`),d.push(new Float32Array(l*16)));try{let s=d.map((e,t)=>{let i=(t===5?r.UNIFORM:r.STORAGE)|r.COPY_SRC|r.COPY_DST,a=n.device.createBuffer({id:this.id+`-`+c[t],data:e,usage:i});return this.buffers.push(a),n.importBuffer({id:a.id,byteLength:a.byteLength,usage:i},a)});this.initialState=()=>{for(let e of[1,2,3,4])this.buffers[e].write(d[e]);this.publishMatrices&&this.buffers[6].write(d[6])},i&&(this.worldContacts=!0,c.push(`boxes`),s.push(i.boxes));let l=s.map((e,t)=>({buffer:e,usage:t===5?`uniform`:t<2?`storage-read`:`storage-read-write`})),u={attributes:[],bindings:c.map((e,t)=>t===5?{name:e,location:t,group:0,type:`uniform`}:{name:e,location:t,group:0,type:t<2?`read-only-storage`:`storage`})},f={source:o(this.links.length,!!this.contact,this.publishMatrices,!!this.payload,i?.count??0,a?.length??0,this.links.some(e=>e.jointType===`prismatic`)),shaderLayout:u},p=e=>({encode:({computePass:t,getBuffer:n})=>{let r={};c.forEach((e,t)=>{r[e]=n(s[t])}),e.kernel.dispatch(t,{bindings:r,x:1})},destroy:()=>e.kernel.destroy()});return n.addComputePass({id:s[0].id+`-joint-space`,description:`Integrate joint-space dynamics and publish articulated link poses.`,resources:l,compile:({device:e})=>p(t(e,f)),compileAsync:async({device:t})=>p(await e(t,f))}),s[3]}catch(e){throw this.destroy(),e}}reset(){if(!this.initialState)throw Error(`Inactive articulation`);this.initialState()}driveIndex(e,t=`revolute`){let n=this.indices.get(e);if(this.destroyed||!this.buffers.length||n===void 0||!this.links[n].axis)throw Error(`Inactive or missing joint drive`);if((this.links[n].jointType??`revolute`)!==t)throw Error(`Unexpected joint type`);return n}setDrive(e,t){let n=this.driveIndex(e);this.writeDrive(n,t.angle,t.stiffness,t.damping,t.maximumTorque)}setLinearDrive(e,t){let n=this.driveIndex(e,`prismatic`);this.writeDrive(n,t.position,t.stiffness,t.damping,t.maximumForce)}writeDrive(e,t,n,r,i){let a=new Float32Array([t,n,r,i]);if(!a.every(Number.isFinite)||a.slice(1).some(e=>e<0))throw Error(`Invalid articulation drive`);this.buffers[1].write(a,e*16)}async readTorque(e){return this.readEffort(this.driveIndex(e))}async readForce(e){return this.readEffort(this.driveIndex(e,`prismatic`))}async readEffort(e){let t=await this.buffers[2].readAsync(e*16+8,4);return new DataView(t.buffer,t.byteOffset,4).getFloat32(0,!0)}async readState(){let e=await this.buffers[3].readAsync(),t=new Float32Array(e.buffer,e.byteOffset,e.byteLength/4);return Array.from({length:t.length/16},(e,n)=>{let r=n*16;return{position:Array.from(t.subarray(r,r+3)),orientation:Array.from(t.subarray(r+4,r+8)),velocity:Array.from(t.subarray(r+8,r+11)),angularVelocity:Array.from(t.subarray(r+12,r+15))}})}async readSimulationDiagnostics(){let e=await this.buffers[4].readAsync(),t=new Uint32Array(e.buffer,e.byteOffset,e.byteLength/4),n=new Float32Array(e.buffer,e.byteOffset,t.length);return{steps:t[0],complete:t[1]===0,...t.length>4?{candidatePairs:t[4],activeContacts:t[5],contactPairs:Array.from({length:t[5]},(e,n)=>({body:t[8+n*12],collider:t[9+n*12]})),contactImpulses:Array.from({length:t[5]},(e,t)=>Array.from(n.subarray(16+12*t,19+12*t))),contactOverflow:t[6]!==0,reusedContacts:t[7]}:{},...this.worldContacts?{padContactMasks:[t[2],t[3]]}:{},...this.contact?{normalForce:new DataView(e.buffer,e.byteOffset).getFloat32(8,!0)}:{}}}destroy(){this.initialState=void 0,this.destroyed=!0;for(let e of this.buffers)e.destroy();this.buffers.length=0}};export{s as t};
+`}var c=class n{timeStep;id;links;indices=new Map;buffers=[];base;gravity;contact;loop;payload;publishMatrices;get poseMatrices(){return this.buffers[6]??null}initialState;worldContacts=!1;destroyed=!1;static fromRoots(e,t={}){let r=[];for(let t of e){let e=r.length;for(let[n,i]of t.links.entries()){if(!Number.isInteger(i.parent)||i.parent<-1||i.parent>=n)throw Error(`Invalid local parent`);let[a,o,s]=i.parentAnchor;r.push(i.parent===-1?{...i,parentAnchor:[t.base[0]+a,t.base[1]+o,t.base[2]+s]}:{...i,parent:e+i.parent})}}return new n({...t,links:r})}constructor(e){this.id=e.id??`articulation-tree`,this.timeStep=e.timeStep??1/120,this.loop=structuredClone(e.loop),this.payload=structuredClone(e.payload),this.contact=structuredClone(e.contact),this.publishMatrices=!!e.publishMatrices,this.links=structuredClone([...e.links]),this.base=[...e.base??[0,0,0]],this.gravity=[...e.gravity??[0,0,-9.81]];let t=e=>Number.isFinite(Math.fround(e));if(!this.links.length||this.links.length>16||!t(this.timeStep)||Math.fround(this.timeStep)<=0||![...this.base,...this.gravity].every(t))throw Error(`Invalid articulation settings`);for(let[e,n]of this.links.entries()){if(!n.id||n.jointType===`prismatic`&&!n.axis||this.indices.has(n.id)||!Number.isInteger(n.parent)||n.parent<-1||n.parent>=e||!t(n.mass)||Math.fround(n.mass)<=0||!n.inertia.every(e=>t(e)&&Math.fround(e)>0)||![...n.parentAnchor,...n.childAnchor,n.angle??0,n.speed??0].every(t)||(n.axis?!(Math.abs(Math.hypot(...n.axis)-1)<1e-6):n.angle||n.speed)||n.restOrientation&&!(Math.abs(Math.hypot(...n.restOrientation)-1)<1e-6))throw Error(`Invalid articulation link`);this.indices.set(n.id,e)}let n=this.loop;if(n&&(n.first.link===n.second.link||![n.first,n.second].every(e=>this.indices.has(e.link)&&e.anchor.every(t))||!(Math.abs(Math.hypot(...n.normal)-1)<1e-6)))throw Error(`Invalid planar articulation closure`);let r=this.payload;if(r&&(r.pads.length!==2||r.pads[0].link===r.pads[1].link||!r.pads.every(e=>this.indices.has(e.link))||![...r.position,r.supportHeight].every(t)||![r.mass,...r.halfExtents,...r.pads.map(e=>e.radius)].every(e=>t(e)&&Math.fround(e)>0)||![r.friction,r.supportFriction].every(e=>t(e)&&e>=0)))throw Error(`Invalid articulation payload`);let i=this.contact;if(i&&(!this.indices.has(i.link)||!i.center.every(t)||![i.radius,...i.halfExtents].every(e=>t(e)&&Math.fround(e)>0)))throw Error(`Invalid articulation contact`)}addToGraph(n,i){let a=i?.colliders,o=a?.flatMap(({link:e,shape:t,faceManifold:n,position:r=[0,0,0],orientation:i=[0,0,0,1]})=>{let a=t.type===`box`?[...t.halfExtents]:t.type===`capsule`?[t.radiusTop,t.height/2,0]:[t.radius,0,0];if(!this.indices.has(e)||n&&t.type!==`box`||t.type===`capsule`&&t.radiusTop!==t.radiusBottom||![...r,...i,...a].every(Number.isFinite)||Math.abs(Math.hypot(...i)-1)>1e-5||a[0]<=0||a[1]<0||t.type===`box`&&(a[1]<=0||a[2]<=0))throw Error(`Invalid link collider`);return[...r,this.indices.get(e),...i,...a,t.type===`sphere`?0:t.type===`capsule`?1:n?3:2]});if(i&&(this.payload||this.contact||(a?a.length===0||a.length>16:!i.pads||i.pads.length!==2||i.pads[0].link===i.pads[1].link)||!Number.isFinite(i.friction)||i.friction<0||i.pads?.some(e=>!this.indices.has(e.link)||!Number.isFinite(e.radius)||e.radius<=0)))throw Error(`Invalid world contact pads`);if(this.destroyed||this.buffers.length)throw Error(`Inactive or already registered articulation`);let c=[`links`,`drives`,`coordinates`,`poses`,`counters`,`settings`],l=this.links.length+Number(!!this.payload),u=new Float32Array(l*16);this.payload&&u.set([...this.payload.position,1,0,0,0,1],this.links.length*16);let d=[new Float32Array(this.links.flatMap(e=>[...e.parentAnchor,e.parent,...e.childAnchor,Number(e.jointType===`prismatic`),...e.axis??[0,0,0],e.mass,...e.inertia,0,...e.restOrientation??[0,0,0,1]])),new Float32Array(this.links.length*4),new Float32Array(this.links.flatMap(e=>[e.angle??0,e.speed??0,0,0])),u,new Uint32Array(a?296:4),new Float32Array([...this.base,0,...this.gravity,this.timeStep,...this.contact?.center??[0,0,0],this.contact?.radius??0,...this.contact?.halfExtents??[0,0,0],this.contact?this.indices.get(this.contact.link):0,...this.payload?[...this.payload.halfExtents,this.payload.mass,this.payload.supportHeight,this.payload.friction,this.payload.supportFriction,0,...this.payload.pads.flatMap(e=>[this.indices.get(e.link),e.radius,0,0])]:i?[0,0,0,0,0,i.friction,0,0,...o??i.pads.flatMap(e=>[this.indices.get(e.link),e.radius,0,0])]:[],...this.loop?[...this.loop.first.anchor,this.indices.get(this.loop.first.link),...this.loop.second.anchor,this.indices.get(this.loop.second.link),...this.loop.normal,0]:[]])];this.publishMatrices&&(c.push(`matrices`),d.push(new Float32Array(l*16)));try{let o=d.map((e,t)=>{let i=(t===5?r.UNIFORM:r.STORAGE)|r.COPY_SRC|r.COPY_DST,a=n.device.createBuffer({id:this.id+`-`+c[t],data:e,usage:i});return this.buffers.push(a),n.importBuffer({id:a.id,byteLength:a.byteLength,usage:i},a)});this.initialState=()=>{for(let e of[1,2,3,4])this.buffers[e].write(d[e]);this.publishMatrices&&this.buffers[6].write(d[6])},i&&(this.worldContacts=!0,c.push(`boxes`),o.push(i.boxes));let l=o.map((e,t)=>({buffer:e,usage:t===5?`uniform`:t<2?`storage-read`:`storage-read-write`})),u={attributes:[],bindings:c.map((e,t)=>t===5?{name:e,location:t,group:0,type:`uniform`}:{name:e,location:t,group:0,type:t<2?`read-only-storage`:`storage`})},f={source:s(this.links.length,!!this.contact,this.publishMatrices,!!this.payload,i?.count??0,a?.length??0,this.links.some(e=>e.jointType===`prismatic`),!!this.loop),shaderLayout:u},p=e=>({encode:({computePass:t,getBuffer:n})=>{let r={};c.forEach((e,t)=>{r[e]=n(o[t])}),e.kernel.dispatch(t,{bindings:r,x:1})},destroy:()=>e.kernel.destroy()});return n.addComputePass({id:o[0].id+`-joint-space`,description:`Integrate joint-space dynamics and publish articulated link poses.`,resources:l,compile:({device:e})=>p(t(e,f)),compileAsync:async({device:t})=>p(await e(t,f))}),o[3]}catch(e){throw this.destroy(),e}}reset(){if(!this.initialState)throw Error(`Inactive articulation`);this.initialState()}driveIndex(e,t=`revolute`){let n=this.indices.get(e);if(this.destroyed||!this.buffers.length||n===void 0||!this.links[n].axis)throw Error(`Inactive or missing joint drive`);if((this.links[n].jointType??`revolute`)!==t)throw Error(`Unexpected joint type`);return n}setDrive(e,t){let n=this.driveIndex(e);this.writeDrive(n,t.angle,t.stiffness,t.damping,t.maximumTorque)}setLinearDrive(e,t){let n=this.driveIndex(e,`prismatic`);this.writeDrive(n,t.position,t.stiffness,t.damping,t.maximumForce)}writeDrive(e,t,n,r,i){let a=new Float32Array([t,n,r,i]);if(!a.every(Number.isFinite)||a.slice(1).some(e=>e<0))throw Error(`Invalid articulation drive`);this.buffers[1].write(a,e*16)}async readTorque(e){return this.readEffort(this.driveIndex(e))}async readForce(e){return this.readEffort(this.driveIndex(e,`prismatic`))}async readEffort(e){let t=await this.buffers[2].readAsync(e*16+8,4);return new DataView(t.buffer,t.byteOffset,4).getFloat32(0,!0)}async readState(){let e=await this.buffers[3].readAsync(),t=new Float32Array(e.buffer,e.byteOffset,e.byteLength/4);return Array.from({length:t.length/16},(e,n)=>{let r=n*16;return{position:Array.from(t.subarray(r,r+3)),orientation:Array.from(t.subarray(r+4,r+8)),velocity:Array.from(t.subarray(r+8,r+11)),angularVelocity:Array.from(t.subarray(r+12,r+15))}})}async readSimulationDiagnostics(){let e=await this.buffers[4].readAsync(),t=new Uint32Array(e.buffer,e.byteOffset,e.byteLength/4),n=new Float32Array(e.buffer,e.byteOffset,t.length);return{steps:t[0],complete:t[1]===0,...t.length>4?{candidatePairs:t[4],activeContacts:t[5],contactPairs:Array.from({length:t[5]},(e,n)=>({body:t[8+n*12],collider:t[9+n*12]})),contactImpulses:Array.from({length:t[5]},(e,t)=>Array.from(n.subarray(16+12*t,19+12*t))),contactOverflow:t[6]!==0,reusedContacts:t[7]}:{},...this.worldContacts?{padContactMasks:[t[2],t[3]]}:{},...this.contact?{normalForce:new DataView(e.buffer,e.byteOffset).getFloat32(8,!0)}:{}}}destroy(){this.initialState=void 0,this.destroyed=!0;for(let e of this.buffers)e.destroy();this.buffers.length=0}};export{c as t};
