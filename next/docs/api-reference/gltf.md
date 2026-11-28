@@ -148,23 +148,26 @@ const scenegraphs = createScenegraphsFromGLTF(device, gltf, options);
 
 `gltf` is the object returned by calling `postProcessGLTF()` on the loaded asset. The returned `GLTFScenegraphs` bundle contains:
 
-| Property                                        | Contents                                                                    |
-| ----------------------------------------------- | --------------------------------------------------------------------------- |
-| `scenes`                                        | One `@luma.gl/engine` `GroupNode` root per source scene.                    |
-| `materials`                                     | Shared engine materials in source glTF material order.                      |
-| `variants`                                      | Source-aware runtime controller for authored material variants.             |
-| `cameras`                                       | Runtime camera projections updated by supported animation pointers.         |
-| `animator`                                      | A `GLTFAnimator` backed by the shared engine animation mixer.               |
-| `animations`                                    | Decoded source clips, including supported animation-pointer channels.       |
-| `skins`                                         | Automatically updated source skin bindings and reusable joint palettes.     |
-| `lights`                                        | World-space directional, point, and spot lights from `KHR_lights_punctual`. |
-| `extensionSupport`                              | A map describing support for extensions reported by the asset.              |
-| `sceneBounds`                                   | World-space bounds and camera-framing recommendations for each scene.       |
-| `modelBounds`                                   | Combined world-space bounds for the complete asset.                         |
-| `gltfNodeIdToNodeMap`, `gltfNodeIndexToNodeMap` | Source-node lookup tables for application integration.                      |
-| `gltfMeshIdToNodeMap`                           | Source-mesh lookup table.                                                   |
-| `gltf`                                          | The original postprocessed glTF document.                                   |
-| `destroy()`                                     | Idempotently releases scene-owned models, materials, buffers, and textures. |
+| Property                                        | Contents                                                                     |
+| ----------------------------------------------- | ---------------------------------------------------------------------------- |
+| `scenes`                                        | One `@luma.gl/engine` `GroupNode` root per source scene.                     |
+| `materials`                                     | Shared engine materials in source glTF material order.                       |
+| `variants`                                      | Source-aware runtime controller for authored material variants.              |
+| `cameras`                                       | Runtime camera projections updated by supported animation pointers.          |
+| `animator`                                      | A `GLTFAnimator` backed by the shared engine animation mixer.                |
+| `animations`                                    | Decoded source clips, including supported animation-pointer channels.        |
+| `animationStats`                                | CPU/GPU playback mode, baked storage estimate, and optional fallback reason. |
+| `skins`                                         | Automatically updated source skin bindings and reusable joint palettes.      |
+| `lights`                                        | World-space directional, point, and spot lights from `KHR_lights_punctual`.  |
+| `extensionSupport`                              | A map describing support for extensions reported by the asset.               |
+| `sceneBounds`                                   | World-space bounds and camera-framing recommendations for each scene.        |
+| `modelBounds`                                   | Combined world-space bounds for the complete asset.                          |
+| `gltfNodeIdToNodeMap`, `gltfNodeIndexToNodeMap` | Source-node lookup tables for application integration.                       |
+| `gltfMeshIdToNodeMap`                           | Source-mesh lookup table.                                                    |
+| `gltf`                                          | The original postprocessed glTF document.                                    |
+| `destroy()`                                     | Idempotently releases scene-owned models, materials, buffers, and textures.  |
+
+`CreateGLTFScenegraphsOptions.gpuAnimation` enables optional baked GPU transform, skeletal, and morph playback on both backends. See [GPU pose playback](https://luma.gl/next/docs/api-reference/gltf/gltf-animation.md#move-pose-playback-to-the-gpu) for CPU/GPU responsibilities, clip controls, and fallback boundaries.
 
 Each bounds object contains `bounds`, `center`, `size`, `radius`, and `recommendedOrbitDistance`.
 

@@ -84,20 +84,20 @@ console.table(
 );
 ```
 
-| Observation                                                              | Explanation or corrective action                                                                                                       |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| More than one draw for a character.                                      | One instanced draw is expected per reachable source primitive, not per complete asset.                                                 |
-| Different actions still use the same draw.                               | Expected: independent clip and pose state selects packed instance data within the shared draw.                                         |
-| No pixels despite a nonzero actor count.                                 | Configure every model's projection and camera inputs, end the render pass, and submit the device.                                      |
-| Adding actors fails at a fixed count.                                    | Recreate the crowd with a larger `capacity`, subject to device storage or texture limits.                                              |
-| Individual actor changes make large crowds slow.                         | Prefer `addActors()`, `removeActors()`, and one crowd-level `update()` per frame.                                                      |
-| Baked clips fall back to CPU playback.                                   | Increase `gpuAnimation.maxFrames` or reduce the clip set or sampling rate.                                                             |
-| The LOD sample never changes mesh.                                       | Configure `lod`, enable it, supply `setLODView()`, and move actors across the authored coverage thresholds.                            |
-| Several draws appear with Auto LOD enabled.                              | Expected: each occupied source-primitive/detail bucket submits one instanced draw.                                                     |
-| An actor disappears at a great distance.                                 | Actors below the lowest coverage threshold are culled; increase detail bias or lower the threshold.                                    |
-| The vertex count exceeds the configured limit.                           | Every visible actor may already be at its lowest available detail; inspect `budgetSatisfied` and add lower levels or raise the budget. |
-| A faraway actor becomes less detailed than its screen coverage suggests. | The global vertex budget demotes smaller, more distant actors before reducing closer characters.                                       |
-| Generated detail stays at full resolution.                               | Boundary, topology, or joint constraints can prevent safe simplification; inspect `lodStats.source` and the source mesh.               |
+| Observation                                                              | Explanation or corrective action                                                                                                                                       |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| More than one draw for a character.                                      | One instanced draw is expected per reachable source primitive, not per complete asset.                                                                                 |
+| Different actions still use the same draw.                               | Expected: independent clip and pose state selects packed instance data within the shared draw.                                                                         |
+| No pixels despite a nonzero actor count.                                 | Configure every model's projection and camera inputs, end the render pass, and submit the device.                                                                      |
+| Adding actors fails at a fixed count.                                    | Recreate the crowd with a larger `capacity`, subject to device storage or texture limits.                                                                              |
+| Individual actor changes make large crowds slow.                         | Prefer `addActors()`, `removeActors()`, and one crowd-level `update()` per frame.                                                                                      |
+| Baked clips fall back to CPU playback.                                   | Inspect `crowd.animationStats.fallbackReason` and `estimatedByteLength`; adjust `gpuAnimation.maxFrames`, `maxBytes`, or the sampling rate. Device limits still apply. |
+| The LOD sample never changes mesh.                                       | Configure `lod`, enable it, supply `setLODView()`, and move actors across the authored coverage thresholds.                                                            |
+| Several draws appear with Auto LOD enabled.                              | Expected: each occupied source-primitive/detail bucket submits one instanced draw.                                                                                     |
+| An actor disappears at a great distance.                                 | Actors below the lowest coverage threshold are culled; increase detail bias or lower the threshold.                                                                    |
+| The vertex count exceeds the configured limit.                           | Every visible actor may already be at its lowest available detail; inspect `budgetSatisfied` and add lower levels or raise the budget.                                 |
+| A faraway actor becomes less detailed than its screen coverage suggests. | The global vertex budget demotes smaller, more distant actors before reducing closer characters.                                                                       |
+| Generated detail stays at full resolution.                               | Boundary, topology, or joint constraints can prevent safe simplification; inspect `lodStats.source` and the source mesh.                                               |
 
 ## Public API[​](#public-api "Direct link to Public API")
 

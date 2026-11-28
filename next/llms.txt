@@ -376,6 +376,7 @@ Render models with geometry and shader inputs, manage redraw and interaction, an
 - [AnimationMixer](https://luma.gl/next/docs/api-reference/engine/animation/animation-mixer.md): The AnimationMixer plays and blends reusable AnimationClip instances. A clip groups AnimationTrack objects, and each track updates an application property through an AnimationBinding. AnimationAction controls playback for an individual clip.
 - [KeyFrames](https://luma.gl/next/docs/api-reference/engine/animation/key-frames.md): Manages key frame animation data. Associates time points with arbitrary data and provides methods to access key times and data, and an interpolation factor, based on the current time.
 - [Morph-Target Helpers](https://luma.gl/next/docs/api-reference/engine/animation/morph-targets.md): @luma.gl/engine provides format-independent helpers for weighted vertex deformation. They combine morph-target deltas with immutable base geometry and can update an existing model's GPU vertex buffers in place.
+- [Baked GPU Scenegraph Animation](https://luma.gl/next/docs/api-reference/engine/animation/scenegraph-gpu-animation.md): Baked playback samples resolved scenegraph pose tracks once. The vertex shader then interpolates
 - [Timeline](https://luma.gl/next/docs/api-reference/engine/animation/timeline.md): Manages an animation timeline, with multiple channels that can be running at different rates, durations, etc. Many methods (play, pause) assume that the update method is being called once per frame with a "global time". This automatically done for AnimationLoop.timeline object.
 - [BackgroundTextureModel](https://luma.gl/next/docs/api-reference/engine/background-texture-model.md): BackgroundTextureModel is a specialized ClipSpace that renders one texture across the screen while preserving aspect ratio.
 - [ClipSpace](https://luma.gl/next/docs/api-reference/engine/clip-space.md): ClipSpace is a convenience subclass of Model that draws a fullscreen quad or oversized triangle in clip space.
@@ -800,7 +801,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Class: AnimationLoop](https://luma.gl/next/docs/api-reference/generated/engine/classes/AnimationLoop.md): Defined in65
 - [Abstract Class: AnimationLoopTemplate](https://luma.gl/next/docs/api-reference/generated/engine/classes/AnimationLoopTemplate.md): Defined in22
 - [Class: AnimationMixer](https://luma.gl/next/docs/api-reference/generated/engine/classes/AnimationMixer.md): Defined in233
-- [Class: AnimationTrack](https://luma.gl/next/docs/api-reference/generated/engine/classes/AnimationTrack.md): Defined in39
+- [Class: AnimationTrack](https://luma.gl/next/docs/api-reference/generated/engine/classes/AnimationTrack.md): Defined in44
 - [Class: Animator<TClip>](https://luma.gl/next/docs/api-reference/generated/engine/classes/Animator.md): Defined in51
 - [Class: AreaLightController](https://luma.gl/next/docs/api-reference/generated/engine/classes/AreaLightController.md): Defined in31
 - [Class: AudioController](https://luma.gl/next/docs/api-reference/generated/engine/classes/AudioController.md): Defined in113
@@ -834,7 +835,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Class: MaterialVariants](https://luma.gl/next/docs/api-reference/generated/engine/classes/MaterialVariants.md): Defined in31
 - [Class: MixerAnimationClip](https://luma.gl/next/docs/api-reference/generated/engine/classes/MixerAnimationClip.md): Defined in104
 - [Class: Model](https://luma.gl/next/docs/api-reference/generated/engine/classes/Model.md): Defined in28
-- [Class: ModelNode](https://luma.gl/next/docs/api-reference/generated/engine/classes/ModelNode.md): Defined in25
+- [Class: ModelNode](https://luma.gl/next/docs/api-reference/generated/engine/classes/ModelNode.md): Defined in28
 - [Class: OrbitControls](https://luma.gl/next/docs/api-reference/generated/engine/classes/OrbitControls.md): Defined in66
 - [Class: PickingManager](https://luma.gl/next/docs/api-reference/generated/engine/classes/PickingManager.md): Defined in105
 - [Class: PlaneGeometry](https://luma.gl/next/docs/api-reference/generated/engine/classes/PlaneGeometry.md): Defined in156
@@ -842,6 +843,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Class: PunctualLightController](https://luma.gl/next/docs/api-reference/generated/engine/classes/PunctualLightController.md): Defined in31
 - [Class: RingGeometry](https://luma.gl/next/docs/api-reference/generated/engine/classes/RingGeometry.md): Defined in25
 - [Class: ScenegraphAnimator<TClip>](https://luma.gl/next/docs/api-reference/generated/engine/classes/ScenegraphAnimator.md): Defined in13
+- [Class: ScenegraphGPUAnimationResources](https://luma.gl/next/docs/api-reference/generated/engine/classes/ScenegraphGPUAnimationResources.md): Defined in22
 - [Class: ScenegraphInteractionManager](https://luma.gl/next/docs/api-reference/generated/engine/classes/ScenegraphInteractionManager.md): Defined in54
 - [Class: ScenegraphNode](https://luma.gl/next/docs/api-reference/generated/engine/classes/ScenegraphNode.md): Defined in31
 - [Class: SceneMetadata](https://luma.gl/next/docs/api-reference/generated/engine/classes/SceneMetadata.md): Defined in6
@@ -859,6 +861,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Class: TruncatedConeGeometry](https://luma.gl/next/docs/api-reference/generated/engine/classes/TruncatedConeGeometry.md): Defined in106
 - [Class: VideoTexture](https://luma.gl/next/docs/api-reference/generated/engine/classes/VideoTexture.md): Defined in32
 - [Function: applyMorphTargets()](https://luma.gl/next/docs/api-reference/generated/engine/functions/applyMorphTargets.md): applyMorphTargets(baseAttributes, targets, weights): MorphTargetAttributes
+- [Function: bakeScenegraphGPUAnimation()](https://luma.gl/next/docs/api-reference/generated/engine/functions/bakeScenegraphGPUAnimation.md): bakeScenegraphGPUAnimation(namedParameters): ScenegraphGPUAnimationPlayback
 - [Function: cancelAnimationFramePolyfill()](https://luma.gl/next/docs/api-reference/generated/engine/functions/cancelAnimationFramePolyfill.md): cancelAnimationFramePolyfill(timerId): void
 - [Function: createAreaLightLTCTextures()](https://luma.gl/next/docs/api-reference/generated/engine/functions/createAreaLightLTCTextures.md): createAreaLightLTCTextures(device): object
 - [Function: createParametricAudioResponse()](https://luma.gl/next/docs/api-reference/generated/engine/functions/createParametricAudioResponse.md): createParametricAudioResponse(context, parameters): AudioBuffer
@@ -872,6 +875,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Function: getGPUVectorModelBatches()](https://luma.gl/next/docs/api-reference/generated/engine/functions/getGPUVectorModelBatches.md): getGPUVectorModelBatches\(ownerName, vectors): GPUVectorModelBatch\\["data"\]\[number\]\>[]
 - [Function: getIndexPickingModule()](https://luma.gl/next/docs/api-reference/generated/engine/functions/getIndexPickingModule.md): getIndexPickingModule(device): object
 - [Function: getPlatformInfo()](https://luma.gl/next/docs/api-reference/generated/engine/functions/getPlatformInfo.md): getPlatformInfo(device): PlatformInfo
+- [Function: getScenegraphGPUPlaybackClip()](https://luma.gl/next/docs/api-reference/generated/engine/functions/getScenegraphGPUPlaybackClip.md): getScenegraphGPUPlaybackClip(clip): AnimationClip
 - [Function: getTextureTransformDeltaMatrix()](https://luma.gl/next/docs/api-reference/generated/engine/functions/getTextureTransformDeltaMatrix.md): getTextureTransformDeltaMatrix(baseTransform, currentTransform): number[]
 - [Function: getTextureTransformMatrix()](https://luma.gl/next/docs/api-reference/generated/engine/functions/getTextureTransformMatrix.md): getTextureTransformMatrix(transform): number[]
 - [Function: isScenegraphInteractionEnabled()](https://luma.gl/next/docs/api-reference/generated/engine/functions/isScenegraphInteractionEnabled.md): isScenegraphInteractionEnabled(path, kind): boolean
@@ -890,6 +894,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Function: makeRandomGenerator()](https://luma.gl/next/docs/api-reference/generated/engine/functions/makeRandomGenerator.md): makeRandomGenerator(): () => number
 - [Function: makeStrokeGeometry()](https://luma.gl/next/docs/api-reference/generated/engine/functions/makeStrokeGeometry.md): makeStrokeGeometry(path, options?): Geometry
 - [Function: makeTextureTransformAnimationBinding()](https://luma.gl/next/docs/api-reference/generated/engine/functions/makeTextureTransformAnimationBinding.md): makeTextureTransformAnimationBinding(materials, target, state?, id?): AnimationBinding
+- [Function: planScenegraphGPUAnimation()](https://luma.gl/next/docs/api-reference/generated/engine/functions/planScenegraphGPUAnimation.md): planScenegraphGPUAnimation(timings, primitives, options?, device?): ScenegraphGPUAnimationPlan
 - [Function: readPhysicsRotation()](https://luma.gl/next/docs/api-reference/generated/engine/functions/readPhysicsRotation.md): readPhysicsRotation(value): PhysicsRotation
 - [Function: readPhysicsVector()](https://luma.gl/next/docs/api-reference/generated/engine/functions/readPhysicsVector.md): readPhysicsVector(value, fallback): PhysicsVector
 - [Function: requestAnimationFramePolyfill()](https://luma.gl/next/docs/api-reference/generated/engine/functions/requestAnimationFramePolyfill.md): requestAnimationFramePolyfill(callback): any
@@ -1001,7 +1006,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Type Alias: MorphTargetAttributes](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/MorphTargetAttributes.md): MorphTargetAttributes = object
 - [Type Alias: MorphTargetState](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/MorphTargetState.md): MorphTargetState = object
 - [Type Alias: MorphWeightState](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/MorphWeightState.md): MorphWeightState = object
-- [Type Alias: NodeAnimationProperty](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/NodeAnimationProperty.md): NodeAnimationProperty = "translation" \| "rotation" \| "scale" \| "weights" \| "visibility" \| "selectable" \| "hoverable"
+- [Type Alias: NodeAnimationProperty](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/NodeAnimationProperty.md): NodeAnimationProperty = NodePoseProperty \| "visibility" \| "selectable" \| "hoverable"
 - [Type Alias: OrbitControlsProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/OrbitControlsProps.md): OrbitControlsProps = object
 - [Type Alias: OrbitPosition](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/OrbitPosition.md): OrbitPosition = \[number, number, number\]
 - [Type Alias: PBRTextureTransform](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/PBRTextureTransform.md): PBRTextureTransform = object
@@ -1025,6 +1030,12 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Type Alias: SceneCapturePassDefinition<Frame, Target, DrawResult>](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/SceneCapturePassDefinition.md): SceneCapturePassDefinition\ = object
 - [Type Alias: ScenegraphAnimationClip](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphAnimationClip.md): ScenegraphAnimationClip = AnimationClipController & object
 - [Type Alias: ScenegraphBounds](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphBounds.md): ScenegraphBounds = \[\[number, number, number\], \[number, number, number\]\]
+- [Type Alias: ScenegraphGPUAnimationBakeProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphGPUAnimationBakeProps.md): ScenegraphGPUAnimationBakeProps = object
+- [Type Alias: ScenegraphGPUAnimationLayout](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphGPUAnimationLayout.md): ScenegraphGPUAnimationLayout = object
+- [Type Alias: ScenegraphGPUAnimationOptions](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphGPUAnimationOptions.md): ScenegraphGPUAnimationOptions = object
+- [Type Alias: ScenegraphGPUAnimationPlayback](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphGPUAnimationPlayback.md): ScenegraphGPUAnimationPlayback = (animator) => void
+- [Type Alias: ScenegraphGPUAnimationStats](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphGPUAnimationStats.md): ScenegraphGPUAnimationStats = object
+- [Type Alias: ScenegraphGPUAnimationTarget](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphGPUAnimationTarget.md): ScenegraphGPUAnimationTarget = object
 - [Type Alias: ScenegraphInteractionEvent](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphInteractionEvent.md): ScenegraphInteractionEvent = object
 - [Type Alias: ScenegraphInteractionHit](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphInteractionHit.md): ScenegraphInteractionHit = object
 - [Type Alias: ScenegraphInteractionKind](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphInteractionKind.md): ScenegraphInteractionKind = "select" \| "hover"

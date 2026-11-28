@@ -1,6 +1,6 @@
 # Class: ModelNode
 
-Defined in: [modules/engine/src/scenegraph/model-node.ts:25](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/model-node.ts#L25)
+Defined in: [modules/engine/src/scenegraph/model-node.ts:28](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/model-node.ts#L28)
 
 ## Extends[​](#extends "Direct link to Extends")
 
@@ -12,7 +12,7 @@ Defined in: [modules/engine/src/scenegraph/model-node.ts:25](https://github.com/
 
 > **new ModelNode**(`props`): `ModelNode`
 
-Defined in: [modules/engine/src/scenegraph/model-node.ts:36](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/model-node.ts#L36)
+Defined in: [modules/engine/src/scenegraph/model-node.ts:40](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/model-node.ts#L40)
 
 #### Parameters[​](#parameters "Direct link to Parameters")
 
@@ -34,7 +34,7 @@ Defined in: [modules/engine/src/scenegraph/model-node.ts:36](https://github.com/
 
 > **bounds**: [`ScenegraphBounds`](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphBounds.md) | `null` = `null`
 
-Defined in: [modules/engine/src/scenegraph/model-node.ts:28](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/model-node.ts#L28)
+Defined in: [modules/engine/src/scenegraph/model-node.ts:32](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/model-node.ts#L32)
 
 ***
 
@@ -47,6 +47,14 @@ Defined in: [modules/engine/src/scenegraph/scenegraph-node.ts:35](https://github
 #### Inherited from[​](#inherited-from "Direct link to Inherited from")
 
 [`ScenegraphNode`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ScenegraphNode.md).[`display`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ScenegraphNode.md#display)
+
+***
+
+### gpuAnimation?[​](#gpuanimation "Direct link to gpuAnimation?")
+
+> `readonly` `optional` **gpuAnimation?**: [`ScenegraphGPUAnimationResources`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ScenegraphGPUAnimationResources.md)
+
+Defined in: [modules/engine/src/scenegraph/model-node.ts:30](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/model-node.ts#L30)
 
 ***
 
@@ -80,7 +88,7 @@ Defined in: [modules/engine/src/scenegraph/scenegraph-node.ts:32](https://github
 
 > `readonly` **instanceMatrices**: readonly `NumericArray`\[] | `null`
 
-Defined in: [modules/engine/src/scenegraph/model-node.ts:27](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/model-node.ts#L27)
+Defined in: [modules/engine/src/scenegraph/model-node.ts:31](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/model-node.ts#L31)
 
 ***
 
@@ -88,7 +96,7 @@ Defined in: [modules/engine/src/scenegraph/model-node.ts:27](https://github.com/
 
 > **managedResources**: `any`\[]
 
-Defined in: [modules/engine/src/scenegraph/model-node.ts:29](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/model-node.ts#L29)
+Defined in: [modules/engine/src/scenegraph/model-node.ts:33](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/model-node.ts#L33)
 
 ***
 
@@ -122,7 +130,7 @@ Structured metadata associated with this scene node.
 
 > `readonly` **model**: [`Model`](https://luma.gl/next/docs/api-reference/generated/engine/classes/Model.md)
 
-Defined in: [modules/engine/src/scenegraph/model-node.ts:26](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/model-node.ts#L26)
+Defined in: [modules/engine/src/scenegraph/model-node.ts:29](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/model-node.ts#L29)
 
 ***
 
@@ -246,7 +254,7 @@ use .destroy()
 
 > **destroy**(): `void`
 
-Defined in: [modules/engine/src/scenegraph/model-node.ts:51](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/model-node.ts#L51)
+Defined in: [modules/engine/src/scenegraph/model-node.ts:56](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/model-node.ts#L56)
 
 #### Returns[​](#returns-3 "Direct link to Returns")
 
@@ -262,7 +270,7 @@ Defined in: [modules/engine/src/scenegraph/model-node.ts:51](https://github.com/
 
 > **draw**(`renderPass`): `boolean`
 
-Defined in: [modules/engine/src/scenegraph/model-node.ts:66](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/model-node.ts#L66)
+Defined in: [modules/engine/src/scenegraph/model-node.ts:71](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/model-node.ts#L71)
 
 #### Parameters[​](#parameters-2 "Direct link to Parameters")
 
@@ -280,7 +288,7 @@ Defined in: [modules/engine/src/scenegraph/model-node.ts:66](https://github.com/
 
 > **getBounds**(): \[`number`\[], `number`\[]] | `null`
 
-Defined in: [modules/engine/src/scenegraph/model-node.ts:61](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/model-node.ts#L61)
+Defined in: [modules/engine/src/scenegraph/model-node.ts:66](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/model-node.ts#L66)
 
 #### Returns[​](#returns-5 "Direct link to Returns")
 

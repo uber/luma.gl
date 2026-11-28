@@ -202,6 +202,8 @@ Only active actor transforms and compact animation addresses are uploaded in bak
 
 ### Bake clips once and sample them in the vertex shader[​](#bake-clips-once-and-sample-them-in-the-vertex-shader "Direct link to Bake clips once and sample them in the vertex shader")
 
+Ordinary glTF scenes can also use this baked format through [`createScenegraphsFromGLTF()` GPU pose playback](https://luma.gl/next/docs/api-reference/gltf/gltf-animation.md#move-pose-playback-to-the-gpu).
+
 Pass `gpuAnimation` to trade one-time construction work and a bounded frame atlas for much lower per-frame CPU animation work:
 
 ```
@@ -213,7 +215,9 @@ const crowd = createGLTFAnimatedCrowd(device, gltf, {
 
     sampleRate: 30,
 
-    maxFrames: 8192
+    maxFrames: 8192,
+
+    maxBytes: 64 * 1024 * 1024
 
   }
 
@@ -223,12 +227,16 @@ const crowd = createGLTFAnimatedCrowd(device, gltf, {
 
 console.log(crowd.animationStats);
 
-// {mode: 'gpu', sampleRate: 30, frameCount, clipCount, morphGroupCount}
+// {mode: 'gpu', sampleRate: 30, frameCount, clipCount, morphGroupCount, estimatedByteLength}
 ```
 
 The constructor evaluates every clip at the requested rate once, storing authored node matrices, skin palettes, and morph weights in one immutable frame atlas per primitive. Every frame then uploads only each visible actor's primary and optional crossfade frame addresses, interpolation fractions, blend weight, and placement transform. The vertex shader interpolates sampled frames, blends an optional second action, applies independent morph deltas, and skins the vertex.
 
-WebGPU uses read-only storage buffers; WebGL 2 uses nearest-sampled `rgba32float` textures with `texelFetch()`. If requested clips exceed `maxFrames`, the crowd retains the ordinary CPU playback path instead of allocating an unbounded atlas. `gpuAnimation` is opt-in because the actor's private CPU nodes remain at their authored bind state while baked sampling is active; inspect `actor.time`, actions, and `crowd.animationStats`, not animated node matrices, in that mode.
+WebGPU uses read-only storage buffers; WebGL 2 uses nearest-sampled `rgba32float` textures with `texelFetch()`. If requested clips exceed `maxFrames`, the crowd retains the ordinary CPU playback path instead of allocating an unbounded atlas. `maxBytes` defaults to 64 MiB and bounds the estimated combined GPU atlas bytes, including joint matrices, morph columns, primitive copies, and all prepared LOD meshes. The estimate conservatively counts each mesh reference separately, so shared rigid meshes can use less memory than reported. CPU staging arrays require the same amount of memory again; geometry, textures, and other crowd buffers are outside this budget. Each atlas is also checked against WebGPU buffer allocation and storage-binding limits or WebGL 2 texture dimensions before allocation. Raising a budget cannot override device limits.
+
+`crowd.animationStats.estimatedByteLength` reports the preflight estimate, including when a valid frame layout exceeds a byte or device limit. It is zero when baking was not requested or stopped before memory estimation. `fallbackReason` is absent during GPU playback and ordinary default CPU playback; an explicitly requested bake that stays on the CPU reports `disabled`, `no-animations`, `invalid-options`, `invalid-animation`, `frame-budget`, `byte-budget`, `texture-limit`, or `buffer-limit`. Budget values must be positive safe integers; the sample rate must be positive and finite.
+
+`gpuAnimation` is opt-in because the actor's private CPU nodes remain at their authored bind state while baked sampling is active; inspect `actor.time`, actions, and `crowd.animationStats`, not animated node matrices, in that mode.
 
 The default capacity is 16 actors. Capacity is fixed so shared GPU allocations and binding layouts remain stable; creating more actors than the configured capacity is rejected.
 

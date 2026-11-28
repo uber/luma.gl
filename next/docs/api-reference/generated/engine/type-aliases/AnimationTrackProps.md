@@ -2,7 +2,7 @@
 
 > **AnimationTrackProps** = `object`
 
-Defined in: [modules/engine/src/animation/animation-track.ts:23](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L23)
+Defined in: [modules/engine/src/animation/animation-track.ts:28](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L28)
 
 Construction properties for a reusable keyframe track.
 
@@ -12,7 +12,7 @@ Construction properties for a reusable keyframe track.
 
 > **binding**: [`AnimationBinding`](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AnimationBinding.md)
 
-Defined in: [modules/engine/src/animation/animation-track.ts:35](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L35)
+Defined in: [modules/engine/src/animation/animation-track.ts:40](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L40)
 
 Target property updated when the track is played.
 
@@ -22,7 +22,7 @@ Target property updated when the track is played.
 
 > `optional` **interpolation?**: [`AnimationInterpolation`](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AnimationInterpolation.md)
 
-Defined in: [modules/engine/src/animation/animation-track.ts:31](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L31)
+Defined in: [modules/engine/src/animation/animation-track.ts:36](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L36)
 
 Interpolation between adjacent keyframes.
 
@@ -32,7 +32,7 @@ Interpolation between adjacent keyframes.
 
 > `optional` **name?**: `string`
 
-Defined in: [modules/engine/src/animation/animation-track.ts:25](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L25)
+Defined in: [modules/engine/src/animation/animation-track.ts:30](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L30)
 
 Application-visible track name.
 
@@ -42,7 +42,7 @@ Application-visible track name.
 
 > **times**: readonly `number`\[]
 
-Defined in: [modules/engine/src/animation/animation-track.ts:27](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L27)
+Defined in: [modules/engine/src/animation/animation-track.ts:32](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L32)
 
 Keyframe times, in seconds.
 
@@ -52,7 +52,7 @@ Keyframe times, in seconds.
 
 > **values**: readonly readonly `number`\[]\[]
 
-Defined in: [modules/engine/src/animation/animation-track.ts:29](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L29)
+Defined in: [modules/engine/src/animation/animation-track.ts:34](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L34)
 
 Keyframe values, including glTF-compatible cubic spline tangent triples.
 
@@ -62,6 +62,6 @@ Keyframe values, including glTF-compatible cubic spline tangent triples.
 
 > `optional` **valueType?**: [`AnimationValueType`](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AnimationValueType.md)
 
-Defined in: [modules/engine/src/animation/animation-track.ts:33](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L33)
+Defined in: [modules/engine/src/animation/animation-track.ts:38](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L38)
 
 Value interpretation used during interpolation and blending.

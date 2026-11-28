@@ -42,6 +42,8 @@
 
 * Arrow analytics uploads can pack small streamed record batches into one buffer per column with `packBatches`. [GPU DataFrame operations](https://luma.gl/next/docs/api-reference/experimental/gpu-dataframe-operations.md#upload-arrow-data-or-borrow-an-existing-table)
 
+* **GPU pose playback for ordinary glTF scenes.** Baked GPU transform, skeletal, and morph sampling is available to scenegraphs and through the ordinary glTF importer. [Scenegraph GPU animation](https://luma.gl/next/docs/api-reference/engine/animation/scenegraph-gpu-animation.md)
+
 See the [Upgrade Guide](https://luma.gl/next/docs/upgrade-guide.md#upgrading-to-v100) to move from v9.
 
 ## Version 9.4[​](#version-94 "Direct link to Version 9.4")

@@ -1,6 +1,6 @@
 # Class: AnimationTrack
 
-Defined in: [modules/engine/src/animation/animation-track.ts:39](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L39)
+Defined in: [modules/engine/src/animation/animation-track.ts:44](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L44)
 
 A typed, target-bound keyframe sequence shared by all scene formats.
 
@@ -10,7 +10,7 @@ A typed, target-bound keyframe sequence shared by all scene formats.
 
 > **new AnimationTrack**(`props`): `AnimationTrack`
 
-Defined in: [modules/engine/src/animation/animation-track.ts:47](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L47)
+Defined in: [modules/engine/src/animation/animation-track.ts:52](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L52)
 
 #### Parameters[​](#parameters "Direct link to Parameters")
 
@@ -28,7 +28,7 @@ Defined in: [modules/engine/src/animation/animation-track.ts:47](https://github.
 
 > `readonly` **binding**: [`AnimationBinding`](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AnimationBinding.md)
 
-Defined in: [modules/engine/src/animation/animation-track.ts:45](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L45)
+Defined in: [modules/engine/src/animation/animation-track.ts:50](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L50)
 
 ***
 
@@ -36,7 +36,7 @@ Defined in: [modules/engine/src/animation/animation-track.ts:45](https://github.
 
 > `readonly` **interpolation**: [`AnimationInterpolation`](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AnimationInterpolation.md)
 
-Defined in: [modules/engine/src/animation/animation-track.ts:43](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L43)
+Defined in: [modules/engine/src/animation/animation-track.ts:48](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L48)
 
 ***
 
@@ -44,7 +44,7 @@ Defined in: [modules/engine/src/animation/animation-track.ts:43](https://github.
 
 > `readonly` **name**: `string`
 
-Defined in: [modules/engine/src/animation/animation-track.ts:40](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L40)
+Defined in: [modules/engine/src/animation/animation-track.ts:45](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L45)
 
 ***
 
@@ -52,7 +52,7 @@ Defined in: [modules/engine/src/animation/animation-track.ts:40](https://github.
 
 > `readonly` **times**: readonly `number`\[]
 
-Defined in: [modules/engine/src/animation/animation-track.ts:41](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L41)
+Defined in: [modules/engine/src/animation/animation-track.ts:46](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L46)
 
 ***
 
@@ -60,7 +60,7 @@ Defined in: [modules/engine/src/animation/animation-track.ts:41](https://github.
 
 > `readonly` **values**: readonly readonly `number`\[]\[]
 
-Defined in: [modules/engine/src/animation/animation-track.ts:42](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L42)
+Defined in: [modules/engine/src/animation/animation-track.ts:47](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L47)
 
 ***
 
@@ -68,7 +68,7 @@ Defined in: [modules/engine/src/animation/animation-track.ts:42](https://github.
 
 > `readonly` **valueType**: [`AnimationValueType`](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AnimationValueType.md)
 
-Defined in: [modules/engine/src/animation/animation-track.ts:44](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L44)
+Defined in: [modules/engine/src/animation/animation-track.ts:49](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L49)
 
 ## Accessors[​](#accessors "Direct link to Accessors")
 
@@ -78,7 +78,7 @@ Defined in: [modules/engine/src/animation/animation-track.ts:44](https://github.
 
 > **get** **duration**(): `number`
 
-Defined in: [modules/engine/src/animation/animation-track.ts:57](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L57)
+Defined in: [modules/engine/src/animation/animation-track.ts:62](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L62)
 
 Last keyframe time, in seconds.
 
@@ -94,7 +94,7 @@ Last keyframe time, in seconds.
 
 > **get** **sampler**(): [`AnimationSampler`](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AnimationSampler.md)
 
-Defined in: [modules/engine/src/animation/animation-track.ts:62](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L62)
+Defined in: [modules/engine/src/animation/animation-track.ts:67](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L67)
 
 glTF-compatible read-only view of this track's keyframe data.
 
@@ -108,7 +108,7 @@ glTF-compatible read-only view of this track's keyframe data.
 
 > **evaluate**(`time`): `number`\[] | `null`
 
-Defined in: [modules/engine/src/animation/animation-track.ts:67](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L67)
+Defined in: [modules/engine/src/animation/animation-track.ts:72](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L72)
 
 Evaluates the track at an already-resolved clip time, in seconds.
 

@@ -2,7 +2,7 @@
 
 > **ModelNodeProps** = `ScenegraphNodeProps` & `object`
 
-Defined in: [modules/engine/src/scenegraph/model-node.ts:16](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/model-node.ts#L16)
+Defined in: [modules/engine/src/scenegraph/model-node.ts:17](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/scenegraph/model-node.ts#L17)
 
 ## Type Declaration[​](#type-declaration "Direct link to Type Declaration")
 
@@ -11,6 +11,12 @@ Defined in: [modules/engine/src/scenegraph/model-node.ts:16](https://github.com/
 > `optional` **bounds?**: [`ScenegraphBounds`](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphBounds.md)
 
 Bounds of one model instance before instance and node transforms.
+
+### gpuAnimation?[​](#gpuanimation "Direct link to gpuAnimation?")
+
+> `optional` **gpuAnimation?**: [`ScenegraphGPUAnimationResources`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ScenegraphGPUAnimationResources.md)
+
+Optional baked pose storage used by the primitive shader.
 
 ### instanceMatrices?[​](#instancematrices "Direct link to instanceMatrices?")
 

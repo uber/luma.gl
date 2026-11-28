@@ -36,7 +36,7 @@ Defined in: [modules/engine/src/animation/scenegraph-animator.ts:19](https://git
 
 ###### autoplay?[​](#autoplay "Direct link to autoplay?")
 
-`false` | `"first"` | `"all"`
+`false` | `"all"` | `"first"`
 
 ###### onUpdate?[​](#onupdate "Direct link to onUpdate?")
 

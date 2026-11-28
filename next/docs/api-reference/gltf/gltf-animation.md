@@ -66,6 +66,26 @@ scenegraphs.animator.update(deltaSeconds);
 
 Unlike calling the underlying `mixer.update()` manually, `animator.update()` also refreshes the automatically managed glTF skin bindings after every animation frame.
 
+### Move pose playback to the GPU[​](#move-pose-playback-to-the-gpu "Direct link to Move pose playback to the GPU")
+
+The importer can pass resolved tracks and skin bindings to [Baked GPU Scenegraph Animation](https://luma.gl/next/docs/api-reference/engine/animation/scenegraph-gpu-animation.md).
+
+```
+const scenegraphs = createScenegraphsFromGLTF(device, gltf, {
+
+  gpuAnimation: {sampleRate: 30}
+
+});
+
+
+
+scenegraphs.animator.update(deltaSeconds);
+
+console.log(scenegraphs.animationStats);
+```
+
+The importer defaults to CPU playback. GPU playback starts with the first clip and keeps material, light-property, camera-projection, and visibility tracks on the CPU. Animated ancestors of cameras or lights, authored `EXT_mesh_gpu_instancing`, singular bind transforms, omitted clips, and duplicate clip names also retain CPU playback. Read `animationStats.fallbackReason` for the reason when a requested GPU path falls back.
+
 ### Select and crossfade clips[​](#select-and-crossfade-clips "Direct link to Select and crossfade clips")
 
 ```

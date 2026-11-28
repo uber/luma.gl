@@ -2,7 +2,7 @@
 
 > **AnimationBinding** = `object`
 
-Defined in: [modules/engine/src/animation/animation-track.ts:13](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L13)
+Defined in: [modules/engine/src/animation/animation-track.ts:16](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L16)
 
 Read/write connection between an animation track and an application property.
 
@@ -12,7 +12,7 @@ Read/write connection between an animation track and an application property.
 
 > `optional` **getValue?**: () => readonly `number`\[]
 
-Defined in: [modules/engine/src/animation/animation-track.ts:17](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L17)
+Defined in: [modules/engine/src/animation/animation-track.ts:22](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L22)
 
 Reads the unanimated property value when an action has less than full influence.
 
@@ -26,9 +26,27 @@ readonly `number`\[]
 
 > `optional` **id?**: `string`
 
-Defined in: [modules/engine/src/animation/animation-track.ts:15](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L15)
+Defined in: [modules/engine/src/animation/animation-track.ts:18](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L18)
 
 Stable identity used to blend tracks that address the same property.
+
+***
+
+### poseTarget?[​](#posetarget "Direct link to poseTarget?")
+
+> `optional` **poseTarget?**: `object`
+
+Defined in: [modules/engine/src/animation/animation-track.ts:20](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L20)
+
+Resolved pose property that can be sampled into a GPU animation atlas.
+
+#### node[​](#node "Direct link to node")
+
+> **node**: [`GroupNode`](https://luma.gl/next/docs/api-reference/generated/engine/classes/GroupNode.md)
+
+#### property[​](#property "Direct link to property")
+
+> **property**: `NodePoseProperty`
 
 ***
 
@@ -36,7 +54,7 @@ Stable identity used to blend tracks that address the same property.
 
 > **setValue**: (`value`) => `void`
 
-Defined in: [modules/engine/src/animation/animation-track.ts:19](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L19)
+Defined in: [modules/engine/src/animation/animation-track.ts:24](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/animation-track.ts#L24)
 
 Applies an interpolated or blended property value.
 

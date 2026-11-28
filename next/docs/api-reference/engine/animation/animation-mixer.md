@@ -311,3 +311,5 @@ Returns the sampled numeric array, or `null` when the sampler does not contain u
 * [AnimationLoop](https://luma.gl/next/docs/api-reference/engine/animation-loop.md)
 * [Timeline](https://luma.gl/next/docs/api-reference/engine/animation/timeline.md)
 * [KeyFrames](https://luma.gl/next/docs/api-reference/engine/animation/key-frames.md)
+
+For pre-sampled poses, see [Baked GPU Scenegraph Animation](https://luma.gl/next/docs/api-reference/engine/animation/scenegraph-gpu-animation.md).
