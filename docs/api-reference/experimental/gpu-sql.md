@@ -79,7 +79,7 @@ remainder is computed without materializing a floating-point quotient.
 negative bases. GPU Float32 overflow and invalid domains yield null. Results use GPU
 floating-point precision and very small results may round to zero.
 
-`TRY(expression[, fallback])` can recover checked row errors from scalar division, `POWER`, zero divisors in `MOD`, and domain-checked
+`TRY(expression[, fallback])` can recover checked row errors from scalar arithmetic, `POWER`, zero divisors in `MOD`, and domain-checked
 unary math such as `SQRT` and `LN`. Genuine nulls remain null. An omitted fallback yields null.
 The fallback must use the same scalar format. Boolean TRY expressions are supported in predicates.
 As in Arrow SQL, COALESCE and null tests do not catch checked math errors inside TRY.
@@ -87,7 +87,8 @@ GPU execution evaluates both expressions and
 chooses the fallback only for tracked errors. Scalar `/` checks Float32, Int32, and Uint32
 division by zero, Int32 overflow, and Float32 overflow from finite inputs. Integer quotients
 truncate toward zero. A checked division error produces null unless TRY supplies a fallback.
-Other arithmetic and cast errors are outside this support.
+Scalar `+`, `-`, and `*` also check Int32 and Uint32 range errors and Float32 overflow from
+finite inputs. Casts use their own conversion rules.
 
 `CAST` supports scalar Float32, Int32, and Uint32 results. Float-to-integer casts truncate toward zero
 and clamp out-of-range finite values to the target limits. Null and non-finite inputs produce null
