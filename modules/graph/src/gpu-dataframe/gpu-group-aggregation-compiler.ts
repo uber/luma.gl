@@ -44,6 +44,7 @@ import type {GPUExpression} from './gpu-expression';
 import type {GPUDataFrameAggregationDefinition} from './gpu-group-by-query';
 import {
   addGPUDataFrameResultPredicate,
+  addGPUDataFrameResultProjection,
   CompiledGPUDataFrameQuery,
   projectGPUDataFrameQueryResult,
   compileGPUDataFrameQuery,
@@ -121,7 +122,8 @@ export function compileGPUDataFrameObservedAggregation(
   join?: GPUAggregateJoin,
   maxMeanScratchBytes?: number,
   maxReductionScratchBytes?: number,
-  page?: {offset: number; limit: number}
+  page?: {offset: number; limit: number},
+  sortExpressions: readonly GPUDataFrameDerivedColumn[] = []
 ): CompiledGPUDataFrameGroupedAggregation {
   if (source.numRows > 0) validateGPUGroupingCapacity(source, source.numRows, graph);
   validateGPUGroupingSourceColumns(
@@ -148,7 +150,8 @@ export function compileGPUDataFrameObservedAggregation(
           having,
           maxMeanScratchBytes,
           maxReductionScratchBytes,
-          page
+          page,
+          sortExpressions
         );
       return join ? prepareGPUJoinAggregation(source, context, join, prepare) : prepare(context);
     }
@@ -175,7 +178,8 @@ export function compileGPUDataFrameGroupedAggregation<
   join?: GPUAggregateJoin,
   maxMeanScratchBytes?: number,
   maxReductionScratchBytes?: number,
-  page?: {offset: number; limit: number}
+  page?: {offset: number; limit: number},
+  sortExpressions: readonly GPUDataFrameDerivedColumn[] = []
 ): CompiledGPUDataFrameGroupedAggregation<Result> {
   validateGPUGroupingCapacity(source, groupCount, graph);
   validateGPUGroupingSourceColumns(source, [key], definitions);
@@ -198,7 +202,8 @@ export function compileGPUDataFrameGroupedAggregation<
           having,
           maxMeanScratchBytes,
           maxReductionScratchBytes,
-          page
+          page,
+          sortExpressions
         );
       return join ? prepareGPUJoinAggregation(source, context, join, prepare) : prepare(context);
     }
@@ -262,13 +267,16 @@ function addGPUGroupedAggregationToGraph<Selection extends GPUTypeMap, Result ex
   having?: GPUExpression<boolean, string>,
   maxMeanScratchBytes?: number,
   maxReductionScratchBytes?: number,
-  page?: {offset: number; limit: number}
+  page?: {offset: number; limit: number},
+  sortExpressions: readonly GPUDataFrameDerivedColumn[] = []
 ): GPUDataFrameQueryExtensionResult<Result, CompiledGPUDataFrameGroupedAggregation<Result>> {
   const graph = context.graph;
   const prefix = `${context.queryId}-group`;
   const ownedVectors: GPUVector[] = [];
   let resultTable: GPUTable<Result> | undefined;
   let projection: GPUDataFrame<Result> | undefined;
+  /** Temporary grouped columns consumed only by the ordering passes. */
+  let sortProjection: ReturnType<typeof addGPUDataFrameResultProjection<Result>> | undefined;
 
   try {
     const inputs = groupingKeys.map(({source}, index) =>
@@ -530,15 +538,40 @@ function addGPUGroupedAggregationToGraph<Selection extends GPUTypeMap, Result ex
       );
     }
 
+    if (sortExpressions.length) {
+      /** Borrows the grouped values while compiling the sort expressions. */
+      const groupedFrame = new GPUDataFrame<Result>({
+        table: resultTable,
+        validity: validity as GPUDataFrameValidity<Result>,
+        dictionaries,
+        ownership: 'borrowed'
+      });
+      try {
+        sortProjection = addGPUDataFrameResultProjection(
+          graph,
+          prefix + '-sort-expressions',
+          groupedFrame,
+          [
+            ...groupedFrame.columnNames,
+            ...sortExpressions.map(column => column.name)
+          ] as readonly (keyof Result & string)[],
+          sortExpressions,
+          ownedVectors
+        );
+      } finally {
+        groupedFrame.destroy();
+      }
+    }
+
     const ordering =
       orderBy && rowSelection
         ? addGPUGlobalOrdering(
             {
               graph,
               queryId: prefix + '-ordered',
-              table: resultTable,
-              validity: validity as GPUDataFrameValidity<Result>,
-              dictionaries,
+              table: sortProjection?.table ?? resultTable,
+              validity: sortProjection?.validity ?? (validity as GPUDataFrameValidity<Result>),
+              dictionaries: sortProjection?.dictionaries ?? dictionaries,
               selectionMask: graph.importGPUVector(prefix + '-ordered-mask', rowSelection.mask),
               rowIndices: graph.importGPUVector(prefix + '-ordered-rows', rowSelection.rows),
               selectedCounts: graph.importGPUVector(prefix + '-ordered-count', rowSelection.count)
@@ -560,7 +593,11 @@ function addGPUGroupedAggregationToGraph<Selection extends GPUTypeMap, Result ex
       table: projection?.table ?? resultTable,
       validity: projection?.validity ?? resultValidity,
       dictionaries: projection?.dictionaries ?? dictionaries,
-      ownedTables: projection ? [projection, resultTable] : [resultTable],
+      ownedTables: [
+        ...(projection ? [projection] : []),
+        ...(sortProjection ? [sortProjection] : []),
+        resultTable
+      ],
       ownedVectors,
       createCompiled: props =>
         new CompiledGPUDataFrameGroupedAggregation(
@@ -589,6 +626,7 @@ function addGPUGroupedAggregationToGraph<Selection extends GPUTypeMap, Result ex
     };
   } catch (error) {
     projection?.destroy();
+    sortProjection?.destroy();
     resultTable?.destroy();
     for (const vector of ownedVectors) {
       vector.destroy();

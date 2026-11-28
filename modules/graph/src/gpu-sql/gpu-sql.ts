@@ -478,6 +478,7 @@ function buildGPUSQLPlan(
       const keyByItem = new Map<GPUSQLSelectItem, {source: string; output: string}>();
       /** Reuses a source field or creates an internal column for a computed group key. */
 
+      const derivedColumnsForGrouping = new Set<string>();
       const materializeKey = (expression: GPUExpressionNode): string => {
         if (expression.kind === 'column') return expression.name;
         let source: string;
@@ -485,6 +486,7 @@ function buildGPUSQLPlan(
           source = '__sqlGroupKey' + inputIndex++;
         } while (reservedNames.has(source));
         reservedNames.add(source);
+        derivedColumnsForGrouping.add(source);
         query = query.withColumn(source, new GPUExpression<number | null, string>(expression));
         return source;
       };
@@ -569,39 +571,69 @@ function buildGPUSQLPlan(
         }
         return key.output;
       };
-      /** Binds HAVING against public outputs and direct grouping keys. */
-      const having = bindHaving(reference => {
+      /** Resolves names in terminal expressions against the grouped result. */
+      const resolveGroupedColumn = (reference: GPUSQLColumnReference): string => {
         if (!reference.qualifier && columns.includes(reference.name)) return reference.name;
-        /** Output field holding the grouped source column. */
         const key = publishKey(column(resolve(reference)).node);
-        if (!key) throw new Error('GPUSQL HAVING requires a SELECT output or group key');
+        if (!key)
+          throw new Error('GPUSQL grouped expression requires a SELECT output or group key');
         return key;
-      });
+      };
+      /** Whether a terminal expression can contain a computed source key as a subtree. */
+      const hasComputedKey = keys.some(key => derivedColumnsForGrouping.has(key.source));
+      /** Converts an exact computed key occurrence to its grouped output. */
+      const resolveGroupedKey = (expression: Expression): GPUExpressionNode | undefined => {
+        if (
+          !hasComputedKey ||
+          expression.type === 'Identifier' ||
+          expression.type === 'MemberExpression'
+        )
+          return undefined;
+        let node: GPUExpressionNode;
+        try {
+          node = lowerSQLExpression(expression, parameters, resolve);
+        } catch {
+          // Aliases and aggregates are resolved by the terminal expression binder.
+          return undefined;
+        }
+        const key = publishKey(node);
+        return key === undefined ? undefined : column(key).node;
+      };
+      /** Shares the grouped scope between HAVING and ORDER BY. */
+      const bindGroupedExpression = (expression: Expression) =>
+        lowerSQLExpression(
+          expression,
+          parameters,
+          resolveGroupedColumn,
+          bindAggregateCall,
+          resolveGroupedKey
+        );
+      /** Predicate evaluated on group rows before ordering. */
+      const having = statement.having
+        ? new GPUExpression<boolean, string>(bindGroupedExpression(statement.having))
+        : undefined;
+      /** Numeric expressions computed on group rows for sort keys. */
+      const sortExpressions: GPUDataFrameDerivedColumn[] = [];
       /** Stable sort keys evaluated on the grouped result. */
       const ordering: GPUGlobalSortKey[] | undefined = statement.orderBy?.map(
         ({expression, direction, nulls}, index) => {
-          /** Resolve public outputs before matching bound group expressions. */
-          const output =
+          /** Resolve an ordinal to its public output before lowering scalar expressions. */
+          const node =
             expression.type === 'Literal' && typeof expression.value === 'number'
-              ? getGPUSQLProjectionItem(columns, expression.value, 'ORDER BY')
-              : expression.type === 'Identifier' &&
-                  !('gpuSQLParameter' in expression) &&
-                  columns.includes(expression.name)
-                ? expression.name
-                : undefined;
-          /** Hidden reduction if ORDER BY names an aggregate call directly. */
-          const aggregate =
-            expression.type === 'CallExpression' ? bindAggregateCall(expression) : undefined;
-          /** Published field used by the GPU sorter. */
-          const sortColumn =
-            output ??
-            (aggregate?.kind === 'column'
-              ? aggregate.name
-              : publishKey(lowerSQLExpression(expression, parameters, resolve)));
-          if (sortColumn === undefined) {
-            throw new Error(
-              'GPUSQL grouped ORDER BY requires a SELECT output, position, group key, or aggregate call'
-            );
+              ? column(getGPUSQLProjectionItem(columns, expression.value, 'ORDER BY')).node
+              : bindGroupedExpression(expression);
+          let sortColumn: string;
+          if (node.kind === 'column') {
+            sortColumn = node.name;
+          } else {
+            sortColumn = '__sqlPostGroupSort';
+            while (reservedNames.has(sortColumn) || Object.hasOwn(definitions, sortColumn))
+              sortColumn += '_';
+            reservedNames.add(sortColumn);
+            sortExpressions.push({
+              name: sortColumn,
+              expression: new GPUExpression<number | null, string>(node)
+            });
           }
           return {
             column: sortColumn,
@@ -655,7 +687,8 @@ function buildGPUSQLPlan(
                 aggregateJoin,
                 maxMeanScratchBytes,
                 maxReductionScratchBytes,
-                ordering ? undefined : page
+                ordering ? undefined : page,
+                sortExpressions
               )
           },
           'observed-grouping',
@@ -685,7 +718,8 @@ function buildGPUSQLPlan(
               aggregateJoin,
               maxMeanScratchBytes,
               maxReductionScratchBytes,
-              ordering ? undefined : page
+              ordering ? undefined : page,
+              sortExpressions
             )
         },
         'dense-grouping',
@@ -1229,11 +1263,14 @@ function lowerSQLExpression(
   resolve: (reference: GPUSQLColumnReference) => string,
   resolveCall?: (
     call: Extract<Expression, {type: 'CallExpression'}>
-  ) => GPUExpressionNode | undefined
+  ) => GPUExpressionNode | undefined,
+  resolveExpression?: (expression: Expression) => GPUExpressionNode | undefined
 ): GPUExpressionNode {
   const expression = node as Expression;
   try {
     return lowerPortableExpression(expression, leaf => {
+      const replacement = resolveExpression?.(leaf);
+      if (replacement) return replacement;
       if (leaf.type === 'Identifier' && 'gpuSQLParameter' in leaf) {
         const name = leaf.name;
         if (!Object.hasOwn(parameters, name)) {
