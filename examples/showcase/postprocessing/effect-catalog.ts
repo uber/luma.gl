@@ -8,6 +8,7 @@ import {
   bulgePinch,
   colorHalftone,
   denoise,
+  displacementMapEffect,
   dotScreen,
   edgeWork,
   fxaa,
@@ -18,9 +19,11 @@ import {
   levelsEffect,
   magnify,
   noise,
+  posterizeEffect,
   sepia,
   smaaEffect,
   swirl,
+  thresholdEffect,
   tiltShift,
   toneMapping,
   triangleBlur,
@@ -55,7 +58,10 @@ export const EFFECT_CATEGORY_ORDER: readonly EffectCategory[] = [
 /** Full definitions for gallery effects with explicit passes or resource bindings. */
 export const EFFECT_DEFINITIONS: Record<string, EffectDefinition<never>> = {
   levels: levelsEffect,
-  [smaaEffect.passes[0].module.name]: smaaEffect
+  [smaaEffect.passes[0].module.name]: smaaEffect,
+  displacementMap: displacementMapEffect,
+  posterize: posterizeEffect,
+  threshold: thresholdEffect
 };
 
 export const EFFECT_SHADER_PASSES: Record<string, ShaderModule> = {
@@ -71,11 +77,14 @@ export const EFFECT_SHADER_PASSES: Record<string, ShaderModule> = {
   triangleBlur,
   zoomBlur,
   colorHalftone,
+  posterize: posterizeEffect.passes[0].module,
+  threshold: thresholdEffect.passes[0].module,
   dotScreen,
   edgeWork,
   hexagonalPixelate,
   ink,
   bulgePinch,
+  displacementMap: displacementMapEffect.passes[0].module,
   magnify,
   swirl,
   denoise,
@@ -86,6 +95,21 @@ export const EFFECT_SHADER_PASSES: Record<string, ShaderModule> = {
 };
 
 export const EFFECT_DETAILS: Record<string, EffectDetails> = {
+  threshold: {
+    label: 'Threshold',
+    description: 'Turns the image into black and white at a chosen brightness cutoff.',
+    category: 'Stylize'
+  },
+  posterize: {
+    label: 'Posterize',
+    description: 'Reduces the range of colors to visible bands.',
+    category: 'Stylize'
+  },
+  displacementMap: {
+    label: 'Displacement Map',
+    description: 'Warps the image using horizontal and vertical offsets from a texture.',
+    category: 'Warp & Lens'
+  },
   smaa: {
     label: 'SMAA',
     description: 'Smooths jagged edges using a single frame.',

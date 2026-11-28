@@ -71,6 +71,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
 
   readonly device: Device;
   readonly sourceTexture: Texture;
+  private readonly displacementTexture: Texture;
   readonly shaderPassMap: Record<string, ShaderModule>;
   readonly settingsPanel: ExampleSettingsPanelManager;
   readonly panels: ExamplePanelManager;
@@ -98,6 +99,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
       height: 1,
       format: 'rgba8unorm'
     });
+    this.displacementTexture = makeDisplacementTexture(device);
     this.shaderPassMap = getShaderPasses();
     this.effectValuesByName = getInitialEffectValues(this.shaderPassMap);
     this.applyLookValues(LOOK_DEFINITIONS[this.selectedLookName]);
@@ -139,6 +141,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     this.settingsPanel.finalize();
     this.panels.finalize();
     this.sourceTexture.destroy();
+    this.displacementTexture.destroy();
     for (const texture of Object.values(this.smaaLookups)) texture.destroy();
     this.shaderPassRenderer?.destroy();
     this.originalEffectRenderer.destroy();
@@ -166,7 +169,12 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     activeRenderer.renderToScreen({
       sourceTexture: this.sourceTexture,
       uniforms: this.makeActiveUniforms(),
-      bindings: this.activePassNames.includes('smaa') ? this.smaaLookups : undefined
+      bindings: {
+        ...(this.activePassNames.includes('smaa') ? this.smaaLookups : {}),
+        ...(this.activePassNames.includes('displacementMap')
+          ? {displacementTexture: this.displacementTexture}
+          : {})
+      }
     });
   }
 
@@ -506,6 +514,26 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
   };
 }
 
+function makeDisplacementTexture(device: Device): Texture {
+  const size = 32;
+  const data = new Uint8Array(size * size * 2);
+  for (let row = 0; row < size; row++) {
+    for (let column = 0; column < size; column++) {
+      const offset = (row * size + column) * 2;
+      data[offset] = Math.round(127.5 * (1 + Math.sin((row / size) * 4 * Math.PI)));
+      data[offset + 1] = Math.round(127.5 * (1 + Math.cos((column / size) * 4 * Math.PI)));
+    }
+  }
+  return device.createTexture({
+    id: 'postprocessing-displacement-field',
+    width: size,
+    height: size,
+    format: 'rg8unorm',
+    data,
+    sampler: {minFilter: 'linear', magFilter: 'linear'}
+  });
+}
+
 function getShaderPasses(): Record<string, ShaderModule> {
   return {...EFFECT_SHADER_PASSES};
 }
@@ -757,9 +785,8 @@ export function getControlBounds(
 }
 
 function makeEffect(shaderPass: ShaderModule): EffectDefinition<never> {
-  const effect = EFFECT_DEFINITIONS[shaderPass.name];
   return (
-    effect ?? {
+    EFFECT_DEFINITIONS[shaderPass.name] ?? {
       name: shaderPass.name,
       resources: {},
       passes: [{kind: 'fullscreen', shaderPass}]

@@ -155,6 +155,51 @@ Use `bloomEffect` for the simple image filter and `bloomLow` for the HDR
 pyramid. Separable and repeated glfx filters declare both draws and reuse the
 shared color chain between them.
 
+## Stylize and warp images
+
+These effects use the same fullscreen stack as the camera effects and run
+on WebGPU and WebGL.
+
+- **Threshold** turns the image black and white using Rec. 709-weighted
+  luma in the input encoding. Set `options.threshold` from zero to one.
+  Pixels at or above the cutoff become white. Alpha passes through.
+- **Posterize** rounds each normalized RGB channel to a fixed number of
+  levels, including black and white. Set `options.levels` from two to 256.
+  To posterize display colors, apply it after tone mapping.
+- **Displacement Map** shifts where the source image and alpha are sampled.
+  Supply a numeric 2D texture as the `displacementTexture` binding. Red and
+  green encode horizontal and vertical source offsets. Half intensity is
+  neutral, with zero and one representing the negative and positive limits.
+  Set `options.scale` in source pixels. For a smooth warp, use a linear
+  sampler on the map.
+
+```ts
+import {EffectRenderer} from '@luma.gl/engine';
+import {displacementMapEffect, posterizeEffect} from '@luma.gl/engine/effects';
+
+const renderer = new EffectRenderer(device, {
+  effects: [
+    {effect: displacementMapEffect, options: {scale: [24, 12]}},
+    {effect: posterizeEffect, options: {levels: 5}}
+  ]
+});
+
+renderer.resize([width, height]);
+renderer.renderToScreen({sourceTexture, bindings: {displacementTexture}});
+```
+
+<ClientOnlyLiveExample activationLabel="Run the threshold example" height={460}>
+  <PostprocessingExample effect="threshold" embedded showStats={false} />
+</ClientOnlyLiveExample>
+
+<ClientOnlyLiveExample activationLabel="Run the posterize example" height={460}>
+  <PostprocessingExample effect="posterize" embedded showStats={false} />
+</ClientOnlyLiveExample>
+
+<ClientOnlyLiveExample activationLabel="Run the displacement map example" height={460}>
+  <PostprocessingExample effect="displacementMap" embedded showStats={false} />
+</ClientOnlyLiveExample>
+
 ## Configure an effect
 
 Set an effect entry’s `options` field for settings that affect resources or pass

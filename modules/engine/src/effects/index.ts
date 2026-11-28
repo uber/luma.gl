@@ -289,3 +289,16 @@ export {
 
 export {smaaEffect, type SMAAProps} from './passes/postprocessing/smaa';
 export {levelsEffect, type LevelsProps} from './passes/postprocessing/image-adjust-filters/levels';
+
+export {
+  posterizeEffect,
+  type PosterizeProps
+} from './passes/postprocessing/image-adjust-filters/posterize';
+export {
+  thresholdEffect,
+  type ThresholdProps
+} from './passes/postprocessing/image-adjust-filters/threshold';
+export {
+  displacementMapEffect,
+  type DisplacementMapProps
+} from './passes/postprocessing/image-warp-filters/displacement-map';
