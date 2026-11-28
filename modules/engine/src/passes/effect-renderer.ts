@@ -2,13 +2,21 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {CommandEncoder, Device, Framebuffer, Texture} from '@luma.gl/core';
-import type {CompositeShaderPass, ShaderModule} from '@luma.gl/shaders';
-import {
-  ShaderPassRenderer,
-  type ShaderPassRendererProps,
-  type ShaderPassRendererRenderOptions
-} from './shader-pass-renderer';
+import type {
+  Binding,
+  CommandEncoder,
+  Device,
+  Framebuffer,
+  Sampler,
+  Texture,
+  TextureFormatColor
+} from '@luma.gl/core';
+import type {FullscreenEffectPlan} from './fullscreen-effect-plan';
+import type {ShaderModule} from '@luma.gl/shaders';
+import type {DynamicTexture, TextureBindingSource} from '@luma.gl/core/dynamic';
+import type {ShaderInputs} from '../shader-inputs';
+import type {EffectResource} from './fullscreen-effect-module';
+import {FullscreenEffectExecutor} from './fullscreen-effect-executor';
 
 /**
  * A fullscreen draw in an effect. The shader supplies the filtering or sampling
@@ -16,8 +24,8 @@ import {
  * destination. Uniform values here provide defaults for this draw.
  */
 export type EffectPass<TargetName extends string = string> =
-  | (CompositeShaderPass<TargetName>['steps'][number] & {kind: 'fullscreen'})
-  | (Omit<CompositeShaderPass<TargetName>['steps'][number], 'shaderPass'> & {
+  | (FullscreenEffectPlan<TargetName>['steps'][number] & {kind: 'fullscreen'})
+  | (Omit<FullscreenEffectPlan<TargetName>['steps'][number], 'shaderPass'> & {
       kind: 'filter' | 'sample';
       module: ShaderModule;
     });
@@ -45,7 +53,7 @@ export type EffectDefinition<TargetName extends string = string> = {
    * declare how to initialize it. Use an empty object for an effect that only
    * writes to the shared color chain.
    */
-  resources?: NonNullable<CompositeShaderPass<TargetName>['renderTargets']>;
+  resources?: Record<TargetName, EffectResource>;
 
   /**
    * Optional backend alternatives for a stage before the shared passes. Both
@@ -59,7 +67,7 @@ export type EffectDefinition<TargetName extends string = string> = {
      * output determines dispatch dimensions. The renderer checks device limits
      * and storage-format support and chooses the fragment sequence if needed.
      */
-    compute?: NonNullable<CompositeShaderPass<TargetName>['initialPasses']>['compute'];
+    compute?: NonNullable<FullscreenEffectPlan<TargetName>['initialPasses']>['compute'];
 
     /** Portable fullscreen draws in execution order. */
     fragment: EffectPass<TargetName>[];
@@ -219,7 +227,7 @@ export function resolveEffectOptions<Options, TargetName extends string>(
 /** @internal Lowers an effect definition to the fullscreen renderer's execution format. */
 export function resolveEffect<TargetName extends string>(
   effect: EffectDefinition<TargetName>
-): CompositeShaderPass<TargetName> {
+): FullscreenEffectPlan<TargetName> {
   return {
     name: effect.name,
     renderTargets: effect.resources,
@@ -233,7 +241,7 @@ export function resolveEffect<TargetName extends string>(
 
 function lowerEffectPass<TargetName extends string>(
   pass: EffectPass<TargetName>
-): CompositeShaderPass<TargetName>['steps'][number] {
+): FullscreenEffectPlan<TargetName>['steps'][number] {
   if (pass.kind === 'fullscreen') return pass;
   const {kind, module, ...routing} = pass;
   return {...routing, shaderPass: {...module, passes: [{action: kind}]}};
@@ -253,10 +261,10 @@ export type EffectEntries<Options extends readonly unknown[]> = {
       };
 };
 
-export type EffectRendererProps<Options extends readonly unknown[] = readonly unknown[]> = Omit<
-  ShaderPassRendererProps,
-  'shaderPasses'
-> & {
+export type EffectRendererProps<Options extends readonly unknown[] = readonly unknown[]> = {
+  shaderInputs?: ShaderInputs;
+  colorFormat?: TextureFormatColor;
+  flipY?: boolean;
   /**
    * Effects run in array order, with each color output feeding the next effect.
    * Configure reusable effects inline by supplying their definition and options.
@@ -266,17 +274,23 @@ export type EffectRendererProps<Options extends readonly unknown[] = readonly un
 };
 
 /** Inputs and destination for a single effects frame. */
-export type EffectRenderOptions = ShaderPassRendererRenderOptions & {
+export type EffectRenderOptions = {
+  sourceTexture: Texture | DynamicTexture;
+  uniforms?: Record<string, Record<string, unknown>>;
+  bindings?: Record<string, Binding | TextureBindingSource>;
+  resetHistory?: boolean;
   /** Omit to return the texture, pass null to present, or supply a borrowed framebuffer. */
   target?: Framebuffer | null;
   /** Defaults to the device encoder. The renderer records work without submitting it. */
   commandEncoder?: CommandEncoder;
 };
 
+type EffectFrameInputs = Omit<EffectRenderOptions, 'target' | 'commandEncoder'>;
+
 /** @internal Normalizes the public effect entries for either executor. */
 export function resolveEffectEntries<Options extends readonly unknown[]>(
   effects: EffectEntries<Options>
-): CompositeShaderPass[] {
+): FullscreenEffectPlan[] {
   return effects.map(entry => {
     if (!('effect' in entry)) return resolveEffect(entry);
     const {effect} = entry;
@@ -297,14 +311,54 @@ export function resolveEffectEntries<Options extends readonly unknown[]>(
  * scene changes invalidate temporal data, and destroy the renderer when the
  * chain is no longer needed.
  */
-export class EffectRenderer<
-  Options extends readonly unknown[] = readonly unknown[]
-> extends ShaderPassRenderer {
+export class EffectRenderer<Options extends readonly unknown[] = readonly unknown[]> {
+  readonly device: Device;
+  #executor: FullscreenEffectExecutor;
   constructor(device: Device, {effects, ...props}: EffectRendererProps<Options>) {
-    super(device, {
+    this.device = device;
+    this.#executor = new FullscreenEffectExecutor(device, {
       ...props,
       shaderPasses: resolveEffectEntries(effects)
     });
+  }
+
+  destroy(): void {
+    this.#executor.destroy();
+  }
+
+  resize(size?: [width: number, height: number]): void {
+    this.#executor.resize(size);
+  }
+
+  resetHistory(): void {
+    this.#executor.resetHistory();
+  }
+
+  /** Uses a borrowed sampler for both color-chain textures. Set again after resizing. */
+  setColorSampler(sampler: Sampler): void {
+    const {current, next} = this.#executor.swapFramebuffers;
+    current.colorAttachments[0].texture.setSampler(sampler);
+    next.colorAttachments[0].texture.setSampler(sampler);
+  }
+
+  get shaderInputs(): ShaderInputs {
+    return this.#executor.shaderInputs;
+  }
+
+  renderToTexture(options: EffectFrameInputs): Texture | null {
+    return this.render(options);
+  }
+
+  renderToScreen(options: EffectFrameInputs): boolean {
+    return this.render({...options, target: null});
+  }
+
+  encodeToTexture(commandEncoder: CommandEncoder, options: EffectFrameInputs): Texture | null {
+    return this.render({...options, commandEncoder});
+  }
+
+  encodeToScreen(commandEncoder: CommandEncoder, options: EffectFrameInputs): boolean {
+    return this.render({...options, commandEncoder, target: null});
   }
 
   /** Records a frame and returns a borrowed texture, or whether presentation was recorded. */
@@ -319,14 +373,14 @@ export class EffectRenderer<
     if (target && target.device !== this.device) {
       throw new Error('EffectRenderer target must belong to the renderer device');
     }
-    const output = this.encodeToTexture(commandEncoder, frame);
+    const output = this.#executor.encodeToTexture(commandEncoder, frame);
     if (target === undefined) {
       return output;
     }
     if (!output) {
       return false;
     }
-    this.drawOutput(commandEncoder, output, target);
+    this.#executor.drawOutput(commandEncoder, output, target);
     return true;
   }
 }

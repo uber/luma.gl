@@ -2,11 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderBinding as Binding, SamplerProps, TextureFormat} from '../../types';
-import type {PickBindings, PickUniforms, ShaderModule} from './shader-module';
-import type {UniformValue} from '../utils/uniform-types';
+import type {SamplerProps, TextureFormat} from '@luma.gl/shaders/types';
+import type {ShaderModule, ShaderModuleUniformValue} from '@luma.gl/shaders';
 
-export type ShaderPassRenderTarget = {
+export type EffectResource = {
   /** Width and height scale relative to the renderer output size. */
   scale?: [number, number];
   /** Render target format. Defaults to the device preferred color format. */
@@ -23,31 +22,36 @@ export type ShaderPassRenderTarget = {
   initialize?: 'original' | {clearColor: [number, number, number, number]};
 };
 
-export type ShaderPassInputSource<TargetNameT extends string = string> =
+export type EffectInputSource<TargetNameT extends string = string> =
   | 'original'
   | 'previous'
   | TargetNameT;
 
 /**
- * A ShaderPass is a ShaderModule that can be run "standalone" (e.g. post processing effects)
+ * A FullscreenEffectModule is a ShaderModule that can be run "standalone" (e.g. post processing effects)
  * It adds additional information on how to run the module.
- * A ShaderPass can require one or more sub passes.
+ * A FullscreenEffectModule can require one or more sub passes.
  */
-export type ShaderPass<
+export type FullscreenEffectModule<
   PropsT extends Record<string, any> = Record<string, any>,
-  UniformsT extends Record<string, UniformValue> = PickUniforms<PropsT>,
-  BindingsT extends Record<string, Binding> = PickBindings<PropsT>,
+  UniformsT extends Record<string, ShaderModuleUniformValue> = NonNullable<
+    ShaderModule<PropsT>['uniforms']
+  >,
+  BindingsT extends Record<string, unknown> = NonNullable<ShaderModule<PropsT>['bindings']>,
   RenderTargetNameT extends string = never
 > = ShaderModule<PropsT, UniformsT, BindingsT> & {
   /** A shader pass can run multiple sub passes */
-  passes?: ShaderSubPass<UniformsT, Extract<keyof BindingsT, string>, RenderTargetNameT>[];
+  passes?: FullscreenEffectDraw<UniformsT, Extract<keyof BindingsT, string>, RenderTargetNameT>[];
   // TODO better name
-  // subPasses?: ShaderSubPass[];
+  // subPasses?: FullscreenEffectDraw[];
 };
 
 /** Information on how to run a specific sub pass */
-export type ShaderSubPass<
-  UniformsT extends Record<string, UniformValue> = Record<string, UniformValue>,
+export type FullscreenEffectDraw<
+  UniformsT extends Record<string, ShaderModuleUniformValue> = Record<
+    string,
+    ShaderModuleUniformValue
+  >,
   BindingNameT extends string = string,
   RenderTargetNameT extends string = string
 > = {
@@ -61,9 +65,7 @@ export type ShaderSubPass<
   filter?: boolean;
   uniforms?: UniformsT;
   /** Mapping from shader binding name to the logical texture source. */
-  inputs?: Partial<
-    Record<BindingNameT | 'sourceTexture', ShaderPassInputSource<RenderTargetNameT>>
-  >;
+  inputs?: Partial<Record<BindingNameT | 'sourceTexture', EffectInputSource<RenderTargetNameT>>>;
   /** Output target for this sub pass. Defaults to the shared "previous" chain. */
   output?: 'previous' | RenderTargetNameT;
 };

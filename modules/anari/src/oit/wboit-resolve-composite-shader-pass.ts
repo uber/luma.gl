@@ -4,7 +4,7 @@
 
 import type {EffectDefinition} from '@luma.gl/engine';
 import type {Texture} from '@luma.gl/core';
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders';
 
 /** External capture textures consumed by the weighted-blended OIT resolve pass. */
 export type WBOITResolveBindings = {
@@ -59,9 +59,12 @@ vec4 wboitResolve_sampleColor(sampler2D sourceTexture, vec2 texSize, vec2 texCoo
     {name: 'revealageTexture', group: 0}
   ],
   props: {} as WBOITResolveBindings,
-  bindings: {} as WBOITResolveBindings,
-  passes: [{sampler: true}]
-} as const satisfies ShaderPass<WBOITResolveBindings, Record<string, never>, WBOITResolveBindings>;
+  bindings: {} as WBOITResolveBindings
+} as const satisfies ShaderModule<
+  WBOITResolveBindings,
+  Record<string, never>,
+  WBOITResolveBindings
+>;
 
 /** Creates the fullscreen weighted-blended OIT resolve pipeline. */
 /** Resolves the scene buffers with the wboitResolve shader. */
@@ -70,8 +73,8 @@ export const wboitResolveEffect = {
   resources: {},
   passes: [
     {
-      kind: 'fullscreen',
-      shaderPass: wboitResolve,
+      kind: 'sample',
+      module: wboitResolve,
       inputs: {sourceTexture: 'previous'},
       output: 'previous'
     }

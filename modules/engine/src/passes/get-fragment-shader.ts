@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from './fullscreen-effect-module';
 
 /**
  * Gets fragment shader source for a shader pass sub pass
@@ -10,7 +10,7 @@ import {ShaderPass} from '@luma.gl/shaders';
  * @returns
  */
 export function getFragmentShaderForRenderPass(options: {
-  shaderPass: ShaderPass;
+  shaderPass: FullscreenEffectModule;
   action: 'filter' | 'sample';
   shadingLanguage: 'wgsl' | 'glsl';
 }): string {

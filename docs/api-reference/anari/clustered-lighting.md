@@ -124,7 +124,7 @@ and logarithmic depth-range uniforms needed by the fullscreen resolve.
 
 ### `clusteredDeferredLightingEffect`
 
-Returns a one-step `CompositeShaderPass` that resolves the current cluster's point-light list into
+Returns a one-pass `EffectDefinition` that resolves the current cluster's point-light list into
 the ordered `previous` color chain.
 
 ## Related pages

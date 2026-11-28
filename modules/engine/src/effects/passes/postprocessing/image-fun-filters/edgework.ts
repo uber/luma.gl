@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../../passes/fullscreen-effect-module';
 import {random} from '@luma.gl/shaders';
 
 const source = /* wgsl */ `\
@@ -223,4 +223,4 @@ export const edgeWork = {
       uniforms: {mode: 1}
     }
   ]
-} as const satisfies ShaderPass<EdgeWorkProps, EdgeWorkProps>;
+} as const satisfies FullscreenEffectModule<EdgeWorkProps, EdgeWorkProps>;

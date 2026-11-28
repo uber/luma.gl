@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../../passes/fullscreen-effect-module';
 
 const source = /* wgsl */ `\
 struct dotScreenUniforms {
@@ -96,4 +96,4 @@ export const dotScreen = {
   },
 
   passes: [{filter: true}]
-} as const satisfies ShaderPass<DotScreenProps, DotScreenProps>;
+} as const satisfies FullscreenEffectModule<DotScreenProps, DotScreenProps>;

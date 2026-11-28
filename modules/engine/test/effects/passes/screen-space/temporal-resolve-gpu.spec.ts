@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {Buffer, Texture} from '@luma.gl/core';
-import {ShaderPassRenderer} from '@luma.gl/engine';
+import {FullscreenEffectExecutor} from '../../../../src/passes/fullscreen-effect-executor';
 import {cameraReprojectionTaaResolve, ssrTemporal} from '@luma.gl/engine/effects';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {Matrix4} from '@math.gl/core/matrix';
@@ -50,7 +50,7 @@ it.each([
     colorAttachments: [sourceTexture],
     depthStencilAttachment: depthTexture
   });
-  const renderer = new ShaderPassRenderer(device, {
+  const renderer = new FullscreenEffectExecutor(device, {
     shaderPasses: [shaderPass],
     colorFormat: 'rgba8unorm',
     flipY: false

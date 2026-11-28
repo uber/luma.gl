@@ -6,7 +6,7 @@ import {ExperimentalDocsTabs} from '@site/src/components/docs/experimental-docs-
 
 `GBuffer` is an experimental WebGPU-only owner for the multiple render targets (MRTs) used by
 scene-aware fullscreen effects. It gives geometry shaders one stable attachment contract and gives
-`ShaderPassRenderer` the depth, normal, and optional velocity bindings expected by SSAO, SSR,
+`EffectRenderer` the depth, normal, and optional velocity bindings expected by SSAO, SSR,
 outlines, TAA, motion blur, depth-aware blur, and related pipelines.
 
 `GBuffer` owns render targets and semantic bindings. It is not a scene renderer: applications
@@ -23,7 +23,7 @@ standard fragment-output order:
 
 | Fragment output | Texture | Meaning |
 | --- | --- | --- |
-| `@location(0)` | `colorTexture` | Shaded scene color passed to `ShaderPassRenderer` as `sourceTexture`. |
+| `@location(0)` | `colorTexture` | Shaded scene color passed to `EffectRenderer` as `sourceTexture`. |
 | `@location(1)` | `normalRoughnessTexture` | View-space normal encoded into RGB plus roughness in A. |
 | `@location(2)` | `velocityTexture` | Current-minus-previous screen UV velocity in RG. |
 | depth attachment | `depthTexture` | Sampleable scene depth for reconstruction and depth-aware effects. |
@@ -165,7 +165,7 @@ Returns:
 }
 ```
 
-Spread this object into `ShaderPassRenderer.renderToTexture()` or `renderToScreen()` bindings.
+Spread this object into `EffectRenderer.renderToTexture()` or `renderToScreen()` bindings.
 This velocity-dependent accessor throws when the G-buffer was created with `velocity: false`;
 compact renderers bind the depth, normal, and named extra textures explicitly.
 
@@ -194,7 +194,7 @@ Destroys the framebuffer and every owned texture.
   and effect ordering.
 - [Deferred Lighting](/docs/api-reference/anari/deferred-lighting) defines the material
   attachment convention and fullscreen lighting resolve.
-- [`ShaderPassRenderer`](/docs/api-reference/engine/passes/shader-pass-renderer) documents routing,
+- [`EffectRenderer`](/docs/api-reference/engine/passes/effect-renderer) documents routing,
   named targets, runtime bindings, and temporal history.
 - [`WBOITRenderer`](/docs/api-reference/anari/wboit-renderer) and
   [`ABufferRenderer`](/docs/api-reference/anari/a-buffer-renderer) add transparent geometry

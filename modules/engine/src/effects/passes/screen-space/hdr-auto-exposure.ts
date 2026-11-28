@@ -4,7 +4,7 @@
 
 import {type ConfigurableEffectDefinition} from '../../../passes/effect-renderer';
 import type {Texture} from '@luma.gl/core';
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../passes/fullscreen-effect-module';
 
 /** Construction options for GPU-resident HDR luminance metering and adaptation. */
 export type HDRAutoExposureCompositeShaderPassOptions = {
@@ -74,7 +74,7 @@ fn hdrLuminanceExtract_sampleColor(
   return vec4f(weightedLogLuminance, totalWeight, 0.0, 1.0);
 }`,
   passes: [{sampler: true}]
-} as const satisfies ShaderPass;
+} as const satisfies FullscreenEffectModule;
 
 /** Reduces one luminance pyramid level while preserving geometric-mean metering. */
 export const hdrLuminanceReduce = {
@@ -100,7 +100,7 @@ fn hdrLuminanceReduce_sampleColor(
   return vec4f(meterState / 16.0, 0.0, 1.0);
 }`,
   passes: [{sampler: true}]
-} as const satisfies ShaderPass;
+} as const satisfies FullscreenEffectModule;
 
 /** Adapts exposure over time entirely on the GPU without luminance readback. */
 export const hdrAutoExposureAdapt = {
@@ -194,7 +194,7 @@ fn hdrAutoExposureAdapt_sampleColor(
     enabled: {value: 1, min: 0, max: 1}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+} as const satisfies FullscreenEffectModule<
   Partial<HDRAutoExposureAdaptUniforms> & HDRAutoExposureAdaptBindings,
   HDRAutoExposureAdaptUniforms,
   HDRAutoExposureAdaptBindings
@@ -251,7 +251,7 @@ fn hdrAutoExposureApply_sampleColor(
     enabled: {value: 1, min: 0, max: 1}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+} as const satisfies FullscreenEffectModule<
   Partial<HDRAutoExposureApplyUniforms> & HDRAutoExposureApplyBindings,
   HDRAutoExposureApplyUniforms,
   HDRAutoExposureApplyBindings

@@ -89,7 +89,7 @@ const EFFECT_DOCUMENTATION = {
     backend: 'webgpu'
   },
   persistence: {
-    exportName: 'persistenceEffect',
+    exportName: 'persistence',
     exampleName: 'PersistenceExample',
     backend: 'portable'
   },

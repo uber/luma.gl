@@ -19,11 +19,9 @@ import {
   type GPUOperationLoweringContext,
   type GraphTextureView
 } from '@luma.gl/graph/gpu-core';
-import {
-  initializeShaderModule,
-  type CompositeShaderPass,
-  type ShaderPassRenderTarget
-} from '@luma.gl/shaders';
+import {initializeShaderModule} from '@luma.gl/shaders';
+import type {FullscreenEffectPlan} from '../../passes/fullscreen-effect-plan';
+import type {EffectResource} from '../../passes/fullscreen-effect-module';
 import {taa, taaResolve} from '../passes/screen-space/temporal-antialiasing';
 import type {TemporalFrame} from '../passes/screen-space/temporal-frame';
 import type {TemporalGraphHistory} from './temporal-graph-history';
@@ -39,7 +37,7 @@ import {
   planFullscreenPasses,
   SubPassRenderer,
   type PlannedFullscreenPass
-} from '../../passes/shader-pass-renderer';
+} from '../../passes/fullscreen-effect-executor';
 
 /** Overrides for one named effect occurrence. */
 type EffectOccurrence<TextureBinding> = {
@@ -59,7 +57,7 @@ export type GPUEffectEntries<Options extends readonly unknown[], TextureBinding 
 
 /** Executable form of a single effect occurrence. */
 type PlannedEffectOccurrence<TextureBinding> = EffectOccurrence<TextureBinding> & {
-  definition: CompositeShaderPass;
+  definition: FullscreenEffectPlan;
 };
 
 /** Resolves the same construction options and occurrence overrides for both graph entry points. */
@@ -160,7 +158,7 @@ export const effectOperationLowering = {
   lower: lowerEffectOperation
 } satisfies GPUOperationLowering<void, GPUEffectOperation>;
 
-type Target = {view: GraphTextureView; sampler?: ShaderPassRenderTarget['sampler']};
+type Target = {view: GraphTextureView; sampler?: EffectResource['sampler']};
 
 function lowerEffectOperation(
   operation: GPUEffectOperation,
@@ -517,7 +515,7 @@ function buildEffectNodes<TextureBinding, Frame = void>(
   }
   return nodes;
 
-  function createTarget(name: string, spec: ShaderPassRenderTarget = {}): Target {
+  function createTarget(name: string, spec: EffectResource = {}): Target {
     const format = spec.format ?? colorFormat;
     const view = graph.createTextureView(
       graph.createTransientTexture({

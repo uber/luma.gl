@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../../passes/fullscreen-effect-module';
 
 const MAX_GAUSSIAN_BLUR_RADIUS = 32;
 
@@ -193,4 +193,4 @@ export const gaussianBlur = {
     {sampler: true, uniforms: {delta: [1, 0]}},
     {sampler: true, uniforms: {delta: [0, 1]}}
   ]
-} as const satisfies ShaderPass<GaussianBlurProps, GaussianBlurUniforms>;
+} as const satisfies FullscreenEffectModule<GaussianBlurProps, GaussianBlurUniforms>;

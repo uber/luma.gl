@@ -3,7 +3,13 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Device} from '@luma.gl/core';
-import {EffectRenderer} from '../src/passes/effect-renderer';
+import {EffectRenderer} from '@luma.gl/engine';
+// @ts-expect-error The legacy renderer is no longer a public export.
+export type {ShaderPassRenderer} from '@luma.gl/engine';
+// @ts-expect-error Fullscreen effects use an EffectDefinition instead of a ShaderPass.
+export type {ShaderPass} from '@luma.gl/shaders';
+// @ts-expect-error Fullscreen effects declare resources in EffectDefinition.
+export type {CompositeShaderPass} from '@luma.gl/shaders';
 import {bloomLow, hdrBloom, sepiaEffect, ssaoEffect, ssr, volumetricFog} from '../src/effects';
 
 /** Compile-time checks for heterogeneous inline effect configurations. */

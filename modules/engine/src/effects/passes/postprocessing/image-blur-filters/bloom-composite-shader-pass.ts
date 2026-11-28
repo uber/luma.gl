@@ -9,7 +9,11 @@ import type {
 } from '../../../../passes/effect-renderer';
 
 import type {Texture, TextureFormatColor} from '@luma.gl/core';
-import type {ShaderPass, CompositeShaderPassStep, ShaderPassRenderTarget} from '@luma.gl/shaders';
+import type {
+  FullscreenEffectModule,
+  EffectResource
+} from '../../../../passes/fullscreen-effect-module';
+import type {FullscreenEffectStep} from '../../../../passes/fullscreen-effect-plan';
 import type {BloomProps, BloomUniforms} from './bloom';
 import {createBloomComputePyramid} from './bloom-compute-pyramid';
 import {
@@ -250,7 +254,7 @@ vec4 bloomExtract_sampleColor(sampler2D sourceTexture, vec2 texSize, vec2 texCoo
     exposureCompensation: {value: 0, min: -8, max: 8}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+} as const satisfies FullscreenEffectModule<
   Pick<
     BloomCompositeShaderPassOptions,
     'threshold' | 'softKnee' | 'fireflyReduction' | 'exposure' | 'exposureCompensation'
@@ -341,7 +345,7 @@ vec4 bloomDownsample_sampleColor(sampler2D sourceTexture, vec2 texSize, vec2 tex
 }
 `,
   passes: [{sampler: true}]
-} as const satisfies ShaderPass;
+} as const satisfies FullscreenEffectModule;
 
 const bloomBlurPass = {
   name: 'bloomBlur',
@@ -498,7 +502,7 @@ vec4 bloomBlur_sampleColor(sampler2D sourceTexture, vec2 texSize, vec2 texCoord)
     delta: {value: [1, 0], private: true}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+} as const satisfies FullscreenEffectModule<
   Pick<BloomProps, 'radius'> & {delta?: [number, number]},
   Pick<BloomUniforms, 'radius'> & {delta?: [number, number]}
 >;
@@ -688,7 +692,7 @@ vec4 bloomUpsample_sampleColor(sampler2D sourceTexture, vec2 texSize, vec2 texCo
     reconstruction: {value: 0, min: 0, max: 1, private: true}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+} as const satisfies FullscreenEffectModule<
   {scatter?: number; reconstruction?: number} & BloomUpsampleBindings,
   {scatter?: number; reconstruction?: number},
   BloomUpsampleBindings
@@ -761,7 +765,7 @@ vec4 bloomComposite_sampleColor(sampler2D sourceTexture, vec2 texSize, vec2 texC
     intensity: {value: 1, min: 0, softMax: 3}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+} as const satisfies FullscreenEffectModule<
   Pick<BloomProps, 'intensity'> & BloomCompositeBindings,
   Pick<BloomUniforms, 'intensity'>,
   BloomCompositeBindings
@@ -855,7 +859,7 @@ vec4 bloomComposite_sampleColor(sampler2D sourceTexture, vec2 texSize, vec2 texC
     energyConserving: {value: 0, min: 0, max: 1, private: true}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+} as const satisfies FullscreenEffectModule<
   BloomAdaptiveCompositeUniforms & BloomAdaptiveCompositeBindings,
   BloomAdaptiveCompositeUniforms,
   BloomAdaptiveCompositeBindings
@@ -1139,7 +1143,7 @@ export const hdrBloom = {
   }
 } as const satisfies ConfigurableEffectDefinition<BloomCompositeShaderPassOptions>;
 
-function toBloomEffectPass(step: CompositeShaderPassStep): EffectPass {
+function toBloomEffectPass(step: FullscreenEffectStep): EffectPass {
   return {...step, kind: 'fullscreen'};
 }
 
@@ -1193,10 +1197,10 @@ function buildBloomPyramid(options: BloomCompositeShaderPassOptions) {
   const horizontalRadius = anamorphicRadius * (1 + Math.max(anamorphicRatio, 0));
   const verticalRadius = anamorphicRadius * (1 + Math.max(-anamorphicRatio, 0));
   const levels = BLOOM_PYRAMID_LEVELS.slice(0, BLOOM_QUALITY_LEVELS[quality]);
-  const renderTargets: Record<string, ShaderPassRenderTarget> = {};
-  const steps: CompositeShaderPassStep[] = [];
-  const extractionSteps: CompositeShaderPassStep[] = [];
-  const makeRenderTarget = (scale: number): ShaderPassRenderTarget => ({
+  const renderTargets: Record<string, EffectResource> = {};
+  const steps: FullscreenEffectStep[] = [];
+  const extractionSteps: FullscreenEffectStep[] = [];
+  const makeRenderTarget = (scale: number): EffectResource => ({
     scale: [scale * resolutionScale, scale * resolutionScale],
     format: colorFormat,
     sampler: BLOOM_TARGET_SAMPLER
@@ -1215,7 +1219,7 @@ function buildBloomPyramid(options: BloomCompositeShaderPassOptions) {
       renderTargets[blurTarget] = makeRenderTarget(level.scale);
     }
 
-    let extractionStep: CompositeShaderPassStep;
+    let extractionStep: FullscreenEffectStep;
     if (levelIndex === 0) {
       extractionStep = {
         shaderPass: bloomExtractPass,

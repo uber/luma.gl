@@ -2,10 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {resolveEffect} from '../../../engine/src/passes/effect-renderer';
 import {expect, it} from 'vitest';
 import {Buffer, Texture} from '@luma.gl/core';
-import {Model, ShaderInputs, ShaderPassRenderer} from '@luma.gl/engine';
+import {Model, ShaderInputs, EffectRenderer} from '@luma.gl/engine';
 import {ABufferRenderer, aBuffer, aBufferPlugin, aBufferResolveEffect} from '@luma.gl/anari';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
@@ -65,7 +64,7 @@ it('aBufferPlugin applies fragment-only storage visibility to WebGPU models', as
   void 0;
 });
 
-it('A-buffer resolve CompositeShaderPass compiles on WebGPU', async () => {
+it('A-buffer resolve FullscreenEffectPlan compiles on WebGPU', async () => {
   const device = await getWebGPUTestDevice();
   if (!device) {
     void 0;
@@ -73,13 +72,9 @@ it('A-buffer resolve CompositeShaderPass compiles on WebGPU', async () => {
     return;
   }
 
-  const renderer = new ShaderPassRenderer(device, {
-    shaderPasses: [resolveEffect(aBufferResolveEffect.configure({maxFragmentsPerPixel: 12}))]
+  const renderer = new EffectRenderer(device, {
+    effects: [{effect: aBufferResolveEffect, options: {maxFragmentsPerPixel: 12}}]
   });
-  expect(
-    renderer.passRenderers[0].passDefinition.name,
-    'resolve pipeline creates a WebGPU fullscreen model'
-  ).toBe('aBufferResolveCompositeShaderPass');
   renderer.destroy();
   void 0;
 });

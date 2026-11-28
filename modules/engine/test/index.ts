@@ -48,7 +48,7 @@ import './compute/swap.spec';
 import './compute/buffer-transform.spec';
 import './compute/texture-transform.spec';
 import './compute/computation.spec';
-import './passes/shader-pass-renderer.spec';
+import './passes/fullscreen-effect-executor.spec';
 import './models/clip-space.spec';
 import './models/background-texture-model.spec';
 import './models/light-models.spec';

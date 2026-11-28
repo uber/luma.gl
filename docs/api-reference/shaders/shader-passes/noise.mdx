@@ -20,10 +20,10 @@ rendered imagery.
 ## Usage
 
 ```typescript
-import {ShaderPassRenderer} from '@luma.gl/engine';
-import {noise, sepia} from '@luma.gl/engine/effects';
+import {EffectRenderer} from '@luma.gl/engine';
+import {noiseEffect, sepiaEffect} from '@luma.gl/engine/effects';
 
-const renderer = new ShaderPassRenderer(device, {shaderPasses: [sepia, noise]});
+const renderer = new EffectRenderer(device, {effects: [sepiaEffect, noiseEffect]});
 
 renderer.renderToScreen({
   sourceTexture: sceneColorTexture,

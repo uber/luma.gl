@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../passes/fullscreen-effect-module';
 
 export const copyPass = {
   name: 'advancedCopy',
@@ -15,4 +15,4 @@ vec4 advancedCopy_sampleColor(sampler2D sourceTexture, vec2 texSize, vec2 texCoo
   return texture(sourceTexture, texCoord);
 }`,
   passes: [{sampler: true}]
-} as const satisfies ShaderPass;
+} as const satisfies FullscreenEffectModule;

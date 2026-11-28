@@ -5,7 +5,7 @@
 import type {EffectDefinition} from '@luma.gl/engine';
 import type {Buffer, Texture} from '@luma.gl/core';
 import type {NumberArray3, NumberArray16} from '@math.gl/core/types';
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders';
 
 export const MAX_DEFERRED_POINT_LIGHTS = 64;
 
@@ -283,9 +283,8 @@ fn deferredLighting_sampleColor(
     directionalLightColor: {value: [1, 0.95, 0.86], private: true},
     directionalLightIntensity: {value: 2.5, min: 0, softMax: 8},
     pointLightCount: {value: 0, min: 0, max: MAX_DEFERRED_POINT_LIGHTS}
-  },
-  passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+  }
+} as const satisfies ShaderModule<
   DeferredLightingProps,
   DeferredLightingUniforms,
   DeferredLightingBindings
@@ -298,8 +297,8 @@ export const deferredLightingEffect = {
   resources: {},
   passes: [
     {
-      kind: 'fullscreen',
-      shaderPass: deferredLighting,
+      kind: 'sample',
+      module: deferredLighting,
       inputs: {sourceTexture: 'previous'},
       output: 'previous'
     }

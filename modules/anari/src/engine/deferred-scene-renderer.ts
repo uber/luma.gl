@@ -218,23 +218,7 @@ export class DeferredSceneRenderer extends SceneRenderer {
       }
     };
 
-    if (options.framebuffer) {
-      const lightingTexture = this.lightingRenderer.renderToTexture(lightingOptions);
-      if (lightingTexture) {
-        const presentationModel = this.lightingRenderer.textureModel;
-        presentationModel.setProps({backgroundTexture: lightingTexture});
-        presentationModel.predraw(this.device.commandEncoder);
-        const presentationPass = this.device.beginRenderPass({
-          id: `scene-${options.id}-deferred-resolve`,
-          framebuffer: options.framebuffer,
-          clearDepth: false
-        });
-        presentationModel.draw(presentationPass);
-        presentationPass.end();
-      }
-    } else {
-      this.lightingRenderer.renderToScreen(lightingOptions);
-    }
+    this.lightingRenderer.render({...lightingOptions, target: options.framebuffer ?? null});
     return scene.statistics;
   }
 

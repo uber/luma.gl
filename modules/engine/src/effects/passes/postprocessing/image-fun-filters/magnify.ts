@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../../passes/fullscreen-effect-module';
 
 const source = /* wgsl */ `\
 struct magnifyUniforms {
@@ -105,4 +105,4 @@ export const magnify = {
   },
 
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<MagnifyProps, MagnifyProps>;
+} as const satisfies FullscreenEffectModule<MagnifyProps, MagnifyProps>;

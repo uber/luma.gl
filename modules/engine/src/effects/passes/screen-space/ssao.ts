@@ -8,7 +8,7 @@ import {
 } from '../../../passes/effect-renderer';
 
 import type {Texture} from '@luma.gl/core';
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../passes/fullscreen-effect-module';
 import {depthAwareBlur} from './depth-aware-blur';
 import {depthHelpers} from './screen-space-shader-helpers';
 
@@ -102,7 +102,7 @@ export const ssaoEvaluate = {
     useNormalTexture: {value: 0, min: 0, max: 1, private: true}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass;
+} as const satisfies FullscreenEffectModule;
 
 export const ssaoComposite = {
   name: 'ssaoComposite',
@@ -127,7 +127,7 @@ fn ssaoComposite_sampleColor(
   uniformTypes: {debugMode: 'f32'},
   propTypes: {debugMode: {value: 0, min: 0, max: 1, private: true}},
   passes: [{sampler: true}]
-} as const satisfies ShaderPass;
+} as const satisfies FullscreenEffectModule;
 
 /** SSAO with normals reconstructed from the scene depth input. */
 export const ssao = {

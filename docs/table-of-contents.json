@@ -337,7 +337,6 @@
             "label": "Core APIs",
             "items": [
               "api-reference/shaders/shader-module",
-              "api-reference/shaders/shader-pass",
               "api-reference/shaders/shader-plugin",
               "api-reference/shaders/shader-assembler",
               "api-reference/shaders/shader-info"
@@ -1297,7 +1296,7 @@
             "type": "category",
             "label": "Compute and passes",
             "items": [
-              "api-reference/engine/passes/shader-pass-renderer",
+              "api-reference/engine/passes/effect-renderer",
               "api-reference/engine/compute/swap",
               "api-reference/engine/compute/computation",
               "api-reference/engine/compute/buffer-transform",

@@ -20,10 +20,10 @@ full two-dimensional sampling loop.
 ## Usage
 
 ```typescript
-import {ShaderPassRenderer} from '@luma.gl/engine';
-import {gaussianBlur} from '@luma.gl/engine/effects';
+import {EffectRenderer} from '@luma.gl/engine';
+import {gaussianBlurEffect} from '@luma.gl/engine/effects';
 
-const renderer = new ShaderPassRenderer(device, {shaderPasses: [gaussianBlur]});
+const renderer = new EffectRenderer(device, {effects: [gaussianBlurEffect]});
 
 renderer.renderToScreen({
   sourceTexture: sceneColorTexture,

@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {type ConfigurableEffectDefinition} from '../../../passes/effect-renderer';
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../passes/fullscreen-effect-module';
 import {copyPass} from './copy-pass';
 import {heightFog} from './height-fog';
 
@@ -78,7 +78,7 @@ fn volumetricFog_sampleColor(
     time: {value: 0, private: true}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass;
+} as const satisfies FullscreenEffectModule;
 
 /** Default to the screen-space fog pass with temporal history. */
 const volumetricFogOptionDefaults: Required<VolumetricFogCompositeShaderPassOptions> = {

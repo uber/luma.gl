@@ -20,10 +20,10 @@ detail farther away.
 ## Usage
 
 ```typescript
-import {ShaderPassRenderer} from '@luma.gl/engine';
-import {zoomBlur} from '@luma.gl/engine/effects';
+import {EffectRenderer} from '@luma.gl/engine';
+import {zoomBlurEffect} from '@luma.gl/engine/effects';
 
-const renderer = new ShaderPassRenderer(device, {shaderPasses: [zoomBlur]});
+const renderer = new EffectRenderer(device, {effects: [zoomBlurEffect]});
 
 renderer.renderToScreen({
   sourceTexture: sceneColorTexture,

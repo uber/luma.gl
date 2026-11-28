@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../../passes/fullscreen-effect-module';
 
 const source = /* wgsl */ `\
 struct inkUniforms {
@@ -112,4 +112,4 @@ export const ink = {
   },
 
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<InkProps, InkProps>;
+} as const satisfies FullscreenEffectModule<InkProps, InkProps>;

@@ -21,11 +21,11 @@ temporal history are unavailable.
 ## Usage
 
 ```typescript
-import {ShaderPassRenderer} from '@luma.gl/engine';
-import {fxaa, toneMapping} from '@luma.gl/engine/effects';
+import {EffectRenderer} from '@luma.gl/engine';
+import {fxaaEffect, toneMappingEffect} from '@luma.gl/engine/effects';
 
-const renderer = new ShaderPassRenderer(device, {
-  shaderPasses: [toneMapping, fxaa]
+const renderer = new EffectRenderer(device, {
+  effects: [toneMappingEffect, fxaaEffect]
 });
 
 renderer.renderToScreen({sourceTexture: hdrSceneTexture});

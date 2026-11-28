@@ -26,7 +26,7 @@ import {
 import {ComparisonSplitter} from '@luma.gl/engine/experimental-controls';
 import {contactShadows} from '@luma.gl/engine/lighting';
 import {GBuffer, shadow, ShadowMapRenderer, type ShadowShaderProps} from '@luma.gl/anari';
-import type {ShaderModule, ShaderPass} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 import {type NumberArray3} from '@math.gl/core/types';
 import {
@@ -239,8 +239,8 @@ const displayPipeline = {
   resources: {},
   passes: [
     {
-      kind: 'fullscreen',
-      shaderPass: displayPass,
+      kind: 'sample',
+      module: displayPass,
       inputs: {sourceTexture: 'previous'},
       output: 'previous'
     }
@@ -1112,9 +1112,8 @@ fn advancedEffectsDisplay_sampleColor(
       {name: 'shadowDebugTexture', group: 0}
     ],
     uniformTypes: {split: 'f32', debugMode: 'f32'},
-    propTypes: {split: {value: 0.52, min: 0, max: 1}, debugMode: {value: 0, private: true}},
-    passes: [{sampler: true}]
-  } as const satisfies ShaderPass;
+    propTypes: {split: {value: 0.52, min: 0, max: 1}, debugMode: {value: 0, private: true}}
+  } as const satisfies ShaderModule;
 
   return {CITY_SHADER, displayPass} as const;
 }

@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {NumberArray3, NumberArray16} from '@math.gl/core/types';
-import type {ShaderPass} from '../../../lib/shader-module/shader-pass';
+import type {ShaderModule} from '../../../lib/shader-module/shader-module';
 
 const IDENTITY_MATRIX: NumberArray16 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 
@@ -166,9 +166,8 @@ vec4 contactShadowTrace_sampleColor(sampler2D sourceTexture,vec2 texSize,vec2 te
     stepCount: {value: 24, min: 1, max: 40},
     frameIndex: {value: 0, private: true},
     normalBias: {value: 0.035, min: 0, softMax: 0.2}
-  },
-  passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+  }
+} as const satisfies ShaderModule<
   Partial<ContactTraceUniforms> & ContactShadowBindings,
   ContactTraceUniforms,
   ContactShadowBindings
@@ -273,9 +272,8 @@ vec4 contactShadowBilateralBlur_sampleColor(sampler2D sourceTexture,vec2 texSize
     radius: {value: 4, min: 1, max: 6},
     depthSigma: {value: 0.006, min: 0.0001, softMax: 0.05},
     normalPower: {value: 24, min: 1, softMax: 64}
-  },
-  passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+  }
+} as const satisfies ShaderModule<
   Partial<ContactBlurUniforms> & ContactShadowBindings,
   ContactBlurUniforms,
   ContactShadowBindings
@@ -355,11 +353,9 @@ vec4 contactShadowComposite_sampleColor(sampler2D sourceTexture,vec2 texSize,vec
   propTypes: {
     strength: {value: 1, min: 0, max: 1},
     debugMode: {value: 0, min: 0, max: 2, private: true}
-  },
-  passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+  }
+} as const satisfies ShaderModule<
   Partial<ContactCompositeUniforms> & ContactCompositeBindings,
   ContactCompositeUniforms,
-  ContactCompositeBindings,
-  'contactShadowFiltered'
+  ContactCompositeBindings
 >;

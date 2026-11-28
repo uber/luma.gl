@@ -129,7 +129,7 @@ function prepareWBOITCapture(
 }
 
 /**
- * Captures approximate weighted-blended transparency and resolves it through a CompositeShaderPass.
+ * Captures approximate weighted-blended transparency and resolves it through a FullscreenEffectPlan.
  *
  * The renderer supports WebGPU and WebGL2 devices with blendable `rgba16float` render targets.
  * It does not submit the device command encoder.

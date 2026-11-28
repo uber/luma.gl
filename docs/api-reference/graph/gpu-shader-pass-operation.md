@@ -124,7 +124,7 @@ numeric evaluator operations uses asynchronous `run()`.
 ## Scope
 
 This operation is WebGPU-only. The evaluator API and existing numeric WebGL execution remain
-unchanged. It does not adapt shader-module `ShaderPass`/`CompositeShaderPass` descriptions or
+unchanged. It does not adapt Engine effect definitions or
 engine effects yet. Separately supplied effects, scoped composition, automatic cross-effect
 sharing, texture pooling, temporal state, blending, depth attachments, multisampling, integer
 textures, and control-flow nesting are separate work.

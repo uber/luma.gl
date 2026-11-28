@@ -4,7 +4,7 @@
 // SPDX-FileCopyrightText: Copyright (C) 2011 by Evan Wallace
 // Classic filter adapted from glfx.js; see the package THIRD-PARTY-NOTICES.md.
 
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../../passes/fullscreen-effect-module';
 
 const source = /* wgsl */ `\
 struct hueSaturationUniforms {
@@ -113,4 +113,4 @@ export const hueSaturation = {
     saturation: {value: 0, min: -1, max: 1}
   },
   passes: [{filter: true}]
-} as const satisfies ShaderPass<HueSaturationProps>;
+} as const satisfies FullscreenEffectModule<HueSaturationProps>;

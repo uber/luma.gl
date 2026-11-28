@@ -19,10 +19,10 @@ horizontal and vertical passes to produce an inexpensive, visibly soft image tre
 ## Usage
 
 ```typescript
-import {ShaderPassRenderer} from '@luma.gl/engine';
-import {triangleBlur} from '@luma.gl/engine/effects';
+import {EffectRenderer} from '@luma.gl/engine';
+import {triangleBlurEffect} from '@luma.gl/engine/effects';
 
-const renderer = new ShaderPassRenderer(device, {shaderPasses: [triangleBlur]});
+const renderer = new EffectRenderer(device, {effects: [triangleBlurEffect]});
 
 renderer.renderToScreen({
   sourceTexture: sceneColorTexture,

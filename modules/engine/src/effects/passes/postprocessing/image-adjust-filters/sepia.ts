@@ -4,7 +4,7 @@
 // SPDX-FileCopyrightText: Copyright (C) 2011 by Evan Wallace
 // Classic filter adapted from glfx.js; see the package THIRD-PARTY-NOTICES.md.
 
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../../passes/fullscreen-effect-module';
 
 const source = /* wgsl */ `\
 struct sepiaUniforms {
@@ -80,4 +80,4 @@ export const sepia = {
   fs,
   source,
   passes: [{filter: true}]
-} as const satisfies ShaderPass<SepiaProps, SepiaProps>;
+} as const satisfies FullscreenEffectModule<SepiaProps, SepiaProps>;

@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {Buffer, Texture} from '@luma.gl/core';
-import {ShaderPassRenderer} from '@luma.gl/engine';
+import {FullscreenEffectExecutor} from '../../../../src/passes/fullscreen-effect-executor';
 import {ssrCameraTemporal, ssrCameraDepthHistoryCopy} from '@luma.gl/engine/effects';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {Matrix4} from '@math.gl/core/matrix';
@@ -46,12 +46,12 @@ it('camera SSR accepts reprojected history and rejects depth, normal, roughness,
     colorAttachments: [sourceTexture],
     depthStencilAttachment: depthTexture
   });
-  const renderer = new ShaderPassRenderer(device, {
+  const renderer = new FullscreenEffectExecutor(device, {
     shaderPasses: [ssrCameraTemporal],
     colorFormat: 'rgba8unorm',
     flipY: false
   });
-  const depthRenderer = new ShaderPassRenderer(device, {
+  const depthRenderer = new FullscreenEffectExecutor(device, {
     shaderPasses: [ssrCameraDepthHistoryCopy],
     colorFormat: 'rgba8unorm',
     flipY: false

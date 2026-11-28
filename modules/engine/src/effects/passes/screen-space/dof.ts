@@ -4,7 +4,7 @@
 
 import type {EffectDefinition} from '../../../passes/effect-renderer';
 import type {Texture} from '@luma.gl/core';
-import type {ShaderPass, CompositeShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../passes/fullscreen-effect-module';
 
 const BLUR_SAMPLE_LIMIT = 20;
 
@@ -217,7 +217,7 @@ vec4 dof_sampleColor(sampler2D sourceTexture, vec2 texSize, vec2 texCoord) {
  *
  * This pass samples scene color from `sourceTexture` and scene depth from `depthTexture`, then
  * computes a blur radius from reconstructed linear depth. It is designed to be driven by
- * {@link dofCompositeShaderPass}, which runs the pass twice with different internal
+ * {@link depthOfField}, which runs the pass twice with different internal
  * `texelOffset` values for horizontal and vertical blur.
  *
  * Callers are expected to provide:
@@ -250,7 +250,11 @@ export const dof = {
     circularAperture: {value: 0, private: true}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<DofProps & DofBindings, InternalDofUniforms, DofBindings>;
+} as const satisfies FullscreenEffectModule<
+  DofProps & DofBindings,
+  InternalDofUniforms,
+  DofBindings
+>;
 
 /** Separable depth-of-field pipeline with horizontal and vertical blur passes. */
 export const depthOfField = {
@@ -274,13 +278,6 @@ export const depthOfField = {
   ]
 } as const satisfies EffectDefinition<'blurScratch'>;
 
-/** Compatibility view of the separable depth-of-field effect. */
-export const dofCompositeShaderPass = {
-  name: depthOfField.name,
-  renderTargets: depthOfField.resources,
-  steps: depthOfField.passes
-} as const satisfies CompositeShaderPass<'blurScratch'>;
-
 /**
  * Single-pass circular-aperture DOF. Uses the same camera/lens props as `dof`.
  * The 48-tap normalized disk gather preserves HDR radiance and avoids square bokeh.
@@ -292,7 +289,11 @@ export const bokehDof = {
   source: source.replaceAll('dof', 'bokehDof'),
   fs: fs.replaceAll('dof', 'bokehDof'),
   propTypes: {...dof.propTypes, circularAperture: {value: 1, private: true}}
-} as const satisfies ShaderPass<DofProps & DofBindings, InternalDofUniforms, DofBindings>;
+} as const satisfies FullscreenEffectModule<
+  DofProps & DofBindings,
+  InternalDofUniforms,
+  DofBindings
+>;
 
 /** Circular-aperture depth of field using the frame's scene depth and camera uniforms. */
 export const bokehDofEffect = {

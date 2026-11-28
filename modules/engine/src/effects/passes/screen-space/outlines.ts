@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {type ConfigurableEffectDefinition} from '../../../passes/effect-renderer';
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../passes/fullscreen-effect-module';
 import {depthHelpers} from './screen-space-shader-helpers';
 
 export type OutlineCompositeShaderPassOptions = {
@@ -124,7 +124,7 @@ vec4 screenSpaceOutline_sampleColor(sampler2D sourceTexture, vec2 texSize, vec2 
     useDiagonalSamples: {value: 1, min: 0, max: 1, private: true}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass;
+} as const satisfies FullscreenEffectModule;
 
 const imageOutlinePass = {
   name: 'imageOutline',
@@ -171,7 +171,7 @@ vec4 imageOutline_sampleColor(sampler2D sourceTexture, vec2 texSize, vec2 texCoo
     useDiagonalSamples: {value: 1, min: 0, max: 1, private: true}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass;
+} as const satisfies FullscreenEffectModule;
 
 /** Use depth and reconstructed normals with the full sample pattern. */
 const outlineOptionDefaults: Required<OutlineCompositeShaderPassOptions> = {

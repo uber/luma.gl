@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../../passes/fullscreen-effect-module';
 import {random} from '@luma.gl/shaders';
 
 const source = /* wgsl */ `\
@@ -130,4 +130,4 @@ export const triangleBlur = {
     {sampler: true, uniforms: {delta: [1, 0]}},
     {sampler: true, uniforms: {delta: [0, 1]}}
   ]
-} as const satisfies ShaderPass<TriangleBlurProps, TriangleBlurProps>;
+} as const satisfies FullscreenEffectModule<TriangleBlurProps, TriangleBlurProps>;

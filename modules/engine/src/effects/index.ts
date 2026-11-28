@@ -77,8 +77,7 @@ export {
   dof,
   bokehDof,
   bokehDofEffect,
-  depthOfField,
-  dofCompositeShaderPass
+  depthOfField
 } from './passes/screen-space/dof';
 export type {
   TriangleBlurProps,
@@ -154,7 +153,6 @@ export {
 export type {DepthAwareBlurProps} from './passes/screen-space/depth-aware-blur';
 export {
   depthAwareBlur,
-  depthAwareBlurCompositeShaderPass,
   depthAwareBlurEffect
 } from './passes/screen-space/depth-aware-blur';
 export type {HDRAutoExposureCompositeShaderPassOptions} from './passes/screen-space/hdr-auto-exposure';

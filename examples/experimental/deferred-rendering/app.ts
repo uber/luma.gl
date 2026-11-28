@@ -32,7 +32,7 @@ import {
   MAX_CLUSTERED_POINT_LIGHTS,
   type DeferredPointLight
 } from '@luma.gl/anari';
-import type {ShaderModule, ShaderPass} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 import {type NumberArray3} from '@math.gl/core/types';
 import {type Panel, type SettingsChangeDescriptor} from '@deck.gl-community/panels';
@@ -236,8 +236,8 @@ const deferredDisplayPipeline = {
   resources: {},
   passes: [
     {
-      kind: 'fullscreen',
-      shaderPass: deferredDisplay,
+      kind: 'sample',
+      module: deferredDisplay,
       inputs: {sourceTexture: 'previous'},
       output: 'previous'
     }
@@ -1453,9 +1453,8 @@ fn deferredDisplay_sampleColor(
       maxLightsPerCluster: {value: 64, private: true},
       clusterNearPlane: {value: NEAR_PLANE, private: true},
       clusterFarPlane: {value: FAR_PLANE, private: true}
-    },
-    passes: [{sampler: true}]
-  } as const satisfies ShaderPass<
+    }
+  } as const satisfies ShaderModule<
     Partial<DeferredDisplayUniforms> & DeferredDisplayBindings,
     DeferredDisplayUniforms,
     DeferredDisplayBindings

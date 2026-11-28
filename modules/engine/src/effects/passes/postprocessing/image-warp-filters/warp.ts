@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../../passes/fullscreen-effect-module';
 
 const source = /* wgsl */ `\
 fn warp_sampleColor(
@@ -43,4 +43,4 @@ export const warp = {
   fs,
 
   passes: []
-} as const satisfies ShaderPass<WarpProps, WarpProps>;
+} as const satisfies FullscreenEffectModule<WarpProps, WarpProps>;

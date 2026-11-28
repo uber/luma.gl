@@ -19,10 +19,10 @@ simulates an adjustable local lens distortion without changing geometry or requi
 ## Usage
 
 ```typescript
-import {ShaderPassRenderer} from '@luma.gl/engine';
-import {bulgePinch} from '@luma.gl/engine/effects';
+import {EffectRenderer} from '@luma.gl/engine';
+import {bulgePinchEffect} from '@luma.gl/engine/effects';
 
-const renderer = new ShaderPassRenderer(device, {shaderPasses: [bulgePinch]});
+const renderer = new EffectRenderer(device, {effects: [bulgePinchEffect]});
 
 renderer.renderToScreen({
   sourceTexture: sceneColorTexture,

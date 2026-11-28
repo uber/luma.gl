@@ -5,7 +5,7 @@
 import {resolveEffect} from '../../../engine/src/passes/effect-renderer';
 import {expect, it} from 'vitest';
 import {Buffer, Texture} from '@luma.gl/core';
-import {ShaderPassRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine';
 import {
   ClusteredLightGrid,
   clusteredDeferredLightingEffect,
@@ -195,8 +195,8 @@ it('clustered light grid bins lights and resolves materials on WebGPU', async ()
     ],
     depthStencilAttachment: depthTexture
   });
-  const renderer = new ShaderPassRenderer(device, {
-    shaderPasses: [resolveEffect(clusteredDeferredLightingEffect)],
+  const renderer = new EffectRenderer(device, {
+    effects: [clusteredDeferredLightingEffect],
     colorFormat: 'rgba16float',
     flipY: false
   });

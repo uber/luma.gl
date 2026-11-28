@@ -4,7 +4,7 @@
 // SPDX-FileCopyrightText: Copyright (C) 2011 by Evan Wallace
 // Classic filter adapted from glfx.js; see the package THIRD-PARTY-NOTICES.md.
 
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../../passes/fullscreen-effect-module';
 
 const source = /* wgsl */ `\
 struct brightnessContrastUniforms {
@@ -79,4 +79,4 @@ export const brightnessContrast = {
   },
 
   passes: [{filter: true}]
-} as const satisfies ShaderPass<BrightnessContrastProps>;
+} as const satisfies FullscreenEffectModule<BrightnessContrastProps>;

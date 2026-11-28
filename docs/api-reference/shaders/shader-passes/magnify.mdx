@@ -20,10 +20,10 @@ optionally drawing a border.
 ## Usage
 
 ```typescript
-import {ShaderPassRenderer} from '@luma.gl/engine';
-import {magnify} from '@luma.gl/engine/effects';
+import {EffectRenderer} from '@luma.gl/engine';
+import {magnifyEffect} from '@luma.gl/engine/effects';
 
-const renderer = new ShaderPassRenderer(device, {shaderPasses: [magnify]});
+const renderer = new EffectRenderer(device, {effects: [magnifyEffect]});
 
 renderer.renderToScreen({
   sourceTexture: sceneColorTexture,

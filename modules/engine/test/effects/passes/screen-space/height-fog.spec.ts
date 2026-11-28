@@ -5,7 +5,7 @@
 import {resolveEffect, resolveEffectOptions} from '../../../../src/passes/effect-renderer';
 import {expect, it} from 'vitest';
 import {Buffer, Texture} from '@luma.gl/core';
-import {ShaderPassRenderer} from '@luma.gl/engine';
+import {FullscreenEffectExecutor} from '../../../../src/passes/fullscreen-effect-executor';
 import {volumetricFog, heightFogPass, type HeightFogPassUniforms} from '@luma.gl/engine/effects';
 import {heightFog, getShaderModuleUniformLayoutValidationResult} from '@luma.gl/shaders';
 import {Matrix4} from '@math.gl/core/matrix';
@@ -51,7 +51,7 @@ for (const backend of ['webgpu', 'webgl'] as const) {
       colorAttachments: [],
       depthStencilAttachment: depth
     });
-    const renderer = new ShaderPassRenderer(device, {
+    const renderer = new FullscreenEffectExecutor(device, {
       shaderPasses: [resolveEffect(resolveEffectOptions(volumetricFog, {mode: 'height'}))],
       colorFormat: 'rgba32float'
     });

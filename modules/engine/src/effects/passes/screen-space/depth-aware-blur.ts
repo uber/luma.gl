@@ -4,7 +4,7 @@
 
 import type {EffectDefinition} from '../../../passes/effect-renderer';
 import type {Texture} from '@luma.gl/core';
-import type {ShaderPass, CompositeShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../passes/fullscreen-effect-module';
 
 export type DepthAwareBlurProps = {
   direction?: [number, number];
@@ -77,7 +77,7 @@ export const depthAwareBlur = {
     spatialSigma: {value: 3, min: 0.1, softMax: 8}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+} as const satisfies FullscreenEffectModule<
   DepthAwareBlurProps & DepthAwareBlurBindings,
   DepthAwareBlurUniforms,
   DepthAwareBlurBindings
@@ -103,10 +103,3 @@ export const depthAwareBlurEffect = {
     }
   ]
 } as const satisfies EffectDefinition<'depthAwareBlurScratch'>;
-
-/** Compatibility view of the separable depth-aware blur effect. */
-export const depthAwareBlurCompositeShaderPass = {
-  name: depthAwareBlurEffect.name,
-  renderTargets: depthAwareBlurEffect.resources,
-  steps: depthAwareBlurEffect.passes
-} satisfies CompositeShaderPass<'depthAwareBlurScratch'>;
