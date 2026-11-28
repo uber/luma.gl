@@ -535,3 +535,11 @@ graph.add(new GPUCommandEffectOperation({
 ```
 
 Map the trace uniforms to frame fields for projection, inverse projection, and sampling index. Map the temporal uniforms to inverse projection and both jitter values. Supply all four history pairs' bindings to each encoding and advance them together after submission.
+
+#### Retain screen-space reflections in a graph[​](#retain-screen-space-reflections-in-a-graph "Direct link to Retain screen-space reflections in a graph")
+
+Add `ssr` to a `GPUCommandEffectOperation` with the same scene color, hardware depth, and normal/roughness views used for direct rendering. Use the `quality` preset or `resolutionScale` to choose the tracing resolution.
+
+* For `reprojection: 'velocity'`, bind motion in unjittered top-left UV units, current minus previous. Map `currentJitter` and `previousJitter` to `ssrTemporal`. Use two trace-sized `rgba16float` pairs named `ssrHistory` and `ssrHistoryDepth`.
+* For `reprojection: 'camera'`, map the current-to-previous clip and view transforms and previous inverse projection to `ssrCameraTemporal`. The clip transform must match the jittered depth projections when jitter is enabled. Use trace-sized `rgba16float` reflection history plus full-resolution `rgba8unorm` pairs for packed depth and `ssrHistoryNormal`.
+* Map projection and inverse projection to `ssrTrace`, and map inverse projection to `ssrSpatial` and `ssrComposite`. Set the active temporal module's `historyWeight` to zero in `resetUniforms`. Bind and advance all retained pairs together after submission.
