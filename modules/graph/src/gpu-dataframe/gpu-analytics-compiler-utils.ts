@@ -209,7 +209,7 @@ export function createGPUAnalyticsOutputVector<Format extends GPUAnalyticsScalar
 
 /** Builds one dense output batch from borrowed wrappers while preserving source schema metadata. */
 export function createGPUAnalyticsResultTable<Source extends GPUTypeMap, Result extends GPUTypeMap>(
-  source: GPUTable<Source>,
+  source: {schema: Pick<GPUTable<Source>['schema'], 'metadata'>},
   fields: readonly GPUField[],
   vectors: ReadonlyMap<string, GPUVector<GPUAnalyticsScalarFormat>>
 ): GPUTable<Result> {
@@ -321,4 +321,53 @@ export function getGPUAnalyticsShaderType(format: GPUAnalyticsScalarFormat): 'f3
     case 'uint32':
       return 'u32';
   }
+}
+
+/** Access contract for one packed-word kernel binding. */
+type GPUAnalyticsWordBinding = Readonly<{
+  view: GraphDataView;
+  access: 'read' | 'write' | 'read-write';
+}>;
+
+/** Adds a bounds-checked packed-word kernel with resource access derived from its bindings. */
+export function addGPUAnalyticsWordPass(
+  graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+  id: string,
+  length: number,
+  bindings: Readonly<Record<string, GPUAnalyticsWordBinding>>,
+  body: string
+): void {
+  /** Binding order shared by the WGSL declarations and the graph. */
+  const entries = Object.entries(bindings);
+  /** Storage declarations matching each graph resource access. */
+  const declarations = entries
+    .map(
+      ([name, binding], index) =>
+        `@group(0) @binding(${index}) var<storage, ${binding.access === 'read' ? 'read' : 'read_write'}> ${name}: array<u32>;`
+    )
+    .join('\n');
+  addGPUAnalyticsComputePass(graph, {
+    id,
+    length,
+    source: `${declarations}
+@compute @workgroup_size(${LU_ANALYTICS_WORKGROUP_SIZE})
+fn main(
+  @builtin(local_invocation_index) localInvocationIndex: u32,
+  @builtin(workgroup_id) workgroupId: vec3<u32>
+) {
+  ${getGPUAnalyticsInvocationIndexSource(graph, length)}
+  if (index >= ${length}u) { return; }
+  ${body}
+}`,
+    bindings: Object.fromEntries(entries.map(([name, binding]) => [name, binding.view])),
+    resources: entries.map(([, binding]) => ({
+      buffer: binding.view,
+      usage:
+        binding.access === 'read'
+          ? 'storage-read'
+          : binding.access === 'write'
+            ? 'storage-write'
+            : 'storage-read-write'
+    }))
+  });
 }

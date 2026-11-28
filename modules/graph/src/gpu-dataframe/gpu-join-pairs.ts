@@ -20,10 +20,8 @@ import {
   type GPUDataFrameJoinType
 } from './gpu-join-query';
 import {
-  addGPUAnalyticsComputePass,
+  addGPUAnalyticsWordPass,
   createGPUAnalyticsOutputVector,
-  getGPUAnalyticsInvocationIndexSource,
-  LU_ANALYTICS_WORKGROUP_SIZE,
   validateGPUAnalyticsOutputLength,
   validateGPUAnalyticsSource
 } from './gpu-analytics-compiler-utils';
@@ -89,8 +87,6 @@ export class CompiledGPUDataFrameJoinPairs {
   }
 }
 
-/** Read/write declaration for one kernel binding. */
-type JoinBinding = Readonly<{view: GraphDataView; access: 'read' | 'write' | 'read-write'}>;
 /** A canonical packed key tuple and original batch identity. */
 type JoinBatch = Readonly<{keys: GraphDataView<'uint32'>; length: number; first: number}>;
 /** Caps one invocation's sequential candidate work independently of batch size. */
@@ -212,7 +208,7 @@ export function compileGPUDataFrameJoinPairs<Left extends GPUTypeMap, Right exte
       keys.map(key => key.right),
       mixed
     );
-    addPairPass(
+    addGPUAnalyticsWordPass(
       graph,
       'join-pairs-reset',
       1,
@@ -278,7 +274,7 @@ function prepareBatches<Source extends GPUTypeMap>(
       const validity = column.validity?.data[batchIndex];
       /** Float32 normalizes signed zero and excludes NaN keys. */
       const floating = values.format === 'float32';
-      addPairPass(
+      addGPUAnalyticsWordPass(
         graph,
         batchId + '-key-' + keyIndex,
         batch.numRows,
@@ -321,7 +317,7 @@ function addBatchJoin(
   const base = createTransientView(graph, id + '-base', 'uint32', 1);
   /** Candidate counts updated by right-side tiles in order. */
   const matchCounts = {view: counts, access: 'read-write'} as const;
-  addPairPass(
+  addGPUAnalyticsWordPass(
     graph,
     id + '-reset',
     left.length,
@@ -350,7 +346,7 @@ function addBatchJoin(
   });
 
   for (const tile of tiles) {
-    addPairPass(
+    addGPUAnalyticsWordPass(
       graph,
       tile.id + '-count',
       left.length,
@@ -390,7 +386,7 @@ matches[index] += count;
       ? counts
       : createTransientView(graph, id + '-output-lengths', 'uint32', left.length);
   if (type !== 'inner') {
-    addPairPass(
+    addGPUAnalyticsWordPass(
       graph,
       id + '-lengths',
       left.length,
@@ -402,7 +398,7 @@ matches[index] += count;
     );
   }
   graph.add(new GPUScan({id: id + '-scan', input: lengths, output: offsets}));
-  addPairPass(
+  addGPUAnalyticsWordPass(
     graph,
     id + '-totals',
     1,
@@ -430,7 +426,7 @@ counts[2] = select(0u, 1u, counts[0] > ${capacity}u);
   } as const;
 
   if (type !== 'inner') {
-    addPairPass(
+    addGPUAnalyticsWordPass(
       graph,
       id + '-emit-unpaired',
       left.length,
@@ -454,7 +450,7 @@ if (position < ${capacity}u && matches[index] ${type === 'semi' ? '!=' : '=='} 0
 
   /** Capped absolute destinations advanced in right-tile order. */
   const cursors = createTransientView(graph, id + '-cursors', 'uint32', left.length);
-  addPairPass(
+  addGPUAnalyticsWordPass(
     graph,
     id + '-start-cursors',
     left.length,
@@ -466,7 +462,7 @@ if (position < ${capacity}u && matches[index] ${type === 'semi' ? '!=' : '=='} 0
     'cursors[index] = base[0] + offsets[index];'
   );
   for (const tile of tiles) {
-    addPairPass(
+    addGPUAnalyticsWordPass(
       graph,
       tile.id + '-scatter',
       left.length,
@@ -493,47 +489,4 @@ cursors[index] = position;
 `
     );
   }
-}
-
-/** Adds one bounds-checked join kernel with resource uses derived from its bindings. */
-function addPairPass(
-  graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
-  id: string,
-  length: number,
-  bindings: Readonly<Record<string, JoinBinding>>,
-  body: string
-): void {
-  /** Binding order shared by the WGSL declarations and the graph. */
-  const entries = Object.entries(bindings);
-  /** Storage declarations matching each graph resource access. */
-  const declarations = entries
-    .map(
-      ([name, binding], index) =>
-        `@group(0) @binding(${index}) var<storage, ${binding.access === 'read' ? 'read' : 'read_write'}> ${name}: array<u32>;`
-    )
-    .join('\n');
-  addGPUAnalyticsComputePass(graph, {
-    id,
-    length,
-    source: `${declarations}
-@compute @workgroup_size(${LU_ANALYTICS_WORKGROUP_SIZE})
-fn main(
-  @builtin(local_invocation_index) localInvocationIndex: u32,
-  @builtin(workgroup_id) workgroupId: vec3<u32>
-) {
-  ${getGPUAnalyticsInvocationIndexSource(graph, length)}
-  if (index >= ${length}u) { return; }
-  ${body}
-}`,
-    bindings: Object.fromEntries(entries.map(([name, binding]) => [name, binding.view])),
-    resources: entries.map(([, binding]) => ({
-      buffer: binding.view,
-      usage:
-        binding.access === 'read'
-          ? 'storage-read'
-          : binding.access === 'write'
-            ? 'storage-write'
-            : 'storage-read-write'
-    }))
-  });
 }
