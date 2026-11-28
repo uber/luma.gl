@@ -15,6 +15,7 @@ import {
   hexagonalPixelate,
   hueSaturation,
   ink,
+  levelsEffect,
   magnify,
   noise,
   sepia,
@@ -27,6 +28,7 @@ import {
   vignette,
   zoomBlur
 } from '@luma.gl/engine/effects';
+import type {EffectDefinition} from '@luma.gl/engine';
 import type {ShaderModule} from '@luma.gl/shaders';
 
 export type EffectCategory =
@@ -50,9 +52,15 @@ export const EFFECT_CATEGORY_ORDER: readonly EffectCategory[] = [
   'Finish & Detail'
 ];
 
+export const EFFECT_DEFINITIONS: Record<string, EffectDefinition<never>> = {
+  levels: levelsEffect,
+  [smaaEffect.passes[0].module.name]: smaaEffect
+};
+
 export const EFFECT_SHADER_PASSES: Record<string, ShaderModule> = {
   brightnessContrast,
   hueSaturation,
+  levels: levelsEffect.passes[0].module,
   sepia,
   toneMapping,
   vibrance,
@@ -90,6 +98,11 @@ export const EFFECT_DETAILS: Record<string, EffectDetails> = {
   hueSaturation: {
     label: 'Hue + Saturation',
     description: 'Rotates the palette and controls chroma intensity.',
+    category: 'Color & Tone'
+  },
+  levels: {
+    label: 'Levels',
+    description: 'Adjusts input and output ranges and midtone gamma by RGB channel.',
     category: 'Color & Tone'
   },
   sepia: {

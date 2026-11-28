@@ -108,6 +108,32 @@ original row order and use linear clamp-to-edge sampling for both. The
 [example loader](https://github.com/visgl/luma.gl/blob/master/examples/showcase/postprocessing/smaa-lookups.ts)
 shows the upload.
 
+## Adjust image levels
+
+Add `levelsEffect` to adjust normalized RGB. Each channel maps its
+input black point to its output black point and its input white point to
+its output white point. Gamma above one brightens the midtones. Use equal
+components to apply the same adjustment to all three channels. Use it after
+tone mapping for display-referred adjustments. The effect preserves alpha.
+
+```ts
+import {levelsEffect} from '@luma.gl/engine/effects';
+
+const levels = {
+  effect: levelsEffect,
+  options: {
+    inputBlack: [0.06, 0.06, 0.06],
+    inputWhite: [0.92, 0.92, 0.92],
+    gamma: [1.15, 1, 0.94]
+  }
+} as const;
+// Include levels in the EffectRenderer effects array.
+```
+
+<ClientOnlyLiveExample activationLabel="Run the Levels example" height={460}>
+  <PostprocessingExample effect="levels" embedded showStats={false} />
+</ClientOnlyLiveExample>
+
 ## Apply glfx image filters
 
 <ClientOnlyLiveExample activationLabel="Run the sepia example" height={460}>

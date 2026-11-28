@@ -25,9 +25,8 @@ import {
   makeExampleTabbedPanel,
   makeHtmlCustomPanel
 } from '../../example-panels';
-import {smaaEffect} from '@luma.gl/engine/effects';
 import {loadSMAALookups} from './smaa-lookups';
-import {EFFECT_DETAILS, EFFECT_SHADER_PASSES} from './effect-catalog';
+import {EFFECT_DEFINITIONS, EFFECT_DETAILS, EFFECT_SHADER_PASSES} from './effect-catalog';
 import {kineticSceneEffect, kineticScenePass} from './kinetic-scene-pass';
 import {
   DEFAULT_LOOK_NAME,
@@ -235,12 +234,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     const effectPasses = this.activePassNames
       .map(passName => this.shaderPassMap[passName])
       .filter((shaderPass): shaderPass is ShaderModule => Boolean(shaderPass));
-    return [
-      kineticSceneEffect,
-      ...effectPasses.map(shader =>
-        shader.name === smaaEffect.passes[0].module.name ? smaaEffect : makeEffect(shader)
-      )
-    ];
+    return [kineticSceneEffect, ...effectPasses.map(makeEffect)];
   }
 
   private makeActiveUniforms(): Record<string, EffectState> {
@@ -762,9 +756,12 @@ function getControlBounds(
 }
 
 function makeEffect(shaderPass: ShaderModule): EffectDefinition<never> {
-  return {
-    name: shaderPass.name,
-    resources: {},
-    passes: [{kind: 'fullscreen', shaderPass}]
-  };
+  const effect = EFFECT_DEFINITIONS[shaderPass.name];
+  return (
+    effect ?? {
+      name: shaderPass.name,
+      resources: {},
+      passes: [{kind: 'fullscreen', shaderPass}]
+    }
+  );
 }
