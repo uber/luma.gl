@@ -23,6 +23,7 @@ import {
   FINGER_LENGTH,
   BIN_ANGLES,
   BIN_DESTINATION,
+  CROWDED_BIN_PAD_HALF_EXTENTS,
   makeBinWorkcell,
   type BinScenario
 } from './bin-workcell';
@@ -49,6 +50,9 @@ export function makeGripperTrial(
   const base: Vector = [0, 0, 0.98];
   const box: Vector = [0.19, 0.2, 0.24];
   const padRadius = 0.095;
+  const padShape = bin?.parts
+    ? {type: 'box' as const, halfExtents: CROWDED_BIN_PAD_HALF_EXTENTS}
+    : {type: 'sphere' as const, radius: padRadius};
   const bodies: GPURigidBody[] = [
     {
       position: [0, 0, -0.12],
@@ -152,6 +156,12 @@ export function makeGripperTrial(
       0.3,
       {type: 'sphere', radius: padRadius}
     );
+    if (padShape.type === 'box') {
+      // Change the surface geometry while preserving the calibrated finger inertia.
+      const finger = bodies[bodies.length - 1];
+      finger.shape = padShape;
+      finger.inertiaDiagonal = links[links.length - 1].inertia;
+    }
   }
   const position: Vector = [REACH, 0, box[2]];
   bodies.push({
@@ -193,7 +203,8 @@ export function makeGripperTrial(
     {link: 'right', radius: padRadius}
   ] as const;
   const colliders: GPUArticulationCollider[] = [
-    ...pads.map(pad => ({link: pad.link, shape: {type: 'sphere' as const, radius: pad.radius}})),
+    // A contact patch distributes grip forces and resists rolling during the lift.
+    ...pads.map(pad => ({link: pad.link, shape: padShape, faceManifold: padShape.type === 'box'})),
     {
       link: 'boom',
       shape: {type: 'capsule', radiusTop: 0.065, radiusBottom: 0.065, height: 1.28},

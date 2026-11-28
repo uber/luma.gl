@@ -4,6 +4,7 @@
 
 ### v10.0.0-rc.2
 
+- Stabilize the crowded-bin robot arm on software WebGPU with flat gripper pads that maintain contact through lift, placement, and regrasp.
 - Upgrade to math.gl 5.0.5 and loaders.gl 5.0.3. Use Arrow SQL aggregates to verify GPU filter results in the GPU Data Analysis example.
 - Expand GPU SQL with math functions, source-order pagination, and filtering and paging after aggregation. Extend GPU data evaluation to segmented data and reject unaligned GPU table storage offsets.
 - Add GPU mesh tangent generation, vertex degree and weak-component labeling over caller-owned CSR, and compact GPU H3 boundary rings that support pentagons and face crossings.
