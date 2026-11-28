@@ -583,6 +583,103 @@ test('GROUP BY agrees with math.gl on nullable keys and ordered pagination', asy
   );
 });
 
+test.each([
+  {predicate: 'total > 0 AND known = 5', tail: 'ORDER BY COUNT(score) LIMIT 1', expected: [3.5]},
+  {predicate: 'total > 0 AND known = 5', tail: 'ORDER BY 1 LIMIT 0', expected: []},
+  {predicate: 'known = 5', tail: 'OFFSET 1', expected: []},
+  {predicate: 'total < 0', tail: '', expected: []},
+  {predicate: 'total > NULL', tail: '', expected: []}
+])('global HAVING matches Arrow execution for $predicate $tail', async ({
+  predicate,
+  tail,
+  expected
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const referenceInput = queryArrowSQL(
+    'SELECT SUM(score) AS total, COUNT(score) AS known FROM samples',
+    new Map([['samples', samples]])
+  );
+  // The installed math.gl version predates HAVING. Execute the same stages through Arrow SQL.
+  const reference = queryArrowSQL(
+    `SELECT total FROM aggregated WHERE ${predicate} ${tail.replace('COUNT(score)', 'total').replace('ORDER BY 1', 'ORDER BY total')}`,
+    new Map([['aggregated', referenceInput]])
+  );
+  const actual = await executeGPUQuery(
+    device,
+    samples,
+    `SELECT SUM(score) AS total FROM samples HAVING ${predicate.replace('known', 'COUNT(score)')} ${tail}`
+  );
+  expect(Array.from(reference.getChild('total') ?? [])).toEqual(expected);
+  expect(Array.from(actual.getChild('total') ?? [])).toEqual(expected);
+  expect(actual.schema.fields.map(field => field.name)).toEqual(['total']);
+});
+
+test('global HAVING retains the empty-input aggregate row when COUNT is zero', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const empty = new arrow.Table(samples.schema);
+  const output = await executeGPUQuery(
+    device,
+    empty,
+    'SELECT COUNT(*) AS total FROM samples HAVING COUNT(*) = 0'
+  );
+  expect(Array.from(output.getChild('total') ?? [])).toEqual([0]);
+});
+
+test('joined global HAVING can filter an alias with a hidden right aggregate', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const right = makeSamples([2, 4, 5], [6, 3, null]);
+  const from = 'FROM samples l LEFT JOIN payloads r ON l.id = r.id';
+  const aggregate = queryArrowSQL(
+    `SELECT SUM(r.score) AS total, COUNT(r.score) AS known ${from}`,
+    new Map([
+      ['samples', samples],
+      ['payloads', right]
+    ])
+  );
+  const parameters = {minimum: 8};
+  const reference = queryArrowSQL(
+    'SELECT total FROM aggregated WHERE total > :minimum AND known = 2 LIMIT 1',
+    new Map([['aggregated', aggregate]]),
+    {parameters}
+  );
+  const result = await executeGPUQuery(
+    device,
+    samples,
+    `SELECT SUM(r.score) AS total ${from} HAVING total > :minimum AND COUNT(r.score) = 2 LIMIT 1`,
+    parameters,
+    right
+  );
+  expect(Array.from(reference.getChild('total') ?? [])).toEqual([9]);
+  expect(Array.from(result.getChild('total') ?? [])).toEqual([9]);
+  expect(result.schema.fields.map(field => field.name)).toEqual(['total']);
+});
+
+test('unordered grouped pagination applies after HAVING', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const input = makeSamples([1, 2, 3, 4, 5], [1, 1, 2, 3, 3]);
+  const aggregated = queryArrowSQL(
+    'SELECT score, COUNT(*) AS total FROM samples GROUP BY score',
+    new Map([['samples', input]])
+  );
+  const expected = queryArrowSQL(
+    'SELECT score FROM aggregated WHERE total > 1 LIMIT 1 OFFSET 1',
+    new Map([['aggregated', aggregated]])
+  );
+  const output = await executeGPUQuery(
+    device,
+    input,
+    'SELECT score, COUNT(*) AS total FROM samples GROUP BY score HAVING total > 1 LIMIT 1 OFFSET 1'
+  );
+  expect(Array.from(output.getChild('score') ?? [])).toEqual(
+    Array.from(expected.getChild('score') ?? [])
+  );
+  expect(Array.from(output.getChild('total') ?? [])).toEqual([2]);
+});
+
 /** Builds a native Arrow table with stable input types and nullable scores. */
 function makeSamples(identifiers: number[], scores: (number | null)[]): arrow.Table {
   return arrow.tableFromArrays({

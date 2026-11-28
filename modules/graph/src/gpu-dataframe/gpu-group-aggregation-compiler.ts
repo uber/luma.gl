@@ -53,7 +53,11 @@ import {
   type GPUDataFrameQueryParameters
 } from './gpu-query-compiler';
 
-import {addGPUGlobalOrdering, type GPUGlobalSortKey} from './gpu-global-sort-compiler';
+import {
+  addGPUDataFrameSourcePage,
+  addGPUGlobalOrdering,
+  type GPUGlobalSortKey
+} from './gpu-global-sort-compiler';
 
 import {prepareGPUJoinAggregation, type GPUAggregateJoin} from './gpu-join-compiler';
 
@@ -116,7 +120,8 @@ export function compileGPUDataFrameObservedAggregation(
   having?: GPUExpression<boolean, string>,
   join?: GPUAggregateJoin,
   maxMeanScratchBytes?: number,
-  maxReductionScratchBytes?: number
+  maxReductionScratchBytes?: number,
+  page?: {offset: number; limit: number}
 ): CompiledGPUDataFrameGroupedAggregation {
   if (source.numRows > 0) validateGPUGroupingCapacity(source, source.numRows, graph);
   validateGPUGroupingSourceColumns(
@@ -142,7 +147,8 @@ export function compileGPUDataFrameObservedAggregation(
           ordering,
           having,
           maxMeanScratchBytes,
-          maxReductionScratchBytes
+          maxReductionScratchBytes,
+          page
         );
       return join ? prepareGPUJoinAggregation(source, context, join, prepare) : prepare(context);
     }
@@ -168,7 +174,8 @@ export function compileGPUDataFrameGroupedAggregation<
   having?: GPUExpression<boolean, string>,
   join?: GPUAggregateJoin,
   maxMeanScratchBytes?: number,
-  maxReductionScratchBytes?: number
+  maxReductionScratchBytes?: number,
+  page?: {offset: number; limit: number}
 ): CompiledGPUDataFrameGroupedAggregation<Result> {
   validateGPUGroupingCapacity(source, groupCount, graph);
   validateGPUGroupingSourceColumns(source, [key], definitions);
@@ -190,7 +197,8 @@ export function compileGPUDataFrameGroupedAggregation<
           ordering,
           having,
           maxMeanScratchBytes,
-          maxReductionScratchBytes
+          maxReductionScratchBytes,
+          page
         );
       return join ? prepareGPUJoinAggregation(source, context, join, prepare) : prepare(context);
     }
@@ -253,7 +261,8 @@ function addGPUGroupedAggregationToGraph<Selection extends GPUTypeMap, Result ex
   orderBy?: readonly GPUGlobalSortKey<keyof Result & string>[],
   having?: GPUExpression<boolean, string>,
   maxMeanScratchBytes?: number,
-  maxReductionScratchBytes?: number
+  maxReductionScratchBytes?: number,
+  page?: {offset: number; limit: number}
 ): GPUDataFrameQueryExtensionResult<Result, CompiledGPUDataFrameGroupedAggregation<Result>> {
   const graph = context.graph;
   const prefix = `${context.queryId}-group`;
@@ -421,7 +430,7 @@ function addGPUGroupedAggregationToGraph<Selection extends GPUTypeMap, Result ex
       )
     ) as Readonly<GPUDataFrameDictionaries<Result>>;
 
-    if ((orderBy || having) && !rowSelection) {
+    if ((orderBy || having || page) && !rowSelection) {
       const mask = createGPUGroupedOutputVector(
         graph.device,
         prefix + '-dense-mask',
@@ -499,6 +508,23 @@ function addGPUGroupedAggregationToGraph<Selection extends GPUTypeMap, Result ex
         })
       );
       rowSelection = {...rowSelection, mask};
+    }
+
+    if (page && rowSelection) {
+      addGPUDataFrameSourcePage(
+        {
+          graph,
+          queryId: prefix + '-page',
+          table: resultTable,
+          validity: validity as GPUDataFrameValidity<Result>,
+          dictionaries,
+          selectionMask: graph.importGPUVector(prefix + '-page-mask', rowSelection.mask),
+          rowIndices: graph.importGPUVector(prefix + '-page-rows', rowSelection.rows),
+          selectedCounts: graph.importGPUVector(prefix + '-page-count', rowSelection.count)
+        },
+        page.offset,
+        page.limit
+      );
     }
 
     const ordering =

@@ -134,48 +134,7 @@ export function compileGPUDataFrameSourcePage<Selection extends GPUTypeMap>(
     derivedColumns,
     {
       prepare: context => {
-        /** Transient exclusive rank of each row among the WHERE-selected rows. */
-        const ranks = createTransientVectorView(
-          graph,
-          context.queryId + '-page-ranks',
-          context.selectionMask
-        );
-        graph.add(
-          new GPUScan({
-            id: context.queryId + '-page-scan',
-            input: context.selectionMask,
-            output: ranks
-          })
-        );
-        /** Fallback source IDs for batches without an explicit offset. */
-        let sourceOffset = 0;
-        for (const [batchIndex, batch] of context.table.batches.entries()) {
-          /** Filters the existing mask using the global source-order rank. */
-          const selection = context.selectionMask.data[batchIndex];
-          if (selection.length) {
-            /** Ensures unselected rows stay unselected even if their prefix is in the page. */
-            const id = context.queryId + '-page-' + batchIndex;
-            addGPUGlobalTopKSelectionPass(graph, id, {
-              ranks: ranks.data[batchIndex],
-              selection,
-              globalOffset: 0,
-              offset,
-              limit,
-              preserveSelection: true
-            });
-            graph.add(
-              new GPUVisibilityWorkflow({
-                id: id + '-compact',
-                predicates: [{kind: 'selection', mask: selection}],
-                outputMask: selection,
-                output: context.rowIndices.data[batchIndex],
-                count: context.selectedCounts.data[batchIndex],
-                firstSourceIndex: batch.sourceInfo?.sourceRowIndexOffset ?? sourceOffset
-              })
-            );
-          }
-          sourceOffset += batch.numRows;
-        }
+        addGPUDataFrameSourcePage(context, offset, limit);
         return {
           table: context.table,
           validity: context.validity,
@@ -185,6 +144,58 @@ export function compileGPUDataFrameSourcePage<Selection extends GPUTypeMap>(
       }
     }
   );
+}
+
+/** Applies a source-order window to an existing GPU selection and recompacts its batches. @internal */
+export function addGPUDataFrameSourcePage<Selection extends GPUTypeMap>(
+  context: GPUDataFrameQueryExtensionContext<Selection>,
+  offset: number,
+  limit: number
+): void {
+  const {graph} = context;
+  if (context.selectionMask.length === 0) return;
+  /** Transient exclusive rank of each row among the WHERE-selected rows. */
+  const ranks = createTransientVectorView(
+    graph,
+    context.queryId + '-page-ranks',
+    context.selectionMask
+  );
+  graph.add(
+    new GPUScan({
+      id: context.queryId + '-page-scan',
+      input: context.selectionMask,
+      output: ranks
+    })
+  );
+  /** Fallback source IDs for batches without an explicit offset. */
+  let sourceOffset = 0;
+  for (const [batchIndex, batch] of context.table.batches.entries()) {
+    /** Filters the existing mask using the global source-order rank. */
+    const selection = context.selectionMask.data[batchIndex];
+    if (selection.length) {
+      /** Ensures unselected rows stay unselected even if their prefix is in the page. */
+      const id = context.queryId + '-page-' + batchIndex;
+      addGPUGlobalTopKSelectionPass(graph, id, {
+        ranks: ranks.data[batchIndex],
+        selection,
+        globalOffset: 0,
+        offset,
+        limit,
+        preserveSelection: true
+      });
+      graph.add(
+        new GPUVisibilityWorkflow({
+          id: id + '-compact',
+          predicates: [{kind: 'selection', mask: selection}],
+          outputMask: selection,
+          output: context.rowIndices.data[batchIndex],
+          count: context.selectedCounts.data[batchIndex],
+          firstSourceIndex: batch.sourceInfo?.sourceRowIndexOffset ?? sourceOffset
+        })
+      );
+    }
+    sourceOffset += batch.numRows;
+  }
 }
 
 /** Validates source identity, packed sort length, and storage capacity before GPU allocations. */
