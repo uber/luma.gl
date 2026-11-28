@@ -268,7 +268,7 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
       case 'unary':
         return this.emitUnary(node.operator, node.operand, expected);
       case 'binary':
-        return this.emitBinary(node.operator, node.left, node.right, expected);
+        return this.emitBinary(node, expected);
       default:
         throw new Error('GPUDataFrame expression contains an unsupported operation');
     }
@@ -581,11 +581,11 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
   }
 
   private emitBinary(
-    operator: GPUExpressionBinaryOperator,
-    leftNode: GPUExpressionNode,
-    rightNode: GPUExpressionNode,
+    node: Extract<GPUExpressionNode, {kind: 'binary'}>,
     expected?: GPUQueryValueFormat
   ): GPUQueryExpressionShaderValue {
+    /** Carries SQL-specific range semantics through to the scalar shader. */
+    const {operator, left: leftNode, right: rightNode, checkedArithmetic} = node;
     if (operator === 'and' || operator === 'or') {
       const left = this.emit(leftNode, 'boolean');
       const right = this.emit(rightNode, 'boolean');
@@ -647,32 +647,43 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
       );
     }
     if (
-      operator === 'divide' &&
+      (operator === 'divide' ||
+        (checkedArithmetic &&
+          (operator === 'add' || operator === 'subtract' || operator === 'multiply'))) &&
       (format === 'float32' || format === 'sint32' || format === 'uint32')
     ) {
-      /** Signed and unsigned zero, or either sign of Float32 zero. */
-      const zero =
-        format === 'float32'
-          ? `((bitcast<u32>(${right.value}) & 0x7fffffffu) == 0u)`
-          : `(${right.value} == ${format === 'sint32' ? '0i' : '0u'})`;
-      /** Int32's minimum value divided by -1 has no representable result. */
-      const invalid =
-        format === 'sint32'
-          ? `(${zero} || (${left.value} == bitcast<i32>(0x80000000u) && ${right.value} == -1i))`
-          : zero;
-      /** Avoid evaluating undefined integer division even when the result will be null. */
-      const unit = format === 'float32' ? '1.0' : format === 'sint32' ? '1i' : '1u';
+      /** Avoid evaluating division by zero or the unrepresentable Int32 quotient. */
+      let divisor = right.value;
+      /** Domain failure for the original operands. */
+      let invalid = 'false';
+      if (operator === 'divide') {
+        /** Detects zero in the input format, including negative Float32 zero. */
+        const zero =
+          format === 'float32'
+            ? `((bitcast<u32>(${right.value}) & 0x7fffffffu) == 0u)`
+            : `(${right.value} == ${format === 'sint32' ? '0i' : '0u'})`;
+        invalid =
+          format === 'sint32'
+            ? `(${zero} || (${left.value} == bitcast<i32>(0x80000000u) && ${right.value} == -1i))`
+            : zero;
+        /** Safe replacement divisor for rows that cannot produce a quotient. */
+        const unit = format === 'float32' ? '1.0' : format === 'sint32' ? '1i' : '1u';
+        divisor = `select(${right.value}, ${unit}, ${invalid} || !${right.valid})`;
+      }
+      /** Typed arithmetic result before the validity and error checks. */
       const result = this.addValue(
         format,
-        `(${left.value} / select(${right.value}, ${unit}, ${invalid} || !${right.valid}))`,
+        `(${left.value} ${getGPUQueryBinaryOperator(operator)} ${divisor})`,
         'true'
       ).value;
-      /** Match Arrow's checked overflow for finite Float32 operands. */
+      /** A nonfinite result is an overflow only when both Float32 operands were finite. */
       const overflow =
         format === 'float32'
           ? `((bitcast<u32>(${left.value}) & 0x7fffffffu) < 0x7f800000u && (bitcast<u32>(${right.value}) & 0x7fffffffu) < 0x7f800000u && (bitcast<u32>(${result}) & 0x7fffffffu) >= 0x7f800000u)`
-          : 'false';
+          : getGPUIntegerArithmeticOverflow(operator, format, left.value, right.value, result);
+      /** SQL nulls remain null even when the other operand would cause an error. */
       const validOperands = `(${left.valid} && ${right.valid})`;
+      /** Combines domain and representable-range failures. */
       const failed = `(${invalid} || ${overflow})`;
       return this.addValue(
         format,
@@ -1008,6 +1019,39 @@ fn gpuDataFrameFloatMod(dividendBits: u32, divisor: u32) -> f32 {
 /** Converts a closed scalar format to the corresponding native WGSL scalar type. @internal */
 export function getGPUQueryShaderType(format: GPUQueryValueFormat): string {
   return format === 'boolean' ? 'bool' : getGPUVectorWGSLLayout(format).shaderType;
+}
+
+/** Checks 32-bit integer arithmetic without requiring 64-bit storage or WGSL integers. */
+function getGPUIntegerArithmeticOverflow(
+  operator: 'add' | 'subtract' | 'multiply' | 'divide',
+  format: 'sint32' | 'uint32',
+  left: string,
+  right: string,
+  result: string
+): string {
+  if (operator === 'divide') return 'false';
+  if (format === 'uint32') {
+    if (operator === 'add') return `(${result} < ${left})`;
+    if (operator === 'subtract') return `(${left} < ${right})`;
+    return `(${left} > 0xffffffffu / max(1u, ${right}))`;
+  }
+  if (operator === 'add') {
+    return `((${right} > 0i && ${result} < ${left}) || (${right} < 0i && ${result} > ${left}))`;
+  }
+  if (operator === 'subtract') {
+    return `((${right} > 0i && ${result} > ${left}) || (${right} < 0i && ${result} < ${left}))`;
+  }
+  /** Unsigned magnitudes can represent abs(Int32 minimum) exactly. */
+  const leftBits = `bitcast<u32>(${left})`;
+  /** Reinterprets the right operand without a saturating conversion. */
+  const rightBits = `bitcast<u32>(${right})`;
+  /** Computes the left magnitude in Uint32, including the Int32 minimum. */
+  const leftMagnitude = `select(${leftBits}, 0u - ${leftBits}, ${left} < 0i)`;
+  /** Computes the right magnitude in Uint32 for the safe division bound. */
+  const rightMagnitude = `select(${rightBits}, 0u - ${rightBits}, ${right} < 0i)`;
+  /** A negative product may have magnitude 2^31, one more than a positive product. */
+  const maximum = `select(0x7fffffffu, 0x80000000u, (${left} < 0i) != (${right} < 0i))`;
+  return `(${right} != 0i && ${leftMagnitude} > ${maximum} / max(1u, ${rightMagnitude}))`;
 }
 
 /** Maps only known discriminants to WGSL operators without accepting application shader text. */

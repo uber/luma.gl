@@ -1061,6 +1061,90 @@ test.each([
   );
 });
 
+test.each([
+  {
+    type: new arrow.Float32(),
+    operator: '+',
+    left: [3e38, 5, null],
+    right: [3e38, 1, 1],
+    expected: [7, 6, null]
+  },
+  {
+    type: new arrow.Float32(),
+    operator: '-',
+    left: [3e38, 5, null],
+    right: [-3e38, 1, 1],
+    expected: [7, 4, null]
+  },
+  {
+    type: new arrow.Float32(),
+    operator: '*',
+    left: [3e38, 5, null],
+    right: [2, -1, 1],
+    expected: [7, -5, null]
+  },
+  {
+    type: new arrow.Int32(),
+    operator: '+',
+    left: [2147483647, -2147483648, 5, null],
+    right: [1, -1, -1, 1],
+    expected: [7, 7, 4, null]
+  },
+  {
+    type: new arrow.Int32(),
+    operator: '-',
+    left: [2147483647, -2147483648, 5, null],
+    right: [-1, 1, -1, 1],
+    expected: [7, 7, 6, null]
+  },
+  {
+    type: new arrow.Int32(),
+    operator: '*',
+    left: [-2147483648, -2147483648, -2147483648, 1073741824, -5, null],
+    right: [-1, 0, 1, -2, 2, 1],
+    expected: [7, 0, -2147483648, -2147483648, -10, null]
+  },
+  {
+    type: new arrow.Uint32(),
+    operator: '+',
+    left: [4294967295, 5, null],
+    right: [1, 1, 1],
+    expected: [7, 6, null]
+  },
+  {
+    type: new arrow.Uint32(),
+    operator: '-',
+    left: [0, 5, null],
+    right: [1, 1, 1],
+    expected: [7, 4, null]
+  },
+  {
+    type: new arrow.Uint32(),
+    operator: '*',
+    left: [4294967295, 4294967295, 5, null],
+    right: [2, 0, 3, 1],
+    expected: [7, 0, 15, null]
+  }
+])('TRY catches $operator overflow for $type without replacing an input null', async ({
+  type,
+  operator,
+  left,
+  right,
+  expected
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const input = arrow.tableFromArrays({
+    first: arrow.vectorFromArray(left, type),
+    second: arrow.vectorFromArray(right, type)
+  });
+  const sql = `SELECT TRY(first ${operator} second, 7) AS result FROM samples`;
+  const reference = queryArrowSQL(sql, new Map([['samples', input]]));
+  const actual = await executeGPUQuery(device, input, sql);
+  expect(Array.from(reference.getChild('result') ?? [])).toEqual(expected);
+  expect(Array.from(actual.getChild('result') ?? [])).toEqual(expected);
+});
+
 /** Builds a native Arrow table with stable input types and nullable scores. */
 function makeSamples(identifiers: number[], scores: (number | null)[]): arrow.Table {
   return arrow.tableFromArrays({

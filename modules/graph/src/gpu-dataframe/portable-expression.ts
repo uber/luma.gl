@@ -68,11 +68,13 @@ const binaryOperators: Readonly<Record<string, GPUExpressionBinaryOperator>> = {
 /** Lowers one validated portable node and rejects unsupported operations. */
 export function lowerPortableExpression(
   expression: Expression,
-  resolveLeaf?: (expression: Expression) => GPUExpressionNode | undefined
+  resolveLeaf?: (expression: Expression) => GPUExpressionNode | undefined,
+  checkedArithmetic = false
 ): GPUExpressionNode {
   const resolved = resolveLeaf?.(expression);
   if (resolved) return resolved;
-  const convert = (child: Expression) => lowerPortableExpression(child, resolveLeaf);
+  const convert = (child: Expression) =>
+    lowerPortableExpression(child, resolveLeaf, checkedArithmetic);
   // math.gl's public parser type includes nonportable nodes; validation above narrows at runtime.
   const node = expression as any;
   switch (node.type) {
@@ -98,7 +100,16 @@ export function lowerPortableExpression(
     case 'LogicalExpression': {
       const operator = binaryOperators[node.operator];
       if (operator)
-        return {kind: 'binary', operator, left: convert(node.left), right: convert(node.right)};
+        return {
+          kind: 'binary',
+          operator,
+          ...(checkedArithmetic &&
+          (operator === 'add' || operator === 'subtract' || operator === 'multiply')
+            ? {checkedArithmetic: true as const}
+            : {}),
+          left: convert(node.left),
+          right: convert(node.right)
+        };
       break;
     }
     case 'ConditionalExpression':

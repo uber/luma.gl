@@ -110,6 +110,8 @@ export type GPUExpressionNode =
   | Readonly<{
       kind: 'binary';
       operator: GPUExpressionBinaryOperator;
+      /** Enables SQL range checks on ordinary scalar arithmetic. */
+      checkedArithmetic?: true;
       left: GPUExpressionNode;
       right: GPUExpressionNode;
     }>;
@@ -425,6 +427,7 @@ function cloneFrozenGPUExpressionNode(node: GPUExpressionNode): GPUExpressionNod
       return Object.freeze({
         kind: 'binary',
         operator: node.operator,
+        ...(node.checkedArithmetic ? {checkedArithmetic: true as const} : {}),
         left: cloneFrozenGPUExpressionNode(node.left),
         right: cloneFrozenGPUExpressionNode(node.right)
       });

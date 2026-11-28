@@ -1415,41 +1415,45 @@ function lowerSQLExpression(
 ): GPUExpressionNode {
   const expression = node as Expression;
   try {
-    return lowerPortableExpression(expression, leaf => {
-      const replacement = resolveExpression?.(leaf);
-      if (replacement) return replacement;
-      if (leaf.type === 'Identifier' && 'gpuSQLParameter' in leaf) {
-        const name = leaf.name;
-        if (!Object.hasOwn(parameters, name)) {
-          throw new Error(`GPUSQL parameter ":${name}" requires an explicit default`);
-        }
-        return parameter(name, parameters[name]).node;
-      }
-      if (leaf.type === 'Identifier' || leaf.type === 'MemberExpression') {
-        return column(resolve(readGPUSQLColumn(leaf))).node;
-      }
-      if (leaf.type === 'CallExpression' && leaf.callee.type === 'Identifier') {
-        const replacement = resolveCall?.(leaf);
+    return lowerPortableExpression(
+      expression,
+      leaf => {
+        const replacement = resolveExpression?.(leaf);
         if (replacement) return replacement;
-        const name = leaf.callee['name'];
-        const functionName =
-          typeof name === 'string' && leaf['sqlFunction'] === true ? name.toLowerCase() : name;
-        if (
-          name !== 'isNull' &&
-          name !== 'isNotNull' &&
-          name !== 'in' &&
-          name !== 'cast' &&
-          functionName !== 'coalesce' &&
-          functionName !== 'nullif' &&
-          functionName !== 'try' &&
-          !isGPUBinaryScalarFunction(functionName) &&
-          !isGPUScalarFunction(functionName)
-        ) {
-          throw new Error(`GPUSQL does not support SQL expression "${name}"`);
+        if (leaf.type === 'Identifier' && 'gpuSQLParameter' in leaf) {
+          const name = leaf.name;
+          if (!Object.hasOwn(parameters, name)) {
+            throw new Error(`GPUSQL parameter ":${name}" requires an explicit default`);
+          }
+          return parameter(name, parameters[name]).node;
         }
-      }
-      return undefined;
-    });
+        if (leaf.type === 'Identifier' || leaf.type === 'MemberExpression') {
+          return column(resolve(readGPUSQLColumn(leaf))).node;
+        }
+        if (leaf.type === 'CallExpression' && leaf.callee.type === 'Identifier') {
+          const replacement = resolveCall?.(leaf);
+          if (replacement) return replacement;
+          const name = leaf.callee['name'];
+          const functionName =
+            typeof name === 'string' && leaf['sqlFunction'] === true ? name.toLowerCase() : name;
+          if (
+            name !== 'isNull' &&
+            name !== 'isNotNull' &&
+            name !== 'in' &&
+            name !== 'cast' &&
+            functionName !== 'coalesce' &&
+            functionName !== 'nullif' &&
+            functionName !== 'try' &&
+            !isGPUBinaryScalarFunction(functionName) &&
+            !isGPUScalarFunction(functionName)
+          ) {
+            throw new Error(`GPUSQL does not support SQL expression "${name}"`);
+          }
+        }
+        return undefined;
+      },
+      true
+    );
   } catch (error) {
     if (
       error instanceof Error &&
