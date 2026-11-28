@@ -25,6 +25,7 @@ import {
 import {
   type EffectState,
   flattenEffectSettings,
+  getControlBounds,
   getEffectResolutionScale,
   getInitialPostprocessingPassNames,
   makePostprocessingUniforms,
@@ -666,6 +667,14 @@ describe('postprocessing effect settings', () => {
     expect(getInitialPostprocessingPassNames('gaussianBlur')).toEqual(['gaussianBlur']);
     expect(getInitialPostprocessingPassNames('magnify')).toEqual(['magnify']);
     expect(getInitialPostprocessingPassNames('smaa')).toEqual(['smaa']);
+    expect(getInitialPostprocessingPassNames('levels')).toEqual(['levels']);
+  });
+
+  test('offers fractional slider steps for normalized Levels endpoints', () => {
+    const endpoint = {value: [0, 0, 0], min: 0, max: 1};
+    expect(getControlBounds(0, endpoint).step).toBe(0.005);
+    expect(getControlBounds(1, endpoint).step).toBe(0.005);
+    expect(getControlBounds(4, {value: 4, min: 2, max: 16}).step).toBe(1);
   });
 
   test('preserves the gallery preset when no valid documentation effect is requested', () => {

@@ -733,7 +733,7 @@ function cloneEffectValue(value: unknown): EffectPropValue | undefined {
   return undefined;
 }
 
-function getControlBounds(
+export function getControlBounds(
   value: number,
   propType: ShaderPropType
 ): {
@@ -748,7 +748,7 @@ function getControlBounds(
     propType.softMax ??
     (value >= 0 && value <= 1 ? 1 : Math.max(Math.abs(value) * 2, min + 1));
   const step =
-    Number.isInteger(value) && Number.isInteger(min) && Number.isInteger(max)
+    max - min > 1 && Number.isInteger(value) && Number.isInteger(min) && Number.isInteger(max)
       ? 1
       : Math.max(Number(((max - min) / 200).toFixed(4)), 0.001);
 
