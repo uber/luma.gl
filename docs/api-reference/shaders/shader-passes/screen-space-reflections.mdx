@@ -36,7 +36,7 @@ const renderer = new EffectRenderer(device, {
 renderer.render({
   target: null,
   sourceTexture: litSceneTexture,
-  bindings: gBuffer.getShaderPassBindings(),
+  bindings: gBuffer.getBindings(),
   uniforms: {
     ssrTrace: {
       projectionMatrix,

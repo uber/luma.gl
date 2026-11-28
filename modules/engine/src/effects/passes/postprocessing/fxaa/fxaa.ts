@@ -4,7 +4,7 @@
 // SPDX-FileCopyrightText: Copyright (c) 2014-2015, NVIDIA CORPORATION. All rights reserved.
 
 import type {EffectDefinition} from '../../../../passes/effect-renderer';
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../../passes/fullscreen-effect-module';
 
 /**
  * ORIGINAL LICENCE
@@ -981,7 +981,7 @@ export const fxaa = {
   fs,
   passes: [{sampler: true}],
   getUniforms: props => props
-} as const satisfies ShaderPass<FXAAProps, FXAAUniforms, {}>;
+} as const satisfies FullscreenEffectModule<FXAAProps, FXAAUniforms, {}>;
 
 /** Fast approximate antialiasing for the fullscreen effect chain. */
 export const fxaaEffect = {

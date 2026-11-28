@@ -389,7 +389,7 @@ export function makeAboutHtml(): string {
     <div style="padding:14px 15px;color:#cbd5e1;font:12px/1.55 Inter,ui-sans-serif,system-ui,sans-serif">
       <p style="margin:0 0 10px;color:#f8fafc;font-size:15px;font-weight:750">A live test chart, not a fixed photograph.</p>
       <p style="margin:0 0 10px">The first fullscreen pass generates a moving scene with fine lines, broad gradients, saturated edges, highlights, and low-contrast shadow detail. Those signals make blur, bloom, color, edge, print, and warp behavior legible at a glance.</p>
-      <p style="margin:0 0 10px"><b style="color:#7dd3fc">Editable pipelines:</b> each Look starts with ordinary <code>ShaderPass</code> modules. Effects Stack exposes the complete portable image-effect library, and Controls adjusts the same typed properties an application can drive directly. Sample-heavy stacks use a controlled processing resolution to stay fluid on high-DPI displays.</p>
+      <p style="margin:0 0 10px"><b style="color:#7dd3fc">Editable pipelines:</b> each Look starts with fullscreen shader modules. Effects Stack exposes the complete portable image-effect library, and Controls adjusts the same typed properties an application can drive directly. Sample-heavy stacks use a controlled processing resolution to stay fluid on high-DPI displays.</p>
       <p style="margin:0"><b style="color:#7dd3fc">Portable by design:</b> the procedural source and every selected effect provide both WGSL and GLSL, so the visual language stays consistent across WebGPU and WebGL.</p>
     </div>`;
 }

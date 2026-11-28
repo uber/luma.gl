@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {EffectDefinition} from '@luma.gl/engine';
+import type {ShaderModule} from '@luma.gl/shaders';
 
 export type KineticSceneProps = {
   /** Elapsed animation time in seconds. */
@@ -318,4 +319,9 @@ export const kineticScenePass = {
   },
 
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<KineticSceneProps, KineticSceneUniforms>;
+} as const satisfies ShaderModule<KineticSceneProps, KineticSceneUniforms>;
+
+export const kineticSceneEffect = {
+  name: kineticScenePass.name,
+  passes: [{kind: 'sample', module: kineticScenePass}]
+} satisfies EffectDefinition<never>;

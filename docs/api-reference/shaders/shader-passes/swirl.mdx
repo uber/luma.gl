@@ -19,10 +19,10 @@ vortex distortion whose angular displacement decreases away from the selected ce
 ## Usage
 
 ```typescript
-import {ShaderPassRenderer} from '@luma.gl/engine';
-import {swirl} from '@luma.gl/engine/effects';
+import {EffectRenderer} from '@luma.gl/engine';
+import {swirlEffect} from '@luma.gl/engine/effects';
 
-const renderer = new ShaderPassRenderer(device, {shaderPasses: [swirl]});
+const renderer = new EffectRenderer(device, {effects: [swirlEffect]});
 
 renderer.renderToScreen({
   sourceTexture: sceneColorTexture,

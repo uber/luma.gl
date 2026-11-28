@@ -43,11 +43,11 @@ it('aBuffer plugin exposes the WGSL module only', () => {
   void 0;
 });
 
-it('A-buffer resolves with the same shader through either definition', () => {
+it('A-buffer resolve lowers its configured fullscreen sample', () => {
   const pipeline = resolveEffect(aBufferResolveEffect.configure({maxFragmentsPerPixel: 8}));
   const effect = aBufferResolveEffect.configure({maxFragmentsPerPixel: 8});
-  expect(effect.passes).toEqual(pipeline.steps);
-  expect(aBufferResolveEffect.configure().passes[0].shaderPass.source).toEqual(
+  expect(pipeline.steps[0].shaderPass.source).toBe(effect.passes[0].module.source);
+  expect(aBufferResolveEffect.configure().passes[0].module.source).toEqual(
     resolveEffect(aBufferResolveEffect.configure({maxFragmentsPerPixel: 12})).steps[0].shaderPass
       .source
   );

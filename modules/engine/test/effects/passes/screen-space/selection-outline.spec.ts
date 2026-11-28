@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 import {Buffer, Texture} from '@luma.gl/core';
-import {ShaderPassRenderer} from '@luma.gl/engine';
+import {FullscreenEffectExecutor} from '../../../../src/passes/fullscreen-effect-executor';
 import {selectionOutline, type SelectionOutlineProps} from '@luma.gl/engine/effects';
 import {getTestDevice} from '@luma.gl/core/test-utils';
 import {expect, test} from 'vitest';
@@ -42,7 +42,7 @@ for (const backend of ['webgl', 'webgpu'] as const) {
         addressModeV: 'clamp-to-edge'
       }
     });
-    const renderer = new ShaderPassRenderer(device, {
+    const renderer = new FullscreenEffectExecutor(device, {
       shaderPasses: [selectionOutline],
       colorFormat: 'rgba8unorm'
     });

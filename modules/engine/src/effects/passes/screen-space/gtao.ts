@@ -4,12 +4,12 @@
 
 import {type ConfigurableEffectDefinition} from '../../../passes/effect-renderer';
 import type {Texture} from '@luma.gl/core';
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../passes/fullscreen-effect-module';
 import {Matrix4} from '@math.gl/core/matrix';
 import {depthAwareBlur} from './depth-aware-blur';
 
 /** Construction options for the horizon-based GTAO pipeline. */
-export type GTAOCompositeShaderPassOptions = {
+export type GTAOEffectOptions = {
   /** Fractional AO evaluation, history, and denoising resolution. Defaults to full resolution. */
   resolutionScale?: number;
   /** Apply visibility to the full image or only to a separately supplied ambient-light texture. */
@@ -271,7 +271,7 @@ fn gtaoEvaluate_sampleColor(
     frameIndex: {value: 0, private: true}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+} as const satisfies FullscreenEffectModule<
   Partial<GTAOEvaluateUniforms> & GTAOBindings,
   GTAOEvaluateUniforms,
   GTAOBindings
@@ -372,7 +372,7 @@ fn gtaoTemporal_sampleColor(
     depthThreshold: {value: 0.015, min: 0.0001, softMax: 0.1}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+} as const satisfies FullscreenEffectModule<
   Partial<GTAOTemporalUniforms> & GTAOTemporalBindings,
   GTAOTemporalUniforms,
   GTAOTemporalBindings
@@ -396,7 +396,7 @@ fn gtaoDepthHistoryCopy_sampleColor(
 }`,
   bindingLayout: [{name: 'depthTexture', group: 0}],
   passes: [{sampler: true}]
-} as const satisfies ShaderPass;
+} as const satisfies FullscreenEffectModule;
 
 /** Multiplies the lit color by denoised ambient visibility, or exposes it as a debug view. */
 export const gtaoComposite = {
@@ -441,7 +441,7 @@ fn gtaoComposite_sampleColor(
     debugMode: {value: 0, min: 0, max: 1, private: true}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<Partial<GTAOCompositeUniforms>, GTAOCompositeUniforms>;
+} as const satisfies FullscreenEffectModule<Partial<GTAOCompositeUniforms>, GTAOCompositeUniforms>;
 
 /** Applies ambient visibility without darkening direct lighting or emissive scene color. */
 export const gtaoAmbientComposite = {
@@ -501,7 +501,7 @@ fn gtaoAmbientComposite_sampleColor(
     debugMode: {value: 0, min: 0, max: 1, private: true}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+} as const satisfies FullscreenEffectModule<
   Partial<GTAOCompositeUniforms> & GTAOAmbientCompositeBindings,
   GTAOCompositeUniforms,
   GTAOAmbientCompositeBindings
@@ -556,7 +556,7 @@ const gtaoCompositeStep = {
 } as const;
 
 /** Use full resolution and composite over the entire color buffer. */
-const gtaoOptionDefaults: Required<GTAOCompositeShaderPassOptions> = {
+const gtaoOptionDefaults: Required<GTAOEffectOptions> = {
   resolutionScale: 1,
   composition: 'color'
 };
@@ -596,6 +596,6 @@ export const gtao = {
   },
   passes: [...gtaoPreparationPasses, gtaoCompositeStep]
 } as const satisfies ConfigurableEffectDefinition<
-  GTAOCompositeShaderPassOptions,
+  GTAOEffectOptions,
   'gtaoRaw' | 'gtaoHistory' | 'gtaoHistoryDepth' | 'gtaoScratch' | 'gtaoBlurred'
 >;

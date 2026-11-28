@@ -4,7 +4,7 @@
 
 import type {Sampler, Texture} from '@luma.gl/core';
 import type {EffectDefinition} from '@luma.gl/engine';
-import type {ShaderModule, ShaderPass} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders';
 import {Matrix4} from '@math.gl/core/matrix';
 import {type NumberArray3} from '@math.gl/core/types';
 
@@ -619,9 +619,8 @@ fn volumetricFireComposite_sampleColor(
     frameIndex: {value: 0, private: true},
     time: {value: 0, private: true},
     debugMode: {value: 0, private: true}
-  },
-  passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+  }
+} as const satisfies ShaderModule<
   Partial<VolumetricFireCompositeUniforms> & VolumetricFireCompositeBindings,
   VolumetricFireCompositeUniforms,
   VolumetricFireCompositeBindings
@@ -632,8 +631,8 @@ export const volumetricFireCompositeEffect = {
   resources: {},
   passes: [
     {
-      kind: 'fullscreen',
-      shaderPass: volumetricFireComposite,
+      kind: 'sample',
+      module: volumetricFireComposite,
       inputs: {sourceTexture: 'previous'},
       output: 'previous'
     }

@@ -12,10 +12,10 @@ import {
 import {SHADOW_QUALITY_SETTINGS} from './shadow-quality';
 
 /** Builds the quality-scaled trace, bilateral cleanup, and direct-light composite pipeline. */
-export type ContactShadowCompositeShaderPassOptions = {quality?: 'low' | 'balanced' | 'cinematic'};
+export type ContactShadowEffectOptions = {quality?: 'low' | 'balanced' | 'cinematic'};
 
 /** Use the balanced contact shadow preset by default. */
-const contactShadowOptionDefaults: Required<ContactShadowCompositeShaderPassOptions> = {
+const contactShadowOptionDefaults: Required<ContactShadowEffectOptions> = {
   quality: 'balanced'
 };
 
@@ -60,28 +60,28 @@ export const contactShadows = {
   },
   passes: [
     {
-      kind: 'fullscreen' as const,
-      shaderPass: contactShadowTrace,
+      kind: 'sample' as const,
+      module: contactShadowTrace,
       inputs: {sourceTexture: 'previous'},
       output: 'contactShadowRaw'
     },
     {
-      kind: 'fullscreen' as const,
-      shaderPass: contactShadowBilateralBlur,
+      kind: 'sample' as const,
+      module: contactShadowBilateralBlur,
       inputs: {sourceTexture: 'contactShadowRaw'},
       output: 'contactShadowScratch',
       uniforms: {direction: [1, 0]}
     },
     {
-      kind: 'fullscreen' as const,
-      shaderPass: contactShadowBilateralBlur,
+      kind: 'sample' as const,
+      module: contactShadowBilateralBlur,
       inputs: {sourceTexture: 'contactShadowScratch'},
       output: 'contactShadowFiltered',
       uniforms: {direction: [0, 1]}
     },
     {
-      kind: 'fullscreen' as const,
-      shaderPass: contactShadowComposite,
+      kind: 'sample' as const,
+      module: contactShadowComposite,
       inputs: {
         sourceTexture: 'previous',
         contactShadowTexture: 'contactShadowFiltered'
@@ -90,6 +90,6 @@ export const contactShadows = {
     }
   ]
 } as const satisfies ConfigurableEffectDefinition<
-  ContactShadowCompositeShaderPassOptions,
+  ContactShadowEffectOptions,
   'contactShadowRaw' | 'contactShadowScratch' | 'contactShadowFiltered'
 >;

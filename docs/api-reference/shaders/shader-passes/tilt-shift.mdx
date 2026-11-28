@@ -19,10 +19,10 @@ Keep a chosen image-space line sharp while progressively blurring the surroundin
 ## Usage
 
 ```typescript
-import {ShaderPassRenderer} from '@luma.gl/engine';
-import {tiltShift} from '@luma.gl/engine/effects';
+import {EffectRenderer} from '@luma.gl/engine';
+import {tiltShiftEffect} from '@luma.gl/engine/effects';
 
-const renderer = new ShaderPassRenderer(device, {shaderPasses: [tiltShift]});
+const renderer = new EffectRenderer(device, {effects: [tiltShiftEffect]});
 
 renderer.renderToScreen({
   sourceTexture: sceneColorTexture,

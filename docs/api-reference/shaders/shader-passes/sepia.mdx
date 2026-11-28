@@ -19,10 +19,10 @@ adjustable archival look while retaining the underlying composition and brightne
 ## Usage
 
 ```typescript
-import {ShaderPassRenderer} from '@luma.gl/engine';
-import {sepia} from '@luma.gl/engine/effects';
+import {EffectRenderer} from '@luma.gl/engine';
+import {sepiaEffect} from '@luma.gl/engine/effects';
 
-const renderer = new ShaderPassRenderer(device, {shaderPasses: [sepia]});
+const renderer = new EffectRenderer(device, {effects: [sepiaEffect]});
 
 renderer.renderToScreen({
   sourceTexture: sceneColorTexture,

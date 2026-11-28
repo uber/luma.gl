@@ -31,4 +31,4 @@ For the current public guidance, see the
 For shader module descriptor fields, see
 [`ShaderModule`](/docs/api-reference/shaders/shader-module). For passes that
 run shader modules through an engine renderer, see
-[`ShaderPass`](/docs/api-reference/shaders/shader-pass).
+[declarative effects](/docs/api-guide/shaders/declarative-effects).

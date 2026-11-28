@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders';
 import type {ConfigurableEffectDefinition} from '../../../../passes/effect-renderer';
 
 /** Controls for sharpen. */
@@ -63,9 +63,8 @@ vec4 sharpen_sampleColor(sampler2D sourceTexture, vec2 texSize, vec2 texCoord) {
 `,
   props: {} as SharpenProps,
   uniformTypes: {strength: 'f32'},
-  defaultUniforms: {strength: 0.5},
-  passes: [{sampler: true}]
-} as const satisfies ShaderPass<SharpenProps>;
+  defaultUniforms: {strength: 0.5}
+} as const satisfies ShaderModule<SharpenProps>;
 
 /** Sharpens local detail while preserving alpha and limiting overshoot. */
 export const sharpenEffect = {

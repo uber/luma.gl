@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Texture} from '@luma.gl/core';
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../../passes/fullscreen-effect-module';
 
 export const MAX_BLOOM_LENS_GHOSTS = 6;
 export const MAX_BLOOM_LENS_SPIKES = 8;
@@ -33,7 +33,7 @@ export type BloomLensEffectsOptions = {
   chromaticAberration?: number;
   /**
    * Brightness of the sampled lens dirt mask. When positive, provide a sampled texture through
-   * `ShaderPassRenderer.renderToTexture({bindings: {lensDirtTexture}})` or `renderToScreen()`.
+   * `FullscreenEffectExecutor.renderToTexture({bindings: {lensDirtTexture}})` or `renderToScreen()`.
    */
   dirtIntensity?: number;
 };
@@ -367,7 +367,7 @@ vec4 bloomLens_sampleColor(sampler2D sourceTexture, vec2 texSize, vec2 texCoord)
     chromaticAberration: 0
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+} as const satisfies FullscreenEffectModule<
   Partial<BloomLensUniforms> & BloomLensBindings,
   BloomLensUniforms,
   BloomLensBindings
@@ -388,7 +388,7 @@ type BloomTemporalUniforms = {
 /** Builds optional motion-aware history without requiring scene textures in the portable mode. */
 export function createBloomTemporalPass(
   motionReprojection: boolean
-): ShaderPass<
+): FullscreenEffectModule<
   Partial<BloomTemporalUniforms> & BloomTemporalBindings,
   BloomTemporalUniforms,
   BloomTemporalBindings
@@ -533,7 +533,7 @@ type BloomLensCompositeBindings = {
 export function createBloomLensCompositePass(
   includeLensArtifacts: boolean,
   includeLensDirt: boolean
-): ShaderPass<
+): FullscreenEffectModule<
   Partial<BloomLensCompositeUniforms> & BloomLensCompositeBindings,
   BloomLensCompositeUniforms,
   BloomLensCompositeBindings

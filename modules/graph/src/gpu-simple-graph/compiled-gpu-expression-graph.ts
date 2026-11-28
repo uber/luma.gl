@@ -38,7 +38,7 @@ import type {GPUGraphOutputs} from '../gpu-core/gpu-texture-plan';
 
 import {GPUExpressionCastOperation} from './gpu-expression-cast-operation';
 import {GPUExpressionRowOperation} from './gpu-expression-row-operation';
-import {GPUShaderPassOperation} from '../gpu-core/gpu-shader-pass-operation';
+import {GPUFullscreenDrawOperation} from '../gpu-core/gpu-fullscreen-draw-operation';
 import {GPUShaderPassKernel} from '../gpu-core/gpu-shader-pass-kernel';
 
 import {GPUCPUOperation} from '../gpu-core/gpu-cpu-operation';
@@ -49,7 +49,7 @@ export class CompiledGPUSimpleExpressionGraph<
   Outputs extends GPUGraphOutputs = Record<string, GPUVector>
 > {
   private readonly program: GPUExpressionProgram;
-  private readonly shaderPasses = new Map<GPUShaderPassOperation, GPUShaderPassKernel>();
+  private readonly shaderPasses = new Map<GPUFullscreenDrawOperation, GPUShaderPassKernel>();
   private cpuExecution?: GPUCPUExecution;
   private readonly outputLocations: Readonly<Record<string, 'cpu' | 'gpu'>>;
   private running = false;
@@ -74,7 +74,7 @@ export class CompiledGPUSimpleExpressionGraph<
             operation instanceof GPUCPUOperation ||
             operation instanceof GPUExpressionOperation ||
             operation instanceof GPUUploadOperation ||
-            operation instanceof GPUShaderPassOperation ||
+            operation instanceof GPUFullscreenDrawOperation ||
             operation instanceof GPUCopyOperation
           )
       )
@@ -93,7 +93,7 @@ export class CompiledGPUSimpleExpressionGraph<
       );
     try {
       for (const operation of this.program.operations)
-        if (operation instanceof GPUShaderPassOperation)
+        if (operation instanceof GPUFullscreenDrawOperation)
           this.shaderPasses.set(
             operation,
             new GPUShaderPassKernel(device, operation, this.program)
@@ -114,7 +114,7 @@ export class CompiledGPUSimpleExpressionGraph<
       !this.program.textures.length ||
       this.program.operations.some(
         operation =>
-          !(operation instanceof GPUShaderPassOperation) &&
+          !(operation instanceof GPUFullscreenDrawOperation) &&
           (!(operation instanceof GPUCopyOperation) ||
             !this.program.textures.some(texture => texture.id === operation.input))
       )
@@ -139,7 +139,7 @@ export class CompiledGPUSimpleExpressionGraph<
         assert(!this.destroyed && !destroyed && !encoded && encoder.device === this.device);
         encoded = true;
         for (const operation of this.program.operations) {
-          if (operation instanceof GPUShaderPassOperation) {
+          if (operation instanceof GPUFullscreenDrawOperation) {
             shaderPasses.get(operation)!.encode(encoder);
             continue;
           }
@@ -206,7 +206,7 @@ export class CompiledGPUSimpleExpressionGraph<
         return evaluator;
       };
       for (const operation of this.program.operations) {
-        if (operation instanceof GPUShaderPassOperation) {
+        if (operation instanceof GPUFullscreenDrawOperation) {
           assert(scope);
           shaderPasses.get(operation)!.encode(scope.commandEncoder);
           continue;
@@ -456,7 +456,10 @@ export class CompiledGPUSimpleExpressionGraph<
   }
 
   private prepareShaderPasses(invocation: ReturnType<GPUExpressionProgram['prepare']>) {
-    const passes = new Map<GPUShaderPassOperation, ReturnType<GPUShaderPassKernel['prepare']>>();
+    const passes = new Map<
+      GPUFullscreenDrawOperation,
+      ReturnType<GPUShaderPassKernel['prepare']>
+    >();
     try {
       for (const [operation, kernel] of this.shaderPasses)
         passes.set(operation, kernel.prepare(invocation.textures!.values, invocation.values));

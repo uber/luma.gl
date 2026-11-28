@@ -28,7 +28,7 @@ public descriptor, helper, built-in module, and type with source links.
 | Shader source | Defines entry points and the algorithm the GPU executes | A vertex transform and fragment color calculation |
 | `ShaderModule` | Packages GLSL or WGSL source, uniforms, bindings, and dependencies | Lighting calculations and material parameters |
 | `ShaderPlugin` | Contributes injection targets, injections, vertex inputs, and inter-stage variables, with an optional module | Clipping, filtering, or tinting |
-| [`ShaderPass`](/docs/api-reference/shaders/shader-pass) | Describes a texture processing effect that Engine executes | Blur or tone mapping |
+| [`EffectDefinition`](/docs/api-guide/shaders/declarative-effects) | Describes a texture processing effect that Engine executes | Blur or tone mapping |
 | Injection target | Declares a callable extension point in the host shader | `FILTER_COLOR(color)` |
 | Injection | Adds language-specific source to a callable target or built-in target | Multiply the color inside `FILTER_COLOR` |
 | Shader assembler | Resolves dependencies and contributions into shader source | Select WGSL for WebGPU or GLSL for WebGL |

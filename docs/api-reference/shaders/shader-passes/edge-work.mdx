@@ -20,10 +20,10 @@ requiring scene depth or surface normals.
 ## Usage
 
 ```typescript
-import {ShaderPassRenderer} from '@luma.gl/engine';
-import {edgeWork} from '@luma.gl/engine/effects';
+import {EffectRenderer} from '@luma.gl/engine';
+import {edgeWorkEffect} from '@luma.gl/engine/effects';
 
-const renderer = new ShaderPassRenderer(device, {shaderPasses: [edgeWork]});
+const renderer = new EffectRenderer(device, {effects: [edgeWorkEffect]});
 
 renderer.renderToScreen({
   sourceTexture: sceneColorTexture,

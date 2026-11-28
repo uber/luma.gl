@@ -220,7 +220,7 @@ export const FOUNDATION_DOCS_CATALOG = {
       tabs: [
         {id: 'clip-space', label: 'ClipSpace', href: '/docs/api-reference/engine/clip-space'},
         {id: 'background-texture-model', label: 'Background texture', href: '/docs/api-reference/engine/background-texture-model'},
-        {id: 'shader-pass-renderer', label: 'Pass renderer', href: '/docs/api-reference/engine/passes/shader-pass-renderer'}
+        {id: 'effect-renderer', label: 'Effect renderer', href: '/docs/api-reference/engine/passes/effect-renderer'}
       ]
     },
     interaction: {
@@ -270,7 +270,6 @@ export const FOUNDATION_DOCS_CATALOG = {
     execution: {
       label: 'Assembly and execution',
       tabs: [
-        {id: 'shader-pass', label: 'ShaderPass', href: '/docs/api-reference/shaders/shader-pass'},
         {id: 'shader-assembler', label: 'Assembler', href: '/docs/api-reference/shaders/shader-assembler'},
         {id: 'shader-info', label: 'Shader parsing', href: '/docs/api-reference/shaders/shader-info'},
         {id: 'wgsl-support', label: 'WGSL', href: '/docs/api-reference/shaders/wgsl-support'}

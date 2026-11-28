@@ -14,7 +14,7 @@ import {
 } from '@luma.gl/core';
 import {GPUVector} from '@luma.gl/graph/gpu-data';
 import {RenderKernel} from '../execution/compute/render-kernel';
-import type {GPUShaderPassOperation} from './gpu-shader-pass-operation';
+import type {GPUFullscreenDrawOperation} from './gpu-fullscreen-draw-operation';
 import type {GPUExpressionProgram} from './gpu-expression-plan';
 import type {GPUOperationLoweringContext} from './gpu-graph-lowering';
 import {getGPUScalarWGSLType} from './gpu-scalar';
@@ -43,7 +43,7 @@ export class GPUShaderPassKernel {
 
   constructor(
     readonly device: Device,
-    readonly operation: GPUShaderPassOperation,
+    readonly operation: GPUFullscreenDrawOperation,
     program: Pick<GPUExpressionProgram, 'textures' | 'scalars'>
   ) {
     assert(device.type === 'webgpu');

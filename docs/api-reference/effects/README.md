@@ -9,23 +9,22 @@ description: Composable post-processing, screen-space lighting, temporal effects
 bloom, antialiasing, depth-aware lighting, temporal reconstruction, atmosphere, and stylization.
 
 Install `@luma.gl/engine` to use this optional subpath. Effects are not re-exported from the
-engine root. Shader-pass contracts remain in shaders; graph executes caller-supplied
-pass definitions without depending on engine.
+engine root. Effect definitions describe the passes that Engine executes.
 
 ## When to use it
 
 Use Effects after rendering a scene into textures that can be consumed by a fullscreen
-`ShaderPassRenderer`. Use a Shaders shader module instead when the behavior belongs inside an
+`EffectRenderer`. Use a Shaders shader module instead when the behavior belongs inside an
 object's material shader rather than a post-processing stage.
 
 ## Quick start
 
 ```ts
-import {brightnessContrast, toneMapping} from '@luma.gl/engine/effects';
-import {ShaderPassRenderer} from '@luma.gl/engine';
+import {brightnessContrastEffect, toneMappingEffect} from '@luma.gl/engine/effects';
+import {EffectRenderer} from '@luma.gl/engine';
 
-const renderer = new ShaderPassRenderer(device, {
-  shaderPasses: [brightnessContrast, toneMapping]
+const renderer = new EffectRenderer(device, {
+  effects: [brightnessContrastEffect, toneMappingEffect]
 });
 
 renderer.renderToScreen({sourceTexture});
@@ -34,7 +33,7 @@ renderer.destroy();
 
 ## Core concepts
 
-- A `ShaderPass` describes one fullscreen texture-processing stage.
+- An `EffectPass` describes one fullscreen draw.
 - A shader-pass pipeline composes several ordered stages and owns its intermediate render targets.
 - Temporal and depth-aware pipelines require explicit history, depth, velocity, or camera inputs.
 - The caller owns source textures and command submission unless a renderer states otherwise.
@@ -66,7 +65,7 @@ Check the compatibility section on the individual pass page.
 ## Related modules
 
 - [`@luma.gl/shaders`](/docs/api-reference/shaders)
-- [`ShaderPassRenderer`](/docs/api-reference/engine/passes/shader-pass-renderer)
+- [`EffectRenderer`](/docs/api-reference/engine/passes/effect-renderer)
 - [Experimental deferred rendering](/docs/api-reference/anari/deferred-scene-renderer)
 
 ## Selection outlines
@@ -77,10 +76,10 @@ The mask and source must use the same UV orientation. Render the mask against op
 depth when the outline should respect occlusion.
 
 ```ts
-import {selectionOutline} from '@luma.gl/engine/effects';
-import {ShaderPassRenderer} from '@luma.gl/engine';
+import {selectionOutlineEffect} from '@luma.gl/engine/effects';
+import {EffectRenderer} from '@luma.gl/engine';
 
-const renderer = new ShaderPassRenderer(device, {shaderPasses: [selectionOutline]});
+const renderer = new EffectRenderer(device, {effects: [selectionOutlineEffect]});
 renderer.resize([width, height]);
 const result = renderer.renderToTexture({
   sourceTexture,

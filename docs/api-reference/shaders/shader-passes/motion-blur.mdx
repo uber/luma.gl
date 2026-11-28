@@ -31,7 +31,7 @@ const renderer = new EffectRenderer(device, {
 renderer.render({
   target: null,
   sourceTexture: gBuffer.colorTexture,
-  bindings: gBuffer.getShaderPassBindings(),
+  bindings: gBuffer.getBindings(),
   uniforms: {motionBlur: {strength: 1, sampleCount: 10}}
 });
 ```

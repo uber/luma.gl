@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders';
 import type {ConfigurableEffectDefinition} from '../../../../passes/effect-renderer';
 
 /** Controls for outputDithering. */
@@ -57,9 +57,8 @@ vec4 outputDithering_filterColor_ext(vec4 color, vec2 texSize, vec2 texCoord) {
 `,
   props: {} as OutputDitheringProps,
   uniformTypes: {bitDepth: 'f32'},
-  defaultUniforms: {bitDepth: 8},
-  passes: [{filter: true}]
-} as const satisfies ShaderPass<OutputDitheringProps>;
+  defaultUniforms: {bitDepth: 8}
+} as const satisfies ShaderModule<OutputDitheringProps>;
 
 /** Quantizes normalized RGB using stable 4 by 4 ordered dithering. */
 export const outputDitheringEffect = {

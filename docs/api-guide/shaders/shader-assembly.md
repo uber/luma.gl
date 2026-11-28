@@ -55,7 +55,7 @@ textual composition around application-owned shader source.
 | Expose a callable target owned by a base shader. | Injection target |
 | Insert declarations or a short statement at a built-in target. | Injection |
 | Attach dynamic optional reusable behavior to `Model` or `Computation`. | `ShaderPlugin` |
-| Run a shader module as a fullscreen texture-processing stage. | `ShaderPass` with `ShaderPassRenderer` |
+| Run a shader module as a fullscreen texture-processing stage. | `EffectDefinition` with `EffectRenderer` |
 
 Modules and plugins are related but not interchangeable. A module is like a
 static library import: it contributes reusable shader code and its shader-facing

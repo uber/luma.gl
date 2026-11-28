@@ -311,12 +311,7 @@ export default class AntialiasingAnimationLoopTemplate extends AnimationLoopTemp
       return;
     }
     this.fxaaRenderer.resize([width, height]);
-    this.fxaaRenderer.swapFramebuffers.current.colorAttachments[0].texture.setSampler(
-      this.linearSampler
-    );
-    this.fxaaRenderer.swapFramebuffers.next.colorAttachments[0].texture.setSampler(
-      this.linearSampler
-    );
+    this.fxaaRenderer.setColorSampler(this.linearSampler);
     this.fxaaSize = [width, height];
   }
 

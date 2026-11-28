@@ -61,7 +61,7 @@ export type {
 export {aBuffer, aBufferPlugin} from './oit/a-buffer';
 export type {
   ABufferResolveProps,
-  ABufferResolveCompositeShaderPassOptions
+  ABufferResolveEffectOptions
 } from './oit/a-buffer-resolve-composite-shader-pass';
 export {aBufferResolveEffect} from './oit/a-buffer-resolve-composite-shader-pass';
 export type {
@@ -108,7 +108,7 @@ export type {ContactShadowProps} from './shadows/contact-shadow';
 export type {
   GBufferExtraColorAttachment,
   GBufferProps,
-  GBufferShaderPassBindings
+  GBufferBindings
 } from './rendering/g-buffer';
 export {GBuffer} from './rendering/g-buffer';
 export type {DeferredAmbientLightingProps} from './rendering/deferred-ambient-lighting';
@@ -128,7 +128,7 @@ export type {
   ClusteredLightGridBindings,
   ClusteredLightGridEncodeOptions,
   ClusteredLightGridProps,
-  ClusteredLightGridShaderPassUniforms
+  ClusteredLightGridUniforms
 } from './rendering/clustered-lighting';
 export {
   ClusteredLightGrid,

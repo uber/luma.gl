@@ -4,7 +4,7 @@
 // SPDX-FileCopyrightText: Copyright (C) 2011 by Evan Wallace
 // Classic filter adapted from glfx.js; see the package THIRD-PARTY-NOTICES.md.
 
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../../passes/fullscreen-effect-module';
 
 // Do a 9x9 bilateral box filter
 const source = /* wgsl */ `\
@@ -108,4 +108,4 @@ export const denoise = {
   fs,
 
   passes: [{sampler: true}, {sampler: true}]
-} as const satisfies ShaderPass<DenoiseProps, DenoiseUniforms>;
+} as const satisfies FullscreenEffectModule<DenoiseProps, DenoiseUniforms>;

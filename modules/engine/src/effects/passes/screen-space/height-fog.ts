@@ -8,9 +8,9 @@ import type {NumberArray16} from '@math.gl/core/types';
 import {
   heightFog as heightFogModule,
   heightFogFunctions,
-  type HeightFogUniforms,
-  type ShaderPass
+  type HeightFogUniforms
 } from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../passes/fullscreen-effect-module';
 
 /** Reconstructs positions in the same metre-space coordinate frame as the camera. */
 export type HeightFogPassUniforms = HeightFogUniforms & {
@@ -138,7 +138,7 @@ vec4 heightFogPass_sampleColor(sampler2D sourceTexture, vec2 texSize, vec2 texCo
 }
 `,
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+} as const satisfies FullscreenEffectModule<
   HeightFogPassProps,
   HeightFogPassUniforms,
   {depthTexture?: Texture}

@@ -4,9 +4,9 @@
 
 import type {ConfigurableEffectDefinition} from '@luma.gl/engine';
 import type {Buffer} from '@luma.gl/core';
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders';
 
-export type ABufferResolveCompositeShaderPassOptions = {
+export type ABufferResolveEffectOptions = {
   /** Maximum captured fragments sorted for one pixel. */
   maxFragmentsPerPixel: number;
 };
@@ -33,7 +33,7 @@ type ABufferResolveBindings = {
 
 function createABufferResolveShaderPass(
   maxFragmentsPerPixel: number
-): ShaderPass<ABufferResolveProps, ABufferResolveUniforms, ABufferResolveBindings> {
+): ShaderModule<ABufferResolveProps, ABufferResolveUniforms, ABufferResolveBindings> {
   return {
     name: 'aBufferResolve',
     source: /* wgsl */ `\
@@ -153,8 +153,7 @@ fn aBufferResolve_sampleColor(
       framebufferSize: [1, 1],
       sliceStartY: 0,
       sliceHeight: 1
-    },
-    passes: [{sampler: true}]
+    }
   };
 }
 
@@ -175,12 +174,12 @@ export const aBufferResolveEffect = {
       resources: {},
       passes: [
         {
-          kind: 'fullscreen',
-          shaderPass: createABufferResolveShaderPass(maxFragmentsPerPixel),
+          kind: 'sample',
+          module: createABufferResolveShaderPass(maxFragmentsPerPixel),
           inputs: {sourceTexture: 'previous'},
           output: 'previous'
         }
       ]
     };
   }
-} as const satisfies ConfigurableEffectDefinition<ABufferResolveCompositeShaderPassOptions, never>;
+} as const satisfies ConfigurableEffectDefinition<ABufferResolveEffectOptions, never>;

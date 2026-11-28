@@ -202,12 +202,9 @@ export {DynamicBuffer} from './dynamic-buffer/dynamic-buffer';
 
 // EXPERIMENTAL
 export type {
-  ShaderPassBinding,
-  ShaderPassRendererProps,
-  ShaderPassRendererRenderOptions,
-  ShaderPassSourceTexture
-} from './passes/shader-pass-renderer';
-export {ShaderPassRenderer} from './passes/shader-pass-renderer';
+  EffectInputSource,
+  EffectResource
+} from './passes/fullscreen-effect-module';
 export type {
   ConfigurableEffectDefinition,
   EffectDefinition,

@@ -19,10 +19,10 @@ toward the center and provides an adjustable photographic finishing effect.
 ## Usage
 
 ```typescript
-import {ShaderPassRenderer} from '@luma.gl/engine';
-import {bloom, vignette} from '@luma.gl/engine/effects';
+import {EffectRenderer} from '@luma.gl/engine';
+import {bloomEffect, vignetteEffect} from '@luma.gl/engine/effects';
 
-const renderer = new ShaderPassRenderer(device, {shaderPasses: [bloom, vignette]});
+const renderer = new EffectRenderer(device, {effects: [bloomEffect, vignetteEffect]});
 
 renderer.renderToScreen({
   sourceTexture: sceneColorTexture,

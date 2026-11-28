@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders';
 import type {ConfigurableEffectDefinition} from '../../../../passes/effect-renderer';
 
 /** Controls for lutColorGrading. */
@@ -82,9 +82,8 @@ vec4 lutColorGrading_filterColor_ext(vec4 color, vec2 texSize, vec2 texCoord) {
   props: {} as LutColorGradingProps,
   uniformTypes: {intensity: 'f32'},
   defaultUniforms: {intensity: 1},
-  bindingLayout: [{name: 'colorLut', group: 0}],
-  passes: [{filter: true}]
-} as const satisfies ShaderPass<LutColorGradingProps>;
+  bindingLayout: [{name: 'colorLut', group: 0}]
+} as const satisfies ShaderModule<LutColorGradingProps>;
 
 /** Grades RGB through a caller-owned packed color lookup texture. */
 export const lutColorGradingEffect = {

@@ -4,12 +4,12 @@
 
 import {type ConfigurableEffectDefinition} from '../../../passes/effect-renderer';
 import type {Buffer, Texture} from '@luma.gl/core';
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../passes/fullscreen-effect-module';
 import type {NumberArray3, NumberArray16} from '@math.gl/core/types';
 import {depthAwareBlur} from './depth-aware-blur';
 
 /** Construction options for clustered participating-media integration. */
-export type ClusteredVolumetricLightingCompositeShaderPassOptions = {
+export type ClusteredVolumetricLightingEffectOptions = {
   /** Fractional integration, history, and denoising resolution. Defaults to full resolution. */
   resolutionScale?: number;
 };
@@ -488,7 +488,7 @@ fn clusteredVolumetricTrace_sampleColor(
     clusterFarPlane: {value: 100, private: true}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+} as const satisfies FullscreenEffectModule<
   Partial<ClusteredVolumetricTraceUniforms> & ClusteredVolumetricTraceBindings,
   ClusteredVolumetricTraceUniforms,
   ClusteredVolumetricTraceBindings
@@ -622,7 +622,7 @@ fn clusteredVolumetricTemporal_sampleColor(
     depthThreshold: {value: 0.035, min: 0.0001, softMax: 0.2}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+} as const satisfies FullscreenEffectModule<
   Partial<ClusteredVolumetricTemporalUniforms> & ClusteredVolumetricTemporalBindings,
   ClusteredVolumetricTemporalUniforms,
   ClusteredVolumetricTemporalBindings
@@ -659,7 +659,7 @@ fn clusteredVolumetricDepthHistoryCopy_sampleColor(
   uniformTypes: {inverseProjectionMatrix: 'mat4x4<f32>'},
   propTypes: {inverseProjectionMatrix: {value: IDENTITY_MATRIX, private: true}},
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+} as const satisfies FullscreenEffectModule<
   Partial<ClusteredVolumetricDepthHistoryCopyUniforms>,
   ClusteredVolumetricDepthHistoryCopyUniforms
 >;
@@ -705,13 +705,13 @@ fn clusteredVolumetricComposite_sampleColor(
     debugMode: {value: 0, min: 0, max: 2, private: true}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+} as const satisfies FullscreenEffectModule<
   Partial<ClusteredVolumetricCompositeUniforms>,
   ClusteredVolumetricCompositeUniforms
 >;
 
 /** Use full-resolution evaluation and history textures by default. */
-const clusteredVolumetricLightingOptionDefaults: Required<ClusteredVolumetricLightingCompositeShaderPassOptions> =
+const clusteredVolumetricLightingOptionDefaults: Required<ClusteredVolumetricLightingEffectOptions> =
   {
     resolutionScale: 1
   };
@@ -795,7 +795,7 @@ export const clusteredVolumetricLighting = {
     }
   ]
 } as const satisfies ConfigurableEffectDefinition<
-  ClusteredVolumetricLightingCompositeShaderPassOptions,
+  ClusteredVolumetricLightingEffectOptions,
   | 'clusteredVolumeRaw'
   | 'clusteredVolumeHistory'
   | 'clusteredVolumeDepthHistory'

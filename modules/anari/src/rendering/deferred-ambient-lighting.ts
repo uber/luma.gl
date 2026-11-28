@@ -5,7 +5,7 @@
 import type {EffectDefinition} from '@luma.gl/engine';
 import type {Texture} from '@luma.gl/core';
 import type {NumberArray3} from '@math.gl/core/types';
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders';
 
 type DeferredAmbientLightingUniforms = {
   ambientColor: Readonly<NumberArray3>;
@@ -72,9 +72,8 @@ fn deferredAmbientLighting_sampleColor(
   },
   propTypes: {
     ambientColor: {value: [0.04, 0.04, 0.05], private: true}
-  },
-  passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+  }
+} as const satisfies ShaderModule<
   DeferredAmbientLightingProps,
   DeferredAmbientLightingUniforms,
   DeferredAmbientLightingBindings
@@ -87,8 +86,8 @@ export const deferredAmbientLightingEffect = {
   resources: {},
   passes: [
     {
-      kind: 'fullscreen',
-      shaderPass: deferredAmbientLighting,
+      kind: 'sample',
+      module: deferredAmbientLighting,
       inputs: {sourceTexture: 'previous'},
       output: 'previous'
     }

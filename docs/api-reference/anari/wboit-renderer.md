@@ -7,7 +7,7 @@ import {ExperimentalDocsTabs} from '@site/src/components/docs/experimental-docs-
 `WBOITRenderer` implements weighted blended order-independent transparency on WebGPU and WebGL2.
 It owns floating-point accumulation and revealage targets, records geometry capture passes, and
 resolves the captured transparency over an application-owned opaque color texture through a
-`CompositeShaderPass`.
+`EffectDefinition`.
 
 ## Usage
 

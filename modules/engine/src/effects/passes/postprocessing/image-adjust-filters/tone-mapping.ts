@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {EffectDefinition} from '../../../../passes/effect-renderer';
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../../passes/fullscreen-effect-module';
 
 const source = /* wgsl */ `\
 struct toneMappingUniforms {
@@ -87,7 +87,7 @@ export const toneMapping = {
   },
 
   passes: [{filter: true}]
-} as const satisfies ShaderPass<ToneMappingProps, ToneMappingUniforms>;
+} as const satisfies FullscreenEffectModule<ToneMappingProps, ToneMappingUniforms>;
 
 /** HDR tone mapping for the fullscreen effect chain. */
 export const toneMappingEffect = {

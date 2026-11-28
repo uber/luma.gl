@@ -80,7 +80,7 @@ renderer.render({
     baseColorMetallicTexture: gBuffer.getExtraColorTexture('baseColorMetallic'),
     emissiveOcclusionTexture: gBuffer.getExtraColorTexture('emissiveOcclusion'),
     pointLights,
-    ...clusteredLightGrid.getShaderPassBindings()
+    ...clusteredLightGrid.getBindings()
   },
   uniforms: {
     clusteredDeferredLighting: {
@@ -89,7 +89,7 @@ renderer.render({
       directionalLightDirectionView,
       directionalLightColor,
       directionalLightIntensity,
-      ...clusteredLightGrid.getShaderPassUniforms(nearPlane, farPlane)
+      ...clusteredLightGrid.getUniformsForDepthRange(nearPlane, farPlane)
     }
   }
 });
@@ -112,19 +112,19 @@ The optional props are `clusterDimensions`, `maxLightsPerCluster`, `maxLightCoun
 Encodes clear and binning dispatches into the supplied command encoder. `options` contains the
 point-light buffer and active count plus the projection matrix and near/far planes.
 
-### `getShaderPassBindings()`
+### `getBindings()`
 
 Returns `clusterLightCounts` and `clusterLightIndices` for
 `clusteredDeferredLighting`.
 
-### `getShaderPassUniforms(nearPlane, farPlane)`
+### `getUniformsForDepthRange(nearPlane, farPlane)`
 
 Returns the dimensions, retained capacity, active point-light count from the latest `encode()`,
 and logarithmic depth-range uniforms needed by the fullscreen resolve.
 
 ### `clusteredDeferredLightingEffect`
 
-Returns a one-step `CompositeShaderPass` that resolves the current cluster's point-light list into
+Returns a one-pass `EffectDefinition` that resolves the current cluster's point-light list into
 the ordered `previous` color chain.
 
 ## Related pages

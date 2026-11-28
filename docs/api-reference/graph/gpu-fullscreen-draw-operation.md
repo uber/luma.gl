@@ -1,6 +1,6 @@
-# GPUShaderPassOperation
+# GPUFullscreenDrawOperation
 
-`GPUShaderPassOperation` draws one fullscreen triangle into an operation-owned texture.
+`GPUFullscreenDrawOperation` draws one fullscreen triangle into an operation-owned texture.
 It uses the same description in `GPUGraph` and WebGPU `GPUSimpleGraph`, including named inputs,
 scalar parameters, output targets, and caller-owned encoding. No engine model is required.
 
@@ -11,13 +11,13 @@ and selected-view rules.
 
 ```typescript
 import type {Texture} from '@luma.gl/core';
-import {GPUGraph, GPUShaderPassOperation, gpuGraph} from '@luma.gl/graph';
+import {GPUGraph, GPUFullscreenDrawOperation, gpuGraph} from '@luma.gl/graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 const graph = useSimpleGraph ? new GPUSimpleGraph() : new GPUGraph();
 graph.addInput('image', gpuGraph.texture({format: 'rgba8unorm'}));
 graph.addInput('gain', gpuGraph.scalar('float32'));
-graph.add(new GPUShaderPassOperation({
+graph.add(new GPUFullscreenDrawOperation({
   inputs: {imageTexture: 'image'},
   samplers: {imageSampler: {minFilter: 'nearest', magFilter: 'nearest'}},
   parameters: {gain: 'gain'},
@@ -124,7 +124,7 @@ numeric evaluator operations uses asynchronous `run()`.
 ## Scope
 
 This operation is WebGPU-only. The evaluator API and existing numeric WebGL execution remain
-unchanged. It does not adapt shader-module `ShaderPass`/`CompositeShaderPass` descriptions or
+unchanged. It does not adapt Engine effect definitions or
 engine effects yet. Separately supplied effects, scoped composition, automatic cross-effect
 sharing, texture pooling, temporal state, blending, depth attachments, multisampling, integer
 textures, and control-flow nesting are separate work.

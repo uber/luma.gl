@@ -10,7 +10,7 @@ import {
   ShaderInputs,
   EffectRenderer,
   type AnimationProps,
-  type ShaderPassRendererRenderOptions
+  type EffectRenderOptions
 } from '@luma.gl/engine';
 import {hdrBloom, toneMappingEffect} from '@luma.gl/engine/effects';
 import {SpectralOceanSimulation} from '@luma.gl/graph/gpu-simulation';
@@ -353,7 +353,7 @@ export default class TempestOceanAnimationLoopTemplate extends AnimationLoopTemp
     this.oceanAudio.destroy();
   }
 
-  private getPostprocessingOptions(maximumLuminance: number): ShaderPassRendererRenderOptions {
+  private getPostprocessingOptions(maximumLuminance: number): EffectRenderOptions {
     return {
       sourceTexture: this.sceneTarget.texture,
       uniforms: {

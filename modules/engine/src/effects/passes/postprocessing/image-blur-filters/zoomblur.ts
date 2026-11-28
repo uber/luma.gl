@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../../passes/fullscreen-effect-module';
 import {random} from '@luma.gl/shaders';
 
 const source = /* wgsl */ `
@@ -105,4 +105,4 @@ export const zoomBlur = {
   },
 
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<ZoomBlurProps, ZoomBlurProps>;
+} as const satisfies FullscreenEffectModule<ZoomBlurProps, ZoomBlurProps>;

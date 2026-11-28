@@ -9,7 +9,7 @@ import {
   type AnimationProps,
   type EffectDefinition
 } from '@luma.gl/engine';
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders';
 import type {
   Panel,
   SettingDescriptor,
@@ -26,7 +26,7 @@ import {
   makeHtmlCustomPanel
 } from '../../example-panels';
 import {EFFECT_DETAILS, EFFECT_SHADER_PASSES} from './effect-catalog';
-import {kineticScenePass} from './kinetic-scene-pass';
+import {kineticSceneEffect, kineticScenePass} from './kinetic-scene-pass';
 import {
   DEFAULT_LOOK_NAME,
   LookName,
@@ -70,7 +70,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
 
   readonly device: Device;
   readonly sourceTexture: Texture;
-  readonly shaderPassMap: Record<string, ShaderPass>;
+  readonly shaderPassMap: Record<string, ShaderModule>;
   readonly settingsPanel: ExampleSettingsPanelManager;
   readonly panels: ExamplePanelManager;
   readonly originalEffectRenderer: EffectRenderer;
@@ -121,7 +121,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     this.panels = new ExamplePanelManager({panel: this.makePanel()});
     this.panels.mount();
     this.originalEffectRenderer = new EffectRenderer(this.device, {
-      effects: [makeEffect(kineticScenePass)]
+      effects: [kineticSceneEffect]
     });
     this.setEffects(this.getActiveEffects());
   }
@@ -222,8 +222,8 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
   private getActiveEffects(): EffectDefinition[] {
     const effectPasses = this.activePassNames
       .map(passName => this.shaderPassMap[passName])
-      .filter((shaderPass): shaderPass is ShaderPass => Boolean(shaderPass));
-    return [kineticScenePass, ...effectPasses].map(makeEffect);
+      .filter((shaderPass): shaderPass is ShaderModule => Boolean(shaderPass));
+    return [kineticSceneEffect, ...effectPasses.map(makeEffect)];
   }
 
   private makeActiveUniforms(): Record<string, EffectState> {
@@ -495,12 +495,12 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
   };
 }
 
-function getShaderPasses(): Record<string, ShaderPass> {
+function getShaderPasses(): Record<string, ShaderModule> {
   return {...EFFECT_SHADER_PASSES};
 }
 
 function getInitialEffectValues(
-  shaderPassMap: Record<string, ShaderPass>
+  shaderPassMap: Record<string, ShaderModule>
 ): Record<string, EffectState> {
   const initialValues: Record<string, EffectState> = {};
   for (const [passName, shaderPass] of Object.entries(shaderPassMap)) {
@@ -509,7 +509,7 @@ function getInitialEffectValues(
   return initialValues;
 }
 
-function getDefaultEffectValues(shaderPass?: ShaderPass): EffectState {
+function getDefaultEffectValues(shaderPass?: ShaderModule): EffectState {
   const values: EffectState = {};
   if (!shaderPass) {
     return values;
@@ -523,7 +523,7 @@ function getDefaultEffectValues(shaderPass?: ShaderPass): EffectState {
   return values;
 }
 
-function getControllableProps(shaderPass: ShaderPass): [string, ShaderPropType][] {
+function getControllableProps(shaderPass: ShaderModule): [string, ShaderPropType][] {
   const controllableProps: [string, ShaderPropType][] = [];
   for (const [propName, propType] of Object.entries(shaderPass.propTypes || {})) {
     const normalizedPropType = typeof propType === 'number' ? {value: propType} : propType;
@@ -601,7 +601,7 @@ export function makePostprocessingSettingsState(
 export function makePostprocessingUniforms(
   selectedEffectName: string,
   effectValuesByName: Record<string, EffectState>,
-  shaderPassMap: Record<string, ShaderPass>
+  shaderPassMap: Record<string, ShaderModule>
 ): Record<string, EffectState> | undefined {
   if (selectedEffectName === NO_EFFECT) {
     return undefined;
@@ -654,7 +654,7 @@ export function unflattenEffectSettings(
 function getEffectSettingDescriptors(
   effectName: string,
   effectState: EffectState,
-  shaderPass: ShaderPass
+  shaderPass: ShaderModule
 ): SettingDescriptor[] {
   return getControllableProps(shaderPass).flatMap(([propName, propType]) => {
     const propValue = effectState[propName];
@@ -744,7 +744,7 @@ function getControlBounds(
   return {min, max, step};
 }
 
-function makeEffect(shaderPass: ShaderPass): EffectDefinition<never> {
+function makeEffect(shaderPass: ShaderModule): EffectDefinition<never> {
   return {
     name: shaderPass.name,
     resources: {},

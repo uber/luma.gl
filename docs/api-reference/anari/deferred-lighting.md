@@ -93,7 +93,7 @@ storage buffer with `pointLights.write(makeDeferredPointLightBufferData(...))` w
 
 ### `deferredLighting`
 
-The exported `ShaderPass` descriptor. It samples:
+The exported fullscreen shader module. It samples:
 
 - `depthTexture`
 - `normalTexture`
@@ -105,7 +105,7 @@ Its uniforms are `inverseProjectionMatrix`, `ambientColor`,
 `directionalLightDirectionView`, `directionalLightColor`, `directionalLightIntensity`, and
 `pointLightCount`.
 
-### `deferredLightingEffect: CompositeShaderPass`
+### `deferredLightingEffect: EffectDefinition`
 
 Returns a one-step pipeline that reads the current `previous` color and writes the lighting result
 back into `previous`. Put it before SSAO, reflections, temporal accumulation, bloom, and tone

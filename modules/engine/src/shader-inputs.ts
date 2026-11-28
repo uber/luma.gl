@@ -194,7 +194,7 @@ export class ShaderInputs<
   /**
    * Gets binding values for a single shader module without flattening them into the full shader map.
    *
-   * This is used by systems such as {@link ShaderPassRenderer} that execute one shader module at a
+   * This is used by systems such as {@link FullscreenEffectExecutor} that execute one shader module at a
    * time and need the defaults for just that module.
    */
   getModuleBindingValues(

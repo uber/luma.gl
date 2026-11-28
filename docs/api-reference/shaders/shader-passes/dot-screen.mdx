@@ -19,10 +19,10 @@ graphic halftone treatment whose orientation, origin, and cell size remain fully
 ## Usage
 
 ```typescript
-import {ShaderPassRenderer} from '@luma.gl/engine';
-import {dotScreen} from '@luma.gl/engine/effects';
+import {EffectRenderer} from '@luma.gl/engine';
+import {dotScreenEffect} from '@luma.gl/engine/effects';
 
-const renderer = new ShaderPassRenderer(device, {shaderPasses: [dotScreen]});
+const renderer = new EffectRenderer(device, {effects: [dotScreenEffect]});
 
 renderer.renderToScreen({
   sourceTexture: sceneColorTexture,

@@ -126,7 +126,7 @@ export const aBufferCapturePass = {
 } as const satisfies SceneCapturePassDefinition<ABufferCaptureFrame, 'capture'>;
 
 /**
- * Captures exact order-independent transparency and resolves each slice through a CompositeShaderPass.
+ * Captures exact order-independent transparency and resolves each slice through a FullscreenEffectPlan.
  *
  * The renderer captures translucent fragments into storage buffers, sorts each pixel's fragments
  * by depth, and resolves premultiplied colors over the supplied opaque source. Large targets are

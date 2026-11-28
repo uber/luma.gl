@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../../passes/fullscreen-effect-module';
 
 const source = /* wgsl */ `\
 @group(0) @binding(auto) var persistenceTexture : texture_2d<f32>;
@@ -50,4 +50,4 @@ export const persistenceEffect = {
   fs,
   bindingLayout: [{name: 'persistenceTexture', group: 0}],
   passes: [{filter: true}]
-} as const satisfies ShaderPass;
+} as const satisfies FullscreenEffectModule;

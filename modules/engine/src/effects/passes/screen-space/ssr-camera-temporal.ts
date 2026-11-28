@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Texture} from '@luma.gl/core';
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../passes/fullscreen-effect-module';
 import type {NumberArray16} from '@math.gl/core/types';
 import {temporalHelpers} from './screen-space-shader-helpers';
 
@@ -129,7 +129,7 @@ fn ssrCameraTemporal_sampleColor(
     normalThreshold: {value: 0.96, min: -1, max: 1}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+} as const satisfies FullscreenEffectModule<
   Partial<SSRCameraTemporalUniforms> & SSRCameraTemporalBindings,
   SSRCameraTemporalUniforms,
   SSRCameraTemporalBindings
@@ -150,7 +150,7 @@ fn ssrNormalHistoryCopy_sampleColor(
 }`,
   bindingLayout: [{name: 'normalTexture', group: 0}],
   passes: [{sampler: true}]
-} as const satisfies ShaderPass;
+} as const satisfies FullscreenEffectModule;
 
 /** Preserves 24-bit device depth in a portable rgba8unorm reflection-history texture. */
 export const ssrCameraDepthHistoryCopy = {
@@ -169,4 +169,4 @@ fn ssrCameraDepthHistoryCopy_sampleColor(
 }`,
   bindingLayout: [{name: 'depthTexture', group: 0}],
   passes: [{sampler: true}]
-} as const satisfies ShaderPass;
+} as const satisfies FullscreenEffectModule;

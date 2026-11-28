@@ -15,7 +15,7 @@ source when the feature must run on both backends.
 | Extend a shader | `inject` | Ordered code at a supported target |
 | Share lower-level behavior | `dependencies` | De-duplicated module ordering |
 | Package optional behavior | `ShaderPlugin` | Modules, inputs, defines, and injections |
-| Define an image operation | `ShaderPass` | A reusable fullscreen stage |
+| Define an image operation | `EffectDefinition` | A reusable fullscreen stage |
 
 ## Author a module
 
@@ -93,16 +93,24 @@ Attach it with `new Model(device, {...props, plugins: [tintPlugin]})`.
 ## Author a pass
 
 ```ts
+import {EffectRenderer, type EffectDefinition} from '@luma.gl/engine';
+import type {ShaderModule} from '@luma.gl/shaders';
+
 const vignette = {
   name: 'vignette',
   source: vignetteWGSL,
   fs: vignetteGLSL,
-  uniformTypes: {amount: 'f32'},
-  passes: [{sampler: true}]
-} as const satisfies ShaderPass<{amount: number}>;
-```
+  uniformTypes: {amount: 'f32'}
+} as const satisfies ShaderModule<{amount: number}>;
 
-Execute it with Engine’s `ShaderPassRenderer`. Each subpass is a draw and may need an intermediate texture.
+const effect = {
+  name: 'vignette',
+  passes: [{kind: 'sample', module: vignette}]
+} satisfies EffectDefinition;
+
+const renderer = new EffectRenderer(device, {effects: [effect]});
+renderer.render({sourceTexture, target: null});
+```
 
 ## Related pages
 

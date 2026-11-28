@@ -20,10 +20,10 @@ printed imagery.
 ## Usage
 
 ```typescript
-import {ShaderPassRenderer} from '@luma.gl/engine';
-import {colorHalftone} from '@luma.gl/engine/effects';
+import {EffectRenderer} from '@luma.gl/engine';
+import {colorHalftoneEffect} from '@luma.gl/engine/effects';
 
-const renderer = new ShaderPassRenderer(device, {shaderPasses: [colorHalftone]});
+const renderer = new EffectRenderer(device, {effects: [colorHalftoneEffect]});
 
 renderer.renderToScreen({
   sourceTexture: sceneColorTexture,

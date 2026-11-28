@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../../passes/fullscreen-effect-module';
 
 const source = /* wgsl */ `\
 struct hexagonalPixelateUniforms {
@@ -144,4 +144,4 @@ export const hexagonalPixelate = {
   },
 
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<HexagonalPixelateProps, HexagonalPixelateProps>;
+} as const satisfies FullscreenEffectModule<HexagonalPixelateProps, HexagonalPixelateProps>;

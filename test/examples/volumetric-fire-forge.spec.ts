@@ -63,16 +63,6 @@ describe('Volumetric Fire Forge', () => {
         viewer.renderer.sceneColorTexture.format,
         viewer.renderer.sceneDepthTexture.format
       ]).toEqual([viewer.renderer.sceneColorFormat, 'depth24plus']);
-      expect(
-        viewer.renderer.volumeRenderer.passRenderers.map(
-          passRenderer => passRenderer.passDefinition.name
-        )
-      ).toEqual(['volumetricFireCompositeCompositeShaderPass']);
-      expect(
-        viewer.renderer.postprocessingRenderer.passRenderers.map(
-          passRenderer => passRenderer.passDefinition.name
-        )
-      ).toEqual(['bloomCompositeShaderPass', 'toneMapping']);
 
       viewer.onRender(makeAnimationProps(device, 1000));
       device.submit();

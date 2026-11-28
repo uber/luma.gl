@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {type EffectDefinition} from '../../../passes/effect-renderer';
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../passes/fullscreen-effect-module';
 import {copyPass} from './copy-pass';
 import {temporalMotionReprojectionWGSL, type TemporalFrameJitter} from './temporal-frame';
 
@@ -78,7 +78,7 @@ fn taaResolve_sampleColor(
     previousJitter: {value: [0, 0], private: true}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass;
+} as const satisfies FullscreenEffectModule;
 
 export const depthHistoryCopy = {
   name: 'depthHistoryCopy',
@@ -90,7 +90,7 @@ fn depthHistoryCopy_sampleColor(
 ) -> vec4f { let depth = textureSample(depthTexture, depthTextureSampler, texCoord); return vec4f(depth, 0.0, 0.0, 1.0); }`,
   bindingLayout: [{name: 'depthTexture', group: 0}],
   passes: [{sampler: true}]
-} as const satisfies ShaderPass;
+} as const satisfies FullscreenEffectModule;
 
 /** Temporal antialiasing with scene velocity and separate color and depth history. */
 export const taa = {

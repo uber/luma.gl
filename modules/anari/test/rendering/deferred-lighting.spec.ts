@@ -5,7 +5,7 @@
 import {resolveEffect} from '../../../engine/src/passes/effect-renderer';
 import {expect, it} from 'vitest';
 import {Buffer, Texture} from '@luma.gl/core';
-import {ShaderPassRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine';
 import {
   deferredAmbientLightingEffect,
   deferredLightingEffect,
@@ -65,7 +65,7 @@ it('deferred ambient lighting isolates the material ambient contribution', () =>
   const pipeline = resolveEffect(deferredAmbientLightingEffect);
   expect(pipeline.steps.length, 'ambient extraction remains one composable pass').toBe(1);
   expect(
-    pipeline.steps[0].shaderPass,
+    deferredAmbientLightingEffect.passes[0].module,
     'the pipeline exposes the reusable deferred ambient-light shader'
   ).toBe(deferredAmbientLighting);
   expect(
@@ -146,8 +146,8 @@ it('deferred lighting resolves G-buffer material attachments on WebGPU', async (
     ),
     usage: Buffer.STORAGE | Buffer.COPY_DST
   });
-  const renderer = new ShaderPassRenderer(device, {
-    shaderPasses: [resolveEffect(deferredLightingEffect)],
+  const renderer = new EffectRenderer(device, {
+    effects: [deferredLightingEffect],
     flipY: false
   });
   renderer.resize([width, height]);

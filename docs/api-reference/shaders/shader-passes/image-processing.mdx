@@ -23,9 +23,8 @@ live interactive example.
 
 ## Usage
 
-Individual [`ShaderPass`](/docs/api-reference/shaders/shader-pass) descriptors and complete
-[`CompositeShaderPass`](/docs/api-reference/shaders/shader-pass#compositeshaderpass) graphs can
-share one ordered [`EffectRenderer`](/docs/api-reference/engine/passes/shader-pass-renderer):
+[Effect definitions](/docs/api-guide/shaders/declarative-effects) can
+share one ordered [`EffectRenderer`](/docs/api-reference/engine/passes/effect-renderer):
 
 ```typescript
 import {EffectRenderer} from '@luma.gl/engine';
@@ -81,5 +80,5 @@ WebGPU FFT bloom renderer require an integration that explicitly executes those 
 
 - [Shader Passes](/docs/api-guide/shaders/shader-passes) explains routing, history, and complete HDR render stacks.
 - [Rendering Techniques and Tradeoffs](/docs/api-guide/shaders/rendering-techniques) compares blur, occlusion, reflections, transparency, and temporal techniques.
-- [EffectRenderer](/docs/api-reference/engine/passes/shader-pass-renderer) documents execution, bindings, intermediate targets, and presentation.
+- [EffectRenderer](/docs/api-reference/engine/passes/effect-renderer) documents execution, bindings, intermediate targets, and presentation.
 - Many classic image filters are derived from Evan Wallace's [glfx.js](https://github.com/evanw/glfx.js).

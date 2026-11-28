@@ -33,7 +33,7 @@ same reusable `ssr`; they do not maintain competing reflection effects.
 
 ## Scene contract
 
-The example deliberately keeps scene rendering outside `ShaderPassRenderer`. Its MRT pass writes:
+The example deliberately keeps scene rendering outside `EffectRenderer`. Its MRT pass writes:
 
 - `rgba8unorm` light-space-shadowed scene color;
 - `rgba8unorm` view-space normals in RGB and roughness in alpha;

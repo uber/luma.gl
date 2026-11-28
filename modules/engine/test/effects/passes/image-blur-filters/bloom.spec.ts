@@ -4,7 +4,8 @@
 
 import {resolveEffect} from '../../../../src/passes/effect-renderer';
 import {Buffer, Texture} from '@luma.gl/core';
-import {EffectRenderer, ShaderPassRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine';
+import {FullscreenEffectExecutor} from '../../../../src/passes/fullscreen-effect-executor';
 import {
   bloom,
   multiscaleBloomEffect,
@@ -417,7 +418,7 @@ it('HDR bloom replaces fragment extraction with one exposure-aware WebGPU dispat
     data: sourcePixels,
     usage: Texture.SAMPLE | Texture.COPY_DST
   });
-  const renderer = new ShaderPassRenderer(device, {
+  const renderer = new FullscreenEffectExecutor(device, {
     shaderPasses: [
       resolveEffect(
         hdrBloomDefinition.configure({
@@ -435,7 +436,7 @@ it('HDR bloom replaces fragment extraction with one exposure-aware WebGPU dispat
 
   const renderWithExposure = async (
     exposure: number,
-    selectedRenderer: ShaderPassRenderer = renderer
+    selectedRenderer: FullscreenEffectExecutor = renderer
   ): Promise<{
     highlight: number;
     neighbor: number;
@@ -541,7 +542,7 @@ it('HDR bloom replaces fragment extraction with one exposure-aware WebGPU dispat
       declarativeFragment.destroy();
     }
 
-    const flippedComputeRenderer = new ShaderPassRenderer(device, {
+    const flippedComputeRenderer = new FullscreenEffectExecutor(device, {
       shaderPasses: [
         resolveEffect(
           hdrBloomDefinition.configure({
@@ -555,7 +556,7 @@ it('HDR bloom replaces fragment extraction with one exposure-aware WebGPU dispat
       colorFormat: 'rgba16float',
       flipY: true
     });
-    const flippedFragmentRenderer = new ShaderPassRenderer(device, {
+    const flippedFragmentRenderer = new FullscreenEffectExecutor(device, {
       shaderPasses: [
         resolveEffect(
           hdrBloomDefinition.configure({
@@ -634,7 +635,7 @@ it('HDR bloom covers source texels at quarter pyramid resolution', async () => {
     height,
     usage: Texture.SAMPLE | Texture.COPY_DST
   });
-  const renderer = new ShaderPassRenderer(device, {
+  const renderer = new FullscreenEffectExecutor(device, {
     shaderPasses: [resolveEffect(hdrBloomDefinition.configure({resolutionScale: 0.25}))],
     colorFormat: 'rgba16float',
     flipY: false
@@ -732,7 +733,7 @@ it('HDR bloom preserves radiance with symmetric, energy-bounded falloff', async 
     height,
     usage: Texture.SAMPLE | Texture.COPY_DST
   });
-  const renderer = new ShaderPassRenderer(device, {
+  const renderer = new FullscreenEffectExecutor(device, {
     shaderPasses: [resolveEffect(hdrBloomDefinition.configure())],
     colorFormat: 'rgba16float',
     flipY: false
@@ -888,7 +889,7 @@ it('HDR bloom suppresses fireflies and applies its cinematic tint', async () => 
     height,
     usage: Texture.SAMPLE | Texture.COPY_DST
   });
-  const renderer = new ShaderPassRenderer(device, {
+  const renderer = new FullscreenEffectExecutor(device, {
     shaderPasses: [
       resolveEffect(
         hdrBloomDefinition.configure({

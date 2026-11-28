@@ -8,7 +8,7 @@ import {GPUGraphState, type GPUGraphStateBindings} from './gpu-graph-state';
 import {allocateVector, validateVector, validateWritableTarget} from './gpu-graph-vector-utils';
 import type {GPUGraph} from './gpu-graph';
 import {GPUCopyOperation} from './gpu-transfer-operation';
-import {GPUShaderPassOperation} from './gpu-shader-pass-operation';
+import {GPUFullscreenDrawOperation} from './gpu-fullscreen-draw-operation';
 import {validateTextureCopy} from './gpu-texture-copy';
 import {
   GPUTextureInvocation,
@@ -92,7 +92,7 @@ export class GPUExpressionProgram {
       else {
         if (operation instanceof GPUCompositeOperation) {
           const containsShaderPass = (child: GPUGraphOperation): boolean =>
-            child instanceof GPUShaderPassOperation ||
+            child instanceof GPUFullscreenDrawOperation ||
             (child instanceof GPUCompositeOperation && child.operations.some(containsShaderPass));
           if (operation.operations.some(containsShaderPass))
             throw new Error('Shader-pass operations inside control flow are not supported');

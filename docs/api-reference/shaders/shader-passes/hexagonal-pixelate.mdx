@@ -20,10 +20,10 @@ composition and color palette.
 ## Usage
 
 ```typescript
-import {ShaderPassRenderer} from '@luma.gl/engine';
-import {hexagonalPixelate} from '@luma.gl/engine/effects';
+import {EffectRenderer} from '@luma.gl/engine';
+import {hexagonalPixelateEffect} from '@luma.gl/engine/effects';
 
-const renderer = new ShaderPassRenderer(device, {shaderPasses: [hexagonalPixelate]});
+const renderer = new EffectRenderer(device, {effects: [hexagonalPixelateEffect]});
 
 renderer.renderToScreen({
   sourceTexture: sceneColorTexture,

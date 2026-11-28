@@ -13,12 +13,11 @@ import type {
 } from '@luma.gl/core';
 import {Buffer, Device, Framebuffer, RenderPass, Texture} from '@luma.gl/core';
 import type {
-  ShaderPass,
-  CompositeShaderPassComputeOptimization,
-  ShaderPassInputSource,
-  CompositeShaderPass,
-  ShaderPassRenderTarget
-} from '@luma.gl/shaders';
+  FullscreenEffectModule,
+  EffectInputSource,
+  EffectResource
+} from './fullscreen-effect-module';
+import type {FullscreenEffectComputeStage, FullscreenEffectPlan} from './fullscreen-effect-plan';
 import {initializeShaderModule} from '@luma.gl/shaders';
 import {ShaderInputs} from '../shader-inputs';
 import {DynamicTexture} from '@luma.gl/core/dynamic';
@@ -31,16 +30,16 @@ import {BackgroundTextureModel} from '../models/billboard-texture-model';
 import {getFragmentShaderForRenderPass} from './get-fragment-shader';
 import {textureTransform} from './texture-transform-module';
 
-type ShaderPassLike = ShaderPass | CompositeShaderPass;
-type ComputeStage = Omit<CompositeShaderPassComputeOptimization, 'replacedPasses'>;
-type ShaderSubPass = NonNullable<ShaderPass['passes']>[0];
+type ShaderPassLike = FullscreenEffectModule | FullscreenEffectPlan;
+type ComputeStage = Omit<FullscreenEffectComputeStage, 'replacedPasses'>;
+type FullscreenEffectDraw = NonNullable<FullscreenEffectModule['passes']>[0];
 
 /** @internal One resolved fullscreen draw, before GPU objects are constructed. */
 export type PlannedFullscreenPass = {
   ownerName: string;
-  shaderPass: ShaderPass;
-  subPass: ShaderSubPass;
-  inputs?: Partial<Record<string, ShaderPassInputSource<string>>>;
+  shaderPass: FullscreenEffectModule;
+  subPass: FullscreenEffectDraw;
+  inputs?: Partial<Record<string, EffectInputSource<string>>>;
   output?: 'previous' | string;
   uniforms?: Record<string, unknown>;
 };
@@ -51,7 +50,7 @@ type EffectiveSubPass = Omit<PlannedFullscreenPass, 'subPass'> & {
 
 type ManagedRenderTarget = {
   name: string;
-  spec: ShaderPassRenderTarget;
+  spec: EffectResource;
   texture: Texture;
   framebuffer: Framebuffer;
   historyTexture?: Texture;
@@ -62,8 +61,8 @@ type ManagedRenderTarget = {
 
 const RESERVED_RENDER_TARGET_NAMES = new Set(['original', 'previous']);
 
-/** Construction props for {@link ShaderPassRenderer}. */
-export type ShaderPassRendererProps = {
+/** Construction props for {@link FullscreenEffectExecutor}. */
+export type FullscreenEffectExecutorProps = {
   /** List of ShaderPasses or CompositeShaderPasses to apply to the sourceTexture */
   shaderPasses: ShaderPassLike[];
   /** Optional typed ShaderInputs object for setting uniforms */
@@ -74,16 +73,16 @@ export type ShaderPassRendererProps = {
   flipY?: boolean;
 };
 
-/** Source texture accepted by {@link ShaderPassRenderer}. */
-export type ShaderPassSourceTexture = DynamicTexture | Texture;
+/** Source texture accepted by {@link FullscreenEffectExecutor}. */
+export type EffectSourceTexture = DynamicTexture | Texture;
 /** Binding accepted by shader pass inputs, including deferred texture binding sources. */
-export type ShaderPassBinding = Binding | TextureBindingSource;
+export type EffectBinding = Binding | TextureBindingSource;
 
-/** Per-frame inputs accepted by {@link ShaderPassRenderer}. */
-export type ShaderPassRendererRenderOptions = {
-  sourceTexture: ShaderPassSourceTexture;
+/** Per-frame inputs accepted by {@link FullscreenEffectExecutor}. */
+export type FullscreenEffectExecutorRenderOptions = {
+  sourceTexture: EffectSourceTexture;
   uniforms?: Record<string, Record<string, unknown>>;
-  bindings?: Record<string, ShaderPassBinding>;
+  bindings?: Record<string, EffectBinding>;
   /** Invalidates all persistent render targets before rendering this frame. */
   resetHistory?: boolean;
 };
@@ -93,21 +92,21 @@ export type ShaderPassRendererRenderOptions = {
  *
  * The renderer owns:
  * - a shared ping-pong pair for the logical `previous` chain
- * - any named render targets declared by `CompositeShaderPass`
+ * - any named render targets declared by `FullscreenEffectPlan`
  * - a fullscreen model used both to seed the chain and to present to the screen
  *
  * Per-draw `uniforms` and `bindings` passed to `renderToTexture()` or `renderToScreen()` are
  * merged on top of the renderer's `shaderInputs`, which lets callers reuse one renderer instance
  * while varying pass inputs frame to frame.
  */
-export class ShaderPassRenderer {
+export class FullscreenEffectExecutor {
   device: Device;
   shaderInputs: ShaderInputs;
   passRenderers: PassRenderer[];
   swapFramebuffers: SwapFramebuffers;
   textureModel: BackgroundTextureModel;
 
-  constructor(device: Device, props: ShaderPassRendererProps) {
+  constructor(device: Device, props: FullscreenEffectExecutorProps) {
     this.device = device;
 
     const executableShaderPasses = getExecutableShaderPasses(props.shaderPasses);
@@ -137,7 +136,7 @@ export class ShaderPassRenderer {
     );
   }
 
-  /** Destroys resources created by this ShaderPassRenderer */
+  /** Destroys resources created by this FullscreenEffectExecutor */
   destroy() {
     for (const passRenderer of this.passRenderers) {
       passRenderer.destroy();
@@ -161,7 +160,7 @@ export class ShaderPassRenderer {
     }
   }
 
-  renderToScreen(options: ShaderPassRendererRenderOptions): boolean {
+  renderToScreen(options: FullscreenEffectExecutorRenderOptions): boolean {
     return this.encodeToScreen(this.device.commandEncoder, options);
   }
 
@@ -172,7 +171,7 @@ export class ShaderPassRenderer {
    */
   encodeToScreen(
     commandEncoder: CommandEncoder,
-    options: ShaderPassRendererRenderOptions
+    options: FullscreenEffectExecutorRenderOptions
   ): boolean {
     const outputTexture = this.encodeToTexture(commandEncoder, options);
     if (!outputTexture) {
@@ -184,7 +183,7 @@ export class ShaderPassRenderer {
   }
 
   /** @internal Records presentation of a completed effect output. */
-  protected drawOutput(
+  drawOutput(
     commandEncoder: CommandEncoder,
     outputTexture: Texture,
     target: Framebuffer | null
@@ -197,7 +196,7 @@ export class ShaderPassRenderer {
     this.textureModel.setProps({backgroundTexture: outputTexture});
     this.textureModel.predraw(commandEncoder);
     const renderPass = commandEncoder.beginRenderPass({
-      id: 'shader-pass-renderer-to-screen',
+      id: 'fullscreen-effect-executor-to-screen',
       framebuffer,
       clearDepth: false
     });
@@ -211,7 +210,7 @@ export class ShaderPassRenderer {
   /** Runs the shaderPasses in sequence on the sourceTexture and returns a texture with the results.
    * @returns null if the the sourceTexture has not yet been loaded
    */
-  renderToTexture(options: ShaderPassRendererRenderOptions): Texture | null {
+  renderToTexture(options: FullscreenEffectExecutorRenderOptions): Texture | null {
     return this.encodeToTexture(this.device.commandEncoder, options);
   }
 
@@ -222,10 +221,12 @@ export class ShaderPassRenderer {
    */
   encodeToTexture(
     commandEncoder: CommandEncoder,
-    options: ShaderPassRendererRenderOptions
+    options: FullscreenEffectExecutorRenderOptions
   ): Texture | null {
     if (commandEncoder.device !== this.device) {
-      throw new Error('ShaderPassRenderer command encoder must belong to the renderer device');
+      throw new Error(
+        'FullscreenEffectExecutor command encoder must belong to the renderer device'
+      );
     }
     const {sourceTexture} = options;
     if (sourceTexture instanceof DynamicTexture && !sourceTexture.isReady) {
@@ -251,7 +252,7 @@ export class ShaderPassRenderer {
 
     const sourceFramebuffer = getSeedFramebuffer(this.swapFramebuffers, originalTexture);
     const seedRenderPass = commandEncoder.beginRenderPass({
-      id: 'shader-pass-renderer-seed-source',
+      id: 'fullscreen-effect-executor-seed-source',
       framebuffer: sourceFramebuffer,
       clearColor: [0, 0, 0, 1],
       clearDepth: false
@@ -305,7 +306,7 @@ export class ShaderPassRenderer {
             uniforms: resolvedUniforms
           });
           const renderPass = commandEncoder.beginRenderPass({
-            id: 'shader-pass-renderer-run-pass',
+            id: 'fullscreen-effect-executor-run-pass',
             framebuffer: outputFramebuffer,
             clearColor: [0, 0, 0, 1],
             clearDepth: 1
@@ -332,7 +333,7 @@ export class ShaderPassRenderer {
   }
 }
 
-/** Renders one `ShaderPass` or `CompositeShaderPass` entry in the chain. */
+/** Renders one `FullscreenEffectModule` or `FullscreenEffectPlan` entry in the chain. */
 class PassRenderer {
   device: Device;
   shaderInputs: ShaderInputs;
@@ -506,8 +507,8 @@ class PassRenderer {
     originalTexture: Texture;
     previousTexture: Texture;
     outputTexture: Texture;
-    externalBindings: Record<string, ShaderPassBinding>;
-  }): Record<string, ShaderPassBinding> {
+    externalBindings: Record<string, EffectBinding>;
+  }): Record<string, EffectBinding> {
     const {execution, originalTexture, previousTexture, outputTexture, externalBindings} = options;
     const inputMap = execution.inputs || {sourceTexture: 'previous'};
     const shaderInputBindings = this.shaderInputs.getModuleBindingValues(execution.shaderPass.name);
@@ -519,7 +520,7 @@ class PassRenderer {
     // Shader-pass bindings stored in `shaderInputs` act as renderer-owned defaults. Per-draw
     // external bindings can override those defaults for frame-specific resources, while routed
     // logical inputs such as `sourceTexture` remain authoritative below.
-    const resolvedBindings: Record<string, ShaderPassBinding> = {
+    const resolvedBindings: Record<string, EffectBinding> = {
       ...shaderInputBindings,
       ...externalBindingsForPass
     };
@@ -691,11 +692,16 @@ export class FullscreenComputePass {
 /** @internal Shared fullscreen draw executable. */
 export class SubPassRenderer {
   model: ClipSpace;
-  shaderPass: ShaderPass;
-  subPass: ShaderSubPass;
+  shaderPass: FullscreenEffectModule;
+  subPass: FullscreenEffectDraw;
   flipY: boolean;
 
-  constructor(device: Device, shaderPass: ShaderPass, subPass: ShaderSubPass, flipY: boolean) {
+  constructor(
+    device: Device,
+    shaderPass: FullscreenEffectModule,
+    subPass: FullscreenEffectDraw,
+    flipY: boolean
+  ) {
     initializeShaderModule(shaderPass);
     this.shaderPass = shaderPass;
     this.subPass = subPass;
@@ -725,7 +731,7 @@ export class SubPassRenderer {
 
   prepare(options: {
     commandEncoder: CommandEncoder;
-    bindings: Record<string, ShaderPassBinding>;
+    bindings: Record<string, EffectBinding>;
     textureScale: [number, number];
     uniforms?: Record<string, unknown>;
   }): void {
@@ -752,7 +758,7 @@ export class SubPassRenderer {
 /** @internal Resolves compute selection and fullscreen draw routing for both executors. */
 export function planFullscreenPasses(
   device: Device,
-  effect: CompositeShaderPass,
+  effect: FullscreenEffectPlan,
   options: {allowCompute?: boolean; colorFormat?: TextureFormatColor} = {}
 ): {compute?: ComputeStage; passes: PlannedFullscreenPass[]} {
   const fallback = effect.initialPasses?.fragment ?? [];
@@ -780,9 +786,9 @@ export function planFullscreenPasses(
 
 /** Applies step-level routing to the first input and last output of a shader pass. */
 function planShaderSubpasses(
-  shaderPass: ShaderPass,
+  shaderPass: FullscreenEffectModule,
   ownerName: string,
-  step?: CompositeShaderPass['steps'][number]
+  step?: FullscreenEffectPlan['steps'][number]
 ): PlannedFullscreenPass[] {
   const subPasses = shaderPass.passes ?? [];
   return subPasses.map((subPass, index) => ({
@@ -795,7 +801,7 @@ function planShaderSubpasses(
   }));
 }
 
-function getExecutableShaderPasses(shaderPasses: ShaderPassLike[]): ShaderPass[] {
+function getExecutableShaderPasses(shaderPasses: ShaderPassLike[]): FullscreenEffectModule[] {
   return shaderPasses.flatMap(shaderPass =>
     isCompositeShaderPass(shaderPass)
       ? [...(shaderPass.initialPasses?.fragment ?? []), ...shaderPass.steps].map(
@@ -805,14 +811,14 @@ function getExecutableShaderPasses(shaderPasses: ShaderPassLike[]): ShaderPass[]
   );
 }
 
-function isCompositeShaderPass(shaderPass: ShaderPassLike): shaderPass is CompositeShaderPass {
+function isCompositeShaderPass(shaderPass: ShaderPassLike): shaderPass is FullscreenEffectPlan {
   return 'steps' in shaderPass;
 }
 
 /** @internal Returns whether a composite pass's optional compute path is valid for this device. */
 export function supportsComputeOptimization(
   device: Device,
-  compositeShaderPass: CompositeShaderPass,
+  compositeShaderPass: FullscreenEffectPlan,
   colorFormat: TextureFormatColor = device.preferredColorFormat
 ): boolean {
   const optimization = compositeShaderPass.initialPasses
@@ -845,21 +851,22 @@ export function supportsComputeOptimization(
 }
 
 function validateShaderPassDoesNotOwnRenderTargets(
-  shaderPass: ShaderPass,
+  shaderPass: FullscreenEffectModule,
   ownerName: string
 ): void {
-  const renderTargets = (shaderPass as ShaderPass & {renderTargets?: Record<string, unknown>})
-    .renderTargets;
+  const renderTargets = (
+    shaderPass as FullscreenEffectModule & {renderTargets?: Record<string, unknown>}
+  ).renderTargets;
   if (renderTargets && Object.keys(renderTargets).length > 0) {
     throw new Error(
-      `${ownerName}: ShaderPass.renderTargets is not supported; use CompositeShaderPass.renderTargets instead`
+      `${ownerName}: FullscreenEffectModule.renderTargets is not supported; use FullscreenEffectPlan.renderTargets instead`
     );
   }
 }
 
 function validateRenderTargetNames(
   ownerName: string,
-  renderTargets: Record<string, ShaderPassRenderTarget>
+  renderTargets: Record<string, EffectResource>
 ): void {
   for (const name of Object.keys(renderTargets)) {
     if (RESERVED_RENDER_TARGET_NAMES.has(name)) {
@@ -870,7 +877,7 @@ function validateRenderTargetNames(
 
 function validateSubPassRouting(
   ownerName: string,
-  inputs: Partial<Record<string, ShaderPassInputSource<string>>> | undefined,
+  inputs: Partial<Record<string, EffectInputSource<string>>> | undefined,
   output: 'previous' | string | undefined,
   renderTargets: Record<string, ManagedRenderTarget>
 ): void {
@@ -929,7 +936,7 @@ function resolveExecutionUniforms(
 
 function createManagedRenderTargets(
   device: Device,
-  renderTargets: Record<string, ShaderPassRenderTarget>
+  renderTargets: Record<string, EffectResource>
 ): Record<string, ManagedRenderTarget> {
   const size = device.getCanvasContext().getDrawingBufferSize();
   const managedRenderTargets: Record<string, ManagedRenderTarget> = {};
@@ -967,8 +974,8 @@ function createManagedRenderTargets(
 }
 
 function hasMatchingRenderTargetScale(
-  firstTarget: ShaderPassRenderTarget,
-  secondTarget: ShaderPassRenderTarget
+  firstTarget: EffectResource,
+  secondTarget: EffectResource
 ): boolean {
   const firstScale = firstTarget.scale || [1, 1];
   const secondScale = secondTarget.scale || [1, 1];
@@ -976,8 +983,8 @@ function hasMatchingRenderTargetScale(
 }
 
 function hasMatchingRenderTargetSampler(
-  firstTarget: ShaderPassRenderTarget,
-  secondTarget: ShaderPassRenderTarget
+  firstTarget: EffectResource,
+  secondTarget: EffectResource
 ): boolean {
   const firstSampler = firstTarget.sampler || {};
   const secondSampler = secondTarget.sampler || {};
@@ -1035,7 +1042,7 @@ function resizeManagedRenderTargets(
 function createManagedRenderTarget(
   device: Device,
   name: string,
-  spec: ShaderPassRenderTarget,
+  spec: EffectResource,
   size: [number, number]
 ): ManagedRenderTarget {
   const targetSize = getRenderTargetSize(size, spec.scale);
@@ -1063,7 +1070,7 @@ function createManagedRenderTarget(
 function createTargetResources(
   device: Device,
   name: string,
-  spec: ShaderPassRenderTarget,
+  spec: EffectResource,
   targetSize: [number, number]
 ): {texture: Texture; framebuffer: Framebuffer} {
   const texture = device.createTexture({
@@ -1117,7 +1124,7 @@ function getRenderTargetSize(
 function getFramebufferTexture(framebuffer: Framebuffer): Texture {
   const texture = framebuffer.colorAttachments[0]?.texture;
   if (!texture) {
-    throw new Error('ShaderPassRenderer: framebuffer is missing a color attachment texture');
+    throw new Error('FullscreenEffectExecutor: framebuffer is missing a color attachment texture');
   }
   return texture;
 }

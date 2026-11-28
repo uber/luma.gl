@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../../passes/fullscreen-effect-module';
 
 const source = /* wgsl */ `\
 struct bloomUniforms {
@@ -126,4 +126,4 @@ export const bloom = {
   },
 
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<BloomProps, BloomUniforms>;
+} as const satisfies FullscreenEffectModule<BloomProps, BloomUniforms>;

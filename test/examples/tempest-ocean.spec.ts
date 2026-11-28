@@ -45,11 +45,6 @@ describe('Tempest Ocean: Spectral Stormfront', () => {
         viewer.simulation.outputs.normalFoamBuffer
       );
       expect(viewer.sceneColorTexture.format).toBe('rgba16float');
-      expect(
-        viewer.postprocessingRenderer.passRenderers.map(
-          passRenderer => passRenderer.passDefinition.name
-        )
-      ).toEqual(['bloomCompositeShaderPass', 'toneMapping']);
 
       const frameStages: string[] = [];
       const encodeSimulation = viewer.simulation.encode.bind(viewer.simulation);

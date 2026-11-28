@@ -70,7 +70,7 @@ Per-frame controls include:
 
 The pipeline performs trace, horizontal bilateral blur, and vertical bilateral blur.
 Filtering uses depth and normal agreement to reduce cross-surface bleeding. The generic
-`ShaderPassRenderer` owns execution and intermediate targets; no parallel fullscreen
+`EffectRenderer` owns execution and intermediate targets; no parallel fullscreen
 execution framework is introduced.
 
 ## PBR composition

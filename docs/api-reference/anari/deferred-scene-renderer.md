@@ -127,7 +127,7 @@ For a compatible scene, the renderer:
    currently approximated as omnidirectional point lights, dropping their authored direction and
    cone angles; use the forward renderer when faithful spot cones are required.
 4. Runs [`deferredLighting`](/docs/api-reference/anari/deferred-lighting) through the
-   existing engine `ShaderPassRenderer`, applying exposure and fog in the fullscreen resolve.
+   existing engine `EffectRenderer`, applying exposure and fog in the fullscreen resolve.
 
 The G-buffer, light buffer, deferred shader pass, and lazily created forward-fallback renderer are
 owned by `DeferredSceneRenderer`. Application geometry, materials descriptors, textures, and

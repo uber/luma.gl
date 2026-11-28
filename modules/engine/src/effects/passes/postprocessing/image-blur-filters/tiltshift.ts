@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../../passes/fullscreen-effect-module';
 import {random} from '@luma.gl/shaders';
 
 const source = /* wgsl */ `\
@@ -159,7 +159,7 @@ export const tiltShift = {
     {sampler: true, uniforms: {invert: 0}},
     {sampler: true, uniforms: {invert: 1}}
   ]
-} as const satisfies ShaderPass<TiltShiftProps, TiltShiftProps>;
+} as const satisfies FullscreenEffectModule<TiltShiftProps, TiltShiftProps>;
 
 /*
 function tiltShift(startX, startY, endX, endY, blurRadius, gradientRadius) {

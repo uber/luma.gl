@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../../passes/fullscreen-effect-module';
 
 const source = /* wgsl */ `\
 struct colorHalftoneUniforms {
@@ -125,4 +125,4 @@ export const colorHalftone = {
   },
 
   passes: [{filter: true}]
-} as const satisfies ShaderPass<ColorHalftoneProps, ColorHalftoneProps>;
+} as const satisfies FullscreenEffectModule<ColorHalftoneProps, ColorHalftoneProps>;

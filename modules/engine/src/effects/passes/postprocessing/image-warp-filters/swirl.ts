@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../../passes/fullscreen-effect-module';
 import {warp} from './warp';
 
 const source = /* wgsl */ `\
@@ -112,4 +112,4 @@ export const swirl = {
   },
 
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<SwirlProps, SwirlProps>;
+} as const satisfies FullscreenEffectModule<SwirlProps, SwirlProps>;

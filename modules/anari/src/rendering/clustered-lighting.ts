@@ -12,21 +12,22 @@ export type {
   ClusteredLightGridProps,
   ClusteredLightGridEncodeOptions,
   ClusteredLightGridBindings,
-  ClusteredLightGridShaderPassUniforms
+  ClusteredLightGridUniforms
 } from '@luma.gl/engine/lighting';
 import type {EffectDefinition} from '@luma.gl/engine';
 import {DEFAULT_CLUSTER_DIMENSIONS, DEFAULT_MAX_LIGHTS_PER_CLUSTER} from '@luma.gl/engine/lighting';
 import type {
   ClusteredLightGridBindings,
-  ClusteredLightGridShaderPassUniforms
+  ClusteredLightGridUniforms
 } from '@luma.gl/engine/lighting';
 import type {Buffer} from '@luma.gl/core';
 import type {NumberArray3, NumberArray16} from '@math.gl/core/types';
-import {clusteredLightGrid, type ShaderPass} from '@luma.gl/shaders';
+import {clusteredLightGrid} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders';
 
 const IDENTITY_MATRIX: NumberArray16 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 
-type ClusteredDeferredLightingUniforms = ClusteredLightGridShaderPassUniforms & {
+type ClusteredDeferredLightingUniforms = ClusteredLightGridUniforms & {
   inverseProjectionMatrix: Readonly<NumberArray16>;
   ambientColor: Readonly<NumberArray3>;
   directionalLightDirectionView: Readonly<NumberArray3>;
@@ -326,9 +327,8 @@ fn clusteredDeferredLighting_sampleColor(
     pointLightCount: {value: 0, private: true},
     clusterNearPlane: {value: 0.1, private: true},
     clusterFarPlane: {value: 100, private: true}
-  },
-  passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+  }
+} as const satisfies ShaderModule<
   ClusteredDeferredLightingProps,
   ClusteredDeferredLightingUniforms,
   ClusteredDeferredLightingBindings
@@ -341,8 +341,8 @@ export const clusteredDeferredLightingEffect = {
   resources: {},
   passes: [
     {
-      kind: 'fullscreen',
-      shaderPass: clusteredDeferredLighting,
+      kind: 'sample',
+      module: clusteredDeferredLighting,
       inputs: {sourceTexture: 'previous'},
       output: 'previous'
     }

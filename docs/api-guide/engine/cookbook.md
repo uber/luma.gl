@@ -14,7 +14,7 @@ shader source and ordinary render-pass setup are omitted when they are not the p
 | Avoid idle work | `needsRedraw()` | Frames only when state changes |
 | Pick and highlight | `PickingManager` | Stable object and batch indices |
 | Retain hierarchy | `GroupNode` and `ModelNode` | Traversable scene structure |
-| Apply an image effect | `ShaderPassRenderer` | A texture or presented frame |
+| Apply an image effect | `EffectRenderer` | A texture or presented frame |
 
 ## Render a model
 
@@ -77,7 +77,7 @@ Use direct model lists when transforms and parent-child traversal add no value. 
 ## Apply a pass
 
 ```ts
-const renderer = new ShaderPassRenderer(device, {shaderPasses: [bloom, toneMapping]});
+const renderer = new EffectRenderer(device, {effects: [bloomEffect, toneMappingEffect]});
 renderer.renderToScreen({sourceTexture: sceneColorTexture});
 ```
 

@@ -45,9 +45,9 @@ renderer.render({
   target: null,
   sourceTexture: gBuffer.colorTexture,
   bindings: {
-    ...gBuffer.getShaderPassBindings(),
+    ...gBuffer.getBindings(),
     pointLights,
-    ...clusteredLightGrid.getShaderPassBindings()
+    ...clusteredLightGrid.getBindings()
   },
   uniforms: {
     clusteredVolumetricTrace: {
@@ -56,7 +56,7 @@ renderer.render({
       inverseViewMatrix,
       directionalLightDirectionView,
       directionalLightColor,
-      ...clusteredLightGrid.getShaderPassUniforms(nearPlane, farPlane),
+      ...clusteredLightGrid.getUniformsForDepthRange(nearPlane, farPlane),
       density: 0.055,
       sampleCount: 10,
       godRayIntensity: 0.8

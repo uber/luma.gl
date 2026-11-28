@@ -7,7 +7,7 @@ import {gpuGraph, type GPUGraphTextureDescriptor} from './gpu-graph-value';
 import type {GPUOperation} from './gpu-operation';
 import type {GPUOperationContract} from './gpu-operation-contract';
 
-export type GPUShaderPassOperationProps = {
+export type GPUFullscreenDrawOperationProps = {
   id?: string;
   /** WGSL defining fn shade(textureCoordinates: vec2<f32>) -> vec4<f32>. */
   fragmentSource: string;
@@ -23,8 +23,8 @@ export type GPUShaderPassOperationProps = {
 };
 
 /** One fullscreen WGSL draw, shared by GPUGraph and WebGPU SimpleGraph. */
-export class GPUShaderPassOperation implements GPUOperation {
-  readonly type = 'shader-pass';
+export class GPUFullscreenDrawOperation implements GPUOperation {
+  readonly type = 'fullscreen-draw';
   readonly id: string;
   readonly fragmentSource: string;
   readonly inputs: Readonly<Record<string, string>>;
@@ -33,8 +33,8 @@ export class GPUShaderPassOperation implements GPUOperation {
   readonly output: string;
   readonly outputDescriptor: GPUGraphTextureDescriptor<TextureFormatColor>;
 
-  constructor(props: GPUShaderPassOperationProps) {
-    this.id = props.id ?? `${props.output}-shader-pass`;
+  constructor(props: GPUFullscreenDrawOperationProps) {
+    this.id = props.id ?? `${props.output}-fullscreen-draw`;
     this.fragmentSource = props.fragmentSource;
     this.inputs = Object.freeze({...props.inputs});
     this.parameters = Object.freeze({...props.parameters});

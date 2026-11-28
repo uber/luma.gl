@@ -7,7 +7,7 @@ import {
   type EffectDefinition
 } from '../../../passes/effect-renderer';
 import type {Texture} from '@luma.gl/core';
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../passes/fullscreen-effect-module';
 import type {NumberArray16} from '@math.gl/core/types';
 import {temporalHelpers} from './screen-space-shader-helpers';
 import {
@@ -26,7 +26,7 @@ export const SSR_QUALITY_PRESETS = {
 } as const;
 
 /** Construction options for temporally stabilized screen-space reflections. */
-export type SSRCompositeShaderPassOptions = {
+export type SSREffectOptions = {
   /** Fractional ray-tracing, history, and denoising resolution. Defaults to full resolution. */
   resolutionScale?: number;
   /** Optional workload preset. Omission preserves the original pass defaults. */
@@ -277,7 +277,7 @@ fn ssrTrace_sampleColor(
     frameIndex: {value: 0, private: true}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+} as const satisfies FullscreenEffectModule<
   Partial<SSRTraceUniforms> & SSRTraceBindings,
   SSRTraceUniforms,
   SSRTraceBindings
@@ -379,7 +379,7 @@ fn ssrTemporal_sampleColor(
     depthThreshold: {value: 0.018, min: 0.0001, softMax: 0.1}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+} as const satisfies FullscreenEffectModule<
   Partial<SSRTemporalUniforms> & SSRTemporalBindings,
   SSRTemporalUniforms,
   SSRTemporalBindings
@@ -403,7 +403,7 @@ fn ssrDepthHistoryCopy_sampleColor(
 }`,
   bindingLayout: [{name: 'depthTexture', group: 0}],
   passes: [{sampler: true}]
-} as const satisfies ShaderPass;
+} as const satisfies FullscreenEffectModule;
 
 /** Applies roughness-adaptive, depth/normal-aware reflection denoising in one direction. */
 export const ssrSpatial = {
@@ -522,7 +522,7 @@ fn ssrSpatial_sampleColor(
     depthSigma: {value: 0.035, min: 0.0001, softMax: 0.2}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+} as const satisfies FullscreenEffectModule<
   Partial<SSRSpatialUniforms> & SSRSpatialBindings,
   SSRSpatialUniforms,
   SSRSpatialBindings
@@ -648,14 +648,14 @@ fn ssrComposite_sampleColor(
     depthSigma: {value: 0.04, min: 0.0001, softMax: 0.2}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+} as const satisfies FullscreenEffectModule<
   Partial<SSRCompositeUniforms> & SSRCompositeBindings,
   SSRCompositeUniforms,
   SSRCompositeBindings
 >;
 
 /** Creates a roughness-aware, temporally stabilized screen-space reflection pipeline. */
-const ssrOptionDefaults: SSRCompositeShaderPassOptions = {reprojection: 'velocity'};
+const ssrOptionDefaults: SSREffectOptions = {reprojection: 'velocity'};
 /** Targets shared by the reflection passes, with velocity history as the default. */
 const ssrTargets = {
   ssrRaw: {scale: [1, 1], format: 'rgba16float'},
@@ -814,4 +814,4 @@ export const ssr = {
       }
     }
   }
-} as const satisfies ConfigurableEffectDefinition<SSRCompositeShaderPassOptions>;
+} as const satisfies ConfigurableEffectDefinition<SSREffectOptions>;

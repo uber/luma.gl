@@ -5,7 +5,7 @@
 import type {Texture, TextureFormatColor} from '@luma.gl/core';
 import {clusteredDeferredLighting} from '@luma.gl/anari';
 import type {EffectDefinition} from '@luma.gl/engine';
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders';
 import type {NumberArray16} from '@math.gl/core/types';
 import {
   LIGHTSTORM_LIGHTNING_RETURN_STROKE_DELAY_SECONDS,
@@ -101,9 +101,8 @@ fn lightstormDeferredComposite_sampleColor(
     inverseProjectionMatrix: {value: IDENTITY_MATRIX, private: true},
     fogColor: {value: [0.008, 0.018, 0.055], private: true},
     forwardColorFloor: {value: 0.82, min: 0, max: 1}
-  },
-  passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+  }
+} as const satisfies ShaderModule<
   LightstormDeferredCompositeProps,
   LightstormDeferredCompositeUniforms,
   LightstormDeferredCompositeBindings
@@ -120,14 +119,14 @@ export function makeLightstormDeferredLightingEffect(
     },
     passes: [
       {
-        kind: 'fullscreen',
-        shaderPass: clusteredDeferredLighting,
+        kind: 'sample',
+        module: clusteredDeferredLighting,
         inputs: {sourceTexture: 'original'},
         output: 'deferredLighting'
       },
       {
-        kind: 'fullscreen',
-        shaderPass: lightstormDeferredComposite,
+        kind: 'sample',
+        module: lightstormDeferredComposite,
         inputs: {
           sourceTexture: 'deferredLighting',
           forwardColorTexture: 'original'

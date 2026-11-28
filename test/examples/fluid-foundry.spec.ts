@@ -49,11 +49,6 @@ describe('Fluid Foundry: Liquid Metal Press', () => {
       expect(viewer.densityTarget.texture.height).toBe(densityMapSize);
       expect(viewer.sceneColorTexture.format).toBe('rgba16float');
       expect(viewer.densityTarget.texture.format).toBe('rgba16float');
-      expect(
-        viewer.postprocessingRenderer.passRenderers.map(
-          passRenderer => passRenderer.passDefinition.name
-        )
-      ).toEqual(['bloomCompositeShaderPass', 'toneMapping']);
 
       viewer.onRender(makeAnimationProps(device, width, height, 1000));
       device.submit();

@@ -4,13 +4,15 @@
 
 import {expect, it} from 'vitest';
 import {getTestDevices, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {ShaderPassRenderer, ShaderInputs} from '@luma.gl/engine';
+import {ShaderInputs} from '@luma.gl/engine';
+import {FullscreenEffectExecutor} from '../../src/passes/fullscreen-effect-executor';
 import {DynamicTexture} from '@luma.gl/core/dynamic';
-import type {ShaderPass, CompositeShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../src/passes/fullscreen-effect-module';
+import type {FullscreenEffectPlan} from '../../src/passes/fullscreen-effect-plan';
 import {Buffer, CommandEncoder, Texture, type Device} from '@luma.gl/core';
-import {supportsComputeOptimization} from '../../src/passes/shader-pass-renderer';
+import {supportsComputeOptimization} from '../../src/passes/fullscreen-effect-executor';
 
-const invertPass: ShaderPass = {
+const invertPass: FullscreenEffectModule = {
   name: 'invert',
   source: /* wgsl */ `
 fn invert_filterColor_ext(color: vec4f, texSize: vec2f, texCoord: vec2f) -> vec4f {
@@ -25,7 +27,7 @@ vec4 invert_filterColor_ext(vec4 color, vec2 texSize, vec2 texCoord) {
   passes: [{filter: true}]
 };
 
-const copyPass: ShaderPass = {
+const copyPass: FullscreenEffectModule = {
   name: 'copy',
   source: /* wgsl */ `
 fn copy_sampleColor(
@@ -45,7 +47,7 @@ vec4 copy_sampleColor(sampler2D sourceTexture, vec2 texSize, vec2 texCoord) {
   passes: [{sampler: true}]
 };
 
-const combinePass: ShaderPass<{mixTexture?: Texture}, {}, {mixTexture?: Texture}> = {
+const combinePass: FullscreenEffectModule<{mixTexture?: Texture}, {}, {mixTexture?: Texture}> = {
   name: 'combine',
   source: /* wgsl */ `
 @group(0) @binding(auto) var mixTexture: texture_2d<f32>;
@@ -75,7 +77,7 @@ vec4 combine_sampleColor(sampler2D sourceTexture, vec2 texSize, vec2 texCoord) {
   passes: [{sampler: true}]
 };
 
-const tintPass: ShaderPass<{tintTexture?: Texture}, {}, {tintTexture?: Texture}> = {
+const tintPass: FullscreenEffectModule<{tintTexture?: Texture}, {}, {tintTexture?: Texture}> = {
   name: 'tint',
   source: /* wgsl */ `
 @group(0) @binding(auto) var tintTexture: texture_2d<f32>;
@@ -105,7 +107,7 @@ vec4 tint_sampleColor(sampler2D sourceTexture, vec2 texSize, vec2 texCoord) {
   passes: [{sampler: true}]
 };
 
-const stagedColorPass: ShaderPass<
+const stagedColorPass: FullscreenEffectModule<
   {greenScale?: number; stage?: number},
   {greenScale?: number; stage?: number}
 > = {
@@ -161,7 +163,7 @@ vec4 stagedColor_sampleColor(sampler2D sourceTexture, vec2 texSize, vec2 texCoor
   ]
 };
 
-const stagedPipeline: CompositeShaderPass<'extract' | 'blurred'> = {
+const stagedPipeline: FullscreenEffectPlan<'extract' | 'blurred'> = {
   name: 'stagedPipeline',
   renderTargets: {
     extract: {},
@@ -191,8 +193,8 @@ const stagedPipeline: CompositeShaderPass<'extract' | 'blurred'> = {
   ]
 };
 
-it('ShaderPassRenderer compute optimization requires storage-capable output formats', () => {
-  const compositeShaderPass: CompositeShaderPass<'output'> = {
+it('FullscreenEffectExecutor compute optimization requires storage-capable output formats', () => {
+  const compositeShaderPass: FullscreenEffectPlan<'output'> = {
     name: 'storage-capability-gate',
     renderTargets: {output: {format: 'bgra8unorm', storage: true}},
     steps: [],
@@ -241,7 +243,7 @@ it('ShaderPassRenderer compute optimization requires storage-capable output form
   void 0;
 });
 
-const tintPipeline: CompositeShaderPass<'scratch'> = {
+const tintPipeline: FullscreenEffectPlan<'scratch'> = {
   name: 'tintPipeline',
   renderTargets: {scratch: {}},
   steps: [
@@ -258,19 +260,19 @@ const tintPipeline: CompositeShaderPass<'scratch'> = {
   ]
 };
 
-const invalidInputPass: ShaderPass = {
+const invalidInputPass: FullscreenEffectModule = {
   ...invertPass,
   name: 'invalidInput',
   passes: [{filter: true, inputs: {sourceTexture: 'missing'}}]
 };
 
-const invalidOutputPass: ShaderPass = {
+const invalidOutputPass: FullscreenEffectModule = {
   ...copyPass,
   name: 'invalidOutput',
   passes: [{sampler: true, output: 'missing' as any}]
 };
 
-const selfAliasingPipeline: CompositeShaderPass<'scratch'> = {
+const selfAliasingPipeline: FullscreenEffectPlan<'scratch'> = {
   name: 'selfAliasing',
   renderTargets: {scratch: {}},
   steps: [
@@ -282,7 +284,7 @@ const selfAliasingPipeline: CompositeShaderPass<'scratch'> = {
   ]
 };
 
-const reusedTargetPipeline: CompositeShaderPass<'extract' | 'reconstructed'> = {
+const reusedTargetPipeline: FullscreenEffectPlan<'extract' | 'reconstructed'> = {
   name: 'reusedTarget',
   renderTargets: {
     extract: {sampler: {minFilter: 'linear', magFilter: 'linear'}},
@@ -315,7 +317,7 @@ const reusedTargetPipeline: CompositeShaderPass<'extract' | 'reconstructed'> = {
   ]
 };
 
-const indirectlyAliasingPipeline: CompositeShaderPass<'extract' | 'reconstructed'> = {
+const indirectlyAliasingPipeline: FullscreenEffectPlan<'extract' | 'reconstructed'> = {
   name: 'indirectlyAliasing',
   renderTargets: {
     extract: {},
@@ -330,7 +332,7 @@ const indirectlyAliasingPipeline: CompositeShaderPass<'extract' | 'reconstructed
   ]
 };
 
-const historyPipeline: CompositeShaderPass<'historyColor'> = {
+const historyPipeline: FullscreenEffectPlan<'historyColor'> = {
   name: 'historyPipeline',
   renderTargets: {
     historyColor: {lifetime: 'history', initialize: 'original'}
@@ -349,13 +351,13 @@ const historyPipeline: CompositeShaderPass<'historyColor'> = {
   ]
 };
 
-const reservedTargetPipeline: CompositeShaderPass<'original'> = {
+const reservedTargetPipeline: FullscreenEffectPlan<'original'> = {
   name: 'reservedTarget',
   renderTargets: {original: {}},
   steps: [{shaderPass: copyPass}]
 };
 
-it('ShaderPassRenderer uses the configured previous-chain color format', async () => {
+it('FullscreenEffectExecutor uses the configured previous-chain color format', async () => {
   const device = await getWebGPUTestDevice();
   if (!device) {
     void 0;
@@ -363,7 +365,7 @@ it('ShaderPassRenderer uses the configured previous-chain color format', async (
     return;
   }
 
-  const renderer = new ShaderPassRenderer(device, {
+  const renderer = new FullscreenEffectExecutor(device, {
     shaderPasses: [],
     colorFormat: 'rgba16float'
   });
@@ -381,7 +383,7 @@ it('ShaderPassRenderer uses the configured previous-chain color format', async (
   void 0;
 });
 
-it('ShaderPassRenderer#renderToTexture', async () => {
+it('FullscreenEffectExecutor#renderToTexture', async () => {
   const devices = await getTestDevices();
   for (const device of devices) {
     if (device.type === 'webgpu') {
@@ -400,7 +402,7 @@ it('ShaderPassRenderer#renderToTexture', async () => {
     expect(Array.from(pixels1), 'initialization success').toEqual([255, 0, 0, 255]);
 
     const shaderInputs = new ShaderInputs({invert: invertPass});
-    const renderer = new ShaderPassRenderer(device, {
+    const renderer = new FullscreenEffectExecutor(device, {
       shaderPasses: [invertPass],
       shaderInputs
     });
@@ -417,7 +419,7 @@ it('ShaderPassRenderer#renderToTexture', async () => {
   void 0;
 });
 
-it('ShaderPassRenderer applies runtime uniforms and accepts Texture inputs', async () => {
+it('FullscreenEffectExecutor applies runtime uniforms and accepts Texture inputs', async () => {
   const devices = await getTestDevices();
   for (const device of devices) {
     if (device.type === 'webgpu') {
@@ -432,7 +434,7 @@ it('ShaderPassRenderer applies runtime uniforms and accepts Texture inputs', asy
     });
     await sourceTexture.ready;
 
-    const renderer = new ShaderPassRenderer(device, {
+    const renderer = new FullscreenEffectExecutor(device, {
       shaderPasses: [stagedColorPass],
       shaderInputs: new ShaderInputs({stagedColor: stagedColorPass})
     });
@@ -458,7 +460,7 @@ it('ShaderPassRenderer applies runtime uniforms and accepts Texture inputs', asy
   void 0;
 });
 
-it('ShaderPassRenderer resolves module-scoped default bindings and lets draw bindings override them', async () => {
+it('FullscreenEffectExecutor resolves module-scoped default bindings and lets draw bindings override them', async () => {
   const devices = await getTestDevices();
   for (const device of devices) {
     if (device.type === 'webgpu') {
@@ -491,7 +493,7 @@ it('ShaderPassRenderer resolves module-scoped default bindings and lets draw bin
         tintTexture: defaultTintTexture.texture
       }
     });
-    const renderer = new ShaderPassRenderer(device, {
+    const renderer = new FullscreenEffectExecutor(device, {
       shaderPasses: [tintPass],
       shaderInputs
     });
@@ -521,7 +523,7 @@ it('ShaderPassRenderer resolves module-scoped default bindings and lets draw bin
   void 0;
 });
 
-it('ShaderPassRenderer resolves module-scoped bindings inside CompositeShaderPass steps', async () => {
+it('FullscreenEffectExecutor resolves module-scoped bindings inside FullscreenEffectPlan steps', async () => {
   const devices = await getTestDevices();
   for (const device of devices) {
     if (device.type === 'webgpu') {
@@ -548,7 +550,7 @@ it('ShaderPassRenderer resolves module-scoped bindings inside CompositeShaderPas
         tintTexture: tintTexture.texture
       }
     });
-    const renderer = new ShaderPassRenderer(device, {
+    const renderer = new FullscreenEffectExecutor(device, {
       shaderPasses: [tintPipeline],
       shaderInputs
     });
@@ -582,7 +584,7 @@ async function readPixels(texture: Texture): Promise<Uint8Array> {
   }
 }
 
-it('ShaderPassRenderer reuses BackgroundTextureModel', async () => {
+it('FullscreenEffectExecutor reuses BackgroundTextureModel', async () => {
   const devices = await getTestDevices();
   for (const device of devices) {
     if (device.type === 'webgpu') {
@@ -596,7 +598,7 @@ it('ShaderPassRenderer reuses BackgroundTextureModel', async () => {
     });
     await sourceTexture.ready;
 
-    const renderer = new ShaderPassRenderer(device, {
+    const renderer = new FullscreenEffectExecutor(device, {
       shaderPasses: [],
       shaderInputs: new ShaderInputs({})
     });
@@ -613,7 +615,7 @@ it('ShaderPassRenderer reuses BackgroundTextureModel', async () => {
   void 0;
 });
 
-it('ShaderPassRenderer accepts its previous output as the next source', async () => {
+it('FullscreenEffectExecutor accepts its previous output as the next source', async () => {
   const devices = await getTestDevices();
   for (const device of devices) {
     const sourceTexture = new DynamicTexture(device, {
@@ -624,7 +626,7 @@ it('ShaderPassRenderer accepts its previous output as the next source', async ()
     });
     await sourceTexture.ready;
 
-    const renderer = new ShaderPassRenderer(device, {
+    const renderer = new FullscreenEffectExecutor(device, {
       shaderPasses: [invertPass],
       shaderInputs: new ShaderInputs({}),
       flipY: false
@@ -644,10 +646,10 @@ it('ShaderPassRenderer accepts its previous output as the next source', async ()
   void 0;
 });
 
-it('ShaderPassRenderer supports explicit texture orientation', async () => {
+it('FullscreenEffectExecutor supports explicit texture orientation', async () => {
   const devices = await getTestDevices();
   for (const device of devices) {
-    const renderer = new ShaderPassRenderer(device, {
+    const renderer = new FullscreenEffectExecutor(device, {
       shaderPasses: [copyPass],
       shaderInputs: new ShaderInputs({}),
       flipY: false
@@ -666,7 +668,7 @@ it('ShaderPassRenderer supports explicit texture orientation', async () => {
   void 0;
 });
 
-it('ShaderPassRenderer supports CompositeShaderPass targets', async () => {
+it('FullscreenEffectExecutor supports FullscreenEffectPlan targets', async () => {
   const devices = await getTestDevices();
   for (const device of devices) {
     if (device.type === 'webgpu') {
@@ -681,7 +683,7 @@ it('ShaderPassRenderer supports CompositeShaderPass targets', async () => {
     });
     await sourceTexture.ready;
 
-    const renderer = new ShaderPassRenderer(device, {
+    const renderer = new FullscreenEffectExecutor(device, {
       shaderPasses: [stagedPipeline],
       shaderInputs: new ShaderInputs({stagedColor: stagedColorPass, combine: combinePass})
     });
@@ -715,7 +717,7 @@ it('ShaderPassRenderer supports CompositeShaderPass targets', async () => {
   void 0;
 });
 
-it('ShaderPassRenderer reuses compatible transient targets without double destruction', async () => {
+it('FullscreenEffectExecutor reuses compatible transient targets without double destruction', async () => {
   const devices = await getTestDevices();
   const device = devices.find(candidate => candidate.type !== 'webgpu');
   if (!device) {
@@ -733,7 +735,7 @@ it('ShaderPassRenderer reuses compatible transient targets without double destru
   await sourceTexture.ready;
   const activeTextureCount = device.statsManager.getStats('Resource Counts').get('Textures Active');
   const texturesBeforeRenderer = activeTextureCount.count;
-  const renderer = new ShaderPassRenderer(device, {
+  const renderer = new FullscreenEffectExecutor(device, {
     shaderPasses: [reusedTargetPipeline],
     shaderInputs: new ShaderInputs({copy: copyPass, invert: invertPass})
   });
@@ -770,7 +772,7 @@ it('ShaderPassRenderer reuses compatible transient targets without double destru
   void 0;
 });
 
-it('ShaderPassRenderer supports persistent history targets', async () => {
+it('FullscreenEffectExecutor supports persistent history targets', async () => {
   const devices = await getTestDevices();
   for (const device of devices) {
     if (device.type === 'webgpu') {
@@ -785,7 +787,7 @@ it('ShaderPassRenderer supports persistent history targets', async () => {
     });
     await sourceTexture.ready;
 
-    const renderer = new ShaderPassRenderer(device, {
+    const renderer = new FullscreenEffectExecutor(device, {
       shaderPasses: [historyPipeline],
       shaderInputs: new ShaderInputs({invert: invertPass, copy: copyPass})
     });
@@ -822,7 +824,7 @@ it('ShaderPassRenderer supports persistent history targets', async () => {
   void 0;
 });
 
-it('ShaderPassRenderer validates CompositeShaderPass routing', async () => {
+it('FullscreenEffectExecutor validates FullscreenEffectPlan routing', async () => {
   const devices = await getTestDevices();
   const webglDevice = devices.find(device => device.type !== 'webgpu');
   expect(Boolean(webglDevice), 'has a test device').toBe(true);
@@ -834,7 +836,7 @@ it('ShaderPassRenderer validates CompositeShaderPass routing', async () => {
 
   expect(
     () =>
-      new ShaderPassRenderer(webglDevice, {
+      new FullscreenEffectExecutor(webglDevice, {
         shaderPasses: [invalidInputPass],
         shaderInputs: new ShaderInputs({invalidInput: invalidInputPass})
       }),
@@ -843,7 +845,7 @@ it('ShaderPassRenderer validates CompositeShaderPass routing', async () => {
 
   expect(
     () =>
-      new ShaderPassRenderer(webglDevice, {
+      new FullscreenEffectExecutor(webglDevice, {
         shaderPasses: [invalidOutputPass],
         shaderInputs: new ShaderInputs({invalidOutput: invalidOutputPass})
       }),
@@ -852,7 +854,7 @@ it('ShaderPassRenderer validates CompositeShaderPass routing', async () => {
 
   expect(
     () =>
-      new ShaderPassRenderer(webglDevice, {
+      new FullscreenEffectExecutor(webglDevice, {
         shaderPasses: [reservedTargetPipeline],
         shaderInputs: new ShaderInputs({copy: copyPass})
       }),
@@ -865,14 +867,14 @@ it('ShaderPassRenderer validates CompositeShaderPass routing', async () => {
     ['mismatched sampler', {aliasFor: 'extract', sampler: {minFilter: 'linear' as const}}],
     ['persistent history', {aliasFor: 'extract', lifetime: 'history' as const}]
   ] as const) {
-    const invalidAliasPipeline: CompositeShaderPass<'extract' | 'reconstructed'> = {
+    const invalidAliasPipeline: FullscreenEffectPlan<'extract' | 'reconstructed'> = {
       name: 'invalidTargetAlias',
       renderTargets: {extract: {}, reconstructed: alias},
       steps: [{shaderPass: copyPass}]
     };
     expect(
       () =>
-        new ShaderPassRenderer(webglDevice, {
+        new FullscreenEffectExecutor(webglDevice, {
           shaderPasses: [invalidAliasPipeline],
           shaderInputs: new ShaderInputs({copy: copyPass})
         }),
@@ -888,7 +890,7 @@ it('ShaderPassRenderer validates CompositeShaderPass routing', async () => {
   });
   await sourceTexture.ready;
 
-  const aliasingRenderer = new ShaderPassRenderer(webglDevice, {
+  const aliasingRenderer = new FullscreenEffectExecutor(webglDevice, {
     shaderPasses: [selfAliasingPipeline],
     shaderInputs: new ShaderInputs({copy: copyPass})
   });
@@ -897,7 +899,7 @@ it('ShaderPassRenderer validates CompositeShaderPass routing', async () => {
     'throws on self-aliasing pipeline target'
   ).toThrow(/cannot read and write render target "scratch"/);
 
-  const indirectAliasRenderer = new ShaderPassRenderer(webglDevice, {
+  const indirectAliasRenderer = new FullscreenEffectExecutor(webglDevice, {
     shaderPasses: [indirectlyAliasingPipeline],
     shaderInputs: new ShaderInputs({combine: combinePass})
   });
@@ -912,7 +914,7 @@ it('ShaderPassRenderer validates CompositeShaderPass routing', async () => {
   void 0;
 });
 
-it('ShaderPassRenderer calls BackgroundTextureModel.predraw before drawing', async () => {
+it('FullscreenEffectExecutor calls BackgroundTextureModel.predraw before drawing', async () => {
   const devices = await getTestDevices();
   for (const device of devices) {
     if (device.type === 'webgpu') {
@@ -927,7 +929,7 @@ it('ShaderPassRenderer calls BackgroundTextureModel.predraw before drawing', asy
     });
     await sourceTexture.ready;
 
-    const renderer = new ShaderPassRenderer(device, {
+    const renderer = new FullscreenEffectExecutor(device, {
       shaderPasses: [],
       shaderInputs: new ShaderInputs({})
     });
@@ -949,7 +951,7 @@ it('ShaderPassRenderer calls BackgroundTextureModel.predraw before drawing', asy
   void 0;
 });
 
-it('ShaderPassRenderer encodes into a caller-owned command encoder', async () => {
+it('FullscreenEffectExecutor encodes into a caller-owned command encoder', async () => {
   const devices = await getTestDevices();
   const device = devices.find(candidate => candidate.type !== 'webgpu');
   expect(Boolean(device), 'has a test device').toBe(true);
@@ -967,7 +969,7 @@ it('ShaderPassRenderer encodes into a caller-owned command encoder', async () =>
   });
   await sourceTexture.ready;
 
-  const renderer = new ShaderPassRenderer(device, {
+  const renderer = new FullscreenEffectExecutor(device, {
     shaderPasses: [copyPass],
     shaderInputs: new ShaderInputs({copy: copyPass})
   });
@@ -1015,7 +1017,7 @@ it('ShaderPassRenderer encodes into a caller-owned command encoder', async () =>
   void 0;
 });
 
-it('ShaderPassRenderer submits caller-owned WebGPU command encoders', async () => {
+it('FullscreenEffectExecutor submits caller-owned WebGPU command encoders', async () => {
   const device = await getWebGPUTestDevice();
   if (!device) {
     void 0;
@@ -1031,7 +1033,7 @@ it('ShaderPassRenderer submits caller-owned WebGPU command encoders', async () =
   });
   await sourceTexture.ready;
 
-  const renderer = new ShaderPassRenderer(device, {
+  const renderer = new FullscreenEffectExecutor(device, {
     shaderPasses: [invertPass],
     shaderInputs: new ShaderInputs({invert: invertPass}),
     colorFormat: 'rgba8unorm'
@@ -1052,7 +1054,7 @@ it('ShaderPassRenderer submits caller-owned WebGPU command encoders', async () =
   void 0;
 });
 
-it('ShaderPassRenderer prepares each subpass before drawing', async () => {
+it('FullscreenEffectExecutor prepares each subpass before drawing', async () => {
   const devices = await getTestDevices();
   for (const device of devices) {
     if (device.type === 'webgpu') {
@@ -1067,7 +1069,7 @@ it('ShaderPassRenderer prepares each subpass before drawing', async () => {
     });
     await sourceTexture.ready;
 
-    const renderer = new ShaderPassRenderer(device, {
+    const renderer = new FullscreenEffectExecutor(device, {
       shaderPasses: [stagedPipeline],
       shaderInputs: new ShaderInputs({stagedColor: stagedColorPass, combine: combinePass})
     });

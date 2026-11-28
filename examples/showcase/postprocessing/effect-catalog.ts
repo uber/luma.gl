@@ -26,7 +26,7 @@ import {
   vignette,
   zoomBlur
 } from '@luma.gl/engine/effects';
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders';
 
 export type EffectCategory =
   | 'Color & Tone'
@@ -49,7 +49,7 @@ export const EFFECT_CATEGORY_ORDER: readonly EffectCategory[] = [
   'Finish & Detail'
 ];
 
-export const EFFECT_SHADER_PASSES: Record<string, ShaderPass> = {
+export const EFFECT_SHADER_PASSES: Record<string, ShaderModule> = {
   brightnessContrast,
   hueSaturation,
   sepia,

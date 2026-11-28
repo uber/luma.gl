@@ -62,7 +62,7 @@ export type {
 export {bloom} from './passes/postprocessing/image-blur-filters/bloom';
 export type {
   BloomLensEffectsOptions,
-  BloomCompositeShaderPassOptions
+  BloomEffectOptions
 } from './passes/postprocessing/image-blur-filters/bloom-composite-shader-pass';
 export {
   bloomLow,
@@ -77,8 +77,7 @@ export {
   dof,
   bokehDof,
   bokehDofEffect,
-  depthOfField,
-  dofCompositeShaderPass
+  depthOfField
 } from './passes/screen-space/dof';
 export type {
   TriangleBlurProps,
@@ -138,7 +137,7 @@ export type {WarpProps, WarpUniforms} from './passes/postprocessing/image-warp-f
 export {warp as _warp} from './passes/postprocessing/image-warp-filters/warp';
 
 // Screen-space effects
-export type {ClusteredVolumetricLightingCompositeShaderPassOptions} from './passes/screen-space/clustered-volumetric-lighting';
+export type {ClusteredVolumetricLightingEffectOptions} from './passes/screen-space/clustered-volumetric-lighting';
 export {
   clusteredVolumetricComposite,
   clusteredVolumetricDepthHistoryCopy,
@@ -154,10 +153,9 @@ export {
 export type {DepthAwareBlurProps} from './passes/screen-space/depth-aware-blur';
 export {
   depthAwareBlur,
-  depthAwareBlurCompositeShaderPass,
   depthAwareBlurEffect
 } from './passes/screen-space/depth-aware-blur';
-export type {HDRAutoExposureCompositeShaderPassOptions} from './passes/screen-space/hdr-auto-exposure';
+export type {HDRAutoExposureEffectOptions} from './passes/screen-space/hdr-auto-exposure';
 export {
   hdrAutoExposureAdapt,
   hdrAutoExposureApply,
@@ -165,7 +163,7 @@ export {
   hdrLuminanceReduce
 } from './passes/screen-space/hdr-auto-exposure';
 export {motionBlur} from './passes/screen-space/motion-blur';
-export type {GTAOCompositeShaderPassOptions} from './passes/screen-space/gtao';
+export type {GTAOEffectOptions} from './passes/screen-space/gtao';
 export {
   gtaoAmbientComposite,
   gtaoComposite,
@@ -173,9 +171,9 @@ export {
   gtaoEvaluate,
   gtaoTemporal
 } from './passes/screen-space/gtao';
-export type {OutlineCompositeShaderPassOptions} from './passes/screen-space/outlines';
+export type {OutlineEffectOptions} from './passes/screen-space/outlines';
 
-export type {SSGICompositeShaderPassOptions} from './passes/screen-space/screen-space-global-illumination';
+export type {SSGIEffectOptions} from './passes/screen-space/screen-space-global-illumination';
 export {
   ssgiComposite,
   ssgiDepthHistoryCopy,
@@ -184,7 +182,7 @@ export {
   ssgiTrace
 } from './passes/screen-space/screen-space-global-illumination';
 export type {
-  SSRCompositeShaderPassOptions,
+  SSREffectOptions,
   SSRQuality
 } from './passes/screen-space/screen-space-reflections';
 export {
@@ -195,7 +193,7 @@ export {
   ssrTemporal,
   ssrTrace
 } from './passes/screen-space/screen-space-reflections';
-export type {SSAOCompositeShaderPassOptions} from './passes/screen-space/ssao';
+export type {SSAOEffectOptions} from './passes/screen-space/ssao';
 export {ssao, ssaoEffect} from './passes/screen-space/ssao';
 export {taa} from './passes/screen-space/temporal-antialiasing';
 
@@ -207,7 +205,7 @@ export {
 export type {SSRCameraTemporalUniforms} from './passes/screen-space/ssr-camera-temporal';
 export {heightFog, heightFogPass} from './passes/screen-space/height-fog';
 export type {HeightFogPassProps, HeightFogPassUniforms} from './passes/screen-space/height-fog';
-export type {VolumetricFogCompositeShaderPassOptions} from './passes/screen-space/volumetric-fog';
+export type {VolumetricFogEffectOptions} from './passes/screen-space/volumetric-fog';
 export {
   selectionOutline,
   selectionOutlineEffect,

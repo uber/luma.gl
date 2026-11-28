@@ -230,7 +230,7 @@ Depth is part of antialiasing in two different ways:
   shader access, or a separate single-sample depth path.
 
 The current luma.gl effects use sampleable depth textures for these later passes. For example,
-[`ShaderPassRenderer`](/docs/api-reference/engine/passes/shader-pass-renderer) accepts
+[`EffectRenderer`](/docs/api-reference/engine/passes/effect-renderer) accepts
 application-owned depth bindings for scene-aware effects, while the
 [Depth of Field example](/examples/showcase/dof) renders a texture-backed depth attachment before
 sampling it.

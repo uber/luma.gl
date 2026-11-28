@@ -4,11 +4,11 @@
 
 import {type ConfigurableEffectDefinition} from '../../../passes/effect-renderer';
 import type {Texture} from '@luma.gl/core';
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {FullscreenEffectModule} from '../../../passes/fullscreen-effect-module';
 import type {NumberArray16} from '@math.gl/core/types';
 
 /** Construction options for temporally stabilized diffuse screen-space global illumination. */
-export type SSGICompositeShaderPassOptions = {
+export type SSGIEffectOptions = {
   /** Fractional tracing, history, and denoising resolution. Defaults to full resolution. */
   resolutionScale?: number;
 };
@@ -244,7 +244,7 @@ fn ssgiTrace_sampleColor(
     frameIndex: {value: 0, private: true}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+} as const satisfies FullscreenEffectModule<
   Partial<SSGITraceUniforms> & SSGITraceBindings,
   SSGITraceUniforms,
   SSGITraceBindings
@@ -358,7 +358,7 @@ fn ssgiTemporal_sampleColor(
     depthThreshold: {value: 0.022, min: 0.0001, softMax: 0.1}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+} as const satisfies FullscreenEffectModule<
   Partial<SSGITemporalUniforms> & SSGITemporalBindings,
   SSGITemporalUniforms,
   SSGITemporalBindings
@@ -382,7 +382,7 @@ fn ssgiDepthHistoryCopy_sampleColor(
 }`,
   bindingLayout: [{name: 'depthTexture', group: 0}],
   passes: [{sampler: true}]
-} as const satisfies ShaderPass;
+} as const satisfies FullscreenEffectModule;
 
 /** Applies depth/normal-aware separable diffuse-irradiance denoising. */
 export const ssgiSpatial = {
@@ -468,7 +468,7 @@ fn ssgiSpatial_sampleColor(
     depthSigma: {value: 0.012, min: 0.0001, softMax: 0.1}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<
+} as const satisfies FullscreenEffectModule<
   Partial<SSGISpatialUniforms> & SSGISpatialBindings,
   SSGISpatialUniforms,
   SSGISpatialBindings
@@ -521,10 +521,10 @@ fn ssgiComposite_sampleColor(
     debugMode: {value: 0, min: 0, max: 2, private: true}
   },
   passes: [{sampler: true}]
-} as const satisfies ShaderPass<Partial<SSGICompositeUniforms>, SSGICompositeUniforms>;
+} as const satisfies FullscreenEffectModule<Partial<SSGICompositeUniforms>, SSGICompositeUniforms>;
 
 /** Use full-resolution intermediate textures by default. */
-const ssgiOptionDefaults: Required<SSGICompositeShaderPassOptions> = {resolutionScale: 1};
+const ssgiOptionDefaults: Required<SSGIEffectOptions> = {resolutionScale: 1};
 
 /** Creates a hemisphere-traced, temporally stabilized screen-space diffuse GI pipeline. */
 export const ssgi = {
@@ -596,6 +596,6 @@ export const ssgi = {
     }
   ]
 } as const satisfies ConfigurableEffectDefinition<
-  SSGICompositeShaderPassOptions,
+  SSGIEffectOptions,
   'ssgiRaw' | 'ssgiHistory' | 'ssgiHistoryDepth' | 'ssgiScratch' | 'ssgiIndirect'
 >;

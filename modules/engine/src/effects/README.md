@@ -10,7 +10,7 @@ lighting with depth-occluded crepuscular god rays, scene outlines, temporal AA, 
 compact height fog, GPU-resident adaptive HDR exposure, floating-point multiscale bloom,
 and reusable depth-aware blur.
 Applications keep ownership of scene rendering and provide matching color, depth,
-normal/roughness, and velocity textures to `ShaderPassRenderer`.
+normal/roughness, and velocity textures to `EffectRenderer`.
 Clustered volumetric history additionally uses current inverse and previous view-projection
 matrices so empty-space scattering follows camera motion, while opaque surfaces retain their
 G-buffer velocity.
@@ -23,7 +23,7 @@ Notable exports include:
 
 - `bloom`, `multiscaleBloomEffect`, and `hdrBloom`
 - `toneMapping`, `ToneMappingProps`, and `ToneMappingUniforms`
-- `dof` and `dofCompositeShaderPass`
+- `dof` and `depthOfField`
 - `gtao`, `ssgi`, and
   `ssr`
 - `clusteredVolumetricLighting` for light-driven participating media;
