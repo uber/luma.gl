@@ -168,7 +168,6 @@ export function encodeGPUQueryExpressionControls(
       floatingPointWords[valueIndex] = value;
     } else {
       const minimum = control.format === 'sint32' ? MINIMUM_SINT32 : 0;
-      /** A negative product may have magnitude 2^31, one more than a positive product. */
       const maximum = control.format === 'sint32' ? MAXIMUM_SINT32 : MAXIMUM_UINT32;
       if (control.convertInteger) value = Math.min(maximum, Math.max(minimum, Math.trunc(value)));
       if (!Number.isInteger(value) || value < minimum || value > maximum) {
@@ -1051,6 +1050,7 @@ function getGPUIntegerArithmeticOverflow(
   const leftMagnitude = `select(${leftBits}, 0u - ${leftBits}, ${left} < 0i)`;
   /** Computes the right magnitude in Uint32 for the safe division bound. */
   const rightMagnitude = `select(${rightBits}, 0u - ${rightBits}, ${right} < 0i)`;
+  /** A negative product may have magnitude 2^31, one more than a positive product. */
   const maximum = `select(0x7fffffffu, 0x80000000u, (${left} < 0i) != (${right} < 0i))`;
   return `(${right} != 0i && ${leftMagnitude} > ${maximum} / max(1u, ${rightMagnitude}))`;
 }
