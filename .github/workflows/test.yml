@@ -17,53 +17,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build_packages:
-    name: Build shared packages
-    runs-on: ubuntu-22.04
-    timeout-minutes: 15
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-
-      - name: Setup Node (with Corepack)
-        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6
-        with:
-          node-version-file: '.nvmrc'
-
-      - name: Enable Corepack / Yarn 4
-        run: |
-          corepack enable
-          corepack prepare yarn@4.13.0 --activate
-          yarn -v
-
-      - name: Cache Yarn Berry artifacts
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: |
-            ~/.yarn/berry/cache
-            .yarn/install-state.gz
-          key: ${{ runner.os }}-yarn4-${{ hashFiles('yarn.lock', '.yarnrc.yml', 'package.json') }}
-          restore-keys: |
-            ${{ runner.os }}-yarn4-
-
-      - name: Install dependencies
-        run: yarn install --immutable
-
-      - name: Build packages once
-        run: yarn build
-
-      - name: Archive package outputs
-        run: tar -cf "${RUNNER_TEMP}/luma-package-build.tar" modules/*/dist
-
-      - name: Upload package outputs
-        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
-        with:
-          name: luma-package-build
-          path: ${{ runner.temp }}/luma-package-build.tar
-          compression-level: 1
-          retention-days: 35
-          if-no-files-found: error
-
   presentation:
     name: GPU canvas presentation
     runs-on: ubuntu-22.04
@@ -324,7 +277,7 @@ jobs:
 
   test:
     name: Aggregate test coverage
-    needs: [browser_plan, browser_coverage, node_coverage, presentation, build_packages]
+    needs: [browser_plan, browser_coverage, node_coverage, presentation]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-22.04
     timeout-minutes: 5
@@ -371,12 +324,7 @@ jobs:
           BROWSER_COVERAGE_RESULT: ${{ needs.browser_coverage.result }}
           NODE_COVERAGE_RESULT: ${{ needs.node_coverage.result }}
           PRESENTATION_RESULT: ${{ needs.presentation.result }}
-          PACKAGE_BUILD_RESULT: ${{ needs.build_packages.result }}
         run: |
-          if [ "$PACKAGE_BUILD_RESULT" != "success" ]; then
-            echo "::error::Shared package build finished with status: $PACKAGE_BUILD_RESULT"
-            exit 1
-          fi
           if [ "$PRESENTATION_RESULT" != "success" ]; then
             echo "::error::GPU presentation finished with status: $PRESENTATION_RESULT"
             exit 1
@@ -391,7 +339,6 @@ jobs:
           fi
 
   examples:
-    needs: build_packages
     name: Build, lint, Node tests, examples, and website
     runs-on: ubuntu-22.04
     timeout-minutes: 30
@@ -439,14 +386,8 @@ jobs:
           if-no-files-found: error
           include-hidden-files: true
 
-      - name: Download package outputs
-        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
-        with:
-          name: luma-package-build
-          path: ${{ runner.temp }}
-
-      - name: Restore package outputs
-        run: tar -xf "${RUNNER_TEMP}/luma-package-build.tar"
+      - name: Build packages
+        run: yarn build
 
       - name: Verify experimental geospatial package imports
         run: yarn test-geospatial-package

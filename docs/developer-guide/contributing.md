@@ -75,8 +75,9 @@ After merging the workflow preparation, a repository administrator can enable th
 for `master` in Settings → Branches (the existing protection rule), or in a branch ruleset:
 
 1. Require `Aggregate test coverage` and `Build, lint, Node tests, examples, and website`.
-   The aggregate check fails if a scheduled browser shard, Node coverage, presentation,
-   or package build fails. Do not require individual physics checks for queue commits.
+   The aggregate check fails if a scheduled browser shard, Node tests, or presentation
+   fails. The separate build check runs package, lint, example, and website validation.
+   Do not require individual physics checks for queue commits.
 2. Enable **Require merge queue**. Start with build concurrency 1, minimum and maximum
    merge group size 1, a 60-minute status-check timeout, and **Only merge non-failing
    pull requests** enabled.
