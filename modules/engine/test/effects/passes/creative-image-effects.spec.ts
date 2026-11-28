@@ -41,7 +41,8 @@ it.each([
       },
       {
         effect: dropShadowEffect,
-        options: {radius: 2, offset: [0, 0], opacity: 1, color: [0, 1, 0]},
+        options: {radius: 0, offset: [0, 0], opacity: 1, color: [0, 1, 0]},
+        uniforms: {dropShadowBlur: {radius: 2}},
         height: 3,
         pixels: Array.from({length: 9}, (_, index) =>
           index === 4 ? [64, 96, 128, 255] : [0, 0, 0, 0]
@@ -103,7 +104,8 @@ it.each([
         renderer.resize([width, height]);
         const result = renderer.renderToTexture({
           sourceTexture,
-          bindings: 'bindings' in scenario ? scenario.bindings : undefined
+          bindings: 'bindings' in scenario ? scenario.bindings : undefined,
+          uniforms: 'uniforms' in scenario ? scenario.uniforms : undefined
         });
         if (!result) throw new Error('Expected an effect output texture');
         const layout = result.computeMemoryLayout();

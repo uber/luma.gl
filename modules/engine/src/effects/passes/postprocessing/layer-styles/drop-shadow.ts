@@ -117,7 +117,7 @@ vec4 dropShadow_filterColor_ext(vec4 color, vec2 texSize, vec2 texCoord) {
   return vec4(rgb, alpha);
 }
 `,
-  props: {} as DropShadowProps,
+  props: {} as Omit<DropShadowProps, 'radius'>,
   uniformTypes: {color: 'vec3<f32>', opacity: 'f32', offset: 'vec2<f32>'},
   defaultUniforms: {color: DEFAULTS.color, opacity: DEFAULTS.opacity, offset: DEFAULTS.offset},
   propTypes: {
@@ -129,7 +129,7 @@ vec4 dropShadow_filterColor_ext(vec4 color, vec2 texSize, vec2 texCoord) {
     {name: 'dropShadowMask', group: 0},
     {name: 'dropShadowMaskSampler', group: 0}
   ]
-} as const satisfies ShaderModule<DropShadowProps>;
+} as const satisfies ShaderModule<Omit<DropShadowProps, 'radius'>>;
 
 /** Portable alpha target with linear sampling for fractional offsets. */
 const MASK = {
@@ -146,6 +146,8 @@ const MASK = {
  * Blurs the source alpha horizontally and vertically, then composites the
  * translated shadow behind the source. Supply straight-alpha color with room
  * around the layer for the shadow. The returned image uses straight alpha.
+ * Set the per-frame radius through `uniforms.dropShadowBlur.radius`, and
+ * set the remaining per-frame controls through `uniforms.dropShadow`.
  */
 export const dropShadowEffect = {
   name: compositeModule.name,

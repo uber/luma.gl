@@ -97,7 +97,13 @@ export const EFFECT_SHADER_PASSES: Record<string, ShaderModule> = {
   fxaa,
   smaa: smaaEffect.passes[0].module,
   bevel: bevelEffect.passes[0].module,
-  dropShadow: dropShadowEffect.passes[2].module,
+  dropShadow: {
+    ...dropShadowEffect.passes[2].module,
+    propTypes: {
+      ...dropShadowEffect.passes[2].module.propTypes,
+      radius: {value: dropShadowEffect.optionDefaults.radius, min: 0, softMax: 48}
+    }
+  },
   noise,
   vignette
 };

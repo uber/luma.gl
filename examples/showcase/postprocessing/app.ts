@@ -274,7 +274,14 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     for (const passName of this.activePassNames) {
       const shaderPass = this.shaderPassMap[passName];
       if (shaderPass) {
-        uniforms[shaderPass.name] = this.effectValuesByName[passName] || {};
+        const values = this.effectValuesByName[passName] || {};
+        if (passName === 'dropShadow') {
+          const {radius, ...compositeValues} = values;
+          uniforms.dropShadowBlur = {radius};
+          uniforms[shaderPass.name] = compositeValues;
+        } else {
+          uniforms[shaderPass.name] = values;
+        }
       }
     }
     return uniforms;

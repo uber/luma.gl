@@ -209,7 +209,9 @@ the amount of shading, and angle gives its direction in radians.
 Add `dropShadowEffect` to blur the layer's alpha, translate it, and composite
 a tinted shadow behind the image. Set the radius, offset, opacity, and color
 independently. Leave transparent space around the layer for the shadow.
-Both effects take straight-alpha color and return straight-alpha color.
+For per-frame shadow controls, set the radius under `uniforms.dropShadowBlur`
+and the offset, opacity, and color under `uniforms.dropShadow`. Both effects
+take straight-alpha color and return straight-alpha color.
 When stacking both, apply bevel first so it shades the source layer's edge.
 
 ```ts
