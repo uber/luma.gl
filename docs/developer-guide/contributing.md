@@ -64,12 +64,12 @@ The `test` workflow runs on `merge_group: checks_requested` so GitHub can valida
 queued changes against the current `master` and earlier queue entries. Its concurrency
 key uses the queue ref, keeping independent merge groups separate from PR runs.
 
-Queue runs include the three general browser shards, compute tests, Node tests, package
-builds, GPU presentation, lint, examples, and the website build. The physics browser shard
-runs on PRs and master pushes but is excluded from the queue. The separate physics
-reference and endurance workflows retain their existing triggers. Queue runs execute the
-scheduled browser and Node tests without generating or uploading coverage. PRs and
-master pushes generate and publish coverage.
+Queue runs include three general browser shards, two compute shards, Node tests,
+package builds, GPU presentation, lint, examples, and the website build. Native
+physics runs on PRs that change its inputs and on every master push. The nightly
+physics workflow also runs the two native shards and the full endurance matrix.
+Runs without physics execute the scheduled tests without coverage instrumentation.
+Coveralls receives the complete reports from runs that include physics.
 
 After merging the workflow preparation, a repository administrator can enable the queue
 for `master` in Settings → Branches (the existing protection rule), or in a branch ruleset:

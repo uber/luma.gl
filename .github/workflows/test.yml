@@ -121,7 +121,26 @@ jobs:
         timeout-minutes: 2
         run: xvfb-run -a yarn test-presentation
 
+  browser_plan:
+    name: Select browser shards
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+      physics: ${{ steps.select.outputs.physics }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Select browser shards
+        id: select
+        run: node scripts/ci/browser-coverage-matrix.mjs
+
   browser_coverage:
+    needs: browser_plan
     name: Browser coverage (${{ matrix.group }} ${{ matrix.shard }})
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 35
@@ -129,20 +148,7 @@ jobs:
       LUMA_TEST_BROWSER_GROUP: ${{ matrix.group }}
     strategy:
       fail-fast: false
-      matrix:
-        # Keep physics on pull requests and master pushes, outside the merge queue.
-        include: ${{ fromJSON(github.event_name == 'merge_group' &&
-          '[{"group":"general","runner":"ubuntu-22.04","shard":"1/3"},
-            {"group":"general","runner":"ubuntu-22.04","shard":"2/3"},
-            {"group":"general","runner":"ubuntu-22.04","shard":"3/3"},
-            {"group":"compute","runner":"ubuntu-22.04","shard":"1/2"},
-            {"group":"compute","runner":"ubuntu-22.04","shard":"2/2"}]' ||
-          '[{"group":"general","runner":"ubuntu-22.04","shard":"1/3"},
-            {"group":"general","runner":"ubuntu-22.04","shard":"2/3"},
-            {"group":"general","runner":"ubuntu-22.04","shard":"3/3"},
-            {"group":"compute","runner":"ubuntu-22.04","shard":"1/2"},
-            {"group":"compute","runner":"ubuntu-22.04","shard":"2/2"},
-            {"group":"physics","runner":"macos-15","shard":"1/2"},{"group":"physics","runner":"macos-15","shard":"2/2"}]') }}
+      matrix: ${{ fromJSON(needs.browser_plan.outputs.matrix) }}
     steps:
       - name: Checkout code
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -203,14 +209,14 @@ jobs:
           df -h .
           du -sh . "${HOME}/.yarn" "${HOME}/Library/Caches/ms-playwright" "${RUNNER_TEMP}" 2>/dev/null || true
 
-      - name: Run merge-queue headless tests
-        if: github.event_name == 'merge_group'
+      - name: Run headless tests without coverage
+        if: needs.browser_plan.outputs.physics == 'false'
         env:
           DEBUG: pw:browser
         run: yarn test-headless --shard=${{ matrix.shard }} --no-coverage
 
       - name: Run headless tests and generate coverage
-        if: github.event_name != 'merge_group'
+        if: needs.browser_plan.outputs.physics == 'true'
         env:
           # Include browser process failures alongside WebGPU test assertions.
           DEBUG: pw:browser
@@ -224,7 +230,7 @@ jobs:
           du -sh . coverage "${HOME}/.yarn" "${HOME}/.cache/ms-playwright" "${RUNNER_TEMP}" 2>/dev/null || true
 
       - name: Sanitize lcov for Coveralls
-        if: github.event_name != 'merge_group'
+        if: needs.browser_plan.outputs.physics == 'true'
         run: |
           node - <<'NODE'
           const fs = require('fs');
@@ -257,7 +263,7 @@ jobs:
           NODE
 
       - name: Upload browser coverage artifact
-        if: github.event_name != 'merge_group'
+        if: needs.browser_plan.outputs.physics == 'true'
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: browser-coverage-lcov-${{ matrix.group }}-${{ strategy.job-index }}
@@ -266,6 +272,7 @@ jobs:
           retention-days: 1
 
   node_coverage:
+    needs: browser_plan
     name: Node coverage
     runs-on: ubuntu-22.04
     timeout-minutes: 10
@@ -299,15 +306,15 @@ jobs:
 
       - name: Run Node tests
         env:
-          LUMA_TEST_NODE_SKIP_COVERED: ${{ github.event_name != 'merge_group' }}
+          LUMA_TEST_NODE_SKIP_COVERED: ${{ needs.browser_plan.outputs.physics }}
         run: yarn test-node
 
       - name: Collect focused Node coverage
-        if: github.event_name != 'merge_group'
+        if: needs.browser_plan.outputs.physics == 'true'
         run: yarn test-node-coverage
 
       - name: Upload Node coverage artifact
-        if: github.event_name != 'merge_group'
+        if: needs.browser_plan.outputs.physics == 'true'
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: node-coverage-lcov
@@ -317,31 +324,31 @@ jobs:
 
   test:
     name: Aggregate test coverage
-    needs: [browser_coverage, node_coverage, presentation, build_packages]
+    needs: [browser_plan, browser_coverage, node_coverage, presentation, build_packages]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     steps:
       - name: Checkout code for coverage reporting
-        if: ${{ github.event_name != 'merge_group' && needs.browser_coverage.result == 'success' && needs.node_coverage.result == 'success' }}
+        if: ${{ needs.browser_plan.outputs.physics == 'true' && needs.browser_coverage.result == 'success' && needs.node_coverage.result == 'success' }}
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
 
       - name: Download browser coverage artifacts
-        if: ${{ github.event_name != 'merge_group' && needs.browser_coverage.result == 'success' && needs.node_coverage.result == 'success' }}
+        if: ${{ needs.browser_plan.outputs.physics == 'true' && needs.browser_coverage.result == 'success' && needs.node_coverage.result == 'success' }}
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
         with:
           pattern: browser-coverage-lcov-*
           path: coverage/shards
 
       - name: Download Node coverage artifact
-        if: ${{ github.event_name != 'merge_group' && needs.browser_coverage.result == 'success' && needs.node_coverage.result == 'success' }}
+        if: ${{ needs.browser_plan.outputs.physics == 'true' && needs.browser_coverage.result == 'success' && needs.node_coverage.result == 'success' }}
         uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
         with:
           name: node-coverage-lcov
           path: coverage/shards/node-coverage-lcov
 
       - name: Merge browser and Node coverage reports
-        if: ${{ github.event_name != 'merge_group' && needs.browser_coverage.result == 'success' && needs.node_coverage.result == 'success' }}
+        if: ${{ needs.browser_plan.outputs.physics == 'true' && needs.browser_coverage.result == 'success' && needs.node_coverage.result == 'success' }}
         run: |
           node ./test/utils/merge-lcov.mjs \
             --output coverage/lcov.info \
@@ -349,7 +356,8 @@ jobs:
             coverage/shards/node-coverage-lcov/lcov.info
 
       - name: Upload combined coverage to Coveralls
-        if: ${{ github.event_name != 'merge_group' && needs.browser_coverage.result == 'success' && needs.node_coverage.result == 'success' }}
+        # Publish comparable coverage only after the complete matrix ran.
+        if: ${{ needs.browser_plan.outputs.physics == 'true' && needs.browser_coverage.result == 'success' && needs.node_coverage.result == 'success' }}
         uses: coverallsapp/github-action@648a8eb78e6d50909eff900e4ec85cab4524a45b # v2.3.6
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}

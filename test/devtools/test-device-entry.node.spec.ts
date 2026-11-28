@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
 import {parse} from 'yaml';
 import {expect, test} from 'vitest';
+import {getBrowserCoverageMatrix} from '../../scripts/ci/browser-coverage-matrix.mjs';
 import {
   BROWSER_TEST_GROUPS,
   RENDER_CONFORMANCE_TEST_PATTERNS,
@@ -37,41 +38,68 @@ test('device-only helpers do not load engine, graph, or eager legacy devices', a
 });
 
 test.each([
-  'pull_request',
-  'push',
-  'merge_group'
-])('CI browser shards cover the matrix range for %s', eventName => {
+  {
+    eventName: 'pull_request',
+    changedPath: 'modules/graph/src/gpu-physics/gpu-rigid-body-world.ts',
+    physics: true
+  },
+  {
+    eventName: 'pull_request',
+    changedPath: 'modules/graph/src/gpu-core/gpu-command-graph.ts',
+    physics: true
+  },
+  {
+    eventName: 'pull_request',
+    changedPath: 'modules/core/src/webgpu/adapter/webgpu-device.ts',
+    physics: true
+  },
+  {
+    eventName: 'pull_request',
+    changedPath: 'examples/experimental/gpu-rigid-body-world/robot-arm.ts',
+    physics: true
+  },
+  {eventName: 'pull_request', changedPath: 'yarn.lock', physics: true},
+  {eventName: 'pull_request', changedPath: 'modules/graph/src/gpu-sql/gpu-sql.ts', physics: false},
+  {eventName: 'pull_request', changedPath: 'docs/developer-guide/testing.md', physics: false},
+  {eventName: 'push', changedPath: 'docs/developer-guide/testing.md', physics: true},
+  {eventName: 'merge_group', changedPath: 'vitest.config.ts', physics: false}
+])('CI shards cover the matrix range for $eventName touching $changedPath', ({
+  eventName,
+  changedPath,
+  physics
+}) => {
   const workflow = parse(
     readFileSync(new URL('../../.github/workflows/test.yml', import.meta.url), 'utf8')
   );
-  const job: {
-    strategy: {matrix: {include: string}};
-    steps: {name: string; run?: string}[];
-  } = workflow.jobs.browser_coverage;
-  // Match the supported expression shape so an unrecognized routing change fails closed.
-  const expression = job.strategy.matrix.include.match(
-    /^\$\{\{\s*fromJSON\(github\.event_name == 'merge_group' &&\s*'([^']+)' \|\|\s*'([^']+)'\)\s*\}\}$/
-  );
-  expect(expression).not.toBeNull();
-  const entries: {group: string; runner: string; shard: string}[] = JSON.parse(
-    expression![eventName === 'merge_group' ? 1 : 2]
-  );
-  const expectedGroups = BROWSER_TEST_GROUPS.filter(
-    group => eventName !== 'merge_group' || group !== 'physics'
-  );
+  const job = workflow.jobs.browser_coverage;
+  expect(job.needs).toBe('browser_plan');
+  expect(job.strategy.matrix).toBe('${{ fromJSON(needs.browser_plan.outputs.matrix) }}');
+  const plan = getBrowserCoverageMatrix(eventName, [changedPath]);
+  expect(plan.physics).toBe(physics);
+  const entries = plan.matrix.include;
+  const expectedGroups = BROWSER_TEST_GROUPS.filter(group => physics || group !== 'physics');
   expect([...new Set(entries.map(entry => entry.group))]).toEqual(expectedGroups);
   for (const group of expectedGroups) {
     const shards = entries.filter(entry => entry.group === group).map(entry => entry.shard);
-    expect(shards.map(shard => shard.split('/').map(Number))).toEqual(
-      Array.from({length: shards.length}, (_, index) => [index + 1, shards.length])
-    );
+    const count = group === 'general' ? 3 : 2;
+    expect(shards).toEqual(Array.from({length: count}, (_, index) => `${index + 1}/${count}`));
   }
-  const command = job.steps.find(
-    step => step.name === 'Run headless tests and generate coverage'
-  )?.run;
-  expect(command).toContain('--shard=${{ matrix.shard }}');
+  expect(entries.filter(entry => entry.runner === 'macos-15')).toHaveLength(physics ? 2 : 0);
   expect(workflow.on.merge_group.types).toEqual(['checks_requested']);
   expect(workflow.jobs.test.needs).toContain('browser_coverage');
+});
+
+test('browser coverage and fast browser testing use the same shard selection', () => {
+  const workflow = parse(
+    readFileSync(new URL('../../.github/workflows/test.yml', import.meta.url), 'utf8')
+  );
+  const steps = workflow.jobs.browser_coverage.steps as {name: string; if?: string; run?: string}[];
+  const coverage = steps.find(step => step.name === 'Run headless tests and generate coverage');
+  const fast = steps.find(step => step.name === 'Run headless tests without coverage');
+  expect(coverage?.if).toBe("needs.browser_plan.outputs.physics == 'true'");
+  expect(fast?.if).toBe("needs.browser_plan.outputs.physics == 'false'");
+  expect(coverage?.run).toContain('--shard=${{ matrix.shard }}');
+  expect(fast?.run).toContain('--shard=${{ matrix.shard }} --no-coverage');
 });
 
 test('browser group selection fails closed on unknown values', () => {
