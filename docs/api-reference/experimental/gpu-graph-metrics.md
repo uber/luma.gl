@@ -177,3 +177,25 @@ Both paths use ordinary `float32` arithmetic, not floating-point atomics or nati
 - [GPU Graph overview](/docs/api-reference/experimental/gpu-graph)
 - [GPU Graph operations index](/docs/api-reference/experimental/gpu-graph-operations)
 - [GPU Core](/docs/api-reference/experimental/gpu-core)
+
+## Scoring caller-owned CSR
+
+`addGPUGraphAlgorithmsModularity(graph, views)` from `@luma.gl/graph/gpu-graph-algorithms`
+accepts packed command-graph views for `offsets`, `neighbors`, `communities`, and a one-row
+float32 `output`. Optional `weights`, `vertexMask`, `adjacencyMask`, `valid`, and
+`communityContributions` views use the same row domains as degree and weak components.
+Offsets are nondecreasing and relative to the neighbor view. Slots outside the first and final
+offset are excluded. Invalid neighbors are ignored. Vertex masks require both endpoints to be
+included; adjacency masks select individual slots, preserving parallel edges.
+
+Each accepted CSR slot is one edge. `directed` defaults to true. For undirected scoring, supply
+symmetric adjacency and set `directed: false`. Every stored slot, including a self-loop, contributes
+once to internal and total edge weight. The scoring implementation contributes an undirected
+edge to both endpoint volumes, including twice for a self-loop. Degree counts each stored slot
+once. Community labels must be below the vertex count, including labels of excluded vertices.
+Weights and scoring validity follow `GPUGraphAlgorithmsModularity`; floating-point atomics retain
+the existing accumulation behavior.
+
+The adapter expands source IDs into graph-owned scratch and reuses the existing modularity
+kernels. It never uploads, packs, or reads the input CSR on the CPU. Each encoding reads the current
+CSR and masks. Outputs have separate buffers from the inputs.

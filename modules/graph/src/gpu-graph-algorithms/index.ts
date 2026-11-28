@@ -55,3 +55,6 @@ export {GPUGraphAlgorithmsForceLayout} from './gpu-graph-force-layout';
 export type {GPUGraphAlgorithmsForceLayoutProps} from './gpu-graph-force-layout';
 export {GPUGraphAlgorithmsSpatialForceLayout} from './gpu-graph-spatial-force-layout';
 export type {GPUGraphAlgorithmsSpatialForceLayoutProps} from './gpu-graph-spatial-force-layout';
+
+export {addGPUGraphAlgorithmsModularity} from './gpu-graph-modularity-views';
+export type {GPUGraphAlgorithmsModularityViews} from './gpu-graph-modularity-views';
