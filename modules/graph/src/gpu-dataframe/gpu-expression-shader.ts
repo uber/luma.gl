@@ -256,7 +256,13 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
           format,
           `select(${otherwise.value}, ${whenTrue.value}, ${match})`,
           `select(${otherwise.valid}, ${whenTrue.valid}, ${match})`,
-          whenTrue.nullable || otherwise.nullable
+          whenTrue.nullable || otherwise.nullable,
+          combineCheckedErrors(
+            condition.error,
+            whenTrue.error || otherwise.error
+              ? `select(${otherwise.error ?? 'false'}, ${whenTrue.error ?? 'false'}, ${match})`
+              : undefined
+          )
         );
       }
       case 'unary':
@@ -309,7 +315,8 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
       node.format,
       `${layout.shaderType}(${components.map(component => component.value).join(', ')})`,
       components.map(component => component.valid).join(' && '),
-      components.some(component => component.nullable)
+      components.some(component => component.nullable),
+      combineCheckedErrors(...components.map(component => component.error))
     );
   }
 
@@ -343,7 +350,8 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
       format,
       getGPUExpressionCastWGSL(input, operand.format, format, 'truncate'),
       valid,
-      operand.nullable || floatToInteger
+      operand.nullable || floatToInteger,
+      operand.error
     );
   }
 
@@ -402,7 +410,8 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
         ? components[0]
         : `${targetLayout.shaderType}(${components.join(', ')})`,
       valid,
-      source.nullable || finite
+      source.nullable || finite,
+      source.error
     );
   }
 
@@ -448,15 +457,21 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
       case 'not': {
         const operand = this.emit(operandNode, 'boolean');
         this.assertBoolean(operand);
-        return this.addValue('boolean', `!${operand.value}`, operand.valid, operand.nullable);
+        return this.addValue(
+          'boolean',
+          `!${operand.value}`,
+          operand.valid,
+          operand.nullable,
+          operand.error
+        );
       }
       case 'is-valid': {
         const operand = this.emit(operandNode, this.inferFormat(operandNode));
-        return this.addValue('boolean', operand.valid, 'true');
+        return this.addValue('boolean', operand.valid, 'true', false, operand.error);
       }
       case 'is-null': {
         const operand = this.emit(operandNode, this.inferFormat(operandNode));
-        return this.addValue('boolean', `!${operand.valid}`, 'true');
+        return this.addValue('boolean', `!${operand.valid}`, 'true', false, operand.error);
       }
       case 'sqrt':
       case 'ln':
@@ -530,7 +545,8 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
             format,
             `select(0u, 1u, ${operand.value} != 0u)`,
             operand.valid,
-            operand.nullable
+            operand.nullable,
+            operand.error
           );
         }
         if (format !== 'float32' && operator !== 'sign') {
@@ -543,7 +559,7 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
           operator === 'round'
             ? `(${rounded} + select(0.0, sign(${value}), abs(${value} - ${rounded}) >= 0.5))`
             : `${functionName}(${value})`;
-        return this.addValue(format, result, operand.valid, operand.nullable);
+        return this.addValue(format, result, operand.valid, operand.nullable, operand.error);
       }
       case 'negate': {
         const format = this.inferFormat(operandNode) ?? expected ?? 'float32';
@@ -551,7 +567,13 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
           throw new Error('GPUDataFrame negation requires a signed numeric expression');
         }
         const operand = this.emit(operandNode, format);
-        return this.addValue(format, `-${operand.value}`, operand.valid, operand.nullable);
+        return this.addValue(
+          format,
+          `-${operand.value}`,
+          operand.valid,
+          operand.nullable,
+          operand.error
+        );
       }
       default:
         throw new Error('GPUDataFrame expression contains an unsupported unary operation');
@@ -576,7 +598,16 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
       const decisiveLeft = operator === 'and' ? `!${left.value}` : left.value;
       const decisiveRight = operator === 'and' ? `!${right.value}` : right.value;
       const valid = `(${left.valid} && ${right.valid}) || (${left.valid} && ${decisiveLeft}) || (${right.valid} && ${decisiveRight})`;
-      return this.addValue('boolean', value, valid, left.nullable || right.nullable);
+      return this.addValue(
+        'boolean',
+        value,
+        valid,
+        left.nullable || right.nullable,
+        combineCheckedErrors(
+          left.error,
+          right.error ? `(!(${left.valid} && ${decisiveLeft}) && ${right.error})` : undefined
+        )
+      );
     }
 
     const leftFormat = this.inferFormat(leftNode);
@@ -663,7 +694,8 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
         format,
         `select(select(${axis}, -${axis}, ${negative}), ${angle}, ${offAxes})`,
         valid,
-        true
+        true,
+        combineCheckedErrors(left.error, right.error)
       );
     }
     if (operator === 'mod') {
@@ -680,7 +712,8 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
           format,
           `gpuDataFrameFloatMod(select(0u, ${dividend}, ${valid}), select(0x3f800000u, ${divisor}, ${valid}))`,
           valid,
-          true
+          true,
+          combineCheckedErrors(left.error, right.error)
         );
       }
       if (format !== 'sint32' && format !== 'uint32') {
@@ -696,7 +729,8 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
         format,
         `(${left.value} % select(1${suffix}, ${right.value}, ${safe}))`,
         `(${left.valid} && ${nonzero})`,
-        true
+        true,
+        combineCheckedErrors(left.error, right.error)
       );
     }
     if (operator === 'coalesce') {
@@ -704,7 +738,11 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
         format,
         `select(${right.value}, ${left.value}, ${left.valid})`,
         `(${left.valid} || ${right.valid})`,
-        left.nullable && right.nullable
+        left.nullable && right.nullable,
+        combineCheckedErrors(
+          left.error,
+          right.error ? `(!${left.valid} && ${right.error})` : undefined
+        )
       );
     }
     const vector = format !== 'boolean' && getGPUVectorWGSLLayout(format).components > 1;
@@ -714,7 +752,8 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
         format,
         left.value,
         `(${left.valid} && !(${right.valid} && ${vector ? `all(${equals})` : equals}))`,
-        true
+        true,
+        combineCheckedErrors(left.error, right.error)
       );
     }
     const symbol = getGPUQueryBinaryOperator(operator);
@@ -729,7 +768,8 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
       arithmetic ? format : 'boolean',
       value,
       valid,
-      left.nullable || right.nullable
+      left.nullable || right.nullable,
+      combineCheckedErrors(left.error, right.error)
     );
   }
 
@@ -876,6 +916,12 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
       throw new Error('GPUDataFrame boolean operations require boolean expressions');
     }
   }
+}
+
+/** Combines failures only when an input can carry a checked row error. */
+function combineCheckedErrors(...errors: (string | undefined)[]): string | undefined {
+  const present = errors.filter(Boolean);
+  return present.length ? `(${present.join(' || ')})` : undefined;
 }
 
 /** Computes a Float32 remainder with integer significands, including subnormals. */

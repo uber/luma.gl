@@ -441,6 +441,18 @@ test('TRY only substitutes for checked math errors', async () => {
   expect(Array.from(result.getChild('result') ?? [])).toEqual([9, null, 2]);
 });
 
+test('TRY propagates nested math errors only from selected CASE branches', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const input = makeSamples([1, 2, 3, 4], [-1, -1, null, 4]);
+  const sql = `SELECT TRY(CASE WHEN CAST(id AS REAL) = 1 THEN 5
+                             ELSE ABS(SQRT(score)) + 1 END, 9) AS result FROM samples`;
+  const expected = queryArrowSQL(sql, new Map([['samples', input]]), {functions: [ABS, SQRT]});
+  const result = await executeGPUQuery(device, input, sql);
+  expect(Array.from(expected.getChild('result') ?? [])).toEqual([5, 9, null, 3]);
+  expect(Array.from(result.getChild('result') ?? [])).toEqual([5, 9, null, 3]);
+});
+
 test('binds quoted dotted columns separately from table-qualified columns', async () => {
   const device = await getWebGPUTestDevice();
   if (!device) return;
