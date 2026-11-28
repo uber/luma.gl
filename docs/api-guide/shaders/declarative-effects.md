@@ -55,6 +55,28 @@ and preserves edges across depth discontinuities.
 For a display-ready chain, place `toneMappingEffect` after HDR bloom and
 `fxaaEffect` after tone mapping.
 
+## Finish camera output
+
+The effects below run on WebGPU and WebGL and retain the input alpha. A
+typical chain applies HDR bloom, tone mapping, grading, antialiasing or
+sharpening, and finally output dithering.
+
+- `lutColorGradingEffect` reads the caller-owned `colorLut` texture. Pack an
+  N³ LUT into an N² by N texture, with red advancing across each slice,
+  green advancing down the rows, and blue selecting the horizontal slice.
+  The shader interpolates across all three axes. Use a numeric format such
+  as `rgba8unorm` or `rgba16float` so GPU sRGB decoding does not alter LUT
+  entries. The LUT author defines the input and output color spaces. The
+  effect applies no transfer function and clamps lookup coordinates to [0, 1].
+  Set `options.intensity` to blend with the input.
+- `sharpenEffect` uses a five-tap neighborhood with bounded overshoot and
+  keeps coverage edges intact. Set `options.strength` from zero to one.
+- `outputDitheringEffect` uses a stable 4 × 4 ordered pattern. Set
+  `options.bitDepth` to the target RGB precision, from one to sixteen
+  (default eight). Run it at output resolution after the display transfer
+  function when targeting encoded RGB. Use a non-sRGB destination for
+  already encoded colors. The pass quantizes RGB and leaves alpha intact.
+
 ## Apply glfx image filters
 
 Import `sepiaEffect`, `vignetteEffect`, or another glfx definition from

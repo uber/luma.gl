@@ -268,3 +268,16 @@ export type {GraphTAAProps} from './graph/gpu-effect-operation';
 export {importTemporalGraphHistory} from './graph/temporal-graph-history';
 export type {TemporalGraphHistory} from './graph/temporal-graph-history';
 export type {TemporalFrame} from './passes/screen-space/temporal-frame';
+
+export {
+  lutColorGradingEffect,
+  type LutColorGradingProps
+} from './passes/postprocessing/image-adjust-filters/lut-color-grading';
+export {
+  sharpenEffect,
+  type SharpenProps
+} from './passes/postprocessing/image-adjust-filters/sharpen';
+export {
+  outputDitheringEffect,
+  type OutputDitheringProps
+} from './passes/postprocessing/image-adjust-filters/output-dithering';
