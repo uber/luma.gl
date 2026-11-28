@@ -71,6 +71,8 @@ type GPUQueryExpressionShaderValue = {
   value: string;
   valid: string;
   nullable: boolean;
+  /** Row-local checked math error, independent of input nulls. */
+  error?: string;
 };
 
 type GPUQueryExpressionConstant = {
@@ -501,7 +503,13 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
           operator === 'log10'
             ? `(log2(${input}) / log2(10.0))`
             : `${operator === 'ln' ? 'log' : operator}(${input})`;
-        return this.addValue('float32', result, valid, true);
+        return this.addValue(
+          'float32',
+          result,
+          valid,
+          true,
+          `(${operand.error ?? 'false'} || (${operand.valid} && !${valid}))`
+        );
       }
       case 'abs':
       case 'floor':
@@ -584,7 +592,9 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
     const format =
       leftFormat ??
       rightFormat ??
-      (operator !== 'atan2' && expected !== 'boolean' ? expected : undefined) ??
+      (operator !== 'atan2' && operator !== 'power' && expected !== 'boolean'
+        ? expected
+        : undefined) ??
       'float32';
     if (
       format === 'boolean' &&
@@ -594,6 +604,43 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
     }
     const left = this.emit(leftNode, format);
     const right = this.emit(rightNode, format);
+    if (operator === 'try') {
+      /** Select the fallback only for a tracked error, leaving a genuine null intact. */
+      const failure = left.error ?? 'false';
+      return this.addValue(
+        format,
+        `select(${left.value}, ${right.value}, ${failure})`,
+        `select(${left.valid}, ${right.valid}, ${failure})`,
+        left.nullable || right.nullable,
+        right.error ? `(${failure} && ${right.error})` : undefined
+      );
+    }
+    if (operator === 'power') {
+      if (format !== 'float32') throw new Error('GPUDataFrame POWER requires Float32 arguments');
+      /** Finite arguments with a real-valued result. */
+      const domain = `((bitcast<u32>(${left.value}) & 0x7fffffffu) < 0x7f800000u && (bitcast<u32>(${right.value}) & 0x7fffffffu) < 0x7f800000u && (${left.value} != 0.0 || ${right.value} >= 0.0) && (${left.value} >= 0.0 || trunc(${right.value}) == ${right.value}))`;
+      /** Use a safe magnitude for zero and invalid rows before evaluating log2. */
+      const magnitude = `select(1.0, abs(${left.value}), ${domain} && ${left.value} != 0.0)`;
+      /** Bound the multiplication even for huge positive or negative exponents. */
+      const logarithm = this.addValue(
+        'float32',
+        `log2(${magnitude}) * clamp(select(0.0, ${right.value}, ${domain}), -4294967296.0, 4294967296.0)`,
+        'true'
+      ).value;
+      /** Exponent one preserves even the highest finite Float32 value. */
+      const valid = `(${left.valid} && ${right.valid} && ${domain} && (${logarithm} < 128.0 || ${right.value} == 1.0))`;
+      /** Recover odd-exponent signs, including the sign of negative zero. */
+      const negative = `((bitcast<u32>(${left.value}) & 0x80000000u) != 0u && (abs(${right.value}) % 2.0) == 1.0)`;
+      /** Zero raised to a positive power has zero magnitude. */
+      const absolute = `select(exp2(clamp(${logarithm}, -150.0, 127.99999)), 0.0, ${left.value} == 0.0 && ${right.value} > 0.0)`;
+      return this.addValue(
+        format,
+        `select(select(${absolute}, -${absolute}, ${negative}), ${left.value}, ${right.value} == 1.0)`,
+        valid,
+        true,
+        `(${left.error ?? 'false'} || ${right.error ?? 'false'} || (${left.valid} && ${right.valid} && !${valid}))`
+      );
+    }
     if (operator === 'atan2') {
       if (format !== 'float32') {
         throw new Error('GPUDataFrame ATAN2 requires Float32 arguments');
@@ -716,9 +763,10 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
         }
         return node.operator === 'negate' ? this.inferFormat(node.operand) : 'boolean';
       case 'binary':
-        if (node.operator === 'atan2') return 'float32';
+        if (node.operator === 'atan2' || node.operator === 'power') return 'float32';
         if (
           node.operator === 'mod' ||
+          node.operator === 'try' ||
           node.operator === 'coalesce' ||
           node.operator === 'nullif' ||
           node.operator === 'add' ||
@@ -808,7 +856,8 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
     format: GPUQueryValueFormat,
     source: string,
     validity: string,
-    nullable = false
+    nullable = false,
+    error?: string
   ): GPUQueryExpressionShaderValue {
     const index = this.expressionCount++;
     const value = `expression${index}Value`;
@@ -816,7 +865,10 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
     const type = getGPUQueryShaderType(format);
     this.statements.push(`let ${value}: ${type} = ${source};`);
     this.statements.push(`let ${valid}: bool = ${validity};`);
-    return {format, value, valid, nullable};
+    /** Emit a reusable predicate only for operations with a checked failure. */
+    const failure = error ? `expression${index}Error` : undefined;
+    if (failure) this.statements.push(`let ${failure}: bool = ${error};`);
+    return {format, value, valid, nullable, error: failure};
   }
 
   private assertBoolean(expression: GPUQueryExpressionShaderValue): void {
