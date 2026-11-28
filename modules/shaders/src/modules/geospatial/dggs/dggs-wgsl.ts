@@ -1992,6 +1992,114 @@ fn dggs_h3_get_boundary_point_fp64_split(index: vec2u, vertexIndex: u32) -> vec4
   return dggs_boundary_point_to_fp64_split(dggs_h3_get_boundary_point(index, vertexIndex));
 }
 
+
+// H3 substrate face transitions use the same face transforms as center overage,
+// with three times the grid dimension and a distinct exact-edge state.
+fn dggs_h3_substrate_cross_face(input: DggsH3FaceIJK, quadrant: u32, dimension: i32) -> DggsH3FaceIJK {
+  let neighbor = dggs_h3_get_face_neighbor(input.face, quadrant);
+  var coord = input.coord;
+  for (var rotation = 0u; rotation < neighbor.valid; rotation += 1u) {
+    coord = dggs_h3_ijk_rotate_60_ccw(coord);
+  }
+  return DggsH3FaceIJK(neighbor.face,
+    dggs_h3_ijk_normalize(coord + neighbor.coord * (dimension / 2)), 1u);
+}
+
+fn dggs_h3_adjust_substrate_vertex(input: DggsH3FaceIJK, dimension: i32, pentagon: bool) -> DggsH3FaceIJKOverage {
+  var vertex = input;
+  var remaining = select(1u, 5u, pentagon);
+  loop {
+    let coord = vertex.coord;
+    let extent = coord.x + coord.y + coord.z;
+    if (extent <= dimension || remaining == 0u) {
+      return DggsH3FaceIJKOverage(vertex, select(0u, 1u, extent == dimension));
+    }
+    let quadrant = select(1u, select(2u, 3u, coord.y > 0), coord.z > 0);
+    vertex = dggs_h3_substrate_cross_face(vertex, quadrant, dimension);
+    remaining -= 1u;
+  }
+}
+
+fn dggs_h3_get_shared_edge(face: u32, neighborFace: u32) -> u32 {
+  for (var quadrant = 1u; quadrant <= 3u; quadrant += 1u) {
+    if (dggs_h3_get_face_neighbor(face, quadrant).face == neighborFace) {
+      return quadrant;
+    }
+  }
+  return 0u;
+}
+
+// Signed distance up secondCoord a common scale. Integer distances keep endpoint tests
+// exact even when the substrate coordinates are too large for exact float32.
+fn dggs_h3_substrate_edge_distance(coord: vec3i, quadrant: u32, dimension: i32) -> i32 {
+  let opposite = vec3i(coord.z, coord.y, coord.x)[quadrant - 1u];
+  return coord.x + coord.y + coord.z - 3 * opposite - dimension;
+}
+
+struct DggsH3CrossFaceBoundary {
+  points: array<vec2f, 10>,
+  count: u32,
+};
+
+fn dggs_h3_get_cross_face_boundary(index: vec2u) -> DggsH3CrossFaceBoundary {
+  var result: DggsH3CrossFaceBoundary;
+  let center = dggs_h3_get_center_face_ijk(index);
+  if (center.valid == 0u) { return result; }
+  let resolution = dggs_h3_get_resolution(index);
+  let classIII = dggs_h3_is_resolution_class_iii(resolution);
+  let pentagon = dggs_h3_is_base_cell_pentagon(dggs_h3_get_base_cell(index)) &&
+    dggs_h3_get_leading_non_zero_digit(index) == 0u;
+  let corners = select(6u, 5u, pentagon);
+  var origin = dggs_h3_down_ap3r(dggs_h3_down_ap3(center.coord));
+  let substrateResolution = resolution + select(0u, 1u, classIII);
+  if (classIII) { origin = dggs_h3_down_ap7r(origin); }
+  let dimension = 3 * dggs_h3_get_max_dim_by_cii_resolution(substrateResolution);
+  var previousOriginal = vec3i(0);
+  var previous: DggsH3FaceIJKOverage;
+  for (var step = 0u; step <= corners; step += 1u) {
+    let original = dggs_h3_ijk_normalize(
+      origin + dggs_h3_get_vertex_offset(resolution, step % corners)
+    );
+    let current = dggs_h3_adjust_substrate_vertex(DggsH3FaceIJK(center.face, original, 1u), dimension, pentagon);
+    if (classIII && step > 0u && current.faceIJK.face != previous.faceIJK.face &&
+        (pentagon || previous.overage != 1u)) {
+      var face = center.face;
+      var otherFace = select(previous.faceIJK.face, current.faceIJK.face, previous.faceIJK.face == face);
+      var firstCoord = previousOriginal;
+      var secondCoord = original;
+      if (pentagon) {
+        face = previous.faceIJK.face;
+        otherFace = current.faceIJK.face;
+        let returnEdge = dggs_h3_get_shared_edge(otherFace, face);
+        if (returnEdge == 0u) { return DggsH3CrossFaceBoundary(); }
+        firstCoord = previous.faceIJK.coord;
+        secondCoord = dggs_h3_substrate_cross_face(current.faceIJK, returnEdge, dimension).coord;
+      }
+      let edge = dggs_h3_get_shared_edge(face, otherFace);
+      if (edge == 0u) { return DggsH3CrossFaceBoundary(); }
+      let fromDistance = dggs_h3_substrate_edge_distance(firstCoord, edge, dimension);
+      let toDistance = dggs_h3_substrate_edge_distance(secondCoord, edge, dimension);
+      if (fromDistance != 0 && toDistance != 0 && fromDistance != toDistance) {
+        let position = mix(dggs_h3_ijk_to_hex2d(firstCoord), dggs_h3_ijk_to_hex2d(secondCoord),
+          f32(fromDistance) / f32(fromDistance - toDistance));
+        if (result.count == 10u) { return DggsH3CrossFaceBoundary(); }
+        result.points[result.count] = dggs_h3_hex2d_to_lnglat(position, face, substrateResolution, true);
+        result.count += 1u;
+      }
+    }
+    if (step < corners) {
+      if (result.count == 10u) { return DggsH3CrossFaceBoundary(); }
+      result.points[result.count] = dggs_h3_hex2d_to_lnglat(
+        dggs_h3_ijk_to_hex2d(current.faceIJK.coord), current.faceIJK.face, substrateResolution, true
+      );
+      result.count += 1u;
+    }
+    previousOriginal = original;
+    previous = current;
+  }
+  return result;
+}
+
 fn dggs_s2_get_face(index: vec2u) -> u32 {
   return dggs_u64_extract_bits(index, 61u, 3u);
 }
