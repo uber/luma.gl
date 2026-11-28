@@ -19,15 +19,19 @@ import type {GLTFCrowdModelConfiguration, GLTFCrowdModelResources} from './creat
 import {createScenegraphsFromGLTF, type GLTFScenegraphs} from './create-scenegraph-from-gltf';
 import {type GLTFAnimationSelectionOptions, GLTFAnimator} from './gltf-animator';
 import {
-  createGLTFCrowdGPUAnimationLayout,
+  planGLTFCrowdGPUAnimation,
+  type GLTFCrowdGPUAnimationFallbackReason,
   type GLTFCrowdGPUAnimationClip,
   type GLTFCrowdGPUAnimationLayout,
   type GLTFCrowdGPUAnimationOptions,
+  type GLTFGPUAnimationStats,
   getGLTFCrowdGPUAnimationFrames
 } from './gltf-gpu-animation';
 import {generateGLTFLODLevels, getGLTFNodeLODs} from './gltf-lod';
 import {SkinController} from '@luma.gl/engine';
 import {parseGLTFSkins} from './gltf-skin';
+import {createGLTFAnimationNodes} from './gltf-animation-nodes';
+import {bakeScenegraphGPUAnimation} from '../../animation/scenegraph-gpu-animation';
 
 /** Authored or generated screen-space detail selection for independently animated crowd actors. */
 export type GLTFCrowdLODOptions = {
@@ -91,13 +95,7 @@ export type GLTFAnimatedCrowdOptions = ParseGLTFOptions & {
 };
 
 /** Runtime ownership and workload diagnostics for accelerated crowd animation. */
-export type GLTFCrowdAnimationStats = {
-  mode: 'cpu' | 'gpu';
-  sampleRate?: number;
-  frameCount: number;
-  clipCount: number;
-  morphGroupCount: number;
-};
+export type GLTFCrowdAnimationStats = GLTFGPUAnimationStats;
 
 /** Initial placement and independent playback controls for one lightweight crowd actor. */
 export type GLTFCrowdActorOptions = {
@@ -155,13 +153,6 @@ export type GLTFCrowdPrimitiveGroup = {
   animationParameters?: Float32Array;
 };
 
-type GLTFCrowdActorNodes = {
-  root: GroupNode;
-  scenes: GroupNode[];
-  nodesByIndex: Map<number, GroupNode>;
-  nodesById: Map<string, GroupNode>;
-};
-
 /** Lightweight independent animation state targeting shared, GPU-instanced glTF primitives. */
 export class GLTFCrowdActor {
   readonly id: string;
@@ -183,7 +174,7 @@ export class GLTFCrowdActor {
   constructor(crowd: GLTFAnimatedCrowd, id: string, options: GLTFCrowdActorOptions = {}) {
     this.crowd = crowd;
     this.id = id;
-    const hierarchy = createActorNodes(crowd.scenegraphs, id);
+    const hierarchy = createGLTFAnimationNodes(crowd.scenegraphs, id);
     this.root = hierarchy.root;
     this.nodesByIndex = hierarchy.nodesByIndex;
     this.nodesById = hierarchy.nodesById;
@@ -411,6 +402,8 @@ export class GLTFAnimatedCrowd {
   private readonly lodScreenCoverage: readonly number[];
   private readonly maximumLODLevel: number;
   private readonly lodVertexCounts: readonly number[];
+  private readonly gpuAnimationEstimatedByteLength: number;
+  private readonly gpuAnimationFallbackReason?: GLTFCrowdGPUAnimationFallbackReason;
   private readonly gpuAnimationLayout: GLTFCrowdGPUAnimationLayout | null;
   private readonly gpuAnimationClips: ReadonlyMap<string, GLTFCrowdGPUAnimationClip>;
   private currentLODView: GLTFCrowdLODView | null = null;
@@ -453,27 +446,16 @@ export class GLTFAnimatedCrowd {
           })
         : gltf;
     this.lodSource = authoredLOD ? 'authored' : this.gltf !== gltf ? 'generated' : 'none';
-    const requestedGPUAnimationLayout = gpuAnimation
-      ? createGLTFCrowdGPUAnimationLayout(this.gltf, gpuAnimation)
+    const animationPlan = gpuAnimation
+      ? planGLTFCrowdGPUAnimation(this.gltf, gpuAnimation, device)
       : null;
     const jointsPerInstance = Math.max(
       0,
       ...(this.gltf.skins || []).map(skin => skin.joints.length)
     );
-    const maximumMorphTargetCount = Math.max(
-      0,
-      ...this.gltf.nodes.flatMap(node =>
-        (node.mesh?.primitives || []).map(primitive => primitive.targets?.length || 0)
-      )
-    );
-    const maximumAnimationFrameStride = 4 + jointsPerInstance * 4 + maximumMorphTargetCount;
-    this.gpuAnimationLayout =
-      requestedGPUAnimationLayout &&
-      (device.type === 'webgpu' ||
-        (maximumAnimationFrameStride <= device.limits.maxTextureDimension2D &&
-          requestedGPUAnimationLayout.frameCount <= device.limits.maxTextureDimension2D))
-        ? requestedGPUAnimationLayout
-        : null;
+    this.gpuAnimationLayout = animationPlan?.layout || null;
+    this.gpuAnimationEstimatedByteLength = animationPlan?.estimatedByteLength || 0;
+    this.gpuAnimationFallbackReason = animationPlan?.fallbackReason;
     this.gpuAnimationEnabled = Boolean(this.gpuAnimationLayout);
     this.gpuAnimationClips = new Map(
       (this.gpuAnimationLayout?.clips || []).map(clip => [clip.name, clip])
@@ -555,6 +537,8 @@ export class GLTFAnimatedCrowd {
   get animationStats(): GLTFCrowdAnimationStats {
     return {
       mode: this.gpuAnimationEnabled ? 'gpu' : 'cpu',
+      estimatedByteLength: this.gpuAnimationEstimatedByteLength,
+      ...(this.gpuAnimationFallbackReason ? {fallbackReason: this.gpuAnimationFallbackReason} : {}),
       ...(this.gpuAnimationLayout ? {sampleRate: this.gpuAnimationLayout.sampleRate} : {}),
       frameCount: this.gpuAnimationLayout?.frameCount || 0,
       clipCount: this.gpuAnimationLayout?.clips.length || 0,
@@ -858,88 +842,22 @@ export class GLTFAnimatedCrowd {
   }
 
   private bakeGPUAnimationFrames(): void {
-    const layout = this.gpuAnimationLayout;
-    if (!layout) {
+    if (!this.gpuAnimationLayout) {
       return;
     }
-
-    this.suspendedRefreshCount++;
-    const bakingActor = new GLTFCrowdActor(this, '__gltf-gpu-animation-baker__', {playing: false});
-    try {
-      for (const clip of layout.clips) {
-        const animation = bakingActor.animator.selectClip(clip.name);
-        animation.action.setLoop('once', 1);
-        for (let clipFrame = 0; clipFrame < clip.frameCount; clipFrame++) {
-          const time = Math.min(clipFrame / layout.sampleRate, clip.duration);
-          animation.action.setTime(time);
-          bakingActor.animator.update(0);
-          const worldMatrices = collectNodeWorldMatrices(bakingActor.root);
-          bakingActor.updateSkinMatrices(worldMatrices);
-
-          for (const group of this.primitiveGroups) {
-            const modelNode = findCrowdModelNode(
-              this.scenegraphs,
-              group.sourceNodeIndex,
-              group.model
-            );
-            if (!modelNode) {
-              continue;
-            }
-            const resources = modelNode.userData['gltfAnimatedCrowd'] as GLTFCrowdModelResources;
-            const values = resources.animationFrameValues;
-            const frameStride = resources.animationFrameStride;
-            if (!values || !frameStride) {
-              continue;
-            }
-
-            const frameOffset = (clip.frameOffset + clipFrame) * frameStride * 4;
-            const node = bakingActor.getNode(group.nodeIndex);
-            const nodeMatrix = node && worldMatrices.get(node);
-            if (nodeMatrix) {
-              values.set(nodeMatrix, frameOffset);
-            }
-
-            const jointPalette = bakingActor.skins.getBinding(
-              bakingActor.getNode(group.nodeIndex)
-            )?.jointMatrices;
-            if (jointPalette) {
-              values.set(jointPalette, frameOffset + 16);
-            }
-
-            const weights = node?.userData['morphWeights'];
-            if (Array.isArray(weights)) {
-              for (let targetIndex = 0; targetIndex < resources.morphTargetCount; targetIndex++) {
-                const offset =
-                  frameOffset + (4 + resources.animationJointCount * 4 + targetIndex) * 4;
-                values[offset] = Number(weights[targetIndex] || 0);
-              }
-            }
-          }
-        }
-      }
-    } finally {
-      bakingActor.destroy();
-      this.suspendedRefreshCount--;
-    }
-
-    for (const group of this.primitiveGroups) {
-      const modelNode = findCrowdModelNode(this.scenegraphs, group.sourceNodeIndex, group.model);
-      if (!modelNode) {
-        continue;
-      }
-      const resources = modelNode.userData['gltfAnimatedCrowd'] as GLTFCrowdModelResources;
-      if (!resources.animationFrames || !resources.animationFrameValues) {
-        continue;
-      }
-      if (resources.animationFrames instanceof Buffer) {
-        resources.animationFrames.write(resources.animationFrameValues);
-      } else {
-        resources.animationFrames.writeData(resources.animationFrameValues, {
-          width: resources.animationFrameStride,
-          height: layout.frameCount
-        });
-      }
-    }
+    const scenegraphs = this.scenegraphs;
+    const targets = this.primitiveGroups.flatMap(group => {
+      const node = scenegraphs.gltfNodeIndexToNodeMap.get(group.nodeIndex);
+      const modelNode = findCrowdModelNode(scenegraphs, group.sourceNodeIndex, group.model);
+      return node && modelNode?.gpuAnimation ? [{node, resources: modelNode.gpuAnimation}] : [];
+    });
+    bakeScenegraphGPUAnimation({
+      scenes: scenegraphs.scenes,
+      clips: scenegraphs.animator.getAnimations().map(animation => animation.sourceClip),
+      skins: scenegraphs.skins.bindings,
+      layout: this.gpuAnimationLayout,
+      targets
+    });
   }
 
   private writeGPUAnimationParameters(
@@ -1176,71 +1094,6 @@ export function createGLTFAnimatedCrowd(
   options: GLTFAnimatedCrowdOptions = {}
 ): GLTFAnimatedCrowd {
   return new GLTFAnimatedCrowd(device, gltf, options);
-}
-
-function createActorNodes(scenegraphs: GLTFScenegraphs, id: string): GLTFCrowdActorNodes {
-  const {gltf, gltfNodeIndexToNodeMap} = scenegraphs;
-  const nodesByIndex = new Map<number, GroupNode>();
-  const nodesById = new Map<string, GroupNode>();
-
-  for (let nodeIndex = 0; nodeIndex < gltf.nodes.length; nodeIndex++) {
-    const sourceNode = gltf.nodes[nodeIndex];
-    const sourceRuntimeNode = gltfNodeIndexToNodeMap.get(nodeIndex);
-    if (!sourceRuntimeNode) {
-      continue;
-    }
-    const node = new GroupNode({
-      id: sourceRuntimeNode.id,
-      position: Array.from(sourceRuntimeNode.position),
-      rotation: Array.from(sourceRuntimeNode.rotation),
-      scale: Array.from(sourceRuntimeNode.scale),
-      matrix: Array.from(sourceRuntimeNode.matrix),
-      display: sourceRuntimeNode.display
-    });
-    const morphWeights = sourceRuntimeNode.userData['morphWeights'];
-    if (Array.isArray(morphWeights)) {
-      node.userData['morphWeights'] = [...morphWeights];
-    }
-    nodesByIndex.set(nodeIndex, node);
-    nodesById.set(sourceNode.id, node);
-  }
-
-  for (let nodeIndex = 0; nodeIndex < gltf.nodes.length; nodeIndex++) {
-    const sourceNode = gltf.nodes[nodeIndex];
-    const node = nodesByIndex.get(nodeIndex);
-    if (!node) {
-      continue;
-    }
-    for (const child of sourceNode.children || []) {
-      const childNode = nodesById.get(child.id);
-      if (childNode) {
-        node.add(childNode);
-      }
-    }
-    if (sourceNode.mesh) {
-      const mesh = new GroupNode({id: sourceNode.mesh.name || sourceNode.mesh.id});
-      node.userData['gltfMesh'] = mesh;
-      node.add(mesh);
-    }
-  }
-
-  const scenes = gltf.scenes.map(
-    (scene, sceneIndex) =>
-      new GroupNode({
-        id: `${id}-scene-${sceneIndex}`,
-        children: (scene.nodes || []).flatMap(sourceNode => {
-          const node = nodesById.get(sourceNode.id);
-          return node ? [node] : [];
-        })
-      })
-  );
-
-  return {
-    root: new GroupNode({id: `${id}-root`, children: [...scenes]}),
-    scenes,
-    nodesByIndex,
-    nodesById
-  };
 }
 
 function createPrimitiveGroups(
