@@ -8,7 +8,8 @@ import {
   getRequiredWebGPUFeatures,
   getRequiredWebGPULimits,
   getWebGPUFeatureLevel,
-  getWebGPURequestAdapterOptions
+  getWebGPURequestAdapterOptions,
+  webgpuAdapter
 } from '../../../../src/webgpu/adapter/webgpu-adapter';
 import {isHighDynamicRangeCanvasConfiguration} from '../../../../src/webgpu/adapter/webgpu-canvas-context';
 
@@ -127,6 +128,43 @@ it('WebGPUAdapter feature helpers keep requested profiles separate', () => {
   ).toBe('compatibility');
 
   void 0;
+});
+
+it('compatibility-max opts into adapter features without upgrading to core', () => {
+  const features = new Set([
+    'core-features-and-limits',
+    'texture-compression-bc'
+  ]) as GPUSupportedFeatures;
+  expect(getWebGPURequestAdapterOptions({featureLevel: 'compatibility-max'})).toEqual({
+    featureLevel: 'compatibility'
+  });
+  expect(getRequiredWebGPUFeatures(features, 'compatibility-max')).toEqual([
+    'texture-compression-bc'
+  ]);
+  expect(
+    getEffectiveWebGPUFeatureLevel('compatibility-max', new Set() as GPUSupportedFeatures)
+  ).toBe('compatibility');
+});
+
+it('compatibility-max requests an adapter limit and respects explicit overrides', async context => {
+  const adapter = await navigator.gpu?.requestAdapter({featureLevel: 'compatibility'});
+  if (!adapter) {
+    context.skip();
+    return;
+  }
+
+  const device = await webgpuAdapter.create({
+    featureLevel: 'compatibility-max',
+    requiredLimits: {maxComputeWorkgroupsPerDimension: 65_535}
+  });
+  try {
+    expect(device.info.featureLevel).toBe('compatibility');
+    expect(device.handle.features.has('core-features-and-limits')).toBe(false);
+    expect(device.limits.maxBufferSize).toBe(adapter.limits.maxBufferSize);
+    expect(device.handle.limits.maxComputeWorkgroupsPerDimension).toBe(65_535);
+  } finally {
+    device.destroy();
+  }
 });
 
 it('isHighDynamicRangeCanvasConfiguration verifies accepted HDR presentation', () => {

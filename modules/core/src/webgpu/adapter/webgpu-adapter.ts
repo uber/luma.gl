@@ -98,7 +98,9 @@ export function getWebGPURequestAdapterOptions(props: DeviceProps): GPURequestAd
   const featureLevel = getWebGPUFeatureLevel(props);
   const options: GPURequestAdapterOptions = {
     featureLevel:
-      featureLevel === 'compatibility' || featureLevel === 'best-available'
+      featureLevel === 'compatibility' ||
+      featureLevel === 'compatibility-max' ||
+      featureLevel === 'best-available'
         ? 'compatibility'
         : 'core'
   };
@@ -125,8 +127,11 @@ export function getRequiredWebGPUFeatures(
   featureLevel: RequestedWebGPUFeatureLevel,
   optionalFeatures: readonly WebGPUDeviceFeature[] = []
 ): GPUFeatureName[] {
-  if (featureLevel === 'max') {
-    return Array.from(supportedFeatures) as GPUFeatureName[];
+  if (featureLevel === 'max' || featureLevel === 'compatibility-max') {
+    const features = Array.from(supportedFeatures) as GPUFeatureName[];
+    return featureLevel === 'max'
+      ? features
+      : features.filter(feature => feature !== CORE_FEATURES_AND_LIMITS);
   }
 
   const requiredFeatures: GPUFeatureName[] = [];
@@ -158,13 +163,17 @@ export function getEffectiveWebGPUFeatureLevel(
   deviceFeatures: GPUSupportedFeatures
 ): EffectiveWebGPUFeatureLevel {
   if (
-    (requestedFeatureLevel === 'compatibility' || requestedFeatureLevel === 'best-available') &&
+    (requestedFeatureLevel === 'compatibility' ||
+      requestedFeatureLevel === 'compatibility-max' ||
+      requestedFeatureLevel === 'best-available') &&
     deviceFeatures.has(CORE_FEATURES_AND_LIMITS)
   ) {
     return 'core';
   }
 
-  return requestedFeatureLevel === 'best-available' ? 'compatibility' : requestedFeatureLevel;
+  return requestedFeatureLevel === 'best-available' || requestedFeatureLevel === 'compatibility-max'
+    ? 'compatibility'
+    : requestedFeatureLevel;
 }
 
 /**
@@ -260,9 +269,11 @@ export class WebGPUAdapter extends Adapter {
       deviceDescriptor.requiredFeatures = requiredFeatures;
     }
 
-    // Explicitly requested limits override the adapter maximums requested by 'max'
+    // Explicit limits override adapter maximums.
     const requiredLimits = {
-      ...(requestedFeatureLevel === 'max' ? getRequiredWebGPULimits(adapter.limits) : {}),
+      ...(requestedFeatureLevel === 'max' || requestedFeatureLevel === 'compatibility-max'
+        ? getRequiredWebGPULimits(adapter.limits)
+        : {}),
       ...props.requiredLimits
     };
     if (Object.keys(requiredLimits).length > 0) {

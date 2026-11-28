@@ -85,12 +85,21 @@ export type DeviceInfo = {
  * - `'core'` requests the portable WebGPU core profile.
  * - `'max'` requests every adapter feature and supported limit that luma.gl can forward.
  * - `'compatibility'` requests WebGPU compatibility mode.
+ * - `'compatibility-max'` requests adapter features and limits while staying in compatibility mode.
  * - `'best-available'` requests compatibility mode, then upgrades to core when available.
  */
-export type WebGPUFeatureLevel = 'core' | 'max' | 'compatibility' | 'best-available';
+export type WebGPUFeatureLevel =
+  | 'core'
+  | 'max'
+  | 'compatibility'
+  | 'compatibility-max'
+  | 'best-available';
 
 /** Effective WebGPU feature level reported by a created WebGPU device. */
-export type WebGPUDeviceFeatureLevel = Exclude<WebGPUFeatureLevel, 'best-available'>;
+export type WebGPUDeviceFeatureLevel = Exclude<
+  WebGPUFeatureLevel,
+  'best-available' | 'compatibility-max'
+>;
 
 /**
  * Information supplied when a device is lost.
