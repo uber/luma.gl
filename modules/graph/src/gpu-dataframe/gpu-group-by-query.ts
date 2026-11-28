@@ -31,7 +31,7 @@ export type GPUDataFrameAggregationDefinition = Readonly<{
 export type GPUDataFrameColumnNamesOfFormat<
   T extends GPUTypeMap,
   SelectedColumns extends keyof T & string,
-  Format extends 'uint32' | 'float32'
+  Format extends 'uint32' | 'float32' | 'sint32'
 > = {
   [Name in SelectedColumns]: T[Name] extends Format ? Name : never;
 }[SelectedColumns];

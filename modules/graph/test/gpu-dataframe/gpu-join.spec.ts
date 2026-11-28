@@ -522,6 +522,48 @@ it('GPUDataFrame joins and lookups preserve empty left chunks against a schema-o
   void 0;
 });
 
+it('looks up the signed sentinel key and counts it without losing source offsets', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const makeFrame = (values: Int32Array, sourceRowIndexOffset: number) => {
+    const batch = new GPURecordBatch<{key: 'sint32'}>({
+      gpuData: {key: createGPUJoinData(device, [], values, 'sint32')},
+      sourceInfo: {sourceBatchIndex: 0, sourceRowIndexOffset, sourceRowCount: values.length}
+    });
+    return new GPUDataFrame({
+      table: new GPUTable({batches: [batch]}),
+      ownership: 'owned'
+    });
+  };
+  const left = makeFrame(Int32Array.of(-1, -9, -1), 0);
+  const right = makeFrame(Int32Array.of(4, -1), 100);
+  try {
+    const compiled = left.lookup(right, {leftOn: 'key', rightOn: 'key'}).compile(
+      new GPUCommandGraph<GPUDataFrameQueryParameters>(device, {
+        id: 'signed-source-aligned-lookup'
+      })
+    );
+    try {
+      const encoder = device.createCommandEncoder();
+      compiled.encode(encoder);
+      device.submit(encoder.finish());
+      expect(await readGPUJoinChunks(compiled.rightRowIndices)).toEqual([
+        [101, MISSING_JOIN_ROW, 101]
+      ]);
+      expect(await readGPUJoinChunks(compiled.matchMask)).toEqual([[1, 0, 1]]);
+      expect((await readGPUJoinChunks(compiled.lookupStatistics))[0].slice(0, 2)).toEqual([2, 1]);
+      expect((await readGPUJoinChunks(compiled.indexStatistics))[0].slice(0, 4)).toEqual([
+        2, 0, 0, 0
+      ]);
+    } finally {
+      compiled.destroy();
+    }
+  } finally {
+    left.destroy();
+    right.destroy();
+  }
+});
+
 function createGPUJoinFixture(device: Device, options: GPUJoinFixtureOptions = {}): GPUJoinFixture {
   const leftBuffers: Buffer[] = [];
   const rightBuffers: Buffer[] = [];
@@ -657,10 +699,10 @@ function createGPUJoinFixture(device: Device, options: GPUJoinFixtureOptions = {
   };
 }
 
-function createGPUJoinData<Format extends 'float32' | 'uint32'>(
+function createGPUJoinData<Format extends 'float32' | 'uint32' | 'sint32'>(
   device: Device,
   sourceBuffers: Buffer[],
-  values: Float32Array | Uint32Array,
+  values: Float32Array | Uint32Array | Int32Array,
   format: Format
 ): GPUData<Format> {
   const buffer = device.createBuffer({

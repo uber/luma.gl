@@ -34,6 +34,7 @@ import type {
 } from './gpu-group-by-query';
 import type {GPUDataFrameHistogramOptions, GPUDataFrameHistogramQuery} from './gpu-histogram-query';
 import type {
+  GPUDataFrameJoinKey,
   GPUDataFrameJoinOptions,
   GPUDataFrameJoinQuery,
   GPUDataFrameLookupOptions,
@@ -335,11 +336,11 @@ export class GPUDataFrame<T extends GPUTypeMap = GPUTypeMap> {
     );
   }
 
-  /** Plans a stable unique-right unsigned inner join without materializing either dataframe. */
+  /** Plans a stable unique-right numeric inner join without materializing either dataframe. */
   innerJoin<
     Right extends GPUTypeMap,
-    LeftKey extends GPUDataFrameColumnNamesOfFormat<T, keyof T & string, 'uint32'>,
-    RightKey extends GPUDataFrameColumnNamesOfFormat<Right, keyof Right & string, 'uint32'>
+    LeftKey extends GPUDataFrameJoinKey<T, keyof T & string>,
+    RightKey extends GPUDataFrameJoinKey<Right, keyof Right & string>
   >(
     right: GPUDataFrame<Right>,
     options: GPUDataFrameJoinOptions<LeftKey, RightKey>
@@ -354,8 +355,8 @@ export class GPUDataFrame<T extends GPUTypeMap = GPUTypeMap> {
   /** Preserves selected left rows and publishes explicit validity for unmatched right partners. */
   leftJoin<
     Right extends GPUTypeMap,
-    LeftKey extends GPUDataFrameColumnNamesOfFormat<T, keyof T & string, 'uint32'>,
-    RightKey extends GPUDataFrameColumnNamesOfFormat<Right, keyof Right & string, 'uint32'>
+    LeftKey extends GPUDataFrameJoinKey<T, keyof T & string>,
+    RightKey extends GPUDataFrameJoinKey<Right, keyof Right & string>
   >(
     right: GPUDataFrame<Right>,
     options: GPUDataFrameJoinOptions<LeftKey, RightKey>
@@ -370,8 +371,8 @@ export class GPUDataFrame<T extends GPUTypeMap = GPUTypeMap> {
   /** Preserves selected left rows that match one unique right key. */
   semiJoin<
     Right extends GPUTypeMap,
-    LeftKey extends GPUDataFrameColumnNamesOfFormat<T, keyof T & string, 'uint32'>,
-    RightKey extends GPUDataFrameColumnNamesOfFormat<Right, keyof Right & string, 'uint32'>
+    LeftKey extends GPUDataFrameJoinKey<T, keyof T & string>,
+    RightKey extends GPUDataFrameJoinKey<Right, keyof Right & string>
   >(
     right: GPUDataFrame<Right>,
     options: GPUDataFrameJoinOptions<LeftKey, RightKey>
@@ -386,8 +387,8 @@ export class GPUDataFrame<T extends GPUTypeMap = GPUTypeMap> {
   /** Preserves selected unmatched left rows, including nullable left keys. */
   antiJoin<
     Right extends GPUTypeMap,
-    LeftKey extends GPUDataFrameColumnNamesOfFormat<T, keyof T & string, 'uint32'>,
-    RightKey extends GPUDataFrameColumnNamesOfFormat<Right, keyof Right & string, 'uint32'>
+    LeftKey extends GPUDataFrameJoinKey<T, keyof T & string>,
+    RightKey extends GPUDataFrameJoinKey<Right, keyof Right & string>
   >(
     right: GPUDataFrame<Right>,
     options: GPUDataFrameJoinOptions<LeftKey, RightKey>
@@ -402,8 +403,8 @@ export class GPUDataFrame<T extends GPUTypeMap = GPUTypeMap> {
   /** Plans bounded, source-aligned unique-right lookups without flattening source batches. */
   lookup<
     Right extends GPUTypeMap,
-    LeftKey extends GPUDataFrameColumnNamesOfFormat<T, keyof T & string, 'uint32'>,
-    RightKey extends GPUDataFrameColumnNamesOfFormat<Right, keyof Right & string, 'uint32'>
+    LeftKey extends GPUDataFrameJoinKey<T, keyof T & string>,
+    RightKey extends GPUDataFrameJoinKey<Right, keyof Right & string>
   >(
     right: GPUDataFrame<Right>,
     options: GPUDataFrameLookupOptions<LeftKey, RightKey>

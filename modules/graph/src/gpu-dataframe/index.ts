@@ -44,6 +44,7 @@ export {GPUDataFrameGlobalSortQuery, GPUDataFrameSortQuery} from './gpu-sort-que
 export type {GPUDataFrameSortOptions} from './gpu-sort-query';
 export {GPUDataFrameJoinQuery, GPUDataFrameLookupQuery} from './gpu-join-query';
 export type {
+  GPUDataFrameJoinKey,
   GPUDataFrameJoinOptions,
   GPUDataFrameJoinProjectionOptions,
   GPUDataFrameJoinType,

@@ -11,10 +11,13 @@ import {ExperimentalDocsTabs} from '@site/src/components/docs/experimental-docs-
 
 ## Join or look up unique right-side keys
 
-GPU Dataframe supports bounded, unique-right-key `uint32` inner, left outer, semi, and anti joins, together
+GPU Dataframe supports bounded, unique-right-key inner, left outer, semi, and anti joins, together
 with source-aligned lookups. Left and right tables may have different batch topologies, empty
 chunks, nullable keys, and explicit original source-row offsets. The right-side hash index is built
-directly from its original batches; neither side is concatenated or repacked.
+directly from its original batches. Keys use packed `uint32`, `sint32`, or `float32`.
+Mixed integer formats match only on their shared range. Both sides use `float32` for a
+floating-point join. Numeric keys are prepared per batch. Float32 compares signed zeros
+as equal and skips NaN keys. Int32 supports the full signed range.
 
 ```ts
 const joined = customers
@@ -100,8 +103,9 @@ validity mask marks unmatched left rows and null right payloads. The optional bu
 for right values and validity across all projected fields. Zero selects direct gathers.
 
 The six GPU-resident index statistic words are, in order, unique entries, duplicate keys, index
-overflow, invalid keys, total probe count, and maximum probe count. A valid key equal to
-`0xffffffff` is reserved and therefore invalid; nullable right rows are ignored. Duplicate right
+overflow, invalid keys, total probe count, and maximum probe count. For UInt32-to-UInt32 joins, a valid key equal to
+`0xffffffff` is reserved. Null right keys and Float32 NaNs are ignored. Int32 -1 uses a
+separate slot and contributes to the same unique-entry and duplicate counters. Duplicate right
 keys, reserved valid keys, or incomplete hash-index construction set `contractViolation` and
 suppress all published rows in every join mode instead of returning ambiguous results or treating
 an incomplete index as missing matches. Dictionary-encoded keys must have identical labels and

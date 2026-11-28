@@ -237,21 +237,19 @@ describe('GPUDataFrame immutable unique-right joins and bounded lookups', () => 
     }
   });
 
-  test('rejects unknown, hidden, signed, floating, or constant keys without GPU allocation', () => {
+  test('validates compatible numeric formats and rejects hidden, unknown, or constant keys without GPU allocation', () => {
     const leftFixture = createJoinSourceFixture('left', [3], LEFT_FIELDS);
     const rightFixture = createJoinSourceFixture('right', [2], RIGHT_FIELDS);
     const left = new GPUDataFrame({table: leftFixture.table});
     const right = new GPUDataFrame({table: rightFixture.table});
     const createBuffer = vi.spyOn(leftFixture.device, 'createBuffer');
 
-    expect(() =>
-      // @ts-expect-error Join keys must be selected unsigned 32-bit scalar columns.
-      left.innerJoin(right, {leftOn: 'amount', rightOn: 'lookupKey'})
-    ).toThrow(/uint32/i);
-    expect(() =>
-      // @ts-expect-error Right join keys must be unsigned 32-bit scalar columns.
-      left.lookup(right, {leftOn: 'key', rightOn: 'signed'})
-    ).toThrow(/uint32/i);
+    expect(() => left.innerJoin(right, {leftOn: 'amount', rightOn: 'lookupKey'})).toThrow(
+      /incompatible/i
+    );
+    expect(left.lookup(right, {leftOn: 'key', rightOn: 'signed'})).toBeInstanceOf(
+      GPUDataFrameLookupQuery
+    );
     expect(() =>
       // @ts-expect-error Right join keys must exist in the right schema.
       left.innerJoin(right, {leftOn: 'key', rightOn: 'missing'})

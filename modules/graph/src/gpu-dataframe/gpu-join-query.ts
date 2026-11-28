@@ -24,14 +24,20 @@ const MAXIMUM_HASH_CAPACITY = 0x80000000;
 /** Stable, unique-right join semantics applied independently to every preserved left batch. */
 export type GPUDataFrameJoinType = 'inner' | 'left' | 'semi' | 'anti';
 
+/** Selected columns eligible for numeric hash joins and lookups. */
+export type GPUDataFrameJoinKey<
+  Table extends GPUTypeMap,
+  Selection extends keyof Table & string
+> = GPUDataFrameColumnNamesOfFormat<Table, Selection, 'uint32' | 'sint32' | 'float32'>;
+
 /** Unique-right join columns, per-batch output capacity, and bounded hash-index controls. */
 export type GPUDataFrameJoinOptions<
   LeftKey extends string = string,
   RightKey extends string = string
 > = Readonly<{
-  /** Selected unsigned key column on the left dataframe. */
+  /** Selected packed numeric key column on the left dataframe. */
   leftOn: LeftKey;
-  /** Unsigned unique-key column on the right dataframe. */
+  /** Unique packed numeric key column on the right dataframe. */
   rightOn: RightKey;
   /** Optional maximum number of published pairs in each original left source batch. */
   capacity?: number;
@@ -55,9 +61,9 @@ export type GPUDataFrameLookupOptions<
   LeftKey extends string = string,
   RightKey extends string = string
 > = Readonly<{
-  /** Selected unsigned key column on the left dataframe. */
+  /** Selected packed numeric key column on the left dataframe. */
   leftOn: LeftKey;
-  /** Unsigned unique-key column on the right dataframe. */
+  /** Unique packed numeric key column on the right dataframe. */
   rightOn: RightKey;
   /** Optional power-of-two slot count for the reusable GPU hash index. */
   indexCapacity?: number;
@@ -82,8 +88,8 @@ export class GPUDataFrameJoinQuery<
   Logical extends GPUTypeMap,
   SelectedColumns extends keyof Logical & string,
   Right extends GPUTypeMap,
-  LeftKey extends GPUDataFrameColumnNamesOfFormat<Logical, SelectedColumns, 'uint32'>,
-  RightKey extends GPUDataFrameColumnNamesOfFormat<Right, keyof Right & string, 'uint32'>,
+  LeftKey extends GPUDataFrameJoinKey<Logical, SelectedColumns>,
+  RightKey extends GPUDataFrameJoinKey<Right, keyof Right & string>,
   Source extends GPUTypeMap = Logical
 > {
   /** Filtered, projected, or derived left dataframe plan. */
@@ -195,8 +201,8 @@ export class GPUDataFrameLookupQuery<
   Logical extends GPUTypeMap,
   SelectedColumns extends keyof Logical & string,
   Right extends GPUTypeMap,
-  LeftKey extends GPUDataFrameColumnNamesOfFormat<Logical, SelectedColumns, 'uint32'>,
-  RightKey extends GPUDataFrameColumnNamesOfFormat<Right, keyof Right & string, 'uint32'>,
+  LeftKey extends GPUDataFrameJoinKey<Logical, SelectedColumns>,
+  RightKey extends GPUDataFrameJoinKey<Right, keyof Right & string>,
   Source extends GPUTypeMap = Logical
 > {
   /** Filtered, projected, or derived left dataframe plan. */
@@ -239,8 +245,8 @@ function normalizeGPUDataFrameJoinOptions<
   Logical extends GPUTypeMap,
   SelectedColumns extends keyof Logical & string,
   Right extends GPUTypeMap,
-  LeftKey extends GPUDataFrameColumnNamesOfFormat<Logical, SelectedColumns, 'uint32'>,
-  RightKey extends GPUDataFrameColumnNamesOfFormat<Right, keyof Right & string, 'uint32'>,
+  LeftKey extends GPUDataFrameJoinKey<Logical, SelectedColumns>,
+  RightKey extends GPUDataFrameJoinKey<Right, keyof Right & string>,
   Source extends GPUTypeMap
 >(
   query: GPUDataFrameQuery<Logical, SelectedColumns, Source>,
@@ -259,8 +265,12 @@ function normalizeGPUDataFrameJoinOptions<
   if (!query.selectedColumns.includes(options.leftOn)) {
     throw new Error(`GPUDataFrame left join key "${options.leftOn}" is not selected`);
   }
-  if (getGPUDataFrameAnalyticColumnFormat(query, options.leftOn) !== 'uint32') {
-    throw new Error(`GPUDataFrame left join key "${options.leftOn}" must be uint32`);
+  /** Numeric join formats must agree on both sides. */
+  const leftFormat = getGPUDataFrameAnalyticColumnFormat(query, options.leftOn);
+  if (leftFormat !== 'uint32' && leftFormat !== 'float32' && leftFormat !== 'sint32') {
+    throw new Error(
+      `GPUDataFrame left join key "${options.leftOn}" must be uint32, sint32, or float32`
+    );
   }
   if (query.source.table.gpuConstants[options.leftOn]) {
     throw new Error(`GPUDataFrame left join key "${options.leftOn}" cannot be constant`);
@@ -270,8 +280,16 @@ function normalizeGPUDataFrameJoinOptions<
   }
   const rightField = right.schema.fields.find(field => field.name === options.rightOn);
   const rightFormat = right.table.gpuColumns[options.rightOn]?.format ?? rightField?.format;
-  if (rightFormat !== 'uint32') {
-    throw new Error(`GPUDataFrame right join key "${options.rightOn}" must be uint32`);
+  if (
+    rightFormat !== leftFormat &&
+    !(
+      (leftFormat === 'uint32' && rightFormat === 'sint32') ||
+      (leftFormat === 'sint32' && rightFormat === 'uint32')
+    )
+  ) {
+    throw new Error(
+      `GPUDataFrame right join key "${options.rightOn}" is incompatible with left key format ${leftFormat}`
+    );
   }
   if (right.table.gpuConstants[options.rightOn]) {
     throw new Error(`GPUDataFrame right join key "${options.rightOn}" cannot be constant`);

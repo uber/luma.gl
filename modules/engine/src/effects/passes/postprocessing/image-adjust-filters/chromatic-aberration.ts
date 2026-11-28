@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderPass} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders';
 import type {ConfigurableEffectDefinition} from '../../../../passes/effect-renderer';
 
 /** Controls for the radial RGB split. */
@@ -56,9 +56,8 @@ vec4 chromaticAberration_sampleColor(sampler2D sourceTexture, vec2 texSize, vec2
 `,
   props: {} as ChromaticAberrationProps,
   uniformTypes: {amount: 'f32'},
-  defaultUniforms: {amount: 2},
-  passes: [{sampler: true}]
-} as const satisfies ShaderPass<ChromaticAberrationProps>;
+  defaultUniforms: {amount: 2}
+} as const satisfies ShaderModule<ChromaticAberrationProps>;
 
 /** Applies a full-image radial color fringe while preserving the center sample's green and alpha. */
 export const chromaticAberrationEffect = {
