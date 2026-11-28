@@ -18,6 +18,7 @@ import {
   magnify,
   noise,
   sepia,
+  smaaEffect,
   swirl,
   tiltShift,
   toneMapping,
@@ -70,11 +71,17 @@ export const EFFECT_SHADER_PASSES: Record<string, ShaderModule> = {
   swirl,
   denoise,
   fxaa,
+  smaa: smaaEffect.passes[0].module,
   noise,
   vignette
 };
 
 export const EFFECT_DETAILS: Record<string, EffectDetails> = {
+  smaa: {
+    label: 'SMAA',
+    description: 'Smooths jagged edges using a single frame.',
+    category: 'Finish & Detail'
+  },
   brightnessContrast: {
     label: 'Brightness + Contrast',
     description: 'Shapes the image range before the final presentation.',

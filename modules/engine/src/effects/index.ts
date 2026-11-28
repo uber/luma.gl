@@ -286,3 +286,5 @@ export {
   chromaticAberrationEffect,
   type ChromaticAberrationProps
 } from './passes/postprocessing/image-adjust-filters/chromatic-aberration';
+
+export {smaaEffect, type SMAAProps} from './passes/postprocessing/smaa';

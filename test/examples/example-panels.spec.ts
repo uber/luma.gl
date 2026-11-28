@@ -665,6 +665,7 @@ describe('postprocessing effect settings', () => {
     expect(getInitialPostprocessingPassNames('brightnessContrast')).toEqual(['brightnessContrast']);
     expect(getInitialPostprocessingPassNames('gaussianBlur')).toEqual(['gaussianBlur']);
     expect(getInitialPostprocessingPassNames('magnify')).toEqual(['magnify']);
+    expect(getInitialPostprocessingPassNames('smaa')).toEqual(['smaa']);
   });
 
   test('preserves the gallery preset when no valid documentation effect is requested', () => {

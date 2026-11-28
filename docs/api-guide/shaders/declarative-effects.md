@@ -1,3 +1,6 @@
+import {PostprocessingExample} from '@site/src/examples';
+import {ClientOnlyLiveExample} from '@site/src/components/docs/client-only-live-example';
+
 # Declarative fullscreen effects
 
 An effect definition is a typed object you can export from a module and reuse with
@@ -82,7 +85,34 @@ sharpening, and finally output dithering.
   function when targeting encoded RGB. Use a non-sRGB destination for
   already encoded colors. The pass quantizes RGB and leaves alpha intact.
 
+## Smooth jagged edges with SMAA
+
+Subpixel Morphological Antialiasing (SMAA) detects jagged edges in a rendered
+image, measures their shapes, and blends neighboring pixels to smooth the
+stair steps. SMAA 1× works on a single frame without motion vectors or
+history. It is useful for map lines, labels, and thin geometry.
+
+`smaaEffect` runs three passes on WebGPU and WebGL. This implementation uses
+the reference Medium preset's orthogonal path. Use it in place of FXAA at
+output resolution, after tone mapping and before output dithering.
+
+<ClientOnlyLiveExample activationLabel="Run the SMAA example" height={460}>
+  <PostprocessingExample effect="smaa" embedded showStats={false} />
+</ClientOnlyLiveExample>
+
+Add `{effect: smaaEffect, options: {threshold: 0.1}}` to the effect chain.
+Supply the [reference lookup tables](https://github.com/iryoku/smaa/tree/master/Textures)
+as bindings named `smaaAreaTexture` (160 × 560, `rg8unorm`) and
+`smaaSearchTexture` (64 × 16, `r8unorm`). Upload the raw table bytes in their
+original row order and use linear clamp-to-edge sampling for both. The
+[example loader](https://github.com/visgl/luma.gl/blob/master/examples/showcase/postprocessing/smaa-lookups.ts)
+shows the upload.
+
 ## Apply glfx image filters
+
+<ClientOnlyLiveExample activationLabel="Run the sepia example" height={460}>
+  <PostprocessingExample effect="sepia" embedded showStats={false} />
+</ClientOnlyLiveExample>
 
 Import `sepiaEffect`, `vignetteEffect`, or another glfx definition from
 `@luma.gl/engine/effects` and add it to the stack. Use uniforms keyed by the

@@ -265,3 +265,10 @@ an implementation of the upstream RCAS coefficients. This is architectural credi
 not a claim of feature or image-quality parity.
 
 Upstream terms: [AMD MIT license](https://github.com/GPUOpen-Effects/FidelityFX-FSR2/blob/master/LICENSE.txt).
+
+### Subpixel Morphological Antialiasing
+
+Jorge Jimenez, Jose I. Echevarria, Belen Masia, Fernando Navarro, and Diego Gutierrez.
+The SMAA shader adapts the orthogonal 1× Medium path from [SMAA.hlsl](https://github.com/iryoku/smaa/blob/master/SMAA.hlsl).
+The postprocessing example's raw lookup textures are the upstream AreaTex and SearchTex byte arrays.
+See [upstream terms](./licenses/smaa.txt).
