@@ -16,7 +16,7 @@ import {GPUVector} from '@luma.gl/graph/gpu-data';
 import {RenderKernel} from '../execution/compute/render-kernel';
 import type {GPUFullscreenDrawOperation} from './gpu-fullscreen-draw-operation';
 import type {GPUExpressionProgram} from './gpu-expression-plan';
-import type {GPUOperationLoweringContext} from './gpu-graph-lowering';
+import type {GPUGraphOperationLoweringContext} from './gpu-graph-lowering';
 import {getGPUScalarWGSLType} from './gpu-scalar';
 import {getTextureBindingInfo, type GPUGraphTextureBinding} from './gpu-texture-plan';
 
@@ -148,7 +148,7 @@ export class GPUShaderPassKernel {
   }
 
   /** Full graph lowers to ordinary resource-tracked copy and render nodes. */
-  lower<Parameters>(context: GPUOperationLoweringContext<Parameters>): void {
+  lower<Parameters>(context: GPUGraphOperationLoweringContext<Parameters>): void {
     const operation = this.operation;
     const inputs = Object.fromEntries(
       Object.entries(operation.inputs).map(([name, value]) => [

@@ -8,9 +8,9 @@ import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {
   GPUGraph,
   GPUExpressionOperation,
-  type GPUOperationLowering,
+  type GPUGraphOperationLowering,
   type GPUGraphOperation,
-  type GPUOperationContract,
+  type GPUGraphOperationContract,
   type GPUGraphVector,
   type GPUGraphScalar
 } from '@luma.gl/graph';
@@ -26,7 +26,7 @@ import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 class CustomCopy implements GPUGraphOperation {
   readonly id = 'custom-copy';
   readonly type = 'custom-copy';
-  readonly contract: GPUOperationContract;
+  readonly contract: GPUGraphOperationContract;
   constructor(
     readonly input: GPUGraphVector<'uint32x2'>,
     readonly output: GPUGraphVector<'uint32x2'>
@@ -42,7 +42,7 @@ class CustomCopy implements GPUGraphOperation {
 class CustomScalar implements GPUGraphOperation {
   readonly id = 'custom-scalar';
   readonly type = 'custom-scalar';
-  readonly contract: GPUOperationContract;
+  readonly contract: GPUGraphOperationContract;
   constructor(
     readonly input: GPUGraphScalar<'float32'>,
     readonly output: GPUGraphScalar<'float32'>
@@ -185,7 +185,7 @@ test('custom contracts allocate typed outputs and feed expressions alongside bui
       expression: 'select(equalAll(copied, input), computed, 0)'
     })
   ]);
-  const copyLowering: GPUOperationLowering<void, CustomCopy> = {
+  const copyLowering: GPUGraphOperationLowering<void, CustomCopy> = {
     type: 'custom-copy',
     lower: (operation, context) => {
       const source = context.resolveVector(operation.input.id);
@@ -213,7 +213,7 @@ test('custom contracts allocate typed outputs and feed expressions alongside bui
       });
     }
   };
-  const scalarLowering: GPUOperationLowering<void, CustomScalar> = {
+  const scalarLowering: GPUGraphOperationLowering<void, CustomScalar> = {
     type: 'custom-scalar',
     lower: (operation, context) =>
       context.lower(

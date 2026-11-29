@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUOperationContract} from './gpu-operation-contract';
+import type {GPUGraphOperationContract} from './gpu-operation-contract';
 import type {GPUGraphOperation, GPUOperationMetadata} from './gpu-operation';
 import type {GPUGraphScalar, GPUGraphVector} from './gpu-graph-value';
 
 /** Semantic broadcast multiply-add: output = scale * input + addend. */
 export class GPUGraphVectorMADD implements GPUGraphOperation {
-  get contract(): GPUOperationContract {
+  get contract(): GPUGraphOperationContract {
     const {input, scale, addend, output} = this.props;
     return {
       values: [
@@ -47,7 +47,7 @@ export class GPUGraphVectorMADD implements GPUGraphOperation {
 
 /** Semantic float32 dot product writing one scalar. */
 export class GPUGraphDotProduct implements GPUGraphOperation {
-  get contract(): GPUOperationContract {
+  get contract(): GPUGraphOperationContract {
     return {
       values: [
         {value: this.props.left, access: 'read'},

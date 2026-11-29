@@ -6,7 +6,7 @@ import {assert} from '@luma.gl/core';
 import {getGPUVectorFormatInfo} from '@luma.gl/graph/gpu-data';
 import {valueDescriptors, type GPUGraphVectorFormat} from './gpu-graph-value';
 import type {GPUGraphOperation} from './gpu-operation';
-import type {GPUOperationContract} from './gpu-operation-contract';
+import type {GPUGraphOperationContract} from './gpu-operation-contract';
 
 export type GPUUploadOperationProps = {
   id?: string;
@@ -56,7 +56,7 @@ export class GPUUploadOperation implements GPUGraphOperation {
     return this.chunks.map(chunk => chunk.slice());
   }
 
-  get contract(): GPUOperationContract {
+  get contract(): GPUGraphOperationContract {
     const shape = {
       length: this.chunkLengths.reduce((sum, length) => sum + length, 0),
       chunkLengths: this.chunkLengths
@@ -89,7 +89,7 @@ export class GPUCopyOperation implements GPUGraphOperation {
     assert((props.output === undefined) !== (props.target === undefined));
     assert(this.input !== this.output);
   }
-  get contract(): GPUOperationContract {
+  get contract(): GPUGraphOperationContract {
     return {
       outputs: ({getValue}) => {
         const input = getValue(this.input);

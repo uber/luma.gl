@@ -5,7 +5,7 @@
 import {expect, test, vi} from 'vitest';
 import {Buffer} from '@luma.gl/core';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, GPUGraphCompiler, type GPUOperationLowering} from '@luma.gl/graph';
+import {GPUGraph, GPUGraphCompiler, type GPUGraphOperationLowering} from '@luma.gl/graph';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 
 function setup() {
@@ -29,7 +29,7 @@ function setup() {
   });
   const graph = new GPUGraph();
   graph.addInput('input', {type: 'vector', format: 'float32'});
-  const lowerings: GPUOperationLowering[] = [];
+  const lowerings: GPUGraphOperationLowering[] = [];
   for (const [source, destination] of [
     ['input', 'scratch'],
     ['scratch', 'result']

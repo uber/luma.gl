@@ -48,6 +48,10 @@ function sequence(first: GPUGraphCommandProducer, second: GPUGraphCommandProduce
 Use `composite(...)` for a named semantic operation that preserves children for
 inspection. Grouping execution nodes introduces no synchronization boundary.
 
+Shared types for operation authors use the `GPUGraphOperation` prefix. For example,
+`GPUGraphOperationContract` describes logical resource access, and a
+`GPUGraphOperationLowering` tells the compiler how to lower an operation.
+
 ## Core factory inventory
 
 Each factory returns the same concrete operation as its constructor. Use the root for

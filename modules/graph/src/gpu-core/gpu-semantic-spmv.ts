@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUOperationContract} from './gpu-operation-contract';
+import type {GPUGraphOperationContract} from './gpu-operation-contract';
 import type {GPUGraphOperation, GPUOperationMetadata} from './gpu-operation';
 import type {GPUGraphVector} from './gpu-graph-value';
 import type {GPUSpMVRowStatistics, GPUSpMVStrategyId} from './gpu-spmv-strategy';
@@ -41,7 +41,7 @@ export class GPUGraphCSRMatrix {
 
 /** Semantic `output = matrix * vector`. Strategy selection belongs to the backend compiler. */
 export class GPUGraphSpMV implements GPUGraphOperation {
-  get contract(): GPUOperationContract {
+  get contract(): GPUGraphOperationContract {
     const {matrix, vector, output} = this.props;
     return {
       values: [

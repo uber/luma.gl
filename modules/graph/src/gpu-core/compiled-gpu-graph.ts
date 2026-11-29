@@ -18,7 +18,7 @@ import {
   invocationTextureAllocations,
   validateWebGPUOperations
 } from './gpu-graph-compiler';
-import type {GPUOperationLowering} from './gpu-graph-lowering';
+import type {GPUGraphOperationLowering} from './gpu-graph-lowering';
 import {
   GPUGraphState,
   type GPUGraphStateBindings,
@@ -40,7 +40,7 @@ import {GPUCPUExecution} from './gpu-cpu-execution';
 /** Reusable WebGPU program. Returned output vectors belong to the caller. */
 export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = GPUGraphOutputs> {
   private readonly program: GPUExpressionProgram;
-  private readonly stageLowerings: readonly GPUOperationLowering[];
+  private readonly stageLowerings: readonly GPUGraphOperationLowering[];
   private readonly compiler: GPUGraphCompiler;
   private readonly kernels = new Map<GPUExpressionOperation, GPUExpressionKernel>();
   private readonly shaderPasses = new Map<GPUFullscreenDrawOperation, GPUShaderPassKernel>();
@@ -56,7 +56,7 @@ export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = GPUGraphOutputs>
     readonly device: Device,
     source: GPUGraph,
     options: GPUGraphCompileOptions = {},
-    lowerings?: readonly GPUOperationLowering[]
+    lowerings?: readonly GPUGraphOperationLowering[]
   ) {
     if (device.type !== 'webgpu') throw new Error('GPUGraph execution requires WebGPU');
     this.program = new GPUExpressionProgram(source, options);

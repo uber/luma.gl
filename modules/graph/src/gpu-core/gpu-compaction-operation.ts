@@ -5,7 +5,7 @@
 import {assert} from '@luma.gl/core';
 import {valueDescriptors} from './gpu-graph-value';
 import type {GPUGraphOperation} from './gpu-operation';
-import type {GPUOperationContract} from './gpu-operation-contract';
+import type {GPUGraphOperationContract} from './gpu-operation-contract';
 
 export type GPUCompactionOperationProps = {
   id?: string;
@@ -26,7 +26,7 @@ export class GPUCompactionOperation implements GPUGraphOperation {
     this.id = props.id ?? `${props.output}-compaction`;
     this.props = Object.freeze({...props});
   }
-  get contract(): GPUOperationContract {
+  get contract(): GPUGraphOperationContract {
     const {input, flags, output, count} = this.props;
     return {
       outputs: ({getValue}) => {

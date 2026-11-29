@@ -195,7 +195,7 @@ borrowed resources survive. Its promise does not imply GPU completion.
 A custom operation can publish result declarations through its contract:
 
 ```typescript
-const copyContract: GPUOperationContract = {
+const copyContract: GPUGraphOperationContract = {
   outputs: {copied: {type: 'vector', format: 'uint32x2'}},
   values: [
     {value: 'input', access: 'read'},
@@ -208,7 +208,7 @@ const copyContract: GPUOperationContract = {
 types, `outputs` can be a pure function of logical input declarations:
 
 ```typescript
-const copyContract: GPUOperationContract = {
+const copyContract: GPUGraphOperationContract = {
   outputs: ({getValue}) => ({copied: getValue('input')}),
   values: [
     {value: 'input', access: 'read'},
@@ -217,7 +217,7 @@ const copyContract: GPUOperationContract = {
 };
 ```
 
-Import `GPUOperationContract` as a type from `@luma.gl/graph`. Output inference receives no
+Import `GPUGraphOperationContract` as a type from `@luma.gl/graph`. Output inference receives no
 GPU data or device and must not allocate resources or have side effects. It may run more than
 once during compilation. The operation's lowering uses the resolved names through
 `context.resolveVector()` or `context.resolveScalar()` as before.

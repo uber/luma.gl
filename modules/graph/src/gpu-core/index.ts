@@ -632,11 +632,11 @@ export type {
   GPUGraphLoweredNode,
   GPUGraphLoweringReport
 } from './gpu-graph-compiler';
-export type {GPUOperationLowering} from './gpu-graph-lowering';
+export type {GPUGraphOperationLowering} from './gpu-graph-lowering';
 export type {
-  GPUOperationLowerer,
-  GPUOperationLoweringContext,
-  GPUOperationLoweringDecision,
+  GPUGraphOperationLowerer,
+  GPUGraphOperationLoweringContext,
+  GPUGraphOperationLoweringDecision,
   GPUGraphBackendCapabilities
 } from './gpu-graph-lowering';
 export {inspectGPUGraphCompilation} from './gpu-graph-inspector';
@@ -695,10 +695,10 @@ export type {
 } from './gpu-expression-plan';
 
 export type {
-  GPUOperationContract,
-  GPUOperationValueReference,
-  GPUOperationValueUse,
-  GPUOperationVectorShape
+  GPUGraphOperationContract,
+  GPUGraphOperationValueReference,
+  GPUGraphOperationValueUse,
+  GPUGraphOperationVectorShape
 } from './gpu-operation-contract';
 
 export type {
@@ -709,8 +709,8 @@ export type {
 } from './gpu-graph-value';
 export type {GPUGraphExecutionBindings} from './gpu-expression-plan';
 export type {
-  GPUOperationOutputDeclarations,
-  GPUOperationContractContext
+  GPUGraphOperationOutputDeclarations,
+  GPUGraphOperationContractContext
 } from './gpu-operation-contract';
 
 export {gpuUpload, GPUUploadOperation, gpuCopy, GPUCopyOperation} from './gpu-transfer-operation';

@@ -13,9 +13,9 @@ import {
   type GPUGraph,
   type GPUGraphTextureDescriptor,
   type GPUGraphOperation,
-  type GPUOperationContract,
-  type GPUOperationLowering,
-  type GPUOperationLoweringContext,
+  type GPUGraphOperationContract,
+  type GPUGraphOperationLowering,
+  type GPUGraphOperationLoweringContext,
   type GraphBufferHandle,
   type GraphDataView,
   type GraphTextureView
@@ -115,7 +115,7 @@ export class GPUEffectOperation<Options extends readonly unknown[] = readonly un
   }
 
   /** The named values consumed and produced by this operation. */
-  get contract(): GPUOperationContract {
+  get contract(): GPUGraphOperationContract {
     return {
       values: [
         ...Array.from(
@@ -133,7 +133,7 @@ export class GPUEffectOperation<Options extends readonly unknown[] = readonly un
         {value: this.props.output, access: 'write', textureUsage: 'render-attachment'}
       ],
       outputs: {[this.props.output]: this.outputDescriptor}
-    } satisfies GPUOperationContract;
+    } satisfies GPUGraphOperationContract;
   }
 }
 
@@ -151,13 +151,13 @@ export function appendEffects<Options extends readonly unknown[]>(
 export const effectOperationLowering = {
   type: 'effects',
   lower: lowerEffectOperation
-} satisfies GPUOperationLowering<void, GPUEffectOperation>;
+} satisfies GPUGraphOperationLowering<void, GPUEffectOperation>;
 
 type Target = {view: GraphTextureView; sampler?: EffectResource['sampler']};
 
 function lowerEffectOperation(
   operation: GPUEffectOperation,
-  context: GPUOperationLoweringContext
+  context: GPUGraphOperationLoweringContext
 ): void {
   const {graph} = context;
   const {props} = operation;

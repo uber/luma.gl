@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {GPUGraphOperation} from './gpu-operation';
-import type {GPUOperationContract} from './gpu-operation-contract';
+import type {GPUGraphOperationContract} from './gpu-operation-contract';
 import type {GPUGraphVectorDescriptor, GPUGraphVectorFormat} from './gpu-graph-value';
 
 /** Packed numeric rows supported by portable graph operations. */
@@ -53,7 +53,7 @@ export class GPUCPUOperation implements GPUGraphOperation {
     this.execute = props.execute;
   }
 
-  get contract(): GPUOperationContract {
+  get contract(): GPUGraphOperationContract {
     return {
       outputs: this.outputs,
       values: [

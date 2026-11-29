@@ -16,7 +16,7 @@ import {
   type GPUGraphVectorFormat
 } from './gpu-graph-value';
 import type {GPUGraphTextureBinding, GPUGraphOutputs} from './gpu-texture-plan';
-import type {GPUOperationLowering} from './gpu-graph-lowering';
+import type {GPUGraphOperationLowering} from './gpu-graph-lowering';
 
 /** Expected logical kind and storage format of each selected output. */
 export type GPUGraphResultSelection = Readonly<
@@ -83,7 +83,7 @@ export type GPUGraphCompileOptions<
   Locations extends Readonly<Record<string, Location>> = Readonly<Record<string, Location>>
 > = {
   [compiledOperationContracts]?: GPUOperationContracts;
-  lowerings?: readonly GPUOperationLowering[];
+  lowerings?: readonly GPUGraphOperationLowering[];
   outputs?: Selection;
   outputLocations?: Locations & {
     [Name in keyof Locations]: Selection extends GPUGraphResultSelection

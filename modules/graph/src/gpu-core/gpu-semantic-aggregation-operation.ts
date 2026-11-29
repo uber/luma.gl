@@ -5,7 +5,7 @@
 import {assert} from '@luma.gl/core';
 import {valueDescriptors, type GPUGraphVector} from './gpu-graph-value';
 import type {GPUGraphOperation} from './gpu-operation';
-import {getGPUOperationValueName, type GPUOperationContract} from './gpu-operation-contract';
+import {getGPUOperationValueName, type GPUGraphOperationContract} from './gpu-operation-contract';
 import type {GPUGroupAggregationOperation} from './gpu-group-aggregation';
 import type {GPUReductionOperation} from './gpu-reduction';
 
@@ -60,7 +60,7 @@ export class GPUGraphGroupAggregation implements GPUGraphOperation {
   }
 
   /** Logical dependencies and optional inferred output shape. */
-  get contract(): GPUOperationContract {
+  get contract(): GPUGraphOperationContract {
     const {keys, mask, output, groupCount} = this.props;
     const values = this.props.operation === 'count' ? undefined : this.props.values;
     return {
@@ -122,7 +122,7 @@ export class GPUGraphReduction implements GPUGraphOperation {
   }
 
   /** Infer a packed one-row result, or two rows for extent. */
-  get contract(): GPUOperationContract {
+  get contract(): GPUGraphOperationContract {
     const {input, mask, output, operation} = this.props;
     return {
       outputs: ({getValue}) => {

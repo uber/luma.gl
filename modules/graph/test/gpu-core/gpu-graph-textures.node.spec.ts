@@ -8,7 +8,7 @@ import {
   GPUGraphCompiler,
   GPUGraphTexture,
   GPUConditionalOperation,
-  type GPUOperationLowering,
+  type GPUGraphOperationLowering,
   type GraphTextureView
 } from '@luma.gl/graph/gpu-core';
 import {NullDevice} from '@luma.gl/core/test-utils';
@@ -46,7 +46,7 @@ test('program textures preserve full graph descriptors and concrete format typin
     baseArrayLayer: 2,
     arrayLayerCount: 1
   });
-  const lowerings: GPUOperationLowering[] = [];
+  const lowerings: GPUGraphOperationLowering[] = [];
   let resolved: GraphTextureView<'rgba16float'> | undefined;
   lowerings.push({
     type: 'inspect',
@@ -80,7 +80,7 @@ test('program texture imports can be bound at encoding and remain borrowed', () 
     usage: Texture.COPY_SRC,
     external: true
   });
-  const lowerings: GPUOperationLowering[] = [];
+  const lowerings: GPUGraphOperationLowering[] = [];
   let seen: Texture | undefined;
   lowerings.push({
     type: 'read',
@@ -133,7 +133,7 @@ test('program texture views reject foreign identity and invalid subresources', (
   const foreign = new GPUGraphTexture({...texture});
   expect(() => program.compiler.textureView(foreign)).toThrow(/Undeclared/);
   expect(() => program.compiler.scalar('image', 'float32')).toThrow(/already exists/);
-  const lowerings: GPUOperationLowering[] = [];
+  const lowerings: GPUGraphOperationLowering[] = [];
   lowerings.push({
     type: 'foreign',
     lower: (_operation, context) => {
@@ -158,7 +158,7 @@ test('program texture views reject foreign identity and invalid subresources', (
 
 test('render and copy lowering preserves operation attribution and rejects GPU predicates', () => {
   const device = createDevice();
-  const lowerings: GPUOperationLowering[] = [];
+  const lowerings: GPUGraphOperationLowering[] = [];
   lowerings.push({
     type: 'render',
     lower: (_operation, context) => {
@@ -204,7 +204,7 @@ test('array layers do not increase the valid mip count', () => {
 
 test('delegating lowerers decorate copy dependencies exactly once', () => {
   const device = createDevice();
-  const lowerings: GPUOperationLowering[] = [];
+  const lowerings: GPUGraphOperationLowering[] = [];
   lowerings.push({
     type: 'delegate',
     lower: (_operation, context) => {

@@ -4,13 +4,13 @@
 
 import {encodeTextureCopy} from './gpu-texture-copy';
 import {assert, Buffer} from '@luma.gl/core';
-import type {GPUOperationLoweringContext} from './gpu-graph-lowering';
+import type {GPUGraphOperationLoweringContext} from './gpu-graph-lowering';
 import {GPUUploadOperation, GPUCopyOperation} from './gpu-transfer-operation';
 
 /** WebGPU transfers participate in command ordering and caller-owned encoding. @internal */
 export function lowerGPUUpload<Parameters>(
   operation: GPUUploadOperation,
-  context: GPUOperationLoweringContext<Parameters>
+  context: GPUGraphOperationLoweringContext<Parameters>
 ): void {
   const output = context.resolveVector(operation.output);
   const chunks = operation.getData();
@@ -45,7 +45,7 @@ export function lowerGPUUpload<Parameters>(
 /** @internal */
 export function lowerGPUCopy<Parameters>(
   operation: GPUCopyOperation,
-  context: GPUOperationLoweringContext<Parameters>
+  context: GPUGraphOperationLoweringContext<Parameters>
 ): void {
   const input = context.resolveVector(operation.input);
   const output = context.resolveVector(operation.output);
@@ -84,7 +84,7 @@ export function lowerGPUCopy<Parameters>(
 /** Texture copies use the same operation and preserve selected mip/layer ranges. @internal */
 export function lowerGPUTextureCopy<Parameters>(
   operation: GPUCopyOperation,
-  context: GPUOperationLoweringContext<Parameters>
+  context: GPUGraphOperationLoweringContext<Parameters>
 ): void {
   const input = context.resolveTextureView(operation.input);
   const output = context.resolveTextureView(operation.output);

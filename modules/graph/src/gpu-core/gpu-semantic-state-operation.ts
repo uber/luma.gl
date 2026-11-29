@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUOperationContract} from './gpu-operation-contract';
+import type {GPUGraphOperationContract} from './gpu-operation-contract';
 import type {GPUGraphOperation} from './gpu-operation';
 import type {GPUGraphScalar, GPUGraphScalarFormat} from './gpu-graph-value';
 
@@ -10,7 +10,7 @@ import type {GPUGraphScalar, GPUGraphScalarFormat} from './gpu-graph-value';
 export class GPUGraphScalarLiteral<T extends GPUGraphScalarFormat = GPUGraphScalarFormat>
   implements GPUGraphOperation
 {
-  get contract(): GPUOperationContract {
+  get contract(): GPUGraphOperationContract {
     return {values: [{value: this.props.output, access: 'write'}]};
   }
   readonly type = 'scalar-literal';

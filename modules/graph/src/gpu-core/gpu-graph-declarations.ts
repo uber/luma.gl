@@ -14,7 +14,7 @@ import {GPUCompositeOperation, isGPUGraphOperation, type GPUGraphStep} from './g
 import {
   getGPUOperationValueName,
   validateGPUOperationContract,
-  type GPUOperationContract
+  type GPUGraphOperationContract
 } from './gpu-operation-contract';
 
 /** Carries a parent compilation's contracts into execution stages. @internal */
@@ -22,9 +22,9 @@ export const compiledOperationContracts = Symbol();
 
 /** Contracts belong to one compilation, including its later binding-dependent lowering. @internal */
 export class GPUOperationContracts {
-  private readonly contracts = new Map<GPUGraphStep, GPUOperationContract | undefined>();
+  private readonly contracts = new Map<GPUGraphStep, GPUGraphOperationContract | undefined>();
 
-  get(operation: GPUGraphStep): GPUOperationContract | undefined {
+  get(operation: GPUGraphStep): GPUGraphOperationContract | undefined {
     if (!this.contracts.has(operation))
       this.contracts.set(
         operation,

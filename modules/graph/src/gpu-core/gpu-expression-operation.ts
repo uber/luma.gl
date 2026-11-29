@@ -5,7 +5,7 @@
 import {parse, type Expression} from '@math.gl/sql/expressions';
 import {getGPUVectorFormatInfo} from '@luma.gl/graph/gpu-data';
 import {valueDescriptors, type GPUGraphVectorFormat} from './gpu-graph-value';
-import type {GPUOperationContract} from './gpu-operation-contract';
+import type {GPUGraphOperationContract} from './gpu-operation-contract';
 import type {GPUGraphOperation} from './gpu-operation';
 
 /** Parsed math.gl syntax tree. Only the documented numeric GPU subset is accepted. */
@@ -23,7 +23,7 @@ export const parsedExpression = Symbol();
 
 /** A named, backend-independent numeric expression. Parsing and validation happen at compilation. */
 export class GPUExpressionOperation implements GPUGraphOperation {
-  get contract(): GPUOperationContract & {[parsedExpression]?: GPUExpression} {
+  get contract(): GPUGraphOperationContract & {[parsedExpression]?: GPUExpression} {
     const expression = parseGPUExpression(this.expression);
     const references = getGPUExpressionReferences(expression);
     return {

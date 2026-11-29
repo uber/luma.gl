@@ -8,9 +8,9 @@ import {
   GPUGraph,
   GPUExpressionOperation,
   GPUGraphCompiler,
-  type GPUOperationLowering,
+  type GPUGraphOperationLowering,
   type GPUGraphOperation,
-  type GPUOperationContract
+  type GPUGraphOperationContract
 } from '@luma.gl/graph';
 import {
   GPUGraphDotProduct,
@@ -23,7 +23,7 @@ import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPUExpressionProgram} from '../../src/gpu-core/gpu-expression-plan';
 import {validateGPUOperationContract} from '../../src/gpu-core/gpu-operation-contract';
 
-function makeOperation(contract: GPUOperationContract): GPUGraphOperation {
+function makeOperation(contract: GPUGraphOperationContract): GPUGraphOperation {
   return {id: 'custom', type: 'custom', contract};
 }
 
@@ -64,7 +64,7 @@ test('lowering snapshots retain prototype methods and their receiver', () => {
   const device = new NullDevice({});
   Object.defineProperty(device, 'type', {value: 'webgpu'});
   const lower = vi.fn();
-  class CustomLowering implements GPUOperationLowering {
+  class CustomLowering implements GPUGraphOperationLowering {
     readonly type = 'custom';
     readonly value = 7;
     lower() {
@@ -137,7 +137,7 @@ test('contracts resolve named and typed references and reject invalid shapes', (
     {values: [{value: output, access: 'write', shape: {like: input}}]},
     {values: [{value: output, access: 'write', shape: {length: -1}}]},
     {values: [{value: output, access: 'write', shape: {length: 3, chunkLengths: [1, 1]}}]}
-  ] satisfies GPUOperationContract[]) {
+  ] satisfies GPUGraphOperationContract[]) {
     expect(() => validateGPUOperationContract(graph, contract)).toThrow();
   }
   const other = new GPUGraph().compiler.vector('input', 'float32');
@@ -255,7 +255,7 @@ test('existing algorithms describe their dependencies and output topology', () =
 test('lowering inputs augment core implementations and are snapshotted without mutation', () => {
   const device = new NullDevice({});
   const custom = {type: 'custom', lower: () => {}};
-  const lowerings: GPUOperationLowering[] = [custom];
+  const lowerings: GPUGraphOperationLowering[] = [custom];
   try {
     const compiler = new GPUGraphCompiler(device, lowerings);
     expect(compiler.lowerings.map(lowering => lowering.type)).toContain('custom');

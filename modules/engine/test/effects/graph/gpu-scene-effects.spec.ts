@@ -13,7 +13,7 @@ import {
   sepiaEffect
 } from '@luma.gl/engine/effects';
 import {GPUGraph} from '@luma.gl/graph';
-import type {GPUGraphOperation, GPUOperationLowering} from '@luma.gl/graph/gpu-core';
+import type {GPUGraphOperation, GPUGraphOperationLowering} from '@luma.gl/graph/gpu-core';
 
 /** Small MRT scene whose color, encoded view normal and depth remain graph values. */
 const sceneSource = /* wgsl */ `
@@ -86,7 +86,7 @@ const sceneLowering = {
       }
     });
   }
-} satisfies GPUOperationLowering;
+} satisfies GPUGraphOperationLowering;
 
 it('composes scene capture, SSAO and bloom into a caller-owned destination', async context => {
   const device = await getWebGPUTestDevice();

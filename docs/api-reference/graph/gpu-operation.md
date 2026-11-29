@@ -14,11 +14,11 @@ operations already provide these contracts and their backend lowerings.
 ## Contract types
 
 ```typescript
-import {GPUGraph, type GPUGraphOperation, type GPUOperationContract, type GPUOperationLowering} from '@luma.gl/graph';
+import {GPUGraph, type GPUGraphOperation, type GPUGraphOperationContract, type GPUGraphOperationLowering} from '@luma.gl/graph';
 
 class CopyRows implements GPUGraphOperation {
   readonly type = 'copy-rows';
-  readonly contract: GPUOperationContract;
+  readonly contract: GPUGraphOperationContract;
 
   constructor(
     readonly id: string,
@@ -92,7 +92,7 @@ implicit state initialization or permit self-referential expression outputs.
 Extensions add to the built-in lowerings:
 
 ```typescript
-const copyRowsLowering: GPUOperationLowering<void, CopyRows> = {
+const copyRowsLowering: GPUGraphOperationLowering<void, CopyRows> = {
   type: 'copy-rows',
   lower: (operation, context) => {
     const source = context.resolveVector(operation.input);

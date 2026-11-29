@@ -61,8 +61,8 @@ import {
   type GPUOperationPredicate
 } from './gpu-control-flow-operation';
 import {
-  type GPUOperationLowering,
-  type GPUOperationLoweringDecision,
+  type GPUGraphOperationLowering,
+  type GPUGraphOperationLoweringDecision,
   type GPUGraphBackendCapabilities
 } from './gpu-graph-lowering';
 import {
@@ -130,7 +130,7 @@ export type GPUGraphLoweredNode = {
 export type GPUGraphLoweringReport = {
   operations: readonly GPUOperationTree[];
   nodes: readonly GPUGraphLoweredNode[];
-  decisions: readonly GPUOperationLoweringDecision[];
+  decisions: readonly GPUGraphOperationLoweringDecision[];
 };
 export type GPUGraphCompilation<Parameters = void> = {
   program: GPUGraph;
@@ -145,7 +145,7 @@ type LoweringState = {
   contracts: GPUOperationContracts;
   path: string[];
   nodes: GPUGraphLoweredNode[];
-  decisions: GPUOperationLoweringDecision[];
+  decisions: GPUGraphOperationLoweringDecision[];
   predicates: GPUOperationPredicate[];
   scalars: Map<string, GPUScalar>;
   vectors: Map<string, GraphVectorView>;
@@ -160,10 +160,10 @@ type LoweringState = {
 export class GPUGraphCompiler<Parameters = void> {
   readonly device: Device;
   readonly capabilities: GPUGraphBackendCapabilities;
-  readonly lowerings: readonly GPUOperationLowering<Parameters>[];
+  readonly lowerings: readonly GPUGraphOperationLowering<Parameters>[];
   private compactionIndex = 0;
   private aggregationIndex = 0;
-  constructor(device: Device, lowerings: readonly GPUOperationLowering<Parameters>[] = []) {
+  constructor(device: Device, lowerings: readonly GPUGraphOperationLowering<Parameters>[] = []) {
     this.device = device;
     this.capabilities = Object.freeze({
       backend: 'webgpu',
@@ -396,7 +396,7 @@ export class GPUGraphCompiler<Parameters = void> {
       })
     });
   }
-  protected createCoreLowerings(): GPUOperationLowering<Parameters>[] {
+  protected createCoreLowerings(): GPUGraphOperationLowering<Parameters>[] {
     return [
       {type: 'vector-upload', lower: lowerGPUUpload},
       {type: 'vector-copy', lower: lowerGPUCopy},

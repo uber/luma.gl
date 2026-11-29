@@ -12,8 +12,8 @@ import type {
 import type {GPUGraphVectorFormat} from './gpu-graph-value';
 import type {GPUScalar} from './gpu-scalar';
 import type {GPUGraphOperation} from './gpu-operation';
-import type {GPUOperationContract} from './gpu-operation-contract';
-import type {GPUOperationLoweringContext} from './gpu-graph-lowering';
+import type {GPUGraphOperationContract} from './gpu-operation-contract';
+import type {GPUGraphOperationLoweringContext} from './gpu-graph-lowering';
 import type {GPUGraphNode} from './gpu-command-node';
 
 export type GPUCommandOperationContext<Parameters = void> = {
@@ -28,7 +28,7 @@ export type GPUCommandOperationProps<Parameters = void> = {
   id: string;
   /** Port names map to logical graph value names declared by the contract. */
   ports: Readonly<Record<string, string>>;
-  contract: GPUOperationContract;
+  contract: GPUGraphOperationContract;
   /** Called for each lowering with this execution's resolved resources. */
   createNodes(context: GPUCommandOperationContext<Parameters>): GPUGraphNode<Parameters>;
 };
@@ -38,7 +38,7 @@ export class GPUCommandOperation<Parameters = void> implements GPUGraphOperation
   readonly type = 'command-operation';
   readonly id: string;
   readonly ports: Readonly<Record<string, string>>;
-  readonly contract: GPUOperationContract;
+  readonly contract: GPUGraphOperationContract;
   readonly createNodes: GPUCommandOperationProps<Parameters>['createNodes'];
 
   constructor(props: GPUCommandOperationProps<Parameters>) {
@@ -54,7 +54,7 @@ export class GPUCommandOperation<Parameters = void> implements GPUGraphOperation
   }
 
   /** @internal Called by the compiler with logical names resolved through this operation's ports. */
-  lower(context: GPUOperationLoweringContext<Parameters>): void {
+  lower(context: GPUGraphOperationLoweringContext<Parameters>): void {
     const getValue = (port: string): string => {
       // Prototype names are valid only when explicitly declared as ports.
       assert(Object.hasOwn(this.ports, port));

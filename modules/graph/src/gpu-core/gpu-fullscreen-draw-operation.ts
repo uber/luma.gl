@@ -5,7 +5,7 @@
 import {assert, type SamplerProps, type TextureFormatColor} from '@luma.gl/core';
 import {valueDescriptors, type GPUGraphTextureDescriptor} from './gpu-graph-value';
 import type {GPUGraphOperation} from './gpu-operation';
-import type {GPUOperationContract} from './gpu-operation-contract';
+import type {GPUGraphOperationContract} from './gpu-operation-contract';
 
 export type GPUFullscreenDrawOperationProps = {
   id?: string;
@@ -74,7 +74,7 @@ export class GPUFullscreenDrawOperation implements GPUGraphOperation {
       assert((sampler.type ?? 'color-sampler') === 'color-sampler');
   }
 
-  get contract(): GPUOperationContract {
+  get contract(): GPUGraphOperationContract {
     return {
       values: [
         ...Object.values(this.inputs).map(value => ({

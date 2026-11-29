@@ -10,7 +10,7 @@ import {
   GPUCopyOperation,
   GPUUploadOperation,
   GPUExpressionOperation,
-  type GPUOperationLowering
+  type GPUGraphOperationLowering
 } from '@luma.gl/graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
@@ -231,7 +231,7 @@ test('custom render lowering produces scaled textures with inferred attachment u
       }
     }
   });
-  const lowerings: GPUOperationLowering[] = [
+  const lowerings: GPUGraphOperationLowering[] = [
     {
       type: 'test-clear',
       lower: (_operation, context) => {

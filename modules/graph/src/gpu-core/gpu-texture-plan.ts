@@ -6,7 +6,7 @@ import type {CPUVector} from '../gpu-data/cpu-vector';
 import {assert, Texture, TextureView, type Device, type TextureViewProps} from '@luma.gl/core';
 import type {GPUVector} from '@luma.gl/graph/gpu-data';
 import type {GPUGraphTexture, GPUGraphTextureDescriptor} from './gpu-graph-value';
-import type {GPUOperationContract} from './gpu-operation-contract';
+import type {GPUGraphOperationContract} from './gpu-operation-contract';
 import {getGPUOperationValueName} from './gpu-operation-contract';
 import type {GraphTextureUsage, GraphTextureViewProps} from './gpu-command-graph';
 
@@ -110,7 +110,7 @@ export class GPUTextureInvocation {
   constructor(
     device: Device,
     declarations: readonly GPUGraphTexture[],
-    contracts: readonly GPUOperationContract[],
+    contracts: readonly GPUGraphOperationContract[],
     bindings: Readonly<Record<string, GPUVector | CPUVector | number | GPUGraphTextureBinding>>,
     targets: Readonly<Partial<Record<string, GPUGraphOutput>>>,
     lifetimes: ReadonlyMap<string, {first: number; last: number}>

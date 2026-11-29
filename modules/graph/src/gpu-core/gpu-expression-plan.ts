@@ -39,7 +39,7 @@ import {
 import {
   getGPUOperationValueName,
   validateGPUOperationContract,
-  type GPUOperationContract
+  type GPUGraphOperationContract
 } from './gpu-operation-contract';
 
 import {selectGraphOutputs, type GPUGraphCompileOptions} from './gpu-result-selection';
@@ -84,7 +84,7 @@ export type GPUExpressionVectorShape = {
 /** Snapshot of declarations and checked expressions; contains no bound resources. @internal */
 export class GPUExpressionProgram {
   readonly operationContracts: GPUOperationContracts;
-  private readonly contracts = new Map<GPUGraphStep, GPUOperationContract>();
+  private readonly contracts = new Map<GPUGraphStep, GPUGraphOperationContract>();
   private readonly textureLifetimes = new Map<string, {first: number; last: number}>();
   private readonly resultNames: ReadonlySet<string>;
   readonly expressions: readonly GPUExpressionPlan[];
@@ -643,7 +643,7 @@ function getPlanningContract(
   operation: GPUGraphStep,
   scalars: readonly GPUGraphScalar[],
   contracts: GPUOperationContracts
-): GPUOperationContract | undefined {
+): GPUGraphOperationContract | undefined {
   if (
     operation instanceof GPUCompositeOperation &&
     (operation.type === 'composite' ||
