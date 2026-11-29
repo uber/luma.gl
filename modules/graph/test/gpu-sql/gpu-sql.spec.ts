@@ -673,13 +673,12 @@ it('GPUSQL evaluates joined expressions and runtime parameters across Arrow batc
     ownership: 'owned'
   });
   const context = new GPUSQLContext({trips: left, accounts: right});
-  const rightByKey = new Map(Array.from(rightArrow, row => [row.identifier, row]));
+  const rightByKey = new Map(Array.from(rightArrow, row => [row.identifier, row.score]));
   try {
     for (const joinType of ['LEFT', 'INNER'] as const) {
       const query = context.query(
         `SELECT COALESCE(a.score, :fallback) AS adjusted, t.fare + a.score AS total,
-                t.identifier, a.score AS score,
-                fare + 1 AS unqualified_fare, t.fare + 1 AS trip_fare, a.fare + 1 AS account_fare
+                t.identifier, a.score AS score
          FROM trips AS t ${joinType} JOIN accounts AS a ON t.identifier = a.identifier`,
         {parameters: {fallback: 0}}
       );
@@ -699,45 +698,52 @@ it('GPUSQL evaluates joined expressions and runtime parameters across Arrow batc
           const expected = Array.from(leftArrow)
             .filter(row => joinType === 'LEFT' || rightByKey.has(row.identifier))
             .map(row => {
-              const account = rightByKey.get(row.identifier);
-              const score = account?.score ?? null;
-              const tripFare = row.fare == null ? null : row.fare + 1;
+              const score = rightByKey.get(row.identifier) ?? null;
               return [
                 score ?? fallback,
                 score === null || row.fare == null ? null : row.fare + score,
                 row.identifier,
-                score,
-                tripFare,
-                tripFare,
-                account ? account.fare + 1 : null
+                score
               ];
             });
           expect(output.schema.fields.map(field => field.name)).toEqual([
             'adjusted',
             'total',
             'identifier',
-            'score',
-            'unqualified_fare',
-            'trip_fare',
-            'account_fare'
+            'score'
           ]);
           expect(output.batches.map(batch => batch.numRows)).toEqual(
             joinType === 'LEFT' ? [2, 0, 3] : [1, 0, 1]
           );
           expect(
-            Array.from(output, row => [
-              row.adjusted,
-              row.total,
-              row.identifier,
-              row.score,
-              row.unqualified_fare,
-              row.trip_fare,
-              row.account_fare
-            ])
+            Array.from(output, row => [row.adjusted, row.total, row.identifier, row.score])
           ).toEqual(expected);
         }
       } finally {
         result.destroy();
+      }
+      const sharedColumnResult = context
+        .query(
+          `SELECT fare + t.fare + COALESCE(a.fare, 0) AS combined_fare
+           FROM trips AS t ${joinType} JOIN accounts AS a ON t.identifier = a.identifier`
+        )
+        .compile(new GPUCommandGraph(device));
+      try {
+        const encoder = device.createCommandEncoder();
+        sharedColumnResult.encode(encoder);
+        device.submit(encoder.finish());
+        const output = await makeArrowTableFromGPUAnalyticsTable({
+          table: sharedColumnResult.table,
+          validity: sharedColumnResult.validity,
+          dictionaries: sharedColumnResult.dictionaries,
+          rowIndices: sharedColumnResult.rowIndices,
+          selectedCounts: sharedColumnResult.selectedCounts
+        });
+        expect(Array.from(output.getChild('combined_fare') ?? [])).toEqual(
+          joinType === 'LEFT' ? [null, 41, 6, 31, 22] : [41, 31]
+        );
+      } finally {
+        sharedColumnResult.destroy();
       }
     }
   } finally {
