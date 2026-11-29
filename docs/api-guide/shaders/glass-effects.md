@@ -340,3 +340,19 @@ adopting a technique:
 For a complete application, see
 [Effects: Glass - Network Packet Spraying](/examples/showcase/packet-spraying), which combines glass switches,
 reflective network links, exact or approximate transparency, and interactive camera controls.
+
+### Replay the Packet Spraying glass sequence
+
+`encodeLayeredGlass` from `@luma.gl/engine/experimental-materials` packages the
+showcase's per-group sequence. Draw the opaque scene first. Supply the opaque
+color, a distinct refraction snapshot, a backface framebuffer, and layers
+ordered far to near. For each layer, the helper clears and draws the backfaces,
+copies the accumulated color into the snapshot, and calls your compositor.
+Bind the snapshot and backface textures to the glass material and return the
+composited texture from that callback.
+
+The caller owns texture allocation and submission. Use copy-compatible
+textures at the same extent and a copy-source usage on every composited output.
+Choose the transparency backend based on device support. Every surface within
+a layer sees the same refraction snapshot. Split geometry into ordered layers
+when a nearer group needs to refract an already composited farther group.

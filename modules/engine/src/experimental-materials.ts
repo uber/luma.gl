@@ -39,3 +39,5 @@ export type {
   ReflectiveMaterialProps,
   ReflectiveMaterialUniforms
 } from './experimental/materials/index';
+
+export {encodeLayeredGlass, type LayeredGlassProps} from './experimental/materials/layered-glass';
