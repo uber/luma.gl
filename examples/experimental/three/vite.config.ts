@@ -48,6 +48,9 @@ export default defineConfig(({mode}) => ({
       '@luma.gl/engine/tables': fileURLToPath(
         new URL('../../../modules/engine/src/graph/tables', import.meta.url)
       ),
+      '@luma.gl/engine/text-fonts': fileURLToPath(
+        new URL('../../../modules/engine/src/text/fonts', import.meta.url)
+      ),
       ...Object.fromEntries(
         ['core', 'effects', 'engine', 'three', 'webgl', 'webgpu', 'shaders', 'graph'].map(name => [
           `@luma.gl/${name}`,

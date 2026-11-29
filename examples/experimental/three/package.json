@@ -9,9 +9,9 @@
     "build:website": "vite build --mode website --outDir ../../../website/.generated/example-assets/standalone-examples/three --emptyOutDir"
   },
   "dependencies": {
-    "@deck.gl-community/panels": "9.4.10",
-    "@deck.gl/core": "10.0.0-alpha.2",
-    "@deck.gl/layers": "10.0.0-alpha.2",
+    "@deck.gl-community/panels": "10.0.0-alpha.4",
+    "@deck.gl/core": "10.0.0-alpha.3",
+    "@deck.gl/layers": "10.0.0-alpha.3",
     "@luma.gl/core": "10.0.0",
     "@luma.gl/engine": "10.0.0",
     "@luma.gl/graph": "10.0.0",
