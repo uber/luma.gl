@@ -254,7 +254,7 @@ precision, including around the Float32 exact-integer boundary.
 ## Expand Arrow lists and maps in SQL
 
 Use `compileArrowGPUSQLUnnest` from `@luma.gl/graph/arrow` when the source contains a
-`List`, `FixedSizeList`, or `Map`. The adapter uploads packed 32-bit numeric fields
+`List`, `FixedSizeList`, or `Map`. The adapter uploads supported scalar fields
 and expands the collections on the GPU. The same SQL planner then applies the SELECT,
 WHERE, aggregation, HAVING, ordering, and pagination to the published rows.
 
@@ -296,10 +296,18 @@ overflow flag. On overflow the query processes the published prefix, so a filter
 or sort can produce a partial result even when its output is shorter than the capacity.
 Choose a sufficient capacity or check the flag before using results that must cover all rows.
 
-One lateral expansion per SELECT is supported here. Explicit projections can reference
-packed Int32, Uint32, and Float32 parent and child columns. `SELECT *` exposes the numeric
-parent columns and lateral outputs. The adapter preserves scalar validity and leaves the
-registered Arrow table intact.
+One lateral expansion per SELECT supports Int8, Int16, Int32, Uint8, Uint16, Uint32,
+Float16, Float32, Utf8, and UTF-8 dictionaries in parent and child fields. Narrow
+numeric values widen exactly to 32 bits. Text uses a lexical dictionary shared
+across expansion batches and is returned as Arrow dictionary text. `SELECT *`
+exposes the supported parent scalars and the lateral outputs.
+
+Place an ordinary equality join after CROSS or LEFT UNNEST to look up an expanded
+value before filtering, aggregation, sorting, or pagination. The follow-up uses
+the ordinary GPU SQL unique-right index. Qualify parent, lateral, and right-side
+references using their original aliases. Matching UTF-8 keys share one lexical
+codebook across the expansion and the lookup table. Wildcard output qualifies
+repeated names with the corresponding relation alias.
 
 ## Inspecting a plan
 

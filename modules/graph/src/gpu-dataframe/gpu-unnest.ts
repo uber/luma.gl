@@ -39,6 +39,8 @@ export type GPUUnnestField = Readonly<{
   format: GPUAnalyticsScalarFormat;
   /** Input domain. Omit to read a flattened child value. */
   source?: 'parent' | 'ordinality' | 'selection';
+  /** Adapter metadata for the published field. */
+  metadata?: ReadonlyMap<string, string>;
 }>;
 
 /** One scalar input field uploaded from a parent or collection child. @internal */
@@ -373,11 +375,11 @@ for (var element = 0u; element < limit; element++) {
             {name: 'ordinality', format: 'uint32', nullable: true, metadata: new Map()}
           ] as const)
         : []),
-      ...fields.map(({name, format, source}) => ({
+      ...fields.map(({name, format, source, metadata}) => ({
         name,
         format,
         nullable: source !== 'selection',
-        metadata: new Map()
+        metadata: new Map(metadata)
       }))
     ];
     /** Physical output vectors associated with schema names. */

@@ -3,11 +3,13 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer} from '@luma.gl/core';
+import {compareUTF8} from '@math.gl/core/utf8';
 import {GPUData} from '@luma.gl/graph/gpu-data';
 import type {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
 import {
   DataType,
   Precision,
+  makeVector,
   type Data,
   type Float32,
   type Int32,
@@ -24,17 +26,19 @@ import {
 } from '../../gpu-dataframe/gpu-unnest';
 import type {GPUAnalyticsScalarFormat} from '../../gpu-dataframe/gpu-analytics-compiler-utils';
 import type {GPUDataFrameQueryParameters} from '../../gpu-dataframe/gpu-query-compiler';
+import {GPU_SQL_TEXT_KEY} from '../../gpu-sql/gpu-sql-text-key-metadata';
+import type {GPUAnalyticsDictionary} from './arrow-gpu-analytics-adapters';
 import {getArrowDataBufferSource} from './arrow-gpu-data';
 
 /**
- * Uploads a numeric Arrow List, FixedSizeList, or Map and compiles bounded CROSS or LEFT
- * expansion. Child values retain their original scalar formats and are expanded on the GPU.
+ * Uploads an Arrow List, FixedSizeList, or Map and compiles bounded CROSS or LEFT expansion.
+ * Supported scalar children are widened or assigned lexical UTF-8 codes before GPU expansion.
  */
 export function compileGPUUnnestFromArrow(
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
   collection: Vector,
   options: GPUDataFrameUnnestOptions
-): CompiledGPUDataFrameUnnest {
+): CompiledGPUDataFrameUnnest & {dictionaries: Record<string, GPUAnalyticsDictionary>} {
   return compileArrowUnnestProjection(
     graph,
     collection,
@@ -49,6 +53,10 @@ export type ArrowUnnestField = GPUUnnestField &
   Readonly<{
     /** Flattened child index when the SQL field originates in the collection. */
     childIndex?: number;
+    /** Arrow scalar type used to choose an exact upload conversion. */
+    arrowType?: DataType;
+    /** Additional labels used by join partners in the same equality domain. */
+    textLabels?: Vector;
     /** Batch-aligned vector when the value originates in the parent table. */
     parent?: Vector;
   }>;
@@ -59,11 +67,19 @@ export function getArrowUnnestFields(type: DataType): readonly ArrowUnnestField[
     return type.children[0].type.children.map((field, childIndex) => ({
       name: childIndex === 0 ? 'key' : 'value',
       format: getUnnestFormat(field.type),
+      arrowType: field.type,
       childIndex
     }));
   }
   if (DataType.isFixedSizeList(type) || DataType.isList(type)) {
-    return [{name: 'value', format: getUnnestFormat(type.children[0].type), childIndex: 0}];
+    return [
+      {
+        name: 'value',
+        format: getUnnestFormat(type.children[0].type),
+        arrowType: type.children[0].type,
+        childIndex: 0
+      }
+    ];
   }
   throw new Error('Arrow GPU UNNEST requires List, FixedSizeList, or Map');
 }
@@ -75,91 +91,175 @@ export function compileArrowUnnestProjection(
   options: GPUDataFrameUnnestOptions,
   fields: readonly ArrowUnnestField[],
   includeIdentityColumns = false
-): CompiledGPUDataFrameUnnest {
+): CompiledGPUDataFrameUnnest & {dictionaries: Record<string, GPUAnalyticsDictionary>} {
   /** Maps emit fields from their entry struct. */
   const isMap = DataType.isMap(collection.type);
   /** Fixed-size lists derive offsets from their declared width. */
   const width = DataType.isFixedSizeList(collection.type) ? collection.type.listSize : undefined;
-  /** Every GPU buffer is released if the adapter fails before transferring ownership. */
+  /** Resolve sliced inputs once so text labels and GPU values see the same row range. */
+  const prepared = collection.data.map((data, batchIndex) => {
+    /** Child offsets rebased to the beginning of this slice. */
+    const offsets = getUnnestOffsets(data, width);
+    /** Number of child entries referenced by this batch. */
+    const length = offsets[offsets.length - 1];
+    /** Variable lists retain an absolute offset into their original child storage. */
+    const first = width === undefined ? (data.valueOffsets?.[0] ?? 0) : 0;
+    /** Logical child slice covered by the parent collection. */
+    const entries = data.children[0]?.slice(first, length);
+    if (!entries || entries.length !== length)
+      throw new Error('Arrow GPU UNNEST collection offsets exceed its child data');
+    /** Maps expose the two children of the sliced entry struct. */
+    const children = isMap ? entries.children : [entries];
+    /** The explicit sidecar preserves null map entries. */
+    const entryMask = isMap ? makeUnnestValidity(entries) : undefined;
+    return {
+      offsets,
+      validity: makeUnnestValidity(data),
+      inputs: fields.map(field => {
+        if (field.source === 'ordinality' || field.source === 'selection') return undefined;
+        /** Parent payloads use row-aligned chunks and child payloads use entry-aligned chunks. */
+        const parent = field.source === 'parent';
+        /** Match the logical source rows for this expansion field. */
+        const child = parent ? field.parent?.data[batchIndex] : children[field.childIndex!];
+        if (!child || child.length !== (parent ? data.length : length))
+          throw new Error('Arrow GPU UNNEST input batch length mismatch');
+        return {child, entryMask: parent ? undefined : entryMask};
+      })
+    };
+  });
+  /** Stable lexical dictionaries let downstream SQL compare and order text codes. */
+  const dictionaries: Record<string, GPUAnalyticsDictionary> = Object.create(null);
+  /** Map each text field's logical values to the same words in every batch. */
+  const codes = fields.map((field, index) => {
+    if (!field.arrowType || !isUnnestTextType(field.arrowType)) return undefined;
+    /** Nulls remain represented by validity, independently of dictionary code zero. */
+    const labels = new Set<string>();
+    if (field.textLabels) {
+      for (const value of field.textLabels) if (typeof value === 'string') labels.add(value);
+    }
+    for (const {inputs} of prepared) {
+      /** Read only the flattened or parent-aligned values selected for upload. */
+      const input = inputs[index];
+      if (!input) continue;
+      for (const value of makeVector(input.child)) if (typeof value === 'string') labels.add(value);
+    }
+    /** The UTF-8 byte ordering is shared with Arrow SQL. */
+    const encoder = new TextEncoder();
+    /** Encode each distinct value once before sorting. */
+    const entries = Array.from(labels, value => ({value, bytes: encoder.encode(value)}));
+    entries.sort(({bytes: left}, {bytes: right}) =>
+      compareUTF8(left, 0, left.length, right, 0, right.length)
+    );
+    /** Labels are exposed to Arrow readback and GPU SQL binding. */
+    const values = entries.map(entry => entry.value);
+    dictionaries[field.name] = {values, ordered: true};
+    return new Map(values.map((value, code) => [value, code]));
+  });
+  /** Every GPU buffer is released if preparation fails before transferring ownership. */
   const uploaded: GPUData<GPUAnalyticsScalarFormat>[] = [];
   /** Collection batches prepared in their original Arrow order. */
   let batches: GPUUnnestBatch[];
   try {
-    batches = collection.data.map((data, batchIndex) => {
-      /** Child offsets rebased to the beginning of this slice. */
-      const offsets = getUnnestOffsets(data, width);
-      /** Number of child entries referenced by this batch. */
-      const length = offsets[offsets.length - 1];
-      /** Offset into the variable-width child vector before rebasing. */
-      const first = width === undefined ? (data.valueOffsets?.[0] ?? 0) : 0;
-      /** Logical child slice covered by the parent collection. */
-      const entries = data.children[0]?.slice(first, length);
-      if (!entries || entries.length !== length)
-        throw new Error('Arrow GPU UNNEST collection offsets exceed its child data');
-      /** One scalar child for lists or one field per map entry component. */
-      const children = isMap ? entries.children : [entries];
-      /** Null map entries invalidate both key and value. */
-      const entryValidity = isMap ? makeUnnestValidity(entries) : undefined;
-      return {
-        offsets,
-        validity: makeUnnestValidity(data),
-        children: fields.map((field, fieldIndex): GPUUnnestChild | undefined => {
-          if (field.source === 'ordinality' || field.source === 'selection') return undefined;
-          /** Parent inputs align with a parent row rather than a flattened list element. */
-          const parent = field.source === 'parent';
-          /** Arrow storage for the bound parent or flattened child field. */
-          const child = parent ? field.parent?.data[batchIndex] : children[field.childIndex!];
-          /** Number of input values before expansion. */
-          const valueCount = parent ? data.length : length;
-          if (!child || child.length !== valueCount)
-            throw new Error('Arrow GPU UNNEST input batch length mismatch');
-          /** Entry validity applies only to fields read from the map, never to parent columns. */
-          const entryMask = parent ? undefined : entryValidity;
-          /** Original packed scalar bytes or one dummy word for empty storage. */
-          const values = valueCount
-            ? getArrowDataBufferSource(child as Data<Float32 | Int32 | Uint32>)
-            : new Uint32Array(1);
-          /** Owned GPU storage for one flattened child field. */
-          const buffer = graph.device.createBuffer({
-            id: `arrow-unnest-${batchIndex}-input-${fieldIndex}`,
-            usage: Buffer.STORAGE,
-            data: values
+    batches = prepared.map(({offsets, validity, inputs}, batchIndex) => ({
+      offsets,
+      validity,
+      children: inputs.map((input, fieldIndex): GPUUnnestChild | undefined => {
+        if (!input) return undefined;
+        /** Selected scalar field and its aligned source chunk. */
+        const {child, entryMask} = input;
+        /** Output storage is always packed in 32-bit words. */
+        const field = fields[fieldIndex];
+        /** Logical value count before expansion. */
+        const valueCount = child.length;
+        /** The dummy word keeps zero-length GPU storage bindings valid. */
+        const values = valueCount
+          ? makeUnnestWords(child, field.format, codes[fieldIndex])
+          : new Uint32Array(1);
+        /** Owned GPU storage for one flattened child field. */
+        const buffer = graph.device.createBuffer({
+          id: `arrow-unnest-${batchIndex}-input-${fieldIndex}`,
+          usage: Buffer.STORAGE,
+          data: values
+        });
+        /** GPU wrapper that transfers ownership of the uploaded child buffer. */
+        let gpuData: GPUData<GPUAnalyticsScalarFormat>;
+        try {
+          gpuData = new GPUData({
+            buffer,
+            format: field.format,
+            length: valueCount,
+            ownsBuffer: true
           });
-          /** GPU wrapper that transfers ownership of the uploaded child buffer. */
-          let gpuData: GPUData<GPUAnalyticsScalarFormat>;
-          try {
-            gpuData = new GPUData({
-              buffer,
-              format: field.format,
-              length: valueCount,
-              ownsBuffer: true
-            });
-          } catch (error) {
-            buffer.destroy();
-            throw error;
-          }
-          uploaded.push(gpuData);
-          /** Optional child mask aligned with the uploaded values. */
-          const validity = makeUnnestValidity(child);
-          if (validity && entryMask) {
-            for (let row = 0; row < valueCount; row++) validity[row] &= entryMask[row];
-          }
-          return {data: gpuData, validity: validity ?? entryMask};
-        })
-      };
-    });
+        } catch (error) {
+          buffer.destroy();
+          throw error;
+        }
+        uploaded.push(gpuData);
+        /** Optional child mask aligned with the uploaded values. */
+        const validity = makeUnnestValidity(child);
+        if (validity && entryMask) {
+          for (let row = 0; row < valueCount; row++) validity[row] &= entryMask[row];
+        }
+        return {data: gpuData, validity: validity ?? entryMask};
+      })
+    }));
   } catch (error) {
     for (const data of uploaded) data.destroy();
     throw error;
   }
-  return compileGPUDataFrameUnnest(graph, fields, batches, options, includeIdentityColumns);
+  return Object.assign(
+    compileGPUDataFrameUnnest(
+      graph,
+      fields.map((field, index) =>
+        codes[index] ? {...field, metadata: new Map([[GPU_SQL_TEXT_KEY, 'utf8']])} : field
+      ),
+      batches,
+      options,
+      includeIdentityColumns
+    ),
+    {dictionaries}
+  );
 }
 
-/** Restricts the first expansion path to exact, packed 32-bit Arrow scalar layouts. */
+/** Tests the Arrow text types mapped to shared UTF-8 codebooks. @internal */
+export function isUnnestTextType(type: DataType): boolean {
+  return DataType.isUtf8(type) || (DataType.isDictionary(type) && DataType.isUtf8(type.dictionary));
+}
+
+/** Identifies Arrow scalars that widen exactly or use a UTF-8 dictionary. @internal */
+export function isArrowUnnestScalar(type: DataType): boolean {
+  return (
+    (DataType.isInt(type) && type.bitWidth <= 32) ||
+    (DataType.isFloat(type) && type.precision !== Precision.DOUBLE) ||
+    isUnnestTextType(type)
+  );
+}
+
+/** Maps supported Arrow scalars to packed GPU output formats. */
 export function getUnnestFormat(type: DataType): GPUAnalyticsScalarFormat {
-  if (DataType.isInt(type) && type.bitWidth === 32) return type.isSigned ? 'sint32' : 'uint32';
-  if (DataType.isFloat(type) && type.precision === Precision.SINGLE) return 'float32';
-  throw new Error('Arrow GPU UNNEST requires Int32, Uint32, or Float32 scalar fields');
+  if (DataType.isInt(type) && type.bitWidth <= 32) return type.isSigned ? 'sint32' : 'uint32';
+  if (DataType.isFloat(type) && type.precision !== Precision.DOUBLE) return 'float32';
+  if (isUnnestTextType(type)) return 'uint32';
+  throw new Error('Arrow GPU UNNEST requires a supported packed numeric or UTF-8 scalar field');
+}
+
+/** Reads original 32-bit words or widens narrow values exactly before upload. */
+function makeUnnestWords(
+  child: Data,
+  format: GPUAnalyticsScalarFormat,
+  codes?: ReadonlyMap<string, number>
+): Float32Array | Int32Array | Uint32Array {
+  if (codes) return Uint32Array.from(makeVector(child), value => codes.get(value) ?? 0);
+  if (
+    (DataType.isInt(child.type) && child.type.bitWidth === 32) ||
+    (DataType.isFloat(child.type) && child.type.precision === Precision.SINGLE)
+  )
+    return getArrowDataBufferSource(child as Data<Float32 | Int32 | Uint32>);
+  /** Arrow converts Float16 bits and sliced integer values to their logical values. */
+  const values = makeVector(child);
+  if (format === 'sint32') return Int32Array.from(values, Number);
+  if (format === 'uint32') return Uint32Array.from(values, Number);
+  return Float32Array.from(values, Number);
 }
 
 /** Normalizes a sliced Arrow list's offsets without expanding parent rows on the CPU. */
