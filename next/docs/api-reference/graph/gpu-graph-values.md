@@ -80,7 +80,9 @@ A selected scalar uses a one-row vector. A texture result is a `Texture | Textur
 `compile(device, {outputs: [...]})` selects which named results escape an invocation. Unselected intermediates are owned and released by execution. When operation-defined results are present and `outputs` is omitted, terminal results (those not read by another operation) are selected. Pass `outputs: []` for a state-only invocation.
 
 ```
-const results = await compiled.run({
+const gpuResults = graph.compile(device, {outputs: {lengths: gpuGraph.vector('float32')}});
+
+const results = await gpuResults.run({
 
   inputs: {positions: positionsVector, scale: 3},
 
@@ -89,7 +91,11 @@ const results = await compiled.run({
 });
 
 // results.lengths === destinationVector; storage remains caller-owned.
+
+gpuResults.destroy();
 ```
+
+TypeScript checks target names and handle types for checked selections. CPU readback allocates its own results. Describe vector lengths and texture extents on declarations; a checked selection specifies only kind and format.
 
 Targets must name selected produced results and match their formats, row counts, chunk boundaries, and device. They cannot replace inputs or state. Aliasing incompatible writable ranges is rejected. Without a target, returned produced vectors transfer to the caller; caller-supplied inputs, targets, and state are always borrowed.
 
