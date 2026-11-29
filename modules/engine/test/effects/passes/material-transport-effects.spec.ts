@@ -59,6 +59,14 @@ it('diffuses selected lighting and filters retained radiance with a reset', asyn
     format: 'rgba8unorm',
     data: new Uint8Array(width * width * 4).fill(128)
   });
+  const overRangeMaskTexture = device.createTexture({
+    ...extent,
+    format: 'rgba16float',
+    // Half float 2.0 in the red channel.
+    data: Uint16Array.from({length: width * width * 4}, (_, index) =>
+      index % 4 === 0 ? 0x4000 : 0
+    )
+  });
   const previousColor = device.createTexture({
     ...extent,
     format: 'rgba8unorm',
@@ -111,6 +119,13 @@ it('diffuses selected lighting and filters retained radiance with a reset', asyn
       })!
     );
     expect(Math.abs(half[8] - (diffuseResult[8] * 128) / 255)).toBeLessThanOrEqual(1);
+    const saturated = await readPixels(
+      diffuse.renderToTexture({
+        sourceTexture: previousColor,
+        bindings: {depthTexture, diffusionMaskTexture: overRangeMaskTexture}
+      })!
+    );
+    expect(saturated).toEqual(diffuseResult);
     canvas.setDrawingBufferSize(width, width);
     const bindings = {depthTexture, velocityTexture};
     await readPixels(denoise.renderToTexture({sourceTexture: previousColor, bindings})!);
@@ -128,6 +143,7 @@ it('diffuses selected lighting and filters retained radiance with a reset', asyn
       velocityTexture,
       diffusionMaskTexture,
       halfMaskTexture,
+      overRangeMaskTexture,
       previousColor,
       nextColor
     ]) {

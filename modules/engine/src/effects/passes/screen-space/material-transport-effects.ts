@@ -52,7 +52,7 @@ fn subsurfaceDiffusion_sampleColor(
   let dimensions = vec2i(textureDimensions(depthTexture));
   let center = clamp(vec2i(uv * vec2f(dimensions)), vec2i(0), dimensions - vec2i(1));
   let centerDepth = textureLoad(depthTexture, center, 0);
-  let coverage = textureLoad(diffusionMaskTexture, center, 0).r;
+  let coverage = clamp(textureLoad(diffusionMaskTexture, center, 0).r, 0.0, 1.0);
   let current = textureSampleLevel(sourceTexture, sourceSampler, uv, 0.0);
   if (coverage <= 0.0 || centerDepth >= 1.0) { return current; }
   let maximumRadius = clamp(max(subsurfaceDiffusion.radius.r,
@@ -66,7 +66,7 @@ fn subsurfaceDiffusion_sampleColor(
     let sampleUv = clamp(uv + subsurfaceDiffusion.direction * offset / size, vec2f(0.0), vec2f(1.0));
     let coordinate = clamp(vec2i(sampleUv * vec2f(dimensions)), vec2i(0), dimensions - vec2i(1));
     let depth = textureLoad(depthTexture, coordinate, 0);
-    let mask = textureLoad(diffusionMaskTexture, coordinate, 0).r;
+    let mask = clamp(textureLoad(diffusionMaskTexture, coordinate, 0).r, 0.0, 1.0);
     if (depth >= 1.0 || abs(depth - centerDepth) > subsurfaceDiffusion.depthThreshold || mask <= 0.0) {
       continue;
     }
