@@ -6,11 +6,11 @@ import type {ShaderModule} from '@luma.gl/shaders';
 import type {ConfigurableEffectDefinition} from '../../../../passes/effect-renderer';
 import {
   DETAIL_BINDINGS,
-  DETAIL_BLUR_PASSES,
   DETAIL_COMPOSITE_INPUTS,
   DETAIL_GLSL,
   DETAIL_RESOURCES,
   DETAIL_WGSL,
+  makeDetailBlurPasses,
   type DetailTarget
 } from './detail-blur';
 
@@ -24,6 +24,9 @@ export type LocalContrastProps = {
 
 /** Default broad blur footprint in source pixels. */
 const LOCAL_CONTRAST_RADIUS = 24;
+
+/** Gaussian passes with uniforms scoped to this effect. */
+const blurPasses = makeDetailBlurPasses('localContrastBlur', LOCAL_CONTRAST_RADIUS);
 
 /** Adds a common luminance delta to RGB without perturbing coverage edges. */
 const module = {
@@ -65,19 +68,12 @@ export const localContrastEffect = {
   name: module.name,
   optionDefaults: {...module.defaultUniforms, radius: LOCAL_CONTRAST_RADIUS},
   optionUniforms: {
-    detailGaussianBlur: {radius: {option: 'radius'}},
+    [blurPasses[0].module.name]: {radius: {option: 'radius'}},
     localContrast: {strength: {option: 'strength'}}
   },
   resources: DETAIL_RESOURCES,
   passes: [
-    {
-      ...DETAIL_BLUR_PASSES[0],
-      uniforms: {...DETAIL_BLUR_PASSES[0].uniforms, radius: LOCAL_CONTRAST_RADIUS}
-    },
-    {
-      ...DETAIL_BLUR_PASSES[1],
-      uniforms: {...DETAIL_BLUR_PASSES[1].uniforms, radius: LOCAL_CONTRAST_RADIUS}
-    },
+    ...blurPasses,
     {kind: 'filter', module, inputs: DETAIL_COMPOSITE_INPUTS, output: 'previous'}
   ]
 } as const satisfies ConfigurableEffectDefinition<LocalContrastProps, DetailTarget>;

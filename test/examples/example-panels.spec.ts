@@ -33,6 +33,7 @@ import {
   unflattenEffectSettings,
   updateEffectPassNames
 } from '../../examples/showcase/postprocessing/app';
+import {EFFECT_SHADER_PASSES} from '../../examples/showcase/postprocessing/effect-catalog';
 import {
   getTextSpaceCrawlColorKind,
   setTextSpaceCrawlColorKind
@@ -686,6 +687,20 @@ describe('postprocessing effect settings', () => {
   test('opens the detail effects from the shared documentation example', () => {
     for (const effect of ['highPass', 'localContrast', 'unsharpMask']) {
       expect(getInitialPostprocessingPassNames(effect)).toEqual([effect]);
+    }
+  });
+
+  test('routes each detail radius to its own blur module', () => {
+    const scenarios = [
+      ['highPass', 'highPassBlur', 8, 0],
+      ['localContrast', 'localContrastBlur', 24, 14],
+      ['unsharpMask', 'unsharpMaskBlur', 8, 30]
+    ] as const;
+    for (const [effect, blurModule, defaultRadius, radius] of scenarios) {
+      expect(EFFECT_SHADER_PASSES[effect].propTypes?.radius.value).toBe(defaultRadius);
+      expect(
+        makePostprocessingUniforms(effect, {[effect]: {radius}}, EFFECT_SHADER_PASSES)
+      ).toEqual({[blurModule]: {radius}, [effect]: {}});
     }
   });
 

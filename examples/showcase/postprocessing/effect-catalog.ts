@@ -62,6 +62,8 @@ export type EffectDetails = {
 /** Reuses the production sharpening variant as a focused gallery entry. */
 const unsharpMaskPreview = {
   name: 'unsharpMask',
+  optionDefaults: {...sharpenEffect.optionDefaults, mode: 'unsharp-mask'},
+  optionUniforms: sharpenEffect.optionUniforms,
   ...sharpenEffect.variants.values['unsharp-mask']
 } as const satisfies EffectDefinition;
 
@@ -93,6 +95,22 @@ export const EFFECT_DEFINITIONS: Record<string, EffectDefinition> = {
   posterize: posterizeEffect,
   threshold: thresholdEffect
 };
+
+/** Shader uniform modules for gallery radius controls owned by an internal pass. */
+export const EFFECT_RADIUS_MODULES: Readonly<Record<string, string>> = {
+  dropShadow: dropShadowEffect.passes[0].module.name,
+  highPass: highPassEffect.passes[0].module.name,
+  localContrast: localContrastEffect.passes[0].module.name,
+  unsharpMask: unsharpMaskPreview.passes[0].module.name
+};
+
+/** Adds the detail radius control alongside the composite module's controls. */
+function makeDetailControls(module: ShaderModule, radius: number): ShaderModule {
+  return {
+    ...module,
+    propTypes: {...module.propTypes, radius: {value: radius, min: 0, max: 32}}
+  };
+}
 
 export const EFFECT_SHADER_PASSES: Record<string, ShaderModule> = {
   brightnessContrast,
@@ -145,9 +163,18 @@ export const EFFECT_SHADER_PASSES: Record<string, ShaderModule> = {
     }
   },
   lightShafts: lightShaftsEffect.passes[0].module,
-  highPass: highPassEffect.passes[2].module,
-  localContrast: localContrastEffect.passes[2].module,
-  unsharpMask: unsharpMaskPreview.passes[2].module,
+  highPass: makeDetailControls(
+    highPassEffect.passes[2].module,
+    highPassEffect.optionDefaults.radius
+  ),
+  localContrast: makeDetailControls(
+    localContrastEffect.passes[2].module,
+    localContrastEffect.optionDefaults.radius
+  ),
+  unsharpMask: makeDetailControls(
+    unsharpMaskPreview.passes[2].module,
+    unsharpMaskPreview.optionDefaults.radius
+  ),
   noise,
   vignette
 };

@@ -6,14 +6,17 @@ import type {ShaderModule} from '@luma.gl/shaders';
 import type {ConfigurableEffectDefinition} from '../../../../passes/effect-renderer';
 import {
   DETAIL_BINDINGS,
-  DETAIL_BLUR_PASSES,
   DETAIL_COMPOSITE_INPUTS,
   DETAIL_GLSL,
   DETAIL_RADIUS,
   DETAIL_RESOURCES,
   DETAIL_WGSL,
+  makeDetailBlurPasses,
   type DetailTarget
 } from './detail-blur';
+
+/** Gaussian passes with uniforms scoped to this effect. */
+const blurPasses = makeDetailBlurPasses('highPassBlur', DETAIL_RADIUS);
 
 /** Controls for generating a visible detail layer. */
 export type HighPassProps = {
@@ -72,12 +75,12 @@ export const highPassEffect = {
   name: module.name,
   optionDefaults: {...module.defaultUniforms, radius: DETAIL_RADIUS},
   optionUniforms: {
-    detailGaussianBlur: {radius: {option: 'radius'}},
+    [blurPasses[0].module.name]: {radius: {option: 'radius'}},
     highPass: {gain: {option: 'gain'}, bias: {option: 'bias'}}
   },
   resources: DETAIL_RESOURCES,
   passes: [
-    ...DETAIL_BLUR_PASSES,
+    ...blurPasses,
     {kind: 'filter', module, inputs: DETAIL_COMPOSITE_INPUTS, output: 'previous'}
   ]
 } as const satisfies ConfigurableEffectDefinition<HighPassProps, DetailTarget>;

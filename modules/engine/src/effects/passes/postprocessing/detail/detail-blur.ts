@@ -6,14 +6,6 @@ import type {EffectPass} from '../../../../passes/effect-renderer';
 import type {EffectResource} from '../../../../passes/fullscreen-effect-module';
 import {gaussianBlur} from '../image-blur-filters/gaussianblur';
 
-/** Private uniform namespace for the shared Gaussian kernel in detail effects. */
-const detailGaussianBlur = {
-  ...gaussianBlur,
-  name: 'detailGaussianBlur',
-  source: gaussianBlur.source.replaceAll('gaussianBlur', 'detailGaussianBlur'),
-  fs: gaussianBlur.fs.replaceAll('gaussianBlur', 'detailGaussianBlur')
-} as const;
-
 /** Named targets used by the horizontal and vertical Gaussian passes. */
 export type DetailTarget = 'horizontal' | 'blurred';
 
@@ -29,22 +21,31 @@ const DETAIL_TARGET = {
 /** Shared target specifications for display-referred detail effects. */
 export const DETAIL_RESOURCES = {horizontal: DETAIL_TARGET, blurred: DETAIL_TARGET} as const;
 
-/** Blurs the preceding color image without replacing it in the color chain. */
-export const DETAIL_BLUR_PASSES = [
-  {
-    kind: 'sample',
-    module: detailGaussianBlur,
-    uniforms: {delta: [1, 0], radius: DETAIL_RADIUS},
-    output: 'horizontal'
-  },
-  {
-    kind: 'sample',
-    module: detailGaussianBlur,
-    inputs: {sourceTexture: 'horizontal'},
-    uniforms: {delta: [0, 1], radius: DETAIL_RADIUS},
-    output: 'blurred'
-  }
-] as const satisfies EffectPass<DetailTarget>[];
+/** Reuses the Gaussian kernel with independent uniforms for each detail effect. */
+export function makeDetailBlurPasses<ModuleName extends string>(name: ModuleName, radius: number) {
+  const module = {
+    ...gaussianBlur,
+    name,
+    source: gaussianBlur.source.replaceAll('gaussianBlur', name),
+    fs: gaussianBlur.fs.replaceAll('gaussianBlur', name)
+  } as const;
+
+  return [
+    {
+      kind: 'sample',
+      module,
+      uniforms: {delta: [1, 0], radius},
+      output: 'horizontal'
+    },
+    {
+      kind: 'sample',
+      module,
+      inputs: {sourceTexture: 'horizontal'},
+      uniforms: {delta: [0, 1], radius},
+      output: 'blurred'
+    }
+  ] as const satisfies EffectPass<DetailTarget>[];
+}
 
 /** Routes the unmodified input and its blurred copy to the final draw. */
 export const DETAIL_COMPOSITE_INPUTS = {

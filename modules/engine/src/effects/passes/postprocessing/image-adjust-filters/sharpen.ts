@@ -5,13 +5,16 @@
 import type {ShaderModule} from '@luma.gl/shaders';
 import type {ConfigurableEffectDefinition} from '../../../../passes/effect-renderer';
 import {
-  DETAIL_BLUR_PASSES,
   DETAIL_COMPOSITE_INPUTS,
   DETAIL_RADIUS,
   DETAIL_RESOURCES,
+  makeDetailBlurPasses,
   type DetailTarget
 } from '../detail/detail-blur';
 import {unsharpMask} from '../detail/unsharp-mask';
+
+/** Gaussian passes with uniforms scoped to this effect. */
+const blurPasses = makeDetailBlurPasses('unsharpMaskBlur', DETAIL_RADIUS);
 
 /** Controls for bounded sharpening or Gaussian unsharp masking. */
 export type SharpenProps = {
@@ -90,7 +93,7 @@ export const sharpenEffect = {
   optionDefaults: {...unsharpMask.defaultUniforms, radius: DETAIL_RADIUS, mode: 'bounded'},
   optionUniforms: {
     sharpen: {strength: {option: 'strength'}},
-    detailGaussianBlur: {radius: {option: 'radius'}},
+    [blurPasses[0].module.name]: {radius: {option: 'radius'}},
     unsharpMask: {strength: {option: 'strength'}, threshold: {option: 'threshold'}}
   },
   passes: [{kind: 'sample', module, output: 'previous'}],
@@ -100,7 +103,7 @@ export const sharpenEffect = {
       'unsharp-mask': {
         resources: DETAIL_RESOURCES,
         passes: [
-          ...DETAIL_BLUR_PASSES,
+          ...blurPasses,
           {kind: 'filter', module: unsharpMask, inputs: DETAIL_COMPOSITE_INPUTS, output: 'previous'}
         ]
       }
