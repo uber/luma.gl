@@ -182,7 +182,7 @@ Unique-right joins can also match Float32 keys with Int32 or Uint32. A float mat
 
 ## Expand Arrow lists and maps in SQL[​](#expand-arrow-lists-and-maps-in-sql "Direct link to Expand Arrow lists and maps in SQL")
 
-Use `compileArrowGPUSQLUnnest` from `@luma.gl/graph/arrow` when the source contains a `List`, `FixedSizeList`, or `Map`. The adapter uploads packed 32-bit numeric fields and expands the collections on the GPU. The same SQL planner then applies the SELECT, WHERE, aggregation, HAVING, ordering, and pagination to the published rows.
+Use `compileArrowGPUSQLUnnest` from `@luma.gl/graph/arrow` when the source contains a `List`, `FixedSizeList`, or `Map`. The adapter uploads supported scalar fields and expands the collections on the GPU. The same SQL planner then applies the SELECT, WHERE, aggregation, HAVING, ordering, and pagination to the published rows.
 
 ```
 import {compileArrowGPUSQLUnnest} from '@luma.gl/graph/arrow';
@@ -238,7 +238,9 @@ A list exposes one item, and a map exposes its key and value. `WITH ORDINALITY` 
 
 Set `capacity` to bound expanded rows before any downstream clause. The GPU-resident `query.expansionCounts` contains two `uint32` words for the required row count and an overflow flag. On overflow the query processes the published prefix, so a filter, aggregate, or sort can produce a partial result even when its output is shorter than the capacity. Choose a sufficient capacity or check the flag before using results that must cover all rows.
 
-One lateral expansion per SELECT is supported here. Explicit projections can reference packed Int32, Uint32, and Float32 parent and child columns. `SELECT *` exposes the numeric parent columns and lateral outputs. The adapter preserves scalar validity and leaves the registered Arrow table intact.
+One lateral expansion per SELECT supports Int8, Int16, Int32, Uint8, Uint16, Uint32, Float16, Float32, Utf8, and UTF-8 dictionaries in parent and child fields. Narrow numeric values widen exactly to 32 bits. Text uses a lexical dictionary shared across expansion batches and is returned as Arrow dictionary text. `SELECT *` exposes the supported parent scalars and the lateral outputs.
+
+Place an ordinary equality join after CROSS or LEFT UNNEST to look up an expanded value before filtering, aggregation, sorting, or pagination. The follow-up uses the ordinary GPU SQL unique-right index. Qualify parent, lateral, and right-side references using their original aliases. Matching UTF-8 keys share one lexical codebook across the expansion and the lookup table. Wildcard output qualifies repeated names with the corresponding relation alias.
 
 ## Inspecting a plan[​](#inspecting-a-plan "Direct link to Inspecting a plan")
 
@@ -353,3 +355,53 @@ The pair stage preserves left and right source order within the bounded publicat
 The capacity is applied before downstream SQL. `compiled.pairCounts` contains the required pair count, published pair count, and overflow flag as three GPU `uint32` values. A truncated join can produce a partial aggregate or sorted result. Use capacity zero to obtain pair counts without publishing rows. Read the ordinary SQL selection sidecars on `compiled.result` when materializing Arrow, and call `compiled.destroy()` after use.
 
 For large Arrow inputs, `joinArrowTablesWithGPU` uses host hash partitions and bounds GPU pair tiles independently. Resident joins automatically build a stable sorted hash index for larger right inputs that fit a storage binding. Probes use exact tuple equality within the matching hash interval, and ties retain right-source order. Use `strategy: 'indexed'` or `strategy: 'tiled'` to select an execution strategy explicitly. Auto uses bounded tiled scans when the right index would exceed a device binding. The ordinary `GPUSQLContext.query` unique-right path continues to use its existing indexed implementation.
+
+## Run SQL with spill-backed joins and ordering[​](#run-sql-with-spill-backed-joins-and-ordering "Direct link to Run SQL with spill-backed joins and ordering")
+
+Use `makeArrowGPUSQLSpillContext` for a host-resident Arrow catalog that exceeds the desired GPU working set. Its `query()` method uses the shared SQL parser and join binder. It runs WHERE and SELECT expressions on the GPU in bounded batches, uses partitioned GPU matching for equality joins, and uses external GPU sort runs for global ORDER BY.
+
+```
+import {makeArrowGPUSQLSpillContext, makeArrowGPUOPFSSpill} from '@luma.gl/graph/arrow';
+
+
+
+const root = await navigator.storage.getDirectory();
+
+const spill = makeArrowGPUOPFSSpill(await root.getDirectoryHandle('sql-spill', {create: true}));
+
+const context = makeArrowGPUSQLSpillContext(device, {orders, payments}, {
+
+  batchRows: 16_384,
+
+  join: {partitions: 32, tileRows: 128, pairCapacity: 16_384, spill},
+
+  order: {runRows: 16_384, outputRows: 4096, spill}
+
+});
+
+const plan = context.query(`
+
+  SELECT o.id AS order_id, p.amount AS amount
+
+  FROM orders o LEFT JOIN payments p ON o.id = p.order_id
+
+  WHERE o.region >= :region
+
+  ORDER BY amount DESC NULLS LAST, order_id
+
+  LIMIT 100
+
+`, {parameters: {region: 1}});
+
+
+
+for await (const batch of plan.execute({signal})) {
+
+  consume(batch);
+
+}
+```
+
+A spill-backed query supports one row-returning SELECT, optionally with an INNER, LEFT, SEMI, or ANTI join using up to four equality keys. Filtering precedes global ordering and pagination. Without ORDER BY, joined rows follow partition and tile order. ORDER BY supports projection aliases, ordinals, and source expressions. Use a unique final sort key when pagination needs to be independent of the chosen partition layout.
+
+The execution path retains the Arrow input tables on the host. Ordered queries also retain the filtered and projected Arrow batches on the host while spilling sort permutations. Pair and run limits bound GPU work. GROUP BY, aggregate SELECT, UNION ALL, and lateral expansion remain available through their existing execution paths. Cancelling or closing the result iterator releases active spill runs and GPU resources.
