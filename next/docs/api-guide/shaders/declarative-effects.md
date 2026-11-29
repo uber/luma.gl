@@ -63,6 +63,92 @@ The effects below run on WebGPU and WebGL and retain the input alpha. A typical 
 * `chromaticAberrationEffect` shifts red and blue in opposite radial directions over the full image. `options.amount` controls each channel's displacement in source pixels at a corner (default two). The offset fades to zero at the center. Green and alpha stay at the original sample. Place it before output dithering.
 * `outputDitheringEffect` uses a stable 4 × 4 ordered pattern. Set `options.bitDepth` to the target RGB precision, from one to sixteen (default eight). Run it at output resolution after the display transfer function when targeting encoded RGB. Use a non-sRGB destination for already encoded colors. The pass quantizes RGB and leaves alpha intact.
 
+## Apply a decoded color lookup table[​](#apply-a-decoded-color-lookup-table "Direct link to Apply a decoded color lookup table")
+
+Use a 3D cube to map RGB jointly, or a 1D shaper to map channels separately. Adobe Cube files can contain either table. Resolve-style files can contain both, with the shaper applied first. Decode files with the [loaders.gl Cube loader](https://loaders.gl/docs/modules/images/color-lut). The renderer consumes the resulting numerical samples and domain metadata.
+
+`packColorLut` fills a numeric texture without converting its color space or clipping the samples. Pass `device.limits.maxTextureDimension2D`. The packer uses the original single-row slice layout when it fits and adds tile rows for wider tables. Set `lutSize` or `shaperSize` to the decoded size when a table spans multiple rows.
+
+```
+import {load} from '@loaders.gl/core';
+
+import {CubeLUTLoader} from '@loaders.gl/images/color-lut';
+
+import {EffectRenderer} from '@luma.gl/engine';
+
+import {lutColorGradingEffect, packColorLut} from '@luma.gl/engine/effects';
+
+
+
+const lookup = await load('look.cube', CubeLUTLoader);
+
+const cube = lookup.dimension === 3 ? lookup : undefined;
+
+const shaper = cube ? cube.shaper : lookup;
+
+const maxTextureDimension = device.limits.maxTextureDimension2D;
+
+const asDomain = ([red, green, blue]: readonly number[]) => [red, green, blue] as const;
+
+
+
+const colorLut = cube && device.createTexture(packColorLut(cube.data, {
+
+  size: cube.size, maxTextureDimension
+
+}));
+
+const colorLutShaper = shaper && device.createTexture(packColorLut(shaper.data, {
+
+  dimension: 'shaper', size: shaper.size, maxTextureDimension
+
+}));
+
+
+
+const grade = new EffectRenderer(device, {
+
+  effects: [{
+
+    effect: lutColorGradingEffect,
+
+    options: {
+
+      mode: cube ? (shaper ? 'shaper-cube' : 'cube') : 'shaper',
+
+      interpolation: 'tetrahedral',
+
+      lutSize: cube?.size,
+
+      domainMin: cube && asDomain(cube.domainMinimum),
+
+      domainMax: cube && asDomain(cube.domainMaximum),
+
+      shaperSize: shaper?.size,
+
+      shaperDomainMin: shaper && asDomain(shaper.domainMinimum),
+
+      shaperDomainMax: shaper && asDomain(shaper.domainMaximum)
+
+    }
+
+  }]
+
+});
+
+grade.resize([width, height]);
+
+const gradedColor = grade.renderToTexture({
+
+  sourceTexture: sceneColor,
+
+  bindings: {...(colorLut && {colorLut}), ...(colorLutShaper && {colorLutShaper})}
+
+});
+```
+
+For Adobe Cube, select tetrahedral interpolation for the 3D stage. The 1D stage uses linear interpolation. Integer textures with normalized formats already give the shader input values on a zero-to-one scale. Supply each table's authored input domain. Values outside that domain use the nearest endpoint. Choose a floating-point output when retaining HDR values, and destroy both borrowed lookup textures when done.
+
 ## Smooth jagged edges with SMAA[​](#smooth-jagged-edges-with-smaa "Direct link to Smooth jagged edges with SMAA")
 
 Subpixel Morphological Antialiasing (SMAA) detects jagged edges in a rendered image, measures their shapes, and blends neighboring pixels to smooth the stair steps. SMAA 1× works on a single frame without motion vectors or history. It is useful for map lines, labels, and thin geometry.

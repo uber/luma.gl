@@ -2,7 +2,7 @@
 
 > **ShaderModule**<`PropsT`, `UniformsT`, `BindingsT`> = `object`
 
-Defined in: [lib/shader-module/shader-module.ts:41](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L41)
+Defined in: [lib/shader-module/shader-module.ts:43](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L43)
 
 A shader module definition object
 
@@ -34,7 +34,7 @@ Needs to be initialized with `initializeShaderModules`
 
 > `optional` **bindingLayout?**: readonly `ShaderModuleBindingLayout`\[]
 
-Defined in: [lib/shader-module/shader-module.ts:53](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L53)
+Defined in: [lib/shader-module/shader-module.ts:55](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L55)
 
 Logical bind-group assignment for bindings declared by this module
 
@@ -44,7 +44,7 @@ Logical bind-group assignment for bindings declared by this module
 
 > `optional` **bindings?**: `BindingsT`
 
-Defined in: [lib/shader-module/shader-module.ts:51](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L51)
+Defined in: [lib/shader-module/shader-module.ts:53](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L53)
 
 Used for type inference, not currently used for values
 
@@ -54,7 +54,7 @@ Used for type inference, not currently used for values
 
 > `optional` **defaultUniforms?**: `Required`<`UniformsT`>
 
-Defined in: [lib/shader-module/shader-module.ts:76](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L76)
+Defined in: [lib/shader-module/shader-module.ts:78](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L78)
 
 Default uniform values
 
@@ -64,7 +64,7 @@ Default uniform values
 
 > `optional` **defines?**: `Record`<`string`, `boolean` | `number`>
 
-Defined in: [lib/shader-module/shader-module.ts:85](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L85)
+Defined in: [lib/shader-module/shader-module.ts:87](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L87)
 
 Boolean or numeric preprocessor defines contributed by this shader module.
 
@@ -74,7 +74,7 @@ Boolean or numeric preprocessor defines contributed by this shader module.
 
 > `optional` **dependencies?**: `ShaderModule`<`any`, `any`>\[]
 
-Defined in: [lib/shader-module/shader-module.ts:86](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L86)
+Defined in: [lib/shader-module/shader-module.ts:88](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L88)
 
 ***
 
@@ -82,7 +82,7 @@ Defined in: [lib/shader-module/shader-module.ts:86](https://github.com/visgl/lum
 
 > `optional` **deprecations?**: `ShaderModuleDeprecation`\[]
 
-Defined in: [lib/shader-module/shader-module.ts:88](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L88)
+Defined in: [lib/shader-module/shader-module.ts:90](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L90)
 
 Information on deprecated properties
 
@@ -92,7 +92,7 @@ Information on deprecated properties
 
 > `optional` **firstBindingSlot?**: `number`
 
-Defined in: [lib/shader-module/shader-module.ts:55](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L55)
+Defined in: [lib/shader-module/shader-module.ts:57](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L57)
 
 Preferred starting binding slot for this module's WGSL `@binding(auto)` declarations.
 
@@ -102,7 +102,7 @@ Preferred starting binding slot for this module's WGSL `@binding(auto)` declarat
 
 > `optional` **fs?**: `string`
 
-Defined in: [lib/shader-module/shader-module.ts:67](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L67)
+Defined in: [lib/shader-module/shader-module.ts:69](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L69)
 
 GLSL fragment shader code
 
@@ -112,7 +112,7 @@ GLSL fragment shader code
 
 > `optional` **getUniforms?**: (`props`, `prevUniforms?`) => `Partial`<`UniformsT` & `BindingsT`>
 
-Defined in: [lib/shader-module/shader-module.ts:79](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L79)
+Defined in: [lib/shader-module/shader-module.ts:81](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L81)
 
 Function that maps props to uniforms & bindings
 
@@ -136,7 +136,7 @@ Function that maps props to uniforms & bindings
 
 > `optional` **implements?**: `string`
 
-Defined in: [lib/shader-module/shader-module.ts:60](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L60)
+Defined in: [lib/shader-module/shader-module.ts:62](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L62)
 
 Exclusive named shader interface provided by this module.
 
@@ -146,7 +146,7 @@ Exclusive named shader interface provided by this module.
 
 > `optional` **instance?**: `object`
 
-Defined in: [lib/shader-module/shader-module.ts:91](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L91)
+Defined in: [lib/shader-module/shader-module.ts:93](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L93)
 
 The instance field contains information that is generated at run-time
 
@@ -178,7 +178,7 @@ Empty compatibility value for consumers using older shadertools assembly.
 
 > **name**: `string`
 
-Defined in: [lib/shader-module/shader-module.ts:57](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L57)
+Defined in: [lib/shader-module/shader-module.ts:59](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L59)
 
 ***
 
@@ -186,7 +186,7 @@ Defined in: [lib/shader-module/shader-module.ts:57](https://github.com/visgl/lum
 
 > `optional` **props?**: `PropsT`
 
-Defined in: [lib/shader-module/shader-module.ts:47](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L47)
+Defined in: [lib/shader-module/shader-module.ts:49](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L49)
 
 Used for type inference not for values
 
@@ -196,7 +196,7 @@ Used for type inference not for values
 
 > `optional` **propTypes?**: `Record`\<keyof `UniformsT`, `UniformInfo`>
 
-Defined in: [lib/shader-module/shader-module.ts:74](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L74)
+Defined in: [lib/shader-module/shader-module.ts:76](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L76)
 
 Uniform JS prop types
 
@@ -206,7 +206,7 @@ Uniform JS prop types
 
 > `optional` **source?**: `string`
 
-Defined in: [lib/shader-module/shader-module.ts:65](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L65)
+Defined in: [lib/shader-module/shader-module.ts:67](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L67)
 
 WGSL code, or reusable code in sourceLanguage combined with the application source.
 
@@ -216,7 +216,7 @@ WGSL code, or reusable code in sourceLanguage combined with the application sour
 
 > `optional` **sourceLanguage?**: `string`
 
-Defined in: [lib/shader-module/shader-module.ts:63](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L63)
+Defined in: [lib/shader-module/shader-module.ts:65](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L65)
 
 Language of source when an application-owned transpiler is required.
 
@@ -226,7 +226,7 @@ Language of source when an application-owned transpiler is required.
 
 > `optional` **uniforms?**: `UniformsT`
 
-Defined in: [lib/shader-module/shader-module.ts:49](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L49)
+Defined in: [lib/shader-module/shader-module.ts:51](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L51)
 
 Used for type inference, not currently used for values
 
@@ -236,7 +236,7 @@ Used for type inference, not currently used for values
 
 > `optional` **uniformTypes?**: `Required`<[`UniformTypes`](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/UniformTypes.md)<`UniformsT`>>
 
-Defined in: [lib/shader-module/shader-module.ts:72](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L72)
+Defined in: [lib/shader-module/shader-module.ts:74](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L74)
 
 Uniform shader types @note: Both order and types MUST match uniform block declarations in shader
 
@@ -246,6 +246,6 @@ Uniform shader types @note: Both order and types MUST match uniform block declar
 
 > `optional` **vs?**: `string`
 
-Defined in: [lib/shader-module/shader-module.ts:69](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L69)
+Defined in: [lib/shader-module/shader-module.ts:71](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L71)
 
 GLSL vertex shader code

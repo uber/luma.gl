@@ -2,7 +2,7 @@
 
 > **getShaderModuleUniforms**<`ShaderModuleT`>(`module`, `props?`, `oldUniforms?`): `Record`<`string`, `Binding` | [`ShaderModuleUniformValue`](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ShaderModuleUniformValue.md)>
 
-Defined in: [lib/shader-module/shader-module.ts:162](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L162)
+Defined in: [lib/shader-module/shader-module.ts:164](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L164)
 
 Convert module props to uniforms
 
