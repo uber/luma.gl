@@ -80,6 +80,7 @@ export function projectGPUJoinColumns<Left extends GPUTypeMap, Right extends GPU
   }
 
   const leftBatchCount = lengths.filter(length => length > 0).length;
+  const bufferLayout = lengths.map(length => [length]);
   let remainingScratchBytes = maxScratchBytes;
   const projectedSources = new Map(
     sources.map((source, columnIndex) => {
@@ -91,10 +92,17 @@ export function projectGPUJoinColumns<Left extends GPUTypeMap, Right extends GPU
         );
       }
       const id = `${context.queryId}-join-projection-${columnIndex}`;
-      const values = createGPUQueryOutputVector(graph.device, id, lengths, format, false, true);
+      const values = createGPUQueryOutputVector(
+        graph.device,
+        id,
+        bufferLayout,
+        format,
+        false,
+        true
+      );
       ownedVectors.push(values);
       const valid = lengths.length
-        ? createGPUQueryOutputVector(graph.device, id + '-validity', lengths, 'uint32')
+        ? createGPUQueryOutputVector(graph.device, id + '-validity', bufferLayout, 'uint32')
         : undefined;
       if (valid) ownedVectors.push(valid);
       const sourceKey = source as keyof Right & string;
