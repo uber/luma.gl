@@ -52,6 +52,7 @@ import {
   isGPUCommandNodeProducer,
   isGPUOperation,
   type GPUGraphOperation,
+  type GPUOperation,
   type GPUOperationTree
 } from './gpu-operation';
 import {
@@ -74,6 +75,43 @@ import type {GPUGraphScalar, GPUGraphVector} from './gpu-graph-value';
 import type {GPUGraph} from './gpu-graph';
 /** Identifies storage shared only by the invocation's private texture planner. @internal */
 export const invocationTextureAllocations = Symbol();
+
+/** Check device-known operation requirements before allocating reusable kernels. @internal */
+export function validateWebGPUOperations<Parameters>(
+  operations: readonly GPUGraphOperation[],
+  compiler: GPUGraphCompiler<Parameters>,
+  contracts: GPUOperationContracts
+): void {
+  for (const operation of operations) {
+    if (operation instanceof GPUCompositeOperation && operation.type === 'composite') {
+      validateWebGPUOperations(operation.operations, compiler, contracts);
+      continue;
+    }
+    if (isGPUOperation(operation)) {
+      resolveWebGPULowerer(operation, compiler, contracts);
+      if (operation instanceof GPUConditionalOperation || operation instanceof GPULoopOperation)
+        validateWebGPUOperations(operation.operations, compiler, contracts);
+    }
+  }
+}
+
+/**
+ * Check required device features and find the lowering for a semantic operation.
+ * Returns undefined when a concrete producer can emit its own command nodes.
+ */
+function resolveWebGPULowerer<Parameters>(
+  operation: GPUOperation,
+  compiler: GPUGraphCompiler<Parameters>,
+  contracts: GPUOperationContracts
+) {
+  for (const feature of contracts.get(operation)?.requiredFeatures ?? [])
+    if (!compiler.device.features.has(feature))
+      throw new Error(`${operation.id} requires ${feature}`);
+  const lowerer = compiler.lowerings.find(lowering => lowering.type === operation.type)?.lower;
+  if (!lowerer && !('getNodes' in operation) && !isGPUCommandNodeProducer(operation))
+    throw new Error(`GPUGraph operation "${operation.id}" has no WebGPU lowering`);
+  return lowerer;
+}
 
 export type GPUGraphBindings = {
   /** @internal */
@@ -607,9 +645,7 @@ export class GPUGraphCompiler<Parameters = void> {
         return;
       }
       if (isGPUOperation(operation)) {
-        for (const feature of state.contracts.get(operation)?.requiredFeatures ?? [])
-          if (!this.device.features.has(feature)) throw new Error(`${id} requires ${feature}`);
-        const lowerer = this.lowerings.find(lowering => lowering.type === operation.type)?.lower;
+        const lowerer = resolveWebGPULowerer(operation, this, state.contracts);
         if (lowerer) {
           const invoke = () =>
             (operation instanceof GPUCopyOperation &&

@@ -182,3 +182,8 @@ Each compilation reads an operation's contract once and shares it across declara
 resolution, validation, and lowering. A new compilation captures the contract again.
 An output descriptor that inherits dimensions from an input still resolves against the
 bindings for each invocation.
+
+On WebGPU, `graph.compile(device, {lowerings})` checks that each semantic operation
+has an implementation and that the device supports its required features. Compilation
+can report a missing lowering before the application supplies its first input. Buffer
+sizes, texture views, and other binding-dependent requirements are checked at execution.

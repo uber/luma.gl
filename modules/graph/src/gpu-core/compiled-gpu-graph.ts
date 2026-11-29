@@ -13,7 +13,11 @@ import {
 } from './gpu-texture-plan';
 import {GPUGraph} from './gpu-graph';
 import type {CompiledGPUCommandGraph} from './gpu-command-graph';
-import {GPUGraphCompiler, invocationTextureAllocations} from './gpu-graph-compiler';
+import {
+  GPUGraphCompiler,
+  invocationTextureAllocations,
+  validateWebGPUOperations
+} from './gpu-graph-compiler';
 import type {GPUOperationLowering} from './gpu-graph-lowering';
 import {
   GPUGraphState,
@@ -84,6 +88,11 @@ export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = GPUGraphOutputs>
       );
       return;
     }
+    validateWebGPUOperations(
+      this.program.operations,
+      this.compiler,
+      this.program.operationContracts
+    );
     try {
       for (const plan of this.program.expressions)
         this.kernels.set(plan.operation, new GPUExpressionKernel(device, this.program, plan));
