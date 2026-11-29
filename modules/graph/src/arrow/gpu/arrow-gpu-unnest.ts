@@ -55,6 +55,8 @@ export type ArrowUnnestField = GPUUnnestField &
     childIndex?: number;
     /** Arrow scalar type used to choose an exact upload conversion. */
     arrowType?: DataType;
+    /** Additional labels used by join partners in the same equality domain. */
+    textLabels?: Vector;
     /** Batch-aligned vector when the value originates in the parent table. */
     parent?: Vector;
   }>;
@@ -132,6 +134,9 @@ export function compileArrowUnnestProjection(
     if (!field.arrowType || !isUnnestTextType(field.arrowType)) return undefined;
     /** Nulls remain represented by validity, independently of dictionary code zero. */
     const labels = new Set<string>();
+    if (field.textLabels) {
+      for (const value of field.textLabels) if (typeof value === 'string') labels.add(value);
+    }
     for (const {inputs} of prepared) {
       /** Read only the flattened or parent-aligned values selected for upload. */
       const input = inputs[index];
@@ -216,8 +221,8 @@ export function compileArrowUnnestProjection(
   );
 }
 
-/** Tests the Arrow text types mapped to shared UTF-8 codebooks. */
-function isUnnestTextType(type: DataType): boolean {
+/** Tests the Arrow text types mapped to shared UTF-8 codebooks. @internal */
+export function isUnnestTextType(type: DataType): boolean {
   return DataType.isUtf8(type) || (DataType.isDictionary(type) && DataType.isUtf8(type.dictionary));
 }
 

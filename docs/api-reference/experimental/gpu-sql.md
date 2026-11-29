@@ -305,8 +305,9 @@ exposes the supported parent scalars and the lateral outputs.
 Place an ordinary equality join after CROSS or LEFT UNNEST to look up an expanded
 value before filtering, aggregation, sorting, or pagination. The follow-up uses
 the ordinary GPU SQL unique-right index. Qualify parent, lateral, and right-side
-references using their original aliases. Expanded text join keys require
-compatible lexical codebooks on both sides.
+references using their original aliases. Matching UTF-8 keys share one lexical
+codebook across the expansion and the lookup table. Wildcard output qualifies
+repeated names with the corresponding relation alias.
 
 ## Inspecting a plan
 

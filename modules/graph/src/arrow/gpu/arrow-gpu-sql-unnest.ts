@@ -6,7 +6,7 @@ import type {Expression} from '@math.gl/sql/expressions';
 import type {CommandEncoder} from '@luma.gl/core';
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
 import {parseSQLSelectStatement} from '@math.gl/sql/parser';
-import {type Table} from 'apache-arrow';
+import {Table, Utf8, vectorFromArray} from 'apache-arrow';
 import {GPUDataFrame} from '../../gpu-dataframe/gpu-data-frame';
 import {CompiledGPUDataFrameJoin} from '../../gpu-dataframe/gpu-join-compiler';
 import {makeGPUAnalyticsTableFromArrowTable} from './arrow-gpu-analytics-adapters';
@@ -29,12 +29,38 @@ import {
   getArrowUnnestFields,
   getUnnestFormat,
   isArrowUnnestScalar,
+  isUnnestTextType,
   type ArrowUnnestField
 } from './arrow-gpu-unnest';
 import {
   makeArrowTableFromGPUAnalyticsTable,
   type ArrowTableFromGPUAnalyticsTableProps
 } from './arrow-gpu-analytics-readback';
+
+import {encodeArrowGPUTextKeys} from './arrow-gpu-text-keys';
+
+/** Keeps the first wildcard name and qualifies subsequent collisions. */
+function makeWildcardAliases(columns: readonly {name: string; qualifier: string}[]) {
+  const used = new Set<string>();
+  const originals = new Set(columns.map(column => column.name));
+  return columns.map(({name, qualifier}) => {
+    let alias = name;
+    if (used.has(alias)) {
+      alias = qualifier + '.' + name;
+      while (used.has(alias) || originals.has(alias)) alias += '_';
+    }
+    used.add(alias);
+    return {
+      expression: {
+        type: 'MemberExpression' as const,
+        object: {type: 'Identifier' as const, name: qualifier},
+        property: {type: 'Identifier' as const, name},
+        computed: false
+      },
+      alias
+    };
+  });
+}
 
 /** Options for SQL over a bounded Arrow collection expansion. */
 export type ArrowGPUSQLUnnestOptions = GPUSQLQueryOptions &
@@ -323,21 +349,13 @@ export function compileArrowGPUSQLUnnest(
           return item;
         return {...item, alias: readGPUSQLColumn(expression).name};
       })
-    : [
+    : makeWildcardAliases([
         ...Array.from(parents.keys(), name => ({name, qualifier: parentAlias})),
         ...aliases.map(name => ({name, qualifier: lateralAlias})),
         ...(exposesRight && rightAlias && rightTable
           ? rightTable.schema.fields.map(({name}) => ({name, qualifier: rightAlias}))
           : [])
-      ].map(({name, qualifier}) => ({
-        expression: {
-          type: 'MemberExpression' as const,
-          object: {type: 'Identifier' as const, name: qualifier},
-          property: {type: 'Identifier' as const, name},
-          computed: false
-        },
-        alias: name
-      }));
+      ]);
 
   /** Physical right fields needed by ON or downstream expressions. */
   const rightColumns = new Set<string>();
@@ -379,6 +397,26 @@ export function compileArrowGPUSQLUnnest(
         }))
       }
     : {...statement, select};
+  /** Merge the lookup values into the expanded key's lexical codebook before upload. */
+  const on = downstream.joins[0]?.on;
+  let textJoinKey: {left: string; right: string} | undefined;
+  if (rightTable && on?.type === 'BinaryExpression' && on.operator === '==') {
+    const first = readGPUSQLColumn(on.left);
+    const second = readGPUSQLColumn(on.right);
+    const [left, right] = first.qualifier === rightAlias ? [second, first] : [first, second];
+    const fieldIndex = fields.findIndex(field => field.name === left.name);
+    const field = fields[fieldIndex];
+    const rightValues = right.qualifier === rightAlias ? rightTable.getChild(right.name) : null;
+    if (
+      field?.arrowType &&
+      isUnnestTextType(field.arrowType) &&
+      rightValues &&
+      isUnnestTextType(rightValues.type)
+    ) {
+      fields[fieldIndex] = {...field, textLabels: rightValues};
+      textJoinKey = {left: left.name, right: right.name};
+    }
+  }
   /** An owned joined dataframe is released on failure or with the compiled plan. */
   let joined: GPUDataFrame | undefined;
 
@@ -395,7 +433,26 @@ export function compileArrowGPUSQLUnnest(
   try {
     if (rightTable) {
       /** Dynamic Arrow schemas are validated by the upload adapter. */
-      const uploaded = makeGPUAnalyticsTableFromArrowTable(graph.device, rightTable, {
+      const lookup = textJoinKey
+        ? encodeArrowGPUTextKeys(
+            {
+              lookup: rightTable,
+              labels: new Table({
+                value: vectorFromArray(
+                  expansion.dictionaries[textJoinKey.left].values.slice(),
+                  new Utf8()
+                )
+              })
+            },
+            [
+              [
+                {table: 'lookup', column: textJoinKey.right},
+                {table: 'labels', column: 'value'}
+              ]
+            ]
+          ).lookup
+        : rightTable;
+      const uploaded = makeGPUAnalyticsTableFromArrowTable(graph.device, lookup, {
         columns: Array.from(rightColumns)
       });
       joined = new GPUDataFrame({...uploaded, ownership: 'owned'}) as unknown as GPUDataFrame;

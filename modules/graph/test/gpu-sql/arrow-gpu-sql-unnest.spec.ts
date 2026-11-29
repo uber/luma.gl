@@ -272,3 +272,41 @@ test('orders and paginates a right-side payload from an expanded wildcard projec
     compiled.destroy();
   }
 });
+
+test('shares lexical text lookup keys and qualifies colliding wildcard names', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const list = new arrow.List(new arrow.Field('item', new arrow.Utf8(), true));
+  const parents = new arrow.Table({
+    id: arrow.vectorFromArray([1, 2], new arrow.Int32()),
+    labels: arrow.vectorFromArray([['é', 'b'], ['missing']], list)
+  });
+  const lookup = new arrow.Table({
+    id: arrow.vectorFromArray([7, 8, 9], new arrow.Int32()),
+    label: arrow.vectorFromArray(
+      ['é', 'a', 'b'],
+      new arrow.Dictionary(new arrow.Utf8(), new arrow.Int8())
+    )
+  });
+  const sql = `SELECT * FROM parents p CROSS JOIN UNNEST(p.labels) AS u(value)
+    LEFT JOIN lookup l ON u.value = l.label ORDER BY p.id, u.value`;
+  const compiled = compileArrowGPUSQLUnnest(
+    new GPUCommandGraph(device),
+    sql,
+    {parents, lookup},
+    {capacity: 8}
+  );
+  try {
+    const encoder = device.createCommandEncoder();
+    compiled.encode(encoder);
+    device.submit(encoder.finish());
+    const result = await compiled.readArrow();
+    expect(Array.from(result, row => row.toJSON())).toEqual([
+      {id: 1, value: 'b', 'l.id': 9, label: 'b'},
+      {id: 1, value: 'é', 'l.id': 7, label: 'é'},
+      {id: 2, value: 'missing', 'l.id': null, label: null}
+    ]);
+  } finally {
+    compiled.destroy();
+  }
+});
