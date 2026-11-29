@@ -148,3 +148,9 @@ export type {
 
 export {GPURenderInputs} from '../gpu-core/gpu-render-inputs';
 export type {GPURenderInputsProps} from '../gpu-core/gpu-render-inputs';
+
+export type {
+  GPUGraphResultSelection,
+  GPUGraphCompileOptions,
+  GPUGraphSelectedResults
+} from '../gpu-core/gpu-result-selection';

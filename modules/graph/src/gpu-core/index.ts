@@ -683,7 +683,6 @@ export {GPUExpressionOperation} from './gpu-expression-operation';
 export type {GPUExpressionOperationProps, GPUExpressionAST} from './gpu-expression-operation';
 export {CompiledGPUGraph, PreparedGPUGraphExecution} from './compiled-gpu-graph';
 export type {
-  GPUGraphCompileOptions,
   GPUGraphRunBindings,
   GPUGraphRunOptions
 } from './gpu-expression-plan';
@@ -751,3 +750,9 @@ export type {GPUIterationBatchProps, GPUIterationBatchResult} from './gpu-iterat
 
 export {setGPUComputeDispatchWorkgroups} from './gpu-command-dispatch-metadata';
 export type {GPUComputeDispatchWorkgroups} from './gpu-command-dispatch-metadata';
+
+export type {
+  GPUGraphResultSelection,
+  GPUGraphCompileOptions,
+  GPUGraphSelectedResults
+} from './gpu-result-selection';

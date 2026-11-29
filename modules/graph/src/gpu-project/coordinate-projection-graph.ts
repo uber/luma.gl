@@ -40,7 +40,7 @@ export class CoordinateProjectionGraph {
         projection: props.projection
       })
     );
-    this.graph = graph.compile(device, {outputs: ['positions']});
+    this.graph = graph.compile(device, {outputs: {positions: gpuGraph.vector(props.format)}});
   }
 
   /** Borrow input storage and preserve row/chunk boundaries; each result owns independent storage. */

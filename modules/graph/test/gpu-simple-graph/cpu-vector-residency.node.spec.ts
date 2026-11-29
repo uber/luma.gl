@@ -36,8 +36,8 @@ test('CPU chains return CPUVector without GPU allocation or readback', async () 
       })
     );
   }
-  const compiled = graph.compile<Record<string, CPUVector>>(device, {
-    outputs: ['result'],
+  const compiled = graph.compile(device, {
+    outputs: {result: gpuGraph.vector('float32')},
     outputLocations: {result: 'cpu'}
   });
   const source = new CPUVector({
