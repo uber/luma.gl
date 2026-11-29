@@ -181,17 +181,29 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
       typeof window === 'undefined' ? '' : window.location.search
     );
     const isCompatibilityDevice = device.info.featureLevel === 'compatibility';
-    if (
-      isCompatibilityDevice &&
-      (device.limits.maxStorageBuffersInVertexStage < (this.executionMode === 'graph' ? 2 : 8) ||
-        (this.executionMode === 'graph' &&
-          (device.limits.maxStorageBuffersPerShaderStage < 8 ||
-            device.limits.maxComputeInvocationsPerWorkgroup < 256 ||
-            device.limits.maxComputeWorkgroupSizeX < 256)))
-    ) {
-      throw new Error(
-        'The selected WebGPU adapter does not meet the Gaussian splat renderer limits.'
-      );
+    if (isCompatibilityDevice) {
+      const limits = device.limits;
+      let supportsRenderer: boolean;
+
+      switch (this.executionMode) {
+        case 'graph':
+          supportsRenderer =
+            limits.maxStorageBuffersInVertexStage >= 2 &&
+            limits.maxStorageBuffersPerShaderStage >= 8 &&
+            limits.maxComputeInvocationsPerWorkgroup >= 256 &&
+            limits.maxComputeWorkgroupSizeX >= 256;
+          break;
+
+        case 'cpu':
+          supportsRenderer = limits.maxStorageBuffersInVertexStage >= 8;
+          break;
+      }
+
+      if (!supportsRenderer) {
+        throw new Error(
+          'The selected WebGPU adapter does not meet the Gaussian splat renderer limits.'
+        );
+      }
     }
     this.diagnostics = this.executionMode === 'graph' ? new GPUGraphDiagnostics() : undefined;
     this.localLoadersConfiguration = getLocalGaussianSplatLoadersConfiguration(
