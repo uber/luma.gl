@@ -93,6 +93,16 @@ describe('published Gaussian splat viewer', () => {
     device.destroy();
   });
 
+  test('reports insufficient WebGPU compatibility limits before starting the renderer', () => {
+    installViewerWindow();
+    const device = makeViewerWebGPUDevice();
+    Object.assign(device.info, {featureLevel: 'compatibility'});
+    expect(() => new GaussianSplatsAnimationLoopTemplate({device} as AnimationProps)).toThrow(
+      'The WebGPU device limits are insufficient for the Gaussian splat renderer.'
+    );
+    device.destroy();
+  });
+
   test('uses an isolated per-instance default scene to select the paged RAD renderer', () => {
     installViewerWindow();
     const device = makeViewerWebGPUDevice();

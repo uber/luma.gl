@@ -55,7 +55,12 @@ describe('responsive GPGPU website examples', () => {
     expect(examplesSource).toContain("import('../../examples/arrow/arrow-example-panels')");
     expect(examplesSource).toContain('loadTemplate={loadPacketSprayingApp}');
     expect(lifecycleSource).toContain('deferredTemplate?.loader === props.loadTemplate');
-    expect(lifecycleSource).toContain('return sharedDevice');
+    expect(lifecycleSource).toContain('return await createRequestedDevice(request)');
+    const deviceStoreSource = readFileSync(
+      path.join(process.cwd(), 'website/src/react-luma/store/device-store.tsx'),
+      'utf8'
+    );
+    expect(deviceStoreSource).toContain('cachedDevice[cacheKey] ||=');
   });
 
   test('loads heavyweight compute and precision applications only when their route requests them', () => {
