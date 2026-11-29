@@ -41,9 +41,12 @@ import {encodeArrowGPUTextKeys} from './arrow-gpu-text-keys';
 
 /** Keeps the first wildcard name and qualifies subsequent collisions. */
 function makeWildcardAliases(columns: readonly {name: string; qualifier: string}[]) {
+  /** Output labels already assigned in projection order. */
   const used = new Set<string>();
+  /** Original source names that may be emitted later in the wildcard. */
   const originals = new Set(columns.map(column => column.name));
   return columns.map(({name, qualifier}) => {
+    /** Prefer the unqualified name until it would collide. */
     let alias = name;
     if (used.has(alias)) {
       alias = qualifier + '.' + name;
@@ -399,13 +402,20 @@ export function compileArrowGPUSQLUnnest(
     : {...statement, select};
   /** Merge the lookup values into the expanded key's lexical codebook before upload. */
   const on = downstream.joins[0]?.on;
+  /** Physical expansion key and lookup name to encode together. */
   let textJoinKey: {left: string; right: string} | undefined;
   if (rightTable && on?.type === 'BinaryExpression' && on.operator === '==') {
+    /** Bound reference on the first side of the comparison. */
     const first = readGPUSQLColumn(on.left);
+    /** Bound reference on the second side of the comparison. */
     const second = readGPUSQLColumn(on.right);
+    /** Normalize the operands into expansion and lookup order. */
     const [left, right] = first.qualifier === rightAlias ? [second, first] : [first, second];
+    /** Existing expansion output associated with the key. */
     const fieldIndex = fields.findIndex(field => field.name === left.name);
+    /** Arrow type and binding for the expanded equality key. */
     const field = fields[fieldIndex];
+    /** Lookup-side logical values used to seed the lexical codebook. */
     const rightValues = right.qualifier === rightAlias ? rightTable.getChild(right.name) : null;
     if (
       field?.arrowType &&
@@ -450,7 +460,7 @@ export function compileArrowGPUSQLUnnest(
                 {table: 'labels', column: 'value'}
               ]
             ]
-          ).lookup
+          )['lookup']
         : rightTable;
       const uploaded = makeGPUAnalyticsTableFromArrowTable(graph.device, lookup, {
         columns: Array.from(rightColumns)
