@@ -282,7 +282,7 @@ The same parameterized `GPURenderOperation` can be added to a compatible full We
 Reusable SimpleGraph programs accept `GPUCPUOperation`, imported from `@luma.gl/graph`. The same operation also runs in `GPUGraph` on WebGPU. SimpleGraph supports CPU execution through `new GPUSimpleGraph().compile(device)`; evaluator recipes are not supported.
 
 ```
-import {GPUCPUOperation, GPUExpressionOperation, gpuGraph} from '@luma.gl/graph';
+import {GPUCPUOperation, GPUExpressionOperation} from '@luma.gl/graph';
 
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
@@ -300,9 +300,9 @@ graph.add(new GPUCPUOperation({
 
   outputs: {
 
-    meshPositions: gpuGraph.vector('float32x2'),
+    meshPositions: {type: 'vector', format: 'float32x2'},
 
-    meshIndices: gpuGraph.vector('uint32')
+    meshIndices: {type: 'vector', format: 'uint32'}
 
   },
 
@@ -322,7 +322,7 @@ graph.add(new GPUCPUOperation({
 
 graph.add(new GPUExpressionOperation({output: 'scaled', expression: 'meshPositions * 2'}));
 
-const compiled = graph.compile(device, {outputs: {scaled: gpuGraph.vector('float32x2'), meshIndices: gpuGraph.vector('uint32')}});
+const compiled = graph.compile(device, {outputs: {scaled: {type: 'vector', format: 'float32x2'}, meshIndices: {type: 'vector', format: 'uint32'}}});
 
 const results = await compiled.run({inputs: {positions: positionsVector}});
 ```

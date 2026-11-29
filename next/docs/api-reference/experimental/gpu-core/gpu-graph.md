@@ -165,7 +165,7 @@ Backend portability is a design constraint, not a promise of an immediate CUDA i
 
 ## Explicit compiler declarations[​](#explicit-compiler-declarations "Direct link to Explicit compiler declarations")
 
-Use the instance methods `graph.scalar(name, format)`, `graph.vector(name, format, ...)`, and `graph.texture(name, props)` when constructing a program with explicit compiler bindings. Each method adds a named declaration to this graph and returns a reference for operations. `graph.textureView(texture, props)` selects a subresource of a declared texture. The conjugate-gradient program uses explicit declarations for its solver vectors and iteration scalars.
+Use the compiler declaration methods `graph.compiler.scalar(name, format)`, `graph.compiler.vector(name, format, ...)`, and `graph.compiler.texture(name, props)` when constructing a program with explicit compiler bindings. Each method adds a named declaration to this graph and returns a reference for operations. `graph.compiler.textureView(texture, props)` selects a subresource of a declared texture. The conjugate-gradient program uses explicit declarations for its solver vectors and iteration scalars.
 
 For reusable application graphs, declare external inputs with `addInput` and mutable vectors with `addState`. An operation's contract declares its results. See [Graph inputs, results, and state](https://luma.gl/next/docs/api-reference/graph/gpu-graph-values.md).
 
@@ -174,9 +174,9 @@ For reusable application graphs, declare external inputs with `addInput` and mut
 A `GPUData` describes one physical chunk. A `GPUVector` is an ordered logical sequence of chunks. `GPUGraphVector` declares its logical format and length, plus optional `chunkLengths` when the application needs a particular partition. A single chunk follows the same compilation path.
 
 ```
-const input = graph.vector('input', 'float32', batch0.length + batch1.length, {external: true});
+const input = graph.compiler.vector('input', 'float32', batch0.length + batch1.length, {external: true});
 
-const output = graph.vector('output', 'float32', input.length, {
+const output = graph.compiler.vector('output', 'float32', input.length, {
 
   chunkLengths: [batch0.length, batch1.length]
 
@@ -223,7 +223,7 @@ compiler.compile(graph, {
 
 See [Buffers and textures](https://luma.gl/next/docs/api-reference/experimental/gpu-core/resources.md) for logical values, views, imported and transient ownership, hazard tracking, history, resizing, and encoding contracts.
 
-`graph.texture(id, props)` declares logical texture storage using the graph texture descriptor fields plus `external`. `graph.textureView(texture, props)` selects subresources without allocating storage. `GPUGraphCompiler.compile()` accepts optional `textures` defaults; imported textures may also be supplied when encoding. `compilation.textures` exposes logical graph texture handles. Custom lowerers resolve storage with `resolveTexture()` and views with `resolveTextureView()`.
+`graph.compiler.texture(id, props)` declares logical texture storage using the graph texture descriptor fields plus `external`. `graph.compiler.textureView(texture, props)` selects subresources without allocating storage. `GPUGraphCompiler.compile()` accepts optional `textures` defaults; imported textures may also be supplied when encoding. `compilation.textures` exposes logical graph texture handles. Custom lowerers resolve storage with `resolveTexture()` and views with `resolveTextureView()`.
 
 `CompiledGPUGraph.createState()` creates a `GPUGraphState` with explicit borrowing or copying, reset, and destruction. See [Mutable graph state](https://luma.gl/next/docs/api-reference/graph/gpu-graph-state.md).
 
@@ -236,7 +236,7 @@ Reusable `compile(device)` programs also support named texture inputs and operat
 ```
 import {
 
-  GPUGraph, GPUGraphGroupAggregation, GPUGraphReduction, gpuGraph
+  GPUGraph, GPUGraphGroupAggregation, GPUGraphReduction
 
 } from '@luma.gl/graph/gpu-graph';
 
@@ -279,7 +279,7 @@ compiled.destroy();
 
 ### Inputs and outputs[​](#inputs-and-outputs "Direct link to Inputs and outputs")
 
-* `GPUGraphGroupAggregation` accepts dense `uint32` keys and an optional `uint32` mask. Nonzero mask values select rows; keys outside `[0, groupCount)` are ignored. `count` returns `uint32`; `sum`, `min`, `max`, and `mean` accept finite `float32` contributions and return `float32`. `groupCount` infers a packed result length. It can be omitted with the concrete compiler API when output dimensions are declared explicitly using `graph.vector(...)`.
+* `GPUGraphGroupAggregation` accepts dense `uint32` keys and an optional `uint32` mask. Nonzero mask values select rows; keys outside `[0, groupCount)` are ignored. `count` returns `uint32`; `sum`, `min`, `max`, and `mean` accept finite `float32` contributions and return `float32`. `groupCount` infers a packed result length. It can be omitted with the concrete compiler API when output dimensions are declared explicitly using `graph.compiler.vector(...)`.
 * `GPUGraphReduction` accepts scalar `uint32`, `sint32`, or `float32` inputs and an optional `uint32` mask. `sum`, `min`, and `max` return one row; `extent` returns two rows containing minimum and maximum. Output format matches input format.
 * Logical references may be names or typed `GPUGraphVector` objects. Inputs retain their supported chunk/stride layouts and masks may have independent partitions. Destinations must be one packed chunk. Use `outputTargets` for caller-owned result storage; operation-defined results cannot overwrite inputs or `addState()`.
 
@@ -292,7 +292,7 @@ The compiler uses existing kernels and graph-owned scratch storage. Operations e
 `GPUCommandOperation` gives a command-node producer a logical value contract and named ports. The contract declares reads, writes, output types, and shapes for planning. The factory receives resources resolved for each execution, including the chunk boundaries produced by preceding CPU operations.
 
 ```
-import {GPUCommandOperation, GPUScan, gpuGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandOperation, GPUScan} from '@luma.gl/graph/gpu-core';
 
 
 
@@ -304,7 +304,7 @@ program.add(new GPUCommandOperation({
 
   contract: {
 
-    outputs: {prefixes: gpuGraph.vector('uint32')},
+    outputs: {prefixes: {type: 'vector', format: 'uint32'}},
 
     values: [
 

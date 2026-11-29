@@ -51,14 +51,10 @@ compiled.destroy();
 
 There are no declarations for `scaled` or `lengths`. Expressions infer their numeric formats, component widths, and scalar/vector kinds from their inputs. Result declarations are resolved on a compilation snapshot; compilation does not add declarations to the authored graph.
 
-Use an inline descriptor for a single declaration. When several inputs or operations share a format, `gpuGraph` provides optional factories that preserve its literal type:
+Use an inline descriptor for a single declaration. When several inputs or operations share a format, name the descriptor and use `as const` to retain its literal type:
 
 ```
-import {gpuGraph} from '@luma.gl/graph';
-
-
-
-const point = gpuGraph.vector('float32x3');
+const point = {type: 'vector', format: 'float32x3'} as const;
 
 graph.addInput('start', point);
 
@@ -67,7 +63,7 @@ graph.addInput('end', point);
 
 The descriptor contains format metadata. Each `addInput` gives that format a name in the graph, and each run supplies the two vectors independently. For images, see [texture values and execution bindings](https://luma.gl/next/docs/api-reference/graph/gpu-graph-textures.md).
 
-The similarly named instance methods such as `graph.vector(name, format, ...)` belong to [explicit compiler authoring](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-graph.md#explicit-compiler-declarations). A vector's length and exact chunk boundaries normally come from execution bindings, so the same compiled graph can run on differently sized batches. Optional `{length, chunkLengths}` constraints are checked rather than used to repack inputs.
+Compiler declarations such as `graph.compiler.vector(name, format, ...)` belong to [explicit compiler authoring](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-graph.md#explicit-compiler-declarations). A vector's length and exact chunk boundaries normally come from execution bindings, so the same compiled graph can run on differently sized batches. Optional `{length, chunkLengths}` constraints are checked rather than used to repack inputs.
 
 ## Select results and optionally supply storage[​](#select-results-and-optionally-supply-storage "Direct link to Select results and optionally supply storage")
 
@@ -221,7 +217,7 @@ const copyContract: GPUOperationContract = {
 
 Import `GPUOperationContract` as a type from `@luma.gl/graph`. Output inference receives no GPU data or device and must not allocate resources or have side effects. It may run more than once during compilation. The operation's lowering uses the resolved names through `context.resolveVector()` or `context.resolveScalar()` as before.
 
-Add producers before consumers. Produced results have a single writer. A missing producer, multiple writers, writes to inputs, and result names conflicting with inputs or state fail at compilation. Existing explicit `.scalar()`/`.vector()` declarations and flat execution bindings remain supported for existing graph consumers; the role-based interface uses grouped bindings. Evaluator APIs are unchanged.
+Add producers before consumers. Produced results have a single writer. A missing producer, multiple writers, writes to inputs, and result names conflicting with inputs or state fail at compilation. Explicit compiler declarations such as `graph.compiler.vector()` accept flat execution bindings. Application declarations use grouped `inputs` and `state` bindings.
 
 ## Mutable state[​](#mutable-state "Direct link to Mutable state")
 
@@ -243,7 +239,7 @@ await compiled.run({
 
 Supply initialized state on every invocation. Reusing the same vector preserves its contents across runs; rebinding a different initialized vector starts from that vector's contents. The compiled graph does not retain or destroy these plain state bindings. A selected state output is the same borrowed vector, not transferred ownership.
 
-State currently requires vector storage. Represent a single mutable GPU element as a vector with `{length: 1}`; `gpuGraph.scalar()` remains a host numeric input or an operation-produced scalar result, not a persistent GPU scalar binding. Expressions cannot write directly to state. Use `GPUCopyOperation({input: 'nextPositions', target: 'positions'})` after producing an expression result.
+State currently requires vector storage. Represent a single mutable GPU element as a vector with `{length: 1}`; a scalar remains a host numeric input or an operation-produced scalar result, not a persistent GPU scalar binding. Expressions cannot write directly to state. Use `GPUCopyOperation({input: 'nextPositions', target: 'positions'})` after producing an expression result.
 
 For independent owned copies and explicit reset/cleanup, use `compiled.createState(bindings, {copy: true})` and pass the resulting `GPUGraphState` as `state`. Borrowing remains the default. See [Mutable graph state](https://luma.gl/next/docs/api-reference/graph/gpu-graph-state.md) for initialization, reset, ownership, and caller-owned encoding examples.
 
@@ -269,7 +265,7 @@ Selected results belong to the caller. Failures release invocation-owned interme
 
 ## CPUVector bindings and lazy transfers[​](#cpuvector-bindings-and-lazy-transfers "Direct link to CPUVector bindings and lazy transfers")
 
-Reusable numeric GPUGraph and GPUSimpleGraph programs accept `CPUVector` inputs alongside GPUVector inputs. Declarations keep the same `gpuGraph.vector()` format and shape contract. Select the expected descriptor in `outputs` and set `outputLocations: {result: 'cpu'}` to infer a CPUVector of that format. Omitted numeric output locations return GPUVectors.
+Reusable numeric GPUGraph and GPUSimpleGraph programs accept `CPUVector` inputs alongside GPUVector inputs. Declarations keep the same vector format and shape contract. Select the expected descriptor in `outputs` and set `outputLocations: {result: 'cpu'}` to infer a CPUVector of that format. Omitted numeric output locations return GPUVectors.
 
 CPU callback results remain in CPU memory until a GPU consumer or GPU output needs them. GPU results are read back only for CPU consumers or CPU outputs. Each invocation caches both representations, sharing an upload or readback across branches. Caches do not survive a run. CPU input buffers are borrowed and must remain unchanged until the run settles. Callback input arrays remain read-only snapshots; array-returning callbacks remain compatible.
 

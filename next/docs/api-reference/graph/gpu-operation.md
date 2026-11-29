@@ -9,7 +9,7 @@ Built-in [upload/copy](https://luma.gl/next/docs/api-reference/graph/gpu-transfe
 ## Contract types[​](#contract-types "Direct link to Contract types")
 
 ```
-import {GPUGraph, gpuGraph, type GPUOperation, type GPUOperationContract, type GPUOperationLowering} from '@luma.gl/graph';
+import {GPUGraph, type GPUOperation, type GPUOperationContract, type GPUOperationLowering} from '@luma.gl/graph';
 
 
 
@@ -33,7 +33,7 @@ class CopyRows implements GPUOperation {
 
     this.contract = {
 
-      outputs: {[output]: gpuGraph.vector('uint32x2')},
+      outputs: {[output]: {type: 'vector', format: 'uint32x2'}},
 
       values: [
 

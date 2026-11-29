@@ -5,7 +5,7 @@ Reusable `GPUGraph` programs declare texture inputs without allocating storage o
 ## Declare and copy a texture[​](#declare-and-copy-a-texture "Direct link to Declare and copy a texture")
 
 ```
-import {GPUGraph, GPUCopyOperation, gpuGraph} from '@luma.gl/graph';
+import {GPUGraph, GPUCopyOperation} from '@luma.gl/graph';
 
 
 
@@ -19,7 +19,7 @@ graph.add(new GPUCopyOperation({input: 'image', output: 'result'}));
 
 
 
-const compiled = graph.compile(device, {outputs: {result: gpuGraph.texture({format: 'rgba8unorm'})}});
+const compiled = graph.compile(device, {outputs: {result: {type: 'texture', format: 'rgba8unorm'}}});
 
 const {result} = await compiled.run({inputs: {image: sourceTexture}});
 
@@ -75,7 +75,9 @@ const operation = {
 
     outputs: {
 
-      filtered: gpuGraph.texture({
+      filtered: {
+
+        type: 'texture',
 
         format: 'rgba16float',
 
@@ -85,7 +87,7 @@ const operation = {
 
         samples: 1
 
-      })
+      }
 
     }
 
@@ -107,7 +109,7 @@ Inputs are read-only. Results must have a producer before a consumer, and are si
 Supply a `TextureView` to bind a selected mip/layer range. Sizes are relative to the selected base mip, and the graph preserves that selection when lowering and encoding:
 
 ```
-const compiled = graph.compile(device, {outputs: {result: gpuGraph.texture({format: 'rgba8unorm'})}});
+const compiled = graph.compile(device, {outputs: {result: {type: 'texture', format: 'rgba8unorm'}}});
 
 const image = sourceTexture.createView({
 
@@ -173,4 +175,4 @@ For cancellation, abandon the encoder before destroying the prepared execution. 
 * In a chain of copies or fullscreen passes, both executors can reuse a private texture after its last reader. For example, in `source → a → b → c → result`, the pass writing `c` can reuse the storage for `a` if their resolved descriptors and usage flags permit it. Selecting `a` as a result keeps its storage separate. Each prepared execution owns its own temporaries.
 * Input textures and caller-supplied targets are borrowed. Other operation types use separate allocations in this reusable path. Each pass still executes, including repeated effects. See [composing effects](https://luma.gl/next/docs/api-guide/shaders/declarative-effects.md) for the engine adapter.
 
-The existing low-level `graph.texture()` and `GPUGraphCompiler` APIs remain available for concrete resource descriptors. Their resource and view rules are described in [buffers and textures](https://luma.gl/next/docs/api-reference/experimental/gpu-core/resources.md).
+The existing low-level `graph.compiler.texture()` and `GPUGraphCompiler` APIs remain available for concrete resource descriptors. Their resource and view rules are described in [buffers and textures](https://luma.gl/next/docs/api-reference/experimental/gpu-core/resources.md).

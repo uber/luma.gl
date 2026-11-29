@@ -62,7 +62,7 @@ Request a CPU output explicitly. Otherwise the final result is uploaded because 
 ```
 import {CPUData, CPUVector} from '@luma.gl/graph/gpu-data';
 
-import {GPUCPUOperation, gpuGraph} from '@luma.gl/graph';
+import {GPUCPUOperation} from '@luma.gl/graph';
 
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
@@ -90,7 +90,7 @@ graph.add(new GPUCPUOperation({
 
   id: 'double', inputs: {values: 'source'},
 
-  outputs: {result: gpuGraph.vector('float32')},
+  outputs: {result: {type: 'vector', format: 'float32'}},
 
   execute({inputs}) {
 
@@ -110,7 +110,7 @@ graph.add(new GPUCPUOperation({
 
 const compiled = graph.compile(device, {
 
-  outputs: {result: gpuGraph.vector('float32')}, outputLocations: {result: 'cpu'}
+  outputs: {result: {type: 'vector', format: 'float32'}}, outputLocations: {result: 'cpu'}
 
 });
 
