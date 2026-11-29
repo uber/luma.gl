@@ -4,6 +4,7 @@
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuGraph.
 
 import {type Binding} from '@luma.gl/core';
+import {setGPUComputeDispatchWorkgroups} from '../gpu-core/gpu-command-dispatch-metadata';
 import type {GPUComputeCommandNode} from '../gpu-core/gpu-command-node';
 import {Kernel} from '../execution/compute/kernel';
 import type {GPUCommandGraph, GraphBufferUse, GraphDataView} from '../gpu-core/gpu-command-graph';
@@ -402,7 +403,7 @@ function getBindingDeclarations(bindings: Record<string, ConnectedComponentsBind
 function getConnectedComponentsPass<Parameters>(
   props: ConnectedComponentsPassProps
 ): GPUComputeCommandNode<Parameters> {
-  return {
+  const node: GPUComputeCommandNode<Parameters> = {
     type: 'compute',
     id: props.id,
     resources: Object.values(props.bindings).map(({view, usage}) => ({buffer: view, usage})),
@@ -438,6 +439,8 @@ function getConnectedComponentsPass<Parameters>(
       };
     }
   };
+  const {x, y, z} = props.dispatchLayout;
+  return setGPUComputeDispatchWorkgroups(node, [x, y, z]);
 }
 
 /** Plans a bounded three-dimensional weak-component vertex or status dispatch. @internal */

@@ -56,8 +56,11 @@ export function addGPUGraphAlgorithmsConnectedComponents<Parameters>(
 
 /** Named, single-chunk uint32 CSR inputs and the operation-produced vertex labels. */
 export type GPUConnectedComponentsProps = {
+  /** Name of the packed uint32 CSR offset vector, including its sentinel. */
   offsets: string;
+  /** Name of the packed uint32 neighbor vector indexed by the offsets. */
   neighbors: string;
+  /** Name of the produced uint32 component-label vector, one row per vertex. */
   output: string;
   /** The offsets vector has vertexCount + 1 rows, including the final sentinel. */
   vertexCount: number;
