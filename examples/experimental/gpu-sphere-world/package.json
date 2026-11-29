@@ -10,7 +10,7 @@
     "build:website": "vite build --base ./ --outDir ../../../website/.generated/example-assets/standalone-examples/gpu-sphere-world"
   },
   "dependencies": {
-    "@deck.gl-community/panels": "9.4.10",
+    "@deck.gl-community/panels": "10.0.0-alpha.4",
     "@luma.gl/core": "10.0.0",
     "@luma.gl/engine": "10.0.0",
     "@luma.gl/graph": "10.0.0",

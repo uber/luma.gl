@@ -92,7 +92,7 @@
     "yaml": "^2.8.1"
   },
   "resolutions": {
-    "@deck.gl/core@npm:10.0.0-alpha.2": "patch:@deck.gl/core@npm%3A10.0.0-alpha.2#~/.yarn/patches/@deck.gl-core-npm-10.0.0-alpha.2-85f6768bd1.patch",
+    "@deck.gl/core@npm:10.0.0-alpha.3": "patch:@deck.gl/core@npm%3A10.0.0-alpha.3#~/.yarn/patches/@deck.gl-core-10.0.0-alpha.3.patch",
     "@cmfcmf/docusaurus-search-local": "^2.0.1",
     "@docusaurus/plugin-client-redirects": "^3.10.2",
     "@docusaurus/plugin-content-docs": "^3.10.2",
@@ -208,7 +208,7 @@
     "test-fast"
   ],
   "dependencies": {
-    "@deck.gl-community/panels": "9.4.10",
+    "@deck.gl-community/panels": "10.0.0-alpha.4",
     "@math.gl/core": "^5.0.5",
     "@types/offscreencanvas": "^2019.7.3",
     "preact": "^10.17.0"

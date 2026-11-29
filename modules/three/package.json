@@ -59,11 +59,11 @@
     "@luma.gl/core": "10.0.0"
   },
   "peerDependencies": {
-    "@deck.gl/core": "10.0.0-alpha.2",
+    "@deck.gl/core": "10.0.0-alpha.3",
     "three": "0.187.0"
   },
   "devDependencies": {
-    "@deck.gl/core": "10.0.0-alpha.2",
+    "@deck.gl/core": "10.0.0-alpha.3",
     "@types/three": "0.187.0",
     "three": "0.187.0"
   },

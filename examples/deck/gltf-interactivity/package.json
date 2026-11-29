@@ -9,10 +9,10 @@
     "build:website": "vite build --mode website --outDir ../../../website/.generated/example-assets/standalone-examples/gltf-interactivity --emptyOutDir"
   },
   "dependencies": {
-    "@deck.gl-community/panels": "9.4.10",
-    "@deck.gl/core": "10.0.0-alpha.2",
-    "@deck.gl/layers": "10.0.0-alpha.2",
-    "@deck.gl/mesh-layers": "10.0.0-alpha.2",
+    "@deck.gl-community/panels": "10.0.0-alpha.4",
+    "@deck.gl/core": "10.0.0-alpha.3",
+    "@deck.gl/layers": "10.0.0-alpha.3",
+    "@deck.gl/mesh-layers": "10.0.0-alpha.3",
     "@loaders.gl/core": "^5.0.3",
     "@loaders.gl/scene": "^5.0.3",
     "@luma.gl/core": "10.0.0",
