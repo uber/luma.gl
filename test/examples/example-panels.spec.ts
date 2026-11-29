@@ -689,6 +689,12 @@ describe('postprocessing effect settings', () => {
     }
   });
 
+  test('opens the optical effects from the shared documentation example', () => {
+    for (const effect of ['selectiveGlow', 'lensFlare', 'lightShafts']) {
+      expect(getInitialPostprocessingPassNames(effect)).toEqual([effect]);
+    }
+  });
+
   test('renders empty and inexpensive effect stacks at native resolution', () => {
     expect(getEffectResolutionScale([])).toBe(1);
     expect(getEffectResolutionScale(['bloom', 'vignette'])).toBe(1);

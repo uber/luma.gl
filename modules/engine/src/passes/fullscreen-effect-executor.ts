@@ -119,8 +119,9 @@ export class FullscreenEffectExecutor {
     this.shaderInputs = props.shaderInputs || new ShaderInputs(modules);
 
     const size = device.getCanvasContext().getDrawingBufferSize();
+    const colorFormat = props.colorFormat ?? device.preferredColorFormat;
     this.swapFramebuffers = new SwapFramebuffers(device, {
-      colorAttachments: [props.colorFormat || device.preferredColorFormat],
+      colorAttachments: [colorFormat],
       width: size[0],
       height: size[1]
     });
@@ -132,7 +133,7 @@ export class FullscreenEffectExecutor {
 
     const flipY = props.flipY ?? device.type === 'webgpu';
     this.passRenderers = props.shaderPasses.map(
-      shaderPass => new PassRenderer(device, shaderPass, this.shaderInputs, flipY)
+      shaderPass => new PassRenderer(device, shaderPass, this.shaderInputs, flipY, colorFormat)
     );
   }
 
@@ -346,7 +347,8 @@ class PassRenderer {
     device: Device,
     passDefinition: ShaderPassLike,
     shaderInputs: ShaderInputs,
-    flipY: boolean
+    flipY: boolean,
+    colorFormat: TextureFormatColor
   ) {
     this.device = device;
     this.shaderInputs = shaderInputs;
@@ -354,8 +356,12 @@ class PassRenderer {
 
     if (isCompositeShaderPass(passDefinition)) {
       validateRenderTargetNames(passDefinition.name, passDefinition.renderTargets || {});
-      this.renderTargets = createManagedRenderTargets(device, passDefinition.renderTargets || {});
-      const {compute, passes} = planFullscreenPasses(device, passDefinition);
+      this.renderTargets = createManagedRenderTargets(
+        device,
+        passDefinition.renderTargets || {},
+        colorFormat
+      );
+      const {compute, passes} = planFullscreenPasses(device, passDefinition, {colorFormat});
       if (compute) {
         this.computeRenderer = new FullscreenComputePass(
           device,
@@ -936,19 +942,21 @@ function resolveExecutionUniforms(
 
 function createManagedRenderTargets(
   device: Device,
-  renderTargets: Record<string, EffectResource>
+  renderTargets: Record<string, EffectResource>,
+  colorFormat: TextureFormatColor
 ): Record<string, ManagedRenderTarget> {
   const size = device.getCanvasContext().getDrawingBufferSize();
   const managedRenderTargets: Record<string, ManagedRenderTarget> = {};
 
-  for (const [name, spec] of Object.entries(renderTargets)) {
+  for (const [name, resource] of Object.entries(renderTargets)) {
+    const spec = resource.format ? resource : {...resource, format: colorFormat};
     if (spec.aliasFor) {
       const aliasedTarget = managedRenderTargets[spec.aliasFor];
       if (!aliasedTarget) {
         throw new Error(`${name}: target alias references an unknown earlier target`);
       }
       const targetSize = getRenderTargetSize(size, spec.scale);
-      const targetFormat = spec.format || device.preferredColorFormat;
+      const targetFormat = spec.format ?? colorFormat;
       if (
         spec.lifetime === 'history' ||
         aliasedTarget.spec.lifetime === 'history' ||

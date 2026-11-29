@@ -1,3 +1,5 @@
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 import {PostprocessingExample} from '@site/src/examples';
 import {ClientOnlyLiveExample} from '@site/src/components/docs/client-only-live-example';
 
@@ -338,6 +340,66 @@ history after both passes have been recorded.
 Call `resetHistory()` after a camera cut. Call `setSize()` when the input or
 output dimensions change. Submit pending work before rendering another frame,
 resizing, or destroying the upscaler.
+
+## Add glow, lens artifacts, and light shafts
+
+Use these effects after scene rendering and before tone mapping. Each adds
+a light contribution to the color chain and preserves scene alpha. Use a
+floating-point color format for HDR highlights. The effects use
+half-resolution intermediates and a full-resolution composite.
+
+- **Selective Glow** blurs the RGB field supplied as `highlightTexture`.
+  Write zero RGB outside selected or emissive regions. The effect uses
+  the Gaussian Blur shader on both axes and ignores the highlight alpha.
+  Set the radius in half-resolution texels and use intensity to scale the
+  additive contribution.
+- **Lens Flare** reads the same highlight binding and uses the ghost,
+  halo, and diffraction shader from HDR bloom. Set those intensities in
+  the effect options. Supply prefiltered highlights appropriate for the
+  desired flare size. The effect can run independently of bloom.
+- **Light Shafts** marches 16 samples per half-resolution pixel toward a
+  projected light in top-left UV coordinates. Bind `lightShaftsMask` with
+  visible light in red and zero behind occluders. Use decay and density to
+  control the contribution and travel distance. The mask supplies the
+  visibility information, so offscreen occluders require a different technique.
+
+```ts
+import {EffectRenderer} from '@luma.gl/engine';
+import {lensFlareEffect, lightShaftsEffect, selectiveGlowEffect} from '@luma.gl/engine/effects';
+
+const renderer = new EffectRenderer(device, {
+  colorFormat: 'rgba16float',
+  effects: [
+    {effect: selectiveGlowEffect, options: {radius: 12, intensity: 0.7}},
+    {effect: lensFlareEffect, options: {ghostIntensity: 0.4}},
+    {effect: lightShaftsEffect, options: {lightPosition: [0.65, 0.36]}}
+  ]
+});
+
+renderer.resize([width, height]);
+const litColor = renderer.renderToTexture({
+  sourceTexture: sceneColor,
+  bindings: {highlightTexture, lightShaftsMask}
+});
+```
+
+<Tabs>
+  <TabItem value="selective-glow" label="Selective Glow">
+    <ClientOnlyLiveExample activationLabel="Run the selective glow example" height={460}>
+      <PostprocessingExample effect="selectiveGlow" embedded showStats={false} />
+    </ClientOnlyLiveExample>
+  </TabItem>
+  <TabItem value="lens-flare" label="Lens Flare">
+    <ClientOnlyLiveExample activationLabel="Run the lens flare example" height={460}>
+      <PostprocessingExample effect="lensFlare" embedded showStats={false} />
+    </ClientOnlyLiveExample>
+  </TabItem>
+  <TabItem value="light-shafts" label="Light Shafts">
+    <ClientOnlyLiveExample activationLabel="Run the light shafts example" height={460}>
+      <PostprocessingExample effect="lightShafts" embedded showStats={false} />
+    </ClientOnlyLiveExample>
+  </TabItem>
+</Tabs>
 
 ## Resolve scene buffers
 
