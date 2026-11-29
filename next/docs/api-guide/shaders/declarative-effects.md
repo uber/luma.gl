@@ -103,6 +103,40 @@ const levels = {
 
 Loading interactive example…
 
+## Grade color and recover tonal detail[​](#grade-color-and-recover-tonal-detail "Direct link to Grade color and recover tonal detail")
+
+* **Curves** uses a caller-owned `curveTexture`. Pack equally spaced input samples across the width of a numeric RGBA texture with one row. Store the red, green, and blue response curves in RGB. Optionally store the master curve in alpha and enable `options.useMaster` to apply it first. Use a linear clamp sampler. The output preserves the source image alpha.
+* **Lift, Gamma, Gain** adjusts shadows, midtones, and overall channel levels in that order. Lift tapers to zero at white. Gamma above one brightens midtones. Gain multiplies the result. Set the same values in all three channels for global controls, or vary them to adjust the color balance.
+* **Shadows and Highlights** uses the blurred local luminance to decide where to lift shadows or reduce highlights. The final pass adjusts the full-resolution color. Use this effect on normalized RGB after tone mapping. Set the radius in half-resolution texels.
+
+```
+import {curvesEffect, liftGammaGainEffect, shadowsHighlightsEffect} from '@luma.gl/engine/effects';
+
+
+
+const grading = [
+
+  {effect: liftGammaGainEffect, options: {gamma: [1.1, 1, 0.95]}},
+
+  {effect: shadowsHighlightsEffect, options: {shadows: 0.2, highlights: 0.15}},
+
+  {effect: curvesEffect, options: {useMaster: true}}
+
+] as const;
+
+// Pass grading to EffectRenderer, and bind curveTexture on the frame.
+```
+
+* Curves
+* Lift, Gamma, Gain
+* Shadows and Highlights
+
+Loading interactive example…
+
+Loading interactive example…
+
+Loading interactive example…
+
 ## Apply glfx image filters[​](#apply-glfx-image-filters "Direct link to Apply glfx image filters")
 
 Loading interactive example…
