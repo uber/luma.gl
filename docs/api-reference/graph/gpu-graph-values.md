@@ -224,9 +224,8 @@ once during compilation. The operation's lowering uses the resolved names throug
 
 Add producers before consumers. Produced results have a single writer. A missing producer,
 multiple writers, writes to inputs, and result names conflicting with inputs or state fail
-at compilation. Existing explicit `.scalar()`/`.vector()` declarations and flat execution
-bindings remain supported for existing graph consumers; the role-based interface uses grouped
-bindings. Evaluator APIs are unchanged.
+at compilation. Explicit compiler declarations such as `graph.compiler.vector()` accept flat
+execution bindings. Application declarations use grouped `inputs` and `state` bindings.
 
 ## Mutable state
 
