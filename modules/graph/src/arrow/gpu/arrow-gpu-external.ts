@@ -484,8 +484,9 @@ export async function* joinArrowTablesWithGPU(
         const rightTileRows = Math.min(tileRows, Math.floor(pairCapacity / leftIds.length));
         /** Match state survives right tiles and decides outer/existence semantics once. */
         const matched = new Uint8Array(leftIds.length);
-        /** Keep one left tile uploaded while walking all compatible right tiles. */
+        /** Tracked GPU buffer bytes before allocating this left tile. */
         const baseline = getArrowGPUBufferBytes(device);
+        /** Keep one left tile uploaded while walking all compatible right tiles. */
         const residentLeft = new GPUDataFrame({
           ...makeGPUAnalyticsTableFromArrowTable(
             device,
@@ -496,6 +497,7 @@ export async function* joinArrowTablesWithGPU(
         });
         try {
           for (
+            /** Row offset of the current page within the right partition. */
             let rightStart = 0;
             rightPartition && rightStart < rightPartition.length;
             rightStart += rightTileRows
@@ -507,6 +509,7 @@ export async function* joinArrowTablesWithGPU(
               rightStart,
               Math.min(rightTileRows, rightPartition.length - rightStart)
             );
+            /** GPU-published pairs in the local identities of this tile. */
             const tile = await readJoinGPUTile(
               device,
               residentLeft,
