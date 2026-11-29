@@ -3,7 +3,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "version": "10.0.0-rc.2",
+  "version": "10.0.0",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -242,8 +242,8 @@
     }
   },
   "peerDependencies": {
-    "@luma.gl/core": "~10.0.0-rc.2",
-    "@luma.gl/shaders": "~10.0.0-rc.2",
+    "@luma.gl/core": "~10.0.0",
+    "@luma.gl/shaders": "~10.0.0",
     "apache-arrow": ">=17.0.0"
   },
   "peerDependenciesMeta": {
