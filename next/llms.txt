@@ -1324,7 +1324,7 @@ Describe GPU computations, bind data, and compose execution with rendering.
 - [@luma.gl/graph/gpu-data](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-data.md): Represent GPU buffers, typed views, constants, and vectors.
 - [@luma.gl/graph/gpu-dggs-benchmarks](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-dggs-benchmarks.md): Run and compare the workloads used to measure this GPU operation family.
 - [@luma.gl/graph/gpu-effects](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-effects.md): Compose GPU effects with graph operations.
-- [@luma.gl/graph/gpu-graph](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-graph.md): Compose GPU operations into reusable compute and render graphs.
+- [@luma.gl/graph/gpu-graph](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-graph.md): Use this entry when writing a custom operation lowering or working
 - [@luma.gl/graph/gpu-graph-algorithms-benchmarks](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-graph-algorithms-benchmarks.md): Run and compare the workloads used to measure this GPU operation family.
 - [@luma.gl/graph/gpu-project-benchmarks](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-project-benchmarks.md): Run and compare the workloads used to measure this GPU operation family.
 - [@luma.gl/graph/gpu-project-crs](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-project-crs.md): Use coordinate reference system metadata in GPU projection.

@@ -105,15 +105,11 @@ Compilation rejects undeclared identifiers, incompatible formats, duplicate expr
 The vector format fixes each row's component type and width. Vector length remains the number of rows and is supplied at execution; width is not another runtime dimension.
 
 ```
-graph.vector('positions', 'float32x3');
+graph.addInput('positions', gpuGraph.vector('float32x3'));
 
-graph.vector('offsets', 'float32x3');
+graph.addInput('offsets', gpuGraph.vector('float32x3'));
 
-graph.scalar('scale', 'float32');
-
-graph.vector('transformed', 'float32x3');
-
-graph.vector('indices', 'sint32x3');
+graph.addInput('scale', gpuGraph.scalar('float32'));
 
 graph.add(new GPUExpressionOperation({
 
@@ -149,11 +145,7 @@ Static `.xyzw` selectors choose one to four components per row. `positions.x` re
 `vec2(...)`, `vec3(...)`, and `vec4(...)` concatenate argument components in order. A single one-component argument replicates to the requested width. Otherwise the total component count must exactly match the constructor width; there is no implicit padding or truncation.
 
 ```
-graph.vector('positions', 'float32x3');
-
-graph.vector('homogeneous', 'float32x4');
-
-graph.vector('reordered', 'float32x3');
+graph.addInput('positions', gpuGraph.vector('float32x3'));
 
 graph.add(new GPUExpressionOperation({
 
@@ -182,12 +174,10 @@ Compilation reports the operation ID with concise width/type diagnostics, for ex
 
 Expressions accept `abs(x)`, `sqrt(x)`, `pow(x, exponent)`, `sin(x)`, `cos(x)`, `tan(x)`, `exp(x)`, and `log(x)`. Arguments may be nested expressions and named inputs. These functions operate on float32 values, and vector inputs are evaluated row by row. Numeric literals are float32; use integer declarations to retain exact 32-bit integer inputs. Only the documented bare function names are accepted: `Math.sin(x)`, arbitrary functions, and incorrect argument counts are rejected at compilation. Function names are intrinsic, not callable values supplied through bindings.
 
-Use `float32(x)`, `sint32(x)`, and `uint32(x)` for explicit numeric value conversions. When an output is explicitly declared, its type must match the expression result. For example:
+Use `float32(x)`, `sint32(x)`, and `uint32(x)` for explicit numeric value conversions. Here the operation infers a float32 result from the cast:
 
 ```
-graph.vector('indices', 'uint32');
-
-graph.vector('weights', 'float32');
+graph.addInput('indices', gpuGraph.vector('uint32'));
 
 graph.add(new GPUExpressionOperation({
 
@@ -236,13 +226,9 @@ All four functions are row-local: they preserve row counts and chunk boundaries.
 `dot` requires equal widths; write `dot(positions, vec3(scale))` to explicitly replicate a scalar. Integer inputs require a cast, such as `length(float32(integerPositions))`. The scalar row result broadcasts in surrounding arithmetic:
 
 ```
-graph.vector('positions', 'float32x3');
+graph.addInput('positions', gpuGraph.vector('float32x3'));
 
-graph.vector('distance', 'float32');
-
-graph.vector('direction', 'float32x3');
-
-graph.scalar('epsilon', 'float32'); // Bind a positive value, e.g. 1e-6.
+graph.addInput('epsilon', gpuGraph.scalar('float32'));
 
 graph.add(new GPUExpressionOperation({output: 'distance', expression: 'length(positions)'}));
 
@@ -280,13 +266,11 @@ select(condition, whenTrue, whenFalse)
 * Both branches are evaluated. Selection preserves rows; it neither filters nor compacts data.
 
 ```
-graph.vector('ids', 'uint32');
+graph.addInput('ids', gpuGraph.vector('uint32'));
 
-graph.scalar('selectedId', 'uint32');
+graph.addInput('selectedId', gpuGraph.scalar('uint32'));
 
-graph.vector('colors', 'float32x4');
-
-graph.vector('highlighted', 'float32x4');
+graph.addInput('colors', gpuGraph.vector('float32x4'));
 
 graph.add(new GPUExpressionOperation({
 
@@ -323,7 +307,7 @@ Assignments, arbitrary calls, logical/comparison operators, computed indexing, a
 
 Multiple vector operands must have equal lengths and matching chunk boundaries, including empty chunks. Outputs preserve that topology. The implementation never merges or repacks input chunks. Execution rejects incompatible boundaries instead of copying them implicitly.
 
-`compile(device, {outputs})` selects the results to retain. By default every expression output is selected. Returned allocated vectors belong to the caller and survive another run or `compiled.destroy()`. Unselected intermediate storage is released after execution. Input vectors remain caller-owned.
+`compile(device, {outputs})` selects the results to retain. For operation-defined results the default selects terminal results. Returned allocated vectors belong to the caller and survive another run or `compiled.destroy()`. Unselected intermediate storage is released after execution. Input vectors remain caller-owned.
 
 To supply output storage, pass `run(bindings, {outputTargets: {transformed: destination}})`. Targets must have the inferred numeric layout and chunk topology. Writable chunks within a target must not overlap. They are borrowed and must not alias inputs or other expression outputs. Results reference the supplied target objects.
 
@@ -357,7 +341,7 @@ const results = await compiled.run({input: inputVector, scale: 2, output: output
 
 Expressions can also consume scalars produced by preceding `GPUGraphDotProduct`, `GPUGraphScalarLiteral`, or `GPUGraphScalarOperation` operations without a host binding. Those scalar results can be selected as outputs and are returned as one-row GPUVectors. Internal vector outputs from `GPUGraphVectorMADD` and `GPUGraphSpMV` are prepared before their consumers and can also be selected as results. MADD inherits its input chunk topology when no output topology is declared; other fixed-shape outputs use their declared dimensions.
 
-The full graph encodes expressions and its other operations into one command encoder and submits once. Its expression shaders are compiled once and take dimensions at execution. Resource preparation and command-graph lowering happen per run. Existing non-expression operations may still specialize their shaders for concrete dimensions. Texture declarations are not yet supported by this reusable expression-program entry point; the existing `GPUGraphCompiler.compile(program, bindings)` API remains available for those programs.
+The full graph encodes expressions and its other operations into one command encoder and submits once. Its expression shaders are compiled once and take dimensions at execution. Resource preparation and command-graph lowering happen per run. Existing non-expression operations may still specialize their shaders for concrete dimensions. For reusable texture programs see [Graph texture values](https://luma.gl/next/docs/api-reference/graph/gpu-graph-textures.md).
 
 SimpleGraph lowers the same expression subset through the existing arithmetic evaluators. WebGPU execution uses one evaluation scope; WebGL retains the existing evaluator submission behavior. Backend shader caches remain responsible for SimpleGraph shader reuse.
 
