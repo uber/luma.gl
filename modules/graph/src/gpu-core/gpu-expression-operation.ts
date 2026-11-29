@@ -329,3 +329,8 @@ export function getGPUExpressionFormat(
     }
   }
 }
+
+/** Describe a named numeric graph expression. */
+export function gpuExpression(props: GPUExpressionOperationProps): GPUExpressionOperation {
+  return new GPUExpressionOperation(props);
+}

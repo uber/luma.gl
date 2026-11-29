@@ -11,14 +11,14 @@ between the two implementations.
 ## 1. Describe the computation
 
 ```typescript
-import {GPUGraph, GPUExpressionOperation} from '@luma.gl/graph';
+import {GPUGraph, gpuExpression} from '@luma.gl/graph';
 
 const graph = new GPUGraph();
 graph.addInput('values', {type: 'vector', format: 'float32'});
 graph.addInput('scale', {type: 'scalar', format: 'float32'});
 graph.add([
-  new GPUExpressionOperation({output: 'scaled', expression: 'values * scale'}),
-  new GPUExpressionOperation({output: 'result', expression: 'scaled + 1'})
+  gpuExpression({output: 'scaled', expression: 'values * scale'}),
+  gpuExpression({output: 'result', expression: 'scaled + 1'})
 ]);
 ```
 

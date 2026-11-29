@@ -148,3 +148,13 @@ export class GPUGraphReduction implements GPUOperation {
     };
   }
 }
+
+/** Describe a reduction over a named vector. */
+export function gpuReduce(props: GPUGraphReductionProps): GPUGraphReduction {
+  return new GPUGraphReduction(props);
+}
+
+/** Describe a per-group vector aggregation. */
+export function gpuGroupAggregate(props: GPUGraphGroupAggregationProps): GPUGraphGroupAggregation {
+  return new GPUGraphGroupAggregation(props);
+}

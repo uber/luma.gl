@@ -124,3 +124,13 @@ export class GPUCopyOperation implements GPUOperation {
     };
   }
 }
+
+/** Describe an upload from host rows to a named vector. */
+export function gpuUpload(props: GPUUploadOperationProps): GPUUploadOperation {
+  return new GPUUploadOperation(props);
+}
+
+/** Describe a copy into a named result or mutable state. */
+export function gpuCopy(props: GPUCopyOperationProps): GPUCopyOperation {
+  return new GPUCopyOperation(props);
+}

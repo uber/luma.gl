@@ -22,3 +22,10 @@ export class GPUGraphScalarLiteral<T extends GPUGraphScalarFormat = GPUGraphScal
       throw new Error(`${this.id} integer scalar literal must be an integer`);
   }
 }
+
+/** Describe a literal write to a compiler-declared scalar. */
+export function gpuScalarLiteral<Format extends GPUGraphScalarFormat>(
+  props: GPUGraphScalarLiteral<Format>['props']
+): GPUGraphScalarLiteral<Format> {
+  return new GPUGraphScalarLiteral<Format>(props);
+}

@@ -101,3 +101,10 @@ export class GPUFullscreenDrawOperation implements GPUOperation {
     };
   }
 }
+
+/** Describe a fullscreen shader pass over graph textures. */
+export function gpuDrawFullscreen(
+  props: GPUFullscreenDrawOperationProps
+): GPUFullscreenDrawOperation {
+  return new GPUFullscreenDrawOperation(props);
+}

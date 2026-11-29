@@ -129,7 +129,7 @@ export type {
 
 export {CompiledGPUGraph, PreparedGPUGraphExecution} from '../gpu-core/compiled-gpu-graph';
 
-export {GPUCPUOperation} from '../gpu-core/gpu-cpu-operation';
+export {cpuCallback, GPUCPUOperation} from '../gpu-core/gpu-cpu-operation';
 export type {
   GPUCPUOperationProps,
   GPUCPUArray,
@@ -138,7 +138,9 @@ export type {
 } from '../gpu-core/gpu-cpu-operation';
 
 export {
+  gpuGroupAggregate,
   GPUGraphGroupAggregation,
+  gpuReduce,
   GPUGraphReduction
 } from '../gpu-core/gpu-semantic-aggregation-operation';
 export type {

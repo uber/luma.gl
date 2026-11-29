@@ -63,3 +63,8 @@ export class GPUCPUOperation implements GPUOperation {
     };
   }
 }
+
+/** Describe a host callback that participates in graph execution. */
+export function cpuCallback(props: GPUCPUOperationProps): GPUCPUOperation {
+  return new GPUCPUOperation(props);
+}

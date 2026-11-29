@@ -73,3 +73,17 @@ export function isGPUControlFlowOperation(
 ): operation is GPUConditionalOperation | GPULoopOperation {
   return operation.type === 'conditional' || operation.type === 'loop';
 }
+
+/** Describe a conditional body guarded by a GPU predicate. */
+export function gpuIf(
+  props: ConstructorParameters<typeof GPUConditionalOperation>[0]
+): GPUConditionalOperation {
+  return new GPUConditionalOperation(props);
+}
+
+/** Describe a bounded loop over graph operations. */
+export function gpuLoop(
+  props: ConstructorParameters<typeof GPULoopOperation>[0]
+): GPULoopOperation {
+  return new GPULoopOperation(props);
+}

@@ -603,7 +603,9 @@ export type {
   GPUGraphPrimitive
 } from './gpu-operation';
 export {
+  gpuIf,
   GPUConditionalOperation,
+  gpuLoop,
   GPULoopOperation,
   isGPUControlFlowOperation
 } from './gpu-control-flow-operation';
@@ -644,14 +646,19 @@ export type {
   GPUGraphValidationIssue,
   GPUGraphValidationReport
 } from './gpu-graph-validation';
-export {GPUGraphScalarLiteral} from './gpu-semantic-state-operation';
+export {gpuScalarLiteral, GPUGraphScalarLiteral} from './gpu-semantic-state-operation';
 export {
   GPUGraphScalarOperation,
   scalarArithmetic,
   scalarCompare
 } from './gpu-semantic-scalar-operation';
-export {GPUGraphDotProduct, GPUGraphVectorMADD} from './gpu-semantic-vector-operation';
-export {GPUGraphCSRMatrix, GPUGraphSpMV} from './gpu-semantic-spmv';
+export {
+  gpuDotProduct,
+  GPUGraphDotProduct,
+  gpuMultiplyAdd,
+  GPUGraphVectorMADD
+} from './gpu-semantic-vector-operation';
+export {GPUGraphCSRMatrix, gpuSparseMatVec, GPUGraphSpMV} from './gpu-semantic-spmv';
 export {createGPUConjugateGradientGraph} from './gpu-conjugate-gradient-program';
 
 export {GPUAdaptiveSpMV} from './gpu-adaptive-spmv';
@@ -676,10 +683,10 @@ export type {
 export type {GPUResourcePreview} from './gpu-resource-preview';
 
 export type {GPUIndexPickInfo} from './gpu-index-picking-target';
-export {GPURenderOperation} from './gpu-render-operation';
+export {gpuRender, GPURenderOperation} from './gpu-render-operation';
 export type {GPURenderOperationResources} from './gpu-render-operation';
 
-export {GPUExpressionOperation} from './gpu-expression-operation';
+export {gpuExpression, GPUExpressionOperation} from './gpu-expression-operation';
 export type {GPUExpressionOperationProps, GPUExpressionAST} from './gpu-expression-operation';
 export {CompiledGPUGraph, PreparedGPUGraphExecution} from './compiled-gpu-graph';
 export type {
@@ -707,11 +714,11 @@ export type {
   GPUOperationContractContext
 } from './gpu-operation-contract';
 
-export {GPUUploadOperation, GPUCopyOperation} from './gpu-transfer-operation';
-export {GPUFullscreenDrawOperation} from './gpu-fullscreen-draw-operation';
+export {gpuUpload, GPUUploadOperation, gpuCopy, GPUCopyOperation} from './gpu-transfer-operation';
+export {gpuDrawFullscreen, GPUFullscreenDrawOperation} from './gpu-fullscreen-draw-operation';
 export type {GPUFullscreenDrawOperationProps} from './gpu-fullscreen-draw-operation';
 export type {GPUUploadOperationProps, GPUCopyOperationProps} from './gpu-transfer-operation';
-export {GPUCompactionOperation} from './gpu-compaction-operation';
+export {gpuCompact, GPUCompactionOperation} from './gpu-compaction-operation';
 export type {GPUCompactionOperationProps} from './gpu-compaction-operation';
 
 export {GPUGraphState} from './gpu-graph-state';
@@ -720,7 +727,7 @@ export type {GPUGraphStateBindings, GPUGraphStateOptions} from './gpu-graph-stat
 export type {GPUGraphTextureDescriptor, GPUGraphTextureExtent} from './gpu-graph-value';
 export type {GPUGraphTextureBinding, GPUGraphOutput, GPUGraphOutputs} from './gpu-texture-plan';
 
-export {GPUCPUOperation} from './gpu-cpu-operation';
+export {cpuCallback, GPUCPUOperation} from './gpu-cpu-operation';
 export type {
   GPUCPUOperationProps,
   GPUCPUArray,
@@ -728,7 +735,12 @@ export type {
   GPUCPUResult
 } from './gpu-cpu-operation';
 
-export {GPUGraphGroupAggregation, GPUGraphReduction} from './gpu-semantic-aggregation-operation';
+export {
+  gpuGroupAggregate,
+  GPUGraphGroupAggregation,
+  gpuReduce,
+  GPUGraphReduction
+} from './gpu-semantic-aggregation-operation';
 export type {
   GPUGraphGroupAggregationProps,
   GPUGraphReductionProps
@@ -740,7 +752,7 @@ export type {GPUCommandGraphSubmissionPacerProps} from './gpu-command-graph-subm
 export {GPURenderInputs} from './gpu-render-inputs';
 export type {GPURenderInputsProps} from './gpu-render-inputs';
 
-export {GPUCommandOperation} from './gpu-command-operation';
+export {gpuCommand, GPUCommandOperation} from './gpu-command-operation';
 export type {GPUCommandOperationProps, GPUCommandOperationContext} from './gpu-command-operation';
 export {GPUBufferCapture} from './gpu-buffer-capture';
 export type {GPUBufferCaptureProps} from './gpu-buffer-capture';

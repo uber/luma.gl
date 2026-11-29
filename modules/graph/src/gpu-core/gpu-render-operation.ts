@@ -45,3 +45,10 @@ export class GPURenderOperation<Parameters = unknown> {
     return this.createNodes(graph);
   }
 }
+
+/** Describe render nodes using the resources of the destination graph. */
+export function gpuRender<Parameters = unknown>(
+  props: ConstructorParameters<typeof GPURenderOperation<Parameters>>[0]
+): GPURenderOperation<Parameters> {
+  return new GPURenderOperation<Parameters>(props);
+}

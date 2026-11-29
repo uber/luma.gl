@@ -5,13 +5,13 @@
 import type {Device} from '@luma.gl/core';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 import {
-  GPURenderOperation,
+  gpuRender,
   GPUCompositeOperation,
   GPUCommandGraph,
   composite
 } from '@luma.gl/graph/gpu-core';
 declare const device: Device;
-const operation = new GPURenderOperation<{dirty: boolean}>({
+const operation = gpuRender<{dirty: boolean}>({
   id: 'typed',
   createNodes: () => [
     {
@@ -39,7 +39,7 @@ compiled.runSync({parameters: {dirty: false}});
 new GPUSimpleGraph(device).add(operation);
 // @ts-expect-error Required render parameters cannot disappear through nested arrays.
 new GPUSimpleGraph(device).add([[operation]]);
-const stateless = new GPURenderOperation({id: 'stateless', createNodes: () => []});
+const stateless = gpuRender({id: 'stateless', createNodes: () => []});
 graph.add(stateless);
 graph.addRenderOperation(stateless);
 graph.add(composite([stateless, operation]));

@@ -71,3 +71,10 @@ export class GPUCommandOperation<Parameters = void> implements GPUOperation {
     );
   }
 }
+
+/** Describe work lowered to command nodes for each invocation. */
+export function gpuCommand<Parameters = void>(
+  props: GPUCommandOperationProps<Parameters>
+): GPUCommandOperation<Parameters> {
+  return new GPUCommandOperation<Parameters>(props);
+}

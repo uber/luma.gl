@@ -80,3 +80,8 @@ export class GPUGraphSpMV implements GPUOperation {
     });
   }
 }
+
+/** Describe sparse matrix-vector multiplication over a CSR matrix. */
+export function gpuSparseMatVec(props: GPUGraphSpMV['props']): GPUGraphSpMV {
+  return new GPUGraphSpMV(props);
+}

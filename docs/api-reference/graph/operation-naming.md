@@ -2,8 +2,8 @@
 
 Use `graph.add(gpuCompact({...}))` to describe and attach a GPU operation. Calling the
 factory creates an operation. The graph compiles it for a device, and execution binds
-storage and submits work. Two factories illustrate this convention: `gpuCompact` in the
-package root and `gpuConnectedComponents` in the graph-algorithms library.
+storage and submits work. Core factories live with their corresponding operations. The example below combines
+a package-root operation with one from the graph-algorithms library.
 
 ## Choose a name
 
@@ -17,11 +17,40 @@ package root and `gpuConnectedComponents` in the graph-algorithms library.
 A factory accepts logical graph value names and returns an operation that can be stored,
 passed to another module, or added later. The graph owns scheduling and intermediate
 allocation. A factory's `gpu` prefix describes where the work executes; check the
-operation's backend support separately. Both factories here require WebGPU.
+operation's backend support separately. The connected-components and compaction example below requires WebGPU.
 
 Export general-purpose factories from `@luma.gl/graph`. Export domain factories from the
 library that implements them. Existing expression built-ins such as `sqrt` and `sin`
 stay inside expressions, and evaluator functions retain their own API.
+
+## Core factory inventory
+
+Each factory returns the same concrete operation as its constructor. Use the root for
+application code and `/gpu-core` for explicit compiler declarations and control flow.
+
+| Package root | Operation |
+| --- | --- |
+| `gpuExpression` | `GPUExpressionOperation` |
+| `gpuUpload`, `gpuCopy` | `GPUUploadOperation`, `GPUCopyOperation` |
+| `gpuCompact` | `GPUCompactionOperation` |
+| `gpuReduce`, `gpuGroupAggregate` | `GPUGraphReduction`, `GPUGraphGroupAggregation` |
+| `gpuDrawFullscreen` | `GPUFullscreenDrawOperation` |
+| `gpuCommand` | `GPUCommandOperation` |
+| `cpuCallback` | `GPUCPUOperation`. The callback executes on the host. |
+
+| Compiler authoring | Operation |
+| --- | --- |
+| `gpuIf`, `gpuLoop` | `GPUConditionalOperation`, `GPULoopOperation` |
+| `gpuScalarLiteral` | `GPUGraphScalarLiteral` |
+| `scalarArithmetic`, `scalarCompare` | Existing typed factories for `GPUGraphScalarOperation` |
+| `gpuMultiplyAdd`, `gpuDotProduct` | `GPUGraphVectorMADD`, `GPUGraphDotProduct` |
+| `gpuSparseMatVec` | `GPUGraphSpMV` |
+| `gpuRender` | `GPURenderOperation` |
+| `composite` | Existing factory for `GPUCompositeOperation`, also exported from the root |
+
+Pass operation descriptions directly to `graph.add([...])` to build a sequence.
+Use `composite(operations, {id})` when the group needs an identity. Scheduling
+primitives such as `GPUScan` take concrete resource views and remain in the command API.
 
 ## Compose operations from two modules
 

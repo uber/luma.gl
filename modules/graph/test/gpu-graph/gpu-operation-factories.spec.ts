@@ -4,7 +4,7 @@
 
 import {expect, test} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, GPUUploadOperation, gpuCompact} from '@luma.gl/graph';
+import {GPUGraph, gpuUpload, gpuCompact} from '@luma.gl/graph';
 import {gpuConnectedComponents} from '@luma.gl/graph/gpu-graph-algorithms';
 import type {GPUVector} from '@luma.gl/graph/gpu-data';
 
@@ -18,7 +18,7 @@ test('connected component labels feed compaction through logical ports', async (
     neighbors: [1, 3],
     keep: [0, 1, 0, 1]
   })) {
-    graph.add(new GPUUploadOperation({output, format: 'uint32', data: new Uint32Array(rows)}));
+    graph.add(gpuUpload({output, format: 'uint32', data: new Uint32Array(rows)}));
   }
   graph.add([
     gpuConnectedComponents({

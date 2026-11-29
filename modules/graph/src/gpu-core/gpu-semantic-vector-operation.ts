@@ -79,3 +79,13 @@ export class GPUGraphDotProduct implements GPUOperation {
     );
   }
 }
+
+/** Describe a broadcast multiply-add over compiler-declared vectors. */
+export function gpuMultiplyAdd(props: GPUGraphVectorMADD['props']): GPUGraphVectorMADD {
+  return new GPUGraphVectorMADD(props);
+}
+
+/** Describe a whole-vector dot product with a scalar result. */
+export function gpuDotProduct(props: GPUGraphDotProduct['props']): GPUGraphDotProduct {
+  return new GPUGraphDotProduct(props);
+}
