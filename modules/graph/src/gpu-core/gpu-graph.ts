@@ -48,14 +48,26 @@ export class GPUGraph {
     this.addOperationLike(operation);
     return this;
   }
+  /**
+   * Declare a read-only input supplied by name at execution.
+   * @group Application declarations
+   */
   addInput<T extends GPUGraphScalarFormat>(
     id: string,
     descriptor: GPUGraphScalarDescriptor<T>
   ): GPUGraphScalar<T>;
+  /**
+   * Declare a read-only input supplied by name at execution.
+   * @group Application declarations
+   */
   addInput<T extends GPUGraphVectorFormat>(
     id: string,
     descriptor: GPUGraphVectorDescriptor<T>
   ): GPUGraphVector<T>;
+  /**
+   * Declare a read-only input supplied by name at execution.
+   * @group Application declarations
+   */
   addInput<Format extends TextureFormat>(
     id: string,
     descriptor: GPUGraphTextureDescriptor<Format>
@@ -66,7 +78,10 @@ export class GPUGraph {
   ): GPUGraphScalar | GPUGraphVector | GPUGraphTexture {
     return this.addDeclaration(id, descriptor, 'input');
   }
-  /** State is initialized, borrowed vector storage supplied for every invocation. */
+  /**
+   * Declare mutable vector storage initialized by the caller and bound at execution.
+   * @group Application declarations
+   */
   addState<T extends GPUGraphVectorFormat>(
     id: string,
     descriptor: GPUGraphVectorDescriptor<T>
@@ -108,12 +123,20 @@ export class GPUGraph {
     this.programVectors.set(id, vector);
     return vector;
   }
+  /**
+   * Declare a named scalar for an explicitly authored compiler program.
+   * @group Compiler declarations
+   */
   scalar<T extends GPUGraphScalarFormat>(id: string, format: T): GPUGraphScalar<T> {
     this.assertValueId(id);
     const scalar = new GPUGraphScalar(id, format);
     this.programScalars.set(id, scalar);
     return scalar;
   }
+  /**
+   * Declare a named vector with compiler storage and partition constraints.
+   * @group Compiler declarations
+   */
   vector<T extends GPUGraphVectorFormat>(
     id: string,
     format: T,
@@ -131,6 +154,10 @@ export class GPUGraph {
     this.programVectors.set(id, vector);
     return vector;
   }
+  /**
+   * Declare a named texture with an explicit compiler resource description.
+   * @group Compiler declarations
+   */
   texture<Format extends TextureFormat>(
     id: string,
     props: GPUGraphTextureProps<Format>
@@ -140,6 +167,10 @@ export class GPUGraph {
     this.programTextures.set(id, texture);
     return texture;
   }
+  /**
+   * Select a subresource of a texture declared on this compiler program.
+   * @group Compiler declarations
+   */
   textureView<Format extends TextureFormat>(
     texture: GPUGraphTexture<Format>,
     props: GraphTextureViewProps = {}

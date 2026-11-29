@@ -41,7 +41,10 @@ on a compilation snapshot; compilation does not add declarations to the authored
 `gpuGraph.vector(format, constraints?)` describes packed rows supplied as a `GPUVector`.
 `gpuGraph.texture({format, ...})` describes a texture supplied as a `Texture` or `TextureView`;
 see [texture values and execution bindings](./gpu-graph-textures.md).
-Neither helper creates GPU resources. A vector's length and exact chunk boundaries normally
+These descriptor factories are pure. You can reuse a descriptor for several named
+inputs. Calling `graph.addInput(name, descriptor)` associates it with a name on one graph.
+The similarly named instance methods such as `graph.vector(name, format, ...)` belong to
+[explicit compiler authoring](/docs/api-reference/experimental/gpu-core/gpu-graph#explicit-compiler-declarations). A vector's length and exact chunk boundaries normally
 come from execution bindings, so the same compiled graph can run on differently sized batches.
 Optional `{length, chunkLengths}` constraints are checked rather than used to repack inputs.
 
