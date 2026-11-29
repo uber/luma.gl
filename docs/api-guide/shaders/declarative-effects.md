@@ -5,6 +5,8 @@ import {ClientOnlyLiveExample} from '@site/src/components/docs/client-only-live-
 
 # Declarative fullscreen effects
 
+See [Scene attachments for effects](./scene-effect-attachments.md) for capture, graph integration, and temporal history.
+
 An effect definition is a typed object you can export from a module and reuse with
 multiple renderers. It describes the textures and draws needed for an effect.
 `EffectRenderer` allocates the textures, runs the passes, and manages history.

@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+export type {SceneEffectAttachments} from './scene-effect-attachments';
+
 // POST PROCESSING / SHADER PASS MODULES
 
 // glfx image adjustment shader modules

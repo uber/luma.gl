@@ -7,6 +7,7 @@ import type {Buffer, Texture} from '@luma.gl/core';
 import type {FullscreenEffectModule} from '../../../passes/fullscreen-effect-module';
 import type {NumberArray3, NumberArray16} from '@math.gl/core/types';
 import {depthAwareBlur} from './depth-aware-blur';
+import {temporalMotionReprojectionWGSL, type TemporalFrameJitter} from './temporal-frame';
 
 /** Construction options for clustered participating-media integration. */
 export type ClusteredVolumetricLightingEffectOptions = {
@@ -47,7 +48,7 @@ type ClusteredVolumetricTraceUniforms = {
   clusterFarPlane: number;
 };
 
-type ClusteredVolumetricTemporalUniforms = {
+type ClusteredVolumetricTemporalUniforms = TemporalFrameJitter & {
   inverseProjectionMatrix: Readonly<NumberArray16>;
   inverseViewProjectionMatrix: Readonly<NumberArray16>;
   previousViewProjectionMatrix: Readonly<NumberArray16>;
@@ -498,12 +499,15 @@ fn clusteredVolumetricTrace_sampleColor(
 export const clusteredVolumetricTemporal = {
   name: 'clusteredVolumetricTemporal',
   source: /* wgsl */ `\
+${temporalMotionReprojectionWGSL}
 struct ClusteredVolumetricTemporalUniforms {
   inverseProjectionMatrix: mat4x4f,
   inverseViewProjectionMatrix: mat4x4f,
   previousViewProjectionMatrix: mat4x4f,
   historyWeight: f32,
   depthThreshold: f32,
+  currentJitter: vec2f,
+  previousJitter: vec2f,
 };
 
 @group(0) @binding(auto) var<uniform> clusteredVolumetricTemporal:
@@ -539,12 +543,16 @@ fn clusteredVolumetricTemporal_sampleColor(
   texCoord: vec2f
 ) -> vec4f {
   let current = textureSampleLevel(sourceTexture, sourceTextureSampler, texCoord, 0);
+  if (clusteredVolumetricTemporal.historyWeight <= 0.0) { return current; }
   let currentDepth = textureSampleLevel(depthTexture, depthTextureSampler, texCoord, 0);
   let velocity = textureSampleLevel(velocityTexture, velocityTextureSampler, texCoord, 0).xy;
   let cameraReprojection = clusteredVolumetricTemporal_cameraPreviousCoord(texCoord, currentDepth);
   let velocityIsFinite = all(velocity == velocity) && all(abs(velocity) <= vec2f(1.0));
   let useObjectVelocity = currentDepth < 0.99999 && velocityIsFinite;
-  let previousCoord = select(cameraReprojection.xy, texCoord - velocity, useObjectVelocity);
+  let previousMotionCoord = temporal_reprojectMotion(
+    texCoord - clusteredVolumetricTemporal.currentJitter, velocity
+  ) + clusteredVolumetricTemporal.previousJitter;
+  let previousCoord = select(cameraReprojection.xy, previousMotionCoord, useObjectVelocity);
   let validCoordinate = all(previousCoord >= vec2f(0.0)) &&
     all(previousCoord <= vec2f(1.0)) &&
     (useObjectVelocity || cameraReprojection.z > 0.5);
@@ -612,12 +620,16 @@ fn clusteredVolumetricTemporal_sampleColor(
     inverseViewProjectionMatrix: 'mat4x4<f32>',
     previousViewProjectionMatrix: 'mat4x4<f32>',
     historyWeight: 'f32',
-    depthThreshold: 'f32'
+    depthThreshold: 'f32',
+    currentJitter: 'vec2<f32>',
+    previousJitter: 'vec2<f32>'
   },
   propTypes: {
     inverseProjectionMatrix: {value: IDENTITY_MATRIX, private: true},
     inverseViewProjectionMatrix: {value: IDENTITY_MATRIX, private: true},
     previousViewProjectionMatrix: {value: IDENTITY_MATRIX, private: true},
+    currentJitter: {value: [0, 0], private: true},
+    previousJitter: {value: [0, 0], private: true},
     historyWeight: {value: 0.88, min: 0, max: 0.97},
     depthThreshold: {value: 0.035, min: 0.0001, softMax: 0.2}
   },

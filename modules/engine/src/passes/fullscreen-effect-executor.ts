@@ -61,10 +61,20 @@ type ManagedRenderTarget = {
 
 const RESERVED_RENDER_TARGET_NAMES = new Set(['original', 'previous']);
 
+/** Per-occurrence inputs keyed by shader module or binding name. */
+export type EffectOccurrenceOverrides<BindingValue> = {
+  /** Overrides shared frame bindings for this occurrence. */
+  bindings?: Readonly<Record<string, BindingValue>>;
+  /** Overrides shared frame uniforms for this occurrence. */
+  uniforms?: Readonly<Record<string, Record<string, unknown>>>;
+};
+
 /** Construction props for {@link FullscreenEffectExecutor}. */
 export type FullscreenEffectExecutorProps = {
   /** List of ShaderPasses or CompositeShaderPasses to apply to the sourceTexture */
   shaderPasses: ShaderPassLike[];
+  /** Static overrides parallel to shaderPasses. */
+  occurrences?: readonly (EffectOccurrenceOverrides<EffectBinding> | undefined)[];
   /** Optional typed ShaderInputs object for setting uniforms */
   shaderInputs?: ShaderInputs;
   /** Format of the shared previous-chain textures. Defaults to the canvas-preferred format. */
@@ -133,7 +143,15 @@ export class FullscreenEffectExecutor {
 
     const flipY = props.flipY ?? device.type === 'webgpu';
     this.passRenderers = props.shaderPasses.map(
-      shaderPass => new PassRenderer(device, shaderPass, this.shaderInputs, flipY, colorFormat)
+      (shaderPass, index) =>
+        new PassRenderer(
+          device,
+          shaderPass,
+          this.shaderInputs,
+          flipY,
+          colorFormat,
+          props.occurrences?.[index]
+        )
     );
   }
 
@@ -294,7 +312,8 @@ export class FullscreenEffectExecutor {
           const resolvedUniforms = resolveExecutionUniforms(
             this.shaderInputs,
             execution,
-            options.uniforms || {}
+            options.uniforms || {},
+            passRenderer.occurrence?.uniforms
           );
 
           execution.subPassRenderer.prepare({
@@ -348,7 +367,8 @@ class PassRenderer {
     passDefinition: ShaderPassLike,
     shaderInputs: ShaderInputs,
     flipY: boolean,
-    colorFormat: TextureFormatColor
+    colorFormat: TextureFormatColor,
+    readonly occurrence?: EffectOccurrenceOverrides<EffectBinding>
   ) {
     this.device = device;
     this.shaderInputs = shaderInputs;
@@ -422,7 +442,8 @@ class PassRenderer {
     this.computeRenderer.prepare(options.commandEncoder, sourceTexture.view, outputs, {
       ...this.shaderInputs.getUniformValues()[optimization.uniformModule],
       ...optimization.uniforms,
-      ...options.runtimeUniforms[optimization.uniformModule]
+      ...options.runtimeUniforms[optimization.uniformModule],
+      ...this.occurrence?.uniforms?.[optimization.uniformModule]
     });
     const target = this.renderTargets[Object.values(optimization.outputs)[0]].texture;
     const pass = options.commandEncoder.beginComputePass({id: optimization.name});
@@ -519,7 +540,7 @@ class PassRenderer {
     const inputMap = execution.inputs || {sourceTexture: 'previous'};
     const shaderInputBindings = this.shaderInputs.getModuleBindingValues(execution.shaderPass.name);
     const externalBindingsForPass = Object.fromEntries(
-      Object.entries(externalBindings).filter(([name]) =>
+      Object.entries({...externalBindings, ...this.occurrence?.bindings}).filter(([name]) =>
         execution.shaderPass.bindingLayout?.some(binding => binding.name === name)
       )
     );
@@ -929,14 +950,18 @@ function mergeUniforms(
 function resolveExecutionUniforms(
   shaderInputs: ShaderInputs,
   execution: EffectiveSubPass,
-  runtimeUniforms: Record<string, Record<string, unknown>>
+  runtimeUniforms: Record<string, Record<string, unknown>>,
+  occurrenceUniforms?: Readonly<Record<string, Record<string, unknown>>>
 ): Record<string, unknown> | undefined {
   return mergeUniforms(
     mergeUniforms(
       shaderInputs.getUniformValues()[execution.shaderPass.name] as Record<string, unknown>,
       execution.uniforms
     ),
-    runtimeUniforms[execution.shaderPass.name]
+    mergeUniforms(
+      runtimeUniforms[execution.shaderPass.name],
+      occurrenceUniforms?.[execution.shaderPass.name]
+    )
   );
 }
 

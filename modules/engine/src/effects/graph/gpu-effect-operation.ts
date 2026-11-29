@@ -17,6 +17,8 @@ import {
   type GPUOperationContract,
   type GPUOperationLowering,
   type GPUOperationLoweringContext,
+  type GraphBufferHandle,
+  type GraphDataView,
   type GraphTextureView
 } from '@luma.gl/graph/gpu-core';
 import {initializeShaderModule} from '@luma.gl/shaders';
@@ -36,27 +38,18 @@ import {
   FullscreenComputePass,
   planFullscreenPasses,
   SubPassRenderer,
+  type EffectOccurrenceOverrides,
   type PlannedFullscreenPass
 } from '../../passes/fullscreen-effect-executor';
 
-/** Overrides for one named effect occurrence. */
-type EffectOccurrence<TextureBinding> = {
-  /** Shader binding names mapped to logical names or caller-owned textures. */
-  bindings?: Readonly<Record<string, TextureBinding>>;
-  /** Values keyed by shader module name. */
-  uniforms?: Readonly<Record<string, Record<string, unknown>>>;
-};
-
 /** Typed effect entries with graph bindings and uniforms for each occurrence. */
-export type GPUEffectEntries<Options extends readonly unknown[], TextureBinding = string> = {
-  readonly [Index in keyof Options]:
-    | Exclude<EffectEntries<Options>[Index], {effect: unknown}>
-    | (Extract<EffectEntries<Options>[Index], {effect: unknown}> &
-        EffectOccurrence<TextureBinding>);
-};
+export type GPUEffectEntries<
+  Options extends readonly unknown[],
+  TextureBinding = string
+> = EffectEntries<Options, TextureBinding>;
 
 /** Executable form of a single effect occurrence. */
-type PlannedEffectOccurrence<TextureBinding> = EffectOccurrence<TextureBinding> & {
+type PlannedEffectOccurrence<TextureBinding> = EffectOccurrenceOverrides<TextureBinding> & {
   definition: FullscreenEffectPlan;
 };
 
@@ -64,7 +57,7 @@ type PlannedEffectOccurrence<TextureBinding> = EffectOccurrence<TextureBinding> 
 function planEffectOccurrences<Options extends readonly unknown[], TextureBinding>(
   entries: GPUEffectEntries<Options, TextureBinding>
 ): PlannedEffectOccurrence<TextureBinding>[] {
-  return resolveEffectEntries<Options>(entries).map((definition, index) => {
+  return resolveEffectEntries<Options, TextureBinding>(entries).map((definition, index) => {
     const entry = entries[index];
     return 'effect' in entry
       ? {definition, bindings: {...entry.bindings}, uniforms: {...entry.uniforms}}
@@ -322,8 +315,13 @@ export function addGraphTAA<Frame extends TemporalFrame>(
   }
 }
 
+/** Read-only storage bindings consumed by a fullscreen render pass. */
+type EffectStorageBindings = Readonly<Record<string, GraphBufferHandle | GraphDataView>>;
+
 /** Declarative frame inputs for a single occurrence in the command graph. */
 type GraphEffectFrameBindings<Frame> = {
+  /** Read-only storage bindings for this effect occurrence. */
+  storage?: EffectStorageBindings;
   /** Retained texture roles keyed by logical history resource name. */
   history?: Readonly<Record<string, TemporalGraphHistory>>;
   /** Frame field to read for each shader module uniform. */
@@ -342,7 +340,9 @@ export type GraphEffectsProps<Frame, Options extends readonly unknown[]> = {
   output: GraphTextureView<TextureFormatColor>;
   /** Shared sampled texture bindings keyed by shader binding name. */
   bindings?: Readonly<Record<string, GraphTextureView>>;
-  /** Typed effect entries with optional per-occurrence history and frame mappings. */
+  /** Shared read-only storage bindings keyed by shader name. */
+  storage?: EffectStorageBindings;
+  /** Typed entries with optional per-occurrence storage, history, and frame mappings. */
   effects: GPUEffectEntries<Options, GraphTextureView> & {
     readonly [Index in keyof Options]: GraphEffectFrameBindings<Frame>;
   };
@@ -374,6 +374,7 @@ export class GPUCommandEffectOperation<
       output: props.output,
       resolveTexture: view => view,
       bindings: props.bindings ?? {},
+      storage: props.storage,
       effects,
       allowCompute: true
     });
@@ -389,6 +390,7 @@ function buildEffectNodes<TextureBinding, Frame = void>(
     output: GraphTextureView<TextureFormatColor>;
     resolveTexture: (value: TextureBinding, bindingName: string) => GraphTextureView;
     bindings: Readonly<Record<string, TextureBinding>>;
+    storage?: EffectStorageBindings;
     effects: readonly (PlannedEffectOccurrence<TextureBinding> & {
       temporal?: GraphEffectFrameBindings<Frame>;
     })[];
@@ -418,6 +420,7 @@ function buildEffectNodes<TextureBinding, Frame = void>(
   const plans = props.effects.map(({definition: effect, bindings, uniforms, temporal}) => ({
     effect,
     bindings: {...sharedBindings, ...resolveBindings(bindings)},
+    storage: {...props.storage, ...temporal?.storage},
     uniforms,
     temporal,
     ...planFullscreenPasses(graph.device, effect, {
@@ -447,7 +450,7 @@ function buildEffectNodes<TextureBinding, Frame = void>(
 
   for (const [
     planIndex,
-    {effect, bindings: effectBindings, uniforms, temporal, compute, passes}
+    {effect, bindings: effectBindings, storage, uniforms, temporal, compute, passes}
   ] of plans.entries()) {
     const targets: Record<string, Target> = Object.create(null);
     const written = new Set<GraphTextureView>();
@@ -575,7 +578,20 @@ function buildEffectNodes<TextureBinding, Frame = void>(
             : createTarget('previous')
           : targets[name];
       if (!destination) throw new Error(effect.name + ': unknown output ' + name);
-      emitRender(pass, bindings, destination, flipY, uniforms?.[pass.shaderPass.name], temporal);
+      const passStorage = Object.fromEntries(
+        Object.entries(storage).filter(([binding]) =>
+          pass.shaderPass.bindingLayout?.some(entry => entry.name === binding)
+        )
+      );
+      emitRender(
+        pass,
+        bindings,
+        destination,
+        flipY,
+        uniforms?.[pass.shaderPass.name],
+        temporal,
+        passStorage
+      );
       written.add(destination.view);
       if (name === 'previous') previous = destination;
     }
@@ -611,9 +627,13 @@ function buildEffectNodes<TextureBinding, Frame = void>(
     destination: Target,
     flip: boolean,
     uniforms?: Readonly<Record<string, unknown>>,
-    temporal?: GraphEffectFrameBindings<Frame>
+    temporal?: GraphEffectFrameBindings<Frame>,
+    storage: EffectStorageBindings = {}
   ) {
     const inputs = new GPURenderInputs({
+      storage: Object.fromEntries(
+        Object.entries(storage).map(([name, source]) => [name, {source, access: 'read' as const}])
+      ),
       textures: Object.fromEntries(
         Object.entries(bindings).map(([name, target]) => [name, {source: target.view}])
       )
