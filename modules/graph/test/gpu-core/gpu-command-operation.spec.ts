@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {GPUVector} from '@luma.gl/graph/gpu-data';
 import {expect, test} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUGraph, GPUCPUOperation, GPUCommandOperation, gpuGraph} from '@luma.gl/graph';
@@ -65,7 +66,7 @@ test('named command ports compose CPU inputs, GPU primitives, and CPU consumers 
       }
     })
   );
-  const compiled = graph.compile(device, {outputs: ['result']});
+  const compiled = graph.compile<{result: GPUVector}>(device, {outputs: ['result']});
   try {
     for (const length of [3, 5, 0]) {
       const outputs = await compiled.run({inputs: {length}});

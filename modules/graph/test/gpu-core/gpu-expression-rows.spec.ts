@@ -80,7 +80,7 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
         })
       );
       graph.add(new GPUExpressionOperation({output: 'unsigned', expression: 'uint32(integers)'}));
-      const compiled = graph.compile(device);
+      const compiled = graph.compile<Record<string, GPUVector>>(device);
       try {
         for (const rowCount of [3, 1]) {
           const values = Array.from(
@@ -154,7 +154,7 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
     graph.vector('float', 'float32x3');
     graph.add(new GPUExpressionOperation({output: 'signed', expression: 'sint32(input)'}));
     graph.add(new GPUExpressionOperation({output: 'float', expression: 'float32(input)'}));
-    const compiled = graph.compile(device);
+    const compiled = graph.compile<Record<string, GPUVector>>(device);
     const input = createVector(device, 'uint32x3', [[16777217, 2147483648, 4294967295]], 1);
     try {
       const results = await compiled.run({input});

@@ -67,7 +67,7 @@ test('custom output declarations participate in format and shape planning', () =
   const scratch = invocation.values.get('scratch') as GPUVector;
   const destroy = vi.spyOn(scratch, 'destroy');
   try {
-    const outputs = invocation.finish();
+    const outputs = invocation.finish<{output: GPUVector<'uint32x2'>}>();
     expect(Object.keys(outputs)).toEqual(['output']);
     expect(outputs.output.format).toBe('uint32x2');
     expect(outputs.output.data.map(chunk => chunk.length)).toEqual([1, 0, 2]);

@@ -55,7 +55,9 @@ for (const backend of ['webgpu', 'webgpu-simple', 'webgl-simple']) {
       new GPUExpressionOperation({output: 'scaled', expression: 'copied * 2'}),
       new GPUCopyOperation({input: 'scaled', output: 'result'})
     ]);
-    const compiled = graph.compile(device, {outputs: ['uploaded', 'result']});
+    const compiled = graph.compile<Record<'uploaded' | 'result', GPUVector>>(device, {
+      outputs: ['uploaded', 'result']
+    });
     try {
       for (let iteration = 0; iteration < 2; iteration++) {
         const outputs = await compiled.run({});
@@ -142,7 +144,9 @@ for (const backend of ['webgpu', 'webgpu-simple', 'webgl-simple']) {
       new GPUCopyOperation({input: 'value', output: 'snapshot'}),
       new GPUUploadOperation({output: 'value', format: 'uint32', data: new Uint32Array([2])})
     ]);
-    const compiled = graph.compile(device, {outputs: ['snapshot', 'value']});
+    const compiled = graph.compile<Record<'snapshot' | 'value', GPUVector>>(device, {
+      outputs: ['snapshot', 'value']
+    });
     try {
       const outputs = await compiled.run({});
       try {
@@ -180,7 +184,9 @@ for (const flags of [[0, 2, 0, 7, 1], [0, 0, 0, 0, 0], [1, 1, 1, 1, 1], []]) {
       new GPUCopyOperation({input: 'selected', output: 'copied'}),
       new GPUExpressionOperation({output: 'twiceCount', expression: 'float32(count) * 2'})
     ]);
-    const compiled = graph.compile(device, {outputs: ['copied', 'count', 'twiceCount']});
+    const compiled = graph.compile<Record<'copied' | 'count' | 'twiceCount', GPUVector>>(device, {
+      outputs: ['copied', 'count', 'twiceCount']
+    });
     const submit = vi.spyOn(device, 'submit');
     const execution = compiled.prepare({});
     const encoder = device.createCommandEncoder();

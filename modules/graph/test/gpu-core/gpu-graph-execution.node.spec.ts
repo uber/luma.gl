@@ -68,7 +68,7 @@ function setup() {
       }
     });
   }
-  const compiled = graph.compile(device, {lowerings});
+  const compiled = graph.compile<Record<string, GPUVector>>(device, {lowerings});
   return {device, input, compiled};
 }
 

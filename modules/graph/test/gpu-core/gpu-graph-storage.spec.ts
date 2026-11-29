@@ -58,7 +58,7 @@ for (const keepIntermediate of [false, true]) {
       }),
       new GPUExpressionOperation({output: 'result', expression: 'third * 2'})
     ]);
-    const compiled = graph.compile(device, {
+    const compiled = graph.compile<Record<string, GPUVector>>(device, {
       outputs: keepIntermediate ? ['first', 'result'] : ['result']
     });
     try {

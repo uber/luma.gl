@@ -33,7 +33,7 @@ import {GPUShaderPassKernel} from './gpu-shader-pass-kernel';
 import {GPUCPUExecution} from './gpu-cpu-execution';
 
 /** Reusable WebGPU program. Returned output vectors belong to the caller. */
-export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = Record<string, GPUVector>> {
+export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = GPUGraphOutputs> {
   private readonly program: GPUExpressionProgram;
   private readonly stageLowerings: readonly GPUOperationLowering[];
   private readonly compiler: GPUGraphCompiler;
@@ -294,9 +294,7 @@ export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = Record<string, G
 }
 
 /** One bound invocation. Outputs remain caller-owned after destruction. */
-export class PreparedGPUGraphExecution<
-  Outputs extends GPUGraphOutputs = Record<string, GPUVector>
-> {
+export class PreparedGPUGraphExecution<Outputs extends GPUGraphOutputs = GPUGraphOutputs> {
   readonly outputs: Outputs;
   private encoded = false;
   private destroyed = false;

@@ -138,7 +138,9 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
       graph.vector(entry.name, entry.format);
       graph.add(new GPUExpressionOperation({output: entry.name, expression: entry.expression}));
     }
-    const compiled = graph.compile(device, {outputs: cases.map(entry => entry.name)});
+    const compiled = graph.compile<Record<string, GPUVector>>(device, {
+      outputs: cases.map(entry => entry.name)
+    });
     try {
       for (const rows of [
         [
@@ -205,7 +207,7 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
     graph.scalar('last', 'uint32');
     graph.vector('output', 'uint32x4');
     graph.add(new GPUExpressionOperation({output: 'output', expression: 'vec4(ids.yx, last.xx)'}));
-    const compiled = graph.compile(device);
+    const compiled = graph.compile<Record<string, GPUVector>>(device);
     const ids = makeVector(device, 'uint32x2', [[16777217, 4294967295]]);
     const result = await compiled.run({ids, last: 2147483649});
     compiled.destroy();
@@ -225,7 +227,7 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
     graph.scalar('scale', 'float32');
     graph.scalar('output', 'float32');
     graph.add(new GPUExpressionOperation({output: 'output', expression: 'vec3(1, scale, 3).y'}));
-    const compiled = graph.compile(device);
+    const compiled = graph.compile<Record<string, GPUVector>>(device);
     try {
       const result = await compiled.run({scale: 5});
       try {
