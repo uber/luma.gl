@@ -4,7 +4,7 @@
 
 import {assert} from '@luma.gl/core';
 import {valueDescriptors, type GPUGraphVector} from './gpu-graph-value';
-import type {GPUGraphOperation} from './gpu-operation';
+import type {GPUGraphOperationInstance} from './gpu-operation';
 import {getGPUOperationValueName, type GPUGraphOperationContract} from './gpu-operation-contract';
 import type {GPUGroupAggregationOperation} from './gpu-group-aggregation';
 import type {GPUReductionOperation} from './gpu-reduction';
@@ -40,7 +40,7 @@ export type GPUGraphGroupAggregationProps = {
 );
 
 /** Dense grouped statistics lowered to GPUGroupAggregation by GPUGraphCompiler. */
-export class GPUGraphGroupAggregation implements GPUGraphOperation {
+export class GPUGraphGroupAggregation implements GPUGraphOperationInstance {
   /** Semantic operation discriminator. */
   readonly type = 'group-aggregation';
   /** Stable operation identifier. */
@@ -107,7 +107,7 @@ export type GPUGraphReductionProps = {
 };
 
 /** Scalar statistics lowered to GPUReduction by GPUGraphCompiler. */
-export class GPUGraphReduction implements GPUGraphOperation {
+export class GPUGraphReduction implements GPUGraphOperationInstance {
   /** Semantic operation discriminator. */
   readonly type = 'reduction';
   /** Stable operation identifier. */

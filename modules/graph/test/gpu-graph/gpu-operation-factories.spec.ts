@@ -20,16 +20,16 @@ test('connected component labels feed compaction through logical ports', async (
   })) {
     graph.add(gpuUpload({output, format: 'uint32', data: new Uint32Array(rows)}));
   }
-  graph.add([
+  graph.add(
     gpuConnectedComponents({
       offsets: 'offsets',
       neighbors: 'neighbors',
       output: 'labels',
       vertexCount: 4,
       iterations: 4
-    }),
-    gpuCompact({input: 'labels', flags: 'keep', output: 'selected', count: 'count'})
-  ]);
+    })
+  );
+  graph.add(gpuCompact, {input: 'labels', flags: 'keep', output: 'selected', count: 'count'});
   const compiled = graph.compile<Record<'selected' | 'count', GPUVector<'uint32'>>>(device, {
     outputs: ['selected', 'count']
   });

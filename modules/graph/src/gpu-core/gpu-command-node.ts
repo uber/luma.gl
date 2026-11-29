@@ -11,7 +11,7 @@ import type {
   GPUCommandGraphRenderNode
 } from './gpu-command-graph-types';
 
-/** Execution-layer node scheduled by a GPUCommandGraph. Never a semantic GPUGraphOperation. */
+/** Execution-layer node scheduled by a GPUCommandGraph. Never a semantic GPUGraphOperationInstance. */
 export type GPUCommandNode<Parameters = void> = GPUCommandGraphNode<Parameters>;
 export type GPUComputeCommandNode<Parameters = void> = GPUCommandGraphComputeNode<Parameters>;
 export type GPURenderCommandNode<Parameters = void> = GPUCommandGraphRenderNode<Parameters>;

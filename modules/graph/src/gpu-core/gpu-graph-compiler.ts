@@ -5,11 +5,11 @@
 import {lowerGPUUpload, lowerGPUCopy, lowerGPUTextureCopy} from './gpu-transfer-lowering';
 import {GPUUploadOperation, GPUCopyOperation} from './gpu-transfer-operation';
 import {GPUCommandOperation} from './gpu-command-operation';
-import {GPUCompactionOperation} from './gpu-compaction-operation';
+import type {GPUGraphOperationLoweringContext} from './gpu-graph-lowering';
+import {BoundGraphOperation} from './gpu-operation-definition';
 import {GPUGraphGroupAggregation, GPUGraphReduction} from './gpu-semantic-aggregation-operation';
 import {GPUGroupAggregation} from './gpu-group-aggregation';
 import {GPUReduction} from './gpu-reduction';
-import {GPUCompaction} from './gpu-compaction';
 
 import type {TextureFormat} from '@luma.gl/core';
 import {getTextureBindingInfo, getBoundTextureViewProps} from './gpu-texture-plan';
@@ -50,9 +50,9 @@ import {
 import {
   GPUCompositeOperation,
   isGPUGraphCommandProducer,
-  isGPUGraphOperation,
+  isGPUGraphOperationInstance,
   type GPUGraphStep,
-  type GPUGraphOperation,
+  type GPUGraphOperationInstance,
   type GPUOperationTree
 } from './gpu-operation';
 import {
@@ -87,7 +87,7 @@ export function validateWebGPUOperations<Parameters>(
       validateWebGPUOperations(operation.operations, compiler, contracts);
       continue;
     }
-    if (isGPUGraphOperation(operation)) {
+    if (isGPUGraphOperationInstance(operation)) {
       resolveWebGPULowerer(operation, compiler, contracts);
       if (operation instanceof GPUConditionalOperation || operation instanceof GPULoopOperation)
         validateWebGPUOperations(operation.operations, compiler, contracts);
@@ -100,13 +100,20 @@ export function validateWebGPUOperations<Parameters>(
  * Returns undefined when a concrete producer can emit its own command nodes.
  */
 function resolveWebGPULowerer<Parameters>(
-  operation: GPUGraphOperation,
+  operation: GPUGraphOperationInstance,
   compiler: GPUGraphCompiler<Parameters>,
-  contracts: GPUOperationContracts
+  contracts: GPUOperationContracts,
+  loweringId = operation.id
 ) {
   for (const feature of contracts.get(operation)?.requiredFeatures ?? [])
     if (!compiler.device.features.has(feature))
       throw new Error(`${operation.id} requires ${feature}`);
+  if (operation instanceof BoundGraphOperation) {
+    return (
+      _operation: GPUGraphOperationInstance,
+      context: GPUGraphOperationLoweringContext<Parameters>
+    ) => operation.definition.lower(context, operation.bindings, loweringId);
+  }
   const lowerer = compiler.lowerings.find(lowering => lowering.type === operation.type)?.lower;
   if (!lowerer && !isGPUGraphCommandProducer(operation))
     throw new Error(`GPUGraph operation "${operation.id}" has no WebGPU lowering`);
@@ -161,7 +168,7 @@ export class GPUGraphCompiler<Parameters = void> {
   readonly device: Device;
   readonly capabilities: GPUGraphBackendCapabilities;
   readonly lowerings: readonly GPUGraphOperationLowering<Parameters>[];
-  private compactionIndex = 0;
+  private definitionIndex = 0;
   private aggregationIndex = 0;
   constructor(device: Device, lowerings: readonly GPUGraphOperationLowering<Parameters>[] = []) {
     this.device = device;
@@ -185,7 +192,7 @@ export class GPUGraphCompiler<Parameters = void> {
     );
   }
   compile(program: GPUGraph, bindings: GPUGraphBindings = {}): GPUGraphCompilation<Parameters> {
-    this.compactionIndex = 0;
+    this.definitionIndex = 0;
     this.aggregationIndex = 0;
     // Bound external partitions must be available when resolving shape-inheriting results.
     program = program.clone();
@@ -453,22 +460,6 @@ export class GPUGraphCompiler<Parameters = void> {
         lower: (operation: GPUCommandOperation<Parameters>, context) => operation.lower(context)
       },
       {
-        type: 'compaction',
-        lower: (operation: GPUCompactionOperation, context) => {
-          const {input, flags, output, count} = operation.props;
-          context.graph.add(
-            new GPUCompaction({
-              // Unrolled iterations need distinct scratch resources as well as distinct nodes.
-              id: `${operation.id}-${this.compactionIndex++}`,
-              input: context.resolveVector<'uint32'>(input),
-              flags: context.resolveVector<'uint32'>(flags),
-              output: context.resolveVector<'uint32'>(output),
-              count: context.resolveScalar<'uint32'>(count).view
-            })
-          );
-        }
-      },
-      {
         type: 'scalar-literal',
         lower: (operation: GPUGraphScalarLiteral, context) => {
           const e = new GPUScalarLiteral({
@@ -625,7 +616,7 @@ export class GPUGraphCompiler<Parameters = void> {
     state.path.push(id);
     const previousRetainedBuffers = state.retainedBuffers;
     const retainedBuffers = [...previousRetainedBuffers];
-    if (isGPUGraphOperation(operation)) {
+    if (isGPUGraphOperationInstance(operation)) {
       for (const use of state.contracts.get(operation)?.values ?? []) {
         const name = typeof use.value === 'string' ? use.value : use.value.id;
         if (state.transientResultNames.has(name))
@@ -644,8 +635,13 @@ export class GPUGraphCompiler<Parameters = void> {
         for (const child of operation.operations) this.lower(graph, child, state);
         return;
       }
-      if (isGPUGraphOperation(operation)) {
-        const lowerer = resolveWebGPULowerer(operation, this, state.contracts);
+      if (isGPUGraphOperationInstance(operation)) {
+        const lowerer = resolveWebGPULowerer(
+          operation,
+          this,
+          state.contracts,
+          `${operation.id}-${this.definitionIndex++}`
+        );
         if (lowerer) {
           const invoke = () =>
             (operation instanceof GPUCopyOperation &&

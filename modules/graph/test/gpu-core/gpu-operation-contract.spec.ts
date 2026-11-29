@@ -9,7 +9,7 @@ import {
   GPUGraph,
   GPUExpressionOperation,
   type GPUGraphOperationLowering,
-  type GPUGraphOperation,
+  type GPUGraphOperationInstance,
   type GPUGraphOperationContract,
   type GPUGraphVector,
   type GPUGraphScalar
@@ -23,7 +23,7 @@ import {
 } from '@luma.gl/graph/gpu-core';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 
-class CustomCopy implements GPUGraphOperation {
+class CustomCopy implements GPUGraphOperationInstance {
   readonly id = 'custom-copy';
   readonly type = 'custom-copy';
   readonly contract: GPUGraphOperationContract;
@@ -39,7 +39,7 @@ class CustomCopy implements GPUGraphOperation {
     };
   }
 }
-class CustomScalar implements GPUGraphOperation {
+class CustomScalar implements GPUGraphOperationInstance {
   readonly id = 'custom-scalar';
   readonly type = 'custom-scalar';
   readonly contract: GPUGraphOperationContract;

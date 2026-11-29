@@ -4,7 +4,7 @@
 
 import {
   GPUCompositeOperation,
-  type GPUGraphOperation,
+  type GPUGraphOperationInstance,
   type GPUGraphStep,
   type GPUOperationMetadata
 } from './gpu-operation';
@@ -69,7 +69,7 @@ export class GPULoopOperation extends GPUCompositeOperation {
   }
 }
 export function isGPUControlFlowOperation(
-  operation: GPUGraphOperation
+  operation: GPUGraphOperationInstance
 ): operation is GPUConditionalOperation | GPULoopOperation {
   return operation.type === 'conditional' || operation.type === 'loop';
 }

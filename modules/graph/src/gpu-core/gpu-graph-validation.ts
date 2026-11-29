@@ -5,7 +5,11 @@
 import type {GPUGraph} from './gpu-graph';
 import {GPUOperationContracts, resolveGPUGraphDeclarations} from './gpu-graph-declarations';
 import {validateGPUOperationContract} from './gpu-operation-contract';
-import {GPUCompositeOperation, isGPUGraphOperation, type GPUGraphStep} from './gpu-operation';
+import {
+  GPUCompositeOperation,
+  isGPUGraphOperationInstance,
+  type GPUGraphStep
+} from './gpu-operation';
 import {GPUConditionalOperation, GPULoopOperation} from './gpu-control-flow-operation';
 import type {GPUGraphBindings} from './gpu-graph-compiler';
 export type GPUGraphValidationIssue = {
@@ -77,7 +81,7 @@ export function validateResolvedGraph(
       });
   const visit = (operation: GPUGraphStep): void => {
     const id = 'id' in operation && typeof operation.id === 'string' ? operation.id : undefined;
-    if (operation instanceof GPUCompositeOperation && isGPUGraphOperation(operation)) {
+    if (operation instanceof GPUCompositeOperation && isGPUGraphOperationInstance(operation)) {
       try {
         const contract = contracts.get(operation);
         if (contract) validateGPUOperationContract(program, contract);

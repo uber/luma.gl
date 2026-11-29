@@ -15,7 +15,7 @@ import type {
   GPUGraphTextureView
 } from './gpu-graph-value';
 import type {GPUOperationPredicate} from './gpu-control-flow-operation';
-import type {GPUGraphOperation, GPUGraphStep} from './gpu-operation';
+import type {GPUGraphOperationInstance, GPUGraphStep} from './gpu-operation';
 export type GPUGraphBackendCapabilities = {
   backend: string;
   gpuConditionals: boolean;
@@ -49,12 +49,12 @@ export type GPUGraphOperationLoweringContext<Parameters = void> = {
 };
 export type GPUGraphOperationLowerer<
   Parameters = void,
-  Operation extends GPUGraphOperation = GPUGraphOperation
+  Operation extends GPUGraphOperationInstance = GPUGraphOperationInstance
 > = (operation: Operation, context: GPUGraphOperationLoweringContext<Parameters>) => void;
 /** Immutable compilation input; compose sets with ordinary array spread. */
 export type GPUGraphOperationLowering<
   Parameters = void,
-  Operation extends GPUGraphOperation = GPUGraphOperation
+  Operation extends GPUGraphOperationInstance = GPUGraphOperationInstance
 > = Readonly<{
   type: string;
   lower(operation: Operation, context: GPUGraphOperationLoweringContext<Parameters>): void;

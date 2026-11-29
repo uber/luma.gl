@@ -23,7 +23,11 @@ import {
   resolveGPUGraphDeclarations
 } from './gpu-graph-declarations';
 import {GPUGraphVector, type GPUGraphScalar, type GPUGraphVectorFormat} from './gpu-graph-value';
-import {GPUCompositeOperation, isGPUGraphOperation, type GPUGraphStep} from './gpu-operation';
+import {
+  GPUCompositeOperation,
+  isGPUGraphOperationInstance,
+  type GPUGraphStep
+} from './gpu-operation';
 import {GPULoopOperation} from './gpu-control-flow-operation';
 import {
   GPUExpressionOperation,
@@ -142,7 +146,7 @@ export class GPUExpressionProgram {
     for (const operation of operations) {
       if (operation instanceof GPUExpressionOperation)
         precedingScalarProducers.set(operation, new Set(scalarProducers));
-      if (!isGPUGraphOperation(operation)) continue;
+      if (!isGPUGraphOperationInstance(operation)) continue;
       try {
         const contract = getPlanningContract(operation, this.scalars, this.operationContracts);
         if (!contract) continue;

@@ -10,7 +10,7 @@ import {GPUOperationContract} from '@site/src/components/docs/gpu-operation-cont
 
 ```text
 GPUGraph
-  GPUGraphOperation
+  GPUGraphOperationInstance
   Composite
   Conditional
   Loop

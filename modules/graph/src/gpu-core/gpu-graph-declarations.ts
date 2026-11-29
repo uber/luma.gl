@@ -10,7 +10,11 @@ import {
   valueDescriptors,
   type GPUGraphValueDescriptor
 } from './gpu-graph-value';
-import {GPUCompositeOperation, isGPUGraphOperation, type GPUGraphStep} from './gpu-operation';
+import {
+  GPUCompositeOperation,
+  isGPUGraphOperationInstance,
+  type GPUGraphStep
+} from './gpu-operation';
 import {
   getGPUOperationValueName,
   validateGPUOperationContract,
@@ -28,7 +32,7 @@ export class GPUOperationContracts {
     if (!this.contracts.has(operation))
       this.contracts.set(
         operation,
-        isGPUGraphOperation(operation) ? operation.contract : undefined
+        isGPUGraphOperationInstance(operation) ? operation.contract : undefined
       );
     return this.contracts.get(operation);
   }
@@ -50,7 +54,7 @@ export function resolveGPUGraphDeclarations(
         visit(child, conditional || operation.type !== 'composite');
       return;
     }
-    if (!isGPUGraphOperation(operation)) return;
+    if (!isGPUGraphOperationInstance(operation)) return;
     try {
       const contract = contracts.get(operation);
       if (!contract) return;

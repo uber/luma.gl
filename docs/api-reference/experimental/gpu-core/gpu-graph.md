@@ -24,7 +24,7 @@ capacity and a GPU logical count.
 
 ```text
 GPUGraph                       semantic / portable
-  GPUGraphOperation
+  GPUGraphOperationInstance
   GPUCompositeOperation
   GPUConditionalOperation
   GPULoopOperation
@@ -87,7 +87,7 @@ semantic operation types can supply an equally explicit backend lowering.
 
 ## Hard boundary
 
-A semantic `GPUGraphOperation` does not expose `getCommandNodes()`. Operations do not own a `Device`, command encoder, bindings, dispatch dimensions, or command-graph nodes.
+A semantic `GPUGraphOperationInstance` does not expose `getCommandNodes()`. Operations do not own a `Device`, command encoder, bindings, dispatch dimensions, or command-graph nodes.
 
 `GPUGraph` also accepts `GPUGraphCommandProducer` objects that construct explicit command nodes against the compiler-supplied graph. There is no graph-mutation compatibility fallback. Semantic operations require an explicit backend lowerer.
 

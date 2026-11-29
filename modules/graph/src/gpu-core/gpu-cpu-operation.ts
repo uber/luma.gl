@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUGraphOperation} from './gpu-operation';
+import type {GPUGraphOperationInstance} from './gpu-operation';
 import type {GPUGraphOperationContract} from './gpu-operation-contract';
 import type {GPUGraphVectorDescriptor, GPUGraphVectorFormat} from './gpu-graph-value';
 
@@ -27,7 +27,7 @@ export type GPUCPUOperationProps = {
 };
 
 /** Shared CPU operation intent. Executed by reusable, unscoped GPUGraph and GPUSimpleGraph. */
-export class GPUCPUOperation implements GPUGraphOperation {
+export class GPUCPUOperation implements GPUGraphOperationInstance {
   readonly type = 'cpu';
   readonly id: string;
   readonly inputs: GPUCPUOperationProps['inputs'];

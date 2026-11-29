@@ -7,9 +7,10 @@ import {NullDevice} from '@luma.gl/core/test-utils';
 import {
   GPUGraph,
   GPUExpressionOperation,
+  gpuCompact,
   GPUGraphCompiler,
   type GPUGraphOperationLowering,
-  type GPUGraphOperation,
+  type GPUGraphOperationInstance,
   type GPUGraphOperationContract
 } from '@luma.gl/graph';
 import {
@@ -23,7 +24,7 @@ import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPUExpressionProgram} from '../../src/gpu-core/gpu-expression-plan';
 import {validateGPUOperationContract} from '../../src/gpu-core/gpu-operation-contract';
 
-function makeOperation(contract: GPUGraphOperationContract): GPUGraphOperation {
+function makeOperation(contract: GPUGraphOperationContract): GPUGraphOperationInstance {
   return {id: 'custom', type: 'custom', contract};
 }
 
@@ -327,4 +328,25 @@ test('read-write outputs preserve initialized storage and reject replacement tar
     replacement.destroy();
     device.destroy();
   }
+});
+
+test('each use of a declarative operation captures its own named ports', () => {
+  const graph = new GPUGraph();
+  const bindings = {input: 'rows', flags: 'flags', output: 'first', count: 'count1'};
+  graph.add(gpuCompact, bindings);
+  bindings.output = 'second';
+  bindings.count = 'count2';
+  graph.add(gpuCompact, bindings);
+  const operations = graph.operations.map(operation => {
+    if (!('contract' in operation)) throw new Error('Expected a bound semantic operation');
+    return {
+      id: operation.id,
+      writes: operation.contract?.values.filter(use => use.access === 'write').map(use => use.value)
+    };
+  });
+  expect(operations[0].id).not.toBe(operations[1].id);
+  expect(operations.map(operation => operation.writes)).toEqual([
+    ['first', 'count1'],
+    ['second', 'count2']
+  ]);
 });

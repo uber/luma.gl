@@ -7,6 +7,7 @@ import {NullDevice} from '@luma.gl/core/test-utils';
 import type {Device, Texture, TextureView} from '@luma.gl/core';
 import {
   GPUGraph,
+  gpuCompact,
   GPUExpressionOperation,
   type GPUGraphOutput,
   type GPUGraphOutputs,
@@ -160,4 +161,15 @@ export function checkTargetTypes(
     // @ts-expect-error Texture readback is unsupported.
     outputLocations: {image: 'cpu'}
   });
+}
+
+/** Compile-only assertions for the two-argument authoring form. */
+export function checkCompactionBindingTypes(graph: GPUGraph) {
+  graph.add(gpuCompact, {input: 'rows', flags: 'mask', output: 'selected', count: 'length'});
+  // @ts-expect-error count is a required output port
+  graph.add(gpuCompact, {input: 'rows', flags: 'mask', output: 'selected'});
+  // @ts-expect-error mask is a value name, while flags is the port name
+  graph.add(gpuCompact, {input: 'rows', mask: 'mask', output: 'selected', count: 'length'});
+  // @ts-expect-error a definition requires bindings
+  graph.add(gpuCompact);
 }

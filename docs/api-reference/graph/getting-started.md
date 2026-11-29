@@ -109,7 +109,7 @@ with asynchronous CPU stages.
 
 - [Graph inputs, results, and state](./gpu-graph-values.md): declarations, execution bindings, ownership, and sizing.
 - [Expression syntax](./gpu-expression-operation.md): the built-in expression operation shared with SimpleGraph.
-- [GPUGraphOperation contracts](./gpu-operation.md): define a logical operation and supply its lowering.
+- [Graph operation definitions and contracts](./gpu-operation.md): define a logical operation and supply its lowering.
 - [Command-graph concepts](/docs/api-reference/experimental/gpu-core/concepts): passes, hazards, transient resources, and scheduling beneath the operation API.
 - [Evaluator operations](./operations.md): the separate lazy evaluator API, including operations outside the shared expression subset.
 

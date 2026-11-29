@@ -5,7 +5,7 @@
 import {assert} from '@luma.gl/core';
 import {getGPUVectorFormatInfo} from '@luma.gl/graph/gpu-data';
 import {valueDescriptors, type GPUGraphVectorFormat} from './gpu-graph-value';
-import type {GPUGraphOperation} from './gpu-operation';
+import type {GPUGraphOperationInstance} from './gpu-operation';
 import type {GPUGraphOperationContract} from './gpu-operation-contract';
 
 export type GPUUploadOperationProps = {
@@ -21,7 +21,7 @@ export type GPUUploadOperationProps = {
 };
 
 /** Upload immutable host data into an operation-owned result on each execution. */
-export class GPUUploadOperation implements GPUGraphOperation {
+export class GPUUploadOperation implements GPUGraphOperationInstance {
   readonly type = 'vector-upload';
   readonly id: string;
   readonly output: string;
@@ -74,7 +74,7 @@ export type GPUCopyOperationProps = {id?: string; input: string} & (
 );
 
 /** Copy rows into a new result or an explicitly named mutable target. */
-export class GPUCopyOperation implements GPUGraphOperation {
+export class GPUCopyOperation implements GPUGraphOperationInstance {
   readonly type = 'vector-copy';
   readonly id: string;
   readonly input: string;

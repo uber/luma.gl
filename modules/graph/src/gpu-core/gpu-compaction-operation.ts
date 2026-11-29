@@ -2,56 +2,46 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert} from '@luma.gl/core';
-import {valueDescriptors} from './gpu-graph-value';
-import type {GPUGraphOperation} from './gpu-operation';
-import type {GPUGraphOperationContract} from './gpu-operation-contract';
+import {GPUCompaction} from './gpu-compaction';
+import {
+  BoundGraphOperation,
+  type GPUGraphOperation,
+  type GPUGraphOperationBindings
+} from './gpu-operation-definition';
 
-export type GPUCompactionOperationProps = {
+const uintVector = {type: 'vector', format: 'uint32'} as const;
+
+/** Stable WebGPU compaction. Output capacity follows input and count holds the valid row count. */
+export const gpuCompact = {
+  type: 'compaction',
+  inputs: {input: uintVector, flags: uintVector},
+  outputs: {
+    output: {...uintVector, capacityLike: 'input'},
+    count: {type: 'scalar', format: 'uint32'}
+  },
+  lower(context, {input, flags, output, count}, id) {
+    context.graph.add(
+      new GPUCompaction({
+        id,
+        input: context.resolveVector<'uint32'>(input),
+        flags: context.resolveVector<'uint32'>(flags),
+        output: context.resolveVector<'uint32'>(output),
+        count: context.resolveScalar<'uint32'>(count).view
+      })
+    );
+  }
+} as const satisfies GPUGraphOperation;
+
+export type GPUCompactionOperationProps = GPUGraphOperationBindings<typeof gpuCompact> & {
   id?: string;
-  input: string;
-  /** uint32 selection mask: zero rejects, nonzero accepts. */
-  flags: string;
-  output: string;
-  /** Produced uint32 scalar. Only the first count rows of output are valid. */
-  count: string;
 };
 
-/** Stable uint32 compaction with input-sized capacity and a separate GPU logical count. */
-export class GPUCompactionOperation implements GPUGraphOperation {
-  readonly type = 'compaction';
-  readonly id: string;
+/** Constructor form for a bound compaction, including composition inside other operations. */
+export class GPUCompactionOperation extends BoundGraphOperation {
   readonly props: Readonly<GPUCompactionOperationProps>;
   constructor(props: GPUCompactionOperationProps) {
-    this.id = props.id ?? `${props.output}-compaction`;
+    const {id, ...bindings} = props;
+    super(gpuCompact, bindings, id ?? `${props.output}-compaction`);
     this.props = Object.freeze({...props});
   }
-  get contract(): GPUGraphOperationContract {
-    const {input, flags, output, count} = this.props;
-    return {
-      outputs: ({getValue}) => {
-        for (const name of [input, flags]) {
-          const value = getValue(name);
-          // The existing compaction kernel accepts packed uint32 values and flags.
-          assert(value.type === 'vector' && value.format === 'uint32');
-        }
-        assert(output !== count);
-        return {
-          [output]: valueDescriptors.vector('uint32'),
-          [count]: valueDescriptors.scalar('uint32')
-        };
-      },
-      values: [
-        {value: input, access: 'read'},
-        {value: flags, access: 'read'},
-        {value: output, access: 'write', shape: {like: input}},
-        {value: count, access: 'write'}
-      ]
-    };
-  }
-}
-
-/** Describe stable uint32 compaction and its GPU-produced logical count. */
-export function gpuCompact(props: GPUCompactionOperationProps): GPUCompactionOperation {
-  return new GPUCompactionOperation(props);
 }

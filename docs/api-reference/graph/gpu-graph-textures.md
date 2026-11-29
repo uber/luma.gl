@@ -75,11 +75,11 @@ const operation = {
       }
     }
   }
-} satisfies GPUGraphOperation;
+} satisfies GPUGraphOperationInstance;
 graph.add(operation);
 ```
 
-Import `GPUGraphOperation` from `@luma.gl/graph`. Supply a matching `GPUGraphOperationLowering` in
+Import `GPUGraphOperationInstance` from `@luma.gl/graph`. Supply a matching `GPUGraphOperationLowering` in
 `compile(device, {lowerings: [...]})`. Its lowering resolves named textures with
 `context.resolveTextureView('image')` and contributes render/compute/copy nodes with their actual
 resource uses. The operation contract and lowered resource accesses must agree; contracts do not

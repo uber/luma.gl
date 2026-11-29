@@ -181,7 +181,7 @@ export type {
 export type {GPUGraphNode} from './gpu-core/gpu-command-node';
 export type {
   GPUGraphStep,
-  GPUGraphOperation,
+  GPUGraphOperationInstance,
   GPUGraphCommandProducer
 } from './gpu-core/gpu-operation';
 
@@ -260,3 +260,8 @@ export type {
   GPUGraphCompileOptions,
   GPUGraphSelectedResults
 } from './gpu-core/gpu-result-selection';
+
+export type {
+  GPUGraphOperation,
+  GPUGraphOperationBindings
+} from './gpu-core/gpu-operation-definition';

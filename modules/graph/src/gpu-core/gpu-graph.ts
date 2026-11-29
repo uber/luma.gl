@@ -36,6 +36,12 @@ import {
   type GPUGraphVectorFormat
 } from './gpu-graph-value';
 
+import {
+  BoundGraphOperation,
+  type GPUGraphOperation,
+  type GPUGraphOperationBindings
+} from './gpu-operation-definition';
+
 /** Backend-independent semantic GPU program. */
 export class GPUGraph {
   readonly id: string;
@@ -53,7 +59,25 @@ export class GPUGraph {
   constructor(props: {id?: string} = {}) {
     this.id = props.id ?? 'gpu-program';
   }
-  add(operation: GPUOperationLike): this {
+  add<Operation extends GPUOperationLike | GPUGraphOperation>(
+    operation: Operation,
+    ...bindings: Operation extends GPUGraphOperation
+      ? [bindings: GPUGraphOperationBindings<Operation>]
+      : []
+  ): this;
+  add(...args: [GPUOperationLike] | [GPUGraphOperation, Readonly<Record<string, string>>]): this {
+    if (args.length === 2) {
+      const [definition, bindings] = args;
+      this.programOperations.push(
+        new BoundGraphOperation(
+          definition,
+          bindings,
+          `${definition.type}-${this.programOperations.length}`
+        )
+      );
+      return this;
+    }
+    const [operation] = args;
     this.assertOperationLike(operation);
     this.addOperationLike(operation);
     return this;

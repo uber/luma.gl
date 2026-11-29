@@ -589,10 +589,10 @@ export {
   getGPUOperationTree,
   GPUCompositeOperation,
   isGPUGraphCommandProducer,
-  isGPUGraphOperation
+  isGPUGraphOperationInstance
 } from './gpu-operation';
 export type {
-  GPUGraphOperation,
+  GPUGraphOperationInstance,
   GPUOperationConstraints,
   GPUOperationLike,
   GPUOperationMetadata,
@@ -767,3 +767,5 @@ export type {
   GPUGraphCompileOptions,
   GPUGraphSelectedResults
 } from './gpu-result-selection';
+
+export type {GPUGraphOperation, GPUGraphOperationBindings} from './gpu-operation-definition';

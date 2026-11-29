@@ -4,7 +4,7 @@
 
 import {assert, type SamplerProps, type TextureFormatColor} from '@luma.gl/core';
 import {valueDescriptors, type GPUGraphTextureDescriptor} from './gpu-graph-value';
-import type {GPUGraphOperation} from './gpu-operation';
+import type {GPUGraphOperationInstance} from './gpu-operation';
 import type {GPUGraphOperationContract} from './gpu-operation-contract';
 
 export type GPUFullscreenDrawOperationProps = {
@@ -23,7 +23,7 @@ export type GPUFullscreenDrawOperationProps = {
 };
 
 /** One fullscreen WGSL draw, shared by GPUGraph and WebGPU SimpleGraph. */
-export class GPUFullscreenDrawOperation implements GPUGraphOperation {
+export class GPUFullscreenDrawOperation implements GPUGraphOperationInstance {
   readonly type = 'fullscreen-draw';
   readonly id: string;
   readonly fragmentSource: string;

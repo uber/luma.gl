@@ -10,9 +10,9 @@ import {GPUGraph, gpuCompact, gpuExpression} from '@luma.gl/graph';
 const graph = new GPUGraph();
 graph.addInput('indices', {type: 'vector', format: 'uint32'});
 graph.addInput('flags', {type: 'vector', format: 'uint32'});
-graph.add(gpuCompact({
+graph.add(gpuCompact, {
   input: 'indices', flags: 'flags', output: 'selected', count: 'selectedCount'
-}));
+});
 // The produced scalar can feed later GPU work without a CPU readback.
 graph.add(gpuExpression({
   output: 'countAsFloat', expression: 'float32(selectedCount)'
@@ -34,7 +34,7 @@ compiled.destroy();
 | `flags` | Name of a packed `uint32` mask with the same total row count. Zero rejects; any nonzero value accepts. |
 | `output` | Name of the produced vector, with input-sized capacity and the input chunk partition. |
 | `count` | Name of the produced `uint32` scalar. |
-| `id` | Optional diagnostic identifier. |
+| `id` | Optional diagnostic identifier in the constructor form. |
 
 The accepted rows occupy one **global prefix** across the output's existing chunks, in source
 order. A chunk boundary is not a selection boundary. Input and flag chunk partitions may differ.
