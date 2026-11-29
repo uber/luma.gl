@@ -116,6 +116,72 @@ Import `sepiaEffect`, `vignetteEffect`, or another glfx definition from `@luma.g
 
 Use `bloomEffect` for the simple image filter and `bloomLow` for the HDR pyramid. Separable and repeated glfx filters declare both draws and reuse the shared color chain between them.
 
+## Stylize and warp images[​](#stylize-and-warp-images "Direct link to Stylize and warp images")
+
+These effects use the same fullscreen stack as the camera effects and run on WebGPU and WebGL.
+
+* **Threshold** turns the image black and white using Rec. 709-weighted luma in the input encoding. Set `options.threshold` from zero to one. Pixels at or above the cutoff become white. Alpha passes through.
+* **Posterize** rounds each normalized RGB channel to a fixed number of levels, including black and white. Set `options.levels` from two to 256. To posterize display colors, apply it after tone mapping.
+* **Displacement Map** shifts where the source image and alpha are sampled. Supply a numeric 2D texture as the `displacementTexture` binding. Red and green encode horizontal and vertical source offsets. Half intensity is neutral, with zero and one representing the negative and positive limits. Set `options.scale` in source pixels. For a smooth warp, use a linear sampler on the map.
+
+```
+import {EffectRenderer} from '@luma.gl/engine';
+
+import {displacementMapEffect, posterizeEffect} from '@luma.gl/engine/effects';
+
+
+
+const renderer = new EffectRenderer(device, {
+
+  effects: [
+
+    {effect: displacementMapEffect, options: {scale: [24, 12]}},
+
+    {effect: posterizeEffect, options: {levels: 5}}
+
+  ]
+
+});
+
+
+
+renderer.resize([width, height]);
+
+renderer.renderToScreen({sourceTexture, bindings: {displacementTexture}});
+```
+
+Loading interactive example…
+
+Loading interactive example…
+
+Loading interactive example…
+
+## Style an alpha layer[​](#style-an-alpha-layer "Direct link to Style an alpha layer")
+
+Apply `bevelEffect` to add a highlight and shade along opposite sides of an alpha edge. The radius sets the edge width in source pixels. Strength controls the amount of shading, and angle gives its direction in radians.
+
+Add `dropShadowEffect` to blur the layer's alpha, translate it, and composite a tinted shadow behind the image. Set the radius, offset, opacity, and color independently. Leave transparent space around the layer for the shadow. For per-frame shadow controls, set the radius under `uniforms.dropShadowBlur` and the offset, opacity, and color under `uniforms.dropShadow`. Both effects take straight-alpha color and return straight-alpha color. When stacking both, apply bevel first so it shades the source layer's edge.
+
+```
+import {bevelEffect, dropShadowEffect} from '@luma.gl/engine/effects';
+
+
+
+
+
+const layerEffects = [
+
+  {effect: bevelEffect, options: {radius: 4, strength: 0.4, angle: -0.7}},
+
+  {effect: dropShadowEffect, options: {radius: 12, offset: [10, 8], opacity: 0.65}}
+
+] as const;
+```
+
+Loading interactive example…
+
+Loading interactive example…
+
 ## Configure an effect[​](#configure-an-effect "Direct link to Configure an effect")
 
 Set an effect entry’s `options` field for settings that affect resources or pass order. The renderer resolves the definition once at construction. Keep animated controls in the render call’s `uniforms` so they can change without reallocating those resources.
