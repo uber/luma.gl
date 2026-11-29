@@ -121,6 +121,7 @@ test.each([
   "SELECT id, label FROM left_records WHERE label NOT IN ('missing', NULL) ORDER BY label, id",
   "SELECT id, label FROM left_records WHERE label != 'missing' ORDER BY label DESC LIMIT 3 OFFSET 1",
   "SELECT label, COUNT(*) AS entries FROM left_records WHERE label >= 'a' GROUP BY label ORDER BY label",
+  "SELECT l.id AS id, r.key AS tag FROM left_records l LEFT JOIN right_records r ON l.label = r.key ORDER BY CASE WHEN tag = 'apple' THEN 0 ELSE 1 END, id",
   'SELECT l.id AS id, r.score AS score, r.key AS key FROM left_records l LEFT JOIN right_records r ON l.label = r.key ORDER BY id',
   "SELECT l.id AS id, r.score AS score FROM left_records l LEFT JOIN right_records r ON l.label = r.key WHERE r.key >= 'apple' ORDER BY id",
   "SELECT l.label AS label, COUNT(*) AS entries FROM left_records l INNER JOIN right_records r ON l.label = r.key WHERE r.key >= 'apple' GROUP BY l.label ORDER BY l.label",

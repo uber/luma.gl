@@ -1087,11 +1087,20 @@ function buildGPUSQLPlan(
     ...statement.items.flatMap(item => (item.alias ? [item.alias] : []))
   ]);
   /** Binds modelled left and right inputs used by SELECT and hidden ORDER BY expressions. */
-  const bindJoinedProjection = (expression: Expression) => {
+  const bindJoinedProjection = (expression: Expression, allowSelectAliases = false) => {
+    /** A nested ORDER BY reference may name a plain projected source column. */
+    const sourceReference = (reference: GPUSQLColumnReference): GPUSQLColumnReference => {
+      if (!allowSelectAliases || reference.qualifier) return reference;
+      /** Only direct source-column aliases retain a dictionary codebook. */
+      const projected = statement.items.find(item => item.alias === reference.name)?.expression;
+      return (projected && readGPUSQLTextReference(projected)) || reference;
+    };
     let usesRight = false;
     const leftInputs = new Set<string>();
     /** Schedules requested right fields through the existing gather projection. */
-    const bindColumn = (reference: GPUSQLColumnReference) => {
+    const bindColumn = (requested: GPUSQLColumnReference) => {
+      /** Resolve alias leaves in the same namespace as explicit source references. */
+      const reference = sourceReference(requested);
       if (
         boundJoin &&
         rightQualifier &&
@@ -1119,7 +1128,7 @@ function buildGPUSQLPlan(
       parameters,
       bindColumn,
       undefined,
-      bindText(bindColumn)
+      bindText(bindColumn, reference => sourceTextLabels(sourceReference(reference)))
     );
     return {node, usesRight, leftInputs};
   };
@@ -1209,7 +1218,7 @@ function buildGPUSQLPlan(
         ) {
           name = expression.name;
         } else {
-          const {node, usesRight, leftInputs} = bindJoinedProjection(expression);
+          const {node, usesRight, leftInputs} = bindJoinedProjection(expression, true);
           if (usesRight && statement.join?.type !== 'inner' && statement.join?.type !== 'left')
             throw new Error('GPUSQL right sort keys require INNER or LEFT JOIN');
           for (const input of leftInputs) joinedLeftInputs.add(input);
