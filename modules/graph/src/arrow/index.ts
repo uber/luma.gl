@@ -237,3 +237,16 @@ export {
   type ArrowGPUSQLUnnestOptions
 } from './gpu/arrow-gpu-sql-unnest';
 export {encodeArrowGPUTextKeys, type ArrowGPUTextKey} from './gpu/arrow-gpu-text-keys';
+export {
+  arrowGPUInMemorySpill,
+  joinArrowTablesWithGPU,
+  sortArrowTableWithGPU,
+  type ArrowGPUExternalJoinOptions,
+  type ArrowGPUExternalJoinPairs,
+  type ArrowGPUExternalSample,
+  type ArrowGPUExternalSortKey,
+  type ArrowGPUExternalSortOptions,
+  type ArrowGPUIndexRun,
+  type ArrowGPUIndexSpill
+} from './gpu/arrow-gpu-external';
+export {makeArrowGPUOPFSSpill} from './gpu/arrow-gpu-opfs-spill';
