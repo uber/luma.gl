@@ -59,6 +59,7 @@ for (const simple of [false, true]) {
       outputs: ['result', 'scaled']
     });
     try {
+      expect(compiled.supportsCallerOwnedEncoding).toBe(!simple);
       for (const [width, value] of [
         [2, 31],
         [4, 173]
@@ -131,6 +132,7 @@ for (const simple of [false, true]) {
       arrayLayerCount: 1
     });
     const submit = vi.spyOn(device, 'submit');
+    expect(compiled.supportsCallerOwnedEncoding).toBe(true);
     const execution = compiled.prepare({
       inputs: {image: source},
       outputTargets: {result: destination}

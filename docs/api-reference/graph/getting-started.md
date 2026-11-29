@@ -72,6 +72,9 @@ for state, targets, lifetime rules, and allocation limits.
 
 Use the same compiled graph and input vector with a new scale. Here a buffer copy
 stands in for the next consumer in a frame. Both commands use the caller's encoder.
+When accepting a compiled graph from another component, check
+`compiled.supportsCallerOwnedEncoding` before preparing it. If false, use
+`await compiled.run(bindings)` and consume the returned outputs after it resolves.
 
 ```typescript
 import {Buffer} from '@luma.gl/core';
