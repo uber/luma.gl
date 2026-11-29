@@ -50,7 +50,7 @@ for (const simple of [false, true]) {
         graph.add(new GPUCopyOperation({input: inputName, output}));
         inputName = output;
       }
-      const compiled = graph.compile(device, {
+      const compiled = graph.compile<Record<string, Texture>>(device, {
         outputs: keepFirst ? ['first', 'result'] : ['result']
       });
       const source = makeTexture(device, 2, 91);
@@ -63,14 +63,14 @@ for (const simple of [false, true]) {
             .map(([props]) => props.id)
             .filter(id => ['first', 'second', 'third'].includes(id ?? ''));
           expect(ids).toEqual(keepFirst ? ['first', 'second', 'third'] : ['first', 'second']);
-          expect(outputs.result).toBe(target);
+          expect(outputs['result']).toBe(target);
           expect(await readPixel(target)).toEqual([91, 91, 91, 91]);
           if (keepFirst) {
-            expect(outputs.first).toBeInstanceOf(Texture);
-            expect(await readPixel(outputs.first as Texture)).toEqual([91, 91, 91, 91]);
+            expect(outputs['first']).toBeInstanceOf(Texture);
+            expect(await readPixel(outputs['first'])).toEqual([91, 91, 91, 91]);
           }
         } finally {
-          if (keepFirst) outputs.first.destroy();
+          if (keepFirst) outputs['first'].destroy();
         }
       } finally {
         create.mockRestore();

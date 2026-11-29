@@ -82,7 +82,11 @@ describe('GPU Core pipeline tutorial', () => {
     expect(tutorialSource).toMatch(/\*\*Graph compilation\*\*[\s\S]*\*\*shader compilation\*\*/);
     expect(tutorialSource).toMatch(/\*\*batch or chunk\*\*[\s\S]*\*\*execution slice\*\*/);
     expect(componentSource).toMatch(/Manual WebGPU and GPU Core/);
-    expect(componentSource).toMatch(/mask, exclusive scan,[\s\S]*stable scatter/);
+    const flags = [...GPU_CORE_TUTORIAL_DEFAULT_FLAGS];
+    flags[2] = 0;
+    const afterDiscard = evaluateGPUCoreTutorial(GPU_CORE_TUTORIAL_VALUES, flags);
+    expect(afterDiscard.compactedValues).toEqual([8, 9, 4]);
+    expect(afterDiscard.instanceCount).toBe(3);
     expect(componentSource).toContain("['Composed'");
     expect(componentSource).toMatch(/\['Declared',[\s\S]*getCommandNodes\(\) expands compaction/);
     expect(componentSource).toContain('drawIndirect');
