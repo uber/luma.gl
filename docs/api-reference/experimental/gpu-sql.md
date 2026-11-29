@@ -371,3 +371,52 @@ counts. It reports tracked buffer bytes and median end-to-end throughput after w
 ```sh
 yarn test-browser-benchmarks modules/graph/test/arrow/arrow-gpu-external-benchmark.spec.ts
 ```
+
+## Query repeated and composite GPU join keys
+
+Use `compileGPUSQLGeneralJoin` for resident inputs with repeated right keys or composite
+`ON` conditions. It accepts one INNER, LEFT, SEMI, or ANTI join with up to four
+column equalities connected by `AND`. Qualify columns when both sources use the same name.
+
+```ts
+import {compileGPUSQLGeneralJoin} from '@luma.gl/graph/gpu-sql';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+
+const compiled = compileGPUSQLGeneralJoin(
+  new GPUCommandGraph(device),
+  \`
+    SELECT l.region, SUM(r.amount) AS total, COUNT(*) AS matches
+    FROM orders AS l
+    LEFT JOIN payments AS r ON l.orderId = r.orderId AND l.region = r.region
+    GROUP BY l.region
+    ORDER BY total DESC
+  \`,
+  {orders, payments},
+  {capacity: 100_000}
+);
+
+const encoder = device.createCommandEncoder();
+compiled.encode(encoder);
+device.submit(encoder.finish());
+const result = compiled.result;
+```
+
+The pair stage preserves left and right source order within the bounded publication.
+Payload gathers include only referenced packed scalar or vector columns and preserve their
+validity and dictionary labels. `WHERE`, grouped and global aggregates, `HAVING`, sorting,
+and pagination run on the published rows. SEMI and ANTI expose left payloads. A plain
+`SELECT *` uses left payload columns.
+
+The capacity is applied before downstream SQL. `compiled.pairCounts` contains the required
+pair count, published pair count, and overflow flag as three GPU `uint32` values. A truncated
+join can produce a partial aggregate or sorted result. Use capacity zero to obtain pair
+counts without publishing rows. Read the ordinary SQL selection sidecars on `compiled.result`
+when materializing Arrow, and call `compiled.destroy()` after use.
+
+For large Arrow inputs, `joinArrowTablesWithGPU` uses host hash partitions and bounds GPU
+pair tiles independently. Resident joins automatically build a stable sorted hash index for larger right inputs that
+fit a storage binding. Probes use exact tuple equality within the matching hash interval,
+and ties retain right-source order. Use `strategy: 'indexed'` or `strategy: 'tiled'` to
+select an execution strategy explicitly. Auto uses bounded tiled scans when the right
+index would exceed a device binding. The ordinary `GPUSQLContext.query` unique-right
+path continues to use its existing indexed implementation.
