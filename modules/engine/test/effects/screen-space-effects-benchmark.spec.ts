@@ -9,6 +9,13 @@ import {gtao, ssr} from '@luma.gl/engine/effects';
 import type {ShaderModule} from '@luma.gl/shaders';
 import {Matrix4} from '@math.gl/core/matrix';
 import {expect, test} from 'vitest';
+import {
+  captureReplayFrame,
+  frameName,
+  packReplayRows,
+  writeReplayBytes,
+  writeReplayJson
+} from './screen-space-effects-replay';
 
 /** Render extent used by both effects and all compared modes. */
 const WIDTH = 640;
@@ -16,6 +23,8 @@ const WIDTH = 640;
 const HEIGHT = 360;
 /** Length of each static hold and moving sequence. */
 const PHASE_FRAMES = 16;
+/** Enable frame capture for native reference runners. */
+const EXPORT_REPLAY = import.meta.env.VITE_LUMA_EFFECTS_REPLAY === '1';
 
 /** Scene uniforms shared by the boxes and floor. */
 const sceneUniforms = {
@@ -79,7 +88,7 @@ struct SceneTargets {
 
 /** Creates a glossy floor, rough wall, colored blocker, and a thin post. */
 function createScene(device: Device) {
-  const usage = Texture.RENDER | Texture.SAMPLE;
+  const usage = Texture.RENDER | Texture.SAMPLE | (EXPORT_REPLAY ? Texture.COPY_SRC : 0);
   const extent = {width: WIDTH, height: HEIGHT, usage};
   const color = device.createTexture({...extent, format: 'rgba8unorm'});
   const normalTexture = device.createTexture({...extent, format: 'rgba8unorm'});
@@ -130,6 +139,7 @@ function createScene(device: Device) {
   }));
   return {
     color,
+    view,
     bindings: {normalTexture, velocityTexture, depthTexture},
     projection,
     inverseProjectionMatrix,
@@ -230,6 +240,7 @@ test('measures rendered GTAO and SSR pass time and temporal stability', async co
     const scene = createScene(device);
     const {bytesPerRow, byteLength} = scene.color.computeMemoryLayout();
     const readback = device.createBuffer({byteLength, usage: Buffer.COPY_DST | Buffer.MAP_READ});
+    const frameHashes: string[] = [];
     try {
       for (const effectName of ['gtao', 'ssr'] as const) {
         const results = [];
@@ -263,6 +274,17 @@ test('measures rendered GTAO and SSR pass time and temporal stability', async co
                 -0.8 + 1.6 * Math.min(1, Math.max(0, (frame - PHASE_FRAMES + 1) / PHASE_FRAMES));
               scene.draw(position, previousPosition);
               previousPosition = position;
+              if (EXPORT_REPLAY && effectName === 'gtao' && !history) {
+                const {normalTexture, velocityTexture, depthTexture} = scene.bindings;
+                frameHashes.push(
+                  await captureReplayFrame(frame, [
+                    scene.color,
+                    normalTexture,
+                    velocityTexture,
+                    depthTexture
+                  ])
+                );
+              }
               const encoder: CommandEncoder = device.commandEncoder;
               const {projection, inverseProjectionMatrix} = scene;
               const output = renderer.encodeToTexture(encoder, {
@@ -308,6 +330,12 @@ test('measures rendered GTAO and SSR pass time and temporal stability', async co
                 passCount = slots / 2;
               }
               const pixels = await readback.readAsync();
+              if (EXPORT_REPLAY && history) {
+                await writeReplayBytes(
+                  `${effectName}/${frameName(frame)}.rgba8`,
+                  packReplayRows(pixels, WIDTH, HEIGHT, bytesPerRow)
+                );
+              }
               if (
                 previous &&
                 frame % PHASE_FRAMES !== 0 &&
@@ -325,6 +353,21 @@ test('measures rendered GTAO and SSR pass time and temporal stability', async co
                 changes[phase].framePairs++;
               }
               previous = pixels;
+            }
+            if (EXPORT_REPLAY && history) {
+              await writeReplayJson(`${effectName}/run.json`, {
+                implementation: 'luma.gl',
+                effect: effectName,
+                adapter: device.info,
+                timedScope: 'Sum of GPU effect passes including seed and debug composite',
+                options:
+                  effectName === 'gtao'
+                    ? {resolutionScale: 0.5, radius: 1, historyWeight: 0.88}
+                    : {quality: 'balanced', reprojection: 'velocity', historyWeight: 0.8},
+                warmupFrames: 8,
+                gpuMilliseconds: timings,
+                frameHashes
+              });
             }
             expect(timings.some(time => time > 0)).toBe(true);
             for (const {affectedPixels} of changes) expect(affectedPixels).toBeGreaterThan(0);
@@ -357,6 +400,19 @@ test('measures rendered GTAO and SSR pass time and temporal stability', async co
             results
           })
         );
+      }
+      if (EXPORT_REPLAY) {
+        await writeReplayJson('scene.json', {
+          version: 1,
+          width: WIDTH,
+          height: HEIGHT,
+          phaseFrames: PHASE_FRAMES,
+          projection: Array.from(scene.projection),
+          inverseProjection: Array.from(scene.inverseProjectionMatrix),
+          view: Array.from(scene.view),
+          inverseView: Array.from(scene.view.clone().invert()),
+          frameHashes
+        });
       }
     } finally {
       readback.destroy();
