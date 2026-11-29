@@ -807,7 +807,7 @@ function buildGPUJoinIndex<Left extends GPUTypeMap, Right extends GPUTypeMap>(
 ): GPUJoinIndexState {
   const graph = context.graph;
   const leftVector = getGPUAnalyticsVector(context, options.leftOn);
-  /** Format agreement is enforced by join planning and checked at the graph boundary. */
+  /** Only packed numeric scalar keys cross the graph boundary. */
   const keyFormat = leftVector.format;
   if (keyFormat !== 'uint32' && keyFormat !== 'float32' && keyFormat !== 'sint32') {
     throw new Error('GPUDataFrame join keys must use packed uint32, sint32, or float32 GPU data');
@@ -823,9 +823,14 @@ function buildGPUJoinIndex<Left extends GPUTypeMap, Right extends GPUTypeMap>(
   const mixedInteger =
     (keyFormat === 'sint32' && rightFormat === 'uint32') ||
     (keyFormat === 'uint32' && rightFormat === 'sint32');
-  if (rightFormat !== keyFormat && !mixedInteger) {
+  if (rightFormat !== 'float32' && rightFormat !== 'sint32' && rightFormat !== 'uint32') {
     throw new Error('GPUDataFrame join key formats are incompatible');
   }
+  /** Compare mixed float/integer keys without rounding an integer to Float32. */
+  const integerTarget =
+    keyFormat !== rightFormat && (keyFormat === 'float32' || rightFormat === 'float32')
+      ? ((keyFormat === 'float32' ? rightFormat : keyFormat) as 'sint32' | 'uint32')
+      : undefined;
   const rightKeys = graph.importGPUVector(
     `${id}-right-keys`,
     rightVector
@@ -877,7 +882,7 @@ function buildGPUJoinIndex<Left extends GPUTypeMap, Right extends GPUTypeMap>(
     : undefined;
   /** Dedicated count and right row ID for the integer bit pattern reserved by the hash table. */
   const reservedRight =
-    rightFormat === 'sint32' || mixedInteger
+    rightFormat === 'sint32' || mixedInteger || integerTarget === 'sint32'
       ? createTransientView(graph, id + '-reserved-right', 'uint32', 2)
       : undefined;
   if (reservedRight) {
@@ -891,14 +896,15 @@ function buildGPUJoinIndex<Left extends GPUTypeMap, Right extends GPUTypeMap>(
     });
   }
   const numericRight =
-    rightFormat !== 'uint32' || reservedRight
+    rightFormat !== 'uint32' || reservedRight || integerTarget
       ? normalizeGPUJoinKeys(
           graph,
           id + '-right-numeric',
           rightKeys,
           rightValidityView,
           firstValues,
-          reservedRight
+          reservedRight,
+          integerTarget
         )
       : {keys: rightKeys as GraphVectorView<'uint32'>, validity: rightValidityView};
   const index = new GPUBatchHashIndex({
@@ -943,7 +949,8 @@ function buildGPUJoinIndex<Left extends GPUTypeMap, Right extends GPUTypeMap>(
         violation,
         output: maskedLeftKeys.data[batchIndex],
         reserved: reservedLeft?.data[batchIndex],
-        nonnegativeSignedRange: mixedInteger
+        nonnegativeSignedRange: mixedInteger,
+        integerTarget
       });
     }
   }
@@ -1021,7 +1028,8 @@ function normalizeGPUJoinKeys(
   source: GraphVectorView<'uint32' | 'float32' | 'sint32'>,
   sourceValidity: GraphVectorView<'uint32'> | undefined,
   firstValues: readonly number[],
-  reserved?: GraphDataView<'uint32'>
+  reserved?: GraphDataView<'uint32'>,
+  integerTarget?: 'sint32' | 'uint32'
 ): {keys: GraphVectorView<'uint32'>; validity: GraphVectorView<'uint32'>} {
   /** Packed keys for the ordinary table probe. */
   const keys: GraphDataView<'uint32'>[] = [];
@@ -1056,6 +1064,8 @@ function normalizeGPUJoinKeys(
     ];
     if (inputMask) resources.push({buffer: inputMask, usage: 'storage-read'});
     if (reserved) resources.push({buffer: reserved, usage: 'storage-read-write'});
+    /** Conversion rejects fractional floats and values outside the target integer domain. */
+    const convertFloat = integerTarget && input.format === 'float32';
     /** Normalizes each key using integer bit patterns. */
     const shader = /* wgsl */ `
 @group(0) @binding(0) var<storage, read> input: array<u32>;
@@ -1070,8 +1080,9 @@ fn main(
 ) {
   ${getGPUAnalyticsInvocationIndexSource(graph, input.length)}
   if (index < ${input.length}u) {
-    let key = input[${getViewElementOffset(input)}u + index];
-    let valid = ${inputMask ? `inputMask[${getViewElementOffset(inputMask)}u + index] != 0u` : 'true'};
+    let rawKey = input[${getViewElementOffset(input)}u + index];
+    ${convertFloat ? makeGPUFloatJoinKeySource(integerTarget) : 'let key = rawKey;'}
+    let valid = ${inputMask ? `inputMask[${getViewElementOffset(inputMask)}u + index] != 0u` : 'true'}${convertFloat ? ' && fits' : ''};
     ${
       reserved
         ? `
@@ -1084,7 +1095,12 @@ fn main(
     output[index] = key;
     mask[index] = select(0u, 1u, valid && !escaped);
     `
-        : `
+        : integerTarget
+          ? `
+    output[index] = key;
+    mask[index] = select(0u, 1u, valid && key != 0xffffffffu);
+    `
+          : `
     let magnitude = key & 0x7fffffffu;
     output[index] = select(key, 0u, magnitude == 0u);
     mask[index] = select(0u, 1u, valid && magnitude <= 0x7f800000u);
@@ -1198,6 +1214,20 @@ fn main() {
   });
 }
 
+/** Converts a representable integral Float32 key without rounding a numeric join peer. */
+function makeGPUFloatJoinKeySource(target: 'sint32' | 'uint32'): string {
+  /** Use exclusive upper bounds to avoid rounding the integer maximum to the next float. */
+  const range =
+    target === 'sint32'
+      ? 'value >= -2147483648.0 && value < 2147483648.0'
+      : 'value >= 0.0 && value < 4294967296.0';
+  return `
+    let value = bitcast<f32>(rawKey);
+    let fits = (rawKey & 0x7fffffffu) < 0x7f800000u && value == trunc(value) && ${range};
+    let key = ${target === 'sint32' ? 'bitcast<u32>(i32(value))' : 'u32(value)'};
+  `;
+}
+
 /** Excludes filtered/null rows and invalid right indexes without repacking left source chunks. */
 function addGPUJoinPrepareKeysPass(
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
@@ -1210,6 +1240,8 @@ function addGPUJoinPrepareKeysPass(
     output: GraphDataView<'uint32'>;
     reserved?: GraphDataView<'uint32'>;
     nonnegativeSignedRange: boolean;
+    /** Exact integer target for a Float32 peer in a mixed numeric join. */
+    integerTarget?: 'sint32' | 'uint32';
   }
 ): void {
   const nullable = Boolean(props.validity);
@@ -1221,6 +1253,8 @@ function addGPUJoinPrepareKeysPass(
   const isValid = nullable ? 'validityMask[VALIDITY_OFFSET + index] != 0u' : 'true';
   /** Float32 bit patterns preserve exact equality, except signed zero and NaN need SQL semantics. */
   const floating = props.input.format === 'float32';
+  /** Use the same exact conversion when the Float32 key is on the probe side. */
+  const convertFloat = floating ? props.integerTarget : undefined;
   const source = /* wgsl */ `
 const ELEMENT_COUNT: u32 = ${props.input.length}u;
 const KEY_OFFSET: u32 = ${getViewElementOffset(props.input)}u;
@@ -1244,13 +1278,14 @@ fn main(
   if (index < ELEMENT_COUNT) {
     let selected = selectionMask[SELECTION_OFFSET + index] != 0u;
     let valid = ${isValid};
-    let key = sourceKeys[KEY_OFFSET + index];
-    ${floating ? 'let magnitude = key & 0x7fffffffu;' : ''}
-    let permitted = selected && valid && contractViolation[CONTRACT_OFFSET] == 0u${floating ? ' && magnitude <= 0x7f800000u' : ''}${props.nonnegativeSignedRange ? ' && key <= 0x7fffffffu' : ''};
+    let rawKey = sourceKeys[KEY_OFFSET + index];
+    ${convertFloat ? makeGPUFloatJoinKeySource(convertFloat) : 'let key = rawKey;'}
+    ${floating && !convertFloat ? 'let magnitude = key & 0x7fffffffu;' : ''}
+    let permitted = selected && valid && contractViolation[CONTRACT_OFFSET] == 0u${convertFloat ? ' && fits' : floating ? ' && magnitude <= 0x7f800000u' : ''}${props.nonnegativeSignedRange ? ' && key <= 0x7fffffffu' : ''};
     ${props.reserved ? 'reserved[index] = select(0u, 1u, permitted && key == 0xffffffffu);' : ''}
     preparedKeys[OUTPUT_OFFSET + index] = select(
       ${GPU_HASH_INDEX_EMPTY_KEY}u,
-      ${floating ? 'select(key, 0u, magnitude == 0u)' : 'key'},
+      ${floating && !convertFloat ? 'select(key, 0u, magnitude == 0u)' : 'key'},
       permitted
     );
   }

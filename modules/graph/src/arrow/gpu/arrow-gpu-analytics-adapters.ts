@@ -31,6 +31,7 @@ import {
   type Uint32,
   type Utf8
 } from 'apache-arrow';
+import {GPU_SQL_EMPTY_TEXT_CODEBOOK} from '../../gpu-sql/gpu-sql-text-key-metadata';
 import {
   getArrowDataBufferSource,
   getArrowFixedSizeListRowValidity,
@@ -404,6 +405,23 @@ function prepareGPUAnalyticsColumns(
       validity: [],
       nullCounts: []
     };
+
+    /** An empty encoded table still participates in shared text-key joins and unions. */
+    const encodedLabels = !table.batches.length && field.metadata.get(GPU_SQL_EMPTY_TEXT_CODEBOOK);
+    if (
+      encodedLabels &&
+      DataType.isDictionary(field.type) &&
+      DataType.isUtf8(field.type.dictionary)
+    ) {
+      /** The normalized adapter records codebooks for schema-only tables in field metadata. */
+      const values: unknown = JSON.parse(encodedLabels);
+      if (!Array.isArray(values) || values.some(value => typeof value !== 'string'))
+        throw new Error('Invalid empty GPU SQL text codebook');
+      column.dictionary = Object.freeze({
+        values: Object.freeze(values),
+        ordered: field.type.isOrdered
+      });
+    }
 
     for (const [batchIndex, batch] of table.batches.entries()) {
       const vector = batch.getChild(columnName);

@@ -236,3 +236,4 @@ export {
   CompiledArrowGPUSQLUnnest,
   type ArrowGPUSQLUnnestOptions
 } from './gpu/arrow-gpu-sql-unnest';
+export {encodeArrowGPUTextKeys, type ArrowGPUTextKey} from './gpu/arrow-gpu-text-keys';
