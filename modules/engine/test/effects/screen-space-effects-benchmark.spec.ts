@@ -26,7 +26,7 @@ const HEIGHT = 360;
 /** Length of each static hold and moving sequence. */
 const PHASE_FRAMES = 16;
 /** Enable frame capture for native reference runners. */
-const EXPORT_REPLAY = import.meta.env.VITE_LUMA_EFFECTS_REPLAY === '1';
+const EXPORT_REPLAY = import.meta.env['VITE_LUMA_EFFECTS_REPLAY'] === '1';
 
 /** Scene uniforms shared by the boxes and floor. */
 const sceneUniforms = {
