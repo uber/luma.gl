@@ -4,25 +4,38 @@
 
 import {readFileSync} from 'node:fs';
 
+/** Path and dimensions supplied by the caller. */
 const [maskPath, widthArgument, heightArgument, slicesArgument] = process.argv.slice(2);
+/** Width, height, and frame count of the unsigned byte mask. */
 const [maskWidth, maskHeight, slices] = [widthArgument, heightArgument, slicesArgument].map(Number);
 if (!maskPath || ![maskWidth, maskHeight, slices].every(size => Number.isInteger(size) && size > 0)) {
   throw new Error('Usage: node scripts/effects/evaluate-sampling-history.mjs mask.r8 width height slices');
 }
+/** Tightly packed red-channel samples in frame-major order. */
 const mask = readFileSync(maskPath);
 if (mask.length !== maskWidth * maskHeight * slices) {
   throw new Error('Expected tightly packed R8 slices in frame order');
 }
 
+/** Width of the simulated scene in pixels. */
 const WIDTH = 64;
+/** Height of the simulated scene in pixels. */
 const HEIGHT = 64;
+/** Number of pixels in each signal frame. */
 const PIXELS = WIDTH * HEIGHT;
+/** Number of frames recorded in each scene phase. */
 const FRAMES_PER_PHASE = 32;
+/** Length of the static, motion, and lighting sequence. */
 const FRAMES = FRAMES_PER_PHASE * 3;
+/** Maximum contribution of valid previous history. */
 const HISTORY_WEIGHT = 0.875;
+/** Side length of a block used to measure low-frequency error. */
 const BLOCK_SIZE = 8;
+/** Number of error blocks across one row. */
 const BLOCKS_PER_ROW = WIDTH / BLOCK_SIZE;
+/** Number of error blocks in the scene. */
 const BLOCKS = BLOCKS_PER_ROW * (HEIGHT / BLOCK_SIZE);
+/** CSV phase labels in chronological order. */
 const PHASES = ['static', 'motion', 'lighting change'];
 
 /** Stateless 32-bit hash, with an independently indexed sample per pixel and frame. */
@@ -39,6 +52,7 @@ function sampleMask(x, y, frame) {
   return (mask[offset] + 0.5) / 256;
 }
 
+/** Competing per-pixel sampling strategies at equal sample count. */
 const samplers = {
   hash: hashNoise,
   'shifted 2D': (x, y, frame) => sampleMask(x + 17 * frame, y + 31 * frame, 0),
