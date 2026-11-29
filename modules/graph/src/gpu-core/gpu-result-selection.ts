@@ -37,6 +37,22 @@ export type GPUGraphSelectedResults<Selection extends GPUGraphResultSelection, L
 };
 /** Names, checked expectations, or implicit terminal outputs. */
 export type OutputSelection = GPUGraphResultSelection | readonly string[] | undefined;
+/** A tuple slot must designate one concrete key to promise that key in the result. */
+type IsSingleOutputName<Name extends string, AllNames extends string = Name> = Name extends unknown
+  ? [AllNames] extends [Name]
+    ? {} extends Record<Name, unknown>
+      ? false
+      : true
+    : false
+  : never;
+
+/** Dynamic arrays and tuples with a dynamic slot can select different keys on each call. */
+type HasFixedOutputNames<Names extends readonly string[]> = number extends Names['length']
+  ? false
+  : {[Index in keyof Names]: IsSingleOutputName<Names[Index] & string>}[number] extends true
+    ? true
+    : false;
+
 /** Infer descriptor handles or narrow an unchecked output map to the selected literal names. */
 export type SelectedOutputs<
   Outputs extends GPUGraphOutputs,
@@ -45,9 +61,9 @@ export type SelectedOutputs<
 > = Selection extends GPUGraphResultSelection
   ? GPUGraphSelectedResults<Selection, Locations>
   : Selection extends readonly string[]
-    ? string extends Selection[number]
-      ? Outputs
-      : Pick<Outputs, Selection[number]>
+    ? HasFixedOutputNames<Selection> extends true
+      ? Pick<Outputs, Selection[number]>
+      : Outputs
     : Outputs;
 
 /** Select escaping values, their residency, and optional operation lowerings. */

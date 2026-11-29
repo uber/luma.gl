@@ -67,12 +67,21 @@ export function checkSelectionTypes(graph: GPUGraph | GPUSimpleGraph, device: De
 export function checkUncheckedSelectionTypes(
   graph: GPUGraph | GPUSimpleGraph,
   device: Device,
-  names: string[]
+  names: string[],
+  possibleNames: readonly ('positions' | 'image')[],
+  name: 'positions' | 'image',
+  pattern: `tile-${number}`
 ) {
   const implicit = graph.compile(device);
   expectTypeOf<Awaited<ReturnType<typeof implicit.run>>>().toEqualTypeOf<GPUGraphOutputs>();
   const dynamic = graph.compile(device, {outputs: names});
   expectTypeOf<Awaited<ReturnType<typeof dynamic.run>>>().toEqualTypeOf<GPUGraphOutputs>();
+  const subset = graph.compile(device, {outputs: possibleNames});
+  expectTypeOf<Awaited<ReturnType<typeof subset.run>>>().toEqualTypeOf<GPUGraphOutputs>();
+  const choice = graph.compile(device, {outputs: [name]});
+  expectTypeOf<ReturnType<typeof choice.prepare>['outputs']>().toEqualTypeOf<GPUGraphOutputs>();
+  const tile = graph.compile(device, {outputs: [pattern]});
+  expectTypeOf<Awaited<ReturnType<typeof tile.run>>>().toEqualTypeOf<GPUGraphOutputs>();
   const named = graph.compile(device, {outputs: ['positions', 'image']});
   type Named = Record<'positions' | 'image', GPUGraphOutput>;
   expectTypeOf<Awaited<ReturnType<typeof named.run>>>().toEqualTypeOf<Named>();
