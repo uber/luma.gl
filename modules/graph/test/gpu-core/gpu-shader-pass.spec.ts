@@ -184,6 +184,7 @@ for (const simple of [false, true]) {
         const image = makeImage(device, width);
         const {result} = await compiled.run({inputs: {image, gain: 0.5}});
         try {
+          if (!(result instanceof Texture)) throw new Error('Expected allocated texture');
           expect(result.width).toBe(width);
           expect(await readPixel(result)).toEqual([20, 40, 60, 255]);
           expect(await readPixel(result, width - 1, width - 1)).toEqual([
@@ -224,6 +225,8 @@ for (const simple of [false, true]) {
       expect(submit).toHaveBeenCalledTimes(1);
       first.destroy();
       second.destroy();
+      if (!(first.outputs.result instanceof Texture && second.outputs.result instanceof Texture))
+        throw new Error('Expected allocated textures');
       expect(await readPixel(first.outputs.result)).toEqual([20, 40, 60, 255]);
       expect(await readPixel(second.outputs.result)).toEqual([40, 80, 120, 255]);
     } finally {

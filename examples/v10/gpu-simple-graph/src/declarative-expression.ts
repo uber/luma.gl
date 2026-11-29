@@ -18,5 +18,5 @@ export function compilePositionExpression(device: Device, useSimpleGraph = true)
       expression: 'positions * scale + offset'
     })
   );
-  return graph.compile(device, {outputs: ['transformed']});
+  return graph.compile(device, {outputs: {transformed: gpuGraph.vector('float32')}});
 }

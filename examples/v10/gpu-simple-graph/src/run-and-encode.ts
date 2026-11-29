@@ -15,7 +15,7 @@ export async function runAndEncode(device: Device) {
     new GPUExpressionOperation({output: 'scaled', expression: 'values * scale'}),
     new GPUExpressionOperation({output: 'result', expression: 'scaled + 1'})
   ]);
-  const compiled = graph.compile(device, {outputs: ['result']});
+  const compiled = graph.compile(device, {outputs: {result: gpuGraph.vector('float32')}});
   try {
     const values = new GPUVector({
       type: 'data',

@@ -34,7 +34,7 @@ graph.add(new GPUExpressionOperation({
   expression: 'positions * scale + offset'
 }));
 
-const compiled = graph.compile(device, {outputs: ['transformed']});
+const compiled = graph.compile(device, {outputs: {transformed: gpuGraph.vector('float32')}});
 const first = await compiled.run({inputs: {positions, scale: 2, offset}});
 const second = await compiled.run({inputs: {positions: nextPositions, scale: 3, offset: nextOffset}});
 // Each result is independent, including when the second input has a different length.
@@ -361,7 +361,7 @@ const output = graph.vector('output', 'float32');
 const scale = graph.scalar('scale', 'float32');
 graph.add(new GPUExpressionOperation({output: 'transformed', expression: 'input * scale'}));
 graph.add(new GPUGraphVectorMADD({input: transformed, scale, addend: input, output}));
-const compiled = graph.compile(device, {outputs: ['output']});
+const compiled = graph.compile(device, {outputs: {output: gpuGraph.vector('float32')}});
 const results = await compiled.run({input: inputVector, scale: 2, output: outputVector});
 ```
 

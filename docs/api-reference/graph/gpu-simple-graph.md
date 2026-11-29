@@ -344,7 +344,7 @@ graph.add(new GPUCPUOperation({
   }
 }));
 graph.add(new GPUExpressionOperation({output: 'scaled', expression: 'meshPositions * 2'}));
-const compiled = graph.compile(device, {outputs: ['scaled', 'meshIndices']});
+const compiled = graph.compile(device, {outputs: {scaled: gpuGraph.vector('float32x2'), meshIndices: gpuGraph.vector('uint32')}});
 const results = await compiled.run({inputs: {positions: positionsVector}});
 ```
 

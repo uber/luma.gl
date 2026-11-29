@@ -7,8 +7,6 @@ import {assert, type Device} from '@luma.gl/core';
 import {CPUVector, GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPUSimpleGraph} from '../gpu-simple-graph/gpu-simple-graph';
 import {GPUGraph} from '../gpu-core/gpu-graph';
-import type {CompiledGPUGraph} from '../gpu-core/compiled-gpu-graph';
-import type {CompiledGPUSimpleExpressionGraph} from '../gpu-simple-graph/compiled-gpu-expression-graph';
 import {gpuGraph} from '../gpu-core/gpu-graph-value';
 import {CPUProjectionOperation, type CPUProjectionOperationProps} from './cpu-projection-operation';
 
@@ -17,14 +15,15 @@ export type CoordinateProjectionGraphProps = {
   projection: CPUProjectionOperationProps['projection'];
 };
 export type ProjectedCoordinateResult = {
-  positions: GPUVector;
+  positions: GPUVector<CoordinateProjectionGraphProps['format']>;
   /** Release this invocation's GPU result after downstream consumers finish. */
   destroy(): void;
 };
 
 /** Reusable layer-facing point-coordinate pipeline. Projection loading remains caller-owned. */
 export class CoordinateProjectionGraph {
-  private readonly graph: CompiledGPUGraph | CompiledGPUSimpleExpressionGraph;
+  /** Reusable executor with a checked positions result. */
+  private readonly graph;
   readonly format: CoordinateProjectionGraphProps['format'];
 
   constructor(device: Device, props: CoordinateProjectionGraphProps) {
