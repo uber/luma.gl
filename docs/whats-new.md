@@ -45,6 +45,11 @@
 - Arrow analytics uploads can pack small streamed record batches into one buffer per
   column with `packBatches`. [GPU DataFrame operations](./api-reference/experimental/gpu-dataframe-operations.md#upload-arrow-data-or-borrow-an-existing-table)
 
+- `GPUTable.detachBatches()` and `packBatches()` give each view of a buffer shared by both
+  batch groups its own reference, so the groups can be destroyed in any order.
+  `GPUData.transferBufferOwnership()` now rejects a target that already owns a reference.
+  [GPUData ownership](./api-reference/graph/gpu-data.mdx#ownership)
+
 - **GPU pose playback for ordinary glTF scenes.** Baked GPU transform, skeletal, and morph sampling is available to scenegraphs and through the ordinary glTF importer. [Scenegraph GPU animation](./api-reference/engine/animation/scenegraph-gpu-animation.md)
 
 See the [Upgrade Guide](./upgrade-guide.md#upgrading-to-v100) to move from v9.
