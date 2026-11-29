@@ -280,17 +280,18 @@ export function planGPUSQLExpandedSelect(
   selectionColumn: string | undefined,
   resolveSource: (reference: GPUSQLColumnReference) => string,
   options: GPUSQLQueryOptions,
-  hasSourceColumn: (name: string) => boolean
+  hasSourceColumn: (name: string) => boolean,
+  joinedTables?: GPUSQLTables
 ): GPUSQLQuery {
   return new GPUSQLQuery(
     source,
     buildGPUSQLPlan(
-      {[statement.from.name.toLowerCase()]: frame},
-      lowerGPUSQLStatement({...statement, joins: []}),
+      {...joinedTables, [statement.from.name.toLowerCase()]: frame},
+      lowerGPUSQLStatement(joinedTables ? statement : {...statement, joins: []}),
       options.parameters ?? {},
       options.maxMeanScratchBytes,
       options.maxReductionScratchBytes,
-      undefined,
+      options.maxJoinProjectionScratchBytes,
       {resolveSource, selectionColumn, hasSourceColumn}
     )
   );
@@ -418,7 +419,7 @@ function buildGPUSQLPlan(
         ? right
         : frame;
     /** Expanded relations store source columns under their distinct physical names. */
-    const name = expanded ? expanded.resolveSource(reference) : reference.name;
+    const name = expanded && source === frame ? expanded.resolveSource(reference) : reference.name;
     if (
       !source.schema.fields.some(
         field => field.name === name && field.metadata?.has(GPU_SQL_TEXT_KEY)
