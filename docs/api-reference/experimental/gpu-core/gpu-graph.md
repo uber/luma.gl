@@ -133,7 +133,20 @@ The lowering report links command nodes back to root-to-leaf operation paths, en
 
 Backend portability is a design constraint, not a promise of an immediate CUDA implementation.
 
-## Vector bindings and chunk topology
+## Explicit compiler declarations
+
+Use the instance methods `graph.scalar(name, format)`, `graph.vector(name, format, ...)`,
+and `graph.texture(name, props)` when constructing a program with explicit compiler
+bindings. Each method adds a named declaration to this graph and returns a reference
+for operations. `graph.textureView(texture, props)` selects a subresource of a declared
+texture. The conjugate-gradient program uses explicit declarations for its solver vectors
+and iteration scalars.
+
+For reusable application graphs, declare external inputs with `addInput` and mutable
+vectors with `addState`. An operation's contract declares its results. See
+[Graph inputs, results, and state](/docs/api-reference/graph/gpu-graph-values).
+
+### Vector bindings and chunk topology
 
 A `GPUData` describes one physical chunk. A `GPUVector` is an ordered logical sequence of chunks.
 `GPUGraphVector` declares its logical format and length, plus optional `chunkLengths` when the
