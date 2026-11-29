@@ -235,10 +235,11 @@ luma.gl applications must provide the shader source code that will ultimately
 
 - [Overview](https://luma.gl/next/docs/api-guide/shaders.md): luma.gl applications must provide the shader source code that will ultimately
 - [Shaders cookbook](https://luma.gl/next/docs/api-guide/shaders/cookbook.md): These snippets show the smallest useful descriptor or assembly action. Add both WGSL and GLSL
-- [Declarative fullscreen effects](https://luma.gl/next/docs/api-guide/shaders/declarative-effects.md): An effect definition is a typed object you can export from a module and reuse with
+- [Declarative fullscreen effects](https://luma.gl/next/docs/api-guide/shaders/declarative-effects.md): See Scene attachments for effects for capture, graph integration, and temporal history.
 - [Glass Effects](https://luma.gl/next/docs/api-guide/shaders/glass-effects.md): Glass combines transmission, reflection, absorption, surface roughness, and translucent fragment
 - [GPU Floating-Point Precision Techniques](https://luma.gl/next/docs/api-guide/shaders/gpu-floating-point-precision.md): "fp64" is often used to mean "more precision than f32," but the available
 - [Rendering Techniques and Tradeoffs](https://luma.gl/next/docs/api-guide/shaders/rendering-techniques.md): luma.gl deliberately provides several approaches to similar visual problems. A cheap effect,
+- [Scene attachments for effects](https://luma.gl/next/docs/api-guide/shaders/scene-effect-attachments.md): Use SceneEffectAttachments to pass scene color, depth, normals, motion, selection, and exposure from capture or lighting passes into an effect stack. The field names match the shader bindings used by built-in effects. Supply the attachments required by the effects you select.
 - [Shader Assembly](https://luma.gl/next/docs/api-guide/shaders/shader-assembly.md): A core luma.gl principle is that applications remain in full control of their
 - [Shader Injection](https://luma.gl/next/docs/api-guide/shaders/shader-injection.md): Shader injection lets an application keep control of its shader source while optional
 - [Shader Passes](https://luma.gl/next/docs/api-guide/shaders/shader-passes.md): A fullscreen shader pass transforms a texture. In @luma.gl/engine, an
@@ -818,7 +819,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Class: DirectionalLightModel](https://luma.gl/next/docs/api-reference/generated/engine/classes/DirectionalLightModel.md): Defined in22
 - [Class: DynamicBuffer](https://luma.gl/next/docs/api-reference/generated/engine/classes/DynamicBuffer.md): Defined in45
 - [Class: DynamicTexture](https://luma.gl/next/docs/api-reference/generated/engine/classes/DynamicTexture.md): Defined in37
-- [Class: EffectRenderer<Options>](https://luma.gl/next/docs/api-reference/generated/engine/classes/EffectRenderer.md): Defined in320
+- [Class: EffectRenderer<Options>](https://luma.gl/next/docs/api-reference/generated/engine/classes/EffectRenderer.md): Defined in327
 - [Class: Geometry](https://luma.gl/next/docs/api-reference/generated/engine/classes/Geometry.md): Defined in20
 - [Class: GeometryNode](https://luma.gl/next/docs/api-reference/generated/engine/classes/GeometryNode.md): Defined in12
 - [Class: GPUGeometry](https://luma.gl/next/docs/api-reference/generated/engine/classes/GPUGeometry.md): Defined in39

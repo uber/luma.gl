@@ -1,5 +1,7 @@
 # Declarative fullscreen effects
 
+See [Scene attachments for effects](https://luma.gl/next/docs/api-guide/shaders/scene-effect-attachments.md) for capture, graph integration, and temporal history.
+
 An effect definition is a typed object you can export from a module and reuse with multiple renderers. It describes the textures and draws needed for an effect. `EffectRenderer` allocates the textures, runs the passes, and manages history. The API is a prototype for fullscreen processing of rendered scene textures.
 
 ## Apply effects to a scene[​](#apply-effects-to-a-scene "Direct link to Apply effects to a scene")

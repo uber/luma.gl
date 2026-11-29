@@ -2,7 +2,7 @@
 
 > **EffectRendererProps**<`Options`> = `object`
 
-Defined in: [modules/engine/src/passes/effect-renderer.ts:264](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L264)
+Defined in: [modules/engine/src/passes/effect-renderer.ts:270](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L270)
 
 ## Type Parameters[​](#type-parameters "Direct link to Type Parameters")
 
@@ -16,7 +16,7 @@ Defined in: [modules/engine/src/passes/effect-renderer.ts:264](https://github.co
 
 > `optional` **colorFormat?**: `TextureFormatColor`
 
-Defined in: [modules/engine/src/passes/effect-renderer.ts:266](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L266)
+Defined in: [modules/engine/src/passes/effect-renderer.ts:272](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L272)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [modules/engine/src/passes/effect-renderer.ts:266](https://github.co
 
 > **effects**: `EffectEntries`<`Options`>
 
-Defined in: [modules/engine/src/passes/effect-renderer.ts:273](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L273)
+Defined in: [modules/engine/src/passes/effect-renderer.ts:279](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L279)
 
 Effects run in array order, with each color output feeding the next effect. Configure reusable effects inline by supplying their definition and options. Each configuration is checked against the options declared by its effect.
 
@@ -34,7 +34,7 @@ Effects run in array order, with each color output feeding the next effect. Conf
 
 > `optional` **flipY?**: `boolean`
 
-Defined in: [modules/engine/src/passes/effect-renderer.ts:267](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L267)
+Defined in: [modules/engine/src/passes/effect-renderer.ts:273](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L273)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [modules/engine/src/passes/effect-renderer.ts:267](https://github.co
 
 > `optional` **shaderInputs?**: [`ShaderInputs`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderInputs.md)
 
-Defined in: [modules/engine/src/passes/effect-renderer.ts:265](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L265)
+Defined in: [modules/engine/src/passes/effect-renderer.ts:271](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L271)

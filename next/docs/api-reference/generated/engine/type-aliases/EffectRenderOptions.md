@@ -2,7 +2,7 @@
 
 > **EffectRenderOptions** = `object`
 
-Defined in: [modules/engine/src/passes/effect-renderer.ts:277](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L277)
+Defined in: [modules/engine/src/passes/effect-renderer.ts:283](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L283)
 
 Inputs and destination for a single effects frame.
 
@@ -12,7 +12,7 @@ Inputs and destination for a single effects frame.
 
 > `optional` **bindings?**: `Record`<`string`, `Binding` | [`TextureBindingSource`](https://luma.gl/next/docs/api-reference/generated/engine/interfaces/TextureBindingSource.md)>
 
-Defined in: [modules/engine/src/passes/effect-renderer.ts:280](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L280)
+Defined in: [modules/engine/src/passes/effect-renderer.ts:286](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L286)
 
 ***
 
@@ -20,7 +20,7 @@ Defined in: [modules/engine/src/passes/effect-renderer.ts:280](https://github.co
 
 > `optional` **commandEncoder?**: `CommandEncoder`
 
-Defined in: [modules/engine/src/passes/effect-renderer.ts:285](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L285)
+Defined in: [modules/engine/src/passes/effect-renderer.ts:291](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L291)
 
 Defaults to the device encoder. The renderer records work without submitting it.
 
@@ -30,7 +30,7 @@ Defaults to the device encoder. The renderer records work without submitting it.
 
 > `optional` **resetHistory?**: `boolean`
 
-Defined in: [modules/engine/src/passes/effect-renderer.ts:281](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L281)
+Defined in: [modules/engine/src/passes/effect-renderer.ts:287](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L287)
 
 ***
 
@@ -38,7 +38,7 @@ Defined in: [modules/engine/src/passes/effect-renderer.ts:281](https://github.co
 
 > **sourceTexture**: `Texture` | [`DynamicTexture`](https://luma.gl/next/docs/api-reference/generated/engine/classes/DynamicTexture.md)
 
-Defined in: [modules/engine/src/passes/effect-renderer.ts:278](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L278)
+Defined in: [modules/engine/src/passes/effect-renderer.ts:284](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L284)
 
 ***
 
@@ -46,7 +46,7 @@ Defined in: [modules/engine/src/passes/effect-renderer.ts:278](https://github.co
 
 > `optional` **target?**: `Framebuffer` | `null`
 
-Defined in: [modules/engine/src/passes/effect-renderer.ts:283](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L283)
+Defined in: [modules/engine/src/passes/effect-renderer.ts:289](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L289)
 
 Omit to return the texture, pass null to present, or supply a borrowed framebuffer.
 
@@ -56,4 +56,4 @@ Omit to return the texture, pass null to present, or supply a borrowed framebuff
 
 > `optional` **uniforms?**: `Record`<`string`, `Record`<`string`, `unknown`>>
 
-Defined in: [modules/engine/src/passes/effect-renderer.ts:279](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L279)
+Defined in: [modules/engine/src/passes/effect-renderer.ts:285](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/effect-renderer.ts#L285)
