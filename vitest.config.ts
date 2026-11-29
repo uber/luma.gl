@@ -150,6 +150,7 @@ const browserBenchmarkTestPatterns = [
   'modules/engine/test/lighting/ambient-occlusion-benchmark.spec.ts',
   'modules/engine/test/effects/screen-space-effects-benchmark.spec.ts',
   'modules/graph/test/arrow/h3-boundary-resident-benchmark.spec.ts',
+  'modules/graph/test/arrow/arrow-gpu-external-benchmark.spec.ts',
   'modules/graph/test/gpu-dataframe/gpu-vector-expression-benchmark.spec.ts',
   'modules/graph/test/gpu-sql/gpu-join-projection-benchmark.spec.ts',
   'modules/engine/test/lighting/indirect-convergence.spec.ts',

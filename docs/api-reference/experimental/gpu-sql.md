@@ -325,3 +325,49 @@ The benchmark checks result parity and records projection compute passes, copy p
 bytes. It separately reports graph compilation, command encoding, and the wall time from encoding
 to GPU completion. Separate GPU timestamp runs measure the graph's compute passes when the device exposes timestamp
 queries. Native copies contribute to wall time. Arrow readback runs outside the timed samples.
+
+## Execute joins and sorts beyond GPU residency
+
+The Arrow adapters `joinArrowTablesWithGPU` and `sortArrowTableWithGPU` treat Arrow as
+host storage. They upload packed keys for one tile or run at a time. Payload columns stay in
+the input Arrow table. Use `makeArrowGPUOPFSSpill` with an Origin Private File System
+directory to store row identities in files. A custom spill store can use the same paged
+interface on any host.
+
+```ts
+import {makeArrowGPUOPFSSpill, sortArrowTableWithGPU} from '@luma.gl/graph/arrow';
+
+const root = await navigator.storage.getDirectory();
+const directory = await root.getDirectoryHandle('query-spill', {create: true});
+const spill = makeArrowGPUOPFSSpill(directory);
+for await (const page of sortArrowTableWithGPU(device, source, {
+  keys: [{column: 'revenue', direction: 'descending'}],
+  runRows: 65_536,
+  outputRows: 4_096,
+  spill
+})) {
+  consume(page);
+}
+```
+
+The sort spills one permutation per GPU run. A stable host merge reads a page from each
+run and applies global offset and limit. Packed numeric keys and lexically encoded text
+keys are supported. The join hashes up to four equality keys into host partitions. Each
+partition is split into tiles whose full pair count fits the output reservation, including
+when every key matches every row in the tile. Join chunks contain original signed 32-bit
+Arrow row IDs. A right ID of -1 marks rows without a right payload in LEFT, SEMI, or ANTI
+results. Pair order follows partition and tile order.
+
+`runRows`, `tileRows`, and `pairCapacity` bound GPU allocation dimensions. The input Arrow
+tables and initial join hash buckets are held on the host. Sort merge memory includes one
+configurable page per run. Both operators release spill runs when iteration stops. The
+`onSample` callback reports tracked live buffer bytes before readback. On an isolated
+device, the maximum sample measures persistent and transient GPU buffers for the active
+tile or run. Readback staging and driver allocations are outside that measurement.
+
+The opt-in benchmark fixes row counts and tile limits while varying source batch
+counts. It reports tracked buffer bytes and median end-to-end throughput after warm-up.
+
+```sh
+yarn test-browser-benchmarks modules/graph/test/arrow/arrow-gpu-external-benchmark.spec.ts
+```
