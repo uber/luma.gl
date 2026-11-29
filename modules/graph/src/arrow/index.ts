@@ -249,9 +249,21 @@ export {
   type ArrowGPUIndexRun,
   type ArrowGPUIndexSpill
 } from './gpu/arrow-gpu-external';
-export {makeArrowGPUOPFSSpill} from './gpu/arrow-gpu-opfs-spill';
+export {makeArrowGPUOPFSSpill, makeArrowGPUPayloadOPFSSpill} from './gpu/arrow-gpu-opfs-spill';
+export {
+  sortArrowBatchesWithGPU,
+  type ArrowGPUPayloadSortOptions,
+  type ArrowGPUPayloadPage,
+  type ArrowGPUPayloadSpill
+} from './gpu/arrow-gpu-payload-sort';
+export {
+  joinArrowBatchesWithGPU,
+  type ArrowGPUPayloadJoinBatch,
+  type ArrowGPUPayloadJoinOptions
+} from './gpu/arrow-gpu-payload-join';
 export {
   makeArrowGPUSQLSpillContext,
   type ArrowGPUSQLSpillOptions,
-  type ArrowGPUSQLSpillPlan
+  type ArrowGPUSQLSpillPlan,
+  type ArrowGPUSQLBatchSource
 } from './gpu/arrow-gpu-sql-spill';

@@ -133,35 +133,21 @@ export async function* sortArrowTableWithGPU(
   if (!keys.length) throw new Error('External GPU sort requires at least one key');
   /** Upload each distinct sort column only once per run. */
   const keyNames = [...new Set(keys.map(({column}) => column))];
-  /** Host source keys use the same lexicographic comparator as the GPU permutation. */
-  const keyVectors = keys.map(({column}) => {
-    /** Arrow vector provides logical values for the host merge. */
-    const vector = table.getChild(column);
-    if (!vector) throw new Error('Unknown external GPU sort key: ' + column);
-    if (
-      DataType.isDictionary(vector.type) &&
-      !table.schema.fields.find(field => field.name === column)?.metadata.has(GPU_SQL_TEXT_KEY)
-    )
-      throw new Error('External GPU sort requires text keys encoded in lexical order');
-    return vector;
-  });
-  /** Explicit radix avoids a device-dependent change in the selected scratch algorithm. */
-  const sortKeys: GPUGlobalSortKey[] = keys.map(({column, direction, nulls}) => ({
-    column,
-    options: {
-      direction: direction ?? 'ascending',
-      nulls: nulls ?? 'last',
-      nans: 'last',
-      algorithm: 'radix'
-    }
-  }));
+  const keyVectors = getArrowGPUExternalSortVectors(table, keys);
+  const sortKeys = makeArrowGPUExternalSortKeys(keys);
   /** Every spill handle is tracked independently of its presence in the merge heap. */
   const runs: SortCursor[] = [];
   /** Heap contains exactly the active run heads. */
   const heap: SortCursor[] = [];
   /** Compare the next rows and use original identity to preserve cross-run ties. */
   const compare = (left: SortCursor, right: SortCursor) =>
-    compareSortRows(left.page[left.index], right.page[right.index], keys, keyVectors);
+    compareArrowExternalSortKeys(
+      left.page[left.index],
+      right.page[right.index],
+      keys,
+      keyVectors,
+      keyVectors
+    ) || left.page[left.index] - right.page[right.index];
 
   try {
     if (offset >= table.numRows || !limit) return;
@@ -213,8 +199,40 @@ export async function* sortArrowTableWithGPU(
   }
 }
 
-/** Compiles, submits, and reads exactly one run before releasing its GPU resources. */
-async function sortGPURun(
+/** Validates and reads logical Arrow values for merging sorted runs. @internal */
+export function getArrowGPUExternalSortVectors(
+  table: Table,
+  keys: readonly ArrowGPUExternalSortKey[]
+): Vector[] {
+  return keys.map(({column}) => {
+    const vector = table.getChild(column);
+    if (!vector) throw new Error('Unknown external GPU sort key: ' + column);
+    if (
+      DataType.isDictionary(vector.type) &&
+      !table.schema.fields.find(field => field.name === column)?.metadata.has(GPU_SQL_TEXT_KEY)
+    )
+      throw new Error('External GPU sort requires text keys encoded in lexical order');
+    return vector;
+  });
+}
+
+/** Selects the same stable GPU sort modes for both external storage strategies. @internal */
+export function makeArrowGPUExternalSortKeys(
+  keys: readonly ArrowGPUExternalSortKey[]
+): GPUGlobalSortKey[] {
+  return keys.map(({column, direction, nulls}) => ({
+    column,
+    options: {
+      direction: direction ?? 'ascending',
+      nulls: nulls ?? 'last',
+      nans: 'last',
+      algorithm: 'radix'
+    }
+  }));
+}
+
+/** Compiles, submits, and reads exactly one run before releasing its GPU resources. @internal */
+export async function sortGPURun(
   device: Device,
   table: Table,
   columns: readonly string[],
@@ -260,18 +278,19 @@ async function sortGPURun(
   }
 }
 
-/** Compares numeric or lexical keys and resolves ties by original source order. */
-function compareSortRows(
+/** Compares logical values in different pages using the shared sort rules. @internal */
+export function compareArrowExternalSortKeys(
   left: number,
   right: number,
   keys: readonly ArrowGPUExternalSortKey[],
-  vectors: readonly Vector[]
+  leftVectors: readonly Vector[],
+  rightVectors: readonly Vector[]
 ): number {
   for (const [index, key] of keys.entries()) {
     /** Logical values are loaded from the original Arrow columns during the host merge. */
-    const leftValue = vectors[index].get(left);
+    const leftValue = leftVectors[index].get(left);
     /** Right logical value for the current sort key. */
-    const rightValue = vectors[index].get(right);
+    const rightValue = rightVectors[index].get(right);
     /** Null and NaN classification is independent of ascending or descending numeric order. */
     const classification = (value: unknown): number =>
       value === null
@@ -296,7 +315,7 @@ function compareSortRows(
           : 1;
     if (order) return key.direction === 'descending' ? -order : order;
   }
-  return left - right;
+  return 0;
 }
 
 /** Shares the reference SQL UTF-8 collation in the host merge. */
@@ -321,11 +340,11 @@ async function readSortSpillPage(cursor: SortCursor, pageRows: number): Promise<
   cursor.index = 0;
 }
 
-/** Inserts one run head into the binary merge heap. */
-function pushSortCursor(
-  heap: SortCursor[],
-  cursor: SortCursor,
-  compare: (left: SortCursor, right: SortCursor) => number
+/** Inserts one run head into the binary merge heap. @internal */
+export function pushSortCursor<Cursor>(
+  heap: Cursor[],
+  cursor: Cursor,
+  compare: (left: Cursor, right: Cursor) => number
 ): void {
   /** Insert at the bottom and bubble toward the root. */
   let index = heap.length;
@@ -340,10 +359,10 @@ function pushSortCursor(
   heap[index] = cursor;
 }
 
-/** Restores ordering after the smallest run head advances or disappears. */
-function restoreSortHeap(
-  heap: SortCursor[],
-  compare: (left: SortCursor, right: SortCursor) => number
+/** Restores ordering after the smallest run head advances or disappears. @internal */
+export function restoreSortHeap<Cursor>(
+  heap: Cursor[],
+  compare: (left: Cursor, right: Cursor) => number
 ): void {
   /** Only the root may need to move downward. */
   let parent = 0;
@@ -357,8 +376,8 @@ function restoreSortHeap(
   }
 }
 
-/** Validates signed Arrow row identities and explicitly bounded capacities. */
-function assertArrowGPUExternalSize(value: number, name: string, zero = false): void {
+/** Validates signed Arrow row identities and explicitly bounded capacities. @internal */
+export function assertArrowGPUExternalSize(value: number, name: string, zero = false): void {
   if (!Number.isSafeInteger(value) || value < (zero ? 0 : 1) || value > 0x7fffffff)
     throw new Error('Invalid external GPU ' + name);
 }
@@ -597,8 +616,10 @@ async function readArrowGPUSpillPage(
   return rows;
 }
 
-/** Finalizes all run handles even on cancellation or a failing spill cleanup. */
-async function destroyArrowGPUSpillRuns(runs: readonly ArrowGPUIndexRun[]): Promise<void> {
+/** Finalizes all run handles even on cancellation or a failing spill cleanup. @internal */
+export async function destroyArrowGPUSpillRuns(
+  runs: readonly Pick<ArrowGPUIndexRun, 'destroy'>[]
+): Promise<void> {
   /** Start every cleanup before propagating any individual cleanup failure. */
   const outcomes = await Promise.allSettled(runs.map(async run => run.destroy()));
   /** Surface the first failure once every handle had a chance to release storage. */
@@ -606,8 +627,8 @@ async function destroyArrowGPUSpillRuns(runs: readonly ArrowGPUIndexRun[]): Prom
   if (failure) throw failure.reason;
 }
 
-/** Uses deterministic host hashing to restrict the candidate tiles for each tuple. */
-function partitionArrowJoinRows(
+/** Uses deterministic host hashing to restrict the candidate tiles for each tuple. @internal */
+export function partitionArrowJoinRows(
   table: Table,
   columns: readonly string[],
   partitions: number,

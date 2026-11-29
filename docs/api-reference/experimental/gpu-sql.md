@@ -423,20 +423,25 @@ path continues to use its existing indexed implementation.
 
 ## Run SQL with spill-backed joins and ordering
 
-Use `makeArrowGPUSQLSpillContext` for a host-resident Arrow catalog that exceeds the
+Use `makeArrowGPUSQLSpillContext` for Arrow tables or batch sources that exceed the
 desired GPU working set. Its `query()` method uses the shared SQL parser and join binder.
 It runs WHERE and SELECT expressions on the GPU in bounded batches, uses partitioned GPU
 matching for equality joins, and uses external GPU sort runs for global ORDER BY.
 
 ```ts
-import {makeArrowGPUSQLSpillContext, makeArrowGPUOPFSSpill} from '@luma.gl/graph/arrow';
+import {makeArrowGPUSQLSpillContext, makeArrowGPUPayloadOPFSSpill} from '@luma.gl/graph/arrow';
 
 const root = await navigator.storage.getDirectory();
-const spill = makeArrowGPUOPFSSpill(await root.getDirectoryHandle('sql-spill', {create: true}));
-const context = makeArrowGPUSQLSpillContext(device, {orders, payments}, {
+const directory = await root.getDirectoryHandle('sql-spill', {create: true});
+const payloadSpill = makeArrowGPUPayloadOPFSSpill(directory);
+const context = makeArrowGPUSQLSpillContext(device, {
+  orders: {schema: ordersSchema, batches: readOrderBatches},
+  payments: {schema: paymentsSchema, batches: readPaymentBatches}
+}, {
   batchRows: 16_384,
-  join: {partitions: 32, tileRows: 128, pairCapacity: 16_384, spill},
-  order: {runRows: 16_384, outputRows: 4096, spill}
+  join: {partitions: 32, pageRows: 4096, tileRows: 128, pairCapacity: 16_384, payloadSpill},
+  order: {runRows: 16_384, spillPageRows: 4096, outputRows: 4096, mergeFanIn: 8, payloadSpill}
+}
 });
 const plan = context.query(`
   SELECT o.id AS order_id, p.amount AS amount
@@ -457,8 +462,23 @@ pagination. Without ORDER BY, joined rows follow partition and tile order. ORDER
 projection aliases, ordinals, and source expressions. Use a unique final sort key when
 pagination needs to be independent of the chosen partition layout.
 
-The execution path retains the Arrow input tables on the host. Ordered queries also retain
-the filtered and projected Arrow batches on the host while spilling sort permutations.
-Pair and run limits bound GPU work. GROUP BY, aggregate SELECT, UNION ALL, and lateral
-expansion remain available through their existing execution paths. Cancelling or closing
-the result iterator releases active spill runs and GPU resources.
+Each batch source supplies a schema and a function that opens a fresh async iterator
+for each query execution. Choose input batch sizes that fit your host memory budget.
+The join spills payload pages by hash partition and loads one left and one right page
+at a time. A LEFT, SEMI, or ANTI join tracks matches across the entire right partition
+before publishing outer or existence results. Partitioning does not require the
+complete inputs in memory.
+
+ORDER BY makes sorted GPU runs over projected batches, writes Arrow payload pages, and
+merges runs with at most `mergeFanIn` input pages and one output chunk at a time. When
+more runs are present, it merges groups into new spill pages before the final pass.
+Stable ties follow their input order. Pair and run sizes bound GPU work. Page rows
+and merge fan-in bound resident host payloads. Byte use still depends on payload width,
+producer batch size, and the spill implementation.
+
+Call `joinArrowBatchesWithGPU` or `sortArrowBatchesWithGPU` to use these operators without
+SQL. Applications can supply their own Arrow page store through `ArrowGPUPayloadSpill`.
+A SQL catalog backed by in-memory Arrow tables can omit payload spill and use the
+index-only path. GROUP BY, aggregate SELECT, UNION ALL, and lateral expansion use
+their existing execution paths. Cancelling or closing the result iterator releases
+active spill pages and GPU resources.

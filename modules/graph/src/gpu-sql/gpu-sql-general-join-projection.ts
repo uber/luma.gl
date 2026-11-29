@@ -63,7 +63,14 @@ export function compileGPUSQLJoinProjection(
   /** Allocates storage and imports its single capacity-backed output chunk. */
   const allocate = <Format extends GPUVectorWGSLFormat>(name: string, format: Format) => {
     /** Output buffers are readable by existing sort, grouping, and Arrow adapters. */
-    const vector = createGPUQueryOutputVector(graph.device, name, [capacity], format, false, true);
+    const vector = createGPUQueryOutputVector(
+      graph.device,
+      name,
+      [[capacity]],
+      format,
+      false,
+      true
+    );
     resources.push(vector);
     return {vector, view: graph.importGPUVector(name, vector).data[0]};
   };
