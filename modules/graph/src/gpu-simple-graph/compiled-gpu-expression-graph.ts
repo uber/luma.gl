@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {compiledOperationContracts} from '../gpu-core/gpu-graph-declarations';
 import type {GPUGraphCompileOptions} from '../gpu-core/gpu-result-selection';
 import {Buffer, assert, type Device, type CommandEncoder} from '@luma.gl/core';
 import {
@@ -94,7 +95,11 @@ export class CompiledGPUSimpleExpressionGraph<Outputs extends GPUGraphOutputs = 
       this.cpuExecution = new GPUCPUExecution(
         device,
         this.program,
-        (source, outputs) => new CompiledGPUSimpleExpressionGraph(device, source, {outputs})
+        (source, outputs, contracts) =>
+          new CompiledGPUSimpleExpressionGraph<Record<string, GPUVector>>(device, source, {
+            outputs,
+            [compiledOperationContracts]: contracts
+          })
       );
     try {
       for (const operation of this.program.operations)
@@ -111,8 +116,8 @@ export class CompiledGPUSimpleExpressionGraph<Outputs extends GPUGraphOutputs = 
 
   /** Prepare straight-line texture copies and shader passes without submitting work. */
   prepare(
-    supplied: GPUGraphRunBindings | GPUGraphExecutionBindings,
-    options: GPUGraphRunOptions = {}
+    supplied: GPUGraphRunBindings | GPUGraphExecutionBindings<Outputs>,
+    options: GPUGraphRunOptions<Outputs> = {}
   ) {
     assert(!this.destroyed && !this.running);
     if (!this.supportsCallerOwnedEncoding)
@@ -158,29 +163,32 @@ export class CompiledGPUSimpleExpressionGraph<Outputs extends GPUGraphOutputs = 
   }
 
   async run(
-    supplied: GPUGraphRunBindings | GPUGraphExecutionBindings,
-    options: GPUGraphRunOptions = {}
+    supplied: GPUGraphRunBindings | GPUGraphExecutionBindings<Outputs>,
+    options: GPUGraphRunOptions<Outputs> = {}
   ): Promise<Outputs> {
     // Evaluators do not support concurrent evaluation on one execution scope.
     assert(!this.running && !this.destroyed);
     const resolvedBindings = this.program.resolveBindings(supplied, options);
     const bindings = resolvedBindings.bindings;
-    options = resolvedBindings.options;
-    const suppliedInputs = 'inputs' in supplied ? supplied.inputs : supplied;
+    const runOptions = resolvedBindings.options;
     const useCPU =
       this.program.requiresCPUExecution ||
-      Object.values(suppliedInputs ?? {}).some(value => value instanceof CPUVector);
+      Object.values(bindings).some(value => value instanceof CPUVector);
     if (!this.cpuExecution && useCPU)
       this.cpuExecution = new GPUCPUExecution(
         this.device,
         this.program,
-        (source, outputs) => new CompiledGPUSimpleExpressionGraph(this.device, source, {outputs})
+        (source, outputs, contracts) =>
+          new CompiledGPUSimpleExpressionGraph<Record<string, GPUVector>>(this.device, source, {
+            outputs,
+            [compiledOperationContracts]: contracts
+          })
       );
     this.running = true;
     if (useCPU && this.cpuExecution) {
       try {
         // Dynamic CPU results cannot be prepared into caller-owned storage yet.
-        assert(!options.outputTargets || Object.keys(options.outputTargets).length === 0);
+        assert(!runOptions.outputTargets || Object.keys(runOptions.outputTargets).length === 0);
         return (await this.cpuExecution.run(bindings, this.program.outputLocations)) as Outputs;
       } finally {
         this.running = false;
@@ -194,7 +202,7 @@ export class CompiledGPUSimpleExpressionGraph<Outputs extends GPUGraphOutputs = 
       | ReturnType<CompiledGPUSimpleExpressionGraph['prepareShaderPasses']>
       | undefined;
     try {
-      invocation = this.program.prepare(this.device, bindings, options);
+      invocation = this.program.prepare(this.device, bindings, runOptions);
       shaderPasses = this.prepareShaderPasses(invocation);
       if (this.device.type === 'webgpu') scope = new GPUEvaluationScope(this.device);
       const retain = (evaluator: GPUDataEvaluator): GPUDataEvaluator => {

@@ -294,7 +294,6 @@ export class GPUSimpleGraph<Parameters = void> {
       assert(
         !this.compiled && this.leafOperations.length === 0 && this.renderOperations.length === 0
       );
-      this.compiled = true;
       return new CompiledGPUSimpleExpressionGraph(
         deviceOrOptions,
         this.declarations,

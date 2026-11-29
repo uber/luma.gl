@@ -2,20 +2,31 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {compiledOperationContracts, type GPUOperationContracts} from './gpu-graph-declarations';
 import {assert} from '@luma.gl/core';
 import type {CPUVector, GPUVector} from '../gpu-data';
 import {
   GPUGraphScalar,
   GPUGraphTexture,
   type GPUGraphVector,
-  type GPUGraphValueDescriptor,
+  type FormatOnly,
+  type GPUGraphTextureDescriptor,
+  type GPUGraphScalarDescriptor,
+  type GPUGraphVectorDescriptor,
   type GPUGraphVectorFormat
 } from './gpu-graph-value';
 import type {GPUGraphTextureBinding, GPUGraphOutputs} from './gpu-texture-plan';
 import type {GPUOperationLowering} from './gpu-graph-lowering';
 
 /** Expected logical kind and storage format of each selected output. */
-export type GPUGraphResultSelection = Readonly<Record<string, GPUGraphValueDescriptor>>;
+export type GPUGraphResultSelection = Readonly<
+  Record<
+    string,
+    | GPUGraphScalarDescriptor
+    | FormatOnly<GPUGraphVectorDescriptor>
+    | FormatOnly<GPUGraphTextureDescriptor>
+  >
+>;
 /** Requested residency of a materialized numeric output. */
 type Location = 'cpu' | 'gpu';
 /** A CPU or GPU vector with the expected row format. */
@@ -71,12 +82,15 @@ export type GPUGraphCompileOptions<
   Selection extends OutputSelection = OutputSelection,
   Locations extends Readonly<Record<string, Location>> = Readonly<Record<string, Location>>
 > = {
+  [compiledOperationContracts]?: GPUOperationContracts;
   lowerings?: readonly GPUOperationLowering[];
   outputs?: Selection;
   outputLocations?: Locations & {
     [Name in keyof Locations]: Selection extends GPUGraphResultSelection
       ? Name extends keyof Selection
-        ? Location
+        ? Selection[Name] extends {type: 'texture'}
+          ? 'gpu'
+          : Location
         : never
       : Location;
   };

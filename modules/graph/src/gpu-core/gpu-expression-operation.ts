@@ -18,12 +18,16 @@ export type GPUExpressionOperationProps = {
   integerRounding?: 'truncate' | 'nearest';
 };
 
+/** Carries the checked expression from declaration resolution into execution planning. @internal */
+export const parsedExpression = Symbol();
+
 /** A named, backend-independent numeric expression. Parsing and validation happen at compilation. */
 export class GPUExpressionOperation implements GPUOperation {
-  get contract(): GPUOperationContract {
+  get contract(): GPUOperationContract & {[parsedExpression]?: GPUExpression} {
     const expression = parseGPUExpression(this.expression);
     const references = getGPUExpressionReferences(expression);
     return {
+      [parsedExpression]: expression,
       outputs: ({getValue}) => {
         const inputs = references.map(name => {
           const value = getValue(name);
@@ -44,7 +48,7 @@ export class GPUExpressionOperation implements GPUOperation {
         };
       },
       values: [
-        ...getGPUExpressionReferences(parseGPUExpression(this.expression)).map(value => ({
+        ...references.map(value => ({
           value,
           access: 'read' as const
         })),

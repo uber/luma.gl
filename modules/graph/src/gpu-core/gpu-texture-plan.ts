@@ -112,7 +112,7 @@ export class GPUTextureInvocation {
     declarations: readonly GPUGraphTexture[],
     contracts: readonly GPUOperationContract[],
     bindings: Readonly<Record<string, GPUVector | CPUVector | number | GPUGraphTextureBinding>>,
-    targets: Readonly<Record<string, GPUGraphOutput>>,
+    targets: Readonly<Partial<Record<string, GPUGraphOutput>>>,
     lifetimes: ReadonlyMap<string, {first: number; last: number}>
   ) {
     const slots: {name: string; texture: Texture; intervals: {first: number; last: number}[]}[] =
