@@ -48,6 +48,13 @@ function sequence(first: GPUGraphCommandProducer, second: GPUGraphCommandProduce
 Use `composite(...)` for a named semantic operation that preserves children for
 inspection. Grouping execution nodes introduces no synchronization boundary.
 
+The target convention for public GPU names reserves `GPU<Name>` and
+`GPU<Name>Props` outside an established family for a graph operation and its
+configuration. For example, `GPUCompact` and `GPUCompactProps` would name the
+operation constructed by `gpuCompact()`. The current exports are
+`GPUCompactionOperation` and `GPUCompactionOperationProps`. Shared graph
+concepts use a family prefix such as `GPUGraph` or `GPUCommand`.
+
 Shared types for operation authors use the `GPUGraphOperation` prefix. For example,
 `GPUGraphOperationContract` describes logical resource access, and a
 `GPUGraphOperationLowering` tells the compiler how to lower an operation.
