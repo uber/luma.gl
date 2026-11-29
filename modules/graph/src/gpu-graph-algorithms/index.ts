@@ -32,10 +32,12 @@ export type {
   GPUGraphAlgorithmsSingleSourceShortestPathProps
 } from './gpu-graph-single-source-shortest-path';
 export {
+  gpuConnectedComponents,
   addGPUGraphAlgorithmsConnectedComponents,
   GPUGraphAlgorithmsConnectedComponents
 } from './gpu-graph-connected-components';
 export type {
+  GPUConnectedComponentsProps,
   GPUGraphAlgorithmsConnectedComponentsProps,
   GPUGraphAlgorithmsConnectedComponentsViews
 } from './gpu-graph-connected-components';

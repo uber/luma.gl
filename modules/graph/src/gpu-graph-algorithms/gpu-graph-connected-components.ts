@@ -3,12 +3,13 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuGraph.
 
-import type {Buffer} from '@luma.gl/core';
+import {assert, type Buffer} from '@luma.gl/core';
+import {GPUCommandOperation} from '../gpu-core/gpu-command-operation';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import type {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
 import {
-  addConnectedComponentViews,
+  getConnectedComponentViewNodes,
   addGPUGraphAlgorithmsConnectedComponentsToGraphWithDispatchLimit
 } from './gpu-graph-connected-components-internals';
 import type {GPUGraphAlgorithmsAdjacency, GPUGraphAlgorithmsTopology} from './gpu-graph-topology';
@@ -44,12 +45,75 @@ export function addGPUGraphAlgorithmsConnectedComponents<Parameters>(
 ): void {
   const iterations = views.iterations ?? DEFAULT_COMPONENT_ITERATIONS;
   validateIterations(iterations, views.id ?? 'gpu-graph-connected-components');
-  addConnectedComponentViews(
-    graph,
-    views,
-    iterations,
-    graph.device.limits.maxComputeWorkgroupsPerDimension
+  graph.add(
+    getConnectedComponentViewNodes<Parameters>(
+      views,
+      iterations,
+      graph.device.limits.maxComputeWorkgroupsPerDimension
+    )
   );
+}
+
+/** Named, single-chunk uint32 CSR inputs and the operation-produced vertex labels. */
+export type GPUConnectedComponentsProps = {
+  offsets: string;
+  neighbors: string;
+  output: string;
+  /** The offsets vector has vertexCount + 1 rows, including the final sentinel. */
+  vertexCount: number;
+  /** Bounded relaxation budget. Defaults to 32. */
+  iterations?: number;
+};
+
+/** Describe bounded weak-component labeling for a WebGPU graph without allocating or submitting. */
+export function gpuConnectedComponents({
+  offsets,
+  neighbors,
+  output,
+  vertexCount,
+  iterations = DEFAULT_COMPONENT_ITERATIONS
+}: GPUConnectedComponentsProps): GPUCommandOperation {
+  const id = output + '-connected-components';
+  validateIterations(iterations, id);
+  // CSR offsets include a uint32 sentinel after the last vertex.
+  assert(Number.isSafeInteger(vertexCount) && vertexCount >= 0 && vertexCount < 0xffffffff);
+  return new GPUCommandOperation({
+    id,
+    ports: {offsets, neighbors, output},
+    contract: {
+      values: [
+        {value: offsets, access: 'read'},
+        {value: neighbors, access: 'read'},
+        {value: output, access: 'write', shape: {length: vertexCount}}
+      ],
+      outputs: ({getValue}) => {
+        for (const name of [offsets, neighbors]) {
+          const input = getValue(name);
+          // The existing components kernel consumes contiguous uint32 CSR arrays.
+          assert(input.type === 'vector' && input.format === 'uint32', name);
+        }
+        return {[output]: {type: 'vector', format: 'uint32', length: vertexCount}};
+      }
+    },
+    createNodes: ({graph, resolveVector}) => {
+      const singleChunk = (port: string) => {
+        const vector = resolveVector<'uint32'>(port);
+        // Preserve caller partitions. There is no implicit CSR repacking.
+        assert(vector.data.length === 1, port);
+        return vector.data[0];
+      };
+      return getConnectedComponentViewNodes(
+        {
+          id,
+          offsets: singleChunk('offsets'),
+          neighbors: singleChunk('neighbors'),
+          output: singleChunk('output')
+        },
+        iterations,
+        graph.device.limits.maxComputeWorkgroupsPerDimension
+      );
+    }
+  });
 }
 
 /** Caller-owned GPU graph topology, component labels, and optional convergence status. */

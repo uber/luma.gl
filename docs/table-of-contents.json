@@ -561,6 +561,7 @@
           "api-reference/graph/gpu-transfer-operations",
           "api-reference/graph/gpu-compaction-operation",
           "api-reference/graph/gpu-operation",
+          "api-reference/graph/operation-naming",
           {
             "type": "category",
             "label": "GPU Data",

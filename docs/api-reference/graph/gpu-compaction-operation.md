@@ -5,12 +5,12 @@ two named values: a vector with sufficient **capacity** and a GPU scalar contain
 **logical count**. Applications do not declare or allocate its intermediate storage.
 
 ```typescript
-import {GPUGraph, GPUCompactionOperation, GPUExpressionOperation} from '@luma.gl/graph';
+import {GPUGraph, gpuCompact, GPUExpressionOperation} from '@luma.gl/graph';
 
 const graph = new GPUGraph();
 graph.addInput('indices', {type: 'vector', format: 'uint32'});
 graph.addInput('flags', {type: 'vector', format: 'uint32'});
-graph.add(new GPUCompactionOperation({
+graph.add(gpuCompact({
   input: 'indices', flags: 'flags', output: 'selected', count: 'selectedCount'
 }));
 // The produced scalar can feed later GPU work without a CPU readback.

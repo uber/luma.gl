@@ -47,3 +47,8 @@ export class GPUCompactionOperation implements GPUOperation {
     };
   }
 }
+
+/** Describe stable uint32 compaction and its GPU-produced logical count. */
+export function gpuCompact(props: GPUCompactionOperationProps): GPUCompactionOperation {
+  return new GPUCompactionOperation(props);
+}
