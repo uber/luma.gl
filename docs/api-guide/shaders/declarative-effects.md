@@ -556,6 +556,42 @@ const litColor = renderer.renderToTexture({
   </TabItem>
 </Tabs>
 
+## Diffuse lighting and combine reflection signals
+
+- **Subsurface diffusion** applies a separable, depth-limited RGB diffusion
+  profile to a linear diffuse-lighting buffer. Supply screen-sized hardware
+  depth and a `diffusionMaskTexture` with material coverage in red. Set
+  per-channel radii in pixels, then add specular lighting after diffusion.
+  A wider red radius is useful for skin, broad radii suit wax, and a wider
+  green radius can soften the diffuse response of selected foliage. This
+  pass approximates surface diffusion. Backlighting and transmission are
+  authored in the material.
+- **Temporal signal denoising** runs the shared motion reprojection,
+  disocclusion rejection, and neighborhood clipping on a noisy RGB signal.
+  Supply depth and top-left UV motion. Pack shadow visibility into RGB or
+  supply linear reflection radiance. Alpha stays current-frame metadata.
+  Call `resetHistory()` after a cut or resize. Keep spatial denoising and
+  reflection-specific confidence in the signal producer as needed.
+- **Hybrid reflections** adds a screen-space result with confidence in alpha
+  to linear scene color that has not yet received reflections. It blends in
+  a separate fallback radiance texture where screen-space confidence falls.
+  A reflection probe or offscreen tracing stage can produce the fallback.
+  Bind unweighted, already shaded reflection radiance in both textures.
+
+```ts
+import {EffectRenderer} from '@luma.gl/engine';
+import {hybridReflectionsEffect} from '@luma.gl/engine/effects';
+
+const reflections = new EffectRenderer(device, {
+  colorFormat: 'rgba16float',
+  effects: [hybridReflectionsEffect]
+});
+const composited = reflections.renderToTexture({
+  sourceTexture: sceneColorWithoutReflections,
+  bindings: {screenReflectionTexture, fallbackReflectionTexture}
+});
+```
+
 ## Resolve scene buffers
 
 ANARI exposes fullscreen definitions for deferred direct lighting, ambient
