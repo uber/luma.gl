@@ -229,3 +229,5 @@ export {
   type PreparedArrowGPUColumnBatch
 } from './gpu/arrow-column-stream';
 export type {ArrowConversionStreamOptions} from './gpu/arrow-conversion-stream';
+
+export {compileGPUUnnestFromArrow} from './gpu/arrow-gpu-unnest';
