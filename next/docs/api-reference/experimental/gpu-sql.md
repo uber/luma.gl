@@ -66,7 +66,7 @@ The execution boundary is explicit: Arrow input → GPU dataframe execution → 
 
 `TRY(expression[, fallback])` can recover checked row errors from scalar arithmetic, `POWER`, zero divisors in `MOD`, and domain-checked unary math such as `SQRT` and `LN`. Genuine nulls remain null. An omitted fallback yields null. The fallback must use the same scalar format. Boolean TRY expressions are supported in predicates. As in Arrow SQL, COALESCE and null tests do not catch checked math errors inside TRY. GPU execution evaluates both expressions and chooses the fallback only for tracked errors. Scalar `/` checks Float32, Int32, and Uint32 division by zero, Int32 overflow, and Float32 overflow from finite inputs. Integer quotients truncate toward zero. A checked division error produces null unless TRY supplies a fallback. Scalar `+`, `-`, and `*` also check Int32 and Uint32 range errors and Float32 overflow from finite inputs. Casts use their own conversion rules.
 
-`CAST` supports scalar Float32, Int32, and Uint32 results. Float-to-integer casts truncate toward zero and clamp out-of-range finite values to the target limits. Null and non-finite inputs produce null when converting from Float32 to an integer.
+`CAST` supports scalar Float32, Int32, and Uint32 results. Float-to-integer casts truncate toward zero and preserve nulls. A non-finite or out-of-range conversion produces a null on the GPU. Use `TRY(CAST(value AS INTEGER), fallback)` to recover from conversion errors with the same fallback semantics as math.gl Arrow SQL.
 
 `COALESCE` returns the first valid value from 2–64 scalar numeric arguments. `NULLIF` returns null when its two valid numeric arguments compare equal. Columns in either function use matching scalar formats.
 
@@ -123,6 +123,66 @@ SQL keywords and registered table names are case-insensitive. Column names must 
 Unsupported statements, unknown columns, unregistered tables, unsupported strings, ambiguous expressions and pagination on unsupported query routes fail during CPU-only planning. Applications still own command submission, synchronization, result readback, and cleanup.
 
 The loaders.gl adapter currently supports predicate pushdown and output projection. It accepts finite numeric, Boolean, and null predicate values, including reusable named parameters. Portable source-order `limit`, streaming, in-flight cancellation, string/binary/date values, and relational extensions are reported or rejected as unsupported instead of silently falling back to CPU work.
+
+## Expand Arrow lists and maps in SQL[​](#expand-arrow-lists-and-maps-in-sql "Direct link to Expand Arrow lists and maps in SQL")
+
+Use `compileArrowGPUSQLUnnest` from `@luma.gl/graph/arrow` when the source contains a `List`, `FixedSizeList`, or `Map`. The adapter uploads packed 32-bit numeric fields and expands the collections on the GPU. The same SQL planner then applies the SELECT, WHERE, aggregation, HAVING, ordering, and pagination to the published rows.
+
+```
+import {compileArrowGPUSQLUnnest} from '@luma.gl/graph/arrow';
+
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+
+
+
+const query = compileArrowGPUSQLUnnest(
+
+  new GPUCommandGraph(device),
+
+  \`
+
+    SELECT t.id AS trip, u.speed, u.position
+
+    FROM trips AS t
+
+    LEFT JOIN UNNEST(t.speeds) WITH ORDINALITY AS u(speed, position) ON TRUE
+
+    WHERE u.speed IS NULL OR u.speed >= :minimum
+
+    ORDER BY trip, position
+
+  \`,
+
+  {trips: arrowTable},
+
+  {capacity: 100_000, parameters: {minimum: 10}}
+
+);
+
+
+
+try {
+
+  const encoder = device.createCommandEncoder();
+
+  query.encode(encoder);
+
+  device.submit(encoder.finish());
+
+  const result = await query.readArrow();
+
+} finally {
+
+  query.destroy();
+
+}
+```
+
+A list exposes one item, and a map exposes its key and value. `WITH ORDINALITY` adds a one-based position. `CROSS JOIN` drops null and empty collections. `LEFT JOIN ... ON TRUE` keeps their parent row and supplies null child and ordinality values. Expansion visits Arrow batches and rows in source order, and children in collection order.
+
+Set `capacity` to bound expanded rows before any downstream clause. The GPU-resident `query.expansionCounts` contains two `uint32` words for the required row count and an overflow flag. On overflow the query processes the published prefix, so a filter, aggregate, or sort can produce a partial result even when its output is shorter than the capacity. Choose a sufficient capacity or check the flag before using results that must cover all rows.
+
+One lateral expansion per SELECT is supported here. Explicit projections can reference packed Int32, Uint32, and Float32 parent and child columns. `SELECT *` exposes the numeric parent columns and lateral outputs. The adapter preserves scalar validity and leaves the registered Arrow table intact.
 
 ## Inspecting a plan[​](#inspecting-a-plan "Direct link to Inspecting a plan")
 
