@@ -14,6 +14,12 @@ export type SubsurfaceDiffusionOptions = {
   depthThreshold?: number;
 };
 
+/** Default skin-like radius and conservative depth threshold. */
+const subsurfaceDefaults: SubsurfaceDiffusionOptions = {
+  radius: [9, 4, 2],
+  depthThreshold: 0.005
+};
+
 /** Material-weighted spatial diffusion of the diffuse lighting buffer. */
 const subsurfaceDiffusion = {
   name: 'subsurfaceDiffusion',
@@ -86,7 +92,7 @@ fn subsurfaceDiffusion_sampleColor(
  */
 export const subsurfaceDiffusionEffect = {
   name: 'subsurfaceDiffusion',
-  optionDefaults: {radius: [9, 4, 2], depthThreshold: 0.005},
+  optionDefaults: subsurfaceDefaults,
   optionUniforms: {
     subsurfaceDiffusion: {radius: {option: 'radius'}, depthThreshold: {option: 'depthThreshold'}}
   },
@@ -117,6 +123,12 @@ export type TemporalDenoiseOptions = {
   depthThreshold?: number;
 };
 
+/** Defaults for the shared temporal accumulation kernel. */
+const temporalDenoiseDefaults: TemporalDenoiseOptions = {
+  historyWeight: 0.9,
+  depthThreshold: 0.01
+};
+
 /**
  * Accumulates a screen-aligned RGB signal using the shared TAA reprojection
  * kernel. Pass noisy reflection radiance or pack scalar visibility into RGB.
@@ -126,7 +138,7 @@ export type TemporalDenoiseOptions = {
 export const temporalDenoiseEffect = {
   ...taa,
   name: 'temporalDenoise',
-  optionDefaults: {historyWeight: 0.9, depthThreshold: 0.01},
+  optionDefaults: temporalDenoiseDefaults,
   optionUniforms: {
     taaResolve: {
       historyWeight: {option: 'historyWeight'},
