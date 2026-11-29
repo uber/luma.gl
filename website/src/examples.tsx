@@ -1078,7 +1078,7 @@ export const GaussianSplatsExample: React.FC<WebsiteExampleProps> = props => {
       subtitle="Moving glass and Gaussian splat compositing"
       directory="showcase"
       devices={['webgpu', 'webgl2']}
-      compatibilityMax
+      compatibilityFeatureLevel="compatibility-max"
       loadTemplate={props.embedded ? loadGaussianSplatsApp : loadGaussianSplatsShowcaseApp}
       config={exampleConfig}
       canvasContextProfile="high-dynamic-range"
@@ -1123,7 +1123,7 @@ export const GaussianSplatViewerExample: React.FC<
       directory="showcase"
       sourcePath="examples/showcase/gaussian-splats/app.ts"
       devices={['webgpu', 'webgl2']}
-      compatibilityMax
+      compatibilityFeatureLevel="compatibility-max"
       loadTemplate={loadAnimationTemplate}
       config={exampleConfig}
       canvasContextProfile="high-dynamic-range"

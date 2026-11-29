@@ -40,11 +40,13 @@ import {getExampleSupportDefinition} from '../../../../examples/example-support-
 import {useExampleSupportDefinition} from '../example-support-context';
 // import {VRDisplay} from '@luma.gl/graph/experimental-simulation';
 import {
-  createDevice,
+  createRequestedDevice,
   createPresentationDevice,
   getCanvasContainer,
+  getDeviceRequest,
   getPreferredAvailableDeviceType,
   type CanvasContextProfile,
+  type CompatibilityFeatureLevel,
   type DeviceType,
   useStore
 } from '../store/device-store';
@@ -120,7 +122,7 @@ export type LumaExampleProps = React.PropsWithChildren<
     >;
     canvasContextProfile?: CanvasContextProfile;
     xrCompatible?: boolean;
-    compatibilityMax?: boolean;
+    compatibilityFeatureLevel?: CompatibilityFeatureLevel;
     templateInfoPlacement?: 'header' | 'page';
     headerControls?: React.ReactNode;
   }
@@ -595,38 +597,19 @@ export const LumaExample: FC<LumaExampleProps> = (props: LumaExampleProps) => {
     let isCancelled = false;
     const requestedDeviceTypes = getRequestedDeviceTypes(declaredDevices);
 
-    const createExampleDevice = async (
-      exampleDeviceType: DeviceType,
-      sharedDevice?: Device
-    ): Promise<Device> => {
-      const requiresXRCompatibleDevice =
-        props.xrCompatible === true && exampleDeviceType.startsWith('webgpu-');
-      const compatibilityMax =
-        props.compatibilityMax === true && exampleDeviceType === 'webgpu-compatibility';
-      const usesCustomCanvasContext =
-        props.canvasContextProfile !== undefined && props.canvasContextProfile !== 'default';
-
-      if (!requiresXRCompatibleDevice && !compatibilityMax && !usesCustomCanvasContext && sharedDevice) {
-        return sharedDevice;
-      }
-
-      try {
-        return await createDevice(exampleDeviceType, props.canvasContextProfile, {
-          xrCompatible: requiresXRCompatibleDevice,
-          compatibilityMax
-        });
-      } catch (error) {
-        if (!requiresXRCompatibleDevice) {
-          throw error;
+    const createExampleDevice = async (tab: DeviceType): Promise<Device> => {
+      const request = {
+        ...getDeviceRequest(tab, props.compatibilityFeatureLevel),
+        canvasContextProfile: props.canvasContextProfile
+      };
+      if (request.type === 'webgpu' && props.xrCompatible === true) {
+        try {
+          return await createRequestedDevice({...request, xrCompatible: true});
+        } catch (error) {
+          logError('XR-compatible WebGPU unavailable; continuing with desktop preview', error);
         }
-
-        logError('XR-compatible WebGPU unavailable; continuing with desktop preview', error);
-        if (!compatibilityMax && !usesCustomCanvasContext && sharedDevice) {
-          return sharedDevice;
-        }
-
-        return await createDevice(exampleDeviceType, props.canvasContextProfile, {compatibilityMax});
       }
+      return await createRequestedDevice(request);
     };
 
     const selectEffectiveDevice = async () => {
@@ -642,7 +625,7 @@ export const LumaExample: FC<LumaExampleProps> = (props: LumaExampleProps) => {
       }
 
       if (!requestedDeviceTypes || requestedDeviceTypes.includes(deviceType)) {
-        const exampleDevice = await createExampleDevice(deviceType, device);
+        const exampleDevice = await createExampleDevice(deviceType);
         assertExampleDeviceLimits(exampleDevice, props.requiredDeviceLimits);
         if (!isCancelled) {
           setEffectiveDeviceType(deviceType);
@@ -685,7 +668,7 @@ export const LumaExample: FC<LumaExampleProps> = (props: LumaExampleProps) => {
     device,
     props.canvasContextProfile,
     props.xrCompatible,
-    props.compatibilityMax,
+    props.compatibilityFeatureLevel,
     props.requiredDeviceLimits?.maxColorAttachments,
     props.requiredDeviceLimits?.maxColorAttachmentBytesPerSample,
     requestedDeviceTypesKey,

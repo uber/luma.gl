@@ -335,7 +335,7 @@ describe('immersive WebGPU and WebGL2 prism portal', () => {
     expect(wrapperSource).toContain('props.xrCompatible === true');
     expect(wrapperSource).toContain('continuing with desktop preview');
     expect(deviceStoreSource).toContain(':xr-compatible');
-    expect(deviceStoreSource).toContain('{xrCompatible: true}');
+    expect(wrapperSource).toContain('createRequestedDevice({...request, xrCompatible: true})');
   });
 
   test('advertises native WebGPU XR only when the active application device supports it', () => {
