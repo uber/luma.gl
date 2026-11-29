@@ -83,3 +83,55 @@ it.each([
     canvas.setDrawingBufferSize(...previousSize);
   }
 });
+
+it.each([
+  ['WebGL', getWebGLTestDevice],
+  ['WebGPU', getWebGPUTestDevice]
+] as const)('matches the color chain crop at zero coverage on %s', async (_backend, getDevice, context) => {
+  const device = await getDevice();
+  if (!device) return context.skip();
+  const width = 8;
+  const height = 2;
+  const canvas = device.getCanvasContext();
+  const previousSize = canvas.getDrawingBufferSize();
+  canvas.setDrawingBufferSize(width, height);
+  const sourceWidth = 16;
+  const data = Uint8Array.from({length: sourceWidth * height * 4}, (_, channel) =>
+    channel % 4 === 3 ? 255 : (Math.floor(channel / 4) % sourceWidth) * 16
+  );
+  const sourceTexture = device.createTexture({
+    width: sourceWidth,
+    height,
+    format: 'rgba8unorm',
+    data
+  });
+  const maskTexture = device.createTexture({
+    width,
+    height,
+    format: 'rgba8unorm',
+    data: new Uint8Array(width * height * 4)
+  });
+  const identity = new EffectRenderer(device, {colorFormat: 'rgba8unorm', effects: [sepiaEffect]});
+  const masked = new EffectRenderer(device, {
+    colorFormat: 'rgba8unorm',
+    effects: [sepiaEffect, maskedAdjustmentEffect]
+  });
+  identity.resize([width, height]);
+  masked.resize([width, height]);
+  try {
+    const expected = await readRow(
+      identity.renderToTexture({
+        sourceTexture,
+        uniforms: {sepia: {amount: 0}}
+      })!
+    );
+    const actual = await readRow(masked.renderToTexture({sourceTexture, bindings: {maskTexture}})!);
+    expect(actual).toEqual(expected);
+  } finally {
+    masked.destroy();
+    identity.destroy();
+    sourceTexture.destroy();
+    maskTexture.destroy();
+    canvas.setDrawingBufferSize(...previousSize);
+  }
+});
