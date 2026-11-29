@@ -149,6 +149,54 @@ test.each([
   expect(Array.from(output.getChild('result') ?? [])).toEqual(expected);
 });
 
+test('replays exact integer casts of named parameters without losing error or null status', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const input = makeSamples([1], [0]);
+  const sql =
+    'SELECT TRY(CAST(:signed AS INTEGER), -7) AS signed, TRY(CAST(:unsigned AS UINT32), 7) AS unsigned FROM samples';
+  const frame = new GPUDataFrame({
+    ...makeGPUAnalyticsTableFromArrowTable(device, input),
+    ownership: 'owned'
+  });
+  try {
+    const plan = new GPUSQLContext({samples: frame}).query(sql, {
+      parameters: {signed: 2147483647, unsigned: 4294967295}
+    });
+    const result = plan.compile(new GPUCommandGraph(device));
+    try {
+      for (const [parameters, expected] of [
+        [{signed: 2147483647, unsigned: 4294967295}, [2147483647, 4294967295]],
+        [{signed: 2147483648, unsigned: 4294967296}, [-7, 7]],
+        [{signed: -2147483648, unsigned: -0.75}, [-2147483648, 0]],
+        [{signed: null, unsigned: null}, [null, null]]
+      ] as const) {
+        const encoder = device.createCommandEncoder();
+        result.encode(encoder, parameters);
+        device.submit(encoder.finish());
+        const output = await makeArrowTableFromGPUAnalyticsTable({
+          table: result.table,
+          validity: result.validity,
+          rowIndices: result.rowIndices,
+          selectedCounts: result.selectedCounts
+        });
+        expect([output.getChild('signed')?.get(0), output.getChild('unsigned')?.get(0)]).toEqual(
+          expected
+        );
+        const reference = queryArrowSQL(sql, new Map([['samples', input]]), {parameters});
+        expect([
+          reference.getChild('signed')?.get(0),
+          reference.getChild('unsigned')?.get(0)
+        ]).toEqual(expected);
+      }
+    } finally {
+      result.destroy();
+    }
+  } finally {
+    frame.destroy();
+  }
+});
+
 /** Float32 domains and finite values shared with math.gl Arrow. */
 const domainFunctions = [
   {name: 'SQRT', implementation: SQRT, scores: [0, 4, -1, null]},
