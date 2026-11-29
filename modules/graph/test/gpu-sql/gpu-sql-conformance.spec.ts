@@ -108,16 +108,93 @@ test.each(queries)('$name', async ({sql, expectedIdentifiers, expectedValues}) =
   }
 });
 
-test('GPU integer casts saturate where Arrow SQL reports overflow', async () => {
+test('GPU SQL tracks integer CAST overflow for TRY', async () => {
   const device = await getWebGPUTestDevice();
   if (!device) return;
-  const input = makeSamples([1, 2, 3], [4294967296, -1.5, null]);
+  const input = makeSamples([1, 2, 3, 4], [4294967296, -1.5, -0.75, null]);
   const sql = 'SELECT CAST(score AS UINT32) AS result FROM samples';
 
   expect(() => queryArrowSQL(sql, new Map([['samples', input]]))).toThrow(/overflow/i);
   const output = await executeGPUQuery(device, input, sql);
   expect(output.getChild('result')?.type).toBeInstanceOf(arrow.Uint32);
-  expect(Array.from(output.getChild('result') ?? [])).toEqual([0xffffffff, 0, null]);
+  expect(Array.from(output.getChild('result') ?? [])).toEqual([null, null, 0, null]);
+  const fallbackSQL = 'SELECT TRY(CAST(score AS UINT32), 7) AS result FROM samples';
+  const reference = queryArrowSQL(fallbackSQL, new Map([['samples', input]]));
+  const fallback = await executeGPUQuery(device, input, fallbackSQL);
+  expect(Array.from(fallback.getChild('result') ?? [])).toEqual(
+    Array.from(reference.getChild('result') ?? [])
+  );
+});
+
+test.each([
+  {
+    sql: 'SELECT TRY(CAST(id AS INTEGER), -7) AS result FROM samples',
+    expected: [2147483647, -7, -7]
+  },
+  {
+    sql: 'SELECT CAST(4294967295 AS UINT32) AS result FROM samples',
+    expected: [4294967295, 4294967295, 4294967295]
+  },
+  {
+    sql: 'SELECT TRY(CAST(4294967296 AS UINT32), 7) AS result FROM samples',
+    expected: [7, 7, 7]
+  }
+])('matches exact integer bounds with $sql', async ({sql, expected}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const input = makeSamples([2147483647, 2147483648, 4294967295], [0, 0, 0]);
+  const reference = queryArrowSQL(sql, new Map([['samples', input]]));
+  const output = await executeGPUQuery(device, input, sql);
+  expect(Array.from(reference.getChild('result') ?? [])).toEqual(expected);
+  expect(Array.from(output.getChild('result') ?? [])).toEqual(expected);
+});
+
+test('replays exact integer casts of named parameters without losing error or null status', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const input = makeSamples([1], [0]);
+  const sql =
+    'SELECT TRY(CAST(:signed AS INTEGER), -7) AS signed, TRY(CAST(:unsigned AS UINT32), 7) AS unsigned FROM samples';
+  const frame = new GPUDataFrame({
+    ...makeGPUAnalyticsTableFromArrowTable(device, input),
+    ownership: 'owned'
+  });
+  try {
+    const plan = new GPUSQLContext({samples: frame}).query(sql, {
+      parameters: {signed: 2147483647, unsigned: 4294967295}
+    });
+    const result = plan.compile(new GPUCommandGraph(device));
+    try {
+      for (const [parameters, expected] of [
+        [{signed: 2147483647, unsigned: 4294967295}, [2147483647, 4294967295]],
+        [{signed: 2147483648, unsigned: 4294967296}, [-7, 7]],
+        [{signed: -2147483648, unsigned: -0.75}, [-2147483648, 0]],
+        [{signed: null, unsigned: null}, [null, null]]
+      ] as const) {
+        const encoder = device.createCommandEncoder();
+        result.encode(encoder, parameters);
+        device.submit(encoder.finish());
+        const output = await makeArrowTableFromGPUAnalyticsTable({
+          table: result.table,
+          validity: result.validity,
+          rowIndices: result.rowIndices,
+          selectedCounts: result.selectedCounts
+        });
+        expect([output.getChild('signed')?.get(0), output.getChild('unsigned')?.get(0)]).toEqual(
+          expected
+        );
+        const reference = queryArrowSQL(sql, new Map([['samples', input]]), {parameters});
+        expect([
+          reference.getChild('signed')?.get(0),
+          reference.getChild('unsigned')?.get(0)
+        ]).toEqual(expected);
+      }
+    } finally {
+      result.destroy();
+    }
+  } finally {
+    frame.destroy();
+  }
 });
 
 /** Float32 domains and finite values shared with math.gl Arrow. */

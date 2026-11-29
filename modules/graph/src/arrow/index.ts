@@ -231,3 +231,8 @@ export {
 export type {ArrowConversionStreamOptions} from './gpu/arrow-conversion-stream';
 
 export {compileGPUUnnestFromArrow} from './gpu/arrow-gpu-unnest';
+export {
+  compileArrowGPUSQLUnnest,
+  CompiledArrowGPUSQLUnnest,
+  type ArrowGPUSQLUnnestOptions
+} from './gpu/arrow-gpu-sql-unnest';

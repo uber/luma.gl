@@ -92,7 +92,13 @@ export type GPUExpressionNode =
       format: GPUExpressionNumericFormat;
       components: readonly GPUExpressionNode[];
     }>
-  | Readonly<{kind: 'cast'; format: GPUExpressionNumericFormat; operand: GPUExpressionNode}>
+  | Readonly<{
+      kind: 'cast';
+      format: GPUExpressionNumericFormat;
+      operand: GPUExpressionNode;
+      /** Tracks out-of-range SQL conversions for TRY and null propagation. */
+      checked?: true;
+    }>
   | Readonly<{
       kind: 'conditional';
       condition: GPUExpressionNode;
@@ -402,6 +408,7 @@ function cloneFrozenGPUExpressionNode(node: GPUExpressionNode): GPUExpressionNod
       return Object.freeze({
         kind: 'cast',
         format: node.format,
+        ...(node.checked ? {checked: true as const} : {}),
         operand: cloneFrozenGPUExpressionNode(node.operand)
       });
     case 'conditional':

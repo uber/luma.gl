@@ -69,12 +69,11 @@ const binaryOperators: Readonly<Record<string, GPUExpressionBinaryOperator>> = {
 export function lowerPortableExpression(
   expression: Expression,
   resolveLeaf?: (expression: Expression) => GPUExpressionNode | undefined,
-  checkedArithmetic = false
+  checkedSQL = false
 ): GPUExpressionNode {
   const resolved = resolveLeaf?.(expression);
   if (resolved) return resolved;
-  const convert = (child: Expression) =>
-    lowerPortableExpression(child, resolveLeaf, checkedArithmetic);
+  const convert = (child: Expression) => lowerPortableExpression(child, resolveLeaf, checkedSQL);
   // math.gl's public parser type includes nonportable nodes; validation above narrows at runtime.
   const node = expression as any;
   switch (node.type) {
@@ -103,7 +102,7 @@ export function lowerPortableExpression(
         return {
           kind: 'binary',
           operator,
-          ...(checkedArithmetic &&
+          ...(checkedSQL &&
           (operator === 'add' || operator === 'subtract' || operator === 'multiply')
             ? {checkedArithmetic: true as const}
             : {}),
@@ -201,10 +200,10 @@ export function lowerPortableExpression(
       if (name === 'cast' && node.arguments.length === 2 && node.arguments[1].type === 'Literal') {
         const target = node.arguments[1].value;
         if (target === 'float32' || target === 'int32' || target === 'uint32')
-          return makeGPUCastNode(
-            convert(node.arguments[0]),
-            target === 'int32' ? 'sint32' : target
-          );
+          return {
+            ...makeGPUCastNode(convert(node.arguments[0]), target === 'int32' ? 'sint32' : target),
+            ...(checkedSQL ? {checked: true as const} : {})
+          };
       }
       break;
     }
