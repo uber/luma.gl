@@ -654,11 +654,13 @@ it('GPUSQL evaluates joined expressions and runtime parameters across Arrow batc
   const rightBatches = [
     arrow.tableFromArrays({
       identifier: Uint32Array.of(40),
-      score: arrow.vectorFromArray([null], new arrow.Float32())
+      score: arrow.vectorFromArray([null], new arrow.Float32()),
+      fare: Float32Array.of(11)
     }).batches[0],
     arrow.tableFromArrays({
       identifier: Uint32Array.of(20),
-      score: arrow.vectorFromArray([2.5], new arrow.Float32())
+      score: arrow.vectorFromArray([2.5], new arrow.Float32()),
+      fare: Float32Array.of(25)
     }).batches[0]
   ];
   const rightArrow = new arrow.Table(rightBatches);
@@ -719,6 +721,29 @@ it('GPUSQL evaluates joined expressions and runtime parameters across Arrow batc
         }
       } finally {
         result.destroy();
+      }
+      const sharedColumnResult = context
+        .query(
+          `SELECT fare + t.fare + COALESCE(a.fare, 0) AS combined_fare
+           FROM trips AS t ${joinType} JOIN accounts AS a ON t.identifier = a.identifier`
+        )
+        .compile(new GPUCommandGraph(device));
+      try {
+        const encoder = device.createCommandEncoder();
+        sharedColumnResult.encode(encoder);
+        device.submit(encoder.finish());
+        const output = await makeArrowTableFromGPUAnalyticsTable({
+          table: sharedColumnResult.table,
+          validity: sharedColumnResult.validity,
+          dictionaries: sharedColumnResult.dictionaries,
+          rowIndices: sharedColumnResult.rowIndices,
+          selectedCounts: sharedColumnResult.selectedCounts
+        });
+        expect(Array.from(output.getChild('combined_fare') ?? [])).toEqual(
+          joinType === 'LEFT' ? [null, 41, 6, 31, 22] : [41, 31]
+        );
+      } finally {
+        sharedColumnResult.destroy();
       }
     }
   } finally {
