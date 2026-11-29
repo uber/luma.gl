@@ -290,9 +290,8 @@ preparation, transient allocation, and encoding behavior.
 
 Reusable numeric GPUGraph and GPUSimpleGraph programs accept `CPUVector` inputs alongside
 GPUVector inputs. Declarations keep the same `gpuGraph.vector()` format and shape contract.
-Use `compile(device, {outputs: ['result'], outputLocations: {result: 'cpu'}})` to return a
-CPUVector; omitted locations return GPUVectors. With CPU outputs, specify the result type
-through the existing compile generic, for example `compile<{result: CPUVector}>(...)`.
+Select the expected descriptor in `outputs` and set `outputLocations: {result: 'cpu'}` to
+infer a CPUVector of that format. Omitted numeric output locations return GPUVectors.
 
 CPU callback results remain in CPU memory until a GPU consumer or GPU output needs them.
 GPU results are read back only for CPU consumers or CPU outputs. Each invocation caches both

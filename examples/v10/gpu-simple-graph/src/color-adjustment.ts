@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device, Texture} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core';
 import {GPUGraph, GPUFullscreenDrawOperation, gpuGraph} from '@luma.gl/graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
@@ -25,5 +25,5 @@ fn shade(textureCoordinates: vec2<f32>) -> vec4<f32> {
 }`
     })
   );
-  return graph.compile<{result: Texture}>(device);
+  return graph.compile(device, {outputs: {result: gpuGraph.texture({format: 'rgba8unorm'})}});
 }
