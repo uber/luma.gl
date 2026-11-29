@@ -7,8 +7,6 @@ Start with [texture values and execution bindings](https://luma.gl/next/docs/api
 ## Color adjustment on either graph[​](#color-adjustment-on-either-graph "Direct link to Color adjustment on either graph")
 
 ```
-import type {Texture} from '@luma.gl/core';
-
 import {GPUGraph, GPUFullscreenDrawOperation, gpuGraph} from '@luma.gl/graph';
 
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
@@ -53,7 +51,7 @@ fn shade(textureCoordinates: vec2<f32>) -> vec4<f32> {
 
 
 
-const compiled = graph.compile<{result: Texture}>(device);
+const compiled = graph.compile(device, {outputs: {result: gpuGraph.texture({format: 'rgba8unorm'})}});
 
 const {result} = await compiled.run({inputs: {image: sourceTexture, gain: 0.5}});
 

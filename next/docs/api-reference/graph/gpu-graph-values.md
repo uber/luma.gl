@@ -247,7 +247,7 @@ Selected results belong to the caller. Failures release invocation-owned interme
 
 ## CPUVector bindings and lazy transfers[​](#cpuvector-bindings-and-lazy-transfers "Direct link to CPUVector bindings and lazy transfers")
 
-Reusable numeric GPUGraph and GPUSimpleGraph programs accept `CPUVector` inputs alongside GPUVector inputs. Declarations keep the same `gpuGraph.vector()` format and shape contract. Use `compile(device, {outputs: ['result'], outputLocations: {result: 'cpu'}})` to return a CPUVector; omitted locations return GPUVectors. With CPU outputs, specify the result type through the existing compile generic, for example `compile<{result: CPUVector}>(...)`.
+Reusable numeric GPUGraph and GPUSimpleGraph programs accept `CPUVector` inputs alongside GPUVector inputs. Declarations keep the same `gpuGraph.vector()` format and shape contract. Select the expected descriptor in `outputs` and set `outputLocations: {result: 'cpu'}` to infer a CPUVector of that format. Omitted numeric output locations return GPUVectors.
 
 CPU callback results remain in CPU memory until a GPU consumer or GPU output needs them. GPU results are read back only for CPU consumers or CPU outputs. Each invocation caches both representations, sharing an upload or readback across branches. Caches do not survive a run. CPU input buffers are borrowed and must remain unchanged until the run settles. Callback input arrays remain read-only snapshots; array-returning callbacks remain compatible.
 

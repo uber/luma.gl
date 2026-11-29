@@ -35,7 +35,7 @@ Names connect operations. `values` and `scale` are inputs; `scaled` and `result`
 Compile once. For this example, `values` is a caller-owned `GPUVector` with one chunk containing three float32 rows: `[1, 2, 3]`. The [executable walkthrough](https://github.com/visgl/luma.gl/blob/master/examples/v10/gpu-simple-graph/src/run-and-encode.ts) includes the upload, readback, and cleanup on failure.
 
 ```
-const compiled = graph.compile(device, {outputs: ['result']});
+const compiled = graph.compile(device, {outputs: {result: gpuGraph.vector('float32')}});
 
 const {result} = await compiled.run({inputs: {values, scale: 2}});
 

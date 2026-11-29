@@ -41,7 +41,7 @@ graph.add(new GPUExpressionOperation({
 
 
 
-const compiled = graph.compile(device, {outputs: ['transformed']});
+const compiled = graph.compile(device, {outputs: {transformed: gpuGraph.vector('float32')}});
 
 const first = await compiled.run({inputs: {positions, scale: 2, offset}});
 
@@ -334,7 +334,7 @@ graph.add(new GPUExpressionOperation({output: 'transformed', expression: 'input 
 
 graph.add(new GPUGraphVectorMADD({input: transformed, scale, addend: input, output}));
 
-const compiled = graph.compile(device, {outputs: ['output']});
+const compiled = graph.compile(device, {outputs: {output: gpuGraph.vector('float32')}});
 
 const results = await compiled.run({input: inputVector, scale: 2, output: outputVector});
 ```

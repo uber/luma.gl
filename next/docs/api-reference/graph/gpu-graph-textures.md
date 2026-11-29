@@ -5,8 +5,6 @@ Reusable `GPUGraph` programs declare texture inputs without allocating storage o
 ## Declare and copy a texture[​](#declare-and-copy-a-texture "Direct link to Declare and copy a texture")
 
 ```
-import type {Texture} from '@luma.gl/core';
-
 import {GPUGraph, GPUCopyOperation, gpuGraph} from '@luma.gl/graph';
 
 
@@ -21,7 +19,7 @@ graph.add(new GPUCopyOperation({input: 'image', output: 'result'}));
 
 
 
-const compiled = graph.compile<{result: Texture}>(device, {outputs: ['result']});
+const compiled = graph.compile(device, {outputs: {result: gpuGraph.texture({format: 'rgba8unorm'})}});
 
 const {result} = await compiled.run({inputs: {image: sourceTexture}});
 
@@ -36,7 +34,7 @@ compiled.destroy();
 // sourceTexture remains caller-owned.
 ```
 
-Use the output-map type argument for texture or mixed programs. Existing numeric programs keep their default `Record<string, GPUVector>` result type. The map describes the selected results; it does not select outputs or replace runtime format/binding validation. For a result that may use either allocated storage or a caller-supplied view, use `GPUGraphTextureBinding` (`Texture | TextureView`).
+The descriptor selects `result` and checks its format at compilation. The inferred result is `Texture | TextureView`: supplying a view as an output target returns that borrowed view.
 
 `GPUCopyOperation` preserves bytes, dimensions, and every selected mip/layer. It performs no sampling, conversion, resizing, or mip generation. Copies require single-sampled storage, `COPY_SRC` on the source, and `COPY_DST` on a supplied destination.
 
@@ -109,11 +107,7 @@ Inputs are read-only. Results must have a producer before a consumer, and are si
 Supply a `TextureView` to bind a selected mip/layer range. Sizes are relative to the selected base mip, and the graph preserves that selection when lowering and encoding:
 
 ```
-import type {GPUGraphTextureBinding} from '@luma.gl/graph';
-
-
-
-const compiled = graph.compile<{result: GPUGraphTextureBinding}>(device);
+const compiled = graph.compile(device, {outputs: {result: gpuGraph.texture({format: 'rgba8unorm'})}});
 
 const image = sourceTexture.createView({
 

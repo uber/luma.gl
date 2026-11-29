@@ -108,9 +108,9 @@ graph.add(new GPUCPUOperation({
 
 }));
 
-const compiled = graph.compile<{result: CPUVector}>(device, {
+const compiled = graph.compile(device, {
 
-  outputs: ['result'], outputLocations: {result: 'cpu'}
+  outputs: {result: gpuGraph.vector('float32')}, outputLocations: {result: 'cpu'}
 
 });
 
@@ -232,7 +232,7 @@ This first API accepts non-null Float32 xy/xyz point rows. Null filtering and li
 | `new CPUData({buffer, format, length, ...layout})`                    | Borrow one buffer/view. Supplied byteOffset is relative to the view; stored byteOffset is absolute in its underlying buffer. Optional stride, flattened count, offsets and bitmap describe storage.                     |
 | `new CPUVector({name?, format, data})`                                | Preserve ordered compatible chunks. CPU memory is garbage-collected; no destroy method.                                                                                                                                 |
 | `new GPUCPUOperation({id, inputs, outputs, execute})`                 | Named reads and typed results. Callback receives scalars or CPU snapshots with chunks/pack(); returns typed arrays or explicit chunks, synchronously or asynchronously. Dynamic output lengths resolve after execution. |
-| `compile(device, {outputs, outputLocations})`                         | Select escaped results. Omitted location means GPU. Use the existing compile generic to describe CPU result types.                                                                                                      |
+| `compile(device, {outputs, outputLocations})`                         | Select escaped results. Omitted location means GPU. Descriptor selections infer CPU result types from the requested locations.                                                                                          |
 | `new CPUProjectionOperation({id, input, output, format, projection})` | Flat Float32 xy/xyz forward projection. Copies inputs and awaits the transform; CRS/loading/axis semantics remain caller-owned.                                                                                         |
 | `new CoordinateProjectionGraph(device, {format, projection})`         | Compile the point preparation pipeline. `run(source)` returns independent `{positions, destroy()}` results.                                                                                                             |
 | `projectArrowCoordinates(pipeline, arrowVector)`                      | Adapt Arrow coordinate chunks into that same pipeline.                                                                                                                                                                  |
