@@ -116,7 +116,12 @@ export function compileArrowUnnestProjection(
       offsets,
       validity: makeUnnestValidity(data),
       inputs: fields.map(field => {
-        if (field.source === 'ordinality' || field.source === 'selection') return undefined;
+        if (
+          field.source === 'ordinality' ||
+          field.source === 'selection' ||
+          field.source === 'parent-index'
+        )
+          return undefined;
         /** Parent payloads use row-aligned chunks and child payloads use entry-aligned chunks. */
         const parent = field.source === 'parent';
         /** Match the logical source rows for this expansion field. */

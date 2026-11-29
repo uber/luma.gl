@@ -38,7 +38,7 @@ export type GPUUnnestField = Readonly<{
   /** Packed scalar type of the resulting buffer. */
   format: GPUAnalyticsScalarFormat;
   /** Input domain. Omit to read a flattened child value. */
-  source?: 'parent' | 'ordinality' | 'selection';
+  source?: 'parent' | 'parent-index' | 'ordinality' | 'selection';
   /** Adapter metadata for the published field. */
   metadata?: ReadonlyMap<string, string>;
 }>;
@@ -153,7 +153,11 @@ export function compileGPUDataFrameUnnest(
         children.some((input, index) => {
           /** Field descriptor defining which data shape to validate. */
           const field = fields[index];
-          if (field.source === 'ordinality' || field.source === 'selection')
+          if (
+            field.source === 'ordinality' ||
+            field.source === 'selection' ||
+            field.source === 'parent-index'
+          )
             return input !== undefined;
           /** Match either the parent batch or the flattened child range. */
           const expectedLength = field.source === 'parent' ? length : elements;
@@ -335,12 +339,12 @@ for (var element = 0u; element < limit; element++) {
             `${initialize}
 for (var element = 0u; element < limit; element++) {
   let destination = start + element;
-  let hasValue = ${source === 'parent' ? 'true' : 'count != 0u'};
+  let hasValue = ${source === 'parent' || source === 'parent-index' ? 'true' : 'count != 0u'};
   var value = 0u;
   var valid = 0u;
   if (hasValue) {
     let sourceIndex = ${source === 'parent' ? 'index' : 'offsets[index] + element'};
-    value = ${input ? `input[${getViewElementOffset(input)}u + sourceIndex]` : 'element + 1u'};
+    value = ${input ? `input[${getViewElementOffset(input)}u + sourceIndex]` : source === 'parent-index' ? `${firstParent}u + index` : 'element + 1u'};
     valid = ${validity ? 'validity[sourceIndex]' : '1u'};
   }
   output[destination] = value;
