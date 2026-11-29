@@ -10,6 +10,21 @@ import {queryArrowSQL} from '@math.gl/sql/query';
 import * as arrow from 'apache-arrow';
 import {expect, test} from 'vitest';
 
+test('rejects LEFT JOIN UNNEST predicates other than ON TRUE through the shared parser', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const type = new arrow.List(new arrow.Field('item', new arrow.Int32()));
+  const parents = new arrow.Table({items: arrow.vectorFromArray([[1]], type)});
+  expect(() =>
+    compileArrowGPUSQLUnnest(
+      new GPUCommandGraph(device),
+      'SELECT item FROM parents LEFT JOIN UNNEST(items) AS u(item) ON FALSE',
+      {parents},
+      {capacity: 1}
+    )
+  ).toThrow(/expected TRUE/);
+});
+
 test.each([
   'SELECT p.id AS parent, u.value AS value, u.position AS position FROM parents p CROSS JOIN UNNEST(p.items) WITH ORDINALITY AS u(value, position) WHERE u.value >= 2 ORDER BY value DESC LIMIT 2 OFFSET 1',
   'SELECT p.id AS parent, u.value AS value, u.position AS position FROM parents p LEFT JOIN UNNEST(p.items) WITH ORDINALITY AS u(value, position) ON TRUE ORDER BY parent, position',

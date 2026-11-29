@@ -22,6 +22,17 @@ import {
 import {getGPUExpressionColumnNames} from '../../src/gpu-dataframe/gpu-expression';
 
 describe('GPU dataframe vector syntax', () => {
+  test('portable AST casts retain the native saturation contract', () => {
+    const expression = makeGPUExpressionFromPortableAST(
+      parseSQLExpression('CAST(score AS UINT32)')
+    );
+    expect(expression.node).toEqual({
+      kind: 'cast',
+      format: 'uint32',
+      operand: {kind: 'column', name: 'score'}
+    });
+  });
+
   test('bridges actual SQL arrays and freezes every component', () => {
     const expression = makeGPUExpressionFromPortableAST(
       parseSQLExpression('ARRAY[x,y,z]::REAL[3]')
