@@ -105,7 +105,8 @@ for (const name of ['GPUExpressionOperation', 'GPUUploadOperation', 'GPUCopyOper
   assert.equal(graphEsm[name], gpuCoreEsm[name]);
 }
 for (const api of [rootGraphApi, graphEsm, gpuCoreApi, gpuCoreEsm]) {
-  assert.equal(api.gpuGraph.texture({format: 'rgba8unorm'}).type, 'texture');
+  const graph = new api.GPUGraph();
+  assert.equal(graph.addInput('image', {type: 'texture', format: 'rgba8unorm'}).format, 'rgba8unorm');
 }
 process.stdout.write('Verified expression operation exports in ESM and CommonJS.\n');
 

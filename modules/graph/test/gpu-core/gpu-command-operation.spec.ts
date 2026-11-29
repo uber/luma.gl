@@ -5,7 +5,7 @@
 import type {GPUVector} from '@luma.gl/graph/gpu-data';
 import {expect, test} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, GPUCPUOperation, GPUCommandOperation, gpuGraph} from '@luma.gl/graph';
+import {GPUGraph, GPUCPUOperation, GPUCommandOperation} from '@luma.gl/graph';
 import {GPUScan} from '@luma.gl/graph/gpu-core';
 
 test('named command ports compose CPU inputs, GPU primitives, and CPU consumers across runs', async ({
@@ -14,12 +14,12 @@ test('named command ports compose CPU inputs, GPU primitives, and CPU consumers 
   const device = await getWebGPUTestDevice();
   if (!device) return skip();
   const graph = new GPUGraph();
-  graph.addInput('length', gpuGraph.scalar('uint32'));
+  graph.addInput('length', {type: 'scalar', format: 'uint32'});
   graph.add(
     new GPUCPUOperation({
       id: 'values',
       inputs: {length: 'length'},
-      outputs: {values: gpuGraph.vector('uint32')},
+      outputs: {values: {type: 'vector', format: 'uint32'}},
       execute: ({inputs}) => {
         const length = Number(inputs.length);
         const firstLength = Math.min(length, 2);
@@ -40,7 +40,7 @@ test('named command ports compose CPU inputs, GPU primitives, and CPU consumers 
       id: 'prefix',
       ports: {constructor: 'values', output: 'prefixes'},
       contract: {
-        outputs: {prefixes: gpuGraph.vector('uint32')},
+        outputs: {prefixes: {type: 'vector', format: 'uint32'}},
         values: [
           {value: 'values', access: 'read'},
           {value: 'prefixes', access: 'write', shape: {like: 'values'}}
@@ -58,7 +58,7 @@ test('named command ports compose CPU inputs, GPU primitives, and CPU consumers 
     new GPUCPUOperation({
       id: 'consume',
       inputs: {values: 'prefixes'},
-      outputs: {result: gpuGraph.vector('uint32')},
+      outputs: {result: {type: 'vector', format: 'uint32'}},
       execute: ({inputs}) => {
         const values = inputs.values;
         if (typeof values === 'number') throw new Error('Expected vector');

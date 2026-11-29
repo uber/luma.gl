@@ -180,7 +180,6 @@ export type {
 } from './gpu-core/gpu-operation-contract';
 export type {GPUOperation} from './gpu-core/gpu-operation';
 
-export {gpuGraph} from './gpu-core/gpu-graph-value';
 export type {
   GPUGraphScalarDescriptor,
   GPUGraphVectorDescriptor,

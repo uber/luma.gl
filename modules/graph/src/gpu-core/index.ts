@@ -694,7 +694,6 @@ export type {
   GPUOperationVectorShape
 } from './gpu-operation-contract';
 
-export {gpuGraph} from './gpu-graph-value';
 export type {
   GPUGraphScalarDescriptor,
   GPUGraphVectorDescriptor,

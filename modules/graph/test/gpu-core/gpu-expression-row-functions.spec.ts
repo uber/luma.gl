@@ -57,10 +57,10 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
     const device = await getDevice();
     if (!device) return skip();
     const graph = makeGraph();
-    graph.vector('positions', 'float32x3');
-    graph.vector('ids', 'uint32x3');
-    graph.scalar('fallback', 'uint32');
-    graph.vector('mask', 'uint32');
+    graph.compiler.vector('positions', 'float32x3');
+    graph.compiler.vector('ids', 'uint32x3');
+    graph.compiler.scalar('fallback', 'uint32');
+    graph.compiler.vector('mask', 'uint32');
     graph.add(new GPUExpressionOperation({output: 'mask', expression: 'equalAll(ids, ids.zyx)'}));
     const cases: {
       name: string;
@@ -143,7 +143,7 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
       }
     ];
     for (const entry of cases) {
-      graph.vector(entry.name, entry.format);
+      graph.compiler.vector(entry.name, entry.format);
       graph.add(new GPUExpressionOperation({output: entry.name, expression: entry.expression}));
     }
     const compiled = graph.compile<Record<string, GPUVector>>(device, {
@@ -216,11 +216,11 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
     const device = await getDevice();
     if (!device) return skip();
     const graph = makeGraph();
-    graph.scalar('value', 'float32');
-    graph.scalar('id', 'sint32');
-    graph.scalar('magnitude', 'float32');
-    graph.scalar('match', 'uint32');
-    graph.scalar('chosen', 'sint32');
+    graph.compiler.scalar('value', 'float32');
+    graph.compiler.scalar('id', 'sint32');
+    graph.compiler.scalar('magnitude', 'float32');
+    graph.compiler.scalar('match', 'uint32');
+    graph.compiler.scalar('chosen', 'sint32');
     graph.add(new GPUExpressionOperation({output: 'magnitude', expression: 'length(value)'}));
     graph.add(new GPUExpressionOperation({output: 'match', expression: 'equalAll(id, id)'}));
     graph.add(

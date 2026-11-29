@@ -8,14 +8,14 @@ operations on WebGPU; its evaluator API is unchanged.
 ## Declare and copy a texture
 
 ```typescript
-import {GPUGraph, GPUCopyOperation, gpuGraph} from '@luma.gl/graph';
+import {GPUGraph, GPUCopyOperation} from '@luma.gl/graph';
 
 const graph = new GPUGraph();
 // Alternatively: new GPUSimpleGraph(), imported from @luma.gl/graph/gpu-simple-graph.
 graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
 graph.add(new GPUCopyOperation({input: 'image', output: 'result'}));
 
-const compiled = graph.compile(device, {outputs: {result: gpuGraph.texture({format: 'rgba8unorm'})}});
+const compiled = graph.compile(device, {outputs: {result: {type: 'texture', format: 'rgba8unorm'}}});
 const {result} = await compiled.run({inputs: {image: sourceTexture}});
 // result has the input's dimensions and mip/layer topology, with independent storage.
 // Use it for later GPU work, then destroy it.
@@ -66,12 +66,13 @@ const operation = {
       {value: 'filtered', access: 'write', textureUsage: 'render-attachment'}
     ],
     outputs: {
-      filtered: gpuGraph.texture({
+      filtered: {
+        type: 'texture',
         format: 'rgba16float',
         extent: {like: 'image', scale: [0.5, 0.5]},
         mipLevels: 1,
         samples: 1
-      })
+      }
     }
   }
 } satisfies GPUOperation;
@@ -99,7 +100,7 @@ Supply a `TextureView` to bind a selected mip/layer range. Sizes are relative to
 base mip, and the graph preserves that selection when lowering and encoding:
 
 ```typescript
-const compiled = graph.compile(device, {outputs: {result: gpuGraph.texture({format: 'rgba8unorm'})}});
+const compiled = graph.compile(device, {outputs: {result: {type: 'texture', format: 'rgba8unorm'}}});
 const image = sourceTexture.createView({
   dimension: '2d', baseMipLevel: 1, mipLevelCount: 1,
   baseArrayLayer: 2, arrayLayerCount: 1
@@ -164,6 +165,6 @@ submission, and failure cleanup, returning selected outputs only on success.
   allocations in this reusable path. Each pass still executes, including repeated effects.
   See [composing effects](/docs/api-guide/shaders/declarative-effects) for the engine adapter.
 
-The existing low-level `graph.texture()` and `GPUGraphCompiler` APIs remain available for concrete
+The existing low-level `graph.compiler.texture()` and `GPUGraphCompiler` APIs remain available for concrete
 resource descriptors. Their resource and view rules are described in
 [buffers and textures](../experimental/gpu-core/resources.md).

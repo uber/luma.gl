@@ -5,7 +5,7 @@
 import {expect, test} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, GPUExpressionOperation, gpuGraph} from '@luma.gl/graph';
+import {GPUGraph, GPUExpressionOperation} from '@luma.gl/graph';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 
 function makeInput(device: Device, chunks: number[][]): GPUVector<'float32'> {
@@ -48,7 +48,7 @@ for (const keepIntermediate of [false, true]) {
     const device = await getWebGPUTestDevice();
     if (!device) return skip();
     const graph = new GPUGraph();
-    graph.addInput('input', gpuGraph.vector('float32'));
+    graph.addInput('input', {type: 'vector', format: 'float32'});
     graph.add([
       new GPUExpressionOperation({output: 'first', expression: 'vec2(input, input + 1)'}),
       new GPUExpressionOperation({output: 'second', expression: 'first.x + first.y'}),

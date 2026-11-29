@@ -6,12 +6,7 @@ import {expect, test, vi} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
-import {
-  GPUGraph,
-  GPUExpressionOperation,
-  gpuGraph,
-  type GPUOperationLowering
-} from '@luma.gl/graph';
+import {GPUGraph, GPUExpressionOperation, type GPUOperationLowering} from '@luma.gl/graph';
 import {GPULoopOperation} from '@luma.gl/graph/gpu-core';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
@@ -109,7 +104,7 @@ for (const [backend, getDevice] of [
       const device = await getDevice();
       if (!device) return skip();
       const graph = kind === 'simple' ? new GPUSimpleGraph() : new GPUGraph();
-      graph.addInput('scale', gpuGraph.scalar('float32'));
+      graph.addInput('scale', {type: 'scalar', format: 'float32'});
       graph.add([
         new GPUExpressionOperation({output: 'computed', expression: 'scale * 2'}),
         new GPUExpressionOperation({output: 'row', expression: 'vec3(scale, computed, 1)'})
@@ -132,8 +127,8 @@ for (const [backend, getDevice] of [
       const device = await getDevice();
       if (!device) return skip();
       const graph = kind === 'simple' ? new GPUSimpleGraph() : new GPUGraph();
-      graph.addInput('input', gpuGraph.vector('float32'));
-      graph.addInput('factor', gpuGraph.scalar('float32'));
+      graph.addInput('input', {type: 'vector', format: 'float32'});
+      graph.addInput('factor', {type: 'scalar', format: 'float32'});
       graph.add([
         new GPUExpressionOperation({output: 'scratch', expression: 'input * factor'}),
         new GPUExpressionOperation({output: 'result', expression: 'scratch + 1'})
@@ -181,8 +176,8 @@ test('borrowed state persists across runs while operation-owned scratch is priva
   const device = await getWebGPUTestDevice();
   if (!device) return skip();
   const graph = new GPUGraph();
-  graph.addState('positions', gpuGraph.vector('float32'));
-  graph.addInput('factor', gpuGraph.scalar('float32'));
+  graph.addState('positions', {type: 'vector', format: 'float32'});
+  graph.addInput('factor', {type: 'scalar', format: 'float32'});
   graph.add(
     new GPUExpressionOperation({output: 'nextPositions', expression: 'positions * factor'})
   );

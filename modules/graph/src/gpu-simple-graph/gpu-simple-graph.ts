@@ -142,22 +142,25 @@ export class GPUSimpleGraph<Parameters = void> {
       : this.declarations.addInput(id, descriptor);
   }
 
-  scalar<T extends GPUGraphScalarFormat>(id: string, format: T) {
-    assert(!this.compiled);
-    return this.declarations.scalar(id, format);
-  }
+  /** Named scalar and vector declarations for explicit compiler authoring. */
+  readonly compiler = {
+    scalar: <T extends GPUGraphScalarFormat>(id: string, format: T) => {
+      assert(!this.compiled);
+      return this.declarations.compiler.scalar(id, format);
+    },
 
-  vector<T extends GPUGraphVectorFormat>(
-    id: string,
-    format: T,
-    lengthOrProps?:
-      | number
-      | {length?: number; external?: boolean; chunkLengths?: readonly number[]},
-    props: {external?: boolean; chunkLengths?: readonly number[]} = {}
-  ) {
-    assert(!this.compiled);
-    return this.declarations.vector(id, format, lengthOrProps, props);
-  }
+    vector: <T extends GPUGraphVectorFormat>(
+      id: string,
+      format: T,
+      lengthOrProps?:
+        | number
+        | {length?: number; external?: boolean; chunkLengths?: readonly number[]},
+      props: {external?: boolean; chunkLengths?: readonly number[]} = {}
+    ) => {
+      assert(!this.compiled);
+      return this.declarations.compiler.vector(id, format, lengthOrProps, props);
+    }
+  };
 
   /** Accepts evaluator operations, semantic composites, and recursively nested arrays. */
   add<Operation extends GPUOperationLike>(

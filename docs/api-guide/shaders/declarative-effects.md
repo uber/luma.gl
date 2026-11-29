@@ -764,18 +764,19 @@ give the effect operation named shader bindings and an output, and install the
 engine lowering in the graph compiler.
 
 ```ts
-import {GPUGraph, gpuGraph} from '@luma.gl/graph';
+import {GPUGraph} from '@luma.gl/graph';
 import {GPUEffectOperation, effectOperationLowering, sepiaEffect} from '@luma.gl/engine/effects';
 
 const graph = new GPUGraph();
-graph.addInput('sceneColor', gpuGraph.texture({format: 'rgba8unorm'}));
+graph.addInput('sceneColor', {type: 'texture', format: 'rgba8unorm'});
 graph.add(new GPUEffectOperation({
   input: 'sceneColor',
   output: 'filteredColor',
-  outputDescriptor: gpuGraph.texture({
+  outputDescriptor: {
+    type: 'texture',
     format: 'rgba8unorm',
     extent: {like: 'sceneColor'}
-  }),
+  },
   effects: [sepiaEffect],
   uniforms: {sepia: {amount: 0.6}}
 }));

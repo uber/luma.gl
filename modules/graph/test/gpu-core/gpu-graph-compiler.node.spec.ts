@@ -17,9 +17,9 @@ describe('GPUGraphCompiler command lowering', () => {
   test('lowers nested runtime predicates without conditioning compiler support nodes', () => {
     const device = createWebGPUDevice('nested-predicate-program-device');
     const program = new GPUGraph({id: 'nested-predicate-program'});
-    const outerPredicate = program.scalar('outer-predicate', 'uint32');
-    const innerPredicate = program.scalar('inner-predicate', 'uint32');
-    const output = program.scalar('output', 'float32');
+    const outerPredicate = program.compiler.scalar('outer-predicate', 'uint32');
+    const innerPredicate = program.compiler.scalar('inner-predicate', 'uint32');
+    const output = program.compiler.scalar('output', 'float32');
 
     program.add([
       new GPUGraphScalarLiteral({output: outerPredicate, value: 1}),
@@ -46,7 +46,7 @@ describe('GPUGraphCompiler command lowering', () => {
   test('gives repeated unrolled command nodes unique identifiers', () => {
     const device = createWebGPUDevice('unrolled-program-device');
     const program = new GPUGraph({id: 'unrolled-program'});
-    const output = program.scalar('output', 'float32');
+    const output = program.compiler.scalar('output', 'float32');
     program.add(
       new GPULoopOperation({
         id: 'bounded-loop',
@@ -70,10 +70,10 @@ describe('GPUGraphCompiler command lowering', () => {
   test('emits no dispatch declaration for an empty vector operation', () => {
     const device = createWebGPUDevice('empty-vector-program-device');
     const program = new GPUGraph({id: 'empty-vector-program'});
-    const input = program.vector('input', 'float32', 0);
-    const addend = program.vector('addend', 'float32', 0);
-    const output = program.vector('output', 'float32', 0);
-    const scale = program.scalar('scale', 'float32');
+    const input = program.compiler.vector('input', 'float32', 0);
+    const addend = program.compiler.vector('addend', 'float32', 0);
+    const output = program.compiler.vector('output', 'float32', 0);
+    const scale = program.compiler.scalar('scale', 'float32');
     program.add(new GPUGraphVectorMADD({input, scale, addend, output}));
 
     try {

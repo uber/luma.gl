@@ -57,7 +57,7 @@ test('program binding preserves zero-copy chunks, empty batches, shared buffers 
   const structural: GPUVectorLike<'float32'> = {format: 'float32', length: 5, data};
   for (const binding of [data, source, structural]) {
     const program = new GPUGraph();
-    program.vector('input', 'float32', 5, {external: true, chunkLengths: [2, 0, 3]});
+    program.compiler.vector('input', 'float32', 5, {external: true, chunkLengths: [2, 0, 3]});
     const compilation = new GPUGraphCompiler(device).compile(program, {
       vectors: {input: binding}
     });
@@ -89,18 +89,18 @@ test('program binding preserves zero-copy chunks, empty batches, shared buffers 
 test('program transients retain explicit partition lengths and binding shape is checked', () => {
   const device = makeDevice();
   const program = new GPUGraph();
-  program.vector('scratch', 'float32', 5, {chunkLengths: [2, 0, 3]});
+  program.compiler.vector('scratch', 'float32', 5, {chunkLengths: [2, 0, 3]});
   expect(
     new GPUGraphCompiler(device)
       .compile(program)
       .vectors.get('scratch')!
       .data.map(chunk => chunk.length)
   ).toEqual([2, 0, 3]);
-  expect(() => program.vector('invalid', 'float32', 5, {chunkLengths: [2, 2]})).toThrow(
+  expect(() => program.compiler.vector('invalid', 'float32', 5, {chunkLengths: [2, 2]})).toThrow(
     /chunk lengths/
   );
   const external = new GPUGraph();
-  external.vector('input', 'float32', 5, {external: true, chunkLengths: [2, 3]});
+  external.compiler.vector('input', 'float32', 5, {external: true, chunkLengths: [2, 3]});
   expect(() =>
     new GPUGraphCompiler(device).compile(external, {vectors: {input: makeChunk(device, 4)}})
   ).toThrow(/length/);
@@ -121,12 +121,12 @@ test('program transients retain explicit partition lengths and binding shape is 
 test('MADD and dot product lower differing chunk boundaries, including GPU predicates', () => {
   const device = makeDevice();
   const program = new GPUGraph();
-  const input = program.vector('input', 'float32', 5, {external: true});
-  const addend = program.vector('addend', 'float32', 5, {external: true});
-  const output = program.vector('output', 'float32', 5, {chunkLengths: [3, 2]});
-  const scale = program.scalar('scale', 'float32');
-  const total = program.scalar('total', 'float32');
-  const active = program.scalar('active', 'uint32');
+  const input = program.compiler.vector('input', 'float32', 5, {external: true});
+  const addend = program.compiler.vector('addend', 'float32', 5, {external: true});
+  const output = program.compiler.vector('output', 'float32', 5, {chunkLengths: [3, 2]});
+  const scale = program.compiler.scalar('scale', 'float32');
+  const total = program.compiler.scalar('total', 'float32');
+  const active = program.compiler.scalar('active', 'uint32');
   program.add([
     new GPUGraphScalarLiteral({output: active, value: 1}),
     new GPUGraphScalarLiteral({output: scale, value: 2}),
@@ -154,8 +154,8 @@ test('MADD and dot product lower differing chunk boundaries, including GPU predi
 test('an empty chunk array remains an empty logical vector and dot writes zero', () => {
   const device = makeDevice();
   const program = new GPUGraph();
-  const input = program.vector('empty', 'float32', 0, {external: true});
-  const output = program.scalar('total', 'float32');
+  const input = program.compiler.vector('empty', 'float32', 0, {external: true});
+  const output = program.compiler.scalar('total', 'float32');
   program.add(new GPUGraphDotProduct({left: input, right: input, output}));
   const compilation = new GPUGraphCompiler(device).compile(program, {vectors: {empty: []}});
   expect(compilation.vectors.get('empty')!.data).toHaveLength(0);
@@ -169,7 +169,7 @@ test('implicit transient topology respects storage binding capacity', () => {
     value: {...device.limits, maxStorageBufferBindingSize: 16}
   });
   const program = new GPUGraph();
-  program.vector('large', 'float32', 11);
+  program.compiler.vector('large', 'float32', 11);
   const compilation = new GPUGraphCompiler(device).compile(program);
   expect(
     compilation.vectors.get('large')!.chunks.map(chunk => [chunk.offset, chunk.length])

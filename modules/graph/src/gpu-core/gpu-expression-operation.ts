@@ -4,7 +4,7 @@
 
 import {parse, type Expression} from '@math.gl/sql/expressions';
 import {getGPUVectorFormatInfo} from '@luma.gl/graph/gpu-data';
-import {gpuGraph, type GPUGraphVectorFormat} from './gpu-graph-value';
+import {valueDescriptors, type GPUGraphVectorFormat} from './gpu-graph-value';
 import type {GPUOperationContract} from './gpu-operation-contract';
 import type {GPUOperation} from './gpu-operation';
 
@@ -43,8 +43,8 @@ export class GPUExpressionOperation implements GPUOperation {
         return {
           [this.output]:
             vector || !isGPUExpressionFormat(format)
-              ? gpuGraph.vector(format, vector ? {} : {length: 1})
-              : gpuGraph.scalar(format)
+              ? valueDescriptors.vector(format, vector ? {} : {length: 1})
+              : valueDescriptors.scalar(format)
         };
       },
       values: [

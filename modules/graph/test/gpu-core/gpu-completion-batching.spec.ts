@@ -430,13 +430,13 @@ for (const enabled of [0, 1]) {
       id: 'matrix',
       rows: 2,
       columns: 3,
-      rowOffsets: program.vector('rowOffsets', 'uint32', 3, {external: true}),
-      columnIndices: program.vector('columnIndices', 'uint32', 3, {external: true}),
-      values: program.vector('values', 'float32', 3, {external: true})
+      rowOffsets: program.compiler.vector('rowOffsets', 'uint32', 3, {external: true}),
+      columnIndices: program.compiler.vector('columnIndices', 'uint32', 3, {external: true}),
+      values: program.compiler.vector('values', 'float32', 3, {external: true})
     });
-    const input = program.vector('vector', 'float32', 3, {external: true});
-    const result = program.vector('output', 'float32', 2, {external: true});
-    const active = program.scalar('active', 'uint32');
+    const input = program.compiler.vector('vector', 'float32', 3, {external: true});
+    const result = program.compiler.vector('output', 'float32', 2, {external: true});
+    const active = program.compiler.scalar('active', 'uint32');
     program.add([
       new GPUGraphScalarLiteral({output: active, value: enabled}),
       new GPUConditionalOperation({

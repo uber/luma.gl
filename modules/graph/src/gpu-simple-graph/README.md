@@ -36,9 +36,9 @@ import {
 } from '@luma.gl/graph/gpu-core';
 
 const program = new GPUGraph();
-const input = program.vector('input', 'float32', inputVector.length, {external: true});
-const output = program.vector('output', 'float32', inputVector.length);
-const scale = program.scalar('scale', 'float32');
+const input = program.compiler.vector('input', 'float32', inputVector.length, {external: true});
+const output = program.compiler.vector('output', 'float32', inputVector.length);
+const scale = program.compiler.scalar('scale', 'float32');
 program.add([
   new GPUGraphScalarLiteral({output: scale, value: 2}),
   new GPUGraphVectorMADD({input, scale, addend: input, output})

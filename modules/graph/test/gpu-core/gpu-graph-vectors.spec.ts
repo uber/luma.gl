@@ -37,12 +37,12 @@ for (const enabled of [0, 1]) {
     });
     buffers.push(totalBuffer);
     const program = new GPUGraph();
-    const input = program.vector('input', 'float32', 5, {external: true});
-    const addend = program.vector('addend', 'float32', 5, {external: true});
-    const output = program.vector('output', 'float32', 5, {external: true});
-    const scale = program.scalar('scale', 'float32');
-    const total = program.scalar('total', 'float32');
-    const active = program.scalar('active', 'uint32');
+    const input = program.compiler.vector('input', 'float32', 5, {external: true});
+    const addend = program.compiler.vector('addend', 'float32', 5, {external: true});
+    const output = program.compiler.vector('output', 'float32', 5, {external: true});
+    const scale = program.compiler.scalar('scale', 'float32');
+    const total = program.compiler.scalar('total', 'float32');
+    const active = program.compiler.scalar('active', 'uint32');
     program.add([
       new GPUGraphScalarLiteral({output: active, value: enabled}),
       new GPUGraphScalarLiteral({output: total, value: 37}),
@@ -120,11 +120,13 @@ for (const outputAlias of ['input', 'addend', 'both'] as const) {
       const inputData = chunks(chunked ? [[1, 2], [], [3, 4, 5]] : [[1, 2, 3, 4, 5]]);
       const addendData = chunks(chunked ? [[10], [20, 30, 40, 50]] : [[10, 20, 30, 40, 50]]);
       const program = new GPUGraph();
-      const input = program.vector('input', 'float32', 5, {external: true});
+      const input = program.compiler.vector('input', 'float32', 5, {external: true});
       const addend =
-        outputAlias === 'both' ? input : program.vector('addend', 'float32', 5, {external: true});
+        outputAlias === 'both'
+          ? input
+          : program.compiler.vector('addend', 'float32', 5, {external: true});
       const output = outputAlias === 'addend' ? addend : input;
-      const scale = program.scalar('scale', 'float32');
+      const scale = program.compiler.scalar('scale', 'float32');
       program.add([
         new GPUGraphScalarLiteral({output: scale, value: 2}),
         new GPUGraphVectorMADD({input, addend, output, scale})

@@ -7,7 +7,6 @@ import {Buffer} from '@luma.gl/core';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {
   GPUGraph,
-  gpuGraph,
   GPUUploadOperation,
   GPUCopyOperation,
   GPUCompactionOperation,
@@ -103,7 +102,7 @@ for (const backend of ['webgpu', 'webgpu-simple', 'webgl-simple']) {
     const input = makeVector([99, 7, 8, 99]);
     const target = makeVector([88, 0, 0, 88]);
     const graph = backend === 'webgpu' ? new GPUGraph() : new GPUSimpleGraph();
-    graph.addInput('input', gpuGraph.vector('uint32'));
+    graph.addInput('input', {type: 'vector', format: 'uint32'});
     graph.add(new GPUCopyOperation({input: 'input', output: 'result'}));
     const compiled = graph.compile(device);
     try {
@@ -138,7 +137,7 @@ for (const backend of ['webgpu', 'webgpu-simple', 'webgl-simple']) {
       : getWebGPUTestDevice());
     if (!device) return skip();
     const graph = backend === 'webgpu' ? new GPUGraph() : new GPUSimpleGraph();
-    graph.vector('value', 'uint32', 1);
+    graph.compiler.vector('value', 'uint32', 1);
     graph.add([
       new GPUUploadOperation({output: 'value', format: 'uint32', data: new Uint32Array([1])}),
       new GPUCopyOperation({input: 'value', output: 'snapshot'}),
@@ -240,10 +239,10 @@ test('direct compiler transfers preserve bound chunks and legacy transient usage
   const input = makeVector();
   const output = makeVector();
   const graph = new GPUGraph();
-  graph.vector('input', 'uint32', 3, {external: true});
-  graph.vector('output', 'uint32', 3, {external: true});
-  graph.vector('scratch', 'uint32', 3);
-  graph.vector('intermediate', 'uint32', 3);
+  graph.compiler.vector('input', 'uint32', 3, {external: true});
+  graph.compiler.vector('output', 'uint32', 3, {external: true});
+  graph.compiler.vector('scratch', 'uint32', 3);
+  graph.compiler.vector('intermediate', 'uint32', 3);
   graph.add([
     new GPUUploadOperation({
       output: 'scratch',
@@ -304,9 +303,9 @@ for (const control of ['conditional', 'loop'])
         });
         const graph = new GPUGraph();
         for (const name of ['input', 'flags', 'output'])
-          graph.vector(name, 'uint32', length, {external: true});
-        const count = graph.scalar('count', 'uint32');
-        const active = graph.scalar('active', 'uint32');
+          graph.compiler.vector(name, 'uint32', length, {external: true});
+        const count = graph.compiler.scalar('count', 'uint32');
+        const active = graph.compiler.scalar('active', 'uint32');
         const body = new GPUCompactionOperation({
           input: 'input',
           flags: 'flags',

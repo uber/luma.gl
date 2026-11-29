@@ -211,7 +211,7 @@ export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = GPUGraphOutputs>
       for (const kernel of this.shaderPasses.values())
         kernel.validateTextures(invocation.textures!.values);
       const resolved = new GPUGraph();
-      for (const scalar of this.program.scalars) resolved.scalar(scalar.id, scalar.format);
+      for (const scalar of this.program.scalars) resolved.compiler.scalar(scalar.id, scalar.format);
       const vectors: Record<string, GPUVector> = Object.create(null);
       const scalars: Record<string, number> = Object.create(null);
       for (const [name, value] of invocation.values) {
@@ -239,7 +239,7 @@ export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = GPUGraphOutputs>
         }
         if (!binding && vector.length === undefined)
           throw new Error(`Missing length or execution binding for ${vector.id}`);
-        resolved.vector(vector.id, vector.format, binding?.length ?? vector.length, {
+        resolved.compiler.vector(vector.id, vector.format, binding?.length ?? vector.length, {
           external: Boolean(binding),
           chunkLengths: binding?.data.map(chunk => chunk.length) ?? vector.chunkLengths
         });
@@ -248,7 +248,7 @@ export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = GPUGraphOutputs>
       for (const texture of this.program.textures) {
         const binding = invocation.textures!.values.get(texture.id)!;
         const info = getTextureBindingInfo(binding);
-        resolved.texture(texture.id, {
+        resolved.compiler.texture(texture.id, {
           format: info.format,
           dimension: info.dimension,
           width: info.width,

@@ -355,10 +355,10 @@ consume them:
 import {GPUGraphVectorMADD} from '@luma.gl/graph/gpu-core';
 
 const graph = new GPUGraph();
-const input = graph.vector('input', 'float32');
-const transformed = graph.vector('transformed', 'float32');
-const output = graph.vector('output', 'float32');
-const scale = graph.scalar('scale', 'float32');
+const input = graph.compiler.vector('input', 'float32');
+const transformed = graph.compiler.vector('transformed', 'float32');
+const output = graph.compiler.vector('output', 'float32');
+const scale = graph.compiler.scalar('scale', 'float32');
 graph.add(new GPUExpressionOperation({output: 'transformed', expression: 'input * scale'}));
 graph.add(new GPUGraphVectorMADD({input: transformed, scale, addend: input, output}));
 const compiled = graph.compile(device, {outputs: {output: {type: 'vector', format: 'float32'}}});

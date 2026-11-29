@@ -10,7 +10,6 @@ import {
   GPUCopyOperation,
   GPUUploadOperation,
   GPUExpressionOperation,
-  gpuGraph,
   type GPUOperationLowering
 } from '@luma.gl/graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
@@ -44,7 +43,7 @@ for (const simple of [false, true]) {
       const device = await getWebGPUTestDevice();
       if (!device) return skip();
       const graph = simple ? new GPUSimpleGraph() : new GPUGraph();
-      graph.addInput('source', gpuGraph.texture({format: 'rgba8unorm'}));
+      graph.addInput('source', {type: 'texture', format: 'rgba8unorm'});
       let inputName = 'source';
       for (const output of ['first', 'second', 'third', 'result']) {
         graph.add(new GPUCopyOperation({input: inputName, output}));
@@ -86,7 +85,7 @@ for (const simple of [false, true]) {
     const device = await getWebGPUTestDevice();
     if (!device) return skip();
     const graph = simple ? new GPUSimpleGraph() : new GPUGraph();
-    graph.addInput('image', gpuGraph.texture({format: 'rgba8unorm'}));
+    graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
     graph.add([
       new GPUCopyOperation({input: 'image', output: 'temporary'}),
       new GPUUploadOperation({
@@ -99,8 +98,8 @@ for (const simple of [false, true]) {
     ]);
     const compiled = graph.compile(device, {
       outputs: {
-        result: gpuGraph.texture({format: 'rgba8unorm'}),
-        scaled: gpuGraph.vector('float32')
+        result: {type: 'texture', format: 'rgba8unorm'},
+        scaled: {type: 'vector', format: 'float32'}
       }
     });
     try {
@@ -135,7 +134,7 @@ for (const simple of [false, true]) {
     const device = await getWebGPUTestDevice();
     if (!device) return skip();
     const graph = simple ? new GPUSimpleGraph() : new GPUGraph();
-    graph.addInput('image', gpuGraph.texture({format: 'rgba8unorm'}));
+    graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
     graph.add(new GPUCopyOperation({input: 'image', output: 'result'}));
     const compiled = graph.compile<{result: TextureView}>(device);
     const input = device.createTexture({
@@ -214,7 +213,7 @@ test('custom render lowering produces scaled textures with inferred attachment u
   const device = await getWebGPUTestDevice();
   if (!device) return skip();
   const graph = new GPUGraph();
-  graph.addInput('image', gpuGraph.texture({format: 'rgba8unorm'}));
+  graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
   graph.add({
     id: 'clear',
     type: 'test-clear',
@@ -224,7 +223,11 @@ test('custom render lowering produces scaled textures with inferred attachment u
         {value: 'result', access: 'write', textureUsage: 'render-attachment'}
       ],
       outputs: {
-        result: gpuGraph.texture({format: 'rgba8unorm', extent: {like: 'image', scale: [0.5, 0.5]}})
+        result: {
+          type: 'texture',
+          format: 'rgba8unorm',
+          extent: {like: 'image', scale: [0.5, 0.5]}
+        }
       }
     }
   });
@@ -265,7 +268,7 @@ for (const simple of [false, true]) {
     const device = await getWebGPUTestDevice();
     if (!device) return skip();
     const graph = simple ? new GPUSimpleGraph() : new GPUGraph();
-    graph.addInput('image', gpuGraph.texture({format: 'rgba8unorm', dimension: 'cube'}));
+    graph.addInput('image', {type: 'texture', format: 'rgba8unorm', dimension: 'cube'});
     graph.add(new GPUCopyOperation({input: 'image', output: 'result'}));
     const compiled = graph.compile<{result: Texture}>(device);
     const input = device.createTexture({
@@ -324,7 +327,7 @@ for (const dimension of ['2d-array', '3d'] as const) {
     const device = await getWebGPUTestDevice();
     if (!device) return skip();
     const graph = new GPUGraph();
-    graph.addInput('image', gpuGraph.texture({format: 'rgba8unorm', dimension}));
+    graph.addInput('image', {type: 'texture', format: 'rgba8unorm', dimension});
     graph.add(new GPUCopyOperation({input: 'image', output: 'result'}));
     const compiled = graph.compile<{result: Texture}>(device);
     const input = device.createTexture({

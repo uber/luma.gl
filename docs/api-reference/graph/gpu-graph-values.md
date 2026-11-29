@@ -38,12 +38,10 @@ component widths, and scalar/vector kinds from their inputs. Result declarations
 on a compilation snapshot; compilation does not add declarations to the authored graph.
 
 Use an inline descriptor for a single declaration. When several inputs or operations
-share a format, `gpuGraph` provides optional factories that preserve its literal type:
+share a format, name the descriptor and use `as const` to retain its literal type:
 
 ```typescript
-import {gpuGraph} from '@luma.gl/graph';
-
-const point = gpuGraph.vector('float32x3');
+const point = {type: 'vector', format: 'float32x3'} as const;
 graph.addInput('start', point);
 graph.addInput('end', point);
 ```
@@ -52,7 +50,7 @@ The descriptor contains format metadata. Each `addInput` gives that format a nam
 graph, and each run supplies the two vectors independently. For images, see
 [texture values and execution bindings](./gpu-graph-textures.md).
 
-The similarly named instance methods such as `graph.vector(name, format, ...)` belong to
+Compiler declarations such as `graph.compiler.vector(name, format, ...)` belong to
 [explicit compiler authoring](/docs/api-reference/experimental/gpu-core/gpu-graph#explicit-compiler-declarations). A vector's length and exact chunk boundaries normally
 come from execution bindings, so the same compiled graph can run on differently sized batches.
 Optional `{length, chunkLengths}` constraints are checked rather than used to repack inputs.
@@ -226,9 +224,8 @@ once during compilation. The operation's lowering uses the resolved names throug
 
 Add producers before consumers. Produced results have a single writer. A missing producer,
 multiple writers, writes to inputs, and result names conflicting with inputs or state fail
-at compilation. Existing explicit `.scalar()`/`.vector()` declarations and flat execution
-bindings remain supported for existing graph consumers; the role-based interface uses grouped
-bindings. Evaluator APIs are unchanged.
+at compilation. Explicit compiler declarations such as `graph.compiler.vector()` accept flat
+execution bindings. Application declarations use grouped `inputs` and `state` bindings.
 
 ## Mutable state
 
@@ -252,7 +249,7 @@ across runs; rebinding a different initialized vector starts from that vector's 
 The compiled graph does not retain or destroy these plain state bindings. A selected state output is the same borrowed vector, not transferred ownership.
 
 State currently requires vector storage. Represent a single mutable GPU element as a vector
-with `{length: 1}`; `gpuGraph.scalar()` remains a host numeric input or an operation-produced
+with `{length: 1}`; a scalar remains a host numeric input or an operation-produced
 scalar result, not a persistent GPU scalar binding. Expressions cannot write directly to
 state. Use `GPUCopyOperation({input: 'nextPositions', target: 'positions'})` after producing
 an expression result.
@@ -308,7 +305,7 @@ preparation, transient allocation, and encoding behavior.
 ## CPUVector bindings and lazy transfers
 
 Reusable numeric GPUGraph and GPUSimpleGraph programs accept `CPUVector` inputs alongside
-GPUVector inputs. Declarations keep the same `gpuGraph.vector()` format and shape contract.
+GPUVector inputs. Declarations keep the same vector format and shape contract.
 Select the expected descriptor in `outputs` and set `outputLocations: {result: 'cpu'}` to
 infer a CPUVector of that format. Omitted numeric output locations return GPUVectors.
 

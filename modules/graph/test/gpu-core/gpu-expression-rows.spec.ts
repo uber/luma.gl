@@ -60,12 +60,12 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
       const device = await getDevice();
       if (!device) return;
       const graph = makeGraph();
-      graph.vector('input', `float32x${width}`);
-      graph.vector('weights', 'float32');
-      graph.scalar('scale', 'float32');
-      graph.vector('output', `float32x${width}`);
-      graph.vector('integers', `sint32x${width}`);
-      graph.vector('unsigned', `uint32x${width}`);
+      graph.compiler.vector('input', `float32x${width}`);
+      graph.compiler.vector('weights', 'float32');
+      graph.compiler.scalar('scale', 'float32');
+      graph.compiler.vector('output', `float32x${width}`);
+      graph.compiler.vector('integers', `sint32x${width}`);
+      graph.compiler.vector('unsigned', `uint32x${width}`);
       graph.add(
         new GPUExpressionOperation({
           output: 'output',
@@ -149,9 +149,9 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
     const device = await getDevice();
     if (!device) return;
     const graph = makeGraph();
-    graph.vector('input', 'uint32x3');
-    graph.vector('signed', 'sint32x3');
-    graph.vector('float', 'float32x3');
+    graph.compiler.vector('input', 'uint32x3');
+    graph.compiler.vector('signed', 'sint32x3');
+    graph.compiler.vector('float', 'float32x3');
     graph.add(new GPUExpressionOperation({output: 'signed', expression: 'sint32(input)'}));
     graph.add(new GPUExpressionOperation({output: 'float', expression: 'float32(input)'}));
     const compiled = graph.compile<Record<string, GPUVector>>(device);

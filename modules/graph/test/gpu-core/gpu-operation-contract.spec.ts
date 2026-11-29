@@ -90,8 +90,8 @@ test('fixed-count loop scalar producers execute before top-level consumers', asy
   const device = await getWebGPUTestDevice();
   if (!device) return skip();
   const graph = new GPUGraph();
-  const intermediate = graph.scalar('intermediate', 'float32');
-  const output = graph.scalar('output', 'float32');
+  const intermediate = graph.compiler.scalar('intermediate', 'float32');
+  const output = graph.compiler.scalar('output', 'float32');
   graph.add([
     new GPULoopOperation({
       maximumIterations: 1,
@@ -116,10 +116,10 @@ test('initialized execution vectors can be read before a later replacement', asy
   const device = await getWebGPUTestDevice();
   if (!device) return skip();
   const graph = new GPUGraph();
-  const state = graph.vector('state', 'float32');
-  const intermediate = graph.vector('intermediate', 'float32');
-  const addend = graph.vector('addend', 'float32');
-  const scale = graph.scalar('scale', 'float32');
+  const state = graph.compiler.vector('state', 'float32');
+  const intermediate = graph.compiler.vector('intermediate', 'float32');
+  const addend = graph.compiler.vector('addend', 'float32');
+  const scale = graph.compiler.scalar('scale', 'float32');
   graph.add([
     new GPUGraphVectorMADD({input: state, scale, addend, output: intermediate}),
     new GPUGraphVectorMADD({input: intermediate, scale, addend, output: state})
@@ -172,11 +172,11 @@ test('custom contracts allocate typed outputs and feed expressions alongside bui
   const device = await getWebGPUTestDevice();
   if (!device) return skip();
   const graph = new GPUGraph();
-  const input = graph.vector('input', 'uint32x2');
-  const copied = graph.vector('copied', 'uint32x2');
-  const scale = graph.scalar('scale', 'float32');
-  const computed = graph.scalar('computed', 'float32');
-  graph.vector('result', 'float32');
+  const input = graph.compiler.vector('input', 'uint32x2');
+  const copied = graph.compiler.vector('copied', 'uint32x2');
+  const scale = graph.compiler.scalar('scale', 'float32');
+  const computed = graph.compiler.scalar('computed', 'float32');
+  graph.compiler.vector('result', 'float32');
   graph.add([
     new CustomCopy(input, copied),
     new CustomScalar(scale, computed),
@@ -269,9 +269,9 @@ test('existing dot-product algorithm exposes a scalar result through its contrac
   const device = await getWebGPUTestDevice();
   if (!device) return skip();
   const graph = new GPUGraph();
-  const input = graph.vector('input', 'float32');
-  const sum = graph.scalar('sum', 'float32');
-  graph.scalar('result', 'float32');
+  const input = graph.compiler.vector('input', 'float32');
+  const sum = graph.compiler.scalar('sum', 'float32');
+  graph.compiler.scalar('result', 'float32');
   graph.add([
     new GPUGraphDotProduct({left: input, right: input, output: sum}),
     new GPUExpressionOperation({output: 'result', expression: 'sqrt(sum)'})

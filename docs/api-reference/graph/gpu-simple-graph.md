@@ -329,7 +329,7 @@ The same operation also runs in `GPUGraph` on WebGPU. SimpleGraph supports CPU e
 through `new GPUSimpleGraph().compile(device)`; evaluator recipes are not supported.
 
 ```typescript
-import {GPUCPUOperation, GPUExpressionOperation, gpuGraph} from '@luma.gl/graph';
+import {GPUCPUOperation, GPUExpressionOperation} from '@luma.gl/graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 const graph = new GPUSimpleGraph();
@@ -338,8 +338,8 @@ graph.add(new GPUCPUOperation({
   id: 'tessellate',
   inputs: {positions: 'positions'},
   outputs: {
-    meshPositions: gpuGraph.vector('float32x2'),
-    meshIndices: gpuGraph.vector('uint32')
+    meshPositions: {type: 'vector', format: 'float32x2'},
+    meshIndices: {type: 'vector', format: 'uint32'}
   },
   async execute({inputs}) {
     const positions = inputs.positions;
@@ -349,7 +349,7 @@ graph.add(new GPUCPUOperation({
   }
 }));
 graph.add(new GPUExpressionOperation({output: 'scaled', expression: 'meshPositions * 2'}));
-const compiled = graph.compile(device, {outputs: {scaled: gpuGraph.vector('float32x2'), meshIndices: gpuGraph.vector('uint32')}});
+const compiled = graph.compile(device, {outputs: {scaled: {type: 'vector', format: 'float32x2'}, meshIndices: {type: 'vector', format: 'uint32'}}});
 const results = await compiled.run({inputs: {positions: positionsVector}});
 ```
 

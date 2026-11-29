@@ -69,7 +69,7 @@ is the default result representation.
 
 ```typescript
 import {CPUData, CPUVector} from '@luma.gl/graph/gpu-data';
-import {GPUCPUOperation, gpuGraph} from '@luma.gl/graph';
+import {GPUCPUOperation} from '@luma.gl/graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 const source = new CPUVector({
@@ -83,7 +83,7 @@ const graph = new GPUSimpleGraph();
 graph.addInput('source', {type: 'vector', format: 'float32'});
 graph.add(new GPUCPUOperation({
   id: 'double', inputs: {values: 'source'},
-  outputs: {result: gpuGraph.vector('float32')},
+  outputs: {result: {type: 'vector', format: 'float32'}},
   execute({inputs}) {
     const values = inputs.values;
     if (typeof values === 'number') throw new Error('Expected vector');
@@ -93,7 +93,7 @@ graph.add(new GPUCPUOperation({
   }
 }));
 const compiled = graph.compile(device, {
-  outputs: {result: gpuGraph.vector('float32')}, outputLocations: {result: 'cpu'}
+  outputs: {result: {type: 'vector', format: 'float32'}}, outputLocations: {result: 'cpu'}
 });
 try {
   const {result} = await compiled.run({inputs: {source}});
