@@ -103,6 +103,14 @@ Borrowed inputs, mutable state, caller-owned targets, and selected outputs never
 
 ## Caller-owned encoding[​](#caller-owned-encoding "Direct link to Caller-owned encoding")
 
+Read `compiled.supportsCallerOwnedEncoding` to choose between `prepare()` and `run()`. This boolean describes the program and backend at compilation. An invocation that supplies a `CPUVector` input still requires asynchronous `run()`. JavaScript scalar inputs work with either path. Binding validation and resource lifetime rules apply to both.
+
+| Compiled program                  | Caller-owned encoding                                                    |
+| --------------------------------- | ------------------------------------------------------------------------ |
+| WebGPU `GPUGraph`                 | Supported when all stages and requested outputs are GPU-resident         |
+| Reusable `GPUSimpleGraph`         | Supported on WebGPU for texture-copy and fullscreen shader-pass programs |
+| Evaluator-backed `GPUSimpleGraph` | Use `run()`; evaluator scopes have their own submission API              |
+
 `compiled.prepare(bindings)` binds one invocation, resolves dimensions, and allocates its results and scratch. It does not encode commands or submit work. Each prepared execution can be encoded once into a caller-owned encoder:
 
 ```
@@ -149,7 +157,7 @@ Keep the compiled graph, borrowed bindings, outputs, and prepared execution aliv
 
 An execution cannot be encoded twice, including after a failed encoding attempt. To run again, prepare another execution. Cancellation before encoding uses the same `destroy()` method; allocated outputs still belong to the caller and must also be destroyed when unused.
 
-`await compiled.run(bindings)` is the convenience path over preparation, encoding, submission, and scratch cleanup. On failure it also releases allocated outputs that it could not return; borrowed resources survive. Its promise does not imply GPU completion. These caller-owned encoding APIs apply to WebGPU `GPUGraph`; SimpleGraph's evaluator and execution APIs are unchanged.
+`await compiled.run(bindings)` is the convenience path over preparation, encoding, submission, and scratch cleanup. On failure it also releases allocated outputs that it could not return; borrowed resources survive. Its promise does not imply GPU completion.
 
 ## Operation-defined results[​](#operation-defined-results "Direct link to Operation-defined results")
 
