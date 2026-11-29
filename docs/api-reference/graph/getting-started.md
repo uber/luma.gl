@@ -11,11 +11,11 @@ between the two implementations.
 ## 1. Describe the computation
 
 ```typescript
-import {GPUGraph, GPUExpressionOperation, gpuGraph} from '@luma.gl/graph';
+import {GPUGraph, GPUExpressionOperation} from '@luma.gl/graph';
 
 const graph = new GPUGraph();
-graph.addInput('values', gpuGraph.vector('float32'));
-graph.addInput('scale', gpuGraph.scalar('float32'));
+graph.addInput('values', {type: 'vector', format: 'float32'});
+graph.addInput('scale', {type: 'scalar', format: 'float32'});
 graph.add([
   new GPUExpressionOperation({output: 'scaled', expression: 'values * scale'}),
   new GPUExpressionOperation({output: 'result', expression: 'scaled + 1'})
@@ -27,10 +27,9 @@ values. There is no separate declaration or buffer allocation for either produce
 Add producers before consumers. The [expression reference](./gpu-expression-operation.md)
 explains functions, casts, typed rows, component access, and selection.
 
-`gpuGraph.vector('float32')` describes the stored row format, not its length. Length and chunk
-boundaries come from the `GPUVector` supplied for each execution. A `float32x3` vector has
-three components per row; it is not three separate graph values. `gpuGraph.scalar('float32')`
-accepts a JavaScript number at execution time.
+A vector descriptor specifies the stored row format. Its length and chunk boundaries come
+from the `GPUVector` supplied at execution. A `float32x3` vector stores three components
+per row. Supply the scalar `scale` as a JavaScript number.
 
 ## 2. Compile once, supply data per execution
 
@@ -39,7 +38,7 @@ containing three float32 rows: `[1, 2, 3]`. The [executable walkthrough](https:/
 includes the upload, readback, and cleanup on failure.
 
 ```typescript
-const compiled = graph.compile(device, {outputs: {result: gpuGraph.vector('float32')}});
+const compiled = graph.compile(device, {outputs: {result: {type: 'vector', format: 'float32'}}});
 const {result} = await compiled.run({inputs: {values, scale: 2}});
 try {
   const chunk = result.data[0];

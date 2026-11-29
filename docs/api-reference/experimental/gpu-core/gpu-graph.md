@@ -52,7 +52,7 @@ This separation is also compatible with native execution systems such as CUDA Gr
 
 ## External inputs and operation-defined results
 
-Use `addInput(name, gpuGraph.scalar(...))` or `addInput(name, gpuGraph.vector(...))` for
+Use `addInput(name, {type: 'vector', format: 'float32'})` or a scalar descriptor for
 external inputs, and `addState()` for mutable vector state. Operations declare
 their results through contracts; expressions infer theirs automatically. Applications select
 returned outputs at compilation and supply `{inputs, state, outputTargets}` at execution.
@@ -244,9 +244,9 @@ import {
 } from '@luma.gl/graph/gpu-graph';
 
 const graph = new GPUGraph();
-graph.addInput('keys', gpuGraph.vector('uint32'));
-graph.addInput('weights', gpuGraph.vector('float32'));
-graph.addInput('selection', gpuGraph.vector('uint32'));
+graph.addInput('keys', {type: 'vector', format: 'uint32'});
+graph.addInput('weights', {type: 'vector', format: 'float32'});
+graph.addInput('selection', {type: 'vector', format: 'uint32'});
 graph.add([
   new GPUGraphGroupAggregation({
     keys: 'keys', values: 'weights', mask: 'selection',

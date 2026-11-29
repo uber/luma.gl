@@ -13,18 +13,18 @@ private temporaries; callers do not need to declare every intermediate value.
 ## Declare the interface, add operations
 
 ```typescript
-import {GPUGraph, GPUExpressionOperation, gpuGraph} from '@luma.gl/graph';
+import {GPUGraph, GPUExpressionOperation} from '@luma.gl/graph';
 
 const graph = new GPUGraph();
-graph.addInput('positions', gpuGraph.vector('float32x3'));
-graph.addInput('scale', gpuGraph.scalar('float32'));
+graph.addInput('positions', {type: 'vector', format: 'float32x3'});
+graph.addInput('scale', {type: 'scalar', format: 'float32'});
 
 graph.add([
   new GPUExpressionOperation({output: 'scaled', expression: 'positions * scale'}),
   new GPUExpressionOperation({output: 'lengths', expression: 'length(scaled)'})
 ]);
 
-const compiled = graph.compile(device, {outputs: {lengths: gpuGraph.vector('float32')}});
+const compiled = graph.compile(device, {outputs: {lengths: {type: 'vector', format: 'float32'}}});
 const results = await compiled.run({
   inputs: {positions: positionsVector, scale: 2}
 });
@@ -37,12 +37,21 @@ There are no declarations for `scaled` or `lengths`. Expressions infer their num
 component widths, and scalar/vector kinds from their inputs. Result declarations are resolved
 on a compilation snapshot; compilation does not add declarations to the authored graph.
 
-`gpuGraph.scalar(format)` describes a numeric scalar supplied as a JavaScript number.
-`gpuGraph.vector(format, constraints?)` describes packed rows supplied as a `GPUVector`.
-`gpuGraph.texture({format, ...})` describes a texture supplied as a `Texture` or `TextureView`;
-see [texture values and execution bindings](./gpu-graph-textures.md).
-These descriptor factories are pure. You can reuse a descriptor for several named
-inputs. Calling `graph.addInput(name, descriptor)` associates it with a name on one graph.
+Use an inline descriptor for a single declaration. When several inputs or operations
+share a format, `gpuGraph` provides optional factories that preserve its literal type:
+
+```typescript
+import {gpuGraph} from '@luma.gl/graph';
+
+const point = gpuGraph.vector('float32x3');
+graph.addInput('start', point);
+graph.addInput('end', point);
+```
+
+The descriptor contains format metadata. Each `addInput` gives that format a name in the
+graph, and each run supplies the two vectors independently. For images, see
+[texture values and execution bindings](./gpu-graph-textures.md).
+
 The similarly named instance methods such as `graph.vector(name, format, ...)` belong to
 [explicit compiler authoring](/docs/api-reference/experimental/gpu-core/gpu-graph#explicit-compiler-declarations). A vector's length and exact chunk boundaries normally
 come from execution bindings, so the same compiled graph can run on differently sized batches.
@@ -60,7 +69,7 @@ To return CPU rows from asynchronous execution, request their location by name:
 
 ```typescript
 const compiled = graph.compile(device, {
-  outputs: {lengths: gpuGraph.vector('float32')},
+  outputs: {lengths: {type: 'vector', format: 'float32'}},
   outputLocations: {lengths: 'cpu'}
 });
 const {lengths} = await compiled.run({inputs: {positions: positionsVector, scale: 2}});
@@ -82,7 +91,7 @@ are present and `outputs` is omitted, terminal results (those not read by anothe
 are selected. Pass `outputs: []` for a state-only invocation.
 
 ```typescript
-const gpuResults = graph.compile(device, {outputs: {lengths: gpuGraph.vector('float32')}});
+const gpuResults = graph.compile(device, {outputs: {lengths: {type: 'vector', format: 'float32'}}});
 const results = await gpuResults.run({
   inputs: {positions: positionsVector, scale: 3},
   outputTargets: {lengths: destinationVector}
@@ -189,7 +198,7 @@ A custom operation can publish result declarations through its contract:
 
 ```typescript
 const copyContract: GPUOperationContract = {
-  outputs: {copied: gpuGraph.vector('uint32x2')},
+  outputs: {copied: {type: 'vector', format: 'uint32x2'}},
   values: [
     {value: 'input', access: 'read'},
     {value: 'copied', access: 'write', shape: {like: 'input'}}
@@ -224,7 +233,7 @@ bindings. Evaluator APIs are unchanged.
 ## Mutable state
 
 ```typescript
-const positions = graph.addState('positions', gpuGraph.vector('float32x3'));
+const positions = graph.addState('positions', {type: 'vector', format: 'float32x3'});
 ```
 
 An operation updating this value declares `read-write`, or separate read and write uses, in
