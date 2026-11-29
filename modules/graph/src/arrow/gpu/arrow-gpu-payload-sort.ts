@@ -282,9 +282,9 @@ export async function releaseArrowGPUPayloadPages(
   /** First failure, reported after attempting all remaining cleanups. */
   let failed: {reason: unknown} | undefined;
   for (const page of pages) {
-    live.delete(page);
     try {
       await page.destroy();
+      live.delete(page);
     } catch (reason) {
       failed ??= {reason};
     }

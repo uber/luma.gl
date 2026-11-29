@@ -308,6 +308,7 @@ test('merges UTF-8 spill pages stably across runs and releases pages on read fai
     return encodeArrowGPUTextKeys({raw}, [[{table: 'raw', column: 'label'}]]).raw;
   });
   let failRead = false;
+  let failDestroy = false;
   let reads = 0;
   let live = 0;
   const payloadSpill: ArrowGPUPayloadSpill = {
@@ -320,6 +321,10 @@ test('merges UTF-8 spill pages stably across runs and releases pages on read fai
           return arrow.tableFromIPC(bytes);
         },
         destroy() {
+          if (failDestroy) {
+            failDestroy = false;
+            throw new Error('Injected retirement failure');
+          }
           live--;
         }
       };
@@ -345,6 +350,14 @@ test('merges UTF-8 spill pages stably across runs and releases pages on read fai
       // The third spill read fails before emitting any result.
     }
   }).rejects.toThrow('Injected payload read failure');
+  expect(live).toBe(0);
+  failRead = false;
+  failDestroy = true;
+  await expect(async () => {
+    for await (const _chunk of sort()) {
+      // Intermediate run retirement fails once before the final cleanup sweep.
+    }
+  }).rejects.toThrow('Injected retirement failure');
   expect(live).toBe(0);
 });
 

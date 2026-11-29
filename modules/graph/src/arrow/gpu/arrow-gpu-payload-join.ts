@@ -100,8 +100,7 @@ export async function* joinArrowBatchesWithGPU(
   };
   /** Releases a page as soon as no later probe can need it. */
   const retire = async ({handle}: StoredPage) => {
-    live.delete(handle);
-    await handle.destroy();
+    await releaseArrowGPUPayloadPages([handle], live);
   };
 
   try {
