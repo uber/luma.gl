@@ -28,7 +28,12 @@ import {
 import {loadSMAALookups} from './smaa-lookups';
 import {makeOpticalPreviewTextures} from './optical-preview';
 import {makeCurvesPreviewTexture} from './curves-preview';
-import {EFFECT_DEFINITIONS, EFFECT_DETAILS, EFFECT_SHADER_PASSES} from './effect-catalog';
+import {
+  EFFECT_DEFINITIONS,
+  EFFECT_DETAILS,
+  EFFECT_RADIUS_MODULES,
+  EFFECT_SHADER_PASSES
+} from './effect-catalog';
 import {kineticSceneEffect, kineticScenePass} from './kinetic-scene-pass';
 import {layerPreviewBackdrop} from './layer-preview';
 import {
@@ -278,17 +283,10 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
       }
     };
     for (const passName of this.activePassNames) {
-      const shaderPass = this.shaderPassMap[passName];
-      if (shaderPass) {
-        const values = this.effectValuesByName[passName] || {};
-        if (passName === 'dropShadow') {
-          const {radius, ...compositeValues} = values;
-          uniforms.dropShadowBlur = {radius};
-          uniforms[shaderPass.name] = compositeValues;
-        } else {
-          uniforms[shaderPass.name] = values;
-        }
-      }
+      Object.assign(
+        uniforms,
+        makePostprocessingUniforms(passName, this.effectValuesByName, this.shaderPassMap)
+      );
     }
     return uniforms;
   }
@@ -670,6 +668,7 @@ export function makePostprocessingSettingsState(
   };
 }
 
+/** Routes a gallery effect’s settings to the modules that consume them. */
 export function makePostprocessingUniforms(
   selectedEffectName: string,
   effectValuesByName: Record<string, EffectState>,
@@ -684,9 +683,13 @@ export function makePostprocessingUniforms(
     return undefined;
   }
 
-  return {
-    [shaderPass.name]: effectValuesByName[selectedEffectName] || {}
-  };
+  const values = effectValuesByName[selectedEffectName] || {};
+  const radiusModule = EFFECT_RADIUS_MODULES[selectedEffectName];
+  if (radiusModule && typeof values.radius === 'number') {
+    const {radius, ...compositeValues} = values;
+    return {[radiusModule]: {radius}, [shaderPass.name]: compositeValues};
+  }
+  return {[shaderPass.name]: values};
 }
 
 export function flattenEffectSettings(effectName: string, effectState: EffectState): SettingsState {

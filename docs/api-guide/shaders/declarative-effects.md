@@ -174,6 +174,51 @@ original row order and use linear clamp-to-edge sampling for both. The
 [example loader](https://github.com/visgl/luma.gl/blob/master/examples/showcase/postprocessing/smaa-lookups.ts)
 shows the upload.
 
+## Sharpen and inspect spatial detail
+
+Use these effects on normalized RGB after tone mapping. Each preserves source
+alpha and avoids adding colored detail across a change in coverage.
+
+- **Bounded sharpening** stays the default for `sharpenEffect`. Its five
+  samples are suitable for crisp labels and other fine edges.
+- **Unsharp Mask** is an optional mode of `sharpenEffect`. It subtracts a
+  separable Gaussian blur and adds that difference back to the source.
+  Set the radius in source pixels, adjust the strength, and raise the
+  threshold to suppress weak detail such as noise.
+- **Local Contrast** adjusts each pixel according to the luminance of
+  its neighborhood. Use a wider radius than for edge sharpening and
+  adjust the strength to shape larger tonal transitions.
+- **High Pass** displays the difference from the blurred image. Flat
+  regions map to neutral gray by default. Use it to inspect a frequency
+  band or as a starting texture for a later compositing stage.
+
+```ts
+import {sharpenEffect} from '@luma.gl/engine/effects';
+
+const unsharp = {
+  effect: sharpenEffect,
+  options: {mode: 'unsharp-mask', radius: 8, strength: 0.45, threshold: 0.03}
+} as const;
+```
+
+<Tabs>
+  <TabItem value="unsharp-mask" label="Unsharp Mask">
+    <ClientOnlyLiveExample activationLabel="Run the unsharp mask example" height={460}>
+      <PostprocessingExample effect="unsharpMask" embedded showStats={false} />
+    </ClientOnlyLiveExample>
+  </TabItem>
+  <TabItem value="local-contrast" label="Local Contrast">
+    <ClientOnlyLiveExample activationLabel="Run the local contrast example" height={460}>
+      <PostprocessingExample effect="localContrast" embedded showStats={false} />
+    </ClientOnlyLiveExample>
+  </TabItem>
+  <TabItem value="high-pass" label="High Pass">
+    <ClientOnlyLiveExample activationLabel="Run the high-pass example" height={460}>
+      <PostprocessingExample effect="highPass" embedded showStats={false} />
+    </ClientOnlyLiveExample>
+  </TabItem>
+</Tabs>
+
 ## Adjust image levels
 
 Add `levelsEffect` to adjust normalized RGB. Each channel maps its

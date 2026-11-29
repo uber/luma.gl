@@ -294,6 +294,12 @@ export {
   type ChromaticAberrationProps
 } from './passes/postprocessing/image-adjust-filters/chromatic-aberration';
 
+export {highPassEffect, type HighPassProps} from './passes/postprocessing/detail/high-pass';
+export {
+  localContrastEffect,
+  type LocalContrastProps
+} from './passes/postprocessing/detail/local-contrast';
+
 export {smaaEffect, type SMAAProps} from './passes/postprocessing/smaa';
 export {levelsEffect, type LevelsProps} from './passes/postprocessing/image-adjust-filters/levels';
 

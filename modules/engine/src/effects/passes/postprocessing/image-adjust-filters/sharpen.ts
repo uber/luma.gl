@@ -4,11 +4,28 @@
 
 import type {ShaderModule} from '@luma.gl/shaders';
 import type {ConfigurableEffectDefinition} from '../../../../passes/effect-renderer';
+import {
+  DETAIL_COMPOSITE_INPUTS,
+  DETAIL_RADIUS,
+  DETAIL_RESOURCES,
+  makeDetailBlurPasses,
+  type DetailTarget
+} from '../detail/detail-blur';
+import {unsharpMask} from '../detail/unsharp-mask';
 
-/** Controls for sharpen. */
+/** Gaussian passes with uniforms scoped to this effect. */
+const blurPasses = makeDetailBlurPasses('unsharpMaskBlur', DETAIL_RADIUS);
+
+/** Controls for bounded sharpening or Gaussian unsharp masking. */
 export type SharpenProps = {
   /** Sharpening strength from zero to one. */
   strength?: number;
+  /** Select the original five-tap kernel or adjustable-radius unsharp masking. */
+  mode?: 'bounded' | 'unsharp-mask';
+  /** Gaussian radius in source pixels for unsharp masking, from zero to 32. */
+  radius?: number;
+  /** Minimum channel difference for the unsharp-mask path. */
+  threshold?: number;
 };
 
 /** Sharpens a cross-shaped pixel neighborhood on WebGPU and WebGL. */
@@ -61,15 +78,35 @@ vec4 sharpen_sampleColor(sampler2D sourceTexture, vec2 texSize, vec2 texCoord) {
 }
 
 `,
-  props: {} as SharpenProps,
+  props: {} as Pick<SharpenProps, 'strength'>,
   uniformTypes: {strength: 'f32'},
   defaultUniforms: {strength: 0.5}
-} as const satisfies ShaderModule<SharpenProps>;
+} as const satisfies ShaderModule<Pick<SharpenProps, 'strength'>>;
 
-/** Sharpens local detail while preserving alpha and limiting overshoot. */
+/**
+ * Sharpens local detail with the bounded five-tap kernel by default.
+ * Select `unsharp-mask` to subtract an adjustable-radius Gaussian from
+ * normalized RGB and add the result back. Both paths preserve source alpha.
+ */
 export const sharpenEffect = {
   name: 'sharpen',
-  optionDefaults: module.defaultUniforms,
-  optionUniforms: {sharpen: {strength: {option: 'strength'}}},
-  passes: [{kind: 'sample', module, output: 'previous'}]
-} as const satisfies ConfigurableEffectDefinition<SharpenProps, never>;
+  optionDefaults: {...unsharpMask.defaultUniforms, radius: DETAIL_RADIUS, mode: 'bounded'},
+  optionUniforms: {
+    sharpen: {strength: {option: 'strength'}},
+    [blurPasses[0].module.name]: {radius: {option: 'radius'}},
+    unsharpMask: {strength: {option: 'strength'}, threshold: {option: 'threshold'}}
+  },
+  passes: [{kind: 'sample', module, output: 'previous'}],
+  variants: {
+    option: 'mode',
+    values: {
+      'unsharp-mask': {
+        resources: DETAIL_RESOURCES,
+        passes: [
+          ...blurPasses,
+          {kind: 'filter', module: unsharpMask, inputs: DETAIL_COMPOSITE_INPUTS, output: 'previous'}
+        ]
+      }
+    }
+  }
+} as const satisfies ConfigurableEffectDefinition<SharpenProps, DetailTarget>;
