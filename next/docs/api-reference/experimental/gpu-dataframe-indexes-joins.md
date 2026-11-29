@@ -172,6 +172,38 @@ The GPU counts candidates in bounded right-side tiles and scans counts before wr
 
 GPU SQL uses the unique-right join path. Right and full outer joins and raw string-key hashing remain outside the current native join surface.
 
+## Expand Arrow lists and maps on the GPU[​](#expand-arrow-lists-and-maps-on-the-gpu "Direct link to Expand Arrow lists and maps on the GPU")
+
+Use `compileGPUUnnestFromArrow` with an Arrow List, FixedSizeList, or Map column. Child fields use packed Int32, Uint32, or Float32 storage. The adapter uploads offsets, validity, and original flattened values. WebGPU computes the expansion counts and writes the result.
+
+```
+import {compileGPUUnnestFromArrow} from '@luma.gl/graph/arrow';
+
+
+
+const expanded = compileGPUUnnestFromArrow(
+
+  new GPUCommandGraph(device),
+
+  records.getChild('items')!,
+
+  {type: 'left', capacity: 65536}
+
+);
+
+
+
+const encoder = device.createCommandEncoder();
+
+expanded.encode(encoder);
+
+device.submit(encoder.finish());
+```
+
+The `CompiledGPUDataFrameUnnest` result exposes a capacity-backed GPU table with zero-based `parentIndex`, one-based `ordinality`, and a `value` field. Maps also emit a `key` field. Null child values retain their positions. A left expansion emits one row with null ordinality and child fields for an empty or null collection. A cross expansion skips those parents.
+
+Pass the result to `makeArrowTableFromGPUAnalyticsTable` for explicit CPU readback. On the GPU, consume the prefix indicated by `selectedCounts`. The two `counts` words report the required row count and whether capacity truncated the output. A capacity of zero counts results without publishing rows. Call `destroy()` after downstream GPU consumers finish using the compiled result.
+
 ## Share GPU outputs with rendering and GPUCrossfilter[​](#share-gpu-outputs-with-rendering-and-gpucrossfilter "Direct link to Share GPU outputs with rendering and GPUCrossfilter")
 
 Visualization shaders can consume `compiled.selectionMask`, `compiled.rowIndices`, aggregated GPU columns, and joined source-row identifiers directly as storage or vertex buffers. Import the same existing table vectors into a separate [`GPUCrossfilter`](https://luma.gl/next/docs/api-reference/experimental/gpu-crossfilter.md) graph when an application needs linked ranges, brushes, histograms, or visibility views:
