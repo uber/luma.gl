@@ -244,8 +244,8 @@ describe('GPUDataFrame immutable unique-right joins and bounded lookups', () => 
     const right = new GPUDataFrame({table: rightFixture.table});
     const createBuffer = vi.spyOn(leftFixture.device, 'createBuffer');
 
-    expect(() => left.innerJoin(right, {leftOn: 'amount', rightOn: 'lookupKey'})).toThrow(
-      /incompatible/i
+    expect(left.innerJoin(right, {leftOn: 'amount', rightOn: 'lookupKey'})).toBeInstanceOf(
+      GPUDataFrameJoinQuery
     );
     expect(left.lookup(right, {leftOn: 'key', rightOn: 'signed'})).toBeInstanceOf(
       GPUDataFrameLookupQuery

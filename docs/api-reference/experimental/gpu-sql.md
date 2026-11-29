@@ -206,6 +206,51 @@ finite numeric, Boolean, and null predicate values, including reusable named par
 source-order `limit`, streaming, in-flight cancellation, string/binary/date values, and relational
 extensions are reported or rejected as unsupported instead of silently falling back to CPU work.
 
+## Use Arrow text as SQL keys
+
+Encode UTF-8 keys at the Arrow boundary before uploading the tables. A group shares one
+lexical codebook, so the GPU can compare codes directly and Arrow readback can recover
+the original labels.
+
+```ts
+import {encodeArrowGPUTextKeys, makeGPUAnalyticsTableFromArrowTable} from '@luma.gl/graph/arrow';
+import {GPUDataFrame} from '@luma.gl/graph/gpu-dataframe';
+import {GPUSQLContext} from '@luma.gl/graph/gpu-sql';
+
+const encoded = encodeArrowGPUTextKeys({trips, airports}, [[
+  {table: 'trips', column: 'airport'},
+  {table: 'airports', column: 'code'}
+]]);
+const frames = Object.fromEntries(
+  Object.entries(encoded).map(([name, table]) => [
+    name,
+    new GPUDataFrame({...makeGPUAnalyticsTableFromArrowTable(device, table), ownership: 'owned'})
+  ])
+);
+const context = new GPUSQLContext(frames);
+const plan = context.query(\`
+  SELECT t.airport, COUNT(*) AS flights
+  FROM trips AS t
+  INNER JOIN airports AS a ON t.airport = a.code
+  WHERE t.airport IN ('CDG', 'SFO')
+  GROUP BY t.airport
+  ORDER BY t.airport
+\`);
+```
+
+Group together corresponding join keys or corresponding text outputs of a `UNION ALL`.
+Use singleton groups for unrelated keys. The encoder accepts plain Utf8 and Utf8
+dictionaries, including different source codebooks. It preserves input table ownership,
+row order, nulls, and source batches. Text comparisons and ordering use the same UTF-8
+byte order as math.gl Arrow SQL. Grouped SQL over encoded text emits observed groups.
+A text filter can compare a normalized key to a text literal, including an absent label,
+or use literal `IN` and `NOT IN` lists. Comparisons between encoded text fields use a
+shared codebook.
+
+Unique-right joins can also match Float32 keys with Int32 or Uint32. A float matches only
+when its value is integral and in the other key's range. Equality preserves integer
+precision, including around the Float32 exact-integer boundary.
+
 ## Expand Arrow lists and maps in SQL
 
 Use `compileArrowGPUSQLUnnest` from `@luma.gl/graph/arrow` when the source contains a

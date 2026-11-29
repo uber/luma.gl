@@ -265,7 +265,7 @@ function normalizeGPUDataFrameJoinOptions<
   if (!query.selectedColumns.includes(options.leftOn)) {
     throw new Error(`GPUDataFrame left join key "${options.leftOn}" is not selected`);
   }
-  /** Numeric join formats must agree on both sides. */
+  /** Equality joins use the intersection of the supported packed numeric key domains. */
   const leftFormat = getGPUDataFrameAnalyticColumnFormat(query, options.leftOn);
   if (leftFormat !== 'uint32' && leftFormat !== 'float32' && leftFormat !== 'sint32') {
     throw new Error(
@@ -280,13 +280,7 @@ function normalizeGPUDataFrameJoinOptions<
   }
   const rightField = right.schema.fields.find(field => field.name === options.rightOn);
   const rightFormat = right.table.gpuColumns[options.rightOn]?.format ?? rightField?.format;
-  if (
-    rightFormat !== leftFormat &&
-    !(
-      (leftFormat === 'uint32' && rightFormat === 'sint32') ||
-      (leftFormat === 'sint32' && rightFormat === 'uint32')
-    )
-  ) {
+  if (rightFormat !== 'uint32' && rightFormat !== 'sint32' && rightFormat !== 'float32') {
     throw new Error(
       `GPUDataFrame right join key "${options.rightOn}" is incompatible with left key format ${leftFormat}`
     );

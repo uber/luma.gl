@@ -52,6 +52,10 @@ export type GPUQueryExpressionOutput = {
   value: string;
   valid: string;
   index: number;
+  /** Original field for an identity projection, which preserves dictionary semantics. */
+  sourceName?: string;
+  /** Explicit source metadata for an identity projection. */
+  metadata?: ReadonlyMap<string, string>;
 };
 
 /** Closed WGSL statements and metadata required by a graph-native dataframe predicate. @internal */
@@ -98,6 +102,13 @@ export function makeGPUQueryExpressionShaderPlan<T extends GPUTypeMap>(
     if (expression.format === 'boolean') {
       throw new Error('GPUDataFrame derived columns require numeric expressions');
     }
+    /** A direct alias carries metadata from the actual source schema. */
+    const node = derived.expression.node;
+    /** Computed projections never borrow a source field's logical type. */
+    const original =
+      node.kind === 'column'
+        ? source.schema.fields.find(field => field.name === node.name)
+        : undefined;
     return [
       {
         name,
@@ -105,7 +116,8 @@ export function makeGPUQueryExpressionShaderPlan<T extends GPUTypeMap>(
         nullable: expression.nullable,
         value: expression.value,
         valid: expression.valid,
-        index: 0
+        index: 0,
+        ...(original && {sourceName: original.name, metadata: original.metadata})
       }
     ];
   });

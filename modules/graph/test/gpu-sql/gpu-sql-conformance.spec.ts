@@ -1425,6 +1425,57 @@ function makeSamples(identifiers: number[], scores: (number | null)[]): arrow.Ta
   });
 }
 
+test.each([
+  {signed: true, reverse: false},
+  {signed: true, reverse: true},
+  {signed: false, reverse: false},
+  {signed: false, reverse: true}
+])('joins integer and Float32 domains without rounding keys ($signed, $reverse)', async ({
+  signed,
+  reverse
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const integerValues = signed
+    ? [-1, 0, 16777216, 16777217, 2147483647, -2147483648, null]
+    : [0, 16777216, 16777217, 2147483648, 4294967040, 4294967295, null];
+  const floatValues = signed
+    ? [-1, -0, 16777216, 2147483648, -2147483648, 1.5, NaN, Infinity, null]
+    : [-1, -0, 16777216, 2147483648, 4294967040, 4294967296, 1.5, NaN, null];
+  const integers = arrow.vectorFromArray(
+    integerValues,
+    signed ? new arrow.Int32() : new arrow.Uint32()
+  );
+  const floating = arrow.vectorFromArray(floatValues, new arrow.Float32());
+  const leftKey = reverse ? floating : integers;
+  const rightKey = reverse ? integers : floating;
+  const makeBatched = (key: arrow.Vector) =>
+    new arrow.Table({
+      key: key.slice(0, 3).concat(key.slice(3)),
+      marker: arrow.vectorFromArray(
+        Array.from({length: key.length}, (_, index) => index + 1),
+        new arrow.Uint32()
+      )
+    });
+  const left = makeBatched(leftKey);
+  const right = makeBatched(rightKey);
+  const sql =
+    'SELECT l.marker AS left_id, r.marker AS right_id FROM samples l LEFT JOIN payloads r ON l.key = r.key ORDER BY left_id';
+  const reference = queryArrowSQL(
+    sql,
+    new Map([
+      ['samples', left],
+      ['payloads', right]
+    ])
+  );
+  const actual = await executeGPUQuery(device, left, sql, undefined, right);
+  for (const column of ['left_id', 'right_id']) {
+    expect(Array.from(actual.getChild(column) ?? [])).toEqual(
+      Array.from(reference.getChild(column) ?? [])
+    );
+  }
+});
+
 /** Runs the GPU plan and reads back rows in the order exposed by that plan. */
 async function executeGPUQuery(
   device: NonNullable<Awaited<ReturnType<typeof getWebGPUTestDevice>>>,
