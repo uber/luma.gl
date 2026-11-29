@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {GPUVector} from '@luma.gl/graph/gpu-data';
 import {expect, test} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUGraph, GPUCPUOperation, GPUExpressionOperation, gpuGraph} from '@luma.gl/graph';
@@ -32,7 +33,9 @@ test('GPUGraph CPU outputs resolve shapes per run and retain caller-owned result
     })
   );
   graph.add(new GPUExpressionOperation({output: 'scaled', expression: 'positions * 2'}));
-  const compiled = graph.compile(device, {outputs: ['positions', 'scaled', 'indices']});
+  const compiled = graph.compile<Record<'positions' | 'scaled' | 'indices', GPUVector>>(device, {
+    outputs: ['positions', 'scaled', 'indices']
+  });
   try {
     expect(compiled.supportsCallerOwnedEncoding).toBe(false);
     expect(() => compiled.prepare({inputs: {count: 2}})).toThrow(
@@ -81,7 +84,7 @@ test('GPUGraph retains its executor while an async CPU callback is pending', asy
       }
     })
   );
-  const compiled = graph.compile(device);
+  const compiled = graph.compile<Record<string, GPUVector>>(device);
   const running = compiled.run({});
   try {
     expect(() => compiled.destroy()).toThrow();

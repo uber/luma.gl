@@ -99,7 +99,7 @@ test('fixed-count loop scalar producers execute before top-level consumers', asy
     }),
     new GPUGraphScalarOperation({operation: 'copy', left: intermediate, output})
   ]);
-  const compiled = graph.compile(device, {outputs: ['output']});
+  const compiled = graph.compile<{output: GPUVector}>(device, {outputs: ['output']});
   try {
     const result = await compiled.run({});
     try {
@@ -144,7 +144,7 @@ test('initialized execution vectors can be read before a later replacement', asy
   const stateVector = makeVector(3);
   const addendVector = makeVector(1);
   const replacement = makeVector(99);
-  const compiled = graph.compile(device, {outputs: ['state']});
+  const compiled = graph.compile<{state: GPUVector}>(device, {outputs: ['state']});
   try {
     await expect(compiled.run({scale: 2, addend: addendVector})).rejects.toThrow('binding state');
     await expect(
@@ -226,7 +226,10 @@ test('custom contracts allocate typed outputs and feed expressions alongside bui
       )
   };
   const lowerings = [copyLowering, scalarLowering];
-  const compiled = graph.compile(device, {lowerings, outputs: ['copied', 'computed', 'result']});
+  const compiled = graph.compile<Record<'copied' | 'computed' | 'result', GPUVector>>(device, {
+    lowerings,
+    outputs: ['copied', 'computed', 'result']
+  });
   try {
     for (const rows of [3, 1]) {
       const values = makeInput(device, rows);
@@ -273,7 +276,9 @@ test('existing dot-product algorithm exposes a scalar result through its contrac
     new GPUGraphDotProduct({left: input, right: input, output: sum}),
     new GPUExpressionOperation({output: 'result', expression: 'sqrt(sum)'})
   ]);
-  const compiled = graph.compile(device, {outputs: ['sum', 'result']});
+  const compiled = graph.compile<Record<'sum' | 'result', GPUVector>>(device, {
+    outputs: ['sum', 'result']
+  });
   const values = new GPUVector({
     type: 'data',
     format: 'float32',

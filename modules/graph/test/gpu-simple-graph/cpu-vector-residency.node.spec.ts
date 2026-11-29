@@ -112,7 +112,7 @@ test('CPU input uploads once for multiple GPU consumers', async () => {
   graph.addInput('source', gpuGraph.vector('float32'));
   graph.add(new GPUExpressionOperation({output: 'a', expression: 'source * 2'}));
   graph.add(new GPUExpressionOperation({output: 'b', expression: 'source * 3'}));
-  const compiled = graph.compile(device, {outputs: ['a', 'b']});
+  const compiled = graph.compile<Record<'a' | 'b', GPUVector>>(device, {outputs: ['a', 'b']});
   const source = new CPUVector({
     format: 'float32',
     data: [new CPUData({buffer: new Float32Array([2, 4]), format: 'float32', length: 2})]

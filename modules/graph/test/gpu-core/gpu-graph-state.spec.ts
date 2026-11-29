@@ -90,7 +90,7 @@ test('caller encoder orders initialization, execution, reset and execution with 
   const device = await getWebGPUTestDevice();
   if (!device) return skip();
   const initial = makeVector(device);
-  const compiled = makeGraph().compile(device, {outputs: ['snapshot']});
+  const compiled = makeGraph().compile<{snapshot: GPUVector}>(device, {outputs: ['snapshot']});
   const encoder = device.createCommandEncoder();
   const submit = vi.spyOn(device, 'submit');
   const state = compiled.createState({positions: initial}, {copy: true, commandEncoder: encoder});

@@ -115,7 +115,7 @@ test('caller-owned initialization and reset encode without finishing or submitti
 test('prepared executions retain state and release it on cancellation', () => {
   const device = makeDevice();
   const positions = makeVector(device);
-  const compiled = makeGraph().compile(device);
+  const compiled = makeGraph().compile<Record<string, GPUVector>>(device);
   const state = compiled.createState({positions}, {copy: true});
   const first = compiled.prepare({state});
   const second = compiled.prepare({state});

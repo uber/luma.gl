@@ -146,7 +146,9 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
       graph.vector(entry.name, entry.format);
       graph.add(new GPUExpressionOperation({output: entry.name, expression: entry.expression}));
     }
-    const compiled = graph.compile(device, {outputs: cases.map(entry => entry.name)});
+    const compiled = graph.compile<Record<string, GPUVector>>(device, {
+      outputs: cases.map(entry => entry.name)
+    });
     try {
       for (const rows of [3, 1]) {
         const positionValues = [3, 4, 0, -2, -1, 2, 4, -2, 4].slice(0, rows * 3);
@@ -224,7 +226,7 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
     graph.add(
       new GPUExpressionOperation({output: 'chosen', expression: 'select(value, id, sint32(0))'})
     );
-    const compiled = graph.compile(device);
+    const compiled = graph.compile<Record<string, GPUVector>>(device);
     const results = await compiled.run({value: -0.25, id: -2147483648});
     compiled.destroy();
     try {

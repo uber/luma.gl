@@ -635,7 +635,7 @@ export class GPUExpressionInvocation {
     readonly transientVectors: ReadonlyMap<string, GPUExpressionVectorShape> = new Map(),
     readonly textures?: GPUTextureInvocation
   ) {}
-  getOutputs<Outputs extends GPUGraphOutputs = Record<string, GPUVector>>(): Outputs {
+  getOutputs<Outputs extends GPUGraphOutputs = GPUGraphOutputs>(): Outputs {
     const outputs: GPUGraphOutputs = Object.create(null);
     for (const name of this.program.outputs) {
       const value = this.textures?.values.get(name) ?? this.values.get(name);
@@ -645,7 +645,7 @@ export class GPUExpressionInvocation {
     }
     return outputs as Outputs;
   }
-  finish<Outputs extends GPUGraphOutputs = Record<string, GPUVector>>(): Outputs {
+  finish<Outputs extends GPUGraphOutputs = GPUGraphOutputs>(): Outputs {
     const outputs = this.getOutputs<Outputs>();
     for (const value of Object.values(outputs))
       if (value instanceof GPUVector) this.owned.delete(value);

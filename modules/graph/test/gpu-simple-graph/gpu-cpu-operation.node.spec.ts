@@ -51,7 +51,9 @@ describe('GPUCPUOperation', () => {
       })
     );
     graph.add(new GPUExpressionOperation({output: 'scaled', expression: 'positions * 2'}));
-    const compiled = graph.compile(device, {outputs: ['positions', 'indices', 'scaled']});
+    const compiled = graph.compile<Record<'positions' | 'indices' | 'scaled', GPUVector>>(device, {
+      outputs: ['positions', 'indices', 'scaled']
+    });
     const first = await compiled.run({});
     expect(first.positions.length).toBe(2);
     expect(first.indices.length).toBe(2);
@@ -100,7 +102,7 @@ describe('GPUCPUOperation', () => {
         }
       })
     );
-    const compiled = graph.compile(device);
+    const compiled = graph.compile<Record<string, GPUVector>>(device);
     const results = await compiled.run({});
     expect(Object.keys(results)).toEqual(['empty']);
     expect(results.empty.length).toBe(0);
@@ -131,7 +133,7 @@ describe('GPUCPUOperation', () => {
         }
       })
     );
-    const compiled = graph.compile(device);
+    const compiled = graph.compile<Record<string, GPUVector>>(device);
     await expect(compiled.run({})).rejects.toThrow('callback failed');
     mode = 1;
     await expect(compiled.run({})).rejects.toThrow();
@@ -159,7 +161,7 @@ it('enforces graph-declared CPU output lengths and chunk boundaries', async () =
       execute: () => ({result: {chunks: chunks.map(values => ({values}))}})
     })
   );
-  const compiled = graph.compile(device, {outputs: ['result']});
+  const compiled = graph.compile<{result: GPUVector}>(device, {outputs: ['result']});
   try {
     await expect(compiled.run({})).rejects.toThrow();
     chunks = [new Float32Array(2)];

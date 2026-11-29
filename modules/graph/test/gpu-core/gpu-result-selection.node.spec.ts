@@ -8,6 +8,8 @@ import {
   GPUGraph,
   GPUExpressionOperation,
   gpuGraph,
+  type GPUGraphOutput,
+  type GPUGraphOutputs,
   type GPUGraphResultSelection
 } from '@luma.gl/graph';
 import type {CPUVector, GPUVector} from '@luma.gl/graph/gpu-data';
@@ -58,5 +60,38 @@ export function checkSelectionTypes(graph: GPUGraph | GPUSimpleGraph, device: De
     positions: GPUVector<'float32x2'>;
     count: CPUVector<'uint32'>;
     image: Texture | TextureView;
+  }>();
+}
+
+/** Exercise default inference through the shared public compile, run and prepare signatures. */
+export function checkUncheckedSelectionTypes(
+  graph: GPUGraph | GPUSimpleGraph,
+  device: Device,
+  names: string[],
+  possibleNames: readonly ('positions' | 'image')[],
+  name: 'positions' | 'image',
+  pattern: `tile-${number}`
+) {
+  const implicit = graph.compile(device);
+  expectTypeOf<Awaited<ReturnType<typeof implicit.run>>>().toEqualTypeOf<GPUGraphOutputs>();
+  const dynamic = graph.compile(device, {outputs: names});
+  expectTypeOf<Awaited<ReturnType<typeof dynamic.run>>>().toEqualTypeOf<GPUGraphOutputs>();
+  const subset = graph.compile(device, {outputs: possibleNames});
+  expectTypeOf<Awaited<ReturnType<typeof subset.run>>>().toEqualTypeOf<GPUGraphOutputs>();
+  const choice = graph.compile(device, {outputs: [name]});
+  expectTypeOf<ReturnType<typeof choice.prepare>['outputs']>().toEqualTypeOf<GPUGraphOutputs>();
+  const tile = graph.compile(device, {outputs: [pattern]});
+  expectTypeOf<Awaited<ReturnType<typeof tile.run>>>().toEqualTypeOf<GPUGraphOutputs>();
+  const named = graph.compile(device, {outputs: ['positions', 'image']});
+  type Named = Record<'positions' | 'image', GPUGraphOutput>;
+  expectTypeOf<Awaited<ReturnType<typeof named.run>>>().toEqualTypeOf<Named>();
+  expectTypeOf<ReturnType<typeof named.prepare>['outputs']>().toEqualTypeOf<Named>();
+  const empty = graph.compile(device, {outputs: []});
+  expectTypeOf<keyof Awaited<ReturnType<typeof empty.run>>>().toBeNever();
+  const explicit = graph.compile<{positions: GPUVector<'float32x2'>}>(device, {
+    outputs: ['positions']
+  });
+  expectTypeOf<Awaited<ReturnType<typeof explicit.run>>>().toEqualTypeOf<{
+    positions: GPUVector<'float32x2'>;
   }>();
 }

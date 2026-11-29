@@ -9,7 +9,6 @@ import type {
   OutputSelection
 } from './gpu-result-selection';
 import type {Device} from '@luma.gl/core';
-import type {GPUVector} from '@luma.gl/graph/gpu-data';
 import type {GPUGraphOutputs} from './gpu-texture-plan';
 
 import type {TextureFormat} from '@luma.gl/core';
@@ -185,7 +184,7 @@ export class GPUGraph {
     return new GPUGraphTextureView(texture, props);
   }
   compile<
-    Outputs extends GPUGraphOutputs = Record<string, GPUVector>,
+    Outputs extends GPUGraphOutputs = GPUGraphOutputs,
     const Selection extends OutputSelection = readonly string[] | undefined,
     const Locations extends Readonly<Record<string, 'cpu' | 'gpu'>> = {}
   >(

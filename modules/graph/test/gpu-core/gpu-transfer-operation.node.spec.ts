@@ -4,7 +4,7 @@
 
 import {expect, test} from 'vitest';
 import {Buffer} from '@luma.gl/core';
-import {GPUData} from '@luma.gl/graph/gpu-data';
+import {GPUData, type GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPUGraphCompiler} from '@luma.gl/graph/gpu-core';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {
@@ -35,7 +35,7 @@ test('upload snapshots typed rows and copy preserves empty chunks', () => {
   const device = new NullDevice({});
   const invocation = program.prepare(device, {});
   try {
-    const result = invocation.getOutputs().copied;
+    const result = invocation.getOutputs<{copied: GPUVector<'float32x2'>}>().copied;
     expect(result.format).toBe('float32x2');
     expect(result.data.map(chunk => chunk.length)).toEqual([2, 0]);
   } finally {

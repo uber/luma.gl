@@ -45,9 +45,7 @@ import {GPUCPUOperation} from '../gpu-core/gpu-cpu-operation';
 import {GPUCPUExecution} from '../gpu-core/gpu-cpu-execution';
 
 /** Reusable expression program implemented through the unchanged evaluator API. */
-export class CompiledGPUSimpleExpressionGraph<
-  Outputs extends GPUGraphOutputs = Record<string, GPUVector>
-> {
+export class CompiledGPUSimpleExpressionGraph<Outputs extends GPUGraphOutputs = GPUGraphOutputs> {
   private readonly program: GPUExpressionProgram;
   private readonly shaderPasses = new Map<GPUFullscreenDrawOperation, GPUShaderPassKernel>();
   private cpuExecution?: GPUCPUExecution;

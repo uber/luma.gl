@@ -73,10 +73,12 @@ for (const operation of ['count', 'sum', 'min', 'max', 'mean'] as const) {
           })
     );
     program.add(new GPUGraphReduction({input: 'groups', output: 'extent', operation: 'extent'}));
-    const compiled = program.compile(device, {outputs: ['groups', 'extent']});
+    const compiled = program.compile<Record<'groups' | 'extent', GPUVector>>(device, {
+      outputs: ['groups', 'extent']
+    });
     try {
       const result = await compiled.run({inputs: {keys, weights, mask}});
-      const read = async (name: string) => {
+      const read = async (name: keyof typeof result) => {
         const vector = result[name];
         const bytes = await vector.data[0].buffer.readAsync();
         return Array.from(
@@ -148,7 +150,9 @@ test('semantic aggregation reuses borrowed destinations and resets them between 
     }),
     new GPUGraphReduction({input: 'counts', mask: 'mask', output: 'selected', operation: 'sum'})
   ]);
-  const compiled = program.compile(device, {outputs: ['counts', 'selected']});
+  const compiled = program.compile<Record<'counts' | 'selected', GPUVector>>(device, {
+    outputs: ['counts', 'selected']
+  });
   try {
     for (const [input, expected] of [
       [

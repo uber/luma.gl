@@ -95,7 +95,7 @@ function makeFixture(splitPasses = false, outputs = ['result']) {
       }
     });
   }
-  const compiled = graph.compile(device, {outputs, lowerings});
+  const compiled = graph.compile<Record<string, GPUVector>>(device, {outputs, lowerings});
   return {device, input, compiled, buffers};
 }
 

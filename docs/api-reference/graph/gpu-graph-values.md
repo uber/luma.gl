@@ -70,7 +70,11 @@ compiled.destroy();
 
 A selected scalar uses a one-row vector. A texture result is a `Texture | TextureView`,
 since an execution can supply a borrowed view as its output target. Texture outputs
-require GPU residency. Name arrays and explicit result type arguments remain available.
+require GPU residency. A literal name array such as `outputs: ['lengths']` preserves the selected keys. Without a
+descriptor, each handle has type `GPUGraphOutput` (`GPUVector | CPUVector | Texture | TextureView`).
+A variable-length array, a tuple containing a runtime choice of names, or an implicit terminal selection returns `GPUGraphOutputs`. Narrow a handle
+before accessing type-specific properties, or select a descriptor when its kind and format are
+known. An explicit result type argument remains a caller assertion.
 
 `compile(device, {outputs: [...]})` selects which named results escape an invocation.
 Unselected intermediates are owned and released by execution. When operation-defined results

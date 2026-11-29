@@ -35,7 +35,7 @@ test('two prepared graphs feed rendering in one caller-owned submission', async 
     new GPUExpressionOperation({output: 'factor', expression: 'scale * 2'}),
     new GPUExpressionOperation({output: 'result', expression: 'input * factor'})
   ]);
-  const compiled = graph.compile(device);
+  const compiled = graph.compile<Record<string, GPUVector>>(device);
   const submit = vi.spyOn(device, 'submit');
   const first = compiled.prepare({inputs: {input, scale: 1}});
   const second = compiled.prepare({inputs: {input: first.outputs.result, scale: 0.5}});

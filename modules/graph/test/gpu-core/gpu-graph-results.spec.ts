@@ -66,7 +66,7 @@ for (const [backend, getDevice] of [
         new GPUExpressionOperation({output: 'computed', expression: 'scale * 2'}),
         new GPUExpressionOperation({output: 'row', expression: 'vec3(scale, computed, 1)'})
       ]);
-      const compiled = graph.compile(device);
+      const compiled = graph.compile<Record<string, GPUVector>>(device);
       try {
         const results = await compiled.run({inputs: {scale: 3}});
         try {
@@ -90,7 +90,7 @@ for (const [backend, getDevice] of [
         new GPUExpressionOperation({output: 'scratch', expression: 'input * factor'}),
         new GPUExpressionOperation({output: 'result', expression: 'scratch + 1'})
       ]);
-      const compiled = graph.compile(device);
+      const compiled = graph.compile<Record<string, GPUVector>>(device);
       try {
         for (const chunks of [[[1, 2], [], [3]], [[4]], [[]], []]) {
           const input = makeVector(device, chunks, 1);

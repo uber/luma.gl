@@ -277,7 +277,7 @@ export class GPUSimpleGraph<Parameters = void> {
 
   /** Captures selected roots and an inspectable dependency plan without executing work. */
   compile<
-    Outputs extends GPUGraphOutputs = Record<string, GPUVector>,
+    Outputs extends GPUGraphOutputs = GPUGraphOutputs,
     const Selection extends OutputSelection = readonly string[] | undefined,
     const Locations extends Readonly<Record<string, 'cpu' | 'gpu'>> = {}
   >(

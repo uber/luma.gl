@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {GPUVector} from '@luma.gl/graph/gpu-data';
 import {expect, test} from 'vitest';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {
@@ -40,7 +41,7 @@ for (const backend of ['webgl', 'webgpu', 'webgpu-graph']) {
       })
     );
     graph.add(new GPUExpressionOperation({output: 'result', expression: 'expanded + 1'}));
-    const compiled = graph.compile(device);
+    const compiled = graph.compile<Record<string, GPUVector>>(device);
     try {
       const outputs = await compiled.run({});
       try {
@@ -74,7 +75,7 @@ for (const backend of ['simple', 'graph']) {
       })
     );
     graph.add(new GPUExpressionOperation({output: 'result', expression: 'source * factor'}));
-    const compiled = graph.compile(device);
+    const compiled = graph.compile<Record<string, GPUVector>>(device);
     try {
       const outputs = await compiled.run({inputs: {scale: 3}});
       try {
