@@ -12,7 +12,55 @@ import {
   gpuGraph,
   type GPUOperationLowering
 } from '@luma.gl/graph';
+import {GPULoopOperation} from '@luma.gl/graph/gpu-core';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
+
+test('compile reports missing WebGPU lowerings before running custom operations', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const graph = new GPUGraph();
+  graph.add(
+    new GPULoopOperation({
+      maximumIterations: 1,
+      body: {id: 'blur', type: 'custom-blur', contract: {values: []}}
+    })
+  );
+  expect(() => graph.compile(device)).toThrow('GPUGraph operation "blur" has no WebGPU lowering');
+  const lower = vi.fn();
+  const compiled = graph.compile(device, {lowerings: [{type: 'custom-blur', lower}]});
+  try {
+    expect(lower).not.toHaveBeenCalled();
+  } finally {
+    compiled.destroy();
+  }
+});
+
+test('compile checks device features of semantic operations with concrete command nodes', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const graph = new GPUGraph();
+  const getCommandNodes = vi.fn(() => []);
+  graph.add({
+    id: 'timer',
+    type: 'timed',
+    contract: {values: [], requiredFeatures: ['timestamp-query']},
+    getCommandNodes
+  });
+  const features = vi.spyOn(device.features, 'has').mockReturnValue(false);
+  try {
+    expect(() => graph.compile(device)).toThrow('timer requires timestamp-query');
+    features.mockReturnValue(true);
+    const compiled = graph.compile(device);
+    compiled.destroy();
+    expect(getCommandNodes).not.toHaveBeenCalled();
+  } finally {
+    features.mockRestore();
+  }
+});
 
 function makeVector(device: Device, values: number[][], prefixLength = 0): GPUVector<'float32'> {
   return new GPUVector({

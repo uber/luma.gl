@@ -142,14 +142,6 @@ export class GPUSimpleGraph<Parameters = void> {
       : this.declarations.addInput(id, descriptor);
   }
 
-  addState<T extends GPUGraphVectorFormat>(
-    id: string,
-    descriptor: GPUGraphVectorDescriptor<T>
-  ): GPUGraphVector<T> {
-    assert(!this.compiled);
-    return this.declarations.addState(id, descriptor);
-  }
-
   scalar<T extends GPUGraphScalarFormat>(id: string, format: T) {
     assert(!this.compiled);
     return this.declarations.scalar(id, format);

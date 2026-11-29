@@ -143,13 +143,8 @@ test('grouped bindings separate initialized inputs, state and selected targets',
       program.resolveBindings({inputs: {factor: 2}, state: {state: vector}}).bindings.state
     ).toBe(vector);
     const simple = new GPUSimpleGraph();
-    simple.addState('state', gpuGraph.vector('float32'));
-    expect(() => simple.compile(device)).toThrow('SimpleGraph state execution is unsupported');
-    const legacy = new GPUSimpleGraph(device);
-    legacy.addState('state', gpuGraph.vector('float32'));
-    expect(() => legacy.compile()).toThrow(
-      'Explicit input/state declarations require compile(device)'
-    );
+    expect(simple).not.toHaveProperty('addState');
+    expect(new GPUSimpleGraph(device)).not.toHaveProperty('addState');
   } finally {
     vector.destroy();
     device.destroy();

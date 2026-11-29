@@ -28,7 +28,7 @@ On WebGPU, reusable programs also support [texture bindings](./gpu-graph-texture
 [fullscreen shader passes](./gpu-fullscreen-draw-operation.md). Texture-copy/shader-pass programs
 report `compiled.supportsCallerOwnedEncoding === true` and support synchronous `prepare()`; mixed evaluator programs use `run()`.
 Supply actual inputs with `compiled.run({inputs})`. Vector lengths can change between runs.
-See [Graph inputs, results, and state](./gpu-graph-values.md); state execution remains full-graph only.
+See [Graph inputs, results, and state](./gpu-graph-values.md); use `GPUGraph.addState()` when a program needs persistent mutable vectors.
 The expression reference documents the shared interface with `GPUGraph`, supported syntax,
 and caller-owned output results. The evaluator-based APIs below remain available unchanged.
 
