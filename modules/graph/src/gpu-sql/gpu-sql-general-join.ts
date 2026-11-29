@@ -6,7 +6,6 @@ import type {CommandEncoder} from '@luma.gl/core';
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
 import type {Expression} from '@math.gl/sql/expressions';
 import {parseSQLSelectStatement} from '@math.gl/sql/parser';
-import type {GPUDataFrame} from '../gpu-dataframe/gpu-data-frame';
 import type {CompiledGPUDataFrameJoinPairs} from '../gpu-dataframe/gpu-join-pairs';
 import type {
   CompiledGPUDataFrameQuery,
@@ -21,10 +20,7 @@ import {
   type GPUSQLQueryOptions,
   type GPUSQLTables
 } from './gpu-sql';
-import {
-  compileGPUSQLJoinProjection,
-  type GPUSQLGeneralJoinField
-} from './gpu-sql-general-join-projection';
+import {compileGPUSQLJoinProjection} from './gpu-sql-general-join-projection';
 
 /** Controls bounded pair publication before downstream SQL operators. */
 export type GPUSQLGeneralJoinOptions = Omit<GPUSQLQueryOptions, 'maxJoinProjectionScratchBytes'> & {
@@ -100,6 +96,56 @@ export function compileGPUSQLGeneralJoin(
 ): CompiledGPUSQLGeneralJoin {
   /** Shared SQL AST supplies aliases, composite ON, and terminal clauses. */
   const statement = parseSQLSelectStatement(sql, SQL_PARAMETER_OPTIONS);
+  /** Use the same relation and payload bindings as the external SQL executor. */
+  const {left, right, keys, type, projected, fields, selection, resolve, hasSourceColumn} =
+    bindGPUSQLJoin(statement, tables);
+  /** Allocation happens after key and expression source binding. */
+  const pairs = left.joinPairs(
+    right,
+    {keys, capacity: options.capacity, type, strategy: options.strategy},
+    graph
+  );
+  try {
+    /** Gather only source fields referenced by SQL and retain original labels for dictionary keys. */
+    const projection = compileGPUSQLJoinProjection(
+      new GPUCommandGraph(graph.device, {id: 'general-join-payloads'}),
+      pairs,
+      fields,
+      selection
+    );
+    try {
+      /** Downstream query sees only the published capacity prefix. */
+      const plan = planGPUSQLExpandedSelect(
+        sql,
+        {...statement, select: projected},
+        projection.frame,
+        selection,
+        resolve,
+        options,
+        hasSourceColumn
+      );
+      return new CompiledGPUSQLGeneralJoin(
+        pairs,
+        projection,
+        plan.compile(new GPUCommandGraph(graph.device, {id: 'general-join-sql'})),
+        plan.explain()
+      );
+    } catch (error) {
+      projection.graph.destroy();
+      projection.destroy();
+      throw error;
+    }
+  } catch (error) {
+    pairs.destroy();
+    throw error;
+  }
+}
+
+/** Binds composite keys and payload references against resident or external schemas. @internal */
+export function bindGPUSQLJoin<Source extends {columnNames: readonly string[]}>(
+  statement: ReturnType<typeof parseSQLSelectStatement>,
+  tables: Readonly<Record<string, Source>>
+) {
   /** Exactly one regular relational join is compiled by this entry point. */
   const [join] = statement.joins;
   if (
@@ -172,7 +218,10 @@ export function compileGPUSQLGeneralJoin(
   /** Public aliases protected from hidden column collisions. */
   const outputAliases = new Set(select.flatMap(item => (item.alias ? [item.alias] : [])));
   /** Physical identities deduplicate references across SELECT, WHERE, HAVING and ORDER BY. */
-  const resolved = new Map<string, GPUSQLGeneralJoinField>();
+  const resolved = new Map<
+    string,
+    {name: string; source: Source; side: 'left' | 'right'; column: string}
+  >();
   /** Names already assigned in the capacity-backed relation. */
   const physicalNames = new Set<string>();
 
@@ -228,8 +277,8 @@ export function compileGPUSQLGeneralJoin(
     outputAliases.add(alias);
     return {expression: item.expression, alias};
   });
-  for (const {expression} of projected) visitJoinColumns(expression, bindPayload);
-  if (statement.where) visitJoinColumns(statement.where, bindPayload);
+  for (const {expression} of projected) visitGPUSQLColumns(expression, bindPayload);
+  if (statement.where) visitGPUSQLColumns(statement.where, bindPayload);
   /** Terminal expressions can reference SELECT outputs without gathering a new source field. */
   const bindTerminal = (reference: GPUSQLColumnReference) => {
     if (reference.qualifier || !outputAliases.has(reference.name)) bindPayload(reference);
@@ -239,71 +288,42 @@ export function compileGPUSQLGeneralJoin(
     left.source.columnNames.includes(name) ||
     (rightVisible && right.source.columnNames.includes(name));
   for (const expression of statement.groupBy ?? []) {
-    visitJoinColumns(expression, reference =>
+    visitGPUSQLColumns(expression, reference =>
       hasSourceColumn(reference.name) ? bindPayload(reference) : bindTerminal(reference)
     );
   }
-  if (statement.having) visitJoinColumns(statement.having, bindTerminal);
-  for (const {expression} of statement.orderBy ?? []) visitJoinColumns(expression, bindTerminal);
+  if (statement.having) visitGPUSQLColumns(statement.having, bindTerminal);
+  for (const {expression} of statement.orderBy ?? []) visitGPUSQLColumns(expression, bindTerminal);
 
-  /** Allocation happens after key and expression source binding. */
-  const pairs = left.source.joinPairs(
-    right.source,
-    {keys, capacity: options.capacity, type: join.type, strategy: options.strategy},
-    graph
-  );
-  try {
-    /** Gather only source fields referenced by SQL and retain original labels for dictionary keys. */
-    const projection = compileGPUSQLJoinProjection(
-      new GPUCommandGraph(graph.device, {id: 'general-join-payloads'}),
-      pairs,
-      Array.from(resolved.values()),
-      selection
-    );
-    try {
-      /** Prevent the compilation stage from binding a column without a prepared gather. */
-      const resolve = (reference: GPUSQLColumnReference) => {
-        /** A repeated alias or qualifier resolves to its original bound field. */
-        const relation = bindSource(reference, rightVisible);
-        /** Prepared payload field corresponding to the source reference. */
-        const field = resolved.get(relation.side + ':' + reference.name);
-        if (!field) throw new Error('Unbound general GPU SQL payload: ' + reference.name);
-        return field.name;
-      };
-      /** Downstream query sees only the published capacity prefix. */
-      const plan = planGPUSQLExpandedSelect(
-        sql,
-        {...statement, select: projected},
-        projection.frame,
-        selection,
-        resolve,
-        options,
-        hasSourceColumn
-      );
-      return new CompiledGPUSQLGeneralJoin(
-        pairs,
-        projection,
-        plan.compile(new GPUCommandGraph(graph.device, {id: 'general-join-sql'})),
-        plan.explain()
-      );
-    } catch (error) {
-      projection.graph.destroy();
-      projection.destroy();
-      throw error;
-    }
-  } catch (error) {
-    pairs.destroy();
-    throw error;
-  }
+  /** Prevent the compilation stage from binding a column without a prepared gather. */
+  const resolve = (reference: GPUSQLColumnReference) => {
+    /** A repeated alias or qualifier resolves to its original bound field. */
+    const relation = bindSource(reference, rightVisible);
+    /** Prepared payload field corresponding to the source reference. */
+    const field = resolved.get(relation.side + ':' + reference.name);
+    if (!field) throw new Error('Unbound general GPU SQL payload: ' + reference.name);
+    return field.name;
+  };
+  return {
+    left: left.source,
+    right: right.source,
+    keys,
+    type: join.type,
+    projected,
+    fields: Array.from(resolved.values()),
+    selection,
+    resolve,
+    hasSourceColumn
+  };
 }
 
 /** Resolves one table registration without assuming catalog key casing. */
-function bindRelation(
-  tables: GPUSQLTables,
+function bindRelation<Source extends {columnNames: readonly string[]}>(
+  tables: Readonly<Record<string, Source>>,
   name: string,
   alias: string | undefined,
   side: 'left' | 'right'
-): {source: GPUDataFrame; qualifier: string; side: 'left' | 'right'} {
+): {source: Source; qualifier: string; side: 'left' | 'right'} {
   /** Registration lookup is unambiguous even when names differ only in case. */
   const matches = Object.entries(tables).filter(
     ([key]) => key.toLowerCase() === name.toLowerCase()
@@ -349,7 +369,7 @@ function readJoinColumn(expression: Expression): GPUSQLColumnReference | undefin
 }
 
 /** Visits the closed expression subset accepted by the shared GPU SQL planner. */
-function visitJoinColumns(
+export function visitGPUSQLColumns(
   expression: Expression,
   bind: (reference: GPUSQLColumnReference) => unknown
 ): void {
@@ -361,20 +381,20 @@ function visitJoinColumns(
   }
   switch (expression.type) {
     case 'UnaryExpression':
-      visitJoinColumns(expression.argument as Expression, bind);
+      visitGPUSQLColumns(expression.argument as Expression, bind);
       return;
     case 'BinaryExpression':
     case 'LogicalExpression':
-      visitJoinColumns(expression.left as Expression, bind);
-      visitJoinColumns(expression.right as Expression, bind);
+      visitGPUSQLColumns(expression.left as Expression, bind);
+      visitGPUSQLColumns(expression.right as Expression, bind);
       return;
     case 'ConditionalExpression':
-      visitJoinColumns(expression.test as Expression, bind);
-      visitJoinColumns(expression.consequent as Expression, bind);
-      visitJoinColumns(expression.alternate as Expression, bind);
+      visitGPUSQLColumns(expression.test as Expression, bind);
+      visitGPUSQLColumns(expression.consequent as Expression, bind);
+      visitGPUSQLColumns(expression.alternate as Expression, bind);
       return;
     case 'CallExpression':
-      for (const argument of expression.arguments) visitJoinColumns(argument as Expression, bind);
+      for (const argument of expression.arguments) visitGPUSQLColumns(argument as Expression, bind);
       return;
     default:
       return;

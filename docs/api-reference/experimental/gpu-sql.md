@@ -420,3 +420,45 @@ and ties retain right-source order. Use `strategy: 'indexed'` or `strategy: 'til
 select an execution strategy explicitly. Auto uses bounded tiled scans when the right
 index would exceed a device binding. The ordinary `GPUSQLContext.query` unique-right
 path continues to use its existing indexed implementation.
+
+## Run SQL with spill-backed joins and ordering
+
+Use `makeArrowGPUSQLSpillContext` for a host-resident Arrow catalog that exceeds the
+desired GPU working set. Its `query()` method uses the shared SQL parser and join binder.
+It runs WHERE and SELECT expressions on the GPU in bounded batches, uses partitioned GPU
+matching for equality joins, and uses external GPU sort runs for global ORDER BY.
+
+```ts
+import {makeArrowGPUSQLSpillContext, makeArrowGPUOPFSSpill} from '@luma.gl/graph/arrow';
+
+const root = await navigator.storage.getDirectory();
+const spill = makeArrowGPUOPFSSpill(await root.getDirectoryHandle('sql-spill', {create: true}));
+const context = makeArrowGPUSQLSpillContext(device, {orders, payments}, {
+  batchRows: 16_384,
+  join: {partitions: 32, tileRows: 128, pairCapacity: 16_384, spill},
+  order: {runRows: 16_384, outputRows: 4096, spill}
+});
+const plan = context.query(`
+  SELECT o.id AS order_id, p.amount AS amount
+  FROM orders o LEFT JOIN payments p ON o.id = p.order_id
+  WHERE o.region >= :region
+  ORDER BY amount DESC NULLS LAST, order_id
+  LIMIT 100
+`, {parameters: {region: 1}});
+
+for await (const batch of plan.execute({signal})) {
+  consume(batch);
+}
+```
+
+A spill-backed query supports one row-returning SELECT, optionally with an INNER, LEFT,
+SEMI, or ANTI join using up to four equality keys. Filtering precedes global ordering and
+pagination. Without ORDER BY, joined rows follow partition and tile order. ORDER BY supports
+projection aliases, ordinals, and source expressions. Use a unique final sort key when
+pagination needs to be independent of the chosen partition layout.
+
+The execution path retains the Arrow input tables on the host. Ordered queries also retain
+the filtered and projected Arrow batches on the host while spilling sort permutations.
+Pair and run limits bound GPU work. GROUP BY, aggregate SELECT, UNION ALL, and lateral
+expansion remain available through their existing execution paths. Cancelling or closing
+the result iterator releases active spill runs and GPU resources.

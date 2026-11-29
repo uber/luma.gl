@@ -250,3 +250,8 @@ export {
   type ArrowGPUIndexSpill
 } from './gpu/arrow-gpu-external';
 export {makeArrowGPUOPFSSpill} from './gpu/arrow-gpu-opfs-spill';
+export {
+  makeArrowGPUSQLSpillContext,
+  type ArrowGPUSQLSpillOptions,
+  type ArrowGPUSQLSpillPlan
+} from './gpu/arrow-gpu-sql-spill';

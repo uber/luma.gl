@@ -1,0 +1,210 @@
+// luma.gl
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
+
+import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
+import {
+  encodeArrowGPUTextKeys,
+  makeArrowGPUSQLSpillContext,
+  type ArrowGPUIndexSpill
+} from '@luma.gl/graph/arrow';
+import {queryArrowSQL} from '@math.gl/sql/query';
+import * as arrow from 'apache-arrow';
+import {expect, test} from 'vitest';
+
+test.each([
+  'SELECT id FROM orders WHERE amount >= :minimum ORDER BY amount DESC, id LIMIT 3 OFFSET 1',
+  'SELECT id AS minimum FROM orders ORDER BY :minimum DESC, id LIMIT 3 OFFSET 1',
+  'SELECT id, amount + 1 AS score FROM orders WHERE amount >= :minimum ORDER BY 2 DESC, id LIMIT 3 OFFSET 1',
+  'SELECT l.id AS id, r.score AS score FROM orders l LEFT JOIN payments r ON l.key = r.lookup WHERE l.amount >= :minimum ORDER BY score DESC NULLS LAST, id LIMIT 4 OFFSET 1'
+])('executes ordinary SQL clauses across external runs and tiles for %s', async sql => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const orders = new arrow.Table({
+    id: arrow.vectorFromArray([1, 2, 3, 4, 5, 6], new arrow.Int32()),
+    key: arrow
+      .vectorFromArray([7, 8, 7], new arrow.Int32())
+      .concat(arrow.vectorFromArray([null, 9, 7], new arrow.Int32())),
+    amount: arrow.vectorFromArray([10, 4, 8, 9, 1, 12], new arrow.Int32())
+  });
+  const payments = arrow.tableFromArrays({
+    lookup: Int32Array.of(7, 8, 7),
+    score: Int32Array.of(1, 2, 3)
+  });
+  let writes = 0;
+  let liveRuns = 0;
+  const spill: ArrowGPUIndexSpill = {
+    async write(ids) {
+      writes++;
+      liveRuns++;
+      return {
+        async read(offset, length) {
+          return ids.slice(offset, offset + length);
+        },
+        destroy() {
+          liveRuns--;
+        }
+      };
+    }
+  };
+  const options = {parameters: {minimum: 4}};
+  const context = makeArrowGPUSQLSpillContext(
+    device,
+    {orders, payments},
+    {
+      batchRows: 2,
+      join: {tileRows: 2, pairCapacity: 2, partitions: 2, spill},
+      order: {runRows: 2, outputRows: 2, spillPageRows: 1, spill}
+    }
+  );
+  const plan = context.query(sql, options);
+  expect(plan.explain()).toContain('external-sort');
+  if (sql.includes('JOIN')) expect(plan.explain()).toContain('external-join');
+  const result = [];
+  for await (const batch of plan.execute()) {
+    expect(batch.numRows).toBeLessThanOrEqual(2);
+    result.push(...Array.from(batch, row => row.toJSON()));
+  }
+  if (sql.includes('ORDER BY :minimum')) {
+    // A constant parameter leaves the secondary key to determine row order.
+    expect(result).toEqual([{minimum: 2}, {minimum: 3}, {minimum: 4}]);
+  } else {
+    const reference = queryArrowSQL(
+      sql,
+      new Map([
+        ['orders', orders],
+        ['payments', payments]
+      ]),
+      options
+    );
+    expect(result).toEqual(Array.from(reference, row => row.toJSON()));
+  }
+  expect(writes).toBeGreaterThan(1);
+  expect(liveRuns).toBe(0);
+});
+
+test('streams a filtered composite join page and releases spill state when the consumer stops', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const left = arrow.tableFromArrays({
+    id: Int32Array.of(1, 2, 3),
+    key: Int32Array.of(7, 7, 8),
+    region: Int32Array.of(1, 2, 1)
+  });
+  const right = arrow.tableFromArrays({
+    lookup: Int32Array.of(7, 7, 7),
+    region: Int32Array.of(1, 2, 1),
+    value: Int32Array.of(5, 6, 7)
+  });
+  let liveRuns = 0;
+  const spill: ArrowGPUIndexSpill = {
+    async write(ids) {
+      liveRuns++;
+      return {
+        async read(offset, length) {
+          return ids.slice(offset, offset + length);
+        },
+        destroy() {
+          liveRuns--;
+        }
+      };
+    }
+  };
+  const context = makeArrowGPUSQLSpillContext(
+    device,
+    {left_rows: left, right_rows: right},
+    {
+      batchRows: 1,
+      join: {tileRows: 1, pairCapacity: 1, partitions: 1, spill},
+      order: {runRows: 1}
+    }
+  );
+  const plan = context.query(
+    'SELECT l.id AS id, r.value AS value FROM left_rows l JOIN right_rows r ON l.key = r.lookup AND r.region = l.region WHERE r.value >= 6 LIMIT 2'
+  );
+  expect(plan.explain()).toEqual(['external-join', 'gpu-select', 'page']);
+  for await (const batch of plan.execute()) {
+    expect(Array.from(batch.getChild('value') ?? [])).toEqual([7]);
+    break;
+  }
+  expect(liveRuns).toBe(0);
+});
+
+test('null-extends an empty right relation and ignores unused Arrow columns', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const orders = arrow.tableFromArrays({
+    id: Int32Array.of(1, 2, 3),
+    description: arrow.vectorFromArray(['unused', 'unused', 'unused'], new arrow.Utf8())
+  });
+  const payments = arrow.tableFromArrays({id: new Int32Array(), amount: new Int32Array()});
+  const context = makeArrowGPUSQLSpillContext(
+    device,
+    {orders, payments},
+    {
+      batchRows: 1,
+      join: {tileRows: 1, pairCapacity: 1},
+      order: {runRows: 1, outputRows: 1}
+    }
+  );
+
+  const plan = context.query(
+    'SELECT o.id AS id, p.amount AS amount FROM orders o LEFT JOIN payments p ON o.id = p.id WHERE p.amount IS NULL ORDER BY id DESC'
+  );
+  const results = [];
+  for await (const batch of plan.execute()) {
+    results.push(...Array.from(batch, row => row.toJSON()));
+  }
+  expect(results).toEqual([
+    {id: 3, amount: null},
+    {id: 2, amount: null},
+    {id: 1, amount: null}
+  ]);
+  expect(() => context.query('SELECT missing FROM orders')).toThrow(/Unknown.*column/);
+  expect(() => context.query('SELECT COUNT(*) FROM orders')).toThrow(/row-returning SELECT/);
+});
+
+test('orders hidden UTF-8 keys after GPU filtering without uploading unused text', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const input = new arrow.Table({
+    id: arrow.vectorFromArray([1, 2, 3, 4], new arrow.Int32()),
+    label: arrow.vectorFromArray(['b', null, 'é', 'a'], new arrow.Utf8()),
+    unused: arrow.vectorFromArray(['x', 'x', 'x', 'x'], new arrow.Utf8())
+  });
+  const catalog = encodeArrowGPUTextKeys({input}, [[{table: 'input', column: 'label'}]]);
+  const context = makeArrowGPUSQLSpillContext(device, catalog, {
+    batchRows: 2,
+    join: {tileRows: 1, pairCapacity: 1},
+    order: {runRows: 1}
+  });
+  const plan = context.query("SELECT id FROM input WHERE label >= 'b' ORDER BY label DESC");
+  const ids = [];
+  for await (const batch of plan.execute()) {
+    expect(batch.schema.names).toEqual(['id']);
+    ids.push(...(batch.getChild('id') ?? []));
+  }
+  expect(ids).toEqual([3, 1]);
+});
+
+test('projects literals without uploading unused columns and preserves the source row count', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const input = arrow.tableFromArrays({
+    text: arrow.vectorFromArray(['a', 'b', 'c'], new arrow.Utf8())
+  });
+  const context = makeArrowGPUSQLSpillContext(
+    device,
+    {input},
+    {
+      batchRows: 2,
+      join: {tileRows: 1, pairCapacity: 1},
+      order: {runRows: 1}
+    }
+  );
+  const flags = [];
+  for await (const batch of context.query('SELECT 1 AS flag FROM input').execute()) {
+    flags.push(...(batch.getChild('flag') ?? []));
+  }
+  expect(flags).toEqual([1, 1, 1]);
+});
