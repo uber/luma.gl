@@ -63,12 +63,15 @@ for (const [backend, getDevice] of [
     };
     const bindings = {vectors: {input: [makeChunk([1, 2]), makeChunk([3, 4])]}};
     const program = new GPUGraph();
-    const input = program.vector('input', 'float32', 4, {external: true, chunkLengths: [2, 2]});
-    const middle = program.vector('middle', 'float32', 4, {chunkLengths: [2, 2]});
-    const output = program.vector('output', 'float32', 4, {chunkLengths: [2, 2]});
-    const branch = program.vector('branch', 'float32', 4, {chunkLengths: [2, 2]});
-    const initialScale = program.scalar('initial-scale', 'float32');
-    const scale = program.scalar('scale', 'float32');
+    const input = program.compiler.vector('input', 'float32', 4, {
+      external: true,
+      chunkLengths: [2, 2]
+    });
+    const middle = program.compiler.vector('middle', 'float32', 4, {chunkLengths: [2, 2]});
+    const output = program.compiler.vector('output', 'float32', 4, {chunkLengths: [2, 2]});
+    const branch = program.compiler.vector('branch', 'float32', 4, {chunkLengths: [2, 2]});
+    const initialScale = program.compiler.scalar('initial-scale', 'float32');
+    const scale = program.compiler.scalar('scale', 'float32');
     program.add(
       composite([
         new GPUGraphScalarLiteral({output: initialScale, value: 4}),

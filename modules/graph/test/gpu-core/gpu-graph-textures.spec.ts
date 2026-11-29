@@ -11,14 +11,14 @@ test('program texture subresources and rebound imports compose in one submission
   const device = await getWebGPUTestDevice();
   if (!device) return;
   const program = new GPUGraph();
-  const source = program.texture('source', {
+  const source = program.compiler.texture('source', {
     format: 'rgba8unorm',
     width: 2,
     height: 2,
     usage: Texture.COPY_SRC,
     external: true
   });
-  const scratch = program.texture('scratch', {
+  const scratch = program.compiler.texture('scratch', {
     format: 'rgba8unorm',
     width: 4,
     height: 4,
@@ -27,14 +27,14 @@ test('program texture subresources and rebound imports compose in one submission
     mipLevels: 2,
     usage: Texture.COPY_SRC | Texture.COPY_DST
   });
-  const view = program.textureView(scratch, {
+  const view = program.compiler.textureView(scratch, {
     dimension: '2d',
     baseMipLevel: 1,
     mipLevelCount: 1,
     baseArrayLayer: 1,
     arrayLayerCount: 1
   });
-  const output = program.texture('output', {
+  const output = program.compiler.texture('output', {
     format: 'rgba8unorm',
     width: 2,
     height: 2,

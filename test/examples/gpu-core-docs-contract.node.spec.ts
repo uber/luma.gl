@@ -97,7 +97,7 @@ describe('GPU module documentation contract', () => {
     expect(recipes).toContain("source: 'cpu'");
     expect(recipes).toContain('compiled.getExecutionPlan(budget');
     expect(recipes).toMatch(
-      /class VisibleItems[\s\S]*getNodes\(\)[\s\S]*graph\.add\(new VisibleItems/
+      /class VisibleItems[\s\S]*getCommandNodes\(\)[\s\S]*graph\.add\(new VisibleItems/
     );
     expect(concepts).toMatch(/getCommandNodes\(\)[\s\S]*compile\(\)[\s\S]*Encoding/);
   });

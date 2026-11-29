@@ -11,7 +11,7 @@ a package-root operation with one from the graph-algorithms library.
 | --- | --- | --- |
 | Describes work to add to a graph | A lower camel case `gpu` name for the GPU operation. Prefer a verb such as `compact`; a recognized algorithm name such as `connectedComponents` also works. | `gpuCompact(props)`, `gpuConnectedComponents(props)` |
 | Attaches work immediately | A verb describing the mutation, with the destination graph as an argument | `appendEffects(graph, props)` |
-| Represents an operation implementation | A PascalCase class or interface | `GPUCompactionOperation`, `GPUOperation` |
+| Represents an operation implementation | A PascalCase class or interface | `GPUCompactionOperation`, `GPUGraphOperation` |
 | Holds device resources or persistent simulation state | A noun with an explicit lifecycle | `GPUVector`, `GPURigidBodyWorld` |
 
 A factory accepts logical graph value names and returns an operation that can be stored,
@@ -22,6 +22,31 @@ operation's backend support separately. The connected-components and compaction 
 Export general-purpose factories from `@luma.gl/graph`. Export domain factories from the
 library that implements them. Existing expression built-ins such as `sqrt` and `sin`
 stay inside expressions, and evaluator functions retain their own API.
+
+## What can I pass to graph.add()?
+
+`GPUGraphStep` is the union of two independent interfaces. Both are exported from
+`@luma.gl/graph`. Most application code uses factories and lets TypeScript infer the step.
+
+| Step | What you supply | When to use it |
+| --- | --- | --- |
+| `GPUGraphOperation` | An `id`, a semantic `type`, and optionally metadata and a resource contract | Describe work such as `gpuCompact(props)` and let the compiler lower it. |
+| `GPUGraphCommandProducer` | `getCommandNodes(graph)` returning a list of `GPUGraphNode` values | Supply explicit commands or compose other producers. The method can use the target graph to declare scratch resources. |
+
+A producer with fixed children can omit the graph argument. Here a single authoring
+step groups two producers. At compilation the command graph visits their children in
+order until it reaches concrete compute, render, or copy commands.
+
+```ts
+import type {GPUGraphCommandProducer} from '@luma.gl/graph';
+
+function sequence(first: GPUGraphCommandProducer, second: GPUGraphCommandProducer): GPUGraphCommandProducer {
+  return {getCommandNodes: () => [first, second]};
+}
+```
+
+Use `composite(...)` for a named semantic operation that preserves children for
+inspection. Grouping execution nodes introduces no synchronization boundary.
 
 ## Core factory inventory
 

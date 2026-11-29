@@ -7,10 +7,10 @@ import {
   GPUGraphScalar,
   GPUGraphTexture,
   GPUGraphVector,
-  gpuGraph,
+  valueDescriptors,
   type GPUGraphValueDescriptor
 } from './gpu-graph-value';
-import {GPUCompositeOperation, isGPUOperation, type GPUGraphOperation} from './gpu-operation';
+import {GPUCompositeOperation, isGPUGraphOperation, type GPUGraphStep} from './gpu-operation';
 import {
   getGPUOperationValueName,
   validateGPUOperationContract,
@@ -22,11 +22,14 @@ export const compiledOperationContracts = Symbol();
 
 /** Contracts belong to one compilation, including its later binding-dependent lowering. @internal */
 export class GPUOperationContracts {
-  private readonly contracts = new Map<GPUGraphOperation, GPUOperationContract | undefined>();
+  private readonly contracts = new Map<GPUGraphStep, GPUOperationContract | undefined>();
 
-  get(operation: GPUGraphOperation): GPUOperationContract | undefined {
+  get(operation: GPUGraphStep): GPUOperationContract | undefined {
     if (!this.contracts.has(operation))
-      this.contracts.set(operation, isGPUOperation(operation) ? operation.contract : undefined);
+      this.contracts.set(
+        operation,
+        isGPUGraphOperation(operation) ? operation.contract : undefined
+      );
     return this.contracts.get(operation);
   }
 }
@@ -41,13 +44,13 @@ export function resolveGPUGraphDeclarations(
     [...program.scalars, ...program.vectors, ...program.textures].map(value => [value.id, value])
   );
   const written = new Set<string>();
-  const visit = (operation: GPUGraphOperation, conditional = false): void => {
+  const visit = (operation: GPUGraphStep, conditional = false): void => {
     if (operation instanceof GPUCompositeOperation) {
       for (const child of operation.operations)
         visit(child, conditional || operation.type !== 'composite');
       return;
     }
-    if (!isGPUOperation(operation)) return;
+    if (!isGPUGraphOperation(operation)) return;
     try {
       const contract = contracts.get(operation);
       if (!contract) return;
@@ -60,7 +63,7 @@ export function resolveGPUGraphDeclarations(
                 if (value instanceof GPUGraphTexture)
                   return (
                     value.descriptor ??
-                    gpuGraph.texture({
+                    valueDescriptors.texture({
                       format: value.format,
                       dimension: value.dimension,
                       extent: {width: value.width!, height: value.height!, depth: value.depth},
@@ -69,8 +72,8 @@ export function resolveGPUGraphDeclarations(
                     })
                   );
                 return value instanceof GPUGraphScalar
-                  ? gpuGraph.scalar(value.format)
-                  : gpuGraph.vector(value.format, {
+                  ? valueDescriptors.scalar(value.format)
+                  : valueDescriptors.vector(value.format, {
                       length: value.length,
                       chunkLengths: value.chunkLengths
                     });

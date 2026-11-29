@@ -3,14 +3,14 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, test} from 'vitest';
-import {GPUGraph, GPUGraphGroupAggregation, GPUGraphReduction, gpuGraph} from '@luma.gl/graph';
+import {GPUGraph, GPUGraphGroupAggregation, GPUGraphReduction} from '@luma.gl/graph';
 import {resolveGPUGraphDeclarations} from '../../src/gpu-core/gpu-graph-declarations';
 
 function createProgram() {
   const program = new GPUGraph();
-  program.addInput('keys', gpuGraph.vector('uint32', {length: 4}));
-  program.addInput('weights', gpuGraph.vector('float32', {length: 4}));
-  program.addInput('mask', gpuGraph.vector('uint32', {length: 4}));
+  program.addInput('keys', {type: 'vector', format: 'uint32', length: 4});
+  program.addInput('weights', {type: 'vector', format: 'float32', length: 4});
+  program.addInput('mask', {type: 'vector', format: 'uint32', length: 4});
   return program;
 }
 
@@ -39,10 +39,10 @@ test('aggregation contracts infer group cardinality and reduction format without
 
 test('count aggregation preserves declared destination shape and accepts typed logical references', () => {
   const program = createProgram();
-  const output = program.vector('counts', 'uint32', 2);
+  const output = program.compiler.vector('counts', 'uint32', 2);
   program.add(
     new GPUGraphGroupAggregation({
-      keys: program.addInput('typedKeys', gpuGraph.vector('uint32', {length: 4})),
+      keys: program.addInput('typedKeys', {type: 'vector', format: 'uint32', length: 4}),
       output,
       operation: 'count'
     })
@@ -54,7 +54,7 @@ test('count aggregation preserves declared destination shape and accepts typed l
 for (const format of ['uint32', 'sint32', 'float32'] as const) {
   test(`scalar reduction infers ${format} output`, () => {
     const program = new GPUGraph();
-    const input = program.addInput('input', gpuGraph.vector(format, {length: 4}));
+    const input = program.addInput('input', {type: 'vector', format, length: 4});
     program.add(new GPUGraphReduction({input, output: 'sum', operation: 'sum'}));
     const resolved = resolveGPUGraphDeclarations(program);
     expect(resolved.vectors[1].format).toBe(format);

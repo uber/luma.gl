@@ -50,14 +50,14 @@ for (const expression of [
 
 test('casts enforce result types and explicit float arithmetic', () => {
   const graph = new GPUGraph();
-  graph.vector('input', 'uint32');
-  graph.vector('output', 'float32');
+  graph.compiler.vector('input', 'uint32');
+  graph.compiler.vector('output', 'float32');
   graph.add(new GPUExpressionOperation({output: 'output', expression: 'sqrt(float32(input))'}));
   expect(new GPUExpressionProgram(graph).expressions[0].format).toBe('float32');
   for (const expression of ['sqrt(input)', 'input + 1', 'sint32(input)']) {
     const invalid = new GPUGraph();
-    invalid.vector('input', 'uint32');
-    invalid.vector('output', 'float32');
+    invalid.compiler.vector('input', 'uint32');
+    invalid.compiler.vector('output', 'float32');
     invalid.add(new GPUExpressionOperation({output: 'output', expression}));
     expect(() => new GPUExpressionProgram(invalid)).toThrow();
   }

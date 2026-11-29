@@ -10,10 +10,9 @@ import {
   type GPUCommandGraphComputeNode,
   type GPURenderCommandNode,
   type GPURenderOperationResources,
-  gpuGraph,
   type GPUGraph,
   type GPUGraphTextureDescriptor,
-  type GPUOperation,
+  type GPUGraphOperation,
   type GPUOperationContract,
   type GPUOperationLowering,
   type GPUOperationLoweringContext,
@@ -82,7 +81,7 @@ export type GPUEffectOperationProps<Options extends readonly unknown[]> = {
 
 /** Lowers an ordered, stateless effect stack into the graph's render and compute nodes. */
 export class GPUEffectOperation<Options extends readonly unknown[] = readonly unknown[]>
-  implements GPUOperation
+  implements GPUGraphOperation
 {
   readonly type = 'effects';
   readonly id: string;
@@ -104,8 +103,11 @@ export class GPUEffectOperation<Options extends readonly unknown[] = readonly un
         (outputDescriptor.mipLevels ?? 1) === 1 &&
         (outputDescriptor.samples ?? 1) === 1
     );
-    this.outputDescriptor = gpuGraph.texture({
+    const extent = structuredClone(outputDescriptor.extent);
+    if ('scale' in extent && extent.scale) Object.freeze(extent.scale);
+    this.outputDescriptor = Object.freeze({
       ...outputDescriptor,
+      extent: Object.freeze(extent),
       dimension: '2d',
       mipLevels: 1,
       samples: 1

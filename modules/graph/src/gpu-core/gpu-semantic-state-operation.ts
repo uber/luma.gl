@@ -3,12 +3,12 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {GPUOperationContract} from './gpu-operation-contract';
-import type {GPUOperation} from './gpu-operation';
+import type {GPUGraphOperation} from './gpu-operation';
 import type {GPUGraphScalar, GPUGraphScalarFormat} from './gpu-graph-value';
 
 /** Writes a host-known literal into backend-independent program scalar state. */
 export class GPUGraphScalarLiteral<T extends GPUGraphScalarFormat = GPUGraphScalarFormat>
-  implements GPUOperation
+  implements GPUGraphOperation
 {
   get contract(): GPUOperationContract {
     return {values: [{value: this.props.output, access: 'write'}]};

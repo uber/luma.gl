@@ -4,12 +4,7 @@
 
 import {describe, expect, it} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {
-  GPUCPUOperation,
-  GPUUploadOperation,
-  GPUExpressionOperation,
-  gpuGraph
-} from '@luma.gl/graph';
+import {GPUCPUOperation, GPUUploadOperation, GPUExpressionOperation} from '@luma.gl/graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 import {backendRegistry} from '@luma.gl/graph/gpu-simple-graph';
 import * as cpuBackend from '@luma.gl/graph/gpu-simple-graph-cpu';
@@ -41,7 +36,10 @@ describe('GPUCPUOperation', () => {
       new GPUCPUOperation({
         id: 'expand',
         inputs: {source: 'input'},
-        outputs: {positions: gpuGraph.vector('float32x2'), indices: gpuGraph.vector('uint32')},
+        outputs: {
+          positions: {type: 'vector', format: 'float32x2'},
+          indices: {type: 'vector', format: 'uint32'}
+        },
         async execute({inputs}) {
           const source = inputs.source;
           if (typeof source === 'number') throw new Error('Expected vector');
@@ -76,7 +74,7 @@ describe('GPUCPUOperation', () => {
       new GPUCPUOperation({
         id: 'source',
         inputs: {},
-        outputs: {source: gpuGraph.vector('float32')},
+        outputs: {source: {type: 'vector', format: 'float32'}},
         execute: () => ({
           source: {
             chunks: [
@@ -92,7 +90,7 @@ describe('GPUCPUOperation', () => {
       new GPUCPUOperation({
         id: 'consume',
         inputs: {source: 'source'},
-        outputs: {empty: gpuGraph.vector('float32')},
+        outputs: {empty: {type: 'vector', format: 'float32'}},
         execute({inputs}) {
           const source = inputs.source;
           if (typeof source === 'number') throw new Error('Expected vector');
@@ -119,7 +117,7 @@ describe('GPUCPUOperation', () => {
       new GPUCPUOperation({
         id: 'source',
         inputs: {},
-        outputs: {result: gpuGraph.vector('float32x2', {length: 1})},
+        outputs: {result: {type: 'vector', format: 'float32x2', length: 1}},
         execute() {
           if (mode === 0) throw new Error('callback failed');
           return {
@@ -152,12 +150,12 @@ it('enforces graph-declared CPU output lengths and chunk boundaries', async () =
   const device = new NullDevice({});
   let chunks = [new Float32Array(3)];
   const graph = new GPUSimpleGraph();
-  graph.vector('result', 'float32', 2, {chunkLengths: [1, 1]});
+  graph.compiler.vector('result', 'float32', 2, {chunkLengths: [1, 1]});
   graph.add(
     new GPUCPUOperation({
       id: 'source',
       inputs: {},
-      outputs: {result: gpuGraph.vector('float32')},
+      outputs: {result: {type: 'vector', format: 'float32'}},
       execute: () => ({result: {chunks: chunks.map(values => ({values}))}})
     })
   );
@@ -179,12 +177,12 @@ it('enforces graph-declared CPU output lengths and chunk boundaries', async () =
 it('preserves graph-declared output constraints in GPU stages after CPU work', async () => {
   const device = new NullDevice({});
   const graph = new GPUSimpleGraph();
-  graph.vector('result', 'float32', 2);
+  graph.compiler.vector('result', 'float32', 2);
   graph.add(
     new GPUCPUOperation({
       id: 'source',
       inputs: {},
-      outputs: {source: gpuGraph.vector('float32')},
+      outputs: {source: {type: 'vector', format: 'float32'}},
       execute: () => ({source: new Float32Array(3)})
     })
   );
@@ -205,7 +203,7 @@ it('preserves produced vector roles for scalar-only expressions in CPU graphs', 
     new GPUCPUOperation({
       id: 'cpu',
       inputs: {},
-      outputs: {input: gpuGraph.vector('float32')},
+      outputs: {input: {type: 'vector', format: 'float32'}},
       execute: () => ({input: new Float32Array([1])})
     })
   );

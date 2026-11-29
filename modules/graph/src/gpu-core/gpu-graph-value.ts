@@ -90,8 +90,8 @@ function vector<T extends GPUGraphVectorFormat>(
   });
 }
 
-/** Pure logical descriptors for declarations and checked results. */
-export const gpuGraph = {
+/** Immutable descriptors used inside operation contracts and declaration snapshots. @internal */
+export const valueDescriptors = {
   texture,
   scalar<T extends GPUGraphScalarFormat>(format: T): GPUGraphScalarDescriptor<T> {
     return Object.freeze({type: 'scalar', format});
@@ -187,7 +187,7 @@ export class GPUGraphTexture<Format extends TextureFormat = TextureFormat> {
     }
   ) {
     this.role = props.role;
-    this.descriptor = props.descriptor ? gpuGraph.texture(props.descriptor) : undefined;
+    this.descriptor = props.descriptor ? valueDescriptors.texture(props.descriptor) : undefined;
     this.id = props.id;
     this.format = props.format;
     this.width = props.width;

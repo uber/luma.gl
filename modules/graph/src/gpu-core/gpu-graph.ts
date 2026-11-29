@@ -19,7 +19,7 @@ import {
   getGPUOperationTree,
   type GPUOperationLike,
   type GPUOperationTree,
-  type GPUGraphOperation
+  type GPUGraphStep
 } from './gpu-operation';
 import {
   type GPUGraphScalarDescriptor,
@@ -39,10 +39,17 @@ import {
 /** Backend-independent semantic GPU program. */
 export class GPUGraph {
   readonly id: string;
-  private readonly programOperations: GPUGraphOperation[] = [];
+  private readonly programOperations: GPUGraphStep[] = [];
   private readonly programScalars = new Map<string, GPUGraphScalar>();
   private readonly programVectors = new Map<string, GPUGraphVector>();
   private readonly programTextures = new Map<string, GPUGraphTexture>();
+  /** Explicit named storage and subresource declarations for compiler authors. */
+  readonly compiler = new GPUGraphCompilerDeclarations(
+    this.programScalars,
+    this.programVectors,
+    this.programTextures,
+    id => this.assertValueId(id)
+  );
   constructor(props: {id?: string} = {}) {
     this.id = props.id ?? 'gpu-program';
   }
@@ -126,6 +133,99 @@ export class GPUGraph {
     this.programVectors.set(id, vector);
     return vector;
   }
+  compile<
+    Outputs extends GPUGraphOutputs = GPUGraphOutputs,
+    const Selection extends OutputSelection = readonly string[] | undefined,
+    const Locations extends Readonly<Record<string, 'cpu' | 'gpu'>> = {}
+  >(
+    device: Device,
+    options?: GPUGraphCompileOptions<Selection, Locations>
+  ): CompiledGPUGraph<SelectedOutputs<Outputs, Selection, Locations>>;
+  compile(device: Device, options: GPUGraphCompileOptions = {}): CompiledGPUGraph<GPUGraphOutputs> {
+    return new CompiledGPUGraph<GPUGraphOutputs>(device, this, options);
+  }
+  /** @internal */
+  constrainResult(vector: GPUGraphVector, descriptor: GPUGraphVectorDescriptor): GPUGraphVector {
+    if (
+      vector.length !== undefined &&
+      descriptor.length !== undefined &&
+      vector.length !== descriptor.length
+    )
+      throw new Error(`Incompatible result length ${vector.id}`);
+    if (
+      vector.chunkLengths &&
+      descriptor.chunkLengths &&
+      (vector.chunkLengths.length !== descriptor.chunkLengths.length ||
+        vector.chunkLengths.some((length, index) => length !== descriptor.chunkLengths![index]))
+    )
+      throw new Error(`Incompatible result chunks ${vector.id}`);
+    const constrained = new GPUGraphVector({
+      ...vector,
+      length: vector.length ?? descriptor.length,
+      chunkLengths: vector.chunkLengths ?? descriptor.chunkLengths
+    });
+    this.programVectors.set(vector.id, constrained);
+    return constrained;
+  }
+  /** @internal */
+  clone(): GPUGraph {
+    const program = new GPUGraph({id: this.id});
+    for (const [name, value] of this.programScalars) program.programScalars.set(name, value);
+    for (const [name, value] of this.programVectors) program.programVectors.set(name, value);
+    for (const [name, value] of this.programTextures) program.programTextures.set(name, value);
+    program.programOperations.push(...this.programOperations);
+    return program;
+  }
+  get textures(): readonly GPUGraphTexture[] {
+    return Object.freeze([...this.programTextures.values()]);
+  }
+  get scalars(): readonly GPUGraphScalar[] {
+    return Object.freeze([...this.programScalars.values()]);
+  }
+  get vectors(): readonly GPUGraphVector[] {
+    return Object.freeze([...this.programVectors.values()]);
+  }
+  get operations(): readonly GPUGraphStep[] {
+    return Object.freeze([...this.programOperations]);
+  }
+  get operationTree(): readonly GPUOperationTree[] {
+    return Object.freeze(this.programOperations.map(getGPUOperationTree));
+  }
+  private assertValueId(id: string): void {
+    if (this.programScalars.has(id) || this.programVectors.has(id) || this.programTextures.has(id))
+      throw new Error(`${this.id} value "${id}" already exists`);
+  }
+  private addOperationLike(operation: GPUOperationLike): void {
+    if (Array.isArray(operation)) {
+      for (const child of operation) this.addOperationLike(child);
+      return;
+    }
+    this.programOperations.push(operation as GPUGraphStep);
+  }
+  private assertOperationLike(operation: GPUOperationLike): void {
+    if (Array.isArray(operation)) {
+      for (const child of operation) this.assertOperationLike(child);
+      return;
+    }
+    if (!operation || typeof operation !== 'object')
+      throw new Error(`${this.id} accepts GPU operations only`);
+  }
+}
+export function composite<Operation extends GPUGraphStep>(
+  operations: readonly Operation[],
+  props: {id?: string} = {}
+): GPUCompositeOperation<Operation> {
+  return new GPUCompositeOperation({id: props.id, operations});
+}
+
+/** Author explicit resource declarations for a graph compiler. */
+class GPUGraphCompilerDeclarations {
+  constructor(
+    private readonly programScalars: Map<string, GPUGraphScalar>,
+    private readonly programVectors: Map<string, GPUGraphVector>,
+    private readonly programTextures: Map<string, GPUGraphTexture>,
+    private readonly assertValueId: (id: string) => void
+  ) {}
   /**
    * Declare a named scalar for an explicitly authored compiler program.
    * @group Compiler declarations
@@ -183,87 +283,4 @@ export class GPUGraph {
     }
     return new GPUGraphTextureView(texture, props);
   }
-  compile<
-    Outputs extends GPUGraphOutputs = GPUGraphOutputs,
-    const Selection extends OutputSelection = readonly string[] | undefined,
-    const Locations extends Readonly<Record<string, 'cpu' | 'gpu'>> = {}
-  >(
-    device: Device,
-    options?: GPUGraphCompileOptions<Selection, Locations>
-  ): CompiledGPUGraph<SelectedOutputs<Outputs, Selection, Locations>>;
-  compile(device: Device, options: GPUGraphCompileOptions = {}): CompiledGPUGraph<GPUGraphOutputs> {
-    return new CompiledGPUGraph<GPUGraphOutputs>(device, this, options);
-  }
-  /** @internal */
-  constrainResult(vector: GPUGraphVector, descriptor: GPUGraphVectorDescriptor): GPUGraphVector {
-    if (
-      vector.length !== undefined &&
-      descriptor.length !== undefined &&
-      vector.length !== descriptor.length
-    )
-      throw new Error(`Incompatible result length ${vector.id}`);
-    if (
-      vector.chunkLengths &&
-      descriptor.chunkLengths &&
-      (vector.chunkLengths.length !== descriptor.chunkLengths.length ||
-        vector.chunkLengths.some((length, index) => length !== descriptor.chunkLengths![index]))
-    )
-      throw new Error(`Incompatible result chunks ${vector.id}`);
-    const constrained = new GPUGraphVector({
-      ...vector,
-      length: vector.length ?? descriptor.length,
-      chunkLengths: vector.chunkLengths ?? descriptor.chunkLengths
-    });
-    this.programVectors.set(vector.id, constrained);
-    return constrained;
-  }
-  /** @internal */
-  clone(): GPUGraph {
-    const program = new GPUGraph({id: this.id});
-    for (const [name, value] of this.programScalars) program.programScalars.set(name, value);
-    for (const [name, value] of this.programVectors) program.programVectors.set(name, value);
-    for (const [name, value] of this.programTextures) program.programTextures.set(name, value);
-    program.programOperations.push(...this.programOperations);
-    return program;
-  }
-  get textures(): readonly GPUGraphTexture[] {
-    return Object.freeze([...this.programTextures.values()]);
-  }
-  get scalars(): readonly GPUGraphScalar[] {
-    return Object.freeze([...this.programScalars.values()]);
-  }
-  get vectors(): readonly GPUGraphVector[] {
-    return Object.freeze([...this.programVectors.values()]);
-  }
-  get operations(): readonly GPUGraphOperation[] {
-    return Object.freeze([...this.programOperations]);
-  }
-  get operationTree(): readonly GPUOperationTree[] {
-    return Object.freeze(this.programOperations.map(getGPUOperationTree));
-  }
-  private assertValueId(id: string): void {
-    if (this.programScalars.has(id) || this.programVectors.has(id) || this.programTextures.has(id))
-      throw new Error(`${this.id} value "${id}" already exists`);
-  }
-  private addOperationLike(operation: GPUOperationLike): void {
-    if (Array.isArray(operation)) {
-      for (const child of operation) this.addOperationLike(child);
-      return;
-    }
-    this.programOperations.push(operation as GPUGraphOperation);
-  }
-  private assertOperationLike(operation: GPUOperationLike): void {
-    if (Array.isArray(operation)) {
-      for (const child of operation) this.assertOperationLike(child);
-      return;
-    }
-    if (!operation || typeof operation !== 'object')
-      throw new Error(`${this.id} accepts GPU operations only`);
-  }
-}
-export function composite<Operation extends GPUGraphOperation>(
-  operations: readonly Operation[],
-  props: {id?: string} = {}
-): GPUCompositeOperation<Operation> {
-  return new GPUCompositeOperation({id: props.id, operations});
 }

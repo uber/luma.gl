@@ -7,7 +7,6 @@ import {assert, type Device} from '@luma.gl/core';
 import {CPUVector, GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPUSimpleGraph} from '../gpu-simple-graph/gpu-simple-graph';
 import {GPUGraph} from '../gpu-core/gpu-graph';
-import {gpuGraph} from '../gpu-core/gpu-graph-value';
 import {CPUProjectionOperation, type CPUProjectionOperationProps} from './cpu-projection-operation';
 
 export type CoordinateProjectionGraphProps = {
@@ -29,7 +28,7 @@ export class CoordinateProjectionGraph {
   constructor(device: Device, props: CoordinateProjectionGraphProps) {
     this.format = props.format;
     const graph = device.type === 'webgpu' ? new GPUGraph() : new GPUSimpleGraph();
-    graph.addInput('source', gpuGraph.vector(props.format));
+    graph.addInput('source', {type: 'vector', format: props.format});
     graph.add(
       new CPUProjectionOperation({
         id: 'project-coordinates',
@@ -39,7 +38,9 @@ export class CoordinateProjectionGraph {
         projection: props.projection
       })
     );
-    this.graph = graph.compile(device, {outputs: {positions: gpuGraph.vector(props.format)}});
+    this.graph = graph.compile(device, {
+      outputs: {positions: {type: 'vector', format: props.format}}
+    });
   }
 
   /** Borrow input storage and preserve row/chunk boundaries; each result owns independent storage. */

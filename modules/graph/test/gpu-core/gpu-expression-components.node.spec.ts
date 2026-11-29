@@ -52,9 +52,9 @@ for (const [source, message] of [
 ]) {
   test(`component compilation gives actionable diagnostics: ${source}`, () => {
     const graph = new GPUGraph();
-    graph.vector('positions', 'float32x3');
-    graph.vector('ids', 'uint32x2');
-    graph.vector('output', 'float32x4');
+    graph.compiler.vector('positions', 'float32x3');
+    graph.compiler.vector('ids', 'uint32x2');
+    graph.compiler.vector('output', 'float32x4');
     graph.add(new GPUExpressionOperation({id: 'build-row', output: 'output', expression: source}));
     expect(() => new GPUExpressionProgram(graph)).toThrow(message);
     expect(() => new GPUExpressionProgram(graph)).toThrow('build-row:');

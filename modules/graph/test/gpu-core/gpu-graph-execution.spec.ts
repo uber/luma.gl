@@ -6,7 +6,7 @@ import {expect, test, vi} from 'vitest';
 import {Buffer, Texture} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {Model} from '@luma.gl/engine';
-import {GPUGraph, GPUExpressionOperation, gpuGraph} from '@luma.gl/graph';
+import {GPUGraph, GPUExpressionOperation} from '@luma.gl/graph';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 
 test('two prepared graphs feed rendering in one caller-owned submission', async ({skip}) => {
@@ -29,8 +29,8 @@ test('two prepared graphs feed rendering in one caller-owned submission', async 
     ]
   });
   const graph = new GPUGraph();
-  graph.addInput('input', gpuGraph.vector('float32'));
-  graph.addInput('scale', gpuGraph.scalar('float32'));
+  graph.addInput('input', {type: 'vector', format: 'float32'});
+  graph.addInput('scale', {type: 'scalar', format: 'float32'});
   graph.add([
     new GPUExpressionOperation({output: 'factor', expression: 'scale * 2'}),
     new GPUExpressionOperation({output: 'result', expression: 'input * factor'})

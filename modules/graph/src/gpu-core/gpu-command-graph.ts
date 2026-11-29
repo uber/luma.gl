@@ -45,7 +45,7 @@ import {
   GraphTextureView,
   GraphVectorView
 } from './gpu-command-graph-types';
-import {addGPUCommandNode, addGPUCommandNodes, type GPUNode} from './gpu-command-node';
+import {addGPUCommandNode, type GPUGraphNode} from './gpu-command-node';
 import type {GPUCommandGraphAutotuner} from './gpu-command-graph-autotuner';
 
 import type {
@@ -915,12 +915,12 @@ export class GPUCommandGraphBuilder<Parameters = void> {
   }
 
   /** Expands groups and primitives, scheduling concrete command nodes in depth-first order. */
-  add(node: GPUNode<Parameters>): void {
+  add(node: GPUGraphNode<Parameters>): void {
     this.assertMutable();
     if ('getNodes' in node) {
       for (const child of node.getNodes()) this.add(child);
     } else if ('getCommandNodes' in node) {
-      addGPUCommandNodes(this, node.getCommandNodes(this));
+      for (const child of node.getCommandNodes(this)) this.add(child);
     } else if ('type' in node) {
       addGPUCommandNode(this, node);
     } else {

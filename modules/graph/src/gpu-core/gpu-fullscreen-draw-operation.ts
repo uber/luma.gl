@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {assert, type SamplerProps, type TextureFormatColor} from '@luma.gl/core';
-import {gpuGraph, type GPUGraphTextureDescriptor} from './gpu-graph-value';
-import type {GPUOperation} from './gpu-operation';
+import {valueDescriptors, type GPUGraphTextureDescriptor} from './gpu-graph-value';
+import type {GPUGraphOperation} from './gpu-operation';
 import type {GPUOperationContract} from './gpu-operation-contract';
 
 export type GPUFullscreenDrawOperationProps = {
@@ -23,7 +23,7 @@ export type GPUFullscreenDrawOperationProps = {
 };
 
 /** One fullscreen WGSL draw, shared by GPUGraph and WebGPU SimpleGraph. */
-export class GPUFullscreenDrawOperation implements GPUOperation {
+export class GPUFullscreenDrawOperation implements GPUGraphOperation {
   readonly type = 'fullscreen-draw';
   readonly id: string;
   readonly fragmentSource: string;
@@ -55,7 +55,7 @@ export class GPUFullscreenDrawOperation implements GPUOperation {
         (descriptor.mipLevels ?? 1) === 1 &&
         (descriptor.samples ?? 1) === 1
     );
-    this.outputDescriptor = gpuGraph.texture({
+    this.outputDescriptor = valueDescriptors.texture({
       ...descriptor,
       dimension: '2d',
       mipLevels: 1,

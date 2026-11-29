@@ -10,10 +10,10 @@ import {parseGPUExpression} from '../../src/gpu-core/gpu-expression-operation';
 
 function makeProgram(expression: string | ReturnType<typeof parse> = 'positions * scale + offset') {
   const graph = new GPUGraph();
-  graph.vector('positions', 'float32');
-  graph.scalar('scale', 'float32');
-  graph.vector('offset', 'float32');
-  graph.vector('output', 'float32');
+  graph.compiler.vector('positions', 'float32');
+  graph.compiler.scalar('scale', 'float32');
+  graph.compiler.vector('offset', 'float32');
+  graph.compiler.vector('output', 'float32');
   graph.add(new GPUExpressionOperation({output: 'output', expression}));
   return graph;
 }
@@ -43,8 +43,8 @@ for (const expression of [
 
 test('expression inputs and outputs require compatible declarations', () => {
   const graph = new GPUGraph();
-  graph.vector('input', 'uint32');
-  graph.vector('output', 'float32');
+  graph.compiler.vector('input', 'uint32');
+  graph.compiler.vector('output', 'float32');
   graph.add(new GPUExpressionOperation({output: 'output', expression: 'input + 1'}));
   expect(() => new GPUExpressionProgram(graph)).toThrow('float32');
 });

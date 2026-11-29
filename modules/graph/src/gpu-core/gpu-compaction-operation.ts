@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {assert} from '@luma.gl/core';
-import {gpuGraph} from './gpu-graph-value';
-import type {GPUOperation} from './gpu-operation';
+import {valueDescriptors} from './gpu-graph-value';
+import type {GPUGraphOperation} from './gpu-operation';
 import type {GPUOperationContract} from './gpu-operation-contract';
 
 export type GPUCompactionOperationProps = {
@@ -18,7 +18,7 @@ export type GPUCompactionOperationProps = {
 };
 
 /** Stable uint32 compaction with input-sized capacity and a separate GPU logical count. */
-export class GPUCompactionOperation implements GPUOperation {
+export class GPUCompactionOperation implements GPUGraphOperation {
   readonly type = 'compaction';
   readonly id: string;
   readonly props: Readonly<GPUCompactionOperationProps>;
@@ -36,7 +36,10 @@ export class GPUCompactionOperation implements GPUOperation {
           assert(value.type === 'vector' && value.format === 'uint32');
         }
         assert(output !== count);
-        return {[output]: gpuGraph.vector('uint32'), [count]: gpuGraph.scalar('uint32')};
+        return {
+          [output]: valueDescriptors.vector('uint32'),
+          [count]: valueDescriptors.scalar('uint32')
+        };
       },
       values: [
         {value: input, access: 'read'},

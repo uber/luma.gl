@@ -8,7 +8,6 @@ import type {Device, Texture, TextureView} from '@luma.gl/core';
 import {
   GPUGraph,
   GPUExpressionOperation,
-  gpuGraph,
   type GPUGraphOutput,
   type GPUGraphOutputs,
   type GPUGraphResultSelection
@@ -19,11 +18,11 @@ import {GPUExpressionProgram} from '../../src/gpu-core/gpu-expression-plan';
 
 test('checked output selection validates resolved results', () => {
   const graph = new GPUGraph();
-  graph.addInput('source', gpuGraph.vector('float32x2'));
-  graph.addInput('image', gpuGraph.texture({format: 'rgba8unorm'}));
+  graph.addInput('source', {type: 'vector', format: 'float32x2'});
+  graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
   graph.add(new GPUExpressionOperation({output: 'lengths', expression: 'length(source)'}));
-  const lengths = gpuGraph.vector('float32');
-  const image = gpuGraph.texture({format: 'rgba8unorm'});
+  const lengths = {type: 'vector', format: 'float32'} as const;
+  const image = {type: 'texture', format: 'rgba8unorm'} as const;
   expect(new GPUExpressionProgram(graph, {outputs: {lengths, image}}).outputs).toEqual([
     'lengths',
     'image'
@@ -31,10 +30,10 @@ test('checked output selection validates resolved results', () => {
   expect(new GPUExpressionProgram(graph, {outputs: {}}).outputs).toEqual([]);
   const mismatches: GPUGraphResultSelection[] = [
     {missing: lengths},
-    {lengths: gpuGraph.scalar('float32')},
-    {lengths: gpuGraph.vector('uint32')},
+    {lengths: {type: 'scalar', format: 'float32'} as const},
+    {lengths: {type: 'vector', format: 'uint32'} as const},
     // @ts-expect-error Selected outputs accept kind and format only.
-    {lengths: gpuGraph.vector('float32', {length: 2})}
+    {lengths: {type: 'vector', format: 'float32', length: 2} as const}
   ];
   for (const outputs of mismatches) {
     expect(() => new GPUExpressionProgram(graph, {outputs})).toThrow();
@@ -51,9 +50,9 @@ test('checked output selection validates resolved results', () => {
 export function checkSelectionTypes(graph: GPUGraph | GPUSimpleGraph, device: Device) {
   const compiled = graph.compile(device, {
     outputs: {
-      positions: gpuGraph.vector('float32x2'),
-      count: gpuGraph.scalar('uint32'),
-      image: gpuGraph.texture({format: 'rgba8unorm'})
+      positions: {type: 'vector', format: 'float32x2'},
+      count: {type: 'scalar', format: 'uint32'},
+      image: {type: 'texture', format: 'rgba8unorm'}
     },
     outputLocations: {count: 'cpu'}
   });
@@ -101,7 +100,7 @@ export function checkUncheckedSelectionTypes(
 test('each compilation captures one operation contract and supports retrying a selection', () => {
   const device = new NullDevice({});
   const graph = new GPUSimpleGraph();
-  graph.addInput('value', gpuGraph.scalar('float32'));
+  graph.addInput('value', {type: 'scalar', format: 'float32'});
   const operation = new GPUExpressionOperation({output: 'scaled', expression: 'value * 2'});
   const contract = vi.spyOn(operation, 'contract', 'get');
   graph.add(operation);
@@ -129,7 +128,10 @@ export function checkTargetTypes(
   texture: Texture
 ) {
   const compiled = graph.compile(device, {
-    outputs: {numbers: gpuGraph.vector('float32'), image: gpuGraph.texture({format: 'rgba8unorm'})}
+    outputs: {
+      numbers: {type: 'vector', format: 'float32'},
+      image: {type: 'texture', format: 'rgba8unorm'}
+    }
   });
   compiled.prepare({outputTargets: {numbers: vector, image: texture}});
   // @ts-expect-error Output targets use selected names.
@@ -139,17 +141,22 @@ export function checkTargetTypes(
   // @ts-expect-error Host storage cannot back a GPU output.
   compiled.run({outputTargets: {numbers: host}});
   const readback = graph.compile(device, {
-    outputs: {a: gpuGraph.vector('float32'), b: gpuGraph.vector('float32')},
+    outputs: {
+      a: {type: 'vector', format: 'float32'},
+      b: {type: 'vector', format: 'float32'}
+    },
     outputLocations: {b: 'cpu'}
   });
   // @ts-expect-error CPU execution owns all results, including GPU-resident siblings.
   readback.run({outputTargets: {a: vector}});
   graph.compile(device, {
     // @ts-expect-error Texture extents belong to declarations.
-    outputs: {image: gpuGraph.texture({format: 'rgba8unorm', extent: {width: 2, height: 2}})}
+    outputs: {
+      image: {type: 'texture', format: 'rgba8unorm', extent: {width: 2, height: 2}}
+    }
   });
   graph.compile(device, {
-    outputs: {image: gpuGraph.texture({format: 'rgba8unorm'})},
+    outputs: {image: {type: 'texture', format: 'rgba8unorm'}},
     // @ts-expect-error Texture readback is unsupported.
     outputLocations: {image: 'cpu'}
   });

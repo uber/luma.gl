@@ -23,7 +23,7 @@ import {
   resolveGPUGraphDeclarations
 } from './gpu-graph-declarations';
 import {GPUGraphVector, type GPUGraphScalar, type GPUGraphVectorFormat} from './gpu-graph-value';
-import {GPUCompositeOperation, isGPUOperation, type GPUGraphOperation} from './gpu-operation';
+import {GPUCompositeOperation, isGPUGraphOperation, type GPUGraphStep} from './gpu-operation';
 import {GPULoopOperation} from './gpu-control-flow-operation';
 import {
   GPUExpressionOperation,
@@ -84,7 +84,7 @@ export type GPUExpressionVectorShape = {
 /** Snapshot of declarations and checked expressions; contains no bound resources. @internal */
 export class GPUExpressionProgram {
   readonly operationContracts: GPUOperationContracts;
-  private readonly contracts = new Map<GPUGraphOperation, GPUOperationContract>();
+  private readonly contracts = new Map<GPUGraphStep, GPUOperationContract>();
   private readonly textureLifetimes = new Map<string, {first: number; last: number}>();
   private readonly resultNames: ReadonlySet<string>;
   readonly expressions: readonly GPUExpressionPlan[];
@@ -92,7 +92,7 @@ export class GPUExpressionProgram {
   readonly requiresCPUExecution: boolean;
   /** Output residency captured at compilation. */
   readonly outputLocations: Readonly<Record<string, 'cpu' | 'gpu'>>;
-  readonly operations: readonly GPUGraphOperation[];
+  readonly operations: readonly GPUGraphStep[];
   readonly outputs: readonly string[];
   readonly scalars: readonly GPUGraphScalar[];
   readonly vectors: readonly GPUGraphVector[];
@@ -104,18 +104,18 @@ export class GPUExpressionProgram {
     this.scalars = program.scalars;
     this.vectors = program.vectors;
     this.textures = program.textures;
-    const operations: GPUGraphOperation[] = [];
-    const flatten = (operation: GPUGraphOperation): void => {
+    const operations: GPUGraphStep[] = [];
+    const flatten = (operation: GPUGraphStep): void => {
       if (operation instanceof GPUCompositeOperation && operation.type === 'composite')
         operation.operations.forEach(flatten);
       else {
         if (operation instanceof GPUCompositeOperation) {
-          const containsShaderPass = (child: GPUGraphOperation): boolean =>
+          const containsShaderPass = (child: GPUGraphStep): boolean =>
             child instanceof GPUFullscreenDrawOperation ||
             (child instanceof GPUCompositeOperation && child.operations.some(containsShaderPass));
           if (operation.operations.some(containsShaderPass))
             throw new Error('Shader-pass operations inside control flow are not supported');
-          const containsExpression = (child: GPUGraphOperation): boolean =>
+          const containsExpression = (child: GPUGraphStep): boolean =>
             child instanceof GPUExpressionOperation ||
             (child instanceof GPUCompositeOperation && child.operations.some(containsExpression));
           if (operation.operations.some(containsExpression))
@@ -142,7 +142,7 @@ export class GPUExpressionProgram {
     for (const operation of operations) {
       if (operation instanceof GPUExpressionOperation)
         precedingScalarProducers.set(operation, new Set(scalarProducers));
-      if (!isGPUOperation(operation)) continue;
+      if (!isGPUGraphOperation(operation)) continue;
       try {
         const contract = getPlanningContract(operation, this.scalars, this.operationContracts);
         if (!contract) continue;
@@ -640,7 +640,7 @@ export class GPUExpressionProgram {
 
 /** Fixed-count loops guarantee scalar writes; conditional bodies do not. */
 function getPlanningContract(
-  operation: GPUGraphOperation,
+  operation: GPUGraphStep,
   scalars: readonly GPUGraphScalar[],
   contracts: GPUOperationContracts
 ): GPUOperationContract | undefined {

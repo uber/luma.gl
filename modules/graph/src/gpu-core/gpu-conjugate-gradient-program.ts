@@ -31,13 +31,15 @@ export function createGPUConjugateGradientGraph(props: {
     throw new Error(`${id} toleranceSquared must be positive`);
   const n = props.size,
     program = new GPUGraph({id});
-  const rowOffsets = program.vector(`${id}-row-offsets`, 'uint32', n + 1, {external: true}),
-    columnIndices = program.vector(`${id}-column-indices`, 'uint32', props.nonZeros, {
+  const rowOffsets = program.compiler.vector(`${id}-row-offsets`, 'uint32', n + 1, {
       external: true
     }),
-    values = program.vector(`${id}-values`, 'float32', props.nonZeros, {external: true}),
-    rhs = program.vector(`${id}-rhs`, 'float32', n, {external: true}),
-    solution = program.vector(`${id}-x`, 'float32', n, {external: true});
+    columnIndices = program.compiler.vector(`${id}-column-indices`, 'uint32', props.nonZeros, {
+      external: true
+    }),
+    values = program.compiler.vector(`${id}-values`, 'float32', props.nonZeros, {external: true}),
+    rhs = program.compiler.vector(`${id}-rhs`, 'float32', n, {external: true}),
+    solution = program.compiler.vector(`${id}-x`, 'float32', n, {external: true});
   const matrix = new GPUGraphCSRMatrix({
     id: `${id}-matrix`,
     rows: n,
@@ -47,21 +49,21 @@ export function createGPUConjugateGradientGraph(props: {
     values,
     statistics: props.statistics
   });
-  const ax = program.vector(`${id}-ax`, 'float32', n),
-    residual = program.vector(`${id}-r`, 'float32', n),
-    search = program.vector(`${id}-p`, 'float32', n),
-    q = program.vector(`${id}-q`, 'float32', n);
-  const rr = program.scalar(`${id}-rr`, 'float32'),
-    pq = program.scalar(`${id}-pq`, 'float32'),
-    alpha = program.scalar(`${id}-alpha`, 'float32'),
-    newRR = program.scalar(`${id}-new-rr`, 'float32'),
-    beta = program.scalar(`${id}-beta`, 'float32'),
-    negAlpha = program.scalar(`${id}-neg-alpha`, 'float32'),
-    minusOne = program.scalar(`${id}-minus-one`, 'float32'),
-    tolerance = program.scalar(`${id}-tolerance-squared`, 'float32'),
-    active = program.scalar(`${id}-active`, 'uint32'),
-    zero = program.scalar(`${id}-zero`, 'float32'),
-    breakdown = program.scalar(`${id}-breakdown`, 'uint32');
+  const ax = program.compiler.vector(`${id}-ax`, 'float32', n),
+    residual = program.compiler.vector(`${id}-r`, 'float32', n),
+    search = program.compiler.vector(`${id}-p`, 'float32', n),
+    q = program.compiler.vector(`${id}-q`, 'float32', n);
+  const rr = program.compiler.scalar(`${id}-rr`, 'float32'),
+    pq = program.compiler.scalar(`${id}-pq`, 'float32'),
+    alpha = program.compiler.scalar(`${id}-alpha`, 'float32'),
+    newRR = program.compiler.scalar(`${id}-new-rr`, 'float32'),
+    beta = program.compiler.scalar(`${id}-beta`, 'float32'),
+    negAlpha = program.compiler.scalar(`${id}-neg-alpha`, 'float32'),
+    minusOne = program.compiler.scalar(`${id}-minus-one`, 'float32'),
+    tolerance = program.compiler.scalar(`${id}-tolerance-squared`, 'float32'),
+    active = program.compiler.scalar(`${id}-active`, 'uint32'),
+    zero = program.compiler.scalar(`${id}-zero`, 'float32'),
+    breakdown = program.compiler.scalar(`${id}-breakdown`, 'uint32');
   program.add([
     new GPUGraphScalarLiteral({output: minusOne, value: -1}),
     new GPUGraphScalarLiteral({output: tolerance, value: props.toleranceSquared}),

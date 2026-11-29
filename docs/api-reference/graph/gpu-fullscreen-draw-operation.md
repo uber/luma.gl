@@ -10,7 +10,7 @@ and selected-view rules.
 ## Color adjustment on either graph
 
 ```typescript
-import {GPUGraph, GPUFullscreenDrawOperation, gpuGraph} from '@luma.gl/graph';
+import {GPUGraph, GPUFullscreenDrawOperation} from '@luma.gl/graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 const graph = useSimpleGraph ? new GPUSimpleGraph() : new GPUGraph();
@@ -21,10 +21,11 @@ graph.add(new GPUFullscreenDrawOperation({
   samplers: {imageSampler: {minFilter: 'nearest', magFilter: 'nearest'}},
   parameters: {gain: 'gain'},
   output: 'result',
-  outputDescriptor: gpuGraph.texture({
+  outputDescriptor: {
+    type: 'texture',
     format: 'rgba8unorm',
     extent: {like: 'image'}
-  }),
+  },
   fragmentSource: `
 fn shade(textureCoordinates: vec2<f32>) -> vec4<f32> {
   let color = textureSample(imageTexture, imageSampler, textureCoordinates);
@@ -32,7 +33,7 @@ fn shade(textureCoordinates: vec2<f32>) -> vec4<f32> {
 }`
 }));
 
-const compiled = graph.compile(device, {outputs: {result: gpuGraph.texture({format: 'rgba8unorm'})}});
+const compiled = graph.compile(device, {outputs: {result: {type: 'texture', format: 'rgba8unorm'}}});
 const {result} = await compiled.run({inputs: {image: sourceTexture, gain: 0.5}});
 // Consume result, then release caller-owned storage.
 result.destroy();
@@ -52,7 +53,7 @@ The image and gain can change on every invocation without changing the authored 
 | `samplers` | Shader sampler binding name → immutable color sampler properties. No implicit sampler is added. |
 | `parameters` | Generated `parameters` uniform field name → logical scalar name. |
 | `output` | Logical result name, declared by the operation. |
-| `outputDescriptor` | `gpuGraph.texture(...)` with a color format and explicit fixed or inherited extent. |
+| `outputDescriptor` | A texture descriptor with a color format and explicit fixed or inherited extent. |
 
 The operation snapshots these descriptions. Texture and sampler binding names must be distinct
 WGSL identifiers. `parameters`, `shade`, `vertexMain`, `fragmentMain`, and the `GraphShaderPass`

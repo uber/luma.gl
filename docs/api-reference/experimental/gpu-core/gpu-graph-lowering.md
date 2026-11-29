@@ -10,7 +10,7 @@ import {GPUOperationContract} from '@site/src/components/docs/gpu-operation-cont
 
 ```text
 GPUGraph
-  GPUOperation
+  GPUGraphOperation
   Composite
   Conditional
   Loop
@@ -57,7 +57,7 @@ Loops without runtime predicates can already lower by bounded unrolling. Runtime
 
 ## Execution primitives
 
-Semantic operations use registered backend lowerers. Concrete `GPUGraphPrimitive` objects return
+Semantic operations use registered backend lowerers. Concrete `GPUGraphCommandProducer` objects return
 nodes through `getCommandNodes(graph)`; their decision is recorded as `explicit-command-nodes`.
 Construction may allocate graph-owned scratch but cannot schedule work. There is no legacy mutation
 fallback.

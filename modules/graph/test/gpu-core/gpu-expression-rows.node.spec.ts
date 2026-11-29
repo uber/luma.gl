@@ -10,10 +10,10 @@ import {GPUExpressionProgram} from '../../src/gpu-core/gpu-expression-plan';
 for (const width of [2, 3, 4] as const) {
   test(`typed expression rows infer width ${width} and preserve it through casts`, () => {
     const graph = new GPUGraph();
-    graph.vector('positions', `float32x${width}`);
-    graph.vector('weights', 'float32');
-    graph.scalar('scale', 'float32');
-    graph.vector('output', `sint32x${width}`);
+    graph.compiler.vector('positions', `float32x${width}`);
+    graph.compiler.vector('weights', 'float32');
+    graph.compiler.scalar('scale', 'float32');
+    graph.compiler.vector('output', `sint32x${width}`);
     graph.add(
       new GPUExpressionOperation({
         output: 'output',
@@ -27,9 +27,9 @@ for (const width of [2, 3, 4] as const) {
 for (const expression of ['left + right', 'pow(left, right)']) {
   test(`typed expression rejects incompatible widths: ${expression}`, () => {
     const graph = new GPUGraph();
-    graph.vector('left', 'float32x2');
-    graph.vector('right', 'float32x3');
-    graph.vector('output', 'float32x3');
+    graph.compiler.vector('left', 'float32x2');
+    graph.compiler.vector('right', 'float32x3');
+    graph.compiler.vector('output', 'float32x3');
     graph.add(new GPUExpressionOperation({output: 'output', expression}));
     expect(() => new GPUExpressionProgram(graph)).toThrow(/width/);
   });
@@ -45,8 +45,8 @@ test('typed expression rejects integer arithmetic, width-changing casts and next
     'dot(input, input)'
   ]) {
     const graph = new GPUGraph();
-    graph.vector('input', 'uint32x2');
-    graph.vector('output', 'float32x3');
+    graph.compiler.vector('input', 'uint32x2');
+    graph.compiler.vector('output', 'float32x3');
     graph.add(new GPUExpressionOperation({output: 'output', expression}));
     expect(() => new GPUExpressionProgram(graph)).toThrow();
   }
@@ -60,7 +60,7 @@ test('typed transient vectors partition by row bytes and retain packed metadata'
   });
   try {
     const graph = new GPUGraph();
-    graph.vector('scratch', 'float32x3', 5);
+    graph.compiler.vector('scratch', 'float32x3', 5);
     const compiled = new GPUGraphCompiler(device).compile(graph);
     const vector = compiled.vectors.get('scratch')!;
     expect(vector.data.map(chunk => chunk.length)).toEqual([2, 2, 1]);

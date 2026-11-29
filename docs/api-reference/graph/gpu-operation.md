@@ -1,6 +1,6 @@
-# GPUOperation contracts
+# GPUGraphOperation contracts
 
-A `GPUOperation` describes logical work. Its contract identifies graph values it reads and
+A `GPUGraphOperation` describes logical work. Its contract identifies graph values it reads and
 writes and how vector output dimensions are determined. A supplied lowering turns the
 operation into command-graph passes. Contracts do not execute work or own GPU storage.
 
@@ -14,9 +14,9 @@ operations already provide these contracts and their backend lowerings.
 ## Contract types
 
 ```typescript
-import {GPUGraph, gpuGraph, type GPUOperation, type GPUOperationContract, type GPUOperationLowering} from '@luma.gl/graph';
+import {GPUGraph, type GPUGraphOperation, type GPUOperationContract, type GPUOperationLowering} from '@luma.gl/graph';
 
-class CopyRows implements GPUOperation {
+class CopyRows implements GPUGraphOperation {
   readonly type = 'copy-rows';
   readonly contract: GPUOperationContract;
 
@@ -26,7 +26,7 @@ class CopyRows implements GPUOperation {
     readonly output: string
   ) {
     this.contract = {
-      outputs: {[output]: gpuGraph.vector('uint32x2')},
+      outputs: {[output]: {type: 'vector', format: 'uint32x2'}},
       values: [
         {value: input, access: 'read'},
         {value: output, access: 'write', shape: {like: input}}

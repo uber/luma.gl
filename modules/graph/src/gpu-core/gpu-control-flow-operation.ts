@@ -4,8 +4,8 @@
 
 import {
   GPUCompositeOperation,
-  type GPUOperation,
   type GPUGraphOperation,
+  type GPUGraphStep,
   type GPUOperationMetadata
 } from './gpu-operation';
 import type {GPUGraphScalar} from './gpu-graph-value';
@@ -26,11 +26,11 @@ export class GPUConditionalOperation extends GPUCompositeOperation {
   constructor(props: {
     id?: string;
     predicate: GPUOperationPredicate;
-    body: GPUGraphOperation | readonly GPUGraphOperation[];
+    body: GPUGraphStep | readonly GPUGraphStep[];
     metadata?: GPUOperationMetadata;
     lowering?: GPUControlFlowLowering;
   }) {
-    const operations = Array.isArray(props.body) ? props.body : [props.body as GPUGraphOperation];
+    const operations = Array.isArray(props.body) ? props.body : [props.body as GPUGraphStep];
     super({id: props.id ?? 'gpu-conditional-operation', operations, metadata: props.metadata});
     this.predicate = Object.freeze({...props.predicate});
     this.lowering = props.lowering ?? 'auto';
@@ -44,14 +44,14 @@ export class GPULoopOperation extends GPUCompositeOperation {
   readonly lowering: GPUControlFlowLowering;
   constructor(props: {
     id?: string;
-    body: GPUGraphOperation | readonly GPUGraphOperation[];
+    body: GPUGraphStep | readonly GPUGraphStep[];
     predicate?: GPUOperationPredicate;
     maximumIterations: number;
     minimumIterations?: number;
     metadata?: GPUOperationMetadata;
     lowering?: GPUControlFlowLowering;
   }) {
-    const operations = Array.isArray(props.body) ? props.body : [props.body as GPUGraphOperation];
+    const operations = Array.isArray(props.body) ? props.body : [props.body as GPUGraphStep];
     super({id: props.id ?? 'gpu-loop-operation', operations, metadata: props.metadata});
     if (!Number.isSafeInteger(props.maximumIterations) || props.maximumIterations < 1)
       throw new Error(`${this.id} maximumIterations must be a positive safe integer`);
@@ -69,7 +69,7 @@ export class GPULoopOperation extends GPUCompositeOperation {
   }
 }
 export function isGPUControlFlowOperation(
-  operation: GPUOperation
+  operation: GPUGraphOperation
 ): operation is GPUConditionalOperation | GPULoopOperation {
   return operation.type === 'conditional' || operation.type === 'loop';
 }

@@ -55,10 +55,10 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
     const device = await getDevice();
     if (!device) return;
     const graph = makeGraph();
-    graph.vector('positions', 'float32x3');
-    graph.vector('weights', 'float32');
-    graph.scalar('scale', 'float32');
-    graph.vector('built', 'float32x4');
+    graph.compiler.vector('positions', 'float32x3');
+    graph.compiler.vector('weights', 'float32');
+    graph.compiler.scalar('scale', 'float32');
+    graph.compiler.vector('built', 'float32x4');
     graph.add(new GPUExpressionOperation({output: 'built', expression: 'vec4(positions, scale)'}));
     const cases: {
       name: string;
@@ -135,7 +135,7 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
       }
     ];
     for (const entry of cases) {
-      graph.vector(entry.name, entry.format);
+      graph.compiler.vector(entry.name, entry.format);
       graph.add(new GPUExpressionOperation({output: entry.name, expression: entry.expression}));
     }
     const compiled = graph.compile<Record<string, GPUVector>>(device, {
@@ -203,9 +203,9 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
     const device = await getDevice();
     if (!device) return;
     const graph = makeGraph();
-    graph.vector('ids', 'uint32x2');
-    graph.scalar('last', 'uint32');
-    graph.vector('output', 'uint32x4');
+    graph.compiler.vector('ids', 'uint32x2');
+    graph.compiler.scalar('last', 'uint32');
+    graph.compiler.vector('output', 'uint32x4');
     graph.add(new GPUExpressionOperation({output: 'output', expression: 'vec4(ids.yx, last.xx)'}));
     const compiled = graph.compile<Record<string, GPUVector>>(device);
     const ids = makeVector(device, 'uint32x2', [[16777217, 4294967295]]);
@@ -224,8 +224,8 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
     const device = await getDevice();
     if (!device) return;
     const graph = makeGraph();
-    graph.scalar('scale', 'float32');
-    graph.scalar('output', 'float32');
+    graph.compiler.scalar('scale', 'float32');
+    graph.compiler.scalar('output', 'float32');
     graph.add(new GPUExpressionOperation({output: 'output', expression: 'vec3(1, scale, 3).y'}));
     const compiled = graph.compile<Record<string, GPUVector>>(device);
     try {

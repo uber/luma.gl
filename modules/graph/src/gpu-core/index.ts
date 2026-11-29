@@ -577,7 +577,7 @@ export {
   createGPURenderCommandNode
 } from './gpu-command-node';
 export type {
-  GPUNode,
+  GPUGraphNode,
   GPUCommandNode,
   GPUCommandNodeProducer,
   GPUCommandNodeType,
@@ -588,19 +588,19 @@ export type {
 export {
   getGPUOperationTree,
   GPUCompositeOperation,
-  isGPUCommandNodeProducer,
-  isGPUOperation
+  isGPUGraphCommandProducer,
+  isGPUGraphOperation
 } from './gpu-operation';
 export type {
-  GPUOperation,
+  GPUGraphOperation,
   GPUOperationConstraints,
   GPUOperationLike,
   GPUOperationMetadata,
   GPUOperationResource,
   GPUOperationTree,
   GPUOperationWorkload,
-  GPUGraphOperation,
-  GPUGraphPrimitive
+  GPUGraphStep,
+  GPUGraphCommandProducer
 } from './gpu-operation';
 export {
   gpuIf,
@@ -701,7 +701,6 @@ export type {
   GPUOperationVectorShape
 } from './gpu-operation-contract';
 
-export {gpuGraph} from './gpu-graph-value';
 export type {
   GPUGraphScalarDescriptor,
   GPUGraphVectorDescriptor,

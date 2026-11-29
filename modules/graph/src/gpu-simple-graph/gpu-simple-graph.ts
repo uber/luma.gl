@@ -40,7 +40,7 @@ import {
   getGPUOperationTree,
   type GPUOperationLike,
   type GPUOperationTree,
-  type GPUGraphOperation
+  type GPUGraphStep
 } from '@luma.gl/graph/gpu-core';
 import {
   GPUSimpleGraphOperation,
@@ -96,7 +96,7 @@ export class GPUSimpleGraph<Parameters = void> {
   readonly id: string;
   private readonly leafOperations: SimpleOperation[] = [];
   private readonly evaluatorIds = new Set<string>();
-  private readonly programOperations: GPUGraphOperation[] = [];
+  private readonly programOperations: GPUGraphStep[] = [];
   private compiled = false;
   private readonly renderOperations: GPURenderOperation<Parameters>[] = [];
 
@@ -142,22 +142,25 @@ export class GPUSimpleGraph<Parameters = void> {
       : this.declarations.addInput(id, descriptor);
   }
 
-  scalar<T extends GPUGraphScalarFormat>(id: string, format: T) {
-    assert(!this.compiled);
-    return this.declarations.scalar(id, format);
-  }
+  /** Named scalar and vector declarations for explicit compiler authoring. */
+  readonly compiler = {
+    scalar: <T extends GPUGraphScalarFormat>(id: string, format: T) => {
+      assert(!this.compiled);
+      return this.declarations.compiler.scalar(id, format);
+    },
 
-  vector<T extends GPUGraphVectorFormat>(
-    id: string,
-    format: T,
-    lengthOrProps?:
-      | number
-      | {length?: number; external?: boolean; chunkLengths?: readonly number[]},
-    props: {external?: boolean; chunkLengths?: readonly number[]} = {}
-  ) {
-    assert(!this.compiled);
-    return this.declarations.vector(id, format, lengthOrProps, props);
-  }
+    vector: <T extends GPUGraphVectorFormat>(
+      id: string,
+      format: T,
+      lengthOrProps?:
+        | number
+        | {length?: number; external?: boolean; chunkLengths?: readonly number[]},
+      props: {external?: boolean; chunkLengths?: readonly number[]} = {}
+    ) => {
+      assert(!this.compiled);
+      return this.declarations.compiler.vector(id, format, lengthOrProps, props);
+    }
+  };
 
   /** Accepts evaluator operations, semantic composites, and recursively nested arrays. */
   add<Operation extends GPUOperationLike>(
@@ -179,7 +182,7 @@ export class GPUSimpleGraph<Parameters = void> {
     const pending: (SimpleOperation | GPURenderOperation<Parameters>)[] = [];
     let hasRenderOperation = this.renderOperations.length > 0;
     const pendingEvaluatorIds = new Set<string>();
-    const operations: GPUGraphOperation[] = [];
+    const operations: GPUGraphStep[] = [];
     const visit = (value: GPUOperationLike): void => {
       if (Array.isArray(value)) {
         for (const child of value) visit(child);
@@ -224,7 +227,7 @@ export class GPUSimpleGraph<Parameters = void> {
         for (const child of value) collect(child);
       } else {
         // Arrays were handled above; this is one semantic operation or group.
-        operations.push(value as GPUGraphOperation);
+        operations.push(value as GPUGraphStep);
       }
     };
     visit(operation);

@@ -100,10 +100,10 @@ import.
 
 ## Extension libraries
 
-Small algorithm libraries can implement the structural `GPUGraphPrimitive` interface:
+Small algorithm libraries can implement the structural `GPUGraphCommandProducer` interface:
 
 ```ts
-class GPUAlgorithm implements GPUGraphPrimitive {
+class GPUAlgorithm implements GPUGraphCommandProducer {
   getCommandNodes<Parameters>(graph: GPUCommandGraph<Parameters>): readonly GPUCommandNode<Parameters>[] {
     const output = createTransientView(
       graph,
@@ -120,12 +120,16 @@ class GPUAlgorithm implements GPUGraphPrimitive {
 graph.add(new GPUAlgorithm());
 ```
 
-`graph.add(node)` accepts command nodes, leaf primitives, groups exposing `getNodes()`, and arrays.
-Groups return child primitives or nested groups without receiving a graph. The graph recursively
-expands them in depth-first order and calls `getCommandNodes(graph)` on leaves before scheduling
-their compute, render, and copy nodes. `GPUNode<Parameters>` describes this structural input. It rejects additions after compilation, before invoking the primitive.
-Use `getCommandNodes(graph)` directly when you need to inspect or transform nodes before scheduling
-them with `addGPUCommandNodes(graph, nodes)`.
+Pass a `GPUGraphNode<Parameters>` to `GPUCommandGraph.add()`. A node can be a
+concrete command, a producer, a group exposing `getNodes()`, or an array of nodes.
+The command graph passes itself to each producer's `getCommandNodes(graph)` and
+recursively expands the result in depth-first order. Concrete compute, render,
+and copy commands are scheduled in that order. Additions after compilation fail
+before any producer is invoked.
+
+To inspect a producer's results before scheduling, call `getCommandNodes(graph)`
+directly. Pass the returned list to `graph.add(nodes)` to expand nested producers.
+Use `addGPUCommandNodes(graph, nodes)` when the list contains only concrete commands.
 
 A primitive only declares resources and constructs nodes. It does not compile the graph, encode commands,
 submit work, or read results back. This keeps ownership and scheduling with the application and

@@ -5,7 +5,7 @@
 import type {GPUVector} from '@luma.gl/graph/gpu-data';
 import {expect, test} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, GPUCPUOperation, GPUExpressionOperation, gpuGraph} from '@luma.gl/graph';
+import {GPUGraph, GPUCPUOperation, GPUExpressionOperation} from '@luma.gl/graph';
 
 test('GPUGraph CPU outputs resolve shapes per run and retain caller-owned results', async ({
   skip
@@ -13,12 +13,15 @@ test('GPUGraph CPU outputs resolve shapes per run and retain caller-owned result
   const device = await getWebGPUTestDevice();
   if (!device) return skip();
   const graph = new GPUGraph();
-  graph.addInput('count', gpuGraph.scalar('uint32'));
+  graph.addInput('count', {type: 'scalar', format: 'uint32'});
   graph.add(
     new GPUCPUOperation({
       id: 'mesh',
       inputs: {count: 'count'},
-      outputs: {positions: gpuGraph.vector('float32x2'), indices: gpuGraph.vector('uint32')},
+      outputs: {
+        positions: {type: 'vector', format: 'float32x2'},
+        indices: {type: 'vector', format: 'uint32'}
+      },
       execute({inputs}) {
         const count = inputs.count;
         if (typeof count !== 'number') throw new Error('Expected scalar');
@@ -77,7 +80,7 @@ test('GPUGraph retains its executor while an async CPU callback is pending', asy
     new GPUCPUOperation({
       id: 'wait',
       inputs: {},
-      outputs: {result: gpuGraph.vector('float32')},
+      outputs: {result: {type: 'vector', format: 'float32'}},
       async execute() {
         await pending;
         return {result: new Float32Array([9])};
@@ -101,11 +104,11 @@ test('CPU output residency is captured at compile time', async ({skip}) => {
   const device = await getWebGPUTestDevice();
   if (!device) return skip();
   const graph = new GPUGraph();
-  graph.addInput('scale', gpuGraph.scalar('float32'));
+  graph.addInput('scale', {type: 'scalar', format: 'float32'});
   graph.add(new GPUExpressionOperation({output: 'result', expression: 'scale * 2'}));
   const outputLocations: {result: 'cpu' | 'gpu'} = {result: 'cpu'};
   const compiled = graph.compile(device, {
-    outputs: {result: gpuGraph.scalar('float32')},
+    outputs: {result: {type: 'scalar', format: 'float32'}},
     outputLocations
   });
   try {

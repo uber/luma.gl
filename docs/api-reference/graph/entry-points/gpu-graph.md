@@ -5,5 +5,5 @@ directly with command passes, resource handles, and scheduling. A lowering can i
 logical operation as several physical passes.
 
 For application code, start with the [package root](../getting-started.md).
-The same compiled program supports both submission through `run()` and appending commands
-to your encoder through `prepare()`.
+Use `run()` for graph-managed submission. When `compiled.supportsCallerOwnedEncoding`
+is true, use `prepare()` to append commands to your own encoder.

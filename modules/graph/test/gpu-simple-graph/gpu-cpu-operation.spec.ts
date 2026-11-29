@@ -9,8 +9,7 @@ import {
   GPUGraph,
   GPUCPUOperation,
   GPUUploadOperation,
-  GPUExpressionOperation,
-  gpuGraph
+  GPUExpressionOperation
 } from '@luma.gl/graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
@@ -31,7 +30,7 @@ for (const backend of ['webgl', 'webgpu', 'webgpu-graph']) {
       new GPUCPUOperation({
         id: 'expand',
         inputs: {source: 'doubled'},
-        outputs: {expanded: gpuGraph.vector('float32')},
+        outputs: {expanded: {type: 'vector', format: 'float32'}},
         async execute({inputs}) {
           const source = inputs.source;
           if (typeof source === 'number') throw new Error('Expected vector');
@@ -64,13 +63,13 @@ for (const backend of ['simple', 'graph']) {
     const device = await getWebGPUTestDevice();
     if (!device) return skip();
     const graph = backend === 'graph' ? new GPUGraph() : new GPUSimpleGraph();
-    graph.addInput('scale', gpuGraph.scalar('float32'));
+    graph.addInput('scale', {type: 'scalar', format: 'float32'});
     graph.add(new GPUExpressionOperation({output: 'factor', expression: 'scale * 2'}));
     graph.add(
       new GPUCPUOperation({
         id: 'source',
         inputs: {},
-        outputs: {source: gpuGraph.vector('float32')},
+        outputs: {source: {type: 'vector', format: 'float32'}},
         execute: () => ({source: new Float32Array([2, 3])})
       })
     );

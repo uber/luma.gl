@@ -6,7 +6,6 @@
 import {assert} from '@luma.gl/core';
 import type {Projection} from '@math.gl/geospatial/projection-types';
 import {GPUCPUOperation} from '../gpu-core/gpu-cpu-operation';
-import {gpuGraph} from '../gpu-core/gpu-graph-value';
 
 export type CPUProjectionOperationProps = {
   id: string;
@@ -23,7 +22,7 @@ export class CPUProjectionOperation extends GPUCPUOperation {
     super({
       id: props.id,
       inputs: {positions: props.input},
-      outputs: {[props.output]: gpuGraph.vector(props.format)},
+      outputs: {[props.output]: {type: 'vector', format: props.format}},
       async execute({inputs}) {
         const input = inputs['positions'];
         // Coordinates must match the declared packed Float32 dimension.

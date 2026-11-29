@@ -3,9 +3,9 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {describe, expect, it} from 'vitest';
-import {GPUCompositeOperation, type GPUOperation} from '../../src/gpu-core/gpu-operation';
+import {GPUCompositeOperation, type GPUGraphOperation} from '../../src/gpu-core/gpu-operation';
 
-function operation(id: string): GPUOperation {
+function operation(id: string): GPUGraphOperation {
   return {id, type: 'test'};
 }
 
@@ -17,7 +17,10 @@ describe('GPU operation IR', () => {
     });
     expect(composite.id).toBe('iteration');
     expect(composite.type).toBe('composite');
-    expect(composite.operations.map(child => (child as GPUOperation).id)).toEqual(['spmv', 'dot']);
+    expect(composite.operations.map(child => (child as GPUGraphOperation).id)).toEqual([
+      'spmv',
+      'dot'
+    ]);
   });
 
   it('supports shorthand composite construction', () => {

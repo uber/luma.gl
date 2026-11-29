@@ -5,7 +5,7 @@
 import {assert, type Device} from '@luma.gl/core';
 import {CPUData, CPUVector, GPUVector, getGPUVectorFormatInfo} from '@luma.gl/graph/gpu-data';
 import {GPUGraph} from './gpu-graph';
-import {gpuGraph} from './gpu-graph-value';
+import {valueDescriptors} from './gpu-graph-value';
 import {GPUCPUOperation, type GPUCPUVector, type GPUCPUArray} from './gpu-cpu-operation';
 import {GPUExpressionProgram, type GPUGraphRunBindings} from './gpu-expression-plan';
 import {GPUUploadOperation} from './gpu-transfer-operation';
@@ -48,7 +48,7 @@ export class GPUCPUExecution {
       if (vector)
         graph.addInput(
           name,
-          gpuGraph.vector(vector.format, {
+          valueDescriptors.vector(vector.format, {
             length: vector.length,
             chunkLengths: vector.chunkLengths
           })
@@ -56,7 +56,7 @@ export class GPUCPUExecution {
       else
         graph.addInput(
           name,
-          gpuGraph.scalar(program.scalars.find(value => value.id === name)!.format)
+          valueDescriptors.scalar(program.scalars.find(value => value.id === name)!.format)
         );
     };
     try {
@@ -80,7 +80,7 @@ export class GPUCPUExecution {
           if (vector)
             graph.addDeclaration(
               name,
-              gpuGraph.vector(vector.format, {
+              valueDescriptors.vector(vector.format, {
                 length: vector.length,
                 chunkLengths: vector.chunkLengths
               }),
@@ -117,7 +117,7 @@ export class GPUCPUExecution {
         if (vector)
           graph.addInput(
             declaration.id,
-            gpuGraph.vector(vector.format, {
+            valueDescriptors.vector(vector.format, {
               length: vector.length,
               chunkLengths: vector.chunkLengths
             })
@@ -125,7 +125,7 @@ export class GPUCPUExecution {
         else
           graph.addInput(
             declaration.id,
-            gpuGraph.scalar(
+            valueDescriptors.scalar(
               this.program.scalars.find(scalar => scalar.id === declaration.id)!.format
             )
           );
@@ -202,7 +202,7 @@ export class GPUCPUExecution {
           const outputs = await stage.execute({inputs});
           assert(Object.keys(outputs).length === Object.keys(stage.outputs).length);
           for (const name of Object.keys(stage.outputs)) {
-            // The resolved declaration includes constraints supplied through graph.vector().
+            // The resolved declaration includes explicit compiler constraints.
             const descriptor = this.program.vectors.find(vector => vector.id === name)!;
             const result = outputs[name];
             assert(result);

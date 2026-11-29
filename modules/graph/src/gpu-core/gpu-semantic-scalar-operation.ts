@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {GPUOperationContract} from './gpu-operation-contract';
-import type {GPUOperation, GPUOperationMetadata} from './gpu-operation';
+import type {GPUGraphOperation, GPUOperationMetadata} from './gpu-operation';
 import type {GPUGraphScalar} from './gpu-graph-value';
 import type {
   GPUScalarArithmeticOperation,
@@ -12,7 +12,7 @@ import type {
 } from './gpu-scalar-operation';
 
 /** Backend-independent scalar arithmetic/comparison in a GPUGraph. */
-export class GPUGraphScalarOperation implements GPUOperation {
+export class GPUGraphScalarOperation implements GPUGraphOperation {
   get contract(): GPUOperationContract {
     return {
       values: [

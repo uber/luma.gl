@@ -112,9 +112,13 @@ export type {
   GPUOperationValueUse,
   GPUOperationVectorShape
 } from '../gpu-core/gpu-operation-contract';
-export type {GPUOperation} from '../gpu-core/gpu-operation';
+export type {GPUGraphNode} from '../gpu-core/gpu-command-node';
+export type {
+  GPUGraphStep,
+  GPUGraphOperation,
+  GPUGraphCommandProducer
+} from '../gpu-core/gpu-operation';
 
-export {gpuGraph} from '../gpu-core/gpu-graph-value';
 export type {
   GPUGraphScalarDescriptor,
   GPUGraphVectorDescriptor,

@@ -1,6 +1,6 @@
 # GPUSimpleGraph
 
-A thin evaluator-backed executor using GPUOperation metadata and GPUCompositeOperation grouping. Import it from `@luma.gl/graph/gpu-simple-graph`.
+A thin evaluator-backed executor using GPUGraphOperation metadata and GPUCompositeOperation grouping. Import it from `@luma.gl/graph/gpu-simple-graph`.
 
 New code uses `GPUSimpleGraphValue` and `simpleGraphOperations` to author expressions.
 The compiled graph owns the internal evaluators and their dependencies. The existing
@@ -36,9 +36,9 @@ import {
 } from '@luma.gl/graph/gpu-core';
 
 const program = new GPUGraph();
-const input = program.vector('input', 'float32', inputVector.length, {external: true});
-const output = program.vector('output', 'float32', inputVector.length);
-const scale = program.scalar('scale', 'float32');
+const input = program.compiler.vector('input', 'float32', inputVector.length, {external: true});
+const output = program.compiler.vector('output', 'float32', inputVector.length);
+const scale = program.compiler.scalar('scale', 'float32');
 program.add([
   new GPUGraphScalarLiteral({output: scale, value: 2}),
   new GPUGraphVectorMADD({input, scale, addend: input, output})

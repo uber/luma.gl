@@ -10,8 +10,7 @@ import {
   GPUFullscreenDrawOperation,
   GPUCopyOperation,
   GPUExpressionOperation,
-  RenderKernel,
-  gpuGraph
+  RenderKernel
 } from '@luma.gl/graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 import {compileColorAdjustment} from '../../../../examples/v10/gpu-simple-graph/src/color-adjustment';
@@ -48,8 +47,8 @@ for (const simple of [false, true]) {
     const device = await getWebGPUTestDevice();
     if (!device) return skip();
     const graph = simple ? new GPUSimpleGraph() : new GPUGraph();
-    graph.addInput('effect-parameters', gpuGraph.texture({format: 'rgba8unorm'}));
-    graph.addInput('gain', gpuGraph.scalar('float32'));
+    graph.addInput('effect-parameters', {type: 'texture', format: 'rgba8unorm'});
+    graph.addInput('gain', {type: 'scalar', format: 'float32'});
     for (const [input, output] of [
       ['effect-parameters', 'effect-parameters-1'],
       ['effect-parameters-1', 'scratch-two'],
@@ -63,7 +62,7 @@ for (const simple of [false, true]) {
           samplers: {imageSampler: {}},
           parameters: {gain: 'gain'},
           output,
-          outputDescriptor: gpuGraph.texture({format: 'rgba8unorm', extent: {like: input}}),
+          outputDescriptor: {type: 'texture', format: 'rgba8unorm', extent: {like: input}},
           fragmentSource: `fn shade(textureCoordinates: vec2<f32>) -> vec4<f32> {
           let color = textureSample(imageTexture, imageSampler, textureCoordinates);
           return vec4<f32>(color.rgb * parameters.gain, color.a);
@@ -118,14 +117,14 @@ for (const simple of [false, true]) {
     const device = await getWebGPUTestDevice();
     if (!device) return skip();
     const graph = simple ? new GPUSimpleGraph() : new GPUGraph();
-    graph.addInput('image', gpuGraph.texture({format: 'rgba8unorm'}));
-    graph.addInput('overlay', gpuGraph.texture({format: 'rgba8unorm'}));
+    graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
+    graph.addInput('overlay', {type: 'texture', format: 'rgba8unorm'});
     graph.add(
       new GPUFullscreenDrawOperation({
         inputs: {imageTexture: 'image', overlayTexture: 'overlay'},
         samplers: {nearestSampler: {}, linearSampler: {minFilter: 'linear', magFilter: 'linear'}},
         output: 'result',
-        outputDescriptor: gpuGraph.texture({format: 'rgba8unorm', extent: {like: 'image'}}),
+        outputDescriptor: {type: 'texture', format: 'rgba8unorm', extent: {like: 'image'}},
         fragmentSource: `fn shade(textureCoordinates: vec2<f32>) -> vec4<f32> {
         return mix(textureSample(imageTexture, nearestSampler, textureCoordinates),
           textureSample(overlayTexture, linearSampler, textureCoordinates), 0.5);
@@ -252,10 +251,10 @@ for (const simple of [false, true]) {
     const device = await getWebGPUTestDevice();
     if (!device) return skip();
     const graph = simple ? new GPUSimpleGraph() : new GPUGraph();
-    graph.addInput('image', gpuGraph.texture({format: 'rgba8unorm'}));
-    graph.addInput('gain', gpuGraph.scalar('float32'));
-    graph.addInput('offset', gpuGraph.scalar('sint32'));
-    graph.addInput('blue', gpuGraph.scalar('uint32'));
+    graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
+    graph.addInput('gain', {type: 'scalar', format: 'float32'});
+    graph.addInput('offset', {type: 'scalar', format: 'sint32'});
+    graph.addInput('blue', {type: 'scalar', format: 'uint32'});
     graph.add(new GPUExpressionOperation({output: 'effectiveGain', expression: 'gain * 2'}));
     graph.add(
       new GPUFullscreenDrawOperation({
@@ -263,10 +262,11 @@ for (const simple of [false, true]) {
         samplers: {imageSampler: {}},
         parameters: {gain: 'effectiveGain', offset: 'offset', blue: 'blue'},
         output: 'filtered',
-        outputDescriptor: gpuGraph.texture({
+        outputDescriptor: {
+          type: 'texture',
           format: 'rgba8unorm',
           extent: {like: 'image', scale: [0.5, 0.5]}
-        }),
+        },
         fragmentSource: `fn shade(textureCoordinates: vec2<f32>) -> vec4<f32> {
         let color = textureSample(imageTexture, imageSampler, textureCoordinates);
         return vec4<f32>(color.r * parameters.gain, f32(parameters.offset + 1), f32(parameters.blue), 1.0);
@@ -303,13 +303,13 @@ for (const simple of [false, true]) {
     const device = await getWebGPUTestDevice();
     if (!device) return skip();
     const graph = simple ? new GPUSimpleGraph() : new GPUGraph();
-    graph.addInput('image', gpuGraph.texture({format: 'rgba8unorm'}));
+    graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
     graph.add(
       new GPUFullscreenDrawOperation({
         inputs: {imageTexture: 'image'},
         samplers: {imageSampler: {}},
         output: 'result',
-        outputDescriptor: gpuGraph.texture({format: 'rgba8unorm', extent: {like: 'image'}}),
+        outputDescriptor: {type: 'texture', format: 'rgba8unorm', extent: {like: 'image'}},
         fragmentSource:
           'fn shade(textureCoordinates: vec2<f32>) -> vec4<f32> {return textureSample(imageTexture, imageSampler, textureCoordinates);}'
       })

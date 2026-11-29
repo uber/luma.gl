@@ -108,7 +108,7 @@ try {
   type GPUPointSpatialQueryProps,
   type GPUSpatialQueryOutput
 } from '@luma.gl/graph/geospatial';
-import type {GPUGraphPrimitive} from '@luma.gl/graph/gpu-core';
+import type {GPUGraphCommandProducer} from '@luma.gl/graph/gpu-core';
 
 const constructors = [
   GPUHaversineDistance,
@@ -128,7 +128,7 @@ declare const classification: GPUPointInPolygonClassification;
 declare const queryProps: GPUPointSpatialQueryProps;
 declare const queryOutput: GPUSpatialQueryOutput;
 void constructors;
-const gridPrimitive: GPUGraphPrimitive = new GPUGridIndex(gridProps);
+const gridPrimitive: GPUGraphCommandProducer = new GPUGridIndex(gridProps);
 void gridPrimitive;
 void positions;
 void gridProps;

@@ -13,7 +13,7 @@ WebGPU has indirect compute dispatch but no executable graph loop or device-side
 A `GPUGraph` declares backend-independent scalar state:
 
 ```ts
-const active = program.scalar('active', 'uint32');
+const active = program.compiler.scalar('active', 'uint32');
 ```
 
 A control-flow predicate references that logical scalar. Zero means false; non-zero means true. The semantic program contains no WebGPU buffer or binding.

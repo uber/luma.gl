@@ -30,11 +30,14 @@ describe('GPU Graph package entry points', () => {
     expect(graph.GPUGraphTexture).toBe(coreGraph.GPUGraphTexture);
     expect(graph.GPUGraph).not.toBe(graph.GPUCommandGraph);
     const authoredGraph = new graph.GPUGraph({id: 'authored'});
-    expect(authoredGraph.vector('positions', 'float32', 3)).toBeInstanceOf(graph.GPUGraphVector);
+    expect(authoredGraph.compiler.vector('positions', 'float32', 3)).toBeInstanceOf(
+      graph.GPUGraphVector
+    );
     expect(authoredGraph.id).toBe('authored');
   });
 
   it('keeps optional processing modules out of the root API', () => {
+    for (const entry of [graph, coreGraph, focusedGraph]) expect('gpuGraph' in entry).toBe(false);
     expect('GPUDataFrame' in graph).toBe(false);
     expect('GPUVolume' in graph).toBe(false);
     expect('GPUScan' in graph).toBe(false);

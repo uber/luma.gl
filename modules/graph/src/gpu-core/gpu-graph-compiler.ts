@@ -49,10 +49,10 @@ import {
 } from './gpu-command-dispatch-metadata';
 import {
   GPUCompositeOperation,
-  isGPUCommandNodeProducer,
-  isGPUOperation,
+  isGPUGraphCommandProducer,
+  isGPUGraphOperation,
+  type GPUGraphStep,
   type GPUGraphOperation,
-  type GPUOperation,
   type GPUOperationTree
 } from './gpu-operation';
 import {
@@ -78,7 +78,7 @@ export const invocationTextureAllocations = Symbol();
 
 /** Check device-known operation requirements before allocating reusable kernels. @internal */
 export function validateWebGPUOperations<Parameters>(
-  operations: readonly GPUGraphOperation[],
+  operations: readonly GPUGraphStep[],
   compiler: GPUGraphCompiler<Parameters>,
   contracts: GPUOperationContracts
 ): void {
@@ -87,7 +87,7 @@ export function validateWebGPUOperations<Parameters>(
       validateWebGPUOperations(operation.operations, compiler, contracts);
       continue;
     }
-    if (isGPUOperation(operation)) {
+    if (isGPUGraphOperation(operation)) {
       resolveWebGPULowerer(operation, compiler, contracts);
       if (operation instanceof GPUConditionalOperation || operation instanceof GPULoopOperation)
         validateWebGPUOperations(operation.operations, compiler, contracts);
@@ -100,7 +100,7 @@ export function validateWebGPUOperations<Parameters>(
  * Returns undefined when a concrete producer can emit its own command nodes.
  */
 function resolveWebGPULowerer<Parameters>(
-  operation: GPUOperation,
+  operation: GPUGraphOperation,
   compiler: GPUGraphCompiler<Parameters>,
   contracts: GPUOperationContracts
 ) {
@@ -108,7 +108,7 @@ function resolveWebGPULowerer<Parameters>(
     if (!compiler.device.features.has(feature))
       throw new Error(`${operation.id} requires ${feature}`);
   const lowerer = compiler.lowerings.find(lowering => lowering.type === operation.type)?.lower;
-  if (!lowerer && !('getNodes' in operation) && !isGPUCommandNodeProducer(operation))
+  if (!lowerer && !isGPUGraphCommandProducer(operation))
     throw new Error(`GPUGraph operation "${operation.id}" has no WebGPU lowering`);
   return lowerer;
 }
@@ -205,7 +205,7 @@ export class GPUGraphCompiler<Parameters = void> {
     const addTransferUsage = (name: string, usage: number): void => {
       transferUsages.set(name, (transferUsages.get(name) ?? 0) | usage);
     };
-    const collectTransferUsages = (operation: GPUGraphOperation): void => {
+    const collectTransferUsages = (operation: GPUGraphStep): void => {
       if (operation instanceof GPUCompositeOperation)
         operation.operations.forEach(collectTransferUsages);
       else if (operation instanceof GPUUploadOperation)
@@ -615,7 +615,7 @@ export class GPUGraphCompiler<Parameters = void> {
   }
   protected lower(
     graph: GPUCommandLoweringGraph<Parameters>,
-    operation: GPUGraphOperation,
+    operation: GPUGraphStep,
     state: LoweringState
   ): void {
     const id =
@@ -625,7 +625,7 @@ export class GPUGraphCompiler<Parameters = void> {
     state.path.push(id);
     const previousRetainedBuffers = state.retainedBuffers;
     const retainedBuffers = [...previousRetainedBuffers];
-    if (isGPUOperation(operation)) {
+    if (isGPUGraphOperation(operation)) {
       for (const use of state.contracts.get(operation)?.values ?? []) {
         const name = typeof use.value === 'string' ? use.value : use.value.id;
         if (state.transientResultNames.has(name))
@@ -644,7 +644,7 @@ export class GPUGraphCompiler<Parameters = void> {
         for (const child of operation.operations) this.lower(graph, child, state);
         return;
       }
-      if (isGPUOperation(operation)) {
+      if (isGPUGraphOperation(operation)) {
         const lowerer = resolveWebGPULowerer(operation, this, state.contracts);
         if (lowerer) {
           const invoke = () =>
@@ -685,7 +685,7 @@ export class GPUGraphCompiler<Parameters = void> {
           return;
         }
       }
-      if ('getNodes' in operation || isGPUCommandNodeProducer(operation)) {
+      if (isGPUGraphCommandProducer(operation)) {
         state.decisions.push({
           operationId: id,
           operationType: 'command-node-producer',

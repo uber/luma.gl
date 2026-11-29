@@ -7,7 +7,7 @@ import {Buffer} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPUConditionalOperation, GPUGraphScalarLiteral} from '@luma.gl/graph/gpu-core';
-import {GPUGraph, GPUGraphCompiler, gpuGroupAggregate, gpuReduce, gpuGraph} from '@luma.gl/graph';
+import {GPUGraph, GPUGraphCompiler, gpuGroupAggregate, gpuReduce} from '@luma.gl/graph';
 
 for (const operation of ['count', 'sum', 'min', 'max', 'mean'] as const) {
   test(`semantic grouped ${operation} composes with extent across independent chunks`, async ({
@@ -45,9 +45,9 @@ for (const operation of ['count', 'sum', 'min', 'max', 'mean'] as const) {
       [0, 1]
     ]);
     const program = new GPUGraph();
-    program.addInput('keys', gpuGraph.vector('uint32'));
-    program.addInput('weights', gpuGraph.vector('float32'));
-    program.addInput('mask', gpuGraph.vector('uint32'));
+    program.addInput('keys', {type: 'vector', format: 'uint32'});
+    program.addInput('weights', {type: 'vector', format: 'float32'});
+    program.addInput('mask', {type: 'vector', format: 'uint32'});
     program.add(
       operation === 'count'
         ? gpuGroupAggregate({
@@ -133,8 +133,8 @@ test('semantic aggregation reuses borrowed destinations and resets them between 
   const mask = makeVector([0, 1]);
   const target = makeVector([123, 456]);
   const program = new GPUGraph();
-  program.addInput('keys', gpuGraph.vector('uint32'));
-  program.addInput('mask', gpuGraph.vector('uint32'));
+  program.addInput('keys', {type: 'vector', format: 'uint32'});
+  program.addInput('mask', {type: 'vector', format: 'uint32'});
   program.add([
     gpuGroupAggregate({
       keys: 'keys',
@@ -210,11 +210,11 @@ for (const enabled of [0, 1]) {
     const groups = makeFloatData([100, 200]);
     const extent = makeFloatData([300, 400]);
     const program = new GPUGraph();
-    program.vector('keys', 'uint32', 3, {external: true});
-    program.vector('values', 'float32', 3, {external: true});
-    program.vector('groups', 'float32', 2, {external: true});
-    program.vector('extent', 'float32', 2, {external: true});
-    const active = program.scalar('active', 'uint32');
+    program.compiler.vector('keys', 'uint32', 3, {external: true});
+    program.compiler.vector('values', 'float32', 3, {external: true});
+    program.compiler.vector('groups', 'float32', 2, {external: true});
+    program.compiler.vector('extent', 'float32', 2, {external: true});
+    const active = program.compiler.scalar('active', 'uint32');
     program.add([
       new GPUGraphScalarLiteral({output: active, value: enabled}),
       new GPUConditionalOperation({
