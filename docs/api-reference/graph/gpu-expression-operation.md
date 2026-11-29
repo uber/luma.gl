@@ -101,11 +101,9 @@ The vector format fixes each row's component type and width. Vector length remai
 number of rows and is supplied at execution; width is not another runtime dimension.
 
 ```typescript
-graph.vector('positions', 'float32x3');
-graph.vector('offsets', 'float32x3');
-graph.scalar('scale', 'float32');
-graph.vector('transformed', 'float32x3');
-graph.vector('indices', 'sint32x3');
+graph.addInput('positions', gpuGraph.vector('float32x3'));
+graph.addInput('offsets', gpuGraph.vector('float32x3'));
+graph.addInput('scale', gpuGraph.scalar('float32'));
 graph.add(new GPUExpressionOperation({
   output: 'transformed',
   expression: 'positions * scale + offsets'
@@ -147,9 +145,7 @@ one-component argument replicates to the requested width. Otherwise the total co
 count must exactly match the constructor width; there is no implicit padding or truncation.
 
 ```typescript
-graph.vector('positions', 'float32x3');
-graph.vector('homogeneous', 'float32x4');
-graph.vector('reordered', 'float32x3');
+graph.addInput('positions', gpuGraph.vector('float32x3'));
 graph.add(new GPUExpressionOperation({
   output: 'homogeneous',
   expression: 'vec4(positions, 1)'
@@ -185,11 +181,10 @@ incorrect argument counts are rejected at compilation. Function names are intrin
 not callable values supplied through bindings.
 
 Use `float32(x)`, `sint32(x)`, and `uint32(x)` for explicit numeric value conversions.
-When an output is explicitly declared, its type must match the expression result. For example:
+Here the operation infers a float32 result from the cast:
 
 ```typescript
-graph.vector('indices', 'uint32');
-graph.vector('weights', 'float32');
+graph.addInput('indices', gpuGraph.vector('uint32'));
 graph.add(new GPUExpressionOperation({
   output: 'weights',
   expression: 'sqrt(float32(indices))'
@@ -253,10 +248,8 @@ scalar. Integer inputs require a cast, such as `length(float32(integerPositions)
 The scalar row result broadcasts in surrounding arithmetic:
 
 ```typescript
-graph.vector('positions', 'float32x3');
-graph.vector('distance', 'float32');
-graph.vector('direction', 'float32x3');
-graph.scalar('epsilon', 'float32'); // Bind a positive value, e.g. 1e-6.
+graph.addInput('positions', gpuGraph.vector('float32x3'));
+graph.addInput('epsilon', gpuGraph.scalar('float32'));
 graph.add(new GPUExpressionOperation({output: 'distance', expression: 'length(positions)'}));
 graph.add(new GPUExpressionOperation({
   output: 'direction',
@@ -299,10 +292,9 @@ last. Expression syntax always uses the condition-first order shown above.
 - Both branches are evaluated. Selection preserves rows; it neither filters nor compacts data.
 
 ```typescript
-graph.vector('ids', 'uint32');
-graph.scalar('selectedId', 'uint32');
-graph.vector('colors', 'float32x4');
-graph.vector('highlighted', 'float32x4');
+graph.addInput('ids', gpuGraph.vector('uint32'));
+graph.addInput('selectedId', gpuGraph.scalar('uint32'));
+graph.addInput('colors', gpuGraph.vector('float32x4'));
 graph.add(new GPUExpressionOperation({
   output: 'highlighted',
   expression: 'select(equalAll(ids, selectedId), vec4(1, 1, 0, 1), colors)'
@@ -346,8 +338,7 @@ Multiple vector operands must have equal lengths and matching chunk boundaries, 
 empty chunks. Outputs preserve that topology. The implementation never merges or repacks
 input chunks. Execution rejects incompatible boundaries instead of copying them implicitly.
 
-`compile(device, {outputs})` selects the results to retain. By default every expression output
-is selected. Returned allocated vectors belong to the caller and survive another run or
+`compile(device, {outputs})` selects the results to retain. For operation-defined results the default selects terminal results. Returned allocated vectors belong to the caller and survive another run or
 `compiled.destroy()`. Unselected intermediate storage is released after execution. Input
 vectors remain caller-owned.
 
@@ -384,9 +375,8 @@ no output topology is declared; other fixed-shape outputs use their declared dim
 The full graph encodes expressions and its other operations into one command encoder and
 submits once. Its expression shaders are compiled once and take dimensions at execution.
 Resource preparation and command-graph lowering happen per run. Existing non-expression
-operations may still specialize their shaders for concrete dimensions. Texture declarations
-are not yet supported by this reusable expression-program entry point; the existing
-`GPUGraphCompiler.compile(program, bindings)` API remains available for those programs.
+operations may still specialize their shaders for concrete dimensions. For reusable
+texture programs see [Graph texture values](./gpu-graph-textures.md).
 
 SimpleGraph lowers the same expression subset through the existing arithmetic evaluators.
 WebGPU execution uses one evaluation scope; WebGL retains the existing evaluator submission
