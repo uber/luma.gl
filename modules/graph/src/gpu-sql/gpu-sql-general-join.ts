@@ -118,16 +118,21 @@ export function compileGPUSQLGeneralJoin(
   if (left.qualifier === right.qualifier)
     throw new Error('General GPU SQL requires distinct join aliases');
 
+  /** A SEMI or ANTI join publishes only left-side payloads. */
+  const rightVisible = join.type === 'inner' || join.type === 'left';
   /** Comparisons may place either relation on either side of equality. */
-  const bindSource = (reference: GPUSQLColumnReference) => {
+  const bindSource = (reference: GPUSQLColumnReference, includeRight = true) => {
     /** Exact field names use case-insensitive relation qualification. */
     const qualifier = reference.qualifier?.toLowerCase();
+    if (!includeRight && qualifier === right.qualifier)
+      throw new Error('General GPU SQL SEMI and ANTI queries expose only left columns');
     /** Whether the reference is visible in the left namespace. */
     const matchesLeft =
       (!qualifier || qualifier === left.qualifier) &&
       left.source.columnNames.includes(reference.name);
     /** Whether the reference is visible in the right namespace. */
     const matchesRight =
+      includeRight &&
       (!qualifier || qualifier === right.qualifier) &&
       right.source.columnNames.includes(reference.name);
     if (matchesLeft && matchesRight)
@@ -148,8 +153,6 @@ export function compileGPUSQLGeneralJoin(
       ? {left: first.name, right: second.name}
       : {left: second.name, right: first.name};
   });
-  /** A SEMI or ANTI join publishes only left-side payloads. */
-  const rightVisible = join.type === 'inner' || join.type === 'left';
   /** Explicit projections keep public names separate from ambiguous internal fields. */
   const select =
     statement.select ??
@@ -187,9 +190,7 @@ export function compileGPUSQLGeneralJoin(
   /** A SELECT alias or source-qualified name can identify the same gathered field. */
   const bindPayload = (reference: GPUSQLColumnReference): string => {
     /** The logical binding also enforces SEMI and ANTI payload visibility. */
-    const relation = bindSource(reference);
-    if (relation === right && !rightVisible)
-      throw new Error('General GPU SQL SEMI and ANTI queries expose only left columns');
+    const relation = bindSource(reference, rightVisible);
     /** Side-qualified key for deduplicating physical uploads. */
     const identity = relation.side + ':' + reference.name;
     /** Previously assigned output for the same source field. */
@@ -220,7 +221,7 @@ export function compileGPUSQLGeneralJoin(
     const reference = readJoinColumn(item.expression);
     if (!reference) return item;
     /** Original side and source frame for this field. */
-    const relation = bindSource(reference);
+    const relation = bindSource(reference, rightVisible);
     /** Public label for a plain source-column projection. */
     const alias = item.alias ?? reference.name;
     labels.set(relation.side + ':' + reference.name, alias);
@@ -263,7 +264,7 @@ export function compileGPUSQLGeneralJoin(
       /** Prevent the compilation stage from binding a column without a prepared gather. */
       const resolve = (reference: GPUSQLColumnReference) => {
         /** A repeated alias or qualifier resolves to its original bound field. */
-        const relation = bindSource(reference);
+        const relation = bindSource(reference, rightVisible);
         /** Prepared payload field corresponding to the source reference. */
         const field = resolved.get(relation.side + ':' + reference.name);
         if (!field) throw new Error('Unbound general GPU SQL payload: ' + reference.name);

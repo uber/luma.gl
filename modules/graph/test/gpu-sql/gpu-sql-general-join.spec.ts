@@ -99,8 +99,8 @@ const joinCases = [
     counts: [7, 0, 1]
   },
   {
-    sql: 'SELECT l.id AS id FROM left_records l SEMI JOIN right_records r ' + compositeOn,
-    expected: [[1, 2, 3]],
+    sql: 'SELECT region FROM left_records l SEMI JOIN right_records r ' + compositeOn,
+    expected: [[1, 2, 1]],
     capacity: 8,
     counts: [3, 3, 0]
   },
