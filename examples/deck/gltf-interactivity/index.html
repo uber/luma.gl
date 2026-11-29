@@ -24,6 +24,7 @@
     html,body {margin:0;width:100%;height:100%;background:#f1f3f7;color:#111;font:11px/1.45 system-ui}
     #scene {position:absolute;inset:0}
     #scene-help {position:absolute;bottom:18px;left:50%;transform:translateX(-50%);max-width:calc(100% - 32px);padding:8px 12px;border-radius:8px;background:#080f1be8;color:#dce8f7;font:12px/1.4 system-ui;text-align:center;pointer-events:none;z-index:2}
+    #georeferencing-controls {margin-top:6px}
     #panels {position:absolute;inset:16px;pointer-events:none;z-index:1}
   </style>
 </head>
@@ -39,7 +40,7 @@
     <output id="status">Loading asset…</output>
     <p>Drag to orbit · Scroll to zoom</p>
     <a id="asset-source" target="_blank" rel="noreferrer">Asset source ↗</a>
-    <p>Assets © 2025 Khronos Group and Needle · CC BY 4.0.</p>
+    <p id="asset-credit">Assets © 2025 Khronos Group and Needle · CC BY 4.0.</p>
   </section>
   <script type="module" src="./main.ts"></script>
 </body>

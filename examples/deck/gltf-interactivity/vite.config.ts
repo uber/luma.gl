@@ -7,7 +7,7 @@ export default defineConfig(({mode}) => ({
       : './',
   optimizeDeps: {
     exclude: ['@deck.gl/core'],
-    include: ['@deck.gl/layers > earcut'],
+    include: ['@deck.gl/layers > earcut', '@math.gl/geometry > cdt2d'],
     noDiscovery: true
   }
 }));

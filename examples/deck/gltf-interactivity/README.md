@@ -32,3 +32,18 @@ intact. Texture atlas transforms are preserved for the PBR renderer.
 
 Network access to raw.githubusercontent.com is required. Assets are not bundled.
 Asset credit: © 2025 The Khronos Group and Needle, CC BY 4.0 International.
+
+## EPSG:3857 georeferencing
+
+Select **EPSG:3857 georeferencing** in the sample picker.
+The map draws a synthetic glTF building using the bounds reported in
+[luma.gl #1381](https://github.com/visgl/luma.gl/issues/1381). The orange reference
+outline comes from inverse-projecting each EPSG:3857 corner.
+
+Subtract the projected center before storing the mesh in Float32. Inverse-project
+that center to the layer's `coordinateOrigin`, then use `meter-offsets` with the
+mesh oriented east, north, up. At this latitude, multiply the projected horizontal
+offsets by `cos(latitude)` (about 0.790) to get local ground meters. Leave physical
+heights in meters. Turn off **Correct Web Mercator scale** to see the mismatch.
+This local approximation suits a city block. For geographically broad assets,
+reproject vertices or split the asset into locally anchored pieces.

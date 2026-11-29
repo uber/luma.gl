@@ -5,6 +5,7 @@
 
 export {GPUDataFrame} from './gpu-data-frame';
 export {CompiledGPUDataFrameUnnest, type GPUDataFrameUnnestOptions} from './gpu-unnest';
+export {CompiledGPUDataFrameUnionAll} from './gpu-union-all';
 export {CompiledGPUDataFrameJoinPairs, type GPUDataFrameJoinPairsOptions} from './gpu-join-pairs';
 export type {
   GPUDataFrameColumn,

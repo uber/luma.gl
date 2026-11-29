@@ -683,6 +683,12 @@ describe('postprocessing effect settings', () => {
     expect(getInitialPostprocessingPassNames('toString')).toEqual(['bloom', 'vignette']);
   });
 
+  test('opens the creative filters from the shared documentation example', () => {
+    for (const effect of ['threshold', 'posterize', 'displacementMap', 'dropShadow', 'bevel']) {
+      expect(getInitialPostprocessingPassNames(effect)).toEqual([effect]);
+    }
+  });
+
   test('renders empty and inexpensive effect stacks at native resolution', () => {
     expect(getEffectResolutionScale([])).toBe(1);
     expect(getEffectResolutionScale(['bloom', 'vignette'])).toBe(1);
