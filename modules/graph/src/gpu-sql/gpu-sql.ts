@@ -3,12 +3,13 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by relational SQL semantics.
 
-import {parseSQLSelectStatement} from '@math.gl/sql/parser';
+import {parseSQLSelectCompound, parseSQLSelectStatement} from '@math.gl/sql/parser';
 import type {Expression} from '@math.gl/sql/expressions';
 import type {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
 import type {GPUTypeMap} from '@luma.gl/graph/gpu-tables';
 
 import {GPUDataFrame} from '../gpu-dataframe/gpu-data-frame';
+import {compileGPUDataFrameUnionAll} from '../gpu-dataframe/gpu-union-all';
 import {
   GPUDataFrameQuery,
   type GPUDataFrameDerivedColumn
@@ -101,6 +102,7 @@ type GPUSQLStatement = Readonly<{
 
 /** Execution route selected by the GPU SQL planner. */
 export type GPUSQLExecution =
+  | 'union-all'
   | 'projection'
   | 'source-page'
   | 'global-sort'
@@ -209,6 +211,12 @@ export class GPUSQLContext {
     ) {
       throw new Error('GPUSQL join projection scratch budget must be a nonnegative safe integer');
     }
+    if (/\bUNION\b/i.test(source)) {
+      const compound = parseSQLSelectCompound(source, SQL_PARAMETER_OPTIONS);
+      if (compound.inputs.length > 1) {
+        return new GPUSQLQuery(source, buildGPUSQLUnion(this.tables, compound, options));
+      }
+    }
     const statement = parseGPUSQLStatement(source);
     return new GPUSQLQuery(
       source,
@@ -246,6 +254,81 @@ export class GPUSQLQuery {
   compile(graph: GPUCommandGraph<GPUDataFrameQueryParameters>): CompiledGPUDataFrameQuery {
     return this.plan.plan.compile(graph);
   }
+}
+
+/** Binds compound branches and resolves the trailing clauses against the first output names. */
+function buildGPUSQLUnion(
+  tables: Readonly<Record<string, GPUDataFrame>>,
+  compound: ReturnType<typeof parseSQLSelectCompound>,
+  options: GPUSQLQueryOptions
+): GPUSQLBoundPlan {
+  /** Compile each branch independently so it retains its own schema and predicate bindings. */
+  const branches = compound.inputs.map(input =>
+    buildGPUSQLPlan(
+      tables,
+      lowerGPUSQLStatement(input),
+      options.parameters ?? {},
+      options.maxMeanScratchBytes,
+      options.maxReductionScratchBytes,
+      options.maxJoinProjectionScratchBytes
+    )
+  );
+  /** Output names come from the first SELECT list. */
+  const columns = branches[0].explanation.columns;
+  for (const {explanation} of branches) {
+    if (explanation.execution !== 'projection' && explanation.execution !== 'unique-right-join') {
+      throw new Error('GPU SQL UNION ALL branches currently require row-returning SELECT queries');
+    }
+    if (explanation.columns.length !== columns.length)
+      throw new Error('GPU SQL UNION ALL requires the same number of columns in every branch');
+  }
+  if ((compound.offset ?? 0) > 0xffffffff || (compound.limit ?? 0) > 0xffffffff)
+    throw new Error('GPU SQL UNION ALL page bounds must fit uint32');
+  /** Bounds applied once to the completed compound result. */
+  const page =
+    compound.offset !== undefined || compound.limit !== undefined
+      ? {offset: compound.offset ?? 0, limit: compound.limit ?? 0xffffffff}
+      : undefined;
+  /** Trailing sort keys resolved in the compound output scope. */
+  const ordering = compound.orderBy?.map(
+    ({expression, direction, nulls}, index): GPUGlobalSortKey => {
+      /** Resolved output column or a one-based SELECT position. */
+      const column =
+        expression.type === 'Literal' && typeof expression.value === 'number'
+          ? getGPUSQLProjectionItem(columns, expression.value, 'ORDER BY')
+          : resolveGPUSQLColumn(readGPUSQLColumn(expression), '', columns);
+      return {
+        column,
+        options: {
+          direction: direction === 'desc' ? 'descending' : 'ascending',
+          nulls: nulls ?? 'last',
+          nans: 'last',
+          algorithm: 'auto',
+          ...(index === 0 ? page : undefined)
+        }
+      };
+    }
+  );
+  return {
+    plan: {
+      compile: graph =>
+        compileGPUDataFrameUnionAll(
+          graph,
+          branches.map(branch => branchGraph => branch.plan.compile(branchGraph)),
+          ordering,
+          page
+        )
+    },
+    explanation: Object.freeze({
+      table: branches[0].explanation.table,
+      execution: 'union-all',
+      filtered: branches.some(branch => branch.explanation.filtered),
+      columns,
+      workingColumns: columns,
+      keyCount: ordering?.length ?? 0,
+      ...(page ? {page: Object.freeze(page)} : {})
+    })
+  };
 }
 
 function buildGPUSQLPlan(
@@ -1294,13 +1377,30 @@ function containsGPUSQLAggregate(expression: Expression): boolean {
   }
 }
 
+/** Parameters retain their names and receive encoding-time values. */
+const SQL_PARAMETER_OPTIONS = {
+  parseParameter: (name: string) => ({type: 'Identifier' as const, name, gpuSQLParameter: true})
+};
+
 /** Parses the SQL subset supported by the GPU relational planner. */
 function parseGPUSQLStatement(source: string): GPUSQLStatement {
   const {select, having} = splitGPUSQLHaving(source);
-  const options = {
-    parseParameter: (name: string) => ({type: 'Identifier' as const, name, gpuSQLParameter: true})
-  };
-  const statement = parseSQLSelectStatement(select, options);
+  return lowerGPUSQLStatement(
+    parseSQLSelectStatement(select, SQL_PARAMETER_OPTIONS),
+    having === undefined
+      ? undefined
+      : parseSQLSelectStatement(
+          'SELECT (' + having + '\n) FROM __gpu_having',
+          SQL_PARAMETER_OPTIONS
+        ).select![0].expression
+  );
+}
+
+/** Converts one shared parser input into the GPU planner's supported statement. */
+function lowerGPUSQLStatement(
+  statement: ReturnType<typeof parseSQLSelectStatement>,
+  having = statement.having
+): GPUSQLStatement {
   if (statement.offset !== undefined && statement.offset > 0xffffffff) {
     throw new Error('GPUSQL OFFSET must fit an unsigned 32-bit row count');
   }
@@ -1349,11 +1449,7 @@ function parseGPUSQLStatement(source: string): GPUSQLStatement {
     alias: statement.from.alias,
     join: loweredJoin,
     predicate: statement.where as Expression | undefined,
-    having:
-      having === undefined
-        ? undefined
-        : parseSQLSelectStatement('SELECT (' + having + '\n) FROM __gpu_having', options).select![0]
-            .expression,
+    having,
     groupBy: statement.groupBy?.length
       ? statement.groupBy.map(expression => expression as Expression)
       : undefined,
