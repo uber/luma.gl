@@ -36,6 +36,7 @@ export type ArrowGPUPayloadJoinBatch = {
   pairs: ArrowGPUExternalJoinPairs;
 };
 
+/** Stored input page and row extent retained for read validation. */
 type StoredPage = {handle: ArrowGPUPayloadPage; rows: number};
 
 /**
@@ -49,6 +50,7 @@ export async function* joinArrowBatchesWithGPU(
   right: AsyncIterable<Table> | Iterable<Table>,
   options: ArrowGPUPayloadJoinOptions
 ): AsyncGenerator<ArrowGPUPayloadJoinBatch> {
+  /** Input partition and publication limits for one execution. */
   const {keys, payloadSpill, pageRows, partitions = 16, type = 'inner', signal} = options;
   assertArrowGPUExternalSize(partitions, 'partitions');
   assertArrowGPUExternalSize(pageRows, 'pageRows');
@@ -57,21 +59,27 @@ export async function* joinArrowBatchesWithGPU(
   if (!keys.length || keys.length > 4)
     throw new Error('External GPU join requires one to four key components');
 
+  /** Owned spill handles not yet retired. */
   const live = new Set<ArrowGPUPayloadPage>();
+  /** Consumes a source incrementally and spills each hash bucket. */
   const partition = async (
     input: AsyncIterable<Table> | Iterable<Table>,
     columns: readonly string[]
   ) => {
+    /** Page handles in insertion order within each partition. */
     const output: StoredPage[][] = Array.from({length: partitions}, () => []);
     for await (const table of input) {
       signal?.throwIfAborted();
       for (let first = 0; first < table.numRows; first += pageRows) {
         signal?.throwIfAborted();
+        /** Bounded input before hashing or spill allocation. */
         const page = table.slice(first, first + pageRows);
+        /** Partition-local list of row identities within this page. */
         const buckets = partitionArrowJoinRows(page, columns, partitions, signal);
         for (const [index, rows] of buckets.entries()) {
           if (!rows.length) continue;
           signal?.throwIfAborted();
+          /** Committed payload page for this nonempty bucket. */
           const handle = await payloadSpill.write(takeArrowTableRows(page, Int32Array.from(rows)));
           live.add(handle);
           output[index].push({handle, rows: rows.length});
@@ -81,34 +89,44 @@ export async function* joinArrowBatchesWithGPU(
     return output;
   };
 
+  /** Loads one page and checks its extent before probing. */
   const read = async ({handle, rows}: StoredPage) => {
     signal?.throwIfAborted();
+    /** Current host-resident page from the store. */
     const page = await handle.read();
     signal?.throwIfAborted();
     if (page.numRows !== rows) throw new Error('Unexpected external GPU payload page length');
     return page;
   };
+  /** Releases a page as soon as no later probe can need it. */
   const retire = async ({handle}: StoredPage) => {
     live.delete(handle);
     await handle.destroy();
   };
 
   try {
+    /** Partitioned left pages after the first stream is exhausted. */
     const leftPartitions = await partition(
       left,
       keys.map(key => key.left)
     );
+    /** Right pages hashed into the same partition domain. */
     const rightPartitions = await partition(
       right,
       keys.map(key => key.right)
     );
     for (const [index, leftPages] of leftPartitions.entries()) {
+      /** All candidate pages for the current left partition. */
       const rightPages = rightPartitions[index];
       for (const leftPage of leftPages) {
+        /** One left payload page retained while probing the right partition. */
         const leftTable = await read(leftPage);
+        /** Tracks outer or existence results across all right pages. */
         const matched = type !== 'inner' ? new Uint8Array(leftTable.numRows) : undefined;
+        /** Number of distinct matched left rows for early existence termination. */
         let matchedCount = 0;
         for (const rightPage of rightPages) {
+          /** Only one right payload page is loaded for the current probe. */
           const rightTable = await read(rightPage);
           for await (const pairs of joinArrowTablesWithGPU(device, leftTable, rightTable, {
             ...options,
@@ -131,7 +149,9 @@ export async function* joinArrowBatchesWithGPU(
           // Match state spans all right pages. Bound these output pairs independently as well.
           for (let first = 0; first < matched.length; first += options.pairCapacity) {
             signal?.throwIfAborted();
+            /** Left-local row IDs to publish for this bounded chunk. */
             const rows: number[] = [];
+            /** Stops each unmatched or existence chunk at the pair cap. */
             const end = Math.min(first + options.pairCapacity, matched.length);
             for (let row = first; row < end; row++) {
               if (Boolean(matched[row]) === (type === 'semi')) rows.push(row);
