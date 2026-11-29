@@ -180,6 +180,31 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
       device.type,
       typeof window === 'undefined' ? '' : window.location.search
     );
+    const isCompatibilityDevice = device.info.featureLevel === 'compatibility';
+    if (isCompatibilityDevice) {
+      const limits = device.limits;
+      let supportsRenderer: boolean;
+
+      switch (this.executionMode) {
+        case 'graph':
+          supportsRenderer =
+            limits.maxStorageBuffersInVertexStage >= 2 &&
+            limits.maxStorageBuffersPerShaderStage >= 8 &&
+            limits.maxComputeInvocationsPerWorkgroup >= 256 &&
+            limits.maxComputeWorkgroupSizeX >= 256;
+          break;
+
+        case 'cpu':
+          supportsRenderer = limits.maxStorageBuffersInVertexStage >= 8;
+          break;
+      }
+
+      if (!supportsRenderer) {
+        throw new Error(
+          'The WebGPU device limits are insufficient for the Gaussian splat renderer.'
+        );
+      }
+    }
     this.diagnostics = this.executionMode === 'graph' ? new GPUGraphDiagnostics() : undefined;
     this.localLoadersConfiguration = getLocalGaussianSplatLoadersConfiguration(
       defaultScene,
@@ -187,6 +212,7 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
     );
     this.supportsGlassPane =
       device.type === 'webgpu' &&
+      !isCompatibilityDevice &&
       (!this.localLoadersConfiguration || this.localLoadersConfiguration.sceneId === 'cat');
     const isRADScene = this.localLoadersConfiguration?.sourceFormat === 'RAD';
     this.clearColor =
