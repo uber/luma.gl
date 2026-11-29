@@ -95,6 +95,10 @@ export function validateWebGPUOperations<Parameters>(
   }
 }
 
+/**
+ * Check required device features and find the lowering for a semantic operation.
+ * Concrete command-node producers can return undefined and emit their own nodes.
+ */
 function resolveWebGPULowerer<Parameters>(
   operation: GPUOperation,
   compiler: GPUGraphCompiler<Parameters>,
