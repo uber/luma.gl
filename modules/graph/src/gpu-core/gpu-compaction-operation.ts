@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {GPUCompaction} from './gpu-compaction';
+import type {GPUGraphOperationLoweringContext} from './gpu-graph-lowering';
 import {
   BoundGraphOperation,
   type GPUGraphOperation,
@@ -19,7 +20,11 @@ export const gpuCompact = {
     output: {...uintVector, capacityLike: 'input'},
     count: {type: 'scalar', format: 'uint32'}
   },
-  lower(context, {input, flags, output, count}, id) {
+  lower<Parameters>(
+    context: GPUGraphOperationLoweringContext<Parameters>,
+    {input, flags, output, count}: Readonly<Record<string, string>>,
+    id: string
+  ) {
     context.graph.add(
       new GPUCompaction({
         id,
