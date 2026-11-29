@@ -4,7 +4,7 @@
 
 import {expect, test, vi} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, GPUExpressionOperation, gpuGraph, type GPUOperation} from '@luma.gl/graph';
+import {GPUGraph, GPUExpressionOperation, type GPUOperation} from '@luma.gl/graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPUExpressionProgram} from '../../src/gpu-core/gpu-expression-plan';
@@ -15,7 +15,7 @@ function copy(input: string, output: string): GPUOperation {
     id: `copy-${output}`,
     type: 'copy',
     contract: {
-      outputs: {[output]: gpuGraph.vector('uint32x2')},
+      outputs: {[output]: {type: 'vector', format: 'uint32x2'} as const},
       values: [
         {value: input, access: 'read'},
         {value: output, access: 'write', shape: {like: input}}
@@ -26,8 +26,8 @@ function copy(input: string, output: string): GPUOperation {
 
 test('operations declare results without mutating the authored graph', () => {
   const graph = new GPUGraph();
-  graph.addInput('positions', gpuGraph.vector('float32x3'));
-  graph.addInput('scale', gpuGraph.scalar('float32'));
+  graph.addInput('positions', {type: 'vector', format: 'float32x3'});
+  graph.addInput('scale', {type: 'scalar', format: 'float32'});
   graph.add(new GPUExpressionOperation({output: 'scaled', expression: 'positions * scale'}));
   graph.add(new GPUExpressionOperation({output: 'lengths', expression: 'length(scaled)'}));
   const program = new GPUExpressionProgram(graph);
@@ -38,7 +38,7 @@ test('operations declare results without mutating the authored graph', () => {
     ['lengths', 'float32', 'value']
   ]);
   expect(program.outputs).toEqual(['lengths']);
-  graph.addInput('later', gpuGraph.scalar('uint32'));
+  graph.addInput('later', {type: 'scalar', format: 'uint32'});
   expect(program.scalars.map(value => value.id)).toEqual(['scale']);
 });
 
@@ -59,7 +59,7 @@ test('custom output declarations participate in format and shape planning', () =
     )
   });
   const graph = new GPUGraph();
-  graph.addInput('input', gpuGraph.vector('uint32x2'));
+  graph.addInput('input', {type: 'vector', format: 'uint32x2'});
   graph.add([copy('input', 'scratch'), copy('scratch', 'output')]);
   const program = new GPUExpressionProgram(graph);
   const resolved = program.resolveBindings({inputs: {input}});
@@ -82,7 +82,7 @@ test('custom output declarations participate in format and shape planning', () =
 
 test('declaration roles reject writes to inputs and multiple result writers', () => {
   const inputGraph = new GPUGraph();
-  inputGraph.addInput('input', gpuGraph.vector('uint32x2'));
+  inputGraph.addInput('input', {type: 'vector', format: 'uint32x2'});
   inputGraph.add({
     id: 'write',
     type: 'custom',
@@ -90,7 +90,7 @@ test('declaration roles reject writes to inputs and multiple result writers', ()
   });
   expect(() => resolveGPUGraphDeclarations(inputGraph)).toThrow('Cannot write graph input input');
   const graph = new GPUGraph();
-  graph.addInput('input', gpuGraph.vector('uint32x2'));
+  graph.addInput('input', {type: 'vector', format: 'uint32x2'});
   graph.add([copy('input', 'output'), copy('input', 'output')]);
   expect(() => resolveGPUGraphDeclarations(graph)).toThrow('Multiple writers');
 });
@@ -120,8 +120,8 @@ test('grouped bindings separate initialized inputs, state and selected targets',
     ]
   });
   const graph = new GPUGraph();
-  graph.addInput('factor', gpuGraph.scalar('float32'));
-  graph.addState('state', gpuGraph.vector('float32'));
+  graph.addInput('factor', {type: 'scalar', format: 'float32'});
+  graph.addState('state', {type: 'vector', format: 'float32'});
   graph.add(new GPUExpressionOperation({output: 'result', expression: 'state * factor'}));
   const program = new GPUExpressionProgram(graph);
   try {
@@ -158,7 +158,7 @@ test('output requirements with no computable dimensions fail instead of guessing
     id: 'dynamic',
     type: 'custom',
     contract: {
-      outputs: {output: gpuGraph.vector('float32')},
+      outputs: {output: {type: 'vector', format: 'float32'}},
       values: [{value: 'output', access: 'write'}]
     }
   });
@@ -173,7 +173,7 @@ test('output requirements with no computable dimensions fail instead of guessing
 
 test('operation shapes resolve fixed result dimensions for the lower-level compiler', () => {
   const graph = new GPUGraph();
-  graph.addInput('input', gpuGraph.vector('uint32x2', {length: 3, chunkLengths: [1, 0, 2]}));
+  graph.addInput('input', {type: 'vector', format: 'uint32x2', length: 3, chunkLengths: [1, 0, 2]});
   graph.add(copy('input', 'result'));
   const resolved = resolveGPUGraphDeclarations(graph);
   expect(resolved.vectors.find(value => value.id === 'result')).toMatchObject({
@@ -203,7 +203,7 @@ test('custom scalar results honor selected caller-owned targets', () => {
     id: 'count',
     type: 'custom',
     contract: {
-      outputs: {count: gpuGraph.scalar('uint32')},
+      outputs: {count: {type: 'scalar', format: 'uint32'}},
       values: [{value: 'count', access: 'write'}]
     }
   });
@@ -222,9 +222,9 @@ test('custom scalar results honor selected caller-owned targets', () => {
 test('explicit declarations must agree with operation-defined result types', () => {
   for (const kind of ['format', 'kind'] as const) {
     const graph = new GPUGraph();
-    graph.addInput('input', gpuGraph.vector('uint32x2'));
-    if (kind === 'format') graph.vector('result', 'float32');
-    else graph.scalar('result', 'uint32');
+    graph.addInput('input', {type: 'vector', format: 'uint32x2'});
+    if (kind === 'format') graph.compiler.vector('result', 'float32');
+    else graph.compiler.scalar('result', 'uint32');
     graph.add(copy('input', 'result'));
     expect(() => new GPUExpressionProgram(graph)).toThrow('Incompatible operation result result');
   }
@@ -233,12 +233,12 @@ test('explicit declarations must agree with operation-defined result types', () 
 test('operation result dimensions constrain explicit declarations on a snapshot', () => {
   for (const length of [undefined, 2, 3]) {
     const graph = new GPUGraph();
-    const output = graph.vector('output', 'float32', length);
+    const output = graph.compiler.vector('output', 'float32', length);
     graph.add({
       id: 'fixed',
       type: 'custom',
       contract: {
-        outputs: {output: gpuGraph.vector('float32', {length: 3})},
+        outputs: {output: {type: 'vector', format: 'float32', length: 3}},
         values: [{value: 'output', access: 'write'}]
       }
     });
@@ -270,9 +270,9 @@ test('mixed explicit and inferred results retain terminal outputs and caller tar
   try {
     for (const explicitRole of [false, true]) {
       const graph = new GPUGraph();
-      if (explicitRole) graph.addInput('input', gpuGraph.vector('float32'));
-      else graph.vector('input', 'float32');
-      graph.vector('result', 'float32');
+      if (explicitRole) graph.addInput('input', {type: 'vector', format: 'float32'});
+      else graph.compiler.vector('input', 'float32');
+      graph.compiler.vector('result', 'float32');
       graph.add([
         new GPUExpressionOperation({output: 'scratch', expression: 'input * 2'}),
         new GPUExpressionOperation({output: 'result', expression: 'scratch + 1'})

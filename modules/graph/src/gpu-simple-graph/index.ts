@@ -100,7 +100,6 @@ export {
 
 export {CompiledGPUSimpleExpressionGraph} from './compiled-gpu-expression-graph';
 
-export {gpuGraph} from '../gpu-core/gpu-graph-value';
 export type {
   GPUGraphScalarDescriptor,
   GPUGraphVectorDescriptor,

@@ -4,7 +4,7 @@
 
 import {assert} from '@luma.gl/core';
 import {getGPUVectorFormatInfo} from '@luma.gl/graph/gpu-data';
-import {gpuGraph, type GPUGraphVectorFormat} from './gpu-graph-value';
+import {valueDescriptors, type GPUGraphVectorFormat} from './gpu-graph-value';
 import type {GPUOperation} from './gpu-operation';
 import type {GPUOperationContract} from './gpu-operation-contract';
 
@@ -62,7 +62,7 @@ export class GPUUploadOperation implements GPUOperation {
       chunkLengths: this.chunkLengths
     };
     return {
-      outputs: {[this.output]: gpuGraph.vector(this.format, shape)},
+      outputs: {[this.output]: valueDescriptors.vector(this.format, shape)},
       values: [{value: this.output, access: 'write', shape}]
     };
   }
@@ -96,7 +96,7 @@ export class GPUCopyOperation implements GPUOperation {
         if (input.type === 'texture') {
           // Explicit mutable targets are declared vector state.
           assert(this.target === undefined);
-          return {[this.output]: gpuGraph.texture({...input, extent: {like: this.input}})};
+          return {[this.output]: valueDescriptors.texture({...input, extent: {like: this.input}})};
         }
         assert(input.type === 'vector');
         if (this.target !== undefined) {
@@ -106,7 +106,7 @@ export class GPUCopyOperation implements GPUOperation {
           return {};
         }
         return {
-          [this.output]: gpuGraph.vector(input.format, {
+          [this.output]: valueDescriptors.vector(input.format, {
             length: input.length,
             chunkLengths: input.chunkLengths
           })

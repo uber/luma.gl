@@ -61,8 +61,8 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
     if (!device) return;
     const createShader = vi.spyOn(device, 'createShader');
     const graph = makeGraph();
-    graph.scalar('input', 'float32');
-    graph.scalar('output', 'float32');
+    graph.compiler.scalar('input', 'float32');
+    graph.compiler.scalar('output', 'float32');
     graph.add(new GPUExpressionOperation({output: 'output', expression: 'abs(input)'}));
     const compiled = graph.compile<Record<string, GPUVector>>(device);
     try {
@@ -92,8 +92,8 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
       'uint32(pow(input, 100000000))'
     ]) {
       const graph = makeGraph();
-      graph.scalar('input', 'float32');
-      graph.scalar('output', expression.startsWith('uint32') ? 'uint32' : 'float32');
+      graph.compiler.scalar('input', 'float32');
+      graph.compiler.scalar('output', expression.startsWith('uint32') ? 'uint32' : 'float32');
       graph.add(new GPUExpressionOperation({output: 'output', expression}));
       const compiled = graph.compile<Record<string, GPUVector>>(device);
       try {
@@ -124,9 +124,9 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
     ];
     for (const [expression, expected] of cases) {
       const graph = makeGraph();
-      graph.vector('input', 'float32');
-      graph.scalar('scale', 'float32');
-      graph.vector('output', 'float32');
+      graph.compiler.vector('input', 'float32');
+      graph.compiler.scalar('scale', 'float32');
+      graph.compiler.vector('output', 'float32');
       graph.add(new GPUExpressionOperation({output: 'output', expression}));
       const compiled = graph.compile<Record<string, GPUVector>>(device);
       try {
@@ -164,8 +164,8 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
     if (!device) return;
     for (const format of ['sint32', 'uint32'] as const) {
       const graph = makeGraph();
-      graph.vector('input', 'float32');
-      graph.vector('output', format);
+      graph.compiler.vector('input', 'float32');
+      graph.compiler.vector('output', format);
       graph.add(new GPUExpressionOperation({output: 'output', expression: `${format}(input)`}));
       const compiled = graph.compile<Record<string, GPUVector>>(device);
       const values = [-4294967296, -2.9, -0.9, 0, 0.9, 1.9, 2147483648, 4294967296];
@@ -196,9 +196,9 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
     const device = await getDevice();
     if (!device) return;
     const graph = makeGraph();
-    graph.vector('input', 'float32');
-    graph.scalar('scalar', 'float32');
-    graph.scalar('scalarResult', 'sint32');
+    graph.compiler.vector('input', 'float32');
+    graph.compiler.scalar('scalar', 'float32');
+    graph.compiler.scalar('scalarResult', 'sint32');
     graph.add(
       new GPUExpressionOperation({
         output: 'scalarResult',
@@ -239,7 +239,7 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
       }
     ] as const;
     for (const output of outputs) {
-      graph.vector(output.name, output.format);
+      graph.compiler.vector(output.name, output.format);
       graph.add(
         new GPUExpressionOperation({
           output: output.name,
@@ -291,10 +291,10 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
     if (!device) return;
     for (const outputFormat of ['float32', 'sint32', 'uint32'] as const) {
       const graph = makeGraph();
-      graph.vector('input', 'uint32');
-      graph.vector('output', outputFormat);
-      graph.scalar('constant', 'uint32');
-      graph.scalar('scalarOutput', 'uint32');
+      graph.compiler.vector('input', 'uint32');
+      graph.compiler.vector('output', outputFormat);
+      graph.compiler.scalar('constant', 'uint32');
+      graph.compiler.scalar('scalarOutput', 'uint32');
       graph.add(
         new GPUExpressionOperation({output: 'output', expression: `${outputFormat}(input)`})
       );
@@ -358,8 +358,8 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
     ];
     for (const {inputFormat, outputFormat, expression, values, expected} of cases) {
       const graph = backend === 'webgpu-full' ? new GPUGraph() : new GPUSimpleGraph();
-      graph.vector('input', inputFormat);
-      graph.vector('output', outputFormat);
+      graph.compiler.vector('input', inputFormat);
+      graph.compiler.vector('output', outputFormat);
       graph.add(new GPUExpressionOperation({output: 'output', expression}));
       const compiled = graph.compile<Record<string, GPUVector>>(device);
       const input = makeVector(device, [values], inputFormat);

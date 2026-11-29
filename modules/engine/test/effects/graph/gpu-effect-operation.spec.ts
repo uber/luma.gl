@@ -5,7 +5,7 @@
 import {expect, it} from 'vitest';
 import {Buffer, Texture} from '@luma.gl/core';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, gpuGraph} from '@luma.gl/graph';
+import {GPUGraph} from '@luma.gl/graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 import {EffectRenderer} from '@luma.gl/engine';
 import {
@@ -65,12 +65,12 @@ it.each([
   renderer.resize([width, height]);
 
   const program = new GPUGraph();
-  program.addInput('image', gpuGraph.texture({format: 'rgba8unorm'}));
+  program.addInput('image', {type: 'texture', format: 'rgba8unorm'});
   program.add(
     new GPUEffectOperation({
       input: 'image',
       output: 'result',
-      outputDescriptor: gpuGraph.texture({format: 'rgba8unorm', extent: {like: 'image'}}),
+      outputDescriptor: {type: 'texture', format: 'rgba8unorm', extent: {like: 'image'}},
       effects,
       flipY
     })
@@ -230,13 +230,13 @@ it('keeps HDR intermediates and occurrence texture overrides in renderer and gra
       [7, 5]
     ]) {
       const graph = new GPUGraph();
-      graph.addInput('color', gpuGraph.texture({format}));
-      graph.addInput('highlight', gpuGraph.texture({format}));
+      graph.addInput('color', {type: 'texture', format});
+      graph.addInput('highlight', {type: 'texture', format});
       graph.add(
         new GPUEffectOperation({
           input: 'color',
           output: 'result',
-          outputDescriptor: gpuGraph.texture({format, extent: {width, height}}),
+          outputDescriptor: {type: 'texture', format, extent: {width, height}},
           bindings: {highlightTexture: 'color'},
           effects: [{effect, options, bindings: {highlightTexture: 'highlight'}}]
         })

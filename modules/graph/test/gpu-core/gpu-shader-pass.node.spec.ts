@@ -4,12 +4,16 @@
 
 import {expect, test, vi} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, GPUCPUOperation, GPUFullscreenDrawOperation, gpuGraph} from '@luma.gl/graph';
+import {GPUGraph, GPUCPUOperation, GPUFullscreenDrawOperation} from '@luma.gl/graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 const fragmentSource =
   'fn shade(textureCoordinates: vec2<f32>) -> vec4<f32> {return vec4<f32>(1.0);}';
-const outputDescriptor = gpuGraph.texture({format: 'rgba8unorm', extent: {width: 2, height: 2}});
+const outputDescriptor = {
+  type: 'texture',
+  format: 'rgba8unorm',
+  extent: {width: 2, height: 2}
+} as const;
 
 test('shader-pass operation snapshots descriptions without allocating resources', () => {
   const inputs = {imageTexture: 'image'};
@@ -69,7 +73,7 @@ for (const simple of [false, true]) {
     Object.defineProperty(device, 'type', {value: 'webgpu'});
     try {
       const graph = simple ? new GPUSimpleGraph() : new GPUGraph();
-      graph.addInput('image', gpuGraph.vector('float32'));
+      graph.addInput('image', {type: 'vector', format: 'float32'});
       graph.add(
         new GPUFullscreenDrawOperation({
           fragmentSource,
@@ -80,7 +84,7 @@ for (const simple of [false, true]) {
       );
       expect(() => graph.compile(device)).toThrow();
       const parameters = simple ? new GPUSimpleGraph() : new GPUGraph();
-      parameters.addInput('gain', gpuGraph.vector('float32'));
+      parameters.addInput('gain', {type: 'vector', format: 'float32'});
       parameters.add(
         new GPUFullscreenDrawOperation({
           fragmentSource,
@@ -120,7 +124,7 @@ for (const simple of [false, true]) {
         new GPUCPUOperation({
           id: 'cpu',
           inputs: {},
-          outputs: {values: gpuGraph.vector('float32')},
+          outputs: {values: {type: 'vector', format: 'float32'}},
           execute: () => ({values: new Float32Array([1])})
         })
       );

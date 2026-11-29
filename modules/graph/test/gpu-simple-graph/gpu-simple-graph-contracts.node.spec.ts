@@ -42,9 +42,9 @@ for (const uploadFirst of [true, false]) {
     const device = new NullDevice({});
     const buffer = device.createBuffer({byteLength: 8, usage: Buffer.VERTEX | Buffer.STORAGE});
     const program = new GPUGraph();
-    const input = program.vector('input', 'float32', 2, {external: true});
-    const output = program.vector('output', 'float32', 2);
-    const scale = program.scalar('scale', 'float32');
+    const input = program.compiler.vector('input', 'float32', 2, {external: true});
+    const output = program.compiler.vector('output', 'float32', 2);
+    const scale = program.compiler.scalar('scale', 'float32');
     const graph = new GPUSimpleGraph(device);
     const addUpload = () =>
       graph.addValue('input', GPUSimpleGraphValue.upload(new Float32Array([1, 2])));

@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {assert, type SamplerProps, type TextureFormatColor} from '@luma.gl/core';
-import {gpuGraph, type GPUGraphTextureDescriptor} from './gpu-graph-value';
+import {valueDescriptors, type GPUGraphTextureDescriptor} from './gpu-graph-value';
 import type {GPUOperation} from './gpu-operation';
 import type {GPUOperationContract} from './gpu-operation-contract';
 
@@ -55,7 +55,7 @@ export class GPUFullscreenDrawOperation implements GPUOperation {
         (descriptor.mipLevels ?? 1) === 1 &&
         (descriptor.samples ?? 1) === 1
     );
-    this.outputDescriptor = gpuGraph.texture({
+    this.outputDescriptor = valueDescriptors.texture({
       ...descriptor,
       dimension: '2d',
       mipLevels: 1,

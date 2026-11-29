@@ -6,7 +6,7 @@ import {expect, test, vi} from 'vitest';
 import {Buffer} from '@luma.gl/core';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
-import {GPUGraph, GPUGraphCompiler, GPUCopyOperation, gpuGraph} from '@luma.gl/graph';
+import {GPUGraph, GPUGraphCompiler, GPUCopyOperation} from '@luma.gl/graph';
 
 function makeDevice() {
   const device = new NullDevice({});
@@ -36,7 +36,7 @@ function makeVector(device: NullDevice, lengths = [2, 0, 1]) {
 
 function makeGraph() {
   const graph = new GPUGraph();
-  graph.addState('positions', gpuGraph.vector('float32'));
+  graph.addState('positions', {type: 'vector', format: 'float32'});
   graph.add(new GPUCopyOperation({input: 'positions', output: 'snapshot'}));
   return graph;
 }
@@ -181,7 +181,7 @@ test('reset validates all bindings, topology and aliases before encoding', () =>
   const other = makeVector(device);
   const wrongShape = makeVector(device, [3]);
   const graph = makeGraph();
-  graph.addState('other', gpuGraph.vector('float32'));
+  graph.addState('other', {type: 'vector', format: 'float32'});
   const compiled = graph.compile(device);
   const state = compiled.createState({positions, other}, {copy: true});
   const encoder = device.createCommandEncoder();
@@ -235,14 +235,14 @@ test('copy targets require existing compatible mutable declarations', () => {
   const device = makeDevice();
   for (const target of ['missing', 'wrongFormat']) {
     const graph = new GPUGraph();
-    graph.addInput('input', gpuGraph.vector('float32'));
-    graph.addState('wrongFormat', gpuGraph.vector('uint32'));
+    graph.addInput('input', {type: 'vector', format: 'float32'});
+    graph.addState('wrongFormat', {type: 'vector', format: 'uint32'});
     graph.add(new GPUCopyOperation({input: 'input', target}));
     expect(() => graph.compile(device)).toThrow();
   }
   const graph = new GPUGraph();
-  graph.addInput('source', gpuGraph.vector('float32'));
-  graph.addInput('destination', gpuGraph.vector('float32'));
+  graph.addInput('source', {type: 'vector', format: 'float32'});
+  graph.addInput('destination', {type: 'vector', format: 'float32'});
   graph.add(new GPUCopyOperation({input: 'source', target: 'destination'}));
   expect(() => graph.compile(device)).toThrow('Cannot write graph input');
   device.destroy();

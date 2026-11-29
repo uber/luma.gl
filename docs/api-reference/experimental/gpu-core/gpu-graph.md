@@ -135,10 +135,10 @@ Backend portability is a design constraint, not a promise of an immediate CUDA i
 
 ## Explicit compiler declarations
 
-Use the instance methods `graph.scalar(name, format)`, `graph.vector(name, format, ...)`,
-and `graph.texture(name, props)` when constructing a program with explicit compiler
+Use the compiler declaration methods `graph.compiler.scalar(name, format)`, `graph.compiler.vector(name, format, ...)`,
+and `graph.compiler.texture(name, props)` when constructing a program with explicit compiler
 bindings. Each method adds a named declaration to this graph and returns a reference
-for operations. `graph.textureView(texture, props)` selects a subresource of a declared
+for operations. `graph.compiler.textureView(texture, props)` selects a subresource of a declared
 texture. The conjugate-gradient program uses explicit declarations for its solver vectors
 and iteration scalars.
 
@@ -153,8 +153,8 @@ A `GPUData` describes one physical chunk. A `GPUVector` is an ordered logical se
 application needs a particular partition. A single chunk follows the same compilation path.
 
 ```ts
-const input = graph.vector('input', 'float32', batch0.length + batch1.length, {external: true});
-const output = graph.vector('output', 'float32', input.length, {
+const input = graph.compiler.vector('input', 'float32', batch0.length + batch1.length, {external: true});
+const output = graph.compiler.vector('output', 'float32', input.length, {
   chunkLengths: [batch0.length, batch1.length]
 });
 const compilation = new GPUGraphCompiler(device).compile(graph, {
@@ -220,8 +220,8 @@ identity, external-binding flags, or compiler allocation state to ordinary `GPUV
 See [Buffers and textures](/docs/api-reference/experimental/gpu-core/resources) for logical values,
 views, imported and transient ownership, hazard tracking, history, resizing, and encoding contracts.
 
-`graph.texture(id, props)` declares logical texture storage using the graph texture descriptor
-fields plus `external`. `graph.textureView(texture, props)` selects subresources without allocating
+`graph.compiler.texture(id, props)` declares logical texture storage using the graph texture descriptor
+fields plus `external`. `graph.compiler.textureView(texture, props)` selects subresources without allocating
 storage. `GPUGraphCompiler.compile()` accepts optional `textures` defaults; imported textures may
 also be supplied when encoding. `compilation.textures` exposes logical graph texture handles.
 Custom lowerers resolve storage with `resolveTexture()` and views with `resolveTextureView()`.
@@ -240,7 +240,7 @@ They lower to the existing [GPUGroupAggregation](./gpu-group-aggregation.md) and
 
 ```ts
 import {
-  GPUGraph, GPUGraphGroupAggregation, GPUGraphReduction, gpuGraph
+  GPUGraph, GPUGraphGroupAggregation, GPUGraphReduction
 } from '@luma.gl/graph/gpu-graph';
 
 const graph = new GPUGraph();
@@ -269,7 +269,7 @@ compiled.destroy();
   `count` returns `uint32`; `sum`, `min`, `max`, and `mean` accept finite `float32`
   contributions and return `float32`. `groupCount` infers a packed result length.
   It can be omitted with the concrete compiler API when output dimensions are
-  declared explicitly using `graph.vector(...)`.
+  declared explicitly using `graph.compiler.vector(...)`.
 - `GPUGraphReduction` accepts scalar `uint32`, `sint32`, or `float32` inputs and an
   optional `uint32` mask. `sum`, `min`, and `max` return one row; `extent` returns
   two rows containing minimum and maximum. Output format matches input format.
@@ -294,13 +294,13 @@ resources resolved for each execution, including the chunk boundaries produced b
 operations.
 
 ```ts
-import {GPUCommandOperation, GPUScan, gpuGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandOperation, GPUScan} from '@luma.gl/graph/gpu-core';
 
 program.add(new GPUCommandOperation({
   id: 'prefixes',
   ports: {input: 'values', output: 'prefixes'},
   contract: {
-    outputs: {prefixes: gpuGraph.vector('uint32')},
+    outputs: {prefixes: {type: 'vector', format: 'uint32'}},
     values: [
       {value: 'values', access: 'read'},
       {value: 'prefixes', access: 'write', shape: {like: 'values'}}

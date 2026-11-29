@@ -89,7 +89,7 @@ import {Texture} from '@luma.gl/core';
 import {GPUGraph, GPUGraphCompiler} from '@luma.gl/graph/gpu-core';
 
 const program = new GPUGraph({id: 'images'});
-const image = program.texture('image', {
+const image = program.compiler.texture('image', {
   format: 'rgba16float',
   dimension: '2d-array',
   width: 512,
@@ -99,7 +99,7 @@ const image = program.texture('image', {
   usage: Texture.SAMPLE | Texture.RENDER,
   external: true
 });
-const layerMip = program.textureView(image, {
+const layerMip = program.compiler.textureView(image, {
   dimension: '2d',
   baseMipLevel: 1,
   mipLevelCount: 1,

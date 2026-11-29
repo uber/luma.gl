@@ -32,8 +32,8 @@ test('loop summaries preserve initial scalar reads and internal initialization',
   try {
     for (const initializeInside of [false, true]) {
       const graph = new GPUGraph();
-      const state = graph.scalar('state', 'float32');
-      const output = graph.scalar('output', 'float32');
+      const state = graph.compiler.scalar('state', 'float32');
+      const output = graph.compiler.scalar('output', 'float32');
       if (!initializeInside)
         graph.add(new GPUGraphScalarOperation({operation: 'copy', left: state, output}));
       graph.add(
@@ -84,7 +84,7 @@ test('lowering snapshots retain prototype methods and their receiver', () => {
 
 test('expressions reject self references after a contract writer', () => {
   const graph = new GPUGraph();
-  graph.vector('output', 'float32');
+  graph.compiler.vector('output', 'float32');
   graph.add([
     makeOperation({values: [{value: 'output', access: 'write', shape: {length: 1}}]}),
     new GPUExpressionOperation({output: 'output', expression: 'output + 1'})
@@ -95,8 +95,8 @@ test('expressions reject self references after a contract writer', () => {
 test('fixed-count loop scalar writes are available to subsequent consumers', () => {
   const device = new NullDevice({});
   const graph = new GPUGraph();
-  const intermediate = graph.scalar('intermediate', 'float32');
-  const output = graph.scalar('output', 'float32');
+  const intermediate = graph.compiler.scalar('intermediate', 'float32');
+  const output = graph.compiler.scalar('output', 'float32');
   graph.add([
     new GPULoopOperation({
       maximumIterations: 1,
@@ -118,9 +118,9 @@ test('fixed-count loop scalar writes are available to subsequent consumers', () 
 
 test('contracts resolve named and typed references and reject invalid shapes', () => {
   const graph = new GPUGraph();
-  const input = graph.vector('input', 'uint32x2');
-  const output = graph.vector('output', 'uint32x2');
-  graph.scalar('scalar', 'float32');
+  const input = graph.compiler.vector('input', 'uint32x2');
+  const output = graph.compiler.vector('output', 'uint32x2');
+  graph.compiler.scalar('scalar', 'float32');
   expect(() =>
     validateGPUOperationContract(graph, {
       values: [
@@ -140,7 +140,7 @@ test('contracts resolve named and typed references and reject invalid shapes', (
   ] satisfies GPUOperationContract[]) {
     expect(() => validateGPUOperationContract(graph, contract)).toThrow();
   }
-  const other = new GPUGraph().vector('input', 'float32');
+  const other = new GPUGraph().compiler.vector('input', 'float32');
   expect(() =>
     validateGPUOperationContract(graph, {values: [{value: other, access: 'read'}]})
   ).toThrow('Incompatible operation reference');
@@ -148,16 +148,16 @@ test('contracts resolve named and typed references and reject invalid shapes', (
 
 test('custom producers participate in ordering and scalar output selection', () => {
   const graph = new GPUGraph();
-  graph.scalar('computed', 'float32');
-  graph.scalar('output', 'float32');
+  graph.compiler.scalar('computed', 'float32');
+  graph.compiler.scalar('output', 'float32');
   const producer = makeOperation({values: [{value: 'computed', access: 'write'}]});
   const consumer = new GPUExpressionOperation({output: 'output', expression: 'computed * 2'});
   graph.add([producer, consumer]);
   const program = new GPUExpressionProgram(graph, {outputs: ['computed', 'output']});
   expect(program.expressions[0].gpuScalarInputs).toEqual(['computed']);
   const reversed = new GPUGraph();
-  reversed.scalar('computed', 'float32');
-  reversed.scalar('output', 'float32');
+  reversed.compiler.scalar('computed', 'float32');
+  reversed.compiler.scalar('output', 'float32');
   reversed.add([consumer, producer]);
   const device = new NullDevice({});
   try {
@@ -172,8 +172,8 @@ test('custom producers participate in ordering and scalar output selection', () 
 
 test('contract dependencies reject a forward read by a custom operation', () => {
   const graph = new GPUGraph();
-  graph.vector('input', 'float32');
-  graph.vector('output', 'float32');
+  graph.compiler.vector('input', 'float32');
+  graph.compiler.vector('output', 'float32');
   graph.add([
     makeOperation({values: [{value: 'output', access: 'read'}]}),
     new GPUExpressionOperation({output: 'output', expression: 'input * 2'})
@@ -186,7 +186,7 @@ test('contract dependencies reject a forward read by a custom operation', () => 
 test('generic vector allocation honors typed formats, fixed shapes and empty chunks', () => {
   const device = new NullDevice({});
   const graph = new GPUGraph();
-  graph.vector('output', 'uint32x2');
+  graph.compiler.vector('output', 'uint32x2');
   graph.add(
     makeOperation({
       values: [{value: 'output', access: 'write', shape: {length: 3, chunkLengths: [1, 0, 2]}}]
@@ -214,7 +214,7 @@ test('contracts enforce declared length and chunk constraints', () => {
   try {
     for (const props of [{length: 2}, {length: 3, chunkLengths: [3]}]) {
       const graph = new GPUGraph();
-      graph.vector('output', 'float32', props);
+      graph.compiler.vector('output', 'float32', props);
       graph.add(
         makeOperation({
           values: [{value: 'output', access: 'write', shape: {length: 3, chunkLengths: [1, 2]}}]
@@ -232,7 +232,7 @@ test('contracts enforce declared length and chunk constraints', () => {
 test('read-write contracts require initialized storage', () => {
   const device = new NullDevice({});
   const graph = new GPUGraph();
-  graph.vector('state', 'uint32', 1);
+  graph.compiler.vector('state', 'uint32', 1);
   graph.add(makeOperation({values: [{value: 'state', access: 'read-write'}]}));
   try {
     expect(() => new GPUExpressionProgram(graph).prepare(device, {})).toThrow('read-write binding');
@@ -243,9 +243,9 @@ test('read-write contracts require initialized storage', () => {
 
 test('existing algorithms describe their dependencies and output topology', () => {
   const graph = new GPUGraph();
-  const input = graph.vector('input', 'float32');
-  const output = graph.vector('output', 'float32');
-  const scalar = graph.scalar('scalar', 'float32');
+  const input = graph.compiler.vector('input', 'float32');
+  const output = graph.compiler.vector('output', 'float32');
+  const scalar = graph.compiler.scalar('scalar', 'float32');
   const dot = new GPUGraphDotProduct({left: input, right: input, output: scalar});
   expect(dot.contract.values.map(use => use.access)).toEqual(['read', 'read', 'write']);
   const madd = new GPUGraphVectorMADD({input, addend: input, scale: scalar, output});
@@ -312,7 +312,7 @@ test('read-write outputs preserve initialized storage and reject replacement tar
   const input = makeVector();
   const replacement = makeVector();
   const graph = new GPUGraph();
-  graph.vector('state', 'uint32', 1);
+  graph.compiler.vector('state', 'uint32', 1);
   graph.add(makeOperation({values: [{value: 'state', access: 'read-write'}]}));
   const program = new GPUExpressionProgram(graph, {outputs: ['state']});
   try {

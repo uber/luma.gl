@@ -11,8 +11,7 @@ import {
   GPUGraph,
   GPUUploadOperation,
   GPUCopyOperation,
-  GPUCompactionOperation,
-  gpuGraph
+  GPUCompactionOperation
 } from '@luma.gl/graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 import {GPUExpressionProgram} from '../../src/gpu-core/gpu-expression-plan';
@@ -53,15 +52,15 @@ test('transfer contracts reject scalar copy, wrong host types and partial rows',
       new GPUUploadOperation({output: 'out', format: 'float32x3', data: new Float32Array([1, 2])})
   ).toThrow();
   const graph = new GPUGraph();
-  graph.addInput('input', gpuGraph.scalar('float32'));
+  graph.addInput('input', {type: 'scalar', format: 'float32'});
   graph.add(new GPUCopyOperation({input: 'input', output: 'copy'}));
   expect(() => new GPUExpressionProgram(graph)).toThrow();
 });
 
 test('compaction declares capacity and GPU count independently', () => {
   const graph = new GPUGraph();
-  graph.addInput('input', gpuGraph.vector('uint32'));
-  graph.addInput('flags', gpuGraph.vector('uint32'));
+  graph.addInput('input', {type: 'vector', format: 'uint32'});
+  graph.addInput('flags', {type: 'vector', format: 'uint32'});
   graph.add(
     new GPUCompactionOperation({input: 'input', flags: 'flags', output: 'selected', count: 'count'})
   );
@@ -70,8 +69,8 @@ test('compaction declares capacity and GPU count independently', () => {
   expect(program.scalars.find(value => value.id === 'count')?.format).toBe('uint32');
   expect(program.vectors.find(value => value.id === 'selected')?.length).toBeUndefined();
   const simple = new GPUSimpleGraph();
-  simple.addInput('input', gpuGraph.vector('uint32'));
-  simple.addInput('flags', gpuGraph.vector('uint32'));
+  simple.addInput('input', {type: 'vector', format: 'uint32'});
+  simple.addInput('flags', {type: 'vector', format: 'uint32'});
   simple.add(
     new GPUCompactionOperation({input: 'input', flags: 'flags', output: 'selected', count: 'count'})
   );
@@ -99,8 +98,8 @@ test('direct compiler inherits bound partitions through copy chains and adds tra
       })
   );
   const graph = new GPUGraph();
-  graph.vector('input', 'uint32', 3, {external: true});
-  graph.vector('intermediate', 'uint32', 3);
+  graph.compiler.vector('input', 'uint32', 3, {external: true});
+  graph.compiler.vector('intermediate', 'uint32', 3);
   graph.add([
     new GPUCopyOperation({input: 'input', output: 'intermediate'}),
     new GPUCopyOperation({input: 'intermediate', output: 'result'})

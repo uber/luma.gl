@@ -14,7 +14,7 @@ operations already provide these contracts and their backend lowerings.
 ## Contract types
 
 ```typescript
-import {GPUGraph, gpuGraph, type GPUOperation, type GPUOperationContract, type GPUOperationLowering} from '@luma.gl/graph';
+import {GPUGraph, type GPUOperation, type GPUOperationContract, type GPUOperationLowering} from '@luma.gl/graph';
 
 class CopyRows implements GPUOperation {
   readonly type = 'copy-rows';
@@ -26,7 +26,7 @@ class CopyRows implements GPUOperation {
     readonly output: string
   ) {
     this.contract = {
-      outputs: {[output]: gpuGraph.vector('uint32x2')},
+      outputs: {[output]: {type: 'vector', format: 'uint32x2'}},
       values: [
         {value: input, access: 'read'},
         {value: output, access: 'write', shape: {like: input}}

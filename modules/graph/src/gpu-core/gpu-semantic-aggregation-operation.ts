@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {assert} from '@luma.gl/core';
-import {gpuGraph, type GPUGraphVector} from './gpu-graph-value';
+import {valueDescriptors, type GPUGraphVector} from './gpu-graph-value';
 import type {GPUOperation} from './gpu-operation';
 import {getGPUOperationValueName, type GPUOperationContract} from './gpu-operation-contract';
 import type {GPUGroupAggregationOperation} from './gpu-group-aggregation';
@@ -76,7 +76,7 @@ export class GPUGraphGroupAggregation implements GPUOperation {
           assert(descriptor.type === 'vector' && descriptor.format === 'float32');
         }
         return {
-          [getGPUOperationValueName(output)]: gpuGraph.vector(
+          [getGPUOperationValueName(output)]: valueDescriptors.vector(
             this.props.operation === 'count' ? 'uint32' : 'float32',
             {length: groupCount}
           )
@@ -135,7 +135,7 @@ export class GPUGraphReduction implements GPUOperation {
           assert(selection.type === 'vector' && selection.format === 'uint32');
         }
         return {
-          [getGPUOperationValueName(output)]: gpuGraph.vector(format, {
+          [getGPUOperationValueName(output)]: valueDescriptors.vector(format, {
             length: operation === 'extent' ? 2 : 1
           })
         };

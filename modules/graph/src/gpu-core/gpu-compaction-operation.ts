@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {assert} from '@luma.gl/core';
-import {gpuGraph} from './gpu-graph-value';
+import {valueDescriptors} from './gpu-graph-value';
 import type {GPUOperation} from './gpu-operation';
 import type {GPUOperationContract} from './gpu-operation-contract';
 
@@ -36,7 +36,10 @@ export class GPUCompactionOperation implements GPUOperation {
           assert(value.type === 'vector' && value.format === 'uint32');
         }
         assert(output !== count);
-        return {[output]: gpuGraph.vector('uint32'), [count]: gpuGraph.scalar('uint32')};
+        return {
+          [output]: valueDescriptors.vector('uint32'),
+          [count]: valueDescriptors.scalar('uint32')
+        };
       },
       values: [
         {value: input, access: 'read'},

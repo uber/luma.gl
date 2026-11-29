@@ -23,7 +23,7 @@ function createDevice() {
 test('program textures preserve full graph descriptors and concrete format typing', () => {
   const device = createDevice();
   const program = new GPUGraph();
-  const array = program.texture('array', {
+  const array = program.compiler.texture('array', {
     format: 'rgba16float',
     width: 16,
     height: 8,
@@ -32,14 +32,14 @@ test('program textures preserve full graph descriptors and concrete format typin
     mipLevels: 3,
     usage: Texture.SAMPLE | Texture.STORAGE
   });
-  program.texture('depth', {
+  program.compiler.texture('depth', {
     format: 'depth24plus',
     width: 16,
     height: 8,
     samples: 4,
     usage: Texture.RENDER
   });
-  const selection = program.textureView(array, {
+  const selection = program.compiler.textureView(array, {
     dimension: '2d',
     baseMipLevel: 1,
     mipLevelCount: 1,
@@ -73,7 +73,7 @@ test('program textures preserve full graph descriptors and concrete format typin
 test('program texture imports can be bound at encoding and remain borrowed', () => {
   const device = createDevice();
   const program = new GPUGraph();
-  const source = program.texture('source', {
+  const source = program.compiler.texture('source', {
     format: 'rgba8unorm',
     width: 4,
     height: 4,
@@ -124,15 +124,15 @@ test('program texture imports can be bound at encoding and remain borrowed', () 
 test('program texture views reject foreign identity and invalid subresources', () => {
   const device = createDevice();
   const program = new GPUGraph();
-  const texture = program.texture('image', {
+  const texture = program.compiler.texture('image', {
     format: 'rgba8unorm',
     width: 4,
     height: 4,
     usage: Texture.SAMPLE
   });
   const foreign = new GPUGraphTexture({...texture});
-  expect(() => program.textureView(foreign)).toThrow(/Undeclared/);
-  expect(() => program.scalar('image', 'float32')).toThrow(/already exists/);
+  expect(() => program.compiler.textureView(foreign)).toThrow(/Undeclared/);
+  expect(() => program.compiler.scalar('image', 'float32')).toThrow(/already exists/);
   const lowerings: GPUOperationLowering[] = [];
   lowerings.push({
     type: 'foreign',
@@ -143,8 +143,8 @@ test('program texture views reject foreign identity and invalid subresources', (
   program.add({id: 'foreign', type: 'foreign'});
   expect(() => new GPUGraphCompiler(device, lowerings).compile(program)).toThrow(/Undeclared/);
   const invalid = new GPUGraph();
-  const small = invalid.texture('small', {...texture});
-  const view = invalid.textureView(small, {baseMipLevel: 2});
+  const small = invalid.compiler.texture('small', {...texture});
+  const view = invalid.compiler.textureView(small, {baseMipLevel: 2});
   lowerings.push({
     type: 'invalid-view',
     lower: (_operation, context) => {
@@ -173,7 +173,7 @@ test('render and copy lowering preserves operation attribution and rejects GPU p
     {nodeId: 'copy', nodeType: 'copy', operationPath: ['image-operation']}
   ]);
   const conditional = new GPUGraph();
-  const predicate = conditional.scalar('predicate', 'uint32');
+  const predicate = conditional.compiler.scalar('predicate', 'uint32');
   conditional.add(
     new GPUConditionalOperation({
       predicate: {id: 'active', source: 'gpu', value: predicate},
@@ -189,7 +189,7 @@ test('render and copy lowering preserves operation attribution and rejects GPU p
 test('array layers do not increase the valid mip count', () => {
   const device = createDevice();
   const program = new GPUGraph();
-  program.texture('layers', {
+  program.compiler.texture('layers', {
     format: 'rgba8unorm',
     width: 1,
     height: 1,

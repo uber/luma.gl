@@ -7,7 +7,7 @@ import {
   GPUGraphScalar,
   GPUGraphTexture,
   GPUGraphVector,
-  gpuGraph,
+  valueDescriptors,
   type GPUGraphValueDescriptor
 } from './gpu-graph-value';
 import {GPUCompositeOperation, isGPUOperation, type GPUGraphOperation} from './gpu-operation';
@@ -60,7 +60,7 @@ export function resolveGPUGraphDeclarations(
                 if (value instanceof GPUGraphTexture)
                   return (
                     value.descriptor ??
-                    gpuGraph.texture({
+                    valueDescriptors.texture({
                       format: value.format,
                       dimension: value.dimension,
                       extent: {width: value.width!, height: value.height!, depth: value.depth},
@@ -69,8 +69,8 @@ export function resolveGPUGraphDeclarations(
                     })
                   );
                 return value instanceof GPUGraphScalar
-                  ? gpuGraph.scalar(value.format)
-                  : gpuGraph.vector(value.format, {
+                  ? valueDescriptors.scalar(value.format)
+                  : valueDescriptors.vector(value.format, {
                       length: value.length,
                       chunkLengths: value.chunkLengths
                     });

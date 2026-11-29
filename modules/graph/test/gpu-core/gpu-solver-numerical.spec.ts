@@ -5,7 +5,7 @@
 import {expect, test} from 'vitest';
 import {Buffer} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, GPUCPUOperation, gpuGraph} from '@luma.gl/graph';
+import {GPUGraph, GPUCPUOperation} from '@luma.gl/graph';
 import {CPUData, CPUVector, GPUData} from '@luma.gl/graph/gpu-data';
 import {
   createGPUConjugateGradientGraph,
@@ -249,13 +249,13 @@ test('named Jacobi-PCG ports compose with a CPU consumer across repeated GPUGrap
     initialSolution: 'float32'
   } as const;
   for (const [name, format] of Object.entries(ports)) {
-    graph.addInput(name, gpuGraph.vector(format));
+    graph.addInput(name, {type: 'vector', format});
   }
   graph.add({
     id: 'solve',
     type: 'jacobi-pcg',
     contract: {
-      outputs: {solution: gpuGraph.vector('float32')},
+      outputs: {solution: {type: 'vector', format: 'float32'}},
       values: [
         ...Object.keys(ports).map(value => ({value, access: 'read' as const})),
         {value: 'solution', access: 'write', shape: {like: 'rhs'}}
@@ -303,7 +303,7 @@ test('named Jacobi-PCG ports compose with a CPU consumer across repeated GPUGrap
     new GPUCPUOperation({
       id: 'summarize',
       inputs: {solution: 'solution'},
-      outputs: {sum: gpuGraph.vector('float32')},
+      outputs: {sum: {type: 'vector', format: 'float32'}},
       execute: ({inputs}) => {
         const solution = inputs.solution;
         if (typeof solution === 'number') throw new Error('Expected a solution vector');

@@ -43,6 +43,13 @@ export class GPUGraph {
   private readonly programScalars = new Map<string, GPUGraphScalar>();
   private readonly programVectors = new Map<string, GPUGraphVector>();
   private readonly programTextures = new Map<string, GPUGraphTexture>();
+  /** Explicit named storage and subresource declarations for compiler authors. */
+  readonly compiler = new GPUGraphCompilerDeclarations(
+    this.programScalars,
+    this.programVectors,
+    this.programTextures,
+    id => this.assertValueId(id)
+  );
   constructor(props: {id?: string} = {}) {
     this.id = props.id ?? 'gpu-program';
   }
@@ -125,63 +132,6 @@ export class GPUGraph {
     });
     this.programVectors.set(id, vector);
     return vector;
-  }
-  /**
-   * Declare a named scalar for an explicitly authored compiler program.
-   * @group Compiler declarations
-   */
-  scalar<T extends GPUGraphScalarFormat>(id: string, format: T): GPUGraphScalar<T> {
-    this.assertValueId(id);
-    const scalar = new GPUGraphScalar(id, format);
-    this.programScalars.set(id, scalar);
-    return scalar;
-  }
-  /**
-   * Declare a named vector with compiler storage and partition constraints.
-   * @group Compiler declarations
-   */
-  vector<T extends GPUGraphVectorFormat>(
-    id: string,
-    format: T,
-    lengthOrProps?:
-      | number
-      | {length?: number; external?: boolean; chunkLengths?: readonly number[]},
-    props: {external?: boolean; chunkLengths?: readonly number[]} = {}
-  ): GPUGraphVector<T> {
-    this.assertValueId(id);
-    const declaration =
-      typeof lengthOrProps === 'number'
-        ? {length: lengthOrProps, ...props}
-        : (lengthOrProps ?? props);
-    const vector = new GPUGraphVector({id, format, ...declaration});
-    this.programVectors.set(id, vector);
-    return vector;
-  }
-  /**
-   * Declare a named texture with an explicit compiler resource description.
-   * @group Compiler declarations
-   */
-  texture<Format extends TextureFormat>(
-    id: string,
-    props: GPUGraphTextureProps<Format>
-  ): GPUGraphTexture<Format> {
-    this.assertValueId(id);
-    const texture = new GPUGraphTexture({...props, id});
-    this.programTextures.set(id, texture);
-    return texture;
-  }
-  /**
-   * Select a subresource of a texture declared on this compiler program.
-   * @group Compiler declarations
-   */
-  textureView<Format extends TextureFormat>(
-    texture: GPUGraphTexture<Format>,
-    props: GraphTextureViewProps = {}
-  ): GPUGraphTextureView<Format> {
-    if (this.programTextures.get(texture.id) !== texture) {
-      throw new Error(`Undeclared program texture "${texture.id}"`);
-    }
-    return new GPUGraphTextureView(texture, props);
   }
   compile<
     Outputs extends GPUGraphOutputs = GPUGraphOutputs,
@@ -266,4 +216,71 @@ export function composite<Operation extends GPUGraphOperation>(
   props: {id?: string} = {}
 ): GPUCompositeOperation<Operation> {
   return new GPUCompositeOperation({id: props.id, operations});
+}
+
+/** Author explicit resource declarations for a graph compiler. */
+class GPUGraphCompilerDeclarations {
+  constructor(
+    private readonly programScalars: Map<string, GPUGraphScalar>,
+    private readonly programVectors: Map<string, GPUGraphVector>,
+    private readonly programTextures: Map<string, GPUGraphTexture>,
+    private readonly assertValueId: (id: string) => void
+  ) {}
+  /**
+   * Declare a named scalar for an explicitly authored compiler program.
+   * @group Compiler declarations
+   */
+  scalar<T extends GPUGraphScalarFormat>(id: string, format: T): GPUGraphScalar<T> {
+    this.assertValueId(id);
+    const scalar = new GPUGraphScalar(id, format);
+    this.programScalars.set(id, scalar);
+    return scalar;
+  }
+  /**
+   * Declare a named vector with compiler storage and partition constraints.
+   * @group Compiler declarations
+   */
+  vector<T extends GPUGraphVectorFormat>(
+    id: string,
+    format: T,
+    lengthOrProps?:
+      | number
+      | {length?: number; external?: boolean; chunkLengths?: readonly number[]},
+    props: {external?: boolean; chunkLengths?: readonly number[]} = {}
+  ): GPUGraphVector<T> {
+    this.assertValueId(id);
+    const declaration =
+      typeof lengthOrProps === 'number'
+        ? {length: lengthOrProps, ...props}
+        : (lengthOrProps ?? props);
+    const vector = new GPUGraphVector({id, format, ...declaration});
+    this.programVectors.set(id, vector);
+    return vector;
+  }
+  /**
+   * Declare a named texture with an explicit compiler resource description.
+   * @group Compiler declarations
+   */
+  texture<Format extends TextureFormat>(
+    id: string,
+    props: GPUGraphTextureProps<Format>
+  ): GPUGraphTexture<Format> {
+    this.assertValueId(id);
+    const texture = new GPUGraphTexture({...props, id});
+    this.programTextures.set(id, texture);
+    return texture;
+  }
+  /**
+   * Select a subresource of a texture declared on this compiler program.
+   * @group Compiler declarations
+   */
+  textureView<Format extends TextureFormat>(
+    texture: GPUGraphTexture<Format>,
+    props: GraphTextureViewProps = {}
+  ): GPUGraphTextureView<Format> {
+    if (this.programTextures.get(texture.id) !== texture) {
+      throw new Error(`Undeclared program texture "${texture.id}"`);
+    }
+    return new GPUGraphTextureView(texture, props);
+  }
 }

@@ -15,10 +15,10 @@ These are the imports used for each task in this guide.
 
 | Task | Import | Start with |
 | --- | --- | --- |
-| Author and execute a reusable WebGPU program | package root | `GPUGraph`, `gpuGraph`, `GPUExpressionOperation`. Both `run()` and caller-owned encoding use this entry. |
+| Author and execute a reusable WebGPU program | package root | `GPUGraph`, `GPUExpressionOperation`. Both `run()` and caller-owned encoding use this entry. |
 | Implement a lowering or encode concrete passes | [`/gpu-graph`](./entry-points/gpu-graph.md) | `GPUGraphCompiler`, `GPUCommandGraph`, resource handles and execution plans |
 | Use a built-in numerical primitive | `/gpu-core` | `GPUMatVec` and `GPUMatMul` |
-| Supply actual storage or convert Arrow data | `/gpu-data`, `/arrow` | `GPUData` and `GPUVector` hold chunks. The root's `gpuGraph.vector(...)` describes a graph value. |
+| Supply actual storage or convert Arrow data | `/gpu-data`, `/arrow` | `GPUData` and `GPUVector` hold chunks. Describe input formats with plain objects. |
 | Run portable operations or build a lazy evaluator recipe | [`/gpu-simple-graph`](./gpu-simple-graph.md#choose-an-authoring-mode) | Choose an authoring mode first. The CPU, WebGL and WebGPU backend entries are for explicit backend setup. |
 | Analyze vertices and edges | `/gpu-graph-algorithms` | Graph topology and analytics. Other domain entries are listed below. |
 
