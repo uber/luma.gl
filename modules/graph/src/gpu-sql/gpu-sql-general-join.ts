@@ -6,7 +6,10 @@ import type {CommandEncoder} from '@luma.gl/core';
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
 import type {Expression} from '@math.gl/sql/expressions';
 import {parseSQLSelectStatement} from '@math.gl/sql/parser';
-import type {CompiledGPUDataFrameJoinPairs} from '../gpu-dataframe/gpu-join-pairs';
+import {
+  compileGPUDataFrameJoinPairs,
+  type CompiledGPUDataFrameJoinPairs
+} from '../gpu-dataframe/gpu-join-pairs';
 import type {
   CompiledGPUDataFrameQuery,
   GPUDataFrameQueryParameters
@@ -28,6 +31,8 @@ export type GPUSQLGeneralJoinOptions = Omit<GPUSQLQueryOptions, 'maxJoinProjecti
   capacity: number;
   /** Selects the native right index or tiled candidate scan. Defaults to auto. */
   strategy?: 'auto' | 'indexed' | 'tiled';
+  /** Maximum right tuples per index segment, subject to device limits. */
+  maxIndexRows?: number;
 };
 
 /** Complete GPU join and SQL plan with explicit pair-count diagnostics. */
@@ -59,7 +64,7 @@ export class CompiledGPUSQLGeneralJoin {
     return this.pairs.strategy;
   }
 
-  /** GPU vector containing required pair count, published pair count, and overflow flag. */
+  /** Required count low word, published count, overflow flag, and optional required count high word. */
   get pairCounts() {
     return this.pairs.counts;
   }
@@ -96,14 +101,36 @@ export function compileGPUSQLGeneralJoin(
 ): CompiledGPUSQLGeneralJoin {
   /** Shared SQL AST supplies aliases, composite ON, and terminal clauses. */
   const statement = parseSQLSelectStatement(sql, SQL_PARAMETER_OPTIONS);
+  return compileGPUSQLGeneralJoinStatement(graph, sql, statement, tables, options);
+}
+
+/** Compiles a bound lateral input or an ordinary parsed SELECT. @internal */
+export function compileGPUSQLGeneralJoinStatement(
+  graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+  sql: string,
+  statement: ReturnType<typeof parseSQLSelectStatement>,
+  tables: GPUSQLTables,
+  options: GPUSQLGeneralJoinOptions,
+  leftSelection?: string,
+  rightSelection?: string
+): CompiledGPUSQLGeneralJoin {
   /** Use the same relation and payload bindings as the external SQL executor. */
   const {left, right, keys, type, projected, fields, selection, resolve, hasSourceColumn} =
     bindGPUSQLJoin(statement, tables);
   /** Allocation happens after key and expression source binding. */
-  const pairs = left.joinPairs(
+  const pairs = compileGPUDataFrameJoinPairs(
+    left,
     right,
-    {keys, capacity: options.capacity, type, strategy: options.strategy},
-    graph
+    {
+      keys,
+      capacity: options.capacity,
+      type,
+      strategy: options.strategy,
+      maxIndexRows: options.maxIndexRows
+    },
+    graph,
+    leftSelection,
+    rightSelection
   );
   try {
     /** Gather only source fields referenced by SQL and retain original labels for dictionary keys. */

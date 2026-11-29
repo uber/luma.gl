@@ -25,6 +25,11 @@ import {
   type GPUSQLExplanation
 } from '../../gpu-sql/gpu-sql';
 import {
+  compileGPUSQLGeneralJoinStatement,
+  type CompiledGPUSQLGeneralJoin,
+  type GPUSQLGeneralJoinOptions
+} from '../../gpu-sql/gpu-sql-general-join';
+import {
   compileArrowUnnestProjection,
   getArrowUnnestFields,
   getUnnestFormat,
@@ -70,6 +75,10 @@ export type ArrowGPUSQLUnnestOptions = GPUSQLQueryOptions &
   Readonly<{
     /** Maximum rows expanded before WHERE, aggregation, sorting, or pagination. */
     capacity: number;
+    /** Enables repeated right keys and bounds joined rows separately from expanded rows. */
+    join?: Pick<GPUSQLGeneralJoinOptions, 'capacity' | 'strategy' | 'maxIndexRows'>;
+    /** Maximum published rows for a second collection from the same parent table. */
+    secondaryCapacity?: number;
   }>;
 
 /** Compiled SQL result and the expansion diagnostics that apply before downstream clauses. */
@@ -83,18 +92,26 @@ export class CompiledArrowGPUSQLUnnest {
 
   /** Retains an optional joined relation through all GPU submissions. */
   private readonly joined?: GPUDataFrame;
+  /** Owns the optional repeated-key execution stages. */
+  private readonly generalJoin?: CompiledGPUSQLGeneralJoin;
+  /** Optional sibling lateral expansion correlated by original parent row. */
+  private readonly secondaryExpansion?: CompiledGPUDataFrameUnnest;
 
   /** @internal */
   constructor(
     expansion: CompiledGPUDataFrameUnnest,
     result: CompiledGPUDataFrameQuery,
     explanation: GPUSQLExplanation,
-    joined?: GPUDataFrame
+    joined?: GPUDataFrame,
+    generalJoin?: CompiledGPUSQLGeneralJoin,
+    secondaryExpansion?: CompiledGPUDataFrameUnnest
   ) {
     this.expansion = expansion;
     this.result = result;
     this.explanation = explanation;
     this.joined = joined;
+    this.generalJoin = generalJoin;
+    this.secondaryExpansion = secondaryExpansion;
   }
 
   /** GPU uint32 vector containing the required expansion count and a 0/1 overflow flag. */
@@ -102,10 +119,21 @@ export class CompiledArrowGPUSQLUnnest {
     return this.expansion.counts;
   }
 
+  /** Required rows and overflow for the second collection, when present. */
+  get secondaryExpansionCounts() {
+    return this.secondaryExpansion?.counts;
+  }
+
+  /** Pair diagnostics before downstream clauses when a bounded general join is enabled. */
+  get pairCounts() {
+    return this.generalJoin?.pairCounts;
+  }
+
   /** Encodes expansion and SQL execution in the same submission without intermediate readback. */
   encode(encoder: CommandEncoder, parameters: GPUDataFrameQueryParameters = {}) {
     this.expansion.encode(encoder);
-    return this.result.encode(encoder, parameters);
+    this.secondaryExpansion?.encode(encoder);
+    return (this.generalJoin ?? this.result).encode(encoder, parameters);
   }
 
   /** Reads the submitted SQL result in its published row order. */
@@ -145,15 +173,16 @@ export class CompiledArrowGPUSQLUnnest {
 
   /** Releases both graphs and their buffers. */
   destroy(): void {
-    this.result.destroy();
+    (this.generalJoin ?? this.result).destroy();
     this.expansion.destroy();
     this.joined?.destroy();
+    this.secondaryExpansion?.destroy();
   }
 }
 
 /**
  * Compiles one SELECT over an Arrow table with CROSS or LEFT JOIN UNNEST and an optional
- * unique-right equality join. A bounded expansion runs before standard GPU SQL clauses.
+ * equality join. Supply options.join to enable repeated right keys. A bounded expansion runs before standard GPU SQL clauses.
  * Packed numeric values widen exactly where needed and UTF-8 columns use lexical codebooks. Inspect
  * expansionCounts to detect truncation, even when the final SQL result fits in the capacity.
  */
@@ -171,14 +200,13 @@ export function compileArrowGPUSQLUnnest(
     !join?.unnest ||
     join.unnest.functionName ||
     statement.joins.length > 2 ||
-    followup?.unnest ||
     followup?.table.inputTable ||
-    followup?.type === 'cross' ||
+    (followup?.type === 'cross' && !followup.unnest) ||
     statement.from.inputTable ||
     (join.type !== 'cross' && join.type !== 'left')
   )
     throw new Error(
-      'Arrow GPU SQL requires CROSS or LEFT JOIN UNNEST followed by at most one equality join'
+      'Arrow GPU SQL requires CROSS or LEFT JOIN UNNEST followed by at most one join or sibling UNNEST'
     );
   /** Parent and lateral scopes retain the shared parser's column spelling. */
   const parentAlias = (statement.from.alias ?? statement.from.name).toLowerCase();
@@ -193,21 +221,11 @@ export function compileArrowGPUSQLUnnest(
     throw new Error('Arrow GPU SQL requires one matching registered table');
   /** Arrow table providing parent and collection data. */
   const table = registered[0][1];
-  /** A collection must name a column in the parent scope. */
-  const argument = readGPUSQLColumn(join.unnest.expression);
-  /** Arrow collection vector with its original batch boundaries. */
-  const collection = table.getChild(argument.name);
-  if (!collection || (argument.qualifier && argument.qualifier.toLowerCase() !== parentAlias))
-    throw new Error('Arrow GPU SQL UNNEST requires a column of the parent table');
-  /** The lateral aliases correspond to the list item or map key/value and optional ordinal. */
-  const lateralFields = [...getArrowUnnestFields(collection.type)];
-  if (join.unnest.ordinality) {
-    lateralFields.push({name: 'ordinality', format: 'uint32', source: 'ordinality'});
-  }
-  /** Externally visible lateral column names in output order. */
-  const aliases = join.unnest.columns;
-  if (aliases.length !== lateralFields.length || new Set(aliases).size !== aliases.length)
-    throw new Error('Arrow GPU SQL UNNEST requires one unique alias per lateral output');
+  const {collection, fields: lateralFields, aliases} = bindArrowLateral(table, join, parentAlias);
+  /** Sibling collections expand independently and are correlated by parent row after expansion. */
+  const secondary = followup?.unnest ? bindArrowLateral(table, followup, parentAlias) : undefined;
+  if (secondary && (options.secondaryCapacity === undefined || !options.join))
+    throw new Error('A second Arrow GPU UNNEST requires secondaryCapacity and join capacity');
 
   /** Supported scalar parents are carried through without CPU row replication. */
   const parents = new Map<string, string>();
@@ -227,7 +245,10 @@ export function compileArrowGPUSQLUnnest(
   for (const {expression, alias} of statement.select ?? []) {
     if (!alias) continue;
     requestedLabels.add(alias);
-    if (expression.type !== 'Identifier' && expression.type !== 'MemberExpression') {
+    if (
+      (expression.type !== 'Identifier' && expression.type !== 'MemberExpression') ||
+      'gpuSQLParameter' in expression
+    ) {
       computedLabels.add(alias);
       continue;
     }
@@ -300,6 +321,9 @@ export function compileArrowGPUSQLUnnest(
   }
   /** Capacity padding is invisible to every ordinary SQL clause, even COUNT(*). */
   const selection = reserve('__gpu_unnest_selected');
+  /** Correlation keys are hidden from SQL and are produced even for LEFT null-extension. */
+  const parentIndex = reserve('__gpu_unnest_parent');
+  if (secondary) fields.push({name: parentIndex, format: 'uint32', source: 'parent-index'});
   fields.push({name: selection, format: 'uint32', source: 'selection'});
 
   /** Resolve references in the two SQL namespaces before reusing the ordinary GPU planner. */
@@ -323,14 +347,17 @@ export function compileArrowGPUSQLUnnest(
 
   /** The follow-up relation keeps its own qualifier and is uploaded only if referenced. */
   const rightRegistration =
-    followup &&
-    Object.entries(tables).filter(
-      ([name]) => name.toLowerCase() === followup.table.name.toLowerCase()
-    );
-  if (followup && rightRegistration?.length !== 1)
+    followup && !secondary
+      ? Object.entries(tables).filter(
+          ([name]) => name.toLowerCase() === followup.table.name.toLowerCase()
+        )
+      : undefined;
+  if (followup && !secondary && rightRegistration?.length !== 1)
     throw new Error('Arrow GPU SQL requires one matching follow-up table');
   /** The right side can use an alias even in a self join. */
   const rightTable = rightRegistration?.[0]?.[1];
+  /** Visible right-side names before adding internal identities. */
+  const rightNames = secondary?.aliases ?? rightTable?.schema.fields.map(field => field.name) ?? [];
   /** Qualify mapped parent and lateral fields with the single left scope expected by GPU SQL. */
   const rightAlias = (followup?.table.alias ?? followup?.table.name)?.toLowerCase();
   if (rightAlias === parentAlias || rightAlias === lateralAlias)
@@ -347,6 +374,7 @@ export function compileArrowGPUSQLUnnest(
         const {expression} = item;
         if (
           item.alias ||
+          'gpuSQLParameter' in expression ||
           (expression.type !== 'MemberExpression' && expression.type !== 'Identifier')
         )
           return item;
@@ -355,8 +383,8 @@ export function compileArrowGPUSQLUnnest(
     : makeWildcardAliases([
         ...Array.from(parents.keys(), name => ({name, qualifier: parentAlias})),
         ...aliases.map(name => ({name, qualifier: lateralAlias})),
-        ...(exposesRight && rightAlias && rightTable
-          ? rightTable.schema.fields.map(({name}) => ({name, qualifier: rightAlias}))
+        ...(exposesRight && rightAlias
+          ? rightNames.map(name => ({name, qualifier: rightAlias}))
           : [])
       ]);
 
@@ -375,7 +403,7 @@ export function compileArrowGPUSQLUnnest(
       const hasRight =
         (insideJoin || exposesRight) &&
         (!qualifier || qualifier === rightAlias) &&
-        rightTable?.schema.names.includes(reference.name);
+        rightNames.includes(reference.name);
       if (hasRight) {
         if (!qualifier && (parents.has(reference.name) || lateralNames.has(reference.name)))
           throw new Error('Ambiguous Arrow GPU SQL joined column: ' + reference.name);
@@ -384,12 +412,32 @@ export function compileArrowGPUSQLUnnest(
       }
       return {name: resolve(reference), qualifier: parentAlias};
     });
+  /** The second expansion publishes private identities aligned with its own capacity. */
+  const rightReserved = new Set(rightNames);
+  /** Collision-free right row correlation key. */
+  let rightParentIndex = '__gpu_unnest_parent';
+  while (rightReserved.has(rightParentIndex)) rightParentIndex += '_';
+  /** Collision-free mask for the published right prefix. */
+  let rightSelection = '__gpu_unnest_selected';
+  while (rightReserved.has(rightSelection)) rightSelection += '_';
+  /** Matches sibling expansions by original parent row. */
+  const secondaryOn: Expression = {
+    type: 'BinaryExpression',
+    operator: '==',
+    left: makeQualifiedUnnestReference(parentAlias, parentIndex),
+    right: makeQualifiedUnnestReference(rightAlias ?? '', rightParentIndex)
+  };
+
   /** Use normal join planning after replacing logical qualifiers with their materialized bindings. */
   const downstream = followup
     ? {
         ...statement,
         from: {...statement.from, name: leftTableName, alias: parentAlias},
-        joins: [{...followup, on: remap(followup.on, false, true)}],
+        joins: [
+          secondary
+            ? {type: 'inner' as const, table: followup.table, on: secondaryOn}
+            : {...followup, on: remap(followup.on, false, true)}
+        ],
         select: select.map(item => ({...item, expression: remap(item.expression)})),
         where: statement.where && remap(statement.where),
         groupBy: statement.groupBy?.map(expression => remap(expression, true)),
@@ -429,6 +477,8 @@ export function compileArrowGPUSQLUnnest(
   }
   /** An owned joined dataframe is released on failure or with the compiled plan. */
   let joined: GPUDataFrame | undefined;
+  /** Owned second expansion, released if downstream compilation fails. */
+  let secondaryExpansion: CompiledGPUDataFrameUnnest | undefined;
 
   /** Capacity-backed GPU input for the SQL plan. */
   const expansion = compileArrowUnnestProjection(
@@ -441,7 +491,25 @@ export function compileArrowGPUSQLUnnest(
     fields
   );
   try {
-    if (rightTable) {
+    if (secondary) {
+      /** Capacity-backed second expansion with hidden correlation and selection fields. */
+      const lateral = compileArrowUnnestProjection(
+        new GPUCommandGraph(graph.device, {id: 'arrow-gpu-sql-secondary-unnest'}),
+        secondary.collection,
+        {capacity: options.secondaryCapacity!, type: secondary.type},
+        [
+          ...secondary.fields.map((field, index) => ({...field, name: secondary.aliases[index]})),
+          {name: rightParentIndex, format: 'uint32', source: 'parent-index'},
+          {name: rightSelection, format: 'uint32', source: 'selection'}
+        ]
+      );
+      secondaryExpansion = lateral;
+      joined = new GPUDataFrame({
+        table: lateral.table,
+        validity: lateral.validity,
+        dictionaries: lateral.dictionaries
+      });
+    } else if (rightTable) {
       /** Dynamic Arrow schemas are validated by the upload adapter. */
       const lookup = textJoinKey
         ? encodeArrowGPUTextKeys(
@@ -474,6 +542,26 @@ export function compileArrowGPUSQLUnnest(
       dictionaries: expansion.dictionaries
     });
     try {
+      if (options.join && joined && followup) {
+        /** The native pair planner skips padding while retaining real null-extended rows. */
+        const generalJoin = compileGPUSQLGeneralJoinStatement(
+          new GPUCommandGraph(graph.device, {id: 'arrow-gpu-sql-unnest-join'}),
+          sql,
+          downstream,
+          {[downstream.from.name]: frame, [followup.table.name.toLowerCase()]: joined},
+          {...options, ...options.join},
+          selection,
+          secondary ? rightSelection : undefined
+        );
+        return new CompiledArrowGPUSQLUnnest(
+          expansion,
+          generalJoin.result,
+          generalJoin.explanation,
+          joined,
+          generalJoin,
+          secondaryExpansion
+        );
+      }
       /** Plan the downstream SQL clauses over the bounded expansion. */
       const query = planGPUSQLExpandedSelect(
         sql,
@@ -499,8 +587,44 @@ export function compileArrowGPUSQLUnnest(
   } catch (error) {
     expansion.destroy();
     joined?.destroy();
+    secondaryExpansion?.destroy();
     throw error;
   }
+}
+
+/** Binds one collection rooted in the registered parent table. */
+function bindArrowLateral(
+  table: Table,
+  join: ReturnType<typeof parseSQLSelectStatement>['joins'][number],
+  parentAlias: string
+) {
+  if (!join.unnest || join.unnest.functionName || (join.type !== 'cross' && join.type !== 'left'))
+    throw new Error('Arrow GPU SQL requires CROSS or LEFT JOIN UNNEST');
+  /** Column reference rooted in the shared parent table. */
+  const argument = readGPUSQLColumn(join.unnest.expression);
+  /** Original collection batches, preserved through GPU upload. */
+  const collection = table.getChild(argument.name);
+  if (!collection || (argument.qualifier && argument.qualifier.toLowerCase() !== parentAlias))
+    throw new Error('Arrow GPU SQL UNNEST requires a column of the parent table');
+  /** Child output fields in the Arrow collection order. */
+  const fields = [...getArrowUnnestFields(collection.type)];
+  if (join.unnest.ordinality)
+    fields.push({name: 'ordinality', format: 'uint32', source: 'ordinality'});
+  /** SQL-facing names for child payloads and optional ordinality. */
+  const aliases = join.unnest.columns;
+  if (aliases.length !== fields.length || new Set(aliases).size !== aliases.length)
+    throw new Error('Arrow GPU SQL UNNEST requires one unique alias per lateral output');
+  return {collection, fields, aliases, type: join.type};
+}
+
+/** Builds the qualified column node consumed by the shared join binder. */
+function makeQualifiedUnnestReference(qualifier: string, name: string): Expression {
+  return {
+    type: 'MemberExpression',
+    computed: false,
+    object: {type: 'Identifier', name: qualifier},
+    property: {type: 'Identifier', name}
+  };
 }
 
 /** Rewrites only column leaves and preserves the shared parser's expression structure. */

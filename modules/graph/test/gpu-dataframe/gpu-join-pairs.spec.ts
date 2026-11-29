@@ -118,7 +118,10 @@ test.each([
   }
 });
 
-test('counts every repeated right key while bounding output across right tiles', async () => {
+test.each([
+  'tiled',
+  'indexed'
+] as const)('counts repeated keys and preserves bounded output across %s segments', async strategy => {
   const device = await getWebGPUTestDevice();
   if (!device) return;
   const left = new GPUDataFrame({
@@ -138,7 +141,7 @@ test('counts every repeated right key while bounding output across right tiles',
   try {
     const compiled = left.joinPairs(
       right,
-      {keys: [{left: 'key', right: 'key'}], capacity: 258},
+      {keys: [{left: 'key', right: 'key'}], capacity: 258, strategy, maxIndexRows: 128},
       new GPUCommandGraph(device)
     );
     try {
@@ -189,6 +192,44 @@ test('left joins publish unmatched rows for a schema-only right input', async ()
       expect(await readWords(compiled.counts)).toEqual([2, 1, 1]);
       expect(await readWords(compiled.leftRowIndices)).toEqual([0]);
       expect(await readWords(compiled.rightValidity)).toEqual([0]);
+    } finally {
+      compiled.destroy();
+    }
+  } finally {
+    left.destroy();
+    right.destroy();
+  }
+});
+
+test('publishes a stable prefix when the potential pair count exceeds uint32', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const rows = 65_537;
+  const key = Uint32Array.from({length: rows}, (_, index) => index);
+  const left = new GPUDataFrame({
+    ...makeGPUAnalyticsTableFromArrowTable(device, arrow.tableFromArrays({key})),
+    ownership: 'owned'
+  });
+  const right = new GPUDataFrame({
+    ...makeGPUAnalyticsTableFromArrowTable(device, arrow.tableFromArrays({key})),
+    ownership: 'owned'
+  });
+  try {
+    const compiled = left.joinPairs(
+      right,
+      {keys: [{left: 'key', right: 'key'}], capacity: 3, maxIndexRows: 32_768},
+      new GPUCommandGraph(device)
+    );
+    try {
+      expect(compiled.strategy).toBe('indexed');
+      for (let execution = 0; execution < 2; execution++) {
+        const encoder = device.createCommandEncoder();
+        compiled.encode(encoder);
+        device.submit(encoder.finish());
+        expect(await readWords(compiled.counts)).toEqual([rows, 3, 1, 0]);
+        expect(await readWords(compiled.leftRowIndices)).toEqual([0, 1, 2]);
+        expect(await readWords(compiled.rightRowIndices)).toEqual([0, 1, 2]);
+      }
     } finally {
       compiled.destroy();
     }

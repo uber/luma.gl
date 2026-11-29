@@ -20,6 +20,8 @@ export type GPUJoinPairBatch = {
   length: number;
   /** Original source row ID of its first tuple. */
   first: number;
+  /** First packed tuple in the borrowed source view. */
+  offset?: number;
 };
 
 /** Stable sorted hash keys address the original staged tuple order. @internal */
@@ -38,34 +40,30 @@ export type GPUJoinPairIndex = {
 export function buildGPUJoinPairIndex(
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
   batches: readonly GPUJoinPairBatch[],
-  keyCount: number
+  keyCount: number,
+  id: string
 ): GPUJoinPairIndex {
   /** Number of right tuples across original batches. */
   const length = batches.reduce((sum, batch) => sum + batch.length, 0);
   /** Layout appends the original row ID after the validity and component words. */
   const stride = keyCount + 1;
   /** Source order is preserved by the ordinal associated with each hash. */
-  const tuples = createTransientView(
-    graph,
-    'join-pair-index-tuples',
-    'uint32',
-    length * (stride + 1)
-  );
+  const tuples = createTransientView(graph, id + '-tuples', 'uint32', length * (stride + 1));
   /** Unsorted hash values for the right tuple stream. */
-  const rawHashes = createTransientView(graph, 'join-pair-index-raw-hashes', 'uint32', length);
+  const rawHashes = createTransientView(graph, id + '-raw-hashes', 'uint32', length);
   /** Original staged ordinal paired with each unsorted hash. */
-  const rawOrdinals = createTransientView(graph, 'join-pair-index-raw-ordinals', 'uint32', length);
+  const rawOrdinals = createTransientView(graph, id + '-raw-ordinals', 'uint32', length);
   /** Right index keys and ordinals are distinct sorted outputs. */
-  const hashes = createTransientView(graph, 'join-pair-index-hashes', 'uint32', length);
+  const hashes = createTransientView(graph, id + '-hashes', 'uint32', length);
   /** Stable permutation used to address right tuples during probes. */
-  const ordinals = createTransientView(graph, 'join-pair-index-ordinals', 'uint32', length);
+  const ordinals = createTransientView(graph, id + '-ordinals', 'uint32', length);
   /** Dense staged offset independent of original source row-ID offsets. */
   let offset = 0;
 
   for (const [batchIndex, batch] of batches.entries()) {
     addGPUAnalyticsWordPass(
       graph,
-      'join-pair-index-stage-' + batchIndex,
+      id + '-stage-' + batchIndex,
       batch.length,
       {
         sourceKeys: {view: batch.keys, access: 'read'},
@@ -74,7 +72,7 @@ export function buildGPUJoinPairIndex(
         ordinals: {view: rawOrdinals, access: 'write'}
       },
       `
-let row = index * ${stride}u;
+let row = (${batch.offset ?? 0}u + index) * ${stride}u;
 let ordinal = ${offset}u + index;
 let destination = ordinal * ${stride + 1}u;
 for (var word = 0u; word < ${stride}u; word++) {
@@ -91,7 +89,7 @@ ordinals[ordinal] = ordinal;
 
   graph.add(
     new GPUSort({
-      id: 'join-pair-index-sort',
+      id: id + '-sort',
       keys: rawHashes,
       values: rawOrdinals,
       outputKeys: hashes,

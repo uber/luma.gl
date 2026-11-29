@@ -310,3 +310,82 @@ test('shares lexical text lookup keys and qualifies colliding wildcard names', a
     compiled.destroy();
   }
 });
+
+test('bounds a composite repeated-key join after LEFT UNNEST without joining unpublished rows', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const list = new arrow.List(new arrow.Field('item', new arrow.Int16(), true));
+  const parents = new arrow.Table({
+    id: arrow.vectorFromArray([1, 2, 3, 4], new arrow.Int32()),
+    region: arrow.vectorFromArray([2, 2, 2, 3], new arrow.Int32()),
+    items: arrow.vectorFromArray([[7, 8], [], [null], [7]], list)
+  });
+  const scores = arrow.tableFromArrays({
+    lookup: Int32Array.of(7, 7, 7, 8),
+    region: Int32Array.of(2, 3, 2, 2),
+    score: Int32Array.of(30, 90, 10, 20)
+  });
+  const sql = `SELECT p.id AS id, COUNT(s.score) AS matches, COUNT(*) AS rows
+    FROM parents p LEFT JOIN UNNEST(p.items) AS u(value) ON TRUE
+    LEFT JOIN scores s ON u.value = s.lookup AND p.region = s.region
+    GROUP BY p.id ORDER BY id`;
+  const compiled = compileArrowGPUSQLUnnest(
+    new GPUCommandGraph(device),
+    sql,
+    {parents, scores},
+    {capacity: 12, join: {capacity: 5, maxIndexRows: 2, strategy: 'indexed'}}
+  );
+  try {
+    const encoder = device.createCommandEncoder();
+    compiled.encode(encoder);
+    device.submit(encoder.finish());
+    const result = await compiled.readArrow();
+    expect(Array.from(result.getChild('id') ?? [])).toEqual([1, 2, 3]);
+    expect(Array.from(result.getChild('matches') ?? [])).toEqual([3, 0, 0]);
+    expect(Array.from(result.getChild('rows') ?? [])).toEqual([3, 1, 1]);
+    const buffer = compiled.pairCounts?.data[0].buffer;
+    if (!(buffer instanceof Buffer)) throw new Error('Expected a GPU count buffer');
+    const bytes = await buffer.readAsync(0, 12);
+    expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset, 3))).toEqual([6, 5, 1]);
+  } finally {
+    compiled.destroy();
+  }
+});
+
+test('correlates two sibling expansions in parent and child order and retains LEFT null rows', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const numbers = new arrow.List(new arrow.Field('item', new arrow.Int32(), true));
+  const labels = new arrow.List(new arrow.Field('item', new arrow.Utf8(), true));
+  const parents = new arrow.Table({
+    id: arrow.vectorFromArray([1, 2, 3], new arrow.Int32()),
+    numbers: arrow.vectorFromArray([[7, 8], [], [9]], numbers),
+    labels: arrow.vectorFromArray([['b', 'a'], ['unused'], null], labels)
+  });
+  const sql = `SELECT p.id AS id, u.number AS number, v.label AS label, v.position AS position
+    FROM parents p CROSS JOIN UNNEST(p.numbers) AS u(number)
+    LEFT JOIN UNNEST(p.labels) WITH ORDINALITY AS v(label, position) ON TRUE
+    ORDER BY id, number, position`;
+  const compiled = compileArrowGPUSQLUnnest(
+    new GPUCommandGraph(device),
+    sql,
+    {parents},
+    {capacity: 6, secondaryCapacity: 8, join: {capacity: 12, maxIndexRows: 2, strategy: 'indexed'}}
+  );
+  try {
+    const encoder = device.createCommandEncoder();
+    compiled.encode(encoder);
+    device.submit(encoder.finish());
+    expect(compiled.secondaryExpansionCounts).toBeDefined();
+    const result = await compiled.readArrow();
+    expect(Array.from(result, row => row.toJSON())).toEqual([
+      {id: 1, number: 7, label: 'b', position: 1},
+      {id: 1, number: 7, label: 'a', position: 2},
+      {id: 1, number: 8, label: 'b', position: 1},
+      {id: 1, number: 8, label: 'a', position: 2},
+      {id: 3, number: 9, label: null, position: null}
+    ]);
+  } finally {
+    compiled.destroy();
+  }
+});

@@ -296,18 +296,28 @@ overflow flag. On overflow the query processes the published prefix, so a filter
 or sort can produce a partial result even when its output is shorter than the capacity.
 Choose a sufficient capacity or check the flag before using results that must cover all rows.
 
-One lateral expansion per SELECT supports Int8, Int16, Int32, Uint8, Uint16, Uint32,
+Each lateral expansion supports Int8, Int16, Int32, Uint8, Uint16, Uint32,
 Float16, Float32, Utf8, and UTF-8 dictionaries in parent and child fields. Narrow
 numeric values widen exactly to 32 bits. Text uses a lexical dictionary shared
 across expansion batches and is returned as Arrow dictionary text. `SELECT *`
 exposes the supported parent scalars and the lateral outputs.
 
 Place an ordinary equality join after CROSS or LEFT UNNEST to look up an expanded
-value before filtering, aggregation, sorting, or pagination. The follow-up uses
-the ordinary GPU SQL unique-right index. Qualify parent, lateral, and right-side
-references using their original aliases. Matching UTF-8 keys share one lexical
-codebook across the expansion and the lookup table. Wildcard output qualifies
-repeated names with the corresponding relation alias.
+value before filtering, aggregation, sorting, or pagination. With no `join`
+option, the follow-up uses the unique-right index. Set `join: {capacity: 100_000}`
+to use a bounded general join with repeated right keys and composite `ON` clauses.
+Inspect `query.pairCounts` for truncation independently of `query.expansionCounts`.
+An individual UTF-8 equality key shares one lexical codebook across the expansion
+and lookup. Composite text keys require compatible codebooks. Wildcard output
+qualifies repeated names with their relation aliases.
+
+Two sibling UNNEST clauses can expand separate columns of the same parent. Set
+`secondaryCapacity` and `join.capacity` to bound the second expansion and the
+combined output. The plan correlates the expanded rows by original parent index
+on the GPU, producing the child combinations for each parent. Each LEFT clause
+retains an empty or null collection as one null row. Check `secondaryExpansionCounts`
+for truncation in the second collection. Qualify fields with their original
+parent or lateral aliases.
 
 ## Inspecting a plan
 
@@ -422,11 +432,14 @@ counts without publishing rows. Read the ordinary SQL selection sidecars on `com
 when materializing Arrow, and call `compiled.destroy()` after use.
 
 For large Arrow inputs, `joinArrowTablesWithGPU` uses host hash partitions and bounds GPU
-pair tiles independently. Resident joins automatically build a stable sorted hash index for larger right inputs that
-fit a storage binding. Probes use exact tuple equality within the matching hash interval,
-and ties retain right-source order. Use `strategy: 'indexed'` or `strategy: 'tiled'` to
-select an execution strategy explicitly. Auto uses bounded tiled scans when the right
-index would exceed a device binding. The ordinary `GPUSQLContext.query` unique-right
+pair tiles independently. Resident joins automatically build stable sorted hash indexes for larger right inputs
+across one or more storage bindings. Probes check exact tuple equality in each segment's
+matching hash interval, and ties retain right-source order across segments. Use
+`maxIndexRows` to cap rows per segment or select `strategy: 'tiled'` to scan raw tiles.
+When the upper bound on pair count exceeds uint32, `pairCounts` also contains the high
+word at index 3. The required count is the low word at index 0 plus the high word
+multiplied by 2³². The published count and overflow flag remain at indices 1 and 2.
+The ordinary `GPUSQLContext.query` unique-right
 path continues to use its existing indexed implementation.
 
 ## Run SQL with spill-backed joins and ordering
