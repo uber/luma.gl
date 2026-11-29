@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {GPUGraphCompileOptions} from './gpu-result-selection';
 import {assert, type CommandEncoder, type Device} from '@luma.gl/core';
 import {CPUVector, GPUVector} from '@luma.gl/graph/gpu-data';
 import {
@@ -22,7 +23,6 @@ import {GPUExpressionOperation} from './gpu-expression-operation';
 import {
   GPUExpressionProgram,
   type GPUExpressionInvocation,
-  type GPUGraphCompileOptions,
   type GPUGraphRunBindings,
   type GPUGraphExecutionBindings,
   type GPUGraphRunOptions
@@ -53,7 +53,7 @@ export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = Record<string, G
   ) {
     if (device.type !== 'webgpu') throw new Error('GPUGraph execution requires WebGPU');
     this.program = new GPUExpressionProgram(source, options);
-    this.outputLocations = options.outputLocations ?? {};
+    this.outputLocations = Object.freeze({...options.outputLocations});
     this.stageLowerings = lowerings ?? options.lowerings ?? [];
     this.compiler = new GPUGraphCompiler(device, [
       ...(lowerings ?? options.lowerings ?? []),

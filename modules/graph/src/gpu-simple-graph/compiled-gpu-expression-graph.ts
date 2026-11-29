@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {GPUGraphCompileOptions} from '../gpu-core/gpu-result-selection';
 import {Buffer, assert, type Device, type CommandEncoder} from '@luma.gl/core';
 import {
   GPUDataEvaluator,
@@ -25,7 +26,6 @@ import {
 } from '../gpu-core/gpu-expression-operation';
 import {
   GPUExpressionProgram,
-  type GPUGraphCompileOptions,
   type GPUGraphRunBindings,
   type GPUGraphExecutionBindings,
   type GPUGraphRunOptions
@@ -62,7 +62,7 @@ export class CompiledGPUSimpleExpressionGraph<
   ) {
     if (options.lowerings) throw new Error('Custom lowerings require GPUGraph');
     this.program = new GPUExpressionProgram(source, options);
-    this.outputLocations = options.outputLocations ?? {};
+    this.outputLocations = Object.freeze({...options.outputLocations});
     if (this.program.textures.length && device.type !== 'webgpu')
       throw new Error('SimpleGraph texture execution requires WebGPU');
     if (this.program.vectors.some(value => value.role === 'state'))

@@ -3,7 +3,11 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {CompiledGPUGraph} from './compiled-gpu-graph';
-import type {GPUGraphCompileOptions} from './gpu-expression-plan';
+import type {
+  GPUGraphCompileOptions,
+  SelectedOutputs,
+  OutputSelection
+} from './gpu-result-selection';
 import type {Device} from '@luma.gl/core';
 import type {GPUVector} from '@luma.gl/graph/gpu-data';
 import type {GPUGraphOutputs} from './gpu-texture-plan';
@@ -180,11 +184,16 @@ export class GPUGraph {
     }
     return new GPUGraphTextureView(texture, props);
   }
-  compile<Outputs extends GPUGraphOutputs = Record<string, GPUVector>>(
+  compile<
+    Outputs extends GPUGraphOutputs = Record<string, GPUVector>,
+    const Selection extends OutputSelection = readonly string[] | undefined,
+    const Locations extends Readonly<Record<string, 'cpu' | 'gpu'>> = {}
+  >(
     device: Device,
-    options: GPUGraphCompileOptions = {}
-  ): CompiledGPUGraph<Outputs> {
-    return new CompiledGPUGraph<Outputs>(device, this, options);
+    options?: GPUGraphCompileOptions<Selection, Locations>
+  ): CompiledGPUGraph<SelectedOutputs<Outputs, Selection, Locations>>;
+  compile(device: Device, options: GPUGraphCompileOptions = {}): CompiledGPUGraph<GPUGraphOutputs> {
+    return new CompiledGPUGraph<GPUGraphOutputs>(device, this, options);
   }
   /** @internal */
   constrainResult(vector: GPUGraphVector, descriptor: GPUGraphVectorDescriptor): GPUGraphVector {

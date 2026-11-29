@@ -13,7 +13,6 @@ import {
   gpuGraph,
   type GPUOperationLowering
 } from '@luma.gl/graph';
-import {GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 function makeTexture(device: Device, width: number, value?: number) {
@@ -55,8 +54,11 @@ for (const simple of [false, true]) {
       new GPUExpressionOperation({output: 'scaled', expression: 'numbers * 3'}),
       new GPUCopyOperation({input: 'temporary', output: 'result'})
     ]);
-    const compiled = graph.compile<{result: Texture; scaled: GPUVector}>(device, {
-      outputs: ['result', 'scaled']
+    const compiled = graph.compile(device, {
+      outputs: {
+        result: gpuGraph.texture({format: 'rgba8unorm'}),
+        scaled: gpuGraph.vector('float32')
+      }
     });
     try {
       for (const [width, value] of [
@@ -66,6 +68,7 @@ for (const simple of [false, true]) {
         const input = makeTexture(device, width, value);
         const result = await compiled.run({inputs: {image: input}});
         try {
+          if (!(result.result instanceof Texture)) throw new Error('Expected allocated texture');
           expect(result.result.width).toBe(width);
           expect(await readPixel(result.result)).toEqual([value, value, value, value]);
           const bytes = await result.scaled.data[0].buffer.readAsync();
