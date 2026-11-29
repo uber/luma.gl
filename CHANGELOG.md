@@ -2,6 +2,14 @@
 
 ## v10.0
 
+### v10.0.0
+
+- Consolidate the public packages and entry points for WebGPU, WebGL, shaders, glTF, text, Arrow, GPU graph operations, and ANARI. See the [upgrade guide](docs/upgrade-guide.md) for package and API migrations.
+- Replace the fullscreen shader pass API with declarative effects. Share scene attachments and effect bindings across the direct renderer and command graphs, and add temporal effects, SMAA, color grading, lens flare, and light shafts.
+- Expand GPU SQL and DataFrame operations with numeric and bounded joins, grouped expressions, `UNION ALL`, and arithmetic error handling. Expand numeric Arrow collections on the GPU.
+- Add WebGPU compatibility-max and core-max profiles, baked GPU scenegraph animation, and shared GPU geometry and physics operations. Update math.gl to 5.0.5 and loaders.gl to 5.0.3.
+- Improve ANARI ray tracing and scene capture, and stabilize the crowded-bin robot-arm example on software WebGPU.
+
 ### v10.0.0-rc.2
 
 - Stabilize the crowded-bin robot arm on software WebGPU with flat gripper pads that maintain contact through lift, placement, and regrasp.

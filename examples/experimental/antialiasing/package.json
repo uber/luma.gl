@@ -1,6 +1,6 @@
 {
   "name": "luma.gl-examples-antialiasing",
-  "version": "10.0.0-rc.2",
+  "version": "10.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,9 +10,9 @@
   },
   "dependencies": {
     "@deck.gl-community/panels": "9.4.10",
-    "@luma.gl/core": "10.0.0-rc.2",
-    "@luma.gl/engine": "10.0.0-rc.2",
-    "@luma.gl/shaders": "10.0.0-rc.2"
+    "@luma.gl/core": "10.0.0",
+    "@luma.gl/engine": "10.0.0",
+    "@luma.gl/shaders": "10.0.0"
   },
   "devDependencies": {
     "typescript": "^6.0.3",

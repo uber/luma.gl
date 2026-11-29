@@ -25,7 +25,7 @@
     "@algolia/autocomplete-js": "^1.19.2",
     "@docusaurus/core": "^3.10.2",
     "@docusaurus/faster": "^3.10.2",
-    "@luma.gl/graph": "10.0.0-rc.2",
+    "@luma.gl/graph": "10.0.0",
     "@signalwire/docusaurus-plugin-llms-txt": "^1.2.2",
     "@stackblitz/sdk": "^1.11.0",
     "@vis.gl/docusaurus-website": "2.0.0-beta.3",

@@ -1,6 +1,6 @@
 {
   "name": "@luma.gl/slang",
-  "version": "10.0.0-rc.2",
+  "version": "10.0.0",
   "description": "Experimental TypeScript Slang to GLSL and WGSL transpiler for luma.gl",
   "type": "module",
   "license": "MIT",
