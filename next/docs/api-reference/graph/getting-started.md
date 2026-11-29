@@ -127,3 +127,5 @@ If encoding fails, discard the unsubmitted encoder before releasing execution sc
 * [GPUOperation contracts](https://luma.gl/next/docs/api-reference/graph/gpu-operation.md): define a logical operation and supply its lowering.
 * [Command-graph concepts](https://luma.gl/next/docs/api-reference/experimental/gpu-core/concepts.md): passes, hazards, transient resources, and scheduling beneath the operation API.
 * [Evaluator operations](https://luma.gl/next/docs/api-reference/graph/operations.md): the separate lazy evaluator API, including operations outside the shared expression subset.
+
+To see why operations need intermediate values, try the [interactive visibility pipeline](https://luma.gl/next/docs/api-reference/experimental/gpu-core/tutorial.md). Toggle a row and trace it from input to draw. The [compiler diagram](https://luma.gl/next/docs/api-reference/experimental/gpu-core/concepts.md) then shows when two named temporaries can occupy the same physical buffer.

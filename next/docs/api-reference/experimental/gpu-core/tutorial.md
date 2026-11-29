@@ -4,36 +4,15 @@
 
 ## Overview[​](#overview "Direct link to Overview")
 
-This tutorial builds the smallest useful GPU-driven pipeline: classify source rows, calculate stable output positions, pack the selected rows, and pass the resulting count directly to an indirect draw. It is intended for developers who already understand WebGL or WebGPU passes but are new to declarative GPU dataflow.
+Suppose eight objects are ready to draw, but only four are visible. The diagram lets you choose which objects to keep and see where the GPU places them before drawing.
 
-The important change is one of ownership. Shaders still define what computation means, and the application still owns persistent data, rendering, synchronization, and submission. GPU Core owns the reusable description of intermediate resources and operations, then derives their legal order, transient allocations, validation, and work estimates.
-
-In the rest of the documentation, hover or focus a dotted term such as resourceA GPU object or logical value that work reads or writes, such as a buffer, texture, pipeline, or graph allocation. or hazardA conflicting resource access that requires ordering, such as a write that must finish before a later read. for its concise definition.
-
-## Terminology in one minute[​](#terminology-in-one-minute "Direct link to Terminology in one minute")
-
-| Term                                      | Plain-language meaning                                                                                                                                                                                                           |
-| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Resource**                              | Data that GPU work reads or writes, usually a buffer or texture. A graph resource is a logical handle describing required size, format, and uses; compilation connects it to physical GPU storage.                               |
-| **Node**                                  | One declared unit of compute, copy, or render work, including the resources it reads and writes. A node may encode one pass or contribute work to a shared pass.                                                                 |
-| **Dependency**                            | An ordering rule stated by the application: this node must run after another node.                                                                                                                                               |
-| **Read/write hazard (resource conflict)** | An ordering rule inferred from data access. If one node writes a resource that another reads or writes, running them in the wrong order could change the result. GPU and compiler literature commonly shortens this to *hazard*. |
-| **Contributor**                           | A reusable operation such as `GPUScan` or `GPUCompaction` that adds its resources and nodes to an application-owned graph. It does not compile, submit, or own the frame loop.                                                   |
-| **Transient resource**                    | Temporary scratch storage owned by the compiled graph. Compatible transients may share one physical allocation when their lifetimes do not overlap.                                                                              |
-| **Compilation**                           | The step that validates the declared graph, derives hazards and order, plans transient storage, and produces an immutable executable schedule.                                                                                   |
-| **Indirect command**                      | A standard draw or dispatch argument record stored in a buffer. Because compute work can write it, later GPU work can use a GPU-produced count without waiting for JavaScript.                                                   |
-
-Three distinctions prevent common misunderstandings:
-
-* **GPU Core** is the execution and composition framework; **GPU Graph** is a collection of algorithms for graph-shaped data built with that framework.
-* **Graph compilation** plans resource use and execution order; **shader compilation** turns WGSL into device-executable programs. A contributor may cause both, but they are different steps.
-* A **batch or chunk** is a durable partition of data. An **execution slice** is the bounded portion of an operation selected to run in one frame. Slicing work does not silently repack its data.
+This walkthrough opens up the command graph underneath a WebGPU computation. For the public `GPUGraph` API, start with [declaring inputs, selecting results, and running the graph](https://luma.gl/next/docs/api-reference/graph/getting-started.md). The mask and scan in this diagram are intermediate values. Seeing a value here does not mean the application must allocate it or select it as a result.
 
 Interactive dataflow
 
-### From a sparse decision to one indirect draw
+### Draw only the rows you keep
 
-Select source rows, then follow the GPU-resident values through mask, exclusive scan, stable scatter, and the final indirect command.
+Click source row #2 (value 5). Watch the packed output and instanceCount change. The numbered tabs explain how the GPU gets from the source rows to that draw.
 
 Reset selection
 
@@ -85,7 +64,7 @@ Publishes**one canonical 0/1 flag per source row**
 
 10101001
 
-**Exclusive scan**selected rows before this row
+**Destination offset**Number of earlier rows kept
 
 01122333
 
@@ -108,6 +87,8 @@ Publishes**one canonical 0/1 flag per source row**
 <!-- -->
 
 74····
+
+Row #2 keeps its value 5. With 1 earlier rows kept, it goes into output slot 1 (counting from zero).<!-- --> <!-- -->The draw uses <!-- -->4<!-- --> <!-- -->instances<!-- -->.
 
 vertexCount**6**
 
@@ -156,12 +137,12 @@ const flags = graph.importGPUData('visibility-flags', flagsData);
 const visibleIds = graph.importGPUData('visible-ids', visibleIdsData);
 const commandViews = drawCommands.importToGraph(graph);
 
-addGPUCommandNodes(graph, new GPUCompaction({
+graph.add(new GPUCompaction({
   input: sourceIds,
   flags,
   output: visibleIds,
   count: commandViews.instanceCounts
-}).getCommandNodes(graph));
+}));
 
 const compiled = graph.compile();
 compiled.encode(encoder, {parameters: undefined});
@@ -191,6 +172,27 @@ From composition to commands
 3. **Scheduled**Read-after-write and write-after-read hazards derive the legal pass order.
 4. **Allocated**Scan offsets are transient; source, packed output, and draw arguments remain borrowed.
 5. **Encoded**The immutable plan records into the command encoder supplied by the application.
+
+In the rest of the documentation, hover or focus a dotted term such as resourceA GPU object or logical value that work reads or writes, such as a buffer, texture, pipeline, or graph allocation. or hazardA conflicting resource access that requires ordering, such as a write that must finish before a later read. for its concise definition.
+
+## Terminology in one minute[​](#terminology-in-one-minute "Direct link to Terminology in one minute")
+
+| Term                                      | Plain-language meaning                                                                                                                                                                                                           |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Resource**                              | Data that GPU work reads or writes, usually a buffer or texture. A graph resource is a logical handle describing required size, format, and uses; compilation connects it to physical GPU storage.                               |
+| **Node**                                  | One declared unit of compute, copy, or render work, including the resources it reads and writes. A node may encode one pass or contribute work to a shared pass.                                                                 |
+| **Dependency**                            | An ordering rule stated by the application: this node must run after another node.                                                                                                                                               |
+| **Read/write hazard (resource conflict)** | An ordering rule inferred from data access. If one node writes a resource that another reads or writes, running them in the wrong order could change the result. GPU and compiler literature commonly shortens this to *hazard*. |
+| **Contributor**                           | A reusable operation such as `GPUScan` or `GPUCompaction` that adds its resources and nodes to an application-owned graph. It does not compile, submit, or own the frame loop.                                                   |
+| **Transient resource**                    | Temporary scratch storage owned by the compiled graph. Compatible transients may share one physical allocation when their lifetimes do not overlap.                                                                              |
+| **Compilation**                           | The step that validates the declared graph, derives hazards and order, plans transient storage, and produces an immutable executable schedule.                                                                                   |
+| **Indirect command**                      | A standard draw or dispatch argument record stored in a buffer. Because compute work can write it, later GPU work can use a GPU-produced count without waiting for JavaScript.                                                   |
+
+Three distinctions prevent common misunderstandings:
+
+* **GPU Core** is the execution and composition framework; **GPU Graph** is a collection of algorithms for graph-shaped data built with that framework.
+* **Graph compilation** plans resource use and execution order; **shader compilation** turns WGSL into device-executable programs. A contributor may cause both, but they are different steps.
+* A **batch or chunk** is a durable partition of data. An **execution slice** is the bounded portion of an operation selected to run in one frame. Slicing work does not silently repack its data.
 
 ## Read the pipeline from left to right[​](#read-the-pipeline-from-left-to-right "Direct link to Read the pipeline from left to right")
 

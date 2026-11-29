@@ -124,9 +124,9 @@ This small interactive pipeline exposes the intermediate values normally kept in
 
 Interactive dataflow
 
-### From a sparse decision to one indirect draw
+### Draw only the rows you keep
 
-Select source rows, then follow the GPU-resident values through mask, exclusive scan, stable scatter, and the final indirect command.
+Click source row #2 (value 5). Watch the packed output and instanceCount change. The numbered tabs explain how the GPU gets from the source rows to that draw.
 
 Reset selection
 
@@ -178,7 +178,7 @@ Publishes**one canonical 0/1 flag per source row**
 
 10101001
 
-**Exclusive scan**selected rows before this row
+**Destination offset**Number of earlier rows kept
 
 01122333
 
@@ -201,6 +201,8 @@ Publishes**one canonical 0/1 flag per source row**
 <!-- -->
 
 74····
+
+Row #2 keeps its value 5. With 1 earlier rows kept, it goes into output slot 1 (counting from zero).<!-- --> <!-- -->The draw uses <!-- -->4<!-- --> <!-- -->instances<!-- -->.
 
 vertexCount**6**
 

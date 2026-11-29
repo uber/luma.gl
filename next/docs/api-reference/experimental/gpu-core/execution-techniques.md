@@ -28,11 +28,11 @@ Explore a sample selection-and-render graph below. Change the compiler view to f
 
 Interactive compiler anatomy
 
-### Follow one graph from declaration to encoded work
+### How does the GPU know when it can reuse memory?
 
-Choose a compilation view, then select a node to connect its code, resources, dependencies, work estimate, and bounded output.
+Follow the same visibility pipeline through seven command-graph passes. Start with Scatter and count to see its inputs, then open Resource lifetimes to see how long each input is needed.
 
-1Declared graph2Derived hazards3Execution order4Resource lifetimes5Aliasing plan6Encoded work7Frame slices
+1Declared graph2Why order matters3Execution order4Resource lifetimes5Shared storage6Encoded work7Frame slices
 
 **Declared graph**
 
@@ -55,6 +55,8 @@ Writes**visible-ids, draw-args**
 Work**1M invocations**
 
 Publishes**Packed IDs and a GPU-written indirect count**
+
+Illustrative pass code
 
 ```
 graph.add(new GPUCompaction({input: source, flags, output: visibleIds, count}));

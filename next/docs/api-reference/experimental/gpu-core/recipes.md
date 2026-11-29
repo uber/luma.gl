@@ -27,13 +27,13 @@ Toggle an optional branch, change the per-frame work budget, and deliberately un
 
 Interactive execution policy
 
-### Skip, slice, and reject work before it surprises the frame
+### How much work fits in one frame?
 
-These controls change parameters and a legal execution plan; they do not rebuild graph topology.
+Lower the invocation budget to spread the same passes over more frames. The example needs room for four output rows. Set capacity to three to see why encoding stops.
 
-\[x]Optional analysisPer-frame invocation budget **1.1M**1100000Output capacity **4**4
+\[x]Optional analysisPer-frame invocation budget **1.1M**1100000Output capacity (rows) **4**4
 
-Condition**analysis branch encoded**
+Analysis when encoded**enabled**
 
 Execution**4<!-- --> frame <!-- -->slices**
 
