@@ -94,7 +94,7 @@ it.each([
   const height = 2;
   const canvas = device.getCanvasContext();
   const previousSize = canvas.getDrawingBufferSize();
-  canvas.setDrawingBufferSize(width, height);
+  canvas.setDrawingBufferSize(width, height * 2);
   const sourceWidth = 16;
   const data = Uint8Array.from({length: sourceWidth * height * 4}, (_, channel) =>
     channel % 4 === 3 ? 255 : (Math.floor(channel / 4) % sourceWidth) * 16
@@ -127,6 +127,7 @@ it.each([
     );
     const actual = await readRow(masked.renderToTexture({sourceTexture, bindings: {maskTexture}})!);
     expect(actual).toEqual(expected);
+    expect(actual[0]).toBe(64);
   } finally {
     masked.destroy();
     identity.destroy();
