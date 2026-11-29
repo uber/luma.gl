@@ -3,6 +3,9 @@
 `@luma.gl/graph/gpu-simple-graph` provides portable expression and transfer execution and the lazy evaluator
 API on WebGL and WebGPU. Evaluator operations and their fusion/caching behavior remain available.
 
+For a reusable WebGPU program that mixes expressions and custom lowerings, see the
+[GPUGraph walkthrough](./getting-started.md).
+
 ## Choose an authoring mode
 
 | Mode | Authoring and compilation | Result ownership |

@@ -34,48 +34,24 @@ accepts a JavaScript number at execution time.
 
 ## 2. Compile once, supply data per execution
 
-The following continuation accepts an already-created WebGPU `Device`. It uploads three rows
-and explicitly reads back the result to make the example verifiable. Applications can instead
-keep the result on the GPU for rendering or another graph.
+Compile once. For this example, `values` is a caller-owned `GPUVector` with one chunk
+containing three float32 rows: `[1, 2, 3]`. The [executable walkthrough](https://github.com/visgl/luma.gl/blob/master/examples/v10/gpu-simple-graph/src/run-and-encode.ts)
+includes the upload, readback, and cleanup on failure.
 
 ```typescript
-import {Buffer, type Device} from '@luma.gl/core';
-import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
-
-async function runExample(device: Device): Promise<number[]> {
-  const compiled = graph.compile(device, {outputs: ['result']});
-  let input: GPUVector | undefined;
-  let outputs: Record<string, GPUVector> | undefined;
-  try {
-    input = new GPUVector({
-      type: 'data',
-      format: 'float32',
-      ownsData: true,
-      data: [new GPUData({
-        buffer: device.createBuffer({
-          data: new Float32Array([1, 2, 3]),
-          usage: Buffer.STORAGE | Buffer.COPY_SRC | Buffer.COPY_DST
-        }),
-        format: 'float32',
-        length: 3,
-        ownsBuffer: true
-      })]
-    });
-    outputs = await compiled.run({inputs: {values: input, scale: 2}});
-    const bytes = await outputs.result.data[0].buffer.readAsync(0, 12);
-    return Array.from(new Float32Array(bytes.buffer, bytes.byteOffset, 3)); // [3, 5, 7]
-  } finally {
-    outputs?.result.destroy();
-    input?.destroy();
-    compiled.destroy();
-  }
+const compiled = graph.compile(device, {outputs: ['result']});
+const {result} = await compiled.run({inputs: {values, scale: 2}});
+try {
+  const chunk = result.data[0];
+  const bytes = await chunk.buffer.readAsync(chunk.byteOffset, 12);
+  // new Float32Array(bytes.buffer, bytes.byteOffset, 3) contains [3, 5, 7].
+} finally {
+  result.destroy();
 }
 ```
 
-`run()` prepares storage, encodes, and submits. Its promise returns GPU results; it does not
-mean GPU work has completed. The explicit `readAsync()` above waits for readback. Reuse the
-compiled graph with different input vectors or scalar values instead of rebuilding it for each
-batch. `outputs` selects values to retain, not a list of buffers that the caller must allocate.
+On this GPU-only path, `run()` submits the work. Reading the bytes waits for the result.
+Keep `compiled` and `values` for the second invocation below.
 
 ## 3. Understand ownership
 
@@ -94,12 +70,38 @@ for state, targets, lifetime rules, and allocation limits.
 
 ## 4. Compose with a frame
 
-Use `compiled.prepare({inputs, state, outputTargets})` when the application owns submission.
-Its `outputs` are available for binding immediately. Call `execution.encode(encoder)`, append
-other graph or rendering commands, submit once, then `execution.destroy()` to release scratch.
-Each prepared execution encodes once. Outputs remain caller-owned even if the execution is
-cancelled. The [caller-owned encoding example](./gpu-graph-values.md#caller-owned-encoding)
-shows complete failure cleanup.
+Use the same compiled graph and input vector with a new scale. Here a buffer copy
+stands in for the next consumer in a frame. Both commands use the caller's encoder.
+
+```typescript
+import {Buffer} from '@luma.gl/core';
+
+const readback = device.createBuffer({byteLength: 12, usage: Buffer.MAP_READ | Buffer.COPY_DST});
+const execution = compiled.prepare({inputs: {values, scale: 3}});
+const encoder = device.createCommandEncoder();
+execution.encode(encoder);
+const chunk = execution.outputs.result.data[0];
+encoder.copyBufferToBuffer({
+  sourceBuffer: chunk.buffer instanceof Buffer ? chunk.buffer : chunk.buffer.buffer,
+  sourceOffset: chunk.byteOffset,
+  destinationBuffer: readback,
+  size: 12
+});
+device.submit(encoder.finish());
+encoder.destroy();
+execution.destroy();
+execution.outputs.result.destroy();
+const bytes = await readback.readAsync();
+// new Float32Array(bytes.buffer, bytes.byteOffset, 3) contains [4, 7, 10].
+readback.destroy();
+values.destroy();
+compiled.destroy();
+```
+
+If encoding fails, discard the unsubmitted encoder before releasing execution scratch and the
+selected output. A prepared execution encodes once. See [values and state](./gpu-graph-values.md#caller-owned-encoding)
+for the detailed lifetime rules and [CPU and GPU data flow](./data-flow.md) for programs
+with asynchronous CPU stages.
 
 ## Where to go next
 
@@ -108,7 +110,3 @@ shows complete failure cleanup.
 - [GPUOperation contracts](./gpu-operation.md): define a logical operation and supply its lowering.
 - [Command-graph concepts](/docs/api-reference/experimental/gpu-core/concepts): passes, hazards, transient resources, and scheduling beneath the operation API.
 - [Evaluator operations](./operations.md): the separate lazy evaluator API, including operations outside the shared expression subset.
-
-GPU-generated sizes, staged exact-size allocation, automatic results inside control flow, and
-reusable texture bindings are not part of this path. Advanced fixed-shape command graphs have
-their own [resource and execution contracts](/docs/api-reference/experimental/gpu-core/resources).

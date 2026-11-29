@@ -8,6 +8,23 @@ description: Describe GPU computations, bind data, and compose execution with re
 `@luma.gl/graph` provides operations, GPU data, and execution infrastructure. Start with
 [Getting started with graphs](./getting-started.md) for a complete computation and cleanup example.
 
+## Choose an import
+
+Paths below are relative to `@luma.gl/graph`. Some symbols have several public exports.
+These are the imports used for each task in this guide.
+
+| Task | Import | Start with |
+| --- | --- | --- |
+| Author and execute a reusable WebGPU program | package root | `GPUGraph`, `gpuGraph`, `GPUExpressionOperation`. Both `run()` and caller-owned encoding use this entry. |
+| Implement a lowering or encode concrete passes | [`/gpu-graph`](./entry-points/gpu-graph.md) | `GPUGraphCompiler`, `GPUCommandGraph`, resource handles and execution plans |
+| Use a built-in numerical primitive | `/gpu-core` | `GPUMatVec` and `GPUMatMul` |
+| Supply actual storage or convert Arrow data | `/gpu-data`, `/arrow` | `GPUData` and `GPUVector` hold chunks. The root's `gpuGraph.vector(...)` describes a graph value. |
+| Run portable operations or build a lazy evaluator recipe | [`/gpu-simple-graph`](./gpu-simple-graph.md#choose-an-authoring-mode) | Choose an authoring mode first. The CPU, WebGL and WebGPU backend entries are for explicit backend setup. |
+| Analyze vertices and edges | `/gpu-graph-algorithms` | Graph topology and analytics. Other domain entries are listed below. |
+
+Benchmark imports serve benchmark drivers. Experimental imports serve prototype integrations.
+The `/_internal/*` paths support implementation sharing within the repository.
+
 ## Learn in this order
 
 1. [Getting started](./getting-started.md): inputs → operations → selected results → execution.
