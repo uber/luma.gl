@@ -9,8 +9,8 @@ import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 /** The same color-adjustment operation runs through either WebGPU graph executor. */
 export function compileColorAdjustment(device: Device, useSimpleGraph = false) {
   const graph = useSimpleGraph ? new GPUSimpleGraph() : new GPUGraph();
-  graph.addInput('image', gpuGraph.texture({format: 'rgba8unorm'}));
-  graph.addInput('gain', gpuGraph.scalar('float32'));
+  graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
+  graph.addInput('gain', {type: 'scalar', format: 'float32'});
   graph.add(
     new GPUFullscreenDrawOperation({
       inputs: {imageTexture: 'image'},

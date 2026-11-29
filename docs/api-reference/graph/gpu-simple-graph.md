@@ -20,7 +20,7 @@ rejects declaration-based inputs/state. `GPUGraph` has a separate WebGPU executi
 
 ## Reusable declaration-based expressions
 
-Use `addInput(name, gpuGraph.scalar(...))` or `addInput(name, gpuGraph.vector(...))`
+Use `addInput(name, {type: 'vector', format: 'float32'})` or a scalar descriptor
 to declare external inputs, add a
 [`GPUExpressionOperation`](./gpu-expression-operation.md), and call `compile(device)`.
 Expressions and shared [upload/copy operations](./gpu-transfer-operations.md) infer their results; callers need not declare intermediates.
@@ -333,7 +333,7 @@ import {GPUCPUOperation, GPUExpressionOperation, gpuGraph} from '@luma.gl/graph'
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 const graph = new GPUSimpleGraph();
-graph.addInput('positions', gpuGraph.vector('float32x2'));
+graph.addInput('positions', {type: 'vector', format: 'float32x2'});
 graph.add(new GPUCPUOperation({
   id: 'tessellate',
   inputs: {positions: 'positions'},

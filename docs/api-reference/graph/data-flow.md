@@ -28,8 +28,8 @@ separate allocation or a worker thread.
              CPU callbacks          GPU operations
 ```
 
-`gpuGraph.vector('float32x3')` declares a logical input. It does not allocate storage or
-choose a device location. `CPUData` describes one CPU byte range; `CPUVector` retains an
+`graph.addInput('positions', {type: 'vector', format: 'float32x3'})` declares a logical input.
+Its execution binding supplies the storage. `CPUData` describes one CPU byte range; `CPUVector` retains an
 ordered collection of those chunks. GPU equivalents describe GPU buffer ranges and their
 ownership. A format describes memory, not a CRS or shader expression.
 
@@ -80,7 +80,7 @@ const source = new CPUVector({
   })]
 });
 const graph = new GPUSimpleGraph();
-graph.addInput('source', gpuGraph.vector('float32'));
+graph.addInput('source', {type: 'vector', format: 'float32'});
 graph.add(new GPUCPUOperation({
   id: 'double', inputs: {values: 'source'},
   outputs: {result: gpuGraph.vector('float32')},
