@@ -34,14 +34,15 @@ import {
 } from '@luma.gl/engine/effects';
 import {GPUCommandGraph, type GraphTextureView} from '@luma.gl/graph/gpu-core';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
-import {pbrMaterial, type LightingProps} from '@luma.gl/shaders';
+import {pbrMaterial, PBR_TONE_MAP_MODE, type LightingProps} from '@luma.gl/shaders';
 import {Matrix4} from '@math.gl/core/matrix';
 import type {NumberArray3} from '@math.gl/core/types';
 import {
   SCENE_EFFECTS_FRAGMENT_GLSL,
   SCENE_EFFECTS_VERTEX_GLSL,
   SCENE_EFFECTS_WGSL,
-  sceneEffectsUniforms
+  sceneEffectsUniforms,
+  displayEncodingEffect
 } from './scene-effects-shaders';
 
 /** Camera and animation state for a single capture. */
@@ -149,6 +150,7 @@ export default class SceneEffectsExample extends AnimationLoopTemplate {
     model.shaderInputs.setProps({
       lighting: LIGHTS,
       pbrProjection: {camera: CAMERA},
+      ...(webgpu ? {pbrScene: {toneMapMode: PBR_TONE_MAP_MODE.NONE, outputEncoding: 0}} : {}),
       pbrMaterial: {metallicRoughnessValues: [0.14, 0.4]}
     });
     return new ModelNode({model});
@@ -290,6 +292,7 @@ export default class SceneEffectsExample extends AnimationLoopTemplate {
           },
           {effect: hdrBloom, options: {quality: 'low', colorFormat: 'rgba16float', intensity: 0.2}},
           {effect: toneMappingEffect, uniforms: {toneMapping: {exposure: 1.15}}},
+          displayEncodingEffect,
           {effect: sepiaEffect, uniforms: {sepia: {amount: 0.08}}},
           fxaaEffect,
           outputDitheringEffect

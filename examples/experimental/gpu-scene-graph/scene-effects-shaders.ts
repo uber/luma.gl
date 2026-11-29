@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {EffectDefinition} from '@luma.gl/engine';
 import type {ShaderModule} from '@luma.gl/shaders';
 
 /** Transform and surface color for one mesh in the scene attachment example. */
@@ -98,3 +99,30 @@ void main() {
   normalRoughness = vec4(normalize(sceneViewNormal) * 0.5 + 0.5, 0.4);
 }
 `;
+
+/** Encodes the tone-mapped linear color before display-space grading and AA. */
+export const displayEncodingEffect = {
+  name: 'displayEncoding',
+  resources: {},
+  passes: [
+    {
+      kind: 'fullscreen',
+      shaderPass: {
+        name: 'displayEncoding',
+        source: /* wgsl */ `
+fn displayEncoding_filterColor_ext(color: vec4f, size: vec2f, coordinates: vec2f) -> vec4f {
+  let linear = max(color.rgb, vec3f(0.0));
+  let encoded = select(
+    1.055 * pow(linear, vec3f(1.0 / 2.4)) - 0.055,
+    linear * 12.92,
+    linear <= vec3f(0.0031308)
+  );
+  return vec4f(encoded, color.a);
+}
+`,
+        passes: [{filter: true}]
+      },
+      output: 'previous'
+    }
+  ]
+} as const satisfies EffectDefinition<never>;

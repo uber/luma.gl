@@ -55,7 +55,11 @@ it.each([
   const effects =
     downsample === 'empty'
       ? ([] as const)
-      : ([sepiaEffect, {effect: hdrBloom, options: bloomOptions}] as const);
+      : ([
+          {effect: sepiaEffect, uniforms: {sepia: {amount: 0.2}}},
+          {effect: hdrBloom, options: bloomOptions},
+          {effect: sepiaEffect, uniforms: {sepia: {amount: 0.65}}}
+        ] as const);
   const renderer = new EffectRenderer(device, {effects, colorFormat: 'rgba8unorm', flipY});
   renderer.resize([width, height]);
 
