@@ -265,7 +265,8 @@ export function planGPUSQLExpandedSelect(
   frame: GPUDataFrame,
   selectionColumn: string,
   resolveSource: (reference: GPUSQLColumnReference) => string,
-  options: GPUSQLQueryOptions
+  options: GPUSQLQueryOptions,
+  hasSourceColumn: (name: string) => boolean
 ): GPUSQLQuery {
   return new GPUSQLQuery(
     source,
@@ -276,7 +277,7 @@ export function planGPUSQLExpandedSelect(
       options.maxMeanScratchBytes,
       options.maxReductionScratchBytes,
       undefined,
-      {resolveSource, selectionColumn}
+      {resolveSource, selectionColumn, hasSourceColumn}
     )
   );
 }
@@ -366,6 +367,7 @@ function buildGPUSQLPlan(
   expanded?: {
     resolveSource: (reference: GPUSQLColumnReference) => string;
     selectionColumn: string;
+    hasSourceColumn: (name: string) => boolean;
   }
 ): GPUSQLBoundPlan {
   const frame = tables[statement.table.toLowerCase()];
@@ -793,8 +795,11 @@ function buildGPUSQLPlan(
         if (
           reference.type === 'Identifier' &&
           !('gpuSQLParameter' in reference) &&
-          !frame.columnNames.includes(reference.name) &&
-          !aggregateJoin?.right.columnNames.includes(reference.name)
+          !(
+            expanded?.hasSourceColumn(reference.name) ??
+            (frame.columnNames.includes(reference.name) ||
+              aggregateJoin?.right.columnNames.includes(reference.name))
+          )
         ) {
           const alias = keyItems.find(item => item.alias === reference.name);
           if (alias) return keyByItem.get(alias)!;

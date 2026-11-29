@@ -81,6 +81,18 @@ const joinCases = [
     counts: [9, 9, 0]
   },
   {
+    sql:
+      'SELECT l.region AS area, COUNT(*) AS entries FROM left_records l INNER JOIN right_records r ' +
+      compositeOn +
+      ' GROUP BY area ORDER BY area',
+    expected: [
+      [1, 2],
+      [6, 1]
+    ],
+    capacity: 16,
+    counts: [7, 7, 0]
+  },
+  {
     sql: 'SELECT COUNT(*) AS entries FROM left_records l INNER JOIN right_records r ' + compositeOn,
     expected: [[0]],
     capacity: 0,

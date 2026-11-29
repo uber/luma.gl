@@ -233,7 +233,15 @@ export function compileGPUSQLGeneralJoin(
   const bindTerminal = (reference: GPUSQLColumnReference) => {
     if (reference.qualifier || !outputAliases.has(reference.name)) bindPayload(reference);
   };
-  for (const expression of statement.groupBy ?? []) visitJoinColumns(expression, bindTerminal);
+  /** GROUP BY recognizes original names before considering a projected alias. */
+  const hasSourceColumn = (name: string) =>
+    left.source.columnNames.includes(name) ||
+    (rightVisible && right.source.columnNames.includes(name));
+  for (const expression of statement.groupBy ?? []) {
+    visitJoinColumns(expression, reference =>
+      hasSourceColumn(reference.name) ? bindPayload(reference) : bindTerminal(reference)
+    );
+  }
   if (statement.having) visitJoinColumns(statement.having, bindTerminal);
   for (const {expression} of statement.orderBy ?? []) visitJoinColumns(expression, bindTerminal);
 
@@ -268,7 +276,8 @@ export function compileGPUSQLGeneralJoin(
         projection.frame,
         selection,
         resolve,
-        options
+        options,
+        hasSourceColumn
       );
       return new CompiledGPUSQLGeneralJoin(
         pairs,
