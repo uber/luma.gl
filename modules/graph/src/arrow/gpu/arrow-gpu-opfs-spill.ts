@@ -15,6 +15,7 @@ export function makeArrowGPUOPFSSpill(directory: FileSystemDirectoryHandle): Arr
     async write(indices) {
       /** Unique name allows independent sorts and joins to share the same directory. */
       const name = `luma-arrow-spill-${crypto.randomUUID()}.u32`;
+      /** Committed index file used by all later page reads. */
       const handle = await writeSpillFile(directory, name, indices.slice().buffer);
       return {
         async read(offset, length) {
@@ -38,8 +39,11 @@ export function makeArrowGPUPayloadOPFSSpill(
 ): ArrowGPUPayloadSpill {
   return {
     async write(table) {
+      /** Unique Arrow IPC path for concurrent queries sharing a directory. */
       const name = `luma-arrow-payload-${crypto.randomUUID()}.arrow`;
+      /** One bounded Arrow IPC stream, including dictionaries. */
       const bytes = tableToIPC(table);
+      /** Committed Arrow IPC file owned by the returned spill page. */
       const handle = await writeSpillFile(directory, name, bytes.slice().buffer);
       return {
         async read() {
@@ -59,8 +63,10 @@ async function writeSpillFile(
   name: string,
   bytes: ArrayBuffer
 ): Promise<FileSystemFileHandle> {
+  /** Creates the temporary file before opening the writer. */
   const handle = await directory.getFileHandle(name, {create: true});
   try {
+    /** Publishes data on close and aborts incomplete writes. */
     const writable = await handle.createWritable();
     try {
       await writable.write(bytes);

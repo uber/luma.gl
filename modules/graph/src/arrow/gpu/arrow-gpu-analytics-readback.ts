@@ -65,11 +65,35 @@ export async function makeArrowTableFromGPUAnalyticsTable<T extends GPUTypeMap>(
   props: ArrowTableFromGPUAnalyticsTableProps<T>
 ): Promise<Table> {
   validateArrowGPUAnalyticsReadback(props);
+  /** Fields may retain the same source ID even though readback creates independent dictionaries. */
+  const dictionaryIds = new Set<number>();
+  /** Fresh IDs skip all original dictionary IDs to preserve unrelated output types. */
+  const reservedIds = new Set(
+    props.table.schema.fields.flatMap(field => {
+      /** Original Arrow type retained by the GPU vector, when available. */
+      const sourceType = props.table.gpuVectors[field.name]?.dataType;
+      return sourceType instanceof Dictionary ? [sourceType.id] : [];
+    })
+  );
+  /** Next candidate ID for a dictionary that cannot share its original ID. */
+  let nextDictionaryId = props.table.schema.fields.length;
   const fields = props.table.schema.fields.map((field, fieldIndex) => {
     const dictionary = props.dictionaries?.[field.name];
-    const type = dictionary
+    /** Starts with the source dictionary ID and remaps output collisions. */
+    let type = dictionary
       ? makeArrowAnalyticsDictionaryType(props.table, field.name, dictionary, fieldIndex)
       : makeArrowAnalyticsType(field.format);
+    if (type instanceof Dictionary) {
+      /** Output dictionary ID after reserving a unique value. */
+      let dictionaryId = type.id;
+      if (dictionaryIds.has(dictionaryId)) {
+        while (reservedIds.has(nextDictionaryId) || dictionaryIds.has(nextDictionaryId))
+          nextDictionaryId++;
+        dictionaryId = nextDictionaryId++;
+        type = new Dictionary(type.dictionary, type.indices, dictionaryId, type.isOrdered);
+      }
+      dictionaryIds.add(dictionaryId);
+    }
     return new Field(field.name, type, field.nullable, new Map(field.metadata));
   });
   const schema = new Schema(fields, new Map(props.table.schema.metadata));

@@ -330,3 +330,45 @@ test('merges UTF-8 spill pages stably across runs and releases pages on read fai
   }).rejects.toThrow('Injected payload read failure');
   expect(live).toBe(0);
 });
+
+test('serializes projected columns from a shared text codebook into OPFS payload pages', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device || !navigator.storage?.getDirectory) return;
+  const root = await navigator.storage.getDirectory();
+  const name = 'luma-text-spill-test-' + crypto.randomUUID();
+  const directory = await root.getDirectoryHandle(name, {create: true});
+  try {
+    const raw = arrow.tableFromArrays({
+      first: arrow.vectorFromArray(['b', 'a', 'é'], new arrow.Utf8()),
+      second: arrow.vectorFromArray(['a', 'é', 'b'], new arrow.Utf8())
+    });
+    const {words} = encodeArrowGPUTextKeys({words: raw}, [
+      [
+        {table: 'words', column: 'first'},
+        {table: 'words', column: 'second'}
+      ]
+    ]);
+    const payloadSpill = makeArrowGPUPayloadOPFSSpill(directory);
+    const context = makeArrowGPUSQLSpillContext(
+      device,
+      {words},
+      {
+        batchRows: 1,
+        join: {tileRows: 1, pairCapacity: 1},
+        order: {runRows: 1, spillPageRows: 1, mergeFanIn: 2, payloadSpill}
+      }
+    );
+    const rows = [];
+    for await (const table of context
+      .query('SELECT first, second FROM words ORDER BY first')
+      .execute())
+      rows.push(...Array.from(table, row => row.toJSON()));
+    expect(rows).toEqual([
+      {first: 'a', second: 'é'},
+      {first: 'b', second: 'a'},
+      {first: 'é', second: 'b'}
+    ]);
+  } finally {
+    await root.removeEntry(name, {recursive: true});
+  }
+});
