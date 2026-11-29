@@ -1,1 +1,0 @@
-import{t as e}from"./gltf-loader-Bw3KcmPg.js";import"./gltf-BvRk9kiK.js";export{e as GLTFLoaderWithParser};
