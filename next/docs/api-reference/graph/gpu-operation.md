@@ -196,3 +196,5 @@ Existing scalar literals, scalar arithmetic, vector MADD, dot products, SpMV, an
 Contracts remain optional for compatibility with existing command producers and unmigrated operations. Such operations do not gain automatic reusable-output planning merely by being accepted by the command compiler. Texture references can be described and validated, but reusable `GPUGraph.compile(device).run()` texture bindings are currently unsupported.
 
 Each compilation reads an operation's contract once and shares it across declaration resolution, validation, and lowering. A new compilation captures the contract again. An output descriptor that inherits dimensions from an input still resolves against the bindings for each invocation.
+
+On WebGPU, `graph.compile(device, {lowerings})` checks that each semantic operation has an implementation and that the device supports its required features. Compilation can report a missing lowering before the application supplies its first input. Buffer sizes, texture views, and other binding-dependent requirements are checked at execution.
