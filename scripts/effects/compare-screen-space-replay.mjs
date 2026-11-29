@@ -13,7 +13,8 @@ function readJson(directory, name) {
 
 /** Validates version, extent, and exact frame content before comparing outputs. */
 function loadScene(directory) {
-  const scene = readJson(directory, 'scene.json');
+  const manifest = readFileSync(join(directory, 'scene.json'));
+  const scene = JSON.parse(manifest);
   const {version, width, height, phaseFrames, frameHashes} = scene;
   if (
     version !== 1 ||
@@ -34,7 +35,7 @@ function loadScene(directory) {
       throw new Error(`Capture frame ${name} does not match its scene manifest`);
     }
   }
-  return scene;
+  return {...scene, hash: createHash('sha256').update(manifest).digest('hex')};
 }
 
 /** Loads provider metadata and checks that it describes the same ordered scene. */
@@ -44,7 +45,7 @@ function loadRun(directory, scene) {
     !['gtao', 'ssr'].includes(run.effect) ||
     typeof run.implementation !== 'string' ||
     !run.implementation ||
-    JSON.stringify(run.frameHashes) !== JSON.stringify(scene.frameHashes) ||
+    run.sceneHash !== scene.hash ||
     !Array.isArray(run.gpuMilliseconds) ||
     run.warmupFrames !== 8 ||
     run.gpuMilliseconds.length !== scene.frameHashes.length - run.warmupFrames ||

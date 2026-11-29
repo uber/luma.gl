@@ -62,8 +62,8 @@ Its `run.json` includes:
 
 - `implementation`, `revision`, `adapter`, `options`, and `timedScope`.
 - `effect` set to `gtao` or `ssr`.
-- `frameHashes` in input order from the scene manifest. Verify these hashes while loading
-  the capture.
+- `sceneHash`, the SHA-256 of the exact `scene.json` bytes. Verify its frame hashes
+  while loading the capture.
 - `warmupFrames: 8` and `gpuMilliseconds` with 40 samples, beginning at frame 8.
 
 ```sh
@@ -72,7 +72,7 @@ node scripts/effects/compare-screen-space-replay.mjs "$capture" "$capture/gtao" 
 node scripts/effects/compare-screen-space-replay.mjs "$capture" "$capture/ssr" path/to/fidelityfx-sssr
 ```
 
-The scorer verifies the input checksums and compares frame sizes and effect labels. It
+The scorer verifies the manifest and input checksums and compares frame sizes and effect labels. It
 reports median and p90 GPU pass time and three phase metrics. Temporal RGB RMS measures
 change within each implementation. Same-frame RGB RMS measures disagreement between
 implementations. It takes a converged reference to turn disagreement into a quality

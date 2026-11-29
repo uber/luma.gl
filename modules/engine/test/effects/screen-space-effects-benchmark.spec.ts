@@ -16,6 +16,7 @@ import {
   frameName,
   packReplayRows,
   writeReplayBytes,
+  writeReplayManifest,
   writeReplayJson
 } from './screen-space-effects-replay';
 
@@ -243,6 +244,7 @@ test('measures rendered GTAO and SSR pass time and temporal stability', async co
     const {bytesPerRow, byteLength} = scene.color.computeMemoryLayout();
     const readback = device.createBuffer({byteLength, usage: Buffer.COPY_DST | Buffer.MAP_READ});
     const frameHashes: string[] = [];
+    let sceneHash: string | undefined;
     try {
       for (const effectName of ['gtao', 'ssr'] as const) {
         const results = [];
@@ -333,6 +335,17 @@ test('measures rendered GTAO and SSR pass time and temporal stability', async co
               }
               const pixels = await readback.readAsync();
               if (EXPORT_REPLAY && history) {
+                sceneHash ??= await writeReplayManifest({
+                  version: 1,
+                  width: WIDTH,
+                  height: HEIGHT,
+                  phaseFrames: PHASE_FRAMES,
+                  projection: Array.from(scene.projection),
+                  inverseProjection: Array.from(scene.inverseProjectionMatrix),
+                  view: Array.from(scene.view),
+                  inverseView: Array.from(scene.view.clone().invert()),
+                  frameHashes
+                });
                 await writeReplayBytes(
                   `${effectName}/${frameName(frame)}.rgba8`,
                   packReplayRows(pixels, WIDTH, HEIGHT, bytesPerRow)
@@ -368,7 +381,7 @@ test('measures rendered GTAO and SSR pass time and temporal stability', async co
                     : {quality: 'balanced', reprojection: 'velocity', historyWeight: 0.8},
                 warmupFrames: 8,
                 gpuMilliseconds: timings,
-                frameHashes
+                sceneHash
               });
             }
             expect(timings.some(time => time > 0)).toBe(true);
@@ -402,19 +415,6 @@ test('measures rendered GTAO and SSR pass time and temporal stability', async co
             results
           })
         );
-      }
-      if (EXPORT_REPLAY) {
-        await writeReplayJson('scene.json', {
-          version: 1,
-          width: WIDTH,
-          height: HEIGHT,
-          phaseFrames: PHASE_FRAMES,
-          projection: Array.from(scene.projection),
-          inverseProjection: Array.from(scene.inverseProjectionMatrix),
-          view: Array.from(scene.view),
-          inverseView: Array.from(scene.view.clone().invert()),
-          frameHashes
-        });
       }
     } finally {
       readback.destroy();

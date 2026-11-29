@@ -85,9 +85,7 @@ export async function captureReplayFrame(
       );
     }
     await writeReplayBytes(`inputs/${frameName(frame)}.bin`, frameBytes);
-    return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', frameBytes)), byte =>
-      byte.toString(16).padStart(2, '0')
-    ).join('');
+    return await hashReplayBytes(frameBytes);
   } finally {
     encoder.destroy();
     for (const readback of readbacks) readback.destroy();
@@ -97,4 +95,16 @@ export async function captureReplayFrame(
 /** Writes one manifest or result sidecar into the replay directory. */
 export async function writeReplayJson(path: string, value: unknown): Promise<void> {
   await commands.writeFile(`${REPLAY_DIRECTORY}/${path}`, JSON.stringify(value, null, 2) + '\n');
+}
+
+/** Writes and fingerprints the exact scene manifest, including the camera matrices. */
+export async function writeReplayManifest(value: unknown): Promise<string> {
+  const content = JSON.stringify(value, null, 2) + '\n';
+  await commands.writeFile(`${REPLAY_DIRECTORY}/scene.json`, content);
+  return hashReplayBytes(new TextEncoder().encode(content));
+}
+
+async function hashReplayBytes(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
+  const hash = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
 }
