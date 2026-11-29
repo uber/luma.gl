@@ -22,7 +22,7 @@ Reuse an earlier transient target with an identical size, format, and sampler.
 
 Defined in: [modules/engine/src/passes/fullscreen-effect-module.ts:12](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/passes/fullscreen-effect-module.ts#L12)
 
-Render target format. Defaults to the device preferred color format.
+Render target format. Defaults to the color chain format.
 
 ***
 
