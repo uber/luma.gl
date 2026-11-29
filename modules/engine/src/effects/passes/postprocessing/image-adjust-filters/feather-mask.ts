@@ -31,10 +31,13 @@ vec4 maskCoverage_filterColor_ext(vec4 color, vec2 size, vec2 uv) {
 /** Horizontal and vertical coverage blur share the standard Gaussian kernel. */
 const blurPasses = makeDetailBlurPasses('featherMaskBlur', 8);
 
+/** Default feather radius with a public numeric option type. */
+const featherMaskDefaults: FeatherMaskProps = {radius: 8};
+
 /** Feathers a red-channel coverage texture, returning opaque grayscale for reuse. */
 export const featherMaskEffect = {
   name: 'featherMask',
-  optionDefaults: {radius: 8},
+  optionDefaults: featherMaskDefaults,
   optionUniforms: {[blurPasses[0].module.name]: {radius: {option: 'radius'}}},
   resources: {mask: DETAIL_RESOURCES.horizontal, horizontal: DETAIL_RESOURCES.horizontal},
   passes: [

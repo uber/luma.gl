@@ -22,10 +22,15 @@ async function readRow(texture: Texture): Promise<Uint8Array> {
   }
 }
 
-it.each([
-  ['WebGL', getWebGLTestDevice],
-  ['WebGPU', getWebGPUTestDevice]
-] as const)('feathers red coverage and mixes an adjustment on %s', async (_backend, getDevice, context) => {
+/** Both fragment backends must preserve mask coverage and alignment. */
+const backends = [
+  {backend: 'WebGL', getDevice: getWebGLTestDevice},
+  {backend: 'WebGPU', getDevice: getWebGPUTestDevice}
+] as const;
+
+it.each(backends)('feathers red coverage and mixes an adjustment on $backend', async ({
+  getDevice
+}, context) => {
   const device = await getDevice();
   if (!device) return context.skip();
   const width = 12;
@@ -84,10 +89,9 @@ it.each([
   }
 });
 
-it.each([
-  ['WebGL', getWebGLTestDevice],
-  ['WebGPU', getWebGPUTestDevice]
-] as const)('matches the color chain crop at zero coverage on %s', async (_backend, getDevice, context) => {
+it.each(backends)('matches the color chain crop at zero coverage on $backend', async ({
+  getDevice
+}, context) => {
   const device = await getDevice();
   if (!device) return context.skip();
   const width = 8;
