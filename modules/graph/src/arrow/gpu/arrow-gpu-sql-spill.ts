@@ -186,11 +186,7 @@ export function makeArrowGPUSQLSpillContext(
     async function project(table: Table): Promise<Table> {
       /** Only this batch is uploaded. */
       const frame = new GPUDataFrame({
-        ...makeGPUAnalyticsTableFromArrowTable(
-          device,
-          table,
-          join || !required.size ? {} : {columns: [...required]}
-        ),
+        ...makeGPUAnalyticsTableFromArrowTable(device, table, join ? {} : {columns: [...required]}),
         ownership: 'owned'
       });
       try {

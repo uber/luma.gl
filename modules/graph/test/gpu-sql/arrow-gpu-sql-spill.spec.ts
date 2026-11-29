@@ -180,3 +180,25 @@ test('orders hidden UTF-8 keys after GPU filtering without uploading unused text
   }
   expect(ids).toEqual([3, 1]);
 });
+
+test('projects literals without uploading unused columns and preserves the source row count', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const input = arrow.tableFromArrays({
+    text: arrow.vectorFromArray(['a', 'b', 'c'], new arrow.Utf8())
+  });
+  const context = makeArrowGPUSQLSpillContext(
+    device,
+    {input},
+    {
+      batchRows: 2,
+      join: {tileRows: 1, pairCapacity: 1},
+      order: {runRows: 1}
+    }
+  );
+  const flags = [];
+  for await (const batch of context.query('SELECT 1 AS flag FROM input').execute()) {
+    flags.push(...(batch.getChild('flag') ?? []));
+  }
+  expect(flags).toEqual([1, 1, 1]);
+});
