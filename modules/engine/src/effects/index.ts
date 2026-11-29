@@ -320,3 +320,13 @@ export {
   selectiveGlowEffect,
   type SelectiveGlowProps
 } from './passes/postprocessing/optical/selective-glow';
+
+export {curvesEffect, type CurvesProps} from './passes/postprocessing/grading/curves';
+export {
+  liftGammaGainEffect,
+  type LiftGammaGainProps
+} from './passes/postprocessing/grading/lift-gamma-gain';
+export {
+  shadowsHighlightsEffect,
+  type ShadowsHighlightsProps
+} from './passes/postprocessing/grading/shadows-highlights';
