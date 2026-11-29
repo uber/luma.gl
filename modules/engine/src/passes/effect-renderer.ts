@@ -16,7 +16,10 @@ import type {ShaderModule} from '@luma.gl/shaders';
 import type {DynamicTexture, TextureBindingSource} from '@luma.gl/core/dynamic';
 import type {ShaderInputs} from '../shader-inputs';
 import type {EffectResource} from './fullscreen-effect-module';
-import {FullscreenEffectExecutor} from './fullscreen-effect-executor';
+import {
+  FullscreenEffectExecutor,
+  type EffectOccurrenceOverrides
+} from './fullscreen-effect-executor';
 
 /**
  * A fullscreen draw in an effect. The shader supplies the filtering or sampling
@@ -248,17 +251,20 @@ function lowerEffectPass<TargetName extends string>(
 }
 
 /** Ordered effect definitions and their individually typed construction options. */
-export type EffectEntries<Options extends readonly unknown[]> = {
+export type EffectEntries<
+  Options extends readonly unknown[],
+  TextureBinding = Binding | TextureBindingSource
+> = {
   readonly [Index in keyof Options]:
     | EffectDefinition
-    | {
+    | ({
         effect: ConfigurableEffectDefinition<Options[Index]>;
         options?: NoInfer<Options[Index]>;
-      }
-    | {
+      } & EffectOccurrenceOverrides<TextureBinding>)
+    | ({
         effect: EffectDefinition & {configure?: never; optionDefaults?: never};
         options?: never;
-      };
+      } & EffectOccurrenceOverrides<TextureBinding>);
 };
 
 export type EffectRendererProps<Options extends readonly unknown[] = readonly unknown[]> = {
@@ -288,9 +294,10 @@ export type EffectRenderOptions = {
 type EffectFrameInputs = Omit<EffectRenderOptions, 'target' | 'commandEncoder'>;
 
 /** @internal Normalizes the public effect entries for either executor. */
-export function resolveEffectEntries<Options extends readonly unknown[]>(
-  effects: EffectEntries<Options>
-): FullscreenEffectPlan[] {
+export function resolveEffectEntries<
+  Options extends readonly unknown[],
+  TextureBinding = Binding | TextureBindingSource
+>(effects: EffectEntries<Options, TextureBinding>): FullscreenEffectPlan[] {
   return effects.map(entry => {
     if (!('effect' in entry)) {
       return resolveEffect(
@@ -324,7 +331,12 @@ export class EffectRenderer<Options extends readonly unknown[] = readonly unknow
     this.device = device;
     this.#executor = new FullscreenEffectExecutor(device, {
       ...props,
-      shaderPasses: resolveEffectEntries(effects)
+      shaderPasses: resolveEffectEntries(effects),
+      occurrences: effects.map(entry =>
+        'effect' in entry
+          ? {bindings: {...entry.bindings}, uniforms: {...entry.uniforms}}
+          : undefined
+      )
     });
   }
 

@@ -329,6 +329,7 @@
               "api-guide/shaders/writing-portable-shaders",
               "api-guide/shaders/cookbook",
               "api-guide/shaders/shader-passes",
+              "api-guide/shaders/scene-effect-attachments",
               "api-guide/shaders/gpu-floating-point-precision"
             ]
           },
