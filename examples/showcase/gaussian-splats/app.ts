@@ -201,7 +201,7 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
 
       if (!supportsRenderer) {
         throw new Error(
-          'The selected WebGPU adapter does not meet the Gaussian splat renderer limits.'
+          'The WebGPU device limits are insufficient for the Gaussian splat renderer.'
         );
       }
     }

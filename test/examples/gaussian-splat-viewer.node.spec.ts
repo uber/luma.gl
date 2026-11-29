@@ -98,7 +98,7 @@ describe('published Gaussian splat viewer', () => {
     const device = makeViewerWebGPUDevice();
     Object.assign(device.info, {featureLevel: 'compatibility'});
     expect(() => new GaussianSplatsAnimationLoopTemplate({device} as AnimationProps)).toThrow(
-      'The selected WebGPU adapter does not meet the Gaussian splat renderer limits.'
+      'The WebGPU device limits are insufficient for the Gaussian splat renderer.'
     );
     device.destroy();
   });
