@@ -296,8 +296,17 @@ export function compileGPUDataFrameQuery<
     }
 
     const validity = selectGPUQueryValidity<Row>(selectedSource, derivedOutputs);
+    /** Keep logical labels for aliases of an original dictionary field. */
     const dictionaries = Object.freeze({
-      ...selectedSource.dictionaries
+      ...selectedSource.dictionaries,
+      ...Object.fromEntries(
+        plan.outputs.flatMap(({name, sourceName}) => {
+          /** Only identity projections carry the original codebook. */
+          const dictionary =
+            sourceName && retainedSource.dictionaries[sourceName as keyof Source & string];
+          return dictionary ? [[name, dictionary]] : [];
+        })
+      )
     }) as Readonly<GPUDataFrameDictionaries<Row>>;
 
     const queryId = `${graph.id}-gpu-dataframe-query`;
@@ -515,7 +524,7 @@ export function createGPUQueryDerivedTable<
   selectedSource: GPUTable<Source>,
   selectedColumns: readonly (keyof Result & string)[],
   outputs: readonly {
-    plan: Pick<GPUQueryExpressionOutput, 'name' | 'format' | 'nullable'>;
+    plan: Pick<GPUQueryExpressionOutput, 'name' | 'format' | 'nullable' | 'metadata'>;
     values: GPUVector<GPUExpressionNumericFormat>;
   }[]
 ): GPUTable<Result> {
@@ -527,7 +536,7 @@ export function createGPUQueryDerivedTable<
         name,
         format: output.plan.format,
         nullable: output.plan.nullable,
-        metadata: new Map()
+        metadata: new Map(output.plan.metadata)
       };
     }
     const sourceField = selectedSource.schema.fields.find(field => field.name === name);

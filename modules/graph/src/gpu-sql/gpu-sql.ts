@@ -387,42 +387,44 @@ function buildGPUSQLPlan(
       })
     );
   }
-  /** A text predicate shares the same source and join binding as its numeric peers. */
+  /** Finds the lexical codebook of a source column before any gather or aliasing. */
+  const sourceTextLabels = (reference: GPUSQLColumnReference): readonly string[] | undefined => {
+    /** Optional joined relation used for qualified references. */
+    const join = statement.join;
+    /** Registered right dataframe, when available. */
+    const right = join && tables[join.table.toLowerCase()];
+    /** Right-side names use the same ambiguity rule as other WHERE expressions. */
+    const source =
+      join &&
+      right &&
+      matchesGPUSQLColumn(reference, join.alias ?? join.table, right.columnNames) &&
+      !matchesGPUSQLColumn(reference, qualifier, frame.columnNames)
+        ? right
+        : frame;
+    if (
+      !source.schema.fields.some(
+        field => field.name === reference.name && field.metadata?.has(GPU_SQL_TEXT_KEY)
+      )
+    )
+      return undefined;
+    /** The Arrow adapter publishes lexical codebooks using dictionary metadata. */
+    const dictionary = source.dictionaries[reference.name];
+    return dictionary && 'ordered' in dictionary
+      ? (dictionary.values as readonly string[])
+      : undefined;
+  };
+  /** A text predicate shares the same scope and column binding as its numeric peers. */
   const bindText =
-    (bindColumn: (reference: GPUSQLColumnReference) => string) => (expression: Expression) =>
+    (bindColumn: (reference: GPUSQLColumnReference) => string, labelsFor = sourceTextLabels) =>
+    (expression: Expression) =>
       lowerGPUSQLTextPredicate(expression, operand => {
-        if (
-          (operand.type !== 'Identifier' && operand.type !== 'MemberExpression') ||
-          'gpuSQLParameter' in operand
-        )
-          return undefined;
-        /** Resolve the logical source before gathering or rebasing its GPU values. */
-        const reference = readGPUSQLColumn(operand);
-        /** Optional joined relation used for qualified lateral references. */
-        const join = statement.join;
-        /** Registered right dataframe, when available. */
-        const right = join && tables[join.table.toLowerCase()];
-        /** Right-side names use the same ambiguity rule as other WHERE expressions. */
-        const source =
-          join &&
-          right &&
-          matchesGPUSQLColumn(reference, join.alias ?? join.table, right.columnNames) &&
-          !matchesGPUSQLColumn(reference, qualifier, frame.columnNames)
-            ? right
-            : frame;
-        if (
-          !source.schema.fields.some(
-            field => field.name === reference.name && field.metadata?.has(GPU_SQL_TEXT_KEY)
-          )
-        )
-          return undefined;
-        /** The Arrow adapter publishes lexical codebooks using dictionary metadata. */
-        const dictionary = source.dictionaries[reference.name];
-        if (!dictionary || !('ordered' in dictionary)) return undefined;
-        return {
-          column: column(bindColumn(reference)).node,
-          labels: dictionary.values as readonly string[]
-        };
+        /** Only actual column references can carry a lexical codebook. */
+        const reference = readGPUSQLTextReference(operand);
+        /** Look up the codebook before resolving the physical field. */
+        const labels = reference && labelsFor(reference);
+        return reference && labels
+          ? {column: column(bindColumn(reference)).node, labels}
+          : undefined;
       });
   /** Right-dependent predicates must see the null-extended joined rows. */
   let joinedWhere: Expression | undefined;
@@ -871,12 +873,31 @@ function buildGPUSQLPlan(
         const key = publishKey(node);
         return key === undefined ? undefined : column(key).node;
       };
-      bindAggregateOutputs(resolveGroupedSource, resolveGroupedKey);
+      /** Selected aggregate expressions can compare grouped text keys in source scope. */
+      const bindGroupSourceText = bindText(resolveGroupedSource);
+      bindAggregateOutputs(
+        resolveGroupedSource,
+        expression => resolveGroupedKey(expression) ?? bindGroupSourceText(expression)
+      );
       /** HAVING and ORDER BY can also see SELECT aliases. */
       const resolveGroupedColumn = (reference: GPUSQLColumnReference): string =>
         !reference.qualifier && columns.includes(reference.name)
           ? reference.name
           : resolveGroupedSource(reference);
+      /** A projected group alias uses its original lexical codebook. */
+      const groupedTextLabels = (reference: GPUSQLColumnReference) => {
+        if (reference.qualifier || !columns.includes(reference.name))
+          return sourceTextLabels(reference);
+        /** A terminal alias can refer only to a grouped key or an aggregate output. */
+        const expression = keyItems.find(
+          item => outputNames.get(item) === reference.name
+        )?.expression;
+        /** Only a direct source key retains a lexical codebook. */
+        const source = expression && readGPUSQLTextReference(expression);
+        return source && sourceTextLabels(source);
+      };
+      /** Compiles text expressions against the group row layout. */
+      const bindGroupedText = bindText(resolveGroupedColumn, groupedTextLabels);
       /** Shares the grouped scope between HAVING and ORDER BY. */
       const bindGroupedExpression = (expression: Expression) =>
         lowerSQLExpression(
@@ -884,7 +905,7 @@ function buildGPUSQLPlan(
           parameters,
           resolveGroupedColumn,
           bindAggregateCall,
-          resolveGroupedKey
+          occurrence => resolveGroupedKey(occurrence) ?? bindGroupedText(occurrence)
         );
       /** Predicate evaluated on group rows before ordering. */
       const having = statement.having
@@ -1274,6 +1295,23 @@ function buildGPUSQLPlan(
 
   if (statement.orderBy) {
     const workingColumns = new Set(selected);
+    /** Sort expressions can refer to selected aliases or source columns. */
+    const resolveSortColumn = (reference: GPUSQLColumnReference): string =>
+      !reference.qualifier && selected.includes(reference.name)
+        ? reference.name
+        : resolve(reference);
+    /** A direct projected alias still refers to its source text dictionary. */
+    const sortTextLabels = (reference: GPUSQLColumnReference) => {
+      /** Explicit aliases are visible before ordinary unqualified source names. */
+      const projection =
+        !reference.qualifier && statement.items.find(item => item.alias === reference.name);
+      if (!projection) return sourceTextLabels(reference);
+      /** A computed projection has no source text codebook. */
+      const source = projection.expression && readGPUSQLTextReference(projection.expression);
+      return source && sourceTextLabels(source);
+    };
+    /** Binds comparisons nested inside numeric standalone order expressions. */
+    const bindSortText = bindText(resolveSortColumn, sortTextLabels);
     const resolvedKeys = statement.orderBy.map(({expression, direction, nulls}) => {
       let orderColumn: string;
       if (expression.type === 'Literal' && typeof expression.value === 'number') {
@@ -1285,7 +1323,13 @@ function buildGPUSQLPlan(
       ) {
         orderColumn = expression.name;
       } else {
-        const sortExpression = lowerSQLExpression(expression, parameters, resolve);
+        const sortExpression = lowerSQLExpression(
+          expression,
+          parameters,
+          resolveSortColumn,
+          undefined,
+          bindSortText
+        );
         if (sortExpression.kind === 'column') {
           orderColumn = sortExpression.name;
         } else {
@@ -1553,6 +1597,16 @@ export function readGPUSQLColumn(
     }
   }
   throw new Error('GPUSQL expected a table or column identifier');
+}
+
+/** Reads only references that can name an encoded text key. */
+function readGPUSQLTextReference(expression: Expression): GPUSQLColumnReference | undefined {
+  if (
+    (expression.type === 'Identifier' || expression.type === 'MemberExpression') &&
+    !('gpuSQLParameter' in expression)
+  )
+    return readGPUSQLColumn(expression);
+  return undefined;
 }
 
 function lowerSQLExpression(

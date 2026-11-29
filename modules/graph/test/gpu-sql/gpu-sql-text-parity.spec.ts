@@ -112,6 +112,9 @@ test('keeps the shared dictionary on schema-only tables', async () => {
 });
 
 test.each([
+  "SELECT id, label AS tag FROM left_records ORDER BY CASE WHEN label = 'apple' THEN 0 ELSE 1 END, id",
+  "SELECT label AS tag, COUNT(*) AS entries FROM left_records GROUP BY label HAVING tag = 'apple' OR tag = 'é' ORDER BY tag",
+  "SELECT label AS tag, COUNT(*) AS entries FROM left_records GROUP BY label ORDER BY CASE WHEN tag = 'apple' THEN 0 ELSE 1 END, tag",
   "SELECT id, label FROM left_records WHERE label >= 'book' ORDER BY label, id",
   "SELECT id, label FROM left_records WHERE 'b' > label ORDER BY label, id",
   "SELECT id, label FROM left_records WHERE label IN ('apple', 'UNION', NULL) ORDER BY label, id",
