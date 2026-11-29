@@ -190,7 +190,9 @@ it('advanced effects expose composable pipeline shapes', () => {
   ).toBe('mat4x4<f32>');
   expect(
     Boolean(
-      clusteredVolumetricTemporal.source.includes('cameraPreviousCoord(texCoord, currentDepth)')
+      /cameraPreviousCoord\(\s*currentUnjitteredCoord, currentDepth\s*\)/.test(
+        clusteredVolumetricTemporal.source
+      )
     ),
     'empty-space volume history follows explicit camera reprojection'
   ).toBe(true);

@@ -3,9 +3,19 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
+import type {Framebuffer} from '@luma.gl/core';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {AnimationLoop, type AnimationProps} from '@luma.gl/engine';
 import SceneEffectsExample from '../../examples/experimental/scene-effect-attachments/app';
+
+/** Runs the scene through its presentation pass without a native swapchain. */
+class OffscreenSceneEffectsExample extends SceneEffectsExample {
+  /** Presents into the test's borrowed target. */
+  constructor(frame: AnimationProps, target: Framebuffer) {
+    super(frame);
+    this.presentationTarget = target;
+  }
+}
 
 it.each([
   ['WebGPU', getWebGPUTestDevice],
@@ -32,7 +42,12 @@ it.each([
     timeline: null,
     animationFrame: null
   } satisfies AnimationProps;
-  const example = new SceneEffectsExample(frame);
+  const target = device.createFramebuffer({
+    width: frame.width,
+    height: frame.height,
+    colorAttachments: ['rgba8unorm']
+  });
+  const example = new OffscreenSceneEffectsExample(frame, target);
   const handle = device.type === 'webgpu' ? (device.handle as GPUDevice) : undefined;
   handle?.pushErrorScope('validation');
   try {
@@ -41,10 +56,13 @@ it.each([
     canvasContext.setDrawingBufferSize(67, 51);
     example.onRender({...frame, width: 67, height: 51, aspect: 67 / 51, time: 1100});
   } finally {
-    const error = await handle?.popErrorScope();
-    example.onFinalize();
-    canvasContext.setDrawingBufferSize(...previousSize);
-    animationLoop.destroy();
-    expect(error).toBe(handle ? null : undefined);
+    try {
+      expect(await handle?.popErrorScope()).toBe(handle ? null : undefined);
+    } finally {
+      example.onFinalize();
+      target.destroy();
+      canvasContext.setDrawingBufferSize(...previousSize);
+      animationLoop.destroy();
+    }
   }
 });

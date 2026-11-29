@@ -6,6 +6,7 @@ import {
   Texture,
   type CommandEncoder,
   type Device,
+  type Framebuffer,
   type RenderPass,
   type RenderPassProps
 } from '@luma.gl/core';
@@ -92,6 +93,8 @@ export default class SceneEffectsExample extends AnimationLoopTemplate {
   private readonly meshes: readonly ModelNode[];
   /** Presents the final display-encoded color to the canvas. */
   private readonly presenter: EffectRenderer;
+  /** Override with a borrowed framebuffer when hosting the example offscreen. */
+  protected presentationTarget: Framebuffer | null = null;
   /** Owns captures and transient resources at the current canvas size. */
   private pipeline: ScenePipeline | undefined;
   /** Canvas dimensions used to construct the active pipeline. */
@@ -305,7 +308,11 @@ export default class SceneEffectsExample extends AnimationLoopTemplate {
         const encoder = device.createCommandEncoder();
         try {
           compiled.encode(encoder, {parameters: frame});
-          this.presenter.encodeToScreen(encoder, {sourceTexture: output});
+          this.presenter.render({
+            sourceTexture: output,
+            target: this.presentationTarget,
+            commandEncoder: encoder
+          });
           device.submit(encoder.finish());
         } finally {
           encoder.destroy();
@@ -380,7 +387,7 @@ export default class SceneEffectsExample extends AnimationLoopTemplate {
           encoder.destroy();
         }
         compiled.runSync();
-        this.presenter.renderToScreen({sourceTexture: output});
+        this.presenter.render({sourceTexture: output, target: this.presentationTarget});
       },
       destroy: () => {
         compiled.destroy();
