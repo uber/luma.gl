@@ -31,6 +31,7 @@ import {
   type GPUJoinPairBatch,
   type GPUJoinPairIndex
 } from './gpu-join-pair-index';
+import {makeGPUFloatJoinKeySource} from './gpu-join-numeric-key';
 import type {GPUDataFrameQueryParameters} from './gpu-query-compiler';
 
 /** A GPU-resident equality join with explicitly bounded row-pair output. */
@@ -135,25 +136,26 @@ export function compileGPUDataFrameJoinPairs<Left extends GPUTypeMap, Right exte
     keys.map(key => key.right)
   );
   /** Select a shared numeric comparison domain independently for each key component. */
-  const mixed = keys.map(key => {
+  const domains = keys.map(key => {
     /** Physical format of the left key component. */
     const leftFormat = left.schema.fields.find(field => field.name === key.left)?.format;
     /** Physical format of the right key component. */
     const rightFormat = right.schema.fields.find(field => field.name === key.right)?.format;
     if (
       (leftFormat !== 'uint32' && leftFormat !== 'sint32' && leftFormat !== 'float32') ||
-      (leftFormat !== rightFormat &&
-        !(
-          (leftFormat === 'uint32' && rightFormat === 'sint32') ||
-          (leftFormat === 'sint32' && rightFormat === 'uint32')
-        ))
+      (rightFormat !== 'uint32' && rightFormat !== 'sint32' && rightFormat !== 'float32')
     )
-      throw new Error('GPU join pairs requires compatible packed 32-bit scalar keys');
+      throw new Error('GPU join pairs requires packed 32-bit scalar keys');
     assertCompatibleGPUDataFrameJoinDictionaries(
       left.dictionaries[key.left],
       right.dictionaries[key.right]
     );
-    return leftFormat !== rightFormat;
+    return {
+      mixedInteger:
+        leftFormat !== rightFormat && leftFormat !== 'float32' && rightFormat !== 'float32',
+      leftTarget: leftFormat === 'float32' && rightFormat !== 'float32' ? rightFormat : undefined,
+      rightTarget: rightFormat === 'float32' && leftFormat !== 'float32' ? leftFormat : undefined
+    };
   });
   for (const source of [left, right]) {
     /** Fallback source row offset for batches without explicit provenance. */
@@ -223,7 +225,8 @@ export function compileGPUDataFrameJoinPairs<Left extends GPUTypeMap, Right exte
       'join-pairs-left',
       leftSource,
       keys.map(key => key.left),
-      mixed
+      domains.map(({mixedInteger}) => mixedInteger),
+      domains.map(({leftTarget}) => leftTarget)
     );
     /** Packed tuples in right input batch order. */
     const rightBatches = prepareBatches(
@@ -231,7 +234,8 @@ export function compileGPUDataFrameJoinPairs<Left extends GPUTypeMap, Right exte
       'join-pairs-right',
       rightSource,
       keys.map(key => key.right),
-      mixed
+      domains.map(({mixedInteger}) => mixedInteger),
+      domains.map(({rightTarget}) => rightTarget)
     );
     /** Build one shared right-side index for all left probe batches. */
     const index = indexRight ? buildGPUJoinPairIndex(graph, rightBatches, keys.length) : undefined;
@@ -274,7 +278,8 @@ function prepareBatches<Source extends GPUTypeMap>(
   id: string,
   source: GPUDataFrame<Source>,
   names: readonly (keyof Source & string)[],
-  mixed: readonly boolean[]
+  mixed: readonly boolean[],
+  integerTargets: readonly ('sint32' | 'uint32' | undefined)[]
 ): GPUJoinPairBatch[] {
   /** Words per tuple, including the initial eligibility word. */
   const stride = names.length + 1;
@@ -307,6 +312,8 @@ function prepareBatches<Source extends GPUTypeMap>(
       const validity = column.validity?.data[batchIndex];
       /** Float32 normalizes signed zero and excludes NaN keys. */
       const floating = values.format === 'float32';
+      /** Mixed float keys only match representable integral values exactly. */
+      const integerTarget = integerTargets[keyIndex];
       addGPUAnalyticsWordPass(
         graph,
         batchId + '-key-' + keyIndex,
@@ -318,11 +325,12 @@ function prepareBatches<Source extends GPUTypeMap>(
         },
         `
 let row = index * ${stride}u;
-let key = values[${getViewElementOffset(values)}u + index];
+let rawKey = values[${getViewElementOffset(values)}u + index];
+${integerTarget ? makeGPUFloatJoinKeySource(integerTarget) : 'let key = rawKey;'}
 let valid = ${validity ? `validity[${getViewElementOffset(validity)}u + index] != 0u` : 'true'};
-${floating ? 'let magnitude = key & 0x7fffffffu;' : ''}
-packed[row + ${keyIndex + 1}u] = ${floating ? 'select(key, 0u, magnitude == 0u)' : 'key'};
-packed[row] = select(0u, 1u, valid${keyIndex ? ' && packed[row] != 0u' : ''}${floating ? ' && magnitude <= 0x7f800000u' : ''}${mixed[keyIndex] ? ' && key <= 0x7fffffffu' : ''});
+${floating && !integerTarget ? 'let magnitude = key & 0x7fffffffu;' : ''}
+packed[row + ${keyIndex + 1}u] = ${floating && !integerTarget ? 'select(key, 0u, magnitude == 0u)' : 'key'};
+packed[row] = select(0u, 1u, valid${keyIndex ? ' && packed[row] != 0u' : ''}${integerTarget ? ' && fits' : floating ? ' && magnitude <= 0x7f800000u' : ''}${mixed[keyIndex] ? ' && key <= 0x7fffffffu' : ''});
 `
       );
     }

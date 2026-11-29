@@ -358,6 +358,56 @@ test('verifies complete tuples within a shared indexed hash interval', async () 
   }
 });
 
+test.each([
+  false,
+  true
+])('matches Float32 and integer keys without rounding either side (%s)', async reverse => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const integers = arrow.tableFromArrays({
+    key: Int32Array.of(16777216, 16777217, -1, 0),
+    id: Int32Array.of(1, 2, 3, 4)
+  });
+  const floats = arrow.tableFromArrays({
+    key: Float32Array.of(16777216, -1, -0, 1.5, 16777216),
+    id: Int32Array.of(10, 11, 12, 13, 14)
+  });
+  const tables = {
+    left_records: reverse ? floats : integers,
+    right_records: reverse ? integers : floats
+  };
+  const frames = Object.fromEntries(
+    Object.entries(tables).map(([name, table]) => [
+      name,
+      new GPUDataFrame({...makeGPUAnalyticsTableFromArrowTable(device, table), ownership: 'owned'})
+    ])
+  );
+  const sql =
+    'SELECT l.id AS left_id, r.id AS right_id FROM left_records l LEFT JOIN right_records r ON l.key = r.key ORDER BY left_id, right_id';
+  try {
+    const compiled = compileGPUSQLGeneralJoin(new GPUCommandGraph(device), sql, frames, {
+      capacity: 10,
+      strategy: 'indexed'
+    });
+    try {
+      const encoder = device.createCommandEncoder();
+      compiled.encode(encoder);
+      device.submit(encoder.finish());
+      const actual = await readGeneralJoinResult(compiled);
+      const expected = queryArrowSQL(sql, new Map(Object.entries(tables)));
+      for (const column of ['left_id', 'right_id']) {
+        expect(Array.from(actual.getChild(column) ?? [])).toEqual(
+          Array.from(expected.getChild(column) ?? [])
+        );
+      }
+    } finally {
+      compiled.destroy();
+    }
+  } finally {
+    for (const frame of Object.values(frames)) frame.destroy();
+  }
+});
+
 /** Uses the shared SQL route's readback contract. */
 function readGeneralJoinResult(compiled: CompiledGPUSQLGeneralJoin) {
   const {result, explanation} = compiled;
