@@ -54,6 +54,11 @@ it('diffuses selected lighting and filters retained radiance with a reset', asyn
     format: 'rgba8unorm',
     data: new Uint8Array(width * width * 4).fill(255)
   });
+  const halfMaskTexture = device.createTexture({
+    ...extent,
+    format: 'rgba8unorm',
+    data: new Uint8Array(width * width * 4).fill(128)
+  });
   const previousColor = device.createTexture({
     ...extent,
     format: 'rgba8unorm',
@@ -99,6 +104,13 @@ it('diffuses selected lighting and filters retained radiance with a reset', asyn
     );
     expect(diffuseResult[8]).toBeGreaterThan(0);
     expect(diffuseResult[11]).toBe(127);
+    const half = await readPixels(
+      diffuse.renderToTexture({
+        sourceTexture: previousColor,
+        bindings: {depthTexture, diffusionMaskTexture: halfMaskTexture}
+      })!
+    );
+    expect(Math.abs(half[8] - (diffuseResult[8] * 128) / 255)).toBeLessThanOrEqual(1);
     canvas.setDrawingBufferSize(width, width);
     const bindings = {depthTexture, velocityTexture};
     await readPixels(denoise.renderToTexture({sourceTexture: previousColor, bindings})!);
@@ -115,6 +127,7 @@ it('diffuses selected lighting and filters retained radiance with a reset', asyn
       depthTexture,
       velocityTexture,
       diffusionMaskTexture,
+      halfMaskTexture,
       previousColor,
       nextColor
     ]) {

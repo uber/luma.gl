@@ -19,18 +19,27 @@ const subsurfaceDiffusion = {
   name: 'subsurfaceDiffusion',
   bindingLayout: [
     {name: 'depthTexture', group: 0},
-    {name: 'diffusionMaskTexture', group: 0}
+    {name: 'diffusionMaskTexture', group: 0},
+    {name: 'diffusionOriginalTexture', group: 0}
   ],
-  uniformTypes: {radius: 'vec3<f32>', direction: 'vec2<f32>', depthThreshold: 'f32'},
+  uniformTypes: {
+    radius: 'vec3<f32>',
+    direction: 'vec2<f32>',
+    depthThreshold: 'f32',
+    composite: 'f32'
+  },
   source: /* wgsl */ `
 struct DiffusionUniforms {
   radius: vec3f,
   direction: vec2f,
   depthThreshold: f32,
+  composite: f32,
 };
 @group(0) @binding(auto) var<uniform> subsurfaceDiffusion: DiffusionUniforms;
 @group(0) @binding(auto) var depthTexture: texture_depth_2d;
 @group(0) @binding(auto) var diffusionMaskTexture: texture_2d<f32>;
+@group(0) @binding(auto) var diffusionOriginalTexture: texture_2d<f32>;
+@group(0) @binding(auto) var diffusionOriginalTextureSampler: sampler;
 fn subsurfaceDiffusion_sampleColor(
   sourceTexture: texture_2d<f32>, sourceSampler: sampler, size: vec2f, uv: vec2f
 ) -> vec4f {
@@ -43,8 +52,8 @@ fn subsurfaceDiffusion_sampleColor(
   let maximumRadius = clamp(max(subsurfaceDiffusion.radius.r,
     max(subsurfaceDiffusion.radius.g, subsurfaceDiffusion.radius.b)), 0.0, 32.0);
   if (maximumRadius <= 0.0) { return current; }
-  var result = current.rgb;
-  var weights = vec3f(1.0);
+  var result = current.rgb * coverage;
+  var weights = vec3f(coverage);
   for (var tap = -6; tap <= 6; tap++) {
     if (tap == 0) { continue; }
     let offset = f32(tap) * maximumRadius / 6.0;
@@ -60,7 +69,12 @@ fn subsurfaceDiffusion_sampleColor(
     result += textureSampleLevel(sourceTexture, sourceSampler, sampleUv, 0.0).rgb * weight;
     weights += weight;
   }
-  return vec4f(mix(current.rgb, result / weights, coverage), current.a);
+  let filtered = result / weights;
+  if (subsurfaceDiffusion.composite > 0.5) {
+    let original = textureSampleLevel(diffusionOriginalTexture, diffusionOriginalTextureSampler, uv, 0.0);
+    return vec4f(mix(original.rgb, filtered, coverage), original.a);
+  }
+  return vec4f(filtered, current.a);
 }
 `
 } as const satisfies FullscreenEffectModule;
@@ -81,14 +95,15 @@ export const subsurfaceDiffusionEffect = {
     {
       kind: 'sample',
       module: subsurfaceDiffusion,
-      uniforms: {direction: [1, 0]},
+      inputs: {sourceTexture: 'previous', diffusionOriginalTexture: 'previous'},
+      uniforms: {direction: [1, 0], composite: 0},
       output: 'horizontal'
     },
     {
       kind: 'sample',
       module: subsurfaceDiffusion,
-      inputs: {sourceTexture: 'horizontal'},
-      uniforms: {direction: [0, 1]},
+      inputs: {sourceTexture: 'horizontal', diffusionOriginalTexture: 'previous'},
+      uniforms: {direction: [0, 1], composite: 1},
       output: 'previous'
     }
   ]
