@@ -33,6 +33,7 @@ for (const [backend, getDevice] of [
       composite([new GPUSimpleGraphOperation({id: 'output', evaluator: output})], {id: 'map'})
     ]);
     const compiled = graph.compile();
+    expect(compiled.supportsCallerOwnedEncoding).toBe(false);
     try {
       const result = await compiled.run();
       expect(result.output.length).toBe(3);

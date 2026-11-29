@@ -30,7 +30,6 @@ import {
 import {GPUExpressionKernel} from './gpu-expression-kernel';
 import {GPUFullscreenDrawOperation} from './gpu-fullscreen-draw-operation';
 import {GPUShaderPassKernel} from './gpu-shader-pass-kernel';
-import {GPUCPUOperation} from './gpu-cpu-operation';
 import {GPUCPUExecution} from './gpu-cpu-execution';
 
 /** Reusable WebGPU program. Returned output vectors belong to the caller. */
@@ -43,7 +42,10 @@ export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = Record<string, G
   private destroyed = false;
   private runningCPU = false;
   private cpuExecution?: GPUCPUExecution;
-  private readonly outputLocations: Readonly<Record<string, 'cpu' | 'gpu'>>;
+  /** Whether this program accepts prepare() with GPU-resident bindings and a caller's encoder. */
+  get supportsCallerOwnedEncoding(): boolean {
+    return !this.program.requiresCPUExecution;
+  }
 
   constructor(
     readonly device: Device,
@@ -53,7 +55,6 @@ export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = Record<string, G
   ) {
     if (device.type !== 'webgpu') throw new Error('GPUGraph execution requires WebGPU');
     this.program = new GPUExpressionProgram(source, options);
-    this.outputLocations = Object.freeze({...options.outputLocations});
     this.stageLowerings = lowerings ?? options.lowerings ?? [];
     this.compiler = new GPUGraphCompiler(device, [
       ...(lowerings ?? options.lowerings ?? []),
@@ -68,10 +69,7 @@ export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = Record<string, G
           this.kernels.get(operation)!.lower(context)
       }
     ]);
-    if (
-      this.program.operations.some(operation => operation instanceof GPUCPUOperation) ||
-      Object.values(this.outputLocations).includes('cpu')
-    ) {
+    if (this.program.requiresCPUExecution) {
       this.cpuExecution = new GPUCPUExecution(
         device,
         this.program,
@@ -115,8 +113,7 @@ export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = Record<string, G
     assert(!this.destroyed && !this.runningCPU);
     const suppliedInputs = 'inputs' in supplied ? supplied.inputs : supplied;
     const useCPU =
-      this.program.operations.some(operation => operation instanceof GPUCPUOperation) ||
-      Object.values(this.outputLocations).includes('cpu') ||
+      this.program.requiresCPUExecution ||
       Object.values(suppliedInputs ?? {}).some(value => value instanceof CPUVector);
     if (!this.cpuExecution && useCPU)
       this.cpuExecution = new GPUCPUExecution(
@@ -133,7 +130,10 @@ export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = Record<string, G
       );
       this.runningCPU = true;
       try {
-        return (await this.cpuExecution.run(resolved.bindings, this.outputLocations)) as Outputs;
+        return (await this.cpuExecution.run(
+          resolved.bindings,
+          this.program.outputLocations
+        )) as Outputs;
       } finally {
         this.runningCPU = false;
       }
@@ -161,10 +161,7 @@ export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = Record<string, G
   ): PreparedGPUGraphExecution<Outputs> {
     // A destroyed compiled program cannot encode further work.
     assert(!this.destroyed);
-    if (
-      this.program.operations.some(operation => operation instanceof GPUCPUOperation) ||
-      Object.values(this.outputLocations).includes('cpu')
-    )
+    if (!this.supportsCallerOwnedEncoding)
       throw new Error('CPU operations require asynchronous run(), not prepare()');
     const state = (supplied as GPUGraphExecutionBindings).state;
     const releaseState = state instanceof GPUGraphState ? state.retain(this.program) : undefined;

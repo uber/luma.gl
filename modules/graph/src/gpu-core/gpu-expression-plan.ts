@@ -7,6 +7,7 @@ import {CPUVector, GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPUGraphState, type GPUGraphStateBindings} from './gpu-graph-state';
 import {allocateVector, validateVector, validateWritableTarget} from './gpu-graph-vector-utils';
 import type {GPUGraph} from './gpu-graph';
+import {GPUCPUOperation} from './gpu-cpu-operation';
 import {GPUCopyOperation} from './gpu-transfer-operation';
 import {GPUFullscreenDrawOperation} from './gpu-fullscreen-draw-operation';
 import {validateTextureCopy} from './gpu-texture-copy';
@@ -70,6 +71,10 @@ export class GPUExpressionProgram {
   private readonly contracts = new Map<GPUGraphOperation, GPUOperationContract>();
   private readonly resultNames: ReadonlySet<string>;
   readonly expressions: readonly GPUExpressionPlan[];
+  /** CPU callbacks and requested readbacks require asynchronous execution on every invocation. */
+  readonly requiresCPUExecution: boolean;
+  /** Output residency captured at compilation. */
+  readonly outputLocations: Readonly<Record<string, 'cpu' | 'gpu'>>;
   readonly operations: readonly GPUGraphOperation[];
   readonly outputs: readonly string[];
   readonly scalars: readonly GPUGraphScalar[];
@@ -103,6 +108,10 @@ export class GPUExpressionProgram {
     };
     program.operations.forEach(flatten);
     this.operations = operations;
+    this.outputLocations = Object.freeze({...options.outputLocations});
+    this.requiresCPUExecution =
+      operations.some(operation => operation instanceof GPUCPUOperation) ||
+      Object.values(this.outputLocations).includes('cpu');
     const declarations = new Map(
       [...this.scalars, ...this.vectors, ...this.textures].map(value => [value.id, value])
     );
@@ -234,7 +243,7 @@ export class GPUExpressionProgram {
       )
     );
     this.outputs = [
-      ...(selectGraphOutputs(options.outputs, declarations, options.outputLocations) ??
+      ...(selectGraphOutputs(options.outputs, declarations, this.outputLocations) ??
         (producedValues.length
           ? [...this.resultNames].filter(name => !consumed.has(name))
           : expressions.map(operation => operation.output)))

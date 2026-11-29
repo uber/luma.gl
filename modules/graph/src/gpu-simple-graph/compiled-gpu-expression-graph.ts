@@ -51,7 +51,8 @@ export class CompiledGPUSimpleExpressionGraph<
   private readonly program: GPUExpressionProgram;
   private readonly shaderPasses = new Map<GPUFullscreenDrawOperation, GPUShaderPassKernel>();
   private cpuExecution?: GPUCPUExecution;
-  private readonly outputLocations: Readonly<Record<string, 'cpu' | 'gpu'>>;
+  /** Whether this program accepts prepare() with GPU-resident bindings and a caller's encoder. */
+  readonly supportsCallerOwnedEncoding: boolean;
   private running = false;
   private destroyed = false;
 
@@ -62,7 +63,16 @@ export class CompiledGPUSimpleExpressionGraph<
   ) {
     if (options.lowerings) throw new Error('Custom lowerings require GPUGraph');
     this.program = new GPUExpressionProgram(source, options);
-    this.outputLocations = Object.freeze({...options.outputLocations});
+    this.supportsCallerOwnedEncoding =
+      device.type === 'webgpu' &&
+      !this.program.requiresCPUExecution &&
+      this.program.textures.length > 0 &&
+      this.program.operations.every(
+        operation =>
+          operation instanceof GPUFullscreenDrawOperation ||
+          (operation instanceof GPUCopyOperation &&
+            this.program.textures.some(texture => texture.id === operation.input))
+      );
     if (this.program.textures.length && device.type !== 'webgpu')
       throw new Error('SimpleGraph texture execution requires WebGPU');
     if (this.program.vectors.some(value => value.role === 'state'))
@@ -82,10 +92,7 @@ export class CompiledGPUSimpleExpressionGraph<
       throw new Error(
         'SimpleGraph declarative execution supports expression, CPU, upload, copy and shader-pass operations only'
       );
-    if (
-      this.program.operations.some(operation => operation instanceof GPUCPUOperation) ||
-      Object.values(this.outputLocations).includes('cpu')
-    )
+    if (this.program.requiresCPUExecution)
       this.cpuExecution = new GPUCPUExecution(
         device,
         this.program,
@@ -109,16 +116,8 @@ export class CompiledGPUSimpleExpressionGraph<
     supplied: GPUGraphRunBindings | GPUGraphExecutionBindings,
     options: GPUGraphRunOptions = {}
   ) {
-    assert(!this.destroyed && !this.running && this.device.type === 'webgpu');
-    if (
-      !this.program.textures.length ||
-      this.program.operations.some(
-        operation =>
-          !(operation instanceof GPUFullscreenDrawOperation) &&
-          (!(operation instanceof GPUCopyOperation) ||
-            !this.program.textures.some(texture => texture.id === operation.input))
-      )
-    )
+    assert(!this.destroyed && !this.running);
+    if (!this.supportsCallerOwnedEncoding)
       throw new Error(
         'SimpleGraph prepare currently supports texture-copy and shader-pass programs only'
       );
@@ -171,8 +170,7 @@ export class CompiledGPUSimpleExpressionGraph<
     options = resolvedBindings.options;
     const suppliedInputs = 'inputs' in supplied ? supplied.inputs : supplied;
     const useCPU =
-      this.program.operations.some(operation => operation instanceof GPUCPUOperation) ||
-      Object.values(this.outputLocations).includes('cpu') ||
+      this.program.requiresCPUExecution ||
       Object.values(suppliedInputs ?? {}).some(value => value instanceof CPUVector);
     if (!this.cpuExecution && useCPU)
       this.cpuExecution = new GPUCPUExecution(
@@ -185,7 +183,7 @@ export class CompiledGPUSimpleExpressionGraph<
       try {
         // Dynamic CPU results cannot be prepared into caller-owned storage yet.
         assert(!options.outputTargets || Object.keys(options.outputTargets).length === 0);
-        return (await this.cpuExecution.run(bindings, this.outputLocations)) as Outputs;
+        return (await this.cpuExecution.run(bindings, this.program.outputLocations)) as Outputs;
       } finally {
         this.running = false;
       }

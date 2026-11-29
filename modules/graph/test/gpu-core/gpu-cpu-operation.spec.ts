@@ -34,6 +34,7 @@ test('GPUGraph CPU outputs resolve shapes per run and retain caller-owned result
   graph.add(new GPUExpressionOperation({output: 'scaled', expression: 'positions * 2'}));
   const compiled = graph.compile(device, {outputs: ['positions', 'scaled', 'indices']});
   try {
+    expect(compiled.supportsCallerOwnedEncoding).toBe(false);
     expect(() => compiled.prepare({inputs: {count: 2}})).toThrow(
       'CPU operations require asynchronous run()'
     );
@@ -91,4 +92,24 @@ test('GPUGraph retains its executor while an async CPU callback is pending', asy
   const outputs = await running;
   outputs.result.destroy();
   compiled.destroy();
+});
+
+test('CPU output residency is captured at compile time', async ({skip}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const graph = new GPUGraph();
+  graph.addInput('scale', gpuGraph.scalar('float32'));
+  graph.add(new GPUExpressionOperation({output: 'result', expression: 'scale * 2'}));
+  const outputLocations: {result: 'cpu' | 'gpu'} = {result: 'cpu'};
+  const compiled = graph.compile(device, {
+    outputs: {result: gpuGraph.scalar('float32')},
+    outputLocations
+  });
+  try {
+    outputLocations.result = 'gpu';
+    expect(compiled.supportsCallerOwnedEncoding).toBe(false);
+    expect(() => compiled.prepare({inputs: {scale: 2}})).toThrow();
+  } finally {
+    compiled.destroy();
+  }
 });

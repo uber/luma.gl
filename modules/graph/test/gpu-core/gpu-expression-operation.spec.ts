@@ -73,6 +73,7 @@ for (const [backend, getDevice] of [
       );
       graph.add(new GPUExpressionOperation({output: 'output', expression: '-transformed / 2 - 1'}));
       const compiled = graph.compile(device, {outputs: ['output']});
+      expect(compiled.supportsCallerOwnedEncoding).toBe(kind === 'full');
       const createShader = vi.spyOn(device, 'createShader');
       try {
         for (const chunks of [[[1, 2], [], [3]], [[4], [5, 6, 7]], [[]], []]) {
