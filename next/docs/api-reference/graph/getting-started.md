@@ -7,15 +7,15 @@ Start with `GPUGraph` on a WebGPU device. For the shared expression subset on We
 ## 1. Describe the computation[​](#1-describe-the-computation "Direct link to 1. Describe the computation")
 
 ```
-import {GPUGraph, GPUExpressionOperation, gpuGraph} from '@luma.gl/graph';
+import {GPUGraph, GPUExpressionOperation} from '@luma.gl/graph';
 
 
 
 const graph = new GPUGraph();
 
-graph.addInput('values', gpuGraph.vector('float32'));
+graph.addInput('values', {type: 'vector', format: 'float32'});
 
-graph.addInput('scale', gpuGraph.scalar('float32'));
+graph.addInput('scale', {type: 'scalar', format: 'float32'});
 
 graph.add([
 
@@ -28,14 +28,14 @@ graph.add([
 
 Names connect operations. `values` and `scale` are inputs; `scaled` and `result` are produced values. There is no separate declaration or buffer allocation for either produced value. Add producers before consumers. The [expression reference](https://luma.gl/next/docs/api-reference/graph/gpu-expression-operation.md) explains functions, casts, typed rows, component access, and selection.
 
-`gpuGraph.vector('float32')` describes the stored row format, not its length. Length and chunk boundaries come from the `GPUVector` supplied for each execution. A `float32x3` vector has three components per row; it is not three separate graph values. `gpuGraph.scalar('float32')` accepts a JavaScript number at execution time.
+A vector descriptor specifies the stored row format. Its length and chunk boundaries come from the `GPUVector` supplied at execution. A `float32x3` vector stores three components per row. Supply the scalar `scale` as a JavaScript number.
 
 ## 2. Compile once, supply data per execution[​](#2-compile-once-supply-data-per-execution "Direct link to 2. Compile once, supply data per execution")
 
 Compile once. For this example, `values` is a caller-owned `GPUVector` with one chunk containing three float32 rows: `[1, 2, 3]`. The [executable walkthrough](https://github.com/visgl/luma.gl/blob/master/examples/v10/gpu-simple-graph/src/run-and-encode.ts) includes the upload, readback, and cleanup on failure.
 
 ```
-const compiled = graph.compile(device, {outputs: {result: gpuGraph.vector('float32')}});
+const compiled = graph.compile(device, {outputs: {result: {type: 'vector', format: 'float32'}}});
 
 const {result} = await compiled.run({inputs: {values, scale: 2}});
 

@@ -71,7 +71,7 @@ This separation is also compatible with native execution systems such as CUDA Gr
 
 ## External inputs and operation-defined results[​](#external-inputs-and-operation-defined-results "Direct link to External inputs and operation-defined results")
 
-Use `addInput(name, gpuGraph.scalar(...))` or `addInput(name, gpuGraph.vector(...))` for external inputs, and `addState()` for mutable vector state. Operations declare their results through contracts; expressions infer theirs automatically. Applications select returned outputs at compilation and supply `{inputs, state, outputTargets}` at execution. See [Graph inputs, results, and state](https://luma.gl/next/docs/api-reference/graph/gpu-graph-values.md) for examples, ownership, dynamic dimension support, and current boundaries.
+Use `addInput(name, {type: 'vector', format: 'float32'})` or a scalar descriptor for external inputs, and `addState()` for mutable vector state. Operations declare their results through contracts; expressions infer theirs automatically. Applications select returned outputs at compilation and supply `{inputs, state, outputTargets}` at execution. See [Graph inputs, results, and state](https://luma.gl/next/docs/api-reference/graph/gpu-graph-values.md) for examples, ownership, dynamic dimension support, and current boundaries.
 
 ## API[​](#api "Direct link to API")
 
@@ -244,11 +244,11 @@ import {
 
 const graph = new GPUGraph();
 
-graph.addInput('keys', gpuGraph.vector('uint32'));
+graph.addInput('keys', {type: 'vector', format: 'uint32'});
 
-graph.addInput('weights', gpuGraph.vector('float32'));
+graph.addInput('weights', {type: 'vector', format: 'float32'});
 
-graph.addInput('selection', gpuGraph.vector('uint32'));
+graph.addInput('selection', {type: 'vector', format: 'uint32'});
 
 graph.add([
 

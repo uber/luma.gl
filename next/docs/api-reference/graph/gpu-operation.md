@@ -150,7 +150,7 @@ const copyRowsLowering: GPUOperationLowering<void, CopyRows> = {
 
 const graph = new GPUGraph();
 
-graph.addInput('input', gpuGraph.vector('uint32x2'));
+graph.addInput('input', {type: 'vector', format: 'uint32x2'});
 
 graph.add(new CopyRows('copy', 'input', 'output'));
 

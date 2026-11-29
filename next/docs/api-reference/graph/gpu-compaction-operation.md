@@ -3,15 +3,15 @@
 `GPUCompactionOperation` is a WebGPU operation that stably selects `uint32` rows. It produces two named values: a vector with sufficient **capacity** and a GPU scalar containing the **logical count**. Applications do not declare or allocate its intermediate storage.
 
 ```
-import {GPUGraph, gpuGraph, GPUCompactionOperation, GPUExpressionOperation} from '@luma.gl/graph';
+import {GPUGraph, GPUCompactionOperation, GPUExpressionOperation} from '@luma.gl/graph';
 
 
 
 const graph = new GPUGraph();
 
-graph.addInput('indices', gpuGraph.vector('uint32'));
+graph.addInput('indices', {type: 'vector', format: 'uint32'});
 
-graph.addInput('flags', gpuGraph.vector('uint32'));
+graph.addInput('flags', {type: 'vector', format: 'uint32'});
 
 graph.add(new GPUCompactionOperation({
 

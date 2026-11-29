@@ -17,7 +17,7 @@ This page is the expression syntax reference as well as the operation API guide.
 Declare external inputs; expressions define their own results. No output declaration is needed. See [Graph inputs, results, and state](https://luma.gl/next/docs/api-reference/graph/gpu-graph-values.md) for the shared ownership model.
 
 ```
-import {GPUGraph, GPUExpressionOperation, gpuGraph} from '@luma.gl/graph';
+import {GPUGraph, GPUExpressionOperation} from '@luma.gl/graph';
 
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
@@ -25,11 +25,11 @@ import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 const graph = device.type === 'webgpu' ? new GPUGraph() : new GPUSimpleGraph();
 
-graph.addInput('positions', gpuGraph.vector('float32'));
+graph.addInput('positions', {type: 'vector', format: 'float32'});
 
-graph.addInput('scale', gpuGraph.scalar('float32'));
+graph.addInput('scale', {type: 'scalar', format: 'float32'});
 
-graph.addInput('offset', gpuGraph.vector('float32'));
+graph.addInput('offset', {type: 'vector', format: 'float32'});
 
 graph.add(new GPUExpressionOperation({
 
@@ -41,7 +41,7 @@ graph.add(new GPUExpressionOperation({
 
 
 
-const compiled = graph.compile(device, {outputs: {transformed: gpuGraph.vector('float32')}});
+const compiled = graph.compile(device, {outputs: {transformed: {type: 'vector', format: 'float32'}}});
 
 const first = await compiled.run({inputs: {positions, scale: 2, offset}});
 
@@ -58,7 +58,7 @@ second.transformed.destroy();
 compiled.destroy();
 ```
 
-Declarations contain types, not data. An omitted vector length is resolved from execution bindings. An explicit length, such as `gpuGraph.vector('float32', {length: 1024})` passed to `addInput()`, constrains all executions. Inputs are borrowed `GPUVector` objects or numeric scalar values. Expressions use float32, sint32, and uint32 scalars and packed vector rows of one to four components (`float32`, `float32x2`, `float32x3`, `float32x4`, and corresponding integer formats). Arithmetic operands must have float32 components; use explicit casts for integer inputs.
+Declarations contain types, not data. An omitted vector length is resolved from execution bindings. An explicit length, such as `{type: 'vector', format: 'float32', length: 1024}` passed to `addInput()`, constrains all executions. Inputs are borrowed `GPUVector` objects or numeric scalar values. Expressions use float32, sint32, and uint32 scalars and packed vector rows of one to four components (`float32`, `float32x2`, `float32x3`, `float32x4`, and corresponding integer formats). Arithmetic operands must have float32 components; use explicit casts for integer inputs.
 
 ## Syntax at a glance[​](#syntax-at-a-glance "Direct link to Syntax at a glance")
 
@@ -105,11 +105,11 @@ Compilation rejects undeclared identifiers, incompatible formats, duplicate expr
 The vector format fixes each row's component type and width. Vector length remains the number of rows and is supplied at execution; width is not another runtime dimension.
 
 ```
-graph.addInput('positions', gpuGraph.vector('float32x3'));
+graph.addInput('positions', {type: 'vector', format: 'float32x3'});
 
-graph.addInput('offsets', gpuGraph.vector('float32x3'));
+graph.addInput('offsets', {type: 'vector', format: 'float32x3'});
 
-graph.addInput('scale', gpuGraph.scalar('float32'));
+graph.addInput('scale', {type: 'scalar', format: 'float32'});
 
 graph.add(new GPUExpressionOperation({
 
@@ -145,7 +145,7 @@ Static `.xyzw` selectors choose one to four components per row. `positions.x` re
 `vec2(...)`, `vec3(...)`, and `vec4(...)` concatenate argument components in order. A single one-component argument replicates to the requested width. Otherwise the total component count must exactly match the constructor width; there is no implicit padding or truncation.
 
 ```
-graph.addInput('positions', gpuGraph.vector('float32x3'));
+graph.addInput('positions', {type: 'vector', format: 'float32x3'});
 
 graph.add(new GPUExpressionOperation({
 
@@ -177,7 +177,7 @@ Expressions accept `abs(x)`, `sqrt(x)`, `pow(x, exponent)`, `sin(x)`, `cos(x)`, 
 Use `float32(x)`, `sint32(x)`, and `uint32(x)` for explicit numeric value conversions. Here the operation infers a float32 result from the cast:
 
 ```
-graph.addInput('indices', gpuGraph.vector('uint32'));
+graph.addInput('indices', {type: 'vector', format: 'uint32'});
 
 graph.add(new GPUExpressionOperation({
 
@@ -226,9 +226,9 @@ All four functions are row-local: they preserve row counts and chunk boundaries.
 `dot` requires equal widths; write `dot(positions, vec3(scale))` to explicitly replicate a scalar. Integer inputs require a cast, such as `length(float32(integerPositions))`. The scalar row result broadcasts in surrounding arithmetic:
 
 ```
-graph.addInput('positions', gpuGraph.vector('float32x3'));
+graph.addInput('positions', {type: 'vector', format: 'float32x3'});
 
-graph.addInput('epsilon', gpuGraph.scalar('float32'));
+graph.addInput('epsilon', {type: 'scalar', format: 'float32'});
 
 graph.add(new GPUExpressionOperation({output: 'distance', expression: 'length(positions)'}));
 
@@ -266,11 +266,11 @@ select(condition, whenTrue, whenFalse)
 * Both branches are evaluated. Selection preserves rows; it neither filters nor compacts data.
 
 ```
-graph.addInput('ids', gpuGraph.vector('uint32'));
+graph.addInput('ids', {type: 'vector', format: 'uint32'});
 
-graph.addInput('selectedId', gpuGraph.scalar('uint32'));
+graph.addInput('selectedId', {type: 'scalar', format: 'uint32'});
 
-graph.addInput('colors', gpuGraph.vector('float32x4'));
+graph.addInput('colors', {type: 'vector', format: 'float32x4'});
 
 graph.add(new GPUExpressionOperation({
 
@@ -334,7 +334,7 @@ graph.add(new GPUExpressionOperation({output: 'transformed', expression: 'input 
 
 graph.add(new GPUGraphVectorMADD({input: transformed, scale, addend: input, output}));
 
-const compiled = graph.compile(device, {outputs: {output: gpuGraph.vector('float32')}});
+const compiled = graph.compile(device, {outputs: {output: {type: 'vector', format: 'float32'}}});
 
 const results = await compiled.run({input: inputVector, scale: 2, output: outputVector});
 ```

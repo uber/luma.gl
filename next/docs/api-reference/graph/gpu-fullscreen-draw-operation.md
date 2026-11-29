@@ -15,9 +15,9 @@ import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 const graph = useSimpleGraph ? new GPUSimpleGraph() : new GPUGraph();
 
-graph.addInput('image', gpuGraph.texture({format: 'rgba8unorm'}));
+graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
 
-graph.addInput('gain', gpuGraph.scalar('float32'));
+graph.addInput('gain', {type: 'scalar', format: 'float32'});
 
 graph.add(new GPUFullscreenDrawOperation({
 

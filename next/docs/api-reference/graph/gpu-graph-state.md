@@ -13,15 +13,15 @@ Reusing `positions` preserves its contents across runs. The compiled graph never
 ## Declare, initialize, and advance[​](#declare-initialize-and-advance "Direct link to Declare, initialize, and advance")
 
 ```
-import {GPUGraph, GPUExpressionOperation, GPUCopyOperation, gpuGraph} from '@luma.gl/graph';
+import {GPUGraph, GPUExpressionOperation, GPUCopyOperation} from '@luma.gl/graph';
 
 
 
 const graph = new GPUGraph();
 
-graph.addInput('factor', gpuGraph.scalar('float32'));
+graph.addInput('factor', {type: 'scalar', format: 'float32'});
 
-graph.addState('positions', gpuGraph.vector('float32x2'));
+graph.addState('positions', {type: 'vector', format: 'float32x2'});
 
 graph.add([
 

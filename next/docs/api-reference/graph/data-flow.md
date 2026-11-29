@@ -28,7 +28,7 @@ The diagrams below show logical values and transfer boundaries. A box does not i
              CPU callbacks          GPU operations
 ```
 
-`gpuGraph.vector('float32x3')` declares a logical input. It does not allocate storage or choose a device location. `CPUData` describes one CPU byte range; `CPUVector` retains an ordered collection of those chunks. GPU equivalents describe GPU buffer ranges and their ownership. A format describes memory, not a CRS or shader expression.
+`graph.addInput('positions', {type: 'vector', format: 'float32x3'})` declares a logical input. Its execution binding supplies the storage. `CPUData` describes one CPU byte range; `CPUVector` retains an ordered collection of those chunks. GPU equivalents describe GPU buffer ranges and their ownership. A format describes memory, not a CRS or shader expression.
 
 For a fixed numeric vector, `length` counts rows. For a list vector, `length` counts logical rows and `valueLength` counts flattened elements; `valueOffsets` describes row boundaries. Single-level list storage is available in CPUData/GPUData and explicit adapters. It does not make lists legal inputs to portable numeric graph expressions or CPU callbacks.
 
@@ -84,7 +84,7 @@ const source = new CPUVector({
 
 const graph = new GPUSimpleGraph();
 
-graph.addInput('source', gpuGraph.vector('float32'));
+graph.addInput('source', {type: 'vector', format: 'float32'});
 
 graph.add(new GPUCPUOperation({
 

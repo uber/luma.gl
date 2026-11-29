@@ -12,15 +12,15 @@ Applications declare the graph's external interface. Operations define their res
 ## Declare the interface, add operations[​](#declare-the-interface-add-operations "Direct link to Declare the interface, add operations")
 
 ```
-import {GPUGraph, GPUExpressionOperation, gpuGraph} from '@luma.gl/graph';
+import {GPUGraph, GPUExpressionOperation} from '@luma.gl/graph';
 
 
 
 const graph = new GPUGraph();
 
-graph.addInput('positions', gpuGraph.vector('float32x3'));
+graph.addInput('positions', {type: 'vector', format: 'float32x3'});
 
-graph.addInput('scale', gpuGraph.scalar('float32'));
+graph.addInput('scale', {type: 'scalar', format: 'float32'});
 
 
 
@@ -34,7 +34,7 @@ graph.add([
 
 
 
-const compiled = graph.compile(device, {outputs: {lengths: gpuGraph.vector('float32')}});
+const compiled = graph.compile(device, {outputs: {lengths: {type: 'vector', format: 'float32'}}});
 
 const results = await compiled.run({
 
@@ -51,7 +51,23 @@ compiled.destroy();
 
 There are no declarations for `scaled` or `lengths`. Expressions infer their numeric formats, component widths, and scalar/vector kinds from their inputs. Result declarations are resolved on a compilation snapshot; compilation does not add declarations to the authored graph.
 
-`gpuGraph.scalar(format)` describes a numeric scalar supplied as a JavaScript number. `gpuGraph.vector(format, constraints?)` describes packed rows supplied as a `GPUVector`. `gpuGraph.texture({format, ...})` describes a texture supplied as a `Texture` or `TextureView`; see [texture values and execution bindings](https://luma.gl/next/docs/api-reference/graph/gpu-graph-textures.md). These descriptor factories are pure. You can reuse a descriptor for several named inputs. Calling `graph.addInput(name, descriptor)` associates it with a name on one graph. The similarly named instance methods such as `graph.vector(name, format, ...)` belong to [explicit compiler authoring](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-graph.md#explicit-compiler-declarations). A vector's length and exact chunk boundaries normally come from execution bindings, so the same compiled graph can run on differently sized batches. Optional `{length, chunkLengths}` constraints are checked rather than used to repack inputs.
+Use an inline descriptor for a single declaration. When several inputs or operations share a format, `gpuGraph` provides optional factories that preserve its literal type:
+
+```
+import {gpuGraph} from '@luma.gl/graph';
+
+
+
+const point = gpuGraph.vector('float32x3');
+
+graph.addInput('start', point);
+
+graph.addInput('end', point);
+```
+
+The descriptor contains format metadata. Each `addInput` gives that format a name in the graph, and each run supplies the two vectors independently. For images, see [texture values and execution bindings](https://luma.gl/next/docs/api-reference/graph/gpu-graph-textures.md).
+
+The similarly named instance methods such as `graph.vector(name, format, ...)` belong to [explicit compiler authoring](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-graph.md#explicit-compiler-declarations). A vector's length and exact chunk boundaries normally come from execution bindings, so the same compiled graph can run on differently sized batches. Optional `{length, chunkLengths}` constraints are checked rather than used to repack inputs.
 
 ## Select results and optionally supply storage[​](#select-results-and-optionally-supply-storage "Direct link to Select results and optionally supply storage")
 
@@ -62,7 +78,7 @@ In the example above, TypeScript infers `results.lengths` as `GPUVector<'float32
 ```
 const compiled = graph.compile(device, {
 
-  outputs: {lengths: gpuGraph.vector('float32')},
+  outputs: {lengths: {type: 'vector', format: 'float32'}},
 
   outputLocations: {lengths: 'cpu'}
 
@@ -80,7 +96,7 @@ A selected scalar uses a one-row vector. A texture result is a `Texture | Textur
 `compile(device, {outputs: [...]})` selects which named results escape an invocation. Unselected intermediates are owned and released by execution. When operation-defined results are present and `outputs` is omitted, terminal results (those not read by another operation) are selected. Pass `outputs: []` for a state-only invocation.
 
 ```
-const gpuResults = graph.compile(device, {outputs: {lengths: gpuGraph.vector('float32')}});
+const gpuResults = graph.compile(device, {outputs: {lengths: {type: 'vector', format: 'float32'}}});
 
 const results = await gpuResults.run({
 
@@ -172,7 +188,7 @@ A custom operation can publish result declarations through its contract:
 ```
 const copyContract: GPUOperationContract = {
 
-  outputs: {copied: gpuGraph.vector('uint32x2')},
+  outputs: {copied: {type: 'vector', format: 'uint32x2'}},
 
   values: [
 
@@ -210,7 +226,7 @@ Add producers before consumers. Produced results have a single writer. A missing
 ## Mutable state[​](#mutable-state "Direct link to Mutable state")
 
 ```
-const positions = graph.addState('positions', gpuGraph.vector('float32x3'));
+const positions = graph.addState('positions', {type: 'vector', format: 'float32x3'});
 ```
 
 An operation updating this value declares `read-write`, or separate read and write uses, in its contract. It must implement safe mutation in its lowering. The state name must not also appear in `contract.outputs`, which is reserved for produced results.
