@@ -132,7 +132,11 @@ export function makeArrowGPUSQLSpillContext(
           )
             throw new Error('Spill-backed GPU SQL ORDER BY position is outside SELECT');
           column = visible[expression.value - 1];
-        } else if (expression.type === 'Identifier' && visible.includes(expression.name)) {
+        } else if (
+          expression.type === 'Identifier' &&
+          !('gpuSQLParameter' in expression) &&
+          visible.includes(expression.name)
+        ) {
           column = expression.name;
         } else {
           column = '__gpu_spill_order';

@@ -14,6 +14,7 @@ import {expect, test} from 'vitest';
 
 test.each([
   'SELECT id FROM orders WHERE amount >= :minimum ORDER BY amount DESC, id LIMIT 3 OFFSET 1',
+  'SELECT id AS minimum FROM orders ORDER BY :minimum DESC, id LIMIT 3 OFFSET 1',
   'SELECT id, amount + 1 AS score FROM orders WHERE amount >= :minimum ORDER BY 2 DESC, id LIMIT 3 OFFSET 1',
   'SELECT l.id AS id, r.score AS score FROM orders l LEFT JOIN payments r ON l.key = r.lookup WHERE l.amount >= :minimum ORDER BY score DESC NULLS LAST, id LIMIT 4 OFFSET 1'
 ])('executes ordinary SQL clauses across external runs and tiles for %s', async sql => {
@@ -64,15 +65,20 @@ test.each([
     expect(batch.numRows).toBeLessThanOrEqual(2);
     result.push(...Array.from(batch, row => row.toJSON()));
   }
-  const reference = queryArrowSQL(
-    sql,
-    new Map([
-      ['orders', orders],
-      ['payments', payments]
-    ]),
-    options
-  );
-  expect(result).toEqual(Array.from(reference, row => row.toJSON()));
+  if (sql.includes('ORDER BY :minimum')) {
+    // A constant parameter leaves the secondary key to determine row order.
+    expect(result).toEqual([{minimum: 2}, {minimum: 3}, {minimum: 4}]);
+  } else {
+    const reference = queryArrowSQL(
+      sql,
+      new Map([
+        ['orders', orders],
+        ['payments', payments]
+      ]),
+      options
+    );
+    expect(result).toEqual(Array.from(reference, row => row.toJSON()));
+  }
   expect(writes).toBeGreaterThan(1);
   expect(liveRuns).toBe(0);
 });
