@@ -697,8 +697,8 @@ function buildEffectNodes<TextureBinding, Frame = void>(
                 ...resetDefaults,
                 ...pass.uniforms,
                 ...props.uniforms?.[pass.shaderPass.name],
-                ...uniforms,
                 ...props.getFrameUniforms?.(frame)?.[moduleName],
+                ...uniforms,
                 ...frameUniforms,
                 ...(reset ? resetOverrides : undefined)
               }

@@ -38,6 +38,8 @@ it.each([
   try {
     canvasContext.setDrawingBufferSize(frame.width, frame.height);
     example.onRender(frame);
+    canvasContext.setDrawingBufferSize(67, 51);
+    example.onRender({...frame, width: 67, height: 51, aspect: 67 / 51, time: 1100});
   } finally {
     const error = await handle?.popErrorScope();
     example.onFinalize();

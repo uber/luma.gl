@@ -15,6 +15,11 @@ export function getFragmentShaderForRenderPass(options: {
   shadingLanguage: 'wgsl' | 'glsl';
 }): string {
   const {shaderPass, action, shadingLanguage} = options;
+  if (shadingLanguage === 'glsl' ? !shaderPass.fs : !shaderPass.source) {
+    throw new Error(
+      `${shaderPass.name}: fullscreen effect requires a ${shadingLanguage} fragment implementation`
+    );
+  }
   switch (action) {
     case 'filter':
       const filterFunc = `${shaderPass.name}_filterColor_ext`;
