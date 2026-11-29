@@ -191,7 +191,10 @@ export function makeArrowGPUSQLSpillContext(
     const join = local.joins.length ? bindGPUSQLJoin(local, catalog) : undefined;
     if (join && (!join.left.table || !join.right.table) && !joinLimits.payloadSpill)
       throw new Error('Joining streaming Arrow sources requires payload spill storage');
-    if (keys.length && !source.table && !orderLimits.payloadSpill)
+    /** A spill-backed join can hand its result to the same store without buffering payloads. */
+    const orderPayloadSpill =
+      orderLimits.payloadSpill ?? (join ? joinLimits.payloadSpill : undefined);
+    if (keys.length && !source.table && !orderPayloadSpill)
       throw new Error('Ordering a streaming Arrow source requires payload spill storage');
     /** Validate source references and skip unused Arrow payloads before upload. */
     const resolveSource = (reference: GPUSQLColumnReference) => {
@@ -289,12 +292,10 @@ export function makeArrowGPUSQLSpillContext(
       /** Bounded GPU output consumed by paging or the external sort. */
       const projected = projectBatches(signal);
       if (keys.length) {
-        /** Optional Arrow page store for sorting without retaining the projected relation. */
-        const payloadSpill = orderLimits.payloadSpill;
-        if (payloadSpill) {
+        if (orderPayloadSpill) {
           for await (const batch of sortArrowBatchesWithGPU(device, projected, {
             ...orderLimits,
-            payloadSpill,
+            payloadSpill: orderPayloadSpill,
             keys,
             offset,
             limit: statement.limit,

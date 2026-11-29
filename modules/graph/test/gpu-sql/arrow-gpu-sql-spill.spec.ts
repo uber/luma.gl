@@ -212,14 +212,24 @@ test('projects literals without uploading unused columns and preserves the sourc
   expect(flags).toEqual([1, 1, 1]);
 });
 
-test('streams both sides of an OPFS-backed LEFT JOIN into a bounded multipass sort', async () => {
+test.each([
+  true,
+  false
+])('streams an OPFS-backed LEFT JOIN into a bounded multipass sort (stream left: %s)', async streamLeft => {
   const device = await getWebGPUTestDevice();
   if (!device || !navigator.storage?.getDirectory) return;
   const root = await navigator.storage.getDirectory();
   const directoryName = 'luma-payload-test-' + crypto.randomUUID();
   const directory = await root.getDirectoryHandle(directoryName, {create: true});
   try {
-    const payloadSpill = makeArrowGPUPayloadOPFSSpill(directory);
+    const store = makeArrowGPUPayloadOPFSSpill(directory);
+    let projectedWrites = 0;
+    const payloadSpill: ArrowGPUPayloadSpill = {
+      write(page) {
+        if (page.getChild('id') && page.getChild('score')) projectedWrites++;
+        return store.write(page);
+      }
+    };
     const orders = new arrow.Table({
       id: arrow.vectorFromArray([1, 2, 3, 4, 5], new arrow.Int32()),
       key: arrow.vectorFromArray([7, 8, null, 7, 10], new arrow.Int32())
@@ -243,11 +253,17 @@ test('streams both sides of an OPFS-backed LEFT JOIN into a bounded multipass so
     });
     const context = makeArrowGPUSQLSpillContext(
       device,
-      {orders: stream(orders), scores: stream(scores)},
+      {orders: streamLeft ? stream(orders) : orders, scores: stream(scores)},
       {
         batchRows: 1,
         join: {tileRows: 1, pairCapacity: 1, partitions: 2, pageRows: 1, payloadSpill},
-        order: {runRows: 1, outputRows: 2, spillPageRows: 1, mergeFanIn: 2, payloadSpill}
+        order: {
+          runRows: 1,
+          outputRows: 2,
+          spillPageRows: 1,
+          mergeFanIn: 2,
+          ...(streamLeft ? {payloadSpill} : {})
+        }
       }
     );
     const sql =
@@ -270,8 +286,9 @@ test('streams both sides of an OPFS-backed LEFT JOIN into a bounded multipass so
       expect(batch.numRows).toBe(2);
       break;
     }
-    expect(sourceExecutions).toBe(4);
-    expect(closed).toBe(4);
+    expect(sourceExecutions).toBe(streamLeft ? 4 : 2);
+    expect(closed).toBe(sourceExecutions);
+    expect(projectedWrites).toBeGreaterThan(6);
     const remaining = [];
     for await (const entry of directory.values()) remaining.push(entry.name);
     expect(remaining).toEqual([]);

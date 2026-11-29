@@ -470,7 +470,9 @@ before publishing outer or existence results. Partitioning does not require the
 complete inputs in memory.
 
 ORDER BY makes sorted GPU runs over projected batches, writes Arrow payload pages, and
-merges runs with at most `mergeFanIn` input pages and one output chunk at a time. When
+merges runs with at most `mergeFanIn` input pages and one output chunk at a time.
+When a join has a payload spill store, ORDER BY can reuse it unless you provide a
+separate store in `order.payloadSpill`. When
 more runs are present, it merges groups into new spill pages before the final pass.
 Stable ties follow their input order. Pair and run sizes bound GPU work. Page rows
 and merge fan-in bound resident host payloads. Byte use still depends on payload width,
