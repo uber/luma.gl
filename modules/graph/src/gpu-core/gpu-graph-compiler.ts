@@ -68,7 +68,12 @@ import {resolveGPUGraphDeclarations} from './gpu-graph-declarations';
 import {validateGPUGraph, type GPUGraphValidationReport} from './gpu-graph-validation';
 import type {GPUGraphScalar, GPUGraphVector} from './gpu-graph-value';
 import type {GPUGraph} from './gpu-graph';
+/** Identifies storage shared only by the invocation's private texture planner. @internal */
+export const invocationTextureAllocations = Symbol();
+
 export type GPUGraphBindings = {
+  /** @internal */
+  [invocationTextureAllocations]?: ReadonlyMap<string, string>;
   scalars?: Readonly<Record<string, number>>;
   vectors?: Readonly<Record<string, GPUVectorInput>>;
   textures?: Readonly<Record<string, GraphImportedTexture | TextureView>>;
@@ -270,6 +275,7 @@ export class GPUGraphCompiler<Parameters = void> {
       vectors.set(vector.id, resolved);
     }
     const textures = new Map<string, GraphTextureHandle>();
+    const allocations = new Map<string, GraphTextureHandle>();
     const textureViews = new Map<string, TextureView>();
     for (const texture of program.textures) {
       // Reusable declarations must have execution-resolved dimensions before low-level lowering.
@@ -295,9 +301,14 @@ export class GPUGraphCompiler<Parameters = void> {
           samples: binding.samples
         };
       }
-      const handle = texture.external
-        ? graph.importTexture(descriptor, binding)
-        : graph.createTransientTexture(descriptor);
+      const allocation = bindings[invocationTextureAllocations]?.get(texture.id);
+      const existing = allocation === undefined ? undefined : allocations.get(allocation);
+      const handle =
+        existing ??
+        (texture.external
+          ? graph.importTexture(descriptor, binding)
+          : graph.createTransientTexture(descriptor));
+      if (allocation !== undefined) allocations.set(allocation, handle);
       textures.set(texture.id, handle);
     }
     const state: LoweringState = {

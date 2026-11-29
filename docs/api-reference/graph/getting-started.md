@@ -113,3 +113,7 @@ with asynchronous CPU stages.
 - [GPUOperation contracts](./gpu-operation.md): define a logical operation and supply its lowering.
 - [Command-graph concepts](/docs/api-reference/experimental/gpu-core/concepts): passes, hazards, transient resources, and scheduling beneath the operation API.
 - [Evaluator operations](./operations.md): the separate lazy evaluator API, including operations outside the shared expression subset.
+
+To see why operations need intermediate values, try the [interactive visibility pipeline](/docs/api-reference/experimental/gpu-core/tutorial).
+Toggle a row and trace it from input to draw. The [compiler diagram](/docs/api-reference/experimental/gpu-core/concepts)
+then shows when two named temporaries can occupy the same physical buffer.

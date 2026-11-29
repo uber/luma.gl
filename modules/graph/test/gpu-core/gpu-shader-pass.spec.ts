@@ -52,7 +52,9 @@ for (const simple of [false, true]) {
     graph.addInput('gain', gpuGraph.scalar('float32'));
     for (const [input, output] of [
       ['effect-parameters', 'effect-parameters-1'],
-      ['effect-parameters-1', 'result']
+      ['effect-parameters-1', 'scratch-two'],
+      ['scratch-two', 'scratch-three'],
+      ['scratch-three', 'result']
     ]) {
       graph.add(
         new GPUFullscreenDrawOperation({
@@ -71,14 +73,17 @@ for (const simple of [false, true]) {
     }
     const compiled = graph.compile<{result: Texture}>(device);
     const image = makeImage(device);
+    const allocate = vi.spyOn(device, 'createTexture');
     try {
-      const {result} = await compiled.run({inputs: {'effect-parameters': image, gain: 0.5}});
+      const {result} = await compiled.run({inputs: {'effect-parameters': image, gain: 1}});
       try {
-        expect(await readPixel(result)).toEqual([10, 20, 30, 255]);
+        expect(await readPixel(result)).toEqual([40, 80, 120, 255]);
+        expect(allocate.mock.calls.some(([props]) => props.id === 'scratch-three')).toBe(false);
       } finally {
         result.destroy();
       }
     } finally {
+      allocate.mockRestore();
       compiled.destroy();
       image.destroy();
     }

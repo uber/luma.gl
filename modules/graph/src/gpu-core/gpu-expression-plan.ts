@@ -69,6 +69,7 @@ export type GPUExpressionVectorShape = {
 /** Snapshot of declarations and checked expressions; contains no bound resources. @internal */
 export class GPUExpressionProgram {
   private readonly contracts = new Map<GPUGraphOperation, GPUOperationContract>();
+  private readonly textureLifetimes = new Map<string, {first: number; last: number}>();
   private readonly resultNames: ReadonlySet<string>;
   readonly expressions: readonly GPUExpressionPlan[];
   /** CPU callbacks and requested readbacks require asynchronous execution on every invocation. */
@@ -248,6 +249,30 @@ export class GPUExpressionProgram {
           ? [...this.resultNames].filter(name => !consumed.has(name))
           : expressions.map(operation => operation.output)))
     ];
+    // Only these built-ins fully initialize their output and expose every texture access.
+    if (
+      this.textures.length &&
+      operations.every(
+        operation =>
+          operation instanceof GPUCopyOperation || operation instanceof GPUFullscreenDrawOperation
+      )
+    ) {
+      const privateNames = new Set(
+        this.textures
+          .filter(texture => texture.role === 'value' && !this.outputs.includes(texture.id))
+          .map(texture => texture.id)
+      );
+      operations.forEach((operation, index) => {
+        for (const use of this.contracts.get(operation)!.values) {
+          const name = getGPUOperationValueName(use.value);
+          if (!privateNames.has(name)) continue;
+          const lifetime = this.textureLifetimes.get(name);
+          if (lifetime) lifetime.last = index;
+          else if (use.access === 'write')
+            this.textureLifetimes.set(name, {first: index, last: index});
+        }
+      });
+    }
     for (const name of this.outputs) {
       if (!declarations.has(name)) throw new Error(`Undeclared output ${name}`);
       if (
@@ -331,7 +356,8 @@ export class GPUExpressionProgram {
       this.textures,
       [...this.contracts.values()],
       bindings,
-      options.outputTargets ?? {}
+      options.outputTargets ?? {},
+      this.textureLifetimes
     );
     const values = new Map<string, GPUVector | number>();
     const owned = new Set<GPUVector>();

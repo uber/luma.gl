@@ -37,6 +37,49 @@ async function readPixel(texture: Texture, mipLevel = 0, z = 0) {
   }
 }
 for (const simple of [false, true]) {
+  for (const keepFirst of [false, true]) {
+    test(`private texture reuse respects selected outputs (simple=${simple}, keepFirst=${keepFirst})`, async ({
+      skip
+    }) => {
+      const device = await getWebGPUTestDevice();
+      if (!device) return skip();
+      const graph = simple ? new GPUSimpleGraph() : new GPUGraph();
+      graph.addInput('source', gpuGraph.texture({format: 'rgba8unorm'}));
+      let inputName = 'source';
+      for (const output of ['first', 'second', 'third', 'result']) {
+        graph.add(new GPUCopyOperation({input: inputName, output}));
+        inputName = output;
+      }
+      const compiled = graph.compile<Record<string, Texture>>(device, {
+        outputs: keepFirst ? ['first', 'result'] : ['result']
+      });
+      const source = makeTexture(device, 2, 91);
+      const target = makeTexture(device, 2);
+      const create = vi.spyOn(device, 'createTexture');
+      try {
+        const outputs = await compiled.run({inputs: {source}, outputTargets: {result: target}});
+        try {
+          const ids = create.mock.calls
+            .map(([props]) => props.id)
+            .filter(id => ['first', 'second', 'third'].includes(id ?? ''));
+          expect(ids).toEqual(keepFirst ? ['first', 'second', 'third'] : ['first', 'second']);
+          expect(outputs['result']).toBe(target);
+          expect(await readPixel(target)).toEqual([91, 91, 91, 91]);
+          if (keepFirst) {
+            expect(outputs['first']).toBeInstanceOf(Texture);
+            expect(await readPixel(outputs['first'])).toEqual([91, 91, 91, 91]);
+          }
+        } finally {
+          if (keepFirst) outputs['first'].destroy();
+        }
+      } finally {
+        create.mockRestore();
+        compiled.destroy();
+        source.destroy();
+        target.destroy();
+      }
+    });
+  }
   test(`texture copies and numeric operations preserve independent outputs on repeated runs (${simple})`, async ({
     skip
   }) => {

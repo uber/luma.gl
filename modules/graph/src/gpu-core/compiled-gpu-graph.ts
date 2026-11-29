@@ -12,7 +12,7 @@ import {
 } from './gpu-texture-plan';
 import {GPUGraph} from './gpu-graph';
 import type {CompiledGPUCommandGraph} from './gpu-command-graph';
-import {GPUGraphCompiler} from './gpu-graph-compiler';
+import {GPUGraphCompiler, invocationTextureAllocations} from './gpu-graph-compiler';
 import type {GPUOperationLowering} from './gpu-graph-lowering';
 import {
   GPUGraphState,
@@ -238,7 +238,12 @@ export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = GPUGraphOutputs>
         textures[texture.id] = binding;
       }
       resolved.add(this.program.operations);
-      const compilation = this.compiler.compile(resolved, {vectors, scalars, textures});
+      const compilation = this.compiler.compile(resolved, {
+        vectors,
+        scalars,
+        textures,
+        [invocationTextureAllocations]: invocation.textures!.allocationNames
+      });
       for (const scalar of this.program.scalars) {
         const target = invocation.values.get(scalar.id);
         if (!(target instanceof GPUVector)) continue;

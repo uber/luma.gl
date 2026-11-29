@@ -83,12 +83,12 @@ const flags = graph.importGPUData('visibility-flags', flagsData);
 const visibleIds = graph.importGPUData('visible-ids', visibleIdsData);
 const commandViews = drawCommands.importToGraph(graph);
 
-addGPUCommandNodes(graph, new GPUCompaction({
+graph.add(new GPUCompaction({
   input: sourceIds,
   flags,
   output: visibleIds,
   count: commandViews.instanceCounts
-}).getCommandNodes(graph));
+}));
 
 const compiled = graph.compile();
 compiled.encode(encoder, {parameters: undefined});
@@ -135,10 +135,10 @@ export function GPUCorePipelineTutorial({
       <header className="gpu-core-tutorial__header">
         <div>
           <span className="gpu-core-tutorial__eyebrow">Interactive dataflow</span>
-          <h3>From a sparse decision to one indirect draw</h3>
+          <h3>Draw only the rows you keep</h3>
           <p>
-            Select source rows, then follow the GPU-resident values through mask, exclusive scan,
-            stable scatter, and the final indirect command.
+            Click source row #2 (value 5). Watch the packed output and instanceCount change.
+            The numbered tabs explain how the GPU gets from the source rows to that draw.
           </p>
         </div>
         <button
@@ -188,7 +188,7 @@ export function GPUCorePipelineTutorial({
         </div>
       </div>
 
-      <div className="gpu-core-tutorial__dataflow" aria-live="polite">
+      <div className="gpu-core-tutorial__dataflow">
         <TutorialRow
           active={activeStageIdentifier === 'source'}
           label="Source value"
@@ -223,8 +223,8 @@ export function GPUCorePipelineTutorial({
 
         <TutorialRow
           active={activeStageIdentifier === 'scan'}
-          label="Exclusive scan"
-          note="selected rows before this row"
+          label="Destination offset"
+          note="Number of earlier rows kept"
         >
           {result.offsets.map((offset, sourceIndex) => (
             <TutorialCell key={sourceIndex} selected={Boolean(result.flags[sourceIndex])}>
@@ -257,6 +257,12 @@ export function GPUCorePipelineTutorial({
         </TutorialRow>
       </div>
 
+      <p aria-live="polite">
+        {result.flags[2]
+          ? `Row #2 keeps its value 5. With ${result.offsets[2]} earlier rows kept, it goes into output slot ${result.offsets[2]} (counting from zero).`
+          : 'Row #2 is discarded. It occupies no output slot.'}
+        {' '}The draw uses {result.instanceCount} {result.instanceCount === 1 ? 'instance' : 'instances'}.
+      </p>
       <div
         className={`gpu-core-tutorial__indirect${activeStageIdentifier === 'draw' ? ' gpu-core-tutorial__indirect--active' : ''}`}
       >

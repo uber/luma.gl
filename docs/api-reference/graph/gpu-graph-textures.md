@@ -156,9 +156,13 @@ submission, and failure cleanup, returning selected outputs only on success.
   preparation remains asynchronous and is not exposed through that path.
 - SimpleGraph texture programs reject WebGL at compilation. Existing numeric/evaluator WebGL
   execution remains unchanged.
-- Persistent texture state, effect adapters, scoped composition, automatic cross-effect sharing,
-  texture allocation reuse, and common-producer discovery are subsequent work. This foundation
-  allocates independent per-invocation texture storage.
+- In a chain of copies or fullscreen passes, both executors can reuse a private texture after its
+  last reader. For example, in `source → a → b → c → result`, the pass writing `c` can reuse
+  the storage for `a` if their resolved descriptors and usage flags permit it. Selecting `a`
+  as a result keeps its storage separate. Each prepared execution owns its own temporaries.
+- Input textures and caller-supplied targets are borrowed. Other operation types use separate
+  allocations in this reusable path. Each pass still executes, including repeated effects.
+  See [composing effects](/docs/api-guide/shaders/declarative-effects) for the engine adapter.
 
 The existing low-level `graph.texture()` and `GPUGraphCompiler` APIs remain available for concrete
 resource descriptors. Their resource and view rules are described in

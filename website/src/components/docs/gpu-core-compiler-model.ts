@@ -44,9 +44,9 @@ export const GPU_CORE_COMPILER_STAGES: readonly GPUCoreCompilerStage[] = [
   },
   {
     id: 'hazards',
-    label: 'Derived hazards',
+    label: 'Why order matters',
     explanation:
-      'Declared reads and writes imply ordering edges. A writer must finish before a later reader or writer touches the same resource range.'
+      'Read each arrow from left to right. For example, scatter needs the offsets written by the scan before it can place each visible row.'
   },
   {
     id: 'schedule',
@@ -62,9 +62,9 @@ export const GPU_CORE_COMPILER_STAGES: readonly GPUCoreCompilerStage[] = [
   },
   {
     id: 'allocations',
-    label: 'Aliasing plan',
+    label: 'Shared storage',
     explanation:
-      'Compatible transients with non-overlapping lifetimes may share physical storage. Logical identities remain distinct.'
+      'Each letter is a physical buffer. Find the two bars marked C and compare the steps they cover.'
   },
   {
     id: 'encoded',
