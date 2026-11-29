@@ -71,7 +71,7 @@ it.each([
         format,
         width: historySize,
         height: historySize,
-        usage: Texture.SAMPLE | Texture.RENDER | Texture.COPY_SRC
+        usage: Texture.SAMPLE | Texture.RENDER | Texture.COPY_SRC | Texture.COPY_DST
       })
     );
     return {texture, roles: importTemporalGraphHistory(graph, id, texture)};
@@ -90,8 +90,9 @@ it.each([
       device.createTexture({
         width: size,
         height: size,
-        format: 'rgba8unorm',
-        data: new Uint8Array(size * size * 4)
+        format: 'rg16float',
+        usage: Texture.SAMPLE | Texture.COPY_DST,
+        data: new Uint16Array(size * size * 2)
       })
     );
     const depth = graph.createTextureView(
@@ -143,7 +144,7 @@ it.each([
     const {color, ...bindings} = {
       color: importView('scene-color', source, 'rgba8unorm'),
       depthTexture: depth,
-      velocityTexture: importView('scene-motion', velocity, 'rgba8unorm')
+      velocityTexture: importView('scene-motion', velocity, 'rg16float')
     } satisfies SceneEffectAttachments<ReturnType<typeof importView>>;
     const pointLights = importStorage('pointLights', new Float32Array(8));
     const clusterLightCounts = importStorage('clusterLightCounts', new Uint32Array(1));
@@ -192,7 +193,15 @@ it.each([
     expect(trace?.resources?.filter(resource => resource.usage === 'storage-read')).toHaveLength(3);
 
     /** Seeds previous history and reads transmittance before advancing both roles together. */
-    async function drawFrame(resetHistory: boolean, previousDepth: number): Promise<number> {
+    async function drawFrame(
+      resetHistory: boolean,
+      previousDepth: number,
+      frameJitter: Pick<TemporalFrame, 'currentJitter' | 'previousJitter'> = {
+        currentJitter: [0, 0],
+        previousJitter: [0, 0]
+      },
+      shiftDepthBoundary = false
+    ): Promise<number> {
       const previousRadiance = device.createFramebuffer({
         width: historySize,
         height: historySize,
@@ -211,14 +220,26 @@ it.each([
       });
       try {
         encoder.beginRenderPass({framebuffer: previousRadiance, clearColor: [0, 0, 0, 0]}).end();
-        encoder
-          .beginRenderPass({
-            framebuffer: previousLinearDepth,
-            clearColor: [previousDepth, 0, 0, 1]
-          })
-          .end();
+        if (shiftDepthBoundary) {
+          const depthPixels = Float16Array.from(
+            {length: historySize * historySize * 2},
+            (_, channel) =>
+              channel % 2 === 0 &&
+              Math.floor(channel / 2) % historySize >= Math.floor(historySize / 2)
+                ? previousDepth
+                : 0
+          );
+          depthHistory.texture.previousTexture.writeData(depthPixels);
+        } else {
+          encoder
+            .beginRenderPass({
+              framebuffer: previousLinearDepth,
+              clearColor: [previousDepth, 0, 0, 1]
+            })
+            .end();
+        }
         compiled.encode(encoder, {
-          parameters: {currentJitter: [0, 0], previousJitter: [0, 0], resetHistory},
+          parameters: {...frameJitter, resetHistory},
           textures: {...radiance.roles.getBindings(), ...depthHistory.roles.getBindings()}
         });
         encoder.copyTextureToBuffer({
@@ -248,6 +269,32 @@ it.each([
     expect(withoutHistory).toBeGreaterThan(0);
     expect(await drawFrame(false, 0.35)).toBeLessThan(withoutHistory);
     expect(await drawFrame(false, 0.05)).toBe(withoutHistory);
+    // An invalid velocity forces camera reprojection. With identity camera
+    // transforms, one texel of jitter should select the neighboring depth.
+    velocity.writeData(new Float16Array(size * size * 2).fill(2));
+    expect(await drawFrame(false, 0.35, undefined, true)).toBeLessThan(withoutHistory);
+    expect(
+      await drawFrame(
+        false,
+        0.35,
+        {
+          currentJitter: [1 / historySize, 0],
+          previousJitter: [0, 0]
+        },
+        true
+      )
+    ).toBe(withoutHistory);
+    expect(
+      await drawFrame(
+        false,
+        0.35,
+        {
+          currentJitter: [0, 0],
+          previousJitter: [-1 / historySize, 0]
+        },
+        true
+      )
+    ).toBe(withoutHistory);
   } finally {
     for (const resource of resources.reverse()) resource.destroy();
   }

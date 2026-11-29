@@ -50,7 +50,9 @@ type ClusteredVolumetricTraceUniforms = {
 
 type ClusteredVolumetricTemporalUniforms = TemporalFrameJitter & {
   inverseProjectionMatrix: Readonly<NumberArray16>;
+  /** Inverse of the current unjittered view-projection matrix. */
   inverseViewProjectionMatrix: Readonly<NumberArray16>;
+  /** Previous unjittered view-projection matrix. */
   previousViewProjectionMatrix: Readonly<NumberArray16>;
   historyWeight: number;
   depthThreshold: number;
@@ -546,13 +548,15 @@ fn clusteredVolumetricTemporal_sampleColor(
   if (clusteredVolumetricTemporal.historyWeight <= 0.0) { return current; }
   let currentDepth = textureSampleLevel(depthTexture, depthTextureSampler, texCoord, 0);
   let velocity = textureSampleLevel(velocityTexture, velocityTextureSampler, texCoord, 0).xy;
-  let cameraReprojection = clusteredVolumetricTemporal_cameraPreviousCoord(texCoord, currentDepth);
+  let currentUnjitteredCoord = texCoord - clusteredVolumetricTemporal.currentJitter;
+  let cameraReprojection = clusteredVolumetricTemporal_cameraPreviousCoord(
+    currentUnjitteredCoord, currentDepth
+  );
   let velocityIsFinite = all(velocity == velocity) && all(abs(velocity) <= vec2f(1.0));
   let useObjectVelocity = currentDepth < 0.99999 && velocityIsFinite;
-  let previousMotionCoord = temporal_reprojectMotion(
-    texCoord - clusteredVolumetricTemporal.currentJitter, velocity
-  ) + clusteredVolumetricTemporal.previousJitter;
-  let previousCoord = select(cameraReprojection.xy, previousMotionCoord, useObjectVelocity);
+  let previousMotionCoord = temporal_reprojectMotion(currentUnjitteredCoord, velocity);
+  let previousUnjitteredCoord = select(cameraReprojection.xy, previousMotionCoord, useObjectVelocity);
+  let previousCoord = previousUnjitteredCoord + clusteredVolumetricTemporal.previousJitter;
   let validCoordinate = all(previousCoord >= vec2f(0.0)) &&
     all(previousCoord <= vec2f(1.0)) &&
     (useObjectVelocity || cameraReprojection.z > 0.5);

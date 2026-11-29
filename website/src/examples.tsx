@@ -53,7 +53,7 @@ const loadHTMLUIPrismApp = () => import('../../examples/experimental/html-ui-pri
 const loadGPUFrustumCullingApp = () => import('../../examples/experimental/gpu-frustum-culling/app');
 const loadGPUParquetConstellationApp = () =>
   import('../../examples/experimental/gpu-parquet-constellation/app');
-const loadSceneEffectsApp = () => import('../../examples/experimental/gpu-scene-graph/scene-effects-app');
+const loadSceneEffectsApp = () => import('../../examples/experimental/scene-effect-attachments/app');
 const loadGPUSceneGraphApp = () => import('../../examples/experimental/gpu-scene-graph/app');
 const loadGPUTraceSceneApp = () => import('../../examples/experimental/gpu-trace-scene/app');
 const loadGPUTraceViewerApp = () => import('../../examples/experimental/gpu-trace-viewer/app');
@@ -2231,8 +2231,9 @@ export const GPUSceneGraphExample: React.FC = props => (
 
 export const SceneEffectsExample: React.FC<WebsiteExampleProps> = props => (
   <LumaExample
-    id="gpu-scene-graph"
+    id="scene-effect-attachments"
     title="Scene attachments and effects"
+    stackBlitz={false}
     directory="experimental"
     devices={['webgpu', 'webgl2']}
     loadTemplate={loadSceneEffectsApp}

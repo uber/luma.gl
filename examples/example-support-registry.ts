@@ -65,6 +65,7 @@ import timeSeriesSupport from './experimental/gpu-timeseries/mobile-support';
 import support24 from './experimental/gpu-graph-explorer/mobile-support';
 import support25 from './experimental/gpu-trace-scene/mobile-support';
 import support26 from './experimental/gpu-scene-graph/mobile-support';
+import sceneEffectAttachmentsSupport from './experimental/scene-effect-attachments/mobile-support';
 import support27 from './showcase/vector-field-lab/mobile-support';
 import support28 from './showcase/quantum-state-studio/mobile-support';
 import support29 from './experimental/gpu-sort/mobile-support';
@@ -172,6 +173,7 @@ export const EXAMPLE_SUPPORT_REGISTRY: Readonly<Record<string, ExampleSupportDef
   'experimental/gpu-timeseries': timeSeriesSupport,
   'experimental/gpu-trace-scene': support25,
   'experimental/gpu-scene-graph': support26,
+  'experimental/scene-effect-attachments': sceneEffectAttachmentsSupport,
   'showcase/vector-field-lab': support27,
   'showcase/quantum-state-studio': support28,
   'experimental/gpu-sort': support29,
