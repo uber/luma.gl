@@ -12,7 +12,7 @@ import {
 import type {ShaderModuleUniformValue, UniformTypes, UniformValue} from '../utils/uniform-types';
 import type {ResolvedShaderInjection} from '../shader-assembly/shader-injections';
 
-import type {ShaderBinding as Binding} from '../../types';
+import type {ShaderBinding as Binding, TextureBindingLayout} from '../../types';
 
 export type UniformInfo = {
   format?: UniformFormat;
@@ -23,6 +23,8 @@ export type ShaderModuleBindingLayout = {
   group: number;
   /** Which shader stages can access this binding. Uses GPUShaderStage bit flags. */
   visibility?: number;
+  /** Overrides the inferred WebGPU texture sample type for this binding. */
+  sampleType?: TextureBindingLayout['sampleType'];
 };
 
 // Helper types
