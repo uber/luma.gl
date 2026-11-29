@@ -34,7 +34,7 @@ graph.add([
 
 
 
-const compiled = graph.compile(device, {outputs: ['lengths']});
+const compiled = graph.compile(device, {outputs: {lengths: gpuGraph.vector('float32')}});
 
 const results = await compiled.run({
 
@@ -54,6 +54,28 @@ There are no declarations for `scaled` or `lengths`. Expressions infer their num
 `gpuGraph.scalar(format)` describes a numeric scalar supplied as a JavaScript number. `gpuGraph.vector(format, constraints?)` describes packed rows supplied as a `GPUVector`. `gpuGraph.texture({format, ...})` describes a texture supplied as a `Texture` or `TextureView`; see [texture values and execution bindings](https://luma.gl/next/docs/api-reference/graph/gpu-graph-textures.md). These descriptor factories are pure. You can reuse a descriptor for several named inputs. Calling `graph.addInput(name, descriptor)` associates it with a name on one graph. The similarly named instance methods such as `graph.vector(name, format, ...)` belong to [explicit compiler authoring](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-graph.md#explicit-compiler-declarations). A vector's length and exact chunk boundaries normally come from execution bindings, so the same compiled graph can run on differently sized batches. Optional `{length, chunkLengths}` constraints are checked rather than used to repack inputs.
 
 ## Select results and optionally supply storage[​](#select-results-and-optionally-supply-storage "Direct link to Select results and optionally supply storage")
+
+Both `GPUGraph` and the reusable `GPUSimpleGraph` accept a map of result names to expected descriptors. Compilation checks each name, kind and format against the resolved declarations. Supply just the kind and format. The operation and execution bindings determine the shape.
+
+In the example above, TypeScript infers `results.lengths` as `GPUVector<'float32'>`. To return CPU rows from asynchronous execution, request their location by name:
+
+```
+const compiled = graph.compile(device, {
+
+  outputs: {lengths: gpuGraph.vector('float32')},
+
+  outputLocations: {lengths: 'cpu'}
+
+});
+
+const {lengths} = await compiled.run({inputs: {positions: positionsVector, scale: 2}});
+
+// lengths is a CPUVector<'float32'> whose arrays can outlive the compiled graph.
+
+compiled.destroy();
+```
+
+A selected scalar uses a one-row vector. A texture result is a `Texture | TextureView`, since an execution can supply a borrowed view as its output target. Texture outputs require GPU residency. Name arrays and explicit result type arguments remain available.
 
 `compile(device, {outputs: [...]})` selects which named results escape an invocation. Unselected intermediates are owned and released by execution. When operation-defined results are present and `outputs` is omitted, terminal results (those not read by another operation) are selected. Pass `outputs: []` for a state-only invocation.
 
