@@ -37,7 +37,7 @@ fn localContrast_filterColor_ext(color: vec4f, texSize: vec2f, texCoord: vec2f) 
   let blurred = readDetailBlur(texCoord);
   if (color.a <= 0.0 || abs(blurred.a - color.a) > 0.004) { return color; }
   let difference = dot(color.rgb - blurred.rgb, vec3f(0.2126, 0.7152, 0.0722));
-  let adjusted = color.rgb + difference * clamp(localContrast.strength, 0.0, 1.0);
+  let adjusted = color.rgb + vec3f(difference * clamp(localContrast.strength, 0.0, 1.0));
   return vec4f(clamp(adjusted, vec3f(0.0), vec3f(1.0)), color.a);
 }
 `,
