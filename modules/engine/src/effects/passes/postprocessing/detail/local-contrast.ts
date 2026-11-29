@@ -65,7 +65,7 @@ export const localContrastEffect = {
   name: module.name,
   optionDefaults: {...module.defaultUniforms, radius: LOCAL_CONTRAST_RADIUS},
   optionUniforms: {
-    gaussianBlur: {radius: {option: 'radius'}},
+    detailGaussianBlur: {radius: {option: 'radius'}},
     localContrast: {strength: {option: 'strength'}}
   },
   resources: DETAIL_RESOURCES,

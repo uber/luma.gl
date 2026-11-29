@@ -72,7 +72,7 @@ export const highPassEffect = {
   name: module.name,
   optionDefaults: {...module.defaultUniforms, radius: DETAIL_RADIUS},
   optionUniforms: {
-    gaussianBlur: {radius: {option: 'radius'}},
+    detailGaussianBlur: {radius: {option: 'radius'}},
     highPass: {gain: {option: 'gain'}, bias: {option: 'bias'}}
   },
   resources: DETAIL_RESOURCES,

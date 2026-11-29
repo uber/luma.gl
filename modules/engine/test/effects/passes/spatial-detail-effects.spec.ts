@@ -61,7 +61,11 @@ it.each([
       });
       try {
         renderer.resize([width, 1]);
-        const result = renderer.renderToTexture({sourceTexture});
+        const result = renderer.renderToTexture({
+          sourceTexture,
+          // A shared frame uniform for standalone Gaussian blur must leave these radii intact.
+          uniforms: {gaussianBlur: {radius: 0}}
+        });
         if (!result) throw new Error('Expected an effect output texture');
         const readback = device.createBuffer({
           byteLength: result.computeMemoryLayout().byteLength,

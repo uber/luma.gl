@@ -6,6 +6,14 @@ import type {EffectPass} from '../../../../passes/effect-renderer';
 import type {EffectResource} from '../../../../passes/fullscreen-effect-module';
 import {gaussianBlur} from '../image-blur-filters/gaussianblur';
 
+/** Private uniform namespace for the shared Gaussian kernel in detail effects. */
+const detailGaussianBlur = {
+  ...gaussianBlur,
+  name: 'detailGaussianBlur',
+  source: gaussianBlur.source.replaceAll('gaussianBlur', 'detailGaussianBlur'),
+  fs: gaussianBlur.fs.replaceAll('gaussianBlur', 'detailGaussianBlur')
+} as const;
+
 /** Named targets used by the horizontal and vertical Gaussian passes. */
 export type DetailTarget = 'horizontal' | 'blurred';
 
@@ -25,13 +33,13 @@ export const DETAIL_RESOURCES = {horizontal: DETAIL_TARGET, blurred: DETAIL_TARG
 export const DETAIL_BLUR_PASSES = [
   {
     kind: 'sample',
-    module: gaussianBlur,
+    module: detailGaussianBlur,
     uniforms: {delta: [1, 0], radius: DETAIL_RADIUS},
     output: 'horizontal'
   },
   {
     kind: 'sample',
-    module: gaussianBlur,
+    module: detailGaussianBlur,
     inputs: {sourceTexture: 'horizontal'},
     uniforms: {delta: [0, 1], radius: DETAIL_RADIUS},
     output: 'blurred'

@@ -90,7 +90,7 @@ export const sharpenEffect = {
   optionDefaults: {...unsharpMask.defaultUniforms, radius: DETAIL_RADIUS, mode: 'bounded'},
   optionUniforms: {
     sharpen: {strength: {option: 'strength'}},
-    gaussianBlur: {radius: {option: 'radius'}},
+    detailGaussianBlur: {radius: {option: 'radius'}},
     unsharpMask: {strength: {option: 'strength'}, threshold: {option: 'threshold'}}
   },
   passes: [{kind: 'sample', module, output: 'previous'}],
