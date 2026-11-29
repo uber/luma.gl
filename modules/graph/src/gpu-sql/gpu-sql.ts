@@ -204,6 +204,20 @@ export class GPUSQLContext {
     Object.freeze(this);
   }
 
+  /** Uses the normal SQL parser with an alternate execution backend. @internal */
+  static withExecution<Plan>(
+    bind: (
+      source: string,
+      parsed: ReturnType<typeof parseSQLSelectCompound>,
+      options: GPUSQLQueryOptions
+    ) => Plan
+  ): {query(source: string, options?: GPUSQLQueryOptions): Plan} {
+    return Object.freeze({
+      query: (source: string, options: GPUSQLQueryOptions = {}) =>
+        bind(source, parseSQLSelectCompound(source, SQL_PARAMETER_OPTIONS), options)
+    });
+  }
+
   /** Parses and validates one immutable SELECT plan without touching registered GPU sources. */
   query(source: string, options: GPUSQLQueryOptions = {}): GPUSQLQuery {
     const {maxJoinProjectionScratchBytes} = options;
@@ -263,7 +277,7 @@ export function planGPUSQLExpandedSelect(
   source: string,
   statement: ReturnType<typeof parseSQLSelectStatement>,
   frame: GPUDataFrame,
-  selectionColumn: string,
+  selectionColumn: string | undefined,
   resolveSource: (reference: GPUSQLColumnReference) => string,
   options: GPUSQLQueryOptions,
   hasSourceColumn: (name: string) => boolean
@@ -366,7 +380,7 @@ function buildGPUSQLPlan(
   maxJoinProjectionScratchBytes?: number,
   expanded?: {
     resolveSource: (reference: GPUSQLColumnReference) => string;
-    selectionColumn: string;
+    selectionColumn: string | undefined;
     hasSourceColumn: (name: string) => boolean;
   }
 ): GPUSQLBoundPlan {
@@ -378,7 +392,7 @@ function buildGPUSQLPlan(
     expanded?.resolveSource ??
     ((reference: GPUSQLColumnReference): string =>
       resolveGPUSQLColumn(reference, qualifier, frame.columnNames));
-  if (expanded) {
+  if (expanded?.selectionColumn) {
     // Exclude unpublished capacity before applying the user's predicate or any terminal operation.
     query = query.filter(
       new GPUExpression<boolean, string>({
@@ -1483,7 +1497,7 @@ function getGPUSQLAggregateOperation(
 }
 
 /** Detects reduction calls nested in a scalar SELECT expression. */
-function containsGPUSQLAggregate(expression: Expression): boolean {
+export function containsGPUSQLAggregate(expression: Expression): boolean {
   switch (expression.type) {
     case 'CallExpression':
       return (
