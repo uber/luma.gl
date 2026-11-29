@@ -177,3 +177,8 @@ Contracts remain optional for compatibility with existing command producers and 
 operations. Such operations do not gain automatic reusable-output planning merely by being
 accepted by the command compiler. Texture references can be described and validated, but
 reusable `GPUGraph.compile(device).run()` texture bindings are currently unsupported.
+
+Each compilation reads an operation's contract once and shares it across declaration
+resolution, validation, and lowering. A new compilation captures the contract again.
+An output descriptor that inherits dimensions from an input still resolves against the
+bindings for each invocation.

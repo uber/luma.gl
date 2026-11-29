@@ -11,10 +11,31 @@ import {
   type GPUGraphValueDescriptor
 } from './gpu-graph-value';
 import {GPUCompositeOperation, isGPUOperation, type GPUGraphOperation} from './gpu-operation';
-import {getGPUOperationValueName, validateGPUOperationContract} from './gpu-operation-contract';
+import {
+  getGPUOperationValueName,
+  validateGPUOperationContract,
+  type GPUOperationContract
+} from './gpu-operation-contract';
+
+/** Carries a parent compilation's contracts into execution stages. @internal */
+export const compiledOperationContracts = Symbol();
+
+/** Contracts belong to one compilation, including its later binding-dependent lowering. @internal */
+export class GPUOperationContracts {
+  private readonly contracts = new Map<GPUGraphOperation, GPUOperationContract | undefined>();
+
+  get(operation: GPUGraphOperation): GPUOperationContract | undefined {
+    if (!this.contracts.has(operation))
+      this.contracts.set(operation, isGPUOperation(operation) ? operation.contract : undefined);
+    return this.contracts.get(operation);
+  }
+}
 
 /** Resolve operation-owned logical results without modifying the authored graph. @internal */
-export function resolveGPUGraphDeclarations(source: GPUGraph): GPUGraph {
+export function resolveGPUGraphDeclarations(
+  source: GPUGraph,
+  contracts = new GPUOperationContracts()
+): GPUGraph {
   const program = source.clone();
   const values = new Map(
     [...program.scalars, ...program.vectors, ...program.textures].map(value => [value.id, value])
@@ -28,7 +49,7 @@ export function resolveGPUGraphDeclarations(source: GPUGraph): GPUGraph {
     }
     if (!isGPUOperation(operation)) return;
     try {
-      const contract = operation.contract;
+      const contract = contracts.get(operation);
       if (!contract) return;
       const outputs =
         typeof contract.outputs === 'function'

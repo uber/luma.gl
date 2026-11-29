@@ -42,40 +42,61 @@ export type GPUGraphValueDescriptor =
   | GPUGraphVectorDescriptor
   | GPUGraphTextureDescriptor;
 
-/** Pure logical descriptors: no allocation, device, or registration. */
+/** Kind and format alone are used to check selected results. @internal */
+export type FormatOnly<Descriptor extends GPUGraphValueDescriptor> = Pick<
+  Descriptor,
+  'type' | 'format'
+> & {readonly [Key in Exclude<keyof Descriptor, 'type' | 'format'>]?: never};
+
+function texture<Format extends TextureFormat>(
+  props: Omit<FormatOnly<GPUGraphTextureDescriptor<Format>>, 'type'>
+): FormatOnly<GPUGraphTextureDescriptor<Format>>;
+function texture<Format extends TextureFormat>(
+  props: Omit<GPUGraphTextureDescriptor<Format>, 'type'>
+): GPUGraphTextureDescriptor<Format>;
+function texture<Format extends TextureFormat>(
+  props: Omit<GPUGraphTextureDescriptor<Format>, 'type'>
+): GPUGraphTextureDescriptor<Format> {
+  return Object.freeze({
+    ...props,
+    type: 'texture',
+    ...(props.extent
+      ? {
+          extent: Object.freeze({
+            ...props.extent,
+            ...('scale' in props.extent && props.extent.scale
+              ? {scale: Object.freeze([...props.extent.scale]) as readonly [number, number]}
+              : {})
+          })
+        }
+      : {})
+  });
+}
+
+function vector<T extends GPUGraphVectorFormat>(format: T): FormatOnly<GPUGraphVectorDescriptor<T>>;
+function vector<T extends GPUGraphVectorFormat>(
+  format: T,
+  shape: Pick<GPUGraphVectorDescriptor<T>, 'length' | 'chunkLengths'> | undefined
+): GPUGraphVectorDescriptor<T>;
+function vector<T extends GPUGraphVectorFormat>(
+  format: T,
+  shape: {length?: number; chunkLengths?: readonly number[]} = {}
+): GPUGraphVectorDescriptor<T> {
+  return Object.freeze({
+    type: 'vector',
+    format,
+    ...shape,
+    ...(shape.chunkLengths ? {chunkLengths: Object.freeze([...shape.chunkLengths])} : {})
+  });
+}
+
+/** Pure logical descriptors for declarations and checked results. */
 export const gpuGraph = {
-  texture<Format extends TextureFormat>(
-    props: Omit<GPUGraphTextureDescriptor<Format>, 'type'>
-  ): GPUGraphTextureDescriptor<Format> {
-    return Object.freeze({
-      ...props,
-      type: 'texture',
-      ...(props.extent
-        ? {
-            extent: Object.freeze({
-              ...props.extent,
-              ...('scale' in props.extent && props.extent.scale
-                ? {scale: Object.freeze([...props.extent.scale]) as readonly [number, number]}
-                : {})
-            })
-          }
-        : {})
-    });
-  },
+  texture,
   scalar<T extends GPUGraphScalarFormat>(format: T): GPUGraphScalarDescriptor<T> {
     return Object.freeze({type: 'scalar', format});
   },
-  vector<T extends GPUGraphVectorFormat>(
-    format: T,
-    shape: {length?: number; chunkLengths?: readonly number[]} = {}
-  ): GPUGraphVectorDescriptor<T> {
-    return Object.freeze({
-      type: 'vector',
-      format,
-      ...shape,
-      ...(shape.chunkLengths ? {chunkLengths: Object.freeze([...shape.chunkLengths])} : {})
-    });
-  }
+  vector
 };
 
 /** Backend-independent scalar state owned by a GPUGraph. */

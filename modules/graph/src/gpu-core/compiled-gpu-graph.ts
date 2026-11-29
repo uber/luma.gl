@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {compiledOperationContracts} from './gpu-graph-declarations';
 import type {GPUGraphCompileOptions} from './gpu-result-selection';
 import {assert, type CommandEncoder, type Device} from '@luma.gl/core';
 import {CPUVector, GPUVector} from '@luma.gl/graph/gpu-data';
@@ -73,8 +74,13 @@ export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = GPUGraphOutputs>
       this.cpuExecution = new GPUCPUExecution(
         device,
         this.program,
-        (source, outputs) =>
-          new CompiledGPUGraph(device, source, {outputs}, lowerings ?? options.lowerings)
+        (source, outputs, contracts) =>
+          new CompiledGPUGraph<Record<string, GPUVector>>(
+            device,
+            source,
+            {outputs, [compiledOperationContracts]: contracts},
+            lowerings ?? options.lowerings
+          )
       );
       return;
     }
@@ -107,23 +113,28 @@ export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = GPUGraphOutputs>
   }
 
   async run(
-    supplied: GPUGraphRunBindings | GPUGraphExecutionBindings,
-    options: GPUGraphRunOptions = {}
+    supplied: GPUGraphRunBindings | GPUGraphExecutionBindings<Outputs>,
+    options: GPUGraphRunOptions<Outputs> = {}
   ): Promise<Outputs> {
     assert(!this.destroyed && !this.runningCPU);
-    const suppliedInputs = 'inputs' in supplied ? supplied.inputs : supplied;
+    const resolved = this.program.resolveBindings(supplied, options);
+    const {bindings} = resolved;
     const useCPU =
       this.program.requiresCPUExecution ||
-      Object.values(suppliedInputs ?? {}).some(value => value instanceof CPUVector);
+      Object.values(bindings).some(value => value instanceof CPUVector);
     if (!this.cpuExecution && useCPU)
       this.cpuExecution = new GPUCPUExecution(
         this.device,
         this.program,
-        (source, outputs) =>
-          new CompiledGPUGraph(this.device, source, {outputs}, this.stageLowerings)
+        (source, outputs, contracts) =>
+          new CompiledGPUGraph<Record<string, GPUVector>>(
+            this.device,
+            source,
+            {outputs, [compiledOperationContracts]: contracts},
+            this.stageLowerings
+          )
       );
     if (useCPU && this.cpuExecution) {
-      const resolved = this.program.resolveBindings(supplied, options);
       // Dynamic CPU outputs are owned by the invocation, not caller-provided targets.
       assert(
         !resolved.options.outputTargets || Object.keys(resolved.options.outputTargets).length === 0
@@ -138,7 +149,7 @@ export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = GPUGraphOutputs>
         this.runningCPU = false;
       }
     }
-    const execution = this.prepare(supplied, options);
+    const execution = this.prepareResolved(supplied, resolved);
     let encoder: CommandEncoder | undefined;
     try {
       encoder = this.device.createCommandEncoder();
@@ -156,17 +167,24 @@ export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = GPUGraphOutputs>
 
   /** Bind one invocation without encoding or submitting commands. */
   prepare(
-    supplied: GPUGraphRunBindings | GPUGraphExecutionBindings,
-    options: GPUGraphRunOptions = {}
+    supplied: GPUGraphRunBindings | GPUGraphExecutionBindings<Outputs>,
+    options: GPUGraphRunOptions<Outputs> = {}
   ): PreparedGPUGraphExecution<Outputs> {
     // A destroyed compiled program cannot encode further work.
     assert(!this.destroyed);
     if (!this.supportsCallerOwnedEncoding)
       throw new Error('CPU operations require asynchronous run(), not prepare()');
+    return this.prepareResolved(supplied, this.program.resolveBindings(supplied, options));
+  }
+
+  private prepareResolved(
+    supplied: GPUGraphRunBindings | GPUGraphExecutionBindings<Outputs>,
+    resolved: ReturnType<GPUExpressionProgram['resolveBindings']>
+  ): PreparedGPUGraphExecution<Outputs> {
     const state = (supplied as GPUGraphExecutionBindings).state;
     const releaseState = state instanceof GPUGraphState ? state.retain(this.program) : undefined;
     try {
-      return this.prepareExecution(supplied, options, releaseState);
+      return this.prepareExecution(resolved.bindings, resolved.options, releaseState);
     } catch (error) {
       releaseState?.();
       throw error;
@@ -174,13 +192,10 @@ export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = GPUGraphOutputs>
   }
 
   private prepareExecution(
-    supplied: GPUGraphRunBindings | GPUGraphExecutionBindings,
+    bindings: GPUGraphRunBindings,
     options: GPUGraphRunOptions,
     releaseState?: () => void
   ): PreparedGPUGraphExecution<Outputs> {
-    const resolvedBindings = this.program.resolveBindings(supplied, options);
-    const bindings = resolvedBindings.bindings;
-    options = resolvedBindings.options;
     const invocation = this.program.prepare(this.device, bindings, options, true);
     let executable: CompiledGPUCommandGraph | undefined;
     try {
@@ -242,7 +257,8 @@ export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = GPUGraphOutputs>
         vectors,
         scalars,
         textures,
-        [invocationTextureAllocations]: invocation.textures!.allocationNames
+        [invocationTextureAllocations]: invocation.textures!.allocationNames,
+        [compiledOperationContracts]: this.program.operationContracts
       });
       for (const scalar of this.program.scalars) {
         const target = invocation.values.get(scalar.id);

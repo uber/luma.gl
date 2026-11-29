@@ -32,6 +32,11 @@ See [Graph inputs, results, and state](./gpu-graph-values.md); state execution r
 The expression reference documents the shared interface with `GPUGraph`, supported syntax,
 and caller-owned output results. The evaluator-based APIs below remain available unchanged.
 
+With reusable declarations, each `compile(device, options)` creates an independent program.
+For example, compile once with `outputs: ['color']` for rendering, then compile the same
+builder with `outputs: ['color', 'mask']` for inspection. A failed selection can be
+corrected and retried on that builder. Destroy each compiled program after use.
+
 ## Evaluator-backed graph values
 
 Evaluator recipes can use graph values instead of directly constructing evaluators:

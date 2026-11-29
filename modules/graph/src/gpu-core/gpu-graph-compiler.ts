@@ -64,8 +64,12 @@ import {
   type GPUOperationLoweringDecision,
   type GPUGraphBackendCapabilities
 } from './gpu-graph-lowering';
-import {resolveGPUGraphDeclarations} from './gpu-graph-declarations';
-import {validateGPUGraph, type GPUGraphValidationReport} from './gpu-graph-validation';
+import {
+  compiledOperationContracts,
+  GPUOperationContracts,
+  resolveGPUGraphDeclarations
+} from './gpu-graph-declarations';
+import {validateResolvedGraph, type GPUGraphValidationReport} from './gpu-graph-validation';
 import type {GPUGraphScalar, GPUGraphVector} from './gpu-graph-value';
 import type {GPUGraph} from './gpu-graph';
 /** Identifies storage shared only by the invocation's private texture planner. @internal */
@@ -74,6 +78,8 @@ export const invocationTextureAllocations = Symbol();
 export type GPUGraphBindings = {
   /** @internal */
   [invocationTextureAllocations]?: ReadonlyMap<string, string>;
+  /** @internal */
+  [compiledOperationContracts]?: GPUOperationContracts;
   scalars?: Readonly<Record<string, number>>;
   vectors?: Readonly<Record<string, GPUVectorInput>>;
   textures?: Readonly<Record<string, GraphImportedTexture | TextureView>>;
@@ -98,6 +104,7 @@ export type GPUGraphCompilation<Parameters = void> = {
   lowering: GPUGraphLoweringReport;
 };
 type LoweringState = {
+  contracts: GPUOperationContracts;
   path: string[];
   nodes: GPUGraphLoweredNode[];
   decisions: GPUOperationLoweringDecision[];
@@ -154,7 +161,8 @@ export class GPUGraphCompiler<Parameters = void> {
         chunkLengths: data.map(chunk => chunk.length)
       });
     }
-    program = resolveGPUGraphDeclarations(program);
+    const contracts = bindings[compiledOperationContracts] ?? new GPUOperationContracts();
+    program = resolveGPUGraphDeclarations(program, contracts);
     const transferUsages = new Map<string, number>();
     const addTransferUsage = (name: string, usage: number): void => {
       transferUsages.set(name, (transferUsages.get(name) ?? 0) | usage);
@@ -170,7 +178,7 @@ export class GPUGraphCompiler<Parameters = void> {
       }
     };
     program.operations.forEach(collectTransferUsages);
-    const validation = validateGPUGraph(program, bindings);
+    const validation = validateResolvedGraph(program, bindings, contracts);
     if (!validation.valid)
       throw new Error(
         `GPUGraph "${program.id}" validation failed: ${validation.issues
@@ -312,6 +320,7 @@ export class GPUGraphCompiler<Parameters = void> {
       textures.set(texture.id, handle);
     }
     const state: LoweringState = {
+      contracts,
       path: [],
       nodes: [],
       decisions: [],
@@ -579,7 +588,7 @@ export class GPUGraphCompiler<Parameters = void> {
     const previousRetainedBuffers = state.retainedBuffers;
     const retainedBuffers = [...previousRetainedBuffers];
     if (isGPUOperation(operation)) {
-      for (const use of operation.contract?.values ?? []) {
+      for (const use of state.contracts.get(operation)?.values ?? []) {
         const name = typeof use.value === 'string' ? use.value : use.value.id;
         if (state.transientResultNames.has(name))
           for (const chunk of state.vectors.get(name)!.data) retainedBuffers.push(chunk.buffer);
@@ -598,7 +607,7 @@ export class GPUGraphCompiler<Parameters = void> {
         return;
       }
       if (isGPUOperation(operation)) {
-        for (const feature of operation.contract?.requiredFeatures ?? [])
+        for (const feature of state.contracts.get(operation)?.requiredFeatures ?? [])
           if (!this.device.features.has(feature)) throw new Error(`${id} requires ${feature}`);
         const lowerer = this.lowerings.find(lowering => lowering.type === operation.type)?.lower;
         if (lowerer) {

@@ -9,14 +9,19 @@ import {gpuGraph} from './gpu-graph-value';
 import {GPUCPUOperation, type GPUCPUVector, type GPUCPUArray} from './gpu-cpu-operation';
 import {GPUExpressionProgram, type GPUGraphRunBindings} from './gpu-expression-plan';
 import {GPUUploadOperation} from './gpu-transfer-operation';
+import type {GPUOperationContracts} from './gpu-graph-declarations';
 import type {GPUGraphExecutionBindings} from './gpu-expression-plan';
 
 /** Backend-specific GPU stage; CPU scheduling is shared by both graph executors. */
 export type GPUCPUStage = {
-  run(bindings: GPUGraphExecutionBindings): Promise<Record<string, GPUVector>>;
+  run(bindings: Pick<GPUGraphExecutionBindings, 'inputs'>): Promise<Record<string, GPUVector>>;
   destroy(): void;
 };
-export type GPUCPUStageCompiler = (source: GPUGraph, outputs?: readonly string[]) => GPUCPUStage;
+export type GPUCPUStageCompiler = (
+  source: GPUGraph,
+  outputs?: readonly string[],
+  contracts?: GPUOperationContracts
+) => GPUCPUStage;
 
 /** Submission boundaries around CPU callbacks; each GPU stage resolves its shapes independently. */
 export class GPUCPUExecution {
@@ -60,11 +65,12 @@ export class GPUCPUExecution {
           this.stages.push(operation);
           continue;
         }
-        assert('contract' in operation && operation.contract);
-        const inputs = operation.contract.values
+        const contract = program.operationContracts.get(operation);
+        assert(contract);
+        const inputs = contract.values
           .filter(use => use.access !== 'write')
           .map(use => (typeof use.value === 'string' ? use.value : use.value.id));
-        const outputs = operation.contract.values
+        const outputs = contract.values
           .filter(use => use.access !== 'read')
           .map(use => (typeof use.value === 'string' ? use.value : use.value.id));
         const graph = new GPUGraph();
@@ -83,7 +89,7 @@ export class GPUCPUExecution {
         }
         graph.add(operation);
         this.stages.push({
-          graph: compileStage(graph, outputs),
+          graph: compileStage(graph, outputs, program.operationContracts),
           inputs
         });
       }

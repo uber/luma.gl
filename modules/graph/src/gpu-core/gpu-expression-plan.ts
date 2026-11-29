@@ -14,17 +14,21 @@ import {validateTextureCopy} from './gpu-texture-copy';
 import {
   GPUTextureInvocation,
   type GPUGraphTextureBinding,
-  type GPUGraphOutput,
   type GPUGraphOutputs
 } from './gpu-texture-plan';
 import type {GPUGraphTexture} from './gpu-graph-value';
-import {resolveGPUGraphDeclarations} from './gpu-graph-declarations';
+import {
+  compiledOperationContracts,
+  GPUOperationContracts,
+  resolveGPUGraphDeclarations
+} from './gpu-graph-declarations';
 import {GPUGraphVector, type GPUGraphScalar, type GPUGraphVectorFormat} from './gpu-graph-value';
 import {GPUCompositeOperation, isGPUOperation, type GPUGraphOperation} from './gpu-operation';
 import {GPULoopOperation} from './gpu-control-flow-operation';
 import {
   GPUExpressionOperation,
   parseGPUExpression,
+  parsedExpression,
   getGPUExpressionReferences,
   type GPUExpression,
   type GPUExpressionRowFormat,
@@ -43,12 +47,23 @@ import {selectGraphOutputs, type GPUGraphCompileOptions} from './gpu-result-sele
 export type GPUGraphRunBindings = Readonly<
   Record<string, GPUVector | CPUVector | number | GPUGraphTextureBinding>
 >;
-export type GPUGraphExecutionBindings = {
-  inputs?: GPUGraphRunBindings;
-  state?: GPUGraphStateBindings | GPUGraphState;
-  outputTargets?: Readonly<Record<string, GPUGraphOutput>>;
+export type GPUGraphExecutionBindings<Outputs extends GPUGraphOutputs = GPUGraphOutputs> =
+  GPUGraphRunOptions<Outputs> & {
+    inputs?: GPUGraphRunBindings;
+    state?: GPUGraphStateBindings | GPUGraphState;
+  };
+type CPUResultNames<Outputs> = {
+  [Name in keyof Outputs]: Outputs[Name] extends CPUVector ? Name : never;
+}[keyof Outputs];
+
+/** Caller-owned GPU storage for selected results. CPU execution allocates its own results. */
+export type GPUGraphRunOptions<Outputs extends GPUGraphOutputs = GPUGraphOutputs> = {
+  outputTargets?: [keyof Outputs] extends [never]
+    ? Readonly<Record<string, never>>
+    : [CPUResultNames<Outputs>] extends [never]
+      ? {readonly [Name in keyof Outputs]?: Exclude<Outputs[Name], CPUVector>}
+      : Readonly<Record<string, never>>;
 };
-export type GPUGraphRunOptions = {outputTargets?: Readonly<Record<string, GPUGraphOutput>>};
 
 /** @internal */
 export type GPUExpressionPlan = {
@@ -68,6 +83,7 @@ export type GPUExpressionVectorShape = {
 
 /** Snapshot of declarations and checked expressions; contains no bound resources. @internal */
 export class GPUExpressionProgram {
+  readonly operationContracts: GPUOperationContracts;
   private readonly contracts = new Map<GPUGraphOperation, GPUOperationContract>();
   private readonly textureLifetimes = new Map<string, {first: number; last: number}>();
   private readonly resultNames: ReadonlySet<string>;
@@ -83,7 +99,8 @@ export class GPUExpressionProgram {
   readonly textures: readonly GPUGraphTexture[];
 
   constructor(program: GPUGraph, options: GPUGraphCompileOptions = {}) {
-    program = resolveGPUGraphDeclarations(program);
+    this.operationContracts = options[compiledOperationContracts] ?? new GPUOperationContracts();
+    program = resolveGPUGraphDeclarations(program, this.operationContracts);
     this.scalars = program.scalars;
     this.vectors = program.vectors;
     this.textures = program.textures;
@@ -127,9 +144,10 @@ export class GPUExpressionProgram {
         precedingScalarProducers.set(operation, new Set(scalarProducers));
       if (!isGPUOperation(operation)) continue;
       try {
-        const contract = getPlanningContract(operation, this.scalars);
+        const contract = getPlanningContract(operation, this.scalars, this.operationContracts);
         if (!contract) continue;
-        validateGPUOperationContract(program, contract);
+        if (operation instanceof GPUCompositeOperation)
+          validateGPUOperationContract(program, contract);
         this.contracts.set(operation, contract);
         for (const use of contract.values) {
           const name = getGPUOperationValueName(use.value);
@@ -177,7 +195,9 @@ export class GPUExpressionProgram {
           throw new Error(
             `Expression output ${operation.output} must declare a 32-bit numeric row of width 1–4`
           );
-        const expression = parseGPUExpression(operation.expression);
+        const expression =
+          (contract as GPUExpressionOperation['contract'])?.[parsedExpression] ??
+          parseGPUExpression(operation.expression);
         const references = getGPUExpressionReferences(expression);
         if (references.includes(operation.output))
           throw new Error(`Reads ${operation.output} before it is produced`);
@@ -621,7 +641,8 @@ export class GPUExpressionProgram {
 /** Fixed-count loops guarantee scalar writes; conditional bodies do not. */
 function getPlanningContract(
   operation: GPUGraphOperation,
-  scalars: readonly GPUGraphScalar[]
+  scalars: readonly GPUGraphScalar[],
+  contracts: GPUOperationContracts
 ): GPUOperationContract | undefined {
   if (
     operation instanceof GPUCompositeOperation &&
@@ -631,7 +652,7 @@ function getPlanningContract(
     const reads = new Set<string>();
     const writes = new Set<string>();
     for (const child of operation.operations) {
-      const uses = (getPlanningContract(child, scalars)?.values ?? []).filter(use =>
+      const uses = (getPlanningContract(child, scalars, contracts)?.values ?? []).filter(use =>
         scalars.some(scalar => scalar.id === getGPUOperationValueName(use.value))
       );
       // Reads within one operation precede its writes, regardless of descriptor ordering.
@@ -649,7 +670,7 @@ function getPlanningContract(
       }))
     };
   }
-  return isGPUOperation(operation) ? operation.contract : undefined;
+  return contracts.get(operation);
 }
 
 /** Per-run owned storage; selected outputs transfer to the caller after successful execution. @internal */

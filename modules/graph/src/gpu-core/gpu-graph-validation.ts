@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {GPUGraph} from './gpu-graph';
-import {resolveGPUGraphDeclarations} from './gpu-graph-declarations';
+import {GPUOperationContracts, resolveGPUGraphDeclarations} from './gpu-graph-declarations';
 import {validateGPUOperationContract} from './gpu-operation-contract';
 import {GPUCompositeOperation, isGPUOperation, type GPUGraphOperation} from './gpu-operation';
 import {GPUConditionalOperation, GPULoopOperation} from './gpu-control-flow-operation';
@@ -24,9 +24,9 @@ export function validateGPUGraph(
   program: GPUGraph,
   bindings: GPUGraphBindings = {}
 ): GPUGraphValidationReport {
-  const issues: GPUGraphValidationIssue[] = [];
+  const contracts = new GPUOperationContracts();
   try {
-    program = resolveGPUGraphDeclarations(program);
+    program = resolveGPUGraphDeclarations(program, contracts);
   } catch (error) {
     return {
       valid: false,
@@ -39,6 +39,16 @@ export function validateGPUGraph(
       ]
     };
   }
+  return validateResolvedGraph(program, bindings, contracts);
+}
+
+/** Check concrete bindings and control flow after declaration resolution. @internal */
+export function validateResolvedGraph(
+  program: GPUGraph,
+  bindings: GPUGraphBindings,
+  contracts: GPUOperationContracts
+): GPUGraphValidationReport {
+  const issues: GPUGraphValidationIssue[] = [];
   for (const scalar of program.scalars) {
     if (scalar.role === 'input' && bindings.scalars?.[scalar.id] === undefined)
       issues.push({
@@ -67,9 +77,9 @@ export function validateGPUGraph(
       });
   const visit = (operation: GPUGraphOperation): void => {
     const id = 'id' in operation && typeof operation.id === 'string' ? operation.id : undefined;
-    if (isGPUOperation(operation)) {
+    if (operation instanceof GPUCompositeOperation && isGPUOperation(operation)) {
       try {
-        const contract = operation.contract;
+        const contract = contracts.get(operation);
         if (contract) validateGPUOperationContract(program, contract);
       } catch (error) {
         issues.push({
