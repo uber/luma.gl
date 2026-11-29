@@ -7,7 +7,11 @@ import type {TextureFormat} from '@luma.gl/core';
 import type {GPUGraphOutputs} from '../gpu-core/gpu-texture-plan';
 import {GPUGraphTexture, type GPUGraphTextureDescriptor} from '../gpu-core/gpu-graph-value';
 import {GPUExpressionOperation} from '../gpu-core/gpu-expression-operation';
-import type {GPUGraphCompileOptions} from '../gpu-core/gpu-expression-plan';
+import type {
+  GPUGraphCompileOptions,
+  SelectedOutputs,
+  OutputSelection
+} from '../gpu-core/gpu-result-selection';
 import type {
   GPUGraphScalarFormat,
   GPUGraphVectorFormat,
@@ -272,10 +276,14 @@ export class GPUSimpleGraph<Parameters = void> {
   }
 
   /** Captures selected roots and an inspectable dependency plan without executing work. */
-  compile<Outputs extends GPUGraphOutputs = Record<string, GPUVector>>(
+  compile<
+    Outputs extends GPUGraphOutputs = Record<string, GPUVector>,
+    const Selection extends OutputSelection = readonly string[] | undefined,
+    const Locations extends Readonly<Record<string, 'cpu' | 'gpu'>> = {}
+  >(
     device: Device,
-    options?: GPUGraphCompileOptions
-  ): CompiledGPUSimpleExpressionGraph<Outputs>;
+    options?: GPUGraphCompileOptions<Selection, Locations>
+  ): CompiledGPUSimpleExpressionGraph<SelectedOutputs<Outputs, Selection, Locations>>;
   compile(options?: GPUSimpleGraphCompileOptions): CompiledGPUSimpleGraph<Parameters>;
   compile(
     deviceOrOptions: Device | GPUSimpleGraphCompileOptions = {},

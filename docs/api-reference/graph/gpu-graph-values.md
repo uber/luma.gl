@@ -24,7 +24,7 @@ graph.add([
   new GPUExpressionOperation({output: 'lengths', expression: 'length(scaled)'})
 ]);
 
-const compiled = graph.compile(device, {outputs: ['lengths']});
+const compiled = graph.compile(device, {outputs: {lengths: gpuGraph.vector('float32')}});
 const results = await compiled.run({
   inputs: {positions: positionsVector, scale: 2}
 });
@@ -49,6 +49,28 @@ come from execution bindings, so the same compiled graph can run on differently 
 Optional `{length, chunkLengths}` constraints are checked rather than used to repack inputs.
 
 ## Select results and optionally supply storage
+
+Both `GPUGraph` and the reusable `GPUSimpleGraph` accept a map of result names to
+expected descriptors. Compilation checks each name, kind and format against the resolved
+declarations. Supply just the kind and format. The operation and execution bindings
+determine the shape.
+
+In the example above, TypeScript infers `results.lengths` as `GPUVector<'float32'>`.
+To return CPU rows from asynchronous execution, request their location by name:
+
+```typescript
+const compiled = graph.compile(device, {
+  outputs: {lengths: gpuGraph.vector('float32')},
+  outputLocations: {lengths: 'cpu'}
+});
+const {lengths} = await compiled.run({inputs: {positions: positionsVector, scale: 2}});
+// lengths is a CPUVector<'float32'> whose arrays can outlive the compiled graph.
+compiled.destroy();
+```
+
+A selected scalar uses a one-row vector. A texture result is a `Texture | TextureView`,
+since an execution can supply a borrowed view as its output target. Texture outputs
+require GPU residency. Name arrays and explicit result type arguments remain available.
 
 `compile(device, {outputs: [...]})` selects which named results escape an invocation.
 Unselected intermediates are owned and released by execution. When operation-defined results

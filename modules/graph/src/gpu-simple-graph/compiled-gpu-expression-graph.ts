@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {GPUGraphCompileOptions} from '../gpu-core/gpu-result-selection';
 import {Buffer, assert, type Device, type CommandEncoder} from '@luma.gl/core';
 import {
   GPUDataEvaluator,
@@ -25,7 +26,6 @@ import {
 } from '../gpu-core/gpu-expression-operation';
 import {
   GPUExpressionProgram,
-  type GPUGraphCompileOptions,
   type GPUGraphRunBindings,
   type GPUGraphExecutionBindings,
   type GPUGraphRunOptions

@@ -1,0 +1,93 @@
+// luma.gl
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
+
+import {assert} from '@luma.gl/core';
+import type {CPUVector, GPUVector} from '../gpu-data';
+import {
+  GPUGraphScalar,
+  GPUGraphTexture,
+  type GPUGraphVector,
+  type GPUGraphValueDescriptor,
+  type GPUGraphVectorFormat
+} from './gpu-graph-value';
+import type {GPUGraphTextureBinding} from './gpu-texture-plan';
+import type {GPUOperationLowering} from './gpu-graph-lowering';
+
+/** Expected logical kind and storage format of each selected output. */
+export type GPUGraphResultSelection = Readonly<Record<string, GPUGraphValueDescriptor>>;
+/** Requested residency of a materialized numeric output. */
+type Location = 'cpu' | 'gpu';
+/** A CPU or GPU vector with the expected row format. */
+type NumericResult<Format extends GPUGraphVectorFormat, Residency> = Residency extends 'cpu'
+  ? CPUVector<Format>
+  : GPUVector<Format>;
+/** Runtime handle for one logical value. */
+type Result<Descriptor, Residency> = Descriptor extends {type: 'texture'}
+  ? GPUGraphTextureBinding
+  : Descriptor extends {format: infer Format extends GPUGraphVectorFormat}
+    ? NumericResult<Format, Residency>
+    : never;
+/** Result handles inferred from checked outputs and their requested residency. */
+export type GPUGraphSelectedResults<Selection extends GPUGraphResultSelection, Locations = {}> = {
+  -readonly [Name in keyof Selection]: Result<
+    Selection[Name],
+    Name extends keyof Locations ? Locations[Name] : 'gpu'
+  >;
+};
+/** Names, checked expectations, or implicit terminal outputs. */
+export type OutputSelection = GPUGraphResultSelection | readonly string[] | undefined;
+/** Preserve the existing result type for legacy selections. */
+export type SelectedOutputs<Legacy, Selection, Locations> =
+  Selection extends GPUGraphResultSelection
+    ? GPUGraphSelectedResults<Selection, Locations>
+    : Legacy;
+
+/** Select escaping values, their residency, and optional operation lowerings. */
+export type GPUGraphCompileOptions<
+  Selection extends OutputSelection = OutputSelection,
+  Locations extends Readonly<Record<string, Location>> = Readonly<Record<string, Location>>
+> = {
+  lowerings?: readonly GPUOperationLowering[];
+  outputs?: Selection;
+  outputLocations?: Locations & {
+    [Name in keyof Locations]: Selection extends GPUGraphResultSelection
+      ? Name extends keyof Selection
+        ? Location
+        : never
+      : Location;
+  };
+};
+
+/** Validate checked descriptors against the resolved program and return ordered output names. */
+export function selectGraphOutputs(
+  selection: readonly string[] | GPUGraphResultSelection | undefined,
+  declarations: ReadonlyMap<string, GPUGraphScalar | GPUGraphVector | GPUGraphTexture>,
+  locations: Readonly<Record<string, Location>> = {}
+): readonly string[] | undefined {
+  if (!selection || Array.isArray(selection)) return selection as readonly string[] | undefined;
+  for (const name of Object.keys(locations)) {
+    // Each requested residency must belong to a selected result.
+    assert(Object.hasOwn(selection, name), name);
+  }
+  for (const [name, descriptor] of Object.entries(selection as GPUGraphResultSelection)) {
+    const declaration = declarations.get(name);
+    // Output expectations describe the kind and format of an existing declaration.
+    assert(declaration, name);
+    assert(
+      Object.keys(descriptor).every(key => key === 'type' || key === 'format'),
+      name
+    );
+    const kind =
+      declaration instanceof GPUGraphTexture
+        ? 'texture'
+        : declaration instanceof GPUGraphScalar
+          ? 'scalar'
+          : 'vector';
+    // Validate the caller's expected handle before compiling any backend resources.
+    assert(descriptor.type === kind && descriptor.format === declaration.format, name);
+    // CPU readback is supported only for numeric outputs.
+    assert(kind !== 'texture' || locations[name] !== 'cpu', name);
+  }
+  return Object.keys(selection);
+}

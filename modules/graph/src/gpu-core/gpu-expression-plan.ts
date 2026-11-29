@@ -32,12 +32,13 @@ import {
   getGPUExpressionFormat
 } from './gpu-expression-operation';
 
-import type {GPUOperationLowering} from './gpu-graph-lowering';
 import {
   getGPUOperationValueName,
   validateGPUOperationContract,
   type GPUOperationContract
 } from './gpu-operation-contract';
+
+import {selectGraphOutputs, type GPUGraphCompileOptions} from './gpu-result-selection';
 
 export type GPUGraphRunBindings = Readonly<
   Record<string, GPUVector | CPUVector | number | GPUGraphTextureBinding>
@@ -46,11 +47,6 @@ export type GPUGraphExecutionBindings = {
   inputs?: GPUGraphRunBindings;
   state?: GPUGraphStateBindings | GPUGraphState;
   outputTargets?: Readonly<Record<string, GPUGraphOutput>>;
-};
-export type GPUGraphCompileOptions = {
-  outputs?: readonly string[];
-  outputLocations?: Readonly<Record<string, 'cpu' | 'gpu'>>;
-  lowerings?: readonly GPUOperationLowering[];
 };
 export type GPUGraphRunOptions = {outputTargets?: Readonly<Record<string, GPUGraphOutput>>};
 
@@ -247,7 +243,7 @@ export class GPUExpressionProgram {
       )
     );
     this.outputs = [
-      ...(options.outputs ??
+      ...(selectGraphOutputs(options.outputs, declarations, this.outputLocations) ??
         (producedValues.length
           ? [...this.resultNames].filter(name => !consumed.has(name))
           : expressions.map(operation => operation.output)))

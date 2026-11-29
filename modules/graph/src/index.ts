@@ -168,7 +168,6 @@ export type {
 } from './gpu-core/gpu-expression-operation';
 export {CompiledGPUGraph, PreparedGPUGraphExecution} from './gpu-core/compiled-gpu-graph';
 export type {
-  GPUGraphCompileOptions,
   GPUGraphRunBindings,
   GPUGraphRunOptions
 } from './gpu-core/gpu-expression-plan';
@@ -241,3 +240,9 @@ export type {
 } from './gpu-core/gpu-command-operation';
 export {GPUBufferCapture} from './gpu-core/gpu-buffer-capture';
 export type {GPUBufferCaptureProps} from './gpu-core/gpu-buffer-capture';
+
+export type {
+  GPUGraphResultSelection,
+  GPUGraphCompileOptions,
+  GPUGraphSelectedResults
+} from './gpu-core/gpu-result-selection';

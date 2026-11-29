@@ -100,8 +100,11 @@ test('CPU output residency is captured at compile time', async ({skip}) => {
   const graph = new GPUGraph();
   graph.addInput('scale', gpuGraph.scalar('float32'));
   graph.add(new GPUExpressionOperation({output: 'result', expression: 'scale * 2'}));
-  const outputLocations: Record<string, 'cpu' | 'gpu'> = {result: 'cpu'};
-  const compiled = graph.compile(device, {outputLocations});
+  const outputLocations: {result: 'cpu' | 'gpu'} = {result: 'cpu'};
+  const compiled = graph.compile(device, {
+    outputs: {result: gpuGraph.scalar('float32')},
+    outputLocations
+  });
   try {
     outputLocations.result = 'gpu';
     expect(compiled.supportsCallerOwnedEncoding).toBe(false);
