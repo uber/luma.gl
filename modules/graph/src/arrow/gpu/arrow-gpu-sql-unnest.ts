@@ -318,7 +318,8 @@ export function compileArrowGPUSQLUnnest(
         frame,
         selection,
         resolve,
-        options
+        options,
+        name => parents.has(name) || lateralNames.has(name)
       );
       return new CompiledArrowGPUSQLUnnest(
         expansion,

@@ -345,8 +345,8 @@ fn main(
   });
 }
 
-/** Writes one matching right chunk, comparing unsigned source IDs without wraparound. */
-function addGPUJoinProjectionPass(
+/** Gathers one matching source chunk by unsigned row ID. @internal */
+export function addGPUJoinProjectionPass(
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
   id: string,
   props: {

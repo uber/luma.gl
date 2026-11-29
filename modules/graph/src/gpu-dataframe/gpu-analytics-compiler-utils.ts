@@ -211,7 +211,7 @@ export function createGPUAnalyticsOutputVector<Format extends GPUAnalyticsScalar
 export function createGPUAnalyticsResultTable<Source extends GPUTypeMap, Result extends GPUTypeMap>(
   source: {schema: Pick<GPUTable<Source>['schema'], 'metadata'>},
   fields: readonly GPUField[],
-  vectors: ReadonlyMap<string, GPUVector<GPUAnalyticsScalarFormat>>
+  vectors: ReadonlyMap<string, GPUVector>
 ): GPUTable<Result> {
   const gpuData: Record<string, GPUData> = {};
   for (const field of fields) {

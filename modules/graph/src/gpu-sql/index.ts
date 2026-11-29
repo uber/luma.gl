@@ -4,3 +4,8 @@
 
 export {GPUSQLContext, GPUSQLQuery} from './gpu-sql';
 export type {GPUSQLExecution, GPUSQLExplanation, GPUSQLQueryOptions, GPUSQLTables} from './gpu-sql';
+export {
+  compileGPUSQLGeneralJoin,
+  CompiledGPUSQLGeneralJoin,
+  type GPUSQLGeneralJoinOptions
+} from './gpu-sql-general-join';

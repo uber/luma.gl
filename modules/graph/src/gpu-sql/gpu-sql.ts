@@ -68,7 +68,7 @@ export type GPUSQLQueryOptions = Readonly<{
 }>;
 
 /** A source column name with its optional, separately parsed table qualifier. */
-type GPUSQLColumnReference = Readonly<{name: string; qualifier?: string}>;
+export type GPUSQLColumnReference = Readonly<{name: string; qualifier?: string}>;
 
 /** A bound-column spelling or a one-based SELECT position. */
 
@@ -265,7 +265,8 @@ export function planGPUSQLExpandedSelect(
   frame: GPUDataFrame,
   selectionColumn: string,
   resolveSource: (reference: GPUSQLColumnReference) => string,
-  options: GPUSQLQueryOptions
+  options: GPUSQLQueryOptions,
+  hasSourceColumn: (name: string) => boolean
 ): GPUSQLQuery {
   return new GPUSQLQuery(
     source,
@@ -276,7 +277,7 @@ export function planGPUSQLExpandedSelect(
       options.maxMeanScratchBytes,
       options.maxReductionScratchBytes,
       undefined,
-      {resolveSource, selectionColumn}
+      {resolveSource, selectionColumn, hasSourceColumn}
     )
   );
 }
@@ -366,6 +367,7 @@ function buildGPUSQLPlan(
   expanded?: {
     resolveSource: (reference: GPUSQLColumnReference) => string;
     selectionColumn: string;
+    hasSourceColumn: (name: string) => boolean;
   }
 ): GPUSQLBoundPlan {
   const frame = tables[statement.table.toLowerCase()];
@@ -401,14 +403,16 @@ function buildGPUSQLPlan(
       !matchesGPUSQLColumn(reference, qualifier, frame.columnNames)
         ? right
         : frame;
+    /** Expanded relations store source columns under their distinct physical names. */
+    const name = expanded ? expanded.resolveSource(reference) : reference.name;
     if (
       !source.schema.fields.some(
-        field => field.name === reference.name && field.metadata?.has(GPU_SQL_TEXT_KEY)
+        field => field.name === name && field.metadata?.has(GPU_SQL_TEXT_KEY)
       )
     )
       return undefined;
     /** The Arrow adapter publishes lexical codebooks using dictionary metadata. */
-    const dictionary = source.dictionaries[reference.name];
+    const dictionary = source.dictionaries[name];
     return dictionary && 'ordered' in dictionary
       ? (dictionary.values as readonly string[])
       : undefined;
@@ -791,8 +795,11 @@ function buildGPUSQLPlan(
         if (
           reference.type === 'Identifier' &&
           !('gpuSQLParameter' in reference) &&
-          !frame.columnNames.includes(reference.name) &&
-          !aggregateJoin?.right.columnNames.includes(reference.name)
+          !(
+            expanded?.hasSourceColumn(reference.name) ??
+            (frame.columnNames.includes(reference.name) ||
+              aggregateJoin?.right.columnNames.includes(reference.name))
+          )
         ) {
           const alias = keyItems.find(item => item.alias === reference.name);
           if (alias) return keyByItem.get(alias)!;
