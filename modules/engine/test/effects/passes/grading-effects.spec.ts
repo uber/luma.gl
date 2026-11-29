@@ -101,3 +101,58 @@ it.each([
     canvas.setDrawingBufferSize(...originalSize);
   }
 });
+
+it.each([
+  {backend: 'WebGL', getDevice: getWebGLTestDevice},
+  {backend: 'WebGPU', getDevice: getWebGPUTestDevice}
+])('keeps the tonal guide radius independent of standalone blur on $backend', async ({
+  getDevice
+}, context) => {
+  const device = await getDevice();
+  if (!device) return context.skip();
+  const canvas = device.getCanvasContext();
+  const previousSize = canvas.getDrawingBufferSize();
+  const width = 16;
+  const data = Uint8Array.from({length: width * 4}, (_, index) =>
+    index % 4 === 3 ? 255 : index < width * 2 ? 20 : 120
+  );
+  const sourceTexture = device.createTexture({width, height: 1, format: 'rgba8unorm', data});
+  /** Reads pixels after applying the given construction radius and optional shared uniform. */
+  async function render(radius: number, sharedRadius?: number): Promise<Uint8Array> {
+    canvas.setDrawingBufferSize(width, 1);
+    const renderer = new EffectRenderer(device, {
+      colorFormat: 'rgba8unorm',
+      effects: [{effect: shadowsHighlightsEffect, options: {radius, shadows: 0.8}}]
+    });
+    renderer.resize([width, 1]);
+    try {
+      const result = renderer.renderToTexture({
+        sourceTexture,
+        uniforms: sharedRadius === undefined ? {} : {gaussianBlur: {radius: sharedRadius}}
+      });
+      if (!result) throw new Error('Expected a grading result');
+      const readback = device.createBuffer({
+        byteLength: result.computeMemoryLayout().byteLength,
+        usage: Buffer.COPY_DST | Buffer.MAP_READ
+      });
+      try {
+        device.submit();
+        result.readBuffer({width, height: 1}, readback);
+        return (await readback.readAsync()).slice(0, width * 4);
+      } finally {
+        readback.destroy();
+      }
+    } finally {
+      renderer.destroy();
+    }
+  }
+  try {
+    const unblurred = await render(0);
+    const blurred = await render(8);
+    expect(blurred).not.toEqual(unblurred);
+    expect(await render(8, 0)).toEqual(blurred);
+  } finally {
+    sourceTexture.destroy();
+    canvas.setDrawingBufferSize(...previousSize);
+  }
+});

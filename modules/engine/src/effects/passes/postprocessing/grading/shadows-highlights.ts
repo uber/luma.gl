@@ -28,6 +28,14 @@ export type ShadowsHighlightsProps = TonalUniforms & {
 /** Identity adjustment and its default tonal ranges. */
 const TONAL_DEFAULTS = {shadows: 0, highlights: 0, shadowWidth: 0.4, highlightWidth: 0.4};
 
+/** The luma guide owns a uniform namespace independent of standalone Gaussian blur. */
+const lumaGuideBlur = {
+  ...gaussianBlur,
+  name: 'lumaGuideBlur',
+  source: gaussianBlur.source.replaceAll('gaussianBlur', 'lumaGuideBlur'),
+  fs: gaussianBlur.fs.replaceAll('gaussianBlur', 'lumaGuideBlur')
+} as const;
+
 /** Default guide radius in half-resolution texels. */
 const DEFAULT_RADIUS = 8;
 
@@ -123,7 +131,7 @@ export const shadowsHighlightsEffect = {
   name: tonalModule.name,
   optionDefaults: {...TONAL_DEFAULTS, radius: DEFAULT_RADIUS},
   optionUniforms: {
-    gaussianBlur: {radius: {option: 'radius'}},
+    lumaGuideBlur: {radius: {option: 'radius'}},
     shadowsHighlights: {
       shadows: {option: 'shadows'},
       highlights: {option: 'highlights'},
@@ -136,14 +144,14 @@ export const shadowsHighlightsEffect = {
     {kind: 'filter', module: lumaModule, output: 'luma'},
     {
       kind: 'sample',
-      module: gaussianBlur,
+      module: lumaGuideBlur,
       inputs: {sourceTexture: 'luma'},
       uniforms: {delta: [1, 0], radius: DEFAULT_RADIUS},
       output: 'horizontal'
     },
     {
       kind: 'sample',
-      module: gaussianBlur,
+      module: lumaGuideBlur,
       inputs: {sourceTexture: 'horizontal'},
       uniforms: {delta: [0, 1], radius: DEFAULT_RADIUS},
       output: 'guide'
