@@ -105,14 +105,18 @@ const TEXTURE_USAGE: Record<GraphTextureUsage, number> = {
 /** Per-invocation texture allocation and ownership, shared by independent executors. @internal */
 export class GPUTextureInvocation {
   readonly values = new Map<string, GPUGraphTextureBinding>();
+  readonly allocationNames = new Map<string, string>();
   private readonly owned = new Set<Texture>();
   constructor(
     device: Device,
     declarations: readonly GPUGraphTexture[],
     contracts: readonly GPUOperationContract[],
     bindings: Readonly<Record<string, GPUVector | CPUVector | number | GPUGraphTextureBinding>>,
-    targets: Readonly<Record<string, GPUGraphOutput>>
+    targets: Readonly<Record<string, GPUGraphOutput>>,
+    lifetimes: ReadonlyMap<string, {first: number; last: number}>
   ) {
+    const slots: {name: string; texture: Texture; intervals: {first: number; last: number}[]}[] =
+      [];
     const usages = new Map<string, number>();
     const writable = new Set<string>();
     for (const contract of contracts)
@@ -188,17 +192,40 @@ export class GPUTextureInvocation {
             assert(
               Number.isSafeInteger(width) && width > 0 && Number.isSafeInteger(height) && height > 0
             );
-            const texture = device.createTexture({
-              id: declaration.id,
-              format: descriptor.format,
-              dimension,
-              width,
-              height,
-              depth: depth ?? 1,
-              mipLevels,
-              samples,
-              usage: usage | (samples === 1 ? Texture.COPY_SRC : 0) | Texture.SAMPLE
-            });
+            const requiredUsage = usage | (samples === 1 ? Texture.COPY_SRC : 0) | Texture.SAMPLE;
+            const lifetime = lifetimes.get(declaration.id);
+            const slot =
+              lifetime &&
+              slots.find(
+                ({texture, intervals}) =>
+                  texture.format === descriptor.format &&
+                  texture.dimension === dimension &&
+                  texture.width === width &&
+                  texture.height === height &&
+                  texture.depth === (depth ?? 1) &&
+                  texture.mipLevels === mipLevels &&
+                  texture.samples === samples &&
+                  (texture.props.usage & requiredUsage) === requiredUsage &&
+                  intervals.every(({first, last}) => last < lifetime.first || lifetime.last < first)
+              );
+            const texture =
+              slot?.texture ??
+              device.createTexture({
+                id: declaration.id,
+                format: descriptor.format,
+                dimension,
+                width,
+                height,
+                depth: depth ?? 1,
+                mipLevels,
+                samples,
+                usage: requiredUsage
+              });
+            if (lifetime) {
+              if (slot) slot.intervals.push(lifetime);
+              else slots.push({name: declaration.id, texture, intervals: [lifetime]});
+              this.allocationNames.set(declaration.id, slot?.name ?? declaration.id);
+            }
             this.owned.add(texture);
             binding = texture;
           }
@@ -224,11 +251,16 @@ export class GPUTextureInvocation {
         }
         assert(progress); // Missing or cyclic texture extent dependency.
       }
-      // Conservative alias policy: writable values cannot share backing storage with another value.
+      // Only disjoint planner-owned lifetimes can share writable storage.
       for (const name of writable) {
         const texture = getTextureBindingInfo(this.values.get(name)!).texture;
         for (const [otherName, value] of this.values)
-          assert(name === otherName || getTextureBindingInfo(value).texture !== texture);
+          assert(
+            name === otherName ||
+              getTextureBindingInfo(value).texture !== texture ||
+              (this.allocationNames.has(name) &&
+                this.allocationNames.get(name) === this.allocationNames.get(otherName))
+          );
       }
     } catch (error) {
       this.destroy();

@@ -8,15 +8,15 @@ import {GPUCoreTerm} from '@site/src/components/docs/gpu-core-terms';
 
 ## Overview
 
-This tutorial builds the smallest useful GPU-driven pipeline: classify source rows, calculate stable
-output positions, pack the selected rows, and pass the resulting count directly to an indirect
-draw. It is intended for developers who already understand WebGL or WebGPU passes but are new to
-declarative GPU dataflow.
+Suppose eight objects are ready to draw, but only four are visible. The diagram lets you
+choose which objects to keep and see where the GPU places them before drawing.
 
-The important change is one of ownership. Shaders still define what computation means, and the
-application still owns persistent data, rendering, synchronization, and submission. GPU Core owns
-the reusable description of intermediate resources and operations, then derives their legal order,
-transient allocations, validation, and work estimates.
+This walkthrough opens up the command graph underneath a WebGPU computation. For the public
+`GPUGraph` API, start with [declaring inputs, selecting results, and running the graph](/docs/api-reference/graph/getting-started).
+The mask and scan in this diagram are intermediate values. Seeing a value here does not mean
+the application must allocate it or select it as a result.
+
+<GPUCorePipelineTutorial />
 
 In the rest of the documentation, hover or focus a dotted term such as
 <GPUCoreTerm term="resource" /> or <GPUCoreTerm term="hazard" /> for its concise definition.
@@ -42,8 +42,6 @@ Three distinctions prevent common misunderstandings:
   into device-executable programs. A contributor may cause both, but they are different steps.
 - A **batch or chunk** is a durable partition of data. An **execution slice** is the bounded portion
   of an operation selected to run in one frame. Slicing work does not silently repack its data.
-
-<GPUCorePipelineTutorial />
 
 ## Read the pipeline from left to right
 

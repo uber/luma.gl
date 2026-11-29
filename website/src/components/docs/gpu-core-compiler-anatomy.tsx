@@ -31,10 +31,10 @@ export function GPUCoreCompilerAnatomy(): ReactNode {
       <header>
         <div>
           <span className="gpu-core-tutorial__eyebrow">Interactive compiler anatomy</span>
-          <h3>Follow one graph from declaration to encoded work</h3>
+          <h3>How does the GPU know when it can reuse memory?</h3>
           <p>
-            Choose a compilation view, then select a node to connect its code, resources,
-            dependencies, work estimate, and bounded output.
+            Follow the same visibility pipeline through seven command-graph passes. Start with
+            Scatter and count to see its inputs, then open Resource lifetimes to see how long each input is needed.
           </p>
         </div>
       </header>
@@ -86,7 +86,7 @@ export function GPUCoreCompilerAnatomy(): ReactNode {
         />
       )}
 
-      <NodeInspector node={selectedNode} />
+      {activeStageIdentifier !== 'lifetimes' && activeStageIdentifier !== 'allocations' ? <NodeInspector node={selectedNode} /> : null}
     </section>
   );
 }
@@ -154,14 +154,15 @@ function HazardView({
 
 function ResourceLifetimeView({allocationView}: {allocationView: boolean}): ReactNode {
   return (
-    <div className="gpu-core-anatomy__lifetimes" role="img" aria-label="Logical resource lifetimes across seven scheduled nodes">
+    <div className="gpu-core-anatomy__lifetimes" role="group" aria-label="Resource use by scheduled step">
+      <p>Read across each row from left to right. The bar starts at the first step that uses the resource and ends at its last use.</p>
       <div className="gpu-core-anatomy__lifetime-axis" aria-hidden="true">
         <span />
-        {GPU_CORE_COMPILER_NODES.map((node, index) => <small key={node.id}>{index + 1}</small>)}
+        <span className="gpu-core-anatomy__step-numbers">{GPU_CORE_COMPILER_NODES.map((node, index) => <small key={node.id}>{index + 1}</small>)}</span>
       </div>
       {GPU_CORE_COMPILER_RESOURCES.map(resource => (
         <div className="gpu-core-anatomy__lifetime" key={resource.id}>
-          <strong>{resource.id}</strong>
+          <strong>{resource.id}<small>Steps {resource.firstNode + 1}–{resource.lastNode + 1}</small></strong>
           <div className="gpu-core-anatomy__lifetime-track">
             <span
               className={`gpu-core-anatomy__lifetime-bar gpu-core-anatomy__lifetime-bar--${resource.ownership}`}
@@ -179,8 +180,8 @@ function ResourceLifetimeView({allocationView}: {allocationView: boolean}): Reac
       ))}
       {allocationView ? (
         <p>
-          <code>scan-scratch</code> and <code>style-scratch</code> both use physical allocation C;
-          their lifetimes do not overlap.
+          The scan finishes with <code>scan-scratch</code> at step 3. At step 5, style can write
+          new data into the same buffer, C. The two names describe different values.
         </p>
       ) : null}
     </div>
@@ -241,7 +242,7 @@ function NodeInspector({node}: {node: GPUCoreCompilerNode}): ReactNode {
         <div><span>Work</span><strong>{node.draws ? `${node.draws} draw` : `${NUMBER_FORMAT.format(node.invocations ?? 0)} invocations`}</strong></div>
         <div><span>Publishes</span><strong>{node.output}</strong></div>
       </div>
-      <pre><code>{node.code}</code></pre>
+      <details><summary>Illustrative pass code</summary><pre><code>{node.code}</code></pre></details>
     </section>
   );
 }

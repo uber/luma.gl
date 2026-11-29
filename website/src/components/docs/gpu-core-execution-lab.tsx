@@ -17,8 +17,8 @@ export function GPUCoreExecutionLab(): ReactNode {
     <section className="gpu-core-execution-lab" aria-label="Conditional and budgeted execution lab">
       <header>
         <span className="gpu-core-tutorial__eyebrow">Interactive execution policy</span>
-        <h3>Skip, slice, and reject work before it surprises the frame</h3>
-        <p>These controls change parameters and a legal execution plan; they do not rebuild graph topology.</p>
+        <h3>How much work fits in one frame?</h3>
+        <p>Lower the invocation budget to spread the same passes over more frames. The example needs room for four output rows. Set capacity to three to see why encoding stops.</p>
       </header>
       <div className="gpu-core-execution-lab__controls">
         <label className="gpu-core-execution-lab__switch">
@@ -30,12 +30,12 @@ export function GPUCoreExecutionLab(): ReactNode {
           <input max={2_400_000} min={128_000} onChange={event => setMaximumInvocationCount(Number(event.currentTarget.value))} step={128_000} type="range" value={maximumInvocationCount} />
         </label>
         <label>
-          Output capacity <strong>{outputCapacity}</strong>
+          Output capacity (rows) <strong>{outputCapacity}</strong>
           <input max={6} min={1} onChange={event => setOutputCapacity(Number(event.currentTarget.value))} step={1} type="range" value={outputCapacity} />
         </label>
       </div>
       <div className="gpu-core-execution-lab__status">
-        <div><span>Condition</span><strong>{analysisEnabled ? 'analysis branch encoded' : 'analysis branch skipped'}</strong></div>
+        <div><span>Analysis when encoded</span><strong>{analysisEnabled ? 'enabled' : 'skipped'}</strong></div>
         <div><span>Execution</span><strong>{slices.length} frame {slices.length === 1 ? 'slice' : 'slices'}</strong></div>
         <div><span>Validation</span><strong className={valid ? undefined : 'gpu-core-execution-lab__error'}>{valid ? 'ready to encode' : `capacity ${outputCapacity} is below required ${requiredCapacity}`}</strong></div>
       </div>

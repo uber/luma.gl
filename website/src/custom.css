@@ -546,7 +546,7 @@ main .container {
 
 .markdown .gpu-core-anatomy__lifetimes {
   margin: 1rem 0;
-  min-width: 660px;
+  max-width: 100%;
   overflow-x: auto;
 }
 
@@ -559,15 +559,23 @@ main .container {
   margin: 0.28rem 0;
 }
 
-.markdown .gpu-core-anatomy__lifetime-axis > small,
 .markdown .gpu-core-anatomy__lifetime-track {
   display: grid;
   grid-template-columns: repeat(7, minmax(65px, 1fr));
 }
 
 .markdown .gpu-core-anatomy__lifetime-axis {
-  grid-template-columns: 110px repeat(7, minmax(65px, 1fr));
+  grid-template-columns: 110px minmax(520px, 1fr);
   text-align: center;
+}
+
+.markdown .gpu-core-anatomy__step-numbers {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(65px, 1fr));
+}
+
+.markdown .gpu-core-anatomy__lifetime > strong small {
+  display: block;
 }
 
 .markdown .gpu-core-anatomy__lifetime > strong {
