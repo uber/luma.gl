@@ -108,16 +108,45 @@ test.each(queries)('$name', async ({sql, expectedIdentifiers, expectedValues}) =
   }
 });
 
-test('GPU integer casts saturate where Arrow SQL reports overflow', async () => {
+test('GPU SQL tracks integer CAST overflow for TRY', async () => {
   const device = await getWebGPUTestDevice();
   if (!device) return;
-  const input = makeSamples([1, 2, 3], [4294967296, -1.5, null]);
+  const input = makeSamples([1, 2, 3, 4], [4294967296, -1.5, -0.75, null]);
   const sql = 'SELECT CAST(score AS UINT32) AS result FROM samples';
 
   expect(() => queryArrowSQL(sql, new Map([['samples', input]]))).toThrow(/overflow/i);
   const output = await executeGPUQuery(device, input, sql);
   expect(output.getChild('result')?.type).toBeInstanceOf(arrow.Uint32);
-  expect(Array.from(output.getChild('result') ?? [])).toEqual([0xffffffff, 0, null]);
+  expect(Array.from(output.getChild('result') ?? [])).toEqual([null, null, 0, null]);
+  const fallbackSQL = 'SELECT TRY(CAST(score AS UINT32), 7) AS result FROM samples';
+  const reference = queryArrowSQL(fallbackSQL, new Map([['samples', input]]));
+  const fallback = await executeGPUQuery(device, input, fallbackSQL);
+  expect(Array.from(fallback.getChild('result') ?? [])).toEqual(
+    Array.from(reference.getChild('result') ?? [])
+  );
+});
+
+test.each([
+  {
+    sql: 'SELECT TRY(CAST(id AS INTEGER), -7) AS result FROM samples',
+    expected: [2147483647, -7, -7]
+  },
+  {
+    sql: 'SELECT CAST(4294967295 AS UINT32) AS result FROM samples',
+    expected: [4294967295, 4294967295, 4294967295]
+  },
+  {
+    sql: 'SELECT TRY(CAST(4294967296 AS UINT32), 7) AS result FROM samples',
+    expected: [7, 7, 7]
+  }
+])('matches exact integer bounds with $sql', async ({sql, expected}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const input = makeSamples([2147483647, 2147483648, 4294967295], [0, 0, 0]);
+  const reference = queryArrowSQL(sql, new Map([['samples', input]]));
+  const output = await executeGPUQuery(device, input, sql);
+  expect(Array.from(reference.getChild('result') ?? [])).toEqual(expected);
+  expect(Array.from(output.getChild('result') ?? [])).toEqual(expected);
 });
 
 /** Float32 domains and finite values shared with math.gl Arrow. */

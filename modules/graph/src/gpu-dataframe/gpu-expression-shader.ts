@@ -331,6 +331,23 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
     if (format !== 'float32' && format !== 'sint32' && format !== 'uint32') {
       throw new Error('GPUDataFrame casts require scalar 32-bit formats');
     }
+    if (
+      node.checked &&
+      format !== 'float32' &&
+      node.operand.kind === 'literal' &&
+      typeof node.operand.value === 'number'
+    ) {
+      /** Keep exact integer literals out of Float32 control storage. */
+      const integer = Math.trunc(node.operand.value) || 0;
+      /** Exact inclusive range of the requested result type. */
+      const minimum = format === 'uint32' ? 0 : -0x80000000;
+      /** Largest representable integer in the requested format. */
+      const maximum = format === 'uint32' ? 0xffffffff : 0x7fffffff;
+      if (!Number.isFinite(node.operand.value) || integer < minimum || integer > maximum) {
+        return this.addValue(format, format === 'uint32' ? '0u' : '0i', 'false', true, 'true');
+      }
+      return this.emitControl(integer, undefined, format);
+    }
     const operand = this.emit(node.operand, this.inferFormat(node.operand) ?? 'float32');
     if (
       operand.format !== 'float32' &&
@@ -339,19 +356,45 @@ class GPUQueryExpressionShaderPlanner<T extends GPUTypeMap> {
     ) {
       throw new Error('GPUDataFrame scalar casts require scalar numeric expressions');
     }
-    const floatToInteger = operand.format === 'float32' && format !== 'float32';
-    const valid = floatToInteger
-      ? `(${operand.valid} && (bitcast<u32>(${operand.value}) & 0x7fffffffu) < 0x7f800000u)`
-      : operand.valid;
-    const input = floatToInteger ? `select(0.0, ${operand.value}, ${valid})` : operand.value;
+    /** Original shader value before any saturation or validity substitution. */
+    const {value} = operand;
+    /** Float input needs a finiteness check and possibly integer range validation. */
+    const fromFloat = operand.format === 'float32';
+    /** Float-to-integer conversion needs the scalar saturation helper. */
+    const floatToInteger = fromFloat && format !== 'float32';
+    /** WGSL saturates narrowing conversions, while SQL tracks them as row errors. */
+    const finite = `((bitcast<u32>(${value}) & 0x7fffffffu) < 0x7f800000u)`;
+    /** Domain condition retained separately for TRY error tracking. */
+    let domain = floatToInteger ? finite : undefined;
+    if (node.checked) {
+      if (fromFloat) {
+        domain = finite;
+        if (format === 'uint32') {
+          domain += ` && (${value} > -1.0 && ${value} < 4294967296.0)`;
+        } else if (format === 'sint32') {
+          domain += ` && (${value} >= -2147483648.0 && ${value} < 2147483648.0)`;
+        }
+      } else if (operand.format === 'sint32' && format === 'uint32') {
+        domain = `(${value} >= 0i)`;
+      } else if (operand.format === 'uint32' && format === 'sint32') {
+        domain = `(${value} <= 2147483647u)`;
+      }
+    }
+    /** Null values and domain failures both clear the output validity. */
+    const valid = domain ? `(${operand.valid} && (${domain}))` : operand.valid;
+    /** Avoid converting non-finite float values in the shader. */
+    const input = floatToInteger ? `select(0.0, ${value}, ${valid})` : value;
     if (floatToInteger && !this.helpers.includes(GPU_EXPRESSION_CAST_WGSL))
       this.helpers.push(GPU_EXPRESSION_CAST_WGSL);
     return this.addValue(
       format,
       getGPUExpressionCastWGSL(input, operand.format, format, 'truncate'),
       valid,
-      operand.nullable || floatToInteger,
-      operand.error
+      operand.nullable || Boolean(domain),
+      combineCheckedErrors(
+        operand.error,
+        node.checked && domain ? `(${operand.valid} && !(${domain}))` : undefined
+      )
     );
   }
 

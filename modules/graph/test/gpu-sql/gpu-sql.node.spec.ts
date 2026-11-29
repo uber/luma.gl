@@ -47,7 +47,7 @@ describe('GPUSQL immutable GPU dataframe planning', () => {
         context.query(
           'SELECT category, COUNT(*) FROM trips GROUP BY category ORDER BY 2 HAVING COUNT(*) > 0'
         )
-      ).toThrow(/must precede ORDER BY/);
+      ).toThrow(/Unsupported SQL query syntax.*near "HAVING"/);
     } finally {
       frame.destroy();
     }

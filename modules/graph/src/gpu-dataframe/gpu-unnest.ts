@@ -31,7 +31,17 @@ export type GPUDataFrameUnnestOptions = Readonly<{
   type?: 'cross' | 'left';
 }>;
 
-/** One scalar child field uploaded from a list or map entry. @internal */
+/** Describes a projected value and how it is indexed during expansion. @internal */
+export type GPUUnnestField = Readonly<{
+  /** Result field name after projection binding. */
+  name: string;
+  /** Packed scalar type of the resulting buffer. */
+  format: GPUAnalyticsScalarFormat;
+  /** Input domain. Omit to read a flattened child value. */
+  source?: 'parent' | 'ordinality' | 'selection';
+}>;
+
+/** One scalar input field uploaded from a parent or collection child. @internal */
 export type GPUUnnestChild = Readonly<{
   /** Flattened packed GPU values for this source batch. */
   data: GPUData<GPUAnalyticsScalarFormat>;
@@ -46,7 +56,7 @@ export type GPUUnnestBatch = Readonly<{
   /** Parent validity when the input contains null lists. */
   validity?: Uint32Array;
   /** One flattened array for each scalar child output. */
-  children: readonly GPUUnnestChild[];
+  children: readonly (GPUUnnestChild | undefined)[];
 }>;
 
 /** Bounded GPU result of expanding a collection in parent and child order. */
@@ -106,13 +116,14 @@ export class CompiledGPUDataFrameUnnest {
 /** Counts expansion and publishes at most capacity rows without reading back GPU buffers. @internal */
 export function compileGPUDataFrameUnnest(
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
-  fields: readonly Readonly<{name: string; format: GPUAnalyticsScalarFormat}>[],
+  fields: readonly GPUUnnestField[],
   batches: readonly GPUUnnestBatch[],
-  options: GPUDataFrameUnnestOptions
+  options: GPUDataFrameUnnestOptions,
+  includeIdentityColumns = true
 ): CompiledGPUDataFrameUnnest {
   /** The compiler adopts each flattened input buffer even when compilation fails. */
   const resources: {destroy(): void}[] = batches.flatMap(batch =>
-    batch.children.map(child => child.data)
+    batch.children.flatMap(child => (child ? [child.data] : []))
   );
   /** Capacity-backed table assembled after all output buffers are allocated. */
   let table: GPUTable | undefined;
@@ -137,12 +148,20 @@ export function compileGPUDataFrameUnnest(
         offsets[0] !== 0 ||
         (validity && validity.length !== length) ||
         children.length !== fields.length ||
-        children.some(
-          ({data, validity: mask}, index) =>
-            data.format !== fields[index].format ||
-            data.length !== elements ||
-            (mask && mask.length !== elements)
-        ) ||
+        children.some((input, index) => {
+          /** Field descriptor defining which data shape to validate. */
+          const field = fields[index];
+          if (field.source === 'ordinality' || field.source === 'selection')
+            return input !== undefined;
+          /** Match either the parent batch or the flattened child range. */
+          const expectedLength = field.source === 'parent' ? length : elements;
+          return (
+            !input ||
+            input.data.format !== field.format ||
+            input.data.length !== expectedLength ||
+            (input.validity && input.validity.length !== expectedLength)
+          );
+        }) ||
         offsets.some((offset, index) => index > 0 && offset < offsets[index - 1])
       )
         throw new Error('GPU unnest requires normalized offsets and aligned children and validity');
@@ -163,14 +182,16 @@ export function compileGPUDataFrameUnnest(
       resources.push(vector);
       return {vector, view: graph.importGPUVector('unnest-' + name, vector).data[0]};
     };
-    /** Original parent ID for each published row. */
-    const parentIndex = allocate('parent-index', 'uint32');
-    /** One-based child position within each parent. */
-    const ordinal = allocate('ordinality', 'uint32');
-    /** Excludes ordinality for placeholder left rows. */
-    const ordinalValidity = allocate('ordinality-validity', 'uint32');
-    /** Dense result IDs used by the Arrow selection adapter. */
-    const rowIndices = allocate('row-indices', 'uint32');
+    /** Standalone expansion exposes diagnostic identities that SQL never consumes. */
+    const identity = includeIdentityColumns
+      ? {
+          parentIndex: allocate('parent-index', 'uint32'),
+          ordinal: allocate('ordinality', 'uint32'),
+          ordinalValidity: allocate('ordinality-validity', 'uint32')
+        }
+      : undefined;
+    /** Dense result IDs are only needed for standalone Arrow selection readback. */
+    const rowIndices = allocate('row-indices', 'uint32', identity ? capacity : 0);
     /** Actual number of published rows after applying the global cap. */
     const selected = allocate('selected-count', 'uint32', 1);
     /** Required cardinality and capacity overflow flag. */
@@ -265,18 +286,19 @@ let limit = min(length, ${capacity}u - start);
           base: {view: base, access: 'read'},
           ...parentMask
         } as const;
-        addGPUAnalyticsWordPass(
-          graph,
-          id + '-emit-identities',
-          length,
-          {
-            ...common,
-            parents: {view: parentIndex.view, access: 'write'},
-            ordinals: {view: ordinal.view, access: 'write'},
-            validOrdinals: {view: ordinalValidity.view, access: 'write'},
-            outputRows: {view: rowIndices.view, access: 'write'}
-          },
-          `${initialize}
+        if (identity) {
+          addGPUAnalyticsWordPass(
+            graph,
+            id + '-emit-identities',
+            length,
+            {
+              ...common,
+              parents: {view: identity.parentIndex.view, access: 'write'},
+              ordinals: {view: identity.ordinal.view, access: 'write'},
+              validOrdinals: {view: identity.ordinalValidity.view, access: 'write'},
+              outputRows: {view: rowIndices.view, access: 'write'}
+            },
+            `${initialize}
 for (var element = 0u; element < limit; element++) {
   let destination = start + element;
   parents[destination] = ${firstParent}u + index;
@@ -285,13 +307,17 @@ for (var element = 0u; element < limit; element++) {
   outputRows[destination] = destination;
 }
 `
-        );
+          );
+        }
         for (const [childIndex, child] of batch.children.entries()) {
-          /** GPU-resident values for the current scalar child. */
-          const input = graph.importGPUData(id + '-child-' + childIndex, child.data);
+          /** Indexing rule for the current projection. */
+          const {source} = fields[childIndex];
+          if (source === 'selection') continue;
+          /** GPU-resident values for the current scalar input, when sourced from Arrow. */
+          const input = child && graph.importGPUData(id + '-child-' + childIndex, child.data);
           /** Optional child null mask or published result sidecars. */
           const validity =
-            child.validity &&
+            child?.validity &&
             importWords(graph, id + '-child-mask-' + childIndex, child.validity, resources);
           addGPUAnalyticsWordPass(
             graph,
@@ -299,7 +325,7 @@ for (var element = 0u; element < limit; element++) {
             length,
             {
               ...common,
-              input: {view: input, access: 'read'},
+              ...(input ? {input: {view: input, access: 'read' as const}} : {}),
               ...(validity ? {validity: {view: validity, access: 'read' as const}} : {}),
               output: {view: children[childIndex].output.view, access: 'write'},
               outputValidity: {view: children[childIndex].validity.view, access: 'write'}
@@ -307,14 +333,16 @@ for (var element = 0u; element < limit; element++) {
             `${initialize}
 for (var element = 0u; element < limit; element++) {
   let destination = start + element;
-  if (count == 0u) {
-    output[destination] = 0u;
-    outputValidity[destination] = 0u;
-  } else {
-    let source = offsets[index] + element;
-    output[destination] = input[${getViewElementOffset(input)}u + source];
-    outputValidity[destination] = ${validity ? 'validity[source]' : '1u'};
+  let hasValue = ${source === 'parent' ? 'true' : 'count != 0u'};
+  var value = 0u;
+  var valid = 0u;
+  if (hasValue) {
+    let sourceIndex = ${source === 'parent' ? 'index' : 'offsets[index] + element'};
+    value = ${input ? `input[${getViewElementOffset(input)}u + sourceIndex]` : 'element + 1u'};
+    valid = ${validity ? 'validity[sourceIndex]' : '1u'};
   }
+  output[destination] = value;
+  outputValidity[destination] = valid;
 }
 `
           );
@@ -323,23 +351,52 @@ for (var element = 0u; element < limit; element++) {
       firstParent += length;
     }
 
+    /** Marks only the published prefix as live for downstream SQL, including on replay. */
+    const selectionIndex = fields.findIndex(field => field.source === 'selection');
+    if (capacity && selectionIndex >= 0) {
+      addGPUAnalyticsWordPass(
+        graph,
+        'unnest-published-mask',
+        capacity,
+        {
+          selected: {view: selected.view, access: 'read'},
+          output: {view: children[selectionIndex].output.view, access: 'write'}
+        },
+        'output[index] = select(0u, 1u, index < selected[0]);'
+      );
+    }
     /** Output fields in parent, ordinality, and child order. */
     const schema: GPUField[] = [
-      {name: 'parentIndex', format: 'uint32', nullable: false, metadata: new Map()},
-      {name: 'ordinality', format: 'uint32', nullable: true, metadata: new Map()},
-      ...fields.map(field => ({...field, nullable: true, metadata: new Map()}))
+      ...(identity
+        ? ([
+            {name: 'parentIndex', format: 'uint32', nullable: false, metadata: new Map()},
+            {name: 'ordinality', format: 'uint32', nullable: true, metadata: new Map()}
+          ] as const)
+        : []),
+      ...fields.map(({name, format, source}) => ({
+        name,
+        format,
+        nullable: source !== 'selection',
+        metadata: new Map()
+      }))
     ];
     /** Physical output vectors associated with schema names. */
     const vectors = new Map<string, GPUVector<GPUAnalyticsScalarFormat>>([
-      ['parentIndex', parentIndex.vector],
-      ['ordinality', ordinal.vector],
+      ...(identity
+        ? ([
+            ['parentIndex', identity.parentIndex.vector],
+            ['ordinality', identity.ordinal.vector]
+          ] as const)
+        : []),
       ...fields.map((field, index) => [field.name, children[index].output.vector] as const)
     ]);
     /** Optional child null mask or published result sidecars. */
     const validity = Object.freeze(
       Object.fromEntries([
-        ['ordinality', ordinalValidity.vector],
-        ...fields.map((field, index) => [field.name, children[index].validity.vector])
+        ...(identity ? [['ordinality', identity.ordinalValidity.vector]] : []),
+        ...fields.flatMap((field, index) =>
+          field.source === 'selection' ? [] : [[field.name, children[index].validity.vector]]
+        )
       ])
     );
     table = createGPUAnalyticsResultTable({schema: {metadata: new Map()}}, schema, vectors);

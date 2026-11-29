@@ -256,6 +256,29 @@ export class GPUSQLQuery {
   }
 }
 
+/** Plans the SELECT after a bounded lateral expansion has materialized its input. @internal */
+export function planGPUSQLExpandedSelect(
+  source: string,
+  statement: ReturnType<typeof parseSQLSelectStatement>,
+  frame: GPUDataFrame,
+  selectionColumn: string,
+  resolveSource: (reference: GPUSQLColumnReference) => string,
+  options: GPUSQLQueryOptions
+): GPUSQLQuery {
+  return new GPUSQLQuery(
+    source,
+    buildGPUSQLPlan(
+      {[statement.from.name.toLowerCase()]: frame},
+      lowerGPUSQLStatement({...statement, joins: []}),
+      options.parameters ?? {},
+      options.maxMeanScratchBytes,
+      options.maxReductionScratchBytes,
+      undefined,
+      {resolveSource, selectionColumn}
+    )
+  );
+}
+
 /** Binds compound branches and resolves the trailing clauses against the first output names. */
 function buildGPUSQLUnion(
   tables: Readonly<Record<string, GPUDataFrame>>,
@@ -337,14 +360,31 @@ function buildGPUSQLPlan(
   parameters: GPUDataFrameQueryParameters,
   maxMeanScratchBytes?: number,
   maxReductionScratchBytes?: number,
-  maxJoinProjectionScratchBytes?: number
+  maxJoinProjectionScratchBytes?: number,
+  expanded?: {
+    resolveSource: (reference: GPUSQLColumnReference) => string;
+    selectionColumn: string;
+  }
 ): GPUSQLBoundPlan {
   const frame = tables[statement.table.toLowerCase()];
   if (!frame) throw new Error(`GPUSQL table "${statement.table}" is not registered`);
   let query = new GPUDataFrameQuery(frame, [], frame.columnNames) as unknown as GPUSQLDynamicQuery;
   const qualifier = statement.alias ?? statement.table;
-  const resolve = (reference: GPUSQLColumnReference): string =>
-    resolveGPUSQLColumn(reference, qualifier, frame.columnNames);
+  const resolve =
+    expanded?.resolveSource ??
+    ((reference: GPUSQLColumnReference): string =>
+      resolveGPUSQLColumn(reference, qualifier, frame.columnNames));
+  if (expanded) {
+    // Exclude unpublished capacity before applying the user's predicate or any terminal operation.
+    query = query.filter(
+      new GPUExpression<boolean, string>({
+        kind: 'binary',
+        operator: 'equal',
+        left: {kind: 'column', name: expanded.selectionColumn},
+        right: {kind: 'literal', value: 1}
+      })
+    );
+  }
   /** Right-dependent predicates must see the null-extended joined rows. */
   let joinedWhere: Expression | undefined;
   if (statement.predicate) {
@@ -1297,42 +1337,6 @@ function resolveGPUSQLColumn(
   return reference.name;
 }
 
-/** Isolates the top-level HAVING clause until the shared SELECT parser exposes it. */
-function splitGPUSQLHaving(source: string): {select: string; having?: string} {
-  const tokens = /"(?:""|[^"])*"|'(?:''|[^'])*'|:[A-Za-z_]\w*|[A-Za-z_]\w*|[();]|--[^\r\n]*|\/\*/g;
-  let depth = 0;
-  let start = -1;
-  let predicateStart = -1;
-  let end = source.length;
-  let tailStarted = false;
-  for (const token of source.matchAll(tokens)) {
-    if (token[0].startsWith('--')) continue;
-    if (token[0] === '/*') {
-      throw new Error('GPUSQL does not support SQL comments');
-    }
-    if (token[0] === '(') depth++;
-    if (token[0] === ')') depth--;
-    if (depth !== 0) continue;
-    const keyword = token[0].toUpperCase();
-    if (start !== -1 && ['ORDER', 'LIMIT', 'OFFSET', ';'].includes(keyword)) {
-      end = token.index;
-      break;
-    }
-    if (start === -1 && ['ORDER', 'LIMIT', 'OFFSET', ';'].includes(keyword)) tailStarted = true;
-    if (start === -1 && keyword === 'HAVING') {
-      if (tailStarted) throw new Error('GPUSQL HAVING must precede ORDER BY and pagination');
-      start = token.index;
-      predicateStart = start + token[0].length;
-    }
-  }
-  return start === -1
-    ? {select: source}
-    : {
-        select: source.slice(0, start) + ' ' + source.slice(end),
-        having: source.slice(predicateStart, end)
-      };
-}
-
 /** Reads the reduction supported by GPU SQL, including the SQL AVG spelling. */
 function getGPUSQLAggregateOperation(
   call: Extract<Expression, {type: 'CallExpression'}>
@@ -1378,28 +1382,18 @@ function containsGPUSQLAggregate(expression: Expression): boolean {
 }
 
 /** Parameters retain their names and receive encoding-time values. */
-const SQL_PARAMETER_OPTIONS = {
+export const SQL_PARAMETER_OPTIONS = {
   parseParameter: (name: string) => ({type: 'Identifier' as const, name, gpuSQLParameter: true})
 };
 
 /** Parses the SQL subset supported by the GPU relational planner. */
 function parseGPUSQLStatement(source: string): GPUSQLStatement {
-  const {select, having} = splitGPUSQLHaving(source);
-  return lowerGPUSQLStatement(
-    parseSQLSelectStatement(select, SQL_PARAMETER_OPTIONS),
-    having === undefined
-      ? undefined
-      : parseSQLSelectStatement(
-          'SELECT (' + having + '\n) FROM __gpu_having',
-          SQL_PARAMETER_OPTIONS
-        ).select![0].expression
-  );
+  return lowerGPUSQLStatement(parseSQLSelectStatement(source, SQL_PARAMETER_OPTIONS));
 }
 
 /** Converts one shared parser input into the GPU planner's supported statement. */
 function lowerGPUSQLStatement(
-  statement: ReturnType<typeof parseSQLSelectStatement>,
-  having = statement.having
+  statement: ReturnType<typeof parseSQLSelectStatement>
 ): GPUSQLStatement {
   if (statement.offset !== undefined && statement.offset > 0xffffffff) {
     throw new Error('GPUSQL OFFSET must fit an unsigned 32-bit row count');
@@ -1449,7 +1443,7 @@ function lowerGPUSQLStatement(
     alias: statement.from.alias,
     join: loweredJoin,
     predicate: statement.where as Expression | undefined,
-    having,
+    having: statement.having,
     groupBy: statement.groupBy?.length
       ? statement.groupBy.map(expression => expression as Expression)
       : undefined,
@@ -1478,7 +1472,7 @@ function getGPUSQLProjectionItem<Item>(
 }
 
 /** Reads a source column name or a two-part qualified column reference. */
-function readGPUSQLColumn(
+export function readGPUSQLColumn(
   node: Extract<Expression, {type: 'BinaryExpression'}>['left']
 ): GPUSQLColumnReference {
   const expression = node as Expression;

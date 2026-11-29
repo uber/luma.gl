@@ -9,10 +9,19 @@ Arrow adapters handle upload and readback at the application boundary.
 | --- | --- |
 | Share expression lowering | Route SQL and portable ASTs through the same operator mapping. Preserve qualified identifiers and runtime SQL parameters. Support bounded membership predicates with SQL null semantics. |
 | Cover packed vectors | Wire the existing portable vector syntax and layout metadata into execution. Verify Arrow round trips and direct vertex consumption with packed strides. |
-| Verify semantics | Compare identical queries against math.gl Arrow and WebGPU for null propagation, named parameters, casts, and stable pagination. Record intentional differences such as integer overflow behavior. |
+| Verify semantics | Compare identical queries against math.gl Arrow and WebGPU for null propagation, named parameters, casts, and stable pagination. Verify TRY recovery for cast overflow and document error handling at the GPU boundary. |
 | Extend expressions | Support searched CASE for scalar numeric output. Support absolute value, integer rounding, scalar null handling, and explicit 32-bit scalar casts. Support square root, logarithms, and inverse trigonometric functions with null results for invalid domains. |
 | Paginate ordered results | Apply SQL OFFSET and LIMIT to a global GPU sort. Keep the dense permutation and per-batch selections consistent. |
 | Extend relational queries | Support multi-column sorting and grouping, then widen join key and cardinality support. Check results across batches and preserve the GPU residency contract. |
+
+## Relational and parity tranches
+
+| Tranche | Landed or implemented | Remaining |
+| --- | --- | --- |
+| General GPU SQL joins | Native bounded join pairs support repeated right keys and up to four packed keys ([#4073](https://github.com/visgl/luma.gl/pull/4073)). | Bind composite SQL ON clauses to pair output, gather both sides, support joined aggregation, and use a scalable index. |
+| Compound queries and nested inputs | Ordered and paginated UNION ALL ([#4076](https://github.com/visgl/luma.gl/pull/4076)), native expansion ([#4078](https://github.com/visgl/luma.gl/pull/4078)), and bounded SQL CROSS and LEFT UNNEST with ordinality, filters, and aggregates. | Extend the supported Arrow child types and compose lateral expansion with additional joins when those features are needed. |
+| Shared SQL semantics | Use the math.gl statement parser through HAVING. Verify checked 32-bit casts and TRY against math.gl Arrow SQL. | Extend shared type conformance and text-key support across grouping, ordering, and joins. |
+| Memory-bounded execution | Bounded publication and explicit scratch budgets cover selected operators. | Add partitioned joins and sorts with spill. Measure peak GPU memory and end-to-end throughput across batch layouts. |
 
 See the [GPU SQL reference](../../docs/api-reference/experimental/gpu-sql.md) for the
 supported query surface and the [GPU Core roadmap](gpugraph-roadmap.md) for execution infrastructure.
