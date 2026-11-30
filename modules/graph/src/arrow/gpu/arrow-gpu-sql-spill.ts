@@ -27,18 +27,40 @@ import {
   joinArrowTablesWithGPU,
   sortArrowTableWithGPU,
   type ArrowGPUExternalJoinOptions,
+  type ArrowGPUExternalJoinPairs,
   type ArrowGPUExternalSortKey,
   type ArrowGPUExternalSortOptions
 } from './arrow-gpu-external';
+
+import {joinArrowBatchesWithGPU} from './arrow-gpu-payload-join';
+import {sortArrowBatchesWithGPU, type ArrowGPUPayloadSpill} from './arrow-gpu-payload-sort';
+
+/** A replayable Arrow batch source with a declared schema for SQL planning. */
+export type ArrowGPUSQLBatchSource = {
+  /** Schema advertised by every batch produced by this source. */
+  readonly schema: Schema;
+  /** Opens a fresh batch stream for each execution of a bound query. */
+  batches(): AsyncIterable<Table>;
+};
 
 /** Resource limits and spill storage for a host-backed GPU SQL catalog. */
 export type ArrowGPUSQLSpillOptions = Readonly<{
   /** Maximum input rows in a GPU projection or filter submission. */
   batchRows: number;
   /** Bounds and spill storage for partitioned equality joins. */
-  join: Omit<ArrowGPUExternalJoinOptions, 'keys' | 'type' | 'signal'>;
+  join: Omit<ArrowGPUExternalJoinOptions, 'keys' | 'type' | 'signal'> & {
+    /** Partition input payloads into out-of-core pages before matching. */
+    payloadSpill?: ArrowGPUPayloadSpill;
+    /** Maximum partition page rows, defaulting to batchRows. */
+    pageRows?: number;
+  };
   /** Bounds and spill storage for external ordering. */
-  order: Omit<ArrowGPUExternalSortOptions, 'keys' | 'offset' | 'limit' | 'signal'>;
+  order: Omit<ArrowGPUExternalSortOptions, 'keys' | 'offset' | 'limit' | 'signal'> & {
+    /** Spill sorted payload pages rather than retaining projected Arrow buffers in memory. */
+    payloadSpill?: ArrowGPUPayloadSpill;
+    /** Maximum input pages held by the payload merge, defaulting to eight. */
+    mergeFanIn?: number;
+  };
 }>;
 
 /** Execution stages selected by a spill-backed SQL plan. */
@@ -52,7 +74,12 @@ export type ArrowGPUSQLSpillPlan = Readonly<{
 }>;
 
 /** An Arrow input plus the names visible to the shared SQL binder. */
-type Relation = {table: Table; columnNames: readonly string[]};
+type Relation = {
+  table?: Table;
+  schema: Schema;
+  columnNames: readonly string[];
+  batches(): AsyncIterable<Table> | Iterable<Table>;
+};
 /** Shared parser statement used by the resident and spill-backed routes. */
 type SelectStatement = ReturnType<typeof parseSQLSelectStatement>;
 /** Shared join binding specialized to host-backed relations. */
@@ -61,11 +88,11 @@ type JoinBinding = ReturnType<typeof bindGPUSQLJoin<Relation>>;
 /**
  * Creates a GPU SQL catalog over host-resident Arrow tables. The ordinary SQL binder runs
  * projection and WHERE in bounded GPU batches. Joins and global sorts use external operators
- * with caller-supplied spill storage. Ordered output holds projected Arrow batches on the host.
+ * with caller-supplied spill storage. Arrow batch sources and payload spill enable larger-than-memory sorting.
  */
 export function makeArrowGPUSQLSpillContext(
   device: Device,
-  tables: Readonly<Record<string, Table>>,
+  tables: Readonly<Record<string, Table | ArrowGPUSQLBatchSource>>,
   limits: ArrowGPUSQLSpillOptions
 ): {query(sql: string, options?: GPUSQLQueryOptions): ArrowGPUSQLSpillPlan} {
   /** Capture the execution bounds before returning replayable plans. */
@@ -78,11 +105,16 @@ export function makeArrowGPUSQLSpillContext(
     throw new Error('Spill-backed GPU SQL requires a positive batchRows limit');
   /** Canonical registrations are shared by the join and single-input paths. */
   const catalog: Record<string, Relation> = Object.create(null);
-  for (const [name, table] of Object.entries(tables)) {
+  for (const [name, source] of Object.entries(tables)) {
     /** SQL table names are case-insensitive. */
     const canonical = name.toLowerCase();
     if (catalog[canonical]) throw new Error('Duplicate spill-backed GPU SQL table: ' + name);
-    catalog[canonical] = {table, columnNames: table.schema.names.map(String)};
+    catalog[canonical] = {
+      table: source instanceof Table ? source : undefined,
+      schema: source.schema,
+      columnNames: source.schema.fields.map(field => field.name),
+      batches: () => (source instanceof Table ? [source] : source.batches())
+    };
   }
 
   return GPUSQLContext.withExecution<ArrowGPUSQLSpillPlan>((sql, {inputs, ...tail}, options) => {
@@ -160,6 +192,13 @@ export function makeArrowGPUSQLSpillContext(
     };
     /** The same composite ON and qualification rules apply on both execution backends. */
     const join = local.joins.length ? bindGPUSQLJoin(local, catalog) : undefined;
+    if (join && (!join.left.table || !join.right.table) && !joinLimits.payloadSpill)
+      throw new Error('Joining streaming Arrow sources requires payload spill storage');
+    /** A spill-backed join can hand its result to the same store without buffering payloads. */
+    const orderPayloadSpill =
+      orderLimits.payloadSpill ?? (join ? joinLimits.payloadSpill : undefined);
+    if (keys.length && !source.table && !orderPayloadSpill)
+      throw new Error('Ordering a streaming Arrow source requires payload spill storage');
     /** Validate source references and skip unused Arrow payloads before upload. */
     const resolveSource = (reference: GPUSQLColumnReference) => {
       if (
@@ -232,52 +271,75 @@ export function makeArrowGPUSQLSpillContext(
       }
     }
 
-    /** Routes matching and ordering through the existing external operators. */
-    async function* execute({signal}: {signal?: AbortSignal} = {}): AsyncGenerator<Table> {
-      signal?.throwIfAborted();
-      if (!limit) return;
-      /** Joined chunks already respect pair bounds. Additional slicing bounds projection. */
-      const inputs = join ? gatherJoinedBatches(device, join, joinLimits, signal) : [source.table];
-      /** Ordered plans retain projected batches on the host until the external merge. */
-      const ordered: Table[] = [];
-      /** Rows left to skip across all filtered chunks. */
-      let skipped = offset;
-      /** Rows left to publish across all filtered chunks. */
-      let remaining = limit;
+    /** Produces bounded GPU-filtered and projected chunks without retaining prior inputs. */
+    async function* projectBatches(signal?: AbortSignal): AsyncGenerator<Table> {
+      /** Selects the joined row stream or opens a fresh registered input stream. */
+      const inputs = join
+        ? gatherJoinedBatches(device, join, joinLimits, batchRows, signal)
+        : source.batches();
       for await (const table of inputs) {
         for (let start = 0; start < table.numRows; start += batchRows) {
           signal?.throwIfAborted();
-          /** Apply WHERE before changing global page counters or building sort runs. */
+          /** Materializes one GPU-filtered chunk and releases its GPU allocations. */
           const batch = await project(table.slice(start, start + batchRows));
           signal?.throwIfAborted();
-          if (!batch.numRows) continue;
-          if (keys.length) {
-            ordered.push(batch);
-          } else {
-            /** Consume the global page across batch and partition boundaries. */
-            const first = Math.min(skipped, batch.numRows);
-            skipped -= first;
-            const count = Math.min(remaining, batch.numRows - first);
-            if (count) yield batch.slice(first, first + count);
-            remaining -= count;
-            if (!remaining) return;
-          }
+          if (batch.numRows) yield batch;
         }
       }
-      if (ordered.length) {
-        /** Reuse projected Arrow buffers without copying their payloads into a single batch. */
-        const table = new Table(
-          ordered[0].schema,
-          ordered.flatMap(batch => batch.batches)
-        );
-        for await (const batch of sortArrowTableWithGPU(device, table, {
-          ...orderLimits,
-          keys,
-          offset,
-          limit: Number.isFinite(limit) ? limit : table.numRows,
-          signal
-        }))
-          yield batch.select(visible);
+    }
+
+    /** Routes matching and ordering through the configured external operators. */
+    async function* execute({signal}: {signal?: AbortSignal} = {}): AsyncGenerator<Table> {
+      signal?.throwIfAborted();
+      if (!limit) return;
+      /** Bounded GPU output consumed by paging or the external sort. */
+      const projected = projectBatches(signal);
+      if (keys.length) {
+        if (orderPayloadSpill) {
+          for await (const batch of sortArrowBatchesWithGPU(device, projected, {
+            ...orderLimits,
+            payloadSpill: orderPayloadSpill,
+            keys,
+            offset,
+            limit: statement.limit,
+            signal
+          }))
+            yield batch.select(visible);
+        } else {
+          /** Retains projected chunks only on the in-memory index spill path. */
+          const ordered: Table[] = [];
+          for await (const batch of projected) ordered.push(batch);
+          if (ordered.length) {
+            const table = new Table(
+              ordered[0].schema,
+              ordered.flatMap(batch => batch.batches)
+            );
+            for await (const batch of sortArrowTableWithGPU(device, table, {
+              ...orderLimits,
+              keys,
+              offset,
+              limit: statement.limit,
+              signal
+            }))
+              yield batch.select(visible);
+          }
+        }
+        return;
+      }
+
+      /** Number of qualifying rows left to skip across input batches. */
+      let skipped = offset;
+      /** Number of qualifying rows left to publish. */
+      let remaining = limit;
+      for await (const batch of projected) {
+        /** Start of the selected window within this batch. */
+        const first = Math.min(skipped, batch.numRows);
+        skipped -= first;
+        /** Rows available for publication within the global limit. */
+        const count = Math.min(remaining, batch.numRows - first);
+        if (count) yield batch.slice(first, first + count);
+        remaining -= count;
+        if (!remaining) return;
       }
     }
     // Prefer the specialized host boundary when a query plans an external operator.
@@ -295,54 +357,86 @@ export function makeArrowGPUSQLSpillContext(
   });
 }
 
-/** Gathers only the Arrow payloads referenced by the shared join binder. */
+/** Gathers only referenced payloads from the resident or spill-backed pair stream. */
 async function* gatherJoinedBatches(
   device: Device,
   join: JoinBinding,
   limits: ArrowGPUSQLSpillOptions['join'],
+  batchRows: number,
   signal?: AbortSignal
 ): AsyncGenerator<Table> {
-  /** Source views retain the original row numbers while dropping unused payload columns. */
-  const left = join.left.table.select([
+  /** Payload fields needed from the left source after matching. */
+  const leftColumns = [
     ...new Set(join.fields.filter(field => field.side === 'left').map(field => field.column))
-  ]);
-  /** Borrow only the referenced right payload columns. */
-  const right = join.right.table.select([
+  ];
+  /** Payload fields needed from the right source after matching. */
+  const rightColumns = [
     ...new Set(join.fields.filter(field => field.side === 'right').map(field => field.column))
-  ]);
-  for await (const pairs of joinArrowTablesWithGPU(device, join.left.table, join.right.table, {
-    ...limits,
-    keys: join.keys,
-    type: join.type,
-    signal
-  })) {
-    /** Arrow take preserves payload types and represents negative right identities as null. */
-    const leftRows = left.numCols ? takeArrowTableRows(left, pairs.left) : undefined;
-    /** A schema-only right side has no source rows to gather. */
-    const rightRows =
-      right.numCols && right.numRows ? takeArrowTableRows(right, pairs.right) : undefined;
-    /** Preserve schema metadata for normalized text keys, including null-extended fields. */
-    const fields = join.fields.map(({source, name, column, side}) => {
-      /** The source field carries its Arrow type and metadata. */
-      const field = source.table.schema.fields.find(candidate => candidate.name === column)!;
+  ];
+  const schema = new Schema(
+    join.fields.map(({source, name, column, side}) => {
+      /** Declared Arrow field for this bound payload. */
+      const field = source.schema.fields.find(candidate => candidate.name === column)!;
       return new Field(
         name,
         field.type,
         field.nullable || (side === 'right' && join.type === 'left'),
         field.metadata
       );
-    });
-    /** Taking a payload may return several Arrow batches, which can be aligned by Table. */
+    })
+  );
+  /** Bound join controls shared by both storage paths. */
+  const options = {...limits, keys: join.keys, type: join.type, signal};
+
+  if (limits.payloadSpill) {
+    /** Projects join inputs before they enter payload spill storage. */
+    const bind = async function* (relation: Relation, columns: string[]) {
+      for await (const table of relation.batches()) yield table.select(columns);
+    };
+    /** Left stream restricted to key and requested payload fields. */
+    const left = bind(join.left, [...new Set([...leftColumns, ...join.keys.map(key => key.left)])]);
+    /** Right stream restricted to key and requested payload fields. */
+    const right = bind(join.right, [
+      ...new Set([...rightColumns, ...join.keys.map(key => key.right)])
+    ]);
+    for await (const {left: leftPage, right: rightPage, pairs} of joinArrowBatchesWithGPU(
+      device,
+      left,
+      right,
+      {...options, payloadSpill: limits.payloadSpill, pageRows: limits.pageRows ?? batchRows}
+    )) {
+      yield gather(pairs, leftPage.select(leftColumns), rightPage?.select(rightColumns));
+    }
+  } else {
+    // Streaming registrations are rejected during binding when no payload storage is available.
+    /** Full left relation on the index-only path. */
+    const leftTable = join.left.table!;
+    /** Full right relation on the index-only path. */
+    const rightTable = join.right.table!;
+    /** Borrows only referenced left payload fields. */
+    const left = leftTable.select(leftColumns);
+    /** Borrows only referenced right payload fields. */
+    const right = rightTable.select(rightColumns);
+    for await (const pairs of joinArrowTablesWithGPU(device, leftTable, rightTable, options))
+      yield gather(pairs, left, right);
+  }
+
+  /** Materializes the bound SQL payload names for one bounded pair chunk. */
+  function gather(pairs: ArrowGPUExternalJoinPairs, left: Table, right?: Table): Table {
+    /** Gathers referenced left cells using page-local row IDs. */
+    const leftRows = left.numCols ? takeArrowTableRows(left, pairs.left) : undefined;
+    /** Gathers referenced right cells when a right source page is available. */
+    const rightRows =
+      right?.numCols && right.numRows ? takeArrowTableRows(right, pairs.right) : undefined;
+    /** Publishes bound payload columns and synthesizes null extensions. */
     const columns = Object.fromEntries(
       join.fields.map(({column, side, name}, index) => [
         name,
         (side === 'left' ? leftRows : rightRows)?.getChild(column) ??
-          vectorFromArray(Array(pairs.left.length).fill(null), fields[index].type)
+          vectorFromArray(Array(pairs.left.length).fill(null), schema.fields[index].type)
       ])
     );
-    /** Literal-only queries still need one row per published pair. */
-    const schema = new Schema(fields);
-    yield fields.length
+    return schema.fields.length
       ? new Table(schema, columns)
       : new Table(schema, [
           new RecordBatch(

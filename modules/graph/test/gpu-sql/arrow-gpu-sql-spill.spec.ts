@@ -5,7 +5,10 @@
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {
   encodeArrowGPUTextKeys,
+  makeArrowGPUPayloadOPFSSpill,
   makeArrowGPUSQLSpillContext,
+  sortArrowBatchesWithGPU,
+  type ArrowGPUPayloadSpill,
   type ArrowGPUIndexSpill
 } from '@luma.gl/graph/arrow';
 import {queryArrowSQL} from '@math.gl/sql/query';
@@ -207,4 +210,195 @@ test('projects literals without uploading unused columns and preserves the sourc
     flags.push(...(batch.getChild('flag') ?? []));
   }
   expect(flags).toEqual([1, 1, 1]);
+});
+
+test.each([
+  true,
+  false
+])('streams an OPFS-backed LEFT JOIN into a bounded multipass sort (stream left: %s)', async streamLeft => {
+  const device = await getWebGPUTestDevice();
+  if (!device || !navigator.storage?.getDirectory) return;
+  const root = await navigator.storage.getDirectory();
+  const directoryName = 'luma-payload-test-' + crypto.randomUUID();
+  const directory = await root.getDirectoryHandle(directoryName, {create: true});
+  try {
+    const store = makeArrowGPUPayloadOPFSSpill(directory);
+    let projectedWrites = 0;
+    const payloadSpill: ArrowGPUPayloadSpill = {
+      write(page) {
+        if (page.getChild('id') && page.getChild('score')) projectedWrites++;
+        return store.write(page);
+      }
+    };
+    const orders = new arrow.Table({
+      id: arrow.vectorFromArray([1, 2, 3, 4, 5], new arrow.Int32()),
+      key: arrow.vectorFromArray([7, 8, null, 7, 10], new arrow.Int32())
+    });
+    const scores = arrow.tableFromArrays({
+      lookup: Int32Array.of(7, 8, 7, 9),
+      score: Int32Array.of(3, 15, 11, 10)
+    });
+    let sourceExecutions = 0;
+    let closed = 0;
+    const stream = (table: arrow.Table) => ({
+      schema: table.schema,
+      async *batches() {
+        sourceExecutions++;
+        try {
+          for (let index = 0; index < table.numRows; index++) yield table.slice(index, index + 1);
+        } finally {
+          closed++;
+        }
+      }
+    });
+    const context = makeArrowGPUSQLSpillContext(
+      device,
+      {orders: streamLeft ? stream(orders) : orders, scores: stream(scores)},
+      {
+        batchRows: 1,
+        join: {tileRows: 1, pairCapacity: 1, partitions: 2, pageRows: 1, payloadSpill},
+        order: {
+          runRows: 1,
+          outputRows: 2,
+          spillPageRows: 1,
+          mergeFanIn: 2,
+          ...(streamLeft ? {payloadSpill} : {})
+        }
+      }
+    );
+    const sql =
+      'SELECT l.id AS id, r.score AS score FROM orders l LEFT JOIN scores r ON l.key = r.lookup ORDER BY score DESC NULLS LAST, id LIMIT 5 OFFSET 1';
+    const plan = context.query(sql);
+    const expected = queryArrowSQL(
+      sql,
+      new Map([
+        ['orders', orders],
+        ['scores', scores]
+      ])
+    );
+    const output = [];
+    for await (const batch of plan.execute()) {
+      expect(batch.numRows).toBeLessThanOrEqual(2);
+      output.push(...Array.from(batch, row => row.toJSON()));
+    }
+    expect(output).toEqual(Array.from(expected, row => row.toJSON()));
+    for await (const batch of plan.execute()) {
+      expect(batch.numRows).toBe(2);
+      break;
+    }
+    expect(sourceExecutions).toBe(streamLeft ? 4 : 2);
+    expect(closed).toBe(sourceExecutions);
+    expect(projectedWrites).toBeGreaterThan(6);
+    const remaining = [];
+    for await (const entry of directory.values()) remaining.push(entry.name);
+    expect(remaining).toEqual([]);
+  } finally {
+    await root.removeEntry(directoryName, {recursive: true});
+  }
+});
+
+test('merges UTF-8 spill pages stably across runs and releases pages on read failure', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const batches = Array.from({length: 7}, (_, index) => {
+    const raw = new arrow.Table({
+      id: arrow.vectorFromArray([index], new arrow.Int32()),
+      label: arrow.vectorFromArray([index === 4 ? null : index === 1 ? 'a' : 'é'], new arrow.Utf8())
+    });
+    return encodeArrowGPUTextKeys({raw}, [[{table: 'raw', column: 'label'}]]).raw;
+  });
+  let failRead = false;
+  let failDestroy = false;
+  let reads = 0;
+  let live = 0;
+  const payloadSpill: ArrowGPUPayloadSpill = {
+    async write(table) {
+      const bytes = arrow.tableToIPC(table);
+      live++;
+      return {
+        async read() {
+          if (++reads === 3 && failRead) throw new Error('Injected payload read failure');
+          return arrow.tableFromIPC(bytes);
+        },
+        destroy() {
+          if (failDestroy) {
+            failDestroy = false;
+            throw new Error('Injected retirement failure');
+          }
+          live--;
+        }
+      };
+    }
+  };
+  const sort = () =>
+    sortArrowBatchesWithGPU(device, batches, {
+      keys: [{column: 'label', nulls: 'first'}],
+      runRows: 1,
+      spillPageRows: 2,
+      outputRows: 3,
+      mergeFanIn: 2,
+      payloadSpill
+    });
+  const out = [];
+  for await (const chunk of sort()) out.push(...Array.from(chunk.getChild('id') ?? []));
+  expect(out).toEqual([4, 1, 0, 2, 3, 5, 6]);
+  expect(live).toBe(0);
+  reads = 0;
+  failRead = true;
+  await expect(async () => {
+    for await (const _chunk of sort()) {
+      // The third spill read fails before emitting any result.
+    }
+  }).rejects.toThrow('Injected payload read failure');
+  expect(live).toBe(0);
+  failRead = false;
+  failDestroy = true;
+  await expect(async () => {
+    for await (const _chunk of sort()) {
+      // Intermediate run retirement fails once before the final cleanup sweep.
+    }
+  }).rejects.toThrow('Injected retirement failure');
+  expect(live).toBe(0);
+});
+
+test('serializes projected columns from a shared text codebook into OPFS payload pages', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device || !navigator.storage?.getDirectory) return;
+  const root = await navigator.storage.getDirectory();
+  const name = 'luma-text-spill-test-' + crypto.randomUUID();
+  const directory = await root.getDirectoryHandle(name, {create: true});
+  try {
+    const raw = arrow.tableFromArrays({
+      first: arrow.vectorFromArray(['b', 'a', 'é'], new arrow.Utf8()),
+      second: arrow.vectorFromArray(['a', 'é', 'b'], new arrow.Utf8())
+    });
+    const {words} = encodeArrowGPUTextKeys({words: raw}, [
+      [
+        {table: 'words', column: 'first'},
+        {table: 'words', column: 'second'}
+      ]
+    ]);
+    const payloadSpill = makeArrowGPUPayloadOPFSSpill(directory);
+    const context = makeArrowGPUSQLSpillContext(
+      device,
+      {words},
+      {
+        batchRows: 1,
+        join: {tileRows: 1, pairCapacity: 1},
+        order: {runRows: 1, spillPageRows: 1, mergeFanIn: 2, payloadSpill}
+      }
+    );
+    const rows = [];
+    for await (const table of context
+      .query('SELECT first, second FROM words ORDER BY first')
+      .execute())
+      rows.push(...Array.from(table, row => row.toJSON()));
+    expect(rows).toEqual([
+      {first: 'a', second: 'é'},
+      {first: 'b', second: 'a'},
+      {first: 'é', second: 'b'}
+    ]);
+  } finally {
+    await root.removeEntry(name, {recursive: true});
+  }
 });
