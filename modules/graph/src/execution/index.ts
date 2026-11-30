@@ -17,3 +17,5 @@ export type {
   RenderKernelDrawOptions,
   RenderKernelIndirectDrawOptions
 } from './compute/render-kernel';
+
+export {getPlatformInfo} from './utils/get-platform-info';
