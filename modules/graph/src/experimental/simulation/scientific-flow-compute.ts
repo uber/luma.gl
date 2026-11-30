@@ -2,72 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type Device, type ComputePass} from '@luma.gl/core';
-import {Kernel} from '../../execution/compute/kernel';
-import {SCIENTIFIC_FLOW_SAMPLING} from './scientific-flow-sampling-shaders';
+import {Buffer, type Texture, type Device, type ComputePass} from '@luma.gl/core';
+import type {Kernel} from '../../execution/compute/kernel';
+import {createScientificFlowKernel} from './scientific-flow-kernel';
 import type {ScientificFlowField} from './scientific-flow-field';
-
-const WGSL = /* wgsl */ `
-struct Parameters {
-  domain: vec4<f32>,
-  simulation: vec4<f32>,
-  counters: vec4<u32>,
-  temporal: vec4<f32>
-};
-@group(0) @binding(0) var<uniform> parameters: Parameters;
-@group(0) @binding(1) var<storage, read> previous: array<vec4<f32>>;
-@group(0) @binding(2) var<storage, read_write> next: array<vec4<f32>>;
-@group(0) @binding(3) var velocityField: texture_2d<f32>;
-@group(0) @binding(4) var nextVelocityField: texture_2d<f32>;
-
-${SCIENTIFIC_FLOW_SAMPLING}
-fn hash(x: u32) -> f32 {
-  var value = x;
-  value = (value ^ (value >> 16u)) * 2246822519u;
-  value = (value ^ (value >> 13u)) * 3266489917u;
-  return f32((value ^ (value >> 16u)) >> 8u) / 16777216.0;
-}
-fn advect(initial: vec4<f32>, particleIndex: u32, substep: u32) -> vec4<f32> {
-  var particle = initial;
-  // Interpolate between batch endpoints so the final stage lands exactly on its snapshot.
-  let fraction = mix(parameters.temporal.x, parameters.temporal.y, f32(substep) / parameters.temporal.z);
-  let middleFraction = mix(parameters.temporal.x, parameters.temporal.y, (f32(substep) + 0.5) / parameters.temporal.z);
-  let endFraction = mix(parameters.temporal.x, parameters.temporal.y, f32(substep + 1u) / parameters.temporal.z);
-  let deltaTime = parameters.simulation.x;
-  let first = velocity(particle.xy, fraction);
-  let midpoint = particle.xy + first.xy * (deltaTime * 0.5);
-  let middle = velocity(midpoint, middleFraction);
-  var destination = particle.xy + middle.xy * deltaTime;
-  var stagesValid = middle.z;
-  if (parameters.simulation.z > 0.5) {
-    let third = velocity(particle.xy + middle.xy * (deltaTime * 0.5), middleFraction);
-    let fourth = velocity(particle.xy + third.xy * deltaTime, endFraction);
-    destination = particle.xy + (first.xy + 2.0 * middle.xy + 2.0 * third.xy + fourth.xy) * (deltaTime / 6.0);
-    stagesValid = min(stagesValid, min(third.z, fourth.z));
-  }
-  let last = velocity(destination, endFraction);
-  if (particle.z < 0.0 || particle.z + deltaTime >= parameters.simulation.y ||
-      first.z < 0.5 || stagesValid < 0.5 || last.z < 0.5) {
-    let seed = particleIndex * 747796405u + parameters.counters.z * 2891336453u + parameters.counters.w + substep;
-    let location = vec2<f32>(hash(seed), hash(seed + 1013904223u));
-    let valid = velocity(location, endFraction).z > 0.5;
-    particle = vec4<f32>(location, select(-1.0, select(0.0, hash(seed + 1664525u) * parameters.simulation.y, particle.w == 0.0), valid), (particle.w + 1.0) % 65536.0);
-  } else {
-    particle = vec4<f32>(wrapPosition(destination), particle.z + deltaTime, particle.w);
-  }
-  return particle;
-}
-@compute @workgroup_size(128)
-fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
-  let particleIndex = invocation.x;
-  if (particleIndex >= parameters.counters.x) {return;}
-  var particle = previous[particleIndex];
-  for (var substep = 0u; substep < u32(parameters.temporal.z); substep++) {
-    particle = advect(particle, particleIndex, substep);
-  }
-  next[particleIndex] = particle;
-}
-`;
 
 export class ScientificFlowCompute {
   readonly particleCount: number;
@@ -129,31 +67,7 @@ export class ScientificFlowCompute {
       byteLength: 64,
       usage: Buffer.UNIFORM | Buffer.COPY_DST
     });
-    this.kernel = new Kernel(device, {
-      id: 'scientific-flow-advection',
-      source: WGSL,
-      shaderLayout: {
-        bindings: [
-          {name: 'parameters', type: 'uniform', group: 0, location: 0},
-          {name: 'previous', type: 'read-only-storage', group: 0, location: 1},
-          {name: 'next', type: 'storage', group: 0, location: 2},
-          {
-            name: 'velocityField',
-            type: 'texture',
-            group: 0,
-            location: 3,
-            sampleType: 'unfilterable-float'
-          },
-          {
-            name: 'nextVelocityField',
-            type: 'texture',
-            group: 0,
-            location: 4,
-            sampleType: 'unfilterable-float'
-          }
-        ]
-      }
-    });
+    this.kernel = createScientificFlowKernel(device);
   }
   /** Bind a collocated timestamp pair. The graph owns and validates these fields. */
   setTimeInterval(
@@ -217,6 +131,28 @@ export class ScientificFlowCompute {
 
   /** Substeps execute in one dispatch with immutable parameters. Submit before recording again. */
   encode(pass: ComputePass, deltaTime: number, substeps = 1): void {
+    this.encodeBound(pass, deltaTime, substeps, {
+      parameters: this.uniforms,
+      previous: this.output,
+      next: this.previous,
+      velocityField: this.field.texture,
+      nextVelocityField: this.nextField.texture
+    });
+  }
+
+  /** @internal Encode the resources resolved for this command-graph invocation. */
+  encodeBound(
+    pass: ComputePass,
+    deltaTime: number,
+    substeps: number,
+    bindings: {
+      parameters: Buffer;
+      previous: Buffer;
+      next: Buffer;
+      velocityField: Texture;
+      nextVelocityField: Texture;
+    }
+  ): void {
     this.validateStep(deltaTime, substeps);
     const [west, south, east, north] = this.field.field.bounds;
     const bytes = new ArrayBuffer(64);
@@ -246,17 +182,8 @@ export class ScientificFlowCompute {
       substeps,
       0
     ].forEach((value, index) => view.setFloat32(48 + index * 4, value, true));
-    this.uniforms.write(new Uint8Array(bytes));
-    this.kernel.dispatch(pass, {
-      x: Math.ceil(this.particleCount / 128),
-      bindings: {
-        parameters: this.uniforms,
-        previous: this.state[this.current],
-        next: this.state[1 - this.current],
-        velocityField: this.field.texture,
-        nextVelocityField: this.nextField.texture
-      }
-    });
+    bindings.parameters.write(new Uint8Array(bytes));
+    this.kernel.dispatch(pass, {x: Math.ceil(this.particleCount / 128), bindings});
     this.current = 1 - this.current;
     this.frame = (this.frame + substeps) >>> 0;
     // Compensated, interval-relative accumulation avoids adding frame durations to an epoch.

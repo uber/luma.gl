@@ -23,6 +23,21 @@ Export general-purpose definitions from `@luma.gl/graph`. Export domain definiti
 library that implements them. Existing expression built-ins such as `sqrt` and `sin`
 stay inside expressions, and evaluator functions retain their own API.
 
+## GPU modules as graph libraries
+
+A domain library exports operations that read and produce named graph values.
+Keep shader code and command producers in the module that implements the work.
+A producer can also serve a lower-level command graph, so both entry points
+report the same GPU resource dependencies and scheduling costs. Applications
+import the operations they use directly.
+
+Some libraries need a controller. For example, scientific advection exposes
+`gpuAdvectParticles` for one integration step; `ScientificFlowGraph` owns playback
+time, resident field snapshots and rotating particle buffers. The sphere world
+owns solver state across steps. These classes can orchestrate the same GPU work
+that an application composes itself. A shared controller interface is a possibility
+once multiple libraries need the same lifecycle or execution methods.
+
 ## What can I pass to graph.add()?
 
 For fixed-port operations, the two-argument form accepts a `GPUGraphOperation` definition and a map of its

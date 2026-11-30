@@ -418,15 +418,7 @@ struct View {size: vec4f, options: vec4f};
             for (const encoding of traceResult.encodings)
               controls.diagnostics.record(graph.commandGraph, encoding);
           } else {
-            const substeps = Math.max(
-              1,
-              Math.ceil(
-                deltaTime /
-                  (graph instanceof SphericalFlowGraph
-                    ? graph.maximumTimeStep
-                    : graph.simulation.maximumTimeStep)
-              )
-            );
+            const substeps = Math.max(1, Math.ceil(deltaTime / graph.maximumTimeStep));
             const querySet =
               graphSamples++ % 60 === 0 && device.features.has('timestamp-query')
                 ? device.createQuerySet({type: 'timestamp', count: 2})

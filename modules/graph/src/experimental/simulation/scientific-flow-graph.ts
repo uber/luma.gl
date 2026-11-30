@@ -8,6 +8,7 @@ import {
   type CompiledGPUCommandGraph,
   type GPUCommandGraphEncoding
 } from '../../gpu-core/index';
+import {createScientificFlowNode} from './scientific-flow-kernel';
 import {ScientificFlowCompute} from './scientific-flow-compute';
 import {ScientificFlowField, type ScientificFlowInput} from './scientific-flow-field';
 
@@ -80,28 +81,28 @@ export class ScientificFlowGraph {
       };
       const velocity = graph.importTexture({id: 'flow-velocity', ...textureDescriptor});
       const nextVelocity = graph.importTexture({id: 'flow-next-velocity', ...textureDescriptor});
-      graph.addComputePass({
-        id: 'advect-particles',
-        resources: [
-          {buffer: uniforms, usage: 'uniform'},
-          {buffer: previous, usage: 'storage-read'},
-          {buffer: next, usage: 'storage-write'},
-          {texture: velocity, usage: 'sampled'},
-          {texture: nextVelocity, usage: 'sampled'}
-        ],
-        workload: {
-          operation: 'RungeKuttaAdvection',
-          commandCount: 1,
-          maximumWorkgroupCount: Math.ceil(this.simulation.particleCount / 128),
-          maximumInvocationCount: Math.ceil(this.simulation.particleCount / 128) * 128,
-          readByteLength: byteLength,
-          writeByteLength: byteLength
-        },
-        compile: () => ({
-          encode: ({computePass, parameters}) =>
-            this.simulation.encode(computePass, parameters.deltaTime, parameters.substeps)
+      graph.add(
+        createScientificFlowNode<{deltaTime: number; substeps: number}>({
+          id: 'advect-particles',
+          count: this.simulation.particleCount,
+          previous,
+          next,
+          parameters: uniforms,
+          parameterUsage: 'uniform',
+          field: velocity,
+          following: nextVelocity,
+          compile: () => ({
+            encode: ({computePass, parameters, getBuffer, getTexture}) =>
+              this.simulation.encodeBound(computePass, parameters.deltaTime, parameters.substeps, {
+                previous: getBuffer(previous),
+                next: getBuffer(next),
+                parameters: getBuffer(uniforms),
+                velocityField: getTexture(velocity),
+                nextVelocityField: getTexture(nextVelocity)
+              })
+          })
         })
-      });
+      );
       this.commandGraph = graph.compile();
     } catch (error) {
       simulation?.destroy();
@@ -148,6 +149,11 @@ export class ScientificFlowGraph {
   /** Elapsed simulation time in seconds, initialized from timeRange for temporal fields. */
   get time(): number {
     return this.simulation.time;
+  }
+
+  /** Maximum duration of an integration substep for the resident field. */
+  get maximumTimeStep(): number {
+    return this.simulation.maximumTimeStep;
   }
 
   /** Seconds remaining in the resident interval, or infinity for a steady field. */

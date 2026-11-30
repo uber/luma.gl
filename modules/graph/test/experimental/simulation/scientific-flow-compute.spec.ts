@@ -1,8 +1,11 @@
 // luma.gl
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
-import {expect, it} from 'vitest';
-import {ScientificFlowGraph} from '@luma.gl/graph/experimental-simulation';
+import {expect, it, vi} from 'vitest';
+import {Buffer, Texture} from '@luma.gl/core';
+import {GPUGraph, gpuExpression} from '@luma.gl/graph';
+import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
+import {ScientificFlowGraph, gpuAdvectParticles} from '@luma.gl/graph/experimental-simulation';
 import {getTestDevice} from '@luma.gl/core/test-utils';
 
 for (const integrator of ['rk2', 'rk4'] as const) {
@@ -206,6 +209,119 @@ for (const integrator of ['rk2', 'rk4'] as const) {
       expect(state[11]).toBe(2);
     } finally {
       graph.destroy();
+    }
+  });
+}
+
+for (const temporal of [false, true]) {
+  it(`advects a produced vector twice on one encoder (temporal: ${temporal})`, async context => {
+    const device = await getTestDevice('webgpu');
+    if (!device) return context.skip();
+    const graph = new GPUGraph();
+    graph.addInput('particles', {type: 'vector', format: 'float32x4'});
+    graph.addInput('wind', {type: 'texture', format: 'rgba32float'});
+    graph.addInput('seconds', {type: 'scalar', format: 'float32'});
+    if (temporal) {
+      graph.addInput('nextWind', {type: 'texture', format: 'rgba32float'});
+      graph.addInput('elapsed', {type: 'scalar', format: 'float32'});
+    }
+    graph.add(gpuAdvectParticles, {
+      ...(temporal
+        ? {interval: {nextVelocityField: 'nextWind', elapsedTime: 'elapsed', duration: 1 / 16}}
+        : {}),
+      particles: 'particles',
+      velocityField: 'wind',
+      deltaTime: 'seconds',
+      output: 'advected'
+    });
+    graph.add(gpuExpression, {output: 'positions', expression: 'advected.xy'});
+    const program = graph.compile<{
+      advected: GPUVector<'float32x4'>;
+      positions: GPUVector<'float32x2'>;
+    }>(device, {outputs: ['advected', 'positions']});
+    const wind = device.createTexture({
+      width: 2,
+      height: 2,
+      format: 'rgba32float',
+      usage: Texture.SAMPLE | Texture.COPY_DST,
+      data: new Float32Array([1, 2, 1, 0, 1, 2, 1, 0, 1, 2, 1, 0, 1, 2, 1, 0])
+    });
+    const nextWind = temporal
+      ? device.createTexture({
+          width: 2,
+          height: 2,
+          format: 'rgba32float',
+          usage: Texture.SAMPLE | Texture.COPY_DST,
+          data: new Float32Array([3, 6, 1, 0, 3, 6, 1, 0, 3, 6, 1, 0, 3, 6, 1, 0])
+        })
+      : undefined;
+    const particles = new GPUVector({
+      type: 'data',
+      format: 'float32x4',
+      ownsData: true,
+      data: [
+        [0.25, 0.25, 0, 0],
+        [0.5, 0.5, 0, 1]
+      ].map(
+        row =>
+          new GPUData({
+            format: 'float32x4',
+            length: 1,
+            ownsBuffer: true,
+            buffer: device.createBuffer({
+              data: new Float32Array(row),
+              usage: Buffer.STORAGE | Buffer.COPY_SRC
+            })
+          })
+      )
+    });
+    const encoder = device.createCommandEncoder();
+    const executions = [];
+    const submit = vi.spyOn(device, 'submit');
+    try {
+      let source = particles;
+      for (const seconds of [1 / 64, 1 / 128]) {
+        const execution = program.prepare({
+          inputs: {
+            particles: source,
+            wind,
+            seconds,
+            ...(nextWind ? {nextWind, elapsed: executions.length ? 1 / 64 : 0} : {})
+          }
+        });
+        executions.push(execution);
+        execution.encode(encoder);
+        source = execution.outputs.advected;
+      }
+      expect(submit).not.toHaveBeenCalled();
+      device.submit(encoder.finish());
+      expect(submit).toHaveBeenCalledTimes(1);
+      for (const [index, execution] of executions.entries()) {
+        const elapsed = index === 0 ? 1 / 64 : 3 / 128;
+        const {positions} = execution.outputs;
+        expect(positions.data.map(chunk => chunk.length)).toEqual([1, 1]);
+        for (const [row, chunk] of positions.data.entries()) {
+          const bytes = await chunk.buffer.readAsync(chunk.byteOffset, 8);
+          const initial = (row + 1) / 4;
+          const displacement = temporal ? elapsed + 16 * elapsed ** 2 : elapsed;
+          expect(Array.from(new Float32Array(bytes.buffer, bytes.byteOffset, 2))).toEqual([
+            initial + displacement,
+            initial + 2 * displacement
+          ]);
+        }
+      }
+    } finally {
+      submit.mockRestore();
+      for (const execution of executions.reverse()) {
+        execution.destroy();
+        execution.outputs.advected.destroy();
+        execution.outputs.positions.destroy();
+      }
+      encoder.destroy();
+      program.destroy();
+      particles.destroy();
+      wind.destroy();
+      nextWind?.destroy();
     }
   });
 }

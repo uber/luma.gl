@@ -73,3 +73,4 @@ export type {
   SphericalFlowGraphProps,
   SphericalFlowTracerProps
 } from './simulation/index';
+export {gpuAdvectParticles, type GPUAdvectParticlesProps} from './simulation/gpu-advect-particles';

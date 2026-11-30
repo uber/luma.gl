@@ -65,3 +65,4 @@ export type {StaggeredVectorFieldInput} from './staggered-flow-field';
 
 export {SphericalFlowTracer} from './spherical-flow-tracer';
 export type {SphericalFlowTracerProps} from './spherical-flow-tracer';
+export {gpuAdvectParticles, type GPUAdvectParticlesProps} from './gpu-advect-particles';
