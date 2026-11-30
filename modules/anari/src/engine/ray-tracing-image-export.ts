@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
 import {fromHalfFloat} from '@luma.gl/shaders';
 import {assert, Buffer, type Device, type Framebuffer, Texture} from '@luma.gl/core';
 import {
@@ -144,25 +145,33 @@ async function* exportTiles(
         });
         for (let frameIndex = 0; frameIndex < frames; frameIndex++) {
           options.signal?.throwIfAborted();
-          renderer.render({
-            ...scene,
-            id: 'ray-image-export',
-            framebuffer,
-            width: tile.renderWidth,
-            height: tile.renderHeight,
-            imageRegion: {
-              offset: [tile.renderX, tile.renderY],
-              fullSize: [options.width, options.height]
-            },
-            samplingFrameIndex: frameIndex,
-            progressive: true,
-            resolutionScale: 1,
-            adaptiveResolution: false,
-            temporalReprojection: false,
-            rayBatchPhaseCount: undefined,
-            debugView: 'color'
-          });
-          device.submit();
+          const frame = new GPUGraphFrame(device.createCommandEncoder());
+          try {
+            renderer.render(
+              {
+                ...scene,
+                id: 'ray-image-export',
+                framebuffer,
+                width: tile.renderWidth,
+                height: tile.renderHeight,
+                imageRegion: {
+                  offset: [tile.renderX, tile.renderY],
+                  fullSize: [options.width, options.height]
+                },
+                samplingFrameIndex: frameIndex,
+                progressive: true,
+                resolutionScale: 1,
+                adaptiveResolution: false,
+                temporalReprojection: false,
+                rayBatchPhaseCount: undefined,
+                debugView: 'color'
+              },
+              frame
+            );
+            frame.submit();
+          } finally {
+            frame.complete();
+          }
         }
         const readOptions = {
           x: tile.x - tile.renderX,

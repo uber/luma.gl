@@ -3,7 +3,12 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {assert, type Texture, type TextureFormat} from '@luma.gl/core';
-import type {GPUCommandGraph, GPUTextureHistory, GraphTextureView} from '@luma.gl/graph/gpu-core';
+import type {
+  GPUCommandGraph,
+  GPUTextureHistory,
+  GraphTextureView,
+  GPUGraphFrameHistoryTexture
+} from '@luma.gl/graph/gpu-core';
 
 /** Stable graph views for the previous and current roles of a borrowed history pair. */
 export type TemporalGraphHistory<Format extends TextureFormat = TextureFormat> = {
@@ -11,6 +16,8 @@ export type TemporalGraphHistory<Format extends TextureFormat = TextureFormat> =
   previous: GraphTextureView<Format>;
   /** Written during this frame and available to later graph passes. */
   current: GraphTextureView<Format>;
+  /** Role bindings for submission-scoped history. */
+  readonly historyTexture?: GPUGraphFrameHistoryTexture;
   /** Current physical bindings to pass to the compiled graph on each encoding. */
   getBindings(): Record<string, Texture>;
 };
@@ -23,7 +30,7 @@ export function importTemporalGraphHistory<Frame, Format extends TextureFormat>(
   graph: GPUCommandGraph<Frame>,
   id: string,
   history: GPUTextureHistory<Format>
-): TemporalGraphHistory<Format> {
+): TemporalGraphHistory<Format> & {readonly historyTexture: GPUGraphFrameHistoryTexture} {
   assert(graph.device === history.device);
   const previousId = id + '/previous';
   const currentId = id + '/current';
@@ -41,6 +48,7 @@ export function importTemporalGraphHistory<Frame, Format extends TextureFormat>(
   return {
     previous: graph.createTextureView(graph.importTexture({...descriptor, id: previousId})),
     current: graph.createTextureView(graph.importTexture({...descriptor, id: currentId})),
+    historyTexture: {history, previous: previousId, current: currentId},
     getBindings: () => history.getBindings(previousId, currentId)
   };
 }

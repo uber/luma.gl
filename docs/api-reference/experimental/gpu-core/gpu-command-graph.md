@@ -271,7 +271,7 @@ replace both role bindings when encoding later frames:
 
 ```ts
 import {Texture} from '@luma.gl/core';
-import {GPUCommandGraph, GPUTextureHistory} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph, GPUGraphFrame, GPUGraphFrameHistory, GPUTextureHistory} from '@luma.gl/graph/gpu-core';
 
 const descriptor = {
   format: 'rgba16float' as const,
@@ -300,17 +300,34 @@ graph.addComputePass({
 });
 
 const compiled = graph.compile();
-compiled.encode(commandEncoder, {
-  parameters: undefined,
-  textures: history.getBindings('previous-radiance', 'current-radiance')
-});
-history.advance();
+const histories = new GPUGraphFrameHistory(
+  device,
+  [{history, previous: 'previous-radiance', current: 'current-radiance'}],
+  {camera: initialCamera}
+);
+
+function encodeFrame(camera: CameraSnapshot, shouldPresent: boolean) {
+  using frame = new GPUGraphFrame(device.createCommandEncoder());
+  const bindings = histories.beginFrame(frame, {camera});
+  compiled.encode(frame.commandEncoder, {
+    parameters: undefined,
+    textures: bindings.textures
+  });
+  if (shouldPresent) frame.submit();
+}
 ```
 
-Advance roles only after encoding succeeds. The application still owns encoder submission, and a
-failed encoding leaves both physical roles unchanged. Cached graph views recognize the alternating
-physical textures; graph destruction releases those views but never destroys the borrowed history
-textures. Destroy or replace the history explicitly when its descriptor changes.
+Use `bindings.valid` to select the reset path, and `bindings.previousState` for metadata such
+as the last submitted camera. Supply copied or immutable CPU snapshots. A frame can stage multiple
+history groups and other graph commands before one explicit submission. Begin a history group
+only for effects that write it in that frame. Scope exit publishes
+submitted history or discards the pending state and the encoder. Use a dedicated encoder and
+stage resource writes on it if those writes also need to be discardable. The texture pairs remain
+owned by their original caller.
+
+Pass that same frame to `RayTracingSceneRenderer.render(options, frame)` to stage the ray tracer's
+camera, sampling counters, acceleration work, and history with other command graphs. Discarding
+a frame keeps the last submitted ray-tracing state.
 
 History textures are persistent `importTexture()` resources, not `importFrameTexture()` resources.
 The latter represents fresh presentation attachments and intentionally rejects reuse across frame

@@ -93,6 +93,11 @@ export type {
   GPUCommandGraphKernelSelection,
   GPUCommandGraphKernelSelectionRequest
 } from './gpu-command-graph-autotuner';
+export {GPUGraphFrame, GPUGraphFrameHistory} from './gpu-graph-frame-history';
+export type {
+  GPUGraphFrameHistoryBindings,
+  GPUGraphFrameHistoryTexture
+} from './gpu-graph-frame-history';
 export {GPUTextureHistory} from './gpu-texture-history';
 export type {GPUTextureHistoryProps} from './gpu-texture-history';
 export {GPUCommandGraphInspector} from './gpu-command-graph-inspector';

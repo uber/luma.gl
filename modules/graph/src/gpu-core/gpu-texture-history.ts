@@ -31,6 +31,7 @@ export class GPUTextureHistory<Format extends TextureFormat = TextureFormat> {
   private readonly textures: readonly [Texture, Texture];
   private previousIndex = 0;
   private destroyed = false;
+  private pending = false;
 
   constructor(device: Device, props: GPUTextureHistoryProps<Format>) {
     this.device = device;
@@ -72,13 +73,13 @@ export class GPUTextureHistory<Format extends TextureFormat = TextureFormat> {
 
   /** Publishes a successfully encoded current frame as the next previous frame. */
   advance(): void {
-    this.assertAvailable();
+    this.assertIdle();
     this.previousIndex = 1 - this.previousIndex;
   }
 
   /** Restores the initial role order without clearing or copying either physical texture. */
   reset(): void {
-    this.assertAvailable();
+    this.assertIdle();
     this.previousIndex = 0;
   }
 
@@ -87,9 +88,25 @@ export class GPUTextureHistory<Format extends TextureFormat = TextureFormat> {
     if (this.destroyed) {
       return;
     }
+    this.assertIdle();
     this.destroyed = true;
     this.textures[0].destroy();
     this.textures[1].destroy();
+  }
+
+  /** @internal Reserves the role order until the owning frame is settled. */
+  reserveFrame(): (submitted: boolean) => void {
+    this.assertIdle();
+    this.pending = true;
+    return submitted => {
+      if (submitted) this.previousIndex = 1 - this.previousIndex;
+      this.pending = false;
+    };
+  }
+
+  private assertIdle(): void {
+    this.assertAvailable();
+    if (this.pending) throw new Error('GPUTextureHistory has a pending frame');
   }
 
   private assertAvailable(): void {
