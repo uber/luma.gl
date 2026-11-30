@@ -33,14 +33,6 @@ import {
 } from './projection-crs-lowering';
 import type {ProjectionBounds, ProjectionProvider} from './types';
 
-export type {ProjectionPlanningReason} from './projection-pipeline';
-
-export {ProjectionPlanningError} from './projection-planning';
-export type {
-  ProjectionPlanningResult,
-  AdaptiveProjectionOptions
-} from './projection-planning';
-
 import {
   ProjectionPlanningError,
   planAdaptiveProjection,
