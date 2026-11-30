@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {lowerFullscreenDraw} from './gpu-fullscreen-command';
 import {GPUGraphFrame} from './gpu-graph-frame-history';
 import {graphDispose} from '../utils/graph-dispose';
 import {readGPUResourcePreview, type GPUResourcePreview} from './gpu-resource-preview';
@@ -966,7 +967,9 @@ export class GPUCommandGraphBuilder<Parameters = void> {
     } else if ('getCommandNodes' in node) {
       for (const child of node.getCommandNodes(this)) this.add(child);
     } else if ('type' in node) {
-      addGPUCommandNode(this, node);
+      if (node.type === 'render' && 'command' in node)
+        this.addRenderPass(lowerFullscreenDraw(node));
+      else addGPUCommandNode(this, node);
     } else {
       for (const child of node) this.add(child);
     }

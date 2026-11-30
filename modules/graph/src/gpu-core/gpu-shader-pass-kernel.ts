@@ -10,6 +10,7 @@ import {
   type Device,
   type RenderPass,
   type Sampler,
+  type TextureFormatColor,
   type VertexArray
 } from '@luma.gl/core';
 import {GPUVector} from '@luma.gl/graph/gpu-data';
@@ -20,18 +21,7 @@ import type {GPUGraphOperationLoweringContext} from './gpu-graph-lowering';
 import {getGPUScalarWGSLType} from './gpu-scalar';
 import {getTextureBindingInfo, type GPUGraphTextureBinding} from './gpu-texture-plan';
 
-const VERTEX_SOURCE = `
-struct GraphShaderPassVertex {
-  @builtin(position) position: vec4<f32>,
-  @location(0) textureCoordinates: vec2<f32>
-};
-@vertex fn vertexMain(@builtin(vertex_index) index: u32) -> GraphShaderPassVertex {
-  let position = vec2<f32>(f32((index << 1u) & 2u), f32(index & 2u));
-  var result: GraphShaderPassVertex;
-  result.position = vec4<f32>(position * 2.0 - 1.0, 0.0, 1.0);
-  result.textureCoordinates = vec2<f32>(position.x, 1.0 - position.y);
-  return result;
-}`;
+import {fullscreenVertexWGSL} from './gpu-fullscreen-command';
 
 /** One immutable pipeline; resources and uniforms are supplied independently for each draw. @internal */
 export class GPUShaderPassKernel {
@@ -107,7 +97,7 @@ export class GPUShaderPassKernel {
     try {
       this.kernel = new RenderKernel(device, {
         id: operation.id,
-        vertexSource: VERTEX_SOURCE,
+        vertexSource: fullscreenVertexWGSL,
         fragmentSource: `${declarations.join('\n')}\n${operation.fragmentSource}\n
 @fragment fn fragmentMain(@location(0) textureCoordinates: vec2<f32>) -> @location(0) vec4<f32> {
   return shade(textureCoordinates);
@@ -156,7 +146,7 @@ export class GPUShaderPassKernel {
         context.resolveTextureView(value)
       ])
     );
-    const output = context.resolveTextureView(operation.output);
+    const output = context.resolveTextureView<TextureFormatColor>(operation.output);
     const parameters = this.parameterFormats.length
       ? context.graph.createTransientBuffer({
           id: context.graph.getUniqueResourceId(`${operation.id}-parameters`),
@@ -189,24 +179,19 @@ export class GPUShaderPassKernel {
         })
       });
     }
-    context.graph.addRenderPass({
+    context.graph.add({
+      type: 'render',
       id: operation.id,
-      resources: [
-        ...Object.values(inputs).map(texture => ({texture, usage: 'sampled' as const})),
-        ...(parameters ? [{buffer: parameters, usage: 'uniform' as const}] : [])
-      ],
+      inputs: {
+        textures: Object.fromEntries(
+          Object.entries(inputs).map(([name, source]) => [name, {source}])
+        ),
+        samplers: this.samplers,
+        uniforms: parameters ? {parameters: {source: parameters}} : {}
+      },
       attachments: {colorAttachments: [output]},
-      compile: () => ({
-        getRenderPassProps: () => ({clearColor: [0, 0, 0, 0], clearDepth: false}),
-        encode: ({renderPass, getTextureView, getBuffer}) =>
-          this.draw(
-            renderPass,
-            Object.fromEntries(
-              Object.entries(inputs).map(([name, view]) => [name, getTextureView(view)])
-            ),
-            parameters ? getBuffer(parameters) : undefined
-          )
-      })
+      pass: {clearColor: [0, 0, 0, 0], clearDepth: false},
+      command: {op: 'drawFullscreen', pipeline: this.kernel.pipeline}
     });
   }
 

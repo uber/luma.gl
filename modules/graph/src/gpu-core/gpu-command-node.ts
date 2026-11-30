@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {GPUFullscreenDrawNode} from './gpu-fullscreen-command';
 import type {GPUCommandGraph} from './gpu-command-graph';
 import type {
   GPUCommandGraphComputeNode,
@@ -43,6 +44,7 @@ export interface GPUCommandGraphContributor<Parameters, Options extends {id: str
 /** An execution input that the command graph expands depth-first until it reaches concrete commands. */
 export type GPUGraphNode<Parameters = void> =
   | GPUCommandNode<Parameters>
+  | GPUFullscreenDrawNode<Parameters>
   | {getCommandNodes(graph: GPUCommandGraph<Parameters>): readonly GPUGraphNode<Parameters>[]}
   | {getNodes(): readonly GPUGraphNode<Parameters>[]}
   | readonly GPUGraphNode<Parameters>[];

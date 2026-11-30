@@ -13,8 +13,7 @@ import type {
   ShaderLayout,
   TextureFormat,
   TextureFormatColor,
-  TextureFormatDepthStencil,
-  TextureView
+  TextureFormatDepthStencil
 } from '@luma.gl/core';
 import {
   encodeSceneCapturePass,
@@ -423,62 +422,57 @@ export class TemporalUpscaler {
     assert(
       outputs.every(view => view.width === this.outputSize[0] && view.height === this.outputSize[1])
     );
-    const sampled = [...inputs, colorHistory.previous, auxiliaryHistory.previous].map(texture => ({
-      texture,
-      usage: 'sampled' as const
-    }));
-    const getBindings = (getTextureView: (view: GraphTextureView) => TextureView) => ({
-      settings: this.uniformBuffer,
-      colorTexture: getTextureView(color),
-      depthTexture: getTextureView(depth),
-      velocityTexture: getTextureView(velocity),
-      historyColor: getTextureView(colorHistory.previous),
-      historyAux: getTextureView(auxiliaryHistory.previous),
-      linearSampler: this.sampler
+    const settings = graph.createTransientBuffer({
+      id: graph.getUniqueResourceId(this.id + '/settings'),
+      byteLength: this.uniformBuffer.byteLength,
+      usage: Buffer.UNIFORM | Buffer.COPY_DST
     });
-    graph.addRenderPass({
-      id: this.id + '/accumulate',
-      resources: sampled,
-      attachments: {colorAttachments: [colorHistory.current, auxiliaryHistory.current]},
+    graph.addCopyPass({
+      id: this.id + '/upload-settings',
+      resources: [{buffer: settings, usage: 'copy-destination'}],
       compile: () => ({
-        prepare: ({commandEncoder, parameters}) => {
+        encode: ({commandEncoder, getBuffer, parameters}) => {
           this.device.writeBufferViaCommandEncoder(
             commandEncoder,
-            this.uniformBuffer,
+            getBuffer(settings),
             this.getUniforms(parameters, Boolean(parameters.resetHistory))
           );
-        },
-        getRenderPassProps: () => temporalUpscaleAccumulationPass.pass,
-        encode: ({renderPass, getTextureView}) =>
-          temporalUpscaleAccumulationPass.draw(renderPass, {
-            pipeline: this.accumulatePipeline,
-            outputSize: this.outputSize,
-            bindings: getBindings(getTextureView)
-          })
+        }
       })
     });
-    graph.addRenderPass({
+    const textures = {
+      colorTexture: {source: color},
+      depthTexture: {source: depth},
+      velocityTexture: {source: velocity},
+      historyColor: {source: colorHistory.previous},
+      historyAux: {source: auxiliaryHistory.previous}
+    };
+    const shaderInputs = {
+      uniforms: {settings: {source: settings}},
+      textures,
+      samplers: {linearSampler: this.sampler}
+    };
+    graph.add({
+      type: 'render',
+      id: this.id + '/accumulate',
+      inputs: shaderInputs,
+      attachments: {colorAttachments: [colorHistory.current, auxiliaryHistory.current]},
+      pass: temporalUpscaleAccumulationPass.pass,
+      command: {op: 'drawFullscreen', pipeline: this.accumulatePipeline}
+    });
+    graph.add({
+      type: 'render',
       id: this.id + '/sharpen',
-      resources: [...sampled, {texture: colorHistory.current, usage: 'sampled'}],
+      inputs: {
+        ...shaderInputs,
+        textures: {...textures, resolvedColor: {source: colorHistory.current}}
+      },
       attachments: {colorAttachments: [output]},
-      compile: () => {
-        const pipeline = this.getSharpenPipelineForFormat(output.format);
-        return {
-          getRenderPassProps: ({parameters}) => ({
-            ...temporalUpscaleSharpenPass.pass,
-            clearColor: parameters.clear === false ? false : [0, 0, 0, 0]
-          }),
-          encode: ({renderPass, getTextureView}) =>
-            temporalUpscaleSharpenPass.draw(renderPass, {
-              pipeline,
-              outputSize: this.outputSize,
-              bindings: {
-                ...getBindings(getTextureView),
-                resolvedColor: getTextureView(colorHistory.current)
-              }
-            })
-        };
-      }
+      pass: frame => ({
+        ...temporalUpscaleSharpenPass.pass,
+        clearColor: frame.clear === false ? false : [0, 0, 0, 0]
+      }),
+      command: {op: 'drawFullscreen', pipeline: this.getSharpenPipelineForFormat(output.format)}
     });
   }
 

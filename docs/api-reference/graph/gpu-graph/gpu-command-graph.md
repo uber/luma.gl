@@ -454,6 +454,52 @@ ordered after the render pass.
 Multisample resolve is currently a WebGPU contract. Render-pass callbacks cannot also supply their
 own framebuffer or resolve targets when graph attachments are present.
 
+### Declare a fullscreen draw
+
+Use a `render` node with `command.op: 'drawFullscreen'` for a WebGPU post-processing pass.
+The command draws one triangle over the target. Its generated vertex shader supplies UV
+coordinates at `@location(0)` with the origin at the top left. A fragment shader can write
+multiple color attachments by returning outputs at the matching locations.
+
+```ts
+graph.add({
+  type: 'render',
+  id: 'tint',
+  attachments: {colorAttachments: [outputView]},
+  inputs: {
+    textures: {image: {source: inputView}},
+    samplers: {imageSampler: sampler},
+    uniforms: {tint: {source: tintBuffer}}
+  },
+  command: {
+    op: 'drawFullscreen',
+    fragment: {
+      source: `
+        @group(0) @binding(0) var image: texture_2d<f32>;
+        @group(0) @binding(1) var imageSampler: sampler;
+        @group(0) @binding(2) var<uniform> tint: vec4f;
+        @fragment fn fragmentMain(@location(0) uv: vec2f) -> @location(0) vec4f {
+          return textureSample(image, imageSampler, uv) * tint;
+        }`
+    }
+  }
+});
+```
+
+Here `inputView` and `outputView` are graph texture views, `tintBuffer` is a graph buffer
+handle with `Buffer.UNIFORM` usage, and `sampler` is a device sampler. The binding names match
+the WGSL declarations. The scheduler tracks resource accesses from the inputs and attachments.
+Replacing an imported resource at encode time updates its binding for that draw.
+
+The fragment form creates a graph-owned pipeline at compilation using the attachment formats
+and sample count. The default entry point is `fragmentMain`. Supply `fragment.entryPoint` to
+override it. Provide an explicit `fragment.shaderLayout` when the WGSL scanner cannot infer the bindings.
+To reuse a caller-owned triangle-list pipeline that generates its own vertices, set
+`command: {op: 'drawFullscreen', pipeline}`. Both forms accept `pass` for render-pass properties
+such as `clearColor`, or a function of the current encoding parameters that returns those properties.
+The compiled graph releases pipelines it creates. Caller-provided pipelines and samplers remain
+owned by the caller.
+
 ### Caller-owned per-encoding framebuffers
 
 A render node without graph-managed `attachments` can select an existing application framebuffer
