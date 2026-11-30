@@ -12,12 +12,12 @@ import {
   gpuCompact,
   GPUExpressionOperation
 } from '@luma.gl/graph/gpu-graph';
+import {GPUGraphCompiler} from '../../src/gpu-core/gpu-graph-compiler';
+import {GPUGraphScalarLiteral} from '../../src/gpu-core/gpu-semantic-state-operation';
 import {
-  GPUGraphCompiler,
-  GPUGraphScalarLiteral,
   GPUConditionalOperation,
   GPULoopOperation
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-control-flow-operation';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 

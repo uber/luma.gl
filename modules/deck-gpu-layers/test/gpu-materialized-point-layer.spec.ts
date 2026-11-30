@@ -10,7 +10,7 @@ import {
 } from '@deck.gl-community/gpu-layers';
 import {Buffer} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {prepareCRSProjection, ProjectionRenderTransform} from '@luma.gl/graph/gpu-project-crs';
 import {cellToLatLng, latLngToCell} from 'h3-js';

@@ -15,17 +15,17 @@ import {
   type Device
 } from '@luma.gl/core';
 
+import {getGPUFFT2DSupport, GPUFFT2D, makeGPUFFT2DStats} from '../gpu-core/gpu-fft2d';
 import {
-  getGPUFFT2DSupport,
-  GPUFFT2D,
-  makeGPUFFT2DStats,
   GPUCommandGraph,
-  gpuCommandGraphContribution,
-  type GPUCommandGraphContribution,
-  type GPUGraphFrame,
   type GraphTextureHandle,
   type CompiledGPUCommandGraph
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-command-graph';
+import {
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution
+} from '../gpu-core/gpu-command-node';
+import {type GPUGraphFrame} from '../gpu-core/gpu-graph-frame-history';
 import {
   FFT_BLOOM_COMPOSITE_SHADER,
   FFT_BLOOM_EXTRACT_SHADER,

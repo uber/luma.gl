@@ -8,7 +8,7 @@ import {
   GPUParquetDeltaLengthByteArrayDecoder,
   parseParquetDeltaLengthByteArrayPlan
 } from '@luma.gl/graph/gpu-parse';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '../../../src/gpu-core/gpu-command-graph';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 const ENCODED = Uint8Array.from([

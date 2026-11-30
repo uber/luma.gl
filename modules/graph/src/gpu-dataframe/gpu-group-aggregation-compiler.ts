@@ -11,21 +11,20 @@ import {
   type GPUCommandGraph,
   type GraphDataView,
   type GraphBufferUse
-} from '@luma.gl/graph/gpu-core';
-import {
-  GPUGroupAggregation,
-  GPUGather,
-  GPUReduction,
-  GPUScan,
-  GPUSort,
-  createTransientView
-} from '@luma.gl/graph/gpu-core';
-import {GPUMask, GPUVisibilityWorkflow} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-command-graph';
+import {GPUGroupAggregation} from '../gpu-core/gpu-group-aggregation';
+import {GPUGather} from '../gpu-core/gpu-gather';
+import {GPUReduction} from '../gpu-core/gpu-reduction';
+import {GPUScan} from '../gpu-core/gpu-scan';
+import {GPUSort} from '../gpu-core/gpu-sort';
+import {createTransientView} from '../gpu-core/graph-data-view-utils';
+import {GPUMask} from '../gpu-core/gpu-mask';
+import {GPUVisibilityWorkflow} from '../gpu-core/gpu-visibility-workflow';
 import {
   createTransientVectorView,
   getViewElementOffset,
   validatePackedUint32View
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/graph-data-view-utils';
 import {
   LU_ANALYTICS_WORKGROUP_SIZE,
   type GPUAnalyticsScalarFormat,

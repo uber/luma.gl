@@ -6,11 +6,10 @@ import {expect, it} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
 import {
   GPUGallopingSearch,
-  GPUCommandGraph,
   GPU_GALLOPING_SEARCH_UNSORTED_QUERIES,
-  type GPUGallopingSearchFormat,
-  type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+  type GPUGallopingSearchFormat
+} from '../../src/gpu-core/gpu-galloping-search';
+import {GPUCommandGraph, type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 const BUFFER_USAGE = Buffer.STORAGE | Buffer.COPY_DST | Buffer.COPY_SRC;

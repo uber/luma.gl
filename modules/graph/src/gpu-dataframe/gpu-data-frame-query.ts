@@ -11,11 +11,13 @@ import {
 import type {GPUTypeMap} from '@luma.gl/graph/gpu-tables';
 import {
   gpuCommandGraphContribution,
+  type GPUCommandGraphContribution
+} from '../gpu-core/gpu-command-node';
+import {
   type GPUCommandGraph,
-  type GPUCommandGraphContribution,
   type GraphDataView,
   type GraphVectorView
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-command-graph';
 import type {GPUDataFrame} from './gpu-data-frame';
 import {
   getGPUExpressionColumnNames,

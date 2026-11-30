@@ -9,19 +9,24 @@ import {
   type GraphBufferUse,
   type GraphDataView,
   GraphVectorView
-} from '@luma.gl/graph/gpu-core';
-import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-command-graph';
+import {
+  getBoundedDispatchLayout,
+  getBoundedInvocationIndexSource
+} from '../gpu-core/gpu-dispatch-utils';
 import {
   gpuCommandGraphContribution,
   type GPUCommandGraphContribution,
-  type GPUCommandGraphContributor,
+  type GPUCommandGraphContributor
+} from '../gpu-core/gpu-command-node';
+import {
   createTransientView,
   doGraphDataViewsOverlap,
   getViewBinding,
   getViewElementOffset,
   validatePackedUint32View,
   validatePackedView
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/graph-data-view-utils';
 
 const CRITICAL_PATH_WORKGROUP_SIZE = 256;
 const DEFAULT_MAXIMUM_ROWS_PER_PASS = 0xffffffff;

@@ -4,12 +4,12 @@
 
 import {expect, it} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
+import {GPUFFT2D} from '../../src/gpu-core/gpu-fft2d';
 import {
-  GPUFFT2D,
   GPUCommandGraph,
   GraphVectorView,
   type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-command-graph';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 it.each([

@@ -3,7 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Texture, type Device} from '@luma.gl/core';
-import {GPUCommandGraph, GPUTextureHistory, type GraphTextureHandle} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph, type GraphTextureHandle} from '../../src/gpu-core/gpu-command-graph';
+import {GPUTextureHistory} from '../../src/gpu-core/gpu-texture-history';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {describe, expect, test, vi} from 'vitest';
 

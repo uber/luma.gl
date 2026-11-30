@@ -12,7 +12,7 @@ import type {
   TextureFormatDepthStencil
 } from '@luma.gl/core';
 import {Model, PickingManager, type PickInfo, type PickingShouldPickOptions} from '@luma.gl/engine';
-import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
+import {GPUGraphFrame} from '@luma.gl/graph/gpu-graph';
 import type {GPUSplatData} from './splat-data';
 import type {SplatPickingInfo, SplatPickingProps} from './splat-picking';
 import type {SplatMixedRenderOptions} from './splat-renderer';

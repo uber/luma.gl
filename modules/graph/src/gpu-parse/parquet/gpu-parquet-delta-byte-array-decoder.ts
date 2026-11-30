@@ -4,18 +4,19 @@
 
 import type {Binding, Device} from '@luma.gl/core';
 import {Kernel} from '../../execution/compute/kernel';
+import {GPUCommandGraph, type GraphDataView} from '../../gpu-core/gpu-command-graph';
+import {GPUScan} from '../../gpu-core/gpu-scan';
 import {
-  GPUCommandGraph,
-  GPUScan,
   createTransientView,
-  getBoundedDispatchLayout,
-  getBoundedInvocationIndexSource,
   getViewBinding,
   getViewElementOffset,
-  validatePackedUint32View,
-  type GPUBoundedDispatchLayout,
-  type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+  validatePackedUint32View
+} from '../../gpu-core/graph-data-view-utils';
+import {
+  getBoundedDispatchLayout,
+  getBoundedInvocationIndexSource,
+  type GPUBoundedDispatchLayout
+} from '../../gpu-core/gpu-dispatch-utils';
 import {GPUParquetDeltaBinaryPackedDecoder} from './gpu-parquet-delta-binary-packed-decoder';
 
 export const GPU_PARQUET_DELTA_BYTE_ARRAY_WORKGROUP_SIZE = 256;

@@ -6,7 +6,7 @@ import type {GPUVector} from '@luma.gl/graph/gpu-data';
 import {expect, test} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUGraph, cpuCallback, gpuCommand} from '@luma.gl/graph/gpu-graph';
-import {GPUScan} from '@luma.gl/graph/gpu-core';
+import {GPUScan} from '../../src/gpu-core/gpu-scan';
 
 test('named command ports compose CPU inputs, GPU primitives, and CPU consumers across runs', async ({
   skip

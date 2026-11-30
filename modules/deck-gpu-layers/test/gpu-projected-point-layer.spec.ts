@@ -9,7 +9,7 @@ import {
 } from '@deck.gl-community/gpu-layers';
 import {Buffer, Texture} from '@luma.gl/core';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {
   prepareCRSProjection,
   ProjectionRenderTransform,

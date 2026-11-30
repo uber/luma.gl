@@ -3,16 +3,18 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core';
+import {GPULZByteBatchDecompressor} from '../../gpu-core/gpu-lz-byte-batch-decompressor';
+import {createTransientView} from '../../gpu-core/graph-data-view-utils';
 import {
-  GPULZByteBatchDecompressor,
-  createTransientView,
   gpuCommandGraphContribution,
-  type GPUCommandGraph,
   type GPUCommandGraphContribution,
-  type GPUCommandGraphContributor,
+  type GPUCommandGraphContributor
+} from '../../gpu-core/gpu-command-node';
+import {
+  type GPUCommandGraph,
   type GraphBufferHandle,
   type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+} from '../../gpu-core/gpu-command-graph';
 import {GPULZ4RawDecompressor} from '../compression/gpu-lz4-raw-decompressor';
 import {GPUSnappyDecompressor} from '../compression/gpu-snappy-decompressor';
 import {GPUParquetBitPackedDecoder} from './gpu-parquet-bit-packed-decoder';

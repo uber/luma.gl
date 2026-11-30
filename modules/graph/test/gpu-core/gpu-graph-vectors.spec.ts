@@ -6,14 +6,11 @@ import {expect, test} from 'vitest';
 import {Buffer} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUData} from '@luma.gl/graph/gpu-data';
-import {
-  GPUGraph,
-  GPUGraphCompiler,
-  gpuMultiplyAdd,
-  gpuDotProduct,
-  GPUGraphScalarLiteral,
-  GPUConditionalOperation
-} from '@luma.gl/graph/gpu-core';
+import {GPUGraph} from '../../src/gpu-core/gpu-graph';
+import {GPUGraphCompiler} from '../../src/gpu-core/gpu-graph-compiler';
+import {gpuMultiplyAdd, gpuDotProduct} from '../../src/gpu-core/gpu-semantic-vector-operation';
+import {GPUGraphScalarLiteral} from '../../src/gpu-core/gpu-semantic-state-operation';
+import {GPUConditionalOperation} from '../../src/gpu-core/gpu-control-flow-operation';
 
 for (const enabled of [0, 1]) {
   test(`program MADD and dot respect GPU predicate ${enabled} across chunk boundaries`, async () => {

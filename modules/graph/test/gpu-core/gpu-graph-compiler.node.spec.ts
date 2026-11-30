@@ -2,14 +2,11 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {
-  gpuIf,
-  gpuLoop,
-  GPUGraph,
-  GPUGraphCompiler,
-  GPUGraphScalarLiteral,
-  GPUGraphVectorMADD
-} from '@luma.gl/graph/gpu-core';
+import {gpuIf, gpuLoop} from '../../src/gpu-core/gpu-control-flow-operation';
+import {GPUGraph} from '../../src/gpu-core/gpu-graph';
+import {GPUGraphCompiler} from '../../src/gpu-core/gpu-graph-compiler';
+import {GPUGraphScalarLiteral} from '../../src/gpu-core/gpu-semantic-state-operation';
+import {GPUGraphVectorMADD} from '../../src/gpu-core/gpu-semantic-vector-operation';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {describe, expect, test} from 'vitest';
 

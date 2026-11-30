@@ -4,16 +4,14 @@
 
 import {Buffer, type Device, type RenderBundle} from '@luma.gl/core';
 import {AnimationLoopTemplate, Computation, Model, type AnimationProps} from '@luma.gl/engine';
+import {DrawCommandBuffer, GPUReadbackRing, type GPUReadbackTicket} from '@luma.gl/graph/execution';
 import {
-  DrawCommandBuffer,
   GPUCommandGraph,
   GPUCommandGraphInspector,
-  GPUReadbackRing,
-  GPUSceneResourceGroups,
   type CompiledGPUCommandGraph,
-  type GPUReadbackTicket,
   type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+} from '@luma.gl/graph/gpu-graph';
+import {GPUSceneResourceGroups} from '@luma.gl/graph/gpu-scene';
 import {
   GPUTraceInteraction,
   GPUTraceScene,

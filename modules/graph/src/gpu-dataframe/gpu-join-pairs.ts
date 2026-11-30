@@ -8,15 +8,16 @@ import type {CommandEncoder} from '@luma.gl/core';
 import type {GPUVector} from '@luma.gl/graph/gpu-data';
 import {
   gpuCommandGraphContribution,
-  type GPUCommandGraphContribution,
-  GPUScan,
-  GPUScanUint64,
-  createTransientView,
-  getViewElementOffset,
+  type GPUCommandGraphContribution
+} from '../gpu-core/gpu-command-node';
+import {GPUScan} from '../gpu-core/gpu-scan';
+import {GPUScanUint64} from '../gpu-core/gpu-uint64-scan';
+import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
+import {
   type CompiledGPUCommandGraph,
   type GPUCommandGraph,
   type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-command-graph';
 import type {GPUTypeMap} from '@luma.gl/graph/gpu-tables';
 import type {GPUDataFrame} from './gpu-data-frame';
 import {

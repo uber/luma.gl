@@ -4,7 +4,10 @@
 
 import {expect, test} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUReduction, GPUHistogram, GPUGroupAggregation, GPUScan} from '@luma.gl/graph/gpu-core';
+import {GPUReduction} from '../../src/gpu-core/gpu-reduction';
+import {GPUHistogram} from '../../src/gpu-core/gpu-histogram';
+import {GPUGroupAggregation} from '../../src/gpu-core/gpu-group-aggregation';
+import {GPUScan} from '../../src/gpu-core/gpu-scan';
 import {GPUVectorScalarMADD} from '../../src/gpu-core/gpu-elementwise-scalar';
 import {GPUDotProductScalar} from '../../src/gpu-core/gpu-dot-product-scalar';
 import {createGPUScalar} from '../../src/gpu-core/gpu-scalar';

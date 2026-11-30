@@ -5,7 +5,7 @@
 import {graphDispose} from '../../utils/graph-dispose';
 import type {Expression} from '@math.gl/sql/expressions';
 import type {CommandEncoder} from '@luma.gl/core';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '../../gpu-core/gpu-command-graph';
 import {parseSQLSelectStatement} from '@math.gl/sql/parser';
 import {Table, Utf8, vectorFromArray} from 'apache-arrow';
 import {GPUDataFrame} from '../../gpu-dataframe/gpu-data-frame';

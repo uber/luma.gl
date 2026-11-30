@@ -10,7 +10,8 @@ import {
   makeArrowTableFromGPUAnalyticsTable,
   type ArrowGPUUnnestContribution
 } from '@luma.gl/graph/arrow';
-import {GPUCommandGraph, getViewElementOffset} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
+import {getViewElementOffset} from '../../src/gpu-core/graph-data-view-utils';
 import type {GPUDataFrameQueryParameters} from '@luma.gl/graph/gpu-dataframe';
 import {addGPUAnalyticsWordPass} from '../../src/gpu-dataframe/gpu-analytics-compiler-utils';
 import {queryArrowSQL} from '@math.gl/sql/query';

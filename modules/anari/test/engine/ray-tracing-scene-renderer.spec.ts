@@ -5,7 +5,7 @@
 import {Buffer, Texture} from '@luma.gl/core';
 import {TemporalUpscaler} from '@luma.gl/engine/effects';
 import {Geometry} from '@luma.gl/engine';
-import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
+import {GPUGraphFrame} from '@luma.gl/graph/gpu-graph';
 import {
   RayTracingSceneRenderer,
   type RayTracingSceneRenderOptions,

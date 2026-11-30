@@ -6,14 +6,16 @@ import {expect, it} from 'vitest';
 import type {CommandEncoder} from '@luma.gl/core';
 import {
   GPUCommandGraphInspector,
-  type GPUCommandGraphCapabilities,
-  type GPUCommandGraphEncodingStats,
   type GPUCommandGraphInspectorEncoding,
   type GPUCommandGraphInspectorGraph,
-  type GPUCommandGraphInspectorObservableGraph,
+  type GPUCommandGraphInspectorObservableGraph
+} from '../../src/gpu-core/gpu-command-graph-inspector';
+import {
+  type GPUCommandGraphCapabilities,
+  type GPUCommandGraphEncodingStats,
   type GPUCommandGraphStats,
   type GPUCommandGraphTimingReport
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-command-graph';
 
 type ObservationParameters = {
   cpuTimeMilliseconds: number;

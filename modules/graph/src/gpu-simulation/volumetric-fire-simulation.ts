@@ -10,15 +10,17 @@ import {Buffer, Texture as TextureResource} from '@luma.gl/core';
 
 import {
   GPUCommandGraph,
-  gpuCommandGraphContribution,
-  type GPUCommandGraphContribution,
-  type GPUCommandGraphContributor,
   type CompiledGPUCommandGraph,
   type GPUCommandGraphEncoding,
   type GPUCommandGraphStats,
   type GraphBufferHandle,
   type GraphTextureView
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-command-graph';
+import {
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor
+} from '../gpu-core/gpu-command-node';
 import {
   VOLUMETRIC_FIRE_COMBUSTION_ADVECTION_BINDINGS,
   VOLUMETRIC_FIRE_COMBUSTION_ADVECTION_SHADER,

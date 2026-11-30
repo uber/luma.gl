@@ -4,7 +4,7 @@
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuProj.
 
 import {assert, Buffer} from '@luma.gl/core';
-import {isGraphVectorView, type GPURowView} from '../geospatial/geospatial-utils';
+import {isGraphVectorView, type GPURowView} from '../gpu-geospatial/geospatial-utils';
 import {getGPUVectorFormatInfo} from '../gpu-data/gpu-vector-format';
 import {
   GraphVectorView,

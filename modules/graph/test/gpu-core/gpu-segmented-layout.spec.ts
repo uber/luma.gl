@@ -4,7 +4,8 @@ import {expect, it} from 'vitest';
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer} from '@luma.gl/core';
-import {GPUCommandGraph, GPUSegmentedLayout} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
+import {GPUSegmentedLayout} from '../../src/gpu-core/gpu-segmented-layout';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 it('GPUSegmentedLayout materializes generic value and segment offsets', async () => {

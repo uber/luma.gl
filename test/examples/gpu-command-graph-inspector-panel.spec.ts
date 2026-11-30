@@ -7,7 +7,7 @@ import {
   GPUCommandGraphInspector,
   type GPUCommandGraphCapabilities,
   type GPUCommandGraphStats
-} from '@luma.gl/graph/gpu-core';
+} from '@luma.gl/graph/gpu-graph';
 import {GPUCommandGraphInspectorPanel} from '../../examples/gpu-command-graph-inspector-panel';
 
 const EMPTY_GRAPH_STATS: GPUCommandGraphStats = {

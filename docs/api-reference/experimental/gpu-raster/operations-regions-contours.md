@@ -485,7 +485,7 @@ contributor composes case classification, a GPU prefix scan, bounded segment sca
 an optional GPU-written indirect draw count without reading the raster or segment count.
 
 ```ts
-import {DrawCommandBuffer} from '@luma.gl/graph/gpu-core';
+import {DrawCommandBuffer} from '@luma.gl/graph/execution';
 import {gpuRasterContours, type GPURasterContoursResult} from '@luma.gl/graph/gpu-raster';
 
 const contourCommands = new DrawCommandBuffer(device, {

@@ -13,13 +13,12 @@ import {
   type ShaderLayout
 } from '@luma.gl/core';
 import {Computation, Model} from '@luma.gl/engine';
+import {DrawCommandBuffer} from '@luma.gl/graph/execution';
 import {
-  DrawCommandBuffer,
   getViewBindingRange,
   getViewElementOffset,
   GPUCommandGraph,
   GPUCommandGraphEncoding,
-  GPUSort,
   type CompiledGPUCommandGraph,
   type GPUCommandGraphExecution,
   type GPUGraphFrame,
@@ -27,7 +26,8 @@ import {
   type GraphBufferHandle,
   type GraphDataView,
   type GraphImportedBuffer
-} from '@luma.gl/graph/gpu-core';
+} from '@luma.gl/graph/gpu-graph';
+import {GPUSort} from '@luma.gl/graph/gpu-primitives';
 import type {GPUVector} from '@luma.gl/graph/gpu-data';
 import {SplatFrameRecording, writeSplatBuffer} from './splat-frame-recording';
 import {bindSplatPipeline} from './splat-render-pipeline';

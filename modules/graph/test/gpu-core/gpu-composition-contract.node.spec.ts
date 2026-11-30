@@ -6,16 +6,16 @@ import {readdirSync, readFileSync} from 'node:fs';
 import {expect, test, vi} from 'vitest';
 import type {GPUGraphCommandProducer} from '@luma.gl/graph/gpu-graph';
 import {NullDevice} from '@luma.gl/core/test-utils';
+import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
+import {GPUGraph} from '../../src/gpu-core/gpu-graph';
+import {GPUGraphCompiler} from '../../src/gpu-core/gpu-graph-compiler';
 import {
-  GPUCommandGraph,
-  GPUGraph,
-  GPUGraphCompiler,
   type GPUGraphNode,
-  GPUScan,
   type GPUCommandNodeProducer,
-  addGPUCommandNodes,
-  createTransientView
-} from '@luma.gl/graph/gpu-core';
+  addGPUCommandNodes
+} from '../../src/gpu-core/gpu-command-node';
+import {GPUScan} from '../../src/gpu-core/gpu-scan';
+import {createTransientView} from '../../src/gpu-core/graph-data-view-utils';
 
 test('core primitives expose no graph-mutation compatibility hook', () => {
   const directory = new URL('../../src/gpu-core/', import.meta.url);

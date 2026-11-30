@@ -4,7 +4,7 @@
 
 import {luma, Buffer} from '@luma.gl/core';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {
   GPUSphereWorld,
   decodeGPUSphereWorldDiagnostics,

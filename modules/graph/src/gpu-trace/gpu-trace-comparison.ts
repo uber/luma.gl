@@ -4,19 +4,28 @@
 
 import {type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import {GPUCommandGraph, type GraphBufferUse, type GraphDataView} from '@luma.gl/graph/gpu-core';
-import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from '@luma.gl/graph/gpu-core';
+import {
+  GPUCommandGraph,
+  type GraphBufferUse,
+  type GraphDataView
+} from '../gpu-core/gpu-command-graph';
+import {
+  getBoundedDispatchLayout,
+  getBoundedInvocationIndexSource
+} from '../gpu-core/gpu-dispatch-utils';
 import {
   createTransientView,
-  gpuCommandGraphContribution,
-  type GPUCommandGraphContribution,
-  type GPUCommandGraphContributor,
   doGraphDataViewsOverlap,
   getViewBinding,
   getViewElementOffset,
   validatePackedUint32View,
   validatePackedView
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/graph-data-view-utils';
+import {
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor
+} from '../gpu-core/gpu-command-node';
 
 const COMPARISON_WORKGROUP_SIZE = 256;
 const MAXIMUM_FLOAT32 = 3.402823e38;

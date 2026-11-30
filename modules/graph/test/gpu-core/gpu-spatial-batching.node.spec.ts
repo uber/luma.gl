@@ -4,12 +4,10 @@
 
 import {expect, test, vi} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {
-  GPUGridBinning,
-  GPUGridAggregation,
-  GPUPointSpatialFilter,
-  GraphVectorView
-} from '@luma.gl/graph/gpu-core';
+import {GPUGridBinning} from '../../src/gpu-core/gpu-grid-binning';
+import {GPUGridAggregation} from '../../src/gpu-core/gpu-grid-aggregation';
+import {GPUPointSpatialFilter} from '../../src/gpu-core/gpu-point-spatial-filter';
+import {GraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {BatchConformanceFixture} from './batch-conformance-utils';
 import {getViewBindingRange} from '../../src/gpu-core/graph-data-view-utils';
 

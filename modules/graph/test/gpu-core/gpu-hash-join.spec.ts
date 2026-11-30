@@ -4,12 +4,9 @@ import {expect, it} from 'vitest';
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core';
-import {
-  GPUCommandGraph,
-  GPUHashIndex,
-  GPUHashJoin,
-  GPU_HASH_INDEX_EMPTY_KEY
-} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
+import {GPUHashIndex, GPU_HASH_INDEX_EMPTY_KEY} from '../../src/gpu-core/gpu-hash-index';
+import {GPUHashJoin} from '../../src/gpu-core/gpu-hash-join';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 it('GPUHashJoin stably publishes sparse row pairs', async () => {

@@ -1,4 +1,4 @@
-import {addGPUCommandNodes} from '@luma.gl/graph/gpu-core';
+import {addGPUCommandNodes} from '../../src/gpu-core/gpu-command-node';
 import {expect, it} from 'vitest';
 // luma.gl
 // SPDX-License-Identifier: MIT
@@ -7,10 +7,10 @@ import {expect, it} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
 import {
   GPUCommandGraph,
-  GPUPartitionedIndexedRangeCompaction,
   GraphVectorView,
   type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-command-graph';
+import {GPUPartitionedIndexedRangeCompaction} from '../../src/gpu-core/gpu-indexed-range-compaction';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 it('GPUPartitionedIndexedRangeCompaction keeps visible IDs in bounded chunks', async () => {

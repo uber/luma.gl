@@ -8,7 +8,7 @@ import {
   GraphDataView,
   GraphTextureHandle,
   GraphTextureView
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-command-graph';
 import {
   GPURaster,
   GPURasterBufferToTexture,

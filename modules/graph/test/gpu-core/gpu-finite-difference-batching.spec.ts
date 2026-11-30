@@ -4,12 +4,9 @@
 
 import {expect, test} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {
-  GPUFiniteDifference2D,
-  GPUFiniteDifference3D,
-  type GraphDataView,
-  type GraphVectorView
-} from '@luma.gl/graph/gpu-core';
+import {GPUFiniteDifference2D} from '../../src/gpu-core/gpu-finite-difference-2d';
+import {GPUFiniteDifference3D} from '../../src/gpu-core/gpu-finite-difference-3d';
+import {type GraphDataView, type GraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {BatchConformanceFixture} from './batch-conformance-utils';
 
 for (const dimensions of [2, 3] as const) {

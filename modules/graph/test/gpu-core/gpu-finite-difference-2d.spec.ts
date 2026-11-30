@@ -4,11 +4,11 @@ import {expect, it} from 'vitest';
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core';
+import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
 import {
-  GPUCommandGraph,
   GPUFiniteDifference2D,
   type GPUFiniteDifference2DOperator
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-finite-difference-2d';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 const WIDTH = 9;

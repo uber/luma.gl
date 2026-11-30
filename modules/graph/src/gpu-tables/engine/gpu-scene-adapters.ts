@@ -10,7 +10,7 @@ import {
   GPU_SCENE_RECORD_BYTE_LENGTH,
   GPU_SCENE_STATE_BYTE_LENGTH,
   type GPUSceneRecord
-} from '@luma.gl/graph/gpu-core';
+} from '../../gpu-core/gpu-scene';
 import type {GPUTable} from '../table/gpu-table';
 
 const REQUIRED_BUFFER_USAGE = Buffer.STORAGE | Buffer.COPY_DST | Buffer.COPY_SRC;

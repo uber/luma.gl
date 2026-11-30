@@ -5,7 +5,8 @@
 import {expect, it} from 'vitest';
 import {Buffer, Texture} from '@luma.gl/core';
 import {Model} from '@luma.gl/engine';
-import {GPUCommandGraph, GPUGraphFrame} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
+import {GPUGraphFrame} from '../../src/gpu-core/gpu-graph-frame-history';
 import {
   gpuStepVolumetricFire,
   makeVolumetricFireSimulationUniformData,

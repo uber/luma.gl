@@ -4,17 +4,24 @@
 
 import {Buffer, type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import {GPUCommandGraph, type GraphBufferUse, type GraphDataView} from '@luma.gl/graph/gpu-core';
-import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from '@luma.gl/graph/gpu-core';
+import {
+  GPUCommandGraph,
+  type GraphBufferUse,
+  type GraphDataView
+} from '../gpu-core/gpu-command-graph';
+import {
+  getBoundedDispatchLayout,
+  getBoundedInvocationIndexSource
+} from '../gpu-core/gpu-dispatch-utils';
 import {
   doGraphDataViewsOverlap,
   getViewBinding,
   getViewElementOffset,
   validatePackedUint32View,
   validatePackedView
-} from '@luma.gl/graph/gpu-core';
-import {GPUScan} from '@luma.gl/graph/gpu-core';
-import {GPUVisibilityWorkflow} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/graph-data-view-utils';
+import {GPUScan} from '../gpu-core/gpu-scan';
+import {GPUVisibilityWorkflow} from '../gpu-core/gpu-visibility-workflow';
 
 const TEMPORAL_INDEX_WORKGROUP_SIZE = 256;
 const UINT32_BYTE_LENGTH = Uint32Array.BYTES_PER_ELEMENT;

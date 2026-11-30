@@ -6,11 +6,11 @@ import {expect, it} from 'vitest';
 import {Buffer, Texture, type Device, type TextureFormat} from '@luma.gl/core';
 import {
   GPUCommandGraph,
-  GPUHistogram,
-  GPUReduction,
   type GraphDataView,
   type GraphTextureView
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-command-graph';
+import {GPUHistogram} from '../../src/gpu-core/gpu-histogram';
+import {GPUReduction} from '../../src/gpu-core/gpu-reduction';
 import {
   GPURasterBufferToTexture,
   GPURasterTextureToBuffer,

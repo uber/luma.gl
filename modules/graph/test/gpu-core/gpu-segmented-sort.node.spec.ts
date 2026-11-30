@@ -4,12 +4,12 @@
 
 import {addGPUCommandNodes} from '../../src/gpu-core/gpu-command-node';
 import {Buffer} from '@luma.gl/core';
+import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
 import {
-  GPUCommandGraph,
   GPUSegmentedSort,
   type GPUSegmentedSortProps,
   type GPUSortSegment
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-segmented-sort';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {describe, expect, test, vi} from 'vitest';
 import {getGPUSegmentedSortCommandNodesWithDispatchLimit} from '../../src/gpu-core/gpu-segmented-sort';

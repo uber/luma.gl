@@ -3,13 +3,12 @@ import {expect, it} from 'vitest';
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {GPUReduction, type GPUReductionMask} from '../../src/gpu-core/gpu-reduction';
 import {
-  GPUReduction,
   GraphBufferHandle,
   GraphDataView,
-  GraphVectorView,
-  type GPUReductionMask
-} from '@luma.gl/graph/gpu-core';
+  GraphVectorView
+} from '../../src/gpu-core/gpu-command-graph';
 
 type ScalarFormat = 'float32' | 'sint32' | 'uint32';
 

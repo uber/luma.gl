@@ -119,7 +119,7 @@ bound occurrence without adding it to a graph.
 
 ```ts
 import {GPUGraph, gpuUpload} from '@luma.gl/graph/gpu-graph';
-import {gpuMultiplyAdd, gpuDotProduct} from '@luma.gl/graph/gpu-core';
+import {gpuMultiplyAdd, gpuDotProduct} from '@luma.gl/graph/gpu-graph';
 
 const graph = new GPUGraph();
 graph.addInput('scale', {type: 'scalar', format: 'float32'});
@@ -234,7 +234,7 @@ starting at byte zero, with one row per body.
 
 ```ts
 import {gpuStepSphereWorld} from '@luma.gl/graph/gpu-physics';
-import {gpuCompact, gpuExpression} from '@luma.gl/graph/gpu-core';
+import {gpuCompact, gpuExpression} from '@luma.gl/graph/gpu-graph';
 import type {GPUVector} from '@luma.gl/graph/gpu-data';
 
 const simulation = new GPUGraph();

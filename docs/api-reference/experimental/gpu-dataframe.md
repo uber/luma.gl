@@ -21,8 +21,8 @@ implicit downloads.
 ## Quick start
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {
   GPUDataFrame, column, literal,
   type GPUDataFrameQueryContribution, type GPUDataFrameQueryParameters

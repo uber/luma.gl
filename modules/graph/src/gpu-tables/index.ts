@@ -81,3 +81,14 @@ export {
   type GeneratedBufferBatch,
   type GeneratedBufferBatchPlannerProps
 } from './utils/generated-buffer-batches';
+
+export {GPUBatchHashIndex} from '../gpu-core/gpu-batch-hash-index';
+
+export {GPUBatchSort} from '../gpu-core/gpu-batch-sort';
+
+export type {GPUBatchSortProps} from '../gpu-core/gpu-batch-sort';
+
+export type {GPUBatchHashIndexProps} from '../gpu-core/gpu-batch-hash-index';
+
+export {GPUBatchHashJoin} from '../gpu-core/gpu-batch-hash-join';
+export type {GPUBatchHashJoinProps, GPUBatchHashJoinStats} from '../gpu-core/gpu-batch-hash-join';

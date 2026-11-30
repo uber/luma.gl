@@ -4,7 +4,11 @@
 
 import {expect, it} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
-import {GPUCommandGraph, GraphVectorView, type GraphDataView} from '@luma.gl/graph/gpu-core';
+import {
+  GPUCommandGraph,
+  GraphVectorView,
+  type GraphDataView
+} from '../../src/gpu-core/gpu-command-graph';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import type {GPUVectorFormat} from '@luma.gl/graph/gpu-data';
 import {
@@ -12,12 +16,12 @@ import {
   GPUPairwisePointDistance,
   GPUPairwisePointSegmentDistance,
   GPUSinusoidalProjection
-} from '../../src/geospatial';
+} from '../../src/gpu-geospatial';
 import {
   GEOSPATIAL_WORKGROUP_SIZE,
   getGeospatialDispatchLayout,
   getGeospatialInvocationIndexSource
-} from '../../src/geospatial/geospatial-utils';
+} from '../../src/gpu-geospatial/geospatial-utils';
 
 it('geospatial dispatch crosses the one-dimensional WebGPU limit without allocating rows', () => {
   const maximum = 65_535;

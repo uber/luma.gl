@@ -7,8 +7,8 @@ import {
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
   type GraphDataView
-} from '@luma.gl/graph/gpu-core';
-import {GPUJacobiPCG} from '@luma.gl/graph/gpu-core/gpu-pcg';
+} from '@luma.gl/graph/gpu-graph';
+import {GPUJacobiPCG} from '@luma.gl/graph/gpu-primitives';
 import {
   applyPoissonCSR,
   makeManufacturedPoissonProblem,

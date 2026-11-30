@@ -10,7 +10,7 @@ import {RigidBodyShadows, LAB_SPOTLIGHT} from './rigid-body-shadows';
 import {makeRigidBodyVertexShader, rigidBodyPose} from './rigid-body-shaders';
 import {createLabMaterial} from './lab-material';
 import {DominoAudio} from './domino-audio';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {GPURigidBodyWorld} from '@luma.gl/graph/gpu-physics';
 import {PerspectiveCamera} from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';

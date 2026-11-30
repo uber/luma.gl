@@ -4,13 +4,13 @@
 
 import {expect, it} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
+import {DrawCommandBuffer} from '../../src/gpu-core/draw-command-buffer';
 import {
-  DrawCommandBuffer,
   GPUCommandGraph,
-  GPU_SCENE_INVALID_REFERENCE,
   type CompiledGPUCommandGraph,
   type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-command-graph';
+import {GPU_SCENE_INVALID_REFERENCE} from '../../src/gpu-core/gpu-scene';
 import {
   GPUTraceInteraction,
   GPUTraceScene,

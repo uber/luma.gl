@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Device} from '@luma.gl/core';
-import {GPUCommandGraphExecutionBudgetController} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraphExecutionBudgetController} from '@luma.gl/graph/gpu-graph';
 import type {SceneRenderStatistics} from '@luma.gl/anari';
 
 /** Calibrates the live ray work budget from completed timestamp measurements. */

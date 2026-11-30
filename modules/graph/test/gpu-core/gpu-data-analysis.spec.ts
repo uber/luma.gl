@@ -4,17 +4,18 @@ import {expect, it} from 'vitest';
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core';
+import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
 import {
-  GPUCommandGraph,
   GPUGridAggregation,
-  GPUGridBinning,
+  type GPUGridAggregationOperation
+} from '../../src/gpu-core/gpu-grid-aggregation';
+import {GPUGridBinning} from '../../src/gpu-core/gpu-grid-binning';
+import {
   GPUGroupAggregation,
-  GPUHistogram,
-  GPUReduction,
-  type GPUGridAggregationOperation,
-  type GPUGroupAggregationOperation,
-  type GPUReductionOperation
-} from '@luma.gl/graph/gpu-core';
+  type GPUGroupAggregationOperation
+} from '../../src/gpu-core/gpu-group-aggregation';
+import {GPUHistogram} from '../../src/gpu-core/gpu-histogram';
+import {GPUReduction, type GPUReductionOperation} from '../../src/gpu-core/gpu-reduction';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUData, GPUVector, type GPUVectorFormat} from '@luma.gl/graph/gpu-data';
 import {getGPUGroupAggregationDispatchLayout} from '../../src/gpu-core/gpu-group-aggregation';

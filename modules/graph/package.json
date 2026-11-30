@@ -32,11 +32,6 @@
   },
   "description": "GPU execution graphs, scheduling, and graph-based processing for luma.gl",
   "exports": {
-    "./gpu-core": {
-      "types": "./dist/gpu-core/index.d.ts",
-      "import": "./dist/gpu-core/index.js",
-      "require": "./dist/gpu-core/index.cjs"
-    },
     "./gpu-parse": {
       "types": "./dist/gpu-parse/index.d.ts",
       "import": "./dist/gpu-parse/index.js",
@@ -101,11 +96,6 @@
       "types": "./dist/gpu-pointcloud/index.d.ts",
       "import": "./dist/gpu-pointcloud/index.js",
       "require": "./dist/gpu-pointcloud/index.cjs"
-    },
-    "./geospatial": {
-      "types": "./dist/geospatial/index.d.ts",
-      "import": "./dist/geospatial/index.js",
-      "require": "./dist/geospatial/index.cjs"
     },
     "./gpu-tables": {
       "types": "./dist/gpu-tables/index.d.ts",
@@ -231,6 +221,26 @@
       "types": "./dist/gpu-simulation/index.d.ts",
       "import": "./dist/gpu-simulation/index.js",
       "require": "./dist/gpu-simulation/index.cjs"
+    },
+    "./gpu-geospatial": {
+      "types": "./dist/gpu-geospatial/index.d.ts",
+      "import": "./dist/gpu-geospatial/index.js",
+      "require": "./dist/gpu-geospatial/index.cjs"
+    },
+    "./gpu-primitives": {
+      "types": "./dist/gpu-primitives/index.d.ts",
+      "import": "./dist/gpu-primitives/index.js",
+      "require": "./dist/gpu-primitives/index.cjs"
+    },
+    "./gpu-spatial-index": {
+      "types": "./dist/gpu-spatial-index/index.d.ts",
+      "import": "./dist/gpu-spatial-index/index.js",
+      "require": "./dist/gpu-spatial-index/index.cjs"
+    },
+    "./gpu-scene": {
+      "types": "./dist/gpu-scene/index.d.ts",
+      "import": "./dist/gpu-scene/index.js",
+      "require": "./dist/gpu-scene/index.cjs"
     }
   },
   "peerDependencies": {

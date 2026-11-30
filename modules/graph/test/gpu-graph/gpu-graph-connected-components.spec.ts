@@ -4,7 +4,7 @@
 
 import {Buffer, type Device} from '@luma.gl/core';
 import {getGPUComputeDispatchWorkgroups} from '../../src/gpu-core/gpu-command-dispatch-metadata';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
 import {
   addGPUGraphAlgorithmsConnectedComponents,
   GPUGraphAlgorithmsData,

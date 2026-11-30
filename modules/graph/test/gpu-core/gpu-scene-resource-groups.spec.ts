@@ -4,15 +4,15 @@ import {expect, it} from 'vitest';
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core';
+import {DrawCommandBuffer} from '../../src/gpu-core/draw-command-buffer';
 import {
-  DrawCommandBuffer,
   GPUCommandGraph,
-  GPUScene,
-  GPUSceneDrawGeneration,
-  GPUSceneResourceGroups,
   type CompiledGPUCommandGraph,
   type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-command-graph';
+import {GPUScene} from '../../src/gpu-core/gpu-scene';
+import {GPUSceneDrawGeneration} from '../../src/gpu-core/gpu-scene-draw-generation';
+import {GPUSceneResourceGroups} from '../../src/gpu-core/gpu-scene-resource-groups';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {getGPUSceneResourceGroupDispatchLayout} from '../../src/gpu-core/gpu-scene-resource-groups';
 

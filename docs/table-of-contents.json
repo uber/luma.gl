@@ -601,7 +601,7 @@
           },
           {
             "type": "category",
-            "label": "@luma.gl/graph/gpu-core",
+            "label": "@luma.gl/graph/gpu-primitives",
             "items": [
               {
                 "type": "category",
@@ -981,7 +981,7 @@
           },
           {
             "type": "doc",
-            "label": "@luma.gl/graph/geospatial",
+            "label": "@luma.gl/graph/gpu-geospatial",
             "id": "api-reference/experimental/geospatial"
           },
           {

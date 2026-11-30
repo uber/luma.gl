@@ -4,12 +4,9 @@
 
 import {expect, test, vi} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {
-  GPUHashIndex,
-  GPUHashIndexQuery,
-  GPUHashJoin,
-  GraphVectorView
-} from '@luma.gl/graph/gpu-core';
+import {GPUHashIndex, GPUHashIndexQuery} from '../../src/gpu-core/gpu-hash-index';
+import {GPUHashJoin} from '../../src/gpu-core/gpu-hash-join';
+import {GraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {BatchConformanceFixture} from './batch-conformance-utils';
 import {getViewBindingRange} from '../../src/gpu-core/graph-data-view-utils';
 

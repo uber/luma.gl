@@ -4,12 +4,8 @@ import {expect, it} from 'vitest';
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core';
-import {
-  GPUCommandGraph,
-  GPUHistogram,
-  type GPUHistogramMask,
-  type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph, type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUHistogram, type GPUHistogramMask} from '../../src/gpu-core/gpu-histogram';
 import {GPUData, GPUVector, type GPUVectorFormat} from '@luma.gl/graph/gpu-data';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 

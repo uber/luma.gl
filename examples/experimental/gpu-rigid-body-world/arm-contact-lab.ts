@@ -4,7 +4,7 @@
 
 import {luma} from '@luma.gl/core';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {GPUArticulationTree, GPURigidBodyWorld} from '@luma.gl/graph/gpu-physics';
 import {Matrix4} from '@math.gl/core/matrix';
 import {PerspectiveCamera} from 'three';

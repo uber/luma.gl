@@ -4,14 +4,13 @@
 
 import type {Binding, Device} from '@luma.gl/core';
 import {Kernel} from '../../execution/compute/kernel';
+import {GPUCommandGraph, type GraphDataView} from '../../gpu-core/gpu-command-graph';
+import {GPU_LZ_BYTE_BATCH_JOB_WORDS} from '../../gpu-core/gpu-lz-byte-batch-decompressor';
 import {
-  GPUCommandGraph,
-  GPU_LZ_BYTE_BATCH_JOB_WORDS,
   getViewBinding,
   getViewElementOffset,
-  validatePackedUint32View,
-  type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+  validatePackedUint32View
+} from '../../gpu-core/graph-data-view-utils';
 
 /** Number of final output words restored by one workgroup. */
 export const GPU_PARQUET_BYTE_STREAM_SPLIT_BATCH_WORKGROUP_SIZE = 256;

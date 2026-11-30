@@ -108,7 +108,7 @@ import trace-domain schemas or interaction policies.
 ## Quick start
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {
   GPUTraceAggregation,
   GPUTraceCriticalPath,

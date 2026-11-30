@@ -829,7 +829,7 @@ import {
   importTemporalGraphHistory,
   type TemporalFrame
 } from '@luma.gl/engine/effects';
-import {GPUCommandGraph, GPUTextureHistory} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph, GPUTextureHistory} from '@luma.gl/graph/gpu-graph';
 import {Texture} from '@luma.gl/core';
 
 const graph = new GPUCommandGraph<TemporalFrame>(device);
@@ -888,7 +888,7 @@ sharpening passes in a WebGPU command graph. Create output-sized
 and weight. Import each pair with `importTemporalGraphHistory()`.
 
 ```ts
-import {GPUGraphFrame, GPUGraphFrameHistory} from '@luma.gl/graph/gpu-core';
+import {GPUGraphFrame, GPUGraphFrameHistory} from '@luma.gl/graph/gpu-graph';
 
 upscaler.addToGraph(graph, {
   color: sceneColor,

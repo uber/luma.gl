@@ -23,7 +23,7 @@ algorithm whose result is immediately needed on the CPU, a CPU graph library may
 ## Quick start
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {
   GPUGraphAlgorithmsData,
   gpuGraphTopology,

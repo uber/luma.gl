@@ -2,14 +2,13 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {addGPUCommandNodes, type GPUCommandNodeProducer} from '../../src/gpu-core/gpu-command-node';
 import {
-  addGPUCommandNodes,
-  type GPUCommandNodeProducer,
   GraphBufferHandle,
   GraphDataView,
   type GPUCommandGraph,
   type GPUCommandGraphComputeNode
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-command-graph';
 import {
   GPURasterGlobalHistogramMerge,
   GPURasterGlobalInitialize,

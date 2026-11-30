@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuProj.
 
-import {GEOSPATIAL_WORKGROUP_SIZE, RAW_POINT_WGSL} from '../geospatial/geospatial-utils';
+import {GEOSPATIAL_WORKGROUP_SIZE, RAW_POINT_WGSL} from '../gpu-geospatial/geospatial-utils';
 import {
   PROJECTION_PATCH_WORD_LENGTH,
   PROJECTION_PLAN_BOUNDS_WORD_LENGTH,

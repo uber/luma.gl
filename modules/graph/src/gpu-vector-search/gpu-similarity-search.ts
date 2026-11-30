@@ -10,25 +10,30 @@ import {assembleComputeKernel} from '../utils/assemble-compute-kernel';
 import {
   createTransientView,
   doGraphDataViewsOverlap,
-  getBoundedDispatchLayout,
-  getBoundedInvocationIndexSource,
   getViewBinding,
   getViewBindingRange,
   getViewElementOffset,
-  GPUHashIndex,
-  gpuCommand,
+  validatePackedUint32View,
+  validatePackedView
+} from '../gpu-core/graph-data-view-utils';
+import {
+  getBoundedDispatchLayout,
+  getBoundedInvocationIndexSource
+} from '../gpu-core/gpu-dispatch-utils';
+import {GPUHashIndex} from '../gpu-core/gpu-hash-index';
+import {gpuCommand, type GPUCommandOperationContext} from '../gpu-core/gpu-command-operation';
+import {
   gpuCommandGraphContribution,
-  type GPUCommandOperationContext,
-  type GPUGraphOperation,
   type GPUCommandGraphContribution,
-  type GPUCommandGraphContributor,
+  type GPUCommandGraphContributor
+} from '../gpu-core/gpu-command-node';
+import {type GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
+import {
   type GPUCommandGraph,
   type GraphBufferUse,
   type GraphDataView,
-  type GraphVectorView,
-  validatePackedUint32View,
-  validatePackedView
-} from '@luma.gl/graph/gpu-core';
+  type GraphVectorView
+} from '../gpu-core/gpu-command-graph';
 import type {
   GPUEmbeddingFilterMask,
   GPUEmbeddingMetric,

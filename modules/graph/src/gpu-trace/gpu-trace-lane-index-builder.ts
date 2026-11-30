@@ -4,24 +4,30 @@
 
 import {type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import {GPUCommandGraph, type GraphBufferUse, type GraphDataView} from '@luma.gl/graph/gpu-core';
+import {
+  GPUCommandGraph,
+  type GraphBufferUse,
+  type GraphDataView
+} from '../gpu-core/gpu-command-graph';
 import {
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource,
   type GPUBoundedDispatchLayout
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-dispatch-utils';
 import {
   createTransientView,
   getViewBinding,
   getViewElementOffset,
-  gpuCommandGraphContribution,
-  type GPUCommandGraphContribution,
-  type GPUCommandGraphContributor,
   validatePackedUint32View,
   validatePackedView
-} from '@luma.gl/graph/gpu-core';
-import {GPUScan} from '@luma.gl/graph/gpu-core';
-import {GPUSort} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/graph-data-view-utils';
+import {
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor
+} from '../gpu-core/gpu-command-node';
+import {GPUScan} from '../gpu-core/gpu-scan';
+import {GPUSort} from '../gpu-core/gpu-sort';
 
 const LANE_INDEX_WORKGROUP_SIZE = 256;
 const UINT32_BYTE_LENGTH = Uint32Array.BYTES_PER_ELEMENT;

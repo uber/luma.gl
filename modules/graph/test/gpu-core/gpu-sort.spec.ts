@@ -5,14 +5,9 @@
 import {addGPUCommandNodes} from '../../src/gpu-core/gpu-command-node';
 import {Buffer, type Device} from '@luma.gl/core';
 import {Kernel} from '@luma.gl/graph/execution';
-import {
-  GPUBatchSort,
-  GPUCommandGraph,
-  GraphVectorView,
-  GPUSort,
-  type GPUSortAlgorithm,
-  type GPUSortDirection
-} from '@luma.gl/graph/gpu-core';
+import {GPUBatchSort} from '../../src/gpu-core/gpu-batch-sort';
+import {GPUCommandGraph, GraphVectorView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUSort, type GPUSortAlgorithm, type GPUSortDirection} from '../../src/gpu-core/gpu-sort';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {expect, it, vi} from 'vitest';

@@ -12,7 +12,7 @@ import {
   type SplatSource
 } from '@luma.gl/engine/splats';
 import {getTestDevices} from '@luma.gl/core/test-utils';
-import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
+import {GPUGraphFrame} from '@luma.gl/graph/gpu-graph';
 import {
   GPUSplatGraphMixedRenderer,
   GPUSplatGraphPicker

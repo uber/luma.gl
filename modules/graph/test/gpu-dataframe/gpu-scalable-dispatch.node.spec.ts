@@ -3,12 +3,10 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer} from '@luma.gl/core';
-import {
-  GPUCommandGraph,
-  GPUGroupAggregation,
-  GPUHistogram,
-  GPUReduction
-} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
+import {GPUGroupAggregation} from '../../src/gpu-core/gpu-group-aggregation';
+import {GPUHistogram} from '../../src/gpu-core/gpu-histogram';
+import {GPUReduction} from '../../src/gpu-core/gpu-reduction';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {describe, expect, test, vi} from 'vitest';
 import {

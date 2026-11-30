@@ -67,7 +67,8 @@ case preserves batch boundaries and reports the algorithm selected independently
 <GPUSortExample embedded />
 
 ```ts
-import {GPUCommandGraph, GPUSort} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUSort} from '@luma.gl/graph/gpu-primitives';
 
 const graph = new GPUCommandGraph(device, {id: 'sort-records'});
 const keyChunks = graph.importGPUVector('keys', keyVector);
@@ -102,7 +103,8 @@ device.submit(commandEncoder.finish());
 For independent batch order, import aligned input and output vectors directly:
 
 ```ts
-import {GPUBatchSort, GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUBatchSort} from '@luma.gl/graph/gpu-tables';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 
 const graph = new GPUCommandGraph(device, {id: 'sort-stream'});
 const sort = new GPUBatchSort({

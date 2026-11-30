@@ -6,19 +6,23 @@ import {createGPUComputeCommandNode} from '../gpu-core/gpu-command-node';
 import {setGPUComputeDispatchWorkgroups} from '../gpu-core/gpu-command-dispatch-metadata';
 import {Buffer, type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import {GPUGallopingSearch} from '@luma.gl/graph/gpu-core';
-import {GPUCommandGraph, type GraphBufferUse, type GraphDataView} from '@luma.gl/graph/gpu-core';
+import {GPUGallopingSearch} from '../gpu-core/gpu-galloping-search';
+import {
+  GPUCommandGraph,
+  type GraphBufferUse,
+  type GraphDataView
+} from '../gpu-core/gpu-command-graph';
 import {
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource,
   type GPUBoundedDispatchLayout
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-dispatch-utils';
 import {
   getViewBinding,
   getViewElementOffset,
   validatePackedUint32View,
   validatePackedView
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/graph-data-view-utils';
 
 const MIPMAP_BOUNDARY_WORKGROUP_SIZE = 64;
 const DEFAULT_BOUNDARIES_PER_TILE = 32;

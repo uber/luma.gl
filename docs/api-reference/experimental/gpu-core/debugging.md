@@ -93,7 +93,7 @@ import `GPUCommandGraphInspectorPanel` from `examples/gpu-command-graph-inspecto
 panel collection and give the graph panel its own host element.
 
 ```ts
-import {GPUCommandGraphInspector} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraphInspector} from '@luma.gl/graph/gpu-graph';
 
 const inspector = new GPUCommandGraphInspector({maxSamples: 120});
 const observation = inspector.observeGraph(compiled);

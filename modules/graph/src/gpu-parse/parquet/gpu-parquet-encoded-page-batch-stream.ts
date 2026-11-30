@@ -9,7 +9,7 @@ import {
   type CompiledGPUCommandGraph,
   type GPUCommandGraphEncodeOptions,
   type GPUCommandGraphEncoding
-} from '@luma.gl/graph/gpu-core';
+} from '../../gpu-core/gpu-command-graph';
 import {
   gpuDecodeParquetPageBatch,
   type GPUParquetEncodedPageBatch

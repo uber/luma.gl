@@ -52,7 +52,7 @@ Pass graph views of the original mesh to a `GPUCommandGraph`. Smoothing and norm
 reuse the original topology. The graph allocates the produced positions and normals.
 
 ```ts
-import {GPURenderInputs} from '@luma.gl/graph/gpu-core';
+import {GPURenderInputs} from '@luma.gl/graph/gpu-graph';
 import {
   gpuMeshSmoothing,
   gpuMeshFaceNormals,

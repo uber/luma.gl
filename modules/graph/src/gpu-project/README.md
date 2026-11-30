@@ -35,7 +35,7 @@ For manually composed transformations and inline shader use, see
 remains available for a single adaptive transformation.
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {
   GPUProjection,
   compileProjectionPlan

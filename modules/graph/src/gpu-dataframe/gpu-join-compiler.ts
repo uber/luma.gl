@@ -6,27 +6,30 @@
 import {assert, Buffer, type Device} from '@luma.gl/core';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {type GPUTable, type GPUTypeMap} from '@luma.gl/graph/gpu-tables';
-import {GPUBatchHashIndex} from '@luma.gl/graph/gpu-core';
+import {GPUBatchHashIndex} from '../gpu-core/gpu-batch-hash-index';
 import {
   gpuCommandGraphContribution,
+  type GPUCommandGraphContribution
+} from '../gpu-core/gpu-command-node';
+import {
   type GPUCommandGraph,
-  type GPUCommandGraphContribution,
   type GraphBufferUse,
   type GraphDataView,
   GraphVectorView
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-command-graph';
 import {
   GPUHashIndexQuery,
   GPU_HASH_INDEX_EMPTY_KEY,
   GPU_HASH_INDEX_STATISTICS_LENGTH,
   GPU_HASH_QUERY_STATISTICS_LENGTH
-} from '@luma.gl/graph/gpu-core';
-import {GPUMask, GPUScan} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-hash-index';
+import {GPUMask} from '../gpu-core/gpu-mask';
+import {GPUScan} from '../gpu-core/gpu-scan';
 import {
   createTransientVectorView,
   createTransientView,
   getViewElementOffset
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/graph-data-view-utils';
 import {
   LU_ANALYTICS_WORKGROUP_SIZE,
   addGPUAnalyticsComputePass,

@@ -20,7 +20,7 @@ command graphs, algorithms, and execution infrastructure beneath that interface.
 ## Overview
 
 GPU Core is the experimental WebGPU dataflow and scheduling layer in
-`@luma.gl/graph/gpu-core`.
+`@luma.gl/graph/gpu-primitives`.
 Applications and reusable contributors declare resources, compute/copy/render nodes, dependencies,
 conditions, and work estimates. A compiled graph allocates compatible transient resources, orders
 read/write hazards (resource conflicts), and records work into a caller-owned command encoder.
@@ -159,7 +159,8 @@ together.
 ## Quick start
 
 ```ts
-import {GPUCommandGraph, GPUScan} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUScan} from '@luma.gl/graph/gpu-primitives';
 
 const graph = new GPUCommandGraph(device, {id: 'prefix-sum'});
 const input = graph.importBuffer(
@@ -204,7 +205,7 @@ application outcomes to the operations that compose them.
 | Capability | What it enables | Public surface |
 | --- | --- | --- |
 | **Declarative graph** | One schedule for GPU preparation, analysis, indirect drawing, and picking | `GPUCommandGraph` and graph contributors |
-| **Composable primitives** | Masks, scans, sorting, traversal, BVHs, binning, reductions, histograms, FFTs, picking, and readback | `GPU*` contributors from `@luma.gl/graph/gpu-core` |
+| **Composable primitives** | Masks, scans, sorting, traversal, BVHs, binning, reductions, histograms, FFTs, picking, and readback | `GPU*` contributors from `@luma.gl/graph/execution` |
 | **GPU-driven output** | Bounded counts, compacted IDs, and indirect commands without source-data readback | `GPUScan`, `GPUCompaction`, `DrawCommandBuffer` |
 | **Batch-preserving execution** | Ordered `GPUVector` chunks without silently repacking a dataset | `GraphVectorView` and chunk-aware contributors |
 | **Conditional execution** | CPU-known work can be omitted and GPU-known empty work can resolve through indirect dispatch | CPU predicates and GPU indirect conditions |

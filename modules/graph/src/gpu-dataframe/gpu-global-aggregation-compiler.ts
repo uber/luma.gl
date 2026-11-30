@@ -10,9 +10,10 @@ import {
   type GraphBufferUse,
   type GraphDataView,
   type GraphVectorView
-} from '@luma.gl/graph/gpu-core';
-import {GPUReduction, GPUVisibilityWorkflow} from '@luma.gl/graph/gpu-core';
-import {createTransientView, getViewElementOffset} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-command-graph';
+import {GPUReduction} from '../gpu-core/gpu-reduction';
+import {GPUVisibilityWorkflow} from '../gpu-core/gpu-visibility-workflow';
+import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
   LU_ANALYTICS_WORKGROUP_SIZE,
   addGPUAnalyticsComputePass,

@@ -4,13 +4,13 @@ import {expect, it} from 'vitest';
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer} from '@luma.gl/core';
+import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
 import {
-  GPUCommandGraph,
   GPUScene,
   GPU_SCENE_ACTIVE_FLAG,
   GPU_SCENE_INVALID_REFERENCE,
   GPU_SCENE_RECORD_BYTE_LENGTH
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-scene';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 const REQUIRED_USAGE = Buffer.STORAGE | Buffer.COPY_DST | Buffer.COPY_SRC;

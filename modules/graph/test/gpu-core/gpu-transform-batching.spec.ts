@@ -4,12 +4,9 @@
 
 import {expect, test} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {
-  GPUFFT1D,
-  GPUConvolution,
-  type GraphDataView,
-  type GraphVectorView
-} from '@luma.gl/graph/gpu-core';
+import {GPUFFT1D} from '../../src/gpu-core/gpu-fft1d';
+import {GPUConvolution} from '../../src/gpu-core/gpu-convolution';
+import {type GraphDataView, type GraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {BatchConformanceFixture} from './batch-conformance-utils';
 
 const fftCases = [

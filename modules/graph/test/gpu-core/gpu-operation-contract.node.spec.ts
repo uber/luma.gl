@@ -16,11 +16,11 @@ import {
 } from '@luma.gl/graph/gpu-graph';
 import {
   GPUGraphDotProduct,
-  GPUGraphVectorMADD,
-  GPULoopOperation,
-  GPUGraphScalarLiteral,
-  GPUGraphScalarOperation
-} from '@luma.gl/graph/gpu-core';
+  GPUGraphVectorMADD
+} from '../../src/gpu-core/gpu-semantic-vector-operation';
+import {GPULoopOperation} from '../../src/gpu-core/gpu-control-flow-operation';
+import {GPUGraphScalarLiteral} from '../../src/gpu-core/gpu-semantic-state-operation';
+import {GPUGraphScalarOperation} from '../../src/gpu-core/gpu-semantic-scalar-operation';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPUExpressionProgram} from '../../src/gpu-core/gpu-expression-plan';
 import {validateGPUOperationContract} from '../../src/gpu-core/gpu-operation-contract';

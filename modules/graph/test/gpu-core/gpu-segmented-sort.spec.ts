@@ -7,12 +7,11 @@ import {Buffer, type Device} from '@luma.gl/core';
 import {Kernel} from '@luma.gl/graph/execution';
 import {
   GPUCommandGraph,
-  GPUSegmentedSort,
   type CompiledGPUCommandGraph,
-  type GraphDataView,
-  type GPUSortDirection,
-  type GPUSortSegment
-} from '@luma.gl/graph/gpu-core';
+  type GraphDataView
+} from '../../src/gpu-core/gpu-command-graph';
+import {GPUSegmentedSort, type GPUSortSegment} from '../../src/gpu-core/gpu-segmented-sort';
+import {type GPUSortDirection} from '../../src/gpu-core/gpu-sort';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {expect, it, vi} from 'vitest';
 import {getGPUSegmentedSortCommandNodesWithDispatchLimit} from '../../src/gpu-core/gpu-segmented-sort';

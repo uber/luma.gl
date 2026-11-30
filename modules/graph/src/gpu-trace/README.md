@@ -11,7 +11,7 @@ and trace-aware picking. It builds on the generic experimental command graph and
 without adding spans, processes, threads, or dependency links to their public APIs.
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {
   GPUTraceAggregation,
   GPUTraceAnalyticsOutputLayout,
@@ -48,9 +48,8 @@ filters, linked-span focus, visible-ancestor projection, stable compaction, and 
 draws. Its control buffers remain caller-owned, so applications can change policies and encode the
 same compiled graph without rebuilding CPU span lists or submitting work implicitly.
 
-Generic hierarchy layout, graph traversal, visibility, scene storage, and renderer resource groups
-remain available from `@luma.gl/graph/gpu-core`. Graph authoring and command scheduling are
-available from `@luma.gl/graph`.
+Use `/gpu-primitives` for hierarchy layout, `/gpu-graph` for traversal and scheduling,
+and `/gpu-scene` for visibility, scene storage, and renderer resource groups.
 
 ### Trace picking preserves canonical identity
 

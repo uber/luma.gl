@@ -9,7 +9,7 @@ import {
   GPU_FFT2D_MAX_DIMENSION,
   GPU_FFT2D_MIN_DIMENSION,
   makeGPUFFT2DStats
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-fft2d';
 import {WgslReflect} from 'wgsl_reflect';
 import {
   GPU_FFT2D_PARAMETER_BYTE_LENGTH,

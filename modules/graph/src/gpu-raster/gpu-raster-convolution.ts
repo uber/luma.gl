@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUCommandGraph, GraphDataView} from '@luma.gl/graph/gpu-core';
-import {addGPUCommandNodes, createTransientView} from '@luma.gl/graph/gpu-core';
+import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import {addGPUCommandNodes} from '../gpu-core/gpu-command-node';
+import {createTransientView} from '../gpu-core/graph-data-view-utils';
 import {
   GPURasterNeighborhood,
   type GPURasterBorderMode,

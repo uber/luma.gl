@@ -352,7 +352,7 @@ Expression results are ordinary logical graph values, so a subsequent WebGPU ope
 consume them:
 
 ```typescript
-import {GPUGraphVectorMADD} from '@luma.gl/graph/gpu-core';
+import {GPUGraphVectorMADD} from '@luma.gl/graph/gpu-graph';
 
 const graph = new GPUGraph();
 const input = graph.compiler.vector('input', 'float32');

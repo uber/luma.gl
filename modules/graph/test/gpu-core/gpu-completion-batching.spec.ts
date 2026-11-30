@@ -4,27 +4,22 @@
 
 import {expect, test} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {
-  GPUSort,
-  GPUGridIndex,
-  GPUGridIndexQuery,
-  GPUCOOToCSR,
-  GPURunLengthEncode,
-  GPUSegmentedSort,
-  GPUHierarchyLayout,
-  GPUAncestorProjection,
-  GPUGallopingSearch
-} from '@luma.gl/graph/gpu-core';
+import {GPUSort} from '../../src/gpu-core/gpu-sort';
+import {GPUGridIndex} from '../../src/gpu-core/gpu-grid-index';
+import {GPUGridIndexQuery} from '../../src/gpu-core/gpu-grid-index-query';
+import {GPUCOOToCSR} from '../../src/gpu-core/gpu-coo-to-csr';
+import {GPURunLengthEncode} from '../../src/gpu-core/gpu-run-length-encode';
+import {GPUSegmentedSort} from '../../src/gpu-core/gpu-segmented-sort';
+import {GPUHierarchyLayout} from '../../src/gpu-core/gpu-hierarchy-layout';
+import {GPUAncestorProjection} from '../../src/gpu-core/gpu-ancestor-projection';
+import {GPUGallopingSearch} from '../../src/gpu-core/gpu-galloping-search';
 import {GPUAdaptiveSpMV} from '../../src/gpu-core/gpu-adaptive-spmv';
 import {GPUData} from '@luma.gl/graph/gpu-data';
-import {
-  GPUGraph,
-  GPUGraphCSRMatrix,
-  GPUGraphCompiler,
-  GPUGraphSpMV,
-  GPUGraphScalarLiteral,
-  GPUConditionalOperation
-} from '@luma.gl/graph/gpu-core';
+import {GPUGraph} from '../../src/gpu-core/gpu-graph';
+import {GPUGraphCSRMatrix, GPUGraphSpMV} from '../../src/gpu-core/gpu-semantic-spmv';
+import {GPUGraphCompiler} from '../../src/gpu-core/gpu-graph-compiler';
+import {GPUGraphScalarLiteral} from '../../src/gpu-core/gpu-semantic-state-operation';
+import {GPUConditionalOperation} from '../../src/gpu-core/gpu-control-flow-operation';
 import {BatchConformanceFixture} from './batch-conformance-utils';
 
 for (const strategy of ['scalar-row', 'subgroup-row', 'workgroup-row', 'long-row'] as const) {

@@ -4,12 +4,12 @@ import {expect, it} from 'vitest';
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core';
+import {GPUBVH} from '../../src/gpu-core/gpu-bvh';
 import {
-  GPUBVH,
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
   type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-command-graph';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {getGPUBVHDispatchLayout} from '../../src/gpu-core/gpu-bvh';
 

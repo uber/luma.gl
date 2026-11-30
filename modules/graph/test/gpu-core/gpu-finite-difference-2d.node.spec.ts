@@ -4,11 +4,11 @@ import {expect, it} from 'vitest';
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core';
+import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
 import {
-  GPUCommandGraph,
   GPUFiniteDifference2D,
   makeGPUFiniteDifference2DStats
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-finite-difference-2d';
 import {getGraphVectorData} from '../../src/gpu-core/graph-vector-view-utils';
 import {WgslReflect} from 'wgsl_reflect';
 import {getGPUFiniteDifference2DShaderSource} from '../../src/gpu-core/gpu-finite-difference-2d';

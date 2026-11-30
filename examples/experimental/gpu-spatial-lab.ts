@@ -10,9 +10,9 @@ import {AnimationLoopTemplate, Model, OrbitControls, type AnimationProps} from '
 import {
   GPUCommandGraph,
   GPUCommandGraphInspector,
-  GPUReduction,
   type CompiledGPUCommandGraph
-} from '@luma.gl/graph/gpu-core';
+} from '@luma.gl/graph/gpu-graph';
+import {GPUReduction} from '@luma.gl/graph/gpu-primitives';
 import {
   gpuMeshFaceNormals,
   gpuMeshVertexNormals,

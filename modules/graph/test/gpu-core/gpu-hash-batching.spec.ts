@@ -7,11 +7,10 @@ import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {
   GPUHashIndex,
   GPUHashIndexQuery,
-  GPUHashJoin,
-  GPU_HASH_INDEX_EMPTY_KEY,
-  type GraphDataView,
-  type GraphVectorView
-} from '@luma.gl/graph/gpu-core';
+  GPU_HASH_INDEX_EMPTY_KEY
+} from '../../src/gpu-core/gpu-hash-index';
+import {GPUHashJoin} from '../../src/gpu-core/gpu-hash-join';
+import {type GraphDataView, type GraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {BATCH_PARTITIONS, BatchConformanceFixture} from './batch-conformance-utils';
 
 const emptyKey = GPU_HASH_INDEX_EMPTY_KEY;

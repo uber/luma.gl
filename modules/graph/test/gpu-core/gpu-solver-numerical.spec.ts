@@ -7,12 +7,10 @@ import {Buffer} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUGraph, GPUCPUOperation} from '@luma.gl/graph/gpu-graph';
 import {CPUData, CPUVector, GPUData} from '@luma.gl/graph/gpu-data';
-import {
-  createGPUConjugateGradientGraph,
-  GPUGraphCompiler,
-  GPUJacobiPCG,
-  type GPUGraphOperationLowering
-} from '@luma.gl/graph/gpu-core';
+import {createGPUConjugateGradientGraph} from '../../src/gpu-core/gpu-conjugate-gradient-program';
+import {GPUGraphCompiler} from '../../src/gpu-core/gpu-graph-compiler';
+import {GPUJacobiPCG} from '../../src/gpu-core/gpu-pcg';
+import {type GPUGraphOperationLowering} from '../../src/gpu-core/gpu-graph-lowering';
 import {BatchConformanceFixture} from './batch-conformance-utils';
 
 for (const initial of [

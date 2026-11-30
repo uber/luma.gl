@@ -4,7 +4,7 @@
 
 import {expect, test} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUSegmentedLayout} from '@luma.gl/graph/gpu-core';
+import {GPUSegmentedLayout} from '../../src/gpu-core/gpu-segmented-layout';
 import {BATCH_PARTITIONS, BatchConformanceFixture} from './batch-conformance-utils';
 
 const partitions = [

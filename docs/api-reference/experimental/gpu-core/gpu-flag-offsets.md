@@ -40,7 +40,8 @@ arithmetic, so callers must retain page or batch boundaries before overflow.
 ## Usage
 
 ```ts
-import {GPUCommandGraph, GPUFlagOffsets} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUFlagOffsets} from '@luma.gl/graph/gpu-primitives';
 
 const graph = new GPUCommandGraph(device, {id: 'nullable-column'});
 

@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Device} from '@luma.gl/core';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '../../gpu-core/gpu-command-graph';
 import {takeArrowTableRows} from '@math.gl/core/arrow';
 import type {parseSQLSelectStatement} from '@math.gl/sql/parser';
 import {Field, RecordBatch, Schema, Struct, Table, makeData, vectorFromArray} from 'apache-arrow';

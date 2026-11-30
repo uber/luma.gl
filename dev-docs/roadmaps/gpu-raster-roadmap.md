@@ -3,7 +3,7 @@
 - **Status:** Active; foundation, tiled analysis, dense components, region metrics, and complete cross-tile segmentation implemented
 - **Experimental API:** `@luma.gl/graph/gpu-raster`
 - **Execution model:** WebGPU `GPUCommandGraph` contributors
-- **Positioning:** GPU-resident raster analytics complementing `@luma.gl/graph/geospatial`
+- **Positioning:** GPU-resident raster analytics complementing `@luma.gl/graph/gpu-geospatial`
 - **Next tranche:** 6.3, seam-safe contour ownership and external vector overlays
 
 ## Overview
@@ -120,7 +120,7 @@ Official cuCIM references:
 - Assuming the existing `GPUFFT2D` primitive is already a graph-native raster convolution
   contributor or supports arbitrary image dimensions.
 - Claiming a repository package named `luSpatial`: the implemented vector sibling is
-  `@luma.gl/graph/geospatial`.
+  `@luma.gl/graph/gpu-geospatial`.
 - Shipping a public npm package without a deliberate decision about the existing experimental
   package's current `"private": true` setting.
 - Promising complete cuCIM feature parity. NDVI, marching squares, and possible watershed support
@@ -245,7 +245,7 @@ flowchart LR
 The implementation belongs under `modules/graph/src/gpu-raster/` and is imported as:
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {
   GPURaster,
   GPURasterContours,

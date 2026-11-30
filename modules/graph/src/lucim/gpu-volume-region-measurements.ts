@@ -9,8 +9,12 @@ import type {
   GraphBufferUsage,
   GraphDataView,
   GraphResourceUse
-} from '@luma.gl/graph/gpu-core';
-import {getViewBinding, getViewElementOffset, validatePackedView} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-command-graph';
+import {
+  getViewBinding,
+  getViewElementOffset,
+  validatePackedView
+} from '../gpu-core/graph-data-view-utils';
 import {
   assertVolumeStorageBindingFits,
   getVolumeDispatchSize,

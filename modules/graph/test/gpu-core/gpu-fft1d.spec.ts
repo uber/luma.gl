@@ -4,13 +4,9 @@ import {expect, it} from 'vitest';
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core';
-import {
-  getGPUFFT1DSupport,
-  GPUCommandGraph,
-  GPUFFT1D,
-  runGPUFFT1DBenchmark,
-  type GPUFFT1DStrategy
-} from '@luma.gl/graph/gpu-core';
+import {getGPUFFT1DSupport, GPUFFT1D, type GPUFFT1DStrategy} from '../../src/gpu-core/gpu-fft1d';
+import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
+import {runGPUFFT1DBenchmark} from '../../src/gpu-core/gpu-fft1d-benchmark';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 it('GPUFFT1D matches a CPU DFT for independent packed batches', async () => {

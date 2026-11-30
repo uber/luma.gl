@@ -8,8 +8,12 @@ import {type Binding, Buffer} from '@luma.gl/core';
 import {assembleComputeKernel} from '../utils/assemble-compute-kernel';
 import {Kernel} from '../execution/compute/kernel';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
-import {GPUCommandGraph, type GraphBufferUse, type GraphDataView} from '@luma.gl/graph/gpu-core';
-import type {GPUGridIndexBounds, GPUGridIndexSize} from '@luma.gl/graph/gpu-core';
+import {
+  GPUCommandGraph,
+  type GraphBufferUse,
+  type GraphDataView
+} from '../gpu-core/gpu-command-graph';
+import type {GPUGridIndexBounds, GPUGridIndexSize} from '../gpu-core/gpu-grid-index';
 import {
   createTransientView,
   getViewBinding,
@@ -17,7 +21,7 @@ import {
   getViewElementOffset,
   validatePackedUint32View,
   validatePackedView
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/graph-data-view-utils';
 import {
   GEOSPATIAL_INTEGER_FP64_ARITHMETIC_MODULE,
   type GeospatialDispatchLayout

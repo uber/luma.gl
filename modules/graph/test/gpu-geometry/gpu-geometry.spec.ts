@@ -6,7 +6,9 @@ import {expect, it} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {Buffer, Texture} from '@luma.gl/core';
 import {Model} from '@luma.gl/engine';
-import {GPUGraph, GPURenderInputs, type GraphDataView} from '@luma.gl/graph/gpu-core';
+import {GPUGraph} from '../../src/gpu-core/gpu-graph';
+import {GPURenderInputs} from '../../src/gpu-core/gpu-render-inputs';
+import {type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {
   GPUMeshNormals,

@@ -7,7 +7,7 @@ import path from 'node:path';
 import * as experimentalRoot from '@luma.gl/graph/gpu-simulation';
 import * as simpleGraphRoot from '@luma.gl/graph/gpu-simple-graph';
 import * as executionGraph from '@luma.gl/graph/gpu-graph';
-import * as gpuCore from '@luma.gl/graph/gpu-core';
+import * as gpuCore from '../../modules/graph/src/gpu-core';
 import * as gpuData from '@luma.gl/graph/gpu-data';
 import * as gpuCrossfilter from '@luma.gl/graph/gpu-crossfilter';
 import * as gpuDataframe from '@luma.gl/graph/gpu-dataframe';
@@ -25,7 +25,7 @@ import {describe, expect, test} from 'vitest';
 const DATA_MODULES = ['gpu-data'] as const;
 const EXPERIMENTAL_MODULES = ['models', 'simulation'] as const;
 const GRAPH_MODULES = [
-  'gpu-core',
+  'gpu-primitives',
   'gpu-graph',
   'gpu-graph-algorithms',
   'gpu-parse',
@@ -44,13 +44,12 @@ const GRAPH_MODULES = [
   'gpu-project',
   'gpu-raster',
   'gpu-trace',
-  'geospatial',
+  'gpu-geospatial',
   'lucim',
   'gpu-simulation',
   'gpu-effects'
 ] as const;
 const UNPUBLISHED_WORKING_NAMES = [
-  'gpu-primitives',
   'lugraph',
   'luraster',
   'luproj',
@@ -131,7 +130,7 @@ describe('experimental GPU module naming', () => {
   test('resolves new package subpaths and rejects removed package paths', () => {
     for (const packagePath of [
       '@luma.gl/graph/gpu-data',
-      '@luma.gl/graph/gpu-core',
+      '@luma.gl/graph/gpu-primitives',
       '@luma.gl/graph/gpu-graph-algorithms',
       '@luma.gl/graph/gpu-physics',
       '@luma.gl/graph/gpu-graph-algorithms/benchmarks',
@@ -206,7 +205,7 @@ describe('experimental GPU module naming', () => {
         typeof category !== 'string' && category.label === '@luma.gl/graph'
     );
     for (const label of [
-      '@luma.gl/graph/gpu-core',
+      '@luma.gl/graph/gpu-primitives',
       'Command graphs',
       'Kernels',
       'Evaluator APIs',

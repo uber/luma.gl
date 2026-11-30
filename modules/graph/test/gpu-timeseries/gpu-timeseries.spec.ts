@@ -5,7 +5,9 @@
 import {Buffer} from '@luma.gl/core';
 import {expect, test} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUCommandGraph, GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
+import {GPUGraph} from '../../src/gpu-core/gpu-graph';
+import {gpuExpression} from '../../src/gpu-core/gpu-expression-operation';
 import {
   gpuTimeSeriesEnvelope,
   type GPUTimeSeriesEnvelopeResult

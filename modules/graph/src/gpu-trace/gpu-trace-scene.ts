@@ -4,14 +4,18 @@
 
 import {graphDispose} from '../utils/graph-dispose';
 import {Buffer, type Device} from '@luma.gl/core';
-import {GPUCommandGraph, type GraphBufferHandle, type GraphDataView} from '@luma.gl/graph/gpu-core';
+import {
+  GPUCommandGraph,
+  type GraphBufferHandle,
+  type GraphDataView
+} from '../gpu-core/gpu-command-graph';
 import {
   GPUScene,
   GPU_SCENE_ACTIVE_FLAG,
   GPU_SCENE_INVALID_REFERENCE,
   GPU_SCENE_RECORD_BYTE_LENGTH,
   type GPUSceneView
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-scene';
 
 /**
  * Number of 32-bit words in a canonical execution span.
@@ -199,7 +203,7 @@ export type GPUTraceSceneStats = {
  *
  * @example
  * ```ts
- * import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+ * import {GPUCommandGraph} from '../gpu-core/gpu-command-graph';
  * import {GPUTraceScene} from '@luma.gl/graph/gpu-trace';
  *
  * const trace = new GPUTraceScene(device, {

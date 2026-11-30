@@ -3,12 +3,12 @@ import {expect, it} from 'vitest';
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {GPUCommandGraphExecutionBudgetController} from '../../src/gpu-core/gpu-command-graph-budget-controller';
 import {
-  GPUCommandGraphExecutionBudgetController,
   getGPUCommandGraphExecutionPlan,
   type GPUCommandGraphExecutionPlanStep,
   type GPUCommandGraphNodePreflight
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-command-graph';
 
 function makeNode(
   id: string,

@@ -36,7 +36,8 @@ spatial bins, and small independent partitions inside explicitly provisioned col
 ## Example
 
 ```ts
-import {GPUCommandGraph, GPUSegmentedSort} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUSegmentedSort} from '@luma.gl/graph/gpu-primitives';
 
 const graph = new GPUCommandGraph(device, {id: 'sort-packed-meshes'});
 

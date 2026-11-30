@@ -9,15 +9,15 @@ import type {
   GraphBufferUsage,
   GraphDataView,
   GraphResourceUse
-} from '@luma.gl/graph/gpu-core';
-import {GPUScan} from '@luma.gl/graph/gpu-core';
-import {GPUSort} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-command-graph';
+import {GPUScan} from '../gpu-core/gpu-scan';
+import {GPUSort} from '../gpu-core/gpu-sort';
 import {
   createTransientView,
   getViewBinding,
   getViewElementOffset,
   validatePackedView
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/graph-data-view-utils';
 import type {GPURasterConnectivity} from './gpu-raster-connected-components';
 import type {GPURasterRegionMeasurementOutputs} from './gpu-raster-region-measurements';
 import type {GPURasterPixelBounds} from './gpu-raster-tile-source';

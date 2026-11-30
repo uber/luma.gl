@@ -3,14 +3,12 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Texture} from '@luma.gl/core';
-import {
-  GPUGraph,
-  GPUGraphCompiler,
-  GPUGraphTexture,
-  GPUConditionalOperation,
-  type GPUGraphOperationLowering,
-  type GraphTextureView
-} from '@luma.gl/graph/gpu-core';
+import {GPUGraph} from '../../src/gpu-core/gpu-graph';
+import {GPUGraphCompiler} from '../../src/gpu-core/gpu-graph-compiler';
+import {GPUGraphTexture} from '../../src/gpu-core/gpu-graph-value';
+import {GPUConditionalOperation} from '../../src/gpu-core/gpu-control-flow-operation';
+import {type GPUGraphOperationLowering} from '../../src/gpu-core/gpu-graph-lowering';
+import {type GraphTextureView} from '../../src/gpu-core/gpu-command-graph';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {expect, test} from 'vitest';
 

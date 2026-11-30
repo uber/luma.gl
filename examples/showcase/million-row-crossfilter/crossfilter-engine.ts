@@ -9,7 +9,7 @@ import {
   type CompiledGPUCommandGraph,
   type GPUCommandGraphStats,
   type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+} from '@luma.gl/graph/gpu-graph';
 import {gpuCrossfilter, type GPUCrossfilterResult} from '@luma.gl/graph/gpu-crossfilter';
 import {GPUData} from '@luma.gl/graph/gpu-data';
 import type {GPUDataFrame} from '@luma.gl/graph/gpu-dataframe';

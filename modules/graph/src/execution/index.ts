@@ -19,3 +19,17 @@ export type {
 } from './compute/render-kernel';
 
 export {getPlatformInfo} from './utils/get-platform-info';
+
+export {DispatchCommandBuffer} from '../gpu-core/dispatch-command-buffer';
+
+export {DrawCommandBuffer} from '../gpu-core/draw-command-buffer';
+
+export type {DrawCommandBufferView} from '../gpu-core/draw-command-buffer';
+
+export {GPUReadbackRing, GPUReadbackTicket} from '../gpu-core/gpu-readback-ring';
+
+export type {GPUReadbackRingProps} from '../gpu-core/gpu-readback-ring';
+
+export type {DrawCommandBufferProps} from '../gpu-core/draw-command-buffer';
+
+export type {DispatchCommandBufferProps} from '../gpu-core/dispatch-command-buffer';

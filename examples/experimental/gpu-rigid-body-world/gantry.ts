@@ -10,7 +10,7 @@ import {
   type GPURigidBodyJoint,
   type GPUArticulationLink
 } from '@luma.gl/graph/gpu-physics';
-import type {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import type {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 
 /** Cartesian coordinates in meters. */
 type Vector = [number, number, number];

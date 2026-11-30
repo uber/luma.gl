@@ -2,8 +2,11 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {GPUCommandGraph, GraphDataView, GraphVectorView} from '@luma.gl/graph/gpu-core';
-import {GPUGroupAggregation, type GPUGroupAggregationOperation} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph, GraphDataView, GraphVectorView} from '../gpu-core/gpu-command-graph';
+import {
+  GPUGroupAggregation,
+  type GPUGroupAggregationOperation
+} from '../gpu-core/gpu-group-aggregation';
 
 /** One packed canonical column or ordered chunks preserving canonical row order. */
 export type GPUTraceAggregationColumn<T extends 'uint32' | 'float32'> =

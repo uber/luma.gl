@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, test} from 'vitest';
-import {GPUCommandGraphSubmissionPacer} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraphSubmissionPacer} from '../../src/gpu-core/gpu-command-graph-submission-pacer';
 
 test('waits for completion and adapts cooldown from observed queue time', async () => {
   let time = 0;

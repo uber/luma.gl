@@ -3,11 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {type GPUVector, type GPUVectorWGSLFormat} from '@luma.gl/graph/gpu-data';
-import {
-  getViewElementOffset,
-  type GPUCommandGraph,
-  type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+import {getViewElementOffset} from '../gpu-core/graph-data-view-utils';
+import {type GPUCommandGraph, type GraphDataView} from '../gpu-core/gpu-command-graph';
 import type {GPUField} from '@luma.gl/graph/gpu-tables';
 import {
   addGPUAnalyticsWordPass,

@@ -13,7 +13,7 @@ import {
   type GPURigidBody,
   type GPURigidBodyJoint
 } from '@luma.gl/graph/gpu-physics';
-import type {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import type {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 
 /** Three-component vector in the Z-up workcell. */
 type Vector = [number, number, number];

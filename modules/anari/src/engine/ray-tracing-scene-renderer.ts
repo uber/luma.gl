@@ -35,19 +35,23 @@ import {
 import {type Light, PBR_TONE_MAP_MODE} from '@luma.gl/shaders';
 import {Matrix4} from '@math.gl/core/matrix';
 import {type NumericArray} from '@math.gl/core/types';
-import {GPUBVH} from '@luma.gl/graph/gpu-core';
+import {GPUBVH} from '@luma.gl/graph/gpu-spatial-index';
 import {
   type CompiledGPUCommandGraph,
   GPUCommandGraph,
   type GPUCommandGraphEncoding,
   type GPUCommandGraphEncodingStats,
   type GraphDataView
-} from '@luma.gl/graph/gpu-core';
-import {GPUSegmentedBVH, type GPUBVHSegment} from '@luma.gl/graph/gpu-core';
-import {GPUSegmentedSort, type GPUSortSegment} from '@luma.gl/graph/gpu-core';
-import {GPUSort} from '@luma.gl/graph/gpu-core';
-import {GPUGraphFrameHistory, GPUTextureHistory, type GPUGraphFrame} from '@luma.gl/graph/gpu-core';
-import {createTransientView, getViewBinding, getViewElementOffset} from '@luma.gl/graph/gpu-core';
+} from '@luma.gl/graph/gpu-graph';
+import {GPUSegmentedBVH, type GPUBVHSegment} from '@luma.gl/graph/gpu-spatial-index';
+import {GPUSegmentedSort, type GPUSortSegment} from '@luma.gl/graph/gpu-primitives';
+import {GPUSort} from '@luma.gl/graph/gpu-primitives';
+import {
+  GPUGraphFrameHistory,
+  GPUTextureHistory,
+  type GPUGraphFrame
+} from '@luma.gl/graph/gpu-graph';
+import {createTransientView, getViewBinding, getViewElementOffset} from '@luma.gl/graph/gpu-graph';
 import {
   getRayTracingScenePresentationShader,
   getRayTracingTraversalShader,

@@ -52,11 +52,27 @@ process.stdout.write('Verified CommonJS device identity and dynamic imports.\n')
 // Bundling it separately would make instanceof checks depend on the import path.
 const graphDistributionDirectory = new URL('../modules/graph/dist/', import.meta.url);
 const graphApi = require('@luma.gl/graph/gpu-graph');
-const gpuCoreApi = require('@luma.gl/graph/gpu-core');
+const gpuCoreApi = require('../modules/graph/dist/gpu-core/index.cjs');
 for (const name of Object.keys(graphApi)) {
   if (name in gpuCoreApi) assert.equal(graphApi[name], gpuCoreApi[name]);
 }
 assert.equal('GPUScan' in graphApi, false);
+for (const [entry, names] of [
+  ['gpu-primitives', ['GPUScanUint64', 'GPUUint32Gather', 'GPUByteRangeGather', 'GPUHashIndex', 'GPUHashJoin']],
+  ['gpu-tables', ['GPUBatchHashJoin']],
+  ['gpu-parse', ['GPULZByteDecompressor', 'GPULZByteBatchDecompressor']]
+]) {
+  const commonJS = require(`@luma.gl/graph/${entry}`);
+  const ecmaScript = await import(`@luma.gl/graph/${entry}`);
+  for (const name of names) {
+    assert.equal(typeof commonJS[name], 'function');
+    assert.equal(typeof ecmaScript[name], 'function');
+  }
+}
+for (const name of ['GPU_LZ_BYTE_DESCRIPTOR_WORDS', 'GPU_LZ_BYTE_BATCH_JOB_WORDS']) {
+  assert.equal(typeof require('@luma.gl/graph/gpu-parse')[name], 'number');
+  assert.equal((await import('@luma.gl/graph/gpu-parse'))[name], require('@luma.gl/graph/gpu-parse')[name]);
+}
 const graphEsm = await import('@luma.gl/graph/gpu-graph');
 const gpuCoreEsm = await import(new URL('gpu-core/index.js', graphDistributionDirectory));
 for (const name of ['GPUExpressionOperation', 'GPUUploadOperation', 'GPUCopyOperation', 'GPUFullscreenDrawOperation', 'GPUCompactionOperation', 'CompiledGPUGraph', 'GPUGraphState']) {
@@ -243,6 +259,8 @@ process.stdout.write('Verified SimpleGraph evaluator identity and backend entrie
 // Use Node's actual export resolver to catch accidental forwarding paths.
 for (const specifier of [
   '@luma.gl/graph',
+  '@luma.gl/graph/gpu-core',
+  '@luma.gl/graph/geospatial',
   '@luma.gl/graph/gpu-simple-graph-cpu',
   '@luma.gl/graph/gpu-project/graph',
   '@luma.gl/engine/experimental/controls'

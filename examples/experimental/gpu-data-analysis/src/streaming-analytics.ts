@@ -6,16 +6,18 @@ import {Buffer, type Device} from '@luma.gl/core';
 import {GPUData, type GPUVectorLike} from '@luma.gl/graph/gpu-data';
 import {
   GPUIncrementalExecution,
-  GPUElementwise,
-  GPUGroupAggregation,
-  GPUHistogram,
-  GPUReduction,
-  GPUSort,
   createTransientView,
   type GPUCommandGraph,
   type GPUIncrementalBatch,
   type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+} from '@luma.gl/graph/gpu-graph';
+import {
+  GPUElementwise,
+  GPUGroupAggregation,
+  GPUHistogram,
+  GPUReduction,
+  GPUSort
+} from '@luma.gl/graph/gpu-primitives';
 
 /** A borrowed source batch may itself contain multiple chunks with different boundaries. */
 export type StreamingAnalyticsBatch = {

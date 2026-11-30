@@ -4,12 +4,8 @@
 
 import {expect, test} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {
-  GPUTranspose,
-  GraphVectorView,
-  type GraphDataView,
-  type GPUTransposeFormat
-} from '@luma.gl/graph/gpu-core';
+import {GPUTranspose, type GPUTransposeFormat} from '../../src/gpu-core/gpu-transpose';
+import {GraphVectorView, type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {BATCH_PARTITIONS, BatchConformanceFixture} from './batch-conformance-utils';
 
 const cases = [

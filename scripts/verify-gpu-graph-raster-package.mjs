@@ -498,11 +498,8 @@ try {
   type RasterDeviceLimits,
   type RasterDispatchStripe
 } from '@luma.gl/graph/gpu-raster';
-import type {
-  CompiledGPUCommandGraph,
-  GPUReductionMask,
-  GraphDataView
-} from '@luma.gl/graph/gpu-core';
+import type {CompiledGPUCommandGraph, GraphDataView} from '@luma.gl/graph/gpu-graph';
+import type {GPUReductionMask} from '@luma.gl/graph/gpu-primitives';
 
 // Experimental raster builders retain their own mutation API until their domain migration.
 type RasterCommandBuilder = Pick<GPURasterBandMath, 'addToGraph'>;

@@ -5,13 +5,13 @@
 
 import {graphDispose} from '../utils/graph-dispose';
 import {Buffer} from '@luma.gl/core';
+import {getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
-  getViewElementOffset,
   type GPUCommandGraph,
   type GraphDataView,
   type GraphVectorView,
   type GraphBufferUse
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-command-graph';
 import {
   addGeospatialPass,
   assertGraphOwnership,
@@ -22,7 +22,7 @@ import {
   validateDisjointGeospatialViews,
   validateMatchingRows,
   validateRowView
-} from '../geospatial/geospatial-utils';
+} from '../gpu-geospatial/geospatial-utils';
 import type {
   CompiledProjection,
   ProjectionInputFormat,

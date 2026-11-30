@@ -189,7 +189,7 @@ assumes that the source columns, packed result vectors, spatial index buffers, a
 vectors already exist on the same WebGPU device:
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {
   GPUGraphAlgorithmsData,
   GPUGraphAlgorithmsBreadthFirstSearch,

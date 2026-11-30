@@ -4,7 +4,8 @@
 
 import {expect, it} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
-import {DrawCommandBuffer, GPUCommandGraph, type GraphDataView} from '@luma.gl/graph/gpu-core';
+import {DrawCommandBuffer} from '../../src/gpu-core/draw-command-buffer';
+import {GPUCommandGraph, type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {
   GPURasterContourClassifier,
   GPURasterContours,

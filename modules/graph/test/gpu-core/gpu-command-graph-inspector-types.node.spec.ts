@@ -7,7 +7,7 @@ import type {
   GPUCommandGraphInspectorEncoding,
   GPUCommandGraphInspectorObservableGraph,
   GPUCommandGraphInspectorObservation
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-command-graph-inspector';
 import {expectTypeOf, test} from 'vitest';
 
 type StrictParameters = {value: number};

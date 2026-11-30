@@ -5,7 +5,7 @@
 import {expect, it, vi} from 'vitest';
 import {Buffer, Texture} from '@luma.gl/core';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {GPURenderInputs} from '@luma.gl/graph/gpu-core';
+import {GPURenderInputs} from '../../src/gpu-core/gpu-render-inputs';
 import {GPUCommandGraphBuilder} from '../../src/gpu-core/gpu-command-graph';
 
 it('derives access and binds current resources while preserving attribute and storage ranges', () => {

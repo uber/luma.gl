@@ -9,7 +9,7 @@ import {
   type GraphBufferHandle,
   type GraphDataView,
   type GraphVectorView
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-command-graph';
 
 /** Shared partition fixtures. Empty chunks retain their positions in the imported vector. */
 export const BATCH_PARTITIONS = [

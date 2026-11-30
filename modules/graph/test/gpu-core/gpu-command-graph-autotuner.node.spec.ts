@@ -5,10 +5,12 @@ import {expect, it} from 'vitest';
 
 import {
   GPUCommandGraphAutotuner,
-  type GPUCommandGraphAdapterIdentity,
+  type GPUCommandGraphAdapterIdentity
+} from '../../src/gpu-core/gpu-command-graph-autotuner';
+import {
   type GPUCommandGraphPreflightReport,
   type GPUCommandGraphTimingReport
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-command-graph';
 
 const ADAPTER: GPUCommandGraphAdapterIdentity = Object.freeze({
   key: 'test-adapter',

@@ -11,8 +11,8 @@ import {
   type GraphBufferUse,
   type GraphDataView,
   type GraphVectorView
-} from '@luma.gl/graph/gpu-core';
-import {getViewElementOffset, validatePackedView} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-command-graph';
+import {getViewElementOffset, validatePackedView} from '../gpu-core/graph-data-view-utils';
 import {
   POSITION_FORMATS,
   addGeospatialPass,
@@ -25,12 +25,12 @@ import {
   validateDisjointGeospatialViews,
   validateMatchingRows,
   validateRowView
-} from '../geospatial/geospatial-utils';
+} from '../gpu-geospatial/geospatial-utils';
 import type {
   GPUDoubleSinglePositions,
   GPUFloat32Positions,
   GPUGeospatialPositions
-} from '../geospatial/types';
+} from '../gpu-geospatial/types';
 import {packProjectionPlan, getProjectionPlanWordLength} from './projection-plan';
 import type {ProjectionPlan, ProjectionPrecision} from './types';
 import {getProjectionShaderSource} from './projection-shader';

@@ -3,13 +3,12 @@ import {expect, it} from 'vitest';
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {GPUHistogram, type GPUHistogramMask} from '../../src/gpu-core/gpu-histogram';
 import {
-  GPUHistogram,
   GraphBufferHandle,
   GraphDataView,
-  GraphVectorView,
-  type GPUHistogramMask
-} from '@luma.gl/graph/gpu-core';
+  GraphVectorView
+} from '../../src/gpu-core/gpu-command-graph';
 
 type ScalarFormat = 'float32' | 'uint32';
 

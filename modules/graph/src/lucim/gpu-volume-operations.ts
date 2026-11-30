@@ -3,18 +3,19 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {assert} from '@luma.gl/core';
+import {createTransientView} from '../gpu-core/graph-data-view-utils';
 import {
-  createTransientView,
   gpuCommand,
-  gpuCommandGraphContribution,
-  type GPUCommandGraph,
-  type GPUCommandGraphContribution,
-  type GPUCommandGraphContributor,
-  type GraphDataView,
   type GPUCommandOperationContext,
-  type GPUCommandProps,
-  type GPUGraphOperation
-} from '@luma.gl/graph/gpu-core';
+  type GPUCommandProps
+} from '../gpu-core/gpu-command-operation';
+import {
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor
+} from '../gpu-core/gpu-command-node';
+import {type GPUCommandGraph, type GraphDataView} from '../gpu-core/gpu-command-graph';
+import {type GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
 import {GPUVolumeThreshold, type GPUVolumeThresholdProps} from './gpu-volume-threshold';
 import {
   GPUVolumeClosing,

@@ -7,14 +7,16 @@ import {
   createTransientView,
   doGraphDataViewsOverlap,
   getViewElementOffset,
-  GraphVectorView,
-  GPUGroupAggregation,
-  type GPUCommandGraph,
-  type GraphBufferUse,
-  type GraphDataView,
   validatePackedUint32View,
   validatePackedView
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/graph-data-view-utils';
+import {
+  GraphVectorView,
+  type GPUCommandGraph,
+  type GraphBufferUse,
+  type GraphDataView
+} from '../gpu-core/gpu-command-graph';
+import {GPUGroupAggregation} from '../gpu-core/gpu-group-aggregation';
 import {
   GPU_CLUSTERING_WORKGROUP_SIZE,
   addGPUClusteringComputationPass,

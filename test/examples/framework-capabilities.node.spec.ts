@@ -367,7 +367,7 @@ describe('framework capabilities documentation', () => {
     ).toBeDefined();
     expect(scatterRow!.status).toBe('Experimental');
     expect(scatterRow!.backend).toBe('WebGPU');
-    expect(scatterRow!.packageName).toContain('@luma.gl/graph/gpu-core');
+    expect(scatterRow!.packageName).toContain('@luma.gl/graph/gpu-primitives');
     expect(scatterRow!.details).toMatch(/GPUChunkedIndexedScatter/);
     expect(scatterRow!.details).toMatch(/chunk/i);
     expect(scatterRow!.details).toMatch(/indirect/i);

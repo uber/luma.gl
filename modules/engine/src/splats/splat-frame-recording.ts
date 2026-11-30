@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Buffer, CommandEncoder, Device} from '@luma.gl/core';
-import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
+import {GPUGraphFrame} from '@luma.gl/graph/gpu-graph';
 
 /** Keeps renderer allocations live through a caller-owned submission decision. */
 export class SplatFrameRecording {

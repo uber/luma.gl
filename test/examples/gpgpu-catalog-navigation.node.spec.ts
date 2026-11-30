@@ -123,10 +123,10 @@ describe('GPGPU example catalog navigation', () => {
       id: 'deck/gpu-spatial-taxi',
       label: 'GPU Project + GPU Spatial: Taxi Explorer'
     });
-    expect(spatialAtlasSource).toContain("from '@luma.gl/graph/geospatial'");
+    expect(spatialAtlasSource).toContain("from '@luma.gl/graph/gpu-geospatial'");
     expect(spatialAtlasSource).not.toContain("from '@luma.gl/graph/gpu-project'");
     expect(taxiExampleSource).toContain('@luma.gl/graph/gpu-project');
-    expect(taxiExampleSource).toContain('@luma.gl/graph/geospatial');
+    expect(taxiExampleSource).toContain('@luma.gl/graph/gpu-geospatial');
   });
 
   test('registers GPUCrossfilter throughout GPU Graph API navigation', () => {

@@ -1,6 +1,6 @@
 import React, {type ReactNode, useEffect, useId, useState} from 'react';
 
-import {runGPUWorkgroupScanBenchmark, type GPUWorkgroupScanBenchmarkPathReport, type GPUWorkgroupScanBenchmarkReport} from '@luma.gl/graph/gpu-core';
+import {runGPUWorkgroupScanBenchmark, type GPUWorkgroupScanBenchmarkPathReport, type GPUWorkgroupScanBenchmarkReport} from '../../../../modules/graph/src/gpu-core/gpu-workgroup-scan-benchmark';
 
 import {createDevice, useStore} from '../../react-luma/store/device-store';
 import {LiveBenchmarkPanel} from './live-benchmark-panel';

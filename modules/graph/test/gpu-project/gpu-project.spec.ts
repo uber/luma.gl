@@ -4,7 +4,11 @@
 
 import {Buffer, type Device} from '@luma.gl/core';
 import {expect, it} from 'vitest';
-import {GPUCommandGraph, GraphVectorView, type GraphDataView} from '@luma.gl/graph/gpu-core';
+import {
+  GPUCommandGraph,
+  GraphVectorView,
+  type GraphDataView
+} from '../../src/gpu-core/gpu-command-graph';
 import {
   compileProjectionPlan,
   evaluateProjectionPlan,
