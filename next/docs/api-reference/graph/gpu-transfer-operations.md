@@ -75,3 +75,21 @@ Produced results of both operations support the normal `outputTargets` bindings.
 `GPUGraph.prepare()` allocates staging resources without submitting work. Uploads and copies are encoded in order on the caller's encoder. Keep the prepared execution alive through submission, then destroy it to release staging and scratch. `run()` handles that lifecycle.
 
 Reusable SimpleGraph executes the same descriptions on WebGL or WebGPU. Its existing `GPUSimpleGraphUploadOperation`, `GPUSimpleGraphCopyOperation`, and evaluator recipe APIs retain their existing lazy evaluation, caching, and ownership behavior. These new shared operations belong to the reusable `compile(device)` interface.
+
+## Copying concrete row views[​](#copying-concrete-row-views "Direct link to Copying concrete row views")
+
+When composing a `GPUCommandGraph`, supply the source and destination `GraphDataView` for a single chunk. The graph derives the copy accesses and workload from the views.
+
+```
+commandGraph.add({
+
+  type: 'copy',
+
+  id: 'copy-selected-rows',
+
+  command: {op: 'copyRows', source, destination}
+
+});
+```
+
+Both views must have the same format, row width, and row count. Nonempty copies require distinct buffers with copy-source and copy-destination usage. Each encoded byte offset and copy size must be a multiple of four. Packed views use one copy. Strided views copy each row and preserve destination padding. An empty view encodes zero copies. The semantic `gpuCopy` operation uses this command for each nonempty vector chunk.
