@@ -209,6 +209,35 @@ generated viewer dataset enforces that invariant. Sources that allow same-lane o
 assign overlap depths as separate logical lanes or treat lane utilization as bounded load rather
 than unique occupied time.
 
+### Compose named time buckets
+
+Use `gpuTraceTimeBuckets` to aggregate a selection and feed a later operation. Declare
+`starts` and `durations` as float32 vector inputs with the same chunk boundaries. This
+example selects spans shorter than six time units and computes average concurrency
+in four buckets of width five.
+
+```ts
+import {gpuExpression} from '@luma.gl/graph';
+import {gpuTraceTimeBuckets} from '@luma.gl/graph/gpu-trace';
+
+graph
+  .add(gpuExpression, {expression: '6 > durations', output: 'selectedSpans'})
+  .add(gpuTraceTimeBuckets, {
+    startTimes: 'starts',
+    durations: 'durations',
+    selection: 'selectedSpans',
+    domain: [10, 30],
+    bucketCount: 4,
+    counts: 'spanCounts',
+    clippedDurations: 'clippedTime'
+  })
+  .add(gpuExpression, {expression: 'clippedTime / 5', output: 'averageConcurrency'});
+```
+
+Select `spanCounts` and `averageConcurrency` when compiling. The graph manages the
+selection mask and clipped-duration vector. A named domain can supply two packed
+float32 rows at execution when the viewport's time interval changes.
+
 The advanced viewer demonstrates a custom operation dimension without widening canonical span
 storage. Its selection pass derives the same small operation-dictionary ID used by fitted labels,
 then `GPUTraceAggregation` groups that transient GPU column alongside renderer group, status,

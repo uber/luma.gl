@@ -7,6 +7,8 @@ import {Buffer, type Device} from '@luma.gl/core';
 import {
   DrawCommandBuffer,
   GPUCommandGraph,
+  GPUGraph,
+  gpuExpression,
   GPUSceneDrawGeneration,
   GPUSceneResourceGroups,
   GPU_SCENE_INVALID_REFERENCE,
@@ -25,8 +27,10 @@ import {
   GPUTraceScene,
   GPUTraceTemporalIndex,
   GPUTraceTemporalIndexBuilder,
-  GPUTraceTimeBuckets
+  GPUTraceTimeBuckets,
+  gpuTraceTimeBuckets
 } from '@luma.gl/graph/gpu-trace';
+import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 const BUFFER_USAGE = Buffer.STORAGE | Buffer.COPY_DST | Buffer.COPY_SRC;
@@ -1422,6 +1426,87 @@ it('GPUTraceTemporalIndex expands hierarchy nodes into one conservative selectio
   }
   queryBuffer.destroy();
   void 0;
+});
+
+it('named trace buckets consume a selection expression and publish derived bucket values', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const graph = new GPUGraph();
+  graph.addInput('starts', {type: 'vector', format: 'float32'});
+  graph.addInput('durations', {type: 'vector', format: 'float32'});
+  graph.addInput('window', {type: 'vector', format: 'float32'});
+  graph
+    .add(gpuExpression, {expression: '6 > durations', output: 'selectedSpans'})
+    .add(gpuTraceTimeBuckets, {
+      startTimes: 'starts',
+      durations: 'durations',
+      selection: 'selectedSpans',
+      domain: 'window',
+      bucketCount: 4,
+      counts: 'counts',
+      clippedDurations: 'clipped'
+    })
+    .add(gpuExpression, {expression: 'clipped / 10', output: 'utilization'});
+  const compiled = graph.compile(device, {
+    outputs: {
+      counts: {type: 'vector', format: 'uint32'},
+      utilization: {type: 'vector', format: 'float32'}
+    }
+  });
+  const inputs = {
+    starts: makeInput(device, 'starts', [
+      [10, 12],
+      [20, 25]
+    ]),
+    durations: makeInput(device, 'durations', [
+      [4, 10],
+      [5, 3]
+    ]),
+    window: makeInput(device, 'window', [[10, 30]])
+  };
+  try {
+    const outputs = await compiled.run({inputs});
+    try {
+      expect(Object.keys(outputs)).toEqual(['counts', 'utilization']);
+      const countsBuffer = outputs.counts.data[0].buffer;
+      const utilizationBuffer = outputs.utilization.data[0].buffer;
+      expect(
+        await readUint32(countsBuffer instanceof Buffer ? countsBuffer : countsBuffer.buffer)
+      ).toEqual([1, 0, 1, 1]);
+      expect(
+        roundValues(
+          await readFloat32(
+            utilizationBuffer instanceof Buffer ? utilizationBuffer : utilizationBuffer.buffer
+          )
+        )
+      ).toEqual([0.4, 0, 0.5, 0.3]);
+    } finally {
+      for (const vector of Object.values(outputs)) vector.destroy();
+    }
+  } finally {
+    compiled.destroy();
+    for (const vector of Object.values(inputs)) vector.destroy();
+  }
+
+  function makeInput(device: Device, name: string, chunks: readonly number[][]) {
+    return new GPUVector({
+      type: 'data',
+      name,
+      format: 'float32',
+      ownsData: true,
+      data: chunks.map(
+        rows =>
+          new GPUData({
+            buffer: device.createBuffer({data: Float32Array.from(rows), usage: BUFFER_USAGE}),
+            format: 'float32',
+            length: rows.length,
+            ownsBuffer: true
+          })
+      )
+    });
+  }
 });
 
 it('GPUTraceTimeBuckets clips selected intervals at trace-time boundaries', async () => {

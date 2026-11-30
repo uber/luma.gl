@@ -42,11 +42,12 @@ export type {
   GPUTraceAnalyticsOutputValues
 } from './gpu-trace-analytics-output';
 
-export {GPUTraceTimeBuckets} from './gpu-trace-time-buckets';
+export {GPUTraceTimeBuckets, gpuTraceTimeBuckets} from './gpu-trace-time-buckets';
 export type {
   GPUTraceTimeBucketDomain,
   GPUTraceTimeBucketSource,
-  GPUTraceTimeBucketsProps
+  GPUTraceTimeBucketsProps,
+  GPUTraceTimeBucketsOperationProps
 } from './gpu-trace-time-buckets';
 
 export {GPUTraceTemporalIndex} from './gpu-trace-temporal-index';

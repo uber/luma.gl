@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type Binding} from '@luma.gl/core';
+import {assert, type Binding} from '@luma.gl/core';
+import {addGPUCommandNodes, createGPUComputeCommandNode} from '../gpu-core/gpu-command-node';
+import {gpuCommand} from '../gpu-core/gpu-command-operation';
+import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
 import {Kernel} from '../execution/compute/kernel';
 import {
   GPUCommandGraph,
@@ -172,6 +175,11 @@ export class GPUTraceTimeBuckets {
 
   /** Adds output initialization and one bounded accumulation pass per non-empty source chunk. */
   addToGraph<Parameters>(graph: GPUCommandGraph<Parameters>): void {
+    addGPUCommandNodes(graph, this.getCommandNodes(graph));
+  }
+
+  /** Returns the existing clear, accumulation and optional occupancy command nodes. */
+  getCommandNodes<Parameters>(graph: GPUCommandGraph<Parameters>) {
     const startTimeChunks = getColumnChunks(this.trace.startTimes);
     const durationChunks = getColumnChunks(this.trace.durations);
     const selectionChunks = this.selection ? getColumnChunks(this.selection) : undefined;
@@ -192,34 +200,128 @@ export class GPUTraceTimeBuckets {
       throw new Error(`${this.id} views must belong to the target graph`);
     }
 
-    addClearTimeBucketsPass(graph, this.id, this.countOutput, this.durationOutput);
+    const nodes = [getClearTimeBucketsNode(graph, this.id, this.countOutput, this.durationOutput)];
     for (let chunkIndex = 0; chunkIndex < startTimeChunks.length; chunkIndex++) {
       const startTimes = startTimeChunks[chunkIndex];
       if (startTimes.length === 0) continue;
-      addAccumulateTimeBucketsPass(graph, {
-        id:
-          this.trace.startTimes instanceof GraphVectorView
-            ? `${this.id}-chunk-${chunkIndex}`
-            : this.id,
-        startTimes,
-        durations: durationChunks[chunkIndex],
-        selection: selectionChunks?.[chunkIndex],
-        countOutput: this.countOutput,
-        durationOutput: this.durationOutput,
-        domain: this.domain,
-        dispatchLayout: getTimeBucketDispatchLayout(graph, startTimes.length)
-      });
+      nodes.push(
+        getAccumulateTimeBucketsNode(graph, {
+          id:
+            this.trace.startTimes instanceof GraphVectorView
+              ? `${this.id}-chunk-${chunkIndex}`
+              : this.id,
+          startTimes,
+          durations: durationChunks[chunkIndex],
+          selection: selectionChunks?.[chunkIndex],
+          countOutput: this.countOutput,
+          durationOutput: this.durationOutput,
+          domain: this.domain,
+          dispatchLayout: getTimeBucketDispatchLayout(graph, startTimes.length)
+        })
+      );
     }
     if (this.occupancy) {
-      addDeriveTimeBucketOccupancyPass(graph, {
-        id: this.id,
-        domain: this.domain,
-        durationOutput: this.durationOutput,
-        occupancy: this.occupancy
-      });
+      nodes.push(
+        getTimeBucketOccupancyNode(graph, {
+          id: this.id,
+          domain: this.domain,
+          durationOutput: this.durationOutput,
+          occupancy: this.occupancy
+        })
+      );
     }
+    return nodes;
   }
 }
+
+/** Named trace interval columns and outputs. Input chunks must be row-aligned. */
+export type GPUTraceTimeBucketsOperationProps = {
+  id?: string;
+  startTimes: string;
+  durations: string;
+  selection?: string;
+  /** Time interval or a named vector with exactly two packed float32 rows. */
+  domain: readonly [number, number] | string;
+  bucketCount: number;
+  /** Name of the uint32 vector counting the spans in each bucket. */
+  counts: string;
+  /** Name of the float32 vector with the summed overlap in each bucket. */
+  clippedDurations: string;
+};
+
+/** Produce fixed-size trace buckets from named span columns and a selection mask. */
+export const gpuTraceTimeBuckets = {
+  type: 'trace-time-buckets',
+  bind({
+    id,
+    startTimes,
+    durations,
+    selection,
+    domain,
+    bucketCount,
+    counts,
+    clippedDurations
+  }: GPUTraceTimeBucketsOperationProps) {
+    assert(Number.isSafeInteger(bucketCount) && bucketCount > 0 && bucketCount <= 0xffffffff);
+    const floatInputs = [startTimes, durations, ...(typeof domain === 'string' ? [domain] : [])];
+    const inputs = new Set([...floatInputs, ...(selection === undefined ? [] : [selection])]);
+    const outputs = [counts, clippedDurations];
+    // The two outputs must be distinct from one another and from all inputs.
+    assert(counts !== clippedDurations && outputs.every(name => !inputs.has(name)));
+    const identifier = id ?? counts + '-trace-time-buckets';
+    const domainBinding = typeof domain === 'string' ? domain : ([...domain] as const);
+    return gpuCommand.bind({
+      id: identifier,
+      ports: Object.fromEntries([...inputs, ...outputs].map(name => [name, name])),
+      contract: {
+        values: [
+          ...Array.from(inputs, value => ({value, access: 'read' as const})),
+          ...outputs.map(value => ({
+            value,
+            access: 'write' as const,
+            shape: {length: bucketCount, chunkLengths: [bucketCount]}
+          }))
+        ],
+        outputs: ({getValue}) => {
+          for (const name of floatInputs) {
+            const value = getValue(name);
+            assert(value.type === 'vector' && value.format === 'float32');
+          }
+          if (selection !== undefined) {
+            const value = getValue(selection);
+            assert(value.type === 'vector' && value.format === 'uint32');
+          }
+          return {
+            [counts]: {type: 'vector', format: 'uint32', length: bucketCount},
+            [clippedDurations]: {type: 'vector', format: 'float32', length: bucketCount}
+          };
+        }
+      },
+      createNodes: ({resolveVector}) => {
+        let resolvedDomain: GPUTraceTimeBucketDomain;
+        if (typeof domainBinding === 'string') {
+          const domainVector = resolveVector<'float32'>(domainBinding);
+          // The time domain is two packed float32 rows in one view.
+          assert(domainVector.data.length === 1);
+          resolvedDomain = domainVector.data[0];
+        } else {
+          resolvedDomain = domainBinding;
+        }
+        return new GPUTraceTimeBuckets({
+          id: identifier,
+          trace: {
+            startTimes: resolveVector<'float32'>(startTimes),
+            durations: resolveVector<'float32'>(durations)
+          },
+          selection: selection === undefined ? undefined : resolveVector<'uint32'>(selection),
+          domain: resolvedDomain,
+          countOutput: resolveVector<'uint32'>(counts).data[0],
+          durationOutput: resolveVector<'float32'>(clippedDurations).data[0]
+        });
+      }
+    });
+  }
+} as const satisfies GPUGraphOperation;
 
 function getColumnChunks<T extends 'uint32' | 'float32'>(
   column: GPUTraceAggregationColumn<T>
@@ -264,12 +366,12 @@ function getScalarStride(view: GraphDataView): number {
   return view.byteStride / UINT32_BYTE_LENGTH;
 }
 
-function addClearTimeBucketsPass<Parameters>(
+function getClearTimeBucketsNode<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
   countOutput: GraphDataView<'uint32'>,
   durationOutput: GraphDataView<'float32'>
-): void {
+) {
   const dispatchLayout = getTimeBucketDispatchLayout(graph, countOutput.length);
   const sharedOutputBuffer = countOutput.buffer === durationOutput.buffer;
   const sharedOutputView = sharedOutputBuffer
@@ -300,7 +402,7 @@ ${outputBindings}
     atomicStore(&${durationTarget}[DURATION_OFFSET + index], 0u);
   }
 }`;
-  addComputationPass(graph, {
+  return getComputationNode<Parameters>({
     id: `${id}-clear`,
     source,
     resources: sharedOutputBuffer
@@ -316,7 +418,7 @@ ${outputBindings}
   });
 }
 
-function addAccumulateTimeBucketsPass<Parameters>(
+function getAccumulateTimeBucketsNode<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   props: {
     id: string;
@@ -328,7 +430,7 @@ function addAccumulateTimeBucketsPass<Parameters>(
     domain: GPUTraceTimeBucketDomain;
     dispatchLayout: GPUBoundedDispatchLayout;
   }
-): void {
+) {
   const gpuDomain = props.domain instanceof GraphDataView;
   const literalDomain = props.domain as readonly [number, number];
   const domainBinding = gpuDomain
@@ -414,7 +516,7 @@ fn atomicAddFloat(destination: ptr<storage, atomic<u32>, read_write>, value: f32
     if (bucketIndex >= lastBucket) { break; }
   }
 }`;
-  addComputationPass(graph, {
+  return getComputationNode<Parameters>({
     id: `${props.id}-accumulate`,
     source,
     resources: [
@@ -448,7 +550,7 @@ fn atomicAddFloat(destination: ptr<storage, atomic<u32>, read_write>, value: f32
 }
 
 /** Derives normalized occupancy without reading clipped duration sums back to JavaScript. */
-function addDeriveTimeBucketOccupancyPass<Parameters>(
+function getTimeBucketOccupancyNode<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   props: {
     id: string;
@@ -456,7 +558,7 @@ function addDeriveTimeBucketOccupancyPass<Parameters>(
     durationOutput: GraphDataView<'float32'>;
     occupancy: GPUTraceTimeBucketOccupancy;
   }
-): void {
+) {
   const outputViews = [
     props.durationOutput,
     props.occupancy.averageConcurrencyOutput,
@@ -524,7 +626,7 @@ ${outputBindings}
   uniqueBufferViews.forEach((view, bufferIndex) => {
     bindings[`bucketValues${bufferIndex}`] = view;
   });
-  addComputationPass(graph, {
+  return getComputationNode<Parameters>({
     id: `${props.id}-derive-occupancy`,
     source,
     resources: [
@@ -538,19 +640,16 @@ ${outputBindings}
   });
 }
 
-function addComputationPass<Parameters>(
-  graph: GPUCommandGraph<Parameters>,
-  props: {
-    id: string;
-    source: string;
-    resources: GraphBufferUse[];
-    bindings: Record<string, GraphDataView>;
-    dispatchLayout: GPUBoundedDispatchLayout;
-  }
-): void {
+function getComputationNode<Parameters>(props: {
+  id: string;
+  source: string;
+  resources: GraphBufferUse[];
+  bindings: Record<string, GraphDataView>;
+  dispatchLayout: GPUBoundedDispatchLayout;
+}) {
   const maximumWorkgroupCount =
     props.dispatchLayout.x * props.dispatchLayout.y * props.dispatchLayout.z;
-  graph.addComputePass({
+  return createGPUComputeCommandNode<Parameters>({
     id: props.id,
     resources: props.resources,
     workload: {
