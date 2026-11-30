@@ -311,7 +311,7 @@ Typed parameters are required when the graph declares a non-void parameter type.
 A `GPURenderOperation` without an explicit parameter type is parameter-independent
 (`unknown`) and can be mixed with parameterized passes in either graph API.
 `add()` checks render-operation parameter types through inferred arrays and shared
-`composite()` / `GPUCompositeOperation` groups. Keep the inferred group type rather
+`composite.bind()` / `GPUCompositeOperation` groups. Keep the inferred group type rather
 than widening it to the general `GPUGraphOperationInstance` interface, which erases that information.
 WebGL `runSync(options)` accepts the same bindings and parameters. Conditions are
 explicit: rebinding a resource does not automatically mark a channel dirty. A skipped

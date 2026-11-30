@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
+import type {GraphOperationDefinition} from '../gpu-core/gpu-operation-definition';
 import {GPUGraph} from '../gpu-core/gpu-graph';
 import type {TextureFormat} from '@luma.gl/core';
 import type {GPUGraphOutputs} from '../gpu-core/gpu-texture-plan';
@@ -164,7 +164,7 @@ export class GPUSimpleGraph<Parameters = void> {
   };
 
   /** Accepts evaluator operations, semantic composites, and recursively nested arrays. */
-  add<Operation extends GPUOperationLike | GPUGraphOperation>(
+  add<Operation extends GPUOperationLike | GraphOperationDefinition>(
     operation: Operation &
       GPUOperationLike &
       (true extends HasIncompatibleRenderParameters<NoInfer<Operation>, Parameters>

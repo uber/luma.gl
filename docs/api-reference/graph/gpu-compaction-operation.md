@@ -14,9 +14,9 @@ graph.add(gpuCompact, {
   input: 'indices', flags: 'flags', output: 'selected', count: 'selectedCount'
 });
 // The produced scalar can feed later GPU work without a CPU readback.
-graph.add(gpuExpression({
+graph.add(gpuExpression, {
   output: 'countAsFloat', expression: 'float32(selectedCount)'
-}));
+});
 const compiled = graph.compile(device, {outputs: ['selected', 'selectedCount', 'countAsFloat']});
 const outputs = await compiled.run({inputs: {indices, flags}});
 // outputs.selected.length is capacity, NOT the GPU-generated logical count.

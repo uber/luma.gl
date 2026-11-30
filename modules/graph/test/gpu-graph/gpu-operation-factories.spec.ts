@@ -6,6 +6,7 @@ import {expect, test} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUGraph, gpuUpload, gpuCompact} from '@luma.gl/graph';
 import {gpuConnectedComponents} from '@luma.gl/graph/gpu-graph-algorithms';
+import {gpuMultiplyAdd, gpuDotProduct} from '@luma.gl/graph/gpu-core';
 import type {GPUVector} from '@luma.gl/graph/gpu-data';
 
 test('connected component labels feed compaction through logical ports', async ({skip}) => {
@@ -18,10 +19,10 @@ test('connected component labels feed compaction through logical ports', async (
     neighbors: [1, 3],
     keep: [0, 1, 0, 1]
   })) {
-    graph.add(gpuUpload({output, format: 'uint32', data: new Uint32Array(rows)}));
+    graph.add(gpuUpload, {output, format: 'uint32', data: new Uint32Array(rows)});
   }
   graph.add(
-    gpuConnectedComponents({
+    gpuConnectedComponents.bind({
       offsets: 'offsets',
       neighbors: 'neighbors',
       output: 'labels',
@@ -49,6 +50,32 @@ test('connected component labels feed compaction through logical ports', async (
     } finally {
       selected.destroy();
       count.destroy();
+    }
+  } finally {
+    compiled.destroy();
+  }
+});
+
+test('gpu-core named math operations compose with configured uploads', async ({skip}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const graph = new GPUGraph();
+  graph.add(gpuUpload, {output: 'x', format: 'float32', data: new Float32Array([1, 2, 3])});
+  graph.add(gpuUpload, {output: 'offset', format: 'float32', data: new Float32Array([2, 1, 0])});
+  graph.addInput('scale', {type: 'scalar', format: 'float32'});
+  graph.add(gpuMultiplyAdd, {input: 'x', scale: 'scale', addend: 'offset', output: 'scaled'});
+  graph.add(gpuDotProduct, {left: 'scaled', right: 'x', output: 'total'});
+  const compiled = graph.compile<Record<'total', GPUVector<'float32'>>>(device, {
+    outputs: ['total']
+  });
+  try {
+    const {total} = await compiled.run({inputs: {scale: 2}});
+    try {
+      const chunk = total.data[0];
+      const bytes = await chunk.buffer.readAsync(chunk.byteOffset, 4);
+      expect(new Float32Array(bytes.buffer, bytes.byteOffset, 1)[0]).toBe(32);
+    } finally {
+      total.destroy();
     }
   } finally {
     compiled.destroy();

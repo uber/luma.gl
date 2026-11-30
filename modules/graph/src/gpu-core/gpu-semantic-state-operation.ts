@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {GPUGraphOperation} from './gpu-operation-definition';
 import type {GPUGraphOperationContract} from './gpu-operation-contract';
 import type {GPUGraphOperationInstance} from './gpu-operation';
 import type {GPUGraphScalar, GPUGraphScalarFormat} from './gpu-graph-value';
@@ -24,8 +25,11 @@ export class GPUGraphScalarLiteral<T extends GPUGraphScalarFormat = GPUGraphScal
 }
 
 /** Describe a literal write to a compiler-declared scalar. */
-export function gpuScalarLiteral<Format extends GPUGraphScalarFormat>(
-  props: GPUGraphScalarLiteral<Format>['props']
-): GPUGraphScalarLiteral<Format> {
-  return new GPUGraphScalarLiteral<Format>(props);
-}
+export const gpuScalarLiteral = {
+  type: 'scalar-literal',
+  bind<Format extends GPUGraphScalarFormat>(
+    props: GPUGraphScalarLiteral<Format>['props']
+  ): GPUGraphScalarLiteral<Format> {
+    return new GPUGraphScalarLiteral<Format>(props);
+  }
+} as const satisfies GPUGraphOperation;

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {GPUGraphOperation} from './gpu-operation-definition';
 import {assert} from '@luma.gl/core';
 import {getGPUVectorFormatInfo} from '@luma.gl/graph/gpu-data';
 import {valueDescriptors, type GPUGraphVectorFormat} from './gpu-graph-value';
@@ -126,11 +127,17 @@ export class GPUCopyOperation implements GPUGraphOperationInstance {
 }
 
 /** Describe an upload from host rows to a named vector. */
-export function gpuUpload(props: GPUUploadOperationProps): GPUUploadOperation {
-  return new GPUUploadOperation(props);
-}
+export const gpuUpload = {
+  type: 'vector-upload',
+  bind(props: GPUUploadOperationProps): GPUUploadOperation {
+    return new GPUUploadOperation(props);
+  }
+} as const satisfies GPUGraphOperation;
 
 /** Describe a copy into a named result or mutable state. */
-export function gpuCopy(props: GPUCopyOperationProps): GPUCopyOperation {
-  return new GPUCopyOperation(props);
-}
+export const gpuCopy = {
+  type: 'vector-copy',
+  bind(props: GPUCopyOperationProps): GPUCopyOperation {
+    return new GPUCopyOperation(props);
+  }
+} as const satisfies GPUGraphOperation;

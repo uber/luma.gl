@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {assert} from '@luma.gl/core';
-import type {GPUGraphOperationInstance} from './gpu-operation';
+import type {GPUGraphOperationInstance, GPUGraphStep} from './gpu-operation';
 import type {GPUGraphOperationContract} from './gpu-operation-contract';
 import type {GPUGraphOperationLoweringContext} from './gpu-graph-lowering';
 import type {GPUGraphScalarDescriptor, GPUGraphVectorDescriptor} from './gpu-graph-value';
@@ -15,20 +15,34 @@ type OutputPort =
   | Port
   | (Pick<GPUGraphVectorDescriptor, 'type' | 'format'> & {readonly capacityLike: string});
 
-/** Reusable WebGPU operation. Each use binds local scalar and vector ports to graph value names. */
-export interface GPUGraphOperation {
+/** A reusable graph operation. Declare fixed ports or bind configuration-dependent steps. */
+export interface GPUGraphOperation<Configuration extends unknown[] = never[]> {
   readonly type: string;
-  readonly inputs: Readonly<Record<string, Port>>;
-  readonly outputs: Readonly<Record<string, OutputPort>>;
-  lower<Parameters>(
+  readonly inputs?: Readonly<Record<string, Port>>;
+  readonly outputs?: Readonly<Record<string, OutputPort>>;
+  /** Construct commands for a use of a fixed-port WebGPU operation. */
+  lower?<Parameters>(
     context: GPUGraphOperationLoweringContext<Parameters>,
     bindings: Readonly<Record<string, string>>,
     id: string
   ): void;
+  /** Capture configuration for one occurrence, including nested steps and callbacks. */
+  bind?(...configuration: Configuration): GPUGraphStep;
+  /** Describe resource access when the ports depend on the supplied configuration. */
+  getContract?(...configuration: Configuration): GPUGraphOperationContract;
 }
 
+type WithFields<Field extends keyof GPUGraphOperation> = Pick<GPUGraphOperation, 'type'> &
+  Required<Pick<GPUGraphOperation, Field>>;
+/** @internal */
+export type GPUGraphPortOperation = WithFields<'inputs' | 'outputs' | 'lower'>;
+/** @internal */
+export type GPUGraphConfiguredOperation = WithFields<'bind'>;
+/** @internal Valid authoring forms for graph.add. */
+export type GraphOperationDefinition = GPUGraphPortOperation | GPUGraphConfiguredOperation;
+
 /** Names required by a single use of a declarative operation. */
-export type GPUGraphOperationBindings<Definition extends GPUGraphOperation> = Readonly<
+export type GPUGraphOperationBindings<Definition extends GPUGraphPortOperation> = Readonly<
   Record<Extract<keyof Definition['inputs'] | keyof Definition['outputs'], string>, string>
 >;
 
@@ -39,7 +53,7 @@ export class BoundGraphOperation implements GPUGraphOperationInstance {
   readonly bindings: Readonly<Record<string, string>>;
 
   constructor(
-    readonly definition: GPUGraphOperation,
+    readonly definition: GPUGraphPortOperation,
     bindings: Readonly<Record<string, string>>,
     readonly id: string
   ) {

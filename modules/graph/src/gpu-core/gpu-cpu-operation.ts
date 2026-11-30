@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {GPUGraphOperation} from './gpu-operation-definition';
 import type {GPUGraphOperationInstance} from './gpu-operation';
 import type {GPUGraphOperationContract} from './gpu-operation-contract';
 import type {GPUGraphVectorDescriptor, GPUGraphVectorFormat} from './gpu-graph-value';
@@ -54,17 +55,23 @@ export class GPUCPUOperation implements GPUGraphOperationInstance {
   }
 
   get contract(): GPUGraphOperationContract {
-    return {
-      outputs: this.outputs,
-      values: [
-        ...Object.values(this.inputs).map(value => ({value, access: 'read' as const})),
-        ...Object.keys(this.outputs).map(value => ({value, access: 'write' as const}))
-      ]
-    };
+    return cpuCallback.getContract(this);
   }
 }
 
 /** Describe a host callback that participates in graph execution. */
-export function cpuCallback(props: GPUCPUOperationProps): GPUCPUOperation {
-  return new GPUCPUOperation(props);
-}
+export const cpuCallback = {
+  type: 'cpu',
+  getContract(props: GPUCPUOperationProps): GPUGraphOperationContract {
+    return {
+      outputs: props.outputs,
+      values: [
+        ...Object.values(props.inputs).map(value => ({value, access: 'read' as const})),
+        ...Object.keys(props.outputs).map(value => ({value, access: 'write' as const}))
+      ]
+    };
+  },
+  bind(props: GPUCPUOperationProps): GPUCPUOperation {
+    return new GPUCPUOperation(props);
+  }
+} as const satisfies GPUGraphOperation;

@@ -168,9 +168,12 @@ describe('GPUSimpleGraph semantic composition', () => {
     const output = multiply(source, 4);
     const inputOperation = new GPUSimpleGraphOperation({id: 'input', evaluator: source});
     const outputOperation = new GPUSimpleGraphOperation({id: 'output', evaluator: output});
-    const group = composite([inputOperation, composite([outputOperation], {id: 'inner'})], {
-      id: 'outer'
-    });
+    const group = composite.bind(
+      [inputOperation, composite.bind([outputOperation], {id: 'inner'})],
+      {
+        id: 'outer'
+      }
+    );
     const program = new GPUGraph().add([group]);
     const graph = new GPUSimpleGraph(device);
     expect(graph.add([[group]])).toBe(graph);
@@ -200,7 +203,9 @@ describe('GPUSimpleGraph semantic composition', () => {
     const operation = new GPUSimpleGraphOperation({id: 'value', evaluator: source});
     const graph = new GPUSimpleGraph(device);
     expect(() => graph.add([operation, operation])).toThrow();
-    expect(() => graph.add(composite([operation, {id: 'unsupported', type: 'custom'}]))).toThrow();
+    expect(() =>
+      graph.add(composite.bind([operation, {id: 'unsupported', type: 'custom'}]))
+    ).toThrow();
     expect(graph.operationTree).toEqual([]);
     graph.add(operation);
     expect((await graph.compile().run()).value.length).toBe(1);

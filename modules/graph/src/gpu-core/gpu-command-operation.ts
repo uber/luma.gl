@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {GPUGraphOperation} from './gpu-operation-definition';
 import {assert, type TextureFormat} from '@luma.gl/core';
 import type {
   GPUCommandGraph,
@@ -73,8 +74,11 @@ export class GPUCommandOperation<Parameters = void> implements GPUGraphOperation
 }
 
 /** Describe work lowered to command nodes for each invocation. */
-export function gpuCommand<Parameters = void>(
-  props: GPUCommandOperationProps<Parameters>
-): GPUCommandOperation<Parameters> {
-  return new GPUCommandOperation<Parameters>(props);
-}
+export const gpuCommand = {
+  type: 'command-operation',
+  bind<Parameters = void>(
+    props: GPUCommandOperationProps<Parameters>
+  ): GPUCommandOperation<Parameters> {
+    return new GPUCommandOperation<Parameters>(props);
+  }
+} as const satisfies GPUGraphOperation;

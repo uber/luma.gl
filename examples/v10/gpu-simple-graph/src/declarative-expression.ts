@@ -13,7 +13,7 @@ export function compilePositionExpression(device: Device, useSimpleGraph = true)
   graph.addInput('scale', {type: 'scalar', format: 'float32'});
   graph.addInput('offset', {type: 'vector', format: 'float32'});
   graph.add(
-    gpuExpression({
+    gpuExpression.bind({
       output: 'transformed',
       expression: 'positions * scale + offset'
     })

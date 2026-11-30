@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {GPUGraphOperation} from './gpu-operation-definition';
 import type {GPUGraphOperationContract} from './gpu-operation-contract';
 import type {GPUGraphOperationInstance, GPUOperationMetadata} from './gpu-operation';
 import type {GPUGraphVector} from './gpu-graph-value';
@@ -82,6 +83,9 @@ export class GPUGraphSpMV implements GPUGraphOperationInstance {
 }
 
 /** Describe sparse matrix-vector multiplication over a CSR matrix. */
-export function gpuSparseMatVec(props: GPUGraphSpMV['props']): GPUGraphSpMV {
-  return new GPUGraphSpMV(props);
-}
+export const gpuSparseMatVec = {
+  type: 'spmv',
+  bind(props: GPUGraphSpMV['props']): GPUGraphSpMV {
+    return new GPUGraphSpMV(props);
+  }
+} as const satisfies GPUGraphOperation;

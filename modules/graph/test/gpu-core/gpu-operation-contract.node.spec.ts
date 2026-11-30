@@ -8,6 +8,7 @@ import {
   GPUGraph,
   GPUExpressionOperation,
   gpuCompact,
+  gpuExpression,
   GPUGraphCompiler,
   type GPUGraphOperationLowering,
   type GPUGraphOperationInstance,
@@ -349,4 +350,16 @@ test('each use of a declarative operation captures its own named ports', () => {
     ['first', 'count1'],
     ['second', 'count2']
   ]);
+});
+
+test('an expression definition exposes the same resource accesses as its bound step', () => {
+  const props = {expression: 'x * scale', output: 'scaled'};
+  const accesses = gpuExpression.getContract(props).values;
+  expect(accesses).toEqual([
+    {value: 'x', access: 'read'},
+    {value: 'scale', access: 'read'},
+    {value: 'scaled', access: 'write'}
+  ]);
+  expect(gpuExpression.bind(props).contract.values).toEqual(accesses);
+  expect(typeof gpuExpression).toBe('object');
 });

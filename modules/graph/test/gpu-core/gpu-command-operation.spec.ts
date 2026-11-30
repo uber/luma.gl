@@ -16,7 +16,7 @@ test('named command ports compose CPU inputs, GPU primitives, and CPU consumers 
   const graph = new GPUGraph();
   graph.addInput('length', {type: 'scalar', format: 'uint32'});
   graph.add(
-    cpuCallback({
+    cpuCallback.bind({
       id: 'values',
       inputs: {length: 'length'},
       outputs: {values: {type: 'vector', format: 'uint32'}},
@@ -36,7 +36,7 @@ test('named command ports compose CPU inputs, GPU primitives, and CPU consumers 
     })
   );
   graph.add(
-    gpuCommand({
+    gpuCommand.bind({
       id: 'prefix',
       ports: {constructor: 'values', output: 'prefixes'},
       contract: {
@@ -55,7 +55,7 @@ test('named command ports compose CPU inputs, GPU primitives, and CPU consumers 
     })
   );
   graph.add(
-    cpuCallback({
+    cpuCallback.bind({
       id: 'consume',
       inputs: {values: 'prefixes'},
       outputs: {result: {type: 'vector', format: 'uint32'}},

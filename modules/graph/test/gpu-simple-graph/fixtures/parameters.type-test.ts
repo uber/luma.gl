@@ -11,7 +11,7 @@ import {
   composite
 } from '@luma.gl/graph/gpu-core';
 declare const device: Device;
-const operation = gpuRender<{dirty: boolean}>({
+const operation = gpuRender.bind<{dirty: boolean}>({
   id: 'typed',
   createNodes: () => [
     {
@@ -29,7 +29,7 @@ const operation = gpuRender<{dirty: boolean}>({
 });
 const graph = new GPUSimpleGraph<{dirty: boolean}>(device);
 graph.add(operation);
-graph.add([operation, [composite([operation])]]);
+graph.add([operation, [composite.bind([operation])]]);
 graph.add(new GPUCompositeOperation([operation]));
 new GPUCommandGraph<{dirty: boolean}>(device).add(operation);
 const compiled = graph.compile();
@@ -39,20 +39,21 @@ compiled.runSync({parameters: {dirty: false}});
 new GPUSimpleGraph(device).add(operation);
 // @ts-expect-error Required render parameters cannot disappear through nested arrays.
 new GPUSimpleGraph(device).add([[operation]]);
-const stateless = gpuRender({id: 'stateless', createNodes: () => []});
+const stateless = gpuRender.bind({id: 'stateless', createNodes: () => []});
 graph.add(stateless);
 graph.addRenderOperation(stateless);
-graph.add(composite([stateless, operation]));
-graph.add([stateless, [composite([operation, stateless])]]);
+graph.add(composite.bind([stateless, operation]));
+graph.add([stateless, [composite.bind([operation, stateless])]]);
 new GPUCommandGraph<{dirty: boolean}>(device).add(stateless);
 // @ts-expect-error A compatible sibling must not hide an incompatible operation.
 new GPUSimpleGraph(device).add([stateless, operation]);
 // @ts-expect-error Mixed composite children preserve every parameter requirement.
-new GPUSimpleGraph(device).add(composite([stateless, operation]));
-// @ts-expect-error Shared composite factories preserve child parameter requirements.
-new GPUSimpleGraph(device).add(composite([operation]));
+new GPUSimpleGraph(device).add(composite.bind([stateless, operation]));
+// @ts-expect-error Bound composites preserve child parameter requirements.
+new GPUSimpleGraph(device).add(composite.bind([operation]));
+const nested = new GPUCompositeOperation({operations: [composite.bind([operation])]});
 // @ts-expect-error Shared composite constructors preserve child parameter requirements.
-new GPUSimpleGraph(device).add(new GPUCompositeOperation({operations: [composite([operation])]}));
+new GPUSimpleGraph(device).add(nested);
 // @ts-expect-error Different required parameter shapes are incompatible.
 new GPUSimpleGraph<{other: number}>(device).add(operation);
 // @ts-expect-error Non-void graph parameters are required.

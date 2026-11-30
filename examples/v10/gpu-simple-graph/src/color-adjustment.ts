@@ -12,7 +12,7 @@ export function compileColorAdjustment(device: Device, useSimpleGraph = false) {
   graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
   graph.addInput('gain', {type: 'scalar', format: 'float32'});
   graph.add(
-    gpuDrawFullscreen({
+    gpuDrawFullscreen.bind({
       inputs: {imageTexture: 'image'},
       samplers: {imageSampler: {minFilter: 'nearest', magFilter: 'nearest'}},
       parameters: {gain: 'gain'},

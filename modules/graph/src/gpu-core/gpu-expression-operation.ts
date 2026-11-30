@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {GPUGraphOperation} from './gpu-operation-definition';
 import {parse, type Expression} from '@math.gl/sql/expressions';
 import {getGPUVectorFormatInfo} from '@luma.gl/graph/gpu-data';
 import {valueDescriptors, type GPUGraphVectorFormat} from './gpu-graph-value';
@@ -24,37 +25,7 @@ export const parsedExpression = Symbol();
 /** A named, backend-independent numeric expression. Parsing and validation happen at compilation. */
 export class GPUExpressionOperation implements GPUGraphOperationInstance {
   get contract(): GPUGraphOperationContract & {[parsedExpression]?: GPUExpression} {
-    const expression = parseGPUExpression(this.expression);
-    const references = getGPUExpressionReferences(expression);
-    return {
-      [parsedExpression]: expression,
-      outputs: ({getValue}) => {
-        const inputs = references.map(name => {
-          const value = getValue(name);
-          if (value.type === 'texture') throw new Error('Numeric expressions cannot read textures');
-          return [name, value] as const;
-        });
-        const format = getGPUExpressionFormat(
-          expression,
-          new Map(inputs.map(([name, value]) => [name, value.format]))
-        );
-        const vector = inputs.some(([, value]) => value.type === 'vector');
-        // A multi-component constant is a one-row vector, not a scalar.
-        return {
-          [this.output]:
-            vector || !isGPUExpressionFormat(format)
-              ? valueDescriptors.vector(format, vector ? {} : {length: 1})
-              : valueDescriptors.scalar(format)
-        };
-      },
-      values: [
-        ...references.map(value => ({
-          value,
-          access: 'read' as const
-        })),
-        {value: this.output, access: 'write'}
-      ]
-    };
+    return gpuExpression.getContract(this);
   }
   readonly type = 'expression';
   readonly id: string;
@@ -331,6 +302,44 @@ export function getGPUExpressionFormat(
 }
 
 /** Describe a named numeric graph expression. */
-export function gpuExpression(props: GPUExpressionOperationProps): GPUExpressionOperation {
-  return new GPUExpressionOperation(props);
-}
+export const gpuExpression = {
+  type: 'expression',
+  getContract(
+    props: GPUExpressionOperationProps
+  ): GPUGraphOperationContract & {[parsedExpression]?: GPUExpression} {
+    const expression = parseGPUExpression(props.expression);
+    const references = getGPUExpressionReferences(expression);
+    return {
+      [parsedExpression]: expression,
+      outputs: ({getValue}) => {
+        const inputs = references.map(name => {
+          const value = getValue(name);
+          if (value.type === 'texture') throw new Error('Numeric expressions cannot read textures');
+          return [name, value] as const;
+        });
+        const format = getGPUExpressionFormat(
+          expression,
+          new Map(inputs.map(([name, value]) => [name, value.format]))
+        );
+        const vector = inputs.some(([, value]) => value.type === 'vector');
+        // A multi-component constant is a one-row vector, not a scalar.
+        return {
+          [props.output]:
+            vector || !isGPUExpressionFormat(format)
+              ? valueDescriptors.vector(format, vector ? {} : {length: 1})
+              : valueDescriptors.scalar(format)
+        };
+      },
+      values: [
+        ...references.map(value => ({
+          value,
+          access: 'read' as const
+        })),
+        {value: props.output, access: 'write'}
+      ]
+    };
+  },
+  bind(props: GPUExpressionOperationProps): GPUExpressionOperation {
+    return new GPUExpressionOperation(props);
+  }
+} as const satisfies GPUGraphOperation;

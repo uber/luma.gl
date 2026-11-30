@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {GPUGraphOperation} from './gpu-operation-definition';
 import type {GPUCommandGraph} from './gpu-command-graph';
 import type {GPURenderCommandNode} from './gpu-command-node';
 
@@ -47,8 +48,11 @@ export class GPURenderOperation<Parameters = unknown> {
 }
 
 /** Describe render nodes using the resources of the destination graph. */
-export function gpuRender<Parameters = unknown>(
-  props: ConstructorParameters<typeof GPURenderOperation<Parameters>>[0]
-): GPURenderOperation<Parameters> {
-  return new GPURenderOperation<Parameters>(props);
-}
+export const gpuRender = {
+  type: 'render-operation',
+  bind<Parameters = unknown>(
+    props: ConstructorParameters<typeof GPURenderOperation<Parameters>>[0]
+  ): GPURenderOperation<Parameters> {
+    return new GPURenderOperation<Parameters>(props);
+  }
+} as const satisfies GPUGraphOperation;

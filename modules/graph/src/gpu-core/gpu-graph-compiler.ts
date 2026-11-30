@@ -35,13 +35,16 @@ import {GPUScalarDispatchGate} from './gpu-scalar-dispatch-gate';
 import {createGPUScalar, type GPUScalar} from './gpu-scalar';
 import {GPUScalarCompute} from './gpu-scalar-operation';
 import {GPUScalarLiteral} from './gpu-scalar-literal';
-import {GPUVectorScalarMADD} from './gpu-elementwise-scalar';
-import {GPUDotProductScalar} from './gpu-dot-product-scalar';
 import {GPUAdaptiveSpMV} from './gpu-adaptive-spmv';
 import {GPUPredicateConjunction} from './gpu-predicate-conjunction';
 import {GPUGraphScalarOperation} from './gpu-semantic-scalar-operation';
 import {GPUGraphScalarLiteral} from './gpu-semantic-state-operation';
-import {GPUGraphVectorMADD, GPUGraphDotProduct} from './gpu-semantic-vector-operation';
+import {
+  gpuMultiplyAdd,
+  gpuDotProduct,
+  type GPUGraphVectorMADD,
+  type GPUGraphDotProduct
+} from './gpu-semantic-vector-operation';
 import {GPUGraphSpMV} from './gpu-semantic-spmv';
 import {
   setGPUComputeDispatchWorkgroups,
@@ -496,42 +499,15 @@ export class GPUGraphCompiler<Parameters = void> {
         }
       },
       {
-        type: 'vector-madd',
+        type: gpuMultiplyAdd.type,
         lower: (operation: GPUGraphVectorMADD, context) => {
-          const p = operation.props,
-            e = new GPUVectorScalarMADD({
-              id: operation.id,
-              input: context.resolveVector(p.input),
-              scale: context.resolveScalar(p.scale),
-              addend: context.resolveVector(p.addend),
-              output: context.resolveVector(p.output)
-            });
-          this.emitProducer(context.graph, e);
-          context.recordDecision({
-            operationId: operation.id,
-            operationType: operation.type,
-            lowering: 'webgpu-vector-madd',
-            reason: 'dense float32 MADD lowers through explicit command nodes'
-          });
+          gpuMultiplyAdd.lower(context, operation.props, operation.id);
         }
       },
       {
-        type: 'dot-product',
+        type: gpuDotProduct.type,
         lower: (operation: GPUGraphDotProduct, context) => {
-          const p = operation.props,
-            e = new GPUDotProductScalar({
-              id: operation.id,
-              left: context.resolveVector(p.left),
-              right: context.resolveVector(p.right),
-              output: context.resolveScalar(p.output)
-            });
-          this.emitProducer(context.graph, e);
-          context.recordDecision({
-            operationId: operation.id,
-            operationType: operation.type,
-            lowering: 'webgpu-hierarchical-dot',
-            reason: 'chunk dot products use bounded hierarchical reductions into the scalar arena'
-          });
+          gpuDotProduct.lower(context, operation.props, operation.id);
         }
       },
       {

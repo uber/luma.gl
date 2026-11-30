@@ -30,7 +30,7 @@ for (const [backend, getDevice] of [
     );
     const output = add(multiply(source, 2), 1);
     graph.add([
-      composite([new GPUSimpleGraphOperation({id: 'output', evaluator: output})], {id: 'map'})
+      composite.bind([new GPUSimpleGraphOperation({id: 'output', evaluator: output})], {id: 'map'})
     ]);
     const compiled = graph.compile();
     expect(compiled.supportsCallerOwnedEncoding).toBe(false);
@@ -73,11 +73,11 @@ for (const [backend, getDevice] of [
     const initialScale = program.compiler.scalar('initial-scale', 'float32');
     const scale = program.compiler.scalar('scale', 'float32');
     program.add(
-      composite([
+      composite.bind([
         new GPUGraphScalarLiteral({output: initialScale, value: 4}),
         new GPUGraphScalarOperation({operation: 'sqrt', left: initialScale, output: scale}),
         new GPUGraphVectorMADD({input, addend: input, output: middle, scale}),
-        composite([
+        composite.bind([
           new GPUGraphVectorMADD({input: middle, addend: input, output, scale}),
           new GPUGraphVectorMADD({input: middle, addend: middle, output: branch, scale})
         ])

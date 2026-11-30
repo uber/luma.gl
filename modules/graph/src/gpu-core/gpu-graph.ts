@@ -38,9 +38,22 @@ import {
 
 import {
   BoundGraphOperation,
+  type GraphOperationDefinition,
   type GPUGraphOperation,
-  type GPUGraphOperationBindings
+  type GPUGraphOperationBindings,
+  type GPUGraphPortOperation,
+  type GPUGraphConfiguredOperation
 } from './gpu-operation-definition';
+
+type ConfiguredArguments = [definition: GPUGraphConfiguredOperation, ...configuration: never[]];
+type AddArguments =
+  | [GPUOperationLike]
+  | [GPUGraphPortOperation, Readonly<Record<string, string>>]
+  | ConfiguredArguments;
+
+function isConfiguredOperation(args: AddArguments): args is ConfiguredArguments {
+  return args.length > 1 && typeof args[0] === 'object' && args[0] !== null && 'bind' in args[0];
+}
 
 /** Backend-independent semantic GPU program. */
 export class GPUGraph {
@@ -59,13 +72,21 @@ export class GPUGraph {
   constructor(props: {id?: string} = {}) {
     this.id = props.id ?? 'gpu-program';
   }
-  add<Operation extends GPUOperationLike | GPUGraphOperation>(
+  /** Add a bound step, bind a port definition, or configure a reusable operation. */
+  add<Operation extends GPUOperationLike | GraphOperationDefinition>(
     operation: Operation,
-    ...bindings: Operation extends GPUGraphOperation
-      ? [bindings: GPUGraphOperationBindings<Operation>]
-      : []
+    ...configuration: Operation extends GPUGraphConfiguredOperation
+      ? Parameters<NoInfer<Operation>['bind']>
+      : Operation extends GPUGraphPortOperation
+        ? [bindings: GPUGraphOperationBindings<Operation>]
+        : []
   ): this;
-  add(...args: [GPUOperationLike] | [GPUGraphOperation, Readonly<Record<string, string>>]): this {
+  add(...args: AddArguments): this {
+    if (isConfiguredOperation(args)) {
+      const [definition, ...configuration] = args;
+      this.programOperations.push(definition.bind(...configuration));
+      return this;
+    }
     if (args.length === 2) {
       const [definition, bindings] = args;
       this.programOperations.push(
@@ -235,12 +256,15 @@ export class GPUGraph {
       throw new Error(`${this.id} accepts GPU operations only`);
   }
 }
-export function composite<Operation extends GPUGraphStep>(
-  operations: readonly Operation[],
-  props: {id?: string} = {}
-): GPUCompositeOperation<Operation> {
-  return new GPUCompositeOperation({id: props.id, operations});
-}
+export const composite = {
+  type: 'composite',
+  bind<Operation extends GPUGraphStep>(
+    operations: readonly Operation[],
+    props: {id?: string} = {}
+  ): GPUCompositeOperation<Operation> {
+    return new GPUCompositeOperation({id: props.id, operations});
+  }
+} as const satisfies GPUGraphOperation;
 
 /** Author explicit resource declarations for a graph compiler. */
 class GPUGraphCompilerDeclarations {

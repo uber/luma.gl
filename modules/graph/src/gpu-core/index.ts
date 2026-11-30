@@ -768,4 +768,7 @@ export type {
   GPUGraphSelectedResults
 } from './gpu-result-selection';
 
-export type {GPUGraphOperation, GPUGraphOperationBindings} from './gpu-operation-definition';
+export type {
+  GPUGraphOperation,
+  GPUGraphOperationBindings
+} from './gpu-operation-definition';

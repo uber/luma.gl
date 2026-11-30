@@ -16,10 +16,8 @@ import {GPUGraph, gpuExpression} from '@luma.gl/graph';
 const graph = new GPUGraph();
 graph.addInput('values', {type: 'vector', format: 'float32'});
 graph.addInput('scale', {type: 'scalar', format: 'float32'});
-graph.add([
-  gpuExpression({output: 'scaled', expression: 'values * scale'}),
-  gpuExpression({output: 'result', expression: 'scaled + 1'})
-]);
+graph.add(gpuExpression, {output: 'scaled', expression: 'values * scale'});
+graph.add(gpuExpression, {output: 'result', expression: 'scaled + 1'});
 ```
 
 Names connect operations. `values` and `scale` are inputs; `scaled` and `result` are produced

@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuGraph.
 
+import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
 import {assert, type Buffer} from '@luma.gl/core';
 import {GPUCommandOperation} from '../gpu-core/gpu-command-operation';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
@@ -69,55 +70,58 @@ export type GPUConnectedComponentsProps = {
 };
 
 /** Describe bounded weak-component labeling for a WebGPU graph without allocating or submitting. */
-export function gpuConnectedComponents({
-  offsets,
-  neighbors,
-  output,
-  vertexCount,
-  iterations = DEFAULT_COMPONENT_ITERATIONS
-}: GPUConnectedComponentsProps): GPUCommandOperation {
-  const id = output + '-connected-components';
-  validateIterations(iterations, id);
-  // CSR offsets include a uint32 sentinel after the last vertex.
-  assert(Number.isSafeInteger(vertexCount) && vertexCount >= 0 && vertexCount < 0xffffffff);
-  return new GPUCommandOperation({
-    id,
-    ports: {offsets, neighbors, output},
-    contract: {
-      values: [
-        {value: offsets, access: 'read'},
-        {value: neighbors, access: 'read'},
-        {value: output, access: 'write', shape: {length: vertexCount}}
-      ],
-      outputs: ({getValue}) => {
-        for (const name of [offsets, neighbors]) {
-          const input = getValue(name);
-          // The existing components kernel consumes contiguous uint32 CSR arrays.
-          assert(input.type === 'vector' && input.format === 'uint32', name);
+export const gpuConnectedComponents = {
+  type: 'command-operation',
+  bind({
+    offsets,
+    neighbors,
+    output,
+    vertexCount,
+    iterations = DEFAULT_COMPONENT_ITERATIONS
+  }: GPUConnectedComponentsProps): GPUCommandOperation {
+    const id = output + '-connected-components';
+    validateIterations(iterations, id);
+    // CSR offsets include a uint32 sentinel after the last vertex.
+    assert(Number.isSafeInteger(vertexCount) && vertexCount >= 0 && vertexCount < 0xffffffff);
+    return new GPUCommandOperation({
+      id,
+      ports: {offsets, neighbors, output},
+      contract: {
+        values: [
+          {value: offsets, access: 'read'},
+          {value: neighbors, access: 'read'},
+          {value: output, access: 'write', shape: {length: vertexCount}}
+        ],
+        outputs: ({getValue}) => {
+          for (const name of [offsets, neighbors]) {
+            const input = getValue(name);
+            // The existing components kernel consumes contiguous uint32 CSR arrays.
+            assert(input.type === 'vector' && input.format === 'uint32', name);
+          }
+          return {[output]: {type: 'vector', format: 'uint32', length: vertexCount}};
         }
-        return {[output]: {type: 'vector', format: 'uint32', length: vertexCount}};
+      },
+      createNodes: ({graph, resolveVector}) => {
+        const singleChunk = (port: string) => {
+          const vector = resolveVector<'uint32'>(port);
+          // Preserve caller partitions. There is no implicit CSR repacking.
+          assert(vector.data.length === 1, port);
+          return vector.data[0];
+        };
+        return getConnectedComponentViewNodes(
+          {
+            id,
+            offsets: singleChunk('offsets'),
+            neighbors: singleChunk('neighbors'),
+            output: singleChunk('output')
+          },
+          iterations,
+          graph.device.limits.maxComputeWorkgroupsPerDimension
+        );
       }
-    },
-    createNodes: ({graph, resolveVector}) => {
-      const singleChunk = (port: string) => {
-        const vector = resolveVector<'uint32'>(port);
-        // Preserve caller partitions. There is no implicit CSR repacking.
-        assert(vector.data.length === 1, port);
-        return vector.data[0];
-      };
-      return getConnectedComponentViewNodes(
-        {
-          id,
-          offsets: singleChunk('offsets'),
-          neighbors: singleChunk('neighbors'),
-          output: singleChunk('output')
-        },
-        iterations,
-        graph.device.limits.maxComputeWorkgroupsPerDimension
-      );
-    }
-  });
-}
+    });
+  }
+} as const satisfies GPUGraphOperation;
 
 /** Caller-owned GPU graph topology, component labels, and optional convergence status. */
 export type GPUGraphAlgorithmsConnectedComponentsProps = {

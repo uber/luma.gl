@@ -9,23 +9,23 @@ input data when running the compiled graph.
 
 | What the API does | Convention | Example |
 | --- | --- | --- |
-| Describes work to add to a graph | A lower camel case `gpu` name for the GPU operation. Prefer a verb such as `compact`; a recognized algorithm name such as `connectedComponents` also works. | `gpuExpression(props)`, `gpuConnectedComponents(props)` |
+| Describes work to add to a graph | A lower camel case `gpu` name for the GPU operation. Prefer a verb such as `compact`; a recognized algorithm name such as `connectedComponents` also works. | `graph.add(gpuExpression, props)`, `graph.add(gpuConnectedComponents, props)` |
 | Attaches work immediately | A verb describing the mutation, with the destination graph as an argument | `appendEffects(graph, props)` |
 | Represents an operation implementation | A PascalCase class or interface | `GPUCompactionOperation`, `GPUGraphOperationInstance` |
 | Holds device resources or persistent simulation state | A noun with an explicit lifecycle | `GPUVector`, `GPURigidBodyWorld` |
 
-A factory accepts logical graph value names and returns an operation that can be stored,
-passed to another module, or added later. The graph owns scheduling and intermediate
-allocation. A factory's `gpu` prefix describes where the work executes; check the
+A definition describes an operation independently of any particular use. Pass its
+configuration to `graph.add(definition, configuration)`. The graph owns scheduling and intermediate
+allocation. An operation's `gpu` prefix describes where the work executes; check the
 operation's backend support separately. The connected-components and compaction example below requires WebGPU.
 
-Export general-purpose factories from `@luma.gl/graph`. Export domain factories from the
+Export general-purpose definitions from `@luma.gl/graph`. Export domain definitions from the
 library that implements them. Existing expression built-ins such as `sqrt` and `sin`
 stay inside expressions, and evaluator functions retain their own API.
 
 ## What can I pass to graph.add()?
 
-The two-argument form accepts a `GPUGraphOperation` definition and a map of its
+For fixed-port operations, the two-argument form accepts a `GPUGraphOperation` definition and a map of its
 port names to graph value names. TypeScript infers the required keys from the
 definition. The definition's `lower(context, bindings, id)` hook constructs
 WebGPU commands for each use. The compiler supplies an ID unique to that
@@ -36,11 +36,11 @@ The single-argument form accepts a step or a nested array of steps.
 
 
 `GPUGraphStep` is the union of two independent interfaces. Both are exported from
-`@luma.gl/graph`. Most application code uses factories and lets TypeScript infer the step.
+`@luma.gl/graph`. The graph binds each definition to a step when you call `add`.
 
 | Step | What you supply | When to use it |
 | --- | --- | --- |
-| `GPUGraphOperationInstance` | An `id`, a semantic `type`, and optionally metadata and a resource contract | Describe work such as `gpuExpression(props)` and let the compiler lower it. |
+| `GPUGraphOperationInstance` | An `id`, a semantic `type`, and optionally metadata and a resource contract | Describe work such as `gpuExpression.bind(props)` and let the compiler lower it. |
 | `GPUGraphCommandProducer` | `getCommandNodes(graph)` returning a list of `GPUGraphNode` values | Supply explicit commands or compose other producers. The method can use the target graph to declare scratch resources. |
 
 A producer with fixed children can omit the graph argument. Here a single authoring
@@ -55,7 +55,7 @@ function sequence(first: GPUGraphCommandProducer, second: GPUGraphCommandProduce
 }
 ```
 
-Use `composite(...)` for a named semantic operation that preserves children for
+Use `composite.bind(...)` for a named semantic operation that preserves children for
 inspection. Grouping execution nodes introduces no synchronization boundary.
 
 The target convention for public GPU names reserves `GPU<Name>` and
@@ -71,8 +71,38 @@ Shared types for operation authors use the `GPUGraphOperation` prefix. For examp
 
 ## Core operations
 
-Compaction is the first declarative definition. The other factories return bound operations. Use the root for
-application code and `/gpu-core` for explicit compiler declarations and control flow.
+Every authoring operation below can be passed directly to `GPUGraph.add`.
+`gpuCompact`, `gpuMultiplyAdd`, and `gpuDotProduct` declare fixed scalar and
+vector ports. Configured definitions such as `gpuExpression`, `gpuUpload` and
+`gpuLoop` take typed props. The flat `GPUGraphOperation` type describes both forms. An expression's
+`getContract(props)` derives its reads from the parsed expression. The same
+contract is used for compilation and can be inspected before adding the step:
+
+```ts
+const props = {expression: 'x * scale', output: 'scaled'};
+const accesses = gpuExpression.getContract(props).values;
+graph.add(gpuExpression, props);
+```
+
+Here `accesses` contains reads of `x` and `scale` and a write of `scaled`. For a nested body, `gpuExpression.bind(props)` creates the same
+bound occurrence without adding it to a graph.
+
+```ts
+import {GPUGraph, gpuUpload} from '@luma.gl/graph';
+import {gpuMultiplyAdd, gpuDotProduct} from '@luma.gl/graph/gpu-core';
+
+const graph = new GPUGraph();
+graph.addInput('scale', {type: 'scalar', format: 'float32'});
+graph.add(gpuUpload, {output: 'x', format: 'float32', data: new Float32Array([1, 2, 3])});
+graph.add(gpuMultiplyAdd, {input: 'x', scale: 'scale', addend: 'x', output: 'y'});
+graph.add(gpuDotProduct, {left: 'x', right: 'y', output: 'total'});
+const compiled = graph.compile(device, {outputs: ['total']});
+```
+
+Supply `scale` at execution. Multiply-add allocates `y` with the capacity and
+chunk partition of `x`. Dot product produces a scalar and can consume vectors
+with different chunk boundaries. Use the constructors `GPUGraphVectorMADD` and
+`GPUGraphDotProduct` when composing bound steps with compiler resource handles.
 
 | Package root | Operation |
 | --- | --- |
@@ -88,14 +118,14 @@ application code and `/gpu-core` for explicit compiler declarations and control 
 | --- | --- |
 | `gpuIf`, `gpuLoop` | `GPUConditionalOperation`, `GPULoopOperation` |
 | `gpuScalarLiteral` | `GPUGraphScalarLiteral` |
-| `scalarArithmetic`, `scalarCompare` | Existing typed factories for `GPUGraphScalarOperation` |
+| `scalarArithmetic`, `scalarCompare` | Configured definitions for `GPUGraphScalarOperation` |
 | `gpuMultiplyAdd`, `gpuDotProduct` | `GPUGraphVectorMADD`, `GPUGraphDotProduct` |
 | `gpuSparseMatVec` | `GPUGraphSpMV` |
 | `gpuRender` | `GPURenderOperation` |
-| `composite` | Existing factory for `GPUCompositeOperation`, also exported from the root |
+| `composite` | Configured definition for `GPUCompositeOperation`, also exported from the root |
 
 Pass operation descriptions directly to `graph.add([...])` to build a sequence.
-Use `composite(operations, {id})` when the group needs an identity. Scheduling
+Use `composite.bind(operations, {id})` when the group needs an identity. Scheduling
 primitives such as `GPUScan` take concrete resource views and remain in the command API.
 
 ## Compose operations from two modules
@@ -110,9 +140,9 @@ graph.addInput('offsets', uintRows);
 graph.addInput('neighbors', uintRows);
 graph.addInput('keepVertex', uintRows);
 
-graph.add(gpuConnectedComponents({
-    offsets: 'offsets', neighbors: 'neighbors', vertexCount: 4, output: 'labels'
-}));
+graph.add(gpuConnectedComponents, {
+  offsets: 'offsets', neighbors: 'neighbors', vertexCount: 4, output: 'labels'
+});
 graph.add(gpuCompact, {
   input: 'labels', flags: 'keepVertex', output: 'selectedLabels', count: 'selectedCount'
 });
@@ -122,7 +152,7 @@ const compiled = graph.compile(device, {outputs: ['selectedLabels', 'selectedCou
 
 The first operation labels each vertex of a graph stored in compressed sparse row (CSR)
 form. Supply one packed uint32 chunk for each CSR input. The offsets include a final
-sentinel, so four vertices need five offsets. The factory uses the declared vertex count
+sentinel, so four vertices need five offsets. The operation uses the declared vertex count
 to size the labels. It applies the existing bounded weak-components algorithm (32 iterations
 by default); complete convergence depends on the graph and iteration budget.
 

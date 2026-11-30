@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {GPUGraphOperation} from './gpu-operation-definition';
 import {assert} from '@luma.gl/core';
 import {valueDescriptors, type GPUGraphVector} from './gpu-graph-value';
 import type {GPUGraphOperationInstance} from './gpu-operation';
@@ -150,11 +151,17 @@ export class GPUGraphReduction implements GPUGraphOperationInstance {
 }
 
 /** Describe a reduction over a named vector. */
-export function gpuReduce(props: GPUGraphReductionProps): GPUGraphReduction {
-  return new GPUGraphReduction(props);
-}
+export const gpuReduce = {
+  type: 'reduction',
+  bind(props: GPUGraphReductionProps): GPUGraphReduction {
+    return new GPUGraphReduction(props);
+  }
+} as const satisfies GPUGraphOperation;
 
 /** Describe a per-group vector aggregation. */
-export function gpuGroupAggregate(props: GPUGraphGroupAggregationProps): GPUGraphGroupAggregation {
-  return new GPUGraphGroupAggregation(props);
-}
+export const gpuGroupAggregate = {
+  type: 'group-aggregation',
+  bind(props: GPUGraphGroupAggregationProps): GPUGraphGroupAggregation {
+    return new GPUGraphGroupAggregation(props);
+  }
+} as const satisfies GPUGraphOperation;

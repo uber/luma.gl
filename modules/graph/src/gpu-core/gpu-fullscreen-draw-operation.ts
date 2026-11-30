@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {GPUGraphOperation} from './gpu-operation-definition';
 import {assert, type SamplerProps, type TextureFormatColor} from '@luma.gl/core';
 import {valueDescriptors, type GPUGraphTextureDescriptor} from './gpu-graph-value';
 import type {GPUGraphOperationInstance} from './gpu-operation';
@@ -103,8 +104,9 @@ export class GPUFullscreenDrawOperation implements GPUGraphOperationInstance {
 }
 
 /** Describe a fullscreen shader pass over graph textures. */
-export function gpuDrawFullscreen(
-  props: GPUFullscreenDrawOperationProps
-): GPUFullscreenDrawOperation {
-  return new GPUFullscreenDrawOperation(props);
-}
+export const gpuDrawFullscreen = {
+  type: 'fullscreen-draw',
+  bind(props: GPUFullscreenDrawOperationProps): GPUFullscreenDrawOperation {
+    return new GPUFullscreenDrawOperation(props);
+  }
+} as const satisfies GPUGraphOperation;

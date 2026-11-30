@@ -8,6 +8,9 @@ import type {Device, Texture, TextureView} from '@luma.gl/core';
 import {
   GPUGraph,
   gpuCompact,
+  gpuExpression,
+  gpuUpload,
+  composite,
   GPUExpressionOperation,
   type GPUGraphOutput,
   type GPUGraphOutputs,
@@ -172,4 +175,19 @@ export function checkCompactionBindingTypes(graph: GPUGraph) {
   graph.add(gpuCompact, {input: 'rows', mask: 'mask', output: 'selected', count: 'length'});
   // @ts-expect-error a definition requires bindings
   graph.add(gpuCompact);
+}
+
+export function checkConfiguredOperationTypes(graph: GPUGraph) {
+  graph.add(gpuExpression, {expression: 'x + 1', output: 'y'});
+  graph.add(composite, [gpuExpression.bind({expression: 'y * 2', output: 'z'})], {id: 'double'});
+  // @ts-expect-error Operation exports are definition objects.
+  gpuExpression({expression: 'x', output: 'y'});
+  // @ts-expect-error Plain factories are not graph definitions.
+  graph.add((output: string) => gpuExpression.bind({expression: 'x', output}), 'y');
+  // @ts-expect-error Upload requires data.
+  graph.add(gpuUpload, {output: 'x', format: 'float32'});
+  // @ts-expect-error The definition requires its configuration.
+  graph.add(gpuExpression);
+  // @ts-expect-error Expression props do not take an extra argument.
+  graph.add(gpuExpression, {expression: 'x + 1', output: 'y'}, {});
 }

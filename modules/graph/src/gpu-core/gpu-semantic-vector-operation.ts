@@ -2,6 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {GPUDotProductScalar} from './gpu-dot-product-scalar';
+import {GPUVectorScalarMADD} from './gpu-elementwise-scalar';
+import type {GPUGraphOperation} from './gpu-operation-definition';
+import type {GPUGraphOperationLoweringContext} from './gpu-graph-lowering';
 import type {GPUGraphOperationContract} from './gpu-operation-contract';
 import type {GPUGraphOperationInstance, GPUOperationMetadata} from './gpu-operation';
 import type {GPUGraphScalar, GPUGraphVector} from './gpu-graph-value';
@@ -80,12 +84,60 @@ export class GPUGraphDotProduct implements GPUGraphOperationInstance {
   }
 }
 
-/** Describe a broadcast multiply-add over compiler-declared vectors. */
-export function gpuMultiplyAdd(props: GPUGraphVectorMADD['props']): GPUGraphVectorMADD {
-  return new GPUGraphVectorMADD(props);
-}
+const vector = {type: 'vector', format: 'float32'} as const;
+const scalar = {type: 'scalar', format: 'float32'} as const;
 
-/** Describe a whole-vector dot product with a scalar result. */
-export function gpuDotProduct(props: GPUGraphDotProduct['props']): GPUGraphDotProduct {
-  return new GPUGraphDotProduct(props);
-}
+/** Broadcast multiply-add over named float32 ports. Output capacity follows the input. */
+export const gpuMultiplyAdd = {
+  type: 'vector-madd',
+  inputs: {input: vector, scale: scalar, addend: vector},
+  outputs: {output: {...vector, capacityLike: 'input'}},
+  lower<Parameters>(
+    context: GPUGraphOperationLoweringContext<Parameters>,
+    {input, scale, addend, output}: Readonly<Record<string, string>> | GPUGraphVectorMADD['props'],
+    id: string
+  ) {
+    context.graph.add(
+      new GPUVectorScalarMADD({
+        id,
+        input: context.resolveVector<'float32'>(input),
+        scale: context.resolveScalar<'float32'>(scale),
+        addend: context.resolveVector<'float32'>(addend),
+        output: context.resolveVector<'float32'>(output)
+      })
+    );
+    context.recordDecision({
+      operationId: id,
+      operationType: 'vector-madd',
+      lowering: 'webgpu-vector-madd',
+      reason: 'dense float32 MADD lowers through explicit command nodes'
+    });
+  }
+} as const satisfies GPUGraphOperation;
+
+/** Whole-vector float32 dot product writing a named scalar. */
+export const gpuDotProduct = {
+  type: 'dot-product',
+  inputs: {left: vector, right: vector},
+  outputs: {output: scalar},
+  lower<Parameters>(
+    context: GPUGraphOperationLoweringContext<Parameters>,
+    {left, right, output}: Readonly<Record<string, string>> | GPUGraphDotProduct['props'],
+    id: string
+  ) {
+    context.graph.add(
+      new GPUDotProductScalar({
+        id,
+        left: context.resolveVector<'float32'>(left),
+        right: context.resolveVector<'float32'>(right),
+        output: context.resolveScalar<'float32'>(output)
+      })
+    );
+    context.recordDecision({
+      operationId: id,
+      operationType: 'dot-product',
+      lowering: 'webgpu-hierarchical-dot',
+      reason: 'chunk dot products use bounded hierarchical reductions into the scalar arena'
+    });
+  }
+} as const satisfies GPUGraphOperation;
