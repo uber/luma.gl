@@ -1,0 +1,187 @@
+// luma.gl
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
+
+import type {CommandEncoder, Device, Texture} from '@luma.gl/core';
+import {GPUTextureHistory} from './gpu-texture-history';
+
+const dispose: typeof Symbol.dispose = Symbol.dispose ?? Symbol.for('Symbol.dispose');
+const claimedEncoders = new WeakSet<CommandEncoder>();
+
+/** Identifiers for the read and write roles of one borrowed texture pair. */
+export type GPUGraphFrameHistoryTexture = {
+  readonly history: GPUTextureHistory;
+  readonly previous: string;
+  readonly current: string;
+};
+
+/** A stable view of history for one proposed frame. */
+export type GPUGraphFrameHistoryBindings<State> = {
+  readonly textures: Readonly<Record<string, Texture>>;
+  readonly previousState: Readonly<State>;
+  readonly valid: boolean;
+};
+
+/** One caller-owned submission decision shared by any number of history groups. */
+export class GPUGraphFrame {
+  readonly device: Device;
+  private status: 'recording' | 'failed' | 'submitted' | 'complete' = 'recording';
+  private readonly histories: ((submitted: boolean) => void)[] = [];
+
+  /** Takes ownership of an explicit encoder. All commands on it are submitted or abandoned together. */
+  constructor(readonly commandEncoder: CommandEncoder) {
+    this.device = commandEncoder.device;
+    if (
+      this.device.type !== 'webgpu' ||
+      commandEncoder === this.device.commandEncoder ||
+      commandEncoder.destroyed ||
+      claimedEncoders.has(commandEncoder)
+    ) {
+      throw new Error('A graph frame requires an unclaimed, live WebGPU command encoder');
+    }
+    claimedEncoders.add(commandEncoder);
+  }
+
+  /** Finishes and submits this frame once. History becomes visible when complete() closes it. */
+  submit(): void {
+    this.assertRecording();
+    this.status = 'failed';
+    if (this.device.isLost) throw new Error('Cannot submit a graph frame on a lost device');
+    if (this.commandEncoder.destroyed) throw new Error('Graph frame encoder is already closed');
+    const commands = this.commandEncoder.finish();
+    try {
+      this.device.submit(commands);
+      this.status = 'submitted';
+    } catch (error) {
+      commands.destroy();
+      throw error;
+    }
+  }
+
+  /** Publishes a submitted frame or discards its pending state and encoder. */
+  complete(): void {
+    if (this.status === 'complete') return;
+    const submitted = this.status === 'submitted';
+    this.status = 'complete';
+    if (!submitted) {
+      try {
+        this.commandEncoder.destroy();
+      } catch (error) {
+        this.reportCompletionError(error);
+      }
+    }
+    // Release texture reservations before a renderer retires its candidate resources.
+    for (let index = this.histories.length - 1; index >= 0; index--) {
+      try {
+        this.histories[index](submitted);
+      } catch (error) {
+        this.reportCompletionError(error);
+      }
+    }
+    this.histories.length = 0;
+  }
+
+  [dispose](): void {
+    this.complete();
+  }
+
+  /** @internal Attach a prevalidated, synchronous history settlement. */
+  attachHistory(settle: (submitted: boolean) => void): void {
+    this.assertRecording();
+    this.histories.push(settle);
+  }
+
+  /** @internal Prevent submission after an integrated encoder encountered an exception. */
+  fail(): void {
+    if (this.status === 'recording') this.status = 'failed';
+  }
+
+  private reportCompletionError(error: unknown): void {
+    try {
+      this.device.reportError(error instanceof Error ? error : new Error(String(error)), this)();
+    } catch {
+      // A user error handler must not mask the original exception in a finally block.
+    }
+  }
+
+  private assertRecording(): void {
+    if (this.status !== 'recording') throw new Error('Graph frame is no longer recording');
+  }
+}
+
+/** Borrows texture pairs and publishes them together with one caller-prepared CPU snapshot. */
+export class GPUGraphFrameHistory<State> {
+  private readonly textures: readonly GPUGraphFrameHistoryTexture[];
+  private state: Readonly<State>;
+  private pending = false;
+  private valid = false;
+
+  constructor(
+    readonly device: Device,
+    textures: readonly GPUGraphFrameHistoryTexture[],
+    initialState: Readonly<State>
+  ) {
+    const identifiers = new Set<string>();
+    const histories = new Set<GPUTextureHistory>();
+    for (const {history, previous, current} of textures) {
+      if (
+        history.device !== device ||
+        histories.has(history) ||
+        !previous ||
+        !current ||
+        previous === current ||
+        identifiers.has(previous) ||
+        identifiers.has(current)
+      ) {
+        throw new Error('Invalid graph frame history texture roles');
+      }
+      identifiers.add(previous);
+      identifiers.add(current);
+      histories.add(history);
+    }
+    this.textures = textures.map(texture => ({...texture}));
+    this.state = initialState;
+  }
+
+  /** CPU metadata from the last submitted frame, or the initial snapshot. */
+  get previousState(): Readonly<State> {
+    return this.state;
+  }
+
+  /** Invalidates the current history until a replacement frame is submitted. */
+  invalidate(): void {
+    if (this.pending) throw new Error('Cannot invalidate a pending graph frame history');
+    this.valid = false;
+  }
+
+  /** Reserves this group's current slots. Supply an immutable snapshot for the candidate frame. */
+  beginFrame(
+    frame: GPUGraphFrame,
+    nextState: Readonly<State>
+  ): GPUGraphFrameHistoryBindings<State> {
+    if (this.pending || frame.device !== this.device) {
+      throw new Error('Graph frame history is pending or belongs to another device');
+    }
+    const bindings: Record<string, Texture> = Object.create(null);
+    const settleTextures: ((submitted: boolean) => void)[] = [];
+    try {
+      for (const {history, previous, current} of this.textures) {
+        settleTextures.push(history.reserveFrame());
+        Object.assign(bindings, history.getBindings(previous, current));
+      }
+      frame.attachHistory(submitted => {
+        for (const settle of settleTextures) settle(submitted);
+        if (submitted) {
+          this.state = nextState;
+          this.valid = true;
+        }
+        this.pending = false;
+      });
+    } catch (error) {
+      for (const settle of settleTextures) settle(false);
+      throw error;
+    }
+    this.pending = true;
+    return {textures: bindings, previousState: this.state, valid: this.valid};
+  }
+}

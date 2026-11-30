@@ -6,7 +6,12 @@ import {expect, it} from 'vitest';
 import {Buffer, Texture, type TextureFormat} from '@luma.gl/core';
 import type {NumberArray16} from '@math.gl/core/types';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUCommandGraph, GPUTextureHistory} from '@luma.gl/graph/gpu-core';
+import {
+  GPUCommandGraph,
+  GPUGraphFrame,
+  GPUGraphFrameHistory,
+  GPUTextureHistory
+} from '@luma.gl/graph/gpu-core';
 import {
   GPUCommandEffectOperation,
   gtao,
@@ -105,11 +110,24 @@ it('uses retained color and depth on the next graph frame and discards them on r
     usage: Buffer.COPY_DST | Buffer.MAP_READ
   });
 
+  const history = new GPUGraphFrameHistory(
+    device,
+    [colorRoles.historyTexture, depthRoles.historyTexture],
+    {camera: 0}
+  );
   /** Record into the existing graph and publish both histories only after submission. */
-  async function renderFrame(center: number, hardwareDepth: number, resetHistory = false) {
+  async function renderFrame(
+    center: number,
+    hardwareDepth: number,
+    resetHistory = false,
+    submit = true
+  ) {
     source.writeData(makePixels(center));
     const encoder = device.createCommandEncoder();
+    const frame = new GPUGraphFrame(encoder);
     try {
+      if (resetHistory) history.invalidate();
+      const bindings = history.beginFrame(frame, {camera: center});
       encoder
         .beginRenderPass({
           framebuffer: depthTarget,
@@ -118,9 +136,10 @@ it('uses retained color and depth on the next graph frame and discards them on r
         })
         .end();
       compiled.encode(encoder, {
-        parameters: {currentJitter: [0, 0], previousJitter: [0, 0], resetHistory},
-        textures: {...colorRoles.getBindings(), ...depthRoles.getBindings()}
+        parameters: {currentJitter: [0, 0], previousJitter: [0, 0], resetHistory: !bindings.valid},
+        textures: bindings.textures
       });
+      if (!submit) return undefined;
       encoder.copyTextureToBuffer({
         sourceTexture: output,
         destinationBuffer: readback,
@@ -128,12 +147,10 @@ it('uses retained color and depth on the next graph frame and discards them on r
         width,
         height
       });
-      device.submit(encoder.finish());
-      colorHistory.advance();
-      depthHistory.advance();
+      frame.submit();
       return (await readback.readAsync())[layout.bytesPerRow + 4];
     } finally {
-      encoder.destroy();
+      frame.complete();
     }
   }
 
@@ -149,6 +166,13 @@ it('uses retained color and depth on the next graph frame and discards them on r
       missingBindings.destroy();
     }
     expect(await renderFrame(64, 0.5, true)).toBe(64);
+    const submittedCamera = history.previousState;
+    const submittedColor = colorHistory.previousTexture;
+    const submittedDepth = depthHistory.previousTexture;
+    expect(await renderFrame(250, 0.7, false, false)).toBeUndefined();
+    expect(history.previousState).toBe(submittedCamera);
+    expect(colorHistory.previousTexture).toBe(submittedColor);
+    expect(depthHistory.previousTexture).toBe(submittedDepth);
     expect(await renderFrame(128, 0.5)).toBe(70);
     expect(await renderFrame(192, 0.7)).toBe(192);
     expect(await renderFrame(128, 0.7, true)).toBe(128);
@@ -298,9 +322,19 @@ it('composes half-resolution GTAO and SSGI with independent retained histories',
       device.createBuffer({byteLength: layout.byteLength, usage: Buffer.COPY_DST | Buffer.MAP_READ})
     );
     const projectionMatrix = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] as const;
-    const histories = [ao, aoDepth, diffuse, diffuseDepth];
+    const ambientHistory = new GPUGraphFrameHistory(
+      device,
+      [ao.roles.historyTexture, aoDepth.roles.historyTexture],
+      0
+    );
+    const diffuseHistory = new GPUGraphFrameHistory(
+      device,
+      [diffuse.roles.historyTexture, diffuseDepth.roles.historyTexture],
+      0
+    );
     for (const frameIndex of [0, 1]) {
       const encoder = device.createCommandEncoder();
+      const frame = new GPUGraphFrame(encoder);
       device.handle.pushErrorScope('validation');
       try {
         encoder.beginRenderPass({framebuffer: depthTarget, clearColor: false, clearDepth: 1}).end();
@@ -313,7 +347,10 @@ it('composes half-resolution GTAO and SSGI with independent retained histories',
             previousJitter: [0, 0],
             resetHistory: frameIndex === 0
           },
-          textures: Object.assign({}, ...histories.map(({roles}) => roles.getBindings()))
+          textures: {
+            ...ambientHistory.beginFrame(frame, frameIndex).textures,
+            ...diffuseHistory.beginFrame(frame, frameIndex).textures
+          }
         });
         encoder.copyTextureToBuffer({
           sourceTexture: output,
@@ -322,15 +359,15 @@ it('composes half-resolution GTAO and SSGI with independent retained histories',
           width,
           height
         });
-        device.submit(encoder.finish());
+        frame.submit();
         expect(await device.handle.popErrorScope()).toBeNull();
-        for (const {pair} of histories) pair.advance();
+
         const bytes = await readback.readAsync();
         expect(Array.from(bytes.slice(layout.bytesPerRow + 4, layout.bytesPerRow + 8))).toEqual([
           48, 96, 144, 255
         ]);
       } finally {
-        encoder.destroy();
+        frame.complete();
       }
     }
   } finally {

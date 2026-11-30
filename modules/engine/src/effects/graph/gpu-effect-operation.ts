@@ -693,6 +693,7 @@ function buildEffectNodes<TextureBinding, Frame = void>(
             const sourceView = bindings['sourceTexture'].view;
             executable.prepare({
               commandEncoder: encoding.commandEncoder,
+              replayUniforms: true,
               bindings: {...textures, ...resolvedSamplers},
               textureScale: calculateTextureScale(sourceView, destination.view),
               uniforms: {

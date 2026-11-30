@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Geometry} from '@luma.gl/engine';
+import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
 import {
   RayTracingSceneRenderer,
   type RayTracingSceneRenderOptions,
@@ -591,8 +592,40 @@ it('RayTracingSceneRenderer builds and traverses Morton TLAS and mesh BLAS withi
         .scale([1.15, 0.75, 0.6]),
       new Matrix4().translate([-0.45, -0.1, 0]).scale([0.7, 1.1, 0.8])
     ];
-    const refittedStatistics = renderer.render({...options, temporalReprojection: false});
-    device.submit();
+    const previous = getRayTracingFrameResources(renderer, options.id);
+    const colorBeforeDiscard = previous.colorHistory.previousTexture;
+    const previousCamera = previous.previousCameraPosition;
+    const refitOptions = {...options, temporalReprojection: false};
+    const discarded = new GPUGraphFrame(device.createCommandEncoder());
+    try {
+      const cutCamera = {
+        ...options.camera,
+        viewMatrix: new Matrix4().lookAt({eye: [0, 0, 80], center: [0, 0, 0], up: [0, 1, 0]}),
+        position: [0, 0, 80] as [number, number, number]
+      };
+      expect(
+        renderer.render({...refitOptions, camera: cutCamera, temporalReprojection: true}, discarded)
+          .rayTracing?.graph?.refit
+      ).toBeDefined();
+    } finally {
+      discarded.complete();
+    }
+    expect(getRayTracingFrameResources(renderer, options.id)).toBe(previous);
+    expect(previous.previousCameraPosition).toBe(previousCamera);
+    expect(previous.colorHistory.previousTexture).toBe(colorBeforeDiscard);
+
+    const successful = new GPUGraphFrame(device.createCommandEncoder());
+    let refittedStatistics;
+    try {
+      refittedStatistics = renderer.render(refitOptions, successful);
+      expect(getRayTracingFrameResources(renderer, options.id)).toBe(previous);
+      successful.submit();
+    } finally {
+      successful.complete();
+    }
+    expect(getRayTracingFrameResources(renderer, options.id).colorHistory.previousTexture).not.toBe(
+      colorBeforeDiscard
+    );
     expect(
       refittedStatistics.instanceCount,
       'same-count transform animation preserves every Morton TLAS leaf'
@@ -676,6 +709,20 @@ it('RayTracingSceneRenderer builds and traverses Morton TLAS and mesh BLAS withi
       repopulatedStatistics.instanceCount,
       'nearest-hit and shadow traversal recover when a previously empty scene is repopulated'
     ).toBe(3);
+
+    const beforeResize = getRayTracingFrameResources(renderer, options.id);
+    const historyBeforeResize = beforeResize.colorHistory.previousTexture;
+    const discardedResize = new GPUGraphFrame(device.createCommandEncoder());
+    try {
+      expect(
+        renderer.render({...options, width: 16, height: 16}, discardedResize).rayTracing
+          ?.internalWidth
+      ).toBe(8);
+    } finally {
+      discardedResize.complete();
+    }
+    expect(getRayTracingFrameResources(renderer, options.id)).toBe(beforeResize);
+    expect(beforeResize.colorHistory.previousTexture).toBe(historyBeforeResize);
 
     const resizedStatistics = renderer.render({...options, width: 16, height: 16});
     device.submit();
@@ -862,6 +909,13 @@ it('RayTracingSceneRenderer batches small mesh sorting while retaining large-mes
 
     resources.phaseCount = 4;
     resources.phaseIndex = 3;
+    const skippedPhase = new GPUGraphFrame(device.createCommandEncoder());
+    try {
+      expect(renderer.render(options, skippedPhase).rayTracing?.sampledPixelCoverage).toBe(0.25);
+    } finally {
+      skippedPhase.complete();
+    }
+    expect(resources.phaseIndex).toBe(3);
     const quarterCoverage = renderer.render(options);
     device.submit();
     expect(
@@ -1053,6 +1107,7 @@ type InspectableRayTracingFrameResources = {
   traceGraph: InspectableCompiledGraph;
   topologyNeedsUpdate: boolean;
   previousTransformsNeedCommit: boolean;
+  previousCameraPosition: readonly number[];
   refitsSinceAccelerationRebuild: number;
   phaseCount: number;
   phaseIndex: number;
