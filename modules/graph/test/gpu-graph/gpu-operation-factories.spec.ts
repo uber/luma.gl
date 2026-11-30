@@ -5,9 +5,11 @@
 import {expect, test} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUGraph, gpuUpload, gpuCompact} from '@luma.gl/graph';
-import {gpuConnectedComponents} from '@luma.gl/graph/gpu-graph-algorithms';
+import {gpuConnectedComponents, gpuVertexDegree} from '@luma.gl/graph/gpu-graph-algorithms';
 import {gpuMultiplyAdd, gpuDotProduct} from '@luma.gl/graph/gpu-core';
-import type {GPUVector} from '@luma.gl/graph/gpu-data';
+import {Buffer} from '@luma.gl/core';
+import {gpuAdvanceSpheres} from '@luma.gl/graph/gpu-physics';
+import {GPUVector, GPUData} from '@luma.gl/graph/gpu-data';
 
 test('connected component labels feed compaction through logical ports', async ({skip}) => {
   const device = await getWebGPUTestDevice();
@@ -79,5 +81,82 @@ test('gpu-core named math operations compose with configured uploads', async ({s
     }
   } finally {
     compiled.destroy();
+  }
+});
+
+test('vertex degree produces one row per vertex including isolated vertices', async ({skip}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const graph = new GPUGraph();
+  graph.add(gpuUpload, {output: 'rows', format: 'uint32', data: new Uint32Array([0, 2, 2, 3])});
+  graph.add(gpuVertexDegree, {offsets: 'rows', output: 'degrees', vertexCount: 3});
+  const compiled = graph.compile<{degrees: GPUVector<'uint32'>}>(device, {outputs: ['degrees']});
+  try {
+    const {degrees} = await compiled.run({});
+    try {
+      const chunk = degrees.data[0];
+      const bytes = await chunk.buffer.readAsync(chunk.byteOffset, 12);
+      expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset, 3))).toEqual([2, 0, 1]);
+    } finally {
+      degrees.destroy();
+    }
+  } finally {
+    compiled.destroy();
+  }
+});
+
+test('free sphere motion advances borrowed state twice on a caller encoder', async ({skip}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const vector = (rows: number[]) =>
+    new GPUVector({
+      type: 'data',
+      format: 'float32x4',
+      ownsData: true,
+      data: [
+        new GPUData({
+          format: 'float32x4',
+          length: rows.length / 4,
+          ownsBuffer: true,
+          buffer: device.createBuffer({
+            data: new Float32Array(rows),
+            usage: Buffer.STORAGE | Buffer.COPY_SRC | Buffer.COPY_DST
+          })
+        })
+      ]
+    });
+  const positions = vector([1, 2, 3, 1, 4, 5, 6, 2, 7, 8, 9, -1]);
+  const velocities = vector([2, -4, 1, 1, 6, 6, 6, 0, 1, 1, 1, 1]);
+  const graph = new GPUGraph();
+  graph.addState('centers', {type: 'vector', format: 'float32x4'});
+  graph.addInput('motion', {type: 'vector', format: 'float32x4'});
+  graph.addInput('seconds', {type: 'scalar', format: 'float32'});
+  graph.add(gpuAdvanceSpheres, {positions: 'centers', velocities: 'motion', timeStep: 'seconds'});
+  const compiled = graph.compile(device, {outputs: ['centers']});
+  const encoder = device.createCommandEncoder();
+  try {
+    const frame = {
+      inputs: {motion: velocities, seconds: 0.5},
+      state: {centers: positions}
+    };
+    const first = compiled.prepare(frame);
+    const second = compiled.prepare(frame);
+    try {
+      first.encode(encoder);
+      second.encode(encoder);
+      device.submit(encoder.finish());
+      const bytes = await positions.data[0].buffer.readAsync();
+      expect(Array.from(new Float32Array(bytes.buffer, bytes.byteOffset, 12))).toEqual([
+        3, -2, 4, 1, 4, 5, 6, 2, 7, 8, 9, -1
+      ]);
+    } finally {
+      second.destroy();
+      first.destroy();
+    }
+  } finally {
+    encoder.destroy();
+    compiled.destroy();
+    positions.destroy();
+    velocities.destroy();
   }
 });

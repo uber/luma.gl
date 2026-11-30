@@ -160,3 +160,47 @@ The second operation reads the labels by name. The caller supplies one flag per 
 execution. `selectedCount` is the number of valid rows in the prefix of `selectedLabels`.
 The caller can use both outputs and leave the intermediate `labels` to the graph.
 See [compaction](./gpu-compaction-operation.md) for capacity and count semantics.
+
+## Domain operations and persistent state
+
+Both definitions below satisfy `GPUGraphOperation` and come from their domain entry points.
+
+```ts
+import {gpuVertexDegree} from '@luma.gl/graph/gpu-graph-algorithms';
+
+const analysis = new GPUGraph();
+analysis.addInput('rowStarts', {type: 'vector', format: 'uint32'});
+analysis.add(gpuVertexDegree, {offsets: 'rowStarts', output: 'degrees', vertexCount: 3});
+const program = analysis.compile(device, {outputs: ['degrees']});
+const {degrees} = await program.run({inputs: {rowStarts}});
+```
+
+Supply one packed CSR offsets chunk with a final sentinel. For example, offsets
+`[0, 2, 2, 3]` produce degrees `[2, 0, 1]`. The definition uses `bind` because
+the output size comes from configuration. The caller owns the returned vector.
+
+```ts
+import {gpuAdvanceSpheres} from '@luma.gl/graph/gpu-physics';
+
+const simulation = new GPUGraph();
+simulation.addState('centers', {type: 'vector', format: 'float32x4'});
+simulation.addInput('motion', {type: 'vector', format: 'float32x4'});
+simulation.addInput('seconds', {type: 'scalar', format: 'float32'});
+simulation.add(gpuAdvanceSpheres, {
+  positions: 'centers', velocities: 'motion', timeStep: 'seconds'
+});
+const step = simulation.compile(device, {outputs: ['centers']});
+const frame = {inputs: {motion: velocities, seconds: 1 / 60}, state: {centers: positions}};
+await step.run(frame);
+await step.run(frame);
+```
+
+This free-motion step uses the sphere world's packed rows: center XYZ and radius,
+velocity XYZ and inverse mass. Each run advances moving centers by velocity times
+timestep. Static and disabled spheres retain their positions. Collision solving,
+gravity and contact history belong to the full sphere-world solver.
+
+The definition declares `positions` with `access: 'read-write'` and has no produced
+ports. Its WebGPU `lower` hook records commands against the supplied vectors.
+The caller owns the sphere state and can bind another world's vectors to the same
+compiled step. Destroy each compiled program and caller-owned vector after use.

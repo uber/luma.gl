@@ -15,8 +15,13 @@ export type {
   GPUGraphAlgorithmsAdjacency,
   GPUGraphAlgorithmsTopologyProps
 } from './gpu-graph-topology';
-export {addGPUGraphAlgorithmsDegree, GPUGraphAlgorithmsDegree} from './gpu-graph-degree';
+export {
+  gpuVertexDegree,
+  addGPUGraphAlgorithmsDegree,
+  GPUGraphAlgorithmsDegree
+} from './gpu-graph-degree';
 export type {
+  GPUVertexDegreeProps,
   GPUGraphAlgorithmsDegreeDirection,
   GPUGraphAlgorithmsDegreeProps,
   GPUGraphAlgorithmsDegreeViews

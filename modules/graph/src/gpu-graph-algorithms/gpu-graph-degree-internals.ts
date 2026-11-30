@@ -4,6 +4,8 @@
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuGraph.
 
 import type {ShaderLayout} from '@luma.gl/core';
+import type {GPUComputeCommandNode} from '../gpu-core/gpu-command-node';
+import {setGPUComputeDispatchWorkgroups} from '../gpu-core/gpu-command-dispatch-metadata';
 import {Kernel} from '../execution/compute/kernel';
 import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
 import {
@@ -42,6 +44,14 @@ export function addGPUGraphAlgorithmsDegreeToGraphWithDispatchLimit<Parameters>(
 /** Shared lowering for imported topology and caller-supplied CSR views. @internal */
 export function addDegreeViews<Parameters>(
   commandGraph: GPUCommandGraph<Parameters>,
+  views: GPUGraphAlgorithmsDegreeViews,
+  maxComputeWorkgroupsPerDimension: number
+): void {
+  commandGraph.add(getDegreeNodes<Parameters>(views, maxComputeWorkgroupsPerDimension));
+}
+
+/** Builds the same exact degree pass for named and physical views. @internal */
+export function getDegreeNodes<Parameters>(
   {
     id = 'gpu-graph-degree',
     offsets,
@@ -51,7 +61,7 @@ export function addDegreeViews<Parameters>(
     neighbors
   }: GPUGraphAlgorithmsDegreeViews,
   maxComputeWorkgroupsPerDimension: number
-): void {
+): GPUComputeCommandNode<Parameters>[] {
   validatePackedUint32View(offsets, 'CSR offsets');
   validatePackedUint32View(output, 'Degree output');
   const vertexCount = output.length;
@@ -77,7 +87,7 @@ export function addDegreeViews<Parameters>(
     validatePackedUint32View(view, name);
   }
   if (vertexCount === 0) {
-    return;
+    return [];
   }
   const slotCount = adjacencyMask?.length ?? neighbors?.length;
   const inputs = [
@@ -148,7 +158,8 @@ fn main(
     location,
     type: writable ? 'storage' : 'read-only-storage'
   }));
-  commandGraph.addComputePass({
+  const node: GPUComputeCommandNode<Parameters> = {
+    type: 'compute',
     id,
     resources: inputs.map(({view, writable}) => ({
       buffer: view,
@@ -170,7 +181,10 @@ fn main(
         destroy: () => kernel.destroy()
       };
     }
-  });
+  };
+  return [
+    setGPUComputeDispatchWorkgroups(node, [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z])
+  ];
 }
 
 /** Plans a bounded three-dimensional dispatch for exact vertex degree extraction. @internal */

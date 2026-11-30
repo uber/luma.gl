@@ -18,7 +18,7 @@ type OutputPort =
 /** A reusable graph operation. Declare fixed ports or bind configuration-dependent steps. */
 export interface GPUGraphOperation<Configuration extends unknown[] = never[]> {
   readonly type: string;
-  readonly inputs?: Readonly<Record<string, Port>>;
+  readonly inputs?: Readonly<Record<string, Port & {readonly access?: 'read-write'}>>;
   readonly outputs?: Readonly<Record<string, OutputPort>>;
   /** Construct commands for a use of a fixed-port WebGPU operation. */
   lower?<Parameters>(
@@ -81,7 +81,10 @@ export class BoundGraphOperation implements GPUGraphOperationInstance {
         );
       },
       values: [
-        ...inputs.map(([port]) => ({value: this.bindings[port], access: 'read' as const})),
+        ...inputs.map(
+          ([port, descriptor]) =>
+            ({value: this.bindings[port], access: descriptor.access ?? 'read'}) as const
+        ),
         ...outputs.map(([port, descriptor]) => {
           if ('capacityLike' in descriptor) {
             assert(

@@ -178,3 +178,4 @@ export type {
   GPUArticulationWorldContact,
   GPUArticulationCollider
 } from './articulation-world-contacts';
+export {gpuAdvanceSpheres} from './gpu-advance-spheres';
