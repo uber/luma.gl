@@ -9,7 +9,8 @@ import type {GPUCommandGraph, GraphDataView, GraphVectorView} from '../gpu-core/
 import {createChunkNode, getChunkDispatch, validateChunkViews} from '../gpu-core/gpu-chunk-utils';
 import {
   getViewElementOffset,
-  validateMatchingVectorTopology
+  validateMatchingVectorTopology,
+  validatePackedUint32View
 } from '../gpu-core/graph-data-view-utils';
 import {GPUCommandOperation} from '../gpu-core/gpu-command-operation';
 import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
@@ -18,6 +19,8 @@ import {GPUTimeSeries, validateTimeSeriesVector} from './gpu-time-series';
 export type GPUTimeSeriesEnvelopeProps = {
   id?: string;
   series: GPUTimeSeries;
+  /** Optional packed inclusion flags. Excluded samples do not contribute to either count. */
+  selection?: GPUVector<'uint32'>;
   /** One GPU row [start, end), in source sample indices. Clamped to length; reversed is empty. */
   range: GPUVector<'uint32x2'>;
   /** Per-bin [minimum, maximum, first, last]. Empty bins contain zeros. */
@@ -43,7 +46,8 @@ export class GPUTimeSeriesEnvelope {
   constructor(props: GPUTimeSeriesEnvelopeProps) {
     this.id = props.id ?? 'gpu-timeseries-envelope';
     this.props = {...props};
-    const {range, output, sourceIds, counts, series} = props;
+    const {range, output, sourceIds, counts, series, selection} = props;
+    if (selection) validateTimeSeriesVector(selection, 'uint32', 4);
     validateTimeSeriesVector(range, 'uint32x2', 8);
     validateTimeSeriesVector(output, 'float32x4', 16);
     validateTimeSeriesVector(sourceIds, 'uint32x4', 16);
@@ -57,7 +61,12 @@ export class GPUTimeSeriesEnvelope {
       )
     );
     const allocations = new Set(
-      [series.values, ...(series.validity ? [series.validity] : []), range].flatMap(vector =>
+      [
+        series.values,
+        ...(series.validity ? [series.validity] : []),
+        ...(selection ? [selection] : []),
+        range
+      ].flatMap(vector =>
         vector.data.map(chunk =>
           chunk.buffer instanceof DynamicBuffer ? chunk.buffer.buffer : chunk.buffer
         )
@@ -73,7 +82,7 @@ export class GPUTimeSeriesEnvelope {
   }
 
   addToGraph<Parameters>(graph: GPUCommandGraph<Parameters>): void {
-    const {series} = this.props;
+    const {series, selection} = this.props;
     const range = graph.importGPUVector(`${this.id}-range`, this.props.range).data[0];
     const output = graph.importGPUVector(`${this.id}-output`, this.props.output).data[0];
     const sourceIds = graph.importGPUVector(`${this.id}-ids`, this.props.sourceIds).data[0];
@@ -81,7 +90,15 @@ export class GPUTimeSeriesEnvelope {
     const values = graph.importGPUVector(`${this.id}-values`, series.values);
     const validity =
       series.validity && graph.importGPUVector(`${this.id}-validity`, series.validity);
-    addEnvelopePasses(graph, this.id, {range, output, sourceIds, counts, values, validity});
+    addEnvelopePasses(graph, this.id, {
+      range,
+      output,
+      sourceIds,
+      counts,
+      values,
+      validity,
+      selection: selection && graph.importGPUVector(`${this.id}-selection`, selection)
+    });
   }
 }
 
@@ -92,16 +109,21 @@ type EnvelopeViews = {
   counts: GraphDataView<'uint32x2'>;
   values: GraphVectorView<'float32'>;
   validity?: GraphVectorView<'uint32'>;
+  selection?: GraphVectorView<'uint32'>;
 };
 
 function addEnvelopePasses<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
-  {range, output, sourceIds, counts, values, validity}: EnvelopeViews
+  {range, output, sourceIds, counts, values, validity, selection}: EnvelopeViews
 ): void {
+  if (selection) {
+    validateMatchingVectorTopology(values, selection, `${id} selection`);
+    for (const chunk of selection.data) validatePackedUint32View(chunk, `${id} selection`);
+  }
   validateChunkViews(
     graph,
-    [range, values, ...(validity ? [validity] : [])],
+    [range, values, ...(validity ? [validity] : []), ...(selection ? [selection] : [])],
     [output, sourceIds, counts]
   );
   const binCount = output.length;
@@ -142,6 +164,7 @@ fn main(@builtin(workgroup_id) workgroupId: vec3u) {
     if (!chunk.length) continue;
     const inputs: Record<string, GraphDataView> = {range, values: chunk};
     if (validity) inputs['validity'] = validity.data[chunkIndex];
+    if (selection) inputs['selection'] = selection.data[chunkIndex];
     graph.add(
       createChunkNode(graph, {
         id: `${id}-chunk-${chunkIndex}`,
@@ -177,12 +200,15 @@ fn main(@builtin(workgroup_id) workgroupId: vec3u, @builtin(local_invocation_ind
   let length = select(0u, last - first, last > first);
   for (var local = lane; local < length; local += 64u) {
     let sample = first + local;
-    let value = values[valuesOffset + sample - ${chunkStart}u];
+    let chunkRow = sample - ${chunkStart}u;
+    ${selection ? 'if (selection[selectionOffset + chunkRow] != 0u) {' : ''}
+    let value = values[valuesOffset + chunkRow];
     let finite = (bitcast<u32>(value) & 0x7f800000u) != 0x7f800000u;
-    let accepted = finite ${validity ? `&& validity[validityOffset + sample - ${chunkStart}u] != 0u` : ''};
+    let accepted = finite ${validity ? '&& validity[validityOffset + chunkRow] != 0u' : ''};
     if (accepted) {
       summary = merge(summary, Summary(vec4f(value), vec4u(sample), vec2u(1u, 0u)));
     } else { summary.counts.y++; }
+    ${selection ? '}' : ''}
     // Prevent overflow when processing a source near the uint32 address limit.
     if (length - local <= 64u) { break; }
   }
@@ -217,6 +243,8 @@ export type GPUTimeSeriesEnvelopeOperationProps = {
   values: string;
   /** Optional nonzero validity with the same ordered chunks as values. */
   validity?: string;
+  /** Optional nonzero selection. Excluded rows do not count as missing. */
+  selection?: string;
   /** One uint32x2 row containing half-open source sample indices. */
   range: string;
   /** Number of bins to produce, from 1 to 16,384. */
@@ -232,6 +260,7 @@ export const gpuTimeSeriesEnvelope = {
   bind({
     values,
     validity,
+    selection,
     range,
     bins,
     output,
@@ -242,7 +271,8 @@ export const gpuTimeSeriesEnvelope = {
     const inputs = {
       values,
       range,
-      ...(validity === undefined ? {} : {validity})
+      ...(validity === undefined ? {} : {validity}),
+      ...(selection === undefined ? {} : {selection})
     };
     const outputs = {output, sourceIds, counts};
     const names = [...Object.values(inputs), ...Object.values(outputs)];
@@ -264,7 +294,8 @@ export const gpuTimeSeriesEnvelope = {
           for (const [name, format] of [
             [values, 'float32'],
             [range, 'uint32x2'],
-            ...(validity === undefined ? [] : [[validity, 'uint32']])
+            ...(validity === undefined ? [] : [[validity, 'uint32']]),
+            ...(selection === undefined ? [] : [[selection, 'uint32']])
           ]) {
             const descriptor = getValue(name);
             assert(descriptor.type === 'vector' && descriptor.format === format);
@@ -287,6 +318,7 @@ export const gpuTimeSeriesEnvelope = {
           range: visibleRange.data[0],
           values: samples,
           validity: flags,
+          selection: selection === undefined ? undefined : resolveVector<'uint32'>('selection'),
           output: resolveVector<'float32x4'>('output').data[0],
           sourceIds: resolveVector<'uint32x4'>('sourceIds').data[0],
           counts: resolveVector<'uint32x2'>('counts').data[0]

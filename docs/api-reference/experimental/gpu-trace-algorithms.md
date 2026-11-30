@@ -212,12 +212,13 @@ than unique occupied time.
 ### Share a time-window selection
 
 Bind the viewport as a packed two-row `float32` vector. Use `gpuTraceTimeWindow` to produce a
-mask once, then give it to both the timeline buckets and a grouped duration sum. The trace
+mask once, then use it for timeline buckets, a grouped duration sum, and a duration envelope. The trace
 columns and group keys retain their original row order and matching chunk boundaries.
 
 ```ts
 import {gpuExpression, gpuGroupAggregate} from '@luma.gl/graph';
 import {gpuTraceTimeBuckets, gpuTraceTimeWindow} from '@luma.gl/graph/gpu-trace';
+import {gpuTimeSeriesEnvelope} from '@luma.gl/graph/gpu-timeseries';
 
 graph
   .add(gpuExpression, {expression: '6 > durations', output: 'shortSpans'})
@@ -244,13 +245,23 @@ graph
     operation: 'sum',
     groupCount,
     output: 'groupDurations'
+  })
+  .add(gpuTimeSeriesEnvelope, {
+    values: 'durations',
+    selection: 'visibleSpans',
+    range: 'sampleRange', // one uint32x2 row of half-open source indices
+    bins: 4,
+    output: 'durationEnvelope',
+    sourceIds: 'envelopeSourceIds',
+    counts: 'envelopeCoverage'
   });
 ```
 
 The mask selects spans with positive overlap. Spans that only touch an endpoint and
 zero-duration events are excluded. Timeline buckets accumulate only the overlap with each
-bucket. The group sum above uses each selected span's full duration. Bind a new viewport
-between executions to update both results without recompiling the graph.
+bucket. The group sum uses each selected span's full duration. The envelope uses full
+durations too, and its bins follow source row positions within `sampleRange`. Bind a new
+viewport between executions to update all three results without recompiling the graph.
 
 The advanced viewer demonstrates a custom operation dimension without widening canonical span
 storage. Its selection pass derives the same small operation-dictionary ID used by fitted labels,

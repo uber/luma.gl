@@ -50,12 +50,20 @@ const compiled = graph.compile(device, {outputs: ['span', 'sampleIds', 'coverage
 Bind a new `window` at execution to change the visible sample range without recompiling.
 Use `coverage.x`, the valid count, to distinguish empty bins from bins with a genuine zero span.
 
+Pass a source-aligned `uint32` vector as `selection` to summarize a filtered subset. It can be
+the output of `gpuTraceTimeWindow`, shared with a grouped statistic. The mask must preserve the
+sample order and chunk boundaries. Bin boundaries and sample IDs still refer to the original
+row indices. An excluded row contributes to neither count. A selected row contributes to the
+missing count if its validity flag is zero or its value is nonfinite.
+[Share a time-window selection](/docs/api-reference/experimental/gpu-trace-algorithms#share-a-time-window-selection).
+
 ## GPUTimeSeriesEnvelope
 
 ```ts
 new GPUTimeSeriesEnvelope({
   id: 'visible-history',
   series,
+  selection, // optional uint32 flags in source chunk order
   range,     // one uint32x2 row: [start, end), source sample indices
   output,    // float32x4 per bin: [minimum, maximum, first, last]
   sourceIds, // uint32x4 per bin: source IDs in the same order

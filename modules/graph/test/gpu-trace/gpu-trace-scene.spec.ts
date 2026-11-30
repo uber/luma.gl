@@ -33,6 +33,7 @@ import {
   gpuTraceTimeWindow
 } from '@luma.gl/graph/gpu-trace';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
+import {gpuTimeSeriesEnvelope} from '@luma.gl/graph/gpu-timeseries';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 const BUFFER_USAGE = Buffer.STORAGE | Buffer.COPY_DST | Buffer.COPY_SRC;
@@ -1430,7 +1431,7 @@ it('GPUTraceTemporalIndex expands hierarchy nodes into one conservative selectio
   void 0;
 });
 
-it('shares one named trace window across timeline buckets and grouped durations', async ({
+it('shares a trace window across time buckets, grouped durations, and an envelope', async ({
   skip
 }) => {
   const device = await getWebGPUTestDevice();
@@ -1440,6 +1441,8 @@ it('shares one named trace window across timeline buckets and grouped durations'
   graph.addInput('durations', {type: 'vector', format: 'float32'});
   graph.addInput('window', {type: 'vector', format: 'float32'});
   graph.addInput('groups', {type: 'vector', format: 'uint32'});
+  graph.addInput('observed', {type: 'vector', format: 'uint32'});
+  graph.addInput('sampleRange', {type: 'vector', format: 'uint32x2'});
   graph
     .add(gpuExpression, {expression: '6 > durations', output: 'shortSpans'})
     .add(gpuTraceTimeWindow, {
@@ -1466,12 +1469,25 @@ it('shares one named trace window across timeline buckets and grouped durations'
       groupCount: 2,
       output: 'groupDurations'
     })
+    .add(gpuTimeSeriesEnvelope, {
+      values: 'durations',
+      validity: 'observed',
+      selection: 'selectedSpans',
+      range: 'sampleRange',
+      bins: 2,
+      output: 'envelope',
+      sourceIds: 'sampleIds',
+      counts: 'coverage'
+    })
     .add(gpuExpression, {expression: 'clipped / 2.5', output: 'utilization'});
   const compiled = graph.compile(device, {
     outputs: {
       counts: {type: 'vector', format: 'uint32'},
       utilization: {type: 'vector', format: 'float32'},
-      groupDurations: {type: 'vector', format: 'float32'}
+      groupDurations: {type: 'vector', format: 'float32'},
+      envelope: {type: 'vector', format: 'float32x4'},
+      sampleIds: {type: 'vector', format: 'uint32x4'},
+      coverage: {type: 'vector', format: 'uint32x2'}
     }
   });
   const inputs = {
@@ -1487,23 +1503,54 @@ it('shares one named trace window across timeline buckets and grouped durations'
     groups: makeInput(device, 'groups', 'uint32', [
       [0, 1],
       [1, 0, 0, 1]
-    ])
+    ]),
+    observed: makeInput(device, 'observed', 'uint32', [
+      [1, 1],
+      [0, 1, 1, 1]
+    ]),
+    sampleRange: makeInput(device, 'sample-range', 'uint32x2', [[0, 6]])
   };
+  const missing = 0xffffffff;
   try {
-    for (const validWindow of [true, false]) {
-      if (!validWindow) (inputs.window.data[0].buffer as Buffer).write(Float32Array.of(23, 13));
+    for (const {window, counts, utilization, durations, coverage, envelope, sampleIds} of [
+      {
+        window: [13, 23],
+        counts: [1, 0, 1, 1],
+        utilization: [0.4, 0, 0.2, 1],
+        durations: [4, 5],
+        coverage: [1, 1, 0, 0],
+        envelope: [4, 4, 4, 4, 0, 0, 0, 0],
+        sampleIds: [0, 0, 0, 0, missing, missing, missing, missing]
+      },
+      {
+        window: [8, 13],
+        counts: [1, 2, 2, 2],
+        utilization: [0.5, 0.7, 1, 1],
+        durations: [9, 0],
+        coverage: [1, 0, 1, 0],
+        envelope: [4, 4, 4, 4, 5, 5, 5, 5],
+        sampleIds: [0, 0, 0, 0, 4, 4, 4, 4]
+      },
+      {
+        window: [23, 13],
+        counts: [0, 0, 0, 0],
+        utilization: [0, 0, 0, 0],
+        durations: [0, 0],
+        coverage: [0, 0, 0, 0],
+        envelope: [0, 0, 0, 0, 0, 0, 0, 0],
+        sampleIds: Array<number>(8).fill(missing)
+      }
+    ]) {
+      (inputs.window.data[0].buffer as Buffer).write(Float32Array.from(window));
       const outputs = await compiled.run({inputs});
       try {
         const buffer = (vector: GPUVector) => vector.data[0].buffer as Buffer;
-        expect(await readUint32(buffer(outputs.counts))).toEqual(
-          validWindow ? [1, 0, 1, 1] : [0, 0, 0, 0]
-        );
-        expect(roundValues(await readFloat32(buffer(outputs.utilization)))).toEqual(
-          validWindow ? [0.4, 0, 0.2, 1] : [0, 0, 0, 0]
-        );
-        expect(await readFloat32(buffer(outputs.groupDurations))).toEqual(
-          validWindow ? [4, 5] : [0, 0]
-        );
+        expect(await readUint32(buffer(outputs.counts))).toEqual(counts);
+        expect(roundValues(await readFloat32(buffer(outputs.utilization)))).toEqual(utilization);
+        expect(await readFloat32(buffer(outputs.groupDurations))).toEqual(durations);
+        expect(await readUint32(buffer(outputs.coverage))).toEqual(coverage);
+        expect(await readFloat32(buffer(outputs.envelope))).toEqual(envelope);
+        expect(await readUint32(buffer(outputs.sampleIds))).toEqual(sampleIds);
       } finally {
         for (const vector of Object.values(outputs)) vector.destroy();
       }
@@ -1513,13 +1560,14 @@ it('shares one named trace window across timeline buckets and grouped durations'
     for (const vector of Object.values(inputs)) vector.destroy();
   }
 
-  function makeInput<Format extends 'float32' | 'uint32'>(
+  function makeInput<Format extends 'float32' | 'uint32' | 'uint32x2'>(
     device: Device,
     name: string,
     format: Format,
     chunks: readonly number[][]
   ) {
-    const ScalarArray = format === 'uint32' ? Uint32Array : Float32Array;
+    const ScalarArray = format === 'float32' ? Float32Array : Uint32Array;
+    const components = format === 'uint32x2' ? 2 : 1;
     return new GPUVector({
       type: 'data',
       name,
@@ -1530,7 +1578,7 @@ it('shares one named trace window across timeline buckets and grouped durations'
           new GPUData({
             buffer: device.createBuffer({data: ScalarArray.from(rows), usage: BUFFER_USAGE}),
             format,
-            length: rows.length,
+            length: rows.length / components,
             ownsBuffer: true
           })
       )
