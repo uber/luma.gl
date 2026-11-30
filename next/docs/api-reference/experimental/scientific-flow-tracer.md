@@ -1,6 +1,6 @@
 # ScientificFlowTracer (Experimental)
 
-`ScientificFlowTracer` traces explicitly seeded particles through regular 2D vector fields on WebGPU. It adds adaptive embedded Runge–Kutta–Fehlberg 4(5) integration and persistent termination states alongside the visualization-oriented `ScientificFlowGraph`. Import it from `@luma.gl/graph/experimental-simulation`.
+`ScientificFlowTracer` traces explicitly seeded particles through regular 2D vector fields on WebGPU. It adds adaptive embedded Runge–Kutta–Fehlberg 4(5) integration and persistent termination states alongside the visualization-oriented `ScientificFlowGraph`. Import it from `@luma.gl/graph/gpu-simulation`.
 
 ```
 const tracer = new ScientificFlowTracer(device, {
@@ -37,9 +37,9 @@ tracer.destroy();
 Use `gpuAdvectParticles` to integrate one bounded timestep inside a larger `GPUGraph`. Supply packed `float32x4` particle rows, a named velocity-field texture, and a named `float32` timestep in seconds. A second step can read the first step's output by name, or an expression can extract the advanced positions for another GPU consumer. Select the final particle buffer at compile time and let the graph keep any intermediate step private.
 
 ```
-import {GPUGraph} from '@luma.gl/graph';
+import {GPUGraph} from '@luma.gl/graph/gpu-graph';
 
-import {gpuAdvectParticles} from '@luma.gl/graph/experimental-simulation';
+import {gpuAdvectParticles} from '@luma.gl/graph/gpu-simulation';
 
 
 
@@ -183,10 +183,10 @@ Traversal advances both axes at a simultaneous grid-corner crossing, avoiding fa
 
 ## Retaining GPU trajectories[​](#retaining-gpu-trajectories "Direct link to Retaining GPU trajectories")
 
-`FlowTrajectoryHistory` is an optional, separately owned ring buffer exported from `@luma.gl/graph/experimental-simulation`:
+`FlowTrajectoryHistory` is an optional, separately owned ring buffer exported from `@luma.gl/graph/gpu-simulation`:
 
 ```
-import {FlowTrajectoryHistory} from '@luma.gl/graph/experimental-simulation';
+import {FlowTrajectoryHistory} from '@luma.gl/graph/gpu-simulation';
 
 
 

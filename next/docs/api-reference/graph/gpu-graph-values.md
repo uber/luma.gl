@@ -12,7 +12,7 @@ Applications declare the graph's external interface. Operations define their res
 ## Declare the interface, add operations[​](#declare-the-interface-add-operations "Direct link to Declare the interface, add operations")
 
 ```
-import {GPUGraph, gpuExpression} from '@luma.gl/graph';
+import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-graph';
 
 
 

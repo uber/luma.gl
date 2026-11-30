@@ -17,7 +17,7 @@ This separation is useful both for command-graph internals and for applications 
 `Kernel` wraps one immutable WebGPU compute program:
 
 ```
-import {Kernel} from '@luma.gl/graph';
+import {Kernel} from '@luma.gl/graph/execution';
 
 
 
@@ -53,7 +53,7 @@ The kernel migration preserves operation semantics, chunk topology, dispatch dim
 `RenderKernel` is the render-side counterpart. It owns vertex/fragment shaders and a render pipeline, while bindings and vertex arrays are supplied per draw:
 
 ```
-import {RenderKernel} from '@luma.gl/graph';
+import {RenderKernel} from '@luma.gl/graph/execution';
 
 
 

@@ -8,7 +8,7 @@
 
 Experimental APIsWebGPU features available
 
-Use the matching public package and explicit subpath for each API. Public scene renderers and their lighting, shadow, and transparency helpers now live in `@luma.gl/anari`. Controls, material plugins, texture helpers, and WebXR APIs live under `@luma.gl/engine/experimental-*`. Path/polygon models live under `@luma.gl/engine/models`; simulation code lives under `@luma.gl/graph/experimental-simulation`.
+Use the matching public package and explicit subpath for each API. Public scene renderers and their lighting, shadow, and transparency helpers now live in `@luma.gl/anari`. Controls, material plugins, texture helpers, and WebXR APIs live under `@luma.gl/engine/experimental-*`. Path/polygon models live under `@luma.gl/engine/models`; simulation code lives under `@luma.gl/graph/gpu-simulation`.
 
 ## When to use it[​](#when-to-use-it "Direct link to When to use it")
 
@@ -42,23 +42,23 @@ Scroll page · Ctrl/⌘ + scroll to interact
 
 ### GPU Core and GPU analytics[​](#gpu-core-and-gpu-analytics "Direct link to GPU Core and GPU analytics")
 
-| Module                                                                                                          | Use it for                                                                                                             |
-| --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| [`@luma.gl/graph/gpu-data`](https://luma.gl/next/docs/api-reference/graph/gpu-data.md)                     | Primitive GPU chunks, views, vectors, constants, memory formats, and basic layout helpers.                             |
-| [`@luma.gl/graph/gpu-tables`](https://luma.gl/next/docs/api-reference/experimental/gpu-tables.md)          | GPU record batches, tables, schemas, bindings, computations, and generic table planners.                               |
-| `@luma.gl/engine/models`                                                                                        | Experimental path and polygon rendering models. GPU input preparation remains in `@luma.gl/graph/experimental-models`. |
-| [`@luma.gl/graph/gpu-core`](https://luma.gl/next/docs/api-reference/experimental/gpu-core.md)              | Schedule reusable GPU algorithms, validate resource dependencies, reuse transient storage, and drive indirect work.    |
-| [`@luma.gl/graph/gpu-graph-algorithms`](https://luma.gl/next/docs/api-reference/experimental/gpu-graph.md) | GPU-resident topology, traversal, connectivity, ranking, community, and layout algorithms.                             |
-| [GPU Raster](https://luma.gl/next/docs/api-reference/experimental/gpu-raster.md)                           | Validity-aware raster overviews, statistics, filters, morphology, contours, and bounded residency.                     |
-| [GPU Volume Algorithms](https://luma.gl/next/docs/api-reference/experimental/lucim.md)                     | CuCIM-inspired dense 3D volume thresholding, morphology, connected components, and region measurements.                |
-| [GPU Project](https://luma.gl/next/docs/api-reference/experimental/gpu-project.md)                         | Adaptive high-precision coordinate projection on WebGPU.                                                               |
-| [GPU DGGS cells](https://luma.gl/next/docs/api-reference/experimental/gpu-dggs.md)                         | H3 and A5 cell-center decoding for GPU-resident split-uint64 indexes.                                                  |
-| [GPU Trace](https://luma.gl/next/docs/api-reference/experimental/gpu-trace.md)                             | Large GPU-resident trace scenes, interaction, aggregation, temporal indexing, comparison, and causal analysis.         |
-| [GPU Dataframe](https://luma.gl/next/docs/api-reference/experimental/gpu-dataframe.md)                     | Immutable GPU-resident dataframe expressions, grouping, aggregation, sorting, indexes, and joins.                      |
-| [GPU SQL](https://luma.gl/next/docs/api-reference/experimental/gpu-sql.md)                                 | Bounded SQL planning over registered GPU Dataframe inputs.                                                             |
-| [GPU Crossfilter](https://luma.gl/next/docs/api-reference/experimental/gpu-crossfilter.md)                 | Linked GPU filtering, histograms, aggregates, and rendering masks.                                                     |
-| [Geospatial kernels](https://luma.gl/next/docs/api-reference/experimental/geospatial.md)                   | Projection, distance, point-in-polygon, nearest-feature, and spatial-query operations.                                 |
-| [Scientific flow tracing](https://luma.gl/next/docs/api-reference/experimental/scientific-flow-tracer.md)  | Adaptive 2D advection, explicit particle stopping and bounded GPU trajectory history.                                  |
+| Module                                                                                                          | Use it for                                                                                                          |
+| --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| [`@luma.gl/graph/gpu-data`](https://luma.gl/next/docs/api-reference/graph/gpu-data.md)                     | Primitive GPU chunks, views, vectors, constants, memory formats, and basic layout helpers.                          |
+| [`@luma.gl/graph/gpu-tables`](https://luma.gl/next/docs/api-reference/experimental/gpu-tables.md)          | GPU record batches, tables, schemas, bindings, computations, and generic table planners.                            |
+| `@luma.gl/engine/models`                                                                                        | Experimental path and polygon rendering models. GPU input preparation remains in `@luma.gl/graph/gpu-models`.       |
+| [`@luma.gl/graph/gpu-core`](https://luma.gl/next/docs/api-reference/experimental/gpu-core.md)              | Schedule reusable GPU algorithms, validate resource dependencies, reuse transient storage, and drive indirect work. |
+| [`@luma.gl/graph/gpu-graph-algorithms`](https://luma.gl/next/docs/api-reference/experimental/gpu-graph.md) | GPU-resident topology, traversal, connectivity, ranking, community, and layout algorithms.                          |
+| [GPU Raster](https://luma.gl/next/docs/api-reference/experimental/gpu-raster.md)                           | Validity-aware raster overviews, statistics, filters, morphology, contours, and bounded residency.                  |
+| [GPU Volume Algorithms](https://luma.gl/next/docs/api-reference/experimental/lucim.md)                     | CuCIM-inspired dense 3D volume thresholding, morphology, connected components, and region measurements.             |
+| [GPU Project](https://luma.gl/next/docs/api-reference/experimental/gpu-project.md)                         | Adaptive high-precision coordinate projection on WebGPU.                                                            |
+| [GPU DGGS cells](https://luma.gl/next/docs/api-reference/experimental/gpu-dggs.md)                         | H3 and A5 cell-center decoding for GPU-resident split-uint64 indexes.                                               |
+| [GPU Trace](https://luma.gl/next/docs/api-reference/experimental/gpu-trace.md)                             | Large GPU-resident trace scenes, interaction, aggregation, temporal indexing, comparison, and causal analysis.      |
+| [GPU Dataframe](https://luma.gl/next/docs/api-reference/experimental/gpu-dataframe.md)                     | Immutable GPU-resident dataframe expressions, grouping, aggregation, sorting, indexes, and joins.                   |
+| [GPU SQL](https://luma.gl/next/docs/api-reference/experimental/gpu-sql.md)                                 | Bounded SQL planning over registered GPU Dataframe inputs.                                                          |
+| [GPU Crossfilter](https://luma.gl/next/docs/api-reference/experimental/gpu-crossfilter.md)                 | Linked GPU filtering, histograms, aggregates, and rendering masks.                                                  |
+| [Geospatial kernels](https://luma.gl/next/docs/api-reference/experimental/geospatial.md)                   | Projection, distance, point-in-polygon, nearest-feature, and spatial-query operations.                              |
+| [Scientific flow tracing](https://luma.gl/next/docs/api-reference/experimental/scientific-flow-tracer.md)  | Adaptive 2D advection, explicit particle stopping and bounded GPU trajectory history.                               |
 
 ### Rendering moved to ANARI[​](#rendering-moved-to-anari "Direct link to Rendering moved to ANARI")
 

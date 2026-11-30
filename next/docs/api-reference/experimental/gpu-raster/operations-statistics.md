@@ -7,7 +7,7 @@
 Use named graph operations to calculate the histogram and its domain, choose an Otsu threshold, and classify a tile in one execution.
 
 ```
-import {GPUGraph} from '@luma.gl/graph';
+import {GPUGraph} from '@luma.gl/graph/gpu-graph';
 
 import {
 

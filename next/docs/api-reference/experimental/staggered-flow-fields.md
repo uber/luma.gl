@@ -1,6 +1,6 @@
 # Staggered flow fields (Experimental)
 
-`ScientificFlowGraph` (RK2/RK4) and `ScientificFlowTracer` (RK45) accept native rectilinear Cartesian Arakawa C-grids through `StaggeredVectorFieldInput`, exported from `@luma.gl/graph/experimental-simulation`. No collocation or face averaging is performed. Both resident snapshots must use the same layout.
+`ScientificFlowGraph` (RK2/RK4) and `ScientificFlowTracer` (RK45) accept native rectilinear Cartesian Arakawa C-grids through `StaggeredVectorFieldInput`, exported from `@luma.gl/graph/gpu-simulation`. No collocation or face averaging is performed. Both resident snapshots must use the same layout.
 
 ```
 const tracer = new ScientificFlowTracer(device, {

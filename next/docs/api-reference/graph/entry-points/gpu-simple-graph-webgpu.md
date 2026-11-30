@@ -1,4 +1,4 @@
-# @luma.gl/graph/gpu-simple-graph-webgpu
+# @luma.gl/graph/gpu-simple-graph/webgpu
 
 Use the WebGPU operations for a reusable simple graph.
 

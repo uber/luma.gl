@@ -952,7 +952,7 @@ import {
 
   runProjectionBenchmark
 
-} from '@luma.gl/graph/gpu-project-benchmarks';
+} from '@luma.gl/graph/gpu-project/benchmarks';
 
 
 
@@ -1013,7 +1013,7 @@ const report = await runProjectionProgramBenchmark(device, {
 });
 ```
 
-Import this helper from `@luma.gl/graph/gpu-project-benchmarks`. All variants receive the same raw binary64 input rows and must share output precision; origin-relative output must also share its destination origin. Arithmetic metadata remains separate from output storage. Budgets are Euclidean destination-unit errors including native formula, fitting, and output rounding. Every row's validity and coordinates are checked before GPU warmups and again after timing; any mismatch throws instead of returning a throughput report. Include representative edge and invalid rows explicitly; passing finite samples is not a global accuracy guarantee.
+Import this helper from `@luma.gl/graph/gpu-project/benchmarks`. All variants receive the same raw binary64 input rows and must share output precision; origin-relative output must also share its destination origin. Arithmetic metadata remains separate from output storage. Budgets are Euclidean destination-unit errors including native formula, fitting, and output rounding. Every row's validity and coordinates are checked before GPU warmups and again after timing; any mismatch throws instead of returning a throughput report. Include representative edge and invalid rows explicitly; passing finite samples is not a global accuracy guarantee.
 
 Each variant runs an identical axis-swap consumer in two modes: `inline` embeds the callable projection in that consumer, while `materialized` writes an intermediate coordinate/validity buffer through `GPUProjectionProgram`, then runs the consumer. This minimal consumer measures that extra storage/dispatch boundary, not an application's rendering cost. `consumerCount` (default `1`) creates independent consumers with separate outputs in one submission: inline mode repeats projection for each consumer, while materialized mode shares one projection result. Every consumer's output and validity are checked, and all output buffers are included in memory totals. This is within-submission reuse, not a cross-frame cache or an automatic execution policy. Reports include actual adaptive-stage patch counts, polynomial degrees, bounds and fitting tolerances, logical dispatch/projection counts, observed error, valid-row count, parameter/intermediate/total buffer bytes, CPU planning/program-compilation distributions, graph/pipeline setup time, first synchronized use, CPU encoding, fence-synchronized execution, and optional GPU timestamp durations. Buffer totals exclude driver/pipeline memory and temporary readback/query allocations. Uploads and readbacks are outside execution timings. First-use/setup measurements are cache-sensitive, not cold-compiler guarantees. Run with other GPU work idle, repeat on target devices, and compare accuracy budgets before interpreting speed. The report labels comparisons as `equal-error-budget` or `different-error-budgets`; this refers to the declared thresholds, not identical observed errors or a global guarantee. Throughput is source rows per second for the **whole consumer workload**, not multiplied by consumer count.
 
@@ -1045,7 +1045,7 @@ The opt-in fixtures default to 32 rows; ordinary hardware tests retain the failu
 
 ### Production table-consumer benchmarks[​](#production-table-consumer-benchmarks "Direct link to Production table-consumer benchmarks")
 
-`runProjectionTableBenchmark()` from the optional `/gpu-project-benchmarks` entry point compares the real `ProjectionTableTransform` CPU adapter with its `GPUProjectionTable` materialization:
+`runProjectionTableBenchmark()` from the optional `/gpu-project/benchmarks` entry point compares the real `ProjectionTableTransform` CPU adapter with its `GPUProjectionTable` materialization:
 
 ```
 const report = await runProjectionTableBenchmark(device, {
@@ -1168,7 +1168,7 @@ Partitions fit in double-single; their combined local-Float32 error estimate is 
 
 ## Fixed-arithmetic routing measurements and execution selection[​](#fixed-arithmetic-routing-measurements-and-execution-selection "Direct link to Fixed-arithmetic routing measurements and execution selection")
 
-The optional `gpu-project-benchmarks` entry point exports `runProjectionRoutingBenchmark(device, options)`. Supply one double-single plan, coordinates, independent oracle and explicit error budget. It uses identical coefficients for scan/index full-program qualification, then times lookup-only shaders and verifies their selected IDs agree before/after measurement. Reports include index construction, packing, storage, pipeline compilation, CPU encoding, submit-to-fence time and optional GPU timestamps. Lookup-only timings include dispatch/output writes, not polynomial arithmetic. Never subtract independently measured medians to infer a latency breakdown.
+The optional `gpu-project/benchmarks` entry point exports `runProjectionRoutingBenchmark(device, options)`. Supply one double-single plan, coordinates, independent oracle and explicit error budget. It uses identical coefficients for scan/index full-program qualification, then times lookup-only shaders and verifies their selected IDs agree before/after measurement. Reports include index construction, packing, storage, pipeline compilation, CPU encoding, submit-to-fence time and optional GPU timestamps. Lookup-only timings include dispatch/output writes, not polynomial arithmetic. Never subtract independently measured medians to infer a latency breakdown.
 
 `selectProjectionExecution({report, projection, device, environment, workloadKey, consumer, coordinateCount, consumerCount, maximumError, maximumBufferByteLength})` selects only a matching previously measured inline or materialized path. The report must have at least two warmups and five uninstrumented samples. Precision, parameters, row count, reuse, device/environment, workload key, error budget and allocation budget must match. Overlapping observed timing ranges prefer the lower-memory path; these ranges are not confidence intervals. No matching qualification returns `{status: 'unqualified', reason}`. Selection does not allocate, submit, alter precision or take buffer ownership. The caller explicitly uses the returned mode with the existing consumer APIs.
 

@@ -243,7 +243,7 @@ The explicit format also preserves the precise `GPUVector<FixedSizeList<'float32
 Declare each embedding column with its stored format. Bind the existing GPU vectors at execution, including any row-aligned validity, stable IDs, or selection masks. The search uses the input chunks and their row strides directly.
 
 ```
-import {GPUGraph} from '@luma.gl/graph';
+import {GPUGraph} from '@luma.gl/graph/gpu-graph';
 
 import {gpuSimilaritySearch} from '@luma.gl/graph/gpu-vector-search';
 

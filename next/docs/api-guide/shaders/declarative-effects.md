@@ -644,7 +644,7 @@ HDR auto exposure uses fixed scale factors for the luminance reduction levels. I
 Use the same effect entries in the WebGPU graph. Declare a graph texture input, then give the effect operation named shader bindings and an output.
 
 ```
-import {GPUGraph} from '@luma.gl/graph';
+import {GPUGraph} from '@luma.gl/graph/gpu-graph';
 
 import {gpuEffects, sepiaEffect} from '@luma.gl/engine/effects';
 

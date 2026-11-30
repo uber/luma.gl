@@ -150,7 +150,7 @@ The generic contributor accepts all five families. For packed quadkeys and geoha
 Use the same operation for H3 and A5. The graph creates one vertex chunk and one count chunk per cell chunk. A downstream projection consumes the named vertex vector directly.
 
 ```
-import {GPUGraph} from '@luma.gl/graph';
+import {GPUGraph} from '@luma.gl/graph/gpu-graph';
 
 import {gpuDGGSCellBoundary} from '@luma.gl/graph/gpu-dggs';
 
@@ -224,7 +224,7 @@ The asynchronous Arrow adapter `convertH3CellKeysToCompactGPUPaths` reads back o
 The live page uses an isolated optional entry point, keeping measurement code out of application bundles:
 
 ```
-import {runGPUDGGSCellProjectionBenchmark} from '@luma.gl/graph/gpu-dggs-benchmarks';
+import {runGPUDGGSCellProjectionBenchmark} from '@luma.gl/graph/gpu-dggs/benchmarks';
 
 
 

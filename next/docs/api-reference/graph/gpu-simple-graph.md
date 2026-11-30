@@ -221,7 +221,7 @@ Only the render primitive is portable to the full graph: evaluator execution is 
 
 WebGL sampled textures must use the full default view. Selected mip/layer ranges are rejected because WebGL sampler bindings cannot represent those texture views. Render attachments may still select supported individual mip levels and layers.
 
-Before the first synchronous evaluator run, eagerly register its backend, for example `await backendRegistry.add('webgl', import('@luma.gl/graph/gpu-simple-graph-webgl'))` using `backendRegistry` from `@luma.gl/graph/gpu-simple-graph`. Synchronous execution cannot wait for lazy backend imports. Render-only graphs do not need evaluator backend registration.
+Before the first synchronous evaluator run, eagerly register its backend, for example `await backendRegistry.add('webgl', import('@luma.gl/graph/gpu-simple-graph/webgl'))` using `backendRegistry` from `@luma.gl/graph/gpu-simple-graph`. Synchronous execution cannot wait for lazy backend imports. Render-only graphs do not need evaluator backend registration.
 
 ## Input invalidation[​](#input-invalidation "Direct link to Input invalidation")
 
@@ -282,7 +282,7 @@ The same parameterized `GPURenderOperation` can be added to a compatible full We
 Reusable SimpleGraph programs accept a step from `cpuCallback.bind(props)`. Import `cpuCallback` from `@luma.gl/graph`. The same operation also runs in `GPUGraph` on WebGPU. SimpleGraph supports CPU execution through `new GPUSimpleGraph().compile(device)`; evaluator recipes are not supported.
 
 ```
-import {cpuCallback, gpuExpression} from '@luma.gl/graph';
+import {cpuCallback, gpuExpression} from '@luma.gl/graph/gpu-graph';
 
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 

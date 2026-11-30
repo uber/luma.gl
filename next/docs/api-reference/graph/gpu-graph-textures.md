@@ -5,7 +5,7 @@ Reusable `GPUGraph` programs declare texture inputs without allocating storage o
 ## Declare and copy a texture[​](#declare-and-copy-a-texture "Direct link to Declare and copy a texture")
 
 ```
-import {GPUGraph, gpuCopy} from '@luma.gl/graph';
+import {GPUGraph, gpuCopy} from '@luma.gl/graph/gpu-graph';
 
 
 

@@ -28,7 +28,7 @@ Optional `validity` flags are independent of sample values: a zero sample can re
 Pass one grid shape through the stages. Bind packed x-fastest samples by name. The graph allocates intermediate masks, validity, and labels from the grid dimensions.
 
 ```
-import {GPUGraph} from '@luma.gl/graph';
+import {GPUGraph} from '@luma.gl/graph/gpu-graph';
 
 import {
 

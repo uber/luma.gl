@@ -4,4 +4,6 @@
 
 The [fire simulation reference](https://luma.gl/next/docs/api-reference/experimental/volumetric-fire-simulation.md#compose-the-simulation-with-rendering) shows how to supply step options, draw the updated volume, and submit or discard both in one frame.
 
+For particle advection and trajectory history, see the [scientific flow tracer](https://luma.gl/next/docs/api-reference/experimental/scientific-flow-tracer.md).
+
 See the [package reference](https://luma.gl/next/docs/api-reference/graph.md) for related APIs.

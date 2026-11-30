@@ -45,7 +45,7 @@ Select at least one adapter from the core backend subpaths when creating a devic
 * [`@luma.gl/engine/text`](https://luma.gl/next/docs/api-reference/engine/text.md) for `TextRenderer` and GPU text data; use [`@luma.gl/engine/arrow`](https://luma.gl/next/docs/api-reference/arrow.md) for Arrow text conversion.
 * [`@luma.gl/engine/splats`](https://luma.gl/next/docs/api-reference/splats.md) for experimental Gaussian splat rendering and caller-owned prepared GPU data.
 * [Engine experimental utilities](https://luma.gl/next/docs/api-reference/engine/experimental.md) for controls, material plugins, textures, and WebXR helpers.
-* [`@luma.gl/graph/experimental`](https://luma.gl/next/docs/api-reference/experimental.md) for path/polygon models and flow/fluid simulations.
+* [`@luma.gl/graph/gpu-models` and `/gpu-simulation`](https://luma.gl/next/docs/api-reference/experimental.md) for path/polygon models and flow/fluid simulations.
 * [`@luma.gl/engine/gltf`](https://luma.gl/next/docs/api-reference/gltf.md) for standards-first glTF assets, physical materials, character animation, native extensions, and source-faithful `.gltf`/`.glb` interchange.
 * [`@luma.gl/core/webgl`](https://luma.gl/next/docs/api-reference/webgl.md) and [`@luma.gl/core/webgpu`](https://luma.gl/next/docs/api-reference/webgpu.md) for backend adapters used by `@luma.gl/core`.
 * [`@luma.gl/core/webgl-constants`](https://luma.gl/next/docs/api-reference/webgl/constants.md) when you need raw numeric WebGL enums.

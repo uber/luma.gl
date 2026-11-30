@@ -3,7 +3,7 @@
 `gpuCompact` is a WebGPU operation that stably selects `uint32` rows. It produces two named values: a vector with sufficient **capacity** and a GPU scalar containing the **logical count**. Applications do not declare or allocate its intermediate storage.
 
 ```
-import {GPUGraph, gpuCompact, gpuExpression} from '@luma.gl/graph';
+import {GPUGraph, gpuCompact, gpuExpression} from '@luma.gl/graph/gpu-graph';
 
 
 

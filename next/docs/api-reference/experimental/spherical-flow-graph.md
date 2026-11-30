@@ -1,9 +1,9 @@
 # SphericalFlowGraph
 
-`SphericalFlowGraph` performs fixed-step RK2/RK4 particle transport on a sphere with WebGPU. Import it from `@luma.gl/graph/experimental-simulation`. Particle state is Cartesian, so crossing a pole or the antimeridian neither terminates nor respawns a particle. This experimental API is separate from the geographic, latitude-bounded [`ScientificFlowTracer`](https://luma.gl/next/docs/api-reference/experimental/scientific-flow-tracer.md).
+`SphericalFlowGraph` performs fixed-step RK2/RK4 particle transport on a sphere with WebGPU. Import it from `@luma.gl/graph/gpu-simulation`. Particle state is Cartesian, so crossing a pole or the antimeridian neither terminates nor respawns a particle. This experimental API is separate from the geographic, latitude-bounded [`ScientificFlowTracer`](https://luma.gl/next/docs/api-reference/experimental/scientific-flow-tracer.md).
 
 ```
-import {SphericalFlowGraph} from '@luma.gl/graph/experimental-simulation';
+import {SphericalFlowGraph} from '@luma.gl/graph/gpu-simulation';
 
 
 

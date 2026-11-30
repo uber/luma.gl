@@ -7,7 +7,7 @@ Start with [texture values and execution bindings](https://luma.gl/next/docs/api
 ## Color adjustment on either graph[​](#color-adjustment-on-either-graph "Direct link to Color adjustment on either graph")
 
 ```
-import {GPUGraph, gpuDrawFullscreen} from '@luma.gl/graph';
+import {GPUGraph, gpuDrawFullscreen} from '@luma.gl/graph/gpu-graph';
 
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 

@@ -4,18 +4,19 @@
 
 ## Choose an import[​](#choose-an-import "Direct link to Choose an import")
 
-Paths below are relative to `@luma.gl/graph`. Some symbols have several public exports. These are the imports used for each task in this guide.
+Paths below are relative to `@luma.gl/graph`. Import from a named entry point. These are the imports used for each task in this guide.
 
 | Task                                                     | Import                                                                                                                 | Start with                                                                                                |
 | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Author and execute a reusable WebGPU program             | package root                                                                                                           | `GPUGraph`, `gpuExpression`. Both `run()` and caller-owned encoding use this entry.                       |
+| Author and execute a reusable WebGPU program             | `/gpu-graph`                                                                                                           | `GPUGraph`, `gpuExpression`. Both `run()` and caller-owned encoding use this entry.                       |
 | Implement a lowering or encode concrete passes           | [`/gpu-graph`](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-graph.md)                           | `GPUGraphCompiler`, `GPUCommandGraph`, resource handles and execution plans                               |
+| Dispatch a standalone compute or render kernel           | `/execution`                                                                                                           | `Kernel`, `RenderKernel`                                                                                  |
 | Use a built-in numerical primitive                       | `/gpu-core`                                                                                                            | `GPUMatVec` and `GPUMatMul`                                                                               |
 | Supply actual storage or convert Arrow data              | `/gpu-data`, `/arrow`                                                                                                  | `GPUData` and `GPUVector` hold chunks. Describe input formats with plain objects.                         |
 | Run portable operations or build a lazy evaluator recipe | [`/gpu-simple-graph`](https://luma.gl/next/docs/api-reference/graph/gpu-simple-graph.md#choose-an-authoring-mode) | Choose an authoring mode first. The CPU, WebGL and WebGPU backend entries are for explicit backend setup. |
 | Analyze vertices and edges                               | `/gpu-graph-algorithms`                                                                                                | Graph topology and analytics. Other domain entries are listed below.                                      |
 
-Benchmark imports serve benchmark drivers. Experimental imports serve prototype integrations. The `/_internal/*` paths support implementation sharing within the repository.
+Benchmark drivers use the owning library’s `/benchmarks` entry. Import flow and fluid simulations from `/gpu-simulation` and path or polygon preparation from `/gpu-models`. The `/_internal/*` paths support implementation sharing within the repository.
 
 ## Learn in this order[​](#learn-in-this-order "Direct link to Learn in this order")
 
@@ -24,7 +25,7 @@ Benchmark imports serve benchmark drivers. Experimental imports serve prototype 
 3. [Expression syntax](https://luma.gl/next/docs/api-reference/graph/gpu-expression-operation.md): arithmetic, functions, casts, components, and typed rows.
 4. [Upload and copy](https://luma.gl/next/docs/api-reference/graph/gpu-transfer-operations.md) and [capacity/count results](https://luma.gl/next/docs/api-reference/graph/gpu-compaction-operation.md): data movement and GPU-sized selection.
 5. [Texture values](https://luma.gl/next/docs/api-reference/graph/gpu-graph-textures.md) and [fullscreen shader passes](https://luma.gl/next/docs/api-reference/graph/gpu-fullscreen-draw-operation.md): image inputs, operation-owned results, and shared WebGPU effects.
-6. [Operation contracts](https://luma.gl/next/docs/api-reference/graph/gpu-operation.md): extend the graph with explicit logical effects and lowerings. [Operation naming](https://luma.gl/next/docs/api-reference/graph/operation-naming.md) shows how root and domain operation definitions compose.
+6. [Operation contracts](https://luma.gl/next/docs/api-reference/graph/gpu-operation.md): extend the graph with explicit logical effects and lowerings. [Operation naming](https://luma.gl/next/docs/api-reference/graph/operation-naming.md) shows how graph and domain operation definitions compose.
 7. [Command-graph concepts](https://luma.gl/next/docs/api-reference/experimental/gpu-core/concepts.md): scheduling and physical resources when implementing a lowering or diagnosing execution.
 
 Read [CPU and GPU data flow](https://luma.gl/next/docs/api-reference/graph/data-flow.md) for residency, transfer diagrams, Arrow/GeoArrow adapters, and layer preparation.

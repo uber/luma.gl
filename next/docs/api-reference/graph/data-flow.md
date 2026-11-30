@@ -62,7 +62,7 @@ Request a CPU output explicitly. Otherwise the final result is uploaded because 
 ```
 import {CPUData, CPUVector} from '@luma.gl/graph/gpu-data';
 
-import {cpuCallback} from '@luma.gl/graph';
+import {cpuCallback} from '@luma.gl/graph/gpu-graph';
 
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 

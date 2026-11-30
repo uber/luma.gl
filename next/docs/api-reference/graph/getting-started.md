@@ -7,7 +7,7 @@ Start with `GPUGraph` on a WebGPU device. For the shared expression subset on We
 ## 1. Describe the computation[​](#1-describe-the-computation "Direct link to 1. Describe the computation")
 
 ```
-import {GPUGraph, gpuExpression} from '@luma.gl/graph';
+import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-graph';
 
 
 

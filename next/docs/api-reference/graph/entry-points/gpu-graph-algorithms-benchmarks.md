@@ -1,4 +1,4 @@
-# @luma.gl/graph/gpu-graph-algorithms-benchmarks
+# @luma.gl/graph/gpu-graph-algorithms/benchmarks
 
 Run and compare the workloads used to measure this GPU operation family.
 

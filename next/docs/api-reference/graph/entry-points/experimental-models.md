@@ -1,4 +1,4 @@
-# @luma.gl/graph/experimental-models
+# @luma.gl/graph/gpu-models
 
 Prepare rendering data with experimental GPU model operations.
 

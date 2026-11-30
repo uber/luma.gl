@@ -37,7 +37,7 @@ The single-argument form accepts a step or a nested array of steps.
 A producer with fixed children can omit the graph argument. Here a single authoring step groups two producers. At compilation the command graph visits their children in order until it reaches concrete compute, render, or copy commands.
 
 ```
-import type {GPUGraphCommandProducer} from '@luma.gl/graph';
+import type {GPUGraphCommandProducer} from '@luma.gl/graph/gpu-graph';
 
 
 
@@ -75,7 +75,7 @@ graph.add(gpuExpression, props);
 Here `accesses` contains reads of `x` and `scale` and a write of `scaled`. For a nested body, `gpuExpression.bind(props)` creates the same bound occurrence without adding it to a graph.
 
 ```
-import {GPUGraph, gpuUpload} from '@luma.gl/graph';
+import {GPUGraph, gpuUpload} from '@luma.gl/graph/gpu-graph';
 
 import {gpuMultiplyAdd, gpuDotProduct} from '@luma.gl/graph/gpu-core';
 
@@ -96,7 +96,7 @@ const compiledGraph = graph.compile(device, {outputs: ['total']});
 
 Supply `scale` at execution. Multiply-add allocates `y` with the capacity and chunk partition of `x`. Dot product produces a scalar and can consume vectors with different chunk boundaries. Both definitions also accept typed compiler handles. For example, `gpuDotProduct.bind({left: inputVector, right: weightsVector, output: totalScalar})` can be nested in a bounded loop.
 
-| Package root definition          | Configuration type                                     |
+| `/gpu-graph` definition          | Configuration type                                     |
 | -------------------------------- | ------------------------------------------------------ |
 | `gpuExpression`                  | `GPUExpressionProps`                                   |
 | `gpuUpload`, `gpuCopy`           | `GPUUploadProps`, `GPUCopyProps`                       |
@@ -114,7 +114,7 @@ Supply `scale` at execution. Multiply-add allocates `y` with the capacity and ch
 | `gpuMultiplyAdd`, `gpuDotProduct`   | `GPUMultiplyAddProps`, `GPUDotProductProps`. Both accept named bindings or compiler handles. |
 | `gpuSparseMatVec`                   | `GPUSparseMatVecProps`                                                                       |
 | `gpuRender`                         | `GPURenderProps`                                                                             |
-| `composite`                         | An array of steps and optional `GPUGraphCompositeProps`. Also exported from the root.        |
+| `composite`                         | An array of steps and optional `GPUGraphCompositeProps`. Also available from `/gpu-graph`.   |
 
 Use `graph.add(definition, props)` for a top-level step in `GPUGraph`. Use `definition.bind(props)` to create a step for a conditional, a loop, a group, or a compatible `GPUSimpleGraph`. Existing constructors with equivalent definitions are deprecated; their returned instance types still describe bound work.
 
@@ -132,7 +132,7 @@ Pass operation descriptions directly to `graph.add([...])` to build a sequence. 
 ## Compose operations from two modules[​](#compose-operations-from-two-modules "Direct link to Compose operations from two modules")
 
 ```
-import {GPUGraph, gpuCompact} from '@luma.gl/graph';
+import {GPUGraph, gpuCompact} from '@luma.gl/graph/gpu-graph';
 
 import {gpuConnectedComponents} from '@luma.gl/graph/gpu-graph-algorithms';
 

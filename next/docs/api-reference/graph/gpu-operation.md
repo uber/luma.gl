@@ -11,7 +11,7 @@ Built-in [upload/copy](https://luma.gl/next/docs/api-reference/graph/gpu-transfe
 A `GPUGraphOperation` describes reusable scalar and vector ports and supplies a WebGPU lowering. The example uses the existing compaction primitive to implement stable selection. Each use can bind a different input, mask, output and count.
 
 ```
-import type {GPUGraphOperation} from '@luma.gl/graph';
+import type {GPUGraphOperation} from '@luma.gl/graph/gpu-graph';
 
 import {GPUCompaction} from '@luma.gl/graph/gpu-core';
 
@@ -63,7 +63,7 @@ The compiler derives the occurrence's read/write contract from the ports. It all
 ## Contract types[​](#contract-types "Direct link to Contract types")
 
 ```
-import {GPUGraph, type GPUGraphOperationInstance, type GPUGraphOperationContract, type GPUGraphOperationLowering} from '@luma.gl/graph';
+import {GPUGraph, type GPUGraphOperationInstance, type GPUGraphOperationContract, type GPUGraphOperationLowering} from '@luma.gl/graph/gpu-graph';
 
 
 

@@ -1318,21 +1318,19 @@ Describe GPU computations, bind data, and compose execution with rendering.
 - [cleanEvaluate / cleanEvaluateSync](https://luma.gl/next/docs/api-reference/graph/clean-evaluate.md): cleanEvaluate() evaluates one or more result evaluators while cleaning up intermediate GPUDataEvaluator dependencies that are no longer needed. GPUVectorEvaluator roots are also supported.
 - [Custom evaluator operations](https://luma.gl/next/docs/api-reference/graph/custom-operation.md): This page describes the evaluator API. For logical operations added to GPUGraph, see
 - [CPU and GPU data flow](https://luma.gl/next/docs/api-reference/graph/data-flow.md): Compose CPU and GPU processing, control result residency, and avoid redundant transfers.
-- [@luma.gl/graph/experimental](https://luma.gl/next/docs/api-reference/graph/entry-points/experimental.md): Explore experimental GPU operations before their APIs stabilize.
-- [@luma.gl/graph/experimental-models](https://luma.gl/next/docs/api-reference/graph/entry-points/experimental-models.md): Prepare rendering data with experimental GPU model operations.
-- [@luma.gl/graph/experimental-simulation](https://luma.gl/next/docs/api-reference/graph/entry-points/experimental-simulation.md): Experiment with GPU simulation building blocks.
+- [@luma.gl/graph/gpu-models](https://luma.gl/next/docs/api-reference/graph/entry-points/experimental-models.md): Prepare rendering data with experimental GPU model operations.
 - [@luma.gl/graph/gpu-data](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-data.md): Represent GPU buffers, typed views, constants, and vectors.
-- [@luma.gl/graph/gpu-dggs-benchmarks](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-dggs-benchmarks.md): Run and compare the workloads used to measure this GPU operation family.
+- [@luma.gl/graph/gpu-dggs/benchmarks](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-dggs-benchmarks.md): Run and compare the workloads used to measure this GPU operation family.
 - [@luma.gl/graph/gpu-effects](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-effects.md): Compose GPU effects with graph operations.
 - [@luma.gl/graph/gpu-graph](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-graph.md): Use this entry when writing a custom operation lowering or working
-- [@luma.gl/graph/gpu-graph-algorithms-benchmarks](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-graph-algorithms-benchmarks.md): Run and compare the workloads used to measure this GPU operation family.
-- [@luma.gl/graph/gpu-project-benchmarks](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-project-benchmarks.md): Run and compare the workloads used to measure this GPU operation family.
+- [@luma.gl/graph/gpu-graph-algorithms/benchmarks](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-graph-algorithms-benchmarks.md): Run and compare the workloads used to measure this GPU operation family.
+- [@luma.gl/graph/gpu-project/benchmarks](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-project-benchmarks.md): Run and compare the workloads used to measure this GPU operation family.
 - [@luma.gl/graph/gpu-project-crs](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-project-crs.md): Use coordinate reference system metadata in GPU projection.
 - [@luma.gl/graph/gpu-project-geoarrow](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-project-geoarrow.md): Project coordinate buffers from GeoArrow geometry.
 - [@luma.gl/graph/gpu-project-graph](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-project-graph.md): Add coordinate projection operations to GPU graphs.
-- [@luma.gl/graph/gpu-simple-graph-cpu](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-simple-graph-cpu.md): Use the CPU operations for a reusable simple graph.
-- [@luma.gl/graph/gpu-simple-graph-webgl](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-simple-graph-webgl.md): Use the WebGL operations for a reusable simple graph.
-- [@luma.gl/graph/gpu-simple-graph-webgpu](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-simple-graph-webgpu.md): Use the WebGPU operations for a reusable simple graph.
+- [@luma.gl/graph/gpu-simple-graph/cpu](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-simple-graph-cpu.md): Use the CPU operations for a reusable simple graph.
+- [@luma.gl/graph/gpu-simple-graph/webgl](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-simple-graph-webgl.md): Use the WebGL operations for a reusable simple graph.
+- [@luma.gl/graph/gpu-simple-graph/webgpu](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-simple-graph-webgpu.md): Use the WebGPU operations for a reusable simple graph.
 - [@luma.gl/graph/gpu-simulation](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-simulation.md): gpuStepVolumetricFire and gpuStepSpectralOcean contribute one simulation step to an
 - [@luma.gl/graph/gpu-sql](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-sql.md): Plan and execute SQL queries over GPU dataframes.
 - [Getting started with graphs](https://luma.gl/next/docs/api-reference/graph/getting-started.md): A graph describes a GPU computation before its input data is supplied. Declare the external
