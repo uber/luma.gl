@@ -574,11 +574,13 @@ export {
   addGPUCommandNodes,
   createGPUComputeCommandNode,
   createGPUCopyCommandNode,
-  createGPURenderCommandNode
+  createGPURenderCommandNode,
+  gpuCommandGraphContribution
 } from './gpu-command-node';
 export type {
   GPUGraphNode,
   GPUCommandNode,
+  GPUCommandGraphContributor,
   GPUCommandNodeProducer,
   GPUCommandNodeType,
   GPUComputeCommandNode,

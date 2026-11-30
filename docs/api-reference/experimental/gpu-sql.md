@@ -58,6 +58,41 @@ the query into a caller-owned `GPUCommandGraph`, then encode and submit the grap
 rendering and compute can use the compiled GPU resources directly. Call
 `makeArrowTableFromGPUAnalyticsTable()` only when the application explicitly needs CPU readback.
 
+### Use a SQL result in the same graph
+
+A projection query, including a `WHERE` filter or computed column, can contribute its results
+before an enclosing graph is compiled. Check `query.supportsGraphContribution` when accepting
+application-supplied SQL. Ordering, pagination, aggregation, joins, and compound queries use
+`query.compile()`.
+
+```ts
+const query = context.query(
+  'SELECT fare * 2 AS adjusted FROM trips WHERE fare >= :minimum',
+  {parameters: {minimum: 8}}
+);
+const graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
+const result = graph.add(query, {id: 'adjusted-fares'});
+
+try {
+  const adjusted = result.getColumn('adjusted');
+  // The application's consumer uses the same graph views as a DataFrame query.
+  addFareConsumer(graph, adjusted.values, result.selectionMask, adjusted.validity);
+  const compiled = graph.compile();
+  try {
+    compiled.encode(commandEncoder, {parameters: {minimum: 10}});
+    device.submit(commandEncoder.finish());
+  } finally {
+    compiled.destroy();
+  }
+} finally {
+  result.destroy();
+}
+```
+
+The column retains source row order and batch boundaries. Use the selection mask for filtered
+rows and the validity sidecar for nulls. The result lease keeps its GPU resources available until
+the enclosing graph is retired. See [DataFrame query contributions](/docs/api-reference/experimental/gpu-dataframe-operations#contribute-a-query-to-an-enclosing-graph).
+
 ## Supported grammar
 
 `SQRT`, `LN`, `LOG10`, `ASIN`, and `ACOS` accept Float32 inputs. Square root requires a nonnegative

@@ -236,8 +236,8 @@ test('DataFrame contributes projected values, validity and selection to one encl
     .withColumn('projected', parameter('projectedValue', 7), {format: 'float32'})
     .select(['projected']);
   const graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
-  const result = query.addToGraph(graph, {id: 'filter-and-project'});
-  const second = query.addToGraph(graph, {id: 'second-query'});
+  const result = graph.add(query, {id: 'filter-and-project'});
+  const second = graph.add(query, {id: 'second-query'});
   frame.destroy();
   const readback = device.createBuffer({byteLength: 32, usage: Buffer.COPY_DST | Buffer.MAP_READ});
   try {

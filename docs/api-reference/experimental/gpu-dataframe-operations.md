@@ -200,7 +200,7 @@ ordinary GPU Dataframe query execution never reads source rows or results back i
 
 ## Contribute a query to an enclosing graph
 
-Use `query.addToGraph()` when another GPU operation needs the query's results in the same
+Use `graph.add(query, {id})` when another GPU operation needs the query's results in the same
 command graph. Give each contribution a unique ID. The result exposes the selected columns and
 their validity sidecars, the selection mask, compacted row IDs, and one selected count per batch.
 Column views retain source row order and batch boundaries. Use the selection mask to distinguish
@@ -209,7 +209,7 @@ filtered rows from selected rows, and use the column validity mask to distinguis
 ```ts
 const graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
 const query = frame.filter(column('fare').isValid()).select(['fare']);
-const result = query.addToGraph(graph, {id: 'valid-fares'});
+const result = graph.add(query, {id: 'valid-fares'});
 try {
   const fare = result.getColumn('fare');
   addFareConsumer(graph, fare.values, result.selectionMask, fare.validity);

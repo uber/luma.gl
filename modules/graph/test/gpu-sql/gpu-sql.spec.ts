@@ -16,7 +16,8 @@ import {
   CompiledGPUDataFrameGlobalSort as CompiledGPUDataFrameGlobalSort,
   CompiledGPUDataFrameGroupedAggregation as CompiledGPUDataFrameGroupedAggregation,
   CompiledGPUDataFrameJoin as CompiledGPUDataFrameJoin,
-  GPUDataFrame
+  GPUDataFrame,
+  type GPUDataFrameQueryParameters
 } from '@luma.gl/graph/gpu-dataframe';
 import {GPUSQLContext} from '@luma.gl/graph/gpu-sql';
 import {GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-tables';
@@ -1905,3 +1906,70 @@ function createGPUSQLArrowTable(includeService = false, empty = false): arrow.Ta
   );
   return new arrow.Table(schema, batches);
 }
+
+it('GPUSQL contributes filtered projection results to an enclosing WebGPU graph', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+
+  const frame = new GPUDataFrame({
+    ...makeGPUAnalyticsTableFromArrowTable(
+      device,
+      arrow.tableFromArrays({fare: Float32Array.of(2, 5)})
+    ),
+    ownership: 'owned'
+  });
+  const query = new GPUSQLContext({trips: frame}).query(
+    'SELECT fare * 2 AS adjusted FROM trips WHERE fare >= :minimum',
+    {parameters: {minimum: 1}}
+  );
+  const graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
+  const result = graph.add(query, {id: 'adjusted'});
+  const readback = device.createBuffer({byteLength: 16, usage: Buffer.COPY_DST | Buffer.MAP_READ});
+  try {
+    const value = result.getColumn('adjusted').values.data[0];
+    const mask = result.selectionMask.data[0];
+    const destination = graph.importBuffer(
+      {id: 'readback', byteLength: readback.byteLength, usage: readback.usage},
+      readback
+    );
+    graph.addCopyPass({
+      id: 'consume-sql-result',
+      resources: [
+        {buffer: value, usage: 'copy-source'},
+        {buffer: mask, usage: 'copy-source'},
+        {buffer: destination, usage: 'copy-destination'}
+      ],
+      compile: () => ({
+        encode: ({commandEncoder, getBuffer}) => {
+          [mask, value].forEach((source, index) => {
+            commandEncoder.copyBufferToBuffer({
+              sourceBuffer: getBuffer(source),
+              sourceOffset: source.byteOffset,
+              destinationBuffer: getBuffer(destination),
+              destinationOffset: index * 8,
+              size: 8
+            });
+          });
+        }
+      })
+    });
+    const compiled = graph.compile();
+    const encoder = device.createCommandEncoder();
+    try {
+      compiled.encode(encoder, {parameters: {minimum: 4}});
+      device.submit(encoder.finish());
+      const bytes = await readback.readAsync();
+      expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset, 2))).toEqual([0, 1]);
+      expect(new Float32Array(bytes.buffer, bytes.byteOffset + 8, 2)[1]).toBe(10);
+    } finally {
+      encoder.destroy();
+      compiled.destroy();
+    }
+  } finally {
+    readback.destroy();
+    result.destroy();
+    frame.destroy();
+  }
+});

@@ -5,7 +5,7 @@
 
 import {parseSQLSelectCompound, parseSQLSelectStatement} from '@math.gl/sql/parser';
 import type {Expression} from '@math.gl/sql/expressions';
-import type {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {gpuCommandGraphContribution, type GPUCommandGraph} from '@luma.gl/graph/gpu-core';
 import type {GPUTypeMap} from '@luma.gl/graph/gpu-tables';
 
 import {lowerGPUSQLTextPredicate} from './gpu-sql-text';
@@ -49,6 +49,7 @@ import type {
 } from '../gpu-dataframe/gpu-join-query';
 import type {
   CompiledGPUDataFrameQuery,
+  GPUDataFrameQueryContribution,
   GPUDataFrameQueryParameters
 } from '../gpu-dataframe/gpu-query-compiler';
 
@@ -140,6 +141,10 @@ type GPUSQLBoundPlan = {plan: GPUSQLCompiledPlan; explanation: GPUSQLExplanation
 
 type GPUSQLCompiledPlan = Readonly<{
   compile: (graph: GPUCommandGraph<GPUDataFrameQueryParameters>) => CompiledGPUDataFrameQuery;
+  [gpuCommandGraphContribution]?: (
+    graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+    options: {id: string}
+  ) => GPUDataFrameQueryContribution<GPUTypeMap>;
 }>;
 
 type GPUSQLAggregationDefinitions = Record<
@@ -264,6 +269,24 @@ export class GPUSQLQuery {
   /** Returns a frozen plan description without allocating GPU resources. */
   explain(): GPUSQLExplanation {
     return this.plan.explanation;
+  }
+
+  /** Whether this plan can contribute its results before the enclosing graph is compiled. */
+  get supportsGraphContribution(): boolean {
+    return Boolean(this.plan.plan[gpuCommandGraphContribution]);
+  }
+
+  /** Adds a projection query under a unique ID and returns its borrowed graph views and lease. */
+  [gpuCommandGraphContribution](
+    graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+    options: {id: string}
+  ): GPUDataFrameQueryContribution<GPUTypeMap> {
+    const {plan, explanation} = this.plan;
+    const contribute = plan[gpuCommandGraphContribution];
+    if (!contribute) {
+      throw new Error(`GPU SQL ${explanation.execution} requires query.compile()`);
+    }
+    return contribute.call(plan, graph, options);
   }
 
   /** Compiles existing dataframe operations into the caller-owned GPU command graph. */

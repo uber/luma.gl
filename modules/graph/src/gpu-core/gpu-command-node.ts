@@ -23,6 +23,14 @@ export interface GPUCommandNodeProducer<Parameters = void> {
   getCommandNodes(graph: GPUCommandGraph<Parameters>): readonly GPUCommandNode<Parameters>[];
 }
 
+/** Symbol implemented by a library to contribute configured work through command graph add(). */
+export const gpuCommandGraphContribution = Symbol.for('@luma.gl/graph/command-graph-contribution');
+
+/** Adds configured work to an enclosing command graph and returns its contribution. */
+export interface GPUCommandGraphContributor<Parameters, Options, Result> {
+  [gpuCommandGraphContribution](graph: GPUCommandGraph<Parameters>, options: Options): Result;
+}
+
 /** An execution input that the command graph expands depth-first until it reaches concrete commands. */
 export type GPUGraphNode<Parameters = void> =
   | GPUCommandNode<Parameters>
