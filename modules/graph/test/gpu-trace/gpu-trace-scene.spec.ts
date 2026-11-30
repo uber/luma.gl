@@ -7,6 +7,7 @@ import {Buffer, type Device} from '@luma.gl/core';
 import {
   DrawCommandBuffer,
   GPUCommandGraph,
+  GraphVectorView,
   GPUGraph,
   gpuExpression,
   gpuGroupAggregate,
@@ -1206,8 +1207,7 @@ it('GPUTraceAnomalyScoring matches an explicit peer-policy CPU oracle', async ()
   const scores = makeFloatOutput(device, graph, 'anomaly-scores', 6);
   const anomalyMask = makeOutput(device, graph, 'anomaly-mask', 6);
   const summary = makeOutput(device, graph, 'anomaly-summary', 4);
-  graph.add(gpuTraceAnomalyScoring, {
-    id: 'trace-anomaly',
+  const policy = {
     groupIndices: groups.view,
     durations: durations.view,
     errorMask: errors.view,
@@ -1217,11 +1217,59 @@ it('GPUTraceAnomalyScoring matches an explicit peer-policy CPU oracle', async ()
     durationWeight: 1,
     errorWeight: 2,
     threshold: 3,
-    maximumRowsPerPass: 2,
+    maximumRowsPerPass: 2
+  };
+  graph.add(gpuTraceAnomalyScoring, {
+    id: 'trace-anomaly',
+    ...policy,
     output: {scores: scores.view, anomalyMask: anomalyMask.view, summary: summary.view}
   });
   const scoring = graph.getContribution<GPUTraceAnomalyScoringResult>('trace-anomaly');
   expect(scoring.stats, '').toEqual({spanCount: 6, groupCount: 2, chunkCount: 1});
+  const starts = makeFloatOutput(device, graph, 'starts', 6, [0, 32, 64, 96, 256, 512]);
+  const domain = makeFloatOutput(device, graph, 'domain', 2, [100, 110]);
+  const selectedScores = makeFloatOutput(device, graph, 'selected-scores', 6);
+  const selectedMask = makeOutput(device, graph, 'selected-mask', 6);
+  const selectedSummary = makeOutput(device, graph, 'selected-summary', 4);
+  function chunk<Format extends 'float32' | 'uint32'>(id: string, view: GraphDataView<Format>) {
+    return new GraphVectorView({
+      id,
+      name: id,
+      format: view.format,
+      length: view.length,
+      valueLength: view.length,
+      stride: 1,
+      byteStride: 4,
+      rowByteLength: 4,
+      data: [
+        graph.createDataView(view.buffer, {format: view.format, length: 2}),
+        graph.createDataView(view.buffer, {format: view.format, length: 0, byteOffset: 8}),
+        graph.createDataView(view.buffer, {format: view.format, length: 4, byteOffset: 8})
+      ]
+    });
+  }
+  const durationChunks = chunk('durations', durations.view);
+  graph.add(gpuTraceTimeWindow, {
+    id: 'selection',
+    startTimes: chunk('start-times', starts.view),
+    durations: durationChunks,
+    domain: domain.view
+  });
+  const {output: selection} =
+    graph.getContribution<GPUTraceTimeWindowResult<'vector'>>('selection');
+  graph.add(gpuTraceAnomalyScoring, {
+    id: 'selected-trace-anomaly',
+    ...policy,
+    groupIndices: chunk('groups', groups.view),
+    errorMask: chunk('errors', errors.view),
+    durations: durationChunks,
+    selection,
+    output: {
+      scores: selectedScores.view,
+      anomalyMask: selectedMask.view,
+      summary: selectedSummary.view
+    }
+  });
   const compiled = graph.compile();
   const execution = compiled.createExecution({maximumInvocationCount: 2});
   let executionStepCount = 0;
@@ -1253,6 +1301,15 @@ it('GPUTraceAnomalyScoring matches an explicit peer-policy CPU oracle', async ()
   ).toBe(true);
   expect(summaryWords.slice(2), 'maximum index is stable and inputs validate').toEqual([2, 0]);
 
+  expect(
+    await readUint32(selectedMask.buffer),
+    'excludes higher scores outside the window'
+  ).toEqual([0, 0, 0, 0, 0, 0]);
+  expect((await readUint32(selectedSummary.buffer)).slice(2)).toEqual([3, 0]);
+  expect(
+    Array.from(await readFloat32(selectedScores.buffer)).map(score => Math.round(score * 10))
+  ).toEqual([0, 0, 0, 4, 0, 0]);
+
   groups.buffer.write(Uint32Array.from([0, 0, 7, 1, 1, 1]));
   let encoder = device.createCommandEncoder();
   compiled.encode(encoder, {parameters: undefined});
@@ -1260,6 +1317,29 @@ it('GPUTraceAnomalyScoring matches an explicit peer-policy CPU oracle', async ()
   summaryWords = await readUint32(summary.buffer);
   expect(summaryWords[3] & 1, 'out-of-range peer groups are reported').toBe(1);
   expect((await readUint32(anomalyMask.buffer))[2], 'invalid rows cannot become anomalies').toBe(0);
+
+  expect(
+    (await readUint32(selectedSummary.buffer)).slice(2),
+    'excluded invalid rows are ignored'
+  ).toEqual([3, 0]);
+
+  errorRates.buffer.write(Float32Array.of(0.1, 0));
+  encoder = device.createCommandEncoder();
+  compiled.encode(encoder, {parameters: undefined});
+  device.submit(encoder.finish());
+  expect(
+    await readUint32(selectedSummary.buffer),
+    'only the selected row can win a zero-score tie'
+  ).toEqual([0, 0, 3, 0]);
+
+  domain.buffer.write(Float32Array.of(1024, 1025));
+  encoder = device.createCommandEncoder();
+  compiled.encode(encoder, {parameters: undefined});
+  device.submit(encoder.finish());
+  expect(
+    await readUint32(selectedSummary.buffer),
+    'an empty selection has no maximum span'
+  ).toEqual([0, 0, 0xffffffff, 0]);
 
   compiled.destroy();
   for (const resource of [
@@ -1271,7 +1351,12 @@ it('GPUTraceAnomalyScoring matches an explicit peer-policy CPU oracle', async ()
     errorRates,
     scores,
     anomalyMask,
-    summary
+    summary,
+    starts,
+    domain,
+    selectedScores,
+    selectedMask,
+    selectedSummary
   ]) {
     resource.buffer.destroy();
   }

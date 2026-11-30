@@ -10,6 +10,7 @@ import {
   type GPUCommandGraphContribution,
   type GPUCommandGraphContributor
 } from '../gpu-core/gpu-command-node';
+import {validateChunkViews} from '../gpu-core/gpu-chunk-utils';
 import {gpuCommand, type GPUCommandOperationContext} from '../gpu-core/gpu-command-operation';
 import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
 import {Kernel} from '../execution/compute/kernel';
@@ -371,19 +372,23 @@ export type GPUTraceTimeWindowProps = {
   output: string;
 };
 
-/** Packed or strided interval views and an optional packed destination. */
-export type GPUTraceTimeWindowContributionProps = {
+type TraceTimeWindowViews<View extends 'data' | 'vector'> = {
   id: string;
-  startTimes: GraphDataView<'float32'>;
-  durations: GraphDataView<'float32'>;
-  selection?: GraphDataView<'uint32'>;
   domain: GPUTraceTimeBucketDomain;
-  output?: GraphDataView<'uint32'>;
+  startTimes: View extends 'data' ? GraphDataView<'float32'> : GraphVectorView<'float32'>;
+  durations: View extends 'data' ? GraphDataView<'float32'> : GraphVectorView<'float32'>;
+  selection?: View extends 'data' ? GraphDataView<'uint32'> : GraphVectorView<'uint32'>;
+  output?: View extends 'data' ? GraphDataView<'uint32'> : GraphVectorView<'uint32'>;
 };
 
+/** Packed or strided interval views, with an optional destination of the same topology. */
+export type GPUTraceTimeWindowContributionProps =
+  | TraceTimeWindowViews<'data'>
+  | TraceTimeWindowViews<'vector'>;
+
 /** Canonical row flags shared by viewport and analytics consumers. */
-export type GPUTraceTimeWindowResult = {
-  readonly output: GraphDataView<'uint32'>;
+export type GPUTraceTimeWindowResult<View extends 'data' | 'vector' = 'data'> = {
+  readonly output: View extends 'data' ? GraphDataView<'uint32'> : GraphVectorView<'uint32'>;
 };
 
 /** Select spans with positive overlap against the same domain used by trace time buckets. */
@@ -440,14 +445,63 @@ export const gpuTraceTimeWindow = {
   },
   [gpuCommandGraphContribution]<Parameters>(
     graph: GPUCommandGraph<Parameters>,
-    props: GPUTraceTimeWindowContributionProps
-  ): GPUCommandGraphContribution<GPUTraceTimeWindowResult> {
-    validateTimeDomain(props.domain, props.id);
-    const output =
-      props.output ??
-      createTransientView(graph, props.id + '-mask', 'uint32', props.startTimes.length);
-    graph.add(getTraceWindowNodes(graph, {...props, output}));
-    return {result: {output}, destroy() {}};
+    {id, startTimes, durations, domain, selection, output}: GPUTraceTimeWindowContributionProps
+  ): GPUCommandGraphContribution<GPUTraceTimeWindowResult<'data' | 'vector'>> {
+    validateTimeDomain(domain, id);
+    if (startTimes instanceof GraphVectorView) {
+      assert(durations instanceof GraphVectorView);
+      assert(!selection || selection instanceof GraphVectorView);
+      assert(!output || output instanceof GraphVectorView);
+      validateMatchingVectorTopology(startTimes, durations, id);
+      if (selection) validateMatchingVectorTopology(startTimes, selection, id);
+      if (output) validateMatchingVectorTopology(startTimes, output, id);
+      const mask =
+        output ??
+        new GraphVectorView({
+          id: id + '-mask',
+          name: id + '-mask',
+          format: 'uint32',
+          length: startTimes.length,
+          valueLength: startTimes.length,
+          stride: 1,
+          byteStride: UINT32_BYTE_LENGTH,
+          rowByteLength: UINT32_BYTE_LENGTH,
+          data: startTimes.data.map((chunk, chunkIndex) =>
+            createTransientView(graph, id + '-mask-' + chunkIndex, 'uint32', chunk.length)
+          )
+        });
+      validateChunkViews(
+        graph,
+        [
+          startTimes,
+          durations,
+          ...(selection ? [selection] : []),
+          ...(domain instanceof GraphDataView ? [domain] : [])
+        ],
+        [mask]
+      );
+      graph.add(
+        startTimes.data.flatMap((chunk, chunkIndex) =>
+          getTraceWindowNodes(graph, {
+            id: id + '-' + chunkIndex,
+            startTimes: chunk,
+            durations: durations.data[chunkIndex],
+            selection: selection?.data[chunkIndex],
+            output: mask.data[chunkIndex],
+            domain
+          })
+        )
+      );
+      return {result: {output: mask}, destroy() {}};
+    }
+    assert(durations instanceof GraphDataView);
+    assert(!selection || selection instanceof GraphDataView);
+    assert(!output || output instanceof GraphDataView);
+    const mask = output ?? createTransientView(graph, id + '-mask', 'uint32', startTimes.length);
+    graph.add(
+      getTraceWindowNodes(graph, {id, startTimes, durations, domain, selection, output: mask})
+    );
+    return {result: {output: mask}, destroy() {}};
   }
 } as const satisfies GPUGraphOperation &
   GPUCommandGraphContributor<void, GPUTraceTimeWindowContributionProps>;
@@ -461,7 +515,7 @@ function getTraceWindowNodes<Parameters>(
     domain,
     selection,
     output
-  }: GPUTraceTimeWindowContributionProps & {output: GraphDataView<'uint32'>}
+  }: TraceTimeWindowViews<'data'> & {output: GraphDataView<'uint32'>}
 ) {
   const domainView = domain instanceof GraphDataView ? domain : undefined;
   validateScalarColumn(startTimes, 'float32', id + ' startTimes');

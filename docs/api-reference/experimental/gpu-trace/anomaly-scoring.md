@@ -28,6 +28,7 @@ graph.add(gpuTraceAnomalyScoring, {
   groupIndices,
   durations,
   errorMask,
+  selection, // optional source-aligned flags from gpuTraceTimeWindow or another producer
   baselineDurationMeans,
   baselineDurationStandardDeviations,
   baselineErrorRates,
@@ -58,8 +59,19 @@ Set `durationMode: 'two-sided'` to use the absolute duration z-score. Invalid gr
 durations, or baselines produce a zero score, stay out of the mask, and set a validation flag.
 
 Trace Viewer snapshots the completed scope's resident group summaries to prepare its synthetic
-peer cohort. Comparison and anomaly scoring share those baseline views. The selected scope
-defines the cohort, while scoring uses canonical span IDs so the overlay stays aligned.
+peer cohort. Comparison and anomaly scoring share those baseline views. When the user chooses
+a measured interval, scoring also reuses the completed analytics selection for that interval.
+Other scopes use the current aggregates as the baseline and score the full trace.
+
+Supply `selection` to score a subset without compacting the input. It accepts a zero/nonzero
+`uint32` column with the canonical row and chunk order. Unselected rows return zero scores and
+mask values and do not contribute to the summary, including validation flags. The maximum still
+reports a canonical span ID. An empty selection returns `0xffffffff` for that ID.
+
+When the source uses multiple chunks, pass matching interval vectors to `gpuTraceTimeWindow`
+and retrieve `getContribution<GPUTraceTimeWindowResult<'vector'>>(id).output`. The result
+retains the input chunk lengths, including empty chunks, and can feed scoring and time buckets
+in the same command graph.
 
 ## Inputs and outputs
 
@@ -94,7 +106,8 @@ capacity is fixed by the canonical span count compiled into the graph.
 
 ## Performance
 
-Work is linear in the selected span count plus a bounded summary reduction. Use
+Work is linear in the canonical span count. The selection preserves source positions and is applied
+during summary reduction. Use
 `maximumRowsPerPass` and resumable execution for large global analyses.
 
 ## Limitations

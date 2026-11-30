@@ -5636,6 +5636,14 @@ export default class GPUTraceViewerAnimationLoopTemplate extends AnimationLoopTe
       return;
     }
 
+    // Measured analytics already publish an exact canonical mask. Reuse it while the same
+    // aggregation generation remains current, since the next generation overwrites these buffers.
+    const useMeasuredSelection = this.analysisScope === 'interval';
+    const aggregationGeneration = this.aggregationGeneration;
+    const isCurrent = () =>
+      resources === this.resources &&
+      generation === this.anomalyAnalysisGeneration &&
+      (!useMeasuredSelection || aggregationGeneration === this.aggregationGeneration);
     const errorStatusIndex = STATUS_NAMES.indexOf('error');
     const outputBuffers = {
       anomalyMask: this.createStorageBuffer(
@@ -5750,7 +5758,23 @@ export default class GPUTraceViewerAnimationLoopTemplate extends AnimationLoopTe
           summary: outputView('comparisonSummary', 4)
         }
       });
+      const selection = useMeasuredSelection
+        ? makeTraceGraphVector(
+            'measured-anomaly-selection',
+            resources.spanChunks.map(chunk =>
+              graph.createDataView(
+                importTraceBuffer(
+                  graph,
+                  `anomaly-selection-${chunk.chunkIndex}`,
+                  chunk.aggregationSelection
+                ),
+                {format: 'uint32', length: chunk.spanCount}
+              )
+            )
+          )
+        : undefined;
       graph.add(gpuTraceAnomalyScoring, {
+        selection,
         id: 'gpu-trace-anomaly-scoring',
         groupIndices: makeTraceColumnVector(
           graph,
@@ -5792,14 +5816,13 @@ export default class GPUTraceViewerAnimationLoopTemplate extends AnimationLoopTe
         }
       });
       compiled = graph.compile();
-      if (resources !== this.resources || generation !== this.anomalyAnalysisGeneration) return;
+      if (!isCurrent()) return;
       const completed = await executeGPUCommandGraphInFrames({
         device: this.device,
         compiled,
         budget: TRACE_ANALYSIS_EXECUTION_BUDGET,
         budgetController: this.anomalyExecutionBudgetController,
-        isCurrent: () =>
-          resources === this.resources && generation === this.anomalyAnalysisGeneration,
+        isCurrent,
         onPlan: plan =>
           this.setAnomalyAnalysisStatus(
             `Planned ${formatCount(plan.stepCount)} bounded submissions${plan.oversizedStepCount > 0 ? ` · ${formatCount(plan.oversizedStepCount)} indivisible steps exceed a budget` : ''}.`
@@ -5809,13 +5832,20 @@ export default class GPUTraceViewerAnimationLoopTemplate extends AnimationLoopTe
             `Scoring peer deviations · step ${formatCount(stepIndex)}/${formatCount(stepCount)} · ${Math.round(progress * 100)}%`
           )
       });
-      if (!completed) return;
+      if (!completed) {
+        if (resources === this.resources && generation === this.anomalyAnalysisGeneration) {
+          this.setAnomalyAnalysisStatus(
+            'Scoped GPU analytics changed while scoring. Run scoring again.'
+          );
+        }
+        return;
+      }
       const [bytes, comparisonBytes, comparisonMaskBytes] = await Promise.all([
         outputBuffers.summary.readAsync(),
         outputBuffers.comparisonSummary.readAsync(),
         outputBuffers.comparisonMask.readAsync()
       ]);
-      if (resources !== this.resources || generation !== this.anomalyAnalysisGeneration) return;
+      if (!isCurrent()) return;
       const summaryWords = new Uint32Array(bytes.buffer, bytes.byteOffset, 4);
       const comparisonWords = new Uint32Array(
         comparisonBytes.buffer,
@@ -5849,8 +5879,13 @@ export default class GPUTraceViewerAnimationLoopTemplate extends AnimationLoopTe
         0
       );
       this.lastRenderSignature = '';
+      const maximumStatus =
+        summaryWords[2] === TRACE_INVALID_SPAN_INDEX
+          ? 'no eligible span'
+          : `maximum ${maximumScore.toFixed(2)} at span #${formatCount(summaryWords[2])}`;
+      const spanScope = useMeasuredSelection ? 'measured spans' : 'canonical spans';
       this.setAnomalyAnalysisStatus(
-        `${formatCount(comparisonWords[0])}/${TRACE_GROUPS.length} operation groups regressed and are highlighted · strongest ${maximumGroupName} (${maximumGroupScore.toFixed(2)}) · ${formatCount(summaryWords[0])} spans scored ≥ 3 · maximum ${maximumScore.toFixed(2)} at span #${formatCount(summaryWords[2])} · ${formatAnomalyValidation(summaryWords[3])}. The chunked per-span mask stays on the GPU; only compact summaries crossed to JavaScript.`
+        `${formatCount(comparisonWords[0])}/${TRACE_GROUPS.length} operation groups regressed and are highlighted · strongest ${maximumGroupName} (${maximumGroupScore.toFixed(2)}) · ${formatCount(summaryWords[0])} ${spanScope} scored ≥ 3 · ${maximumStatus} · ${formatAnomalyValidation(summaryWords[3])}. The chunked per-span mask stays on the GPU; only compact summaries crossed to JavaScript.`
       );
     } catch (error) {
       if (generation === this.anomalyAnalysisGeneration) {
