@@ -78,7 +78,7 @@ Note that even though a GPU supports creating and sampling textures of a certain
 | `stencil8`                            | N/A       | N/A        | N/A        | Platform dependent: Might use `depth24stencil8` with hidden depth.                                                                                                 |
 | `depth16unorm`                        | N/A       | N/A        | N/A        | —                                                                                                                                                                  |
 | `depth24plus`                         | N/A       | N/A        | N/A        | Platform dependent: Maps to "`depth24unorm`" or `depth32float`.                                                                                                    |
-| `depth24plus-stencil81`               | N/A       | N/A        | N/A        | Platform dependent: Maps to "`depth24unorm`" or `depth32float`.                                                                                                    |
+| `depth24plus-stencil8`                | N/A       | N/A        | N/A        | Platform dependent: Maps to "`depth24unorm`" or `depth32float`.                                                                                                    |
 | `depth32float`                        | N/A       | N/A        | N/A        | Higher precision than `depth24unorm` in representable range (0.0 to 1.0)                                                                                           |
 | `depth32float-stencil8`               | N/A       | N/A        | N/A        | Platform dependent: Check via `depth32float-stencil8` feature.                                                                                                     |
 | **`texture-compression-bc(5)`**       | —         | —          | —          | *[S3 Texture Compression](https://en.wikipedia.org/wiki/S3_Texture_Compression), aka BC (Block Compression) using FourCC DXTn file identifiers. 4-6x compression.* |
@@ -215,6 +215,12 @@ The live capability sampler loads representative Basis/KTX2, BC/DXT, ASTC, and E
 Hover a preview for upload, format, and memory details.
 
 Initializing device...
+
+0
+
+<!-- -->
+
+s
 
 Scroll page · Ctrl/⌘ + scroll to interact
 

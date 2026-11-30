@@ -2,17 +2,10 @@
 <html lang="en">
   <head>
   <!-- luma-example-support -->
-  <meta name="luma-example-id" content="experimental/scene-playground" />
+  <meta name="luma-example-id" content="anari/scenes" />
   <meta name="luma-example-backends" content="webgpu,webgl2" />
   <meta name="luma-example-mobile" content="reduced" />
   <meta name="luma-example-mobile-profile" content="effects" />
-  <script data-luma-example-support-promise>
-    window.lumaExampleSupportPromise = new Promise(resolve => {
-      window.addEventListener('luma-example-support-ready', event => resolve(event.detail), {
-        once: true
-      });
-    });
-  </script>
   <!-- /luma-example-support -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -257,6 +250,12 @@
         text-align: right;
       }
 
+      #preview-fps {
+        min-width: 3ch;
+        color: #fff;
+        font-weight: 700;
+      }
+
       .meta-value {
         margin-top: 8px;
         color: rgba(238, 242, 255, 0.87);
@@ -344,9 +343,19 @@
         }
       }
     </style>
-    <script type="module" crossorigin src="./assets/showcase-aA7_dbQ_.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/example-support-BU3ToPZC.js">
-    <link rel="modulepreload" crossorigin href="./assets/preload-helper-Chd9yIcd.js">
+    <script type="module" crossorigin src="./assets/showcase-Dz73a92u.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/log-BpCqB9wS.js">
+    <link rel="modulepreload" crossorigin href="./assets/buffer-layout-utils-Db1eZwfH.js">
+    <link rel="modulepreload" crossorigin href="./assets/debug-hooks-CR467mn2.js">
+    <link rel="modulepreload" crossorigin href="./assets/wgsl-interface-scan-CXKSrPUc.js">
+    <link rel="modulepreload" crossorigin href="./assets/preload-helper-HclGiUj8.js">
+    <link rel="modulepreload" crossorigin href="./assets/gltf-format-Df8942Qd.js">
+    <link rel="modulepreload" crossorigin href="./assets/gltf-loader-types-BVukBGtU.js">
+    <link rel="modulepreload" crossorigin href="./assets/assert-Bkwbxwta.js">
+    <link rel="modulepreload" crossorigin href="./assets/globals-Cmx-RtSw.js">
+    <link rel="modulepreload" crossorigin href="./assets/log-DBbW_sXn.js">
+    <link rel="modulepreload" crossorigin href="./assets/globals-BDGxkS28.js">
+    <link rel="modulepreload" crossorigin href="./assets/usd-samples-C04v53JY.js">
   </head>
   <body>
     <div class="veil" aria-hidden="true"></div>
@@ -390,6 +399,10 @@
       <a class="playground-link" href="./playground.html">JSON LAB ↗</a>
     </aside>
     <aside class="telemetry">
+      <div title="Rendered preview frames per second, including pauses between ray batches">
+        <div class="meta-label">FPS</div>
+        <div id="preview-fps" class="meta-value">—</div>
+      </div>
       <div>
         <div class="meta-label">Instances</div>
         <div id="instance-count" class="meta-value">—</div>

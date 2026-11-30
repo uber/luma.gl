@@ -1,6 +1,6 @@
 {
   "name": "luma.gl-examples-texture-tester",
-  "version": "9.4.2",
+  "version": "10.0.0",
   "private": true,
   "scripts": {
     "start": "vite",
@@ -8,14 +8,11 @@
     "serve": "vite preview"
   },
   "dependencies": {
-    "@loaders.gl/core": "~4.5.2",
-    "@loaders.gl/images": "~4.5.2",
-    "@loaders.gl/textures": "~4.5.2",
-    "@luma.gl/core": "9.4.2",
-    "@luma.gl/engine": "9.4.2",
-    "@luma.gl/shadertools": "9.4.2",
-    "@luma.gl/webgl": "9.4.2",
-    "@luma.gl/webgpu": "9.4.2",
+    "@loaders.gl/core": "^5.0.3",
+    "@loaders.gl/images": "^5.0.3",
+    "@luma.gl/core": "10.0.0",
+    "@luma.gl/engine": "10.0.0",
+    "@luma.gl/shaders": "10.0.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0"
   },

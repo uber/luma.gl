@@ -1,6 +1,6 @@
 # BackgroundTextureModel
 
-[ClipSpace](https://luma.gl/docs/api-reference/engine/clip-space.md)[Background texture](https://luma.gl/docs/api-reference/engine/background-texture-model.md)[Pass renderer](https://luma.gl/docs/api-reference/engine/passes/shader-pass-renderer.md)
+[ClipSpace](https://luma.gl/docs/api-reference/engine/clip-space.md)[Background texture](https://luma.gl/docs/api-reference/engine/background-texture-model.md)[Effect renderer](https://luma.gl/docs/api-reference/engine/passes/effect-renderer.md)
 
 `BackgroundTextureModel` is a specialized [`ClipSpace`](https://luma.gl/docs/api-reference/engine/clip-space.md) that renders one texture across the screen while preserving aspect ratio.
 
@@ -9,7 +9,9 @@ It is useful for fullscreen background imagery, texture previews, and screen-spa
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {BackgroundTextureModel, DynamicTexture} from '@luma.gl/engine';
+import {BackgroundTextureModel} from '@luma.gl/engine';
+
+import {DynamicTexture} from '@luma.gl/core/dynamic';
 
 
 

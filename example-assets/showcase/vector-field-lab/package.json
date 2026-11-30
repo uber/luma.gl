@@ -1,6 +1,6 @@
 {
   "name": "luma.gl-examples-showcase-vector-field-lab",
-  "version": "9.4.2",
+  "version": "10.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,14 +9,11 @@
     "serve": "vite preview"
   },
   "dependencies": {
-    "@luma.gl/core": "9.4.2",
-    "@luma.gl/effects": "9.4.2",
-    "@luma.gl/engine": "9.4.2",
-    "@luma.gl/experimental": "9.4.2",
-    "@luma.gl/gpgpu": "9.4.2",
-    "@luma.gl/scene": "9.4.2",
-    "@luma.gl/shadertools": "9.4.2",
-    "@luma.gl/webgpu": "9.4.2"
+    "@luma.gl/anari": "10.0.0",
+    "@luma.gl/core": "10.0.0",
+    "@luma.gl/engine": "10.0.0",
+    "@luma.gl/graph": "10.0.0",
+    "@luma.gl/shaders": "10.0.0"
   },
   "devDependencies": {
     "typescript": "^6.0.3",

@@ -1,19 +1,21 @@
 # Native glTF Extensions
 
-[Overview](https://luma.gl/docs/api-reference/gltf.md)[Materials](https://luma.gl/docs/api-reference/gltf/gltf-materials.md)[Native Extensions](https://luma.gl/docs/api-reference/gltf/gltf-native-extensions.md)[Animation](https://luma.gl/docs/api-reference/gltf/gltf-animation.md)[Animated Crowd](https://luma.gl/docs/api-reference/gltf/gltf-animated-crowd.md)[Interchange](https://luma.gl/docs/api-reference/gltf/gltf-interchange.md)[Extensions](https://luma.gl/docs/api-reference/gltf/gltf-extensions.md)
+[Overview](https://luma.gl/docs/api-reference/gltf.md)[Material Conversion](https://luma.gl/docs/api-reference/gltf/gltf-materials.md)[Native Extensions](https://luma.gl/docs/api-reference/gltf/gltf-native-extensions.md)[Animation](https://luma.gl/docs/api-reference/gltf/gltf-animation.md)[Animated Crowd](https://luma.gl/docs/api-reference/gltf/gltf-animated-crowd.md)[Interchange](https://luma.gl/docs/api-reference/gltf/gltf-interchange.md)[Extensions](https://luma.gl/docs/api-reference/gltf/gltf-extensions.md)
 
-glTF extensions should describe what an asset actually does, not merely which JSON properties survived loading. `@luma.gl/gltf` connects authored material variants, GPU instance transforms, recursive node visibility, typed animation pointers, and required-extension capabilities to the existing luma.gl scenegraph and animation runtime.
+glTF extensions should describe what an asset actually does, not merely which JSON properties survived loading. `@luma.gl/engine/gltf` connects authored material variants, GPU instance transforms, recursive node visibility, typed animation pointers, and required-extension capabilities to the existing luma.gl scenegraph and animation runtime.
 
-The implementation remains format-owned: `@loaders.gl/gltf` reads and postprocesses the asset, `@luma.gl/gltf` resolves glTF extension semantics, and `@luma.gl/engine` owns generic scenegraph, model, and animation behavior. There is no parallel loader, material system, or renderer.
+Source interpretation remains format-owned: `@loaders.gl/scene/gltf` reads and postprocesses the asset, `@luma.gl/engine/gltf` resolves glTF extension semantics, and `@luma.gl/engine` owns generic scenegraph, model, animation, and scene-controller behavior. The optional glTF parsers produce construction props for engine billboard, area-light, and audio controllers; skin and material-variant controllers are returned automatically. There is no parallel loader, material system, or renderer.
 
 ## Load a standards-native scene[​](#load-a-standards-native-scene "Direct link to Load a standards-native scene")
 
 ```
 import {load} from '@loaders.gl/core';
 
-import {GLTFLoader, postProcessGLTF} from '@loaders.gl/gltf';
+import {GLTFLoader} from '@loaders.gl/scene/gltf';
 
-import {createScenegraphsFromGLTF} from '@luma.gl/gltf';
+import {postProcessGLTF} from '@luma.gl/engine/gltf';
+
+import {createScenegraphsFromGLTF} from '@luma.gl/engine/gltf';
 
 
 
@@ -40,7 +42,7 @@ console.log(scenegraphs.extensionSupport);
 console.log(scenegraphs.animations.map(animation => animation.name));
 ```
 
-`postProcessGLTF()` is explicit: loaders.gl v4 does not support the historical `{gltf: {postProcess: true}}` loader option. Use `useByteColors: false` when consuming punctual light colors as glTF-authored linear RGB values. Strict extension handling is described below.
+`postProcessGLTF()` is an explicit luma.gl operation. The decoder does not support the historical `{gltf: {postProcess: true}}` loader option. Use `useByteColors: false` when consuming punctual light colors as glTF-authored linear RGB values. Strict extension handling is described below.
 
 | Extension                  | Runtime behavior                                                        | Scenegraph access                                          |
 | -------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------- |
@@ -189,7 +191,7 @@ for (const variant of scenegraphs.variants.variants) {
 Inspect resolved instance transforms and exact authored accessor metadata:
 
 ```
-import {getGLTFNodeInstancing} from '@luma.gl/gltf';
+import {getGLTFNodeInstancing} from '@luma.gl/engine/gltf';
 
 
 
@@ -348,7 +350,7 @@ console.log(scenegraphs.gltfNodeIndexToNodeMap.get(3)?.display);
 console.log(scenegraphs.lights === originalLights); // true
 ```
 
-Changing `node.display` directly affects generic scenegraph traversal, but does not automatically refresh a previously parsed punctual-light array. The glTF animation controller handles that refresh for source-authored visibility channels.
+The importer resolves punctual lights to scenegraph node paths. The controller reads the live transforms and visibility on those paths. After changing a node programmatically, call `scenegraphs.punctualLights.update()` to refresh the same light array. A programmatically constructed scene can use `PunctualLightController` with its own node paths and light definitions.
 
 ## Typed animation pointers[​](#typed-animation-pointers "Direct link to Typed animation pointers")
 
@@ -382,7 +384,7 @@ import {
 
   type GLTFLightAnimationChannel
 
-} from '@luma.gl/gltf';
+} from '@luma.gl/engine/gltf';
 
 
 
@@ -438,7 +440,7 @@ import {
 
   getUnsupportedRequiredGLTFExtensions
 
-} from '@luma.gl/gltf';
+} from '@luma.gl/engine/gltf';
 
 
 
@@ -509,7 +511,7 @@ function renderFrame(timestampMilliseconds: number): void {
 
   for (const binding of scenegraphs.skins.bindings) {
 
-    console.log(binding.nodeIndex, binding.joints.length, binding.jointMatrices);
+    console.log(binding.node.id, binding.joints.length, binding.jointMatrices);
 
   }
 
@@ -520,7 +522,7 @@ function renderFrame(timestampMilliseconds: number): void {
 }
 ```
 
-`setTime()` accepts absolute milliseconds; `selectClip()` crossfade duration and `animator.update(deltaSeconds)` use seconds. Imported skin palettes are updated automatically once after all channels evaluate, using existing mesh-local joint matrices and the canonical shared skin shader. `scenegraphs.skins.getBinding(nodeIndex)` exposes a specific reusable skin binding.
+`setTime()` accepts absolute milliseconds; `selectClip()` crossfade duration and `animator.update(deltaSeconds)` use seconds. Imported skin palettes are updated automatically once after all channels evaluate, using existing mesh-local joint matrices and the canonical shared skin shader. `scenegraphs.skins.getBinding(scenegraphs.gltfNodeIndexToNodeMap.get(nodeIndex))` exposes a specific reusable skin binding.
 
 ## Official fixture coverage[​](#official-fixture-coverage "Direct link to Official fixture coverage")
 
@@ -534,18 +536,18 @@ The runtime is tested against compact, unmodified CC0 assets from Khronos glTF S
 
 CPU tests inspect parsed source behavior and scenegraph identity using `NullDevice`. Browser tests execute real WebGL and WebGPU draw calls against the same official instancing fixture. Mutation tests derive material-variant and camera/light/dispersion-pointer cases from the small official documents instead of adding large synthetic assets.
 
-The fixture attribution and pinned source revision are recorded in `modules/gltf/test/data/README.md`.
+The fixture attribution and pinned source revision are recorded in `modules/engine/test/gltf/data/README.md`.
 
 ## Architecture and ownership[​](#architecture-and-ownership "Direct link to Architecture and ownership")
 
-| Package                 | Responsibility                                                                                                                                 |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@loaders.gl/gltf`      | Container/resource decoding, Draco and EXT meshopt decompression, accessor/image postprocessing, feature metadata, and GLB container encoding. |
-| `@luma.gl/gltf`         | Extension interpretation, source-material mappings, typed pointers, skin ownership, and capability reporting.                                  |
-| `@luma.gl/engine`       | Generic `GroupNode` visibility, reusable `Model` instancing, animation mixing, and deformation utilities.                                      |
-| `@luma.gl/shadertools`  | Canonical PBR material uniforms, physical shading, and reusable skinning.                                                                      |
-| `@luma.gl/experimental` | Optional format-independent physical scene rendering and captured-scene transmission.                                                          |
-| `@luma.gl/scene`        | Optional thin retained-object orchestration through `@luma.gl/scene/gltf`; no loader or BRDF ownership.                                        |
+| Package                  | Responsibility                                                                                                                                 |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@loaders.gl/scene/gltf` | Container/resource decoding, Draco and EXT meshopt decompression, accessor/image postprocessing, feature metadata, and GLB container encoding. |
+| `@luma.gl/engine/gltf`   | Extension interpretation, source-material mappings, typed pointers, skin ownership, and capability reporting.                                  |
+| `@luma.gl/engine`        | Generic `GroupNode` visibility, reusable `Model` instancing, animation mixing, and deformation utilities.                                      |
+| `@luma.gl/shaders`       | Canonical PBR material uniforms, physical shading, and reusable skinning.                                                                      |
+| `@luma.gl/anari`         | Optional format-independent physical scene rendering and captured-scene transmission.                                                          |
+| `@luma.gl/anari`         | Optional thin retained-object orchestration through `@luma.gl/anari/gltf`; no loader or BRDF ownership.                                        |
 
 The core ANARI package does not import glTF. Its optional glTF adapter imports the existing glTF parsers and engine animation primitives. Camera, punctual-light, and visibility pointer playback currently belongs to the canonical glTF scenegraph; the thin ANARI animation adapter safely ignores unsupported target families instead of creating an independent extension runtime.
 
@@ -557,6 +559,40 @@ The core ANARI package does not import glTF. Its optional glTF adapter imports t
 * Material variants do not construct a new shader feature layout when the alternate material adds previously absent texture bindings.
 * Custom `_NAME` instance accessors remain available without being automatically bound to a custom shader.
 * Standalone glTF scenegraphs do not own an opaque-scene capture pass; true transmitted scene-color refraction is provided by the shared experimental renderer and ANARI facade.
-* Generic `extras`, unsupported vendor metadata, automatic image-based-light extension ingestion, and video-texture extensions are not silently presented as supported required features.
+* Generic `extras`, vendor metadata outside the explicitly exposed entries, automatic image-based-light extension ingestion, and video-texture extensions are not silently presented as supported required features.
 
 For the complete extension-by-extension capability matrix, see [glTF extension support](https://luma.gl/docs/api-reference/gltf/gltf-extensions.md).
+
+### Node selection and hover flags[​](#node-selection-and-hover-flags "Direct link to Node selection and hover flags")
+
+The glTF importer populates the generic scenegraph node `selectable` and `hoverable` properties from `KHR_node_selectability` and `KHR_node_hoverability`, defaulting each to true. An ancestor's false value disables its entire subtree without modifying descendants' local values. Use `isScenegraphInteractionEnabled(path, kind)` to check a root-to-hit instance path or `getFirstScenegraphInteractionHit(hits, kind)` to skip ineligible hits in nearest-first order. Visibility does not affect these flags. STEP animation pointers can change them at runtime. `ScenegraphInteractionManager` also bubbles selection events and tracks per-controller hover entry and exit across ancestor paths. Call `updateHover` again after a pointer, camera, geometry, or flag changes so the host can supply updated hits.
+
+The caller supplies hit testing and instance paths. Interactivity graph event propagation and hover lifecycle are not yet integrated; strict required-extension support remains disabled.
+
+### XMP metadata[​](#xmp-metadata "Direct link to XMP metadata")
+
+`scenegraphs.metadata.get(category, index)` returns the authored `KHR_xmp_json_ld` packet for `asset`, `scene`, `node`, `mesh`, `material`, `image`, or `animation`. The asset index defaults to zero. Packets and their JSON-LD context are retained as supplied; no remote namespace URLs are fetched. Shared packet references return the same object. Scene and node objects and material instances also expose their packet in `metadata.xmp`; mesh group nodes do the same. Invalid packet indices fail before GPU allocation.
+
+### Scene geometry metadata[​](#scene-geometry-metadata "Direct link to Scene geometry metadata")
+
+`FB_geometry_metadata` is exposed on the corresponding scene root as `scene.metadata['fb:geometry']`. Its authored counts and bounds describe static source geometry. `scenegraphs.sceneBounds` is a load-time snapshot. Call `scene.getBounds()` for current bounds after changing scene transforms.
+
+```
+const result = createScenegraphsFromGLTF(device, gltf);
+
+const scene = result.scenes[0];
+
+const assetXMP = result.metadata.get('asset');
+
+const sceneXMP = scene.metadata.xmp;
+
+const geometrySummary = scene.metadata['fb:geometry'];
+
+// A source node or material can also have its own XMP packet.
+
+const nodeXMP = result.gltfNodeIndexToNodeMap.get(0)?.metadata.xmp;
+
+const materialXMP = result.materials[0]?.metadata.xmp;
+```
+
+The XMP packet is the authored JSON object, including namespace context and nested properties; no JSON-LD expansion or interpretation of arbitrary vocabularies is performed. `FB_geometry_metadata` is a vendor draft and this integration exposes its authored data, rather than computing or verifying its counts and bounds.

@@ -1,25 +1,5 @@
 <!doctype html>
 <head>
-  <!-- luma-example-support -->
-  <meta name="luma-example-id" content="experimental/gpu-trace-viewer" />
-  <meta name="luma-example-backends" content="webgpu" />
-  <meta name="luma-example-mobile" content="reduced" />
-  <meta name="luma-example-mobile-profile" content="large-data" />
-  <script data-luma-example-support-promise>
-    window.lumaExampleSupportPromise = new Promise(resolve => {
-      window.addEventListener('luma-example-support-ready', event => resolve(event.detail), {
-        once: true
-      });
-    });
-  </script>
-  <script type="module" data-luma-example-support-bootstrap>
-    import {installStandaloneExampleSupport} from '../../example-support.ts';
-    const exampleSupport = installStandaloneExampleSupport();
-    window.dispatchEvent(
-      new CustomEvent('luma-example-support-ready', {detail: exampleSupport})
-    );
-  </script>
-  <!-- /luma-example-support -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GPU Hierarchical Trace Viewer</title>
@@ -62,25 +42,22 @@
     }
   </style>
 </head>
-<script type="module" data-luma-example-application>
-  const exampleSupport = await window.lumaExampleSupportPromise;
-  if (exampleSupport.supported) {
-    const {luma} = await import('@luma.gl/core');
-    const {makeAnimationLoop} = await import('@luma.gl/engine');
-    const {webgpuAdapter} = await import('@luma.gl/webgpu');
-    const {default: AnimationLoopTemplate} = await import('./app.ts');
+<script type="module">
+  import {luma} from '@luma.gl/core';
+  import {makeAnimationLoop} from '@luma.gl/engine';
+  import {webgpuAdapter} from '@luma.gl/core/webgpu';
+  import AnimationLoopTemplate from './app.ts';
 
-    const forcePortableScan = new URLSearchParams(location.search).get('scan') === 'portable';
-    const device = luma.createDevice({
-      id: 'gpu-trace-viewer',
-      adapters: [webgpuAdapter],
-      createCanvasContext: true,
-      featureLevel: 'max',
-      debugGPUTime: true,
-      _disabledFeatures: forcePortableScan ? {subgroups: true} : undefined
-    });
-    const animationLoop = makeAnimationLoop(AnimationLoopTemplate, {device});
-    animationLoop.start();
-  }
+  const forcePortableScan = new URLSearchParams(location.search).get('scan') === 'portable';
+  const device = luma.createDevice({
+    id: 'gpu-trace-viewer',
+    adapters: [webgpuAdapter],
+    createCanvasContext: true,
+    featureLevel: 'core-max',
+    debugGPUTime: true,
+    _disabledFeatures: forcePortableScan ? {subgroups: true} : undefined
+  });
+  const animationLoop = makeAnimationLoop(AnimationLoopTemplate, {device});
+  animationLoop.start();
 </script>
 <body><div id="example-panel-host" data-example-panel-host></div></body>

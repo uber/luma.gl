@@ -1,6 +1,6 @@
 # Abstract Class: RenderBundleEncoder
 
-Defined in: [modules/core/src/adapter/resources/render-bundle.ts:75](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/render-bundle.ts#L75)
+Defined in: [modules/core/src/api/adapter/resources/render-bundle.ts:75](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/render-bundle.ts#L75)
 
 Records reusable WebGPU draw commands without beginning a render pass.
 
@@ -18,7 +18,7 @@ Call [RenderBundleEncoder.finish](#finish) to create an immutable [RenderBundle]
 
 > **new RenderBundleEncoder**(`device`, `props?`): `RenderBundleEncoder`
 
-Defined in: [modules/core/src/adapter/resources/render-bundle.ts:84](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/render-bundle.ts#L84)
+Defined in: [modules/core/src/api/adapter/resources/render-bundle.ts:84](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/render-bundle.ts#L84)
 
 #### Parameters[​](#parameters "Direct link to Parameters")
 
@@ -40,29 +40,15 @@ Defined in: [modules/core/src/adapter/resources/render-bundle.ts:84](https://git
 
 ## Properties[​](#properties "Direct link to Properties")
 
-### destroyed[​](#destroyed "Direct link to destroyed")
-
-> **destroyed**: `boolean` = `false`
-
-Defined in: [modules/core/src/adapter/resources/resource.ts:131](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L131)
-
-Whether this resource has been destroyed
-
-#### Inherited from[​](#inherited-from "Direct link to Inherited from")
-
-[`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`destroyed`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#destroyed)
-
-***
-
 ### device[​](#device-1 "Direct link to device")
 
 > `abstract` `readonly` **device**: [`Device`](https://luma.gl/docs/api-reference/generated/core/classes/Device.md)
 
-Defined in: [modules/core/src/adapter/resources/resource.ts:124](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L124)
+Defined in: [modules/core/src/api/adapter/resources/device-resource.ts:127](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/device-resource.ts#L127)
 
 The device that this resource is associated with
 
-#### Inherited from[​](#inherited-from-1 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from "Direct link to Inherited from")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`device`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#device)
 
@@ -72,11 +58,11 @@ The device that this resource is associated with
 
 > `abstract` `readonly` **handle**: `unknown`
 
-Defined in: [modules/core/src/adapter/resources/resource.ts:126](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L126)
+Defined in: [modules/core/src/api/adapter/resources/device-resource.ts:129](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/device-resource.ts#L129)
 
 The handle for the underlying resource, e.g. WebGL object or WebGPU handle
 
-#### Inherited from[​](#inherited-from-2 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-1 "Direct link to Inherited from")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`handle`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#handle)
 
@@ -86,11 +72,11 @@ The handle for the underlying resource, e.g. WebGL object or WebGPU handle
 
 > **id**: `string`
 
-Defined in: [modules/core/src/adapter/resources/resource.ts:118](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L118)
+Defined in: [modules/core/src/api/adapter/resources/device-resource.ts:121](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/device-resource.ts#L121)
 
 props.id, for debugging.
 
-#### Inherited from[​](#inherited-from-3 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-2 "Direct link to Inherited from")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`id`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#id)
 
@@ -100,11 +86,11 @@ props.id, for debugging.
 
 > `readonly` **props**: `Required`<`Props`>
 
-Defined in: [modules/core/src/adapter/resources/resource.ts:120](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L120)
+Defined in: [modules/core/src/api/adapter/resources/device-resource.ts:123](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/device-resource.ts#L123)
 
 The props that this resource was created with
 
-#### Inherited from[​](#inherited-from-4 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-3 "Direct link to Inherited from")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`props`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#props)
 
@@ -114,11 +100,11 @@ The props that this resource was created with
 
 > `readonly` **userData**: `Record`<`string`, `unknown`> = `{}`
 
-Defined in: [modules/core/src/adapter/resources/resource.ts:122](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L122)
+Defined in: [modules/core/src/api/adapter/resources/device-resource.ts:125](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/device-resource.ts#L125)
 
 User data object, reserved for the application
 
-#### Inherited from[​](#inherited-from-5 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-4 "Direct link to Inherited from")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`userData`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#userdata)
 
@@ -128,11 +114,11 @@ User data object, reserved for the application
 
 > `static` **defaultClearColor**: \[`number`, `number`, `number`, `number`]
 
-Defined in: [modules/core/src/adapter/resources/render-pass.ts:104](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/render-pass.ts#L104)
+Defined in: [modules/core/src/api/adapter/resources/render-pass.ts:116](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/render-pass.ts#L116)
 
 TODO - should be \[0, 0, 0, 0], update once deck.gl tests run clean
 
-#### Inherited from[​](#inherited-from-6 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-5 "Direct link to Inherited from")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`defaultClearColor`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#defaultclearcolor)
 
@@ -142,11 +128,11 @@ TODO - should be \[0, 0, 0, 0], update once deck.gl tests run clean
 
 > `static` **defaultClearDepth**: `number` = `1`
 
-Defined in: [modules/core/src/adapter/resources/render-pass.ts:106](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/render-pass.ts#L106)
+Defined in: [modules/core/src/api/adapter/resources/render-pass.ts:118](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/render-pass.ts#L118)
 
 Depth 1.0 represents the far plance
 
-#### Inherited from[​](#inherited-from-7 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-6 "Direct link to Inherited from")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`defaultClearDepth`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#defaultcleardepth)
 
@@ -156,11 +142,11 @@ Depth 1.0 represents the far plance
 
 > `static` **defaultClearStencil**: `number` = `0`
 
-Defined in: [modules/core/src/adapter/resources/render-pass.ts:108](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/render-pass.ts#L108)
+Defined in: [modules/core/src/api/adapter/resources/render-pass.ts:120](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/render-pass.ts#L120)
 
 Clears all stencil bits
 
-#### Inherited from[​](#inherited-from-8 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-7 "Direct link to Inherited from")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`defaultClearStencil`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#defaultclearstencil)
 
@@ -170,11 +156,11 @@ Clears all stencil bits
 
 > `static` **defaultProps**: `Required`<[`RenderPassProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/RenderPassProps.md)>
 
-Defined in: [modules/core/src/adapter/resources/render-pass.ts:177](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/render-pass.ts#L177)
+Defined in: [modules/core/src/api/adapter/resources/render-pass.ts:192](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/render-pass.ts#L192)
 
 Default properties for RenderPass
 
-#### Inherited from[​](#inherited-from-9 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-8 "Direct link to Inherited from")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`defaultProps`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#defaultprops)
 
@@ -186,7 +172,7 @@ Default properties for RenderPass
 
 > **get** **\[toStringTag]**(): `string`
 
-Defined in: [modules/core/src/adapter/resources/render-bundle.ts:76](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/render-bundle.ts#L76)
+Defined in: [modules/core/src/api/adapter/resources/render-bundle.ts:76](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/render-bundle.ts#L76)
 
 ##### Returns[​](#returns-1 "Direct link to Returns")
 
@@ -198,17 +184,37 @@ Defined in: [modules/core/src/adapter/resources/render-bundle.ts:76](https://git
 
 ***
 
-### isHandleBorrowed[​](#ishandleborrowed "Direct link to isHandleBorrowed")
+### destroyed[​](#destroyed "Direct link to destroyed")
 
 #### Get Signature[​](#get-signature-1 "Direct link to Get Signature")
 
+> **get** **destroyed**(): `boolean`
+
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:26](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L26)
+
+Whether destruction has completed, including when cleanup reported an error.
+
+##### Returns[​](#returns-2 "Direct link to Returns")
+
+`boolean`
+
+#### Inherited from[​](#inherited-from-9 "Direct link to Inherited from")
+
+[`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`destroyed`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#destroyed)
+
+***
+
+### isHandleBorrowed[​](#ishandleborrowed "Direct link to isHandleBorrowed")
+
+#### Get Signature[​](#get-signature-2 "Direct link to Get Signature")
+
 > **get** **isHandleBorrowed**(): `boolean`
 
-Defined in: [modules/core/src/adapter/resources/resource.ts:147](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L147)
+Defined in: [modules/core/src/api/adapter/resources/device-resource.ts:146](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/device-resource.ts#L146)
 
 Whether luma.gl may only reference the opaque externally owned resource handle.
 
-##### Returns[​](#returns-2 "Direct link to Returns")
+##### Returns[​](#returns-3 "Direct link to Returns")
 
 `boolean`
 
@@ -218,45 +224,87 @@ Whether luma.gl may only reference the opaque externally owned resource handle.
 
 ***
 
+### ownedResources[​](#ownedresources "Direct link to ownedResources")
+
+#### Get Signature[​](#get-signature-3 "Direct link to Get Signature")
+
+> **get** **ownedResources**(): readonly [`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md)\[]
+
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:21](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L21)
+
+A snapshot of this resource's children. Mutating the snapshot cannot change ownership.
+
+##### Returns[​](#returns-4 "Direct link to Returns")
+
+readonly [`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md)\[]
+
+#### Inherited from[​](#inherited-from-11 "Direct link to Inherited from")
+
+[`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`ownedResources`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#ownedresources)
+
+***
+
+### owner[​](#owner "Direct link to owner")
+
+#### Get Signature[​](#get-signature-4 "Direct link to Get Signature")
+
+> **get** **owner**(): [`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md) | `null`
+
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:16](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L16)
+
+The resource responsible for destroying this resource, or null for caller-managed lifetime.
+
+##### Returns[​](#returns-5 "Direct link to Returns")
+
+[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md) | `null`
+
+#### Inherited from[​](#inherited-from-12 "Direct link to Inherited from")
+
+[`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`owner`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#owner)
+
+***
+
 ### ownsHandle[​](#ownshandle "Direct link to ownsHandle")
 
-#### Get Signature[​](#get-signature-2 "Direct link to Get Signature")
+#### Get Signature[​](#get-signature-5 "Direct link to Get Signature")
 
 > **get** **ownsHandle**(): `boolean`
 
-Defined in: [modules/core/src/adapter/resources/resource.ts:140](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L140)
+Defined in: [modules/core/src/api/adapter/resources/device-resource.ts:139](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/device-resource.ts#L139)
 
 Whether luma.gl created and owns the underlying resource handle.
 
-##### Returns[​](#returns-3 "Direct link to Returns")
+##### Returns[​](#returns-6 "Direct link to Returns")
 
 `boolean`
 
-#### Inherited from[​](#inherited-from-11 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-13 "Direct link to Inherited from")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`ownsHandle`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#ownshandle)
 
 ## Methods[​](#methods "Direct link to Methods")
 
-### attachResource()[​](#attachresource "Direct link to attachResource()")
+### ~~attachResource()~~[​](#attachresource "Direct link to attachresource")
 
 > **attachResource**(`resource`): `void`
 
-Defined in: [modules/core/src/adapter/resources/resource.ts:200](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L200)
-
-Attaches a resource. Attached resources are auto destroyed when this resource is destroyed Called automatically when sub resources are auto created but can be called by application
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:90](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L90)
 
 #### Parameters[​](#parameters-1 "Direct link to Parameters")
 
 ##### resource[​](#resource "Direct link to resource")
 
-[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md)<[`ResourceProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/ResourceProps.md)>
+[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md)
 
-#### Returns[​](#returns-4 "Direct link to Returns")
+#### Returns[​](#returns-7 "Direct link to Returns")
 
 `void`
 
-#### Inherited from[​](#inherited-from-12 "Direct link to Inherited from")
+#### Deprecated[​](#deprecated "Direct link to Deprecated")
+
+Use resource.transferOwnershipTo(this).
+
+#### Inherited from[​](#inherited-from-14 "Direct link to Inherited from")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`attachResource`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#attachresource)
 
@@ -266,7 +314,7 @@ Attaches a resource. Attached resources are auto destroyed when this resource is
 
 > **beginOcclusionQuery**(`_queryIndex`): `void`
 
-Defined in: [modules/core/src/adapter/resources/render-bundle.ts:119](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/render-bundle.ts#L119)
+Defined in: [modules/core/src/api/adapter/resources/render-bundle.ts:124](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/render-bundle.ts#L124)
 
 Render bundle encoders cannot begin occlusion queries.
 
@@ -276,7 +324,7 @@ Render bundle encoders cannot begin occlusion queries.
 
 `number`
 
-#### Returns[​](#returns-5 "Direct link to Returns")
+#### Returns[​](#returns-8 "Direct link to Returns")
 
 `void`
 
@@ -294,17 +342,17 @@ Always throws.
 
 > **delete**(): `this`
 
-Defined in: [modules/core/src/adapter/resources/resource.ts:181](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L181)
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:84](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L84)
 
-#### Returns[​](#returns-6 "Direct link to Returns")
+#### Returns[​](#returns-9 "Direct link to Returns")
 
 `this`
 
-#### Deprecated[​](#deprecated "Direct link to Deprecated")
+#### Deprecated[​](#deprecated-1 "Direct link to Deprecated")
 
-Use destroy()
+Use destroy().
 
-#### Inherited from[​](#inherited-from-13 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-15 "Direct link to Inherited from")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`delete`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#delete)
 
@@ -314,81 +362,87 @@ Use destroy()
 
 > **destroy**(): `void`
 
-Defined in: [modules/core/src/adapter/resources/resource.ts:173](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L173)
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:49](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L49)
 
-destroy can be called on any resource to release it before it is garbage collected.
-
-#### Returns[​](#returns-7 "Direct link to Returns")
-
-`void`
-
-#### Inherited from[​](#inherited-from-14 "Direct link to Inherited from")
-
-[`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`destroy`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#destroy)
-
-***
-
-### destroyAttachedResource()[​](#destroyattachedresource "Direct link to destroyAttachedResource()")
-
-> **destroyAttachedResource**(`resource`): `void`
-
-Defined in: [modules/core/src/adapter/resources/resource.ts:214](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L214)
-
-Destroys a resource (only if owned), and removes from the owned (auto-destroy) list for this resource.
-
-#### Parameters[​](#parameters-3 "Direct link to Parameters")
-
-##### resource[​](#resource-1 "Direct link to resource")
-
-[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md)<[`ResourceProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/ResourceProps.md)>
-
-#### Returns[​](#returns-8 "Direct link to Returns")
-
-`void`
-
-#### Inherited from[​](#inherited-from-15 "Direct link to Inherited from")
-
-[`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`destroyAttachedResource`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#destroyattachedresource)
-
-***
-
-### destroyAttachedResources()[​](#destroyattachedresources "Direct link to destroyAttachedResources()")
-
-> **destroyAttachedResources**(): `void`
-
-Defined in: [modules/core/src/adapter/resources/resource.ts:221](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L221)
-
-Destroy all owned resources. Make sure the resources are no longer needed before calling.
-
-#### Returns[​](#returns-9 "Direct link to Returns")
-
-`void`
-
-#### Inherited from[​](#inherited-from-16 "Direct link to Inherited from")
-
-[`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`destroyAttachedResources`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#destroyattachedresources)
-
-***
-
-### detachResource()[​](#detachresource "Direct link to detachResource()")
-
-> **detachResource**(`resource`): `void`
-
-Defined in: [modules/core/src/adapter/resources/resource.ts:207](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L207)
-
-Detach an attached resource. The resource will no longer be auto-destroyed when this resource is destroyed.
-
-#### Parameters[​](#parameters-4 "Direct link to Parameters")
-
-##### resource[​](#resource-2 "Direct link to resource")
-
-[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md)<[`ResourceProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/ResourceProps.md)>
+Destroy children before this resource. Subclasses implement hooks instead of overriding.
 
 #### Returns[​](#returns-10 "Direct link to Returns")
 
 `void`
 
+#### Inherited from[​](#inherited-from-16 "Direct link to Inherited from")
+
+[`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`destroy`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#destroy)
+
+***
+
+### ~~destroyAttachedResource()~~[​](#destroyattachedresource "Direct link to destroyattachedresource")
+
+> **destroyAttachedResource**(`resource`): `void`
+
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:102](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L102)
+
+#### Parameters[​](#parameters-3 "Direct link to Parameters")
+
+##### resource[​](#resource-1 "Direct link to resource")
+
+[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md)
+
+#### Returns[​](#returns-11 "Direct link to Returns")
+
+`void`
+
+#### Deprecated[​](#deprecated-2 "Direct link to Deprecated")
+
+Check resource.owner and call resource.destroy().
+
 #### Inherited from[​](#inherited-from-17 "Direct link to Inherited from")
+
+[`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`destroyAttachedResource`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#destroyattachedresource)
+
+***
+
+### ~~destroyAttachedResources()~~[​](#destroyattachedresources "Direct link to destroyattachedresources")
+
+> **destroyAttachedResources**(): `void`
+
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:109](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L109)
+
+#### Returns[​](#returns-12 "Direct link to Returns")
+
+`void`
+
+#### Deprecated[​](#deprecated-3 "Direct link to Deprecated")
+
+Destroy individually owned resources, or destroy the owner.
+
+#### Inherited from[​](#inherited-from-18 "Direct link to Inherited from")
+
+[`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`destroyAttachedResources`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#destroyattachedresources)
+
+***
+
+### ~~detachResource()~~[​](#detachresource "Direct link to detachresource")
+
+> **detachResource**(`resource`): `void`
+
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:95](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L95)
+
+#### Parameters[​](#parameters-4 "Direct link to Parameters")
+
+##### resource[​](#resource-2 "Direct link to resource")
+
+[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md)
+
+#### Returns[​](#returns-13 "Direct link to Returns")
+
+`void`
+
+#### Deprecated[​](#deprecated-4 "Direct link to Deprecated")
+
+Use resource.transferOwnershipTo(null). Only detaches a child owned by this.
+
+#### Inherited from[​](#inherited-from-19 "Direct link to Inherited from")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`detachResource`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#detachresource)
 
@@ -398,7 +452,7 @@ Detach an attached resource. The resource will no longer be auto-destroyed when 
 
 > `abstract` **draw**(`options`): `boolean`
 
-Defined in: [modules/core/src/adapter/resources/render-pass.ts:145](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/render-pass.ts#L145)
+Defined in: [modules/core/src/api/adapter/resources/render-pass.ts:160](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/render-pass.ts#L160)
 
 Issues a draw using the currently selected pipeline, bindings, and vertex array.
 
@@ -408,11 +462,11 @@ Issues a draw using the currently selected pipeline, bindings, and vertex array.
 
 [`RenderPassDrawOptions`](https://luma.gl/docs/api-reference/generated/core/type-aliases/RenderPassDrawOptions.md)
 
-#### Returns[​](#returns-11 "Direct link to Returns")
+#### Returns[​](#returns-14 "Direct link to Returns")
 
 `boolean`
 
-#### Inherited from[​](#inherited-from-18 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-20 "Direct link to Inherited from")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`draw`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#draw)
 
@@ -422,7 +476,7 @@ Issues a draw using the currently selected pipeline, bindings, and vertex array.
 
 > `abstract` **drawIndexedIndirect**(`indirectBuffer`, `indirectByteOffset?`): `void`
 
-Defined in: [modules/core/src/adapter/resources/render-pass.ts:151](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/render-pass.ts#L151)
+Defined in: [modules/core/src/api/adapter/resources/render-pass.ts:166](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/render-pass.ts#L166)
 
 Issues an indexed draw using five 32-bit arguments stored in an indirect buffer.
 
@@ -436,11 +490,11 @@ Issues an indexed draw using five 32-bit arguments stored in an indirect buffer.
 
 `number`
 
-#### Returns[​](#returns-12 "Direct link to Returns")
+#### Returns[​](#returns-15 "Direct link to Returns")
 
 `void`
 
-#### Inherited from[​](#inherited-from-19 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-21 "Direct link to Inherited from")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`drawIndexedIndirect`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#drawindexedindirect)
 
@@ -450,7 +504,7 @@ Issues an indexed draw using five 32-bit arguments stored in an indirect buffer.
 
 > `abstract` **drawIndirect**(`indirectBuffer`, `indirectByteOffset?`): `void`
 
-Defined in: [modules/core/src/adapter/resources/render-pass.ts:148](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/render-pass.ts#L148)
+Defined in: [modules/core/src/api/adapter/resources/render-pass.ts:163](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/render-pass.ts#L163)
 
 Issues a non-indexed draw using four uint32 arguments stored in an indirect buffer.
 
@@ -464,11 +518,11 @@ Issues a non-indexed draw using four uint32 arguments stored in an indirect buff
 
 `number`
 
-#### Returns[​](#returns-13 "Direct link to Returns")
+#### Returns[​](#returns-16 "Direct link to Returns")
 
 `void`
 
-#### Inherited from[​](#inherited-from-20 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-22 "Direct link to Inherited from")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`drawIndirect`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#drawindirect)
 
@@ -478,11 +532,11 @@ Issues a non-indexed draw using four uint32 arguments stored in an indirect buff
 
 > **end**(): `void`
 
-Defined in: [modules/core/src/adapter/resources/render-bundle.ts:103](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/render-bundle.ts#L103)
+Defined in: [modules/core/src/api/adapter/resources/render-bundle.ts:103](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/render-bundle.ts#L103)
 
 Render bundle encoders cannot be ended like render passes.
 
-#### Returns[​](#returns-14 "Direct link to Returns")
+#### Returns[​](#returns-17 "Direct link to Returns")
 
 `void`
 
@@ -500,11 +554,11 @@ Always throws. Call [RenderBundleEncoder.finish](#finish) instead.
 
 > **endOcclusionQuery**(): `void`
 
-Defined in: [modules/core/src/adapter/resources/render-bundle.ts:127](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/render-bundle.ts#L127)
+Defined in: [modules/core/src/api/adapter/resources/render-bundle.ts:132](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/render-bundle.ts#L132)
 
 Render bundle encoders cannot end occlusion queries.
 
-#### Returns[​](#returns-15 "Direct link to Returns")
+#### Returns[​](#returns-18 "Direct link to Returns")
 
 `void`
 
@@ -522,7 +576,7 @@ Always throws.
 
 > `abstract` **executeBundles**(`bundles`): `void`
 
-Defined in: [modules/core/src/adapter/resources/render-pass.ts:158](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/render-pass.ts#L158)
+Defined in: [modules/core/src/api/adapter/resources/render-pass.ts:173](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/render-pass.ts#L173)
 
 Replays reusable draw commands recorded by one or more render bundle encoders.
 
@@ -534,7 +588,7 @@ Replays reusable draw commands recorded by one or more render bundle encoders.
 
 Bundles whose attachment formats and sample count are compatible with this pass.
 
-#### Returns[​](#returns-16 "Direct link to Returns")
+#### Returns[​](#returns-19 "Direct link to Returns")
 
 `void`
 
@@ -542,7 +596,7 @@ Bundles whose attachment formats and sample count are compatible with this pass.
 
 On backends other than WebGPU.
 
-#### Inherited from[​](#inherited-from-21 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-23 "Direct link to Inherited from")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`executeBundles`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#executebundles)
 
@@ -552,11 +606,11 @@ On backends other than WebGPU.
 
 > `abstract` **finish**(): [`RenderBundle`](https://luma.gl/docs/api-reference/generated/core/classes/RenderBundle.md)
 
-Defined in: [modules/core/src/adapter/resources/render-bundle.ts:97](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/render-bundle.ts#L97)
+Defined in: [modules/core/src/api/adapter/resources/render-bundle.ts:97](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/render-bundle.ts#L97)
 
 Completes recording and invalidates this encoder.
 
-#### Returns[​](#returns-17 "Direct link to Returns")
+#### Returns[​](#returns-20 "Direct link to Returns")
 
 [`RenderBundle`](https://luma.gl/docs/api-reference/generated/core/classes/RenderBundle.md)
 
@@ -564,21 +618,39 @@ An immutable reusable bundle that inherits this encoder's `id` and `userData`.
 
 ***
 
+### getParameters()[​](#getparameters "Direct link to getParameters()")
+
+> **getParameters**(): `never`
+
+Defined in: [modules/core/src/api/adapter/resources/render-bundle.ts:108](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/render-bundle.ts#L108)
+
+Render bundles inherit dynamic state from the executing pass and have no snapshot.
+
+#### Returns[​](#returns-21 "Direct link to Returns")
+
+`never`
+
+#### Overrides[​](#overrides-5 "Direct link to Overrides")
+
+[`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`getParameters`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#getparameters)
+
+***
+
 ### getProps()[​](#getprops "Direct link to getProps()")
 
 > **getProps**(): `object`
 
-Defined in: [modules/core/src/adapter/resources/resource.ts:190](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L190)
+Defined in: [modules/core/src/api/adapter/resources/device-resource.ts:174](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/device-resource.ts#L174)
 
 Combines a map of user props and default props, only including props from defaultProps
 
-#### Returns[​](#returns-18 "Direct link to Returns")
+#### Returns[​](#returns-22 "Direct link to Returns")
 
 `object`
 
 returns a map of overridden default props
 
-#### Inherited from[​](#inherited-from-22 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-24 "Direct link to Inherited from")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`getProps`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#getprops)
 
@@ -588,7 +660,7 @@ returns a map of overridden default props
 
 > `abstract` **insertDebugMarker**(`markerLabel`): `void`
 
-Defined in: [modules/core/src/adapter/resources/render-pass.ts:170](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/render-pass.ts#L170)
+Defined in: [modules/core/src/api/adapter/resources/render-pass.ts:185](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/render-pass.ts#L185)
 
 Marks a point in a stream of commands with a label
 
@@ -598,11 +670,11 @@ Marks a point in a stream of commands with a label
 
 `string`
 
-#### Returns[​](#returns-19 "Direct link to Returns")
+#### Returns[​](#returns-23 "Direct link to Returns")
 
 `void`
 
-#### Inherited from[​](#inherited-from-23 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-25 "Direct link to Inherited from")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`insertDebugMarker`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#insertdebugmarker)
 
@@ -612,15 +684,15 @@ Marks a point in a stream of commands with a label
 
 > `abstract` **popDebugGroup**(): `void`
 
-Defined in: [modules/core/src/adapter/resources/render-pass.ts:168](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/render-pass.ts#L168)
+Defined in: [modules/core/src/api/adapter/resources/render-pass.ts:183](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/render-pass.ts#L183)
 
 Ends the labeled debug group most recently started by pushDebugGroup()
 
-#### Returns[​](#returns-20 "Direct link to Returns")
+#### Returns[​](#returns-24 "Direct link to Returns")
 
 `void`
 
-#### Inherited from[​](#inherited-from-24 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-26 "Direct link to Inherited from")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`popDebugGroup`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#popdebuggroup)
 
@@ -630,7 +702,7 @@ Ends the labeled debug group most recently started by pushDebugGroup()
 
 > `abstract` **pushDebugGroup**(`groupLabel`): `void`
 
-Defined in: [modules/core/src/adapter/resources/render-pass.ts:166](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/render-pass.ts#L166)
+Defined in: [modules/core/src/api/adapter/resources/render-pass.ts:181](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/render-pass.ts#L181)
 
 Begins a labeled debug group containing subsequent commands
 
@@ -640,11 +712,11 @@ Begins a labeled debug group containing subsequent commands
 
 `string`
 
-#### Returns[​](#returns-21 "Direct link to Returns")
+#### Returns[​](#returns-25 "Direct link to Returns")
 
 `void`
 
-#### Inherited from[​](#inherited-from-25 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-27 "Direct link to Inherited from")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`pushDebugGroup`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#pushdebuggroup)
 
@@ -654,7 +726,7 @@ Begins a labeled debug group containing subsequent commands
 
 > `abstract` **setBindings**(`bindings`, `options?`): `void`
 
-Defined in: [modules/core/src/adapter/resources/render-pass.ts:136](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/render-pass.ts#L136)
+Defined in: [modules/core/src/api/adapter/resources/render-pass.ts:151](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/render-pass.ts#L151)
 
 Replaces the complete binding set used by subsequent draw commands. A pipeline must be selected first so bindings can be resolved against its shader layout.
 
@@ -668,11 +740,11 @@ Replaces the complete binding set used by subsequent draw commands. A pipeline m
 
 [`RenderPassBindingOptions`](https://luma.gl/docs/api-reference/generated/core/type-aliases/RenderPassBindingOptions.md)
 
-#### Returns[​](#returns-22 "Direct link to Returns")
+#### Returns[​](#returns-26 "Direct link to Returns")
 
 `void`
 
-#### Inherited from[​](#inherited-from-26 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-28 "Direct link to Inherited from")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`setBindings`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#setbindings)
 
@@ -680,9 +752,9 @@ Replaces the complete binding set used by subsequent draw commands. A pipeline m
 
 ### setParameters()[​](#setparameters "Direct link to setParameters()")
 
-> **setParameters**(`_parameters`): `void`
+> **setParameters**(`_parameters`): `never`
 
-Defined in: [modules/core/src/adapter/resources/render-bundle.ts:111](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/render-bundle.ts#L111)
+Defined in: [modules/core/src/api/adapter/resources/render-bundle.ts:116](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/render-bundle.ts#L116)
 
 Render bundle encoders do not support render-pass dynamic state.
 
@@ -692,15 +764,15 @@ Render bundle encoders do not support render-pass dynamic state.
 
 [`RenderPassParameters`](https://luma.gl/docs/api-reference/generated/core/type-aliases/RenderPassParameters.md)
 
-#### Returns[​](#returns-23 "Direct link to Returns")
+#### Returns[​](#returns-27 "Direct link to Returns")
 
-`void`
+`never`
 
 #### Throws[​](#throws-4 "Direct link to Throws")
 
 Always throws.
 
-#### Overrides[​](#overrides-5 "Direct link to Overrides")
+#### Overrides[​](#overrides-6 "Direct link to Overrides")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`setParameters`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#setparameters)
 
@@ -710,7 +782,7 @@ Always throws.
 
 > `abstract` **setPipeline**(`pipeline`): `void`
 
-Defined in: [modules/core/src/adapter/resources/render-pass.ts:130](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/render-pass.ts#L130)
+Defined in: [modules/core/src/api/adapter/resources/render-pass.ts:145](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/render-pass.ts#L145)
 
 Selects the pipeline used by subsequent binding and draw commands.
 
@@ -720,11 +792,11 @@ Selects the pipeline used by subsequent binding and draw commands.
 
 [`RenderPipeline`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPipeline.md)
 
-#### Returns[​](#returns-24 "Direct link to Returns")
+#### Returns[​](#returns-28 "Direct link to Returns")
 
 `void`
 
-#### Inherited from[​](#inherited-from-27 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-29 "Direct link to Inherited from")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`setPipeline`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#setpipeline)
 
@@ -734,7 +806,7 @@ Selects the pipeline used by subsequent binding and draw commands.
 
 > `abstract` **setVertexArray**(`vertexArray`): `void`
 
-Defined in: [modules/core/src/adapter/resources/render-pass.ts:142](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/render-pass.ts#L142)
+Defined in: [modules/core/src/api/adapter/resources/render-pass.ts:157](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/render-pass.ts#L157)
 
 Selects the vertex array used by subsequent draw commands.
 
@@ -744,11 +816,11 @@ Selects the vertex array used by subsequent draw commands.
 
 [`VertexArray`](https://luma.gl/docs/api-reference/generated/core/classes/VertexArray.md)
 
-#### Returns[​](#returns-25 "Direct link to Returns")
+#### Returns[​](#returns-29 "Direct link to Returns")
 
 `void`
 
-#### Inherited from[​](#inherited-from-28 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-30 "Direct link to Inherited from")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`setVertexArray`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#setvertexarray)
 
@@ -758,15 +830,15 @@ Selects the vertex array used by subsequent draw commands.
 
 > **toJSON**(): `string`
 
-Defined in: [modules/core/src/adapter/resources/resource.ts:113](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L113)
+Defined in: [modules/core/src/api/adapter/resources/device-resource.ts:116](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/device-resource.ts#L116)
 
 Compact serialization for assertion diffs and structured debug logs.
 
-#### Returns[​](#returns-26 "Direct link to Returns")
+#### Returns[​](#returns-30 "Direct link to Returns")
 
 `string`
 
-#### Inherited from[​](#inherited-from-29 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-31 "Direct link to Inherited from")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`toJSON`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#tojson)
 
@@ -776,12 +848,38 @@ Compact serialization for assertion diffs and structured debug logs.
 
 > **toString**(): `string`
 
-Defined in: [modules/core/src/adapter/resources/resource.ts:108](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L108)
+Defined in: [modules/core/src/api/adapter/resources/device-resource.ts:111](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/device-resource.ts#L111)
 
-#### Returns[​](#returns-27 "Direct link to Returns")
+Returns a string representation of an object.
+
+#### Returns[​](#returns-31 "Direct link to Returns")
 
 `string`
 
-#### Inherited from[​](#inherited-from-30 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-32 "Direct link to Inherited from")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`toString`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#tostring)
+
+***
+
+### transferOwnershipTo()[​](#transferownershipto "Direct link to transferOwnershipTo()")
+
+> **transferOwnershipTo**(`owner`): `this`
+
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:31](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L31)
+
+Transfer exclusive ownership, or return lifetime responsibility to the caller with null.
+
+#### Parameters[​](#parameters-15 "Direct link to Parameters")
+
+##### owner[​](#owner-1 "Direct link to owner")
+
+[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md) | `null`
+
+#### Returns[​](#returns-32 "Direct link to Returns")
+
+`this`
+
+#### Inherited from[​](#inherited-from-33 "Direct link to Inherited from")
+
+[`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md).[`transferOwnershipTo`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md#transferownershipto)

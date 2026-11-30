@@ -2,7 +2,7 @@
 
 > **DataTypeInfo**<`T`> = `object`
 
-Defined in: [modules/core/src/shadertypes/data-types/data-types.ts:37](https://github.com/visgl/luma.gl/blob/master/modules/core/src/shadertypes/data-types/data-types.ts#L37)
+Defined in: [modules/core/src/shadertypes/data-types/data-types.ts:32](https://github.com/visgl/luma.gl/blob/master/modules/core/src/shadertypes/data-types/data-types.ts#L32)
 
 Returns information about a signed or normalized DataType
 
@@ -16,33 +16,33 @@ Returns information about a signed or normalized DataType
 
 ### byteLength[​](#bytelength "Direct link to byteLength")
 
-> **byteLength**: `DataTypeByteLengthT`<`T`>
+> `readonly` **byteLength**: `DataTypeByteLengthT`<`T`>
 
-Defined in: [modules/core/src/shadertypes/data-types/data-types.ts:43](https://github.com/visgl/luma.gl/blob/master/modules/core/src/shadertypes/data-types/data-types.ts#L43)
+Defined in: [modules/core/src/shadertypes/data-types/data-types.ts:38](https://github.com/visgl/luma.gl/blob/master/modules/core/src/shadertypes/data-types/data-types.ts#L38)
 
 ***
 
 ### integer[​](#integer "Direct link to integer")
 
-> **integer**: `DataTypeIsIntegerT`<`T`>
+> `readonly` **integer**: `DataTypeIsIntegerT`<`T`>
 
-Defined in: [modules/core/src/shadertypes/data-types/data-types.ts:47](https://github.com/visgl/luma.gl/blob/master/modules/core/src/shadertypes/data-types/data-types.ts#L47)
+Defined in: [modules/core/src/shadertypes/data-types/data-types.ts:42](https://github.com/visgl/luma.gl/blob/master/modules/core/src/shadertypes/data-types/data-types.ts#L42)
 
 ***
 
 ### normalized[​](#normalized "Direct link to normalized")
 
-> **normalized**: `DataTypeIsNormalizedT`<`T`>
+> `readonly` **normalized**: `DataTypeIsNormalizedT`<`T`>
 
-Defined in: [modules/core/src/shadertypes/data-types/data-types.ts:45](https://github.com/visgl/luma.gl/blob/master/modules/core/src/shadertypes/data-types/data-types.ts#L45)
+Defined in: [modules/core/src/shadertypes/data-types/data-types.ts:40](https://github.com/visgl/luma.gl/blob/master/modules/core/src/shadertypes/data-types/data-types.ts#L40)
 
 ***
 
 ### primitiveType[​](#primitivetype "Direct link to primitiveType")
 
-> **primitiveType**: [`PrimitiveDataTypeT`](https://luma.gl/docs/api-reference/generated/core/type-aliases/PrimitiveDataTypeT.md)<`T`>
+> `readonly` **primitiveType**: [`PrimitiveDataTypeT`](https://luma.gl/docs/api-reference/generated/core/type-aliases/PrimitiveDataTypeT.md)<`T`>
 
-Defined in: [modules/core/src/shadertypes/data-types/data-types.ts:41](https://github.com/visgl/luma.gl/blob/master/modules/core/src/shadertypes/data-types/data-types.ts#L41)
+Defined in: [modules/core/src/shadertypes/data-types/data-types.ts:36](https://github.com/visgl/luma.gl/blob/master/modules/core/src/shadertypes/data-types/data-types.ts#L36)
 
 The primitive data type (what the shader sees)
 
@@ -50,16 +50,16 @@ The primitive data type (what the shader sees)
 
 ### signed[​](#signed "Direct link to signed")
 
-> **signed**: `DataTypeIsSignedT`<`T`>
+> `readonly` **signed**: `DataTypeIsSignedT`<`T`>
 
-Defined in: [modules/core/src/shadertypes/data-types/data-types.ts:49](https://github.com/visgl/luma.gl/blob/master/modules/core/src/shadertypes/data-types/data-types.ts#L49)
+Defined in: [modules/core/src/shadertypes/data-types/data-types.ts:44](https://github.com/visgl/luma.gl/blob/master/modules/core/src/shadertypes/data-types/data-types.ts#L44)
 
 ***
 
 ### signedType[​](#signedtype "Direct link to signedType")
 
-> **signedType**: [`SignedDataTypeT`](https://luma.gl/docs/api-reference/generated/core/type-aliases/SignedDataTypeT.md)<`T`>
+> `readonly` **signedType**: [`SignedDataTypeT`](https://luma.gl/docs/api-reference/generated/core/type-aliases/SignedDataTypeT.md)<`T`>
 
-Defined in: [modules/core/src/shadertypes/data-types/data-types.ts:39](https://github.com/visgl/luma.gl/blob/master/modules/core/src/shadertypes/data-types/data-types.ts#L39)
+Defined in: [modules/core/src/shadertypes/data-types/data-types.ts:34](https://github.com/visgl/luma.gl/blob/master/modules/core/src/shadertypes/data-types/data-types.ts#L34)
 
 The corresponding data type without normalization

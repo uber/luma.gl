@@ -1,0 +1,1 @@
+import{n as e}from"./gltf-loader-BsISpETj.js";export{e as parse};

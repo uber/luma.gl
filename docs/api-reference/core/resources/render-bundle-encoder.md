@@ -16,6 +16,12 @@ Mobile
 // Loading source…
 ```
 
+0
+
+<!-- -->
+
+s
+
 Scroll page · Ctrl/⌘ + scroll to interact
 
 Render bundles allow expensive CPU-side command recording and validation to be performed once and reused, improving performance when many identical draw calls are repeated frame after frame. A `RenderBundleEncoder` records these reusable commands without beginning a render pass. Calling `finish()` creates an immutable `RenderBundle`, and a normal `RenderPass` replays it with `executeBundles()`.
@@ -70,7 +76,7 @@ For scenes with both stable and frequently changing draws, split the work into m
 
 ### `RenderBundleEncoderProps`[​](#renderbundleencoderprops "Direct link to renderbundleencoderprops")
 
-`RenderBundleEncoderProps` extends [`ResourceProps`](https://luma.gl/docs/api-reference/core/resources/resource.md#resourceprops). It includes only resource metadata and the attachment compatibility fields required to record a bundle; render-pass setup properties are not accepted.
+`RenderBundleEncoderProps` extends [`DeviceResourceProps`](https://luma.gl/docs/api-reference/core/resources/device-resource.md#deviceresourceprops). It includes only resource metadata and the attachment compatibility fields required to record a bundle; render-pass setup properties are not accepted.
 
 | Property                        | Type                                 | Default                         | Description                                                                                                                             |
 | ------------------------------- | ------------------------------------ | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |

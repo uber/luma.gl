@@ -1,8 +1,8 @@
 # Type Alias: ShaderProps
 
-> **ShaderProps** = [`ResourceProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/ResourceProps.md) & `object`
+> **ShaderProps** = [`DeviceResourceProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/DeviceResourceProps.md) & `object`
 
-Defined in: [modules/core/src/adapter/resources/shader.ts:15](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/shader.ts#L15)
+Defined in: [modules/core/src/api/adapter/resources/shader.ts:15](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/shader.ts#L15)
 
 Properties for a Shader
 

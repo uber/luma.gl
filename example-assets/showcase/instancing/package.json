@@ -1,6 +1,6 @@
 {
   "name": "luma.gl-examples-instancing",
-  "version": "9.4.2",
+  "version": "10.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,13 +9,11 @@
     "serve": "vite preview"
   },
   "dependencies": {
-    "@deck.gl-community/panels": "https://github.com/visgl/deck.gl-community.git#workspace=@deck.gl-community/panels&commit=ede78777382aaf1c821a9c427cdb48eb4e77e20e",
-    "@luma.gl/core": "9.4.2",
-    "@luma.gl/engine": "9.4.2",
-    "@luma.gl/shadertools": "9.4.2",
-    "@luma.gl/webgl": "9.4.2",
-    "@luma.gl/webgpu": "9.4.2",
-    "@math.gl/core": "^4.1.0"
+    "@deck.gl-community/panels": "9.4.10",
+    "@luma.gl/core": "10.0.0",
+    "@luma.gl/engine": "10.0.0",
+    "@luma.gl/shaders": "10.0.0",
+    "@math.gl/core": "^5.0.5"
   },
   "devDependencies": {
     "typescript": "^6.0.3",

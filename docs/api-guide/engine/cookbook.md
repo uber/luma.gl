@@ -11,7 +11,7 @@ Each recipe assumes an existing `Device`. The snippets emphasize the object or u
 | Avoid idle work       | `needsRedraw()`                 | Frames only when state changes  |
 | Pick and highlight    | `PickingManager`                | Stable object and batch indices |
 | Retain hierarchy      | `GroupNode` and `ModelNode`     | Traversable scene structure     |
-| Apply an image effect | `ShaderPassRenderer`            | A texture or presented frame    |
+| Apply an image effect | `EffectRenderer`                | A texture or presented frame    |
 
 ## Render a model[​](#render-a-model "Direct link to Render a model")
 
@@ -92,7 +92,7 @@ Use direct model lists when transforms and parent-child traversal add no value. 
 ## Apply a pass[​](#apply-a-pass "Direct link to Apply a pass")
 
 ```
-const renderer = new ShaderPassRenderer(device, {shaderPasses: [bloom, toneMapping]});
+const renderer = new EffectRenderer(device, {effects: [bloomEffect, toneMappingEffect]});
 
 renderer.renderToScreen({sourceTexture: sceneColorTexture});
 ```

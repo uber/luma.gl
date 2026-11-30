@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- luma-example-support -->
+  <meta name="luma-example-id" content="deck/gltf-interactivity" />
+  <meta name="luma-example-backends" content="webgl2" />
+  <meta name="luma-example-mobile" content="full" />
+  <meta name="luma-example-mobile-profile" content="standard" />
+  <!-- /luma-example-support -->
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KHR_interactivity · luma.gl + deck.gl</title>
+  <link rel="icon" href="data:,">
+  <style>
+    html,body {margin:0;width:100%;height:100%;background:#f1f3f7;color:#111;font:11px/1.45 system-ui}
+    #scene {position:absolute;inset:0}
+    #scene-help {position:absolute;bottom:18px;left:50%;transform:translateX(-50%);max-width:calc(100% - 32px);padding:8px 12px;border-radius:8px;background:#080f1be8;color:#dce8f7;font:12px/1.4 system-ui;text-align:center;pointer-events:none;z-index:2}
+    #georeferencing-controls {margin-top:6px}
+    #panels {position:absolute;inset:16px;pointer-events:none;z-index:1}
+  </style>
+  <script type="module" crossorigin src="/standalone-examples/gltf-interactivity/assets/index-6Hx8qgXT.js"></script>
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/Arrow.dom-y9mK6D_B.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/log-BpCqB9wS.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/buffer-nQFj-suN.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/vertex-format-decoder-CYKekseS.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/render-pipeline-Ch8exwpb.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/texture-Cs_URcHJ.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/buffer-layout-utils-CnNjARIy.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/shader-block-layout-CNQsw53w.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/external-texture-BLN2ffqR.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/webgl-device-BOzCn40f.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/wgsl-binding-scan-DjK3d1cI.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/gpu-vector-B7fdmYIe.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/expression-C9CkMCdK.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/common-BqOxf3s9.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/quaternion-CfTVyO9P.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/typed-array-brand-BVHiqMDD.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/wgsl-interface-scan-CqbwO18n.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/webgpu-Dc5VI_Yy.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/convert-colors-Cn7YJvJI.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/preload-helper-Cfe6z2J_.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/image-loader-types-CE9SSoEo.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/task-runner-CCs-CaD6.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/authentication-Ci2IoKMY.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/spatial-reference-3xej312V.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/deep-equal-B7rmLcjp.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/loader-utils-qRXi5oGL.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/version-9pdsTtZF.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/assert-CNqVsy3z.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/globals-Cmx-RtSw.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/log-CPPElNLx.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/basis-loader-types-BHLuWWNm.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/split-arrow-buffers-CI4yMv-N.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/arrow-table-transport-Dl6-FEKo.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/draco-loader-types-C_llK6fi.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/gltf-loader-BsISpETj.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/globals-DvI6X9H4.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/log-DBbW_sXn.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/gltf-loader-types-DP9Voa_G.js">
+  <link rel="modulepreload" crossorigin href="/standalone-examples/gltf-interactivity/assets/globals-BDGxkS28.js">
+  <link rel="stylesheet" crossorigin href="/standalone-examples/gltf-interactivity/assets/index-D2hko_3P.css">
+</head>
+<body>
+  <div id="scene"></div>
+  <div id="panels"></div>
+  <div id="scene-help" role="status">Loading sample…</div>
+  <section id="interaction" hidden></section>
+  <section id="info-content" class="gltf-example-details" hidden>
+    <p>Official Khronos <code>KHR_interactivity</code> assets. Branch, Sequence and Switch are self-running test suites, not toggle controls. Run tests executes all checks; Reset clears the results.</p>
+    <p>Traffic Light: click the blue ring on the left post to play its timed sequence, or the ring on the right post to advance one phase. Reset restores both lights.</p>
+    <button id="fit">Fit model</button>
+    <output id="status">Loading asset…</output>
+    <p>Drag to orbit · Scroll to zoom</p>
+    <a id="asset-source" target="_blank" rel="noreferrer">Asset source ↗</a>
+    <p id="asset-credit">Assets © 2025 Khronos Group and Needle · CC BY 4.0.</p>
+  </section>
+</body>
+</html>

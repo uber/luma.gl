@@ -2,7 +2,7 @@
 
 > **ColorParameters** = `object`
 
-Defined in: [modules/core/src/adapter/types/parameters.ts:152](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/types/parameters.ts#L152)
+Defined in: [modules/core/src/api/adapter/types/parameters.ts:160](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/types/parameters.ts#L160)
 
 Color parameters are set on the RenderPipeline
 
@@ -16,7 +16,7 @@ Color parameters are set on the RenderPipeline
 
 > `optional` **blend?**: `boolean`
 
-Defined in: [modules/core/src/adapter/types/parameters.ts:154](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/types/parameters.ts#L154)
+Defined in: [modules/core/src/api/adapter/types/parameters.ts:162](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/types/parameters.ts#L162)
 
 Enable blending
 
@@ -26,7 +26,7 @@ Enable blending
 
 > `optional` **blendAlphaDstFactor?**: [`BlendFactor`](https://luma.gl/docs/api-reference/generated/core/type-aliases/BlendFactor.md)
 
-Defined in: [modules/core/src/adapter/types/parameters.ts:168](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/types/parameters.ts#L168)
+Defined in: [modules/core/src/api/adapter/types/parameters.ts:176](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/types/parameters.ts#L176)
 
 Defines the operation to be performed on values from the target attachment.
 
@@ -36,7 +36,7 @@ Defines the operation to be performed on values from the target attachment.
 
 > `optional` **blendAlphaOperation?**: [`BlendOperation`](https://luma.gl/docs/api-reference/generated/core/type-aliases/BlendOperation.md)
 
-Defined in: [modules/core/src/adapter/types/parameters.ts:164](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/types/parameters.ts#L164)
+Defined in: [modules/core/src/api/adapter/types/parameters.ts:172](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/types/parameters.ts#L172)
 
 Defines the operation used to calculate the values written to the target attachment components.
 
@@ -46,7 +46,7 @@ Defines the operation used to calculate the values written to the target attachm
 
 > `optional` **blendAlphaSrcFactor?**: [`BlendFactor`](https://luma.gl/docs/api-reference/generated/core/type-aliases/BlendFactor.md)
 
-Defined in: [modules/core/src/adapter/types/parameters.ts:166](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/types/parameters.ts#L166)
+Defined in: [modules/core/src/api/adapter/types/parameters.ts:174](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/types/parameters.ts#L174)
 
 Defines the operation to be performed on values from the fragment shader.
 
@@ -56,7 +56,7 @@ Defines the operation to be performed on values from the fragment shader.
 
 > `optional` **blendColorDstFactor?**: [`BlendFactor`](https://luma.gl/docs/api-reference/generated/core/type-aliases/BlendFactor.md)
 
-Defined in: [modules/core/src/adapter/types/parameters.ts:161](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/types/parameters.ts#L161)
+Defined in: [modules/core/src/api/adapter/types/parameters.ts:169](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/types/parameters.ts#L169)
 
 Defines the operation to be performed on values from the target attachment.
 
@@ -66,7 +66,7 @@ Defines the operation to be performed on values from the target attachment.
 
 > `optional` **blendColorOperation?**: [`BlendOperation`](https://luma.gl/docs/api-reference/generated/core/type-aliases/BlendOperation.md)
 
-Defined in: [modules/core/src/adapter/types/parameters.ts:157](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/types/parameters.ts#L157)
+Defined in: [modules/core/src/api/adapter/types/parameters.ts:165](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/types/parameters.ts#L165)
 
 Defines the operation used to calculate the values written to the target attachment components.
 
@@ -76,7 +76,7 @@ Defines the operation used to calculate the values written to the target attachm
 
 > `optional` **blendColorSrcFactor?**: [`BlendFactor`](https://luma.gl/docs/api-reference/generated/core/type-aliases/BlendFactor.md)
 
-Defined in: [modules/core/src/adapter/types/parameters.ts:159](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/types/parameters.ts#L159)
+Defined in: [modules/core/src/api/adapter/types/parameters.ts:167](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/types/parameters.ts#L167)
 
 Defines the operation to be performed on values from the fragment shader.
 
@@ -86,6 +86,6 @@ Defines the operation to be performed on values from the fragment shader.
 
 > `optional` **colorMask?**: `number`
 
-Defined in: [modules/core/src/adapter/types/parameters.ts:171](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/types/parameters.ts#L171)
+Defined in: [modules/core/src/api/adapter/types/parameters.ts:179](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/types/parameters.ts#L179)
 
 Bitmask controlling which channels are are written to when drawing to this color target. defaulting to 0xF

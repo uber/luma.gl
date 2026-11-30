@@ -1,0 +1,328 @@
+<!doctype html><html lang=en dir=ltr class="docs-wrapper plugin-docs plugin-id-default docs-version-current docs-doc-page docs-doc-id-api-reference/generated/engine/classes/Computation" data-has-hydrated=false><head><meta charset=UTF-8><meta name=generator content="Docusaurus v3.10.2"><title data-rh=true>Class: Computation | luma.gl</title><meta data-rh=true name=viewport content="width=device-width, initial-scale=1.0"/><meta data-rh=true name=twitter:card content=summary_large_image /><meta data-rh=true property=og:url content=https://luma.gl/docs/api-reference/generated/engine/classes/Computation /><meta data-rh=true property=og:locale content=en /><meta data-rh=true name=docusaurus_locale content=en /><meta data-rh=true name=docsearch:language content=en /><meta data-rh=true name=docusaurus_version content=current /><meta data-rh=true name=docusaurus_tag content=docs-default-current /><meta data-rh=true name=docsearch:version content=current /><meta data-rh=true name=docsearch:docusaurus_tag content=docs-default-current /><meta data-rh=true property=og:title content="Class: Computation | luma.gl"/><meta data-rh=true name=description content="Defined in81"/><meta data-rh=true property=og:description content="Defined in81"/><link data-rh=true rel=icon href=/favicon.png /><link data-rh=true rel=canonical href=https://luma.gl/docs/api-reference/generated/engine/classes/Computation /><link data-rh=true rel=alternate href=https://luma.gl/docs/api-reference/generated/engine/classes/Computation hreflang=en /><link data-rh=true rel=alternate href=https://luma.gl/docs/api-reference/generated/engine/classes/Computation hreflang=x-default /><link rel=stylesheet href=/assets/css/styles.9e8ee9c8.css /><script src=/assets/js/runtime~main.a61a024c.js defer></script><script src=/assets/js/main.6fe1c80c.js defer></script></head><body><svg style="display: none;"><defs>
+<symbol id=theme-svg-external-link viewBox="0 0 24 24"><path fill=currentColor d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></symbol>
+</defs></svg>
+<script>!function(){var t=function(){try{return new URLSearchParams(window.location.search).get("docusaurus-theme")}catch(t){}}()||function(){try{return window.localStorage.getItem("theme-afd")}catch(t){}}();document.documentElement.setAttribute("data-theme",t||"dark"),document.documentElement.setAttribute("data-theme-choice",t||"dark")}(),function(){try{for(var[t,e]of new URLSearchParams(window.location.search).entries())if(t.startsWith("docusaurus-data-")){var a=t.replace("docusaurus-data-","data-");document.documentElement.setAttribute(a,e)}}catch(t){}}()</script><div id=__docusaurus><div role=region aria-label="Skip to main content"><a class=skipToContent_oPtH href=#__docusaurus_skipToContent_fallback>Skip to main content</a></div><nav aria-label=Main class="theme-layout-navbar navbar navbar--fixed-top"><div class=navbar__inner><div class="theme-layout-navbar-left navbar__items"><button aria-label="Toggle navigation bar" aria-expanded=false class="navbar__toggle clean-btn" type=button><svg width=30 height=30 viewBox="0 0 30 30" aria-hidden=true><path stroke=currentColor stroke-linecap=round stroke-miterlimit=10 stroke-width=2 d="M4 7h22M4 15h22M4 23h22"/></svg></button><a class=navbar__brand href=/><div class=navbar__logo><img src=/visgl-logo-dark.png alt="vis.gl Logo" class="themedComponent_siVc themedComponent--light_hHel"/><img src=/visgl-logo-light.png alt="vis.gl Logo" class="themedComponent_siVc themedComponent--dark_yETr"/></div><b class="navbar__title text--truncate">luma.gl</b></a><a class="navbar__item navbar__link" href=/examples>Examples</a><a aria-current=page class="navbar__item navbar__link navbar__link--active" href=/docs>Docs</a><a class="navbar__item navbar__link" href=/showcase>Showcase</a><a class="navbar__item navbar__link" href=/docs/tutorials>Tutorials</a><a href=https://medium.com/vis-gl target=_blank rel="noopener noreferrer" class="navbar__item navbar__link">Blog</a></div><div class="theme-layout-navbar-right navbar__items navbar__items--right"><div class="navbar__item navbar-badge"><a class=navbar-project-badge href=https://www.npmjs.com/package/@luma.gl/core target=_blank rel="noopener noreferrer" aria-label="@luma.gl/core on npm"><img src="https://img.shields.io/npm/dm/@luma.gl/core?label=downloads" alt="Monthly npm downloads for @luma.gl/core" height=20 /><svg class=navbar-project-icon viewBox="0 0 18 7" width=24 height=20 aria-hidden=true focusable=false><path fill=currentColor d="M0 0v6h5v1h4V6h9V0H0zm5 5H4V1h1v4zm4 0H7V1h3v4H9zm8 0h-1V1h1v4zM8 2v2h1V2H8z"/></svg><span>npm</span></a></div><div class="navbar__item navbar-badge"><a class=navbar-project-badge href=https://github.com/visgl/luma.gl target=_blank rel="noopener noreferrer" aria-label="luma.gl on GitHub"><img src="https://img.shields.io/github/stars/visgl/luma.gl.svg?style=flat-square&label=%E2%98%85&logo=github&logoColor=white&color=24292f&labelColor=24292f" alt="GitHub stars" height=20 /><svg class=navbar-project-icon viewBox="0 0 24 24" width=20 height=20 aria-hidden=true focusable=false><path fill=currentColor d="M12 .297C5.37.297 0 5.67 0 12.297c0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.043-1.61-4.043-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.09-.745.083-.729.083-.729 1.205.084 1.838 1.237 1.838 1.237 1.07 1.835 2.807 1.305 3.492.998.108-.776.418-1.305.762-1.605-2.665-.3-5.467-1.334-5.467-5.931 0-1.31.467-2.381 1.236-3.221-.124-.303-.536-1.524.118-3.176 0 0 1.008-.322 3.301 1.23a11.52 11.52 0 0 1 3.003-.404c1.018.005 2.042.138 3.003.404 2.291-1.552 3.297-1.23 3.297-1.23.656 1.652.244 2.873.12 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.628-5.479 5.925.43.372.823 1.102.823 2.222 0 1.606-.015 2.898-.015 3.293 0 .322.216.694.825.576C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>GitHub</span></a></div><div class=navbar__item><a href=https://openvisualization.com target=_blank style="content: ''; height: 24px; width: 80px; background-image: url('/openjs-foundation.svg'); background-repeat: no-repeat;  background-size: 80px 24px; display: flex"></a></div><div class="toggle_ki11 colorModeToggle_Hewu"><button class="clean-btn toggleButton_MMFG toggleButtonDisabled_Uw7m" type=button disabled title="system mode" aria-label="Switch between dark and light mode (currently system mode)"><svg viewBox="0 0 24 24" width=24 height=24 aria-hidden=true class="toggleIcon_k9hJ lightToggleIcon_lgto"><path fill=currentColor d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"/></svg><svg viewBox="0 0 24 24" width=24 height=24 aria-hidden=true class="toggleIcon_k9hJ darkToggleIcon_U96C"><path fill=currentColor d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"/></svg><svg viewBox="0 0 24 24" width=24 height=24 aria-hidden=true class="toggleIcon_k9hJ systemToggleIcon_E5c0"><path fill=currentColor d="m12 21c4.971 0 9-4.029 9-9s-4.029-9-9-9-9 4.029-9 9 4.029 9 9 9zm4.95-13.95c1.313 1.313 2.05 3.093 2.05 4.95s-0.738 3.637-2.05 4.95c-1.313 1.313-3.093 2.05-4.95 2.05v-14c1.857 0 3.637 0.737 4.95 2.05z"/></svg></button></div><div class=navbarSearchContainer_bzqh><div class=dsla-search-wrapper><div class=dsla-search-field data-tags=default,docs-default-current,docs-examples-current></div></div></div></div></div><div role=presentation class=navbar-sidebar__backdrop></div></nav><div id=__docusaurus_skipToContent_fallback class="theme-layout-main main-wrapper mainWrapper_MB5r"><div class=docsWrapper__sE8><button aria-label="Scroll back to top" class="clean-btn theme-back-to-top-button backToTopButton_iEvu" type=button></button><div class=docRoot_DfVB><main class="docMainContainer_a9sJ docMainContainerEnhanced_grEJ"><div class="container padding-top--md padding-bottom--lg"><div class=row><div class="col docItemCol_Qr34"><div class=docItemContainer_tjFy><article><div class="tocCollapsible_wXna theme-doc-toc-mobile tocMobile_Ojys"><button type=button class="clean-btn tocCollapsibleButton_iI2p">On this page</button></div><div class="theme-doc-markdown markdown"><header><h1>Class: Computation</h1></header>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L81 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:81</a></p>
+<p>v9 Model API
+A model</p>
+<ul>
+<li class="">automatically reuses pipelines (programs) when possible</li>
+<li class="">automatically rebuilds pipelines if necessary to accommodate changed settings
+shaders integration</li>
+<li class="">accepts modules and performs shader transpilation</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_tleR" id=constructors>Constructors<a href=#constructors class=hash-link aria-label="Direct link to Constructors" title="Direct link to Constructors" translate=no>​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=constructor>Constructor<a href=#constructor class=hash-link aria-label="Direct link to Constructor" title="Direct link to Constructor" translate=no>​</a></h3>
+<blockquote>
+<p><strong>new Computation</strong>(<code>device</code>, <code>props</code>): <code>Computation</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L167 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:167</a></p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=parameters>Parameters<a href=#parameters class=hash-link aria-label="Direct link to Parameters" title="Direct link to Parameters" translate=no>​</a></h4>
+<h5 class="anchor anchorTargetStickyNavbar_tleR" id=device>device<a href=#device class=hash-link aria-label="Direct link to device" title="Direct link to device" translate=no>​</a></h5>
+<p><code>Device</code></p>
+<h5 class="anchor anchorTargetStickyNavbar_tleR" id=props>props<a href=#props class=hash-link aria-label="Direct link to props" title="Direct link to props" translate=no>​</a></h5>
+<p><a class="" href=/docs/api-reference/generated/engine/type-aliases/ComputationProps><code>ComputationProps</code></a></p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=returns>Returns<a href=#returns class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h4>
+<p><code>Computation</code></p>
+<h2 class="anchor anchorTargetStickyNavbar_tleR" id=properties>Properties<a href=#properties class=hash-link aria-label="Direct link to Properties" title="Direct link to Properties" translate=no>​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=_lastlogtime>_lastLogTime<a href=#_lastlogtime class=hash-link aria-label="Direct link to _lastLogTime" title="Direct link to _lastLogTime" translate=no>​</a></h3>
+<blockquote>
+<p><strong>_lastLogTime</strong>: <code>number</code> = <code>0</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L450 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:450</a></p>
+<p>Throttle draw call logging</p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=_logopen>_logOpen<a href=#_logopen class=hash-link aria-label="Direct link to _logOpen" title="Direct link to _logOpen" translate=no>​</a></h3>
+<blockquote>
+<p><strong>_logOpen</strong>: <code>boolean</code> = <code>false</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L451 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:451</a></p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=_pipelineneedsupdate>_pipelineNeedsUpdate<a href=#_pipelineneedsupdate class=hash-link aria-label="Direct link to _pipelineNeedsUpdate" title="Direct link to _pipelineNeedsUpdate" translate=no>​</a></h3>
+<blockquote>
+<p><strong>_pipelineNeedsUpdate</strong>: <code>string</code> | <code>false</code> = <code>'newly created'</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L159 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:159</a></p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=_uniformstore>_uniformStore<a href=#_uniformstore class=hash-link aria-label="Direct link to _uniformStore" title="Direct link to _uniformStore" translate=no>​</a></h3>
+<blockquote>
+<p><strong>_uniformStore</strong>: <code>UniformStore</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L157 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:157</a></p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=bindings>bindings<a href=#bindings class=hash-link aria-label="Direct link to bindings" title="Direct link to bindings" translate=no>​</a></h3>
+<blockquote>
+<p><strong>bindings</strong>: <code>Record</code>&lt;<code>string</code>, <code>Binding</code>> = <code>{}</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L143 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:143</a></p>
+<p>Bindings (textures, samplers, uniform buffers)</p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=device-1>device<a href=#device-1 class=hash-link aria-label="Direct link to device" title="Direct link to device" translate=no>​</a></h3>
+<blockquote>
+<p><code>readonly</code> <strong>device</strong>: <code>Device</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L134 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:134</a></p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=id>id<a href=#id class=hash-link aria-label="Direct link to id" title="Direct link to id" translate=no>​</a></h3>
+<blockquote>
+<p><code>readonly</code> <strong>id</strong>: <code>string</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L135 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:135</a></p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=pipeline>pipeline<a href=#pipeline class=hash-link aria-label="Direct link to pipeline" title="Direct link to pipeline" translate=no>​</a></h3>
+<blockquote>
+<p><strong>pipeline</strong>: <code>ComputePipeline</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L146 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:146</a></p>
+<p>The underlying GPU pipeline.</p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=pipelinefactory>pipelineFactory<a href=#pipelinefactory class=hash-link aria-label="Direct link to pipelineFactory" title="Direct link to pipelineFactory" translate=no>​</a></h3>
+<blockquote>
+<p><code>readonly</code> <strong>pipelineFactory</strong>: <code>PipelineFactory</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L137 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:137</a></p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=shader>shader<a href=#shader class=hash-link aria-label="Direct link to shader" title="Direct link to shader" translate=no>​</a></h3>
+<blockquote>
+<p><strong>shader</strong>: <code>Shader</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L151 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:151</a></p>
+<p>the underlying compiled compute shader</p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=shaderfactory>shaderFactory<a href=#shaderfactory class=hash-link aria-label="Direct link to shaderFactory" title="Direct link to shaderFactory" translate=no>​</a></h3>
+<blockquote>
+<p><code>readonly</code> <strong>shaderFactory</strong>: <code>ShaderFactory</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L138 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:138</a></p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=shaderinputs>shaderInputs<a href=#shaderinputs class=hash-link aria-label="Direct link to shaderInputs" title="Direct link to shaderInputs" translate=no>​</a></h3>
+<blockquote>
+<p><strong>shaderInputs</strong>: <a class="" href=/docs/api-reference/generated/engine/classes/ShaderInputs><code>ShaderInputs</code></a></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L154 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:154</a></p>
+<p>ShaderInputs instance</p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=source>source<a href=#source class=hash-link aria-label="Direct link to source" title="Direct link to source" translate=no>​</a></h3>
+<blockquote>
+<p><strong>source</strong>: <code>string</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L148 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:148</a></p>
+<p>Assembled compute shader source</p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=userdata>userData<a href=#userdata class=hash-link aria-label="Direct link to userData" title="Direct link to userData" translate=no>​</a></h3>
+<blockquote>
+<p><strong>userData</strong>: <code>object</code> = <code>{}</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L140 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:140</a></p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=index-signature>Index Signature<a href=#index-signature class=hash-link aria-label="Direct link to Index Signature" title="Direct link to Index Signature" translate=no>​</a></h4>
+<p>[<code>key</code>: <code>string</code>]: <code>unknown</code></p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=defaultprops>defaultProps<a href=#defaultprops class=hash-link aria-label="Direct link to defaultProps" title="Direct link to defaultProps" translate=no>​</a></h3>
+<blockquote>
+<p><code>static</code> <strong>defaultProps</strong>: <code>Required</code>&lt;<a class="" href=/docs/api-reference/generated/engine/type-aliases/ComputationProps><code>ComputationProps</code></a>></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L112 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:112</a></p>
+<h2 class="anchor anchorTargetStickyNavbar_tleR" id=methods>Methods<a href=#methods class=hash-link aria-label="Direct link to Methods" title="Direct link to Methods" translate=no>​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=_getbufferorconstantvalues>_getBufferOrConstantValues()<a href=#_getbufferorconstantvalues class=hash-link aria-label="Direct link to _getBufferOrConstantValues()" title="Direct link to _getBufferOrConstantValues()" translate=no>​</a></h3>
+<blockquote>
+<p><strong>_getBufferOrConstantValues</strong>(<code>attribute</code>, <code>dataType</code>): <code>string</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L485 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:485</a></p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=parameters-1>Parameters<a href=#parameters-1 class=hash-link aria-label="Direct link to Parameters" title="Direct link to Parameters" translate=no>​</a></h4>
+<h5 class="anchor anchorTargetStickyNavbar_tleR" id=attribute>attribute<a href=#attribute class=hash-link aria-label="Direct link to attribute" title="Direct link to attribute" translate=no>​</a></h5>
+<p><code>TypedArray</code> | <code>Buffer</code></p>
+<h5 class="anchor anchorTargetStickyNavbar_tleR" id=datatype>dataType<a href=#datatype class=hash-link aria-label="Direct link to dataType" title="Direct link to dataType" translate=no>​</a></h5>
+<p><code>any</code></p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=returns-1>Returns<a href=#returns-1 class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h4>
+<p><code>string</code></p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=_logdrawcallend>_logDrawCallEnd()<a href=#_logdrawcallend class=hash-link aria-label="Direct link to _logDrawCallEnd()" title="Direct link to _logDrawCallEnd()" translate=no>​</a></h3>
+<blockquote>
+<p><strong>_logDrawCallEnd</strong>(): <code>void</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L466 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:466</a></p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=returns-2>Returns<a href=#returns-2 class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h4>
+<p><code>void</code></p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=_logdrawcallstart>_logDrawCallStart()<a href=#_logdrawcallstart class=hash-link aria-label="Direct link to _logDrawCallStart()" title="Direct link to _logDrawCallStart()" translate=no>​</a></h3>
+<blockquote>
+<p><strong>_logDrawCallStart</strong>(): <code>void</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L453 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:453</a></p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=returns-3>Returns<a href=#returns-3 class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h4>
+<p><code>void</code></p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=_setpipelineneedsupdate>_setPipelineNeedsUpdate()<a href=#_setpipelineneedsupdate class=hash-link aria-label="Direct link to _setPipelineNeedsUpdate()" title="Direct link to _setPipelineNeedsUpdate()" translate=no>​</a></h3>
+<blockquote>
+<p><strong>_setPipelineNeedsUpdate</strong>(<code>reason</code>): <code>void</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L396 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:396</a></p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=parameters-2>Parameters<a href=#parameters-2 class=hash-link aria-label="Direct link to Parameters" title="Direct link to Parameters" translate=no>​</a></h4>
+<h5 class="anchor anchorTargetStickyNavbar_tleR" id=reason>reason<a href=#reason class=hash-link aria-label="Direct link to reason" title="Direct link to reason" translate=no>​</a></h5>
+<p><code>string</code></p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=returns-4>Returns<a href=#returns-4 class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h4>
+<p><code>void</code></p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=_updatepipeline>_updatePipeline()<a href=#_updatepipeline class=hash-link aria-label="Direct link to _updatePipeline()" title="Direct link to _updatePipeline()" translate=no>​</a></h3>
+<blockquote>
+<p><strong>_updatePipeline</strong>(): <code>ComputePipeline</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L400 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:400</a></p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=returns-5>Returns<a href=#returns-5 class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h4>
+<p><code>ComputePipeline</code></p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=_updatepipelineasync>_updatePipelineAsync()<a href=#_updatepipelineasync class=hash-link aria-label="Direct link to _updatePipelineAsync()" title="Direct link to _updatePipelineAsync()" translate=no>​</a></h3>
+<blockquote>
+<p><strong>_updatePipelineAsync</strong>(): <code>Promise</code>&lt;<code>ComputePipeline</code>></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L410 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:410</a></p>
+<p>Creates or replaces the pipeline through the backend's asynchronous compilation path.</p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=returns-6>Returns<a href=#returns-6 class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h4>
+<p><code>Promise</code>&lt;<code>ComputePipeline</code>></p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=destroy>destroy()<a href=#destroy class=hash-link aria-label="Direct link to destroy()" title="Direct link to destroy()" translate=no>​</a></h3>
+<blockquote>
+<p><strong>destroy</strong>(): <code>void</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L276 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:276</a></p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=returns-7>Returns<a href=#returns-7 class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h4>
+<p><code>void</code></p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=dispatch>dispatch()<a href=#dispatch class=hash-link aria-label="Direct link to dispatch()" title="Direct link to dispatch()" translate=no>​</a></h3>
+<blockquote>
+<p><strong>dispatch</strong>(<code>computePass</code>, <code>x</code>, <code>y?</code>, <code>z?</code>): <code>void</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L295 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:295</a></p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=parameters-3>Parameters<a href=#parameters-3 class=hash-link aria-label="Direct link to Parameters" title="Direct link to Parameters" translate=no>​</a></h4>
+<h5 class="anchor anchorTargetStickyNavbar_tleR" id=computepass>computePass<a href=#computepass class=hash-link aria-label="Direct link to computePass" title="Direct link to computePass" translate=no>​</a></h5>
+<p><code>ComputePass</code></p>
+<h5 class="anchor anchorTargetStickyNavbar_tleR" id=x>x<a href=#x class=hash-link aria-label="Direct link to x" title="Direct link to x" translate=no>​</a></h5>
+<p><code>number</code></p>
+<h5 class="anchor anchorTargetStickyNavbar_tleR" id=y>y?<a href=#y class=hash-link aria-label="Direct link to y?" title="Direct link to y?" translate=no>​</a></h5>
+<p><code>number</code></p>
+<h5 class="anchor anchorTargetStickyNavbar_tleR" id=z>z?<a href=#z class=hash-link aria-label="Direct link to z?" title="Direct link to z?" translate=no>​</a></h5>
+<p><code>number</code></p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=returns-8>Returns<a href=#returns-8 class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h4>
+<p><code>void</code></p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=dispatchindirect>dispatchIndirect()<a href=#dispatchindirect class=hash-link aria-label="Direct link to dispatchIndirect()" title="Direct link to dispatchIndirect()" translate=no>​</a></h3>
+<blockquote>
+<p><strong>dispatchIndirect</strong>(<code>computePass</code>, <code>indirectBuffer</code>, <code>indirectOffset?</code>): <code>void</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L306 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:306</a></p>
+<p>Dispatches a GPU-written workgroup count from an indirect buffer.</p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=parameters-4>Parameters<a href=#parameters-4 class=hash-link aria-label="Direct link to Parameters" title="Direct link to Parameters" translate=no>​</a></h4>
+<h5 class="anchor anchorTargetStickyNavbar_tleR" id=computepass-1>computePass<a href=#computepass-1 class=hash-link aria-label="Direct link to computePass" title="Direct link to computePass" translate=no>​</a></h5>
+<p><code>ComputePass</code></p>
+<h5 class="anchor anchorTargetStickyNavbar_tleR" id=indirectbuffer>indirectBuffer<a href=#indirectbuffer class=hash-link aria-label="Direct link to indirectBuffer" title="Direct link to indirectBuffer" translate=no>​</a></h5>
+<p><code>Buffer</code></p>
+<h5 class="anchor anchorTargetStickyNavbar_tleR" id=indirectoffset>indirectOffset?<a href=#indirectoffset class=hash-link aria-label="Direct link to indirectOffset?" title="Direct link to indirectOffset?" translate=no>​</a></h5>
+<p><code>number</code> = <code>0</code></p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=returns-9>Returns<a href=#returns-9 class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h4>
+<p><code>void</code></p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=predraw>predraw()<a href=#predraw class=hash-link aria-label="Direct link to predraw()" title="Direct link to predraw()" translate=no>​</a></h3>
+<blockquote>
+<p><strong>predraw</strong>(<code>commandEncoder</code>): <code>void</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L290 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:290</a></p>
+<p>Updates compute shader inputs before opening the compute pass that will
+consume them.</p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=parameters-5>Parameters<a href=#parameters-5 class=hash-link aria-label="Direct link to Parameters" title="Direct link to Parameters" translate=no>​</a></h4>
+<h5 class="anchor anchorTargetStickyNavbar_tleR" id=commandencoder>commandEncoder<a href=#commandencoder class=hash-link aria-label="Direct link to commandEncoder" title="Direct link to commandEncoder" translate=no>​</a></h5>
+<p><code>CommandEncoder</code></p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=returns-10>Returns<a href=#returns-10 class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h4>
+<p><code>void</code></p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=setbindings>setBindings()<a href=#setbindings class=hash-link aria-label="Direct link to setBindings()" title="Direct link to setBindings()" translate=no>​</a></h3>
+<blockquote>
+<p><strong>setBindings</strong>(<code>bindings</code>): <code>void</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L392 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:392</a></p>
+<p>Sets bindings (textures, samplers, uniform buffers)</p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=parameters-6>Parameters<a href=#parameters-6 class=hash-link aria-label="Direct link to Parameters" title="Direct link to Parameters" translate=no>​</a></h4>
+<h5 class="anchor anchorTargetStickyNavbar_tleR" id=bindings-1>bindings<a href=#bindings-1 class=hash-link aria-label="Direct link to bindings" title="Direct link to bindings" translate=no>​</a></h5>
+<p><code>Record</code>&lt;<code>string</code>, <code>Binding</code>></p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=returns-11>Returns<a href=#returns-11 class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h4>
+<p><code>void</code></p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=setinstancecount>setInstanceCount()<a href=#setinstancecount class=hash-link aria-label="Direct link to setInstanceCount()" title="Direct link to setInstanceCount()" translate=no>​</a></h3>
+<blockquote>
+<p><strong>setInstanceCount</strong>(<code>instanceCount</code>): <code>void</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L344 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:344</a></p>
+<p>Updates the instance count (used in draw calls)</p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=parameters-7>Parameters<a href=#parameters-7 class=hash-link aria-label="Direct link to Parameters" title="Direct link to Parameters" translate=no>​</a></h4>
+<h5 class="anchor anchorTargetStickyNavbar_tleR" id=instancecount>instanceCount<a href=#instancecount class=hash-link aria-label="Direct link to instanceCount" title="Direct link to instanceCount" translate=no>​</a></h5>
+<p><code>number</code></p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=returns-12>Returns<a href=#returns-12 class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h4>
+<p><code>void</code></p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=note>Note<a href=#note class=hash-link aria-label="Direct link to Note" title="Direct link to Note" translate=no>​</a></h4>
+<p>Any attributes with stepMode=instance need to be at least this big</p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=setshaderinputs>setShaderInputs()<a href=#setshaderinputs class=hash-link aria-label="Direct link to setShaderInputs()" title="Direct link to setShaderInputs()" translate=no>​</a></h3>
+<blockquote>
+<p><strong>setShaderInputs</strong>(<code>shaderInputs</code>): <code>void</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L348 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:348</a></p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=parameters-8>Parameters<a href=#parameters-8 class=hash-link aria-label="Direct link to Parameters" title="Direct link to Parameters" translate=no>​</a></h4>
+<h5 class="anchor anchorTargetStickyNavbar_tleR" id=shaderinputs-1>shaderInputs<a href=#shaderinputs-1 class=hash-link aria-label="Direct link to shaderInputs" title="Direct link to shaderInputs" translate=no>​</a></h5>
+<p><a class="" href=/docs/api-reference/generated/engine/classes/ShaderInputs><code>ShaderInputs</code></a></p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=returns-13>Returns<a href=#returns-13 class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h4>
+<p><code>void</code></p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=setshadermoduleprops>setShaderModuleProps()<a href=#setshadermoduleprops class=hash-link aria-label="Direct link to setShaderModuleProps()" title="Direct link to setShaderModuleProps()" translate=no>​</a></h3>
+<blockquote>
+<p><strong>setShaderModuleProps</strong>(<code>props</code>): <code>void</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L363 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:363</a></p>
+<p>Updates shader module settings (which results in uniforms being set)</p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=parameters-9>Parameters<a href=#parameters-9 class=hash-link aria-label="Direct link to Parameters" title="Direct link to Parameters" translate=no>​</a></h4>
+<h5 class="anchor anchorTargetStickyNavbar_tleR" id=props-1>props<a href=#props-1 class=hash-link aria-label="Direct link to props" title="Direct link to props" translate=no>​</a></h5>
+<p><code>Record</code>&lt;<code>string</code>, <code>any</code>></p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=returns-14>Returns<a href=#returns-14 class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h4>
+<p><code>void</code></p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=setvertexcount>setVertexCount()<a href=#setvertexcount class=hash-link aria-label="Direct link to setVertexCount()" title="Direct link to setVertexCount()" translate=no>​</a></h3>
+<blockquote>
+<p><strong>setVertexCount</strong>(<code>vertexCount</code>): <code>void</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L336 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:336</a></p>
+<p>Updates the vertex count (used in draw calls)</p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=parameters-10>Parameters<a href=#parameters-10 class=hash-link aria-label="Direct link to Parameters" title="Direct link to Parameters" translate=no>​</a></h4>
+<h5 class="anchor anchorTargetStickyNavbar_tleR" id=vertexcount>vertexCount<a href=#vertexcount class=hash-link aria-label="Direct link to vertexCount" title="Direct link to vertexCount" translate=no>​</a></h5>
+<p><code>number</code></p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=returns-15>Returns<a href=#returns-15 class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h4>
+<p><code>void</code></p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=note-1>Note<a href=#note-1 class=hash-link aria-label="Direct link to Note" title="Direct link to Note" translate=no>​</a></h4>
+<p>Any attributes with stepMode=vertex need to be at least this big</p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=updateshaderinputs>updateShaderInputs()<a href=#updateshaderinputs class=hash-link aria-label="Direct link to updateShaderInputs()" title="Direct link to updateShaderInputs()" translate=no>​</a></h3>
+<blockquote>
+<p><strong>updateShaderInputs</strong>(<code>commandEncoder?</code>): <code>void</code></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L385 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:385</a></p>
+<p>Flushes current shader-input values into the internal uniform store.</p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=parameters-11>Parameters<a href=#parameters-11 class=hash-link aria-label="Direct link to Parameters" title="Direct link to Parameters" translate=no>​</a></h4>
+<h5 class="anchor anchorTargetStickyNavbar_tleR" id=commandencoder-1>commandEncoder?<a href=#commandencoder-1 class=hash-link aria-label="Direct link to commandEncoder?" title="Direct link to commandEncoder?" translate=no>​</a></h5>
+<p><code>CommandEncoder</code></p>
+<p>Optional encoder used to order uniform uploads with
+subsequent compute commands.</p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=returns-16>Returns<a href=#returns-16 class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h4>
+<p><code>void</code></p>
+<hr/>
+<h3 class="anchor anchorTargetStickyNavbar_tleR" id=createasync>createAsync()<a href=#createasync class=hash-link aria-label="Direct link to createAsync()" title="Direct link to createAsync()" translate=no>​</a></h3>
+<blockquote>
+<p><code>static</code> <strong>createAsync</strong>(<code>device</code>, <code>props</code>): <code>Promise</code>&lt;<code>Computation</code>></p>
+</blockquote>
+<p>Defined in: <a href=https://github.com/visgl/luma.gl/blob/master/modules/engine/src/compute/computation.ts#L88 target=_blank rel="noopener noreferrer" class="">modules/engine/src/compute/computation.ts:88</a></p>
+<p>Creates a computation while allowing the backend to compile its pipeline asynchronously.</p>
+<p>Use this factory when several independent computations can be prepared together. Calling the
+constructor remains the synchronous compatibility path.</p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=parameters-12>Parameters<a href=#parameters-12 class=hash-link aria-label="Direct link to Parameters" title="Direct link to Parameters" translate=no>​</a></h4>
+<h5 class="anchor anchorTargetStickyNavbar_tleR" id=device-2>device<a href=#device-2 class=hash-link aria-label="Direct link to device" title="Direct link to device" translate=no>​</a></h5>
+<p><code>Device</code></p>
+<h5 class="anchor anchorTargetStickyNavbar_tleR" id=props-2>props<a href=#props-2 class=hash-link aria-label="Direct link to props" title="Direct link to props" translate=no>​</a></h5>
+<p><a class="" href=/docs/api-reference/generated/engine/type-aliases/ComputationProps><code>ComputationProps</code></a></p>
+<h4 class="anchor anchorTargetStickyNavbar_tleR" id=returns-17>Returns<a href=#returns-17 class=hash-link aria-label="Direct link to Returns" title="Direct link to Returns" translate=no>​</a></h4>
+<p><code>Promise</code>&lt;<code>Computation</code>></div><footer class="theme-doc-footer docusaurus-mt-lg"><div class="row margin-top--sm theme-doc-footer-edit-meta-row"><div class="col noPrint_QeZL"><a href=https://github.com/visgl/luma.gl/tree/master/docs/../docs/api-reference/generated/engine/classes/Computation.md target=_blank rel="noopener noreferrer" class=theme-edit-this-page><svg fill=currentColor height=20 width=20 viewBox="0 0 40 40" class=iconEdit_bHB7 aria-hidden=true><g><path d="m34.5 11.7l-3 3.1-6.3-6.3 3.1-3q0.5-0.5 1.2-0.5t1.1 0.5l3.9 3.9q0.5 0.4 0.5 1.1t-0.5 1.2z m-29.5 17.1l18.4-18.5 6.3 6.3-18.4 18.4h-6.3v-6.2z"/></g></svg>Edit this page</a></div><div class="col lastUpdated_ydrU"></div></div></footer></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Docs pages"></nav></div></div><div class="col col--3"><div class="tableOfContents_XG6w thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href=#constructors class="table-of-contents__link toc-highlight">Constructors</a><ul><li><a href=#constructor class="table-of-contents__link toc-highlight">Constructor</a></ul><li><a href=#properties class="table-of-contents__link toc-highlight">Properties</a><ul><li><a href=#_lastlogtime class="table-of-contents__link toc-highlight">_lastLogTime</a><li><a href=#_logopen class="table-of-contents__link toc-highlight">_logOpen</a><li><a href=#_pipelineneedsupdate class="table-of-contents__link toc-highlight">_pipelineNeedsUpdate</a><li><a href=#_uniformstore class="table-of-contents__link toc-highlight">_uniformStore</a><li><a href=#bindings class="table-of-contents__link toc-highlight">bindings</a><li><a href=#device-1 class="table-of-contents__link toc-highlight">device</a><li><a href=#id class="table-of-contents__link toc-highlight">id</a><li><a href=#pipeline class="table-of-contents__link toc-highlight">pipeline</a><li><a href=#pipelinefactory class="table-of-contents__link toc-highlight">pipelineFactory</a><li><a href=#shader class="table-of-contents__link toc-highlight">shader</a><li><a href=#shaderfactory class="table-of-contents__link toc-highlight">shaderFactory</a><li><a href=#shaderinputs class="table-of-contents__link toc-highlight">shaderInputs</a><li><a href=#source class="table-of-contents__link toc-highlight">source</a><li><a href=#userdata class="table-of-contents__link toc-highlight">userData</a><li><a href=#defaultprops class="table-of-contents__link toc-highlight">defaultProps</a></ul><li><a href=#methods class="table-of-contents__link toc-highlight">Methods</a><ul><li><a href=#_getbufferorconstantvalues class="table-of-contents__link toc-highlight">_getBufferOrConstantValues()</a><li><a href=#_logdrawcallend class="table-of-contents__link toc-highlight">_logDrawCallEnd()</a><li><a href=#_logdrawcallstart class="table-of-contents__link toc-highlight">_logDrawCallStart()</a><li><a href=#_setpipelineneedsupdate class="table-of-contents__link toc-highlight">_setPipelineNeedsUpdate()</a><li><a href=#_updatepipeline class="table-of-contents__link toc-highlight">_updatePipeline()</a><li><a href=#_updatepipelineasync class="table-of-contents__link toc-highlight">_updatePipelineAsync()</a><li><a href=#destroy class="table-of-contents__link toc-highlight">destroy()</a><li><a href=#dispatch class="table-of-contents__link toc-highlight">dispatch()</a><li><a href=#dispatchindirect class="table-of-contents__link toc-highlight">dispatchIndirect()</a><li><a href=#predraw class="table-of-contents__link toc-highlight">predraw()</a><li><a href=#setbindings class="table-of-contents__link toc-highlight">setBindings()</a><li><a href=#setinstancecount class="table-of-contents__link toc-highlight">setInstanceCount()</a><li><a href=#setshaderinputs class="table-of-contents__link toc-highlight">setShaderInputs()</a><li><a href=#setshadermoduleprops class="table-of-contents__link toc-highlight">setShaderModuleProps()</a><li><a href=#setvertexcount class="table-of-contents__link toc-highlight">setVertexCount()</a><li><a href=#updateshaderinputs class="table-of-contents__link toc-highlight">updateShaderInputs()</a><li><a href=#createasync class="table-of-contents__link toc-highlight">createAsync()</a></ul></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class=footer__title>Other vis.gl Libraries</div><ul class="footer__items clean-list"><li class=footer__item><a href=https://deck.gl target=_blank rel="noopener noreferrer" class=footer__link-item>deck.gl<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPrP><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://loaders.gl target=_blank rel="noopener noreferrer" class=footer__link-item>loaders.gl<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPrP><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://visgl.github.io/react-map-gl target=_blank rel="noopener noreferrer" class=footer__link-item>react-map-gl<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPrP><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://visgl.github.io/deck.gl-community/ target=_blank rel="noopener noreferrer" class=footer__link-item>deck.gl-community<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPrP><use href=#theme-svg-external-link /></svg></a></ul></div><div class="theme-layout-footer-column col footer__col"><div class=footer__title>More</div><ul class="footer__items clean-list"><li class=footer__item><a href=https://slack-invite.openjsf.org target=_blank rel="noopener noreferrer" class=footer__link-item>Slack workspace<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPrP><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://medium.com/vis-gl target=_blank rel="noopener noreferrer" class=footer__link-item>vis.gl blog on Medium<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPrP><use href=#theme-svg-external-link /></svg></a><li class=footer__item><a href=https://github.com/visgl/luma.gl target=_blank rel="noopener noreferrer" class=footer__link-item>GitHub<svg width=13.5 height=13.5 aria-label="(opens in new tab)" class=iconExternalLink_nPrP><use href=#theme-svg-external-link /></svg></a></ul></div></div><div class="footer__bottom text--center"><div class=footer__copyright><div class=footer__legal-notice>Copyright <a href=https://openjsf.org>OpenJS Foundation</a> and luma.gl contributors. All rights reserved. The <a href=https://openjsf.org>OpenJS Foundation</a> has registered trademarks and uses trademarks. For a list of trademarks of the <a href=https://openjsf.org>OpenJS Foundation</a>, please see our <a href=https://trademark-policy.openjsf.org/>Trademark Policy</a> and <a href=https://trademark-list.openjsf.org/>Trademark List</a>. Trademarks and logos not indicated on the <a href=https://trademark-list.openjsf.org>list of OpenJS Foundation trademarks</a> are trademarks™ or registered® trademarks of their respective holders. Use of them does not imply any affiliation with or endorsement by them.</div><div class=footer__legal-links><a href=/docs/references-and-credits>References and credits</a> | <a href=https://openjsf.org/>The OpenJS Foundation</a> | <a href=https://ai-coding-assistants-policy.openjsf.org/>AI Coding Assistants Policy</a> | <a href=https://bylaws.openjsf.org/>Bylaws</a> | <a href=https://code-of-conduct.openjsf.org>Code of Conduct</a> | <a href=https://www.linuxfoundation.org/cookies/>Cookie Policy</a> | <a href=https://privacy-policy.openjsf.org/>Privacy Policy</a> | <a href=https://terms-of-use.openjsf.org/>Terms of Use</a> | <a href=https://trademark-list.openjsf.org/>Trademark List</a> | <a href=https://trademark-policy.openjsf.org/>Trademark Policy</a></div></div></div></div></footer></div></body>

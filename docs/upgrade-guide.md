@@ -1,144 +1,94 @@
 # Upgrade Guide
 
-The upgrade guide lists breaking changes in each major and minor version of the luma.gl API, and provides information on how to update applications.
+## Upgrading to v10.0[​](#upgrading-to-v100 "Direct link to Upgrading to v10.0")
 
-Upgrade instructions assume that you are upgrading from the immediately previous release. If you are upgrading across multiple releases you will want to consider the release notes for all intermediary releases.
+This section covers upgrades from stable luma.gl 9.x to 10.0. Update the luma.gl packages together and regenerate your lockfile.
 
-luma.gl largely follows [SEMVER](https://semver.org) conventions. Breaking changes are typically only done in major versions, minor version bumps bring new functionality but few breaking changes, and patch releases typically contain only low-risk fixes.
+### Fullscreen effects[​](#fullscreen-effects "Direct link to Fullscreen effects")
 
-*For detailed commit level logs that include alpha and beta releases, see the [CHANGELOG](https://github.com/visgl/luma.gl/blob/master/CHANGELOG.md) in the github repository.*
+Replace `ShaderPassRenderer` with `EffectRenderer` from `@luma.gl/engine`. Pass effect definitions through the `effects` option. Use definitions from `@luma.gl/engine/effects` for built-in effects.
+
+For custom effects, move `ShaderPass` draws into an `EffectDefinition`. Declare each draw as a `filter` or `sample` pass with a `ShaderModule`. Move `CompositeShaderPass` render targets into `resources` and its ordered steps into `passes`. Use `EffectRendererProps` and `EffectRenderOptions` for construction and frame options. See the [declarative effects guide](https://luma.gl/docs/api-guide/shaders/declarative-effects.md) for examples.
+
+Built-in effect configuration types use the `EffectOptions` suffix, such as `BloomEffectOptions` and `SSREffectOptions`. For G-buffer and clustered lighting bindings, use `getBindings()`. To supply a depth range explicitly, use `ClusteredLightGrid.getUniformsForDepthRange(nearPlane, farPlane)`. The corresponding public types are `GBufferBindings` and `ClusteredLightGridUniforms`.
+
+### Graph fullscreen draws[​](#graph-fullscreen-draws "Direct link to Graph fullscreen draws")
+
+Use `GPUFullscreenDrawOperation` and `GPUFullscreenDrawOperationProps` from `@luma.gl/graph`. The operation type is now `fullscreen-draw`. Its WGSL fragment source, named inputs, parameters, and output descriptor work as before.
+
+### Package imports[​](#package-imports "Direct link to Package imports")
+
+| v9 package                          | v10 entry point                                                                                          |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `@luma.gl/webgl`, `@luma.gl/webgpu` | `@luma.gl/core/webgl`, `@luma.gl/core/webgpu`                                                            |
+| `@luma.gl/constants`                | `@luma.gl/core/webgl-constants`                                                                          |
+| `@luma.gl/webgl/debug`              | `@luma.gl/core/webgl-debug`                                                                              |
+| `@luma.gl/shadertools`              | `@luma.gl/shaders`                                                                                       |
+| `@luma.gl/effects`                  | `@luma.gl/engine/effects`                                                                                |
+| `@luma.gl/gltf`                     | `@luma.gl/engine/gltf`                                                                                   |
+| `@luma.gl/splats`                   | `@luma.gl/engine/splats`                                                                                 |
+| `@luma.gl/text`                     | `@luma.gl/engine/text`                                                                                   |
+| `@luma.gl/arrow`                    | `@luma.gl/graph/arrow` for GPU data and `@luma.gl/engine/arrow` for rendering adapters                   |
+| `@luma.gl/test-utils`               | `@luma.gl/core/test-utils`                                                                               |
+| `@luma.gl/gpgpu`                    | [Graph](https://luma.gl/docs/api-reference/graph.md) for GPU operations and Engine for model integration |
+
+Use the [package index](https://luma.gl/docs/packages.md) to find APIs formerly imported from `@luma.gl/experimental`. Scene rendering moved into `@luma.gl/anari`.
+
+For direct math.gl 5.0 imports, use the public subpaths. Use `@math.gl/core/matrix` for matrix and vector helpers, `@math.gl/core/types` for array types, and `@math.gl/geometry/primitives` for geometry classes. Use hyphenated projection subpaths such as `@math.gl/geospatial/projection-types`.
+
+### WebGPU device feature levels[​](#webgpu-device-feature-levels "Direct link to WebGPU device feature levels")
+
+Use `featureLevel: 'core-max'` where you previously requested `'max'`. Update comparisons of `device.info.featureLevel` and use `webgpu-core-max` for the corresponding example backend and browser tooling.
+
+### Shaders and drawing[​](#shaders-and-drawing "Direct link to Shaders and drawing")
+
+* Create a `GLSLShaderAssembler` or `WGSLShaderAssembler` and pass it as `shaderAssembler` when an application needs shared hooks or modules.
+
+* Import `GL` from `@luma.gl/core/webgl-constants`. The `@luma.gl/core/webgl` adapter entry no longer exports it.
+
+* On WebGL, indexed draws take `firstIndex` in index elements. Divide an old byte offset by the index element size. Use `firstVertex` for non-indexed draws.
+
+* If application code draws a model’s retained pipeline directly, pass the model’s current draw parameters. Calls through `Model.draw()` do this automatically.
+
+* The fullscreen effect factories and `configureEffect` were removed. Pass the effect definition and its construction options inline as `{effect, options}`. See the [declarative effects guide](https://luma.gl/docs/api-guide/shaders/declarative-effects.md).
+
+### Resources and assets[​](#resources-and-assets "Direct link to Resources and assets")
+
+* Destroying an owned WebGL device requests context loss. If you need to reuse the canvas and its context after destroying the wrapper, create the device with `ownsHandle: false`. An attached WebGL context is borrowed by default.
+* Narrow `userData` and glTF `extras` before reading properties. These values use TypeScript’s `unknown` type.
+* Supply an image-loading callback to `loadPBREnvironment()`. Install loaders.gl separately if your application uses it for asset loading.
+* Validate all geometry indices against the supplied vertices, including indices outside an explicit draw count. See the [geometry reference](https://luma.gl/docs/api-reference/engine/geometry.md).
+
+### GPUGroupAggregation sum and mean limits[​](#gpugroupaggregation-sum-and-mean-limits "Direct link to GPUGroupAggregation sum and mean limits")
+
+`GPUGroupAggregation` `sum` and `mean` now reduce graph-owned partials in a fixed order instead of using float atomics. The props are unchanged, but the operation has new capacity limits:
+
+* An unpartitioned pass with more than 16,777,215 groups throws when the operation adds its command nodes. Count, minimum, and maximum keep their previous limits.
+* Each operation allocates a transient partial-sum array of up to about 4 MB, or `4 × groupCount` bytes above about one million groups. Mean allocates a second array of the same size for partial counts. The `maxMeanScratchBytes` option caps each mean array. The graph throws when one array exceeds the device's `maxStorageBufferBindingSize`.
+* Results are bitwise repeatable across runs on the same device, but can differ from earlier releases in the last bits because the addition order changed. Accumulation is still sequential `float32`, so cancellation-heavy inputs can lose small terms.
+
+See [GPUGroupAggregation](https://luma.gl/docs/api-reference/experimental/gpu-core/gpu-group-aggregation.md) for details.
 
 ## Upgrading to v9.4[​](#upgrading-to-v94 "Direct link to Upgrading to v9.4")
 
-**@luma.gl/core**
-
-* WebGPU device creation now defaults to the portable `DeviceProps.featureLevel: 'core'`. Applications that relied on luma.gl requesting every adapter feature and supported limit should pass `featureLevel: 'max'`.
-* Render draw state is now owned by `RenderPass`. `RenderPipelineProps.bindings`, `RenderPipelineProps.bindGroups`, `RenderPipeline.setBindings()`, and `RenderPipeline.draw()` are deprecated compatibility APIs. Migrate low-level rendering code to `renderPass.setPipeline()`, `renderPass.setBindings()`, `renderPass.setVertexArray()`, and `renderPass.draw()`.
-* `CommandEncoder.finish()` no longer accepts command-buffer properties, and the `CommandBufferProps` type has been removed. Set `id` and `userData` on the command encoder; the finished command buffer inherits them.
-
-**@luma.gl/engine**
-
-* `BufferTransform.run()` now creates its render pass with `discard: true` by default, avoiding unnecessary attachment stores for transform-feedback-only workloads. Applications that attach a framebuffer and consume rasterized fragment output must pass `discard: false` to `run()`.
-* `Model.predraw(commandEncoder)` now requires an explicit command encoder. Call it with the encoder that will be submitted when ordered pre-draw uploads must be shared across multiple draws or viewports. Normal `Model.draw(renderPass)` calls continue to perform their own pre-draw work.
-* `makeGPUGeometry()` now interleaves CPU geometry attributes into a single vertex buffer by default. Callers that require separate attribute buffers should create those buffers and construct `GPUGeometry` explicitly with the corresponding `bufferLayout`.
-* On WebGL, `Model.setParameters()` no longer replaces `model.pipeline` (since v9.4.3). `Model.draw()` passes the model's current parameters to every draw call, as before. Code that draws `model.pipeline` directly without passing `parameters` gets the parameters the retained pipeline was created with; pass `model.parameters` to the draw call instead.
-
-**@luma.gl/webgl**
-
-* WebGLDeveloperTools and Spector integration now require `import '@luma.gl/webgl/debug'` before enabling `debugWebGL` or `debugSpectorJS`. This keeps debug-only code and the full GL enum out of normal adapter application bundles.
-
-**@luma.gl/webgpu**
-
-* `getShaderLayoutFromWGSL()` now uses lightweight interface scanning and returns `null` when WGSL is ambiguous or outside the supported subset. Raw render and compute pipelines must provide an explicit `shaderLayout` in that case. Uniform-buffer member reflection is no longer included in the returned layout.
-
-**@luma.gl/shadertools**
-
-* `ShaderAssembler` is now abstract and can no longer be constructed directly. Replace `new ShaderAssembler()` with `new GLSLShaderAssembler()` for GLSL or `new WGSLShaderAssembler()` for WGSL.
-* `ShaderAssembler.getDefaultShaderAssembler()` now requires an explicit shader language. Replace calls without an argument with `ShaderAssembler.getDefaultShaderAssembler('glsl')` or `ShaderAssembler.getDefaultShaderAssembler('wgsl')`.
-* `assembleGLSLShaderPair()` is available only on `GLSLShaderAssembler`, and `assembleWGSLShader()` is available only on `WGSLShaderAssembler`. Narrow existing `ShaderAssembler` references with `instanceof GLSLShaderAssembler` or `instanceof WGSLShaderAssembler` before assembling shader source.
+Review any custom shader injection hooks and the rendering options documented in the [v9.4.2 guide](https://github.com/visgl/luma.gl/blob/v9.4.2/docs/upgrade-guide.md#upgrading-to-v94).
 
 ## Upgrading to v9.3[​](#upgrading-to-v93 "Direct link to Upgrading to v9.3")
 
-**Potentially breaking behavior**
-
-* `AsyncTexture` has been renamed to `DynamicTexture`.
-* Scenegraph creation API has been improved, see [`createScenegraphsFromGLTF()`](https://luma.gl/docs/api-reference/gltf.md).
-* gltf module now creates `DynamicTexture` instances rather than raw `Texture`s.
-* glTF texture sampling now defaults to linear filtering when a glTF sampler omits explicit filter settings. Applications relying on the previous nearest-neighbor default should verify visual output and set sampler filters explicitly when nearest sampling is required.
-* The legacy feature flag `timer-query-webgl` has been removed. Replace checks for `timer-query-webgl` with `timestamp-query` for GPU timestamp/query support on both WebGPU and WebGL.
-* `PipelineFactory` and `ShaderFactory` now import from `@luma.gl/core` instead of `@luma.gl/engine`.
+Review shader type layout and portability changes in the [v9.4.2 guide](https://github.com/visgl/luma.gl/blob/v9.4.2/docs/upgrade-guide.md#upgrading-to-v93).
 
 ## Upgrading to v9.2[​](#upgrading-to-v92 "Direct link to Upgrading to v9.2")
 
-v9.2 brings full WebGPU support. Some additional deprecations and breaking changes have been necessary, but apart from the `Texture` -> `AsyncTexture` split, impact on most applications should be minimal.
-
-**New VertexFormats**
-
-* `VertexFormat` Replace `'unorm8-webgl'` with `'unorm8'`.
-
-**Texture and AsyncTexture**
-
-* The `Texture` class has been simplified to the minimum API required for GPU portability. The `AsyncTexture` texture class provides a higher-level API and is recommended for most applications.
-* `device.createTexture()` no longer accepts `props.data`: Use `AsyncTexture` or call `texture.setImageData()`
-* `device.createTexture()` no longer accepts `props.mipmaps`: Use `AsyncTexture` (or call `texture.generateMipmapsWebGL()`)
-* On WebGPU, mipmap generation now lives in `AsyncTexture.generateMipmaps()`, not in core `Texture`.
-* WebGPU `AsyncTexture` uses render passes for `2d`, `2d-array`, `cube`, and `cube-array`, and a compute path for `3d`.
-* Unsupported WebGPU formats now fail explicitly when mipmap generation is requested, instead of silently acting as a no-op.
-* `TextureFormat` Correct the PVRTC 2bpp RGB format spelling from `pvrtc-rbg2unorm-webgl` to `pvrtc-rgb2unorm-webgl`.
-
-**Removal of WebGL uniform support**
-
-* The transition from uniforms to uniform buffers is complete, and remaining support for non-buffer uniforms has been removed.
-* `core`: `Renderpipeline.setUniformsWebGL()` dropped, use uniform buffer bindings
-* `engine`: `Model.setUniformsWebGL()` deprecated, use uniform buffer bindings
-* `shadertools`: WebGL1 shader modules have been removed, use the new modules uniform buffer-based counterparts.
-
-**`CanvasContext` simplifications**
-
-* `canvasContext.devicePixelWidth` and `canvasContext.devicePixelHeight` are now kept updated to exact device pixel size of underlying canvas.
-* Instead `canvasContext.setDrawingBufferSize()` to explicitly control drawing buffer size, if not using `CanvasContextProps.autoResize`
-* A new `DeviceProps.onResize` callback can be used to react to changes.
-
-**Minor changes**
-
-* `core`: The shader types has been refactored, some shader type names have changed. These are typically not used directly by applications.
+See the [v9.4.2 guide](https://github.com/visgl/luma.gl/blob/v9.4.2/docs/upgrade-guide.md#upgrading-to-v92) for device, resource, and rendering API changes.
 
 ## Upgrading to v9.1[​](#upgrading-to-v91 "Direct link to Upgrading to v9.1")
 
-v9.1 continues to build out WebGPU support. Some additional deprecations and breaking changes have been necessary, but impact on most applications should be minimal.
-
-**Major change: Adapters**
-
-* When initializing luma.gl, applications now import an `Adapter` singleton from the WebGPU and/or the WebGL module, and passes the adapter object(s) to `luma.createDevice()`, `makeAnimationLoop` etc.
-* `luma.registerDevices()` can be replaced with `luma.registerAdapters()` if global registration is still desired.
-
-**Major change: Texture and AsyncTextures**
-
-* The texture API is being streamlined to work symmetrically across WebGPU and WebGL.
-* `Texture.copyExternalImage()` and `Texture.copyImageData()` replaces `Texture.setImageData()` when initializing texture memory with image data.
-* `Textures` no longer accept promises when setting data (e.g. from `loadImageBitmap(url)`.
-* Instead, a new `AsyncTexture` class does accept promises and creates actual `Textures` once the promise resolves and data is available.
-* The `Model` class now accepts `AsyncTextures` as bindings and defers rendering until the underlying texture has been created.
-
-**@luma.gl/core**
-
-| Updated API                   | Status     | Replacement                                                                                                                       | Comment                                                                          |
-| ----------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `luma.registerDevices()`      | Deprecated | [`luma.registerAdapters()`](https://luma.gl/docs/api-reference/core/luma.md#lumaregisteradapters).                                | Adapters provide a cleaner way to work with GPU backends.                        |
-| `DeviceProps.canvas`          | Moved      | [`DeviceProps.createCanvasContext`](https://luma.gl/docs/api-reference/core/canvas-context.md#canvascontextprops).                | Move canvas related props to `props.createCanvasContext: {}`.                    |
-| `DeviceProps.<webgl options>` | Moved      | [`DeviceProps.webgl.<options>`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/getContext#contextattributes). | Move canvas related props to `props.webgl: {}`.                                  |
-| `DeviceProps.break`           | Removed    | —                                                                                                                                 | Use an alternative [debugger](https://luma.gl/docs/developer-guide/debugging.md) |
-| `TextureProps.data` (Promise) | Removed    | `AsyncTexture` class                                                                                                              | `Texture` no longer accept promises. Use `AsyncTexture`                          |
-| `Parameters.blend`            | New        | —                                                                                                                                 | Explicit activation of color blending                                            |
-| `triangle-fan-webgl` topology | Removed    | `triangle-strip`.                                                                                                                 | Reorganize your geometries                                                       |
-| `line-loop-webgl` topology    | Removed    | `line-list`.                                                                                                                      | Reorganize your geometries                                                       |
-| `glsl` shader template string | Removed    | `/* glsl */` comment                                                                                                              | Enable syntax highlighting in vscode using before shader string                  |
-| `depth24unorm-stencil8`       | Removed    | `depth24plus-stencil8`                                                                                                            | The `TextureFormat` was dropped from the WebGPU spec                             |
-| `rgb8unorm-unsized`           | Removed    | `rgb8unorm`                                                                                                                       | Drop support for unsized WebGL1 `TextureFormat`                                  |
-| `rgba8unorm-unsized`          | Removed    | `rgb8aunorm`                                                                                                                      | Drop support for unsized WebGL1 `TextureFormat`                                  |
-
-**@luma.gl/shadertools**
-
-| Updated API                          | Status  | Replacement                             | Comment                                            |
-| ------------------------------------ | ------- | --------------------------------------- | -------------------------------------------------- |
-| `ShaderModuleInstance`               | Removed | Use `ShaderModule` instead.             | Type has been removed.                             |
-| `initializeShaderModule()`           | Changed | —                                       | Initializes the original shader module object      |
-| `ShaderModuleInstance.getUniforms()` | Removed | `getShaderModuleUniforms(module, ...)`. | Interact directly with the shader module           |
-| `getDependencyGraph()`               | Removed | `getShaderModuleDependencies(module)` . | Interact directly with the shader module           |
-| `glsl` template string               | Removed | `/* glsl */` comment                    | Enable syntax highlighting in vscode using comment |
-
-**@luma.gl/effects**
-
-New module. All postprocessing effects that were previously in `@luma.gl/shadertools` are now exported from `@luma.gl/effects`.
-
-**@luma.gl/webgl**
-
-* `WebGLDeviceContext` - Note that luma.gl v9.1 and onwards set `DeviceProps.webgl.preserveDrawingBuffers` to `true` by default. This can be disabled for some (potential) memory savings and a (potential) minor performance boost on resource limited devices, such as mobile phones, at the cost of not being able to take screenshots or rendering to the screen without clearing it.
+See the [v9.4.2 guide](https://github.com/visgl/luma.gl/blob/v9.4.2/docs/upgrade-guide.md#upgrading-to-v91) for resource and canvas defaults.
 
 ## Upgrading to v9.0[​](#upgrading-to-v90 "Direct link to Upgrading to v9.0")
 
-luma.gl v9 is a major modernization of the luma.gl API, with many breaking changes, so the upgrade notes for this release are unusually long. To facilitate porting to the v9 release we have also provided a [Porting Guide](https://luma.gl/docs/legacy/porting-guide) that also provides more background information and discusses porting strategies.
+Follow the [Porting Guide](https://luma.gl/docs/legacy/porting-guide) to move from v8 to the device API.
 
 ## Upgrading to v8 and earlier releases[​](#upgrading-to-v8-and-earlier-releases "Direct link to Upgrading to v8 and earlier releases")
 
-This page only covers luma.gl v9 and later releases. For information on upgrading to from v8 and earlier releases, see the [Legacy Upgrade Guide](https://luma.gl/docs/legacy/legacy-upgrade-guide).
+[v8.5](https://github.com/visgl/luma.gl/blob/v9.4.2/docs/legacy/legacy-upgrade-guide.md#upgrading-to-v85) · [v8.0](https://github.com/visgl/luma.gl/blob/v9.4.2/docs/legacy/legacy-upgrade-guide.md#upgrading-to-v80) · [v7.3](https://github.com/visgl/luma.gl/blob/v9.4.2/docs/legacy/legacy-upgrade-guide.md#upgrading-to-v73) · [v7.0](https://github.com/visgl/luma.gl/blob/v9.4.2/docs/legacy/legacy-upgrade-guide.md#upgrading-to-v70) · [v6.0](https://github.com/visgl/luma.gl/blob/v9.4.2/docs/legacy/legacy-upgrade-guide.md#upgrading-to-v60) · [v5.3](https://github.com/visgl/luma.gl/blob/v9.4.2/docs/legacy/legacy-upgrade-guide.md#upgrading-to-v53) · [v5.2](https://github.com/visgl/luma.gl/blob/v9.4.2/docs/legacy/legacy-upgrade-guide.md#upgrading-to-v52) · [v5.0](https://github.com/visgl/luma.gl/blob/v9.4.2/docs/legacy/legacy-upgrade-guide.md#upgrading-to-v50) · [v4.0](https://github.com/visgl/luma.gl/blob/v9.4.2/docs/legacy/legacy-upgrade-guide.md#upgrading-to-v40) · [v3.0](https://github.com/visgl/luma.gl/blob/v9.4.2/docs/legacy/legacy-upgrade-guide.md#upgrading-to-v30)

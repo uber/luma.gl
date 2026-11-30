@@ -3,8 +3,13 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Device, Texture} from '@luma.gl/core';
-import {AnimationLoopTemplate, ShaderPassRenderer, type AnimationProps} from '@luma.gl/engine';
-import type {ShaderPass} from '@luma.gl/shadertools';
+import {
+  AnimationLoopTemplate,
+  EffectRenderer,
+  type AnimationProps,
+  type EffectDefinition
+} from '@luma.gl/engine';
+import type {ShaderModule} from '@luma.gl/shaders';
 import type {
   Panel,
   SettingDescriptor,
@@ -20,8 +25,17 @@ import {
   makeExampleTabbedPanel,
   makeHtmlCustomPanel
 } from '../../example-panels';
-import {EFFECT_DETAILS, EFFECT_SHADER_PASSES} from './effect-catalog';
-import {kineticScenePass} from './kinetic-scene-pass';
+import {loadSMAALookups} from './smaa-lookups';
+import {makeOpticalPreviewTextures} from './optical-preview';
+import {makeCurvesPreviewTexture} from './curves-preview';
+import {
+  EFFECT_DEFINITIONS,
+  EFFECT_DETAILS,
+  EFFECT_RADIUS_MODULES,
+  EFFECT_SHADER_PASSES
+} from './effect-catalog';
+import {kineticSceneEffect, kineticScenePass} from './kinetic-scene-pass';
+import {layerPreviewBackdrop} from './layer-preview';
 import {
   DEFAULT_LOOK_NAME,
   LookName,
@@ -65,12 +79,20 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
 
   readonly device: Device;
   readonly sourceTexture: Texture;
-  readonly shaderPassMap: Record<string, ShaderPass>;
+  /** The RGBA lookup table used by the Curves preview. */
+  private readonly curveTexture: Texture;
+  /** Procedural RG field used by the displacement preview. */
+  private readonly displacementTexture: Texture;
+  /** The synthetic highlight and visibility fields supplied to the optical effects. */
+  private readonly opticalTextures: ReturnType<typeof makeOpticalPreviewTextures>;
+  readonly shaderPassMap: Record<string, ShaderModule>;
   readonly settingsPanel: ExampleSettingsPanelManager;
   readonly panels: ExamplePanelManager;
-  readonly originalShaderPassRenderer: ShaderPassRenderer;
+  readonly originalEffectRenderer: EffectRenderer;
+  /** Presents the unstyled version of the layer on the same comparison background. */
+  private readonly originalLayerRenderer: EffectRenderer;
   effectValuesByName: Record<string, EffectState>;
-  shaderPassRenderer!: ShaderPassRenderer;
+  shaderPassRenderer!: EffectRenderer;
   selectedLookName: LookName = DEFAULT_LOOK_NAME;
   activePassNames: string[] = [];
   motionEnabled = true;
@@ -92,6 +114,9 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
       height: 1,
       format: 'rgba8unorm'
     });
+    this.displacementTexture = makeDisplacementTexture(device);
+    this.opticalTextures = makeOpticalPreviewTextures(device);
+    this.curveTexture = makeCurvesPreviewTexture(device);
     this.shaderPassMap = getShaderPasses();
     this.effectValuesByName = getInitialEffectValues(this.shaderPassMap);
     this.applyLookValues(LOOK_DEFINITIONS[this.selectedLookName]);
@@ -115,18 +140,34 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     });
     this.panels = new ExamplePanelManager({panel: this.makePanel()});
     this.panels.mount();
-    this.originalShaderPassRenderer = new ShaderPassRenderer(this.device, {
-      shaderPasses: [kineticScenePass]
+    this.originalEffectRenderer = new EffectRenderer(this.device, {
+      effects: [kineticSceneEffect]
     });
-    this.setShaderPasses(this.getActiveShaderPasses());
+    this.originalLayerRenderer = new EffectRenderer(this.device, {
+      effects: [kineticSceneEffect, layerPreviewBackdrop]
+    });
+    this.setEffects(this.getActiveEffects());
+  }
+
+  /** Lookup textures shared across all gallery uses of SMAA. */
+  private smaaLookups: Record<string, Texture> = {};
+
+  /** Load the SMAA tables before rendering the gallery. */
+  override async onInitialize(): Promise<void> {
+    this.smaaLookups = await loadSMAALookups(this.device);
   }
 
   onFinalize(): void {
     this.settingsPanel.finalize();
     this.panels.finalize();
     this.sourceTexture.destroy();
+    this.curveTexture.destroy();
+    this.displacementTexture.destroy();
+    for (const texture of Object.values(this.opticalTextures)) texture.destroy();
+    for (const texture of Object.values(this.smaaLookups)) texture.destroy();
     this.shaderPassRenderer?.destroy();
-    this.originalShaderPassRenderer.destroy();
+    this.originalEffectRenderer.destroy();
+    this.originalLayerRenderer.destroy();
   }
 
   onRender({time}: AnimationProps): void {
@@ -144,13 +185,20 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
       Math.max(Math.round(drawingBufferWidth * resolutionScale), 1),
       Math.max(Math.round(drawingBufferHeight * resolutionScale), 1)
     ]);
-    this.originalShaderPassRenderer.resize([drawingBufferWidth, drawingBufferHeight]);
-    const activeRenderer = this.comparisonOriginal
-      ? this.originalShaderPassRenderer
-      : this.shaderPassRenderer;
+    const originalRenderer = this.isLayerPreview
+      ? this.originalLayerRenderer
+      : this.originalEffectRenderer;
+    originalRenderer.resize([drawingBufferWidth, drawingBufferHeight]);
+    const activeRenderer = this.comparisonOriginal ? originalRenderer : this.shaderPassRenderer;
     activeRenderer.renderToScreen({
       sourceTexture: this.sourceTexture,
-      uniforms: this.makeActiveUniforms()
+      uniforms: this.makeActiveUniforms(),
+      bindings: {
+        ...this.smaaLookups,
+        ...this.opticalTextures,
+        curveTexture: this.curveTexture,
+        displacementTexture: this.displacementTexture
+      }
     });
   }
 
@@ -160,7 +208,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     this.activePassNames = [...look.passNames];
     this.applyLookValues(look);
     this.comparisonOriginal = false;
-    this.setShaderPasses(this.getActiveShaderPasses());
+    this.setEffects(this.getActiveEffects());
     this.syncPanels(restoreFocus ? `[data-look-name="${lookName}"]` : undefined);
   }
 
@@ -196,9 +244,9 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     this.comparisonOriginal = showOriginal;
   }
 
-  setShaderPasses(shaderPasses: ShaderPass[]): void {
+  setEffects(effects: EffectDefinition[]): void {
     this.shaderPassRenderer?.destroy();
-    this.shaderPassRenderer = new ShaderPassRenderer(this.device, {shaderPasses});
+    this.shaderPassRenderer = new EffectRenderer(this.device, {effects});
   }
 
   private setActivePassNames(nextPassNames: string[], focusSelector?: string): void {
@@ -210,29 +258,35 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     if (this.activePassNames.length === 0) {
       this.comparisonOriginal = false;
     }
-    this.setShaderPasses(this.getActiveShaderPasses());
+    this.setEffects(this.getActiveEffects());
     this.syncPanels(focusSelector);
   }
 
-  private getActiveShaderPasses(): ShaderPass[] {
-    const effectPasses = this.activePassNames
-      .map(passName => this.shaderPassMap[passName])
-      .filter((shaderPass): shaderPass is ShaderPass => Boolean(shaderPass));
-    return [kineticScenePass, ...effectPasses];
+  /** Selects the alpha-layer input when the stack includes a layer style. */
+  private get isLayerPreview(): boolean {
+    return this.activePassNames.some(name => EFFECT_DETAILS[name]?.category === 'Layer Styles');
+  }
+
+  private getActiveEffects(): EffectDefinition[] {
+    const effects = this.activePassNames
+      .filter(name => this.shaderPassMap[name])
+      .map(name => EFFECT_DEFINITIONS[name] ?? makeEffect(this.shaderPassMap[name]));
+    return [kineticSceneEffect, ...effects, ...(this.isLayerPreview ? [layerPreviewBackdrop] : [])];
   }
 
   private makeActiveUniforms(): Record<string, EffectState> {
     const uniforms: Record<string, EffectState> = {
       [kineticScenePass.name]: {
         time: this.sceneTime,
-        energy: this.sceneEnergy
+        energy: this.sceneEnergy,
+        layerMode: Number(this.isLayerPreview)
       }
     };
     for (const passName of this.activePassNames) {
-      const shaderPass = this.shaderPassMap[passName];
-      if (shaderPass) {
-        uniforms[shaderPass.name] = this.effectValuesByName[passName] || {};
-      }
+      Object.assign(
+        uniforms,
+        makePostprocessingUniforms(passName, this.effectValuesByName, this.shaderPassMap)
+      );
     }
     return uniforms;
   }
@@ -490,12 +544,33 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
   };
 }
 
-function getShaderPasses(): Record<string, ShaderPass> {
+/** Creates a smooth, repeating distortion field for the gallery. */
+function makeDisplacementTexture(device: Device): Texture {
+  const size = 32;
+  const data = new Uint8Array(size * size * 2);
+  for (let row = 0; row < size; row++) {
+    for (let column = 0; column < size; column++) {
+      const offset = (row * size + column) * 2;
+      data[offset] = Math.round(127.5 * (1 + Math.sin((row / size) * 4 * Math.PI)));
+      data[offset + 1] = Math.round(127.5 * (1 + Math.cos((column / size) * 4 * Math.PI)));
+    }
+  }
+  return device.createTexture({
+    id: 'postprocessing-displacement-field',
+    width: size,
+    height: size,
+    format: 'rg8unorm',
+    data,
+    sampler: {minFilter: 'linear', magFilter: 'linear'}
+  });
+}
+
+function getShaderPasses(): Record<string, ShaderModule> {
   return {...EFFECT_SHADER_PASSES};
 }
 
 function getInitialEffectValues(
-  shaderPassMap: Record<string, ShaderPass>
+  shaderPassMap: Record<string, ShaderModule>
 ): Record<string, EffectState> {
   const initialValues: Record<string, EffectState> = {};
   for (const [passName, shaderPass] of Object.entries(shaderPassMap)) {
@@ -504,7 +579,7 @@ function getInitialEffectValues(
   return initialValues;
 }
 
-function getDefaultEffectValues(shaderPass?: ShaderPass): EffectState {
+function getDefaultEffectValues(shaderPass?: ShaderModule): EffectState {
   const values: EffectState = {};
   if (!shaderPass) {
     return values;
@@ -518,7 +593,7 @@ function getDefaultEffectValues(shaderPass?: ShaderPass): EffectState {
   return values;
 }
 
-function getControllableProps(shaderPass: ShaderPass): [string, ShaderPropType][] {
+function getControllableProps(shaderPass: ShaderModule): [string, ShaderPropType][] {
   const controllableProps: [string, ShaderPropType][] = [];
   for (const [propName, propType] of Object.entries(shaderPass.propTypes || {})) {
     const normalizedPropType = typeof propType === 'number' ? {value: propType} : propType;
@@ -593,10 +668,11 @@ export function makePostprocessingSettingsState(
   };
 }
 
+/** Routes a gallery effect’s settings to the modules that consume them. */
 export function makePostprocessingUniforms(
   selectedEffectName: string,
   effectValuesByName: Record<string, EffectState>,
-  shaderPassMap: Record<string, ShaderPass>
+  shaderPassMap: Record<string, ShaderModule>
 ): Record<string, EffectState> | undefined {
   if (selectedEffectName === NO_EFFECT) {
     return undefined;
@@ -607,9 +683,13 @@ export function makePostprocessingUniforms(
     return undefined;
   }
 
-  return {
-    [shaderPass.name]: effectValuesByName[selectedEffectName] || {}
-  };
+  const values = effectValuesByName[selectedEffectName] || {};
+  const radiusModule = EFFECT_RADIUS_MODULES[selectedEffectName];
+  if (radiusModule && typeof values.radius === 'number') {
+    const {radius, ...compositeValues} = values;
+    return {[radiusModule]: {radius}, [shaderPass.name]: compositeValues};
+  }
+  return {[shaderPass.name]: values};
 }
 
 export function flattenEffectSettings(effectName: string, effectState: EffectState): SettingsState {
@@ -649,7 +729,7 @@ export function unflattenEffectSettings(
 function getEffectSettingDescriptors(
   effectName: string,
   effectState: EffectState,
-  shaderPass: ShaderPass
+  shaderPass: ShaderModule
 ): SettingDescriptor[] {
   return getControllableProps(shaderPass).flatMap(([propName, propType]) => {
     const propValue = effectState[propName];
@@ -717,7 +797,8 @@ function cloneEffectValue(value: unknown): EffectPropValue | undefined {
   return undefined;
 }
 
-function getControlBounds(
+/** Derives slider bounds and precision for a numeric shader control. */
+export function getControlBounds(
   value: number,
   propType: ShaderPropType
 ): {
@@ -732,9 +813,13 @@ function getControlBounds(
     propType.softMax ??
     (value >= 0 && value <= 1 ? 1 : Math.max(Math.abs(value) * 2, min + 1));
   const step =
-    Number.isInteger(value) && Number.isInteger(min) && Number.isInteger(max)
+    max - min > 1 && Number.isInteger(value) && Number.isInteger(min) && Number.isInteger(max)
       ? 1
       : Math.max(Number(((max - min) / 200).toFixed(4)), 0.001);
 
   return {min, max, step};
+}
+
+function makeEffect(shaderPass: ShaderModule): EffectDefinition<never> {
+  return {name: shaderPass.name, resources: {}, passes: [{kind: 'fullscreen', shaderPass}]};
 }

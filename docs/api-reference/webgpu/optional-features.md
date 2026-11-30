@@ -17,7 +17,7 @@ luma.gl WebGPU devices default to the portable `core` feature level. Request onl
 ```
 import {luma} from '@luma.gl/core';
 
-import {webgpuAdapter} from '@luma.gl/webgpu';
+import {webgpuAdapter} from '@luma.gl/core/webgpu';
 
 
 
@@ -42,18 +42,25 @@ const canMeasureGPUTime = device.features.has('timestamp-query');
 
 Device features cannot be added to an existing device. If code later needs a supported feature that was not requested, it must create another device with that feature in its creation options.
 
+### Depth features[​](#depth-features "Direct link to Depth features")
+
+Zero-to-one clip depth and polygon depth bias (including `depthBiasClamp`) are built into WebGPU. An application using reverse-Z can use both on a core device. Request `'depth-clip-control'` when a pipeline needs `unclippedDepth: true` to disable clipping at the near and far planes. The WebGL equivalents and capability checks are listed in the [depth-buffer guide](https://luma.gl/docs/api-guide/gpu/depth-buffers.md#backend-mappings).
+
+WGSL conservative fragment depth is a language capability. Check `device.wgslLanguageFeatures.has('fragment_depth')` before compiling a shader with a directional `frag_depth` declaration. For a packed 32-bit floating-point depth and 8-bit stencil attachment, request the separate device feature `'depth32float-stencil8'`. [WGSL fragment depth](https://gpuweb.github.io/gpuweb/wgsl/#builtin-values-frag_depth) · [WebGPU feature index](https://gpuweb.github.io/gpuweb/#feature-index)
+
 ### Feature levels[​](#feature-levels "Direct link to Feature levels")
 
-Use `featureLevel` to select a broader feature and limit policy:
+Use `featureLevel` to choose the validation rules, features, and limits the device starts with.
 
-| Feature level      | Intended use                                                                                                                                                                   |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `'core'`           | Default portable WebGPU profile. Optional adapter features are not requested unless listed in `optionalFeatures`.                                                              |
-| `'max'`            | Requests every feature and maximum limit exposed by the selected adapter. Useful for capability-rich examples, diagnostics, and applications with several optional fast paths. |
-| `'compatibility'`  | Requests the WebGPU compatibility profile.                                                                                                                                     |
-| `'best-available'` | Starts with a compatibility adapter and upgrades it to core when supported.                                                                                                    |
+| Feature level       | Features and limits                                                                                                   | Intended use                                                                                                                           |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `core`              | Core WebGPU defaults.                                                                                                 | The default for applications targeting desktop-class WebGPU.                                                                           |
+| `core-max`          | Core WebGPU with all supported adapter features and limits.                                                           | Diagnostics and applications that use the capabilities available on each core adapter.                                                 |
+| `compatibility`     | WebGPU compatibility defaults.                                                                                        | The broadest portability across supported desktop and mobile adapters, including adapters that offer only compatibility mode.          |
+| `compatibility-max` | Compatibility validation with all supported adapter features and limits, excluding the feature that upgrades to core. | Applications that run in compatibility mode and can make use of extra capabilities on the selected adapter, including mobile adapters. |
+| `best-available`    | Starts from a compatibility adapter and upgrades to core defaults when supported.                                     | Applications that work with both sets of defaults and prefer core where available.                                                     |
 
-`'max'` means “request everything this adapter supports,” not “guarantee every feature defined by WebGPU.” Feature-dependent code must still check `device.features`. Targeted libraries generally prefer `optionalFeatures` because it records their actual requirements and avoids requesting unrelated capabilities.
+Both max profiles depend on the hardware and browser. Check `device.features` and `device.limits` before using capabilities beyond the profile defaults. Explicit `requiredLimits` override the limits requested by either max profile. Use `optionalFeatures` to request individual features without enabling a max profile.
 
 ## Discover WGSL language features dynamically[​](#discover-wgsl-language-features-dynamically "Direct link to Discover WGSL language features dynamically")
 
@@ -145,22 +152,22 @@ For every optional implementation path:
 
 The experimental GPU primitives follow this pattern. Every subgroup path requires the `subgroups` device feature. Paths that address workgroup data using subgroup indices also require the `subgroup_id` WGSL language feature; ballot- and shuffle-only paths do not. If a complete path is unavailable, the same public operation records its portable shader.
 
-| Primitive or consumer      | Subgroup work                                                     | Optimized scope                                                          |
-| -------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `GPUScan`                  | Native prefix collectives reduce workgroup barriers               | Unsegmented scans                                                        |
-| `GPUReduction`             | Native reductions merge each subgroup before shared-memory totals | Every reduction level; also PageRank and automatic histogram domains     |
-| Indexed range compaction   | Native prefix collectives compute local range offsets             | `GPUIndexedRangeCompaction` and `GPUPartitionedIndexedRangeCompaction`   |
-| `GPUSort`                  | Register shuffles handle subgroup-local bitonic stages            | Local bitonic networks through 256 rows, including `GPUBatchSort` chunks |
-| `GPUSegmentedSort`         | The same shuffle network runs for every packed segment            | Segments through 256 rows                                                |
-| `GPUHistogram`             | Equal-bin lanes coalesce into one local atomic update             | Histograms with at most 16 bins                                          |
-| `GPUGridBinning`           | Equal-cell lanes coalesce into one local atomic update            | Grids with at most 16 cells                                              |
-| `GPUGridAggregation`       | Equal-cell lanes combine weights before statistic atomics         | Aggregations with at most 16 cells                                       |
-| `GPUGroupAggregation`      | Equal-key lanes coalesce count or statistic atomics               | Aggregations with at most 16 groups                                      |
-| `GPUIndexPickingTarget`    | Valid region hits reserve one output block per subgroup           | Region-result publication                                                |
-| `GPUSceneDrawGeneration`   | Eligible and published rows coalesce diagnostic counter atomics   | Required and published counts plus collision reporting                   |
-| `GPUChunkedIndexedScatter` | Equal-destination routes reserve contiguous output blocks         | Scatters with at most 16 chunks                                          |
+| Primitive or consumer                                                                                             | Subgroup work                                                     | Optimized scope                                                          |
+| ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [`GPUScan`](https://luma.gl/docs/api-reference/experimental/gpu-core/gpu-scan.md)                                 | Native prefix collectives reduce workgroup barriers               | Unsegmented scans                                                        |
+| [`GPUReduction`](https://luma.gl/docs/api-reference/experimental/gpu-core/gpu-reduction.md)                       | Native reductions merge each subgroup before shared-memory totals | Every reduction level; also PageRank and automatic histogram domains     |
+| Indexed range compaction                                                                                          | Native prefix collectives compute local range offsets             | `GPUIndexedRangeCompaction` and `GPUPartitionedIndexedRangeCompaction`   |
+| [`GPUSort`](https://luma.gl/docs/api-reference/experimental/gpu-core/gpu-sort.md)                                 | Register shuffles handle subgroup-local bitonic stages            | Local bitonic networks through 256 rows, including `GPUBatchSort` chunks |
+| [`GPUSegmentedSort`](https://luma.gl/docs/api-reference/experimental/gpu-core/gpu-segmented-sort.md)              | The same shuffle network runs for every packed segment            | Segments through 256 rows                                                |
+| [`GPUHistogram`](https://luma.gl/docs/api-reference/experimental/gpu-core/gpu-histogram.md)                       | Equal-bin lanes coalesce into one local atomic update             | Histograms with at most 16 bins                                          |
+| [`GPUGridBinning`](https://luma.gl/docs/api-reference/experimental/gpu-core/gpu-grid-binning.md)                  | Equal-cell lanes coalesce into one local atomic update            | Grids with at most 16 cells                                              |
+| [`GPUGridAggregation`](https://luma.gl/docs/api-reference/experimental/gpu-core/gpu-grid-aggregation.md)          | Equal-cell lanes combine weights before statistic atomics         | Aggregations with at most 16 cells                                       |
+| [`GPUGroupAggregation`](https://luma.gl/docs/api-reference/experimental/gpu-core/gpu-group-aggregation.md)        | Equal-key lanes coalesce count or statistic atomics               | Aggregations with at most 16 groups                                      |
+| [`GPUIndexPickingTarget`](https://luma.gl/docs/api-reference/experimental/gpu-core/gpu-index-picking-target.md)   | Valid region hits reserve one output block per subgroup           | Region-result publication                                                |
+| [`GPUSceneDrawGeneration`](https://luma.gl/docs/api-reference/experimental/gpu-core/gpu-scene-draw-generation.md) | Eligible and published rows coalesce diagnostic counter atomics   | Required and published counts plus collision reporting                   |
+| `GPUChunkedIndexedScatter`                                                                                        | Equal-destination routes reserve contiguous output blocks         | Scatters with at most 16 chunks                                          |
 
-The narrow keyed-atomic thresholds are deliberate: the coalescing shader has bounded work proportional to the number of possible keys. Larger outputs retain the existing workgroup-local or direct global atomic implementations. The live GPU Sort and GPU Data Analysis examples request the `'max'` feature level, validate results against CPU oracles, and therefore exercise these paths on supporting browsers without changing their public controls.
+The narrow keyed-atomic thresholds are deliberate: the coalescing shader has bounded work proportional to the number of possible keys. Larger outputs retain the existing workgroup-local or direct global atomic implementations. The live GPU Sort and GPU Data Analysis examples request the `'core-max'` feature level, validate results against CPU oracles, and therefore exercise these paths on supporting browsers without changing their public controls.
 
 ## Related references[​](#related-references "Direct link to Related references")
 

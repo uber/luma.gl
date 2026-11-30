@@ -10,18 +10,19 @@ import {
   Model,
   OrbitControls,
   ShaderInputs,
-  ShaderPassRenderer,
+  EffectRenderer,
   TruncatedConeGeometry,
   type AnimationProps
 } from '@luma.gl/engine';
-import {createBloomShaderPassPipeline, toneMapping} from '@luma.gl/effects';
+import {hdrBloom, toneMappingEffect} from '@luma.gl/engine/effects';
 import {
   spectralCaustics,
   SpectralCausticsRenderer,
   type SpectralCausticsProps
-} from '@luma.gl/experimental';
-import type {ShaderModule} from '@luma.gl/shadertools';
-import {Matrix4, radians, type NumberArray3} from '@math.gl/core';
+} from '@luma.gl/anari';
+import type {ShaderModule} from '@luma.gl/shaders';
+import {Matrix4, radians} from '@math.gl/core/matrix';
+import {type NumberArray3} from '@math.gl/core/types';
 
 const NEAR_PLANE = 0.1;
 const FAR_PLANE = 80;
@@ -176,7 +177,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
   readonly receiverModel: Model;
   readonly architecture: ArchitectureModel;
   readonly lightBeamModel: Model;
-  readonly postprocessingRenderer: ShaderPassRenderer;
+  readonly postprocessingRenderer: EffectRenderer;
   orbitControls: OrbitControls | null = null;
   sceneTarget: SceneTarget;
 
@@ -272,10 +273,10 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
         blendAlphaDstFactor: 'one'
       }
     });
-    this.postprocessingRenderer = new ShaderPassRenderer(device, {
-      shaderPasses: [
-        createBloomShaderPassPipeline({colorFormat: 'rgba16float', resolutionScale: 0.72}),
-        toneMapping
+    this.postprocessingRenderer = new EffectRenderer(device, {
+      effects: [
+        {effect: hdrBloom, options: {colorFormat: 'rgba16float', resolutionScale: 0.72}},
+        toneMappingEffect
       ],
       colorFormat: 'rgba16float'
     });

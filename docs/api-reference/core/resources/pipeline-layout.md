@@ -1,6 +1,6 @@
 # PipelineLayout
 
-[Resource](https://luma.gl/docs/api-reference/core/resources/resource.md)[Buffer](https://luma.gl/docs/api-reference/core/resources/buffer.md)[CommandBuffer](https://luma.gl/docs/api-reference/core/resources/command-buffer.md)[QuerySet](https://luma.gl/docs/api-reference/core/resources/query-set.md)[Fence](https://luma.gl/docs/api-reference/core/resources/fence.md)[PipelineLayout](https://luma.gl/docs/api-reference/core/resources/pipeline-layout.md)
+[Resource](https://luma.gl/docs/api-reference/core/resources/resource.md)[DeviceResource](https://luma.gl/docs/api-reference/core/resources/device-resource.md)[Buffer](https://luma.gl/docs/api-reference/core/resources/buffer.md)[CommandBuffer](https://luma.gl/docs/api-reference/core/resources/command-buffer.md)[QuerySet](https://luma.gl/docs/api-reference/core/resources/query-set.md)[Fence](https://luma.gl/docs/api-reference/core/resources/fence.md)[PipelineLayout](https://luma.gl/docs/api-reference/core/resources/pipeline-layout.md)
 
 `PipelineLayout` describes the binding groups available to a render or compute pipeline.
 

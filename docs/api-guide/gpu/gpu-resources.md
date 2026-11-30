@@ -1,12 +1,14 @@
 # Create and own GPU resources
 
-[Initialization](https://luma.gl/docs/api-guide/gpu/gpu-initialization.md)[Resources](https://luma.gl/docs/api-guide/gpu/gpu-resources.md)
+[Initialization](https://luma.gl/docs/api-guide/gpu/gpu-initialization.md)[Resources](https://luma.gl/docs/api-guide/gpu/gpu-resources.md)[Data processing](https://luma.gl/docs/api-guide/gpu/gpu-data-processing.md)
 
 ## Outcome[​](#outcome "Direct link to Outcome")
 
 GPU resources are durable objects used by one or more submissions. Create them outside the per-frame path when possible, declare every intended usage, reuse them while their contract is stable, and destroy the resources your application owns.
 
 Passes and command encoders are different: they record a unit of work and are not durable scene state.
+
+See [Resource ownership](https://luma.gl/docs/api-guide/gpu/resource-ownership.md) for ownership trees, transfers, and deterministic cleanup.
 
 ## Resource families[​](#resource-families "Direct link to Resource families")
 

@@ -41,7 +41,9 @@ const model = new Model(device, {
 
 for (const batch of prepared.batches) {
 
-  model.setAttributes(batch.attributes);
+  if (batch.numRows === 0) continue;
+
+  model.setAttributes(batch.attributes, {byteOffsets: batch.attributeByteOffsets});
 
   model.setBindings(batch.bindings);
 
@@ -91,16 +93,22 @@ The schema and shader layout define the pipeline contract and remain fixed for t
 ```
 type GPUTableShaderBindingBatch = {
 
+  numRows: number;
+
   attributes: Record<string, Buffer | DynamicBuffer>;
 
   attributeBuffers: Array<Buffer | DynamicBuffer>;
+
+  attributeByteOffsets: Record<string, number>;
 
   bindings: Record<string, Binding>;
 
 };
 ```
 
-`attributeBuffers` follows `bufferLayout` order. `attributes` exposes the same resources by logical layout name.
+`numRows` is the source batch row count. Skip zero-row batches before setting bindings, because WebGPU rejects zero-size storage ranges.
+
+`attributeBuffers` follows `bufferLayout` order. `attributes` exposes the same resources by logical layout name. `attributeByteOffsets` uses the same names and holds each chunk's `GPUData.byteOffset`, so chunks that are views into a shared buffer are read from their first row. Pass it to `Model.setAttributes()`. Batches keep one shared `bufferLayout`, so different offsets do not create different pipelines.
 
 ## updateBindings(table)[​](#updatebindingstable "Direct link to updateBindings(table)")
 
@@ -122,7 +130,7 @@ For WebGL constants, no vertex buffer is allocated. Raw memory values are conver
 
 ## Storage Resolution[​](#storage-resolution "Direct link to Storage Resolution")
 
-Varying columns produce batch-local `Binding` ranges that preserve `GPUData.byteOffset` and uploaded byte size. Constants produce aligned one-row storage buffers.
+Varying columns produce batch-local `Binding` ranges that preserve `GPUData.byteOffset` and uploaded byte size. Constants produce aligned one-row storage buffers. WebGPU requires each storage binding to start at a multiple of `device.limits.minStorageBufferOffsetAlignment` (256 bytes by default), so a varying chunk whose `byteOffset` is not a multiple of that alignment is rejected when bindings are prepared, before any buffer is written. Chunks of zero-row batches are not checked, because callers skip those batches. The `residualVector` (`<name>64Low`) from a GPU Float64 split shares the high part's buffer and starts one high-part row into it, so on WebGPU it can be bound as a vertex attribute but not as a storage binding.
 
 When storage declarations are present, `shaderModule` contributes:
 

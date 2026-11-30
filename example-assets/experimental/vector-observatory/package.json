@@ -1,0 +1,27 @@
+{
+  "name": "luma.gl-examples-vector-observatory",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "vite",
+    "build": "vite build",
+    "build:website": "vite build --base ./ --outDir ../../../website/.generated/example-assets/standalone-examples/vector-observatory"
+  },
+  "dependencies": {
+    "@deck.gl-community/panels": "9.4.10",
+    "@loaders.gl/core": "^5.0.3",
+    "@loaders.gl/tables": "^5.0.3",
+    "@luma.gl/core": "workspace:*",
+    "@luma.gl/engine": "workspace:*",
+    "@luma.gl/graph": "workspace:*",
+    "@luma.gl/shaders": "workspace:*",
+    "apache-arrow": "^17.0.0",
+    "preact": "^10.17.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "vite": "^8.0.0"
+  },
+  "version": "10.0.0"
+}

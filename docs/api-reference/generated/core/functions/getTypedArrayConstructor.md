@@ -2,7 +2,7 @@
 
 > **getTypedArrayConstructor**(`type`): [`TypedArrayConstructor`](https://luma.gl/docs/api-reference/generated/core/type-aliases/TypedArrayConstructor.md)
 
-Defined in: [modules/core/src/shadertypes/data-types/decode-data-types.ts:98](https://github.com/visgl/luma.gl/blob/master/modules/core/src/shadertypes/data-types/decode-data-types.ts#L98)
+Defined in: [modules/core/src/shadertypes/data-types/decode-data-types.ts:103](https://github.com/visgl/luma.gl/blob/master/modules/core/src/shadertypes/data-types/decode-data-types.ts#L103)
 
 Returns the TypedArray that corresponds to a shader data type.
 

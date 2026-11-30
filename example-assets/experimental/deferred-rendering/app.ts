@@ -5,33 +5,36 @@
 import {Buffer, Device, Texture} from '@luma.gl/core';
 import type {AnimationProps} from '@luma.gl/engine';
 import {
+  type EffectDefinition,
+  type EffectRendererProps,
   AnimationLoopTemplate,
   CubeGeometry,
   Model,
   OrbitControls,
   ShaderInputs,
-  ShaderPassRenderer,
+  EffectRenderer,
   SphereGeometry
 } from '@luma.gl/engine';
 import {
-  createBloomShaderPassPipeline,
-  createClusteredVolumetricLightingShaderPassPipeline,
-  createGTAOShaderPassPipeline,
-  createHDRAutoExposureShaderPassPipeline,
-  createSSGIShaderPassPipeline,
-  createSSRShaderPassPipeline
-} from '@luma.gl/effects';
+  hdrBloom,
+  clusteredVolumetricLighting,
+  gtao,
+  hdrAutoExposure,
+  ssgi,
+  ssr
+} from '@luma.gl/engine/effects';
 import {
   ClusteredLightGrid,
-  createDeferredAmbientLightingShaderPassPipeline,
-  createClusteredDeferredLightingShaderPassPipeline,
+  deferredAmbientLightingEffect,
+  clusteredDeferredLightingEffect,
   GBuffer,
   makeDeferredPointLightBufferData,
   MAX_CLUSTERED_POINT_LIGHTS,
   type DeferredPointLight
-} from '@luma.gl/experimental';
-import type {ShaderModule, ShaderPass, ShaderPassPipeline} from '@luma.gl/shadertools';
-import {Matrix4, radians, type NumberArray3} from '@math.gl/core';
+} from '@luma.gl/anari';
+import type {ShaderModule} from '@luma.gl/shaders';
+import {Matrix4, radians} from '@math.gl/core/matrix';
+import {type NumberArray3} from '@math.gl/core/types';
 import {type Panel, type SettingsChangeDescriptor} from '@deck.gl-community/panels';
 import {
   ExamplePanelManager,
@@ -228,16 +231,18 @@ type DeferredDisplayBindings = {
   clusterLightCounts?: Buffer;
 };
 
-const deferredDisplayPipeline: ShaderPassPipeline = {
+const deferredDisplayPipeline = {
   name: 'deferredDisplayPipeline',
-  steps: [
+  resources: {},
+  passes: [
     {
-      shaderPass: deferredDisplay,
+      kind: 'sample',
+      module: deferredDisplay,
       inputs: {sourceTexture: 'previous'},
       output: 'previous'
     }
   ]
-};
+} as const satisfies EffectDefinition<never>;
 
 type SurfaceInstanceData = {
   positions: Float32Array;
@@ -332,8 +337,8 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
   readonly settingsPanel: ExampleSettingsPanelManager;
   orbitControls: OrbitControls | null = null;
   sceneGBuffer: GBuffer;
-  ambientLightingRenderer: ShaderPassRenderer;
-  renderer: ShaderPassRenderer;
+  ambientLightingRenderer: EffectRenderer;
+  renderer: EffectRenderer;
   settings: DeferredRenderingSettings = {...DEFAULT_SETTINGS};
   framebufferSize: [number, number];
   previousViewProjectionMatrix = new Matrix4();
@@ -530,7 +535,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
       projectionMatrix,
       directionalLightDirectionView
     );
-    const clusterUniforms = this.clusteredLightGrid.getShaderPassUniforms(NEAR_PLANE, FAR_PLANE);
+    const clusterUniforms = this.clusteredLightGrid.getUniformsForDepthRange(NEAR_PLANE, FAR_PLANE);
     this.renderer.renderToScreen({
       sourceTexture: this.sceneGBuffer.colorTexture,
       bindings: {
@@ -541,7 +546,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
         emissiveOcclusionTexture,
         ...(ambientLightingTexture ? {ambientLightingTexture} : {}),
         pointLights: this.pointLightBuffer,
-        ...this.clusteredLightGrid.getShaderPassBindings()
+        ...this.clusteredLightGrid.getBindings()
       },
       uniforms: {
         clusteredDeferredLighting: {
@@ -829,9 +834,9 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
   }
 }
 
-function createAmbientLightingRenderer(device: Device): ShaderPassRenderer {
-  return new ShaderPassRenderer(device, {
-    shaderPasses: [createDeferredAmbientLightingShaderPassPipeline()],
+function createAmbientLightingRenderer(device: Device): EffectRenderer {
+  return new EffectRenderer(device, {
+    effects: [deferredAmbientLightingEffect],
     colorFormat: 'rgba16float',
     flipY: true
   });
@@ -866,40 +871,53 @@ function shouldUseVolumetricPipeline(settings: DeferredRenderingSettings): boole
   );
 }
 
-function createRenderer(device: Device, settings: DeferredRenderingSettings): ShaderPassRenderer {
-  const shaderPasses: (ShaderPass | ShaderPassPipeline)[] = [
-    createClusteredDeferredLightingShaderPassPipeline(),
+function createRenderer(device: Device, settings: DeferredRenderingSettings): EffectRenderer {
+  type Options =
+    | Partial<typeof gtao.optionDefaults>
+    | Partial<typeof ssgi.optionDefaults>
+    | Partial<typeof ssr.optionDefaults>
+    | Partial<typeof clusteredVolumetricLighting.optionDefaults>
+    | Partial<typeof hdrAutoExposure.optionDefaults>
+    | NonNullable<Parameters<typeof hdrBloom.configure>[0]>;
+  const effects: EffectRendererProps<readonly Options[]>['effects'] = [
+    clusteredDeferredLightingEffect,
     ...(shouldUseAmbientOcclusionPipeline(settings)
       ? [
-          createGTAOShaderPassPipeline({
-            composition: 'ambient-only',
-            resolutionScale: settings.ambientOcclusionResolution
-          })
+          {
+            effect: gtao,
+            options: {
+              composition: 'ambient-only' as const,
+              resolutionScale: settings.ambientOcclusionResolution
+            }
+          }
         ]
       : []),
     ...(shouldUseGlobalIlluminationPipeline(settings)
-      ? [createSSGIShaderPassPipeline({resolutionScale: settings.globalIlluminationResolution})]
+      ? [{effect: ssgi, options: {resolutionScale: settings.globalIlluminationResolution}}]
       : []),
     ...(shouldUseReflectionPipeline(settings)
-      ? [createSSRShaderPassPipeline({resolutionScale: settings.reflectionResolution})]
+      ? [{effect: ssr, options: {resolutionScale: settings.reflectionResolution}}]
       : []),
     ...(shouldUseVolumetricPipeline(settings)
       ? [
-          createClusteredVolumetricLightingShaderPassPipeline({
-            resolutionScale: settings.atmosphereResolution
-          })
+          {
+            effect: clusteredVolumetricLighting,
+            options: {
+              resolutionScale: settings.atmosphereResolution
+            }
+          }
         ]
       : []),
     ...(settings.autoExposureEnabled || settings.debugView === 'HDR Luminance'
-      ? [createHDRAutoExposureShaderPassPipeline({initialExposure: settings.minimumExposure})]
+      ? [{effect: hdrAutoExposure, options: {initialExposure: settings.minimumExposure}}]
       : []),
     ...(settings.bloomEnabled
-      ? [createBloomShaderPassPipeline({resolutionScale: settings.bloomResolution})]
+      ? [{effect: hdrBloom, options: {resolutionScale: settings.bloomResolution}}]
       : []),
     deferredDisplayPipeline
   ];
-  return new ShaderPassRenderer(device, {
-    shaderPasses,
+  return new EffectRenderer<readonly Options[]>(device, {
+    effects,
     colorFormat: 'rgba16float',
     flipY: true
   });
@@ -1435,9 +1453,8 @@ fn deferredDisplay_sampleColor(
       maxLightsPerCluster: {value: 64, private: true},
       clusterNearPlane: {value: NEAR_PLANE, private: true},
       clusterFarPlane: {value: FAR_PLANE, private: true}
-    },
-    passes: [{sampler: true}]
-  } as const satisfies ShaderPass<
+    }
+  } as const satisfies ShaderModule<
     Partial<DeferredDisplayUniforms> & DeferredDisplayBindings,
     DeferredDisplayUniforms,
     DeferredDisplayBindings

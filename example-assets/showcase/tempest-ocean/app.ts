@@ -8,14 +8,14 @@ import {
   Model,
   OrbitControls,
   ShaderInputs,
-  ShaderPassRenderer,
+  EffectRenderer,
   type AnimationProps,
-  type ShaderPassRendererRenderOptions
+  type EffectRenderOptions
 } from '@luma.gl/engine';
-import {createBloomShaderPassPipeline, toneMapping} from '@luma.gl/effects';
-import {SpectralOceanSimulation} from '@luma.gl/experimental';
-import type {ShaderModule} from '@luma.gl/shadertools';
-import {Matrix4, radians} from '@math.gl/core';
+import {hdrBloom, toneMappingEffect} from '@luma.gl/engine/effects';
+import {SpectralOceanSimulation} from '@luma.gl/graph/gpu-simulation';
+import type {ShaderModule} from '@luma.gl/shaders';
+import {Matrix4, radians} from '@math.gl/core/matrix';
 import {
   getTempestOceanSunDirection,
   TEMPEST_OCEAN_CAMERA_PROPS,
@@ -99,7 +99,7 @@ export default class TempestOceanAnimationLoopTemplate extends AnimationLoopTemp
   readonly gridPlan: TempestOceanGridPlan;
   readonly skyModel: Model;
   readonly oceanModel: Model;
-  readonly postprocessingRenderer: ShaderPassRenderer;
+  readonly postprocessingRenderer: EffectRenderer;
   readonly simulationResolution: number;
   readonly patchSize: number;
   readonly stormIntensity: number;
@@ -180,10 +180,10 @@ export default class TempestOceanAnimationLoopTemplate extends AnimationLoopTemp
         cullMode: 'none'
       }
     });
-    this.postprocessingRenderer = new ShaderPassRenderer(device, {
-      shaderPasses: [
-        createBloomShaderPassPipeline({colorFormat: 'rgba16float', resolutionScale: 0.62}),
-        toneMapping
+    this.postprocessingRenderer = new EffectRenderer(device, {
+      effects: [
+        {effect: hdrBloom, options: {colorFormat: 'rgba16float', resolutionScale: 0.62}},
+        toneMappingEffect
       ],
       colorFormat: 'rgba16float'
     });
@@ -353,7 +353,7 @@ export default class TempestOceanAnimationLoopTemplate extends AnimationLoopTemp
     this.oceanAudio.destroy();
   }
 
-  private getPostprocessingOptions(maximumLuminance: number): ShaderPassRendererRenderOptions {
+  private getPostprocessingOptions(maximumLuminance: number): EffectRenderOptions {
     return {
       sourceTexture: this.sceneTarget.texture,
       uniforms: {

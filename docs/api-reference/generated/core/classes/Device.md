@@ -1,6 +1,6 @@
 # Abstract Class: Device
 
-Defined in: [modules/core/src/adapter/device.ts:502](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L502)
+Defined in: [modules/core/src/api/adapter/device.ts:536](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L536)
 
 WebGPU Device/WebGL context abstraction
 
@@ -10,7 +10,7 @@ WebGPU Device/WebGL context abstraction
 
 > **new Device**(`props`): `Device`
 
-Defined in: [modules/core/src/adapter/device.ts:563](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L563)
+Defined in: [modules/core/src/api/adapter/device.ts:602](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L602)
 
 #### Parameters[​](#parameters "Direct link to Parameters")
 
@@ -28,7 +28,7 @@ Defined in: [modules/core/src/adapter/device.ts:563](https://github.com/visgl/lu
 
 > **\_factories**: `DeviceFactories` = `{}`
 
-Defined in: [modules/core/src/adapter/device.ts:532](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L532)
+Defined in: [modules/core/src/api/adapter/device.ts:571](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L571)
 
 Internal per-device factory storage
 
@@ -38,7 +38,7 @@ Internal per-device factory storage
 
 > **\_reused**: `boolean` = `false`
 
-Defined in: [modules/core/src/adapter/device.ts:537](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L537)
+Defined in: [modules/core/src/api/adapter/device.ts:576](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L576)
 
 True if this device has been reused during device creation (app has multiple references)
 
@@ -48,7 +48,7 @@ True if this device has been reused during device creation (app has multiple ref
 
 > `abstract` **canvasContext**: [`CanvasContext`](https://luma.gl/docs/api-reference/generated/core/classes/CanvasContext.md) | `null`
 
-Defined in: [modules/core/src/adapter/device.ts:732](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L732)
+Defined in: [modules/core/src/api/adapter/device.ts:772](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L772)
 
 Default / primary canvas context. Can be null as WebGPU devices can be created without a CanvasContext
 
@@ -58,7 +58,7 @@ Default / primary canvas context. Can be null as WebGPU devices can be created w
 
 > `abstract` **commandEncoder**: [`CommandEncoder`](https://luma.gl/docs/api-reference/generated/core/classes/CommandEncoder.md)
 
-Defined in: [modules/core/src/adapter/device.ts:523](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L523)
+Defined in: [modules/core/src/api/adapter/device.ts:562](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L562)
 
 ***
 
@@ -66,7 +66,7 @@ Defined in: [modules/core/src/adapter/device.ts:523](https://github.com/visgl/lu
 
 > `abstract` **features**: [`DeviceFeatures`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceFeatures.md)
 
-Defined in: [modules/core/src/adapter/device.ts:546](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L546)
+Defined in: [modules/core/src/api/adapter/device.ts:585](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L585)
 
 Optional capability discovery
 
@@ -76,7 +76,7 @@ Optional capability discovery
 
 > `abstract` `readonly` **handle**: `unknown`
 
-Defined in: [modules/core/src/adapter/device.ts:522](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L522)
+Defined in: [modules/core/src/api/adapter/device.ts:561](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L561)
 
 ***
 
@@ -84,7 +84,7 @@ Defined in: [modules/core/src/adapter/device.ts:522](https://github.com/visgl/lu
 
 > `readonly` **id**: `string`
 
-Defined in: [modules/core/src/adapter/device.ts:519](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L519)
+Defined in: [modules/core/src/api/adapter/device.ts:558](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L558)
 
 id of this device, primarily for debugging
 
@@ -94,7 +94,7 @@ id of this device, primarily for debugging
 
 > `abstract` **info**: [`DeviceInfo`](https://luma.gl/docs/api-reference/generated/core/type-aliases/DeviceInfo.md)
 
-Defined in: [modules/core/src/adapter/device.ts:544](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L544)
+Defined in: [modules/core/src/api/adapter/device.ts:583](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L583)
 
 Information about the device (vendor, versions etc)
 
@@ -102,11 +102,11 @@ Information about the device (vendor, versions etc)
 
 ### lost[​](#lost "Direct link to lost")
 
-> `abstract` `readonly` **lost**: `Promise`<{ `message`: `string`; `reason`: `"destroyed"`; }>
+> `abstract` `readonly` **lost**: `Promise`<[`DeviceLostInfo`](https://luma.gl/docs/api-reference/generated/core/type-aliases/DeviceLostInfo.md)>
 
-Defined in: [modules/core/src/adapter/device.ts:665](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L665)
+Defined in: [modules/core/src/api/adapter/device.ts:705](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L705)
 
-Promise that resolves when device is lost
+Promise that resolves when the underlying device or context is lost.
 
 ***
 
@@ -114,7 +114,7 @@ Promise that resolves when device is lost
 
 > `abstract` **preferredColorFormat**: `"rgba8unorm"` | `"bgra8unorm"` | `"rgba16float"`
 
-Defined in: [modules/core/src/adapter/device.ts:555](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L555)
+Defined in: [modules/core/src/api/adapter/device.ts:594](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L594)
 
 Optimal presentation format, including rgba16float for high-dynamic-range canvases.
 
@@ -124,7 +124,7 @@ Optimal presentation format, including rgba16float for high-dynamic-range canvas
 
 > `abstract` **preferredDepthFormat**: `"depth24plus"` | `"depth32float"` | `"depth16"`
 
-Defined in: [modules/core/src/adapter/device.ts:557](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L557)
+Defined in: [modules/core/src/api/adapter/device.ts:596](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L596)
 
 Default depth format used on this system
 
@@ -134,7 +134,7 @@ Default depth format used on this system
 
 > `readonly` **props**: `Required`<[`DeviceProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/DeviceProps.md)>
 
-Defined in: [modules/core/src/adapter/device.ts:526](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L526)
+Defined in: [modules/core/src/api/adapter/device.ts:565](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L565)
 
 A copy of the device props
 
@@ -144,7 +144,7 @@ A copy of the device props
 
 > `readonly` **statsManager**: [`StatsManager`](https://luma.gl/docs/api-reference/generated/core/interfaces/StatsManager.md) = `lumaStats`
 
-Defined in: [modules/core/src/adapter/device.ts:530](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L530)
+Defined in: [modules/core/src/api/adapter/device.ts:569](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L569)
 
 stats
 
@@ -154,7 +154,7 @@ stats
 
 > **timestamp**: `number` = `0`
 
-Defined in: [modules/core/src/adapter/device.ts:534](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L534)
+Defined in: [modules/core/src/api/adapter/device.ts:573](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L573)
 
 An abstract timestamp used for change tracking
 
@@ -164,7 +164,7 @@ An abstract timestamp used for change tracking
 
 > `abstract` `readonly` **type**: `"webgl"` | `"webgpu"` | `"null"` | `"unknown"`
 
-Defined in: [modules/core/src/adapter/device.ts:521](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L521)
+Defined in: [modules/core/src/api/adapter/device.ts:560](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L560)
 
 type of this device
 
@@ -174,7 +174,7 @@ type of this device
 
 > **userData**: `object` = `{}`
 
-Defined in: [modules/core/src/adapter/device.ts:528](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L528)
+Defined in: [modules/core/src/api/adapter/device.ts:567](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L567)
 
 Available for the application to store data on the device
 
@@ -188,7 +188,7 @@ Available for the application to store data on the device
 
 > `readonly` **wgslLanguageFeatures**: `ReadonlySet`<`string`>
 
-Defined in: [modules/core/src/adapter/device.ts:548](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L548)
+Defined in: [modules/core/src/api/adapter/device.ts:587](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L587)
 
 WGSL language extensions exposed by the browser. These are discovered, not requested.
 
@@ -198,7 +198,7 @@ WGSL language extensions exposed by the browser. These are discovered, not reque
 
 > `static` **defaultProps**: `Required`<[`DeviceProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/DeviceProps.md)>
 
-Defined in: [modules/core/src/adapter/device.ts:503](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L503)
+Defined in: [modules/core/src/api/adapter/device.ts:542](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L542)
 
 ## Accessors[​](#accessors "Direct link to Accessors")
 
@@ -208,7 +208,7 @@ Defined in: [modules/core/src/adapter/device.ts:503](https://github.com/visgl/lu
 
 > **get** **\[toStringTag]**(): `string`
 
-Defined in: [modules/core/src/adapter/device.ts:505](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L505)
+Defined in: [modules/core/src/api/adapter/device.ts:544](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L544)
 
 ##### Returns[​](#returns-1 "Direct link to Returns")
 
@@ -222,7 +222,7 @@ Defined in: [modules/core/src/adapter/device.ts:505](https://github.com/visgl/lu
 
 > **get** `abstract` **isLost**(): `boolean`
 
-Defined in: [modules/core/src/adapter/device.ts:662](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L662)
+Defined in: [modules/core/src/api/adapter/device.ts:702](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L702)
 
 `true` if device is already lost
 
@@ -238,7 +238,7 @@ Defined in: [modules/core/src/adapter/device.ts:662](https://github.com/visgl/lu
 
 > **get** `abstract` **limits**(): [`DeviceLimits`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceLimits.md)
 
-Defined in: [modules/core/src/adapter/device.ts:550](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L550)
+Defined in: [modules/core/src/api/adapter/device.ts:589](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L589)
 
 WebGPU style device limits
 
@@ -246,13 +246,29 @@ WebGPU style device limits
 
 [`DeviceLimits`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceLimits.md)
 
+***
+
+### ownsHandle[​](#ownshandle "Direct link to ownsHandle")
+
+#### Get Signature[​](#get-signature-3 "Direct link to Get Signature")
+
+> **get** **ownsHandle**(): `boolean`
+
+Defined in: [modules/core/src/api/adapter/device.ts:538](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L538)
+
+Whether destroying this device also releases its native GPU handle.
+
+##### Returns[​](#returns-4 "Direct link to Returns")
+
+`boolean`
+
 ## Methods[​](#methods "Direct link to Methods")
 
 ### \_createBindGroupLayoutWebGPU()[​](#_createbindgrouplayoutwebgpu "Direct link to _createBindGroupLayoutWebGPU()")
 
 > **\_createBindGroupLayoutWebGPU**(`_pipeline`, `_group`): `unknown`
 
-Defined in: [modules/core/src/adapter/device.ts:839](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L839)
+Defined in: [modules/core/src/api/adapter/device.ts:899](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L899)
 
 Internal WebGPU-only helper for retrieving the native bind-group layout for a pipeline group.
 
@@ -266,7 +282,7 @@ Internal WebGPU-only helper for retrieving the native bind-group layout for a pi
 
 `number`
 
-#### Returns[​](#returns-4 "Direct link to Returns")
+#### Returns[​](#returns-5 "Direct link to Returns")
 
 `unknown`
 
@@ -276,7 +292,7 @@ Internal WebGPU-only helper for retrieving the native bind-group layout for a pi
 
 > **\_createBindGroupWebGPU**(`_bindGroupLayout`, `_shaderLayout`, `_bindings`, `_group`, `_label?`): `unknown`
 
-Defined in: [modules/core/src/adapter/device.ts:847](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L847)
+Defined in: [modules/core/src/api/adapter/device.ts:907](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L907)
 
 Internal WebGPU-only helper for creating a native bind group.
 
@@ -302,7 +318,7 @@ Internal WebGPU-only helper for creating a native bind group.
 
 `string`
 
-#### Returns[​](#returns-5 "Direct link to Returns")
+#### Returns[​](#returns-6 "Direct link to Returns")
 
 `unknown`
 
@@ -312,7 +328,7 @@ Internal WebGPU-only helper for creating a native bind group.
 
 > **\_createSharedRenderPipelineWebGL**(`_props`): [`SharedRenderPipeline`](https://luma.gl/docs/api-reference/generated/core/classes/SharedRenderPipeline.md)
 
-Defined in: [modules/core/src/adapter/device.ts:834](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L834)
+Defined in: [modules/core/src/api/adapter/device.ts:894](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L894)
 
 Internal helper for creating a shareable WebGL render-pipeline implementation.
 
@@ -322,7 +338,7 @@ Internal helper for creating a shareable WebGL render-pipeline implementation.
 
 [`RenderPipelineProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/RenderPipelineProps.md)
 
-#### Returns[​](#returns-6 "Direct link to Returns")
+#### Returns[​](#returns-7 "Direct link to Returns")
 
 [`SharedRenderPipeline`](https://luma.gl/docs/api-reference/generated/core/classes/SharedRenderPipeline.md)
 
@@ -332,11 +348,11 @@ Internal helper for creating a shareable WebGL render-pipeline implementation.
 
 > **\_disableDebugGPUTime**(): `void`
 
-Defined in: [modules/core/src/adapter/device.ts:900](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L900)
+Defined in: [modules/core/src/api/adapter/device.ts:960](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L960)
 
 Internal helper that disables device-managed GPU timing collection and restores the default command encoder to an unprofiled state.
 
-#### Returns[​](#returns-7 "Direct link to Returns")
+#### Returns[​](#returns-8 "Direct link to Returns")
 
 `void`
 
@@ -346,7 +362,7 @@ Internal helper that disables device-managed GPU timing collection and restores 
 
 > **\_enableDebugGPUTime**(`queryCount?`): [`QuerySet`](https://luma.gl/docs/api-reference/generated/core/classes/QuerySet.md) | `null`
 
-Defined in: [modules/core/src/adapter/device.ts:874](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L874)
+Defined in: [modules/core/src/api/adapter/device.ts:934](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L934)
 
 Internal helper that enables device-managed GPU timing collection on the default command encoder. Reuses the existing query set if timing is already enabled.
 
@@ -358,7 +374,7 @@ Internal helper that enables device-managed GPU timing collection on the default
 
 Number of timestamp slots reserved for profiled passes.
 
-#### Returns[​](#returns-8 "Direct link to Returns")
+#### Returns[​](#returns-9 "Direct link to Returns")
 
 [`QuerySet`](https://luma.gl/docs/api-reference/generated/core/classes/QuerySet.md) | `null`
 
@@ -370,11 +386,11 @@ The device-managed timestamp QuerySet, or `null` when timing is not supported or
 
 > **\_isDebugGPUTimeEnabled**(): `boolean`
 
-Defined in: [modules/core/src/adapter/device.ts:916](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L916)
+Defined in: [modules/core/src/api/adapter/device.ts:976](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L976)
 
 Internal helper that returns `true` when device-managed GPU timing is currently active.
 
-#### Returns[​](#returns-9 "Direct link to Returns")
+#### Returns[​](#returns-10 "Direct link to Returns")
 
 `boolean`
 
@@ -384,11 +400,11 @@ Internal helper that returns `true` when device-managed GPU timing is currently 
 
 > **\_supportsDebugGPUTime**(): `boolean`
 
-Defined in: [modules/core/src/adapter/device.ts:861](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L861)
+Defined in: [modules/core/src/api/adapter/device.ts:921](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L921)
 
 Internal helper that returns `true` when timestamp-query GPU timing should be collected for this device.
 
-#### Returns[​](#returns-10 "Direct link to Returns")
+#### Returns[​](#returns-11 "Direct link to Returns")
 
 `boolean`
 
@@ -398,7 +414,7 @@ Internal helper that returns `true` when timestamp-query GPU timing should be co
 
 > **beginComputePass**(`props?`): [`ComputePass`](https://luma.gl/docs/api-reference/generated/core/classes/ComputePass.md)
 
-Defined in: [modules/core/src/adapter/device.ts:806](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L806)
+Defined in: [modules/core/src/api/adapter/device.ts:866](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L866)
 
 Create a ComputePass using the default CommandEncoder
 
@@ -408,7 +424,7 @@ Create a ComputePass using the default CommandEncoder
 
 [`ComputePassProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/ComputePassProps.md)
 
-#### Returns[​](#returns-11 "Direct link to Returns")
+#### Returns[​](#returns-12 "Direct link to Returns")
 
 [`ComputePass`](https://luma.gl/docs/api-reference/generated/core/classes/ComputePass.md)
 
@@ -418,7 +434,7 @@ Create a ComputePass using the default CommandEncoder
 
 > **beginRenderPass**(`props?`): [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md)
 
-Defined in: [modules/core/src/adapter/device.ts:801](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L801)
+Defined in: [modules/core/src/api/adapter/device.ts:861](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L861)
 
 Create a RenderPass using the default CommandEncoder
 
@@ -428,7 +444,7 @@ Create a RenderPass using the default CommandEncoder
 
 [`RenderPassProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/RenderPassProps.md)
 
-#### Returns[​](#returns-12 "Direct link to Returns")
+#### Returns[​](#returns-13 "Direct link to Returns")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md)
 
@@ -438,7 +454,7 @@ Create a RenderPass using the default CommandEncoder
 
 > **clearWebGL**(`options?`): `void`
 
-Defined in: [modules/core/src/adapter/device.ts:990](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L990)
+Defined in: [modules/core/src/api/adapter/device.ts:1050](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L1050)
 
 #### Parameters[​](#parameters-7 "Direct link to Parameters")
 
@@ -460,7 +476,7 @@ Defined in: [modules/core/src/adapter/device.ts:990](https://github.com/visgl/lu
 
 `any`
 
-#### Returns[​](#returns-13 "Direct link to Returns")
+#### Returns[​](#returns-14 "Direct link to Returns")
 
 `void`
 
@@ -474,7 +490,7 @@ Defined in: [modules/core/src/adapter/device.ts:990](https://github.com/visgl/lu
 
 > `abstract` **createBuffer**(`props`): [`Buffer`](https://luma.gl/docs/api-reference/generated/core/classes/Buffer.md)
 
-Defined in: [modules/core/src/adapter/device.ts:754](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L754)
+Defined in: [modules/core/src/api/adapter/device.ts:794](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L794)
 
 Create a buffer
 
@@ -484,7 +500,7 @@ Create a buffer
 
 `ArrayBuffer` | `ArrayBufferView`<`ArrayBufferLike`> | [`BufferProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/BufferProps.md)
 
-#### Returns[​](#returns-14 "Direct link to Returns")
+#### Returns[​](#returns-15 "Direct link to Returns")
 
 [`Buffer`](https://luma.gl/docs/api-reference/generated/core/classes/Buffer.md)
 
@@ -494,7 +510,7 @@ Create a buffer
 
 > `abstract` **createCanvasContext**(`props?`): [`CanvasContext`](https://luma.gl/docs/api-reference/generated/core/classes/CanvasContext.md)
 
-Defined in: [modules/core/src/adapter/device.ts:743](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L743)
+Defined in: [modules/core/src/api/adapter/device.ts:783](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L783)
 
 Creates a new CanvasContext (WebGPU only)
 
@@ -504,7 +520,7 @@ Creates a new CanvasContext (WebGPU only)
 
 [`CanvasContextProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/CanvasContextProps.md)
 
-#### Returns[​](#returns-15 "Direct link to Returns")
+#### Returns[​](#returns-16 "Direct link to Returns")
 
 [`CanvasContext`](https://luma.gl/docs/api-reference/generated/core/classes/CanvasContext.md)
 
@@ -514,7 +530,7 @@ Creates a new CanvasContext (WebGPU only)
 
 > `abstract` **createCommandEncoder**(`props?`): [`CommandEncoder`](https://luma.gl/docs/api-reference/generated/core/classes/CommandEncoder.md)
 
-Defined in: [modules/core/src/adapter/device.ts:788](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L788)
+Defined in: [modules/core/src/api/adapter/device.ts:848](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L848)
 
 #### Parameters[​](#parameters-10 "Direct link to Parameters")
 
@@ -522,7 +538,7 @@ Defined in: [modules/core/src/adapter/device.ts:788](https://github.com/visgl/lu
 
 [`CommandEncoderProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/CommandEncoderProps.md)
 
-#### Returns[​](#returns-16 "Direct link to Returns")
+#### Returns[​](#returns-17 "Direct link to Returns")
 
 [`CommandEncoder`](https://luma.gl/docs/api-reference/generated/core/classes/CommandEncoder.md)
 
@@ -532,7 +548,7 @@ Defined in: [modules/core/src/adapter/device.ts:788](https://github.com/visgl/lu
 
 > `abstract` **createComputePipeline**(`props`): [`ComputePipeline`](https://luma.gl/docs/api-reference/generated/core/classes/ComputePipeline.md)
 
-Defined in: [modules/core/src/adapter/device.ts:775](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L775)
+Defined in: [modules/core/src/api/adapter/device.ts:825](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L825)
 
 Create a compute pipeline (aka program). WebGPU only.
 
@@ -542,9 +558,31 @@ Create a compute pipeline (aka program). WebGPU only.
 
 [`ComputePipelineProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/ComputePipelineProps.md)
 
-#### Returns[​](#returns-17 "Direct link to Returns")
+#### Returns[​](#returns-18 "Direct link to Returns")
 
 [`ComputePipeline`](https://luma.gl/docs/api-reference/generated/core/classes/ComputePipeline.md)
+
+***
+
+### createComputePipelineAsync()[​](#createcomputepipelineasync "Direct link to createComputePipelineAsync()")
+
+> **createComputePipelineAsync**(`props`): `Promise`<[`ComputePipeline`](https://luma.gl/docs/api-reference/generated/core/classes/ComputePipeline.md)>
+
+Defined in: [modules/core/src/api/adapter/device.ts:833](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L833)
+
+Create a compute pipeline asynchronously when the backend supports it.
+
+The default implementation preserves compatibility with synchronous backends. WebGPU implementations override this method to use `GPUDevice.createComputePipelineAsync()`.
+
+#### Parameters[​](#parameters-12 "Direct link to Parameters")
+
+##### props[​](#props-8 "Direct link to props")
+
+[`ComputePipelineProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/ComputePipelineProps.md)
+
+#### Returns[​](#returns-19 "Direct link to Returns")
+
+`Promise`<[`ComputePipeline`](https://luma.gl/docs/api-reference/generated/core/classes/ComputePipeline.md)>
 
 ***
 
@@ -552,17 +590,17 @@ Create a compute pipeline (aka program). WebGPU only.
 
 > `abstract` **createExternalTexture**(`props`): [`ExternalTexture`](https://luma.gl/docs/api-reference/generated/core/classes/ExternalTexture.md)
 
-Defined in: [modules/core/src/adapter/device.ts:760](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L760)
+Defined in: [modules/core/src/api/adapter/device.ts:800](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L800)
 
 Create a temporary external texture binding when available on this backend.
 
-#### Parameters[​](#parameters-12 "Direct link to Parameters")
+#### Parameters[​](#parameters-13 "Direct link to Parameters")
 
-##### props[​](#props-8 "Direct link to props")
+##### props[​](#props-9 "Direct link to props")
 
 [`ExternalTextureProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/ExternalTextureProps.md)
 
-#### Returns[​](#returns-18 "Direct link to Returns")
+#### Returns[​](#returns-20 "Direct link to Returns")
 
 [`ExternalTexture`](https://luma.gl/docs/api-reference/generated/core/classes/ExternalTexture.md)
 
@@ -572,11 +610,11 @@ Create a temporary external texture binding when available on this backend.
 
 > **createFence**(): [`Fence`](https://luma.gl/docs/api-reference/generated/core/classes/Fence.md)
 
-Defined in: [modules/core/src/adapter/device.ts:796](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L796)
+Defined in: [modules/core/src/api/adapter/device.ts:856](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L856)
 
 Create a fence sync object
 
-#### Returns[​](#returns-19 "Direct link to Returns")
+#### Returns[​](#returns-21 "Direct link to Returns")
 
 [`Fence`](https://luma.gl/docs/api-reference/generated/core/classes/Fence.md)
 
@@ -586,17 +624,17 @@ Create a fence sync object
 
 > `abstract` **createFramebuffer**(`props`): [`Framebuffer`](https://luma.gl/docs/api-reference/generated/core/classes/Framebuffer.md)
 
-Defined in: [modules/core/src/adapter/device.ts:766](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L766)
+Defined in: [modules/core/src/api/adapter/device.ts:806](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L806)
 
 Create a Framebuffer. Must have at least one attachment.
 
-#### Parameters[​](#parameters-13 "Direct link to Parameters")
+#### Parameters[​](#parameters-14 "Direct link to Parameters")
 
-##### props[​](#props-9 "Direct link to props")
+##### props[​](#props-10 "Direct link to props")
 
 [`FramebufferProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/FramebufferProps.md)
 
-#### Returns[​](#returns-20 "Direct link to Returns")
+#### Returns[​](#returns-22 "Direct link to Returns")
 
 [`Framebuffer`](https://luma.gl/docs/api-reference/generated/core/classes/Framebuffer.md)
 
@@ -606,17 +644,17 @@ Create a Framebuffer. Must have at least one attachment.
 
 > `abstract` **createPresentationContext**(`props?`): [`PresentationContext`](https://luma.gl/docs/api-reference/generated/core/classes/PresentationContext.md)
 
-Defined in: [modules/core/src/adapter/device.ts:746](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L746)
+Defined in: [modules/core/src/api/adapter/device.ts:786](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L786)
 
 Creates a presentation context for a destination canvas. WebGL requires the default canvas context to use an OffscreenCanvas.
 
-#### Parameters[​](#parameters-14 "Direct link to Parameters")
+#### Parameters[​](#parameters-15 "Direct link to Parameters")
 
-##### props?[​](#props-10 "Direct link to props?")
+##### props?[​](#props-11 "Direct link to props?")
 
 [`CanvasContextProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/CanvasContextProps.md)
 
-#### Returns[​](#returns-21 "Direct link to Returns")
+#### Returns[​](#returns-23 "Direct link to Returns")
 
 [`PresentationContext`](https://luma.gl/docs/api-reference/generated/core/classes/PresentationContext.md)
 
@@ -626,15 +664,15 @@ Creates a presentation context for a destination canvas. WebGL requires the defa
 
 > `abstract` **createQuerySet**(`props`): [`QuerySet`](https://luma.gl/docs/api-reference/generated/core/classes/QuerySet.md)
 
-Defined in: [modules/core/src/adapter/device.ts:793](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L793)
+Defined in: [modules/core/src/api/adapter/device.ts:853](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L853)
 
-#### Parameters[​](#parameters-15 "Direct link to Parameters")
+#### Parameters[​](#parameters-16 "Direct link to Parameters")
 
-##### props[​](#props-11 "Direct link to props")
+##### props[​](#props-12 "Direct link to props")
 
 [`QuerySetProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/QuerySetProps.md)
 
-#### Returns[​](#returns-22 "Direct link to Returns")
+#### Returns[​](#returns-24 "Direct link to Returns")
 
 [`QuerySet`](https://luma.gl/docs/api-reference/generated/core/classes/QuerySet.md)
 
@@ -644,19 +682,19 @@ Defined in: [modules/core/src/adapter/device.ts:793](https://github.com/visgl/lu
 
 > `abstract` **createRenderBundleEncoder**(`props?`): [`RenderBundleEncoder`](https://luma.gl/docs/api-reference/generated/core/classes/RenderBundleEncoder.md)
 
-Defined in: [modules/core/src/adapter/device.ts:783](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L783)
+Defined in: [modules/core/src/api/adapter/device.ts:843](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L843)
 
 Creates an encoder for reusable WebGPU draw commands.
 
-#### Parameters[​](#parameters-16 "Direct link to Parameters")
+#### Parameters[​](#parameters-17 "Direct link to Parameters")
 
-##### props?[​](#props-12 "Direct link to props?")
+##### props?[​](#props-13 "Direct link to props?")
 
 [`RenderBundleEncoderProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/RenderBundleEncoderProps.md)
 
 Resource metadata and render-attachment compatibility requirements.
 
-#### Returns[​](#returns-23 "Direct link to Returns")
+#### Returns[​](#returns-25 "Direct link to Returns")
 
 [`RenderBundleEncoder`](https://luma.gl/docs/api-reference/generated/core/classes/RenderBundleEncoder.md)
 
@@ -672,19 +710,41 @@ On backends other than WebGPU.
 
 > `abstract` **createRenderPipeline**(`props`): [`RenderPipeline`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPipeline.md)
 
-Defined in: [modules/core/src/adapter/device.ts:772](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L772)
+Defined in: [modules/core/src/api/adapter/device.ts:812](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L812)
 
 Create a render pipeline (aka program)
 
-#### Parameters[​](#parameters-17 "Direct link to Parameters")
+#### Parameters[​](#parameters-18 "Direct link to Parameters")
 
-##### props[​](#props-13 "Direct link to props")
+##### props[​](#props-14 "Direct link to props")
 
 [`RenderPipelineProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/RenderPipelineProps.md)
 
-#### Returns[​](#returns-24 "Direct link to Returns")
+#### Returns[​](#returns-26 "Direct link to Returns")
 
 [`RenderPipeline`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPipeline.md)
+
+***
+
+### createRenderPipelineAsync()[​](#createrenderpipelineasync "Direct link to createRenderPipelineAsync()")
+
+> **createRenderPipelineAsync**(`props`): `Promise`<[`RenderPipeline`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPipeline.md)>
+
+Defined in: [modules/core/src/api/adapter/device.ts:820](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L820)
+
+Create a render pipeline asynchronously when the backend supports it.
+
+The default implementation preserves compatibility with synchronous backends. WebGPU implementations override this method to use `GPUDevice.createRenderPipelineAsync()`.
+
+#### Parameters[​](#parameters-19 "Direct link to Parameters")
+
+##### props[​](#props-15 "Direct link to props")
+
+[`RenderPipelineProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/RenderPipelineProps.md)
+
+#### Returns[​](#returns-27 "Direct link to Returns")
+
+`Promise`<[`RenderPipeline`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPipeline.md)>
 
 ***
 
@@ -692,17 +752,17 @@ Create a render pipeline (aka program)
 
 > `abstract` **createSampler**(`props`): [`Sampler`](https://luma.gl/docs/api-reference/generated/core/classes/Sampler.md)
 
-Defined in: [modules/core/src/adapter/device.ts:763](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L763)
+Defined in: [modules/core/src/api/adapter/device.ts:803](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L803)
 
 Create a sampler
 
-#### Parameters[​](#parameters-18 "Direct link to Parameters")
+#### Parameters[​](#parameters-20 "Direct link to Parameters")
 
-##### props[​](#props-14 "Direct link to props")
+##### props[​](#props-16 "Direct link to props")
 
 [`SamplerProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/SamplerProps.md)
 
-#### Returns[​](#returns-25 "Direct link to Returns")
+#### Returns[​](#returns-28 "Direct link to Returns")
 
 [`Sampler`](https://luma.gl/docs/api-reference/generated/core/classes/Sampler.md)
 
@@ -712,17 +772,17 @@ Create a sampler
 
 > `abstract` **createShader**(`props`): [`Shader`](https://luma.gl/docs/api-reference/generated/core/classes/Shader.md)
 
-Defined in: [modules/core/src/adapter/device.ts:769](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L769)
+Defined in: [modules/core/src/api/adapter/device.ts:809](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L809)
 
 Create a shader
 
-#### Parameters[​](#parameters-19 "Direct link to Parameters")
+#### Parameters[​](#parameters-21 "Direct link to Parameters")
 
-##### props[​](#props-15 "Direct link to props")
+##### props[​](#props-17 "Direct link to props")
 
 [`ShaderProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/ShaderProps.md)
 
-#### Returns[​](#returns-26 "Direct link to Returns")
+#### Returns[​](#returns-29 "Direct link to Returns")
 
 [`Shader`](https://luma.gl/docs/api-reference/generated/core/classes/Shader.md)
 
@@ -732,17 +792,17 @@ Create a shader
 
 > `abstract` **createTexture**(`props`): [`Texture`](https://luma.gl/docs/api-reference/generated/core/classes/Texture.md)
 
-Defined in: [modules/core/src/adapter/device.ts:757](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L757)
+Defined in: [modules/core/src/api/adapter/device.ts:797](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L797)
 
 Create a texture
 
-#### Parameters[​](#parameters-20 "Direct link to Parameters")
+#### Parameters[​](#parameters-22 "Direct link to Parameters")
 
-##### props[​](#props-16 "Direct link to props")
+##### props[​](#props-18 "Direct link to props")
 
 [`TextureProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/TextureProps.md)
 
-#### Returns[​](#returns-27 "Direct link to Returns")
+#### Returns[​](#returns-30 "Direct link to Returns")
 
 [`Texture`](https://luma.gl/docs/api-reference/generated/core/classes/Texture.md)
 
@@ -752,17 +812,17 @@ Create a texture
 
 > `abstract` **createTransformFeedback**(`props`): [`TransformFeedback`](https://luma.gl/docs/api-reference/generated/core/classes/TransformFeedback.md)
 
-Defined in: [modules/core/src/adapter/device.ts:791](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L791)
+Defined in: [modules/core/src/api/adapter/device.ts:851](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L851)
 
 Create a transform feedback (immutable set of output buffer bindings). WebGL only.
 
-#### Parameters[​](#parameters-21 "Direct link to Parameters")
+#### Parameters[​](#parameters-23 "Direct link to Parameters")
 
-##### props[​](#props-17 "Direct link to props")
+##### props[​](#props-19 "Direct link to props")
 
 [`TransformFeedbackProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/TransformFeedbackProps.md)
 
-#### Returns[​](#returns-28 "Direct link to Returns")
+#### Returns[​](#returns-31 "Direct link to Returns")
 
 [`TransformFeedback`](https://luma.gl/docs/api-reference/generated/core/classes/TransformFeedback.md)
 
@@ -772,17 +832,17 @@ Create a transform feedback (immutable set of output buffer bindings). WebGL onl
 
 > `abstract` **createVertexArray**(`props`): [`VertexArray`](https://luma.gl/docs/api-reference/generated/core/classes/VertexArray.md)
 
-Defined in: [modules/core/src/adapter/device.ts:786](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L786)
+Defined in: [modules/core/src/api/adapter/device.ts:846](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L846)
 
 Create a vertex array
 
-#### Parameters[​](#parameters-22 "Direct link to Parameters")
+#### Parameters[​](#parameters-24 "Direct link to Parameters")
 
-##### props[​](#props-18 "Direct link to props")
+##### props[​](#props-20 "Direct link to props")
 
 [`VertexArrayProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/VertexArrayProps.md)
 
-#### Returns[​](#returns-29 "Direct link to Returns")
+#### Returns[​](#returns-32 "Direct link to Returns")
 
 [`VertexArray`](https://luma.gl/docs/api-reference/generated/core/classes/VertexArray.md)
 
@@ -792,11 +852,11 @@ Create a vertex array
 
 > **debug**(): `void`
 
-Defined in: [modules/core/src/adapter/device.ts:715](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L715)
+Defined in: [modules/core/src/api/adapter/device.ts:755](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L755)
 
 Break in the debugger - if device.props.debug is true
 
-#### Returns[​](#returns-30 "Direct link to Returns")
+#### Returns[​](#returns-33 "Direct link to Returns")
 
 `void`
 
@@ -806,9 +866,11 @@ Break in the debugger - if device.props.debug is true
 
 > `abstract` **destroy**(): `void`
 
-Defined in: [modules/core/src/adapter/device.ts:568](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L568)
+Defined in: [modules/core/src/api/adapter/device.ts:608](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L608)
 
-#### Returns[​](#returns-31 "Direct link to Returns")
+Releases the wrapper and its owned native handle.
+
+#### Returns[​](#returns-34 "Direct link to Returns")
 
 `void`
 
@@ -818,17 +880,17 @@ Defined in: [modules/core/src/adapter/device.ts:568](https://github.com/visgl/lu
 
 > **generateMipmapsWebGPU**(`_texture`): `void`
 
-Defined in: [modules/core/src/adapter/device.ts:829](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L829)
+Defined in: [modules/core/src/api/adapter/device.ts:889](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L889)
 
 Generate mipmaps for a WebGPU texture. WebGPU textures must be created up front with the required mip count, usage flags, and a format that supports the chosen generation path. WebGL uses `Texture.generateMipmapsWebGL()` directly because the backend manages mip generation on the texture object itself.
 
-#### Parameters[​](#parameters-23 "Direct link to Parameters")
+#### Parameters[​](#parameters-25 "Direct link to Parameters")
 
 ##### \_texture[​](#_texture "Direct link to _texture")
 
 [`Texture`](https://luma.gl/docs/api-reference/generated/core/classes/Texture.md)
 
-#### Returns[​](#returns-32 "Direct link to Returns")
+#### Returns[​](#returns-35 "Direct link to Returns")
 
 `void`
 
@@ -838,9 +900,9 @@ Generate mipmaps for a WebGPU texture. WebGPU textures must be created up front 
 
 > **getCanvasContext**(): [`CanvasContext`](https://luma.gl/docs/api-reference/generated/core/classes/CanvasContext.md)
 
-Defined in: [modules/core/src/adapter/device.ts:931](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L931)
+Defined in: [modules/core/src/api/adapter/device.ts:991](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L991)
 
-#### Returns[​](#returns-33 "Direct link to Returns")
+#### Returns[​](#returns-36 "Direct link to Returns")
 
 [`CanvasContext`](https://luma.gl/docs/api-reference/generated/core/classes/CanvasContext.md)
 
@@ -854,11 +916,11 @@ Use getDefaultCanvasContext()
 
 > **getDefaultCanvasContext**(): [`CanvasContext`](https://luma.gl/docs/api-reference/generated/core/classes/CanvasContext.md)
 
-Defined in: [modules/core/src/adapter/device.ts:735](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L735)
+Defined in: [modules/core/src/api/adapter/device.ts:775](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L775)
 
 Returns the default / primary canvas context. Throws an error if no canvas context is available (a WebGPU compute device)
 
-#### Returns[​](#returns-34 "Direct link to Returns")
+#### Returns[​](#returns-37 "Direct link to Returns")
 
 [`CanvasContext`](https://luma.gl/docs/api-reference/generated/core/classes/CanvasContext.md)
 
@@ -868,17 +930,17 @@ Returns the default / primary canvas context. Throws an error if no canvas conte
 
 > **getExternalImageSize**(`data`): `object`
 
-Defined in: [modules/core/src/adapter/device.ts:608](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L608)
+Defined in: [modules/core/src/api/adapter/device.ts:648](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L648)
 
 Get the size of an external image
 
-#### Parameters[​](#parameters-24 "Direct link to Parameters")
+#### Parameters[​](#parameters-26 "Direct link to Parameters")
 
 ##### data[​](#data "Direct link to data")
 
 [`ExternalImage`](https://luma.gl/docs/api-reference/generated/core/type-aliases/ExternalImage.md)
 
-#### Returns[​](#returns-35 "Direct link to Returns")
+#### Returns[​](#returns-38 "Direct link to Returns")
 
 `object`
 
@@ -896,11 +958,11 @@ Get the size of an external image
 
 > **getMipLevelCount**(`width`, `height`, `depth3d?`): `number`
 
-Defined in: [modules/core/src/adapter/device.ts:597](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L597)
+Defined in: [modules/core/src/api/adapter/device.ts:637](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L637)
 
 Calculates the number of mip levels for a texture of width, height and in case of 3d textures only, depth
 
-#### Parameters[​](#parameters-25 "Direct link to Parameters")
+#### Parameters[​](#parameters-27 "Direct link to Parameters")
 
 ##### width[​](#width-1 "Direct link to width")
 
@@ -914,7 +976,7 @@ Calculates the number of mip levels for a texture of width, height and in case o
 
 `number` = `1`
 
-#### Returns[​](#returns-36 "Direct link to Returns")
+#### Returns[​](#returns-39 "Direct link to Returns")
 
 `number`
 
@@ -924,7 +986,7 @@ Calculates the number of mip levels for a texture of width, height and in case o
 
 > **getModuleData**<`ModuleDataT`>(`moduleName`): `ModuleDataT`
 
-Defined in: [modules/core/src/adapter/device.ts:1001](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L1001)
+Defined in: [modules/core/src/api/adapter/device.ts:1061](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L1061)
 
 #### Type Parameters[​](#type-parameters "Direct link to Type Parameters")
 
@@ -932,13 +994,13 @@ Defined in: [modules/core/src/adapter/device.ts:1001](https://github.com/visgl/l
 
 `ModuleDataT` *extends* `Record`<`string`, `unknown`>
 
-#### Parameters[​](#parameters-26 "Direct link to Parameters")
+#### Parameters[​](#parameters-28 "Direct link to Parameters")
 
 ##### moduleName[​](#modulename "Direct link to moduleName")
 
 `string`
 
-#### Returns[​](#returns-37 "Direct link to Returns")
+#### Returns[​](#returns-40 "Direct link to Returns")
 
 `ModuleDataT`
 
@@ -948,15 +1010,15 @@ Defined in: [modules/core/src/adapter/device.ts:1001](https://github.com/visgl/l
 
 > **getParametersWebGL**(`parameters`): `void`
 
-Defined in: [modules/core/src/adapter/device.ts:980](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L980)
+Defined in: [modules/core/src/api/adapter/device.ts:1040](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L1040)
 
-#### Parameters[​](#parameters-27 "Direct link to Parameters")
+#### Parameters[​](#parameters-29 "Direct link to Parameters")
 
-##### parameters[​](#parameters-28 "Direct link to parameters")
+##### parameters[​](#parameters-30 "Direct link to parameters")
 
 `any`
 
-#### Returns[​](#returns-38 "Direct link to Returns")
+#### Returns[​](#returns-41 "Direct link to Returns")
 
 `void`
 
@@ -970,11 +1032,11 @@ Defined in: [modules/core/src/adapter/device.ts:980](https://github.com/visgl/lu
 
 > **getSupportedCompressedTextureFormats**(): `TextureFormatCompressed`\[]
 
-Defined in: [modules/core/src/adapter/device.ts:633](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L633)
+Defined in: [modules/core/src/api/adapter/device.ts:673](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L673)
 
 Returns the compressed texture formats that can be created and sampled on this device
 
-#### Returns[​](#returns-39 "Direct link to Returns")
+#### Returns[​](#returns-42 "Direct link to Returns")
 
 `TextureFormatCompressed`\[]
 
@@ -984,17 +1046,17 @@ Returns the compressed texture formats that can be created and sampled on this d
 
 > **getTextureFormatCapabilities**(`format`): [`DeviceTextureFormatCapabilities`](https://luma.gl/docs/api-reference/generated/core/type-aliases/DeviceTextureFormatCapabilities.md)
 
-Defined in: [modules/core/src/adapter/device.ts:586](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L586)
+Defined in: [modules/core/src/api/adapter/device.ts:626](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L626)
 
 Determines what operations are supported on a texture format on this particular device (checks against supported device features)
 
-#### Parameters[​](#parameters-29 "Direct link to Parameters")
+#### Parameters[​](#parameters-31 "Direct link to Parameters")
 
 ##### format[​](#format "Direct link to format")
 
 [`TextureFormat`](https://luma.gl/docs/api-reference/generated/core/type-aliases/TextureFormat.md)
 
-#### Returns[​](#returns-40 "Direct link to Returns")
+#### Returns[​](#returns-43 "Direct link to Returns")
 
 [`DeviceTextureFormatCapabilities`](https://luma.gl/docs/api-reference/generated/core/type-aliases/DeviceTextureFormatCapabilities.md)
 
@@ -1004,17 +1066,17 @@ Determines what operations are supported on a texture format on this particular 
 
 > **getTextureFormatInfo**(`format`): [`TextureFormatInfo`](https://luma.gl/docs/api-reference/generated/core/type-aliases/TextureFormatInfo.md)
 
-Defined in: [modules/core/src/adapter/device.ts:581](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L581)
+Defined in: [modules/core/src/api/adapter/device.ts:621](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L621)
 
 Returns information about a texture format, such as data type, channels, bits per channel, compression etc
 
-#### Parameters[​](#parameters-30 "Direct link to Parameters")
+#### Parameters[​](#parameters-32 "Direct link to Parameters")
 
 ##### format[​](#format-1 "Direct link to format")
 
 [`TextureFormat`](https://luma.gl/docs/api-reference/generated/core/type-aliases/TextureFormat.md)
 
-#### Returns[​](#returns-41 "Direct link to Returns")
+#### Returns[​](#returns-44 "Direct link to Returns")
 
 [`TextureFormatInfo`](https://luma.gl/docs/api-reference/generated/core/type-aliases/TextureFormatInfo.md)
 
@@ -1024,15 +1086,15 @@ Returns information about a texture format, such as data type, channels, bits pe
 
 > **getVertexFormatInfo**(`format`): `VertexFormatInfo`
 
-Defined in: [modules/core/src/adapter/device.ts:572](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L572)
+Defined in: [modules/core/src/api/adapter/device.ts:612](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L612)
 
-#### Parameters[​](#parameters-31 "Direct link to Parameters")
+#### Parameters[​](#parameters-33 "Direct link to Parameters")
 
 ##### format[​](#format-2 "Direct link to format")
 
 [`VertexFormat`](https://luma.gl/docs/api-reference/generated/core/type-aliases/VertexFormat.md)
 
-#### Returns[​](#returns-42 "Direct link to Returns")
+#### Returns[​](#returns-45 "Direct link to Returns")
 
 `VertexFormatInfo`
 
@@ -1042,11 +1104,11 @@ Defined in: [modules/core/src/adapter/device.ts:572](https://github.com/visgl/lu
 
 > **incrementTimestamp**(): `number`
 
-Defined in: [modules/core/src/adapter/device.ts:677](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L677)
+Defined in: [modules/core/src/api/adapter/device.ts:717](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L717)
 
 A monotonic counter for tracking buffer and texture updates
 
-#### Returns[​](#returns-43 "Direct link to Returns")
+#### Returns[​](#returns-46 "Direct link to Returns")
 
 `number`
 
@@ -1056,15 +1118,15 @@ A monotonic counter for tracking buffer and texture updates
 
 > **insertDebugMarker**(`markerLabel`): `void`
 
-Defined in: [modules/core/src/adapter/device.ts:655](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L655)
+Defined in: [modules/core/src/api/adapter/device.ts:695](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L695)
 
-#### Parameters[​](#parameters-32 "Direct link to Parameters")
+#### Parameters[​](#parameters-34 "Direct link to Parameters")
 
 ##### markerLabel[​](#markerlabel "Direct link to markerLabel")
 
 `string`
 
-#### Returns[​](#returns-44 "Direct link to Returns")
+#### Returns[​](#returns-47 "Direct link to Returns")
 
 `void`
 
@@ -1074,17 +1136,17 @@ Defined in: [modules/core/src/adapter/device.ts:655](https://github.com/visgl/lu
 
 > **isExternalImage**(`data`): `data is ExternalImage`
 
-Defined in: [modules/core/src/adapter/device.ts:603](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L603)
+Defined in: [modules/core/src/api/adapter/device.ts:643](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L643)
 
 Check if data is an external image
 
-#### Parameters[​](#parameters-33 "Direct link to Parameters")
+#### Parameters[​](#parameters-35 "Direct link to Parameters")
 
 ##### data[​](#data-1 "Direct link to data")
 
 `unknown`
 
-#### Returns[​](#returns-45 "Direct link to Returns")
+#### Returns[​](#returns-48 "Direct link to Returns")
 
 `data is ExternalImage`
 
@@ -1094,73 +1156,13 @@ Check if data is an external image
 
 > **isTextureFormatCompressed**(`format`): `boolean`
 
-Defined in: [modules/core/src/adapter/device.ts:628](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L628)
+Defined in: [modules/core/src/api/adapter/device.ts:668](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L668)
 
 Check if a specific texture format is GPU compressed
 
-#### Parameters[​](#parameters-34 "Direct link to Parameters")
-
-##### format[​](#format-3 "Direct link to format")
-
-[`TextureFormat`](https://luma.gl/docs/api-reference/generated/core/type-aliases/TextureFormat.md)
-
-#### Returns[​](#returns-46 "Direct link to Returns")
-
-`boolean`
-
-***
-
-### isTextureFormatFilterable()[​](#istextureformatfilterable "Direct link to isTextureFormatFilterable()")
-
-> **isTextureFormatFilterable**(`format`): `boolean`
-
-Defined in: [modules/core/src/adapter/device.ts:618](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L618)
-
-Check if linear filtering (sampler interpolation) is supported for a specific texture format
-
-#### Parameters[​](#parameters-35 "Direct link to Parameters")
-
-##### format[​](#format-4 "Direct link to format")
-
-[`TextureFormat`](https://luma.gl/docs/api-reference/generated/core/type-aliases/TextureFormat.md)
-
-#### Returns[​](#returns-47 "Direct link to Returns")
-
-`boolean`
-
-***
-
-### isTextureFormatRenderable()[​](#istextureformatrenderable "Direct link to isTextureFormatRenderable()")
-
-> **isTextureFormatRenderable**(`format`): `boolean`
-
-Defined in: [modules/core/src/adapter/device.ts:623](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L623)
-
-Check if device supports rendering to a framebuffer color attachment of a specific texture format
-
 #### Parameters[​](#parameters-36 "Direct link to Parameters")
 
-##### format[​](#format-5 "Direct link to format")
-
-[`TextureFormat`](https://luma.gl/docs/api-reference/generated/core/type-aliases/TextureFormat.md)
-
-#### Returns[​](#returns-48 "Direct link to Returns")
-
-`boolean`
-
-***
-
-### isTextureFormatSupported()[​](#istextureformatsupported "Direct link to isTextureFormatSupported()")
-
-> **isTextureFormatSupported**(`format`): `boolean`
-
-Defined in: [modules/core/src/adapter/device.ts:613](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L613)
-
-Check if device supports a specific texture format (creation and `nearest` sampling)
-
-#### Parameters[​](#parameters-37 "Direct link to Parameters")
-
-##### format[​](#format-6 "Direct link to format")
+##### format[​](#format-3 "Direct link to format")
 
 [`TextureFormat`](https://luma.gl/docs/api-reference/generated/core/type-aliases/TextureFormat.md)
 
@@ -1170,19 +1172,79 @@ Check if device supports a specific texture format (creation and `nearest` sampl
 
 ***
 
+### isTextureFormatFilterable()[​](#istextureformatfilterable "Direct link to isTextureFormatFilterable()")
+
+> **isTextureFormatFilterable**(`format`): `boolean`
+
+Defined in: [modules/core/src/api/adapter/device.ts:658](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L658)
+
+Check if linear filtering (sampler interpolation) is supported for a specific texture format
+
+#### Parameters[​](#parameters-37 "Direct link to Parameters")
+
+##### format[​](#format-4 "Direct link to format")
+
+[`TextureFormat`](https://luma.gl/docs/api-reference/generated/core/type-aliases/TextureFormat.md)
+
+#### Returns[​](#returns-50 "Direct link to Returns")
+
+`boolean`
+
+***
+
+### isTextureFormatRenderable()[​](#istextureformatrenderable "Direct link to isTextureFormatRenderable()")
+
+> **isTextureFormatRenderable**(`format`): `boolean`
+
+Defined in: [modules/core/src/api/adapter/device.ts:663](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L663)
+
+Check if device supports rendering to a framebuffer color attachment of a specific texture format
+
+#### Parameters[​](#parameters-38 "Direct link to Parameters")
+
+##### format[​](#format-5 "Direct link to format")
+
+[`TextureFormat`](https://luma.gl/docs/api-reference/generated/core/type-aliases/TextureFormat.md)
+
+#### Returns[​](#returns-51 "Direct link to Returns")
+
+`boolean`
+
+***
+
+### isTextureFormatSupported()[​](#istextureformatsupported "Direct link to isTextureFormatSupported()")
+
+> **isTextureFormatSupported**(`format`): `boolean`
+
+Defined in: [modules/core/src/api/adapter/device.ts:653](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L653)
+
+Check if device supports a specific texture format (creation and `nearest` sampling)
+
+#### Parameters[​](#parameters-39 "Direct link to Parameters")
+
+##### format[​](#format-6 "Direct link to format")
+
+[`TextureFormat`](https://luma.gl/docs/api-reference/generated/core/type-aliases/TextureFormat.md)
+
+#### Returns[​](#returns-52 "Direct link to Returns")
+
+`boolean`
+
+***
+
 ### isVertexFormatSupported()[​](#isvertexformatsupported "Direct link to isVertexFormatSupported()")
 
 > **isVertexFormatSupported**(`format`): `boolean`
 
-Defined in: [modules/core/src/adapter/device.ts:576](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L576)
+Defined in: [modules/core/src/api/adapter/device.ts:616](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L616)
 
-#### Parameters[​](#parameters-38 "Direct link to Parameters")
+#### Parameters[​](#parameters-40 "Direct link to Parameters")
 
 ##### format[​](#format-7 "Direct link to format")
 
 [`VertexFormat`](https://luma.gl/docs/api-reference/generated/core/type-aliases/VertexFormat.md)
 
-#### Returns[​](#returns-50 "Direct link to Returns")
+#### Returns[​](#returns-53 "Direct link to Returns")
 
 `boolean`
 
@@ -1192,11 +1254,11 @@ Defined in: [modules/core/src/adapter/device.ts:576](https://github.com/visgl/lu
 
 > **loseDevice**(): `boolean`
 
-Defined in: [modules/core/src/adapter/device.ts:672](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L672)
+Defined in: [modules/core/src/api/adapter/device.ts:712](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L712)
 
 Trigger device loss.
 
-#### Returns[​](#returns-51 "Direct link to Returns")
+#### Returns[​](#returns-54 "Direct link to Returns")
 
 `boolean`
 
@@ -1212,9 +1274,9 @@ primarily intended for testing how application reacts to device loss
 
 > **popDebugGroup**(): `void`
 
-Defined in: [modules/core/src/adapter/device.ts:651](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L651)
+Defined in: [modules/core/src/api/adapter/device.ts:691](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L691)
 
-#### Returns[​](#returns-52 "Direct link to Returns")
+#### Returns[​](#returns-55 "Direct link to Returns")
 
 `void`
 
@@ -1224,15 +1286,15 @@ Defined in: [modules/core/src/adapter/device.ts:651](https://github.com/visgl/lu
 
 > **pushDebugGroup**(`groupLabel`): `void`
 
-Defined in: [modules/core/src/adapter/device.ts:647](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L647)
+Defined in: [modules/core/src/api/adapter/device.ts:687](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L687)
 
-#### Parameters[​](#parameters-39 "Direct link to Parameters")
+#### Parameters[​](#parameters-41 "Direct link to Parameters")
 
 ##### groupLabel[​](#grouplabel "Direct link to groupLabel")
 
 `string`
 
-#### Returns[​](#returns-53 "Direct link to Returns")
+#### Returns[​](#returns-56 "Direct link to Returns")
 
 `void`
 
@@ -1242,9 +1304,9 @@ Defined in: [modules/core/src/adapter/device.ts:647](https://github.com/visgl/lu
 
 > **readPixelsToArrayWebGL**(`source`, `options?`): `Uint16Array`<`ArrayBufferLike`> | `Uint8Array`<`ArrayBufferLike`> | `Float32Array`<`ArrayBufferLike`>
 
-Defined in: [modules/core/src/adapter/device.ts:939](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L939)
+Defined in: [modules/core/src/api/adapter/device.ts:999](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L999)
 
-#### Parameters[​](#parameters-40 "Direct link to Parameters")
+#### Parameters[​](#parameters-42 "Direct link to Parameters")
 
 ##### source[​](#source "Direct link to source")
 
@@ -1284,7 +1346,7 @@ Defined in: [modules/core/src/adapter/device.ts:939](https://github.com/visgl/lu
 
 `Uint16Array`<`ArrayBufferLike`> | `Uint8Array`<`ArrayBufferLike`> | `Float32Array`<`ArrayBufferLike`>
 
-#### Returns[​](#returns-54 "Direct link to Returns")
+#### Returns[​](#returns-57 "Direct link to Returns")
 
 `Uint16Array`<`ArrayBufferLike`> | `Uint8Array`<`ArrayBufferLike`> | `Float32Array`<`ArrayBufferLike`>
 
@@ -1298,9 +1360,9 @@ Defined in: [modules/core/src/adapter/device.ts:939](https://github.com/visgl/lu
 
 > **readPixelsToBufferWebGL**(`source`, `options?`): [`Buffer`](https://luma.gl/docs/api-reference/generated/core/classes/Buffer.md)
 
-Defined in: [modules/core/src/adapter/device.ts:957](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L957)
+Defined in: [modules/core/src/api/adapter/device.ts:1017](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L1017)
 
-#### Parameters[​](#parameters-41 "Direct link to Parameters")
+#### Parameters[​](#parameters-43 "Direct link to Parameters")
 
 ##### source[​](#source-1 "Direct link to source")
 
@@ -1340,7 +1402,7 @@ Defined in: [modules/core/src/adapter/device.ts:957](https://github.com/visgl/lu
 
 `number`
 
-#### Returns[​](#returns-55 "Direct link to Returns")
+#### Returns[​](#returns-58 "Direct link to Returns")
 
 [`Buffer`](https://luma.gl/docs/api-reference/generated/core/classes/Buffer.md)
 
@@ -1354,7 +1416,7 @@ Defined in: [modules/core/src/adapter/device.ts:957](https://github.com/visgl/lu
 
 > **reportError**(`error`, `context`, ...`args`): () => `unknown`
 
-Defined in: [modules/core/src/adapter/device.ts:698](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L698)
+Defined in: [modules/core/src/api/adapter/device.ts:738](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L738)
 
 Reports Device errors in a way that optimizes for developer experience / debugging.
 
@@ -1366,7 +1428,7 @@ Conventions when calling reportError():
 * Always call the returned function - to ensure error is logged, at the error site
 * Follow with a call to device.debug() - to ensure that the debugger breaks at the error site
 
-#### Parameters[​](#parameters-42 "Direct link to Parameters")
+#### Parameters[​](#parameters-44 "Direct link to Parameters")
 
 ##### error[​](#error "Direct link to error")
 
@@ -1384,7 +1446,7 @@ pass `this` as context, otherwise it may not be available in the debugger for as
 
 ...`unknown`\[]
 
-#### Returns[​](#returns-56 "Direct link to Returns")
+#### Returns[​](#returns-59 "Direct link to Returns")
 
 the logger function returned by device.props.onError() so that it can be called from the error site.
 
@@ -1404,9 +1466,9 @@ device.reportError(new Error(...), this)();
 
 > **resetWebGL**(): `void`
 
-Defined in: [modules/core/src/adapter/device.ts:995](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L995)
+Defined in: [modules/core/src/api/adapter/device.ts:1055](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L1055)
 
-#### Returns[​](#returns-57 "Direct link to Returns")
+#### Returns[​](#returns-60 "Direct link to Returns")
 
 `void`
 
@@ -1420,15 +1482,15 @@ Defined in: [modules/core/src/adapter/device.ts:995](https://github.com/visgl/lu
 
 > **setParametersWebGL**(`parameters`): `void`
 
-Defined in: [modules/core/src/adapter/device.ts:975](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L975)
+Defined in: [modules/core/src/api/adapter/device.ts:1035](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L1035)
 
-#### Parameters[​](#parameters-43 "Direct link to Parameters")
+#### Parameters[​](#parameters-45 "Direct link to Parameters")
 
-##### parameters[​](#parameters-44 "Direct link to parameters")
+##### parameters[​](#parameters-46 "Direct link to parameters")
 
 `any`
 
-#### Returns[​](#returns-58 "Direct link to Returns")
+#### Returns[​](#returns-61 "Direct link to Returns")
 
 `void`
 
@@ -1442,17 +1504,17 @@ Defined in: [modules/core/src/adapter/device.ts:975](https://github.com/visgl/lu
 
 > `abstract` **submit**(`commandBuffer?`): `void`
 
-Defined in: [modules/core/src/adapter/device.ts:749](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L749)
+Defined in: [modules/core/src/api/adapter/device.ts:789](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L789)
 
 Call after rendering a frame (necessary e.g. on WebGL OffscreenCanvas)
 
-#### Parameters[​](#parameters-45 "Direct link to Parameters")
+#### Parameters[​](#parameters-47 "Direct link to Parameters")
 
 ##### commandBuffer?[​](#commandbuffer "Direct link to commandBuffer?")
 
 [`CommandBuffer`](https://luma.gl/docs/api-reference/generated/core/classes/CommandBuffer.md)
 
-#### Returns[​](#returns-59 "Direct link to Returns")
+#### Returns[​](#returns-62 "Direct link to Returns")
 
 `void`
 
@@ -1462,11 +1524,11 @@ Call after rendering a frame (necessary e.g. on WebGL OffscreenCanvas)
 
 > **toJSON**(): `string`
 
-Defined in: [modules/core/src/adapter/device.ts:514](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L514)
+Defined in: [modules/core/src/api/adapter/device.ts:553](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L553)
 
 Compact serialization for assertion diffs and structured debug logs.
 
-#### Returns[​](#returns-60 "Direct link to Returns")
+#### Returns[​](#returns-63 "Direct link to Returns")
 
 `string`
 
@@ -1476,9 +1538,9 @@ Compact serialization for assertion diffs and structured debug logs.
 
 > **toString**(): `string`
 
-Defined in: [modules/core/src/adapter/device.ts:509](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L509)
+Defined in: [modules/core/src/api/adapter/device.ts:548](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L548)
 
-#### Returns[​](#returns-61 "Direct link to Returns")
+#### Returns[​](#returns-64 "Direct link to Returns")
 
 `string`
 
@@ -1488,11 +1550,11 @@ Defined in: [modules/core/src/adapter/device.ts:509](https://github.com/visgl/lu
 
 > **withParametersWebGL**(`parameters`, `func`): `any`
 
-Defined in: [modules/core/src/adapter/device.ts:985](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L985)
+Defined in: [modules/core/src/api/adapter/device.ts:1045](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L1045)
 
-#### Parameters[​](#parameters-46 "Direct link to Parameters")
+#### Parameters[​](#parameters-48 "Direct link to Parameters")
 
-##### parameters[​](#parameters-47 "Direct link to parameters")
+##### parameters[​](#parameters-49 "Direct link to parameters")
 
 `any`
 
@@ -1500,7 +1562,7 @@ Defined in: [modules/core/src/adapter/device.ts:985](https://github.com/visgl/lu
 
 `any`
 
-#### Returns[​](#returns-62 "Direct link to Returns")
+#### Returns[​](#returns-65 "Direct link to Returns")
 
 `any`
 
@@ -1514,11 +1576,11 @@ Defined in: [modules/core/src/adapter/device.ts:985](https://github.com/visgl/lu
 
 > **writeBufferViaCommandEncoder**(`_commandEncoder`, `_destinationBuffer`, `_data`, `_byteOffset?`): `void`
 
-Defined in: [modules/core/src/adapter/device.ts:815](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L815)
+Defined in: [modules/core/src/api/adapter/device.ts:875](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L875)
 
 Internal helper for encoding CPU-to-buffer uploads in submission order. Backends may record onto the supplied command encoder or fall back to an immediate write when no separate queue ordering is required.
 
-#### Parameters[​](#parameters-48 "Direct link to Parameters")
+#### Parameters[​](#parameters-50 "Direct link to Parameters")
 
 ##### \_commandEncoder[​](#_commandencoder "Direct link to _commandEncoder")
 
@@ -1536,7 +1598,7 @@ Internal helper for encoding CPU-to-buffer uploads in submission order. Backends
 
 `number` = `0`
 
-#### Returns[​](#returns-63 "Direct link to Returns")
+#### Returns[​](#returns-66 "Direct link to Returns")
 
 `void`
 
@@ -1546,16 +1608,16 @@ Internal helper for encoding CPU-to-buffer uploads in submission order. Backends
 
 > `static` **\_getCanvasContextProps**(`props`): [`CanvasContextProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/CanvasContextProps.md) | `undefined`
 
-Defined in: [modules/core/src/adapter/device.ts:1011](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L1011)
+Defined in: [modules/core/src/api/adapter/device.ts:1071](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L1071)
 
 Helper to get the canvas context props
 
-#### Parameters[​](#parameters-49 "Direct link to Parameters")
+#### Parameters[​](#parameters-51 "Direct link to Parameters")
 
-##### props[​](#props-19 "Direct link to props")
+##### props[​](#props-21 "Direct link to props")
 
 [`DeviceProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/DeviceProps.md)
 
-#### Returns[​](#returns-64 "Direct link to Returns")
+#### Returns[​](#returns-67 "Direct link to Returns")
 
 [`CanvasContextProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/CanvasContextProps.md) | `undefined`

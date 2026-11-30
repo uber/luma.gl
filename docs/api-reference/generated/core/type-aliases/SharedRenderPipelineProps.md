@@ -1,8 +1,8 @@
 # Type Alias: SharedRenderPipelineProps
 
-> **SharedRenderPipelineProps** = [`ResourceProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/ResourceProps.md) & `object`
+> **SharedRenderPipelineProps** = [`DeviceResourceProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/DeviceResourceProps.md) & `object`
 
-Defined in: [modules/core/src/adapter/resources/shared-render-pipeline.ts:9](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/shared-render-pipeline.ts#L9)
+Defined in: [modules/core/src/api/adapter/resources/shared-render-pipeline.ts:9](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/shared-render-pipeline.ts#L9)
 
 ## Type Declaration[​](#type-declaration "Direct link to Type Declaration")
 

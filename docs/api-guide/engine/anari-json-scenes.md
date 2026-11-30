@@ -4,7 +4,7 @@
 
 ## Explore the JSON scene playground[​](#explore-the-json-scene-playground "Direct link to Explore the JSON scene playground")
 
-The private ANARI showcase includes a deck.gl-style JSON playground for describing complete scenes without writing rendering code. Start the showcase from the repository root:
+The ANARI showcase includes a deck.gl-style JSON playground for describing complete scenes without writing rendering code. Start the showcase from the repository root:
 
 ```
 yarn workspace luma.gl-examples-showcase-scene start
@@ -12,15 +12,17 @@ yarn workspace luma.gl-examples-showcase-scene start
 
 Open `/playground.html` on the reported development-server URL, or select **JSON LAB** in the Observatory. The playground provides a Monaco JSON editor with syntax highlighting, schema-aware completions, property documentation, red error indicators, animated example scenes, WebGPU/WebGL selection, a renderer selector for frame presentation, automatic HDR presentation when available, orbit controls, validation feedback, and live instance, draw-call, and triangle statistics.
 
+On WebGPU, choose **Ray tracing** in the renderer selector. **Chart Materials** shows a metal roughness sweep, glossy reflections, and matte surfaces. **Chart Lighting** and **Indirect Light Study** show emissive lighting, shadows, and color bleeding. **Antique Camera · Ray Study** adds an imported glTF asset. In the stationary lighting studies, the **Refinement** indicator shows accumulated samples toward the configured target. Image noise can remain at 100%, particularly around small emitters.
+
 Use **GLTF ↓** or **USD ↓** to download the currently valid retained scene. Export bakes procedural geometry, starfield distributions, and retained instances into a static snapshot; transfers mesh positions, normals, UVs, vertex colors, materials, texture images, camera, and supported lights; and emits standalone JSON glTF with embedded buffers/images or ASCII `.usda`. ANARI animation declarations, optional renderer presets, bloom, fog, and renderer-only HDR controls remain ANARI-specific and are not exported.
 
 Experimental playground format
 
-The JSON format and its optional schema exports are experimental. They are not part of the ANARI C specification and can change with the experimental `@luma.gl/scene` package.
+The JSON format and its optional schema exports are experimental. They are not part of the ANARI C specification and can change with the experimental `@luma.gl/anari` package.
 
 ### Validate scenes with Zod and JSON Schema[​](#validate-scenes-with-zod-and-json-schema "Direct link to Validate scenes with Zod and JSON Schema")
 
-The optional `@luma.gl/scene/schemas` entry point exports separate Zod schemas for geometry, materials, lights, cameras, renderers, surfaces, groups, instances, animations, and complete scenes. Importing ordinary rendering objects from `@luma.gl/scene` does not load Zod:
+The optional `@luma.gl/anari/schemas` entry point exports separate Zod schemas for geometry, materials, lights, cameras, renderers, surfaces, groups, instances, animations, and complete scenes. Importing ordinary rendering objects from `@luma.gl/anari` does not load Zod:
 
 ```
 import {
@@ -31,7 +33,7 @@ import {
 
   ANARI_SCENE_JSON_SCHEMA
 
-} from '@luma.gl/scene/schemas';
+} from '@luma.gl/anari/schemas';
 
 
 
@@ -219,7 +221,7 @@ Both orb instances reference the same named surface. The playground retains that
 
 An instance can describe its transform with `position`, `rotation`, and `scale` three-component vectors, or supply a complete 16-element `matrix`. Rotations use radians and are applied in X, Y, Z order. Instances referencing a `surface` directly share an automatically generated group; use an explicit named `group` when multiple surfaces or group-attached lights are required.
 
-Object subtypes match the package: `triangle`, `sphere`, `cylinder`, `cone`, and `quad` geometry; `matte` and `physicallyBased` materials; `ambient`, `directional`, `point`, and `spot` lights; `perspective` and `orthographic` cameras; and optional renderer presets for `default`, `deferred`, `raytrace`, `debugNormals`, and `debugDepth`. Ray-tracing presets additionally accept `samplesPerPixel`, `maxBounces`, `progressive`, `shadows`, `resolutionScale`, `minimumResolutionScale`, `adaptiveResolution`, `targetFrameTimeMilliseconds`, `temporalReprojection`, and `shadowSamplesPerFrame`.
+Object subtypes match the ANARI package: `triangle`, `sphere`, `cylinder`, `cone`, and `quad` geometry; `matte` and `physicallyBased` materials; `ambient`, `directional`, `point`, and `spot` lights; `perspective` and `orthographic` cameras; and optional renderer presets for `default`, `deferred`, `raytrace`, `debugNormals`, and `debugDepth`. Ray-tracing presets additionally accept `samplesPerPixel`, `maxBounces`, `progressive`, `shadows`, `resolutionScale`, `minimumResolutionScale`, `adaptiveResolution`, `targetFrameTimeMilliseconds`, `temporalReprojection`, and `shadowSamplesPerFrame`.
 
 ### Generate compact triangle meshes and starfields[​](#generate-compact-triangle-meshes-and-starfields "Direct link to Generate compact triangle meshes and starfields")
 
@@ -388,10 +390,10 @@ Both the Observatory and the JSON playground expose an experimental 3D scene sel
 
 The glTF adapter uses the existing loaders.gl GLTF loader, preserves indexed triangle meshes, reuses retained surfaces for repeated nodes, translates physically based materials, and retains all 21 canonical PBR texture slots as fragment-sampled ANARI image samplers. Source wrapping, filter and mipmap settings, color spaces, both UV sets, `KHR_texture_transform`, alpha masking, sidedness, and authored punctual lights are preserved. Joint attributes are imported, while animated joint deformation additionally requires an application-provided retained `surface.skin.jointMatrices` palette. POSITION, NORMAL, and TANGENT morph targets and animated morph weights play through the retained scene automatically.
 
-The optional `@luma.gl/scene/gltf` entry point translates parsed glTF clips and binds their node, material, sampler, and morph channels to existing retained objects:
+The optional `@luma.gl/anari/gltf` entry point translates parsed glTF clips and binds their node, material, sampler, and morph channels to existing retained objects:
 
 ```
-import {makeANARIAnimationScene} from '@luma.gl/scene/gltf';
+import {makeANARIAnimationScene} from '@luma.gl/anari/gltf';
 
 
 
@@ -406,7 +408,7 @@ animation.update(timeSeconds);
 animation.seek(1.5);
 ```
 
-`update()` receives an absolute monotonic time in seconds. The handle shares the engine animation mixer and commits each changed retained object at most once per frame. See [ANARI glTF and keyframe animation](https://luma.gl/docs/api-reference/scene/anari-animation.md) and [glTF animation and deformation](https://luma.gl/docs/api-reference/gltf/gltf-animation.md) for complete bindings, interpolation modes, ownership, and playback examples. Local file selection supports standalone `.gltf` and `.glb` assets as well as supported OpenUSD files.
+`update()` receives an absolute monotonic time in seconds. The handle shares the engine animation mixer and commits each changed retained object at most once per frame. See [ANARI glTF and keyframe animation](https://luma.gl/docs/api-reference/anari/anari-animation.md) and [glTF animation and deformation](https://luma.gl/docs/api-reference/gltf/gltf-animation.md) for complete bindings, interpolation modes, ownership, and playback examples. Local file selection supports standalone `.gltf` and `.glb` assets as well as supported OpenUSD files.
 
 The example-local `USDLoader` follows the loaders.gl loader contract and is structured for future extraction into an `@loaders.gl/usd` module:
 
@@ -437,5 +439,5 @@ Supported input is ASCII `.usda` / `.usd` plus uncompressed `.usdz` archives who
 ## Related pages[​](#related-pages "Direct link to Related pages")
 
 * [Declarative ANARI rendering](https://luma.gl/docs/api-guide/engine/anari-rendering.md)
-* [ANARI API reference](https://luma.gl/docs/api-reference/scene.md)
+* [ANARI API reference](https://luma.gl/docs/api-reference/anari.md)
 * [Engine programming](https://luma.gl/docs/api-guide/engine.md)

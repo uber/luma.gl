@@ -1,12 +1,13 @@
-import maplibregl, {CustomRenderMethodInput} from 'maplibre-gl';
+import * as maplibregl from 'maplibre-gl';
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-import {Matrix4} from '@math.gl/core';
+import {Matrix4} from '@math.gl/core/matrix';
 import {UniformStore} from '@luma.gl/core';
 import type {Buffer} from '@luma.gl/core';
 import {Model} from '@luma.gl/engine';
-import type {WebGLDevice} from '@luma.gl/webgl';
-import {webgl2Adapter} from '@luma.gl/webgl';
+import type {WebGLDevice} from '@luma.gl/core/webgl';
+import {webgl2Adapter} from '@luma.gl/core/webgl';
 
 const {POSITIONS, COLORS, WGSL_SHADER, VS_GLSL, FS_GLSL} = getShaderSources();
 
@@ -40,13 +41,14 @@ export async function initializeExternalWebGLContext(
   const baseModelMatrix = new Matrix4();
   const modelViewProjectionMatrix = new Matrix4();
 
+  maplibregl.setWorkerUrl(maplibreWorkerUrl);
   const maplibreMap = new maplibregl.Map({
     container,
-    style: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
+    style: 'https://tiles.openfreemap.org/styles/positron',
     center: [-122.43, 37.77],
     pitch: 60,
     zoom: 12.5,
-    antialias: true
+    canvasContextAttributes: {antialias: true}
   });
 
   const resizeCanvasContext = (webglContext: WebGL2RenderingContext) => {
@@ -131,7 +133,7 @@ export async function initializeExternalWebGLContext(
         }
       });
     },
-    render: (maplibreWebglContext, customRenderInput: CustomRenderMethodInput) => {
+    render: (maplibreWebglContext, customRenderInput: maplibregl.CustomRenderMethodInput) => {
       if (
         !(maplibreWebglContext instanceof WebGL2RenderingContext) ||
         !device ||

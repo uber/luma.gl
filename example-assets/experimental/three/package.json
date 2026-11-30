@@ -1,0 +1,29 @@
+{
+  "name": "luma.gl-examples-three",
+  "version": "10.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:website": "vite build --mode website --outDir ../../../website/.generated/example-assets/standalone-examples/three --emptyOutDir"
+  },
+  "dependencies": {
+    "@deck.gl-community/panels": "9.4.10",
+    "@deck.gl/core": "10.0.0-alpha.2",
+    "@deck.gl/layers": "10.0.0-alpha.2",
+    "@luma.gl/core": "10.0.0",
+    "@luma.gl/engine": "10.0.0",
+    "@luma.gl/graph": "10.0.0",
+    "@luma.gl/shaders": "10.0.0",
+    "@luma.gl/three": "workspace:*",
+    "mjolnir.js": "^3.1.1",
+    "preact": "^10.17.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.0"
+  }
+}

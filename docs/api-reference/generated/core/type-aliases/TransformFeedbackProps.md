@@ -1,8 +1,8 @@
 # Type Alias: TransformFeedbackProps
 
-> **TransformFeedbackProps** = [`ResourceProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/ResourceProps.md) & `object`
+> **TransformFeedbackProps** = [`DeviceResourceProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/DeviceResourceProps.md) & `object`
 
-Defined in: [modules/core/src/adapter/resources/transform-feedback.ts:19](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/transform-feedback.ts#L19)
+Defined in: [modules/core/src/api/adapter/resources/transform-feedback.ts:19](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/transform-feedback.ts#L19)
 
 Configures a set of output buffers for pipeline (WebGL only)
 

@@ -2,7 +2,7 @@
 
 > **RenderPassParameters** = `object`
 
-Defined in: [modules/core/src/adapter/types/parameters.ts:185](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/types/parameters.ts#L185)
+Defined in: [modules/core/src/api/adapter/types/parameters.ts:193](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/types/parameters.ts#L193)
 
 These parameters are set on the render pass and are thus easy to change frequently
 
@@ -12,29 +12,19 @@ These parameters are set on the render pass and are thus easy to change frequent
 
 > `optional` **blendConstant?**: `NumberArray4`
 
-Defined in: [modules/core/src/adapter/types/parameters.ts:191](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/types/parameters.ts#L191)
+Defined in: [modules/core/src/api/adapter/types/parameters.ts:199](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/types/parameters.ts#L199)
 
 Sets constant blend color and alpha values used with "constant" and "one-minus-constant" blend factors.
 
 ***
 
-### colorMask?[​](#colormask "Direct link to colorMask?")
-
-> `optional` **colorMask?**: `number`
-
-Defined in: [modules/core/src/adapter/types/parameters.ts:196](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/types/parameters.ts#L196)
-
-Bitmask controlling which channels are are written to when drawing/clearing. defaulting to 0xF
-
-***
-
 ### scissorRect?[​](#scissorrect "Direct link to scissorRect?")
 
-> `optional` **scissorRect?**: `NumberArray4`
+> `optional` **scissorRect?**: `NumberArray4` | `null`
 
-Defined in: [modules/core/src/adapter/types/parameters.ts:189](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/types/parameters.ts#L189)
+Defined in: [modules/core/src/api/adapter/types/parameters.ts:197](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/types/parameters.ts#L197)
 
-Sets scissor rectangle used during rasterization. Discards fragments outside viewport coords \[x, y, width, height].
+Scissor rectangle \[x, y, width, height], or null to disable clipping to a rectangle.
 
 ***
 
@@ -42,7 +32,7 @@ Sets scissor rectangle used during rasterization. Discards fragments outside vie
 
 > `optional` **stencilReference?**: `number`
 
-Defined in: [modules/core/src/adapter/types/parameters.ts:193](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/types/parameters.ts#L193)
+Defined in: [modules/core/src/api/adapter/types/parameters.ts:201](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/types/parameters.ts#L201)
 
 Stencil operation "replace" sets the value to stencilReference
 
@@ -52,6 +42,6 @@ Stencil operation "replace" sets the value to stencilReference
 
 > `optional` **viewport?**: `NumberArray4` | `NumberArray6`
 
-Defined in: [modules/core/src/adapter/types/parameters.ts:187](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/types/parameters.ts#L187)
+Defined in: [modules/core/src/api/adapter/types/parameters.ts:195](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/types/parameters.ts#L195)
 
 Linear map from normalized device coordinates to viewport coordinates \[x, y, width, height, minDepth, maxDepth]

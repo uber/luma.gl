@@ -2,7 +2,7 @@
 
 [Workflow](https://luma.gl/docs/api-guide/engine/transforms.md)[Computation](https://luma.gl/docs/api-reference/engine/compute/computation.md)[BufferTransform](https://luma.gl/docs/api-reference/engine/compute/buffer-transform.md)[TextureTransform](https://luma.gl/docs/api-reference/engine/compute/texture-transform.md)[Swap](https://luma.gl/docs/api-reference/engine/compute/swap.md)
 
-`Swap` is a small double-buffering helper for pairs of GPU resources. It is used by higher-level engine utilities such as [`ShaderPassRenderer`](https://luma.gl/docs/api-reference/engine/passes/shader-pass-renderer.md) and is also exported directly for application code.
+`Swap` is a small double-buffering helper for pairs of GPU resources. It is used by higher-level engine utilities such as [`EffectRenderer`](https://luma.gl/docs/api-reference/engine/passes/effect-renderer.md) and is also exported directly for application code.
 
 ## Usage[​](#usage "Direct link to Usage")
 
@@ -18,7 +18,7 @@ swapBuffers.swap();
 
 ## Classes[​](#classes "Direct link to Classes")
 
-### `Swap<T extends Resource>`[​](#swapt-extends-resource "Direct link to swapt-extends-resource")
+### `Swap<T extends DeviceResource>`[​](#swapt-extends-deviceresource "Direct link to swapt-extends-deviceresource")
 
 Generic double-buffer helper for two structurally compatible resources.
 

@@ -1,0 +1,45 @@
+# Type Alias: ScenegraphGPUAnimationBakeProps
+
+> **ScenegraphGPUAnimationBakeProps** = `object`
+
+Defined in: [modules/engine/src/animation/scenegraph-gpu-animation.ts:157](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/scenegraph-gpu-animation.ts#L157)
+
+## Properties[​](#properties "Direct link to Properties")
+
+### clips[​](#clips "Direct link to clips")
+
+> **clips**: readonly [`AnimationClip`](https://luma.gl/docs/api-reference/generated/engine/classes/AnimationClip.md)\[]
+
+Defined in: [modules/engine/src/animation/scenegraph-gpu-animation.ts:159](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/scenegraph-gpu-animation.ts#L159)
+
+***
+
+### layout[​](#layout "Direct link to layout")
+
+> **layout**: [`ScenegraphGPUAnimationLayout`](https://luma.gl/docs/api-reference/generated/engine/type-aliases/ScenegraphGPUAnimationLayout.md)
+
+Defined in: [modules/engine/src/animation/scenegraph-gpu-animation.ts:160](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/scenegraph-gpu-animation.ts#L160)
+
+***
+
+### scenes[​](#scenes "Direct link to scenes")
+
+> **scenes**: readonly [`GroupNode`](https://luma.gl/docs/api-reference/generated/engine/classes/GroupNode.md)\[]
+
+Defined in: [modules/engine/src/animation/scenegraph-gpu-animation.ts:158](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/scenegraph-gpu-animation.ts#L158)
+
+***
+
+### skins?[​](#skins "Direct link to skins?")
+
+> `optional` **skins?**: readonly [`SkinBinding`](https://luma.gl/docs/api-reference/generated/engine/type-aliases/SkinBinding.md)\[]
+
+Defined in: [modules/engine/src/animation/scenegraph-gpu-animation.ts:162](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/scenegraph-gpu-animation.ts#L162)
+
+***
+
+### targets[​](#targets "Direct link to targets")
+
+> **targets**: readonly [`ScenegraphGPUAnimationTarget`](https://luma.gl/docs/api-reference/generated/engine/type-aliases/ScenegraphGPUAnimationTarget.md)\[]
+
+Defined in: [modules/engine/src/animation/scenegraph-gpu-animation.ts:161](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/animation/scenegraph-gpu-animation.ts#L161)

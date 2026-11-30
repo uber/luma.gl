@@ -1,6 +1,6 @@
 # Abstract Class: DeviceLimits
 
-Defined in: [modules/core/src/adapter/device.ts:96](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L96)
+Defined in: [modules/core/src/api/adapter/device.ts:118](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L118)
 
 Limits for a device (max supported sizes of resources, max number of bindings etc)
 
@@ -20,7 +20,7 @@ Limits for a device (max supported sizes of resources, max number of bindings et
 
 > `abstract` **maxBindGroups**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:106](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L106)
+Defined in: [modules/core/src/api/adapter/device.ts:128](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L128)
 
 max number of BindGroups
 
@@ -30,7 +30,7 @@ max number of BindGroups
 
 > `abstract` **maxBindGroupsPlusVertexBuffers**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:108](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L108)
+Defined in: [modules/core/src/api/adapter/device.ts:130](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L130)
 
 max total bind groups plus vertex buffers usable by one pipeline
 
@@ -40,7 +40,7 @@ max total bind groups plus vertex buffers usable by one pipeline
 
 > `abstract` **maxBindingsPerBindGroup**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:110](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L110)
+Defined in: [modules/core/src/api/adapter/device.ts:132](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L132)
 
 max bindings in one bind group
 
@@ -50,7 +50,7 @@ max bindings in one bind group
 
 > `abstract` **maxBufferSize**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:138](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L138)
+Defined in: [modules/core/src/api/adapter/device.ts:160](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L160)
 
 max total byte size of one GPU buffer allocation
 
@@ -60,7 +60,7 @@ max total byte size of one GPU buffer allocation
 
 > `abstract` **maxColorAttachmentBytesPerSample**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:154](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L154)
+Defined in: [modules/core/src/api/adapter/device.ts:176](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L176)
 
 max attachment bytes consumed per sample
 
@@ -70,7 +70,7 @@ max attachment bytes consumed per sample
 
 > `abstract` **maxColorAttachments**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:152](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L152)
+Defined in: [modules/core/src/api/adapter/device.ts:174](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L174)
 
 max number of color attachments in one render pass
 
@@ -80,7 +80,7 @@ max number of color attachments in one render pass
 
 > `abstract` **maxComputeInvocationsPerWorkgroup**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:158](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L158)
+Defined in: [modules/core/src/api/adapter/device.ts:180](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L180)
 
 max number of ComputeInvocations per Workgroup
 
@@ -90,7 +90,7 @@ max number of ComputeInvocations per Workgroup
 
 > `abstract` **maxComputeWorkgroupSizeX**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:160](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L160)
+Defined in: [modules/core/src/api/adapter/device.ts:182](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L182)
 
 max ComputeWorkgroupSizeX
 
@@ -100,7 +100,7 @@ max ComputeWorkgroupSizeX
 
 > `abstract` **maxComputeWorkgroupSizeY**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:162](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L162)
+Defined in: [modules/core/src/api/adapter/device.ts:184](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L184)
 
 max ComputeWorkgroupSizeY
 
@@ -110,7 +110,7 @@ max ComputeWorkgroupSizeY
 
 > `abstract` **maxComputeWorkgroupSizeZ**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:164](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L164)
+Defined in: [modules/core/src/api/adapter/device.ts:186](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L186)
 
 max ComputeWorkgroupSizeZ
 
@@ -120,7 +120,7 @@ max ComputeWorkgroupSizeZ
 
 > `abstract` **maxComputeWorkgroupsPerDimension**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:166](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L166)
+Defined in: [modules/core/src/api/adapter/device.ts:188](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L188)
 
 max ComputeWorkgroupsPerDimension
 
@@ -130,7 +130,7 @@ max ComputeWorkgroupsPerDimension
 
 > `abstract` **maxComputeWorkgroupStorageSize**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:156](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L156)
+Defined in: [modules/core/src/api/adapter/device.ts:178](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L178)
 
 max number of ComputeWorkgroupStorageSize
 
@@ -140,7 +140,7 @@ max number of ComputeWorkgroupStorageSize
 
 > `abstract` **maxDynamicStorageBuffersPerPipelineLayout**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:114](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L114)
+Defined in: [modules/core/src/api/adapter/device.ts:136](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L136)
 
 max number of DynamicStorageBuffers per PipelineLayout
 
@@ -150,7 +150,7 @@ max number of DynamicStorageBuffers per PipelineLayout
 
 > `abstract` **maxDynamicUniformBuffersPerPipelineLayout**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:112](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L112)
+Defined in: [modules/core/src/api/adapter/device.ts:134](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L134)
 
 max number of DynamicUniformBuffers per PipelineLayout
 
@@ -160,7 +160,7 @@ max number of DynamicUniformBuffers per PipelineLayout
 
 > `abstract` **maxInterStageShaderVariables**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:150](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L150)
+Defined in: [modules/core/src/api/adapter/device.ts:172](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L172)
 
 max number of InterStageShaderComponents
 
@@ -170,7 +170,7 @@ max number of InterStageShaderComponents
 
 > `abstract` **maxSampledTexturesPerShaderStage**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:116](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L116)
+Defined in: [modules/core/src/api/adapter/device.ts:138](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L138)
 
 max number of SampledTextures per ShaderStage
 
@@ -180,7 +180,7 @@ max number of SampledTextures per ShaderStage
 
 > `abstract` **maxSamplersPerShaderStage**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:118](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L118)
+Defined in: [modules/core/src/api/adapter/device.ts:140](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L140)
 
 max number of Samplers per ShaderStage
 
@@ -190,7 +190,7 @@ max number of Samplers per ShaderStage
 
 > `abstract` **maxStorageBufferBindingSize**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:136](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L136)
+Defined in: [modules/core/src/api/adapter/device.ts:158](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L158)
 
 max number of StorageBufferBindingSize
 
@@ -200,7 +200,7 @@ max number of StorageBufferBindingSize
 
 > `abstract` **maxStorageBuffersInFragmentStage**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:124](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L124)
+Defined in: [modules/core/src/api/adapter/device.ts:146](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L146)
 
 Maximum number of storage buffers visible to the fragment shader stage.
 
@@ -210,7 +210,7 @@ Maximum number of storage buffers visible to the fragment shader stage.
 
 > `abstract` **maxStorageBuffersInVertexStage**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:122](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L122)
+Defined in: [modules/core/src/api/adapter/device.ts:144](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L144)
 
 Maximum number of storage buffers visible to the vertex shader stage.
 
@@ -220,7 +220,7 @@ Maximum number of storage buffers visible to the vertex shader stage.
 
 > `abstract` **maxStorageBuffersPerShaderStage**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:120](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L120)
+Defined in: [modules/core/src/api/adapter/device.ts:142](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L142)
 
 max number of StorageBuffers per ShaderStage
 
@@ -230,7 +230,7 @@ max number of StorageBuffers per ShaderStage
 
 > `abstract` **maxStorageTexturesInFragmentStage**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:130](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L130)
+Defined in: [modules/core/src/api/adapter/device.ts:152](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L152)
 
 Maximum number of storage textures visible to the fragment shader stage.
 
@@ -240,7 +240,7 @@ Maximum number of storage textures visible to the fragment shader stage.
 
 > `abstract` **maxStorageTexturesInVertexStage**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:128](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L128)
+Defined in: [modules/core/src/api/adapter/device.ts:150](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L150)
 
 Maximum number of storage textures visible to the vertex shader stage.
 
@@ -250,7 +250,7 @@ Maximum number of storage textures visible to the vertex shader stage.
 
 > `abstract` **maxStorageTexturesPerShaderStage**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:126](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L126)
+Defined in: [modules/core/src/api/adapter/device.ts:148](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L148)
 
 max number of StorageTextures per ShaderStage
 
@@ -260,7 +260,7 @@ max number of StorageTextures per ShaderStage
 
 > `abstract` **maxTextureArrayLayers**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:104](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L104)
+Defined in: [modules/core/src/api/adapter/device.ts:126](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L126)
 
 max number of TextureArrayLayers
 
@@ -270,7 +270,7 @@ max number of TextureArrayLayers
 
 > `abstract` **maxTextureDimension1D**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:98](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L98)
+Defined in: [modules/core/src/api/adapter/device.ts:120](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L120)
 
 max number of TextureDimension1D
 
@@ -280,7 +280,7 @@ max number of TextureDimension1D
 
 > `abstract` **maxTextureDimension2D**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:100](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L100)
+Defined in: [modules/core/src/api/adapter/device.ts:122](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L122)
 
 max number of TextureDimension2D
 
@@ -290,7 +290,7 @@ max number of TextureDimension2D
 
 > `abstract` **maxTextureDimension3D**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:102](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L102)
+Defined in: [modules/core/src/api/adapter/device.ts:124](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L124)
 
 max number of TextureDimension3D
 
@@ -300,7 +300,7 @@ max number of TextureDimension3D
 
 > `abstract` **maxUniformBufferBindingSize**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:134](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L134)
+Defined in: [modules/core/src/api/adapter/device.ts:156](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L156)
 
 max number of UniformBufferBindingSize
 
@@ -310,7 +310,7 @@ max number of UniformBufferBindingSize
 
 > `abstract` **maxUniformBuffersPerShaderStage**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:132](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L132)
+Defined in: [modules/core/src/api/adapter/device.ts:154](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L154)
 
 max number of UniformBuffers per ShaderStage
 
@@ -320,7 +320,7 @@ max number of UniformBuffers per ShaderStage
 
 > `abstract` **maxVertexAttributes**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:146](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L146)
+Defined in: [modules/core/src/api/adapter/device.ts:168](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L168)
 
 max number of VertexAttributes
 
@@ -330,7 +330,7 @@ max number of VertexAttributes
 
 > `abstract` **maxVertexBufferArrayStride**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:148](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L148)
+Defined in: [modules/core/src/api/adapter/device.ts:170](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L170)
 
 max number of VertexBufferArrayStride
 
@@ -340,7 +340,7 @@ max number of VertexBufferArrayStride
 
 > `abstract` **maxVertexBuffers**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:144](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L144)
+Defined in: [modules/core/src/api/adapter/device.ts:166](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L166)
 
 max number of VertexBuffers
 
@@ -350,7 +350,7 @@ max number of VertexBuffers
 
 > `abstract` **minStorageBufferOffsetAlignment**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:142](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L142)
+Defined in: [modules/core/src/api/adapter/device.ts:164](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L164)
 
 min StorageBufferOffsetAlignment
 
@@ -360,6 +360,6 @@ min StorageBufferOffsetAlignment
 
 > `abstract` **minUniformBufferOffsetAlignment**: `number`
 
-Defined in: [modules/core/src/adapter/device.ts:140](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/device.ts#L140)
+Defined in: [modules/core/src/api/adapter/device.ts:162](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L162)
 
 min UniformBufferOffsetAlignment

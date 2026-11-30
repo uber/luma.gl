@@ -2,19 +2,13 @@
 <html lang="en">
   <head>
   <!-- luma-example-support -->
-  <meta name="luma-example-id" content="experimental/scene-playground" />
+  <meta name="luma-example-id" content="anari/scenes" />
   <meta name="luma-example-backends" content="webgpu,webgl2" />
   <meta name="luma-example-mobile" content="reduced" />
   <meta name="luma-example-mobile-profile" content="effects" />
-  <script data-luma-example-support-promise>
-    window.lumaExampleSupportPromise = new Promise(resolve => {
-      window.addEventListener('luma-example-support-ready', event => resolve(event.detail), {
-        once: true
-      });
-    });
-  </script>
   <!-- /luma-example-support -->
     <meta charset="UTF-8" />
+    <link rel="icon" href="data:," />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#090b13" />
     <title>ANARI · Full-Scene JSON Lab</title>
@@ -47,6 +41,7 @@
 
       .shell {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         grid-template-rows: 69px 64px minmax(0, 1fr);
         width: 100%;
         height: 100%;
@@ -133,6 +128,8 @@
       }
 
       .preset-list {
+        min-width: 0;
+        overflow-x: auto;
         flex: 1;
         gap: 7px;
         margin-left: 8px;
@@ -172,6 +169,7 @@
       }
 
       .preset-button {
+        flex: none;
         padding: 8px 10px;
         font-size: 11px;
       }
@@ -381,9 +379,68 @@
         pointer-events: none;
       }
 
+      #scene-refinement-statistic { flex: 0 0 22ch; }
+      #scene-refinement-progress {
+        width: 100%; height: 5px; margin-top: 7px;
+        accent-color: #a594ff;
+      }
+      #scene-refinement-progress::-webkit-progress-bar { background: rgba(180, 170, 255, 0.14); border-radius: 4px; }
+      #scene-refinement-progress::-webkit-progress-value { background: #a594ff; border-radius: 4px; }
+
       .preview-heading {
         top: 24px;
+        right: 26px;
         left: 26px;
+      }
+
+      .ray-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 10px;
+        margin-top: 8px;
+        padding: 8px 10px;
+        width: fit-content;
+        max-width: 100%;
+        border: 1px solid rgba(191, 203, 247, 0.1);
+        border-radius: 8px;
+        background: rgba(13, 16, 26, 0.88);
+        color: var(--muted);
+        font-size: 10px;
+        pointer-events: auto;
+      }
+
+      .ray-controls label {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .ray-controls select,
+      .ray-controls input[type="number"] {
+        box-sizing: border-box;
+        height: 24px;
+        padding: 2px 6px;
+        border: 1px solid rgba(191, 203, 247, 0.14);
+        border-radius: 4px;
+        background: #141824;
+        color: #dfe4f5;
+        font: inherit;
+        line-height: 18px;
+        color-scheme: dark;
+      }
+
+      .ray-controls input[type="checkbox"] {
+        width: 12px;
+        height: 12px;
+        margin: 0;
+        accent-color: #ad98ff;
+      }
+
+      .ray-controls select:focus-visible,
+      .ray-controls input:focus-visible {
+        outline: 2px solid #ad98ff;
+        outline-offset: 2px;
       }
 
       .scene-title {
@@ -437,13 +494,23 @@
       }
 
       .preview-footer {
+        left: 26px;
         right: 25px;
-        bottom: 24px;
+        bottom: 45px;
       }
 
       .preview-statistics {
-        gap: 24px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 12px 20px;
+        font-size: 10px;
         text-align: right;
+      }
+
+      #scene-preview-fps {
+        min-width: 3ch;
+        color: #fff;
+        font-weight: 700;
       }
 
       .statistic-value {
@@ -520,9 +587,24 @@
         }
       }
     </style>
-    <script type="module" crossorigin src="./assets/playground-ByuX2DyJ.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/example-support-BU3ToPZC.js">
-    <link rel="modulepreload" crossorigin href="./assets/preload-helper-Chd9yIcd.js">
+    <script type="module" crossorigin src="./assets/playground-BTKx2MVv.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/log-BpCqB9wS.js">
+    <link rel="modulepreload" crossorigin href="./assets/buffer-layout-utils-Db1eZwfH.js">
+    <link rel="modulepreload" crossorigin href="./assets/debug-hooks-CR467mn2.js">
+    <link rel="modulepreload" crossorigin href="./assets/wgsl-interface-scan-CXKSrPUc.js">
+    <link rel="modulepreload" crossorigin href="./assets/preload-helper-HclGiUj8.js">
+    <link rel="modulepreload" crossorigin href="./assets/gltf-format-Df8942Qd.js">
+    <link rel="modulepreload" crossorigin href="./assets/gltf-loader-types-BVukBGtU.js">
+    <link rel="modulepreload" crossorigin href="./assets/assert-Bkwbxwta.js">
+    <link rel="modulepreload" crossorigin href="./assets/globals-Cmx-RtSw.js">
+    <link rel="modulepreload" crossorigin href="./assets/log-DBbW_sXn.js">
+    <link rel="modulepreload" crossorigin href="./assets/globals-BDGxkS28.js">
+    <link rel="modulepreload" crossorigin href="./assets/usd-samples-C04v53JY.js">
+    <link rel="modulepreload" crossorigin href="./assets/memory-copy-utils-lw12n3re.js">
+    <link rel="modulepreload" crossorigin href="./assets/glb-writer-D39R3eKn.js">
+    <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-DK3Fl9T5.js">
+    <link rel="modulepreload" crossorigin href="./assets/editor.api-Bn1_62v3.js">
+    <link rel="stylesheet" crossorigin href="./assets/editor-CJEeZjoM.css">
   </head>
   <body>
     <main class="shell">
@@ -565,16 +647,6 @@
               <button id="export-gltf" class="tool-button">GLTF ↓</button>
               <button id="export-glb" class="tool-button">GLB ↓</button>
               <button id="export-usd" class="tool-button">USD ↓</button>
-              <label class="renderer-control">
-                <span>RENDERER</span>
-                <select id="renderer-selector" class="renderer-selector" aria-label="Renderer">
-                  <option value="default">Default</option>
-                  <option value="deferred">Deferred</option>
-                  <option value="raytrace">Ray tracing</option>
-                  <option value="debugNormals">Normals</option>
-                  <option value="debugDepth">Depth</option>
-                </select>
-              </label>
               <button
                 id="temporal-aa-toggle"
                 class="tool-button active"
@@ -603,8 +675,70 @@
           <canvas id="playground-canvas" class="preview-canvas"></canvas>
           <div class="preview-heading">
             <div class="section-label">LIVE PREVIEW</div>
+            <div class="ray-controls">
+              <label >
+                <span>Renderer</span>
+                <select id="renderer-selector" class="renderer-selector" aria-label="Renderer">
+                  <option value="default">Forward</option>
+                  <option value="deferred">Deferred</option>
+                  <option value="raytrace">Ray tracing</option>
+                  <option value="debugNormals">Normals</option>
+                  <option value="debugDepth">Depth</option>
+                </select>
+              </label>
+            <label>Resolution
+              <select id="resolution-selector" class="renderer-selector" aria-label="Ray resolution">
+                <option value="0.25">25%</option>
+                <option value="0.5">50%</option>
+                <option value="0.75">75%</option>
+                <option value="1">100%</option>
+                <option value="custom" disabled>Custom</option>
+              </select>
+            </label>
+            <label style="pointer-events: auto">Ray quality
+              <select id="quality-selector" class="renderer-selector" aria-label="Ray quality">
+                <option value="custom" disabled selected>Scene settings</option>
+                <option value="interactive">Interactive</option>
+                <option value="still">Still / capture</option>
+              </select>
+            </label>
+            <label style="pointer-events: auto">Transport
+              <select id="transport-selector" class="renderer-selector" aria-label="Transport">
+                <option value="diffuse">Diffuse</option><option value="pbr">Opaque PBR</option>
+              </select>
+            </label>
+            <label style="pointer-events: auto">Emissive lighting
+              <input id="emitter-sampling" type="checkbox" aria-label="Emissive lighting">
+            </label>
+            <label>Emitter selection
+              <select id="emitter-selection" class="renderer-selector" aria-label="Emitter selection">
+                <option value="uniform">Uniform</option>
+                <option value="power">Power</option>
+              </select>
+            </label>
+            <label style="pointer-events: auto">Bounces
+              <input id="bounce-limit" type="number" min="0" max="8" value="0" aria-label="Bounces" style="width: 4em">
+            </label>
+            <label style="pointer-events: auto">Ray view
+              <select id="ray-view-selector" class="renderer-selector" aria-label="Ray view">
+                <option value="color">Color</option><option value="normal">Normals</option>
+                <option value="cameraDistance">Camera distance</option><option value="identity">Identity</option>
+                <option value="history">History confidence</option>
+                <option value="variance">Luminance variance</option>
+              </select>
+            </label>
+            <label style="pointer-events: auto">Denoise
+              <select id="denoise-selector" class="renderer-selector" aria-label="Denoise">
+                <option value="0">Off</option><option value="1">Radius 1</option><option value="2">Radius 2</option>
+              </select>
+            </label>
+            <label style="pointer-events: auto">History samples
+              <input id="history-limit" type="number" min="1" max="256" value="64" aria-label="History samples" style="width: 5em">
+            </label>
+            </div>
             <h1 id="scene-title" class="scene-title"></h1>
             <div id="scene-description" class="scene-description"></div>
+            <div id="scene-selection" class="scene-description" role="status" aria-live="polite"></div>
             <div id="animation-controls" class="animation-controls" hidden>
               <select id="animation-clip" class="animation-selector" aria-label="Animation clip"></select>
               <button id="animation-toggle" class="tool-button" aria-label="Pause animation">PAUSE</button>
@@ -629,6 +763,10 @@
           </div>
           <div class="preview-footer">
             <div class="preview-statistics">
+              <div title="Rendered preview frames per second, including pauses between ray batches">
+                <div class="statistic-label">FPS</div>
+                <div id="scene-preview-fps" class="statistic-value">—</div>
+              </div>
               <div>
                 <div class="statistic-label">INSTANCES</div>
                 <div id="scene-instance-count" class="statistic-value">—</div>
@@ -648,6 +786,15 @@
               <div id="scene-ray-tracing-frame-statistic" hidden>
                 <div class="statistic-label">RAY FRAME</div>
                 <div id="scene-ray-tracing-frame" class="statistic-value">—</div>
+              </div>
+              <div id="scene-refinement-statistic" hidden title="Sample accumulation toward the configured history target; reaching it does not guarantee a noise-free image.">
+                <div class="statistic-label">REFINEMENT TARGET</div>
+                <div id="scene-refinement-value" class="statistic-value">0%</div>
+                <progress id="scene-refinement-progress" max="100" value="0" aria-label="Refinement sample target"></progress>
+              </div>
+              <div id="scene-ray-memory-statistic" hidden>
+                <div class="statistic-label">OWNED GPU MEMORY</div>
+                <div id="scene-ray-memory" class="statistic-value">—</div>
               </div>
             </div>
           </div>

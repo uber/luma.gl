@@ -1,6 +1,6 @@
 # Abstract Class: VertexArray
 
-Defined in: [modules/core/src/adapter/resources/vertex-array.ts:28](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/vertex-array.ts#L28)
+Defined in: [modules/core/src/api/adapter/resources/vertex-array.ts:28](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/vertex-array.ts#L28)
 
 Stores attribute bindings. Makes it easy to share a render pipeline and use separate vertex arrays.
 
@@ -10,7 +10,7 @@ Backend-specific attribute accessor metadata is no longer stored in the shared b
 
 ## Extends[​](#extends "Direct link to Extends")
 
-* [`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md)<[`VertexArrayProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/VertexArrayProps.md)>
+* [`DeviceResource`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md)<[`VertexArrayProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/VertexArrayProps.md)>
 
 ## Constructors[​](#constructors "Direct link to Constructors")
 
@@ -18,7 +18,7 @@ Backend-specific attribute accessor metadata is no longer stored in the shared b
 
 > **new VertexArray**(`device`, `props`): `VertexArray`
 
-Defined in: [modules/core/src/adapter/resources/vertex-array.ts:52](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/vertex-array.ts#L52)
+Defined in: [modules/core/src/api/adapter/resources/vertex-array.ts:54](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/vertex-array.ts#L54)
 
 Creates a backend-agnostic vertex-array container.
 
@@ -42,31 +42,27 @@ Vertex-array initialization properties.
 
 #### Overrides[​](#overrides "Direct link to Overrides")
 
-[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md).[`constructor`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md#constructor)
+[`DeviceResource`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md).[`constructor`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md#constructor)
 
 ## Properties[​](#properties "Direct link to Properties")
+
+### attributeByteOffsets[​](#attributebyteoffsets "Direct link to attributeByteOffsets")
+
+> **attributeByteOffsets**: `number`\[]
+
+Defined in: [modules/core/src/api/adapter/resources/vertex-array.ts:47](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/vertex-array.ts#L47)
+
+Byte offsets added to every attribute read from each buffer slot or attribute location.
+
+***
 
 ### attributes[​](#attributes "Direct link to attributes")
 
 > **attributes**: ([`Buffer`](https://luma.gl/docs/api-reference/generated/core/classes/Buffer.md) | [`TypedArray`](https://luma.gl/docs/api-reference/generated/core/type-aliases/TypedArray.md) | `null`)\[]
 
-Defined in: [modules/core/src/adapter/resources/vertex-array.ts:45](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/vertex-array.ts#L45)
+Defined in: [modules/core/src/api/adapter/resources/vertex-array.ts:45](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/vertex-array.ts#L45)
 
 Buffers or constants indexed by backend-defined buffer slot or attribute location.
-
-***
-
-### destroyed[​](#destroyed "Direct link to destroyed")
-
-> **destroyed**: `boolean` = `false`
-
-Defined in: [modules/core/src/adapter/resources/resource.ts:131](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L131)
-
-Whether this resource has been destroyed
-
-#### Inherited from[​](#inherited-from "Direct link to Inherited from")
-
-[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md).[`destroyed`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md#destroyed)
 
 ***
 
@@ -74,13 +70,13 @@ Whether this resource has been destroyed
 
 > `abstract` `readonly` **device**: [`Device`](https://luma.gl/docs/api-reference/generated/core/classes/Device.md)
 
-Defined in: [modules/core/src/adapter/resources/resource.ts:124](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L124)
+Defined in: [modules/core/src/api/adapter/resources/device-resource.ts:127](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/device-resource.ts#L127)
 
 The device that this resource is associated with
 
-#### Inherited from[​](#inherited-from-1 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from "Direct link to Inherited from")
 
-[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md).[`device`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md#device)
+[`DeviceResource`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md).[`device`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md#device)
 
 ***
 
@@ -88,13 +84,13 @@ The device that this resource is associated with
 
 > `abstract` `readonly` **handle**: `unknown`
 
-Defined in: [modules/core/src/adapter/resources/resource.ts:126](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L126)
+Defined in: [modules/core/src/api/adapter/resources/device-resource.ts:129](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/device-resource.ts#L129)
 
 The handle for the underlying resource, e.g. WebGL object or WebGPU handle
 
-#### Inherited from[​](#inherited-from-2 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-1 "Direct link to Inherited from")
 
-[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md).[`handle`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md#handle)
+[`DeviceResource`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md).[`handle`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md#handle)
 
 ***
 
@@ -102,13 +98,13 @@ The handle for the underlying resource, e.g. WebGL object or WebGPU handle
 
 > **id**: `string`
 
-Defined in: [modules/core/src/adapter/resources/resource.ts:118](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L118)
+Defined in: [modules/core/src/api/adapter/resources/device-resource.ts:121](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/device-resource.ts#L121)
 
 props.id, for debugging.
 
-#### Inherited from[​](#inherited-from-3 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-2 "Direct link to Inherited from")
 
-[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md).[`id`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md#id)
+[`DeviceResource`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md).[`id`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md#id)
 
 ***
 
@@ -116,7 +112,7 @@ props.id, for debugging.
 
 > **indexBuffer**: [`Buffer`](https://luma.gl/docs/api-reference/generated/core/classes/Buffer.md) | `null` = `null`
 
-Defined in: [modules/core/src/adapter/resources/vertex-array.ts:43](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/vertex-array.ts#L43)
+Defined in: [modules/core/src/api/adapter/resources/vertex-array.ts:43](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/vertex-array.ts#L43)
 
 Index buffer
 
@@ -126,7 +122,7 @@ Index buffer
 
 > `readonly` **maxVertexAttributes**: `number`
 
-Defined in: [modules/core/src/adapter/resources/vertex-array.ts:40](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/vertex-array.ts#L40)
+Defined in: [modules/core/src/api/adapter/resources/vertex-array.ts:40](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/vertex-array.ts#L40)
 
 Max number of vertex attributes
 
@@ -136,13 +132,13 @@ Max number of vertex attributes
 
 > `readonly` **props**: `Required`<`Props`>
 
-Defined in: [modules/core/src/adapter/resources/resource.ts:120](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L120)
+Defined in: [modules/core/src/api/adapter/resources/device-resource.ts:123](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/device-resource.ts#L123)
 
 The props that this resource was created with
 
-#### Inherited from[​](#inherited-from-4 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-3 "Direct link to Inherited from")
 
-[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md).[`props`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md#props-1)
+[`DeviceResource`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md).[`props`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md#props-1)
 
 ***
 
@@ -150,13 +146,13 @@ The props that this resource was created with
 
 > `readonly` **userData**: `Record`<`string`, `unknown`> = `{}`
 
-Defined in: [modules/core/src/adapter/resources/resource.ts:122](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L122)
+Defined in: [modules/core/src/api/adapter/resources/device-resource.ts:125](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/device-resource.ts#L125)
 
 User data object, reserved for the application
 
-#### Inherited from[​](#inherited-from-5 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-4 "Direct link to Inherited from")
 
-[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md).[`userData`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md#userdata)
+[`DeviceResource`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md).[`userData`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md#userdata)
 
 ***
 
@@ -164,13 +160,13 @@ User data object, reserved for the application
 
 > `static` **defaultProps**: `Required`<[`VertexArrayProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/VertexArrayProps.md)>
 
-Defined in: [modules/core/src/adapter/resources/vertex-array.ts:29](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/vertex-array.ts#L29)
+Defined in: [modules/core/src/api/adapter/resources/vertex-array.ts:29](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/vertex-array.ts#L29)
 
 Default properties for resource
 
 #### Overrides[​](#overrides-1 "Direct link to Overrides")
 
-[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md).[`defaultProps`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md#defaultprops)
+[`DeviceResource`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md).[`defaultProps`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md#defaultprops)
 
 ## Accessors[​](#accessors "Direct link to Accessors")
 
@@ -180,7 +176,7 @@ Default properties for resource
 
 > **get** **\[toStringTag]**(): `string`
 
-Defined in: [modules/core/src/adapter/resources/vertex-array.ts:35](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/vertex-array.ts#L35)
+Defined in: [modules/core/src/api/adapter/resources/vertex-array.ts:35](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/vertex-array.ts#L35)
 
 ##### Returns[​](#returns-1 "Direct link to Returns")
 
@@ -188,71 +184,133 @@ Defined in: [modules/core/src/adapter/resources/vertex-array.ts:35](https://gith
 
 #### Overrides[​](#overrides-2 "Direct link to Overrides")
 
-[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md).[`[toStringTag]`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md#tostringtag)
+[`DeviceResource`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md).[`[toStringTag]`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md#tostringtag)
 
 ***
 
-### isHandleBorrowed[​](#ishandleborrowed "Direct link to isHandleBorrowed")
+### destroyed[​](#destroyed "Direct link to destroyed")
 
 #### Get Signature[​](#get-signature-1 "Direct link to Get Signature")
 
-> **get** **isHandleBorrowed**(): `boolean`
+> **get** **destroyed**(): `boolean`
 
-Defined in: [modules/core/src/adapter/resources/resource.ts:147](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L147)
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:26](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L26)
 
-Whether luma.gl may only reference the opaque externally owned resource handle.
+Whether destruction has completed, including when cleanup reported an error.
 
 ##### Returns[​](#returns-2 "Direct link to Returns")
 
 `boolean`
 
-#### Inherited from[​](#inherited-from-6 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-5 "Direct link to Inherited from")
 
-[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md).[`isHandleBorrowed`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md#ishandleborrowed)
+[`DeviceResource`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md).[`destroyed`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md#destroyed)
 
 ***
 
-### ownsHandle[​](#ownshandle "Direct link to ownsHandle")
+### isHandleBorrowed[​](#ishandleborrowed "Direct link to isHandleBorrowed")
 
 #### Get Signature[​](#get-signature-2 "Direct link to Get Signature")
 
-> **get** **ownsHandle**(): `boolean`
+> **get** **isHandleBorrowed**(): `boolean`
 
-Defined in: [modules/core/src/adapter/resources/resource.ts:140](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L140)
+Defined in: [modules/core/src/api/adapter/resources/device-resource.ts:146](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/device-resource.ts#L146)
 
-Whether luma.gl created and owns the underlying resource handle.
+Whether luma.gl may only reference the opaque externally owned resource handle.
 
 ##### Returns[​](#returns-3 "Direct link to Returns")
 
 `boolean`
 
+#### Inherited from[​](#inherited-from-6 "Direct link to Inherited from")
+
+[`DeviceResource`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md).[`isHandleBorrowed`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md#ishandleborrowed)
+
+***
+
+### ownedResources[​](#ownedresources "Direct link to ownedResources")
+
+#### Get Signature[​](#get-signature-3 "Direct link to Get Signature")
+
+> **get** **ownedResources**(): readonly [`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md)\[]
+
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:21](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L21)
+
+A snapshot of this resource's children. Mutating the snapshot cannot change ownership.
+
+##### Returns[​](#returns-4 "Direct link to Returns")
+
+readonly [`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md)\[]
+
 #### Inherited from[​](#inherited-from-7 "Direct link to Inherited from")
 
-[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md).[`ownsHandle`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md#ownshandle)
+[`DeviceResource`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md).[`ownedResources`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md#ownedresources)
+
+***
+
+### owner[​](#owner "Direct link to owner")
+
+#### Get Signature[​](#get-signature-4 "Direct link to Get Signature")
+
+> **get** **owner**(): [`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md) | `null`
+
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:16](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L16)
+
+The resource responsible for destroying this resource, or null for caller-managed lifetime.
+
+##### Returns[​](#returns-5 "Direct link to Returns")
+
+[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md) | `null`
+
+#### Inherited from[​](#inherited-from-8 "Direct link to Inherited from")
+
+[`DeviceResource`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md).[`owner`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md#owner)
+
+***
+
+### ownsHandle[​](#ownshandle "Direct link to ownsHandle")
+
+#### Get Signature[​](#get-signature-5 "Direct link to Get Signature")
+
+> **get** **ownsHandle**(): `boolean`
+
+Defined in: [modules/core/src/api/adapter/resources/device-resource.ts:139](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/device-resource.ts#L139)
+
+Whether luma.gl created and owns the underlying resource handle.
+
+##### Returns[​](#returns-6 "Direct link to Returns")
+
+`boolean`
+
+#### Inherited from[​](#inherited-from-9 "Direct link to Inherited from")
+
+[`DeviceResource`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md).[`ownsHandle`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md#ownshandle)
 
 ## Methods[​](#methods "Direct link to Methods")
 
-### attachResource()[​](#attachresource "Direct link to attachResource()")
+### ~~attachResource()~~[​](#attachresource "Direct link to attachresource")
 
 > **attachResource**(`resource`): `void`
 
-Defined in: [modules/core/src/adapter/resources/resource.ts:200](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L200)
-
-Attaches a resource. Attached resources are auto destroyed when this resource is destroyed Called automatically when sub resources are auto created but can be called by application
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:90](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L90)
 
 #### Parameters[​](#parameters-1 "Direct link to Parameters")
 
 ##### resource[​](#resource "Direct link to resource")
 
-[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md)<[`ResourceProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/ResourceProps.md)>
+[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md)
 
-#### Returns[​](#returns-4 "Direct link to Returns")
+#### Returns[​](#returns-7 "Direct link to Returns")
 
 `void`
 
-#### Inherited from[​](#inherited-from-8 "Direct link to Inherited from")
+#### Deprecated[​](#deprecated "Direct link to Deprecated")
 
-[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md).[`attachResource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md#attachresource)
+Use resource.transferOwnershipTo(this).
+
+#### Inherited from[​](#inherited-from-10 "Direct link to Inherited from")
+
+[`DeviceResource`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md).[`attachResource`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md#attachresource)
 
 ***
 
@@ -260,7 +318,7 @@ Attaches a resource. Attached resources are auto destroyed when this resource is
 
 > `abstract` **bindBeforeRender**(`renderPass`): `void`
 
-Defined in: [modules/core/src/adapter/resources/vertex-array.ts:64](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/vertex-array.ts#L64)
+Defined in: [modules/core/src/api/adapter/resources/vertex-array.ts:71](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/vertex-array.ts#L71)
 
 Applies any backend-specific bindings required before a draw call.
 
@@ -270,7 +328,7 @@ Applies any backend-specific bindings required before a draw call.
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md)
 
-#### Returns[​](#returns-5 "Direct link to Returns")
+#### Returns[​](#returns-8 "Direct link to Returns")
 
 `void`
 
@@ -280,19 +338,19 @@ Applies any backend-specific bindings required before a draw call.
 
 > **delete**(): `this`
 
-Defined in: [modules/core/src/adapter/resources/resource.ts:181](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L181)
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:84](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L84)
 
-#### Returns[​](#returns-6 "Direct link to Returns")
+#### Returns[​](#returns-9 "Direct link to Returns")
 
 `this`
 
-#### Deprecated[​](#deprecated "Direct link to Deprecated")
+#### Deprecated[​](#deprecated-1 "Direct link to Deprecated")
 
-Use destroy()
+Use destroy().
 
-#### Inherited from[​](#inherited-from-9 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-11 "Direct link to Inherited from")
 
-[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md).[`delete`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md#delete)
+[`DeviceResource`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md).[`delete`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md#delete)
 
 ***
 
@@ -300,83 +358,89 @@ Use destroy()
 
 > **destroy**(): `void`
 
-Defined in: [modules/core/src/adapter/resources/resource.ts:173](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L173)
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:49](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L49)
 
-destroy can be called on any resource to release it before it is garbage collected.
-
-#### Returns[​](#returns-7 "Direct link to Returns")
-
-`void`
-
-#### Inherited from[​](#inherited-from-10 "Direct link to Inherited from")
-
-[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md).[`destroy`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md#destroy)
-
-***
-
-### destroyAttachedResource()[​](#destroyattachedresource "Direct link to destroyAttachedResource()")
-
-> **destroyAttachedResource**(`resource`): `void`
-
-Defined in: [modules/core/src/adapter/resources/resource.ts:214](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L214)
-
-Destroys a resource (only if owned), and removes from the owned (auto-destroy) list for this resource.
-
-#### Parameters[​](#parameters-3 "Direct link to Parameters")
-
-##### resource[​](#resource-1 "Direct link to resource")
-
-[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md)<[`ResourceProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/ResourceProps.md)>
-
-#### Returns[​](#returns-8 "Direct link to Returns")
-
-`void`
-
-#### Inherited from[​](#inherited-from-11 "Direct link to Inherited from")
-
-[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md).[`destroyAttachedResource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md#destroyattachedresource)
-
-***
-
-### destroyAttachedResources()[​](#destroyattachedresources "Direct link to destroyAttachedResources()")
-
-> **destroyAttachedResources**(): `void`
-
-Defined in: [modules/core/src/adapter/resources/resource.ts:221](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L221)
-
-Destroy all owned resources. Make sure the resources are no longer needed before calling.
-
-#### Returns[​](#returns-9 "Direct link to Returns")
-
-`void`
-
-#### Inherited from[​](#inherited-from-12 "Direct link to Inherited from")
-
-[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md).[`destroyAttachedResources`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md#destroyattachedresources)
-
-***
-
-### detachResource()[​](#detachresource "Direct link to detachResource()")
-
-> **detachResource**(`resource`): `void`
-
-Defined in: [modules/core/src/adapter/resources/resource.ts:207](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L207)
-
-Detach an attached resource. The resource will no longer be auto-destroyed when this resource is destroyed.
-
-#### Parameters[​](#parameters-4 "Direct link to Parameters")
-
-##### resource[​](#resource-2 "Direct link to resource")
-
-[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md)<[`ResourceProps`](https://luma.gl/docs/api-reference/generated/core/type-aliases/ResourceProps.md)>
+Destroy children before this resource. Subclasses implement hooks instead of overriding.
 
 #### Returns[​](#returns-10 "Direct link to Returns")
 
 `void`
 
+#### Inherited from[​](#inherited-from-12 "Direct link to Inherited from")
+
+[`DeviceResource`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md).[`destroy`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md#destroy)
+
+***
+
+### ~~destroyAttachedResource()~~[​](#destroyattachedresource "Direct link to destroyattachedresource")
+
+> **destroyAttachedResource**(`resource`): `void`
+
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:102](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L102)
+
+#### Parameters[​](#parameters-3 "Direct link to Parameters")
+
+##### resource[​](#resource-1 "Direct link to resource")
+
+[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md)
+
+#### Returns[​](#returns-11 "Direct link to Returns")
+
+`void`
+
+#### Deprecated[​](#deprecated-2 "Direct link to Deprecated")
+
+Check resource.owner and call resource.destroy().
+
 #### Inherited from[​](#inherited-from-13 "Direct link to Inherited from")
 
-[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md).[`detachResource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md#detachresource)
+[`DeviceResource`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md).[`destroyAttachedResource`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md#destroyattachedresource)
+
+***
+
+### ~~destroyAttachedResources()~~[​](#destroyattachedresources "Direct link to destroyattachedresources")
+
+> **destroyAttachedResources**(): `void`
+
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:109](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L109)
+
+#### Returns[​](#returns-12 "Direct link to Returns")
+
+`void`
+
+#### Deprecated[​](#deprecated-3 "Direct link to Deprecated")
+
+Destroy individually owned resources, or destroy the owner.
+
+#### Inherited from[​](#inherited-from-14 "Direct link to Inherited from")
+
+[`DeviceResource`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md).[`destroyAttachedResources`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md#destroyattachedresources)
+
+***
+
+### ~~detachResource()~~[​](#detachresource "Direct link to detachresource")
+
+> **detachResource**(`resource`): `void`
+
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:95](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L95)
+
+#### Parameters[​](#parameters-4 "Direct link to Parameters")
+
+##### resource[​](#resource-2 "Direct link to resource")
+
+[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md)
+
+#### Returns[​](#returns-13 "Direct link to Returns")
+
+`void`
+
+#### Deprecated[​](#deprecated-4 "Direct link to Deprecated")
+
+Use resource.transferOwnershipTo(null). Only detaches a child owned by this.
+
+#### Inherited from[​](#inherited-from-15 "Direct link to Inherited from")
+
+[`DeviceResource`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md).[`detachResource`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md#detachresource)
 
 ***
 
@@ -384,7 +448,7 @@ Detach an attached resource. The resource will no longer be auto-destroyed when 
 
 > **getBufferSlot**(`bufferName`): `number` | `null`
 
-Defined in: [modules/core/src/adapter/resources/vertex-array.ts:69](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/vertex-array.ts#L69)
+Defined in: [modules/core/src/api/adapter/resources/vertex-array.ts:76](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/vertex-array.ts#L76)
 
 Returns the backend-defined slot for a logical buffer name, if known.
 
@@ -394,7 +458,7 @@ Returns the backend-defined slot for a logical buffer name, if known.
 
 `string`
 
-#### Returns[​](#returns-11 "Direct link to Returns")
+#### Returns[​](#returns-14 "Direct link to Returns")
 
 `number` | `null`
 
@@ -404,11 +468,11 @@ Returns the backend-defined slot for a logical buffer name, if known.
 
 > **getDrawValidationError**(): `string` | `null`
 
-Defined in: [modules/core/src/adapter/resources/vertex-array.ts:74](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/vertex-array.ts#L74)
+Defined in: [modules/core/src/api/adapter/resources/vertex-array.ts:81](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/vertex-array.ts#L81)
 
 Returns a draw-blocking validation error, or null if this vertex array can be drawn.
 
-#### Returns[​](#returns-12 "Direct link to Returns")
+#### Returns[​](#returns-15 "Direct link to Returns")
 
 `string` | `null`
 
@@ -418,27 +482,27 @@ Returns a draw-blocking validation error, or null if this vertex array can be dr
 
 > **getProps**(): `object`
 
-Defined in: [modules/core/src/adapter/resources/resource.ts:190](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L190)
+Defined in: [modules/core/src/api/adapter/resources/device-resource.ts:174](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/device-resource.ts#L174)
 
 Combines a map of user props and default props, only including props from defaultProps
 
-#### Returns[​](#returns-13 "Direct link to Returns")
+#### Returns[​](#returns-16 "Direct link to Returns")
 
 `object`
 
 returns a map of overridden default props
 
-#### Inherited from[​](#inherited-from-14 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-16 "Direct link to Inherited from")
 
-[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md).[`getProps`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md#getprops)
+[`DeviceResource`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md).[`getProps`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md#getprops)
 
 ***
 
 ### setBuffer()[​](#setbuffer "Direct link to setBuffer()")
 
-> `abstract` **setBuffer**(`bufferSlot`, `buffer`): `void`
+> `abstract` **setBuffer**(`bufferSlot`, `buffer`, `byteOffset?`): `void`
 
-Defined in: [modules/core/src/adapter/resources/vertex-array.ts:61](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/vertex-array.ts#L61)
+Defined in: [modules/core/src/api/adapter/resources/vertex-array.ts:68](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/vertex-array.ts#L68)
 
 Sets one backend-defined buffer slot or attribute location.
 
@@ -452,7 +516,13 @@ Sets one backend-defined buffer slot or attribute location.
 
 [`Buffer`](https://luma.gl/docs/api-reference/generated/core/classes/Buffer.md) | `null`
 
-#### Returns[​](#returns-14 "Direct link to Returns")
+##### byteOffset?[​](#byteoffset "Direct link to byteOffset?")
+
+`number`
+
+Byte offset added to every attribute read from this buffer, for example when the buffer is shared and the vertex data starts inside it. Defaults to 0.
+
+#### Returns[​](#returns-17 "Direct link to Returns")
 
 `void`
 
@@ -462,7 +532,7 @@ Sets one backend-defined buffer slot or attribute location.
 
 > **setConstantWebGL**(`location`, `value`): `void`
 
-Defined in: [modules/core/src/adapter/resources/vertex-array.ts:81](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/vertex-array.ts#L81)
+Defined in: [modules/core/src/api/adapter/resources/vertex-array.ts:88](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/vertex-array.ts#L88)
 
 #### Parameters[​](#parameters-7 "Direct link to Parameters")
 
@@ -474,11 +544,11 @@ Defined in: [modules/core/src/adapter/resources/vertex-array.ts:81](https://gith
 
 [`TypedArray`](https://luma.gl/docs/api-reference/generated/core/type-aliases/TypedArray.md) | `null`
 
-#### Returns[​](#returns-15 "Direct link to Returns")
+#### Returns[​](#returns-18 "Direct link to Returns")
 
 `void`
 
-#### Deprecated[​](#deprecated-1 "Direct link to Deprecated")
+#### Deprecated[​](#deprecated-5 "Direct link to Deprecated")
 
 Set constant attributes (WebGL only)
 
@@ -488,7 +558,7 @@ Set constant attributes (WebGL only)
 
 > `abstract` **setIndexBuffer**(`indices`): `void`
 
-Defined in: [modules/core/src/adapter/resources/vertex-array.ts:59](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/vertex-array.ts#L59)
+Defined in: [modules/core/src/api/adapter/resources/vertex-array.ts:62](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/vertex-array.ts#L62)
 
 Sets the index buffer used for indexed rendering.
 
@@ -498,7 +568,7 @@ Sets the index buffer used for indexed rendering.
 
 [`Buffer`](https://luma.gl/docs/api-reference/generated/core/classes/Buffer.md) | `null`
 
-#### Returns[​](#returns-16 "Direct link to Returns")
+#### Returns[​](#returns-19 "Direct link to Returns")
 
 `void`
 
@@ -508,17 +578,17 @@ Sets the index buffer used for indexed rendering.
 
 > **toJSON**(): `string`
 
-Defined in: [modules/core/src/adapter/resources/resource.ts:113](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L113)
+Defined in: [modules/core/src/api/adapter/resources/device-resource.ts:116](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/device-resource.ts#L116)
 
 Compact serialization for assertion diffs and structured debug logs.
 
-#### Returns[​](#returns-17 "Direct link to Returns")
+#### Returns[​](#returns-20 "Direct link to Returns")
 
 `string`
 
-#### Inherited from[​](#inherited-from-15 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-17 "Direct link to Inherited from")
 
-[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md).[`toJSON`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md#tojson)
+[`DeviceResource`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md).[`toJSON`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md#tojson)
 
 ***
 
@@ -526,15 +596,41 @@ Compact serialization for assertion diffs and structured debug logs.
 
 > **toString**(): `string`
 
-Defined in: [modules/core/src/adapter/resources/resource.ts:108](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/resource.ts#L108)
+Defined in: [modules/core/src/api/adapter/resources/device-resource.ts:111](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/device-resource.ts#L111)
 
-#### Returns[​](#returns-18 "Direct link to Returns")
+Returns a string representation of an object.
+
+#### Returns[​](#returns-21 "Direct link to Returns")
 
 `string`
 
-#### Inherited from[​](#inherited-from-16 "Direct link to Inherited from")
+#### Inherited from[​](#inherited-from-18 "Direct link to Inherited from")
 
-[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md).[`toString`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md#tostring)
+[`DeviceResource`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md).[`toString`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md#tostring)
+
+***
+
+### transferOwnershipTo()[​](#transferownershipto "Direct link to transferOwnershipTo()")
+
+> **transferOwnershipTo**(`owner`): `this`
+
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:31](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L31)
+
+Transfer exclusive ownership, or return lifetime responsibility to the caller with null.
+
+#### Parameters[​](#parameters-9 "Direct link to Parameters")
+
+##### owner[​](#owner-1 "Direct link to owner")
+
+[`Resource`](https://luma.gl/docs/api-reference/generated/core/classes/Resource.md) | `null`
+
+#### Returns[​](#returns-22 "Direct link to Returns")
+
+`this`
+
+#### Inherited from[​](#inherited-from-19 "Direct link to Inherited from")
+
+[`DeviceResource`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md).[`transferOwnershipTo`](https://luma.gl/docs/api-reference/generated/core/classes/DeviceResource.md#transferownershipto)
 
 ***
 
@@ -542,16 +638,16 @@ Defined in: [modules/core/src/adapter/resources/resource.ts:108](https://github.
 
 > `abstract` **unbindAfterRender**(`renderPass`): `void`
 
-Defined in: [modules/core/src/adapter/resources/vertex-array.ts:66](https://github.com/visgl/luma.gl/blob/master/modules/core/src/adapter/resources/vertex-array.ts#L66)
+Defined in: [modules/core/src/api/adapter/resources/vertex-array.ts:73](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/vertex-array.ts#L73)
 
 Clears any backend-specific bindings after a draw call.
 
-#### Parameters[​](#parameters-9 "Direct link to Parameters")
+#### Parameters[​](#parameters-10 "Direct link to Parameters")
 
 ##### renderPass[​](#renderpass-1 "Direct link to renderPass")
 
 [`RenderPass`](https://luma.gl/docs/api-reference/generated/core/classes/RenderPass.md)
 
-#### Returns[​](#returns-19 "Direct link to Returns")
+#### Returns[​](#returns-23 "Direct link to Returns")
 
 `void`

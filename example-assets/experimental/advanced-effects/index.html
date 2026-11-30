@@ -1,47 +1,26 @@
 <!doctype html>
 <head>
-  <!-- luma-example-support -->
-  <meta name="luma-example-id" content="experimental/advanced-effects" />
-  <meta name="luma-example-backends" content="webgpu" />
-  <meta name="luma-example-mobile" content="reduced" />
-  <meta name="luma-example-mobile-profile" content="effects" />
-  <script data-luma-example-support-promise>
-    window.lumaExampleSupportPromise = new Promise(resolve => {
-      window.addEventListener('luma-example-support-ready', event => resolve(event.detail), {
-        once: true
-      });
-    });
-  </script>
-  <script type="module" data-luma-example-support-bootstrap>
-    import {installStandaloneExampleSupport} from '../../example-support.ts';
-    const exampleSupport = installStandaloneExampleSupport();
-    window.dispatchEvent(
-      new CustomEvent('luma-example-support-ready', {detail: exampleSupport})
-    );
-  </script>
-  <!-- /luma-example-support -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
+  <link rel="icon" href="data:," />
   <style>
     html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #030712; color-scheme: dark; }
+    #controls { position: fixed; z-index: 1; top: 12px; left: 12px; width: 280px; max-height: calc(100vh - 48px); overflow: auto; padding: 12px; border: 1px solid #334155; border-radius: 8px; background: rgb(8 15 27 / 92%); font: 12px/1.4 system-ui, sans-serif; }
     canvas { display: block; width: 100vw !important; height: 100vh !important; }
   </style>
 </head>
-<script type="module" data-luma-example-application>
-  const exampleSupport = await window.lumaExampleSupportPromise;
-  if (exampleSupport.supported) {
-    const {luma} = await import('@luma.gl/core');
-    const {makeAnimationLoop} = await import('@luma.gl/engine');
-    const {webgpuAdapter} = await import('@luma.gl/webgpu');
-    const {default: AnimationLoopTemplate} = await import('./app.ts');
+<script type="module">
+  import {luma} from '@luma.gl/core';
+  import {makeAnimationLoop} from '@luma.gl/engine';
+  import {webgpuAdapter} from '@luma.gl/core/webgpu';
+  import AnimationLoopTemplate from './app.ts';
 
-    const device = luma.createDevice({
-      id: 'advanced-effects',
-      adapters: [webgpuAdapter],
-      createCanvasContext: true,
-      featureLevel: 'max'
-    });
-    makeAnimationLoop(AnimationLoopTemplate, {device}).start();
-  }
+  document.querySelector('#controls').innerHTML = AnimationLoopTemplate.info;
+  const device = luma.createDevice({
+    id: 'advanced-effects',
+    adapters: [webgpuAdapter],
+    createCanvasContext: true,
+    featureLevel: 'core-max'
+  });
+  window.visualizationCity = makeAnimationLoop(AnimationLoopTemplate, {device});
+  window.visualizationCity.start();
 </script>
-<body></body>
+<body><aside id="controls" data-info-box-appearance="cinematic"></aside></body>
