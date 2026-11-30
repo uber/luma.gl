@@ -33,7 +33,6 @@ import {
   validatePackedUint32View,
   validatePackedView
 } from '@luma.gl/graph/gpu-core';
-import {getSpatialOperationNodes} from '../utils/gpu-spatial-operation';
 import type {GPUTraceAggregationColumn} from './gpu-trace-aggregation';
 
 const TIME_BUCKET_WORKGROUP_SIZE = 256;
@@ -332,7 +331,7 @@ export type GPUTraceTimeWindowProps = {
   output: string;
 };
 
-/** Packed interval views and an optional borrowed destination. */
+/** Packed or strided interval views and an optional packed destination. */
 export type GPUTraceTimeWindowContributionProps = {
   id: string;
   startTimes: GraphDataView<'float32'>;
@@ -424,35 +423,75 @@ function getTraceWindowNodes<Parameters>(
     output
   }: GPUTraceTimeWindowContributionProps & {output: GraphDataView<'uint32'>}
 ) {
+  const domainView = domain instanceof GraphDataView ? domain : undefined;
+  validateScalarColumn(startTimes, 'float32', id + ' startTimes');
+  validateScalarColumn(durations, 'float32', id + ' durations');
+  if (selection) validateScalarColumn(selection, 'uint32', id + ' selection');
+  validatePackedUint32View(output, id + ' output');
   // Every input flag and output row addresses the same span as its time columns.
   assert(
     startTimes.length === durations.length &&
       startTimes.length === output.length &&
       (!selection || selection.length === startTimes.length)
   );
-  const domainView = domain instanceof GraphDataView ? domain : undefined;
+  const inputs = {
+    startTimes,
+    durations,
+    ...(domainView ? {timeDomain: domainView} : {}),
+    ...(selection ? {selection} : {})
+  };
+  // Source and destination ranges must belong to this graph and avoid read/write aliasing.
+  assert(
+    output.buffer.graph === graph &&
+      Object.values(inputs).every(
+        view => view.buffer.graph === graph && !doGraphDataViewsOverlap(view, output)
+      )
+  );
+  if (!startTimes.length) return [];
   const [minimum, maximum] =
     domain instanceof GraphDataView
-      ? ['readTimeDomain(0u)', 'readTimeDomain(1u)']
+      ? [
+          `timeDomain[${getViewElementOffset(domain)}u]`,
+          `timeDomain[${getViewElementOffset(domain) + 1}u]`
+        ]
       : domain.map(toWgslFloat);
-  return getSpatialOperationNodes(graph, {
-    id,
-    length: startTimes.length,
-    inputs: {
-      startTimes,
-      durations,
-      ...(domainView ? {timeDomain: domainView} : {}),
-      ...(selection ? {selection} : {})
-    },
-    outputs: {mask: output},
-    body: `
-let start = readStartTimes(index);
-let duration = readDurations(index);
-let domainMinimum = ${minimum};
-let domainMaximum = ${maximum};
-${TRACE_TIME_OVERLAP_WGSL}
-writeMask(index, select(0u, 1u, overlapsWindow ${selection ? '&& readSelection(index) != 0u' : ''}));`
-  });
+  const dispatchLayout = getTimeBucketDispatchLayout(graph, startTimes.length);
+  const declarations = Object.entries(inputs).map(
+    ([name, view], index) =>
+      `@group(0) @binding(${index}) var<storage, read> ${name}: array<${view.format === 'float32' ? 'f32' : 'u32'}>;`
+  );
+  const address = (view: GraphDataView) =>
+    `${getViewElementOffset(view)}u + index * ${getScalarStride(view)}u`;
+  return [
+    getComputationNode<Parameters>({
+      id,
+      operation: 'GPUTraceTimeWindow',
+      dispatchLayout,
+      bindings: {...inputs, mask: output},
+      resources: [
+        ...Object.values(inputs).map(buffer => ({buffer, usage: 'storage-read' as const})),
+        {buffer: output, usage: 'storage-write'}
+      ],
+      source: /* wgsl */ `
+${declarations.join('\n')}
+@group(0) @binding(${declarations.length}) var<storage, read_write> mask: array<u32>;
+@compute @workgroup_size(${TIME_BUCKET_WORKGROUP_SIZE}) fn main(
+  @builtin(local_invocation_index) localInvocationIndex: u32,
+  @builtin(workgroup_id) workgroupId: vec3<u32>
+) {
+  ${getBoundedInvocationIndexSource(dispatchLayout, TIME_BUCKET_WORKGROUP_SIZE)}
+  if (index >= ${startTimes.length}u) { return; }
+  let start = startTimes[${address(startTimes)}];
+  let duration = durations[${address(durations)}];
+  let domainMinimum = ${minimum};
+  let domainMaximum = ${maximum};
+  ${TRACE_TIME_OVERLAP_WGSL}
+  mask[${address(output)}] = select(
+    0u, 1u, overlapsWindow ${selection ? `&& selection[${address(selection)}] != 0u` : ''}
+  );
+}`
+    })
+  ];
 }
 
 function resolveTimeDomain(
@@ -792,6 +831,7 @@ ${outputBindings}
 
 function getComputationNode<Parameters>(props: {
   id: string;
+  operation?: string;
   source: string;
   resources: GraphBufferUse[];
   bindings: Record<string, GraphDataView>;
@@ -803,7 +843,7 @@ function getComputationNode<Parameters>(props: {
     id: props.id,
     resources: props.resources,
     workload: {
-      operation: 'GPUTraceTimeBuckets',
+      operation: props.operation ?? 'GPUTraceTimeBuckets',
       commandCount: 1,
       maximumWorkgroupCount,
       maximumInvocationCount: maximumWorkgroupCount * TIME_BUCKET_WORKGROUP_SIZE
