@@ -174,7 +174,14 @@ export function lowerDispatchCommand<Parameters>({
   const dispatch: GPUComputeCommandNode<Parameters> = {
     ...node,
     resources,
-    workload: {...node.workload, commandCount: 1},
+    workload: {
+      ...node.workload,
+      commandCount: 1,
+      // A caller-supplied indirect condition can substitute its own dispatch geometry.
+      ...(workgroups && node.condition?.source !== 'gpu'
+        ? {maximumWorkgroupCount: workgroups[0] * workgroups[1] * workgroups[2]}
+        : {})
+    },
     compile: ({device}) => {
       const kernel = new Kernel(device, {
         id: node.id,

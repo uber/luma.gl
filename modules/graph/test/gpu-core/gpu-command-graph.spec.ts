@@ -1951,6 +1951,10 @@ it('executes declarative direct and indirect dispatches on a caller-owned encode
     });
     const compiled = await graph.compileAsync();
     try {
+      expect(compiled.preflight.nodes[0]).toMatchObject({
+        commandCount: 1,
+        maximumWorkgroupCount: 3
+      });
       expect(compiled.preflight.nodes[1].resources).toMatchObject([
         {id: 'values', usage: 'storage-read-write'},
         {id: 'workgroups', usage: 'indirect'}
