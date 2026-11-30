@@ -30,3 +30,13 @@ export type {
   GraphEmbeddingMatrix,
   GraphEmbeddingMatrixChunk
 } from './types';
+
+export {
+  gpuKMeans,
+  gpuIVFFlatIndex,
+  gpuIVFFlatSearch,
+  type GPUKMeansContributionProps,
+  type GPUKMeansResult,
+  type GPUIVFFlatIndexContributionProps,
+  type GPUIVFFlatSearchContributionProps
+} from './gpu-clustering-contributions';

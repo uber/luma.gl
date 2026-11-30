@@ -11,7 +11,99 @@ import {importGPUEmbeddingVector} from '../../src/gpu-vector-search/embedding-ma
 import {GPUIVFFlatIndex} from '../../src/gpu-vector-search/gpu-ivf-flat-index';
 import type {GraphEmbeddingMatrix} from '../../src/gpu-vector-search/types';
 
+import {
+  gpuKMeans,
+  gpuIVFFlatIndex,
+  gpuIVFFlatSearch,
+  type GPUKMeansResult,
+  type GPUSimilaritySearchResults
+} from '@luma.gl/graph/gpu-vector-search';
+
 const INVALID_SOURCE_ID = 0xffffffff;
+
+it('trains once and publishes IVF-flat search results from shared graph storage', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const graph = new GPUCommandGraph(device);
+  const resources: Buffer[] = [];
+  try {
+    const dataset = makeEmbeddingView(graph, resources, 'dataset', [
+      {values: Float32Array.of(0, 0, 1, 0), sourceIds: Uint32Array.of(42, 7)},
+      {values: Float32Array.of(10, 10, 11, 10), sourceIds: Uint32Array.of(100, 101)}
+    ]);
+    const queries = makeEmbeddingView(graph, resources, 'queries', [
+      {values: Float32Array.of(0, 0, 10, 10)}
+    ]);
+    graph.add(gpuKMeans, {id: 'fit', dataset, clusterCount: 2, maxIterations: 3});
+    const training = graph.getContribution<GPUKMeansResult>('fit');
+    expect(training.labels.data.map(chunk => chunk.length)).toEqual([2, 2]);
+    graph.add(gpuIVFFlatIndex, {id: 'index', training});
+    const index = graph.getContribution<GPUIVFFlatIndex>('index');
+    expect(index.centroids).toBe(training.centroids);
+    expect(index.listCounts).toBe(training.counts);
+    graph.add(gpuIVFFlatSearch, {
+      id: 'search',
+      index,
+      queries,
+      k: 1,
+      probeCount: 2,
+      includeCandidateCounts: true
+    });
+    const search = graph.getContribution<GPUSimilaritySearchResults>('search');
+    const readback = device.createBuffer({
+      byteLength: 24,
+      usage: Buffer.COPY_DST | Buffer.MAP_READ
+    });
+    resources.push(readback);
+    const destination = graph.importBuffer(
+      {
+        id: 'readback',
+        byteLength: readback.byteLength,
+        usage: readback.usage
+      },
+      readback
+    );
+    const sources = [search.outputIds, search.resultCounts, search.candidateCounts!];
+    graph.addCopyPass({
+      id: 'inspect-indexed-search',
+      resources: [
+        ...sources.map(buffer => ({buffer, usage: 'copy-source' as const})),
+        {buffer: destination, usage: 'copy-destination'}
+      ],
+      compile: () => ({
+        encode: ({commandEncoder, getBuffer}) => {
+          for (const [index, source] of sources.entries()) {
+            commandEncoder.copyBufferToBuffer({
+              sourceBuffer: getBuffer(source),
+              sourceOffset: source.byteOffset,
+              destinationBuffer: getBuffer(destination),
+              destinationOffset: index * 8,
+              size: 8
+            });
+          }
+        }
+      })
+    });
+    const compiled = graph.compile();
+    try {
+      expect(compiled.stats.nodeOrder.some(identifier => identifier.startsWith('fit-'))).toBe(true);
+      expect(
+        compiled.stats.nodeOrder.some(identifier => identifier.startsWith('index-training-'))
+      ).toBe(false);
+      const encoder = device.createCommandEncoder();
+      compiled.encode(encoder, {parameters: undefined});
+      device.submit(encoder.finish());
+      expect(await readUnsigned(readback, 6)).toEqual([42, 100, 1, 1, 4, 4]);
+    } finally {
+      compiled.destroy();
+    }
+  } finally {
+    graph.destroy();
+    for (const buffer of resources) buffer.destroy();
+  }
+});
 
 it('GPUIVFFlatIndex builds stable lists and exactly reranks bounded approximate probes', async () => {
   const device = await getWebGPUTestDevice();

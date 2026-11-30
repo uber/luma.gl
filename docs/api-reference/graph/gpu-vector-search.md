@@ -540,6 +540,32 @@ and call `addSearchToGraph()` only after submitting the original build. List sto
 buffers stay on one WebGPU device; luVS does not claim distributed processing or cross-API
 zero-copy sharing with a WebGL-based renderer.
 
+## Train, index, and search in one graph
+
+Compose K-means with IVF-flat when the same training results also feed another pass.
+Import the dataset and query matrices into the enclosing command graph before adding the steps.
+
+```ts
+import {
+  gpuKMeans, gpuIVFFlatIndex, gpuIVFFlatSearch,
+  type GPUKMeansResult, type GPUIVFFlatIndex, type GPUSimilaritySearchResults
+} from '@luma.gl/graph/gpu-vector-search';
+
+graph.add(gpuKMeans, {id: 'training', dataset, clusterCount: 32});
+const training = graph.getContribution<GPUKMeansResult>('training');
+
+graph.add(gpuIVFFlatIndex, {id: 'index', training});
+const index = graph.getContribution<GPUIVFFlatIndex>('index');
+
+graph.add(gpuIVFFlatSearch, {id: 'neighbors', index, queries, k: 8, probeCount: 4});
+const neighbors = graph.getContribution<GPUSimilaritySearchResults>('neighbors');
+// Use neighbors.outputIds and neighbors.resultCounts in a downstream pass.
+```
+
+The index uses the training step's centroids, assignments, and counts. Assignments preserve
+the original embedding chunk boundaries. The graph owns the intermediate buffers and
+records a single training sequence followed by list construction and search.
+
 ## Integrate GPU results with rendering
 
 Use stable result IDs as an input to selection compaction, highlighting, shader-side color lookup,

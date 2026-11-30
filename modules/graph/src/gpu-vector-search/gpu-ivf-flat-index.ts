@@ -175,21 +175,32 @@ export class GPUIVFFlatIndex {
 
   /** Adds k-means training, prefix-scanned offsets, and deterministic stable-ID list scatter. */
   addToGraph<Parameters>(graph: GPUCommandGraph<Parameters>): void {
+    this.addIndexPasses(graph, true);
+  }
+
+  /** Builds inverted lists from counts, labels, and centroids already produced on this graph. */
+  addTrainedListsToGraph<Parameters>(graph: GPUCommandGraph<Parameters>): void {
+    this.addIndexPasses(graph, false);
+  }
+
+  private addIndexPasses<Parameters>(graph: GPUCommandGraph<Parameters>, train: boolean): void {
     if (this.buildRegistered) {
       throw new Error(`${this.id} index build has already been added to a command graph`);
     }
     validateIndexGraphOwnership(graph, this);
 
-    new GPUKMeans({
-      id: `${this.id}-training`,
-      dataset: this.dataset,
-      clusterCount: this.listCount,
-      centroids: this.centroids,
-      labels: this.labels,
-      counts: this.listCounts,
-      ...(this.status ? {status: this.status} : {}),
-      ...(this.maxIterations !== undefined ? {maxIterations: this.maxIterations} : {})
-    }).addToGraph(graph);
+    if (train) {
+      new GPUKMeans({
+        id: `${this.id}-training`,
+        dataset: this.dataset,
+        clusterCount: this.listCount,
+        centroids: this.centroids,
+        labels: this.labels,
+        counts: this.listCounts,
+        ...(this.status ? {status: this.status} : {}),
+        ...(this.maxIterations !== undefined ? {maxIterations: this.maxIterations} : {})
+      }).addToGraph(graph);
+    }
 
     const offsetsWithoutTotal = createGPUClusteringRowSubview(
       graph,

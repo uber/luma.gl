@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuVS.
 
-import type {Binding} from '@luma.gl/core';
+import {Buffer, type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import {assembleComputeKernel} from '../utils/assemble-compute-kernel';
 import {
@@ -252,27 +252,46 @@ export const gpuSimilaritySearch = {
     {includeCandidateCounts, ...props}: GPUSimilaritySearchContributionProps
   ): GPUCommandGraphContribution<GPUSimilaritySearchResults> {
     const {id, queries, k} = props;
-    const length = getSearchResultLength(id, k, queries.rowCount);
-    const result: GPUSimilaritySearchResults = {
-      outputIds: createTransientView(graph, id + '-result-ids', 'uint32', length),
-      outputScores: createTransientView(graph, id + '-result-scores', 'float32', length),
-      resultCounts: createTransientView(graph, id + '-result-counts', 'uint32', queries.rowCount),
-      ...(includeCandidateCounts
-        ? {
-            candidateCounts: createTransientView(
-              graph,
-              id + '-candidate-counts',
-              'uint32',
-              queries.rowCount
-            )
-          }
-        : {})
-    };
+    const result = createGPUSearchResultViews(
+      graph,
+      id,
+      queries.rowCount,
+      k,
+      includeCandidateCounts
+    );
     new GPUSimilaritySearch({...props, ...result}).addToGraph(graph);
     // All result storage is allocated and destroyed by the command graph.
     return {result, destroy() {}};
   }
 } as const satisfies GPUCommandGraphContributor<void, GPUSimilaritySearchContributionProps>;
+
+/** Allocate query-major output storage for exact or indexed search. @internal */
+export function createGPUSearchResultViews<Parameters>(
+  graph: GPUCommandGraph<Parameters>,
+  id: string,
+  queryCount: number,
+  maximumResults: number,
+  includeCandidateCounts?: boolean
+): GPUSimilaritySearchResults {
+  const length = getSearchResultLength(id, maximumResults, queryCount);
+  const usage = Buffer.STORAGE | Buffer.COPY_SRC;
+  return {
+    outputIds: createTransientView(graph, id + '-result-ids', 'uint32', length, usage),
+    outputScores: createTransientView(graph, id + '-result-scores', 'float32', length, usage),
+    resultCounts: createTransientView(graph, id + '-result-counts', 'uint32', queryCount, usage),
+    ...(includeCandidateCounts
+      ? {
+          candidateCounts: createTransientView(
+            graph,
+            id + '-candidate-counts',
+            'uint32',
+            queryCount,
+            usage
+          )
+        }
+      : {})
+  };
+}
 
 function getSearchResultLength(id: string, maximumResults: number, queryCount: number): number {
   const length = maximumResults * queryCount;
