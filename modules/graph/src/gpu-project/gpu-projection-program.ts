@@ -102,6 +102,66 @@ export class GPUProjectionProgram {
   }
 
   addToGraph<Parameters>(graph: GPUCommandGraph<Parameters>): void {
+    this.validateGraph(graph);
+    const parameters = this.projection.packParameters();
+    this.parameterBuffer = graph.device.createBuffer({
+      id: `${this.id}-parameters`,
+      data: parameters,
+      usage: Buffer.STORAGE | Buffer.COPY_DST
+    });
+    const handle = graph.importBuffer(
+      {
+        id: `${this.id}-parameters`,
+        byteLength: parameters.byteLength,
+        usage: this.parameterBuffer.usage
+      },
+      this.parameterBuffer
+    );
+    this.addProjectionPasses(
+      graph,
+      graph.createDataView(handle, {
+        format: 'uint32',
+        length: parameters.length
+      })
+    );
+    this.registered = true;
+  }
+
+  /** @internal Encodes fixed parameters with resources owned by the compiled invocation. */
+  addImmutableToGraph<Parameters>(graph: GPUCommandGraph<Parameters>): void {
+    this.validateGraph(graph);
+    if (this.props.positions.length === 0) return;
+    const parameters = this.projection.packParameters();
+    const handle = graph.createTransientBuffer({
+      id: `${this.id}-parameters`,
+      byteLength: parameters.byteLength,
+      usage: Buffer.STORAGE | Buffer.COPY_DST
+    });
+    const parameterView = graph.createDataView(handle, {
+      format: 'uint32',
+      length: parameters.length
+    });
+    graph.addCopyPass({
+      id: `${this.id}-upload-parameters`,
+      resources: [{buffer: parameterView, usage: 'copy-destination'}],
+      compile: ({device}) => {
+        const upload = device.createBuffer({data: parameters, usage: Buffer.COPY_SRC});
+        return {
+          encode: ({commandEncoder, getBuffer}) =>
+            commandEncoder.copyBufferToBuffer({
+              sourceBuffer: upload,
+              destinationBuffer: getBuffer(parameterView),
+              size: parameters.byteLength
+            }),
+          destroy: () => upload.destroy()
+        };
+      }
+    });
+    this.addProjectionPasses(graph, parameterView);
+    this.registered = true;
+  }
+
+  private validateGraph<Parameters>(graph: GPUCommandGraph<Parameters>): void {
     this.assertAvailable();
     if (this.registered) {
       throw new Error('projection program is already registered');
@@ -117,24 +177,13 @@ export class GPUProjectionProgram {
       ],
       this.id
     );
-    const parameters = this.projection.packParameters();
-    this.parameterBuffer = graph.device.createBuffer({
-      id: `${this.id}-parameters`,
-      data: parameters,
-      usage: Buffer.STORAGE | Buffer.COPY_DST
-    });
-    const handle = graph.importBuffer(
-      {
-        id: `${this.id}-parameters`,
-        byteLength: parameters.byteLength,
-        usage: this.parameterBuffer.usage
-      },
-      this.parameterBuffer
-    );
-    const parameterView = graph.createDataView(handle, {
-      format: 'uint32',
-      length: parameters.length
-    });
+  }
+
+  private addProjectionPasses<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    parameterView: GraphDataView<'uint32'>
+  ): void {
+    const {positions, output, inputValidity, validity} = this.props;
     const shader = this.projection.getShader();
     const outputChunks = getRowChunks(output);
     const inputValidityChunks = inputValidity ? getRowChunks(inputValidity) : undefined;
@@ -215,7 +264,6 @@ fn main(@builtin(workgroup_id) workgroupId: vec3u, @builtin(local_invocation_id)
 }`
       });
     }
-    this.registered = true;
   }
 
   /**

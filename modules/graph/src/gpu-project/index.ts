@@ -86,3 +86,5 @@ export type {
 } from './gpu-projection';
 
 export {CPUProjectionOperation, type CPUProjectionOperationProps} from './cpu-projection-operation';
+
+export {gpuProjectCoordinates, type GPUProjectCoordinatesProps} from './gpu-project-coordinates';

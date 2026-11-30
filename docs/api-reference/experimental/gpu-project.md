@@ -22,6 +22,42 @@ Use GPU Project when many GPU-resident coordinates share a bounded source region
 will remain on the GPU. Use a direct CPU projection when the dataset is small, unbounded, or
 immediately needed by JavaScript.
 
+## Compose a projection in GPUGraph
+
+Pass a prepared `CompiledProjection` to `gpuProjectCoordinates`. The operation preserves row and
+chunk boundaries, and the graph allocates the projected coordinates and any requested validity
+mask. Later operations can refer to those values by name.
+
+```ts
+import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-core';
+import {compileProjectionProgram, gpuProjectCoordinates} from '@luma.gl/graph/gpu-project';
+
+const program = compileProjectionProgram({
+  precision: 'local-f32',
+  operations: [{type: 'affine', scale: [2, 3], offset: [1, -1]}]
+});
+
+const graph = new GPUGraph();
+graph.addInput('positions', {type: 'vector', format: 'float32x2'});
+graph.add(gpuProjectCoordinates, {
+  input: 'positions',
+  output: 'projected',
+  validity: 'validRows',
+  program
+});
+graph.add(gpuExpression, {expression: 'projected.x', output: 'projectedX'});
+const compiled = graph.compile(device, {
+  outputs: {
+    projectedX: {type: 'vector', format: 'float32'},
+    validRows: {type: 'vector', format: 'uint32'}
+  }
+});
+```
+
+The WebGPU program supports caller-owned encoding through `compiled.prepare()` with GPU-resident
+inputs. An operation configured with `format` and a CPU `projection` provider uses `run()`.
+The compiled graph exposes this distinction through `supportsCallerOwnedEncoding`.
+
 ## Attribution and licensing
 
 GPU Project is inspired by
