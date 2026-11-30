@@ -2,12 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {addGPUCommandNodes} from '@luma.gl/graph/gpu-graph';
-import {ColumnPanel, type Panel} from '@deck.gl-community/panels';
-import {type Binding, Buffer, type Device, type RenderBundle} from '@luma.gl/core';
-import type {AnimationProps} from '@luma.gl/engine';
-import {AnimationLoopTemplate, Computation, Model} from '@luma.gl/engine';
 import {
+  addGPUCommandNodes,
   type CompiledGPUCommandGraph,
   GPUCommandGraph,
   type GPUCommandGraphEncoding,
@@ -17,8 +13,16 @@ import {
   type GraphBufferHandle,
   type GraphBufferUse,
   type GraphDataView,
-  GraphVectorView
+  GraphVectorView,
+  DispatchCommandBuffer,
+  DrawCommandBuffer,
+  GPUReadbackRing,
+  type GPUReadbackTicket
 } from '@luma.gl/graph/gpu-graph';
+import {ColumnPanel, type Panel} from '@deck.gl-community/panels';
+import {type Binding, Buffer, type Device, type RenderBundle} from '@luma.gl/core';
+import type {AnimationProps} from '@luma.gl/engine';
+import {AnimationLoopTemplate, Computation, Model} from '@luma.gl/engine';
 import {
   GPUCommandGraphAutotuner,
   GPUCommandGraphExecutionBudgetController,
@@ -26,12 +30,6 @@ import {
   type GPUCommandGraphInspectorObservation,
   getGPUCommandGraphAdapterIdentity
 } from '@luma.gl/graph/gpu-graph/diagnostics';
-import {
-  DispatchCommandBuffer,
-  DrawCommandBuffer,
-  GPUReadbackRing,
-  type GPUReadbackTicket
-} from '@luma.gl/graph/execution';
 import {
   GPUChunkedIndexedScatter,
   GPUHistogram,

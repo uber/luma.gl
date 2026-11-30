@@ -249,7 +249,7 @@ DGGS helpers keep compact global grid keys on the GPU. `convertDggsCellIdsToGPUK
 
 `ArrowTableGeometry` and `makeGPUGeometryFromArrow()` can convert loaders.gl-compatible Mesh Arrow tables through the local structural `ArrowMeshTable` type. Mesh Arrow attributes are uploaded as table-backed GPU geometry, defaulting to one interleaved vertex buffer plus a separate optional index buffer.
 
-For lower-level table pipelines, import `GPUTableBufferPlanner` from `@luma.gl/graph/gpu-tables` to produce deterministic GPU allocation plans from column descriptors while respecting device vertex and storage buffer limits.
+For lower-level table pipelines, import `GPUTableBufferPlanner` from `@luma.gl/graph/gpu-data` to produce deterministic GPU allocation plans from column descriptors while respecting device vertex and storage buffer limits.
 
 ## GPU Input Programming Guidelines[​](#gpu-input-programming-guidelines "Direct link to GPU Input Programming Guidelines")
 
@@ -273,7 +273,7 @@ ArrowInputSchema
   -> validates the result against GPUInputSchema
 ```
 
-`GPUInputSchema` belongs to `@luma.gl/graph/gpu-tables`. It declares required and optional prepared vector names, accepted `GPUVector.format` values, semantic kinds, and which inputs are internal. It deliberately does not mention Arrow `DataType` objects, source column paths, temporal origins, tessellation, text dictionaries, or fallback-vector generation.
+`GPUInputSchema` belongs to `@luma.gl/graph/gpu-data`. It declares required and optional prepared vector names, accepted `GPUVector.format` values, semantic kinds, and which inputs are internal. It deliberately does not mention Arrow `DataType` objects, source column paths, temporal origins, tessellation, text dictionaries, or fallback-vector generation.
 
 `ArrowInputSchema` belongs to `@luma.gl/graph/arrow`. It combines an Arrow-free `gpuInputSchema` with adapter-owned `resolveSourceVectors`, `convertToGPUVectors`, and `getGPUInputVectors` functions. The `prepareArrowInput()` helper runs that pipeline and calls `validateGPUInputVectors()` before returning the prepared result.
 

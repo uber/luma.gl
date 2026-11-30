@@ -75,7 +75,7 @@ Applications commonly add two first-class libraries above the portability layer:
 * [`@luma.gl/shaders`](https://luma.gl/next/docs/api-reference/shaders.md) assembles reusable WGSL and GLSL shader modules, plugins, and passes. It does not compile shaders or call WebGPU or WebGL itself, so it can be used with either the core API or the engine. See the [Shader API guide](https://luma.gl/next/docs/api-guide/shaders.md).
 * [`@luma.gl/engine`](https://luma.gl/next/docs/api-reference/engine.md) builds on `@luma.gl/core` and `@luma.gl/shaders` to provide `Model`, `AnimationLoop`, geometry, scenegraph, compute, and shader-pass rendering.
 
-Focused packages and subpaths such as `@luma.gl/engine/effects`, `@luma.gl/engine/gltf`, and `@luma.gl/graph/gpu-simple-graph` build on one or more of these layers. GPU tables live under `@luma.gl/graph/gpu-tables`; experimental path/polygon models live under `@luma.gl/engine/models`. These APIs are not automatically included by the engine root. See the [API overview](https://luma.gl/next/docs/api-guide.md) and [module catalog](https://luma.gl/next/docs/api-reference.md) for the complete package map.
+Focused packages and subpaths such as `@luma.gl/engine/effects`, `@luma.gl/engine/gltf`, and `@luma.gl/graph/gpu-simple-graph` build on one or more of these layers. GPU tables live under `@luma.gl/graph/gpu-data`; experimental path/polygon models live under `@luma.gl/engine/models`. These APIs are not automatically included by the engine root. See the [API overview](https://luma.gl/next/docs/api-guide.md) and [module catalog](https://luma.gl/next/docs/api-reference.md) for the complete package map.
 
 ### Shader Source Bundling[​](#shader-source-bundling "Direct link to Shader Source Bundling")
 

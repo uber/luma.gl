@@ -128,3 +128,7 @@ The [operations reference](https://luma.gl/next/docs/api-reference/experimental/
 * [GPU Core](https://luma.gl/next/docs/api-reference/experimental/gpu-core.md) provides scheduling and generic GPU operations.
 * [GPU Dataframe](https://luma.gl/next/docs/api-reference/experimental/gpu-dataframe.md) analyzes columnar records rather than graph topology.
 * [GPU Trace](https://luma.gl/next/docs/api-reference/experimental/gpu-trace.md) adds trace-specific dependency and hierarchy semantics.
+
+## Related imports[​](#related-imports "Direct link to Related imports")
+
+* [`@luma.gl/graph/gpu-graph-algorithms/benchmarks`](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-graph-algorithms-benchmarks.md) Run and compare the workloads used to measure this GPU operation family.

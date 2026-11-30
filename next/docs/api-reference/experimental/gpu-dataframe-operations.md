@@ -29,7 +29,7 @@ The [GPU Data Analysis example](https://luma.gl/next/examples/experimental/gpu-d
 | Row identity       | Stable original source-row identifiers, including caller-provided batch offsets.                                                    |
 | Execution          | One browser WebGPU device and caller-owned command encoding, submission, and optional readback.                                     |
 
-Import the dataframe facade only from its optional subpath. Arrow-specific upload helpers belong to `@luma.gl/graph/arrow`; generic GPU storage remains in `@luma.gl/graph/gpu-data`, while record batches and tables come from `@luma.gl/graph/gpu-tables`. Neither GPU package requires Apache Arrow as a runtime dependency.
+Import the dataframe facade only from its optional subpath. Arrow-specific upload helpers belong to `@luma.gl/graph/arrow`; generic GPU storage remains in `@luma.gl/graph/gpu-data`, while record batches and tables come from `@luma.gl/graph/gpu-data`. Neither GPU package requires Apache Arrow as a runtime dependency.
 
 ```
 import {makeGPUAnalyticsTableFromArrowTable} from '@luma.gl/graph/arrow';

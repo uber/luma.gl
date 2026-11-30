@@ -13,9 +13,10 @@ import {
 import {
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
-  type GraphBufferUse
+  type GraphBufferUse,
+  GPUReadbackRing,
+  type GPUReadbackTicket
 } from '@luma.gl/graph/gpu-graph';
-import {GPUReadbackRing, type GPUReadbackTicket} from '@luma.gl/graph/execution';
 import {
   GPUGraphAlgorithmsData,
   GPUGraphAlgorithmsForceLayout,

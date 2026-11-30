@@ -1177,3 +1177,7 @@ The current report consumer is `axis-swap`: it cannot qualify real rendering. Ch
 See [WebGPU Geospatial Kernels](https://luma.gl/next/docs/api-reference/experimental/geospatial.md), [GPU spatial query benchmarks](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-spatial-query-benchmark.md), and [GPU floating-point precision](https://luma.gl/next/docs/api-guide/shaders/gpu-floating-point-precision.md) for related GPU execution and precision techniques.
 
 `CPUProjectionOperation` runs a prepared math.gl projection on CPU coordinate chunks in GPUGraph or GPUSimpleGraph, with executor-managed readback and upload. See [CPU coordinate projection](https://luma.gl/next/docs/api-reference/graph/gpu-simple-graph.md#cpu-coordinate-projection).
+
+## Related imports[​](#related-imports "Direct link to Related imports")
+
+* [`@luma.gl/graph/gpu-project/benchmarks`](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-project-benchmarks.md) Run and compare the workloads used to measure this GPU operation family.

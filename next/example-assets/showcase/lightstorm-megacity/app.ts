@@ -19,8 +19,11 @@ import {
   GPUVisibilityWorkflow,
   INDEX_PICKING_READBACK_BYTE_LENGTH
 } from '@luma.gl/graph/gpu-scene';
-import {DrawCommandBuffer} from '@luma.gl/graph/execution';
-import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {
+  DrawCommandBuffer,
+  GPUCommandGraph,
+  type CompiledGPUCommandGraph
+} from '@luma.gl/graph/gpu-graph';
 import {ClusteredLightGrid, GBuffer, makeDeferredPointLightBufferData} from '@luma.gl/anari';
 import {Matrix4} from '@math.gl/core/matrix';
 import {type NumberArray3} from '@math.gl/core/types';

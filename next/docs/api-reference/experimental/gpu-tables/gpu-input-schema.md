@@ -117,7 +117,7 @@ const matrixInputs = [
 Use `as const satisfies GPUInputSchema` so literal column names and formats remain available to TypeScript while the declaration is checked against the public schema type:
 
 ```
-import type {GPUInputSchema} from '@luma.gl/graph/gpu-tables';
+import type {GPUInputSchema} from '@luma.gl/graph/gpu-data';
 
 
 
@@ -189,7 +189,7 @@ The common case is compact: externally supplied inputs omit `internal`. Only gen
 `validateGPUInputVectors()` checks a prepared vector map against a schema:
 
 ```
-import {validateGPUInputVectors} from '@luma.gl/graph/gpu-tables';
+import {validateGPUInputVectors} from '@luma.gl/graph/gpu-data';
 
 
 

@@ -4,7 +4,7 @@
 
 From v9.4Experimental API
 
-This page documents the lifecycle of generic GPU table objects in `@luma.gl/graph/gpu-tables`: ownership, batching, packing, table-backed rendering, transform, compute, and buffer planning. For Apache Arrow column compatibility and preparation helpers, see [Supported Arrow Types](https://luma.gl/next/docs/api-reference/arrow/supported-arrow-types.md).
+This page documents the lifecycle of generic GPU table objects in `@luma.gl/graph/gpu-data`: ownership, batching, packing, table-backed rendering, transform, compute, and buffer planning. For Apache Arrow column compatibility and preparation helpers, see [Supported Arrow Types](https://luma.gl/next/docs/api-reference/arrow/supported-arrow-types.md).
 
 ## Overview[​](#overview "Direct link to Overview")
 

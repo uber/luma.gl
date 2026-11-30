@@ -22,8 +22,7 @@ import {
   type GPUDataFrameQueryParameters
 } from '@luma.gl/graph/gpu-dataframe';
 import {planGPUDataFrameQuery} from './loaders-sql-query';
-import {type GPUVector} from '@luma.gl/graph/gpu-data';
-import {GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-tables';
+import {type GPUVector, GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-data';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import * as arrow from 'apache-arrow';
 import {

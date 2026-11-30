@@ -31,9 +31,3 @@ nullDevice.destroy();
 * `checkType`, `deepCopy`, `getResourceCounts`, and `getLeakedResources` support test assertions.
 
 Use Vitest and the repository Playwright utilities for browser execution and image comparisons. See [Testing](https://luma.gl/next/docs/developer-guide/testing.md) and [browser automation](https://luma.gl/next/docs/developer/dev-tools/playwright.md).
-
-## Compatibility[​](#compatibility "Direct link to Compatibility")
-
-The `@luma.gl/test-utils` package has been removed. Replace both its root and `/device` imports with `@luma.gl/core/test-utils`. The deprecated synchronous `createTestDevice` and `webglDevice` exports remain available from `@luma.gl/core/test-utils-legacy`. Prefer asynchronous device helpers.
-
-The legacy `SnapshotTestRunner` and `PerformanceTestRunner` are no longer public APIs. There is no `@luma.gl/engine/test-utils` entry: device helpers need only core, and the historical animation-loop runners are retained solely for the repository's old render/performance harness.

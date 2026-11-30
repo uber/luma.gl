@@ -9,7 +9,7 @@ From v9.4Experimental API
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {GPURecordBatch} from '@luma.gl/graph/gpu-tables';
+import {GPURecordBatch} from '@luma.gl/graph/gpu-data';
 
 
 

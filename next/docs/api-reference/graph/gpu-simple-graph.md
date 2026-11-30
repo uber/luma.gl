@@ -416,3 +416,9 @@ The node derives `vertex`, storage, and `sampled` resource accesses from `inputs
 Use logical references for composition. Import actual application buffers/textures once; resource IDs remain the keys for per-run import replacement and diagnostics. `apply()` resolves physical resources on every encoding, so replacing an imported resource does not require rebuilding this binding plan. Inputs own no GPU allocations and never destroy imported buffers, textures, or samplers.
 
 This first pass accepts explicit command-graph resource references. SimpleGraph expression outputs still connect through explicit output-target buffers; automatic semantic-value resolution and multi-chunk drawing are follow-ups. Uniform buffers, storage textures, and index/indirect draw inputs are not part of this initial API.
+
+## Related imports[​](#related-imports "Direct link to Related imports")
+
+* [`@luma.gl/graph/gpu-simple-graph/cpu`](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-simple-graph-cpu.md) Use the CPU operations for a reusable simple graph.
+* [`@luma.gl/graph/gpu-simple-graph/webgl`](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-simple-graph-webgl.md) Use the WebGL operations for a reusable simple graph.
+* [`@luma.gl/graph/gpu-simple-graph/webgpu`](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-simple-graph-webgpu.md) Use the WebGPU operations for a reusable simple graph.

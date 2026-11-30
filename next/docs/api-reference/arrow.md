@@ -82,7 +82,7 @@ Scalar and fixed-size-list columns can map to vertex attributes. Variable-length
 
 ## GPU Table Interop[​](#gpu-table-interop "Direct link to GPU Table Interop")
 
-The optional Arrow adapters convert Apache Arrow objects into primitive [`@luma.gl/graph/gpu-data`](https://luma.gl/next/docs/api-reference/graph/gpu-data.md) objects and higher-level [`@luma.gl/graph/gpu-tables`](https://luma.gl/next/docs/api-reference/experimental/gpu-tables.md) objects:
+The optional Arrow adapters convert Apache Arrow objects into primitive [`@luma.gl/graph/gpu-data`](https://luma.gl/next/docs/api-reference/graph/gpu-data.md) objects and higher-level [`@luma.gl/graph/gpu-data`](https://luma.gl/next/docs/api-reference/experimental/gpu-tables.md) objects:
 
 * `makeGPUDataFromArrowData()` uploads one Arrow `Data` chunk into a `GPUData`.
 * `makeGPUVectorFromArrow()` uploads one Arrow `Vector` into a `GPUVector`.
@@ -100,3 +100,7 @@ The resulting table schema is `GPUSchema`, and each vector has a `GPUVector.form
 ## Ownership and streaming[​](#ownership-and-streaming "Direct link to Ownership and streaming")
 
 The move preserves source chunks, record batches, nullability, and source-row metadata. Upload helpers retain their existing ownership rules: converted data owns its uploaded buffers, borrowed chunks remain borrowed, and destroying aggregate vectors must not destroy borrowed data. Streaming adapters append independent batches; packing or merging remains an explicit caller decision. Readback remains asynchronous and explicit. `GPUVector.format` describes stored GPU bytes; Arrow type metadata supports conversion and readback rather than replacing the GPU format.
+
+## Related imports[​](#related-imports "Direct link to Related imports")
+
+* [`@luma.gl/graph/arrow/adapters`](https://luma.gl/next/docs/api-reference/graph/entry-points/arrow-adapters.md) Low-level integration helpers expose Arrow field lookup, validity buffers, and polygon tessellation to adapter authors. Applications can upload and read vectors through the parent [Arrow entry](https://luma.gl/next/docs/api-reference/arrow.md).

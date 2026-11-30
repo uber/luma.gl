@@ -286,6 +286,9 @@ Find the curated and generated API references for every stable and experimental 
 - [Ray-tracing renderer](https://luma.gl/next/docs/api-reference/anari/ray-tracing-renderer.md): This page describes the raytrace renderer selected by an ANARIFrame.
 - [Structured volume ray marching](https://luma.gl/next/docs/api-reference/anari/raymarch.md): Render scalar and vector fields from buffers or 3D textures with reusable WebGPU volume ray marching.
 - [SceneRenderer](https://luma.gl/next/docs/api-reference/anari/scene-renderer.md): SceneRenderer renders retained, physically based surface descriptions on WebGPU and WebGL. It
+- [Lighting and Shadows](https://luma.gl/next/docs/api-reference/anari/sections/lighting-and-shadows.md): - GBuffer
+- [Materials and Transparency](https://luma.gl/next/docs/api-reference/anari/sections/materials-and-transparency.md): - SpectralCausticsRenderer
+- [Renderers](https://luma.gl/next/docs/api-reference/anari/sections/renderers.md): - Debug normals renderer
 - [SelectionOutline](https://luma.gl/next/docs/api-reference/anari/selection-outline.md): SelectionOutline in @luma.gl/anari draws a WebGPU selection overlay from a
 - [ShadowMapRenderer](https://luma.gl/next/docs/api-reference/anari/shadow-map-renderer.md): ShadowMapRenderer is an experimental WebGPU and WebGL2 light-space shadow system. It owns stable
 - [SpectralCausticsRenderer](https://luma.gl/next/docs/api-reference/anari/spectral-caustics-renderer.md): SpectralCausticsRenderer is an experimental WebGPU-only photon-caustics renderer. It captures
@@ -352,6 +355,11 @@ Create portable GPU resources, pipelines, passes, commands, and presentation con
 - [TextureView](https://luma.gl/next/docs/api-reference/core/resources/texture-view.md): A TextureView is a view onto some subset of the texture subresources defined by a particular Texture.
 - [TransformFeedback](https://luma.gl/next/docs/api-reference/core/resources/transform-feedback.md): WebGPU not supported
 - [VertexArray](https://luma.gl/next/docs/api-reference/core/resources/vertex-array.md): A VertexArray stores a set of vertex attribute bindings, including the index buffer.
+- [Commands and pipelines](https://luma.gl/next/docs/api-reference/core/sections/commands-and-pipelines.md): - Shader
+- [Data and layouts](https://luma.gl/next/docs/api-reference/core/sections/data-and-layouts.md): - GPU parameters
+- [Device and adapters](https://luma.gl/next/docs/api-reference/core/sections/device-and-adapters.md): - luma
+- [Formats and factories](https://luma.gl/next/docs/api-reference/core/sections/formats-and-factories.md): - Vertex Formats
+- [Presentation and specialized resources](https://luma.gl/next/docs/api-reference/core/sections/presentation-and-specialized-resources.md): - CanvasContext
 - [ShaderBlockLayout](https://luma.gl/next/docs/api-reference/core/shader-block-layout.md): ShaderBlockLayout is the portable description of how luma.gl packs uniform-style
 - [ShaderFactory](https://luma.gl/next/docs/api-reference/core/shader-factory.md): ShaderFactory caches and reuses Shader resources for a device.
 - [ShaderLayout](https://luma.gl/next/docs/api-reference/core/shader-layout.md): A ShaderLayout describes the static interface of a shader pipeline:
@@ -430,6 +438,10 @@ Render models with geometry and shader inputs, manage redraw and interaction, an
 - [GroupNode](https://luma.gl/next/docs/api-reference/engine/scenegraph/group-node.md): GroupNode extends ScenegraphNode with child-node management and traversal helpers.
 - [ModelNode](https://luma.gl/next/docs/api-reference/engine/scenegraph/model-node.md): ModelNode extends ScenegraphNode with a Model and optional bounds / managed resources.
 - [ScenegraphNode](https://luma.gl/next/docs/api-reference/engine/scenegraph/scenegraph-node.md): ScenegraphNode is the base class for engine scenegraph objects.
+- [Compute and passes](https://luma.gl/next/docs/api-reference/engine/sections/compute-and-passes.md): - EffectRenderer
+- [Integration](https://luma.gl/next/docs/api-reference/engine/sections/integration.md): - External WebGL Contexts with MapLibre
+- [Interaction and scenegraphs](https://luma.gl/next/docs/api-reference/engine/sections/interaction-and-scenegraphs.md): - OrbitControls
+- [Scene capabilities](https://luma.gl/next/docs/api-reference/engine/sections/scene-capabilities.md): - Scene visibility
 - [ShaderInputs](https://luma.gl/next/docs/api-reference/engine/shader-inputs.md): ShaderInputs stores per-module uniform values and binding values for shader modules.
 - [TableTransform](https://luma.gl/next/docs/api-reference/engine/tables/table-transform.md): TableTransform executes WebGL transform feedback over GPU table batches. It consumes a
 - [@luma.gl/engine/text](https://luma.gl/next/docs/api-reference/engine/text.md): Install @luma.gl/engine to use these optional subpaths. Text APIs are not exported from the
@@ -573,7 +585,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [GPU Trace Picking](https://luma.gl/next/docs/api-reference/experimental/gpu-trace/picking.md): Overview
 - [GPUTraceScene](https://luma.gl/next/docs/api-reference/experimental/gpu-trace/scene.md): Overview
 - [GPUTraceTemporalIndex](https://luma.gl/next/docs/api-reference/experimental/gpu-trace/temporal-index.md): Overview
-- [GPU Volume Algorithms](https://luma.gl/next/docs/api-reference/experimental/lucim.md): From v10
+- [GPU Volume Algorithms](https://luma.gl/next/docs/api-reference/experimental/gpu-volume.md): From v10
 - [MLSMPMFluidSimulation](https://luma.gl/next/docs/api-reference/experimental/mls-mpm-fluid-simulation.md): MLSMPMFluidSimulation is an experimental WebGPU-only, fixed-capacity two-dimensional fluid
 - [ScientificFlowTracer (Experimental)](https://luma.gl/next/docs/api-reference/experimental/scientific-flow-tracer.md): ScientificFlowTracer traces explicitly seeded particles through regular 2D
 - [SpectralOceanSimulation](https://luma.gl/next/docs/api-reference/experimental/spectral-ocean-simulation.md): Overview
@@ -1316,23 +1328,30 @@ Describe GPU computations, bind data, and compose execution with rendering.
 
 - [Graph](https://luma.gl/next/docs/api-reference/graph.md): Describe GPU computations, bind data, and compose execution with rendering.
 - [cleanEvaluate / cleanEvaluateSync](https://luma.gl/next/docs/api-reference/graph/clean-evaluate.md): cleanEvaluate() evaluates one or more result evaluators while cleaning up intermediate GPUDataEvaluator dependencies that are no longer needed. GPUVectorEvaluator roots are also supported.
+- [Compute libraries](https://luma.gl/next/docs/api-reference/graph/compute-libraries.md): Use /gpu-primitives for building blocks such as scans and reductions. Choose a domain library when your input already has a structure the library understands.
 - [Custom evaluator operations](https://luma.gl/next/docs/api-reference/graph/custom-operation.md): This page describes the evaluator API. For logical operations added to GPUGraph, see
 - [CPU and GPU data flow](https://luma.gl/next/docs/api-reference/graph/data-flow.md): Compose CPU and GPU processing, control result residency, and avoid redundant transfers.
+- [@luma.gl/graph/arrow/adapters](https://luma.gl/next/docs/api-reference/graph/entry-points/arrow-adapters.md): Low-level integration helpers expose Arrow field lookup, validity buffers, and polygon tessellation to adapter authors. Applications can upload and read vectors through the parent Arrow entry.
+- [Kernels and execution](https://luma.gl/next/docs/api-reference/graph/entry-points/execution.md): Import execution helpers from @luma.gl/graph/gpu-graph. Dispatch standalone compute and render work with Kernel and RenderKernel. Use GPUReadbackRing to collect results from earlier submissions.
 - [@luma.gl/graph/gpu-models](https://luma.gl/next/docs/api-reference/graph/entry-points/experimental-models.md): Prepare rendering data with experimental GPU model operations.
-- [@luma.gl/graph/gpu-data](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-data.md): Represent GPU buffers, typed views, constants, and vectors.
+- [@luma.gl/graph/gpu-data](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-data.md): Use GPUData and GPUVector for buffer-backed values. Use GPUSchema, GPURecordBatch, and GPUTable from the same entry to organize vectors into columns and preserve batch boundaries. See GPU tables for construction, ownership, and shader bindings.
 - [@luma.gl/graph/gpu-dggs/benchmarks](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-dggs-benchmarks.md): Run and compare the workloads used to measure this GPU operation family.
 - [@luma.gl/graph/gpu-effects](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-effects.md): Compose GPU effects with graph operations.
-- [@luma.gl/graph/gpu-graph](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-graph.md): Use this entry when writing a custom operation lowering or working
+- [@luma.gl/graph/gpu-graph](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-graph.md): Import GPUGraph and operations such as gpuExpression here to declare inputs, compose operations, and compile a reusable graph. Use the same entry when writing a custom operation lowering or working
 - [@luma.gl/graph/gpu-graph-algorithms/benchmarks](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-graph-algorithms-benchmarks.md): Run and compare the workloads used to measure this GPU operation family.
+- [@luma.gl/graph/gpu-graph/diagnostics](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-graph-diagnostics.md): Inspect a compiled graph with inspectGPUGraphCompilation. Observe command encodings with GPUCommandGraphInspector, capture buffers with GPUBufferCapture, and tune kernel selection with GPUCommandGraphAutotuner.
 - [@luma.gl/graph/gpu-project/benchmarks](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-project-benchmarks.md): Run and compare the workloads used to measure this GPU operation family.
 - [@luma.gl/graph/gpu-project-crs](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-project-crs.md): Use coordinate reference system metadata in GPU projection.
 - [@luma.gl/graph/gpu-project-geoarrow](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-project-geoarrow.md): Project coordinate buffers from GeoArrow geometry.
 - [@luma.gl/graph/gpu-project-graph](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-project-graph.md): Add coordinate projection operations to GPU graphs.
+- [@luma.gl/graph/gpu-scene](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-scene.md): Build GPU-resident scenes with GPUScene, generate draws with GPUSceneDrawGeneration, and read a selection with GPUIndexPickingTarget.
 - [@luma.gl/graph/gpu-simple-graph/cpu](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-simple-graph-cpu.md): Use the CPU operations for a reusable simple graph.
 - [@luma.gl/graph/gpu-simple-graph/webgl](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-simple-graph-webgl.md): Use the WebGL operations for a reusable simple graph.
 - [@luma.gl/graph/gpu-simple-graph/webgpu](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-simple-graph-webgpu.md): Use the WebGPU operations for a reusable simple graph.
 - [@luma.gl/graph/gpu-simulation](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-simulation.md): gpuStepVolumetricFire and gpuStepSpectralOcean contribute one simulation step to an
+- [@luma.gl/graph/gpu-spatial-index](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-spatial-index.md): Build a bounding-volume hierarchy with GPUBVH. Use GPUSegmentedBVH when the input contains several independently indexed segments.
 - [@luma.gl/graph/gpu-sql](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-sql.md): Plan and execute SQL queries over GPU dataframes.
+- [Foundations](https://luma.gl/next/docs/api-reference/graph/foundations.md): Start with the graph authoring guide to declare inputs, compose operations, and run a compiled graph.
 - [Getting started with graphs](https://luma.gl/next/docs/api-reference/graph/getting-started.md): A graph describes a GPU computation before its input data is supplied. Declare the external
 - [gpuCompact](https://luma.gl/next/docs/api-reference/graph/gpu-compaction-operation.md): gpuCompact is a WebGPU operation that stably selects uint32 rows. It produces
 - [GPUConstant](https://luma.gl/next/docs/api-reference/graph/gpu-constant.md): GPUConstant is one immutable fixed-width value shared by
@@ -1362,6 +1381,10 @@ Describe GPU computations, bind data, and compose execution with rendering.
 - [Naming graph operations](https://luma.gl/next/docs/api-reference/graph/operation-naming.md): Use graph.add(gpuCompact, bindings) to bind a reusable WebGPU operation to named
 - [Evaluator operations](https://luma.gl/next/docs/api-reference/graph/operations.md): This page describes the evaluator API. For logical operations added to GPUGraph, see
 - [RenderKernel](https://luma.gl/next/docs/api-reference/graph/render-kernel.md): Import RenderKernel alongside Kernel from @luma.gl/graph. Neither class is exported by engine or core.
+- [Analysis](https://luma.gl/next/docs/api-reference/graph/sections/analysis.md): - GPUTraceAnomalyScoring
+- [Execution Helpers](https://luma.gl/next/docs/api-reference/graph/sections/execution-helpers.md): - GPUIncrementalExecution
+- [Graph structure and spatial](https://luma.gl/next/docs/api-reference/graph/sections/graph-structure-and-spatial.md): - Hierarchies and Traversal
+- [Semantic Programs](https://luma.gl/next/docs/api-reference/graph/sections/semantic-programs.md): - WebGPU runtime control-flow lowering
 
 #### shaders
 
@@ -1371,6 +1394,18 @@ Assemble reusable WGSL and GLSL shader modules, injection targets, injections, p
 - [@luma.gl/shaders/glsl](https://luma.gl/next/docs/api-reference/shaders/entry-points/glsl.md): Assemble and transform GLSL shader source.
 - [@luma.gl/shaders/types](https://luma.gl/next/docs/api-reference/shaders/entry-points/types.md): Use the shader package’s TypeScript contracts.
 - [@luma.gl/shaders/wgsl](https://luma.gl/next/docs/api-reference/shaders/entry-points/wgsl.md): Assemble and transform WGSL shader source.
+- [Blur, Bloom and Focus](https://luma.gl/next/docs/api-reference/shaders/sections/blur-bloom-and-focus.md): - Bloom
+- [Color and Tone](https://luma.gl/next/docs/api-reference/shaders/sections/color-and-tone.md): - Shader Pass Catalog
+- [Detail and finishing](https://luma.gl/next/docs/api-reference/shaders/sections/detail-and-finishing.md): - Ink
+- [Lighting and materials](https://luma.gl/next/docs/api-reference/shaders/sections/lighting-and-materials.md): - dirlight
+- [Lighting and Visibility](https://luma.gl/next/docs/api-reference/shaders/sections/lighting-and-visibility.md): - Screen-Space Ambient Occlusion
+- [Precision and utility](https://luma.gl/next/docs/api-reference/shaders/sections/precision-and-utility.md): - colors, floatColors, and storageColors
+- [Projection and interaction](https://luma.gl/next/docs/api-reference/shaders/sections/projection-and-interaction.md): - dggs
+- [Shader Module Catalog](https://luma.gl/next/docs/api-reference/shaders/sections/shader-module-catalog.md): - Precision and utility
+- [Shader Pass Catalog](https://luma.gl/next/docs/api-reference/shaders/sections/shader-pass-catalog.md): - Color and Tone
+- [Stylization](https://luma.gl/next/docs/api-reference/shaders/sections/stylization.md): - Color Halftone
+- [Temporal and Antialiasing](https://luma.gl/next/docs/api-reference/shaders/sections/temporal-and-antialiasing.md): - Persistence
+- [Warp and Lens](https://luma.gl/next/docs/api-reference/shaders/sections/warp-and-lens.md): - Bulge and Pinch
 - [ShaderAssembler](https://luma.gl/next/docs/api-reference/shaders/shader-assembler.md): ShaderAssembler is the abstract base for stateful shader assembly. Its concrete
 - [Shader Module Conventions](https://luma.gl/next/docs/api-reference/shaders/shader-conventions.md): Uniform Blocks
 - [Shader Parsing](https://luma.gl/next/docs/api-reference/shaders/shader-info.md): It is sometimes useful to be able to inspect shader source code
@@ -1537,6 +1572,10 @@ GPU programming is all about performance, so having tools to systematically
 This guide is for maintainers preparing a luma.gl release. Releases are published
 
 - [Releasing](https://luma.gl/next/docs/developer-guide/releasing.md): This guide is for maintainers preparing a luma.gl release. Releases are published
+
+#### sections
+
+- [Background and help](https://luma.gl/next/docs/developer-guide/sections/background-and-help.md): - Design Philosophy
 
 #### testing
 

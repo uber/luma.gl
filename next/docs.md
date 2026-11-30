@@ -17,7 +17,7 @@ Follow a topic based on what you want to build. Start with the higher-level APIs
 | Materials and Lighting    | [Work with materials](https://luma.gl/next/docs/api-guide/engine/materials.md) and [physically based rendering](https://luma.gl/next/docs/api-guide/engine/features.md)                                                                                                      |
 | Writing Shaders           | [Compose and customize shaders](https://luma.gl/next/docs/api-guide/shaders.md)                                                                                                                                                                                                   |
 | Debugging and Performance | [Debug GPU applications](https://luma.gl/next/docs/developer-guide/debugging.md), [inspect command graphs](https://luma.gl/next/docs/api-reference/experimental/gpu-core/debugging.md), and [profile execution](https://luma.gl/next/docs/developer-guide/profiling.md) |
-| API Reference             | [Look up packages and APIs](https://luma.gl/next/docs/api-reference.md)                                                                                                                                                                                                           |
+| Package documentation     | [Choose a package](https://luma.gl/next/docs/api-reference.md), then follow its guides or open the subpath you import.                                                                                                                                                            |
 
 ## Packages[​](#packages "Direct link to Packages")
 

@@ -12,7 +12,7 @@ This guide helps you choose between the stable `@luma.gl/graph/gpu-simple-graph`
 | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | Portable lazy vector expressions on CPU, WebGL 2, or WebGPU            | [GPU Evaluations with GPUVectorEvaluator](https://luma.gl/next/docs/api-guide/gpu/gpu-evaluations.md) |
 | Primitive GPU chunks, vectors, and memory formats                      | [`@luma.gl/graph/gpu-data`](https://luma.gl/next/docs/api-reference/graph/gpu-data.md)                |
-| Batch-preserving GPU tables and schemas                                | [`@luma.gl/graph/gpu-tables`](https://luma.gl/next/docs/api-reference/experimental/gpu-tables.md)     |
+| Batch-preserving GPU tables and schemas                                | [`@luma.gl/graph/gpu-data`](https://luma.gl/next/docs/api-reference/experimental/gpu-tables.md)       |
 | One explicit buffer or texture computation                             | [Engine compute helpers](https://luma.gl/next/docs/api-guide/engine/transforms.md)                    |
 | Several dependent WebGPU operations, indirect work, or transient reuse | [GPU Core](https://luma.gl/next/docs/api-reference/experimental/gpu-core.md)                          |
 

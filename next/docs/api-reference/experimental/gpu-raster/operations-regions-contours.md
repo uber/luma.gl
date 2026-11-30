@@ -507,7 +507,7 @@ Classification is useful when callers need compact topology, custom styling, or 
 Use `gpuRasterContours` when an analytical boundary should become reusable line geometry: vegetation isolines, elevation contours, concentration thresholds, or map overlays. The contributor composes case classification, a GPU prefix scan, bounded segment scattering, and an optional GPU-written indirect draw count without reading the raster or segment count.
 
 ```
-import {DrawCommandBuffer} from '@luma.gl/graph/execution';
+import {DrawCommandBuffer} from '@luma.gl/graph/gpu-graph';
 
 import {gpuRasterContours, type GPURasterContoursResult} from '@luma.gl/graph/gpu-raster';
 

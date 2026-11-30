@@ -4,7 +4,7 @@ Explore the [packages](https://luma.gl/next/docs/packages.md) for a visual overv
 
 luma.gl provides published, composable npm modules with stable and experimental APIs, alongside optional Arrow adapters and private deck.gl adapters under active development. Applications can choose the rendering, compute, and visualization functionality they need while checking the maturity of each package.
 
-Use the API reference when you want the class-by-class reference pages for a specific module. If you are looking for conceptual guides or an introduction to how the pieces fit together, start in the [API Guide](https://luma.gl/next/docs/api-guide.md) and then come back here for the detailed type and method docs.
+Choose a package in the sidebar to find its guides and exports. For an import such as `@luma.gl/graph/gpu-graph/diagnostics`, open **@luma.gl/graph**, then **/gpu-graph**. Its page links to the diagnostics import.
 
 If you are looking for `Model`, start with [`@luma.gl/engine`](https://luma.gl/next/docs/api-reference/engine.md). The `Model` class lives in the engine module and is one of the main entry points for rendering in luma.gl.
 

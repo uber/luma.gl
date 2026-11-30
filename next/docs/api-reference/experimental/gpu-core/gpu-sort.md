@@ -122,7 +122,7 @@ device.submit(commandEncoder.finish());
 For independent batch order, import aligned input and output vectors directly:
 
 ```
-import {GPUBatchSort} from '@luma.gl/graph/gpu-tables';
+import {GPUBatchSort} from '@luma.gl/graph/gpu-data';
 
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 

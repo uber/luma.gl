@@ -17,8 +17,13 @@ import {
   GPUVisibilityWorkflow,
   INDEX_PICKING_READBACK_BYTE_LENGTH
 } from '@luma.gl/graph/gpu-scene';
-import {DrawCommandBuffer, GPUReadbackRing, type GPUReadbackTicket} from '@luma.gl/graph/execution';
-import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {
+  DrawCommandBuffer,
+  GPUReadbackRing,
+  type GPUReadbackTicket,
+  GPUCommandGraph,
+  type CompiledGPUCommandGraph
+} from '@luma.gl/graph/gpu-graph';
 import {Matrix4} from '@math.gl/core/matrix';
 import {ColumnPanel, type Panel} from '@deck.gl-community/panels';
 import {

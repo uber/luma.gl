@@ -242,3 +242,7 @@ const report = await runGPUDGGSCellProjectionBenchmark(device, {
 ```
 
 The runner accepts low-word/high-word `Uint32Array` input plus row-matched CPU or precomputed reference centers. It rejects invalid cells, compares every output component with that oracle, range-checks geographic centers, verifies vector normalization, and returns distributions rather than a single best-case sample. Use `referenceTolerance` to override the default `0.03°` geographic or `0.002` unit-vector component tolerance.
+
+## Related imports[​](#related-imports "Direct link to Related imports")
+
+* [`@luma.gl/graph/gpu-dggs/benchmarks`](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-dggs-benchmarks.md) Run and compare the workloads used to measure this GPU operation family.
