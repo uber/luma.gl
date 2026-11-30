@@ -28,6 +28,7 @@ export type GPUMeshSmoothingProps = {
 /** One Jacobi Laplacian smoothing iteration. Compose ping-pong buffers for multiple iterations. */
 export class GPUMeshSmoothing {
   readonly id: string;
+  /** @deprecated Use `graph.add(gpuMeshSmoothing, props)` or `gpuMeshSmoothing.commands(props)`. */
   constructor(readonly props: GPUMeshSmoothingProps) {
     this.id = props.id ?? 'gpu-mesh-smoothing';
     // Outputs and optional pin flags preserve vertex identity; CSR has a sentinel.
@@ -76,6 +77,7 @@ export type GPUMeshSmoothingResult = {
 
 /** Compose smoothing with any pass consuming the resulting positions. */
 export const gpuMeshSmoothing = {
+  commands: bindSmoothingCommands,
   [gpuCommandGraphContribution]<Parameters>(
     graph: GPUCommandGraph<Parameters>,
     props: GPUMeshSmoothingContributionProps
@@ -89,7 +91,16 @@ export const gpuMeshSmoothing = {
         props.positions.length,
         Buffer.STORAGE | Buffer.VERTEX
       );
-    graph.add(new GPUMeshSmoothing({...props, output}));
+    graph.add(bindSmoothingCommands({...props, output}));
     return {result: {positions: output}, destroy() {}};
   }
-} as const satisfies GPUCommandGraphContributor<void, GPUMeshSmoothingContributionProps>;
+} as const satisfies GPUCommandGraphContributor<void, GPUMeshSmoothingContributionProps> & {
+  commands: typeof bindSmoothingCommands;
+};
+
+/** Binds caller-owned views for use inside a nested command producer. */
+function bindSmoothingCommands(
+  props: GPUMeshSmoothingProps
+): Pick<GPUMeshSmoothing, 'getCommandNodes'> {
+  return new GPUMeshSmoothing(props);
+}

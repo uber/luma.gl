@@ -35,6 +35,7 @@ export type GPUPointCloudVoxelDownsampleProps = {
 /** Deterministic minimum-source-ID voxel sampling, O(points + voxels), with explicit bounded grid. */
 export class GPUPointCloudVoxelDownsample {
   readonly id: string;
+  /** @deprecated Use `graph.add(gpuPointCloudVoxelDownsample, props)` or `gpuPointCloudVoxelDownsample.commands(props)`. */
   constructor(readonly props: GPUPointCloudVoxelDownsampleProps) {
     this.id = props.id ?? 'gpu-pointcloud-voxel-downsample';
     const cells = getVoxelCount(props.gridSize);
@@ -221,7 +222,7 @@ export const gpuPointCloudVoxelDownsample = {
         }
       },
       createNodes: ({graph, resolveVector}) => {
-        return new GPUPointCloudVoxelDownsample({
+        return bindVoxelDownsampleCommands({
           id: identifier,
           positions: resolveVector<'float32x3'>('positions'),
           mask: mask === undefined ? undefined : resolveVector<'uint32'>('mask'),
@@ -235,6 +236,7 @@ export const gpuPointCloudVoxelDownsample = {
       }
     });
   },
+  commands: bindVoxelDownsampleCommands,
   [gpuCommandGraphContribution]<Parameters>(
     graph: GPUCommandGraph<Parameters>,
     props: GPUPointCloudVoxelDownsampleContributionProps
@@ -255,11 +257,13 @@ export const gpuPointCloudVoxelDownsample = {
         Buffer.STORAGE | Buffer.VERTEX
       );
     const result = {representatives, counts, output};
-    graph.add(new GPUPointCloudVoxelDownsample({...props, ...result}));
+    graph.add(bindVoxelDownsampleCommands({...props, ...result}));
     return {result, destroy() {}};
   }
 } as const satisfies GPUGraphOperation &
-  GPUCommandGraphContributor<void, GPUPointCloudVoxelDownsampleContributionProps>;
+  GPUCommandGraphContributor<void, GPUPointCloudVoxelDownsampleContributionProps> & {
+    commands: typeof bindVoxelDownsampleCommands;
+  };
 
 function getVoxelCount(gridSize: readonly [number, number, number]): number {
   // Fixed grid capacities must fit uint32 and match all output views.
@@ -267,4 +271,11 @@ function getVoxelCount(gridSize: readonly [number, number, number]): number {
   const count = gridSize.reduce((product, size) => product * size, 1);
   assert(Number.isSafeInteger(count) && count < 0xffffffff);
   return count;
+}
+
+/** Binds caller-owned views for use inside a nested command producer. */
+function bindVoxelDownsampleCommands(
+  props: GPUPointCloudVoxelDownsampleProps
+): Pick<GPUPointCloudVoxelDownsample, 'getCommandNodes'> {
+  return new GPUPointCloudVoxelDownsample(props);
 }

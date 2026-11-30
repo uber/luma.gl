@@ -51,7 +51,7 @@ it('GPU voxel sampling selects stable IDs, ignores outside points, and resets ea
     const counts = fixture.view('uint32', new Uint32Array(3), 4);
     const output = fixture.view('float32x3', new Float32Array(9), 12);
     fixture.graph.add(
-      new GPUPointCloudVoxelDownsample({
+      gpuPointCloudVoxelDownsample.commands({
         positions: positions.view,
         representatives: representatives.view,
         counts: counts.view,

@@ -10,8 +10,6 @@ import {GPUGraph, GPURenderInputs, type GraphDataView} from '@luma.gl/graph/gpu-
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {
   GPUMeshNormals,
-  GPUMeshVertexNormals,
-  GPUMeshSmoothing,
   gpuMeshFaceNormals,
   gpuMeshVertexNormals,
   gpuMeshSmoothing,
@@ -41,22 +39,20 @@ it('GPU geometry composes area-weighted face and vertex normals with offset view
     const offsets = fixture.view('uint32', new Uint32Array([0, 2, 4, 5, 6, 6]));
     const incidence = fixture.view('uint32', new Uint32Array([0, 1, 0, 1, 0, 1]));
     const normals = fixture.view('float32x3', new Float32Array(15), 8);
-    fixture.graph.add(
-      new GPUMeshNormals({
+    fixture.graph.add([
+      gpuMeshFaceNormals.commands({
         positions: positions.view,
         indices: indices.view,
         normals: faces.view,
         areaWeighted: true
-      })
-    );
-    fixture.graph.add(
-      new GPUMeshVertexNormals({
+      }),
+      gpuMeshVertexNormals.commands({
         faceNormals: faces.view,
         offsets: offsets.view,
         faceIndices: incidence.view,
         normals: normals.view
       })
-    );
+    ]);
     await fixture.run();
     expect(await readFloats(faces.buffer, 4)).toEqual([0, 0, 2, 0, 6, 0, 0, 0, 0, 0, 0, 0]);
     const result = await readFloats(normals.buffer, 8);
@@ -173,22 +169,20 @@ it('GPU smoothing preserves pins and isolated vertices across two composed itera
       pinned: pinned.view,
       factor: 0.5
     };
-    fixture.graph.add(
-      new GPUMeshSmoothing({
+    fixture.graph.add([
+      gpuMeshSmoothing.commands({
         ...common,
         id: 'first',
         positions: positions.view,
         output: intermediate.view
-      })
-    );
-    fixture.graph.add(
-      new GPUMeshSmoothing({
+      }),
+      gpuMeshSmoothing.commands({
         ...common,
         id: 'second',
         positions: intermediate.view,
         output: output.view
       })
-    );
+    ]);
     await fixture.run();
     expect(await readFloats(intermediate.buffer)).toEqual([0, 0, 0, 3, 0, 0, 5, 0, 0, 12, 0, 0]);
     expect(await readFloats(output.buffer)).toEqual([0, 0, 0, 2.75, 0, 0, 4, 0, 0, 12, 0, 0]);

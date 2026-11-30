@@ -5,7 +5,7 @@ as operations in a caller-owned `GPUCommandGraph`.
 
 | Operation | Result | Cost |
 | --- | --- | --- |
-| `gpuPointCloudVoxelDownsample` or `GPUPointCloudVoxelDownsample` | Representative source IDs, voxel populations, representative positions | O(points + voxels) time; O(voxels) output storage |
+| `gpuPointCloudVoxelDownsample` | Representative source IDs, voxel populations, representative positions | O(points + voxels) time; O(voxels) output storage |
 | `GPUPointCloudRadiusFilter` | Exact other-point neighbor counts and an outlier selection mask | O(points²) time; O(points) output storage |
 | `GPUPointCloudOctree` | Source-ID ranges and sparse additive octree nodes | Stable sort + O(points × depth) work; O(points) scratch |
 
@@ -101,19 +101,23 @@ zero-based row indices across the entire cloud. Search returns the dataset's sta
 ## Compose downsampling and filtering
 
 ```ts
-import {GPUPointCloudVoxelDownsample, GPUPointCloudRadiusFilter} from '@luma.gl/graph/gpu-pointcloud';
+import {gpuPointCloudVoxelDownsample, GPUPointCloudRadiusFilter} from '@luma.gl/graph/gpu-pointcloud';
 
 // Inputs and outputs are caller-allocated GraphDataViews in the same graph.
-graph.add(new GPUPointCloudVoxelDownsample({
+graph.add(gpuPointCloudVoxelDownsample, {
+  id: 'sampled-voxels',
   positions, origin: [-1, -1, -1], voxelSize: 0.125, gridSize: [16, 16, 16],
   representatives, counts: voxelCounts, output: sampledPositions
-}));
+});
 graph.add(new GPUPointCloudRadiusFilter({
   positions: sampledPositions, validity: voxelCounts,
   radius: 0.22, minimumNeighbors: 3, counts: neighborCounts, mask
 }));
 const compiled = graph.compile();
 ```
+
+Use `gpuPointCloudVoxelDownsample.commands(props)` to bind explicit destinations inside
+a nested command producer.
 
 The resulting mask and sampled position buffer can drive instanced rendering directly. If compact
 output is needed, explicitly compose `GPUCompaction` over representative IDs using the mask and a

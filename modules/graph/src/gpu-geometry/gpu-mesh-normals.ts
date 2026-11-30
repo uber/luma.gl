@@ -28,6 +28,7 @@ export type GPUMeshNormalsProps = {
 /** Computes triangle normals in O(triangle count), preserving winding and source face IDs. */
 export class GPUMeshNormals {
   readonly id: string;
+  /** @deprecated Use `graph.add(gpuMeshFaceNormals, props)` or `gpuMeshFaceNormals.commands(props)`. */
   constructor(readonly props: GPUMeshNormalsProps) {
     this.id = props.id ?? 'gpu-mesh-normals';
     // Triangle lists require three indices and one output row per face.
@@ -64,6 +65,7 @@ export type GPUMeshVertexNormalsProps = {
 /** Normalizes incident face sums. Use area-weighted face normals for area-weighted smoothing. */
 export class GPUMeshVertexNormals {
   readonly id: string;
+  /** @deprecated Use `graph.add(gpuMeshVertexNormals, props)` or `gpuMeshVertexNormals.commands(props)`. */
   constructor(readonly props: GPUMeshVertexNormalsProps) {
     this.id = props.id ?? 'gpu-mesh-vertex-normals';
     // CSR offsets contain one sentinel after the final vertex.
@@ -140,7 +142,7 @@ export const gpuMeshFaceNormals = {
       createNodes: ({resolveVector}) => {
         const normals = resolveVector<'float32x3'>('output');
         if (!normals.length) return [];
-        return new GPUMeshNormals({
+        return bindFaceNormalCommands({
           id,
           positions: getPackedSpatialView(resolveVector<'float32x3'>('positions')),
           indices: getPackedSpatialView(resolveVector<'uint32'>('indices')),
@@ -150,6 +152,7 @@ export const gpuMeshFaceNormals = {
       }
     });
   },
+  commands: bindFaceNormalCommands,
   [gpuCommandGraphContribution]<Parameters>(
     graph: GPUCommandGraph<Parameters>,
     props: GPUMeshFaceNormalsContributionProps
@@ -163,11 +166,13 @@ export const gpuMeshFaceNormals = {
         props.indices.length / 3,
         Buffer.STORAGE | Buffer.VERTEX
       );
-    graph.add(new GPUMeshNormals({...props, normals}));
+    graph.add(bindFaceNormalCommands({...props, normals}));
     return {result: {normals}, destroy() {}};
   }
 } as const satisfies GPUGraphOperation &
-  GPUCommandGraphContributor<void, GPUMeshFaceNormalsContributionProps>;
+  GPUCommandGraphContributor<void, GPUMeshFaceNormalsContributionProps> & {
+    commands: typeof bindFaceNormalCommands;
+  };
 
 /** Face normals and packed CSR vertex-to-face incidence, with one produced normal per vertex. */
 export type GPUMeshVertexNormalsOperationProps = {
@@ -205,7 +210,7 @@ export const gpuMeshVertexNormals = {
       createNodes: ({resolveVector}) => {
         const normals = resolveVector<'float32x3'>('output');
         if (!normals.length) return [];
-        return new GPUMeshVertexNormals({
+        return bindVertexNormalCommands({
           id,
           faceNormals: getPackedSpatialView(resolveVector<'float32x3'>('faceNormals')),
           offsets: getPackedSpatialView(resolveVector<'uint32'>('offsets')),
@@ -215,6 +220,7 @@ export const gpuMeshVertexNormals = {
       }
     });
   },
+  commands: bindVertexNormalCommands,
   [gpuCommandGraphContribution]<Parameters>(
     graph: GPUCommandGraph<Parameters>,
     props: GPUMeshVertexNormalsContributionProps
@@ -228,8 +234,24 @@ export const gpuMeshVertexNormals = {
         props.offsets.length - 1,
         Buffer.STORAGE | Buffer.VERTEX
       );
-    graph.add(new GPUMeshVertexNormals({...props, normals}));
+    graph.add(bindVertexNormalCommands({...props, normals}));
     return {result: {normals}, destroy() {}};
   }
 } as const satisfies GPUGraphOperation &
-  GPUCommandGraphContributor<void, GPUMeshVertexNormalsContributionProps>;
+  GPUCommandGraphContributor<void, GPUMeshVertexNormalsContributionProps> & {
+    commands: typeof bindVertexNormalCommands;
+  };
+
+/** Binds caller-owned views for use inside a nested command producer. */
+function bindFaceNormalCommands(
+  props: GPUMeshNormalsProps
+): Pick<GPUMeshNormals, 'getCommandNodes'> {
+  return new GPUMeshNormals(props);
+}
+
+/** Binds caller-owned views for use inside a nested command producer. */
+function bindVertexNormalCommands(
+  props: GPUMeshVertexNormalsProps
+): Pick<GPUMeshVertexNormals, 'getCommandNodes'> {
+  return new GPUMeshVertexNormals(props);
+}

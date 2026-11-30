@@ -5,10 +5,13 @@ caller-owned `GPUCommandGraph`. These are computation operations, independent of
 
 | Operation | Inputs | Output | Cost |
 | --- | --- | --- | --- |
-| `GPUMeshNormals` | Packed positions and triangle-list indices | One face normal per triangle | O(triangles) |
-| `GPUMeshVertexNormals` | Face normals and CSR vertex-to-face incidence | One unit normal per vertex | O(vertices + incidences) |
+| `gpuMeshFaceNormals` | Packed positions and triangle-list indices | One face normal per triangle | O(triangles) |
+| `gpuMeshVertexNormals` | Face normals and CSR vertex-to-face incidence | One unit normal per vertex | O(vertices + incidences) |
 | `gpuMeshTangents` | Positions, vertex normals and UVs, plus indices and CSR incidence for indexed meshes | One glTF tangent per vertex | O(vertices + incidences) |
-| `GPUMeshSmoothing` | Positions and CSR vertex-neighbor adjacency | One updated position per vertex | O(vertices + adjacency entries) |
+| `gpuMeshSmoothing` | Positions and CSR vertex-neighbor adjacency | One updated position per vertex | O(vertices + adjacency entries) |
+
+Use `graph.add(operation, props)` to get a graph-managed result. When composing a nested
+command producer that supplies its destinations, use `operation.commands(props)`.
 
 ## Compose named normals in GPUGraph
 
