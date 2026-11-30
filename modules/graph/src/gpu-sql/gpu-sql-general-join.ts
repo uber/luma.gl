@@ -4,11 +4,17 @@
 
 import {graphDispose} from '../utils/graph-dispose';
 import type {CommandEncoder} from '@luma.gl/core';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {
+  GPUCommandGraph,
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GraphDataView
+} from '@luma.gl/graph/gpu-core';
 import type {Expression} from '@math.gl/sql/expressions';
 import {parseSQLSelectStatement} from '@math.gl/sql/parser';
 import {
   compileGPUDataFrameJoinPairs,
+  addGPUDataFrameJoinPairsToGraph,
   type CompiledGPUDataFrameJoinPairs
 } from '../gpu-dataframe/gpu-join-pairs';
 import type {
@@ -22,9 +28,13 @@ import {
   type GPUSQLColumnReference,
   type GPUSQLExplanation,
   type GPUSQLQueryOptions,
+  type GPUSQLQueryContribution,
   type GPUSQLTables
 } from './gpu-sql';
-import {compileGPUSQLJoinProjection} from './gpu-sql-general-join-projection';
+import {
+  addGPUSQLJoinProjection,
+  compileGPUSQLJoinProjection
+} from './gpu-sql-general-join-projection';
 
 /** Controls bounded pair publication before downstream SQL operators. */
 export type GPUSQLGeneralJoinOptions = Omit<GPUSQLQueryOptions, 'maxJoinProjectionScratchBytes'> & {
@@ -35,6 +45,103 @@ export type GPUSQLGeneralJoinOptions = Omit<GPUSQLQueryOptions, 'maxJoinProjecti
   /** Maximum right tuples per index segment, subject to device limits. */
   maxIndexRows?: number;
 };
+
+/** Joined SQL results and diagnostics borrowed from the enclosing command graph. */
+export type GPUSQLGeneralJoinContribution = {
+  readonly result: GPUSQLQueryContribution;
+  readonly explanation: GPUSQLExplanation;
+  /** Required low word, published count, overflow flag, and optional required high word. */
+  readonly pairCounts: GraphDataView<'uint32'>;
+  readonly strategy: 'tiled' | 'indexed';
+};
+
+/** Bounded general SQL join whose GPU stages can populate an enclosing command graph. */
+export class GPUSQLGeneralJoinQuery {
+  private readonly statement: ReturnType<typeof parseSQLSelectStatement>;
+
+  constructor(
+    private readonly sql: string,
+    private readonly tables: GPUSQLTables,
+    private readonly options: GPUSQLGeneralJoinOptions
+  ) {
+    this.tables = Object.freeze({...tables});
+    this.options = Object.freeze({
+      ...options,
+      parameters: options.parameters && Object.freeze({...options.parameters})
+    });
+    this.statement = parseSQLSelectStatement(sql, SQL_PARAMETER_OPTIONS);
+    Object.freeze(this);
+  }
+
+  compile(graph: GPUCommandGraph<GPUDataFrameQueryParameters>): CompiledGPUSQLGeneralJoin {
+    return compileGPUSQLGeneralJoinStatement(
+      graph,
+      this.sql,
+      this.statement,
+      this.tables,
+      this.options
+    );
+  }
+
+  [gpuCommandGraphContribution](
+    graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+    {id}: {id: string}
+  ): GPUCommandGraphContribution<GPUSQLGeneralJoinContribution> {
+    const {left, right, keys, type, projected, fields, selection, resolve, hasSourceColumn} =
+      bindGPUSQLJoin(this.statement, this.tables);
+    const pairs = addGPUDataFrameJoinPairsToGraph(
+      left,
+      right,
+      {
+        keys,
+        type,
+        capacity: this.options.capacity,
+        strategy: this.options.strategy,
+        maxIndexRows: this.options.maxIndexRows
+      },
+      graph,
+      id + '-pairs'
+    );
+    let projection: ReturnType<typeof addGPUSQLJoinProjection> | undefined;
+    let terminal: GPUCommandGraphContribution<GPUSQLQueryContribution> | undefined;
+    const destroy = () => {
+      try {
+        terminal?.destroy();
+      } finally {
+        try {
+          projection?.destroy();
+        } finally {
+          pairs.destroy();
+        }
+      }
+    };
+    try {
+      projection = addGPUSQLJoinProjection(graph, pairs.result, fields, selection, id + '-payload');
+      const query = planGPUSQLExpandedSelect(
+        this.sql,
+        {...this.statement, select: projected},
+        projection.frame,
+        selection,
+        resolve,
+        this.options,
+        hasSourceColumn
+      );
+      terminal = query[gpuCommandGraphContribution](graph, {id: id + '-select'});
+      return {
+        result: {
+          result: terminal.result,
+          explanation: query.explain(),
+          pairCounts: graph.importGPUData(id + '-pair-counts', pairs.result.counts.data[0]),
+          strategy: pairs.result.strategy
+        },
+        destroy
+      };
+    } catch (error) {
+      destroy();
+      throw error;
+    }
+  }
+}
 
 /** Complete GPU join and SQL plan with explicit pair-count diagnostics. */
 export class CompiledGPUSQLGeneralJoin {

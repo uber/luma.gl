@@ -7,7 +7,7 @@ import type {GPUTypeMap} from '@luma.gl/graph/gpu-tables';
 import type {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
 import type {GPUDataFrameQuery} from './gpu-data-frame-query';
 import {
-  compileGPUDataFrameGlobalSort,
+  planGPUDataFrameGlobalSort,
   type CompiledGPUDataFrameGlobalSort
 } from './gpu-global-sort-compiler';
 import {
@@ -145,15 +145,14 @@ export class GPUDataFrameGlobalSortQuery<
   override compile(
     graph: GPUCommandGraph<GPUDataFrameQueryParameters>
   ): CompiledGPUDataFrameGlobalSort<Pick<Logical, SelectedColumns>> {
-    return compileGPUDataFrameGlobalSort<Source, Pick<Logical, SelectedColumns>>(
+    return planGPUDataFrameGlobalSort<Source, Pick<Logical, SelectedColumns>>(
       this.query.source,
       this.query.predicates,
       this.query.selectedColumns,
       this.query.derivedColumns,
       this.column,
-      this.options,
-      graph
-    );
+      this.options
+    ).compile(graph);
   }
 }
 

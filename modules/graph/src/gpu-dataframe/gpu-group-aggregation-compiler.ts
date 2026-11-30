@@ -8,7 +8,6 @@ import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPURecordBatch, GPUTable, type GPUField, type GPUTypeMap} from '@luma.gl/graph/gpu-tables';
 import {
   GraphVectorView,
-  gpuCommandGraphContribution,
   type GPUCommandGraph,
   type GraphDataView,
   type GraphBufferUse
@@ -49,8 +48,7 @@ import {
   addGPUDataFrameResultProjection,
   CompiledGPUDataFrameQuery,
   projectGPUDataFrameQueryResult,
-  compileGPUDataFrameQuery,
-  addGPUDataFrameGroupedQueryToGraph,
+  planGPUDataFrameExtendedQuery,
   type GPUDataFrameQueryCompilationExtension,
   type CompiledGPUDataFrameQueryProps,
   type GPUDataFrameQueryExtensionContext,
@@ -238,34 +236,15 @@ function createGroupedQueryPlan<
     CompiledGPUDataFrameGroupedAggregation<Result>
   >
 ) {
-  return {
-    compile(graph: GPUCommandGraph<GPUDataFrameQueryParameters>) {
-      validate(graph);
-      return compileGPUDataFrameQuery(
-        source,
-        predicates,
-        selectedColumns,
-        graph,
-        derivedColumns,
-        extension
-      );
-    },
-    [gpuCommandGraphContribution](
-      graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
-      {id}: {id: string}
-    ) {
-      validate(graph);
-      return addGPUDataFrameGroupedQueryToGraph(
-        source,
-        predicates,
-        selectedColumns,
-        graph,
-        derivedColumns,
-        id,
-        extension
-      );
-    }
-  };
+  return planGPUDataFrameExtendedQuery(
+    source,
+    predicates,
+    selectedColumns,
+    derivedColumns,
+    extension,
+    (_views, selection, ordering) => ({selection, ordering}),
+    validate
+  );
 }
 
 /** Rejects unsupported constants and explicitly unknown source nullability before GPU allocation. */

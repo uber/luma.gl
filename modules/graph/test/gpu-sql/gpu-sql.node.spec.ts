@@ -99,18 +99,18 @@ describe('GPUSQL immutable GPU dataframe planning', () => {
       const graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
       const projection = context.query('SELECT fare * 2 AS adjusted FROM trips WHERE fare > 0');
       expect(projection.supportsGraphContribution).toBe(true);
-      for (const [sql, route] of [
-        ['SELECT fare FROM trips LIMIT 1', 'source-page'],
-        ['SELECT fare FROM trips ORDER BY fare', 'global-sort'],
-        ['SELECT COUNT(*) FROM trips', 'global-aggregation'],
-        ['SELECT fare FROM trips UNION ALL SELECT fare FROM trips', 'union-all']
+      for (const sql of [
+        'SELECT fare FROM trips LIMIT 1',
+        'SELECT fare FROM trips ORDER BY fare',
+        'SELECT COUNT(*) FROM trips'
       ]) {
-        const query = context.query(sql);
-        expect(query.supportsGraphContribution).toBe(false);
-        expect(() => graph.add(query, {id: 'unsupported'})).toThrow(
-          `GPU SQL ${route} requires query.compile()`
-        );
+        expect(context.query(sql).supportsGraphContribution).toBe(true);
       }
+      const union = context.query('SELECT fare FROM trips UNION ALL SELECT fare FROM trips');
+      expect(union.supportsGraphContribution).toBe(false);
+      expect(() => graph.add(union, {id: 'unsupported'})).toThrow(
+        'GPU SQL union-all requires query.compile()'
+      );
       expect(createBuffer).not.toHaveBeenCalled();
     } finally {
       createBuffer.mockRestore();

@@ -24,6 +24,7 @@ import {Kernel} from '../execution/compute/kernel';
 import {GPURecordBatch, GPUTable, type GPUField, type GPUTypeMap} from '@luma.gl/graph/gpu-tables';
 import {
   type CompiledGPUCommandGraph,
+  gpuCommandGraphContribution,
   type GPUCommandGraph,
   type GPUCommandGraphContribution,
   type GPUCommandGraphEncoding,
@@ -370,31 +371,64 @@ export function addGPUDataFrameQueryToGraph<Source extends GPUTypeMap, Row exten
   return createGPUDataFrameTableContribution(graph, id, resources, views);
 }
 
-/** Adds grouped GPU work and publishes group-row metadata, where applicable. @internal */
-export function addGPUDataFrameGroupedQueryToGraph<
+/** A GPU query that can compile on its own or contribute before compilation. @internal */
+export type GPUDataFrameExtendedQueryPlan<Compiled, Result extends object> = {
+  compile(graph: GPUCommandGraph<GPUDataFrameQueryParameters>): Compiled;
+  [gpuCommandGraphContribution](
+    graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+    options: {id: string}
+  ): GPUCommandGraphContribution<Result>;
+};
+
+/** Bind standalone compilation and open-graph publication to the same GPU extension. @internal */
+export function planGPUDataFrameExtendedQuery<
   Source extends GPUTypeMap,
   Row extends GPUTypeMap,
   Result extends GPUTypeMap,
-  Compiled extends CompiledGPUDataFrameQuery<Result>
+  Compiled extends CompiledGPUDataFrameQuery<Result>,
+  Fields extends object
 >(
   source: GPUDataFrame<Source>,
   predicates: readonly GPUExpression<boolean, string>[],
   selectedColumns: readonly (keyof Row & string)[],
-  graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
   derivedColumns: readonly GPUDataFrameDerivedColumn[],
-  id: string,
-  extension: GPUDataFrameQueryCompilationExtension<Row, Result, Compiled>
-): GPUCommandGraphContribution<GPUDataFrameGroupedAggregationContribution<Result>> {
-  return addGPUDataFrameExtendedQueryToGraph(
-    source,
-    predicates,
-    selectedColumns,
-    graph,
-    derivedColumns,
-    id,
-    extension,
-    (_views, selection, ordering) => ({selection, ordering})
-  );
+  extension: GPUDataFrameQueryCompilationExtension<Row, Result, Compiled>,
+  describe: (
+    sourceSelection: GPUDataFrameContributionSelection,
+    selection?: GPUDataFrameContributionSelection,
+    ordering?: GPUDataFrameContributionOrdering
+  ) => Fields,
+  validate?: (graph: GPUCommandGraph<GPUDataFrameQueryParameters>) => void
+): GPUDataFrameExtendedQueryPlan<Compiled, GPUDataFrameTableContribution<Result> & Fields> {
+  return {
+    compile(graph: GPUCommandGraph<GPUDataFrameQueryParameters>) {
+      validate?.(graph);
+      return compileGPUDataFrameQuery(
+        source,
+        predicates,
+        selectedColumns,
+        graph,
+        derivedColumns,
+        extension
+      );
+    },
+    [gpuCommandGraphContribution](
+      graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+      {id}: {id: string}
+    ) {
+      validate?.(graph);
+      return addGPUDataFrameExtendedQueryToGraph(
+        source,
+        predicates,
+        selectedColumns,
+        graph,
+        derivedColumns,
+        id,
+        extension,
+        describe
+      );
+    }
+  };
 }
 
 /** Adds an extension and publishes its result columns and selected metadata. @internal */

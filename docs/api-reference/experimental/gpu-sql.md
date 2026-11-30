@@ -62,8 +62,8 @@ rendering and compute can use the compiled GPU resources directly. Call
 
 A projection query, including a `WHERE` filter or computed column, can contribute its results
 before an enclosing graph is compiled. Check `query.supportsGraphContribution` when accepting
-application-supplied SQL. Source projections, grouped queries, and bounded unique-right joins can contribute.
-Standalone ordering, source pagination, global aggregation, and compound queries use `query.compile()`.
+application-supplied SQL. Source projections, grouping, ordering, pagination, aggregation, and bounded unique-right
+joins can contribute. Compound queries use `query.compile()`.
 
 ```ts
 const query = context.query(
@@ -428,6 +428,24 @@ yarn test-browser-benchmarks modules/graph/test/arrow/arrow-gpu-external-benchma
 ```
 
 ## Query repeated and composite GPU join keys
+
+To compose a repeated-key or composite SQL join with other GPU commands, add a
+`GPUSQLGeneralJoinQuery` to the enclosing graph. Pair publication, payload gathering, and
+the terminal SQL operations share one compilation.
+
+```ts
+import {GPUSQLGeneralJoinQuery, type GPUSQLGeneralJoinContribution} from '@luma.gl/graph/gpu-sql';
+
+const query = new GPUSQLGeneralJoinQuery(sql, {orders, shipments}, {capacity: 16_384});
+graph.add(query, {id: 'order-shipments'});
+const joined = graph.getContribution<GPUSQLGeneralJoinContribution>('order-shipments');
+const weight = joined.result.getColumn('weight');
+// A downstream graph command can consume weight.values, weight.validity, and joined.pairCounts.
+```
+
+Read the pair-count overflow flag when a downstream consumer needs a complete result.
+Terminal SQL operations apply to the published prefix.
+
 
 Use `compileGPUSQLGeneralJoin` for resident inputs with repeated right keys or composite
 `ON` conditions. It accepts one INNER, LEFT, SEMI, or ANTI join with up to four

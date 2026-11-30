@@ -8,7 +8,7 @@ import type {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
 import type {GPUDataFrameQuery} from './gpu-data-frame-query';
 import {getGPUExpressionResultFormats} from './gpu-expression';
 import {
-  compileGPUDataFrameAggregation,
+  planGPUDataFrameAggregation,
   type CompiledGPUDataFrameAggregation
 } from './gpu-global-aggregation-compiler';
 import type {GPUDataFrameAggregationDefinition} from './gpu-group-by-query';
@@ -100,7 +100,7 @@ export class GPUDataFrameAggregationQuery<
   compile(
     graph: GPUCommandGraph<GPUDataFrameQueryParameters>
   ): CompiledGPUDataFrameAggregation<GPUDataFrameGlobalAggregationResult<Logical, Definitions>> {
-    return compileGPUDataFrameAggregation<
+    return planGPUDataFrameAggregation<
       Source,
       Pick<Logical, SelectedColumns>,
       GPUDataFrameGlobalAggregationResult<Logical, Definitions>
@@ -109,9 +109,8 @@ export class GPUDataFrameAggregationQuery<
       this.query.predicates,
       this.query.selectedColumns,
       this.query.derivedColumns,
-      this.definitions,
-      graph
-    );
+      this.definitions
+    ).compile(graph);
   }
 }
 

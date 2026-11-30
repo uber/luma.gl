@@ -39,7 +39,8 @@ import {
   addGPUDataFrameAggregateProjections,
   addGPUDataFrameResultPredicate,
   projectGPUDataFrameQueryResult,
-  compileGPUDataFrameQuery,
+  planGPUDataFrameExtendedQuery,
+  type GPUDataFrameContributionSelection,
   type GPUDataFrameQueryExtensionContext,
   type GPUDataFrameQueryExtensionResult,
   type GPUDataFrameQueryParameters
@@ -73,7 +74,7 @@ type GPUGlobalAggregationResultOptions = {
 };
 
 /** Lowers global statistics into masked, chunk-preserving GPU reductions before graph compilation. */
-export function compileGPUDataFrameAggregation<
+export function planGPUDataFrameAggregation<
   Source extends GPUTypeMap,
   Selection extends GPUTypeMap,
   Result extends GPUTypeMap
@@ -83,28 +84,37 @@ export function compileGPUDataFrameAggregation<
   selectedColumns: readonly (keyof Selection & string)[],
   derivedColumns: readonly GPUDataFrameDerivedColumn[],
   definitions: readonly GPUDataFrameAggregationDefinition[],
-  graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
   join?: GPUAggregateJoin,
   result?: GPUGlobalAggregationResultOptions
-): CompiledGPUDataFrameAggregation<Result> {
-  validateGPUAnalyticsSource(
-    source,
-    definitions.flatMap(definition =>
-      definition.operation !== 'count' && definition.column ? [definition.column] : []
-    )
-  );
-  return compileGPUDataFrameQuery<
+) {
+  return planGPUDataFrameExtendedQuery<
     Source,
     Selection,
     Result,
-    CompiledGPUDataFrameAggregation<Result>
-  >(source, predicates, selectedColumns, graph, derivedColumns, {
-    prepare: context => {
-      const prepare = (input: typeof context) =>
-        addGPUGlobalAggregationsToGraph<Selection, Result>(input, definitions, result);
-      return join ? prepareGPUJoinAggregation(source, context, join, prepare) : prepare(context);
+    CompiledGPUDataFrameAggregation<Result>,
+    {selection?: GPUDataFrameContributionSelection}
+  >(
+    source,
+    predicates,
+    selectedColumns,
+    derivedColumns,
+    {
+      prepare: context => {
+        const prepare = (input: typeof context) =>
+          addGPUGlobalAggregationsToGraph<Selection, Result>(input, definitions, result);
+        return join ? prepareGPUJoinAggregation(source, context, join, prepare) : prepare(context);
+      }
+    },
+    (_views, selection) => ({selection}),
+    () => {
+      validateGPUAnalyticsSource(
+        source,
+        definitions.flatMap(definition =>
+          definition.operation !== 'count' && definition.column ? [definition.column] : []
+        )
+      );
     }
-  });
+  );
 }
 
 /** Materializes independent one-row statistics while sharing per-column acceptance and validity. */
@@ -292,6 +302,11 @@ function addGPUGlobalAggregationsToGraph<Selection extends GPUTypeMap, Result ex
       dictionaries,
       ownedTables: [...(projection ? [projection] : []), ...computedTables, table],
       ownedVectors,
+      resultSelection: selection && {
+        selectionMask: selection.mask,
+        rowIndices: selection.rows,
+        selectedCounts: selection.count
+      },
       createCompiled: props =>
         new CompiledGPUDataFrameAggregation(
           selection

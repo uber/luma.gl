@@ -11,7 +11,7 @@ import {DataType, type Table, type TypeMap, type Vector} from 'apache-arrow';
 import {GPUDataFrame} from '../../gpu-dataframe/gpu-data-frame';
 import {GPU_SQL_TEXT_KEY} from '../../gpu-sql/gpu-sql-text-key-metadata';
 import {
-  compileGPUDataFrameGlobalSort,
+  planGPUDataFrameGlobalSort,
   type GPUGlobalSortKey
 } from '../../gpu-dataframe/gpu-global-sort-compiler';
 import {
@@ -230,17 +230,16 @@ async function sortGPURun(
   });
   try {
     /** Existing GPU global sort produces a stable numeric permutation. */
-    const compiled = compileGPUDataFrameGlobalSort(
+    const compiled = planGPUDataFrameGlobalSort(
       frame,
       [],
       columns,
       [],
       keys[0].column,
       keys[0].options,
-      new GPUCommandGraph(device),
       undefined,
       keys.slice(1)
-    );
+    ).compile(new GPUCommandGraph(device));
     try {
       /** Submission writes all order identities before the explicit readback. */
       const encoder = device.createCommandEncoder();

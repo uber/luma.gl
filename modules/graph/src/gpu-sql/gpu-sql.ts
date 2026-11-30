@@ -27,8 +27,8 @@ import {
 import {normalizeGPUDataFrameGlobalAggregations} from '../gpu-dataframe/gpu-global-aggregation-query';
 import {normalizeGPUDataFrameAggregations} from '../gpu-dataframe/gpu-group-by-query';
 import {
-  compileGPUDataFrameGlobalSort,
-  compileGPUDataFrameSourcePage,
+  planGPUDataFrameGlobalSort,
+  planGPUDataFrameSourcePage,
   type GPUGlobalSortKey
 } from '../gpu-dataframe/gpu-global-sort-compiler';
 import type {GPUDataFrameNormalizedSortOptions} from '../gpu-dataframe/gpu-sort-query';
@@ -43,7 +43,7 @@ import {
   type GPUExpressionNode
 } from '../gpu-dataframe/gpu-expression';
 import {lowerPortableExpression} from '../gpu-dataframe/portable-expression';
-import {compileGPUDataFrameAggregation} from '../gpu-dataframe/gpu-global-aggregation-compiler';
+import {planGPUDataFrameAggregation} from '../gpu-dataframe/gpu-global-aggregation-compiler';
 import type {GPUDataFrameAggregationDefinition} from '../gpu-dataframe/gpu-group-by-query';
 import type {GPUJoinRightColumn} from '../gpu-dataframe/gpu-join-projection';
 import {
@@ -145,6 +145,12 @@ export type GPUSQLExplanation = Readonly<{
   page?: Readonly<{offset: number; limit?: number}>;
 }>;
 
+/** A SQL result with source-row or aggregate metadata, as supplied by its plan. */
+export type GPUSQLQueryContribution =
+  | GPUDataFrameQueryContribution
+  | GPUDataFrameGroupedAggregationContribution
+  | GPUDataFrameJoinContribution;
+
 /** Binds executable operations to the immutable description produced at planning time. */
 type GPUSQLBoundPlan = {plan: GPUSQLCompiledPlan; explanation: GPUSQLExplanation};
 
@@ -153,11 +159,7 @@ type GPUSQLCompiledPlan = Readonly<{
   [gpuCommandGraphContribution]?: (
     graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
     options: {id: string}
-  ) => GPUCommandGraphContribution<
-    | GPUDataFrameQueryContribution
-    | GPUDataFrameGroupedAggregationContribution
-    | GPUDataFrameJoinContribution
-  >;
+  ) => GPUCommandGraphContribution<GPUSQLQueryContribution>;
 }>;
 
 type GPUSQLAggregationDefinitions = Record<
@@ -293,11 +295,7 @@ export class GPUSQLQuery {
   [gpuCommandGraphContribution](
     graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
     options: {id: string}
-  ): GPUCommandGraphContribution<
-    | GPUDataFrameQueryContribution
-    | GPUDataFrameGroupedAggregationContribution
-    | GPUDataFrameJoinContribution
-  > {
+  ): GPUCommandGraphContribution<GPUSQLQueryContribution> {
     const {plan, explanation} = this.plan;
     const contribute = plan[gpuCommandGraphContribution];
     if (!contribute) {
@@ -1110,19 +1108,15 @@ function buildGPUSQLPlan(
     );
     const {predicates, selectedColumns, derivedColumns} = query;
     return describe(
-      {
-        compile: graph =>
-          compileGPUDataFrameAggregation(
-            frame,
-            predicates,
-            selectedColumns,
-            derivedColumns,
-            normalized,
-            graph,
-            aggregateJoin,
-            {columns, having, page, expressions: resultExpressions}
-          )
-      },
+      planGPUDataFrameAggregation(
+        frame,
+        predicates,
+        selectedColumns,
+        derivedColumns,
+        normalized,
+        aggregateJoin,
+        {columns, having, page, expressions: resultExpressions}
+      ),
       'global-aggregation',
       columns,
       query.selectedColumns
@@ -1416,8 +1410,6 @@ function buildGPUSQLPlan(
         ? sort
         : sort.page(statement.offset ?? 0, statement.limit);
     const projection = columns.length > selected.length ? selected : undefined;
-    if (!projection && secondary.length === 0)
-      return describe(page, 'global-sort', selected, columns, plans.length);
 
     const {predicates, derivedColumns} = workingQuery;
     const additionalKeys: GPUGlobalSortKey[] = secondary.map(key => ({
@@ -1425,20 +1417,16 @@ function buildGPUSQLPlan(
       options: key.plan.options
     }));
     return describe(
-      {
-        compile: graph =>
-          compileGPUDataFrameGlobalSort(
-            frame,
-            predicates,
-            columns,
-            derivedColumns,
-            column,
-            page.options,
-            graph,
-            projection,
-            additionalKeys
-          )
-      },
+      planGPUDataFrameGlobalSort(
+        frame,
+        predicates,
+        columns,
+        derivedColumns,
+        column,
+        page.options,
+        projection,
+        additionalKeys
+      ),
       'global-sort',
       selected,
       columns,
@@ -1447,18 +1435,14 @@ function buildGPUSQLPlan(
   }
   if (statement.limit !== undefined || statement.offset !== undefined) {
     return describe(
-      {
-        compile: graph =>
-          compileGPUDataFrameSourcePage(
-            frame,
-            query.predicates,
-            selected,
-            query.derivedColumns,
-            statement.offset ?? 0,
-            statement.limit ?? 0xffffffff,
-            graph
-          )
-      },
+      planGPUDataFrameSourcePage(
+        frame,
+        query.predicates,
+        selected,
+        query.derivedColumns,
+        statement.offset ?? 0,
+        statement.limit ?? 0xffffffff
+      ),
       'source-page',
       selected
     );
