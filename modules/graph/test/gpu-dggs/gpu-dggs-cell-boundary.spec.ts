@@ -10,11 +10,17 @@ import {
 } from '@luma.gl/graph/gpu-h3';
 import {Buffer} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUDGGSCellBoundary, getDGGSCellBoundaryCapacity} from '@luma.gl/graph/gpu-dggs';
-import {GPUCommandGraph, type GraphDataView} from '@luma.gl/graph/gpu-core';
+import {
+  GPUDGGSCellBoundary,
+  getDGGSCellBoundaryCapacity,
+  gpuDGGSCellBoundary
+} from '@luma.gl/graph/gpu-dggs';
+import {GPUCommandGraph, GPUGraph, type GraphDataView} from '@luma.gl/graph/gpu-core';
+import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
+import {compileProjectionProgram, gpuProjectCoordinates} from '@luma.gl/graph/gpu-project';
 import {cellToBoundary as getA5Boundary} from 'a5-js';
 import {cellToBoundary as getH3Boundary, getPentagons, getRes0Cells, gridDisk} from 'h3-js';
-import {expect, it} from 'vitest';
+import {expect, it, vi} from 'vitest';
 
 /** Cover all pentagons and their immediate face-crossing neighbors at every resolution, plus every base cell. */
 const H3_KEYS = [
@@ -60,6 +66,117 @@ const QUADRILATERALS = {
     ]
   }
 };
+
+it.for([
+  'h3',
+  'a5'
+] as const)('projects %s boundary slots in one caller-owned submission', async (family, {skip}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const keys = family === 'h3' ? [0x89283080c83ffffn, H3_KEYS[4]] : A5_KEYS.slice(0, 2);
+  const cells = new GPUVector({
+    type: 'data',
+    format: 'uint32x2',
+    ownsData: true,
+    data: [[keys[0]], [0n, keys[1]]].map(
+      chunk =>
+        new GPUData({
+          format: 'uint32x2',
+          length: chunk.length,
+          ownsBuffer: true,
+          buffer: device.createBuffer({
+            data: Uint32Array.from(
+              chunk.flatMap(key => [Number(key & 0xffffffffn), Number(key >> 32n)])
+            ),
+            usage: Buffer.STORAGE
+          })
+        })
+    )
+  });
+  const capacity = getDGGSCellBoundaryCapacity(family);
+  const graph = new GPUGraph();
+  graph.addInput('cells', {
+    type: 'vector',
+    format: 'uint32x2',
+    ...(family === 'a5' ? {length: 3, chunkLengths: [1, 2]} : {})
+  });
+  graph
+    .add(gpuDGGSCellBoundary, {family, cells: 'cells', vertices: 'vertices', counts: 'counts'})
+    .add(gpuProjectCoordinates, {
+      input: 'vertices',
+      output: 'projected',
+      program: compileProjectionProgram({
+        precision: 'local-f32',
+        operations: [{type: 'affine', scale: [2, 3], offset: [1, -1]}]
+      })
+    });
+  const compiled = graph.compile(device, {
+    outputs: {
+      projected: {type: 'vector', format: 'float32x2'},
+      counts: {type: 'vector', format: 'uint32'}
+    }
+  });
+  const encoder = device.createCommandEncoder();
+  const projectedBytes = 3 * capacity * 8;
+  const staging = device.createBuffer({
+    byteLength: projectedBytes + 3 * 4,
+    usage: Buffer.COPY_DST | Buffer.MAP_READ
+  });
+  const submit = vi.spyOn(device, 'submit');
+  try {
+    const execution = compiled.prepare({inputs: {cells}});
+    const {projected, counts} = execution.outputs;
+    try {
+      expect(projected.data.map(chunk => chunk.length)).toEqual([capacity, 2 * capacity]);
+      expect(counts.data.map(chunk => chunk.length)).toEqual([1, 2]);
+      execution.encode(encoder);
+      let destinationOffset = 0;
+      for (const vector of [projected, counts]) {
+        for (const chunk of vector.data) {
+          const size = chunk.length * (vector.format === 'float32x2' ? 8 : 4);
+          encoder.copyBufferToBuffer({
+            sourceBuffer: chunk.buffer instanceof Buffer ? chunk.buffer : chunk.buffer.buffer,
+            sourceOffset: chunk.byteOffset,
+            destinationBuffer: staging,
+            destinationOffset,
+            size
+          });
+          destinationOffset += size;
+        }
+      }
+      expect(submit).not.toHaveBeenCalled();
+      device.submit(encoder.finish());
+      const bytes = await staging.readAsync();
+      const coordinates = new Float32Array(bytes.buffer, bytes.byteOffset, 3 * capacity * 2);
+      const vertexCounts = new Uint32Array(bytes.buffer, bytes.byteOffset + projectedBytes, 3);
+      expect(vertexCounts[1]).toBe(0);
+      for (const [index, key] of keys.entries()) {
+        const ring =
+          family === 'h3'
+            ? getH3Boundary(key.toString(16), true)
+            : getA5Boundary(key, {segments: 1, closedRing: true});
+        const row = index * 2;
+        expect(vertexCounts[row]).toBe(ring.length);
+        for (const [vertex, [longitude, latitude]] of ring.entries()) {
+          const offset = 2 * (row * capacity + vertex);
+          const longitudeDelta = Math.abs(coordinates[offset] - (longitude * 2 + 1));
+          expect(Math.min(longitudeDelta, Math.abs(longitudeDelta - 720))).toBeLessThan(0.06);
+          expect(Math.abs(coordinates[offset + 1] - (latitude * 3 - 1))).toBeLessThan(0.09);
+        }
+      }
+    } finally {
+      execution.destroy();
+      projected.destroy();
+      counts.destroy();
+    }
+  } finally {
+    submit.mockRestore();
+    staging.destroy();
+    encoder.destroy();
+    compiled.destroy();
+    cells.destroy();
+  }
+});
 
 it('decodes all five resident boundary families with sliced buffers and per-cell counts', async context => {
   const device = await getWebGPUTestDevice();

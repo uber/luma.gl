@@ -41,7 +41,7 @@ import {
 } from './gpu-expression-operation';
 
 import {
-  getDerivedGraphVectorLength,
+  getOperationVectorChunkLengths,
   getGPUOperationValueName,
   validateGPUOperationContract,
   type GPUGraphOperationContract
@@ -510,14 +510,13 @@ export class GPUExpressionProgram {
               shape && 'like' in shape ? getShape(getGPUOperationValueName(shape.like)) : undefined;
             if (shape && 'like' in shape && !template)
               throw new Error(`Missing shape input ${getGPUOperationValueName(shape.like)}`);
-            const chunks = template
-              ? shape && 'like' in shape && shape.getLength
-                ? [getDerivedGraphVectorLength(shape.getLength, template.length)]
-                : template.chunkLengths
-              : shape && 'length' in shape
-                ? (shape.chunkLengths ?? declaration.chunkLengths ?? [shape.length])
-                : (declaration.chunkLengths ??
-                  (declaration.length === undefined ? undefined : [declaration.length]));
+            const chunks =
+              template && shape && 'like' in shape
+                ? getOperationVectorChunkLengths(shape, template)
+                : shape && 'length' in shape
+                  ? (shape.chunkLengths ?? declaration.chunkLengths ?? [shape.length])
+                  : (declaration.chunkLengths ??
+                    (declaration.length === undefined ? undefined : [declaration.length]));
             if (use.access === 'read-write' && !(existing instanceof GPUVector))
               throw new Error(`Missing read-write binding ${declaration.id}`);
             if (use.access === 'read-write' && target !== existing)

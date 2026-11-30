@@ -17,15 +17,22 @@ export type GPUGraphOperationValueReference =
 
 /** Output topology is fixed, inherited, or sized from the row count of an input vector. */
 export type GPUGraphOperationVectorShape =
-  | {
-      like: string | GPUGraphVector;
-      /** Derives a packed, single-chunk output length from the source row count. */
-      getLength?: (sourceLength: number) => number;
-    }
+  | ({like: string | GPUGraphVector} & (
+      | {
+          /** Derives a packed, single-chunk output length from the source row count. */
+          getLength?: (sourceLength: number) => number;
+          getChunkLength?: never;
+        }
+      | {
+          getLength?: never;
+          /** Derives one output chunk per source chunk. */
+          getChunkLength: (sourceChunkLength: number) => number;
+        }
+    ))
   | {length: number; chunkLengths?: readonly number[]};
 
 /** Resolve a derived size once the source length is known. @internal */
-export function getDerivedGraphVectorLength(
+function getDerivedGraphVectorLength(
   getLength: (sourceLength: number) => number,
   sourceLength: number
 ): number {
@@ -33,6 +40,20 @@ export function getDerivedGraphVectorLength(
   if (!Number.isSafeInteger(length) || length < 0)
     throw new Error('Invalid derived operation output length');
   return length;
+}
+
+/** Resolve inherited and derived vector chunk lengths for declarations and execution. @internal */
+export function getOperationVectorChunkLengths(
+  shape: Extract<GPUGraphOperationVectorShape, {like: unknown}>,
+  source: {length?: number; chunkLengths?: readonly number[]}
+): readonly number[] | undefined {
+  if (shape.getLength && source.length !== undefined) {
+    return [getDerivedGraphVectorLength(shape.getLength, source.length)];
+  }
+  const getChunkLength = shape.getChunkLength;
+  return getChunkLength
+    ? source.chunkLengths?.map(length => getDerivedGraphVectorLength(getChunkLength, length))
+    : source.chunkLengths;
 }
 
 export type GPUGraphOperationValueUse = {
@@ -92,6 +113,7 @@ export function validateGPUOperationContract(
     if (declaration instanceof GPUGraphTexture && use.shape && 'like' in use.shape) {
       if (
         use.shape.getLength ||
+        use.shape.getChunkLength ||
         !(resolveGPUOperationValue(program, use.shape.like) instanceof GPUGraphTexture)
       )
         throw new Error('Texture shape requires a texture source');

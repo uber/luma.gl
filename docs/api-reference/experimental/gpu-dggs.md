@@ -145,6 +145,42 @@ The Arrow adapter uses eleven positions per H3 row and pads shorter rings with t
 first vertex. Icosahedron face crossings are part of the H3 ring. Antimeridian
 splitting for a specific map viewport remains a consumer operation.
 
+### Project boundaries in a GPUGraph
+
+Use the same operation for H3 and A5. The graph creates one vertex chunk and one count chunk per
+cell chunk. A downstream projection consumes the named vertex vector directly.
+
+```ts
+import {GPUGraph} from '@luma.gl/graph';
+import {gpuDGGSCellBoundary} from '@luma.gl/graph/gpu-dggs';
+import {gpuProjectCoordinates} from '@luma.gl/graph/gpu-project';
+
+const graph = new GPUGraph();
+graph.addInput('cells', {type: 'vector', format: 'uint32x2'});
+graph
+  .add(gpuDGGSCellBoundary, {
+    family: 'h3', // Use 'a5' for A5 cell IDs.
+    cells: 'cells',
+    vertices: 'longitudeLatitude',
+    counts: 'counts'
+  })
+  .add(gpuProjectCoordinates, {
+    program: projection, // A compiled projection accepting float32x2 longitude/latitude.
+    input: 'longitudeLatitude',
+    output: 'projected'
+  });
+
+const compiled = graph.compile(device, {
+  outputs: {projected: {type: 'vector', format: 'float32x2'}, counts: {type: 'vector', format: 'uint32'}}
+});
+const {projected, counts} = await compiled.run({inputs: {cells}});
+```
+
+Within each projected chunk, cell row `i` begins at
+`i * getDGGSCellBoundaryCapacity(family)`. The matching count gives the length of its closed
+ring. Skip rows with count zero and ignore vertices past each ring's count. Fixed slots let the
+graph allocate storage from the bound chunk lengths before the GPU writes the actual counts.
+
 ## Compact H3 boundaries
 
 Use `GPUH3CellBoundaryOffsets` and `GPUH3CompactCellBoundary` for packed H3 rings

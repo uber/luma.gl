@@ -11,10 +11,15 @@ export type {
   GPUDGGSCellProjectionProps
 } from './gpu-dggs-cell-projection';
 
-export {GPUDGGSCellBoundary, getDGGSCellBoundaryCapacity} from './gpu-dggs-cell-boundary';
+export {
+  GPUDGGSCellBoundary,
+  getDGGSCellBoundaryCapacity,
+  gpuDGGSCellBoundary
+} from './gpu-dggs-cell-boundary';
 export type {
   DGGSCellBoundaryFamily,
   DGGSCellBoundaryFormat,
+  GPUDGGSCellBoundaryOperationProps,
   GPUDGGSCellBoundaryProps
 } from './gpu-dggs-cell-boundary';
 
