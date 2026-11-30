@@ -13,9 +13,8 @@ without pulling a large cell column back to JavaScript.
 | --- | --- | --- |
 | Packed `uint32x2` cell IDs | validation → topology decode → spherical projection | `float32x2` longitude/latitude or `float32x3` unit vectors |
 
-The same command-graph operation powers the family-specific [`gpu-h3`](./gpu-h3) and
-[`gpu-a5`](./gpu-a5) modules. Use those typed adapters when the grid is known in advance. Use
-`GPUDGGSCellProjection` when a planner or application selects the grid at runtime.
+The same operation projects centers for [H3](./gpu-h3) and [A5](./gpu-a5). Set the
+`family` from your source data or application configuration.
 
 ## Live benchmark
 
@@ -29,32 +28,49 @@ Benchmark input is already resident when timing begins. Upload, shader compilati
 readback are deliberately excluded. That makes the result representative of a projection pass
 inside a larger GPU pipeline, not a claim about end-to-end file ingestion.
 
-## One contract, three entry points
+## Project cell centers
 
-| Entry point | Primary class | Best fit |
-| --- | --- | --- |
-| `@luma.gl/graph/gpu-dggs` | `GPUDGGSCellProjection` | Runtime-selected H3/A5 workflows and reusable planners |
-| `@luma.gl/graph/gpu-h3` | `GPUH3CellProjection` | H3-specific pipelines and the clearest static types |
-| `@luma.gl/graph/gpu-a5` | `GPUA5CellProjection` | A5-specific pipelines and the clearest static types |
-
-All three classes implement `GPUCommandGraphContributor`. They add one bounded compute pass; they
-do not submit commands, allocate hidden result buffers, or read output back.
+Use `gpuDGGSCellProjection` for both H3 and A5. Choose the grid with `family` and
+choose longitude/latitude degrees or unit vectors with `projection`.
 
 ```ts
-import {GPUDGGSCellProjection} from '@luma.gl/graph/gpu-dggs';
+import {gpuDGGSCellProjection} from '@luma.gl/graph/gpu-dggs';
 
-new GPUDGGSCellProjection({
-  family: selectedGrid, // 'h3' | 'a5'
-  cells,
-  output: centers,
-  validity,
-  projection: 'unit-vector'
-}).addToGraph(graph);
+graph.addInput('cells', {type: 'vector', format: 'uint32x2'});
+graph.add(gpuDGGSCellProjection, {
+  family: 'h3',
+  cells: 'cells',
+  output: 'centers',
+  validity: 'validCenters'
+});
 ```
+
+The named outputs inherit the row count and chunk boundaries of `cells`. Pass
+`centers` and `validCenters` to `gpuProjectCoordinates` to transform geographic centers
+while keeping invalid rows masked.
+
+In a caller-owned command graph, pass a concrete view. Supply destination views or let the
+graph allocate them.
+
+```ts
+import type {GPUDGGSCellProjectionResult} from '@luma.gl/graph/gpu-dggs';
+
+commandGraph.add(gpuDGGSCellProjection, {
+  id: 'centers',
+  family: 'a5',
+  cells,
+  validity: true,
+  projection: 'unit-vector'
+});
+const centers = commandGraph.getContribution<GPUDGGSCellProjectionResult<'float32x3'>>('centers');
+```
+
+`centers.output` can feed a vertex input or compute pass. The command graph owns
+allocated output buffers. It borrows any destination passed as `output` or `validity`.
 
 ## GPU data contract
 
-`cells` is a packed `GraphDataView<'uint32x2'>`. The default `wordOrder: 'little-endian'` expects
+`cells` supplies packed `uint32x2` rows. The default `wordOrder: 'little-endian'` expects
 the low 32-bit word first and matches a native `BigUint64Array` on the browser platforms WebGPU
 targets. Set `wordOrder: 'high-low'` for canonical high-word-first storage.
 
@@ -88,7 +104,7 @@ to compose with existing graph operations.
 | Cull invalid data | projection with validity → `GPUCompaction` |
 | Aggregate spatial metrics | unit vectors → expression/filter → reduction |
 | Publish coordinates to the CPU | projection → explicit readback ring |
-| Switch grids at runtime | planner chooses `family` → `GPUDGGSCellProjection` |
+| Switch grids at runtime | pass `family` to `gpuDGGSCellProjection` |
 
 The fixed H3 icosahedron basis is currently a 960-byte module-scope WGSL constant. A storage-buffer
 table would add a binding and upload without reducing the working set. The shared family-neutral

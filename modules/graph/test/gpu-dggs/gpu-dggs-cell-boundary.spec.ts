@@ -13,13 +13,20 @@ import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {
   GPUDGGSCellBoundary,
   getDGGSCellBoundaryCapacity,
-  gpuDGGSCellBoundary
+  gpuDGGSCellBoundary,
+  gpuDGGSCellProjection
 } from '@luma.gl/graph/gpu-dggs';
 import {GPUCommandGraph, GPUGraph, type GraphDataView} from '@luma.gl/graph/gpu-core';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {compileProjectionProgram, gpuProjectCoordinates} from '@luma.gl/graph/gpu-project';
-import {cellToBoundary as getA5Boundary} from 'a5-js';
-import {cellToBoundary as getH3Boundary, getPentagons, getRes0Cells, gridDisk} from 'h3-js';
+import {cellToBoundary as getA5Boundary, cellToLonLat as getA5Center} from 'a5-js';
+import {
+  cellToBoundary as getH3Boundary,
+  cellToLatLng as getH3Center,
+  getPentagons,
+  getRes0Cells,
+  gridDisk
+} from 'h3-js';
 import {expect, it, vi} from 'vitest';
 
 /** Cover all pentagons and their immediate face-crossing neighbors at every resolution, plus every base cell. */
@@ -70,12 +77,15 @@ const QUADRILATERALS = {
 it.for([
   'h3',
   'a5'
-] as const)('projects %s boundary slots in one caller-owned submission', async (family, {skip}) => {
+] as const)('projects %s boundary slots and cell centers in one caller-owned submission', async (family, {
+  skip
+}) => {
   const device = await getWebGPUTestDevice();
   if (!device) return skip();
   const keys = family === 'h3' ? [0x89283080c83ffffn, H3_KEYS[4]] : A5_KEYS.slice(0, 2);
   const cells = new GPUVector({
     type: 'data',
+    name: 'cells',
     format: 'uint32x2',
     ownsData: true,
     data: [[keys[0]], [0n, keys[1]]].map(
@@ -100,38 +110,55 @@ it.for([
     format: 'uint32x2',
     ...(family === 'a5' ? {length: 3, chunkLengths: [1, 2]} : {})
   });
+  const program = compileProjectionProgram({
+    precision: 'local-f32',
+    operations: [{type: 'affine', scale: [2, 3], offset: [1, -1]}]
+  });
   graph
     .add(gpuDGGSCellBoundary, {family, cells: 'cells', vertices: 'vertices', counts: 'counts'})
+    .add(gpuProjectCoordinates, {input: 'vertices', output: 'projected', program})
+    .add(gpuDGGSCellProjection, {
+      family,
+      cells: 'cells',
+      output: 'centers',
+      validity: 'validCenters'
+    })
     .add(gpuProjectCoordinates, {
-      input: 'vertices',
-      output: 'projected',
-      program: compileProjectionProgram({
-        precision: 'local-f32',
-        operations: [{type: 'affine', scale: [2, 3], offset: [1, -1]}]
-      })
+      input: 'centers',
+      inputValidity: 'validCenters',
+      output: 'projectedCenters',
+      validity: 'projectedCenterValidity',
+      program
     });
   const compiled = graph.compile(device, {
     outputs: {
       projected: {type: 'vector', format: 'float32x2'},
-      counts: {type: 'vector', format: 'uint32'}
+      counts: {type: 'vector', format: 'uint32'},
+      projectedCenters: {type: 'vector', format: 'float32x2'},
+      projectedCenterValidity: {type: 'vector', format: 'uint32'}
     }
   });
   const encoder = device.createCommandEncoder();
   const projectedBytes = 3 * capacity * 8;
   const staging = device.createBuffer({
-    byteLength: projectedBytes + 3 * 4,
+    byteLength: projectedBytes + 3 * (4 + 8 + 4),
     usage: Buffer.COPY_DST | Buffer.MAP_READ
   });
   const submit = vi.spyOn(device, 'submit');
   try {
     const execution = compiled.prepare({inputs: {cells}});
-    const {projected, counts} = execution.outputs;
+    const {projected, counts, projectedCenters, projectedCenterValidity} = execution.outputs;
     try {
-      expect(projected.data.map(chunk => chunk.length)).toEqual([capacity, 2 * capacity]);
-      expect(counts.data.map(chunk => chunk.length)).toEqual([1, 2]);
+      expect(projected.data.map((chunk: GPUData) => chunk.length)).toEqual([
+        capacity,
+        2 * capacity
+      ]);
+      expect(counts.data.map((chunk: GPUData) => chunk.length)).toEqual([1, 2]);
+      expect(projectedCenters.data.map((chunk: GPUData) => chunk.length)).toEqual([1, 2]);
+      expect(projectedCenterValidity.data.map((chunk: GPUData) => chunk.length)).toEqual([1, 2]);
       execution.encode(encoder);
       let destinationOffset = 0;
-      for (const vector of [projected, counts]) {
+      for (const vector of [projected, counts, projectedCenters, projectedCenterValidity]) {
         for (const chunk of vector.data) {
           const size = chunk.length * (vector.format === 'float32x2' ? 8 : 4);
           encoder.copyBufferToBuffer({
@@ -149,6 +176,14 @@ it.for([
       const bytes = await staging.readAsync();
       const coordinates = new Float32Array(bytes.buffer, bytes.byteOffset, 3 * capacity * 2);
       const vertexCounts = new Uint32Array(bytes.buffer, bytes.byteOffset + projectedBytes, 3);
+      const centerCoordinates = new Float32Array(
+        bytes.buffer,
+        bytes.byteOffset + projectedBytes + 12,
+        6
+      );
+      const centerFlags = new Uint32Array(bytes.buffer, bytes.byteOffset + projectedBytes + 36, 3);
+      expect(Array.from(centerFlags)).toEqual([1, 0, 1]);
+      expect(Array.from(centerCoordinates.slice(2, 4))).toEqual([0, 0]);
       expect(vertexCounts[1]).toBe(0);
       for (const [index, key] of keys.entries()) {
         const ring =
@@ -157,6 +192,17 @@ it.for([
             : getA5Boundary(key, {segments: 1, closedRing: true});
         const row = index * 2;
         expect(vertexCounts[row]).toBe(ring.length);
+        const [centerLongitude, centerLatitude] =
+          family === 'h3' ? [...getH3Center(key.toString(16))].reverse() : getA5Center(key);
+        const centerLongitudeDelta = Math.abs(
+          centerCoordinates[row * 2] - (centerLongitude * 2 + 1)
+        );
+        expect(Math.min(centerLongitudeDelta, Math.abs(centerLongitudeDelta - 720))).toBeLessThan(
+          0.06
+        );
+        expect(Math.abs(centerCoordinates[row * 2 + 1] - (centerLatitude * 3 - 1))).toBeLessThan(
+          0.09
+        );
         for (const [vertex, [longitude, latitude]] of ring.entries()) {
           const offset = 2 * (row * capacity + vertex);
           const longitudeDelta = Math.abs(coordinates[offset] - (longitude * 2 + 1));
@@ -168,6 +214,8 @@ it.for([
       execution.destroy();
       projected.destroy();
       counts.destroy();
+      projectedCenters.destroy();
+      projectedCenterValidity.destroy();
     }
   } finally {
     submit.mockRestore();

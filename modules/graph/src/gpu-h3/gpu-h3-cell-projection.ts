@@ -18,6 +18,7 @@ export type GPUH3CellProjectionProps = Omit<GPUDGGSCellProjectionProps, 'family'
  * separate validity view.
  */
 export class GPUH3CellProjection extends GPUDGGSCellProjection {
+  /** @deprecated Use `graph.add(gpuDGGSCellProjection, {family: 'h3', ...props})`. */
   constructor(props: GPUH3CellProjectionProps) {
     super({...props, id: props.id ?? 'gpu-h3-cell-projection', family: 'h3'});
   }
