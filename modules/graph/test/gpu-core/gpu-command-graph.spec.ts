@@ -1911,3 +1911,65 @@ async function runCompaction(
   countBuffer.destroy();
   return result;
 }
+
+it('executes declarative direct and indirect dispatches on a caller-owned encoder', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const graph = new GPUCommandGraph(device);
+  const values = device.createBuffer({
+    data: new Uint32Array([0, 0, 0]),
+    usage: Buffer.STORAGE | Buffer.COPY_SRC
+  });
+  const counts = device.createBuffer({data: new Uint32Array([0, 2, 1, 1]), usage: Buffer.INDIRECT});
+  const encoder = device.createCommandEncoder();
+  try {
+    const output = graph.importBuffer(
+      {id: 'values', byteLength: values.byteLength, usage: values.usage},
+      values
+    );
+    const indirect = graph.importBuffer(
+      {id: 'workgroups', byteLength: counts.byteLength, usage: counts.usage},
+      counts
+    );
+    const source = `
+@group(0) @binding(0) var<storage, read_write> values: array<u32>;
+@compute @workgroup_size(1) fn main(@builtin(global_invocation_id) id: vec3u) {
+  values[id.x] += 1u;
+}`;
+    const bindings = [{name: 'values', buffer: output, usage: 'storage-read-write'}] as const;
+    graph.add({
+      type: 'compute',
+      id: 'direct',
+      command: {op: 'dispatch', source, bindings, workgroups: [3, 1, 1]}
+    });
+    graph.add({
+      type: 'compute',
+      id: 'indirect',
+      command: {op: 'dispatchIndirect', source, bindings, buffer: indirect, byteOffset: 4}
+    });
+    const compiled = await graph.compileAsync();
+    try {
+      expect(compiled.preflight.nodes[0]).toMatchObject({
+        commandCount: 1,
+        maximumWorkgroupCount: 3
+      });
+      expect(compiled.preflight.nodes[1].resources).toMatchObject([
+        {id: 'values', usage: 'storage-read-write'},
+        {id: 'workgroups', usage: 'indirect'}
+      ]);
+      compiled.encode(encoder, {parameters: undefined});
+      device.submit(encoder.finish());
+      const bytes = await values.readAsync();
+      expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset, 3))).toEqual([2, 2, 1]);
+    } finally {
+      compiled.destroy();
+    }
+  } finally {
+    encoder.destroy();
+    values.destroy();
+    counts.destroy();
+    graph.destroy();
+  }
+});

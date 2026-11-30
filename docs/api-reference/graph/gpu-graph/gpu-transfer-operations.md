@@ -87,3 +87,22 @@ Reusable SimpleGraph executes the same descriptions on WebGL or WebGPU. Its exis
 `GPUSimpleGraphUploadOperation`, `GPUSimpleGraphCopyOperation`, and evaluator recipe APIs
 retain their existing lazy evaluation, caching, and ownership behavior. These new shared
 operations belong to the reusable `compile(device)` interface.
+
+## Copying concrete row views
+
+When composing a `GPUCommandGraph`, supply the source and destination `GraphDataView`
+for a single chunk. The graph derives the copy accesses and workload from the views.
+
+```ts
+commandGraph.add({
+  type: 'copy',
+  id: 'copy-selected-rows',
+  command: {op: 'copyRows', source, destination}
+});
+```
+
+Both views must have the same format, row width, and row count. Nonempty copies require
+distinct buffers with copy-source and copy-destination usage. Each encoded byte offset and
+copy size must be a multiple of four. Packed views use one copy. Strided views copy each row
+and preserve destination padding. An empty view encodes zero copies. The semantic
+`gpuCopy` operation uses this command for each nonempty vector chunk.

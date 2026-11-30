@@ -340,3 +340,9 @@ export type {GPUReadbackRingProps} from '../gpu-core/gpu-readback-ring';
 export type {DrawCommandBufferProps} from '../gpu-core/draw-command-buffer';
 
 export type {DispatchCommandBufferProps} from '../gpu-core/dispatch-command-buffer';
+
+export type {
+  GPUCopyRowsNode,
+  GPUCopyTextureNode,
+  GPUDispatchNode
+} from '../gpu-core/gpu-declarative-command';

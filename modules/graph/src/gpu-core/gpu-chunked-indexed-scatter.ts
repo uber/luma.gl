@@ -2,14 +2,13 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
-import {type Binding, Buffer, type Device} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
+import {lowerDispatchCommand} from './gpu-declarative-command';
+import type {GPUCommandNode} from './gpu-command-node';
+import {Buffer} from '@luma.gl/core';
 import {GPUCommandGraph, type GraphBufferHandle, type GraphDataView} from './gpu-command-graph';
 import {
   createTransientView,
   doGraphDataViewsOverlap,
-  getViewBinding,
   getViewElementOffset,
   validatePackedUint32View
 } from './graph-data-view-utils';
@@ -263,16 +262,19 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
   }
 }`;
   nodes.push(
-    ...addDirectPass(graph, {
+    lowerDispatchCommand<Parameters>({
+      type: 'compute',
       id: `${scatter.id}-initialize`,
-      source,
-      views: {sourceCount: scatter.sourceCount, chunkState, sourceDispatchCommand},
-      resources: [
-        {buffer: scatter.sourceCount, usage: 'storage-read'},
-        {buffer: chunkState, usage: 'storage-write'},
-        {buffer: sourceDispatchCommand, usage: 'storage-write'}
-      ],
-      dispatchCount: Math.ceil(chunkState.length / CHUNKED_SCATTER_WORKGROUP_SIZE)
+      command: {
+        op: 'dispatch',
+        source,
+        bindings: [
+          {name: 'sourceCount', buffer: scatter.sourceCount, usage: 'storage-read'},
+          {name: 'chunkState', buffer: chunkState, usage: 'storage-write'},
+          {name: 'sourceDispatchCommand', buffer: sourceDispatchCommand, usage: 'storage-write'}
+        ],
+        workgroups: [Math.ceil(chunkState.length / CHUNKED_SCATTER_WORKGROUP_SIZE), 1, 1]
+      }
     })
   );
 
@@ -368,22 +370,20 @@ ${getSubgroupCoalescedAtomicAddWGSL(
   }
 }`;
   nodes.push(
-    ...addIndirectPass(graph, {
+    lowerDispatchCommand<Parameters>({
+      type: 'compute',
       id: `${scatter.id}-count`,
-      source,
-      views: {
-        sourceIds: scatter.sourceIds,
-        sourceCount: scatter.sourceCount,
-        routes: scatter.routes,
-        chunkState
-      },
-      resources: [
-        {buffer: scatter.sourceIds, usage: 'storage-read'},
-        {buffer: scatter.sourceCount, usage: 'storage-read'},
-        {buffer: scatter.routes, usage: 'storage-read'},
-        {buffer: chunkState, usage: 'storage-read-write'}
-      ],
-      dispatchBuffer: sourceDispatchCommand
+      command: {
+        op: 'dispatchIndirect',
+        source,
+        bindings: [
+          {name: 'sourceIds', buffer: scatter.sourceIds, usage: 'storage-read'},
+          {name: 'sourceCount', buffer: scatter.sourceCount, usage: 'storage-read'},
+          {name: 'routes', buffer: scatter.routes, usage: 'storage-read'},
+          {name: 'chunkState', buffer: chunkState, usage: 'storage-read-write'}
+        ],
+        buffer: sourceDispatchCommand
+      }
     })
   );
 
@@ -423,15 +423,18 @@ fn main() {
   }
 }`;
   nodes.push(
-    ...addDirectPass(graph, {
+    lowerDispatchCommand<Parameters>({
+      type: 'compute',
       id: `${scatter.id}-publish`,
-      source,
-      views: {chunkState, dispatchCommands},
-      resources: [
-        {buffer: chunkState, usage: 'storage-read-write'},
-        {buffer: dispatchCommands, usage: 'storage-write'}
-      ],
-      dispatchCount: 1
+      command: {
+        op: 'dispatch',
+        source,
+        bindings: [
+          {name: 'chunkState', buffer: chunkState, usage: 'storage-read-write'},
+          {name: 'dispatchCommands', buffer: dispatchCommands, usage: 'storage-write'}
+        ],
+        workgroups: [1, 1, 1]
+      }
     })
   );
 
@@ -558,128 +561,23 @@ ${
   }
 }`;
   nodes.push(
-    ...addIndirectPass(graph, {
+    lowerDispatchCommand<Parameters>({
+      type: 'compute',
       id: `${scatter.id}-scatter`,
-      source,
-      views: {
-        sourceIds: scatter.sourceIds,
-        sourceCount: scatter.sourceCount,
-        routes: scatter.routes,
-        chunkState,
-        outputJobs: scatter.output
-      },
-      resources: [
-        {buffer: scatter.sourceIds, usage: 'storage-read'},
-        {buffer: scatter.sourceCount, usage: 'storage-read'},
-        {buffer: scatter.routes, usage: 'storage-read'},
-        {buffer: chunkState, usage: 'storage-read-write'},
-        {buffer: scatter.output, usage: 'storage-write'}
-      ],
-      dispatchBuffer: sourceDispatchCommand
-    })
-  );
-
-  return nodes;
-}
-
-type ChunkedScatterPassResource = {
-  buffer: GraphDataView;
-  usage: 'storage-read' | 'storage-write' | 'storage-read-write';
-};
-
-function addDirectPass<Parameters>(
-  graph: GPUCommandGraph<Parameters>,
-  props: {
-    id: string;
-    source: string;
-    views: Record<string, GraphDataView>;
-    resources: ChunkedScatterPassResource[];
-    dispatchCount: number;
-  }
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
-  nodes.push(
-    createGPUComputeCommandNode<Parameters>({
-      id: props.id,
-      resources: props.resources,
-      compile: ({device}) => {
-        const kernel = makeKernel(device, props.id, props.source, props.views);
-        return {
-          encode: ({computePass, getBuffer}) => {
-            kernel.dispatch(computePass, {
-              bindings: resolveBindings(props.views, getBuffer),
-              x: props.dispatchCount
-            });
-          },
-          destroy: () => kernel.destroy()
-        };
+      command: {
+        op: 'dispatchIndirect',
+        source,
+        bindings: [
+          {name: 'sourceIds', buffer: scatter.sourceIds, usage: 'storage-read'},
+          {name: 'sourceCount', buffer: scatter.sourceCount, usage: 'storage-read'},
+          {name: 'routes', buffer: scatter.routes, usage: 'storage-read'},
+          {name: 'chunkState', buffer: chunkState, usage: 'storage-read-write'},
+          {name: 'outputJobs', buffer: scatter.output, usage: 'storage-write'}
+        ],
+        buffer: sourceDispatchCommand
       }
     })
   );
 
   return nodes;
-}
-
-function addIndirectPass<Parameters>(
-  graph: GPUCommandGraph<Parameters>,
-  props: {
-    id: string;
-    source: string;
-    views: Record<string, GraphDataView>;
-    resources: ChunkedScatterPassResource[];
-    dispatchBuffer: GraphBufferHandle;
-  }
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
-  nodes.push(
-    createGPUComputeCommandNode<Parameters>({
-      id: props.id,
-      resources: [...props.resources, {buffer: props.dispatchBuffer, usage: 'indirect' as const}],
-      compile: ({device}) => {
-        const kernel = makeKernel(device, props.id, props.source, props.views);
-        return {
-          encode: ({computePass, getBuffer}) => {
-            kernel.dispatchIndirect(computePass, {
-              bindings: resolveBindings(props.views, getBuffer),
-              indirectBuffer: getBuffer(props.dispatchBuffer)
-            });
-          },
-          destroy: () => kernel.destroy()
-        };
-      }
-    })
-  );
-
-  return nodes;
-}
-
-function makeKernel(
-  device: Device,
-  id: string,
-  source: string,
-  views: Record<string, GraphDataView>
-): Kernel {
-  return new Kernel(device, {
-    id,
-    source,
-    shaderLayout: {
-      bindings: Object.keys(views).map((name, location) => ({
-        name,
-        type: 'storage' as const,
-        group: 0,
-        location
-      }))
-    }
-  });
-}
-
-function resolveBindings(
-  views: Record<string, GraphDataView>,
-  getBuffer: (handle: GraphBufferHandle | GraphDataView) => Buffer
-): Record<string, Binding> {
-  const bindings: Record<string, Binding> = {};
-  for (const [name, view] of Object.entries(views)) {
-    bindings[name] = getViewBinding(view, getBuffer);
-  }
-  return bindings;
 }
