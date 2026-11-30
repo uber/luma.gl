@@ -6,7 +6,7 @@ import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {Buffer} from '@luma.gl/core';
 import {makeGPUAnalyticsTableFromArrowTable} from '@luma.gl/graph/arrow';
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
-import {GPUDataFrame} from '@luma.gl/graph/gpu-dataframe';
+import {GPUDataFrame, type GPUDataFrameJoinPairsContribution} from '@luma.gl/graph/gpu-dataframe';
 import type {GPUVector} from '@luma.gl/graph/gpu-data';
 import * as arrow from 'apache-arrow';
 import {expect, test} from 'vitest';
@@ -18,6 +18,99 @@ async function readWords(vector: GPUVector<'uint32'>, length = vector.length): P
   const bytes = await (buffer instanceof Buffer ? buffer : buffer.buffer).readAsync(0, length * 4);
   return Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset, length));
 }
+
+test('contributes two composite joins with repeated keys and GPU-visible capacity diagnostics', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const left = new GPUDataFrame({
+    ...makeGPUAnalyticsTableFromArrowTable(
+      device,
+      arrow.tableFromArrays({
+        unit: Uint32Array.of(2, 2),
+        slot: Uint32Array.of(0, 1)
+      })
+    ),
+    ownership: 'owned'
+  });
+  const right = new GPUDataFrame({
+    ...makeGPUAnalyticsTableFromArrowTable(
+      device,
+      arrow.tableFromArrays({
+        unit: Uint32Array.of(2, 2, 2),
+        slot: Uint32Array.of(0, 0, 1)
+      })
+    ),
+    ownership: 'owned'
+  });
+  const graph = new GPUCommandGraph(device);
+  const readback = device.createBuffer({byteLength: 24, usage: Buffer.COPY_DST | Buffer.MAP_READ});
+  try {
+    const keys = [
+      {left: 'unit', right: 'unit'},
+      {left: 'slot', right: 'slot'}
+    ] as const;
+    graph.add(left.joinPairs(right, {keys, capacity: 2}), {id: 'bounded'});
+    graph.add(left.joinPairs(right, {keys, capacity: 3, strategy: 'indexed'}), {id: 'complete'});
+    const bounded = graph.getContribution<GPUDataFrameJoinPairsContribution>('bounded');
+    const complete = graph.getContribution<GPUDataFrameJoinPairsContribution>('complete');
+    const countViews = [bounded, complete].map((result, index) =>
+      graph.importGPUData('consume-counts-' + index, result.counts.data[0])
+    );
+    const destination = graph.importBuffer(
+      {
+        id: 'readback',
+        byteLength: readback.byteLength,
+        usage: readback.usage
+      },
+      readback
+    );
+    graph.addCopyPass({
+      id: 'consume-pair-counts',
+      resources: [
+        ...countViews.map(buffer => ({buffer, usage: 'copy-source' as const})),
+        {buffer: destination, usage: 'copy-destination'}
+      ],
+      compile: () => ({
+        encode: ({commandEncoder, getBuffer}) => {
+          for (const [index, source] of countViews.entries()) {
+            commandEncoder.copyBufferToBuffer({
+              sourceBuffer: getBuffer(source),
+              sourceOffset: source.byteOffset,
+              destinationBuffer: getBuffer(destination),
+              destinationOffset: index * 12,
+              size: 12
+            });
+          }
+        }
+      })
+    });
+    left.destroy();
+    right.destroy();
+    const compiled = graph.compile();
+    try {
+      const encoder = device.createCommandEncoder();
+      compiled.encode(encoder, {parameters: {}});
+      device.submit(encoder.finish());
+      const bytes = await readback.readAsync();
+      expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset, 6))).toEqual([
+        3, 2, 1, 3, 3, 0
+      ]);
+      expect(await readWords(bounded.leftRowIndices)).toEqual([0, 0]);
+      expect(await readWords(complete.rightRowIndices)).toEqual([0, 1, 2]);
+      expect(complete.strategy).toBe('indexed');
+    } finally {
+      compiled.destroy();
+    }
+    expect(complete.leftRowIndices.data[0].buffer.destroyed).toBe(true);
+  } finally {
+    graph.destroy();
+    readback.destroy();
+    left.destroy();
+    right.destroy();
+  }
+});
 
 test.each([
   {

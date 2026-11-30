@@ -156,6 +156,27 @@ buffers alive until `destroy()` and publishes source IDs for downstream gathers.
 GPU SQL uses the unique-right join path. Right and full outer joins and raw string-key
 hashing remain outside the current native join surface.
 
+### Contribute repeated-key joins to an enclosing graph
+
+Call `joinPairs` with two arguments to get a `GPUDataFrameJoinPairsQuery` that you can add
+alongside other passes.
+
+```ts
+import type {GPUDataFrameJoinPairsContribution} from '@luma.gl/graph/gpu-dataframe';
+
+const pairs = orders.joinPairs(shipments, {
+  keys: [{left: 'orderId', right: 'orderId'}, {left: 'region', right: 'region'}],
+  capacity: 1_024
+});
+graph.add(pairs, {id: 'order-shipments'});
+const result = graph.getContribution<GPUDataFrameJoinPairsContribution>('order-shipments');
+const counts = graph.importGPUData('shipment-counts', result.counts.data[0]);
+// A downstream command can consume counts and the published row-ID prefix on this graph.
+```
+
+Use the count at index 1 to bound the published prefix. Index 2 reports truncation.
+The graph owns the pair buffers and retains the source keys through execution.
+
 ## Expand Arrow lists and maps on the GPU
 
 Use `compileGPUUnnestFromArrow` with an Arrow List, FixedSizeList, or Map
