@@ -198,6 +198,39 @@ Validation compares GPU results with CPU references for filtering, grouped aggre
 sorting, and unique-right joins. This benchmark's bounded result readback is explicit and optional;
 ordinary GPU Dataframe query execution never reads source rows or results back implicitly.
 
+## Contribute a query to an enclosing graph
+
+Use `query.addToGraph()` when another GPU operation needs the query's results in the same
+command graph. Give each contribution a unique ID. The result exposes the selected columns and
+their validity sidecars, the selection mask, compacted row IDs, and one selected count per batch.
+Column views retain source row order and batch boundaries. Use the selection mask to distinguish
+filtered rows from selected rows, and use the column validity mask to distinguish nulls.
+
+```ts
+const graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
+const query = frame.filter(column('fare').isValid()).select(['fare']);
+const result = query.addToGraph(graph, {id: 'valid-fares'});
+try {
+  const fare = result.getColumn('fare');
+  addFareConsumer(graph, fare.values, result.selectionMask, fare.validity);
+
+  const compiled = graph.compile();
+  try {
+    compiled.encode(commandEncoder, {parameters: {}});
+    device.submit(commandEncoder.finish());
+  } finally {
+    compiled.destroy();
+  }
+} finally {
+  result.destroy();
+}
+```
+
+Here `addFareConsumer` is application code that adds downstream work to the same graph.
+The contribution retains its source and result storage until `destroy()`. Retire the compiled
+graph before releasing the contribution. Use `query.compile(graph)` to own and execute the
+query as a standalone unit.
+
 ## Ownership, fallback, and intentional limits
 
 `ownership: 'borrowed'` is the default: destroying a dataframe or its projections does not destroy

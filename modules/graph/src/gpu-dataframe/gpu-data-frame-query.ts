@@ -37,8 +37,10 @@ import {
   type GPUDataFrameLookupOptions
 } from './gpu-join-query';
 import {
+  addGPUDataFrameQueryToGraph,
   compileGPUDataFrameQuery,
   type CompiledGPUDataFrameQuery,
+  type GPUDataFrameQueryContribution,
   type GPUDataFrameQueryParameters
 } from './gpu-query-compiler';
 import {
@@ -325,6 +327,24 @@ export class GPUDataFrameQuery<
     options: GPUDataFrameLookupOptions<LeftKey, RightKey>
   ): GPUDataFrameLookupQuery<Logical, SelectedColumns, Right, LeftKey, RightKey, Source> {
     return new GPUDataFrameLookupQuery(this, right, options);
+  }
+
+  /**
+   * Adds this query to a caller-owned command graph under a unique ID and leaves it open for
+   * downstream operations. Keep the returned contribution alive while the graph can execute.
+   */
+  addToGraph(
+    graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+    {id}: {id: string}
+  ): GPUDataFrameQueryContribution<Pick<Logical, SelectedColumns>> {
+    return addGPUDataFrameQueryToGraph<Source, Pick<Logical, SelectedColumns>>(
+      this.source,
+      this.predicates,
+      this.selectedColumns,
+      graph,
+      this.derivedColumns,
+      id
+    );
   }
 
   /** Materializes reusable GPU graph passes and compiler-owned selection/index/count outputs. */

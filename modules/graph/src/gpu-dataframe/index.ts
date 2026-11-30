@@ -74,7 +74,10 @@ export type {
   GPUScalarFunction
 } from './gpu-expression';
 export {CompiledGPUDataFrameQuery} from './gpu-query-compiler';
-export type {GPUDataFrameQueryParameters} from './gpu-query-compiler';
+export type {
+  GPUDataFrameQueryContribution,
+  GPUDataFrameQueryParameters
+} from './gpu-query-compiler';
 export {CompiledGPUDataFrameGroupedAggregation} from './gpu-group-aggregation-compiler';
 export {CompiledGPUDataFrameAggregation} from './gpu-global-aggregation-compiler';
 export {CompiledGPUDataFrameHistogram} from './gpu-histogram-compiler';

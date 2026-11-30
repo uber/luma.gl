@@ -212,3 +212,87 @@ async function readValidity(vector: GPUVector) {
   const bytes = await (vector.data[0].buffer as Buffer).readAsync(0, 16);
   return new Uint32Array(bytes.buffer, bytes.byteOffset, 4);
 }
+
+test('DataFrame contributes projected values, validity and selection to one enclosing graph', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+
+  const fields = [{name: 'value' as const, format: 'float32' as const}];
+  const source = new GPUData({
+    buffer: device.createBuffer({data: new Float32Array([-2, 3]), usage: Buffer.STORAGE}),
+    format: 'float32',
+    length: 2,
+    ownsBuffer: true
+  });
+  const table = new GPUTable({
+    schema: {fields, metadata: new Map()},
+    batches: [new GPURecordBatch({fields, gpuData: {value: source}, numRows: 2})]
+  });
+  const frame = new GPUDataFrame({table, ownership: 'owned'});
+  const query = frame
+    .filter(column('value').greaterThan(literal(0)))
+    .withColumn('projected', parameter('projectedValue', 7), {format: 'float32'})
+    .select(['projected']);
+  const graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
+  const result = query.addToGraph(graph, {id: 'filter-and-project'});
+  const second = query.addToGraph(graph, {id: 'second-query'});
+  frame.destroy();
+  const readback = device.createBuffer({byteLength: 32, usage: Buffer.COPY_DST | Buffer.MAP_READ});
+  try {
+    const projected = result.getColumn('projected');
+    const secondProjection = second.getColumn('projected');
+    expect(projected.values.data.map(chunk => chunk.length)).toEqual([2]);
+    expect(source.buffer.destroyed).toBe(false);
+    const views = [
+      result.selectionMask.data[0],
+      projected.values.data[0],
+      projected.validity!.data[0],
+      secondProjection.values.data[0]
+    ];
+    const destination = graph.importBuffer(
+      {id: 'readback', byteLength: readback.byteLength, usage: readback.usage},
+      readback
+    );
+    graph.addCopyPass({
+      id: 'consume-query-results',
+      resources: [
+        ...views.map(view => ({buffer: view, usage: 'copy-source' as const})),
+        {buffer: destination, usage: 'copy-destination'}
+      ],
+      compile: () => ({
+        encode: ({commandEncoder, getBuffer}) => {
+          for (const [index, view] of views.entries()) {
+            commandEncoder.copyBufferToBuffer({
+              sourceBuffer: getBuffer(view),
+              sourceOffset: view.byteOffset,
+              destinationBuffer: readback,
+              destinationOffset: index * 8,
+              size: 8
+            });
+          }
+        }
+      })
+    });
+    const compiled = graph.compile();
+    const encoder = device.createCommandEncoder();
+    try {
+      compiled.encode(encoder, {parameters: {projectedValue: 11}});
+      device.submit(encoder.finish());
+      const bytes = await readback.readAsync();
+      expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset, 2))).toEqual([0, 1]);
+      expect(Array.from(new Float32Array(bytes.buffer, bytes.byteOffset + 12, 1))).toEqual([11]);
+      expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset + 20, 1))).toEqual([1]);
+      expect(Array.from(new Float32Array(bytes.buffer, bytes.byteOffset + 28, 1))).toEqual([11]);
+    } finally {
+      encoder.destroy();
+      compiled.destroy();
+    }
+  } finally {
+    result.destroy();
+    second.destroy();
+    readback.destroy();
+  }
+  expect(source.buffer.destroyed).toBe(true);
+});
