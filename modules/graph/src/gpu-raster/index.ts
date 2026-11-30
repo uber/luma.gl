@@ -63,6 +63,8 @@ export type {
 export {
   GPURasterCategoricalOverview,
   GPURasterOverview,
+  gpuRasterOverview,
+  gpuRasterCategoricalOverview,
   makeRasterOverviewMetadata
 } from './gpu-raster-overview';
 export type {

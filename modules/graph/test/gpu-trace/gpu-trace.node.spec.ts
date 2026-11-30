@@ -38,6 +38,7 @@ const TRACE_RUNTIME_EXPORTS = [
   'gpuTraceAnomalyScoring',
   'gpuTraceComparison',
   'gpuTraceCriticalPath',
+  'gpuTraceLaneIndex',
   'GPU_TRACE_ANOMALY_INVALID_BASELINE',
   'GPU_TRACE_ANOMALY_INVALID_DURATION',
   'GPU_TRACE_ANOMALY_INVALID_GROUP',

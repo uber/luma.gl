@@ -7,7 +7,11 @@ import {graphDispose} from '../utils/graph-dispose';
 import {Buffer, type Device} from '@luma.gl/core';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import type {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
-import {GPUCommandGraph, type CompiledGPUCommandGraph} from '../gpu-core/gpu-command-graph';
+import {
+  GPUCommandGraph,
+  type CompiledGPUCommandGraph,
+  type GraphDataView
+} from '../gpu-core/gpu-command-graph';
 import {
   type GPUGraphAlgorithmsShortestPathPersistentState,
   SHORTEST_PATH_CONTROL_BYTE_LENGTH,
@@ -18,6 +22,11 @@ import {
   addGPUGraphAlgorithmsShortestPathRoundsToGraph,
   addGPUGraphAlgorithmsSingleSourceShortestPathToGraphWithDispatchLimit
 } from './gpu-graph-single-source-shortest-path-internals';
+import {
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor
+} from '../gpu-core/gpu-command-node';
 import type {GPUGraphAlgorithmsAdjacency, GPUGraphAlgorithmsTopology} from './gpu-graph-topology';
 
 /** Most relaxation rounds that one command graph encodes. */
@@ -78,6 +87,39 @@ export type GPUGraphAlgorithmsSingleSourceShortestPathRunResult = {
   /** Command buffers submitted, each followed by one status readback. */
   submissions: number;
 };
+
+/** Configures a fresh search with a fixed relaxation budget for each encoding. */
+export type GPUShortestPathProps = GPUGraphAlgorithmsSingleSourceShortestPathProps & {
+  id: string;
+  /** Number of rounds to record, from 1 to 1,024. */
+  roundCount: number;
+};
+
+/** Same-graph results. Distances are provisional while the convergence flag is zero. */
+export type GPUShortestPathResult = {
+  readonly distances: GraphDataView<'float32'>;
+  readonly predecessors: GraphDataView<'uint32'>;
+  readonly converged: GraphDataView<'uint32'>;
+  readonly invalidWeightCount: GraphDataView<'uint32'>;
+};
+
+/** Initializes a shortest-path search and records a bounded batch of GPU-gated rounds. */
+export const gpuShortestPath = {
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    {roundCount, ...props}: GPUShortestPathProps
+  ): GPUCommandGraphContribution<GPUShortestPathResult> {
+    validateRoundCount(roundCount);
+    const search = new GPUGraphAlgorithmsSingleSourceShortestPath(props);
+    const result = addGPUGraphAlgorithmsSingleSourceShortestPathToGraphWithDispatchLimit(
+      search,
+      graph,
+      graph.device.limits.maxComputeWorkgroupsPerDimension,
+      Math.min(roundCount, search.maxIterations)
+    );
+    return {result, destroy() {}};
+  }
+} as const satisfies GPUCommandGraphContributor<void, GPUShortestPathProps>;
 
 /**
  * Computes bounded, non-negative weighted shortest paths without reading GPU graph data.
@@ -213,13 +255,7 @@ export class GPUGraphAlgorithmsSingleSourceShortestPath {
       throw new Error(`${this.id} is already running. Await run() before starting another run.`);
     }
     const iterationsPerSubmit = options.iterationsPerSubmit ?? DEFAULT_ITERATIONS_PER_SUBMIT;
-    if (
-      !Number.isSafeInteger(iterationsPerSubmit) ||
-      iterationsPerSubmit < 1 ||
-      iterationsPerSubmit > MAXIMUM_ENCODED_ITERATIONS
-    ) {
-      throw new Error(`${this.id} iterationsPerSubmit must be an integer between 1 and 1024`);
-    }
+    validateRoundCount(iterationsPerSubmit, 'iterationsPerSubmit');
     this._running = true;
     try {
       if (this._runner?.iterationsPerSubmit !== iterationsPerSubmit) {
@@ -263,6 +299,16 @@ export class GPUGraphAlgorithmsSingleSourceShortestPath {
   destroy(): void {
     this._runner?.destroy();
     this._runner = undefined;
+  }
+}
+
+function validateRoundCount(roundCount: number, name = 'roundCount'): void {
+  if (
+    !Number.isSafeInteger(roundCount) ||
+    roundCount < 1 ||
+    roundCount > MAXIMUM_ENCODED_ITERATIONS
+  ) {
+    throw new Error(name + ' must be an integer between 1 and 1024');
   }
 }
 

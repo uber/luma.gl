@@ -785,11 +785,30 @@ it('replaces an IVF-flat index and its aligned Crossfilter contributions while t
     });
     const category = frame.column('category');
     if (!(category instanceof GPUVector)) throw new Error('Expected a varying category');
-    graph.add(gpuCrossfilterSelection, {
-      id: 'brush',
-      kind: 'range',
-      input: graph.importGPUVector('category', category)
+    const input = graph.importGPUVector('category', category);
+    const mask = new GraphVectorView({
+      id: 'sliced-mask',
+      name: 'sliced-mask',
+      format: 'uint32',
+      length: input.length,
+      valueLength: input.length,
+      stride: 1,
+      byteStride: Uint32Array.BYTES_PER_ELEMENT,
+      rowByteLength: Uint32Array.BYTES_PER_ELEMENT,
+      data: input.data.map((chunk, index) => {
+        const buffer = graph.createTransientBuffer({
+          id: 'mask-chunk-' + index,
+          byteLength: (chunk.length + 2) * Uint32Array.BYTES_PER_ELEMENT,
+          usage: Buffer.STORAGE
+        });
+        return graph.createDataView(buffer, {
+          format: 'uint32',
+          length: chunk.length,
+          byteOffset: Uint32Array.BYTES_PER_ELEMENT
+        });
+      })
     });
+    graph.add(gpuCrossfilterSelection, {id: 'brush', kind: 'range', input, mask});
     const brush = graph.getContribution('brush', gpuCrossfilterSelection);
     const query = frame.filter(column('category').greaterThan(literal(0)));
     graph.add(query, {id: 'selected', filterMask: brush.mask});

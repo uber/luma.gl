@@ -7,6 +7,7 @@ import {GPUCommandGraph, type GraphDataView} from '@luma.gl/graph/gpu-core';
 import {
   GPURasterCategoricalOverview,
   GPURasterOverview,
+  gpuRasterOverview,
   type GPURasterBufferBand,
   type GPURasterCategoricalOverviewFormat,
   type GPURasterMetadata,
@@ -149,7 +150,8 @@ it('GPURaster analytical overviews merge child sums/counts and reject dishonest 
   const sourceCounts = makeGuardedBuffer(device, 'uint32', [1, 3, 1, 1], 1);
   const sourceValidity = makeGuardedBuffer(device, 'uint32', [1, 1, 1, 1], 1);
   const outputs = makeOwnedOverview(device, 1);
-  const contributor = new GPURasterOverview({
+  graph.add(gpuRasterOverview, {
+    id: 'weighted-overview',
     metadata: makeMetadata(2, 2, 1),
     scale: 2,
     input: {
@@ -166,7 +168,8 @@ it('GPURaster analytical overviews merge child sums/counts and reject dishonest 
     sum: importView(graph, 'sum', outputs.sums, 'float32', 1, 4),
     validCount: importView(graph, 'count', outputs.counts, 'uint32', 1, 4)
   });
-  contributor.addToGraph(graph);
+  const result = graph.getContribution('weighted-overview', gpuRasterOverview);
+  expect(result.metadata.width).toBe(1);
   const compiled = graph.compile();
   encodeGraph(device, compiled, 'weighted-child-valid');
 

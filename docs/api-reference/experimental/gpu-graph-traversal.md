@@ -185,3 +185,25 @@ shader modules and pipelines.
 - [GPU Graph overview](/docs/api-reference/experimental/gpu-graph)
 - [GPU Graph operations index](/docs/api-reference/experimental/gpu-graph-operations)
 - [GPU Core](/docs/api-reference/experimental/gpu-core)
+
+### Encode a bounded shortest-path search
+
+Add `gpuShortestPath` when downstream work in the same command graph needs
+distances or predecessors. Each encoding initializes the search and records up
+to `roundCount` GPU-gated relaxation rounds. Build the topology before encoding.
+
+```ts
+graph.add(gpuShortestPath, {
+  id: 'routes',
+  topology,
+  sourceVertex: 0,
+  distances,
+  predecessors,
+  roundCount: 32
+});
+const routes = graph.getContribution('routes', gpuShortestPath);
+```
+
+`routes.converged` is a GPU flag. A value of zero means the distances may still
+improve. Use the controller's `run()` when you want it to submit successive
+batches up to convergence or the configured iteration limit.

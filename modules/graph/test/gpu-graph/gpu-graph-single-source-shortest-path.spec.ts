@@ -8,6 +8,7 @@ import {
   GPUGraphAlgorithmsData,
   GPUGraphAlgorithmsSingleSourceShortestPath,
   GPUGraphAlgorithmsTopology,
+  gpuShortestPath,
   type GPUGraphAlgorithmsAdjacency,
   type GPUGraphAlgorithmsSingleSourceShortestPathDirection
 } from '@luma.gl/graph/gpu-graph-algorithms';
@@ -285,7 +286,7 @@ for (const scenario of shortestPathScenarios) {
     const expected = calculateExpectedShortestPath(scenario);
     const fixture = createExecutionFixture(device, scenario, expected);
     try {
-      compileShortestPath(fixture, scenario.maximumWorkgroups);
+      compileShortestPath(fixture, scenario.maximumWorkgroups, scenario.maxIterations === 1);
       executeShortestPath(fixture);
       await assertShortestPath(fixture, expected);
     } finally {
@@ -667,10 +668,21 @@ function createOutputVector<Format extends ScalarFormat>(
 
 function compileShortestPath(
   fixture: ShortestPathExecutionFixture,
-  maximumWorkgroups?: number
+  maximumWorkgroups?: number,
+  bounded = false
 ): void {
   fixture.topology.addToGraph(fixture.commandGraph);
-  if (maximumWorkgroups === undefined) {
+  if (bounded && maximumWorkgroups === undefined) {
+    const {commandGraph, search} = fixture;
+    commandGraph.add(gpuShortestPath, {
+      ...search,
+      maxIterations: Math.max(search.maxIterations, search.topology.graph.vertexCount - 1),
+      roundCount: 1
+    });
+    const result = commandGraph.getContribution(search.id, gpuShortestPath);
+    expect(result.distances.length).toBe(search.distances.length);
+    expect(result.converged.length).toBe(1);
+  } else if (maximumWorkgroups === undefined) {
     fixture.search.addToGraph(fixture.commandGraph);
   } else {
     addGPUGraphAlgorithmsSingleSourceShortestPathToGraphWithDispatchLimit(

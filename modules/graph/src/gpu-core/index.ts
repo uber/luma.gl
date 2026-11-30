@@ -118,6 +118,7 @@ export type {
 export {
   createTransientVectorView,
   createTransientView,
+  type GPURowSelectionMask,
   doGraphDataViewsOverlap,
   getViewBinding,
   getViewBindingRange,

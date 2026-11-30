@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, Texture} from '@luma.gl/core';
+import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
 import {getGPUConvolutionBloomSupport, GPUConvolutionBloom} from '@luma.gl/graph/gpu-effects';
 import {fromHalfFloat, toHalfFloat} from '@luma.gl/shaders';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
@@ -68,12 +69,21 @@ it('GPUConvolutionBloom convolves RGB highlights with caller-supplied optical ke
   });
 
   try {
-    const identityEncoder = device.createCommandEncoder({id: 'fft-bloom-identity-encoder'});
+    {
+      using discardedFrame = new GPUGraphFrame(
+        device.createCommandEncoder({id: 'discarded-bloom'})
+      );
+      renderer.encodeFrame(discardedFrame, {sourceTexture, outputTexture});
+    }
+    using identityFrame = new GPUGraphFrame(
+      device.createCommandEncoder({id: 'fft-bloom-identity-encoder'})
+    );
     expect(
-      renderer.encode(identityEncoder, {sourceTexture, outputTexture}),
+      renderer.encodeFrame(identityFrame, {sourceTexture, outputTexture}),
       'encoding returns the caller-owned HDR destination'
     ).toBe(outputTexture);
-    device.submit(identityEncoder.finish());
+    identityFrame.submit();
+    identityFrame.complete();
     const identityPixels = await readHDRPixels(outputTexture, width, height);
     const readPixel = (pixels: number[], pixelX: number, pixelY: number, channel = 0): number =>
       pixels[(pixelY * width + pixelX) * 4 + channel];

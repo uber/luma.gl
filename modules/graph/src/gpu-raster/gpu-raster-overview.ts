@@ -2,10 +2,16 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Binding, BindingDeclaration} from '@luma.gl/core';
+import {type Binding, type BindingDeclaration} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import type {GPUCommandGraph, GraphDataView, GraphResourceUse} from '@luma.gl/graph/gpu-core';
-import {getViewBinding, getViewElementOffset} from '@luma.gl/graph/gpu-core';
+import {
+  createTransientView,
+  getViewBinding,
+  getViewElementOffset,
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution
+} from '@luma.gl/graph/gpu-core';
 import {
   assertRasterStorageBindingFits,
   getRasterDispatchSize,
@@ -672,3 +678,78 @@ function addOverviewPass<Parameters>(
     }
   });
 }
+
+/** Add an overview with graph-owned storage for omitted destinations. */
+export const gpuRasterOverview = {
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    props: Omit<GPURasterOverviewProps, 'id' | 'output' | 'outputValidity' | 'sum' | 'validCount'> &
+      Partial<Pick<GPURasterOverviewProps, 'output' | 'outputValidity' | 'sum' | 'validCount'>> & {
+        id: string;
+      }
+  ): GPUCommandGraphContribution<
+    Pick<GPURasterOverview, 'metadata' | 'output' | 'outputValidity' | 'sum' | 'validCount'>
+  > {
+    const metadata = makeRasterOverviewMetadata(props.metadata, props.scale, props);
+    const length = metadata.width * metadata.height;
+    const overview = new GPURasterOverview({
+      ...props,
+      output: props.output ?? createTransientView(graph, props.id + '-output', 'float32', length),
+      outputValidity:
+        props.outputValidity ??
+        createTransientView(graph, props.id + '-outputValidity', 'uint32', length),
+      sum: props.sum ?? createTransientView(graph, props.id + '-sum', 'float32', length),
+      validCount:
+        props.validCount ?? createTransientView(graph, props.id + '-validCount', 'uint32', length)
+    });
+    overview.addToGraph(graph);
+    return {
+      result: {
+        metadata: overview.metadata,
+        output: overview.output,
+        outputValidity: overview.outputValidity,
+        sum: overview.sum,
+        validCount: overview.validCount
+      },
+      destroy() {}
+    };
+  }
+} as const;
+
+/** Add an overview with graph-owned storage for omitted destinations. */
+export const gpuRasterCategoricalOverview = {
+  [gpuCommandGraphContribution]<Parameters, Format extends GPURasterCategoricalOverviewFormat>(
+    graph: GPUCommandGraph<Parameters>,
+    props: Omit<GPURasterCategoricalOverviewProps<Format>, 'id' | 'output' | 'outputValidity'> &
+      Partial<Pick<GPURasterCategoricalOverviewProps<Format>, 'output' | 'outputValidity'>> & {
+        id: string;
+      }
+  ): GPUCommandGraphContribution<
+    Pick<
+      GPURasterCategoricalOverview<Format>,
+      'metadata' | 'output' | 'outputValidity' | 'validCount'
+    >
+  > {
+    const metadata = makeRasterOverviewMetadata(props.metadata, props.scale, props);
+    const length = metadata.width * metadata.height;
+    const overview = new GPURasterCategoricalOverview<Format>({
+      ...props,
+      output:
+        props.output ??
+        createTransientView(graph, props.id + '-output', props.input.format as Format, length),
+      outputValidity:
+        props.outputValidity ??
+        createTransientView(graph, props.id + '-outputValidity', 'uint32', length)
+    });
+    overview.addToGraph(graph);
+    return {
+      result: {
+        metadata: overview.metadata,
+        output: overview.output,
+        outputValidity: overview.outputValidity,
+        validCount: overview.validCount
+      },
+      destroy() {}
+    };
+  }
+} as const;

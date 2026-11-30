@@ -157,3 +157,21 @@ and publish any attached history together.
 To see why operations need intermediate values, try the [interactive visibility pipeline](/docs/api-reference/experimental/gpu-core/tutorial).
 Toggle a row and trace it from input to draw. The [compiler diagram](/docs/api-reference/experimental/gpu-core/concepts)
 then shows when two named temporaries can occupy the same physical buffer.
+
+### Own resources across frames
+
+Set allocation sizes when adding a contribution or creating its controller.
+For example, ocean resolution and fire volume dimensions determine which
+resources the graph allocates. Pass per-frame settings through the compiled
+graph's execution parameters.
+
+Use `getContribution(id, definition)` before compilation to connect borrowed
+result views to downstream work. For example, a render pass can sample the
+fire contribution's combustion texture. A physics application can also use
+the rigid-body contribution's `world` to change controls or read diagnostics
+between frames.
+
+The graph releases resources its contributions create. If you supply an
+existing controller, keep it alive through graph execution and release it
+afterward. When several steps maintain frame history, give them the same
+`GPUGraphFrame` so their state advances with the submitted work.

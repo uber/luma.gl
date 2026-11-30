@@ -221,3 +221,20 @@ GPU execution.
 See [GPU Primitives and Command Graphs](/docs/api-reference/experimental/gpu-core) for the
 underlying compute infrastructure and [GPU Coordinate Projection](/docs/api-reference/experimental/gpu-project)
 for another browser-native GPU data workflow.
+
+### Feed a selection into vector search
+
+```ts
+graph.add(gpuCrossfilterSelection, {id: 'brush', kind: 'range', input: categories});
+const brush = graph.getContribution('brush', gpuCrossfilterSelection);
+graph.add(gpuIVFFlatSearch, {id: 'neighbors', index, queries, k: 8, probeCount: 2, filterMask: brush.mask});
+const neighbors = graph.getContribution('neighbors', gpuIVFFlatSearch);
+```
+
+Import `gpuIVFFlatSearch` from `@luma.gl/graph/gpu-vector-search`. Supply the
+category column in the index's source-row order with the same chunk boundaries.
+The shared `GPURowSelectionMask` uses one packed `uint32` per row. Zero excludes
+the row and any nonzero value includes it. A chunk may be a view into a larger
+buffer. The graph orders the selection before the search, so the mask stays on
+the GPU between the two steps. Call `brush.setRange([minimum, maximum])` to
+update the selection before encoding.

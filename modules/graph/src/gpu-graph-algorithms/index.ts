@@ -30,8 +30,13 @@ export type {
   GPUGraphAlgorithmsBreadthFirstSearchDirection,
   GPUGraphAlgorithmsBreadthFirstSearchProps
 } from './gpu-graph-breadth-first-search';
-export {GPUGraphAlgorithmsSingleSourceShortestPath} from './gpu-graph-single-source-shortest-path';
+export {
+  GPUGraphAlgorithmsSingleSourceShortestPath,
+  gpuShortestPath
+} from './gpu-graph-single-source-shortest-path';
 export type {
+  GPUShortestPathProps,
+  GPUShortestPathResult,
   GPUGraphAlgorithmsSingleSourceShortestPathDirection,
   GPUGraphAlgorithmsSingleSourceShortestPathProps
 } from './gpu-graph-single-source-shortest-path';

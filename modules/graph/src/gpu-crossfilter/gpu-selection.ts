@@ -13,6 +13,7 @@ import {
   type GPUCommandGraphContributor,
   type GPUCommandGraph,
   type GraphBufferUse,
+  type GPURowSelectionMask,
   type GraphDataView
 } from '@luma.gl/graph/gpu-core';
 import {createTransientView, getViewBinding, getViewElementOffset} from '@luma.gl/graph/gpu-core';
@@ -33,7 +34,7 @@ export type GPUCrossfilterScalarInput<
 > = GraphDataView<T> | GraphVectorView<T>;
 
 /** Source-aligned selection flags: zero rejects and one accepts a row. */
-export type GPUCrossfilterMask = GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+export type GPUCrossfilterMask = GPURowSelectionMask;
 
 /** One scalar dimension with an optional caller-owned output mask. */
 export type GPUCrossfilterRangeDimension = {

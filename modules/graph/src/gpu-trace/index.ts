@@ -88,6 +88,7 @@ export type {
 
 export {
   GPUTraceLaneIndexBuilder,
+  gpuTraceLaneIndex,
   GPU_TRACE_LANE_INDEX_INVALID_DURATION,
   GPU_TRACE_LANE_INDEX_INVALID_LANE,
   GPU_TRACE_LANE_INDEX_INVALID_START_TIME,
@@ -96,6 +97,7 @@ export {
 export type {
   GPUTraceLaneIndexBuilderProps,
   GPUTraceLaneIndexBuilderStats,
+  GPUTraceLaneIndexContributionProps,
   GPUTraceLaneIndexOutput,
   GPUTraceLaneIndexSource
 } from './gpu-trace-lane-index-builder';

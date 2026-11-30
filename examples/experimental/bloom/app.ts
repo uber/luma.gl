@@ -12,6 +12,7 @@ import {
   ShaderInputs,
   EffectRenderer
 } from '@luma.gl/engine';
+import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
 import {getGPUConvolutionBloomSupport, GPUConvolutionBloom} from '@luma.gl/graph/gpu-effects';
 import type {Panel, SettingsSchema, SettingsState} from '@deck.gl-community/panels';
 import {
@@ -203,7 +204,9 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     if (this.settings.technique === 'FFT Convolution') {
       const convolutionBloom = this.getConvolutionBloom(width, height);
       if (convolutionBloom && this.convolutionOutputTexture) {
-        sourceTexture = convolutionBloom.encode(device.commandEncoder, {
+        device.submit();
+        using frame = new GPUGraphFrame(device.createCommandEncoder({id: 'fft-bloom-frame'}));
+        sourceTexture = convolutionBloom.encodeFrame(frame, {
           sourceTexture,
           outputTexture: this.convolutionOutputTexture,
           threshold: this.settings.threshold,
@@ -212,6 +215,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
           exposureCompensation: this.settings.exposureCompensation,
           lensDirtTexture: this.settings.dirtIntensity > 0 ? this.lensDirtTexture : undefined
         });
+        frame.submit();
       }
     }
 

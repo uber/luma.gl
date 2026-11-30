@@ -218,3 +218,6 @@ export function validateMatchingVectorTopology(
     throw new Error(`${name} must preserve the same chunk topology`);
   }
 }
+
+/** One packed uint32 flag per source row, in source order and with matching chunk boundaries. */
+export type GPURowSelectionMask = GraphDataView<'uint32'> | GraphVectorView<'uint32'>;

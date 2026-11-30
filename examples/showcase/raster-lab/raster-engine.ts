@@ -10,7 +10,7 @@ import {
   type GraphDataView
 } from '@luma.gl/graph/gpu-core';
 import {
-  GPURasterCategoricalOverview,
+  gpuRasterCategoricalOverview,
   GPURasterClosing,
   GPURasterContrast,
   GPURasterDilation,
@@ -21,7 +21,7 @@ import {
   GPURasterGlobalStatisticsMerge,
   GPURasterLaplacian,
   GPURasterNDVI,
-  GPURasterOverview,
+  gpuRasterOverview,
   GPURasterOpening,
   GPURasterStatistics,
   GPURasterTileCoreExtract,
@@ -996,45 +996,15 @@ export class RasterLabEngine {
         'uint32',
         this.dataset.pixelCount
       );
-      const redSum = this.createTransientView(
-        graph,
-        'overview-red-sum',
-        'float32',
-        this.dataset.pixelCount
-      );
-      const redValidCount = this.createTransientView(
-        graph,
-        'overview-red-valid-count',
-        'uint32',
-        this.dataset.pixelCount
-      );
       const nearInfraredMeanValidity = this.createTransientView(
         graph,
         'overview-near-infrared-mean-validity',
         'uint32',
         this.dataset.pixelCount
       );
-      const nearInfraredSum = this.createTransientView(
-        graph,
-        'overview-near-infrared-sum',
-        'float32',
-        this.dataset.pixelCount
-      );
-      const nearInfraredValidCount = this.createTransientView(
-        graph,
-        'overview-near-infrared-valid-count',
-        'uint32',
-        this.dataset.pixelCount
-      );
       const categoryValidity = this.createTransientView(
         graph,
         'overview-category-validity',
-        'uint32',
-        this.dataset.pixelCount
-      );
-      const categoryCoverage = this.createTransientView(
-        graph,
-        'overview-category-coverage',
         'uint32',
         this.dataset.pixelCount
       );
@@ -1053,42 +1023,37 @@ export class RasterLabEngine {
         noDataValue: RASTER_LAB_NO_DATA_VALUE
       };
 
-      new GPURasterOverview({
+      graph.add(gpuRasterOverview, {
         id: 'raster-lab-generated-red-overview',
         metadata: this.overview.metadata,
         scale: 2,
         input: nativeRedBand,
         output: redValues,
-        outputValidity: redMeanValidity,
-        sum: redSum,
-        validCount: redValidCount
-      }).addToGraph(graph);
-      new GPURasterOverview({
+        outputValidity: redMeanValidity
+      });
+      graph.add(gpuRasterOverview, {
         id: 'raster-lab-generated-near-infrared-overview',
         metadata: this.overview.metadata,
         scale: 2,
         input: nativeNearInfraredBand,
         output: nearInfraredValues,
-        outputValidity: nearInfraredMeanValidity,
-        sum: nearInfraredSum,
-        validCount: nearInfraredValidCount
-      }).addToGraph(graph);
+        outputValidity: nearInfraredMeanValidity
+      });
 
       const nativeCloudCategories: GPURasterBufferBand<'uint32'> = {
         id: 'native-cloud-category',
         format: 'uint32',
         storage: {kind: 'buffer', values: nativeValidity}
       };
-      new GPURasterCategoricalOverview({
+      graph.add(gpuRasterCategoricalOverview, {
         id: `raster-lab-generated-cloud-${this.overview.categoryPolicy}`,
         metadata: this.overview.metadata,
         scale: 2,
         input: nativeCloudCategories,
         policy: this.overview.categoryPolicy,
         output: sourceValidity,
-        outputValidity: categoryValidity,
-        validCount: categoryCoverage
-      }).addToGraph(graph);
+        outputValidity: categoryValidity
+      });
     }
 
     const vegetationIndex = this.importView(

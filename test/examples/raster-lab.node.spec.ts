@@ -492,20 +492,20 @@ describe('GPURaster Satellite Raster Lab synthetic imagery', () => {
     );
     const cloudCategory = rasterEngine.slice(
       rasterEngine.indexOf("const nativeCloudCategories: GPURasterBufferBand<'uint32'>"),
-      rasterEngine.indexOf('new GPURasterCategoricalOverview({')
+      rasterEngine.indexOf('graph.add(gpuRasterCategoricalOverview, {')
     );
 
     expect(rasterApplication).toContain('const sourceLevel = generatesOverview ? 0 : level');
     expect(rasterApplication).toContain('categoryPolicy: overview.categoryPolicy');
     expect(rasterApplication).toContain("this.overviewPolicy = 'source'");
     expect(rasterApplication).toContain("this.haloMode = 'off'");
-    expect(rasterEngine.match(/new GPURasterOverview\(\{/g)).toHaveLength(2);
-    expect(rasterEngine).toContain('new GPURasterCategoricalOverview({');
-    expect(rasterEngine).toContain('sum: redSum');
-    expect(rasterEngine).toContain('validCount: redValidCount');
+    expect(rasterEngine.match(/graph.add\(gpuRasterOverview, \{/g)).toHaveLength(2);
+    expect(rasterEngine).toContain('graph.add(gpuRasterCategoricalOverview, {');
+    expect(rasterEngine).not.toContain('sum: redSum');
+    expect(rasterEngine).not.toContain('validCount: redValidCount');
     expect(rasterEngine).toContain('policy: this.overview.categoryPolicy');
     expect(cloudCategory).not.toContain('validity:');
-    expect(rasterEngine.indexOf('new GPURasterOverview({')).toBeLessThan(
+    expect(rasterEngine.indexOf('graph.add(gpuRasterOverview, {')).toBeLessThan(
       rasterEngine.indexOf('new GPURasterNDVI({')
     );
     expect(generatedDataset).toContain('makeRasterOverviewMetadata(tile.metadata, 2');
