@@ -12,6 +12,7 @@ import {
   type SceneSurface
 } from '@luma.gl/anari';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
+import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {Matrix4} from '@math.gl/core/matrix';
 import {expect, it} from 'vitest';
 import {updateRayTracingAdaptiveBudget} from '../../src/engine/ray-tracing-scene-renderer';
@@ -1096,8 +1097,13 @@ it('RayTracingSceneRenderer uploads only committed dirty placement transforms', 
 it('publishes ray tracing and temporal upscaling together on the same graph frame', async ({
   skip
 }) => {
-  const device = await getWebGPUTestDevice('core');
-  if (!device) return skip();
+  if (!webgpuAdapter.isSupported()) return skip();
+  // Both stages render into explicit framebuffers. Avoid acquiring a shared canvas swapchain.
+  const device = await webgpuAdapter.create({
+    featureLevel: 'core',
+    createCanvasContext: false,
+    debug: true
+  });
 
   const renderSize: [number, number] = [8, 8];
   const outputSize: [number, number] = [16, 16];
@@ -1269,6 +1275,7 @@ it('publishes ray tracing and temporal upscaling together on the same graph fram
     velocityTexture.destroy();
     depthTexture.destroy();
     colorTexture.destroy();
+    device.destroy();
   }
 });
 
