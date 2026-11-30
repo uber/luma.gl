@@ -112,6 +112,34 @@ retain their original ordered chunk boundaries; chunking is not distributed or m
 Call `filter.clear(dimensionId)`, `filter.clearAll()`, or `filter.destroy()` as the application
 updates or releases its selections.
 
+## Feed an interactive selection into vector search
+
+Use `gpuCrossfilterSelection` to contribute a single interactive predicate to an existing
+command graph. In this example, the category column and the embedding dataset share source
+row order and chunk boundaries.
+
+```ts
+import {gpuCrossfilterSelection, type GPUCrossfilterSelectionResult} from '@luma.gl/graph/gpu-crossfilter';
+import {gpuSimilaritySearch} from '@luma.gl/graph/gpu-vector-search';
+
+graph.add(gpuCrossfilterSelection, {id: 'brush', kind: 'range', input: category});
+const brush = graph.getContribution<GPUCrossfilterSelectionResult>('brush');
+
+graph.add(gpuSimilaritySearch, {
+  id: 'neighbors', dataset, queries, k: 8, filterMask: brush.mask
+});
+
+const compiled = graph.compile();
+brush.setRange([selectedCategory, selectedCategory]);
+const encoder = device.createCommandEncoder();
+compiled.encode(encoder, {parameters: undefined});
+device.submit(encoder.finish());
+```
+
+Get the contribution while building the graph. Retain its controls to change the filter before
+subsequent encodes. The compiled graph owns the control buffer and mask storage. The existing
+`GPUCrossfilter` controller coordinates multiple dimensions and self-excluding views.
+
 ## Core concepts and data model
 
 - Dimensions own active range or rectangular selection state.

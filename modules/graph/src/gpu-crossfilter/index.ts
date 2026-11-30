@@ -3,14 +3,16 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuXfilter.
 
-export {GPUCrossfilterSelection} from './gpu-selection';
+export {GPUCrossfilterSelection, gpuCrossfilterSelection} from './gpu-selection';
 export type {
   GPUCrossfilterBoundsDimension,
   GPUCrossfilterDimension,
   GPUCrossfilterMask,
   GPUCrossfilterRangeDimension,
   GPUCrossfilterScalarFormat,
-  GPUCrossfilterScalarInput
+  GPUCrossfilterScalarInput,
+  GPUCrossfilterSelectionProps,
+  GPUCrossfilterSelectionResult
 } from './gpu-selection';
 
 export {GPUCrossfilter} from './gpu-crossfilter';
