@@ -115,6 +115,7 @@ export {gpuCommandGraphContribution} from '../gpu-core/gpu-command-node';
 export type {
   GPUCommandGraphContribution,
   GPUCommandGraphContributor,
+  GPUCopyRowsNode,
   GPUGraphNode
 } from '../gpu-core/gpu-command-node';
 export type {

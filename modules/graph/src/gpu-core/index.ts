@@ -588,6 +588,7 @@ export type {
   GPUCommandNode,
   GPUCommandGraphContribution,
   GPUCommandGraphContributor,
+  GPUCopyRowsNode,
   GPUCommandNodeProducer,
   GPUCommandNodeType,
   GPUComputeCommandNode,
