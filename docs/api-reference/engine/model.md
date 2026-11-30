@@ -263,6 +263,22 @@ compatibility path.
 
 Releases cached pipeline and shader references and destroys the internal uniform store.
 
+A model owned by a local scope can be declared with `using` to call
+`destroy()` at scope exit.
+
+```ts
+function renderFrame(device: Device, props: ModelProps) {
+  using model = new Model(device, props);
+  {
+    using renderPass = device.beginRenderPass({clearColor: [0, 0, 0, 1]});
+    model.draw(renderPass);
+  }
+  device.submit();
+}
+```
+
+For compiler and runtime requirements, see [Scoped cleanup](/docs/api-reference/core/device#scoped-cleanup).
+
 ### `needsRedraw(): false | string`
 
 Returns the current redraw reason and clears the internal redraw flag.

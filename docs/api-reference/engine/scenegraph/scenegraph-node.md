@@ -75,6 +75,12 @@ Base implementation returns `null`.
 
 Base implementation is a no-op.
 
+Use `using` for a scenegraph root owned by the scope. Scope exit calls the
+node’s `destroy()` method. A `GroupNode` also destroys its children, so declare
+the root with `using` and let it manage its subtree.
+
+For compiler and runtime requirements, see [Scoped cleanup](/docs/api-reference/core/device#scoped-cleanup).
+
 ### `delete(): void`
 
 Deprecated alias for `destroy()`.
