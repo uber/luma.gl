@@ -4,14 +4,18 @@
 
 import {assert, Texture, type TextureFormatColor} from '@luma.gl/core';
 import {
+  gpuCommand,
   GPURenderInputs,
   GPURenderOperation,
+  type GPUCommandOperation,
+  type GPUCommandOperationContext,
   type GPUCommandGraph,
   type GPUCommandGraphComputeNode,
   type GPURenderCommandNode,
   type GPURenderOperationResources,
   type GPUGraph,
   type GPUGraphTextureDescriptor,
+  type GPUGraphOperation,
   type GPUGraphOperationInstance,
   type GPUGraphOperationContract,
   type GPUGraphOperationLowering,
@@ -92,6 +96,7 @@ export class GPUEffectOperation<Options extends readonly unknown[] = readonly un
   /** @internal Single-sample output used by the operation contract. */
   readonly outputDescriptor: GPUGraphTextureDescriptor<TextureFormatColor>;
 
+  /** @deprecated Use `graph.add(gpuEffects, props)` for self-contained lowering. */
   constructor(readonly props: GPUEffectOperationProps<Options>) {
     this.id = props.id ?? props.output + '-effects';
     this.effects = planEffectOccurrences<Options, string>(props.effects);
@@ -137,6 +142,28 @@ export class GPUEffectOperation<Options extends readonly unknown[] = readonly un
   }
 }
 
+/** Apply a separately supplied effect stack to named graph textures. */
+export const gpuEffects = {
+  type: 'effects',
+  bind<Options extends readonly unknown[]>(
+    props: GPUEffectOperationProps<Options>
+  ): GPUCommandOperation {
+    const operation = new GPUEffectOperation({...props});
+    const contract = operation.contract;
+    return gpuCommand.bind({
+      id: operation.id,
+      ports: Object.fromEntries(
+        contract.values.map(({value}) => {
+          const name = typeof value === 'string' ? value : value.id;
+          return [name, name];
+        })
+      ),
+      contract,
+      createNodes: context => getEffectNodes(operation, context)
+    });
+  }
+} as const satisfies GPUGraphOperation;
+
 /** Appends an effect stack and returns its logical color result. */
 export function appendEffects<Options extends readonly unknown[]>(
   graph: GPUGraph,
@@ -159,22 +186,27 @@ function lowerEffectOperation(
   operation: GPUEffectOperation,
   context: GPUGraphOperationLoweringContext
 ): void {
-  const {graph} = context;
+  for (const node of getEffectNodes(operation, context)) {
+    if (node.type === 'compute') context.graph.addComputePass(node);
+    else context.graph.addRenderPass(node);
+  }
+}
+
+function getEffectNodes(
+  operation: GPUEffectOperation,
+  {graph, resolveTextureView}: Pick<GPUCommandOperationContext, 'graph' | 'resolveTextureView'>
+) {
   const {props} = operation;
-  const nodes = buildEffectNodes(graph, {
+  return buildEffectNodes(graph, {
     ...props,
     id: graph.getUniqueResourceId(operation.id),
     effects: operation.effects,
-    source: context.resolveTextureView<TextureFormatColor>(props.input),
-    output: context.resolveTextureView<TextureFormatColor>(props.output),
-    resolveTexture: name => context.resolveTextureView(name),
+    source: resolveTextureView<TextureFormatColor>(props.input),
+    output: resolveTextureView<TextureFormatColor>(props.output),
+    resolveTexture: name => resolveTextureView(name),
     bindings: operation.bindings,
     allowCompute: true
   });
-  for (const node of nodes) {
-    if (node.type === 'compute') graph.addComputePass(node);
-    else graph.addRenderPass(node);
-  }
 }
 
 /** Borrowed textures for a portable SimpleGraph effect stack. */

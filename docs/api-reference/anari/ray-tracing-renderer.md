@@ -76,6 +76,36 @@ tangent deformation. Joint changes rebuild ray acceleration geometry. All
 placements of a surface share its pose. GPU-only and per-instance joint palettes
 require a compatible raster renderer.
 
+## Compose a ray-traced frame with effects
+
+Render into a framebuffer whose color texture supports both `Texture.RENDER` and
+`Texture.SAMPLE`. Bind that texture as the input of a compiled
+[effect graph](../../api-guide/shaders/declarative-effects.md#run-effects-in-a-gpu-graph).
+Record the scene and effects on the same encoder. The effect graph can reuse temporary
+textures across separately supplied effects when their lifetimes do not overlap.
+
+```ts
+import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
+
+const effects = compiledEffects.prepare({
+  inputs: {rayColor},
+  outputTargets: {present: destination}
+});
+const frame = new GPUGraphFrame(device.createCommandEncoder());
+try {
+  renderer.render({...options, framebuffer: rayFramebuffer}, frame);
+  effects.encode(frame.commandEncoder);
+  if (shouldPresent) frame.submit();
+} finally {
+  frame.complete();
+  effects.destroy();
+}
+```
+
+Call `frame.complete()` to publish the submitted ray-tracing result and advance its color,
+metadata, optional moment textures, and previous camera state together. Closing an
+unsubmitted frame discards all recorded work and leaves the last submitted history available.
+
 ## Material support
 
 | Material feature | Ray-traced support |

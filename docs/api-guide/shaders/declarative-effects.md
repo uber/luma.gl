@@ -760,16 +760,15 @@ and override construction-time uniform defaults.
 ## Run effects in a GPU graph
 
 Use the same effect entries in the WebGPU graph. Declare a graph texture input,
-give the effect operation named shader bindings and an output, and install the
-engine lowering in the graph compiler.
+then give the effect operation named shader bindings and an output.
 
 ```ts
 import {GPUGraph} from '@luma.gl/graph';
-import {GPUEffectOperation, effectOperationLowering, sepiaEffect} from '@luma.gl/engine/effects';
+import {gpuEffects, sepiaEffect} from '@luma.gl/engine/effects';
 
 const graph = new GPUGraph();
 graph.addInput('sceneColor', {type: 'texture', format: 'rgba8unorm'});
-graph.add(new GPUEffectOperation({
+graph.add(gpuEffects, {
   input: 'sceneColor',
   output: 'filteredColor',
   outputDescriptor: {
@@ -779,9 +778,9 @@ graph.add(new GPUEffectOperation({
   },
   effects: [sepiaEffect],
   uniforms: {sepia: {amount: 0.6}}
-}));
+});
 
-const compiled = graph.compile(device, {lowerings: [effectOperationLowering]});
+const compiled = graph.compile(device, {outputs: ['filteredColor']});
 ```
 
 Call `run` for submission or `prepare` to bind logical textures for a
@@ -799,8 +798,8 @@ uses the same fullscreen plan and fragment fallback as the WebGPU graph.
 Choose effects with GLSL implementations. The graph owns any transient
 scratch textures and borrows the input, output, and optional shader bindings.
 
-Use `appendEffects(graph, props)` to connect a stack and pass its logical
-color result to the next operation. An entry can attach its own `bindings`
+Add independently supplied stacks with `graph.add(gpuEffects, props)` and pass
+each named color result to the next operation. An entry can attach its own `bindings`
 and `uniforms`, so two occurrences of the same definition can sample different
 graph textures or use different values. Supply a named depth or normal output
 from a scene render operation just as you would supply a named imported
