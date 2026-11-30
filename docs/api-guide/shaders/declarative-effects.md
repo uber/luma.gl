@@ -1007,3 +1007,34 @@ depth, and normal/roughness views used for direct rendering. Use the
   projection to `ssrSpatial` and `ssrComposite`. Set the active temporal
   module's `historyWeight` to zero in `resetUniforms`. Bind and advance
   all retained pairs together after submission.
+
+## Feather a mask and apply an adjustment
+
+A mask stores continuous coverage in red. Resolve a selection or categorical
+object IDs to coverage before feathering. Use `featherMaskEffect` in a separate
+renderer to produce a mask, then pass the result to the adjustment stack.
+
+```ts
+import {EffectRenderer} from '@luma.gl/engine';
+import {featherMaskEffect, maskedAdjustmentEffect, sepiaEffect} from '@luma.gl/engine/effects';
+
+const feather = new EffectRenderer(device, {
+  colorFormat: 'rgba8unorm',
+  effects: [{effect: featherMaskEffect, options: {radius: 6}}]
+});
+const adjustment = new EffectRenderer(device, {
+  effects: [sepiaEffect, maskedAdjustmentEffect]
+});
+
+feather.resize([width, height]);
+adjustment.resize([width, height]);
+const maskTexture = feather.renderToTexture({sourceTexture: selectionMask});
+if (maskTexture) {
+  adjustment.renderToScreen({sourceTexture: sceneColor, bindings: {maskTexture}});
+}
+```
+
+The radius is measured in output pixels. Zero radius preserves red-channel
+coverage. `maskedAdjustmentEffect` blends the current image with the original
+input of its effect stack. Keep both images in the same color space and alpha
+convention. Use separate stacks when masking independent layers.

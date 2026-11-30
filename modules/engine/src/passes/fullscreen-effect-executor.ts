@@ -212,7 +212,10 @@ export class FullscreenEffectExecutor {
       this.device.getDefaultCanvasContext().getCurrentFramebuffer({depthStencilFormat: false});
     // Prepare fullscreen presentation bindings before opening the render pass so WebGPU
     // uploads stay on the parent command encoder rather than the active render pass encoder.
-    this.textureModel.setProps({backgroundTexture: outputTexture});
+    this.textureModel.setProps({backgroundTexture: outputTexture}, [
+      framebuffer.width,
+      framebuffer.height
+    ]);
     this.textureModel.predraw(commandEncoder);
     const renderPass = commandEncoder.beginRenderPass({
       id: 'fullscreen-effect-executor-to-screen',
@@ -264,12 +267,15 @@ export class FullscreenEffectExecutor {
 
     // Seed the first shared framebuffer with the original source. This normalizes the starting
     // point for later passes so `previous` always refers to a drawing-buffer-sized texture.
-    this.textureModel.setProps({backgroundTexture: originalTexture});
+    const sourceFramebuffer = getSeedFramebuffer(this.swapFramebuffers, originalTexture);
+    this.textureModel.setProps({backgroundTexture: originalTexture}, [
+      sourceFramebuffer.width,
+      sourceFramebuffer.height
+    ]);
     // The seed draw updates fullscreen bind groups, so it must be prepared before the
     // render pass begins to avoid command-encoder locking errors on WebGPU.
     this.textureModel.predraw(commandEncoder);
 
-    const sourceFramebuffer = getSeedFramebuffer(this.swapFramebuffers, originalTexture);
     const seedRenderPass = commandEncoder.beginRenderPass({
       id: 'fullscreen-effect-executor-seed-source',
       framebuffer: sourceFramebuffer,
@@ -475,7 +481,10 @@ class PassRenderer {
         clearColor: [0, 0, 0, 0] as [number, number, number, number]
       };
       if (initialize === 'original') {
-        textureModel.setProps({backgroundTexture: originalTexture});
+        textureModel.setProps({backgroundTexture: originalTexture}, [
+          historyFramebuffer.width,
+          historyFramebuffer.height
+        ]);
         textureModel.predraw(commandEncoder);
         const renderPass = commandEncoder.beginRenderPass({
           id: `${renderTarget.name}-initialize-history`,

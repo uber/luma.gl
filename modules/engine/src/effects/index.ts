@@ -352,3 +352,9 @@ export {
   shadowsHighlightsEffect,
   type ShadowsHighlightsProps
 } from './passes/postprocessing/grading/shadows-highlights';
+
+export {
+  featherMaskEffect,
+  maskedAdjustmentEffect,
+  type FeatherMaskProps
+} from './passes/postprocessing/image-adjust-filters/feather-mask';
