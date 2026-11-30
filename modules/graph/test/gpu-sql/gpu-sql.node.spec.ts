@@ -10,10 +10,9 @@ import {
 } from '../../../../examples/experimental/gpu-data-analysis/src/loaders-sql-query';
 import {parseSQLPredicate} from '@loaders.gl/sql';
 import {Buffer} from '@luma.gl/core';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
 import * as graphRootModule from '@luma.gl/graph';
 import * as luDataFrameModule from '@luma.gl/graph/gpu-dataframe';
-import {GPUDataFrame, type GPUDataFrameQueryParameters} from '@luma.gl/graph/gpu-dataframe';
+import {GPUDataFrame} from '@luma.gl/graph/gpu-dataframe';
 import * as sqlModule from '@luma.gl/graph/gpu-sql';
 import {GPUSQLContext, GPUSQLQuery} from '@luma.gl/graph/gpu-sql';
 import {GPUData} from '@luma.gl/graph/gpu-data';
@@ -95,8 +94,6 @@ describe('GPUSQL immutable GPU dataframe planning', () => {
         columns: ['fare'],
         workingColumns: ['fare', 'identifier']
       });
-      Object.defineProperty(device, 'type', {value: 'webgpu'});
-      const graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
       const projection = context.query('SELECT fare * 2 AS adjusted FROM trips WHERE fare > 0');
       expect(projection.supportsGraphContribution).toBe(true);
       for (const sql of [
@@ -107,10 +104,7 @@ describe('GPUSQL immutable GPU dataframe planning', () => {
         expect(context.query(sql).supportsGraphContribution).toBe(true);
       }
       const union = context.query('SELECT fare FROM trips UNION ALL SELECT fare FROM trips');
-      expect(union.supportsGraphContribution).toBe(false);
-      expect(() => graph.add(union, {id: 'unsupported'})).toThrow(
-        'GPU SQL union-all requires query.compile()'
-      );
+      expect(union.supportsGraphContribution).toBe(true);
       expect(createBuffer).not.toHaveBeenCalled();
     } finally {
       createBuffer.mockRestore();

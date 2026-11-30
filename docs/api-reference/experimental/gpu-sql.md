@@ -229,6 +229,12 @@ The `CompiledGPUDataFrameUnionAll` result keeps the branch batches on the GPU. R
 `rowIndices` and `selectedCounts` in source order. Aggregate and grouped UNION ALL
 branches are outside the current GPU route.
 
+Use `graph.add(query, {id})` to let another GPU pass consume a compound query in the
+same submission. Retrieve a `GPUDataFrameUnionAllContribution` from `getContribution(id)`.
+Its columns remain in branch and batch order. Read `rowIndices` and `selectedCounts`
+to consume the selected rows in that order, or use `ordering` when the query has
+`ORDER BY`. The graph retains the branch inputs and owns the combined selection.
+
 SQL keywords and registered table names are case-insensitive. Column names must match the
 dataframe schema exactly, even when unquoted. Double-quote reserved names such as `"limit"`
 and `"order"`. A quoted identifier such as `"fare.total"` names a single field. In

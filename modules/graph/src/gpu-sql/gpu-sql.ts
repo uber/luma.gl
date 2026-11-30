@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by relational SQL semantics.
 
+import {assert} from '@luma.gl/core';
 import {parseSQLSelectCompound, parseSQLSelectStatement} from '@math.gl/sql/parser';
 import type {Expression} from '@math.gl/sql/expressions';
 import {
@@ -15,7 +16,10 @@ import type {GPUTypeMap} from '@luma.gl/graph/gpu-tables';
 import {lowerGPUSQLTextPredicate} from './gpu-sql-text';
 import {GPU_SQL_TEXT_KEY} from './gpu-sql-text-key-metadata';
 import {GPUDataFrame} from '../gpu-dataframe/gpu-data-frame';
-import {compileGPUDataFrameUnionAll} from '../gpu-dataframe/gpu-union-all';
+import {
+  planGPUDataFrameUnionAll,
+  type GPUDataFrameUnionAllContribution
+} from '../gpu-dataframe/gpu-union-all';
 import {
   GPUDataFrameQuery,
   type GPUDataFrameDerivedColumn
@@ -149,7 +153,8 @@ export type GPUSQLExplanation = Readonly<{
 export type GPUSQLQueryContribution =
   | GPUDataFrameQueryContribution
   | GPUDataFrameGroupedAggregationContribution
-  | GPUDataFrameJoinContribution;
+  | GPUDataFrameJoinContribution
+  | GPUDataFrameUnionAllContribution;
 
 /** Binds executable operations to the immutable description produced at planning time. */
 type GPUSQLBoundPlan = {plan: GPUSQLCompiledPlan; explanation: GPUSQLExplanation};
@@ -341,7 +346,7 @@ function buildGPUSQLUnion(
   compound: ReturnType<typeof parseSQLSelectCompound>,
   options: GPUSQLQueryOptions
 ): GPUSQLBoundPlan {
-  /** Compile each branch independently so it retains its own schema and predicate bindings. */
+  /** Bind each branch independently to its own schema and predicates. */
   const branches = compound.inputs.map(input =>
     buildGPUSQLPlan(
       tables,
@@ -389,15 +394,18 @@ function buildGPUSQLUnion(
     }
   );
   return {
-    plan: {
-      compile: graph =>
-        compileGPUDataFrameUnionAll(
-          graph,
-          branches.map(branch => branchGraph => branch.plan.compile(branchGraph)),
-          ordering,
-          page
-        )
-    },
+    plan: planGPUDataFrameUnionAll(
+      branches.map(({plan}) => ({
+        [gpuCommandGraphContribution](graph, contributionOptions) {
+          const contribute = plan[gpuCommandGraphContribution];
+          // Projection and unique-right join plans always contribute source-aligned rows.
+          assert(contribute);
+          return contribute.call(plan, graph, contributionOptions);
+        }
+      })),
+      ordering,
+      page
+    ),
     explanation: Object.freeze({
       table: branches[0].explanation.table,
       execution: 'union-all',

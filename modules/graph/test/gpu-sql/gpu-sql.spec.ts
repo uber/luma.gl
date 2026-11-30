@@ -20,6 +20,7 @@ import {
   type GPUDataFrameQueryContribution,
   type GPUDataFrameJoinContribution,
   type GPUDataFrameGroupedAggregationContribution,
+  type GPUDataFrameUnionAllContribution,
   type GPUDataFrameQueryParameters
 } from '@luma.gl/graph/gpu-dataframe';
 import {GPUSQLContext} from '@luma.gl/graph/gpu-sql';
@@ -27,6 +28,7 @@ import {GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-tables';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import * as arrow from 'apache-arrow';
 import {expect, it, vi} from 'vitest';
+import {addGPUAnalyticsWordPass} from '../../src/gpu-dataframe/gpu-analytics-compiler-utils';
 
 it('GPUSQL executes Arrow filters, derived columns, global ordering, and selected Arrow output on WebGPU', async () => {
   const device = await getWebGPUTestDevice();
@@ -2152,5 +2154,82 @@ it('contributes projected SQL joins with NULL-extended right columns for downstr
     graph.destroy();
     trips.destroy();
     accounts.destroy();
+  }
+});
+
+it('contributes UNION ALL with an ordered page over a join and projection', async ({skip}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+
+  using left = new GPUDataFrame({
+    ...makeGPUAnalyticsTableFromArrowTable(
+      device,
+      arrow.tableFromArrays({id: Uint32Array.of(1, 2, 3), value: Uint32Array.of(7, 1, 8)})
+    ),
+    ownership: 'owned'
+  });
+  using right = new GPUDataFrame({
+    ...makeGPUAnalyticsTableFromArrowTable(
+      device,
+      arrow.tableFromArrays({id: Uint32Array.of(2, 3), value: Uint32Array.of(10, 4)})
+    ),
+    ownership: 'owned'
+  });
+  const query = new GPUSQLContext({left_rows: left, right_rows: right}).query(
+    `SELECT l.id, r.value + 1 AS amount FROM left_rows l INNER JOIN right_rows r ON l.id = r.id
+     WHERE r.value >= :minimum
+     UNION ALL SELECT id, value + 0 AS other FROM left_rows WHERE value >= 6
+     ORDER BY amount LIMIT 2 OFFSET 1`,
+    {parameters: {minimum: 100}}
+  );
+  expect(query.supportsGraphContribution).toBe(true);
+  using graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
+  graph.add(query, {id: 'compound'});
+  const result = graph.getContribution<GPUDataFrameUnionAllContribution>('compound');
+  expect(result.table.schema.fields.map(field => field.name)).toEqual(['id', 'amount']);
+  expect(result.getColumn('amount').values.data.map(chunk => chunk.length)).toEqual([3, 3]);
+  const {ordering} = result;
+  expect(ordering).toBeDefined();
+  const summary = device.createBuffer({byteLength: 12, usage: Buffer.STORAGE | Buffer.COPY_SRC});
+  try {
+    const handle = graph.importBuffer(
+      {id: 'compound-summary', byteLength: summary.byteLength, usage: summary.usage},
+      summary
+    );
+    addGPUAnalyticsWordPass(
+      graph,
+      'consume-compound-page',
+      1,
+      {
+        rows: {view: ordering!.rowIndices.data[0], access: 'read'},
+        counts: {view: ordering!.selectedCounts.data[0], access: 'read'},
+        summary: {
+          view: graph.createDataView(handle, {format: 'uint32', length: 3}),
+          access: 'write'
+        }
+      },
+      `
+let count = counts[0];
+summary[0] = count;
+if (count > 0u) {
+  summary[1] = rows[0];
+  summary[2] = rows[count - 1u];
+}
+`
+    );
+    left.destroy();
+    right.destroy();
+    using compiled = graph.compile();
+    const encoder = device.createCommandEncoder();
+    try {
+      compiled.encode(encoder, {parameters: {minimum: 3}});
+      device.submit(encoder.finish());
+      const bytes = await summary.readAsync();
+      expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset, 3))).toEqual([2, 3, 5]);
+    } finally {
+      encoder.destroy();
+    }
+  } finally {
+    summary.destroy();
   }
 });

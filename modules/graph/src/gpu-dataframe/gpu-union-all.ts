@@ -3,9 +3,13 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuDF.
 
-import type {CommandEncoder} from '@luma.gl/core';
 import {GPUVector, type GPUData} from '@luma.gl/graph/gpu-data';
-import {GPUCommandGraph, GPUVisibilityWorkflow} from '@luma.gl/graph/gpu-core';
+import {
+  GPUVisibilityWorkflow,
+  gpuCommandGraphContribution,
+  type GPUCommandGraph,
+  type GPUCommandGraphContributor
+} from '@luma.gl/graph/gpu-core';
 import {GPURecordBatch, GPUTable, type GPUField, type GPUTypeMap} from '@luma.gl/graph/gpu-tables';
 import {
   GPUDataFrame,
@@ -28,8 +32,12 @@ import {
 } from './gpu-analytics-compiler-utils';
 import {
   CompiledGPUDataFrameQuery,
-  compileGPUDataFrameQuery,
+  planGPUDataFrameExtendedQuery,
   type CompiledGPUDataFrameQueryProps,
+  type GPUDataFrameContributionOrdering,
+  type GPUDataFrameContributionSelection,
+  type GPUDataFrameExtendedQueryPlan,
+  type GPUDataFrameQueryContribution,
   type GPUDataFrameQueryParameters
 } from './gpu-query-compiler';
 
@@ -39,114 +47,130 @@ export class CompiledGPUDataFrameUnionAll extends CompiledGPUDataFrameQuery {
   readonly globalRowIndices?: GPUVector<'uint32'>;
   /** Number of entries to read from the global ordering. */
   readonly globalSelectedCount?: GPUVector<'uint32'>;
-  /** Independent branch graphs execute before the terminal graph in the same encoder. */
-  private readonly branches: readonly CompiledGPUDataFrameQuery[];
 
   /** @internal */
   constructor(
     props: CompiledGPUDataFrameQueryProps<GPUTypeMap>,
-    branches: readonly CompiledGPUDataFrameQuery[],
     ordering?: ReturnType<typeof addGPUGlobalOrdering>
   ) {
     super(props);
-    this.branches = branches;
     this.globalRowIndices = ordering?.globalRowIndices;
     this.globalSelectedCount = ordering?.globalSelectedCount;
   }
-
-  /** Encodes each input then applies the compound selection, ordering, and pagination. */
-  override encode(encoder: CommandEncoder, parameters: GPUDataFrameQueryParameters = {}) {
-    for (const branch of this.branches) branch.encode(encoder, parameters);
-    return super.encode(encoder, parameters);
-  }
-
-  /** Releases compound outputs before dropping the retained input queries. */
-  override destroy(): void {
-    super.destroy();
-    for (const branch of this.branches) branch.destroy();
-  }
 }
 
-/** A compiled branch exposes source-aligned table batches and a selection mask. */
-type UnionInput = (
-  graph: GPUCommandGraph<GPUDataFrameQueryParameters>
-) => CompiledGPUDataFrameQuery;
+/** Combined row selection and optional compound result order, borrowed from the command graph. */
+export type GPUDataFrameUnionAllContribution = GPUDataFrameQueryContribution & {
+  readonly ordering?: GPUDataFrameContributionOrdering;
+};
 
-/** Compiles GPU UNION ALL from independently compiled, source-aligned branches. @internal */
-export function compileGPUDataFrameUnionAll(
-  graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+/** An input plan that contributes source-aligned table batches and a selection mask. */
+type UnionInput = GPUCommandGraphContributor<GPUDataFrameQueryParameters, {id: string}>;
+
+type UnionPlan = GPUDataFrameExtendedQueryPlan<
+  CompiledGPUDataFrameUnionAll,
+  GPUDataFrameUnionAllContribution
+>;
+
+/** Plans GPU UNION ALL over source-aligned branch queries. @internal */
+export function planGPUDataFrameUnionAll(
   inputs: readonly UnionInput[],
   ordering?: readonly GPUGlobalSortKey[],
   page?: {offset: number; limit: number}
-): CompiledGPUDataFrameUnionAll {
-  /** Keeps sources and branch-derived values alive through compound execution. */
-  const branches: CompiledGPUDataFrameQuery[] = [];
-  /** Tracks fallback validity vectors and compound ordering output. */
+): UnionPlan {
+  return {
+    compile(graph) {
+      try {
+        return withUnionPlan(graph, `${graph.id}-union`, inputs, ordering, page, plan =>
+          plan.compile(graph)
+        );
+      } catch (error) {
+        graph.destroy();
+        throw error;
+      }
+    },
+    [gpuCommandGraphContribution](graph, {id}) {
+      return withUnionPlan(graph, id, inputs, ordering, page, plan =>
+        plan[gpuCommandGraphContribution](graph, {id})
+      );
+    }
+  };
+}
+
+/** Declares branch work and borrows its results while preparing the combined query. */
+function withUnionPlan<Result>(
+  graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+  id: string,
+  inputs: readonly UnionInput[],
+  ordering: readonly GPUGlobalSortKey[] | undefined,
+  page: {offset: number; limit: number} | undefined,
+  execute: (plan: UnionPlan) => Result
+): Result {
   const ownedVectors: GPUVector[] = [];
-  /** Union table with rebased row IDs and non-owning buffer wrappers. */
   let source: GPUDataFrame | undefined;
   try {
-    for (const [index, compile] of inputs.entries()) {
-      branches.push(compile(new GPUCommandGraph(graph.device, {id: 'union-branch-' + index})));
-    }
-    source = makeUnionSource(graph, branches, ownedVectors);
+    const branches = inputs.map((input, index) => {
+      const branchId = `${id}-branch-${index}`;
+      graph.add(input, {id: branchId});
+      return graph.getContribution<GPUDataFrameQueryContribution>(branchId);
+    });
+    source = makeUnionSource(graph, id, branches, ownedVectors);
     if (ordering) validateGPUGlobalSortCapacity(source, graph);
-    /** Non-owning view of branch masks in concatenation order. */
-    const branchSelection = new GPUVector({
-      type: 'data',
-      name: 'union-branch-selection',
-      format: 'uint32',
-      data: branches.flatMap(branch => branch.selectionMask.data),
-      ownsData: false
-    });
-    ownedVectors.push(branchSelection);
-    return compileGPUDataFrameQuery<
+    const masks = branches.flatMap(branch => branch.selectionMask.data);
+    const plan = planGPUDataFrameExtendedQuery<
       GPUTypeMap,
       GPUTypeMap,
       GPUTypeMap,
-      CompiledGPUDataFrameUnionAll
-    >(source, [], source.columnNames, graph, [], {
-      prepare: context => {
-        /** Original WHERE or JOIN selections in the order of the combined batches. */
-        const masks = graph.importGPUVector('union-branch-selection-view', branchSelection);
-        /** Rebased source ID of the next preserved batch. */
-        let sourceOffset = 0;
-        for (const [batchIndex, batch] of context.table.batches.entries()) {
-          /** Original selection for this compound batch. */
-          const mask = masks.data[batchIndex];
-          if (batch.numRows && mask?.length !== batch.numRows)
-            throw new Error('GPU SQL UNION ALL requires source-aligned branch results');
-          if (batch.numRows) {
-            graph.add(
-              new GPUVisibilityWorkflow({
-                id: 'union-select-' + batchIndex,
-                predicates: [{kind: 'selection', mask}],
-                outputMask: context.selectionMask.data[batchIndex],
-                output: context.rowIndices.data[batchIndex],
-                count: context.selectedCounts.data[batchIndex],
-                firstSourceIndex: sourceOffset
-              })
-            );
+      CompiledGPUDataFrameUnionAll,
+      GPUDataFrameContributionSelection & {ordering?: GPUDataFrameContributionOrdering}
+    >(
+      source,
+      [],
+      source.columnNames,
+      [],
+      {
+        prepare: context => {
+          let sourceOffset = 0;
+          for (const [batchIndex, batch] of context.table.batches.entries()) {
+            const mask = masks[batchIndex];
+            if (batch.numRows) {
+              if (mask?.length !== batch.numRows)
+                throw new Error('GPU SQL UNION ALL requires source-aligned branch results');
+              graph.add(
+                new GPUVisibilityWorkflow({
+                  id: `${id}-select-${batchIndex}`,
+                  predicates: [{kind: 'selection', mask}],
+                  outputMask: context.selectionMask.data[batchIndex],
+                  output: context.rowIndices.data[batchIndex],
+                  count: context.selectedCounts.data[batchIndex],
+                  firstSourceIndex: sourceOffset
+                })
+              );
+            }
+            sourceOffset += batch.numRows;
           }
-          sourceOffset += batch.numRows;
+          const sorted = ordering
+            ? addGPUGlobalOrdering(context, ordering, ownedVectors, `${id}-sort`)
+            : undefined;
+          if (!ordering && page) addGPUDataFrameSourcePage(context, page.offset, page.limit);
+          return {
+            table: context.table,
+            validity: context.validity,
+            dictionaries: context.dictionaries,
+            ownedVectors,
+            resultOrdering: sorted && {
+              rowIndices: sorted.globalRowIndices,
+              selectedCounts: sorted.globalSelectedCount
+            },
+            createCompiled: props => new CompiledGPUDataFrameUnionAll(props, sorted)
+          };
         }
-        /** Sorted pages are applied inside the global ordering pass. */
-        const sorted = ordering
-          ? addGPUGlobalOrdering(context, ordering, ownedVectors, 'union-sort')
-          : undefined;
-        if (!ordering && page) addGPUDataFrameSourcePage(context, page.offset, page.limit);
-        return {
-          table: context.table,
-          validity: context.validity,
-          dictionaries: context.dictionaries,
-          ownedVectors,
-          createCompiled: props => new CompiledGPUDataFrameUnionAll(props, branches, sorted)
-        };
-      }
-    });
+      },
+      (views, _selection, ordered) => ({...views, ordering: ordered})
+    );
+    return execute(plan);
   } catch (error) {
     for (const vector of ownedVectors) vector.destroy();
-    for (const branch of branches) branch.destroy();
     throw error;
   } finally {
     source?.destroy();
@@ -156,7 +180,8 @@ export function compileGPUDataFrameUnionAll(
 /** Aligns by position and rebases every source batch without copying its value buffers. */
 function makeUnionSource(
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
-  branches: readonly CompiledGPUDataFrameQuery[],
+  id: string,
+  branches: readonly GPUDataFrameQueryContribution[],
   ownedVectors: GPUVector[]
 ): GPUDataFrame {
   /** The first branch establishes output names and physical formats. */
@@ -232,7 +257,7 @@ function makeUnionSource(
           : branch.table.batches.map((batch, batchIndex) =>
               makeUnionValidChunk(
                 graph,
-                'union-valid-' + index + '-' + branchIndex + '-' + batchIndex,
+                `${id}-valid-${index}-${branchIndex}-${batchIndex}`,
                 batch.numRows,
                 ownedVectors
               )

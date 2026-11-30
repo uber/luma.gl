@@ -9,7 +9,10 @@ export {
   type GPUDataFrameUnnestOptions,
   type GPUDataFrameUnnestContribution
 } from './gpu-unnest';
-export {CompiledGPUDataFrameUnionAll} from './gpu-union-all';
+export {
+  CompiledGPUDataFrameUnionAll,
+  type GPUDataFrameUnionAllContribution
+} from './gpu-union-all';
 export {
   CompiledGPUDataFrameJoinPairs,
   GPUDataFrameJoinPairsQuery,
