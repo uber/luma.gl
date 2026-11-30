@@ -806,6 +806,7 @@ export type {
   GPUGraphSelectedResults
 } from './gpu-result-selection';
 
+export {bindOperation} from './gpu-operation-definition';
 export type {
   GPUGraphOperation,
   GPUGraphOperationBindings

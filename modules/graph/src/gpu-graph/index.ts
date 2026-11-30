@@ -165,6 +165,7 @@ export type {
   GPUGraphSelectedResults
 } from '../gpu-core/gpu-result-selection';
 
+export {bindOperation} from '../gpu-core/gpu-operation-definition';
 export type {
   GPUGraphOperation,
   GPUGraphOperationBindings

@@ -22,7 +22,7 @@ WebGPU lowering. The example uses the existing compaction primitive to implement
 stable selection. Each use can bind a different input, mask, output and count.
 
 ```ts
-import type {GPUGraphOperation} from '@luma.gl/graph/gpu-graph';
+import {bindOperation, composite, type GPUGraphOperation} from '@luma.gl/graph/gpu-graph';
 import {GPUCompaction} from '@luma.gl/graph/gpu-primitives';
 
 const rows = {type: 'vector', format: 'uint32'} as const;
@@ -51,6 +51,21 @@ The compiler derives the occurrence's read/write contract from the ports. It
 allocates the output with the input's capacity and chunk partition. The GPU writes
 the valid row count during execution. Use `id` for scratch and command names so
 unrolled iterations can allocate distinct resources.
+
+To nest the same fixed-port definition, call `bindOperation(definition, bindings, id?)`.
+It captures the named bindings and derives the same contract as the top-level call. The
+optional ID identifies this occurrence in diagnostics and defaults to the definition's
+type. For example, a named group can select rows from the same input using a second mask:
+
+```ts
+const selectAgain = bindOperation(selectRows, {
+  input: 'ids', flags: 'nextMask', output: 'refined', count: 'refinedLength'
+}, 'refine-selection');
+graph.add(composite, [selectAgain], {id: 'refinement'});
+```
+
+The bound step can also be used as a `gpuIf` or `gpuLoop` body. Configured definitions
+such as `gpuExpression` provide their own `.bind(props)` method.
 
 ## Contract types
 
