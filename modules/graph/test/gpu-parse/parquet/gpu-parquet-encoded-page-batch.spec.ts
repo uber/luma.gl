@@ -9,6 +9,7 @@ import {GPUCommandGraph, type GraphDataView} from '@luma.gl/graph/gpu-core';
 import {
   addGPUParquetEncodedPageBatchToGraph,
   createGPUParquetEncodedPageBatchInputBuffer,
+  gpuDecodeParquetPageBatch,
   planGPUParquetEncodedPageBatch,
   type GPUParquetDecodedPage
 } from '@luma.gl/graph/gpu-parse';
@@ -77,6 +78,61 @@ it('loaders.gl encoded pages batch Snappy, levels, and values in one graph', asy
     inputBuffer.destroy();
     valueReadback.destroy();
     levelReadback.destroy();
+  }
+});
+
+it('composes two encoded batches with the same page ordinals in one submission', async ({skip}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  using graph = new GPUCommandGraph(device, {id: 'parquet-two-batches'});
+  const buffers: Buffer[] = [];
+  const uploads: Buffer[] = [];
+  try {
+    const batches = [
+      [1, 2],
+      [3, 4]
+    ].map((values, index) => {
+      const expected = new Uint8Array(Float32Array.from(values).buffer);
+      const snappyValues = Uint8Array.from([8, 28, ...expected]);
+      const plan = planGPUParquetEncodedPageBatch(
+        makeBatch(Uint8Array.from([4, 1, ...snappyValues]), 'PLAIN')
+      );
+      const inputBuffer = createGPUParquetEncodedPageBatchInputBuffer(device, plan);
+      const readback = createReadbackBuffer(device, expected.byteLength);
+      buffers.push(inputBuffer, readback);
+      uploads.push(inputBuffer);
+      const id = `decoded-${index}`;
+      expect(graph.add(gpuDecodeParquetPageBatch, {id, plan, inputBuffer})).toBe(graph);
+      const {inputBuffer: borrowedUpload, pages} = graph.getContribution(
+        id,
+        gpuDecodeParquetPageBatch
+      );
+      expect(borrowedUpload).toBe(inputBuffer);
+      const page = pages[0];
+      if (page.mode !== 'gpu' || page.values.layout !== 'packed-bytes') {
+        throw new Error('Expected a GPU-decoded Float32 page');
+      }
+      addReadbackCopy(graph, page.values.values, readback, `${id}-values`);
+      return {readback, expected};
+    });
+
+    {
+      using compiled = graph.compile();
+      const encoder = device.createCommandEncoder();
+      try {
+        compiled.encode(encoder, {parameters: undefined});
+        device.submit(encoder.finish());
+        for (const {readback, expected} of batches) {
+          const result = await readback.readAsync();
+          expect(Array.from(result)).toEqual(Array.from(expected));
+        }
+      } finally {
+        encoder.destroy();
+      }
+    }
+    expect(uploads.every(buffer => !buffer.destroyed)).toBe(true);
+  } finally {
+    for (const buffer of buffers) buffer.destroy();
   }
 });
 

@@ -11,7 +11,7 @@ import {
   type GPUCommandGraphEncoding
 } from '@luma.gl/graph/gpu-core';
 import {
-  addGPUParquetEncodedPageBatchToGraph,
+  gpuDecodeParquetPageBatch,
   type GPUParquetEncodedPageBatch
 } from './gpu-parquet-encoded-page-batch';
 import type {GPUParquetEncodedPageBatchPlan} from './parquet-encoded-page-batch';
@@ -340,7 +340,9 @@ export class GPUParquetEncodedPageBatchStream<Parameters = void, Output = unknow
     });
     let output: Output | undefined;
     try {
-      const batch = addGPUParquetEncodedPageBatchToGraph(graph, templatePlan, inputBuffer);
+      const id = `${graph.id}-decode`;
+      graph.add(gpuDecodeParquetPageBatch, {id, plan: templatePlan, inputBuffer});
+      const batch = graph.getContribution(id, gpuDecodeParquetPageBatch);
       output = this.props.configureGraph({graph, batch, slotIndex});
       const compiled = graph.compile();
       return {inputBuffer, compiled, batch, output, destroyed: false};

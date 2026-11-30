@@ -723,6 +723,132 @@ it('GPUIVFFlatIndex reuses stable IDs while Crossfilter updates search and DataF
   }
 });
 
+it('replaces a resident IVF-flat index without invalidating compiled Crossfilter searches', async ({
+  skip
+}) => {
+  const testDevice = await getWebGPUTestDevice();
+  if (!testDevice) return skip();
+  const device = testDevice;
+
+  const category = new GPUVector({
+    type: 'data',
+    name: 'category',
+    format: 'uint32',
+    ownsData: true,
+    data: [Uint32Array.of(1, 2), Uint32Array.of(2, 1)].map(
+      values =>
+        new GPUData({
+          buffer: device.createBuffer({data: values, usage: Buffer.STORAGE}),
+          format: 'uint32',
+          length: values.length,
+          ownsBuffer: true
+        })
+    )
+  });
+  const firstIndexBuffers: Buffer[] = [];
+  const replacementIndexBuffers: Buffer[] = [];
+  const searchBuffers: Buffer[] = [];
+
+  function buildIndex(id: string, resources: Buffer[], sourceIds: readonly number[]) {
+    using graph = new GPUCommandGraph(device, {id});
+    const dataset = makeEmbeddingView(graph, resources, `${id}-dataset`, [
+      {values: Float32Array.of(0, 0, 1, 0), sourceIds: Uint32Array.from(sourceIds.slice(0, 2))},
+      {values: Float32Array.of(10, 10, 11, 10), sourceIds: Uint32Array.from(sourceIds.slice(2))}
+    ]);
+    const index = new GPUIVFFlatIndex({
+      id,
+      dataset,
+      listCount: 2,
+      centroids: makeOutput(graph, resources, `${id}-centroids`, 'float32', 4).view,
+      labels: makeOutput(graph, resources, `${id}-labels`, 'uint32', 4).view,
+      listCounts: makeOutput(graph, resources, `${id}-counts`, 'uint32', 2).view,
+      listOffsets: makeOutput(graph, resources, `${id}-offsets`, 'uint32', 3).view,
+      listSourceIds: makeOutput(graph, resources, `${id}-ids`, 'uint32', 4).view,
+      listRowIndices: makeOutput(graph, resources, `${id}-rows`, 'uint32', 4).view,
+      maxIterations: 3
+    });
+    index.addToGraph(graph);
+    using compiled = graph.compile();
+    const encoder = device.createCommandEncoder();
+    try {
+      compiled.encode(encoder, {parameters: undefined});
+      device.submit(encoder.finish());
+    } finally {
+      encoder.destroy();
+    }
+    return index;
+  }
+
+  function compileSearch(index: GPUIVFFlatIndex) {
+    using graph = new GPUCommandGraph(device, {id: `${index.id}-search`});
+    graph.add(gpuCrossfilterSelection, {
+      id: 'brush',
+      kind: 'range',
+      input: graph.importGPUVector('category', category)
+    });
+    const brush = graph.getContribution('brush', gpuCrossfilterSelection);
+    const queries = makeEmbeddingView(graph, searchBuffers, 'queries', [
+      {values: Float32Array.of(0, 0, 10, 10)}
+    ]);
+    const outputs = makeSearchOutputs(graph, searchBuffers, 'results', 2, 2);
+    importGPUIVFFlatIndex(graph, index).addSearchToGraph(graph, {
+      ...outputs.views,
+      queries,
+      filterMask: brush.mask,
+      k: 2,
+      probeCount: 1
+    });
+    const compiled = graph.compile();
+    return {
+      [Symbol.dispose]: () => compiled.destroy(),
+      async search(range: readonly [number, number]) {
+        brush.setRange(range);
+        const encoder = device.createCommandEncoder();
+        try {
+          compiled.encode(encoder, {parameters: undefined});
+          device.submit(encoder.finish());
+        } finally {
+          encoder.destroy();
+        }
+        return {
+          ids: await readUnsigned(outputs.outputIds, 4),
+          counts: await readUnsigned(outputs.resultCounts, 2)
+        };
+      }
+    };
+  }
+
+  try {
+    const first = buildIndex('first', firstIndexBuffers, [42, 7, 99, 3]);
+    {
+      using firstSearch = compileSearch(first);
+      expect(await firstSearch.search([1, 1])).toEqual({ids: [42, 3, 3, 42], counts: [2, 2]});
+
+      const replacement = buildIndex('replacement', replacementIndexBuffers, [142, 107, 199, 103]);
+      using replacementSearch = compileSearch(replacement);
+      expect(await replacementSearch.search([1, 1])).toEqual({
+        ids: [142, 103, 103, 142],
+        counts: [2, 2]
+      });
+      expect(await firstSearch.search([2, 2])).toEqual({ids: [7, 99, 99, 7], counts: [2, 2]});
+
+      firstSearch[Symbol.dispose]();
+      expect(firstIndexBuffers.every(buffer => !buffer.destroyed)).toBe(true);
+      for (const buffer of firstIndexBuffers) buffer.destroy();
+      expect(await replacementSearch.search([1, 2])).toEqual({
+        ids: [142, 107, 199, 103],
+        counts: [2, 2]
+      });
+    }
+    expect(replacementIndexBuffers.every(buffer => !buffer.destroyed)).toBe(true);
+  } finally {
+    category.destroy();
+    for (const buffer of [...firstIndexBuffers, ...replacementIndexBuffers, ...searchBuffers]) {
+      buffer.destroy();
+    }
+  }
+});
+
 it('GPUIVFFlatIndex initializes empty datasets and accepts zero-row query batches', async () => {
   const device = await getWebGPUTestDevice();
   if (!device) {

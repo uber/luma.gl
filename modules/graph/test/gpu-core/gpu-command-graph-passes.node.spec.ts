@@ -667,8 +667,13 @@ test('command graph owns contributions through abandonment, compilation and comp
   try {
     {
       using graph = new GPUCommandGraph(device);
-      expect(graph.add(contribute(abandon), {id: 'result'})).toBe(graph);
+      const definition = contribute(abandon);
+      expect(graph.add(definition, {id: 'result'})).toBe(graph);
       expect(graph.getContribution<typeof result>('result')).toBe(result);
+      expect(graph.getContribution('result', definition).name).toBe(result.name);
+      expect(() => graph.getContribution('result', contribute(abandon))).toThrow(
+        /different contributor/
+      );
       expect(abandon).not.toHaveBeenCalled();
     }
     expect(abandon).toHaveBeenCalledOnce();

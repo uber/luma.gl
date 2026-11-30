@@ -31,6 +31,8 @@ export {
 export {
   addGPUParquetEncodedPageBatchToGraph,
   createGPUParquetEncodedPageBatchInputBuffer,
+  gpuDecodeParquetPageBatch,
+  type GPUDecodeParquetPageBatchProps,
   type GPUParquetByteArrayPageValues,
   type GPUParquetDecodedPage,
   type GPUParquetEncodedPageBatch,

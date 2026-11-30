@@ -104,7 +104,7 @@ unless a function explicitly documents an isolated slice.
 | `GPUParquetNestedColumnLayout` | required, optional, list, or nested-list levels must preserve page chunks | one shared leaf layout plus element/row/list offsets for every requested schema depth |
 | `GPULZ4RawDecompressor` | a page body uses LZ4_RAW | semantic wrapper over `GPULZByteDecompressor` |
 | `GPUSnappyDecompressor` | a Parquet page body uses raw Snappy | semantic wrapper over `GPULZByteDecompressor` |
-| `addGPUParquetEncodedPageBatchToGraph` | a loaders.gl page-batch plan should become executable GPU work | decompression, level decoding, value decoding, dictionary reuse, and result graph views |
+| `gpuDecodeParquetPageBatch` | a loaders.gl page-batch plan should become executable GPU work | decompression, level decoding, value decoding, dictionary reuse, and result graph views |
 | `GPUParquetEncodedPageBatchStream` | repeated page batches have one stable decode layout | a fixed pool of upload buffers, compiled decode/consumer graphs, and FIFO backpressure |
 
 ## Common recipes
@@ -304,8 +304,8 @@ Request encoded pages and preserve only codecs that `gpu-parse` can decompress:
 import {ParquetSource} from '@loaders.gl/tables/parquet/bundled';
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
 import {
-  addGPUParquetEncodedPageBatchToGraph,
   createGPUParquetEncodedPageBatchInputBuffer,
+  gpuDecodeParquetPageBatch,
   planGPUParquetEncodedPageBatch
 } from '@luma.gl/graph/gpu-parse';
 
@@ -320,13 +320,18 @@ for await (const encodedBatch of source.readPages({
   });
   const inputBuffer = createGPUParquetEncodedPageBatchInputBuffer(device, plan);
   const graph = new GPUCommandGraph(device);
-  const decodedBatch = addGPUParquetEncodedPageBatchToGraph(graph, plan, inputBuffer);
+  graph.add(gpuDecodeParquetPageBatch, {id: 'decoded-pages', plan, inputBuffer});
+  const decodedBatch = graph.getContribution('decoded-pages', gpuDecodeParquetPageBatch);
 
   // Add table, filtering, rendering, or readback operations that consume decodedBatch.pages.
   const compiled = graph.compile();
   // Encode and submit the compiled graph, then destroy compiled and inputBuffer when finished.
 }
 ```
+
+Each contribution ID scopes its decoding passes and resources, so one graph can decode
+multiple batches. The graph owns the transient decoded pages. Keep each borrowed upload
+buffer alive until submitted work has finished.
 
 ### What the adapter does
 

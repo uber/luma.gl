@@ -86,8 +86,10 @@ Shared types for operation authors use the `GPUGraphOperation` prefix. For examp
 ## Command-graph contributions
 
 On a `GPUCommandGraph`, the two-argument form of `add` binds concrete graph views and
-typically takes an `id`. Retrieve the typed result with `getContribution<Result>(id)`
-before compiling. Consumers use the returned views to declare resource dependencies.
+typically takes an `id`. Before compiling, pass that ID and the same definition or query
+to `graph.getContribution(id, contributor)` to infer the result type and check which contributor
+produced it. Use `getContribution<Result>(id)` when a generic result needs a more specific type.
+Consumers use the returned views to declare resource dependencies.
 Use graph views within the graph that created them. A result returned as a concrete
 `GPUVector` can be imported into another graph. Encode its producer first and
 keep the owning compiled graph and any borrowed inputs alive through submission.

@@ -676,6 +676,15 @@ export class GPUCommandGraphEncoding {
   }
 }
 
+type GPUCommandGraphContributionSource<Result extends object = object> = {
+  [gpuCommandGraphContribution](...args: never[]): GPUCommandGraphContribution<Result>;
+};
+
+type GPUCommandGraphContributionEntry = {
+  contributor: GPUCommandGraphContributionSource;
+  contribution: GPUCommandGraphContribution;
+};
+
 /**
  * Declarative WebGPU command graph with explicit resource access and ownership.
  *
@@ -698,7 +707,7 @@ export class GPUCommandGraphBuilder<Parameters = void> {
   private readonly dynamicBufferHandles = new Map<DynamicBuffer, GraphBufferHandle>();
   private readonly nodes: GPUCommandGraphNode<Parameters>[] = [];
   private readonly nodeIds = new Set<string>();
-  private contributions = new Map<string, GPUCommandGraphContribution | undefined>();
+  private contributions = new Map<string, GPUCommandGraphContributionEntry | undefined>();
   private compiled = false;
   private destroyed = false;
 
@@ -963,12 +972,21 @@ export class GPUCommandGraphBuilder<Parameters = void> {
     return this;
   }
 
-  /** Gets a borrowed contribution result before compilation. The ID selects its result type. */
-  getContribution<Result extends object>(id: string): Result {
+  /**
+   * Gets a borrowed contribution result before compilation. Pass the same definition or query
+   * passed to add() to check its identity and infer the result type.
+   */
+  getContribution<Result extends object>(
+    id: string,
+    contributor?: GPUCommandGraphContributionSource<Result>
+  ): Result {
     this.assertMutable();
-    const contribution = this.contributions.get(id);
-    if (!contribution) throw new Error(`Unknown GPU command graph contribution "${id}"`);
-    return contribution.result as Result;
+    const entry = this.contributions.get(id);
+    if (!entry) throw new Error(`Unknown GPU command graph contribution "${id}"`);
+    if (contributor && entry.contributor !== contributor) {
+      throw new Error(`GPU command graph contribution "${id}" has a different contributor`);
+    }
+    return entry.contribution.result as Result;
   }
 
   /** Releases contributions if the builder is abandoned before compilation. */
@@ -977,7 +995,7 @@ export class GPUCommandGraphBuilder<Parameters = void> {
     this.destroyed = true;
     const contributions = this.contributions;
     this.contributions = new Map();
-    destroyGraphContributions(contributions.values());
+    destroyGraphContributions(Array.from(contributions.values(), entry => entry?.contribution));
   }
 
   /** Releases resources still owned by this builder at scope exit. */
@@ -1001,7 +1019,7 @@ export class GPUCommandGraphBuilder<Parameters = void> {
         contribution.destroy();
         throw new Error('GPU command graph was destroyed while adding a contribution');
       }
-      this.contributions.set(id, contribution);
+      this.contributions.set(id, {contributor, contribution});
     } catch (error) {
       this.contributions.delete(id);
       // A partial contribution can leave nodes referencing resources it already released.
@@ -1022,7 +1040,7 @@ export class GPUCommandGraphBuilder<Parameters = void> {
 
   private beginCompilation(): GPUCommandGraphContribution[] {
     this.assertMutable();
-    const contributions = Array.from(this.contributions.values());
+    const contributions = Array.from(this.contributions.values(), entry => entry?.contribution);
     if (!contributions.every(contribution => contribution !== undefined))
       throw new Error('Cannot compile a command graph while adding a contribution');
     this.compiled = true;

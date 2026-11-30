@@ -184,6 +184,13 @@ share the same WebGPU device. Query output and embedding chunks are tiled to act
 while persistent packed IVF arrays and the bounded query-by-list probe flags must each fit a
 storage binding.
 
+To replace an index while a compiled search still uses it, build the replacement into separate
+caller-owned buffers. Import it into the next search graph with `importGPUIVFFlatIndex()`. Once
+previous submissions have finished and the old search graph is retired, release the old buffers.
+The two graphs can share a Crossfilter source column if both indexes preserve its row order and
+chunk boundaries. If the replacement changes the source layout, import the matching filter
+column and rebuild its selection in the replacement graph.
+
 The current scope is Float32 fixed-size embeddings, Uint32 row identities, squared-Euclidean
 k-means, exact or IVF-flat search, full index rebuilds, and explicit selection masks. Native
 Float64 arithmetic, incremental index updates, distributed search, hierarchical graph indexes,
