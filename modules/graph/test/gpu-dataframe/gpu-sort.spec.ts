@@ -687,6 +687,8 @@ it('consumes local top-K and global page counts and row IDs in one graph', async
       graph.getContribution<GPUDataFrameSortContribution<GPUSortSourceSchema>>('local-top-k');
     const global =
       graph.getContribution<GPUDataFrameSortContribution<GPUSortSourceSchema>>('global-page');
+    expect(local.supportsQueryChaining).toBe(false);
+    expect(global.supportsQueryChaining).toBe(false);
     expect(local.getColumn('score').values.data.map(chunk => chunk.length)).toEqual([6, 0, 7]);
     expect(local.ordering.selectedCounts.data.map(chunk => chunk.length)).toEqual([1, 1, 1]);
     expect(global.ordering.selectedCounts.data.map(chunk => chunk.length)).toEqual([1]);

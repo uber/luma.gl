@@ -19,11 +19,10 @@ import {
   GPUDataFrame,
   type GPUDataFrameQueryContribution,
   type GPUDataFrameJoinContribution,
-  type GPUDataFrameGroupedAggregationContribution,
   type GPUDataFrameUnionAllContribution,
   type GPUDataFrameQueryParameters
 } from '@luma.gl/graph/gpu-dataframe';
-import {GPUSQLContext} from '@luma.gl/graph/gpu-sql';
+import {GPUSQLContext, type GPUSQLQueryContribution} from '@luma.gl/graph/gpu-sql';
 import {GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-tables';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import * as arrow from 'apache-arrow';
@@ -2004,12 +2003,20 @@ it('contributes grouped SQL values, HAVING selection, and paged ordering to a do
   const readback = device.createBuffer({byteLength: 32, usage: Buffer.COPY_DST | Buffer.MAP_READ});
   try {
     graph.add(query, {id: 'ranked-groups'});
-    const result =
-      graph.getContribution<GPUDataFrameGroupedAggregationContribution>('ranked-groups');
+    const result = graph.getContribution<GPUSQLQueryContribution>('ranked-groups');
+    if (
+      !('ordering' in result) ||
+      !result.ordering ||
+      !('selection' in result) ||
+      !result.selection
+    ) {
+      throw new Error('Expected selected and ordered groups');
+    }
+    expect(result.supportsQueryChaining).toBe(false);
     const values = result.getColumn('category').values.data[0];
-    const selected = result.selection!.selectedCounts.data[0];
-    const ordered = result.ordering!.rowIndices.data[0];
-    const orderedCount = result.ordering!.selectedCounts.data[0];
+    const selected = result.selection.selectedCounts.data[0];
+    const ordered = result.ordering.rowIndices.data[0];
+    const orderedCount = result.ordering.selectedCounts.data[0];
     const sources = [
       [values, 20],
       [selected, 4],
@@ -2190,6 +2197,7 @@ it('contributes UNION ALL with an ordered page over a join and projection', asyn
   expect(result.getColumn('amount').values.data.map(chunk => chunk.length)).toEqual([3, 3]);
   const {ordering} = result;
   expect(ordering).toBeDefined();
+  expect(result.supportsQueryChaining).toBe(false);
   const summary = device.createBuffer({byteLength: 12, usage: Buffer.STORAGE | Buffer.COPY_SRC});
   try {
     const handle = graph.importBuffer(

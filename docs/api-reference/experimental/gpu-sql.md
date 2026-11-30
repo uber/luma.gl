@@ -60,10 +60,18 @@ rendering and compute can use the compiled GPU resources directly. Call
 
 ### Use a SQL result in the same graph
 
-Check `query.graphContribution.supported` at planning time when accepting application-supplied
-SQL. Resident projections, grouping, ordering, pagination, aggregation, bounded joins, and
-`UNION ALL` can contribute results before the enclosing graph is compiled. When support is
-unavailable, the capability identifies the stage and tells you which method to call.
+Check `query.graphContribution` during CPU planning before allocating an enclosing graph.
+Resident projections, grouping, ordering, pagination, aggregation, bounded joins, and
+`UNION ALL` can contribute results. Use the capability to choose the execution path.
+
+| Capability | Caller action |
+| --- | --- |
+| `supported: true` | Add the query with `graph.add(query, {id})` and get the borrowed result before compiling. |
+| `supported: false, executeWith: 'compile'` | Use `query.compile(graph)` to execute the query on its own. |
+| `supported: false, executeWith: 'execute'` | Iterate `plan.execute()` for a spill plan that reaches host memory or storage. |
+
+An unsupported capability includes the stage that requires the standalone path. The example
+below uses the result type for a projection because the SQL is known in advance.
 
 ```ts
 const query = context.query(
@@ -85,10 +93,14 @@ device.submit(commandEncoder.finish());
 The column retains source row order and batch boundaries. Use the selection mask for filtered
 rows and the validity sidecar for nulls. The enclosing graph keeps the contribution’s GPU resources alive. See [DataFrame query contributions](/docs/api-reference/experimental/gpu-dataframe-operations#contribute-a-query-to-an-enclosing-graph).
 
-Grouped queries expose their aggregate columns through the same `getColumn()` method.
-Use `GPUDataFrameGroupedAggregationContribution` for their result. For observed grouping or
-`HAVING`, its `selection` contains the active group rows after filtering and pagination. If the query uses `ORDER BY`,
-`ordering` supplies ordered indices into the physical grouping columns and the count after paging.
+For dynamic resident SQL, use `getContribution<GPUSQLQueryContribution>(id)`. Every result
+exposes `getColumn()`, and `supportsQueryChaining` indicates whether another DataFrame row query
+can consume it in the same graph. An ordered result exposes the row IDs and active counts
+through `ordering`. Use those views to consume rows in query order after paging.
+
+Use `GPUDataFrameGroupedAggregationContribution` for a known grouped query. In an observed
+grouping or a query with `HAVING`, `selection` describes the active group rows.
+
 
 For a unique-right join, read `GPUDataFrameJoinContribution` from the graph. Projected right
 values and their validity are aligned to the physical left rows. `rightRowIndices` and

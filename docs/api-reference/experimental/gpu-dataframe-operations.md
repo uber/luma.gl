@@ -236,7 +236,10 @@ graph.add(
 ```
 
 The callback builds a row query from the supplied source. Contribute it before compiling the
-original graph. Ordered contributions require an explicit materialization step before another query.
+original graph. When handling results from different query shapes, check
+`result.supportsQueryChaining` before building the next query. Ordered results expose
+`ordering.rowIndices` and `ordering.selectedCounts`; a GPU consumer can use those views directly
+to visit rows in order. Materialize that order if another DataFrame query needs it.
 
 The builder owns the contribution until compilation transfers ownership to the compiled graph.
 Scope exit releases the contribution through whichever graph owns it. Use `query.compile(graph)` to own and execute the

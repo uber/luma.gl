@@ -45,6 +45,7 @@ it('contributes dense groups and their nullable metrics to an enclosing graph', 
       >('totals');
     expect(result.table.numRows).toBe(4);
     expect(result.selection).toBeUndefined();
+    expect(result.supportsQueryChaining).toBe(true);
     graph.add(
       result.query(source => source.filter(column('totalFare').greaterThan(literal(30)))),
       {id: 'high-totals'}

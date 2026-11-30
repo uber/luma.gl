@@ -167,7 +167,9 @@ export type GPUDataFrameTableContribution<T extends GPUTypeMap = GPUTypeMap> = {
   /** Borrowed physical validity vectors in table batch order. */
   readonly validity: Readonly<GPUDataFrameValidity<T>>;
   readonly dictionaries: Readonly<GPUDataFrameDictionaries<T>>;
-  /** Build a filter or projection over this unordered result in the same command graph. */
+  /** Whether query() can filter or project this result while preserving its row semantics. */
+  readonly supportsQueryChaining: boolean;
+  /** Build a filter or projection over an unordered result before compiling its graph. */
   query<Logical extends GPUTypeMap, Selected extends keyof Logical & string>(
     build: (source: GPUDataFrame<T>) => GPUDataFrameQuery<Logical, Selected, T>
   ): GPUCommandGraphContributor<GPUDataFrameQueryParameters, {id: string}>;
@@ -525,6 +527,7 @@ function createGPUDataFrameTableContribution<Result extends GPUTypeMap, Fields e
       validity: resources.validity,
       dictionaries: resources.dictionaries,
       ...views,
+      supportsQueryChaining: !ordered,
       query<Logical extends GPUTypeMap, Selected extends keyof Logical & string>(
         build: (source: GPUDataFrame<Result>) => GPUDataFrameQuery<Logical, Selected, Result>
       ) {

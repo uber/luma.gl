@@ -62,6 +62,7 @@ import type {
 import type {
   CompiledGPUDataFrameQuery,
   GPUDataFrameQueryContribution,
+  GPUDataFrameSortContribution,
   GPUDataFrameGroupedAggregationContribution,
   GPUDataFrameQueryParameters
 } from '../gpu-dataframe/gpu-query-compiler';
@@ -167,6 +168,7 @@ export type GPUSQLExplanation = Readonly<{
 /** A SQL result with source-row or aggregate metadata, as supplied by its plan. */
 export type GPUSQLQueryContribution =
   | GPUDataFrameQueryContribution
+  | GPUDataFrameSortContribution
   | GPUDataFrameGroupedAggregationContribution
   | GPUDataFrameJoinContribution
   | GPUDataFrameUnionAllContribution;
