@@ -4,6 +4,8 @@
 
 import type {Binding, BindingDeclaration} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
+import {setGPUComputeDispatchWorkgroups} from '../gpu-core/gpu-command-dispatch-metadata';
+import {addGPUCommandNodes, createGPUComputeCommandNode} from '../gpu-core/gpu-command-node';
 import type {GPUCommandGraph, GraphDataView, GraphResourceUse} from '@luma.gl/graph/gpu-core';
 import {createTransientView, getViewBinding, getViewElementOffset} from '@luma.gl/graph/gpu-core';
 import type {GPUVolumeBufferChannel} from './types';
@@ -179,6 +181,11 @@ export class GPUVolumeMorphology {
 
   /** Adds one bounded 4x4x4 compute dispatch with workgroup-shared values and validity. */
   addToGraph<Parameters>(graph: GPUCommandGraph<Parameters>): void {
+    addGPUCommandNodes(graph, this.getCommandNodes(graph));
+  }
+
+  /** Builds the compute node with its exact three-dimensional dispatch. */
+  getCommandNodes<Parameters>(graph: GPUCommandGraph<Parameters>) {
     const dispatch = validateMorphologyGraphResources(graph, this);
     const resources: GraphResourceUse[] = [
       {buffer: this.input.values, usage: 'storage-read'},
@@ -187,7 +194,7 @@ export class GPUVolumeMorphology {
     ];
     if (this.input.validity) resources.push({buffer: this.input.validity, usage: 'storage-read'});
 
-    graph.addComputePass({
+    const node = createGPUComputeCommandNode<Parameters>({
       id: this.id,
       resources,
       compile: ({device}) => {
@@ -226,6 +233,7 @@ export class GPUVolumeMorphology {
         };
       }
     });
+    return [setGPUComputeDispatchWorkgroups(node, dispatch)];
   }
 
   private getShaderSource(): string {
@@ -437,11 +445,15 @@ abstract class GPUVolumeComposedMorphology {
 
   /** Adds one radius-zero identity or two ordered passes with graph-owned typed scratch. */
   addToGraph<Parameters>(graph: GPUCommandGraph<Parameters>): void {
+    addGPUCommandNodes(graph, this.getCommandNodes(graph));
+  }
+
+  /** Builds the ordered pair with graph-owned sample and validity scratch. */
+  getCommandNodes<Parameters>(graph: GPUCommandGraph<Parameters>) {
     if (this.radius === 0) {
-      new GPUVolumeMorphology(
+      return new GPUVolumeMorphology(
         addMorphologyOperation(this.props, this.firstOperation, this.id)
-      ).addToGraph(graph);
-      return;
+      ).getCommandNodes(graph);
     }
 
     validateMorphologyGraphResources(graph, this);
@@ -469,25 +481,26 @@ abstract class GPUVolumeComposedMorphology {
         voxelCount
       );
       assertVolumeStorageBindingFits(graph.device, intermediateValues, `${this.id} intermediate`);
-      new GPUVolumeMorphology({
-        ...this.props,
-        id: `${this.id}-${this.firstOperation}`,
-        output: intermediateValues,
-        outputValidity: intermediateValidity,
-        operation: this.firstOperation
-      }).addToGraph(graph);
-      new GPUVolumeMorphology({
-        ...this.props,
-        id: `${this.id}-${this.secondOperation}`,
-        input: {
-          id: `${this.id}-intermediate`,
-          format: 'uint32',
-          values: intermediateValues,
-          validity: intermediateValidity
-        },
-        operation: this.secondOperation
-      }).addToGraph(graph);
-      return;
+      return [
+        ...new GPUVolumeMorphology({
+          ...this.props,
+          id: `${this.id}-${this.firstOperation}`,
+          output: intermediateValues,
+          outputValidity: intermediateValidity,
+          operation: this.firstOperation
+        }).getCommandNodes(graph),
+        ...new GPUVolumeMorphology({
+          ...this.props,
+          id: `${this.id}-${this.secondOperation}`,
+          input: {
+            id: `${this.id}-intermediate`,
+            format: 'uint32',
+            values: intermediateValues,
+            validity: intermediateValidity
+          },
+          operation: this.secondOperation
+        }).getCommandNodes(graph)
+      ];
     }
 
     const intermediateValues = createTransientView(
@@ -497,24 +510,26 @@ abstract class GPUVolumeComposedMorphology {
       voxelCount
     );
     assertVolumeStorageBindingFits(graph.device, intermediateValues, `${this.id} intermediate`);
-    new GPUVolumeMorphology({
-      ...this.props,
-      id: `${this.id}-${this.firstOperation}`,
-      output: intermediateValues,
-      outputValidity: intermediateValidity,
-      operation: this.firstOperation
-    }).addToGraph(graph);
-    new GPUVolumeMorphology({
-      ...this.props,
-      id: `${this.id}-${this.secondOperation}`,
-      input: {
-        id: `${this.id}-intermediate`,
-        format: 'float32',
-        values: intermediateValues,
-        validity: intermediateValidity
-      },
-      operation: this.secondOperation
-    }).addToGraph(graph);
+    return [
+      ...new GPUVolumeMorphology({
+        ...this.props,
+        id: `${this.id}-${this.firstOperation}`,
+        output: intermediateValues,
+        outputValidity: intermediateValidity,
+        operation: this.firstOperation
+      }).getCommandNodes(graph),
+      ...new GPUVolumeMorphology({
+        ...this.props,
+        id: `${this.id}-${this.secondOperation}`,
+        input: {
+          id: `${this.id}-intermediate`,
+          format: 'float32',
+          values: intermediateValues,
+          validity: intermediateValidity
+        },
+        operation: this.secondOperation
+      }).getCommandNodes(graph)
+    ];
   }
 }
 

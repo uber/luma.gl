@@ -95,8 +95,8 @@ export const gpuVolumeThreshold = {
         [output, 'uint32', voxelCount],
         [outputValidity, 'uint32', voxelCount]
       ],
-      context => {
-        new GPUVolumeThreshold({
+      context =>
+        bindVolumeThresholdCommands({
           ...options,
           id,
           input: resolveChannel(context, channel),
@@ -106,11 +106,10 @@ export const gpuVolumeThreshold = {
             outputValidity === undefined
               ? undefined
               : resolveView<'uint32'>(context, outputValidity)
-        }).addToGraph(context.graph);
-        return [];
-      }
+        })
     );
   },
+  commands: bindVolumeThresholdCommands,
   [gpuCommandGraphContribution]<Parameters>(
     graph: GPUCommandGraph<Parameters>,
     props: GPUVolumeThresholdContributionProps
@@ -121,11 +120,20 @@ export const gpuVolumeThreshold = {
       props.outputValidity === true
         ? createTransientView(graph, props.id + '-validity', 'uint32', length)
         : props.outputValidity;
-    new GPUVolumeThreshold({...props, output, outputValidity}).addToGraph(graph);
+    graph.add(bindVolumeThresholdCommands({...props, output, outputValidity}));
     return {result: {output, outputValidity}, destroy() {}};
   }
 } as const satisfies GPUGraphOperation &
-  GPUCommandGraphContributor<void, GPUVolumeThresholdContributionProps>;
+  GPUCommandGraphContributor<void, GPUVolumeThresholdContributionProps> & {
+    commands: typeof bindVolumeThresholdCommands;
+  };
+
+/** Bind caller-owned threshold destinations for nested command producers. */
+function bindVolumeThresholdCommands(
+  props: GPUVolumeThresholdProps
+): Pick<GPUVolumeThreshold, 'getCommandNodes'> {
+  return new GPUVolumeThreshold(props);
+}
 
 /** Dilation, erosion, opening or closing over one dense volume. */
 export type GPUVolumeMorphologyOperationProps = Omit<
@@ -182,7 +190,6 @@ export const gpuVolumeMorphology = {
     const id = options.id ?? output + '-volume-morphology';
     const voxelCount = validateVolumeDimensions(options, id);
     const channel = {...input};
-    const Morphology = MORPHOLOGY[operation];
     return bindVolumeOperation(
       id,
       [
@@ -213,11 +220,11 @@ export const gpuVolumeMorphology = {
                 input: resolveChannel(context, channel),
                 output: resolveView<'float32'>(context, output)
               };
-        new Morphology(props).addToGraph(context.graph);
-        return [];
+        return bindVolumeMorphologyCommands({...props, operation});
       }
     );
   },
+  commands: bindVolumeMorphologyCommands,
   [gpuCommandGraphContribution]<Parameters>(
     graph: GPUCommandGraph<Parameters>,
     {operation, ...props}: GPUVolumeMorphologyContributionProps
@@ -225,7 +232,6 @@ export const gpuVolumeMorphology = {
     const length = validateVolumeDimensions(props, props.id);
     const outputValidity =
       props.outputValidity ?? createTransientView(graph, props.id + '-validity', 'uint32', length);
-    const Morphology = MORPHOLOGY[operation];
     const concrete: GPUVolumeDilationProps =
       props.mode === 'binary'
         ? {
@@ -240,11 +246,24 @@ export const gpuVolumeMorphology = {
               props.output ?? createTransientView(graph, props.id + '-values', 'float32', length),
             outputValidity
           };
-    new Morphology(concrete).addToGraph(graph);
+    graph.add(bindVolumeMorphologyCommands({...concrete, operation}));
     return {result: {output: concrete.output, outputValidity}, destroy() {}};
   }
 } as const satisfies GPUGraphOperation &
-  GPUCommandGraphContributor<void, GPUVolumeMorphologyContributionProps>;
+  GPUCommandGraphContributor<void, GPUVolumeMorphologyContributionProps> & {
+    commands: typeof bindVolumeMorphologyCommands;
+  };
+
+/** Bind an explicit morphology destination for use inside a nested command producer. */
+function bindVolumeMorphologyCommands({
+  operation,
+  ...props
+}: GPUVolumeDilationProps & {
+  operation: GPUVolumeMorphologyOperationProps['operation'];
+}): Pick<GPUVolumeDilation, 'getCommandNodes'> {
+  const Morphology = MORPHOLOGY[operation];
+  return new Morphology(props);
+}
 
 /** Name the foreground mask, sparse labels, and GPU convergence results. */
 export type GPUVolumeConnectedComponentsOperationProps = Omit<

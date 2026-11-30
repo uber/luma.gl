@@ -3,7 +3,13 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, Texture, type Device, type VertexFormat} from '@luma.gl/core';
-import {GPUCommandGraph, GPUGraph, type GraphDataView} from '@luma.gl/graph/gpu-core';
+import {
+  GPUCommandGraph,
+  GPUGraph,
+  gpuIf,
+  gpuScalarLiteral,
+  type GraphDataView
+} from '@luma.gl/graph/gpu-core';
 import {GPUVector} from '@luma.gl/graph/gpu-data';
 import {
   gpuVolumeConnectedComponents,
@@ -141,6 +147,72 @@ it('composes named volume operations without losing nodata or submitting between
     readback.destroy();
     compiled.destroy();
     for (const vector of Object.values(input)) vector.destroy();
+  }
+});
+
+it.for([
+  0, 1
+])('preserves all depth workgroups in a GPU-predicated volume pair (%i)', async (enabled, {
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+
+  const grid = {width: 1, height: 1, depth: 5};
+  const density = new GPUVector({
+    type: 'buffer',
+    name: 'density',
+    format: 'float32',
+    length: grid.depth,
+    ownsBuffer: true,
+    buffer: makeBuffer(device, new Float32Array(grid.depth).fill(2))
+  });
+  const published = makeBuffer(device, new Uint32Array(grid.depth).fill(7));
+  const closed = new GPUVector({
+    type: 'buffer',
+    name: 'closed',
+    format: 'uint32',
+    length: grid.depth,
+    buffer: published
+  });
+  try {
+    const graph = new GPUGraph();
+    graph.addInput('density', {type: 'vector', format: 'float32'});
+    graph.compiler.vector('seeds', 'uint32', grid.depth);
+    graph.compiler.vector('closed-validity', 'uint32', grid.depth);
+    graph.compiler.vector('closed', 'uint32', grid.depth, {external: true});
+    const active = graph.compiler.scalar('active', 'uint32');
+    graph.add(gpuScalarLiteral, {output: active, value: enabled});
+    graph.add(gpuIf, {
+      predicate: {id: 'active', source: 'gpu', value: active},
+      body: [
+        gpuVolumeThreshold.bind({
+          ...grid,
+          input: {values: 'density'},
+          threshold: 1,
+          output: 'seeds'
+        }),
+        gpuVolumeMorphology.bind({
+          ...grid,
+          input: {values: 'seeds'},
+          mode: 'binary',
+          operation: 'close',
+          borderMode: 'clamp',
+          radius: 1,
+          output: 'closed',
+          outputValidity: 'closed-validity'
+        })
+      ]
+    });
+    using compiled = graph.compile(device, {outputs: ['closed']});
+    await compiled.run({inputs: {density, closed}});
+    expect(await readUint32(published, grid.depth)).toEqual(
+      new Array<number>(grid.depth).fill(enabled ? 1 : 7)
+    );
+  } finally {
+    density.destroy();
+    closed.destroy();
+    published.destroy();
   }
 });
 

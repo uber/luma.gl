@@ -106,10 +106,17 @@ voxels stay missing. With `noDataPolicy: 'ignore'`, a valid voxel can still use 
 neighbors. Inspect `converged` and `overflow` before using the measurements.
 
 Use `compiled.prepare({inputs})` to record the same pipeline into a caller-owned encoder.
+Threshold and morphology can also be bound inside a GPU conditional with
+`gpuVolumeThreshold.bind(props)` and `gpuVolumeMorphology.bind(props)`. Declare their output values
+before adding the conditional. Supply an execution binding for any destination that a later pass
+may read even when the conditional skips its writes.
+
 ### Compose with concrete buffer views
 
 Use the same operations in a `GPUCommandGraph`. Pass concrete views for inputs and use
-`getContribution(id)` to pass outputs to the next stage before compiling.
+`getContribution(id)` to pass outputs to the next stage before compiling. When a nested command
+producer supplies concrete destinations, use `gpuVolumeThreshold.commands(props)` or
+`gpuVolumeMorphology.commands(props)`.
 
 ```ts
 import type {

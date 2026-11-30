@@ -4,6 +4,8 @@
 
 import type {Binding, BindingDeclaration} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
+import {setGPUComputeDispatchWorkgroups} from '../gpu-core/gpu-command-dispatch-metadata';
+import {addGPUCommandNodes, createGPUComputeCommandNode} from '../gpu-core/gpu-command-node';
 import type {GPUCommandGraph, GraphDataView, GraphResourceUse} from '@luma.gl/graph/gpu-core';
 import {getViewBinding, getViewElementOffset} from '@luma.gl/graph/gpu-core';
 import type {GPUVolumeBufferChannel} from './types';
@@ -63,6 +65,7 @@ export class GPUVolumeThreshold {
   readonly operation: GPUVolumeThresholdOperation;
   readonly inclusive: boolean;
 
+  /** @deprecated Use `graph.add(gpuVolumeThreshold, props)` or `gpuVolumeThreshold.commands(props)`. */
   constructor(props: GPUVolumeThresholdProps) {
     this.id = props.id ?? 'gpu-volume-threshold';
     this.width = props.width;
@@ -144,6 +147,11 @@ export class GPUVolumeThreshold {
 
   /** Adds one bounded three-dimensional classification pass; its pipeline belongs to the graph. */
   addToGraph<Parameters>(graph: GPUCommandGraph<Parameters>): void {
+    addGPUCommandNodes(graph, this.getCommandNodes(graph));
+  }
+
+  /** Builds the compute node with its exact three-dimensional dispatch. */
+  getCommandNodes<Parameters>(graph: GPUCommandGraph<Parameters>) {
     const gpuThreshold = getGPUThreshold(this.threshold);
     const inputViews = [
       this.input.values,
@@ -173,7 +181,7 @@ export class GPUVolumeThreshold {
     if (gpuThreshold) resources.push({buffer: gpuThreshold, usage: 'storage-read'});
     if (outputValidity) resources.push({buffer: outputValidity, usage: 'storage-write'});
 
-    graph.addComputePass({
+    const node = createGPUComputeCommandNode<Parameters>({
       id: this.id,
       resources,
       compile: ({device}) => {
@@ -232,6 +240,7 @@ export class GPUVolumeThreshold {
         };
       }
     });
+    return [setGPUComputeDispatchWorkgroups(node, dispatch)];
   }
 
   private getShaderSource(gpuThreshold?: GraphDataView<'float32'>): string {
