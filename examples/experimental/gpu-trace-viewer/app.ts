@@ -52,7 +52,7 @@ import {
   gpuTracePixelMipmap,
   GPUTraceTemporalIndex,
   GPUTraceTemporalIndexBuilder,
-  GPUTraceTimeBuckets
+  gpuTraceTimeBuckets
 } from '@luma.gl/graph/gpu-trace';
 import {buildSdfFontAtlas} from '@luma.gl/engine/text';
 import {DictionaryTextRenderer} from '@luma.gl/engine/text-experimental';
@@ -2339,7 +2339,8 @@ export default class GPUTraceViewerAnimationLoopTemplate extends AnimationLoopTe
       publicationId: 'histogram',
       completeness: 'partial'
     });
-    new GPUTraceTimeBuckets({
+    graph.add(gpuTraceTimeBuckets, {
+      bucketCount: TRACE_TIME_BUCKET_COUNT,
       id: 'trace-time-profile',
       trace: source,
       domain: aggregationWindow,
@@ -2372,7 +2373,7 @@ export default class GPUTraceViewerAnimationLoopTemplate extends AnimationLoopTe
           'time-bucket-idle-lane-time'
         )
       }
-    }).addToGraph(graph);
+    });
     addTraceAnalyticsPublicationBoundary(graph, {
       id: 'trace-analytics-ready',
       result: resultHandle,

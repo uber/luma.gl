@@ -49,12 +49,15 @@ export {
 } from './gpu-trace-time-buckets';
 export type {
   GPUTraceTimeBucketDomain,
+  GPUTraceTimeBucketOccupancy,
   GPUTraceTimeBucketSource,
   GPUTraceTimeBucketsProps,
   GPUTraceTimeWindowContributionProps,
   GPUTraceTimeWindowProps,
   GPUTraceTimeWindowResult,
-  GPUTraceTimeBucketsOperationProps
+  GPUTraceTimeBucketsContributionProps,
+  GPUTraceTimeBucketsOperationProps,
+  GPUTraceTimeBucketsResult
 } from './gpu-trace-time-buckets';
 
 export {GPUTraceTemporalIndex} from './gpu-trace-temporal-index';

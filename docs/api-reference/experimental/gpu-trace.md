@@ -210,7 +210,14 @@ graph.add(gpuTraceTimeWindow, {
 });
 const {output: timeSelection} = graph.getContribution<GPUTraceTimeWindowResult>('window');
 new GPUTraceInteraction({...interaction, timeSelection}).addToGraph(graph);
-new GPUTraceTimeBuckets({...summary, trace, domain, selection: timeSelection}).addToGraph(graph);
+graph.add(gpuTraceTimeBuckets, {
+  id: 'activity',
+  trace,
+  domain,
+  selection: timeSelection,
+  bucketCount: 64
+});
+const activity = graph.getContribution<GPUTraceTimeBucketsResult>('activity');
 ```
 
 The mask selects spans with positive overlap. The renderer applies its duration, hierarchy,
@@ -235,7 +242,7 @@ views together.
 | [`GPUTraceAnomalyScoring`](/docs/api-reference/experimental/gpu-trace/anomaly-scoring) | Explicit peer-baseline duration and error scoring with GPU-resident scores, masks, and compact validation summary |
 | [`GPUTraceComparison`](/docs/api-reference/experimental/gpu-trace/comparison) | Dictionary-aligned current/baseline group deltas and explicit regression scoring |
 | [`GPUTraceAggregation`](/docs/api-reference/experimental/gpu-trace/aggregation) | GPU-resident grouping, duration statistics, and clipped trace-time buckets |
-| `GPUTraceTimeBuckets` | Builds trace-time utilization and duration summaries for viewport, measured, or full-trace intervals |
+| `gpuTraceTimeBuckets` | Builds trace-time utilization and duration summaries for viewport, measured, or full-trace intervals |
 | `GPUTraceAnalyticsOutputLayout` | Named, packed chart-result views and typed compact-readback decoding without duplicated byte-offset arithmetic |
 | `GPU_TRACE_SPAN_RECORD_WORD_LENGTH` | Number of 32-bit words in one canonical trace span |
 | `GPU_TRACE_LINK_RECORD_WORD_LENGTH` | Number of 32-bit words in one dependency record |

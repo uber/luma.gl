@@ -79,19 +79,22 @@ the accepted dense key range, and keys outside that range are ignored.
 ## Trace-time buckets
 
 ```ts
-import {GPUTraceTimeBuckets} from '@luma.gl/graph/gpu-trace';
+import {gpuTraceTimeBuckets, type GPUTraceTimeBucketsResult} from '@luma.gl/graph/gpu-trace';
 
-new GPUTraceTimeBuckets({
+graph.add(gpuTraceTimeBuckets, {
+  id: 'activity',
   trace: traceView,
   domain: [traceStart, traceEnd],
   selection: interaction.visibleMask,
-  countOutput: intersectingSpanCounts,
-  durationOutput: clippedDurationSums
-}).addToGraph(graph);
+  bucketCount: 64
+});
+const {countOutput, durationOutput} =
+  graph.getContribution<GPUTraceTimeBucketsResult>('activity');
 ```
 
-The output length defines an equal-width trace-time partition. A span contributes once to every
-bucket it intersects, and its duration contribution is clipped at the bucket boundaries. For
+Each output contains one row per equal-width bucket. By default the graph allocates both outputs.
+Pass `countOutput` or `durationOutput` to write into caller-owned views of length `bucketCount`.
+A span contributes once to every bucket it intersects. Its duration is clipped at the bucket boundaries. For
 traces that guarantee non-overlapping spans within each lane, dividing a bucket's duration sum by
 `bucketDuration * laneCount` yields utilization. Overlapping spans intentionally produce summed
 occupancy rather than an interval union.

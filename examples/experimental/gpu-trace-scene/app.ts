@@ -18,7 +18,7 @@ import {
   GPUTraceInteraction,
   GPUTraceScene,
   getGPUTracePickingShader,
-  GPUTraceTimeBuckets,
+  gpuTraceTimeBuckets,
   gpuTraceTimeWindow,
   type GPUTraceTimeWindowResult
 } from '@luma.gl/graph/gpu-trace';
@@ -334,14 +334,15 @@ export default class GPUTraceSceneAnimationLoopTemplate extends AnimationLoopTem
       length: 1,
       byteOffset: (dataset.groups.length + 1) * UINT32_BYTE_LENGTH
     });
-    new GPUTraceTimeBuckets({
+    graph.add(gpuTraceTimeBuckets, {
+      bucketCount: 1,
       id: 'scene-trace-window-summary',
       trace: source,
       domain,
       selection: timeSelection,
       countOutput: windowCount,
       durationOutput: windowDuration
-    }).addToGraph(graph);
+    });
     const groupOverflows = makeUint32('group-overflows', new Uint32Array(dataset.groups.length));
     const groupOverflow = makeUint32('group-overflow', new Uint32Array(1));
     graph.add(

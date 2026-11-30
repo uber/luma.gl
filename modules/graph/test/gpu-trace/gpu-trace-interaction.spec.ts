@@ -14,7 +14,7 @@ import {
 import {
   GPUTraceInteraction,
   GPUTraceScene,
-  GPUTraceTimeBuckets,
+  gpuTraceTimeBuckets,
   gpuTraceTimeWindow,
   type GPUTraceTimeWindowResult,
   type GPUTraceInteractionProps
@@ -163,7 +163,9 @@ it('shares a strided trace time window between stable draw rows and interval ana
     });
     const {output: timeSelection} = graph.getContribution<GPUTraceTimeWindowResult>('scene-window');
     new GPUTraceInteraction({...fixture.props, timeSelection}).addToGraph(graph);
-    new GPUTraceTimeBuckets({
+    graph.add(gpuTraceTimeBuckets, {
+      bucketCount: 1,
+      id: 'time-summary',
       trace,
       domain,
       selection: timeSelection,
@@ -177,7 +179,7 @@ it('shares a strided trace time window between stable draw rows and interval ana
         length: 1,
         byteOffset: 8
       })
-    }).addToGraph(graph);
+    });
 
     using compiled = graph.compile();
     const assertFrame = async (

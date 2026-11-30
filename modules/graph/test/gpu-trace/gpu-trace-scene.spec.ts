@@ -34,6 +34,7 @@ import {
   GPUTraceTimeBuckets,
   gpuTracePixelMipmap,
   gpuTraceTimeBuckets,
+  type GPUTraceTimeBucketsResult,
   gpuTraceTimeWindow,
   type GPUTraceTimeWindowResult
 } from '@luma.gl/graph/gpu-trace';
@@ -1762,11 +1763,12 @@ it('GPUTraceTimeBuckets clips selected intervals at trace-time boundaries', asyn
   );
   const domain = graph.createDataView(domainHandle, {format: 'float32', length: 2});
 
-  new GPUTraceTimeBuckets({
+  graph.add(gpuTraceTimeBuckets, {
+    id: 'trace-buckets',
+    bucketCount: 4,
     trace: source,
     domain,
     selection: selection.view,
-    countOutput: counts.view,
     durationOutput: durations.view,
     occupancy: {
       laneCount: 2,
@@ -1774,7 +1776,26 @@ it('GPUTraceTimeBuckets clips selected intervals at trace-time boundaries', asyn
       laneUtilizationOutput: utilization.view,
       idleLaneTimeOutput: idleLaneTime.view
     }
-  }).addToGraph(graph);
+  });
+
+  const {countOutput} = graph.getContribution<GPUTraceTimeBucketsResult>('trace-buckets');
+  graph.addCopyPass({
+    id: 'consume-bucket-counts',
+    resources: [
+      {buffer: countOutput, usage: 'copy-source'},
+      {buffer: counts.view, usage: 'copy-destination'}
+    ],
+    compile: () => ({
+      encode: ({commandEncoder, getBuffer}) =>
+        commandEncoder.copyBufferToBuffer({
+          sourceBuffer: getBuffer(countOutput),
+          sourceOffset: countOutput.byteOffset,
+          destinationBuffer: getBuffer(counts.view),
+          destinationOffset: counts.view.byteOffset,
+          size: 4 * Uint32Array.BYTES_PER_ELEMENT
+        })
+    })
+  });
 
   const compiled = graph.compile();
   const encoder = device.createCommandEncoder();

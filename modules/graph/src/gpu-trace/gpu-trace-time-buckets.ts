@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert, type Binding} from '@luma.gl/core';
+import {assert, Buffer, type Binding} from '@luma.gl/core';
 import {
   addGPUCommandNodes,
   createGPUComputeCommandNode,
@@ -110,6 +110,7 @@ export class GPUTraceTimeBuckets {
   /** Optional derived occupancy outputs. */
   readonly occupancy?: GPUTraceTimeBucketOccupancy;
 
+  /** @deprecated Use `graph.add(gpuTraceTimeBuckets, props)` for a graph contribution. */
   constructor(props: GPUTraceTimeBucketsProps) {
     this.id = props.id ?? 'gpu-trace-time-buckets';
     this.trace = props.trace;
@@ -252,7 +253,24 @@ export type GPUTraceTimeBucketsOperationProps = {
   clippedDurations: string;
 };
 
-/** Produce fixed-size trace buckets from named span columns and a selection mask. */
+export type GPUTraceTimeBucketsResult = {
+  readonly countOutput: GraphDataView<'uint32'>;
+  readonly durationOutput: GraphDataView<'float32'>;
+  readonly occupancy?: GPUTraceTimeBucketOccupancy;
+};
+
+/** Concrete trace interval views and optional borrowed destinations. */
+export type GPUTraceTimeBucketsContributionProps = Omit<
+  GPUTraceTimeBucketsProps,
+  'id' | 'countOutput' | 'durationOutput'
+> & {
+  id: string;
+  bucketCount: number;
+  countOutput?: GraphDataView<'uint32'>;
+  durationOutput?: GraphDataView<'float32'>;
+};
+
+/** Produce fixed-size trace buckets from span columns and an optional selection mask. */
 export const gpuTraceTimeBuckets = {
   type: 'trace-time-buckets',
   bind({
@@ -315,8 +333,30 @@ export const gpuTraceTimeBuckets = {
         });
       }
     });
+  },
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    {bucketCount, countOutput, durationOutput, ...props}: GPUTraceTimeBucketsContributionProps
+  ): GPUCommandGraphContribution<GPUTraceTimeBucketsResult> {
+    assert(Number.isSafeInteger(bucketCount) && bucketCount > 0 && bucketCount <= 0xffffffff);
+    // Any borrowed destinations must describe the same time partition.
+    assert(!countOutput || countOutput.length === bucketCount);
+    assert(!durationOutput || durationOutput.length === bucketCount);
+    const usage = Buffer.STORAGE | Buffer.COPY_SRC;
+    const result = {
+      countOutput:
+        countOutput ??
+        createTransientView(graph, props.id + '-counts', 'uint32', bucketCount, usage),
+      durationOutput:
+        durationOutput ??
+        createTransientView(graph, props.id + '-durations', 'float32', bucketCount, usage),
+      occupancy: props.occupancy
+    };
+    graph.add(new GPUTraceTimeBuckets({...props, ...result}));
+    return {result, destroy() {}};
   }
-} as const satisfies GPUGraphOperation;
+} as const satisfies GPUGraphOperation &
+  GPUCommandGraphContributor<void, GPUTraceTimeBucketsContributionProps>;
 
 /** Named interval columns and a shared time window for row-aligned trace analysis. */
 export type GPUTraceTimeWindowProps = {
