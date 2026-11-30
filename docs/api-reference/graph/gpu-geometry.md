@@ -7,7 +7,7 @@ caller-owned `GPUCommandGraph`. These are computation operations, independent of
 | --- | --- | --- | --- |
 | `GPUMeshNormals` | Packed positions and triangle-list indices | One face normal per triangle | O(triangles) |
 | `GPUMeshVertexNormals` | Face normals and CSR vertex-to-face incidence | One unit normal per vertex | O(vertices + incidences) |
-| `GPUMeshTangents` | Positions, vertex normals and UVs, plus indices and CSR incidence for indexed meshes | One glTF tangent per vertex | O(vertices + incidences) |
+| `gpuMeshTangents` | Positions, vertex normals and UVs, plus indices and CSR incidence for indexed meshes | One glTF tangent per vertex | O(vertices + incidences) |
 | `GPUMeshSmoothing` | Positions and CSR vertex-neighbor adjacency | One updated position per vertex | O(vertices + adjacency entries) |
 
 ## Compose named normals in GPUGraph
@@ -86,11 +86,36 @@ supply your own destination views to the mesh steps and keep those buffers alive
 
 ## Generate vertex tangents
 
-Add a `GPUMeshTangents` node with packed `float32x3` positions and normals, packed
-`float32x2` texture coordinates, and a packed `float32x4` output. For indexed meshes,
-provide `topology: {indices, offsets, faceIndices}` with the same CSR incidence layout
-used by `GPUMeshVertexNormals`. Omit `topology` for unindexed triangle lists. Include
-vertex usage on the output buffer to bind it directly as `TANGENT`.
+Use `gpuMeshTangents` with packed `float32x3` positions and normals and packed
+`float32x2` texture coordinates. GPUGraph derives the length of the `float32x4` output from
+the position input.
+
+```ts
+graph.add(gpuMeshTangents, {
+  positions: 'positions',
+  normals: 'vertexNormals',
+  textureCoordinates: 'uvs',
+  output: 'tangents',
+  topology: {indices: 'triangles', offsets: 'vertexFaceOffsets', faceIndices: 'incidentFaces'}
+});
+```
+
+Use the same CSR incidence as `gpuMeshVertexNormals` for indexed meshes. Omit `topology`
+for an unindexed triangle list. In a caller-owned command graph, pass concrete views.
+
+```ts
+commandGraph.add(gpuMeshTangents, {
+  id: 'meshTangents',
+  positions,
+  normals,
+  textureCoordinates,
+  topology: {indices, offsets, faceIndices}
+});
+const {tangents} = commandGraph.getContribution<GPUMeshTangentsResult>('meshTangents');
+```
+
+The graph allocates a vertex-ready tangent view unless you supply the `tangents` destination.
+Use `gpuMeshTangents.commands(props)` inside a command producer when you already have a destination.
 
 The operation averages triangle UV derivative directions and orthogonalizes
 them against the vertex normal. Degenerate triangles contribute nothing. If the accumulated

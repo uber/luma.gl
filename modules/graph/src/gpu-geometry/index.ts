@@ -23,5 +23,10 @@ export type {
   GPUMeshSmoothingContributionProps,
   GPUMeshSmoothingResult
 } from './gpu-mesh-smoothing';
-export {GPUMeshTangents} from './gpu-mesh-tangents';
-export type {GPUMeshTangentsProps} from './gpu-mesh-tangents';
+export {GPUMeshTangents, gpuMeshTangents} from './gpu-mesh-tangents';
+export type {
+  GPUMeshTangentsProps,
+  GPUMeshTangentsOperationProps,
+  GPUMeshTangentsContributionProps,
+  GPUMeshTangentsResult
+} from './gpu-mesh-tangents';

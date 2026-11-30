@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {assert, Buffer} from '@luma.gl/core';
-import type {GPUCommandGraph, GraphDataView, GraphVectorView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
 import {GPUCommandOperation} from '../gpu-core/gpu-command-operation';
 import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
 import {createTransientView} from '../gpu-core/graph-data-view-utils';
@@ -12,7 +12,7 @@ import {
   type GPUCommandGraphContribution,
   type GPUCommandGraphContributor
 } from '../gpu-core/gpu-command-node';
-import {getSpatialOperationNodes} from '../utils/gpu-spatial-operation';
+import {getPackedSpatialView, getSpatialOperationNodes} from '../utils/gpu-spatial-operation';
 
 export type GPUMeshNormalsProps = {
   id?: string;
@@ -142,9 +142,9 @@ export const gpuMeshFaceNormals = {
         if (!normals.length) return [];
         return new GPUMeshNormals({
           id,
-          positions: getPackedMeshView(resolveVector<'float32x3'>('positions')),
-          indices: getPackedMeshView(resolveVector<'uint32'>('indices')),
-          normals: getPackedMeshView(normals),
+          positions: getPackedSpatialView(resolveVector<'float32x3'>('positions')),
+          indices: getPackedSpatialView(resolveVector<'uint32'>('indices')),
+          normals: getPackedSpatialView(normals),
           areaWeighted
         });
       }
@@ -207,10 +207,10 @@ export const gpuMeshVertexNormals = {
         if (!normals.length) return [];
         return new GPUMeshVertexNormals({
           id,
-          faceNormals: getPackedMeshView(resolveVector<'float32x3'>('faceNormals')),
-          offsets: getPackedMeshView(resolveVector<'uint32'>('offsets')),
-          faceIndices: getPackedMeshView(resolveVector<'uint32'>('faceIndices')),
-          normals: getPackedMeshView(normals)
+          faceNormals: getPackedSpatialView(resolveVector<'float32x3'>('faceNormals')),
+          offsets: getPackedSpatialView(resolveVector<'uint32'>('offsets')),
+          faceIndices: getPackedSpatialView(resolveVector<'uint32'>('faceIndices')),
+          normals: getPackedSpatialView(normals)
         });
       }
     });
@@ -233,11 +233,3 @@ export const gpuMeshVertexNormals = {
   }
 } as const satisfies GPUGraphOperation &
   GPUCommandGraphContributor<void, GPUMeshVertexNormalsContributionProps>;
-
-function getPackedMeshView<Format extends 'float32x3' | 'uint32'>(
-  vector: GraphVectorView<Format>
-): GraphDataView<Format> {
-  // Triangle and incidence IDs address one packed domain.
-  assert(vector.data.length === 1 && vector.data[0].length === vector.length);
-  return vector.data[0];
-}
