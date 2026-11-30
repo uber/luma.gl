@@ -179,7 +179,11 @@ export type {
   GPUGraphOperationVectorShape
 } from './gpu-core/gpu-operation-contract';
 export {gpuCommandGraphContribution} from './gpu-core/gpu-command-node';
-export type {GPUCommandGraphContributor, GPUGraphNode} from './gpu-core/gpu-command-node';
+export type {
+  GPUCommandGraphContribution,
+  GPUCommandGraphContributor,
+  GPUGraphNode
+} from './gpu-core/gpu-command-node';
 export type {
   GPUGraphStep,
   GPUGraphOperationInstance,

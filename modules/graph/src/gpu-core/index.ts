@@ -580,6 +580,7 @@ export {
 export type {
   GPUGraphNode,
   GPUCommandNode,
+  GPUCommandGraphContribution,
   GPUCommandGraphContributor,
   GPUCommandNodeProducer,
   GPUCommandNodeType,

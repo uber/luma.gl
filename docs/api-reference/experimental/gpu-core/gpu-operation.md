@@ -29,9 +29,11 @@ Existing graph-bound primitives can be scheduled directly with
 `graph.add(primitive)`. Program primitives must construct
 resources against the graph supplied by the compiler.
 
-`GPUCommandGraphContributor` and its graph-mutation hook have been removed. There is no compatibility
-fallback in the program compiler. Experimental domain builders that still mutate graphs must be
-migrated before they can be added to a `GPUGraph`.
+`add()` returns the builder on both graph types. A configured `GPUCommandGraphContributor` can
+contribute work and a result under a unique ID. Look up its borrowed result with
+`graph.getContribution(id)` before compilation so downstream commands can bind its resources.
+The command graph owns the contribution. A `GPUGraph` operation declares logical ports and
+lowers through the program compiler.
 
 `GPUConditionalOperation` and `GPULoopOperation` preserve structured control flow. WebGPU lowers GPU
 predicates using indirect dispatch and bounded loops using repeated commands; compiler support nodes

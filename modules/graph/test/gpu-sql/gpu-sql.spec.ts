@@ -17,6 +17,7 @@ import {
   CompiledGPUDataFrameGroupedAggregation as CompiledGPUDataFrameGroupedAggregation,
   CompiledGPUDataFrameJoin as CompiledGPUDataFrameJoin,
   GPUDataFrame,
+  type GPUDataFrameQueryContribution,
   type GPUDataFrameQueryParameters
 } from '@luma.gl/graph/gpu-dataframe';
 import {GPUSQLContext} from '@luma.gl/graph/gpu-sql';
@@ -1925,7 +1926,8 @@ it('GPUSQL contributes filtered projection results to an enclosing WebGPU graph'
     {parameters: {minimum: 1}}
   );
   const graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
-  const result = graph.add(query, {id: 'adjusted'});
+  expect(graph.add(query, {id: 'adjusted'})).toBe(graph);
+  const result = graph.getContribution<GPUDataFrameQueryContribution>('adjusted');
   const readback = device.createBuffer({byteLength: 16, usage: Buffer.COPY_DST | Buffer.MAP_READ});
   try {
     const value = result.getColumn('adjusted').values.data[0];
@@ -1969,7 +1971,7 @@ it('GPUSQL contributes filtered projection results to an enclosing WebGPU graph'
     }
   } finally {
     readback.destroy();
-    result.destroy();
+    graph.destroy();
     frame.destroy();
   }
 });

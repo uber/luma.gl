@@ -5,7 +5,11 @@
 
 import {parseSQLSelectCompound, parseSQLSelectStatement} from '@math.gl/sql/parser';
 import type {Expression} from '@math.gl/sql/expressions';
-import {gpuCommandGraphContribution, type GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {
+  gpuCommandGraphContribution,
+  type GPUCommandGraph,
+  type GPUCommandGraphContribution
+} from '@luma.gl/graph/gpu-core';
 import type {GPUTypeMap} from '@luma.gl/graph/gpu-tables';
 
 import {lowerGPUSQLTextPredicate} from './gpu-sql-text';
@@ -144,7 +148,7 @@ type GPUSQLCompiledPlan = Readonly<{
   [gpuCommandGraphContribution]?: (
     graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
     options: {id: string}
-  ) => GPUDataFrameQueryContribution<GPUTypeMap>;
+  ) => GPUCommandGraphContribution<GPUDataFrameQueryContribution>;
 }>;
 
 type GPUSQLAggregationDefinitions = Record<
@@ -276,11 +280,11 @@ export class GPUSQLQuery {
     return Boolean(this.plan.plan[gpuCommandGraphContribution]);
   }
 
-  /** Adds a projection query under a unique ID and returns its borrowed graph views and lease. */
+  /** Adds a projection query under a unique ID and transfers the result resources to the graph. */
   [gpuCommandGraphContribution](
     graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
     options: {id: string}
-  ): GPUDataFrameQueryContribution<GPUTypeMap> {
+  ): GPUCommandGraphContribution<GPUDataFrameQueryContribution> {
     const {plan, explanation} = this.plan;
     const contribute = plan[gpuCommandGraphContribution];
     if (!contribute) {

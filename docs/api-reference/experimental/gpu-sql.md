@@ -70,9 +70,9 @@ const query = context.query(
   'SELECT fare * 2 AS adjusted FROM trips WHERE fare >= :minimum',
   {parameters: {minimum: 8}}
 );
-const graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
-using result = graph.add(query, {id: 'adjusted-fares'});
-try {
+using graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
+graph.add(query, {id: 'adjusted-fares'});
+const result = graph.getContribution<GPUDataFrameQueryContribution>('adjusted-fares');
 const adjusted = result.getColumn('adjusted');
 // The application's consumer uses the same graph views as a DataFrame query.
 addFareConsumer(graph, adjusted.values, result.selectionMask, adjusted.validity);
@@ -83,8 +83,7 @@ device.submit(commandEncoder.finish());
 ```
 
 The column retains source row order and batch boundaries. Use the selection mask for filtered
-rows and the validity sidecar for nulls. The result lease keeps its GPU resources available until
-the enclosing graph is retired. See [DataFrame query contributions](/docs/api-reference/experimental/gpu-dataframe-operations#contribute-a-query-to-an-enclosing-graph).
+rows and the validity sidecar for nulls. The enclosing graph keeps the contribution’s GPU resources alive. See [DataFrame query contributions](/docs/api-reference/experimental/gpu-dataframe-operations#contribute-a-query-to-an-enclosing-graph).
 
 ## Supported grammar
 

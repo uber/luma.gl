@@ -15,6 +15,7 @@ import {
   literal,
   cast,
   parameter,
+  type GPUDataFrameQueryContribution,
   type GPUDataFrameQueryParameters
 } from '@luma.gl/graph/gpu-dataframe';
 import {expect, test} from 'vitest';
@@ -236,8 +237,14 @@ test('DataFrame contributes projected values, validity and selection to one encl
     .withColumn('projected', parameter('projectedValue', 7), {format: 'float32'})
     .select(['projected']);
   const graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
-  const result = graph.add(query, {id: 'filter-and-project'});
-  const second = graph.add(query, {id: 'second-query'});
+  expect(graph.add(query, {id: 'filter-and-project'}).add(query, {id: 'second-query'})).toBe(graph);
+  expect(() => graph.add(query, {id: 'second-query'})).toThrow(/duplicate/);
+  expect(() => graph.getContribution('unknown')).toThrow(/Unknown/);
+  const result =
+    graph.getContribution<GPUDataFrameQueryContribution<{projected: 'float32'}>>(
+      'filter-and-project'
+    );
+  const second = graph.getContribution<GPUDataFrameQueryContribution>('second-query');
   frame.destroy();
   const readback = device.createBuffer({byteLength: 32, usage: Buffer.COPY_DST | Buffer.MAP_READ});
   try {
@@ -276,6 +283,8 @@ test('DataFrame contributes projected values, validity and selection to one encl
       })
     });
     const compiled = graph.compile();
+    graph.destroy();
+    expect(source.buffer.destroyed).toBe(false);
     const encoder = device.createCommandEncoder();
     try {
       compiled.encode(encoder, {parameters: {projectedValue: 11}});
@@ -290,8 +299,7 @@ test('DataFrame contributes projected values, validity and selection to one encl
       compiled.destroy();
     }
   } finally {
-    result.destroy();
-    second.destroy();
+    graph.destroy();
     readback.destroy();
   }
   expect(source.buffer.destroyed).toBe(true);

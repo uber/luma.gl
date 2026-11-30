@@ -25,6 +25,7 @@ import {GPURecordBatch, GPUTable, type GPUField, type GPUTypeMap} from '@luma.gl
 import {
   type CompiledGPUCommandGraph,
   type GPUCommandGraph,
+  type GPUCommandGraphContribution,
   type GPUCommandGraphEncoding,
   type GraphBufferUse,
   type GraphDataView,
@@ -158,7 +159,7 @@ export type CompiledGPUDataFrameQueryProps<T extends GPUTypeMap> = GPUDataFrameQ
 };
 
 /** A source-aligned query result borrowed by an enclosing command graph. */
-export type GPUDataFrameQueryContribution<T extends GPUTypeMap> = {
+export type GPUDataFrameQueryContribution<T extends GPUTypeMap = GPUTypeMap> = {
   /** Selected columns in source row order, including any derived columns. */
   readonly table: GPUTable<T>;
   /** Original dictionary labels for projected categorical column codes. */
@@ -174,9 +175,6 @@ export type GPUDataFrameQueryContribution<T extends GPUTypeMap> = {
     values: GraphVectorView;
     validity?: GraphVectorView<'uint32'>;
   };
-  /** Release the result resources and retained source leases after the enclosing graph is retired. */
-  destroy(): void;
-  [graphDispose](): void;
 };
 
 function destroyGPUDataFrameQueryResources<T extends GPUTypeMap>(
@@ -334,7 +332,7 @@ export function addGPUDataFrameQueryToGraph<Source extends GPUTypeMap, Row exten
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
   derivedColumns: readonly GPUDataFrameDerivedColumn[],
   id: string
-): GPUDataFrameQueryContribution<Row> {
+): GPUCommandGraphContribution<GPUDataFrameQueryContribution<Row>> {
   const {resources, views} = prepareGPUDataFrameQuery<Source, Row>(
     source,
     predicates,
@@ -346,38 +344,37 @@ export function addGPUDataFrameQueryToGraph<Source extends GPUTypeMap, Row exten
   const columns = new Map<string, GPUQuerySourceView>();
   let destroyed = false;
   return {
-    table: resources.table,
-    dictionaries: resources.dictionaries,
-    ...views,
-    getColumn(name) {
-      if (destroyed) throw new Error('GPUDataFrame query contribution has been destroyed');
-      let column = columns.get(name);
-      if (!column) {
-        const field = resources.table.schema.fields.findIndex(field => field.name === name);
-        const vector = Object.hasOwn(resources.table.gpuVectors, name)
-          ? resources.table.gpuVectors[name]
-          : undefined;
-        const format = resources.table.schema.fields[field]?.format;
-        const resultVector =
-          vector ??
-          (resources.table.numRows === 0 && format ? {format, length: 0, data: []} : undefined);
-        if (!resultVector) {
-          throw new Error(`GPUDataFrame result column "${name}" is not a GPU vector`);
+    result: {
+      table: resources.table,
+      dictionaries: resources.dictionaries,
+      ...views,
+      getColumn(name) {
+        if (destroyed) throw new Error('GPUDataFrame query contribution has been destroyed');
+        let column = columns.get(name);
+        if (!column) {
+          const field = resources.table.schema.fields.findIndex(field => field.name === name);
+          const vector = Object.hasOwn(resources.table.gpuVectors, name)
+            ? resources.table.gpuVectors[name]
+            : undefined;
+          const format = resources.table.schema.fields[field]?.format;
+          const resultVector =
+            vector ??
+            (resources.table.numRows === 0 && format ? {format, length: 0, data: []} : undefined);
+          if (!resultVector) {
+            throw new Error(`GPUDataFrame result column "${name}" is not a GPU vector`);
+          }
+          const columnId = `${id}-result-${field}`;
+          const validity = resources.validity[name];
+          column = {
+            values: graph.importGPUVector(`${columnId}-values`, resultVector),
+            ...(validity && {
+              validity: graph.importGPUVector(`${columnId}-validity`, validity)
+            })
+          };
+          columns.set(name, column);
         }
-        const columnId = `${id}-result-${field}`;
-        const validity = resources.validity[name];
-        column = {
-          values: graph.importGPUVector(`${columnId}-values`, resultVector),
-          ...(validity && {
-            validity: graph.importGPUVector(`${columnId}-validity`, validity)
-          })
-        };
-        columns.set(name, column);
+        return column;
       }
-      return column;
-    },
-    [graphDispose]() {
-      this.destroy();
     },
     destroy() {
       if (destroyed) return;

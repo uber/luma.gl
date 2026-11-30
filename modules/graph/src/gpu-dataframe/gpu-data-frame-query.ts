@@ -9,7 +9,11 @@ import {
   type GPUVectorWGSLFormat as GPUExpressionNumericFormat
 } from '@luma.gl/graph/gpu-data';
 import type {GPUTypeMap} from '@luma.gl/graph/gpu-tables';
-import {gpuCommandGraphContribution, type GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {
+  gpuCommandGraphContribution,
+  type GPUCommandGraph,
+  type GPUCommandGraphContribution
+} from '@luma.gl/graph/gpu-core';
 import type {GPUDataFrame} from './gpu-data-frame';
 import {
   getGPUExpressionColumnNames,
@@ -331,12 +335,12 @@ export class GPUDataFrameQuery<
 
   /**
    * Adds this query to a caller-owned command graph under a unique ID and leaves it open for
-   * downstream operations. Keep the returned contribution alive while the graph can execute.
+   * downstream operations. The enclosing graph owns the contribution.
    */
   [gpuCommandGraphContribution](
     graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
     {id}: {id: string}
-  ): GPUDataFrameQueryContribution<Pick<Logical, SelectedColumns>> {
+  ): GPUCommandGraphContribution<GPUDataFrameQueryContribution<Pick<Logical, SelectedColumns>>> {
     return addGPUDataFrameQueryToGraph<Source, Pick<Logical, SelectedColumns>>(
       this.source,
       this.predicates,

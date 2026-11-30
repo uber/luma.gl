@@ -207,9 +207,10 @@ Column views retain source row order and batch boundaries. Use the selection mas
 filtered rows from selected rows, and use the column validity mask to distinguish nulls.
 
 ```ts
-const graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
+using graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
 const query = frame.filter(column('fare').isValid()).select(['fare']);
-using result = graph.add(query, {id: 'valid-fares'});
+graph.add(query, {id: 'valid-fares'});
+const result = graph.getContribution<GPUDataFrameQueryContribution>('valid-fares');
 const fare = result.getColumn('fare');
 addFareConsumer(graph, fare.values, result.selectionMask, fare.validity);
 
@@ -219,8 +220,8 @@ device.submit(commandEncoder.finish());
 ```
 
 Here `addFareConsumer` is application code that adds downstream work to the same graph.
-The contribution retains its source and result storage until `destroy()`. Retire the compiled
-graph before releasing the contribution. Use `query.compile(graph)` to own and execute the
+The builder owns the contribution until compilation transfers ownership to the compiled graph.
+Scope exit releases the contribution through whichever graph owns it. Use `query.compile(graph)` to own and execute the
 query as a standalone unit.
 
 ## Ownership, fallback, and intentional limits
