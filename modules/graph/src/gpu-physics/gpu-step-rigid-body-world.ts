@@ -15,14 +15,14 @@ import {
   type GPURigidBodyWorldProps
 } from './gpu-rigid-body-world';
 
-/** World configuration for one reusable step owned by a command graph. */
-export type GPUStepRigidBodyWorldProps = GPURigidBodyWorldProps & {
+/** Create a world for one graph or attach a caller-owned world to its first graph. */
+export type GPUStepRigidBodyWorldProps = {
   id: string;
   /** Optional caller-owned articulation coupled to the rigid-body solve. */
   articulation?: GPUArticulationWorldContact;
-};
+} & ((GPURigidBodyWorldProps & {world?: never}) | {world: GPURigidBodyWorld});
 
-/** Graph-owned step state, borrowed by later commands and application controls. */
+/** Solved state views for downstream commands in the same graph. */
 export type GPUStepRigidBodyWorldResult = GPURigidBodyWorldGraphViews & {
   /** Borrowed world for controls and diagnostics between encodings. */
   readonly world: GPURigidBodyWorld;
@@ -32,9 +32,14 @@ export type GPUStepRigidBodyWorldResult = GPURigidBodyWorldGraphViews & {
 export const gpuStepRigidBodyWorld = {
   [gpuCommandGraphContribution]<Parameters>(
     graph: GPUCommandGraph<Parameters>,
-    {articulation, ...props}: GPUStepRigidBodyWorldProps
+    props: GPUStepRigidBodyWorldProps
   ): GPUCommandGraphContribution<GPUStepRigidBodyWorldResult> {
-    const world = new GPURigidBodyWorld(props);
+    if (props.world) {
+      const {world, articulation} = props;
+      return {result: {world, ...world.addToGraph(graph, articulation)}, destroy() {}};
+    }
+    const {articulation, ...configuration} = props;
+    const world = new GPURigidBodyWorld(configuration);
     try {
       const views = world.addToGraph(graph, articulation);
       return {result: {world, ...views}, destroy: () => world.destroy()};

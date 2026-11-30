@@ -718,8 +718,14 @@ device.submit(commandEncoder.finish());
 
 Here `addPoseConsumers` is application code. Declare each pose input as a resource read so
 the graph places consumers after publication. Every encoding records one fixed step before
-the consumers. The graph owns the world and releases it when the compiled graph is destroyed.
-Use `world` for controls between encodings.
+the consumers. When you pass a world configuration, the graph owns the world and releases it
+when the compiled graph is destroyed. Use `world` for controls between encodings.
+
+If the application already owns an unattached world, pass it with
+`graph.add(gpuStepRigidBodyWorld, {id: 'physics', world})`. The contribution returns the same
+solved views. The world attaches to this graph once. Keep it alive through GPU completion and
+destroy it separately. The engine's scenegraph physics instance uses this form to manage the
+world together with scene revisions.
 
 `GPURigidBodyBounds` is `[minimum, maximum]` in body-node coordinates.
 `publicationBounds` enables a compute publication pass after rollback resolution.

@@ -3,10 +3,16 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it, vi} from 'vitest';
-import {Buffer} from '@luma.gl/core';
+import {Buffer, Texture} from '@luma.gl/core';
+import {Model} from '@luma.gl/engine';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {waitForSubmittedPhysicsWork} from './physics-test-utils';
-import {GPUCommandGraph, GPUGather, createTransientView} from '@luma.gl/graph/gpu-core';
+import {
+  GPUCommandGraph,
+  GPUGather,
+  createTransientView,
+  getViewBinding
+} from '@luma.gl/graph/gpu-core';
 import {
   GPURigidBodyWorld,
   gpuStepRigidBodyWorld,
@@ -174,6 +180,96 @@ it('composes a graph-owned rigid-body step with a GPU pose gather', async ({skip
     bodyIndices.destroy();
     readback.destroy();
   }
+});
+
+it('renders a borrowed rigid-body world from its solved pose in the same graph', async ({skip}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const world = new GPURigidBodyWorld({
+    id: 'borrowed-world',
+    bodies: [{...box([3, 0, 0]), velocity: [2, 0, 0]}],
+    publishPoses: true,
+    gravity: [0, 0, 0],
+    timeStep: 1 / 60,
+    sleepAfter: 0
+  });
+  using graph = new GPUCommandGraph(device);
+  const color = device.createTexture({
+    width: 1,
+    height: 1,
+    format: 'rgba8unorm',
+    usage: Texture.RENDER | Texture.COPY_SRC
+  });
+  const readback = device.createBuffer({byteLength: 256, usage: Buffer.COPY_DST | Buffer.MAP_READ});
+  const submit = vi.spyOn(device, 'submit');
+  try {
+    graph.add(gpuStepRigidBodyWorld, {id: 'step', world});
+    const step = graph.getContribution<GPUStepRigidBodyWorldResult>('step');
+    expect(step.world).toBe(world);
+    const poseMatrices = step.poseMatrices;
+    if (!poseMatrices) throw new Error('Missing solved pose matrices');
+    const target = graph.importTexture(
+      {id: 'pose-color', width: 1, height: 1, format: 'rgba8unorm', usage: Texture.RENDER},
+      color
+    );
+    graph.addRenderPass({
+      id: 'draw-solved-pose',
+      resources: [{buffer: poseMatrices, usage: 'storage-read'}],
+      attachments: {colorAttachments: [graph.createTextureView(target)]},
+      compile: ({device: drawDevice}) => {
+        const model = new Model(drawDevice, {
+          source: /* wgsl */ `
+@group(0) @binding(0) var<storage, read> poses: array<mat4x4f>;
+@vertex fn vertexMain(@builtin(vertex_index) index: u32) -> @builtin(position) vec4f {
+  let corners = array<vec2f, 3>(vec2f(-1.0, -1.0), vec2f(3.0, -1.0), vec2f(-1.0, 3.0));
+  return vec4f(corners[index], 0.0, 1.0);
+}
+@fragment fn fragmentMain() -> @location(0) vec4f {
+  return vec4f(select(0.0, 1.0, poses[0][3].x > 3.02), 0.0, 0.0, 1.0);
+}`,
+          vertexCount: 3,
+          colorAttachmentFormats: ['rgba8unorm'],
+          shaderLayout: {
+            attributes: [],
+            bindings: [{name: 'poses', group: 0, location: 0, type: 'read-only-storage'}]
+          }
+        });
+        return {
+          encode: ({renderPass, getBuffer}) => {
+            model.setBindings({poses: getViewBinding(poseMatrices, getBuffer)});
+            model.draw(renderPass);
+          },
+          destroy: () => model.destroy()
+        };
+      }
+    });
+    using compiled = await graph.compileAsync();
+    const encoder = device.createCommandEncoder();
+    try {
+      compiled.encode(encoder, {parameters: undefined});
+      encoder.copyTextureToBuffer({
+        sourceTexture: color,
+        destinationBuffer: readback,
+        width: 1,
+        height: 1,
+        bytesPerRow: 256
+      });
+      expect(submit).not.toHaveBeenCalled();
+      device.submit(encoder.finish());
+      expect(Array.from((await readback.readAsync()).subarray(0, 4))).toEqual([255, 0, 0, 255]);
+    } finally {
+      encoder.destroy();
+    }
+    compiled.destroy();
+    expect(world.poseMatrices?.destroyed).toBe(false);
+    expect(world.positions?.destroyed).toBe(false);
+  } finally {
+    submit.mockRestore();
+    color.destroy();
+    readback.destroy();
+    world.destroy();
+  }
+  expect(world.poseMatrices?.destroyed).toBe(true);
 });
 
 it('GPURigidBodyWorld uses authored center of mass and rotated principal inertia', async context => {
