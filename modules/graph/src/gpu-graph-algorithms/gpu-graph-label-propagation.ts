@@ -53,7 +53,11 @@ export class GPUGraphAlgorithmsLabelPropagation {
   /** Optional caller-owned GPU-resident final fixed-point status. */
   readonly converged?: GPUVector<'uint32'>;
 
-  /** Validates graph metadata without allocating, submitting, destroying, or reading GPU work. */
+  /**
+   * Validates graph metadata without allocating, submitting, destroying, or reading GPU work.
+   *
+   * @deprecated Use `graph.add(gpuLabelPropagation, props)` to contribute this operation.
+   */
   constructor(props: GPUGraphAlgorithmsLabelPropagationProps) {
     this.id = props.id ?? 'gpu-graph-label-propagation';
     this.topology = props.topology;

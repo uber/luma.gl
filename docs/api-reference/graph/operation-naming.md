@@ -87,7 +87,9 @@ Shared types for operation authors use the `GPUGraphOperation` prefix. For examp
 On a `GPUCommandGraph`, the two-argument form of `add` binds concrete graph views and
 typically takes an `id`. Retrieve the typed result with `getContribution<Result>(id)`
 before compiling. Consumers use the returned views to declare resource dependencies.
-Keep graph-owned results within that graph and keep borrowed inputs alive through submission.
+Use graph views within the graph that created them. A result returned as a concrete
+`GPUVector` can be imported into another graph. Encode its producer first and
+keep the owning compiled graph and any borrowed inputs alive through submission.
 
 A library can offer both forms under the same definition. For example, `gpuEffects` takes named
 textures on `GPUGraph`. On `GPUCommandGraph`, it takes texture views and can bind temporal history

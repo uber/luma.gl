@@ -9,6 +9,12 @@ import {
   gpuGraphTopology,
   gpuBreadthFirstSearch,
   gpuPageRank,
+  gpuVertexDegree,
+  gpuConnectedComponents,
+  gpuLabelPropagation,
+  type GPUVertexDegreeResult,
+  type GPUConnectedComponentsResult,
+  type GPULabelPropagationResult,
   type GPUPageRankResult,
   type GPUBreadthFirstSearchResult,
   GPUGraphAlgorithmsBreadthFirstSearch,
@@ -295,7 +301,7 @@ const searchScenarios: SearchScenario[] = [
   }
 ];
 
-it('shares one CSR build across traversal, PageRank, and neighborhood compaction', async ({
+it('shares one CSR build across analytics, traversal, and a separately compiled ranking stage', async ({
   skip
 }) => {
   const device = await getWebGPUTestDevice();
@@ -315,15 +321,32 @@ it('shares one CSR build across traversal, PageRank, and neighborhood compaction
     });
     commandGraph.add(gpuGraphTopology, {id: 'csr', graph, reverse: true});
     const topology = commandGraph.getContribution<GPUGraphAlgorithmsTopology>('csr');
+    commandGraph.add(gpuVertexDegree, {id: 'degree', topology});
+    const {output: degrees} = commandGraph.getContribution<GPUVertexDegreeResult>('degree');
+    commandGraph.add(gpuConnectedComponents, {id: 'components', topology, iterations: 8});
+    const {output: labels} =
+      commandGraph.getContribution<GPUConnectedComponentsResult>('components');
+    commandGraph.add(gpuLabelPropagation, {
+      id: 'communities',
+      topology,
+      iterations: 8,
+      converged: true
+    });
+    const {output: communities, converged} =
+      commandGraph.getContribution<GPULabelPropagationResult>('communities');
+    const borrowedPredecessors = createOutput('predecessors', graph.vertexCount);
     commandGraph.add(gpuBreadthFirstSearch, {
       id: 'neighborhood',
       topology,
       seeds: createInput('seeds', [[0]]),
+      predecessors: borrowedPredecessors,
       maxDepth: 2
     });
     const {distances, predecessors, mask} =
       commandGraph.getContribution<GPUBreadthFirstSearchResult>('neighborhood');
-    commandGraph.add(gpuPageRank, {
+    expect(predecessors).toBe(borrowedPredecessors);
+    using rankingGraph = new GPUCommandGraph(device, {id: 'rank-stage'});
+    rankingGraph.add(gpuPageRank, {
       id: 'importance',
       topology,
       damping: 0.5,
@@ -331,7 +354,7 @@ it('shares one CSR build across traversal, PageRank, and neighborhood compaction
       includeResidual: true
     });
     const {output: scores, residual} =
-      commandGraph.getContribution<GPUPageRankResult>('importance');
+      rankingGraph.getContribution<GPUPageRankResult>('importance');
     const vertexIds = createInput('stable-ids', [[10, 20, 30, 40, 50]]);
     const selected = createOutput('selected', graph.vertexCount);
     const count = createOutput('count', 1);
@@ -344,9 +367,10 @@ it('shares one CSR build across traversal, PageRank, and neighborhood compaction
       })
     );
     const compiled = commandGraph.compile();
+    using ranking = rankingGraph.compile();
     const encoder = device.createCommandEncoder();
     const readback = device.createBuffer({
-      byteLength: 88,
+      byteLength: 152,
       usage: Buffer.COPY_DST | Buffer.MAP_READ
     });
     const submit = vi.spyOn(device, 'submit');
@@ -355,8 +379,20 @@ it('shares one CSR build across traversal, PageRank, and neighborhood compaction
         compiled.stats.nodeOrder.filter(id => /^csr-(forward|reverse)-initialize$/.test(id))
       ).toEqual(['csr-forward-initialize', 'csr-reverse-initialize']);
       compiled.encode(encoder, {parameters: undefined});
+      ranking.encode(encoder, {parameters: undefined});
       let destinationOffset = 0;
-      for (const vector of [distances, predecessors, count, selected, scores, residual!]) {
+      for (const vector of [
+        distances,
+        predecessors,
+        count,
+        selected,
+        scores,
+        residual!,
+        degrees,
+        labels,
+        communities,
+        converged!
+      ]) {
         const chunk = vector.data[0];
         const size = chunk.length * 4;
         encoder.copyBufferToBuffer({
@@ -392,13 +428,23 @@ it('shares one CSR build across traversal, PageRank, and neighborhood compaction
       for (const [index, expected] of [0.14, 0.24, 0.24, 0.24, 0.14, 0.24].entries()) {
         expect(ranks[index]).toBeCloseTo(expected, 5);
       }
+      const analytics = new Uint32Array(bytes.buffer, bytes.byteOffset + 88, 16);
+      expect(Array.from(analytics.slice(0, 5))).toEqual([1, 1, 1, 0, 0]);
+      expect(Array.from(analytics.slice(5, 10))).toEqual([0, 0, 0, 0, 4]);
+      expect(Array.from(analytics.slice(10, 15))).toEqual([0, 0, 0, 0, 4]);
+      expect(analytics[15]).toBe(1);
     } finally {
       submit.mockRestore();
       readback.destroy();
       encoder.destroy();
+      ranking.destroy();
       compiled.destroy();
     }
     expect(mask.data[0].buffer.destroyed).toBe(true);
+    expect(degrees.data[0].buffer.destroyed).toBe(true);
+    expect(labels.data[0].buffer.destroyed).toBe(true);
+    expect(communities.data[0].buffer.destroyed).toBe(true);
+    expect(predecessors.data[0].buffer.destroyed).toBe(false);
     expect(scores.data[0].buffer.destroyed).toBe(true);
     expect(residual!.data[0].buffer.destroyed).toBe(true);
     expect(topology.forward.offsets.data[0].buffer.destroyed).toBe(true);

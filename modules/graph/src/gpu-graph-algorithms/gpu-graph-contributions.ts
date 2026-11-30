@@ -13,6 +13,20 @@ import {
   type GraphDataView
 } from '@luma.gl/graph/gpu-core';
 import {
+  namedVertexDegree,
+  GPUGraphAlgorithmsDegree,
+  type GPUGraphAlgorithmsDegreeProps
+} from './gpu-graph-degree';
+import {
+  namedConnectedComponents,
+  GPUGraphAlgorithmsConnectedComponents,
+  type GPUGraphAlgorithmsConnectedComponentsProps
+} from './gpu-graph-connected-components';
+import {
+  GPUGraphAlgorithmsLabelPropagation,
+  type GPUGraphAlgorithmsLabelPropagationProps
+} from './gpu-graph-label-propagation';
+import {
   GPUGraphAlgorithmsBreadthFirstSearch,
   type GPUGraphAlgorithmsBreadthFirstSearchProps
 } from './gpu-graph-breadth-first-search';
@@ -123,13 +137,135 @@ export const gpuGraphTopology = {
   }
 } as const satisfies GPUCommandGraphContributor<void, GPUGraphTopologyProps>;
 
+/** Borrow existing CSR topology and optionally supply the degree destination. */
+export type GPUVertexDegreeContributionProps = Omit<
+  GPUGraphAlgorithmsDegreeProps,
+  'id' | 'output'
+> & {
+  id: string;
+  output?: GPUVector<'uint32'>;
+};
+
+/** Vertex-aligned degrees. */
+export type GPUVertexDegreeResult = Pick<GPUGraphAlgorithmsDegreeProps, 'output'>;
+
+/** Count degrees using named CSR values or a concrete shared topology. */
+export const gpuVertexDegree = {
+  ...namedVertexDegree,
+  [gpuCommandGraphContribution]<Parameters>(
+    commandGraph: GPUCommandGraph<Parameters>,
+    props: GPUVertexDegreeContributionProps
+  ): GPUCommandGraphContribution<GPUVertexDegreeResult> {
+    const vectors: GPUVector[] = [];
+    const destroy = () => {
+      for (const vector of vectors) vector.destroy();
+    };
+    try {
+      const output =
+        props.output ??
+        allocateOutput(
+          commandGraph.device,
+          vectors,
+          props.id + '-degrees',
+          'uint32',
+          props.topology.graph.vertexCount
+        );
+      new GPUGraphAlgorithmsDegree({...props, output}).addToGraph(commandGraph);
+      return {result: {output}, destroy};
+    } catch (error) {
+      destroy();
+      throw error;
+    }
+  }
+};
+
+type LabelContributionProps = {
+  id: string;
+  topology: GPUGraphAlgorithmsTopology;
+  iterations?: number;
+  /** Borrow an existing label destination. Otherwise the graph owns the labels. */
+  output?: GPUVector<'uint32'>;
+  /** Supply caller-owned storage or use true to allocate a scalar convergence result. */
+  converged?: GPUVector<'uint32'> | true;
+};
+
+/** Configure bounded weak-component labeling on an existing CSR topology. */
+export type GPUConnectedComponentsContributionProps = LabelContributionProps;
+
+/** Configure bounded majority-vote communities on an existing CSR topology. */
+export type GPULabelPropagationProps = LabelContributionProps;
+
+/** Vertex-aligned labels and optional final fixed-point status. */
+export type GPUConnectedComponentsResult = {
+  output: GPUVector<'uint32'>;
+  converged?: GPUVector<'uint32'>;
+};
+
+/** Vertex-aligned community labels and optional final fixed-point status. */
+export type GPULabelPropagationResult = GPUConnectedComponentsResult;
+
+/** Label weak components using named CSR values or a concrete shared topology. */
+export const gpuConnectedComponents = {
+  ...namedConnectedComponents,
+  [gpuCommandGraphContribution]<Parameters>(
+    commandGraph: GPUCommandGraph<Parameters>,
+    props: GPUConnectedComponentsContributionProps
+  ): GPUCommandGraphContribution<GPUConnectedComponentsResult> {
+    return contributeLabels(commandGraph, props, GPUGraphAlgorithmsConnectedComponents);
+  }
+};
+
+/** Label communities without rebuilding the shared CSR topology. */
+export const gpuLabelPropagation = {
+  [gpuCommandGraphContribution]<Parameters>(
+    commandGraph: GPUCommandGraph<Parameters>,
+    props: GPULabelPropagationProps
+  ): GPUCommandGraphContribution<GPULabelPropagationResult> {
+    return contributeLabels(commandGraph, props, GPUGraphAlgorithmsLabelPropagation);
+  }
+} as const satisfies GPUCommandGraphContributor<void, GPULabelPropagationProps>;
+
+function contributeLabels<Parameters>(
+  commandGraph: GPUCommandGraph<Parameters>,
+  props: LabelContributionProps,
+  Operation: new (
+    props: GPUGraphAlgorithmsConnectedComponentsProps | GPUGraphAlgorithmsLabelPropagationProps
+  ) => GPUGraphAlgorithmsConnectedComponents | GPUGraphAlgorithmsLabelPropagation
+): GPUCommandGraphContribution<GPUConnectedComponentsResult> {
+  const {id, topology} = props;
+  const vectors: GPUVector[] = [];
+  const destroy = () => {
+    for (const vector of vectors) vector.destroy();
+  };
+  try {
+    const output =
+      props.output ??
+      allocateOutput(
+        commandGraph.device,
+        vectors,
+        id + '-labels',
+        'uint32',
+        topology.graph.vertexCount
+      );
+    const converged =
+      props.converged === true
+        ? allocateOutput(commandGraph.device, vectors, id + '-converged', 'uint32', 1)
+        : props.converged;
+    new Operation({...props, output, converged}).addToGraph(commandGraph);
+    return {result: {output, converged}, destroy};
+  } catch (error) {
+    destroy();
+    throw error;
+  }
+}
+
 /** Borrow CSR topology, seeds, and optional traversal controls. */
 export type GPUBreadthFirstSearchProps = Omit<
   GPUGraphAlgorithmsBreadthFirstSearchProps,
   'id' | 'distances' | 'predecessors' | 'mask'
-> & {id: string};
+> & {id: string} & Partial<GPUBreadthFirstSearchResult>;
 
-/** Borrow the graph-owned vertex-aligned results. */
+/** Borrow the vertex-aligned results for the lifetime of the owning graph. */
 export type GPUBreadthFirstSearchResult = Required<
   Pick<GPUGraphAlgorithmsBreadthFirstSearchProps, 'distances' | 'predecessors' | 'mask'>
 >;
@@ -148,21 +284,14 @@ export const gpuBreadthFirstSearch = {
     };
     try {
       const result = {
-        distances: allocateOutput(
-          commandGraph.device,
-          vectors,
-          id + '-distances',
-          'uint32',
-          length
-        ),
-        predecessors: allocateOutput(
-          commandGraph.device,
-          vectors,
-          id + '-predecessors',
-          'uint32',
-          length
-        ),
-        mask: allocateOutput(commandGraph.device, vectors, id + '-mask', 'uint32', length)
+        distances:
+          props.distances ??
+          allocateOutput(commandGraph.device, vectors, id + '-distances', 'uint32', length),
+        predecessors:
+          props.predecessors ??
+          allocateOutput(commandGraph.device, vectors, id + '-predecessors', 'uint32', length),
+        mask:
+          props.mask ?? allocateOutput(commandGraph.device, vectors, id + '-mask', 'uint32', length)
       };
       new GPUGraphAlgorithmsBreadthFirstSearch({...props, ...result}).addToGraph(commandGraph);
       return {result, destroy};

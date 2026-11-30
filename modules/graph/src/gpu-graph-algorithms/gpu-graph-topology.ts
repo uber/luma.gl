@@ -62,6 +62,16 @@ export class GPUGraphAlgorithmsTopology {
   /** Caller-owned invalid source edge count. */
   readonly invalidEdgeCount: GPUVector<'uint32'>;
 
+  /** Physical bytes of the packed CSR destinations, excluding source edges and scratch. */
+  get outputByteLength(): number {
+    const forward = getAdjacencyOutputs(this.forward, 'forward');
+    const reverse = this.reverse ? getAdjacencyOutputs(this.reverse, 'reverse') : [];
+    return [...forward, ...reverse].reduce(
+      (total, {vector}) => total + getPhysicalBuffer(vector.data[0]).byteLength,
+      getPhysicalBuffer(this.invalidEdgeCount.data[0]).byteLength
+    );
+  }
+
   /** Validates existing source and destination metadata without allocating or submitting work. */
   constructor(props: GPUGraphAlgorithmsTopologyProps) {
     this.id = props.id ?? 'gpu-graph-topology';

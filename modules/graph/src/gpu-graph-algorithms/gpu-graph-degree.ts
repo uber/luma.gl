@@ -82,7 +82,11 @@ export class GPUGraphAlgorithmsDegree {
   /** Outgoing or incoming edge orientation. */
   readonly direction: GPUGraphAlgorithmsDegreeDirection;
 
-  /** Validates caller-owned metadata without allocating, submitting, or reading GPU work. */
+  /**
+   * Validates caller-owned metadata without allocating, submitting, or reading GPU work.
+   *
+   * @deprecated Use `graph.add(gpuVertexDegree, props)` to contribute this operation.
+   */
   constructor(props: GPUGraphAlgorithmsDegreeProps) {
     this.id = props.id ?? 'gpu-graph-degree';
     this.topology = props.topology;
@@ -188,7 +192,7 @@ function getPhysicalBuffer(chunk: GPUData<'uint32'> | GPUData<'float32'>): Buffe
 export type GPUVertexDegreeProps = {offsets: string; output: string; vertexCount: number};
 
 /** Count outgoing or incoming edges according to the supplied CSR orientation. */
-export const gpuVertexDegree = {
+export const namedVertexDegree = {
   type: 'vertex-degree',
   bind({offsets, output, vertexCount}: GPUVertexDegreeProps) {
     assert(

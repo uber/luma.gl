@@ -70,7 +70,7 @@ export type GPUConnectedComponentsProps = {
 };
 
 /** Describe bounded weak-component labeling for a WebGPU graph without allocating or submitting. */
-export const gpuConnectedComponents = {
+export const namedConnectedComponents = {
   type: 'command-operation',
   bind({
     offsets,
@@ -157,7 +157,11 @@ export class GPUGraphAlgorithmsConnectedComponents {
   /** Optional caller-owned GPU-resident convergence status. */
   readonly converged?: GPUVector<'uint32'>;
 
-  /** Validates caller-owned graph metadata without allocating, submitting, or reading GPU work. */
+  /**
+   * Validates caller-owned graph metadata without allocating, submitting, or reading GPU work.
+   *
+   * @deprecated Use `graph.add(gpuConnectedComponents, props)` to contribute this operation.
+   */
   constructor(props: GPUGraphAlgorithmsConnectedComponentsProps) {
     this.id = props.id ?? 'gpu-graph-connected-components';
     this.topology = props.topology;

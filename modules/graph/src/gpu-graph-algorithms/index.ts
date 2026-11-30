@@ -16,7 +16,6 @@ export type {
   GPUGraphAlgorithmsTopologyProps
 } from './gpu-graph-topology';
 export {
-  gpuVertexDegree,
   addGPUGraphAlgorithmsDegree,
   GPUGraphAlgorithmsDegree
 } from './gpu-graph-degree';
@@ -37,7 +36,6 @@ export type {
   GPUGraphAlgorithmsSingleSourceShortestPathProps
 } from './gpu-graph-single-source-shortest-path';
 export {
-  gpuConnectedComponents,
   addGPUGraphAlgorithmsConnectedComponents,
   GPUGraphAlgorithmsConnectedComponents
 } from './gpu-graph-connected-components';
@@ -68,6 +66,15 @@ export type {GPUGraphAlgorithmsModularityViews} from './gpu-graph-modularity-vie
 
 export {
   gpuGraphTopology,
+  gpuVertexDegree,
+  gpuConnectedComponents,
+  gpuLabelPropagation,
+  type GPUVertexDegreeContributionProps,
+  type GPUVertexDegreeResult,
+  type GPUConnectedComponentsContributionProps,
+  type GPUConnectedComponentsResult,
+  type GPULabelPropagationProps,
+  type GPULabelPropagationResult,
   gpuBreadthFirstSearch,
   gpuPageRank,
   gpuStepForceLayout,
