@@ -16,7 +16,9 @@ export {
 export {
   GPUSimilaritySearch,
   gpuSimilaritySearch,
+  type GPUEmbeddingBinding,
   type GPUSimilaritySearchContributionProps,
+  type GPUSimilaritySearchOperationProps,
   type GPUSimilaritySearchResults
 } from './gpu-similarity-search';
 export {GPUKMeans} from './gpu-k-means';

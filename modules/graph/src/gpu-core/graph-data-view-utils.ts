@@ -108,7 +108,7 @@ export function doGraphDataViewsOverlap(first: GraphDataView, second: GraphDataV
 }
 
 /** Creates a packed, fixed-width graph-owned transient buffer and a typed view spanning it. */
-export function createTransientView<T extends VertexFormat, Parameters>(
+export function createTransientView<T extends GPUVectorFormat, Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
   format: T,

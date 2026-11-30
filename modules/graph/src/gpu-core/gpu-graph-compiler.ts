@@ -321,8 +321,8 @@ export class GPUGraphCompiler<Parameters = void> {
           name: vector.id,
           format: vector.format,
           length: vector.length,
-          valueLength: vector.length,
-          stride: formatInfo.components,
+          valueLength: vector.length * (formatInfo.listSize ?? 1),
+          stride: formatInfo.components * (formatInfo.listSize ?? 1),
           byteStride: formatInfo.byteLength,
           rowByteLength: formatInfo.byteLength,
           data

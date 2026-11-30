@@ -1,5 +1,5 @@
 import {createGPUComputeCommandNode, type GPUCommandNode} from '@luma.gl/graph/gpu-core';
-import {expect, it} from 'vitest';
+import {expect, it, vi} from 'vitest';
 // luma.gl
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
@@ -12,6 +12,8 @@ import {
   getViewBinding,
   getViewElementOffset,
   GPUCommandGraph,
+  GPUGraph,
+  gpuExpression,
   GPUHashIndex,
   type GraphDataView,
   type GraphVectorView
@@ -44,6 +46,7 @@ type EmbeddingChunkFixture = {
   sourceRowOffset?: number;
   sourceRowIds?: readonly number[];
   validity?: readonly number[];
+  nullBitmap?: Uint8Array;
 };
 
 type SimilaritySearchFixture = {
@@ -1699,6 +1702,166 @@ it('GPUSimilaritySearch uses bounded multidimensional dispatch for query batches
   );
 });
 
+it('composes named fixed-list embeddings, source filters, and downstream scores', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const ownedVectors: GPUVector[] = [];
+  const dataset = createEmbeddingVector(
+    device,
+    'named-dataset',
+    2,
+    [
+      {
+        rows: [
+          [0, 0],
+          [8, 0]
+        ],
+        rowStride: 4,
+        prefix: [-999],
+        sourceRowIds: [30, 4],
+        validity: [1, 0],
+        nullBitmap: Uint8Array.of(1)
+      },
+      {
+        rows: [
+          [4, 0],
+          [1, 0]
+        ],
+        rowStride: 3,
+        sourceRowIds: [12, 2]
+      }
+    ],
+    ownedVectors
+  );
+  const queries = createEmbeddingVector(
+    device,
+    'named-queries',
+    2,
+    [{rows: [[0, 0]]}, {rows: [[4, 0]]}],
+    ownedVectors
+  );
+  const selection = new GPUVector({
+    type: 'data',
+    format: 'uint32',
+    ownsData: true,
+    data: [Uint32Array.of(1, 1), Uint32Array.of(1, 0)].map(
+      data =>
+        new GPUData({
+          format: 'uint32',
+          length: data.length,
+          ownsBuffer: true,
+          buffer: device.createBuffer({data, usage: Buffer.STORAGE})
+        })
+    )
+  });
+  ownedVectors.push(selection);
+  const graph = new GPUGraph();
+  graph.addInput('dataset', {type: 'vector', format: 'fixed-size-list<float32,2>'});
+  graph.addInput('queries', {type: 'vector', format: 'fixed-size-list<float32,2>'});
+  graph.addInput('ids', {type: 'vector', format: 'uint32'});
+  graph.addInput('validity', {type: 'vector', format: 'uint32'});
+  graph.addInput('selection', {type: 'vector', format: 'uint32'});
+  graph
+    .add(gpuSimilaritySearch, {
+      dataset: {values: 'dataset', sourceRowIds: 'ids', validity: 'validity'},
+      queries: {values: 'queries'},
+      filterMask: 'selection',
+      k: 2,
+      outputIds: 'neighbors',
+      outputScores: 'squaredDistances',
+      resultCounts: 'counts',
+      candidateCounts: 'candidates'
+    })
+    .add(gpuExpression, {output: 'distances', expression: 'sqrt(squaredDistances)'});
+  const compiled = graph.compile(device, {
+    outputs: {
+      neighbors: {type: 'vector', format: 'uint32'},
+      distances: {type: 'vector', format: 'float32'},
+      counts: {type: 'vector', format: 'uint32'},
+      candidates: {type: 'vector', format: 'uint32'}
+    }
+  });
+  const encoder = device.createCommandEncoder();
+  const readback = device.createBuffer({byteLength: 48, usage: Buffer.COPY_DST | Buffer.MAP_READ});
+  const submit = vi.spyOn(device, 'submit');
+  try {
+    const missingValidity = new GPUGraph();
+    missingValidity.addInput('dataset', {type: 'vector', format: 'fixed-size-list<float32,2>'});
+    missingValidity.addInput('queries', {type: 'vector', format: 'fixed-size-list<float32,2>'});
+    missingValidity.add(gpuSimilaritySearch, {
+      dataset: {values: 'dataset'},
+      queries: {values: 'queries'},
+      k: 2,
+      outputIds: 'neighbors',
+      outputScores: 'scores',
+      resultCounts: 'counts'
+    });
+    const invalid = missingValidity.compile(device, {outputs: ['neighbors']});
+    try {
+      expect(() =>
+        invalid.prepare({inputs: {dataset: dataset.vector, queries: queries.vector}})
+      ).toThrow(/require explicit GPU validity flags/);
+    } finally {
+      invalid.destroy();
+    }
+    const execution = compiled.prepare({
+      inputs: {
+        dataset: dataset.vector,
+        queries: queries.vector,
+        ids: dataset.sourceRowIds!,
+        validity: dataset.validity!,
+        selection
+      }
+    });
+    const {neighbors, distances, counts, candidates} = execution.outputs;
+    const outputs = [neighbors, distances, counts, candidates];
+    try {
+      expect(dataset.vector.data.map(chunk => chunk.byteStride)).toEqual([16, 12]);
+      expect(neighbors.data.map(chunk => chunk.length)).toEqual([4]);
+      execution.encode(encoder);
+      let destinationOffset = 0;
+      for (const output of outputs) {
+        const chunk = output.data[0];
+        const size = chunk.length * 4;
+        encoder.copyBufferToBuffer({
+          sourceBuffer: chunk.buffer instanceof Buffer ? chunk.buffer : chunk.buffer.buffer,
+          sourceOffset: chunk.byteOffset,
+          destinationBuffer: readback,
+          destinationOffset,
+          size
+        });
+        destinationOffset += size;
+      }
+      expect(submit).not.toHaveBeenCalled();
+      device.submit(encoder.finish());
+      const bytes = await readback.readAsync();
+      expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset, 4))).toEqual([
+        30, 12, 12, 30
+      ]);
+      expect(Array.from(new Float32Array(bytes.buffer, bytes.byteOffset + 16, 4))).toEqual([
+        0, 4, 0, 4
+      ]);
+      expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset + 32, 4))).toEqual([
+        2, 2, 2, 2
+      ]);
+    } finally {
+      execution.destroy();
+      for (const output of outputs) output.destroy();
+    }
+  } finally {
+    submit.mockRestore();
+    encoder.destroy();
+    readback.destroy();
+    compiled.destroy();
+    expect(ownedVectors.every(vector => vector.data.every(chunk => !chunk.buffer.destroyed))).toBe(
+      true
+    );
+    destroyOwnedVectors(ownedVectors);
+  }
+});
+
 it('GPUSimilaritySearch reuses compiled graphs for dynamic GPU selections and buffer overrides', async () => {
   const device = await getWebGPUTestDevice();
   if (!device) return finishWithoutWebGPU();
@@ -2151,6 +2314,7 @@ function createEmbeddingVector(
       byteStride: rowStride * Float32Array.BYTES_PER_ELEMENT,
       rowByteLength: dimensions * Float32Array.BYTES_PER_ELEMENT,
       byteOffset,
+      nullBitmap: chunk.nullBitmap,
       ownsBuffer: true
     });
     valuesData.push(valueData);

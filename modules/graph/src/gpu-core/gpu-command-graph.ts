@@ -782,6 +782,8 @@ export class GPUCommandGraphBuilder<Parameters = void> {
       byteOffset?: number;
       byteStride?: number;
       rowByteLength?: number;
+      /** Borrowed CPU validity metadata, with one bit per view row. */
+      nullBitmap?: Uint8Array;
     }
   ): GraphDataView<T> {
     this.assertBuffer(buffer);
@@ -800,7 +802,8 @@ export class GPUCommandGraphBuilder<Parameters = void> {
       length: props.length,
       byteOffset,
       byteStride,
-      rowByteLength
+      rowByteLength,
+      nullBitmap: props.nullBitmap
     });
   }
 
@@ -1348,7 +1351,8 @@ export class GPUCommandGraphBuilder<Parameters = void> {
       length: data.length,
       byteOffset: data.byteOffset,
       byteStride: data.byteStride,
-      rowByteLength: data.rowByteLength
+      rowByteLength: data.rowByteLength,
+      nullBitmap: data.nullBitmap
     });
   }
 

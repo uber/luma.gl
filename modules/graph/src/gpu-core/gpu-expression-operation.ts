@@ -5,7 +5,7 @@
 import type {GPUGraphOperation} from './gpu-operation-definition';
 import {parse, type Expression} from '@math.gl/sql/expressions';
 import {getGPUVectorFormatInfo} from '@luma.gl/graph/gpu-data';
-import {valueDescriptors, type GPUGraphVectorFormat} from './gpu-graph-value';
+import {valueDescriptors, type GPUGraphScalarFormat} from './gpu-graph-value';
 import type {GPUGraphOperationContract} from './gpu-operation-contract';
 import type {GPUGraphOperationInstance} from './gpu-operation';
 
@@ -43,7 +43,7 @@ export class GPUExpressionOperation implements GPUGraphOperationInstance {
 }
 
 export type GPUExpressionFormat = 'float32' | 'sint32' | 'uint32';
-export type GPUExpressionRowFormat = GPUGraphVectorFormat;
+export type GPUExpressionRowFormat = GPUGraphScalarFormat | `${GPUGraphScalarFormat}x${2 | 3 | 4}`;
 
 /** @internal */
 export function isGPUExpressionRowFormat(format: string): format is GPUExpressionRowFormat {
@@ -324,13 +324,15 @@ export const gpuExpression = {
         const inputs = references.map(name => {
           const value = getValue(name);
           if (value.type === 'texture') throw new Error('Numeric expressions cannot read textures');
-          return [name, value] as const;
+          if (!isGPUExpressionRowFormat(value.format))
+            throw new Error(`Unsupported expression format for "${name}"`);
+          return {name, type: value.type, format: value.format};
         });
         const format = getGPUExpressionFormat(
           expression,
-          new Map(inputs.map(([name, value]) => [name, value.format]))
+          new Map(inputs.map(({name, format}) => [name, format]))
         );
-        const vector = inputs.some(([, value]) => value.type === 'vector');
+        const vector = inputs.some(({type}) => type === 'vector');
         // A multi-component constant is a one-row vector, not a scalar.
         return {
           [props.output]:

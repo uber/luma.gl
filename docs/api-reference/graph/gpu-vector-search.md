@@ -319,6 +319,39 @@ logical row counts. Existing GPU allocations can also be wrapped in ordinary bor
 and assembled into a `GPURecordBatch`;
 `GPUTable.destroy()` follows the existing per-chunk ownership contract.
 
+## Search named embedding columns in GPUGraph
+
+Declare each embedding column with its stored format. Bind the existing GPU vectors at
+execution, including any row-aligned validity, stable IDs, or selection masks. The search
+uses the input chunks and their row strides directly.
+
+```ts
+import {GPUGraph} from '@luma.gl/graph';
+import {gpuSimilaritySearch} from '@luma.gl/graph/gpu-vector-search';
+
+const graph = new GPUGraph();
+graph.addInput('dataset', {type: 'vector', format: 'fixed-size-list<float32,768>'});
+graph.addInput('queries', {type: 'vector', format: 'fixed-size-list<float32,768>'});
+graph.addInput('sourceIds', {type: 'vector', format: 'uint32'});
+graph.addInput('datasetValidity', {type: 'vector', format: 'uint32'});
+graph.add(gpuSimilaritySearch, {
+  dataset: {values: 'dataset', sourceRowIds: 'sourceIds', validity: 'datasetValidity'},
+  queries: {values: 'queries'},
+  k: 8,
+  outputIds: 'neighbors',
+  outputScores: 'scores',
+  resultCounts: 'counts'
+});
+
+const compiled = graph.compile(device, {outputs: ['neighbors', 'scores', 'counts']});
+const results = await compiled.run({inputs: {dataset, queries, sourceIds, datasetValidity}});
+```
+
+The result buffers are sized from the query row count at execution. IDs and scores contain
+`k` consecutive slots per query, and counts give the number of populated slots. A later
+operation can consume the named outputs in the same graph. Use `prepare({inputs})` for
+caller-owned encoding. Supply a GPU validity vector for nullable embedding columns.
+
 ## Encode an exact nearest-neighbor search
 
 ```ts

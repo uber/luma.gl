@@ -3,7 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuVS.
 
-import {Buffer, type Binding} from '@luma.gl/core';
+import {assert, Buffer, type Binding} from '@luma.gl/core';
+import type {FixedSizeList} from '@luma.gl/graph/gpu-data';
 import {Kernel} from '../execution/compute/kernel';
 import {assembleComputeKernel} from '../utils/assemble-compute-kernel';
 import {
@@ -15,7 +16,10 @@ import {
   getViewBindingRange,
   getViewElementOffset,
   GPUHashIndex,
+  gpuCommand,
   gpuCommandGraphContribution,
+  type GPUCommandOperationContext,
+  type GPUGraphOperation,
   type GPUCommandGraphContribution,
   type GPUCommandGraphContributor,
   type GPUCommandGraph,
@@ -32,6 +36,12 @@ import type {
   GraphEmbeddingMatrix,
   GraphEmbeddingMatrixChunk
 } from './types';
+
+import {
+  getEmbeddingDimensions,
+  getGraphEmbeddingMatrix,
+  type ImportGPUEmbeddingVectorOptions
+} from './embedding-matrix';
 
 const SEARCH_WORKGROUP_SIZE = 64;
 const INVALID_SOURCE_ROW_ID = 0xffff_ffff;
@@ -245,8 +255,144 @@ export type GPUSimilaritySearchResults = Pick<
   SimilaritySearchDestination
 >;
 
+/** Named fixed-size-list embedding rows and their optional uint32 metadata. */
+export type GPUEmbeddingBinding = Pick<
+  ImportGPUEmbeddingVectorOptions,
+  'dimensions' | 'sourceRowOffset' | 'sourceRowOffsets'
+> & {
+  values: string;
+  sourceRowIds?: string;
+  validity?: string;
+};
+
+/** Exact search over named embedding columns and graph-produced query-major results. */
+export type GPUSimilaritySearchOperationProps = Omit<
+  GPUSimilaritySearchProps,
+  | 'dataset'
+  | 'queries'
+  | SimilaritySearchDestination
+  | 'filterMask'
+  | 'candidateIds'
+  | 'queryFilterMask'
+> & {
+  dataset: GPUEmbeddingBinding;
+  queries: GPUEmbeddingBinding;
+  outputIds: string;
+  outputScores: string;
+  resultCounts: string;
+  candidateCounts?: string;
+  /** Optional uint32 selection with the same row and chunk layout as the dataset. */
+  filterMask?: string;
+  /** Optional packed uint32 stable-ID allowlist. */
+  candidateIds?: string;
+  /** Optional packed, query-major uint32 selection over source-row positions. */
+  queryFilterMask?: string;
+};
+
 /** Contribute exact nearest-neighbor search and let the graph allocate its result views. */
 export const gpuSimilaritySearch = {
+  type: 'similarity-search',
+  bind({
+    dataset,
+    queries,
+    outputIds,
+    outputScores,
+    resultCounts,
+    candidateCounts,
+    filterMask,
+    candidateIds,
+    queryFilterMask,
+    ...options
+  }: GPUSimilaritySearchOperationProps) {
+    const snapshot = ({sourceRowOffsets, ...binding}: GPUEmbeddingBinding) => ({
+      ...binding,
+      sourceRowOffsets: sourceRowOffsets && [...sourceRowOffsets]
+    });
+    const datasetBinding = snapshot(dataset);
+    const queryBinding = snapshot(queries);
+    const id = options.id ?? outputIds + '-similarity-search';
+    const metadata = [
+      datasetBinding.sourceRowIds,
+      datasetBinding.validity,
+      queryBinding.sourceRowIds,
+      queryBinding.validity,
+      filterMask,
+      candidateIds,
+      queryFilterMask
+    ].filter(name => name !== undefined);
+    const inputs = new Set([datasetBinding.values, queryBinding.values, ...metadata]);
+    const counts = candidateCounts === undefined ? [resultCounts] : [resultCounts, candidateCounts];
+    const outputs = [outputIds, outputScores, ...counts];
+    // Results write new resources and cannot alias inputs or each other.
+    assert(new Set(outputs).size === outputs.length && outputs.every(name => !inputs.has(name)));
+    return gpuCommand.bind({
+      id,
+      ports: Object.fromEntries([...inputs, ...outputs].map(name => [name, name])),
+      contract: {
+        values: [
+          ...Array.from(inputs, value => ({value, access: 'read' as const})),
+          ...[outputIds, outputScores].map(value => ({
+            value,
+            access: 'write' as const,
+            shape: {
+              like: queryBinding.values,
+              getLength: (length: number) => getSearchResultLength(id, options.k, length)
+            }
+          })),
+          ...counts.map(value => ({
+            value,
+            access: 'write' as const,
+            shape: {like: queryBinding.values, getLength: (length: number) => length}
+          }))
+        ],
+        outputs: ({getValue}) => {
+          const dimensions = [datasetBinding, queryBinding].map(binding => {
+            const value = getValue(binding.values);
+            // An embedding port requires fixed-width rows of float32 elements.
+            assert(value.type === 'vector');
+            return getEmbeddingDimensions(value.format, binding.values, binding.dimensions);
+          });
+          assert(dimensions[0] === dimensions[1]);
+          for (const name of metadata) {
+            const value = getValue(name);
+            assert(value.type === 'vector' && value.format === 'uint32');
+          }
+          return {
+            [outputScores]: {type: 'vector', format: 'float32'},
+            ...Object.fromEntries(
+              [outputIds, ...counts].map(name => [name, {type: 'vector', format: 'uint32'}])
+            )
+          };
+        }
+      },
+      createNodes: context => {
+        new GPUSimilaritySearch({
+          ...options,
+          id,
+          dataset: resolveEmbedding(context, datasetBinding),
+          queries: resolveEmbedding(context, queryBinding),
+          outputIds: resolvePackedSearchView<'uint32'>(context, outputIds),
+          outputScores: resolvePackedSearchView<'float32'>(context, outputScores),
+          resultCounts: resolvePackedSearchView<'uint32'>(context, resultCounts),
+          candidateCounts:
+            candidateCounts === undefined
+              ? undefined
+              : resolvePackedSearchView<'uint32'>(context, candidateCounts),
+          filterMask:
+            filterMask === undefined ? undefined : context.resolveVector<'uint32'>(filterMask),
+          candidateIds:
+            candidateIds === undefined
+              ? undefined
+              : resolvePackedSearchView<'uint32'>(context, candidateIds),
+          queryFilterMask:
+            queryFilterMask === undefined
+              ? undefined
+              : resolvePackedSearchView<'uint32'>(context, queryFilterMask)
+        }).addToGraph(context.graph);
+        return [];
+      }
+    });
+  },
   [gpuCommandGraphContribution]<Parameters>(
     graph: GPUCommandGraph<Parameters>,
     {includeCandidateCounts, ...props}: GPUSimilaritySearchContributionProps
@@ -263,7 +409,34 @@ export const gpuSimilaritySearch = {
     // All result storage is allocated and destroyed by the command graph.
     return {result, destroy() {}};
   }
-} as const satisfies GPUCommandGraphContributor<void, GPUSimilaritySearchContributionProps>;
+} as const satisfies GPUGraphOperation &
+  GPUCommandGraphContributor<void, GPUSimilaritySearchContributionProps>;
+
+function resolveEmbedding(
+  context: GPUCommandOperationContext,
+  {values, sourceRowIds, validity, ...options}: GPUEmbeddingBinding
+) {
+  return getGraphEmbeddingMatrix(
+    context.graph,
+    context.resolveVector<FixedSizeList<'float32'>>(values),
+    {
+      ...options,
+      sourceRowIds:
+        sourceRowIds === undefined ? undefined : context.resolveVector<'uint32'>(sourceRowIds),
+      validity: validity === undefined ? undefined : context.resolveVector<'uint32'>(validity)
+    }
+  );
+}
+
+function resolvePackedSearchView<Format extends 'uint32' | 'float32'>(
+  context: GPUCommandOperationContext,
+  name: string
+): GraphDataView<Format> {
+  const vector = context.resolveVector<Format>(name);
+  // The search kernels address packed, query-major results and allowlists.
+  assert(vector.data.length === 1);
+  return vector.data[0];
+}
 
 /** Allocate query-major output storage for exact or indexed search. @internal */
 export function createGPUSearchResultViews<Parameters>(

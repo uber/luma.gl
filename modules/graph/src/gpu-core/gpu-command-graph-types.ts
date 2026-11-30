@@ -199,6 +199,8 @@ export class GraphDataView<T extends GPUVectorFormat = GPUVectorFormat> {
   readonly byteStride: number;
   /** Number of bytes occupied by one row. */
   readonly rowByteLength: number;
+  /** Imported CPU validity metadata. GPU passes consume a separate validity binding. */
+  readonly nullBitmap?: Uint8Array;
 
   /** @internal */
   constructor(
@@ -209,6 +211,7 @@ export class GraphDataView<T extends GPUVectorFormat = GPUVectorFormat> {
       byteOffset: number;
       byteStride: number;
       rowByteLength: number;
+      nullBitmap?: Uint8Array;
     }
   ) {
     this.buffer = buffer;
@@ -217,6 +220,7 @@ export class GraphDataView<T extends GPUVectorFormat = GPUVectorFormat> {
     this.byteOffset = props.byteOffset;
     this.byteStride = props.byteStride;
     this.rowByteLength = props.rowByteLength;
+    this.nullBitmap = props.nullBitmap;
   }
 }
 

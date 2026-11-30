@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {TextureFormat} from '@luma.gl/core';
+import type {FixedSizeList} from '@luma.gl/graph/gpu-data';
 import type {
   GraphTextureDescriptor,
   GraphTextureDimension,
@@ -11,7 +12,10 @@ import type {
 
 /** Scalar/vector formats portable across current Jarnevon execution backends. */
 export type GPUGraphScalarFormat = 'float32' | 'uint32' | 'sint32';
-export type GPUGraphVectorFormat = GPUGraphScalarFormat | `${GPUGraphScalarFormat}x${2 | 3 | 4}`;
+export type GPUGraphVectorFormat =
+  | GPUGraphScalarFormat
+  | `${GPUGraphScalarFormat}x${2 | 3 | 4}`
+  | FixedSizeList<'float32'>;
 
 export type GPUGraphValueRole = 'input' | 'state' | 'value';
 export type GPUGraphScalarDescriptor<T extends GPUGraphScalarFormat = GPUGraphScalarFormat> =

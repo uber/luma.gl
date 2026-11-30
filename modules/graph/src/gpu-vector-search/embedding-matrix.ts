@@ -11,7 +11,7 @@ import {
   type GPUVector,
   type GPUVectorFormat
 } from '@luma.gl/graph/gpu-data';
-import type {GPUCommandGraph, GraphDataView} from '@luma.gl/graph/gpu-core';
+import type {GPUCommandGraph, GraphDataView, GraphVectorView} from '@luma.gl/graph/gpu-core';
 import type {GraphEmbeddingMatrix, GraphEmbeddingMatrixChunk} from './types';
 
 const FLOAT32_BYTE_LENGTH = Float32Array.BYTES_PER_ELEMENT;
@@ -182,7 +182,8 @@ export function importGPUEmbeddingTable<Parameters>(
   );
 }
 
-function getEmbeddingDimensions(
+/** @internal */
+export function getEmbeddingDimensions(
   format: string | undefined,
   name: string,
   requestedDimensions?: number
@@ -332,7 +333,7 @@ function validateEmbeddingChunk(source: GPUEmbeddingChunkSource, dimensions: num
   }
 }
 
-function hasNullEmbeddingRows(data: GPUData): boolean {
+function hasNullEmbeddingRows(data: Pick<GPUData, 'length' | 'nullBitmap'>): boolean {
   const nullBitmap = data.nullBitmap;
   if (!nullBitmap) return false;
   for (let rowIndex = 0; rowIndex < data.length; rowIndex++) {
@@ -349,28 +350,80 @@ function importEmbeddingChunk<Parameters>(
   dimensions: number,
   identifier: string
 ): GraphEmbeddingMatrixChunk {
-  const importedData = graph.importGPUData(`${identifier}-values`, source.data);
-  const rowStride = source.data.byteStride / FLOAT32_BYTE_LENGTH;
-  const valueLength =
-    source.data.length === 0 ? 0 : (source.data.length - 1) * rowStride + dimensions;
-  const values = graph.createDataView(importedData.buffer, {
-    format: 'float32',
-    length: valueLength,
-    byteOffset: source.data.byteOffset
-  });
-  const sourceRowIds = importOptionalRowData(
+  return createEmbeddingChunkView(
     graph,
-    source.sourceRowIds,
-    `${identifier}-source-row-ids`
+    graph.importGPUData(`${identifier}-values`, source.data),
+    dimensions,
+    source.sourceRowOffset,
+    importOptionalRowData(graph, source.sourceRowIds, `${identifier}-source-row-ids`),
+    importOptionalRowData(graph, source.validity, `${identifier}-validity`)
   );
-  const validity = importOptionalRowData(graph, source.validity, `${identifier}-validity`);
+}
+
+/** Adapt a named fixed-size-list view to the existing row-oriented search kernels. @internal */
+export function getGraphEmbeddingMatrix<Parameters>(
+  graph: GPUCommandGraph<Parameters>,
+  vector: GraphVectorView<FixedSizeList<'float32'>>,
+  options: Pick<
+    ImportGPUEmbeddingVectorOptions,
+    'dimensions' | 'sourceRowOffset' | 'sourceRowOffsets'
+  > & {
+    sourceRowIds?: GraphVectorView<'uint32'>;
+    validity?: GraphVectorView<'uint32'>;
+  }
+): GraphEmbeddingMatrix {
+  const dimensions = getEmbeddingDimensions(vector.format, vector.name, options.dimensions);
+  const {sourceRowIds, validity, sourceRowOffsets} = options;
+  if (sourceRowOffsets && sourceRowOffsets.length !== vector.data.length) {
+    throw new Error('Embedding source-row offsets must preserve the vector chunk topology');
+  }
+  for (const metadata of [sourceRowIds, validity]) {
+    if (
+      metadata &&
+      (metadata.data.length !== vector.data.length ||
+        metadata.data.some((chunk, index) => chunk.length !== vector.data[index].length))
+    ) {
+      throw new Error('Embedding row metadata must preserve the vector chunk topology');
+    }
+  }
+  let nextSourceRowOffset = options.sourceRowOffset ?? 0;
+  const chunks = vector.data.map((chunk, index) => {
+    const rowIds = sourceRowIds?.data[index];
+    const rowValidity = validity?.data[index];
+    if (rowIds && hasNullEmbeddingRows(rowIds)) {
+      throw new Error('Embedding source-row IDs must not contain null values');
+    }
+    if (!rowValidity && hasNullEmbeddingRows(chunk)) {
+      throw new Error('Embedding rows containing null values require explicit GPU validity flags');
+    }
+    const sourceRowOffset = sourceRowOffsets?.[index] ?? nextSourceRowOffset;
+    nextSourceRowOffset = sourceRowOffset + chunk.length;
+    return createEmbeddingChunkView(graph, chunk, dimensions, sourceRowOffset, rowIds, rowValidity);
+  });
+  return {dimensions, rowCount: vector.length, chunks};
+}
+
+function createEmbeddingChunkView<Parameters>(
+  graph: GPUCommandGraph<Parameters>,
+  data: GraphDataView<FixedSizeList<'float32'>>,
+  dimensions: number,
+  sourceRowOffset: number,
+  sourceRowIds?: GraphDataView<'uint32'>,
+  validity?: GraphDataView<'uint32'>
+): GraphEmbeddingMatrixChunk {
+  const rowStride = data.byteStride / FLOAT32_BYTE_LENGTH;
+  const values = graph.createDataView(data.buffer, {
+    format: 'float32',
+    length: data.length === 0 ? 0 : (data.length - 1) * rowStride + dimensions,
+    byteOffset: data.byteOffset
+  });
 
   return {
     values,
-    rowCount: source.data.length,
+    rowCount: data.length,
     rowStride,
-    byteOffset: source.data.byteOffset,
-    sourceRowOffset: source.sourceRowOffset,
+    byteOffset: data.byteOffset,
+    sourceRowOffset,
     ...(sourceRowIds ? {sourceRowIds} : {}),
     ...(validity ? {validity} : {})
   };
