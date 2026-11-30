@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {NumberArray4, TypedArray} from '@math.gl/core/types';
-import {disposeSymbol} from '../../utils/disposal-symbols';
+import {DISPOSE_SYMBOL} from '../../utils/disposal-symbols';
 import type {Device} from '../device';
 import type {RenderPassParameters} from '../types/parameters';
 import type {PrimitiveTopology, RenderPipelineParameters} from '../types/parameters';
@@ -137,7 +137,7 @@ export abstract class RenderPass extends DeviceResource<RenderPassProps> {
   abstract end(): void;
 
   /** End the pass when leaving a using scope. */
-  override [disposeSymbol](): void {
+  override [DISPOSE_SYMBOL](): void {
     this.end();
   }
 

@@ -4,7 +4,7 @@
 
 import {StatsManager, lumaStats} from '../utils/stats-manager';
 import {log} from '../utils/log';
-import {asyncDisposeSymbol, disposeSymbol} from '../utils/disposal-symbols';
+import {ASYNC_DISPOSE_SYMBOL, DISPOSE_SYMBOL} from '../utils/disposal-symbols';
 import {uid} from '../utils/uid';
 import type {VertexFormat, VertexFormatInfo} from '../../shadertypes/vertex-types/vertex-formats';
 import type {
@@ -600,6 +600,7 @@ export abstract class Device {
   /** Internal timestamp query set used when GPU timing collection is enabled for this device. */
   protected _debugGPUTimeQuery: QuerySet | null = null;
 
+  /** Shares in-progress teardown across callers and remembers completed device disposal. */
   private disposalPromise?: Promise<void>;
 
   constructor(props: DeviceProps) {
@@ -611,12 +612,12 @@ export abstract class Device {
   abstract destroy(): void;
 
   /** Releases the device when leaving a using scope. */
-  [disposeSymbol](): void {
+  [DISPOSE_SYMBOL](): void {
     this.destroy();
   }
 
   /** Waits for previously submitted GPU work, then releases the device. */
-  [asyncDisposeSymbol](): Promise<void> {
+  [ASYNC_DISPOSE_SYMBOL](): Promise<void> {
     this.disposalPromise ??= this.disposeAsync().finally(() => {
       // A reused WebGL wrapper stays live after destroy() and can be used in another scope.
       if (!this.isLost) {
@@ -631,6 +632,7 @@ export abstract class Device {
     return Promise.resolve();
   }
 
+  /** Drains submitted work when possible and destroys the wrapper even if waiting fails. */
   private async disposeAsync(): Promise<void> {
     try {
       if (!this.isLost) {

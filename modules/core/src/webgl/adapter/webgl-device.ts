@@ -307,6 +307,7 @@ export class WebGLDevice extends Device {
     this._isLost = true;
   }
 
+  /** Waits for a fence after flushing queued commands to the GPU. */
   protected override async waitForSubmittedWork(): Promise<void> {
     const fence = this.createFence();
     try {
