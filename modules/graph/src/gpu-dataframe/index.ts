@@ -4,7 +4,11 @@
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuDF.
 
 export {GPUDataFrame} from './gpu-data-frame';
-export {CompiledGPUDataFrameUnnest, type GPUDataFrameUnnestOptions} from './gpu-unnest';
+export {
+  CompiledGPUDataFrameUnnest,
+  type GPUDataFrameUnnestOptions,
+  type GPUDataFrameUnnestContribution
+} from './gpu-unnest';
 export {CompiledGPUDataFrameUnionAll} from './gpu-union-all';
 export {
   CompiledGPUDataFrameJoinPairs,

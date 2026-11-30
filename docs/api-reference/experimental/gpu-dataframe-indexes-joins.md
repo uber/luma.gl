@@ -210,6 +210,30 @@ words report the required row count and whether capacity truncated the output.
 A capacity of zero counts results without publishing rows. Call `destroy()`
 after downstream GPU consumers finish using the compiled result.
 
+Use `gpuUnnestFromArrow` if a later pass consumes the expansion in the same graph.
+
+```ts
+import {gpuUnnestFromArrow, type ArrowGPUUnnestContribution} from '@luma.gl/graph/arrow';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import type {GPUDataFrameQueryParameters} from '@luma.gl/graph/gpu-dataframe';
+
+const graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
+graph.add(gpuUnnestFromArrow, {
+  id: 'expand-items',
+  collection: records.getChild('items')!,
+  type: 'left',
+  capacity: 65536
+});
+const expanded = graph.getContribution<ArrowGPUUnnestContribution>('expand-items');
+const {values, validity} = expanded.getColumn('value');
+// Bind values, validity, and expanded.selectedCount in the downstream pass.
+```
+
+`selectedCount` is a GPU scalar. Read it in the downstream pass to bound work over the
+expanded columns. Use the two `counts` words if the pass also needs to detect overflow.
+Compile once after adding the consumer, then encode both stages into the same submission.
+The enclosing graph releases the uploaded and expanded buffers when destroyed.
+
 ## Share GPU outputs with rendering and GPUCrossfilter
 
 Visualization shaders can consume `compiled.selectionMask`, `compiled.rowIndices`, aggregated GPU
