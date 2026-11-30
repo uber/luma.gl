@@ -15,7 +15,7 @@ import {
   type Shader,
   type VertexArray
 } from '@luma.gl/core';
-import {Kernel, RenderKernel} from '@luma.gl/graph/execution';
+import {Kernel, RenderKernel} from '@luma.gl/graph/gpu-graph';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 const source = /* WGSL */ `

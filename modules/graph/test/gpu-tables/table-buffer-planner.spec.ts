@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {GPUTableBufferPlanner, type GPUTableColumnDescriptor} from '@luma.gl/graph/gpu-tables';
+import {GPUTableBufferPlanner, type GPUTableColumnDescriptor} from '@luma.gl/graph/gpu-data';
 import type {Device} from '@luma.gl/core';
 import {NullDevice} from '@luma.gl/core/test-utils';
 

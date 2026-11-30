@@ -16,7 +16,6 @@ import * as gpuGraphModule from '@luma.gl/graph/gpu-graph-algorithms';
 import * as gpuVectorSearch from '@luma.gl/graph/gpu-vector-search';
 import * as gpuProject from '@luma.gl/graph/gpu-project';
 import * as gpuRaster from '@luma.gl/graph/gpu-raster';
-import * as gpuTables from '@luma.gl/graph/gpu-tables';
 import * as models from '@luma.gl/engine/models';
 import * as gpuModels from '@luma.gl/graph/gpu-models';
 import * as gpuTrace from '@luma.gl/graph/gpu-trace';
@@ -37,7 +36,6 @@ const GRAPH_MODULES = [
   'gpu-dggs',
   'gpu-h3',
   'gpu-a5',
-  'gpu-tables',
   'gpu-dataframe',
   'gpu-sql',
   'gpu-crossfilter',
@@ -45,7 +43,7 @@ const GRAPH_MODULES = [
   'gpu-raster',
   'gpu-trace',
   'gpu-geospatial',
-  'lucim',
+  'gpu-volume',
   'gpu-simulation',
   'gpu-effects'
 ] as const;
@@ -135,7 +133,6 @@ describe('experimental GPU module naming', () => {
       '@luma.gl/graph/gpu-physics',
       '@luma.gl/graph/gpu-graph-algorithms/benchmarks',
       '@luma.gl/graph/gpu-vector-search',
-      '@luma.gl/graph/gpu-tables',
       '@luma.gl/graph/gpu-models',
       '@luma.gl/graph/gpu-simulation'
     ]) {
@@ -160,8 +157,8 @@ describe('experimental GPU module naming', () => {
     expect(gpuCore.GPUCommandGraph).toBeTypeOf('function');
     expect(gpuGraphModule.GPUGraphAlgorithmsData).toBeTypeOf('function');
     expect(gpuVectorSearch.GPUSimilaritySearch).toBeTypeOf('function');
-    expect(gpuTables.GPURecordBatch).toBeTypeOf('function');
-    expect(gpuTables.GPUTable).toBeTypeOf('function');
+    expect(gpuData.GPURecordBatch).toBeTypeOf('function');
+    expect(gpuData.GPUTable).toBeTypeOf('function');
     expect(models.PathStorageModel).toBeTypeOf('function');
     expect(models.PolygonStorageModel).toBeTypeOf('function');
     expect(gpuModels.createGpuPathRangeState).toBeTypeOf('function');
@@ -185,69 +182,72 @@ describe('experimental GPU module naming', () => {
     }
   });
 
-  test('groups shared data, kernels, and evaluator APIs under the graph reference', () => {
+  test('lists direct package imports and documents nested imports on the parent page', () => {
     type DocumentationCategory = {
       label: string;
       items: Array<string | DocumentationCategory>;
       id?: string;
+      link?: {id: string};
     };
     const documentation = JSON.parse(
       readFileSync(path.join(process.cwd(), 'docs/table-of-contents.json'), 'utf8')
     ) as DocumentationCategory[];
-    const reference = documentation.find(category => category.label === 'Packages');
-    const packageReference = reference?.items.find(
-      (category): category is DocumentationCategory =>
-        typeof category !== 'string' && category.label === '@luma.gl/graph'
-    );
-    const moduleGroups: Record<string, string> = {'gpu-data': '@luma.gl/graph/gpu-data'};
-    const graphReference = reference?.items.find(
-      (category): category is DocumentationCategory =>
-        typeof category !== 'string' && category.label === '@luma.gl/graph'
-    );
-    for (const label of [
-      '@luma.gl/graph/gpu-primitives',
-      'Command graphs',
-      'Kernels',
-      'Evaluator APIs',
-      '@luma.gl/graph/gpu-graph-algorithms',
-      '@luma.gl/graph/gpu-tables',
-      '@luma.gl/graph/gpu-raster',
-      '@luma.gl/graph/gpu-project',
-      '@luma.gl/graph/gpu-trace',
-      '@luma.gl/graph/gpu-dataframe',
-      '@luma.gl/graph/gpu-crossfilter'
-    ]) {
-      expect(
-        graphReference?.items.some(
-          category => typeof category !== 'string' && category.label === label
-        ),
-        label
-      ).toBe(true);
-    }
-    const packageManifest = JSON.parse(
-      readFileSync(path.join(process.cwd(), 'modules/graph/package.json'), 'utf8')
-    ) as {exports: Record<string, unknown>};
-    const publicGPUSubmodules = Object.keys(packageManifest.exports)
-      .filter(subpath => /^\.\/gpu-[^/]+$/.test(subpath))
-      .map(subpath => subpath.slice(2));
-    expect(publicGPUSubmodules).toEqual(expect.arrayContaining(Object.keys(moduleGroups)));
-    for (const label of Object.values(moduleGroups)) {
-      const group = packageReference?.items.find(
-        (category): category is DocumentationCategory =>
-          typeof category !== 'string' && category.label === label
+    for (const moduleName of ['core', 'graph', 'engine', 'shaders', 'anari', 'slang', 'three']) {
+      const packageName = `@luma.gl/${moduleName}`;
+      const packageSection = documentation.find(
+        category => category.label.replace(/ 🧪$/, '') === packageName
       );
-      expect(group, label).toBeDefined();
-      expect(group?.id, label).toBe('api-reference/graph/entry-points/gpu-data');
+      expect(packageSection, packageName).toBeDefined();
+      const manifest = JSON.parse(
+        readFileSync(path.join(process.cwd(), 'modules', moduleName, 'package.json'), 'utf8')
+      ) as {exports: Record<string, unknown>};
+      const compatibilityImports = new Set([
+        '@luma.gl/core/test-utils-legacy',
+        '@luma.gl/graph/experimental-simulation',
+        '@luma.gl/graph/gpu-simple-graph-webgpu'
+      ]);
+      const sections =
+        moduleName === 'graph'
+          ? packageSection?.items.flatMap(group => (typeof group === 'string' ? [] : group.items))
+          : packageSection?.items;
+      if (moduleName === 'graph') {
+        expect(
+          packageSection?.items.map(group => (typeof group === 'string' ? group : group.label))
+        ).toEqual(['Foundations', 'Compute libraries']);
+      }
+      for (const subpath of Object.keys(manifest.exports).filter(key => key.startsWith('./'))) {
+        const [parent, nested] = subpath.slice(2).split('/');
+        const section = sections?.find(
+          (item): item is DocumentationCategory =>
+            typeof item !== 'string' && item.label.replace(/ 🧪$/, '') === '/' + parent
+        );
+        if (compatibilityImports.has(packageName + subpath.slice(1))) {
+          expect(section, subpath).toBeUndefined();
+          continue;
+        }
+        expect(section, subpath).toBeDefined();
+        if (nested) {
+          const page = path.join('docs', String(section?.id || section?.link?.id));
+          const source = readFileSync(
+            existsSync(page + '.md') ? page + '.md' : page + '.mdx',
+            'utf8'
+          );
+          expect(source).toContain(packageName + subpath.slice(1));
+          expect(
+            section?.items?.some(
+              item => typeof item !== 'string' && item.label?.endsWith('/' + nested)
+            )
+          ).toBeFalsy();
+        }
+      }
     }
   });
 
   test('publishes only canonical documentation routes', () => {
-    const experimentalDocumentation = path.join(process.cwd(), 'docs/api-reference/experimental');
-    const gpgpuDocumentation = path.join(process.cwd(), 'docs/api-reference/graph');
-    expect(existsSync(path.join(gpgpuDocumentation, 'gpu-vector-search.md'))).toBe(true);
-    for (const moduleName of [
-      'gpu-core',
-      'gpu-graph',
+    for (const directory of [
+      'gpu-vector-search',
+      'gpu-primitives',
+      'gpu-graph-algorithms',
       'gpu-raster',
       'gpu-project',
       'gpu-dataframe',
@@ -255,14 +255,13 @@ describe('experimental GPU module naming', () => {
       'gpu-trace'
     ]) {
       expect(
-        existsSync(path.join(experimentalDocumentation, `${moduleName}.md`)) ||
-          existsSync(path.join(experimentalDocumentation, moduleName, 'README.md')),
-        moduleName
+        existsSync(path.join('docs/api-reference/graph', directory, 'README.md')),
+        directory
       ).toBe(true);
     }
     for (const moduleName of UNPUBLISHED_WORKING_NAMES) {
-      expect(existsSync(path.join(experimentalDocumentation, `${moduleName}.md`))).toBe(false);
-      expect(existsSync(path.join(experimentalDocumentation, moduleName))).toBe(false);
+      expect(existsSync(path.join('docs/api-reference/graph', `${moduleName}.md`))).toBe(false);
+      expect(existsSync(path.join('docs/api-reference/graph', moduleName))).toBe(false);
     }
   });
 });

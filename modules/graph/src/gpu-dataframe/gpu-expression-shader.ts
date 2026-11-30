@@ -5,10 +5,10 @@
 
 import {
   getGPUVectorWGSLLayout,
-  type GPUVectorWGSLFormat as GPUExpressionNumericFormat
+  type GPUVectorWGSLFormat as GPUExpressionNumericFormat,
+  type GPUTypeMap
 } from '@luma.gl/graph/gpu-data';
 import {getGPUExpressionCastWGSL, GPU_EXPRESSION_CAST_WGSL} from '../gpu-core/gpu-expression-cast';
-import type {GPUTypeMap} from '@luma.gl/graph/gpu-tables';
 import type {GPUDataFrame} from './gpu-data-frame';
 import type {GPUDataFrameDerivedColumn} from './gpu-data-frame-query';
 import {isGPUScalarFunction, type GPUExpressionUnaryOperator} from './gpu-expression';

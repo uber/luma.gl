@@ -95,7 +95,7 @@ beforeEach(() => {
 describe('GPU projection live benchmark documentation', () => {
   test('publishes an embedded browser benchmark in the experimental documentation sidebar', () => {
     const documentationContent = readFileSync(
-      new URL('../../docs/api-reference/experimental/gpu-project.md', import.meta.url),
+      new URL('../../docs/api-reference/graph/gpu-project/README.md', import.meta.url),
       'utf8'
     );
     const sidebarContent = readFileSync(
@@ -112,7 +112,7 @@ describe('GPU projection live benchmark documentation', () => {
     );
     expect(documentationContent).toContain('<ProjectionBenchmark />');
     expect(documentationContent).toContain("'@luma.gl/graph/gpu-project/benchmarks'");
-    expect(sidebarContent.match(/"api-reference\/experimental\/gpu-project"/g)).toHaveLength(1);
+    expect(sidebarContent.match(/"api-reference\/graph\/gpu-project\/README"/g)).toHaveLength(1);
     expect(experimentalNavigation).toContain(
       "href: '/docs/api-reference/experimental/gpu-project'"
     );

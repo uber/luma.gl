@@ -4,7 +4,7 @@
 import {expect, it} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
 import {getTestDevice} from '@luma.gl/core/test-utils';
-import {Kernel} from '@luma.gl/graph/execution';
+import {Kernel} from '@luma.gl/graph/gpu-graph';
 import {
   SphericalFlowField,
   type SphericalVectorFieldInput

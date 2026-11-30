@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs';
 import {describe, expect, test} from 'vitest';
 
 const graphOverviewDocumentation = readFileSync(
-  new URL('../../docs/api-reference/experimental/gpu-graph.md', import.meta.url),
+  new URL('../../docs/api-reference/graph/gpu-graph-algorithms/README.md', import.meta.url),
   'utf8'
 );
 const graphOperationsDocumentation = [
@@ -19,7 +19,7 @@ const graphOperationsDocumentation = [
 ]
   .map(fileName =>
     readFileSync(
-      new URL(`../../docs/api-reference/experimental/${fileName}`, import.meta.url),
+      new URL(`../../docs/api-reference/graph/gpu-graph-algorithms/${fileName}`, import.meta.url),
       'utf8'
     )
   )
@@ -59,9 +59,11 @@ describe('GPU Graph GPU-resident graph analytics documentation', () => {
   test('publishes one canonical guide in the package sidebar, overview, and tabs', () => {
     expect(graphDocumentation).toContain('# GPU Graph');
     expect(graphDocumentation).toContain('<ExperimentalDocsTabs active="gpu-graph" />');
-    expect(sidebar.match(/"api-reference\/experimental\/gpu-graph"[,\]\s]/gu)).toHaveLength(1);
+    expect(
+      sidebar.match(/"api-reference\/graph\/gpu-graph-algorithms\/README"[,\]\s]/gu)
+    ).toHaveLength(1);
     expect(sidebar).toMatch(
-      /"label": "@luma.gl\/graph\/gpu-graph-algorithms"[\s\S]*?"api-reference\/experimental\/gpu-graph"/u
+      /"label": "\/gpu-graph-algorithms"[\s\S]*?"api-reference\/graph\/gpu-graph-algorithms\/README"/u
     );
     expect(experimentalTabs).toContain("| 'gpu-graph'");
     expect(experimentalTabs).toContain("href: '/docs/api-reference/experimental/gpu-graph'");

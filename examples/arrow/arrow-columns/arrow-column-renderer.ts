@@ -29,9 +29,12 @@ import {
   getGPUVectorBuffer,
   getGPUVectorData,
   getRequiredGPUVector,
-  type GPUVector
+  type GPUVector,
+  GPURenderable,
+  GPURecordBatch,
+  GPUTable,
+  type GPUTypeMap
 } from '@luma.gl/graph/gpu-data';
-import {GPURenderable, GPURecordBatch, GPUTable, type GPUTypeMap} from '@luma.gl/graph/gpu-tables';
 import * as arrow from 'apache-arrow';
 import {
   CURRENT_TIME_RATE_MILLISECONDS_PER_SECOND,

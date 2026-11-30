@@ -9,8 +9,7 @@ import {
   GPUSimilaritySearch,
   importGPUEmbeddingTable
 } from '@luma.gl/graph/gpu-vector-search';
-import {GPUData, type FixedSizeList} from '@luma.gl/graph/gpu-data';
-import {GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-tables';
+import {GPUData, type FixedSizeList, GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-data';
 
 export const LUVS_BENCHMARK_WARMUP_ITERATIONS = 1;
 export const LUVS_BENCHMARK_MEASURED_ITERATIONS = 5;

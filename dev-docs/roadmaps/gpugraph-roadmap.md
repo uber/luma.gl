@@ -1,7 +1,7 @@
 # GPU Core implementation roadmap
 
 This maintainer roadmap tracks the phased development and graduation of GPU Core. The
-[user-facing GPU Core guide](../../docs/api-reference/experimental/gpu-core/README.md)
+[user-facing GPU Core guide](../../docs/api-reference/graph/gpu-primitives/README.md)
 documents shipped behavior, constraints, and reference pages.
 
 The provider-driven projection contributor uses these command-graph contracts but has a separate

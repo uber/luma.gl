@@ -18,10 +18,13 @@ import {
   getGPUVectorWGSLLayout,
   type GPUConstant,
   type GPUVectorFormat,
-  type GPUVectorWGSLFormat as GPUExpressionNumericFormat
+  type GPUVectorWGSLFormat as GPUExpressionNumericFormat,
+  GPURecordBatch,
+  GPUTable,
+  type GPUField,
+  type GPUTypeMap
 } from '@luma.gl/graph/gpu-data';
 import {Kernel} from '../execution/compute/kernel';
-import {GPURecordBatch, GPUTable, type GPUField, type GPUTypeMap} from '@luma.gl/graph/gpu-tables';
 import {
   type CompiledGPUCommandGraph,
   type GPUCommandGraph,

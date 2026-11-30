@@ -13,8 +13,11 @@ import {
   type PickingShouldPickOptions,
   type ShaderInputs
 } from '@luma.gl/engine';
-import type {GPUVector} from '@luma.gl/graph/gpu-data';
-import type {GPURecordBatchSourceInfo, GPUTable} from '@luma.gl/graph/gpu-tables';
+import {
+  type GPUVector,
+  type GPURecordBatchSourceInfo,
+  type GPUTable
+} from '@luma.gl/graph/gpu-data';
 import {BufferType, Data, Uint32, Vector} from 'apache-arrow';
 import {makeGPUVectorFromArrow} from '@luma.gl/graph/arrow';
 

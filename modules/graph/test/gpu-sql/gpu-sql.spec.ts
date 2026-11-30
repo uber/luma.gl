@@ -10,7 +10,7 @@ import {planGPUDataFrameQuery} from '../../../../examples/experimental/gpu-data-
 import {parseSQLPredicate} from '@loaders.gl/sql';
 import {Buffer} from '@luma.gl/core';
 import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
-import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
+import {GPUData, GPUVector, GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-data';
 import {
   CompiledGPUDataFrameAggregation as CompiledGPUDataFrameAggregation,
   CompiledGPUDataFrameGlobalSort as CompiledGPUDataFrameGlobalSort,
@@ -23,7 +23,6 @@ import {
   type GPUDataFrameQueryParameters
 } from '@luma.gl/graph/gpu-dataframe';
 import {GPUSQLContext, type GPUSQLQueryContribution} from '@luma.gl/graph/gpu-sql';
-import {GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-tables';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import * as arrow from 'apache-arrow';
 import {expect, it, vi} from 'vitest';

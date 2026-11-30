@@ -1,7 +1,7 @@
 # GPU Tables
 
 `@luma.gl/graph/gpu-data` provides primitive GPU chunks and vectors, while the experimental
-`@luma.gl/graph/gpu-tables` subpath represents row-aligned application data as typed GPU
+`@luma.gl/graph/gpu-data` subpath represents row-aligned application data as typed GPU
 columns. A
 `GPUTable` is useful when the same data must feed rendering, transforms, or compute
 without first converting every row into JavaScript objects or one model-specific
@@ -41,7 +41,7 @@ not appear in `table.bufferLayout`.
 
 ```ts
 import {GPUConstant} from '@luma.gl/graph/gpu-data';
-import {GPUTable} from '@luma.gl/graph/gpu-tables';
+import {GPUTable} from '@luma.gl/graph/gpu-data';
 
 const table = new GPUTable({
   columns: {

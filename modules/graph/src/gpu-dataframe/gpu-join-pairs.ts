@@ -5,7 +5,7 @@
 
 import {graphDispose} from '../utils/graph-dispose';
 import type {CommandEncoder} from '@luma.gl/core';
-import type {GPUVector} from '@luma.gl/graph/gpu-data';
+import {type GPUVector, type GPUTypeMap} from '@luma.gl/graph/gpu-data';
 import {
   gpuCommandGraphContribution,
   type GPUCommandGraphContribution
@@ -18,7 +18,6 @@ import {
   type GPUCommandGraph,
   type GraphDataView
 } from '../gpu-core/gpu-command-graph';
-import type {GPUTypeMap} from '@luma.gl/graph/gpu-tables';
 import type {GPUDataFrame} from './gpu-data-frame';
 import {
   assertCompatibleGPUDataFrameJoinDictionaries,

@@ -14,7 +14,7 @@ import {
   parameter,
   type GPUExpressionNode
 } from '@luma.gl/graph/gpu-dataframe';
-import {GPUTable} from '@luma.gl/graph/gpu-tables';
+import {GPUTable} from '@luma.gl/graph/gpu-data';
 import {describe, expect, expectTypeOf, test} from 'vitest';
 
 describe('luDF immutable expression construction', () => {

@@ -4,8 +4,14 @@
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuDF.
 
 import {Buffer, type Device} from '@luma.gl/core';
-import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
-import {GPURecordBatch, GPUTable, type GPUField, type GPUTypeMap} from '@luma.gl/graph/gpu-tables';
+import {
+  GPUData,
+  GPUVector,
+  GPURecordBatch,
+  GPUTable,
+  type GPUField,
+  type GPUTypeMap
+} from '@luma.gl/graph/gpu-data';
 import {
   GraphVectorView,
   type GPUCommandGraph,

@@ -48,6 +48,11 @@ const config = getDocusaurusConfig({
       '@docusaurus/plugin-client-redirects',
       {
         redirects: [
+          {from: '/docs/api-reference/experimental/lucim', to: '/docs/api-reference/experimental/gpu-volume'},
+          {from: '/examples/experimental/lucim-volume-lab', to: '/examples/experimental/gpu-volume-lab'},
+          {from: '/docs/api-reference/graph/entry-points/experimental-simulation', to: '/docs/api-reference/graph/entry-points/gpu-simulation'},
+          {from: '/docs/api-reference/graph/entry-points/gpu-simple-graph-webgpu-alias', to: '/docs/api-reference/graph/entry-points/gpu-simple-graph-webgpu'},
+          {from: '/docs/api-reference/core/entry-points/test-utils-legacy', to: '/docs/api-reference/test-utils'},
           {from: "/docs/legacy/legacy-upgrade-guide", to: "/docs/upgrade-guide"},
           {from: "/docs/legacy/legacy-whats-new", to: "/docs/whats-new"},
           {from: ["/docs/api-guide/shaders/writing-customizable-shaders"], to: "/docs/api-guide/shaders/shader-injection"},

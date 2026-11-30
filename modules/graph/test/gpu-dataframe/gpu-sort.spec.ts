@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core';
-import {Kernel} from '@luma.gl/graph/execution';
+import {Kernel} from '@luma.gl/graph/gpu-graph';
 import {getViewBinding, getViewElementOffset} from '../../src/gpu-core/graph-data-view-utils';
 import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
 import {
@@ -15,8 +15,7 @@ import {
   type GPUDataFrameQueryParameters,
   type GPUDataFrameSortContribution
 } from '@luma.gl/graph/gpu-dataframe';
-import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
-import {GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-tables';
+import {GPUData, GPUVector, GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-data';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {expect, it} from 'vitest';
 import {vi} from 'vitest';

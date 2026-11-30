@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {RecordBatch, Table, Vector, type DataType} from 'apache-arrow';
-import type {GPUInputDeclaration, GPUInputSchema} from '@luma.gl/graph/gpu-tables';
+import type {GPUInputDeclaration, GPUInputSchema} from '@luma.gl/graph/gpu-data';
 import type {ArrowPathSourceVectors} from '../conversion/arrow-path-gpu-vectors';
 import {getArrowPaths, getArrowVectorByPath} from '@luma.gl/graph/arrow';
 

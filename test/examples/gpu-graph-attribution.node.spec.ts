@@ -7,7 +7,7 @@ import {describe, expect, test} from 'vitest';
 
 const SOURCE_DIRECTORY = new URL('../../modules/graph/src/gpu-graph-algorithms/', import.meta.url);
 const DOCUMENTATION_URL = new URL(
-  '../../docs/api-reference/experimental/gpu-graph-operations.md',
+  '../../docs/api-reference/graph/gpu-graph-algorithms/gpu-graph-operations.md',
   import.meta.url
 );
 const EXPECTED_SOURCE_HEADER = [

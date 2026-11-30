@@ -7,7 +7,7 @@ import {readFileSync} from 'node:fs';
 import {describe, expect, test} from 'vitest';
 
 const documentationPages = ['gpu-dggs', 'gpu-h3', 'gpu-a5'].map(page =>
-  readFileSync(new URL(`../../docs/api-reference/experimental/${page}.md`, import.meta.url), 'utf8')
+  readFileSync(new URL(`../../docs/api-reference/graph/${page}/README.md`, import.meta.url), 'utf8')
 );
 const benchmarkComponent = readFileSync(
   new URL('../../website/src/components/docs/dggs-cell-projection-benchmark.tsx', import.meta.url),

@@ -9,8 +9,7 @@ import {
   makeGPUTableFromArrowTable
 } from '@luma.gl/graph/arrow';
 import type {ShaderLayout} from '@luma.gl/core';
-import {GPUVector} from '@luma.gl/graph/gpu-data';
-import {GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-tables';
+import {GPUVector, GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-data';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import * as arrow from 'apache-arrow';
 

@@ -6,8 +6,7 @@ import {expect, it} from 'vitest';
 import {Buffer, Texture} from '@luma.gl/core';
 import {Model} from '@luma.gl/engine';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUConstant, GPUVector} from '@luma.gl/graph/gpu-data';
-import {GPUTable, type GPUInputSchema} from '@luma.gl/graph/gpu-tables';
+import {GPUConstant, GPUVector, GPUTable, type GPUInputSchema} from '@luma.gl/graph/gpu-data';
 import {GPUTableModel} from '@luma.gl/engine/tables';
 
 const CONSTANT_ATTRIBUTE_SHADER = /* wgsl */ `

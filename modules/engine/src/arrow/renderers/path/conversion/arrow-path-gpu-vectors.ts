@@ -3,8 +3,11 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device, type ShaderLayout} from '@luma.gl/core';
-import {type VertexList} from '@luma.gl/graph/gpu-data';
-import {planGeneratedBufferBatches, type GeneratedBufferBatch} from '@luma.gl/graph/gpu-tables';
+import {
+  type VertexList,
+  planGeneratedBufferBatches,
+  type GeneratedBufferBatch
+} from '@luma.gl/graph/gpu-data';
 import {
   Bool,
   BufferType,

@@ -8,13 +8,15 @@ import type {Buffer} from '@luma.gl/core';
 import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
 import * as gpuDataFrameModule from '@luma.gl/graph/gpu-dataframe';
 import {GPUDataFrame} from '@luma.gl/graph/gpu-dataframe';
-import {GPUConstant, GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {
+  GPUConstant,
+  GPUData,
+  GPUVector,
   GPURecordBatch,
   GPUTable,
   type GPUField,
   type GPURecordBatchSourceInfo
-} from '@luma.gl/graph/gpu-tables';
+} from '@luma.gl/graph/gpu-data';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {describe, expect, test, vi} from 'vitest';
 

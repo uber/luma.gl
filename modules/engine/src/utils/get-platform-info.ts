@@ -2,4 +2,4 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-export {getPlatformInfo} from '@luma.gl/graph/execution';
+export {getPlatformInfo} from '@luma.gl/graph/gpu-graph';

@@ -97,20 +97,15 @@
       "import": "./dist/gpu-pointcloud/index.js",
       "require": "./dist/gpu-pointcloud/index.cjs"
     },
-    "./gpu-tables": {
-      "types": "./dist/gpu-tables/index.d.ts",
-      "import": "./dist/gpu-tables/index.js",
-      "require": "./dist/gpu-tables/index.cjs"
-    },
     "./gpu-raster": {
       "types": "./dist/gpu-raster/index.d.ts",
       "import": "./dist/gpu-raster/index.js",
       "require": "./dist/gpu-raster/index.cjs"
     },
-    "./lucim": {
-      "types": "./dist/lucim/index.d.ts",
-      "import": "./dist/lucim/index.js",
-      "require": "./dist/lucim/index.cjs"
+    "./gpu-volume": {
+      "types": "./dist/gpu-volume/index.d.ts",
+      "import": "./dist/gpu-volume/index.js",
+      "require": "./dist/gpu-volume/index.cjs"
     },
     "./gpu-project": {
       "types": "./dist/gpu-project/index.d.ts",
@@ -211,11 +206,6 @@
       "types": "./dist/gpu-simple-graph/operations/webgpu/index.d.ts",
       "import": "./dist/gpu-simple-graph/operations/webgpu/index.js",
       "require": "./dist/gpu-simple-graph/operations/webgpu/index.cjs"
-    },
-    "./execution": {
-      "types": "./dist/execution/index.d.ts",
-      "import": "./dist/execution/index.js",
-      "require": "./dist/execution/index.cjs"
     },
     "./experimental-simulation": {
       "types": "./dist/gpu-simulation/index.d.ts",

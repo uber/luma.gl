@@ -13,8 +13,7 @@ import {readArrowGPUVectorAsync} from '@luma.gl/graph/arrow';
 import {convertArrowToGPUVector} from '@luma.gl/graph/arrow';
 import {type ModelProps} from '@luma.gl/engine';
 import {GLSLShaderAssembler, WGSLShaderAssembler} from '@luma.gl/shaders';
-import {GPUVector, getRequiredGPUVector} from '@luma.gl/graph/gpu-data';
-import {GPURenderable, GPUTable} from '@luma.gl/graph/gpu-tables';
+import {GPUVector, getRequiredGPUVector, GPURenderable, GPUTable} from '@luma.gl/graph/gpu-data';
 import {
   GPUTextResources,
   TextRenderer,

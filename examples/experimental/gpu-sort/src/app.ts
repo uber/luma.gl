@@ -4,10 +4,9 @@
 
 import {makeGPUVectorFromArrow} from '@luma.gl/graph/arrow';
 import {Buffer, luma, type Device} from '@luma.gl/core';
-import {GPUBatchSort} from '@luma.gl/graph/gpu-tables';
+import {GPUBatchSort, GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {GPUSort, type GPUSortAlgorithm, type GPUSortDirection} from '@luma.gl/graph/gpu-primitives';
-import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import * as arrow from 'apache-arrow';
 import {mountGPUSortExampleUI, type GPUSortExampleElements} from './app-ui';

@@ -2,10 +2,14 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUVector, type GPUVectorWGSLFormat} from '@luma.gl/graph/gpu-data';
+import {
+  type GPUVector,
+  type GPUVectorWGSLFormat,
+  type GPUField,
+  getGPUVectorWGSLLayout
+} from '@luma.gl/graph/gpu-data';
 import {getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {type GPUCommandGraph, type GraphDataView} from '../gpu-core/gpu-command-graph';
-import type {GPUField} from '@luma.gl/graph/gpu-tables';
 import {
   addGPUAnalyticsWordPass,
   createGPUAnalyticsResultTable,
@@ -27,7 +31,6 @@ import {
   createGPUQueryOutputVector,
   type GPUDataFrameQueryParameters
 } from '../gpu-dataframe/gpu-query-compiler';
-import {getGPUVectorWGSLLayout} from '@luma.gl/graph/gpu-data';
 
 /** One referenced source column and its name in the capacity-backed pair relation. */
 export type GPUSQLGeneralJoinField = {

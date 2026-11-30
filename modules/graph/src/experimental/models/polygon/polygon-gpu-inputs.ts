@@ -2,11 +2,14 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPURecordBatchSourceInfo} from '@luma.gl/graph/gpu-tables';
-import type {GPUConstant} from '@luma.gl/graph/gpu-data';
-import type {GPUVector} from '@luma.gl/graph/gpu-data';
-import type {VertexList} from '@luma.gl/graph/gpu-data';
-import {type GPUInputSchema, validateGPUInputVectors} from '@luma.gl/graph/gpu-tables';
+import {
+  type GPURecordBatchSourceInfo,
+  type GPUConstant,
+  type GPUVector,
+  type VertexList,
+  type GPUInputSchema,
+  validateGPUInputVectors
+} from '@luma.gl/graph/gpu-data';
 
 /** Prepared generated GPU inputs consumed by filled polygon models. */
 export const POLYGON_GPU_INPUT_SCHEMA = [

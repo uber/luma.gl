@@ -23,5 +23,5 @@ Arrow adapters handle upload and readback at the application boundary.
 | Shared SQL semantics | Use the math.gl relational parser for SELECT and UNION ALL. Verify checked casts, exact mixed integer/float joins, and shared UTF-8 codebooks for predicates, grouping, ordering, joins, and UNION ALL against math.gl Arrow SQL. | Extend the supported SQL type surface beyond packed numeric operands and explicitly encoded UTF-8 keys. |
 | Memory-bounded execution | Arrow external sort spills bounded GPU permutations and merges them on the host. Partitioned repeated-key joins publish bounded pairs with shared memory or OPFS spilling. Row-returning GPU SQL plans can use external join and sort with shared expression lowering and global pagination. The benchmark reports tracked GPU buffers and throughput across fixed-row batch layouts. | Stream payloads larger than host memory and extend external SQL planning to aggregation and compound queries. |
 
-See the [GPU SQL reference](../../docs/api-reference/experimental/gpu-sql.md) for the
+See the [GPU SQL reference](../../docs/api-reference/graph/gpu-sql/gpu-sql.md) for the
 supported query surface and the [GPU Core roadmap](gpugraph-roadmap.md) for execution infrastructure.

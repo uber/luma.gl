@@ -2,7 +2,7 @@
 
 This maintainer roadmap tracks implementation work for `@luma.gl/graph/gpu-trace`. User-facing
 algorithm contracts and current behavior belong in the
-[gpu-trace algorithm documentation](../../docs/api-reference/experimental/gpu-trace-algorithms.md).
+[gpu-trace algorithm documentation](../../docs/api-reference/graph/gpu-trace/gpu-trace-algorithms.md).
 
 | Tranche | Current status | Remaining exit work |
 | --- | --- | --- |

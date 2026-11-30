@@ -14,13 +14,13 @@ import {
   type GPUDataFrameAggregationDefinitions,
   type GPUDataFrameGroupedAggregationResult
 } from '@luma.gl/graph/gpu-dataframe';
-import {GPUData} from '@luma.gl/graph/gpu-data';
 import {
+  GPUData,
   GPURecordBatch,
   GPUTable,
   type GPUField,
   type GPURecordBatchSourceInfo
-} from '@luma.gl/graph/gpu-tables';
+} from '@luma.gl/graph/gpu-data';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {describe, expect, expectTypeOf, test, vi} from 'vitest';
 

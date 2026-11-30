@@ -1,10 +1,5 @@
-import {getGPUVectorWGSLLayout} from '@luma.gl/graph/gpu-data';
-import {expect, it} from 'vitest';
-// luma.gl
-// SPDX-License-Identifier: MIT
-// SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
-
 import {
+  getGPUVectorWGSLLayout,
   GPUData,
   GPUVector,
   getGPUVectorBuffer,
@@ -15,9 +10,15 @@ import {
   isFixedSizeListGPUVectorFormat,
   isGPUVectorFormatCompatibleWithShaderType,
   isValueListGPUVectorFormat,
-  isVertexListGPUVectorFormat
+  isVertexListGPUVectorFormat,
+  GPURecordBatch,
+  GPUTable
 } from '@luma.gl/graph/gpu-data';
-import {GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-tables';
+import {expect, it} from 'vitest';
+// luma.gl
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
+
 import {NullDevice} from '@luma.gl/core/test-utils';
 
 it('GPUVector format helpers parse fixed and variable-length formats', () => {

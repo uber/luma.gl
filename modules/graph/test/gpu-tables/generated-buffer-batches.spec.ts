@@ -7,7 +7,7 @@ import {NullDevice} from '@luma.gl/core/test-utils';
 import {
   getGeneratedBufferBatchByteLimit,
   planGeneratedBufferBatches
-} from '@luma.gl/graph/gpu-tables';
+} from '@luma.gl/graph/gpu-data';
 
 it('planGeneratedBufferBatches splits row-preserving generated buffers', () => {
   const device = makeLimitedDevice(64);

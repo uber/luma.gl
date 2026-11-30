@@ -7,9 +7,9 @@ import {Buffer} from '@luma.gl/core';
 import {
   getGPUVectorWGSLLayout,
   type GPUVector,
-  type GPUVectorWGSLFormat
+  type GPUVectorWGSLFormat,
+  type GPUTypeMap
 } from '@luma.gl/graph/gpu-data';
-import type {GPUTypeMap} from '@luma.gl/graph/gpu-tables';
 import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
   type GPUCommandGraph,

@@ -16,12 +16,15 @@ import {
 } from '../../model/gpu-vector-model';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import {Model, type ModelProps} from '../../index';
-import type {GPUInputSchema} from '@luma.gl/graph/gpu-tables';
-import {GPUTableShaderBindings} from '@luma.gl/graph/gpu-tables';
-import type {GPURecordBatch} from '@luma.gl/graph/gpu-tables';
-import {GPU_TABLE_INDEX_COLUMN_NAME} from '@luma.gl/graph/gpu-tables';
-import {GPUTable} from '@luma.gl/graph/gpu-tables';
-import {getGPUDataBuffersForLayout, getGPUDataByteOffsetsForLayout} from '@luma.gl/graph/gpu-data';
+import {
+  type GPUInputSchema,
+  GPUTableShaderBindings,
+  type GPURecordBatch,
+  GPU_TABLE_INDEX_COLUMN_NAME,
+  GPUTable,
+  getGPUDataBuffersForLayout,
+  getGPUDataByteOffsetsForLayout
+} from '@luma.gl/graph/gpu-data';
 
 /** Controls which Model draw count mirrors the current GPU table row count. */
 export type GPUTableModelCount = 'instance' | 'vertex' | 'none';

@@ -10,7 +10,7 @@ const GPU_DATAFRAME_SOURCE_DIRECTORY = new URL(
   import.meta.url
 );
 const GPU_DATAFRAME_DOCUMENTATION = new URL(
-  '../../docs/api-reference/experimental/gpu-dataframe-operations.md',
+  '../../docs/api-reference/graph/gpu-dataframe/gpu-dataframe-operations.md',
   import.meta.url
 );
 const GPU_DATAFRAME_SOURCE_FILES = readdirSync(GPU_DATAFRAME_SOURCE_DIRECTORY)

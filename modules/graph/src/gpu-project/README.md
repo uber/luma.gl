@@ -112,7 +112,7 @@ The result shares the CRS planner's `ready/unsupported` union and optional
 `ProjectionPlanningError`. Inverse fitting requires an explicit inverse domain and method.
 Exactly two finite output coordinates are required, and explicitly lossy transforms are declined.
 No native formula substitutes for the caller's provider. See
-[caller-prepared projection planning](../../../../docs/api-reference/experimental/gpu-project.md#plan-a-caller-prepared-projection)
+[caller-prepared projection planning](../../../../docs/api-reference/graph/gpu-project/README.md#plan-a-caller-prepared-projection)
 for lifecycle, domain and precision details.
 
 ## Preserve coordinate precision
@@ -338,7 +338,7 @@ antimeridian input. The CRS/pipeline planners never insert it implicitly. See th
 seam tolerances, supported input ranges, and branch-selection examples.
 GPU execution does not import math.gl or proj4js.
 
-See the [API guide](../../../../docs/api-reference/experimental/gpu-project.md) for examples,
+See the [API guide](../../../../docs/api-reference/graph/gpu-project/README.md) for examples,
 supported units/parameters, error semantics, and planning limitations.
 
 ### Inline shader consumption

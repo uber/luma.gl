@@ -145,14 +145,19 @@ describe('GPGPU example catalog navigation', () => {
 
     collectGraphCategories(documentationTableOfContents);
     expect(graphCategories).toHaveLength(1);
-    const crossfilterCategory = graphCategories[0].items.find(
-      entry => typeof entry !== 'string' && entry.label === '@luma.gl/graph/gpu-crossfilter'
-    );
+    const crossfilterCategory = graphCategories[0].items
+      .find(
+        (entry): entry is ExampleCategory =>
+          typeof entry !== 'string' &&
+          entry.type === 'category' &&
+          entry.label === 'Compute libraries'
+      )
+      ?.items.find(entry => typeof entry !== 'string' && entry.label === '/gpu-crossfilter');
     expect(crossfilterCategory).toBeDefined();
-    expect(crossfilterCategory).toMatchObject({id: 'api-reference/experimental/gpu-crossfilter'});
+    expect(crossfilterCategory).toMatchObject({id: 'api-reference/graph/gpu-crossfilter/README'});
 
     const documentationSource = readFileSync(
-      path.join(DOCUMENTATION_DIRECTORY, 'api-reference/experimental/gpu-crossfilter.md'),
+      path.join(DOCUMENTATION_DIRECTORY, 'api-reference/graph/gpu-crossfilter/README.md'),
       'utf8'
     );
     const experimentalOverviewSource = readFileSync(
@@ -258,11 +263,7 @@ describe('GPGPU example catalog navigation', () => {
     const documentationTableOfContents = JSON.parse(
       readFileSync(path.join(DOCUMENTATION_DIRECTORY, 'table-of-contents.json'), 'utf8')
     ) as ExampleSidebarEntry[];
-    const officialModules = documentationTableOfContents.find(
-      (entry): entry is ExampleCategory =>
-        typeof entry !== 'string' && entry.type === 'category' && entry.label === 'Packages'
-    );
-    const shaderProgramming = officialModules?.items.find(
+    const shaderProgramming = documentationTableOfContents.find(
       (entry): entry is ExampleCategory =>
         typeof entry !== 'string' && entry.type === 'category' && entry.label === '@luma.gl/shaders'
     );

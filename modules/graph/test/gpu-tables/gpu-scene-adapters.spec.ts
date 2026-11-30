@@ -15,13 +15,13 @@ import {GPUSceneDrawGeneration} from '../../src/gpu-core/gpu-scene-draw-generati
 import {GPUSceneResourceGroups} from '../../src/gpu-core/gpu-scene-resource-groups';
 import {GPUVisibilityWorkflow} from '../../src/gpu-core/gpu-visibility-workflow';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUData} from '@luma.gl/graph/gpu-data';
 import {
+  GPUData,
   GPURecordBatch,
   GPUTable,
   makeGPUSceneFromCPUScene,
   makeGPUScenePartitionsFromGPUTable
-} from '@luma.gl/graph/gpu-tables';
+} from '@luma.gl/graph/gpu-data';
 
 const FIELD_LAYOUT = {
   objectId: ['uint32', 0],

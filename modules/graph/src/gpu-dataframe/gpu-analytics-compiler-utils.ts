@@ -5,8 +5,14 @@
 
 import {Buffer, type Binding, type Device} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
-import {GPURecordBatch, GPUTable, type GPUField, type GPUTypeMap} from '@luma.gl/graph/gpu-tables';
+import {
+  GPUData,
+  GPUVector,
+  GPURecordBatch,
+  GPUTable,
+  type GPUField,
+  type GPUTypeMap
+} from '@luma.gl/graph/gpu-data';
 import {
   GraphVectorView,
   type GPUCommandGraph,

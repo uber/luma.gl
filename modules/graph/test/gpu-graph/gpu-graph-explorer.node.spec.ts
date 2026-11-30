@@ -221,7 +221,7 @@ describe('interactive GPU Graph explorer dependency-free rendering integration',
   test('documents actual million-vertex analytics, sampled forces, and edge-only detail limits', () => {
     const guide = readFileSync(
       new URL(
-        '../../../../docs/api-reference/experimental/gpu-graph-operations.md',
+        '../../../../docs/api-reference/graph/gpu-graph-algorithms/gpu-graph-operations.md',
         import.meta.url
       ),
       'utf8'
@@ -352,7 +352,7 @@ describe('interactive GPU Graph explorer dependency-free rendering integration',
       'utf8'
     );
     expect(
-      documentationContents.match(/"api-reference\/experimental\/gpu-graph"[,\]\s]/g)
+      documentationContents.match(/"api-reference\/graph\/gpu-graph-algorithms\/README"[,\]\s]/g)
     ).toHaveLength(1);
     const experimentalTabs = readFileSync(
       new URL(

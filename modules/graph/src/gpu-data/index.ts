@@ -83,3 +83,94 @@ export {
 
 export {convertCPUColors, resolveColorOutputFormat} from './color-conversion';
 export type {ColorOutputFormat, ColorConversionOptions} from './color-conversion';
+
+export {
+  GPU_TABLE_INDEX_COLUMN_NAME,
+  isGPUTableIndexColumnName,
+  type GPUField,
+  type GPUSchema,
+  type GPUTypeMap
+} from '../gpu-tables/table/gpu-schema';
+export {
+  GPURecordBatch,
+  type GPUDataMap,
+  type GPURecordBatchFromDataProps,
+  type GPURecordBatchProps,
+  type GPURecordBatchSourceInfo
+} from '../gpu-tables/table/gpu-record-batch';
+export {
+  GPUTable,
+  type GPUColumn,
+  type GPUColumnMap,
+  type GPUTableDetachBatchesOptions,
+  type GPUTableFromBatchesProps,
+  type GPUTableFromColumnsProps,
+  type GPUTableFromSchemaProps,
+  type GPUTableFromVectorsProps,
+  type GPUTablePackBatchesOptions,
+  type GPUTableProps
+} from '../gpu-tables/table/gpu-table';
+
+export {GPURenderable} from '../gpu-tables/engine/gpu-renderable';
+
+export {
+  GPUTableComputation,
+  type GPUTableComputationBatch,
+  type GPUTableComputationProps
+} from '../gpu-tables/engine/gpu-table-computation';
+export {
+  getGPUInputAttributeNames,
+  validateGPUInputVectors,
+  type GPUInputColumns,
+  type GPUInputDeclaration,
+  type GPUInputKind,
+  type GPUInputSchema,
+  type GPUInputVectors
+} from '../gpu-tables/engine/gpu-input-schema';
+export {
+  GPUTableShaderBindings,
+  getGPUTableRowMultiplierFieldName,
+  type GPUTableShaderBindingBatch,
+  type GPUTableShaderBindingsProps
+} from '../gpu-tables/engine/gpu-table-shader-bindings';
+export {
+  makeGPUSceneFromCPUScene,
+  makeGPUScenePartitionsFromGPUTable,
+  type GPUSceneCPUAdapterContext,
+  type GPUSceneCPUAdapterProps,
+  type GPUSceneTableAdapterProps,
+  type GPUSceneTableAdapterResult,
+  type GPUSceneTableAdapterStats,
+  type GPUSceneTableColumnNames,
+  type GPUSceneTablePartition
+} from '../gpu-tables/engine/gpu-scene-adapters';
+export {
+  GPUTableBufferPlanner,
+  type GPUTableBufferGroup,
+  type GPUTableBufferGroupKind,
+  type GPUTableBufferMapping,
+  type GPUTableBufferPlan,
+  type GPUTableBufferPlannerMode,
+  type GPUTableBufferPlannerModelInfo,
+  type GPUTableBufferPlannerProps,
+  type GPUTableColumnDescriptor,
+  type GPUTableColumnPriority,
+  type GPUTablePlannedColumn
+} from '../gpu-tables/utils/gpu-table-buffer-planner';
+export {
+  getGeneratedBufferBatchByteLimit,
+  planGeneratedBufferBatches,
+  type GeneratedBufferBatch,
+  type GeneratedBufferBatchPlannerProps
+} from '../gpu-tables/utils/generated-buffer-batches';
+
+export {GPUBatchHashIndex} from '../gpu-core/gpu-batch-hash-index';
+
+export {GPUBatchSort} from '../gpu-core/gpu-batch-sort';
+
+export type {GPUBatchSortProps} from '../gpu-core/gpu-batch-sort';
+
+export type {GPUBatchHashIndexProps} from '../gpu-core/gpu-batch-hash-index';
+
+export {GPUBatchHashJoin} from '../gpu-core/gpu-batch-hash-join';
+export type {GPUBatchHashJoinProps, GPUBatchHashJoinStats} from '../gpu-core/gpu-batch-hash-join';

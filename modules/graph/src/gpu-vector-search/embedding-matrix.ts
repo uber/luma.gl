@@ -36,7 +36,7 @@ export type GPUEmbeddingRecordBatch = {
   sourceInfo?: {sourceRowIndexOffset: number} | null;
 };
 
-/** Structural table input accepted from `@luma.gl/graph/gpu-tables` or application code. */
+/** Structural table input accepted from `@luma.gl/graph/gpu-data` or application code. */
 export type GPUEmbeddingTable = {
   schema: {fields: readonly GPUEmbeddingTableField[]};
   numRows: number;

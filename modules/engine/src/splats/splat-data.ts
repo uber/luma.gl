@@ -3,8 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core';
-import {GPUVector} from '@luma.gl/graph/gpu-data';
-import {GPUTable, type GPURecordBatchSourceInfo} from '@luma.gl/graph/gpu-tables';
+import {GPUVector, GPUTable, type GPURecordBatchSourceInfo} from '@luma.gl/graph/gpu-data';
 import {
   getSplatSphericalHarmonicCoefficientCount,
   getSplatSphericalHarmonicsDegree,

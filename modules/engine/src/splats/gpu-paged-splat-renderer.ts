@@ -14,8 +14,8 @@ import {
   type ShaderLayout
 } from '@luma.gl/core';
 import {Computation, Model} from '@luma.gl/engine';
-import {DrawCommandBuffer} from '@luma.gl/graph/execution';
 import {
+  DrawCommandBuffer,
   GPUCommandGraph,
   GPUCommandGraphEncoding,
   type CompiledGPUCommandGraph,

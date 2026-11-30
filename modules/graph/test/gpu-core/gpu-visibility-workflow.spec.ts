@@ -4,7 +4,7 @@
 
 import {addGPUCommandNodes} from '../../src/gpu-core/gpu-command-node';
 import {Buffer, type Device} from '@luma.gl/core';
-import {Kernel} from '@luma.gl/graph/execution';
+import {Kernel} from '@luma.gl/graph/gpu-graph';
 import {DrawCommandBuffer} from '../../src/gpu-core/draw-command-buffer';
 import {GPUCommandGraph, type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {GPUVisibilityWorkflow} from '../../src/gpu-core/gpu-visibility-workflow';

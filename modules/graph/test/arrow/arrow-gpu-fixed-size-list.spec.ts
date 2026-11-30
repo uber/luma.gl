@@ -18,8 +18,9 @@ import {
   makeGPUTableFromArrowTable
 } from '@luma.gl/graph/arrow';
 import {Buffer, type ShaderLayout} from '@luma.gl/core';
-import {GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-tables';
 import {
+  GPURecordBatch,
+  GPUTable,
   GPUData,
   GPUVector,
   makeGPUVectorFromCPUVector,

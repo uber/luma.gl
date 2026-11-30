@@ -70,7 +70,7 @@ and GPU completion. This capture was separate from the decode-once runs above.
 
 ## Follow-up
 
-The [resident boundary contributor](../../docs/api-reference/experimental/gpu-dggs.md#resident-cell-boundaries)
+The [resident boundary contributor](../../docs/api-reference/graph/gpu-dggs/README.md#resident-cell-boundaries)
 borrows packed keys and writes fixed-capacity vertex slots with optional counts. The Arrow
 helper uses it for H3, A5, S2, quadkey, and geohash. The H3 and A5 subpaths also expose
 typed entry points.
