@@ -104,7 +104,7 @@ They should remain sparse. Device-specific optimization preferences belong to st
 
 ## Composite metadata
 
-`GPUCompositeOperation` may carry metadata for the composite as a whole while preserving child metadata:
+`composite` may carry metadata for the composite as a whole while preserving child metadata:
 
 ```text
 PCG

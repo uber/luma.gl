@@ -6,6 +6,10 @@ import {expect, test, vi} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {
   GPUGraph,
+  bindOperation,
+  composite,
+  gpuLoop,
+  type GPUGraphOperation,
   GPUExpressionOperation,
   gpuCompact,
   gpuExpression,
@@ -362,4 +366,41 @@ test('an expression definition exposes the same resource accesses as its bound s
   ]);
   expect(gpuExpression.bind(props).contract.values).toEqual(accesses);
   expect(typeof gpuExpression).toBe('object');
+});
+
+test('fixed-port definitions lower at the top level and inside composites and loops', () => {
+  const lower = vi.fn();
+  const definition = {
+    type: 'read-scalar',
+    inputs: {input: {type: 'scalar', format: 'uint32'}},
+    outputs: {},
+    lower
+  } as const satisfies GPUGraphOperation;
+  const device = new NullDevice({});
+  Object.defineProperty(device, 'type', {value: 'webgpu'});
+  try {
+    const graph = new GPUGraph();
+    graph.compiler.scalar('first', 'uint32');
+    graph.compiler.scalar('second', 'uint32');
+    const bindings = {input: 'first'};
+    const step = bindOperation(definition, bindings, 'nested');
+    bindings.input = 'second';
+    graph.add(definition, bindings);
+    graph.add(composite, [gpuLoop.bind({maximumIterations: 2, body: step})]);
+    const compilation = new GPUGraphCompiler(device).compile(graph);
+    try {
+      expect(lower.mock.calls.map(([, ports]) => ports.input)).toEqual([
+        'second',
+        'first',
+        'first'
+      ]);
+      expect(new Set(lower.mock.calls.map(([, , id]) => id)).size).toBe(3);
+      expect(step.id).toBe('nested');
+      expect(bindOperation(definition, bindings).id).toBe(definition.type);
+    } finally {
+      compilation.graph.destroy();
+    }
+  } finally {
+    device.destroy();
+  }
 });

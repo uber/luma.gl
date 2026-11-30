@@ -5,7 +5,7 @@
 import {assert} from '@luma.gl/core';
 import {GPUDotProductScalar} from './gpu-dot-product-scalar';
 import {GPUVectorScalarMADD} from './gpu-elementwise-scalar';
-import {BoundGraphOperation, type GPUGraphOperation} from './gpu-operation-definition';
+import {bindOperation, type GPUGraphOperation} from './gpu-operation-definition';
 import type {GPUGraphOperationLoweringContext} from './gpu-graph-lowering';
 import type {GPUGraphOperationContract} from './gpu-operation-contract';
 import type {GPUGraphOperationInstance, GPUOperationMetadata} from './gpu-operation';
@@ -104,7 +104,7 @@ export const gpuMultiplyAdd = {
     if (typeof input === 'string') {
       // Named bindings and compiler handles are separate authoring forms.
       assert(typeof scale === 'string' && typeof addend === 'string' && typeof output === 'string');
-      return new BoundGraphOperation(
+      return bindOperation(
         gpuMultiplyAdd,
         {input, scale, addend, output},
         id ?? `${output}-vector-madd`
@@ -150,11 +150,7 @@ export const gpuDotProduct = {
     if (typeof left === 'string') {
       // Named bindings and compiler handles are separate authoring forms.
       assert(typeof right === 'string' && typeof output === 'string');
-      return new BoundGraphOperation(
-        gpuDotProduct,
-        {left, right, output},
-        id ?? `${output}-dot-product`
-      );
+      return bindOperation(gpuDotProduct, {left, right, output}, id ?? `${output}-dot-product`);
     }
     assert(typeof right !== 'string' && typeof output !== 'string');
     return new GPUGraphDotProduct({id, left, right, output});

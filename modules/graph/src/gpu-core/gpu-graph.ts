@@ -38,7 +38,7 @@ import {
 } from './gpu-graph-value';
 
 import {
-  BoundGraphOperation,
+  bindOperation,
   type GraphOperationDefinition,
   type GPUGraphOperation,
   type GPUGraphOperationBindings,
@@ -99,11 +99,7 @@ export class GPUGraph {
     if (args.length === 2) {
       const [definition, bindings] = args;
       this.programOperations.push(
-        new BoundGraphOperation(
-          definition,
-          bindings,
-          `${definition.type}-${this.programOperations.length}`
-        )
+        bindOperation(definition, bindings, `${definition.type}-${this.programOperations.length}`)
       );
       return this;
     }

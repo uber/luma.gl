@@ -48,7 +48,7 @@ compiledGraph.destroy();
 // initialPositions remains caller-owned.
 ```
 
-Expressions produce results. `GPUCopyOperation` with `target` writes a result into existing
+Expressions produce results. `gpuCopy` with `target` writes a result into existing
 mutable storage, preserving the declared state name. The intermediate `nextPositions` is
 operation-defined scratch; callers do not allocate or bind it. With `output` instead of
 `target`, copy produces a new result. Supply exactly one of these properties.

@@ -46,6 +46,15 @@ export type GPUGraphOperationBindings<Definition extends GPUGraphPortOperation> 
   Record<Extract<keyof Definition['inputs'] | keyof Definition['outputs'], string>, string>
 >;
 
+/** Bind named values to fixed ports for use in a composite or control-flow body. */
+export function bindOperation<Definition extends GPUGraphPortOperation>(
+  definition: Definition,
+  bindings: GPUGraphOperationBindings<NoInfer<Definition>>,
+  id: string = definition.type
+): GPUGraphOperationInstance {
+  return new BoundGraphOperation(definition, bindings, id);
+}
+
 /** @internal One bound occurrence, including its planner contract. */
 export class BoundGraphOperation implements GPUGraphOperationInstance {
   readonly type: string;

@@ -95,7 +95,7 @@ a new compilation. Use reusable expression mode for per-run named input bindings
 
 ## Evaluator recipe upload and copy
 
-For reusable `compile(device)` graphs, use the shared [GPUUploadOperation and GPUCopyOperation](../gpu-graph/gpu-transfer-operations.md). The following operations belong to the older evaluator recipe mode.
+For reusable `compile(device)` graphs, use the shared [gpuUpload and gpuCopy](../gpu-graph/gpu-transfer-operations.md). The following operations belong to the older evaluator recipe mode.
 
 ```typescript
 import {
@@ -204,7 +204,7 @@ These passes use evaluator recipe mode: construct `new GPUSimpleGraph(device)` a
 existing CPU/GPU input, transfer and execution contracts. Render primitives can also contribute
 their passes to `GPUCommandGraph`.
 
-`GPURenderOperation` (from `@luma.gl/graph/gpu-graph`) contributes ordinary graph render
+`gpuRender` (from `@luma.gl/graph/gpu-graph`) contributes ordinary graph render
 nodes. Add it to a SimpleGraph with `graph.add(operation)`, or add the same operation
 to a WebGPU `GPUCommandGraph` or an authored `GPUGraph`. Its factory is called for each compilation;
 create logical resources in the factory and shaders/models in each node's `compile`
@@ -212,7 +212,7 @@ callback. The full graph sees each pass and its declared resource accesses, rath
 than an opaque operation that submits another graph.
 
 ```typescript
-const clear = new GPURenderOperation({
+const clear = gpuRender.bind({
   id: 'clear',
   createNodes: graph => {
     const target = graph.importTexture({
@@ -292,7 +292,7 @@ bindings affect render passes, not evaluator input vectors or `outputTargets`.
 
 ```typescript
 const graph = new GPUSimpleGraph<{weightsChanged: boolean}>(device);
-const operation = new GPURenderOperation<{weightsChanged: boolean}>({
+const operation = gpuRender.bind<{weightsChanged: boolean}>({
   id: 'aggregate',
   createNodes: resources => {
     // Import buffers/textures and construct ordinary render nodes here.
@@ -312,10 +312,10 @@ await compiledGraph.run({
 ```
 
 Typed parameters are required when the graph declares a non-void parameter type.
-A `GPURenderOperation` without an explicit parameter type is parameter-independent
+A render step bound without an explicit parameter type is parameter-independent
 (`unknown`) and can be mixed with parameterized passes in either graph API.
 `add()` checks render-operation parameter types through inferred arrays and shared
-`composite.bind()` / `GPUCompositeOperation` groups. Keep the inferred group type rather
+groups created with `composite.bind()`. Keep the inferred group type rather
 than widening it to the general `GPUGraphOperationInstance` interface, which erases that information.
 WebGL `runSync(options)` accepts the same bindings and parameters. Conditions are
 explicit: rebinding a resource does not automatically mark a channel dirty. A skipped
@@ -323,7 +323,7 @@ producer must leave valid data for any consumer that still runs. Use imported st
 for persistent channel results; transient allocation lifetimes do not promise that
 skipped-pass results survive reuse by other passes.
 
-The same parameterized `GPURenderOperation` can be added to a compatible full WebGPU
+The same parameterized render step can be added to a compatible full WebGPU
 graph. No deck.gl migration is part of this API change.
 
 ## CPU callbacks and dynamically sized results
@@ -403,7 +403,7 @@ SimpleGraph render operations and render operations lowered from an authored `GP
 It is exported from `@luma.gl/graph` and `@luma.gl/graph/gpu-graph`.
 
 ```typescript
-const operation = new GPURenderOperation({
+const operation = gpuRender.bind({
   id: 'draw',
   createNodes: resources => {
     const positions = resources.importBuffer(positionDescriptor, positionBuffer);
@@ -435,7 +435,7 @@ const operation = new GPURenderOperation({
 });
 ```
 
-The node derives `vertex`, storage, and `sampled` resource accesses from `inputs`.
+The node derives `vertex`, storage, `uniform`, and `sampled` resource accesses from `inputs`.
 Do not repeat those declarations in `resources`; that field remains available for
 additional accesses performed by custom encode code. Attachment writes continue to
 be inferred from `attachments`. Graph ownership, usage, aliasing, and texture-view
@@ -452,6 +452,8 @@ validation apply as usual.
   footprint, including stride gaps. The selected range is also used for graph resource declarations and storage alias checks. This does not synthesize a shader struct layout.
   Shader access must match the declared access; device-specific alignment constraints
   still apply. Storage render inputs require WebGPU.
+- `uniforms` maps each uniform binding name to `{source: bufferHandle}`. The entire buffer is
+  bound for reading and must have `Buffer.UNIFORM` usage.
 - `textures`: names match sampled texture bindings; sources are graph textures or
   texture views. Use `samplers: {shaderSamplerName: sampler}` for separately named,
   caller-owned samplers. WebGL retains its existing full-resource sampled-view limit.

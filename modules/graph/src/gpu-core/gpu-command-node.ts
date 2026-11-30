@@ -2,7 +2,14 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUFullscreenDrawNode} from './gpu-fullscreen-command';
+import {
+  lowerCopyCommand,
+  lowerDispatchCommand,
+  type GPUCopyRowsNode,
+  type GPUCopyTextureNode,
+  type GPUDispatchNode
+} from './gpu-declarative-command';
+import {lowerFullscreenDraw, type GPUFullscreenDrawNode} from './gpu-fullscreen-command';
 import type {GPUCommandGraph} from './gpu-command-graph';
 import type {
   GPUCommandGraphComputeNode,
@@ -44,6 +51,9 @@ export interface GPUCommandGraphContributor<Parameters, Options extends {id: str
 /** An execution input that the command graph expands depth-first until it reaches concrete commands. */
 export type GPUGraphNode<Parameters = void> =
   | GPUCommandNode<Parameters>
+  | GPUCopyRowsNode<Parameters>
+  | GPUCopyTextureNode<Parameters>
+  | GPUDispatchNode<Parameters>
   | GPUFullscreenDrawNode<Parameters>
   | {getCommandNodes(graph: GPUCommandGraph<Parameters>): readonly GPUGraphNode<Parameters>[]}
   | {getNodes(): readonly GPUGraphNode<Parameters>[]}
@@ -52,8 +62,19 @@ export type GPUGraphNode<Parameters = void> =
 /** Adds one already-constructed execution node to a command graph. */
 export function addGPUCommandNode<Parameters>(
   graph: GPUCommandGraph<Parameters>,
-  node: GPUCommandNode<Parameters>
+  node:
+    | GPUCommandNode<Parameters>
+    | GPUCopyRowsNode<Parameters>
+    | GPUCopyTextureNode<Parameters>
+    | GPUDispatchNode<Parameters>
+    | GPUFullscreenDrawNode<Parameters>
 ): void {
+  if (!('compile' in node)) {
+    if (node.type === 'compute') graph.addComputePass(lowerDispatchCommand(node));
+    else if (node.type === 'render') graph.addRenderPass(lowerFullscreenDraw(node));
+    else graph.addCopyPass(lowerCopyCommand(node));
+    return;
+  }
   switch (node.type) {
     case 'compute': {
       const {type: _type, ...value} = node;

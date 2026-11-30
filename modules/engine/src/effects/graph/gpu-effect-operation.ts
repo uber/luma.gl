@@ -7,7 +7,8 @@ import {
   gpuCommand,
   gpuCommandGraphContribution,
   GPURenderInputs,
-  GPURenderOperation,
+  gpuRender,
+  type GPURenderOperation,
   type GPUCommandOperation,
   type GPUCommandOperationContext,
   type GPUCommandGraph,
@@ -258,7 +259,7 @@ export function createEffectRenderOperation<Options extends readonly unknown[]>(
 ): GPURenderOperation<void> {
   const {id, input, output, bindings, uniforms, flipY} = props;
   const effects = planEffectOccurrences<Options, Texture>(props.effects);
-  return new GPURenderOperation({
+  return gpuRender.bind({
     id,
     createNodes: graph => {
       const borrowed = new Map<Texture, GraphTextureView>();

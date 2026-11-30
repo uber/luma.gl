@@ -16,7 +16,7 @@ nodes and the command graph compiles those nodes into executable WebGPU work.
 ```ts
 const program = new GPUGraph({id: 'analysis'});
 program.add([operation1, operation2]);
-program.add(new GPUCompositeOperation({id: 'solver-step', operations: [spmv, dot, update]}));
+program.add(composite, [spmv, dot, update], {id: 'solver-step'});
 const compilation = new GPUGraphCompiler(device).compile(program, bindings);
 const executable = compilation.graph.compile();
 ```
@@ -39,7 +39,7 @@ contribute work and a result under a unique ID. Look up its borrowed result with
 The command graph owns the contribution. A `GPUGraph` operation declares logical ports and
 lowers through the program compiler.
 
-`GPUConditionalOperation` and `GPULoopOperation` preserve structured control flow. WebGPU lowers GPU
+`gpuIf` and `gpuLoop` preserve structured control flow. WebGPU lowers GPU
 predicates using indirect dispatch and bounded loops using repeated commands; compiler support nodes
 remain unconditional.
 

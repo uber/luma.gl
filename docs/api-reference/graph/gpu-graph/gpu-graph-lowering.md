@@ -50,7 +50,7 @@ The initial WebGPU compiler advertises GPU-resident conditional dispatch but no 
 A semantic loop does not prescribe how iteration occurs:
 
 ```text
-GPULoopOperation
+gpuLoop
         |
         +-- WebGPU: bounded expansion + GPU-written indirect dispatch gates
         |

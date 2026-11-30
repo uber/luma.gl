@@ -255,7 +255,7 @@ The compiled graph does not retain or destroy these plain state bindings. A sele
 State currently requires vector storage. Represent a single mutable GPU element as a vector
 with `{length: 1}`; a scalar remains a host numeric input or an operation-produced
 scalar result, not a persistent GPU scalar binding. Expressions cannot write directly to
-state. Use `GPUCopyOperation({input: 'nextPositions', target: 'positions'})` after producing
+state. Use `graph.add(gpuCopy, {input: 'nextPositions', target: 'positions'})` after producing
 an expression result.
 
 For independent owned copies and explicit reset/cleanup, use

@@ -807,7 +807,10 @@ export type {
   GPUGraphSelectedResults
 } from './gpu-result-selection';
 
+export {bindOperation} from './gpu-operation-definition';
 export type {
   GPUGraphOperation,
   GPUGraphOperationBindings
 } from './gpu-operation-definition';
+
+export type {GPUCopyRowsNode, GPUCopyTextureNode, GPUDispatchNode} from './gpu-declarative-command';

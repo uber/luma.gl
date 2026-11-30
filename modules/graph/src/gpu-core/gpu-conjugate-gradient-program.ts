@@ -2,13 +2,12 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {GPUGraph} from './gpu-graph';
-import {GPUCompositeOperation} from './gpu-operation';
-import {GPULoopOperation} from './gpu-control-flow-operation';
-import {GPUGraphScalarLiteral} from './gpu-semantic-state-operation';
-import {GPUGraphScalarOperation} from './gpu-semantic-scalar-operation';
-import {GPUGraphDotProduct, GPUGraphVectorMADD} from './gpu-semantic-vector-operation';
-import {GPUGraphCSRMatrix, GPUGraphSpMV} from './gpu-semantic-spmv';
+import {composite, GPUGraph} from './gpu-graph';
+import {gpuLoop} from './gpu-control-flow-operation';
+import {gpuScalarLiteral} from './gpu-semantic-state-operation';
+import {scalarArithmetic, scalarCompare} from './gpu-semantic-scalar-operation';
+import {gpuDotProduct, gpuMultiplyAdd} from './gpu-semantic-vector-operation';
+import {GPUGraphCSRMatrix, gpuSparseMatVec} from './gpu-semantic-spmv';
 import type {GPUSpMVRowStatistics} from './gpu-spmv-strategy';
 
 /** Builds a complete backend-independent convergence-controlled conjugate-gradient program. */
@@ -65,27 +64,27 @@ export function createGPUConjugateGradientGraph(props: {
     zero = program.compiler.scalar(`${id}-zero`, 'float32'),
     breakdown = program.compiler.scalar(`${id}-breakdown`, 'uint32');
   program.add([
-    new GPUGraphScalarLiteral({output: minusOne, value: -1}),
-    new GPUGraphScalarLiteral({output: tolerance, value: props.toleranceSquared}),
-    new GPUGraphScalarLiteral({output: zero, value: 0}),
-    new GPUGraphScalarLiteral({output: breakdown, value: 0}),
-    new GPUGraphSpMV({id: `${id}-initial-spmv`, matrix, vector: solution, output: ax}),
-    new GPUGraphVectorMADD({
+    gpuScalarLiteral.bind({output: minusOne, value: -1}),
+    gpuScalarLiteral.bind({output: tolerance, value: props.toleranceSquared}),
+    gpuScalarLiteral.bind({output: zero, value: 0}),
+    gpuScalarLiteral.bind({output: breakdown, value: 0}),
+    gpuSparseMatVec.bind({id: `${id}-initial-spmv`, matrix, vector: solution, output: ax}),
+    gpuMultiplyAdd.bind({
       id: `${id}-initial-residual`,
       input: ax,
       scale: minusOne,
       addend: rhs,
       output: residual
     }),
-    new GPUGraphVectorMADD({
+    gpuMultiplyAdd.bind({
       id: `${id}-initial-search`,
       input: ax,
       scale: minusOne,
       addend: rhs,
       output: search
     }),
-    new GPUGraphDotProduct({id: `${id}-rr0`, left: residual, right: residual, output: rr}),
-    new GPUGraphScalarOperation({
+    gpuDotProduct.bind({id: `${id}-rr0`, left: residual, right: residual, output: rr}),
+    scalarCompare.bind({
       id: `${id}-initial-active`,
       operation: 'greater-than',
       left: rr,
@@ -93,102 +92,100 @@ export function createGPUConjugateGradientGraph(props: {
       output: active
     })
   ]);
-  const body = new GPUCompositeOperation({
-    id: `${id}-iteration`,
-    operations: [
-      new GPUGraphSpMV({id: `${id}-spmv`, matrix, vector: search, output: q}),
-      new GPUGraphDotProduct({id: `${id}-pq`, left: search, right: q, output: pq}),
-      new GPUGraphScalarOperation({
+  const body = composite.bind(
+    [
+      gpuSparseMatVec.bind({id: `${id}-spmv`, matrix, vector: search, output: q}),
+      gpuDotProduct.bind({id: `${id}-pq`, left: search, right: q, output: pq}),
+      scalarCompare.bind({
         id: `${id}-breakdown`,
         operation: 'less-than-or-equal',
         left: pq,
         right: zero,
         output: breakdown
       }),
-      new GPUGraphScalarOperation({
+      scalarCompare.bind({
         id: `${id}-curvature-active`,
         operation: 'greater-than',
         left: pq,
         right: zero,
         output: active
       }),
-      new GPUGraphScalarOperation({
+      scalarArithmetic.bind({
         id: `${id}-alpha`,
         operation: 'divide',
         left: rr,
         right: pq,
         output: alpha
       }),
-      new GPUGraphVectorMADD({
+      gpuMultiplyAdd.bind({
         id: `${id}-x-update`,
         input: search,
         scale: alpha,
         addend: solution,
         output: solution
       }),
-      new GPUGraphScalarOperation({
+      scalarArithmetic.bind({
         id: `${id}-neg-alpha`,
         operation: 'multiply',
         left: alpha,
         right: minusOne,
         output: negAlpha
       }),
-      new GPUGraphVectorMADD({
+      gpuMultiplyAdd.bind({
         id: `${id}-r-update`,
         input: q,
         scale: negAlpha,
         addend: residual,
         output: residual
       }),
-      new GPUGraphDotProduct({
+      gpuDotProduct.bind({
         id: `${id}-new-rr`,
         left: residual,
         right: residual,
         output: newRR
       }),
-      new GPUGraphScalarOperation({
+      scalarArithmetic.bind({
         id: `${id}-beta`,
         operation: 'divide',
         left: newRR,
         right: rr,
         output: beta
       }),
-      new GPUGraphVectorMADD({
+      gpuMultiplyAdd.bind({
         id: `${id}-p-update`,
         input: search,
         scale: beta,
         addend: residual,
         output: search
       }),
-      new GPUGraphScalarOperation({
+      scalarArithmetic.bind({
         id: `${id}-rr-copy`,
         operation: 'copy',
         left: newRR,
         output: rr
       }),
-      new GPUGraphScalarOperation({
+      scalarCompare.bind({
         id: `${id}-active`,
         operation: 'greater-than',
         left: rr,
         right: tolerance,
         output: active
       })
-    ]
-  });
-  program.add(
-    new GPULoopOperation({
-      id: `${id}-loop`,
-      body,
-      predicate: {
-        id: `${id}-continue`,
-        source: 'gpu',
-        value: active,
-        expression: 'residualSquared > toleranceSquared'
-      },
-      maximumIterations: props.maxIterations,
-      minimumIterations: 0
-    })
+    ],
+    {id: `${id}-iteration`}
   );
+  program.add(gpuLoop, {
+    id: `${id}-loop`,
+    body,
+    predicate: {
+      id: `${id}-continue`,
+      source: 'gpu',
+      value: active,
+      expression: 'residualSquared > toleranceSquared'
+    },
+    maximumIterations: props.maxIterations,
+    minimumIterations: 0
+  });
   return {
     program,
     matrix,

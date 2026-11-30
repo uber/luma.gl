@@ -7,6 +7,7 @@ import {NullDevice} from '@luma.gl/core/test-utils';
 import type {Device, Texture, TextureView} from '@luma.gl/core';
 import {
   GPUGraph,
+  bindOperation,
   gpuCompact,
   gpuExpression,
   gpuUpload,
@@ -189,6 +190,11 @@ export function checkTargetTypes(
 /** Compile-only assertions for the two-argument authoring form. */
 export function checkCompactionBindingTypes(graph: GPUGraph) {
   graph.add(gpuCompact, {input: 'rows', flags: 'mask', output: 'selected', count: 'length'});
+  bindOperation(gpuCompact, {input: 'rows', flags: 'mask', output: 'rowsOut', count: 'length'});
+  // @ts-expect-error A nested step requires every output port.
+  bindOperation(gpuCompact, {input: 'rows', flags: 'mask', output: 'rowsOut'});
+  // @ts-expect-error Configured definitions use their own bind method.
+  bindOperation(gpuExpression, {});
   // @ts-expect-error count is a required output port
   graph.add(gpuCompact, {input: 'rows', flags: 'mask', output: 'selected'});
   // @ts-expect-error mask is a value name, while flags is the port name
