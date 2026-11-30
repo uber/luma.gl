@@ -1099,11 +1099,20 @@ it('publishes ray tracing and temporal upscaling together on the same graph fram
 }) => {
   if (!webgpuAdapter.isSupported()) return skip();
   // Both stages render into explicit framebuffers. Avoid acquiring a shared canvas swapchain.
-  const device = await webgpuAdapter.create({
-    featureLevel: 'core',
-    createCanvasContext: false,
-    debug: true
-  });
+  const device = await webgpuAdapter
+    .create({featureLevel: 'core', createCanvasContext: false, debug: true})
+    .catch((error: unknown) => {
+      // An exposed WebGPU API can still have no available adapter in the shared browser.
+      if (
+        error instanceof Error &&
+        'code' in error &&
+        error.code === 'LUMA_WEBGPU_ADAPTER_UNAVAILABLE'
+      ) {
+        return null;
+      }
+      throw error;
+    });
+  if (!device) return skip('WebGPU adapter is unavailable');
 
   const renderSize: [number, number] = [8, 8];
   const outputSize: [number, number] = [16, 16];
