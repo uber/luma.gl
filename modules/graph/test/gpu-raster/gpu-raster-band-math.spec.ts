@@ -9,6 +9,9 @@ import {GPUVector} from '@luma.gl/graph/gpu-data';
 import {
   GPURasterBandMath,
   gpuRasterBandMath,
+  gpuRasterConnectedComponents,
+  gpuRasterDenseComponents,
+  gpuRasterRegionMeasurements,
   gpuRasterHistogram,
   gpuRasterOtsuThreshold,
   gpuRasterThreshold,
@@ -23,11 +26,13 @@ import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 type ScalarArray = Float32Array | Uint32Array | Int32Array;
 
 it.for([
-  {mode: 'supplied', expected: [1, 0, 0, 0, 1, 1]},
-  {mode: 'Otsu', expected: [0, 0, 0, 0, 1, 1]}
-])('named raster band math and a $mode threshold compose in one graph', async ({mode, expected}, {
-  skip
-}) => {
+  {mode: 'supplied', expected: [1, 0, 0, 0, 1, 1], counts: [1, 2]},
+  {mode: 'Otsu', expected: [0, 0, 0, 0, 1, 1], counts: [2, 0]}
+])('named raster band math and a $mode threshold feed region measurements in one graph', async ({
+  mode,
+  expected,
+  counts
+}, {skip}) => {
   const device = await getWebGPUTestDevice();
   if (!device) return skip();
 
@@ -71,21 +76,84 @@ it.for([
       })
       .add(gpuRasterOtsuThreshold, {histogram: 'histogram', domain: 'domain', output: 'cutoff'});
   }
-  graph.add(gpuRasterThreshold, {...grid, input: index, threshold: 'cutoff', output: 'selected'});
+  graph
+    .add(gpuRasterThreshold, {
+      ...grid,
+      input: index,
+      threshold: 'cutoff',
+      output: 'selected',
+      outputValidity: 'observed'
+    })
+    .add(gpuRasterConnectedComponents, {
+      ...grid,
+      input: {values: 'selected', validity: 'observed'},
+      output: 'sparse',
+      outputValidity: 'sparseValidity',
+      converged: 'converged'
+    })
+    .add(gpuRasterDenseComponents, {
+      ...grid,
+      input: 'sparse',
+      inputValidity: 'sparseValidity',
+      converged: 'converged',
+      output: 'dense',
+      outputValidity: 'denseValidity',
+      componentCount: 'componentCount',
+      overflow: 'overflow',
+      capacity: 2
+    })
+    .add(gpuRasterRegionMeasurements, {
+      metadata: {
+        ...grid,
+        affine: [1, 0, 0, 0, 1, 0],
+        pixelInterpretation: 'area',
+        coordinateReferenceSystem: {authority: 'EPSG:32610'},
+        levelZeroOrigin: [0, 0],
+        level: 0
+      },
+      labels: 'dense',
+      labelValidity: 'denseValidity',
+      converged: 'converged',
+      componentCount: 'componentCount',
+      overflow: 'overflow',
+      intensity: index,
+      capacity: 2,
+      output: {
+        pixelCounts: 'pixelCounts',
+        intensityCounts: 'intensityCounts',
+        intensitySums: 'intensitySums',
+        intensityMinimums: 'intensityMinimums',
+        intensityMaximums: 'intensityMaximums',
+        intensityMeans: 'intensityMeans',
+        columnSums: 'columnSums',
+        rowSums: 'rowSums',
+        centroidColumns: 'centroidColumns',
+        centroidRows: 'centroidRows',
+        areas: 'areas'
+      }
+    });
 
   const compiled = graph.compile(device, {
-    outputs: {selected: {type: 'vector', format: 'uint32'}}
+    outputs: {
+      selected: {type: 'vector', format: 'uint32'},
+      pixelCounts: {type: 'vector', format: 'uint32'}
+    }
   });
   try {
     const outputs = await compiled.run({inputs});
     try {
-      expect(Object.keys(outputs)).toEqual(['selected']);
-      const {buffer} = outputs.selected.data[0];
-      expect(await readUint32(buffer instanceof Buffer ? buffer : buffer.buffer, 6)).toEqual(
+      expect(Object.keys(outputs)).toEqual(['selected', 'pixelCounts']);
+      const {buffer: selected} = outputs.selected.data[0];
+      const {buffer: pixelCounts} = outputs.pixelCounts.data[0];
+      expect(await readUint32(selected instanceof Buffer ? selected : selected.buffer, 6)).toEqual(
         expected
       );
+      expect(
+        await readUint32(pixelCounts instanceof Buffer ? pixelCounts : pixelCounts.buffer, 2)
+      ).toEqual(counts);
     } finally {
       outputs.selected.destroy();
+      outputs.pixelCounts.destroy();
     }
   } finally {
     compiled.destroy();

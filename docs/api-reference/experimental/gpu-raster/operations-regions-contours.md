@@ -9,6 +9,76 @@ import {ExperimentalDocsTabs} from '@site/src/components/docs/experimental-docs-
 
 <ExperimentalDocsTabs active="gpu-raster-operations" />
 
+## Classify and measure regions in one graph
+
+Thresholding produces a foreground mask. Request observation flags so that nodata and
+invalid samples remain distinct from valid background. Label connected pixels, compact
+the sparse roots into bounded dense labels, and measure the resulting regions.
+
+```ts
+import {
+  gpuRasterConnectedComponents,
+  gpuRasterDenseComponents,
+  gpuRasterRegionMeasurements,
+  gpuRasterThreshold,
+  type GPURasterConnectedComponentsResult,
+  type GPURasterDenseComponentsResult,
+  type GPURasterRegionMeasurementsResult,
+  type GPURasterThresholdResult
+} from '@luma.gl/graph/gpu-raster';
+
+const grid = {width: metadata.width, height: metadata.height};
+graph.add(gpuRasterThreshold, {
+  id: 'classified',
+  ...grid,
+  input: sourceBand,
+  threshold: 0.5,
+  outputValidity: true
+});
+const classified = graph.getContribution<GPURasterThresholdResult>('classified');
+
+graph.add(gpuRasterConnectedComponents, {
+  id: 'sparse',
+  ...grid,
+  input: {
+    id: 'foreground',
+    format: 'uint32',
+    storage: {kind: 'buffer', values: classified.output},
+    validity: classified.outputValidity
+  }
+});
+const sparse = graph.getContribution<GPURasterConnectedComponentsResult>('sparse');
+
+graph.add(gpuRasterDenseComponents, {
+  id: 'dense',
+  ...grid,
+  input: sparse.output,
+  inputValidity: sparse.outputValidity,
+  converged: sparse.converged,
+  capacity
+});
+const dense = graph.getContribution<GPURasterDenseComponentsResult>('dense');
+
+graph.add(gpuRasterRegionMeasurements, {
+  id: 'regions',
+  metadata,
+  labels: dense.output,
+  labelValidity: dense.outputValidity,
+  converged: sparse.converged,
+  componentCount: dense.componentCount,
+  overflow: dense.overflow,
+  intensity: sourceBand,
+  capacity
+});
+const regions = graph.getContribution<GPURasterRegionMeasurementsResult>('regions');
+```
+
+This example uses a packed `float32` band for both classification and intensity and a region
+capacity chosen by the application. Add commands that use `regions.pixelCounts` or other
+measurement columns before compiling. The command graph allocates omitted destinations.
+Supply views for results that must live outside that graph. The same operations accept named
+vectors in `GPUGraph`, where the compiler can keep label and diagnostic buffers private.
+
 ## Connected-component labeling
 
 A connected component is one maximal group of foreground pixels reachable through a selected

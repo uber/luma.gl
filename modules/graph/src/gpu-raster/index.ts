@@ -128,8 +128,24 @@ export {
   type GPURasterBandMathOperationProps,
   type GPURasterHistogramOperationProps,
   type GPURasterOtsuThresholdOperationProps,
-  type GPURasterThresholdOperationProps
+  type GPURasterThresholdContributionProps,
+  type GPURasterThresholdOperationProps,
+  type GPURasterThresholdResult
 } from './gpu-raster-pixel-operations';
+export {
+  gpuRasterConnectedComponents,
+  gpuRasterDenseComponents,
+  gpuRasterRegionMeasurements,
+  type GPURasterConnectedComponentsContributionProps,
+  type GPURasterConnectedComponentsOperationProps,
+  type GPURasterConnectedComponentsResult,
+  type GPURasterDenseComponentsContributionProps,
+  type GPURasterDenseComponentsOperationProps,
+  type GPURasterDenseComponentsResult,
+  type GPURasterRegionMeasurementsContributionProps,
+  type GPURasterRegionMeasurementsOperationProps,
+  type GPURasterRegionMeasurementsResult
+} from './gpu-raster-region-operations';
 export type {GPURasterBandMathOperation, GPURasterBandMathProps} from './gpu-raster-band-math';
 
 export {GPURasterNeighborhood} from './gpu-raster-neighborhood';
