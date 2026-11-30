@@ -21,9 +21,10 @@ is intended for explainable policy scores, not model training or an embedded obs
 ## Usage
 
 ```ts
-import {GPUTraceAnomalyScoring} from '@luma.gl/graph/gpu-trace';
+import {gpuTraceAnomalyScoring, type GPUTraceAnomalyScoringResult} from '@luma.gl/graph/gpu-trace';
 
-new GPUTraceAnomalyScoring({
+graph.add(gpuTraceAnomalyScoring, {
+  id: 'anomalies',
   groupIndices,
   durations,
   errorMask,
@@ -32,9 +33,14 @@ new GPUTraceAnomalyScoring({
   baselineErrorRates,
   threshold: 3,
   maximumRowsPerPass: 262_144,
-  output: {scores, anomalyMask, summary}
-}).addToGraph(graph);
+  output: {summary}
+});
+const result = graph.getContribution<GPUTraceAnomalyScoringResult>('anomalies');
 ```
+
+In this example, `summary` is a caller-owned four-word GPU view for compact readback. Omitted
+outputs are graph-owned. Pass the result views to downstream GPU passes before compiling.
+`result.stats` describes the operation's static sizing.
 
 Baselines may come from a saved trace, a deployment cohort, or another GPU Core aggregation. The
 primitive does not embed one observability product's grouping or anomaly semantics.
@@ -50,6 +56,10 @@ durationWeight × max((duration - peerMean) / max(peerDeviation, floor), 0)
 
 Set `durationMode: 'two-sided'` to use the absolute duration z-score. Invalid group indices,
 durations, or baselines produce a zero score, stay out of the mask, and set a validation flag.
+
+Trace Viewer snapshots the completed scope's resident group summaries to prepare its synthetic
+peer cohort. Comparison and anomaly scoring share those baseline views. The selected scope
+defines the cohort, while scoring uses canonical span IDs so the overlay stays aligned.
 
 ## Inputs and outputs
 

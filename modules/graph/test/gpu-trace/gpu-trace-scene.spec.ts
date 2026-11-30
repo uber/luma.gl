@@ -18,9 +18,12 @@ import {
 } from '@luma.gl/graph/gpu-core';
 import {
   GPUTraceAggregation,
-  GPUTraceAnomalyScoring,
-  GPUTraceComparison,
-  GPUTraceCriticalPath,
+  gpuTraceAnomalyScoring,
+  type GPUTraceAnomalyScoringResult,
+  gpuTraceComparison,
+  type GPUTraceComparisonResult,
+  gpuTraceCriticalPath,
+  type GPUTraceCriticalPathResult,
   GPUTraceLaneIndexBuilder,
   GPUTraceMipmapBoundaries,
   GPUTracePixelMipmap,
@@ -968,7 +971,8 @@ it('GPUTraceCriticalPath resolves, ranks, and masks canonical parent paths', asy
   const hopCounts = makeOutput(device, graph, 'critical-hops', 7);
   const criticalMask = makeOutput(device, graph, 'critical-mask', 7);
   const summary = makeOutput(device, graph, 'critical-summary', 4);
-  const criticalPath = new GPUTraceCriticalPath({
+  graph.add(gpuTraceCriticalPath, {
+    id: 'critical-path',
     parentIndices: parents.view,
     durations: durations.view,
     maximumRowsPerPass: 2,
@@ -982,12 +986,12 @@ it('GPUTraceCriticalPath resolves, ranks, and masks canonical parent paths', asy
       summary: summary.view
     }
   });
+  const criticalPath = graph.getContribution<GPUTraceCriticalPathResult>('critical-path');
   expect(criticalPath.stats, '').toEqual({
     spanCount: 7,
     pointerJumpPassCount: 4,
     maximumCriticalPathLength: 7
   });
-  criticalPath.addToGraph(graph);
   const compiled = graph.compile();
   const execution = compiled.createExecution({maximumInvocationCount: 2});
   let executionStepCount = 0;
@@ -1090,10 +1094,10 @@ it('GPUTraceComparison publishes aligned aggregate deltas and stable regressions
   const durationDeltas = makeFloatOutput(device, graph, 'comparison-duration-deltas', 3);
   const durationRatios = makeFloatOutput(device, graph, 'comparison-duration-ratios', 3);
   const errorRateDeltas = makeFloatOutput(device, graph, 'comparison-error-deltas', 3);
-  const scores = makeFloatOutput(device, graph, 'comparison-scores', 3);
   const regressionMask = makeOutput(device, graph, 'comparison-mask', 3);
   const summary = makeOutput(device, graph, 'comparison-summary', 4);
-  const comparison = new GPUTraceComparison({
+  graph.add(gpuTraceComparison, {
+    id: 'trace-comparison',
     current: {
       counts: currentCounts.view,
       durationMeans: currentDurationMeans.view,
@@ -1112,13 +1116,13 @@ it('GPUTraceComparison publishes aligned aggregate deltas and stable regressions
       durationDeltas: durationDeltas.view,
       durationRatios: durationRatios.view,
       errorRateDeltas: errorRateDeltas.view,
-      scores: scores.view,
       regressionMask: regressionMask.view,
       summary: summary.view
     }
   });
+  const comparison = graph.getContribution<GPUTraceComparisonResult>('trace-comparison');
   expect(comparison.stats, '').toEqual({groupCount: 3});
-  comparison.addToGraph(graph);
+  expect(comparison.scores.length).toBe(3);
   const compiled = graph.compile();
   let encoder = device.createCommandEncoder();
   compiled.encode(encoder, {parameters: undefined});
@@ -1163,7 +1167,6 @@ it('GPUTraceComparison publishes aligned aggregate deltas and stable regressions
     durationDeltas,
     durationRatios,
     errorRateDeltas,
-    scores,
     regressionMask,
     summary
   ]) {
@@ -1202,7 +1205,8 @@ it('GPUTraceAnomalyScoring matches an explicit peer-policy CPU oracle', async ()
   const scores = makeFloatOutput(device, graph, 'anomaly-scores', 6);
   const anomalyMask = makeOutput(device, graph, 'anomaly-mask', 6);
   const summary = makeOutput(device, graph, 'anomaly-summary', 4);
-  const scoring = new GPUTraceAnomalyScoring({
+  graph.add(gpuTraceAnomalyScoring, {
+    id: 'trace-anomaly',
     groupIndices: groups.view,
     durations: durations.view,
     errorMask: errors.view,
@@ -1215,8 +1219,8 @@ it('GPUTraceAnomalyScoring matches an explicit peer-policy CPU oracle', async ()
     maximumRowsPerPass: 2,
     output: {scores: scores.view, anomalyMask: anomalyMask.view, summary: summary.view}
   });
+  const scoring = graph.getContribution<GPUTraceAnomalyScoringResult>('trace-anomaly');
   expect(scoring.stats, '').toEqual({spanCount: 6, groupCount: 2, chunkCount: 1});
-  scoring.addToGraph(graph);
   const compiled = graph.compile();
   const execution = compiled.createExecution({maximumInvocationCount: 2});
   let executionStepCount = 0;

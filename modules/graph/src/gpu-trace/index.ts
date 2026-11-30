@@ -119,6 +119,7 @@ export type {
 } from './gpu-trace-range-maximum-index';
 
 export {
+  gpuTraceCriticalPath,
   GPUTraceCriticalPath,
   GPU_TRACE_CRITICAL_PATH_CYCLE,
   GPU_TRACE_CRITICAL_PATH_INVALID_DURATION,
@@ -127,12 +128,15 @@ export {
   GPU_TRACE_CRITICAL_PATH_NUMERIC_OVERFLOW
 } from './gpu-trace-critical-path';
 export type {
+  GPUTraceCriticalPathContributionProps,
   GPUTraceCriticalPathOutput,
   GPUTraceCriticalPathProps,
+  GPUTraceCriticalPathResult,
   GPUTraceCriticalPathStats
 } from './gpu-trace-critical-path';
 
 export {
+  gpuTraceAnomalyScoring,
   GPUTraceAnomalyScoring,
   GPU_TRACE_ANOMALY_INVALID_BASELINE,
   GPU_TRACE_ANOMALY_INVALID_DURATION,
@@ -141,20 +145,25 @@ export {
 } from './gpu-trace-anomaly-scoring';
 export type {
   GPUTraceAnomalyColumn,
+  GPUTraceAnomalyScoringContributionProps,
   GPUTraceAnomalyScoringOutput,
   GPUTraceAnomalyScoringProps,
+  GPUTraceAnomalyScoringResult,
   GPUTraceAnomalyScoringStats
 } from './gpu-trace-anomaly-scoring';
 
 export {
+  gpuTraceComparison,
   GPUTraceComparison,
   GPU_TRACE_COMPARISON_INVALID_BASELINE,
   GPU_TRACE_COMPARISON_INVALID_CURRENT,
   GPU_TRACE_COMPARISON_NUMERIC_OVERFLOW
 } from './gpu-trace-comparison';
 export type {
+  GPUTraceComparisonContributionProps,
   GPUTraceComparisonOutput,
   GPUTraceComparisonProps,
+  GPUTraceComparisonResult,
   GPUTraceComparisonStats,
   GPUTraceComparisonSummary
 } from './gpu-trace-comparison';

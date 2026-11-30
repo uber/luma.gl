@@ -44,6 +44,55 @@ export const TRACE_ANALYTICS_OUTPUT = new GPUTraceAnalyticsOutputLayout([
   {id: 'time-bucket-idle-lane-time', format: 'float32', length: TRACE_TIME_BUCKET_COUNT}
 ]);
 
+export const TRACE_PEER_BASELINE_OUTPUT = new GPUTraceAnalyticsOutputLayout([
+  {id: 'current-counts', format: 'uint32', length: TRACE_GROUPS.length},
+  {id: 'current-means', format: 'float32', length: TRACE_GROUPS.length},
+  {id: 'current-error-rates', format: 'float32', length: TRACE_GROUPS.length},
+  {id: 'baseline-counts', format: 'uint32', length: TRACE_GROUPS.length},
+  {id: 'baseline-means', format: 'float32', length: TRACE_GROUPS.length},
+  {id: 'baseline-deviations', format: 'float32', length: TRACE_GROUPS.length},
+  {id: 'baseline-error-rates', format: 'float32', length: TRACE_GROUPS.length}
+]);
+
+/** Derive the demo's synthetic peer cohort and snapshot the matching scoped aggregates. */
+export function getTracePeerBaselineShader(errorStatusIndex: number): string {
+  const getSourceOffset = (id: string) => TRACE_ANALYTICS_OUTPUT.getSeries(id).wordOffset;
+  const getOutputOffset = (id: string) => TRACE_PEER_BASELINE_OUTPUT.getSeries(id).wordOffset;
+  return /* wgsl */ `
+@group(0) @binding(0) var<storage, read> scopedResults: array<u32>;
+@group(0) @binding(1) var<storage, read_write> peerResults: array<u32>;
+
+const GROUP_COUNT = ${TRACE_GROUPS.length}u;
+const GROUP_COUNTS = ${getSourceOffset('group-counts')}u;
+const GROUP_MEANS = ${getSourceOffset('group-duration-means')}u;
+const ERROR_COUNT = ${getSourceOffset('status-counts') + errorStatusIndex}u;
+
+@compute @workgroup_size(1)
+fn main(@builtin(global_invocation_id) invocation: vec3u) {
+  let group = invocation.x;
+  var totalCount = 0u;
+  for (var index = 0u; index < GROUP_COUNT; index += 1u) {
+    totalCount += scopedResults[GROUP_COUNTS + index];
+  }
+  let observedErrorRate = select(0.02, f32(scopedResults[ERROR_COUNT]) / f32(max(totalCount, 1u)), totalCount > 0u);
+  let count = scopedResults[GROUP_COUNTS + group];
+  let mean = max(bitcast<f32>(scopedResults[GROUP_MEANS + group]), 0.25);
+  let errorRate = min(observedErrorRate * array<f32, 3>(0.75, 1.4, 1.1)[group], 1.0);
+  let baselineCount = max(u32(floor(f32(count) / array<f32, 3>(1.08, 0.94, 1.22)[group] + 0.5)), 1u);
+  let baselineMean = mean / array<f32, 3>(1.35, 0.92, 1.18)[group];
+  let baselineDeviation = max(baselineMean * 0.3, 0.25);
+  let baselineErrorRate = max(errorRate - array<f32, 3>(0.01, 0.04, 0.015)[group], 0.0);
+
+  peerResults[${getOutputOffset('current-counts')}u + group] = count;
+  peerResults[${getOutputOffset('current-means')}u + group] = bitcast<u32>(mean);
+  peerResults[${getOutputOffset('current-error-rates')}u + group] = bitcast<u32>(errorRate);
+  peerResults[${getOutputOffset('baseline-counts')}u + group] = baselineCount;
+  peerResults[${getOutputOffset('baseline-means')}u + group] = bitcast<u32>(baselineMean);
+  peerResults[${getOutputOffset('baseline-deviations')}u + group] = bitcast<u32>(baselineDeviation);
+  peerResults[${getOutputOffset('baseline-error-rates')}u + group] = bitcast<u32>(baselineErrorRate);
+}`;
+}
+
 export type TraceAnalyticsChunk = {
   firstSpanIndex: number;
   firstBatchIndex: number;

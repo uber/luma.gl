@@ -12,6 +12,10 @@ import {
 } from '@luma.gl/graph/gpu-core';
 import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from '@luma.gl/graph/gpu-core';
 import {
+  createTransientView,
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor,
   doGraphDataViewsOverlap,
   getViewBinding,
   getViewElementOffset,
@@ -75,11 +79,46 @@ export type GPUTraceAnomalyScoringProps = {
   maximumRowsPerPass?: number;
 };
 
+/** Supply persistent destinations when needed. The graph owns omitted columns. */
+export type GPUTraceAnomalyScoringContributionProps = Omit<
+  GPUTraceAnomalyScoringProps,
+  'id' | 'output'
+> & {
+  id: string;
+  output?: Partial<GPUTraceAnomalyScoringOutput>;
+};
+
+/** Append anomaly scoring and expose its GPU result views before compilation. */
+export const gpuTraceAnomalyScoring = {
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    props: GPUTraceAnomalyScoringContributionProps
+  ): GPUCommandGraphContribution<GPUTraceAnomalyScoringResult> {
+    const {id} = props;
+    const length = props.durations.length;
+    const output = {
+      scores: props.output?.scores ?? createTransientView(graph, id + '-scores', 'float32', length),
+      anomalyMask:
+        props.output?.anomalyMask ??
+        createTransientView(graph, id + '-anomalyMask', 'uint32', length),
+      summary: props.output?.summary ?? createTransientView(graph, id + '-summary', 'uint32', 4)
+    };
+    const operation = new GPUTraceAnomalyScoring({...props, output});
+    operation.addToGraph(graph);
+    return {result: {...output, stats: operation.stats}, destroy() {}};
+  }
+} as const satisfies GPUCommandGraphContributor<void, GPUTraceAnomalyScoringContributionProps>;
+
 /** Static work information for one anomaly-scoring contributor. */
 export type GPUTraceAnomalyScoringStats = {
   spanCount: number;
   groupCount: number;
   chunkCount: number;
+};
+
+/** GPU result views and static size information for the contributed operation. */
+export type GPUTraceAnomalyScoringResult = Readonly<GPUTraceAnomalyScoringOutput> & {
+  readonly stats: Readonly<GPUTraceAnomalyScoringStats>;
 };
 
 /**
@@ -95,6 +134,7 @@ export class GPUTraceAnomalyScoring {
   readonly props: GPUTraceAnomalyScoringProps;
   readonly stats: Readonly<GPUTraceAnomalyScoringStats>;
 
+  /** @deprecated Use `graph.add(gpuTraceAnomalyScoring, props)` for a graph contribution. */
   constructor(props: GPUTraceAnomalyScoringProps) {
     this.id = props.id ?? 'gpu-trace-anomaly-scoring';
     this.props = props;

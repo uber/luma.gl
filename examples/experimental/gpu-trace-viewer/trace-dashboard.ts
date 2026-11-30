@@ -137,7 +137,7 @@ export function getTraceDashboardHtml(props: TraceDashboardProps): string {
         <div class="trace-section-header"><span class="trace-section-title">Baseline comparison + anomalies</span><span class="trace-section-note">one composed graph · on demand</span></div>
         <div class="trace-selection" data-anomaly-analysis>${props.anomalyAnalysisStatus}</div>
         <div class="trace-actions" style="margin-top:8px"><button type="button" data-run-anomaly-scoring>Compare cohort + score spans</button></div>
-        <div class="trace-context-line">A compact generated reference cohort is aligned by operation dictionary ID. GPUTraceComparison publishes group deltas, then GPUTraceAnomalyScoring scores canonical spans against the same baseline in one command graph.</div>
+        <div class="trace-context-line">The selected analytics scope supplies the group summaries for a synthetic reference cohort. Comparison reports group deltas, and anomaly scoring uses the same GPU baseline to mark canonical spans across the trace.</div>
       </section>
     </div>
     <div class="trace-tab-panel" role="tabpanel" data-trace-tab-panel="graph" hidden>

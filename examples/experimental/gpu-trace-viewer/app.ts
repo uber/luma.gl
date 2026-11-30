@@ -45,9 +45,9 @@ import {
 } from '@luma.gl/engine/experimental-controls';
 import {
   GPUTraceAggregation,
-  GPUTraceAnomalyScoring,
-  GPUTraceComparison,
-  GPUTraceCriticalPath,
+  gpuTraceAnomalyScoring,
+  gpuTraceComparison,
+  gpuTraceCriticalPath,
   GPUTraceLaneIndexBuilder,
   gpuTracePixelMipmap,
   GPUTraceTemporalIndex,
@@ -197,10 +197,12 @@ import {
 import {
   getAggregationWindowSelectionShader,
   getAnomalyErrorMaskShader,
+  getTracePeerBaselineShader,
   getViewportAggregationClearShader,
   getViewportAggregationFinalizeShader,
   getViewportAggregationShader,
   TRACE_ANALYTICS_OUTPUT,
+  TRACE_PEER_BASELINE_OUTPUT,
   TRACE_DURATION_HISTOGRAM_BIN_COUNT,
   TRACE_DURATION_HISTOGRAM_EDGES,
   TRACE_TIME_BUCKET_COUNT
@@ -5534,43 +5536,17 @@ export default class GPUTraceViewerAnimationLoopTemplate extends AnimationLoopTe
     await waitForAnimationFrame();
     if (resources !== this.resources || generation !== this.causalAnalysisGeneration) return;
 
-    const outputBuffers = {
-      pathDurations: this.createStorageBuffer(
-        'gpu-trace-critical-path-durations',
-        resources.spanCount * UINT32_BYTE_LENGTH
-      ),
-      slackDurations: this.createStorageBuffer(
-        'gpu-trace-critical-path-slack',
-        resources.spanCount * UINT32_BYTE_LENGTH
-      ),
-      criticalPredecessors: this.createStorageBuffer(
-        'gpu-trace-critical-path-predecessors',
-        resources.spanCount * UINT32_BYTE_LENGTH
-      ),
-      rootIndices: this.createStorageBuffer(
-        'gpu-trace-critical-path-roots',
-        resources.spanCount * UINT32_BYTE_LENGTH
-      ),
-      hopCounts: this.createStorageBuffer(
-        'gpu-trace-critical-path-hops',
-        resources.spanCount * UINT32_BYTE_LENGTH
-      ),
-      criticalMask: this.createStorageBuffer(
-        'gpu-trace-critical-path-mask',
-        resources.spanCount * UINT32_BYTE_LENGTH
-      ),
-      summary: this.createStorageBuffer(
-        'gpu-trace-critical-path-summary',
-        4 * UINT32_BYTE_LENGTH,
-        Buffer.COPY_SRC | Buffer.COPY_DST
-      )
-    };
+    const summary = this.createStorageBuffer(
+      'gpu-trace-critical-path-summary',
+      4 * UINT32_BYTE_LENGTH,
+      Buffer.COPY_SRC | Buffer.COPY_DST
+    );
     let compiled: CompiledGPUCommandGraph<void> | null = null;
     try {
-      outputBuffers.summary.write(
+      summary.write(
         Uint32Array.from([0, TRACE_INVALID_SPAN_INDEX, 0, CRITICAL_PATH_EXECUTION_SENTINEL])
       );
-      const graph = new GPUCommandGraph<void>(this.device, {
+      using graph = new GPUCommandGraph<void>(this.device, {
         id: 'gpu-trace-critical-path-command-graph',
         autotuner: this.graphAutotuner
       });
@@ -5578,13 +5554,9 @@ export default class GPUTraceViewerAnimationLoopTemplate extends AnimationLoopTe
       const spanHandles = resources.spanChunks.map(chunk =>
         importTraceBuffer(graph, `critical-spans-${chunk.chunkIndex}`, chunk.buffer)
       );
-      const outputHandles = Object.fromEntries(
-        Object.entries(outputBuffers).map(([name, buffer]) => [
-          name,
-          importTraceBuffer(graph, `critical-${name}`, buffer)
-        ])
-      ) as Record<keyof typeof outputBuffers, GraphBufferHandle>;
-      new GPUTraceCriticalPath({
+      const summaryHandle = importTraceBuffer(graph, 'critical-summary', summary);
+      graph.add(gpuTraceCriticalPath, {
+        id: 'gpu-trace-critical-path',
         parentIndices: graph.createDataView(parentHandle, {
           format: 'uint32',
           length: resources.spanCount
@@ -5597,34 +5569,8 @@ export default class GPUTraceViewerAnimationLoopTemplate extends AnimationLoopTe
           'float32',
           1
         ),
-        output: {
-          pathDurations: graph.createDataView(outputHandles.pathDurations, {
-            format: 'float32',
-            length: resources.spanCount
-          }),
-          slackDurations: graph.createDataView(outputHandles.slackDurations, {
-            format: 'float32',
-            length: resources.spanCount
-          }),
-          criticalPredecessors: graph.createDataView(outputHandles.criticalPredecessors, {
-            format: 'uint32',
-            length: resources.spanCount
-          }),
-          rootIndices: graph.createDataView(outputHandles.rootIndices, {
-            format: 'uint32',
-            length: resources.spanCount
-          }),
-          hopCounts: graph.createDataView(outputHandles.hopCounts, {
-            format: 'uint32',
-            length: resources.spanCount
-          }),
-          criticalMask: graph.createDataView(outputHandles.criticalMask, {
-            format: 'uint32',
-            length: resources.spanCount
-          }),
-          summary: graph.createDataView(outputHandles.summary, {format: 'uint32', length: 4})
-        }
-      }).addToGraph(graph);
+        output: {summary: graph.createDataView(summaryHandle, {format: 'uint32', length: 4})}
+      });
       compiled = graph.compile();
       if (resources !== this.resources || generation !== this.causalAnalysisGeneration) return;
       const completed = await executeGPUCommandGraphInFrames({
@@ -5644,7 +5590,7 @@ export default class GPUTraceViewerAnimationLoopTemplate extends AnimationLoopTe
           )
       });
       if (!completed) return;
-      const bytes = await outputBuffers.summary.readAsync();
+      const bytes = await summary.readAsync();
       if (resources !== this.resources || generation !== this.causalAnalysisGeneration) return;
       const summaryWords = new Uint32Array(bytes.buffer, bytes.byteOffset, 4);
       if (summaryWords[3] & CRITICAL_PATH_EXECUTION_SENTINEL) {
@@ -5663,7 +5609,7 @@ export default class GPUTraceViewerAnimationLoopTemplate extends AnimationLoopTe
       }
     } finally {
       compiled?.destroy();
-      for (const buffer of Object.values(outputBuffers)) buffer.destroy();
+      summary.destroy();
     }
   }
 
@@ -5682,39 +5628,15 @@ export default class GPUTraceViewerAnimationLoopTemplate extends AnimationLoopTe
     await waitForAnimationFrame();
     if (resources !== this.resources || generation !== this.anomalyAnalysisGeneration) return;
 
-    const totalProfiledSpans = this.groupAggregationCounts.reduce((sum, count) => sum + count, 0);
+    if (this.aggregationInFlight || this.pendingAggregationWindow || this.aggregationProgress < 1) {
+      this.setAnomalyAnalysisStatus(
+        'Wait for scoped GPU analytics to finish before scoring peers.'
+      );
+      return;
+    }
+
     const errorStatusIndex = STATUS_NAMES.indexOf('error');
-    const observedErrorRate =
-      totalProfiledSpans > 0
-        ? this.statusAggregationCounts[errorStatusIndex] / totalProfiledSpans
-        : 0.02;
-    const currentCounts = Uint32Array.from(this.groupAggregationCounts);
-    const currentMeans = Float32Array.from(this.groupAggregationDurationMeans, mean =>
-      Math.max(mean, 0.25)
-    );
-    const currentErrorRates = Float32Array.from([0.75, 1.4, 1.1], factor =>
-      Math.min(observedErrorRate * factor, 1)
-    );
-    const durationRegressionFactors = [1.35, 0.92, 1.18];
-    const volumeRegressionFactors = [1.08, 0.94, 1.22];
-    const baselineMeans = Float32Array.from(
-      currentMeans,
-      (mean, groupIndex) => mean / durationRegressionFactors[groupIndex]
-    );
-    const baselineStandardDeviations = Float32Array.from(baselineMeans, mean =>
-      Math.max(mean * 0.3, 0.25)
-    );
-    const baselineErrorRates = Float32Array.from(currentErrorRates, (rate, groupIndex) =>
-      Math.max(rate - [0.01, 0.04, 0.015][groupIndex], 0)
-    );
-    const baselineCounts = Uint32Array.from(currentCounts, (count, groupIndex) =>
-      Math.max(Math.round(count / volumeRegressionFactors[groupIndex]), 1)
-    );
     const outputBuffers = {
-      scores: this.createStorageBuffer(
-        'gpu-trace-anomaly-scores',
-        resources.spanCount * UINT32_BYTE_LENGTH
-      ),
       anomalyMask: this.createStorageBuffer(
         'gpu-trace-anomaly-mask',
         resources.spanCount * UINT32_BYTE_LENGTH,
@@ -5725,26 +5647,6 @@ export default class GPUTraceViewerAnimationLoopTemplate extends AnimationLoopTe
         4 * UINT32_BYTE_LENGTH,
         Buffer.COPY_SRC | Buffer.COPY_DST
       ),
-      comparisonCountDeltas: this.createStorageBuffer(
-        'gpu-trace-comparison-count-deltas',
-        TRACE_GROUPS.length * UINT32_BYTE_LENGTH
-      ),
-      comparisonDurationDeltas: this.createStorageBuffer(
-        'gpu-trace-comparison-duration-deltas',
-        TRACE_GROUPS.length * UINT32_BYTE_LENGTH
-      ),
-      comparisonDurationRatios: this.createStorageBuffer(
-        'gpu-trace-comparison-duration-ratios',
-        TRACE_GROUPS.length * UINT32_BYTE_LENGTH
-      ),
-      comparisonErrorDeltas: this.createStorageBuffer(
-        'gpu-trace-comparison-error-deltas',
-        TRACE_GROUPS.length * UINT32_BYTE_LENGTH
-      ),
-      comparisonScores: this.createStorageBuffer(
-        'gpu-trace-comparison-scores',
-        TRACE_GROUPS.length * UINT32_BYTE_LENGTH
-      ),
       comparisonMask: this.createStorageBuffer(
         'gpu-trace-comparison-mask',
         TRACE_GROUPS.length * UINT32_BYTE_LENGTH,
@@ -5754,42 +5656,7 @@ export default class GPUTraceViewerAnimationLoopTemplate extends AnimationLoopTe
         'gpu-trace-comparison-summary',
         4 * UINT32_BYTE_LENGTH,
         Buffer.COPY_SRC | Buffer.COPY_DST
-      ),
-      currentCounts: this.device.createBuffer({
-        id: 'gpu-trace-comparison-current-counts',
-        data: currentCounts,
-        usage: Buffer.STORAGE
-      }),
-      currentMeans: this.device.createBuffer({
-        id: 'gpu-trace-comparison-current-means',
-        data: currentMeans,
-        usage: Buffer.STORAGE
-      }),
-      currentErrorRates: this.device.createBuffer({
-        id: 'gpu-trace-comparison-current-error-rates',
-        data: currentErrorRates,
-        usage: Buffer.STORAGE
-      }),
-      baselineCounts: this.device.createBuffer({
-        id: 'gpu-trace-comparison-baseline-counts',
-        data: baselineCounts,
-        usage: Buffer.STORAGE
-      }),
-      baselineMeans: this.device.createBuffer({
-        id: 'gpu-trace-anomaly-baseline-means',
-        data: baselineMeans,
-        usage: Buffer.STORAGE
-      }),
-      baselineStandardDeviations: this.device.createBuffer({
-        id: 'gpu-trace-anomaly-baseline-deviations',
-        data: baselineStandardDeviations,
-        usage: Buffer.STORAGE
-      }),
-      baselineErrorRates: this.device.createBuffer({
-        id: 'gpu-trace-anomaly-baseline-error-rates',
-        data: baselineErrorRates,
-        usage: Buffer.STORAGE
-      })
+      )
     };
     let compiled: CompiledGPUCommandGraph<void> | null = null;
     try {
@@ -5799,10 +5666,37 @@ export default class GPUTraceViewerAnimationLoopTemplate extends AnimationLoopTe
       outputBuffers.comparisonSummary.write(
         Uint32Array.from([0, 0, TRACE_INVALID_SPAN_INDEX, CRITICAL_PATH_EXECUTION_SENTINEL])
       );
-      const graph = new GPUCommandGraph<void>(this.device, {
+      using graph = new GPUCommandGraph<void>(this.device, {
         id: 'gpu-trace-anomaly-command-graph',
         autotuner: this.graphAutotuner
       });
+      const scopedResults = importTraceBuffer(
+        graph,
+        'anomaly-scoped-analytics',
+        resources.aggregationResults
+      );
+      const peerResults = graph.createTransientBuffer({
+        id: 'trace-peer-baseline-results',
+        byteLength: TRACE_PEER_BASELINE_OUTPUT.byteLength,
+        usage: Buffer.STORAGE
+      });
+      // The first pass captures the completed scoped results before any later analytics can publish.
+      addTraceComputePass(graph, {
+        id: 'trace-peer-baseline',
+        source: getTracePeerBaselineShader(errorStatusIndex),
+        bindings: [
+          {name: 'scopedResults', buffer: scopedResults, type: 'storage', usage: 'storage-read'},
+          {name: 'peerResults', buffer: peerResults, type: 'storage', usage: 'storage-write'}
+        ],
+        length: TRACE_GROUPS.length,
+        workgroupSize: 1
+      });
+      const peers = TRACE_PEER_BASELINE_OUTPUT;
+      const baseline = {
+        counts: peers.createUint32View(graph, peerResults, 'baseline-counts'),
+        durationMeans: peers.createFloat32View(graph, peerResults, 'baseline-means'),
+        errorRates: peers.createFloat32View(graph, peerResults, 'baseline-error-rates')
+      };
       const spanHandles = resources.spanChunks.map(chunk =>
         importTraceBuffer(graph, `anomaly-spans-${chunk.chunkIndex}`, chunk.buffer)
       );
@@ -5834,47 +5728,29 @@ export default class GPUTraceViewerAnimationLoopTemplate extends AnimationLoopTe
           length: chunk.spanCount
         });
       });
-      const importedBuffers = Object.fromEntries(
-        Object.entries(outputBuffers).map(([name, buffer]) => [
-          name,
-          importTraceBuffer(graph, `anomaly-${name}`, buffer)
-        ])
-      ) as Record<keyof typeof outputBuffers, GraphBufferHandle>;
-      const comparisonView = <T extends 'uint32' | 'float32'>(
-        name: keyof typeof outputBuffers,
-        format: T,
-        length: number = TRACE_GROUPS.length
-      ): GraphDataView<T> =>
-        graph.createDataView(importedBuffers[name], {
-          format,
+      const outputView = (name: keyof typeof outputBuffers, length: number) =>
+        graph.createDataView(importTraceBuffer(graph, 'anomaly-' + name, outputBuffers[name]), {
+          format: 'uint32',
           length
-        }) as GraphDataView<T>;
-      new GPUTraceComparison({
+        });
+      graph.add(gpuTraceComparison, {
         id: 'trace-baseline-comparison',
         current: {
-          counts: comparisonView('currentCounts', 'uint32'),
-          durationMeans: comparisonView('currentMeans', 'float32'),
-          errorRates: comparisonView('currentErrorRates', 'float32')
+          counts: peers.createUint32View(graph, peerResults, 'current-counts'),
+          durationMeans: peers.createFloat32View(graph, peerResults, 'current-means'),
+          errorRates: peers.createFloat32View(graph, peerResults, 'current-error-rates')
         },
-        baseline: {
-          counts: comparisonView('baselineCounts', 'uint32'),
-          durationMeans: comparisonView('baselineMeans', 'float32'),
-          errorRates: comparisonView('baselineErrorRates', 'float32')
-        },
+        baseline,
         durationWeight: 1,
         errorWeight: 2,
         threshold: 0.25,
         output: {
-          countDeltas: comparisonView('comparisonCountDeltas', 'float32'),
-          durationDeltas: comparisonView('comparisonDurationDeltas', 'float32'),
-          durationRatios: comparisonView('comparisonDurationRatios', 'float32'),
-          errorRateDeltas: comparisonView('comparisonErrorDeltas', 'float32'),
-          scores: comparisonView('comparisonScores', 'float32'),
-          regressionMask: comparisonView('comparisonMask', 'uint32'),
-          summary: comparisonView('comparisonSummary', 'uint32', 4)
+          regressionMask: outputView('comparisonMask', TRACE_GROUPS.length),
+          summary: outputView('comparisonSummary', 4)
         }
-      }).addToGraph(graph);
-      new GPUTraceAnomalyScoring({
+      });
+      graph.add(gpuTraceAnomalyScoring, {
+        id: 'gpu-trace-anomaly-scoring',
         groupIndices: makeTraceColumnVector(
           graph,
           'anomaly-group-indices',
@@ -5900,32 +5776,20 @@ export default class GPUTraceViewerAnimationLoopTemplate extends AnimationLoopTe
             })
           )
         ),
-        baselineDurationMeans: graph.createDataView(importedBuffers.baselineMeans, {
-          format: 'float32',
-          length: TRACE_GROUPS.length
-        }),
-        baselineDurationStandardDeviations: graph.createDataView(
-          importedBuffers.baselineStandardDeviations,
-          {format: 'float32', length: TRACE_GROUPS.length}
+        baselineDurationMeans: baseline.durationMeans,
+        baselineDurationStandardDeviations: peers.createFloat32View(
+          graph,
+          peerResults,
+          'baseline-deviations'
         ),
-        baselineErrorRates: graph.createDataView(importedBuffers.baselineErrorRates, {
-          format: 'float32',
-          length: TRACE_GROUPS.length
-        }),
+        baselineErrorRates: baseline.errorRates,
         threshold: 3,
         errorWeight: 1.5,
         output: {
-          scores: graph.createDataView(importedBuffers.scores, {
-            format: 'float32',
-            length: resources.spanCount
-          }),
-          anomalyMask: graph.createDataView(importedBuffers.anomalyMask, {
-            format: 'uint32',
-            length: resources.spanCount
-          }),
-          summary: graph.createDataView(importedBuffers.summary, {format: 'uint32', length: 4})
+          anomalyMask: outputView('anomalyMask', resources.spanCount),
+          summary: outputView('summary', 4)
         }
-      }).addToGraph(graph);
+      });
       compiled = graph.compile();
       if (resources !== this.resources || generation !== this.anomalyAnalysisGeneration) return;
       const completed = await executeGPUCommandGraphInFrames({
