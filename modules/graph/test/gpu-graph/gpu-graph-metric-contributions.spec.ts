@@ -5,7 +5,7 @@
 import {Buffer} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUVector} from '@luma.gl/graph/gpu-data';
-import {GPUGraph, gpuLoop, gpuUpload} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, GPUGraphCompiler, gpuLoop, gpuUpload} from '@luma.gl/graph/gpu-graph';
 import {
   GPUGraphAlgorithmsData,
   gpuGraphTopology,
@@ -123,10 +123,23 @@ test('named modularity scores weighted CSR slots with an optional mask and retai
     valid: 'valid',
     communityContributions: 'terms'
   });
-  graph.addDeclaration('quality', {type: 'vector', format: 'float32', length: 1}, 'value');
-  graph.addDeclaration('valid', {type: 'vector', format: 'uint32', length: 1}, 'value');
-  graph.addDeclaration('terms', {type: 'vector', format: 'float32', length: 4}, 'value');
-  graph.add(gpuLoop, {maximumIterations: 2, body: scoring});
+  // The compiler unrolls this bounded loop. Both scores need their own scratch.
+  const repeated = graph.clone();
+  repeated.compiler.vector('quality', 'float32', 1);
+  repeated.compiler.vector('valid', 'uint32', 1);
+  repeated.compiler.vector('terms', 'float32', 4);
+  repeated.add(gpuLoop, {maximumIterations: 2, body: scoring});
+  const compilation = new GPUGraphCompiler(device).compile(repeated);
+  try {
+    const expansions = compilation.lowering.nodes.filter(node =>
+      node.nodeId.includes('expand-csr')
+    );
+    expect(expansions).toHaveLength(2);
+    expect(expansions[0].nodeId).not.toBe(expansions[1].nodeId);
+  } finally {
+    compilation.graph.destroy();
+  }
+  graph.add(scoring);
   using program = graph.compile<{
     quality: GPUVector<'float32'>;
     valid: GPUVector<'uint32'>;
