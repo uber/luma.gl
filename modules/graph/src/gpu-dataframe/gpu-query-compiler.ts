@@ -183,13 +183,19 @@ export type GPUDataFrameContributionSelection = {
 export type GPUDataFrameQueryContribution<T extends GPUTypeMap = GPUTypeMap> =
   GPUDataFrameTableContribution<T> & GPUDataFrameContributionSelection;
 
+/** GPU rows in result order and their active count. */
+export type GPUDataFrameContributionOrdering = Pick<
+  GPUDataFrameContributionSelection,
+  'rowIndices' | 'selectedCounts'
+>;
+
 /** Grouped values and optional group-row selection and ordering. */
 export type GPUDataFrameGroupedAggregationContribution<T extends GPUTypeMap = GPUTypeMap> =
   GPUDataFrameTableContribution<T> & {
     /** Present when the query produces a GPU-selected subset of the group's allocated rows. */
     readonly selection?: GPUDataFrameContributionSelection;
     /** ORDER BY row indices into the group's physical columns, plus the active count. */
-    readonly ordering?: Pick<GPUDataFrameContributionSelection, 'rowIndices' | 'selectedCounts'>;
+    readonly ordering?: GPUDataFrameContributionOrdering;
   };
 
 function destroyGPUDataFrameQueryResources<T extends GPUTypeMap>(
@@ -379,7 +385,40 @@ export function addGPUDataFrameGroupedQueryToGraph<
   id: string,
   extension: GPUDataFrameQueryCompilationExtension<Row, Result, Compiled>
 ): GPUCommandGraphContribution<GPUDataFrameGroupedAggregationContribution<Result>> {
-  const {resources, resultSelection, resultOrdering} = prepareGPUDataFrameQuery(
+  return addGPUDataFrameExtendedQueryToGraph(
+    source,
+    predicates,
+    selectedColumns,
+    graph,
+    derivedColumns,
+    id,
+    extension,
+    (_views, selection, ordering) => ({selection, ordering})
+  );
+}
+
+/** Adds an extension and publishes its result columns and selected metadata. @internal */
+export function addGPUDataFrameExtendedQueryToGraph<
+  Source extends GPUTypeMap,
+  Row extends GPUTypeMap,
+  Result extends GPUTypeMap,
+  Compiled extends CompiledGPUDataFrameQuery<Result>,
+  Fields extends object
+>(
+  source: GPUDataFrame<Source>,
+  predicates: readonly GPUExpression<boolean, string>[],
+  selectedColumns: readonly (keyof Row & string)[],
+  graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+  derivedColumns: readonly GPUDataFrameDerivedColumn[],
+  id: string,
+  extension: GPUDataFrameQueryCompilationExtension<Row, Result, Compiled>,
+  describe: (
+    sourceSelection: GPUDataFrameContributionSelection,
+    selection?: GPUDataFrameContributionSelection,
+    ordering?: GPUDataFrameContributionOrdering
+  ) => Fields
+): GPUCommandGraphContribution<GPUDataFrameTableContribution<Result> & Fields> {
+  const {resources, views, resultSelection, resultOrdering} = prepareGPUDataFrameQuery(
     source,
     predicates,
     selectedColumns,
@@ -390,15 +429,20 @@ export function addGPUDataFrameGroupedQueryToGraph<
   );
   try {
     const selection = resultSelection && {
-      selectionMask: graph.importGPUVector(id + '-group-mask', resultSelection.selectionMask),
-      rowIndices: graph.importGPUVector(id + '-group-rows', resultSelection.rowIndices),
-      selectedCounts: graph.importGPUVector(id + '-group-count', resultSelection.selectedCounts)
+      selectionMask: graph.importGPUVector(id + '-result-mask', resultSelection.selectionMask),
+      rowIndices: graph.importGPUVector(id + '-result-rows', resultSelection.rowIndices),
+      selectedCounts: graph.importGPUVector(id + '-result-count', resultSelection.selectedCounts)
     };
     const ordering = resultOrdering && {
       rowIndices: graph.importGPUVector(id + '-order-rows', resultOrdering.rowIndices),
       selectedCounts: graph.importGPUVector(id + '-order-count', resultOrdering.selectedCounts)
     };
-    return createGPUDataFrameTableContribution(graph, id, resources, {selection, ordering});
+    return createGPUDataFrameTableContribution(
+      graph,
+      id,
+      resources,
+      describe(views, selection, ordering)
+    );
   } catch (error) {
     destroyGPUDataFrameQueryResources(resources);
     throw error;

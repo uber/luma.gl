@@ -78,6 +78,7 @@ export type {
   GPUDataFrameQueryContribution,
   GPUDataFrameGroupedAggregationContribution,
   GPUDataFrameContributionSelection,
+  GPUDataFrameContributionOrdering,
   GPUDataFrameTableContribution,
   GPUDataFrameQueryParameters
 } from './gpu-query-compiler';
@@ -87,6 +88,7 @@ export {CompiledGPUDataFrameHistogram} from './gpu-histogram-compiler';
 export {CompiledGPUDataFrameSort} from './gpu-sort-compiler';
 export {CompiledGPUDataFrameGlobalSort} from './gpu-global-sort-compiler';
 export {CompiledGPUDataFrameJoin, CompiledGPUDataFrameLookup} from './gpu-join-compiler';
+export type {GPUDataFrameJoinContribution} from './gpu-join-compiler';
 
 export {vector, vectorColumn, cast} from './gpu-expression';
 export type {GPUExpressionNumericValue} from './gpu-expression';

@@ -18,6 +18,7 @@ import {
   CompiledGPUDataFrameJoin as CompiledGPUDataFrameJoin,
   GPUDataFrame,
   type GPUDataFrameQueryContribution,
+  type GPUDataFrameJoinContribution,
   type GPUDataFrameGroupedAggregationContribution,
   type GPUDataFrameQueryParameters
 } from '@luma.gl/graph/gpu-dataframe';
@@ -2060,5 +2061,96 @@ it('contributes grouped SQL values, HAVING selection, and paged ordering to a do
     readback.destroy();
     graph.destroy();
     frame.destroy();
+  }
+});
+
+it('contributes projected SQL joins with NULL-extended right columns for downstream passes', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const trips = new GPUDataFrame({
+    ...makeGPUAnalyticsTableFromArrowTable(
+      device,
+      arrow.tableFromArrays({
+        identifier: Uint32Array.of(1, 2, 3)
+      })
+    ),
+    ownership: 'owned'
+  });
+  const accounts = new GPUDataFrame({
+    ...makeGPUAnalyticsTableFromArrowTable(
+      device,
+      arrow.tableFromArrays({
+        identifier: Uint32Array.of(1, 3),
+        score: Float32Array.of(11, 33)
+      })
+    ),
+    ownership: 'owned'
+  });
+  const graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
+  const readback = device.createBuffer({byteLength: 28, usage: Buffer.COPY_DST | Buffer.MAP_READ});
+  try {
+    const query = new GPUSQLContext({trips, accounts}).query(
+      'SELECT trips.identifier, accounts.score AS weight FROM trips LEFT JOIN accounts ON trips.identifier = accounts.identifier'
+    );
+    expect(query.supportsGraphContribution).toBe(true);
+    graph.add(query, {id: 'accounts'});
+    const result = graph.getContribution<GPUDataFrameJoinContribution>('accounts');
+    const weight = result.getColumn('weight');
+    const sources = [
+      [weight.values.data[0], 12],
+      [weight.validity!.data[0], 12],
+      [result.selectedCounts.data[0], 4]
+    ] as const;
+    const destination = graph.importBuffer(
+      {
+        id: 'readback',
+        byteLength: readback.byteLength,
+        usage: readback.usage
+      },
+      readback
+    );
+    graph.addCopyPass({
+      id: 'consume-join-payload',
+      resources: [
+        ...sources.map(([buffer]) => ({buffer, usage: 'copy-source' as const})),
+        {buffer: destination, usage: 'copy-destination'}
+      ],
+      compile: () => ({
+        encode: ({commandEncoder, getBuffer}) => {
+          let destinationOffset = 0;
+          for (const [source, size] of sources) {
+            commandEncoder.copyBufferToBuffer({
+              sourceBuffer: getBuffer(source),
+              sourceOffset: source.byteOffset,
+              destinationBuffer: getBuffer(destination),
+              destinationOffset,
+              size
+            });
+            destinationOffset += size;
+          }
+        }
+      })
+    });
+    const compiled = graph.compile();
+    try {
+      const encoder = device.createCommandEncoder();
+      compiled.encode(encoder, {parameters: {}});
+      device.submit(encoder.finish());
+      const bytes = await readback.readAsync();
+      expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset + 12, 4))).toEqual([
+        1, 0, 1, 3
+      ]);
+      const values = new Float32Array(bytes.buffer, bytes.byteOffset, 3);
+      expect([values[0], values[2]]).toEqual([11, 33]);
+    } finally {
+      compiled.destroy();
+    }
+  } finally {
+    readback.destroy();
+    graph.destroy();
+    trips.destroy();
+    accounts.destroy();
   }
 });

@@ -46,7 +46,11 @@ import {lowerPortableExpression} from '../gpu-dataframe/portable-expression';
 import {compileGPUDataFrameAggregation} from '../gpu-dataframe/gpu-global-aggregation-compiler';
 import type {GPUDataFrameAggregationDefinition} from '../gpu-dataframe/gpu-group-by-query';
 import type {GPUJoinRightColumn} from '../gpu-dataframe/gpu-join-projection';
-import {compileGPUDataFrameJoin, type GPUAggregateJoin} from '../gpu-dataframe/gpu-join-compiler';
+import {
+  planGPUDataFrameJoin,
+  type GPUAggregateJoin,
+  type GPUDataFrameJoinContribution
+} from '../gpu-dataframe/gpu-join-compiler';
 import type {
   GPUDataFrameJoinType,
   GPUDataFrameNormalizedJoinOptions
@@ -150,7 +154,9 @@ type GPUSQLCompiledPlan = Readonly<{
     graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
     options: {id: string}
   ) => GPUCommandGraphContribution<
-    GPUDataFrameQueryContribution | GPUDataFrameGroupedAggregationContribution
+    | GPUDataFrameQueryContribution
+    | GPUDataFrameGroupedAggregationContribution
+    | GPUDataFrameJoinContribution
   >;
 }>;
 
@@ -288,7 +294,9 @@ export class GPUSQLQuery {
     graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
     options: {id: string}
   ): GPUCommandGraphContribution<
-    GPUDataFrameQueryContribution | GPUDataFrameGroupedAggregationContribution
+    | GPUDataFrameQueryContribution
+    | GPUDataFrameGroupedAggregationContribution
+    | GPUDataFrameJoinContribution
   > {
     const {plan, explanation} = this.plan;
     const contribute = plan[gpuCommandGraphContribution];
@@ -1319,28 +1327,22 @@ function buildGPUSQLPlan(
 
     const {predicates, derivedColumns} = workingQuery;
     return describe(
-      {
-        compile: graph =>
-          compileGPUDataFrameJoin(
-            frame,
-            predicates,
-            workingColumns,
-            derivedColumns,
-            right,
-            join.options,
-            joinType,
-            graph,
-            projectionColumns,
-            rightColumns,
-            maxJoinProjectionScratchBytes,
-            joinedExpressions.length
-              ? {columns: orderedColumns, derivedColumns: joinedExpressions}
-              : undefined,
-            ordering || page || predicate
-              ? {columns: selected, ordering, page, predicate}
-              : undefined
-          )
-      },
+      planGPUDataFrameJoin(
+        frame,
+        predicates,
+        workingColumns,
+        derivedColumns,
+        right,
+        join.options,
+        joinType,
+        projectionColumns,
+        rightColumns,
+        maxJoinProjectionScratchBytes,
+        joinedExpressions.length
+          ? {columns: orderedColumns, derivedColumns: joinedExpressions}
+          : undefined,
+        ordering || page || predicate ? {columns: selected, ordering, page, predicate} : undefined
+      ),
       'unique-right-join',
       selected,
       workingColumns,

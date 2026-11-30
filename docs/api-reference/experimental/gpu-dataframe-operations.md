@@ -244,6 +244,23 @@ Dense grouping keeps a row for every category. A nullable metric's validity iden
 where it received a value. Grouped SQL queries can also expose GPU-selected group rows and
 ordering. The enclosing graph owns the grouped buffers through compilation and execution.
 
+### Contribute a bounded join
+
+```ts
+import type {GPUDataFrameJoinContribution} from '@luma.gl/graph/gpu-dataframe';
+
+const join = trips.leftJoin(accounts, {leftOn: 'accountId', rightOn: 'id'});
+graph.add(join, {id: 'enriched', rightColumns: {accountScore: 'score'}});
+const results = graph.getContribution<GPUDataFrameJoinContribution>('enriched');
+const score = results.getColumn('accountScore');
+// Use the left-row selection, the right-value validity, and the GPU diagnostics in the consumer.
+addAccountConsumer(graph, score.values, score.validity, results.selectionMask, results.contractViolation);
+```
+
+The graph retains both sources until it is destroyed. Right projections stay aligned to the
+original left batches. Compacted right row identifiers line up with the published left row
+identifiers. Consume the required counts and overflow flags when output capacity is bounded.
+
 ## Ownership, fallback, and intentional limits
 
 `ownership: 'borrowed'` is the default: destroying a dataframe or its projections does not destroy
