@@ -164,14 +164,14 @@ export class VolumeLabRenderer {
     this.dimensions = [width, height, depth];
     this.device = device;
     this.uniformBuffer = device.createBuffer({
-      id: 'lucim-volume-lab-display-uniforms',
+      id: 'gpu-volume-lab-display-uniforms',
       byteLength: 12 * Float32Array.BYTES_PER_ELEMENT,
       usage: Buffer.UNIFORM | Buffer.COPY_DST
     });
     let model: Model | undefined;
     try {
       model = new Model(device, {
-        id: 'lucim-volume-lab-slices',
+        id: 'gpu-volume-lab-slices',
         source: VOLUME_LAB_DISPLAY_SHADER,
         topology: 'triangle-list',
         vertexCount: 3,
@@ -229,7 +229,7 @@ export class VolumeLabRenderer {
     );
     this.model.predraw(commandEncoder);
     const renderPass = commandEncoder.beginRenderPass({
-      id: 'lucim-volume-lab-slice-pass',
+      id: 'gpu-volume-lab-slice-pass',
       framebuffer,
       clearColor: [0.006, 0.014, 0.027, 1]
     });

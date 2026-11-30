@@ -6,7 +6,7 @@ import {describe, expect, test} from 'vitest';
 import {
   VOLUME_LAB_DIMENSIONS,
   makeVolumeLabDataset
-} from '../../examples/experimental/lucim-volume-lab/volume-lab-data';
+} from '../../examples/experimental/gpu-volume-lab/volume-lab-data';
 
 describe('GPU Volume Algorithms Volume Lab synthetic fixture', () => {
   test('creates deterministic CT-like density, physical metadata, and independent validity', () => {

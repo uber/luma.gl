@@ -18,7 +18,7 @@ import {
   GPUVolumeThreshold,
   type GPUVolumeBufferChannel,
   type GPUVolumeMetadata
-} from '@luma.gl/graph/lucim';
+} from '@luma.gl/graph/gpu-volume';
 import {describe, expect, test} from 'vitest';
 
 type GraphOwner = GraphBufferHandle['graph'];
@@ -78,7 +78,7 @@ describe('GPUVolume physical and ownership contract', () => {
 
 describe('GPU Volume Algorithms tranche contracts and graph composition', () => {
   test('exposes stable threshold, morphology, and component defaults', () => {
-    const graph = makeRecordingGraph('lucim-defaults');
+    const graph = makeRecordingGraph('gpu-volume-defaults');
     const source = makeChannel(graph, 'source', 'float32', 8);
     const threshold = new GPUVolumeThreshold({
       width: 2,
@@ -165,7 +165,7 @@ describe('GPU Volume Algorithms tranche contracts and graph composition', () => 
   });
 
   test('rejects unstable radii, connectivity, measurement capacity, and foreign target graphs', () => {
-    const graph = makeRecordingGraph('lucim-rejections');
+    const graph = makeRecordingGraph('gpu-volume-rejections');
     const binaryProps = makeBinaryMorphologyProps(graph);
     expect(() => new GPUVolumeDilation({...binaryProps, radius: 5})).toThrow(/zero through four/);
     expect(

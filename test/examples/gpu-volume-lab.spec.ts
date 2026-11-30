@@ -5,8 +5,8 @@
 import type {AnimationProps} from '@luma.gl/engine';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {describe, expect, test, vi} from 'vitest';
-import VolumeLabAnimationLoopTemplate from '../../examples/experimental/lucim-volume-lab/app';
-import {makeVolumeLabDataset} from '../../examples/experimental/lucim-volume-lab/volume-lab-data';
+import VolumeLabAnimationLoopTemplate from '../../examples/experimental/gpu-volume-lab/app';
+import {makeVolumeLabDataset} from '../../examples/experimental/gpu-volume-lab/volume-lab-data';
 
 describe('GPU Volume Algorithms Volume Lab', () => {
   test('segments a synthetic volume and renders resident tri-planar overlays', async () => {
@@ -20,7 +20,7 @@ describe('GPU Volume Algorithms Volume Lab', () => {
     const canvas = document.createElement('canvas');
     document.body.append(host, canvas);
     const framebuffer = device.createFramebuffer({
-      id: 'lucim-volume-lab-test-framebuffer',
+      id: 'gpu-volume-lab-test-framebuffer',
       width,
       height,
       colorAttachments: [device.preferredColorFormat],

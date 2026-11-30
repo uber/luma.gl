@@ -8,7 +8,7 @@ import {DocumentationBadge, DocumentationBadges} from '@site/src/components/docs
   <DocumentationBadge tone="experimental">Experimental</DocumentationBadge>
 </DocumentationBadges>
 
-`@luma.gl/graph/lucim` provides three-dimensional image-processing operations for
+`@luma.gl/graph/gpu-volume` provides three-dimensional image-processing operations for
 [`GPUGraph`](/docs/api-reference/graph/entry-points/gpu-graph) and
 caller-owned [`GPUCommandGraph`](/docs/api-reference/experimental/gpu-core/gpu-command-graph).
 GPU Volume Algorithms is inspired by [RAPIDS cuCIM](https://docs.rapids.ai/api/cucim/stable/) and its GPU-accelerated
@@ -55,7 +55,7 @@ import {
   gpuVolumeMorphology,
   gpuVolumeRegionMeasurements,
   gpuVolumeThreshold
-} from '@luma.gl/graph/lucim';
+} from '@luma.gl/graph/gpu-volume';
 
 const grid = {width, height, depth};
 const graph = new GPUGraph();
@@ -122,7 +122,7 @@ producer supplies concrete destinations, use `gpuVolumeThreshold.commands(props)
 import type {
   GPUVolumeConnectedComponentsResult,
   GPUVolumeThresholdResult
-} from '@luma.gl/graph/lucim';
+} from '@luma.gl/graph/gpu-volume';
 
 commandGraph.add(gpuVolumeThreshold, {
   id: 'seeds',
@@ -224,7 +224,7 @@ and readback remain application responsibilities.
 
 ## Try the Volume Lab
 
-The [GPU Volume Algorithms Volume Lab](/examples/experimental/lucim-volume-lab) runs the implemented tranches over a
+The [GPU Volume Algorithms Volume Lab](/examples/experimental/gpu-volume-lab) runs the implemented tranches over a
 deterministic, non-diagnostic CT-like phantom. Its synchronized axial, coronal, and sagittal views
 sample resident volume and sparse-label buffers. The lab wraps the measured voxel counts in a
 one-column GPU table, with row `i` representing label `i + 1`. **Minimum component voxels** updates

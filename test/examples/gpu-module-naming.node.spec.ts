@@ -45,7 +45,7 @@ const GRAPH_MODULES = [
   'gpu-raster',
   'gpu-trace',
   'gpu-geospatial',
-  'lucim',
+  'gpu-volume',
   'gpu-simulation',
   'gpu-effects'
 ] as const;

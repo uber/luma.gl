@@ -1212,8 +1212,8 @@
       },
       {
         "type": "doc",
-        "label": "/lucim",
-        "id": "api-reference/experimental/lucim"
+        "label": "/gpu-volume",
+        "id": "api-reference/experimental/gpu-volume"
       }
     ],
     "link": {

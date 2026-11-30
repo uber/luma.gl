@@ -87,7 +87,7 @@ the graph package does not imply every algorithm accepts the reusable expression
 | `gpu-dggs`, `gpu-h3`, `gpu-a5`, `gpu-geospatial`, `gpu-project` | Spatial indexing and coordinate processing |
 | `gpu-physics`, `gpu-geometry`, `gpu-pointcloud`, `gpu-timeseries` | Physics and domain computations |
 | `gpu-tables`, `gpu-dataframe`, `gpu-sql`, `gpu-crossfilter` | Tables, queries, and selection |
-| `gpu-raster`, `lucim` | Raster and volume processing |
+| `gpu-raster`, `gpu-volume` | Raster and volume processing |
 | `gpu-simulation`, `gpu-effects` | Graph-based ocean/fire simulations and FFT bloom |
 | `gpu-trace` | Trace analytics |
 

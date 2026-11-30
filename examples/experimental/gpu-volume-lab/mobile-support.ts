@@ -5,7 +5,7 @@
 import type {ExampleSupportDefinition} from '../../example-support';
 
 const exampleSupport = {
-  id: 'experimental/lucim-volume-lab',
+  id: 'experimental/gpu-volume-lab',
   mobileMode: 'reduced',
   mobileProfile: 'simulation',
   requirements: {backends: ['webgpu']}

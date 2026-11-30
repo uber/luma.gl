@@ -32,7 +32,7 @@ Import graph authoring, scheduling, and inspection from `/gpu-graph`. Standalone
 - `gpu-simulation`
 - `gpu-effects`
 - `gpu-models`
-- `lucim`
+- `gpu-volume`
 
 GPU data primitives live in `@luma.gl/graph/gpu-data`. Evaluators and immediate expression operations live alongside GPUSimpleGraph in `@luma.gl/graph/gpu-simple-graph`. Graph algorithms use the separate `gpu-graph-algorithms` subpath.
 

@@ -47,7 +47,7 @@ import support8 from './gltf/asset-studio/mobile-support';
 import support9 from './anari/scenes/mobile-support';
 import support10 from './showcase/lightstorm-megacity/mobile-support';
 import support11 from './showcase/llm-network/mobile-support';
-import support12 from './experimental/lucim-volume-lab/mobile-support';
+import support12 from './experimental/gpu-volume-lab/mobile-support';
 import support13 from './experimental/volumetric-fire-forge/mobile-support';
 import support14 from './showcase/tempest-ocean/mobile-support';
 import support15 from './experimental/spectral-caustics/mobile-support';
@@ -153,7 +153,7 @@ export const EXAMPLE_SUPPORT_REGISTRY: Readonly<Record<string, ExampleSupportDef
   'anari/scenes': support9,
   'showcase/lightstorm-megacity': support10,
   'showcase/llm-network': support11,
-  'experimental/lucim-volume-lab': support12,
+  'experimental/gpu-volume-lab': support12,
   'experimental/volumetric-fire-forge': support13,
   'showcase/tempest-ocean': support14,
   'experimental/spectral-caustics': support15,

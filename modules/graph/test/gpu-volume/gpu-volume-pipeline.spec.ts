@@ -17,12 +17,12 @@ import {
   type GPUVolumeMorphologyResult,
   type GPUVolumeRegionMeasurementsResult,
   type GPUVolumeThresholdResult
-} from '@luma.gl/graph/lucim';
+} from '@luma.gl/graph/gpu-volume';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {expect, it, vi} from 'vitest';
 import {resolveBufferBindingSource} from '@luma.gl/core/dynamic';
-import {compileVolumeLabRegionSelection} from '../../../../examples/experimental/lucim-volume-lab/volume-lab-engine';
-import {VolumeLabRenderer} from '../../../../examples/experimental/lucim-volume-lab/volume-lab-renderer';
+import {compileVolumeLabRegionSelection} from '../../../../examples/experimental/gpu-volume-lab/volume-lab-engine';
+import {VolumeLabRenderer} from '../../../../examples/experimental/gpu-volume-lab/volume-lab-renderer';
 
 it('composes named volume operations without losing nodata or submitting between stages', async ({
   skip
@@ -225,7 +225,7 @@ it('GPU Volume Algorithms composes segmentation, measurements, and the region-si
   const height = 3;
   const depth = 2;
   const voxelCount = width * height * depth;
-  const graph = new GPUCommandGraph(device, {id: 'lucim-volume-pipeline'});
+  const graph = new GPUCommandGraph(device, {id: 'gpu-volume-pipeline'});
   const source = makeBuffer(
     device,
     Float32Array.from([1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1])
@@ -372,7 +372,7 @@ it('GPU Volume Algorithms composes segmentation, measurements, and the region-si
   });
   try {
     const render = async (minimumRegionVoxels: number, updateAnalysis: boolean) => {
-      const encoder = device.createCommandEncoder({id: 'lucim-volume-pipeline'});
+      const encoder = device.createCommandEncoder({id: 'gpu-volume-pipeline'});
       try {
         if (updateAnalysis) compiled.encode(encoder, {parameters: undefined});
         regionSelection.encode(encoder, {minimumRegionVoxels});

@@ -17,7 +17,7 @@ import {
   gpuVolumeThreshold,
   type GPUVolumeMorphologyResult,
   type GPUVolumeThresholdResult
-} from '@luma.gl/graph/lucim';
+} from '@luma.gl/graph/gpu-volume';
 import {resolveBufferBindingSource} from '@luma.gl/core/dynamic';
 import {GPUData} from '@luma.gl/graph/gpu-data';
 import {
@@ -85,71 +85,71 @@ export class VolumeLabEngine {
     const outputUsage = Buffer.STORAGE | Buffer.COPY_SRC | Buffer.COPY_DST;
 
     this.sourceValues = device.createBuffer({
-      id: 'lucim-volume-lab-source-values',
+      id: 'gpu-volume-lab-source-values',
       data: dataset.values,
       usage: sourceUsage
     });
     this.sourceValidity = device.createBuffer({
-      id: 'lucim-volume-lab-source-validity',
+      id: 'gpu-volume-lab-source-validity',
       data: dataset.validity,
       usage: sourceUsage
     });
     this.thresholdValues = device.createBuffer({
-      id: 'lucim-volume-lab-threshold-value',
+      id: 'gpu-volume-lab-threshold-value',
       data: new Float32Array([this.threshold]),
       usage: outputUsage
     });
     this.thresholdMask = makeOutputBuffer(
       device,
-      'lucim-volume-lab-threshold-mask',
+      'gpu-volume-lab-threshold-mask',
       scalarByteLength,
       outputUsage
     );
     this.componentLabels = makeOutputBuffer(
       device,
-      'lucim-volume-lab-component-labels',
+      'gpu-volume-lab-component-labels',
       scalarByteLength,
       outputUsage
     );
     this.componentValidity = makeOutputBuffer(
       device,
-      'lucim-volume-lab-component-validity',
+      'gpu-volume-lab-component-validity',
       scalarByteLength,
       outputUsage
     );
     this.convergence = makeOutputBuffer(
       device,
-      'lucim-volume-lab-convergence',
+      'gpu-volume-lab-convergence',
       Uint32Array.BYTES_PER_ELEMENT,
       outputUsage
     );
     this.iterationCount = makeOutputBuffer(
       device,
-      'lucim-volume-lab-iteration-count',
+      'gpu-volume-lab-iteration-count',
       Uint32Array.BYTES_PER_ELEMENT,
       outputUsage
     );
     this.regionVoxelCounts = makeOutputBuffer(
       device,
-      'lucim-volume-lab-region-voxel-counts',
+      'gpu-volume-lab-region-voxel-counts',
       scalarByteLength,
       outputUsage
     );
     this.regionMinimumCoordinates = makeOutputBuffer(
       device,
-      'lucim-volume-lab-region-minimum-coordinates',
+      'gpu-volume-lab-region-minimum-coordinates',
       coordinateByteLength,
       outputUsage
     );
     this.regionMaximumCoordinates = makeOutputBuffer(
       device,
-      'lucim-volume-lab-region-maximum-coordinates',
+      'gpu-volume-lab-region-maximum-coordinates',
       coordinateByteLength,
       outputUsage
     );
     this.regionOverflow = makeOutputBuffer(
       device,
-      'lucim-volume-lab-region-overflow',
+      'gpu-volume-lab-region-overflow',
       Uint32Array.BYTES_PER_ELEMENT,
       outputUsage
     );
@@ -168,7 +168,7 @@ export class VolumeLabEngine {
       this.regionOverflow
     ];
 
-    const graph = new GPUCommandGraph(device, {id: 'lucim-volume-lab-analysis'});
+    const graph = new GPUCommandGraph(device, {id: 'gpu-volume-lab-analysis'});
     const sourceValues = importView(
       graph,
       'source-values',
@@ -226,7 +226,7 @@ export class VolumeLabEngine {
     });
     const dimensions = dataset.metadata;
     graph.add(gpuVolumeThreshold, {
-      id: 'lucim-volume-lab-threshold',
+      id: 'gpu-volume-lab-threshold',
       ...dimensions,
       input: this.volume.getChannel('density'),
       output: thresholdMask,
@@ -234,9 +234,9 @@ export class VolumeLabEngine {
       threshold: thresholdValues,
       operation: 'above'
     });
-    const seeds = graph.getContribution<GPUVolumeThresholdResult>('lucim-volume-lab-threshold');
+    const seeds = graph.getContribution<GPUVolumeThresholdResult>('gpu-volume-lab-threshold');
     graph.add(gpuVolumeMorphology, {
-      id: 'lucim-volume-lab-closing',
+      id: 'gpu-volume-lab-closing',
       operation: 'close',
       mode: 'binary',
       ...dimensions,
@@ -252,11 +252,10 @@ export class VolumeLabEngine {
         validity: seeds.outputValidity
       }
     });
-    const closed = graph.getContribution<GPUVolumeMorphologyResult<'uint32'>>(
-      'lucim-volume-lab-closing'
-    );
+    const closed =
+      graph.getContribution<GPUVolumeMorphologyResult<'uint32'>>('gpu-volume-lab-closing');
     graph.add(gpuVolumeConnectedComponents, {
-      id: 'lucim-volume-lab-components',
+      id: 'gpu-volume-lab-components',
       ...dimensions,
       input: {
         id: 'closed-mask',
@@ -272,7 +271,7 @@ export class VolumeLabEngine {
       maximumIterations: this.maximumComponentIterations
     });
     graph.add(gpuVolumeRegionMeasurements, {
-      id: 'lucim-volume-lab-measurements',
+      id: 'gpu-volume-lab-measurements',
       ...dimensions,
       labels: componentLabels,
       labelValidity: componentValidity,
@@ -392,7 +391,7 @@ export function compileVolumeLabRegionSelection(device: Device, buffer: Buffer, 
   });
   using frame = new GPUDataFrame({table, ownership: 'owned'});
   const graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device, {
-    id: 'lucim-volume-lab-region-selection'
+    id: 'gpu-volume-lab-region-selection'
   });
   try {
     return frame

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUVolumeMetadata} from '@luma.gl/graph/lucim';
+import type {GPUVolumeMetadata} from '@luma.gl/graph/gpu-volume';
 
 /** Reproducible CT-like density samples and source-aligned observation validity. */
 export type VolumeLabDataset = {

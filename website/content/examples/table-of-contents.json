@@ -90,7 +90,7 @@
       "experimental/vector-observatory",
       "showcase/lightstorm-megacity",
       "showcase/llm-network",
-      "experimental/lucim-volume-lab",
+      "experimental/gpu-volume-lab",
       "experimental/volumetric-fire-forge",
       {
         "type": "doc",

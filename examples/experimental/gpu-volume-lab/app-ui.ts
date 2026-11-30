@@ -43,7 +43,7 @@ export class VolumeLabUserInterface {
     this.settings = props.initialSettings;
     this.panels = new ExamplePanelManager({
       panel: makeHtmlCustomPanel({
-        id: 'lucim-volume-lab-controls',
+        id: 'gpu-volume-lab-controls',
         title: 'GPU Volume Algorithms Volume Lab',
         html: this.getControlsHtml(),
         onRender: root => this.attachControls(root)
@@ -161,17 +161,17 @@ export class VolumeLabUserInterface {
     const [sliceX, sliceY, sliceZ] = this.settings.slices;
     return `
       <style>
-        [data-lucim-volume-lab] { color: #d9eff5; font: 12px/1.4 system-ui, sans-serif; }
-        [data-lucim-volume-lab] .volume-intro { color: #9fc4ce; margin: 0 0 12px; }
-        [data-lucim-volume-lab] .volume-views { color: #71d8e8; font-size: 11px; letter-spacing: .04em; margin-bottom: 12px; text-transform: uppercase; }
-        [data-lucim-volume-lab] label { display: grid; gap: 4px; margin: 9px 0; }
-        [data-lucim-volume-lab] label span { display: flex; justify-content: space-between; }
-        [data-lucim-volume-lab] input, [data-lucim-volume-lab] select, [data-lucim-volume-lab] button { width: 100%; }
-        [data-lucim-volume-lab] select, [data-lucim-volume-lab] button { background: #102633; border: 1px solid #2c5662; border-radius: 4px; color: #d9eff5; padding: 6px; }
-        [data-lucim-volume-lab] .volume-card { background: rgba(7, 24, 34, .78); border: 1px solid #214652; border-radius: 6px; margin-top: 10px; padding: 8px; }
-        [data-lucim-volume-lab] .volume-card strong { color: #7fe7f2; }
+        [data-gpu-volume-lab] { color: #d9eff5; font: 12px/1.4 system-ui, sans-serif; }
+        [data-gpu-volume-lab] .volume-intro { color: #9fc4ce; margin: 0 0 12px; }
+        [data-gpu-volume-lab] .volume-views { color: #71d8e8; font-size: 11px; letter-spacing: .04em; margin-bottom: 12px; text-transform: uppercase; }
+        [data-gpu-volume-lab] label { display: grid; gap: 4px; margin: 9px 0; }
+        [data-gpu-volume-lab] label span { display: flex; justify-content: space-between; }
+        [data-gpu-volume-lab] input, [data-gpu-volume-lab] select, [data-gpu-volume-lab] button { width: 100%; }
+        [data-gpu-volume-lab] select, [data-gpu-volume-lab] button { background: #102633; border: 1px solid #2c5662; border-radius: 4px; color: #d9eff5; padding: 6px; }
+        [data-gpu-volume-lab] .volume-card { background: rgba(7, 24, 34, .78); border: 1px solid #214652; border-radius: 6px; margin-top: 10px; padding: 8px; }
+        [data-gpu-volume-lab] .volume-card strong { color: #7fe7f2; }
       </style>
-      <div data-lucim-volume-lab>
+      <div data-gpu-volume-lab>
         <p class="volume-intro">Synthetic, non-diagnostic CT-like density. Persistent values, masks, labels, and region rows remain GPU-resident.</p>
         <div class="volume-views">Axial · Coronal · Sagittal</div>
         <label><span>Display</span><select data-volume-mode>

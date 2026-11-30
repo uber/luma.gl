@@ -1,5 +1,5 @@
 {
-  "name": "luma.gl-examples-experimental-lucim-volume-lab",
+  "name": "luma.gl-examples-experimental-gpu-volume-lab",
   "version": "10.0.0",
   "private": true,
   "type": "module",
