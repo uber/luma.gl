@@ -2,14 +2,15 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type Device} from '@luma.gl/core';
+import {assert, Buffer, type Device} from '@luma.gl/core';
 import {
   GPUCommandGraph,
+  GraphVectorView,
   type CompiledGPUCommandGraph,
   type GPUCommandGraphStats,
   type GraphDataView
 } from '@luma.gl/graph/gpu-core';
-import {GPUCrossfilter} from '@luma.gl/graph/gpu-crossfilter';
+import {gpuCrossfilter, type GPUCrossfilterResult} from '@luma.gl/graph/gpu-crossfilter';
 import {GPUData} from '@luma.gl/graph/gpu-data';
 import type {GPUDataFrame} from '@luma.gl/graph/gpu-dataframe';
 import {
@@ -77,7 +78,7 @@ export class CrossfilterEngine {
   readonly device: Device;
   readonly rowCount: number;
   readonly graph: GPUCommandGraph;
-  readonly filter: GPUCrossfilter;
+  readonly filter: GPUCrossfilterResult['controller'];
   readonly dataFrame: GPUDataFrame<CrossfilterDataFrameSchema>;
   readonly residentByteLength: number;
   readonly nodeCount: number;
@@ -102,7 +103,6 @@ export class CrossfilterEngine {
       });
     this.rowCount = dataset.rowCount;
     this.graph = new GPUCommandGraph(device, {id: 'million-row-crossfilter-graph'});
-    let initializedFilter: GPUCrossfilter | undefined;
     let initializedGraph: CompiledGPUCommandGraph | undefined;
     let initializedRenderer: CrossfilterRenderer | undefined;
     let initializedDataFrame: GPUDataFrame<CrossfilterDataFrameSchema> | undefined;
@@ -133,11 +133,6 @@ export class CrossfilterEngine {
         ),
         selectedCount = this.createOutputColumn('selected-count', 1, true),
         selectionMask = this.createOutputColumn('global-selection-mask', this.rowCount, false),
-        categoryAggregationMask = this.createOutputColumn(
-          'category-aggregation-mask',
-          this.rowCount,
-          false
-        ),
         visibleIndices = this.createOutputColumn('visible-indices', this.rowCount, false);
       this.summaryOutputs = {histograms: histogramOutputs, categories, selectedCount};
       const packedSummaryByteLength = getSummaryOutputColumns(this.summaryOutputs).reduce(
@@ -150,7 +145,7 @@ export class CrossfilterEngine {
         usage: Buffer.MAP_READ | Buffer.COPY_DST
       });
       this.ownedOutputBuffers.push(this.packedSummaryBuffer);
-      initializedFilter = new GPUCrossfilter(this.graph, {
+      this.graph.add(gpuCrossfilter, {
         id: 'million-row-crossfilter',
         dimensions: [
           {id: 'map', kind: 'bounds', x: longitude.view, y: latitude.view},
@@ -216,8 +211,7 @@ export class CrossfilterEngine {
             id: 'category-dataframe-counts',
             kind: 'mask',
             dimension: 'category',
-            includeOwnSelection: false,
-            output: categoryAggregationMask.view
+            includeOwnSelection: false
           },
           {
             id: 'visible-transactions',
@@ -228,11 +222,14 @@ export class CrossfilterEngine {
         ],
         outputMask: selectionMask.view
       });
-      initializedFilter.addToGraph(this.graph);
+      const result = this.graph.getContribution<GPUCrossfilterResult>('million-row-crossfilter');
+      const categoryAggregationMask = result.getViewMask('category-dataframe-counts');
+      // The showcase declares packed source columns and a view that always publishes a mask.
+      assert(categoryAggregationMask && !(categoryAggregationMask instanceof GraphVectorView));
       addCrossfilterDataFrameCategoryCount(
         this.graph,
         initializedDataFrame,
-        categoryAggregationMask.view,
+        categoryAggregationMask,
         categories.view
       );
       const compilationStart = nowMilliseconds();
@@ -253,13 +250,13 @@ export class CrossfilterEngine {
         selectionMask: selectionMask.buffer
       });
       this.dataFrame = initializedDataFrame;
-      this.filter = initializedFilter;
+      this.filter = result.controller;
       this.compiledGraph = initializedGraph;
       this.renderer = initializedRenderer;
     } catch (error) {
       initializedRenderer?.destroy();
       initializedGraph?.destroy();
-      initializedFilter?.destroy();
+      this.graph.destroy();
       initializedDataFrame?.destroy();
       this.releaseOwnedBuffers();
       throw error;
@@ -319,7 +316,6 @@ export class CrossfilterEngine {
     this.destroyed = true;
     this.renderer.destroy();
     this.compiledGraph.destroy();
-    this.filter.destroy();
     this.dataFrame.destroy();
     this.releaseOwnedBuffers();
   }

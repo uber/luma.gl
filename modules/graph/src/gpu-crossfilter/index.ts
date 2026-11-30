@@ -15,12 +15,13 @@ export type {
   GPUCrossfilterSelectionResult
 } from './gpu-selection';
 
-export {GPUCrossfilter} from './gpu-crossfilter';
+export {GPUCrossfilter, gpuCrossfilter} from './gpu-crossfilter';
 export type {
   GPUCrossfilterGroupView,
   GPUCrossfilterHistogramView,
   GPUCrossfilterMaskView,
   GPUCrossfilterProps,
+  GPUCrossfilterResult,
   GPUCrossfilterView,
   GPUCrossfilterViewOptions,
   GPUCrossfilterVisibilityView

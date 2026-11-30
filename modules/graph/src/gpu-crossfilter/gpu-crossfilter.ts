@@ -4,7 +4,14 @@
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuXfilter.
 
 import {graphDispose} from '../utils/graph-dispose';
-import {GPUCommandGraph, GraphVectorView, type GraphDataView} from '@luma.gl/graph/gpu-core';
+import {
+  GPUCommandGraph,
+  GraphVectorView,
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor,
+  type GraphDataView
+} from '@luma.gl/graph/gpu-core';
 import {GPUGroupAggregation, type GPUGroupAggregationOperation} from '@luma.gl/graph/gpu-core';
 import {
   GPUHistogram,
@@ -102,8 +109,8 @@ export type GPUCrossfilterVisibilityView = GPUCrossfilterViewOptions & {
 export type GPUCrossfilterMaskView = GPUCrossfilterViewOptions & {
   /** This view publishes a canonical source-aligned selection mask. */
   kind: 'mask';
-  /** Caller-owned zero-or-one selection destination. */
-  output: GPUCrossfilterMask;
+  /** Optional destination. Otherwise the view publishes the existing effective mask. */
+  output?: GPUCrossfilterMask;
 };
 
 /** Dashboard view kept synchronized entirely through GPU command-graph work. */
@@ -412,7 +419,7 @@ export class GPUCrossfilter<Parameters = void> {
   /** Publishes one effective source-aligned view mask without transferring GPU ownership. */
   private addMaskView(view: GPUCrossfilterMaskView, mask: GPUCrossfilterMask | undefined): void {
     const selectionMask = mask ?? this.createAllRowsMask(view.id);
-    if (selectionMask !== view.output) {
+    if (view.output && selectionMask !== view.output) {
       this.graph.add(
         new GPUMask({
           id: `${this.id}/view/${view.id.length}:${view.id}`,
@@ -421,7 +428,7 @@ export class GPUCrossfilter<Parameters = void> {
         })
       );
     }
-    this.viewMasks.set(view.id, view.output);
+    this.viewMasks.set(view.id, view.output ?? selectionMask);
   }
 
   /** Creates an all-rows predicate using only source-aligned GPU mask operations. */
@@ -457,6 +464,50 @@ export class GPUCrossfilter<Parameters = void> {
     }
   }
 }
+
+/** Borrowed interaction controls and effective GPU masks from one linked dashboard. */
+export type GPUCrossfilterResult = {
+  readonly controller: {
+    setRange(
+      dimensionId: string,
+      range: readonly [number, number]
+    ): GPUCrossfilterResult['controller'];
+    setBounds(
+      dimensionId: string,
+      bounds: readonly [number, number, number, number]
+    ): GPUCrossfilterResult['controller'];
+    clear(dimensionId: string): GPUCrossfilterResult['controller'];
+    clearAll(): GPUCrossfilterResult['controller'];
+    getDimensionMask(dimensionId: string): GPUCrossfilterMask;
+  };
+  readonly mask: GPUCrossfilterMask;
+  /** Returns a view's effective mask. Undefined means the view includes every row. */
+  getViewMask(viewId: string): GPUCrossfilterMask | undefined;
+};
+
+/** Add linked views and transfer ownership of the controller's selection buffers to the graph. */
+export const gpuCrossfilter = {
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    props: GPUCrossfilterProps & {id: string}
+  ): GPUCommandGraphContribution<GPUCrossfilterResult> {
+    const controller = new GPUCrossfilter(graph, props);
+    try {
+      controller.addToGraph();
+      return {
+        result: {
+          controller,
+          mask: controller.mask,
+          getViewMask: viewId => controller.getViewMask(viewId)
+        },
+        destroy: () => controller.destroy()
+      };
+    } catch (error) {
+      controller.destroy();
+      throw error;
+    }
+  }
+} as const satisfies GPUCommandGraphContributor<void, GPUCrossfilterProps & {id: string}>;
 
 /** Narrows optional count operations away from floating-point grouped-statistic views. */
 function isGroupStatisticView(
@@ -551,7 +602,9 @@ function validateViews(
         }
         break;
       case 'mask':
-        assertMatchingInputs(firstMask, view.output, `${controllerId} view "${view.id}" output`);
+        if (view.output) {
+          assertMatchingInputs(firstMask, view.output, `${controllerId} view "${view.id}" output`);
+        }
         break;
       case 'visibility':
         if (view.outputMask) {

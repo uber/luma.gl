@@ -51,7 +51,7 @@ buffer to update its visible counts and distributions.
 
 ```ts
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
-import {GPUCrossfilter} from '@luma.gl/graph/gpu-crossfilter';
+import {gpuCrossfilter, type GPUCrossfilterResult} from '@luma.gl/graph/gpu-crossfilter';
 
 const graph = new GPUCommandGraph(device);
 const longitude = graph.importGPUVector('longitude', longitudeVector);
@@ -59,7 +59,7 @@ const latitude = graph.importGPUVector('latitude', latitudeVector);
 const value = graph.importGPUVector('value', valueVector);
 const category = graph.importGPUVector('category', categoryVector);
 
-const filter = new GPUCrossfilter(graph, {
+graph.add(gpuCrossfilter, {
   id: 'linked-dashboard',
   dimensions: [
     {id: 'map', kind: 'bounds', x: longitude, y: latitude},
@@ -86,12 +86,13 @@ const filter = new GPUCrossfilter(graph, {
   outputMask: combinedSelectionMask
 });
 
-filter.addToGraph(graph);
+const {controller, getViewMask} = graph.getContribution<GPUCrossfilterResult>('linked-dashboard');
+// Pass getViewMask('distribution') to downstream GPU work before compiling.
 const compiled = graph.compile();
 
-filter.setBounds('map', [minimumLongitude, minimumLatitude, maximumLongitude, maximumLatitude]);
-filter.setRange('value', [20, 40]);
-filter.setRange('category', [categoryId, categoryId]);
+controller.setBounds('map', [minimumLongitude, minimumLatitude, maximumLongitude, maximumLatitude]);
+controller.setRange('value', [20, 40]);
+controller.setRange('category', [categoryId, categoryId]);
 
 const encoder = device.createCommandEncoder({id: 'linked-dashboard-update'});
 compiled.encode(encoder, {parameters: undefined});
@@ -106,11 +107,14 @@ Histogram and group views exclude their own associated selection by default, ret
 distribution while that view is brushed. Set `includeOwnSelection: true` when a view should include
 its own predicate. Visibility views publish stable compacted row identifiers and a visible count;
 mask views publish source-aligned selection flags for custom rendering or compute work.
+Omit a mask view's `output` to borrow its effective mask directly, with no additional copy.
+A histogram or group that includes all rows can return `undefined` from `getViewMask()`.
 
 Selections accept packed `float32`, `sint32`, and `uint32` scalar inputs. Chunked `GPUVector` inputs
 retain their original ordered chunk boundaries; chunking is not distributed or multi-GPU execution.
-Call `filter.clear(dimensionId)`, `filter.clearAll()`, or `filter.destroy()` as the application
-updates or releases its selections.
+Use `controller.clear(dimensionId)` or `controller.clearAll()` to reset selections between
+encodings. The compiled graph owns the controller's GPU controls. Destroy the builder if
+you abandon it before compiling, or destroy the compiled graph to release the controls.
 
 ## Feed an interactive selection into vector search
 
