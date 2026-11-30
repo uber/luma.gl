@@ -65,6 +65,7 @@ export class UniformStore<
   shaderBlockWriters = new Map<keyof TPropGroups, ShaderBlockWriter>();
   /** Actual buffer for the blocks */
   uniformBuffers = new Map<keyof TPropGroups, Buffer>();
+  private readonly uploadEncoders = new WeakMap<Buffer, WeakRef<CommandEncoder>>();
 
   /**
    * Creates a new {@link UniformStore} for the supplied device and block definitions.
@@ -217,8 +218,15 @@ export class UniformStore<
     let uniformBuffer = this.uniformBuffers.get(uniformBufferName);
 
     let reason: false | string = false;
-    if (uniformBuffer && uniformBlock?.needsRedraw) {
-      reason ||= uniformBlock.needsRedraw;
+    // An upload recorded on a different encoder may have been discarded or may submit later.
+    const needsEncoderUpload = Boolean(
+      uniformBuffer &&
+        commandEncoder &&
+        this.device.type === 'webgpu' &&
+        this.uploadEncoders.get(uniformBuffer)?.deref() !== commandEncoder
+    );
+    if (uniformBuffer && uniformBlock && (uniformBlock.needsRedraw || needsEncoderUpload)) {
+      reason = uniformBlock.needsRedraw || 'encoder uniform upload';
       // This clears the needs redraw flag
       const uniformBufferData = this.getUniformBufferData(uniformBufferName);
 
@@ -230,8 +238,11 @@ export class UniformStore<
             uniformBuffer,
             uniformBufferData
           );
+          if (needsEncoderUpload)
+            this.uploadEncoders.set(uniformBuffer, new WeakRef(commandEncoder));
         } else {
           uniformBuffer.write(uniformBufferData);
+          this.uploadEncoders.delete(uniformBuffer);
         }
       }
 
