@@ -10,20 +10,22 @@ import {AnimationLoopTemplate, Computation, Model} from '@luma.gl/engine';
 import {
   type CompiledGPUCommandGraph,
   GPUCommandGraph,
-  GPUCommandGraphAutotuner,
-  GPUCommandGraphExecutionBudgetController,
   type GPUCommandGraphEncoding,
   type GPUCommandGraphExecutionBudget,
   type GPUCommandGraphExecutionPlan,
   type GPUCommandGraphExecution,
-  GPUCommandGraphInspector,
-  type GPUCommandGraphInspectorObservation,
   type GraphBufferHandle,
   type GraphBufferUse,
   type GraphDataView,
-  GraphVectorView,
-  getGPUCommandGraphAdapterIdentity
+  GraphVectorView
 } from '@luma.gl/graph/gpu-graph';
+import {
+  GPUCommandGraphAutotuner,
+  GPUCommandGraphExecutionBudgetController,
+  GPUCommandGraphInspector,
+  type GPUCommandGraphInspectorObservation,
+  getGPUCommandGraphAdapterIdentity
+} from '@luma.gl/graph/gpu-graph/diagnostics';
 import {
   DispatchCommandBuffer,
   DrawCommandBuffer,

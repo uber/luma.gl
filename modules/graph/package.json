@@ -241,6 +241,11 @@
       "types": "./dist/gpu-scene/index.d.ts",
       "import": "./dist/gpu-scene/index.js",
       "require": "./dist/gpu-scene/index.cjs"
+    },
+    "./gpu-graph/diagnostics": {
+      "types": "./dist/gpu-graph/diagnostics.d.ts",
+      "import": "./dist/gpu-graph/diagnostics.js",
+      "require": "./dist/gpu-graph/diagnostics.cjs"
     }
   },
   "peerDependencies": {

@@ -13,9 +13,9 @@ import {mercator} from '@math.gl/geospatial/projection-projections-merc';
 import {
   prepareCRSProjection,
   prepareCRSProjectionAsync,
-  planCRSProjection,
-  ProjectionPlanningError
+  planCRSProjection
 } from '@luma.gl/graph/gpu-project-crs';
+import {ProjectionPlanningError} from '@luma.gl/graph/gpu-project';
 import {evaluateProjectionProgram, invertProjectionProgram} from '@luma.gl/graph/gpu-project';
 import {geographicCRS, makeWebMercatorCRS} from './projection-crs-fixtures';
 

@@ -1,6 +1,6 @@
 import {PreviewFrameRate} from './preview-frame-rate';
 import {RayBatchBudget} from './ray-batch-budget';
-import {GPUCommandGraphSubmissionPacer} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraphSubmissionPacer} from '@luma.gl/graph/gpu-graph/diagnostics';
 import {submitPacedRayFrame} from './ray-submission-pacing';
 import {
   ANARIDevice,

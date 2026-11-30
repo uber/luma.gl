@@ -5,10 +5,12 @@
 import type {CommandEncoder, QuerySet} from '@luma.gl/core';
 import {
   GPUCommandGraphInspector,
+  type GPUCommandGraphInspectorGraph
+} from '@luma.gl/graph/gpu-graph/diagnostics';
+import {
   type CompiledGPUCommandGraph,
   type GPUCommandGraphEncodeOptions,
-  type GPUCommandGraphEncoding,
-  type GPUCommandGraphInspectorGraph
+  type GPUCommandGraphEncoding
 } from '@luma.gl/graph/gpu-graph';
 import {GPUCommandGraphDebugPanel} from './gpu-command-graph-debug-panel';
 import {GPUTracePanel} from './gpu-trace-panel';

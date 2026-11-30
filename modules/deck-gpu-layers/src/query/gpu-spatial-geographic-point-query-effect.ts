@@ -7,11 +7,13 @@ import {Buffer, type Device} from '@luma.gl/core';
 import {
   type CompiledGPUCommandGraph,
   GPUCommandGraph,
+  type GPUCommandGraphTimingReport
+} from '@luma.gl/graph/gpu-graph';
+import {
   GPUCommandGraphInspector,
   type GPUCommandGraphInspectorObservation,
-  type GPUCommandGraphTimingReport,
   type GPUCommandGraphInspectorSnapshot
-} from '@luma.gl/graph/gpu-graph';
+} from '@luma.gl/graph/gpu-graph/diagnostics';
 import {DrawCommandBuffer} from '@luma.gl/graph/execution';
 import {
   GPUGridIndex,

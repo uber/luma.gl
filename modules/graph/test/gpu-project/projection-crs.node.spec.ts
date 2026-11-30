@@ -7,11 +7,8 @@ import {build} from 'esbuild';
 import {parsePROJString, type CRSDefinition} from '@math.gl/geospatial/crs';
 import {projectionEngine} from '@math.gl/geospatial/projection';
 import {describe, expect, it, vi} from 'vitest';
-import {
-  planCRSProjection,
-  planProjectionPipeline,
-  type ProjectionPlanningResult
-} from '@luma.gl/graph/gpu-project-crs';
+import {planCRSProjection, planProjectionPipeline} from '@luma.gl/graph/gpu-project-crs';
+import {type ProjectionPlanningResult} from '@luma.gl/graph/gpu-project';
 import {evaluateProjectionProgram, invertProjectionProgram} from '@luma.gl/graph/gpu-project';
 
 function requireReady(result: ProjectionPlanningResult) {

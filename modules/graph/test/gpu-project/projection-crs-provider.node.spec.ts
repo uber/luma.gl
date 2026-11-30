@@ -4,11 +4,8 @@
 
 import {describe, expect, it, vi} from 'vitest';
 import {projectionEngine, ProjectionTransform} from '@math.gl/geospatial/projection';
-import {
-  planCRSProjection,
-  planProjectionPipeline,
-  ProjectionPlanningError
-} from '@luma.gl/graph/gpu-project-crs';
+import {planCRSProjection, planProjectionPipeline} from '@luma.gl/graph/gpu-project-crs';
+import {ProjectionPlanningError} from '@luma.gl/graph/gpu-project';
 import {evaluateProjectionProgram, invertProjectionProgram} from '@luma.gl/graph/gpu-project';
 import {geographicCRS, makeConicCRS, getConicOracleDefinition} from './projection-crs-fixtures';
 

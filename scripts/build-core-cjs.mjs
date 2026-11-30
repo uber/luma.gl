@@ -258,6 +258,12 @@ process.stdout.write('Verified SimpleGraph evaluator identity and backend entrie
 
 // Verify the migration paths and prevent the old exports from returning.
 const graphExportMoves = [
+  ['gpu-graph', 'gpu-graph/diagnostics', [
+    'inspectGPUGraphCompilation', 'GPUCommandGraphInspector', 'GPUBufferCapture',
+    'GPUCommandGraphAutotuner', 'GPUCommandGraphExecutionBudgetController',
+    'GPUCommandGraphSubmissionPacer'
+  ]],
+  ['gpu-project-crs', 'gpu-project', ['ProjectionPlanningError']],
   ['gpu-dggs', 'gpu-h3', ['GPUH3CellBoundaryOffsets', 'GPUH3CompactCellBoundary']],
   ['arrow', 'arrow/adapters', ['getArrowVectorBufferSource', 'getRequiredArrowGPUVectorDataType']],
   ['arrow', 'gpu-project-geoarrow', ['projectCPUVector']],

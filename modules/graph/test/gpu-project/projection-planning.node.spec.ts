@@ -17,7 +17,6 @@ import {
   invertProjectionProgram,
   type ProjectionPlanningResult
 } from '@luma.gl/graph/gpu-project';
-import {ProjectionPlanningError as CRSPlanningError} from '@luma.gl/graph/gpu-project-crs';
 
 const bounds = [-1, -1, 1, 1] as const;
 const options = {bounds, tolerance: 1e-6};
@@ -192,7 +191,7 @@ describe('provider-independent projection planning', () => {
     expect(result.reasons[0].message).toContain('exactly two coordinates');
   });
 
-  it('retains provider errors and shares the CRS throwing interface', () => {
+  it('retains provider errors in results and thrown errors', () => {
     const projection = () => {
       throw new Error('application projection domain');
     };
@@ -200,7 +199,6 @@ describe('provider-independent projection planning', () => {
     expect(result.reasons).toEqual([
       {code: 'approximation-failed', message: 'application projection domain'}
     ]);
-    expect(ProjectionPlanningError).toBe(CRSPlanningError);
     try {
       planProjection({...options, projection, onUnsupported: 'throw'});
       throw new Error('expected planning failure');

@@ -623,8 +623,7 @@ Accepting a provider is not a claim of GPU support for all of that provider's op
 Sampled fitting errors are not certified global bounds, and final local-f32 rounding is additional.
 
 The result uses the existing `ready`/`unsupported` union and supports
-`onUnsupported: 'throw'`. `ProjectionPlanningError` is available from both the execution
-entry point and the existing `/crs` entry point. Compilation takes a snapshot of sampled values,
+`onUnsupported: 'throw'`. `ProjectionPlanningError` is available from `@luma.gl/graph/gpu-project`. Compilation takes a snapshot of sampled values,
 does not retain the provider for execution, and allocates no GPU resources. Replan explicitly
 after changing the provider's configuration; loading, caching and resource ownership stay with
 the application.
@@ -941,7 +940,7 @@ Both `planCRSProjection()` and `planProjectionPipeline()` return structured `uns
 by default. Set `onUnsupported: 'throw'` to throw `ProjectionPlanningError` instead; its immutable
 `reasons` contain the same planning diagnostics, including missing bounds, unavailable providers,
 and failed approximation budgets. This changes failure handling, not which semantics are accepted.
-The error class is exported from the optional `gpu-project-crs` entry, not the execution core.
+Import the error class from `@luma.gl/graph/gpu-project`.
 
 `enforceAxis` defaults to `false`, matching math.gl's longitude/easting-first behavior; set it to
 `true` to use declared CRS axes and directions. Native plans retain declared coordinate units

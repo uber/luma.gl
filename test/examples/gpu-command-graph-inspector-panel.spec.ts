@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {describe, expect, test, vi} from 'vitest';
+import {GPUCommandGraphInspector} from '@luma.gl/graph/gpu-graph/diagnostics';
 import {
-  GPUCommandGraphInspector,
   type GPUCommandGraphCapabilities,
   type GPUCommandGraphStats
 } from '@luma.gl/graph/gpu-graph';
