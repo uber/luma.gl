@@ -27,7 +27,7 @@ later adapter.
 
 ## Generic graph operations
 
-These `@luma.gl/graph/gpu-primitives` operations were extracted because they are useful beyond Parquet.
+Import scans, gathers, and compaction from `@luma.gl/graph/gpu-primitives`. Import the two LZ decompressors from `@luma.gl/graph/gpu-parse`.
 
 | Operation | Use when | Result |
 | --- | --- | --- |

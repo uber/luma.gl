@@ -150,3 +150,24 @@ export type {GPUFiniteDifference2DProps} from '../gpu-core/gpu-finite-difference
 export {GPUGallopingSearch} from '../gpu-core/gpu-galloping-search';
 export {GPURunLengthEncode, GPUUnique} from '../gpu-core/gpu-run-length-encode';
 export type {GPURunLengthEncodeProps} from '../gpu-core/gpu-run-length-encode';
+
+export {GPUScanUint64} from '../gpu-core/gpu-uint64-scan';
+export type {GPUScanUint64Props} from '../gpu-core/gpu-uint64-scan';
+export {GPUUint32Gather} from '../gpu-core/gpu-uint32-gather';
+export type {GPUUint32GatherProps} from '../gpu-core/gpu-uint32-gather';
+export {GPUByteRangeGather} from '../gpu-core/gpu-byte-range-gather';
+export type {GPUByteRangeGatherProps} from '../gpu-core/gpu-byte-range-gather';
+export {
+  GPUHashIndex,
+  GPUHashIndexQuery,
+  GPU_HASH_INDEX_EMPTY_KEY,
+  GPU_HASH_QUERY_STATISTICS_LENGTH
+} from '../gpu-core/gpu-hash-index';
+export type {
+  GPUHashIndexProps,
+  GPUHashIndexQueryProps,
+  GPUHashIndexStats,
+  GPUHashIndexView
+} from '../gpu-core/gpu-hash-index';
+export {GPUHashJoin} from '../gpu-core/gpu-hash-join';
+export type {GPUHashJoinProps, GPUHashJoinStats} from '../gpu-core/gpu-hash-join';

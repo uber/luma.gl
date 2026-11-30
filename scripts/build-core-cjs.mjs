@@ -57,6 +57,17 @@ for (const name of Object.keys(graphApi)) {
   if (name in gpuCoreApi) assert.equal(graphApi[name], gpuCoreApi[name]);
 }
 assert.equal('GPUScan' in graphApi, false);
+for (const [entry, names] of [
+  ['gpu-primitives', ['GPUScanUint64', 'GPUUint32Gather', 'GPUByteRangeGather', 'GPUHashIndex', 'GPUHashJoin']],
+  ['gpu-tables', ['GPUBatchHashJoin']]
+]) {
+  const commonJS = require(`@luma.gl/graph/${entry}`);
+  const ecmaScript = await import(`@luma.gl/graph/${entry}`);
+  for (const name of names) {
+    assert.equal(typeof commonJS[name], 'function');
+    assert.equal(typeof ecmaScript[name], 'function');
+  }
+}
 const graphEsm = await import('@luma.gl/graph/gpu-graph');
 const gpuCoreEsm = await import(new URL('gpu-core/index.js', graphDistributionDirectory));
 for (const name of ['GPUExpressionOperation', 'GPUUploadOperation', 'GPUCopyOperation', 'GPUFullscreenDrawOperation', 'GPUCompactionOperation', 'CompiledGPUGraph', 'GPUGraphState']) {
