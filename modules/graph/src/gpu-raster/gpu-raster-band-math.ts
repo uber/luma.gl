@@ -66,6 +66,7 @@ export class GPURasterBandMath {
   readonly epsilon: number;
   readonly clamp?: readonly [number, number];
 
+  /** @deprecated Use `graph.add(gpuRasterBandMath, props)` or `gpuRasterBandMath.commands(props)`. */
   constructor(props: GPURasterBandMathProps) {
     this.id = props.id ?? 'gpu-raster-band-math';
     this.width = props.width;

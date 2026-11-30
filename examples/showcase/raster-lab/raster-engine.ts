@@ -10,7 +10,6 @@ import {
   type GraphDataView
 } from '@luma.gl/graph/gpu-core';
 import {
-  GPURasterBandMath,
   GPURasterBoxBlur,
   GPURasterCategoricalOverview,
   GPURasterClosing,
@@ -23,19 +22,19 @@ import {
   GPURasterGlobalPercentile,
   GPURasterGlobalStatisticsMerge,
   GPURasterGradientMagnitude,
-  GPURasterHistogram,
   GPURasterLaplacian,
   GPURasterNDVI,
-  GPURasterOtsuThreshold,
   GPURasterOverview,
   GPURasterOpening,
   GPURasterScharr,
   GPURasterSobel,
   GPURasterStatistics,
-  GPURasterThreshold,
   GPURasterTileCoreExtract,
   GPURasterTileHaloFill,
   getRasterRegionWorldCentroid,
+  gpuRasterBandMath,
+  gpuRasterHistogram,
+  gpuRasterOtsuThreshold,
   gpuRasterConnectedComponents,
   gpuRasterContours,
   gpuRasterCrossTileComponents,
@@ -1693,23 +1692,23 @@ export class RasterLabEngine {
           };
           this.addGlobalAccumulator(graph, 'baseline', globalBands, baselineAccumulator);
         } else {
-          new GPURasterHistogram({
+          graph.add(gpuRasterHistogram, {
             id: 'raster-lab-baseline-histogram',
             input: analyzedBand,
             output: baselineHistogram,
             domainOutput: baselineDomain
-          }).addToGraph(graph);
+          });
         }
 
-        new GPURasterOtsuThreshold({
+        graph.add(gpuRasterOtsuThreshold, {
           id: 'raster-lab-otsu-threshold',
           histogram: baselineHistogram,
           domain: baselineDomain,
           output: automaticThreshold
-        }).addToGraph(graph);
+        });
       }
 
-      new GPURasterThreshold({
+      graph.add(gpuRasterThreshold, {
         id: 'raster-lab-threshold',
         width: this.dataset.width,
         height: this.dataset.height,
@@ -1718,7 +1717,7 @@ export class RasterLabEngine {
         threshold: this.settings.automaticThreshold ? automaticThreshold : this.settings.threshold,
         operation: 'above',
         inclusive: true
-      }).addToGraph(graph);
+      });
     }
 
     if (binaryMorphologyEnabled) {
@@ -1771,7 +1770,7 @@ export class RasterLabEngine {
           storage: {kind: 'buffer', values: paddedAnalyzedValues},
           validity: paddedAnalyzedValidity
         };
-        new GPURasterThreshold({
+        graph.add(gpuRasterThreshold, {
           id: 'raster-lab-padded-binary-threshold',
           width: processingWidth,
           height: processingHeight,
@@ -1782,7 +1781,7 @@ export class RasterLabEngine {
             : this.settings.threshold,
           operation: 'above',
           inclusive: true
-        }).addToGraph(graph);
+        });
 
         const paddedBinarySeed: GPURasterBufferBand<'uint32'> = {
           id: 'raster-lab-padded-binary-threshold-seed',
@@ -1941,7 +1940,7 @@ export class RasterLabEngine {
           'uint32',
           tile.width * tile.height
         );
-        new GPURasterThreshold({
+        graph.add(gpuRasterThreshold, {
           id: `raster-lab-global-${tile.name}-threshold`,
           width: tile.width,
           height: tile.height,
@@ -1952,7 +1951,7 @@ export class RasterLabEngine {
             : this.settings.threshold,
           operation: 'above',
           inclusive: true
-        }).addToGraph(graph);
+        });
         return {...tile, input: {...tile.input, validity: selection}};
       });
       const accumulator: GPURasterGlobalAccumulator = {
@@ -1971,7 +1970,7 @@ export class RasterLabEngine {
           output: automaticThreshold
         }).addToGraph(graph);
       }
-      new GPURasterBandMath({
+      graph.add(gpuRasterBandMath, {
         id: 'raster-lab-global-mean',
         width: 1,
         height: 1,
@@ -1986,9 +1985,8 @@ export class RasterLabEngine {
           storage: {kind: 'buffer', values: validCount}
         },
         operation: 'divide',
-        output: mean,
-        outputValidity: this.createTransientView(graph, 'global-mean-validity', 'uint32', 1)
-      }).addToGraph(graph);
+        output: mean
+      });
     } else {
       new GPURasterStatistics({
         id: 'raster-lab-valid-statistics',
@@ -2001,12 +1999,12 @@ export class RasterLabEngine {
         extent: domain
       }).addToGraph(graph);
 
-      new GPURasterHistogram({
+      graph.add(gpuRasterHistogram, {
         id: 'raster-lab-valid-histogram',
         input: selectedBand,
         output: histogram,
         domain
-      }).addToGraph(graph);
+      });
     }
 
     return graph.compile();

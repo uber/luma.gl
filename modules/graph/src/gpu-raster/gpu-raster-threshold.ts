@@ -78,6 +78,7 @@ export class GPURasterThreshold {
   readonly operation: GPURasterThresholdOperation;
   readonly inclusive: boolean;
 
+  /** @deprecated Use `graph.add(gpuRasterThreshold, props)` or `gpuRasterThreshold.commands(props)`. */
   constructor(props: GPURasterThresholdProps) {
     this.id = props.id ?? 'gpu-raster-threshold';
     this.width = props.width;

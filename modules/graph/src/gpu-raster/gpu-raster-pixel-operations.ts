@@ -19,9 +19,10 @@ import type {GPUGraphOperationContractContext} from '../gpu-core/gpu-operation-c
 import type {GPUGraphValueDescriptor} from '../gpu-core/gpu-graph-value';
 import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
 import {GPURasterBandMath, type GPURasterBandMathProps} from './gpu-raster-band-math';
-import {GPURasterHistogram} from './gpu-raster-histogram';
+import {GPURasterHistogram, type GPURasterHistogramProps} from './gpu-raster-histogram';
 import {
   GPURasterOtsuThreshold,
+  type GPURasterOtsuThresholdProps,
   GPURasterThreshold,
   type GPURasterThresholdProps
 } from './gpu-raster-threshold';
@@ -47,6 +48,22 @@ export type GPURasterBandMathOperationProps = Omit<
   outputValidity: string;
 };
 
+/** Concrete band math with optional caller-owned destinations for values and validity. */
+export type GPURasterBandMathContributionProps = Omit<
+  GPURasterBandMathProps,
+  'id' | 'output' | 'outputValidity'
+> & {
+  id: string;
+  output?: GraphDataView<'float32'>;
+  outputValidity?: GraphDataView<'uint32'>;
+};
+
+/** Calibrated values and observation flags in raster row order. */
+export type GPURasterBandMathResult = {
+  readonly output: GraphDataView<'float32'>;
+  readonly outputValidity: GraphDataView<'uint32'>;
+};
+
 /** Produce calibrated values and their mask with the existing buffer-backed raster kernel. */
 export const gpuRasterBandMath = {
   type: 'raster-band-math',
@@ -63,7 +80,7 @@ export const gpuRasterBandMath = {
       {},
       {[output]: {format: 'float32', length}, [outputValidity]: {format: 'uint32', length}},
       context =>
-        new GPURasterBandMath({
+        bindBandMathCommands({
           ...props,
           id,
           left: resolveBand(context, leftBand),
@@ -72,8 +89,31 @@ export const gpuRasterBandMath = {
           outputValidity: resolvePackedView<'uint32'>(context, outputValidity)
         })
     );
+  },
+  commands: bindBandMathCommands,
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    props: GPURasterBandMathContributionProps
+  ): GPUCommandGraphContribution<GPURasterBandMathResult> {
+    const length = props.width * props.height;
+    const output =
+      props.output ?? createTransientView(graph, props.id + '-values', 'float32', length);
+    const outputValidity =
+      props.outputValidity ?? createTransientView(graph, props.id + '-validity', 'uint32', length);
+    graph.add(bindBandMathCommands({...props, output, outputValidity}));
+    return {result: {output, outputValidity}, destroy() {}};
   }
-} as const satisfies GPUGraphOperation;
+} as const satisfies GPUGraphOperation &
+  GPUCommandGraphContributor<void, GPURasterBandMathContributionProps> & {
+    commands: typeof bindBandMathCommands;
+  };
+
+/** Bind band math with explicit destinations for nested command producers. */
+function bindBandMathCommands(
+  props: GPURasterBandMathProps
+): Pick<GPURasterBandMath, 'getCommandNodes'> {
+  return new GPURasterBandMath(props);
+}
 
 /** Classify a named raster band against a literal or a named packed float32 threshold vector. */
 export type GPURasterThresholdOperationProps = Omit<
@@ -121,7 +161,7 @@ export const gpuRasterThreshold = {
         ...(outputValidity === undefined ? {} : {[outputValidity]: {format: 'uint32', length}})
       },
       context =>
-        new GPURasterThreshold({
+        bindThresholdCommands({
           ...props,
           id,
           input: resolveBand(context, inputBand),
@@ -137,6 +177,7 @@ export const gpuRasterThreshold = {
         })
     );
   },
+  commands: bindThresholdCommands,
   [gpuCommandGraphContribution]<Parameters>(
     graph: GPUCommandGraph<Parameters>,
     props: GPURasterThresholdContributionProps
@@ -147,11 +188,20 @@ export const gpuRasterThreshold = {
       props.outputValidity === true
         ? createTransientView(graph, props.id + '-observed', 'uint32', length)
         : props.outputValidity;
-    graph.add(new GPURasterThreshold({...props, output, outputValidity}));
+    graph.add(bindThresholdCommands({...props, output, outputValidity}));
     return {result: {output, outputValidity}, destroy() {}};
   }
 } as const satisfies GPUGraphOperation &
-  GPUCommandGraphContributor<void, GPURasterThresholdContributionProps>;
+  GPUCommandGraphContributor<void, GPURasterThresholdContributionProps> & {
+    commands: typeof bindThresholdCommands;
+  };
+
+/** Bind raster classification with explicit destinations for nested command producers. */
+function bindThresholdCommands(
+  props: GPURasterThresholdProps
+): Pick<GPURasterThreshold, 'getCommandNodes'> {
+  return new GPURasterThreshold(props);
+}
 
 /** Count valid raw raster samples into a named vector of uint32 bins. */
 export type GPURasterHistogramOperationProps = {
@@ -172,6 +222,22 @@ export type GPURasterHistogramOperationProps = {
       domainOutput?: never;
     }
 );
+
+/** Concrete histogram with a bin count to allocate or an existing output view. */
+export type GPURasterHistogramContributionProps<
+  Format extends GPURasterScalarFormat = GPURasterScalarFormat
+> = Omit<GPURasterHistogramProps<Format>, 'id' | 'output' | 'domainOutput'> & {
+  id: string;
+  /** Publish the automatic domain in its native sample format. */
+  domainOutput?: true | GraphDataView<Format>;
+} & ({bins: number; output?: never} | {output: GraphDataView<'uint32'>; bins?: never});
+
+/** Bin counts and the optional automatic sample domain. */
+export type GPURasterHistogramResult<Format extends GPURasterScalarFormat = GPURasterScalarFormat> =
+  {
+    readonly output: GraphDataView<'uint32'>;
+    readonly domainOutput?: GraphDataView<Format>;
+  };
 
 /** Produce histogram bins and optionally publish their validity-aware sample domain. */
 export const gpuRasterHistogram = {
@@ -214,8 +280,26 @@ export const gpuRasterHistogram = {
         return [];
       }
     );
+  },
+  [gpuCommandGraphContribution]<Parameters, Format extends GPURasterScalarFormat>(
+    graph: GPUCommandGraph<Parameters>,
+    props: GPURasterHistogramContributionProps<Format>
+  ): GPUCommandGraphContribution<GPURasterHistogramResult<Format>> {
+    const {id, input} = props;
+    const output =
+      props.output === undefined
+        ? createTransientView(graph, id + '-bins', 'uint32', props.bins)
+        : props.output;
+    // Each branch of the raster band union carries its own sample format.
+    const domainOutput =
+      props.domainOutput === true
+        ? createTransientView(graph, id + '-domain', input.format as Format, 2)
+        : props.domainOutput;
+    new GPURasterHistogram({...props, output, domainOutput}).addToGraph(graph);
+    return {result: {output, domainOutput}, destroy() {}};
   }
-} as const satisfies GPUGraphOperation;
+} as const satisfies GPUGraphOperation &
+  GPUCommandGraphContributor<void, GPURasterHistogramContributionProps>;
 
 /** Select a float32 threshold from named uint32 bins and the sample domain used to build them. */
 export type GPURasterOtsuThresholdOperationProps = {
@@ -224,6 +308,20 @@ export type GPURasterOtsuThresholdOperationProps = {
   /** Fixed bounds or a named two-row float32 vector. */
   domain: readonly [number, number] | string;
   output: string;
+};
+
+/** Concrete histogram and sample bounds with an optional threshold destination. */
+export type GPURasterOtsuThresholdContributionProps = Omit<
+  GPURasterOtsuThresholdProps,
+  'id' | 'output'
+> & {
+  id: string;
+  output?: GraphDataView<'float32'>;
+};
+
+/** A one-row float32 threshold. */
+export type GPURasterOtsuThresholdResult = {
+  readonly output: GraphDataView<'float32'>;
 };
 
 /** Produce a one-row threshold for downstream raster classification. */
@@ -255,8 +353,18 @@ export const gpuRasterOtsuThreshold = {
         return [];
       }
     );
+  },
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    props: GPURasterOtsuThresholdContributionProps
+  ): GPUCommandGraphContribution<GPURasterOtsuThresholdResult> {
+    const output =
+      props.output ?? createTransientView(graph, props.id + '-threshold', 'float32', 1);
+    new GPURasterOtsuThreshold({...props, output}).addToGraph(graph);
+    return {result: {output}, destroy() {}};
   }
-} as const satisfies GPUGraphOperation;
+} as const satisfies GPUGraphOperation &
+  GPUCommandGraphContributor<void, GPURasterOtsuThresholdContributionProps>;
 
 type RasterPortFormat =
   | GPURasterScalarFormat

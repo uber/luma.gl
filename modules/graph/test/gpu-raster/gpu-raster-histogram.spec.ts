@@ -7,6 +7,10 @@ import {Buffer, type Device} from '@luma.gl/core';
 import {GPUCommandGraph, type GraphDataView} from '@luma.gl/graph/gpu-core';
 import {
   GPURasterHistogram,
+  gpuRasterHistogram,
+  gpuRasterOtsuThreshold,
+  gpuRasterThreshold,
+  type GPURasterHistogramResult,
   type GPURasterBufferBand,
   type GPURasterScalarFormat
 } from '@luma.gl/graph/gpu-raster';
@@ -45,6 +49,31 @@ it('GPURasterHistogram excludes finite raw nodata and preserves offset-aligned s
     output: importView(graph, 'bins', histogramBuffer, 'uint32', 3, 4)
   }).addToGraph(graph);
 
+  graph.add(gpuRasterHistogram, {
+    id: 'resident-histogram',
+    input,
+    bins: 3,
+    domainOutput: true
+  });
+  const resident = graph.getContribution<GPURasterHistogramResult<'float32'>>('resident-histogram');
+  expect(resident.output.buffer.transient).toBe(true);
+  expect(resident.domainOutput?.buffer.transient).toBe(true);
+  graph.add(gpuRasterOtsuThreshold, {
+    id: 'resident-otsu',
+    histogram: resident.output,
+    domain: resident.domainOutput!
+  });
+  const threshold = graph.getContribution('resident-otsu', gpuRasterOtsuThreshold);
+  const selectionBuffer = makeOutputBuffer(device, 6);
+  graph.add(gpuRasterThreshold, {
+    id: 'resident-classification',
+    input,
+    width: 6,
+    height: 1,
+    threshold: threshold.output,
+    output: importView(graph, 'selection', selectionBuffer, 'uint32', 6)
+  });
+
   const compiled = graph.compile();
   const validityIndex = compiled.stats.nodeOrder.indexOf('masked-histogram-resolve-validity');
   const extentIndex = compiled.stats.nodeOrder.indexOf('masked-histogram-valid-extent-finalize');
@@ -59,8 +88,13 @@ it('GPURasterHistogram excludes finite raw nodata and preserves offset-aligned s
   const histogram = await readUint32(histogramBuffer, 4);
   expect(extent.slice(1), 'finite nodata and invalid pixels do not affect extent').toEqual([1, 7]);
   expect(histogram.slice(1), 'only offset-aligned valid pixels enter bins').toEqual([1, 1, 1]);
+  expect(
+    await readUint32(selectionBuffer, 6),
+    'allocated bins, native domain and Otsu threshold feed classification'
+  ).toEqual([0, 0, 1, 0, 0, 1]);
 
   compiled.destroy();
+  selectionBuffer.destroy();
   valuesBuffer.destroy();
   sourceValidityBuffer.destroy();
   extentBuffer.destroy();

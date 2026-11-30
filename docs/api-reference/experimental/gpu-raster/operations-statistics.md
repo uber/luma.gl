@@ -235,7 +235,7 @@ universal speedup over display-only image effects.
 
 ## Validity-aware histograms
 
-`GPURasterHistogram` keeps its inferred domain and binning on the GPU:
+`gpuRasterHistogram` keeps its inferred domain and binning on the GPU:
 
 ```ts
 const ndviBand: GPURasterBufferBand<'float32'> = {
@@ -245,12 +245,12 @@ const ndviBand: GPURasterBufferBand<'float32'> = {
   validity: vegetationValidity
 };
 
-new GPURasterHistogram({
+graph.add(gpuRasterHistogram, {
   id: 'vegetation-distribution',
   input: ndviBand,
   output: histogramBins,
   domainOutput: validExtent
-}).addToGraph(graph);
+});
 
 const compiled = graph.compile();
 const encoder = device.createCommandEncoder();
@@ -260,8 +260,11 @@ device.submit(encoder.finish());
 
 The default `domain: 'valid-auto'` computes a masked extent and passes that two-row GPU result
 explicitly to the existing histogram primitive. Finite raw nodata sentinels are excluded before
-the extent and histogram; source validity is preserved. `domainOutput` optionally publishes the
-caller-owned extent. If omitted, the extent is graph-owned transient storage.
+the extent and histogram. Pass `bins` to allocate graph-owned counts, or supply an existing
+`output` view for the bins. Pass `domainOutput: true` to publish the automatic extent in its
+original sample format, or supply a destination for it. Use `graph.getContribution(id, gpuRasterHistogram)`
+to retrieve the output views before compiling. With a float32 domain, `gpuRasterOtsuThreshold`
+can consume those bins and bounds in the same graph.
 
 An application may instead supply a fixed `[minimum, maximum]` tuple or a caller-owned two-row
 GPU domain in the same scalar format. `domainOutput` is valid only with the automatic domain.

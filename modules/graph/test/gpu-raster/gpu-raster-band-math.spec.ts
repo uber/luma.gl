@@ -21,7 +21,6 @@ import {
   gpuRasterHistogram,
   gpuRasterOtsuThreshold,
   gpuRasterThreshold,
-  GPURasterHistogram,
   GPURasterNDVI,
   type GPURasterBandMathOperation,
   type GPURasterBufferBand,
@@ -252,7 +251,7 @@ it('GPURaster composes calibrated NDVI, masked extent, and histogram without int
     output: vegetationIndex,
     outputValidity: vegetationValidity
   }).addToGraph(graph);
-  new GPURasterHistogram({
+  graph.add(gpuRasterHistogram, {
     id: 'vegetation-distribution',
     input: {
       id: 'vegetation-index',
@@ -262,7 +261,10 @@ it('GPURaster composes calibrated NDVI, masked extent, and histogram without int
     },
     output: histogram,
     domainOutput: validExtent
-  }).addToGraph(graph);
+  });
+  const distribution = graph.getContribution('vegetation-distribution', gpuRasterHistogram);
+  expect(distribution.output).toBe(histogram);
+  expect(distribution.domainOutput).toBe(validExtent);
 
   const compiled = graph.compile();
   const ndviIndex = compiled.stats.nodeOrder.indexOf('vegetation-index');
@@ -415,7 +417,7 @@ it('GPURaster band math evaluates every calibrated operation, honors offsets, an
       6,
       4
     );
-    new GPURasterBandMath({
+    graph.add(gpuRasterBandMath, {
       id: `operation-${fixture.operation}-${fixtureIndex}`,
       width: 3,
       height: 2,
@@ -425,7 +427,7 @@ it('GPURaster band math evaluates every calibrated operation, honors offsets, an
       output,
       outputValidity,
       clamp: fixture.clamp
-    }).addToGraph(graph);
+    });
     return {fixture, outputBuffer, validityBuffer};
   });
 
