@@ -207,9 +207,18 @@ describe('experimental GPU module naming', () => {
         '@luma.gl/graph/experimental-simulation',
         '@luma.gl/graph/gpu-simple-graph-webgpu'
       ]);
+      const sections =
+        moduleName === 'graph'
+          ? packageSection?.items.flatMap(group => (typeof group === 'string' ? [] : group.items))
+          : packageSection?.items;
+      if (moduleName === 'graph') {
+        expect(
+          packageSection?.items.map(group => (typeof group === 'string' ? group : group.label))
+        ).toEqual(['Foundations', 'Compute libraries']);
+      }
       for (const subpath of Object.keys(manifest.exports).filter(key => key.startsWith('./'))) {
         const [parent, nested] = subpath.slice(2).split('/');
-        const section = packageSection?.items.find(
+        const section = sections?.find(
           (item): item is DocumentationCategory =>
             typeof item !== 'string' && item.label === '/' + parent
         );

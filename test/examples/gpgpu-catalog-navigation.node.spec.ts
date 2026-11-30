@@ -145,9 +145,14 @@ describe('GPGPU example catalog navigation', () => {
 
     collectGraphCategories(documentationTableOfContents);
     expect(graphCategories).toHaveLength(1);
-    const crossfilterCategory = graphCategories[0].items.find(
-      entry => typeof entry !== 'string' && entry.label === '/gpu-crossfilter'
-    );
+    const crossfilterCategory = graphCategories[0].items
+      .find(
+        (entry): entry is ExampleCategory =>
+          typeof entry !== 'string' &&
+          entry.type === 'category' &&
+          entry.label === 'Compute libraries'
+      )
+      ?.items.find(entry => typeof entry !== 'string' && entry.label === '/gpu-crossfilter');
     expect(crossfilterCategory).toBeDefined();
     expect(crossfilterCategory).toMatchObject({id: 'api-reference/graph/gpu-crossfilter/README'});
 

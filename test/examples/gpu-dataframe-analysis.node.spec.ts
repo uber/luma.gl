@@ -47,9 +47,14 @@ describe('GPU Dataframe documentation and opt-in Arrow benchmark integration', (
     visit(tableOfContents);
 
     expect(graphCategories).toHaveLength(1);
-    const dataframesCategory = graphCategories[0].items.find(
-      entry => typeof entry !== 'string' && entry.label === '/gpu-dataframe'
-    );
+    const dataframesCategory = graphCategories[0].items
+      .find(
+        (entry): entry is DocumentationCategory =>
+          typeof entry !== 'string' &&
+          entry.type === 'category' &&
+          entry.label === 'Compute libraries'
+      )
+      ?.items.find(entry => typeof entry !== 'string' && entry.label === '/gpu-dataframe');
     expect(dataframesCategory).toBeDefined();
     expect(dataframesCategory).toMatchObject({link: {id: GPU_DATAFRAME_DOCUMENT_IDENTIFIER}});
 
