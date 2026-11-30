@@ -134,6 +134,10 @@ export {
 } from './gpu-raster-pixel-operations';
 export {
   gpuRasterConnectedComponents,
+  gpuRasterCrossTileComponents,
+  type GPURasterCrossTileInput,
+  type GPURasterCrossTileComponentsContributionProps,
+  type GPURasterCrossTileComponentsResult,
   gpuRasterDenseComponents,
   gpuRasterRegionMeasurements,
   type GPURasterConnectedComponentsContributionProps,
@@ -215,11 +219,17 @@ export type {
   GPURasterContrastProps
 } from './gpu-raster-contrast';
 
-export {GPURasterContourClassifier, GPURasterContours} from './gpu-raster-contours';
+export {
+  gpuRasterContours,
+  GPURasterContourClassifier,
+  GPURasterContours
+} from './gpu-raster-contours';
 export type {
   GPURasterContourClassifierProps,
   GPURasterContourLevel,
-  GPURasterContoursProps
+  GPURasterContoursProps,
+  GPURasterContoursContributionProps,
+  GPURasterContoursResult
 } from './gpu-raster-contours';
 
 export {GPURasterNDVI} from './gpu-raster-ndvi';

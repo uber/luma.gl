@@ -716,26 +716,8 @@ export const RASTER_LAB_STYLES = /* css */ `
 .raster-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: flex-end;
   min-height: 31px;
-}
-
-.raster-roadmap {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 7px;
-  overflow: hidden;
-}
-
-.raster-roadmap-chip {
-  padding: 5px 8px;
-  border: 1px solid var(--raster-border);
-  border-radius: 999px;
-  color: var(--raster-muted);
-  font-size: 9px;
-  white-space: nowrap;
 }
 
 .raster-provenance {
@@ -748,10 +730,6 @@ export const RASTER_LAB_STYLES = /* css */ `
 @media (max-width: 860px) {
   .raster-workspace {
     grid-template-columns: minmax(0, 1fr) 244px;
-  }
-
-  .raster-roadmap-chip:nth-last-child(-n + 2) {
-    display: none;
   }
 }
 
@@ -788,7 +766,6 @@ export const RASTER_LAB_STYLES = /* css */ `
   }
 
   .raster-pipeline,
-  .raster-roadmap,
   .raster-histogram-caption {
     display: none;
   }
@@ -799,10 +776,6 @@ export const RASTER_LAB_STYLES = /* css */ `
 
   .raster-histogram {
     height: 59px;
-  }
-
-  .raster-footer {
-    justify-content: flex-end;
   }
 }
 

@@ -16,6 +16,11 @@ import {
   type GPURasterConnectedComponentsProps
 } from './gpu-raster-connected-components';
 import {
+  GPURasterCrossTileComponents,
+  type GPURasterCrossTile,
+  type GPURasterCrossTileComponentsProps
+} from './gpu-raster-cross-tile-components';
+import {
   GPURasterDenseComponents,
   type GPURasterDenseComponentsProps
 } from './gpu-raster-dense-components';
@@ -272,6 +277,94 @@ const REGION_COLUMN_FORMATS = {
 type RasterRegionColumn = keyof typeof REGION_COLUMN_FORMATS;
 const RASTER_REGION_COLUMNS = Object.keys(REGION_COLUMN_FORMATS) as RasterRegionColumn[];
 
+/** A labeled tile core and its mergeable measurements, with optional global label destinations. */
+export type GPURasterCrossTileInput = Omit<GPURasterCrossTile, 'outputLabels' | 'outputValidity'> &
+  Partial<Pick<GPURasterCrossTile, 'outputLabels' | 'outputValidity'>>;
+
+/** Reconcile labeled cores and supply merged columns or their allocation capacity. */
+export type GPURasterCrossTileComponentsContributionProps = Omit<
+  GPURasterCrossTileComponentsProps,
+  | 'id'
+  | 'tiles'
+  | 'output'
+  | 'capacity'
+  | 'componentCount'
+  | 'requiredComponentCount'
+  | 'converged'
+  | 'overflow'
+> & {
+  id: string;
+  tiles: readonly GPURasterCrossTileInput[];
+  componentCount?: GraphDataView<'uint32'>;
+  /** Supply a destination or request a graph-owned scalar for the unclamped region count. */
+  requiredComponentCount?: true | GraphDataView<'uint32'>;
+  converged?: GraphDataView<'uint32'>;
+  overflow?: GraphDataView<'uint32'>;
+} & (
+    | {output: GPURasterRegionMeasurementOutputs; capacity?: number}
+    | {output?: undefined; capacity: number}
+  );
+
+/** Merged measurements, status, and GPU label views in the supplied tile order. */
+export type GPURasterCrossTileComponentsResult = Readonly<
+  Pick<
+    GPURasterCrossTileComponentsProps,
+    'output' | 'componentCount' | 'requiredComponentCount' | 'converged' | 'overflow'
+  >
+> & {
+  readonly tiles: readonly Readonly<
+    Pick<GPURasterCrossTile, 'pixelBounds' | 'outputLabels' | 'outputValidity'>
+  >[];
+};
+
+/** Reconcile seam-connected regions without downloading labels or measurement columns. */
+export const gpuRasterCrossTileComponents = {
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    props: GPURasterCrossTileComponentsContributionProps
+  ): GPUCommandGraphContribution<GPURasterCrossTileComponentsResult> {
+    const {id} = props;
+    const tiles = props.tiles.map((tile, index) => {
+      const prefix = id + '-tile-' + index;
+      return {
+        ...tile,
+        outputLabels:
+          tile.outputLabels ??
+          createTransientView(graph, prefix + '-labels', 'uint32', tile.labels.length),
+        outputValidity:
+          tile.outputValidity ??
+          createTransientView(graph, prefix + '-validity', 'uint32', tile.labels.length)
+      };
+    });
+    const output = props.output ?? createRasterRegionOutputs(graph, id, props.capacity);
+    const componentCount =
+      props.componentCount ?? createTransientView(graph, id + '-componentCount', 'uint32', 1);
+    const requiredComponentCount =
+      props.requiredComponentCount === true
+        ? createTransientView(graph, id + '-requiredComponentCount', 'uint32', 1)
+        : props.requiredComponentCount;
+    const converged = props.converged ?? createTransientView(graph, id + '-converged', 'uint32', 1);
+    const overflow = props.overflow ?? createTransientView(graph, id + '-overflow', 'uint32', 1);
+    const result = {
+      output,
+      componentCount,
+      requiredComponentCount,
+      converged,
+      overflow,
+      tiles: tiles.map(({pixelBounds, outputLabels, outputValidity}) => ({
+        pixelBounds,
+        outputLabels,
+        outputValidity
+      }))
+    };
+    new GPURasterCrossTileComponents({...props, ...result, tiles}).addToGraph(graph);
+    return {result, destroy() {}};
+  }
+} as const satisfies GPUCommandGraphContributor<
+  void,
+  GPURasterCrossTileComponentsContributionProps
+>;
+
 /** Named dense labels, diagnostic scalars, float32 intensities, and fixed-capacity output columns. */
 export type GPURasterRegionMeasurementsOperationProps = Omit<
   GPURasterRegionMeasurementsProps,
@@ -363,16 +456,22 @@ export const gpuRasterRegionMeasurements = {
     props: GPURasterRegionMeasurementsContributionProps
   ): GPUCommandGraphContribution<GPURasterRegionMeasurementsResult> {
     const {output: suppliedOutput, capacity} = props;
-    const output =
-      suppliedOutput ??
-      mapRasterRegionColumns(column =>
-        createTransientView(graph, props.id + '-' + column, REGION_COLUMN_FORMATS[column], capacity)
-      );
+    const output = suppliedOutput ?? createRasterRegionOutputs(graph, props.id, capacity);
     new GPURasterRegionMeasurements({...props, output}).addToGraph(graph);
     return {result: output, destroy() {}};
   }
 } as const satisfies GPUGraphOperation &
   GPUCommandGraphContributor<void, GPURasterRegionMeasurementsContributionProps>;
+
+function createRasterRegionOutputs<Parameters>(
+  graph: GPUCommandGraph<Parameters>,
+  id: string,
+  capacity: number
+): GPURasterRegionMeasurementOutputs {
+  return mapRasterRegionColumns(column =>
+    createTransientView(graph, id + '-' + column, REGION_COLUMN_FORMATS[column], capacity)
+  );
+}
 
 function mapRasterRegionColumns(
   create: (column: RasterRegionColumn) => GraphDataView<'uint32' | 'float32'>

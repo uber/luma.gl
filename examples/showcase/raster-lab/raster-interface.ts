@@ -1514,12 +1514,6 @@ function makeRasterLabMarkup(): string {
       </main>
 
       <footer class="raster-footer">
-        <div class="raster-roadmap" aria-label="Planned raster capabilities">
-          <span class="raster-kicker">Coming next</span>
-          <span class="raster-roadmap-chip">Cross-tile regions</span>
-          <span class="raster-roadmap-chip">Segmentation</span>
-          <span class="raster-roadmap-chip">Tiled contour seams</span>
-        </div>
         <span class="raster-provenance">Synthetic reflectance · false-color visualization</span>
       </footer>
     </div>
