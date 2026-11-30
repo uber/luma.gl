@@ -3,16 +3,33 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {graphDispose} from '../../utils/graph-dispose';
-import {Buffer, type Texture, type Device, type ComputePass} from '@luma.gl/core';
+import {
+  Buffer,
+  type Texture,
+  type Device,
+  type ComputePass,
+  type CommandEncoder
+} from '@luma.gl/core';
+import type {GPUGraphFrame, GPUCommandGraphEncoding} from '../../gpu-core/index';
+import {FlowFramePublication, type FlowGraphStep} from './flow-frame';
 import type {Kernel} from '../../execution/compute/kernel';
 import {createScientificFlowKernel} from './scientific-flow-kernel';
 import type {ScientificFlowField} from './scientific-flow-field';
+
+type FlowBindings = {
+  parameters: Buffer;
+  previous: Buffer;
+  next: Buffer;
+  velocityField: Texture;
+  nextVelocityField: Texture;
+};
 
 export class ScientificFlowCompute {
   readonly particleCount: number;
   readonly state: readonly [Buffer, Buffer];
   readonly uniforms: Buffer;
   readonly kernel: Kernel;
+  private readonly publication = new FlowFramePublication();
   private current = 0;
   private frame = 0;
   private readonly device: Device;
@@ -76,6 +93,7 @@ export class ScientificFlowCompute {
     nextField: ScientificFlowField,
     timeRange: readonly [number, number]
   ): void {
+    this.publication.assertIdle();
     if (
       !timeRange.every(Number.isFinite) ||
       timeRange[1] <= timeRange[0] ||
@@ -130,30 +148,49 @@ export class ScientificFlowCompute {
     }
   }
 
-  /** Substeps execute in one dispatch with immutable parameters. Submit before recording again. */
+  /** Substeps execute in one dispatch. Submit a raw compute pass before recording again. */
   encode(pass: ComputePass, deltaTime: number, substeps = 1): void {
-    this.encodeBound(pass, deltaTime, substeps, {
+    const {bytes, publish} = this.prepareStep(deltaTime, substeps);
+    this.uniforms.write(bytes);
+    this.dispatchBound(pass, {
       parameters: this.uniforms,
       previous: this.output,
       next: this.previous,
       velocityField: this.field.texture,
       nextVelocityField: this.nextField.texture
     });
+    publish();
   }
 
-  /** @internal Encode the resources resolved for this command-graph invocation. */
-  encodeBound(
-    pass: ComputePass,
+  /** @internal Apply an encoder-ordered step and publish it through the frame when supplied. */
+  recordStep(
+    target: CommandEncoder | GPUGraphFrame,
     deltaTime: number,
     substeps: number,
-    bindings: {
-      parameters: Buffer;
-      previous: Buffer;
-      next: Buffer;
-      velocityField: Texture;
-      nextVelocityField: Texture;
-    }
-  ): void {
+    encode: (encoder: CommandEncoder) => GPUCommandGraphEncoding
+  ): FlowGraphStep | GPUCommandGraphEncoding {
+    const {bytes, publish} = this.prepareStep(deltaTime, substeps);
+    return this.publication.record(target, this.previous, this.output, publish, encoder => {
+      this.device.writeBufferViaCommandEncoder(encoder, this.uniforms, bytes);
+      return encode(encoder);
+    });
+  }
+
+  /** @internal Dispatch with bindings resolved by the enclosing command graph. */
+  dispatchBound(pass: ComputePass, bindings: FlowBindings): void {
+    this.kernel.dispatch(pass, {x: Math.ceil(this.particleCount / 128), bindings});
+  }
+
+  /** @internal Ensure no recorded frame still borrows the simulation's resources. */
+  assertFrameIdle(): void {
+    this.publication.assertIdle();
+  }
+
+  private prepareStep(
+    deltaTime: number,
+    substeps: number
+  ): {bytes: Uint8Array; publish: () => void} {
+    this.publication.assertIdle();
     this.validateStep(deltaTime, substeps);
     const [west, south, east, north] = this.field.field.bounds;
     const bytes = new ArrayBuffer(64);
@@ -183,20 +220,24 @@ export class ScientificFlowCompute {
       substeps,
       0
     ].forEach((value, index) => view.setFloat32(48 + index * 4, value, true));
-    bindings.parameters.write(new Uint8Array(bytes));
-    this.kernel.dispatch(pass, {x: Math.ceil(this.particleCount / 128), bindings});
-    this.current = 1 - this.current;
-    this.frame = (this.frame + substeps) >>> 0;
-    // Compensated, interval-relative accumulation avoids adding frame durations to an epoch.
-    const increment = deltaTime * substeps - this.timeCompensation;
-    const endTime = this.elapsedTime + increment;
-    this.timeCompensation = endTime - this.elapsedTime - increment;
-    this.elapsedTime = endTime;
-    if (this.timeRange && Math.abs(this.elapsedTime - duration) <= 1e-12 * duration) {
-      this.elapsedTime = duration;
-      this.timeCompensation = 0;
-    }
+    return {
+      bytes: new Uint8Array(bytes),
+      publish: () => {
+        this.current = 1 - this.current;
+        this.frame = (this.frame + substeps) >>> 0;
+        // Compensated, interval-relative accumulation avoids adding frame durations to an epoch.
+        const increment = deltaTime * substeps - this.timeCompensation;
+        const endTime = this.elapsedTime + increment;
+        this.timeCompensation = endTime - this.elapsedTime - increment;
+        this.elapsedTime = endTime;
+        if (this.timeRange && Math.abs(this.elapsedTime - duration) <= 1e-12 * duration) {
+          this.elapsedTime = duration;
+          this.timeCompensation = 0;
+        }
+      }
+    };
   }
+
   get output(): Buffer {
     return this.state[this.current];
   }
@@ -218,6 +259,7 @@ export class ScientificFlowCompute {
   }
 
   destroy(): void {
+    this.assertFrameIdle();
     this.kernel.destroy();
     this.uniforms.destroy();
     for (const buffer of this.state) buffer.destroy();

@@ -35,8 +35,9 @@ Some libraries need a controller. For example, scientific advection exposes
 `gpuAdvectParticles` for one integration step; `ScientificFlowGraph` owns playback
 time, resident field snapshots and rotating particle buffers. The sphere world
 owns solver state across steps. These classes can orchestrate the same GPU work
-that an application composes itself. A shared controller interface is a possibility
-once multiple libraries need the same lifecycle or execution methods.
+that an application composes itself. The fixed-step flow controllers can record into a
+`GPUGraphFrame`, share tentative buffers with rendering, and publish their clocks and buffer roles
+when the submitted frame completes.
 
 ## What can I pass to graph.add()?
 

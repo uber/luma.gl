@@ -23,6 +23,7 @@ export type {
   ScientificFlowInput,
   ScientificFlowFieldProps
 } from './scientific-flow-field';
+export type {FlowGraphStep} from './flow-frame';
 export {ScientificFlowGraph} from './scientific-flow-graph';
 
 export {ScientificFlowCompute} from './scientific-flow-compute';

@@ -4,6 +4,7 @@
 import {expect, it, vi} from 'vitest';
 import {Buffer, Texture} from '@luma.gl/core';
 import {GPUGraph, gpuExpression} from '@luma.gl/graph';
+import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {ScientificFlowGraph, gpuAdvectParticles} from '@luma.gl/graph/experimental-simulation';
 import {getTestDevice} from '@luma.gl/core/test-utils';
@@ -39,11 +40,41 @@ for (const integrator of ['rk2', 'rk4'] as const) {
       for (let index = 0; index < 129; index++) initial.set([0.75, 0.5, 0, 3], index * 4);
       graph.output.write(initial);
       const first = graph.output;
-      const encoder = device.createCommandEncoder();
-      const encoding = graph.record(encoder, 1 / 30);
-      expect(encoding.stats.nodeCount).toBe(1);
-      expect(encoding.stats.nodes[0].id).toBe('advect-particles');
-      device.submit(encoder.finish());
+      const candidate = graph.previous;
+      using abandoned = new GPUGraphFrame(device.createCommandEncoder());
+      expect(graph.record(abandoned, 1 / 30).output).toBe(candidate);
+      expect(graph.output).toBe(first);
+      expect(graph.time).toBe(0);
+      expect(() => graph.record(abandoned, 1 / 30)).toThrow(/pending/);
+      expect(() => graph.destroy()).toThrow(/pending/);
+      abandoned.complete();
+      expect(graph.output).toBe(first);
+      expect(graph.time).toBe(0);
+
+      using frame = new GPUGraphFrame(device.createCommandEncoder());
+      const step = graph.record(frame, 1 / 30);
+      expect(step.output).toBe(candidate);
+      expect(step.previous).toBe(first);
+      expect(step.encoding.stats.nodeCount).toBe(1);
+      expect(step.encoding.stats.nodes[0].id).toBe('advect-particles');
+      const copy = device.createBuffer({byteLength: 16, usage: Buffer.COPY_DST | Buffer.COPY_SRC});
+      try {
+        frame.commandEncoder.copyBufferToBuffer({
+          sourceBuffer: step.output,
+          destinationBuffer: copy,
+          size: 16
+        });
+        frame.submit();
+        expect(graph.output).toBe(first);
+        expect(graph.time).toBe(0);
+        frame.complete();
+        expect(graph.output).toBe(candidate);
+        expect(graph.time).toBe(1 / 30);
+        const sample = await copy.readAsync();
+        expect(new Float32Array(sample.buffer, sample.byteOffset, 4)[2]).toBeCloseTo(1 / 30);
+      } finally {
+        copy.destroy();
+      }
       for (let index = 1; index < 30; index++) graph.step(1 / 30);
       const result = new Float32Array((await graph.output.readAsync()).buffer);
       for (const index of [0, 128]) {
@@ -257,6 +288,7 @@ for (const temporal of [false, true]) {
       : undefined;
     const particles = new GPUVector({
       type: 'data',
+      name: 'test-particle-state',
       format: 'float32x4',
       ownsData: true,
       data: [

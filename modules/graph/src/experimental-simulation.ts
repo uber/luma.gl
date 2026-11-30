@@ -27,6 +27,7 @@ export {
   MLSMPMFluidSimulation
 } from './experimental/simulation/index';
 export type {
+  FlowGraphStep,
   FlowParticleField,
   FlowParticleSimulationProps,
   FlowParticleStepResult,

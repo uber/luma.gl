@@ -6,9 +6,11 @@ import {graphDispose} from '../../utils/graph-dispose';
 import {Buffer, Texture, type CommandEncoder, type ComputePass, type Device} from '@luma.gl/core';
 import {
   GPUCommandGraph,
+  GPUGraphFrame,
   type CompiledGPUCommandGraph,
   type GPUCommandGraphEncoding
 } from '../../gpu-core/index';
+import type {FlowGraphStep} from './flow-frame';
 import {createScientificFlowNode} from './scientific-flow-kernel';
 import {ScientificFlowCompute} from './scientific-flow-compute';
 import {ScientificFlowField, type ScientificFlowInput} from './scientific-flow-field';
@@ -37,7 +39,7 @@ export class ScientificFlowGraph {
   >;
   private nextField: ScientificFlowField;
   readonly simulation: ScientificFlowCompute;
-  readonly commandGraph: CompiledGPUCommandGraph<{deltaTime: number; substeps: number}>;
+  readonly commandGraph: CompiledGPUCommandGraph;
   private readonly device: Device;
 
   constructor(device: Device, props: ScientificFlowGraphProps) {
@@ -64,7 +66,7 @@ export class ScientificFlowGraph {
       });
       if (props.timeRange)
         this.simulation.setTimeInterval(this.field, this.nextField, props.timeRange);
-      const graph = new GPUCommandGraph<{deltaTime: number; substeps: number}>(device, {
+      const graph = new GPUCommandGraph(device, {
         id: 'scientific-flow'
       });
       const byteLength = this.simulation.output.byteLength;
@@ -83,7 +85,7 @@ export class ScientificFlowGraph {
       const velocity = graph.importTexture({id: 'flow-velocity', ...textureDescriptor});
       const nextVelocity = graph.importTexture({id: 'flow-next-velocity', ...textureDescriptor});
       graph.add(
-        createScientificFlowNode<{deltaTime: number; substeps: number}>({
+        createScientificFlowNode({
           id: 'advect-particles',
           count: this.simulation.particleCount,
           previous,
@@ -93,8 +95,8 @@ export class ScientificFlowGraph {
           field: velocity,
           following: nextVelocity,
           compile: () => ({
-            encode: ({computePass, parameters, getBuffer, getTexture}) =>
-              this.simulation.encodeBound(computePass, parameters.deltaTime, parameters.substeps, {
+            encode: ({computePass, getBuffer, getTexture}) =>
+              this.simulation.dispatchBound(computePass, {
                 previous: getBuffer(previous),
                 next: getBuffer(next),
                 parameters: getBuffer(uniforms),
@@ -120,27 +122,31 @@ export class ScientificFlowGraph {
 
   /** Advance by at most 1/30 second and submit. No particle readback is performed. */
   step(deltaTime: number): Buffer {
-    this.simulation.validateStep(deltaTime);
-    const encoder = this.device.createCommandEncoder();
-    this.record(encoder, deltaTime);
-    this.device.submit(encoder.finish());
-    return this.output;
+    return this.submitStep(deltaTime, 1);
   }
 
-  /** Encode the compiled graph and return its inspection handle; the caller controls submission. */
-  record(encoder: CommandEncoder, deltaTime: number, substeps = 1): GPUCommandGraphEncoding {
-    this.simulation.validateStep(deltaTime, substeps);
-    return this.commandGraph.encode(encoder, {
-      parameters: {deltaTime, substeps},
-      textures: {
-        'flow-velocity': this.field.texture,
-        'flow-next-velocity': this.nextField.texture
-      },
-      buffers: {
-        'flow-previous': this.output,
-        'flow-next': this.previous
-      }
-    });
+  /** Record a tentative step. The output can feed other GPU work in this frame. */
+  record(frame: GPUGraphFrame, deltaTime: number, substeps?: number): FlowGraphStep;
+  /** Record a step on a raw encoder and advance the CPU state immediately. Submit before reuse. */
+  record(encoder: CommandEncoder, deltaTime: number, substeps?: number): GPUCommandGraphEncoding;
+  record(
+    target: CommandEncoder | GPUGraphFrame,
+    deltaTime: number,
+    substeps = 1
+  ): FlowGraphStep | GPUCommandGraphEncoding {
+    return this.simulation.recordStep(target, deltaTime, substeps, encoder =>
+      this.commandGraph.encode(encoder, {
+        parameters: undefined,
+        textures: {
+          'flow-velocity': this.field.texture,
+          'flow-next-velocity': this.nextField.texture
+        },
+        buffers: {
+          'flow-previous': this.output,
+          'flow-next': this.previous
+        }
+      })
+    );
   }
 
   get field(): ScientificFlowField {
@@ -165,17 +171,20 @@ export class ScientificFlowGraph {
   /** Advance an interval using half-cell/1/30-second bounded substeps in one GPU dispatch. */
   advance(deltaTime: number): Buffer {
     const substeps = Math.max(1, Math.ceil(deltaTime / this.simulation.maximumTimeStep));
-    const stepTime = deltaTime / substeps;
-    this.simulation.validateStep(stepTime, substeps);
-    const encoder = this.device.createCommandEncoder();
-    this.record(encoder, stepTime, substeps);
-    this.device.submit(encoder.finish());
+    return this.submitStep(deltaTime / substeps, substeps);
+  }
+
+  private submitStep(deltaTime: number, substeps: number): Buffer {
+    using frame = new GPUGraphFrame(this.device.createCommandEncoder());
+    this.record(frame, deltaTime, substeps);
+    frame.submit();
+    frame.complete();
     return this.output;
   }
 
   /** At the interval endpoint, retain its last snapshot and upload the following one. */
   setNextSnapshot(input: ScientificFlowInput, endTime: number): void {
-    // Submit previously recorded commands before rotating or destroying their textures.
+    this.simulation.assertFrameIdle();
     if (this.nextField === this.field) throw new Error('A temporal field pair is required');
     const nextField = new ScientificFlowField(this.device, {
       input,
@@ -206,6 +215,7 @@ export class ScientificFlowGraph {
   }
 
   destroy(): void {
+    this.simulation.assertFrameIdle();
     this.commandGraph.destroy();
     this.simulation.destroy();
     this.field.destroy();

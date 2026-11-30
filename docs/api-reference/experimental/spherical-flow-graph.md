@@ -57,12 +57,26 @@ Qualify both spatial resolution and timestep for each field.
 substeps and performs no CPU readback. Choose a physical timestep appropriate to
 the field and radius: very small angular increments can accumulate float32
 rounding error, so smaller steps do not always improve accuracy. There is no
-frame-rate-based default. For caller-owned submission, use
-`record(encoder, deltaTime, substeps)`, then submit before recording again or
-rotating snapshots. `commandGraph` exposes the actual compute pass for graph
-inspection and profiling. The graph owns its two particle buffers, snapshots,
-uniforms and kernel; `destroy()` releases them. Finish using recorded commands
-before destruction.
+frame-rate-based default. Use a `GPUGraphFrame` to encode an advance and its
+consumers together. `ScientificFlowGraph` and `SphericalFlowGraph` both
+accept this form.
+
+```ts
+import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
+
+using frame = new GPUGraphFrame(device.createCommandEncoder());
+const step = flow.record(frame, deltaTime, substeps);
+encodeTrails(frame.commandEncoder, step.previous, step.output);
+frame.submit();
+frame.complete();
+```
+
+The step's buffers are available to commands in the frame. The controller
+publishes its clock and swaps the particle-buffer roles when the submitted
+frame completes. Closing the frame before submission discards the step. Finish
+the pending frame before recording another step, replacing snapshots, or
+destroying the controller. `step.encoding` and `commandGraph` are available for
+inspection and profiling.
 
 ## Qualification and limits
 
