@@ -90,6 +90,27 @@ Use consistent units. Metres, kilograms and seconds are a useful convention;
 angular velocities use radians per second and rotations use quaternions in xyzw
 order. Changing world scale also changes meaningful slop, sleep and speed thresholds.
 
+### Submit physics and rendering together
+
+Add `gpuStepRigidBodyWorld`, borrow its `poseMatrices` for the draw pass, and compile the
+command graph once. Both passes record into the same frame.
+
+```ts
+import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
+
+{
+  using frame = new GPUGraphFrame(device.createCommandEncoder());
+  compiled.encode(frame.commandEncoder, {parameters: undefined});
+  if (shouldPresent) frame.submit();
+}
+```
+
+Leaving the scope without submitting abandons both the solver step and the draw. The next
+submitted step starts from the previous GPU state. Immediate control calls such as
+`world.applyImpulse()` have their own queue ordering. Apply them between submissions.
+If a controller keeps a CPU accumulator, advance its snapshot when the frame completes
+successfully. The app owns the wall clock.
+
 ## Ownership and mutation
 
 `GPUSphereWorld` borrows required position/velocity buffers and can borrow optional

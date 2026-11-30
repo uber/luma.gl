@@ -5,7 +5,7 @@
 import {expect, it} from 'vitest';
 import {Buffer, Texture} from '@luma.gl/core';
 import {Model} from '@luma.gl/engine';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph, GPUGraphFrame} from '@luma.gl/graph/gpu-core';
 import {
   gpuStepVolumetricFire,
   makeVolumetricFireSimulationUniformData,
@@ -37,7 +37,7 @@ const PASSIVE_STEP_OPTIONS = {
   reset: false
 } as const satisfies Omit<VolumetricFireSimulationStepOptions, 'deltaTime'>;
 
-it('renders the updated fire volume in the enclosing graph', async ({skip}) => {
+it('renders the fire volume without publishing a discarded reset', async ({skip}) => {
   const device = await getWebGPUTestDevice();
   if (!device) return skip();
 
@@ -127,31 +127,40 @@ it('renders the updated fire volume in the enclosing graph', async ({skip}) => {
     });
 
     using compiled = graph.compile();
-    const encoder = device.createCommandEncoder();
     const activeEmitters = [
       {position: [0.5, 0.5, 0.5], radius: 0.3, density: 1, rate: 60}
     ] as const;
-    try {
-      for (const [frameIndex, emitters] of [activeEmitters, []].entries()) {
-        compiled.encode(encoder, {
-          parameters: {fire: {...PASSIVE_STEP_OPTIONS, deltaTime: 1 / 60, reset: true, emitters}}
-        });
-        encoder.copyTextureToBuffer({
+    const passiveStep = {...PASSIVE_STEP_OPTIONS, deltaTime: 1 / 60};
+    const resetStep = {...passiveStep, reset: true};
+    {
+      using initial = new GPUGraphFrame(device.createCommandEncoder());
+      compiled.encode(initial.commandEncoder, {
+        parameters: {fire: {...resetStep, emitters: activeEmitters}}
+      });
+      initial.submit();
+    }
+    {
+      using discarded = new GPUGraphFrame(device.createCommandEncoder());
+      compiled.encode(discarded.commandEncoder, {parameters: {fire: resetStep}});
+    }
+    {
+      using frame = new GPUGraphFrame(device.createCommandEncoder());
+      for (const [resultIndex, fire] of [passiveStep, resetStep].entries()) {
+        compiled.encode(frame.commandEncoder, {parameters: {fire}});
+        frame.commandEncoder.copyTextureToBuffer({
           sourceTexture: outputTexture,
           destinationBuffer: readback,
           width: 1,
           height: 1,
           bytesPerRow,
-          byteOffset: frameIndex * bytesPerRow
+          byteOffset: resultIndex * bytesPerRow
         });
       }
-      device.submit(encoder.finish());
-      const pixels = await readback.readAsync();
-      expect(pixels[0]).toBeGreaterThan(20);
-      expect(pixels[bytesPerRow]).toBe(0);
-    } finally {
-      encoder.destroy();
+      frame.submit();
     }
+    const pixels = await readback.readAsync();
+    expect(pixels[0]).toBeGreaterThan(20);
+    expect(pixels[bytesPerRow]).toBe(0);
     expect(renderedVolume?.destroyed).toBe(false);
     compiled.destroy();
     expect(renderedVolume?.destroyed).toBe(true);

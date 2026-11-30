@@ -104,10 +104,25 @@ const {combustion} = graph.getContribution<GPUStepVolumetricFireResult>('fire');
 // Bind getTextureView(combustion) inside that pass's encode callback.
 ```
 
-Compile the graph after adding the render pass. Each encoding first uploads that frame's fire
-parameters, advances the persistent volume, and lets the render pass sample the result. The
-caller submits the encoder. The compiled graph owns the velocity and combustion textures. A
-supplied obstacle texture stays caller-owned and must remain available while the graph uses it.
+Compile the graph after adding the render pass. Each encoding first uploads the fire parameters,
+advances the persistent volume, and lets the render pass sample the result. A shared frame makes
+one submission decision for the entire sequence.
+
+```ts
+import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
+
+{
+  using frame = new GPUGraphFrame(device.createCommandEncoder());
+  compiled.encode(frame.commandEncoder, {parameters: {fire: stepOptions}});
+  if (shouldPresent) frame.submit();
+}
+```
+
+If the frame is abandoned, the next step reads the last submitted volume, even if the abandoned
+step requested a reset. The app supplies the time and timestep. A controller that also publishes
+CPU state can use [frame history](/docs/api-reference/experimental/gpu-core/gpu-command-graph#retained-texture-history-without-copies).
+The compiled graph owns the velocity and combustion textures. Keep a caller-supplied obstacle
+texture alive while the graph uses it.
 
 ## Constructor
 

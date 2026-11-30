@@ -131,6 +131,21 @@ selected output. A prepared execution encodes once. See [values and state](./gpu
 for the detailed lifetime rules and [CPU and GPU data flow](./data-flow.md) for programs
 with asynchronous CPU stages.
 
+## 5. Add work from a GPU library
+
+Choose the graph that matches the inputs you already have.
+
+| Inputs and output you need | How to add the work | Example |
+| --- | --- | --- |
+| Named inputs connected to other operations | `graph.add(definition, props)` on `GPUGraph`. Use the output names in downstream operations. | [Raster smoothing and gradients](/docs/api-reference/experimental/gpu-raster/operations-filters-morphology#compose-smoothing-and-gradients) |
+| Existing GPU buffers or textures, with results to consume before compiling | `graph.add(query, {id})` or `graph.add(definition, props)` on `GPUCommandGraph`. Borrow typed views with `graph.getContribution(id, queryOrDefinition)`. | [Shared topology and traversal](/docs/api-reference/experimental/gpu-graph-traversal), [indexed vector search](./gpu-vector-search.md) |
+| Concrete GPU commands inside an existing command graph | `graph.add(producer)`. The producer supplies compute, render, or copy nodes. | [Nested effect commands](/docs/api-guide/shaders/declarative-effects#chain-graph-gtao-and-ssgi) |
+
+A contribution's views stay valid while their enclosing graph owns the allocations.
+After compiling, encode producers and consumers together. For a frame that may be
+abandoned, use [`GPUGraphFrame`](/docs/api-reference/experimental/gpu-core/gpu-command-graph#retained-texture-history-without-copies) to submit all recorded work
+and publish any attached history together.
+
 ## Where to go next
 
 - [Graph inputs, results, and state](./gpu-graph-values.md): declarations, execution bindings, ownership, and sizing.

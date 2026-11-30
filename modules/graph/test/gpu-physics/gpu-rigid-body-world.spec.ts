@@ -9,6 +9,7 @@ import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {waitForSubmittedPhysicsWork} from './physics-test-utils';
 import {
   GPUCommandGraph,
+  GPUGraphFrame,
   GPUGather,
   createTransientView,
   getViewBinding
@@ -182,7 +183,7 @@ it('composes a graph-owned rigid-body step with a GPU pose gather', async ({skip
   }
 });
 
-it('renders a borrowed rigid-body world from its solved pose in the same graph', async ({skip}) => {
+it('renders one submitted rigid-body step after discarding a frame', async ({skip}) => {
   const device = await getWebGPUTestDevice();
   if (!device) return skip();
   const world = new GPURigidBodyWorld({
@@ -225,7 +226,8 @@ it('renders a borrowed rigid-body world from its solved pose in the same graph',
   return vec4f(corners[index], 0.0, 1.0);
 }
 @fragment fn fragmentMain() -> @location(0) vec4f {
-  return vec4f(select(0.0, 1.0, poses[0][3].x > 3.02), 0.0, 0.0, 1.0);
+  let x = poses[0][3].x;
+  return vec4f(select(0.0, 1.0, x > 3.02 && x < 3.05), 0.0, 0.0, 1.0);
 }`,
           vertexCount: 3,
           colorAttachmentFormats: ['rgba8unorm'],
@@ -244,22 +246,27 @@ it('renders a borrowed rigid-body world from its solved pose in the same graph',
       }
     });
     using compiled = await graph.compileAsync();
-    const encoder = device.createCommandEncoder();
-    try {
-      compiled.encode(encoder, {parameters: undefined});
-      encoder.copyTextureToBuffer({
+    {
+      using discarded = new GPUGraphFrame(device.createCommandEncoder());
+      compiled.encode(discarded.commandEncoder, {parameters: undefined});
+    }
+    expect(submit).not.toHaveBeenCalled();
+
+    {
+      using frame = new GPUGraphFrame(device.createCommandEncoder());
+      compiled.encode(frame.commandEncoder, {parameters: undefined});
+      frame.commandEncoder.copyTextureToBuffer({
         sourceTexture: color,
         destinationBuffer: readback,
         width: 1,
         height: 1,
         bytesPerRow: 256
       });
-      expect(submit).not.toHaveBeenCalled();
-      device.submit(encoder.finish());
-      expect(Array.from((await readback.readAsync()).subarray(0, 4))).toEqual([255, 0, 0, 255]);
-    } finally {
-      encoder.destroy();
+      frame.submit();
     }
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(Array.from((await readback.readAsync()).subarray(0, 4))).toEqual([255, 0, 0, 255]);
+    expect((await world.readState())[0].position[0]).toBeCloseTo(3 + 2 / 60, 5);
     compiled.destroy();
     expect(world.poseMatrices?.destroyed).toBe(false);
     expect(world.positions?.destroyed).toBe(false);
