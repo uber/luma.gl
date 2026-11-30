@@ -3,12 +3,13 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {GPUA5CellBoundary} from '@luma.gl/graph/gpu-a5';
+import {ArrowDggsPolygonRenderer} from '../../../../examples/arrow/arrow-dggs-polygons/arrow-dggs-polygon-renderer';
 import {
   GPUH3CellBoundary,
   GPUH3CellBoundaryOffsets,
   GPUH3CompactCellBoundary
 } from '@luma.gl/graph/gpu-h3';
-import {Buffer} from '@luma.gl/core';
+import {Texture, Buffer} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {
   GPUDGGSCellBoundary,
@@ -73,6 +74,72 @@ const QUADRILATERALS = {
     ]
   }
 };
+
+it('renders projected boundaries from both key sources in the Global Grids example', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+
+  const width = 256;
+  const height = 128;
+  const target = device.createTexture({
+    width,
+    height,
+    format: device.preferredColorFormat,
+    usage: Texture.RENDER_ATTACHMENT | Texture.COPY_SRC
+  });
+  const framebuffer = device.createFramebuffer({width, height, colorAttachments: [target]});
+  const memory = target.computeMemoryLayout({width, height});
+  const readback = device.createBuffer({
+    byteLength: memory.byteLength,
+    usage: Buffer.COPY_DST | Buffer.MAP_READ
+  });
+  const renderer = new ArrowDggsPolygonRenderer(device, {encoding: 'h3'});
+  try {
+    for (const encoding of ['geohash', 'quadkey', 's2', 'a5', 'h3'] as const) {
+      let packedPixels: Uint8Array | undefined;
+      for (const sourceKind of ['uint64', 'utf8'] as const) {
+        renderer.setProps({encoding, sourceKind});
+        expect(renderer.getMetrics().rowCount).toBe(renderer.uint64Table.numRows);
+        const encoder = device.createCommandEncoder();
+        try {
+          renderer.predraw(encoder);
+          const pass = encoder.beginRenderPass({framebuffer, clearColor: [0, 0, 0, 1]});
+          try {
+            renderer.draw(pass, {aspect: width / height});
+          } finally {
+            pass.end();
+          }
+          device.submit(encoder.finish());
+        } finally {
+          encoder.destroy();
+        }
+        target.readBuffer({width, height}, readback);
+        const bytes = await readback.readAsync();
+        expect(
+          bytes.some((component, index) => index % 4 !== 3 && component > 0),
+          `${encoding} ${sourceKind} draws at least one edge`
+        ).toBe(true);
+        if (packedPixels) {
+          const expected = packedPixels;
+          const differences = bytes.reduce(
+            (count, component, index) => count + Number(component !== expected[index]),
+            0
+          );
+          expect(differences, `${encoding} has matching projected paths from both sources`).toBe(0);
+        } else {
+          packedPixels = bytes;
+        }
+      }
+    }
+  } finally {
+    renderer.destroy();
+    readback.destroy();
+    framebuffer.destroy();
+    target.destroy();
+  }
+});
 
 it.for([
   'h3',

@@ -13,7 +13,7 @@ import {ArrowExamplePanelManager, makeArrowExamplePanelHostHtml} from '../arrow-
 
 export const title = 'Global Grids: Uint64, Utf8';
 export const description =
-  'Parses geohash, quadkey, S2, A5, and H3 cell ids into Uint64 keys on the GPU, generates boundary paths, and renders them through the storage-backed Arrow path model.';
+  'Decodes Arrow geohash, quadkey, S2, A5, and H3 cell IDs, then generates, projects, and draws their boundaries on the GPU.';
 
 export class ArrowDggsPolygonDataSourceController extends AnimationLoopTemplate {
   static info = makeArrowExamplePanelHostHtml();
@@ -71,6 +71,7 @@ export class ArrowDggsPolygonDataSourceController extends AnimationLoopTemplate 
   }
 
   override onRender({aspect, device}: AnimationProps): void {
+    this.layer?.predraw(device.commandEncoder);
     const renderPass = device.beginRenderPass({clearColor: [0.015, 0.035, 0.07, 1]});
     this.layer?.draw(renderPass, {aspect});
     renderPass.end();

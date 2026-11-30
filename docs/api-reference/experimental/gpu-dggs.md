@@ -197,6 +197,12 @@ Within each projected chunk, cell row `i` begins at
 ring. Skip rows with count zero and ignore vertices past each ring's count. Fixed slots let the
 graph allocate storage from the bound chunk lengths before the GPU writes the actual counts.
 
+The [Global Grids example](/examples/arrow/arrow-dggs-polygons) uses this sequence for both packed Uint64 and UTF-8 inputs.
+It records boundary generation and projection on the render encoder, then draws directly from
+the projected vertex and count buffers. Each line instance can recover its source cell within the chunk by
+dividing the instance index by the number of segment slots per cell. The shader skips zero
+counts and padded segments, so invalid cells do not shift later rows.
+
 ## Compact H3 boundaries
 
 Use `GPUH3CellBoundaryOffsets` and `GPUH3CompactCellBoundary` for packed H3 rings
