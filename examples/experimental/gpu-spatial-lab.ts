@@ -7,11 +7,8 @@ import {GPUCommandGraphDebugPanel} from '../gpu-command-graph-debug-panel';
 
 import {Buffer, type Device} from '@luma.gl/core';
 import {AnimationLoopTemplate, Model, OrbitControls, type AnimationProps} from '@luma.gl/engine';
-import {
-  GPUCommandGraph,
-  GPUCommandGraphInspector,
-  type CompiledGPUCommandGraph
-} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraphInspector} from '@luma.gl/graph/gpu-graph/diagnostics';
 import {GPUReduction} from '@luma.gl/graph/gpu-primitives';
 import {
   gpuMeshFaceNormals,

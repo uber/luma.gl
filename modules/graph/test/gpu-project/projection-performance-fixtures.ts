@@ -3,7 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {projectionEngine} from '@math.gl/geospatial/projection';
-import {planCRSProjection, createCRSProjectionCPUBenchmarks} from '@luma.gl/graph/gpu-project-crs';
+import {planCRSProjection} from '@luma.gl/graph/gpu-project-crs';
+import {createCRSProjectionCPUBenchmarks} from '@luma.gl/graph/gpu-project/benchmarks';
 import type {ProjectionBounds, ProjectionCoordinates} from '@luma.gl/graph/gpu-project';
 import type {ProjectionProgramBenchmarkOptions} from '@luma.gl/graph/gpu-project/benchmarks';
 import {

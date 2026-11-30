@@ -154,7 +154,7 @@ stays in math.gl GeoArrow descriptors. Unsupported layouts are rejected, not sil
 
 `projectCPUVector` uses these direct descriptors, batches contiguous valid coordinate spans,
 skips null rows, and preserves the original name, format, chunks and list topology.
-`tessellateGeoArrowColumnToCPUVectors` calls math.gl directly for full polygon descriptors,
+`tessellateGeoArrowColumnToCPUVectors` from `@luma.gl/graph/arrow` calls math.gl directly for full polygon descriptors,
 including holes and multipolygons. Resource limits are forwarded. No renderer color arrays
 are generated. Math.gl's current tessellator still materializes geometry rows internally;
 this path is not a zero-allocation tessellator. Clipping/resampling streams and worker

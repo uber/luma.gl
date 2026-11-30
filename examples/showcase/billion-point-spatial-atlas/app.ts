@@ -11,9 +11,9 @@ import {
   type CompiledGPUCommandGraph,
   GPUCommandGraph,
   type GPUCommandGraphEncoding,
-  type GPUCommandGraphTimingReport,
-  GPUCommandGraphInspector
+  type GPUCommandGraphTimingReport
 } from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraphInspector} from '@luma.gl/graph/gpu-graph/diagnostics';
 import {DrawCommandBuffer, GPUReadbackRing, type GPUReadbackTicket} from '@luma.gl/graph/execution';
 import {
   decodeGPUIndexPickInfo,

@@ -9,9 +9,9 @@ import {GPUData, GPUVector, type GPUVectorFormat} from '@luma.gl/graph/gpu-data'
 import {Bool, BufferType, Data, DataType, FixedSizeList, Float32, List, Vector} from 'apache-arrow';
 import {
   getArrowVariableLengthAttributeDataBufferSource,
-  getRequiredArrowGPUVectorDataType,
-  type GPUDataReadbackMetadata
+  getRequiredArrowGPUVectorDataType
 } from '@luma.gl/graph/arrow/adapters';
+import {type GPUDataReadbackMetadata} from '@luma.gl/graph/gpu-data';
 import {makeGPUVectorFromArrow, readArrowGPUVectorAsync} from '@luma.gl/graph/arrow';
 import {isVariableLengthAttributeArrowType} from '@luma.gl/graph/arrow/adapters';
 

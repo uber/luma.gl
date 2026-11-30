@@ -337,7 +337,7 @@ GPU results own their uploaded buffers. CPU readback owns its returned arrays. M
 copied so callers can retain source vectors independently. These helpers do not expand the
 portable numeric graph callback contract to list data.
 
-`projectCPUVector(vector, projection)` from `@luma.gl/graph/arrow` projects Float32 xy/xyz
+`projectCPUVector(vector, projection)` from `@luma.gl/graph/gpu-project-geoarrow` projects Float32 xy/xyz
 coordinates while preserving single-level list topology and validity. Null rows are skipped.
 `tessellateCPUVectorPolygons(vector)` handles one simple polygon ring per list row, using the
 existing math.gl-backed Arrow tessellator. It returns vertex-list positions, indices and source
@@ -348,7 +348,7 @@ helper for use by polygon GPU models.
 For polygon indices, upload with `{usage: Buffer.INDEX, indexType: 'uint32'}` as the third
 argument to `makeGPUVectorFromCPUVector`.
 
-The CPU geometry helpers are also available from `@luma.gl/graph/gpu-project-geoarrow` without
+The CPU coordinate projection and descriptor adapters are available from `@luma.gl/graph/gpu-project-geoarrow` without
 loading Apache Arrow. `makeGeoArrowColumnFromCPUVector` borrows packed Float32 coordinates,
 validity and list offsets directly into math.gl descriptors; strided data is packed.
 `makeCPUVectorFromGeoArrowColumn` borrows normalized interleaved Float32 point/linestring/
@@ -356,8 +356,8 @@ multipoint descriptors. Explicit dimensions distinguish XYZ from XYM. Unsupporte
 sliced-offset, separated or nullable-child layouts are rejected rather than flattened.
 
 `tessellateGeoArrowColumnToCPUVectors(column, options)` accepts full math.gl GeoArrow columns,
-including polygon holes and multipolygons, and forwards resource limits. It calls math.gl
-without Apache Arrow or renderer color preparation. Math.gl still materializes geometry rows
+including polygon holes and multipolygons, and forwards resource limits. It calls math.gl directly.
+Math.gl still materializes geometry rows
 internally. Full geometry nesting remains in GeoArrow descriptors rather than CPUVector.
 
 ## Layer-facing coordinate projection graph

@@ -15,7 +15,6 @@ import {prepareCRSProjection} from './projection-engine';
 import {prepareProjectionReferences} from './projection-crs-input';
 export {prepareCRSProjection, prepareCRSProjectionAsync} from './projection-engine';
 export type {PrepareCRSProjectionOptions, PreparedCRSProjectionResult} from './projection-engine';
-export {createCRSProjectionCPUBenchmarks} from './projection-crs-benchmark';
 export {ProjectionTableTransform, ProjectionTableError} from './projection-table-transform';
 export type {ProjectionTableBatch, ProjectedTableBatch} from './projection-table-transform';
 export {ProjectionRenderTransform} from './projection-render-transform';
@@ -33,14 +32,6 @@ import {
   lowerCRSProjection
 } from './projection-crs-lowering';
 import type {ProjectionBounds, ProjectionProvider} from './types';
-
-export type {ProjectionPlanningReason} from './projection-pipeline';
-
-export {ProjectionPlanningError} from './projection-planning';
-export type {
-  ProjectionPlanningResult,
-  AdaptiveProjectionOptions
-} from './projection-planning';
 
 import {
   ProjectionPlanningError,

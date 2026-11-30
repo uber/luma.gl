@@ -256,6 +256,31 @@ assert.equal(require('@luma.gl/graph/gpu-simple-graph-webgpu').interleave,
   require('@luma.gl/graph/gpu-simple-graph/webgpu').interleave);
 process.stdout.write('Verified SimpleGraph evaluator identity and backend entries.\n');
 
+// Verify the migration paths and prevent the old exports from returning.
+const graphExportMoves = [
+  ['gpu-graph', 'gpu-graph/diagnostics', [
+    'inspectGPUGraphCompilation', 'GPUCommandGraphInspector', 'GPUBufferCapture',
+    'GPUCommandGraphAutotuner', 'GPUCommandGraphExecutionBudgetController',
+    'GPUCommandGraphSubmissionPacer'
+  ]],
+  ['gpu-project-crs', 'gpu-project', ['ProjectionPlanningError']],
+  ['gpu-dggs', 'gpu-h3', ['GPUH3CellBoundaryOffsets', 'GPUH3CompactCellBoundary']],
+  ['arrow', 'arrow/adapters', ['getArrowVectorBufferSource', 'getRequiredArrowGPUVectorDataType']],
+  ['arrow', 'gpu-project-geoarrow', ['projectCPUVector']],
+  ['gpu-project-geoarrow', 'arrow', ['tessellateCPUVectorPolygons', 'tessellateGeoArrowColumnToCPUVectors']],
+  ['gpu-project-crs', 'gpu-project/benchmarks', ['createCRSProjectionCPUBenchmarks']]
+];
+for (const load of [specifier => require(specifier), specifier => import(specifier)]) {
+  for (const [previous, current, names] of graphExportMoves) {
+    const previousEntry = await load('@luma.gl/graph/' + previous);
+    const currentEntry = await load('@luma.gl/graph/' + current);
+    for (const name of names) {
+      assert.equal(typeof currentEntry[name], 'function', current + ' must export ' + name);
+      assert.equal(name in previousEntry, false, previous + ' still exports ' + name);
+    }
+  }
+}
+
 // Use Node's actual export resolver to catch accidental forwarding paths.
 for (const specifier of [
   '@luma.gl/graph',

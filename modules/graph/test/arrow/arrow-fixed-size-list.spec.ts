@@ -7,7 +7,6 @@ import {
   expandArrowVector,
   getArrowFixedSizeListValues,
   getArrowMatrixVectorInfo,
-  getArrowVectorBufferSource,
   getArrowVectorByteLength,
   isArrowFixedSizeListVector,
   makeArrowVectorFromArray,
@@ -19,6 +18,7 @@ import {
   readArrowGPUDataAsync,
   readArrowGPUVectorAsync
 } from '@luma.gl/graph/arrow';
+import {getArrowVectorBufferSource} from '@luma.gl/graph/arrow/adapters';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {NullDevice} from '@luma.gl/core/test-utils';

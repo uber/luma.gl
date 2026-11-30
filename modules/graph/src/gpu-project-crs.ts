@@ -7,11 +7,9 @@ export {
   planCRSProjection,
   prepareCRSProjection,
   prepareCRSProjectionAsync,
-  createCRSProjectionCPUBenchmarks,
   ProjectionTableTransform,
   ProjectionRenderTransform,
-  ProjectionTableError,
-  ProjectionPlanningError
+  ProjectionTableError
 } from './gpu-project/crs';
 export type {
   PrepareCRSProjectionOptions,
@@ -20,9 +18,6 @@ export type {
   ProjectedTableBatch,
   ProjectionRenderFrame,
   ProjectedRenderPosition,
-  ProjectionPlanningReason,
-  ProjectionPlanningResult,
-  AdaptiveProjectionOptions,
   PlanProjectionPipelineOptions,
   PlanCRSProjectionOptions
 } from './gpu-project/crs';

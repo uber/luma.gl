@@ -5,11 +5,8 @@
 import {Buffer, type Device} from '@luma.gl/core';
 import {AnimationLoopTemplate, Model, type AnimationProps} from '@luma.gl/engine';
 import {GPUData, GPUVector, type GPUVectorFormat} from '@luma.gl/graph/gpu-data';
-import {
-  GPUCommandGraph,
-  GPUCommandGraphInspector,
-  type CompiledGPUCommandGraph
-} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraphInspector} from '@luma.gl/graph/gpu-graph/diagnostics';
 import {gpuTimeSeriesEnvelope} from '@luma.gl/graph/gpu-timeseries';
 import {GAP_END, GAP_START, INCIDENT_SAMPLE, SAMPLE_COUNT, SERIES, makeTelemetry} from './data';
 
