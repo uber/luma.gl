@@ -51,6 +51,7 @@ it('projects named chunks and feeds an expression in a caller-owned submission',
   });
   const submit = vi.spyOn(device, 'submit');
   const encoder = device.createCommandEncoder();
+  const readback = device.createBuffer({byteLength: 24, usage: Buffer.COPY_DST | Buffer.MAP_READ});
   try {
     expect(compiled.supportsCallerOwnedEncoding).toBe(true);
     const execution = compiled.prepare({inputs: {positions: input}});
@@ -58,20 +59,28 @@ it('projects named chunks and feeds an expression in a caller-owned submission',
       expect(execution.outputs.x.data.map(chunk => chunk.length)).toEqual([2, 1]);
       expect(execution.outputs.validity.data.map(chunk => chunk.length)).toEqual([2, 1]);
       execution.encode(encoder);
+      let destinationOffset = 0;
+      for (const vector of [execution.outputs.x, execution.outputs.validity]) {
+        for (const chunk of vector.data) {
+          const source = chunk.buffer instanceof Buffer ? chunk.buffer : chunk.buffer.buffer;
+          const size = chunk.length * 4;
+          encoder.copyBufferToBuffer({
+            sourceBuffer: source,
+            sourceOffset: chunk.byteOffset,
+            destinationBuffer: readback,
+            destinationOffset,
+            size
+          });
+          destinationOffset += size;
+        }
+      }
       expect(submit).not.toHaveBeenCalled();
       device.submit(encoder.finish());
-      const x = await Promise.all(
-        execution.outputs.x.data.map(async chunk =>
-          Array.from(new Float32Array((await chunk.buffer.readAsync()).buffer))
-        )
-      );
-      const validity = await Promise.all(
-        execution.outputs.validity.data.map(async chunk =>
-          Array.from(new Uint32Array((await chunk.buffer.readAsync()).buffer))
-        )
-      );
-      expect(x).toEqual([[3, 7], [11]]);
-      expect(validity).toEqual([[1, 1], [1]]);
+      const bytes = await readback.readAsync();
+      expect(Array.from(new Float32Array(bytes.buffer, bytes.byteOffset, 3))).toEqual([3, 7, 11]);
+      expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset + 12, 3))).toEqual([
+        1, 1, 1
+      ]);
     } finally {
       execution.destroy();
       execution.outputs.x.destroy();
@@ -80,6 +89,7 @@ it('projects named chunks and feeds an expression in a caller-owned submission',
   } finally {
     submit.mockRestore();
     encoder.destroy();
+    readback.destroy();
     compiled.destroy();
     input.destroy();
   }
