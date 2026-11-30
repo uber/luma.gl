@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
 import {Buffer, type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
@@ -293,6 +294,11 @@ export class GPUVirtualGeometrySelection {
     nodes.push(...addFinalizePass(graph, this, compactedClusterIds, selectedTotalCount));
 
     return nodes;
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Destroys selector-owned masks, compacted IDs, counts, and packed view storage. */

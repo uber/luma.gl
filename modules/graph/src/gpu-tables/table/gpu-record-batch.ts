@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../../utils/graph-dispose';
 import type {BufferLayout, VertexFormat} from '@luma.gl/core';
 import type {GPUData} from '@luma.gl/graph/gpu-data';
 import type {GPUField, GPUSchema, GPUTypeMap} from './gpu-schema';
@@ -93,6 +94,11 @@ export class GPURecordBatch<T extends GPUTypeMap = GPUTypeMap> {
     };
     this.numCols = resolvedFields.length;
     this.sourceInfo = sourceInfo ? {...sourceInfo} : sourceInfo;
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Destroys every owned GPU data chunk retained by this batch. */

@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuProj.
 
+import {graphDispose} from '../utils/graph-dispose';
 import {Buffer} from '@luma.gl/core';
 import {
   getViewElementOffset,
@@ -363,6 +364,11 @@ fn main(@builtin(workgroup_id) workgroupId: vec3u, @builtin(local_invocation_id)
 }`
     });
     return true;
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Only the internally allocated parameter storage is owned by this contributor. */

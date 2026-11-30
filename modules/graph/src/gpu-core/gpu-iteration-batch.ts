@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import {assert, Buffer, type Device} from '@luma.gl/core';
 import {
   GPUCommandGraph,
@@ -105,6 +106,11 @@ export class GPUIterationBatch<Parameters = void> {
       tail?.destroy();
       this.running = false;
     }
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   destroy(): void {

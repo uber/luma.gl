@@ -65,6 +65,34 @@ graph does not silently concatenate or repack data. Reuse is within one invocati
 cache shared between concurrent executions. See [values and storage](./gpu-graph-values.md)
 for state, targets, lifetime rules, and allocation limits.
 
+### Scoped cleanup with `using`
+
+Compiled graphs, prepared executions, state, and owned vectors support `Symbol.dispose`.
+A `using` declaration runs their normal cleanup at the end of the scope, including on early
+return or error. Declare owners before the resources that depend on them so cleanup happens in
+reverse order.
+
+```ts
+{
+  using program = graph.compile(device, {outputs: ['result']});
+  using execution = program.prepare({inputs: {values, scale: 3}});
+  using result = execution.outputs.result;
+
+  execution.encode(encoder);
+  addDownstreamCommands(encoder, result);
+  device.submit(encoder.finish());
+}
+```
+
+Keep the scope open through submission or discard the encoder before leaving the scope.
+Prepared execution cleanup releases scratch and keeps returned outputs alive. Give an allocated
+output its own `using` declaration when that scope owns it. Keep borrowed inputs or output targets
+under their original owner.
+
+Use a runtime with `Symbol.dispose`, or load its polyfill before importing the graph package.
+TypeScript projects can include `ESNext.Disposable` in their compiler libraries.
+`destroy()` remains available for resources that outlive a lexical scope.
+
 ## 4. Compose with a frame
 
 Use the same compiled graph and input vector with a new scale. Here a buffer copy

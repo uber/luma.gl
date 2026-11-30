@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuProj.
 
+import {graphDispose} from '../utils/graph-dispose';
 import {Buffer, type Device} from '@luma.gl/core';
 import {GPUData} from '@luma.gl/graph/gpu-data';
 import type {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
@@ -173,6 +174,11 @@ export class GPUProjectionTable {
       this.contributors.push(contributor);
       contributor.addToGraph(graph);
     }
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Call after submitted work completes. Never destroys input data or the caller's graph. */

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../../utils/graph-dispose';
 import {Buffer, type Texture, type Device, type ComputePass} from '@luma.gl/core';
 import type {Kernel} from '../../execution/compute/kernel';
 import {createScientificFlowKernel} from './scientific-flow-kernel';
@@ -211,6 +212,11 @@ export class ScientificFlowCompute {
     this.device.submit(encoder.finish());
     return this.output;
   }
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
+  }
+
   destroy(): void {
     this.kernel.destroy();
     this.uniforms.destroy();

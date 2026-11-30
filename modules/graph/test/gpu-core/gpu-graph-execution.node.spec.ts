@@ -203,3 +203,40 @@ test('preparation failure releases allocations and preserves borrowed input', ()
     device.destroy();
   }
 });
+
+test('using releases owned graph resources on exceptions and preserves borrowed buffers', () => {
+  const {device, input, compiled} = setup();
+  const inputBuffer = input.data[0].buffer;
+  const createBuffer = vi.spyOn(device, 'createBuffer');
+  const failure = new Error('stop after preparing');
+  let published: GPUVector | undefined;
+  try {
+    expect(() => {
+      using program = compiled;
+      using execution = program.prepare({inputs: {input}});
+      published = execution.outputs.result;
+      throw failure;
+    }).toThrow(failure);
+    expect(() => compiled.prepare({inputs: {input}})).toThrow();
+    const result = published!;
+    const outputBuffer = result.data[0].buffer;
+    const scratch = createBuffer.mock.results
+      .map(result => result.value)
+      .filter(buffer => buffer !== outputBuffer);
+    expect(scratch.length).toBeGreaterThan(0);
+    expect(scratch.every(buffer => buffer.destroyed)).toBe(true);
+    expect(outputBuffer.destroyed).toBe(false);
+    expect(inputBuffer.destroyed).toBe(false);
+    {
+      using ownedOutput = result;
+      expect(ownedOutput.data[0].buffer.destroyed).toBe(false);
+    }
+    expect(outputBuffer.destroyed).toBe(true);
+  } finally {
+    createBuffer.mockRestore();
+    published?.destroy();
+    input.destroy();
+    compiled.destroy();
+    device.destroy();
+  }
+});

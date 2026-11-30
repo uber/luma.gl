@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import {type BoundKernel, createBoundKernel} from '../gpu-core/utils/bound-kernel';
 
 import type {CommandEncoder, Device, Sampler, Texture} from '@luma.gl/core';
@@ -255,6 +256,11 @@ export class VolumetricFireSimulation {
       makeVolumetricFireSimulationUniformData(this.dimensions, options)
     );
     return this.compiled.encode(commandEncoder, {parameters: undefined});
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Releases graph-owned resources and simulation textures. */

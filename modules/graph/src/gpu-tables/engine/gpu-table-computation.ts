@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../../utils/graph-dispose';
 import {type Binding, type ComputePass, Device} from '@luma.gl/core';
 import {Kernel, type KernelProps} from '../../execution/compute/kernel';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
@@ -37,6 +38,11 @@ export type GPUTableComputationProps = Omit<KernelProps, 'source'> & {source?: s
 export class GPUTableComputation {
   readonly kernel: Kernel;
   readonly bindings: Record<string, Binding>;
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
+  }
 
   destroy(): void {
     this.kernel.destroy();

@@ -209,21 +209,13 @@ filtered rows from selected rows, and use the column validity mask to distinguis
 ```ts
 const graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
 const query = frame.filter(column('fare').isValid()).select(['fare']);
-const result = graph.add(query, {id: 'valid-fares'});
-try {
-  const fare = result.getColumn('fare');
-  addFareConsumer(graph, fare.values, result.selectionMask, fare.validity);
+using result = graph.add(query, {id: 'valid-fares'});
+const fare = result.getColumn('fare');
+addFareConsumer(graph, fare.values, result.selectionMask, fare.validity);
 
-  const compiled = graph.compile();
-  try {
-    compiled.encode(commandEncoder, {parameters: {}});
-    device.submit(commandEncoder.finish());
-  } finally {
-    compiled.destroy();
-  }
-} finally {
-  result.destroy();
-}
+using compiled = graph.compile();
+compiled.encode(commandEncoder, {parameters: {}});
+device.submit(commandEncoder.finish());
 ```
 
 Here `addFareConsumer` is application code that adds downstream work to the same graph.

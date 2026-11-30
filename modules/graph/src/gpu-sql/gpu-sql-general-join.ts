@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import type {CommandEncoder} from '@luma.gl/core';
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
 import type {Expression} from '@math.gl/sql/expressions';
@@ -74,6 +75,11 @@ export class CompiledGPUSQLGeneralJoin {
     this.pairs.encode(encoder);
     this.projection.graph.encode(encoder, {parameters});
     return this.result.encode(encoder, parameters);
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Releases all joined resources and the retained source leases. */

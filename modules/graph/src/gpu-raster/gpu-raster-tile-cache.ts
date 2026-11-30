@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import {Buffer, type Device} from '@luma.gl/core';
 import type {CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-core';
 import type {
@@ -145,6 +146,11 @@ export class GPURasterTileLease {
     return this.tile.bands;
   }
 
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.release();
+  }
+
   /** Releases an unencoded or already completed tile pin exactly once. */
   release(): void {
     if (this.released || this.releaseDeferred) return;
@@ -188,6 +194,11 @@ export class GPURasterTileGraphLease<Value = unknown> {
     this.graph = entry.graph;
     this.value = entry.value;
     this.releasePin = releasePin;
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.release();
   }
 
   /** Releases an unencoded or already completed graph pin exactly once. */
@@ -387,6 +398,11 @@ export class GPURasterTileCache {
       this.currentBudgets = previousBudgets;
       throw error;
     }
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Cancels unclaimed reads; pinned tile/graph destruction remains deferred until release. */

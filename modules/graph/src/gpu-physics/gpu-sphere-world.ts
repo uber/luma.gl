@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import {
   type BoundKernel,
   createBoundKernel,
@@ -1131,6 +1132,11 @@ ${eventView ? '@group(0) @binding(2) var<storage, read_write> events: array<atom
         this.eventRead = undefined;
       });
     return this.eventRead;
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Destroy the compiled graph first. Never destroys caller-supplied state. */

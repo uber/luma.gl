@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import {readGPUResourcePreview, type GPUResourcePreview} from './gpu-resource-preview';
 import {Buffer, Texture} from '@luma.gl/core';
 import type {
@@ -1905,6 +1906,11 @@ export class CompiledGPUCommandGraph<Parameters = void> {
         return readGPUResourcePreview(resource, summary);
       }
     );
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /**

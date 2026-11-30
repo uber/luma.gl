@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuXfilter.
 
+import {graphDispose} from '../utils/graph-dispose';
 import {GPUCommandGraph, GraphVectorView, type GraphDataView} from '@luma.gl/graph/gpu-core';
 import {GPUGroupAggregation, type GPUGroupAggregationOperation} from '@luma.gl/graph/gpu-core';
 import {
@@ -271,6 +272,11 @@ export class GPUCrossfilter<Parameters = void> {
       }
     }
     this.addedToGraph = true;
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Releases controller-owned selection controls without destroying imported source buffers. */

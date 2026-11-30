@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import {Buffer, type Device, type RenderPass} from '@luma.gl/core';
 import {GPUData} from '@luma.gl/graph/gpu-data';
 import {GPUCommandGraph, type GraphBufferHandle, type GraphDataView} from './gpu-command-graph';
@@ -213,6 +214,11 @@ export class DrawCommandBuffer {
     } else {
       renderPass.drawIndirect(this.buffer, byteOffset);
     }
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Releases the backing buffer only when this wrapper owns it. */

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import {compiledOperationContracts} from './gpu-graph-declarations';
 import type {GPUGraphCompileOptions} from './gpu-result-selection';
 import {assert, type CommandEncoder, type Device} from '@luma.gl/core';
@@ -311,6 +312,11 @@ export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = GPUGraphOutputs>
     }
   }
 
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
+  }
+
   destroy(): void {
     // CPU callbacks may still be awaiting input readback or producing output arrays.
     assert(!this.runningCPU);
@@ -348,6 +354,11 @@ export class PreparedGPUGraphExecution<Outputs extends GPUGraphOutputs = GPUGrap
     // A partial encoding cannot be retried. Discard the caller's encoder on failure.
     this.encoded = true;
     this.executable.encode(commandEncoder, {parameters: undefined});
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Release scratch after submission, or after abandoning an unsubmitted encoder. */

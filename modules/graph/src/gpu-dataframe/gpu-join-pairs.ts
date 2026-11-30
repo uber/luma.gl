@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuDF.
 
+import {graphDispose} from '../utils/graph-dispose';
 import type {CommandEncoder} from '@luma.gl/core';
 import type {GPUVector} from '@luma.gl/graph/gpu-data';
 import {
@@ -88,6 +89,11 @@ export class CompiledGPUDataFrameJoinPairs {
   encode(encoder: CommandEncoder) {
     if (this.destroyed) throw new Error('Compiled GPUDataFrame join pairs has been destroyed');
     return this.graph.encode(encoder, {parameters: {}});
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Releases outputs, temporary storage, and retained inputs. */

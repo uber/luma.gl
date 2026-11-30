@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuDF.
 
+import {graphDispose} from '../utils/graph-dispose';
 import {Buffer, type CommandEncoder} from '@luma.gl/core';
 import {GPUData, type GPUVector} from '@luma.gl/graph/gpu-data';
 import {
@@ -103,6 +104,11 @@ export class CompiledGPUDataFrameUnnest {
   encode(encoder: CommandEncoder) {
     if (this.destroyed) throw new Error('Compiled GPUDataFrame unnest has been destroyed');
     return this.graph.encode(encoder, {parameters: {}});
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Releases the graph, output table, and adopted inputs. */

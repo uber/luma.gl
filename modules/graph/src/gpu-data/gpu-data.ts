@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import {Buffer} from '@luma.gl/core';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import {GPUDataView} from './gpu-data-view';
@@ -134,6 +135,11 @@ class GPUDataBufferOwner {
     }
     target.ownsDataBuffer = this.ownsDataBuffer;
     this.ownsDataBuffer = false;
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Releases the backing buffer when this data range owns it. */
@@ -365,6 +371,7 @@ interface GPUDataBase<Format extends GPUDataFormat = GPUDataFormat> {
   transferBufferOwnership(target: GPUDataBase): void;
   /** Releases the backing buffer when this data range owns it. */
   destroy(): void;
+  [graphDispose](): void;
 }
 
 /**

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../../utils/graph-dispose';
 import {
   assert,
   Buffer,
@@ -117,6 +118,11 @@ export class GPUTableShaderBindings {
     replaceRecord(this.constantAttributes, prepared.constantAttributes);
     this.ownedBuffers = prepared.ownedBuffers;
     this.ownedByteLength = prepared.ownedByteLength;
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Releases buffers allocated while preparing constants and storage row multipliers. */

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import {compiledOperationContracts} from '../gpu-core/gpu-graph-declarations';
 import type {GPUGraphCompileOptions} from '../gpu-core/gpu-result-selection';
 import {Buffer, assert, type Device, type CommandEncoder} from '@luma.gl/core';
@@ -460,6 +461,11 @@ export class CompiledGPUSimpleExpressionGraph<Outputs extends GPUGraphOutputs = 
       for (const buffer of scalarBuffers) buffer.destroy();
       this.running = false;
     }
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   destroy(): void {

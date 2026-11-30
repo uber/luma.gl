@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../../utils/graph-dispose';
 import {Buffer, type CommandEncoder, type Device} from '@luma.gl/core';
 import {
   GPUCommandGraph,
@@ -291,6 +292,11 @@ export class GPUParquetEncodedPageBatchStream<Parameters = void, Output = unknow
       }
     }
     return new Promise((resolve, reject) => this.waiters.push({plan, resolve, reject}));
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Rejects queued acquisitions and destroys idle slots; active slots are destroyed on release. */

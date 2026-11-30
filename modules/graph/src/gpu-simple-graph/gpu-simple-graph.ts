@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import type {GraphOperationDefinition} from '../gpu-core/gpu-operation-definition';
 import {GPUGraph} from '../gpu-core/gpu-graph';
 import type {TextureFormat} from '@luma.gl/core';
@@ -490,6 +491,11 @@ export class CompiledGPUSimpleGraph<Parameters = void> {
     for (const [evaluator, dirty] of affected) {
       if (dirty) evaluator.invalidate();
     }
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Releases semantic evaluator results, preserving borrowed inputs and wrappers. */

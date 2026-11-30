@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import {Buffer, type Device} from '@luma.gl/core';
 import {GPUCommandGraph, type GraphBufferHandle, type GraphDataView} from '@luma.gl/graph/gpu-core';
 import {
@@ -379,6 +380,11 @@ export class GPUTraceScene {
       incomingNeighbors: packed(handles.incomingNeighbors, this.stats.linkCount),
       partitions: this.partitions
     };
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /**

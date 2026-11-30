@@ -1,6 +1,7 @@
 // luma.gl
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
+import {graphDispose} from '../../utils/graph-dispose';
 import {assert, Buffer, Texture, type Device, type CommandEncoder} from '@luma.gl/core';
 import {Kernel} from '../../execution/compute/kernel';
 import {
@@ -326,6 +327,11 @@ export class SphericalFlowGraph {
     this.interval = [startTime, endTime];
     this.elapsed = 0;
     this.compensation = 0;
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Release all owned resources; callers must finish using recorded commands first. */

@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuDF.
 
+import {graphDispose} from '../utils/graph-dispose';
 import {
   compileGPUDataFrameJoinPairs,
   type CompiledGPUDataFrameJoinPairs,
@@ -459,6 +460,11 @@ export class GPUDataFrame<T extends GPUTypeMap = GPUTypeMap> {
     projection.ownsProjectedTable = true;
     this.resourceLease.referenceCount++;
     return projection;
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /**

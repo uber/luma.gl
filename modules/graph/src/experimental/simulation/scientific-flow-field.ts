@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../../utils/graph-dispose';
 import {assert, Texture, type Device} from '@luma.gl/core';
 import {uploadStaggeredFlowField, type StaggeredVectorFieldInput} from './staggered-flow-field';
 import {validateFlowParticleDomain, type FlowParticleField} from './flow-particle-field';
@@ -140,6 +141,11 @@ export class ScientificFlowField {
     });
     this.field = {texture: this.texture, bounds, coordinates};
   }
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
+  }
+
   destroy(): void {
     if (!this.texture.destroyed) this.texture.destroy();
   }

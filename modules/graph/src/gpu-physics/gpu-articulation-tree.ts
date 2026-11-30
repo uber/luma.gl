@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import {Buffer, type ShaderLayout, type Binding, type BindingDeclaration} from '@luma.gl/core';
 import type {
   GPUCommandGraph,
@@ -590,6 +591,11 @@ export class GPUArticulationTree {
         : {})
     };
   }
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
+  }
+
   destroy() {
     this.initialState = undefined;
     this.destroyed = true;

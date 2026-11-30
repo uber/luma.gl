@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import {encodeComputePipeline, type ComputePipelineDefinition} from './compute-pipeline';
 
 import {type BoundKernel, createBoundKernel} from '../gpu-core/utils/bound-kernel';
@@ -441,6 +442,11 @@ export class GPUConvolutionBloom {
   resetHistory(): void {
     this.historyValid = false;
     this.previousExposure = undefined;
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Releases the FFT, cached optical spectrum, compute pipelines, and all owned GPU buffers. */

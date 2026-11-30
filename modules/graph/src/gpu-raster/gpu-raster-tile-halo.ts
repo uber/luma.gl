@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import type {Binding, BindingDeclaration} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import type {GPUCommandGraph, GraphDataView, GraphResourceUse} from '@luma.gl/graph/gpu-core';
@@ -205,6 +206,11 @@ export class GPURasterTileHaloLease {
     this.plan = plan;
     this.core = tiles[0];
     this.tiles = Object.freeze([...tiles]);
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.release();
   }
 
   /** Releases unencoded or already-completed core and neighbor pins exactly once. */

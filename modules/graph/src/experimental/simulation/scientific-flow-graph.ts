@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../../utils/graph-dispose';
 import {Buffer, Texture, type CommandEncoder, type ComputePass, type Device} from '@luma.gl/core';
 import {
   GPUCommandGraph,
@@ -197,6 +198,11 @@ export class ScientificFlowGraph {
 
   get previous(): Buffer {
     return this.simulation.previous;
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   destroy(): void {

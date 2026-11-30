@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuDF.
 
+import {graphDispose} from '../utils/graph-dispose';
 import {
   Buffer,
   type Binding,
@@ -175,6 +176,7 @@ export type GPUDataFrameQueryContribution<T extends GPUTypeMap> = {
   };
   /** Release the result resources and retained source leases after the enclosing graph is retired. */
   destroy(): void;
+  [graphDispose](): void;
 };
 
 function destroyGPUDataFrameQueryResources<T extends GPUTypeMap>(
@@ -269,6 +271,11 @@ export class CompiledGPUDataFrameQuery<T extends GPUTypeMap = GPUTypeMap> {
       throw new Error('Compiled GPUDataFrame query has been destroyed');
     }
     return this.graph.encode(commandEncoder, {parameters});
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Releases owned graph/output resources and the final retained source-table leases. */
@@ -368,6 +375,9 @@ export function addGPUDataFrameQueryToGraph<Source extends GPUTypeMap, Row exten
         columns.set(name, column);
       }
       return column;
+    },
+    [graphDispose]() {
+      this.destroy();
     },
     destroy() {
       if (destroyed) return;

@@ -71,22 +71,15 @@ const query = context.query(
   {parameters: {minimum: 8}}
 );
 const graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
-const result = graph.add(query, {id: 'adjusted-fares'});
-
+using result = graph.add(query, {id: 'adjusted-fares'});
 try {
-  const adjusted = result.getColumn('adjusted');
-  // The application's consumer uses the same graph views as a DataFrame query.
-  addFareConsumer(graph, adjusted.values, result.selectionMask, adjusted.validity);
-  const compiled = graph.compile();
-  try {
-    compiled.encode(commandEncoder, {parameters: {minimum: 10}});
-    device.submit(commandEncoder.finish());
-  } finally {
-    compiled.destroy();
-  }
-} finally {
-  result.destroy();
-}
+const adjusted = result.getColumn('adjusted');
+// The application's consumer uses the same graph views as a DataFrame query.
+addFareConsumer(graph, adjusted.values, result.selectionMask, adjusted.validity);
+
+using compiled = graph.compile();
+compiled.encode(commandEncoder, {parameters: {minimum: 10}});
+device.submit(commandEncoder.finish());
 ```
 
 The column retains source row order and batch boundaries. Use the selection mask for filtered

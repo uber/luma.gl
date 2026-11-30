@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../../utils/graph-dispose';
 import {Buffer, type Device, type Framebuffer, type VertexArray, Texture} from '@luma.gl/core';
 import {RenderKernel} from '../../execution/compute/render-kernel';
 import {assert} from '@luma.gl/core';
@@ -245,6 +246,11 @@ export class FlowParticleSimulation {
       droppedTime: deltaTime - advancedTime,
       substeps
     };
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   destroy(): void {
