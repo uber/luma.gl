@@ -940,34 +940,45 @@ each pair from the effect's `resolutionScale` using rounded dimensions with
 a minimum of one pixel.
 
 ```ts
+const geometryBindings = {depthTexture: depth, normalTexture: normals, velocityTexture: velocity};
+// ambientColor is a transient renderable and sampleable color view.
 graph.add(new GPUCommandEffectOperation({
-  id: 'screen-space-lighting',
+  id: 'ambient-occlusion',
   input: sceneColor,
+  output: ambientColor,
+  bindings: geometryBindings,
+  effects: [{
+    effect: gtao,
+    options: {resolutionScale: 0.5},
+    history: {gtaoHistory: aoHistory, gtaoHistoryDepth: aoDepthHistory},
+    frameUniforms: {gtaoEvaluate: traceUniforms, gtaoTemporal: temporalUniforms},
+    resetUniforms: {gtaoTemporal: {historyWeight: 0}}
+  }]
+}));
+graph.add(new GPUCommandEffectOperation({
+  id: 'indirect-lighting',
+  input: ambientColor,
   output: litColor,
-  bindings: {depthTexture: depth, normalTexture: normals, velocityTexture: velocity},
-  effects: [
-    {
-      effect: gtao,
-      options: {resolutionScale: 0.5},
-      history: {gtaoHistory: aoHistory, gtaoHistoryDepth: aoDepthHistory},
-      frameUniforms: {gtaoEvaluate: traceUniforms, gtaoTemporal: temporalUniforms},
-      resetUniforms: {gtaoTemporal: {historyWeight: 0}}
-    },
-    {
-      effect: ssgi,
-      options: {resolutionScale: 0.5},
-      history: {ssgiHistory: indirectHistory, ssgiHistoryDepth: indirectDepthHistory},
-      frameUniforms: {ssgiTrace: traceUniforms, ssgiTemporal: temporalUniforms},
-      resetUniforms: {ssgiTemporal: {historyWeight: 0}}
-    }
-  ]
+  bindings: geometryBindings,
+  effects: [{
+    effect: ssgi,
+    options: {resolutionScale: 0.5},
+    history: {ssgiHistory: indirectHistory, ssgiHistoryDepth: indirectDepthHistory},
+    frameUniforms: {ssgiTrace: traceUniforms, ssgiTemporal: temporalUniforms},
+    resetUniforms: {ssgiTemporal: {historyWeight: 0}}
+  }]
 }));
 ```
 
 Map the trace uniforms to frame fields for projection, inverse projection,
 and sampling index. Map the temporal uniforms to inverse projection and
-both jitter values. Supply all four history pairs' bindings to each
-encoding and advance them together after submission.
+both jitter values. Each operation can supply its own `GPUGraphFrameHistory`
+group with a color and depth pair. Call `beginFrame()` on both groups with
+the same `GPUGraphFrame` and pass their combined texture bindings to
+`encode()`. Use the groups' `valid` flags to choose whether to reset history.
+Calling `complete()` publishes all four textures and their CPU state after
+submission. Completing an unsubmitted frame preserves every previous slot
+and leaves the last submitted state available for the next encoding.
 
 #### Retain screen-space reflections in a graph
 

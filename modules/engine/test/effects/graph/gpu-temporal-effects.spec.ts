@@ -191,7 +191,7 @@ it('uses retained color and depth on the next graph frame and discards them on r
   }
 });
 
-it('composes half-resolution GTAO and SSGI with independent retained histories', async context => {
+it('publishes independently supplied GTAO and SSGI histories only on submitted frames', async context => {
   const device = await getWebGPUTestDevice();
   if (!device) return context.skip();
 
@@ -288,16 +288,26 @@ it('composes half-resolution GTAO and SSGI with independent retained histories',
       currentJitter: 'currentJitter',
       previousJitter: 'previousJitter'
     } as const;
+    const sharedBindings = {
+      depthTexture: importTexture('depth', depth, 'depth24plus'),
+      normalTexture: importTexture('normal', normal, 'rgba8unorm'),
+      velocityTexture: importTexture('velocity', velocity, 'rgba8unorm')
+    };
+    const ambientColor = graph.createTextureView(
+      graph.createTransientTexture({
+        id: 'ambient-color',
+        width,
+        height,
+        format: 'rgba8unorm',
+        usage: Texture.SAMPLE | Texture.RENDER
+      })
+    );
     graph.add(
       new GPUCommandEffectOperation<LightingFrame>({
-        id: 'lighting',
+        id: 'ambient-occlusion',
         input: importTexture('source', source, 'rgba8unorm'),
-        output: importTexture('output', output, 'rgba8unorm'),
-        bindings: {
-          depthTexture: importTexture('depth', depth, 'depth24plus'),
-          normalTexture: importTexture('normal', normal, 'rgba8unorm'),
-          velocityTexture: importTexture('velocity', velocity, 'rgba8unorm')
-        },
+        output: ambientColor,
+        bindings: sharedBindings,
         effects: [
           {
             effect: gtao,
@@ -305,7 +315,17 @@ it('composes half-resolution GTAO and SSGI with independent retained histories',
             history: {gtaoHistory: ao.roles, gtaoHistoryDepth: aoDepth.roles},
             frameUniforms: {gtaoEvaluate: trace, gtaoTemporal: temporal},
             resetUniforms: {gtaoTemporal: {historyWeight: 0}}
-          },
+          }
+        ]
+      })
+    );
+    graph.add(
+      new GPUCommandEffectOperation<LightingFrame>({
+        id: 'indirect-lighting',
+        input: ambientColor,
+        output: importTexture('output', output, 'rgba8unorm'),
+        bindings: sharedBindings,
+        effects: [
           {
             effect: ssgi,
             options: {resolutionScale: 0.5},
@@ -317,6 +337,9 @@ it('composes half-resolution GTAO and SSGI with independent retained histories',
       })
     );
     const compiled = own(graph.compile());
+    expect(compiled.stats.physicalTransientTextureCount).toBeLessThan(
+      compiled.stats.logicalTransientTextureCount
+    );
     const layout = output.computeMemoryLayout();
     const readback = own(
       device.createBuffer({byteLength: layout.byteLength, usage: Buffer.COPY_DST | Buffer.MAP_READ})
@@ -325,18 +348,28 @@ it('composes half-resolution GTAO and SSGI with independent retained histories',
     const ambientHistory = new GPUGraphFrameHistory(
       device,
       [ao.roles.historyTexture, aoDepth.roles.historyTexture],
-      0
+      -1
     );
     const diffuseHistory = new GPUGraphFrameHistory(
       device,
       [diffuse.roles.historyTexture, diffuseDepth.roles.historyTexture],
-      0
+      -1
     );
-    for (const frameIndex of [0, 1]) {
+    const pairs = [ao.pair, aoDepth.pair, diffuse.pair, diffuseDepth.pair];
+    let publishedIndex = -1;
+    for (const [frameIndex, shouldSubmit] of [false, true, false, true].entries()) {
+      const previousTextures = pairs.map(pair => pair.previousTexture);
+      const currentTextures = pairs.map(pair => pair.currentTexture);
       const encoder = device.createCommandEncoder();
       const frame = new GPUGraphFrame(encoder);
       device.handle.pushErrorScope('validation');
       try {
+        const ambient = ambientHistory.beginFrame(frame, frameIndex);
+        const indirect = diffuseHistory.beginFrame(frame, frameIndex);
+        for (const binding of [ambient, indirect]) {
+          expect(binding.previousState).toBe(publishedIndex);
+          expect(binding.valid).toBe(publishedIndex >= 0);
+        }
         encoder.beginRenderPass({framebuffer: depthTarget, clearColor: false, clearDepth: 1}).end();
         compiled.encode(encoder, {
           parameters: {
@@ -345,29 +378,48 @@ it('composes half-resolution GTAO and SSGI with independent retained histories',
             frameIndex,
             currentJitter: [0, 0],
             previousJitter: [0, 0],
-            resetHistory: frameIndex === 0
+            resetHistory: !ambient.valid || !indirect.valid
           },
-          textures: {
-            ...ambientHistory.beginFrame(frame, frameIndex).textures,
-            ...diffuseHistory.beginFrame(frame, frameIndex).textures
-          }
+          textures: {...ambient.textures, ...indirect.textures}
         });
-        encoder.copyTextureToBuffer({
-          sourceTexture: output,
-          destinationBuffer: readback,
-          bytesPerRow: layout.bytesPerRow,
-          width,
-          height
-        });
-        frame.submit();
+        if (shouldSubmit) {
+          encoder.copyTextureToBuffer({
+            sourceTexture: output,
+            destinationBuffer: readback,
+            bytesPerRow: layout.bytesPerRow,
+            width,
+            height
+          });
+          frame.submit();
+        }
+        expect(ambientHistory.previousState).toBe(publishedIndex);
+        expect(diffuseHistory.previousState).toBe(publishedIndex);
+        for (const [index, pair] of pairs.entries()) {
+          expect(pair.previousTexture).toBe(previousTextures[index]);
+        }
+      } finally {
+        frame.complete();
         expect(await device.handle.popErrorScope()).toBeNull();
+      }
 
+      if (shouldSubmit) publishedIndex = frameIndex;
+      expect(ambientHistory.previousState).toBe(publishedIndex);
+      expect(diffuseHistory.previousState).toBe(publishedIndex);
+      for (const [index, pair] of pairs.entries()) {
+        expect(pair.previousTexture).toBe(
+          (shouldSubmit ? currentTextures : previousTextures)[index]
+        );
+        expect(pair.currentTexture).toBe(
+          (shouldSubmit ? previousTextures : currentTextures)[index]
+        );
+      }
+      if (shouldSubmit) {
         const bytes = await readback.readAsync();
         expect(Array.from(bytes.slice(layout.bytesPerRow + 4, layout.bytesPerRow + 8))).toEqual([
           48, 96, 144, 255
         ]);
-      } finally {
-        frame.complete();
+      } else {
+        expect(encoder.destroyed).toBe(true);
       }
     }
   } finally {
