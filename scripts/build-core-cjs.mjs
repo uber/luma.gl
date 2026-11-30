@@ -69,6 +69,10 @@ for (const [entry, names] of [
     assert.equal(typeof ecmaScript[name], 'function');
   }
 }
+for (const name of ['GPU_LZ_BYTE_DESCRIPTOR_WORDS', 'GPU_LZ_BYTE_BATCH_JOB_WORDS']) {
+  assert.equal(typeof require('@luma.gl/graph/gpu-parse')[name], 'number');
+  assert.equal((await import('@luma.gl/graph/gpu-parse'))[name], require('@luma.gl/graph/gpu-parse')[name]);
+}
 const graphEsm = await import('@luma.gl/graph/gpu-graph');
 const gpuCoreEsm = await import(new URL('gpu-core/index.js', graphDistributionDirectory));
 for (const name of ['GPUExpressionOperation', 'GPUUploadOperation', 'GPUCopyOperation', 'GPUFullscreenDrawOperation', 'GPUCompactionOperation', 'CompiledGPUGraph', 'GPUGraphState']) {
