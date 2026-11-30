@@ -8,9 +8,6 @@ import {fileURLToPath} from 'node:url';
 export default defineConfig({
   resolve: {
     alias: {
-      '@luma.gl/graph/_internal': fileURLToPath(
-        new URL('../../../modules/graph/src/execution', import.meta.url)
-      ),
       '@luma.gl/engine/models': fileURLToPath(
         new URL('../../../modules/engine/src/graph/models', import.meta.url)
       ),

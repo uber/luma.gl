@@ -1086,7 +1086,7 @@ import {createWebMercatorProjection} from '@luma.gl/graph/gpu-project';
 import {
   runGPUProjectionBenchmark,
   runProjectionBenchmark
-} from '@luma.gl/graph/gpu-project-benchmarks';
+} from '@luma.gl/graph/gpu-project/benchmarks';
 
 const options = {
   projection: createWebMercatorProjection(),
@@ -1128,7 +1128,7 @@ const report = await runProjectionProgramBenchmark(device, {
 });
 ```
 
-Import this helper from `@luma.gl/graph/gpu-project-benchmarks`. All variants receive the
+Import this helper from `@luma.gl/graph/gpu-project/benchmarks`. All variants receive the
 same raw binary64 input rows and must share output precision; origin-relative output must also
 share its destination origin. Arithmetic metadata remains separate from output storage. Budgets
 are Euclidean destination-unit errors including native formula, fitting, and output rounding.

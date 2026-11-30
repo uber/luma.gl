@@ -6,7 +6,7 @@ import {expect, test, vi} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
-import {GPUGraph, GPUExpressionOperation} from '@luma.gl/graph';
+import {GPUGraph, GPUExpressionOperation} from '@luma.gl/graph/gpu-graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 import type {GPUExpressionFormat} from '../../src/gpu-core/gpu-expression-operation';
 

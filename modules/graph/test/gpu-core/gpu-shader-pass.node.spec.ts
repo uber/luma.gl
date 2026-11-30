@@ -4,7 +4,7 @@
 
 import {expect, test, vi} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, GPUCPUOperation, GPUFullscreenDrawOperation} from '@luma.gl/graph';
+import {GPUGraph, GPUCPUOperation, GPUFullscreenDrawOperation} from '@luma.gl/graph/gpu-graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 const fragmentSource =

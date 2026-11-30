@@ -1,7 +1,7 @@
 // luma.gl
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
-import type {FlowTrajectorySnapshot} from '@luma.gl/graph/experimental-simulation';
+import type {FlowTrajectorySnapshot} from '@luma.gl/graph/gpu-simulation';
 import {GFS_COLORS, GFS_FIXTURE, measureGfsFrames} from './gfs-data';
 
 /** Canvas coordinates for the regional geographic chart. */

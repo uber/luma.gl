@@ -8,7 +8,7 @@ import {prepareCRSProjection, ProjectionTableTransform} from '@luma.gl/graph/gpu
 import {
   runProjectionProgramBenchmark,
   runProjectionTableBenchmark
-} from '@luma.gl/graph/gpu-project-benchmarks';
+} from '@luma.gl/graph/gpu-project/benchmarks';
 import {makeVisualizationFixture} from './projection-visualization-fixtures';
 import {makePerformanceCoordinates} from './projection-performance-fixtures';
 

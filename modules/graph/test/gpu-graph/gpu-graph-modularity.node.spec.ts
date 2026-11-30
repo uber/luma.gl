@@ -4,7 +4,7 @@
 
 import {Buffer} from '@luma.gl/core';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
-import * as graphRootModule from '@luma.gl/graph';
+import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
 import {
   GPUGraphAlgorithmsData,
   GPUGraphAlgorithmsModularity,
@@ -48,7 +48,7 @@ afterEach(() => {
 describe('GPUGraphAlgorithmsModularity public contract and borrowed ownership', () => {
   test('keeps weighted partition quality isolated in the optional GPU Graph entry point', () => {
     expect(typeof GPUGraphAlgorithmsModularity).toBe('function');
-    expect('GPUGraphAlgorithmsModularity' in graphRootModule).toBe(false);
+    expect('GPUGraphAlgorithmsModularity' in graphAuthoringModule).toBe(false);
   });
 
   test('preserves original graph chunks and caller outputs without allocation or synchronization', () => {

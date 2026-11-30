@@ -5,7 +5,7 @@
 import {expect, test} from 'vitest';
 import {Buffer} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, GPUCPUOperation} from '@luma.gl/graph';
+import {GPUGraph, GPUCPUOperation} from '@luma.gl/graph/gpu-graph';
 import {CPUData, CPUVector, GPUData} from '@luma.gl/graph/gpu-data';
 import {
   createGPUConjugateGradientGraph,

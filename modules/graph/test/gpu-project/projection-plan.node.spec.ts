@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs';
 
 import {projectionEngine} from '@math.gl/geospatial/projection';
 import {lngLatToEPSG3857 as projectWebMercator} from '@math.gl/geospatial/web-mercator';
-import * as graphRootModule from '@luma.gl/graph';
+import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
 import * as projectionModule from '@luma.gl/graph/gpu-project';
 import type {GraphDataView} from '@luma.gl/graph/gpu-core';
 import {
@@ -97,7 +97,7 @@ describe('@luma.gl/graph/gpu-project package boundary', () => {
   test('keeps projection execution exports off the root experimental entry point', () => {
     for (const exportName of GPU_PROJECT_RUNTIME_EXPORTS) {
       expect(projectionModule[exportName]).toBeDefined();
-      expect(exportName in graphRootModule).toBe(false);
+      expect(exportName in graphAuthoringModule).toBe(false);
     }
   });
 });

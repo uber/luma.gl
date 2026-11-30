@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import * as engine from '@luma.gl/engine';
-import * as execution from '@luma.gl/graph';
+import * as execution from '@luma.gl/graph/gpu-graph';
 import * as data from '@luma.gl/graph/gpu-data';
 
 it('engine compatibility exports share execution constructors with graph', () => {

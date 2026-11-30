@@ -4,7 +4,7 @@
 
 import {Buffer} from '@luma.gl/core';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
-import * as graphRootModule from '@luma.gl/graph';
+import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
 import {
   GPUGraphAlgorithmsData,
   GPUGraphAlgorithmsConnectedComponents,
@@ -49,7 +49,7 @@ afterEach(() => {
 describe('GPUGraphAlgorithmsConnectedComponents public contract and ownership', () => {
   test('keeps weak connected components isolated in the optional GPU Graph entry point', () => {
     expect(typeof GPUGraphAlgorithmsConnectedComponents).toBe('function');
-    expect('GPUGraphAlgorithmsConnectedComponents' in graphRootModule).toBe(false);
+    expect('GPUGraphAlgorithmsConnectedComponents' in graphAuthoringModule).toBe(false);
   });
 
   test('preserves graph topology and caller outputs without allocations, submission, or readback', () => {

@@ -4,15 +4,15 @@
 
 import {readFileSync} from 'node:fs';
 
-import * as graphRootModule from '@luma.gl/graph';
+import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
 import * as gpuGraphModule from '@luma.gl/graph/gpu-graph-algorithms';
-import * as benchmarkModule from '@luma.gl/graph/gpu-graph-algorithms-benchmarks';
+import * as benchmarkModule from '@luma.gl/graph/gpu-graph-algorithms/benchmarks';
 import {
   makeGPUGraphAlgorithmsBenchmarkDataset,
   type GPUGraphAlgorithmsBenchmarkDatasetKind,
   type GPUGraphAlgorithmsBenchmarkOptions,
   type GPUGraphAlgorithmsBenchmarkPathReport
-} from '@luma.gl/graph/gpu-graph-algorithms-benchmarks';
+} from '@luma.gl/graph/gpu-graph-algorithms/benchmarks';
 import {describe, expect, expectTypeOf, test} from 'vitest';
 
 import {
@@ -37,8 +37,8 @@ describe('GPU Graph benchmark optional package boundary', () => {
     ]);
     expect(typeof benchmarkModule.makeGPUGraphAlgorithmsBenchmarkDataset).toBe('function');
     expect(typeof benchmarkModule.runGPUGraphAlgorithmsBenchmark).toBe('function');
-    expect('runGPUGraphAlgorithmsBenchmark' in graphRootModule).toBe(false);
-    expect('makeGPUGraphAlgorithmsBenchmarkDataset' in graphRootModule).toBe(false);
+    expect('runGPUGraphAlgorithmsBenchmark' in graphAuthoringModule).toBe(false);
+    expect('makeGPUGraphAlgorithmsBenchmarkDataset' in graphAuthoringModule).toBe(false);
     expect('runGPUGraphAlgorithmsBenchmark' in gpuGraphModule).toBe(false);
     expect('makeGPUGraphAlgorithmsBenchmarkDataset' in gpuGraphModule).toBe(false);
   });
@@ -53,7 +53,7 @@ describe('GPU Graph benchmark optional package boundary', () => {
       optionalDependencies?: Record<string, string>;
     };
 
-    expect(packageJson.exports['./gpu-graph-algorithms-benchmarks']).toEqual({
+    expect(packageJson.exports['./gpu-graph-algorithms/benchmarks']).toEqual({
       import: './dist/gpu-graph-algorithms/benchmarks.js',
       require: './dist/gpu-graph-algorithms/benchmarks.cjs',
       types: './dist/gpu-graph-algorithms/benchmarks.d.ts'
@@ -474,7 +474,7 @@ describe('GPU Graph live documentation benchmark isolation', () => {
       'utf8'
     );
 
-    expect(component).toContain("from '@luma.gl/graph/gpu-graph-algorithms-benchmarks'");
+    expect(component).toContain("from '@luma.gl/graph/gpu-graph-algorithms/benchmarks'");
     expect(component).toContain('<LiveBenchmarkPanel');
     expect(component).toContain('onRun={async () =>');
     expect(component).toContain("typeof navigator === 'undefined'");

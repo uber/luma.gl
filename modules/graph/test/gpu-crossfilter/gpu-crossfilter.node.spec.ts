@@ -5,7 +5,7 @@
 import {readFileSync} from 'node:fs';
 
 import {Buffer} from '@luma.gl/core';
-import * as graphRootModule from '@luma.gl/graph';
+import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
 import {GPUCommandGraph, GraphVectorView, type GraphDataView} from '@luma.gl/graph/gpu-core';
 import * as gpuCrossfilterModule from '@luma.gl/graph/gpu-crossfilter';
 import {
@@ -41,7 +41,7 @@ describe('@luma.gl/graph/gpu-crossfilter package boundary', () => {
   test('keeps linked-filter runtime exports on their optional subpath', () => {
     for (const exportName of GPU_CROSSFILTER_RUNTIME_EXPORTS) {
       expect(typeof gpuCrossfilterModule[exportName]).toBe('function');
-      expect(exportName in graphRootModule).toBe(false);
+      expect(exportName in graphAuthoringModule).toBe(false);
     }
   });
 });

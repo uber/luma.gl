@@ -1,4 +1,4 @@
-# @luma.gl/graph/experimental-simulation
+# @luma.gl/graph/gpu-simulation
 
 Experiment with GPU simulation building blocks.
 

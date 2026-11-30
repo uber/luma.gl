@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {createWebMercatorProjection} from '@luma.gl/graph/gpu-project';
-import {runGPUProjectionBenchmark} from '@luma.gl/graph/gpu-project-benchmarks';
+import {runGPUProjectionBenchmark} from '@luma.gl/graph/gpu-project/benchmarks';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 it('runGPUProjectionBenchmark compares CPU baselines and synchronized WebGPU paths', async () => {

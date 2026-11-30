@@ -18,7 +18,7 @@ WebGPU lowering. The example uses the existing compaction primitive to implement
 stable selection. Each use can bind a different input, mask, output and count.
 
 ```ts
-import type {GPUGraphOperation} from '@luma.gl/graph';
+import type {GPUGraphOperation} from '@luma.gl/graph/gpu-graph';
 import {GPUCompaction} from '@luma.gl/graph/gpu-core';
 
 const rows = {type: 'vector', format: 'uint32'} as const;
@@ -51,7 +51,7 @@ unrolled iterations can allocate distinct resources.
 ## Contract types
 
 ```typescript
-import {GPUGraph, type GPUGraphOperationInstance, type GPUGraphOperationContract, type GPUGraphOperationLowering} from '@luma.gl/graph';
+import {GPUGraph, type GPUGraphOperationInstance, type GPUGraphOperationContract, type GPUGraphOperationLowering} from '@luma.gl/graph/gpu-graph';
 
 class CopyRows implements GPUGraphOperationInstance {
   readonly type = 'copy-rows';

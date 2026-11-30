@@ -10,7 +10,7 @@ import {expandArrowVector} from '@luma.gl/graph/arrow';
 import {getArrowVectorBufferSource, makeArrowFixedSizeListVector} from '@luma.gl/graph/arrow';
 import {makeGPUTableFromArrowTable} from '@luma.gl/graph/arrow';
 import {makeGPUVectorFromArrow} from '@luma.gl/graph/arrow';
-import {getRequiredArrowGPUVectorDataType} from '@luma.gl/graph/_internal/arrow';
+import {getRequiredArrowGPUVectorDataType} from '@luma.gl/graph/arrow/adapters';
 import {isNumericArrowType, type NumericArrowType} from '@luma.gl/graph/arrow';
 import {DynamicBuffer, DynamicTexture} from '@luma.gl/core/dynamic';
 import {

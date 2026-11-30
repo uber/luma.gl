@@ -5,7 +5,7 @@
 import {readFileSync} from 'node:fs';
 
 import type {Buffer} from '@luma.gl/core';
-import * as graphRootModule from '@luma.gl/graph';
+import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
 import * as gpuDataFrameModule from '@luma.gl/graph/gpu-dataframe';
 import {GPUDataFrame} from '@luma.gl/graph/gpu-dataframe';
 import {GPUConstant, GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
@@ -46,7 +46,7 @@ describe('@luma.gl/graph/gpu-dataframe package boundary', () => {
   test('keeps dataframe runtime exports out of the graph root entry point', () => {
     expect(gpuDataFrameModule.GPUDataFrame).toBe(GPUDataFrame);
     expect(typeof gpuDataFrameModule.GPUDataFrame).toBe('function');
-    expect('GPUDataFrame' in graphRootModule).toBe(false);
+    expect('GPUDataFrame' in graphAuthoringModule).toBe(false);
   });
 });
 

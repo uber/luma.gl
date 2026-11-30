@@ -5,7 +5,7 @@
 import {expect, test, vi} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, GPUCopyOperation, GPUExpressionOperation} from '@luma.gl/graph';
+import {GPUGraph, GPUCopyOperation, GPUExpressionOperation} from '@luma.gl/graph/gpu-graph';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 
 function makeVector(device: Device) {

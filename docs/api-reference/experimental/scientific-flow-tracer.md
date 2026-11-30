@@ -3,7 +3,7 @@
 `ScientificFlowTracer` traces explicitly seeded particles through regular 2D
 vector fields on WebGPU. It adds adaptive embedded Runge–Kutta–Fehlberg 4(5)
 integration and persistent termination states alongside the visualization-oriented
-`ScientificFlowGraph`. Import it from `@luma.gl/graph/experimental-simulation`.
+`ScientificFlowGraph`. Import it from `@luma.gl/graph/gpu-simulation`.
 
 ```typescript
 const tracer = new ScientificFlowTracer(device, {
@@ -31,8 +31,8 @@ expression can extract the advanced positions for another GPU consumer. Select t
 particle buffer at compile time and let the graph keep any intermediate step private.
 
 ```ts
-import {GPUGraph} from '@luma.gl/graph';
-import {gpuAdvectParticles} from '@luma.gl/graph/experimental-simulation';
+import {GPUGraph} from '@luma.gl/graph/gpu-graph';
+import {gpuAdvectParticles} from '@luma.gl/graph/gpu-simulation';
 
 const graph = new GPUGraph();
 graph.addInput('particles', {type: 'vector', format: 'float32x4'});
@@ -291,10 +291,10 @@ when all interpolation cells along an accepted chord must have valid samples.
 ## Retaining GPU trajectories
 
 `FlowTrajectoryHistory` is an optional, separately owned ring buffer exported from
-`@luma.gl/graph/experimental-simulation`:
+`@luma.gl/graph/gpu-simulation`:
 
 ```ts
-import {FlowTrajectoryHistory} from '@luma.gl/graph/experimental-simulation';
+import {FlowTrajectoryHistory} from '@luma.gl/graph/gpu-simulation';
 
 const history = new FlowTrajectoryHistory(device, {
   particleCount: tracer.particleCount,

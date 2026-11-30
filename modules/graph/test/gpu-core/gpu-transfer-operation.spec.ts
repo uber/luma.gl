@@ -11,7 +11,7 @@ import {
   gpuCopy,
   gpuCompact,
   GPUExpressionOperation
-} from '@luma.gl/graph';
+} from '@luma.gl/graph/gpu-graph';
 import {
   GPUGraphCompiler,
   GPUGraphScalarLiteral,

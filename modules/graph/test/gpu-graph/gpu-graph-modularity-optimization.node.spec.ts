@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs';
 
 import {Buffer} from '@luma.gl/core';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
-import * as graphRootModule from '@luma.gl/graph';
+import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
 import {
   GPUGraphAlgorithmsData,
   GPUGraphAlgorithmsModularityOptimization,
@@ -51,7 +51,7 @@ afterEach(() => {
 describe('GPUGraphAlgorithmsModularityOptimization optional graph-analysis contract', () => {
   test('exports bounded modularity improvement only through the optional GPUGraphAlgorithmsData entry point', () => {
     expect(typeof GPUGraphAlgorithmsModularityOptimization).toBe('function');
-    expect('GPUGraphAlgorithmsModularityOptimization' in graphRootModule).toBe(false);
+    expect('GPUGraphAlgorithmsModularityOptimization' in graphAuthoringModule).toBe(false);
   });
 
   test('documents deterministic computed-gain ties without promising bitwise weighted stability', () => {

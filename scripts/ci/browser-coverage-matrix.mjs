@@ -29,7 +29,7 @@ const PHYSICS_PATHS = new Set([
   '.ocularrc.js',
   '.yarnrc.yml',
   'modules/graph/package.json',
-  'modules/graph/src/index.ts',
+  'modules/graph/src/gpu-graph/index.ts',
   'modules/graph/tsconfig.json',
   'package.json',
   'scripts/ci/browser-coverage-matrix.mjs',

@@ -5,7 +5,7 @@
 import {expect, test, vi} from 'vitest';
 import {Texture, TextureView} from '@luma.gl/core';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, GPUCopyOperation, GPUExpressionOperation} from '@luma.gl/graph';
+import {GPUGraph, GPUCopyOperation, GPUExpressionOperation} from '@luma.gl/graph/gpu-graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 function makeDevice() {

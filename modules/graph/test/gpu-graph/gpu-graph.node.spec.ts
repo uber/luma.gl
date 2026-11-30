@@ -5,7 +5,7 @@
 import {readFileSync} from 'node:fs';
 
 import {Buffer} from '@luma.gl/core';
-import * as graphRootModule from '@luma.gl/graph';
+import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
 import * as gpuGraphModule from '@luma.gl/graph/gpu-graph-algorithms';
 import {GPUGraphAlgorithmsData} from '@luma.gl/graph/gpu-graph-algorithms';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
@@ -88,7 +88,7 @@ describe('@luma.gl/graph/gpu-graph-algorithms package boundary', () => {
 
   test('keeps graph runtime exports isolated from the root experimental entry point', () => {
     expect(gpuGraphModule.GPUGraphAlgorithmsData).toBe(GPUGraphAlgorithmsData);
-    expect('GPUGraphAlgorithmsData' in graphRootModule).toBe(false);
+    expect('GPUGraphAlgorithmsData' in graphAuthoringModule).toBe(false);
   });
 });
 

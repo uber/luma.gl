@@ -216,7 +216,7 @@ mask once, then use it for timeline buckets, a grouped duration sum, and a durat
 columns and group keys retain their original row order and matching chunk boundaries.
 
 ```ts
-import {gpuExpression, gpuGroupAggregate} from '@luma.gl/graph';
+import {gpuExpression, gpuGroupAggregate} from '@luma.gl/graph/gpu-graph';
 import {gpuTraceTimeBuckets, gpuTraceTimeWindow} from '@luma.gl/graph/gpu-trace';
 import {gpuTimeSeriesEnvelope} from '@luma.gl/graph/gpu-timeseries';
 

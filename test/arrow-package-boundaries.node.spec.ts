@@ -30,9 +30,9 @@ describe('optional Arrow conversion entries', () => {
     expect(manifest.peerDependenciesMeta['@math.gl/geospatial']).toBeUndefined();
   });
 
-  it('keeps generic package roots usable without Apache Arrow', async () => {
+  it('keeps graph authoring and engine usable without Apache Arrow', async () => {
     const result = await build({
-      entryPoints: owners.map(owner => `modules/${owner}/src/index.ts`),
+      entryPoints: ['modules/graph/src/gpu-graph/index.ts', 'modules/engine/src/index.ts'],
       bundle: true,
       outdir: 'unused-arrow-root-test-output',
       platform: 'node',

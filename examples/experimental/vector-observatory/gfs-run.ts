@@ -6,7 +6,7 @@ import {
   FlowTrajectoryHistory,
   ScientificFlowTracer,
   type ScientificFlowTraceResult
-} from '@luma.gl/graph/experimental-simulation';
+} from '@luma.gl/graph/gpu-simulation';
 import {GFS_DURATION, makeGfsField, makeGfsSeeds, measureGfsFrames} from './gfs-data';
 
 /** One controlled variation; all other solver and fixture settings stay fixed. */

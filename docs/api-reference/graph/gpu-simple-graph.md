@@ -254,7 +254,7 @@ rejected because WebGL sampler bindings cannot represent those texture views. Re
 attachments may still select supported individual mip levels and layers.
 
 Before the first synchronous evaluator run, eagerly register its backend, for example
-`await backendRegistry.add('webgl', import('@luma.gl/graph/gpu-simple-graph-webgl'))` using
+`await backendRegistry.add('webgl', import('@luma.gl/graph/gpu-simple-graph/webgl'))` using
 `backendRegistry` from `@luma.gl/graph/gpu-simple-graph`. Synchronous execution cannot wait for lazy
 backend imports. Render-only graphs do not need evaluator backend registration.
 
@@ -329,7 +329,7 @@ The same operation also runs in `GPUGraph` on WebGPU. SimpleGraph supports CPU e
 through `new GPUSimpleGraph().compile(device)`; evaluator recipes are not supported.
 
 ```typescript
-import {cpuCallback, gpuExpression} from '@luma.gl/graph';
+import {cpuCallback, gpuExpression} from '@luma.gl/graph/gpu-graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 const graph = new GPUSimpleGraph();

@@ -16,7 +16,7 @@ Both forms use the same declarations and operations.
 ## Declare, initialize, and advance
 
 ```typescript
-import {GPUGraph, gpuExpression, gpuCopy} from '@luma.gl/graph';
+import {GPUGraph, gpuExpression, gpuCopy} from '@luma.gl/graph/gpu-graph';
 
 const graph = new GPUGraph();
 graph.addInput('factor', {type: 'scalar', format: 'float32'});

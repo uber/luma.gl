@@ -52,7 +52,7 @@ Select at least one adapter from the core backend subpaths when creating a devic
 - [`@luma.gl/engine/text`][text] for `TextRenderer` and GPU text data; use [`@luma.gl/engine/arrow`][arrow] for Arrow text conversion.
 - [`@luma.gl/engine/splats`][splats] for experimental Gaussian splat rendering and caller-owned prepared GPU data.
 - [Engine experimental utilities](/docs/api-reference/engine/experimental) for controls, material plugins, textures, and WebXR helpers.
-- [`@luma.gl/graph/experimental`](/docs/api-reference/experimental) for path/polygon models and flow/fluid simulations.
+- [`@luma.gl/graph/gpu-models` and `/gpu-simulation`](/docs/api-reference/experimental) for path/polygon models and flow/fluid simulations.
 - [`@luma.gl/engine/gltf`][gltf] for standards-first glTF assets, physical materials, character animation, native extensions, and source-faithful `.gltf`/`.glb` interchange.
 - [`@luma.gl/core/webgl`][webgl] and [`@luma.gl/core/webgpu`][webgpu] for backend adapters used by `@luma.gl/core`.
 - [`@luma.gl/core/webgl-constants`](/docs/api-reference/webgl/constants) when you need raw numeric WebGL enums.

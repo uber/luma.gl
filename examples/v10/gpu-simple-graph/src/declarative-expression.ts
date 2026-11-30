@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Device} from '@luma.gl/core';
-import {GPUGraph, gpuExpression} from '@luma.gl/graph';
+import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 /** Compile once, then call run({inputs: {positions, scale, offset}}) for each batch of GPUVectors. */

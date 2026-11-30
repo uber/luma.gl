@@ -1,7 +1,7 @@
 // luma.gl
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
-import type {StaggeredVectorFieldInput} from '@luma.gl/graph/experimental-simulation';
+import type {StaggeredVectorFieldInput} from '@luma.gl/graph/gpu-simulation';
 
 /** Manufacture a closed gyre from vertex streamfunction differences, preserving cell flux balance. */
 export function makeStaggeredGyre(): StaggeredVectorFieldInput {

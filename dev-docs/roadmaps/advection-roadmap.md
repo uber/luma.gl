@@ -10,7 +10,7 @@ This roadmap specializes [GPU graph tranche 8.5](gpugraph-roadmap.md).
 
 ## Current baseline
 
-`@luma.gl/graph/experimental-simulation` provides regular collocated 2D sampling,
+`@luma.gl/graph/gpu-simulation` provides regular collocated 2D sampling,
 RK2/RK4 visual advection (`ScientificFlowGraph`) and forward adaptive RKF45
 (`ScientificFlowTracer`). Both interpolate two resident snapshots and support
 periodic longitude. RK45 has stable identities, explicit termination reasons,

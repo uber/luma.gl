@@ -6,7 +6,7 @@ import {
   ScientificFlowGraph,
   ScientificFlowTracer,
   SphericalFlowTracer
-} from '@luma.gl/graph/experimental-simulation';
+} from '@luma.gl/graph/gpu-simulation';
 import {getTestDevice} from '@luma.gl/core/test-utils';
 
 // Opt-in comparison at matched trajectory accuracy, not a hardware-independent speed claim.

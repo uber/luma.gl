@@ -11,7 +11,7 @@ import {
   GPUCopyOperation,
   GPUExpressionOperation,
   RenderKernel
-} from '@luma.gl/graph';
+} from '@luma.gl/graph/gpu-graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 import {compileColorAdjustment} from '../../../../examples/v10/gpu-simple-graph/src/color-adjustment';
 

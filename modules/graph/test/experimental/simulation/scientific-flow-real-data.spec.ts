@@ -7,7 +7,7 @@ import {
   ScientificFlowTracer,
   FlowTrajectoryHistory,
   type ScientificVectorFieldInput
-} from '@luma.gl/graph/experimental-simulation';
+} from '@luma.gl/graph/gpu-simulation';
 import fixture from './fixtures/gfs-atlantic.json';
 
 /** Upload the archived, quantized GFS values without reinterpreting their geographic units. */

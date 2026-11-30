@@ -4,7 +4,7 @@
 
 import {Buffer} from '@luma.gl/core';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
-import * as graphRootModule from '@luma.gl/graph';
+import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
 import {
   GPUGraphAlgorithmsData,
   GPUGraphAlgorithmsForceLayout,
@@ -50,7 +50,7 @@ afterEach(() => {
 describe('GPUGraphAlgorithmsSpatialForceLayout composition and caller-owned grid resources', () => {
   test('exposes spatial acceleration only through the optional GPU Graph package entry', () => {
     expect(typeof GPUGraphAlgorithmsSpatialForceLayout).toBe('function');
-    expect('GPUGraphAlgorithmsSpatialForceLayout' in graphRootModule).toBe(false);
+    expect('GPUGraphAlgorithmsSpatialForceLayout' in graphAuthoringModule).toBe(false);
   });
 
   test('retains the exact base layout and every grid buffer without hidden GPU operations', () => {

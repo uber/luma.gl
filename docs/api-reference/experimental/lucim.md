@@ -49,7 +49,7 @@ Pass one grid shape through the stages. Bind packed x-fastest samples by name. T
 allocates intermediate masks, validity, and labels from the grid dimensions.
 
 ```ts
-import {GPUGraph} from '@luma.gl/graph';
+import {GPUGraph} from '@luma.gl/graph/gpu-graph';
 import {
   gpuVolumeConnectedComponents,
   gpuVolumeMorphology,

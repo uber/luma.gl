@@ -4,7 +4,7 @@
 
 import {Buffer} from '@luma.gl/core';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
-import * as graphRootModule from '@luma.gl/graph';
+import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
 import {
   GPUGraphAlgorithmsData,
   GPUGraphAlgorithmsCoreNumber,
@@ -44,7 +44,7 @@ afterEach(() => {
 describe('GPUGraphAlgorithmsCoreNumber optional graph-analysis API', () => {
   test('exports GPU k-core decomposition only from the optional GPUGraphAlgorithmsData subpath', () => {
     expect(typeof GPUGraphAlgorithmsCoreNumber).toBe('function');
-    expect('GPUGraphAlgorithmsCoreNumber' in graphRootModule).toBe(false);
+    expect('GPUGraphAlgorithmsCoreNumber' in graphAuthoringModule).toBe(false);
   });
 
   test('preserves topology, distinct destinations, and status without executing GPU work', () => {

@@ -4,7 +4,7 @@
 
 import {expect, test, vi} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, gpuUpload, gpuCompact, gpuExpression} from '@luma.gl/graph';
+import {GPUGraph, gpuUpload, gpuCompact, gpuExpression} from '@luma.gl/graph/gpu-graph';
 import {gpuConnectedComponents, gpuVertexDegree} from '@luma.gl/graph/gpu-graph-algorithms';
 import {gpuIf, gpuMultiplyAdd, gpuDotProduct} from '@luma.gl/graph/gpu-core';
 import {Buffer} from '@luma.gl/core';

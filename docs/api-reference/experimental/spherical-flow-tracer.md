@@ -1,13 +1,13 @@
 # SphericalFlowTracer
 
 `SphericalFlowTracer` provides forward adaptive RKF45 on global unit-sphere
-positions. Import it from `@luma.gl/graph/experimental-simulation`. It uses the
+positions. Import it from `@luma.gl/graph/gpu-simulation`. It uses the
 same [world-vector field contract](spherical-flow-graph.md#field-and-state-contract)
 as fixed-step `SphericalFlowGraph`, with physical local-error control and bounded
 continuation instead of a fixed substep count.
 
 ```typescript
-import {SphericalFlowTracer} from '@luma.gl/graph/experimental-simulation';
+import {SphericalFlowTracer} from '@luma.gl/graph/gpu-simulation';
 
 const tracer = new SphericalFlowTracer(device, {
   input: {shape: [latitudeCount, longitudeCount], velocity},

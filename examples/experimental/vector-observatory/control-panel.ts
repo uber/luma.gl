@@ -11,7 +11,7 @@ import {
   makeHtmlCustomPanel,
   renderExamplePanel
 } from '../../example-panels';
-import type {ScientificFlowTraceResult} from '@luma.gl/graph/experimental-simulation';
+import type {ScientificFlowTraceResult} from '@luma.gl/graph/gpu-simulation';
 import mainSource from './main.ts?raw';
 import fieldsSource from './fields.ts?raw';
 import globeSource from './globe.ts?raw';

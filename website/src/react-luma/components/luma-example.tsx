@@ -38,7 +38,7 @@ import {
 } from '../../../../examples/example-support';
 import {getExampleSupportDefinition} from '../../../../examples/example-support-registry';
 import {useExampleSupportDefinition} from '../example-support-context';
-// import {VRDisplay} from '@luma.gl/graph/experimental-simulation';
+// import {VRDisplay} from '@luma.gl/graph/gpu-simulation';
 import {
   createRequestedDevice,
   createPresentationDevice,

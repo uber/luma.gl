@@ -4,7 +4,7 @@
 
 import {expect, it, vi} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {runProjectionProgramBenchmark} from '@luma.gl/graph/gpu-project-benchmarks';
+import {runProjectionProgramBenchmark} from '@luma.gl/graph/gpu-project/benchmarks';
 
 it('refuses accuracy/validity failures before warmup and does not return misleading timing', async context => {
   const device = await getWebGPUTestDevice();

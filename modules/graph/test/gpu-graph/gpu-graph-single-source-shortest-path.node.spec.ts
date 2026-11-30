@@ -4,7 +4,7 @@
 
 import {Buffer, ComputePass, ComputePipeline, type ComputePipelineProps} from '@luma.gl/core';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
-import * as graphRootModule from '@luma.gl/graph';
+import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
 import {
   GPUGraphAlgorithmsData,
   GPUGraphAlgorithmsSingleSourceShortestPath,
@@ -49,7 +49,7 @@ afterEach(() => {
 describe('GPUGraphAlgorithmsSingleSourceShortestPath public GPU-resident API', () => {
   test('exports weighted paths exclusively through the optional GPUGraphAlgorithmsData subpath', () => {
     expect(typeof GPUGraphAlgorithmsSingleSourceShortestPath).toBe('function');
-    expect('GPUGraphAlgorithmsSingleSourceShortestPath' in graphRootModule).toBe(false);
+    expect('GPUGraphAlgorithmsSingleSourceShortestPath' in graphAuthoringModule).toBe(false);
   });
 
   test('preserves weighted topology and caller-owned outputs without submitting or reading', () => {

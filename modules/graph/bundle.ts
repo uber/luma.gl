@@ -3,4 +3,4 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 export * from '@luma.gl/core';
-export * from '@luma.gl/graph';
+export * from '@luma.gl/graph/gpu-graph';

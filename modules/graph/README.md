@@ -3,7 +3,7 @@
 GPU execution graphs and graph-based processing for luma.gl.
 
 ```typescript
-import {GPUGraph, GPUGraphCompiler, GPUCommandGraph} from '@luma.gl/graph';
+import {GPUGraph, GPUGraphCompiler, GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {GPUScan} from '@luma.gl/graph/gpu-core';
 import {GPUDataFrame} from '@luma.gl/graph/gpu-dataframe';
 ```

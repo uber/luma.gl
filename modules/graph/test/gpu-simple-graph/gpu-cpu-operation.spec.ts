@@ -10,7 +10,7 @@ import {
   GPUCPUOperation,
   GPUUploadOperation,
   GPUExpressionOperation
-} from '@luma.gl/graph';
+} from '@luma.gl/graph/gpu-graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 for (const backend of ['webgl', 'webgpu', 'webgpu-graph']) {

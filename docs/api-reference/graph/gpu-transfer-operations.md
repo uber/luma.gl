@@ -5,7 +5,7 @@ reusable `GPUSimpleGraph`. They compose with expressions in program order and de
 own results. Import them from `@luma.gl/graph`.
 
 ```typescript
-import {GPUGraph, gpuUpload, gpuCopy, gpuExpression} from '@luma.gl/graph';
+import {GPUGraph, gpuUpload, gpuCopy, gpuExpression} from '@luma.gl/graph/gpu-graph';
 
 const graph = new GPUGraph(); // Or new GPUSimpleGraph() for WebGL/WebGPU.
 graph.add([
