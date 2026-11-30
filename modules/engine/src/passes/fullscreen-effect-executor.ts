@@ -761,6 +761,8 @@ export class SubPassRenderer {
     bindings: Record<string, EffectBinding>;
     textureScale: [number, number];
     uniforms?: Record<string, unknown>;
+    /** Replay uploads when the previous graph encoder may have been discarded. */
+    replayUniforms?: boolean;
   }): void {
     const {commandEncoder, bindings, textureScale, uniforms} = options;
 
@@ -774,6 +776,11 @@ export class SubPassRenderer {
       [this.shaderPass.name]: uniforms || {}
     });
     this.model.setBindings(bindings || {});
+    if (options.replayUniforms) {
+      for (const block of this.model._uniformStore.uniformBlocks.values()) {
+        block.setNeedsRedraw('graph effect upload');
+      }
+    }
     this.model.predraw(commandEncoder);
   }
 
