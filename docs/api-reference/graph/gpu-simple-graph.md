@@ -200,7 +200,7 @@ These passes use evaluator recipe mode: construct `new GPUSimpleGraph(device)` a
 existing CPU/GPU input, transfer and execution contracts. Render primitives can also contribute
 their passes to `GPUCommandGraph`.
 
-`GPURenderOperation` (from `@luma.gl/graph/gpu-core`) contributes ordinary graph render
+`GPURenderOperation` (from `@luma.gl/graph/gpu-graph`) contributes ordinary graph render
 nodes. Add it to a SimpleGraph with `graph.add(operation)`, or add the same operation
 to a WebGPU `GPUCommandGraph` or an authored `GPUGraph`. Its factory is called for each compilation;
 create logical resources in the factory and shaders/models in each node's `compile`
@@ -396,7 +396,7 @@ graph bindings, automatic transfers, nested lists, or Arrow schemas.
 
 `GPURenderInputs` connects graph resource references to shader names. It is shared by
 SimpleGraph render operations and render operations lowered from an authored `GPUGraph`.
-It is exported from `@luma.gl/graph` and `@luma.gl/graph/gpu-core`.
+It is exported from `@luma.gl/graph` and `@luma.gl/graph/gpu-graph`.
 
 ```typescript
 const operation = new GPURenderOperation({

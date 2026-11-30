@@ -3,7 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core';
-import {GPUCommandGraph, GPUCompaction} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
+import {GPUCompaction} from '../../src/gpu-core/gpu-compaction';
 import {
   GPUGraphAlgorithmsData,
   gpuGraphTopology,

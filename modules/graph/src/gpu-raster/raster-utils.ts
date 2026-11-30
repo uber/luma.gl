@@ -3,8 +3,12 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Device, TextureFormat} from '@luma.gl/core';
-import type {GraphBufferHandle, GraphDataView, GraphTextureView} from '@luma.gl/graph/gpu-core';
-import {validatePackedUint32View, validatePackedView} from '@luma.gl/graph/gpu-core';
+import type {
+  GraphBufferHandle,
+  GraphDataView,
+  GraphTextureView
+} from '../gpu-core/gpu-command-graph';
+import {validatePackedUint32View, validatePackedView} from '../gpu-core/graph-data-view-utils';
 import type {
   GPURasterBand,
   GPURasterCoordinateReferenceSystem,

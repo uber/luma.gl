@@ -11,7 +11,7 @@ import {
   type GPUVector,
   type GPUVectorFormat
 } from '@luma.gl/graph/gpu-data';
-import type {GPUCommandGraph, GraphDataView, GraphVectorView} from '@luma.gl/graph/gpu-core';
+import type {GPUCommandGraph, GraphDataView, GraphVectorView} from '../gpu-core/gpu-command-graph';
 import type {GraphEmbeddingMatrix, GraphEmbeddingMatrixChunk} from './types';
 
 const FLOAT32_BYTE_LENGTH = Float32Array.BYTES_PER_ELEMENT;

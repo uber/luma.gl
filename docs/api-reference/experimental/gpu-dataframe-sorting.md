@@ -79,7 +79,7 @@ Add a sort plan to an enclosing command graph when another GPU pass needs its ro
 contribution type works for per-batch and global sorting.
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import type {
   GPUDataFrameQueryParameters,
   GPUDataFrameSortContribution

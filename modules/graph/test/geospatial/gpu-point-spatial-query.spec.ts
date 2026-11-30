@@ -6,14 +6,16 @@ import {Buffer, type Device} from '@luma.gl/core';
 import {
   type CompiledGPUCommandGraph,
   GPUCommandGraph,
+  type GraphDataView
+} from '../../src/gpu-core/gpu-command-graph';
+import {
   GPUGridIndex,
   type GPUGridIndexBounds,
-  type GPUGridIndexSize,
-  type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+  type GPUGridIndexSize
+} from '../../src/gpu-core/gpu-grid-index';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {expect, it} from 'vitest';
-import {GPUPointSpatialQuery, type GPUPointSpatialQueryKind} from '../../src/geospatial';
+import {GPUPointSpatialQuery, type GPUPointSpatialQueryKind} from '../../src/gpu-geospatial';
 
 it('GPUPointSpatialQuery scans bounds and radius predicates in 2D and 3D', async () => {
   const device = await getWebGPUTestDevice();

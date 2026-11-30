@@ -9,14 +9,14 @@ import type {
   GraphBufferUsage,
   GraphDataView,
   GraphResourceUse
-} from '@luma.gl/graph/gpu-core';
-import {GPUGroupAggregation} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-command-graph';
+import {GPUGroupAggregation} from '../gpu-core/gpu-group-aggregation';
 import {
   createTransientView,
   getViewBinding,
   getViewElementOffset,
   validatePackedView
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/graph-data-view-utils';
 import {
   assertRasterStorageBindingFits,
   getRasterDispatchSize,

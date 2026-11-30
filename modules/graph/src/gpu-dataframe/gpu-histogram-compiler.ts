@@ -5,9 +5,9 @@
 
 import {GPUVector} from '@luma.gl/graph/gpu-data';
 import {type GPUField, type GPUTypeMap} from '@luma.gl/graph/gpu-tables';
-import {type GPUCommandGraph, type GraphDataView} from '@luma.gl/graph/gpu-core';
-import {GPUHistogram} from '@luma.gl/graph/gpu-core';
-import {getViewElementOffset} from '@luma.gl/graph/gpu-core';
+import {type GPUCommandGraph, type GraphDataView} from '../gpu-core/gpu-command-graph';
+import {GPUHistogram} from '../gpu-core/gpu-histogram';
+import {getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
   LU_ANALYTICS_WORKGROUP_SIZE,
   addGPUAnalyticsComputePass,

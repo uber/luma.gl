@@ -8,9 +8,9 @@ import {parseSQLSelectCompound, parseSQLSelectStatement} from '@math.gl/sql/pars
 import type {Expression} from '@math.gl/sql/expressions';
 import {
   gpuCommandGraphContribution,
-  type GPUCommandGraph,
   type GPUCommandGraphContribution
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-command-node';
+import {type GPUCommandGraph} from '../gpu-core/gpu-command-graph';
 import type {GPUTypeMap} from '@luma.gl/graph/gpu-tables';
 
 import {lowerGPUSQLTextPredicate} from './gpu-sql-text';

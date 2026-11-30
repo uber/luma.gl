@@ -6,9 +6,9 @@ import {Buffer, type Device} from '@luma.gl/core';
 import {
   type CompiledGPUCommandGraph,
   type GraphDataView,
-  GPUCommandGraph,
-  GPUFiniteDifference3D
-} from '@luma.gl/graph/gpu-core';
+  GPUCommandGraph
+} from '@luma.gl/graph/gpu-graph';
+import {GPUFiniteDifference3D} from '@luma.gl/graph/gpu-primitives';
 import type {VectorFieldPreset} from './vector-field-presets';
 import {
   GPUVectorFieldSampler3D,

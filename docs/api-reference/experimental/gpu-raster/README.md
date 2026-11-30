@@ -21,7 +21,7 @@ analytical values usually belong in a renderer or shader module instead.
 ## Quick start
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {GPURasterBand, GPURasterStatistics} from '@luma.gl/graph/gpu-raster';
 
 const graph = new GPUCommandGraph({device, id: 'raster-analysis'});

@@ -6,9 +6,9 @@ import {Buffer, Texture, type Device} from '@luma.gl/core';
 import type {AnimationProps} from '@luma.gl/engine';
 import {
   decodeGPUIndexPickInfo,
-  INDEX_PICKING_READBACK_BYTE_LENGTH,
-  type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+  INDEX_PICKING_READBACK_BYTE_LENGTH
+} from '../../src/gpu-core/gpu-index-picking-target';
+import {type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import type {GPUVector} from '@luma.gl/graph/gpu-data';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {expect, it, vi} from 'vitest';

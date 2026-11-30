@@ -4,7 +4,7 @@
 
 import {graphDispose} from '../utils/graph-dispose';
 import {Buffer, type Device} from '@luma.gl/core';
-import type {CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import type {CompiledGPUCommandGraph} from '../gpu-core/gpu-command-graph';
 import type {
   GPURasterDecodedTile,
   GPURasterTileBandMetadata,

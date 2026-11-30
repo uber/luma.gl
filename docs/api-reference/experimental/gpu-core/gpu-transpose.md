@@ -29,7 +29,7 @@ GPU transpose pass may cost more than it saves.
 ## Usage
 
 ```ts
-import {GPUTranspose} from '@luma.gl/graph/gpu-core';
+import {GPUTranspose} from '@luma.gl/graph/gpu-primitives';
 
 graph.add(new GPUTranspose({
   id: 'transpose-points',

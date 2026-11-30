@@ -5,8 +5,8 @@
 import {existsSync, readFileSync} from 'node:fs';
 
 import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
-import * as gpuCoreModule from '@luma.gl/graph/gpu-core';
-import {GraphBufferHandle, GraphDataView} from '@luma.gl/graph/gpu-core';
+import * as gpuCoreModule from '../../src/gpu-core';
+import {GraphBufferHandle, GraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import * as traceModule from '@luma.gl/graph/gpu-trace';
 import {
   GPUTraceAnalyticsOutputLayout,

@@ -52,7 +52,7 @@ process.stdout.write('Verified CommonJS device identity and dynamic imports.\n')
 // Bundling it separately would make instanceof checks depend on the import path.
 const graphDistributionDirectory = new URL('../modules/graph/dist/', import.meta.url);
 const graphApi = require('@luma.gl/graph/gpu-graph');
-const gpuCoreApi = require('@luma.gl/graph/gpu-core');
+const gpuCoreApi = require('../modules/graph/dist/gpu-core/index.cjs');
 for (const name of Object.keys(graphApi)) {
   if (name in gpuCoreApi) assert.equal(graphApi[name], gpuCoreApi[name]);
 }
@@ -243,6 +243,8 @@ process.stdout.write('Verified SimpleGraph evaluator identity and backend entrie
 // Use Node's actual export resolver to catch accidental forwarding paths.
 for (const specifier of [
   '@luma.gl/graph',
+  '@luma.gl/graph/gpu-core',
+  '@luma.gl/graph/geospatial',
   '@luma.gl/graph/gpu-simple-graph-cpu',
   '@luma.gl/graph/gpu-project/graph',
   '@luma.gl/engine/experimental/controls'

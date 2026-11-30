@@ -7,11 +7,10 @@ import {Buffer, type Device} from '@luma.gl/core';
 import {Kernel} from '@luma.gl/graph/execution';
 import {
   GPUCommandGraph,
-  GPUSegmentedBVH,
   type CompiledGPUCommandGraph,
-  type GPUBVHSegment,
   type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-command-graph';
+import {GPUSegmentedBVH, type GPUBVHSegment} from '../../src/gpu-core/gpu-segmented-bvh';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {expect, it, vi} from 'vitest';
 import {getGPUSegmentedBVHCommandNodesWithDispatchLimit} from '../../src/gpu-core/gpu-segmented-bvh';

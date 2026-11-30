@@ -4,7 +4,9 @@
 
 import {expect, test, vi} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {GPUGather, GPUUint32Gather, GraphVectorView} from '@luma.gl/graph/gpu-core';
+import {GPUGather} from '../../src/gpu-core/gpu-gather';
+import {GPUUint32Gather} from '../../src/gpu-core/gpu-uint32-gather';
+import {GraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {getGraphDataPrefix} from '../../src/gpu-core/graph-data-view-utils';
 import {BatchConformanceFixture} from './batch-conformance-utils';
 

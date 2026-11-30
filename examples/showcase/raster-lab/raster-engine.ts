@@ -3,12 +3,12 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type CanvasContext, type Device} from '@luma.gl/core';
+import {DrawCommandBuffer} from '@luma.gl/graph/execution';
 import {
-  DrawCommandBuffer,
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
   type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+} from '@luma.gl/graph/gpu-graph';
 import {
   gpuRasterCategoricalOverview,
   GPURasterClosing,

@@ -7,9 +7,9 @@ import {
   getViewBinding,
   getViewElementOffset,
   type GPUCommandGraph,
-  type DrawCommandBufferView,
   type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+} from '@luma.gl/graph/gpu-graph';
+import {type DrawCommandBufferView} from '@luma.gl/graph/execution';
 import {
   GPU_POINT_CLOUD_OCTREE_NODE_STRIDE,
   type GPUPointCloudOctreeResult

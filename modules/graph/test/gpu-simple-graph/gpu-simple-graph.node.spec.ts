@@ -11,15 +11,12 @@ import {
   sqrt
 } from '@luma.gl/graph/gpu-simple-graph';
 import {GPUSimpleGraph, GPUSimpleGraphOperation} from '@luma.gl/graph/gpu-simple-graph';
-import {
-  GPURenderOperation,
-  GPUGraph,
-  GPUGraphScalarLiteral,
-  GPUGraphScalarOperation,
-  GPUGraphVectorMADD,
-  GPULoopOperation,
-  composite
-} from '@luma.gl/graph/gpu-core';
+import {GPURenderOperation} from '../../src/gpu-core/gpu-render-operation';
+import {GPUGraph, composite} from '../../src/gpu-core/gpu-graph';
+import {GPUGraphScalarLiteral} from '../../src/gpu-core/gpu-semantic-state-operation';
+import {GPUGraphScalarOperation} from '../../src/gpu-core/gpu-semantic-scalar-operation';
+import {GPUGraphVectorMADD} from '../../src/gpu-core/gpu-semantic-vector-operation';
+import {GPULoopOperation} from '../../src/gpu-core/gpu-control-flow-operation';
 import {NullDevice} from '@luma.gl/core/test-utils';
 
 describe('GPUSimpleGraph prototype', () => {

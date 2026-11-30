@@ -47,7 +47,7 @@ Use `gpuStepSpectralOcean` when a renderer or compute pass consumes the ocean fi
 command graph. One compiled graph can encode repeatedly with new time and reset parameters.
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {
   gpuStepSpectralOcean,
   type GPUStepSpectralOceanProps,

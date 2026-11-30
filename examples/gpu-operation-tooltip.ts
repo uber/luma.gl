@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUCommandGraphNodeEncodingStats} from '@luma.gl/graph/gpu-core';
+import type {GPUCommandGraphNodeEncodingStats} from '@luma.gl/graph/gpu-graph';
 
 let nextTooltipIdentifier = 0;
 

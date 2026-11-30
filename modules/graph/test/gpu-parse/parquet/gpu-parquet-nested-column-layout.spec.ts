@@ -4,7 +4,11 @@ import {expect, it} from 'vitest';
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer} from '@luma.gl/core';
-import {GPUCommandGraph, GraphVectorView, type GraphDataView} from '@luma.gl/graph/gpu-core';
+import {
+  GPUCommandGraph,
+  GraphVectorView,
+  type GraphDataView
+} from '../../../src/gpu-core/gpu-command-graph';
 import {GPUParquetNestedColumnLayout} from '@luma.gl/graph/gpu-parse';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 

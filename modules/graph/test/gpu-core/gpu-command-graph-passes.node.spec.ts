@@ -12,11 +12,8 @@ import {
   type ComputePipeline,
   type QuerySet
 } from '@luma.gl/core';
-import {
-  GPUCommandGraph,
-  GPUCommandGraphEncoding,
-  gpuCommandGraphContribution
-} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph, GPUCommandGraphEncoding} from '../../src/gpu-core/gpu-command-graph';
+import {gpuCommandGraphContribution} from '../../src/gpu-core/gpu-command-node';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {describe, expect, test, vi} from 'vitest';
 

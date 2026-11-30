@@ -19,11 +19,9 @@ materials, render pipelines, and submission remain caller-owned.
 <GPUOperationContract operation="gpu-virtual-geometry-selection" />
 
 ```ts
-import {
-  DrawCommandBuffer,
-  GPUCommandGraph,
-  GPUVirtualGeometrySelection
-} from '@luma.gl/graph/gpu-core';
+import {DrawCommandBuffer} from '@luma.gl/graph/execution';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUVirtualGeometrySelection} from '@luma.gl/graph/gpu-scene';
 
 const drawCommands = new DrawCommandBuffer(device, {
   type: 'draw-indexed',

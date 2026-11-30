@@ -4,7 +4,7 @@
 
 import {expect, test} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUByteRangeGather} from '@luma.gl/graph/gpu-core';
+import {GPUByteRangeGather} from '../../src/gpu-core/gpu-byte-range-gather';
 import {BatchConformanceFixture} from './batch-conformance-utils';
 
 const cases = [

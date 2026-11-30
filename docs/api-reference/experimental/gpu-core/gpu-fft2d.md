@@ -53,7 +53,8 @@ Each complex value occupies two consecutive `float32` components: real followed 
 Values are row-major, so the complete field contains `width * height * 2` floats.
 
 ```ts
-import {GPUCommandGraph, GPUFFT2D} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUFFT2D} from '@luma.gl/graph/gpu-primitives';
 
 const graph = new GPUCommandGraph(device);
 // These are GPUVector<'float32x2'> values; each can have independent chunk boundaries.

@@ -3,7 +3,11 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {describe, expect, test} from 'vitest';
-import {GraphBufferHandle, GraphDataView, type GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {
+  GraphBufferHandle,
+  GraphDataView,
+  type GPUCommandGraph
+} from '../../src/gpu-core/gpu-command-graph';
 import {
   GPURasterStatistics,
   type GPURasterBufferBand,

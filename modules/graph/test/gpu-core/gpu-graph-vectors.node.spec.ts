@@ -9,17 +9,17 @@ import {expect, test, vi} from 'vitest';
 import {Buffer} from '@luma.gl/core';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {GPUData, GPUVector, type GPUVectorLike} from '@luma.gl/graph/gpu-data';
+import {GPUGraph} from '../../src/gpu-core/gpu-graph';
+import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
+import {createGPUConjugateGradientGraph} from '../../src/gpu-core/gpu-conjugate-gradient-program';
+import {GPUGraphCompiler} from '../../src/gpu-core/gpu-graph-compiler';
 import {
-  GPUGraph,
-  GPUCommandGraph,
-  createGPUConjugateGradientGraph,
-  GPUGraphCompiler,
   GPUGraphVectorMADD,
   GPUGraphDotProduct,
-  gpuDotProduct,
-  gpuScalarLiteral,
-  GPUConditionalOperation
-} from '@luma.gl/graph/gpu-core';
+  gpuDotProduct
+} from '../../src/gpu-core/gpu-semantic-vector-operation';
+import {gpuScalarLiteral} from '../../src/gpu-core/gpu-semantic-state-operation';
+import {GPUConditionalOperation} from '../../src/gpu-core/gpu-control-flow-operation';
 
 function makeDevice() {
   const device = new NullDevice({});

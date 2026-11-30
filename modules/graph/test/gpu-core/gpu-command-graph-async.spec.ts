@@ -4,7 +4,7 @@
 
 import type {ComputePipelineProps} from '@luma.gl/core';
 import {Kernel} from '@luma.gl/graph/execution';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {expect, test} from 'vitest';
 

@@ -8,14 +8,11 @@ import {expect, it} from 'vitest';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUDataEvaluator, add, multiply} from '@luma.gl/graph/gpu-simple-graph';
 import {GPUSimpleGraph, GPUSimpleGraphOperation} from '@luma.gl/graph/gpu-simple-graph';
-import {
-  GPUGraph,
-  GPUGraphScalarLiteral,
-  GPUGraphScalarOperation,
-  GPUGraphVectorMADD,
-  GPUGraphCompiler,
-  composite
-} from '@luma.gl/graph/gpu-core';
+import {GPUGraph, composite} from '../../src/gpu-core/gpu-graph';
+import {GPUGraphScalarLiteral} from '../../src/gpu-core/gpu-semantic-state-operation';
+import {GPUGraphScalarOperation} from '../../src/gpu-core/gpu-semantic-scalar-operation';
+import {GPUGraphVectorMADD} from '../../src/gpu-core/gpu-semantic-vector-operation';
+import {GPUGraphCompiler} from '../../src/gpu-core/gpu-graph-compiler';
 
 for (const [backend, getDevice] of [
   ['webgl', getWebGLTestDevice],

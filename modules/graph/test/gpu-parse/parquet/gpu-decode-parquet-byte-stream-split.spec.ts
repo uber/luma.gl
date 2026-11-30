@@ -4,7 +4,8 @@
 
 import {Buffer} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUCommandGraph, GPUFlagOffsets} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '../../../src/gpu-core/gpu-command-graph';
+import {GPUFlagOffsets} from '../../../src/gpu-core/gpu-flag-offsets';
 import {
   GPUDataFrame,
   type GPUDataFrameQueryParameters,

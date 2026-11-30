@@ -161,7 +161,7 @@ Splat uploads and preparation are recorded on the frame's encoder. If the frame 
 the renderer retries preparation on the next frame.
 
 ```ts
-import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
+import {GPUGraphFrame} from '@luma.gl/graph/gpu-graph';
 
 using frame = new GPUGraphFrame(device.createCommandEncoder());
 renderer.prepare(frame);

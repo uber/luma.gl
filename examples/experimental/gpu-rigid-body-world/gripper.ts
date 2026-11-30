@@ -12,7 +12,7 @@ import {
   type GPURigidBodyJoint
 } from '@luma.gl/graph/gpu-physics';
 
-import type {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import type {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 
 import {
   RING_PIECES,

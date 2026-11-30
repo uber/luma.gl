@@ -4,7 +4,8 @@
 
 import {expect, test, vi} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {GPUScanUint64, GraphVectorView} from '@luma.gl/graph/gpu-core';
+import {GPUScanUint64} from '../../src/gpu-core/gpu-uint64-scan';
+import {GraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {BatchConformanceFixture} from './batch-conformance-utils';
 
 test('uint64 scan validates every chunk, capacities, ownership, and writable aliases', () => {

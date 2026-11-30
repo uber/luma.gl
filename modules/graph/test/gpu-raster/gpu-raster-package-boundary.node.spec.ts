@@ -27,7 +27,7 @@ describe('@luma.gl/graph/gpu-raster package boundary', () => {
       require: './dist/gpu-raster/index.cjs',
       types: './dist/gpu-raster/index.d.ts'
     });
-    expect(packageJson.exports?.['./geospatial']).toBeDefined();
+    expect(packageJson.exports?.['./gpu-geospatial']).toBeDefined();
     expect(packageJson.exports?.['./gpu-crossfilter']).toBeDefined();
   });
 

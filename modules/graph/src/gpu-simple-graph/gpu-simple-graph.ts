@@ -31,19 +31,19 @@ import {inspectEvaluators as getGPUDataEvaluatorInspection} from './operation/gp
 import {type GPUEvaluationScope} from './operation/gpu-evaluation-scope';
 import type {GPUVector, GPUVectorFormat} from '@luma.gl/graph/gpu-data';
 
+import {GPURenderOperation} from '../gpu-core/gpu-render-operation';
+import {type GPUCommandGraphEncodeOptions} from '../gpu-core/gpu-command-graph';
 import {
-  GPURenderOperation,
-  type GPUCommandGraphEncodeOptions,
   GPUCompositeOperation,
-  GPUGraphScalarLiteral,
-  GPUGraphScalarOperation,
-  GPUGraphVectorMADD,
-  type GPUGraphBindings,
   getGPUOperationTree,
   type GPUOperationLike,
   type GPUOperationTree,
   type GPUGraphStep
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-operation';
+import {GPUGraphScalarLiteral} from '../gpu-core/gpu-semantic-state-operation';
+import {GPUGraphScalarOperation} from '../gpu-core/gpu-semantic-scalar-operation';
+import {GPUGraphVectorMADD} from '../gpu-core/gpu-semantic-vector-operation';
+import {type GPUGraphBindings} from '../gpu-core/gpu-graph-compiler';
 import {
   GPUSimpleGraphOperation,
   getSimpleGraphEvaluatorFormat,

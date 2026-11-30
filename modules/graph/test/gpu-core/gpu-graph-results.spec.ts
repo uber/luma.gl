@@ -11,7 +11,7 @@ import {
   GPUExpressionOperation,
   type GPUGraphOperationLowering
 } from '@luma.gl/graph/gpu-graph';
-import {GPULoopOperation} from '@luma.gl/graph/gpu-core';
+import {GPULoopOperation} from '../../src/gpu-core/gpu-control-flow-operation';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 test('compile reports missing WebGPU lowerings before running custom operations', async ({

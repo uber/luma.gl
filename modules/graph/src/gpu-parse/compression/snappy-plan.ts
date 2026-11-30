@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {GPU_LZ_BYTE_DESCRIPTOR_WORDS, planGPULZByteDescriptors} from '@luma.gl/graph/gpu-core';
+import {
+  GPU_LZ_BYTE_DESCRIPTOR_WORDS,
+  planGPULZByteDescriptors
+} from '../../gpu-core/gpu-lz-byte-decompressor';
 
 export const SNAPPY_DESCRIPTOR_WORDS = GPU_LZ_BYTE_DESCRIPTOR_WORDS;
 

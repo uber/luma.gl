@@ -29,7 +29,7 @@ For example, compute the span of each bin for a chart and keep the original samp
 picking. The graph can keep the full envelope private while returning spans, IDs, and counts.
 
 ```ts
-import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-core';
+import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-graph';
 import {gpuTimeSeriesEnvelope} from '@luma.gl/graph/gpu-timeseries';
 
 const graph = new GPUGraph();

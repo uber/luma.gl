@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Device} from '@luma.gl/core';
-import type {CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import type {CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 
 /** A retained executable and its optional contributor cleanup. */
 type ChunkExecution = {graph: CompiledGPUCommandGraph<void>; destroy?: () => void};

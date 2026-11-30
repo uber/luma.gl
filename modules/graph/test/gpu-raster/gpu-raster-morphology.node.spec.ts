@@ -8,7 +8,7 @@ import {
   GraphDataView,
   type GPUCommandGraph,
   type GPUCommandGraphComputeNode
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-command-graph';
 import {
   GPURasterClosing,
   GPURasterDilation,

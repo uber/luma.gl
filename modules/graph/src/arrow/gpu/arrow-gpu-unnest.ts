@@ -7,10 +7,10 @@ import {compareUTF8} from '@math.gl/core/utf8';
 import {GPUData} from '@luma.gl/graph/gpu-data';
 import {
   gpuCommandGraphContribution,
-  type GPUCommandGraph,
   type GPUCommandGraphContribution,
   type GPUCommandGraphContributor
-} from '@luma.gl/graph/gpu-core';
+} from '../../gpu-core/gpu-command-node';
+import {type GPUCommandGraph} from '../../gpu-core/gpu-command-graph';
 import {
   DataType,
   Precision,

@@ -14,18 +14,18 @@ import {
   type ShaderLayout
 } from '@luma.gl/core';
 import {Computation, Model} from '@luma.gl/engine';
+import {DrawCommandBuffer} from '@luma.gl/graph/execution';
 import {
-  DrawCommandBuffer,
   GPUCommandGraph,
   GPUCommandGraphEncoding,
-  GPUSort,
   type CompiledGPUCommandGraph,
   type GPUCommandGraphExecution,
   type GPUGraphFrame,
   type GPUCommandGraphStats,
   type GraphBufferHandle,
   type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+} from '@luma.gl/graph/gpu-graph';
+import {GPUSort} from '@luma.gl/graph/gpu-primitives';
 import type {GPUSplatGraphRendererProps} from './gpu-splat-graph-renderer';
 import {
   GPU_SPLAT_GRAPH_UNIFORM_BYTE_LENGTH,

@@ -5,11 +5,13 @@
 import {Buffer} from '@luma.gl/core';
 import {
   GPUBatchHashIndex,
+  type GPUBatchHashIndexProps
+} from '../../src/gpu-core/gpu-batch-hash-index';
+import {
   GPUCommandGraph,
   GraphVectorView,
-  type GPUBatchHashIndexProps,
   type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-command-graph';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {describe, expect, test, vi} from 'vitest';
 

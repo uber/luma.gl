@@ -4,7 +4,8 @@
 
 import {expect, test, vi} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {GPUFlagOffsets, GPUSegmentOffsets} from '@luma.gl/graph/gpu-core';
+import {GPUFlagOffsets} from '../../src/gpu-core/gpu-flag-offsets';
+import {GPUSegmentOffsets} from '../../src/gpu-core/gpu-segment-offsets';
 import {getGraphDataPrefix} from '../../src/gpu-core/graph-data-view-utils';
 import {BatchConformanceFixture} from './batch-conformance-utils';
 

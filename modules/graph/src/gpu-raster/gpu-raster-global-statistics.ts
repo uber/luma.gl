@@ -9,8 +9,12 @@ import type {
   GraphBufferUsage,
   GraphDataView,
   GraphResourceUse
-} from '@luma.gl/graph/gpu-core';
-import {createTransientView, getViewBinding, getViewElementOffset} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-command-graph';
+import {
+  createTransientView,
+  getViewBinding,
+  getViewElementOffset
+} from '../gpu-core/graph-data-view-utils';
 import {GPURasterHistogram} from './gpu-raster-histogram';
 import {GPURasterStatistics} from './gpu-raster-statistics';
 import {

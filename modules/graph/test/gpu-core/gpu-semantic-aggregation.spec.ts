@@ -6,7 +6,8 @@ import {expect, test} from 'vitest';
 import {Buffer} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
-import {GPUConditionalOperation, GPUGraphScalarLiteral} from '@luma.gl/graph/gpu-core';
+import {GPUConditionalOperation} from '../../src/gpu-core/gpu-control-flow-operation';
+import {GPUGraphScalarLiteral} from '../../src/gpu-core/gpu-semantic-state-operation';
 import {GPUGraph, GPUGraphCompiler, gpuGroupAggregate, gpuReduce} from '@luma.gl/graph/gpu-graph';
 
 for (const operation of ['count', 'sum', 'min', 'max', 'mean'] as const) {

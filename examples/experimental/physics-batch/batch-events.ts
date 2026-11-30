@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Device} from '@luma.gl/core';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {GPURigidBodyWorld, type GPURigidBody} from '@luma.gl/graph/gpu-physics';
 import type {GPUGraphDiagnostics} from '../../gpu-graph-diagnostics';
 

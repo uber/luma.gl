@@ -7,12 +7,11 @@ import {Buffer, type Device} from '@luma.gl/core';
 import {GPUData, getGPUVectorFormatInfo} from '@luma.gl/graph/gpu-data';
 import {
   GPUCommandGraph,
-  GPUGather,
-  GPUUint32Gather,
-  type GPUGatherFormat,
   type GraphDataView,
   type GraphVectorView
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-command-graph';
+import {GPUGather, type GPUGatherFormat} from '../../src/gpu-core/gpu-gather';
+import {GPUUint32Gather} from '../../src/gpu-core/gpu-uint32-gather';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {BATCH_PARTITIONS} from './batch-conformance-utils';
 

@@ -4,23 +4,24 @@
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuXfilter.
 
 import {graphDispose} from '../utils/graph-dispose';
+import {GPUCommandGraph, GraphVectorView, type GraphDataView} from '../gpu-core/gpu-command-graph';
 import {
-  GPUCommandGraph,
-  GraphVectorView,
   gpuCommandGraphContribution,
   type GPUCommandGraphContribution,
-  type GPUCommandGraphContributor,
-  type GraphDataView
-} from '@luma.gl/graph/gpu-core';
-import {GPUGroupAggregation, type GPUGroupAggregationOperation} from '@luma.gl/graph/gpu-core';
+  type GPUCommandGraphContributor
+} from '../gpu-core/gpu-command-node';
+import {
+  GPUGroupAggregation,
+  type GPUGroupAggregationOperation
+} from '../gpu-core/gpu-group-aggregation';
 import {
   GPUHistogram,
   type GPUHistogramDomain,
   type GPUHistogramEdges
-} from '@luma.gl/graph/gpu-core';
-import {GPUMask} from '@luma.gl/graph/gpu-core';
-import {GPUVisibilityWorkflow} from '@luma.gl/graph/gpu-core';
-import {createTransientView} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-histogram';
+import {GPUMask} from '../gpu-core/gpu-mask';
+import {GPUVisibilityWorkflow} from '../gpu-core/gpu-visibility-workflow';
+import {createTransientView} from '../gpu-core/graph-data-view-utils';
 import {
   GPUCrossfilterSelection,
   type GPUCrossfilterDimension,

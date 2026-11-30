@@ -8,7 +8,7 @@ import type {
   GPUTextureHistory,
   GraphTextureView,
   GPUGraphFrameHistoryTexture
-} from '@luma.gl/graph/gpu-core';
+} from '@luma.gl/graph/gpu-graph';
 
 /** Stable graph views for the previous and current roles of a borrowed history pair. */
 export type TemporalGraphHistory<Format extends TextureFormat = TextureFormat> = {

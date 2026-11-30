@@ -9,7 +9,7 @@ import {
 import {planGPUDataFrameQuery} from '../../../../examples/experimental/gpu-data-analysis/src/loaders-sql-query';
 import {parseSQLPredicate} from '@loaders.gl/sql';
 import {Buffer} from '@luma.gl/core';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {
   CompiledGPUDataFrameAggregation as CompiledGPUDataFrameAggregation,

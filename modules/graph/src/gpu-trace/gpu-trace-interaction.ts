@@ -4,21 +4,25 @@
 
 import {type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import type {DrawCommandBufferView} from '@luma.gl/graph/gpu-core';
-import {GPUAncestorProjection} from '@luma.gl/graph/gpu-core';
-import {GPUCommandGraph, type GraphBufferUse, type GraphDataView} from '@luma.gl/graph/gpu-core';
-import {GPUGraphTraversal, type GPUGraphTraversalDirection} from '@luma.gl/graph/gpu-core';
-import {GPUHierarchyLayout} from '@luma.gl/graph/gpu-core';
-import {GPUSceneDrawGeneration} from '@luma.gl/graph/gpu-core';
+import type {DrawCommandBufferView} from '../gpu-core/draw-command-buffer';
+import {GPUAncestorProjection} from '../gpu-core/gpu-ancestor-projection';
+import {
+  GPUCommandGraph,
+  type GraphBufferUse,
+  type GraphDataView
+} from '../gpu-core/gpu-command-graph';
+import {GPUGraphTraversal, type GPUGraphTraversalDirection} from '../gpu-core/gpu-graph-traversal';
+import {GPUHierarchyLayout} from '../gpu-core/gpu-hierarchy-layout';
+import {GPUSceneDrawGeneration} from '../gpu-core/gpu-scene-draw-generation';
 import type {GPUTraceSceneView} from './gpu-trace-scene';
-import {GPUVisibilityWorkflow} from '@luma.gl/graph/gpu-core';
+import {GPUVisibilityWorkflow} from '../gpu-core/gpu-visibility-workflow';
 import {
   doGraphDataViewsOverlap,
   getViewBinding,
   getViewElementOffset,
   validatePackedUint32View,
   validatePackedView
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/graph-data-view-utils';
 
 const TRACE_INTERACTION_WORKGROUP_SIZE = 256;
 const UINT32_BYTE_LENGTH = Uint32Array.BYTES_PER_ELEMENT;

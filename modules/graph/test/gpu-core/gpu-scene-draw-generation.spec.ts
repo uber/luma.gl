@@ -6,13 +6,12 @@ import {expect, it} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
 import {
   CompiledGPUCommandGraph,
-  DrawCommandBuffer,
   GPUCommandGraph,
-  GPUScene,
-  GPUSceneDrawGeneration,
-  GPU_SCENE_INVALID_REFERENCE,
   type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-command-graph';
+import {DrawCommandBuffer} from '../../src/gpu-core/draw-command-buffer';
+import {GPUScene, GPU_SCENE_INVALID_REFERENCE} from '../../src/gpu-core/gpu-scene';
+import {GPUSceneDrawGeneration} from '../../src/gpu-core/gpu-scene-draw-generation';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 const STORAGE_USAGE = Buffer.STORAGE | Buffer.COPY_DST | Buffer.COPY_SRC;

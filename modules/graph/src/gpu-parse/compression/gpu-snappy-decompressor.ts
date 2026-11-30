@@ -4,10 +4,9 @@
 
 import {
   GPULZByteDecompressor,
-  GPU_LZ_BYTE_WORKGROUP_SIZE,
-  type GPUCommandGraph,
-  type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+  GPU_LZ_BYTE_WORKGROUP_SIZE
+} from '../../gpu-core/gpu-lz-byte-decompressor';
+import {type GPUCommandGraph, type GraphDataView} from '../../gpu-core/gpu-command-graph';
 
 export const GPU_SNAPPY_WORKGROUP_SIZE = GPU_LZ_BYTE_WORKGROUP_SIZE;
 

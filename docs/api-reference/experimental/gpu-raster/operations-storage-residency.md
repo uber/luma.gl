@@ -137,7 +137,8 @@ performance; GPURaster does not promise that every analytical operation outruns 
 ## Import the optional subpath
 
 ```ts
-import {DrawCommandBuffer, GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {DrawCommandBuffer} from '@luma.gl/graph/execution';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {
   GPURasterBandMath,
   GPURasterBoxBlur,

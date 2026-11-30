@@ -7,19 +7,23 @@ import {createBoundKernel} from '../gpu-core/utils/bound-kernel';
 
 import {assert, Buffer, type CommandEncoder, type Device} from '@luma.gl/core';
 
+import {createTransientView} from '../gpu-core/graph-data-view-utils';
 import {
-  createTransientView,
   getGPUFFT2DSupport,
-  gpuCommandGraphContribution,
   GPUFFT2D,
+  type GPUFFT2DStats,
+  makeGPUFFT2DStats
+} from '../gpu-core/gpu-fft2d';
+import {
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor
+} from '../gpu-core/gpu-command-node';
+import {
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
-  type GPUCommandGraphContribution,
-  type GPUCommandGraphContributor,
-  type GPUFFT2DStats,
-  type GraphDataView,
-  makeGPUFFT2DStats
-} from '@luma.gl/graph/gpu-core';
+  type GraphDataView
+} from '../gpu-core/gpu-command-graph';
 import {makeSpectralOceanInitialSpectrum} from './spectral-ocean-initial-spectrum';
 import {
   SPECTRAL_OCEAN_ASSEMBLY_SHADER,

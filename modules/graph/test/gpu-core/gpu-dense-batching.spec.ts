@@ -4,12 +4,9 @@
 
 import {expect, test} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {
-  GPUMatVec,
-  GPUMatMul,
-  type GraphDataView,
-  type GraphVectorView
-} from '@luma.gl/graph/gpu-core';
+import {GPUMatVec} from '../../src/gpu-core/gpu-matvec';
+import {GPUMatMul} from '../../src/gpu-core/gpu-matmul';
+import {type GraphDataView, type GraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {BatchConformanceFixture} from './batch-conformance-utils';
 
 const shapes = [

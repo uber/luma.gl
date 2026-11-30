@@ -4,12 +4,12 @@ import {expect, it} from 'vitest';
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core';
+import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
 import {
-  GPUCommandGraph,
   GPUHashIndex,
   GPUHashIndexQuery,
   GPU_HASH_INDEX_EMPTY_KEY
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-hash-index';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 it('GPUHashIndex builds and queries deterministic first-row values', async () => {

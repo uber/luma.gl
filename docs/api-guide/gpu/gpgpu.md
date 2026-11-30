@@ -46,7 +46,7 @@ intermediate evaluator results.
 ## Decisions and tradeoffs
 
 - Prefer GPGPU evaluators when portability and expression composition matter most.
-- Prefer `@luma.gl/graph/gpu-core` when WebGPU-only scheduling, GPU-written work counts, or multi-pass resource
+- Prefer `@luma.gl/graph/gpu-primitives` when WebGPU-only scheduling, GPU-written work counts, or multi-pass resource
   planning matter more than backend portability.
 - Preserve source chunks in GPU vectors and tables instead of silently repacking streaming data.
 - Avoid readback between operations unless the CPU actually needs the result.

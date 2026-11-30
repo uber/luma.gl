@@ -6,8 +6,12 @@ import type {Binding, BindingDeclaration} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import {setGPUComputeDispatchWorkgroups} from '../gpu-core/gpu-command-dispatch-metadata';
 import {addGPUCommandNodes, createGPUComputeCommandNode} from '../gpu-core/gpu-command-node';
-import type {GPUCommandGraph, GraphDataView, GraphResourceUse} from '@luma.gl/graph/gpu-core';
-import {createTransientView, getViewBinding, getViewElementOffset} from '@luma.gl/graph/gpu-core';
+import type {GPUCommandGraph, GraphDataView, GraphResourceUse} from '../gpu-core/gpu-command-graph';
+import {
+  createTransientView,
+  getViewBinding,
+  getViewElementOffset
+} from '../gpu-core/graph-data-view-utils';
 import type {GPUVolumeBufferChannel} from './types';
 import {
   assertVolumeStorageBindingFits,

@@ -14,7 +14,7 @@ import {
   makeGPUExpressionFromPortableAST,
   type GPUDataFrameQueryParameters
 } from '@luma.gl/graph/gpu-dataframe';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {GPUVectorModel} from '@luma.gl/engine';
 import {parseSQLExpression} from '@math.gl/sql/parser';
 import {expect, test} from 'vitest';

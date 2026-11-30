@@ -9,8 +9,8 @@ import type {
   GraphDataView,
   GraphResourceUse,
   GraphTextureView
-} from '@luma.gl/graph/gpu-core';
-import {getViewBinding, getViewElementOffset} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-command-graph';
+import {getViewBinding, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
   assertRasterStorageBindingFits,
   getRasterDispatchSize,

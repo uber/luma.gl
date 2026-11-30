@@ -4,14 +4,13 @@ import {expect, it} from 'vitest';
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core';
+import {GPUBatchHashIndex} from '../../src/gpu-core/gpu-batch-hash-index';
 import {
-  GPUBatchHashIndex,
   GPUCommandGraph,
-  GPUHashIndexQuery,
-  GPU_HASH_INDEX_EMPTY_KEY,
   GraphVectorView,
   type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-command-graph';
+import {GPUHashIndexQuery, GPU_HASH_INDEX_EMPTY_KEY} from '../../src/gpu-core/gpu-hash-index';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 it('GPUBatchHashIndex preserves nullable batches, earliest duplicates, and source offsets', async () => {

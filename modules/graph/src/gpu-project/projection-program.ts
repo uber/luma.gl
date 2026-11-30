@@ -10,7 +10,7 @@ import {
   GEOSPATIAL_INTEGER_FP64_ARITHMETIC_MODULE,
   getClassicFP64Defines,
   getPlatformFP64Arithmetic
-} from '../geospatial/geospatial-utils';
+} from '../gpu-geospatial/geospatial-utils';
 import {evaluateProjectionPlan, findProjectionPatch, packProjectionPlan} from './projection-plan';
 import {getProjectionShaderFunctions} from './projection-shader';
 import {getProjectionProgramMetadata, type ProjectionProgramMetadata} from './projection-metadata';

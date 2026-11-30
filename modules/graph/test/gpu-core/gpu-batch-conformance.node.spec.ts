@@ -4,7 +4,10 @@
 
 import {expect, test, vi} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {GPUScan, GPUReduction, GPUHistogram, GPUGroupAggregation} from '@luma.gl/graph/gpu-core';
+import {GPUScan} from '../../src/gpu-core/gpu-scan';
+import {GPUReduction} from '../../src/gpu-core/gpu-reduction';
+import {GPUHistogram} from '../../src/gpu-core/gpu-histogram';
+import {GPUGroupAggregation} from '../../src/gpu-core/gpu-group-aggregation';
 import {alignGraphVectorViews} from '../../src/gpu-core/graph-vector-view-utils';
 import {BatchConformanceFixture} from './batch-conformance-utils';
 

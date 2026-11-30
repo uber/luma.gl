@@ -20,12 +20,12 @@ import {
   GraphDataView,
   GraphVectorView,
   type GraphBufferUse
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-command-graph';
 import {
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource,
   type GPUBoundedDispatchLayout
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-dispatch-utils';
 import {
   createTransientView,
   doGraphDataViewsOverlap,
@@ -34,7 +34,7 @@ import {
   validateMatchingVectorTopology,
   validatePackedUint32View,
   validatePackedView
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/graph-data-view-utils';
 import type {GPUTraceAggregationColumn} from './gpu-trace-aggregation';
 
 const TIME_BUCKET_WORKGROUP_SIZE = 256;

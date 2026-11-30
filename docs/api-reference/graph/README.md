@@ -18,7 +18,7 @@ These are the imports used for each task in this guide.
 | Author and execute a reusable WebGPU program | `/gpu-graph` | `GPUGraph`, `gpuExpression`. Both `run()` and caller-owned encoding use this entry. |
 | Implement a lowering or encode concrete passes | [`/gpu-graph`](./entry-points/gpu-graph.md) | `GPUGraphCompiler`, `GPUCommandGraph`, resource handles and execution plans |
 | Dispatch a standalone compute or render kernel | `/execution` | `Kernel`, `RenderKernel` |
-| Use a built-in numerical primitive | `/gpu-core` | `GPUMatVec` and `GPUMatMul` |
+| Use a built-in numerical primitive | `/gpu-primitives` | `GPUMatVec` and `GPUMatMul` |
 | Supply actual storage or convert Arrow data | `/gpu-data`, `/arrow` | `GPUData` and `GPUVector` hold chunks. Describe input formats with plain objects. |
 | Run portable operations or build a lazy evaluator recipe | [`/gpu-simple-graph`](./gpu-simple-graph.md#choose-an-authoring-mode) | Choose an authoring mode first. The CPU, WebGL and WebGPU backend entries are for explicit backend setup. |
 | Analyze vertices and edges | `/gpu-graph-algorithms` | Graph topology and analytics. Other domain entries are listed below. |
@@ -79,11 +79,11 @@ the graph package does not imply every algorithm accepts the reusable expression
 | Subpath | Capability |
 | --- | --- |
 | [`gpu-simple-graph`](/docs/api-reference/graph/gpu-simple-graph) | Portable evaluator-backed composition, upload/copy, scoped runs, and output storage |
-| `gpu-core` | Graph primitives, GPU programs, resource planning, and execution helpers |
+|  `gpu-primitives` | Standalone buffer algorithms, including scan, sort, and reduction |
 | `gpu-graph-algorithms` | Graph topology, analytics, and layouts |
 | `gpu-parse` | Encoded columnar page decoding |
 | `gpu-vector-search` | Similarity search and clustering |
-| `gpu-dggs`, `gpu-h3`, `gpu-a5`, `geospatial`, `gpu-project` | Spatial indexing and coordinate processing |
+| `gpu-dggs`, `gpu-h3`, `gpu-a5`, `gpu-geospatial`, `gpu-project` | Spatial indexing and coordinate processing |
 | `gpu-physics`, `gpu-geometry`, `gpu-pointcloud`, `gpu-timeseries` | Physics and domain computations |
 | `gpu-tables`, `gpu-dataframe`, `gpu-sql`, `gpu-crossfilter` | Tables, queries, and selection |
 | `gpu-raster`, `lucim` | Raster and volume processing |

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUCommandGraph, GraphDataView} from '@luma.gl/graph/gpu-core';
-import {GPUGroupAggregation} from '@luma.gl/graph/gpu-core';
+import type {GPUCommandGraph, GraphDataView} from '@luma.gl/graph/gpu-graph';
+import {GPUGroupAggregation} from '@luma.gl/graph/gpu-primitives';
 import {GPUVector, type GPUData} from '@luma.gl/graph/gpu-data';
 import {GPUTable} from '@luma.gl/graph/gpu-tables';
 import {GPUDataFrame} from '@luma.gl/graph/gpu-dataframe';

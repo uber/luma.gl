@@ -4,13 +4,13 @@
 
 import {expect, it} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
-import {GPUCommandGraph, type GraphDataView} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph, type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import type {GPUVectorFormat} from '@luma.gl/graph/gpu-data';
 import {
   GPUPairwisePointInPolygon,
   GPU_POINT_IN_POLYGON_CLASSIFICATION
-} from '../../src/geospatial/gpu-pairwise-point-in-polygon';
+} from '../../src/gpu-geospatial/gpu-pairwise-point-in-polygon';
 
 const {outside, inside, boundary, uncertain} = GPU_POINT_IN_POLYGON_CLASSIFICATION;
 

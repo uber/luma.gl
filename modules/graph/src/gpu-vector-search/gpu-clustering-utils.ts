@@ -7,17 +7,21 @@ import {type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import {
   GraphVectorView,
+  type GPUCommandGraph,
+  type GraphBufferUse,
+  type GraphDataView
+} from '../gpu-core/gpu-command-graph';
+import {
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource,
+  type GPUBoundedDispatchLayout
+} from '../gpu-core/gpu-dispatch-utils';
+import {
   getViewBinding,
   getViewBindingRange,
-  type GPUCommandGraph,
-  type GPUBoundedDispatchLayout,
-  type GraphBufferUse,
-  type GraphDataView,
   validatePackedUint32View,
   validatePackedView
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/graph-data-view-utils';
 import type {GraphEmbeddingMatrix, GraphEmbeddingMatrixChunk} from './types';
 
 /** Portable workgroup size shared by clustering and IVF-flat construction. @internal */

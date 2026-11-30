@@ -6,14 +6,16 @@ import {expect, it} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
 import {
   GPUCommandGraph,
-  GPUGridIndex,
-  GPUGridIndexQuery,
-  GPUPointSpatialFilter,
-  GPUVisibilityWorkflow,
   type CompiledGPUCommandGraph,
-  type GPUPointSpatialFilterKind,
   type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-command-graph';
+import {GPUGridIndex} from '../../src/gpu-core/gpu-grid-index';
+import {GPUGridIndexQuery} from '../../src/gpu-core/gpu-grid-index-query';
+import {
+  GPUPointSpatialFilter,
+  type GPUPointSpatialFilterKind
+} from '../../src/gpu-core/gpu-point-spatial-filter';
+import {GPUVisibilityWorkflow} from '../../src/gpu-core/gpu-visibility-workflow';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 it('GPUPointSpatialFilter gives indexed and unindexed 2D visibility the same exact result', async () => {

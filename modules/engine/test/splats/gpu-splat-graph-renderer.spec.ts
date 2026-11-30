@@ -11,7 +11,7 @@ import {
   type SplatSource
 } from '@luma.gl/engine/splats';
 import {getTestDevices, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUCommandGraph, GPUGraphFrame} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph, GPUGraphFrame} from '@luma.gl/graph/gpu-graph';
 import {
   gpuCrossfilterSelection,
   type GPUCrossfilterSelectionResult

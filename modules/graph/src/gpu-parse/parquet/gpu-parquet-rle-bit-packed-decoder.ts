@@ -4,16 +4,17 @@
 
 import type {Binding, Device} from '@luma.gl/core';
 import {Kernel} from '../../execution/compute/kernel';
+import {GPUCommandGraph, type GraphDataView} from '../../gpu-core/gpu-command-graph';
 import {
-  GPUCommandGraph,
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource,
+  type GPUBoundedDispatchLayout
+} from '../../gpu-core/gpu-dispatch-utils';
+import {
   getViewBinding,
   getViewElementOffset,
-  validatePackedUint32View,
-  type GPUBoundedDispatchLayout,
-  type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+  validatePackedUint32View
+} from '../../gpu-core/graph-data-view-utils';
 import {PARQUET_RLE_RUN_DESCRIPTOR_WORDS} from './parquet-rle-bit-packed';
 
 /** Number of decoded values produced by one WebGPU workgroup. */

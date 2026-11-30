@@ -50,7 +50,7 @@ Many GPU structures contain thousands of logical lists packed into one allocatio
 The initial operation consumes packed `uint32` values and `segmentOffsets`. The output has the same length as the input and supports `exclusive` and `inclusive` modes.
 
 ```ts
-import {GPUSegmentedScan} from '@luma.gl/graph/gpu-core';
+import {GPUSegmentedScan} from '@luma.gl/graph/gpu-primitives';
 
 
 graph.add(new GPUSegmentedScan({

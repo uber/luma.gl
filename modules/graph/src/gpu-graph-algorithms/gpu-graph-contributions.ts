@@ -7,11 +7,10 @@ import {assert, Buffer, type Device} from '@luma.gl/core';
 import {getGPUVectorFormatInfo, GPUVector} from '@luma.gl/graph/gpu-data';
 import {
   gpuCommandGraphContribution,
-  type GPUCommandGraph,
   type GPUCommandGraphContribution,
-  type GPUCommandGraphContributor,
-  type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+  type GPUCommandGraphContributor
+} from '../gpu-core/gpu-command-node';
+import {type GPUCommandGraph, type GraphDataView} from '../gpu-core/gpu-command-graph';
 import {
   namedVertexDegree,
   GPUGraphAlgorithmsDegree,

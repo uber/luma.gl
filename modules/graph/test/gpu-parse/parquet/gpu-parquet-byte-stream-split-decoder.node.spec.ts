@@ -10,7 +10,7 @@ import {
   getGPUParquetByteStreamSplitShaderSource,
   makeGPUParquetByteStreamSplitStats
 } from '@luma.gl/graph/gpu-parse';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '../../../src/gpu-core/gpu-command-graph';
 import {WgslReflect} from 'wgsl_reflect';
 
 it('makeGPUParquetByteStreamSplitStats publishes byte and dispatch bounds', () => {

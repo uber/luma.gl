@@ -9,7 +9,8 @@ import {
   getGPULZ4RawShaderSource,
   parseLZ4RawDecompressionPlan
 } from '@luma.gl/graph/gpu-parse';
-import {GPUCommandGraph, planGPULZByteDescriptors} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '../../../src/gpu-core/gpu-command-graph';
+import {planGPULZByteDescriptors} from '../../../src/gpu-core/gpu-lz-byte-decompressor';
 import {WgslReflect} from 'wgsl_reflect';
 
 const COMPRESSED = Uint8Array.from([0x14, 65, 1, 0, 0x50, 66, 67, 68, 69, 70]);

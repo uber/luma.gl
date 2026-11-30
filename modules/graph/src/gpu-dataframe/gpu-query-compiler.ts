@@ -24,19 +24,29 @@ import {Kernel} from '../execution/compute/kernel';
 import {GPURecordBatch, GPUTable, type GPUField, type GPUTypeMap} from '@luma.gl/graph/gpu-tables';
 import {
   type CompiledGPUCommandGraph,
-  gpuCommandGraphContribution,
   type GPUCommandGraph,
-  type GPUCommandGraphContribution,
   type GPUCommandGraphEncoding,
-  type GPUCommandGraphContributor,
   type GraphBufferUse,
   type GraphDataView,
-  GraphVectorView,
-  validatePackedUint32View
-} from '@luma.gl/graph/gpu-core';
-import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from '@luma.gl/graph/gpu-core';
-import {GPUScan, GPUVisibilityWorkflow} from '@luma.gl/graph/gpu-core';
-import {createTransientView, getViewBinding, getViewElementOffset} from '@luma.gl/graph/gpu-core';
+  GraphVectorView
+} from '../gpu-core/gpu-command-graph';
+import {
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor
+} from '../gpu-core/gpu-command-node';
+import {validatePackedUint32View} from '../gpu-core/graph-data-view-utils';
+import {
+  getBoundedDispatchLayout,
+  getBoundedInvocationIndexSource
+} from '../gpu-core/gpu-dispatch-utils';
+import {GPUScan} from '../gpu-core/gpu-scan';
+import {GPUVisibilityWorkflow} from '../gpu-core/gpu-visibility-workflow';
+import {
+  createTransientView,
+  getViewBinding,
+  getViewElementOffset
+} from '../gpu-core/graph-data-view-utils';
 import {
   GPUDataFrame,
   type GPUDataFrameDictionaries,

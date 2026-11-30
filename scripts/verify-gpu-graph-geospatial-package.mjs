@@ -27,14 +27,14 @@ const runtimeValueExportNames = ['GPU_POINT_IN_POLYGON_CLASSIFICATION'];
 // GPUGridIndex predates the geospatial subpath as a generic GPU primitive.
 const preexistingRootExportNames = new Set();
 
-assert.deepEqual(packageJson.exports?.['./geospatial'], {
-  import: './dist/geospatial/index.js',
-  require: './dist/geospatial/index.cjs',
-  types: './dist/geospatial/index.d.ts'
+assert.deepEqual(packageJson.exports?.['./gpu-geospatial'], {
+  import: './dist/gpu-geospatial/index.js',
+  require: './dist/gpu-geospatial/index.cjs',
+  types: './dist/gpu-geospatial/index.d.ts'
 });
 
-const ecmaScriptGeospatialModule = await import('@luma.gl/graph/geospatial');
-const commonJsGeospatialModule = require('@luma.gl/graph/geospatial');
+const ecmaScriptGeospatialModule = await import('@luma.gl/graph/gpu-geospatial');
+const commonJsGeospatialModule = require('@luma.gl/graph/gpu-geospatial');
 const ecmaScriptRootModule = await import('@luma.gl/graph/gpu-graph');
 const commonJsRootModule = require('@luma.gl/graph/gpu-graph');
 
@@ -107,8 +107,8 @@ try {
   type GPUPointInPolygonClassification,
   type GPUPointSpatialQueryProps,
   type GPUSpatialQueryOutput
-} from '@luma.gl/graph/geospatial';
-import type {GPUGraphCommandProducer} from '@luma.gl/graph/gpu-core';
+} from '@luma.gl/graph/gpu-geospatial';
+import type {GPUGraphCommandProducer} from '@luma.gl/graph/gpu-graph';
 
 const constructors = [
   GPUHaversineDistance,
@@ -172,4 +172,4 @@ void RootClassification;
   rmSync(temporaryDirectory, {force: true, recursive: true});
 }
 
-console.log('Verified @luma.gl/graph/geospatial ESM, CJS, and declaration imports.');
+console.log('Verified @luma.gl/graph/gpu-geospatial ESM, CJS, and declaration imports.');

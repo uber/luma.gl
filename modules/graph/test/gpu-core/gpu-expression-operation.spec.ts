@@ -9,9 +9,9 @@ import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPUGraph, GPUExpressionOperation} from '@luma.gl/graph/gpu-graph';
 import {
   GPUGraphVectorMADD,
-  GPUGraphDotProduct,
-  GPUGraphScalarLiteral
-} from '@luma.gl/graph/gpu-core';
+  GPUGraphDotProduct
+} from '../../src/gpu-core/gpu-semantic-vector-operation';
+import {GPUGraphScalarLiteral} from '../../src/gpu-core/gpu-semantic-state-operation';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 function makeVector(device: Device, values: number[][], prefixLength = 0): GPUVector<'float32'> {

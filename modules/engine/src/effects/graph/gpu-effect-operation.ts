@@ -27,7 +27,7 @@ import {
   type GraphBufferHandle,
   type GraphDataView,
   type GraphTextureView
-} from '@luma.gl/graph/gpu-core';
+} from '@luma.gl/graph/gpu-graph';
 import {initializeShaderModule} from '@luma.gl/shaders';
 import type {FullscreenEffectPlan} from '../../passes/fullscreen-effect-plan';
 import type {EffectResource} from '../../passes/fullscreen-effect-module';

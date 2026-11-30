@@ -3,7 +3,7 @@ import {expect, it} from 'vitest';
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {makeGPUVirtualGeometrySelectionPlan} from '@luma.gl/graph/gpu-core';
+import {makeGPUVirtualGeometrySelectionPlan} from '../../src/gpu-core/gpu-virtual-geometry-selection';
 
 it('GPU virtual geometry publishes an immutable breadth-level plan', () => {
   const levelOffsets = [0, 2, 6, 10];

@@ -9,9 +9,13 @@ import type {
   GraphBufferUsage,
   GraphDataView,
   GraphResourceUse
-} from '@luma.gl/graph/gpu-core';
-import {GPUScan} from '@luma.gl/graph/gpu-core';
-import {createTransientView, getViewBinding, getViewElementOffset} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-command-graph';
+import {GPUScan} from '../gpu-core/gpu-scan';
+import {
+  createTransientView,
+  getViewBinding,
+  getViewElementOffset
+} from '../gpu-core/graph-data-view-utils';
 import {
   assertRasterStorageBindingFits,
   getRasterDispatchSize,

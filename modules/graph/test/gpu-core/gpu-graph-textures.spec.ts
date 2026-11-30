@@ -3,7 +3,9 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, Texture} from '@luma.gl/core';
-import {GPUGraph, GPUGraphCompiler, type GPUGraphOperationLowering} from '@luma.gl/graph/gpu-core';
+import {GPUGraph} from '../../src/gpu-core/gpu-graph';
+import {GPUGraphCompiler} from '../../src/gpu-core/gpu-graph-compiler';
+import {type GPUGraphOperationLowering} from '../../src/gpu-core/gpu-graph-lowering';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {expect, test, vi} from 'vitest';
 

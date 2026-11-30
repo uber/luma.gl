@@ -34,14 +34,14 @@ export type {
   GPUFloat64PairwisePointLinestringNearestProps,
   GPUPairwisePointLinestringNearestProps
 } from './gpu-pairwise-point-linestring-nearest';
-export {GPUGridIndex} from '@luma.gl/graph/gpu-core';
+export {GPUGridIndex} from '../gpu-core/gpu-grid-index';
 export type {
   GPUGridIndexBounds,
   GPUGridIndexPositions,
   GPUGridIndexProps,
   GPUGridIndexSize,
   GPUGridIndexSourceIds
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-grid-index';
 export type {GPUSpatialQueryOutput} from './gpu-spatial-query-types';
 export {GPUPointSpatialQuery} from './gpu-point-spatial-query';
 export type {
@@ -50,3 +50,7 @@ export type {
   GPUPointSpatialQueryPolygon,
   GPUPointSpatialQueryProps
 } from './gpu-point-spatial-query';
+
+export {GPUGridBinning} from '../gpu-core/gpu-grid-binning';
+
+export type {GPUGridBinningProps} from '../gpu-core/gpu-grid-binning';

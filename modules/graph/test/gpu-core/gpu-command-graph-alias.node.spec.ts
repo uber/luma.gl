@@ -10,7 +10,7 @@ import {
   type GraphBufferHandle,
   type GraphDataView,
   type GraphImportedBuffer
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-command-graph';
 import {GPUData} from '@luma.gl/graph/gpu-data';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {describe, expect, test, vi} from 'vitest';

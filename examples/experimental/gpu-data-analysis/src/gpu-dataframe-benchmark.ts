@@ -4,12 +4,9 @@
 
 import {makeGPUAnalyticsTableFromArrowTable} from '@luma.gl/graph/arrow';
 import {Buffer, type Device} from '@luma.gl/core';
-import {
-  GPUBatchHashIndex,
-  GPUCommandGraph,
-  GPU_HASH_INDEX_STATISTICS_LENGTH,
-  type CompiledGPUCommandGraph
-} from '@luma.gl/graph/gpu-core';
+import {GPUBatchHashIndex} from '@luma.gl/graph/gpu-tables';
+import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPU_HASH_INDEX_STATISTICS_LENGTH} from '@luma.gl/graph/gpu-primitives';
 import {
   GPUDataFrame,
   and,

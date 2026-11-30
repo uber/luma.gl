@@ -47,7 +47,7 @@ stable Engine models and Shaders passes.
 | [`@luma.gl/graph/gpu-data`](/docs/api-reference/graph/gpu-data) | Primitive GPU chunks, views, vectors, constants, memory formats, and basic layout helpers. |
 | [`@luma.gl/graph/gpu-tables`](/docs/api-reference/experimental/gpu-tables) | GPU record batches, tables, schemas, bindings, computations, and generic table planners. |
 | `@luma.gl/engine/models` | Experimental path and polygon rendering models. GPU input preparation remains in `@luma.gl/graph/gpu-models`. |
-| [`@luma.gl/graph/gpu-core`](/docs/api-reference/experimental/gpu-core) | Schedule reusable GPU algorithms, validate resource dependencies, reuse transient storage, and drive indirect work. |
+| [`@luma.gl/graph/execution`](/docs/api-reference/experimental/gpu-core) | Schedule reusable GPU algorithms, validate resource dependencies, reuse transient storage, and drive indirect work. |
 | [`@luma.gl/graph/gpu-graph-algorithms`](/docs/api-reference/experimental/gpu-graph) | GPU-resident topology, traversal, connectivity, ranking, community, and layout algorithms. |
 | [GPU Raster](/docs/api-reference/experimental/gpu-raster) | Validity-aware raster overviews, statistics, filters, morphology, contours, and bounded residency. |
 | [GPU Volume Algorithms](/docs/api-reference/experimental/lucim) | CuCIM-inspired dense 3D volume thresholding, morphology, connected components, and region measurements. |

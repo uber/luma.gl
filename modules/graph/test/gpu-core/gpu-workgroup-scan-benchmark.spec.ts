@@ -6,7 +6,7 @@ import {expect, it} from 'vitest';
 import {
   runGPUWorkgroupScanBenchmark,
   summarizeGPUWorkgroupScanBenchmarkSamples
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-workgroup-scan-benchmark';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 it('summarizeGPUWorkgroupScanBenchmarkSamples reports nearest-rank distributions', () => {

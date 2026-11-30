@@ -6,18 +6,22 @@ import {Buffer, type Binding} from '@luma.gl/core';
 import {Kernel} from '../../execution/compute/kernel';
 import {
   GPUCommandGraph,
-  GPUFlagOffsets,
-  GPUSegmentOffsets,
   GraphVectorView,
+  type GraphDataView
+} from '../../gpu-core/gpu-command-graph';
+import {GPUFlagOffsets} from '../../gpu-core/gpu-flag-offsets';
+import {GPUSegmentOffsets} from '../../gpu-core/gpu-segment-offsets';
+import {
   createTransientView as createGraphTransientView,
-  getBoundedDispatchLayout,
-  getBoundedInvocationIndexSource,
   getViewBinding,
   getViewElementOffset,
   validateMatchingVectorTopology,
-  validatePackedUint32View,
-  type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+  validatePackedUint32View
+} from '../../gpu-core/graph-data-view-utils';
+import {
+  getBoundedDispatchLayout,
+  getBoundedInvocationIndexSource
+} from '../../gpu-core/gpu-dispatch-utils';
 
 const WORKGROUP_SIZE = 256;
 

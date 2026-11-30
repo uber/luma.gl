@@ -4,14 +4,16 @@
 
 import {type Binding, type BindingDeclaration} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import type {GPUCommandGraph, GraphDataView, GraphResourceUse} from '@luma.gl/graph/gpu-core';
+import type {GPUCommandGraph, GraphDataView, GraphResourceUse} from '../gpu-core/gpu-command-graph';
 import {
   createTransientView,
   getViewBinding,
-  getViewElementOffset,
+  getViewElementOffset
+} from '../gpu-core/graph-data-view-utils';
+import {
   gpuCommandGraphContribution,
   type GPUCommandGraphContribution
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-command-node';
 import {
   assertRasterStorageBindingFits,
   getRasterDispatchSize,

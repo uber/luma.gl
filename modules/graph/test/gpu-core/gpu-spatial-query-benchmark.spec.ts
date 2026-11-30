@@ -3,14 +3,13 @@ import {expect, it} from 'vitest';
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {GPUCommandGraph, type CompiledGPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
 import {
-  GPUCommandGraph,
   runGPUSpatialQueryBenchmark,
   summarizeGPUSpatialBenchmarkSamples,
-  type CompiledGPUCommandGraph,
   type GPUSpatialBenchmarkPath,
   type GPUSpatialBenchmarkStrategy
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-spatial-query-benchmark';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 it('summarizeGPUSpatialBenchmarkSamples reports nearest-rank distributions', () => {

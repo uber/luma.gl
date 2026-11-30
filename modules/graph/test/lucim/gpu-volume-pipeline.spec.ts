@@ -3,13 +3,10 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, Texture, type Device, type VertexFormat} from '@luma.gl/core';
-import {
-  GPUCommandGraph,
-  GPUGraph,
-  gpuIf,
-  gpuScalarLiteral,
-  type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph, type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUGraph} from '../../src/gpu-core/gpu-graph';
+import {gpuIf} from '../../src/gpu-core/gpu-control-flow-operation';
+import {gpuScalarLiteral} from '../../src/gpu-core/gpu-semantic-state-operation';
 import {GPUVector} from '@luma.gl/graph/gpu-data';
 import {
   gpuVolumeConnectedComponents,

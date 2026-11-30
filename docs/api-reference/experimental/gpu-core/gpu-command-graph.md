@@ -8,7 +8,7 @@ import {GPUDataAnalysisExample} from '@site/src/examples';
 
 
 Use `GPUCommandGraph` and `CompiledGPUCommandGraph` from `@luma.gl/graph/gpu-graph` for execution scheduling.
-They are also exported by `@luma.gl/graph` and `@luma.gl/graph/gpu-core`.
+They are also exported by `@luma.gl/graph` and `@luma.gl/graph/gpu-graph`.
 Use `GPUGraph` to author semantic operations and `GPUGraphCompiler` to lower them to
 this command graph. Option and result types retain their `GPUCommandGraph` prefixes.
 Graph analytics live separately in `@luma.gl/graph/gpu-graph-algorithms`, using `GPUGraphAlgorithmsData`.
@@ -275,7 +275,7 @@ replace both role bindings when encoding later frames:
 
 ```ts
 import {Texture} from '@luma.gl/core';
-import {GPUCommandGraph, GPUGraphFrame, GPUGraphFrameHistory, GPUTextureHistory} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph, GPUGraphFrame, GPUGraphFrameHistory, GPUTextureHistory} from '@luma.gl/graph/gpu-graph';
 
 const descriptor = {
   format: 'rgba16float' as const,
@@ -845,7 +845,7 @@ routed through the handle. Optional GPU timestamp readback remains explicit and 
 the caller submits the command buffer:
 
 ```ts
-import {GPUCommandGraphInspector} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraphInspector} from '@luma.gl/graph/gpu-graph';
 
 const inspector = new GPUCommandGraphInspector({maxSamples: 120});
 const observation = inspector.observeGraph(compiled);
@@ -1012,7 +1012,7 @@ encoding replaces the same snapshot, so read it before submitting another encodi
 run must be retained.
 
 ```ts
-import {GPUBufferCapture} from '@luma.gl/graph/gpu-core';
+import {GPUBufferCapture} from '@luma.gl/graph/gpu-graph';
 
 graph.add(new GPUBufferCapture({id: 'scan-snapshot', source: prefixes, output: snapshotView}));
 ```
@@ -1034,7 +1034,7 @@ zero means convergence. Supply `COPY_SRC | COPY_DST` usage and initialize it bef
 The executor reads this word once after each submission, then submits another batch if needed.
 
 ```ts
-import {GPUIterationBatch} from '@luma.gl/graph/gpu-core';
+import {GPUIterationBatch} from '@luma.gl/graph/gpu-graph';
 
 const iterations = new GPUIterationBatch(device, {
   active: continuationBuffer,

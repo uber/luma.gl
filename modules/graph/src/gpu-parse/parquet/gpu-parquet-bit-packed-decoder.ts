@@ -4,16 +4,17 @@
 
 import type {Binding, Device} from '@luma.gl/core';
 import {Kernel} from '../../execution/compute/kernel';
+import {GPUCommandGraph, type GraphDataView} from '../../gpu-core/gpu-command-graph';
 import {
-  GPUCommandGraph,
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource,
+  type GPUBoundedDispatchLayout
+} from '../../gpu-core/gpu-dispatch-utils';
+import {
   getViewBinding,
   getViewElementOffset,
-  validatePackedUint32View,
-  type GPUBoundedDispatchLayout,
-  type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+  validatePackedUint32View
+} from '../../gpu-core/graph-data-view-utils';
 
 export const GPU_PARQUET_BIT_PACKED_WORKGROUP_SIZE = 256;
 

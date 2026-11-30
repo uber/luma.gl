@@ -4,15 +4,14 @@
 
 import type {Binding, BindingDeclaration} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import type {GPUCommandGraph, GraphDataView, GraphResourceUse} from '@luma.gl/graph/gpu-core';
+import type {GPUCommandGraph, GraphDataView, GraphResourceUse} from '../gpu-core/gpu-command-graph';
+import {addGPUCommandNodes, createGPUComputeCommandNode} from '../gpu-core/gpu-command-node';
 import {
-  addGPUCommandNodes,
-  createGPUComputeCommandNode,
   createTransientView,
   getViewBinding,
-  getViewElementOffset,
-  setGPUComputeDispatchWorkgroups
-} from '@luma.gl/graph/gpu-core';
+  getViewElementOffset
+} from '../gpu-core/graph-data-view-utils';
+import {setGPUComputeDispatchWorkgroups} from '../gpu-core/gpu-command-dispatch-metadata';
 import {
   GPURasterNeighborhood,
   type GPURasterBorderMode,

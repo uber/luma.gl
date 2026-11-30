@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuSpatial.
 
-import {type GPUCommandGraph, type GraphDataView} from '@luma.gl/graph/gpu-core';
-import {getViewElementOffset} from '@luma.gl/graph/gpu-core';
+import {type GPUCommandGraph, type GraphDataView} from '../gpu-core/gpu-command-graph';
+import {getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
   GEOSPATIAL_WORKGROUP_SIZE,
   RAW_POINT_WGSL,

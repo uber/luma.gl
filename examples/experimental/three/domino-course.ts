@@ -3,7 +3,7 @@
 
 import {Buffer, luma} from '@luma.gl/core';
 import {webgpuAdapter, WebGPUDevice} from '@luma.gl/core/webgpu';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {GPURigidBodyWorld} from '@luma.gl/graph/gpu-physics';
 import {ThreeBufferBridge} from '@luma.gl/three/interop';
 import {

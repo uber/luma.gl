@@ -8,15 +8,21 @@ import {Buffer, type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import {
   GraphVectorView,
-  gpuCommandGraphContribution,
-  type GPUCommandGraphContribution,
-  type GPUCommandGraphContributor,
   type GPUCommandGraph,
   type GraphBufferUse,
-  type GPURowSelectionMask,
   type GraphDataView
-} from '@luma.gl/graph/gpu-core';
-import {createTransientView, getViewBinding, getViewElementOffset} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-command-graph';
+import {
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor
+} from '../gpu-core/gpu-command-node';
+import {type GPURowSelectionMask} from '../gpu-core/graph-data-view-utils';
+import {
+  createTransientView,
+  getViewBinding,
+  getViewElementOffset
+} from '../gpu-core/graph-data-view-utils';
 
 const SELECTION_WORKGROUP_SIZE = 256;
 const SELECTION_STATE_WORD_COUNT = 5;

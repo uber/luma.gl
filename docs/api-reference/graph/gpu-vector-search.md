@@ -364,7 +364,7 @@ caller-owned encoding. Supply a GPU validity vector for nullable embedding colum
 ## Encode an exact nearest-neighbor search
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {
   GPUSimilaritySearch,
   importGPUEmbeddingTable
@@ -588,7 +588,7 @@ WebGPU device. The build graph can be destroyed after submission. Keep the embed
 index buffers alive while the search graph uses them.
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {gpuCrossfilterSelection} from '@luma.gl/graph/gpu-crossfilter';
 import {importGPUIVFFlatIndex, gpuIVFFlatSearch} from '@luma.gl/graph/gpu-vector-search';
 import {column, literal, type GPUDataFrameQueryParameters} from '@luma.gl/graph/gpu-dataframe';

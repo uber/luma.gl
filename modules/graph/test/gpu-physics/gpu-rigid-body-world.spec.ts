@@ -7,13 +7,10 @@ import {Buffer, Texture} from '@luma.gl/core';
 import {Model} from '@luma.gl/engine';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {waitForSubmittedPhysicsWork} from './physics-test-utils';
-import {
-  GPUCommandGraph,
-  GPUGraphFrame,
-  GPUGather,
-  createTransientView,
-  getViewBinding
-} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
+import {GPUGraphFrame} from '../../src/gpu-core/gpu-graph-frame-history';
+import {GPUGather} from '../../src/gpu-core/gpu-gather';
+import {createTransientView, getViewBinding} from '../../src/gpu-core/graph-data-view-utils';
 import {
   GPURigidBodyWorld,
   gpuStepRigidBodyWorld,

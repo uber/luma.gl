@@ -5,15 +5,14 @@
 import {addGPUCommandNodes} from '../../src/gpu-core/gpu-command-node';
 import {Buffer, type Device} from '@luma.gl/core';
 import {Kernel} from '@luma.gl/graph/execution';
+import {GPUAncestorProjection} from '../../src/gpu-core/gpu-ancestor-projection';
+import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
 import {
-  GPUAncestorProjection,
-  GPUCommandGraph,
   GPUGraphTraversal,
-  GPUHierarchyLayout,
-  GPUMask,
-  type GPUGraphTraversalDirection,
-  type GPUMaskOperation
-} from '@luma.gl/graph/gpu-core';
+  type GPUGraphTraversalDirection
+} from '../../src/gpu-core/gpu-graph-traversal';
+import {GPUHierarchyLayout} from '../../src/gpu-core/gpu-hierarchy-layout';
+import {GPUMask, type GPUMaskOperation} from '../../src/gpu-core/gpu-mask';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {expect, it, vi} from 'vitest';

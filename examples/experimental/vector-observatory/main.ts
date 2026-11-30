@@ -4,7 +4,7 @@
 import {luma, Buffer, Texture, type Framebuffer} from '@luma.gl/core';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {Model, loadImageBitmap} from '@luma.gl/engine';
-import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
+import {GPUGraphFrame} from '@luma.gl/graph/gpu-graph';
 import earthTextureUrl from '../../showcase/globe/earth.jpg';
 import {GLOBE_PRESENTATION} from './globe';
 import {SphericalTrails} from './spherical-trails';

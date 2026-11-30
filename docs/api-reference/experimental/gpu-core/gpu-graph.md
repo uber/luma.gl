@@ -297,7 +297,8 @@ resources resolved for each execution, including the chunk boundaries produced b
 operations.
 
 ```ts
-import {GPUCommandOperation, GPUScan} from '@luma.gl/graph/gpu-core';
+import {GPUCommandOperation} from '@luma.gl/graph/gpu-graph';
+import {GPUScan} from '@luma.gl/graph/gpu-primitives';
 
 program.add(new GPUCommandOperation({
   id: 'prefixes',

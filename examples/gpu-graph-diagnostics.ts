@@ -9,7 +9,7 @@ import {
   type GPUCommandGraphEncodeOptions,
   type GPUCommandGraphEncoding,
   type GPUCommandGraphInspectorGraph
-} from '@luma.gl/graph/gpu-core';
+} from '@luma.gl/graph/gpu-graph';
 import {GPUCommandGraphDebugPanel} from './gpu-command-graph-debug-panel';
 import {GPUTracePanel} from './gpu-trace-panel';
 

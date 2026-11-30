@@ -6,17 +6,17 @@
 import {assert} from '@luma.gl/core';
 import {type GPUVector} from '@luma.gl/graph/gpu-data';
 import {type GPUTypeMap} from '@luma.gl/graph/gpu-tables';
+import {GPUScan} from '../gpu-core/gpu-scan';
+import {createTransientVectorView} from '../gpu-core/graph-data-view-utils';
 import {
-  GPUScan,
-  createTransientVectorView,
   type GPUCommandGraph,
   type GraphBufferUse,
   type GraphDataView
-} from '@luma.gl/graph/gpu-core';
-import {GPUReduction} from '@luma.gl/graph/gpu-core';
-import {GPUSort} from '@luma.gl/graph/gpu-core';
-import {GPUVisibilityWorkflow} from '@luma.gl/graph/gpu-core';
-import {createTransientView, getViewElementOffset} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-command-graph';
+import {GPUReduction} from '../gpu-core/gpu-reduction';
+import {GPUSort} from '../gpu-core/gpu-sort';
+import {GPUVisibilityWorkflow} from '../gpu-core/gpu-visibility-workflow';
+import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
   LU_ANALYTICS_WORKGROUP_SIZE,
   addGPUAnalyticsComputePass,

@@ -9,7 +9,7 @@ import {
   GraphVectorView,
   type CompiledGPUCommandGraph,
   type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-command-graph';
 import {
   GPUCrossfilter,
   gpuCrossfilter,

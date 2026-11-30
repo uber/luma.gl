@@ -33,7 +33,7 @@ import {sequence} from './operations/sequence';
 import {swizzle} from './operations/swizzle';
 import {castData} from './operations/cast-data';
 import {convertColorData} from './operations/convert-colors';
-import type {GPUGraphOperationInstance, GPUOperationMetadata} from '@luma.gl/graph/gpu-core';
+import type {GPUGraphOperationInstance, GPUOperationMetadata} from '../gpu-core/gpu-operation';
 import type {GPUSimpleGraphUploadProps} from './gpu-simple-graph-transfer';
 
 const OPERATIONS = {

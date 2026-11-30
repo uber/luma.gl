@@ -5,11 +5,8 @@
 import '../gpu-spatial-lab.css';
 import {Buffer, type Device} from '@luma.gl/core';
 import {AnimationLoopTemplate, Model, OrbitControls, type AnimationProps} from '@luma.gl/engine';
-import {
-  DrawCommandBuffer,
-  GPUCommandGraph,
-  GPUCommandGraphInspector
-} from '@luma.gl/graph/gpu-core';
+import {DrawCommandBuffer} from '@luma.gl/graph/execution';
+import {GPUCommandGraph, GPUCommandGraphInspector} from '@luma.gl/graph/gpu-graph';
 import {
   gpuPointCloudOctree,
   GPU_POINT_CLOUD_OCTREE_NODE_STRIDE,

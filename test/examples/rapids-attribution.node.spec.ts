@@ -15,7 +15,7 @@ type RapidsModuleAttribution = {
 
 const RAPIDS_MODULE_ATTRIBUTIONS: RapidsModuleAttribution[] = [
   {
-    directory: 'geospatial',
+    directory: 'gpu-geospatial',
     documentation: ['docs/api-reference/experimental/geospatial.md'],
     project: 'cuSpatial',
     repository: 'https://github.com/rapidsai/cuspatial'

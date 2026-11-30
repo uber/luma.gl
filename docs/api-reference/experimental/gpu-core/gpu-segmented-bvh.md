@@ -33,7 +33,8 @@ streaming chunks implicitly and never moves bounds or identities between segment
 ## Example
 
 ```ts
-import {GPUCommandGraph, GPUSegmentedBVH} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUSegmentedBVH} from '@luma.gl/graph/gpu-spatial-index';
 
 const graph = new GPUCommandGraph(device, {id: 'packed-mesh-hierarchies'});
 

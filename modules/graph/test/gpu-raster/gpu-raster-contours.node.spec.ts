@@ -3,16 +3,15 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {describe, expect, test} from 'vitest';
+import {addGPUCommandNodes, type GPUCommandNodeProducer} from '../../src/gpu-core/gpu-command-node';
 import {
-  addGPUCommandNodes,
-  type GPUCommandNodeProducer,
   GraphBufferHandle,
   GraphDataView,
-  type DrawCommandBufferView,
   type GPUCommandGraph,
   type GPUCommandGraphComputeNode,
   type GraphBufferDescriptor
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-command-graph';
+import {type DrawCommandBufferView} from '../../src/gpu-core/draw-command-buffer';
 import {
   GPURasterContourClassifier,
   GPURasterContours,

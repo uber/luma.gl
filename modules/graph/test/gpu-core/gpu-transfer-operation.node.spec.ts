@@ -5,7 +5,7 @@
 import {expect, test} from 'vitest';
 import {Buffer} from '@luma.gl/core';
 import {GPUData, type GPUVector} from '@luma.gl/graph/gpu-data';
-import {GPUGraphCompiler} from '@luma.gl/graph/gpu-core';
+import {GPUGraphCompiler} from '../../src/gpu-core/gpu-graph-compiler';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {GPUGraph, GPUUploadOperation, GPUCopyOperation, gpuCompact} from '@luma.gl/graph/gpu-graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';

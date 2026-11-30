@@ -3,14 +3,13 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer} from '@luma.gl/core';
+import {addGPUCommandNodes, type GPUCommandNodeProducer} from '../../src/gpu-core/gpu-command-node';
 import {
-  addGPUCommandNodes,
-  type GPUCommandNodeProducer,
   GraphBufferHandle,
   GraphDataView,
   type GPUCommandGraph,
   type GPUCommandGraphComputeNode
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-command-graph';
 import {
   GPURasterDenseComponents,
   type GPURasterDenseComponentsProps,

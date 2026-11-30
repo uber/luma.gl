@@ -4,7 +4,8 @@
 
 import {Buffer, type Device} from '@luma.gl/core';
 import {Kernel} from '@luma.gl/graph/execution';
-import {getViewBinding, getViewElementOffset, GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {getViewBinding, getViewElementOffset} from '../../src/gpu-core/graph-data-view-utils';
+import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
 import {
   GPUDataFrame,
   column,

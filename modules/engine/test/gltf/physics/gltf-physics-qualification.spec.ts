@@ -5,7 +5,7 @@
 import {expect, it} from 'vitest';
 import {GLTFScenegraph} from '@loaders.gl/scene/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {
   parseGLTFPhysics,
   createGLTFPhysicsWorld,

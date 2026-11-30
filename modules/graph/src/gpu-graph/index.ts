@@ -278,3 +278,79 @@ export type {
 export {GPUBufferCapture} from '../gpu-core/gpu-buffer-capture';
 
 export type {GPUBufferCaptureProps} from '../gpu-core/gpu-buffer-capture';
+
+export {GPUCommandGraphSubmissionPacer} from '../gpu-core/gpu-command-graph-submission-pacer';
+
+export type {GPUCommandNodeProducer, GPURenderCommandNode} from '../gpu-core/gpu-command-node';
+
+export {GPUGraphFrame, GPUGraphFrameHistory} from '../gpu-core/gpu-graph-frame-history';
+
+export type {GPUGraphFrameHistoryTexture} from '../gpu-core/gpu-graph-frame-history';
+
+export {GPUGraphScalarLiteral} from '../gpu-core/gpu-semantic-state-operation';
+
+export {GPUGraphTraversal} from '../gpu-core/gpu-graph-traversal';
+
+export {
+  GPUGraphVectorMADD,
+  gpuDotProduct,
+  gpuMultiplyAdd
+} from '../gpu-core/gpu-semantic-vector-operation';
+
+export type {GPUIncrementalBatch} from '../gpu-core/gpu-incremental-execution';
+
+export {GPUIncrementalExecution} from '../gpu-core/gpu-incremental-execution';
+
+export {GPUIterationBatch} from '../gpu-core/gpu-iteration-batch';
+
+export {GPURenderOperation} from '../gpu-core/gpu-render-operation';
+
+export type {GPURenderOperationResources} from '../gpu-core/gpu-render-operation';
+
+export type {GPUResourcePreview} from '../gpu-core/gpu-resource-preview';
+
+export {GPUTextureHistory} from '../gpu-core/gpu-texture-history';
+
+export {addGPUCommandNodes} from '../gpu-core/gpu-command-node';
+
+export {
+  createTransientView,
+  getViewBinding,
+  getViewBindingRange,
+  getViewElementOffset
+} from '../gpu-core/graph-data-view-utils';
+
+export {gpuIf, gpuLoop} from '../gpu-core/gpu-control-flow-operation';
+export type {
+  GPUIfProps,
+  GPULoopProps,
+  GPUOperationPredicate
+} from '../gpu-core/gpu-control-flow-operation';
+export {gpuScalarLiteral} from '../gpu-core/gpu-semantic-state-operation';
+export type {GPUScalarLiteralProps} from '../gpu-core/gpu-semantic-state-operation';
+export {scalarArithmetic, scalarCompare} from '../gpu-core/gpu-semantic-scalar-operation';
+export type {
+  GPUScalarArithmeticProps,
+  GPUScalarCompareProps
+} from '../gpu-core/gpu-semantic-scalar-operation';
+export type {
+  GPUDotProductProps,
+  GPUMultiplyAddProps
+} from '../gpu-core/gpu-semantic-vector-operation';
+export {GPUGraphCSRMatrix, gpuSparseMatVec} from '../gpu-core/gpu-semantic-spmv';
+export type {GPUSparseMatVecProps} from '../gpu-core/gpu-semantic-spmv';
+export {gpuRender} from '../gpu-core/gpu-render-operation';
+export type {GPURenderProps} from '../gpu-core/gpu-render-operation';
+
+export type {GPUTextureHistoryProps} from '../gpu-core/gpu-texture-history';
+
+export type {GPUGraphTraversalProps} from '../gpu-core/gpu-graph-traversal';
+
+export type {GPUIncrementalExecutionProps} from '../gpu-core/gpu-incremental-execution';
+
+export type {GPUCommandGraphSubmissionPacerProps} from '../gpu-core/gpu-command-graph-submission-pacer';
+
+export type {
+  GPUIterationBatchProps,
+  GPUIterationBatchResult
+} from '../gpu-core/gpu-iteration-batch';

@@ -4,16 +4,18 @@ import {expect, it} from 'vitest';
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core';
+import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
+import {GPUGridAggregation} from '../../src/gpu-core/gpu-grid-aggregation';
+import {GPUGridBinning} from '../../src/gpu-core/gpu-grid-binning';
 import {
-  GPUCommandGraph,
-  GPUGridAggregation,
-  GPUGridBinning,
   GPUGridIndex,
-  GPUGridIndexQuery,
   type GPUGridIndexBounds,
-  type GPUGridIndexQueryKind,
   type GPUGridIndexSize
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-grid-index';
+import {
+  GPUGridIndexQuery,
+  type GPUGridIndexQueryKind
+} from '../../src/gpu-core/gpu-grid-index-query';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 const POSITIONS_2D = Float32Array.from([

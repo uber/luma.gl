@@ -4,17 +4,16 @@
 
 import {expect, it} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
+import {DrawCommandBuffer} from '../../src/gpu-core/draw-command-buffer';
+import {GPUCommandGraph, type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {
-  DrawCommandBuffer,
-  GPUCommandGraph,
   GPUScene,
-  GPUSceneDrawGeneration,
-  GPUSceneResourceGroups,
-  GPUVisibilityWorkflow,
   GPU_SCENE_RECORD_BYTE_LENGTH,
-  type GraphDataView,
   type GPUSceneRecord
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-scene';
+import {GPUSceneDrawGeneration} from '../../src/gpu-core/gpu-scene-draw-generation';
+import {GPUSceneResourceGroups} from '../../src/gpu-core/gpu-scene-resource-groups';
+import {GPUVisibilityWorkflow} from '../../src/gpu-core/gpu-visibility-workflow';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUData} from '@luma.gl/graph/gpu-data';
 import {

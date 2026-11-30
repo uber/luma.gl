@@ -4,13 +4,13 @@
 
 import {expect, test, vi} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
+import {GPUElementwise} from '../../src/gpu-core/gpu-elementwise';
 import {
-  GPUElementwise,
   GPUFiniteDifference2D,
-  GPUFiniteDifference3D,
-  getGPUFiniteDifference2DSupport,
-  GraphVectorView
-} from '@luma.gl/graph/gpu-core';
+  getGPUFiniteDifference2DSupport
+} from '../../src/gpu-core/gpu-finite-difference-2d';
+import {GPUFiniteDifference3D} from '../../src/gpu-core/gpu-finite-difference-3d';
+import {GraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {BatchConformanceFixture} from './batch-conformance-utils';
 
 test('elementwise aligns four independently partitioned operands without allocation', () => {

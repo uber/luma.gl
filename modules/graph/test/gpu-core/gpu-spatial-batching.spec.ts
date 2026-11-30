@@ -4,13 +4,10 @@
 
 import {expect, test} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {
-  GPUGridBinning,
-  GPUGridAggregation,
-  GPUPointSpatialFilter,
-  type GraphDataView,
-  type GraphVectorView
-} from '@luma.gl/graph/gpu-core';
+import {GPUGridBinning} from '../../src/gpu-core/gpu-grid-binning';
+import {GPUGridAggregation} from '../../src/gpu-core/gpu-grid-aggregation';
+import {GPUPointSpatialFilter} from '../../src/gpu-core/gpu-point-spatial-filter';
+import {type GraphDataView, type GraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {BATCH_PARTITIONS, BatchConformanceFixture} from './batch-conformance-utils';
 
 for (const featureLevel of ['core', 'core-max'] as const) {

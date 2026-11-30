@@ -6,7 +6,11 @@ import {readFileSync} from 'node:fs';
 
 import {Buffer} from '@luma.gl/core';
 import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
-import {GPUCommandGraph, GraphVectorView, type GraphDataView} from '@luma.gl/graph/gpu-core';
+import {
+  GPUCommandGraph,
+  GraphVectorView,
+  type GraphDataView
+} from '../../src/gpu-core/gpu-command-graph';
 import * as gpuCrossfilterModule from '@luma.gl/graph/gpu-crossfilter';
 import {
   GPUCrossfilter,

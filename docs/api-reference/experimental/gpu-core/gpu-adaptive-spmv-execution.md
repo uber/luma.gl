@@ -25,7 +25,7 @@ scalar subgroup     workgroup      long-row
 ```
 
 ```ts
-import {GPUAdaptiveSpMV} from '@luma.gl/graph/gpu-core';
+import {GPUAdaptiveSpMV} from '@luma.gl/graph/gpu-primitives';
 
 graph.add(new GPUAdaptiveSpMV({rowOffsets, columnIndices, values, vector, output, columns}));
 ```

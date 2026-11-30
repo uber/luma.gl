@@ -6,14 +6,14 @@ import {Buffer, type ComputePassProps, type Device} from '@luma.gl/core';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import {
   type CompiledGPUCommandGraph,
-  DrawCommandBuffer,
   GPUCommandGraph,
-  GPUGridIndex,
   type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-command-graph';
+import {DrawCommandBuffer} from '../../src/gpu-core/draw-command-buffer';
+import {GPUGridIndex} from '../../src/gpu-core/gpu-grid-index';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {expect, it} from 'vitest';
-import {GPUPointSpatialQuery, type GPUSpatialQueryOutput} from '../../src/geospatial';
+import {GPUPointSpatialQuery, type GPUSpatialQueryOutput} from '../../src/gpu-geospatial';
 
 const STORAGE_BINDING_ALIGNMENT = 256;
 

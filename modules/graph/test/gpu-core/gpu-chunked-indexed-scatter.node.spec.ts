@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {addGPUCommandNodes} from '@luma.gl/graph/gpu-core';
+import {addGPUCommandNodes} from '../../src/gpu-core/gpu-command-node';
 import {Buffer} from '@luma.gl/core';
-import {GPUChunkedIndexedScatter, GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUChunkedIndexedScatter} from '../../src/gpu-core/gpu-chunked-indexed-scatter';
+import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {describe, expect, test, vi} from 'vitest';
 

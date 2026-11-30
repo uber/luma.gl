@@ -10,7 +10,7 @@ import {
   GraphDataView,
   GraphVectorView,
   type GraphImportedBuffer
-} from '@luma.gl/graph/gpu-core';
+} from '../../src/gpu-core/gpu-command-graph';
 import type {Device} from '@luma.gl/core';
 import {
   addFP64UniformUse,
@@ -18,7 +18,7 @@ import {
   getClassicFP64Defines,
   getPlatformFP64Arithmetic,
   validateDisjointGeospatialViews
-} from '../../src/geospatial/geospatial-utils';
+} from '../../src/gpu-geospatial/geospatial-utils';
 
 const BUFFER_BYTE_LENGTH = 1024;
 

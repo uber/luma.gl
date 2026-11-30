@@ -4,16 +4,17 @@
 
 import type {Binding} from '@luma.gl/core';
 import {Kernel} from '../../execution/compute/kernel';
+import {GPUCommandGraph, type GraphDataView} from '../../gpu-core/gpu-command-graph';
+import {GPUSegmentedLayout} from '../../gpu-core/gpu-segmented-layout';
 import {
-  GPUCommandGraph,
-  GPUSegmentedLayout,
   getBoundedDispatchLayout,
-  getBoundedInvocationIndexSource,
+  getBoundedInvocationIndexSource
+} from '../../gpu-core/gpu-dispatch-utils';
+import {
   getViewBinding,
   getViewElementOffset,
-  validatePackedUint32View,
-  type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+  validatePackedUint32View
+} from '../../gpu-core/graph-data-view-utils';
 
 const WORKGROUP_SIZE = 256;
 

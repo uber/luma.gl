@@ -4,15 +4,10 @@
 
 import {expect, test, vi} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {
-  GPUFFT1D,
-  GPUFFT2D,
-  getGPUFFT2DSupport,
-  GPUConvolution,
-  GraphVectorView,
-  getGPUFFT1DSupport,
-  getGPUConvolutionSupport
-} from '@luma.gl/graph/gpu-core';
+import {GPUFFT1D, getGPUFFT1DSupport} from '../../src/gpu-core/gpu-fft1d';
+import {GPUFFT2D, getGPUFFT2DSupport} from '../../src/gpu-core/gpu-fft2d';
+import {GPUConvolution, getGPUConvolutionSupport} from '../../src/gpu-core/gpu-convolution';
+import {GraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {getViewBindingRange} from '../../src/gpu-core/graph-data-view-utils';
 import {BatchConformanceFixture} from './batch-conformance-utils';
 

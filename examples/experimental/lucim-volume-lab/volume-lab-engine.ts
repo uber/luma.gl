@@ -8,7 +8,7 @@ import {
   type CompiledGPUCommandGraph,
   type GPUCommandGraphEncoding,
   type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+} from '@luma.gl/graph/gpu-graph';
 import {
   GPUVolume,
   gpuVolumeConnectedComponents,

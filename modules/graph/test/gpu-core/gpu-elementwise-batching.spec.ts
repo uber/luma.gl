@@ -4,7 +4,7 @@
 
 import {expect, test} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUElementwise} from '@luma.gl/graph/gpu-core';
+import {GPUElementwise} from '../../src/gpu-core/gpu-elementwise';
 import {BATCH_PARTITIONS, BatchConformanceFixture} from './batch-conformance-utils';
 
 const operations = {

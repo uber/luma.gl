@@ -8,13 +8,13 @@ import {
   GPUCommandGraph,
   type GraphDataView,
   type CompiledGPUCommandGraph
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-command-graph';
 import type {GPUVectorFormat} from '@luma.gl/graph/gpu-data';
 import {
   addGeospatialPass,
   getGeospatialDispatchLayout,
   getGeospatialInvocationIndexSource
-} from '../geospatial/geospatial-utils';
+} from '../gpu-geospatial/geospatial-utils';
 import {
   compileProjectionProgram,
   type ProjectionProgram,

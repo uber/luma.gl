@@ -3,12 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device, type QuerySet} from '@luma.gl/core';
-import {
-  type CompiledGPUCommandGraph,
-  GPUCommandGraph,
-  type GPUCommandGraphEncoding,
-  type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+import {type CompiledGPUCommandGraph, GPUCommandGraph, type GPUCommandGraphEncoding, type GraphDataView} from '@luma.gl/graph/gpu-graph';
 import {
   GPUIVFFlatIndex,
   GPUSimilaritySearch,

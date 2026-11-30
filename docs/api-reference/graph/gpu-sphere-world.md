@@ -14,7 +14,7 @@ It is a discrete sphere solver, not a general-purpose rigid-body engine.
 ## Use
 
 ```typescript
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {GPUSphereWorld} from '@luma.gl/graph/gpu-physics';
 
 const definition = new GPUCommandGraph(device);

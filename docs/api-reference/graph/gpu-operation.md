@@ -19,7 +19,7 @@ stable selection. Each use can bind a different input, mask, output and count.
 
 ```ts
 import type {GPUGraphOperation} from '@luma.gl/graph/gpu-graph';
-import {GPUCompaction} from '@luma.gl/graph/gpu-core';
+import {GPUCompaction} from '@luma.gl/graph/gpu-primitives';
 
 const rows = {type: 'vector', format: 'uint32'} as const;
 const selectRows = {

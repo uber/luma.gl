@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer} from '@luma.gl/core';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {
   compileProjectionProgram,
@@ -16,7 +16,7 @@ import {
   addGeospatialPass,
   getGeospatialDispatchLayout,
   getGeospatialInvocationIndexSource
-} from '../../src/geospatial/geospatial-utils';
+} from '../../src/gpu-geospatial/geospatial-utils';
 
 for (const inputFormat of ['float32x2', 'float32x4', 'uint32x4'] as const) {
   it(`wraps ${inputFormat} with double-single seam checks, reusable parameters and inline/graph agreement`, async context => {

@@ -4,7 +4,7 @@
 
 import {Buffer, type Device} from '@luma.gl/core';
 import {describe, expect, test, vi} from 'vitest';
-import type {CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import type {CompiledGPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
 import {
   GPURasterTileCache,
   GPURasterTileReader,

@@ -5,13 +5,9 @@
 import type {Effect, EffectContext} from '@deck.gl/core';
 import {Buffer, type Device} from '@luma.gl/core';
 import {Computation} from '@luma.gl/engine';
-import {
-  DrawCommandBuffer,
-  GPUCommandGraph,
-  GPUCompaction,
-  GPUTextSelection,
-  type CompiledGPUCommandGraph
-} from '@luma.gl/graph/gpu-core';
+import {DrawCommandBuffer} from '@luma.gl/graph/execution';
+import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUCompaction, GPUTextSelection} from '@luma.gl/graph/gpu-primitives';
 import type {DeckTraceData} from './trace-data';
 import {GPUCulledArrowTextLayer, type GPUCulledTextSource} from './gpu-culled-arrow-text-layer';
 

@@ -4,12 +4,10 @@
 
 import type {Device} from '@luma.gl/core';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
-import {
-  gpuRender,
-  GPUCompositeOperation,
-  GPUCommandGraph,
-  composite
-} from '@luma.gl/graph/gpu-core';
+import {gpuRender} from '../../../src/gpu-core/gpu-render-operation';
+import {GPUCompositeOperation} from '../../../src/gpu-core/gpu-operation';
+import {GPUCommandGraph} from '../../../src/gpu-core/gpu-command-graph';
+import {composite} from '../../../src/gpu-core/gpu-graph';
 declare const device: Device;
 const operation = gpuRender.bind<{dirty: boolean}>({
   id: 'typed',

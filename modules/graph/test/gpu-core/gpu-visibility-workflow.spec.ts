@@ -5,12 +5,9 @@
 import {addGPUCommandNodes} from '../../src/gpu-core/gpu-command-node';
 import {Buffer, type Device} from '@luma.gl/core';
 import {Kernel} from '@luma.gl/graph/execution';
-import {
-  DrawCommandBuffer,
-  GPUCommandGraph,
-  GPUVisibilityWorkflow,
-  type GraphDataView
-} from '@luma.gl/graph/gpu-core';
+import {DrawCommandBuffer} from '../../src/gpu-core/draw-command-buffer';
+import {GPUCommandGraph, type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUVisibilityWorkflow} from '../../src/gpu-core/gpu-visibility-workflow';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {expect, it, vi} from 'vitest';

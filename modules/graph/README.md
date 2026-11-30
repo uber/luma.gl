@@ -4,13 +4,13 @@ GPU execution graphs and graph-based processing for luma.gl.
 
 ```typescript
 import {GPUGraph, GPUGraphCompiler, GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
-import {GPUScan} from '@luma.gl/graph/gpu-core';
+import {GPUScan} from '@luma.gl/graph/gpu-primitives';
 import {GPUDataFrame} from '@luma.gl/graph/gpu-dataframe';
 ```
 
 Import graph authoring, scheduling, and inspection from `/gpu-graph`. Standalone compute and render kernels live in `/execution`. Domain APIs have their own entry points.
 
-- `gpu-core`
+- `gpu-primitives`
 - `gpu-graph-algorithms`
 - `gpu-parse`
 - `gpu-vector-search`
@@ -28,7 +28,7 @@ Import graph authoring, scheduling, and inspection from `/gpu-graph`. Standalone
 - `gpu-trace`
 - `gpu-project`
 - `gpu-raster`
-- `geospatial`
+- `gpu-geospatial`
 - `gpu-simulation`
 - `gpu-effects`
 - `gpu-models`

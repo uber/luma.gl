@@ -4,13 +4,13 @@
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuDF.
 
 import type {GPUTypeMap} from '@luma.gl/graph/gpu-tables';
-import {GPUBatchSort} from '@luma.gl/graph/gpu-core';
+import {GPUBatchSort} from '../gpu-core/gpu-batch-sort';
 import {
   type GPUCommandGraph,
   type GraphBufferUse,
   type GraphDataView
-} from '@luma.gl/graph/gpu-core';
-import {createTransientVectorView, getViewElementOffset} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-command-graph';
+import {createTransientVectorView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
   LU_ANALYTICS_WORKGROUP_SIZE,
   addGPUAnalyticsComputePass,

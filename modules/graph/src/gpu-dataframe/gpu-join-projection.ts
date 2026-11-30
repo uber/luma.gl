@@ -10,13 +10,12 @@ import {
   type GPUVectorWGSLFormat
 } from '@luma.gl/graph/gpu-data';
 import type {GPUTypeMap} from '@luma.gl/graph/gpu-tables';
+import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
-  createTransientView,
-  getViewElementOffset,
   type GPUCommandGraph,
   type GraphDataView,
   type GraphVectorView
-} from '@luma.gl/graph/gpu-core';
+} from '../gpu-core/gpu-command-graph';
 import {
   addGPUAnalyticsComputePass,
   getGPUAnalyticsInvocationIndexSource,

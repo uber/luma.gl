@@ -123,7 +123,8 @@ allocations while keeping logical graph-view lengths at zero.
 ## Usage
 
 ```ts
-import {GPUCommandGraph, GPUSceneDrawGeneration} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+import {GPUSceneDrawGeneration} from '@luma.gl/graph/gpu-scene';
 import {GPUTraceScene} from '@luma.gl/graph/gpu-trace';
 
 const trace = new GPUTraceScene(device, {
