@@ -5,7 +5,7 @@ as operations in a caller-owned `GPUCommandGraph`.
 
 | Operation | Result | Cost |
 | --- | --- | --- |
-| `GPUPointCloudVoxelDownsample` | Representative source IDs, voxel populations, representative positions | O(points + voxels) time; O(voxels) output storage |
+| `gpuPointCloudVoxelDownsample` or `GPUPointCloudVoxelDownsample` | Representative source IDs, voxel populations, representative positions | O(points + voxels) time; O(voxels) output storage |
 | `GPUPointCloudRadiusFilter` | Exact other-point neighbor counts and an outlier selection mask | O(points²) time; O(points) output storage |
 | `GPUPointCloudOctree` | Source-ID ranges and sparse additive octree nodes | Stable sort + O(points × depth) work; O(points) scratch |
 
@@ -64,6 +64,40 @@ Each occupied voxel returns the lowest selected source row index in that voxel. 
 counts only selected points. Pick the results you need at compilation or pass them to later
 GPU operations. The graph sizes the three outputs from the grid and allocates them for execution.
 
+A command graph can use an interactive Crossfilter selection for both voxel sampling and
+vector search. Each flag addresses an original source row. Voxel sampling walks the ordered
+point and mask chunks without combining them, even when their boundaries differ.
+
+```ts
+import {gpuCrossfilterSelection, type GPUCrossfilterSelectionResult} from '@luma.gl/graph/gpu-crossfilter';
+import {gpuPointCloudVoxelDownsample} from '@luma.gl/graph/gpu-pointcloud';
+import {gpuSimilaritySearch} from '@luma.gl/graph/gpu-vector-search';
+
+graph.add(gpuCrossfilterSelection, {id: 'category', kind: 'range', input: categories});
+const selection = graph.getContribution<GPUCrossfilterSelectionResult>('category');
+
+graph.add(gpuPointCloudVoxelDownsample, {
+  id: 'samples',
+  positions,
+  mask: selection.mask,
+  origin: [-1, -1, -1],
+  gridSize: [16, 16, 16],
+  voxelSize: 0.125
+});
+graph.add(gpuSimilaritySearch, {
+  id: 'neighbors',
+  dataset: embeddings,
+  queries,
+  k: 8,
+  filterMask: selection.mask
+});
+```
+
+Keep positions, category values, and embeddings in the same source row order. Match the
+selection chunks to the embedding chunks for search. One range update changes both
+results on the next encoding of the same compiled graph. Voxel representatives are
+zero-based row indices across the entire cloud. Search returns the dataset's stable IDs.
+
 ## Compose downsampling and filtering
 
 ```ts
@@ -88,7 +122,8 @@ indexes the original input position view.
 
 ## Voxel contract
 
-- Positions and output positions are packed `float32x3`; counts and IDs are packed `uint32`.
+- Position chunks and output positions are packed `float32x3`. Counts, IDs, and optional selection
+  flags are packed `uint32`. Selection length must match the total number of source rows.
 - `gridSize` contains three positive integer dimensions; all three voxel output views have exactly
   their product in rows. The grid is dense and bounded, not an unbounded spatial hash.
 - Coordinates use `floor((position - origin) / voxelSize)` and x-fastest ordering:
@@ -118,16 +153,14 @@ and there is no silent candidate truncation.
 
 ## Ownership and batching
 
-Inputs and outputs are non-owning `GraphDataView`s with support for nonzero byte offsets. Output
-buffers must be separate from input buffers. Writable output storage bindings must remain disjoint
-after their start offsets are rounded down to 256-byte alignment; disjoint logical views alone are
-not sufficient. Use separate buffers or leave sufficient aligned space between output views. The caller owns
-allocation, graph compilation, encoding, submission, rendering and optional readback. Destroying
-compiled kernels does not destroy imported buffers.
+Imported views support nonzero byte offsets. The command graph borrows those buffers and owns
+destinations allocated for a contribution. Output buffers must be separate from input buffers.
+Writable storage bindings must remain disjoint after rounding start offsets down to 256-byte
+alignment. Compile after adding consumers, then encode and submit from the application.
 
-Initial operations accept one resident packed view per attribute, fitting device storage-binding
-limits. They never concatenate streaming chunks. Sampling separately per batch produces per-batch
-representatives; global voxel merging requires an explicit future operation.
+Voxel sampling accepts ordered chunks that each fit the device storage-binding limit. Call the
+operation once with those chunks to share one voxel grid and select representatives across the
+whole cloud. Radius filtering and octree construction accept one packed view per attribute.
 
 [Run the cleanup lab](/examples/experimental/gpu-pointcloud) to compare original samples with voxel
 representatives filtered by local density. Normal estimation and registration are future extensions.

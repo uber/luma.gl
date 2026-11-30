@@ -2,9 +2,15 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert} from '@luma.gl/core';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import {assert, Buffer} from '@luma.gl/core';
+import type {GPUCommandGraph, GraphDataView, GraphVectorView} from '../gpu-core/gpu-command-graph';
 import {gpuCommand} from '../gpu-core/gpu-command-operation';
+import {
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor
+} from '../gpu-core/gpu-command-node';
+import {alignGraphVectorViews, getGraphVectorData} from '../gpu-core/graph-vector-view-utils';
 import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
 import {createTransientView} from '../gpu-core/graph-data-view-utils';
 import {validateChunkViews} from '../gpu-core/gpu-chunk-utils';
@@ -12,9 +18,9 @@ import {getSpatialOperationNodes} from '../utils/gpu-spatial-operation';
 
 export type GPUPointCloudVoxelDownsampleProps = {
   id?: string;
-  positions: GraphDataView<'float32x3'>;
+  positions: GraphDataView<'float32x3'> | GraphVectorView<'float32x3'>;
   /** Optional row-aligned selection. Only rows with nonzero flags contribute. */
-  mask?: GraphDataView<'uint32'>;
+  mask?: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
   origin: readonly [number, number, number];
   voxelSize: number;
   gridSize: readonly [number, number, number];
@@ -47,9 +53,21 @@ export class GPUPointCloudVoxelDownsample {
   getCommandNodes<Parameters>(graph: GPUCommandGraph<Parameters>) {
     const {positions, mask, representatives, counts, output, gridSize, origin, voxelSize} =
       this.props;
-    const inputs = {positions, ...(mask ? {mask} : {})};
-    validateChunkViews(graph, Object.values(inputs), [representatives, counts, output]);
+    const pointChunks = getGraphVectorData(positions).filter(chunk => chunk.length > 0);
+    validateChunkViews(graph, mask ? [positions, mask] : [positions], [
+      representatives,
+      counts,
+      output
+    ]);
+    const spans = mask
+      ? alignGraphVectorViews(graph, [positions, mask] as const)
+      : pointChunks.map(chunk => [chunk, undefined] as const);
     const dimensions = gridSize.map(size => `${size}u`).join(', ');
+    const locateVoxel = `
+let coordinate = (readPositions(index) - vec3f(${origin.map(value => Math.fround(value)).join(', ')})) / ${Math.fround(voxelSize)};
+if (!all(coordinate >= vec3f(0.0)) || !all(coordinate < vec3f(vec3u(${dimensions})))) { return; }
+let cell = vec3u(floor(coordinate));
+let voxel = (cell.z * ${gridSize[1]}u + cell.y) * ${gridSize[0]}u + cell.x;`;
     const nodes = getSpatialOperationNodes(graph, {
       id: `${this.id}-clear`,
       length: counts.length,
@@ -58,40 +76,72 @@ export class GPUPointCloudVoxelDownsample {
       atomicOutputs: true,
       body: 'writeRepresentatives(index, 0xffffffffu); writeCounts(index, 0u);'
     });
-    nodes.push(
-      ...getSpatialOperationNodes(graph, {
-        id: `${this.id}-select`,
-        length: positions.length,
-        inputs,
-        outputs: {representatives, counts},
-        atomicOutputs: true,
-        body: `${mask ? 'if (readMask(index) == 0u) { return; }' : ''}
-let coordinate = (readPositions(index) - vec3f(${origin.map(value => Math.fround(value)).join(', ')})) / ${Math.fround(voxelSize)};
-if (!all(coordinate >= vec3f(0.0)) || !all(coordinate < vec3f(vec3u(${dimensions})))) { return; }
-let cell = vec3u(floor(coordinate));
-let voxel = (cell.z * ${gridSize[1]}u + cell.y) * ${gridSize[0]}u + cell.x;
-minRepresentatives(voxel, index); addCounts(voxel, 1u);`
-      })
-    );
-    nodes.push(
-      ...getSpatialOperationNodes(graph, {
-        id: `${this.id}-gather`,
-        length: output.length,
-        inputs: positions.length ? {positions, representatives} : {},
-        outputs: {output},
-        body: positions.length
-          ? `let representative = readRepresentatives(index);
+    let rowOffset = 0;
+    for (const [index, [pointChunk, maskChunk]] of spans.entries()) {
+      nodes.push(
+        ...getSpatialOperationNodes(graph, {
+          id: spans.length === 1 ? `${this.id}-select` : `${this.id}-select-${index}`,
+          length: pointChunk.length,
+          inputs: {positions: pointChunk, ...(maskChunk ? {mask: maskChunk} : {})},
+          outputs: {representatives, counts},
+          atomicOutputs: true,
+          body: `${maskChunk ? 'if (readMask(index) == 0u) { return; }' : ''}${locateVoxel}
+minRepresentatives(voxel, index + ${rowOffset}u); addCounts(voxel, 1u);`
+        })
+      );
+      rowOffset += pointChunk.length;
+    }
+
+    const firstChunk = pointChunks[0];
+    if (pointChunks.length <= 1) {
+      nodes.push(
+        ...getSpatialOperationNodes(graph, {
+          id: `${this.id}-gather`,
+          length: output.length,
+          inputs: firstChunk ? {positions: firstChunk, representatives} : {},
+          outputs: {output},
+          body: firstChunk
+            ? `let representative = readRepresentatives(index);
 var position = vec3f(0.0);
 if (representative < ${positions.length}u) { position = readPositions(representative); }
 writeOutput(index, position);`
-          : 'writeOutput(index, vec3f(0.0));'
-      })
-    );
+            : 'writeOutput(index, vec3f(0.0));'
+        })
+      );
+    } else {
+      nodes.push(
+        ...getSpatialOperationNodes(graph, {
+          id: `${this.id}-clear-positions`,
+          length: output.length,
+          inputs: {},
+          outputs: {output},
+          body: 'writeOutput(index, vec3f(0.0));'
+        })
+      );
+      // Only the elected source row can publish a voxel's position. Walking point chunks
+      // avoids scanning the entire voxel grid once for every chunk.
+      let pointOffset = 0;
+      for (const [index, pointChunk] of pointChunks.entries()) {
+        nodes.push(
+          ...getSpatialOperationNodes(graph, {
+            id: `${this.id}-gather-${index}`,
+            length: pointChunk.length,
+            inputs: {positions: pointChunk, representatives},
+            outputs: {output},
+            body: `${locateVoxel}
+if (readRepresentatives(voxel) == index + ${pointOffset}u) {
+  writeOutput(voxel, readPositions(index));
+}`
+          })
+        );
+        pointOffset += pointChunk.length;
+      }
+    }
     return nodes;
   }
 }
 
-/** Packed named positions and selection, with results sized from the voxel grid. */
+/** Named position chunks and source-row selection, with results sized from the voxel grid. */
 export type GPUPointCloudVoxelDownsampleOperationProps = Omit<
   GPUPointCloudVoxelDownsampleProps,
   'positions' | 'mask' | 'representatives' | 'counts' | 'output'
@@ -102,6 +152,24 @@ export type GPUPointCloudVoxelDownsampleOperationProps = Omit<
   representatives: string;
   counts: string;
   output: string;
+};
+
+/** Concrete positions and source-row selection, with optional borrowed voxel destinations. */
+export type GPUPointCloudVoxelDownsampleContributionProps = Omit<
+  GPUPointCloudVoxelDownsampleProps,
+  'id' | 'representatives' | 'counts' | 'output'
+> & {
+  id: string;
+  representatives?: GraphDataView<'uint32'>;
+  counts?: GraphDataView<'uint32'>;
+  output?: GraphDataView<'float32x3'>;
+};
+
+/** Voxel-ordered source row IDs, populations, and positions. */
+export type GPUPointCloudVoxelDownsampleResult = {
+  readonly representatives: GraphDataView<'uint32'>;
+  readonly counts: GraphDataView<'uint32'>;
+  readonly output: GraphDataView<'float32x3'>;
 };
 
 /** Choose one representative per voxel from the selected original source rows. */
@@ -153,18 +221,10 @@ export const gpuPointCloudVoxelDownsample = {
         }
       },
       createNodes: ({graph, resolveVector}) => {
-        const points = resolveVector<'float32x3'>('positions');
-        const selection = mask === undefined ? undefined : resolveVector<'uint32'>('mask');
-        // Voxel indexing uses one packed cloud and one flag per original row.
-        assert(
-          points.data.length <= 1 &&
-            (!selection || (selection.data.length <= 1 && selection.length === points.length))
-        );
         return new GPUPointCloudVoxelDownsample({
           id: identifier,
-          positions:
-            points.data[0] ?? createTransientView(graph, identifier + '-empty', 'float32x3', 0),
-          mask: selection?.data[0],
+          positions: resolveVector<'float32x3'>('positions'),
+          mask: mask === undefined ? undefined : resolveVector<'uint32'>('mask'),
           representatives: resolveVector<'uint32'>('representatives').data[0],
           counts: resolveVector<'uint32'>('counts').data[0],
           output: resolveVector<'float32x3'>('output').data[0],
@@ -174,8 +234,32 @@ export const gpuPointCloudVoxelDownsample = {
         });
       }
     });
+  },
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    props: GPUPointCloudVoxelDownsampleContributionProps
+  ): GPUCommandGraphContribution<GPUPointCloudVoxelDownsampleResult> {
+    const length = getVoxelCount(props.gridSize);
+    const representatives =
+      props.representatives ??
+      createTransientView(graph, props.id + '-representatives', 'uint32', length);
+    const counts =
+      props.counts ?? createTransientView(graph, props.id + '-counts', 'uint32', length);
+    const output =
+      props.output ??
+      createTransientView(
+        graph,
+        props.id + '-positions',
+        'float32x3',
+        length,
+        Buffer.STORAGE | Buffer.VERTEX
+      );
+    const result = {representatives, counts, output};
+    graph.add(new GPUPointCloudVoxelDownsample({...props, ...result}));
+    return {result, destroy() {}};
   }
-} as const satisfies GPUGraphOperation;
+} as const satisfies GPUGraphOperation &
+  GPUCommandGraphContributor<void, GPUPointCloudVoxelDownsampleContributionProps>;
 
 function getVoxelCount(gridSize: readonly [number, number, number]): number {
   // Fixed grid capacities must fit uint32 and match all output views.

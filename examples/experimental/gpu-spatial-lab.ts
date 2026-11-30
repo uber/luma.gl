@@ -20,7 +20,7 @@ import {
   type GPUMeshNormalsResult
 } from '@luma.gl/graph/gpu-geometry';
 import {
-  GPUPointCloudVoxelDownsample,
+  gpuPointCloudVoxelDownsample,
   GPUPointCloudRadiusFilter
 } from '@luma.gl/graph/gpu-pointcloud';
 import {
@@ -348,7 +348,6 @@ ${mode === 'pointcloud' ? '<label class="toggle">Voxel grid on input<input data-
       this.gridModel = this.createGridModel();
       const originalMask = this.createBuffer(new Uint32Array(original.byteLength / 12).fill(1));
       const output = this.createBuffer(new Float32Array(4096 * 3));
-      const representatives = this.createBuffer(new Uint32Array(4096));
       const counts = this.createBuffer(new Uint32Array(4096));
       const neighborCounts = this.createBuffer(new Uint32Array(4096));
       const mask = this.createBuffer(new Uint32Array(4096));
@@ -369,17 +368,15 @@ ${mode === 'pointcloud' ? '<label class="toggle">Voxel grid on input<input data-
         const outputView = this.importView(graph, output, 'float32x3', voxelCount);
         const countView = this.importView(graph, counts, 'uint32', voxelCount);
         const maskView = this.importView(graph, mask, 'uint32', voxelCount);
-        graph.add(
-          new GPUPointCloudVoxelDownsample({
-            positions: this.importView(graph, original, 'float32x3'),
-            output: outputView,
-            counts: countView,
-            representatives: this.importView(graph, representatives, 'uint32', voxelCount),
-            origin: [-1, -1, -1],
-            voxelSize: 2 / this.gridSize,
-            gridSize: [this.gridSize, this.gridSize, this.gridSize]
-          })
-        );
+        graph.add(gpuPointCloudVoxelDownsample, {
+          id: 'gpu-pointcloud-voxel-downsample',
+          positions: this.importView(graph, original, 'float32x3'),
+          output: outputView,
+          counts: countView,
+          origin: [-1, -1, -1],
+          voxelSize: 2 / this.gridSize,
+          gridSize: [this.gridSize, this.gridSize, this.gridSize]
+        });
         graph.add(
           new GPUPointCloudRadiusFilter({
             positions: outputView,

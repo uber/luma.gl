@@ -37,6 +37,8 @@ import {
   type GPUCrossfilterSelectionResult
 } from '@luma.gl/graph/gpu-crossfilter';
 
+import {gpuPointCloudVoxelDownsample} from '@luma.gl/graph/gpu-pointcloud';
+
 const INVALID_SOURCE_ROW_ID = 0xffff_ffff;
 
 type EmbeddingChunkFixture = {
@@ -171,7 +173,7 @@ it('composes a graph-managed shortlist with GPU reranking across source chunks',
   }
 });
 
-it('crossfilter feeds exact search across chunks and updates an existing compiled graph', async ({
+it('crossfilter shares chunked selection with voxel sampling and exact vector search', async ({
   skip
 }) => {
   const device = await getWebGPUTestDevice();
@@ -209,6 +211,51 @@ it('crossfilter feeds exact search across chunks and updates an existing compile
       graph
     );
     const brush = graph.getContribution<GPUCrossfilterSelectionResult>('brush');
+    const pointVector = new GPUVector({
+      type: 'data',
+      name: 'cloud',
+      format: 'float32x3',
+      ownsData: true,
+      data: [[0.25, 0, 0, 0.75, 0, 0], [], [1.25, 0, 0]].map(
+        values =>
+          new GPUData({
+            format: 'float32x3',
+            length: values.length / 3,
+            byteOffset: Float32Array.BYTES_PER_ELEMENT,
+            ownsBuffer: true,
+            buffer: device.createBuffer({
+              data: Float32Array.of(99, ...values),
+              usage: Buffer.STORAGE
+            })
+          })
+      )
+    });
+    ownedVectors.push(pointVector);
+    const representatives = createUint32View(graph, ownedVectors, 'voxel-rows', 3);
+    const populations = createUint32View(graph, ownedVectors, 'voxel-counts', 3);
+    const sampledVector = new GPUVector({
+      type: 'buffer',
+      name: 'sampled-positions',
+      format: 'float32x3',
+      length: 3,
+      ownsBuffer: true,
+      buffer: device.createBuffer({
+        byteLength: 3 * 3 * Float32Array.BYTES_PER_ELEMENT,
+        usage: Buffer.STORAGE | Buffer.COPY_SRC
+      })
+    });
+    ownedVectors.push(sampledVector);
+    graph.add(gpuPointCloudVoxelDownsample, {
+      id: 'selected-cloud',
+      positions: graph.importGPUVector('cloud', pointVector),
+      mask: brush.mask,
+      origin: [0, 0, 0],
+      voxelSize: 1,
+      gridSize: [3, 1, 1],
+      representatives,
+      counts: populations,
+      output: graph.importGPUData('sampled-positions', sampledVector.data[0])
+    });
     const outputIds = createUint32View(graph, ownedVectors, 'output-ids', 2);
     const outputScores = createFloat32View(graph, ownedVectors, 'output-scores', 2);
     const resultCounts = createUint32View(graph, ownedVectors, 'result-counts', 1);
@@ -223,16 +270,52 @@ it('crossfilter feeds exact search across chunks and updates an existing compile
     }).addToGraph(graph);
     const compiled = graph.compile();
     try {
-      for (const [categoryValue, expectedIds, expectedCount] of [
-        [1, [101, INVALID_SOURCE_ROW_ID], 1],
-        [2, [205, 309], 2]
+      for (const {range, expectedIds, expectedCount, rows, counts, positions} of [
+        {
+          range: [1, 1],
+          expectedIds: [101, INVALID_SOURCE_ROW_ID],
+          expectedCount: 1,
+          rows: [0, INVALID_SOURCE_ROW_ID, INVALID_SOURCE_ROW_ID],
+          counts: [1, 0, 0],
+          positions: [0.25, 0, 0]
+        },
+        {
+          range: [2, 2],
+          expectedIds: [205, 309],
+          expectedCount: 2,
+          rows: [1, 2, INVALID_SOURCE_ROW_ID],
+          counts: [1, 1, 0],
+          positions: [0.75, 1.25, 0]
+        },
+        {
+          range: [1, 2],
+          expectedIds: [101, 205],
+          expectedCount: 2,
+          rows: [0, 2, INVALID_SOURCE_ROW_ID],
+          counts: [2, 1, 0],
+          positions: [0.25, 1.25, 0]
+        },
+        {
+          range: [3, 3],
+          expectedIds: [INVALID_SOURCE_ROW_ID, INVALID_SOURCE_ROW_ID],
+          expectedCount: 0,
+          rows: [INVALID_SOURCE_ROW_ID, INVALID_SOURCE_ROW_ID, INVALID_SOURCE_ROW_ID],
+          counts: [0, 0, 0],
+          positions: [0, 0, 0]
+        }
       ] as const) {
-        brush.setRange([categoryValue, categoryValue]);
+        brush.setRange(range);
         const encoder = device.createCommandEncoder();
         compiled.encode(encoder, {parameters: undefined});
         device.submit(encoder.finish());
         expect(await readUint32View(ownedVectors, outputIds, 2)).toEqual(expectedIds);
         expect(await readUint32View(ownedVectors, resultCounts, 1)).toEqual([expectedCount]);
+        expect(await readUint32View(ownedVectors, representatives, 3)).toEqual(rows);
+        expect(await readUint32View(ownedVectors, populations, 3)).toEqual(counts);
+        const bytes = await sampledVector.data[0].buffer.readAsync();
+        expect(Array.from(new Float32Array(bytes.buffer, bytes.byteOffset, 9))).toEqual(
+          positions.flatMap(position => [position, 0, 0])
+        );
       }
     } finally {
       compiled.destroy();
@@ -1744,6 +1827,7 @@ it('composes named fixed-list embeddings, source filters, and downstream scores'
   );
   const selection = new GPUVector({
     type: 'data',
+    name: 'named-selection',
     format: 'uint32',
     ownsData: true,
     data: [Uint32Array.of(1, 1), Uint32Array.of(1, 0)].map(
@@ -1819,7 +1903,7 @@ it('composes named fixed-list embeddings, source filters, and downstream scores'
     const outputs = [neighbors, distances, counts, candidates];
     try {
       expect(dataset.vector.data.map(chunk => chunk.byteStride)).toEqual([16, 12]);
-      expect(neighbors.data.map(chunk => chunk.length)).toEqual([4]);
+      expect(neighbors.data.map((chunk: GPUData) => chunk.length)).toEqual([4]);
       execution.encode(encoder);
       let destinationOffset = 0;
       for (const output of outputs) {

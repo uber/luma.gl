@@ -7,8 +7,10 @@ export {
   gpuPointCloudVoxelDownsample
 } from './gpu-pointcloud-voxel-downsample';
 export type {
+  GPUPointCloudVoxelDownsampleContributionProps,
   GPUPointCloudVoxelDownsampleOperationProps,
-  GPUPointCloudVoxelDownsampleProps
+  GPUPointCloudVoxelDownsampleProps,
+  GPUPointCloudVoxelDownsampleResult
 } from './gpu-pointcloud-voxel-downsample';
 export {GPUPointCloudRadiusFilter, gpuPointCloudRadiusFilter} from './gpu-pointcloud-radius-filter';
 export type {
