@@ -1645,7 +1645,7 @@
       },
       {
         "type": "category",
-        "label": "/splats",
+        "label": "/splats 🧪",
         "items": [
           "api-reference/splats/renderers",
           "api-reference/splats/data-and-shading",
@@ -1703,7 +1703,7 @@
   },
   {
     "type": "category",
-    "label": "@luma.gl/anari",
+    "label": "@luma.gl/anari 🧪",
     "items": [
       {
         "type": "category",
@@ -1877,7 +1877,7 @@
   },
   {
     "type": "category",
-    "label": "@luma.gl/three",
+    "label": "@luma.gl/three 🧪",
     "items": [
       {
         "type": "doc",

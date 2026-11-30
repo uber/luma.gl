@@ -197,7 +197,9 @@ describe('experimental GPU module naming', () => {
     ) as DocumentationCategory[];
     for (const moduleName of ['core', 'graph', 'engine', 'shaders', 'anari', 'slang', 'three']) {
       const packageName = `@luma.gl/${moduleName}`;
-      const packageSection = documentation.find(category => category.label === packageName);
+      const packageSection = documentation.find(
+        category => category.label.replace(/ 🧪$/, '') === packageName
+      );
       expect(packageSection, packageName).toBeDefined();
       const manifest = JSON.parse(
         readFileSync(path.join(process.cwd(), 'modules', moduleName, 'package.json'), 'utf8')
@@ -220,7 +222,7 @@ describe('experimental GPU module naming', () => {
         const [parent, nested] = subpath.slice(2).split('/');
         const section = sections?.find(
           (item): item is DocumentationCategory =>
-            typeof item !== 'string' && item.label === '/' + parent
+            typeof item !== 'string' && item.label.replace(/ 🧪$/, '') === '/' + parent
         );
         if (compatibilityImports.has(packageName + subpath.slice(1))) {
           expect(section, subpath).toBeUndefined();
