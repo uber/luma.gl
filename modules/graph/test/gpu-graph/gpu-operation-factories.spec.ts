@@ -8,7 +8,7 @@ import {GPUGraph, gpuUpload, gpuCompact, gpuExpression} from '@luma.gl/graph';
 import {gpuConnectedComponents, gpuVertexDegree} from '@luma.gl/graph/gpu-graph-algorithms';
 import {gpuMultiplyAdd, gpuDotProduct} from '@luma.gl/graph/gpu-core';
 import {Buffer} from '@luma.gl/core';
-import {gpuAdvanceSpheres} from '@luma.gl/graph/gpu-physics';
+import {gpuAdvanceSpheres, gpuStepSphereWorld, GPUSphereWorld} from '@luma.gl/graph/gpu-physics';
 import {GPUVector, GPUData} from '@luma.gl/graph/gpu-data';
 
 test('connected component labels feed compaction through logical ports', async ({skip}) => {
@@ -161,58 +161,62 @@ test('free sphere motion advances borrowed state twice on a caller encoder', asy
   }
 });
 
-test('sphere motion feeds a height mask and stable ID compaction across two frames', async ({
+test('sphere-plane collision feeds a height mask and stable ID compaction across two frames', async ({
   skip
 }) => {
   const device = await getWebGPUTestDevice();
   if (!device) return skip();
-  const sphereRows = (chunks: number[][]) =>
-    new GPUVector({
+  const sphereRows = (rows: number[]) => {
+    const buffer = device.createBuffer({
+      data: new Float32Array(rows),
+      usage: Buffer.STORAGE | Buffer.COPY_SRC | Buffer.COPY_DST
+    });
+    const vector = new GPUVector({
       type: 'data',
       format: 'float32x4',
       ownsData: true,
-      data: chunks.map(
-        rows =>
-          new GPUData({
-            format: 'float32x4',
-            length: rows.length / 4,
-            ownsBuffer: true,
-            buffer: device.createBuffer({
-              data: new Float32Array(rows),
-              usage: Buffer.STORAGE | Buffer.COPY_SRC | Buffer.COPY_DST
-            })
-          })
-      )
+      data: [new GPUData({format: 'float32x4', length: rows.length / 4, buffer, ownsBuffer: true})]
     });
-  const centers = sphereRows([
-    [0, 0, 0, 1],
-    [0, 1.5, 0, 1, 0, 2.5, 0, 1]
-  ]);
-  const motion = sphereRows([[0, 1, 0, 1, 0, -0.25, 0, 1, 0, -1, 0, 1]]);
+    return {buffer, vector};
+  };
+  const positions = sphereRows([0, 0, 1.02, 1, 5, 0, 2, 1, 10, 0, 1, 1]);
+  const velocities = sphereRows([0, 0, -1, 1, 0, 0, 0, 0, 0, 0, 0, 0]);
+  const world = new GPUSphereWorld({
+    positions: positions.buffer,
+    velocities: velocities.buffer,
+    count: 3,
+    gravity: [0, 0, 0],
+    plane: {},
+    restitution: 1,
+    restitutionThreshold: 0,
+    timeStep: 1 / 16,
+    iterations: 2,
+    warmStarting: true
+  });
   const graph = new GPUGraph();
   graph.addState('centers', {type: 'vector', format: 'float32x4'});
-  graph.addInput('motion', {type: 'vector', format: 'float32x4'});
-  graph.addInput('seconds', {type: 'scalar', format: 'float32'});
+  graph.addState('motion', {type: 'vector', format: 'float32x4'});
   graph.addInput('height', {type: 'scalar', format: 'float32'});
   graph.addInput('ids', {type: 'vector', format: 'uint32'});
   const ids = new GPUVector({
     type: 'data',
     format: 'uint32',
     ownsData: true,
-    data: [
-      new GPUData({
-        format: 'uint32',
-        length: 3,
-        ownsBuffer: true,
-        buffer: device.createBuffer({
-          data: new Uint32Array([41, 17, 93]),
-          usage: Buffer.STORAGE | Buffer.COPY_SRC | Buffer.COPY_DST
+    data: [[41], [17, 93]].map(
+      rows =>
+        new GPUData({
+          format: 'uint32',
+          length: rows.length,
+          ownsBuffer: true,
+          buffer: device.createBuffer({
+            data: new Uint32Array(rows),
+            usage: Buffer.STORAGE | Buffer.COPY_SRC | Buffer.COPY_DST
+          })
         })
-      })
-    ]
+    )
   });
-  graph.add(gpuAdvanceSpheres, {positions: 'centers', velocities: 'motion', timeStep: 'seconds'});
-  graph.add(gpuExpression, {output: 'above', expression: 'centers.y > height'});
+  graph.add(gpuStepSphereWorld, {world, positions: 'centers', velocities: 'motion'});
+  graph.add(gpuExpression, {output: 'above', expression: 'centers.z > height'});
   graph.add(gpuCompact, {input: 'ids', flags: 'above', output: 'selected', count: 'count'});
   const program = graph.compile<Record<'selected' | 'count', GPUVector<'uint32'>>>(device, {
     outputs: ['selected', 'count']
@@ -221,10 +225,17 @@ test('sphere motion feeds a height mask and stable ID compaction across two fram
   const frames = [];
   const submit = vi.spyOn(device, 'submit');
   try {
+    // Swapping same-format world buffers must fail before any solver work is recorded.
+    expect(() =>
+      program.prepare({
+        inputs: {ids, height: 1.01},
+        state: {centers: velocities.vector, motion: positions.vector}
+      })
+    ).toThrow();
     for (let index = 0; index < 2; index++) {
       const frame = program.prepare({
-        inputs: {ids, motion, seconds: 1, height: 1},
-        state: {centers}
+        inputs: {ids, height: 1.01},
+        state: {centers: positions.vector, motion: velocities.vector}
       });
       frames.push(frame);
       frame.encode(encoder);
@@ -234,12 +245,16 @@ test('sphere motion feeds a height mask and stable ID compaction across two fram
     expect(submit).toHaveBeenCalledTimes(1);
     for (const [index, {outputs}] of frames.entries()) {
       const read = async (vector: GPUVector<'uint32'>, length: number) => {
-        const chunk = vector.data[0];
-        const bytes = await chunk.buffer.readAsync(chunk.byteOffset, length * 4);
-        return Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset, length));
+        const rows = await Promise.all(
+          vector.data.map(async chunk => {
+            const bytes = await chunk.buffer.readAsync(chunk.byteOffset, chunk.length * 4);
+            return Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset, chunk.length));
+          })
+        );
+        return rows.flat().slice(0, length);
       };
       const [count] = await read(outputs.count, 1);
-      const expected = index === 0 ? [17, 93] : [41];
+      const expected = index === 0 ? [17] : [41, 17];
       expect(count).toBe(expected.length);
       expect(await read(outputs.selected, count)).toEqual(expected);
     }
@@ -253,7 +268,8 @@ test('sphere motion feeds a height mask and stable ID compaction across two fram
     encoder.destroy();
     program.destroy();
     ids.destroy();
-    centers.destroy();
-    motion.destroy();
+    world.destroy();
+    positions.vector.destroy();
+    velocities.vector.destroy();
   }
 });

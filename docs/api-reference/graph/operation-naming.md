@@ -179,52 +179,32 @@ Supply one packed CSR offsets chunk with a final sentinel. For example, offsets
 `[0, 2, 2, 3]` produce degrees `[2, 0, 1]`. The definition uses `bind` because
 the output size comes from configuration. The caller owns the returned vector.
 
-```ts
-import {gpuAdvanceSpheres} from '@luma.gl/graph/gpu-physics';
-
-const simulation = new GPUGraph();
-simulation.addState('centers', {type: 'vector', format: 'float32x4'});
-simulation.addInput('motion', {type: 'vector', format: 'float32x4'});
-simulation.addInput('seconds', {type: 'scalar', format: 'float32'});
-simulation.add(gpuAdvanceSpheres, {
-  positions: 'centers', velocities: 'motion', timeStep: 'seconds'
-});
-const step = simulation.compile(device, {outputs: ['centers']});
-const frame = {inputs: {motion: velocities, seconds: 1 / 60}, state: {centers: positions}};
-await step.run(frame);
-await step.run(frame);
-```
-
-This free-motion step uses the sphere world's packed rows: center XYZ and radius,
-velocity XYZ and inverse mass. Each run advances moving centers by velocity times
-timestep. Static and disabled spheres retain their positions. Collision solving,
-gravity and contact history belong to the full sphere-world solver.
-
-The definition declares `positions` with `access: 'read-write'` and has no produced
-ports. Its WebGPU `lower` hook records commands against the supplied vectors.
-The caller owns the sphere state and can bind another world's vectors to the same
-compiled step. Destroy each compiled program and caller-owned vector after use.
-
 ## From sphere motion to selected IDs
 
-A frame can advance spheres, test their new heights and compact the matching IDs
-without a CPU readback between operations. This WebGPU example uses the
-`centers`, `motion` and `seconds` declarations and the `gpuAdvanceSpheres`
-step above. Append the following before compiling the simulation:
+A frame steps a caller-owned `GPUSphereWorld`, tests the solved heights and compacts
+the matching IDs. The world keeps its clock, orientations and contact history across
+frames. Bind its position and velocity buffers as two mutable graph values. Each
+vector must wrap the corresponding world buffer as one packed `float32x4` chunk
+starting at byte zero, with one row per body.
 
 ```ts
+import {gpuStepSphereWorld} from '@luma.gl/graph/gpu-physics';
 import {gpuCompact, gpuExpression} from '@luma.gl/graph/gpu-core';
 import type {GPUVector} from '@luma.gl/graph/gpu-data';
 
+const simulation = new GPUGraph();
+simulation.addState('centers', {type: 'vector', format: 'float32x4'});
+simulation.addState('motion', {type: 'vector', format: 'float32x4'});
+simulation.add(gpuStepSphereWorld, {world, positions: 'centers', velocities: 'motion'});
 simulation.addInput('ids', {type: 'vector', format: 'uint32'});
 simulation.addInput('height', {type: 'scalar', format: 'float32'});
-simulation.add(gpuExpression, {output: 'above', expression: 'centers.y > height'});
+simulation.add(gpuExpression, {output: 'above', expression: 'centers.z > height'});
 simulation.add(gpuCompact, {input: 'ids', flags: 'above', output: 'selected', count: 'count'});
 
 const program = simulation.compile<Record<'selected' | 'count', GPUVector<'uint32'>>>(device, {
   outputs: ['selected', 'count']
 });
-const bindings = {inputs: {ids, motion: velocities, seconds: 1, height: 1}, state: {centers: positions}};
+const bindings = {inputs: {ids, height: 1.01}, state: {centers: positions, motion: velocities}};
 const encoder = device.createCommandEncoder();
 const first = program.prepare(bindings);
 const second = program.prepare(bindings);
@@ -233,12 +213,14 @@ second.encode(encoder);
 device.submit(encoder.finish());
 ```
 
-Both frames borrow the same positions. Each has its own selection and count;
-only the first `count` IDs are valid, in source order. For IDs `[41, 17, 93]`
-starting at heights `[0, 1.5, 2.5]` with vertical velocities `[1, -0.25, -1]`,
-the first frame selects `[17, 93]` and the second selects `[41]`. A sphere
-exactly at the threshold is excluded. Each ID corresponds to the center at
-the same logical row; their physical chunk boundaries may differ.
+Both frames use the world's configured timestep. A sphere falling onto the floor
+can be below the selection threshold on the first frame and above it after the
+bounce on the second. Each selection contains the first `count` IDs in source
+order. The graph reads the updated centers directly from the solver's GPU storage.
+
+For a command graph that already uses the world's buffers directly, call
+`commandGraph.add(world)`. Both APIs expand the same solver passes.
+`gpuAdvanceSpheres` remains available for constant-velocity motion.
 
 The graph manages the intermediate `above` flags. After submission, destroy
 both prepared executions and the encoder. Destroy each frame's `selected` and

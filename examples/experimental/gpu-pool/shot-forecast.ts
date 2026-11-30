@@ -108,7 +108,7 @@ export async function createShotForecast(
   });
   /** Graph definition for a fixed step of the forecast world. */
   const definition = new GPUCommandGraph<void>(device);
-  world.addToGraph(definition);
+  definition.add(world);
   /** Compiled forecast step reused for all candidate shots. */
   const graph = await definition.compileAsync();
   /** Latest forecast, including any partial path available for display. */

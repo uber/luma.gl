@@ -179,3 +179,4 @@ export type {
   GPUArticulationCollider
 } from './articulation-world-contacts';
 export {gpuAdvanceSpheres} from './gpu-advance-spheres';
+export {gpuStepSphereWorld, type GPUStepSphereWorldProps} from './gpu-step-sphere-world';
