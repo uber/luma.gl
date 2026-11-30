@@ -3,6 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 export type {
+  GPUStepVolumetricFireProps,
+  GPUStepVolumetricFireResult,
   VolumetricFireEmitter,
   VolumetricFireSimulationBindings,
   VolumetricFireSimulationProps,
@@ -11,6 +13,7 @@ export type {
 export {
   DEFAULT_VOLUMETRIC_FIRE_DIMENSIONS,
   DEFAULT_VOLUMETRIC_FIRE_PRESSURE_ITERATIONS,
+  gpuStepVolumetricFire,
   makeVolumetricFireSimulationUniformData,
   MAX_VOLUMETRIC_FIRE_EMITTERS,
   VolumetricFireSimulation

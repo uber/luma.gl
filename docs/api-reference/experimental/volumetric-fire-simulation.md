@@ -77,6 +77,38 @@ Bind `simulation.combustionTexture` to the volume-rendering shader after the sim
 been submitted. `simulation.velocityTexture` is also available for flow diagnostics or custom
 advection-aware rendering.
 
+## Compose the simulation with rendering
+
+Use `gpuStepVolumetricFire` when a render pass should sample the updated volume in the same
+command graph. Choose the step inputs from the enclosing graph's execution parameters.
+
+```ts
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {
+  gpuStepVolumetricFire,
+  type GPUStepVolumetricFireProps,
+  type GPUStepVolumetricFireResult,
+  type VolumetricFireSimulationStepOptions
+} from '@luma.gl/graph/gpu-simulation';
+
+type FrameParameters = {fire: VolumetricFireSimulationStepOptions};
+const graph = new GPUCommandGraph<FrameParameters>(device);
+graph.add<GPUStepVolumetricFireProps<FrameParameters>>(gpuStepVolumetricFire, {
+  id: 'fire',
+  dimensions: [64, 96, 64],
+  getStepOptions: ({fire}) => fire
+});
+const {combustion} = graph.getContribution<GPUStepVolumetricFireResult>('fire');
+
+// Declare {texture: combustion, usage: 'sampled'} on the volume render pass.
+// Bind getTextureView(combustion) inside that pass's encode callback.
+```
+
+Compile the graph after adding the render pass. Each encoding first uploads that frame's fire
+parameters, advances the persistent volume, and lets the render pass sample the result. The
+caller submits the encoder. The compiled graph owns the velocity and combustion textures. A
+supplied obstacle texture stays caller-owned and must remain available while the graph uses it.
+
 ## Constructor
 
 ### `new VolumetricFireSimulation(device, props?)`
