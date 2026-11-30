@@ -651,44 +651,12 @@ it('GPUIVFFlatIndex reuses stable IDs while Crossfilter updates search and DataF
       includeCandidateCounts: true
     });
     const search = searchGraph.getContribution<GPUSimilaritySearchResults>('prebuilt-search');
-    const readback = device.createBuffer({
-      byteLength: 40,
-      usage: Buffer.COPY_DST | Buffer.MAP_READ
-    });
-    resources.push(readback);
-    const destination = searchGraph.importBuffer(
-      {id: 'search-readback', byteLength: readback.byteLength, usage: readback.usage},
-      readback
-    );
-    const sources = [
+    const {readback} = addUint32Readback(searchGraph, resources, 'selected-neighbors', [
       search.outputIds,
       search.resultCounts,
       search.candidateCounts!,
       ...selected.selectedCounts.data
-    ];
-    searchGraph.addCopyPass({
-      id: 'publish-filtered-neighbors-and-counts',
-      resources: [
-        ...sources.map(buffer => ({buffer, usage: 'copy-source' as const})),
-        {buffer: destination, usage: 'copy-destination'}
-      ],
-      compile: () => ({
-        encode: ({commandEncoder, getBuffer}) => {
-          let destinationOffset = 0;
-          for (const source of sources) {
-            const size = source.length * Uint32Array.BYTES_PER_ELEMENT;
-            commandEncoder.copyBufferToBuffer({
-              sourceBuffer: getBuffer(source),
-              sourceOffset: source.byteOffset,
-              destinationBuffer: getBuffer(destination),
-              destinationOffset,
-              size
-            });
-            destinationOffset += size;
-          }
-        }
-      })
-    });
+    ]);
     using compiled = searchGraph.compile();
     expect(compiled.stats.nodeOrder.some(id => id.startsWith('prebuilt-index-training'))).toBe(
       false
@@ -723,38 +691,66 @@ it('GPUIVFFlatIndex reuses stable IDs while Crossfilter updates search and DataF
   }
 });
 
-it('replaces a resident IVF-flat index without invalidating compiled Crossfilter searches', async ({
+it('replaces an IVF-flat index and its aligned Crossfilter contributions while the original remains live', async ({
   skip
 }) => {
   const testDevice = await getWebGPUTestDevice();
   if (!testDevice) return skip();
   const device = testDevice;
 
-  const category = new GPUVector({
-    type: 'data',
-    name: 'category',
-    format: 'uint32',
-    ownsData: true,
-    data: [Uint32Array.of(1, 2), Uint32Array.of(2, 1)].map(
-      values =>
-        new GPUData({
-          buffer: device.createBuffer({data: values, usage: Buffer.STORAGE}),
-          format: 'uint32',
-          length: values.length,
-          ownsBuffer: true
+  type SourceChunk = {
+    values: readonly number[];
+    sourceIds: readonly number[];
+    categories: readonly number[];
+  };
+  const firstChunks: readonly SourceChunk[] = [
+    {values: [0, 0, 1, 0], sourceIds: [42, 7], categories: [1, 2]},
+    {values: [10, 10, 11, 10], sourceIds: [99, 3], categories: [2, 1]}
+  ];
+  const replacementChunks: readonly SourceChunk[] = [
+    {values: [11, 10], sourceIds: [103], categories: [1]},
+    {values: [0, 0, 10, 10, 1, 0], sourceIds: [142, 199, 107], categories: [1, 2, 2]}
+  ];
+  const fields = [{name: 'category', format: 'uint32' as const}];
+
+  function makeFrame(chunks: readonly SourceChunk[]) {
+    const batches = chunks.map(
+      ({categories}) =>
+        new GPURecordBatch<{category: 'uint32'}>({
+          fields,
+          gpuData: {
+            category: new GPUData({
+              buffer: device.createBuffer({
+                data: Uint32Array.from(categories),
+                usage: Buffer.STORAGE
+              }),
+              format: 'uint32',
+              length: categories.length,
+              ownsBuffer: true
+            })
+          }
         })
-    )
-  });
+    );
+    return new GPUDataFrame({table: new GPUTable({batches}), ownership: 'owned'});
+  }
+
+  using firstFrame = makeFrame(firstChunks);
+  using replacementFrame = makeFrame(replacementChunks);
   const firstIndexBuffers: Buffer[] = [];
   const replacementIndexBuffers: Buffer[] = [];
   const searchBuffers: Buffer[] = [];
 
-  function buildIndex(id: string, resources: Buffer[], sourceIds: readonly number[]) {
+  function buildIndex(id: string, resources: Buffer[], chunks: readonly SourceChunk[]) {
     using graph = new GPUCommandGraph(device, {id});
-    const dataset = makeEmbeddingView(graph, resources, `${id}-dataset`, [
-      {values: Float32Array.of(0, 0, 1, 0), sourceIds: Uint32Array.from(sourceIds.slice(0, 2))},
-      {values: Float32Array.of(10, 10, 11, 10), sourceIds: Uint32Array.from(sourceIds.slice(2))}
-    ]);
+    const dataset = makeEmbeddingView(
+      graph,
+      resources,
+      `${id}-dataset`,
+      chunks.map(({values, sourceIds}) => ({
+        values: Float32Array.from(values),
+        sourceIds: Uint32Array.from(sourceIds)
+      }))
+    );
     const index = new GPUIVFFlatIndex({
       id,
       dataset,
@@ -779,25 +775,45 @@ it('replaces a resident IVF-flat index without invalidating compiled Crossfilter
     return index;
   }
 
-  function compileSearch(index: GPUIVFFlatIndex) {
-    using graph = new GPUCommandGraph(device, {id: `${index.id}-search`});
+  function compileSearch(
+    index: GPUIVFFlatIndex,
+    frame: GPUDataFrame<{category: 'uint32'}>,
+    previousFrame?: GPUDataFrame<{category: 'uint32'}>
+  ) {
+    using graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device, {
+      id: `${index.id}-search`
+    });
+    const category = frame.column('category');
+    if (!(category instanceof GPUVector)) throw new Error('Expected a varying category');
     graph.add(gpuCrossfilterSelection, {
       id: 'brush',
       kind: 'range',
       input: graph.importGPUVector('category', category)
     });
     const brush = graph.getContribution('brush', gpuCrossfilterSelection);
+    const query = frame.filter(column('category').greaterThan(literal(0)));
+    graph.add(query, {id: 'selected', filterMask: brush.mask});
+    const selected = graph.getContribution('selected', query);
     const queries = makeEmbeddingView(graph, searchBuffers, 'queries', [
       {values: Float32Array.of(0, 0, 10, 10)}
     ]);
     const outputs = makeSearchOutputs(graph, searchBuffers, 'results', 2, 2);
-    importGPUIVFFlatIndex(graph, index).addSearchToGraph(graph, {
-      ...outputs.views,
-      queries,
-      filterMask: brush.mask,
-      k: 2,
-      probeCount: 1
-    });
+    const importedIndex = importGPUIVFFlatIndex(graph, index);
+    const searchOptions = {...outputs.views, queries, k: 2, probeCount: 1};
+    if (previousFrame) {
+      const previousCategory = previousFrame.column('category');
+      if (!(previousCategory instanceof GPUVector)) throw new Error('Expected a varying category');
+      const previousMaskLayout = graph.importGPUVector('previous-category', previousCategory);
+      expect(() =>
+        importedIndex.addSearchToGraph(graph, {...searchOptions, filterMask: previousMaskLayout})
+      ).toThrow(/filterMask.*chunk/);
+    }
+    importedIndex.addSearchToGraph(graph, {...searchOptions, filterMask: brush.mask});
+
+    const {readback, wordCount} = addUint32Readback(graph, searchBuffers, 'selected-rows', [
+      ...selected.selectedCounts.data,
+      ...selected.rowIndices.data
+    ]);
     const compiled = graph.compile();
     return {
       [Symbol.dispose]: () => compiled.destroy(),
@@ -805,44 +821,67 @@ it('replaces a resident IVF-flat index without invalidating compiled Crossfilter
         brush.setRange(range);
         const encoder = device.createCommandEncoder();
         try {
-          compiled.encode(encoder, {parameters: undefined});
+          compiled.encode(encoder, {parameters: {}});
           device.submit(encoder.finish());
         } finally {
           encoder.destroy();
         }
+        const selection = await readUnsigned(readback, wordCount);
+        const selectedCounts = selection.slice(0, selected.selectedCounts.data.length);
+        let rowOffset = selectedCounts.length;
+        const selectedRows = selected.rowIndices.data.map((chunk, index) => {
+          const rows = selection.slice(rowOffset, rowOffset + selectedCounts[index]);
+          rowOffset += chunk.length;
+          return rows;
+        });
         return {
           ids: await readUnsigned(outputs.outputIds, 4),
-          counts: await readUnsigned(outputs.resultCounts, 2)
+          counts: await readUnsigned(outputs.resultCounts, 2),
+          selectedCounts,
+          selectedRows
         };
       }
     };
   }
 
   try {
-    const first = buildIndex('first', firstIndexBuffers, [42, 7, 99, 3]);
+    const first = buildIndex('first', firstIndexBuffers, firstChunks);
     {
-      using firstSearch = compileSearch(first);
-      expect(await firstSearch.search([1, 1])).toEqual({ids: [42, 3, 3, 42], counts: [2, 2]});
+      using firstSearch = compileSearch(first, firstFrame);
+      expect(await firstSearch.search([1, 1])).toEqual({
+        ids: [42, 3, 3, 42],
+        counts: [2, 2],
+        selectedCounts: [1, 1],
+        selectedRows: [[0], [3]]
+      });
 
-      const replacement = buildIndex('replacement', replacementIndexBuffers, [142, 107, 199, 103]);
-      using replacementSearch = compileSearch(replacement);
+      const replacement = buildIndex('replacement', replacementIndexBuffers, replacementChunks);
+      using replacementSearch = compileSearch(replacement, replacementFrame, firstFrame);
       expect(await replacementSearch.search([1, 1])).toEqual({
         ids: [142, 103, 103, 142],
-        counts: [2, 2]
+        counts: [2, 2],
+        selectedCounts: [1, 1],
+        selectedRows: [[0], [1]]
       });
-      expect(await firstSearch.search([2, 2])).toEqual({ids: [7, 99, 99, 7], counts: [2, 2]});
+      expect(await firstSearch.search([2, 2])).toEqual({
+        ids: [7, 99, 99, 7],
+        counts: [2, 2],
+        selectedCounts: [1, 1],
+        selectedRows: [[1], [2]]
+      });
 
       firstSearch[Symbol.dispose]();
       expect(firstIndexBuffers.every(buffer => !buffer.destroyed)).toBe(true);
       for (const buffer of firstIndexBuffers) buffer.destroy();
       expect(await replacementSearch.search([1, 2])).toEqual({
         ids: [142, 107, 199, 103],
-        counts: [2, 2]
+        counts: [2, 2],
+        selectedCounts: [1, 3],
+        selectedRows: [[0], [1, 2, 3]]
       });
     }
     expect(replacementIndexBuffers.every(buffer => !buffer.destroyed)).toBe(true);
   } finally {
-    category.destroy();
     for (const buffer of [...firstIndexBuffers, ...replacementIndexBuffers, ...searchBuffers]) {
       buffer.destroy();
     }
@@ -1146,6 +1185,48 @@ async function readSearchOutputs(fixture: IVFSearchFixture, queryCount: number, 
     resultCounts: await readUnsigned(fixture.resultCounts, queryCount),
     candidateCounts: await readUnsigned(fixture.candidateCounts, queryCount)
   };
+}
+
+function addUint32Readback<Parameters>(
+  graph: GPUCommandGraph<Parameters>,
+  resources: Buffer[],
+  id: string,
+  sources: readonly GraphDataView<'uint32'>[]
+): {readback: Buffer; wordCount: number} {
+  const wordCount = sources.reduce((sum, view) => sum + view.length, 0);
+  const readback = graph.device.createBuffer({
+    byteLength: wordCount * Uint32Array.BYTES_PER_ELEMENT,
+    usage: Buffer.COPY_DST | Buffer.MAP_READ
+  });
+  resources.push(readback);
+  const destination = graph.importBuffer(
+    {id, byteLength: readback.byteLength, usage: readback.usage},
+    readback
+  );
+  graph.addCopyPass({
+    id: `${id}-readback`,
+    resources: [
+      ...sources.map(buffer => ({buffer, usage: 'copy-source' as const})),
+      {buffer: destination, usage: 'copy-destination'}
+    ],
+    compile: () => ({
+      encode: ({commandEncoder, getBuffer}) => {
+        let destinationOffset = 0;
+        for (const source of sources) {
+          const size = source.length * Uint32Array.BYTES_PER_ELEMENT;
+          commandEncoder.copyBufferToBuffer({
+            sourceBuffer: getBuffer(source),
+            sourceOffset: source.byteOffset,
+            destinationBuffer: getBuffer(destination),
+            destinationOffset,
+            size
+          });
+          destinationOffset += size;
+        }
+      }
+    })
+  });
+  return {readback, wordCount};
 }
 
 async function readUnsigned(buffer: Buffer, length: number): Promise<number[]> {

@@ -188,8 +188,10 @@ To replace an index while a compiled search still uses it, build the replacement
 caller-owned buffers. Import it into the next search graph with `importGPUIVFFlatIndex()`. Once
 previous submissions have finished and the old search graph is retired, release the old buffers.
 The two graphs can share a Crossfilter source column if both indexes preserve its row order and
-chunk boundaries. If the replacement changes the source layout, import the matching filter
-column and rebuild its selection in the replacement graph.
+chunk boundaries. If the replacement changes the order or chunk lengths, build its selection
+from a filter column in the new layout. A chunked mask with different lengths is rejected.
+The application keeps filters and embeddings in the same row order, even when chunk lengths
+match.
 
 The current scope is Float32 fixed-size embeddings, Uint32 row identities, squared-Euclidean
 k-means, exact or IVF-flat search, full index rebuilds, and explicit selection masks. Native
@@ -582,7 +584,7 @@ index buffers alive while the search graph uses them.
 
 ```ts
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
-import {gpuCrossfilterSelection, type GPUCrossfilterSelectionResult} from '@luma.gl/graph/gpu-crossfilter';
+import {gpuCrossfilterSelection} from '@luma.gl/graph/gpu-crossfilter';
 import {importGPUIVFFlatIndex, gpuIVFFlatSearch} from '@luma.gl/graph/gpu-vector-search';
 import {column, literal, type GPUDataFrameQueryParameters} from '@luma.gl/graph/gpu-dataframe';
 
@@ -590,11 +592,11 @@ const searchGraph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
 const searchIndex = importGPUIVFFlatIndex(searchGraph, index);
 // Import category and queries into searchGraph before adding the consumers.
 searchGraph.add(gpuCrossfilterSelection, {id: 'category-brush', kind: 'range', input: category});
-const {mask, setRange} = searchGraph.getContribution<GPUCrossfilterSelectionResult>('category-brush');
+const {mask, setRange} = searchGraph.getContribution('category-brush', gpuCrossfilterSelection);
 
-searchGraph.add(dataframe.filter(column('category').greaterThan(literal(0))), {
-  id: 'selected-categories', filterMask: mask
-});
+const selectedCategories = dataframe.filter(column('category').greaterThan(literal(0)));
+searchGraph.add(selectedCategories, {id: 'selected-categories', filterMask: mask});
+const {selectedCounts, rowIndices} = searchGraph.getContribution('selected-categories', selectedCategories);
 searchGraph.add(gpuIVFFlatSearch, {
   id: 'neighbors', index: searchIndex, queries, k: 8, probeCount: 4, filterMask: mask
 });
@@ -603,8 +605,9 @@ searchGraph.add(gpuIVFFlatSearch, {
 Import the filter column as a vector so that its mask retains the dataset's batch boundaries.
 The mask indexes source positions. Search still returns the stable IDs stored in the inverted
 lists. Before each encoding, call `setRange()` to change the filter without retraining or
-rebuilding the index. A DataFrame projection or filter can combine the same chunked mask with
-its predicates.
+rebuilding the index. A DataFrame query can combine the same mask with its predicates. It
+returns compacted source positions and a selected count for each source batch. IVF-flat returns
+stable neighbor IDs and a result count per query, bounded by `k`.
 
 ## Train, index, and search in one graph
 
