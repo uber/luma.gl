@@ -12,7 +12,9 @@ import type {GPUTypeMap} from '@luma.gl/graph/gpu-tables';
 import {
   gpuCommandGraphContribution,
   type GPUCommandGraph,
-  type GPUCommandGraphContribution
+  type GPUCommandGraphContribution,
+  type GraphDataView,
+  type GraphVectorView
 } from '@luma.gl/graph/gpu-core';
 import type {GPUDataFrame} from './gpu-data-frame';
 import {
@@ -335,11 +337,12 @@ export class GPUDataFrameQuery<
 
   /**
    * Adds this query to a caller-owned command graph under a unique ID and leaves it open for
-   * downstream operations. The enclosing graph owns the contribution.
+   * downstream operations. The enclosing graph owns the contribution. A source-aligned filter
+   * mask is combined with this query's predicates.
    */
   [gpuCommandGraphContribution](
     graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
-    {id}: {id: string}
+    {id, filterMask}: {id: string; filterMask?: GraphDataView<'uint32'> | GraphVectorView<'uint32'>}
   ): GPUCommandGraphContribution<GPUDataFrameQueryContribution<Pick<Logical, SelectedColumns>>> {
     return addGPUDataFrameQueryToGraph<Source, Pick<Logical, SelectedColumns>>(
       this.source,
@@ -347,7 +350,8 @@ export class GPUDataFrameQuery<
       this.selectedColumns,
       graph,
       this.derivedColumns,
-      id
+      id,
+      filterMask
     );
   }
 

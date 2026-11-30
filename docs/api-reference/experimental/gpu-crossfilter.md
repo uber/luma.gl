@@ -144,6 +144,10 @@ Get the contribution while building the graph. Retain its controls to change the
 subsequent encodes. The compiled graph owns the control buffer and mask storage. The existing
 `GPUCrossfilter` controller coordinates multiple dimensions and self-excluding views.
 
+The same mask can filter a DataFrame query and a reusable IVF-flat search. Both consumers use
+source row positions for the mask, and IVF-flat returns its indexed stable row IDs.
+See [Reuse an index as filters change](/docs/api-reference/graph/gpu-vector-search#reuse-an-index-as-filters-change).
+
 ## Core concepts and data model
 
 - Dimensions own active range or rectangular selection state.

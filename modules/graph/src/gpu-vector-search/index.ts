@@ -23,7 +23,7 @@ export {
 } from './gpu-similarity-search';
 export {GPUKMeans} from './gpu-k-means';
 export type {GPUKMeansLabels, GPUKMeansProps} from './gpu-k-means';
-export {GPUIVFFlatIndex} from './gpu-ivf-flat-index';
+export {GPUIVFFlatIndex, importGPUIVFFlatIndex} from './gpu-ivf-flat-index';
 export type {GPUIVFFlatIndexProps, GPUIVFFlatSearchProps} from './gpu-ivf-flat-index';
 export type {
   GPUEmbeddingFilterMask,

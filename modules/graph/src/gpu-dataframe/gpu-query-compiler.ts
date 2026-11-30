@@ -31,7 +31,8 @@ import {
   type GPUCommandGraphContributor,
   type GraphBufferUse,
   type GraphDataView,
-  GraphVectorView
+  GraphVectorView,
+  validatePackedUint32View
 } from '@luma.gl/graph/gpu-core';
 import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from '@luma.gl/graph/gpu-core';
 import {GPUScan, GPUVisibilityWorkflow} from '@luma.gl/graph/gpu-core';
@@ -375,7 +376,7 @@ export function addGPUDataFrameQueryToGraph<Source extends GPUTypeMap, Row exten
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
   derivedColumns: readonly GPUDataFrameDerivedColumn[],
   id: string,
-  inputSelection?: GraphVectorView<'uint32'>
+  inputSelection?: GraphDataView<'uint32'> | GraphVectorView<'uint32'>
 ): GPUCommandGraphContribution<GPUDataFrameQueryContribution<Row>> {
   const {resources, views} = prepareGPUDataFrameQuery<Source, Row>(
     source,
@@ -608,7 +609,7 @@ function prepareGPUDataFrameQuery<
   derivedColumns: readonly GPUDataFrameDerivedColumn[],
   queryId: string,
   extension?: GPUDataFrameQueryCompilationExtension<Row, Result, Compiled>,
-  inputSelection?: GraphVectorView<'uint32'>
+  inputSelection?: GraphDataView<'uint32'> | GraphVectorView<'uint32'>
 ): {
   resources: GPUDataFrameQueryResources<Result>;
   views: Pick<
@@ -643,16 +644,26 @@ function prepareGPUDataFrameQuery<
     validateGPUQueryBatchCapacity(retainedSource, graph);
     validateGPUQueryBindingCapacity(plan, graph, true, Boolean(inputSelection));
     const batchInputs = getGPUQueryBatchInputs(retainedSource, plan);
-    if (inputSelection) {
+    const selectionChunks =
+      inputSelection instanceof GraphVectorView
+        ? inputSelection.data
+        : inputSelection && [inputSelection];
+    if (selectionChunks) {
       if (
-        inputSelection.data.length !== retainedSource.batches.length ||
+        selectionChunks.length !== retainedSource.batches.length ||
         retainedSource.batches.some(
-          (batch, index) => inputSelection.data[index].length !== batch.numRows
+          (batch, index) => selectionChunks[index].length !== batch.numRows
         )
       ) {
         throw new Error('GPUDataFrame input selection must align with the source batches');
       }
-      batchInputs.push(inputSelection.data);
+      for (const chunk of selectionChunks) {
+        // Selection flags are indexed as tightly packed words inside the query kernel.
+        validatePackedUint32View(chunk, 'GPUDataFrame input selection');
+        if (chunk.buffer.graph !== graph)
+          throw new Error('GPUDataFrame input selection must belong to the target graph');
+      }
+      batchInputs.push(selectionChunks);
     }
     const segments = getGPUQueryBatchSegments(
       retainedSource.batches,
@@ -766,7 +777,7 @@ function prepareGPUDataFrameQuery<
           sourceViews,
           derivedViews,
           controls,
-          inputSelection,
+          inputSelection: selectionChunks,
           maskView,
           rowIndexView,
           countView,
@@ -783,7 +794,7 @@ function prepareGPUDataFrameQuery<
           getSourceViews: name => getGPUQueryBatchViews(sourceViews.get(name), batchIndex),
           getDerivedViews: name => getGPUQueryBatchViews(derivedViews.get(name), batchIndex),
           controls,
-          inputSelection: inputSelection?.data[batchIndex],
+          inputSelection: selectionChunks?.[batchIndex],
           output: mask,
           length: mask.length,
           plan
@@ -1858,7 +1869,7 @@ function addGPUQueryFusedBatchPasses(
     sourceViews: ReadonlyMap<string, GPUQuerySourceView>;
     derivedViews: ReadonlyMap<string, GPUQueryDerivedView>;
     controls?: GraphDataView<'uint32'>;
-    inputSelection?: GraphVectorView<'uint32'>;
+    inputSelection?: readonly GraphDataView<'uint32'>[];
     maskView: GraphVectorView<'uint32'>;
     rowIndexView: GraphVectorView<'uint32'>;
     countView: GraphVectorView<'uint32'>;
@@ -1899,7 +1910,7 @@ function addGPUQueryFusedBatchPasses(
     getSourceViews: name => getSpanningViews(props.sourceViews.get(name)),
     getDerivedViews: name => getSpanningViews(props.derivedViews.get(name)),
     controls: props.controls,
-    inputSelection: props.inputSelection && getSpanningView(props.inputSelection.data),
+    inputSelection: props.inputSelection && getSpanningView(props.inputSelection),
     output: mask,
     length: rowCount,
     plan: props.plan

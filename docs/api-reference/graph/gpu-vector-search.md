@@ -566,12 +566,38 @@ the original Float32 embeddings; recall@K should be measured against exact searc
 `'expand'` fallback considers all lists when restrictive filters leave fewer than K eligible
 candidates. Select `'none'` to keep probing bounded and accept fewer results.
 
-Index construction, command encoding, submission, reuse, and disposal remain explicit. To schedule
-training separately from reusable searches, import the same caller-owned physical index buffers
-into a second command graph, construct a second `GPUIVFFlatIndex` descriptor around those views,
-and call `addSearchToGraph()` only after submitting the original build. List storage and embedding
-buffers stay on one WebGPU device; luVS does not claim distributed processing or cross-API
-zero-copy sharing with a WebGL-based renderer.
+### Reuse an index as filters change
+
+Build an index into its default caller-owned buffers and submit the build once. Then use
+`importGPUIVFFlatIndex` to borrow those buffers in a reusable search graph on the same
+WebGPU device. The build graph can be destroyed after submission. Keep the embedding and
+index buffers alive while the search graph uses them.
+
+```ts
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {gpuCrossfilterSelection, type GPUCrossfilterSelectionResult} from '@luma.gl/graph/gpu-crossfilter';
+import {importGPUIVFFlatIndex, gpuIVFFlatSearch} from '@luma.gl/graph/gpu-vector-search';
+import {column, literal, type GPUDataFrameQueryParameters} from '@luma.gl/graph/gpu-dataframe';
+
+const searchGraph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
+const searchIndex = importGPUIVFFlatIndex(searchGraph, index);
+// Import category and queries into searchGraph before adding the consumers.
+searchGraph.add(gpuCrossfilterSelection, {id: 'category-brush', kind: 'range', input: category});
+const {mask, setRange} = searchGraph.getContribution<GPUCrossfilterSelectionResult>('category-brush');
+
+searchGraph.add(dataframe.filter(column('category').greaterThan(literal(0))), {
+  id: 'selected-categories', filterMask: mask
+});
+searchGraph.add(gpuIVFFlatSearch, {
+  id: 'neighbors', index: searchIndex, queries, k: 8, probeCount: 4, filterMask: mask
+});
+```
+
+Import the filter column as a vector so that its mask retains the dataset's batch boundaries.
+The mask indexes source positions. Search still returns the stable IDs stored in the inverted
+lists. Before each encoding, call `setRange()` to change the filter without retraining or
+rebuilding the index. A DataFrame projection or filter can combine the same chunked mask with
+its predicates.
 
 ## Train, index, and search in one graph
 
