@@ -57,7 +57,7 @@ export function makeSourceBatches(): ProjectionTableBatch[] {
 }
 
 /** Explicit test upload, deliberately separate from the production consumer. */
-export function uploadSourceTable(device: Device, batches: ProjectionTableBatch[]): GPUTable {
+export function uploadSourceTable(device: Device, batches: ProjectionTableBatch[]) {
   return new GPUTable({
     batches: batches.map((batch, index) => {
       const length = batch.positions.length / 2;

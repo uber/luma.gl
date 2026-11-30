@@ -392,6 +392,7 @@ Keep the prepared transform and its program unchanged while using the consumer.
 
 ```typescript
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {gpuProjectTable, type GPUProjectTableResult} from '@luma.gl/graph/gpu-project';
 import {
   prepareCRSProjection,
   ProjectionTableTransform
@@ -414,21 +415,21 @@ for (const output of transform.projectBatches(cpuBatches)) {
 }
 
 // GPU choice: gpuTable is already resident. Upload is a separate application/Arrow-adapter step.
-const projected = transform.createGPUProjectionTable(device, {
+const graph = new GPUCommandGraph(device);
+graph.add(gpuProjectTable, {
   id: 'utm-table',
+  projection: prepared.compiled,
   table: gpuTable,
   positions: 'coordinates', // packed uint32x4: x-low-word, x-high-word, y-low-word, y-high-word
   inputValidity: 'selected' // optional packed uint32: zero invalid, nonzero valid
 });
-const graph = new GPUCommandGraph(device);
-projected.addToGraph(graph);
-// projected.table has only positions and validity columns. Add downstream graph consumers here.
+const projected = graph.getContribution<GPUProjectTableResult>('utm-table');
+// Add consumers of projected.positions and projected.validity before compiling.
 const compiled = graph.compile();
 const encoder = device.createCommandEncoder();
 compiled.encode(encoder, {parameters: undefined});
 device.submit(encoder.finish());
-// When submitted work completes and consumers no longer need these resources:
-// compiled.destroy(); projected.destroy();
+// Destroy compiled after submitted work completes and consumers finish using the results.
 ```
 
 `projectBatch()` processes one batch; `projectBatches()` is a lazy synchronous iterator, so callers
@@ -456,11 +457,12 @@ including empty batches. No unrelated source columns are copied into the derived
 authoritative: output `nullCount` is not computed via hidden readback. The contributor snapshots
 the current batch topology; create another contributor for subsequently appended batches.
 
-Input chunks are borrowed and must remain alive until submitted work completes. Output aggregate
-vectors borrow their chunks; `projected.destroy()` releases owned output and parameter buffers,
-not the source table or graph. Registration is once-only and does not submit. On registration
-failure, discard the partially constructed graph and destroy the contributor. Readback, repacking,
-backend selection and CPU/GPU precision conversion are always application decisions.
+The graph owns the derived output buffers and projection parameters. The
+`projected.positions` and `projected.validity` views are ready for downstream commands
+in the same graph. Keep the source table alive through GPU completion, then release it
+separately. Destroying an uncompiled builder or its compiled graph releases the derived
+resources. For incremental scheduling of selected batches, use `GPUProjectionTable`
+and manage its lifetime explicitly.
 
 The adapter rejects indexed tables, missing/constant selected columns, nonpacked layouts, native
 null bitmaps and wrong-device/non-storage buffers. A batch declaring null rows requires an explicit

@@ -8,7 +8,12 @@ import {Buffer} from '@luma.gl/core';
 import {GPUData} from '@luma.gl/graph/gpu-data';
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
 import {GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-tables';
-import {GPUProjectionTable, findProjectionPatch} from '@luma.gl/graph/gpu-project';
+import {
+  findProjectionPatch,
+  gpuProjectTable,
+  GPUProjectionTable,
+  type GPUProjectTableResult
+} from '@luma.gl/graph/gpu-project';
 import {
   ProjectionTableError,
   ProjectionTableTransform,
@@ -158,6 +163,34 @@ it('allocates a derived GPU table without uploading, submitting, reading or owni
   expect(() => result.addToGraph(graph)).toThrow(/live/);
   source.destroy();
   device.destroy();
+});
+
+it('publishes empty typed projected views for a source table without batches', () => {
+  const device = new NullDevice({});
+  Object.defineProperty(device, 'type', {value: 'webgpu'});
+  const graph = new GPUCommandGraph(device);
+  const source = new GPUTable({
+    schema: {
+      fields: [{name: 'coordinates', format: 'uint32x4', nullable: false}],
+      metadata: new Map()
+    }
+  });
+  try {
+    graph.add(gpuProjectTable, {
+      id: 'empty-projection',
+      table: source,
+      positions: 'coordinates',
+      projection: makeTableTransform('local-f32').prepared.compiled
+    });
+    const result = graph.getContribution<GPUProjectTableResult>('empty-projection');
+    expect(result.table.numRows).toBe(0);
+    expect(result.positions).toMatchObject({format: 'float32x2', length: 0, data: []});
+    expect(result.validity).toMatchObject({format: 'uint32', length: 0, data: []});
+  } finally {
+    graph.destroy();
+    source.destroy();
+    device.destroy();
+  }
 });
 
 it.each([
