@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {setGPUComputeDispatchWorkgroups} from '../gpu-core/gpu-command-dispatch-metadata';
 import type {Binding, BindingDeclaration} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import type {GPUCommandGraph, GraphDataView, GraphResourceUse} from '@luma.gl/graph/gpu-core';
@@ -260,7 +261,7 @@ export class GPURasterThreshold {
         };
       }
     });
-    return [node];
+    return [setGPUComputeDispatchWorkgroups(node, [horizontalCount, verticalCount, 1])];
   }
 
   private getShaderSource(

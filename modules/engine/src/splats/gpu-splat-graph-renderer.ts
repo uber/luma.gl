@@ -421,6 +421,7 @@ export class GPUSplatGraphRenderer {
   draw(renderPass: RenderPass, parameters?: RenderPipelineParameters): void {
     if (
       !this.hasPreparedContent ||
+      !this.batches.some(batch => batch.length > 0) ||
       !this.model ||
       !this.projectedRecordsBuffer ||
       !this.sortedValuesBuffer

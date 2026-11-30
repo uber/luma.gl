@@ -18,7 +18,13 @@ import {
   gpuDGGSCellProjection,
   type GPUDGGSCellBoundaryResult
 } from '@luma.gl/graph/gpu-dggs';
-import {GPUCommandGraph, GPUGraph, type GraphDataView} from '@luma.gl/graph/gpu-core';
+import {
+  GPUCommandGraph,
+  GPUGraph,
+  gpuIf,
+  gpuScalarLiteral,
+  type GraphDataView
+} from '@luma.gl/graph/gpu-core';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {
   compileProjectionProgram,
@@ -177,24 +183,57 @@ it.for([
   });
   const capacity = getDGGSCellBoundaryCapacity(family);
   const graph = new GPUGraph();
-  graph.addInput('cells', {
-    type: 'vector',
-    format: 'uint32x2',
-    ...(family === 'a5' ? {length: 3, chunkLengths: [1, 2]} : {})
-  });
+  graph.compiler.vector('cells', 'uint32x2', 3, {chunkLengths: [1, 2], external: true});
   const program = compileProjectionProgram({
     precision: 'local-f32',
     operations: [{type: 'affine', scale: [2, 3], offset: [1, -1]}]
   });
+  function seedVector<Format extends 'uint32' | 'float32x2'>(
+    name: string,
+    format: Format,
+    chunkLengths: number[]
+  ) {
+    graph.compiler.vector(name, format, {chunkLengths, external: true});
+    return new GPUVector({
+      type: 'data',
+      format,
+      ownsData: true,
+      data: chunkLengths.map(
+        length =>
+          new GPUData({
+            format,
+            length,
+            ownsBuffer: true,
+            buffer: device!.createBuffer({
+              byteLength: length * (format === 'float32x2' ? 8 : 4),
+              usage: Buffer.STORAGE | Buffer.COPY_SRC
+            })
+          })
+      )
+    });
+  }
+  const seed = {
+    vertices: seedVector('vertices', 'float32x2', [capacity, 2 * capacity]),
+    centers: seedVector('centers', 'float32x2', [1, 2]),
+    counts: seedVector('counts', 'uint32', [1, 2]),
+    validCenters: seedVector('validCenters', 'uint32', [1, 2])
+  };
+  const enabled = graph.compiler.scalar('enabled', 'uint32');
   graph
-    .add(gpuDGGSCellBoundary, {family, cells: 'cells', vertices: 'vertices', counts: 'counts'})
-    .add(gpuProjectCoordinates, {input: 'vertices', output: 'projected', program})
-    .add(gpuDGGSCellProjection, {
-      family,
-      cells: 'cells',
-      output: 'centers',
-      validity: 'validCenters'
+    .add(gpuScalarLiteral, {output: enabled, value: 1})
+    .add(gpuIf, {
+      predicate: {id: 'compute-cells', source: 'gpu', value: enabled},
+      body: [
+        gpuDGGSCellBoundary.bind({family, cells: 'cells', vertices: 'vertices', counts: 'counts'}),
+        gpuDGGSCellProjection.bind({
+          family,
+          cells: 'cells',
+          output: 'centers',
+          validity: 'validCenters'
+        })
+      ]
     })
+    .add(gpuProjectCoordinates, {input: 'vertices', output: 'projected', program})
     .add(gpuProjectCoordinates, {
       input: 'centers',
       inputValidity: 'validCenters',
@@ -218,7 +257,7 @@ it.for([
   });
   const submit = vi.spyOn(device, 'submit');
   try {
-    const execution = compiled.prepare({inputs: {cells}});
+    const execution = compiled.prepare({cells, ...seed});
     const {projected, counts, projectedCenters, projectedCenterValidity} = execution.outputs;
     try {
       expect(projected.data.map((chunk: GPUData) => chunk.length)).toEqual([
@@ -285,7 +324,6 @@ it.for([
     } finally {
       execution.destroy();
       projected.destroy();
-      counts.destroy();
       projectedCenters.destroy();
       projectedCenterValidity.destroy();
     }
@@ -295,6 +333,7 @@ it.for([
     encoder.destroy();
     compiled.destroy();
     cells.destroy();
+    for (const vector of Object.values(seed)) vector.destroy();
   }
 });
 

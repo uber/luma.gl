@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {createGPUComputeCommandNode} from '../gpu-core/gpu-command-node';
+import {setGPUComputeDispatchWorkgroups} from '../gpu-core/gpu-command-dispatch-metadata';
 import {Buffer, type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import {GPUGallopingSearch} from '@luma.gl/graph/gpu-core';
@@ -216,7 +218,7 @@ function addValidationClearPass<Parameters>(
 const ERROR_OFFSET: u32 = ${getViewElementOffset(query.validationErrors)}u;
 @group(0) @binding(0) var<storage, read_write> errors: array<u32>;
 @compute @workgroup_size(1) fn main() { errors[ERROR_OFFSET] = 0u; }`;
-  graph.addComputePass({
+  const node = createGPUComputeCommandNode<Parameters>({
     id: `${query.id}-clear-validation`,
     resources: [{buffer: query.validationErrors, usage: 'storage-write'}],
     workload: {
@@ -242,6 +244,7 @@ const ERROR_OFFSET: u32 = ${getViewElementOffset(query.validationErrors)}u;
       };
     }
   });
+  graph.add(setGPUComputeDispatchWorkgroups(node, [1, 1, 1]));
 }
 
 function addPixelQueryPreparationPass<Parameters>(
@@ -375,7 +378,7 @@ function addPreparationComputationPass<Parameters>(
     {buffer: searchSegments, usage: 'storage-write'},
     {buffer: query.validationErrors, usage: 'storage-read-write'}
   ];
-  graph.addComputePass({
+  const node = createGPUComputeCommandNode<Parameters>({
     id: `${query.id}-prepare`,
     resources,
     workload: {
@@ -416,4 +419,7 @@ function addPreparationComputationPass<Parameters>(
       };
     }
   });
+  graph.add(
+    setGPUComputeDispatchWorkgroups(node, [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z])
+  );
 }

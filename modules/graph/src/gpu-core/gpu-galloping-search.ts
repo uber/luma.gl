@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {setGPUComputeDispatchWorkgroups} from './gpu-command-dispatch-metadata';
 import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
 import {type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
@@ -230,36 +231,35 @@ function addValidationClearPass<Parameters>(
 const ERROR_OFFSET: u32 = ${getViewElementOffset(validationErrors)}u;
 @group(0) @binding(0) var<storage, read_write> errors: array<u32>;
 @compute @workgroup_size(1) fn main() { errors[ERROR_OFFSET] = 0u; }`;
-  nodes.push(
-    createGPUComputeCommandNode<Parameters>({
-      id: `${id}-clear-validation`,
-      resources: [{buffer: validationErrors, usage: 'storage-write'}],
-      workload: {
-        operation: 'GPUGallopingSearch',
-        commandCount: 1,
-        maximumWorkgroupCount: 1,
-        maximumInvocationCount: 1
-      },
-      compile: ({device}) => {
-        const kernel = new Kernel(device, {
-          id: `${id}-clear-validation`,
-          source,
-          shaderLayout: {
-            bindings: [{name: 'errors', type: 'storage', group: 0, location: 0}]
-          }
-        });
-        return {
-          encode: ({computePass, getBuffer}) => {
-            kernel.dispatch(computePass, {
-              bindings: {errors: getViewBinding(validationErrors, getBuffer)},
-              x: 1
-            });
-          },
-          destroy: () => kernel.destroy()
-        };
-      }
-    })
-  );
+  const node = createGPUComputeCommandNode<Parameters>({
+    id: `${id}-clear-validation`,
+    resources: [{buffer: validationErrors, usage: 'storage-write'}],
+    workload: {
+      operation: 'GPUGallopingSearch',
+      commandCount: 1,
+      maximumWorkgroupCount: 1,
+      maximumInvocationCount: 1
+    },
+    compile: ({device}) => {
+      const kernel = new Kernel(device, {
+        id: `${id}-clear-validation`,
+        source,
+        shaderLayout: {
+          bindings: [{name: 'errors', type: 'storage', group: 0, location: 0}]
+        }
+      });
+      return {
+        encode: ({computePass, getBuffer}) => {
+          kernel.dispatch(computePass, {
+            bindings: {errors: getViewBinding(validationErrors, getBuffer)},
+            x: 1
+          });
+        },
+        destroy: () => kernel.destroy()
+      };
+    }
+  });
+  nodes.push(setGPUComputeDispatchWorkgroups(node, [1, 1, 1]));
 
   return nodes;
 }
@@ -433,48 +433,49 @@ function addSearchKernelPass<Parameters, Format extends GPUGallopingSearchFormat
     {buffer: search.output, usage: 'storage-write'},
     {buffer: search.validationErrors, usage: 'storage-read-write'}
   ];
-  nodes.push(
-    createGPUComputeCommandNode<Parameters>({
-      id: `${search.id}-query`,
-      resources,
-      workload: {
-        operation: 'GPUGallopingSearch',
-        commandCount: 1,
-        maximumWorkgroupCount: dispatchLayout.x * dispatchLayout.y * dispatchLayout.z,
-        maximumInvocationCount:
-          dispatchLayout.x * dispatchLayout.y * dispatchLayout.z * GALLOPING_SEARCH_WORKGROUP_SIZE
-      },
-      compile: ({device}) => {
-        const kernel = new Kernel(device, {
-          id: `${search.id}-query`,
-          source,
-          shaderLayout: {
-            bindings: Object.keys(bindings).map((name, location) => ({
-              name,
-              type: 'storage' as const,
-              group: 0,
-              location
-            }))
+  const node = createGPUComputeCommandNode<Parameters>({
+    id: `${search.id}-query`,
+    resources,
+    workload: {
+      operation: 'GPUGallopingSearch',
+      commandCount: 1,
+      maximumWorkgroupCount: dispatchLayout.x * dispatchLayout.y * dispatchLayout.z,
+      maximumInvocationCount:
+        dispatchLayout.x * dispatchLayout.y * dispatchLayout.z * GALLOPING_SEARCH_WORKGROUP_SIZE
+    },
+    compile: ({device}) => {
+      const kernel = new Kernel(device, {
+        id: `${search.id}-query`,
+        source,
+        shaderLayout: {
+          bindings: Object.keys(bindings).map((name, location) => ({
+            name,
+            type: 'storage' as const,
+            group: 0,
+            location
+          }))
+        }
+      });
+      return {
+        encode: ({computePass, getBuffer}) => {
+          const resolvedBindings: Record<string, Binding> = {};
+          for (const [name, view] of Object.entries(bindings)) {
+            resolvedBindings[name] = getViewBinding(view, getBuffer);
           }
-        });
-        return {
-          encode: ({computePass, getBuffer}) => {
-            const resolvedBindings: Record<string, Binding> = {};
-            for (const [name, view] of Object.entries(bindings)) {
-              resolvedBindings[name] = getViewBinding(view, getBuffer);
-            }
 
-            kernel.dispatch(computePass, {
-              bindings: resolvedBindings,
-              x: dispatchLayout.x,
-              y: dispatchLayout.y,
-              z: dispatchLayout.z
-            });
-          },
-          destroy: () => kernel.destroy()
-        };
-      }
-    })
+          kernel.dispatch(computePass, {
+            bindings: resolvedBindings,
+            x: dispatchLayout.x,
+            y: dispatchLayout.y,
+            z: dispatchLayout.z
+          });
+        },
+        destroy: () => kernel.destroy()
+      };
+    }
+  });
+  nodes.push(
+    setGPUComputeDispatchWorkgroups(node, [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z])
   );
 
   return nodes;

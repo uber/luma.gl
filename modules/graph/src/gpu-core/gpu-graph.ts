@@ -53,7 +53,15 @@ type AddArguments =
   | ConfiguredArguments;
 
 function isConfiguredOperation(args: AddArguments): args is ConfiguredArguments {
-  return args.length > 1 && typeof args[0] === 'object' && args[0] !== null && 'bind' in args[0];
+  const [definition] = args;
+  return (
+    typeof definition === 'object' &&
+    definition !== null &&
+    'type' in definition &&
+    'bind' in definition &&
+    typeof definition.bind === 'function' &&
+    (args.length > 1 || (!('id' in definition) && !('getCommandNodes' in definition)))
+  );
 }
 
 /** Backend-independent semantic GPU program. */

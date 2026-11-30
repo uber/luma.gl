@@ -345,12 +345,12 @@ it('GPUPagedSplatRenderer prepares before and draws repeatedly inside host-owned
     frame.complete();
     expect(renderer.prepare(device.commandEncoder)).toBeUndefined();
     renderer.setFrontier([]);
-    expect(renderer.prepare(device.commandEncoder)).toBeUndefined();
     const emptyPass = device.beginRenderPass({clearColor: false, clearDepth: false});
     const emptyDraw = vi.spyOn(emptyPass, 'drawIndirect');
     renderer.draw(emptyPass);
     expect(emptyDraw).not.toHaveBeenCalled();
     emptyPass.end();
+    expect(renderer.prepare(device.commandEncoder)).toBeUndefined();
     device.submit();
     renderer.destroy();
     expect(page.destroyed).toBe(false);

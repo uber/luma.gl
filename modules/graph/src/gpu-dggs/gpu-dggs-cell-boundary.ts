@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {createGPUComputeCommandNode} from '../gpu-core/gpu-command-node';
+import {setGPUComputeDispatchWorkgroups} from '../gpu-core/gpu-command-dispatch-metadata';
 import {assert, Buffer} from '@luma.gl/core';
 import {dggs} from '@luma.gl/shaders';
 import {Kernel} from '../execution/compute/kernel';
@@ -351,7 +353,7 @@ function addBoundaryPass<Parameters>(
     graph.device.limits.maxComputeWorkgroupsPerDimension
   );
   const source = getBoundaryShaderSource(props, layout);
-  graph.addComputePass({
+  const node = createGPUComputeCommandNode<Parameters>({
     id,
     workload: {
       operation: `${family.toUpperCase()}CellBoundary`,
@@ -391,6 +393,7 @@ function addBoundaryPass<Parameters>(
       };
     }
   });
+  graph.add(setGPUComputeDispatchWorkgroups(node, [layout.x, layout.y, layout.z]));
 }
 
 /** Builds a bounded kernel over the supplied packed views. */

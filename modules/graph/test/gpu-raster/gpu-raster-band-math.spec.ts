@@ -4,7 +4,13 @@
 
 import {expect, it} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
-import {GPUCommandGraph, GPUGraph, type GraphDataView} from '@luma.gl/graph/gpu-core';
+import {
+  GPUCommandGraph,
+  GPUGraph,
+  gpuIf,
+  gpuScalarLiteral,
+  type GraphDataView
+} from '@luma.gl/graph/gpu-core';
 import {GPUVector} from '@luma.gl/graph/gpu-data';
 import {
   GPURasterBandMath,
@@ -50,22 +56,38 @@ it.for([
       : {})
   };
   const graph = new GPUGraph();
-  graph.addInput('nearInfrared', {type: 'vector', format: 'uint32'});
-  graph.addInput('red', {type: 'vector', format: 'uint32'});
-  graph.addInput('validity', {type: 'vector', format: 'uint32'});
+  graph.compiler.vector('nearInfrared', 'uint32', 6, {external: true});
+  graph.compiler.vector('red', 'uint32', 6, {external: true});
+  graph.compiler.vector('validity', 'uint32', 6, {external: true});
 
   const grid = {width: 3, height: 2};
   const index = {values: 'index', validity: 'indexValid'};
-  graph.add(gpuRasterBandMath, {
-    ...grid,
-    left: {values: 'nearInfrared', validity: 'validity', noDataValue: 65535, scale: 2},
-    right: {values: 'red'},
-    operation: 'normalized-difference',
-    output: index.values,
-    outputValidity: index.validity
+  const seed = {
+    index: createVector(device, 'index', 'float32', new Float32Array(6)),
+    indexValid: createVector(device, 'indexValid', 'uint32', new Uint32Array(6)),
+    selected: createVector(device, 'selected', 'uint32', new Uint32Array(6)),
+    observed: createVector(device, 'observed', 'uint32', new Uint32Array(6))
+  };
+  graph.compiler.vector('index', 'float32', 6, {external: true});
+  for (const name of ['indexValid', 'selected', 'observed']) {
+    graph.compiler.vector(name, 'uint32', 6, {external: true});
+  }
+  const enabled = graph.compiler.scalar('enabled', 'uint32');
+  graph.add(gpuScalarLiteral, {output: enabled, value: 1});
+  graph.add(gpuIf, {
+    id: 'band-math-if',
+    predicate: {id: 'band-math-enabled', source: 'gpu', value: enabled},
+    body: gpuRasterBandMath.bind({
+      ...grid,
+      left: {values: 'nearInfrared', validity: 'validity', noDataValue: 65535, scale: 2},
+      right: {values: 'red'},
+      operation: 'normalized-difference',
+      output: index.values,
+      outputValidity: index.validity
+    })
   });
   if (mode === 'supplied') {
-    graph.addInput('cutoff', {type: 'vector', format: 'float32'});
+    graph.compiler.vector('cutoff', 'float32', 1, {external: true});
   } else {
     graph
       .add(gpuRasterHistogram, {
@@ -77,12 +99,16 @@ it.for([
       .add(gpuRasterOtsuThreshold, {histogram: 'histogram', domain: 'domain', output: 'cutoff'});
   }
   graph
-    .add(gpuRasterThreshold, {
-      ...grid,
-      input: index,
-      threshold: 'cutoff',
-      output: 'selected',
-      outputValidity: 'observed'
+    .add(gpuIf, {
+      id: 'threshold-if',
+      predicate: {id: 'threshold-enabled', source: 'gpu', value: enabled},
+      body: gpuRasterThreshold.bind({
+        ...grid,
+        input: index,
+        threshold: 'cutoff',
+        output: 'selected',
+        outputValidity: 'observed'
+      })
     })
     .add(gpuRasterConnectedComponents, {
       ...grid,
@@ -140,7 +166,7 @@ it.for([
     }
   });
   try {
-    const outputs = await compiled.run({inputs});
+    const outputs = await compiled.run({...inputs, ...seed});
     try {
       expect(Object.keys(outputs)).toEqual(['selected', 'pixelCounts']);
       const {buffer: selected} = outputs.selected.data[0];
@@ -152,12 +178,11 @@ it.for([
         await readUint32(pixelCounts instanceof Buffer ? pixelCounts : pixelCounts.buffer, 2)
       ).toEqual(counts);
     } finally {
-      outputs.selected.destroy();
       outputs.pixelCounts.destroy();
     }
   } finally {
     compiled.destroy();
-    for (const vector of Object.values(inputs)) vector.destroy();
+    for (const vector of Object.values({...inputs, ...seed})) vector.destroy();
   }
 
   function createVector<Format extends GPURasterScalarFormat>(
@@ -170,7 +195,7 @@ it.for([
       type: 'buffer',
       name,
       format,
-      buffer: createInputBuffer(device, data),
+      buffer: device.createBuffer({data, usage: Buffer.STORAGE | Buffer.COPY_SRC}),
       length: data.length,
       ownsBuffer: true
     });

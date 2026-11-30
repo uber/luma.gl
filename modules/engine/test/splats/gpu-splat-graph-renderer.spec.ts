@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {expect, it} from 'vitest';
+import {expect, it, vi} from 'vitest';
 import {Buffer, Texture, type Device} from '@luma.gl/core';
 import {
   GPUSplatGraphMixedRenderer,
@@ -661,6 +661,11 @@ it('GPUSplatGraphRenderer reuses fixed graph slots across bounded residency fron
     );
 
     renderer.setProps({data: []});
+    const hostPass = device.beginRenderPass({clearColor: false, clearDepth: false});
+    const draw = vi.spyOn(hostPass, 'drawIndirect');
+    renderer.draw(hostPass);
+    expect(draw).not.toHaveBeenCalled();
+    hostPass.end();
     expect(renderer.compiledGraph, 'retains the graph across an empty frontier').toBe(
       originalGraph
     );

@@ -6,7 +6,7 @@ import {expect, test, vi} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUGraph, gpuUpload, gpuCompact, gpuExpression} from '@luma.gl/graph';
 import {gpuConnectedComponents, gpuVertexDegree} from '@luma.gl/graph/gpu-graph-algorithms';
-import {gpuMultiplyAdd, gpuDotProduct} from '@luma.gl/graph/gpu-core';
+import {gpuIf, gpuMultiplyAdd, gpuDotProduct} from '@luma.gl/graph/gpu-core';
 import {Buffer} from '@luma.gl/core';
 import {gpuAdvanceSpheres, gpuStepSphereWorld, GPUSphereWorld} from '@luma.gl/graph/gpu-physics';
 import {GPUVector, GPUData} from '@luma.gl/graph/gpu-data';
@@ -161,7 +161,7 @@ test('free sphere motion advances borrowed state twice on a caller encoder', asy
   }
 });
 
-test('sphere-plane collision feeds a height mask and stable ID compaction across two frames', async ({
+test('GPU-predicated sphere-plane collision feeds a height mask and stable ID compaction', async ({
   skip
 }) => {
   const device = await getWebGPUTestDevice();
@@ -196,6 +196,7 @@ test('sphere-plane collision feeds a height mask and stable ID compaction across
   const graph = new GPUGraph();
   graph.addState('centers', {type: 'vector', format: 'float32x4'});
   graph.addState('motion', {type: 'vector', format: 'float32x4'});
+  const enabled = graph.addInput('enabled', {type: 'scalar', format: 'uint32'});
   graph.addInput('height', {type: 'scalar', format: 'float32'});
   graph.addInput('ids', {type: 'vector', format: 'uint32'});
   const ids = new GPUVector({
@@ -215,7 +216,10 @@ test('sphere-plane collision feeds a height mask and stable ID compaction across
         })
     )
   });
-  graph.add(gpuStepSphereWorld, {world, positions: 'centers', velocities: 'motion'});
+  graph.add(gpuIf, {
+    predicate: {id: 'simulate', source: 'gpu', value: enabled},
+    body: gpuStepSphereWorld.bind({world, positions: 'centers', velocities: 'motion'})
+  });
   graph.add(gpuExpression, {output: 'above', expression: 'centers.z > height'});
   graph.add(gpuCompact, {input: 'ids', flags: 'above', output: 'selected', count: 'count'});
   const program = graph.compile<Record<'selected' | 'count', GPUVector<'uint32'>>>(device, {
@@ -228,13 +232,13 @@ test('sphere-plane collision feeds a height mask and stable ID compaction across
     // Swapping same-format world buffers must fail before any solver work is recorded.
     expect(() =>
       program.prepare({
-        inputs: {ids, height: 1.01},
+        inputs: {ids, height: 1.01, enabled: 1},
         state: {centers: velocities.vector, motion: positions.vector}
       })
     ).toThrow();
-    for (let index = 0; index < 2; index++) {
+    for (const enabledValue of [0, 1, 1]) {
       const frame = program.prepare({
-        inputs: {ids, height: 1.01},
+        inputs: {ids, height: 1.01, enabled: enabledValue},
         state: {centers: positions.vector, motion: velocities.vector}
       });
       frames.push(frame);
@@ -254,7 +258,7 @@ test('sphere-plane collision feeds a height mask and stable ID compaction across
         return rows.flat().slice(0, length);
       };
       const [count] = await read(outputs.count, 1);
-      const expected = index === 0 ? [17] : [41, 17];
+      const expected = index === 1 ? [17] : [41, 17];
       expect(count).toBe(expected.length);
       expect(await read(outputs.selected, count)).toEqual(expected);
     }

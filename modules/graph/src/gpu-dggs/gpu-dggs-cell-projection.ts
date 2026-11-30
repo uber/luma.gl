@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {createGPUComputeCommandNode} from '../gpu-core/gpu-command-node';
+import {setGPUComputeDispatchWorkgroups} from '../gpu-core/gpu-command-dispatch-metadata';
 import {assert, Buffer, type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import {dggs} from '@luma.gl/shaders';
@@ -233,7 +235,7 @@ function addDGGSCellProjectionToGraph<Parameters>(
     projectedValues: props.output,
     ...(props.validity ? {validity: props.validity} : {})
   };
-  graph.addComputePass({
+  const node = createGPUComputeCommandNode<Parameters>({
     id: props.id,
     workload: {
       operation: `${props.family.toUpperCase()}CellProjection`,
@@ -285,6 +287,9 @@ function addDGGSCellProjectionToGraph<Parameters>(
       };
     }
   });
+  graph.add(
+    setGPUComputeDispatchWorkgroups(node, [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z])
+  );
 }
 
 function getDGGSCellProjectionShaderSource(

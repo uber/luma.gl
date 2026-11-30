@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {createGPUComputeCommandNode} from '../gpu-core/gpu-command-node';
+import {setGPUComputeDispatchWorkgroups} from '../gpu-core/gpu-command-dispatch-metadata';
 import {assert, type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import {GPUCommandGraph, type GraphBufferUse, type GraphDataView} from '@luma.gl/graph/gpu-core';
@@ -734,7 +736,7 @@ function addPixelComputePass<Parameters>(
     resources: GraphBufferUse[];
   }
 ): void {
-  graph.addComputePass({
+  const node = createGPUComputeCommandNode<Parameters>({
     id: props.id,
     resources: props.resources,
     workload: {
@@ -775,6 +777,9 @@ function addPixelComputePass<Parameters>(
       };
     }
   });
+  graph.add(
+    setGPUComputeDispatchWorkgroups(node, [props.dispatch.x, props.dispatch.y, props.dispatch.z])
+  );
 }
 
 function addIndirectLinearRepresentativePass<Parameters>(
@@ -1081,7 +1086,7 @@ fn considerCandidate(position: u32, pixelStart: f32, requireOverlap: bool, curre
     {buffer: mipmap.output, usage: 'storage-write'},
     ...(selection ? [{buffer: selection, usage: 'storage-read' as const}] : [])
   ];
-  graph.addComputePass({
+  const node = createGPUComputeCommandNode<Parameters>({
     id: `${mipmap.id}-representatives`,
     resources,
     workload: {
@@ -1121,6 +1126,7 @@ fn considerCandidate(position: u32, pixelStart: f32, requireOverlap: bool, curre
       };
     }
   });
+  graph.add(setGPUComputeDispatchWorkgroups(node, [dispatch.x, dispatch.y, dispatch.z]));
 }
 
 function getSelectionDeclaration(selection: GraphDataView<'uint32'> | undefined): string {

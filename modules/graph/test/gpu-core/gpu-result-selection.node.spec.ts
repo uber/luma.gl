@@ -50,6 +50,26 @@ test('checked output selection validates resolved results', () => {
   ).toThrow(/image/);
 });
 
+test('graph.add binds definitions with no required arguments and preserves bound steps', () => {
+  const graph = new GPUGraph();
+  const parameterless = {
+    type: 'fixed',
+    bind: () => gpuExpression.bind({output: 'fixed', expression: 'input + 1'})
+  };
+  const defaulted = {
+    type: 'defaulted',
+    bind: (expression = 'input + 2') => gpuExpression.bind({output: 'defaulted', expression})
+  };
+  const bound = gpuExpression.bind({output: 'explicit', expression: 'input + 3'});
+  graph.add(parameterless).add(defaulted).add(bound);
+  expect(graph.operations.map(operation => 'id' in operation && operation.id)).toEqual([
+    parameterless.bind().id,
+    defaulted.bind().id,
+    bound.id
+  ]);
+  expect(graph.operations[2]).toBe(bound);
+});
+
 // Type-checked by tsconfig.type-tests.json. No device is required to test inference.
 export function checkSelectionTypes(graph: GPUGraph | GPUSimpleGraph, device: Device) {
   const compiled = graph.compile(device, {

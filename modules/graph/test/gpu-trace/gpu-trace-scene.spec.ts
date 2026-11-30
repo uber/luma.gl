@@ -11,6 +11,8 @@ import {
   GPUGraph,
   gpuExpression,
   gpuGroupAggregate,
+  gpuIf,
+  gpuScalarLiteral,
   GPUSceneDrawGeneration,
   GPUSceneResourceGroups,
   GPU_SCENE_INVALID_REFERENCE,
@@ -1582,39 +1584,56 @@ it.for([
     ...(layout === 'indexed' ? {rowOrder: makeVector('rowOrder', 'uint32', [1, 2, 0])} : {})
   };
   for (const [name, input] of Object.entries(inputs)) {
-    graph.addInput(name, {type: 'vector', format: input.format!});
+    graph.compiler.vector(name, input.format!, input.length, {external: true});
   }
+  const seed = {
+    selectedSpans: makeVector('selectedSpans', 'uint32', [0, 0, 0]),
+    representatives: makeVector('representatives', 'uint32', [0, 0]),
+    validation: makeVector('validation', 'uint32', [0]),
+    counts: makeVector('counts', 'uint32', [0, 0]),
+    clipped: makeVector('clipped', 'float32', [0, 0])
+  };
+  for (const [name, value] of Object.entries(seed)) {
+    graph.compiler.vector(name, value.format!, value.length, {external: true});
+  }
+  const enabled = graph.compiler.scalar('enabled', 'uint32');
   graph
+    .add(gpuScalarLiteral, {output: enabled, value: 1})
     .add(gpuExpression, {expression: '2 > durations', output: 'shortSpans'})
-    .add(gpuTraceTimeWindow, {
-      startTimes: 'starts',
-      durations: 'durations',
-      selection: 'shortSpans',
-      domain: [0, 4],
-      output: 'selectedSpans'
-    })
-    .add(gpuTracePixelMipmap, {
-      index: {
-        startTimes: 'starts',
-        durations: 'durations',
-        spanIds: 'spanIds',
-        laneOffsets: 'laneOffsets',
-        rowOrder: layout === 'indexed' ? 'rowOrder' : undefined
-      },
-      query: {domain: 'pixelDomain', pixelCount: 'pixelCount'},
-      maximumPixelCount: 2,
-      selection: 'selectedSpans',
-      output: 'representatives',
-      validationErrors: 'validation'
-    })
-    .add(gpuTraceTimeBuckets, {
-      startTimes: 'starts',
-      durations: 'durations',
-      selection: 'selectedSpans',
-      domain: [0, 4],
-      bucketCount: 2,
-      counts: 'counts',
-      clippedDurations: 'clipped'
+    .add(gpuIf, {
+      predicate: {id: 'trace-window-enabled', source: 'gpu', value: enabled},
+      body: [
+        gpuTraceTimeWindow.bind({
+          startTimes: 'starts',
+          durations: 'durations',
+          selection: 'shortSpans',
+          domain: [0, 4],
+          output: 'selectedSpans'
+        }),
+        gpuTracePixelMipmap.bind({
+          index: {
+            startTimes: 'starts',
+            durations: 'durations',
+            spanIds: 'spanIds',
+            laneOffsets: 'laneOffsets',
+            rowOrder: layout === 'indexed' ? 'rowOrder' : undefined
+          },
+          query: {domain: 'pixelDomain', pixelCount: 'pixelCount'},
+          maximumPixelCount: 2,
+          selection: 'selectedSpans',
+          output: 'representatives',
+          validationErrors: 'validation'
+        }),
+        gpuTraceTimeBuckets.bind({
+          startTimes: 'starts',
+          durations: 'durations',
+          selection: 'selectedSpans',
+          domain: [0, 4],
+          bucketCount: 2,
+          counts: 'counts',
+          clippedDurations: 'clipped'
+        })
+      ]
     });
   const compiled = graph.compile(device, {
     outputs: {
@@ -1624,18 +1643,14 @@ it.for([
     }
   });
   try {
-    const outputs = await compiled.run({inputs});
-    try {
-      const buffer = (vector: GPUVector) => vector.data[0].buffer as Buffer;
-      expect(await readUint32(buffer(outputs.representatives))).toEqual([101, 103]);
-      expect(await readUint32(buffer(outputs.counts))).toEqual([1, 1]);
-      expect(await readUint32(buffer(outputs.validation))).toEqual([0]);
-    } finally {
-      for (const output of Object.values(outputs)) output.destroy();
-    }
+    const outputs = await compiled.run({...inputs, ...seed});
+    const buffer = (vector: GPUVector) => vector.data[0].buffer as Buffer;
+    expect(await readUint32(buffer(outputs.representatives))).toEqual([101, 103]);
+    expect(await readUint32(buffer(outputs.counts))).toEqual([1, 1]);
+    expect(await readUint32(buffer(outputs.validation))).toEqual([0]);
   } finally {
     compiled.destroy();
-    for (const input of Object.values(inputs)) input.destroy();
+    for (const input of Object.values({...inputs, ...seed})) input.destroy();
   }
 
   function makeVector<Format extends 'float32' | 'uint32'>(

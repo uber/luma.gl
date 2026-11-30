@@ -523,7 +523,12 @@ export class GPUPagedSplatRenderer {
    * Pipeline overrides apply only to this draw. Attachment formats and samples come from the pass.
    */
   draw(renderPass: RenderPass, parameters?: RenderPipelineParameters): void {
-    if (this.isDestroyed || !this.hasPreparedContent || !this.model) {
+    if (
+      this.isDestroyed ||
+      !this.hasPreparedContent ||
+      !this.model ||
+      !this.plannedSegments.some(segment => segment.activeRowCount > 0)
+    ) {
       return;
     }
     bindSplatPipeline(this.device, this.model, renderPass, this.hostPipelines, parameters);

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {setGPUComputeDispatchWorkgroups} from '../gpu-core/gpu-command-dispatch-metadata';
 import {assert, Buffer, type Binding} from '@luma.gl/core';
 import {
   addGPUCommandNodes,
@@ -933,7 +934,7 @@ function getComputationNode<Parameters>(props: {
 }) {
   const maximumWorkgroupCount =
     props.dispatchLayout.x * props.dispatchLayout.y * props.dispatchLayout.z;
-  return createGPUComputeCommandNode<Parameters>({
+  const node = createGPUComputeCommandNode<Parameters>({
     id: props.id,
     resources: props.resources,
     workload: {
@@ -973,6 +974,11 @@ function getComputationNode<Parameters>(props: {
       };
     }
   });
+  return setGPUComputeDispatchWorkgroups(node, [
+    props.dispatchLayout.x,
+    props.dispatchLayout.y,
+    props.dispatchLayout.z
+  ]);
 }
 
 function getTimeBucketDispatchLayout<Parameters>(
