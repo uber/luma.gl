@@ -97,28 +97,30 @@ export const gpuIVFFlatIndex = {
   }
 } as const satisfies GPUCommandGraphContributor<void, GPUIVFFlatIndexContributionProps>;
 
-/** Search a borrowed IVF-flat index and allocate graph-managed result views. */
+/** Search a borrowed IVF-flat index with optional caller-owned result views. */
 export type GPUIVFFlatSearchContributionProps = Omit<
   GPUIVFFlatSearchProps,
   'id' | keyof GPUSimilaritySearchResults
-> & {
-  id: string;
-  index: GPUIVFFlatIndex;
-  includeCandidateCounts?: boolean;
-};
+> &
+  Partial<GPUSimilaritySearchResults> & {
+    id: string;
+    index: GPUIVFFlatIndex;
+    /** Allocate candidate counts when a candidate-count destination is omitted. */
+    includeCandidateCounts?: boolean;
+  };
 
 /** Contribute search against the index in the same enclosing graph. */
 export const gpuIVFFlatSearch = {
   [gpuCommandGraphContribution]<Parameters>(
     graph: GPUCommandGraph<Parameters>,
-    {index, includeCandidateCounts, ...props}: GPUIVFFlatSearchContributionProps
+    {index, ...props}: GPUIVFFlatSearchContributionProps
   ): GPUCommandGraphContribution<GPUSimilaritySearchResults> {
     const result = createGPUSearchResultViews(
       graph,
       props.id,
       props.queries.rowCount,
       props.k,
-      includeCandidateCounts
+      props
     );
     index.addSearchToGraph(graph, {...props, ...result});
     return {result, destroy() {}};

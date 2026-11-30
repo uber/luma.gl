@@ -434,6 +434,11 @@ The sentinel `0xffffffff` is reserved and cannot be used as an explicit source-r
 `excludeSelf: true` omits candidates whose stable source-row ID equals the corresponding query ID.
 An optional `tileSize` bounds candidate work without changing exact global result order.
 
+For exact or IVF-flat contributions, pass `outputIds`, `outputScores`, `resultCounts`,
+or `candidateCounts` to write into caller-owned graph views. The contribution returns those
+same views and allocates omitted required destinations. Set `includeCandidateCounts: true`
+to allocate that optional result. Keep borrowed buffers alive through submission.
+
 ## Rerank a GPU-resident shortlist
 
 For a single selected embedding, an exact search can produce a shortlist that a second

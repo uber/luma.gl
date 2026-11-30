@@ -25,11 +25,7 @@ import {
   importGPUEmbeddingTable,
   importGPUEmbeddingVector
 } from '../../src/gpu-vector-search/embedding-matrix';
-import {
-  GPUSimilaritySearch,
-  gpuSimilaritySearch,
-  type GPUSimilaritySearchResults
-} from '@luma.gl/graph/gpu-vector-search';
+import {GPUSimilaritySearch, gpuSimilaritySearch} from '@luma.gl/graph/gpu-vector-search';
 import type {GPUEmbeddingMetric, GraphEmbeddingMatrix} from '../../src/gpu-vector-search/types';
 
 import {
@@ -136,12 +132,12 @@ it('composes a graph-managed shortlist with GPU reranking across source chunks',
     const dataset = importEmbeddingFixture(graph, datasetFixture, 'dataset');
     const queries = importEmbeddingFixture(graph, queryFixture, 'query');
     expect(graph.add(gpuSimilaritySearch, {id: 'shortlist', dataset, queries, k: 2})).toBe(graph);
-    const shortlist = graph.getContribution<GPUSimilaritySearchResults>('shortlist');
+    const shortlist = graph.getContribution('shortlist', gpuSimilaritySearch);
 
     const outputIds = createUint32View(graph, ownedVectors, 'ranked-ids', 3);
-    const outputScores = createFloat32View(graph, ownedVectors, 'ranked-scores', 3);
+    const candidateCounts = createUint32View(graph, ownedVectors, 'candidate-counts', 1);
     const resultCounts = createUint32View(graph, ownedVectors, 'ranked-counts', 1);
-    new GPUSimilaritySearch({
+    graph.add(gpuSimilaritySearch, {
       id: 'ranked',
       dataset,
       queries,
@@ -149,9 +145,14 @@ it('composes a graph-managed shortlist with GPU reranking across source chunks',
       metric: 'cosine',
       candidateIds: shortlist.outputIds,
       outputIds,
-      outputScores,
+      candidateCounts,
       resultCounts
-    }).addToGraph(graph);
+    });
+    const ranked = graph.getContribution('ranked', gpuSimilaritySearch);
+    expect(ranked.outputIds).toBe(outputIds);
+    expect(ranked.resultCounts).toBe(resultCounts);
+    expect(ranked.candidateCounts).toBe(candidateCounts);
+    expect(ranked.outputScores.buffer.transient).toBe(true);
     const compiled = graph.compile();
     try {
       const encoder = device.createCommandEncoder();
@@ -163,9 +164,11 @@ it('composes a graph-managed shortlist with GPU reranking across source chunks',
         INVALID_SOURCE_ROW_ID
       ]);
       expect(await readUint32View(ownedVectors, resultCounts, 1)).toEqual([2]);
+      expect(await readUint32View(ownedVectors, candidateCounts, 1)).toEqual([2]);
     } finally {
       compiled.destroy();
     }
+    expect(outputIds.buffer.defaultBuffer?.destroyed).toBe(false);
     expect(datasetFixture.vector.data.every(chunk => !chunk.buffer.destroyed)).toBe(true);
   } finally {
     graph.destroy();

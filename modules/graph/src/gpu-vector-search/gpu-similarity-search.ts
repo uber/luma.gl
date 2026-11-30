@@ -242,12 +242,13 @@ type SimilaritySearchDestination =
 export type GPUSimilaritySearchContributionProps = Omit<
   GPUSimilaritySearchProps,
   'id' | SimilaritySearchDestination
-> & {
-  /** Identifies this search and its results within the graph. */
-  id: string;
-  /** Also produce the number of eligible candidates per query before truncation. */
-  includeCandidateCounts?: boolean;
-};
+> &
+  Partial<GPUSimilaritySearchResults> & {
+    /** Identifies this search and its results within the graph. */
+    id: string;
+    /** Allocate candidate counts when a candidate-count destination is omitted. */
+    includeCandidateCounts?: boolean;
+  };
 
 /** Borrowed graph views for downstream GPU commands in the same graph. */
 export type GPUSimilaritySearchResults = Pick<
@@ -395,18 +396,12 @@ export const gpuSimilaritySearch = {
   },
   [gpuCommandGraphContribution]<Parameters>(
     graph: GPUCommandGraph<Parameters>,
-    {includeCandidateCounts, ...props}: GPUSimilaritySearchContributionProps
+    props: GPUSimilaritySearchContributionProps
   ): GPUCommandGraphContribution<GPUSimilaritySearchResults> {
     const {id, queries, k} = props;
-    const result = createGPUSearchResultViews(
-      graph,
-      id,
-      queries.rowCount,
-      k,
-      includeCandidateCounts
-    );
+    const result = createGPUSearchResultViews(graph, id, queries.rowCount, k, props);
     new GPUSimilaritySearch({...props, ...result}).addToGraph(graph);
-    // All result storage is allocated and destroyed by the command graph.
+    // The graph owns its transient outputs and borrows any supplied destinations.
     return {result, destroy() {}};
   }
 } as const satisfies GPUGraphOperation &
@@ -438,31 +433,32 @@ function resolvePackedSearchView<Format extends 'uint32' | 'float32'>(
   return vector.data[0];
 }
 
-/** Allocate query-major output storage for exact or indexed search. @internal */
+/** Resolve borrowed outputs and allocate any missing query-major destinations. @internal */
 export function createGPUSearchResultViews<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
   queryCount: number,
   maximumResults: number,
-  includeCandidateCounts?: boolean
+  destinations: Partial<GPUSimilaritySearchResults> & {includeCandidateCounts?: boolean}
 ): GPUSimilaritySearchResults {
   const length = getSearchResultLength(id, maximumResults, queryCount);
   const usage = Buffer.STORAGE | Buffer.COPY_SRC;
+  const candidateCounts =
+    destinations.candidateCounts ??
+    (destinations.includeCandidateCounts
+      ? createTransientView(graph, id + '-candidate-counts', 'uint32', queryCount, usage)
+      : undefined);
   return {
-    outputIds: createTransientView(graph, id + '-result-ids', 'uint32', length, usage),
-    outputScores: createTransientView(graph, id + '-result-scores', 'float32', length, usage),
-    resultCounts: createTransientView(graph, id + '-result-counts', 'uint32', queryCount, usage),
-    ...(includeCandidateCounts
-      ? {
-          candidateCounts: createTransientView(
-            graph,
-            id + '-candidate-counts',
-            'uint32',
-            queryCount,
-            usage
-          )
-        }
-      : {})
+    outputIds:
+      destinations.outputIds ??
+      createTransientView(graph, id + '-result-ids', 'uint32', length, usage),
+    outputScores:
+      destinations.outputScores ??
+      createTransientView(graph, id + '-result-scores', 'float32', length, usage),
+    resultCounts:
+      destinations.resultCounts ??
+      createTransientView(graph, id + '-result-counts', 'uint32', queryCount, usage),
+    ...(candidateCounts ? {candidateCounts} : {})
   };
 }
 

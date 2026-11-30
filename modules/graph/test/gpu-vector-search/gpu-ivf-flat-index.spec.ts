@@ -808,7 +808,15 @@ it('replaces an IVF-flat index and its aligned Crossfilter contributions while t
         importedIndex.addSearchToGraph(graph, {...searchOptions, filterMask: previousMaskLayout})
       ).toThrow(/filterMask.*chunk/);
     }
-    importedIndex.addSearchToGraph(graph, {...searchOptions, filterMask: brush.mask});
+    graph.add(gpuIVFFlatSearch, {
+      ...searchOptions,
+      id: 'neighbors',
+      index: importedIndex,
+      filterMask: brush.mask
+    });
+    const neighbors = graph.getContribution('neighbors', gpuIVFFlatSearch);
+    expect(neighbors.outputIds).toBe(outputs.views.outputIds);
+    expect(neighbors.candidateCounts).toBe(outputs.views.candidateCounts);
 
     const {readback, wordCount} = addUint32Readback(graph, searchBuffers, 'selected-rows', [
       ...selected.selectedCounts.data,
