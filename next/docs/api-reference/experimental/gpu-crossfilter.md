@@ -49,7 +49,7 @@ Brush the map or scatterplot, adjust a histogram range, and try the preset scena
 ## Quick start[​](#quick-start "Direct link to Quick start")
 
 ```
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 
 import {gpuCrossfilter, type GPUCrossfilterResult} from '@luma.gl/graph/gpu-crossfilter';
 

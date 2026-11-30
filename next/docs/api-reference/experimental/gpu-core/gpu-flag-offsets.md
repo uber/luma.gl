@@ -42,7 +42,9 @@ Use `GPUScan` directly if no total count is needed. Use `GPUCompaction` if the o
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {GPUCommandGraph, GPUFlagOffsets} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+
+import {GPUFlagOffsets} from '@luma.gl/graph/gpu-primitives';
 
 
 

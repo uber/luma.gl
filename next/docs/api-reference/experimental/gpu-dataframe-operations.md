@@ -34,7 +34,7 @@ Import the dataframe facade only from its optional subpath. Arrow-specific uploa
 ```
 import {makeGPUAnalyticsTableFromArrowTable} from '@luma.gl/graph/arrow';
 
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 
 import {
 

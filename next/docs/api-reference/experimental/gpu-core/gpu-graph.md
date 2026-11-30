@@ -294,7 +294,9 @@ The compiler uses existing kernels and graph-owned scratch storage. Operations e
 `GPUCommandOperation` gives a command-node producer a logical value contract and named ports. The contract declares reads, writes, output types, and shapes for planning. The factory receives resources resolved for each execution, including the chunk boundaries produced by preceding CPU operations.
 
 ```
-import {GPUCommandOperation, GPUScan} from '@luma.gl/graph/gpu-core';
+import {GPUCommandOperation} from '@luma.gl/graph/gpu-graph';
+
+import {GPUScan} from '@luma.gl/graph/gpu-primitives';
 
 
 

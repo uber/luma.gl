@@ -125,7 +125,7 @@ Bind `simulation.combustionTexture` to the volume-rendering shader after the sim
 Use `gpuStepVolumetricFire` when a render pass should sample the updated volume in the same command graph. Choose the step inputs from the enclosing graph's execution parameters.
 
 ```
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 
 import {
 
@@ -167,7 +167,7 @@ const {combustion} = graph.getContribution<GPUStepVolumetricFireResult>('fire');
 Compile the graph after adding the render pass. Each encoding first uploads the fire parameters, advances the persistent volume, and lets the render pass sample the result. A shared frame makes one submission decision for the entire sequence.
 
 ```
-import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
+import {GPUGraphFrame} from '@luma.gl/graph/gpu-graph';
 
 
 

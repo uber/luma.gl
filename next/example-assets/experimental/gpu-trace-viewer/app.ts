@@ -2,41 +2,47 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {addGPUCommandNodes} from '@luma.gl/graph/gpu-core';
+import {addGPUCommandNodes} from '@luma.gl/graph/gpu-graph';
 import {ColumnPanel, type Panel} from '@deck.gl-community/panels';
 import {type Binding, Buffer, type Device, type RenderBundle} from '@luma.gl/core';
 import type {AnimationProps} from '@luma.gl/engine';
 import {AnimationLoopTemplate, Computation, Model} from '@luma.gl/engine';
 import {
   type CompiledGPUCommandGraph,
-  DispatchCommandBuffer,
-  DrawCommandBuffer,
-  GPUChunkedIndexedScatter,
   GPUCommandGraph,
   GPUCommandGraphAutotuner,
   GPUCommandGraphExecutionBudgetController,
-  GPUHistogram,
   type GPUCommandGraphEncoding,
   type GPUCommandGraphExecutionBudget,
   type GPUCommandGraphExecutionPlan,
   type GPUCommandGraphExecution,
   GPUCommandGraphInspector,
   type GPUCommandGraphInspectorObservation,
-  GPUHierarchyLayout,
-  GPUIndexPickingTarget,
-  GPUIndexedRangeCompaction,
-  GPUPartitionedIndexedRangeCompaction,
-  GPUReadbackRing,
-  type GPUReadbackTicket,
-  GPUVisibilityWorkflow,
-  INDEX_PICKING_READBACK_BYTE_LENGTH,
   type GraphBufferHandle,
   type GraphBufferUse,
   type GraphDataView,
   GraphVectorView,
-  decodeGPUIndexPickInfo,
   getGPUCommandGraphAdapterIdentity
-} from '@luma.gl/graph/gpu-core';
+} from '@luma.gl/graph/gpu-graph';
+import {
+  DispatchCommandBuffer,
+  DrawCommandBuffer,
+  GPUReadbackRing,
+  type GPUReadbackTicket
+} from '@luma.gl/graph/execution';
+import {
+  GPUChunkedIndexedScatter,
+  GPUHistogram,
+  GPUHierarchyLayout,
+  GPUIndexedRangeCompaction,
+  GPUPartitionedIndexedRangeCompaction
+} from '@luma.gl/graph/gpu-primitives';
+import {
+  GPUIndexPickingTarget,
+  GPUVisibilityWorkflow,
+  INDEX_PICKING_READBACK_BYTE_LENGTH,
+  decodeGPUIndexPickInfo
+} from '@luma.gl/graph/gpu-scene';
 import {
   FlatController,
   type FlatControllerPick,

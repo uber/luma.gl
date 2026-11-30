@@ -7,14 +7,15 @@ import {Buffer, Texture, type Device} from '@luma.gl/core';
 import {AnimationLoopTemplate, Model, type AnimationProps} from '@luma.gl/engine';
 import {
   decodeGPUIndexPickInfo,
-  GPUCommandGraph,
   GPUIndexPickingTarget,
-  GPUReadbackRing,
-  INDEX_PICKING_READBACK_BYTE_LENGTH,
+  INDEX_PICKING_READBACK_BYTE_LENGTH
+} from '@luma.gl/graph/gpu-scene';
+import {
+  GPUCommandGraph,
   type CompiledGPUCommandGraph,
-  type GPUReadbackTicket,
   type GraphBufferUse
-} from '@luma.gl/graph/gpu-core';
+} from '@luma.gl/graph/gpu-graph';
+import {GPUReadbackRing, type GPUReadbackTicket} from '@luma.gl/graph/execution';
 import {
   GPUGraphAlgorithmsData,
   GPUGraphAlgorithmsForceLayout,

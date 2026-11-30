@@ -76,7 +76,7 @@ Neither API is intended to replace the other. GPGPU provides a convenient portab
 The two APIs exchange caller-owned table resources without repacking them. A materialized GPGPU result is a `GPUVector`, which can be imported into a command graph:
 
 ```
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 
 
 

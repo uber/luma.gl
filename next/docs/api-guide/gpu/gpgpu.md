@@ -37,7 +37,7 @@ Operations stay lazy until evaluation. `cleanEvaluate()` retains the requested o
 ## Decisions and tradeoffs[​](#decisions-and-tradeoffs "Direct link to Decisions and tradeoffs")
 
 * Prefer GPGPU evaluators when portability and expression composition matter most.
-* Prefer `@luma.gl/graph/gpu-core` when WebGPU-only scheduling, GPU-written work counts, or multi-pass resource planning matter more than backend portability.
+* Prefer `@luma.gl/graph/gpu-primitives` when WebGPU-only scheduling, GPU-written work counts, or multi-pass resource planning matter more than backend portability.
 * Preserve source chunks in GPU vectors and tables instead of silently repacking streaming data.
 * Avoid readback between operations unless the CPU actually needs the result.
 

@@ -77,7 +77,7 @@ Here `accesses` contains reads of `x` and `scale` and a write of `scaled`. For a
 ```
 import {GPUGraph, gpuUpload} from '@luma.gl/graph/gpu-graph';
 
-import {gpuMultiplyAdd, gpuDotProduct} from '@luma.gl/graph/gpu-core';
+import {gpuMultiplyAdd, gpuDotProduct} from '@luma.gl/graph/gpu-graph';
 
 
 
@@ -200,7 +200,7 @@ A frame steps a caller-owned `GPUSphereWorld`, tests the solved heights and comp
 ```
 import {gpuStepSphereWorld} from '@luma.gl/graph/gpu-physics';
 
-import {gpuCompact, gpuExpression} from '@luma.gl/graph/gpu-core';
+import {gpuCompact, gpuExpression} from '@luma.gl/graph/gpu-graph';
 
 import type {GPUVector} from '@luma.gl/graph/gpu-data';
 

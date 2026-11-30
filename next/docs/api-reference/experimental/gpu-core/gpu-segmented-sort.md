@@ -38,7 +38,9 @@ Typical packed-segment workloads include mesh-local Morton permutations, tile-lo
 ## Example[​](#example "Direct link to Example")
 
 ```
-import {GPUCommandGraph, GPUSegmentedSort} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+
+import {GPUSegmentedSort} from '@luma.gl/graph/gpu-primitives';
 
 
 

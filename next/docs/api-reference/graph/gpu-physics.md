@@ -62,7 +62,7 @@ Use consistent units. Metres, kilograms and seconds are a useful convention; ang
 Add `gpuStepRigidBodyWorld`, borrow its `poseMatrices` for the draw pass, and compile the command graph once. Both passes record into the same frame.
 
 ```
-import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
+import {GPUGraphFrame} from '@luma.gl/graph/gpu-graph';
 
 
 

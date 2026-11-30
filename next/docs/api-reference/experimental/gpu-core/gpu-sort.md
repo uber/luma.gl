@@ -56,7 +56,9 @@ s
 Scroll page · Ctrl/⌘ + scroll to interact
 
 ```
-import {GPUCommandGraph, GPUSort} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+
+import {GPUSort} from '@luma.gl/graph/gpu-primitives';
 
 
 
@@ -120,7 +122,9 @@ device.submit(commandEncoder.finish());
 For independent batch order, import aligned input and output vectors directly:
 
 ```
-import {GPUBatchSort, GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUBatchSort} from '@luma.gl/graph/gpu-tables';
+
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 
 
 

@@ -5,7 +5,7 @@ Experimental WebGPU rigid-body dynamics with persistent contacts, an ordered ref
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 
 import {GPURigidBodyWorld} from '@luma.gl/graph/gpu-physics';
 

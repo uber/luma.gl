@@ -287,7 +287,7 @@ The result buffers are sized from the query row count at execution. IDs and scor
 ## Encode an exact nearest-neighbor search[​](#encode-an-exact-nearest-neighbor-search "Direct link to Encode an exact nearest-neighbor search")
 
 ```
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 
 import {
 
@@ -559,7 +559,7 @@ When `probeCount` is smaller than `listCount`, results are **approximate** becau
 Build an index into its default caller-owned buffers and submit the build once. Then use `importGPUIVFFlatIndex` to borrow those buffers in a reusable search graph on the same WebGPU device. The build graph can be destroyed after submission. Keep the embedding and index buffers alive while the search graph uses them.
 
 ```
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 
 import {gpuCrossfilterSelection} from '@luma.gl/graph/gpu-crossfilter';
 

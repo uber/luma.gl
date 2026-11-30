@@ -165,7 +165,7 @@ No source batches are concatenated, previously uploaded source columns are not r
 Both `GPUSplatGraphRenderer` and `GPUPagedSplatRenderer` accept a `GPUGraphFrame` in `prepare()` or `encode()`. Use it when the host may discard the frame before submitting. Splat uploads and preparation are recorded on the frame's encoder. If the frame is discarded, the renderer retries preparation on the next frame.
 
 ```
-import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
+import {GPUGraphFrame} from '@luma.gl/graph/gpu-graph';
 
 
 

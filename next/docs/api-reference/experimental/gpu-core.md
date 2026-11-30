@@ -8,7 +8,7 @@ For application code using named inputs and operation-defined results, start wit
 
 ## Overview[​](#overview "Direct link to Overview")
 
-GPU Core is the experimental WebGPU dataflow and scheduling layer in `@luma.gl/graph/gpu-core`. Applications and reusable contributors declare resources, compute/copy/render nodes, dependencies, conditions, and work estimates. A compiled graph allocates compatible transient resources, orders read/write hazards (resource conflicts), and records work into a caller-owned command encoder.
+GPU Core is the experimental WebGPU dataflow and scheduling layer in `@luma.gl/graph/gpu-primitives`. Applications and reusable contributors declare resources, compute/copy/render nodes, dependencies, conditions, and work estimates. A compiled graph allocates compatible transient resources, orders read/write hazards (resource conflicts), and records work into a caller-owned command encoder.
 
 GPU Core does not own command submission or the application frame loop. This makes it suitable for GPU-resident workflows that combine analysis, culling, indirect rendering, and bounded readback without synchronizing the source dataset through JavaScript.
 
@@ -219,7 +219,9 @@ firstInstance**0**
 ## Quick start[​](#quick-start "Direct link to Quick start")
 
 ```
-import {GPUCommandGraph, GPUScan} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+
+import {GPUScan} from '@luma.gl/graph/gpu-primitives';
 
 
 
@@ -275,21 +277,21 @@ See [Execution and composition](https://luma.gl/next/docs/api-reference/experime
 
 ## GPU Core feature card[​](#gpu-core-feature-card "Direct link to GPU Core feature card")
 
-| Capability                     | What it enables                                                                                       | Public surface                                     |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| **Declarative graph**          | One schedule for GPU preparation, analysis, indirect drawing, and picking                             | `GPUCommandGraph` and graph contributors           |
-| **Composable primitives**      | Masks, scans, sorting, traversal, BVHs, binning, reductions, histograms, FFTs, picking, and readback  | `GPU*` contributors from `@luma.gl/graph/gpu-core` |
-| **GPU-driven output**          | Bounded counts, compacted IDs, and indirect commands without source-data readback                     | `GPUScan`, `GPUCompaction`, `DrawCommandBuffer`    |
-| **Batch-preserving execution** | Ordered `GPUVector` chunks without silently repacking a dataset                                       | `GraphVectorView` and chunk-aware contributors     |
-| **Conditional execution**      | CPU-known work can be omitted and GPU-known empty work can resolve through indirect dispatch          | CPU predicates and GPU indirect conditions         |
-| **Multi-frame execution**      | Large immutable plans can advance in bounded resumable steps                                          | `planExecution()` and resumable execution          |
-| **Adaptive budgets**           | Measured queue time can tune bounded step sizes                                                       | `GPUCommandGraphExecutionBudgetController`         |
-| **Kernel autotuning**          | Equivalent supported kernels can be selected per adapter and workload                                 | `GPUCommandGraphAutotuner`                         |
-| **Instrumentation**            | Encode time, GPU timing, work estimates, allocations, dispatches, draws, and custom counters          | `GPUCommandGraphInspector` and timing reports      |
-| **Hazard scheduling**          | RAW, WAR, and WAW dependencies derive from resource uses                                              | Compiled schedule diagnostics                      |
-| **Transient reuse**            | Compatible resources share allocations when lifetimes do not overlap                                  | Allocation plan and reuse statistics               |
-| **Validation**                 | Binding aliases, device limits, unsupported features, and incomplete estimates fail before submission | Compilation and preflight reports                  |
-| **Explicit ownership**         | Applications retain submission, readback cadence, cancellation, and UI publication                    | Compile-and-encode lifecycle                       |
+| Capability                     | What it enables                                                                                       | Public surface                                      |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| **Declarative graph**          | One schedule for GPU preparation, analysis, indirect drawing, and picking                             | `GPUCommandGraph` and graph contributors            |
+| **Composable primitives**      | Masks, scans, sorting, traversal, BVHs, binning, reductions, histograms, FFTs, picking, and readback  | `GPU*` contributors from `@luma.gl/graph/execution` |
+| **GPU-driven output**          | Bounded counts, compacted IDs, and indirect commands without source-data readback                     | `GPUScan`, `GPUCompaction`, `DrawCommandBuffer`     |
+| **Batch-preserving execution** | Ordered `GPUVector` chunks without silently repacking a dataset                                       | `GraphVectorView` and chunk-aware contributors      |
+| **Conditional execution**      | CPU-known work can be omitted and GPU-known empty work can resolve through indirect dispatch          | CPU predicates and GPU indirect conditions          |
+| **Multi-frame execution**      | Large immutable plans can advance in bounded resumable steps                                          | `planExecution()` and resumable execution           |
+| **Adaptive budgets**           | Measured queue time can tune bounded step sizes                                                       | `GPUCommandGraphExecutionBudgetController`          |
+| **Kernel autotuning**          | Equivalent supported kernels can be selected per adapter and workload                                 | `GPUCommandGraphAutotuner`                          |
+| **Instrumentation**            | Encode time, GPU timing, work estimates, allocations, dispatches, draws, and custom counters          | `GPUCommandGraphInspector` and timing reports       |
+| **Hazard scheduling**          | RAW, WAR, and WAW dependencies derive from resource uses                                              | Compiled schedule diagnostics                       |
+| **Transient reuse**            | Compatible resources share allocations when lifetimes do not overlap                                  | Allocation plan and reuse statistics                |
+| **Validation**                 | Binding aliases, device limits, unsupported features, and incomplete estimates fail before submission | Compilation and preflight reports                   |
+| **Explicit ownership**         | Applications retain submission, readback cadence, cancellation, and UI publication                    | Compile-and-encode lifecycle                        |
 
 ## Examples[​](#examples "Direct link to Examples")
 

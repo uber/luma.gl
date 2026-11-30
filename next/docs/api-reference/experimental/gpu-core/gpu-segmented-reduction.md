@@ -60,7 +60,7 @@ This is useful for totals per group, edge-weight totals per graph vertex, statis
 Given offsets `[o0, o1, ... oN]`, output row `i` reduces `input[oi..o(i+1))`.
 
 ```
-import {GPUSegmentedReduction} from '@luma.gl/graph/gpu-core';
+import {GPUSegmentedReduction} from '@luma.gl/graph/gpu-primitives';
 
 
 

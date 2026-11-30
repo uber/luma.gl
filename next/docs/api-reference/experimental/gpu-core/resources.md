@@ -54,7 +54,7 @@ Program texture descriptors reuse `GraphTextureDescriptor` fields, including dep
 ```
 import {Texture} from '@luma.gl/core';
 
-import {GPUGraph, GPUGraphCompiler} from '@luma.gl/graph/gpu-core';
+import {GPUGraph, GPUGraphCompiler} from '@luma.gl/graph/gpu-graph';
 
 
 

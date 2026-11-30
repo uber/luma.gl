@@ -26,15 +26,11 @@ The primitive is renderer-independent. Cluster IDs can address meshlets, point-c
 **Common mistake**Do not discard overflow or total-count diagnostics when choosing LOD capacity.
 
 ```
-import {
+import {DrawCommandBuffer} from '@luma.gl/graph/execution';
 
-  DrawCommandBuffer,
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 
-  GPUCommandGraph,
-
-  GPUVirtualGeometrySelection
-
-} from '@luma.gl/graph/gpu-core';
+import {GPUVirtualGeometrySelection} from '@luma.gl/graph/gpu-scene';
 
 
 

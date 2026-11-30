@@ -2,7 +2,7 @@
 
 [Projection](https://luma.gl/next/docs/api-reference/experimental/gpu-project.md)[Geospatial Kernels](https://luma.gl/next/docs/api-reference/experimental/geospatial.md)[DGGS](https://luma.gl/next/docs/api-reference/experimental/gpu-dggs.md)[H3](https://luma.gl/next/docs/api-reference/experimental/gpu-h3.md)[A5](https://luma.gl/next/docs/api-reference/experimental/gpu-a5.md)
 
-The `@luma.gl/graph/geospatial` entry point provides small, side-effect-free WebGPU algorithms that add compute nodes to a `GPUCommandGraph`. This first set includes fixed-output projection and distance kernels plus a flat grid index and point-query workflow:
+The `@luma.gl/graph/gpu-geospatial` entry point provides small, side-effect-free WebGPU algorithms that add compute nodes to a `GPUCommandGraph`. This first set includes fixed-output projection and distance kernels plus a flat grid index and point-query workflow:
 
 * `GPUSinusoidalProjection`
 * `GPUHaversineDistance`
@@ -16,9 +16,9 @@ The `@luma.gl/graph/geospatial` entry point provides small, side-effect-free Web
 These classes structurally implement `GPUCommandGraphContributor`. Calling `addToGraph()` declares work, but does not compile the graph, submit commands, allocate caller-visible outputs, or read results back. Projection and simple pairwise distance kernels accept caller-allocated `GraphDataView` objects or matching `GraphVectorView` objects. The nested-offset point-in-polygon and nearest-linestring APIs, grid index, and point query consume fixed-width flat `GraphDataView` objects in V1.
 
 ```
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 
-import {GPUHaversineDistance} from '@luma.gl/graph/geospatial';
+import {GPUHaversineDistance} from '@luma.gl/graph/gpu-geospatial';
 
 
 

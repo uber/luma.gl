@@ -77,7 +77,9 @@ segmentOffsets    [0, 2, 3, 5]
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {GPUCommandGraph, GPUSegmentedLayout} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+
+import {GPUSegmentedLayout} from '@luma.gl/graph/gpu-primitives';
 
 
 

@@ -13,7 +13,7 @@ A `GPUGraphOperation` describes reusable scalar and vector ports and supplies a 
 ```
 import type {GPUGraphOperation} from '@luma.gl/graph/gpu-graph';
 
-import {GPUCompaction} from '@luma.gl/graph/gpu-core';
+import {GPUCompaction} from '@luma.gl/graph/gpu-primitives';
 
 
 

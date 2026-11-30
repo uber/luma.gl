@@ -9,24 +9,24 @@ import type {AnimationProps} from '@luma.gl/engine';
 import {AnimationLoopTemplate, Model, EffectRenderer} from '@luma.gl/engine';
 import {
   type CompiledGPUCommandGraph,
-  DrawCommandBuffer,
-  decodeGPUIndexPickInfo,
   GPUCommandGraph,
   type GPUCommandGraphEncoding,
   type GPUCommandGraphTimingReport,
-  GPUCommandGraphInspector,
+  GPUCommandGraphInspector
+} from '@luma.gl/graph/gpu-graph';
+import {DrawCommandBuffer, GPUReadbackRing, type GPUReadbackTicket} from '@luma.gl/graph/execution';
+import {
+  decodeGPUIndexPickInfo,
   GPUIndexPickingTarget,
-  GPUReadbackRing,
-  type GPUReadbackTicket,
   INDEX_PICKING_READBACK_BYTE_LENGTH
-} from '@luma.gl/graph/gpu-core';
+} from '@luma.gl/graph/gpu-scene';
 import {
   GPUGridIndex,
   type GPUGridIndexBounds,
   type GPUGridIndexSize,
   GPUPointSpatialQuery,
   type GPUPointSpatialQueryKind
-} from '@luma.gl/graph/geospatial';
+} from '@luma.gl/graph/gpu-geospatial';
 import {CompactDropdown} from '../../compact-dropdown';
 import {
   ExamplePanelManager,

@@ -123,7 +123,7 @@ Every vertex still scans every grid cell, even empty cells. With `V` vertices, `
 All graph contributors add work to the same caller-owned `GPUCommandGraph`. The following example assumes that the source columns, packed result vectors, spatial index buffers, and one-row status vectors already exist on the same WebGPU device:
 
 ```
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 
 import {
 

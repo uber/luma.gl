@@ -34,7 +34,9 @@ Typical workloads include mesh-local ray-tracing BLAS builds, spatial bins, inde
 ## Example[​](#example "Direct link to Example")
 
 ```
-import {GPUCommandGraph, GPUSegmentedBVH} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
+
+import {GPUSegmentedBVH} from '@luma.gl/graph/gpu-spatial-index';
 
 
 

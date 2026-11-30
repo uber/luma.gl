@@ -441,7 +441,7 @@ Render models with geometry and shader inputs, manage redraw and interaction, an
 A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebXR helpers.
 
 - [Experimental modules](https://luma.gl/next/docs/api-reference/experimental.md): A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebXR helpers.
-- [WebGPU Geospatial Kernels](https://luma.gl/next/docs/api-reference/experimental/geospatial.md): The @luma.gl/graph/geospatial entry point provides small, side-effect-free WebGPU
+- [WebGPU Geospatial Kernels](https://luma.gl/next/docs/api-reference/experimental/geospatial.md): The @luma.gl/graph/gpu-geospatial entry point provides small, side-effect-free WebGPU
 - [GPU A5](https://luma.gl/next/docs/api-reference/experimental/gpu-a5.md): @luma.gl/graph/gpu-a5 brings the same GPU-resident cell-center workflow to A5 indexes. Its API is
 - [GPU Core](https://luma.gl/next/docs/api-reference/experimental/gpu-core.md): From v10
 - [Compositional GPU architecture](https://luma.gl/next/docs/api-reference/experimental/gpu-core/compositional-architecture.md): Overview

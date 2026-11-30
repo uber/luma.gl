@@ -21,7 +21,7 @@ Construction allocates nothing, preserves source references and does not transfe
 Use `gpuTimeSeriesEnvelope` in `GPUGraph` when another GPU operation needs the per-bin results. For example, compute the span of each bin for a chart and keep the original sample IDs for picking. The graph can keep the full envelope private while returning spans, IDs, and counts.
 
 ```
-import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-core';
+import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-graph';
 
 import {gpuTimeSeriesEnvelope} from '@luma.gl/graph/gpu-timeseries';
 

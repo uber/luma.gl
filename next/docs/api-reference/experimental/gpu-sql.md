@@ -17,7 +17,7 @@ Use the loaders.gl adapter when a query originates in a loader, catalog, or appl
 ```
 import {parseSQLPredicate} from '@loaders.gl/sql';
 
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 
 import {planGPUDataFrameQuery} from './loaders-sql-query';
 
@@ -239,7 +239,7 @@ Use `compileArrowGPUSQLUnnest` from `@luma.gl/graph/arrow` when the source conta
 ```
 import {compileArrowGPUSQLUnnest} from '@luma.gl/graph/arrow';
 
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 
 
 
@@ -385,7 +385,7 @@ Use `compileGPUSQLGeneralJoin` for resident inputs with repeated right keys or c
 ```
 import {compileGPUSQLGeneralJoin} from '@luma.gl/graph/gpu-sql';
 
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 
 
 

@@ -317,7 +317,7 @@ To supply output storage, pass `run(bindings, {outputTargets: {transformed: dest
 Expression results are ordinary logical graph values, so a subsequent WebGPU operation can consume them:
 
 ```
-import {GPUGraphVectorMADD} from '@luma.gl/graph/gpu-core';
+import {GPUGraphVectorMADD} from '@luma.gl/graph/gpu-graph';
 
 
 

@@ -70,7 +70,7 @@ const {normals} = await compiledGraph.run({inputs: {positions, indices, offsets,
 Pass graph views of the original mesh to a `GPUCommandGraph`. Smoothing and normal generation reuse the original topology. The graph allocates the produced positions and normals.
 
 ```
-import {GPURenderInputs} from '@luma.gl/graph/gpu-core';
+import {GPURenderInputs} from '@luma.gl/graph/gpu-graph';
 
 import {
 

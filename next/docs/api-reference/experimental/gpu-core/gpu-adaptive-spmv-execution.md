@@ -50,7 +50,7 @@ scalar subgroup     workgroup      long-row
 ```
 
 ```
-import {GPUAdaptiveSpMV} from '@luma.gl/graph/gpu-core';
+import {GPUAdaptiveSpMV} from '@luma.gl/graph/gpu-primitives';
 
 
 

@@ -1,6 +1,6 @@
 # GPUCommandGraph
 
-Use `GPUCommandGraph` and `CompiledGPUCommandGraph` from `@luma.gl/graph/gpu-graph` for execution scheduling. They are also exported by `@luma.gl/graph` and `@luma.gl/graph/gpu-core`. Use `GPUGraph` to author semantic operations and `GPUGraphCompiler` to lower them to this command graph. Option and result types retain their `GPUCommandGraph` prefixes. Graph analytics live separately in `@luma.gl/graph/gpu-graph-algorithms`, using `GPUGraphAlgorithmsData`.
+Use `GPUCommandGraph` and `CompiledGPUCommandGraph` from `@luma.gl/graph/gpu-graph` for execution scheduling. They are also exported by `@luma.gl/graph` and `@luma.gl/graph/gpu-graph`. Use `GPUGraph` to author semantic operations and `GPUGraphCompiler` to lower them to this command graph. Option and result types retain their `GPUCommandGraph` prefixes. Graph analytics live separately in `@luma.gl/graph/gpu-graph-algorithms`, using `GPUGraphAlgorithmsData`.
 
 [Command Graph](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-command-graph.md)[Buffers and textures](https://luma.gl/next/docs/api-reference/experimental/gpu-core/resources.md)[Incremental Execution](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-incremental-execution.md)[Texture History](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-texture-history.md)[Readback Ring](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-readback-ring.md)[Indirect Draw](https://luma.gl/next/docs/api-reference/experimental/gpu-core/draw-command-buffer.md)
 
@@ -259,7 +259,7 @@ Declares a caller-owned `Texture` or ready `DynamicTexture`. Texture descriptors
 ```
 import {Texture} from '@luma.gl/core';
 
-import {GPUCommandGraph, GPUGraphFrame, GPUGraphFrameHistory, GPUTextureHistory} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph, GPUGraphFrame, GPUGraphFrameHistory, GPUTextureHistory} from '@luma.gl/graph/gpu-graph';
 
 
 
@@ -824,7 +824,7 @@ Destroys compiled node resources, cached views/framebuffers, and physical transi
 `GPUCommandGraphInspector` is a data-only collector for one or more compiled graphs. Its non-owning observation handle registers a graph and records synchronous CPU measurements whenever encoding is routed through the handle. Optional GPU timestamp readback remains explicit and happens only after the caller submits the command buffer:
 
 ```
-import {GPUCommandGraphInspector} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraphInspector} from '@luma.gl/graph/gpu-graph';
 
 
 
@@ -932,7 +932,7 @@ For application-sized dispatches, call the budget controller's `observeInvocatio
 `GPUBufferCapture` copies a typed view into a caller-owned output view at its position in the command graph. A later operation can overwrite the source or reuse its transient allocation while the copied snapshot remains available. Submit the graph before reading the output buffer. Each encoding replaces the same snapshot, so read it before submitting another encoding when every run must be retained.
 
 ```
-import {GPUBufferCapture} from '@luma.gl/graph/gpu-core';
+import {GPUBufferCapture} from '@luma.gl/graph/gpu-graph';
 
 
 
@@ -948,7 +948,7 @@ A capture inserts a copy boundary between compute passes. Its preflight entry re
 `GPUIterationBatch` compiles a fixed number of rounds and reuses that graph across submissions. A borrowed four-byte `active` buffer holds a uint32 continuation flag. Nonzero permits work and zero means convergence. Supply `COPY_SRC | COPY_DST` usage and initialize it before a new solve. The executor reads this word once after each submission, then submits another batch if needed.
 
 ```
-import {GPUIterationBatch} from '@luma.gl/graph/gpu-core';
+import {GPUIterationBatch} from '@luma.gl/graph/gpu-graph';
 
 
 

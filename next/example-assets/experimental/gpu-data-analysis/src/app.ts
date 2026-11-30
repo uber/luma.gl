@@ -6,17 +6,16 @@ import {makeArrowFixedSizeListVector, makeGPUVectorFromArrow} from '@luma.gl/gra
 import {bindSQLPredicate, parseSQLPredicate, queryArrowTable} from '@loaders.gl/sql';
 import {Buffer, luma, type Device} from '@luma.gl/core';
 import {mountStreamingPanel} from './streaming-panel';
+import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {
-  GPUCommandGraph,
   GPUGather,
   GPUGridAggregation,
-  GPUGridBinning,
   GPUGroupAggregation,
   GPUHistogram,
   GPUReduction,
-  GPUScan,
-  type CompiledGPUCommandGraph
-} from '@luma.gl/graph/gpu-core';
+  GPUScan
+} from '@luma.gl/graph/gpu-primitives';
+import {GPUGridBinning} from '@luma.gl/graph/gpu-geospatial';
 import {
   GPUDataFrame,
   type GPUDataFrameQueryContribution,

@@ -59,7 +59,7 @@ device.submit(commandEncoder.finish());
 Use `gpuStepSpectralOcean` when a renderer or compute pass consumes the ocean fields in the same command graph. One compiled graph can encode repeatedly with new time and reset parameters.
 
 ```
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 
 import {
 

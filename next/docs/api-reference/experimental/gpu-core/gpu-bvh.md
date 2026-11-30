@@ -122,7 +122,7 @@ import {BoxIndex} from '@math.gl/geometry/spatial-index';
 
 import {Buffer} from '@luma.gl/core';
 
-import {packGPUBVHBounds} from '@luma.gl/graph/gpu-core';
+import {packGPUBVHBounds} from '@luma.gl/graph/gpu-spatial-index';
 
 
 

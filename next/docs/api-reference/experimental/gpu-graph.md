@@ -13,7 +13,7 @@ Use GPU Graph Algorithms for repeated analytics over a graph already stored on t
 ## Quick start[​](#quick-start "Direct link to Quick start")
 
 ```
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 
 import {
 
