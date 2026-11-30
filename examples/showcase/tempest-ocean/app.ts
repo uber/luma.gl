@@ -16,6 +16,7 @@ import {hdrBloom, toneMappingEffect} from '@luma.gl/engine/effects';
 import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-core';
 import {
   gpuStepSpectralOcean,
+  type GPUStepSpectralOceanProps,
   type GPUStepSpectralOceanResult,
   type SpectralOceanSimulationEncodeOptions
 } from '@luma.gl/graph/gpu-simulation';
@@ -150,9 +151,9 @@ export default class TempestOceanAnimationLoopTemplate extends AnimationLoopTemp
     using graph = new GPUCommandGraph<SpectralOceanSimulationEncodeOptions>(device, {
       id: 'tempest-ocean-frame'
     });
-    graph.add(gpuStepSpectralOcean, {
+    graph.add<GPUStepSpectralOceanProps>(gpuStepSpectralOcean, {
       id: 'tempest-ocean-simulation',
-      getStepOptions: (options: SpectralOceanSimulationEncodeOptions) => options,
+      getStepOptions: options => options,
       resolution: simulationResolution,
       patchSize,
       windDirection: [0.86, 0.5],

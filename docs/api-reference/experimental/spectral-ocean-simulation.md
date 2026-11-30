@@ -50,15 +50,16 @@ command graph. One compiled graph can encode repeatedly with new time and reset 
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
 import {
   gpuStepSpectralOcean,
+  type GPUStepSpectralOceanProps,
   type SpectralOceanSimulationEncodeOptions
 } from '@luma.gl/graph/gpu-simulation';
 
 using graph = new GPUCommandGraph<SpectralOceanSimulationEncodeOptions>(device);
-graph.add(gpuStepSpectralOcean, {
+graph.add<GPUStepSpectralOceanProps>(gpuStepSpectralOcean, {
   id: 'ocean',
   resolution: 256,
   patchSize: 512,
-  getStepOptions: (options: SpectralOceanSimulationEncodeOptions) => options
+  getStepOptions: options => options
 });
 const {displacement, normalFoam} = graph.getContribution('ocean', gpuStepSpectralOcean);
 
