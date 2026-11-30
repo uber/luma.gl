@@ -50,73 +50,71 @@ index grid and never silently resample or reorient it.
 
 ## Composing a pipeline
 
-The application creates and imports every persistent input and output. GPU Volume Algorithms contributors declare
-the nodes and any bounded transient scratch:
+Pass one grid shape through the stages. Bind packed x-fastest samples by name. The graph
+allocates intermediate masks, validity, and labels from the grid dimensions.
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUGraph} from '@luma.gl/graph';
 import {
-  GPUVolumeConnectedComponents,
-  GPUVolumeDilation,
-  GPUVolumeRegionMeasurements,
-  GPUVolumeThreshold
+  gpuVolumeConnectedComponents,
+  gpuVolumeMorphology,
+  gpuVolumeRegionMeasurements,
+  gpuVolumeThreshold
 } from '@luma.gl/graph/lucim';
 
-const graph = new GPUCommandGraph(device, {id: 'volume-segmentation'});
+const grid = {width, height, depth};
+const graph = new GPUGraph();
+graph.addInput('density', {type: 'vector', format: 'float32'});
+graph
+  .add(gpuVolumeThreshold, {
+    ...grid,
+    input: {values: 'density', noDataValue: -999},
+    threshold: 0.42,
+    output: 'seeds',
+    outputValidity: 'seedValidity'
+  })
+  .add(gpuVolumeMorphology, {
+    ...grid,
+    input: {values: 'seeds', validity: 'seedValidity'},
+    mode: 'binary',
+    operation: 'dilate',
+    radius: 1,
+    structuringElement: 'ball',
+    noDataPolicy: 'ignore',
+    output: 'expanded',
+    outputValidity: 'expandedValidity'
+  })
+  .add(gpuVolumeConnectedComponents, {
+    ...grid,
+    input: {values: 'expanded', validity: 'expandedValidity'},
+    output: 'labels',
+    outputValidity: 'labelValidity',
+    converged: 'converged',
+    connectivity: 26
+  })
+  .add(gpuVolumeRegionMeasurements, {
+    ...grid,
+    labels: 'labels',
+    labelValidity: 'labelValidity',
+    output: {voxelCounts: 'counts', minimumCoordinates: 'minimum', maximumCoordinates: 'maximum'},
+    overflow: 'overflow'
+  });
 
-new GPUVolumeThreshold({
-  width,
-  height,
-  depth,
-  input: densityChannel,
-  output: thresholdMask,
-  threshold: 0.42
-}).addToGraph(graph);
-
-new GPUVolumeDilation({
-  mode: 'binary',
-  width,
-  height,
-  depth,
-  radius: 1,
-  structuringElement: 'ball',
-  input: {id: 'threshold', format: 'uint32', values: thresholdMask},
-  output: expandedMask,
-  outputValidity: expandedValidity
-}).addToGraph(graph);
-
-new GPUVolumeConnectedComponents({
-  width,
-  height,
-  depth,
-  input: {
-    id: 'expanded',
-    format: 'uint32',
-    values: expandedMask,
-    validity: expandedValidity
-  },
-  output: labels,
-  outputValidity: labelValidity,
-  converged,
-  connectivity: 26
-}).addToGraph(graph);
-
-new GPUVolumeRegionMeasurements({
-  width,
-  height,
-  depth,
-  labels,
-  labelValidity,
-  output: {voxelCounts, minimumCoordinates, maximumCoordinates},
-  overflow
-}).addToGraph(graph);
-
-const compiled = graph.compile();
-compiled.encode(commandEncoder, {parameters: undefined});
+const compiled = graph.compile(device, {
+  outputs: ['counts', 'minimum', 'maximum', 'converged', 'overflow']
+});
+const regions = await compiled.run({inputs: {density}});
 ```
 
-Compilation owns pipelines and transient buffers. The compiled graph borrows imports, records into
-the caller's encoder, and does not submit commands or read results back.
+Threshold validity distinguishes nodata from valid background. Pass it to morphology so missing
+voxels stay missing. With `noDataPolicy: 'ignore'`, a valid voxel can still use its other
+neighbors. Inspect `converged` and `overflow` before using the measurements.
+
+Use `compiled.prepare({inputs})` to record the same pipeline into a caller-owned encoder.
+If the application already has physical buffer views, add the existing
+`GPUVolumeThreshold`, `GPUVolumeMorphology`, `GPUVolumeConnectedComponents`, and
+`GPUVolumeRegionMeasurements` contributors directly to a `GPUCommandGraph`. That API borrows
+the supplied inputs and outputs.
 
 ## Morphology
 

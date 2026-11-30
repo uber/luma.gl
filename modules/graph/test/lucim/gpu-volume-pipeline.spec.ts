@@ -3,15 +3,140 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device, type VertexFormat} from '@luma.gl/core';
-import {GPUCommandGraph, type GraphDataView} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph, GPUGraph, type GraphDataView} from '@luma.gl/graph/gpu-core';
+import {GPUVector} from '@luma.gl/graph/gpu-data';
 import {
+  gpuVolumeConnectedComponents,
+  gpuVolumeMorphology,
+  gpuVolumeRegionMeasurements,
+  gpuVolumeThreshold,
   GPUVolumeConnectedComponents,
   GPUVolumeDilation,
   GPUVolumeRegionMeasurements,
   GPUVolumeThreshold
 } from '@luma.gl/graph/lucim';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {expect, it} from 'vitest';
+import {expect, it, vi} from 'vitest';
+
+it('composes named volume operations without losing nodata or submitting between stages', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const grid = {width: 3, height: 1, depth: 2};
+  const voxels = new GPUVector({
+    type: 'buffer',
+    format: 'sint32',
+    length: 6,
+    ownsBuffer: true,
+    buffer: makeBuffer(device, Int32Array.of(5, -999, 5, 0, 0, 0))
+  });
+  const validity = new GPUVector({
+    type: 'buffer',
+    format: 'uint32',
+    length: 6,
+    ownsBuffer: true,
+    buffer: makeBuffer(device, Uint32Array.of(1, 1, 1, 1, 0, 1))
+  });
+  const cutoff = new GPUVector({
+    type: 'buffer',
+    format: 'float32',
+    length: 1,
+    ownsBuffer: true,
+    buffer: makeBuffer(device, Float32Array.of(8))
+  });
+  const graph = new GPUGraph();
+  graph.addInput('voxels', {type: 'vector', format: 'sint32'});
+  graph.addInput('validity', {type: 'vector', format: 'uint32'});
+  graph.addInput('cutoff', {type: 'vector', format: 'float32'});
+  graph
+    .add(gpuVolumeThreshold, {
+      ...grid,
+      input: {values: 'voxels', validity: 'validity', noDataValue: -999, scale: 2},
+      threshold: 'cutoff',
+      output: 'seeds',
+      outputValidity: 'seedValidity'
+    })
+    .add(gpuVolumeMorphology, {
+      ...grid,
+      input: {values: 'seeds', validity: 'seedValidity'},
+      mode: 'binary',
+      operation: 'dilate',
+      radius: 1,
+      structuringElement: 'octahedron',
+      noDataPolicy: 'ignore',
+      output: 'expanded',
+      outputValidity: 'expandedValidity'
+    })
+    .add(gpuVolumeConnectedComponents, {
+      ...grid,
+      input: {values: 'expanded', validity: 'expandedValidity'},
+      connectivity: 6,
+      output: 'labels',
+      outputValidity: 'labelValidity',
+      converged: 'converged'
+    })
+    .add(gpuVolumeRegionMeasurements, {
+      ...grid,
+      labels: 'labels',
+      labelValidity: 'labelValidity',
+      output: {voxelCounts: 'counts', minimumCoordinates: 'minimum', maximumCoordinates: 'maximum'},
+      overflow: 'overflow'
+    });
+  const compiled = graph.compile(device, {
+    outputs: {
+      counts: {type: 'vector', format: 'uint32'},
+      maximum: {type: 'vector', format: 'uint32x3'},
+      labelValidity: {type: 'vector', format: 'uint32'},
+      converged: {type: 'vector', format: 'uint32'},
+      overflow: {type: 'vector', format: 'uint32'}
+    }
+  });
+  const input = {voxels, validity, cutoff};
+  const encoder = device.createCommandEncoder();
+  const readback = device.createBuffer({
+    byteLength: (6 + 18 + 6 + 2) * 4,
+    usage: Buffer.COPY_DST | Buffer.MAP_READ
+  });
+  const submit = vi.spyOn(device, 'submit');
+  try {
+    const execution = compiled.prepare({inputs: input});
+    const {counts, maximum, labelValidity, converged, overflow} = execution.outputs;
+    const outputs = [counts, maximum, labelValidity, converged, overflow];
+    try {
+      execution.encode(encoder);
+      let destinationOffset = 0;
+      for (const vector of outputs) {
+        const chunk = vector.data[0];
+        const size = chunk.length * (vector.format === 'uint32x3' ? 12 : 4);
+        encoder.copyBufferToBuffer({
+          sourceBuffer: chunk.buffer instanceof Buffer ? chunk.buffer : chunk.buffer.buffer,
+          sourceOffset: chunk.byteOffset,
+          destinationBuffer: readback,
+          destinationOffset,
+          size
+        });
+        destinationOffset += size;
+      }
+      expect(submit).not.toHaveBeenCalled();
+      device.submit(encoder.finish());
+      const values = await readUint32(readback, 32);
+      expect(values.slice(0, 6)).toEqual([2, 0, 2, 0, 0, 0]);
+      expect(values.slice(6, 15)).toEqual([1, 1, 2, 0, 0, 0, 3, 1, 2]);
+      expect(values.slice(24, 30)).toEqual([1, 0, 1, 1, 0, 1]);
+      expect(values.slice(30)).toEqual([1, 0]);
+    } finally {
+      execution.destroy();
+      for (const vector of outputs) vector.destroy();
+    }
+  } finally {
+    submit.mockRestore();
+    encoder.destroy();
+    readback.destroy();
+    compiled.destroy();
+    for (const vector of Object.values(input)) vector.destroy();
+  }
+});
 
 it('GPU Volume Algorithms composes threshold, morphology, 3D components, and region bounds without readback', async () => {
   const device = await getWebGPUTestDevice();
@@ -188,7 +313,10 @@ it('GPU Volume Algorithms composes threshold, morphology, 3D components, and reg
   void 0;
 });
 
-function makeBuffer(device: Device, dataOrLength: Float32Array | number): Buffer {
+function makeBuffer(
+  device: Device,
+  dataOrLength: Float32Array | Int32Array | Uint32Array | number
+): Buffer {
   const usage = Buffer.STORAGE | Buffer.COPY_SRC | Buffer.COPY_DST;
   return typeof dataOrLength === 'number'
     ? device.createBuffer({byteLength: Math.max(dataOrLength, 1) * 4, usage})
