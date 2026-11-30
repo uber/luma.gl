@@ -380,6 +380,29 @@ export class WebGPUDevice extends Device {
   readonly clockCorrelator = new GPUClockCorrelator();
 
   submit(commandBuffer?: WebGPUCommandBuffer): void {
+    this.submitCommandBuffer(commandBuffer, false);
+  }
+
+  /** @internal Submits an explicit buffer and waits for queue validation. */
+  async submitChecked(commandBuffer: WebGPUCommandBuffer): Promise<void> {
+    let validation: Promise<GPUError | null>;
+    this.handle.pushErrorScope('validation');
+    try {
+      this.submitCommandBuffer(commandBuffer, true);
+    } finally {
+      validation = this.handle.popErrorScope();
+      // Preserve a synchronous submission exception if popping the scope also rejects.
+      void validation.catch(() => {});
+    }
+    const error = await validation;
+    if (error) throw error;
+  }
+
+  /** Submits the command buffer and manages profiling and temporary resource lifetimes. */
+  private submitCommandBuffer(
+    commandBuffer: WebGPUCommandBuffer | undefined,
+    checked: boolean
+  ): void {
     let submittedCommandEncoder: WebGPUCommandEncoder | null = null;
     if (!commandBuffer) {
       ({submittedCommandEncoder, commandBuffer} = this._finalizeDefaultCommandEncoderForSubmit());
@@ -391,7 +414,7 @@ export class WebGPUDevice extends Device {
     const transientUploadBuffers = commandBuffer.transientUploadBuffers;
     let didSubmit = false;
     try {
-      this.pushErrorScope('validation');
+      if (!checked) this.pushErrorScope('validation');
       const queueSubmitStartTime = profiler ? getTimestamp() : 0;
       const submissionTime = commandBuffer.timestampSnapshots.length ? performance.now() : 0;
       this.handle.queue.submit([commandBuffer.handle]);
@@ -407,10 +430,12 @@ export class WebGPUDevice extends Device {
         profiler.queueSubmitTimeMs =
           (profiler.queueSubmitTimeMs || 0) + (getTimestamp() - queueSubmitStartTime);
       }
-      this.popErrorScope((error: GPUError) => {
-        this.reportError(new Error(`${this} command submission: ${error.message}`), this)();
-        this.debug();
-      });
+      if (!checked) {
+        this.popErrorScope((error: GPUError) => {
+          this.reportError(new Error(`${this} command submission: ${error.message}`), this)();
+          this.debug();
+        });
+      }
 
       if (submittedCommandEncoder) {
         const submitResolveKickoffStartTime = profiler ? getTimestamp() : 0;
