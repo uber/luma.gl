@@ -24,18 +24,30 @@ algorithm whose result is immediately needed on the CPU, a CPU graph library may
 
 ```ts
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
-import {GPUGraphAlgorithmsData, GPUGraphAlgorithmsPageRank, GPUGraphAlgorithmsTopology} from '@luma.gl/graph/gpu-graph-algorithms';
+import {
+  GPUGraphAlgorithmsData,
+  gpuGraphTopology,
+  gpuPageRank,
+  type GPUGraphAlgorithmsTopology,
+  type GPUPageRankResult
+} from '@luma.gl/graph/gpu-graph-algorithms';
 
-const graph = new GPUCommandGraph({device, id: 'graph-analysis'});
-const topology = new GPUGraphAlgorithmsTopology({device, graph, edges, vertexCount});
-const pageRank = new GPUGraphAlgorithmsPageRank({device, graph, topology});
+const edgeData = new GPUGraphAlgorithmsData({vertexCount, sourceVertices, targetVertices});
+using graph = new GPUCommandGraph(device, {id: 'graph-analysis'});
+graph.add(gpuGraphTopology, {id: 'csr', graph: edgeData, reverse: edgeData.directed});
+const topology = graph.getContribution<GPUGraphAlgorithmsTopology>('csr');
+graph.add(gpuPageRank, {id: 'importance', topology});
+const {output: scores} = graph.getContribution<GPUPageRankResult>('importance');
 
-pageRank.addPasses();
-const compiledGraph = graph.compile();
+// Add consumers of scores before compiling.
+using compiled = graph.compile();
+compiled.encode(commandEncoder, {parameters: undefined});
+device.submit(commandEncoder.finish());
 ```
 
-The application compiles, encodes, submits, and decides whether a bounded result should be read
-back. Operations contribute nodes and graph views only.
+The graph owns the CSR buffers and scores. The application supplies the edge columns and decides
+when to encode, submit, or read back a result. Use the same topology for other algorithms, such as
+[breadth-first search](./gpu-graph-traversal.md#build-topology-and-traverse-in-one-command-graph).
 
 ## Core concepts and data model
 

@@ -16,6 +16,10 @@ import {
   type GPUGraphAlgorithmsBreadthFirstSearchProps
 } from './gpu-graph-breadth-first-search';
 import {
+  GPUGraphAlgorithmsPageRank,
+  type GPUGraphAlgorithmsPageRankProps
+} from './gpu-graph-page-rank';
+import {
   GPUGraphAlgorithmsTopology,
   type GPUGraphAlgorithmsAdjacency,
   type GPUGraphAlgorithmsTopologyProps
@@ -159,6 +163,53 @@ export const gpuBreadthFirstSearch = {
     }
   }
 } as const satisfies GPUCommandGraphContributor<void, GPUBreadthFirstSearchProps>;
+
+/** Rank vertices using the same graph-owned or imported CSR topology as traversal. */
+export type GPUPageRankProps = Omit<
+  GPUGraphAlgorithmsPageRankProps,
+  'id' | 'output' | 'residual'
+> & {
+  id: string;
+  /** Publish the final iteration's L1 score change. */
+  includeResidual?: boolean;
+};
+
+/** Borrowed vertex-aligned scores and optional final L1 rank change. */
+export type GPUPageRankResult = Pick<GPUGraphAlgorithmsPageRankProps, 'output' | 'residual'>;
+
+/** Contribute PageRank without rebuilding topology or allocating destinations in application code. */
+export const gpuPageRank = {
+  [gpuCommandGraphContribution]<Parameters>(
+    commandGraph: GPUCommandGraph<Parameters>,
+    {includeResidual, ...props}: GPUPageRankProps
+  ): GPUCommandGraphContribution<GPUPageRankResult> {
+    const {id, topology} = props;
+    const {device} = commandGraph;
+    const vectors: GPUVector[] = [];
+    const destroy = () => {
+      for (const vector of vectors) vector.destroy();
+    };
+    try {
+      const result = {
+        output: allocateOutput(
+          device,
+          vectors,
+          id + '-scores',
+          'float32',
+          topology.graph.vertexCount
+        ),
+        ...(includeResidual
+          ? {residual: allocateOutput(device, vectors, id + '-residual', 'float32', 1)}
+          : {})
+      };
+      new GPUGraphAlgorithmsPageRank({...props, ...result}).addToGraph(commandGraph);
+      return {result, destroy};
+    } catch (error) {
+      destroy();
+      throw error;
+    }
+  }
+} as const satisfies GPUCommandGraphContributor<void, GPUPageRankProps>;
 
 function allocateOutput<Format extends 'uint32' | 'float32'>(
   device: Device,

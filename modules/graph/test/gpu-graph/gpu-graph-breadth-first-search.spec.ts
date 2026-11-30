@@ -8,6 +8,8 @@ import {
   GPUGraphAlgorithmsData,
   gpuGraphTopology,
   gpuBreadthFirstSearch,
+  gpuPageRank,
+  type GPUPageRankResult,
   type GPUBreadthFirstSearchResult,
   GPUGraphAlgorithmsBreadthFirstSearch,
   GPUGraphAlgorithmsTopology,
@@ -293,7 +295,7 @@ const searchScenarios: SearchScenario[] = [
   }
 ];
 
-it('composes graph-owned CSR, shortest paths, and stable neighborhood compaction', async ({
+it('shares one CSR build across traversal, PageRank, and neighborhood compaction', async ({
   skip
 }) => {
   const device = await getWebGPUTestDevice();
@@ -311,7 +313,7 @@ it('composes graph-owned CSR, shortest paths, and stable neighborhood compaction
       sourceVertices: createInput('sources', [[0], [1, 2]]),
       targetVertices: createInput('targets', [[1], [2, 3]])
     });
-    commandGraph.add(gpuGraphTopology, {id: 'csr', graph});
+    commandGraph.add(gpuGraphTopology, {id: 'csr', graph, reverse: true});
     const topology = commandGraph.getContribution<GPUGraphAlgorithmsTopology>('csr');
     commandGraph.add(gpuBreadthFirstSearch, {
       id: 'neighborhood',
@@ -321,6 +323,15 @@ it('composes graph-owned CSR, shortest paths, and stable neighborhood compaction
     });
     const {distances, predecessors, mask} =
       commandGraph.getContribution<GPUBreadthFirstSearchResult>('neighborhood');
+    commandGraph.add(gpuPageRank, {
+      id: 'importance',
+      topology,
+      damping: 0.5,
+      iterations: 1,
+      includeResidual: true
+    });
+    const {output: scores, residual} =
+      commandGraph.getContribution<GPUPageRankResult>('importance');
     const vertexIds = createInput('stable-ids', [[10, 20, 30, 40, 50]]);
     const selected = createOutput('selected', graph.vertexCount);
     const count = createOutput('count', 1);
@@ -333,30 +344,63 @@ it('composes graph-owned CSR, shortest paths, and stable neighborhood compaction
       })
     );
     const compiled = commandGraph.compile();
+    const encoder = device.createCommandEncoder();
+    const readback = device.createBuffer({
+      byteLength: 88,
+      usage: Buffer.COPY_DST | Buffer.MAP_READ
+    });
+    const submit = vi.spyOn(device, 'submit');
     try {
-      const encoder = device.createCommandEncoder();
+      expect(
+        compiled.stats.nodeOrder.filter(id => /^csr-(forward|reverse)-initialize$/.test(id))
+      ).toEqual(['csr-forward-initialize', 'csr-reverse-initialize']);
       compiled.encode(encoder, {parameters: undefined});
+      let destinationOffset = 0;
+      for (const vector of [distances, predecessors, count, selected, scores, residual!]) {
+        const chunk = vector.data[0];
+        const size = chunk.length * 4;
+        encoder.copyBufferToBuffer({
+          sourceBuffer: chunk.buffer instanceof Buffer ? chunk.buffer : chunk.buffer.buffer,
+          sourceOffset: chunk.byteOffset,
+          destinationBuffer: readback,
+          destinationOffset,
+          size
+        });
+        destinationOffset += size;
+      }
+      expect(submit).not.toHaveBeenCalled();
       device.submit(encoder.finish());
-      expect(await readUint32Vector(distances)).toEqual([
+      const bytes = await readback.readAsync();
+      const integers = new Uint32Array(bytes.buffer, bytes.byteOffset, 16);
+      expect(Array.from(integers.slice(0, 5))).toEqual([
         0,
         1,
         2,
         UNREACHABLE_VERTEX,
         UNREACHABLE_VERTEX
       ]);
-      expect(await readUint32Vector(predecessors)).toEqual([
+      expect(Array.from(integers.slice(5, 10))).toEqual([
         UNREACHABLE_VERTEX,
         0,
         1,
         UNREACHABLE_VERTEX,
         UNREACHABLE_VERTEX
       ]);
-      expect(await readUint32Vector(count)).toEqual([3]);
-      expect((await readUint32Vector(selected)).slice(0, 3)).toEqual([10, 20, 30]);
+      expect(Array.from(integers.slice(10, 14))).toEqual([3, 10, 20, 30]);
+      const ranks = new Float32Array(bytes.buffer, bytes.byteOffset + 64, 6);
+      // One iteration from uniform scores. Vertices 3 and 4 contribute dangling mass.
+      for (const [index, expected] of [0.14, 0.24, 0.24, 0.24, 0.14, 0.24].entries()) {
+        expect(ranks[index]).toBeCloseTo(expected, 5);
+      }
     } finally {
+      submit.mockRestore();
+      readback.destroy();
+      encoder.destroy();
       compiled.destroy();
     }
     expect(mask.data[0].buffer.destroyed).toBe(true);
+    expect(scores.data[0].buffer.destroyed).toBe(true);
+    expect(residual!.data[0].buffer.destroyed).toBe(true);
     expect(topology.forward.offsets.data[0].buffer.destroyed).toBe(true);
     expect(buffers.every(buffer => !buffer.destroyed)).toBe(true);
   } finally {

@@ -69,7 +69,10 @@ export type {GPUGraphAlgorithmsModularityViews} from './gpu-graph-modularity-vie
 export {
   gpuGraphTopology,
   gpuBreadthFirstSearch,
+  gpuPageRank,
   type GPUGraphTopologyProps,
   type GPUBreadthFirstSearchProps,
-  type GPUBreadthFirstSearchResult
-} from './gpu-graph-traversal-contributions';
+  type GPUBreadthFirstSearchResult,
+  type GPUPageRankProps,
+  type GPUPageRankResult
+} from './gpu-graph-contributions';

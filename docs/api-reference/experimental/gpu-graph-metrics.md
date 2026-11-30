@@ -150,16 +150,21 @@ those citations without asking how influential their sources are; PageRank propa
 additional context through the surrounding network.
 
 ```ts
-import {GPUGraphAlgorithmsPageRank} from '@luma.gl/graph/gpu-graph-algorithms';
+import {gpuPageRank, type GPUPageRankResult} from '@luma.gl/graph/gpu-graph-algorithms';
 
-const importance = new GPUGraphAlgorithmsPageRank({
+graph.add(gpuPageRank, {
+  id: 'importance',
   topology,
-  output: importanceScores,
   damping: 0.85,
   iterations: 40,
-  residual: finalRankChange
+  includeResidual: true
 });
+const {output: scores, residual} = graph.getContribution<GPUPageRankResult>('importance');
 ```
+
+Use the same `topology` contribution for traversal and ranking. The enclosing graph owns
+the score buffer and optional residual. Use `GPUGraphAlgorithmsPageRank` when you already
+have caller-owned destination vectors.
 
 Directed graphs require reverse CSR so each vertex can gather incoming influence; undirected graphs
 reuse their symmetric forward adjacency. Every fixed iteration redistributes probability from
