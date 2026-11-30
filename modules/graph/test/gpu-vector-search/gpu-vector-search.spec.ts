@@ -23,7 +23,11 @@ import {
   importGPUEmbeddingTable,
   importGPUEmbeddingVector
 } from '../../src/gpu-vector-search/embedding-matrix';
-import {GPUSimilaritySearch} from '../../src/gpu-vector-search/gpu-similarity-search';
+import {
+  GPUSimilaritySearch,
+  gpuSimilaritySearch,
+  type GPUSimilaritySearchResults
+} from '@luma.gl/graph/gpu-vector-search';
 import type {GPUEmbeddingMetric, GraphEmbeddingMatrix} from '../../src/gpu-vector-search/types';
 
 const INVALID_SOURCE_ROW_ID = 0xffff_ffff;
@@ -89,6 +93,75 @@ type SearchExecution = {
 };
 
 let fixtureSequence = 0;
+
+it('composes a graph-managed shortlist with GPU reranking across source chunks', async ({skip}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const graph = new GPUCommandGraph(device);
+  const ownedVectors: GPUVector[] = [];
+  try {
+    const datasetFixture = createEmbeddingVector(
+      device,
+      'dataset',
+      2,
+      [
+        {rows: [[1, 0]], sourceRowIds: [101]},
+        {
+          rows: [
+            [2, 2],
+            [0, 2]
+          ],
+          sourceRowIds: [205, 309]
+        }
+      ],
+      ownedVectors
+    );
+    const queryFixture = createEmbeddingVector(
+      device,
+      'query',
+      2,
+      [{rows: [[1, 1]]}],
+      ownedVectors
+    );
+    const dataset = importEmbeddingFixture(graph, datasetFixture, 'dataset');
+    const queries = importEmbeddingFixture(graph, queryFixture, 'query');
+    expect(graph.add(gpuSimilaritySearch, {id: 'shortlist', dataset, queries, k: 2})).toBe(graph);
+    const shortlist = graph.getContribution<GPUSimilaritySearchResults>('shortlist');
+
+    const outputIds = createUint32View(graph, ownedVectors, 'ranked-ids', 3);
+    const outputScores = createFloat32View(graph, ownedVectors, 'ranked-scores', 3);
+    const resultCounts = createUint32View(graph, ownedVectors, 'ranked-counts', 1);
+    new GPUSimilaritySearch({
+      id: 'ranked',
+      dataset,
+      queries,
+      k: 3,
+      metric: 'cosine',
+      candidateIds: shortlist.outputIds,
+      outputIds,
+      outputScores,
+      resultCounts
+    }).addToGraph(graph);
+    const compiled = graph.compile();
+    try {
+      const encoder = device.createCommandEncoder();
+      compiled.encode(encoder, {parameters: undefined});
+      device.submit(encoder.finish());
+      expect(await readUint32View(ownedVectors, outputIds, 3)).toEqual([
+        205,
+        101,
+        INVALID_SOURCE_ROW_ID
+      ]);
+      expect(await readUint32View(ownedVectors, resultCounts, 1)).toEqual([2]);
+    } finally {
+      compiled.destroy();
+    }
+    expect(datasetFixture.vector.data.every(chunk => !chunk.buffer.destroyed)).toBe(true);
+  } finally {
+    graph.destroy();
+    destroyOwnedVectors(ownedVectors);
+  }
+});
 
 it('GPUSimilaritySearch CPU oracle independently defines metrics, zero vectors, and tie ordering', () => {
   const fixture: SimilaritySearchFixture = {

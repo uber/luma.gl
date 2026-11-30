@@ -15,6 +15,9 @@ import {
   getViewBindingRange,
   getViewElementOffset,
   GPUHashIndex,
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor,
   type GPUCommandGraph,
   type GraphBufferUse,
   type GraphDataView,
@@ -219,6 +222,73 @@ export class GPUSimilaritySearch {
   }
 }
 
+type SimilaritySearchDestination =
+  | 'outputIds'
+  | 'outputScores'
+  | 'resultCounts'
+  | 'candidateCounts';
+
+/** Exact search over matrices borrowed from the command graph with graph-managed results. */
+export type GPUSimilaritySearchContributionProps = Omit<
+  GPUSimilaritySearchProps,
+  'id' | SimilaritySearchDestination
+> & {
+  /** Identifies this search and its results within the graph. */
+  id: string;
+  /** Also produce the number of eligible candidates per query before truncation. */
+  includeCandidateCounts?: boolean;
+};
+
+/** Borrowed graph views for downstream GPU commands in the same graph. */
+export type GPUSimilaritySearchResults = Pick<
+  GPUSimilaritySearchProps,
+  SimilaritySearchDestination
+>;
+
+/** Contribute exact nearest-neighbor search and let the graph allocate its result views. */
+export const gpuSimilaritySearch = {
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    {includeCandidateCounts, ...props}: GPUSimilaritySearchContributionProps
+  ): GPUCommandGraphContribution<GPUSimilaritySearchResults> {
+    const {id, queries, k} = props;
+    const length = getSearchResultLength(id, k, queries.rowCount);
+    const result: GPUSimilaritySearchResults = {
+      outputIds: createTransientView(graph, id + '-result-ids', 'uint32', length),
+      outputScores: createTransientView(graph, id + '-result-scores', 'float32', length),
+      resultCounts: createTransientView(graph, id + '-result-counts', 'uint32', queries.rowCount),
+      ...(includeCandidateCounts
+        ? {
+            candidateCounts: createTransientView(
+              graph,
+              id + '-candidate-counts',
+              'uint32',
+              queries.rowCount
+            )
+          }
+        : {})
+    };
+    new GPUSimilaritySearch({...props, ...result}).addToGraph(graph);
+    // All result storage is allocated and destroyed by the command graph.
+    return {result, destroy() {}};
+  }
+} as const satisfies GPUCommandGraphContributor<void, GPUSimilaritySearchContributionProps>;
+
+function getSearchResultLength(id: string, maximumResults: number, queryCount: number): number {
+  const length = maximumResults * queryCount;
+  if (
+    !Number.isSafeInteger(maximumResults) ||
+    maximumResults < 0 ||
+    maximumResults > INVALID_SOURCE_ROW_ID ||
+    !Number.isSafeInteger(length) ||
+    length < 0 ||
+    length > INVALID_SOURCE_ROW_ID
+  ) {
+    throw new Error(`${id} result count and query-major output length must fit into uint32`);
+  }
+  return length;
+}
+
 function validateSearchConfiguration(search: GPUSimilaritySearch): void {
   if (
     !Number.isSafeInteger(search.dataset.dimensions) ||
@@ -227,15 +297,7 @@ function validateSearchConfiguration(search: GPUSimilaritySearch): void {
   ) {
     throw new Error(`${search.id} dataset and query embedding dimensions must match`);
   }
-  if (
-    !Number.isSafeInteger(search.k) ||
-    search.k < 0 ||
-    search.k > INVALID_SOURCE_ROW_ID ||
-    !Number.isSafeInteger(search.k * search.queries.rowCount) ||
-    search.k * search.queries.rowCount > INVALID_SOURCE_ROW_ID
-  ) {
-    throw new Error(`${search.id} result count and query-major output length must fit into uint32`);
-  }
+  const outputLength = getSearchResultLength(search.id, search.k, search.queries.rowCount);
   if (!['squared-euclidean', 'inner-product', 'cosine'].includes(search.metric)) {
     throw new Error(`${search.id} metric must be squared-euclidean, inner-product, or cosine`);
   }
@@ -248,7 +310,6 @@ function validateSearchConfiguration(search: GPUSimilaritySearch): void {
   validatePackedUint32View(search.outputIds, `${search.id} output IDs`);
   validatePackedView(search.outputScores, ['float32'], `${search.id} output scores`);
   validatePackedUint32View(search.resultCounts, `${search.id} result counts`);
-  const outputLength = search.queries.rowCount * search.k;
   if (search.outputIds.length < outputLength || search.outputScores.length < outputLength) {
     throw new Error(`${search.id} result destinations must contain queryCount * k values`);
   }

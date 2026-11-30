@@ -392,6 +392,33 @@ The sentinel `0xffffffff` is reserved and cannot be used as an explicit source-r
 `excludeSelf: true` omits candidates whose stable source-row ID equals the corresponding query ID.
 An optional `tileSize` bounds candidate work without changing exact global result order.
 
+## Rerank a GPU-resident shortlist
+
+For a single selected embedding, an exact search can produce a shortlist that a second
+search reranks using another metric. Add both searches to the same `GPUCommandGraph`.
+Here `dataset` and `query` are embedding matrices already imported into that graph.
+
+```ts
+import {gpuSimilaritySearch, type GPUSimilaritySearchResults} from '@luma.gl/graph/gpu-vector-search';
+
+graph.add(gpuSimilaritySearch, {
+  id: 'shortlist', dataset, queries: query, k: 32, metric: 'squared-euclidean'
+});
+const shortlist = graph.getContribution<GPUSimilaritySearchResults>('shortlist');
+
+graph.add(gpuSimilaritySearch, {
+  id: 'ranked', dataset, queries: query, k: 8, metric: 'cosine',
+  candidateIds: shortlist.outputIds
+});
+const ranked = graph.getContribution<GPUSimilaritySearchResults>('ranked');
+// Bind ranked.outputIds and ranked.resultCounts in a downstream pass before compiling.
+```
+
+The final cosine ranking is over the shortlist. The graph schedules both searches and
+manages their query-major output buffers. Retrieve the graph views while building and
+declare them as reads in the consuming pass. IDs retain their source identity across
+chunks, and the counts identify valid results in each query's `k` slots.
+
 ## Reuse GPU-resident linked selections
 
 Pass a source-aligned Uint32 view or chunk-preserving vector of selection flags directly into the

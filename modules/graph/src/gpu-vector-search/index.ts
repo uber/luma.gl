@@ -13,7 +13,12 @@ export {
   type ImportGPUEmbeddingTableOptions,
   type ImportGPUEmbeddingVectorOptions
 } from './embedding-matrix';
-export {GPUSimilaritySearch} from './gpu-similarity-search';
+export {
+  GPUSimilaritySearch,
+  gpuSimilaritySearch,
+  type GPUSimilaritySearchContributionProps,
+  type GPUSimilaritySearchResults
+} from './gpu-similarity-search';
 export {GPUKMeans} from './gpu-k-means';
 export type {GPUKMeansLabels, GPUKMeansProps} from './gpu-k-means';
 export {GPUIVFFlatIndex} from './gpu-ivf-flat-index';
