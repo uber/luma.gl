@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type Device, type VertexFormat} from '@luma.gl/core';
+import {Buffer, Texture, type Device, type VertexFormat} from '@luma.gl/core';
 import {GPUCommandGraph, GPUGraph, type GraphDataView} from '@luma.gl/graph/gpu-core';
 import {GPUVector} from '@luma.gl/graph/gpu-data';
 import {
@@ -17,6 +17,7 @@ import {
 } from '@luma.gl/graph/lucim';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {expect, it, vi} from 'vitest';
+import {VolumeLabRenderer} from '../../../../examples/experimental/lucim-volume-lab/volume-lab-renderer';
 
 it('composes named volume operations without losing nodata or submitting between stages', async ({
   skip
@@ -138,7 +139,7 @@ it('composes named volume operations without losing nodata or submitting between
   }
 });
 
-it('GPU Volume Algorithms composes threshold, morphology, 3D components, and region bounds without readback', async () => {
+it('GPU Volume Algorithms composes segmentation, measurements, and the region-size overlay', async () => {
   const device = await getWebGPUTestDevice();
   if (!device) {
     void 0;
@@ -255,9 +256,71 @@ it('GPU Volume Algorithms composes threshold, morphology, 3D components, and reg
   }).addToGraph(graph);
 
   const compiled = graph.compile();
-  const encoder = device.createCommandEncoder({id: 'lucim-volume-pipeline'});
-  compiled.encode(encoder, {parameters: undefined});
-  device.submit(encoder.finish());
+  const renderer = new VolumeLabRenderer(device, {
+    dataset: {metadata: {width, height, depth}},
+    sourceValues: source,
+    sourceValidity: morphologyValidity,
+    thresholdMask,
+    componentLabels: labels,
+    componentValidity: labelValidity,
+    regionVoxelCounts: voxelCounts
+  });
+  const target = device.createTexture({
+    width: width * 3,
+    height,
+    format: device.preferredColorFormat,
+    usage: Texture.RENDER | Texture.COPY_SRC
+  });
+  const framebuffer = device.createFramebuffer({
+    width: target.width,
+    height,
+    colorAttachments: [target],
+    depthStencilAttachment: 'depth24plus'
+  });
+  const bytesPerRow = 256;
+  const readback = device.createBuffer({
+    byteLength: bytesPerRow * height,
+    usage: Buffer.COPY_DST | Buffer.MAP_READ
+  });
+  try {
+    const render = async (minimumRegionVoxels: number, updateAnalysis: boolean) => {
+      const encoder = device.createCommandEncoder({id: 'lucim-volume-pipeline'});
+      try {
+        if (updateAnalysis) compiled.encode(encoder, {parameters: undefined});
+        renderer.render(encoder, framebuffer, {
+          mode: 'components',
+          slices: [2, 2, 0],
+          windowCenter: 0.5,
+          windowWidth: 1,
+          overlayOpacity: 1,
+          minimumRegionVoxels
+        });
+        encoder.copyTextureToBuffer({
+          sourceTexture: target,
+          destinationBuffer: readback,
+          width: target.width,
+          height,
+          bytesPerRow
+        });
+        device.submit(encoder.finish());
+        return await readback.readAsync();
+      } finally {
+        encoder.destroy();
+      }
+    };
+    const visible = await render(4, true);
+    const hidden = await render(5, false);
+    // The first pixel covers the four-voxel component at x=0, y=0, z=0.
+    expect(Math.max(...visible.slice(0, 3))).toBeGreaterThan(220);
+    expect(Math.max(...hidden.slice(0, 3))).toBeLessThan(90);
+    // The background pixel at x=2 does not change with the component cutoff.
+    expect(hidden.slice(8, 12)).toEqual(visible.slice(8, 12));
+  } finally {
+    renderer.destroy();
+    framebuffer.destroy();
+    target.destroy();
+    readback.destroy();
+  }
 
   expect(
     await readUint32(thresholdMask, voxelCount),

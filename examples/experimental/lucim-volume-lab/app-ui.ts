@@ -103,6 +103,9 @@ export class VolumeLabUserInterface {
     this.attachNumberControl(root, 'overlay-opacity', value =>
       this.updateSettings({overlayOpacity: value})
     );
+    this.attachNumberControl(root, 'minimum-region', value =>
+      this.updateSettings({minimumRegionVoxels: value})
+    );
     this.attachSliceControl(root, 'slice-x', 0);
     this.attachSliceControl(root, 'slice-y', 1);
     this.attachSliceControl(root, 'slice-z', 2);
@@ -180,6 +183,7 @@ export class VolumeLabUserInterface {
         ${makeRangeControl('window-center', 'Window center', -700, 600, 10, this.settings.windowCenter, String(this.settings.windowCenter))}
         ${makeRangeControl('window-width', 'Window width', 100, 2200, 25, this.settings.windowWidth, String(this.settings.windowWidth))}
         ${makeRangeControl('overlay-opacity', 'Overlay opacity', 0, 1, 0.02, this.settings.overlayOpacity, this.settings.overlayOpacity.toFixed(2))}
+        ${makeRangeControl('minimum-region', 'Minimum component voxels', 1, Math.min(4096, width * height * depth), 1, this.settings.minimumRegionVoxels, String(this.settings.minimumRegionVoxels))}
         ${makeRangeControl('slice-x', 'Sagittal X', 0, width - 1, 1, sliceX, String(sliceX))}
         ${makeRangeControl('slice-y', 'Coronal Y', 0, height - 1, 1, sliceY, String(sliceY))}
         ${makeRangeControl('slice-z', 'Axial Z', 0, depth - 1, 1, sliceZ, String(sliceZ))}

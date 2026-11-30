@@ -156,6 +156,18 @@ Sparse connected-component roots can be measured directly by allocating up to th
 an application can supply its own dense labels and smaller capacity. A positive label beyond the
 capacity sets `overflow` and is not folded into another region.
 
+### Use measurements in a slice overlay
+
+Bind the labels, their validity flags, and `voxelCounts` as read-only storage. For a
+valid voxel with a label between 1 and the measurement capacity, read
+`voxelCounts[label - 1]`. A fragment shader can use this count to hide small components.
+Bounds can be read from the same slot. Ignore background, invalid voxels, and labels
+outside the measured capacity.
+
+Encode the segmentation and measurement passes before the draw on the same command
+encoder. The counts and labels can be reused on subsequent frames. Changing a display
+cutoff only changes a render uniform, so it can update without running segmentation again.
+
 ## Boundaries and next tranches
 
 This first GPU Volume Algorithms slice intentionally does not claim cuCIM feature parity. Candidate later tranches
@@ -171,5 +183,6 @@ and readback remain application responsibilities.
 
 The [GPU Volume Algorithms Volume Lab](/examples/experimental/lucim-volume-lab) runs the implemented tranches over a
 deterministic, non-diagnostic CT-like phantom. Its synchronized axial, coronal, and sagittal views
-sample resident source, mask, and sparse-label buffers directly. Threshold changes update one GPU
-scalar and reuse the compiled graph; only convergence, iteration, and overflow status are read back.
+sample resident source, mask, sparse-label, and region-count buffers directly. In Components mode,
+**Minimum component voxels** filters the overlay using the measured counts. Density threshold changes
+reuse the compiled segmentation graph. Only convergence, iteration, and overflow status are read back.
