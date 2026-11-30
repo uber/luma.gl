@@ -172,8 +172,10 @@ export type GPUDataFrameTableContribution<T extends GPUTypeMap = GPUTypeMap> = {
     build: (source: GPUDataFrame<T>) => GPUDataFrameQuery<Logical, Selected, T>
   ): GPUCommandGraphContributor<GPUDataFrameQueryParameters, {id: string}>;
   /** Resolve a fixed-width result column and its validity before graph compilation. */
-  getColumn(name: keyof T & string): {
-    values: GraphVectorView;
+  getColumn<Name extends keyof T & string>(
+    name: Name
+  ): {
+    values: GraphVectorView<T[Name]>;
     validity?: GraphVectorView<'uint32'>;
   };
 };
@@ -560,7 +562,7 @@ function createGPUDataFrameTableContribution<Result extends GPUTypeMap, Fields e
           }
         };
       },
-      getColumn(name) {
+      getColumn<Name extends keyof Result & string>(name: Name) {
         if (destroyed) throw new Error('GPUDataFrame query contribution has been destroyed');
         let column = columns.get(name);
         if (!column) {
@@ -585,7 +587,11 @@ function createGPUDataFrameTableContribution<Result extends GPUTypeMap, Fields e
           };
           columns.set(name, column);
         }
-        return column;
+        // The cache erases column formats, but each entry comes from its matching result column.
+        return column as {
+          values: GraphVectorView<Result[Name]>;
+          validity?: GraphVectorView<'uint32'>;
+        };
       }
     },
     destroy() {

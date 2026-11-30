@@ -29,6 +29,7 @@ describe('GPU data-analysis loaders.gl SQL demo', () => {
     expect(EXAMPLE_SHELL).toContain('data-gpu-dataframe-run');
     expect(EXAMPLE_SHELL).toContain('data-gpu-dataframe-result');
     expect(EXAMPLE_SHELL).toContain('data-gpu-dataframe-preview');
+    expect(EXAMPLE_SHELL).toContain('data-gpu-dataframe-groups');
     expect(EXAMPLE_UI_SOURCE).toContain('GPU_DATA_ANALYSIS_TEMPLATE');
     expect(EXAMPLE_SOURCE).not.toContain('const EXAMPLE_HTML');
     expect(EXAMPLE_SOURCE).toContain("addEventListener('click', this.handleGPUDataFrameRun)");
@@ -48,9 +49,12 @@ describe('GPU data-analysis loaders.gl SQL demo', () => {
     expect(EXAMPLE_SOURCE).toContain('planGPUDataFrameQuery(frame, {');
     expect(EXAMPLE_SOURCE).toContain("columns: ['category', 'value']");
     expect(EXAMPLE_SOURCE).toContain('parameters: {threshold}');
-    expect(EXAMPLE_SOURCE).toContain('compiled.selectedCounts');
+    expect(EXAMPLE_SOURCE).toContain("graph.add(query, {id: 'sql-filter'})");
+    expect(EXAMPLE_SOURCE).toContain('mask: filtered.selectionMask');
+    expect(EXAMPLE_SOURCE).toContain('filtered.rowIndices.data');
+    expect(EXAMPLE_SOURCE).toContain('using compiled = graph.compile()');
     expect(EXAMPLE_SOURCE).toContain('CPU verified');
-    expect(EXAMPLE_SOURCE).toContain('compiled?.destroy()');
-    expect(EXAMPLE_SOURCE).toContain('frame?.destroy()');
+    expect(EXAMPLE_SOURCE).toContain('using frame = new GPUDataFrame');
+    expect(EXAMPLE_SOURCE).toContain('resultBuffer?.destroy()');
   });
 });

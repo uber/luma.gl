@@ -220,6 +220,10 @@ device.submit(commandEncoder.finish());
 ```
 
 Here `addFareConsumer` is application code that adds downstream work to the same graph.
+`getColumn()` preserves the physical format from the result schema, so a typed
+`float32` column can pass straight to a GPU reduction. The
+[GPU Data Analysis example](/examples/experimental/gpu-data-analysis) uses the selection mask
+for grouped counts and means and gathers a short preview from the selected row IDs.
 Use `result.query(source => ...)` to filter or project that result in the same graph. The second
 query receives the projected schema and intersects its filter with the first query's GPU selection.
 The columns remain aligned to their original batches and the active counts stay on the GPU.

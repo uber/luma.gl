@@ -8,6 +8,7 @@ import {Buffer, luma, type Device} from '@luma.gl/core';
 import {mountStreamingPanel} from './streaming-panel';
 import {
   GPUCommandGraph,
+  GPUGather,
   GPUGridAggregation,
   GPUGridBinning,
   GPUGroupAggregation,
@@ -18,7 +19,7 @@ import {
 } from '@luma.gl/graph/gpu-core';
 import {
   GPUDataFrame,
-  type CompiledGPUDataFrameQuery,
+  type GPUDataFrameQueryContribution,
   type GPUDataFrameQueryParameters
 } from '@luma.gl/graph/gpu-dataframe';
 import {planGPUDataFrameQuery} from './loaders-sql-query';
@@ -42,6 +43,8 @@ import {
 const DATASET_LENGTHS = {small: 4096, medium: 65_537, large: 262_144} as const;
 const IRREGULAR_HISTOGRAM_EDGES = [-2.5, -1.5, -0.75, -0.25, 0, 0.25, 0.75, 1.5, 2.5];
 const GROUP_COUNT = 4;
+const QUERY_PREVIEW_LENGTH = 4;
+const QUERY_WORD_BYTE_LENGTH = Uint32Array.BYTES_PER_ELEMENT;
 
 type ExampleResources = {
   compiled: CompiledGPUCommandGraph;
@@ -50,6 +53,7 @@ type ExampleResources = {
   values: GPUVector<'float32'>;
   positions: GPUVector<'float32x2'>;
   sourceValues: arrow.Vector<arrow.Float32>;
+  sourceGroupKeys: arrow.Vector<arrow.Uint32>;
   outputs: Buffer[];
 };
 
@@ -74,6 +78,7 @@ class GPUDataAnalysisExample {
   private destroyStreamingPanel?: () => void;
   private hasRunGPUDataFrameDemo = false;
   private runVersion = 0;
+  private queryVersion = 0;
 
   private readonly handleRun = (): void => void this.run();
   private readonly handleGPUDataFrameRun = (): void => void this.runGPUDataFrameDemo();
@@ -427,6 +432,7 @@ class GPUDataAnalysisExample {
         groupKeys: gpuGroupKeys,
         selection: gpuSelection,
         sourceValues: arrowValues,
+        sourceGroupKeys: arrowGroupKeys,
         outputs
       };
 
@@ -599,7 +605,7 @@ class GPUDataAnalysisExample {
     this.resources = null;
   }
 
-  /** Runs a loaders.gl SQL predicate directly over the existing Arrow-uploaded GPU columns. */
+  /** Adds a SQL filter and its GPU consumers to one enclosing graph. */
   private async runGPUDataFrameDemo(): Promise<void> {
     const device = this.device;
     const resources = this.resources;
@@ -608,10 +614,13 @@ class GPUDataAnalysisExample {
       return;
     }
 
+    const version = ++this.queryVersion;
     const requestedThreshold = Number(this.elements.gpuDataFrameThreshold.value);
     const threshold = Math.fround(requestedThreshold);
     if (!Number.isFinite(threshold)) {
       this.elements.gpuDataFrameResult.textContent = 'The SQL threshold must fit a finite float32.';
+      this.elements.gpuDataFrameResult.dataset.state = 'error';
+      this.elements.gpuDataFrameRun.disabled = false;
       return;
     }
 
@@ -620,8 +629,7 @@ class GPUDataAnalysisExample {
     this.elements.gpuDataFrameResult.textContent = 'Planning loaders.gl SQL for GPU execution...';
     this.elements.gpuDataFrameResult.dataset.state = 'running';
     const executionStarted = performance.now();
-    let frame: GPUDataFrame<{value: 'float32'; category: 'uint32'}> | undefined;
-    let compiled: CompiledGPUDataFrameQuery<{category: 'uint32'; value: 'float32'}> | undefined;
+    let resultBuffer: Buffer | undefined;
 
     try {
       const batches = resources.values.data.map(
@@ -630,71 +638,200 @@ class GPUDataAnalysisExample {
             gpuData: {value: valueData, category: resources.groupKeys.data[batchIndex]}
           })
       );
-      frame = new GPUDataFrame({table: new GPUTable({batches})});
+      using frame = new GPUDataFrame({table: new GPUTable({batches})});
       const predicate = parseSQLPredicate('value > :threshold', {preserveParameters: true});
       const query = planGPUDataFrameQuery(frame, {
         predicate,
         columns: ['category', 'value'],
         parameters: {threshold}
       });
-      const graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device, {
+      using graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device, {
         id: 'gpu-data-analysis-gpu-dataframe-derived-demo'
       });
-      compiled = query.compile(graph);
-
-      const commandEncoder = device.createCommandEncoder({id: 'gpu-dataframe-derived-demo'});
-      compiled.encode(commandEncoder, {threshold});
-      device.submit(commandEncoder.finish());
-
-      const countData = compiled.selectedCounts.data[0];
-      const valueData = compiled.table.gpuVectors.value.data[0];
-      const countBuffer =
-        countData.buffer instanceof Buffer ? countData.buffer : countData.buffer.buffer;
-      const valueBuffer =
-        valueData.buffer instanceof Buffer ? valueData.buffer : valueData.buffer.buffer;
-      const sampleLength = Math.min(valueData.length, 4);
-      const [countBytes, sampleBytes] = await Promise.all([
-        countBuffer.readAsync(countData.byteOffset, Uint32Array.BYTES_PER_ELEMENT),
-        valueBuffer.readAsync(valueData.byteOffset, sampleLength * Float32Array.BYTES_PER_ELEMENT)
-      ]);
-      const selectedCount = new Uint32Array(countBytes.buffer, countBytes.byteOffset, 1)[0];
-      const executionMilliseconds = performance.now() - executionStarted;
-      const reference = queryArrowTable(new arrow.Table({value: resources.sourceValues}), {
-        predicate: bindSQLPredicate(predicate, {threshold}),
-        aggregates: [{function: 'count', name: 'selected'}]
-      });
-      const expectedCount = Number(reference.getChild('selected')?.get(0));
-      const sample = Array.from(
-        new Float32Array(
-          sampleBytes.buffer,
-          sampleBytes.byteOffset,
-          Math.min(selectedCount, sampleLength)
-        ),
-        value => value.toFixed(2)
+      graph.add(query, {id: 'sql-filter'});
+      const filtered =
+        graph.getContribution<
+          GPUDataFrameQueryContribution<{category: 'uint32'; value: 'float32'}>
+        >('sql-filter');
+      const {values} = filtered.getColumn('value');
+      const {values: keys} = filtered.getColumn('category');
+      const batchCounts = filtered.selectedCounts.data;
+      const previewLengths = filtered.rowIndices.data.map(rows =>
+        Math.min(rows.length, QUERY_PREVIEW_LENGTH)
       );
+      const countOffset = GROUP_COUNT * 2;
+      const previewOffset = countOffset + batchCounts.length;
+      resultBuffer = device.createBuffer({
+        id: 'gpu-dataframe-query-summary',
+        byteLength:
+          (previewOffset + previewLengths.reduce((sum, length) => sum + length, 0)) *
+          QUERY_WORD_BYTE_LENGTH,
+        usage: Buffer.STORAGE | Buffer.COPY_SRC | Buffer.COPY_DST
+      });
+      const resultHandle = graph.importBuffer(
+        {id: resultBuffer.id, byteLength: resultBuffer.byteLength, usage: resultBuffer.usage},
+        resultBuffer
+      );
+      const groupCounts = graph.createDataView(resultHandle, {
+        format: 'uint32',
+        length: GROUP_COUNT
+      });
+      const groupMeans = graph.createDataView(resultHandle, {
+        format: 'float32',
+        length: GROUP_COUNT,
+        byteOffset: GROUP_COUNT * QUERY_WORD_BYTE_LENGTH
+      });
+      graph.add([
+        new GPUGroupAggregation({
+          id: 'sql-group-counts',
+          keys,
+          mask: filtered.selectionMask,
+          output: groupCounts
+        }),
+        new GPUGroupAggregation({
+          id: 'sql-group-means',
+          keys,
+          values,
+          mask: filtered.selectionMask,
+          output: groupMeans,
+          operation: 'mean'
+        })
+      ]);
 
-      if (!this.destroyed && this.resources === resources) {
-        const validation = selectedCount === expectedCount ? 'CPU verified' : 'GPU/CPU mismatch';
-        const selectedPercentage = (selectedCount / resources.sourceValues.length) * 100;
-        this.elements.gpuDataFrameSelected.textContent = selectedCount.toLocaleString();
-        this.elements.gpuDataFrameRate.textContent = `${selectedPercentage.toFixed(1)}%`;
-        this.elements.gpuDataFrameExecution.textContent = `${executionMilliseconds.toFixed(1)} ms`;
-        this.elements.gpuDataFramePreview.textContent = sample.join('   ');
-        this.elements.gpuDataFrameResult.dataset.state =
-          selectedCount === expectedCount ? 'verified' : 'error';
-        this.elements.gpuDataFrameResult.textContent =
-          `${selectedCount.toLocaleString()} selected rows · loaders.gl WHERE value > :threshold · ` +
-          `threshold ${requestedThreshold} · first GPU values [${sample.join(', ')}] · ${validation}`;
+      // A query contributes source-aligned columns. Gather the preview using its compacted row IDs.
+      let nextPreviewOffset = previewOffset;
+      for (const [batch, rows] of filtered.rowIndices.data.entries()) {
+        const length = previewLengths[batch];
+        if (!length) continue;
+        graph.add(
+          new GPUGather({
+            id: 'sql-preview-' + batch,
+            source: values,
+            indices: graph.createDataView(rows.buffer, {
+              format: 'uint32',
+              byteOffset: rows.byteOffset,
+              length
+            }),
+            output: graph.createDataView(resultHandle, {
+              format: 'float32',
+              byteOffset: nextPreviewOffset * QUERY_WORD_BYTE_LENGTH,
+              length
+            })
+          })
+        );
+        nextPreviewOffset += length;
       }
+
+      const countOutput = graph.createDataView(resultHandle, {
+        format: 'uint32',
+        byteOffset: countOffset * QUERY_WORD_BYTE_LENGTH,
+        length: batchCounts.length
+      });
+      graph.addCopyPass({
+        id: 'sql-preview-batch-counts',
+        resources: [
+          ...batchCounts.map(buffer => ({buffer, usage: 'copy-source' as const})),
+          {buffer: countOutput, usage: 'copy-destination'}
+        ],
+        compile: () => ({
+          encode: ({commandEncoder, getBuffer}) => {
+            for (const [batch, count] of batchCounts.entries()) {
+              commandEncoder.copyBufferToBuffer({
+                sourceBuffer: getBuffer(count),
+                sourceOffset: count.byteOffset,
+                destinationBuffer: getBuffer(countOutput),
+                destinationOffset: countOutput.byteOffset + batch * QUERY_WORD_BYTE_LENGTH,
+                size: QUERY_WORD_BYTE_LENGTH
+              });
+            }
+          }
+        })
+      });
+      using compiled = graph.compile();
+      const commandEncoder = device.createCommandEncoder({id: 'gpu-dataframe-derived-demo'});
+      try {
+        compiled.encode(commandEncoder, {parameters: {threshold}});
+        device.submit(commandEncoder.finish());
+      } finally {
+        commandEncoder.destroy();
+      }
+
+      const bytes = await resultBuffer.readAsync();
+      if (this.destroyed || version !== this.queryVersion || this.resources !== resources) return;
+      const executionMilliseconds = performance.now() - executionStarted;
+      const integers = new Uint32Array(
+        bytes.buffer,
+        bytes.byteOffset,
+        bytes.byteLength / QUERY_WORD_BYTE_LENGTH
+      );
+      const floats = new Float32Array(bytes.buffer, bytes.byteOffset, integers.length);
+      const counts = Array.from(integers.subarray(0, GROUP_COUNT));
+      const means = Array.from(floats.subarray(GROUP_COUNT, countOffset));
+      const selectedPerBatch = integers.subarray(countOffset, previewOffset);
+      const selectedCount = selectedPerBatch.reduce((sum, count) => sum + count, 0);
+      const sample: number[] = [];
+      let sampleOffset = previewOffset;
+      for (const [batch, length] of previewLengths.entries()) {
+        const sampleLength = Math.min(
+          length,
+          selectedPerBatch[batch],
+          QUERY_PREVIEW_LENGTH - sample.length
+        );
+        sample.push(...floats.subarray(sampleOffset, sampleOffset + sampleLength));
+        if (sample.length === QUERY_PREVIEW_LENGTH) break;
+        sampleOffset += length;
+      }
+
+      const reference = queryArrowTable(
+        new arrow.Table({
+          value: resources.sourceValues,
+          category: resources.sourceGroupKeys
+        }),
+        {
+          predicate: bindSQLPredicate(predicate, {threshold}),
+          columns: ['value', 'category']
+        }
+      );
+      const referenceCounts = Array<number>(GROUP_COUNT).fill(0);
+      const referenceSums = Array<number>(GROUP_COUNT).fill(0);
+      const referenceValues = reference.getChild('value')!;
+      const referenceKeys = reference.getChild('category')!;
+      for (let row = 0; row < reference.numRows; row++) {
+        const group = Number(referenceKeys.get(row));
+        referenceCounts[group]++;
+        referenceSums[group] += Number(referenceValues.get(row));
+      }
+      const valid =
+        selectedCount === reference.numRows &&
+        counts.every(
+          (count, group) =>
+            count === referenceCounts[group] &&
+            approximatelyEqual(means[group], referenceSums[group] / count)
+        ) &&
+        sample.length === Math.min(reference.numRows, QUERY_PREVIEW_LENGTH) &&
+        sample.every((value, index) => value === referenceValues.get(index));
+
+      const validation = valid ? 'CPU verified' : 'GPU/CPU mismatch';
+      const selectedPercentage = (selectedCount / resources.sourceValues.length) * 100;
+      const formattedSample = sample.map(value => value.toFixed(2));
+      this.elements.gpuDataFrameSelected.textContent = selectedCount.toLocaleString();
+      this.elements.gpuDataFrameRate.textContent = `${selectedPercentage.toFixed(1)}%`;
+      this.elements.gpuDataFrameExecution.textContent = `${executionMilliseconds.toFixed(1)} ms`;
+      this.elements.gpuDataFramePreview.textContent = formattedSample.join('   ') || '—';
+      renderGroups(this.elements.gpuDataFrameGroups, counts, means);
+      this.elements.gpuDataFrameResult.dataset.state = valid ? 'verified' : 'error';
+      this.elements.gpuDataFrameResult.textContent =
+        `${selectedCount.toLocaleString()} selected rows · loaders.gl WHERE value > :threshold · ` +
+        `threshold ${requestedThreshold} · first GPU values [${formattedSample.join(', ')}] · ${validation}`;
     } catch (error) {
-      if (!this.destroyed) {
+      if (!this.destroyed && version === this.queryVersion && this.resources === resources) {
         this.elements.gpuDataFrameResult.textContent = getErrorMessage(error);
         this.elements.gpuDataFrameResult.dataset.state = 'error';
       }
     } finally {
-      compiled?.destroy();
-      frame?.destroy();
-      if (!this.destroyed) this.elements.gpuDataFrameRun.disabled = false;
+      resultBuffer?.destroy();
+      if (!this.destroyed && version === this.queryVersion)
+        this.elements.gpuDataFrameRun.disabled = false;
     }
   }
 

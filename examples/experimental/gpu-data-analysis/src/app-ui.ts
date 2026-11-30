@@ -20,6 +20,7 @@ export type ExampleElements = {
   histogram: HTMLElement;
   gpuDataFrameExecution: HTMLElement;
   gpuDataFrameExpression: HTMLElement;
+  gpuDataFrameGroups: HTMLElement;
   gpuDataFramePreview: HTMLElement;
   gpuDataFrameRate: HTMLElement;
   gpuDataFrameResult: HTMLElement;
@@ -55,6 +56,7 @@ export function getElements(root: HTMLElement): ExampleElements {
     histogram: get('[data-histogram]'),
     gpuDataFrameExecution: get('[data-gpu-dataframe-execution]'),
     gpuDataFrameExpression: get('[data-gpu-dataframe-expression]'),
+    gpuDataFrameGroups: get('[data-gpu-dataframe-groups]'),
     gpuDataFramePreview: get('[data-gpu-dataframe-preview]'),
     gpuDataFrameRate: get('[data-gpu-dataframe-rate]'),
     gpuDataFrameResult: get('[data-gpu-dataframe-result]'),
