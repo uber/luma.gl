@@ -59,7 +59,8 @@ for (const name of Object.keys(graphApi)) {
 assert.equal('GPUScan' in graphApi, false);
 for (const [entry, names] of [
   ['gpu-primitives', ['GPUScanUint64', 'GPUUint32Gather', 'GPUByteRangeGather', 'GPUHashIndex', 'GPUHashJoin']],
-  ['gpu-tables', ['GPUBatchHashJoin']]
+  ['gpu-tables', ['GPUBatchHashJoin']],
+  ['gpu-parse', ['GPULZByteDecompressor', 'GPULZByteBatchDecompressor']]
 ]) {
   const commonJS = require(`@luma.gl/graph/${entry}`);
   const ecmaScript = await import(`@luma.gl/graph/${entry}`);

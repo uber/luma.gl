@@ -207,3 +207,15 @@ export {
   type GPUDecodeParquetByteStreamSplitResult,
   type GPUParquetByteStreamSplitColumnFormat
 } from './parquet/gpu-decode-parquet-byte-stream-split';
+
+export {
+  GPULZByteDecompressor,
+  planGPULZByteDescriptors,
+  type GPULZByteDecompressorProps,
+  type GPULZByteDescriptorPlan
+} from '../gpu-core/gpu-lz-byte-decompressor';
+export {
+  GPULZByteBatchDecompressor,
+  type GPULZByteBatchDecompressorProps,
+  type GPULZByteBatchDecompressorStats
+} from '../gpu-core/gpu-lz-byte-batch-decompressor';
