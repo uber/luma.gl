@@ -167,7 +167,8 @@ const plan = compileProjectionPlan({
   projection,
   bounds: [580_000, 4_085_000, 600_000, 4_105_000],
   tolerance: 0.01,
-  degree: 3
+  degree: 3,
+  precision: 'double-single'
 });
 
 const graph = new GPUCommandGraph(device);
@@ -269,6 +270,12 @@ simulated paths for inspection.
 operations. The initial operation set includes axis permutation, unit conversion, per-axis affine
 scale/offset, and adaptive plans. The same `CompiledProjection` supports materialized GPU Graph
 output and inline calls from rendering or analysis shaders.
+
+For display and other workloads that can round at each stage, use `arithmetic: 'float32'`
+with `precision: 'local-f32'`. This mode supports axis permutation, unit conversion, affine
+transforms, and Web Mercator. Coordinates and parameters round to Float32 before evaluation.
+Packed binary64 input rounds once at entry. Use the default double-single arithmetic when
+large origins or near-cancelling transforms need to preserve low bits.
 
 ```ts
 import {

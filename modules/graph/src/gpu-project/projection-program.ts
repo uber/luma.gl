@@ -61,6 +61,8 @@ export type ProjectionOperation =
 export type ProjectionProgram = {
   operations: readonly ProjectionOperation[];
   precision: ProjectionPrecision;
+  /** Opt into float32 stages and origin subtraction for local-f32 output. Defaults to double-single. */
+  arithmetic?: 'float32' | 'double-single';
   /** Absolute origin subtracted only at the final local-f32 output boundary. Defaults to zero. */
   destinationOrigin?: ProjectionCoordinates;
 };
@@ -81,6 +83,7 @@ export type ProjectionShader = {
 /** CPU-compiled static shader and packed parameters; owns no GPU resources. */
 export class CompiledProjection {
   readonly precision: ProjectionPrecision;
+  readonly arithmetic: NonNullable<ProjectionProgram['arithmetic']>;
   readonly inputFormat: ProjectionInputFormat;
   readonly destinationOrigin: ProjectionCoordinates;
   readonly metadata: ProjectionProgramMetadata;
@@ -89,6 +92,7 @@ export class CompiledProjection {
 
   constructor(program: ProjectionProgram, inputFormat: ProjectionInputFormat = 'float32x2') {
     this.precision = program.precision;
+    this.arithmetic = program.arithmetic ?? 'double-single';
     this.inputFormat = inputFormat;
     this.destinationOrigin = [...(program.destinationOrigin ?? [0, 0])];
     const compiled = compileProgram(program, inputFormat);
@@ -136,19 +140,29 @@ export class CompiledProjection {
     const arithmetic =
       options.fp64Arithmetic ?? (device ? getPlatformFP64Arithmetic(device) : 'integer');
     const prefix = `projection_${namespace}`;
+    const float32 = this.arithmetic === 'float32';
+    // Packed binary64 input needs only integer decoding to round once to float32.
+    const decodeBinary64 = float32 && this.inputFormat === 'uint32x4';
     return {
       source: this.shaderSource.replace(/PROGRAM|PARAMETER_OFFSET/g, token =>
         token === 'PROGRAM' ? prefix : `${parameterOffset}u`
       ),
       // Integer-controlled arithmetic needs no uniforms. Classic double-single uses the full
       // module, whose uniforms the consumer binds, and every fp64 workaround define.
-      modules: [
-        device || arithmetic === 'classic'
-          ? (fp64arithmetic as ShaderModule)
-          : (GEOSPATIAL_INTEGER_FP64_ARITHMETIC_MODULE as ShaderModule)
-      ],
-      defines:
-        arithmetic === 'classic'
+      modules: float32
+        ? decodeBinary64
+          ? [GEOSPATIAL_INTEGER_FP64_ARITHMETIC_MODULE]
+          : []
+        : [
+            device || arithmetic === 'classic'
+              ? (fp64arithmetic as ShaderModule)
+              : GEOSPATIAL_INTEGER_FP64_ARITHMETIC_MODULE
+          ],
+      defines: float32
+        ? decodeBinary64
+          ? {LUMA_FP64_INTEGER_ARITHMETIC: true, LUMA_FP64_PREDICATE_ONLY: true}
+          : {}
+        : arithmetic === 'classic'
           ? getClassicFP64Defines(device?.info.gpu ?? 'unknown')
           : {LUMA_FP64_INTEGER_ARITHMETIC: true},
       entryPoint: `${prefix}_project`,
@@ -186,6 +200,7 @@ export function invertProjectionProgram(
 ): ProjectionProgram {
   return {
     precision: program.precision,
+    ...(program.arithmetic && {arithmetic: program.arithmetic}),
     destinationOrigin: options.destinationOrigin ?? [0, 0],
     operations: [...program.operations].reverse().map(operation => {
       switch (operation.type) {
@@ -293,6 +308,10 @@ function compileProgram(
   ) {
     throw new Error('unsupported projection precision or input format');
   }
+  const float32 = program.arithmetic === 'float32';
+  if (float32 && program.precision !== 'local-f32') {
+    throw new Error('float32 projection arithmetic requires local-f32 output');
+  }
   const words: number[] = [];
   const appendNumber = (value: number): void => {
     const high = Math.fround(value);
@@ -322,6 +341,9 @@ function compileProgram(
   for (const [index, operation] of program.operations.entries()) {
     const offset = words.length;
     const scalar = (wordOffset: number): string => `PROGRAM_scalar(${wordOffset}u)`;
+    if (float32 && !['axis', 'unit', 'affine', 'web-mercator'].includes(operation.type)) {
+      throw new Error(`float32 projection arithmetic does not support ${operation.type}`);
+    }
     switch (operation.type) {
       case 'longitude-wrap': {
         const {minimum, period, seamTolerance, inputBounds} = getLongitudeWrapParameters(operation);
@@ -339,7 +361,9 @@ function compileProgram(
         ) {
           throw new Error('projection axes must be a permutation');
         }
-        stages.push(`value = ${operation.order[0] === 0 ? 'value' : 'value.zwxy'};`);
+        stages.push(
+          `value = ${operation.order[0] === 0 ? 'value' : float32 ? 'value.yx' : 'value.zwxy'};`
+        );
         break;
       case 'unit':
       case 'affine': {
@@ -357,11 +381,21 @@ function compileProgram(
           operation.inverse
             ? `div_fp64(sub_fp64(${coordinate}, ${scalar(offset + 4 + axis * 2)}), ${scalar(offset + axis * 2)})`
             : `sum_fp64(mul_fp64(${coordinate}, ${scalar(offset + axis * 2)}), ${scalar(offset + 4 + axis * 2)})`;
-        stages.push(`value = vec4f(${transform('value.xy', 0)}, ${transform('value.zw', 1)});`);
+        if (float32) {
+          const factors = `vec2f(${scalar(offset)}, ${scalar(offset + 2)})`;
+          const origin = `vec2f(${scalar(offset + 4)}, ${scalar(offset + 6)})`;
+          stages.push(
+            operation.inverse
+              ? `value = (value - ${origin}) / ${factors};`
+              : `value = value * ${factors} + ${origin};`
+          );
+        } else {
+          stages.push(`value = vec4f(${transform('value.xy', 0)}, ${transform('value.zw', 1)});`);
+        }
         break;
       }
       case 'web-mercator':
-        stages.push(getWebMercatorStage(operation, offset));
+        stages.push(getWebMercatorStage(operation, offset, float32));
         appendNumber(operation.radius);
         appendBounds(getWebMercatorBounds(operation));
         break;
@@ -434,6 +468,44 @@ function compileProgram(
   const inputType =
     inputFormat === 'uint32x4' ? 'vec4u' : inputFormat === 'float32x4' ? 'vec4f' : 'vec2f';
   const outputType = program.precision === 'double-single' ? 'vec4f' : 'vec2f';
+  if (float32) {
+    const initial =
+      inputFormat === 'uint32x4'
+        ? 'bitcast<vec2f>(vec2u(PROGRAM_narrowBits(position.yx), PROGRAM_narrowBits(position.wz)))'
+        : inputFormat === 'float32x4'
+          ? 'vec2f(position.x + position.y, position.z + position.w)'
+          : 'position';
+    const decodeBinary64 =
+      inputFormat === 'uint32x4'
+        ? `
+fn PROGRAM_narrowBits(words: vec2u) -> u32 {
+  let decoded = fp64_decode_bits(words);
+  if (decoded.isInf || decoded.isNan) { return 0x7fc00000u; }
+  return fp64_make_f32_bits_from_u64(decoded.sign, decoded.significand, decoded.exponent - 52);
+}`
+        : '';
+    const source = `
+@group(0) @binding(auto) var<storage, read> PROGRAM_parameters: array<u32>;
+struct PROGRAM_Result { position: vec2f, valid: u32 }
+fn PROGRAM_scalar(offset: u32) -> f32 {
+  return bitcast<f32>(PROGRAM_parameters[PARAMETER_OFFSET + offset]);
+}
+fn PROGRAM_finite(value: vec2f) -> bool {
+  return all((bitcast<vec2u>(value) & vec2u(0x7f800000u)) != vec2u(0x7f800000u));
+}
+${decodeBinary64}
+fn PROGRAM_project(position: ${inputType}, inputValidity: u32) -> PROGRAM_Result {
+  let invalid = PROGRAM_Result(vec2f(0.0), 0u);
+  if (inputValidity == 0u) { return invalid; }
+  var value = ${initial};
+  if (!PROGRAM_finite(value)) { return invalid; }
+  ${stages.join('\n  ')}
+  let local = value - vec2f(PROGRAM_scalar(0u), PROGRAM_scalar(2u));
+  if (!PROGRAM_finite(local)) { return invalid; }
+  return PROGRAM_Result(local, 1u);
+}`;
+    return {source, parameters: Uint32Array.from(words)};
+  }
   const initial =
     inputFormat === 'uint32x4'
       ? 'vec4f(sub_fp64u32_to_fp64(position.yx, vec2u(0u)), sub_fp64u32_to_fp64(position.wz, vec2u(0u)))'

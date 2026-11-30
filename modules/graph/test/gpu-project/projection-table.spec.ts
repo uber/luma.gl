@@ -20,10 +20,12 @@ import {
 it('contributes projected columns to a downstream pass in one submission', async ({skip}) => {
   const device = await getWebGPUTestDevice();
   if (!device) return skip();
+  const roundedLongitude = 7 + 2 ** -22;
+  const roundedLatitude = 8 + 3 * 2 ** -22;
   const batches = [
     {positions: Float64Array.of(3, 4, 5, 6), inputValidity: Uint32Array.of(1, 0)},
     {positions: new Float64Array(0)},
-    {positions: Float64Array.of(7, 8)}
+    {positions: Float64Array.of(roundedLongitude, roundedLatitude)}
   ];
   using source = uploadSourceTable(device, batches);
   const sourceBuffer = source.batches[0].gpuData['coordinates'].buffer;
@@ -32,7 +34,7 @@ it('contributes projected columns to a downstream pass in one submission', async
   const submit = vi.spyOn(device, 'submit');
   try {
     const projection = compileProjectionProgram(
-      {operations: [], precision: 'local-f32'},
+      {operations: [], precision: 'local-f32', arithmetic: 'float32'},
       {inputFormat: 'uint32x4'}
     );
     expect(
@@ -94,7 +96,12 @@ it('contributes projected columns to a downstream pass in one submission', async
     }
     const bytes = await readback.readAsync();
     expect(Array.from(new Float32Array(bytes.buffer, bytes.byteOffset, 6))).toEqual([
-      3, 4, 0, 0, 7, 8
+      3,
+      4,
+      0,
+      0,
+      Math.fround(roundedLongitude),
+      Math.fround(roundedLatitude)
     ]);
     expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset + 24, 3))).toEqual([1, 0, 1]);
     compiled.destroy();

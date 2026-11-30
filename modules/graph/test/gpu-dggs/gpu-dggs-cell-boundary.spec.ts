@@ -186,6 +186,7 @@ it.for([
   graph.compiler.vector('cells', 'uint32x2', 3, {chunkLengths: [1, 2], external: true});
   const program = compileProjectionProgram({
     precision: 'local-f32',
+    arithmetic: 'float32',
     operations: [{type: 'affine', scale: [2, 3], offset: [1, -1]}]
   });
   function seedVector<Format extends 'uint32' | 'float32x2'>(
@@ -507,6 +508,7 @@ it('projects graph-owned boundary slots and reads counts to the same command sub
       input: vertices,
       program: compileProjectionProgram({
         precision: 'local-f32',
+        arithmetic: 'float32',
         operations: [{type: 'unit', factor: 2}]
       })
     });

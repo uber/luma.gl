@@ -65,6 +65,20 @@ export class GPUProjectionProgram {
   private registered = false;
   private destroyed = false;
 
+  private getShaderPrecision(shader: ProjectionShader) {
+    if (this.projection.arithmetic === 'double-single') {
+      return {precise: true, fp64Arithmetic: 'platform' as const};
+    }
+    if (shader.modules.length) {
+      return {
+        precise: true,
+        fp64Arithmetic: 'integer' as const,
+        fp64Profile: 'predicate-raw' as const
+      };
+    }
+    return {};
+  }
+
   constructor(props: GPUProjectionProgramProps) {
     this.id = props.id ?? 'gpu-projection-program';
     this.props = {...props};
@@ -264,8 +278,7 @@ export class GPUProjectionProgram {
         bindings,
         resources,
         dispatchLayout,
-        precise: true,
-        fp64Arithmetic: 'platform',
+        ...this.getShaderPrecision(shader),
         source: `
 ${shader.source}
 @group(0) @binding(auto) var<storage, read> positions: array<${shader.inputType}>;
@@ -357,8 +370,7 @@ fn main(@builtin(workgroup_id) workgroupId: vec3u, @builtin(local_invocation_id)
       bindings,
       resources,
       dispatchLayout,
-      precise: true,
-      fp64Arithmetic: 'platform',
+      ...this.getShaderPrecision(shader),
       source: `
 ${shader.source}
 ${declarations.join('\n')}

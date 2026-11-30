@@ -73,6 +73,7 @@ type DggsPreparedInput = {
 // so restoring the original scale after projection keeps those edges continuous.
 const dggsProjection = compileProjectionProgram({
   precision: 'local-f32',
+  arithmetic: 'float32',
   operations: [
     {type: 'unit', factor: Math.PI / 180},
     {type: 'web-mercator', arithmetic: 'float32', radius: 1 / Math.PI},

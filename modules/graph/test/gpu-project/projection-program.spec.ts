@@ -463,6 +463,7 @@ it('composes per-encoding projection parameters in one submission and preserves 
   const makeProgram = (factor: number) =>
     compileProjectionProgram({
       precision: 'local-f32',
+      arithmetic: 'float32',
       operations: [{type: 'unit', factor}]
     });
   try {
@@ -499,7 +500,11 @@ it('composes per-encoding projection parameters in one submission and preserves 
       expect(() =>
         compiled.encode(incompatible, {
           parameters: {
-            projection: compileProjectionProgram({precision: 'local-f32', operations: []})
+            projection: compileProjectionProgram({
+              precision: 'local-f32',
+              arithmetic: 'float32',
+              operations: []
+            })
           }
         })
       ).toThrow(/compiled operation layout/);
