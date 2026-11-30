@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
-import {type Binding, type Buffer, type Device} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
+import {lowerDispatchCommand} from './gpu-declarative-command';
+import type {GPUCommandNode} from './gpu-command-node';
 import {
   GPUCommandGraph,
   type GraphBufferHandle,
@@ -15,7 +14,6 @@ import {GPUScan} from './gpu-scan';
 import {getGPUShaderSubgroupStrategy} from './gpu-subgroup-utils';
 import {
   createTransientView,
-  getViewBinding,
   getViewElementOffset,
   validateMatchingVectorTopology,
   validatePackedUint32View
@@ -543,22 +541,20 @@ ${getPartitionSelectionScanShader(compaction.flagEncoding, useSubgroups)}
   }
 }`;
   nodes.push(
-    ...addIndirectPass(graph, {
+    lowerDispatchCommand<Parameters>({
+      type: 'compute',
       id: `${compaction.id}-partition-${props.partitionIndex}-range-count`,
-      source,
-      views: {
-        flags: props.flags,
-        ranges: compaction.ranges,
-        activeRangeIds: compaction.activeRangeIds,
-        rangeCounts: props.rangeCounts
-      },
-      resources: [
-        {buffer: props.flags, usage: 'storage-read'},
-        {buffer: compaction.ranges, usage: 'storage-read'},
-        {buffer: compaction.activeRangeIds, usage: 'storage-read'},
-        {buffer: props.rangeCounts, usage: 'storage-write'}
-      ],
-      dispatchBuffer: compaction.activeRangeDispatch
+      command: {
+        op: 'dispatchIndirect',
+        source,
+        bindings: [
+          {name: 'flags', buffer: props.flags, usage: 'storage-read'},
+          {name: 'ranges', buffer: compaction.ranges, usage: 'storage-read'},
+          {name: 'activeRangeIds', buffer: compaction.activeRangeIds, usage: 'storage-read'},
+          {name: 'rangeCounts', buffer: props.rangeCounts, usage: 'storage-write'}
+        ],
+        buffer: compaction.activeRangeDispatch
+      }
     })
   );
 
@@ -628,24 +624,21 @@ ${getPartitionSelectionScanShader(compaction.flagEncoding, useSubgroups)}
   }
 }`;
   nodes.push(
-    ...addIndirectPass(graph, {
+    lowerDispatchCommand<Parameters>({
+      type: 'compute',
       id: `${compaction.id}-partition-${props.partitionIndex}-scatter`,
-      source,
-      views: {
-        flags: props.flags,
-        ranges: compaction.ranges,
-        activeRangeIds: compaction.activeRangeIds,
-        rangeOffsets: props.rangeOffsets,
-        outputIds: props.output
-      },
-      resources: [
-        {buffer: props.flags, usage: 'storage-read'},
-        {buffer: compaction.ranges, usage: 'storage-read'},
-        {buffer: compaction.activeRangeIds, usage: 'storage-read'},
-        {buffer: props.rangeOffsets, usage: 'storage-read'},
-        {buffer: props.output, usage: 'storage-write'}
-      ],
-      dispatchBuffer: compaction.activeRangeDispatch
+      command: {
+        op: 'dispatchIndirect',
+        source,
+        bindings: [
+          {name: 'flags', buffer: props.flags, usage: 'storage-read'},
+          {name: 'ranges', buffer: compaction.ranges, usage: 'storage-read'},
+          {name: 'activeRangeIds', buffer: compaction.activeRangeIds, usage: 'storage-read'},
+          {name: 'rangeOffsets', buffer: props.rangeOffsets, usage: 'storage-read'},
+          {name: 'outputIds', buffer: props.output, usage: 'storage-write'}
+        ],
+        buffer: compaction.activeRangeDispatch
+      }
     })
   );
 
@@ -753,17 +746,20 @@ fn main() {
   outputCount[COUNT_OFFSET] = totalCount;
 }`;
   nodes.push(
-    ...addDirectPass(graph, {
+    lowerDispatchCommand<Parameters>({
+      type: 'compute',
       id: `${compaction.id}-publish-counts`,
-      source,
-      views: {rangeCounts, rangeOffsets, partitionCounts, outputCount: compaction.count},
-      resources: [
-        {buffer: rangeCounts, usage: 'storage-read'},
-        {buffer: rangeOffsets, usage: 'storage-read'},
-        {buffer: partitionCounts, usage: 'storage-write'},
-        {buffer: compaction.count, usage: 'storage-write'}
-      ],
-      dispatchCount: 1
+      command: {
+        op: 'dispatch',
+        source,
+        bindings: [
+          {name: 'rangeCounts', buffer: rangeCounts, usage: 'storage-read'},
+          {name: 'rangeOffsets', buffer: rangeOffsets, usage: 'storage-read'},
+          {name: 'partitionCounts', buffer: partitionCounts, usage: 'storage-write'},
+          {name: 'outputCount', buffer: compaction.count, usage: 'storage-write'}
+        ],
+        workgroups: [1, 1, 1]
+      }
     })
   );
 
@@ -802,12 +798,15 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
   }
 }`;
   nodes.push(
-    ...addDirectPass(graph, {
+    lowerDispatchCommand<Parameters>({
+      type: 'compute',
       id: passId,
-      source,
-      views: {rangeCounts},
-      resources: [{buffer: rangeCounts, usage: 'storage-write'}],
-      dispatchCount: Math.ceil(rangeCounts.length / RANGE_COMPACTION_WORKGROUP_SIZE)
+      command: {
+        op: 'dispatch',
+        source,
+        bindings: [{name: 'rangeCounts', buffer: rangeCounts, usage: 'storage-write'}],
+        workgroups: [Math.ceil(rangeCounts.length / RANGE_COMPACTION_WORKGROUP_SIZE), 1, 1]
+      }
     })
   );
 
@@ -868,24 +867,21 @@ ${getRangeSelectionScanShader(useSubgroups)}
   }
 }`;
   nodes.push(
-    ...addIndirectPass(graph, {
+    lowerDispatchCommand<Parameters>({
+      type: 'compute',
       id: passId,
-      source,
-      views: {
-        flags: compaction.flags,
-        ranges: compaction.ranges,
-        activeRangeIds: compaction.activeRangeIds,
-        localOffsets,
-        rangeCounts
-      },
-      resources: [
-        {buffer: compaction.flags, usage: 'storage-read'},
-        {buffer: compaction.ranges, usage: 'storage-read'},
-        {buffer: compaction.activeRangeIds, usage: 'storage-read'},
-        {buffer: localOffsets, usage: 'storage-write'},
-        {buffer: rangeCounts, usage: 'storage-write'}
-      ],
-      dispatchBuffer: compaction.activeRangeDispatch
+      command: {
+        op: 'dispatchIndirect',
+        source,
+        bindings: [
+          {name: 'flags', buffer: compaction.flags, usage: 'storage-read'},
+          {name: 'ranges', buffer: compaction.ranges, usage: 'storage-read'},
+          {name: 'activeRangeIds', buffer: compaction.activeRangeIds, usage: 'storage-read'},
+          {name: 'localOffsets', buffer: localOffsets, usage: 'storage-write'},
+          {name: 'rangeCounts', buffer: rangeCounts, usage: 'storage-write'}
+        ],
+        buffer: compaction.activeRangeDispatch
+      }
     })
   );
 
@@ -995,26 +991,22 @@ fn main(
   }
 }`;
   nodes.push(
-    ...addIndirectPass(graph, {
+    lowerDispatchCommand<Parameters>({
+      type: 'compute',
       id: passId,
-      source,
-      views: {
-        flags: compaction.flags,
-        ranges: compaction.ranges,
-        activeRangeIds: compaction.activeRangeIds,
-        localOffsets,
-        rangeOffsets,
-        outputIds: compaction.output
-      },
-      resources: [
-        {buffer: compaction.flags, usage: 'storage-read'},
-        {buffer: compaction.ranges, usage: 'storage-read'},
-        {buffer: compaction.activeRangeIds, usage: 'storage-read'},
-        {buffer: localOffsets, usage: 'storage-read'},
-        {buffer: rangeOffsets, usage: 'storage-read'},
-        {buffer: compaction.output, usage: 'storage-write'}
-      ],
-      dispatchBuffer: compaction.activeRangeDispatch
+      command: {
+        op: 'dispatchIndirect',
+        source,
+        bindings: [
+          {name: 'flags', buffer: compaction.flags, usage: 'storage-read'},
+          {name: 'ranges', buffer: compaction.ranges, usage: 'storage-read'},
+          {name: 'activeRangeIds', buffer: compaction.activeRangeIds, usage: 'storage-read'},
+          {name: 'localOffsets', buffer: localOffsets, usage: 'storage-read'},
+          {name: 'rangeOffsets', buffer: rangeOffsets, usage: 'storage-read'},
+          {name: 'outputIds', buffer: compaction.output, usage: 'storage-write'}
+        ],
+        buffer: compaction.activeRangeDispatch
+      }
     })
   );
 
@@ -1044,120 +1036,21 @@ fn main() {
     rangeCounts[RANGE_COUNTS_OFFSET + LAST_RANGE_INDEX];
 }`;
   nodes.push(
-    ...addDirectPass(graph, {
+    lowerDispatchCommand<Parameters>({
+      type: 'compute',
       id: passId,
-      source,
-      views: {rangeCounts, rangeOffsets, outputCount: count},
-      resources: [
-        {buffer: rangeCounts, usage: 'storage-read'},
-        {buffer: rangeOffsets, usage: 'storage-read'},
-        {buffer: count, usage: 'storage-write'}
-      ],
-      dispatchCount: 1
-    })
-  );
-
-  return nodes;
-}
-
-type RangePassResource = {
-  buffer: GraphDataView;
-  usage: 'storage-read' | 'storage-write';
-};
-
-function addDirectPass<Parameters>(
-  graph: GPUCommandGraph<Parameters>,
-  props: {
-    id: string;
-    source: string;
-    views: Record<string, GraphDataView>;
-    resources: RangePassResource[];
-    dispatchCount: number;
-  }
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
-  nodes.push(
-    createGPUComputeCommandNode<Parameters>({
-      id: props.id,
-      resources: props.resources,
-      compile: ({device}) => {
-        const kernel = makeKernel(device, props.id, props.source, props.views);
-        return {
-          encode: ({computePass, getBuffer}) => {
-            kernel.dispatch(computePass, {
-              bindings: resolveBindings(props.views, getBuffer),
-              x: props.dispatchCount
-            });
-          },
-          destroy: () => kernel.destroy()
-        };
+      command: {
+        op: 'dispatch',
+        source,
+        bindings: [
+          {name: 'rangeCounts', buffer: rangeCounts, usage: 'storage-read'},
+          {name: 'rangeOffsets', buffer: rangeOffsets, usage: 'storage-read'},
+          {name: 'outputCount', buffer: count, usage: 'storage-write'}
+        ],
+        workgroups: [1, 1, 1]
       }
     })
   );
 
   return nodes;
-}
-
-function addIndirectPass<Parameters>(
-  graph: GPUCommandGraph<Parameters>,
-  props: {
-    id: string;
-    source: string;
-    views: Record<string, GraphDataView>;
-    resources: RangePassResource[];
-    dispatchBuffer: GraphBufferHandle;
-  }
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
-  nodes.push(
-    createGPUComputeCommandNode<Parameters>({
-      id: props.id,
-      resources: [...props.resources, {buffer: props.dispatchBuffer, usage: 'indirect' as const}],
-      compile: ({device}) => {
-        const kernel = makeKernel(device, props.id, props.source, props.views);
-        return {
-          encode: ({computePass, getBuffer}) => {
-            kernel.dispatchIndirect(computePass, {
-              bindings: resolveBindings(props.views, getBuffer),
-              indirectBuffer: getBuffer(props.dispatchBuffer)
-            });
-          },
-          destroy: () => kernel.destroy()
-        };
-      }
-    })
-  );
-
-  return nodes;
-}
-
-function makeKernel(
-  device: Device,
-  id: string,
-  source: string,
-  views: Record<string, GraphDataView>
-): Kernel {
-  return new Kernel(device, {
-    id,
-    source,
-    shaderLayout: {
-      bindings: Object.keys(views).map((name, location) => ({
-        name,
-        type: 'storage' as const,
-        group: 0,
-        location
-      }))
-    }
-  });
-}
-
-function resolveBindings(
-  views: Record<string, GraphDataView>,
-  getBuffer: (handle: GraphBufferHandle | GraphDataView) => Buffer
-): Record<string, Binding> {
-  const bindings: Record<string, Binding> = {};
-  for (const [name, view] of Object.entries(views)) {
-    bindings[name] = getViewBinding(view, getBuffer);
-  }
-  return bindings;
 }

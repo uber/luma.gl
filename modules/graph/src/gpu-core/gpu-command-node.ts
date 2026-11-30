@@ -2,10 +2,15 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert} from '@luma.gl/core';
+import {
+  lowerCopyCommand,
+  lowerDispatchCommand,
+  type GPUCopyRowsNode,
+  type GPUCopyTextureNode,
+  type GPUDispatchNode
+} from './gpu-declarative-command';
 import type {GPUCommandGraph} from './gpu-command-graph';
 import type {
-  GraphDataView,
   GPUCommandGraphComputeNode,
   GPUCommandGraphCopyNode,
   GPUCommandGraphNode,
@@ -42,79 +47,12 @@ export interface GPUCommandGraphContributor<Parameters, Options extends {id: str
   ): GPUCommandGraphContribution;
 }
 
-/** Copy equally sized rows between two fixed-width graph views. */
-export type GPUCopyRowsNode<Parameters = void> = Pick<
-  GPUCopyCommandNode<Parameters>,
-  'type' | 'id' | 'description' | 'condition' | 'dependsOn' | 'publication' | 'requiresFrame'
-> & {
-  readonly command: {
-    readonly op: 'copyRows';
-    readonly source: GraphDataView;
-    readonly destination: GraphDataView;
-  };
-};
-
-/** Normalize row copies before scheduling so resource hazards and execution use the same views. */
-function lowerCopyRows<Parameters>({
-  command: {source, destination},
-  ...node
-}: GPUCopyRowsNode<Parameters>): GPUCopyCommandNode<Parameters> {
-  const {length, rowByteLength} = source;
-  // Both views must describe the same number and format of fixed-width rows.
-  assert(
-    source.format === destination.format &&
-      length === destination.length &&
-      rowByteLength === destination.rowByteLength
-  );
-  const packed = source.byteStride === rowByteLength && destination.byteStride === rowByteLength;
-  const byteLength = length * rowByteLength;
-  const commandCount = byteLength === 0 ? 0 : packed ? 1 : length;
-  const size = packed ? byteLength : rowByteLength;
-  if (commandCount) {
-    // WebGPU buffer copies require distinct buffers and four-byte-aligned sizes and offsets.
-    assert(
-      source.buffer !== destination.buffer &&
-        size % 4 === 0 &&
-        source.byteOffset % 4 === 0 &&
-        destination.byteOffset % 4 === 0
-    );
-    assert(commandCount === 1 || (source.byteStride % 4 === 0 && destination.byteStride % 4 === 0));
-  }
-  return {
-    ...node,
-    resources: [
-      {buffer: source, usage: 'copy-source'},
-      {buffer: destination, usage: 'copy-destination'}
-    ],
-    workload: {
-      operation: 'copyRows',
-      commandCount,
-      readByteLength: byteLength,
-      writeByteLength: byteLength
-    },
-    compile: () => ({
-      encode: ({commandEncoder, getBuffer}) => {
-        if (!commandCount) return;
-        const sourceBuffer = getBuffer(source);
-        const destinationBuffer = getBuffer(destination);
-        for (let index = 0; index < commandCount; index++) {
-          commandEncoder.copyBufferToBuffer({
-            sourceBuffer,
-            sourceOffset: source.byteOffset + index * source.byteStride,
-            destinationBuffer,
-            destinationOffset: destination.byteOffset + index * destination.byteStride,
-            size
-          });
-        }
-      }
-    })
-  };
-}
-
 /** An execution input that the command graph expands depth-first until it reaches concrete commands. */
 export type GPUGraphNode<Parameters = void> =
   | GPUCommandNode<Parameters>
   | GPUCopyRowsNode<Parameters>
+  | GPUCopyTextureNode<Parameters>
+  | GPUDispatchNode<Parameters>
   | {getCommandNodes(graph: GPUCommandGraph<Parameters>): readonly GPUGraphNode<Parameters>[]}
   | {getNodes(): readonly GPUGraphNode<Parameters>[]}
   | readonly GPUGraphNode<Parameters>[];
@@ -122,10 +60,15 @@ export type GPUGraphNode<Parameters = void> =
 /** Adds one already-constructed execution node to a command graph. */
 export function addGPUCommandNode<Parameters>(
   graph: GPUCommandGraph<Parameters>,
-  node: GPUCommandNode<Parameters> | GPUCopyRowsNode<Parameters>
+  node:
+    | GPUCommandNode<Parameters>
+    | GPUCopyRowsNode<Parameters>
+    | GPUCopyTextureNode<Parameters>
+    | GPUDispatchNode<Parameters>
 ): void {
   if (!('compile' in node)) {
-    graph.addCopyPass(lowerCopyRows(node));
+    if (node.type === 'compute') graph.addComputePass(lowerDispatchCommand(node));
+    else graph.addCopyPass(lowerCopyCommand(node));
     return;
   }
   switch (node.type) {

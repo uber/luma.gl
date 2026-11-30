@@ -2,11 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {setGPUComputeDispatchWorkgroups} from './gpu-command-dispatch-metadata';
-import type {Binding} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
+import {lowerDispatchCommand} from './gpu-declarative-command';
 import type {GPUCommandGraph} from './gpu-command-graph';
-import {createGPUComputeCommandNode, type GPUComputeCommandNode} from './gpu-command-node';
+import type {GPUComputeCommandNode} from './gpu-command-node';
 import {
   GPUScalar,
   getGPUScalarWGSLLoad,
@@ -65,38 +63,24 @@ export class GPUScalarCompute {
     const buffer = arena.buffer;
     const source = makeShaderSource(this);
     return [
-      setGPUComputeDispatchWorkgroups(
-        createGPUComputeCommandNode({
-          id: this.id,
-          workload: {
-            operation: 'GPUScalarCompute',
-            commandCount: 1,
-            maximumWorkgroupCount: 1,
-            maximumInvocationCount: 1,
-            readByteLength: this.right ? 8 : 4,
-            writeByteLength: 4
-          },
-          resources: [{buffer, usage: 'storage-write'}],
-          compile: ({device}) => {
-            const kernel = new Kernel(device, {
-              id: this.id,
-              source,
-              shaderLayout: {
-                bindings: [{name: 'gpuValues', type: 'storage', group: 0, location: 0}]
-              }
-            });
-            return {
-              encode: ({computePass, getBuffer}) => {
-                const bindings: Record<string, Binding> = {gpuValues: getBuffer(buffer)};
-
-                kernel.dispatch(computePass, {bindings, x: 1, y: 1, z: 1});
-              },
-              destroy: () => kernel.destroy()
-            };
-          }
-        }),
-        [1, 1, 1]
-      )
+      lowerDispatchCommand({
+        type: 'compute',
+        id: this.id,
+        workload: {
+          operation: 'GPUScalarCompute',
+          commandCount: 1,
+          maximumWorkgroupCount: 1,
+          maximumInvocationCount: 1,
+          readByteLength: this.right ? 8 : 4,
+          writeByteLength: 4
+        },
+        command: {
+          op: 'dispatch',
+          source,
+          bindings: [{name: 'gpuValues', buffer, usage: 'storage-write'}],
+          workgroups: [1, 1, 1]
+        }
+      })
     ];
   }
 }

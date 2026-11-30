@@ -505,6 +505,43 @@ readback share one dependency-ordered execution without taking ownership of the 
 | Repeated `encode()` | Reuse compiled pipelines and scratch allocations with new parameters or imports. | Interactive filters, animation frames, changing selections, and reusable query plans. |
 | `createExecution()` | Advance one graph invocation through bounded dependency-ordered submissions. | Large aggregations, index builds, and background analysis that must not monopolize a frame. |
 
+### Declare copy and compute commands
+
+Use `graph.add({type, id, command})` for row copies, texture copies, and single-kernel
+buffer dispatches. The graph derives physical resource accesses from the command, prepares
+the kernel at compilation, and resolves the current buffers or texture views at encode time.
+
+| Command | Operands | Encoding |
+| --- | --- | --- |
+| `copyRows` | `source` and `destination` data views | Copies rows at their declared offsets and strides. [Layout requirements](gpu-transfer-operations.md#copying-concrete-row-views) |
+| `copyTexture` | `source` and `destination` texture views | Copies compatible mip and layer ranges, one command per mip. |
+| `dispatch` | WGSL `source`, ordered storage `bindings`, `workgroups: [x, y, z]` | The same exact dimensions drive direct dispatch and GPU-predicate lowering. |
+| `dispatchIndirect` | WGSL `source`, ordered storage `bindings`, indirect `buffer` and optional `byteOffset` | Reads three uint32 counts from an INDIRECT buffer. The offset must be four-byte aligned. |
+
+```ts
+graph.add({
+  type: 'compute',
+  id: 'increment',
+  command: {
+    op: 'dispatch',
+    source: `
+      @group(0) @binding(0) var<storage, read_write> counts: array<u32>;
+      @compute @workgroup_size(1) fn main(@builtin(global_invocation_id) index: vec3u) {
+        counts[index.x] += 1u;
+      }`,
+    bindings: [{name: 'counts', buffer: countBuffer, usage: 'storage-read-write'}],
+    workgroups: [countLength, 1, 1]
+  }
+});
+```
+
+Bindings are consecutive locations in group zero, in array order. Use a buffer handle for
+the whole buffer or a data view for an aligned storage range. A shader consuming a data view
+uses `getViewElementOffset(view)` to index its first row. For additional bind groups,
+sampled textures, uniforms, or several dispatches in one node, use the callback pass API.
+Direct commands support GPU predicates. An indirect command already takes its geometry from
+GPU memory and can use a CPU condition.
+
 ### Budgeted execution across frames
 
 `compiled.createExecution({maximumInvocationCount})` creates a resumable cursor over one graph

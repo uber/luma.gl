@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {encodeTextureCopy} from './gpu-texture-copy';
 import {assert, Buffer} from '@luma.gl/core';
 import type {GPUGraphOperationLoweringContext} from './gpu-graph-lowering';
 import {GPUUploadOperation, GPUCopyOperation} from './gpu-transfer-operation';
@@ -70,15 +69,9 @@ export function lowerGPUTextureCopy<Parameters>(
 ): void {
   const input = context.resolveTextureView(operation.input);
   const output = context.resolveTextureView(operation.output);
-  context.graph.addCopyPass({
+  context.graph.add({
+    type: 'copy',
     id: operation.id,
-    resources: [
-      {texture: input, usage: 'copy-source'},
-      {texture: output, usage: 'copy-destination'}
-    ],
-    compile: () => ({
-      encode: ({commandEncoder, getTextureView}) =>
-        encodeTextureCopy(commandEncoder, getTextureView(input), getTextureView(output))
-    })
+    command: {op: 'copyTexture', source: input, destination: output}
   });
 }

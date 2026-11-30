@@ -588,7 +588,6 @@ export type {
   GPUCommandNode,
   GPUCommandGraphContribution,
   GPUCommandGraphContributor,
-  GPUCopyRowsNode,
   GPUCommandNodeProducer,
   GPUCommandNodeType,
   GPUComputeCommandNode,
@@ -811,3 +810,5 @@ export type {
   GPUGraphOperation,
   GPUGraphOperationBindings
 } from './gpu-operation-definition';
+
+export type {GPUCopyRowsNode, GPUCopyTextureNode, GPUDispatchNode} from './gpu-declarative-command';
