@@ -824,7 +824,7 @@ Destroys compiled node resources, cached views/framebuffers, and physical transi
 `GPUCommandGraphInspector` is a data-only collector for one or more compiled graphs. Its non-owning observation handle registers a graph and records synchronous CPU measurements whenever encoding is routed through the handle. Optional GPU timestamp readback remains explicit and happens only after the caller submits the command buffer:
 
 ```
-import {GPUCommandGraphInspector} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraphInspector} from '@luma.gl/graph/gpu-graph/diagnostics';
 
 
 
@@ -932,7 +932,7 @@ For application-sized dispatches, call the budget controller's `observeInvocatio
 `GPUBufferCapture` copies a typed view into a caller-owned output view at its position in the command graph. A later operation can overwrite the source or reuse its transient allocation while the copied snapshot remains available. Submit the graph before reading the output buffer. Each encoding replaces the same snapshot, so read it before submitting another encoding when every run must be retained.
 
 ```
-import {GPUBufferCapture} from '@luma.gl/graph/gpu-graph';
+import {GPUBufferCapture} from '@luma.gl/graph/gpu-graph/diagnostics';
 
 
 

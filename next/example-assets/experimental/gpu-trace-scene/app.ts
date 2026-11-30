@@ -7,10 +7,10 @@ import {AnimationLoopTemplate, Computation, Model, type AnimationProps} from '@l
 import {DrawCommandBuffer, GPUReadbackRing, type GPUReadbackTicket} from '@luma.gl/graph/execution';
 import {
   GPUCommandGraph,
-  GPUCommandGraphInspector,
   type CompiledGPUCommandGraph,
   type GraphDataView
 } from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraphInspector} from '@luma.gl/graph/gpu-graph/diagnostics';
 import {GPUSceneResourceGroups} from '@luma.gl/graph/gpu-scene';
 import {
   GPUTraceInteraction,
