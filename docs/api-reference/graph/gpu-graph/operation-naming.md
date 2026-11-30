@@ -274,3 +274,20 @@ For a command graph that already uses the world's buffers directly, call
 The graph manages the intermediate `above` flags. After submission, destroy
 both prepared executions and the encoder. Destroy each frame's `selected` and
 `count` vectors after consuming them, and destroy the program when finished.
+
+## Migrating constructor-based programs
+
+At the top level, use `graph.add(definition, props)`. Inside an array, conditional, or loop,
+use `definition.bind(props)` to place a step in its parent's body. Keep the original operation
+IDs to preserve their names in diagnostics.
+
+| Deprecated constructor | Definition |
+| --- | --- |
+| `GPUCompositeOperation` | `composite.bind(steps, {id})` |
+| `GPUConditionalOperation`, `GPULoopOperation` | `gpuIf`, `gpuLoop` |
+| `GPUGraphScalarLiteral`, `GPUGraphScalarOperation` | `gpuScalarLiteral`, then choose `scalarArithmetic` or `scalarCompare` for the operator |
+| `GPUGraphSpMV`, `GPUGraphVectorMADD`, `GPUGraphDotProduct` | `gpuSparseMatVec`, `gpuMultiplyAdd`, `gpuDotProduct` |
+| `GPUGraphGroupAggregation`, `GPUGraphReduction` | `gpuGroupAggregate`, `gpuReduce` |
+| `GPUUploadOperation`, `GPUCopyOperation`, `GPUCompactionOperation` | `gpuUpload`, `gpuCopy`, `gpuCompact` |
+| `GPUExpressionOperation`, `GPUCPUOperation` | `gpuExpression`, `cpuCallback` |
+| `GPUCommandOperation`, `GPURenderOperation`, `GPUFullscreenDrawOperation` | `gpuCommand`, `gpuRender`, `gpuDrawFullscreen` |

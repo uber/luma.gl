@@ -200,7 +200,7 @@ it does not update a deck.gl layer, schedule redraws, or dispose a layer's previ
 | `new CPUVector({name?, format, data})` | Preserve ordered compatible chunks. CPU memory is garbage-collected; no destroy method. |
 | `cpuCallback.bind({id, inputs, outputs, execute})` | Named reads and typed results. Callback receives scalars or CPU snapshots with chunks/pack(); returns typed arrays or explicit chunks, synchronously or asynchronously. Dynamic output lengths resolve after execution. |
 | `compile(device, {outputs, outputLocations})` | Select escaped results. Omitted location means GPU. Descriptor selections infer CPU result types from the requested locations. |
-| `new CPUProjectionOperation({id, input, output, format, projection})` | Flat Float32 xy/xyz forward projection. Copies inputs and awaits the transform; CRS/loading/axis semantics remain caller-owned. |
+| `gpuProjectCoordinates.bind({id, input, output, format, projection})` | Flat Float32 xy/xyz forward projection. Copies inputs and awaits the transform; CRS/loading/axis semantics remain caller-owned. |
 | `new CoordinateProjectionGraph(device, {format, projection})` | Compile the point preparation pipeline. `run(source)` returns independent `{positions, destroy()}` results. |
 | `projectArrowCoordinates(pipeline, arrowVector)` | Adapt Arrow coordinate chunks into that same pipeline. |
 | `makeGPUVectorFromCPUVector(device, source, options?)` | Explicit transfer preserving metadata/chunks. GPU result owns buffers. Index usage infers compatible uint16/uint32 type; incompatible types are rejected. |

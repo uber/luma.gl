@@ -4,7 +4,7 @@
 
 import {assert} from '@luma.gl/core';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
-import {GPUCommandOperation} from '../gpu-core/gpu-command-operation';
+import {gpuCommand} from '../gpu-core/gpu-command-operation';
 import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
 import type {GPUSphereWorld} from './gpu-sphere-world';
 
@@ -20,7 +20,7 @@ export const gpuStepSphereWorld = {
   type: 'step-sphere-world',
   bind({world, positions, velocities}: GPUStepSphereWorldProps) {
     assert(positions !== velocities);
-    return new GPUCommandOperation({
+    return gpuCommand.bind({
       id: world.id + '-step',
       ports: {positions, velocities},
       contract: {

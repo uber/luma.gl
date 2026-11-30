@@ -356,7 +356,7 @@ Expression results are ordinary logical graph values, so a subsequent WebGPU ope
 consume them:
 
 ```typescript
-import {GPUGraphVectorMADD} from '@luma.gl/graph/gpu-graph';
+import {gpuMultiplyAdd} from '@luma.gl/graph/gpu-graph';
 
 const graph = new GPUGraph();
 const input = graph.compiler.vector('input', 'float32');
@@ -364,15 +364,15 @@ const transformed = graph.compiler.vector('transformed', 'float32');
 const output = graph.compiler.vector('output', 'float32');
 const scale = graph.compiler.scalar('scale', 'float32');
 graph.add(gpuExpression.bind({output: 'transformed', expression: 'input * scale'}));
-graph.add(new GPUGraphVectorMADD({input: transformed, scale, addend: input, output}));
+graph.add(gpuMultiplyAdd, {input: transformed, scale, addend: input, output});
 const compiledGraph = graph.compile(device, {outputs: {output: {type: 'vector', format: 'float32'}}});
 const results = await compiledGraph.run({input: inputVector, scale: 2, output: outputVector});
 ```
 
-Expressions can also consume scalars produced by preceding `GPUGraphDotProduct`,
-`GPUGraphScalarLiteral`, or `GPUGraphScalarOperation` operations without a host binding.
+Expressions can also consume scalars produced by preceding `gpuDotProduct`,
+`gpuScalarLiteral`, `scalarArithmetic`, or `scalarCompare` operations without a host binding.
 Those scalar results can be selected as outputs and are returned as one-row GPUVectors.
-Internal vector outputs from `GPUGraphVectorMADD` and `GPUGraphSpMV` are prepared before their
+Internal vector outputs from `gpuMultiplyAdd` and `gpuSparseMatVec` are prepared before their
 consumers and can also be selected as results. MADD inherits its input chunk topology when
 no output topology is declared; other fixed-shape outputs use their declared dimensions.
 

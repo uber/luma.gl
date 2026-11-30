@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {assert} from '@luma.gl/core';
-import {GPUCommandOperation} from '../../gpu-core/gpu-command-operation';
+import {gpuCommand} from '../../gpu-core/gpu-command-operation';
 import type {GPUGraphOperation} from '../../gpu-core/gpu-operation-definition';
 import {alignGraphVectorViews} from '../../gpu-core/graph-vector-view-utils';
 import {validateChunkViews} from '../../gpu-core/gpu-chunk-utils';
@@ -83,7 +83,7 @@ export const gpuAdvectParticles = {
       (coordinates === 'lnglat' ? 1 : 0) |
       (periodicLongitude ? 2 : 0) |
       (layout === 'c-grid' ? 8 : 0);
-    return new GPUCommandOperation({
+    return gpuCommand.bind({
       id: output + '-advect-particles',
       ports: {particles, output, ...scalars, ...textures},
       contract: {

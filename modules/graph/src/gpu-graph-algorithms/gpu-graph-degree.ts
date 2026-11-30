@@ -4,7 +4,7 @@
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuGraph.
 
 import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
-import {GPUCommandOperation} from '../gpu-core/gpu-command-operation';
+import {gpuCommand} from '../gpu-core/gpu-command-operation';
 import {assert, type Buffer} from '@luma.gl/core';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import type {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
@@ -202,7 +202,7 @@ export const namedVertexDegree = {
         vertexCount < 0xffffffff
     );
     const id = output + '-vertex-degree';
-    return new GPUCommandOperation({
+    return gpuCommand.bind({
       id,
       ports: {offsets, output},
       contract: {

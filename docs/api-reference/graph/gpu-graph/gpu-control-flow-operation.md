@@ -8,14 +8,14 @@ import {GPUOperationContract} from '@site/src/components/docs/gpu-operation-cont
 
 ## Overview
 
-`GPUConditionalOperation` and `GPULoopOperation` add **structured control-flow semantics** to the GPU operation IR.
+`gpuIf` and `gpuLoop` add **structured control-flow semantics** to the GPU operation IR.
 
 The important distinction is that an operation describes the program while lowering decides how that program executes.
 
 <GPUOperationContract operation="gpu-control-flow-operation" />
 
 ```text
-GPULoopOperation
+gpuLoop
   predicate: residual² > tolerance²
   maximumIterations: 256
   body: PCG iteration
@@ -45,7 +45,7 @@ while residual > tolerance and iteration < maximumIterations
     p = z + beta p
 ```
 
-Encoding 64 copies of those operations into the semantic IR loses the fact that this is one iterative algorithm. `GPULoopOperation` preserves that fact.
+Encoding 64 copies of those operations into the semantic IR loses the fact that this is one iterative algorithm. `gpuLoop` preserves that fact.
 
 ## Bounded loops
 
