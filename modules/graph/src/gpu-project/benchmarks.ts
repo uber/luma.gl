@@ -42,3 +42,5 @@ export type {
   GPUProjectionBenchmarkPathReport,
   GPUProjectionBenchmarkReport
 } from './gpu-projection-benchmark';
+
+export {createCRSProjectionCPUBenchmarks} from './projection-crs-benchmark';

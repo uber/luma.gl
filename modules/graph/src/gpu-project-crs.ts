@@ -7,7 +7,6 @@ export {
   planCRSProjection,
   prepareCRSProjection,
   prepareCRSProjectionAsync,
-  createCRSProjectionCPUBenchmarks,
   ProjectionTableTransform,
   ProjectionRenderTransform,
   ProjectionTableError,

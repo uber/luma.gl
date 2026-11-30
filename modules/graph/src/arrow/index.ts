@@ -97,7 +97,6 @@ export type {NumericArrowType, ArrowColumnInfo} from './arrow-utils/arrow-types'
 export {
   getArrowListNestingLevel,
   isNumericArrowType
-  // isInstanceArrowType,
   // isVertexArrowType,
 } from './arrow-utils/arrow-types';
 export {
@@ -110,8 +109,7 @@ export {
   makeArrowVectorFromArray,
   makeArrowFixedSizeListVector,
   isArrowFixedSizeListVector,
-  getArrowFixedSizeListValues,
-  getArrowVectorBufferSource
+  getArrowFixedSizeListValues
 } from './vectors/arrow-fixed-size-list';
 export {
   convertArrowMatrixToGPUVector,
@@ -192,7 +190,6 @@ export {
   type PreparedArrowGPUVector
 } from './gpu/arrow-gpu-vector-conversion';
 export {
-  getRequiredArrowGPUVectorDataType,
   getGPUVectorFormatFromArrowDataType,
   makeGPUDataFromArrowData,
   makeGPUVectorFromArrow,
@@ -213,7 +210,6 @@ export {
   makeArrowVectorFromCPUVector
 } from './cpu/arrow-cpu-vector-adapters';
 export {
-  projectCPUVector,
   tessellateCPUVectorPolygons,
   tessellateGeoArrowColumnToCPUVectors
 } from './cpu/arrow-cpu-pipelines';

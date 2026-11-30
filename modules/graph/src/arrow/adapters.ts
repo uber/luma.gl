@@ -43,4 +43,3 @@ export {getArrowDataBufferSource} from './gpu/arrow-gpu-data';
 export {getArrowVariableLengthAttributeDataBufferSource} from './gpu/arrow-gpu-data';
 export {getArrowVectorBufferSource} from './gpu/arrow-gpu-data';
 export {getRequiredArrowGPUVectorDataType} from './gpu/arrow-gpu-data';
-export type {GPUDataReadbackMetadata} from './gpu/arrow-gpu-data';

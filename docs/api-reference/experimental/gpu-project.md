@@ -1181,7 +1181,7 @@ not a proj4js wrapper or the native C++ PROJ library. Provider construction and 
 are outside CPU execution timing; callback/provider allocations and consumer writes are inside it.
 
 Pass `cpuVariants: createCRSProjectionCPUBenchmarks({projection, provider, isValid})`, importing
-the helper from `/gpu-project-crs`, to compare the retained transform's `projectToSync`,
+the helper from `/gpu-project/benchmarks`, to compare the retained transform's `projectToSync`,
 `projectFlatSync`, and `ProjectionBuffer` contiguous, strided and column APIs. `provider` should
 include the actual package version. `isValid` must match the oracle's finite/domain predicate.
 All six API/layout baselines run both consumer modes. Their domain checks, batch input packing,

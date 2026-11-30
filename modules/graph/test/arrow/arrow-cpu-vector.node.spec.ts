@@ -9,9 +9,9 @@ import {NullDevice} from '@luma.gl/core/test-utils';
 import {
   makeCPUVectorFromArrow,
   makeArrowVectorFromCPUVector,
-  projectCPUVector,
   tessellateCPUVectorPolygons
 } from '@luma.gl/graph/arrow';
+import {projectCPUVector} from '@luma.gl/graph/gpu-project-geoarrow';
 import {
   makeGPUVectorFromCPUVector,
   makeCPUVectorFromGPUVector,

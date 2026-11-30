@@ -22,7 +22,6 @@ import {
 import {
   getArrowFixedSizeListValues,
   getArrowTemporalVectorInfo,
-  getArrowVectorBufferSource,
   getArrowVectorByteLength,
   isArrowFixedSizeListVector,
   makeArrowFixedSizeListVector,
@@ -30,6 +29,7 @@ import {
   convertArrowTemporalToGPUVector,
   type ArrowTemporalType
 } from '@luma.gl/graph/arrow';
+import {getArrowVectorBufferSource} from '@luma.gl/graph/arrow/adapters';
 import type {Device, RenderPass} from '@luma.gl/core';
 import type {PickingManager, PickInfo, PickingShouldPickOptions} from '@luma.gl/engine';
 import {GPUConstant, type GPUVector} from '@luma.gl/graph/gpu-data';
