@@ -158,24 +158,39 @@ export type CompiledGPUDataFrameQueryProps<T extends GPUTypeMap> = GPUDataFrameQ
   graph: CompiledGPUCommandGraph<GPUDataFrameQueryParameters>;
 };
 
-/** A source-aligned query result borrowed by an enclosing command graph. */
-export type GPUDataFrameQueryContribution<T extends GPUTypeMap = GPUTypeMap> = {
-  /** Selected columns in source row order, including any derived columns. */
+/** Borrowed GPU result columns and their dictionary labels. */
+export type GPUDataFrameTableContribution<T extends GPUTypeMap = GPUTypeMap> = {
   readonly table: GPUTable<T>;
-  /** Original dictionary labels for projected categorical column codes. */
   readonly dictionaries: Readonly<GPUDataFrameDictionaries<T>>;
-  /** One 0/1 flag per source row. Filtered rows remain in the column vectors. */
-  readonly selectionMask: GraphVectorView<'uint32'>;
-  /** Compacted source row IDs, stored in the original batch layout. */
-  readonly rowIndices: GraphVectorView<'uint32'>;
-  /** One selected row count per source batch. */
-  readonly selectedCounts: GraphVectorView<'uint32'>;
-  /** Resolve a fixed-width selected column and its optional validity mask before graph compilation. */
+  /** Resolve a fixed-width result column and its validity before graph compilation. */
   getColumn(name: keyof T & string): {
     values: GraphVectorView;
     validity?: GraphVectorView<'uint32'>;
   };
 };
+
+/** Selection aligned to a result's physical row layout. */
+export type GPUDataFrameContributionSelection = {
+  /** One zero or one flag per physical row. */
+  readonly selectionMask: GraphVectorView<'uint32'>;
+  /** Compacted row identifiers. Grouped selections index the result columns. */
+  readonly rowIndices: GraphVectorView<'uint32'>;
+  /** One count per batch or one count for a grouped result. */
+  readonly selectedCounts: GraphVectorView<'uint32'>;
+};
+
+/** A source-aligned query result borrowed by an enclosing command graph. */
+export type GPUDataFrameQueryContribution<T extends GPUTypeMap = GPUTypeMap> =
+  GPUDataFrameTableContribution<T> & GPUDataFrameContributionSelection;
+
+/** Grouped values and optional group-row selection and ordering. */
+export type GPUDataFrameGroupedAggregationContribution<T extends GPUTypeMap = GPUTypeMap> =
+  GPUDataFrameTableContribution<T> & {
+    /** Present when the query produces a GPU-selected subset of the group's allocated rows. */
+    readonly selection?: GPUDataFrameContributionSelection;
+    /** ORDER BY row indices into the group's physical columns, plus the active count. */
+    readonly ordering?: Pick<GPUDataFrameContributionSelection, 'rowIndices' | 'selectedCounts'>;
+  };
 
 function destroyGPUDataFrameQueryResources<T extends GPUTypeMap>(
   resources: GPUDataFrameQueryResources<T>
@@ -210,6 +225,11 @@ export type GPUDataFrameQueryExtensionResult<
   dictionaries: Readonly<GPUDataFrameDictionaries<T>>;
   ownedTables?: readonly Pick<GPUTable, 'destroy'>[];
   ownedVectors?: readonly GPUVector[];
+  resultSelection?: Pick<
+    GPUDataFrameQueryResources<T>,
+    'selectionMask' | 'rowIndices' | 'selectedCounts'
+  >;
+  resultOrdering?: Pick<GPUDataFrameQueryResources<T>, 'rowIndices' | 'selectedCounts'>;
   createCompiled: (props: CompiledGPUDataFrameQueryProps<T>) => Compiled;
 };
 
@@ -341,6 +361,56 @@ export function addGPUDataFrameQueryToGraph<Source extends GPUTypeMap, Row exten
     derivedColumns,
     id
   );
+  return createGPUDataFrameTableContribution(graph, id, resources, views);
+}
+
+/** Adds grouped GPU work and publishes group-row metadata, where applicable. @internal */
+export function addGPUDataFrameGroupedQueryToGraph<
+  Source extends GPUTypeMap,
+  Row extends GPUTypeMap,
+  Result extends GPUTypeMap,
+  Compiled extends CompiledGPUDataFrameQuery<Result>
+>(
+  source: GPUDataFrame<Source>,
+  predicates: readonly GPUExpression<boolean, string>[],
+  selectedColumns: readonly (keyof Row & string)[],
+  graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+  derivedColumns: readonly GPUDataFrameDerivedColumn[],
+  id: string,
+  extension: GPUDataFrameQueryCompilationExtension<Row, Result, Compiled>
+): GPUCommandGraphContribution<GPUDataFrameGroupedAggregationContribution<Result>> {
+  const {resources, resultSelection, resultOrdering} = prepareGPUDataFrameQuery(
+    source,
+    predicates,
+    selectedColumns,
+    graph,
+    derivedColumns,
+    id,
+    extension
+  );
+  try {
+    const selection = resultSelection && {
+      selectionMask: graph.importGPUVector(id + '-group-mask', resultSelection.selectionMask),
+      rowIndices: graph.importGPUVector(id + '-group-rows', resultSelection.rowIndices),
+      selectedCounts: graph.importGPUVector(id + '-group-count', resultSelection.selectedCounts)
+    };
+    const ordering = resultOrdering && {
+      rowIndices: graph.importGPUVector(id + '-order-rows', resultOrdering.rowIndices),
+      selectedCounts: graph.importGPUVector(id + '-order-count', resultOrdering.selectedCounts)
+    };
+    return createGPUDataFrameTableContribution(graph, id, resources, {selection, ordering});
+  } catch (error) {
+    destroyGPUDataFrameQueryResources(resources);
+    throw error;
+  }
+}
+
+function createGPUDataFrameTableContribution<Result extends GPUTypeMap, Fields extends object>(
+  graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+  id: string,
+  resources: GPUDataFrameQueryResources<Result>,
+  views: Fields
+): GPUCommandGraphContribution<GPUDataFrameTableContribution<Result> & Fields> {
   const columns = new Map<string, GPUQuerySourceView>();
   let destroyed = false;
   return {
@@ -403,6 +473,8 @@ function prepareGPUDataFrameQuery<
     GPUDataFrameQueryContribution<Row>,
     'selectionMask' | 'rowIndices' | 'selectedCounts'
   >;
+  resultSelection?: GPUDataFrameQueryExtensionResult<Result, Compiled>['resultSelection'];
+  resultOrdering?: GPUDataFrameQueryExtensionResult<Result, Compiled>['resultOrdering'];
   createCompiled?: GPUDataFrameQueryExtensionResult<Result, Compiled>['createCompiled'];
 } {
   const retainedSource = source.select<keyof Source & string>(source.columnNames);
@@ -612,6 +684,8 @@ function prepareGPUDataFrameQuery<
     return {
       resources,
       views: {selectionMask: maskView, rowIndices: rowIndexView, selectedCounts: countView},
+      resultSelection: extensionResult?.resultSelection,
+      resultOrdering: extensionResult?.resultOrdering,
       createCompiled: extensionResult?.createCompiled
     };
   } catch (error) {

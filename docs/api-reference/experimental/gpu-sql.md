@@ -62,8 +62,8 @@ rendering and compute can use the compiled GPU resources directly. Call
 
 A projection query, including a `WHERE` filter or computed column, can contribute its results
 before an enclosing graph is compiled. Check `query.supportsGraphContribution` when accepting
-application-supplied SQL. Ordering, pagination, aggregation, joins, and compound queries use
-`query.compile()`.
+application-supplied SQL. Source projections and grouped queries can contribute. Standalone
+ordering, pagination, global aggregation, joins, and compound queries use `query.compile()`.
 
 ```ts
 const query = context.query(
@@ -84,6 +84,11 @@ device.submit(commandEncoder.finish());
 
 The column retains source row order and batch boundaries. Use the selection mask for filtered
 rows and the validity sidecar for nulls. The enclosing graph keeps the contribution’s GPU resources alive. See [DataFrame query contributions](/docs/api-reference/experimental/gpu-dataframe-operations#contribute-a-query-to-an-enclosing-graph).
+
+Grouped queries expose their aggregate columns through the same `getColumn()` method.
+Use `GPUDataFrameGroupedAggregationContribution` for their result. For observed grouping or
+`HAVING`, its `selection` contains the active group rows after filtering and pagination. If the query uses `ORDER BY`,
+`ordering` supplies ordered indices into the physical grouping columns and the count after paging.
 
 ## Supported grammar
 

@@ -18,6 +18,7 @@ import {
   CompiledGPUDataFrameJoin as CompiledGPUDataFrameJoin,
   GPUDataFrame,
   type GPUDataFrameQueryContribution,
+  type GPUDataFrameGroupedAggregationContribution,
   type GPUDataFrameQueryParameters
 } from '@luma.gl/graph/gpu-dataframe';
 import {GPUSQLContext} from '@luma.gl/graph/gpu-sql';
@@ -1967,6 +1968,92 @@ it('GPUSQL contributes filtered projection results to an enclosing WebGPU graph'
       expect(new Float32Array(bytes.buffer, bytes.byteOffset + 8, 2)[1]).toBe(10);
     } finally {
       encoder.destroy();
+      compiled.destroy();
+    }
+  } finally {
+    readback.destroy();
+    graph.destroy();
+    frame.destroy();
+  }
+});
+
+it('contributes grouped SQL values, HAVING selection, and paged ordering to a downstream pass', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const frame = new GPUDataFrame({
+    ...makeGPUAnalyticsTableFromArrowTable(
+      device,
+      arrow.tableFromArrays({
+        category: Uint32Array.of(7, 3, 7, 9, 9)
+      })
+    ),
+    ownership: 'owned'
+  });
+  const context = new GPUSQLContext({trips: frame});
+  const query = context.query(
+    'SELECT category, COUNT(*) AS trips FROM trips GROUP BY category HAVING COUNT(*) >= 2 ORDER BY category ASC LIMIT 1'
+  );
+  expect(query.supportsGraphContribution).toBe(true);
+  expect(query.explain().execution).toBe('observed-grouping');
+  const graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
+  const readback = device.createBuffer({byteLength: 32, usage: Buffer.COPY_DST | Buffer.MAP_READ});
+  try {
+    graph.add(query, {id: 'ranked-groups'});
+    const result =
+      graph.getContribution<GPUDataFrameGroupedAggregationContribution>('ranked-groups');
+    const values = result.getColumn('category').values.data[0];
+    const selected = result.selection!.selectedCounts.data[0];
+    const ordered = result.ordering!.rowIndices.data[0];
+    const orderedCount = result.ordering!.selectedCounts.data[0];
+    const sources = [
+      [values, 20],
+      [selected, 4],
+      [ordered, 4],
+      [orderedCount, 4]
+    ] as const;
+    const destination = graph.importBuffer(
+      {
+        id: 'readback',
+        byteLength: readback.byteLength,
+        usage: readback.usage
+      },
+      readback
+    );
+    graph.addCopyPass({
+      id: 'consume-ranked-groups',
+      resources: [
+        ...sources.map(([buffer]) => ({buffer, usage: 'copy-source' as const})),
+        {buffer: destination, usage: 'copy-destination'}
+      ],
+      compile: () => ({
+        encode: ({commandEncoder, getBuffer}) => {
+          let destinationOffset = 0;
+          for (const [source, size] of sources) {
+            commandEncoder.copyBufferToBuffer({
+              sourceBuffer: getBuffer(source),
+              sourceOffset: source.byteOffset,
+              destinationBuffer: getBuffer(destination),
+              destinationOffset,
+              size
+            });
+            destinationOffset += size;
+          }
+        }
+      })
+    });
+    const compiled = graph.compile();
+    try {
+      const encoder = device.createCommandEncoder();
+      compiled.encode(encoder, {parameters: {}});
+      device.submit(encoder.finish());
+      const bytes = await readback.readAsync();
+      const words = new Uint32Array(bytes.buffer, bytes.byteOffset, 8);
+      expect(words[5]).toBe(1);
+      expect(words[7]).toBe(1);
+      expect(words[words[6]]).toBe(7);
+    } finally {
       compiled.destroy();
     }
   } finally {

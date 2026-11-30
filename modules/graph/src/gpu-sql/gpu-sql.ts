@@ -21,8 +21,8 @@ import {
   type GPUDataFrameDerivedColumn
 } from '../gpu-dataframe/gpu-data-frame-query';
 import {
-  compileGPUDataFrameGroupedAggregation,
-  compileGPUDataFrameObservedAggregation
+  planGPUDataFrameGroupedAggregation,
+  planGPUDataFrameObservedAggregation
 } from '../gpu-dataframe/gpu-group-aggregation-compiler';
 import {normalizeGPUDataFrameGlobalAggregations} from '../gpu-dataframe/gpu-global-aggregation-query';
 import {normalizeGPUDataFrameAggregations} from '../gpu-dataframe/gpu-group-by-query';
@@ -54,6 +54,7 @@ import type {
 import type {
   CompiledGPUDataFrameQuery,
   GPUDataFrameQueryContribution,
+  GPUDataFrameGroupedAggregationContribution,
   GPUDataFrameQueryParameters
 } from '../gpu-dataframe/gpu-query-compiler';
 
@@ -148,7 +149,9 @@ type GPUSQLCompiledPlan = Readonly<{
   [gpuCommandGraphContribution]?: (
     graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
     options: {id: string}
-  ) => GPUCommandGraphContribution<GPUDataFrameQueryContribution>;
+  ) => GPUCommandGraphContribution<
+    GPUDataFrameQueryContribution | GPUDataFrameGroupedAggregationContribution
+  >;
 }>;
 
 type GPUSQLAggregationDefinitions = Record<
@@ -280,11 +283,13 @@ export class GPUSQLQuery {
     return Boolean(this.plan.plan[gpuCommandGraphContribution]);
   }
 
-  /** Adds a projection query under a unique ID and transfers the result resources to the graph. */
+  /** Adds a supported query under a unique ID and transfers the result resources to the graph. */
   [gpuCommandGraphContribution](
     graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
     options: {id: string}
-  ): GPUCommandGraphContribution<GPUDataFrameQueryContribution> {
+  ): GPUCommandGraphContribution<
+    GPUDataFrameQueryContribution | GPUDataFrameGroupedAggregationContribution
+  > {
     const {plan, explanation} = this.plan;
     const contribute = plan[gpuCommandGraphContribution];
     if (!contribute) {
@@ -1021,27 +1026,23 @@ function buildGPUSQLPlan(
           }
         }
         return describe(
-          {
-            compile: graph =>
-              compileGPUDataFrameObservedAggregation(
-                frame,
-                predicates,
-                selectedColumns,
-                derivedColumns,
-                keys,
-                normalized,
-                graph,
-                columns,
-                ordering,
-                having,
-                aggregateJoin,
-                maxMeanScratchBytes,
-                maxReductionScratchBytes,
-                ordering ? undefined : page,
-                sortExpressions,
-                resultExpressions
-              )
-          },
+          planGPUDataFrameObservedAggregation(
+            frame,
+            predicates,
+            selectedColumns,
+            derivedColumns,
+            keys,
+            normalized,
+            columns,
+            ordering,
+            having,
+            aggregateJoin,
+            maxMeanScratchBytes,
+            maxReductionScratchBytes,
+            ordering ? undefined : page,
+            sortExpressions,
+            resultExpressions
+          ),
           'observed-grouping',
           columns,
           selectedColumns,
@@ -1052,28 +1053,24 @@ function buildGPUSQLPlan(
       const [key] = keys;
       const {groupCount} = query.groupBy(key.source);
       return describe(
-        {
-          compile: graph =>
-            compileGPUDataFrameGroupedAggregation(
-              frame,
-              predicates,
-              selectedColumns,
-              derivedColumns,
-              key.source,
-              groupCount,
-              normalized,
-              graph,
-              {key: key.output!, columns},
-              ordering,
-              having,
-              aggregateJoin,
-              maxMeanScratchBytes,
-              maxReductionScratchBytes,
-              ordering ? undefined : page,
-              sortExpressions,
-              resultExpressions
-            )
-        },
+        planGPUDataFrameGroupedAggregation(
+          frame,
+          predicates,
+          selectedColumns,
+          derivedColumns,
+          key.source,
+          groupCount,
+          normalized,
+          {key: key.output!, columns},
+          ordering,
+          having,
+          aggregateJoin,
+          maxMeanScratchBytes,
+          maxReductionScratchBytes,
+          ordering ? undefined : page,
+          sortExpressions,
+          resultExpressions
+        ),
         'dense-grouping',
         columns,
         selectedColumns,

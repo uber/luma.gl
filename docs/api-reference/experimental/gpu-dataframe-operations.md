@@ -224,6 +224,26 @@ The builder owns the contribution until compilation transfers ownership to the c
 Scope exit releases the contribution through whichever graph owns it. Use `query.compile(graph)` to own and execute the
 query as a standalone unit.
 
+### Contribute grouped results
+
+Reuse `graph.add(query, {id})` for a dense grouped DataFrame query.
+
+```ts
+import type {GPUDataFrameGroupedAggregationContribution} from '@luma.gl/graph/gpu-dataframe';
+
+const query = trips.groupBy('category').aggregate({totalFare: {sum: 'fare'}});
+graph.add(query, {id: 'fare-by-category'});
+const groups = graph.getContribution<
+  GPUDataFrameGroupedAggregationContribution<{category: 'uint32'; totalFare: 'float32'}>
+>('fare-by-category');
+const {values, validity} = groups.getColumn('totalFare');
+// Declare both views as reads in a downstream command before compiling.
+```
+
+Dense grouping keeps a row for every category. A nullable metric's validity identifies groups
+where it received a value. Grouped SQL queries can also expose GPU-selected group rows and
+ordering. The enclosing graph owns the grouped buffers through compilation and execution.
+
 ## Ownership, fallback, and intentional limits
 
 `ownership: 'borrowed'` is the default: destroying a dataframe or its projections does not destroy

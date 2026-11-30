@@ -76,6 +76,9 @@ export type {
 export {CompiledGPUDataFrameQuery} from './gpu-query-compiler';
 export type {
   GPUDataFrameQueryContribution,
+  GPUDataFrameGroupedAggregationContribution,
+  GPUDataFrameContributionSelection,
+  GPUDataFrameTableContribution,
   GPUDataFrameQueryParameters
 } from './gpu-query-compiler';
 export {CompiledGPUDataFrameGroupedAggregation} from './gpu-group-aggregation-compiler';
