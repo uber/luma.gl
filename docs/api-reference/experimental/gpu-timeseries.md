@@ -8,7 +8,7 @@ telemetry charts with more than three million real resident samples.
 ## GPUTimeSeries
 
 ```ts
-import {GPUTimeSeries, GPUTimeSeriesEnvelope} from '@luma.gl/graph/gpu-timeseries';
+import {GPUTimeSeries} from '@luma.gl/graph/gpu-timeseries';
 
 const series = new GPUTimeSeries({values, validity, origin: 0, interval: 0.1});
 ```
@@ -57,26 +57,30 @@ row indices. An excluded row contributes to neither count. A selected row contri
 missing count if its validity flag is zero or its value is nonfinite.
 [Share a time-window selection](/docs/api-reference/experimental/gpu-trace-algorithms#share-a-time-window-selection).
 
-## GPUTimeSeriesEnvelope
+## Compose in a command graph
+
+In a `GPUCommandGraph`, pass concrete views. Use the returned destinations in a downstream
+GPU pass before compiling.
 
 ```ts
-new GPUTimeSeriesEnvelope({
-  id: 'visible-history',
-  series,
-  selection, // optional uint32 flags in source chunk order
-  range,     // one uint32x2 row: [start, end), source sample indices
-  output,    // float32x4 per bin: [minimum, maximum, first, last]
-  sourceIds, // uint32x4 per bin: source IDs in the same order
-  counts     // uint32x2 per bin: [valid, missing]
-}).addToGraph(workflow);
+import {gpuTimeSeriesEnvelope, type GPUTimeSeriesEnvelopeResult} from '@luma.gl/graph/gpu-timeseries';
 
-// The caller compiles, encodes, submits and explicitly chooses any readback.
-const compiled = workflow.compile();
+workflow.add(gpuTimeSeriesEnvelope, {
+  id: 'visible-history',
+  values: workflow.importGPUVector('samples', series.values),
+  range, // one uint32x2 view with [start, end) source sample indices
+  bins: 512
+});
+const {output, sourceIds, counts} =
+  workflow.getContribution<GPUTimeSeriesEnvelopeResult>('visible-history');
 ```
 
-All outputs and `range` must be packed single-chunk vectors. Their buffers are caller-owned;
-writable outputs require distinct physical allocations from inputs and each other. `output.length`
-sets the fixed bin count (1–16,384); `sourceIds` and `counts` must have the same length.
+The three views contain packed rows. `output` is `float32x4` with minimum, maximum, first, and last.
+`sourceIds` contains the corresponding `uint32x4` source indices, and `counts` contains
+`uint32x2` valid and missing counts. Pass your own views if the results need to outlive the
+graph or feed a separate renderer. Each supplied output must match the fixed bin count
+(1–16,384) and use storage separate from the inputs. Optional `validity` and `selection`
+views follow the same chunks as `values`.
 
 The range is read on every encoding, clamped to the series length and interpreted as half-open.
 A reversed or out-of-range interval becomes empty. For `B` bins, bin `b` covers

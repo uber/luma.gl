@@ -155,7 +155,7 @@ published results or cross-machine performance guarantees.
 
 ```ts
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
-import {GPUProjection, compileProjectionPlan} from '@luma.gl/graph/gpu-project';
+import {compileProjectionPlan, compileProjectionProgram, gpuProjectCoordinates} from '@luma.gl/graph/gpu-project';
 import {projectionEngine} from '@math.gl/geospatial/projection';
 
 const projection = projectionEngine.createProjection({
@@ -172,11 +172,17 @@ const plan = compileProjectionPlan({
 
 const graph = new GPUCommandGraph(device);
 
-new GPUProjection({
-  positions: sourcePositions,
+const program = compileProjectionProgram({
+  precision: 'local-f32',
+  destinationOrigin: plan.destinationOrigin,
+  operations: [{type: 'adaptive', plan}]
+});
+graph.add(gpuProjectCoordinates, {
+  id: 'project',
+  input: sourcePositions,
   output: projectedPositions,
-  plan
-}).addToGraph(graph);
+  program
+});
 
 const compiled = graph.compile();
 const encoder = device.createCommandEncoder({id: 'project-visible-points'});
@@ -267,7 +273,7 @@ output and inline calls from rendering or analysis shaders.
 ```ts
 import {
   compileProjectionProgram,
-  GPUProjectionProgram,
+  gpuProjectCoordinates,
   invertProjectionProgram,
   type ProjectionProgram
 } from '@luma.gl/graph/gpu-project';
@@ -281,14 +287,14 @@ const program: ProjectionProgram = {
   ]
 };
 const projection = compileProjectionProgram(program, {inputFormat: 'uint32x4'});
-const contributor = new GPUProjectionProgram({
-  projection,
-  positions: sourcePositions,
+graph.add(gpuProjectCoordinates, {
+  id: 'project-program',
+  program: projection,
+  input: sourcePositions,
   output: doubleSinglePositions,
   inputValidity: sourceValidity,
   validity: projectedValidity
 });
-contributor.addToGraph(graph);
 
 const inverse = compileProjectionProgram(invertProjectionProgram(program), {
   inputFormat: 'float32x4'
@@ -336,7 +342,7 @@ Zero input validity, non-finite intermediates, and rejected domains produce zero
 The graph contributor preserves source chunks, including empty chunks, and owns only its parameter
 buffer. Input, output, and validity columns remain caller-owned.
 
-Set `groupChunks: true` on `GPUProjectionProgram` to pair nonempty chunks of a
+Set `groupChunks: true` on `gpuProjectCoordinates` to pair nonempty chunks of a
 `GraphVectorView` in one dispatch. The program binds the existing position, output and validity
 views directly. Physical chunks and their byte offsets stay intact. This is opt-in and requires at
 least nine compute storage bindings. Adapters below that limit dispatch each chunk individually.
@@ -344,10 +350,10 @@ A trailing chunk and pairs that share a graph buffer or exceed the dispatch limi
 individual path. Parameter updates still reuse the existing graph.
 
 `projection.isCompatible(nextProjection)` checks whether the generated shader and parameter layout
-are unchanged. `contributor.updateProjection(nextProjection)` then writes the new parameters without
-rebuilding or submitting the graph. Numeric parameters and same-sized adaptive plans can change;
-changes to operation topology, direction, axis permutation, precision, or input encoding can require
-recompilation. Inline consumers can perform the same check and update their own parameter buffer.
+are unchanged. With `programParameter`, pass a compatible program when encoding. Numeric
+parameters and same-sized adaptive plans can change. Changes to operation topology, direction,
+axis permutation, precision, or input encoding can require recompilation. Inline consumers can
+perform the same check and update their own parameter buffer.
 
 ## Numerical metadata
 
@@ -626,7 +632,7 @@ The default is raw binary64 `uint32x4` input and double-single output.
 
 ```ts
 import {planCRSProjection} from '@luma.gl/graph/gpu-project-crs';
-import {GPUProjectionProgram} from '@luma.gl/graph/gpu-project';
+import {gpuProjectCoordinates} from '@luma.gl/graph/gpu-project';
 
 const result = planCRSProjection({
   from: 'EPSG:4326',
@@ -635,13 +641,13 @@ const result = planCRSProjection({
   tolerance: 0.001
 });
 if (result.status === 'ready') {
-  const contributor = new GPUProjectionProgram({
-    projection: result.compiled,
-    positions: rawBinary64Positions,
+  graph.add(gpuProjectCoordinates, {
+    id: 'crs-projection',
+    program: result.compiled,
+    input: rawBinary64Positions,
     output: doubleSinglePositions,
     validity
   });
-  contributor.addToGraph(graph);
   // result.compiled.getShader() exposes the same transformation for inline use.
 }
 ```

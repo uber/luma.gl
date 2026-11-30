@@ -7,5 +7,7 @@ export type {GPUTimeSeriesProps} from './gpu-time-series';
 export {GPUTimeSeriesEnvelope, gpuTimeSeriesEnvelope} from './gpu-time-series-envelope';
 export type {
   GPUTimeSeriesEnvelopeProps,
-  GPUTimeSeriesEnvelopeOperationProps
+  GPUTimeSeriesEnvelopeOperationProps,
+  GPUTimeSeriesEnvelopeContributionProps,
+  GPUTimeSeriesEnvelopeResult
 } from './gpu-time-series-envelope';

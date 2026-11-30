@@ -2,15 +2,21 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert} from '@luma.gl/core';
+import {assert, Buffer} from '@luma.gl/core';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import type {GPUVector} from '@luma.gl/graph/gpu-data';
 import type {GPUCommandGraph, GraphDataView, GraphVectorView} from '../gpu-core/gpu-command-graph';
 import {createChunkNode, getChunkDispatch, validateChunkViews} from '../gpu-core/gpu-chunk-utils';
 import {
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor
+} from '../gpu-core/gpu-command-node';
+import {
+  createTransientView,
   getViewElementOffset,
   validateMatchingVectorTopology,
-  validatePackedUint32View
+  validatePackedView
 } from '../gpu-core/graph-data-view-utils';
 import {GPUCommandOperation} from '../gpu-core/gpu-command-operation';
 import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
@@ -43,6 +49,7 @@ export class GPUTimeSeriesEnvelope {
   readonly id: string;
   readonly props: Readonly<GPUTimeSeriesEnvelopeProps>;
 
+  /** @deprecated Use `graph.add(gpuTimeSeriesEnvelope, props)` with graph views. */
   constructor(props: GPUTimeSeriesEnvelopeProps) {
     this.id = props.id ?? 'gpu-timeseries-envelope';
     this.props = {...props};
@@ -117,16 +124,26 @@ function addEnvelopePasses<Parameters>(
   id: string,
   {range, output, sourceIds, counts, values, validity, selection}: EnvelopeViews
 ): void {
-  if (selection) {
-    validateMatchingVectorTopology(values, selection, `${id} selection`);
-    for (const chunk of selection.data) validatePackedUint32View(chunk, `${id} selection`);
+  const binCount = output.length;
+  assert(values.length <= 0xfffffffe);
+  assert(range.length === 1);
+  assert(binCount >= 1 && binCount <= 16384);
+  assert(sourceIds.length === binCount && counts.length === binCount);
+  validatePackedView(range, ['uint32x2'], id);
+  validatePackedView(output, ['float32x4'], id);
+  validatePackedView(sourceIds, ['uint32x4'], id);
+  validatePackedView(counts, ['uint32x2'], id);
+  for (const chunk of values.data) validatePackedView(chunk, ['float32'], id);
+  for (const flags of [validity, selection]) {
+    if (!flags) continue;
+    validateMatchingVectorTopology(values, flags, id);
+    for (const chunk of flags.data) validatePackedView(chunk, ['uint32'], id);
   }
   validateChunkViews(
     graph,
     [range, values, ...(validity ? [validity] : []), ...(selection ? [selection] : [])],
     [output, sourceIds, counts]
   );
-  const binCount = output.length;
   const dispatch = getChunkDispatch(binCount, graph.device.limits.maxComputeWorkgroupsPerDimension);
   const bucket = `let bucket = workgroupId.x + ${dispatch.x}u * (workgroupId.y + ${dispatch.y}u * workgroupId.z);
   if (bucket >= ${binCount}u) { return; }`;
@@ -254,7 +271,21 @@ export type GPUTimeSeriesEnvelopeOperationProps = {
   counts: string;
 };
 
-/** Produce per-bin extrema, source identities, and valid/missing counts from named vectors. */
+/** Packed command-graph destinations, borrowed when supplied. */
+export type GPUTimeSeriesEnvelopeResult = Pick<EnvelopeViews, 'output' | 'sourceIds' | 'counts'>;
+
+/** Concrete command-graph inputs and optional output views. */
+export type GPUTimeSeriesEnvelopeContributionProps = Omit<
+  EnvelopeViews,
+  keyof GPUTimeSeriesEnvelopeResult
+> &
+  Partial<GPUTimeSeriesEnvelopeResult> & {
+    id: string;
+    /** Fixed bin count, from 1 to 16,384. Supplied output views must match this length. */
+    bins: number;
+  };
+
+/** Produce per-bin extrema, source identities, and valid/missing counts. */
 export const gpuTimeSeriesEnvelope = {
   type: 'time-series-envelope',
   bind({
@@ -311,9 +342,7 @@ export const gpuTimeSeriesEnvelope = {
         const samples = resolveVector<'float32'>('values');
         const flags = validity === undefined ? undefined : resolveVector<'uint32'>('validity');
         const visibleRange = resolveVector<'uint32x2'>('range');
-        assert(samples.length <= 0xfffffffe);
-        assert(visibleRange.length === 1 && visibleRange.data.length === 1);
-        if (flags) validateMatchingVectorTopology(samples, flags, id);
+        assert(visibleRange.data.length === 1);
         addEnvelopePasses(graph, id, {
           range: visibleRange.data[0],
           values: samples,
@@ -326,5 +355,22 @@ export const gpuTimeSeriesEnvelope = {
         return [];
       }
     });
+  },
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    {id, bins, output, sourceIds, counts, ...inputs}: GPUTimeSeriesEnvelopeContributionProps
+  ): GPUCommandGraphContribution<GPUTimeSeriesEnvelopeResult> {
+    assert(Number.isInteger(bins) && bins >= 1 && bins <= 16384);
+    // Supplied views and graph-allocated outputs share the same fixed bin topology.
+    assert([output, sourceIds, counts].every(view => !view || view.length === bins));
+    const usage = Buffer.STORAGE | Buffer.COPY_SRC;
+    const result = {
+      output: output ?? createTransientView(graph, id + '-output', 'float32x4', bins, usage),
+      sourceIds: sourceIds ?? createTransientView(graph, id + '-ids', 'uint32x4', bins, usage),
+      counts: counts ?? createTransientView(graph, id + '-counts', 'uint32x2', bins, usage)
+    };
+    addEnvelopePasses(graph, id, {...inputs, ...result});
+    return {result, destroy() {}};
   }
-} as const satisfies GPUGraphOperation;
+} as const satisfies GPUGraphOperation &
+  GPUCommandGraphContributor<void, GPUTimeSeriesEnvelopeContributionProps>;
