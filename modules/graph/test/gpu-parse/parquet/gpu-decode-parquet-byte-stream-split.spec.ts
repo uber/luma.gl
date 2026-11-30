@@ -14,15 +14,18 @@ import {
   gpuDecodeParquetByteStreamSplit,
   type GPUDecodeParquetByteStreamSplitResult
 } from '@luma.gl/graph/gpu-parse';
+import {GPUSQLContext} from '@luma.gl/graph/gpu-sql';
 import {expect, it} from 'vitest';
 
 it.for([
   {format: 'float32', values: new Float32Array([2.5, -1, 0, 4.5]), total: 6},
   {format: 'sint32', values: new Int32Array([7, -9, 0, 6]), total: 4},
   {format: 'uint32', values: new Uint32Array([7, 9, 0, 6]), total: 22}
-] as const)('aggregates resident nullable Parquet $format pages', async ({format, values, total}, {
-  skip
-}) => {
+] as const)('aggregates resident nullable Parquet $format pages with SQL', async ({
+  format,
+  values,
+  total
+}, {skip}) => {
   const device = await getWebGPUTestDevice();
   if (!device) return skip();
 
@@ -101,24 +104,21 @@ it.for([
     expect(decoded.table.batches[1].sourceInfo).toEqual(sourceInfo);
     expect(decoded.validity.fare!.data.map(chunk => chunk.length)).toEqual([2, 4, 0, 2]);
     using frame = new GPUDataFrame(decoded);
-    graph.add(
-      frame.aggregate({
-        rows: 'count',
-        total: {sum: 'fare'},
-        average: {mean: 'fare'}
-      }),
-      {id: 'aggregate'}
+    const query = new GPUSQLContext({fares: frame}).query(
+      'SELECT COUNT(*) AS row_count, SUM(fare) AS total, AVG(fare) AS average FROM fares'
     );
+    expect(query.graphContribution).toEqual({supported: true});
+    graph.add(query, {id: 'aggregate'});
     const aggregate =
       graph.getContribution<
         GPUDataFrameTableContribution<{
-          rows: 'uint32';
+          row_count: 'uint32';
           total: typeof format;
           average: 'float32';
         }>
       >('aggregate');
     const views = [
-      aggregate.getColumn('rows').values.data[0],
+      aggregate.getColumn('row_count').values.data[0],
       aggregate.getColumn('total').values.data[0],
       aggregate.getColumn('average').values.data[0]
     ];

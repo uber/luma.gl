@@ -15,6 +15,7 @@ import {
   planGPUSQLExpandedSelect,
   readGPUSQLColumn,
   type GPUSQLColumnReference,
+  type GPUSQLGraphContributionCapability,
   type GPUSQLQueryOptions
 } from '../../gpu-sql/gpu-sql';
 import {makeGPUAnalyticsTableFromArrowTable} from './arrow-gpu-analytics-adapters';
@@ -42,6 +43,8 @@ export type ArrowGPUSQLSpillOptions = Readonly<{
 
 /** Execution stages selected by a spill-backed SQL plan. */
 export type ArrowGPUSQLSpillPlan = Readonly<{
+  /** The host execution boundary that requires streaming this query. */
+  graphContribution: Extract<GPUSQLGraphContributionCapability, {executeWith: 'execute'}>;
   /** Planned process in execution order. */
   explain(): readonly ('external-join' | 'gpu-select' | 'external-sort' | 'page')[];
   /** Streams bounded Arrow result chunks and cleans up spill storage on cancellation. */
@@ -277,7 +280,10 @@ export function makeArrowGPUSQLSpillContext(
           yield batch.select(visible);
       }
     }
+    // Prefer the specialized host boundary when a query plans an external operator.
+    const stage = join ? 'external-join' : keys.length ? 'external-sort' : 'gpu-select';
     return Object.freeze({
+      graphContribution: Object.freeze({supported: false, executeWith: 'execute', stage} as const),
       explain: () => [
         ...(join ? ['external-join' as const] : []),
         'gpu-select' as const,

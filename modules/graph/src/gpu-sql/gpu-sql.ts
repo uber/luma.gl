@@ -66,8 +66,9 @@ import type {
   GPUDataFrameQueryParameters
 } from '../gpu-dataframe/gpu-query-compiler';
 
-/** Explicit GPU dataframe registrations; Arrow remains exclusively an adapter boundary. */
-export type GPUSQLTables = Readonly<Record<string, GPUDataFrame>>;
+/** Named GPU inputs with independent schemas, resolved from SQL at planning time. */
+// biome-ignore lint/suspicious/noExplicitAny: Each GPUDataFrame has its own column type map.
+export type GPUSQLTables = Readonly<Record<string, GPUDataFrame<any>>>;
 
 /** Configuration for GPU-only SQL planning. */
 export type GPUSQLQueryOptions = Readonly<{
@@ -126,6 +127,20 @@ export type GPUSQLExecution =
   | 'dense-grouping'
   | 'observed-grouping'
   | 'unique-right-join';
+
+/** Whether a SQL query can publish its result inside an enclosing command graph. */
+export type GPUSQLGraphContributionCapability =
+  | Readonly<{supported: true}>
+  | Readonly<{
+      supported: false;
+      executeWith: 'compile';
+      stage: GPUSQLExecution;
+    }>
+  | Readonly<{
+      supported: false;
+      executeWith: 'execute';
+      stage: 'external-join' | 'external-sort' | 'gpu-select';
+    }>;
 
 /** CPU-only description of the bound GPU SQL plan. */
 export type GPUSQLExplanation = Readonly<{
@@ -277,12 +292,19 @@ export class GPUSQLContext {
 export class GPUSQLQuery {
   /** Original application-owned SQL text, retained solely for diagnostics and inspection. */
   readonly sql: string;
+  /** Available during CPU planning, before graph allocation or execution. */
+  readonly graphContribution: GPUSQLGraphContributionCapability;
   private readonly plan: GPUSQLBoundPlan;
 
   /** @internal */
   constructor(sql: string, plan: GPUSQLBoundPlan) {
     this.sql = sql;
     this.plan = plan;
+    this.graphContribution = Object.freeze(
+      plan.plan[gpuCommandGraphContribution]
+        ? {supported: true}
+        : {supported: false, executeWith: 'compile', stage: plan.explanation.execution}
+    );
     Object.freeze(this);
   }
 
@@ -293,7 +315,7 @@ export class GPUSQLQuery {
 
   /** Whether this plan can contribute its results before the enclosing graph is compiled. */
   get supportsGraphContribution(): boolean {
-    return Boolean(this.plan.plan[gpuCommandGraphContribution]);
+    return this.graphContribution.supported;
   }
 
   /** Adds a supported query under a unique ID and transfers the result resources to the graph. */

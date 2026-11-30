@@ -27,6 +27,7 @@ import {
   SQL_PARAMETER_OPTIONS,
   type GPUSQLColumnReference,
   type GPUSQLExplanation,
+  type GPUSQLGraphContributionCapability,
   type GPUSQLQueryOptions,
   type GPUSQLQueryContribution,
   type GPUSQLTables
@@ -57,6 +58,11 @@ export type GPUSQLGeneralJoinContribution = {
 
 /** Bounded general SQL join whose GPU stages can populate an enclosing command graph. */
 export class GPUSQLGeneralJoinQuery {
+  /** A bounded resident join can contribute both its pairs and its terminal SQL stages. */
+  readonly graphContribution = Object.freeze({
+    supported: true
+  } as const satisfies GPUSQLGraphContributionCapability);
+
   private readonly statement: ReturnType<typeof parseSQLSelectStatement>;
 
   constructor(

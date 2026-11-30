@@ -6,6 +6,7 @@ export {GPUSQLContext, GPUSQLQuery} from './gpu-sql';
 export type {
   GPUSQLExecution,
   GPUSQLExplanation,
+  GPUSQLGraphContributionCapability,
   GPUSQLQueryOptions,
   GPUSQLQueryContribution,
   GPUSQLTables

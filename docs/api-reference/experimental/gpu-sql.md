@@ -60,10 +60,10 @@ rendering and compute can use the compiled GPU resources directly. Call
 
 ### Use a SQL result in the same graph
 
-A projection query, including a `WHERE` filter or computed column, can contribute its results
-before an enclosing graph is compiled. Check `query.supportsGraphContribution` when accepting
-application-supplied SQL. Source projections, grouping, ordering, pagination, aggregation, and bounded unique-right
-joins can contribute. Compound queries use `query.compile()`.
+Check `query.graphContribution.supported` at planning time when accepting application-supplied
+SQL. Resident projections, grouping, ordering, pagination, aggregation, bounded joins, and
+`UNION ALL` can contribute results before the enclosing graph is compiled. When support is
+unavailable, the capability identifies the stage and tells you which method to call.
 
 ```ts
 const query = context.query(
@@ -532,6 +532,12 @@ for await (const batch of plan.execute({signal})) {
   consume(batch);
 }
 ```
+
+A spill-backed plan reports `graphContribution.supported: false` and
+`executeWith: 'execute'`. The reported stage is `external-join` for partitioned joins,
+`external-sort` for external ordering, or `gpu-select` when batching and transferring host rows
+is the only boundary. Use `plan.explain()` for the complete stage sequence, and iterate
+`plan.execute()` to consume the Arrow batches.
 
 A spill-backed query supports one row-returning SELECT, optionally with an INNER, LEFT,
 SEMI, or ANTI join using up to four equality keys. Filtering precedes global ordering and
