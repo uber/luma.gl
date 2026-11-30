@@ -3,7 +3,13 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {assert, type Binding} from '@luma.gl/core';
-import {addGPUCommandNodes, createGPUComputeCommandNode} from '../gpu-core/gpu-command-node';
+import {
+  addGPUCommandNodes,
+  createGPUComputeCommandNode,
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor
+} from '../gpu-core/gpu-command-node';
 import {gpuCommand, type GPUCommandOperationContext} from '../gpu-core/gpu-command-operation';
 import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
 import {Kernel} from '../execution/compute/kernel';
@@ -19,6 +25,7 @@ import {
   type GPUBoundedDispatchLayout
 } from '@luma.gl/graph/gpu-core';
 import {
+  createTransientView,
   doGraphDataViewsOverlap,
   getViewBinding,
   getViewElementOffset,
@@ -325,6 +332,21 @@ export type GPUTraceTimeWindowProps = {
   output: string;
 };
 
+/** Packed interval views and an optional borrowed destination. */
+export type GPUTraceTimeWindowContributionProps = {
+  id: string;
+  startTimes: GraphDataView<'float32'>;
+  durations: GraphDataView<'float32'>;
+  selection?: GraphDataView<'uint32'>;
+  domain: GPUTraceTimeBucketDomain;
+  output?: GraphDataView<'uint32'>;
+};
+
+/** Canonical row flags shared by viewport and analytics consumers. */
+export type GPUTraceTimeWindowResult = {
+  readonly output: GraphDataView<'uint32'>;
+};
+
 /** Select spans with positive overlap against the same domain used by trace time buckets. */
 export const gpuTraceTimeWindow = {
   type: 'trace-time-window',
@@ -364,35 +386,74 @@ export const gpuTraceTimeWindow = {
         if (inputMask) validateMatchingVectorTopology(starts, inputMask, identifier + ' selection');
         const range = resolveTimeDomain(resolveVector, domainBinding);
         validateTimeDomain(range, identifier);
-        const domainView = range instanceof GraphDataView ? range : undefined;
-        const [minimum, maximum] =
-          range instanceof GraphDataView
-            ? ['readTimeDomain(0u)', 'readTimeDomain(1u)']
-            : range.map(toWgslFloat);
         return starts.data.flatMap((startChunk, index) =>
-          getSpatialOperationNodes(graph, {
+          getTraceWindowNodes(graph, {
             id: identifier + '-chunk-' + index,
-            length: startChunk.length,
-            inputs: {
-              startTimes: startChunk,
-              durations: lengths.data[index],
-              ...(domainView ? {timeDomain: domainView} : {}),
-              ...(inputMask ? {selection: inputMask.data[index]} : {})
-            },
-            outputs: {mask: mask.data[index]},
-            body: `
+            startTimes: startChunk,
+            durations: lengths.data[index],
+            domain: range,
+            selection: inputMask?.data[index],
+            output: mask.data[index]
+          })
+        );
+      }
+    });
+  },
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    props: GPUTraceTimeWindowContributionProps
+  ): GPUCommandGraphContribution<GPUTraceTimeWindowResult> {
+    validateTimeDomain(props.domain, props.id);
+    const output =
+      props.output ??
+      createTransientView(graph, props.id + '-mask', 'uint32', props.startTimes.length);
+    graph.add(getTraceWindowNodes(graph, {...props, output}));
+    return {result: {output}, destroy() {}};
+  }
+} as const satisfies GPUGraphOperation &
+  GPUCommandGraphContributor<void, GPUTraceTimeWindowContributionProps>;
+
+function getTraceWindowNodes<Parameters>(
+  graph: GPUCommandGraph<Parameters>,
+  {
+    id,
+    startTimes,
+    durations,
+    domain,
+    selection,
+    output
+  }: GPUTraceTimeWindowContributionProps & {output: GraphDataView<'uint32'>}
+) {
+  // Every input flag and output row addresses the same span as its time columns.
+  assert(
+    startTimes.length === durations.length &&
+      startTimes.length === output.length &&
+      (!selection || selection.length === startTimes.length)
+  );
+  const domainView = domain instanceof GraphDataView ? domain : undefined;
+  const [minimum, maximum] =
+    domain instanceof GraphDataView
+      ? ['readTimeDomain(0u)', 'readTimeDomain(1u)']
+      : domain.map(toWgslFloat);
+  return getSpatialOperationNodes(graph, {
+    id,
+    length: startTimes.length,
+    inputs: {
+      startTimes,
+      durations,
+      ...(domainView ? {timeDomain: domainView} : {}),
+      ...(selection ? {selection} : {})
+    },
+    outputs: {mask: output},
+    body: `
 let start = readStartTimes(index);
 let duration = readDurations(index);
 let domainMinimum = ${minimum};
 let domainMaximum = ${maximum};
 ${TRACE_TIME_OVERLAP_WGSL}
-writeMask(index, select(0u, 1u, overlapsWindow ${inputMask ? '&& readSelection(index) != 0u' : ''}));`
-          })
-        );
-      }
-    });
-  }
-} as const satisfies GPUGraphOperation;
+writeMask(index, select(0u, 1u, overlapsWindow ${selection ? '&& readSelection(index) != 0u' : ''}));`
+  });
+}
 
 function resolveTimeDomain(
   resolveVector: GPUCommandOperationContext['resolveVector'],

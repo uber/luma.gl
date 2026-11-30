@@ -29,8 +29,10 @@ import {
   GPUTraceTemporalIndex,
   GPUTraceTemporalIndexBuilder,
   GPUTraceTimeBuckets,
+  gpuTracePixelMipmap,
   gpuTraceTimeBuckets,
-  gpuTraceTimeWindow
+  gpuTraceTimeWindow,
+  type GPUTraceTimeWindowResult
 } from '@luma.gl/graph/gpu-trace';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {gpuTimeSeriesEnvelope} from '@luma.gl/graph/gpu-timeseries';
@@ -839,7 +841,7 @@ it('GPUTracePixelMipmap selects longest non-overlapping span per lane/pixel', as
     maximumDurationLeafCapacity: 8
   });
   mipmap.addToGraph(graph);
-  new GPUTracePixelMipmap({
+  graph.add(gpuTracePixelMipmap, {
     id: 'filtered-pixel-mipmap',
     index: {
       startTimes: starts.view,
@@ -853,7 +855,37 @@ it('GPUTracePixelMipmap selects longest non-overlapping span per lane/pixel', as
     selectionMask: selectionMask.view,
     output: filteredOutput.view,
     validationErrors: filteredValidationErrors.view
-  }).addToGraph(graph);
+  });
+  const sourceSelection = makeOutput(
+    device,
+    graph,
+    'pixel-mipmap-source-selection',
+    9,
+    [1, 1, 0, 1, 1, 1, 1, 1, 1]
+  );
+  const windowOutput = makeOutput(device, graph, 'pixel-mipmap-window-output', 10);
+  graph.add(gpuTraceTimeWindow, {
+    id: 'viewport-window',
+    startTimes: starts.view,
+    durations: durations.view,
+    selection: sourceSelection.view,
+    domain: [0, 10]
+  });
+  const selected = graph.getContribution<GPUTraceTimeWindowResult>('viewport-window');
+  graph.add(gpuTracePixelMipmap, {
+    id: 'window-pixel-mipmap',
+    index: {
+      startTimes: starts.view,
+      durations: durations.view,
+      spanIds: spanIds.view,
+      rowOrder: rowOrder.view,
+      laneOffsets: laneOffsets.view
+    },
+    query: {domain: domain.view, pixelCount: pixelCount.view},
+    maximumPixelCount: 5,
+    selection: selected.output,
+    output: windowOutput.view
+  });
   const compiled = graph.compile();
   const encode = (): void => {
     const encoder = device.createCommandEncoder();
@@ -875,6 +907,7 @@ it('GPUTracePixelMipmap selects longest non-overlapping span per lane/pixel', as
     'filtering happens before each pixel chooses its longest canonical span'
   ).toEqual([10, 13, 0xffffffff, 0xffffffff, 14, 20, 21, 0xffffffff, 22, 0xffffffff]);
   expect(await readUint32(filteredValidationErrors.buffer), '').toEqual([0]);
+  expect(await readUint32(windowOutput.buffer)).toEqual(await readUint32(filteredOutput.buffer));
 
   pixelCount.buffer.write(Uint32Array.of(2));
   encode();
@@ -897,7 +930,12 @@ it('GPUTracePixelMipmap selects longest non-overlapping span per lane/pixel', as
     domain,
     pixelCount,
     output,
-    validationErrors
+    validationErrors,
+    selectionMask,
+    filteredOutput,
+    filteredValidationErrors,
+    sourceSelection,
+    windowOutput
   ]) {
     resource.buffer.destroy();
   }
@@ -1431,6 +1469,104 @@ it('GPUTraceTemporalIndex expands hierarchy nodes into one conservative selectio
   void 0;
 });
 
+it.for([
+  'sorted',
+  'indexed'
+] as const)('shares trace-window row flags with %s pixel representatives and time buckets', async (layout, {
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const graph = new GPUGraph();
+  const inputs = {
+    starts: makeVector('starts', 'float32', layout === 'sorted' ? [0, 1, 3] : [3, 0, 1]),
+    durations: makeVector('durations', 'float32', layout === 'sorted' ? [1, 2, 1] : [1, 1, 2]),
+    spanIds: makeVector(
+      'spanIds',
+      'uint32',
+      layout === 'sorted' ? [101, 102, 103] : [103, 101, 102]
+    ),
+    laneOffsets: makeVector('laneOffsets', 'uint32', [0, 3]),
+    pixelDomain: makeVector('pixelDomain', 'float32', [0, 2]),
+    pixelCount: makeVector('pixelCount', 'uint32', [2]),
+    ...(layout === 'indexed' ? {rowOrder: makeVector('rowOrder', 'uint32', [1, 2, 0])} : {})
+  };
+  for (const [name, input] of Object.entries(inputs)) {
+    graph.addInput(name, {type: 'vector', format: input.format!});
+  }
+  graph
+    .add(gpuExpression, {expression: '2 > durations', output: 'shortSpans'})
+    .add(gpuTraceTimeWindow, {
+      startTimes: 'starts',
+      durations: 'durations',
+      selection: 'shortSpans',
+      domain: [0, 4],
+      output: 'selectedSpans'
+    })
+    .add(gpuTracePixelMipmap, {
+      index: {
+        startTimes: 'starts',
+        durations: 'durations',
+        spanIds: 'spanIds',
+        laneOffsets: 'laneOffsets',
+        rowOrder: layout === 'indexed' ? 'rowOrder' : undefined
+      },
+      query: {domain: 'pixelDomain', pixelCount: 'pixelCount'},
+      maximumPixelCount: 2,
+      selection: 'selectedSpans',
+      output: 'representatives',
+      validationErrors: 'validation'
+    })
+    .add(gpuTraceTimeBuckets, {
+      startTimes: 'starts',
+      durations: 'durations',
+      selection: 'selectedSpans',
+      domain: [0, 4],
+      bucketCount: 2,
+      counts: 'counts',
+      clippedDurations: 'clipped'
+    });
+  const compiled = graph.compile(device, {
+    outputs: {
+      representatives: {type: 'vector', format: 'uint32'},
+      validation: {type: 'vector', format: 'uint32'},
+      counts: {type: 'vector', format: 'uint32'}
+    }
+  });
+  try {
+    const outputs = await compiled.run({inputs});
+    try {
+      const buffer = (vector: GPUVector) => vector.data[0].buffer as Buffer;
+      expect(await readUint32(buffer(outputs.representatives))).toEqual([101, 103]);
+      expect(await readUint32(buffer(outputs.counts))).toEqual([1, 1]);
+      expect(await readUint32(buffer(outputs.validation))).toEqual([0]);
+    } finally {
+      for (const output of Object.values(outputs)) output.destroy();
+    }
+  } finally {
+    compiled.destroy();
+    for (const input of Object.values(inputs)) input.destroy();
+  }
+
+  function makeVector<Format extends 'float32' | 'uint32'>(
+    name: string,
+    format: Format,
+    values: number[]
+  ) {
+    return new GPUVector({
+      type: 'buffer',
+      name,
+      format,
+      length: values.length,
+      ownsBuffer: true,
+      buffer: device!.createBuffer({
+        data: format === 'float32' ? Float32Array.from(values) : Uint32Array.from(values),
+        usage: BUFFER_USAGE
+      })
+    });
+  }
+});
+
 it('shares a trace window across time buckets, grouped durations, and an envelope', async ({
   skip
 }) => {
@@ -1828,7 +1964,7 @@ function makeOutput(
   graph: GPUCommandGraph,
   id: string,
   length: number,
-  data?: readonly number[]
+  data?: ArrayLike<number>
 ): {buffer: Buffer; view: GraphDataView<'uint32'>} {
   const buffer = data
     ? device.createBuffer({data: Uint32Array.from(data), usage: BUFFER_USAGE})

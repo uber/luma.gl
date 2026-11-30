@@ -387,10 +387,40 @@ The pixel-mipmap foundation is inspired by Lalit Maganti's
 and [Perfetto PR #4648](https://github.com/google/perfetto/pull/4648). Perfetto exploits sorted
 pixel-boundary queries by performing one binary search and then galloping forward from each prior
 result. `GPUGallopingSearch` generalizes that ordered-query operation. `GPUTraceLaneIndexBuilder`,
-`GPUTraceMipmapBoundaries`, `GPUTraceRangeMaximumIndexBuilder`, and `GPUTracePixelMipmap` compose it
+`GPUTraceMipmapBoundaries`, `GPUTraceRangeMaximumIndexBuilder`, and `gpuTracePixelMipmap` compose it
 with lane/depth ordering and longest-span preservation. The GPU version deliberately tiles query
 streams to retain parallelism, so its performance must be measured rather than assuming Perfetto's
 CPU speedup transfers unchanged to WebGPU.
+
+Share the source-row flags from `gpuTraceTimeWindow` with both the pixel mipmap and trace
+analytics. Pixel selection applies the flag before comparing durations, so a filtered
+longest span cannot hide a selected shorter span. Use one packed index per lane group.
+If the index has a `rowOrder` vector, flags still address the original source rows.
+
+```ts
+graph.add(gpuTracePixelMipmap, {
+  index: {
+    startTimes: 'starts',
+    durations: 'durations',
+    spanIds: 'spanIds',
+    rowOrder: 'laneOrder',
+    laneOffsets: 'laneOffsets'
+  },
+  query: {domain: 'pixelDomain', pixelCount: 'pixelCount'},
+  maximumPixelCount: 1024,
+  selection: 'selectedSpans', // gpuTraceTimeWindow output
+  output: 'representatives',
+  validationErrors: 'pixelErrors'
+});
+```
+
+Supply `pixelDomain` as `[firstBoundaryTime, timePerPixel]`. The time-window operation uses
+`[minimumTime, maximumTime]`. With dynamic selection, omit the maximum-duration tree so
+the mipmap can search the selected spans. The operation also accepts concrete views in a
+caller-owned command graph. The existing `selectionMask` option accepts packed bits when
+that is how the application stores its selection. Use the `GPUTracePixelMipmap` class
+when you need to inspect validated index capacity and dispatch statistics before
+adding work to a graph.
 
 The same query can follow a compact `rowOrder` index over strided canonical span records. That form
 is important for 25M-scale chunked storage: it adds one 32-bit row ID per span instead of copying

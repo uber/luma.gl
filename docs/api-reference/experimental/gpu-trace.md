@@ -210,7 +210,7 @@ rendering model or different interaction policy.
 | `GPUTraceTemporalIndexBuilder` | Builds persistent batch summaries and temporal levels without changing canonical span identity |
 | `GPUTraceLaneIndexBuilder` | Builds lane-aware start/end indexes used by bounded viewport queries |
 | `GPUTraceMipmapBoundaries` | Chooses stable trace-coordinate boundaries for multi-resolution summaries |
-| `GPUTracePixelMipmap` | Selects representative pixel-scale spans while retaining wide exact spans |
+| `gpuTracePixelMipmap` | Selects representative pixel-scale spans with optional source-row selection flags |
 | `GPUTraceRangeMaximumIndexBuilder` | Retains reusable range maxima for important-span selection |
 | [`GPUTraceCriticalPath`](/docs/api-reference/experimental/gpu-trace/critical-path) | Cycle-safe parent-path durations, roots, hops, stable endpoint selection, and exact critical mask |
 | [`GPUTraceAnomalyScoring`](/docs/api-reference/experimental/gpu-trace/anomaly-scoring) | Explicit peer-baseline duration and error scoring with GPU-resident scores, masks, and compact validation summary |

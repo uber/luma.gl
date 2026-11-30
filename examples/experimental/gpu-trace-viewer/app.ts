@@ -49,7 +49,7 @@ import {
   GPUTraceComparison,
   GPUTraceCriticalPath,
   GPUTraceLaneIndexBuilder,
-  GPUTracePixelMipmap,
+  gpuTracePixelMipmap,
   GPUTraceTemporalIndex,
   GPUTraceTemporalIndexBuilder,
   GPUTraceTimeBuckets
@@ -3543,7 +3543,7 @@ export default class GPUTraceViewerAnimationLoopTemplate extends AnimationLoopTe
           byteOffset: wordOffset * UINT32_BYTE_LENGTH,
           byteStride: spanByteStride
         });
-      new GPUTracePixelMipmap({
+      graph.add(gpuTracePixelMipmap, {
         id: `trace-pixel-representatives-${chunk.chunkIndex}`,
         index: {
           startTimes: sourceColumn('float32', 0),
@@ -3572,7 +3572,7 @@ export default class GPUTraceViewerAnimationLoopTemplate extends AnimationLoopTe
           format: 'uint32',
           length: 1
         })
-      }).addToGraph(graph);
+      });
     }
     addTraceComputePass(graph, {
       id: 'trace-clear-representative-best',

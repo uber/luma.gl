@@ -51,7 +51,9 @@ export type {
   GPUTraceTimeBucketDomain,
   GPUTraceTimeBucketSource,
   GPUTraceTimeBucketsProps,
+  GPUTraceTimeWindowContributionProps,
   GPUTraceTimeWindowProps,
+  GPUTraceTimeWindowResult,
   GPUTraceTimeBucketsOperationProps
 } from './gpu-trace-time-buckets';
 
@@ -95,10 +97,13 @@ export type {
   GPUTraceLaneIndexSource
 } from './gpu-trace-lane-index-builder';
 
-export {GPUTracePixelMipmap} from './gpu-trace-pixel-mipmap';
+export {GPUTracePixelMipmap, gpuTracePixelMipmap} from './gpu-trace-pixel-mipmap';
 export type {
+  GPUTracePixelMipmapContributionProps,
   GPUTracePixelMipmapIndex,
+  GPUTracePixelMipmapOperationProps,
   GPUTracePixelMipmapProps,
+  GPUTracePixelMipmapResult,
   GPUTracePixelMipmapStats
 } from './gpu-trace-pixel-mipmap';
 
