@@ -5,7 +5,7 @@
 import type {Log} from 'probe.gl/log';
 import type {Device, DeviceProps} from './device';
 import {DEVICE_DEFAULT_PROPS} from './device-defaults';
-import {Adapter, WEBGPU_ADAPTER_UNAVAILABLE} from './adapter';
+import {Adapter, WEBGPU_ADAPTER_UNAVAILABLE, WEBGPU_STARTUP_LOSS} from './adapter';
 import {StatsManager, lumaStats} from '../utils/stats-manager';
 import {log} from '../utils/log';
 
@@ -107,7 +107,9 @@ export class Luma {
         if (
           props.type === 'best-available' &&
           adapter.type === 'webgpu' &&
-          error?.code === WEBGPU_ADAPTER_UNAVAILABLE
+          (error?.code === WEBGPU_ADAPTER_UNAVAILABLE ||
+            // WebGL cannot honor explicitly requested WebGPU limits.
+            (error?.code === WEBGPU_STARTUP_LOSS && !Object.keys(props.requiredLimits ?? {}).length))
         ) {
           const webgl = this.selectAdapter('webgl', props.adapters);
           if (webgl?.isSupported()) {

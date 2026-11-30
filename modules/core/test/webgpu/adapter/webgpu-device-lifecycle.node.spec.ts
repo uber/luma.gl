@@ -3,7 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {afterEach, beforeEach, describe, expect, test, vi} from 'vitest';
-import {type DeviceProps} from '@luma.gl/core';
+import {luma, type Adapter, type DeviceProps} from '@luma.gl/core';
+import {nullAdapter} from '@luma.gl/core/test-utils';
 import {WebGPUAdapter, getWebGPUAdapterInfo} from '../../../src/webgpu/adapter/webgpu-adapter';
 
 type Deferred<T> = {
@@ -167,6 +168,63 @@ describe('WebGPU device creation lifecycle', () => {
     expect(firstAdapter.requestDevice).toHaveBeenCalledWith({});
     expect(secondAdapter.requestDevice).toHaveBeenCalledWith({});
     device.destroy();
+  });
+
+  test.each([
+    {retry: 'lost', type: 'best-available', requiredLimits: undefined, fallback: true},
+    {retry: 'missing', type: 'best-available', requiredLimits: undefined, fallback: true},
+    {retry: 'destroyed', type: 'best-available', requiredLimits: undefined, fallback: false},
+    {retry: 'lost', type: 'webgpu', requiredLimits: undefined, fallback: false},
+    {retry: 'missing', type: 'webgpu', requiredLimits: undefined, fallback: false},
+    {retry: 'lost', type: 'best-available', requiredLimits: {maxBufferSize: 1024}, fallback: false},
+    {retry: 'missing', type: 'best-available', requiredLimits: {maxBufferSize: 1024}, fallback: false}
+  ] as const)('handles pre-canvas startup loss for $type and $retry (limits: $requiredLimits)', async ({
+    retry,
+    type,
+    requiredLimits,
+    fallback
+  }) => {
+    const firstLoss = {reason: 'unknown', message: 'Initial loss'} as GPUDeviceLostInfo;
+    const first = makeNativeDevice(Promise.resolve(firstLoss));
+    const retryLoss = {
+      reason: retry === 'destroyed' ? 'destroyed' : 'unknown',
+      message: 'Retry loss'
+    } as GPUDeviceLostInfo;
+    const second = makeNativeDevice(Promise.resolve(retryLoss));
+    const webGPU = new MockWebGPUAdapter([
+      makeNativeAdapter(first.device).adapter,
+      ...(retry === 'missing' ? [] : [makeNativeAdapter(second.device).adapter])
+    ]);
+    const createWebGL = vi.fn((props: DeviceProps) => nullAdapter.create(props));
+    const webGL = {
+      type: 'webgl',
+      isSupported: () => true,
+      create: createWebGL
+    } as unknown as Adapter;
+    const result = luma.createDevice({
+      type,
+      adapters: [webGPU, webGL],
+      requiredLimits,
+      waitForPageLoad: false
+    });
+
+    if (fallback) {
+      const device = await result;
+      device.destroy();
+      expect(createWebGL).toHaveBeenCalledOnce();
+    } else {
+      if (retry === 'missing') {
+        await expect(result).rejects.toThrow('requestAdapter() returned null');
+      } else {
+        await expect(result).rejects.toMatchObject({cause: retryLoss});
+      }
+      expect(createWebGL).not.toHaveBeenCalled();
+    }
+    expect(webGPU.requests).toHaveLength(2);
+    expect(first.device.destroy).toHaveBeenCalledOnce();
+    expect(second.device.destroy).toHaveBeenCalledTimes(retry === 'missing' ? 0 : 1);
+    expect(first.device.createCommandEncoder).not.toHaveBeenCalled();
+    expect(second.device.createCommandEncoder).not.toHaveBeenCalled();
   });
 
   test('does not retry an intentionally destroyed device', async () => {

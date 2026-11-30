@@ -12,7 +12,7 @@ import {
   type WebGPUDeviceFeature,
   log
 } from '../../index';
-import {WEBGPU_ADAPTER_UNAVAILABLE} from '../../api/adapter/adapter';
+import {WEBGPU_ADAPTER_UNAVAILABLE, WEBGPU_STARTUP_LOSS} from '../../api/adapter/adapter';
 import type {WebGPUDevice} from './webgpu-device';
 
 type WebGPUSupportedLimitName = Exclude<keyof GPUSupportedLimits, '__brand'>;
@@ -260,7 +260,7 @@ export class WebGPUAdapter extends Adapter {
           'navigator.gpu.requestAdapter() returned null. No matching WebGPU adapter is available.'
         ),
         {
-          code: allowImmediateLossRetry ? WEBGPU_ADAPTER_UNAVAILABLE : undefined
+          code: allowImmediateLossRetry ? WEBGPU_ADAPTER_UNAVAILABLE : WEBGPU_STARTUP_LOSS
         }
       );
     }
@@ -304,10 +304,14 @@ export class WebGPUAdapter extends Adapter {
         log.warn('WebGPU device was returned already lost; retrying with a fresh adapter')();
         return await this._create(props, false);
       }
-      throw new Error(
+      const error = new Error(
         `WebGPU device was returned already lost${immediateLoss.message ? `: ${immediateLoss.message}` : ''}`,
         {cause: immediateLoss}
       );
+      // Only unintentional loss can exhaust the pre-canvas retry.
+      throw immediateLoss.reason === 'destroyed'
+        ? error
+        : Object.assign(error, {code: WEBGPU_STARTUP_LOSS});
     }
 
     // log.probe(1, 'GPUDevice available')();
