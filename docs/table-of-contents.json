@@ -297,11 +297,6 @@
         }
       },
       {
-        "type": "doc",
-        "label": "/test-utils-legacy",
-        "id": "api-reference/core/entry-points/test-utils-legacy"
-      },
-      {
         "type": "category",
         "label": "/webgl",
         "items": [
@@ -714,11 +709,6 @@
       },
       {
         "type": "doc",
-        "label": "/experimental-simulation",
-        "id": "api-reference/graph/entry-points/experimental-simulation"
-      },
-      {
-        "type": "doc",
         "id": "api-reference/experimental/gpu-a5",
         "label": "/gpu-a5"
       },
@@ -1102,11 +1092,6 @@
           "api-reference/graph/clean-evaluate",
           "api-reference/graph/custom-operation"
         ]
-      },
-      {
-        "type": "doc",
-        "label": "/gpu-simple-graph-webgpu",
-        "id": "api-reference/graph/entry-points/gpu-simple-graph-webgpu-alias"
       },
       {
         "type": "category",

@@ -202,12 +202,21 @@ describe('experimental GPU module naming', () => {
       const manifest = JSON.parse(
         readFileSync(path.join(process.cwd(), 'modules', moduleName, 'package.json'), 'utf8')
       ) as {exports: Record<string, unknown>};
+      const compatibilityImports = new Set([
+        '@luma.gl/core/test-utils-legacy',
+        '@luma.gl/graph/experimental-simulation',
+        '@luma.gl/graph/gpu-simple-graph-webgpu'
+      ]);
       for (const subpath of Object.keys(manifest.exports).filter(key => key.startsWith('./'))) {
         const [parent, nested] = subpath.slice(2).split('/');
         const section = packageSection?.items.find(
           (item): item is DocumentationCategory =>
             typeof item !== 'string' && item.label === '/' + parent
         );
+        if (compatibilityImports.has(packageName + subpath.slice(1))) {
+          expect(section, subpath).toBeUndefined();
+          continue;
+        }
         expect(section, subpath).toBeDefined();
         if (nested) {
           const page = path.join('docs', String(section?.id || section?.link?.id));

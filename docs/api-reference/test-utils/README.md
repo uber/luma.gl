@@ -32,14 +32,3 @@ nullDevice.destroy();
 Use Vitest and the repository Playwright utilities for browser execution and image comparisons.
 See [Testing](/docs/developer-guide/testing) and
 [browser automation](/docs/developer/dev-tools/playwright).
-
-## Compatibility
-
-The `@luma.gl/test-utils` package has been removed. Replace both its root and `/device` imports
-with `@luma.gl/core/test-utils`.
-The deprecated synchronous `createTestDevice` and `webglDevice` exports remain available from
-`@luma.gl/core/test-utils-legacy`. Prefer asynchronous device helpers.
-
-The legacy `SnapshotTestRunner` and `PerformanceTestRunner` are no longer public APIs.
-There is no `@luma.gl/engine/test-utils` entry: device helpers need only core, and the historical
-animation-loop runners are retained solely for the repository's old render/performance harness.
