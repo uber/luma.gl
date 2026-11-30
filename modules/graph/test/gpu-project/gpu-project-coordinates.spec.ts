@@ -9,9 +9,20 @@ import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {compileProjectionProgram, gpuProjectCoordinates} from '@luma.gl/graph/gpu-project';
 import {expect, it, vi} from 'vitest';
 
-it('projects named chunks and feeds an expression in a caller-owned submission', async ({skip}) => {
+it.for([
+  'float32',
+  'double-single'
+] as const)('projects named chunks and feeds an expression in a caller-owned submission (%s)', async (arithmetic, {
+  skip
+}) => {
   const device = await getWebGPUTestDevice();
   if (!device) return skip();
+  // Qualify double-single on hardware. Software CI still exercises this composition in float32.
+  if (
+    arithmetic === 'double-single' &&
+    (device.info.gpu === 'software' || device.info.gpuType === 'cpu' || device.info.fallback)
+  )
+    return skip('Double-single shaders exceed the software adapter stack limit');
 
   const input = new GPUVector({
     type: 'data',
@@ -31,6 +42,7 @@ it('projects named chunks and feeds an expression in a caller-owned submission',
     )
   });
   const program = compileProjectionProgram({
+    arithmetic,
     precision: 'local-f32',
     operations: [{type: 'affine', scale: [2, 3], offset: [1, -1]}]
   });
