@@ -2,10 +2,16 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert} from '@luma.gl/core';
+import {assert, Buffer} from '@luma.gl/core';
 import type {GPUCommandGraph, GraphDataView, GraphVectorView} from '../gpu-core/gpu-command-graph';
 import {GPUCommandOperation} from '../gpu-core/gpu-command-operation';
 import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
+import {createTransientView} from '../gpu-core/graph-data-view-utils';
+import {
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor
+} from '../gpu-core/gpu-command-node';
 import {getSpatialOperationNodes} from '../utils/gpu-spatial-operation';
 
 export type GPUMeshNormalsProps = {
@@ -81,6 +87,26 @@ writeNormals(index, safeNormal(normal));`
   }
 }
 
+/** Packed normals produced by either normal generation step. */
+export type GPUMeshNormalsResult = {
+  readonly normals: GraphDataView<'float32x3'>;
+};
+
+/** Face normal inputs for a command graph, with an optional caller-owned destination. */
+export type GPUMeshFaceNormalsContributionProps = Omit<GPUMeshNormalsProps, 'id' | 'normals'> & {
+  id: string;
+  normals?: GraphDataView<'float32x3'>;
+};
+
+/** Vertex normal inputs for a command graph, with an optional caller-owned destination. */
+export type GPUMeshVertexNormalsContributionProps = Omit<
+  GPUMeshVertexNormalsProps,
+  'id' | 'normals'
+> & {
+  id: string;
+  normals?: GraphDataView<'float32x3'>;
+};
+
 /** Packed vertex positions and triangle indices, with one produced normal per face. */
 export type GPUMeshFaceNormalsProps = {
   positions: string;
@@ -123,8 +149,25 @@ export const gpuMeshFaceNormals = {
         });
       }
     });
+  },
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    props: GPUMeshFaceNormalsContributionProps
+  ): GPUCommandGraphContribution<GPUMeshNormalsResult> {
+    const normals =
+      props.normals ??
+      createTransientView(
+        graph,
+        `${props.id}-normals`,
+        'float32x3',
+        props.indices.length / 3,
+        Buffer.STORAGE | Buffer.VERTEX
+      );
+    graph.add(new GPUMeshNormals({...props, normals}));
+    return {result: {normals}, destroy() {}};
   }
-} as const satisfies GPUGraphOperation;
+} as const satisfies GPUGraphOperation &
+  GPUCommandGraphContributor<void, GPUMeshFaceNormalsContributionProps>;
 
 /** Face normals and packed CSR vertex-to-face incidence, with one produced normal per vertex. */
 export type GPUMeshVertexNormalsOperationProps = {
@@ -171,8 +214,25 @@ export const gpuMeshVertexNormals = {
         });
       }
     });
+  },
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    props: GPUMeshVertexNormalsContributionProps
+  ): GPUCommandGraphContribution<GPUMeshNormalsResult> {
+    const normals =
+      props.normals ??
+      createTransientView(
+        graph,
+        `${props.id}-normals`,
+        'float32x3',
+        props.offsets.length - 1,
+        Buffer.STORAGE | Buffer.VERTEX
+      );
+    graph.add(new GPUMeshVertexNormals({...props, normals}));
+    return {result: {normals}, destroy() {}};
   }
-} as const satisfies GPUGraphOperation;
+} as const satisfies GPUGraphOperation &
+  GPUCommandGraphContributor<void, GPUMeshVertexNormalsContributionProps>;
 
 function getPackedMeshView<Format extends 'float32x3' | 'uint32'>(
   vector: GraphVectorView<Format>

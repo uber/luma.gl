@@ -13,7 +13,12 @@ import {
   GPUReduction,
   type CompiledGPUCommandGraph
 } from '@luma.gl/graph/gpu-core';
-import {GPUMeshNormals, GPUMeshVertexNormals, GPUMeshSmoothing} from '@luma.gl/graph/gpu-geometry';
+import {
+  gpuMeshFaceNormals,
+  gpuMeshVertexNormals,
+  gpuMeshSmoothing,
+  type GPUMeshNormalsResult
+} from '@luma.gl/graph/gpu-geometry';
 import {
   GPUPointCloudVoxelDownsample,
   GPUPointCloudRadiusFilter
@@ -277,7 +282,6 @@ ${mode === 'pointcloud' ? '<label class="toggle">Voxel grid on input<input data-
       const pins = this.createBuffer(mesh.pinned);
       const originalNormals = this.createBuffer(new Float32Array(mesh.positions.length));
       const processedNormals = this.createBuffer(new Float32Array(mesh.positions.length));
-      const faceNormals = this.createBuffer(new Float32Array(mesh.indices.length));
       this.models.push(
         this.createModel(original, originalNormals, indices),
         this.createModel(original, processedNormals, indices)
@@ -293,43 +297,37 @@ ${mode === 'pointcloud' ? '<label class="toggle">Voxel grid on input<input data-
         const offsetView = this.importView(graph, offsets, 'uint32');
         const neighborView = this.importView(graph, neighbors, 'uint32');
         const pinView = this.importView(graph, pins, 'uint32');
-        const faceView = this.importView(graph, faceNormals, 'float32x3');
         const incidenceOffsetView = this.importView(graph, incidenceOffsets, 'uint32');
         const incidenceView = this.importView(graph, incidence, 'uint32');
         let current = 0;
         for (let iteration = 0; iteration < iterations; iteration++) {
           const next = (iteration % 2) + 1;
-          graph.add(
-            new GPUMeshSmoothing({
-              id: `smooth-${iteration}`,
-              positions: positionViews[current],
-              output: positionViews[next],
-              offsets: offsetView,
-              neighbors: neighborView,
-              pinned: pinView
-            })
-          );
+          graph.add(gpuMeshSmoothing, {
+            id: `smooth-${iteration}`,
+            positions: positionViews[current],
+            output: positionViews[next],
+            offsets: offsetView,
+            neighbors: neighborView,
+            pinned: pinView
+          });
           current = next;
         }
         for (const [index, normalBuffer] of [originalNormals, processedNormals].entries()) {
-          graph.add(
-            new GPUMeshNormals({
-              id: `faces-${index}`,
-              positions: positionViews[index ? current : 0],
-              indices: indexView,
-              normals: faceView,
-              areaWeighted: true
-            })
-          );
-          graph.add(
-            new GPUMeshVertexNormals({
-              id: `vertices-${index}`,
-              faceNormals: faceView,
-              offsets: incidenceOffsetView,
-              faceIndices: incidenceView,
-              normals: this.importView(graph, normalBuffer, 'float32x3')
-            })
-          );
+          const faceId = `faces-${index}`;
+          graph.add(gpuMeshFaceNormals, {
+            id: faceId,
+            positions: positionViews[index ? current : 0],
+            indices: indexView,
+            areaWeighted: true
+          });
+          const {normals: faceNormals} = graph.getContribution<GPUMeshNormalsResult>(faceId);
+          graph.add(gpuMeshVertexNormals, {
+            id: `vertices-${index}`,
+            faceNormals,
+            offsets: incidenceOffsetView,
+            faceIndices: incidenceView,
+            normals: this.importView(graph, normalBuffer, 'float32x3')
+          });
         }
         this.models[1].setAttributes({position: [original, first, second][current]});
         this.compiled = graph.compile();

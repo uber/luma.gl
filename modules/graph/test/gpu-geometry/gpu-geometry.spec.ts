@@ -4,8 +4,9 @@
 
 import {expect, it} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import type {Buffer} from '@luma.gl/core';
-import {GPUGraph, type GraphDataView} from '@luma.gl/graph/gpu-core';
+import {Buffer, Texture} from '@luma.gl/core';
+import {Model} from '@luma.gl/engine';
+import {GPUGraph, GPURenderInputs, type GraphDataView} from '@luma.gl/graph/gpu-core';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {
   GPUMeshNormals,
@@ -13,7 +14,10 @@ import {
   GPUMeshSmoothing,
   GPUMeshTangents,
   gpuMeshFaceNormals,
-  gpuMeshVertexNormals
+  gpuMeshVertexNormals,
+  gpuMeshSmoothing,
+  type GPUMeshNormalsResult,
+  type GPUMeshSmoothingResult
 } from '@luma.gl/graph/gpu-geometry';
 import {makeSpatialFixture, readFloats} from '../spatial-test-utils';
 
@@ -198,6 +202,127 @@ it('GPU smoothing preserves pins and isolated vertices across two composed itera
     expect(await readFloats(output.buffer)).toEqual([0, 0, 0, 2.75, 0, 0, 4, 0, 0, 12, 0, 0]);
   } finally {
     fixture.destroy();
+  }
+});
+
+it('draws from graph-owned smoothed positions and vertex normals', async ({skip}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const fixture = makeSpatialFixture(device);
+  const {graph, view} = fixture;
+  const indexBuffer = device.createBuffer({
+    data: Uint32Array.of(0, 1, 2),
+    usage: Buffer.INDEX | Buffer.STORAGE,
+    indexType: 'uint32'
+  });
+  const color = device.createTexture({
+    width: 1,
+    height: 1,
+    format: 'rgba8unorm',
+    usage: Texture.RENDER | Texture.COPY_SRC
+  });
+  const readback = device.createBuffer({byteLength: 256, usage: Buffer.COPY_DST | Buffer.MAP_READ});
+  try {
+    const original = view('float32x3', Float32Array.of(-1, -1, 0, 3, -1, 0, -1, 3, 0, 1, 3, 2));
+    const indexHandle = graph.importBuffer(
+      {id: 'mesh-indices', byteLength: indexBuffer.byteLength, usage: indexBuffer.usage},
+      indexBuffer
+    );
+    const indices = graph.createDataView(indexHandle, {format: 'uint32', length: 3});
+    graph.add(gpuMeshSmoothing, {
+      id: 'smooth',
+      positions: original.view,
+      offsets: view('uint32', Uint32Array.of(0, 0, 0, 1, 1)).view,
+      neighbors: view('uint32', Uint32Array.of(3)).view
+    });
+    const {positions} = graph.getContribution<GPUMeshSmoothingResult>('smooth');
+    graph.add(gpuMeshFaceNormals, {id: 'faces', positions, indices, areaWeighted: true});
+    const {normals: faceNormals} = graph.getContribution<GPUMeshNormalsResult>('faces');
+    graph.add(gpuMeshVertexNormals, {
+      id: 'vertices',
+      faceNormals,
+      offsets: view('uint32', Uint32Array.of(0, 1, 2, 3, 3)).view,
+      faceIndices: view('uint32', Uint32Array.of(0, 0, 0)).view
+    });
+    const {normals} = graph.getContribution<GPUMeshNormalsResult>('vertices');
+
+    const target = graph.importTexture(
+      {id: 'normal-pixel', format: 'rgba8unorm', width: 1, height: 1, usage: color.props.usage},
+      color
+    );
+    const inputs = new GPURenderInputs({
+      attributes: {position: {source: positions}, normal: {source: normals}}
+    });
+    let renderedBuffers: Buffer[] = [];
+    graph.addRenderPass({
+      id: 'draw-smoothed-mesh',
+      inputs,
+      resources: [{buffer: indices, usage: 'index'}],
+      attachments: {colorAttachments: [graph.createTextureView(target)]},
+      compile: ({device: renderDevice}) => {
+        const model = new Model(renderDevice, {
+          source: /* wgsl */ `
+struct VertexOutput {
+  @builtin(position) clipPosition: vec4f,
+  @location(0) normal: vec3f
+}
+@vertex fn vertexMain(@location(0) position: vec3f, @location(1) normal: vec3f) -> VertexOutput {
+  return VertexOutput(vec4f(position.xy, 0.0, 1.0), normal);
+}
+@fragment fn fragmentMain(input: VertexOutput) -> @location(0) vec4f {
+  return vec4f(input.normal.z, -input.normal.y, 0.0, 1.0);
+}`,
+          vertexCount: indices.length,
+          bufferLayout: inputs.bufferLayout,
+          colorAttachmentFormats: ['rgba8unorm'],
+          shaderLayout: {
+            attributes: [
+              {name: 'position', location: 0, type: 'vec3<f32>'},
+              {name: 'normal', location: 1, type: 'vec3<f32>'}
+            ],
+            bindings: []
+          }
+        });
+        return {
+          encode: context => {
+            renderedBuffers = [context.getBuffer(positions), context.getBuffer(normals)];
+            inputs.apply(model, context);
+            model.setIndexBuffer(context.getBuffer(indices));
+            model.draw(context.renderPass);
+          },
+          destroy: () => model.destroy()
+        };
+      }
+    });
+    using compiled = graph.compile();
+    const encoder = device.createCommandEncoder();
+    try {
+      compiled.encode(encoder, {parameters: undefined});
+      encoder.copyTextureToBuffer({
+        sourceTexture: color,
+        destinationBuffer: readback,
+        width: 1,
+        height: 1,
+        bytesPerRow: 256
+      });
+      device.submit(encoder.finish());
+      const pixel = await readback.readAsync();
+      expect(Array.from(pixel.slice(0, 4))).toEqual([247, 62, 0, 255]);
+    } finally {
+      encoder.destroy();
+    }
+    expect(renderedBuffers).toHaveLength(2);
+    expect(renderedBuffers.every(buffer => !buffer.destroyed)).toBe(true);
+    compiled.destroy();
+    expect(renderedBuffers.every(buffer => buffer.destroyed)).toBe(true);
+    expect(original.buffer.destroyed).toBe(false);
+    expect(indexBuffer.destroyed).toBe(false);
+  } finally {
+    graph.destroy();
+    fixture.destroy();
+    indexBuffer.destroy();
+    color.destroy();
+    readback.destroy();
   }
 });
 

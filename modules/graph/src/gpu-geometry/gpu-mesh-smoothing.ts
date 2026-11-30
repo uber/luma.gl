@@ -2,8 +2,14 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert} from '@luma.gl/core';
+import {assert, Buffer} from '@luma.gl/core';
 import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import {createTransientView} from '../gpu-core/graph-data-view-utils';
+import {
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor
+} from '../gpu-core/gpu-command-node';
 import {getSpatialOperationNodes} from '../utils/gpu-spatial-operation';
 
 export type GPUMeshSmoothingProps = {
@@ -56,3 +62,34 @@ writeOutput(index, result);`
     });
   }
 }
+
+/** One smoothing step with either a caller-supplied destination or a graph-owned vertex buffer. */
+export type GPUMeshSmoothingContributionProps = Omit<GPUMeshSmoothingProps, 'id' | 'output'> & {
+  id: string;
+  output?: GraphDataView<'float32x3'>;
+};
+
+/** Packed positions in the original vertex order. */
+export type GPUMeshSmoothingResult = {
+  readonly positions: GraphDataView<'float32x3'>;
+};
+
+/** Compose smoothing with any pass consuming the resulting positions. */
+export const gpuMeshSmoothing = {
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    props: GPUMeshSmoothingContributionProps
+  ): GPUCommandGraphContribution<GPUMeshSmoothingResult> {
+    const output =
+      props.output ??
+      createTransientView(
+        graph,
+        `${props.id}-positions`,
+        'float32x3',
+        props.positions.length,
+        Buffer.STORAGE | Buffer.VERTEX
+      );
+    graph.add(new GPUMeshSmoothing({...props, output}));
+    return {result: {positions: output}, destroy() {}};
+  }
+} as const satisfies GPUCommandGraphContributor<void, GPUMeshSmoothingContributionProps>;

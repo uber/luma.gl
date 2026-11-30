@@ -43,25 +43,46 @@ const compiled = graph.compile(device, {
 const {normals} = await compiled.run({inputs: {positions, indices, offsets, incidence}});
 ```
 
-## Compose smoothing and normals
+## Smooth a mesh and draw it in one submission
+
+Pass graph views of the original mesh to a `GPUCommandGraph`. Smoothing and normal generation
+reuse the original topology. The graph allocates the produced positions and normals.
 
 ```ts
-import {GPUMeshNormals, GPUMeshVertexNormals, GPUMeshSmoothing} from '@luma.gl/graph/gpu-geometry';
+import {GPURenderInputs} from '@luma.gl/graph/gpu-core';
+import {
+  gpuMeshSmoothing,
+  gpuMeshFaceNormals,
+  gpuMeshVertexNormals,
+  type GPUMeshNormalsResult,
+  type GPUMeshSmoothingResult
+} from '@luma.gl/graph/gpu-geometry';
 
-// All arguments below are GraphDataViews registered with the same graph.
-graph.add(new GPUMeshSmoothing({
-  positions, output: smoothedPositions, offsets: neighborOffsets, neighbors,
-  pinned, factor: 0.5
-}));
-graph.add(new GPUMeshNormals({
-  positions: smoothedPositions, indices, normals: faceNormals, areaWeighted: true
-}));
-graph.add(new GPUMeshVertexNormals({
-  faceNormals, offsets: incidenceOffsets, faceIndices, normals: vertexNormals
-}));
-const compiled = graph.compile();
-// Encode and submit with the application's command encoder; bind outputs to a renderer directly.
+graph.add(gpuMeshSmoothing, {
+  id: 'smooth', positions, offsets: neighborOffsets, neighbors, pinned, factor: 0.5
+});
+const {positions: smoothed} = graph.getContribution<GPUMeshSmoothingResult>('smooth');
+
+graph.add(gpuMeshFaceNormals, {
+  id: 'faces', positions: smoothed, indices, areaWeighted: true
+});
+const {normals: faceNormals} = graph.getContribution<GPUMeshNormalsResult>('faces');
+
+graph.add(gpuMeshVertexNormals, {
+  id: 'vertices', faceNormals, offsets: incidenceOffsets, faceIndices
+});
+const {normals} = graph.getContribution<GPUMeshNormalsResult>('vertices');
+
+const inputs = new GPURenderInputs({
+  attributes: {position: {source: smoothed}, normal: {source: normals}}
+});
+// Supply inputs on the render pass. Use inputs.bufferLayout when creating its Model,
+// then call inputs.apply(model, context) inside the pass's encode callback.
 ```
+
+Keep the triangle index view for the draw and declare its `index` usage in the render pass.
+Compile after adding the draw, then encode and submit once. If you draw from a separate graph,
+supply your own destination views to the mesh steps and keep those buffers alive through rendering.
 
 ## Generate vertex tangents
 
@@ -81,11 +102,12 @@ normal maps baked against that basis.
 ## Data and ownership
 
 Positions and normals are packed `GraphDataView<'float32x3'>`; indices, offsets, adjacency and pin
-flags are packed `GraphDataView<'uint32'>`. Nonzero byte offsets are supported. Every operation
-borrows its inputs and outputs. Output buffers must be separate from input buffers. Multiple writable output bindings must also
-remain disjoint after their start offsets are rounded down to 256-byte alignment. Operations do
-not submit work, read results back, or destroy caller buffers. Destroy the compiled graph to release
-its kernels, and separately destroy your buffers.
+flags are packed `GraphDataView<'uint32'>`. Nonzero byte offsets are supported. Each step borrows
+its inputs and any supplied output. The enclosing graph owns destinations allocated for
+contributions. Output buffers must be separate from input buffers. Multiple writable output
+bindings must remain disjoint after their start offsets are rounded down to 256-byte alignment.
+The caller submits work and owns any readback. Destroy the compiled graph to release its kernels
+and graph-owned buffers, then release your own buffers separately.
 
 CSR offsets have `vertexCount + 1` rows, start at zero, are monotonic, and end at the entry count.
 Adjacency should contain each neighbor once. Incidence should contain each incident face once.
