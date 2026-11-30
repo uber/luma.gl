@@ -6,7 +6,7 @@ import {expect, it} from 'vitest';
 import {Buffer, Texture, type Device, type Framebuffer} from '@luma.gl/core';
 import {Model} from '@luma.gl/engine';
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
-import {Kernel} from '@luma.gl/graph';
+import {Kernel} from '@luma.gl/graph/execution';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 

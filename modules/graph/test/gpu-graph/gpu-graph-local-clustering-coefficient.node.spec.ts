@@ -4,7 +4,7 @@
 
 import {Buffer} from '@luma.gl/core';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
-import * as graphRootModule from '@luma.gl/graph';
+import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
 import {
   GPUGraphAlgorithmsData,
   GPUGraphAlgorithmsLocalClusteringCoefficient,
@@ -50,7 +50,7 @@ afterEach(() => {
 describe('GPUGraphAlgorithmsLocalClusteringCoefficient public contract and ownership', () => {
   test('keeps Graphalytics clustering isolated in the optional GPU Graph entry point', () => {
     expect(typeof GPUGraphAlgorithmsLocalClusteringCoefficient).toBe('function');
-    expect('GPUGraphAlgorithmsLocalClusteringCoefficient' in graphRootModule).toBe(false);
+    expect('GPUGraphAlgorithmsLocalClusteringCoefficient' in graphAuthoringModule).toBe(false);
   });
 
   test('borrows topology and both outputs without allocation, submission, or source readback', () => {

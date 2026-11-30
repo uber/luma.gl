@@ -5,7 +5,7 @@
 import {readFileSync} from 'node:fs';
 
 import {describe, expect, test} from 'vitest';
-import * as graphRootModule from '@luma.gl/graph';
+import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
 import * as gpuRasterModule from '@luma.gl/graph/gpu-raster';
 
 describe('@luma.gl/graph/gpu-raster package boundary', () => {
@@ -33,7 +33,7 @@ describe('@luma.gl/graph/gpu-raster package boundary', () => {
 
   test('keeps every GPURaster runtime export outside the graph root', () => {
     for (const exportName of Object.keys(gpuRasterModule)) {
-      expect(exportName in graphRootModule).toBe(false);
+      expect(exportName in graphAuthoringModule).toBe(false);
     }
   });
 

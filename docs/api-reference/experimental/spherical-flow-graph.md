@@ -1,13 +1,13 @@
 # SphericalFlowGraph
 
 `SphericalFlowGraph` performs fixed-step RK2/RK4 particle transport on a sphere with
-WebGPU. Import it from `@luma.gl/graph/experimental-simulation`. Particle state is
+WebGPU. Import it from `@luma.gl/graph/gpu-simulation`. Particle state is
 Cartesian, so crossing a pole or the antimeridian neither terminates nor respawns
 a particle. This experimental API is separate from the geographic, latitude-bounded
 [`ScientificFlowTracer`](scientific-flow-tracer.md).
 
 ```typescript
-import {SphericalFlowGraph} from '@luma.gl/graph/experimental-simulation';
+import {SphericalFlowGraph} from '@luma.gl/graph/gpu-simulation';
 
 const flow = new SphericalFlowGraph(device, {
   input: {shape: [latitudeCount, longitudeCount], velocity},

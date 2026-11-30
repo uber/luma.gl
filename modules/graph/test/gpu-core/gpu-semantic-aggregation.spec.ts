@@ -7,7 +7,7 @@ import {Buffer} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPUConditionalOperation, GPUGraphScalarLiteral} from '@luma.gl/graph/gpu-core';
-import {GPUGraph, GPUGraphCompiler, gpuGroupAggregate, gpuReduce} from '@luma.gl/graph';
+import {GPUGraph, GPUGraphCompiler, gpuGroupAggregate, gpuReduce} from '@luma.gl/graph/gpu-graph';
 
 for (const operation of ['count', 'sum', 'min', 'max', 'mean'] as const) {
   test(`semantic grouped ${operation} composes with extent across independent chunks`, async ({

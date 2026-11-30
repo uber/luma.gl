@@ -15,7 +15,7 @@ import {
   ScientificFlowTracer,
   type FlowGraphStep,
   type ScientificFlowTraceResult
-} from '@luma.gl/graph/experimental-simulation';
+} from '@luma.gl/graph/gpu-simulation';
 import {makeField} from './fields';
 import {makeStaggeredGyre} from './staggered-field';
 import {makeSphericalField, makeSphericalPositions} from './spherical-field';

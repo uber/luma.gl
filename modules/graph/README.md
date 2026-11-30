@@ -3,12 +3,12 @@
 GPU execution graphs and graph-based processing for luma.gl.
 
 ```typescript
-import {GPUGraph, GPUGraphCompiler, GPUCommandGraph} from '@luma.gl/graph';
+import {GPUGraph, GPUGraphCompiler, GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {GPUScan} from '@luma.gl/graph/gpu-core';
 import {GPUDataFrame} from '@luma.gl/graph/gpu-dataframe';
 ```
 
-The root exposes execution graph scheduling, compilation, encoding, inspection, and autotuning. Domain APIs use explicit subpaths:
+Import graph authoring, scheduling, and inspection from `/gpu-graph`. Standalone compute and render kernels live in `/execution`. Domain APIs have their own entry points.
 
 - `gpu-core`
 - `gpu-graph-algorithms`
@@ -31,6 +31,7 @@ The root exposes execution graph scheduling, compilation, encoding, inspection, 
 - `geospatial`
 - `gpu-simulation`
 - `gpu-effects`
+- `gpu-models`
 - `lucim`
 
 GPU data primitives live in `@luma.gl/graph/gpu-data`. Evaluators and immediate expression operations live alongside GPUSimpleGraph in `@luma.gl/graph/gpu-simple-graph`. Graph algorithms use the separate `gpu-graph-algorithms` subpath.
@@ -59,5 +60,5 @@ dependencies. It also runs as part of the package build.
 ## Optional Arrow adapters
 
 `@luma.gl/graph/arrow` provides table conversion, analytics, GeoArrow and DGGS preparation.
-Install the optional `apache-arrow` peer to use this entry. Generic package roots do not load Arrow.
+Install the optional `apache-arrow` peer to use this entry. Graph authoring and execution can be used without Arrow.
 See the [Arrow adapter reference](../../docs/api-reference/arrow/README.mdx) for ownership, streaming and package boundaries.

@@ -5,7 +5,7 @@ two named values: a vector with sufficient **capacity** and a GPU scalar contain
 **logical count**. Applications do not declare or allocate its intermediate storage.
 
 ```typescript
-import {GPUGraph, gpuCompact, gpuExpression} from '@luma.gl/graph';
+import {GPUGraph, gpuCompact, gpuExpression} from '@luma.gl/graph/gpu-graph';
 
 const graph = new GPUGraph();
 graph.addInput('indices', {type: 'vector', format: 'uint32'});

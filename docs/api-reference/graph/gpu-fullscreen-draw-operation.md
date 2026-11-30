@@ -10,7 +10,7 @@ and selected-view rules.
 ## Color adjustment on either graph
 
 ```typescript
-import {GPUGraph, gpuDrawFullscreen} from '@luma.gl/graph';
+import {GPUGraph, gpuDrawFullscreen} from '@luma.gl/graph/gpu-graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 const graph = useSimpleGraph ? new GPUSimpleGraph() : new GPUGraph();

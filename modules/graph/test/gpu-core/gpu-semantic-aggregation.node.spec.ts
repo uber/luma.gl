@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, test} from 'vitest';
-import {GPUGraph, GPUGraphGroupAggregation, GPUGraphReduction} from '@luma.gl/graph';
+import {GPUGraph, GPUGraphGroupAggregation, GPUGraphReduction} from '@luma.gl/graph/gpu-graph';
 import {resolveGPUGraphDeclarations} from '../../src/gpu-core/gpu-graph-declarations';
 
 function createProgram() {

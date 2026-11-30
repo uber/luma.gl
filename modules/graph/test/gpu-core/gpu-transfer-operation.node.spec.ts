@@ -7,7 +7,7 @@ import {Buffer} from '@luma.gl/core';
 import {GPUData, type GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPUGraphCompiler} from '@luma.gl/graph/gpu-core';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, GPUUploadOperation, GPUCopyOperation, gpuCompact} from '@luma.gl/graph';
+import {GPUGraph, GPUUploadOperation, GPUCopyOperation, gpuCompact} from '@luma.gl/graph/gpu-graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 import {GPUExpressionProgram} from '../../src/gpu-core/gpu-expression-plan';
 

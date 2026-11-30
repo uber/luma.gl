@@ -22,7 +22,7 @@ Declare external inputs; expressions define their own results. No output declara
 See [Graph inputs, results, and state](./gpu-graph-values.md) for the shared ownership model.
 
 ```typescript
-import {GPUGraph, gpuExpression} from '@luma.gl/graph';
+import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 const graph = device.type === 'webgpu' ? new GPUGraph() : new GPUSimpleGraph();

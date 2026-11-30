@@ -9,7 +9,7 @@ import {
   ProjectionTableTransform,
   type ProjectionTableBatch
 } from '@luma.gl/graph/gpu-project-crs';
-import {runProjectionTableBenchmark} from '@luma.gl/graph/gpu-project-benchmarks';
+import {runProjectionTableBenchmark} from '@luma.gl/graph/gpu-project/benchmarks';
 import {
   makePerformancePositions,
   parsePerformanceSweep,

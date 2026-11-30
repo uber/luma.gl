@@ -383,7 +383,7 @@ import {createWebMercatorProjection} from '@luma.gl/graph/gpu-project';
 import {
   runGPUProjectionBenchmark,
   runProjectionBenchmark
-} from '@luma.gl/graph/gpu-project-benchmarks';
+} from '@luma.gl/graph/gpu-project/benchmarks';
 
 const options = {
   projection: createWebMercatorProjection(),

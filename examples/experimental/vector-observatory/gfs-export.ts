@@ -4,7 +4,7 @@
 import * as arrow from 'apache-arrow';
 import {encodeText} from '@loaders.gl/core';
 import {CSVWriter} from '@loaders.gl/tables/csv';
-import type {FlowTrajectorySnapshot} from '@luma.gl/graph/experimental-simulation';
+import type {FlowTrajectorySnapshot} from '@luma.gl/graph/gpu-simulation';
 import {GFS_FIXTURE, measureGfsError} from './gfs-data';
 
 /** Native Arrow table with stable identities, physical units and nullable reference errors. */

@@ -6,7 +6,7 @@ import {expect, test, vi} from 'vitest';
 import {Buffer} from '@luma.gl/core';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
-import {GPUGraph, GPUGraphCompiler, GPUCopyOperation} from '@luma.gl/graph';
+import {GPUGraph, GPUGraphCompiler, GPUCopyOperation} from '@luma.gl/graph/gpu-graph';
 
 function makeDevice() {
   const device = new NullDevice({});

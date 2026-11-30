@@ -16,11 +16,11 @@ const config = {
   },
 
   aliases: {
-    '@luma.gl/graph/gpu-simple-graph-cpu': join(packageRoot, 'modules/graph/src/gpu-simple-graph/operations/cpu'),
-    '@luma.gl/graph/gpu-simple-graph-webgl': join(packageRoot, 'modules/graph/src/gpu-simple-graph/operations/webgl'),
-    '@luma.gl/graph/gpu-simple-graph-webgpu': join(packageRoot, 'modules/graph/src/gpu-simple-graph/operations/webgpu'),
+    '@luma.gl/graph/gpu-simple-graph/cpu': join(packageRoot, 'modules/graph/src/gpu-simple-graph/operations/cpu'),
+    '@luma.gl/graph/gpu-simple-graph/webgl': join(packageRoot, 'modules/graph/src/gpu-simple-graph/operations/webgl'),
+    '@luma.gl/graph/gpu-simple-graph/webgpu': join(packageRoot, 'modules/graph/src/gpu-simple-graph/operations/webgpu'),
 
-    '@luma.gl/graph/_internal/arrow': join(packageRoot, 'modules/graph/src/arrow/internal.ts'),
+    '@luma.gl/graph/arrow/adapters': join(packageRoot, 'modules/graph/src/arrow/adapters.ts'),
     '@luma.gl/graph/arrow': join(packageRoot, 'modules/graph/src/arrow/index.ts'),
     '@luma.gl/engine/arrow': join(packageRoot, 'modules/engine/src/arrow/index.ts'),
     '@luma.gl/core/test-utils': join(packageRoot, 'modules/core/src/test-utils'),
@@ -34,7 +34,6 @@ const config = {
     '@luma.gl/engine/gltf': join(packageRoot, 'modules/engine/src/gltf'),
     '@luma.gl/engine/splats': join(packageRoot, 'modules/engine/src/splats'),
     // Match the graph export map instead of appending _internal to the package directory.
-    '@luma.gl/graph/_internal': join(packageRoot, 'modules/graph/src/execution'),
 
     // DEV MODULES
     'dev-modules': devModules,

@@ -971,12 +971,12 @@
           },
           {
             "type": "doc",
-            "label": "@luma.gl/graph/gpu-graph-algorithms-benchmarks",
+            "label": "@luma.gl/graph/gpu-graph-algorithms/benchmarks",
             "id": "api-reference/graph/entry-points/gpu-graph-algorithms-benchmarks"
           },
           {
             "type": "doc",
-            "label": "@luma.gl/graph/gpu-dggs-benchmarks",
+            "label": "@luma.gl/graph/gpu-dggs/benchmarks",
             "id": "api-reference/graph/entry-points/gpu-dggs-benchmarks"
           },
           {
@@ -991,7 +991,7 @@
           },
           {
             "type": "doc",
-            "label": "@luma.gl/graph/gpu-project-benchmarks",
+            "label": "@luma.gl/graph/gpu-project/benchmarks",
             "id": "api-reference/graph/entry-points/gpu-project-benchmarks"
           },
           {
@@ -1031,18 +1031,8 @@
           },
           {
             "type": "doc",
-            "label": "@luma.gl/graph/experimental-simulation",
-            "id": "api-reference/graph/entry-points/experimental-simulation"
-          },
-          {
-            "type": "doc",
-            "label": "@luma.gl/graph/experimental-models",
+            "label": "@luma.gl/graph/gpu-models",
             "id": "api-reference/graph/entry-points/experimental-models"
-          },
-          {
-            "type": "doc",
-            "label": "@luma.gl/graph/experimental",
-            "id": "api-reference/graph/entry-points/experimental"
           },
           {
             "type": "doc",
@@ -1051,17 +1041,17 @@
           },
           {
             "type": "doc",
-            "label": "@luma.gl/graph/gpu-simple-graph-cpu",
+            "label": "@luma.gl/graph/gpu-simple-graph/cpu",
             "id": "api-reference/graph/entry-points/gpu-simple-graph-cpu"
           },
           {
             "type": "doc",
-            "label": "@luma.gl/graph/gpu-simple-graph-webgl",
+            "label": "@luma.gl/graph/gpu-simple-graph/webgl",
             "id": "api-reference/graph/entry-points/gpu-simple-graph-webgl"
           },
           {
             "type": "doc",
-            "label": "@luma.gl/graph/gpu-simple-graph-webgpu",
+            "label": "@luma.gl/graph/gpu-simple-graph/webgpu",
             "id": "api-reference/graph/entry-points/gpu-simple-graph-webgpu"
           }
         ],

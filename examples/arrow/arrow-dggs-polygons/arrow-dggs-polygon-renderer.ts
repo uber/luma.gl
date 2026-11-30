@@ -15,7 +15,7 @@ import {
 } from '@luma.gl/graph/arrow';
 import {Buffer, type CommandEncoder, type Device, type RenderPass} from '@luma.gl/core';
 import {GPURenderable} from '@luma.gl/graph/gpu-tables';
-import {GPUGraph, gpuExpression} from '@luma.gl/graph';
+import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-graph';
 import {getDGGSCellBoundaryCapacity, gpuDGGSCellBoundary} from '@luma.gl/graph/gpu-dggs';
 import {compileProjectionProgram, gpuProjectCoordinates} from '@luma.gl/graph/gpu-project';
 import type {GPUVector} from '@luma.gl/graph/gpu-data';

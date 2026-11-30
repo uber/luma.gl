@@ -24,7 +24,7 @@ WebGPU execution helper without adopting `Model` or `Computation`.
 `Kernel` wraps one immutable WebGPU compute program:
 
 ```ts
-import {Kernel} from '@luma.gl/graph';
+import {Kernel} from '@luma.gl/graph/execution';
 
 const kernel = new Kernel(device, {
   source,
@@ -60,7 +60,7 @@ still uses luma core resource objects.
 while bindings and vertex arrays are supplied per draw:
 
 ```ts
-import {RenderKernel} from '@luma.gl/graph';
+import {RenderKernel} from '@luma.gl/graph/execution';
 
 const kernel = new RenderKernel(device, {
   vertexSource,

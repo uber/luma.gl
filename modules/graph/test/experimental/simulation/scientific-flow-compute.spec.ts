@@ -3,10 +3,10 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 import {expect, it, vi} from 'vitest';
 import {Buffer, Texture} from '@luma.gl/core';
-import {GPUGraph, gpuExpression} from '@luma.gl/graph';
+import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-graph';
 import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
-import {ScientificFlowGraph, gpuAdvectParticles} from '@luma.gl/graph/experimental-simulation';
+import {ScientificFlowGraph, gpuAdvectParticles} from '@luma.gl/graph/gpu-simulation';
 import {getTestDevice} from '@luma.gl/core/test-utils';
 
 for (const integrator of ['rk2', 'rk4'] as const) {

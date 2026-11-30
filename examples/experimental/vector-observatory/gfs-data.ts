@@ -4,7 +4,7 @@
 import type {
   FlowTrajectorySnapshot,
   ScientificVectorFieldInput
-} from '@luma.gl/graph/experimental-simulation';
+} from '@luma.gl/graph/gpu-simulation';
 import fixture from '../../../modules/graph/test/experimental/simulation/fixtures/gfs-atlantic.json';
 
 /** Pinned quantized model winds and independently refined CPU trajectories. */

@@ -16,9 +16,6 @@
     "animation",
     "3d"
   ],
-  "types": "dist/index.d.ts",
-  "main": "dist/index.cjs",
-  "module": "dist/index.js",
   "files": [
     "src",
     "dist",
@@ -35,11 +32,6 @@
   },
   "description": "GPU execution graphs, scheduling, and graph-based processing for luma.gl",
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
-    },
     "./gpu-core": {
       "types": "./dist/gpu-core/index.d.ts",
       "import": "./dist/gpu-core/index.js",
@@ -60,7 +52,7 @@
       "import": "./dist/gpu-graph/index.js",
       "require": "./dist/gpu-graph/index.cjs"
     },
-    "./gpu-graph-algorithms-benchmarks": {
+    "./gpu-graph-algorithms/benchmarks": {
       "types": "./dist/gpu-graph-algorithms/benchmarks.d.ts",
       "import": "./dist/gpu-graph-algorithms/benchmarks.js",
       "require": "./dist/gpu-graph-algorithms/benchmarks.cjs"
@@ -75,7 +67,7 @@
       "import": "./dist/gpu-dggs/index.js",
       "require": "./dist/gpu-dggs/index.cjs"
     },
-    "./gpu-dggs-benchmarks": {
+    "./gpu-dggs/benchmarks": {
       "types": "./dist/gpu-dggs/benchmarks.d.ts",
       "import": "./dist/gpu-dggs/benchmarks.js",
       "require": "./dist/gpu-dggs/benchmarks.cjs"
@@ -135,7 +127,7 @@
       "import": "./dist/gpu-project/index.js",
       "require": "./dist/gpu-project/index.cjs"
     },
-    "./gpu-project-benchmarks": {
+    "./gpu-project/benchmarks": {
       "types": "./dist/gpu-project/benchmarks.d.ts",
       "import": "./dist/gpu-project/benchmarks.js",
       "require": "./dist/gpu-project/benchmarks.cjs"
@@ -190,55 +182,55 @@
       "import": "./dist/gpu-simple-graph/index.js",
       "require": "./dist/gpu-simple-graph/index.cjs"
     },
-    "./experimental-simulation": {
-      "types": "./dist/experimental/simulation/index.d.ts",
-      "import": "./dist/experimental/simulation/index.js",
-      "require": "./dist/experimental/simulation/index.cjs"
-    },
-    "./experimental-models": {
+    "./gpu-models": {
       "types": "./dist/experimental/models/index.d.ts",
       "import": "./dist/experimental/models/index.js",
       "require": "./dist/experimental/models/index.cjs"
-    },
-    "./experimental": {
-      "types": "./dist/experimental/index.d.ts",
-      "import": "./dist/experimental/index.js",
-      "require": "./dist/experimental/index.cjs"
     },
     "./arrow": {
       "types": "./dist/arrow/index.d.ts",
       "import": "./dist/arrow/index.js",
       "require": "./dist/arrow/index.cjs"
     },
-    "./_internal/arrow": {
-      "types": "./dist/arrow/internal.d.ts",
-      "import": "./dist/arrow/internal.js",
-      "require": "./dist/arrow/internal.cjs"
+    "./arrow/adapters": {
+      "types": "./dist/arrow/adapters.d.ts",
+      "import": "./dist/arrow/adapters.js",
+      "require": "./dist/arrow/adapters.cjs"
     },
     "./gpu-data": {
       "types": "./dist/gpu-data/index.d.ts",
       "import": "./dist/gpu-data/index.js",
       "require": "./dist/gpu-data/index.cjs"
     },
-    "./_internal/*": {
-      "types": "./dist/execution/*.d.ts",
-      "import": "./dist/execution/*.js",
-      "require": "./dist/execution/*.cjs"
-    },
-    "./gpu-simple-graph-cpu": {
+    "./gpu-simple-graph/cpu": {
       "types": "./dist/gpu-simple-graph/operations/cpu/index.d.ts",
       "import": "./dist/gpu-simple-graph/operations/cpu/index.js",
       "require": "./dist/gpu-simple-graph/operations/cpu/index.cjs"
     },
-    "./gpu-simple-graph-webgl": {
+    "./gpu-simple-graph/webgl": {
       "types": "./dist/gpu-simple-graph/operations/webgl/index.d.ts",
       "import": "./dist/gpu-simple-graph/operations/webgl/index.js",
       "require": "./dist/gpu-simple-graph/operations/webgl/index.cjs"
+    },
+    "./gpu-simple-graph/webgpu": {
+      "types": "./dist/gpu-simple-graph/operations/webgpu/index.d.ts",
+      "import": "./dist/gpu-simple-graph/operations/webgpu/index.js",
+      "require": "./dist/gpu-simple-graph/operations/webgpu/index.cjs"
     },
     "./gpu-simple-graph-webgpu": {
       "types": "./dist/gpu-simple-graph/operations/webgpu/index.d.ts",
       "import": "./dist/gpu-simple-graph/operations/webgpu/index.js",
       "require": "./dist/gpu-simple-graph/operations/webgpu/index.cjs"
+    },
+    "./execution": {
+      "types": "./dist/execution/index.d.ts",
+      "import": "./dist/execution/index.js",
+      "require": "./dist/execution/index.cjs"
+    },
+    "./experimental-simulation": {
+      "types": "./dist/gpu-simulation/index.d.ts",
+      "import": "./dist/gpu-simulation/index.js",
+      "require": "./dist/gpu-simulation/index.cjs"
     }
   },
   "peerDependencies": {

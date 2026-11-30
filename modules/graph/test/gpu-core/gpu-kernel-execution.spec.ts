@@ -4,7 +4,7 @@
 
 import {Buffer, type Device} from '@luma.gl/core';
 import {Computation} from '@luma.gl/engine';
-import {Kernel} from '@luma.gl/graph';
+import {Kernel} from '@luma.gl/graph/execution';
 import {GPUData} from '@luma.gl/graph/gpu-data';
 import {GPUCommandGraph, GPUElementwise} from '@luma.gl/graph/gpu-core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';

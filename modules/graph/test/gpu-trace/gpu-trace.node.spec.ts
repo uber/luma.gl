@@ -4,7 +4,7 @@
 
 import {existsSync, readFileSync} from 'node:fs';
 
-import * as graphRootModule from '@luma.gl/graph';
+import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
 import * as gpuCoreModule from '@luma.gl/graph/gpu-core';
 import {GraphBufferHandle, GraphDataView} from '@luma.gl/graph/gpu-core';
 import * as traceModule from '@luma.gl/graph/gpu-trace';
@@ -87,7 +87,7 @@ describe('@luma.gl/graph/gpu-trace package boundary', () => {
 
     for (const exportName of TRACE_RUNTIME_EXPORTS) {
       expect(traceModule[exportName]).toBeDefined();
-      expect(exportName in graphRootModule).toBe(false);
+      expect(exportName in graphAuthoringModule).toBe(false);
     }
 
     expect(gpuCoreModule.GPUCommandGraph).toBeTypeOf('function');
@@ -95,7 +95,7 @@ describe('@luma.gl/graph/gpu-trace package boundary', () => {
     expect(gpuCoreModule.GPUGraphTraversal).toBeTypeOf('function');
     expect(gpuCoreModule.GPUGallopingSearch).toBeTypeOf('function');
     expect(gpuCoreModule.GPUIndexPickingTarget).toBeTypeOf('function');
-    expect('GPUCommandGraph' in graphRootModule).toBe(true);
+    expect('GPUCommandGraph' in graphAuthoringModule).toBe(true);
   });
 
   test('does not leave trace implementations or reverse imports in generic graph primitives', () => {

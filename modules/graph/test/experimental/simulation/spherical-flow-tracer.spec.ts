@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 import {expect, it} from 'vitest';
 import {getTestDevice} from '@luma.gl/core/test-utils';
-import {SphericalFlowTracer} from '@luma.gl/graph/experimental-simulation';
+import {SphericalFlowTracer} from '@luma.gl/graph/gpu-simulation';
 
 /** Uniform world velocity gives exact projected flow z=tanh(integral(speed/radius)). */
 function makeUniform(speed = 1) {

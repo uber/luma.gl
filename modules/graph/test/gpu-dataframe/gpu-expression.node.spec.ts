@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import * as graphRootModule from '@luma.gl/graph';
+import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
 import {
   and,
   column,
@@ -26,8 +26,8 @@ describe('luDF immutable expression construction', () => {
     expect(typeof or).toBe('function');
     expect(typeof not).toBe('function');
     expect(typeof GPUExpression).toBe('function');
-    expect('GPUExpression' in graphRootModule).toBe(false);
-    expect('column' in graphRootModule).toBe(false);
+    expect('GPUExpression' in graphAuthoringModule).toBe(false);
+    expect('column' in graphAuthoringModule).toBe(false);
   });
 
   test('builds immutable column, literal, and reusable parameter nodes', () => {

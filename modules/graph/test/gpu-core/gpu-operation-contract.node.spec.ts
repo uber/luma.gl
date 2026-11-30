@@ -13,7 +13,7 @@ import {
   type GPUGraphOperationLowering,
   type GPUGraphOperationInstance,
   type GPUGraphOperationContract
-} from '@luma.gl/graph';
+} from '@luma.gl/graph/gpu-graph';
 import {
   GPUGraphDotProduct,
   GPUGraphVectorMADD,

@@ -9,12 +9,12 @@ export {
   dot,
   equalAll,
   extent,
+  fround,
   gather,
   interleave,
-  fround,
   length,
   segmentedMap,
   select,
   sequence,
   swizzle
-} from './gpu-simple-graph/operations/webgl/index';
+} from './operations/cpu/index';

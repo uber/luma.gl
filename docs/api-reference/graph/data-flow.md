@@ -69,7 +69,7 @@ is the default result representation.
 
 ```typescript
 import {CPUData, CPUVector} from '@luma.gl/graph/gpu-data';
-import {cpuCallback} from '@luma.gl/graph';
+import {cpuCallback} from '@luma.gl/graph/gpu-graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 const source = new CPUVector({

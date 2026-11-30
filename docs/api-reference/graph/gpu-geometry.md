@@ -20,7 +20,7 @@ The face count comes from the triangle indices. The vertex count comes from the 
 which include a final sentinel. Only the selected vertex normals are returned.
 
 ```ts
-import {GPUGraph} from '@luma.gl/graph';
+import {GPUGraph} from '@luma.gl/graph/gpu-graph';
 import {gpuMeshFaceNormals, gpuMeshVertexNormals} from '@luma.gl/graph/gpu-geometry';
 
 const graph = new GPUGraph();

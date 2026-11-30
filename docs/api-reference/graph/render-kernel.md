@@ -5,7 +5,7 @@ Import `RenderKernel` alongside `Kernel` from `@luma.gl/graph`. Neither class is
 RenderKernel owns compiled shaders and a cached render pipeline. It accepts already assembled GLSL on WebGL or WGSL on WebGPU. Shader assembly, uniforms, geometry ownership, and graph scheduling stay with the caller.
 
 ```typescript
-import {RenderKernel} from '@luma.gl/graph';
+import {RenderKernel} from '@luma.gl/graph/execution';
 
 const kernel = new RenderKernel(device, {
   vertexSource,

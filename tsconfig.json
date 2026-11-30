@@ -40,7 +40,7 @@
 
     "paths": {
       "@luma.gl/graph/arrow": ["./modules/graph/src/arrow/index.ts"],
-      "@luma.gl/graph/_internal/arrow": ["./modules/graph/src/arrow/internal.ts"],
+      "@luma.gl/graph/arrow/adapters": ["./modules/graph/src/arrow/adapters.ts"],
       "@luma.gl/engine/arrow": ["./modules/engine/src/arrow/index.ts"],
       "@deck.gl-community/arrow-layers": ["./modules/deck-arrow-layers/src/index.ts"],
       "@deck.gl-community/arrow-layers/*": ["./modules/deck-arrow-layers/src/*"],
@@ -77,14 +77,13 @@
       "@luma.gl/engine/gltf-physics": ["./modules/engine/src/gltf/physics/index.ts"],
       "@luma.gl/engine/gltf/*": ["./modules/engine/src/gltf/*"],
       "@luma.gl/engine/test/gltf/*": ["./modules/engine/test/gltf/*"],
-      "@luma.gl/graph": ["./modules/graph/src/index.ts"],
+
       "@luma.gl/graph/test/*": ["./modules/graph/test/*"],
       "@luma.gl/graph/*": ["./modules/graph/src/*"],
-      "@luma.gl/graph/_internal/*": ["./modules/graph/src/execution/*"],
       "@luma.gl/graph/gpu-simple-graph": ["./modules/graph/src/gpu-simple-graph/index.ts"],
-      "@luma.gl/graph/gpu-simple-graph-webgl": ["./modules/graph/src/gpu-simple-graph/operations/webgl/index.ts"],
-      "@luma.gl/graph/gpu-simple-graph-webgpu": ["./modules/graph/src/gpu-simple-graph/operations/webgpu/index.ts"],
-      "@luma.gl/graph/gpu-simple-graph-cpu": ["./modules/graph/src/gpu-simple-graph/operations/cpu/index.ts"],
+      "@luma.gl/graph/gpu-simple-graph/webgl": ["./modules/graph/src/gpu-simple-graph/operations/webgl/index.ts"],
+      "@luma.gl/graph/gpu-simple-graph/webgpu": ["./modules/graph/src/gpu-simple-graph/operations/webgpu/index.ts"],
+      "@luma.gl/graph/gpu-simple-graph/cpu": ["./modules/graph/src/gpu-simple-graph/operations/cpu/index.ts"],
       "@luma.gl/anari": ["./modules/anari/src/index.ts"],
       "@luma.gl/anari/*": ["./modules/anari/src/*"],
       "@luma.gl/slang": ["./modules/slang/src/index.ts"],

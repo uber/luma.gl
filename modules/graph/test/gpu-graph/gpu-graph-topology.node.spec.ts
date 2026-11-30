@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer} from '@luma.gl/core';
-import * as graphRootModule from '@luma.gl/graph';
+import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
 import {
   GPUGraphAlgorithmsData,
   GPUGraphAlgorithmsTopology,
@@ -44,7 +44,7 @@ afterEach(() => {
 describe('GPUGraphAlgorithmsTopology public boundary and ownership', () => {
   test('exposes the topology contributor only through the optional GPU Graph entry point', () => {
     expect(typeof GPUGraphAlgorithmsTopology).toBe('function');
-    expect('GPUGraphAlgorithmsTopology' in graphRootModule).toBe(false);
+    expect('GPUGraphAlgorithmsTopology' in graphAuthoringModule).toBe(false);
   });
 
   test('preserves borrowed source and output vectors without allocating or executing work', () => {

@@ -4,7 +4,7 @@
 
 import {expect, test} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, GPUGraphCompiler, GPUExpressionOperation} from '@luma.gl/graph';
+import {GPUGraph, GPUGraphCompiler, GPUExpressionOperation} from '@luma.gl/graph/gpu-graph';
 import {GPUExpressionProgram} from '../../src/gpu-core/gpu-expression-plan';
 
 for (const width of [2, 3, 4] as const) {

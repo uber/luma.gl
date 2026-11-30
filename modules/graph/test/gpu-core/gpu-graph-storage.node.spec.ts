@@ -5,7 +5,7 @@
 import {expect, test, vi} from 'vitest';
 import {Buffer} from '@luma.gl/core';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, GPUCommandGraph, type GPUGraphOperationLowering} from '@luma.gl/graph';
+import {GPUGraph, GPUCommandGraph, type GPUGraphOperationLowering} from '@luma.gl/graph/gpu-graph';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 
 function makeFixture(splitPasses = false, outputs = ['result']) {

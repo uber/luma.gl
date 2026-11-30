@@ -8,7 +8,7 @@ operations on WebGPU; its evaluator API is unchanged.
 ## Declare and copy a texture
 
 ```typescript
-import {GPUGraph, gpuCopy} from '@luma.gl/graph';
+import {GPUGraph, gpuCopy} from '@luma.gl/graph/gpu-graph';
 
 const graph = new GPUGraph();
 // Alternatively: new GPUSimpleGraph(), imported from @luma.gl/graph/gpu-simple-graph.

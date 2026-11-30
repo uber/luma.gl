@@ -3,10 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 import {expect, it} from 'vitest';
 import {getTestDevice} from '@luma.gl/core/test-utils';
-import {
-  ScientificFlowTracer,
-  type ScientificVectorFieldInput
-} from '@luma.gl/graph/experimental-simulation';
+import {ScientificFlowTracer, type ScientificVectorFieldInput} from '@luma.gl/graph/gpu-simulation';
 
 /** Sample a manufactured horizontal velocity onto a regular grid. */
 function makeField(

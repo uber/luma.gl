@@ -25,7 +25,7 @@ const FRAMEWORK_PACKAGE_NAMES = [
   '@luma.gl/engine/splats',
   '@luma.gl/graph/gpu-simple-graph',
   '@luma.gl/graph/arrow',
-  '@luma.gl/graph/experimental'
+  '@luma.gl/graph/gpu-simulation'
 ] as const;
 const DATA_CAPABILITIES_HEADING = '## GPU-native data, compute, and visualization';
 const RENDERING_CAPABILITIES_HEADING = '## Portable GPU foundation and rendering';

@@ -15,7 +15,7 @@ import {
   type GPUGraphOutput,
   type GPUGraphOutputs,
   type GPUGraphResultSelection
-} from '@luma.gl/graph';
+} from '@luma.gl/graph/gpu-graph';
 import type {CPUVector, GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 import {GPUExpressionProgram} from '../../src/gpu-core/gpu-expression-plan';

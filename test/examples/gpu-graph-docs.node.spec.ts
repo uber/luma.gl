@@ -193,7 +193,7 @@ describe('GPU Graph GPU-resident graph analytics documentation', () => {
     expect(graphDocumentation).toContain('label-propagation communities');
     expect(graphDocumentation).toContain('six Graphalytics workload families');
     expect(graphDocumentation).toContain('not\nmillion-vertex benchmarks');
-    expect(graphDocumentation).toContain("from '@luma.gl/graph/gpu-graph-algorithms-benchmarks';");
+    expect(graphDocumentation).toContain("from '@luma.gl/graph/gpu-graph-algorithms/benchmarks';");
     expect(graphDocumentation).toContain('makeGPUGraphAlgorithmsBenchmarkDataset');
     expect(graphDocumentation).toContain('await runGPUGraphAlgorithmsBenchmark(device, {');
   });

@@ -7,7 +7,7 @@ import {
   type ArrowPolygonColorType,
   type ArrowPolygonInputType,
   type ArrowPolygonSourceVectors
-} from '@luma.gl/graph/_internal/arrow';
+} from '@luma.gl/graph/arrow/adapters';
 import {getArrowPaths, getArrowVectorByPath} from '@luma.gl/graph/arrow';
 
 /** Raw Arrow table or record batch accepted by polygon source mapping helpers. */

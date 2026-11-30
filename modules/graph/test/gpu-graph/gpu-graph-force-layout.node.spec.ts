@@ -4,7 +4,7 @@
 
 import {Buffer} from '@luma.gl/core';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
-import * as graphRootModule from '@luma.gl/graph';
+import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
 import {
   GPUGraphAlgorithmsData,
   GPUGraphAlgorithmsForceLayout,
@@ -50,7 +50,7 @@ afterEach(() => {
 describe('GPUGraphAlgorithmsForceLayout optional API and render-ready caller-owned buffers', () => {
   test('exports exact force-directed layout only through the optional GPU Graph subpath', () => {
     expect(typeof GPUGraphAlgorithmsForceLayout).toBe('function');
-    expect('GPUGraphAlgorithmsForceLayout' in graphRootModule).toBe(false);
+    expect('GPUGraphAlgorithmsForceLayout' in graphAuthoringModule).toBe(false);
   });
 
   test('preserves topology, positions, velocities, controls, and all default physics', () => {

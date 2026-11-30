@@ -11,7 +11,7 @@ between the two implementations.
 ## 1. Describe the computation
 
 ```typescript
-import {GPUGraph, gpuExpression} from '@luma.gl/graph';
+import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-graph';
 
 const graph = new GPUGraph();
 graph.addInput('values', {type: 'vector', format: 'float32'});

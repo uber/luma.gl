@@ -4,7 +4,7 @@
 
 import {Buffer} from '@luma.gl/core';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
-import * as graphRootModule from '@luma.gl/graph';
+import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
 import {
   GPUGraphAlgorithmsData,
   GPUGraphAlgorithmsDegree,
@@ -50,7 +50,7 @@ afterEach(() => {
 describe('GPUGraphAlgorithmsDegree optional API and caller ownership', () => {
   test('keeps degree metrics in the optional GPU Graph subpath', () => {
     expect(typeof GPUGraphAlgorithmsDegree).toBe('function');
-    expect('GPUGraphAlgorithmsDegree' in graphRootModule).toBe(false);
+    expect('GPUGraphAlgorithmsDegree' in graphAuthoringModule).toBe(false);
   });
 
   test('preserves original graph, topology, and output without allocating or executing work', () => {

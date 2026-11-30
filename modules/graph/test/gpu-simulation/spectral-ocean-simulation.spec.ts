@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
-import {Kernel} from '@luma.gl/graph';
+import {Kernel} from '@luma.gl/graph/execution';
 import {GPUCommandGraph, GPUGraphFrame} from '@luma.gl/graph/gpu-core';
 import {
   gpuStepSpectralOcean,

@@ -6,7 +6,7 @@ integration → ping-pong storage buffers. Renderers consume the buffers directl
 There is no particle readback or runtime dependency on loaders.gl.
 
 ```ts
-import {gpuAdvectParticles} from '@luma.gl/graph/experimental-simulation';
+import {gpuAdvectParticles} from '@luma.gl/graph/gpu-simulation';
 
 graph.addInput('particles', {type: 'vector', format: 'float32x4'});
 graph.addInput('wind', {type: 'texture', format: 'rgba32float'});

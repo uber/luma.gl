@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUCommandGraph} from '@luma.gl/graph';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {ScenegraphPhysicsMotion} from '@luma.gl/engine/physics';
 import {GLTFAnimator} from '../../../src/gltf/gltf/gltf-animator';
 import {

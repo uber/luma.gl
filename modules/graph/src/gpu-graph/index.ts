@@ -171,3 +171,110 @@ export type {
   GPUGraphOperation,
   GPUGraphOperationBindings
 } from '../gpu-core/gpu-operation-definition';
+
+export {
+  getGPUCommandGraphAdapterIdentity,
+  type GPUCommandGraphAdapterIdentity,
+  type GPUCommandGraphKernelCandidate,
+  type GPUCommandGraphKernelCalibration,
+  type GPUCommandGraphAutotuningProfile,
+  type GPUCommandGraphAutotunerProps,
+  type GPUCommandGraphKernelSelectionRequest,
+  type GPUCommandGraphKernelSelection,
+  type GPUCommandGraphKernelObservation,
+  GPUCommandGraphAutotuner
+} from '../gpu-core/gpu-command-graph-autotuner';
+
+export {
+  type GPUCommandGraphExecutionBudgetControllerProps,
+  type GPUCommandGraphExecutionBudgetObservation,
+  GPUCommandGraphExecutionBudgetController
+} from '../gpu-core/gpu-command-graph-budget-controller';
+
+export {
+  type GPUCommandGraphInspectorGraph,
+  type GPUCommandGraphInspectorEncoding,
+  type GPUCommandGraphInspectorObservableGraph,
+  type GPUCommandGraphInspectorObservation,
+  type GPUCommandGraphInspectorNodeIdentity,
+  type GPUCommandGraphInspectorProps,
+  type GPUCommandGraphInspectorDurationSnapshot,
+  type GPUCommandGraphInspectorCounterSnapshot,
+  type GPUCommandGraphInspectorNodeSnapshot,
+  type GPUCommandGraphInspectorStatsSnapshot,
+  type GPUCommandGraphInspectorGraphSnapshot,
+  type GPUCommandGraphInspectorSnapshot,
+  GPUCommandGraphInspector
+} from '../gpu-core/gpu-command-graph-inspector';
+
+export {gpuExpression, GPUExpressionOperation} from '../gpu-core/gpu-expression-operation';
+
+export type {
+  GPUExpressionProps,
+  GPUExpressionOperationProps,
+  GPUExpressionAST
+} from '../gpu-core/gpu-expression-operation';
+
+export type {GPUGraphRunBindings, GPUGraphRunOptions} from '../gpu-core/gpu-expression-plan';
+
+export {
+  gpuUpload,
+  GPUUploadOperation,
+  gpuCopy,
+  GPUCopyOperation
+} from '../gpu-core/gpu-transfer-operation';
+
+export {
+  gpuDrawFullscreen,
+  GPUFullscreenDrawOperation
+} from '../gpu-core/gpu-fullscreen-draw-operation';
+
+export type {
+  GPUDrawFullscreenProps,
+  GPUFullscreenDrawOperationProps
+} from '../gpu-core/gpu-fullscreen-draw-operation';
+
+export type {
+  GPUUploadProps,
+  GPUUploadOperationProps,
+  GPUCopyProps,
+  GPUCopyOperationProps
+} from '../gpu-core/gpu-transfer-operation';
+
+export {gpuCompact, GPUCompactionOperation} from '../gpu-core/gpu-compaction-operation';
+
+export type {
+  GPUCompactProps,
+  GPUCompactionOperationProps
+} from '../gpu-core/gpu-compaction-operation';
+
+export {GPUGraphState} from '../gpu-core/gpu-graph-state';
+
+export type {GPUGraphStateBindings, GPUGraphStateOptions} from '../gpu-core/gpu-graph-state';
+
+export type {GPUGraphTextureDescriptor, GPUGraphTextureExtent} from '../gpu-core/gpu-graph-value';
+
+export type {
+  GPUGraphTextureBinding,
+  GPUGraphOutput,
+  GPUGraphOutputs
+} from '../gpu-core/gpu-texture-plan';
+
+export type {CPUCallbackProps} from '../gpu-core/gpu-cpu-operation';
+
+export type {
+  GPUGroupAggregateProps,
+  GPUReduceProps
+} from '../gpu-core/gpu-semantic-aggregation-operation';
+
+export {gpuCommand, GPUCommandOperation} from '../gpu-core/gpu-command-operation';
+
+export type {
+  GPUCommandProps,
+  GPUCommandOperationProps,
+  GPUCommandOperationContext
+} from '../gpu-core/gpu-command-operation';
+
+export {GPUBufferCapture} from '../gpu-core/gpu-buffer-capture';
+
+export type {GPUBufferCaptureProps} from '../gpu-core/gpu-buffer-capture';

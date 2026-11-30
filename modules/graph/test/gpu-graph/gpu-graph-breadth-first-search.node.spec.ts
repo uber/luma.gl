@@ -4,7 +4,7 @@
 
 import {Buffer} from '@luma.gl/core';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
-import * as graphRootModule from '@luma.gl/graph';
+import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
 import {
   GPUGraphAlgorithmsData,
   GPUGraphAlgorithmsBreadthFirstSearch,
@@ -50,7 +50,7 @@ afterEach(() => {
 describe('GPUGraphAlgorithmsBreadthFirstSearch public API and caller ownership', () => {
   test('publishes shortest-path traversal only through the optional GPU Graph subpath', () => {
     expect(typeof GPUGraphAlgorithmsBreadthFirstSearch).toBe('function');
-    expect('GPUGraphAlgorithmsBreadthFirstSearch' in graphRootModule).toBe(false);
+    expect('GPUGraphAlgorithmsBreadthFirstSearch' in graphAuthoringModule).toBe(false);
   });
 
   test('preserves topology, chunked seeds, outputs, and controls without executing GPU work', () => {

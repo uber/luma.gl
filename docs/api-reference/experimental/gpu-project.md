@@ -1086,7 +1086,7 @@ import {createWebMercatorProjection} from '@luma.gl/graph/gpu-project';
 import {
   runGPUProjectionBenchmark,
   runProjectionBenchmark
-} from '@luma.gl/graph/gpu-project-benchmarks';
+} from '@luma.gl/graph/gpu-project/benchmarks';
 
 const options = {
   projection: createWebMercatorProjection(),
@@ -1128,7 +1128,7 @@ const report = await runProjectionProgramBenchmark(device, {
 });
 ```
 
-Import this helper from `@luma.gl/graph/gpu-project-benchmarks`. All variants receive the
+Import this helper from `@luma.gl/graph/gpu-project/benchmarks`. All variants receive the
 same raw binary64 input rows and must share output precision; origin-relative output must also
 share its destination origin. Arithmetic metadata remains separate from output storage. Budgets
 are Euclidean destination-unit errors including native formula, fitting, and output rounding.
@@ -1224,7 +1224,7 @@ The benchmark does not automatically select arithmetic or relax application tole
 
 ### Production table-consumer benchmarks
 
-`runProjectionTableBenchmark()` from the optional `/gpu-project-benchmarks` entry point compares
+`runProjectionTableBenchmark()` from the optional `/gpu-project/benchmarks` entry point compares
 the real `ProjectionTableTransform` CPU adapter with its `GPUProjectionTable` materialization:
 
 ```typescript
@@ -1379,7 +1379,7 @@ upload data or submit commands. Those operations remain caller-owned.
 
 ## Fixed-arithmetic routing measurements and execution selection
 
-The optional `gpu-project-benchmarks` entry point exports `runProjectionRoutingBenchmark(device,
+The optional `gpu-project/benchmarks` entry point exports `runProjectionRoutingBenchmark(device,
 options)`. Supply one double-single plan, coordinates, independent oracle and explicit error budget.
 It uses identical coefficients for scan/index full-program qualification, then times lookup-only
 shaders and verifies their selected IDs agree before/after measurement. Reports include index

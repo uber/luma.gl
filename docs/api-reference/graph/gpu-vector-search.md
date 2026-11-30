@@ -335,7 +335,7 @@ execution, including any row-aligned validity, stable IDs, or selection masks. T
 uses the input chunks and their row strides directly.
 
 ```ts
-import {GPUGraph} from '@luma.gl/graph';
+import {GPUGraph} from '@luma.gl/graph/gpu-graph';
 import {gpuSimilaritySearch} from '@luma.gl/graph/gpu-vector-search';
 
 const graph = new GPUGraph();

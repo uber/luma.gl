@@ -10,7 +10,7 @@ import {
 } from '../../../../examples/experimental/gpu-data-analysis/src/loaders-sql-query';
 import {parseSQLPredicate} from '@loaders.gl/sql';
 import {Buffer} from '@luma.gl/core';
-import * as graphRootModule from '@luma.gl/graph';
+import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
 import {makeArrowGPUSQLSpillContext} from '@luma.gl/graph/arrow';
 import * as luDataFrameModule from '@luma.gl/graph/gpu-dataframe';
 import {GPUDataFrame} from '@luma.gl/graph/gpu-dataframe';
@@ -175,7 +175,7 @@ describe('GPUSQL immutable GPU dataframe planning', () => {
     expect('planGPUDataFrameQuery' in sqlModule).toBe(false);
     expect(packageJson.dependencies?.['apache-arrow']).toBeUndefined();
     expect(sqlModule.GPUSQLContext).toBe(GPUSQLContext);
-    expect('GPUSQLContext' in graphRootModule).toBe(false);
+    expect('GPUSQLContext' in graphAuthoringModule).toBe(false);
     expect('GPUSQLContext' in luDataFrameModule).toBe(false);
   });
 

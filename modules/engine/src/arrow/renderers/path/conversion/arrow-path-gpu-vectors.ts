@@ -30,14 +30,14 @@ import {
   getArrowDataBufferSource,
   getArrowVariableLengthAttributeDataBufferSource,
   getArrowVectorBufferSource
-} from '@luma.gl/graph/_internal/arrow';
+} from '@luma.gl/graph/arrow/adapters';
 import {makeArrowFixedSizeListVector} from '@luma.gl/graph/arrow';
 import {closeArrowPaths} from '../transforms/close-arrow-paths';
 import {type ArrowTemporalColumnType} from '@luma.gl/graph/arrow';
 import {
   isInstanceArrowType,
   isVariableLengthAttributeArrowType
-} from '@luma.gl/graph/_internal/arrow';
+} from '@luma.gl/graph/arrow/adapters';
 import {type NumericArrowType} from '@luma.gl/graph/arrow';
 import {type ArrowVertexFormatOptions} from '@luma.gl/graph/arrow';
 import type {

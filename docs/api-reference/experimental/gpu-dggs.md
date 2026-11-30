@@ -164,7 +164,7 @@ Use the same operation for H3 and A5. The graph creates one vertex chunk and one
 cell chunk. A downstream projection consumes the named vertex vector directly.
 
 ```ts
-import {GPUGraph} from '@luma.gl/graph';
+import {GPUGraph} from '@luma.gl/graph/gpu-graph';
 import {gpuDGGSCellBoundary} from '@luma.gl/graph/gpu-dggs';
 import {gpuProjectCoordinates} from '@luma.gl/graph/gpu-project';
 
@@ -233,7 +233,7 @@ The live page uses an isolated optional entry point, keeping measurement code ou
 bundles:
 
 ```ts
-import {runGPUDGGSCellProjectionBenchmark} from '@luma.gl/graph/gpu-dggs-benchmarks';
+import {runGPUDGGSCellProjectionBenchmark} from '@luma.gl/graph/gpu-dggs/benchmarks';
 
 const report = await runGPUDGGSCellProjectionBenchmark(device, {
   family: 'h3',

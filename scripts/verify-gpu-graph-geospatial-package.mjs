@@ -35,8 +35,8 @@ assert.deepEqual(packageJson.exports?.['./geospatial'], {
 
 const ecmaScriptGeospatialModule = await import('@luma.gl/graph/geospatial');
 const commonJsGeospatialModule = require('@luma.gl/graph/geospatial');
-const ecmaScriptRootModule = await import('@luma.gl/graph');
-const commonJsRootModule = require('@luma.gl/graph');
+const ecmaScriptRootModule = await import('@luma.gl/graph/gpu-graph');
+const commonJsRootModule = require('@luma.gl/graph/gpu-graph');
 
 for (const exportName of runtimeExportNames) {
   assert.equal(typeof ecmaScriptGeospatialModule[exportName], 'function');
@@ -140,11 +140,11 @@ void queryOutput;
 void GPU_POINT_IN_POLYGON_CLASSIFICATION;
 
 // @ts-expect-error Geospatial algorithms stay isolated from the graph root.
-import {GPUHaversineDistance as RootGPUHaversineDistance} from '@luma.gl/graph';
+import {GPUHaversineDistance as RootGPUHaversineDistance} from '@luma.gl/graph/gpu-graph';
 void RootGPUHaversineDistance;
 
 // @ts-expect-error The classification constant stays isolated from the graph root.
-import {GPU_POINT_IN_POLYGON_CLASSIFICATION as RootClassification} from '@luma.gl/graph';
+import {GPU_POINT_IN_POLYGON_CLASSIFICATION as RootClassification} from '@luma.gl/graph/gpu-graph';
 void RootClassification;
 `
   );

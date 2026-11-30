@@ -7,7 +7,7 @@ import {GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPURecordBatch, GPUTable, type GPUField} from '@luma.gl/graph/gpu-tables';
 import {iterateSource} from './arrow-conversion-stream';
 import {RecordBatch, Table} from 'apache-arrow';
-import {getArrowFieldByPath} from '@luma.gl/graph/_internal/arrow';
+import {getArrowFieldByPath} from '@luma.gl/graph/arrow/adapters';
 import {getArrowVectorByPath} from '@luma.gl/graph/arrow';
 import {getArrowTemporalVectorInfo, TEMPORAL_ORIGIN_METADATA_KEY} from '@luma.gl/graph/arrow';
 import {

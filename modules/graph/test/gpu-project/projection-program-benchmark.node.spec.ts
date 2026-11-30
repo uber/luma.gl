@@ -7,7 +7,7 @@ import {NullDevice} from '@luma.gl/core/test-utils';
 import {
   runProjectionProgramBenchmark,
   type ProjectionProgramBenchmarkOptions
-} from '@luma.gl/graph/gpu-project-benchmarks';
+} from '@luma.gl/graph/gpu-project/benchmarks';
 
 const options: ProjectionProgramBenchmarkOptions = {
   coordinates: [[1, 2]],

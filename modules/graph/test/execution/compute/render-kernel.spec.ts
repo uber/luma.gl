@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {Buffer} from '@luma.gl/core';
-import {RenderKernel} from '@luma.gl/graph';
+import {RenderKernel} from '@luma.gl/graph/execution';
 import {getTestDevice} from '@luma.gl/core/test-utils';
 
 it('RenderKernel executes instanced WebGL transform feedback with per-draw topology and uniforms', async context => {

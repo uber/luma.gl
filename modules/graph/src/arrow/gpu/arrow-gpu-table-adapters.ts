@@ -21,14 +21,14 @@ import {
   Vector,
   makeData
 } from 'apache-arrow';
-import {getArrowFieldByPath} from '@luma.gl/graph/_internal/arrow';
+import {getArrowFieldByPath} from '@luma.gl/graph/arrow/adapters';
 import {getArrowVectorByPath} from '@luma.gl/graph/arrow';
 import {getArrowBufferLayout, type ArrowVertexFormatOptions} from '@luma.gl/graph/arrow';
-import {getArrowFixedSizeListRowValidity} from '@luma.gl/graph/_internal/arrow';
+import {getArrowFixedSizeListRowValidity} from '@luma.gl/graph/arrow/adapters';
 import {
   isInstanceArrowType,
   isVariableLengthAttributeArrowType
-} from '@luma.gl/graph/_internal/arrow';
+} from '@luma.gl/graph/arrow/adapters';
 import {type NumericArrowType} from '@luma.gl/graph/arrow';
 import {getArrowMatrixVectorInfo} from '@luma.gl/graph/arrow';
 import {
@@ -38,7 +38,7 @@ import {
   isStorageFixedSizeListArrowType,
   getGPUVectorFormatForArrowType,
   isCanonicalFloat32ArrowMatrixInfo
-} from '@luma.gl/graph/_internal/arrow';
+} from '@luma.gl/graph/arrow/adapters';
 import {makeGPUDataFromArrowData} from '@luma.gl/graph/arrow';
 
 /** Caller-selected row-validity storage sibling for one fixed-size-list Arrow column. */

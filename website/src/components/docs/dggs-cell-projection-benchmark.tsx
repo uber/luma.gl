@@ -4,7 +4,7 @@ import type {DGGSCellFamily, DGGSCellProjectionKind} from '@luma.gl/graph/gpu-dg
 import {
   runGPUDGGSCellProjectionBenchmark,
   type GPUDGGSCellProjectionBenchmarkReport
-} from '@luma.gl/graph/gpu-dggs-benchmarks';
+} from '@luma.gl/graph/gpu-dggs/benchmarks';
 
 import {createDevice, useStore} from '../../react-luma/store/device-store';
 import {LiveBenchmarkPanel} from './live-benchmark-panel';

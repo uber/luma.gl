@@ -4,7 +4,7 @@
 
 import {Buffer} from '@luma.gl/core';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
-import * as graphRootModule from '@luma.gl/graph';
+import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
 import {
   GPUGraphAlgorithmsData,
   GPUGraphAlgorithmsPageRank,
@@ -49,7 +49,7 @@ afterEach(() => {
 describe('GPUGraphAlgorithmsPageRank optional API and caller-owned resources', () => {
   test('exposes PageRank only through the experimental GPU Graph package subpath', () => {
     expect(typeof GPUGraphAlgorithmsPageRank).toBe('function');
-    expect('GPUGraphAlgorithmsPageRank' in graphRootModule).toBe(false);
+    expect('GPUGraphAlgorithmsPageRank' in graphAuthoringModule).toBe(false);
   });
 
   test('retains caller-owned topology and float outputs without allocating or executing GPU work', () => {

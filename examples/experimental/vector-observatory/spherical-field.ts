@@ -1,7 +1,7 @@
 // luma.gl
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
-import type {SphericalVectorFieldInput} from '@luma.gl/graph/experimental-simulation';
+import type {SphericalVectorFieldInput} from '@luma.gl/graph/gpu-simulation';
 
 /** Smooth global rotation with an evolving axis, in illustrative unit-sphere seconds. */
 export function makeSphericalField(time: number): SphericalVectorFieldInput {

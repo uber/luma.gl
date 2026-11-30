@@ -25,7 +25,7 @@
       "@luma.gl/core/*": ["../../../modules/core/src/*"],
       "@luma.gl/engine": ["../../../modules/engine/src/index.ts"],
       "@luma.gl/engine/*": ["../../../modules/engine/src/*"],
-      "@luma.gl/graph": ["../../../modules/graph/src/index.ts"],
+
       "@luma.gl/graph/*": ["../../../modules/graph/src/*"],
       "@luma.gl/graph/gpu-simple-graph": ["../../../modules/graph/src/gpu-simple-graph/index.ts"],
       "@luma.gl/graph/*": ["../../../modules/graph/src/*"],
