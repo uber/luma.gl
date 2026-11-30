@@ -2,8 +2,14 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-export {GPUPointCloudVoxelDownsample} from './gpu-pointcloud-voxel-downsample';
-export type {GPUPointCloudVoxelDownsampleProps} from './gpu-pointcloud-voxel-downsample';
+export {
+  GPUPointCloudVoxelDownsample,
+  gpuPointCloudVoxelDownsample
+} from './gpu-pointcloud-voxel-downsample';
+export type {
+  GPUPointCloudVoxelDownsampleOperationProps,
+  GPUPointCloudVoxelDownsampleProps
+} from './gpu-pointcloud-voxel-downsample';
 export {GPUPointCloudRadiusFilter, gpuPointCloudRadiusFilter} from './gpu-pointcloud-radius-filter';
 export type {
   GPUPointCloudRadiusFilterProps,

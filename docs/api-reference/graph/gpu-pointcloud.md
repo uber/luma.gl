@@ -39,6 +39,31 @@ graph.add(gpuPointCloudRadiusFilter, {
 The compacted IDs retain input order. Use the GPU scalar `selectedCount` in a subsequent operation
 that consumes the compacted prefix.
 
+## Sample a filtered cloud without changing its row indices
+
+Pass the radius filter's named mask directly to voxel downsampling. Use the original positions
+for both operations so each representative still indexes the source rows.
+
+```ts
+import {gpuPointCloudVoxelDownsample} from '@luma.gl/graph/gpu-pointcloud';
+
+// The radius filter above produces 'validPoints' from 'positions'.
+graph.add(gpuPointCloudVoxelDownsample, {
+  positions: 'positions',
+  mask: 'validPoints',
+  origin: [-1, -1, -1],
+  gridSize: [20, 20, 20],
+  voxelSize: 0.1,
+  representatives: 'representativeRows',
+  counts: 'voxelPopulations',
+  output: 'sampledPositions'
+});
+```
+
+Each occupied voxel returns the lowest selected source row index in that voxel. Its population
+counts only selected points. Pick the results you need at compilation or pass them to later
+GPU operations. The graph sizes the three outputs from the grid and allocates them for execution.
+
 ## Compose downsampling and filtering
 
 ```ts
@@ -71,7 +96,7 @@ indexes the original input position view.
 - Bounds are half-open: the minimum is included and the maximum excluded. Non-finite positions
   and points outside the grid do not contribute.
 - Each occupied voxel selects the minimum input row ID deterministically. This is representative
-  sampling, not centroid averaging. Counts preserve the source population per cell (including the representative itself).
+  sampling, not centroid averaging. Counts report the included source population per cell (including the representative itself).
   Bind this count as a per-instance attribute to size reduced points: radius proportional to
   `sqrt(count)` makes their displayed area proportional to the represented population.
 - Empty voxels have count zero, representative `0xffffffff`, and position `[0, 0, 0]`. Always use

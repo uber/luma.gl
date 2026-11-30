@@ -10,7 +10,8 @@ import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {
   GPUPointCloudVoxelDownsample,
   GPUPointCloudRadiusFilter,
-  gpuPointCloudRadiusFilter
+  gpuPointCloudRadiusFilter,
+  gpuPointCloudVoxelDownsample
 } from '@luma.gl/graph/gpu-pointcloud';
 import {makeSpatialFixture, readFloats, readIntegers} from '../spatial-test-utils';
 
@@ -87,13 +88,13 @@ it('GPU radius filtering matches a CPU oracle, including duplicates and inclusiv
   if (!device) return;
   const fixture = makeSpatialFixture(device);
   try {
-    const source = [0, 0, 0, 1, 0, 0, 1, 0, 0, 4, 0, 0, NaN, 0, 0, 0.5, 0, 0];
+    const source = [4, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, NaN, 0, 0, 0.5, 0, 0];
     const valid = [1, 1, 1, 1, 1, 0];
     const positions = fixture.view('float32x3', new Float32Array(source), 8);
     const validity = fixture.view('uint32', new Uint32Array(valid));
     const counts = fixture.view('uint32', new Uint32Array(6));
     const mask = fixture.view('uint32', new Uint32Array(6));
-    const sourceIds = fixture.view('uint32', Uint32Array.of(12, 8, 90, 1, 2, 3));
+    const sourceIds = fixture.view('uint32', Uint32Array.of(1, 12, 8, 90, 2, 3));
     fixture.graph.add(
       new GPUPointCloudRadiusFilter({
         positions: positions.view,
@@ -116,7 +117,7 @@ it('GPU radius filtering matches a CPU oracle, including duplicates and inclusiv
       return count;
     });
     expect(await readIntegers(counts.buffer)).toEqual(expected);
-    expect(await readIntegers(mask.buffer)).toEqual([1, 1, 1, 0, 0, 0]);
+    expect(await readIntegers(mask.buffer)).toEqual([0, 1, 1, 1, 0, 0]);
 
     const graph = new GPUGraph();
     graph.addInput('positions', {type: 'vector', format: 'float32x3'});
@@ -131,11 +132,24 @@ it('GPU radius filtering matches a CPU oracle, including duplicates and inclusiv
         counts: 'counts',
         mask: 'mask'
       })
-      .add(gpuCompact, {input: 'sourceIds', flags: 'mask', output: 'selected', count: 'count'});
+      .add(gpuCompact, {input: 'sourceIds', flags: 'mask', output: 'selected', count: 'count'})
+      .add(gpuPointCloudVoxelDownsample, {
+        positions: 'positions',
+        mask: 'mask',
+        origin: [0, 0, 0],
+        gridSize: [5, 1, 1],
+        voxelSize: 1,
+        representatives: 'representatives',
+        counts: 'populations',
+        output: 'samples'
+      });
     const compiled = graph.compile(device, {
       outputs: {
         counts: {type: 'vector', format: 'uint32'},
-        selected: {type: 'vector', format: 'uint32'}
+        selected: {type: 'vector', format: 'uint32'},
+        representatives: {type: 'vector', format: 'uint32'},
+        populations: {type: 'vector', format: 'uint32'},
+        samples: {type: 'vector', format: 'float32x3'}
       }
     });
     const borrow = <Format extends 'float32x3' | 'uint32'>({
@@ -166,18 +180,23 @@ it('GPU radius filtering matches a CPU oracle, including duplicates and inclusiv
         }
       });
       try {
-        expect(Object.keys(results)).toEqual(['counts', 'selected']);
-        const selectedIds = results.selected.data[0].buffer;
-        const neighborCounts = results.counts.data[0].buffer;
-        expect(selectedIds).toBeInstanceOf(Buffer);
-        expect(neighborCounts).toBeInstanceOf(Buffer);
-        if (selectedIds instanceof Buffer && neighborCounts instanceof Buffer) {
-          expect(await readIntegers(neighborCounts)).toEqual(expected);
-          expect((await readIntegers(selectedIds)).slice(0, 3)).toEqual([12, 8, 90]);
-        }
+        expect(Object.keys(results)).toEqual([
+          'counts',
+          'selected',
+          'representatives',
+          'populations',
+          'samples'
+        ]);
+        const buffer = (vector: GPUVector) => vector.data[0].buffer as Buffer;
+        expect(await readIntegers(buffer(results.counts))).toEqual(expected);
+        expect((await readIntegers(buffer(results.selected))).slice(0, 3)).toEqual([12, 8, 90]);
+        expect(await readIntegers(buffer(results.representatives))).toEqual([
+          1, 2, 0xffffffff, 0xffffffff, 0xffffffff
+        ]);
+        expect(await readIntegers(buffer(results.populations))).toEqual([1, 2, 0, 0, 0]);
+        expect((await readFloats(buffer(results.samples))).slice(0, 6)).toEqual([0, 0, 0, 1, 0, 0]);
       } finally {
-        results.counts.destroy();
-        results.selected.destroy();
+        for (const result of Object.values(results)) result.destroy();
       }
     } finally {
       compiled.destroy();
