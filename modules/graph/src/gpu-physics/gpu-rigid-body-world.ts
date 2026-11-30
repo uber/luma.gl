@@ -28,7 +28,8 @@ import {
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
   type GPUCommandGraphComputeExecutable,
-  type GraphBufferHandle
+  type GraphBufferHandle,
+  type GraphDataView
 } from '../gpu-core/gpu-command-graph';
 import {shiftRigidBodyBuffers} from './rigid-body-origin';
 import {type GPURigidBodyHeightField, packRigidBodyHeightField} from './rigid-body-height-field';
@@ -276,6 +277,20 @@ type PendingEventRead<Batch, Snapshot> = {
   result: Promise<Batch>;
   /** Coalesce reads only when they use the same recovery dependency. */
   afterSnapshot: Promise<Snapshot> | null;
+};
+
+/** Borrowed, read-only results of one fixed rigid-body step in the enclosing command graph. */
+export type GPURigidBodyWorldGraphViews = {
+  /** Local center-of-mass positions. One packed vec4 per body. */
+  readonly positions: GraphDataView<'float32x4'>;
+  /** Quaternion rotation in xyzw order. */
+  readonly orientations: GraphDataView<'float32x4'>;
+  readonly velocities: GraphDataView<'float32x4'>;
+  readonly angularVelocities: GraphDataView<'float32x4'>;
+  /** One column-major body-node matrix per body when pose publication is enabled. */
+  readonly poseMatrices?: GraphDataView<'fixed-size-list<float32,16>'>;
+  /** One pair of padded minimum and maximum vec4s per body with authored publication bounds. */
+  readonly poseBounds?: GraphDataView<'fixed-size-list<float32,8>'>;
 };
 
 export class GPURigidBodyWorld {
@@ -1032,10 +1047,11 @@ export class GPURigidBodyWorld {
     };
   }
 
+  /** Attach a fixed step and return views that share the solver's command-graph resources. */
   addToGraph<Parameters>(
     graph: GPUCommandGraph<Parameters>,
     articulation?: GPUArticulationWorldContact
-  ): void {
+  ): GPURigidBodyWorldGraphViews {
     // Coupled ordering currently supports one solid box per body in a small standalone world.
     if (
       articulation &&
@@ -2230,6 +2246,8 @@ export class GPURigidBodyWorld {
           : undefined
       );
     triggers?.publish();
+    let poseMatrices: GPURigidBodyWorldGraphViews['poseMatrices'];
+    let poseBounds: GPURigidBodyWorldGraphViews['poseBounds'];
     if (this.props.publicationBounds || this.props.publishPoses) {
       const publication = addRigidBodyPosePublication(
         graph,
@@ -2247,6 +2265,16 @@ export class GPURigidBodyWorld {
       this.encodePosePublication = publication.encode;
       this.poseMatrices = publication.matrices;
       this.poseBounds = this.props.publicationBounds ? publication.bounds : null;
+      poseMatrices = graph.createDataView(publication.matrixResource, {
+        format: 'fixed-size-list<float32,16>',
+        length: this.count
+      });
+      if (this.props.publicationBounds) {
+        poseBounds = graph.createDataView(publication.boundsResource, {
+          format: 'fixed-size-list<float32,8>',
+          length: this.count
+        });
+      }
     }
     if (this.props.eventCapacity) {
       const contactHistory = allocate('contact-history', this.maximumPairs * 16);
@@ -2535,6 +2563,19 @@ struct Command { impulse: vec4f, point: vec4f, orientation: vec4f, bodyIndex: ve
         }
       });
     }
+    const getStateView = (name: string) =>
+      graph.createDataView(diagnosticBinding(name).resource, {
+        format: 'float32x4',
+        length: this.count
+      });
+    return {
+      positions: getStateView('positions'),
+      orientations: getStateView('orientations'),
+      velocities: getStateView('velocities'),
+      angularVelocities: getStateView('angularVelocities'),
+      poseMatrices,
+      poseBounds
+    };
   }
 
   /** Wake sleeping bodies overlapping one published terrain footprint. */

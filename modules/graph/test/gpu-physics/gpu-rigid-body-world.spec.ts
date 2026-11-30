@@ -2,12 +2,15 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {expect, it} from 'vitest';
+import {expect, it, vi} from 'vitest';
+import {Buffer} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {waitForSubmittedPhysicsWork} from './physics-test-utils';
-import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
+import {GPUCommandGraph, GPUGather, createTransientView} from '@luma.gl/graph/gpu-core';
 import {
   GPURigidBodyWorld,
+  gpuStepRigidBodyWorld,
+  type GPUStepRigidBodyWorldResult,
   type GPURigidBody,
   type GPURigidBodyWorldProps
 } from '../../src/gpu-physics';
@@ -51,6 +54,126 @@ const box = (position: [number, number, number]) => ({
   position,
   friction: 0.7,
   restitution: 0
+});
+
+it('composes a graph-owned rigid-body step with a GPU pose gather', async ({skip}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const graph = new GPUCommandGraph(device);
+  const bodyIndices = device.createBuffer({data: Uint32Array.of(1), usage: Buffer.STORAGE});
+  const readback = device.createBuffer({byteLength: 112, usage: Buffer.COPY_DST | Buffer.MAP_READ});
+  const submit = vi.spyOn(device, 'submit');
+  try {
+    const bounds = [
+      [-0.5, -0.5, -0.5],
+      [0.5, 0.5, 0.5]
+    ] as const;
+    graph.add(gpuStepRigidBodyWorld, {
+      id: 'step',
+      bodies: [
+        {...box([0, 0, 0]), mass: 0},
+        {...box([3, 2, 1]), velocity: [2, 0, 0]}
+      ],
+      publicationBounds: [bounds, bounds],
+      gravity: [0, 0, 0],
+      timeStep: 1 / 60,
+      sleepAfter: 0
+    });
+    const {positions, poseMatrices, poseBounds, world} =
+      graph.getContribution<GPUStepRigidBodyWorldResult>('step');
+    expect(poseMatrices?.length).toBe(2);
+    expect(poseBounds?.length).toBe(2);
+    if (!poseMatrices || !poseBounds) throw new Error('Missing graph pose publication');
+    const indices = graph.createDataView(
+      graph.importBuffer(
+        {
+          id: 'body-indices',
+          byteLength: bodyIndices.byteLength,
+          usage: bodyIndices.usage
+        },
+        bodyIndices
+      ),
+      {format: 'uint32', length: 1}
+    );
+    const selectedPose = createTransientView(
+      graph,
+      'selected-pose',
+      'fixed-size-list<float32,16>',
+      1,
+      Buffer.STORAGE | Buffer.COPY_SRC
+    );
+    graph.add(
+      new GPUGather({id: 'gather-pose', source: poseMatrices, indices, output: selectedPose})
+    );
+    const destination = graph.importBuffer(
+      {
+        id: 'readback',
+        byteLength: readback.byteLength,
+        usage: readback.usage
+      },
+      readback
+    );
+    graph.addCopyPass({
+      id: 'read-solved-state',
+      resources: [
+        ...[selectedPose, poseBounds, positions].map(buffer => ({
+          buffer,
+          usage: 'copy-source' as const
+        })),
+        {buffer: destination, usage: 'copy-destination'}
+      ],
+      compile: () => ({
+        encode: ({commandEncoder, getBuffer}) => {
+          let destinationOffset = 0;
+          for (const [view, row] of [
+            [selectedPose, 0],
+            [poseBounds, 1],
+            [positions, 1]
+          ] as const) {
+            const size = view.rowByteLength;
+            commandEncoder.copyBufferToBuffer({
+              sourceBuffer: getBuffer(view),
+              sourceOffset: view.byteOffset + row * view.byteStride,
+              destinationBuffer: readback,
+              destinationOffset,
+              size
+            });
+            destinationOffset += size;
+          }
+        }
+      })
+    });
+    const compiled = await graph.compileAsync();
+    const encoder = device.createCommandEncoder();
+    try {
+      expect(compiled.stats.nodeOrder.indexOf('step-publish-poses')).toBeLessThan(
+        compiled.stats.nodeOrder.findIndex(id => id.startsWith('gather-pose'))
+      );
+      compiled.encode(encoder, {parameters: undefined});
+      expect(submit).not.toHaveBeenCalled();
+      device.submit(encoder.finish());
+      const bytes = await readback.readAsync();
+      const result = new Float32Array(bytes.buffer, bytes.byteOffset, 28);
+      const expectedX = 3 + 2 / 60;
+      expect(result[12]).toBeCloseTo(expectedX);
+      expect(Array.from(result.slice(13, 16))).toEqual([2, 1, 1]);
+      expect(result[16]).toBeCloseTo(expectedX - 0.5);
+      expect(result[20]).toBeCloseTo(expectedX + 0.5);
+      expect(result[24]).toBeCloseTo(expectedX);
+      expect(Array.from(result.slice(25, 27))).toEqual([2, 1]);
+    } finally {
+      encoder.destroy();
+      compiled.destroy();
+    }
+    expect(world.positions?.destroyed).toBe(true);
+    expect(world.poseMatrices?.destroyed).toBe(true);
+    expect(bodyIndices.destroyed).toBe(false);
+  } finally {
+    submit.mockRestore();
+    graph.destroy();
+    bodyIndices.destroy();
+    readback.destroy();
+  }
 });
 
 it('GPURigidBodyWorld uses authored center of mass and rotated principal inertia', async context => {
