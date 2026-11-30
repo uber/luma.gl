@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {GPUCommandGraph, GraphDataView} from '@luma.gl/graph/gpu-core';
-import {createTransientView} from '@luma.gl/graph/gpu-core';
+import {addGPUCommandNodes, createTransientView} from '@luma.gl/graph/gpu-core';
 import {
   GPURasterNeighborhood,
   type GPURasterBorderMode,
@@ -101,15 +101,19 @@ abstract class GPURasterSeparableSmoothing {
 
   /** Adds one identity pass or two ordered passes with reusable graph-owned scratch. */
   addToGraph<Parameters>(graph: GPUCommandGraph<Parameters>): void {
+    addGPUCommandNodes(graph, this.getCommandNodes(graph));
+  }
+
+  /** Builds ordered smoothing nodes, sharing scratch across both axes. */
+  getCommandNodes<Parameters>(graph: GPUCommandGraph<Parameters>) {
     if (this.radius === 0) {
-      new GPURasterNeighborhood({
+      return new GPURasterNeighborhood({
         ...this.getNeighborhoodProps(),
         id: this.id,
         radius: 0,
         kernel: this.kernel,
         normalize: true
-      }).addToGraph(graph);
-      return;
+      }).getCommandNodes(graph);
     }
 
     const pixelCount = this.width * this.height;
@@ -132,7 +136,7 @@ abstract class GPURasterSeparableSmoothing {
       `${this.id} intermediate validity`
     );
 
-    new GPURasterNeighborhood({
+    const horizontal = new GPURasterNeighborhood({
       ...this.getNeighborhoodProps(),
       id: `${this.id}-horizontal`,
       output: intermediateValues,
@@ -140,8 +144,8 @@ abstract class GPURasterSeparableSmoothing {
       radius: [this.radius, 0],
       kernel: this.kernel,
       normalize: true
-    }).addToGraph(graph);
-    new GPURasterNeighborhood({
+    });
+    const vertical = new GPURasterNeighborhood({
       ...this.getNeighborhoodProps(),
       id: `${this.id}-vertical`,
       input: {
@@ -153,7 +157,8 @@ abstract class GPURasterSeparableSmoothing {
       radius: [0, this.radius],
       kernel: this.kernel,
       normalize: true
-    }).addToGraph(graph);
+    });
+    return [...horizontal.getCommandNodes(graph), ...vertical.getCommandNodes(graph)];
   }
 
   private getNeighborhoodProps(): Omit<GPURasterNeighborhoodProps, 'radius' | 'kernel'> {
@@ -229,7 +234,8 @@ function getKernelDimensions(props: GPURasterConvolutionProps): readonly [number
   return [width, height];
 }
 
-function validateSmoothingRadius(radius: number, id: string): void {
+/** @internal */
+export function validateSmoothingRadius(radius: number, id: string): void {
   if (!Number.isSafeInteger(radius) || radius < 0 || radius > 8) {
     throw new Error(`${id} smoothing radius must be an integer from zero through eight`);
   }

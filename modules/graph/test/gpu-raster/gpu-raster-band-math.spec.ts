@@ -15,6 +15,8 @@ import {GPUVector} from '@luma.gl/graph/gpu-data';
 import {
   GPURasterBandMath,
   gpuRasterBandMath,
+  gpuRasterGradient,
+  gpuRasterSmooth,
   gpuRasterConnectedComponents,
   gpuRasterDenseComponents,
   gpuRasterRegionMeasurements,
@@ -183,21 +185,96 @@ it.for([
     compiled.destroy();
     for (const vector of Object.values({...inputs, ...seed})) vector.destroy();
   }
+});
 
-  function createVector<Format extends GPURasterScalarFormat>(
-    device: Device,
-    name: string,
-    format: Format,
-    data: ScalarArray
-  ) {
-    return new GPUVector({
-      type: 'buffer',
-      name,
-      format,
-      buffer: device.createBuffer({data, usage: Buffer.STORAGE | Buffer.COPY_SRC}),
-      length: data.length,
-      ownsBuffer: true
-    });
+function createVector<Format extends GPURasterScalarFormat>(
+  device: Device,
+  name: string,
+  format: Format,
+  data: ScalarArray
+) {
+  return new GPUVector({
+    type: 'buffer',
+    name,
+    format,
+    buffer: device.createBuffer({data, usage: Buffer.STORAGE | Buffer.COPY_SRC}),
+    length: data.length,
+    ownsBuffer: true
+  });
+}
+
+it('composes named smoothing and a conditional gradient across both tile axes', async ({skip}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+
+  const grid = {width: 16, height: 16};
+  const length = grid.width * grid.height;
+  const graph = new GPUGraph();
+  graph.compiler.vector('source', 'float32', length, {external: true});
+  graph.compiler.vector('sourceValid', 'uint32', length, {external: true});
+  graph.compiler.vector('gradient', 'float32', length, {external: true});
+  graph.compiler.vector('gradientValid', 'uint32', length, {external: true});
+  const enabled = graph.compiler.scalar('enabled', 'uint32');
+  graph.add(gpuScalarLiteral, {output: enabled, value: 1});
+  graph.add(gpuRasterSmooth, {
+    ...grid,
+    operator: 'gaussian',
+    radius: 1,
+    borderMode: 'reflect',
+    noDataPolicy: 'ignore-renormalize',
+    input: {values: 'source', validity: 'sourceValid'},
+    output: 'smooth',
+    outputValidity: 'smoothValid'
+  });
+  graph.add(gpuIf, {
+    id: 'gradient-if',
+    predicate: {id: 'gradient-enabled', source: 'gpu', value: enabled},
+    body: gpuRasterGradient.bind({
+      ...grid,
+      operator: 'scharr',
+      direction: 'magnitude',
+      scale: 1 / 32,
+      borderMode: 'reflect',
+      input: {values: 'smooth', validity: 'smoothValid'},
+      output: 'gradient',
+      outputValidity: 'gradientValid'
+    })
+  });
+  const flags = new Uint32Array(length).fill(1);
+  flags[0] = 0;
+  const inputs = {
+    source: createVector(
+      device,
+      'source',
+      'float32',
+      Float32Array.from({length}, (_, index) => index % grid.width)
+    ),
+    sourceValid: createVector(device, 'sourceValid', 'uint32', flags),
+    gradient: createVector(device, 'gradient', 'float32', new Float32Array(length)),
+    gradientValid: createVector(device, 'gradientValid', 'uint32', new Uint32Array(length))
+  };
+  const compiled = graph.compile(device, {
+    outputs: {
+      gradient: {type: 'vector', format: 'float32'},
+      gradientValid: {type: 'vector', format: 'uint32'}
+    }
+  });
+  try {
+    const outputs = await compiled.run(inputs);
+    const {buffer: values} = outputs.gradient.data[0];
+    const {buffer: validity} = outputs.gradientValid.data[0];
+    const interior = 12 * grid.width + 12;
+    const observed = await readUint32(
+      validity instanceof Buffer ? validity : validity.buffer,
+      length
+    );
+    const gradient = await readFloat32(values instanceof Buffer ? values : values.buffer, length);
+    expect(observed[0]).toBe(0);
+    expect(observed[interior]).toBe(1);
+    expect(gradient[interior]).toBeCloseTo(1);
+  } finally {
+    compiled.destroy();
+    for (const vector of Object.values(inputs)) vector.destroy();
   }
 });
 

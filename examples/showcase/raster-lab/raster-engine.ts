@@ -10,29 +10,26 @@ import {
   type GraphDataView
 } from '@luma.gl/graph/gpu-core';
 import {
-  GPURasterBoxBlur,
   GPURasterCategoricalOverview,
   GPURasterClosing,
   GPURasterContrast,
   GPURasterDilation,
   GPURasterErosion,
-  GPURasterGaussianBlur,
   GPURasterGlobalHistogramMerge,
   GPURasterGlobalInitialize,
   GPURasterGlobalPercentile,
   GPURasterGlobalStatisticsMerge,
-  GPURasterGradientMagnitude,
   GPURasterLaplacian,
   GPURasterNDVI,
   GPURasterOverview,
   GPURasterOpening,
-  GPURasterScharr,
-  GPURasterSobel,
   GPURasterStatistics,
   GPURasterTileCoreExtract,
   GPURasterTileHaloFill,
   getRasterRegionWorldCentroid,
   gpuRasterBandMath,
+  gpuRasterGradient,
+  gpuRasterSmooth,
   gpuRasterHistogram,
   gpuRasterOtsuThreshold,
   gpuRasterConnectedComponents,
@@ -44,6 +41,7 @@ import {
   type GPURasterConnectedComponentsResult,
   type GPURasterDenseComponentsResult,
   type GPURasterRegionMeasurementsResult,
+  type GPURasterNeighborhoodResult,
   type GPURasterThresholdResult,
   type GPURasterBufferBand,
   type GPURasterGlobalAccumulator,
@@ -148,10 +146,6 @@ type RasterLabBuffers = {
   sourceValidity: Buffer;
   vegetationIndex: Buffer;
   outputValidity: Buffer;
-  smoothedValues: Buffer;
-  smoothedValidity: Buffer;
-  edgeValues: Buffer;
-  edgeValidity: Buffer;
   morphologyValues: Buffer;
   grayscaleMorphologyValidity: Buffer;
   analyzedValues: Buffer;
@@ -342,26 +336,6 @@ export class RasterLabEngine {
       }),
       outputValidity: device.createBuffer({
         id: 'raster-lab-output-validity',
-        byteLength: dataset.pixelCount * Uint32Array.BYTES_PER_ELEMENT,
-        usage: outputUsage
-      }),
-      smoothedValues: device.createBuffer({
-        id: 'raster-lab-smoothed-values',
-        byteLength: dataset.pixelCount * Float32Array.BYTES_PER_ELEMENT,
-        usage: outputUsage
-      }),
-      smoothedValidity: device.createBuffer({
-        id: 'raster-lab-smoothed-validity',
-        byteLength: dataset.pixelCount * Uint32Array.BYTES_PER_ELEMENT,
-        usage: outputUsage
-      }),
-      edgeValues: device.createBuffer({
-        id: 'raster-lab-edge-values',
-        byteLength: dataset.pixelCount * Float32Array.BYTES_PER_ELEMENT,
-        usage: outputUsage
-      }),
-      edgeValidity: device.createBuffer({
-        id: 'raster-lab-edge-validity',
         byteLength: dataset.pixelCount * Uint32Array.BYTES_PER_ELEMENT,
         usage: outputUsage
       }),
@@ -1131,34 +1105,6 @@ export class RasterLabEngine {
       'uint32',
       this.dataset.pixelCount
     );
-    const smoothedValues = this.importView(
-      graph,
-      'smoothed-values',
-      this.buffers.smoothedValues,
-      'float32',
-      this.dataset.pixelCount
-    );
-    const smoothedValidity = this.importView(
-      graph,
-      'smoothed-validity',
-      this.buffers.smoothedValidity,
-      'uint32',
-      this.dataset.pixelCount
-    );
-    const edgeValues = this.importView(
-      graph,
-      'edge-values',
-      this.buffers.edgeValues,
-      'float32',
-      this.dataset.pixelCount
-    );
-    const edgeValidity = this.importView(
-      graph,
-      'edge-validity',
-      this.buffers.edgeValidity,
-      'uint32',
-      this.dataset.pixelCount
-    );
     const morphologyValues = this.importView(
       graph,
       'grayscale-morphology-values',
@@ -1323,10 +1269,6 @@ export class RasterLabEngine {
           ? redValues
           : nearInfraredValues;
     let selectedValidity = outputValidity;
-    let processingSmoothedValues = smoothedValues;
-    let processingSmoothedValidity = smoothedValidity;
-    let processingEdgeValues = edgeValues;
-    let processingEdgeValidity = edgeValidity;
     let processingMorphologyValues = morphologyValues;
     let processingMorphologyValidity = grayscaleMorphologyValidity;
 
@@ -1471,30 +1413,6 @@ export class RasterLabEngine {
             ? assembledRed
             : assembledNearInfrared;
       selectedValidity = assembledVegetationValidity;
-      processingSmoothedValues = this.createTransientView(
-        graph,
-        'halo-smoothed-values',
-        'float32',
-        haloPixelCount
-      );
-      processingSmoothedValidity = this.createTransientView(
-        graph,
-        'halo-smoothed-validity',
-        'uint32',
-        haloPixelCount
-      );
-      processingEdgeValues = this.createTransientView(
-        graph,
-        'halo-edge-values',
-        'float32',
-        haloPixelCount
-      );
-      processingEdgeValidity = this.createTransientView(
-        graph,
-        'halo-edge-validity',
-        'uint32',
-        haloPixelCount
-      );
       processingMorphologyValues = this.createTransientView(
         graph,
         'halo-morphology-values',
@@ -1517,74 +1435,70 @@ export class RasterLabEngine {
       ...(this.settings.mode === 'ndvi' ? {} : {noDataValue: RASTER_LAB_NO_DATA_VALUE})
     };
 
+    let filteredBand = sourceBand;
     if (this.settings.smoothingMode !== 'none') {
       const smoothingProps = {
         id: `raster-lab-${this.settings.smoothingMode}-blur`,
         width: processingWidth,
         height: processingHeight,
         input: sourceBand,
-        output: processingSmoothedValues,
-        outputValidity: processingSmoothedValidity,
         radius: this.settings.smoothingRadius,
         borderMode: 'reflect' as const,
         noDataPolicy: 'ignore-renormalize' as const
       };
-      const smoothing =
+      graph.add(
+        gpuRasterSmooth,
         this.settings.smoothingMode === 'gaussian'
-          ? new GPURasterGaussianBlur({...smoothingProps, sigma: this.settings.smoothingSigma})
-          : new GPURasterBoxBlur(smoothingProps);
-      smoothing.addToGraph(graph);
+          ? {...smoothingProps, operator: 'gaussian', sigma: this.settings.smoothingSigma}
+          : {...smoothingProps, operator: 'box'}
+      );
+      const {output, outputValidity} = graph.getContribution(smoothingProps.id, gpuRasterSmooth);
+      filteredBand = {
+        id: smoothingProps.id,
+        format: 'float32',
+        storage: {kind: 'buffer', values: output},
+        validity: outputValidity
+      };
     }
 
-    const filteredBand: GPURasterBufferBand<'float32'> =
-      this.settings.smoothingMode === 'none'
-        ? sourceBand
-        : {
-            id: `${this.settings.mode}-${this.settings.smoothingMode}-smoothed`,
-            format: 'float32',
-            storage: {kind: 'buffer', values: processingSmoothedValues},
-            validity: processingSmoothedValidity
-          };
-
+    let derivativeBand = filteredBand;
     if (this.settings.edgeMode !== 'none') {
       const edgeProps = {
         id: `raster-lab-${this.settings.edgeMode}-${this.settings.edgeDirection}`,
         width: processingWidth,
         height: processingHeight,
         input: filteredBand,
-        output: processingEdgeValues,
-        outputValidity: processingEdgeValidity,
         borderMode: 'reflect' as const,
         scale: this.settings.edgeMode === 'scharr' ? 0.25 : 1
       };
 
+      let edges: GPURasterNeighborhoodResult;
       if (this.settings.edgeMode === 'laplacian') {
-        new GPURasterLaplacian({...edgeProps, connectivity: 4}).addToGraph(graph);
-      } else if (this.settings.edgeDirection === 'magnitude') {
-        new GPURasterGradientMagnitude({
-          ...edgeProps,
-          operator: this.settings.edgeMode
-        }).addToGraph(graph);
-      } else if (this.settings.edgeMode === 'sobel') {
-        new GPURasterSobel({...edgeProps, direction: this.settings.edgeDirection}).addToGraph(
-          graph
+        const length = processingWidth * processingHeight;
+        const output = this.createTransientView(graph, 'laplacian-values', 'float32', length);
+        const outputValidity = this.createTransientView(
+          graph,
+          'laplacian-validity',
+          'uint32',
+          length
         );
+        edges = {output, outputValidity};
+        graph.add(new GPURasterLaplacian({...edgeProps, connectivity: 4, ...edges}));
       } else {
-        new GPURasterScharr({...edgeProps, direction: this.settings.edgeDirection}).addToGraph(
-          graph
-        );
+        graph.add(gpuRasterGradient, {
+          ...edgeProps,
+          operator: this.settings.edgeMode,
+          direction: this.settings.edgeDirection
+        });
+        edges = graph.getContribution(edgeProps.id, gpuRasterGradient);
       }
+      derivativeBand = {
+        id: edgeProps.id,
+        format: 'float32',
+        storage: {kind: 'buffer', values: edges.output},
+        validity: edges.outputValidity
+      };
     }
-
-    const derivativeBand: GPURasterBufferBand<'float32'> =
-      this.settings.edgeMode === 'none'
-        ? filteredBand
-        : {
-            id: `${this.settings.mode}-${this.settings.edgeMode}-edges`,
-            format: 'float32',
-            storage: {kind: 'buffer', values: processingEdgeValues},
-            validity: processingEdgeValidity
-          };
     const morphologyClass =
       this.settings.morphologyOperation === 'dilate'
         ? GPURasterDilation

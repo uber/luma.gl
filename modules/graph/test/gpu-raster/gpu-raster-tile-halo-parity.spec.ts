@@ -8,15 +8,15 @@ import {
   GPURasterClosing,
   GPURasterDilation,
   GPURasterErosion,
-  GPURasterGaussianBlur,
   GPURasterNeighborhood,
   GPURasterOpening,
-  GPURasterSobel,
   GPURasterTileCache,
   GPURasterTileCoreExtract,
   GPURasterTileHaloAssembler,
   GPURasterTileHaloFill,
   GPURasterTileReader,
+  gpuRasterGradient,
+  gpuRasterSmooth,
   type GPURasterBorderMode,
   type GPURasterBufferBand,
   type GPURasterDecodedTile,
@@ -293,15 +293,16 @@ async function executeSeamPipeline(
         new GPURasterNeighborhood({...shared, radius: 0, kernel: [1]}).addToGraph(graph);
         break;
       case 'gaussian':
-        new GPURasterGaussianBlur({
+        graph.add(gpuRasterSmooth, {
           ...shared,
+          operator: 'gaussian',
           radius: 2,
           sigma: 1.1,
           noDataPolicy: 'ignore-renormalize'
-        }).addToGraph(graph);
+        });
         break;
       case 'sobel':
-        new GPURasterSobel({...shared, direction: 'x', scale: 0.125}).addToGraph(graph);
+        graph.add(gpuRasterGradient, {...shared, operator: 'sobel', direction: 'x', scale: 0.125});
         break;
       case 'dilation':
         new GPURasterDilation({

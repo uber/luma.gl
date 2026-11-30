@@ -158,6 +158,16 @@ export {
 } from './gpu-raster-region-operations';
 export type {GPURasterBandMathOperation, GPURasterBandMathProps} from './gpu-raster-band-math';
 
+export {
+  gpuRasterGradient,
+  gpuRasterSmooth,
+  type GPURasterGradientContributionProps,
+  type GPURasterGradientOperationProps,
+  type GPURasterNeighborhoodResult,
+  type GPURasterSmoothContributionProps,
+  type GPURasterSmoothProps
+} from './gpu-raster-neighborhood-operations';
+
 export {GPURasterNeighborhood} from './gpu-raster-neighborhood';
 export type {
   GPURasterBorderMode,

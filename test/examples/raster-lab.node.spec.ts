@@ -258,9 +258,9 @@ describe('GPURaster Satellite Raster Lab synthetic imagery', () => {
       'utf8'
     );
 
-    expect(rasterEngine).toContain('new GPURasterGradientMagnitude(');
-    expect(rasterEngine).toContain('new GPURasterSobel(');
-    expect(rasterEngine).toContain('new GPURasterScharr(');
+    expect(rasterEngine).toContain('graph.getContribution(smoothingProps.id, gpuRasterSmooth)');
+    expect(rasterEngine).toContain('graph.add(gpuRasterGradient, {');
+    expect(rasterEngine).toContain('graph.getContribution(edgeProps.id, gpuRasterGradient)');
     expect(rasterEngine).toContain('new GPURasterLaplacian(');
     expect(rasterEngine).toContain('validity: this.buffers.analyzedValidity');
     expect(rasterRenderer).toContain('uniforms.presentation.z > 0.5');
