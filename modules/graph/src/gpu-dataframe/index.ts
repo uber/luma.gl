@@ -84,6 +84,7 @@ export type {
   GPUDataFrameGroupedAggregationContribution,
   GPUDataFrameContributionSelection,
   GPUDataFrameContributionOrdering,
+  GPUDataFrameSortContribution,
   GPUDataFrameTableContribution,
   GPUDataFrameQueryParameters
 } from './gpu-query-compiler';

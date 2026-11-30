@@ -195,6 +195,15 @@ export type GPUDataFrameContributionOrdering = Pick<
   'rowIndices' | 'selectedCounts'
 >;
 
+/** Borrowed sort columns, ordered source row IDs, and their GPU-produced active counts. */
+export type GPUDataFrameSortContribution<T extends GPUTypeMap = GPUTypeMap> = Omit<
+  GPUDataFrameTableContribution<T>,
+  'query'
+> & {
+  /** One ordered row-ID prefix per batch for local sort, or one prefix for global sort. */
+  readonly ordering: GPUDataFrameContributionOrdering;
+};
+
 /** Grouped values and optional group-row selection and ordering. */
 export type GPUDataFrameGroupedAggregationContribution<T extends GPUTypeMap = GPUTypeMap> =
   GPUDataFrameTableContribution<T> & {
@@ -487,7 +496,7 @@ export function addGPUDataFrameExtendedQueryToGraph<
       resources,
       fields,
       selection?.selectionMask ?? (fieldMask instanceof GraphVectorView ? fieldMask : undefined),
-      Boolean(ordering)
+      Boolean(ordering || ('ordering' in fields && fields.ordering))
     );
   } catch (error) {
     destroyGPUDataFrameQueryResources(resources);

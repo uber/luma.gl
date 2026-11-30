@@ -25,7 +25,8 @@ import type {GPUDataFrameDerivedColumn} from './gpu-data-frame-query';
 import type {GPUExpression} from './gpu-expression';
 import {
   CompiledGPUDataFrameQuery,
-  compileGPUDataFrameQuery,
+  planGPUDataFrameExtendedQuery,
+  type GPUDataFrameSortContribution,
   type CompiledGPUDataFrameQueryProps,
   type GPUDataFrameQueryExtensionContext,
   type GPUDataFrameQueryExtensionResult,
@@ -78,26 +79,33 @@ export class CompiledGPUDataFrameSort<
   }
 }
 
-/** Adds stable numeric ordering to one reusable filter/derived graph without repacking batches. */
-export function compileGPUDataFrameSort<Source extends GPUTypeMap, Selection extends GPUTypeMap>(
+/** Plans stable numeric ordering without repacking source batches. */
+export function planGPUDataFrameSort<Source extends GPUTypeMap, Selection extends GPUTypeMap>(
   source: GPUDataFrame<Source>,
   predicates: readonly GPUExpression<boolean, string>[],
   selectedColumns: readonly (keyof Selection & string)[],
   derivedColumns: readonly GPUDataFrameDerivedColumn[],
   column: keyof Selection & string,
-  options: GPUDataFrameNormalizedSortOptions,
-  graph: GPUCommandGraph<GPUDataFrameQueryParameters>
-): CompiledGPUDataFrameSort<Selection> {
-  validateGPUAnalyticsSource(source, [column]);
-  validateGPUSortSourceOffsets(source);
-  return compileGPUDataFrameQuery<
+  options: GPUDataFrameNormalizedSortOptions
+) {
+  return planGPUDataFrameExtendedQuery<
     Source,
     Selection,
     Selection,
-    CompiledGPUDataFrameSort<Selection>
-  >(source, predicates, selectedColumns, graph, derivedColumns, {
-    prepare: context => addGPUBatchSortToGraph(context, column, options)
-  });
+    CompiledGPUDataFrameSort<Selection>,
+    Pick<GPUDataFrameSortContribution, 'ordering'>
+  >(
+    source,
+    predicates,
+    selectedColumns,
+    derivedColumns,
+    {prepare: context => addGPUBatchSortToGraph(context, column, options)},
+    ({rowIndices, selectedCounts}) => ({ordering: {rowIndices, selectedCounts}}),
+    () => {
+      validateGPUAnalyticsSource(source, [column]);
+      validateGPUSortSourceOffsets(source);
+    }
+  );
 }
 
 /** Ensures stable source-row identifiers remain exactly representable by uint32 output vectors. */

@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuDF.
 
+import {assert} from '@luma.gl/core';
 import {type GPUVector} from '@luma.gl/graph/gpu-data';
 import {type GPUTypeMap} from '@luma.gl/graph/gpu-tables';
 import {
@@ -36,7 +37,7 @@ import {
   projectGPUDataFrameQueryResult,
   type CompiledGPUDataFrameQueryProps,
   type GPUDataFrameContributionSelection,
-  type GPUDataFrameContributionOrdering,
+  type GPUDataFrameSortContribution,
   type GPUDataFrameQueryExtensionContext,
   type GPUDataFrameQueryExtensionResult,
   type GPUDataFrameQueryParameters
@@ -102,7 +103,7 @@ export function planGPUDataFrameGlobalSort<Source extends GPUTypeMap, Selection 
     Selection,
     Selection,
     CompiledGPUDataFrameGlobalSort<Selection>,
-    GPUDataFrameContributionSelection & {ordering?: GPUDataFrameContributionOrdering}
+    GPUDataFrameContributionSelection & Pick<GPUDataFrameSortContribution, 'ordering'>
   >(
     source,
     predicates,
@@ -111,7 +112,11 @@ export function planGPUDataFrameGlobalSort<Source extends GPUTypeMap, Selection 
     {
       prepare: context => addGPUGlobalSortToGraph(context, keys, resultColumns)
     },
-    (views, _selection, ordering) => ({...views, ordering}),
+    (views, _selection, ordering) => {
+      // Global sorting always publishes a separate permutation and count.
+      assert(ordering);
+      return {...views, ordering};
+    },
     graph => {
       validateGPUAnalyticsSource(
         source,
