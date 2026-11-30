@@ -9,6 +9,8 @@ import {GPUVector} from '@luma.gl/graph/gpu-data';
 import {
   GPURasterBandMath,
   gpuRasterBandMath,
+  gpuRasterHistogram,
+  gpuRasterOtsuThreshold,
   gpuRasterThreshold,
   GPURasterHistogram,
   GPURasterNDVI,
@@ -20,7 +22,10 @@ import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 type ScalarArray = Float32Array | Uint32Array | Int32Array;
 
-it('named raster band math feeds values and validity to a threshold in one graph', async ({
+it.for([
+  {mode: 'supplied', expected: [1, 0, 0, 0, 1, 1]},
+  {mode: 'Otsu', expected: [0, 0, 0, 0, 1, 1]}
+])('named raster band math and a $mode threshold compose in one graph', async ({mode, expected}, {
   skip
 }) => {
   const device = await getWebGPUTestDevice();
@@ -35,29 +40,38 @@ it('named raster band math feeds values and validity to a threshold in one graph
     ),
     red: createVector(device, 'red', 'uint32', Uint32Array.of(1, 2, 1, 1, 1, 0)),
     validity: createVector(device, 'validity', 'uint32', Uint32Array.of(1, 1, 1, 0, 1, 1)),
-    cutoff: createVector(device, 'cutoff', 'float32', Float32Array.of(0.6))
+    ...(mode === 'supplied'
+      ? {cutoff: createVector(device, 'cutoff', 'float32', Float32Array.of(0.6))}
+      : {})
   };
   const graph = new GPUGraph();
   graph.addInput('nearInfrared', {type: 'vector', format: 'uint32'});
   graph.addInput('red', {type: 'vector', format: 'uint32'});
   graph.addInput('validity', {type: 'vector', format: 'uint32'});
-  graph.addInput('cutoff', {type: 'vector', format: 'float32'});
+
   const grid = {width: 3, height: 2};
-  graph
-    .add(gpuRasterBandMath, {
-      ...grid,
-      left: {values: 'nearInfrared', validity: 'validity', noDataValue: 65535, scale: 2},
-      right: {values: 'red'},
-      operation: 'normalized-difference',
-      output: 'index',
-      outputValidity: 'indexValid'
-    })
-    .add(gpuRasterThreshold, {
-      ...grid,
-      input: {values: 'index', validity: 'indexValid'},
-      threshold: 'cutoff',
-      output: 'selected'
-    });
+  const index = {values: 'index', validity: 'indexValid'};
+  graph.add(gpuRasterBandMath, {
+    ...grid,
+    left: {values: 'nearInfrared', validity: 'validity', noDataValue: 65535, scale: 2},
+    right: {values: 'red'},
+    operation: 'normalized-difference',
+    output: index.values,
+    outputValidity: index.validity
+  });
+  if (mode === 'supplied') {
+    graph.addInput('cutoff', {type: 'vector', format: 'float32'});
+  } else {
+    graph
+      .add(gpuRasterHistogram, {
+        input: index,
+        bins: 4,
+        output: 'histogram',
+        domainOutput: 'domain'
+      })
+      .add(gpuRasterOtsuThreshold, {histogram: 'histogram', domain: 'domain', output: 'cutoff'});
+  }
+  graph.add(gpuRasterThreshold, {...grid, input: index, threshold: 'cutoff', output: 'selected'});
 
   const compiled = graph.compile(device, {
     outputs: {selected: {type: 'vector', format: 'uint32'}}
@@ -67,9 +81,9 @@ it('named raster band math feeds values and validity to a threshold in one graph
     try {
       expect(Object.keys(outputs)).toEqual(['selected']);
       const {buffer} = outputs.selected.data[0];
-      expect(await readUint32(buffer instanceof Buffer ? buffer : buffer.buffer, 6)).toEqual([
-        1, 0, 0, 0, 1, 1
-      ]);
+      expect(await readUint32(buffer instanceof Buffer ? buffer : buffer.buffer, 6)).toEqual(
+        expected
+      );
     } finally {
       outputs.selected.destroy();
     }

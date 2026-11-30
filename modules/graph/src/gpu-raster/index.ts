@@ -121,9 +121,13 @@ export type {GPURasterBufferToTextureProps} from './gpu-raster-buffer-to-texture
 export {GPURasterBandMath} from './gpu-raster-band-math';
 export {
   gpuRasterBandMath,
+  gpuRasterHistogram,
+  gpuRasterOtsuThreshold,
   gpuRasterThreshold,
   type GPURasterBandBinding,
   type GPURasterBandMathOperationProps,
+  type GPURasterHistogramOperationProps,
+  type GPURasterOtsuThresholdOperationProps,
   type GPURasterThresholdOperationProps
 } from './gpu-raster-pixel-operations';
 export type {GPURasterBandMathOperation, GPURasterBandMathProps} from './gpu-raster-band-math';

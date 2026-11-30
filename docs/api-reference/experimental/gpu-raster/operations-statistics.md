@@ -9,6 +9,51 @@ import {ExperimentalDocsTabs} from '@site/src/components/docs/experimental-docs-
 
 <ExperimentalDocsTabs active="gpu-raster-operations" />
 
+## Choose a threshold from a single tile
+
+Use named graph operations to calculate the histogram and its domain, choose an Otsu threshold,
+and classify a tile in one execution.
+
+```ts
+import {GPUGraph} from '@luma.gl/graph';
+import {
+  gpuRasterHistogram,
+  gpuRasterOtsuThreshold,
+  gpuRasterThreshold
+} from '@luma.gl/graph/gpu-raster';
+
+const graph = new GPUGraph();
+graph.addInput('samples', {type: 'vector', format: 'float32'});
+graph.addInput('validity', {type: 'vector', format: 'uint32'});
+const band = {values: 'samples', validity: 'validity'};
+
+graph
+  .add(gpuRasterHistogram, {
+    input: band,
+    bins: 64,
+    output: 'histogram',
+    domainOutput: 'extent'
+  })
+  .add(gpuRasterOtsuThreshold, {histogram: 'histogram', domain: 'extent', output: 'cutoff'})
+  .add(gpuRasterThreshold, {
+    input: band,
+    width,
+    height,
+    operation: 'above',
+    threshold: 'cutoff',
+    output: 'selected'
+  });
+
+const compiled = graph.compile(device, {outputs: ['selected']});
+const {selected} = await compiled.run({inputs: {samples, validity}});
+```
+
+The graph manages the intermediate bins, extent, and cutoff. The histogram uses raw samples and
+excludes invalid and nodata pixels. Its automatic extent has the same format as its input.
+For a calibrated band or integer samples, use the float32 values and validity output of
+[`gpuRasterBandMath`](./operations-pixel.md) when you want a GPU-derived Otsu threshold in
+calibrated units. Pass the same band to the histogram and the final classification.
+
 ## Replayable global tiled statistics
 
 Use tile-local statistics when a displayed window intentionally defines its own numerical

@@ -4,13 +4,20 @@
 
 import {assert} from '@luma.gl/core';
 import {
-  GPUCommandOperation,
+  gpuCommand,
   type GPUCommandOperationContext,
   type GPUCommandProps
 } from '../gpu-core/gpu-command-operation';
+import type {GPUGraphOperationContractContext} from '../gpu-core/gpu-operation-contract';
+import type {GPUGraphValueDescriptor} from '../gpu-core/gpu-graph-value';
 import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
 import {GPURasterBandMath, type GPURasterBandMathProps} from './gpu-raster-band-math';
-import {GPURasterThreshold, type GPURasterThresholdProps} from './gpu-raster-threshold';
+import {GPURasterHistogram} from './gpu-raster-histogram';
+import {
+  GPURasterOtsuThreshold,
+  GPURasterThreshold,
+  type GPURasterThresholdProps
+} from './gpu-raster-threshold';
 import type {GPURasterBufferBand, GPURasterScalarFormat} from './types';
 
 /** Named packed raster samples and optional validity, with raw nodata and calibration. */
@@ -42,12 +49,12 @@ export const gpuRasterBandMath = {
     assert(output !== outputValidity);
     const leftBand = {...left};
     const rightBand = {...right};
+    const length = props.width * props.height;
     return bindRasterOperation(
       id,
       [leftBand, rightBand],
-      {[output]: 'float32', [outputValidity]: 'uint32'},
-      props.width * props.height,
-      undefined,
+      {},
+      {[output]: {format: 'float32', length}, [outputValidity]: {format: 'uint32', length}},
       context =>
         new GPURasterBandMath({
           ...props,
@@ -80,9 +87,8 @@ export const gpuRasterThreshold = {
     return bindRasterOperation(
       id,
       [inputBand],
-      {[output]: 'uint32'},
-      props.width * props.height,
-      typeof threshold === 'string' ? threshold : undefined,
+      typeof threshold === 'string' ? {[threshold]: 'float32'} : {},
+      {[output]: {format: 'uint32', length: props.width * props.height}},
       context =>
         new GPURasterThreshold({
           ...props,
@@ -98,54 +104,170 @@ export const gpuRasterThreshold = {
   }
 } as const satisfies GPUGraphOperation;
 
+/** Count valid raw raster samples into a named vector of uint32 bins. */
+export type GPURasterHistogramOperationProps = {
+  id?: string;
+  input: GPURasterBandBinding;
+  bins: number;
+  output: string;
+} & (
+  | {
+      /** Compute the sample range from valid samples. This is the default. */
+      domain?: 'valid-auto';
+      /** Optional name for the two-row domain in the source sample format. */
+      domainOutput?: string;
+    }
+  | {
+      /** Fixed bounds or a named two-row vector in the source sample format. */
+      domain: readonly [number, number] | string;
+      domainOutput?: never;
+    }
+);
+
+/** Produce histogram bins and optionally publish their validity-aware sample domain. */
+export const gpuRasterHistogram = {
+  type: 'raster-histogram',
+  bind({
+    id: operationId,
+    input,
+    bins,
+    output,
+    domain = 'valid-auto',
+    domainOutput
+  }: GPURasterHistogramOperationProps) {
+    // Histogram sizes are expressed as a positive count of bins.
+    assert(Number.isInteger(bins) && bins > 0);
+    const id = operationId ?? output + '-raster-histogram';
+    const inputBand = {...input};
+    const sourceFormat = ({getValue}: GPUGraphOperationContractContext) =>
+      getRasterVectorFormat(getValue(inputBand.values));
+    const domainName = typeof domain === 'string' && domain !== 'valid-auto' ? domain : undefined;
+    const domainValue = typeof domain === 'string' ? 'valid-auto' : ([...domain] as const);
+    // Only the automatically computed domain can be published as a second output.
+    assert(domainOutput === undefined || (domain === 'valid-auto' && domainOutput !== output));
+    return bindRasterOperation(
+      id,
+      [inputBand],
+      domainName === undefined ? {} : {[domainName]: sourceFormat},
+      {
+        [output]: {format: 'uint32', length: bins},
+        ...(domainOutput === undefined ? {} : {[domainOutput]: {format: sourceFormat, length: 2}})
+      },
+      context => {
+        new GPURasterHistogram({
+          id,
+          input: resolveBand(context, inputBand),
+          output: resolvePackedView<'uint32'>(context, output),
+          domain: domainName === undefined ? domainValue : resolvePackedView(context, domainName),
+          domainOutput:
+            domainOutput === undefined ? undefined : resolvePackedView(context, domainOutput)
+        }).addToGraph(context.graph);
+        return [];
+      }
+    );
+  }
+} as const satisfies GPUGraphOperation;
+
+/** Select a float32 threshold from named uint32 bins and the sample domain used to build them. */
+export type GPURasterOtsuThresholdOperationProps = {
+  id?: string;
+  histogram: string;
+  /** Fixed bounds or a named two-row float32 vector. */
+  domain: readonly [number, number] | string;
+  output: string;
+};
+
+/** Produce a one-row threshold for downstream raster classification. */
+export const gpuRasterOtsuThreshold = {
+  type: 'raster-otsu-threshold',
+  bind({id: operationId, histogram, domain, output}: GPURasterOtsuThresholdOperationProps) {
+    const id = operationId ?? output + '-raster-otsu-threshold';
+    const domainBinding = typeof domain === 'string' ? domain : ([...domain] as const);
+    // Counts and sample bounds have different formats.
+    assert(histogram !== domainBinding);
+    return bindRasterOperation(
+      id,
+      [],
+      {
+        [histogram]: 'uint32',
+        ...(typeof domainBinding === 'string' ? {[domainBinding]: 'float32'} : {})
+      },
+      {[output]: {format: 'float32', length: 1}},
+      context => {
+        new GPURasterOtsuThreshold({
+          id,
+          histogram: resolvePackedView<'uint32'>(context, histogram),
+          domain:
+            typeof domainBinding === 'string'
+              ? resolvePackedView<'float32'>(context, domainBinding)
+              : domainBinding,
+          output: resolvePackedView<'float32'>(context, output)
+        }).addToGraph(context.graph);
+        return [];
+      }
+    );
+  }
+} as const satisfies GPUGraphOperation;
+
+type RasterPortFormat =
+  | GPURasterScalarFormat
+  | ((context: GPUGraphOperationContractContext) => GPURasterScalarFormat);
+
 function bindRasterOperation(
   id: string,
   bands: readonly GPURasterBandBinding[],
-  outputs: Readonly<Record<string, GPURasterScalarFormat>>,
-  length: number,
-  threshold: string | undefined,
+  inputFormats: Readonly<Record<string, RasterPortFormat>>,
+  outputs: Readonly<Record<string, {format: RasterPortFormat; length: number}>>,
   createNodes: GPUCommandProps['createNodes']
-): GPUCommandOperation {
+) {
   const bandValues = bands.map(band => band.values);
   const masks = bands.flatMap(band => (band.validity === undefined ? [] : [band.validity]));
-  const inputs = new Set([
-    ...bandValues,
-    ...masks,
-    ...(threshold === undefined ? [] : [threshold])
-  ]);
+  const inputs = new Set([...bandValues, ...masks, ...Object.keys(inputFormats)]);
   const outputNames = Object.keys(outputs);
+  // Outputs must produce new values.
   assert(outputNames.every(name => !inputs.has(name)));
-  return new GPUCommandOperation({
+  return gpuCommand.bind({
     id,
     ports: Object.fromEntries([...inputs, ...outputNames].map(name => [name, name])),
     contract: {
       values: [
         ...Array.from(inputs, value => ({value, access: 'read' as const})),
-        ...outputNames.map(value => ({value, access: 'write' as const, shape: {length}}))
+        ...Object.entries(outputs).map(([value, {length}]) => ({
+          value,
+          access: 'write' as const,
+          shape: {length}
+        }))
       ],
-      outputs: ({getValue}) => {
-        for (const name of bandValues) {
-          const value = getValue(name);
-          assert(
-            value.type === 'vector' &&
-              (value.format === 'float32' || value.format === 'uint32' || value.format === 'sint32')
-          );
-        }
-        for (const name of masks) {
-          const value = getValue(name);
-          assert(value.type === 'vector' && value.format === 'uint32');
-        }
-        if (threshold !== undefined) {
-          const value = getValue(threshold);
-          assert(value.type === 'vector' && value.format === 'float32');
+      outputs: context => {
+        for (const name of bandValues) getRasterVectorFormat(context.getValue(name));
+        for (const name of masks)
+          assert(getRasterVectorFormat(context.getValue(name)) === 'uint32');
+        for (const [name, format] of Object.entries(inputFormats)) {
+          assert(getRasterVectorFormat(context.getValue(name)) === resolveFormat(format, context));
         }
         return Object.fromEntries(
-          Object.entries(outputs).map(([name, format]) => [name, {type: 'vector', format, length}])
+          Object.entries(outputs).map(([name, {format, length}]) => [
+            name,
+            {type: 'vector', format: resolveFormat(format, context), length}
+          ])
         );
       }
     },
     createNodes
   });
+}
+
+function resolveFormat(format: RasterPortFormat, context: GPUGraphOperationContractContext) {
+  return typeof format === 'function' ? format(context) : format;
+}
+
+function getRasterVectorFormat(value: GPUGraphValueDescriptor): GPURasterScalarFormat {
+  // Raster kernels operate on packed scalar vectors.
+  assert(
+    value.type === 'vector' &&
+      (value.format === 'float32' || value.format === 'uint32' || value.format === 'sint32')
+  );
+  return value.format;
 }
 
 function resolvePackedView<Format extends GPURasterScalarFormat>(
