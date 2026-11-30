@@ -219,6 +219,18 @@ it('GPUSplatGraphPicker reuses graph buffers and one GPU-visible indirect comman
     projectedRecordBuffer: {value: projectedRecordBuffer},
     sortedIndexBuffer: {value: sortedIndexBuffer},
     uniformBuffer: {value: uniformBuffer},
+    getPreparedDraw: {
+      value: () => ({
+        bindings: {
+          projectedRecords: projectedRecordBuffer,
+          sortedIds: sortedIndexBuffer,
+          graphUniforms: uniformBuffer
+        },
+        drawCommands: renderer.drawCommands,
+        batches: [...renderer.batches],
+        splatCapacity: renderer.capacity.splatCount
+      })
+    },
     capacity: {value: {splatCount: 3, batchCount: 2}},
     prepare: {
       value: () => {
@@ -345,6 +357,18 @@ it('GPUSplatGraphPicker serializes deferred readback across independently replac
     projectedRecordBuffer: {value: projectedRecordBuffer},
     sortedIndexBuffer: {value: sortedIndexBuffer},
     uniformBuffer: {value: uniformBuffer},
+    getPreparedDraw: {
+      value: () => ({
+        bindings: {
+          projectedRecords: projectedRecordBuffer,
+          sortedIds: sortedIndexBuffer,
+          graphUniforms: uniformBuffer
+        },
+        drawCommands: renderer.drawCommands,
+        batches: [...renderer.batches],
+        splatCapacity: renderer.capacity.splatCount
+      })
+    },
     capacity: {value: {splatCount: 1, batchCount: 1}},
     prepare: {
       value: () => {
@@ -498,6 +522,18 @@ it('GPUSplatGraphMixedRenderer composites shared-depth meshes around one graph i
     projectedRecordBuffer: {value: projectedRecordBuffer},
     sortedIndexBuffer: {value: sortedIndexBuffer},
     uniformBuffer: {value: uniformBuffer},
+    getPreparedDraw: {
+      value: () => ({
+        bindings: {
+          projectedRecords: projectedRecordBuffer,
+          sortedIds: sortedIndexBuffer,
+          graphUniforms: uniformBuffer
+        },
+        drawCommands: renderer.drawCommands,
+        batches: [...renderer.batches],
+        splatCapacity: renderer.capacity.splatCount
+      })
+    },
     capacity: {value: {splatCount: 1, batchCount: 1}},
     prepare: {
       value: () => {

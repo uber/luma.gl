@@ -192,7 +192,14 @@ it('consumes and refreshes a graph-produced selection in splat source row order'
       );
     };
 
+    expect(renderer.getPreparedDraw()).toBeUndefined();
     await checkRows([1, 2, 3, 4, 0]);
+    const submittedDraw = renderer.getPreparedDraw();
+    expect(submittedDraw?.bindings.projectedRecords).toBe(renderer.projectedRecordBuffer);
+    expect(submittedDraw?.bindings.sortedIds).toBe(renderer.sortedIndexBuffer);
+    expect(submittedDraw?.drawCommands).toBe(renderer.drawCommands);
+    expect(submittedDraw?.batches).toEqual([firstBatch, secondBatch]);
+
     const originalGraph = renderer.compiledGraph;
     const lastEncoding = renderer.lastEncoding;
     renderer.setProps({selectionMask: mask});
@@ -200,9 +207,11 @@ it('consumes and refreshes a graph-produced selection in splat source row order'
     brush.setRange([2, 2]);
     compiled.encode(abandoned.commandEncoder, {parameters: undefined});
     expect(renderer.prepare(abandoned)).toBeDefined();
+    expect(renderer.getPreparedDraw()).not.toBe(submittedDraw);
     expect(() => renderer.destroy()).toThrow('pending graph frame');
     abandoned.complete();
     expect(renderer.lastEncoding).toBe(lastEncoding);
+    expect(renderer.getPreparedDraw()).toBe(submittedDraw);
     const retainedDraw = await renderer.drawCommands.buffer.readAsync();
     expect(new DataView(retainedDraw.buffer, retainedDraw.byteOffset).getUint32(4, true)).toBe(5);
 

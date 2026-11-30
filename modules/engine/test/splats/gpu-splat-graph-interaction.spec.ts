@@ -12,6 +12,7 @@ import {
   type SplatSource
 } from '@luma.gl/engine/splats';
 import {getTestDevices} from '@luma.gl/core/test-utils';
+import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
 import {
   GPUSplatGraphMixedRenderer,
   GPUSplatGraphPicker
@@ -248,17 +249,19 @@ it('GPUSplatGraphMixedRenderer depth-tests real projected splats between opaque 
       usage: Buffer.COPY_DST | Buffer.MAP_READ
     });
     const drawOrder: string[] = [];
-    const beginPreparationPass = vi.spyOn(device.commandEncoder, 'beginRenderPass');
+    using frame = new GPUGraphFrame(device.createCommandEncoder());
+    const {commandEncoder} = frame;
+    const beginPreparationPass = vi.spyOn(commandEncoder, 'beginRenderPass');
 
     expect(
-      Boolean(mixedRenderer.predraw(device.commandEncoder)),
+      Boolean(mixedRenderer.predraw(frame)),
       'projects and globally sorts the Gaussian before opening the shared mesh render pass'
     ).toBe(true);
     expect(beginPreparationPass).not.toHaveBeenCalled();
     beginPreparationPass.mockRestore();
-    opaqueMesh.predraw(device.commandEncoder);
-    transparentMesh.predraw(device.commandEncoder);
-    const mixedPass = device.beginRenderPass({
+    opaqueMesh.predraw(commandEncoder);
+    transparentMesh.predraw(commandEncoder);
+    const mixedPass = commandEncoder.beginRenderPass({
       framebuffer,
       clearColor: [0, 0, 0, 0],
       clearDepth: 1
@@ -287,7 +290,8 @@ it('GPUSplatGraphMixedRenderer depth-tests real projected splats between opaque 
       'records opaque mesh, graph-visible Gaussian indirect draw, and transparent mesh'
     ).toBe(true);
     mixedPass.end();
-    device.submit();
+    frame.submit();
+    frame.complete();
     colorTexture.readBuffer({width: textureSize, height: textureSize}, readback);
     const mixedPixels = await readback.readAsync(0, pixelLayout.byteLength);
     const centerPixelOffset = 2 * pixelLayout.bytesPerRow + 2 * 4;

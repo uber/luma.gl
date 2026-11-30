@@ -52,6 +52,20 @@ import {
 } from './splat-spherical-harmonics';
 import type {SplatSortMode} from './splat-sort';
 
+/** Borrowed inputs for a pass that consumes the renderer's prepared visible rows. */
+export type GPUSplatPreparedDraw = {
+  readonly bindings: Readonly<{
+    graphUniforms: Buffer;
+    projectedRecords: Buffer;
+    sortedIds: Buffer;
+  }>;
+  /** Slot zero contains the GPU-counted indirect draw. */
+  readonly drawCommands: DrawCommandBuffer;
+  /** Source batches in the order encoded into the projected records. */
+  readonly batches: readonly GPUSplatData[];
+  readonly splatCapacity: number;
+};
+
 /** Camera, styling, borrowed data, and canvas clearing for graph-native Gaussian rendering. */
 export type GPUSplatGraphRendererProps = Omit<
   SplatRendererProps,
@@ -176,7 +190,7 @@ export class GPUSplatGraphRenderer {
   private allocatedBatchCapacity = 0;
   private hasExplicitToneMapping: boolean;
   private pendingPresentation?: GPUCommandGraphExecution;
-  private hasPreparedContent = false;
+  private preparedDraw?: GPUSplatPreparedDraw;
   private hasPresentedContent = false;
   private isDestroyed = false;
 
@@ -417,24 +431,23 @@ export class GPUSplatGraphRenderer {
     return this.recordFrame(target, false);
   }
 
+  /**
+   * Returns the borrowed bindings and command for the latest preparation.
+   * During a pending frame, record consumers on the same encoder. Reacquire the result after
+   * preparing or changing the renderer. Discard restores the previous draw when its storage survives.
+   */
+  getPreparedDraw(): GPUSplatPreparedDraw | undefined {
+    return this.preparedDraw;
+  }
+
   /** Draws prepared splats into a caller-owned render pass. */
   draw(renderPass: RenderPass, parameters?: RenderPipelineParameters): void {
-    if (
-      !this.hasPreparedContent ||
-      !this.batches.some(batch => batch.length > 0) ||
-      !this.model ||
-      !this.projectedRecordsBuffer ||
-      !this.sortedValuesBuffer
-    )
-      return;
+    const prepared = this.getPreparedDraw();
+    if (!prepared || !this.model || !this.batches.some(batch => batch.length > 0)) return;
     bindSplatPipeline(this.device, this.model, renderPass, this.hostPipelines, parameters);
     renderPass.setVertexArray(this.model.vertexArray);
-    renderPass.setBindings({
-      graphUniforms: this.batchUniforms[0],
-      projectedRecords: this.projectedRecordsBuffer,
-      sortedIds: this.sortedValuesBuffer
-    });
-    this.drawCommands.draw(renderPass, 0);
+    renderPass.setBindings(prepared.bindings);
+    prepared.drawCommands.draw(renderPass, 0);
   }
 
   private recordFrame(
@@ -444,7 +457,7 @@ export class GPUSplatGraphRenderer {
     if (this.isDestroyed) return undefined;
     const previousGraph = this.compiledGraph;
     const previousEncoding = this.lastEncoding;
-    const wasPrepared = this.hasPreparedContent;
+    const previousDraw = this.preparedDraw;
     const wasPresented = this.hasPresentedContent;
     return this.frameRecording.record(
       target,
@@ -453,7 +466,7 @@ export class GPUSplatGraphRenderer {
         // An interrupted execution cannot resume. Rebuild its commands on retry.
         const retainedGraph = previousGraph === this.compiledGraph;
         this.lastEncoding = retainedGraph ? previousEncoding : undefined;
-        this.hasPreparedContent = retainedGraph && wasPrepared;
+        this.preparedDraw = retainedGraph ? previousDraw : undefined;
         this.hasPresentedContent = wasPresented;
         this.pendingPresentation = undefined;
         this.requiresEncoding = true;
@@ -468,7 +481,7 @@ export class GPUSplatGraphRenderer {
     uploadEncoder?: CommandEncoder
   ): GPUCommandGraphEncoding | undefined {
     if (this.getRowCount() === 0) {
-      if (this.hasPreparedContent) {
+      if (this.preparedDraw) {
         writeSplatBuffer(
           this.drawCommands.buffer,
           new Uint32Array([0]),
@@ -476,7 +489,7 @@ export class GPUSplatGraphRenderer {
           this.drawCommands.getInstanceCountByteOffset(0)
         );
       }
-      this.hasPreparedContent = false;
+      this.preparedDraw = undefined;
       this.pendingPresentation = undefined;
       if (!includeRenderPass || !this.hasPresentedContent) {
         return undefined;
@@ -531,7 +544,18 @@ export class GPUSplatGraphRenderer {
     }
 
     this.writeBatchUniforms(uploadEncoder);
-    this.hasPreparedContent = true;
+    // A compiled graph supplies all three render bindings.
+    assert(this.projectedRecordsBuffer && this.sortedValuesBuffer && this.batchUniforms[0]);
+    this.preparedDraw = {
+      bindings: {
+        graphUniforms: this.batchUniforms[0],
+        projectedRecords: this.projectedRecordsBuffer,
+        sortedIds: this.sortedValuesBuffer
+      },
+      drawCommands: this.drawCommands,
+      batches: [...this.batches],
+      splatCapacity: this.allocatedSplatCapacity
+    };
     this.pendingPresentation = undefined;
     const options = {parameters: undefined, buffers: this.getSourceBufferOverrides()};
     if (includeRenderPass) {
@@ -1185,7 +1209,7 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
   }
 
   private releaseCompiledGraph(): void {
-    this.hasPreparedContent = false;
+    this.preparedDraw = undefined;
     this.pendingPresentation = undefined;
     this.compiledGraph?.destroy();
     this.compiledGraph = undefined;

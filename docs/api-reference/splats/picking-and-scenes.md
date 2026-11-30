@@ -78,15 +78,38 @@ const composition = new GPUSplatGraphMixedRenderer(graphRenderer, {
   depthCompare: 'less-equal'
 });
 
-composition.predraw(commandEncoder);
-const renderPass = device.beginRenderPass({framebuffer, clearDepth: 1});
+using frame = new GPUGraphFrame(device.createCommandEncoder());
+composition.predraw(frame);
+const renderPass = frame.commandEncoder.beginRenderPass({framebuffer, clearDepth: 1});
 composition.draw(renderPass, {opaqueMeshes, transparentMeshes});
 renderPass.end();
+frame.submit();
 ```
 
-Mixed rendering and picking share the renderer's projected records, sorted IDs and indirect draw
-command. The first consumer after a camera or data change records the compute work. Each consumer
-draws into its own target, so picking alone leaves the canvas untouched.
+Mixed rendering and picking share one prepared result. The first consumer after a camera or data
+change records the compute work. Each consumer draws into its own target, so picking alone leaves
+the canvas untouched.
+
+Use `graphRenderer.getPreparedDraw()` after `prepare()` to bind those same projected records,
+sorted IDs, and uniforms from your own pass. The result also includes the indirect draw commands
+and the source batches used to resolve picked IDs.
+
+```ts
+graphRenderer.prepare(frame);
+const prepared = graphRenderer.getPreparedDraw();
+if (prepared) {
+  const renderPass = frame.commandEncoder.beginRenderPass({framebuffer, clearDepth: 1});
+  renderPass.setPipeline(splatPipeline);
+  renderPass.setVertexArray(splatVertexArray);
+  renderPass.setBindings(prepared.bindings);
+  prepared.drawCommands.draw(renderPass, 0);
+  renderPass.end();
+}
+```
+
+When using a `GPUGraphFrame`, prepare once and keep all consumers on its encoder. The renderer restores
+the last prepared result on discard if its allocations survived. Reacquire the result after every
+preparation or renderer change.
 
 ## Related pages
 

@@ -110,7 +110,8 @@ export {
 } from './splat-renderer';
 export {
   GPUSplatGraphRenderer,
-  type GPUSplatGraphRendererProps
+  type GPUSplatGraphRendererProps,
+  type GPUSplatPreparedDraw
 } from './gpu-splat-graph-renderer';
 export {
   GPUPagedSplatRenderer,
