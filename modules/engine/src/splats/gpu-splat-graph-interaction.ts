@@ -244,7 +244,7 @@ export class GPUSplatGraphMixedRenderer {
     }
 
     const prepared = this.renderer.getPreparedDraw();
-    if (prepared && this.renderer.batches.some(batch => batch.length > 0)) {
+    if (prepared) {
       const model = this.getMixedModel(prepared);
       if (!model.pipeline.isErrored) {
         renderPass.setPipeline(model.pipeline);

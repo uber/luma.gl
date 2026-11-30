@@ -434,16 +434,19 @@ export class GPUSplatGraphRenderer {
   /**
    * Returns the borrowed bindings and command for the latest preparation.
    * During a pending frame, record consumers on the same encoder. Reacquire the result after
-   * preparing or changing the renderer. Discard restores the previous draw when its storage survives.
+   * preparing or changing the renderer. An empty source exposes no prepared draw. Discard restores
+   * the previous draw when its storage survives.
    */
   getPreparedDraw(): GPUSplatPreparedDraw | undefined {
-    return this.preparedDraw;
+    return this.preparedDraw && this.batches.some(batch => batch.length > 0)
+      ? this.preparedDraw
+      : undefined;
   }
 
   /** Draws prepared splats into a caller-owned render pass. */
   draw(renderPass: RenderPass, parameters?: RenderPipelineParameters): void {
     const prepared = this.getPreparedDraw();
-    if (!prepared || !this.model || !this.batches.some(batch => batch.length > 0)) return;
+    if (!prepared || !this.model) return;
     bindSplatPipeline(this.device, this.model, renderPass, this.hostPipelines, parameters);
     renderPass.setVertexArray(this.model.vertexArray);
     renderPass.setBindings(prepared.bindings);

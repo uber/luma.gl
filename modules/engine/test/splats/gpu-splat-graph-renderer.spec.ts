@@ -669,7 +669,12 @@ it('GPUSplatGraphRenderer reuses fixed graph slots across bounded residency fron
       false
     );
 
+    expect(renderer.getPreparedDraw()).toBeDefined();
     renderer.setProps({data: []});
+    expect(
+      renderer.getPreparedDraw(),
+      'hides stale draws before recording the empty frame'
+    ).toBeUndefined();
     const hostPass = device.beginRenderPass({clearColor: false, clearDepth: false});
     const draw = vi.spyOn(hostPass, 'drawIndirect');
     renderer.draw(hostPass);
