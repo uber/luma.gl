@@ -106,6 +106,32 @@ Call `frame.complete()` to publish the submitted ray-tracing result and advance 
 metadata, optional moment textures, and previous camera state together. Closing an
 unsubmitted frame discards all recorded work and leaves the last submitted history available.
 
+### Publish renderer and upscaler history together
+
+Pass the same `GPUGraphFrame` to both renderers. The upscaler samples the ray color
+written earlier on the same encoder. Supply matching depth and motion textures
+from your scene; the ray-tracing presentation framebuffer provides the color input.
+
+```ts
+import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
+
+// rayFramebuffer has rayColor as its renderable, sampleable color attachment.
+using frame = new GPUGraphFrame(device.createCommandEncoder());
+renderer.render({...options, framebuffer: rayFramebuffer}, frame);
+upscaler.render({
+  colorTexture: rayColor,
+  depthTexture: sceneDepth,
+  velocityTexture: sceneMotion,
+  currentJitter,
+  target: outputFramebuffer
+}, frame);
+if (shouldPresent) frame.submit();
+```
+
+Scope exit calls `frame.complete()`. Both renderers publish their pending history
+at that point if the frame was submitted. If you skip submission, both retain
+the history from the previous frame.
+
 ## Material support
 
 | Material feature | Ray-traced support |
