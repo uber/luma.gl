@@ -3,9 +3,12 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph, GPUCompaction} from '@luma.gl/graph/gpu-core';
 import {
   GPUGraphAlgorithmsData,
+  gpuGraphTopology,
+  gpuBreadthFirstSearch,
+  type GPUBreadthFirstSearchResult,
   GPUGraphAlgorithmsBreadthFirstSearch,
   GPUGraphAlgorithmsTopology,
   type GPUGraphAlgorithmsAdjacency,
@@ -289,6 +292,79 @@ const searchScenarios: SearchScenario[] = [
     maximumWorkgroups: 2
   }
 ];
+
+it('composes graph-owned CSR, shortest paths, and stable neighborhood compaction', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const buffers: Buffer[] = [];
+  const vectors: GPUVector[] = [];
+  const commandGraph = new GPUCommandGraph(device);
+  const createInput = (name: string, chunks: number[][]) =>
+    createInputVector(device, buffers, vectors, name, 'uint32', chunks);
+  const createOutput = (name: string, length: number) =>
+    createOutputVector(device, buffers, vectors, name, 'uint32', length);
+  try {
+    const graph = new GPUGraphAlgorithmsData({
+      vertexCount: 5,
+      sourceVertices: createInput('sources', [[0], [1, 2]]),
+      targetVertices: createInput('targets', [[1], [2, 3]])
+    });
+    commandGraph.add(gpuGraphTopology, {id: 'csr', graph});
+    const topology = commandGraph.getContribution<GPUGraphAlgorithmsTopology>('csr');
+    commandGraph.add(gpuBreadthFirstSearch, {
+      id: 'neighborhood',
+      topology,
+      seeds: createInput('seeds', [[0]]),
+      maxDepth: 2
+    });
+    const {distances, predecessors, mask} =
+      commandGraph.getContribution<GPUBreadthFirstSearchResult>('neighborhood');
+    const vertexIds = createInput('stable-ids', [[10, 20, 30, 40, 50]]);
+    const selected = createOutput('selected', graph.vertexCount);
+    const count = createOutput('count', 1);
+    commandGraph.add(
+      new GPUCompaction({
+        input: commandGraph.importGPUVector('stable-ids', vertexIds),
+        flags: commandGraph.importGPUVector('reachable', mask),
+        output: commandGraph.importGPUVector('selected', selected),
+        count: commandGraph.importGPUData('selected-count', count.data[0])
+      })
+    );
+    const compiled = commandGraph.compile();
+    try {
+      const encoder = device.createCommandEncoder();
+      compiled.encode(encoder, {parameters: undefined});
+      device.submit(encoder.finish());
+      expect(await readUint32Vector(distances)).toEqual([
+        0,
+        1,
+        2,
+        UNREACHABLE_VERTEX,
+        UNREACHABLE_VERTEX
+      ]);
+      expect(await readUint32Vector(predecessors)).toEqual([
+        UNREACHABLE_VERTEX,
+        0,
+        1,
+        UNREACHABLE_VERTEX,
+        UNREACHABLE_VERTEX
+      ]);
+      expect(await readUint32Vector(count)).toEqual([3]);
+      expect((await readUint32Vector(selected)).slice(0, 3)).toEqual([10, 20, 30]);
+    } finally {
+      compiled.destroy();
+    }
+    expect(mask.data[0].buffer.destroyed).toBe(true);
+    expect(topology.forward.offsets.data[0].buffer.destroyed).toBe(true);
+    expect(buffers.every(buffer => !buffer.destroyed)).toBe(true);
+  } finally {
+    commandGraph.destroy();
+    for (const vector of vectors) vector.destroy();
+    for (const buffer of buffers) buffer.destroy();
+  }
+});
 
 it('GPUGraphAlgorithmsBreadthFirstSearch plans bounded three-dimensional seed and vertex dispatch', () => {
   expect(getGPUGraphAlgorithmsBreadthFirstSearchDispatchLayout(0, 2)).toEqual({x: 1, y: 1, z: 1});

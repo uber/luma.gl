@@ -65,3 +65,11 @@ export type {GPUGraphAlgorithmsSpatialForceLayoutProps} from './gpu-graph-spatia
 
 export {addGPUGraphAlgorithmsModularity} from './gpu-graph-modularity-views';
 export type {GPUGraphAlgorithmsModularityViews} from './gpu-graph-modularity-views';
+
+export {
+  gpuGraphTopology,
+  gpuBreadthFirstSearch,
+  type GPUGraphTopologyProps,
+  type GPUBreadthFirstSearchProps,
+  type GPUBreadthFirstSearchResult
+} from './gpu-graph-traversal-contributions';

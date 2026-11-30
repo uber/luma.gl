@@ -49,6 +49,37 @@ equal-length parent ties select the numerically lowest stable vertex identifier.
 ignored, duplicate seeds are harmless, and the optional mask publishes zero or one per vertex.
 This is an unweighted shortest-path operation, not a weighted route or travel-time solver.
 
+### Build topology and traverse in one command graph
+
+Contribute a CSR build and a traversal using caller-owned edge and seed columns. The enclosing
+graph owns both the adjacency and the vertex-aligned results.
+
+```ts
+import {
+  gpuGraphTopology,
+  gpuBreadthFirstSearch,
+  type GPUGraphAlgorithmsTopology,
+  type GPUBreadthFirstSearchResult
+} from '@luma.gl/graph/gpu-graph-algorithms';
+
+graph.add(gpuGraphTopology, {id: 'csr', graph: edgeData});
+const topology = graph.getContribution<GPUGraphAlgorithmsTopology>('csr');
+graph.add(gpuBreadthFirstSearch, {
+  id: 'nearby',
+  topology,
+  seeds: selectedVertexIds,
+  maxDepth: 2
+});
+const {distances, predecessors, mask} =
+  graph.getContribution<GPUBreadthFirstSearchResult>('nearby');
+```
+
+Import the borrowed mask back into the same graph and use it as compaction flags or a rendering
+input. Both consumers share the traversal's storage and execute after it in the same submission.
+By default the topology reserves capacity for every source edge, including both orientations
+for an undirected graph. For a directed incoming search, request `reverse: true` when building
+topology. Use `capacity` to set an explicit limit and inspect the topology's overflow result.
+
 ## Find least-cost routes with GPUGraphAlgorithmsSingleSourceShortestPath
 
 **Question: Which route from my starting vertex costs the least when each connection has its own
