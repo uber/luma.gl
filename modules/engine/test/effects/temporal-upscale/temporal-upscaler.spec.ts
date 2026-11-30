@@ -36,6 +36,41 @@ it('static: 64 frames >=27 dB and >=3 dB improvement; native TAA improves raw in
   }
 });
 
+it('discarded upscaler frames preserve both histories and the next accumulated image', async context => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return context.skip();
+  const subject = createTemporalScene(device);
+  try {
+    const reference = createTemporalScene(device);
+    try {
+      const uninitialized = subject.getHistoryTexture();
+      subject.render(0, {}, {}, 'submit');
+      reference.render(0);
+      const published = subject.getHistoryTexture();
+      expect(published).not.toBe(uninitialized);
+
+      subject.render(1, {rectangle: false}, {resetHistory: true}, 'discard');
+      expect(subject.getHistoryTexture()).toBe(published);
+
+      subject.render(2, {}, {}, 'submit');
+      reference.render(2);
+      expect(subject.getHistoryTexture()).toBe(uninitialized);
+
+      const result = await subject.readOutput();
+      const expected = await reference.readOutput();
+      const maximum = result.reduce(
+        (error, value, index) => Math.max(error, Math.abs(value - expected[index])),
+        0
+      );
+      expect(maximum).toBeLessThanOrEqual(1 / 255);
+    } finally {
+      reference.destroy();
+    }
+  } finally {
+    subject.destroy();
+  }
+});
+
 it('motion: 48 frames >=22 dB and correct velocity beats negated velocity by >=3 dB', async context => {
   const device = await getWebGPUTestDevice();
   if (!device) return context.skip();

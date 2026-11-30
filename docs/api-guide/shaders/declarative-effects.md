@@ -877,13 +877,20 @@ pairs on resize, and destroy the compiled graph before releasing the pairs.
 
 #### How the WebGPU upscaler fits
 
+For direct rendering, pass a `GPUGraphFrame` to `upscaler.render(options, frame)`.
+Record the scene and upscaler on that frame's encoder, then call `frame.submit()` when
+the frame is ready. Call `frame.complete()` in a `finally` block to publish both histories
+after submission or retain the last submitted history when discarding.
+
 Use `TemporalUpscaler.addToGraph()` to schedule the same accumulation and
-sharpening kernels in a WebGPU command graph. Create output-sized
+sharpening passes in a WebGPU command graph. Create output-sized
 `GPUTextureHistory` pairs with sampled and render-attachment usage. Use
-`rgba16float` for accumulated color and `rg16float` for the auxiliary depth
-and weight. Import both pairs with `importTemporalGraphHistory()`.
+`rgba16float` for accumulated color and `rg16float` for auxiliary depth
+and weight. Import each pair with `importTemporalGraphHistory()`.
 
 ```ts
+import {GPUGraphFrame, GPUGraphFrameHistory} from '@luma.gl/graph/gpu-core';
+
 upscaler.addToGraph(graph, {
   color: sceneColor,
   depth: sceneDepth,
@@ -894,19 +901,31 @@ upscaler.addToGraph(graph, {
 });
 
 const compiled = graph.compile();
-// During each frame:
-compiled.encode(commandEncoder, {
-  parameters: {currentJitter, resetHistory, sharpness: 0.25},
-  textures: {...upscaleColor.getBindings(), ...upscaleAuxiliary.getBindings()}
-});
+const history = new GPUGraphFrameHistory<undefined>(
+  device,
+  [upscaleColor.historyTexture, upscaleAuxiliary.historyTexture],
+  undefined
+);
+
+function encodeUpscaledFrame(currentJitter, cameraCut, shouldPresent) {
+  const frame = new GPUGraphFrame(device.createCommandEncoder());
+  try {
+    const previous = history.beginFrame(frame, undefined);
+    compiled.encode(frame.commandEncoder, {
+      parameters: {currentJitter, resetHistory: cameraCut || !previous.valid, sharpness: 0.25},
+      textures: previous.textures
+    });
+    if (shouldPresent) frame.submit();
+  } finally {
+    frame.complete();
+  }
+}
 ```
 
-Set `resetHistory` on the first frame and camera cuts. After submitting the
-frame, advance both physical history pairs together. Accumulation reads both
-previous views and writes both current views as MRT attachments. Sharpening
-samples current color and writes the output. The velocity texture uses the
-shared XY convention and supplies expected previous depth and validity in Z/W.
-Recreate the compiled graph and history pairs after resizing.
+Accumulation samples both previous views and writes both current views as MRT attachments.
+Sharpening samples current color and writes the output. The velocity texture uses the shared
+XY convention and supplies expected previous depth and validity in Z/W. Recreate the compiled
+graph and history pairs after resizing.
 
 #### Chain graph GTAO and SSGI
 
