@@ -415,6 +415,18 @@ export class CompiledGPUSimpleExpressionGraph<Outputs extends GPUGraphOutputs = 
                 return arithmetic(expression.name as ArithmeticOp, first);
               }
               case 'binary': {
+                if (expression.operator === '>') {
+                  return retain(
+                    new GPUExpressionRowOperation(
+                      'greater-than',
+                      {
+                        left: asEvaluator(lower(expression.left)),
+                        right: asEvaluator(lower(expression.right))
+                      },
+                      getGPUExpressionFormat(expression, plan.formats)
+                    ).output
+                  );
+                }
                 const operation = (
                   {'+': 'add', '-': 'subtract', '*': 'multiply', '/': 'divide'} as const
                 )[expression.operator];

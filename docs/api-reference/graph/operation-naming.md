@@ -204,3 +204,42 @@ The definition declares `positions` with `access: 'read-write'` and has no produ
 ports. Its WebGPU `lower` hook records commands against the supplied vectors.
 The caller owns the sphere state and can bind another world's vectors to the same
 compiled step. Destroy each compiled program and caller-owned vector after use.
+
+## From sphere motion to selected IDs
+
+A frame can advance spheres, test their new heights and compact the matching IDs
+without a CPU readback between operations. This WebGPU example uses the
+`centers`, `motion` and `seconds` declarations and the `gpuAdvanceSpheres`
+step above. Append the following before compiling the simulation:
+
+```ts
+import {gpuCompact, gpuExpression} from '@luma.gl/graph/gpu-core';
+import type {GPUVector} from '@luma.gl/graph/gpu-data';
+
+simulation.addInput('ids', {type: 'vector', format: 'uint32'});
+simulation.addInput('height', {type: 'scalar', format: 'float32'});
+simulation.add(gpuExpression, {output: 'above', expression: 'centers.y > height'});
+simulation.add(gpuCompact, {input: 'ids', flags: 'above', output: 'selected', count: 'count'});
+
+const program = simulation.compile<Record<'selected' | 'count', GPUVector<'uint32'>>>(device, {
+  outputs: ['selected', 'count']
+});
+const bindings = {inputs: {ids, motion: velocities, seconds: 1, height: 1}, state: {centers: positions}};
+const encoder = device.createCommandEncoder();
+const first = program.prepare(bindings);
+const second = program.prepare(bindings);
+first.encode(encoder);
+second.encode(encoder);
+device.submit(encoder.finish());
+```
+
+Both frames borrow the same positions. Each has its own selection and count;
+only the first `count` IDs are valid, in source order. For IDs `[41, 17, 93]`
+starting at heights `[0, 1.5, 2.5]` with vertical velocities `[1, -0.25, -1]`,
+the first frame selects `[17, 93]` and the second selects `[41]`. A sphere
+exactly at the threshold is excluded. Each ID corresponds to the center at
+the same logical row; their physical chunk boundaries may differ.
+
+The graph manages the intermediate `above` flags. After submission, destroy
+both prepared executions and the encoder. Destroy each frame's `selected` and
+`count` vectors after consuming them, and destroy the program when finished.

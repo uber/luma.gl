@@ -17,7 +17,7 @@ export class GPUExpressionRowOperation extends Operation<Record<string, GPUDataE
   readonly output: GPUDataEvaluator;
 
   constructor(
-    readonly name: 'dot' | 'length' | 'equalAll' | 'select' | 'expression-mask',
+    readonly name: 'dot' | 'length' | 'equalAll' | 'select' | 'expression-mask' | 'greater-than',
     inputs: Record<string, GPUDataEvaluator>,
     format: GPUExpressionRowFormat
   ) {
@@ -47,9 +47,17 @@ export class GPUExpressionRowOperation extends Operation<Record<string, GPUDataE
     target: Buffer,
     scope?: GPUEvaluationScope
   ): Promise<OperationHandlerResult> {
-    if (this.name !== 'expression-mask' && !(this.name === 'select' && device.type === 'webgl'))
+    if (
+      this.name !== 'greater-than' &&
+      this.name !== 'expression-mask' &&
+      !(this.name === 'select' && device.type === 'webgl')
+    )
       return super.execute(device, target, scope);
-    const input = this.inputs['condition'];
+    const comparison = this.name === 'greater-than';
+    const input = comparison ? this.inputs['left'] : this.inputs['condition'];
+    const lane = (name: string, index: number) =>
+      `${name}[${this.inputs[name].size === 1 ? 0 : index}]`;
+    const greaterThan = (index: number) => `${lane('left', index)} > ${lane('right', index)}`;
     for (const dependency of this.dependencies) await dependency.evaluate(device, {scope});
     // Test truth in the condition's own type before the legacy select handler
     // coerces its inputs to the branch type (which could truncate 0.5 to zero).
@@ -62,27 +70,29 @@ export class GPUExpressionRowOperation extends Operation<Record<string, GPUDataE
         operationType: this.name === 'select' ? this.output.type : input.type,
         outputBuffer: target,
         expression: laneIndex => {
+          if (comparison) return `uint(${greaterThan(laneIndex)})`;
           if (this.name === 'expression-mask')
             return `uint(condition[${laneIndex}] != ${input.type === 'uint32' ? '0u' : input.type === 'sint32' ? '0' : '0.0'})`;
           // The legacy signed select handler emits a float zero. Keep its API
           // untouched and emit a correctly typed condition in the expression adapter.
-          const lane = (name: string) => `${name}[${this.inputs[name].size === 1 ? 0 : laneIndex}]`;
           const zero =
             this.output.type === 'uint32' ? '0u' : this.output.type === 'sint32' ? '0' : '0.0';
-          return `(${lane('condition')} != ${zero} ? ${lane('whenTrue')} : ${lane('whenFalse')})`;
+          return `(${lane('condition', laneIndex)} != ${zero} ? ${lane('whenTrue', laneIndex)} : ${lane('whenFalse', laneIndex)})`;
         }
       });
     } else {
       const {runRowComputation} = await import('./operations/webgpu/common/row-transform');
       runRowComputation({
         scope,
-        module: {name: 'expressionMask', source: '// numeric condition mask'},
+        module: {name: 'expressionPredicate', source: '// numeric predicate'},
         inputs: this.inputs,
         output: this.output,
         operationType: input.type,
         outputBuffer: target,
         expression: laneIndex =>
-          `select(0u, 1u, condition[${laneIndex}] != ${input.type === 'uint32' ? '0u' : input.type === 'sint32' ? '0i' : '0.0'})`
+          comparison
+            ? `select(0u, 1u, ${greaterThan(laneIndex)})`
+            : `select(0u, 1u, condition[${laneIndex}] != ${input.type === 'uint32' ? '0u' : input.type === 'sint32' ? '0i' : '0.0'})`
       });
     }
     return {success: true};

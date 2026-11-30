@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {expect, test} from 'vitest';
+import {expect, test, vi} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, gpuUpload, gpuCompact} from '@luma.gl/graph';
+import {GPUGraph, gpuUpload, gpuCompact, gpuExpression} from '@luma.gl/graph';
 import {gpuConnectedComponents, gpuVertexDegree} from '@luma.gl/graph/gpu-graph-algorithms';
 import {gpuMultiplyAdd, gpuDotProduct} from '@luma.gl/graph/gpu-core';
 import {Buffer} from '@luma.gl/core';
@@ -158,5 +158,102 @@ test('free sphere motion advances borrowed state twice on a caller encoder', asy
     compiled.destroy();
     positions.destroy();
     velocities.destroy();
+  }
+});
+
+test('sphere motion feeds a height mask and stable ID compaction across two frames', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const sphereRows = (chunks: number[][]) =>
+    new GPUVector({
+      type: 'data',
+      format: 'float32x4',
+      ownsData: true,
+      data: chunks.map(
+        rows =>
+          new GPUData({
+            format: 'float32x4',
+            length: rows.length / 4,
+            ownsBuffer: true,
+            buffer: device.createBuffer({
+              data: new Float32Array(rows),
+              usage: Buffer.STORAGE | Buffer.COPY_SRC | Buffer.COPY_DST
+            })
+          })
+      )
+    });
+  const centers = sphereRows([
+    [0, 0, 0, 1],
+    [0, 1.5, 0, 1, 0, 2.5, 0, 1]
+  ]);
+  const motion = sphereRows([[0, 1, 0, 1, 0, -0.25, 0, 1, 0, -1, 0, 1]]);
+  const graph = new GPUGraph();
+  graph.addState('centers', {type: 'vector', format: 'float32x4'});
+  graph.addInput('motion', {type: 'vector', format: 'float32x4'});
+  graph.addInput('seconds', {type: 'scalar', format: 'float32'});
+  graph.addInput('height', {type: 'scalar', format: 'float32'});
+  graph.addInput('ids', {type: 'vector', format: 'uint32'});
+  const ids = new GPUVector({
+    type: 'data',
+    format: 'uint32',
+    ownsData: true,
+    data: [
+      new GPUData({
+        format: 'uint32',
+        length: 3,
+        ownsBuffer: true,
+        buffer: device.createBuffer({
+          data: new Uint32Array([41, 17, 93]),
+          usage: Buffer.STORAGE | Buffer.COPY_SRC | Buffer.COPY_DST
+        })
+      })
+    ]
+  });
+  graph.add(gpuAdvanceSpheres, {positions: 'centers', velocities: 'motion', timeStep: 'seconds'});
+  graph.add(gpuExpression, {output: 'above', expression: 'centers.y > height'});
+  graph.add(gpuCompact, {input: 'ids', flags: 'above', output: 'selected', count: 'count'});
+  const program = graph.compile<Record<'selected' | 'count', GPUVector<'uint32'>>>(device, {
+    outputs: ['selected', 'count']
+  });
+  const encoder = device.createCommandEncoder();
+  const frames = [];
+  const submit = vi.spyOn(device, 'submit');
+  try {
+    for (let index = 0; index < 2; index++) {
+      const frame = program.prepare({
+        inputs: {ids, motion, seconds: 1, height: 1},
+        state: {centers}
+      });
+      frames.push(frame);
+      frame.encode(encoder);
+    }
+    expect(submit).not.toHaveBeenCalled();
+    device.submit(encoder.finish());
+    expect(submit).toHaveBeenCalledTimes(1);
+    for (const [index, {outputs}] of frames.entries()) {
+      const read = async (vector: GPUVector<'uint32'>, length: number) => {
+        const chunk = vector.data[0];
+        const bytes = await chunk.buffer.readAsync(chunk.byteOffset, length * 4);
+        return Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset, length));
+      };
+      const [count] = await read(outputs.count, 1);
+      const expected = index === 0 ? [17, 93] : [41];
+      expect(count).toBe(expected.length);
+      expect(await read(outputs.selected, count)).toEqual(expected);
+    }
+  } finally {
+    submit.mockRestore();
+    for (const frame of frames) {
+      frame.destroy();
+      frame.outputs.selected.destroy();
+      frame.outputs.count.destroy();
+    }
+    encoder.destroy();
+    program.destroy();
+    ids.destroy();
+    centers.destroy();
+    motion.destroy();
   }
 });

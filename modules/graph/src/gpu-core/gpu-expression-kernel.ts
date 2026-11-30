@@ -100,8 +100,10 @@ export class GPUExpressionKernel {
           }
           return `${expression.name}(${expression.arguments.map(argument => emit(argument, laneIndex)).join(', ')})`;
         }
-        case 'binary':
-          return `(${emit(expression.left, laneIndex)} ${expression.operator} ${emit(expression.right, laneIndex)})`;
+        case 'binary': {
+          const result = `(${emit(expression.left, laneIndex)} ${expression.operator} ${emit(expression.right, laneIndex)})`;
+          return expression.operator === '>' ? `select(0u, 1u, ${result})` : result;
+        }
         case 'reference': {
           const index = this.vectorNames.indexOf(expression.name);
           const {components, componentType} = getGPUExpressionRowInfo(

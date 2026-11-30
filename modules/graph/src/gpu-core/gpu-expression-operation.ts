@@ -88,7 +88,12 @@ export type GPUExpression =
   | {kind: 'construct'; width: number; arguments: GPUExpression[]}
   | {kind: 'cast'; format: GPUExpressionFormat; argument: GPUExpression}
   | {kind: 'call'; name: GPUExpressionFunction; arguments: GPUExpression[]}
-  | {kind: 'binary'; operator: '+' | '-' | '*' | '/'; left: GPUExpression; right: GPUExpression};
+  | {
+      kind: 'binary';
+      operator: '+' | '-' | '*' | '/' | '>';
+      left: GPUExpression;
+      right: GPUExpression;
+    };
 
 /** @internal */
 export function parseGPUExpression(expression: string | GPUExpressionAST): GPUExpression {
@@ -157,10 +162,10 @@ export function parseGPUExpression(expression: string | GPUExpressionAST): GPUEx
         };
       }
       case 'BinaryExpression':
-        if (['+', '-', '*', '/'].includes(node.operator))
+        if (['+', '-', '*', '/', '>'].includes(node.operator))
           return {
             kind: 'binary',
-            operator: node.operator as '+' | '-' | '*' | '/',
+            operator: node.operator as '+' | '-' | '*' | '/' | '>',
             left: visit(node.left),
             right: visit(node.right)
           };
@@ -285,7 +290,10 @@ export function getGPUExpressionFormat(
         if (expression.name === 'dot' && first.components !== second.components)
           throw new Error('dot requires matching row widths');
       }
-      if (argumentTypes.some(argument => argument.componentType !== 'float32'))
+      const comparison = expression.kind === 'binary' && expression.operator === '>';
+      if (comparison && argumentTypes[0].componentType !== argumentTypes[1].componentType)
+        throw new Error('Comparison requires matching component types');
+      if (!comparison && argumentTypes.some(argument => argument.componentType !== 'float32'))
         throw new Error('Arithmetic requires float32 operands; use an explicit float32 cast');
       if (expression.kind === 'call' && (expression.name === 'dot' || expression.name === 'length'))
         return 'float32';
@@ -296,7 +304,7 @@ export function getGPUExpressionFormat(
         )
       )
         throw new Error('Expression row widths must match or broadcast from one component');
-      return makeGPUExpressionRowFormat('float32', components);
+      return makeGPUExpressionRowFormat(comparison ? 'uint32' : 'float32', components);
     }
   }
 }

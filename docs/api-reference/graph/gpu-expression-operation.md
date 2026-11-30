@@ -66,6 +66,7 @@ Arithmetic operands must have float32 components; use explicit casts for integer
 | `dot(x, y)` | Sum component products **within each row** | `dot(positions, directions)` |
 | `length(x)` | Euclidean magnitude **within each row** | `length(positions)` |
 | `equalAll(x, y)` | All components equal; one uint32 0/1 per row | `equalAll(ids, targetIds)` |
+| `left > right` | Strict component-wise comparison of matching numeric types, with scalar broadcasting. Produces uint32 flags. | `centers.y > height` |
 | `select(condition, whenTrue, whenFalse)` | Choose values using a numeric condition | `select(mask, colors, vec4(0))` |
 
 These are the complete supported operators and function names; JavaScript's broader
@@ -84,11 +85,10 @@ const operation = new GPUExpressionOperation({
 ```
 
 Supported expressions contain declared identifiers, finite numeric literals, parentheses,
-unary negation, binary `+`, `-`, `*`, `/`, and the function calls described below. Operators act elementwise; scalars broadcast to
+unary negation, binary `+`, `-`, `*`, `/`, `>`, and the function calls described below. Operators act elementwise; scalars broadcast to
 vector rows. Execution-sized vector outputs require a vector input; inferred constant rows have length one. Scalar expressions produce a
 one-row output vector with the declared numeric format. Use `equalAll` and `select` for
-equality and conditional value selection; JavaScript comparison and ternary operators are
-not supported. Parsing successfully in math.gl does not imply support by the GPU compiler.
+equality and conditional value selection. Parsing successfully in math.gl does not imply support by the GPU compiler.
 
 Compilation rejects undeclared identifiers, incompatible formats, duplicate expression
 writers, forward references to expression outputs, and unsupported syntax. Add producers
@@ -326,7 +326,7 @@ easier to locate; the default is `<output>-expression`.
 | `positions[0]`, `positions.rgba` | Use static `.xyzw` selectors. |
 | `x == y`, `condition ? a : b` | Use `equalAll(x, y)` and `select(condition, a, b)`. |
 
-Assignments, arbitrary calls, logical/comparison operators, computed indexing, and general
+Assignments, arbitrary calls, logical operators and comparisons other than `>`, computed indexing, and general
 JavaScript objects are unsupported. Expressions cannot gather other rows, generate sequences,
 perform whole-vector reductions, or process variable-length rows. Use dedicated graph/evaluator
 operations for those tasks. Physical formats such as float16, narrow integers, normalized
