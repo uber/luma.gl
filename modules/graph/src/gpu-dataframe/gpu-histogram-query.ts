@@ -4,14 +4,14 @@
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuDF.
 
 import type {GPUTypeMap} from '@luma.gl/graph/gpu-tables';
-import type {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {gpuCommandGraphContribution, type GPUCommandGraph} from '@luma.gl/graph/gpu-core';
 import type {GPUDataFrameQuery} from './gpu-data-frame-query';
 import {
   getGPUDataFrameAnalyticColumnFormat,
   type GPUDataFrameScalarColumnNames
 } from './gpu-global-aggregation-query';
 import {
-  compileGPUDataFrameHistogram,
+  planGPUDataFrameHistogram,
   type CompiledGPUDataFrameHistogram
 } from './gpu-histogram-compiler';
 import type {GPUDataFrameQueryParameters} from './gpu-query-compiler';
@@ -69,14 +69,25 @@ export class GPUDataFrameHistogramQuery<
 
   /** Adds histogram work to the same reusable graph as source filtering and derived expressions. */
   compile(graph: GPUCommandGraph<GPUDataFrameQueryParameters>): CompiledGPUDataFrameHistogram {
-    return compileGPUDataFrameHistogram<Source, Pick<Logical, SelectedColumns>>(
+    return this.createPlan().compile(graph);
+  }
+
+  /** Adds dense histogram bins and counts to the enclosing command graph. */
+  [gpuCommandGraphContribution](
+    graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+    options: {id: string}
+  ) {
+    return this.createPlan()[gpuCommandGraphContribution](graph, options);
+  }
+
+  private createPlan() {
+    return planGPUDataFrameHistogram<Source, Pick<Logical, SelectedColumns>>(
       this.query.source,
       this.query.predicates,
       this.query.selectedColumns,
       this.query.derivedColumns,
       this.column,
-      this.options,
-      graph
+      this.options
     );
   }
 }

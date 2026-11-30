@@ -55,6 +55,7 @@ export type {
 } from './gpu-global-aggregation-query';
 export {GPUDataFrameHistogramQuery} from './gpu-histogram-query';
 export type {GPUDataFrameHistogramOptions} from './gpu-histogram-query';
+export type {GPUDataFrameHistogramResult} from './gpu-histogram-compiler';
 export {GPUDataFrameGlobalSortQuery, GPUDataFrameSortQuery} from './gpu-sort-query';
 export type {GPUDataFrameSortOptions} from './gpu-sort-query';
 export {GPUDataFrameJoinQuery, GPUDataFrameLookupQuery} from './gpu-join-query';

@@ -4,7 +4,7 @@
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuDF.
 
 import type {GPUTypeMap} from '@luma.gl/graph/gpu-tables';
-import type {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {gpuCommandGraphContribution, type GPUCommandGraph} from '@luma.gl/graph/gpu-core';
 import type {GPUDataFrameQuery} from './gpu-data-frame-query';
 import {getGPUExpressionResultFormats} from './gpu-expression';
 import {
@@ -100,6 +100,18 @@ export class GPUDataFrameAggregationQuery<
   compile(
     graph: GPUCommandGraph<GPUDataFrameQueryParameters>
   ): CompiledGPUDataFrameAggregation<GPUDataFrameGlobalAggregationResult<Logical, Definitions>> {
+    return this.createPlan().compile(graph);
+  }
+
+  /** Adds a singleton reduction result to the enclosing command graph. */
+  [gpuCommandGraphContribution](
+    graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+    options: {id: string}
+  ) {
+    return this.createPlan()[gpuCommandGraphContribution](graph, options);
+  }
+
+  private createPlan() {
     return planGPUDataFrameAggregation<
       Source,
       Pick<Logical, SelectedColumns>,
@@ -110,7 +122,7 @@ export class GPUDataFrameAggregationQuery<
       this.query.selectedColumns,
       this.query.derivedColumns,
       this.definitions
-    ).compile(graph);
+    );
   }
 }
 
