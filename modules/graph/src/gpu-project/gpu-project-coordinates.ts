@@ -17,7 +17,7 @@ import {
   type GPUCommandGraphContributor
 } from '../gpu-core/gpu-command-node';
 import {createTransientView} from '../gpu-core/graph-data-view-utils';
-import {GPUCommandOperation} from '../gpu-core/gpu-command-operation';
+import {gpuCommand, type GPUCommandOperation} from '../gpu-core/gpu-command-operation';
 import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
 import {CPUProjectionOperation, type CPUProjectionOperationProps} from './cpu-projection-operation';
 import {GPUProjectionProgram} from './gpu-projection-program';
@@ -84,7 +84,7 @@ function bindProjectCoordinates(
   const outputs = validity === undefined ? [output] : [output, validity];
   // Projection writes distinct rows and masks without mutating its inputs.
   assert(new Set([...inputs, ...outputs]).size === inputs.length + outputs.length);
-  return new GPUCommandOperation({
+  return gpuCommand.bind({
     id,
     ports: {
       input,

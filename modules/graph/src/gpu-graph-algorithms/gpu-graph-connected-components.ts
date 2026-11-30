@@ -5,7 +5,7 @@
 
 import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
 import {assert, type Buffer} from '@luma.gl/core';
-import {GPUCommandOperation} from '../gpu-core/gpu-command-operation';
+import {gpuCommand, type GPUCommandOperation} from '../gpu-core/gpu-command-operation';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import type {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
@@ -83,7 +83,7 @@ export const namedConnectedComponents = {
     validateIterations(iterations, id);
     // CSR offsets include a uint32 sentinel after the last vertex.
     assert(Number.isSafeInteger(vertexCount) && vertexCount >= 0 && vertexCount < 0xffffffff);
-    return new GPUCommandOperation({
+    return gpuCommand.bind({
       id,
       ports: {offsets, neighbors, output},
       contract: {

@@ -4,7 +4,7 @@
 
 import {assert, Buffer} from '@luma.gl/core';
 import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
-import {GPUCommandOperation} from '../gpu-core/gpu-command-operation';
+import {gpuCommand} from '../gpu-core/gpu-command-operation';
 import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
 import {createTransientView} from '../gpu-core/graph-data-view-utils';
 import {
@@ -122,7 +122,7 @@ export const gpuMeshFaceNormals = {
   type: 'mesh-face-normals',
   bind({positions, indices, output, areaWeighted}: GPUMeshFaceNormalsProps) {
     const id = output + '-mesh-face-normals';
-    return new GPUCommandOperation({
+    return gpuCommand.bind({
       id,
       ports: {positions, indices, output},
       contract: {
@@ -187,7 +187,7 @@ export const gpuMeshVertexNormals = {
   type: 'mesh-vertex-normals',
   bind({faceNormals, offsets, faceIndices, output}: GPUMeshVertexNormalsOperationProps) {
     const id = output + '-mesh-vertex-normals';
-    return new GPUCommandOperation({
+    return gpuCommand.bind({
       id,
       ports: {faceNormals, offsets, faceIndices, output},
       contract: {

@@ -1,6 +1,6 @@
 # GPUSimpleGraph
 
-A thin evaluator-backed executor using GPUGraphOperationInstance metadata and GPUCompositeOperation grouping. Import it from `@luma.gl/graph/gpu-simple-graph`.
+A thin evaluator-backed executor using GPUGraphOperationInstance metadata and composite grouping. Import it from `@luma.gl/graph/gpu-simple-graph`.
 
 New code uses `GPUSimpleGraphValue` and `simpleGraphOperations` to author expressions.
 The compiled graph owns the internal evaluators and their dependencies. The existing
@@ -27,19 +27,19 @@ caller-owned evaluators. No GPGPU APIs are removed in this first phase.
 
 ## Existing semantic operations
 
-SimpleGraph executes the existing `GPUGraphScalarLiteral`, `GPUGraphScalarOperation`, and `GPUGraphVectorMADD`
+SimpleGraph executes the existing `gpuScalarLiteral`, `scalarArithmetic`, `scalarCompare`, and `gpuMultiplyAdd`
 operations without changing their definitions or the full graph compiler:
 
 ```typescript
-import {GPUGraph, GPUGraphScalarLiteral, GPUGraphVectorMADD} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, gpuScalarLiteral, gpuMultiplyAdd} from '@luma.gl/graph/gpu-graph';
 
 const program = new GPUGraph();
 const input = program.compiler.vector('input', 'float32', inputVector.length, {external: true});
 const output = program.compiler.vector('output', 'float32', inputVector.length);
 const scale = program.compiler.scalar('scale', 'float32');
 program.add([
-  new GPUGraphScalarLiteral({output: scale, value: 2}),
-  new GPUGraphVectorMADD({input, scale, addend: input, output})
+  gpuScalarLiteral.bind({output: scale, value: 2}),
+  gpuMultiplyAdd.bind({input, scale, addend: input, output})
 ]);
 const bindings = {vectors: {input: inputVector}};
 const compiled = new GPUSimpleGraph(device).add(program.operations).compile({

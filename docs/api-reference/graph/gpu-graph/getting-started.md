@@ -40,8 +40,8 @@ containing three float32 rows: `[1, 2, 3]`. The [executable walkthrough](https:/
 includes the upload, readback, and cleanup on failure.
 
 ```typescript
-const compiledGraph = graph.compile(device, {outputs: {result: {type: 'vector', format: 'float32'}}});
-const {result} = await compiledGraph.run({inputs: {values, scale: 2}});
+const compiled = graph.compile(device, {outputs: {result: {type: 'vector', format: 'float32'}}});
+const {result} = await compiled.run({inputs: {values, scale: 2}});
 try {
   const chunk = result.data[0];
   const bytes = await chunk.buffer.readAsync(chunk.byteOffset, 12);

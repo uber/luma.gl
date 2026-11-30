@@ -67,7 +67,7 @@ count remains a separate graph value; select it explicitly if the caller needs i
 
 ## Texture copies
 
-On WebGPU, the same `GPUCopyOperation({input, output})` also copies named texture values in
+On WebGPU, the same `graph.add(gpuCopy, {input, output})` also copies named texture values in
 GPUGraph and reusable SimpleGraph. It preserves format, extent, and selected mip/layer ranges,
 without sampling or conversion. See [texture bindings](gpu-graph-textures.md) for declarations,
 caller-owned encoding, and output ownership. Vector copy behavior is unchanged.
