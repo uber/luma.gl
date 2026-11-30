@@ -710,6 +710,20 @@ it('RayTracingSceneRenderer builds and traverses Morton TLAS and mesh BLAS withi
       'nearest-hit and shadow traversal recover when a previously empty scene is repopulated'
     ).toBe(3);
 
+    const beforeResize = getRayTracingFrameResources(renderer, options.id);
+    const historyBeforeResize = beforeResize.colorHistory.previousTexture;
+    const discardedResize = new GPUGraphFrame(device.createCommandEncoder());
+    try {
+      expect(
+        renderer.render({...options, width: 16, height: 16}, discardedResize).rayTracing
+          ?.internalWidth
+      ).toBe(8);
+    } finally {
+      discardedResize.complete();
+    }
+    expect(getRayTracingFrameResources(renderer, options.id)).toBe(beforeResize);
+    expect(beforeResize.colorHistory.previousTexture).toBe(historyBeforeResize);
+
     const resizedStatistics = renderer.render({...options, width: 16, height: 16});
     device.submit();
     expect(

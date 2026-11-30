@@ -36,6 +36,7 @@ test('graph frames settle texture roles and CPU state together and retain invali
   try {
     {
       using frame = new GPUGraphFrame(device.createCommandEncoder());
+      expect(() => new GPUGraphFrame(frame.commandEncoder)).toThrow(/unclaimed/);
       const previous = history.beginFrame(frame, {camera: 1});
       independent.beginFrame(frame, {phase: 1});
       expect(previous.valid).toBe(false);

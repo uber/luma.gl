@@ -6,6 +6,7 @@ import type {CommandEncoder, Device, Texture} from '@luma.gl/core';
 import {GPUTextureHistory} from './gpu-texture-history';
 
 const dispose: typeof Symbol.dispose = Symbol.dispose ?? Symbol.for('Symbol.dispose');
+const claimedEncoders = new WeakSet<CommandEncoder>();
 
 /** Identifiers for the read and write roles of one borrowed texture pair. */
 export type GPUGraphFrameHistoryTexture = {
@@ -33,10 +34,12 @@ export class GPUGraphFrame {
     if (
       this.device.type !== 'webgpu' ||
       commandEncoder === this.device.commandEncoder ||
-      commandEncoder.destroyed
+      commandEncoder.destroyed ||
+      claimedEncoders.has(commandEncoder)
     ) {
-      throw new Error('A graph frame requires a live, dedicated WebGPU command encoder');
+      throw new Error('A graph frame requires an unclaimed, live WebGPU command encoder');
     }
+    claimedEncoders.add(commandEncoder);
   }
 
   /** Finishes and submits this frame once. History becomes visible when complete() closes it. */
@@ -44,6 +47,7 @@ export class GPUGraphFrame {
     this.assertRecording();
     this.status = 'failed';
     if (this.device.isLost) throw new Error('Cannot submit a graph frame on a lost device');
+    if (this.commandEncoder.destroyed) throw new Error('Graph frame encoder is already closed');
     const commands = this.commandEncoder.finish();
     try {
       this.device.submit(commands);
