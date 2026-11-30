@@ -93,9 +93,8 @@ sharpening, and finally output dithering.
 
 Use a 3D cube to map RGB jointly, or a 1D shaper to map channels separately.
 The [loaders.gl Cube loader](https://loaders.gl/docs/modules/images/color-lut)
-in version 5.0.3 can decode a standalone Adobe Cube table. The example
-below loads a standalone 3D cube and passes its samples and domain to the
-renderer.
+decodes Adobe Cube files and combined Resolve-style files. The example below
+loads a standalone 3D cube and passes its samples and input domain to the renderer.
 
 `packColorLut` fills a numeric texture without converting its color space
 or clipping the samples. Pass `device.limits.maxTextureDimension2D`. The
@@ -149,11 +148,9 @@ For a standalone 1D table, pack it with `dimension: 'shaper'`. Bind it as
 `colorLutShaper`, set `mode: 'shaper'`, and pass `shaperSize`,
 `shaperDomainMin`, and `shaperDomainMax` from the decoded table.
 
-Resolve-style files can contain both tables. Decoding one combined file
-requires a version of loaders.gl that includes
-[combined Cube support](https://github.com/visgl/loaders.gl/pull/4678);
-5.0.3 rejects combined files. With a compatible loader, pack the decoded
-cube and its `shaper` separately, bind both textures, and set
+For a combined Resolve-style file, decode it once. The result contains the 3D
+cube and a separate 1D `shaper` with its own input domain. Pack the tables
+separately, bind them as `colorLut` and `colorLutShaper`, and set
 `mode: 'shaper-cube'` with both sizes and input domains. The shaper runs first.
 You can also supply independently decoded tables in this mode.
 
