@@ -11,7 +11,7 @@ import {
   type SplatSource
 } from '@luma.gl/engine/splats';
 import {getTestDevices, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph, GPUGraphFrame} from '@luma.gl/graph/gpu-core';
 import {
   gpuCrossfilterSelection,
   type GPUCrossfilterSelectionResult
@@ -34,7 +34,13 @@ it('GPUSplatGraphRenderer projects, culls, globally sorts, and indirectly draws 
       clearColor: [0, 0, 0, 0]
     });
 
-    const encoding = renderer.encode(device.commandEncoder);
+    using abandoned = new GPUGraphFrame(device.createCommandEncoder());
+    expect(renderer.encode(abandoned)).toBeDefined();
+    abandoned.complete();
+    expect(renderer.lastEncoding).toBeUndefined();
+
+    using frame = new GPUGraphFrame(device.createCommandEncoder());
+    const encoding = renderer.encode(frame);
     expect(
       Boolean(encoding),
       'encodes every projection, global sort, and render node into the caller encoder'
@@ -55,7 +61,8 @@ it('GPUSplatGraphRenderer projects, culls, globally sorts, and indirectly draws 
       renderer.stats.drawCallCount,
       'renders all source batches through one indirect draw'
     ).toBe(1);
-    device.submit();
+    frame.submit();
+    frame.complete();
 
     if (isSoftwareBackedGraphDevice(device)) {
       void 0;
@@ -166,18 +173,15 @@ it('consumes and refreshes a graph-produced selection in splat source row order'
     using compiled = graph.compile();
 
     const checkRows = async (expectedIds: number[], range?: [number, number]): Promise<void> => {
-      const encoder = device.createCommandEncoder();
-      try {
-        if (range) {
-          brush.setRange(range);
-          compiled.encode(encoder, {parameters: undefined});
-        }
-        renderer.setProps({selectionMask: range ? mask : undefined});
-        expect(renderer.prepare(encoder)).toBeDefined();
-        device.submit(encoder.finish());
-      } finally {
-        encoder.destroy();
+      renderer.setProps({selectionMask: range ? mask : undefined});
+      using frame = new GPUGraphFrame(device.createCommandEncoder());
+      if (range) {
+        brush.setRange(range);
+        compiled.encode(frame.commandEncoder, {parameters: undefined});
       }
+      expect(renderer.prepare(frame)).toBeDefined();
+      frame.submit();
+      frame.complete();
       const drawBytes = await renderer.drawCommands.buffer.readAsync();
       expect(new DataView(drawBytes.buffer, drawBytes.byteOffset).getUint32(4, true)).toBe(
         expectedIds.length
@@ -190,6 +194,18 @@ it('consumes and refreshes a graph-produced selection in splat source row order'
 
     await checkRows([1, 2, 3, 4, 0]);
     const originalGraph = renderer.compiledGraph;
+    const lastEncoding = renderer.lastEncoding;
+    renderer.setProps({selectionMask: mask});
+    using abandoned = new GPUGraphFrame(device.createCommandEncoder());
+    brush.setRange([2, 2]);
+    compiled.encode(abandoned.commandEncoder, {parameters: undefined});
+    expect(renderer.prepare(abandoned)).toBeDefined();
+    expect(() => renderer.destroy()).toThrow('pending graph frame');
+    abandoned.complete();
+    expect(renderer.lastEncoding).toBe(lastEncoding);
+    const retainedDraw = await renderer.drawCommands.buffer.readAsync();
+    expect(new DataView(retainedDraw.buffer, retainedDraw.byteOffset).getUint32(4, true)).toBe(5);
+
     await checkRows([1, 2], [2, 2]);
     await checkRows([4, 0], [1, 1]);
     await checkRows([], [4, 4]);

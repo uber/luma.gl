@@ -22,12 +22,14 @@ import {
   GPUSort,
   type CompiledGPUCommandGraph,
   type GPUCommandGraphExecution,
+  type GPUGraphFrame,
   type GPUCommandGraphStats,
   type GraphBufferHandle,
   type GraphDataView,
   type GraphImportedBuffer
 } from '@luma.gl/graph/gpu-core';
 import type {GPUVector} from '@luma.gl/graph/gpu-data';
+import {SplatFrameRecording, writeSplatBuffer} from './splat-frame-recording';
 import {bindSplatPipeline} from './splat-render-pipeline';
 import {GPUSplatData} from './splat-data';
 import {
@@ -168,6 +170,7 @@ export class GPUSplatGraphRenderer {
   private semanticExcludeCount = 0;
   private semanticSelectionCapacity = 0;
   private requiresGraphRebuild = true;
+  private readonly frameRecording = new SplatFrameRecording();
   private requiresEncoding = true;
   private allocatedSplatCapacity = 0;
   private allocatedBatchCapacity = 0;
@@ -263,6 +266,7 @@ export class GPUSplatGraphRenderer {
 
   /** Borrows one source batch while preserving its original GPU column allocations. */
   appendData(batch: GPUSplatData): void {
+    this.frameRecording.assertIdle();
     if (this.isDestroyed || batch.destroyed || batch.device !== this.device) {
       throw new Error('GPUSplatGraphRenderer requires live data prepared on its own device');
     }
@@ -291,6 +295,7 @@ export class GPUSplatGraphRenderer {
       Omit<GPUSplatGraphRendererProps, 'clearColor' | 'expectedSplatCount' | 'expectedBatchCount'>
     >
   ): void {
+    this.frameRecording.assertIdle();
     if (props.data !== undefined) {
       const replacementBatches = normalizeSplatGraphBatches(props.data);
       const matchesRetainedBatches =
@@ -403,13 +408,13 @@ export class GPUSplatGraphRenderer {
    * The caller still owns command submission. An unchanged scene or an initially empty source
    * returns `undefined`; transitioning from presented content to an empty frontier clears once.
    */
-  encode(commandEncoder: CommandEncoder): GPUCommandGraphEncoding | undefined {
-    return this.encodeFrame(commandEncoder, true);
+  encode(target: CommandEncoder | GPUGraphFrame): GPUCommandGraphEncoding | undefined {
+    return this.recordFrame(target, true);
   }
 
   /** Records projection and sorting before a host render pass or pick. */
-  prepare(commandEncoder: CommandEncoder): GPUCommandGraphEncoding | undefined {
-    return this.encodeFrame(commandEncoder, false);
+  prepare(target: CommandEncoder | GPUGraphFrame): GPUCommandGraphEncoding | undefined {
+    return this.recordFrame(target, false);
   }
 
   /** Draws prepared splats into a caller-owned render pass. */
@@ -431,17 +436,42 @@ export class GPUSplatGraphRenderer {
     this.drawCommands.draw(renderPass, 0);
   }
 
-  private encodeFrame(
-    commandEncoder: CommandEncoder,
+  private recordFrame(
+    target: CommandEncoder | GPUGraphFrame,
     includeRenderPass: boolean
   ): GPUCommandGraphEncoding | undefined {
-    if (this.isDestroyed) {
-      return undefined;
-    }
+    if (this.isDestroyed) return undefined;
+    const previousGraph = this.compiledGraph;
+    const previousEncoding = this.lastEncoding;
+    const wasPrepared = this.hasPreparedContent;
+    const wasPresented = this.hasPresentedContent;
+    return this.frameRecording.record(
+      target,
+      this.device,
+      () => {
+        // An interrupted execution cannot resume. Rebuild its commands on retry.
+        const retainedGraph = previousGraph === this.compiledGraph;
+        this.lastEncoding = retainedGraph ? previousEncoding : undefined;
+        this.hasPreparedContent = retainedGraph && wasPrepared;
+        this.hasPresentedContent = wasPresented;
+        this.pendingPresentation = undefined;
+        this.requiresEncoding = true;
+      },
+      (encoder, uploadEncoder) => this.encodeFrame(encoder, includeRenderPass, uploadEncoder)
+    );
+  }
+
+  private encodeFrame(
+    commandEncoder: CommandEncoder,
+    includeRenderPass: boolean,
+    uploadEncoder?: CommandEncoder
+  ): GPUCommandGraphEncoding | undefined {
     if (this.getRowCount() === 0) {
       if (this.hasPreparedContent) {
-        this.drawCommands.buffer.write(
+        writeSplatBuffer(
+          this.drawCommands.buffer,
           new Uint32Array([0]),
+          uploadEncoder,
           this.drawCommands.getInstanceCountByteOffset(0)
         );
       }
@@ -499,7 +529,7 @@ export class GPUSplatGraphRenderer {
       return undefined;
     }
 
-    this.writeBatchUniforms();
+    this.writeBatchUniforms(uploadEncoder);
     this.hasPreparedContent = true;
     this.pendingPresentation = undefined;
     const options = {parameters: undefined, buffers: this.getSourceBufferOverrides()};
@@ -559,6 +589,7 @@ export class GPUSplatGraphRenderer {
     if (this.isDestroyed) {
       return;
     }
+    this.frameRecording.assertIdle();
     this.releaseCompiledGraph();
     this.drawCommands.destroy();
     this.cachedBatchRevisions.length = 0;
@@ -956,9 +987,9 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
     });
   }
 
-  private writeBatchUniforms(): void {
-    if (this.semanticSelectionValues.length > 0) {
-      this.semanticSelectionBuffer?.write(this.semanticSelectionValues);
+  private writeBatchUniforms(uploadEncoder?: CommandEncoder): void {
+    if (this.semanticSelectionValues.length > 0 && this.semanticSelectionBuffer) {
+      writeSplatBuffer(this.semanticSelectionBuffer, this.semanticSelectionValues, uploadEncoder);
     }
     let batchOffset = 0;
     for (let batchIndex = 0; batchIndex < this.allocatedBatchCapacity; batchIndex++) {
@@ -980,7 +1011,7 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
       integerValues[27] = batchOffset;
       integerValues[28] = batch?.length ?? 0;
       integerValues[29] = batch?.colors.format === 'float32x4' ? 1 : 0;
-      this.batchUniforms[batchIndex].write(new Uint8Array(uniformData));
+      writeSplatBuffer(this.batchUniforms[batchIndex], new Uint8Array(uniformData), uploadEncoder);
 
       const featureData = new ArrayBuffer(GPU_SPLAT_GRAPH_FEATURE_UNIFORM_BYTE_LENGTH);
       const featureFloatValues = new Float32Array(featureData);
@@ -1005,7 +1036,11 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
       featureIntegerValues[10] = this.props.semanticFilter ? 1 : 0;
       const selection = this.props.selectionMask?.data[batchIndex];
       featureIntegerValues[11] = selection ? getViewElementOffset(selection) + 1 : 0;
-      this.batchFeatureUniforms[batchIndex].write(new Uint8Array(featureData));
+      writeSplatBuffer(
+        this.batchFeatureUniforms[batchIndex],
+        new Uint8Array(featureData),
+        uploadEncoder
+      );
       batchOffset += batch?.length ?? 0;
     }
   }

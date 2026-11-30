@@ -153,6 +153,32 @@ Calling `setProps(...)`, `appendData(...)`, or `updateRows(...)` on a retained s
 the next frame dirty; a stationary, unchanged scene is not repeatedly projected or sorted. Source
 row updates and compatible frontier restoration reuse the compiled graph and caller-owned buffers.
 
+### Record in a caller-owned graph frame
+
+Both `GPUSplatGraphRenderer` and `GPUPagedSplatRenderer` accept a `GPUGraphFrame` in
+`prepare()` or `encode()`. Use it when the host may discard the frame before submitting.
+Splat uploads and preparation are recorded on the frame's encoder. If the frame is discarded,
+the renderer retries preparation on the next frame.
+
+```ts
+import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
+
+using frame = new GPUGraphFrame(device.createCommandEncoder());
+renderer.prepare(frame);
+
+const renderPass = frame.commandEncoder.beginRenderPass({clearColor: [0, 0, 0, 0]});
+renderer.draw(renderPass);
+renderPass.end();
+
+frame.submit();
+frame.complete();
+```
+
+Call `prepare(frame)` once before drawing in a pass from that frame's encoder. Use
+`encode(frame)` instead when the renderer should open its own pass. Keep the renderer and any
+borrowed source data alive until the frame completes. Without `using`, call `frame.complete()`
+in a `finally` block so the renderer can be reused after a failed or skipped submission.
+
 ### Use a graph-produced selection
 
 A graph can write a selection into a caller-owned `GPUVector<'uint32'>`. Give the vector one
