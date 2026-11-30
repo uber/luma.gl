@@ -5,6 +5,7 @@
 import type {Binding, BindingDeclaration} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import type {GPUCommandGraph, GraphDataView, GraphResourceUse} from '@luma.gl/graph/gpu-core';
+import {addGPUCommandNodes, createGPUComputeCommandNode} from '../gpu-core/gpu-command-node';
 import {getViewBinding, getViewElementOffset} from '@luma.gl/graph/gpu-core';
 import {
   assertRasterStorageBindingFits,
@@ -156,6 +157,11 @@ export class GPURasterThreshold {
 
   /** Adds one bounded two-dimensional classification pass; its pipeline belongs to the graph. */
   addToGraph<Parameters>(graph: GPUCommandGraph<Parameters>): void {
+    addGPUCommandNodes(graph, this.getCommandNodes(graph));
+  }
+
+  /** Builds the command using this graph’s device limits. */
+  getCommandNodes<Parameters>(graph: GPUCommandGraph<Parameters>) {
     const gpuThreshold = getGPUThreshold(this.threshold);
     const inputViews = [
       this.input.storage.values,
@@ -182,7 +188,7 @@ export class GPURasterThreshold {
     if (this.input.validity) resources.push({buffer: this.input.validity, usage: 'storage-read'});
     if (gpuThreshold) resources.push({buffer: gpuThreshold, usage: 'storage-read'});
 
-    graph.addComputePass({
+    const node = createGPUComputeCommandNode<Parameters>({
       id: this.id,
       resources,
       compile: ({device}) => {
@@ -191,7 +197,12 @@ export class GPURasterThreshold {
           {name: 'outputValidity', type: 'storage', group: 0, location: 1}
         ];
         if (this.input.validity) {
-          bindings.push({name: 'sourceValidity', type: 'read-only-storage', group: 0, location: 2});
+          bindings.push({
+            name: 'sourceValidity',
+            type: 'read-only-storage',
+            group: 0,
+            location: 2
+          });
         }
         if (gpuThreshold) {
           bindings.push({
@@ -229,6 +240,7 @@ export class GPURasterThreshold {
         };
       }
     });
+    return [node];
   }
 
   private getShaderSource(gpuThreshold?: GraphDataView<'float32'>): string {

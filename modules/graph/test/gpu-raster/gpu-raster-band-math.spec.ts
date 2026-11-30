@@ -4,9 +4,12 @@
 
 import {expect, it} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
-import {GPUCommandGraph, type GraphDataView} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph, GPUGraph, type GraphDataView} from '@luma.gl/graph/gpu-core';
+import {GPUVector} from '@luma.gl/graph/gpu-data';
 import {
   GPURasterBandMath,
+  gpuRasterBandMath,
+  gpuRasterThreshold,
   GPURasterHistogram,
   GPURasterNDVI,
   type GPURasterBandMathOperation,
@@ -16,6 +19,81 @@ import {
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 type ScalarArray = Float32Array | Uint32Array | Int32Array;
+
+it('named raster band math feeds values and validity to a threshold in one graph', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+
+  const inputs = {
+    nearInfrared: createVector(
+      device,
+      'nearInfrared',
+      'uint32',
+      Uint32Array.of(3, 3, 65535, 5, 4, 1)
+    ),
+    red: createVector(device, 'red', 'uint32', Uint32Array.of(1, 2, 1, 1, 1, 0)),
+    validity: createVector(device, 'validity', 'uint32', Uint32Array.of(1, 1, 1, 0, 1, 1)),
+    cutoff: createVector(device, 'cutoff', 'float32', Float32Array.of(0.6))
+  };
+  const graph = new GPUGraph();
+  graph.addInput('nearInfrared', {type: 'vector', format: 'uint32'});
+  graph.addInput('red', {type: 'vector', format: 'uint32'});
+  graph.addInput('validity', {type: 'vector', format: 'uint32'});
+  graph.addInput('cutoff', {type: 'vector', format: 'float32'});
+  const grid = {width: 3, height: 2};
+  graph
+    .add(gpuRasterBandMath, {
+      ...grid,
+      left: {values: 'nearInfrared', validity: 'validity', noDataValue: 65535, scale: 2},
+      right: {values: 'red'},
+      operation: 'normalized-difference',
+      output: 'index',
+      outputValidity: 'indexValid'
+    })
+    .add(gpuRasterThreshold, {
+      ...grid,
+      input: {values: 'index', validity: 'indexValid'},
+      threshold: 'cutoff',
+      output: 'selected'
+    });
+
+  const compiled = graph.compile(device, {
+    outputs: {selected: {type: 'vector', format: 'uint32'}}
+  });
+  try {
+    const outputs = await compiled.run({inputs});
+    try {
+      expect(Object.keys(outputs)).toEqual(['selected']);
+      const {buffer} = outputs.selected.data[0];
+      expect(await readUint32(buffer instanceof Buffer ? buffer : buffer.buffer, 6)).toEqual([
+        1, 0, 0, 0, 1, 1
+      ]);
+    } finally {
+      outputs.selected.destroy();
+    }
+  } finally {
+    compiled.destroy();
+    for (const vector of Object.values(inputs)) vector.destroy();
+  }
+
+  function createVector<Format extends GPURasterScalarFormat>(
+    device: Device,
+    name: string,
+    format: Format,
+    data: ScalarArray
+  ) {
+    return new GPUVector({
+      type: 'buffer',
+      name,
+      format,
+      buffer: createInputBuffer(device, data),
+      length: data.length,
+      ownsBuffer: true
+    });
+  }
+});
 
 it('GPURaster composes calibrated NDVI, masked extent, and histogram without intermediate readback', async () => {
   const device = await getWebGPUTestDevice();
