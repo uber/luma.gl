@@ -15,7 +15,8 @@ import {
   GPUDGGSCellBoundary,
   getDGGSCellBoundaryCapacity,
   gpuDGGSCellBoundary,
-  gpuDGGSCellProjection
+  gpuDGGSCellProjection,
+  type GPUDGGSCellBoundaryResult
 } from '@luma.gl/graph/gpu-dggs';
 import {GPUCommandGraph, GPUGraph, type GraphDataView} from '@luma.gl/graph/gpu-core';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
@@ -354,12 +355,14 @@ it('decodes all five resident boundary families with sliced buffers and per-cell
       /output lengths/
     );
     const props = {cells, vertices, counts, wordOrder} as const;
-    const boundary = h3
-      ? new GPUH3CellBoundary(props)
-      : a5
-        ? new GPUA5CellBoundary(props)
-        : new GPUDGGSCellBoundary({...props, family});
-    boundary.addToGraph(graph);
+    if (h3) new GPUH3CellBoundary(props).addToGraph(graph);
+    else if (a5) new GPUA5CellBoundary(props).addToGraph(graph);
+    else {
+      graph.add(gpuDGGSCellBoundary, {id: family, family, ...props});
+      const result = graph.getContribution<GPUDGGSCellBoundaryResult>(family);
+      expect(result.vertices).toBe(vertices);
+      expect(result.counts).toBe(counts);
+    }
     const compact = h3 ? addCompactH3TestPasses(graph, cells, keys) : undefined;
     const compiled = graph.compile();
     try {
@@ -432,6 +435,85 @@ it('decodes all five resident boundary families with sliced buffers and per-cell
       verticesBuffer.destroy();
       countsBuffer.destroy();
     }
+  }
+});
+
+it('contributes graph-owned boundary slots and counts to the same command submission', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  using graph = new GPUCommandGraph(device);
+  const key = H3_KEYS[0];
+  const input = device.createBuffer({
+    data: Uint32Array.of(Number(key & 0xffffffffn), Number(key >> 32n), 0, 0),
+    usage: Buffer.STORAGE
+  });
+  const output = device.createBuffer({byteLength: 24, usage: Buffer.COPY_DST | Buffer.MAP_READ});
+  try {
+    const source = graph.importBuffer({id: 'input', byteLength: 16, usage: input.usage}, input);
+    const cells = graph.createDataView(source, {format: 'uint32x2', length: 2});
+    graph.add(gpuDGGSCellBoundary, {id: 'boundary', family: 'h3', cells, counts: true});
+    const {vertices, counts} =
+      graph.getContribution<GPUDGGSCellBoundaryResult<'float32x2'>>('boundary');
+    expect(vertices.length).toBe(2 * getDGGSCellBoundaryCapacity('h3'));
+    expect(vertices.buffer.transient).toBe(true);
+    expect(counts!.buffer.transient).toBe(true);
+    const destination = graph.importBuffer(
+      {id: 'readback', byteLength: output.byteLength, usage: output.usage},
+      output
+    );
+    graph.addCopyPass({
+      id: 'inspect-boundary',
+      resources: [
+        {buffer: vertices, usage: 'copy-source'},
+        {buffer: counts!, usage: 'copy-source'},
+        {buffer: destination, usage: 'copy-destination'}
+      ],
+      compile: () => ({
+        encode: ({commandEncoder, getBuffer}) => {
+          commandEncoder.copyBufferToBuffer({
+            sourceBuffer: getBuffer(counts!),
+            destinationBuffer: getBuffer(destination),
+            size: 8
+          });
+          commandEncoder.copyBufferToBuffer({
+            sourceBuffer: getBuffer(vertices),
+            destinationBuffer: getBuffer(destination),
+            destinationOffset: 8,
+            size: 8
+          });
+          commandEncoder.copyBufferToBuffer({
+            sourceBuffer: getBuffer(vertices),
+            destinationBuffer: getBuffer(destination),
+            sourceOffset: getDGGSCellBoundaryCapacity('h3') * 8,
+            destinationOffset: 16,
+            size: 8
+          });
+        }
+      })
+    });
+    using compiled = graph.compile();
+    const encoder = device.createCommandEncoder();
+    try {
+      compiled.encode(encoder, {parameters: undefined});
+      device.submit(encoder.finish());
+      const bytes = await output.readAsync();
+      const boundary = getH3Boundary(key.toString(16), true);
+      expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset, 2))).toEqual([
+        boundary.length,
+        0
+      ]);
+      const coordinates = new Float32Array(bytes.buffer, bytes.byteOffset + 8, 4);
+      expect(coordinates[0]).toBeCloseTo(boundary[0][0], 2);
+      expect(coordinates[1]).toBeCloseTo(boundary[0][1], 2);
+      expect(Array.from(coordinates.slice(2))).toEqual([0, 0]);
+    } finally {
+      encoder.destroy();
+    }
+  } finally {
+    output.destroy();
+    input.destroy();
   }
 });
 

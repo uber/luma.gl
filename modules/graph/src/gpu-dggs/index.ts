@@ -22,6 +22,8 @@ export {
 export type {
   DGGSCellBoundaryFamily,
   DGGSCellBoundaryFormat,
+  GPUDGGSCellBoundaryContributionProps,
+  GPUDGGSCellBoundaryResult,
   GPUDGGSCellBoundaryOperationProps,
   GPUDGGSCellBoundaryProps
 } from './gpu-dggs-cell-boundary';

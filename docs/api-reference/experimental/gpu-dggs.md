@@ -113,31 +113,24 @@ adapter-specific table path could be added later without changing application gr
 
 ## Resident cell boundaries
 
-Use `GPUDGGSCellBoundary` to generate closed cell paths from packed resident keys.
-Use `GPUH3CellBoundary` or `GPUA5CellBoundary` from the family subpath when the
-family is known at compile time. The boundary family type includes S2, quadkey, and geohash independently of the center projection family type.
+Use `graph.add(gpuDGGSCellBoundary, props)` to generate a closed ring from each packed key.
+The definition supports H3, A5, S2, quadkey, and geohash.
 
 ```ts
-import {GPUDGGSCellBoundary, getDGGSCellBoundaryCapacity} from '@luma.gl/graph/gpu-dggs';
+import {gpuDGGSCellBoundary, type GPUDGGSCellBoundaryResult} from '@luma.gl/graph/gpu-dggs';
 
-const family = 'a5';
-const capacity = getDGGSCellBoundaryCapacity(family);
 const cells = graph.createDataView(inputHandle, {format: 'uint32x2', length: cellCount});
-const vertices = graph.createDataView(outputHandle, {
-  format: 'float32x2',
-  length: cellCount * capacity
-});
-const counts = graph.createDataView(countHandle, {format: 'uint32', length: cellCount});
-
-new GPUDGGSCellBoundary({family, cells, vertices, counts}).addToGraph(graph);
+graph.add(gpuDGGSCellBoundary, {id: 'rings', family: 'a5', cells, counts: true});
+const {vertices, counts} = graph.getContribution<GPUDGGSCellBoundaryResult<'float32x2'>>('rings');
 ```
 
-Register one operation per physical source chunk. The input, vertices, and optional
-counts use separate caller-owned storage buffers. The caller compiles, encodes, and
-submits the graph. Vertex row `i * capacity` starts the path for input row `i`.
+Add one contribution per physical source chunk. Supply `vertices` and `counts` views to
+borrow caller-owned output buffers. Use `counts: true` to allocate a transient count buffer,
+or omit it when the consumer can use the padded slot directly. Input keys and each output
+use separate storage buffers. The caller compiles, encodes, and submits the graph.
+Vertex row `i * getDGGSCellBoundaryCapacity(family)` starts the path for input row `i`.
 Coordinates are longitude/latitude in degrees. Choose `float32x4` for the
-`[longitude, latitude, 0, 0]` layout used by existing split-position consumers.
-This layout retains Float32 coordinate precision.
+`[longitude, latitude, 0, 0]` layout used by split-position consumers.
 
 The optional count includes the closing point. A count of zero identifies an invalid or
 unsupported key, whose slot is zero-filled. Valid short paths repeat their first vertex

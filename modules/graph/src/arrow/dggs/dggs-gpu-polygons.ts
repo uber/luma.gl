@@ -8,7 +8,7 @@ import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import {dggs} from '@luma.gl/shaders';
 import {GPUCommandGraph} from '../../gpu-core/gpu-command-graph';
 import {
-  GPUDGGSCellBoundary,
+  gpuDGGSCellBoundary,
   GPUH3CellBoundaryOffsets,
   GPUH3CompactCellBoundary,
   type DGGSCellBoundaryFamily,
@@ -556,7 +556,7 @@ function dispatchResidentBoundary(
     {id: `${id}-vertices`, byteLength: vertices.buffer.byteLength, usage: vertices.buffer.usage},
     vertices
   );
-  new GPUDGGSCellBoundary({
+  graph.add(gpuDGGSCellBoundary, {
     id: `${id}-extract`,
     family,
     cells: importBoundaryKeys(graph, keys),
@@ -564,7 +564,7 @@ function dispatchResidentBoundary(
       format,
       length: keys.length * getDGGSCellBoundaryCapacity(family)
     })
-  }).addToGraph(graph);
+  });
   submitBoundaryGraph(graph, id);
 }
 
