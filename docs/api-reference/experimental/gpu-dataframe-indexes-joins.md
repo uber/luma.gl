@@ -162,20 +162,21 @@ Call `joinPairs` with two arguments to get a `GPUDataFrameJoinPairsQuery` that y
 alongside other passes.
 
 ```ts
-import type {GPUDataFrameJoinPairsContribution} from '@luma.gl/graph/gpu-dataframe';
-
 const pairs = orders.joinPairs(shipments, {
   keys: [{left: 'orderId', right: 'orderId'}, {left: 'region', right: 'region'}],
   capacity: 1_024
 });
 graph.add(pairs, {id: 'order-shipments'});
-const result = graph.getContribution<GPUDataFrameJoinPairsContribution>('order-shipments');
-const counts = graph.importGPUData('shipment-counts', result.counts.data[0]);
-// A downstream command can consume counts and the published row-ID prefix on this graph.
+const {rowCounts, leftRowIndices} = graph.getContribution('order-shipments', pairs);
+// Bind rowCounts.published to limit downstream work over leftRowIndices.
 ```
 
-Use the count at index 1 to bound the published prefix. Index 2 reports truncation.
-The graph owns the pair buffers and retains the source keys through execution.
+`rowCounts` has the same shape for joins and UNNEST. Use `published` to bound the
+initialized row prefix and `overflow` to detect truncation. `requiredLow` and optional
+`requiredHigh` give the exact required count. An absent high word means zero.
+The counts are one-word GPU views that borrow existing buffers. Bind subviews with
+`getViewBinding` and account for `getViewElementOffset` when indexing the storage array in WGSL. The enclosing graph owns the outputs and retains
+source keys through execution.
 
 ## Expand Arrow lists and maps on the GPU
 
@@ -213,7 +214,7 @@ after downstream GPU consumers finish using the compiled result.
 Use `gpuUnnestFromArrow` if a later pass consumes the expansion in the same graph.
 
 ```ts
-import {gpuUnnestFromArrow, type ArrowGPUUnnestContribution} from '@luma.gl/graph/arrow';
+import {gpuUnnestFromArrow} from '@luma.gl/graph/arrow';
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
 import type {GPUDataFrameQueryParameters} from '@luma.gl/graph/gpu-dataframe';
 
@@ -224,13 +225,13 @@ graph.add(gpuUnnestFromArrow, {
   type: 'left',
   capacity: 65536
 });
-const expanded = graph.getContribution<ArrowGPUUnnestContribution>('expand-items');
+const expanded = graph.getContribution('expand-items', gpuUnnestFromArrow);
 const {values, validity} = expanded.getColumn('value');
-// Bind values, validity, and expanded.selectedCount in the downstream pass.
+// Bind values, validity, and expanded.rowCounts.published in the downstream pass.
 ```
 
-`selectedCount` is a GPU scalar. Read it in the downstream pass to bound work over the
-expanded columns. Use the two `counts` words if the pass also needs to detect overflow.
+Use `rowCounts.published` and `rowCounts.overflow` in the downstream pass to limit work
+and check for truncation.
 Compile once after adding the consumer, then encode both stages into the same submission.
 The enclosing graph releases the uploaded and expanded buffers when destroyed.
 

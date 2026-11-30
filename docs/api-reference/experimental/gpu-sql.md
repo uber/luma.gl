@@ -452,17 +452,18 @@ To compose a repeated-key or composite SQL join with other GPU commands, add a
 the terminal SQL operations share one compilation.
 
 ```ts
-import {GPUSQLGeneralJoinQuery, type GPUSQLGeneralJoinContribution} from '@luma.gl/graph/gpu-sql';
+import {GPUSQLGeneralJoinQuery} from '@luma.gl/graph/gpu-sql';
 
 const query = new GPUSQLGeneralJoinQuery(sql, {orders, shipments}, {capacity: 16_384});
 graph.add(query, {id: 'order-shipments'});
-const joined = graph.getContribution<GPUSQLGeneralJoinContribution>('order-shipments');
+const joined = graph.getContribution('order-shipments', query);
 const weight = joined.result.getColumn('weight');
-// A downstream graph command can consume weight.values, weight.validity, and joined.pairCounts.
+// A downstream command can consume weight.values, weight.validity, and joined.rowCounts.overflow.
 ```
 
-Read the pair-count overflow flag when a downstream consumer needs a complete result.
-Terminal SQL operations apply to the published prefix.
+`rowCounts` uses the same named GPU views as [DataFrame joins and UNNEST](./gpu-dataframe-indexes-joins.md).
+It describes pairs before filtering, grouping, ordering, or pagination. Terminal SQL operations
+apply to the published prefix, even when `rowCounts.overflow` reports truncation.
 
 
 Use `compileGPUSQLGeneralJoin` for resident inputs with repeated right keys or composite

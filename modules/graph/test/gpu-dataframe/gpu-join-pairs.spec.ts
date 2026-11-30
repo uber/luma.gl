@@ -55,9 +55,13 @@ test('contributes two composite joins with repeated keys and GPU-visible capacit
     graph.add(left.joinPairs(right, {keys, capacity: 3, strategy: 'indexed'}), {id: 'complete'});
     const bounded = graph.getContribution<GPUDataFrameJoinPairsContribution>('bounded');
     const complete = graph.getContribution<GPUDataFrameJoinPairsContribution>('complete');
-    const countViews = [bounded, complete].map((result, index) =>
-      graph.importGPUData('consume-counts-' + index, result.counts.data[0])
-    );
+    expect([bounded.rowCounts.capacity, complete.rowCounts.capacity]).toEqual([2, 3]);
+    expect(bounded.rowCounts.requiredHigh).toBeUndefined();
+    const countViews = [bounded, complete].flatMap(({rowCounts}) => [
+      rowCounts.requiredLow,
+      rowCounts.published,
+      rowCounts.overflow
+    ]);
     const destination = graph.importBuffer(
       {
         id: 'readback',
@@ -79,8 +83,8 @@ test('contributes two composite joins with repeated keys and GPU-visible capacit
               sourceBuffer: getBuffer(source),
               sourceOffset: source.byteOffset,
               destinationBuffer: getBuffer(destination),
-              destinationOffset: index * 12,
-              size: 12
+              destinationOffset: index * 4,
+              size: 4
             });
           }
         }
@@ -308,23 +312,28 @@ test('publishes a stable prefix when the potential pair count exceeds uint32', a
     ownership: 'owned'
   });
   try {
-    const compiled = left.joinPairs(
-      right,
-      {keys: [{left: 'key', right: 'key'}], capacity: 3, maxIndexRows: 32_768},
-      new GPUCommandGraph(device)
+    using graph = new GPUCommandGraph(device);
+    const pairs = left.joinPairs(right, {
+      keys: [{left: 'key', right: 'key'}],
+      capacity: 3,
+      maxIndexRows: 32_768
+    });
+    graph.add(pairs, {id: 'wide'});
+    const result = graph.getContribution('wide', pairs);
+    expect(result.strategy).toBe('indexed');
+    expect(result.rowCounts.requiredHigh?.buffer).toBe(result.rowCounts.requiredLow.buffer);
+    expect(result.rowCounts.requiredHigh?.byteOffset).toBe(
+      result.rowCounts.requiredLow.byteOffset + 3 * Uint32Array.BYTES_PER_ELEMENT
     );
-    try {
-      expect(compiled.strategy).toBe('indexed');
-      for (let execution = 0; execution < 2; execution++) {
-        const encoder = device.createCommandEncoder();
-        compiled.encode(encoder);
-        device.submit(encoder.finish());
-        expect(await readWords(compiled.counts)).toEqual([rows, 3, 1, 0]);
-        expect(await readWords(compiled.leftRowIndices)).toEqual([0, 1, 2]);
-        expect(await readWords(compiled.rightRowIndices)).toEqual([0, 1, 2]);
-      }
-    } finally {
-      compiled.destroy();
+
+    using compiled = graph.compile();
+    for (let execution = 0; execution < 2; execution++) {
+      const encoder = device.createCommandEncoder();
+      compiled.encode(encoder, {parameters: {}});
+      device.submit(encoder.finish());
+      expect(await readWords(result.counts)).toEqual([rows, 3, 1, 0]);
+      expect(await readWords(result.leftRowIndices)).toEqual([0, 1, 2]);
+      expect(await readWords(result.rightRowIndices)).toEqual([0, 1, 2]);
     }
   } finally {
     left.destroy();

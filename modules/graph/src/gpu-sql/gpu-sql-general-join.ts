@@ -10,6 +10,7 @@ import {
   type GPUCommandGraphContribution,
   type GraphDataView
 } from '@luma.gl/graph/gpu-core';
+import type {GPUDataFrameBoundedRowCounts} from '../gpu-dataframe/gpu-analytics-compiler-utils';
 import type {Expression} from '@math.gl/sql/expressions';
 import {parseSQLSelectStatement} from '@math.gl/sql/parser';
 import {
@@ -53,6 +54,8 @@ export type GPUSQLGeneralJoinContribution = {
   readonly explanation: GPUSQLExplanation;
   /** Required low word, published count, overflow flag, and optional required high word. */
   readonly pairCounts: GraphDataView<'uint32'>;
+  /** Borrowed pair counts before any terminal SQL filters, grouping, or paging. */
+  readonly rowCounts: GPUDataFrameBoundedRowCounts;
   readonly strategy: 'tiled' | 'indexed';
 };
 
@@ -138,6 +141,7 @@ export class GPUSQLGeneralJoinQuery {
           result: terminal.result,
           explanation: query.explain(),
           pairCounts: graph.importGPUData(id + '-pair-counts', pairs.result.counts.data[0]),
+          rowCounts: pairs.result.rowCounts,
           strategy: pairs.result.strategy
         },
         destroy

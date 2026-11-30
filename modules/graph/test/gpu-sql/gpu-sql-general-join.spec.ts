@@ -167,13 +167,16 @@ test('general joins contribute ordered, grouped, and aggregate results over one 
     ) {
       throw new Error('Expected SQL ordering and page selection');
     }
+    expect(aggregate.rowCounts.capacity).toBe(4);
     const sources = [
       [ranked.result.getColumn('id').values.data[0], 64],
       [ranked.result.ordering.rowIndices.data[0], 4],
       [grouped.result.ordering.selectedCounts.data[0], 4],
       [grouped.result.getColumn('region').values.data[0], 4],
       [aggregate.result.getColumn('entries').values.data[0], 4],
-      [aggregate.pairCounts, 12],
+      [aggregate.rowCounts.requiredLow, 4],
+      [aggregate.rowCounts.published, 4],
+      [aggregate.rowCounts.overflow, 4],
       [page.result.rowIndices.data[0], 8],
       [page.result.getColumn('id').values.data[0], 16]
     ] as const;

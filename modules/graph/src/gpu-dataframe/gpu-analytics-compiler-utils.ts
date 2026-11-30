@@ -371,3 +371,30 @@ fn main(
     }))
   });
 }
+
+/** Borrowed GPU counts for a capacity-backed result, before downstream filtering or paging. */
+export type GPUDataFrameBoundedRowCounts = {
+  /** Maximum number of rows the operation can publish. */
+  readonly capacity: number;
+  /** Number of initialized output rows, at most capacity. */
+  readonly published: GraphDataView<'uint32'>;
+  /** Low word of the exact number of rows required. */
+  readonly requiredLow: GraphDataView<'uint32'>;
+  /** High word of the exact required count, when it can exceed uint32. An absent word is zero. */
+  readonly requiredHigh?: GraphDataView<'uint32'>;
+  /** One when the required count exceeds capacity, zero otherwise. */
+  readonly overflow: GraphDataView<'uint32'>;
+};
+
+/** Creates a one-word view over existing count storage. @internal */
+export function getGPUDataFrameCountWord(
+  graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+  counts: GraphDataView<'uint32'>,
+  word: number
+): GraphDataView<'uint32'> {
+  return graph.createDataView(counts.buffer, {
+    format: 'uint32',
+    length: 1,
+    byteOffset: counts.byteOffset + word * Uint32Array.BYTES_PER_ELEMENT
+  });
+}

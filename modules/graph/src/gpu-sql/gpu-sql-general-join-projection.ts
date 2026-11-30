@@ -21,7 +21,11 @@ import {
   type GPUDataFrameValidity
 } from '../gpu-dataframe/gpu-data-frame';
 import {addGPUJoinProjectionPass} from '../gpu-dataframe/gpu-join-projection';
-import type {GPUDataFrameJoinPairsContribution} from '../gpu-dataframe/gpu-join-pairs';
+import {
+  getGPUJoinPairRowCounts,
+  type GPUDataFrameJoinPairsContribution,
+  type CompiledGPUDataFrameJoinPairs
+} from '../gpu-dataframe/gpu-join-pairs';
 import {
   createGPUQueryOutputVector,
   type GPUDataFrameQueryParameters
@@ -43,7 +47,7 @@ export type GPUSQLGeneralJoinField = {
 /** Compiles payload gathering as a standalone stage. */
 export function compileGPUSQLJoinProjection(
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
-  pairs: GPUDataFrameJoinPairsContribution,
+  pairs: CompiledGPUDataFrameJoinPairs,
   fields: readonly GPUSQLGeneralJoinField[],
   selection: string
 ) {
@@ -59,7 +63,7 @@ export function compileGPUSQLJoinProjection(
 /** Gathers payloads from row pairs into a bounded GPU relation in the enclosing graph. */
 export function addGPUSQLJoinProjection(
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
-  pairs: GPUDataFrameJoinPairsContribution,
+  pairs: GPUDataFrameJoinPairsContribution | CompiledGPUDataFrameJoinPairs,
   fields: readonly GPUSQLGeneralJoinField[],
   selection: string,
   prefix: string
@@ -112,7 +116,14 @@ export function addGPUSQLJoinProjection(
     schema.push({name: selection, format: 'uint32', nullable: false});
     if (capacity) {
       /** Pair identities, match flags, and publication diagnostics belong to the first graph. */
-      const count = graph.importGPUVector(prefix + '-pair-counts', pairs.counts).data[0];
+      const {published: count} =
+        'rowCounts' in pairs
+          ? pairs.rowCounts
+          : getGPUJoinPairRowCounts(
+              graph,
+              graph.importGPUData(prefix + '-pair-counts', pairs.counts.data[0]),
+              capacity
+            );
       /** Match validity distinguishes LEFT placeholders from valid right row zero. */
       const rightValidity = graph.importGPUVector(
         prefix + '-pair-right-validity',
@@ -137,7 +148,7 @@ export function addGPUSQLJoinProjection(
           matched: {view: matched.view, access: 'write'}
         },
         `
-let published = index < count[${getViewElementOffset(count) + 1}u];
+let published = index < count[${getViewElementOffset(count)}u];
 live[index] = select(0u, 1u, published);
 matched[index] = select(0u, rightValidity[${getViewElementOffset(rightValidity)}u + index], published);
 `

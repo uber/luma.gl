@@ -17,6 +17,8 @@ import {
 } from '@luma.gl/graph/gpu-core';
 import {type GPUTable, type GPUField} from '@luma.gl/graph/gpu-tables';
 import {
+  getGPUDataFrameCountWord,
+  type GPUDataFrameBoundedRowCounts,
   addGPUAnalyticsWordPass,
   createGPUAnalyticsOutputVector,
   createGPUAnalyticsResultTable,
@@ -131,6 +133,8 @@ export type GPUDataFrameUnnestContribution = {
   readonly selectedCount: GraphDataView<'uint32'>;
   /** Two words containing the required row count and overflow flag. */
   readonly counts: GraphDataView<'uint32'>;
+  /** Publication count and diagnostic words borrowed from the expansion. */
+  readonly rowCounts: GPUDataFrameBoundedRowCounts;
   /** Resolve one result column and its optional validity mask in the enclosing graph. */
   getColumn(name: string): {
     values: GraphDataView<GPUAnalyticsScalarFormat>;
@@ -154,6 +158,12 @@ export function addGPUDataFrameUnnestToGraph(
       rowIndices: rowIndices.view,
       selectedCount: selected.view,
       counts: counts.view,
+      rowCounts: {
+        capacity: options.capacity,
+        published: selected.view,
+        requiredLow: getGPUDataFrameCountWord(graph, counts.view, 0),
+        overflow: getGPUDataFrameCountWord(graph, counts.view, 1)
+      },
       getColumn(name) {
         const vector = vectors.get(name);
         if (!vector) throw new Error(`Unknown GPU unnest column "${name}"`);

@@ -24,6 +24,8 @@ import {
   type GPUDataFrameJoinType
 } from './gpu-join-query';
 import {
+  getGPUDataFrameCountWord,
+  type GPUDataFrameBoundedRowCounts,
   addGPUAnalyticsWordPass,
   createGPUAnalyticsOutputVector,
   validateGPUAnalyticsOutputLength,
@@ -55,8 +57,7 @@ export type GPUDataFrameJoinPairsOptions<
   type?: GPUDataFrameJoinType;
 }>;
 
-/** Graph-owned join pair outputs, available to downstream passes in the same graph. */
-export type GPUDataFrameJoinPairsContribution = {
+type GPUDataFrameJoinPairOutputs = {
   /** Left source row IDs in left-batch and row order. */
   readonly leftRowIndices: GPUVector<'uint32'>;
   /** Right source row IDs in right-batch and row order within each left row. */
@@ -69,8 +70,14 @@ export type GPUDataFrameJoinPairsContribution = {
   readonly strategy: 'tiled' | 'indexed';
 };
 
+/** Graph-owned join pair outputs, available to downstream passes in the same graph. */
+export type GPUDataFrameJoinPairsContribution = GPUDataFrameJoinPairOutputs & {
+  /** Count words borrowed from this contribution's packed diagnostics. */
+  readonly rowCounts: GPUDataFrameBoundedRowCounts;
+};
+
 /** Reusable join graph and its GPU-resident row-pair output vectors. */
-export class CompiledGPUDataFrameJoinPairs implements GPUDataFrameJoinPairsContribution {
+export class CompiledGPUDataFrameJoinPairs implements GPUDataFrameJoinPairOutputs {
   /** Left source row IDs in left-batch and row order. */
   readonly leftRowIndices: GPUVector<'uint32'>;
   /** Right source row IDs in right-batch and row order within each left row. */
@@ -362,6 +369,7 @@ export function addGPUDataFrameJoinPairsToGraph<Left extends GPUTypeMap, Right e
         rightRowIndices,
         rightValidity: rightIdValidity,
         counts: pairCounts,
+        rowCounts: getGPUJoinPairRowCounts(graph, counts, capacity),
         strategy: indexes.length ? 'indexed' : 'tiled'
       },
       destroy
@@ -370,6 +378,21 @@ export function addGPUDataFrameJoinPairsToGraph<Left extends GPUTypeMap, Right e
     destroy();
     throw error;
   }
+}
+
+/** Maps the packed join diagnostics to named views without allocating a new buffer. @internal */
+export function getGPUJoinPairRowCounts(
+  graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+  counts: GraphDataView<'uint32'>,
+  capacity: number
+): GPUDataFrameBoundedRowCounts {
+  return {
+    capacity,
+    requiredLow: getGPUDataFrameCountWord(graph, counts, 0),
+    published: getGPUDataFrameCountWord(graph, counts, 1),
+    overflow: getGPUDataFrameCountWord(graph, counts, 2),
+    ...(counts.length === 4 ? {requiredHigh: getGPUDataFrameCountWord(graph, counts, 3)} : {})
+  };
 }
 
 /** Groups ordered right tuples into independently bindable indexes. */

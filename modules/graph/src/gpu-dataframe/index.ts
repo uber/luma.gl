@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuDF.
 
+export type {GPUDataFrameBoundedRowCounts} from './gpu-analytics-compiler-utils';
 export {GPUDataFrame} from './gpu-data-frame';
 export {
   CompiledGPUDataFrameUnnest,

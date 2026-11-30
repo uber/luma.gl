@@ -10,7 +10,7 @@ import {
   makeArrowTableFromGPUAnalyticsTable,
   type ArrowGPUUnnestContribution
 } from '@luma.gl/graph/arrow';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph, getViewElementOffset} from '@luma.gl/graph/gpu-core';
 import type {GPUDataFrameQueryParameters} from '@luma.gl/graph/gpu-dataframe';
 import {addGPUAnalyticsWordPass} from '../../src/gpu-dataframe/gpu-analytics-compiler-utils';
 import {queryArrowSQL} from '@math.gl/sql/query';
@@ -145,6 +145,9 @@ test('consumes bounded Arrow expansions and their GPU counts in one graph', asyn
     for (const id of ['capped', 'left']) {
       const result = graph.getContribution<ArrowGPUUnnestContribution>(id);
       const {values, validity} = result.getColumn('value');
+      const {published, requiredLow, overflow, capacity} = result.rowCounts;
+      expect(capacity).toBe(id === 'capped' ? 1 : 8);
+      expect(result.rowCounts.requiredHigh).toBeUndefined();
       expect(validity).toBeDefined();
       const output = result.table.gpuVectors.value.data[0].buffer;
       outputBuffers.push(output);
@@ -165,8 +168,9 @@ test('consumes bounded Arrow expansions and their GPU counts in one graph', asyn
           values: {view: values, access: 'read'},
           validity: {view: validity!, access: 'read'},
           rowIds: {view: result.rowIndices, access: 'read'},
-          selected: {view: result.selectedCount, access: 'read'},
-          counts: {view: result.counts, access: 'read'},
+          selected: {view: published, access: 'read'},
+          required: {view: requiredLow, access: 'read'},
+          overflow: {view: overflow, access: 'read'},
           summary: {
             view: graph.createDataView(handle, {format: 'uint32', length: 4}),
             access: 'write'
@@ -180,8 +184,8 @@ for (var row = 0u; row < selected[0]; row++) {
 }
 summary[0] = total;
 summary[1] = selected[0];
-summary[2] = counts[0];
-summary[3] = counts[1];
+summary[2] = required[${getViewElementOffset(requiredLow)}u];
+summary[3] = overflow[${getViewElementOffset(overflow)}u];
 `
       );
     }
