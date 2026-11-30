@@ -12,11 +12,7 @@ import {
 } from '@luma.gl/core';
 import {scanWGSLInterface} from '@luma.gl/core/wgsl';
 import {RenderKernel} from '../execution/compute/render-kernel';
-import type {
-  GPUCommandGraphRenderNode,
-  GraphTextureView,
-  GraphRenderPassAttachments
-} from './gpu-command-graph-types';
+import type {GPUCommandGraphRenderNode, GraphTextureView} from './gpu-command-graph-types';
 import {GPURenderInputs, type GPURenderInputsProps} from './gpu-render-inputs';
 
 /** Shared fullscreen triangle, with top-left UV coordinates at location zero. */
@@ -48,16 +44,20 @@ export type GPUFullscreenDrawNode<Parameters = void> = Pick<
   | 'requiresFrame'
   | 'workload'
 > & {
-  attachments: Pick<GraphRenderPassAttachments, 'resolveTargets'> & {
-    colorAttachments: GraphTextureView<TextureFormatColor>[];
-    depthStencilAttachment?: GraphTextureView<TextureFormatDepthStencil>;
+  readonly attachments: {
+    readonly colorAttachments: readonly GraphTextureView<TextureFormatColor>[];
+    readonly resolveTargets?: readonly (GraphTextureView<TextureFormatColor> | null)[];
+    readonly depthStencilAttachment?: GraphTextureView<TextureFormatDepthStencil>;
   };
-  inputs?: Omit<GPURenderInputsProps, 'attributes'>;
+  readonly inputs?: Omit<GPURenderInputsProps, 'attributes'>;
   /** Attachment load/clear and viewport settings, evaluated for the current frame. */
-  pass?:
+  readonly pass?:
     | Omit<RenderPassProps, 'framebuffer' | 'resolveTargets'>
     | ((parameters: Parameters) => Omit<RenderPassProps, 'framebuffer' | 'resolveTargets'>);
-  command: {op: 'drawFullscreen'} & ({pipeline: RenderPipeline} | {fragment: FullscreenFragment});
+  readonly command: {readonly op: 'drawFullscreen'} & (
+    | {readonly pipeline: RenderPipeline}
+    | {readonly fragment: FullscreenFragment}
+  );
 };
 
 /** Create the executable lazily. The command borrows caller pipelines and owns its generated kernel. */
@@ -65,9 +65,14 @@ export function lowerFullscreenDraw<Parameters>({
   command,
   inputs: declarations,
   pass,
-  attachments,
+  attachments: targets,
   ...node
 }: GPUFullscreenDrawNode<Parameters>): GPUCommandGraphRenderNode<Parameters> {
+  const attachments = {
+    colorAttachments: [...targets.colorAttachments],
+    resolveTargets: targets.resolveTargets && [...targets.resolveTargets],
+    depthStencilAttachment: targets.depthStencilAttachment
+  };
   const inputs = new GPURenderInputs(declarations ?? {});
   const pipeline = 'pipeline' in command ? command.pipeline : undefined;
   const fragment = 'fragment' in command ? {...command.fragment} : undefined;

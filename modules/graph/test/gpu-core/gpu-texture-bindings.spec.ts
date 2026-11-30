@@ -395,12 +395,24 @@ for (const asynchronous of [false, true]) {
       {id: 'color', byteLength: 16, usage: Buffer.UNIFORM},
       colorBuffers[0]
     );
+    const resolved = graph.createTextureView(graph.importTexture(descriptor, target));
+    const multisampled =
+      asynchronous &&
+      graph.createTextureView(
+        graph.createTransientTexture({
+          ...descriptor,
+          id: 'multisampled',
+          usage: Texture.RENDER,
+          samples: 4
+        })
+      );
     graph.add({
       type: 'render',
       id: 'fill',
       inputs: {uniforms: {color: {source: color}}},
       attachments: {
-        colorAttachments: [graph.createTextureView(graph.importTexture(descriptor, target))]
+        colorAttachments: [multisampled || resolved],
+        resolveTargets: multisampled ? [resolved] : undefined
       },
       command: {
         op: 'drawFullscreen',
