@@ -4,5 +4,8 @@
 
 export {GPUTimeSeries} from './gpu-time-series';
 export type {GPUTimeSeriesProps} from './gpu-time-series';
-export {GPUTimeSeriesEnvelope} from './gpu-time-series-envelope';
-export type {GPUTimeSeriesEnvelopeProps} from './gpu-time-series-envelope';
+export {GPUTimeSeriesEnvelope, gpuTimeSeriesEnvelope} from './gpu-time-series-envelope';
+export type {
+  GPUTimeSeriesEnvelopeProps,
+  GPUTimeSeriesEnvelopeOperationProps
+} from './gpu-time-series-envelope';

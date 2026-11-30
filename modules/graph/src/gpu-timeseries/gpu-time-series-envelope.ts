@@ -5,9 +5,14 @@
 import {assert} from '@luma.gl/core';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import type {GPUVector} from '@luma.gl/graph/gpu-data';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GraphDataView, GraphVectorView} from '../gpu-core/gpu-command-graph';
 import {createChunkNode, getChunkDispatch, validateChunkViews} from '../gpu-core/gpu-chunk-utils';
-import {getViewElementOffset} from '../gpu-core/graph-data-view-utils';
+import {
+  getViewElementOffset,
+  validateMatchingVectorTopology
+} from '../gpu-core/graph-data-view-utils';
+import {GPUCommandOperation} from '../gpu-core/gpu-command-operation';
+import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
 import {GPUTimeSeries, validateTimeSeriesVector} from './gpu-time-series';
 
 export type GPUTimeSeriesEnvelopeProps = {
@@ -76,33 +81,48 @@ export class GPUTimeSeriesEnvelope {
     const values = graph.importGPUVector(`${this.id}-values`, series.values);
     const validity =
       series.validity && graph.importGPUVector(`${this.id}-validity`, series.validity);
-    validateChunkViews(
-      graph,
-      [range, values, ...(validity ? [validity] : [])],
-      [output, sourceIds, counts]
-    );
-    const binCount = output.length;
-    const dispatch = getChunkDispatch(
-      binCount,
-      graph.device.limits.maxComputeWorkgroupsPerDimension
-    );
-    const bucket = `let bucket = workgroupId.x + ${dispatch.x}u * (workgroupId.y + ${dispatch.y}u * workgroupId.z);
+    addEnvelopePasses(graph, this.id, {range, output, sourceIds, counts, values, validity});
+  }
+}
+
+type EnvelopeViews = {
+  range: GraphDataView<'uint32x2'>;
+  output: GraphDataView<'float32x4'>;
+  sourceIds: GraphDataView<'uint32x4'>;
+  counts: GraphDataView<'uint32x2'>;
+  values: GraphVectorView<'float32'>;
+  validity?: GraphVectorView<'uint32'>;
+};
+
+function addEnvelopePasses<Parameters>(
+  graph: GPUCommandGraph<Parameters>,
+  id: string,
+  {range, output, sourceIds, counts, values, validity}: EnvelopeViews
+): void {
+  validateChunkViews(
+    graph,
+    [range, values, ...(validity ? [validity] : [])],
+    [output, sourceIds, counts]
+  );
+  const binCount = output.length;
+  const dispatch = getChunkDispatch(binCount, graph.device.limits.maxComputeWorkgroupsPerDimension);
+  const bucket = `let bucket = workgroupId.x + ${dispatch.x}u * (workgroupId.y + ${dispatch.y}u * workgroupId.z);
   if (bucket >= ${binCount}u) { return; }`;
-    const outputs = {output, sourceIds, counts};
-    const declarations = (inputs: Record<string, GraphDataView>) =>
-      [...Object.entries(inputs), ...Object.entries(outputs)]
-        .map(
-          ([name, view], binding) =>
-            `@group(0) @binding(${binding}) var<storage, ${binding < Object.keys(inputs).length ? 'read' : 'read_write'}> ${name}: array<${view.format.startsWith('float') ? 'f32' : 'u32'}>;\nconst ${name}Offset: u32 = ${getViewElementOffset(view)}u;`
-        )
-        .join('\n');
-    graph.add(
-      createChunkNode(graph, {
-        id: `${this.id}-reset`,
-        outputs,
-        dispatch,
-        workgroupSize: 1,
-        source: `${declarations({})}
+  const outputs = {output, sourceIds, counts};
+  const declarations = (inputs: Record<string, GraphDataView>) =>
+    [...Object.entries(inputs), ...Object.entries(outputs)]
+      .map(
+        ([name, view], binding) =>
+          `@group(0) @binding(${binding}) var<storage, ${binding < Object.keys(inputs).length ? 'read' : 'read_write'}> ${name}: array<${view.format.startsWith('float') ? 'f32' : 'u32'}>;\nconst ${name}Offset: u32 = ${getViewElementOffset(view)}u;`
+      )
+      .join('\n');
+  graph.add(
+    createChunkNode(graph, {
+      id: `${id}-reset`,
+      outputs,
+      dispatch,
+      workgroupSize: 1,
+      source: `${declarations({})}
 @compute @workgroup_size(1)
 fn main(@builtin(workgroup_id) workgroupId: vec3u) {
   ${bucket}
@@ -113,23 +133,23 @@ fn main(@builtin(workgroup_id) workgroupId: vec3u) {
   counts[countsOffset + bucket * 2u] = 0u;
   counts[countsOffset + bucket * 2u + 1u] = 0u;
 }`
-      })
-    );
-    let sourceOffset = 0;
-    for (const [chunkIndex, chunk] of values.data.entries()) {
-      const chunkStart = sourceOffset;
-      sourceOffset += chunk.length;
-      if (!chunk.length) continue;
-      const inputs: Record<string, GraphDataView> = {range, values: chunk};
-      if (validity) inputs['validity'] = validity.data[chunkIndex];
-      graph.add(
-        createChunkNode(graph, {
-          id: `${this.id}-chunk-${chunkIndex}`,
-          inputs,
-          outputs,
-          dispatch,
-          workgroupSize: 64,
-          source: `${declarations(inputs)}
+    })
+  );
+  let sourceOffset = 0;
+  for (const [chunkIndex, chunk] of values.data.entries()) {
+    const chunkStart = sourceOffset;
+    sourceOffset += chunk.length;
+    if (!chunk.length) continue;
+    const inputs: Record<string, GraphDataView> = {range, values: chunk};
+    if (validity) inputs['validity'] = validity.data[chunkIndex];
+    graph.add(
+      createChunkNode(graph, {
+        id: `${id}-chunk-${chunkIndex}`,
+        inputs,
+        outputs,
+        dispatch,
+        workgroupSize: 64,
+        source: `${declarations(inputs)}
 struct Summary { values: vec4f, identifiers: vec4u, counts: vec2u }
 var<workgroup> summaries: array<Summary, 64>;
 fn merge(left: Summary, right: Summary) -> Summary {
@@ -149,8 +169,8 @@ fn boundary(start: u32, span: u32, bin: u32) -> u32 {
 @compute @workgroup_size(64)
 fn main(@builtin(workgroup_id) workgroupId: vec3u, @builtin(local_invocation_index) lane: u32) {
   ${bucket}
-  let start = min(range[rangeOffset], ${series.length}u);
-  let end = max(start, min(range[rangeOffset + 1u], ${series.length}u));
+  let start = min(range[rangeOffset], ${values.length}u);
+  let end = max(start, min(range[rangeOffset + 1u], ${values.length}u));
   let first = max(boundary(start, end - start, bucket), ${chunkStart}u);
   let last = min(boundary(start, end - start, bucket + 1u), ${sourceOffset}u);
   var summary = Summary(vec4f(0.0), vec4u(0xffffffffu), vec2u(0u));
@@ -187,8 +207,92 @@ fn main(@builtin(workgroup_id) workgroupId: vec3u, @builtin(local_invocation_ind
     counts[countsOffset + bucket * 2u + 1u] = result.counts.y;
   }
 }`
-        })
-      );
-    }
+      })
+    );
   }
 }
+
+/** Named uniformly sampled inputs and the three fixed-size outputs of an envelope. */
+export type GPUTimeSeriesEnvelopeOperationProps = {
+  values: string;
+  /** Optional nonzero validity with the same ordered chunks as values. */
+  validity?: string;
+  /** One uint32x2 row containing half-open source sample indices. */
+  range: string;
+  /** Number of bins to produce, from 1 to 16,384. */
+  bins: number;
+  output: string;
+  sourceIds: string;
+  counts: string;
+};
+
+/** Produce per-bin extrema, source identities, and valid/missing counts from named vectors. */
+export const gpuTimeSeriesEnvelope = {
+  type: 'time-series-envelope',
+  bind({
+    values,
+    validity,
+    range,
+    bins,
+    output,
+    sourceIds,
+    counts
+  }: GPUTimeSeriesEnvelopeOperationProps) {
+    assert(Number.isInteger(bins) && bins >= 1 && bins <= 16384);
+    const inputs = {
+      values,
+      range,
+      ...(validity === undefined ? {} : {validity})
+    };
+    const outputs = {output, sourceIds, counts};
+    const names = [...Object.values(inputs), ...Object.values(outputs)];
+    assert(new Set(names).size === names.length);
+    const id = output + '-time-series-envelope';
+    return new GPUCommandOperation({
+      id,
+      ports: {...inputs, ...outputs},
+      contract: {
+        values: [
+          ...Object.values(inputs).map(value => ({value, access: 'read' as const})),
+          ...Object.values(outputs).map(value => ({
+            value,
+            access: 'write' as const,
+            shape: {length: bins, chunkLengths: [bins]}
+          }))
+        ],
+        outputs: ({getValue}) => {
+          for (const [name, format] of [
+            [values, 'float32'],
+            [range, 'uint32x2'],
+            ...(validity === undefined ? [] : [[validity, 'uint32']])
+          ]) {
+            const descriptor = getValue(name);
+            assert(descriptor.type === 'vector' && descriptor.format === format);
+          }
+          return {
+            [output]: {type: 'vector', format: 'float32x4', length: bins},
+            [sourceIds]: {type: 'vector', format: 'uint32x4', length: bins},
+            [counts]: {type: 'vector', format: 'uint32x2', length: bins}
+          };
+        }
+      },
+      createNodes: ({graph, resolveVector}) => {
+        const samples = resolveVector<'float32'>('values');
+        const flags = validity === undefined ? undefined : resolveVector<'uint32'>('validity');
+        const visibleRange = resolveVector<'uint32x2'>('range');
+        assert(samples.length <= 0xfffffffe);
+        assert(visibleRange.length === 1 && visibleRange.data.length === 1);
+        if (flags) validateMatchingVectorTopology(samples, flags, id);
+        addEnvelopePasses(graph, id, {
+          range: visibleRange.data[0],
+          values: samples,
+          validity: flags,
+          output: resolveVector<'float32x4'>('output').data[0],
+          sourceIds: resolveVector<'uint32x4'>('sourceIds').data[0],
+          counts: resolveVector<'uint32x2'>('counts').data[0]
+        });
+        return [];
+      }
+    });
+  }
+} as const satisfies GPUGraphOperation;

@@ -22,6 +22,34 @@ Defaults are zero and one. Irregular timestamps, resampling and streaming append
 
 Construction allocates nothing, preserves source references and does not transfer ownership.
 
+## Compose an envelope with downstream analysis
+
+Use `gpuTimeSeriesEnvelope` in `GPUGraph` when another GPU operation needs the per-bin results.
+For example, compute the span of each bin for a chart and keep the original sample IDs for
+picking. The graph can keep the full envelope private while returning spans, IDs, and counts.
+
+```ts
+import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-core';
+import {gpuTimeSeriesEnvelope} from '@luma.gl/graph/gpu-timeseries';
+
+const graph = new GPUGraph();
+graph.addInput('samples', {type: 'vector', format: 'float32'});
+graph.addInput('window', {type: 'vector', format: 'uint32x2'});
+graph.add(gpuTimeSeriesEnvelope, {
+  values: 'samples',
+  range: 'window',
+  bins: 512,
+  output: 'envelope',
+  sourceIds: 'sampleIds',
+  counts: 'coverage'
+}).add(gpuExpression, {output: 'span', expression: 'envelope.y - envelope.x'});
+
+const compiled = graph.compile(device, {outputs: ['span', 'sampleIds', 'coverage']});
+```
+
+Bind a new `window` at execution to change the visible sample range without recompiling.
+Use `coverage.x`, the valid count, to distinguish empty bins from bins with a genuine zero span.
+
 ## GPUTimeSeriesEnvelope
 
 ```ts
