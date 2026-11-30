@@ -1,6 +1,6 @@
 # @luma.gl/graph/gpu-graph
 
-Use this entry when writing a [custom operation lowering](../gpu-operation.md) or working
+Import `GPUGraph` and operations such as `gpuExpression` here to declare inputs, compose operations, and compile a reusable graph. Use the same entry when writing a [custom operation lowering](../gpu-operation.md) or working
 directly with command passes, resource handles, and scheduling. A lowering can implement one
 logical operation as several physical passes.
 

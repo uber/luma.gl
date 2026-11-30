@@ -258,11 +258,7 @@ describe('GPGPU example catalog navigation', () => {
     const documentationTableOfContents = JSON.parse(
       readFileSync(path.join(DOCUMENTATION_DIRECTORY, 'table-of-contents.json'), 'utf8')
     ) as ExampleSidebarEntry[];
-    const officialModules = documentationTableOfContents.find(
-      (entry): entry is ExampleCategory =>
-        typeof entry !== 'string' && entry.type === 'category' && entry.label === 'Packages'
-    );
-    const shaderProgramming = officialModules?.items.find(
+    const shaderProgramming = documentationTableOfContents.find(
       (entry): entry is ExampleCategory =>
         typeof entry !== 'string' && entry.type === 'category' && entry.label === '@luma.gl/shaders'
     );

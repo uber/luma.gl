@@ -128,6 +128,8 @@ describe('documentation system contracts', () => {
 
   it('keeps every curated document reachable from the table of contents', () => {
     const allowedStandaloneRoutes = new Set([
+      // The introduction and package chooser link directly to the package map.
+      'packages',
       'developer/dev-tools/README',
       'api-reference/experimental',
       'developer/dev-tools/browser-debug',
