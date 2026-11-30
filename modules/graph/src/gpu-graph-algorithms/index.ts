@@ -91,3 +91,19 @@ export {
   type GPUStepForceLayoutProps,
   type GPUStepForceLayoutResult
 } from './gpu-graph-contributions';
+
+export {
+  gpuCoreNumber,
+  type GPUCoreNumberProps,
+  type GPUCoreNumberResult,
+  gpuLocalClusteringCoefficient,
+  type GPULocalClusteringCoefficientProps,
+  type GPULocalClusteringCoefficientResult,
+  gpuModularity,
+  type GPUModularityContributionProps,
+  type GPUModularityResult,
+  gpuOptimizeModularity,
+  type GPUOptimizeModularityProps,
+  type GPUOptimizeModularityResult
+} from './gpu-graph-metric-contributions';
+export type {GPUModularityProps} from './gpu-graph-modularity-views';

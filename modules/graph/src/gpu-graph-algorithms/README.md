@@ -27,15 +27,15 @@ trace service dependencies, investigate transaction networks, or rank linked doc
 copying every intermediate result back to JavaScript. Choose
 `GPUGraphAlgorithmsSingleSourceShortestPath` when edges represent actual nonnegative travel times, distances,
 latencies, or transaction costs and the cheapest route matters more than the fewest hops. Choose
-`GPUGraphAlgorithmsLocalClusteringCoefficient` when a vertex's neighbor count alone cannot distinguish a
+`gpuLocalClusteringCoefficient` when a vertex's neighbor count alone cannot distinguish a
 tightly connected friend circle or transaction ring from a loose hub.
 
-Choose `GPUGraphAlgorithmsCoreNumber` when you need to find a genuinely resilient network backbone: a star
+Choose `gpuCoreNumber` when you need to find a genuinely resilient network backbone: a star
 hub with 100 unconnected followers has degree 100 but core number one, whereas each member of a
-four-person clique has core number three. Choose `GPUGraphAlgorithmsModularity` when you already have
+four-person clique has core number three. Choose `gpuModularity` when you already have
 community labels and need to measure whether those groups retain more relationship weight than a
 degree-matched random network would predict. It scores a proposed partition; it does not discover
-or optimize communities. Choose `GPUGraphAlgorithmsModularityOptimization` when you actually need to improve
+or optimize communities. Choose `gpuOptimizeModularity` when you actually need to improve
 a starting partition, retain the best positive-gain move per bounded round, and publish both its
 final labels and actual weighted modularity score.
 
@@ -86,7 +86,7 @@ fail closed. Synchronized relaxation stops on the GPU in the first round that ch
 `converged` and `iterations`. Caller-owned `seeds` let one compiled search serve any source, or
 several sources at once. Negative weights are not supported.
 
-`GPUGraphAlgorithmsLocalClusteringCoefficient` asks whether each vertex's distinct incoming-or-outgoing
+`gpuLocalClusteringCoefficient` asks whether each vertex's distinct incoming-or-outgoing
 neighbors also connect to one another. Directed graphs count distinct directed links among those
 neighbors, so reciprocal links count twice; undirected graphs count unique incident triangles.
 Self-loops and duplicate edges do not inflate the result. The caller receives one `float32`
@@ -96,7 +96,7 @@ measurement.
 
 ## Durable cores and community quality
 
-`GPUGraphAlgorithmsCoreNumber` finds each vertex's highest supported `k` in the **simple undirected weak
+`gpuCoreNumber` finds each vertex's highest supported `k` in the **simple undirected weak
 graph**. Directed incoming and outgoing neighbors are united and deduplicated; reciprocal edges,
 parallel edges, and self-loops never inflate the result, and edge weights are ignored. Directed
 graphs require complete forward and reverse CSR. The caller supplies one `uint32` output per
@@ -106,7 +106,7 @@ convergence is established, otherwise both core numbers and degeneracy are upper
 CSR overflow publishes `0xffffffff` outputs and zero convergence. Worst-case work with unordered
 adjacency is `O(K × sum(degree² × log(degree + 1)))` over `K` rounds.
 
-`GPUGraphAlgorithmsModularity` consumes existing `uint32` community identifiers and publishes one `float32`
+`gpuModularity` consumes existing `uint32` community identifiers and publishes one `float32`
 partition-quality score, optionally including `float32` contributions per possible label and a
 one-row validity result. It evaluates directed or undirected weighted original source edges in
 `O(V + E)` work without building CSR; missing weights mean one. Unlike core decomposition,
@@ -117,7 +117,7 @@ adjusts the degree-matched baseline; the default is one.
 This is a community-quality measurement, not Louvain, Leiden, hierarchical coarsening, or
 automatic modularity optimization.
 
-`GPUGraphAlgorithmsModularityOptimization` improves identity-initialized or caller-supplied `uint32`
+`gpuOptimizeModularity` improves identity-initialized or caller-supplied `uint32`
 communities using the same directed or undirected weighted objective. Each bounded round selects
 the single globally largest strictly positive modularity gain, breaking ties by the lowest vertex
 identifier and then the lowest candidate community. Proposals include the lowest genuinely unused
