@@ -228,6 +228,13 @@ for (const backend of ['cpu', 'webgl', 'webgpu']) {
   assert.equal(typeof require(entry).interleave, 'function');
   assert.equal(typeof (await import(entry)).interleave, 'function');
 }
+// Published deck.gl-community wind layers import the original simulation entry.
+for (const load of [specifier => require(specifier), specifier => import(specifier)]) {
+  const canonical = await load('@luma.gl/graph/gpu-simulation');
+  const previous = await load('@luma.gl/graph/experimental-simulation');
+  assert.equal(typeof canonical.ScientificFlowGraph, 'function');
+  assert.equal(previous.ScientificFlowGraph, canonical.ScientificFlowGraph);
+}
 // Published deck.gl releases use the original WebGPU handler path.
 assert.equal(require('@luma.gl/graph/gpu-simple-graph-webgpu').interleave,
   require('@luma.gl/graph/gpu-simple-graph/webgpu').interleave);
