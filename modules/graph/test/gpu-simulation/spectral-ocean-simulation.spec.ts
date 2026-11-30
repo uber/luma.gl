@@ -5,7 +5,13 @@
 import {expect, it} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
 import {Kernel} from '@luma.gl/graph';
-import {SpectralOceanSimulation} from '@luma.gl/graph/gpu-simulation';
+import {GPUCommandGraph, GPUGraphFrame} from '@luma.gl/graph/gpu-core';
+import {
+  gpuStepSpectralOcean,
+  makeSpectralOceanSimulationStats,
+  SpectralOceanSimulation,
+  type SpectralOceanSimulationEncodeOptions
+} from '@luma.gl/graph/gpu-simulation';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 it('SpectralOceanSimulation produces finite evolving displacements and unit normals', async () => {
@@ -221,6 +227,86 @@ it('SpectralOceanSimulation validates encodes and destroys outputs idempotently'
   void 0;
 });
 
+it('publishes graph-owned ocean fields only on submission and retains foam when discarded', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+
+  const resolution = 8;
+  const recordLength = resolution ** 2 * 4;
+  const byteLength = recordLength * Float32Array.BYTES_PER_ELEMENT;
+  const snapshot = device.createBuffer({byteLength, usage: Buffer.COPY_DST | Buffer.COPY_SRC});
+  const props = {
+    id: 'ocean',
+    resolution,
+    amplitude: 0.001,
+    choppiness: 2,
+    foamThreshold: 1,
+    getStepOptions: (options: SpectralOceanSimulationEncodeOptions) => options
+  };
+
+  try {
+    using graph = new GPUCommandGraph<SpectralOceanSimulationEncodeOptions>(device);
+    graph.add(gpuStepSpectralOcean, props);
+    const {displacement, normalFoam} = graph.getContribution('ocean', gpuStepSpectralOcean);
+    expect(displacement.format).toBe('float32x4');
+    const destination = graph.importBuffer(
+      {id: 'snapshot', byteLength, usage: snapshot.usage},
+      snapshot
+    );
+    graph.addCopyPass({
+      id: 'capture-normal-foam',
+      resources: [
+        {buffer: normalFoam, usage: 'copy-source'},
+        {buffer: destination, usage: 'copy-destination'}
+      ],
+      compile: () => ({
+        encode: ({commandEncoder, getBuffer}) =>
+          commandEncoder.copyBufferToBuffer({
+            sourceBuffer: getBuffer(normalFoam),
+            destinationBuffer: getBuffer(destination),
+            size: byteLength
+          })
+      })
+    });
+    using compiled = graph.compile();
+    using reference = new SpectralOceanSimulation(device, props);
+
+    const encodeFrame = (parameters: SpectralOceanSimulationEncodeOptions, submit: boolean) => {
+      using frame = new GPUGraphFrame(device.createCommandEncoder());
+      compiled.encode(frame.commandEncoder, {parameters});
+      if (submit) frame.submit();
+    };
+    const first = {time: 0, resetFoamHistory: true};
+    encodeFrame(first, true);
+    const published = await readFloat32(snapshot, recordLength);
+    expect(Math.max(...getRecordComponent(published, 3))).toBeGreaterThan(0);
+
+    encodeFrame({time: 2, resetFoamHistory: true}, false);
+    expect(await readFloat32(snapshot, recordLength)).toEqual(published);
+
+    const next = {time: 0.75, deltaTime: 0.08};
+    encodeFrame(next, true);
+    {
+      using frame = new GPUGraphFrame(device.createCommandEncoder());
+      reference.encode(frame.commandEncoder, first);
+      reference.encode(frame.commandEncoder, next);
+      frame.submit();
+    }
+    expect(await readFloat32(snapshot, recordLength)).toEqual(
+      await readFloat32(reference.outputs.normalFoamBuffer, recordLength)
+    );
+
+    compiled.destroy();
+    expect(displacement.buffer.defaultBuffer?.destroyed).toBe(true);
+    expect(normalFoam.buffer.defaultBuffer?.destroyed).toBe(true);
+    expect(snapshot.destroyed).toBe(false);
+  } finally {
+    snapshot.destroy();
+  }
+});
+
 it('SpectralOceanSimulation construction unwinds partial allocations', async () => {
   const device = await getWebGPUTestDevice();
   if (!device) {
@@ -230,6 +316,8 @@ it('SpectralOceanSimulation construction unwinds partial allocations', async () 
   }
 
   const id = 'spectral-ocean-allocation-failure';
+  const resolution = 8;
+  const {fft} = makeSpectralOceanSimulationStats({resolution});
   const activeBufferCount = getResourceCount(device, 'Buffers');
   const allocatedBuffers: Buffer[] = [];
   const originalCreateBuffer = device.createBuffer;
@@ -238,7 +326,7 @@ it('SpectralOceanSimulation construction unwinds partial allocations', async () 
 
   device.createBuffer = ((props: Parameters<Device['createBuffer']>[0]) => {
     const bufferId = (props as {id?: string}).id;
-    if (bufferId === `${id}-fft-1-parameters`) {
+    if (bufferId === `${id}-fft-1-1-parameters`) {
       throw new Error('injected SpectralOceanSimulation allocation failure');
     }
     const buffer = originalCreateBuffer.call(device, props);
@@ -254,7 +342,7 @@ it('SpectralOceanSimulation construction unwinds partial allocations', async () 
 
   try {
     expect(
-      () => new SpectralOceanSimulation(device, {id, resolution: 8}),
+      () => new SpectralOceanSimulation(device, {id, resolution}),
       'the original construction error is preserved'
     ).toThrow(/injected SpectralOceanSimulation allocation failure/);
   } finally {
@@ -270,7 +358,9 @@ it('SpectralOceanSimulation construction unwinds partial allocations', async () 
     Boolean(allocatedBuffers.every(buffer => buffer.destroyed)),
     'every buffer allocated before the failure is destroyed'
   ).toBe(true);
-  expect(kernelDestroyCount, 'both simulation kernels and the FFT kernel are unwound').toBe(3);
+  expect(kernelDestroyCount, 'evolution and all previously compiled FFT kernels are unwound').toBe(
+    fft.passCount + 2
+  );
   expect(
     getResourceCount(device, 'Buffers'),
     'active buffer accounting returns to its baseline'

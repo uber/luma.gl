@@ -38,20 +38,14 @@ describe('Tempest Ocean: Spectral Stormfront', () => {
 
       expect(viewer.gridPlan.gridResolution).toBe(9);
       expect(viewer.simulation.resolution).toBe(8);
-      expect(viewer.oceanModel.bindings.oceanDisplacements).toBe(
-        viewer.simulation.outputs.displacementBuffer
-      );
-      expect(viewer.oceanModel.bindings.oceanNormalFoam).toBe(
-        viewer.simulation.outputs.normalFoamBuffer
-      );
       expect(viewer.sceneColorTexture.format).toBe('rgba16float');
+      const nodeOrder = viewer.frameGraph.stats.nodeOrder;
+      expect(nodeOrder).toContain('tempest-ocean-simulation-assemble');
+      expect(nodeOrder.indexOf('tempest-ocean-simulation-assemble')).toBeLessThan(
+        nodeOrder.indexOf('tempest-ocean-scene-pass')
+      );
 
       const frameStages: string[] = [];
-      const encodeSimulation = viewer.simulation.encode.bind(viewer.simulation);
-      vi.spyOn(viewer.simulation, 'encode').mockImplementation((commandEncoder, options) => {
-        frameStages.push('simulation');
-        return encodeSimulation(commandEncoder, options);
-      });
       const drawOcean = viewer.oceanModel.draw.bind(viewer.oceanModel);
       vi.spyOn(viewer.oceanModel, 'draw').mockImplementation(renderPass => {
         frameStages.push('ocean-draw');
@@ -78,7 +72,13 @@ describe('Tempest Ocean: Spectral Stormfront', () => {
       viewer.onRender(makeAnimationProps(device, width, height, 1000));
       device.submit();
       const capture = await capturePromise;
-      expect(frameStages).toEqual(['simulation', 'ocean-draw']);
+      expect(frameStages).toEqual(['ocean-draw']);
+      expect(viewer.oceanModel.bindings.oceanDisplacements).toBe(
+        viewer.simulation.displacement.buffer.defaultBuffer
+      );
+      expect(viewer.oceanModel.bindings.oceanNormalFoam).toBe(
+        viewer.simulation.normalFoam.buffer.defaultBuffer
+      );
       expect(presentToScreen).toHaveBeenCalledTimes(1);
       expect(presentToScreen).toHaveBeenLastCalledWith(
         expect.objectContaining({sourceTexture: viewer.sceneColorTexture})

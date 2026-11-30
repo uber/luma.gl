@@ -20,12 +20,15 @@ export {
 } from './volumetric-fire-simulation';
 export {
   getSpectralOceanSimulationSupport,
+  gpuStepSpectralOcean,
   makeSpectralOceanSimulationStats,
   SPECTRAL_OCEAN_MAX_RESOLUTION,
   SPECTRAL_OCEAN_MIN_RESOLUTION,
   SpectralOceanSimulation
 } from './spectral-ocean-simulation';
 export type {
+  GPUStepSpectralOceanProps,
+  GPUStepSpectralOceanResult,
   SpectralOceanSimulationEncodeOptions,
   SpectralOceanSimulationOutputs,
   SpectralOceanSimulationProps,
