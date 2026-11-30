@@ -9,6 +9,7 @@ import {
   GPUCommandGraph,
   GPUGraph,
   gpuExpression,
+  gpuGroupAggregate,
   GPUSceneDrawGeneration,
   GPUSceneResourceGroups,
   GPU_SCENE_INVALID_REFERENCE,
@@ -28,7 +29,8 @@ import {
   GPUTraceTemporalIndex,
   GPUTraceTemporalIndexBuilder,
   GPUTraceTimeBuckets,
-  gpuTraceTimeBuckets
+  gpuTraceTimeBuckets,
+  gpuTraceTimeWindow
 } from '@luma.gl/graph/gpu-trace';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
@@ -1428,7 +1430,7 @@ it('GPUTraceTemporalIndex expands hierarchy nodes into one conservative selectio
   void 0;
 });
 
-it('named trace buckets consume a selection expression and publish derived bucket values', async ({
+it('shares one named trace window across timeline buckets and grouped durations', async ({
   skip
 }) => {
   const device = await getWebGPUTestDevice();
@@ -1437,8 +1439,16 @@ it('named trace buckets consume a selection expression and publish derived bucke
   graph.addInput('starts', {type: 'vector', format: 'float32'});
   graph.addInput('durations', {type: 'vector', format: 'float32'});
   graph.addInput('window', {type: 'vector', format: 'float32'});
+  graph.addInput('groups', {type: 'vector', format: 'uint32'});
   graph
-    .add(gpuExpression, {expression: '6 > durations', output: 'selectedSpans'})
+    .add(gpuExpression, {expression: '6 > durations', output: 'shortSpans'})
+    .add(gpuTraceTimeWindow, {
+      startTimes: 'starts',
+      durations: 'durations',
+      selection: 'shortSpans',
+      domain: 'window',
+      output: 'selectedSpans'
+    })
     .add(gpuTraceTimeBuckets, {
       startTimes: 'starts',
       durations: 'durations',
@@ -1448,59 +1458,78 @@ it('named trace buckets consume a selection expression and publish derived bucke
       counts: 'counts',
       clippedDurations: 'clipped'
     })
-    .add(gpuExpression, {expression: 'clipped / 10', output: 'utilization'});
+    .add(gpuGroupAggregate, {
+      keys: 'groups',
+      values: 'durations',
+      mask: 'selectedSpans',
+      operation: 'sum',
+      groupCount: 2,
+      output: 'groupDurations'
+    })
+    .add(gpuExpression, {expression: 'clipped / 2.5', output: 'utilization'});
   const compiled = graph.compile(device, {
     outputs: {
       counts: {type: 'vector', format: 'uint32'},
-      utilization: {type: 'vector', format: 'float32'}
+      utilization: {type: 'vector', format: 'float32'},
+      groupDurations: {type: 'vector', format: 'float32'}
     }
   });
   const inputs = {
-    starts: makeInput(device, 'starts', [
+    starts: makeInput(device, 'starts', 'float32', [
       [10, 12],
-      [20, 25]
+      [20, 25, 8, 18]
     ]),
-    durations: makeInput(device, 'durations', [
+    durations: makeInput(device, 'durations', 'float32', [
       [4, 10],
-      [5, 3]
+      [5, 3, 5, 0]
     ]),
-    window: makeInput(device, 'window', [[10, 30]])
+    window: makeInput(device, 'window', 'float32', [[13, 23]]),
+    groups: makeInput(device, 'groups', 'uint32', [
+      [0, 1],
+      [1, 0, 0, 1]
+    ])
   };
   try {
-    const outputs = await compiled.run({inputs});
-    try {
-      expect(Object.keys(outputs)).toEqual(['counts', 'utilization']);
-      const countsBuffer = outputs.counts.data[0].buffer;
-      const utilizationBuffer = outputs.utilization.data[0].buffer;
-      expect(
-        await readUint32(countsBuffer instanceof Buffer ? countsBuffer : countsBuffer.buffer)
-      ).toEqual([1, 0, 1, 1]);
-      expect(
-        roundValues(
-          await readFloat32(
-            utilizationBuffer instanceof Buffer ? utilizationBuffer : utilizationBuffer.buffer
-          )
-        )
-      ).toEqual([0.4, 0, 0.5, 0.3]);
-    } finally {
-      for (const vector of Object.values(outputs)) vector.destroy();
+    for (const validWindow of [true, false]) {
+      if (!validWindow) (inputs.window.data[0].buffer as Buffer).write(Float32Array.of(23, 13));
+      const outputs = await compiled.run({inputs});
+      try {
+        const buffer = (vector: GPUVector) => vector.data[0].buffer as Buffer;
+        expect(await readUint32(buffer(outputs.counts))).toEqual(
+          validWindow ? [1, 0, 1, 1] : [0, 0, 0, 0]
+        );
+        expect(roundValues(await readFloat32(buffer(outputs.utilization)))).toEqual(
+          validWindow ? [0.4, 0, 0.2, 1] : [0, 0, 0, 0]
+        );
+        expect(await readFloat32(buffer(outputs.groupDurations))).toEqual(
+          validWindow ? [4, 5] : [0, 0]
+        );
+      } finally {
+        for (const vector of Object.values(outputs)) vector.destroy();
+      }
     }
   } finally {
     compiled.destroy();
     for (const vector of Object.values(inputs)) vector.destroy();
   }
 
-  function makeInput(device: Device, name: string, chunks: readonly number[][]) {
+  function makeInput<Format extends 'float32' | 'uint32'>(
+    device: Device,
+    name: string,
+    format: Format,
+    chunks: readonly number[][]
+  ) {
+    const ScalarArray = format === 'uint32' ? Uint32Array : Float32Array;
     return new GPUVector({
       type: 'data',
       name,
-      format: 'float32',
+      format,
       ownsData: true,
       data: chunks.map(
         rows =>
           new GPUData({
-            buffer: device.createBuffer({data: Float32Array.from(rows), usage: BUFFER_USAGE}),
-            format: 'float32',
+            buffer: device.createBuffer({data: ScalarArray.from(rows), usage: BUFFER_USAGE}),
+            format,
             length: rows.length,
             ownsBuffer: true
           })

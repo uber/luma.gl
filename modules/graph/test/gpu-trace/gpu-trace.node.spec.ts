@@ -33,6 +33,7 @@ const TRACE_RUNTIME_EXPORTS = [
   'GPUTraceTemporalIndexBuilder',
   'GPUTraceTimeBuckets',
   'gpuTraceTimeBuckets',
+  'gpuTraceTimeWindow',
   'GPU_TRACE_ANOMALY_INVALID_BASELINE',
   'GPU_TRACE_ANOMALY_INVALID_DURATION',
   'GPU_TRACE_ANOMALY_INVALID_GROUP',

@@ -4,7 +4,7 @@
 
 import {assert, type Binding} from '@luma.gl/core';
 import {addGPUCommandNodes, createGPUComputeCommandNode} from '../gpu-core/gpu-command-node';
-import {gpuCommand} from '../gpu-core/gpu-command-operation';
+import {gpuCommand, type GPUCommandOperationContext} from '../gpu-core/gpu-command-operation';
 import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
 import {Kernel} from '../execution/compute/kernel';
 import {
@@ -26,10 +26,18 @@ import {
   validatePackedUint32View,
   validatePackedView
 } from '@luma.gl/graph/gpu-core';
+import {getSpatialOperationNodes} from '../utils/gpu-spatial-operation';
 import type {GPUTraceAggregationColumn} from './gpu-trace-aggregation';
 
 const TIME_BUCKET_WORKGROUP_SIZE = 256;
 const UINT32_BYTE_LENGTH = Uint32Array.BYTES_PER_ELEMENT;
+
+const TRACE_TIME_OVERLAP_WGSL = /* wgsl */ `
+let end = start + duration;
+let overlapsWindow = abs(start) <= 3.402823466e+38 &&
+  duration > 0.0 && duration <= 3.402823466e+38 &&
+  abs(domainMinimum) <= 3.402823466e+38 && abs(domainMaximum) <= 3.402823466e+38 &&
+  min(end, domainMaximum) > max(start, domainMinimum);`;
 
 /** Minimal interval columns accepted by {@link GPUTraceTimeBuckets}. */
 export type GPUTraceTimeBucketSource = {
@@ -145,18 +153,7 @@ export class GPUTraceTimeBuckets {
         }
       }
     }
-    if (this.domain instanceof GraphDataView) {
-      validatePackedView(this.domain, ['float32'], `${this.id} domain`);
-      if (this.domain.length !== 2) {
-        throw new Error(`${this.id} GPU domain must contain two float32 rows`);
-      }
-    } else if (
-      !Number.isFinite(this.domain[0]) ||
-      !Number.isFinite(this.domain[1]) ||
-      this.domain[1] <= this.domain[0]
-    ) {
-      throw new Error(`${this.id} domain must be a finite increasing pair`);
-    }
+    validateTimeDomain(this.domain, this.id);
     const sourceViews = [
       ...getColumnChunks(this.trace.startTimes),
       ...getColumnChunks(this.trace.durations),
@@ -298,15 +295,7 @@ export const gpuTraceTimeBuckets = {
         }
       },
       createNodes: ({resolveVector}) => {
-        let resolvedDomain: GPUTraceTimeBucketDomain;
-        if (typeof domainBinding === 'string') {
-          const domainVector = resolveVector<'float32'>(domainBinding);
-          // The time domain is two packed float32 rows in one view.
-          assert(domainVector.data.length === 1);
-          resolvedDomain = domainVector.data[0];
-        } else {
-          resolvedDomain = domainBinding;
-        }
+        const resolvedDomain = resolveTimeDomain(resolveVector, domainBinding);
         return new GPUTraceTimeBuckets({
           id: identifier,
           trace: {
@@ -322,6 +311,108 @@ export const gpuTraceTimeBuckets = {
     });
   }
 } as const satisfies GPUGraphOperation;
+
+/** Named interval columns and a shared time window for row-aligned trace analysis. */
+export type GPUTraceTimeWindowProps = {
+  id?: string;
+  startTimes: string;
+  durations: string;
+  /** Optional uint32 mask intersected with the time window. */
+  selection?: string;
+  /** Increasing time interval or a named vector with exactly two packed float32 rows. */
+  domain: readonly [number, number] | string;
+  /** Output uint32 mask, preserving the span columns' row order and chunk boundaries. */
+  output: string;
+};
+
+/** Select spans with positive overlap against the same domain used by trace time buckets. */
+export const gpuTraceTimeWindow = {
+  type: 'trace-time-window',
+  bind({id, startTimes, durations, selection, domain, output}: GPUTraceTimeWindowProps) {
+    const identifier = id ?? output + '-trace-time-window';
+    const domainBinding = typeof domain === 'string' ? domain : ([...domain] as const);
+    const floatInputs = [startTimes, durations, ...(typeof domain === 'string' ? [domain] : [])];
+    const inputs = new Set([...floatInputs, ...(selection === undefined ? [] : [selection])]);
+    // The output mask cannot overwrite any span or window input.
+    assert(!inputs.has(output));
+    return gpuCommand.bind({
+      id: identifier,
+      ports: Object.fromEntries([...inputs, output].map(name => [name, name])),
+      contract: {
+        values: [
+          ...Array.from(inputs, value => ({value, access: 'read' as const})),
+          {value: output, access: 'write', shape: {like: startTimes}}
+        ],
+        outputs: ({getValue}) => {
+          for (const name of floatInputs) {
+            const value = getValue(name);
+            assert(value.type === 'vector' && value.format === 'float32');
+          }
+          if (selection !== undefined) {
+            const value = getValue(selection);
+            assert(value.type === 'vector' && value.format === 'uint32');
+          }
+          return {[output]: {type: 'vector', format: 'uint32'}};
+        }
+      },
+      createNodes: ({graph, resolveVector}) => {
+        const starts = resolveVector<'float32'>(startTimes);
+        const lengths = resolveVector<'float32'>(durations);
+        const inputMask = selection === undefined ? undefined : resolveVector<'uint32'>(selection);
+        const mask = resolveVector<'uint32'>(output);
+        validateMatchingVectorTopology(starts, lengths, identifier + ' intervals');
+        if (inputMask) validateMatchingVectorTopology(starts, inputMask, identifier + ' selection');
+        const range = resolveTimeDomain(resolveVector, domainBinding);
+        validateTimeDomain(range, identifier);
+        const domainView = range instanceof GraphDataView ? range : undefined;
+        const [minimum, maximum] =
+          range instanceof GraphDataView
+            ? ['readTimeDomain(0u)', 'readTimeDomain(1u)']
+            : range.map(toWgslFloat);
+        return starts.data.flatMap((startChunk, index) =>
+          getSpatialOperationNodes(graph, {
+            id: identifier + '-chunk-' + index,
+            length: startChunk.length,
+            inputs: {
+              startTimes: startChunk,
+              durations: lengths.data[index],
+              ...(domainView ? {timeDomain: domainView} : {}),
+              ...(inputMask ? {selection: inputMask.data[index]} : {})
+            },
+            outputs: {mask: mask.data[index]},
+            body: `
+let start = readStartTimes(index);
+let duration = readDurations(index);
+let domainMinimum = ${minimum};
+let domainMaximum = ${maximum};
+${TRACE_TIME_OVERLAP_WGSL}
+writeMask(index, select(0u, 1u, overlapsWindow ${inputMask ? '&& readSelection(index) != 0u' : ''}));`
+          })
+        );
+      }
+    });
+  }
+} as const satisfies GPUGraphOperation;
+
+function resolveTimeDomain(
+  resolveVector: GPUCommandOperationContext['resolveVector'],
+  domain: readonly [number, number] | string
+): GPUTraceTimeBucketDomain {
+  if (typeof domain !== 'string') return domain;
+  const vector = resolveVector<'float32'>(domain);
+  // A time domain is one packed pair.
+  assert(vector.data.length === 1);
+  return vector.data[0];
+}
+
+function validateTimeDomain(domain: GPUTraceTimeBucketDomain, id: string): void {
+  if (domain instanceof GraphDataView) {
+    validatePackedView(domain, ['float32'], `${id} domain`);
+    if (domain.length !== 2) throw new Error(`${id} GPU domain must contain two float32 rows`);
+  } else if (!Number.isFinite(domain[0]) || !Number.isFinite(domain[1]) || domain[1] <= domain[0]) {
+    throw new Error(`${id} domain must be a finite increasing pair`);
+  }
+}
 
 function getColumnChunks<T extends 'uint32' | 'float32'>(
   column: GPUTraceAggregationColumn<T>
@@ -495,10 +586,8 @@ fn atomicAddFloat(destination: ptr<storage, atomic<u32>, read_write>, value: f32
   if (!(domainMaximum > domainMinimum)) { return; }
   let start = inputStartTimes[START_OFFSET + index * START_STRIDE];
   let duration = inputDurations[DURATION_INPUT_OFFSET + index * DURATION_INPUT_STRIDE];
-  let end = start + duration;
-  let finiteInterval = start == start && duration == duration && duration >= 0.0 &&
-    abs(start) <= 3.402823466e+38 && abs(duration) <= 3.402823466e+38;
-  if (!finiteInterval || end <= domainMinimum || start >= domainMaximum) { return; }
+  ${TRACE_TIME_OVERLAP_WGSL}
+  if (!overlapsWindow) { return; }
 
   let firstBucket = min(u32(max(floor((start - domainMinimum) / bucketDuration), 0.0)), BUCKET_COUNT - 1u);
   let lastTime = max(start, end - max(abs(end), 1.0) * 1e-7);
@@ -704,5 +793,6 @@ function getTimeBucketDispatchLayout<Parameters>(
 }
 
 function toWgslFloat(value: number): string {
-  return Number.isInteger(value) ? `${value}.0` : String(value);
+  const literal = String(value);
+  return /[.e]/.test(literal) ? literal : literal + '.0';
 }

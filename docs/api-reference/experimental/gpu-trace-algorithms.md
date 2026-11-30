@@ -209,34 +209,48 @@ generated viewer dataset enforces that invariant. Sources that allow same-lane o
 assign overlap depths as separate logical lanes or treat lane utilization as bounded load rather
 than unique occupied time.
 
-### Compose named time buckets
+### Share a time-window selection
 
-Use `gpuTraceTimeBuckets` to aggregate a selection and feed a later operation. Declare
-`starts` and `durations` as float32 vector inputs with the same chunk boundaries. This
-example selects spans shorter than six time units and computes average concurrency
-in four buckets of width five.
+Bind the viewport as a packed two-row `float32` vector. Use `gpuTraceTimeWindow` to produce a
+mask once, then give it to both the timeline buckets and a grouped duration sum. The trace
+columns and group keys retain their original row order and matching chunk boundaries.
 
 ```ts
-import {gpuExpression} from '@luma.gl/graph';
-import {gpuTraceTimeBuckets} from '@luma.gl/graph/gpu-trace';
+import {gpuExpression, gpuGroupAggregate} from '@luma.gl/graph';
+import {gpuTraceTimeBuckets, gpuTraceTimeWindow} from '@luma.gl/graph/gpu-trace';
 
 graph
-  .add(gpuExpression, {expression: '6 > durations', output: 'selectedSpans'})
+  .add(gpuExpression, {expression: '6 > durations', output: 'shortSpans'})
+  .add(gpuTraceTimeWindow, {
+    startTimes: 'starts',
+    durations: 'durations',
+    domain: 'viewport',
+    selection: 'shortSpans',
+    output: 'visibleSpans'
+  })
   .add(gpuTraceTimeBuckets, {
     startTimes: 'starts',
     durations: 'durations',
-    selection: 'selectedSpans',
-    domain: [10, 30],
+    selection: 'visibleSpans',
+    domain: 'viewport',
     bucketCount: 4,
     counts: 'spanCounts',
     clippedDurations: 'clippedTime'
   })
-  .add(gpuExpression, {expression: 'clippedTime / 5', output: 'averageConcurrency'});
+  .add(gpuGroupAggregate, {
+    keys: 'groupIds',
+    values: 'durations',
+    mask: 'visibleSpans',
+    operation: 'sum',
+    groupCount,
+    output: 'groupDurations'
+  });
 ```
 
-Select `spanCounts` and `averageConcurrency` when compiling. The graph manages the
-selection mask and clipped-duration vector. A named domain can supply two packed
-float32 rows at execution when the viewport's time interval changes.
+The mask selects spans with positive overlap. Spans that only touch an endpoint and
+zero-duration events are excluded. Timeline buckets accumulate only the overlap with each
+bucket. The group sum above uses each selected span's full duration. Bind a new viewport
+between executions to update both results without recompiling the graph.
 
 The advanced viewer demonstrates a custom operation dimension without widening canonical span
 storage. Its selection pass derives the same small operation-dictionary ID used by fitted labels,
