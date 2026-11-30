@@ -1,12 +1,12 @@
 # GPUGraph
 
-For portable fullscreen image processing on WebGPU, use [`GPUFullscreenDrawOperation`](https://luma.gl/next/docs/api-reference/graph/gpu-fullscreen-draw-operation.md) with named texture inputs and scalar parameters. The same operation description also runs on WebGPU GPUSimpleGraph.
+For portable fullscreen image processing on WebGPU, use [`gpuDrawFullscreen`](https://luma.gl/next/docs/api-reference/graph/gpu-fullscreen-draw-operation.md) with named texture inputs and scalar parameters. The same operation description also runs on WebGPU GPUSimpleGraph.
 
 ## Overview[​](#overview "Direct link to Overview")
 
 `GPUGraph` describes operations and logical values without requiring a device during authoring. Its execution implementation currently requires WebGPU. `GPUCommandGraph` is the lower-level pass and resource graph produced by lowering. Start with the [graph tutorial](https://luma.gl/next/docs/api-reference/graph/getting-started.md) for reusable compilation and runtime inputs; this reference also covers the advanced, concrete-dimension compiler interface.
 
-Built-in reusable operations include [GPUUploadOperation and GPUCopyOperation](https://luma.gl/next/docs/api-reference/graph/gpu-transfer-operations.md), which also work in reusable SimpleGraph, and WebGPU [gpuCompact](https://luma.gl/next/docs/api-reference/graph/gpu-compaction-operation.md), which produces capacity and a GPU logical count.
+Built-in reusable operations include [gpuUpload and gpuCopy](https://luma.gl/next/docs/api-reference/graph/gpu-transfer-operations.md), which also work in reusable SimpleGraph, and WebGPU [gpuCompact](https://luma.gl/next/docs/api-reference/graph/gpu-compaction-operation.md), which produces capacity and a GPU logical count.
 
 Existing code can migrate from the deprecated `GPUCompactionOperation` constructor to `graph.add(gpuCompact, props)` or `gpuCompact.bind(props)`.
 
@@ -32,11 +32,11 @@ GPUGraph                       semantic / portable
 
   GPUGraphOperationInstance
 
-  GPUCompositeOperation
+  composite
 
-  GPUConditionalOperation
+  gpuIf
 
-  GPULoopOperation
+  gpuLoop
 
         |
 
@@ -69,7 +69,7 @@ A mathematical operation and an executable GPU command are different abstraction
 
 `GPUGraph` therefore owns **what** the application asks the GPU to do. `GPUCommandGraph` owns **how WebGPU work is organized and executed**.
 
-This separation is also compatible with native execution systems such as CUDA Graphs. A semantic `GPULoopOperation` may lower on WebGPU to a bounded sequence of GPU-gated indirect dispatches, while a CUDA backend could lower the same semantic loop to a native CUDA conditional WHILE graph node.
+This separation is also compatible with native execution systems such as CUDA Graphs. A semantic `gpuLoop` may lower on WebGPU to a bounded sequence of GPU-gated indirect dispatches, while a CUDA backend could lower the same semantic loop to a native CUDA conditional WHILE graph node.
 
 ## External inputs and operation-defined results[​](#external-inputs-and-operation-defined-results "Direct link to External inputs and operation-defined results")
 
@@ -84,7 +84,7 @@ graph.add([
 
   initialize,
 
-  new GPULoopOperation({
+  gpuLoop.bind({
 
     id: 'iterations',
 
@@ -105,9 +105,9 @@ const compilation = new GPUGraphCompiler(device).compile(graph);
 const commandGraph = compilation.graph;
 ```
 
-Arrays are root-level construction sugar. `GPUCompositeOperation` preserves semantic grouping.
+Arrays are root-level construction sugar. `composite` preserves semantic grouping.
 
-The public semantic value and operation types are `GPUGraphScalar`, `GPUGraphVector`, `GPUGraphTexture`, `GPUGraphTextureView`, `GPUGraphScalarLiteral`, `GPUGraphScalarOperation`, `GPUGraphVectorMADD`, `GPUGraphDotProduct`, `GPUGraphCSRMatrix`, and `GPUGraphSpMV`. The WebGPU `GPUGraphCompiler` lowers these built-ins using explicit `GPUGraphOperationLowering` descriptors; custom semantic operation types can supply an equally explicit backend lowering.
+Graph values and operation definitions include `GPUGraphScalar`, `GPUGraphVector`, `GPUGraphTexture`, `GPUGraphTextureView`, `gpuScalarLiteral`, `scalarArithmetic`, `scalarCompare`, `gpuMultiplyAdd`, `gpuDotProduct`, `GPUGraphCSRMatrix`, and `gpuSparseMatVec`. The WebGPU `GPUGraphCompiler` lowers these built-ins using explicit `GPUGraphOperationLowering` descriptors; custom semantic operation types can supply an equally explicit backend lowering.
 
 ## Hard boundary[​](#hard-boundary "Direct link to Hard boundary")
 
@@ -233,12 +233,12 @@ Reusable `compile(device)` programs also support named texture inputs and operat
 
 ## Grouped aggregation and scalar reduction[​](#grouped-aggregation-and-scalar-reduction "Direct link to Grouped aggregation and scalar reduction")
 
-`GPUGraphGroupAggregation` and `GPUGraphReduction` are built-in semantic operations. They lower to the existing [GPUGroupAggregation](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-group-aggregation.md) and [GPUReduction](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-reduction.md) kernels without custom compiler registration:
+`gpuGroupAggregate` and `gpuReduce` are built-in semantic operations. They lower to the existing [GPUGroupAggregation](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-group-aggregation.md) and [GPUReduction](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-reduction.md) kernels without custom compiler registration:
 
 ```
 import {
 
-  GPUGraph, GPUGraphGroupAggregation, GPUGraphReduction
+  GPUGraph, gpuGroupAggregate, gpuReduce
 
 } from '@luma.gl/graph/gpu-graph';
 
@@ -254,7 +254,7 @@ graph.addInput('selection', {type: 'vector', format: 'uint32'});
 
 graph.add([
 
-  new GPUGraphGroupAggregation({
+  gpuGroupAggregate.bind({
 
     keys: 'keys', values: 'weights', mask: 'selection',
 
@@ -262,7 +262,7 @@ graph.add([
 
   }),
 
-  new GPUGraphReduction({input: 'groups', output: 'domain', operation: 'extent'})
+  gpuReduce.bind({input: 'groups', output: 'domain', operation: 'extent'})
 
 ]);
 
@@ -281,8 +281,8 @@ compiledGraph.destroy();
 
 ### Inputs and outputs[​](#inputs-and-outputs "Direct link to Inputs and outputs")
 
-* `GPUGraphGroupAggregation` accepts dense `uint32` keys and an optional `uint32` mask. Nonzero mask values select rows; keys outside `[0, groupCount)` are ignored. `count` returns `uint32`; `sum`, `min`, `max`, and `mean` accept finite `float32` contributions and return `float32`. `groupCount` infers a packed result length. It can be omitted with the concrete compiler API when output dimensions are declared explicitly using `graph.compiler.vector(...)`.
-* `GPUGraphReduction` accepts scalar `uint32`, `sint32`, or `float32` inputs and an optional `uint32` mask. `sum`, `min`, and `max` return one row; `extent` returns two rows containing minimum and maximum. Output format matches input format.
+* `gpuGroupAggregate` accepts dense `uint32` keys and an optional `uint32` mask. Nonzero mask values select rows; keys outside `[0, groupCount)` are ignored. `count` returns `uint32`; `sum`, `min`, `max`, and `mean` accept finite `float32` contributions and return `float32`. `groupCount` infers a packed result length. It can be omitted with the concrete compiler API when output dimensions are declared explicitly using `graph.compiler.vector(...)`.
+* `gpuReduce` accepts scalar `uint32`, `sint32`, or `float32` inputs and an optional `uint32` mask. `sum`, `min`, and `max` return one row; `extent` returns two rows containing minimum and maximum. Output format matches input format.
 * Logical references may be names or typed `GPUGraphVector` objects. Inputs retain their supported chunk/stride layouts and masks may have independent partitions. Destinations must be one packed chunk. Use `outputTargets` for caller-owned result storage; operation-defined results cannot overwrite inputs or `addState()`.
 
 ### Execution and ownership[​](#execution-and-ownership "Direct link to Execution and ownership")
@@ -291,16 +291,16 @@ The compiler uses existing kernels and graph-owned scratch storage. Operations e
 
 ## Adapting command node producers[​](#adapting-command-node-producers "Direct link to Adapting command node producers")
 
-`GPUCommandOperation` gives a command-node producer a logical value contract and named ports. The contract declares reads, writes, output types, and shapes for planning. The factory receives resources resolved for each execution, including the chunk boundaries produced by preceding CPU operations.
+`gpuCommand` gives a command-node producer a logical value contract and named ports. The contract declares reads, writes, output types, and shapes for planning. The factory receives resources resolved for each execution, including the chunk boundaries produced by preceding CPU operations.
 
 ```
-import {GPUCommandOperation} from '@luma.gl/graph/gpu-graph';
+import {gpuCommand} from '@luma.gl/graph/gpu-graph';
 
 import {GPUScan} from '@luma.gl/graph/gpu-primitives';
 
 
 
-program.add(new GPUCommandOperation({
+program.add(gpuCommand, {
 
   id: 'prefixes',
 
@@ -328,7 +328,7 @@ program.add(new GPUCommandOperation({
 
   })
 
-}));
+});
 ```
 
 Factories can return a producer, concrete nodes, or nested groups accepted by `GPUCommandGraph.add`. Port names are local to the operation. Every port maps to a value declared in the contract. Use `resolveScalar`, `resolveVector`, `resolveTexture`, or `resolveTextureView` with a port name. The resolved format must match the producer's input contract. The normal command graph checks resource ownership and hazards, and preserves vector chunk boundaries.

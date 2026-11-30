@@ -66,7 +66,7 @@ For capacity/count results, copying the vector copies its entire capacity. The a
 
 ## Texture copies[​](#texture-copies "Direct link to Texture copies")
 
-On WebGPU, the same `GPUCopyOperation({input, output})` also copies named texture values in GPUGraph and reusable SimpleGraph. It preserves format, extent, and selected mip/layer ranges, without sampling or conversion. See [texture bindings](https://luma.gl/next/docs/api-reference/graph/gpu-graph-textures.md) for declarations, caller-owned encoding, and output ownership. Vector copy behavior is unchanged.
+On WebGPU, the same `graph.add(gpuCopy, {input, output})` also copies named texture values in GPUGraph and reusable SimpleGraph. It preserves format, extent, and selected mip/layer ranges, without sampling or conversion. See [texture bindings](https://luma.gl/next/docs/api-reference/graph/gpu-graph-textures.md) for declarations, caller-owned encoding, and output ownership. Vector copy behavior is unchanged.
 
 ## Execution and ownership[​](#execution-and-ownership "Direct link to Execution and ownership")
 

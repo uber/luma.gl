@@ -31,9 +31,9 @@ A vector descriptor specifies the stored row format. Its length and chunk bounda
 Compile once. For this example, `values` is a caller-owned `GPUVector` with one chunk containing three float32 rows: `[1, 2, 3]`. The [executable walkthrough](https://github.com/visgl/luma.gl/blob/master/examples/v10/gpu-simple-graph/src/run-and-encode.ts) includes the upload, readback, and cleanup on failure.
 
 ```
-const compiledGraph = graph.compile(device, {outputs: {result: {type: 'vector', format: 'float32'}}});
+const compiled = graph.compile(device, {outputs: {result: {type: 'vector', format: 'float32'}}});
 
-const {result} = await compiledGraph.run({inputs: {values, scale: 2}});
+const {result} = await compiled.run({inputs: {values, scale: 2}});
 
 try {
 

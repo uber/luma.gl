@@ -2,7 +2,7 @@
 
 ## Overview[​](#overview "Direct link to Overview")
 
-`GPUConditionalOperation` and `GPULoopOperation` add **structured control-flow semantics** to the GPU operation IR.
+`gpuIf` and `gpuLoop` add **structured control-flow semantics** to the GPU operation IR.
 
 The important distinction is that an operation describes the program while lowering decides how that program executes.
 
@@ -24,7 +24,7 @@ The important distinction is that an operation describes the program while lower
 **Common mistake**Do not model an unbounded device loop or read predicates back between iterations.
 
 ```
-GPULoopOperation
+gpuLoop
 
   predicate: residual² > tolerance²
 
@@ -73,7 +73,7 @@ while residual > tolerance and iteration < maximumIterations
     p = z + beta p
 ```
 
-Encoding 64 copies of those operations into the semantic IR loses the fact that this is one iterative algorithm. `GPULoopOperation` preserves that fact.
+Encoding 64 copies of those operations into the semantic IR loses the fact that this is one iterative algorithm. `gpuLoop` preserves that fact.
 
 ## Bounded loops[​](#bounded-loops "Direct link to Bounded loops")
 

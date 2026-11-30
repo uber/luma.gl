@@ -239,7 +239,7 @@ await compiled.run({
 
 Supply initialized state on every invocation. Reusing the same vector preserves its contents across runs; rebinding a different initialized vector starts from that vector's contents. The compiled graph does not retain or destroy these plain state bindings. A selected state output is the same borrowed vector, not transferred ownership.
 
-State currently requires vector storage. Represent a single mutable GPU element as a vector with `{length: 1}`; a scalar remains a host numeric input or an operation-produced scalar result, not a persistent GPU scalar binding. Expressions cannot write directly to state. Use `GPUCopyOperation({input: 'nextPositions', target: 'positions'})` after producing an expression result.
+State currently requires vector storage. Represent a single mutable GPU element as a vector with `{length: 1}`; a scalar remains a host numeric input or an operation-produced scalar result, not a persistent GPU scalar binding. Expressions cannot write directly to state. Use `graph.add(gpuCopy, {input: 'nextPositions', target: 'positions'})` after producing an expression result.
 
 For independent owned copies and explicit reset/cleanup, use `compiled.createState(bindings, {copy: true})` and pass the resulting `GPUGraphState` as `state`. Borrowing remains the default. See [Mutable graph state](https://luma.gl/next/docs/api-reference/graph/gpu-graph-state.md) for initialization, reset, ownership, and caller-owned encoding examples.
 
