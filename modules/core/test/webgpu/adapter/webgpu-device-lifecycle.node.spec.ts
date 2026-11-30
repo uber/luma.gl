@@ -122,6 +122,23 @@ describe('WebGPU device disposal', () => {
     expect(native.device.destroy).toHaveBeenCalledOnce();
   });
 
+  test('tolerates Dawn dropping a software instance while draining', async () => {
+    const pendingLoss = makeDeferred<GPUDeviceLostInfo>();
+    const failure = new Error('Instance dropped');
+    const native = makeNativeDevice(
+      pendingLoss.promise,
+      vi.fn(() => Promise.reject(failure))
+    );
+    const nativeAdapter = makeNativeAdapter(native.device, {
+      vendor: 'SwiftShader'
+    } as GPUAdapterInfo);
+    const device = await new MockWebGPUAdapter([nativeAdapter.adapter]).create({});
+
+    expect(device.info.gpu).toBe('software');
+    await device[Symbol.asyncDispose]();
+    expect(native.device.destroy).toHaveBeenCalledOnce();
+  });
+
   test('destroys the device when waiting for submitted work fails', async () => {
     const pendingLoss = makeDeferred<GPUDeviceLostInfo>();
     const failure = new Error('queue completion failed');
