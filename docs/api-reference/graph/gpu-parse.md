@@ -161,6 +161,37 @@ page-batch decoder and level layout operations for nullable or repeated columns.
   `GPUParquetPlainByteArrayDecoder`. Its metadata layout is directly compatible with
   `GPUByteRangeGather`.
 
+#### Use decoded numeric pages in a DataFrame
+
+For resident scalar FLOAT and INT32 pages, `gpuDecodeParquetByteStreamSplit` produces a table
+that queries can consume in the same command graph. Choose `float32`, `sint32`, or `uint32`
+according to the column's logical type. Supply the byte planes after decompression and a
+physical value count that excludes nulls. For an optional scalar page, pass page-local
+`validity` and `valueOffsets` from the level layout. Required pages can omit `layout`.
+
+```ts
+import {
+  gpuDecodeParquetByteStreamSplit,
+  type GPUDecodeParquetByteStreamSplitResult
+} from '@luma.gl/graph/gpu-parse';
+import {GPUDataFrame} from '@luma.gl/graph/gpu-dataframe';
+
+graph.add(gpuDecodeParquetByteStreamSplit, {
+  id: 'fare-pages',
+  column: 'fare',
+  format: 'float32',
+  pages: [{input: bytePlanes, valueCount, layout: {validity, valueOffsets}}]
+});
+const decoded =
+  graph.getContribution<GPUDecodeParquetByteStreamSplitResult<'fare', 'float32'>>('fare-pages');
+using fares = new GPUDataFrame(decoded);
+graph.add(fares.aggregate({averageFare: {mean: 'fare'}}), {id: 'average-fare'});
+```
+
+The table and validity mask retain one chunk per page, including empty and all-null pages.
+The graph owns the decoded results and borrows the input views. Keep the inputs alive through
+submission. For other physical widths, use `GPUParquetByteStreamSplitDecoder` directly.
+
 ### Dictionary data
 
 Use `parseParquetDictionaryIndicesPlan`, then either:

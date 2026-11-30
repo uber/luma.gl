@@ -199,3 +199,9 @@ export {
   type GPUDecodeParquetPlainBooleanProps,
   type GPUDecodeParquetPlainBooleanResult
 } from './parquet/gpu-decode-parquet-plain-boolean';
+export {
+  gpuDecodeParquetByteStreamSplit,
+  type GPUDecodeParquetByteStreamSplitProps,
+  type GPUDecodeParquetByteStreamSplitResult,
+  type GPUParquetByteStreamSplitColumnFormat
+} from './parquet/gpu-decode-parquet-byte-stream-split';
