@@ -201,7 +201,7 @@ describe('documentation system contracts', () => {
       'api-reference/engine/README.md',
       'api-reference/shaders/README.md',
       'api-reference/graph/gpu-simple-graph/gpu-evaluation.md',
-      'api-reference/graph/gpu-tables/README.mdx',
+      'api-reference/graph/gpu-data/tables.mdx',
       'api-reference/gltf/README.md',
       'api-reference/test-utils/README.md'
     ];

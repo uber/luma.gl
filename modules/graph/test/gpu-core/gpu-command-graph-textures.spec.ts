@@ -13,7 +13,7 @@ import {
   type SamplerProps
 } from '@luma.gl/core';
 import {Model} from '@luma.gl/engine';
-import {Kernel} from '@luma.gl/graph/execution';
+import {Kernel} from '@luma.gl/graph/gpu-graph';
 import {
   decodeGPUIndexPickInfo,
   decodeGPUIndexPickRegion,

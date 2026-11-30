@@ -4,15 +4,17 @@
 
 import {Buffer, type Device} from '@luma.gl/core';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
-import type {GPUVector} from '@luma.gl/graph/gpu-data';
-import type {VertexList} from '@luma.gl/graph/gpu-data';
+import {
+  type GPUVector,
+  type VertexList,
+  validateGPUInputVectors,
+  type GPUInputSchema
+} from '@luma.gl/graph/gpu-data';
 import {
   PathStorageModel,
   type PathStorageInputProps,
   type PathStorageModelProps
 } from './path-storage-model';
-import {validateGPUInputVectors} from '@luma.gl/graph/gpu-tables';
-import type {GPUInputSchema} from '@luma.gl/graph/gpu-tables';
 
 /** Props for storage-backed Trips-style path rendering. */
 export type PathTripsStorageModelProps = PathStorageModelProps & {

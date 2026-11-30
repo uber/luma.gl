@@ -9,7 +9,7 @@ import {
   type SQLPredicateValue,
   type TableQueryOptions
 } from '@loaders.gl/sql';
-import type {GPUTypeMap} from '@luma.gl/graph/gpu-tables';
+import type {GPUTypeMap} from '@luma.gl/graph/gpu-data';
 import {GPUDataFrame} from '@luma.gl/graph/gpu-dataframe';
 import {GPUDataFrameQuery} from '@luma.gl/graph/gpu-dataframe';
 import {

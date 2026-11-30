@@ -115,7 +115,7 @@ available to TypeScript while the declaration is checked against the public
 schema type:
 
 ```ts
-import type {GPUInputSchema} from '@luma.gl/graph/gpu-tables';
+import type {GPUInputSchema} from '@luma.gl/graph/gpu-data';
 
 export const PATH_GPU_INPUT_SCHEMA = [
   {
@@ -157,7 +157,7 @@ Only generated inputs need `internal: true`.
 `validateGPUInputVectors()` checks a prepared vector map against a schema:
 
 ```ts
-import {validateGPUInputVectors} from '@luma.gl/graph/gpu-tables';
+import {validateGPUInputVectors} from '@luma.gl/graph/gpu-data';
 
 validateGPUInputVectors('PathModel', PathModel.gpuInputSchema, {
   paths,

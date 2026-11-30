@@ -7,16 +7,14 @@ import {
   GPUData,
   GPUVector,
   getGPUVectorFormatInfo,
-  type GPUVectorBufferProps
-} from '@luma.gl/graph/gpu-data';
-import {
+  type GPUVectorBufferProps,
   GPURecordBatch,
   GPUTable,
   isGPUTableIndexColumnName,
   type GPUField,
   type GPUTablePackBatchesOptions,
   type GPUTypeMap
-} from '@luma.gl/graph/gpu-tables';
+} from '@luma.gl/graph/gpu-data';
 import {
   DataType,
   Dictionary,

@@ -82,7 +82,7 @@ describe('GPU dataframe vector syntax', () => {
 });
 
 import {GPUDataFrame} from '@luma.gl/graph/gpu-dataframe';
-import {GPUTable} from '@luma.gl/graph/gpu-tables';
+import {GPUTable} from '@luma.gl/graph/gpu-data';
 import {
   encodeGPUQueryExpressionControls,
   makeGPUQueryExpressionShaderPlan

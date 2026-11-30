@@ -4,8 +4,7 @@
 
 import type {GPUCommandGraph, GraphDataView} from '@luma.gl/graph/gpu-graph';
 import {GPUGroupAggregation} from '@luma.gl/graph/gpu-primitives';
-import {GPUVector, type GPUData} from '@luma.gl/graph/gpu-data';
-import {GPUTable} from '@luma.gl/graph/gpu-tables';
+import {GPUVector, type GPUData, GPUTable} from '@luma.gl/graph/gpu-data';
 import {GPUDataFrame} from '@luma.gl/graph/gpu-dataframe';
 import {CROSS_FILTER_CATEGORY_NAMES} from './crossfilter-data';
 

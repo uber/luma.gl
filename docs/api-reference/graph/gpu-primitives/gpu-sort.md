@@ -107,7 +107,7 @@ device.submit(commandEncoder.finish());
 For independent batch order, import aligned input and output vectors directly:
 
 ```ts
-import {GPUBatchSort} from '@luma.gl/graph/gpu-tables';
+import {GPUBatchSort} from '@luma.gl/graph/gpu-data';
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 
 const graph = new GPUCommandGraph(device, {id: 'sort-stream'});

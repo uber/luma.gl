@@ -6,7 +6,7 @@ import {getArrowPickingModule, supportsArrowIndexPicking} from '@luma.gl/engine/
 import type {Device} from '@luma.gl/core';
 import {indexPicking, ShaderInputs} from '@luma.gl/engine';
 import {GPUTableModel} from '@luma.gl/engine/tables';
-import {type GPUColumn, type GPUInputSchema, type GPUTable} from '@luma.gl/graph/gpu-tables';
+import {type GPUColumn, type GPUInputSchema, type GPUTable} from '@luma.gl/graph/gpu-data';
 import {
   FS_GLSL,
   PICKING_FS_GLSL,

@@ -14,13 +14,15 @@ import {Buffer, type CommandEncoder, type Device, type RenderPass} from '@luma.g
 import {Model} from '@luma.gl/engine';
 import {TableTransform} from '@luma.gl/engine/tables';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
-import {getGPUVectorBuffer, type GPUData, type GPUVector} from '@luma.gl/graph/gpu-data';
 import {
+  getGPUVectorBuffer,
+  type GPUData,
+  type GPUVector,
   GPURenderable,
   GPUTableComputation,
   GPURecordBatch,
   GPUTable
-} from '@luma.gl/graph/gpu-tables';
+} from '@luma.gl/graph/gpu-data';
 import * as arrow from 'apache-arrow';
 import {
   COMPUTE_SHADER_LAYOUT,

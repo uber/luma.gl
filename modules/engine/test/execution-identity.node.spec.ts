@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import * as engine from '@luma.gl/engine';
-import * as execution from '@luma.gl/graph/execution';
+import * as execution from '@luma.gl/graph/gpu-graph';
 import * as dynamic from '@luma.gl/core/dynamic';
 import * as data from '@luma.gl/graph/gpu-data';
 
@@ -21,7 +21,7 @@ it('engine compatibility exports share execution constructors with graph', () =>
 
 it('TableTransform belongs to engine/tables without a graph re-export', async () => {
   const tables = await import('@luma.gl/engine/tables');
-  const graphTables = await import('@luma.gl/graph/gpu-tables');
+  const graphTables = await import('@luma.gl/graph/gpu-data');
   expect(tables.TableTransform.prototype).toBeInstanceOf(engine.BufferTransform);
   expect('TableTransform' in graphTables).toBe(false);
 });

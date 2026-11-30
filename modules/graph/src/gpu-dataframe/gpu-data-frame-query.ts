@@ -6,9 +6,9 @@
 import type {GPUExpressionNumericValue} from './gpu-expression';
 import {
   getGPUVectorWGSLLayout,
-  type GPUVectorWGSLFormat as GPUExpressionNumericFormat
+  type GPUVectorWGSLFormat as GPUExpressionNumericFormat,
+  type GPUTypeMap
 } from '@luma.gl/graph/gpu-data';
-import type {GPUTypeMap} from '@luma.gl/graph/gpu-tables';
 import {
   gpuCommandGraphContribution,
   type GPUCommandGraphContribution

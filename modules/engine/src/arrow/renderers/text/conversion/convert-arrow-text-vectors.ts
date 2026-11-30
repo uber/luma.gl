@@ -3,8 +3,12 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type BufferLayout, type Device, type ShaderLayout} from '@luma.gl/core';
-import {GPUVector, type GPUData} from '@luma.gl/graph/gpu-data';
-import {planGeneratedBufferBatches, type GeneratedBufferBatch} from '@luma.gl/graph/gpu-tables';
+import {
+  GPUVector,
+  type GPUData,
+  planGeneratedBufferBatches,
+  type GeneratedBufferBatch
+} from '@luma.gl/graph/gpu-data';
 import {type GPUTableModelProps} from '@luma.gl/engine/tables';
 import {expandArrowVector} from '@luma.gl/graph/arrow';
 import {getArrowVectorBufferSource} from '@luma.gl/graph/arrow/adapters';

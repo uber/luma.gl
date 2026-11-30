@@ -8,7 +8,7 @@ import {GPUScan} from '@luma.gl/graph/gpu-primitives';
 import {GPUDataFrame} from '@luma.gl/graph/gpu-dataframe';
 ```
 
-Import graph authoring, scheduling, and inspection from `/gpu-graph`. Standalone compute and render kernels live in `/execution`. Domain APIs have their own entry points.
+Import graph authoring, scheduling, and inspection from `/gpu-graph`. This entry also exports standalone compute and render kernels. Domain APIs have their own entry points.
 
 - `gpu-primitives`
 - `gpu-graph-algorithms`
@@ -21,7 +21,6 @@ Import graph authoring, scheduling, and inspection from `/gpu-graph`. Standalone
 - `gpu-geometry`
 - `gpu-pointcloud`
 - `gpu-timeseries`
-- `gpu-tables`
 - `gpu-dataframe`
 - `gpu-sql`
 - `gpu-crossfilter`
@@ -34,7 +33,7 @@ Import graph authoring, scheduling, and inspection from `/gpu-graph`. Standalone
 - `gpu-models`
 - `gpu-volume`
 
-GPU data primitives live in `@luma.gl/graph/gpu-data`. Evaluators and immediate expression operations live alongside GPUSimpleGraph in `@luma.gl/graph/gpu-simple-graph`. Graph algorithms use the separate `gpu-graph-algorithms` subpath.
+GPU data primitives, record batches, and tables live in `@luma.gl/graph/gpu-data`. Evaluators and immediate expression operations live alongside GPUSimpleGraph in `@luma.gl/graph/gpu-simple-graph`. Graph algorithms use the separate `gpu-graph-algorithms` subpath.
 
 `GPUGraph` describes application operations and logical values. `GPUGraphCompiler`
 lowers those operations to a `GPUCommandGraph`, which schedules concrete GPU passes

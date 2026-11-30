@@ -19,8 +19,7 @@ import {
 import type {CommandEncoder, Device} from '@luma.gl/core';
 import type {AnimationProps, PickingShouldPickOptions} from '@luma.gl/engine';
 import {CubeGeometry, type PickingManager} from '@luma.gl/engine';
-import {type GPUVector} from '@luma.gl/graph/gpu-data';
-import {GPURenderable, type GPUTable} from '@luma.gl/graph/gpu-tables';
+import {type GPUVector, GPURenderable, type GPUTable} from '@luma.gl/graph/gpu-data';
 import {type GPUTableModel} from '@luma.gl/engine/tables';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 import * as arrow from 'apache-arrow';

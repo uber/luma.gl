@@ -58,4 +58,4 @@ Relevant public types:
 | `TableTransformBatchOptions` | `dispatchBatches()` options, including fixed or per-batch `outputBuffers`. |
 
 
-The class and its `TableTransformProps`, `TableTransformBatchOptions`, and `TableTransformOutputCopyMap` types are owned by `@luma.gl/engine/tables`. Table data and schema types remain in `@luma.gl/graph/gpu-tables`.
+The class and its `TableTransformProps`, `TableTransformBatchOptions`, and `TableTransformOutputCopyMap` types are owned by `@luma.gl/engine/tables`. Table data and schema types remain in `@luma.gl/graph/gpu-data`.

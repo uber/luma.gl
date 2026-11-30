@@ -81,7 +81,7 @@ shader work without reading a predicate back to the CPU.
 Use resumable execution and explicit budgets when an algorithm spans frames. A skipped writer does
 not clear its output or automatically skip consumers: condition the dependent chain or ensure that
 retained data is valid. For interaction and diagnostics, use a
-[GPUReadbackRing](../execution/gpu-readback-ring.md) to bound asynchronous readback rather than waiting for a
+[GPUReadbackRing](../gpu-graph/gpu-readback-ring.md) to bound asynchronous readback rather than waiting for a
 large result in the frame loop.
 
 ## Measure the result

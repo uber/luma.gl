@@ -19,14 +19,13 @@ import {
   type GPUVolumeThresholdResult
 } from '@luma.gl/graph/gpu-volume';
 import {resolveBufferBindingSource} from '@luma.gl/core/dynamic';
-import {GPUData} from '@luma.gl/graph/gpu-data';
+import {GPUData, GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-data';
 import {
   column,
   GPUDataFrame,
   parameter,
   type GPUDataFrameQueryParameters
 } from '@luma.gl/graph/gpu-dataframe';
-import {GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-tables';
 import {VOLUME_LAB_DEFAULT_THRESHOLD, type VolumeLabDataset} from './volume-lab-data';
 
 export type VolumeLabAnalysisStatus = {

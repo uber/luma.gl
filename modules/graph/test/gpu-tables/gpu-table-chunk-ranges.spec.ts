@@ -12,13 +12,14 @@ import {
 } from '@luma.gl/core';
 import {Model} from '@luma.gl/engine';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
-import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {
+  GPUData,
+  GPUVector,
   GPURecordBatch,
   GPUTable,
   GPUTableComputation,
   type GPUInputSchema
-} from '@luma.gl/graph/gpu-tables';
+} from '@luma.gl/graph/gpu-data';
 import {GPUTableModel} from '@luma.gl/engine/tables';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 

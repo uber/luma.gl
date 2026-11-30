@@ -4,8 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {makeGPUVectorFromArrow} from '@luma.gl/graph/arrow';
-import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
-import {GPUTableComputation} from '@luma.gl/graph/gpu-tables';
+import {GPUData, GPUVector, GPUTableComputation} from '@luma.gl/graph/gpu-data';
 import {Buffer, type ComputeShaderLayout, type Device} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import * as arrow from 'apache-arrow';

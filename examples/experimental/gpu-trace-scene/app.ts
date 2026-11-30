@@ -4,8 +4,10 @@
 
 import {Buffer, type Device, type RenderBundle} from '@luma.gl/core';
 import {AnimationLoopTemplate, Computation, Model, type AnimationProps} from '@luma.gl/engine';
-import {DrawCommandBuffer, GPUReadbackRing, type GPUReadbackTicket} from '@luma.gl/graph/execution';
 import {
+  DrawCommandBuffer,
+  GPUReadbackRing,
+  type GPUReadbackTicket,
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
   type GraphDataView

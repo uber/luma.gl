@@ -50,7 +50,7 @@ Arrow FixedSizeList<Float32>[768]
 `GPUTable` preserves source batches and column ownership. `GraphEmbeddingMatrix` is only a
 non-owning, graph-specific description of those existing rows; it neither uploads values nor adds
 another lifetime to destroy. This keeps Apache Arrow in `@luma.gl/graph/arrow`, generic storage in
-`@luma.gl/graph/gpu-data` and `@luma.gl/graph/gpu-tables`, and similarity algorithms in this optional subpath.
+`@luma.gl/graph/gpu-data` and `@luma.gl/graph/gpu-data`, and similarity algorithms in this optional subpath.
 
 ### Stable identifiers, logical rows, and validity serve different purposes
 

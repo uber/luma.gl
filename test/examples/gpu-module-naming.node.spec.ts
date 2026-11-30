@@ -16,7 +16,6 @@ import * as gpuGraphModule from '@luma.gl/graph/gpu-graph-algorithms';
 import * as gpuVectorSearch from '@luma.gl/graph/gpu-vector-search';
 import * as gpuProject from '@luma.gl/graph/gpu-project';
 import * as gpuRaster from '@luma.gl/graph/gpu-raster';
-import * as gpuTables from '@luma.gl/graph/gpu-tables';
 import * as models from '@luma.gl/engine/models';
 import * as gpuModels from '@luma.gl/graph/gpu-models';
 import * as gpuTrace from '@luma.gl/graph/gpu-trace';
@@ -37,7 +36,6 @@ const GRAPH_MODULES = [
   'gpu-dggs',
   'gpu-h3',
   'gpu-a5',
-  'gpu-tables',
   'gpu-dataframe',
   'gpu-sql',
   'gpu-crossfilter',
@@ -135,7 +133,6 @@ describe('experimental GPU module naming', () => {
       '@luma.gl/graph/gpu-physics',
       '@luma.gl/graph/gpu-graph-algorithms/benchmarks',
       '@luma.gl/graph/gpu-vector-search',
-      '@luma.gl/graph/gpu-tables',
       '@luma.gl/graph/gpu-models',
       '@luma.gl/graph/gpu-simulation'
     ]) {
@@ -160,8 +157,8 @@ describe('experimental GPU module naming', () => {
     expect(gpuCore.GPUCommandGraph).toBeTypeOf('function');
     expect(gpuGraphModule.GPUGraphAlgorithmsData).toBeTypeOf('function');
     expect(gpuVectorSearch.GPUSimilaritySearch).toBeTypeOf('function');
-    expect(gpuTables.GPURecordBatch).toBeTypeOf('function');
-    expect(gpuTables.GPUTable).toBeTypeOf('function');
+    expect(gpuData.GPURecordBatch).toBeTypeOf('function');
+    expect(gpuData.GPUTable).toBeTypeOf('function');
     expect(models.PathStorageModel).toBeTypeOf('function');
     expect(models.PolygonStorageModel).toBeTypeOf('function');
     expect(gpuModels.createGpuPathRangeState).toBeTypeOf('function');

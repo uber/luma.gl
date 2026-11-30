@@ -15,9 +15,12 @@ import {
 } from '@luma.gl/core';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import {Model, type ModelProps} from '../../../index';
-import {GPUVector} from '@luma.gl/graph/gpu-data';
-import {type GPUVectorFormat} from '@luma.gl/graph/gpu-data';
-import {planGeneratedBufferBatches} from '@luma.gl/graph/gpu-tables';
+import {
+  GPUVector,
+  type GPUVectorFormat,
+  planGeneratedBufferBatches,
+  type GPUInputSchema
+} from '@luma.gl/graph/gpu-data';
 import {
   createGpuPathExpansionInput,
   createGpuPathGeneratedState,
@@ -25,7 +28,6 @@ import {
   dispatchGpuPathExpansionCompute
 } from '@luma.gl/graph/gpu-models';
 import {resolvePathStorageInputs, type PathStorageBatchInputs} from '@luma.gl/graph/gpu-models';
-import type {GPUInputSchema} from '@luma.gl/graph/gpu-tables';
 
 const SEGMENT_START_POINT_INDICES_COLUMN = 'segmentStartPointIndices';
 const SEGMENT_END_POINT_INDICES_COLUMN = 'segmentEndPointIndices';

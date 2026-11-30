@@ -90,5 +90,5 @@ See the [operations reference](gpu-dataframe-operations.md) for detailed executi
 - [GPU Core](/docs/api-reference/experimental/gpu-core) supplies scheduling and primitives.
 - [GPU Crossfilter](../gpu-crossfilter/README.md) composes linked interactive selections.
 - [`@luma.gl/graph/gpu-data`](/docs/api-reference/graph/gpu-data) defines primitive GPU storage,
-  while [`@luma.gl/graph/gpu-tables`](/docs/api-reference/experimental/gpu-tables) defines
+  while [`@luma.gl/graph/gpu-data`](/docs/api-reference/experimental/gpu-tables) defines
   record batches and tables.

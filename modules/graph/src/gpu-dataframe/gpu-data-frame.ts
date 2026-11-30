@@ -13,8 +13,10 @@ import type {GPUCommandGraph} from '../gpu-core/gpu-command-graph';
 import type {GPUDataFrameQueryParameters} from './gpu-query-compiler';
 import type {BufferLayout} from '@luma.gl/core';
 import type {GPUExpressionNumericValue} from './gpu-expression';
-import {GPUData, GPUVector, type GPUVectorFormat} from '@luma.gl/graph/gpu-data';
 import {
+  GPUData,
+  GPUVector,
+  type GPUVectorFormat,
   GPURecordBatch,
   GPUTable,
   type GPUColumn,
@@ -22,7 +24,7 @@ import {
   type GPUSchema,
   type GPURecordBatchSourceInfo,
   type GPUTypeMap
-} from '@luma.gl/graph/gpu-tables';
+} from '@luma.gl/graph/gpu-data';
 import {
   GPUDataFrameQuery,
   type GPUDataFrameDerivedColumnFormat,

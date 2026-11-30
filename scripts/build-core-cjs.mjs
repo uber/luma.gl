@@ -59,7 +59,7 @@ for (const name of Object.keys(graphApi)) {
 assert.equal('GPUScan' in graphApi, false);
 for (const [entry, names] of [
   ['gpu-primitives', ['GPUScanUint64', 'GPUUint32Gather', 'GPUByteRangeGather', 'GPUHashIndex', 'GPUHashJoin']],
-  ['gpu-tables', ['GPUBatchHashJoin']],
+  ['gpu-data', ['GPURecordBatch', 'GPUTable', 'GPUBatchHashJoin']],
   ['gpu-parse', ['GPULZByteDecompressor', 'GPULZByteBatchDecompressor']]
 ]) {
   const commonJS = require(`@luma.gl/graph/${entry}`);
@@ -106,7 +106,7 @@ for (const name of ['models', 'simulation']) {
 
 // Dynamic resource facades preserve identity; engine owns shader-module convenience APIs.
 const engineApi = require('../modules/engine/dist/index.cjs');
-const executionApi = require('../modules/graph/dist/execution/index.cjs');
+const executionApi = graphApi;
 const dataApi = require('../modules/graph/dist/gpu-data/index.cjs');
 for (const name of ['Computation', 'ShaderInputs', 'BufferTransform', 'TextureTransform', 'GPUVectorModel', 'GPUVectorGeometry', 'getGPUVectorModelBatches', 'validateGPUVectorBatchStructure']) {
   assert.equal(typeof engineApi[name], 'function');
@@ -124,7 +124,7 @@ const [coreEsm, dynamicEsm, engineEsm, executionEsm] = await Promise.all([
   import('../modules/core/dist/index.js'),
   import('../modules/core/dist/dynamic/index.js'),
   import('../modules/engine/dist/index.js'),
-  import('../modules/graph/dist/execution/index.js')
+  graphEsm
 ]);
 for (const name of ['DynamicBuffer', 'DynamicTexture']) {
   assert.equal(typeof dynamicApi[name], 'function');
@@ -285,6 +285,8 @@ for (const load of [specifier => require(specifier), specifier => import(specifi
 for (const specifier of [
   '@luma.gl/graph',
   '@luma.gl/graph/gpu-core',
+  '@luma.gl/graph/gpu-tables',
+  '@luma.gl/graph/execution',
   '@luma.gl/graph/geospatial',
   '@luma.gl/graph/gpu-simple-graph-cpu',
   '@luma.gl/graph/gpu-project/graph',

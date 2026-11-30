@@ -32,8 +32,7 @@ import {
   supportsGpuTextExpansion,
   type TextGlyphAlphaShaderSettings
 } from '@luma.gl/engine/text-experimental';
-import {GPUVector} from '@luma.gl/graph/gpu-data';
-import {type GPURecordBatchSourceInfo} from '@luma.gl/graph/gpu-tables';
+import {GPUVector, type GPURecordBatchSourceInfo} from '@luma.gl/graph/gpu-data';
 import {Vector} from 'apache-arrow';
 import {
   deckArrowViewport,

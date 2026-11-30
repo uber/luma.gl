@@ -713,7 +713,20 @@
               "api-reference/graph/gpu-graph/gpu-graph",
               "api-reference/graph/gpu-graph/gpu-graph-lowering",
               "api-reference/graph/gpu-graph/gpu-command-graph",
-              "api-reference/graph/gpu-graph/debugging"
+              "api-reference/graph/gpu-graph/debugging",
+              {
+                "type": "category",
+                "label": "Kernels and execution",
+                "link": {
+                  "type": "doc",
+                  "id": "api-reference/graph/gpu-graph/kernels"
+                },
+                "items": [
+                  "api-reference/graph/gpu-graph/gpu-readback-ring",
+                  "api-reference/graph/gpu-graph/kernel",
+                  "api-reference/graph/gpu-graph/render-kernel"
+                ]
+              }
             ]
           },
           {
@@ -733,19 +746,6 @@
           },
           {
             "type": "category",
-            "label": "/execution",
-            "link": {
-              "type": "doc",
-              "id": "api-reference/graph/execution/README"
-            },
-            "items": [
-              "api-reference/graph/execution/gpu-readback-ring",
-              "api-reference/graph/execution/kernel",
-              "api-reference/graph/execution/render-kernel"
-            ]
-          },
-          {
-            "type": "category",
             "label": "/gpu-data",
             "link": {
               "type": "doc",
@@ -756,26 +756,26 @@
               "api-reference/graph/gpu-data/gpu-vector",
               "api-reference/graph/gpu-data/gpu-data",
               "api-reference/graph/gpu-data/gpu-data-view",
-              "api-reference/graph/gpu-data/gpu-vector-format"
+              "api-reference/graph/gpu-data/gpu-vector-format",
+              {
+                "type": "category",
+                "label": "Tables",
+                "items": [
+                  "api-reference/graph/gpu-data/gpu-table-structure",
+                  "api-reference/graph/gpu-data/gpu-table-lifecycle",
+                  "api-reference/graph/gpu-data/gpu-table",
+                  "api-reference/graph/gpu-data/gpu-record-batch",
+                  "api-reference/graph/gpu-data/gpu-schema",
+                  "api-reference/graph/gpu-data/gpu-input-schema",
+                  "api-reference/graph/gpu-data/gpu-table-shader-bindings",
+                  "api-reference/graph/gpu-data/gpu-table-buffer-planner"
+                ],
+                "link": {
+                  "type": "doc",
+                  "id": "api-reference/graph/gpu-data/tables"
+                }
+              }
             ]
-          },
-          {
-            "type": "category",
-            "label": "/gpu-tables",
-            "items": [
-              "api-reference/graph/gpu-tables/gpu-table-structure",
-              "api-reference/graph/gpu-tables/gpu-table-lifecycle",
-              "api-reference/graph/gpu-tables/gpu-table",
-              "api-reference/graph/gpu-tables/gpu-record-batch",
-              "api-reference/graph/gpu-tables/gpu-schema",
-              "api-reference/graph/gpu-tables/gpu-input-schema",
-              "api-reference/graph/gpu-tables/gpu-table-shader-bindings",
-              "api-reference/graph/gpu-tables/gpu-table-buffer-planner"
-            ],
-            "link": {
-              "type": "doc",
-              "id": "api-reference/graph/gpu-tables/README"
-            }
           },
           {
             "type": "category",

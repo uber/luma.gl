@@ -307,3 +307,35 @@ export type {
   GPUIterationBatchProps,
   GPUIterationBatchResult
 } from '../gpu-core/gpu-iteration-batch';
+
+export type {
+  KernelProps,
+  KernelDispatchOptions,
+  KernelDispatchIndirectOptions
+} from '../execution/compute/kernel';
+
+export {Kernel} from '../execution/compute/kernel';
+
+export {RenderKernel} from '../execution/compute/render-kernel';
+
+export type {
+  RenderKernelProps,
+  RenderKernelDrawOptions,
+  RenderKernelIndirectDrawOptions
+} from '../execution/compute/render-kernel';
+
+export {getPlatformInfo} from '../execution/utils/get-platform-info';
+
+export {DispatchCommandBuffer} from '../gpu-core/dispatch-command-buffer';
+
+export {DrawCommandBuffer} from '../gpu-core/draw-command-buffer';
+
+export type {DrawCommandBufferView} from '../gpu-core/draw-command-buffer';
+
+export {GPUReadbackRing, GPUReadbackTicket} from '../gpu-core/gpu-readback-ring';
+
+export type {GPUReadbackRingProps} from '../gpu-core/gpu-readback-ring';
+
+export type {DrawCommandBufferProps} from '../gpu-core/draw-command-buffer';
+
+export type {DispatchCommandBufferProps} from '../gpu-core/dispatch-command-buffer';

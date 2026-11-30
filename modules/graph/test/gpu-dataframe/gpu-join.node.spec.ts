@@ -15,14 +15,15 @@ import {
   type GPUDataFrameJoinOptions,
   type GPUDataFrameLookupOptions
 } from '@luma.gl/graph/gpu-dataframe';
-import {GPUConstant, GPUData} from '@luma.gl/graph/gpu-data';
 import {
+  GPUConstant,
+  GPUData,
   GPURecordBatch,
   GPUTable,
   type GPUField,
   type GPURecordBatchSourceInfo,
   type GPUTypeMap
-} from '@luma.gl/graph/gpu-tables';
+} from '@luma.gl/graph/gpu-data';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {describe, expect, expectTypeOf, test, vi} from 'vitest';
 

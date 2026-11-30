@@ -18,9 +18,12 @@ import {
   getGPUVectorBuffer,
   getGPUVectorData,
   getRequiredGPUVector,
-  type GPUVector
+  type GPUVector,
+  GPURenderable,
+  GPURecordBatch,
+  GPUTable,
+  type GPUTypeMap
 } from '@luma.gl/graph/gpu-data';
-import {GPURenderable, GPURecordBatch, GPUTable, type GPUTypeMap} from '@luma.gl/graph/gpu-tables';
 import {GPUTableModel} from '@luma.gl/engine/tables';
 import * as arrow from 'apache-arrow';
 import {

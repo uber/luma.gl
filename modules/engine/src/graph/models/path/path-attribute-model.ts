@@ -11,12 +11,17 @@ import {
   type ShaderLayout
 } from '@luma.gl/core';
 import {GPUTableModel, type GPUTableModelProps} from '@luma.gl/engine/tables';
-import type {GPUTable} from '@luma.gl/graph/gpu-tables';
-import type {GPUVector} from '@luma.gl/graph/gpu-data';
-import {getGPUDataBuffersForLayout, getGPUDataByteOffsetsForLayout} from '@luma.gl/graph/gpu-data';
-import {isVertexListGPUVectorFormat, type VertexList} from '@luma.gl/graph/gpu-data';
-import type {GeneratedBufferBatch} from '@luma.gl/graph/gpu-tables';
-import {type GPUInputSchema, validateGPUInputVectors} from '@luma.gl/graph/gpu-tables';
+import {
+  type GPUTable,
+  type GPUVector,
+  getGPUDataBuffersForLayout,
+  getGPUDataByteOffsetsForLayout,
+  isVertexListGPUVectorFormat,
+  type VertexList,
+  type GeneratedBufferBatch,
+  type GPUInputSchema,
+  validateGPUInputVectors
+} from '@luma.gl/graph/gpu-data';
 
 const SEGMENT_START_POSITIONS_COLUMN = 'segmentStartPositions';
 const SEGMENT_END_POSITIONS_COLUMN = 'segmentEndPositions';

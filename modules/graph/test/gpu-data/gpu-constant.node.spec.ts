@@ -4,8 +4,7 @@ import {expect, it} from 'vitest';
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {GPUConstant, GPUVector} from '@luma.gl/graph/gpu-data';
-import {GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-tables';
+import {GPUConstant, GPUVector, GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-data';
 
 it('GPUConstant validates and owns one fixed-width payload', () => {
   const sourceValue = new Uint8Array([10, 20, 30, 40]);

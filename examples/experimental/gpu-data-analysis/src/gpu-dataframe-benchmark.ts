@@ -4,7 +4,7 @@
 
 import {makeGPUAnalyticsTableFromArrowTable} from '@luma.gl/graph/arrow';
 import {Buffer, type Device} from '@luma.gl/core';
-import {GPUBatchHashIndex} from '@luma.gl/graph/gpu-tables';
+import {GPUBatchHashIndex, GPUVector, type GPUData} from '@luma.gl/graph/gpu-data';
 import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {GPU_HASH_INDEX_STATISTICS_LENGTH} from '@luma.gl/graph/gpu-primitives';
 import {
@@ -18,7 +18,6 @@ import {
   type CompiledGPUDataFrameSort,
   type GPUDataFrameQueryParameters
 } from '@luma.gl/graph/gpu-dataframe';
-import {GPUVector, type GPUData} from '@luma.gl/graph/gpu-data';
 import * as arrow from 'apache-arrow';
 
 const DEFAULT_ROW_COUNT = 65_536;

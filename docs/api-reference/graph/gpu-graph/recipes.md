@@ -103,7 +103,7 @@ JavaScript.
 ## Pick and highlight
 
 **Pipeline neighborhood:** rendered canonical IDs → [`GPUIndexPickingTarget`](../gpu-scene/gpu-index-picking-target.md)
-→ [`GPUReadbackRing`](../execution/gpu-readback-ring.md) → hover parameter → normal render
+→ [`GPUReadbackRing`](../gpu-graph/gpu-readback-ring.md) → hover parameter → normal render
 
 Render integer IDs into a small picking attachment, copy the requested pixel or region into a
 bounded readback slot, and publish only the newest completed generation. Use the returned canonical

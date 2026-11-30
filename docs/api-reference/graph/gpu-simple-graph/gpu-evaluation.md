@@ -74,7 +74,7 @@ Runtime format strings describe GPU memory, including fixed-width formats such a
 normalized formats such as `unorm8x4`, and variable-length formats such as
 `vertex-list<float32x3>`. Shader compatibility is checked at adapter and model boundaries.
 
-[`@luma.gl/graph/gpu-tables`](/docs/api-reference/experimental/gpu-tables) adds record
+[`@luma.gl/graph/gpu-data`](/docs/api-reference/experimental/gpu-tables) adds record
 batches, schemas, table bindings, computations, and planners above these primitives.
 [`@luma.gl/graph/arrow`](/docs/api-reference/arrow) converts Apache Arrow inputs to the shared GPU data
 objects; the GPU data types do not depend on Apache Arrow.

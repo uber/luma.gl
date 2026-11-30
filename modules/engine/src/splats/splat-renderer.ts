@@ -13,8 +13,7 @@ import {
   type TextureView
 } from '@luma.gl/core';
 import {ShaderInputs} from '@luma.gl/engine';
-import {GPUData} from '@luma.gl/graph/gpu-data';
-import {GPURecordBatch, GPUTable, type GPUInputSchema} from '@luma.gl/graph/gpu-tables';
+import {GPUData, GPURecordBatch, GPUTable, type GPUInputSchema} from '@luma.gl/graph/gpu-data';
 import {GPUTableModel} from '@luma.gl/engine/tables';
 import {makeDepthIntervalPlugin} from '../shader-plugins/depth-interval';
 import {GPUSplatData} from './splat-data';

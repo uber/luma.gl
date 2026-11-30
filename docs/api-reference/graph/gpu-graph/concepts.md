@@ -157,7 +157,7 @@ indirect draws, readback cadence, and GPU duration. Row count alone is not a suf
 - [GPU Core cookbook](recipes.md) starts from application outcomes rather than individual classes.
 - [`GPUCommandGraph`](gpu-command-graph.md) documents construction and compiled execution.
 - [`GPUTextureHistory`](../gpu-primitives/gpu-texture-history.md) manages rotating retained texture state.
-- [`GPUReadbackRing`](../execution/gpu-readback-ring.md) supports bounded asynchronous readback.
+- [`GPUReadbackRing`](../gpu-graph/gpu-readback-ring.md) supports bounded asynchronous readback.
 - The [GPU Core overview](/docs/api-reference/experimental/gpu-core) indexes reusable operations and domain modules.
 
 ## Batch semantics

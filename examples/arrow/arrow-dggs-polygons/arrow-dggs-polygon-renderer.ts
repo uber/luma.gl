@@ -14,11 +14,10 @@ import {
   type PreparedDggsCellKeyGPUVector
 } from '@luma.gl/graph/arrow';
 import {Buffer, type CommandEncoder, type Device, type RenderPass} from '@luma.gl/core';
-import {GPURenderable} from '@luma.gl/graph/gpu-tables';
+import {GPURenderable, type GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-graph';
 import {getDGGSCellBoundaryCapacity, gpuDGGSCellBoundary} from '@luma.gl/graph/gpu-dggs';
 import {compileProjectionProgram, gpuProjectCoordinates} from '@luma.gl/graph/gpu-project';
-import type {GPUVector} from '@luma.gl/graph/gpu-data';
 import type {Model} from '@luma.gl/engine';
 import * as arrow from 'apache-arrow';
 import {
