@@ -174,10 +174,8 @@ export type GPUSplatGraphMixedRendererProps = {
 /**
  * Composites graph-projected Gaussians between opaque and transparent meshes in one shared pass.
  *
- * Call `predraw(commandEncoder)` before opening the external render pass. Graph projection must
- * already exist or will be encoded first; the current graph also records its normal presentation
- * pass during that preparation. The mixed pass then reuses the original projected records, global
- * sort, and GPU-visible indirect command without CPU projection or source-buffer uploads.
+ * Call `predraw(commandEncoder)` before opening the host pass to refresh projected records,
+ * global ordering and the indirect draw command.
  */
 export class GPUSplatGraphMixedRenderer {
   /** WebGPU device shared by the borrowing graph renderer and mixed scene. */
@@ -221,15 +219,12 @@ export class GPUSplatGraphMixedRenderer {
 
   /**
    * Refreshes graph projection and prepares the mixed-scene model before the caller opens a pass.
-   *
-   * Caller-owned command submission is preserved. The current graph also records its standard
-   * presentation draw while updating projection; the actual mixed composition remains one pass.
    */
   predraw(commandEncoder: CommandEncoder): boolean {
     if (this.isDestroyed || this.renderer.destroyed || this.renderer.batches.length === 0) {
       return false;
     }
-    this.renderer.encode(commandEncoder);
+    this.renderer.prepare(commandEncoder);
     const model = this.getMixedModel();
     if (!model || model.pipeline.isErrored) {
       return false;
@@ -456,7 +451,7 @@ export class GPUSplatGraphPicker {
       return this.pickInfo;
     }
 
-    this.renderer.encode(this.device.commandEncoder);
+    this.renderer.prepare(this.device.commandEncoder);
     const model = this.getPickingModel();
     if (!model || model.pipeline.isErrored) {
       this.clear();

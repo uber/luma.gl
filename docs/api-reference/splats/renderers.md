@@ -73,7 +73,9 @@ for (const batch of preparedBatches) batch.destroy();
 
 The caller owns command submission. Within an existing animation loop, pass the loop's current
 command encoder to `renderer.encode(...)` and let the loop submit normally. The graph opens its own
-default-framebuffer render pass; do not open a second splat render pass around `encode()`.
+default-framebuffer render pass. To compose with other draws, call `renderer.prepare(commandEncoder)`
+before opening the host pass, then `renderer.draw(renderPass)` inside it. An unchanged camera and
+source reuse the prepared buffers. Submit preparation before any draw that consumes it.
 
 ### Constructor options
 
@@ -142,7 +144,8 @@ Floating-point HDR radiance, mixed source color formats, opacity thresholds, exp
 tone mapping remain valid from the first streamed frame.
 
 `encode()` returns a `GPUCommandGraphEncoding` when it records work, or `undefined` for an initially
-empty source, a destroyed renderer, or unchanged data/camera/style properties. When a previously
+empty source, a destroyed renderer, or an unchanged frame already presented by the renderer.
+After a compute-only `prepare()`, the next `encode()` records just the pending presentation pass. When a previously
 visible hierarchy frontier becomes empty, the first encoding clears the existing presentation and
 indirect count once while retaining the compiled graph; subsequent empty frames return `undefined`.
 Calling `setProps(...)`, `appendData(...)`, or `updateRows(...)` on a retained source batch marks

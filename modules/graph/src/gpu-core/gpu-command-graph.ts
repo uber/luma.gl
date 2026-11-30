@@ -163,6 +163,8 @@ export type GPUCommandGraphExecutionPublicationPolicy = 'final' | 'progressive';
 
 /** Scheduling policy for one immutable resumable execution plan. */
 export type GPUCommandGraphExecutionOptions = {
+  /** Start a new encoding step before this scheduled node, even when budget remains. */
+  breakBeforeNode?: string;
   /** Urgency exposed to application schedulers and adaptive budget controllers. Default `normal`. */
   latencyPriority?: GPUCommandGraphExecutionLatencyPriority;
   /** Whether declared intermediate result boundaries should be surfaced. Default `final`. */
@@ -349,6 +351,12 @@ export function getGPUCommandGraphExecutionPlan(
     );
   }
   const nodes = preflight.nodes;
+  if (
+    options.breakBeforeNode !== undefined &&
+    !nodes.some(node => node.id === options.breakBeforeNode)
+  ) {
+    throw new Error(`Unknown execution boundary "${options.breakBeforeNode}"`);
+  }
   const steps: Readonly<GPUCommandGraphExecutionPlanStep>[] = [];
   let nextNodeIndex = 0;
   while (nextNodeIndex < nodes.length) {
@@ -358,7 +366,8 @@ export function getGPUCommandGraphExecutionPlan(
       const nextCost = addGPUCommandGraphExecutionCost(cost, nodes[nextNodeIndex]);
       if (
         nextNodeIndex > firstNodeIndex &&
-        exceedsGPUCommandGraphExecutionBudget(nextCost, budget)
+        (nodes[nextNodeIndex].id === options.breakBeforeNode ||
+          exceedsGPUCommandGraphExecutionBudget(nextCost, budget))
       ) {
         break;
       }

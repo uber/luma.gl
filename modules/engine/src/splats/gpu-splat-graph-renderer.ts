@@ -2,7 +2,16 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert, Buffer, type CommandEncoder, type Device, type ShaderLayout} from '@luma.gl/core';
+import {
+  assert,
+  Buffer,
+  type CommandEncoder,
+  type Device,
+  type RenderPass,
+  type RenderPipeline,
+  type RenderPipelineParameters,
+  type ShaderLayout
+} from '@luma.gl/core';
 import {Computation, Model} from '@luma.gl/engine';
 import {
   DrawCommandBuffer,
@@ -10,11 +19,13 @@ import {
   GPUCommandGraphEncoding,
   GPUSort,
   type CompiledGPUCommandGraph,
+  type GPUCommandGraphExecution,
   type GPUCommandGraphStats,
   type GraphBufferHandle,
   type GraphDataView,
   type GraphImportedBuffer
 } from '@luma.gl/graph/gpu-core';
+import {bindSplatPipeline} from './splat-render-pipeline';
 import {GPUSplatData} from './splat-data';
 import {
   GPU_SPLAT_FEATURE_SHADER,
@@ -140,6 +151,7 @@ export class GPUSplatGraphRenderer {
   private readonly batchUniforms: Buffer[] = [];
   private readonly batchFeatureUniforms: Buffer[] = [];
   private readonly cachedBatchRevisions: number[] = [];
+  private readonly hostPipelines = new Map<string, RenderPipeline>();
   private model?: Model;
   private projectedRecordsBuffer?: Buffer;
   private sortedValuesBuffer?: Buffer;
@@ -153,6 +165,8 @@ export class GPUSplatGraphRenderer {
   private allocatedSplatCapacity = 0;
   private allocatedBatchCapacity = 0;
   private hasExplicitToneMapping: boolean;
+  private pendingPresentation?: GPUCommandGraphExecution;
+  private hasPreparedContent = false;
   private hasPresentedContent = false;
   private isDestroyed = false;
 
@@ -376,17 +390,52 @@ export class GPUSplatGraphRenderer {
    * returns `undefined`; transitioning from presented content to an empty frontier clears once.
    */
   encode(commandEncoder: CommandEncoder): GPUCommandGraphEncoding | undefined {
+    return this.encodeFrame(commandEncoder, true);
+  }
+
+  /** Records projection and sorting before a host render pass or pick. */
+  prepare(commandEncoder: CommandEncoder): GPUCommandGraphEncoding | undefined {
+    return this.encodeFrame(commandEncoder, false);
+  }
+
+  /** Draws prepared splats into a caller-owned render pass. */
+  draw(renderPass: RenderPass, parameters?: RenderPipelineParameters): void {
+    if (
+      !this.hasPreparedContent ||
+      !this.model ||
+      !this.projectedRecordsBuffer ||
+      !this.sortedValuesBuffer
+    )
+      return;
+    bindSplatPipeline(this.device, this.model, renderPass, this.hostPipelines, parameters);
+    renderPass.setVertexArray(this.model.vertexArray);
+    renderPass.setBindings({
+      graphUniforms: this.batchUniforms[0],
+      projectedRecords: this.projectedRecordsBuffer,
+      sortedIds: this.sortedValuesBuffer
+    });
+    this.drawCommands.draw(renderPass, 0);
+  }
+
+  private encodeFrame(
+    commandEncoder: CommandEncoder,
+    includeRenderPass: boolean
+  ): GPUCommandGraphEncoding | undefined {
     if (this.isDestroyed) {
       return undefined;
     }
     if (this.getRowCount() === 0) {
-      if (!this.requiresEncoding || !this.hasPresentedContent) {
+      if (this.hasPreparedContent) {
+        this.drawCommands.buffer.write(
+          new Uint32Array([0]),
+          this.drawCommands.getInstanceCountByteOffset(0)
+        );
+      }
+      this.hasPreparedContent = false;
+      this.pendingPresentation = undefined;
+      if (!includeRenderPass || !this.hasPresentedContent) {
         return undefined;
       }
-      this.drawCommands.buffer.write(
-        new Uint32Array([0]),
-        this.drawCommands.getInstanceCountByteOffset(0)
-      );
       const renderPass = commandEncoder.beginRenderPass({
         id: 'gaussian-splat-graph-clear-pass',
         clearColor: this.clearColor,
@@ -419,7 +468,14 @@ export class GPUSplatGraphRenderer {
       }
     }
     if (!this.requiresEncoding) {
-      return undefined;
+      if (!includeRenderPass || !this.pendingPresentation) return undefined;
+      this.lastEncoding = this.pendingPresentation.encodeNext(commandEncoder, {
+        parameters: undefined,
+        buffers: this.getSourceBufferOverrides()
+      }).encoding;
+      this.pendingPresentation = undefined;
+      this.hasPresentedContent = true;
+      return this.lastEncoding;
     }
     if (this.requiresGraphRebuild) {
       this.rebuildGraph();
@@ -429,11 +485,20 @@ export class GPUSplatGraphRenderer {
     }
 
     this.writeBatchUniforms();
-    this.lastEncoding = this.compiledGraph.encode(commandEncoder, {
-      parameters: undefined,
-      buffers: this.getSourceBufferOverrides()
-    });
-    this.hasPresentedContent = true;
+    this.hasPreparedContent = true;
+    this.pendingPresentation = undefined;
+    const options = {parameters: undefined, buffers: this.getSourceBufferOverrides()};
+    if (includeRenderPass) {
+      this.lastEncoding = this.compiledGraph.encode(commandEncoder, options);
+      this.hasPresentedContent = true;
+    } else {
+      const execution = this.compiledGraph.createExecution(
+        {maximumInvocationCount: Number.MAX_SAFE_INTEGER},
+        {breakBeforeNode: 'gaussian-splat-indirect-render'}
+      );
+      this.lastEncoding = execution.encodeNext(commandEncoder, options).encoding;
+      this.pendingPresentation = execution;
+    }
     this.requiresEncoding = false;
     return this.lastEncoding;
   }
@@ -667,19 +732,7 @@ export class GPUSplatGraphRenderer {
           clearDepth: 1,
           clearStencil: false
         }),
-        encode: ({renderPass, getBuffer}) => {
-          if (!this.model) {
-            return;
-          }
-          renderPass.setPipeline(this.model.pipeline);
-          renderPass.setVertexArray(this.model.vertexArray);
-          renderPass.setBindings({
-            graphUniforms: getBuffer(firstUniform),
-            projectedRecords: getBuffer(projectedRecords),
-            sortedIds: getBuffer(sortedIndices)
-          });
-          this.drawCommands.draw(renderPass, 0);
-        }
+        encode: ({renderPass}) => this.draw(renderPass)
       })
     });
 
@@ -1050,9 +1103,14 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
   }
 
   private releaseCompiledGraph(): void {
+    this.hasPreparedContent = false;
+    this.pendingPresentation = undefined;
     this.compiledGraph?.destroy();
     this.compiledGraph = undefined;
     this.lastEncoding = undefined;
+    for (const pipeline of this.hostPipelines.values())
+      this.model?.pipelineFactory.release(pipeline);
+    this.hostPipelines.clear();
     this.model?.destroy();
     this.model = undefined;
     for (const buffer of this.ownedBuffers) {

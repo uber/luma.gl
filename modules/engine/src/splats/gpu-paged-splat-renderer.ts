@@ -8,12 +8,9 @@ import {
   type Binding,
   type CommandEncoder,
   type Device,
-  type Framebuffer,
   type RenderPass,
   type RenderPipeline,
   type RenderPipelineParameters,
-  type TextureFormatColor,
-  type TextureFormatDepthStencil,
   type ShaderLayout
 } from '@luma.gl/core';
 import {Computation, Model} from '@luma.gl/engine';
@@ -23,6 +20,7 @@ import {
   GPUCommandGraphEncoding,
   GPUSort,
   type CompiledGPUCommandGraph,
+  type GPUCommandGraphExecution,
   type GPUCommandGraphStats,
   type GraphBufferHandle,
   type GraphDataView
@@ -41,6 +39,7 @@ import {
   GPU_PAGED_SPLAT_RENDER_SHADER,
   GPU_PAGED_SPLAT_RENDER_SHADER_LAYOUT
 } from './gpu-paged-splat-shaders';
+import {bindSplatPipeline} from './splat-render-pipeline';
 import {GPUSplatData} from './splat-data';
 import type {SplatSemanticFilter, SplatSemanticSelection} from './splat-filter';
 import type {SplatResidencyBounds} from './splat-residency';
@@ -242,7 +241,6 @@ export class GPUPagedSplatRenderer {
   private readonly outputSegments: OutputSegment[] = [];
   private readonly pageRevisions = new Map<string, number>();
   private plannedSegments: PlannedSourceSegment[] = [];
-  private includeRenderPass = true;
   /** Pipeline variants retained for the current graph model. */
   private readonly hostPipelines = new Map<string, RenderPipeline>();
   private model?: Model;
@@ -255,6 +253,8 @@ export class GPUPagedSplatRenderer {
   private globalSortCapacity = 0;
   private requiresGraphRebuild = true;
   private requiresEncoding = true;
+  private pendingPresentation?: GPUCommandGraphExecution;
+  private hasPreparedContent = false;
   private hasPresentedContent = false;
   private hasExplicitToneMapping = false;
   private isDestroyed = false;
@@ -518,50 +518,10 @@ export class GPUPagedSplatRenderer {
    * Pipeline overrides apply only to this draw. Attachment formats and samples come from the pass.
    */
   draw(renderPass: RenderPass, parameters?: RenderPipelineParameters): void {
-    if (this.isDestroyed || !this.hasPresentedContent || !this.model) {
+    if (this.isDestroyed || !this.hasPreparedContent || !this.model) {
       return;
     }
-    const framebuffer =
-      (renderPass as RenderPass & {framebuffer?: Framebuffer}).framebuffer ??
-      renderPass.props.framebuffer;
-    const colorAttachmentFormats = framebuffer?.colorAttachments.map(attachment =>
-      attachment ? (attachment.texture.format as TextureFormatColor) : null
-    ) ?? [this.device.preferredColorFormat];
-    const depthStencilAttachmentFormat = framebuffer?.depthStencilAttachment?.texture.format as
-      | TextureFormatDepthStencil
-      | undefined;
-    const resolvedParameters: RenderPipelineParameters = {
-      ...this.model.pipeline.props.parameters,
-      ...parameters,
-      sampleCount: framebuffer?.props.samples ?? 1
-    };
-    if (depthStencilAttachmentFormat) {
-      resolvedParameters.depthFormat = depthStencilAttachmentFormat;
-    }
-    for (const key of Object.keys(resolvedParameters) as (keyof RenderPipelineParameters)[]) {
-      if (
-        (!depthStencilAttachmentFormat && /^(depth|stencil)/.test(key)) ||
-        (resolvedParameters.blend === false && key !== 'blend' && key.startsWith('blend'))
-      ) {
-        delete resolvedParameters[key];
-      }
-    }
-    const key = JSON.stringify([
-      colorAttachmentFormats,
-      depthStencilAttachmentFormat,
-      resolvedParameters
-    ]);
-    let pipeline = this.hostPipelines.get(key);
-    if (!pipeline) {
-      pipeline = this.model.pipelineFactory.createRenderPipeline({
-        ...this.model.pipeline.props,
-        colorAttachmentFormats,
-        depthStencilAttachmentFormat,
-        parameters: resolvedParameters
-      });
-      this.hostPipelines.set(key, pipeline);
-    }
-    renderPass.setPipeline(pipeline);
+    bindSplatPipeline(this.device, this.model, renderPass, this.hostPipelines, parameters);
     renderPass.setVertexArray(this.model.vertexArray);
     for (const segment of this.outputSegments) {
       renderPass.setBindings({
@@ -579,28 +539,22 @@ export class GPUPagedSplatRenderer {
     if (this.isDestroyed) {
       return undefined;
     }
-    if (this.includeRenderPass !== includeRenderPass) {
-      this.includeRenderPass = includeRenderPass;
-      this.requiresGraphRebuild = true;
-      this.requiresEncoding = true;
-    }
     const activeRowCount = this.plannedSegments.reduce(
       (totalRowCount, segment) => totalRowCount + segment.activeRowCount,
       0
     );
     if (activeRowCount === 0) {
-      if (!includeRenderPass) {
-        this.hasPresentedContent = false;
-        this.requiresEncoding = false;
+      if (this.hasPreparedContent) {
+        this.drawCommands.buffer.write(
+          new Uint32Array([0]),
+          this.drawCommands.getInstanceCountByteOffset(0)
+        );
+      }
+      this.hasPreparedContent = false;
+      this.pendingPresentation = undefined;
+      if (!includeRenderPass || !this.hasPresentedContent) {
         return undefined;
       }
-      if (!this.requiresEncoding || !this.hasPresentedContent) {
-        return undefined;
-      }
-      this.drawCommands.buffer.write(
-        new Uint32Array([0]),
-        this.drawCommands.getInstanceCountByteOffset(0)
-      );
       const renderPass = commandEncoder.beginRenderPass({
         id: 'paged-gaussian-splat-clear-pass',
         clearColor: this.clearColor,
@@ -632,7 +586,13 @@ export class GPUPagedSplatRenderer {
       }
     }
     if (!this.requiresEncoding) {
-      return undefined;
+      if (!includeRenderPass || !this.pendingPresentation) return undefined;
+      this.lastEncoding = this.pendingPresentation.encodeNext(commandEncoder, {
+        parameters: undefined
+      }).encoding;
+      this.pendingPresentation = undefined;
+      this.hasPresentedContent = true;
+      return this.lastEncoding;
     }
     if (this.requiresGraphRebuild) {
       this.rebuildGraph();
@@ -641,10 +601,20 @@ export class GPUPagedSplatRenderer {
       return undefined;
     }
     this.writeSourceUniforms();
-    // The graph's optional presentation pass calls draw() during encoding.
-    this.hasPresentedContent = true;
-    this.lastEncoding = this.compiledGraph.encode(commandEncoder, {parameters: undefined});
-    this.hasPresentedContent = true;
+    this.hasPreparedContent = true;
+    this.pendingPresentation = undefined;
+    const options = {parameters: undefined};
+    if (includeRenderPass) {
+      this.lastEncoding = this.compiledGraph.encode(commandEncoder, options);
+      this.hasPresentedContent = true;
+    } else {
+      const execution = this.compiledGraph.createExecution(
+        {maximumInvocationCount: Number.MAX_SAFE_INTEGER},
+        {breakBeforeNode: 'paged-gaussian-segmented-render'}
+      );
+      this.lastEncoding = execution.encodeNext(commandEncoder, options).encoding;
+      this.pendingPresentation = execution;
+    }
     this.requiresEncoding = false;
     return this.lastEncoding;
   }
@@ -1233,9 +1203,6 @@ fn main() {
         blendAlphaDstFactor: 'one-minus-src-alpha'
       }
     });
-    if (!this.includeRenderPass) {
-      return;
-    }
     graph.addRenderPass({
       id: 'paged-gaussian-segmented-render',
       resources: [
@@ -1561,6 +1528,8 @@ fn main() {
   }
 
   private releaseCompiledGraph(): void {
+    this.hasPreparedContent = false;
+    this.pendingPresentation = undefined;
     this.compiledGraph?.destroy();
     this.compiledGraph = undefined;
     this.lastEncoding = undefined;

@@ -220,7 +220,7 @@ it('GPUSplatGraphPicker reuses graph buffers and one GPU-visible indirect comman
     sortedIndexBuffer: {value: sortedIndexBuffer},
     uniformBuffer: {value: uniformBuffer},
     capacity: {value: {splatCount: 3, batchCount: 2}},
-    encode: {
+    prepare: {
       value: () => {
         encodingCount++;
         return undefined;
@@ -346,7 +346,7 @@ it('GPUSplatGraphPicker serializes deferred readback across independently replac
     sortedIndexBuffer: {value: sortedIndexBuffer},
     uniformBuffer: {value: uniformBuffer},
     capacity: {value: {splatCount: 1, batchCount: 1}},
-    encode: {
+    prepare: {
       value: () => {
         graphEncodingCount++;
         return undefined;
@@ -499,7 +499,7 @@ it('GPUSplatGraphMixedRenderer composites shared-depth meshes around one graph i
     sortedIndexBuffer: {value: sortedIndexBuffer},
     uniformBuffer: {value: uniformBuffer},
     capacity: {value: {splatCount: 1, batchCount: 1}},
-    encode: {
+    prepare: {
       value: () => {
         graphEncodingCount++;
         return undefined;

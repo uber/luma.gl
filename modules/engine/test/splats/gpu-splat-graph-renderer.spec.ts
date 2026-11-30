@@ -87,10 +87,14 @@ it('GPUSplatGraphRenderer projects, culls, globally sorts, and indirectly draws 
     ).toBe(undefined);
     const previousGraph = renderer.compiledGraph;
     renderer.setProps({radiusScale: 1.5});
-    expect(
-      Boolean(renderer.encode(device.commandEncoder)),
-      'encodes updated camera/style uniforms'
-    ).toBe(true);
+    const preparation = renderer.prepare(device.commandEncoder);
+    expect(preparation).toBeDefined();
+    expect(preparation?.stats.nodes.some(node => node.type === 'render')).toBe(false);
+    expect(renderer.prepare(device.commandEncoder)).toBeUndefined();
+    const presentation = renderer.encode(device.commandEncoder);
+    expect(presentation?.stats.nodes.map(node => node.id)).toEqual([
+      'gaussian-splat-indirect-render'
+    ]);
     expect(renderer.compiledGraph, 'reuses the compiled graph for property changes').toBe(
       previousGraph
     );

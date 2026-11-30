@@ -340,7 +340,7 @@ it('GPUPagedSplatRenderer prepares before and draws repeatedly inside host-owned
   }
 });
 
-it('GPUPagedSplatRenderer rebuilds the presentation boundary when switching render modes', async () => {
+it('GPUPagedSplatRenderer resumes presentation on the same graph when switching render modes', async () => {
   const devices = await getTestDevices(['webgpu']);
   expect(devices.length).toBeGreaterThan(0);
   for (const device of devices) {
@@ -358,15 +358,12 @@ it('GPUPagedSplatRenderer rebuilds the presentation boundary when switching rend
     ).toBe(true);
     device.submit();
 
-    expect(renderer.prepare(device.commandEncoder)).toBeDefined();
-    const externalGraph = renderer.compiledGraph;
-    expect(externalGraph, 'rebuilds when the host takes ownership of presentation').not.toBe(
-      internalGraph
-    );
-    expect(
-      externalGraph?.stats.nodeOrder.includes('paged-gaussian-segmented-render'),
-      'omits the renderer-owned presentation pass in prepare mode'
-    ).toBe(false);
+    expect(renderer.prepare(device.commandEncoder)).toBeUndefined();
+    renderer.setProps({radiusScale: 1.5});
+    const prepared = renderer.prepare(device.commandEncoder);
+    expect(prepared).toBeDefined();
+    expect(prepared?.stats.nodes.some(node => node.type === 'render')).toBe(false);
+    expect(renderer.compiledGraph).toBe(internalGraph);
     const renderPass = device.beginRenderPass({clearColor: false, clearDepth: 1});
     const draw = vi.spyOn(renderPass, 'drawIndirect');
     renderer.draw(renderPass);
@@ -374,14 +371,12 @@ it('GPUPagedSplatRenderer rebuilds the presentation boundary when switching rend
     renderPass.end();
     device.submit();
 
-    expect(renderer.encode(device.commandEncoder)).toBeDefined();
-    expect(renderer.compiledGraph, 'rebuilds again when returning to encode mode').not.toBe(
-      externalGraph
-    );
-    expect(
-      renderer.compiledGraph?.stats.nodeOrder.includes('paged-gaussian-segmented-render'),
-      'restores the renderer-owned presentation pass'
-    ).toBe(true);
+    const presented = renderer.encode(device.commandEncoder);
+    expect(presented?.stats.nodes.map(node => node.id)).toEqual([
+      'paged-gaussian-segmented-render'
+    ]);
+    expect(renderer.compiledGraph).toBe(internalGraph);
+    expect(renderer.encode(device.commandEncoder)).toBeUndefined();
     device.submit();
 
     renderer.destroy();

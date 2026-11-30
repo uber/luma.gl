@@ -84,9 +84,9 @@ composition.draw(renderPass, {opaqueMeshes, transparentMeshes});
 renderPass.end();
 ```
 
-The graph's current preparation step also records its normal presentation pass. The mixed pass
-then reuses its original projected records and one indirect draw; it does not project source rows
-or sort splats a second time.
+Mixed rendering and picking share the renderer's projected records, sorted IDs and indirect draw
+command. The first consumer after a camera or data change records the compute work. Each consumer
+draws into its own target, so picking alone leaves the canvas untouched.
 
 ## Related pages
 

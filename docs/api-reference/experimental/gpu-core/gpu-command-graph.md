@@ -516,6 +516,11 @@ explain expensive work, lower its budget, or require confirmation without specul
 Progress from `encodeNext()` is based on planned submissions, so it remains stable when nodes have
 very different costs.
 
+Use `{breakBeforeNode: 'present'}` when a caller owns the timing of a specific scheduled node.
+For example, a splat renderer can encode projection and sorting, draw the prepared data into a host
+pass, and resume its standalone presentation later. The named node starts a new step. Tighter
+budgets can split the preceding work into multiple steps. Submit steps in order on the same queue.
+
 Every execution carries an explicit `interactive`, `normal`, or `background` latency priority.
 The graph exposes it on the immutable plan and every returned step so an application scheduler can
 arbitrate several ready executions without guessing from graph IDs. Priority does not reorder
