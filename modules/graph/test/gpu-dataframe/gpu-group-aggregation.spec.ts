@@ -10,6 +10,7 @@ import {
   literal,
   parameter,
   type GPUDataFrameGroupedAggregationContribution,
+  type GPUDataFrameQueryContribution,
   type GPUDataFrameQueryParameters
 } from '@luma.gl/graph/gpu-dataframe';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
@@ -34,7 +35,7 @@ it('contributes dense groups and their nullable metrics to an enclosing graph', 
   if (!device) return skip();
   const {frame, sourceBuffers} = createGPUGroupedFixture(device);
   const graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
-  const readback = device.createBuffer({byteLength: 32, usage: Buffer.COPY_DST | Buffer.MAP_READ});
+  const readback = device.createBuffer({byteLength: 48, usage: Buffer.COPY_DST | Buffer.MAP_READ});
   try {
     const query = frame.groupBy('category').aggregate({totalFare: {sum: 'fare'}});
     expect(graph.add(query, {id: 'totals'})).toBe(graph);
@@ -44,6 +45,12 @@ it('contributes dense groups and their nullable metrics to an enclosing graph', 
       >('totals');
     expect(result.table.numRows).toBe(4);
     expect(result.selection).toBeUndefined();
+    graph.add(
+      result.query(source => source.filter(column('totalFare').greaterThan(literal(30)))),
+      {id: 'high-totals'}
+    );
+    const selected =
+      graph.getContribution<GPUDataFrameQueryContribution>('high-totals').selectionMask.data[0];
     const total = result.getColumn('totalFare');
     const value = total.values.data[0];
     const validity = total.validity!.data[0];
@@ -60,11 +67,12 @@ it('contributes dense groups and their nullable metrics to an enclosing graph', 
       resources: [
         {buffer: value, usage: 'copy-source'},
         {buffer: validity, usage: 'copy-source'},
+        {buffer: selected, usage: 'copy-source'},
         {buffer: destination, usage: 'copy-destination'}
       ],
       compile: () => ({
         encode: ({commandEncoder, getBuffer}) => {
-          for (const [index, source] of [value, validity].entries()) {
+          for (const [index, source] of [value, validity, selected].entries()) {
             commandEncoder.copyBufferToBuffer({
               sourceBuffer: getBuffer(source),
               sourceOffset: source.byteOffset,
@@ -85,6 +93,9 @@ it('contributes dense groups and their nullable metrics to an enclosing graph', 
       expect(Array.from(new Float32Array(bytes.buffer, bytes.byteOffset, 2))).toEqual([40, 20]);
       expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset + 16, 4))).toEqual([
         1, 1, 0, 0
+      ]);
+      expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset + 32, 4))).toEqual([
+        1, 0, 0, 0
       ]);
     } finally {
       compiled.destroy();

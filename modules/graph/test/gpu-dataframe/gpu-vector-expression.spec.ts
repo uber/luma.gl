@@ -214,22 +214,34 @@ async function readValidity(vector: GPUVector) {
   return new Uint32Array(bytes.buffer, bytes.byteOffset, 4);
 }
 
-test('DataFrame contributes projected values, validity and selection to one enclosing graph', async ({
-  skip
-}) => {
+test.for([
+  'single',
+  'fused'
+] as const)('DataFrame chains contributed queries over $0 batches', async (layout, {skip}) => {
   const device = await getWebGPUTestDevice();
   if (!device) return skip();
 
   const fields = [{name: 'value' as const, format: 'float32' as const}];
-  const source = new GPUData({
-    buffer: device.createBuffer({data: new Float32Array([-2, 3]), usage: Buffer.STORAGE}),
-    format: 'float32',
-    length: 2,
-    ownsBuffer: true
-  });
+  const buffer = device.createBuffer({data: new Float32Array([-2, 3]), usage: Buffer.STORAGE});
+  const chunkLengths = layout === 'fused' ? [1, 1] : [2];
   const table = new GPUTable({
     schema: {fields, metadata: new Map()},
-    batches: [new GPURecordBatch({fields, gpuData: {value: source}, numRows: 2})]
+    batches: chunkLengths.map(
+      (length, index) =>
+        new GPURecordBatch({
+          fields,
+          numRows: length,
+          gpuData: {
+            value: new GPUData({
+              buffer,
+              byteOffset: index * 4,
+              format: 'float32',
+              length,
+              ownsBuffer: index === 0
+            })
+          }
+        })
+    )
   });
   const frame = new GPUDataFrame({table, ownership: 'owned'});
   const query = frame
@@ -245,19 +257,26 @@ test('DataFrame contributes projected values, validity and selection to one encl
       'filter-and-project'
     );
   const second = graph.getContribution<GPUDataFrameQueryContribution>('second-query');
+  graph.add(
+    result.query(source => source.filter(column('projected').greaterThan(literal(10)))),
+    {id: 'chained'}
+  );
+  const chained =
+    graph.getContribution<GPUDataFrameQueryContribution<{projected: 'float32'}>>('chained');
   frame.destroy();
-  const readback = device.createBuffer({byteLength: 32, usage: Buffer.COPY_DST | Buffer.MAP_READ});
+  const readback = device.createBuffer({byteLength: 40, usage: Buffer.COPY_DST | Buffer.MAP_READ});
   try {
     const projected = result.getColumn('projected');
     const secondProjection = second.getColumn('projected');
-    expect(projected.values.data.map(chunk => chunk.length)).toEqual([2]);
-    expect(source.buffer.destroyed).toBe(false);
+    expect(projected.values.data.map(chunk => chunk.length)).toEqual(chunkLengths);
+    expect(buffer.destroyed).toBe(false);
     const views = [
-      result.selectionMask.data[0],
-      projected.values.data[0],
-      projected.validity!.data[0],
-      secondProjection.values.data[0]
-    ];
+      result.selectionMask,
+      projected.values,
+      projected.validity!,
+      secondProjection.values,
+      chained.selectionMask
+    ].flatMap(vector => vector.data);
     const destination = graph.importBuffer(
       {id: 'readback', byteLength: readback.byteLength, usage: readback.usage},
       readback
@@ -270,21 +289,27 @@ test('DataFrame contributes projected values, validity and selection to one encl
       ],
       compile: () => ({
         encode: ({commandEncoder, getBuffer}) => {
-          for (const [index, view] of views.entries()) {
+          let destinationOffset = 0;
+          for (const view of views) {
+            const size = view.length * 4;
             commandEncoder.copyBufferToBuffer({
               sourceBuffer: getBuffer(view),
               sourceOffset: view.byteOffset,
               destinationBuffer: readback,
-              destinationOffset: index * 8,
-              size: 8
+              destinationOffset,
+              size
             });
+            destinationOffset += size;
           }
         }
       })
     });
     const compiled = graph.compile();
+    expect(compiled.stats.nodeOrder.some(id => id === 'chained-fused-0-predicate')).toBe(
+      layout === 'fused'
+    );
     graph.destroy();
-    expect(source.buffer.destroyed).toBe(false);
+    expect(buffer.destroyed).toBe(false);
     const encoder = device.createCommandEncoder();
     try {
       compiled.encode(encoder, {parameters: {projectedValue: 11}});
@@ -294,6 +319,7 @@ test('DataFrame contributes projected values, validity and selection to one encl
       expect(Array.from(new Float32Array(bytes.buffer, bytes.byteOffset + 12, 1))).toEqual([11]);
       expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset + 20, 1))).toEqual([1]);
       expect(Array.from(new Float32Array(bytes.buffer, bytes.byteOffset + 28, 1))).toEqual([11]);
+      expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset + 32, 2))).toEqual([0, 1]);
     } finally {
       encoder.destroy();
       compiled.destroy();
@@ -302,5 +328,5 @@ test('DataFrame contributes projected values, validity and selection to one encl
     graph.destroy();
     readback.destroy();
   }
-  expect(source.buffer.destroyed).toBe(true);
+  expect(buffer.destroyed).toBe(true);
 });

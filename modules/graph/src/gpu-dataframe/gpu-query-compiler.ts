@@ -28,9 +28,10 @@ import {
   type GPUCommandGraph,
   type GPUCommandGraphContribution,
   type GPUCommandGraphEncoding,
+  type GPUCommandGraphContributor,
   type GraphBufferUse,
   type GraphDataView,
-  type GraphVectorView
+  GraphVectorView
 } from '@luma.gl/graph/gpu-core';
 import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from '@luma.gl/graph/gpu-core';
 import {GPUScan, GPUVisibilityWorkflow} from '@luma.gl/graph/gpu-core';
@@ -40,7 +41,7 @@ import {
   type GPUDataFrameDictionaries,
   type GPUDataFrameValidity
 } from './gpu-data-frame';
-import type {GPUDataFrameDerivedColumn} from './gpu-data-frame-query';
+import type {GPUDataFrameDerivedColumn, GPUDataFrameQuery} from './gpu-data-frame-query';
 import type {GPUExpression} from './gpu-expression';
 import {
   encodeGPUQueryExpressionControls,
@@ -137,7 +138,7 @@ export type GPUQueryBatchSegment = GPUQuerySingleBatchSegment | GPUQueryFusedBat
 
 /** Chunk placement fields that decide whether consecutive batches can share one binding. */
 type GPUQueryBatchInputChunk = Pick<
-  GPUData,
+  GPUData | GraphDataView,
   'buffer' | 'byteOffset' | 'byteStride' | 'rowByteLength'
 >;
 
@@ -163,6 +164,10 @@ export type CompiledGPUDataFrameQueryProps<T extends GPUTypeMap> = GPUDataFrameQ
 export type GPUDataFrameTableContribution<T extends GPUTypeMap = GPUTypeMap> = {
   readonly table: GPUTable<T>;
   readonly dictionaries: Readonly<GPUDataFrameDictionaries<T>>;
+  /** Build a filter or projection over this unordered result in the same command graph. */
+  query<Logical extends GPUTypeMap, Selected extends keyof Logical & string>(
+    build: (source: GPUDataFrame<T>) => GPUDataFrameQuery<Logical, Selected, T>
+  ): GPUCommandGraphContributor<GPUDataFrameQueryParameters, {id: string}>;
   /** Resolve a fixed-width result column and its validity before graph compilation. */
   getColumn(name: keyof T & string): {
     values: GraphVectorView;
@@ -358,7 +363,8 @@ export function addGPUDataFrameQueryToGraph<Source extends GPUTypeMap, Row exten
   selectedColumns: readonly (keyof Row & string)[],
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
   derivedColumns: readonly GPUDataFrameDerivedColumn[],
-  id: string
+  id: string,
+  inputSelection?: GraphVectorView<'uint32'>
 ): GPUCommandGraphContribution<GPUDataFrameQueryContribution<Row>> {
   const {resources, views} = prepareGPUDataFrameQuery<Source, Row>(
     source,
@@ -366,9 +372,11 @@ export function addGPUDataFrameQueryToGraph<Source extends GPUTypeMap, Row exten
     selectedColumns,
     graph,
     derivedColumns,
-    id
+    id,
+    undefined,
+    inputSelection
   );
-  return createGPUDataFrameTableContribution(graph, id, resources, views);
+  return createGPUDataFrameTableContribution(graph, id, resources, views, views.selectionMask);
 }
 
 /** A GPU query that can compile on its own or contribute before compilation. @internal */
@@ -471,11 +479,15 @@ export function addGPUDataFrameExtendedQueryToGraph<
       rowIndices: graph.importGPUVector(id + '-order-rows', resultOrdering.rowIndices),
       selectedCounts: graph.importGPUVector(id + '-order-count', resultOrdering.selectedCounts)
     };
+    const fields = describe(views, selection, ordering);
+    const fieldMask = 'selectionMask' in fields ? fields.selectionMask : undefined;
     return createGPUDataFrameTableContribution(
       graph,
       id,
       resources,
-      describe(views, selection, ordering)
+      fields,
+      selection?.selectionMask ?? (fieldMask instanceof GraphVectorView ? fieldMask : undefined),
+      Boolean(ordering)
     );
   } catch (error) {
     destroyGPUDataFrameQueryResources(resources);
@@ -487,7 +499,9 @@ function createGPUDataFrameTableContribution<Result extends GPUTypeMap, Fields e
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
   id: string,
   resources: GPUDataFrameQueryResources<Result>,
-  views: Fields
+  views: Fields,
+  selectionMask?: GraphVectorView<'uint32'>,
+  ordered = false
 ): GPUCommandGraphContribution<GPUDataFrameTableContribution<Result> & Fields> {
   const columns = new Map<string, GPUQuerySourceView>();
   let destroyed = false;
@@ -496,6 +510,43 @@ function createGPUDataFrameTableContribution<Result extends GPUTypeMap, Fields e
       table: resources.table,
       dictionaries: resources.dictionaries,
       ...views,
+      query<Logical extends GPUTypeMap, Selected extends keyof Logical & string>(
+        build: (source: GPUDataFrame<Result>) => GPUDataFrameQuery<Logical, Selected, Result>
+      ) {
+        if (ordered) throw new Error('Cannot chain a query from an ordered contribution');
+        return {
+          [gpuCommandGraphContribution](
+            commandGraph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+            {id: queryId}: {id: string}
+          ) {
+            if (destroyed || commandGraph !== graph) {
+              throw new Error('Chained query requires its original live command graph');
+            }
+            const source = new GPUDataFrame({
+              table: resources.table,
+              validity: resources.validity,
+              dictionaries: resources.dictionaries
+            });
+            try {
+              const query = build(source);
+              // The input mask corresponds to this exact source table and its batch layout.
+              if (query.source !== source)
+                throw new Error('Chained query must use its supplied source');
+              return addGPUDataFrameQueryToGraph<Result, Pick<Logical, Selected>>(
+                source,
+                query.predicates,
+                query.selectedColumns,
+                graph,
+                query.derivedColumns,
+                queryId,
+                selectionMask
+              );
+            } finally {
+              source.destroy();
+            }
+          }
+        };
+      },
       getColumn(name) {
         if (destroyed) throw new Error('GPUDataFrame query contribution has been destroyed');
         let column = columns.get(name);
@@ -544,7 +595,8 @@ function prepareGPUDataFrameQuery<
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
   derivedColumns: readonly GPUDataFrameDerivedColumn[],
   queryId: string,
-  extension?: GPUDataFrameQueryCompilationExtension<Row, Result, Compiled>
+  extension?: GPUDataFrameQueryCompilationExtension<Row, Result, Compiled>,
+  inputSelection?: GraphVectorView<'uint32'>
 ): {
   resources: GPUDataFrameQueryResources<Result>;
   views: Pick<
@@ -577,10 +629,22 @@ function prepareGPUDataFrameQuery<
       selectedColumns
     );
     validateGPUQueryBatchCapacity(retainedSource, graph);
-    validateGPUQueryBindingCapacity(plan, graph);
+    validateGPUQueryBindingCapacity(plan, graph, true, Boolean(inputSelection));
+    const batchInputs = getGPUQueryBatchInputs(retainedSource, plan);
+    if (inputSelection) {
+      if (
+        inputSelection.data.length !== retainedSource.batches.length ||
+        retainedSource.batches.some(
+          (batch, index) => inputSelection.data[index].length !== batch.numRows
+        )
+      ) {
+        throw new Error('GPUDataFrame input selection must align with the source batches');
+      }
+      batchInputs.push(inputSelection.data);
+    }
     const segments = getGPUQueryBatchSegments(
       retainedSource.batches,
-      getGPUQueryBatchInputs(retainedSource, plan),
+      batchInputs,
       graph.device.limits,
       Math.max(
         UINT32_BYTE_LENGTH,
@@ -690,6 +754,7 @@ function prepareGPUDataFrameQuery<
           sourceViews,
           derivedViews,
           controls,
+          inputSelection,
           maskView,
           rowIndexView,
           countView,
@@ -706,6 +771,7 @@ function prepareGPUDataFrameQuery<
           getSourceViews: name => getGPUQueryBatchViews(sourceViews.get(name), batchIndex),
           getDerivedViews: name => getGPUQueryBatchViews(derivedViews.get(name), batchIndex),
           controls,
+          inputSelection: inputSelection?.data[batchIndex],
           output: mask,
           length: mask.length,
           plan
@@ -807,7 +873,8 @@ function validateGPUQueryBatchCapacity<T extends GPUTypeMap>(
 function validateGPUQueryBindingCapacity(
   plan: GPUQueryExpressionShaderPlan,
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
-  writesMask = true
+  writesMask = true,
+  readsMask = false
 ): void {
   const sourceCount = plan.columns.reduce(
     (bindingCount, column) => bindingCount + 1 + (column.nullable ? 1 : 0),
@@ -818,7 +885,11 @@ function validateGPUQueryBindingCapacity(
     0
   );
   const bindingCount =
-    sourceCount + outputCount + (plan.controls.length > 0 ? 1 : 0) + Number(writesMask);
+    sourceCount +
+    outputCount +
+    (plan.controls.length > 0 ? 1 : 0) +
+    Number(writesMask) +
+    Number(readsMask);
   if (bindingCount > graph.device.limits.maxStorageBuffersPerShaderStage) {
     throw new Error('GPUDataFrame filter exceeds the available WebGPU storage-buffer bindings');
   }
@@ -1268,6 +1339,7 @@ function addGPUQueryPredicatePass(
     getSourceViews: (name: string) => Partial<GPUQueryPassViews>;
     getDerivedViews: (name: string) => Partial<GPUQueryPassViews>;
     controls?: GraphDataView<'uint32'>;
+    inputSelection?: GraphDataView<'uint32'>;
     output?: GraphDataView<'uint32'>;
     length: number;
     plan: GPUQueryExpressionShaderPlan;
@@ -1368,6 +1440,19 @@ function addGPUQueryPredicatePass(
     }
   }
 
+  let selectionCondition = props.plan.condition;
+  if (props.inputSelection) {
+    declarations.push(
+      `const INPUT_SELECTION_OFFSET: u32 = ${getViewElementOffset(props.inputSelection)}u;`
+    );
+    declarations.push(
+      `@group(0) @binding(${bindingIndex++}) var<storage, read> inputSelection: array<u32>;`
+    );
+    bindings['inputSelection'] = props.inputSelection;
+    resources.push({buffer: props.inputSelection, usage: 'storage-read'});
+    selectionCondition = `inputSelection[INPUT_SELECTION_OFFSET + index] != 0u && (${selectionCondition})`;
+  }
+
   if (props.output) {
     declarations.push(`const OUTPUT_OFFSET: u32 = ${getViewElementOffset(props.output)}u;`);
     declarations.push(
@@ -1399,7 +1484,7 @@ fn main(
   }
   ${props.plan.statements.join('\n  ')}
   ${derivedWrites.join('\n  ')}
-  ${props.output ? `outputMask[OUTPUT_OFFSET + index] = select(0u, 1u, ${props.plan.condition});` : ''}
+  ${props.output ? `outputMask[OUTPUT_OFFSET + index] = select(0u, 1u, ${selectionCondition});` : ''}
 }`;
 
   graph.addComputePass({
@@ -1442,7 +1527,7 @@ fn main(
 function getGPUQueryBatchInputs<T extends GPUTypeMap>(
   source: GPUDataFrame<T>,
   plan: GPUQueryExpressionShaderPlan
-): (readonly GPUData[])[] {
+): (readonly GPUQueryBatchInputChunk[])[] {
   return plan.columns.flatMap(column => {
     const values = source.table.gpuVectors[column.name]?.data ?? [];
     if (!column.nullable) {
@@ -1761,6 +1846,7 @@ function addGPUQueryFusedBatchPasses(
     sourceViews: ReadonlyMap<string, GPUQuerySourceView>;
     derivedViews: ReadonlyMap<string, GPUQueryDerivedView>;
     controls?: GraphDataView<'uint32'>;
+    inputSelection?: GraphVectorView<'uint32'>;
     maskView: GraphVectorView<'uint32'>;
     rowIndexView: GraphVectorView<'uint32'>;
     countView: GraphVectorView<'uint32'>;
@@ -1801,6 +1887,7 @@ function addGPUQueryFusedBatchPasses(
     getSourceViews: name => getSpanningViews(props.sourceViews.get(name)),
     getDerivedViews: name => getSpanningViews(props.derivedViews.get(name)),
     controls: props.controls,
+    inputSelection: props.inputSelection && getSpanningView(props.inputSelection.data),
     output: mask,
     length: rowCount,
     plan: props.plan

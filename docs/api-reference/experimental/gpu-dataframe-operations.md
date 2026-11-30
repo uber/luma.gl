@@ -220,6 +220,20 @@ device.submit(commandEncoder.finish());
 ```
 
 Here `addFareConsumer` is application code that adds downstream work to the same graph.
+Use `result.query(source => ...)` to filter or project that result in the same graph. The second
+query receives the projected schema and intersects its filter with the first query's GPU selection.
+The columns remain aligned to their original batches and the active counts stay on the GPU.
+
+```ts
+graph.add(
+  result.query(source => source.filter(column('fare').greaterThan(literal(20)))),
+  {id: 'high-fares'}
+);
+```
+
+The callback builds a row query from the supplied source. Contribute it before compiling the
+original graph. Ordered contributions require an explicit materialization step before another query.
+
 The builder owns the contribution until compilation transfers ownership to the compiled graph.
 Scope exit releases the contribution through whichever graph owns it. Use `query.compile(graph)` to own and execute the
 query as a standalone unit.
