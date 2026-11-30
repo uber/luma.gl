@@ -104,7 +104,7 @@ of using float atomics. The props are unchanged, but the operation has new capac
   releases in the last bits because the addition order changed. Accumulation is still
   sequential `float32`, so cancellation-heavy inputs can lose small terms.
 
-See [GPUGroupAggregation](./api-reference/experimental/gpu-core/gpu-group-aggregation) for details.
+See [GPUGroupAggregation](api-reference/graph/gpu-primitives/gpu-group-aggregation.md) for details.
 
 ## Upgrading to v9.4
 

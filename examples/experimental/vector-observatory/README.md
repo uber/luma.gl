@@ -32,7 +32,7 @@ shows pending particles plus queued simulation time when work falls behind.
 Particle positions stay on the GPU. The clock advances only when a requested
 horizon completes; particles can have different intermediate times while pending.
 The GPU timer, when available, measures compute only, excluding counter readback
-and rendering. See the [tracer API](../../../docs/api-reference/experimental/scientific-flow-tracer.md)
+and rendering. See the [tracer API](../../../docs/api-reference/graph/gpu-simulation/scientific-flow-tracer.md)
 for status codes, accuracy limits and the opt-in accuracy/cost benchmark.
 
 The example uses the shared cinematic InfoBox and schema-driven Settings panel.
@@ -152,7 +152,7 @@ The default weather globe uses fewer, wider streaks, adjustable persistence in s
 and bounded glow to keep Earth imagery readable. Trail decay follows elapsed wall
 time. The separate **Pole-crossing globe · spherical** preset uses equal-area seeds
 and Cartesian RK2/RK4 transport with Graph/Trace inspection. It is an illustrative
-evolving rotation, not observed weather. See the [spherical API](../../../docs/api-reference/experimental/spherical-flow-graph.md)
+evolving rotation, not observed weather. See the [spherical API](../../../docs/api-reference/graph/gpu-simulation/spherical-flow-graph.md)
 for units, seam/pole conventions, ownership and qualification limits.
 
 The spherical preset draws Cartesian history as four-piece great-circle ribbons,

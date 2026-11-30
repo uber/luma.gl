@@ -14,11 +14,11 @@ type DocumentationEntry =
 type DocumentationCategory = Extract<DocumentationEntry, {type: 'category'}>;
 
 const REPOSITORY_DIRECTORY = process.cwd();
-const GPU_DATAFRAME_DOCUMENT_IDENTIFIER = 'api-reference/experimental/gpu-dataframe';
+const GPU_DATAFRAME_DOCUMENT_IDENTIFIER = 'api-reference/graph/gpu-dataframe/README';
 const GPU_DATAFRAME_DOCUMENT_PATH = '/docs/api-reference/experimental/gpu-dataframe';
 const GPU_DATAFRAME_EXAMPLE_PATH = '/examples/experimental/gpu-data-analysis';
 const GPU_DATAFRAME_DOCUMENTATION_FILES = [
-  'gpu-dataframe.md',
+  'README.md',
   'gpu-dataframe-operations.md',
   'gpu-dataframe-expressions.md',
   'gpu-dataframe-aggregation.md',
@@ -152,6 +152,6 @@ function readRepositoryFile(relativePath: string): string {
 
 function readGPUDataFrameDocumentation(): string {
   return GPU_DATAFRAME_DOCUMENTATION_FILES.map(fileName =>
-    readRepositoryFile(`docs/api-reference/experimental/${fileName}`)
+    readRepositoryFile(`docs/api-reference/graph/gpu-dataframe/${fileName}`)
   ).join('\n');
 }

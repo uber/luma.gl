@@ -236,12 +236,10 @@ describe('experimental GPU module naming', () => {
   });
 
   test('publishes only canonical documentation routes', () => {
-    const experimentalDocumentation = path.join(process.cwd(), 'docs/api-reference/experimental');
-    const gpgpuDocumentation = path.join(process.cwd(), 'docs/api-reference/graph');
-    expect(existsSync(path.join(gpgpuDocumentation, 'gpu-vector-search.md'))).toBe(true);
-    for (const moduleName of [
-      'gpu-core',
-      'gpu-graph',
+    for (const directory of [
+      'gpu-vector-search',
+      'gpu-primitives',
+      'gpu-graph-algorithms',
       'gpu-raster',
       'gpu-project',
       'gpu-dataframe',
@@ -249,14 +247,13 @@ describe('experimental GPU module naming', () => {
       'gpu-trace'
     ]) {
       expect(
-        existsSync(path.join(experimentalDocumentation, `${moduleName}.md`)) ||
-          existsSync(path.join(experimentalDocumentation, moduleName, 'README.md')),
-        moduleName
+        existsSync(path.join('docs/api-reference/graph', directory, 'README.md')),
+        directory
       ).toBe(true);
     }
     for (const moduleName of UNPUBLISHED_WORKING_NAMES) {
-      expect(existsSync(path.join(experimentalDocumentation, `${moduleName}.md`))).toBe(false);
-      expect(existsSync(path.join(experimentalDocumentation, moduleName))).toBe(false);
+      expect(existsSync(path.join('docs/api-reference/graph', `${moduleName}.md`))).toBe(false);
+      expect(existsSync(path.join('docs/api-reference/graph', moduleName))).toBe(false);
     }
   });
 });

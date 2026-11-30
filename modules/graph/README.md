@@ -61,4 +61,4 @@ dependencies. It also runs as part of the package build.
 
 `@luma.gl/graph/arrow` provides table conversion, analytics, GeoArrow and DGGS preparation.
 Install the optional `apache-arrow` peer to use this entry. Graph authoring and execution can be used without Arrow.
-See the [Arrow adapter reference](../../docs/api-reference/arrow/README.mdx) for ownership, streaming and package boundaries.
+See the [Arrow adapter reference](../../docs/api-reference/graph/arrow/README.mdx) for ownership, streaming and package boundaries.

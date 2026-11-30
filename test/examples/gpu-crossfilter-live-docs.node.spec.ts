@@ -70,7 +70,7 @@ beforeEach(() => {
 describe('GPUCrossfilter live crossfilter documentation', () => {
   test('publishes an explicitly launched explorer in the canonical experimental documentation', () => {
     const documentationContent = readFileSync(
-      new URL('../../docs/api-reference/experimental/gpu-crossfilter.md', import.meta.url),
+      new URL('../../docs/api-reference/graph/gpu-crossfilter/README.md', import.meta.url),
       'utf8'
     );
     const sidebarContent = readFileSync(
@@ -89,7 +89,9 @@ describe('GPUCrossfilter live crossfilter documentation', () => {
       '<DeferredGPUCrossfilterExample embeddedHeight={900} />'
     );
     expect(documentationContent).not.toMatch(/from ['"]@site\/src\/examples['"]/);
-    expect(sidebarContent.match(/"api-reference\/experimental\/gpu-crossfilter"/g)).toHaveLength(1);
+    expect(sidebarContent.match(/"api-reference\/graph\/gpu-crossfilter\/README"/g)).toHaveLength(
+      1
+    );
     expect(experimentalNavigation).toContain(
       "href: '/docs/api-reference/experimental/gpu-crossfilter'"
     );
@@ -97,7 +99,7 @@ describe('GPUCrossfilter live crossfilter documentation', () => {
 
   test('credits NVIDIA RAPIDS and compares documented cuXfilter and GPUCrossfilter capabilities', () => {
     const documentationContent = readFileSync(
-      new URL('../../docs/api-reference/experimental/gpu-crossfilter.md', import.meta.url),
+      new URL('../../docs/api-reference/graph/gpu-crossfilter/README.md', import.meta.url),
       'utf8'
     );
     const packageDocumentation = readFileSync(

@@ -645,24 +645,24 @@
             "type": "category",
             "label": "GPU Graph",
             "items": [
-              "api-reference/experimental/gpu-core/webgpu-foundations",
-              "api-reference/experimental/gpu-core/execution-techniques",
+              "api-reference/graph/gpu-graph/webgpu-foundations",
+              "api-reference/graph/gpu-graph/execution-techniques",
               "api-guide/gpu/batch-semantics",
               {
                 "type": "category",
                 "label": "Examples",
                 "items": [
-                  "api-reference/experimental/gpu-core/recipes"
+                  "api-reference/graph/gpu-graph/recipes"
                 ],
                 "link": {
                   "type": "doc",
-                  "id": "api-reference/experimental/gpu-core/tutorial"
+                  "id": "api-reference/graph/gpu-graph/tutorial"
                 }
               }
             ],
             "link": {
               "type": "doc",
-              "id": "api-reference/experimental/gpu-core/concepts"
+              "id": "api-reference/graph/gpu-graph/concepts"
             }
           },
           {
@@ -681,169 +681,108 @@
       },
       {
         "type": "category",
-        "label": "/arrow",
-        "items": [
-          "api-reference/arrow/arrow-representations",
-          "api-reference/arrow/arrow-conversion",
-          "api-reference/arrow/supported-arrow-types",
-          "api-reference/arrow/deck-target-api",
-          "api-reference/arrow/arrow-utils"
-        ],
+        "label": "/gpu-graph",
         "link": {
           "type": "doc",
-          "id": "api-reference/arrow/README"
-        }
+          "id": "api-reference/graph/gpu-graph/README"
+        },
+        "items": [
+          "api-reference/graph/gpu-graph/getting-started",
+          "api-reference/graph/gpu-graph/gpu-graph-values",
+          "api-reference/graph/gpu-graph/gpu-graph-state",
+          "api-reference/graph/gpu-graph/data-flow",
+          "api-reference/graph/gpu-graph/gpu-graph-textures",
+          "api-reference/graph/gpu-graph/gpu-fullscreen-draw-operation",
+          "api-reference/graph/gpu-graph/gpu-expression-operation",
+          "api-reference/graph/gpu-graph/gpu-transfer-operations",
+          "api-reference/graph/gpu-graph/gpu-compaction-operation",
+          "api-reference/graph/gpu-graph/gpu-operation",
+          "api-reference/graph/gpu-graph/operation-naming",
+          "api-reference/graph/gpu-graph/operation-lowering-contract",
+          "api-reference/graph/gpu-graph/gpu-operation-metadata",
+          "api-reference/graph/gpu-graph/gpu-control-flow-operation",
+          "api-reference/graph/gpu-graph/gpu-operation-lowering",
+          "api-reference/graph/gpu-graph/gpu-graph",
+          "api-reference/graph/gpu-graph/gpu-graph-lowering",
+          "api-reference/graph/gpu-graph/gpu-command-graph",
+          "api-reference/graph/gpu-graph/debugging"
+        ]
+      },
+      {
+        "type": "category",
+        "label": "/gpu-simple-graph",
+        "link": {
+          "type": "doc",
+          "id": "api-reference/graph/gpu-simple-graph/README"
+        },
+        "items": [
+          "api-reference/graph/gpu-simple-graph/gpu-evaluation",
+          "api-reference/graph/gpu-simple-graph/gpu-data-evaluator",
+          "api-reference/graph/gpu-simple-graph/operations",
+          "api-reference/graph/gpu-simple-graph/clean-evaluate",
+          "api-reference/graph/gpu-simple-graph/custom-operation"
+        ]
       },
       {
         "type": "category",
         "label": "/execution",
         "link": {
           "type": "doc",
-          "id": "api-reference/graph/entry-points/execution"
+          "id": "api-reference/graph/execution/README"
         },
         "items": [
-          "api-reference/experimental/gpu-core/gpu-readback-ring",
-          "api-reference/graph/kernel",
-          "api-reference/graph/render-kernel"
+          "api-reference/graph/execution/gpu-readback-ring",
+          "api-reference/graph/execution/kernel",
+          "api-reference/graph/execution/render-kernel"
         ]
-      },
-      {
-        "type": "doc",
-        "id": "api-reference/experimental/gpu-a5",
-        "label": "/gpu-a5"
-      },
-      {
-        "type": "doc",
-        "id": "api-reference/experimental/gpu-crossfilter",
-        "label": "/gpu-crossfilter"
       },
       {
         "type": "category",
         "label": "/gpu-data",
         "link": {
           "type": "doc",
-          "id": "api-reference/graph/entry-points/gpu-data"
+          "id": "api-reference/graph/gpu-data/README"
         },
         "items": [
-          "api-reference/graph/gpu-constant",
-          "api-reference/graph/gpu-vector",
-          "api-reference/graph/gpu-data",
-          "api-reference/graph/gpu-data-view",
-          "api-reference/graph/gpu-vector-format"
+          "api-reference/graph/gpu-data/gpu-constant",
+          "api-reference/graph/gpu-data/gpu-vector",
+          "api-reference/graph/gpu-data/gpu-data",
+          "api-reference/graph/gpu-data/gpu-data-view",
+          "api-reference/graph/gpu-data/gpu-vector-format"
         ]
       },
       {
         "type": "category",
-        "label": "/gpu-dataframe",
+        "label": "/gpu-tables",
         "items": [
-          "api-reference/experimental/gpu-dataframe-operations",
-          "api-reference/experimental/gpu-dataframe-expressions",
-          "api-reference/experimental/gpu-dataframe-aggregation",
-          "api-reference/experimental/gpu-dataframe-sorting",
-          "api-reference/experimental/gpu-dataframe-indexes-joins"
+          "api-reference/graph/gpu-tables/gpu-table-structure",
+          "api-reference/graph/gpu-tables/gpu-table-lifecycle",
+          "api-reference/graph/gpu-tables/gpu-table",
+          "api-reference/graph/gpu-tables/gpu-record-batch",
+          "api-reference/graph/gpu-tables/gpu-schema",
+          "api-reference/graph/gpu-tables/gpu-input-schema",
+          "api-reference/graph/gpu-tables/gpu-table-shader-bindings",
+          "api-reference/graph/gpu-tables/gpu-table-buffer-planner"
         ],
         "link": {
           "type": "doc",
-          "id": "api-reference/experimental/gpu-dataframe"
+          "id": "api-reference/graph/gpu-tables/README"
         }
       },
       {
-        "type": "doc",
-        "label": "/gpu-dggs",
-        "id": "api-reference/experimental/gpu-dggs"
-      },
-      {
-        "type": "doc",
-        "label": "/gpu-effects",
-        "id": "api-reference/graph/entry-points/gpu-effects"
-      },
-      {
-        "type": "doc",
-        "id": "api-reference/graph/gpu-geometry",
-        "label": "/gpu-geometry"
-      },
-      {
-        "type": "doc",
-        "label": "/gpu-geospatial",
-        "id": "api-reference/experimental/geospatial"
-      },
-      {
         "type": "category",
-        "label": "/gpu-graph",
-        "link": {
-          "type": "doc",
-          "id": "api-reference/graph/entry-points/gpu-graph"
-        },
+        "label": "/arrow",
         "items": [
-          "api-reference/graph/getting-started",
-          "api-reference/graph/gpu-graph-values",
-          "api-reference/graph/gpu-graph-state",
-          "api-reference/graph/data-flow",
-          "api-reference/graph/gpu-graph-textures",
-          "api-reference/graph/gpu-fullscreen-draw-operation",
-          "api-reference/graph/gpu-expression-operation",
-          "api-reference/graph/gpu-transfer-operations",
-          "api-reference/graph/gpu-compaction-operation",
-          "api-reference/graph/gpu-operation",
-          "api-reference/graph/operation-naming",
-          "api-reference/experimental/gpu-core/gpu-operation",
-          "api-reference/experimental/gpu-core/gpu-operation-metadata",
-          "api-reference/experimental/gpu-core/gpu-control-flow-operation",
-          "api-reference/experimental/gpu-core/gpu-operation-lowering",
-          "api-reference/experimental/gpu-core/gpu-graph",
-          "api-reference/experimental/gpu-core/gpu-graph-lowering",
-          "api-reference/experimental/gpu-core/gpu-command-graph",
-          "api-reference/experimental/gpu-core/debugging"
-        ]
-      },
-      {
-        "type": "category",
-        "label": "/gpu-graph-algorithms",
-        "items": [
-          "api-reference/experimental/gpu-graph-operations",
-          "api-reference/experimental/gpu-graph-topology",
-          "api-reference/experimental/gpu-graph-traversal",
-          "api-reference/experimental/gpu-graph-connectivity",
-          "api-reference/experimental/gpu-graph-metrics",
-          "api-reference/experimental/gpu-graph-layouts"
+          "api-reference/graph/arrow/arrow-representations",
+          "api-reference/graph/arrow/arrow-conversion",
+          "api-reference/graph/arrow/supported-arrow-types",
+          "api-reference/graph/arrow/deck-target-api",
+          "api-reference/graph/arrow/arrow-utils"
         ],
         "link": {
           "type": "doc",
-          "id": "api-reference/experimental/gpu-graph"
+          "id": "api-reference/graph/arrow/README"
         }
-      },
-      {
-        "type": "doc",
-        "id": "api-reference/experimental/gpu-h3",
-        "label": "/gpu-h3"
-      },
-      {
-        "type": "doc",
-        "label": "/gpu-models",
-        "id": "api-reference/graph/entry-points/experimental-models"
-      },
-      {
-        "type": "doc",
-        "id": "api-reference/graph/gpu-parse",
-        "label": "/gpu-parse"
-      },
-      {
-        "type": "category",
-        "label": "/gpu-physics",
-        "items": [
-          "api-reference/graph/gpu-physics-collision-coverage",
-          "api-reference/graph/gpu-sphere-world",
-          "api-reference/graph/gpu-rigid-body-world"
-        ],
-        "link": {
-          "type": "doc",
-          "id": "api-reference/graph/gpu-physics"
-        }
-      },
-      {
-        "type": "doc",
-        "id": "api-reference/graph/gpu-pointcloud",
-        "label": "/gpu-pointcloud"
       },
       {
         "type": "category",
@@ -853,78 +792,78 @@
             "type": "category",
             "label": "Compute Foundations",
             "items": [
-              "api-reference/experimental/gpu-core/gpu-value-arena",
-              "api-reference/experimental/gpu-core/gpu-value-arena-finalization",
-              "api-reference/experimental/gpu-core/gpu-scalar",
-              "api-reference/experimental/gpu-core/gpu-scalar-operation",
-              "api-reference/experimental/gpu-core/gpu-reduction-substrate",
-              "api-reference/experimental/gpu-core/gpu-cg-integration",
-              "api-reference/experimental/gpu-core/gpu-transient-lifetimes",
-              "api-reference/experimental/gpu-core/resources"
+              "api-reference/graph/gpu-primitives/gpu-value-arena",
+              "api-reference/graph/gpu-primitives/gpu-value-arena-finalization",
+              "api-reference/graph/gpu-primitives/gpu-scalar",
+              "api-reference/graph/gpu-primitives/gpu-scalar-operation",
+              "api-reference/graph/gpu-primitives/gpu-reduction-substrate",
+              "api-reference/graph/gpu-primitives/gpu-cg-integration",
+              "api-reference/graph/gpu-primitives/gpu-transient-lifetimes",
+              "api-reference/graph/gpu-primitives/resources"
             ],
             "link": {
               "type": "doc",
-              "id": "api-reference/experimental/gpu-core/compositional-architecture"
+              "id": "api-reference/graph/gpu-primitives/compositional-architecture"
             }
           },
           {
             "type": "category",
             "label": "Semantic Programs",
             "items": [
-              "api-reference/experimental/gpu-core/webgpu-runtime-control",
-              "api-reference/experimental/gpu-core/gpu-graph-pcg"
+              "api-reference/graph/gpu-primitives/webgpu-runtime-control",
+              "api-reference/graph/gpu-primitives/gpu-graph-pcg"
             ],
             "link": {
               "type": "doc",
-              "id": "api-reference/graph/sections/semantic-programs"
+              "id": "api-reference/graph/gpu-primitives/semantic-programs"
             }
           },
           {
             "type": "category",
             "label": "Sparse Numerics",
             "items": [
-              "api-reference/experimental/gpu-core/gpu-adaptive-reduction",
-              "api-reference/experimental/gpu-core/gpu-adaptive-spmv-execution",
-              "api-reference/experimental/gpu-core/gpu-coo-to-csr",
-              "api-reference/experimental/gpu-core/gpu-preconditioned-conjugate-gradient"
+              "api-reference/graph/gpu-primitives/gpu-adaptive-reduction",
+              "api-reference/graph/gpu-primitives/gpu-adaptive-spmv-execution",
+              "api-reference/graph/gpu-primitives/gpu-coo-to-csr",
+              "api-reference/graph/gpu-primitives/gpu-preconditioned-conjugate-gradient"
             ],
             "link": {
               "type": "doc",
-              "id": "api-reference/experimental/gpu-core/gpu-strategy-selection"
+              "id": "api-reference/graph/gpu-primitives/gpu-strategy-selection"
             }
           },
           {
             "type": "category",
             "label": "Execution Helpers",
             "items": [
-              "api-reference/experimental/gpu-core/gpu-incremental-execution",
-              "api-reference/experimental/gpu-core/gpu-texture-history",
-              "api-reference/experimental/gpu-core/draw-command-buffer"
+              "api-reference/graph/gpu-primitives/gpu-incremental-execution",
+              "api-reference/graph/gpu-primitives/gpu-texture-history",
+              "api-reference/graph/gpu-primitives/draw-command-buffer"
             ],
             "link": {
               "type": "doc",
-              "id": "api-reference/graph/sections/execution-helpers"
+              "id": "api-reference/graph/gpu-primitives/execution-helpers"
             }
           },
           {
             "type": "category",
             "label": "Selection and Compaction",
             "items": [
-              "api-reference/experimental/gpu-core/gpu-segmented-scan",
-              "api-reference/experimental/gpu-core/gpu-galloping-search",
-              "api-reference/experimental/gpu-core/gpu-compaction",
-              "api-reference/experimental/gpu-core/gpu-scatter",
-              "api-reference/experimental/gpu-core/gpu-gather",
-              "api-reference/experimental/gpu-core/gpu-flag-offsets",
-              "api-reference/experimental/gpu-core/gpu-segment-offsets",
-              "api-reference/experimental/gpu-core/gpu-segmented-layout",
-              "api-reference/experimental/gpu-core/gpu-mask",
-              "api-reference/experimental/gpu-core/gpu-visibility-workflow",
-              "api-reference/experimental/gpu-core/gpu-virtual-geometry-selection"
+              "api-reference/graph/gpu-primitives/gpu-segmented-scan",
+              "api-reference/graph/gpu-primitives/gpu-galloping-search",
+              "api-reference/graph/gpu-primitives/gpu-compaction",
+              "api-reference/graph/gpu-primitives/gpu-scatter",
+              "api-reference/graph/gpu-primitives/gpu-gather",
+              "api-reference/graph/gpu-primitives/gpu-flag-offsets",
+              "api-reference/graph/gpu-primitives/gpu-segment-offsets",
+              "api-reference/graph/gpu-primitives/gpu-segmented-layout",
+              "api-reference/graph/gpu-primitives/gpu-mask",
+              "api-reference/graph/gpu-primitives/gpu-visibility-workflow",
+              "api-reference/graph/gpu-primitives/gpu-virtual-geometry-selection"
             ],
             "link": {
               "type": "doc",
-              "id": "api-reference/experimental/gpu-core/gpu-scan"
+              "id": "api-reference/graph/gpu-primitives/gpu-scan"
             }
           },
           {
@@ -935,132 +874,226 @@
                 "type": "category",
                 "label": "Hierarchies and Traversal",
                 "items": [
-                  "api-reference/experimental/gpu-core/gpu-graph-traversal",
-                  "api-reference/experimental/gpu-core/gpu-ancestor-projection"
+                  "api-reference/graph/gpu-primitives/gpu-graph-traversal",
+                  "api-reference/graph/gpu-primitives/gpu-ancestor-projection"
                 ],
                 "link": {
                   "type": "doc",
-                  "id": "api-reference/experimental/gpu-core/gpu-hierarchy-layout"
+                  "id": "api-reference/graph/gpu-primitives/gpu-hierarchy-layout"
                 }
               },
               {
                 "type": "category",
                 "label": "Sorting and Aggregation",
                 "items": [
-                  "api-reference/experimental/gpu-core/gpu-segmented-sort",
-                  "api-reference/experimental/gpu-core/gpu-transpose",
-                  "api-reference/experimental/gpu-core/gpu-finite-differences",
-                  "api-reference/experimental/gpu-core/gpu-fft1d",
-                  "api-reference/experimental/gpu-core/gpu-fft2d",
-                  "api-reference/experimental/gpu-core/gpu-convolution",
-                  "api-reference/experimental/gpu-core/gpu-reduction",
-                  "api-reference/experimental/gpu-core/gpu-segmented-reduction",
-                  "api-reference/experimental/gpu-core/gpu-run-length-encode",
-                  "api-reference/experimental/gpu-core/gpu-histogram",
-                  "api-reference/experimental/gpu-core/gpu-group-aggregation"
+                  "api-reference/graph/gpu-primitives/gpu-segmented-sort",
+                  "api-reference/graph/gpu-primitives/gpu-transpose",
+                  "api-reference/graph/gpu-primitives/gpu-finite-differences",
+                  "api-reference/graph/gpu-primitives/gpu-fft1d",
+                  "api-reference/graph/gpu-primitives/gpu-fft2d",
+                  "api-reference/graph/gpu-primitives/gpu-convolution",
+                  "api-reference/graph/gpu-primitives/gpu-reduction",
+                  "api-reference/graph/gpu-primitives/gpu-segmented-reduction",
+                  "api-reference/graph/gpu-primitives/gpu-run-length-encode",
+                  "api-reference/graph/gpu-primitives/gpu-histogram",
+                  "api-reference/graph/gpu-primitives/gpu-group-aggregation"
                 ],
                 "link": {
                   "type": "doc",
-                  "id": "api-reference/experimental/gpu-core/gpu-sort"
+                  "id": "api-reference/graph/gpu-primitives/gpu-sort"
                 }
               },
               {
                 "type": "category",
                 "label": "Dense Compute",
                 "items": [
-                  "api-reference/experimental/gpu-core/gpu-matvec",
-                  "api-reference/experimental/gpu-core/gpu-matmul"
+                  "api-reference/graph/gpu-primitives/gpu-matvec",
+                  "api-reference/graph/gpu-primitives/gpu-matmul"
                 ],
                 "link": {
                   "type": "doc",
-                  "id": "api-reference/experimental/gpu-core/gpu-elementwise"
+                  "id": "api-reference/graph/gpu-primitives/gpu-elementwise"
                 }
               }
             ],
             "link": {
               "type": "doc",
-              "id": "api-reference/graph/sections/graph-structure-and-spatial"
+              "id": "api-reference/graph/gpu-primitives/graph-structure-and-spatial"
             }
           },
           {
             "type": "category",
             "label": "Hash Indexes and Joins",
             "items": [
-              "api-reference/experimental/gpu-core/gpu-batch-hash-index",
-              "api-reference/experimental/gpu-core/gpu-hash-join",
-              "api-reference/experimental/gpu-core/gpu-batch-hash-join"
+              "api-reference/graph/gpu-primitives/gpu-batch-hash-index",
+              "api-reference/graph/gpu-primitives/gpu-hash-join",
+              "api-reference/graph/gpu-primitives/gpu-batch-hash-join"
             ],
             "link": {
               "type": "doc",
-              "id": "api-reference/experimental/gpu-core/gpu-hash-index"
+              "id": "api-reference/graph/gpu-primitives/gpu-hash-index"
             }
           },
-          "api-reference/experimental/gpu-data/gpu-sparse-matrix",
+          "api-reference/graph/gpu-primitives/gpu-sparse-matrix",
           {
             "type": "category",
             "label": "Spatial grids",
             "items": [
-              "api-reference/experimental/gpu-core/gpu-grid-aggregation",
-              "api-reference/experimental/gpu-core/gpu-grid-index",
-              "api-reference/experimental/gpu-core/gpu-grid-index-query",
-              "api-reference/experimental/gpu-core/gpu-point-spatial-filter"
+              "api-reference/graph/gpu-primitives/gpu-grid-aggregation",
+              "api-reference/graph/gpu-primitives/gpu-grid-index",
+              "api-reference/graph/gpu-primitives/gpu-grid-index-query",
+              "api-reference/graph/gpu-primitives/gpu-point-spatial-filter"
             ],
             "link": {
               "type": "doc",
-              "id": "api-reference/experimental/gpu-core/gpu-grid-binning"
+              "id": "api-reference/graph/gpu-primitives/gpu-grid-binning"
             }
           }
         ],
         "link": {
           "type": "doc",
-          "id": "api-reference/experimental/gpu-core/README"
+          "id": "api-reference/graph/gpu-primitives/README"
         }
       },
       {
         "type": "doc",
+        "id": "api-reference/graph/gpu-a5/README",
+        "label": "/gpu-a5"
+      },
+      {
+        "type": "doc",
+        "id": "api-reference/graph/gpu-crossfilter/README",
+        "label": "/gpu-crossfilter"
+      },
+      {
+        "type": "category",
+        "label": "/gpu-dataframe",
+        "items": [
+          "api-reference/graph/gpu-dataframe/gpu-dataframe-operations",
+          "api-reference/graph/gpu-dataframe/gpu-dataframe-expressions",
+          "api-reference/graph/gpu-dataframe/gpu-dataframe-aggregation",
+          "api-reference/graph/gpu-dataframe/gpu-dataframe-sorting",
+          "api-reference/graph/gpu-dataframe/gpu-dataframe-indexes-joins"
+        ],
+        "link": {
+          "type": "doc",
+          "id": "api-reference/graph/gpu-dataframe/README"
+        }
+      },
+      {
+        "type": "doc",
+        "label": "/gpu-dggs",
+        "id": "api-reference/graph/gpu-dggs/README"
+      },
+      {
+        "type": "doc",
+        "label": "/gpu-effects",
+        "id": "api-reference/graph/gpu-effects/README"
+      },
+      {
+        "type": "doc",
+        "id": "api-reference/graph/gpu-geometry/README",
+        "label": "/gpu-geometry"
+      },
+      {
+        "type": "doc",
+        "label": "/gpu-geospatial",
+        "id": "api-reference/graph/gpu-geospatial/README"
+      },
+      {
+        "type": "category",
+        "label": "/gpu-graph-algorithms",
+        "items": [
+          "api-reference/graph/gpu-graph-algorithms/gpu-graph-operations",
+          "api-reference/graph/gpu-graph-algorithms/gpu-graph-topology",
+          "api-reference/graph/gpu-graph-algorithms/gpu-graph-traversal",
+          "api-reference/graph/gpu-graph-algorithms/gpu-graph-connectivity",
+          "api-reference/graph/gpu-graph-algorithms/gpu-graph-metrics",
+          "api-reference/graph/gpu-graph-algorithms/gpu-graph-layouts"
+        ],
+        "link": {
+          "type": "doc",
+          "id": "api-reference/graph/gpu-graph-algorithms/README"
+        }
+      },
+      {
+        "type": "doc",
+        "id": "api-reference/graph/gpu-h3/README",
+        "label": "/gpu-h3"
+      },
+      {
+        "type": "doc",
+        "label": "/gpu-models",
+        "id": "api-reference/graph/gpu-models/README"
+      },
+      {
+        "type": "doc",
+        "id": "api-reference/graph/gpu-parse/README",
+        "label": "/gpu-parse"
+      },
+      {
+        "type": "category",
+        "label": "/gpu-physics",
+        "items": [
+          "api-reference/graph/gpu-physics/gpu-physics-collision-coverage",
+          "api-reference/graph/gpu-physics/gpu-sphere-world",
+          "api-reference/graph/gpu-physics/gpu-rigid-body-world"
+        ],
+        "link": {
+          "type": "doc",
+          "id": "api-reference/graph/gpu-physics/README"
+        }
+      },
+      {
+        "type": "doc",
+        "id": "api-reference/graph/gpu-pointcloud/README",
+        "label": "/gpu-pointcloud"
+      },
+      {
+        "type": "doc",
         "label": "/gpu-project",
-        "id": "api-reference/experimental/gpu-project"
+        "id": "api-reference/graph/gpu-project/README"
       },
       {
         "type": "doc",
         "label": "/gpu-project-crs",
-        "id": "api-reference/graph/entry-points/gpu-project-crs"
+        "id": "api-reference/graph/gpu-project-crs/README"
       },
       {
         "type": "doc",
         "label": "/gpu-project-geoarrow",
-        "id": "api-reference/graph/entry-points/gpu-project-geoarrow"
+        "id": "api-reference/graph/gpu-project-geoarrow/README"
       },
       {
         "type": "doc",
         "label": "/gpu-project-graph",
-        "id": "api-reference/graph/entry-points/gpu-project-graph"
+        "id": "api-reference/graph/gpu-project-graph/README"
       },
       {
         "type": "category",
         "label": "/gpu-raster",
         "items": [
-          "api-reference/experimental/gpu-raster/concepts",
-          "api-reference/experimental/gpu-raster/operations",
+          "api-reference/graph/gpu-raster/concepts",
+          "api-reference/graph/gpu-raster/operations",
           {
             "type": "category",
             "label": "Operation Families",
             "items": [
-              "api-reference/experimental/gpu-raster/operations-overviews",
-              "api-reference/experimental/gpu-raster/operations-statistics",
-              "api-reference/experimental/gpu-raster/operations-pixel",
-              "api-reference/experimental/gpu-raster/operations-filters-morphology",
-              "api-reference/experimental/gpu-raster/operations-regions-contours"
+              "api-reference/graph/gpu-raster/operations-overviews",
+              "api-reference/graph/gpu-raster/operations-statistics",
+              "api-reference/graph/gpu-raster/operations-pixel",
+              "api-reference/graph/gpu-raster/operations-filters-morphology",
+              "api-reference/graph/gpu-raster/operations-regions-contours"
             ],
             "link": {
               "type": "doc",
-              "id": "api-reference/experimental/gpu-raster/operations-storage-residency"
+              "id": "api-reference/graph/gpu-raster/operations-storage-residency"
             }
           }
         ],
         "link": {
           "type": "doc",
-          "id": "api-reference/experimental/gpu-raster/README"
+          "id": "api-reference/graph/gpu-raster/README"
         }
       },
       {
@@ -1068,29 +1101,14 @@
         "label": "/gpu-scene",
         "link": {
           "type": "doc",
-          "id": "api-reference/graph/entry-points/gpu-scene"
+          "id": "api-reference/graph/gpu-scene/README"
         },
         "items": [
-          "api-reference/experimental/gpu-core/gpu-scene",
-          "api-reference/experimental/gpu-core/gpu-scene-adapters",
-          "api-reference/experimental/gpu-core/gpu-scene-draw-generation",
-          "api-reference/experimental/gpu-core/gpu-scene-resource-groups",
-          "api-reference/experimental/gpu-core/gpu-index-picking-target"
-        ]
-      },
-      {
-        "type": "category",
-        "label": "/gpu-simple-graph",
-        "link": {
-          "type": "doc",
-          "id": "api-reference/graph/gpu-simple-graph"
-        },
-        "items": [
-          "api-reference/graph/gpu-evaluation",
-          "api-reference/graph/gpu-data-evaluator",
-          "api-reference/graph/operations",
-          "api-reference/graph/clean-evaluate",
-          "api-reference/graph/custom-operation"
+          "api-reference/graph/gpu-scene/gpu-scene",
+          "api-reference/graph/gpu-scene/gpu-scene-adapters",
+          "api-reference/graph/gpu-scene/gpu-scene-draw-generation",
+          "api-reference/graph/gpu-scene/gpu-scene-resource-groups",
+          "api-reference/graph/gpu-scene/gpu-index-picking-target"
         ]
       },
       {
@@ -1098,16 +1116,16 @@
         "label": "/gpu-simulation",
         "link": {
           "type": "doc",
-          "id": "api-reference/graph/entry-points/gpu-simulation"
+          "id": "api-reference/graph/gpu-simulation/README"
         },
         "items": [
-          "api-reference/experimental/mls-mpm-fluid-simulation",
-          "api-reference/experimental/spectral-ocean-simulation",
-          "api-reference/experimental/scientific-flow-tracer",
-          "api-reference/experimental/staggered-flow-fields",
-          "api-reference/experimental/spherical-flow-graph",
-          "api-reference/experimental/spherical-flow-tracer",
-          "api-reference/experimental/volumetric-fire-simulation"
+          "api-reference/graph/gpu-simulation/mls-mpm-fluid-simulation",
+          "api-reference/graph/gpu-simulation/spectral-ocean-simulation",
+          "api-reference/graph/gpu-simulation/scientific-flow-tracer",
+          "api-reference/graph/gpu-simulation/staggered-flow-fields",
+          "api-reference/graph/gpu-simulation/spherical-flow-graph",
+          "api-reference/graph/gpu-simulation/spherical-flow-tracer",
+          "api-reference/graph/gpu-simulation/volumetric-fire-simulation"
         ]
       },
       {
@@ -1115,20 +1133,20 @@
         "label": "/gpu-spatial-index",
         "link": {
           "type": "doc",
-          "id": "api-reference/graph/entry-points/gpu-spatial-index"
+          "id": "api-reference/graph/gpu-spatial-index/README"
         },
         "items": [
           {
             "type": "category",
             "label": "Bounding-volume hierarchies",
             "items": [
-              "api-reference/experimental/gpu-core/gpu-segmented-bvh",
-              "api-reference/experimental/gpu-core/gpu-bvh-query",
-              "api-reference/experimental/gpu-core/gpu-spatial-query-benchmark"
+              "api-reference/graph/gpu-spatial-index/gpu-segmented-bvh",
+              "api-reference/graph/gpu-spatial-index/gpu-bvh-query",
+              "api-reference/graph/gpu-spatial-index/gpu-spatial-query-benchmark"
             ],
             "link": {
               "type": "doc",
-              "id": "api-reference/experimental/gpu-core/gpu-bvh"
+              "id": "api-reference/graph/gpu-spatial-index/gpu-bvh"
             }
           }
         ]
@@ -1137,83 +1155,65 @@
         "type": "category",
         "label": "/gpu-sql",
         "items": [
-          "api-reference/experimental/gpu-sql"
+          "api-reference/graph/gpu-sql/gpu-sql"
         ],
         "link": {
           "type": "doc",
-          "id": "api-reference/graph/entry-points/gpu-sql"
-        }
-      },
-      {
-        "type": "category",
-        "label": "/gpu-tables",
-        "items": [
-          "api-reference/experimental/gpu-tables/gpu-table-structure",
-          "api-reference/experimental/gpu-tables/gpu-table-lifecycle",
-          "api-reference/experimental/gpu-tables/gpu-table",
-          "api-reference/experimental/gpu-tables/gpu-record-batch",
-          "api-reference/experimental/gpu-tables/gpu-schema",
-          "api-reference/experimental/gpu-tables/gpu-input-schema",
-          "api-reference/experimental/gpu-tables/gpu-table-shader-bindings",
-          "api-reference/experimental/gpu-tables/gpu-table-buffer-planner"
-        ],
-        "link": {
-          "type": "doc",
-          "id": "api-reference/experimental/gpu-tables/README"
+          "id": "api-reference/graph/gpu-sql/README"
         }
       },
       {
         "type": "doc",
-        "id": "api-reference/experimental/gpu-timeseries",
+        "id": "api-reference/graph/gpu-timeseries/README",
         "label": "/gpu-timeseries"
       },
       {
         "type": "category",
         "label": "/gpu-trace",
         "items": [
-          "api-reference/experimental/gpu-trace-algorithms",
+          "api-reference/graph/gpu-trace/gpu-trace-algorithms",
           {
             "type": "category",
             "label": "Scene and interaction",
             "items": [
-              "api-reference/experimental/gpu-trace/interaction",
-              "api-reference/experimental/gpu-trace/temporal-index",
-              "api-reference/experimental/gpu-trace/critical-path"
+              "api-reference/graph/gpu-trace/interaction",
+              "api-reference/graph/gpu-trace/temporal-index",
+              "api-reference/graph/gpu-trace/critical-path"
             ],
             "link": {
               "type": "doc",
-              "id": "api-reference/experimental/gpu-trace/scene"
+              "id": "api-reference/graph/gpu-trace/scene"
             }
           },
           {
             "type": "category",
             "label": "Analysis",
             "items": [
-              "api-reference/experimental/gpu-trace/anomaly-scoring",
-              "api-reference/experimental/gpu-trace/comparison",
-              "api-reference/experimental/gpu-trace/aggregation",
-              "api-reference/experimental/gpu-trace/picking"
+              "api-reference/graph/gpu-trace/anomaly-scoring",
+              "api-reference/graph/gpu-trace/comparison",
+              "api-reference/graph/gpu-trace/aggregation",
+              "api-reference/graph/gpu-trace/picking"
             ],
             "link": {
               "type": "doc",
-              "id": "api-reference/graph/sections/analysis"
+              "id": "api-reference/graph/gpu-trace/analysis"
             }
           }
         ],
         "link": {
           "type": "doc",
-          "id": "api-reference/experimental/gpu-trace"
+          "id": "api-reference/graph/gpu-trace/README"
         }
       },
       {
         "type": "doc",
-        "id": "api-reference/graph/gpu-vector-search",
+        "id": "api-reference/graph/gpu-vector-search/README",
         "label": "/gpu-vector-search"
       },
       {
         "type": "doc",
         "label": "/gpu-volume",
-        "id": "api-reference/experimental/gpu-volume"
+        "id": "api-reference/graph/gpu-volume/README"
       }
     ],
     "link": {

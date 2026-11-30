@@ -16,14 +16,14 @@ type RapidsModuleAttribution = {
 const RAPIDS_MODULE_ATTRIBUTIONS: RapidsModuleAttribution[] = [
   {
     directory: 'gpu-geospatial',
-    documentation: ['docs/api-reference/experimental/geospatial.md'],
+    documentation: ['docs/api-reference/graph/gpu-geospatial/README.md'],
     project: 'cuSpatial',
     repository: 'https://github.com/rapidsai/cuspatial'
   },
   {
     directory: 'gpu-project',
     documentation: [
-      'docs/api-reference/experimental/gpu-project.md',
+      'docs/api-reference/graph/gpu-project/README.md',
       'modules/graph/src/gpu-project/README.md'
     ],
     project: 'cuProj',
@@ -32,7 +32,7 @@ const RAPIDS_MODULE_ATTRIBUTIONS: RapidsModuleAttribution[] = [
   {
     directory: 'gpu-crossfilter',
     documentation: [
-      'docs/api-reference/experimental/gpu-crossfilter.md',
+      'docs/api-reference/graph/gpu-crossfilter/README.md',
       'modules/graph/src/gpu-crossfilter/README.md'
     ],
     project: 'cuXfilter',

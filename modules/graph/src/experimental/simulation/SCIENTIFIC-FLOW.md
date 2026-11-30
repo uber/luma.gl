@@ -57,7 +57,7 @@ conversion, limited to ±85° latitude. This is a regular 2D collocated-grid tra
 not a fluid solver: it does not solve pressure or reconstruct staggered grids.
 3D transport, polar transport and staggered grids remain future work. Adaptive
 RKF45 is available through `ScientificFlowTracer`, with explicit stopping reasons
-and stable particle identities; see the [tracer API](../../../../../docs/api-reference/experimental/scientific-flow-tracer.md). `step()` accepts 0–1/30 second. `advance()` splits
+and stable particle identities; see the [tracer API](../../../../../docs/api-reference/graph/gpu-simulation/scientific-flow-tracer.md). `step()` accepts 0–1/30 second. `advance()` splits
 an interval into substeps capped at 1/30 second and half a grid cell of travel per axis,
 using a conservative maximum component velocity across both snapshots. This is a
 travel bound, not an error estimate or a guarantee against crossing a thin mask.
@@ -163,7 +163,7 @@ This does not implement curved-path collision, coastline reflection or sliding.
 It records copies into a caller-owned encoder without submission or readback.
 `readFrames()` explicitly reads populated slots in chronological order using at
 most two contiguous ranges.
-See the [tracer API](../../../../../docs/api-reference/experimental/scientific-flow-tracer.md)
+See the [tracer API](../../../../../docs/api-reference/graph/gpu-simulation/scientific-flow-tracer.md)
 for synchronization, memory costs and completed-horizon capture.
 
 ## Cartesian C-grid transport and batched tracing
@@ -171,7 +171,7 @@ for synchronization, memory costs and completed-horizon capture.
 `ScientificFlowInput` also accepts `StaggeredVectorFieldInput`. Bounds enclose
 cells; normal face velocities and separate component masks are retained in the
 packed texture. Face reconstruction reproduces cell divergence without collocation.
-See the [field contract](../../../../../docs/api-reference/experimental/staggered-flow-fields.md).
+See the [field contract](../../../../../docs/api-reference/graph/gpu-simulation/staggered-flow-fields.md).
 
 RK45 `dispatchesPerReadback` batches 1–32 bounded dispatches before reading their
 counter snapshots together. Results retain individual graph encodings, aggregate
@@ -186,7 +186,7 @@ counts skipped statuses; integration counts queued statuses. Empty queues launch
 zero integration workgroups. Queue ordering never changes public particle storage.
 Dense scheduling remains the default. Scheduling telemetry and matched-error costs
 include an explicit distinction between integration work and full-slot queue scans;
-see the [tracer API](../../../../../docs/api-reference/experimental/scientific-flow-tracer.md).
+see the [tracer API](../../../../../docs/api-reference/graph/gpu-simulation/scientific-flow-tracer.md).
 
 ### Persistent survivors and adaptive spherical transport
 

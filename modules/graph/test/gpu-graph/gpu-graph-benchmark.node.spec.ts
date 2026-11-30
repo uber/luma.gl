@@ -468,7 +468,7 @@ describe('GPU Graph live documentation benchmark isolation', () => {
     );
     const documentation = readFileSync(
       new URL(
-        '../../../../docs/api-reference/experimental/gpu-graph-operations.md',
+        '../../../../docs/api-reference/graph/gpu-graph-algorithms/gpu-graph-operations.md',
         import.meta.url
       ),
       'utf8'

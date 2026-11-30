@@ -138,7 +138,7 @@ yarn test-headless --no-coverage modules/graph/test/experimental/simulation/flow
 LUMA_TEST_BROWSER_BENCHMARKS=true yarn test-headless --no-coverage --silent=false modules/graph/test/experimental/simulation/scientific-flow-benchmark.spec.ts
 ```
 
-See the [tracer API](../../docs/api-reference/experimental/scientific-flow-tracer.md)
+See the [tracer API](../../docs/api-reference/graph/gpu-simulation/scientific-flow-tracer.md)
 and [simulation notes](../../modules/graph/src/experimental/simulation/SCIENTIFIC-FLOW.md).
 The [Parcels timestep/integrator guide](https://docs.oceanparcels.org/en/latest/user_guide/simulation_dt_integrators.html)
 is a useful methodological reference for separating timestep, interpolation and

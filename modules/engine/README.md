@@ -48,4 +48,4 @@ definitions without importing engine. See the [effects reference](../../docs/api
 
 `@luma.gl/engine/arrow` provides geometry, path/polygon/text rendering adapters and splat conversion.
 Install the optional `apache-arrow` peer to use this entry. Generic package roots do not load Arrow.
-See the [Arrow adapter reference](../../docs/api-reference/arrow/README.mdx) for ownership, streaming and package boundaries.
+See the [Arrow adapter reference](../../docs/api-reference/graph/arrow/README.mdx) for ownership, streaming and package boundaries.

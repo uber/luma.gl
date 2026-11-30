@@ -6,11 +6,11 @@ import {readFileSync} from 'node:fs';
 import {describe, expect, test} from 'vitest';
 
 const conceptsGuide = readFileSync(
-  new URL('../../docs/api-reference/experimental/gpu-raster/concepts.md', import.meta.url),
+  new URL('../../docs/api-reference/graph/gpu-raster/concepts.md', import.meta.url),
   'utf8'
 );
 const rasterOverview = readFileSync(
-  new URL('../../docs/api-reference/experimental/gpu-raster/README.md', import.meta.url),
+  new URL('../../docs/api-reference/graph/gpu-raster/README.md', import.meta.url),
   'utf8'
 );
 const rasterOperations = [
@@ -24,7 +24,7 @@ const rasterOperations = [
 ]
   .map(fileName =>
     readFileSync(
-      new URL(`../../docs/api-reference/experimental/gpu-raster/${fileName}`, import.meta.url),
+      new URL(`../../docs/api-reference/graph/gpu-raster/${fileName}`, import.meta.url),
       'utf8'
     )
   )
@@ -67,7 +67,7 @@ describe('GPURaster raster concepts and execution documentation', () => {
       '| [GPU Raster](/docs/api-reference/experimental/gpu-raster) |'
     );
     expect(
-      documentationSidebar.match(/"api-reference\/experimental\/gpu-raster\/concepts"/gu)
+      documentationSidebar.match(/"api-reference\/graph\/gpu-raster\/concepts"/gu)
     ).toHaveLength(1);
 
     for (const documentation of [rasterReference, rasterLabGuide, rasterRoadmap]) {

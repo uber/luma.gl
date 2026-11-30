@@ -149,10 +149,10 @@ describe('GPGPU example catalog navigation', () => {
       entry => typeof entry !== 'string' && entry.label === '/gpu-crossfilter'
     );
     expect(crossfilterCategory).toBeDefined();
-    expect(crossfilterCategory).toMatchObject({id: 'api-reference/experimental/gpu-crossfilter'});
+    expect(crossfilterCategory).toMatchObject({id: 'api-reference/graph/gpu-crossfilter/README'});
 
     const documentationSource = readFileSync(
-      path.join(DOCUMENTATION_DIRECTORY, 'api-reference/experimental/gpu-crossfilter.md'),
+      path.join(DOCUMENTATION_DIRECTORY, 'api-reference/graph/gpu-crossfilter/README.md'),
       'utf8'
     );
     const experimentalOverviewSource = readFileSync(

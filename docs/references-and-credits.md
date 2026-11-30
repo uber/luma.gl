@@ -119,10 +119,10 @@ explain important ideas used by the rendering and compute features:
   and [cuXfilter](https://github.com/rapidsai/cuxfilter). luma.gl's related APIs
   document independent WebGPU implementations and their differing scope.
   **Crossfilter's authors and contributors** also deserve credit for coordinated,
-  interactive filtering; see the [crossfilter attribution](./api-reference/experimental/gpu-crossfilter.md#attribution-and-feature-comparison).
+  interactive filtering; see the [crossfilter attribution](api-reference/graph/gpu-crossfilter/README.md#attribution-and-feature-comparison).
 - **Lalit Maganti's** [description of Perfetto’s batched exponential search](https://lalitm.com/post/exponential-search/)
   inspired the pixel-mipmap foundation described in the
-  [GPU trace algorithms](./api-reference/experimental/gpu-trace-algorithms.md).
+  [GPU trace algorithms](api-reference/graph/gpu-trace/gpu-trace-algorithms.md).
 - **Jeroen van der Zijp's** *Fast Half Float Conversions* is the algorithm
   reference cited by the three.js-derived half-float conversion utility.
 
