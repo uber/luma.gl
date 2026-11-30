@@ -194,3 +194,8 @@ export {
   GPUParquetByteArrayDictionaryDecoder,
   type GPUParquetByteArrayDictionaryDecoderProps
 } from './parquet/gpu-parquet-byte-array-dictionary-decoder';
+export {
+  gpuDecodeParquetPlainBoolean,
+  type GPUDecodeParquetPlainBooleanProps,
+  type GPUDecodeParquetPlainBooleanResult
+} from './parquet/gpu-decode-parquet-plain-boolean';

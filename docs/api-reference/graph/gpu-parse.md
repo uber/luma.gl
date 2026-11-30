@@ -109,6 +109,44 @@ unless a function explicitly documents an isolated slice.
 
 ## Common recipes
 
+### Filter a decoded boolean column
+
+Use `gpuDecodeParquetPlainBoolean` when the packed payloads for a required PLAIN BOOLEAN column
+are already resident. Supply one packed `uint32` view and logical row count per page. The result is
+a borrowed `GPUTable` with one batch per page in the supplied order and one `uint32` per row
+(`0` or `1`). Each page can carry its original source batch and row offsets.
+
+```ts
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {column, GPUDataFrame, literal} from '@luma.gl/graph/gpu-dataframe';
+import type {
+  GPUDataFrameQueryContribution,
+  GPUDataFrameQueryParameters
+} from '@luma.gl/graph/gpu-dataframe';
+import {gpuDecodeParquetPlainBoolean} from '@luma.gl/graph/gpu-parse';
+import type {GPUDecodeParquetPlainBooleanResult} from '@luma.gl/graph/gpu-parse';
+
+const graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
+// packedPages contains word-aligned views imported into this graph.
+graph.add(gpuDecodeParquetPlainBoolean, {
+  id: 'decode-visible',
+  column: 'visible',
+  pages: packedPages
+});
+
+const {table} =
+  graph.getContribution<GPUDecodeParquetPlainBooleanResult<'visible'>>('decode-visible');
+using frame = new GPUDataFrame({table});
+graph.add(frame.filter(column('visible').greaterThan(literal(0))), {id: 'visible-rows'});
+const {selectionMask} =
+  graph.getContribution<GPUDataFrameQueryContribution>('visible-rows');
+```
+
+Pass the mask to a downstream command before compiling. Decode, filtering, and any downstream
+commands can then be encoded into one caller-owned submission. The graph releases the decoded
+column when destroyed, and the caller retains ownership of the packed input buffers. Use the
+page-batch decoder and level layout operations for nullable or repeated columns.
+
 ### PLAIN and BYTE_STREAM_SPLIT
 
 - PLAIN INT32, INT64, INT96, FLOAT, DOUBLE, or FIXED_LEN_BYTE_ARRAY is already value-major and can
