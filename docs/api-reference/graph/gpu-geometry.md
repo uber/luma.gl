@@ -10,6 +10,39 @@ caller-owned `GPUCommandGraph`. These are computation operations, independent of
 | `GPUMeshTangents` | Positions, vertex normals and UVs, plus indices and CSR incidence for indexed meshes | One glTF tangent per vertex | O(vertices + incidences) |
 | `GPUMeshSmoothing` | Positions and CSR vertex-neighbor adjacency | One updated position per vertex | O(vertices + adjacency entries) |
 
+## Compose named normals in GPUGraph
+
+Supply packed positions, triangle indices, and vertex-to-face incidence at execution.
+The face count comes from the triangle indices. The vertex count comes from the CSR offsets,
+which include a final sentinel. Only the selected vertex normals are returned.
+
+```ts
+import {GPUGraph} from '@luma.gl/graph';
+import {gpuMeshFaceNormals, gpuMeshVertexNormals} from '@luma.gl/graph/gpu-geometry';
+
+const graph = new GPUGraph();
+graph.addInput('positions', {type: 'vector', format: 'float32x3'});
+graph.addInput('indices', {type: 'vector', format: 'uint32'});
+graph.addInput('offsets', {type: 'vector', format: 'uint32'});
+graph.addInput('incidence', {type: 'vector', format: 'uint32'});
+graph.add(gpuMeshFaceNormals, {
+  positions: 'positions',
+  indices: 'indices',
+  output: 'faces',
+  areaWeighted: true
+});
+graph.add(gpuMeshVertexNormals, {
+  faceNormals: 'faces',
+  offsets: 'offsets',
+  faceIndices: 'incidence',
+  output: 'normals'
+});
+const compiled = graph.compile(device, {
+  outputs: {normals: {type: 'vector', format: 'float32x3'}}
+});
+const {normals} = await compiled.run({inputs: {positions, indices, offsets, incidence}});
+```
+
 ## Compose smoothing and normals
 
 ```ts

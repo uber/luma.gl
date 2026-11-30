@@ -41,6 +41,7 @@ import {
 } from './gpu-expression-operation';
 
 import {
+  getDerivedGraphVectorLength,
   getGPUOperationValueName,
   validateGPUOperationContract,
   type GPUGraphOperationContract
@@ -510,7 +511,9 @@ export class GPUExpressionProgram {
             if (shape && 'like' in shape && !template)
               throw new Error(`Missing shape input ${getGPUOperationValueName(shape.like)}`);
             const chunks = template
-              ? template.chunkLengths
+              ? shape && 'like' in shape && shape.getLength
+                ? [getDerivedGraphVectorLength(shape.getLength, template.length)]
+                : template.chunkLengths
               : shape && 'length' in shape
                 ? (shape.chunkLengths ?? declaration.chunkLengths ?? [shape.length])
                 : (declaration.chunkLengths ??

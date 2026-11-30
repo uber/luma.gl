@@ -15,10 +15,25 @@ export type GPUGraphOperationValueReference =
   | GPUGraphVector
   | GPUGraphTexture;
 
-/** Output topology is fixed, or inherited without repacking from another vector. */
+/** Output topology is fixed, inherited, or sized from the row count of an input vector. */
 export type GPUGraphOperationVectorShape =
-  | {like: string | GPUGraphVector}
+  | {
+      like: string | GPUGraphVector;
+      /** Derives a packed, single-chunk output length from the source row count. */
+      getLength?: (sourceLength: number) => number;
+    }
   | {length: number; chunkLengths?: readonly number[]};
+
+/** Resolve a derived size once the source length is known. @internal */
+export function getDerivedGraphVectorLength(
+  getLength: (sourceLength: number) => number,
+  sourceLength: number
+): number {
+  const length = getLength(sourceLength);
+  if (!Number.isSafeInteger(length) || length < 0)
+    throw new Error('Invalid derived operation output length');
+  return length;
+}
 
 export type GPUGraphOperationValueUse = {
   value: GPUGraphOperationValueReference;
@@ -75,7 +90,10 @@ export function validateGPUOperationContract(
   for (const use of contract.values) {
     const declaration = resolveGPUOperationValue(program, use.value);
     if (declaration instanceof GPUGraphTexture && use.shape && 'like' in use.shape) {
-      if (!(resolveGPUOperationValue(program, use.shape.like) instanceof GPUGraphTexture))
+      if (
+        use.shape.getLength ||
+        !(resolveGPUOperationValue(program, use.shape.like) instanceof GPUGraphTexture)
+      )
         throw new Error('Texture shape requires a texture source');
       continue;
     }

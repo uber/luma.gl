@@ -4,11 +4,16 @@
 
 import {expect, it} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
+import type {Buffer} from '@luma.gl/core';
+import {GPUGraph, type GraphDataView} from '@luma.gl/graph/gpu-core';
+import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {
   GPUMeshNormals,
   GPUMeshVertexNormals,
   GPUMeshSmoothing,
-  GPUMeshTangents
+  GPUMeshTangents,
+  gpuMeshFaceNormals,
+  gpuMeshVertexNormals
 } from '@luma.gl/graph/gpu-geometry';
 import {makeSpatialFixture, readFloats} from '../spatial-test-utils';
 
@@ -68,6 +73,58 @@ it('GPU geometry composes area-weighted face and vertex normals with offset view
       0
     ];
     result.forEach((value, index) => expect(value).toBeCloseTo(expected[index], 5));
+
+    const graph = new GPUGraph();
+    graph.addInput('positions', {type: 'vector', format: 'float32x3'});
+    graph.addInput('indices', {type: 'vector', format: 'uint32'});
+    graph.addInput('offsets', {type: 'vector', format: 'uint32'});
+    graph.addInput('incidence', {type: 'vector', format: 'uint32'});
+    graph.add(gpuMeshFaceNormals, {
+      positions: 'positions',
+      indices: 'indices',
+      output: 'faces',
+      areaWeighted: true
+    });
+    graph.add(gpuMeshVertexNormals, {
+      faceNormals: 'faces',
+      offsets: 'offsets',
+      faceIndices: 'incidence',
+      output: 'normals'
+    });
+    const compiled = graph.compile(device, {
+      outputs: {normals: {type: 'vector', format: 'float32x3'}}
+    });
+    const borrow = <Format extends 'float32x3' | 'uint32'>(
+      {buffer, view}: {buffer: Buffer; view: GraphDataView<Format>},
+      length = view.length
+    ) =>
+      new GPUVector({
+        type: 'data',
+        format: view.format,
+        data: [new GPUData({buffer, format: view.format, length, byteOffset: view.byteOffset})]
+      });
+    const inputs = {
+      positions: borrow(positions),
+      indices: borrow(indices),
+      offsets: borrow(offsets),
+      incidence: borrow(incidence)
+    };
+    try {
+      expect(() => compiled.prepare({inputs: {...inputs, indices: borrow(indices, 11)}})).toThrow(
+        'Invalid derived operation output length'
+      );
+      const output = await compiled.run({inputs});
+      try {
+        expect(Object.keys(output)).toEqual(['normals']);
+        expect(output.normals.length).toBe(5);
+        const namedNormals = await readFloats(output.normals.data[0].buffer as Buffer);
+        namedNormals.forEach((value, index) => expect(value).toBeCloseTo(expected[index], 5));
+      } finally {
+        output.normals.destroy();
+      }
+    } finally {
+      compiled.destroy();
+    }
   } finally {
     fixture.destroy();
   }

@@ -3,7 +3,9 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {assert} from '@luma.gl/core';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GraphDataView, GraphVectorView} from '../gpu-core/gpu-command-graph';
+import {GPUCommandOperation} from '../gpu-core/gpu-command-operation';
+import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
 import {getSpatialOperationNodes} from '../utils/gpu-spatial-operation';
 
 export type GPUMeshNormalsProps = {
@@ -77,4 +79,105 @@ for (var entry = readOffsets(index); entry < end; entry++) {
 writeNormals(index, safeNormal(normal));`
     });
   }
+}
+
+/** Packed vertex positions and triangle indices, with one produced normal per face. */
+export type GPUMeshFaceNormalsProps = {
+  positions: string;
+  indices: string;
+  output: string;
+  areaWeighted?: boolean;
+};
+
+/** Computes triangle normals and derives their count from the packed triangle indices. */
+export const gpuMeshFaceNormals = {
+  type: 'mesh-face-normals',
+  bind({positions, indices, output, areaWeighted}: GPUMeshFaceNormalsProps) {
+    const id = output + '-mesh-face-normals';
+    return new GPUCommandOperation({
+      id,
+      ports: {positions, indices, output},
+      contract: {
+        values: [
+          {value: positions, access: 'read'},
+          {value: indices, access: 'read'},
+          {value: output, access: 'write', shape: {like: indices, getLength: length => length / 3}}
+        ],
+        outputs: ({getValue}) => {
+          const vertex = getValue(positions);
+          const triangles = getValue(indices);
+          assert(vertex.type === 'vector' && vertex.format === 'float32x3');
+          assert(triangles.type === 'vector' && triangles.format === 'uint32');
+          return {[output]: {type: 'vector', format: 'float32x3'}};
+        }
+      },
+      createNodes: ({resolveVector}) => {
+        const normals = resolveVector<'float32x3'>('output');
+        if (!normals.length) return [];
+        return new GPUMeshNormals({
+          id,
+          positions: getPackedMeshView(resolveVector<'float32x3'>('positions')),
+          indices: getPackedMeshView(resolveVector<'uint32'>('indices')),
+          normals: getPackedMeshView(normals),
+          areaWeighted
+        });
+      }
+    });
+  }
+} as const satisfies GPUGraphOperation;
+
+/** Face normals and packed CSR vertex-to-face incidence, with one produced normal per vertex. */
+export type GPUMeshVertexNormalsOperationProps = {
+  faceNormals: string;
+  offsets: string;
+  faceIndices: string;
+  output: string;
+};
+
+/** Computes vertex normals from the incident face normals and CSR row offsets. */
+export const gpuMeshVertexNormals = {
+  type: 'mesh-vertex-normals',
+  bind({faceNormals, offsets, faceIndices, output}: GPUMeshVertexNormalsOperationProps) {
+    const id = output + '-mesh-vertex-normals';
+    return new GPUCommandOperation({
+      id,
+      ports: {faceNormals, offsets, faceIndices, output},
+      contract: {
+        values: [
+          {value: faceNormals, access: 'read'},
+          {value: offsets, access: 'read'},
+          {value: faceIndices, access: 'read'},
+          {value: output, access: 'write', shape: {like: offsets, getLength: length => length - 1}}
+        ],
+        outputs: ({getValue}) => {
+          const normals = getValue(faceNormals);
+          const rows = getValue(offsets);
+          const faces = getValue(faceIndices);
+          assert(normals.type === 'vector' && normals.format === 'float32x3');
+          assert(rows.type === 'vector' && rows.format === 'uint32');
+          assert(faces.type === 'vector' && faces.format === 'uint32');
+          return {[output]: {type: 'vector', format: 'float32x3'}};
+        }
+      },
+      createNodes: ({resolveVector}) => {
+        const normals = resolveVector<'float32x3'>('output');
+        if (!normals.length) return [];
+        return new GPUMeshVertexNormals({
+          id,
+          faceNormals: getPackedMeshView(resolveVector<'float32x3'>('faceNormals')),
+          offsets: getPackedMeshView(resolveVector<'uint32'>('offsets')),
+          faceIndices: getPackedMeshView(resolveVector<'uint32'>('faceIndices')),
+          normals: getPackedMeshView(normals)
+        });
+      }
+    });
+  }
+} as const satisfies GPUGraphOperation;
+
+function getPackedMeshView<Format extends 'float32x3' | 'uint32'>(
+  vector: GraphVectorView<Format>
+): GraphDataView<Format> {
+  // Triangle and incidence IDs address one packed domain.
+  assert(vector.data.length === 1 && vector.data[0].length === vector.length);
+  return vector.data[0];
 }

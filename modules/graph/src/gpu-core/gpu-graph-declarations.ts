@@ -16,6 +16,7 @@ import {
   type GPUGraphStep
 } from './gpu-operation';
 import {
+  getDerivedGraphVectorLength,
   getGPUOperationValueName,
   validateGPUOperationContract,
   type GPUGraphOperationContract
@@ -116,12 +117,19 @@ export function resolveGPUGraphDeclarations(
               'like' in shape ? values.get(getGPUOperationValueName(shape.like)) : undefined;
             const dimensions =
               'length' in shape ? shape : source instanceof GPUGraphVector ? source : undefined;
-            if (dimensions?.length !== undefined)
+            if (dimensions?.length !== undefined) {
+              const derivedLength =
+                'like' in shape && shape.getLength
+                  ? getDerivedGraphVectorLength(shape.getLength, dimensions.length)
+                  : undefined;
               resolvedDescriptor = {
                 ...descriptor,
-                length: dimensions.length,
-                chunkLengths: descriptor.chunkLengths ?? dimensions.chunkLengths
+                length: derivedLength ?? dimensions.length,
+                chunkLengths:
+                  descriptor.chunkLengths ??
+                  (derivedLength === undefined ? dimensions.chunkLengths : [derivedLength])
               };
+            }
           }
           const declaration = program.addDeclaration(name, resolvedDescriptor, 'value');
           values.set(name, declaration);
