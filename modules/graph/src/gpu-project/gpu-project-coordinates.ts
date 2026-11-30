@@ -38,10 +38,13 @@ export type GPUProjectCoordinatesProps =
 
 type ProjectedFormat = 'float32x2' | 'float32x4';
 
-/** Fixed projection over concrete GPU coordinate views in an enclosing command graph. */
+/** Project concrete GPU coordinate views with one compiled shader layout. */
 export type GPUProjectCoordinatesContributionProps = {
   id: string;
+  /** Determines the compiled layout and supplies default parameters. */
   program: CompiledProjection;
+  /** Encoding parameter name for an optional compatible CompiledProjection. */
+  programParameter?: string;
   input: GPURowView<ProjectionInputFormat>;
   /** Supply a destination with matching row and chunk topology, or use graph scratch. */
   output?: GPURowView<ProjectedFormat>;
@@ -119,7 +122,7 @@ function bindProjectCoordinates(
           inputValidity === undefined ? undefined : resolveVector<'uint32'>('inputValidity'),
         validity: validity === undefined ? undefined : resolveVector<'uint32'>('validity')
       });
-      projection.addImmutableToGraph(graph);
+      projection.addWithEncodedParameters(graph);
       return [];
     }
   });
@@ -134,6 +137,7 @@ export const gpuProjectCoordinates = {
     {
       id,
       program,
+      programParameter,
       input,
       output,
       inputValidity,
@@ -168,7 +172,7 @@ export const gpuProjectCoordinates = {
       inputValidity,
       validity: projectedValidity,
       groupChunks
-    }).addImmutableToGraph(graph);
+    }).addWithEncodedParameters(graph, programParameter);
     return {result: {output: projected, validity: projectedValidity}, destroy() {}};
   }
 } as const satisfies GPUGraphOperation &

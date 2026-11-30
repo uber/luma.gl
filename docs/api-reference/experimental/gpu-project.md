@@ -78,8 +78,37 @@ const result = graph.getContribution<GPUProjectCoordinatesResult>('project');
 ```
 
 Retrieve the views before compiling and pass them to downstream commands on the same graph.
-The projection parameters are fixed for that occurrence. Use `GPUProjectionProgram.updateProjection()`
-when a compatible program's parameters need to change between encodings.
+
+### Change parameters between command graph encodings
+
+Set `programParameter` to the name of a projection passed at encoding. The initial `program`
+determines the shader, input format, and output layout. Its parameters are used when the named
+value is absent.
+
+```ts
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {gpuProjectCoordinates, type CompiledProjection} from '@luma.gl/graph/gpu-project';
+
+using graph = new GPUCommandGraph<{projection?: CompiledProjection}>(device);
+graph.add(gpuProjectCoordinates, {
+  id: 'project',
+  program: initialProjection,
+  programParameter: 'projection',
+  input: positions
+});
+// Add consumers of the projected view before compiling.
+using compiled = graph.compile();
+
+compiled.encode(encoder, {parameters: {}});
+// Encode a consumer or copy these results before reusing the same output.
+compiled.encode(encoder, {parameters: {projection: compatibleProjection}});
+device.submit(encoder.finish());
+```
+
+Each parameter upload is recorded in the caller's encoder, so both encodings can share a
+submission and still use different values. The program must pass
+`initialProjection.isCompatible(compatibleProjection)`. Changes to the shader or its
+parameter layout require a new compile. Omit `programParameter` for a fixed projection.
 
 ## Attribution and licensing
 

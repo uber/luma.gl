@@ -166,7 +166,7 @@ primitives such as `GPUScan` take concrete resource views and remain in the comm
 | Capability | Example |
 | --- | --- |
 | Immutable configuration over named values or concrete views | `gpuDGGSCellBoundary` supports both through `graph.add()`. It can use caller-supplied views or allocate transient outputs. |
-| Update a bound resource while retaining the compiled topology | `GPUProjectionProgram.updateProjection()` rewrites parameters for a compatible projection. Use `gpuProjectCoordinates` for a projection fixed at compilation. |
+| Supply compatible parameters for each encoding | `gpuProjectCoordinates` can select a compatible projection with `programParameter`. The upload is recorded in the caller’s encoder. |
 | Own resources or simulation state across frames | `GPURigidBodyWorld` retains solver resources. `gpuStepRigidBodyWorld` contributes an individual step. |
 | Assemble command-level scheduling explicitly | `GPUScan` accepts typed views so another producer can schedule it with its own scratch and dependencies. |
 

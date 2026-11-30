@@ -95,9 +95,7 @@ export class GPUProjectionProgram {
   /** Writes only parameters; consumers retain their shader, bindings, and graph topology. */
   updateProjection(projection: CompiledProjection): void {
     this.assertAvailable();
-    if (!this.projection.isCompatible(projection)) {
-      throw new Error('projection updates must retain the compiled operation layout');
-    }
+    validateProjectionUpdate(this.projection, projection);
     this.parameterBuffer?.write(projection.packParameters());
     this.projection = projection;
   }
@@ -128,31 +126,50 @@ export class GPUProjectionProgram {
     this.registered = true;
   }
 
-  /** @internal Encodes fixed parameters with resources owned by the compiled invocation. */
-  addImmutableToGraph<Parameters>(graph: GPUCommandGraph<Parameters>): void {
+  /** @internal Encodes fixed parameters or a compatible program picked for this execution. */
+  addWithEncodedParameters<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    programParameter?: string
+  ): void {
     this.validateGraph(graph);
     if (this.props.positions.length === 0) return;
-    const parameters = this.projection.packParameters();
+    const projection = this.projection;
+    const defaultParameters = projection.packParameters();
     const handle = graph.createTransientBuffer({
       id: `${this.id}-parameters`,
-      byteLength: parameters.byteLength,
+      byteLength: defaultParameters.byteLength,
       usage: Buffer.STORAGE | Buffer.COPY_DST
     });
     const parameterView = graph.createDataView(handle, {
       format: 'uint32',
-      length: parameters.length
+      length: defaultParameters.length
     });
     graph.addCopyPass({
       id: `${this.id}-upload-parameters`,
       resources: [{buffer: parameterView, usage: 'copy-destination'}],
       compile: ({device}) => {
-        const upload = device.createBuffer({data: parameters, usage: Buffer.COPY_SRC});
+        if (programParameter !== undefined) {
+          return {
+            encode: ({commandEncoder, getBuffer, parameters}) => {
+              const next = (
+                parameters as Record<string, CompiledProjection | undefined> | undefined
+              )?.[programParameter];
+              let words = defaultParameters;
+              if (next !== undefined && next !== projection) {
+                validateProjectionUpdate(projection, next);
+                words = next.packParameters();
+              }
+              device.writeBufferViaCommandEncoder(commandEncoder, getBuffer(parameterView), words);
+            }
+          };
+        }
+        const upload = device.createBuffer({data: defaultParameters, usage: Buffer.COPY_SRC});
         return {
           encode: ({commandEncoder, getBuffer}) =>
             commandEncoder.copyBufferToBuffer({
               sourceBuffer: upload,
               destinationBuffer: getBuffer(parameterView),
-              size: parameters.byteLength
+              size: defaultParameters.byteLength
             }),
           destroy: () => upload.destroy()
         };
@@ -384,5 +401,11 @@ fn main(@builtin(workgroup_id) workgroupId: vec3u, @builtin(local_invocation_id)
     if (this.destroyed) {
       throw new Error('projection program has been destroyed');
     }
+  }
+}
+
+function validateProjectionUpdate(projection: CompiledProjection, next: CompiledProjection): void {
+  if (!next || !projection.isCompatible(next)) {
+    throw new Error('projection updates must retain the compiled operation layout');
   }
 }

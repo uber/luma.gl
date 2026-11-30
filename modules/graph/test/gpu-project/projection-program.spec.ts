@@ -17,6 +17,7 @@ import {
   GPUProjectionProgram,
   gpuProjectCoordinates,
   type GPUProjectCoordinatesResult,
+  type CompiledProjection,
   invertProjectionProgram,
   type ProjectionProgram,
   type ProjectionInputFormat
@@ -412,12 +413,12 @@ it('pairs separately bound offset chunks with masks and preserves parameter upda
   }
 });
 
-it('composes fixed command projections with borrowed outputs and chunk-aligned validity', async ({
+it('composes per-encoding projection parameters in one submission and preserves validity', async ({
   skip
 }) => {
   const device = await getWebGPUTestDevice();
   if (!device) return skip();
-  using graph = new GPUCommandGraph(device);
+  using graph = new GPUCommandGraph<{projection?: CompiledProjection}>(device);
   const input = device.createBuffer({
     data: Float32Array.of(0, 0, 1, 2, 9, 10),
     usage: Buffer.STORAGE
@@ -430,6 +431,10 @@ it('composes fixed command projections with borrowed outputs and chunk-aligned v
   const outputFlags = device.createBuffer({
     byteLength: 12,
     usage: Buffer.STORAGE | Buffer.COPY_SRC
+  });
+  const snapshot = device.createBuffer({
+    byteLength: output.byteLength * 2,
+    usage: Buffer.COPY_DST | Buffer.COPY_SRC
   });
   const makeVector = <Format extends 'float32x2' | 'uint32'>(
     id: string,
@@ -464,6 +469,7 @@ it('composes fixed command projections with borrowed outputs and chunk-aligned v
     graph.add(gpuProjectCoordinates, {
       id: 'scale',
       program: makeProgram(2),
+      programParameter: 'projection',
       input: makeVector('positions', input, 'float32x2', 2),
       inputValidity: makeVector('input-flags', inputFlags, 'uint32', 1),
       validity: true
@@ -488,15 +494,46 @@ it('composes fixed command projections with borrowed outputs and chunk-aligned v
     expect(restored.validity).toBe(outputValidity);
 
     using compiled = graph.compile();
-    execute(device, compiled);
-    const positions = await output.readAsync();
+    const incompatible = device.createCommandEncoder();
+    try {
+      expect(() =>
+        compiled.encode(incompatible, {
+          parameters: {
+            projection: compileProjectionProgram({precision: 'local-f32', operations: []})
+          }
+        })
+      ).toThrow(/compiled operation layout/);
+    } finally {
+      incompatible.destroy();
+    }
+
+    const encoder = device.createCommandEncoder();
+    const submit = vi.spyOn(device, 'submit');
+    try {
+      for (const [index, parameters] of [{}, {projection: makeProgram(3)}].entries()) {
+        compiled.encode(encoder, {parameters});
+        encoder.copyBufferToBuffer({
+          sourceBuffer: output,
+          destinationBuffer: snapshot,
+          destinationOffset: index * output.byteLength,
+          size: output.byteLength
+        });
+      }
+      expect(submit).not.toHaveBeenCalled();
+      device.submit(encoder.finish());
+      expect(submit).toHaveBeenCalledTimes(1);
+    } finally {
+      submit.mockRestore();
+      encoder.destroy();
+    }
+    const positions = await snapshot.readAsync();
     const flags = await outputFlags.readAsync();
-    expect(Array.from(new Float32Array(positions.buffer, positions.byteOffset, 6))).toEqual([
-      0, 0, 1, 2, 0, 0
+    expect(Array.from(new Float32Array(positions.buffer, positions.byteOffset, 12))).toEqual([
+      0, 0, 1, 2, 0, 0, 0, 0, 1.5, 3, 0, 0
     ]);
     expect(Array.from(new Uint32Array(flags.buffer, flags.byteOffset, 3))).toEqual([1, 1, 0]);
   } finally {
-    for (const buffer of [input, inputFlags, output, outputFlags]) buffer.destroy();
+    for (const buffer of [input, inputFlags, output, outputFlags, snapshot]) buffer.destroy();
   }
 });
 
@@ -1231,8 +1268,8 @@ function encodePositions(
   );
 }
 
-function importView<Format extends GPUVectorFormat>(
-  graph: GPUCommandGraph,
+function importView<Format extends GPUVectorFormat, Parameters>(
+  graph: GPUCommandGraph<Parameters>,
   id: string,
   buffer: Buffer,
   format: Format,
