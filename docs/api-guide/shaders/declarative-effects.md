@@ -92,10 +92,10 @@ sharpening, and finally output dithering.
 ## Apply a decoded color lookup table
 
 Use a 3D cube to map RGB jointly, or a 1D shaper to map channels separately.
-Adobe Cube files can contain either table. Resolve-style files can contain
-both, with the shaper applied first. Decode files with the
-[loaders.gl Cube loader](https://loaders.gl/docs/modules/images/color-lut).
-The renderer consumes the resulting numerical samples and domain metadata.
+The [loaders.gl Cube loader](https://loaders.gl/docs/modules/images/color-lut)
+in version 5.0.3 can decode a standalone Adobe Cube table. The example
+below loads a standalone 3D cube and passes its samples and domain to the
+renderer.
 
 `packColorLut` fills a numeric texture without converting its color space
 or clipping the samples. Pass `device.limits.maxTextureDimension2D`. The
@@ -104,52 +104,65 @@ rows for wider tables. Set `lutSize` or `shaperSize` to the decoded size when
 a table spans multiple rows.
 
 ```ts
-import {load} from '@loaders.gl/core';
-import {CubeLUTLoader} from '@loaders.gl/images/color-lut';
+import {CubeLUTLoader} from '@loaders.gl/images/color-lut/bundled';
 import {EffectRenderer} from '@luma.gl/engine';
-import {lutColorGradingEffect, packColorLut} from '@luma.gl/engine/effects';
+import {
+  lutColorGradingEffect,
+  packColorLut,
+  type LutColorGradingProps
+} from '@luma.gl/engine/effects';
 
-const lookup = await load('look.cube', CubeLUTLoader);
-const cube = lookup.dimension === 3 ? lookup : undefined;
-const shaper = cube ? cube.shaper : lookup;
+const response = await fetch('look.cube');
+if (!response.ok) {
+  throw new Error(`Failed to fetch Cube LUT: ${response.status}`);
+}
+const cube = await CubeLUTLoader.parseText(await response.text());
+if (cube.dimension !== 3) {
+  throw new Error('Expected a standalone 3D Cube LUT');
+}
 const maxTextureDimension = device.limits.maxTextureDimension2D;
 const asDomain = ([red, green, blue]: readonly number[]) => [red, green, blue] as const;
-
-const colorLut = cube && device.createTexture(packColorLut(cube.data, {
+const colorLut = device.createTexture(packColorLut(cube.data, {
   size: cube.size, maxTextureDimension
 }));
-const colorLutShaper = shaper && device.createTexture(packColorLut(shaper.data, {
-  dimension: 'shaper', size: shaper.size, maxTextureDimension
-}));
 
-const grade = new EffectRenderer(device, {
+const grade = new EffectRenderer<[LutColorGradingProps]>(device, {
   effects: [{
     effect: lutColorGradingEffect,
     options: {
-      mode: cube ? (shaper ? 'shaper-cube' : 'cube') : 'shaper',
+      mode: 'cube',
       interpolation: 'tetrahedral',
-      lutSize: cube?.size,
-      domainMin: cube && asDomain(cube.domainMinimum),
-      domainMax: cube && asDomain(cube.domainMaximum),
-      shaperSize: shaper?.size,
-      shaperDomainMin: shaper && asDomain(shaper.domainMinimum),
-      shaperDomainMax: shaper && asDomain(shaper.domainMaximum)
+      lutSize: cube.size,
+      domainMin: asDomain(cube.domainMinimum),
+      domainMax: asDomain(cube.domainMaximum)
     }
   }]
 });
 grade.resize([width, height]);
 const gradedColor = grade.renderToTexture({
   sourceTexture: sceneColor,
-  bindings: {...(colorLut && {colorLut}), ...(colorLutShaper && {colorLutShaper})}
+  bindings: {colorLut}
 });
 ```
+
+For a standalone 1D table, pack it with `dimension: 'shaper'`. Bind it as
+`colorLutShaper`, set `mode: 'shaper'`, and pass `shaperSize`,
+`shaperDomainMin`, and `shaperDomainMax` from the decoded table.
+
+Resolve-style files can contain both tables. Decoding one combined file
+requires a version of loaders.gl that includes
+[combined Cube support](https://github.com/visgl/loaders.gl/pull/4678);
+5.0.3 rejects combined files. With a compatible loader, pack the decoded
+cube and its `shaper` separately, bind both textures, and set
+`mode: 'shaper-cube'` with both sizes and input domains. The shaper runs first.
+You can also supply independently decoded tables in this mode.
 
 For Adobe Cube, select tetrahedral interpolation for the 3D stage. The
 1D stage uses linear interpolation. Integer textures with normalized
 formats already give the shader input values on a zero-to-one scale.
 Supply each table's authored input domain. Values outside that domain
 use the nearest endpoint. Choose a floating-point output when retaining
-HDR values, and destroy both borrowed lookup textures when done.
+HDR values, and destroy the borrowed lookup textures when done.
 
 ## Smooth jagged edges with SMAA
 
