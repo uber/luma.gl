@@ -94,8 +94,10 @@ encodings. Zero quaternions initialize to identity. Caller-supplied orientation
 quaternions should be normalized. The graph owns scratch; the world owns only buffers
 it allocated. Destroy the compiled graph before destroying the world. Neither
 operation destroys caller-owned state. Each `definition.add(world)` records another step over the same persistent state. A
-`GPUGraph` can bind that state by name with
-[`gpuStepSphereWorld`](./operation-naming.md#from-sphere-motion-to-selected-ids).
+`GPUGraph` can bind that state by name with `gpuStepSphereWorld`. This lets an expression read
+solved positions and send its selection mask into compaction in the same graph. For example,
+[select the IDs of spheres that rise above a height](./operation-naming.md#from-sphere-motion-to-selected-ids).
+Use `gpuAdvanceSpheres` for a constant-velocity step when the frame does not need contacts.
 
 ## Contact and material model
 

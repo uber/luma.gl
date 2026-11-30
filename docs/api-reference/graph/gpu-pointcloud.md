@@ -9,6 +9,36 @@ as operations in a caller-owned `GPUCommandGraph`.
 | `GPUPointCloudRadiusFilter` | Exact other-point neighbor counts and an outlier selection mask | O(points²) time; O(points) output storage |
 | `GPUPointCloudOctree` | Source-ID ranges and sparse additive octree nodes | Stable sort + O(points × depth) work; O(points) scratch |
 
+## Select original point IDs in GPUGraph
+
+Use named values to pass the radius filter's selection mask to stable compaction. Supply one packed
+point cloud and the corresponding original IDs at execution. The graph allocates the row-aligned
+counts and mask, and only publishes the outputs selected at compilation.
+
+```ts
+import {GPUGraph, gpuCompact} from '@luma.gl/graph/gpu-core';
+import {gpuPointCloudRadiusFilter} from '@luma.gl/graph/gpu-pointcloud';
+
+const graph = new GPUGraph();
+graph.addInput('positions', {type: 'vector', format: 'float32x3'});
+graph.addInput('sourceIds', {type: 'vector', format: 'uint32'});
+graph.add(gpuPointCloudRadiusFilter, {
+  positions: 'positions',
+  radius: 0.22,
+  minimumNeighbors: 3,
+  counts: 'neighborCounts',
+  mask: 'validPoints'
+}).add(gpuCompact, {
+  input: 'sourceIds',
+  flags: 'validPoints',
+  output: 'selectedIds',
+  count: 'selectedCount'
+});
+```
+
+The compacted IDs retain input order. Use the GPU scalar `selectedCount` in a subsequent operation
+that consumes the compacted prefix.
+
 ## Compose downsampling and filtering
 
 ```ts

@@ -3,10 +3,14 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
+import {Buffer} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
+import {GPUGraph, gpuCompact, type GraphDataView} from '@luma.gl/graph/gpu-core';
+import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {
   GPUPointCloudVoxelDownsample,
-  GPUPointCloudRadiusFilter
+  GPUPointCloudRadiusFilter,
+  gpuPointCloudRadiusFilter
 } from '@luma.gl/graph/gpu-pointcloud';
 import {makeSpatialFixture, readFloats, readIntegers} from '../spatial-test-utils';
 
@@ -89,6 +93,7 @@ it('GPU radius filtering matches a CPU oracle, including duplicates and inclusiv
     const validity = fixture.view('uint32', new Uint32Array(valid));
     const counts = fixture.view('uint32', new Uint32Array(6));
     const mask = fixture.view('uint32', new Uint32Array(6));
+    const sourceIds = fixture.view('uint32', Uint32Array.of(12, 8, 90, 1, 2, 3));
     fixture.graph.add(
       new GPUPointCloudRadiusFilter({
         positions: positions.view,
@@ -112,6 +117,71 @@ it('GPU radius filtering matches a CPU oracle, including duplicates and inclusiv
     });
     expect(await readIntegers(counts.buffer)).toEqual(expected);
     expect(await readIntegers(mask.buffer)).toEqual([1, 1, 1, 0, 0, 0]);
+
+    const graph = new GPUGraph();
+    graph.addInput('positions', {type: 'vector', format: 'float32x3'});
+    graph.addInput('validity', {type: 'vector', format: 'uint32'});
+    graph.addInput('sourceIds', {type: 'vector', format: 'uint32'});
+    graph
+      .add(gpuPointCloudRadiusFilter, {
+        positions: 'positions',
+        validity: 'validity',
+        radius: 1,
+        minimumNeighbors: 2,
+        counts: 'counts',
+        mask: 'mask'
+      })
+      .add(gpuCompact, {input: 'sourceIds', flags: 'mask', output: 'selected', count: 'count'});
+    const compiled = graph.compile(device, {
+      outputs: {
+        counts: {type: 'vector', format: 'uint32'},
+        selected: {type: 'vector', format: 'uint32'}
+      }
+    });
+    const borrow = <Format extends 'float32x3' | 'uint32'>({
+      buffer,
+      view
+    }: {
+      buffer: Buffer;
+      view: GraphDataView<Format>;
+    }) =>
+      new GPUVector({
+        type: 'data',
+        format: view.format,
+        data: [
+          new GPUData({
+            buffer,
+            format: view.format,
+            length: view.length,
+            byteOffset: view.byteOffset
+          })
+        ]
+      });
+    try {
+      const results = await compiled.run({
+        inputs: {
+          positions: borrow(positions),
+          validity: borrow(validity),
+          sourceIds: borrow(sourceIds)
+        }
+      });
+      try {
+        expect(Object.keys(results)).toEqual(['counts', 'selected']);
+        const selectedIds = results.selected.data[0].buffer;
+        const neighborCounts = results.counts.data[0].buffer;
+        expect(selectedIds).toBeInstanceOf(Buffer);
+        expect(neighborCounts).toBeInstanceOf(Buffer);
+        if (selectedIds instanceof Buffer && neighborCounts instanceof Buffer) {
+          expect(await readIntegers(neighborCounts)).toEqual(expected);
+          expect((await readIntegers(selectedIds)).slice(0, 3)).toEqual([12, 8, 90]);
+        }
+      } finally {
+        results.counts.destroy();
+        results.selected.destroy();
+      }
+    } finally {
+      compiled.destroy();
+    }
   } finally {
     fixture.destroy();
   }

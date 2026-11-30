@@ -4,6 +4,8 @@
 
 import {assert} from '@luma.gl/core';
 import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import {GPUCommandOperation} from '../gpu-core/gpu-command-operation';
+import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
 import {getSpatialOperationNodes} from '../utils/gpu-spatial-operation';
 
 export type GPUPointCloudRadiusFilterProps = {
@@ -60,3 +62,72 @@ writeMask(index, select(0u, 1u, valid && count >= ${this.props.minimumNeighbors 
     });
   }
 }
+
+/** Named point positions, optional validity, and row-aligned count and selection outputs. */
+export type GPUPointCloudRadiusFilterOperationProps = Pick<
+  GPUPointCloudRadiusFilterProps,
+  'radius' | 'minimumNeighbors'
+> & {
+  positions: string;
+  validity?: string;
+  counts: string;
+  mask: string;
+};
+
+/** Count neighbors and select points in one packed cloud while preserving source row order. */
+export const gpuPointCloudRadiusFilter = {
+  type: 'point-cloud-radius-filter',
+  bind({
+    positions,
+    validity,
+    counts,
+    mask,
+    radius,
+    minimumNeighbors
+  }: GPUPointCloudRadiusFilterOperationProps) {
+    const id = mask + '-point-cloud-radius-filter';
+    const inputs = validity === undefined ? [positions] : [positions, validity];
+    const outputs = [counts, mask];
+    // The two outputs must be distinct from each other and from the inputs.
+    assert(new Set([...inputs, ...outputs]).size === inputs.length + outputs.length);
+    return new GPUCommandOperation({
+      id,
+      ports: {positions, counts, mask, ...(validity === undefined ? {} : {validity})},
+      contract: {
+        values: [
+          ...inputs.map(value => ({value, access: 'read' as const})),
+          ...outputs.map(value => ({value, access: 'write' as const, shape: {like: positions}}))
+        ],
+        outputs: ({getValue}) => {
+          const points = getValue(positions);
+          assert(points.type === 'vector' && points.format === 'float32x3');
+          if (validity !== undefined) {
+            const flags = getValue(validity);
+            assert(flags.type === 'vector' && flags.format === 'uint32');
+          }
+          const descriptor = {type: 'vector', format: 'uint32'} as const;
+          return {[counts]: descriptor, [mask]: descriptor};
+        }
+      },
+      createNodes: ({resolveVector}) => {
+        const points = resolveVector<'float32x3'>('positions');
+        const flags = validity === undefined ? undefined : resolveVector<'uint32'>('validity');
+        // Neighbor searches require one packed cloud. An optional mask covers the same rows.
+        assert(
+          points.data.length <= 1 &&
+            (!flags || (flags.data.length <= 1 && flags.length === points.length))
+        );
+        if (!points.data.length) return [];
+        return new GPUPointCloudRadiusFilter({
+          id,
+          positions: points.data[0],
+          counts: resolveVector<'uint32'>('counts').data[0],
+          mask: resolveVector<'uint32'>('mask').data[0],
+          validity: flags?.data[0],
+          radius,
+          minimumNeighbors
+        });
+      }
+    });
+  }
+} as const satisfies GPUGraphOperation;

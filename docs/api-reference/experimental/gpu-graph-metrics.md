@@ -9,6 +9,13 @@ import {ExperimentalDocsTabs} from '@site/src/components/docs/experimental-docs-
 
 <ExperimentalDocsTabs active="gpu-graph-metrics" />
 
+## Use degree as a graph input to analysis
+
+Add `gpuVertexDegree` to a `GPUGraph` when another operation needs the row degree.
+The output has one value per CSR vertex, so an expression can compare degrees against a threshold
+and use the resulting mask to compact original vertex IDs. Declare which outputs to retain when
+compiling the graph. See [the named CSR degree example](../graph/operation-naming.md#domain-operations-and-persistent-state).
+
 ## Find durable network backbones with GPUGraphAlgorithmsCoreNumber
 
 **Question: Which vertices stay connected to a mutually supportive group after peripheral
