@@ -46,7 +46,7 @@ graph.add(gpuProjectCoordinates, {
   program
 });
 graph.add(gpuExpression, {expression: 'projected.x', output: 'projectedX'});
-const compiled = graph.compile(device, {
+const compiledGraph = graph.compile(device, {
   outputs: {
     projectedX: {type: 'vector', format: 'float32'},
     validRows: {type: 'vector', format: 'uint32'}
@@ -97,11 +97,11 @@ graph.add(gpuProjectCoordinates, {
   input: positions
 });
 // Add consumers of the projected view before compiling.
-using compiled = graph.compile();
+using compiledGraph = graph.compile();
 
-compiled.encode(encoder, {parameters: {}});
+compiledGraph.encode(encoder, {parameters: {}});
 // Encode a consumer or copy these results before reusing the same output.
-compiled.encode(encoder, {parameters: {projection: compatibleProjection}});
+compiledGraph.encode(encoder, {parameters: {projection: compatibleProjection}});
 device.submit(encoder.finish());
 ```
 
@@ -185,9 +185,9 @@ graph.add(gpuProjectCoordinates, {
   program
 });
 
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 const encoder = device.createCommandEncoder({id: 'project-visible-points'});
-compiled.encode(encoder, {parameters: undefined});
+compiledGraph.encode(encoder, {parameters: undefined});
 device.submit(encoder.finish());
 ```
 
@@ -483,18 +483,18 @@ for (const output of transform.projectBatches(cpuBatches)) {
 const graph = new GPUCommandGraph(device);
 graph.add(gpuProjectTable, {
   id: 'utm-table',
-  projection: prepared.compiled,
+  projection: prepared.compiledGraph,
   table: gpuTable,
   positions: 'coordinates', // packed uint32x4: x-low-word, x-high-word, y-low-word, y-high-word
   inputValidity: 'selected' // optional packed uint32: zero invalid, nonzero valid
 });
 const projected = graph.getContribution<GPUProjectTableResult>('utm-table');
 // Add consumers of projected.positions and projected.validity before compiling.
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 const encoder = device.createCommandEncoder();
-compiled.encode(encoder, {parameters: undefined});
+compiledGraph.encode(encoder, {parameters: undefined});
 device.submit(encoder.finish());
-// Destroy compiled after submitted work completes and consumers finish using the results.
+// Destroy compiledGraph after submitted work completes and consumers finish using the results.
 ```
 
 `projectBatch()` processes one batch; `projectBatches()` is a lazy synchronous iterator, so callers

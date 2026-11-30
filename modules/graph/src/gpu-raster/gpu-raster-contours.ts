@@ -115,7 +115,7 @@ export const gpuRasterContours = {
         : props.requiredSegmentCount;
     const result = {vertices, segmentCount, overflow, requiredSegmentCount};
     new GPURasterContours({...props, ...result}).addToGraph(graph);
-    return {result, destroy() {}};
+    return {result};
   }
 } as const satisfies GPUCommandGraphContributor<void, GPURasterContoursContributionProps>;
 

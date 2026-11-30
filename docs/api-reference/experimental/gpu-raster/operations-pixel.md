@@ -118,10 +118,10 @@ graph
     output: 'selected'
   });
 
-const compiled = graph.compile(device, {
+const compiledGraph = graph.compile(device, {
   outputs: {selected: {type: 'vector', format: 'uint32'}}
 });
-const {selected} = await compiled.run({inputs: {nearInfrared, red}});
+const {selected} = await compiledGraph.run({inputs: {nearInfrared, red}});
 ```
 
 Supply each band as a single packed GPU vector with `width * height` rows. A threshold may

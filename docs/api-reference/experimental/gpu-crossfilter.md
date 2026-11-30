@@ -88,14 +88,14 @@ graph.add(gpuCrossfilter, {
 
 const {controller, getViewMask} = graph.getContribution<GPUCrossfilterResult>('linked-dashboard');
 // Pass getViewMask('distribution') to downstream GPU work before compiling.
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 
 controller.setBounds('map', [minimumLongitude, minimumLatitude, maximumLongitude, maximumLatitude]);
 controller.setRange('value', [20, 40]);
 controller.setRange('category', [categoryId, categoryId]);
 
 const encoder = device.createCommandEncoder({id: 'linked-dashboard-update'});
-compiled.encode(encoder, {parameters: undefined});
+compiledGraph.encode(encoder, {parameters: undefined});
 device.submit(encoder.finish());
 ```
 
@@ -133,10 +133,10 @@ graph.add(gpuSimilaritySearch, {
   id: 'neighbors', dataset, queries, k: 8, filterMask: brush.mask
 });
 
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 brush.setRange([selectedCategory, selectedCategory]);
 const encoder = device.createCommandEncoder();
-compiled.encode(encoder, {parameters: undefined});
+compiledGraph.encode(encoder, {parameters: undefined});
 device.submit(encoder.finish());
 ```
 

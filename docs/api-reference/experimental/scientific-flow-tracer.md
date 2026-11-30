@@ -51,7 +51,7 @@ graph.add(gpuAdvectParticles, {
   output: 'advancedParticles',
   integrator: 'rk4'
 });
-const compiled = graph.compile(device, {outputs: ['advancedParticles']});
+const compiledGraph = graph.compile(device, {outputs: ['advancedParticles']});
 ```
 
 This example uses a steady Cartesian velocity field. Use `ScientificFlowTracer` when the

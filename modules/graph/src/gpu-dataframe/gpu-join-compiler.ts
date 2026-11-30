@@ -313,7 +313,7 @@ export function planGPUDataFrameJoin<
           result: contribution.result,
           destroy() {
             try {
-              contribution.destroy();
+              contribution.destroy?.();
             } finally {
               retainedRight.destroy();
             }

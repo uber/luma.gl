@@ -17,11 +17,11 @@ graph.add([
   gpuExpression.bind({output: 'scaled', expression: 'positions * 2'}),
   gpuCopy.bind({input: 'scaled', output: 'result'})
 ]);
-const compiled = graph.compile(device);
-const {result} = await compiled.run({});
+const compiledGraph = graph.compile(device);
+const {result} = await compiledGraph.run({});
 // Use result, then release it. Each run produces independent storage.
 result.destroy();
-compiled.destroy();
+compiledGraph.destroy();
 ```
 
 ## Upload

@@ -352,8 +352,8 @@ graph.add(gpuSimilaritySearch, {
   resultCounts: 'counts'
 });
 
-const compiled = graph.compile(device, {outputs: ['neighbors', 'scores', 'counts']});
-const results = await compiled.run({inputs: {dataset, queries, sourceIds, datasetValidity}});
+const compiledGraph = graph.compile(device, {outputs: ['neighbors', 'scores', 'counts']});
+const results = await compiledGraph.run({inputs: {dataset, queries, sourceIds, datasetValidity}});
 ```
 
 The result buffers are sized from the query row count at execution. IDs and scores contain
@@ -394,9 +394,9 @@ new GPUSimilaritySearch({
   metric: 'cosine'
 }).addToGraph(graph);
 
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 const encoder = device.createCommandEncoder({id: 'nearest-embeddings'});
-compiled.encode(encoder, {parameters: undefined});
+compiledGraph.encode(encoder, {parameters: undefined});
 device.submit(encoder.finish());
 ```
 

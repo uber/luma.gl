@@ -126,7 +126,7 @@ graph.addInput('scale', {type: 'scalar', format: 'float32'});
 graph.add(gpuUpload, {output: 'x', format: 'float32', data: new Float32Array([1, 2, 3])});
 graph.add(gpuMultiplyAdd, {input: 'x', scale: 'scale', addend: 'x', output: 'y'});
 graph.add(gpuDotProduct, {left: 'x', right: 'y', output: 'total'});
-const compiled = graph.compile(device, {outputs: ['total']});
+const compiledGraph = graph.compile(device, {outputs: ['total']});
 ```
 
 Supply `scale` at execution. Multiply-add allocates `y` with the capacity and
@@ -192,7 +192,7 @@ graph.add(gpuCompact, {
   input: 'labels', flags: 'keepVertex', output: 'selectedLabels', count: 'selectedCount'
 });
 
-const compiled = graph.compile(device, {outputs: ['selectedLabels', 'selectedCount']});
+const compiledGraph = graph.compile(device, {outputs: ['selectedLabels', 'selectedCount']});
 ```
 
 The first operation labels each vertex of a graph stored in compressed sparse row (CSR)

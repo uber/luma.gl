@@ -37,7 +37,7 @@ new GPUHaversineDistance({
   output: distances
 }).addToGraph(graph);
 
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 ```
 
 The geospatial entry point is intentionally separate from the experimental root and standalone

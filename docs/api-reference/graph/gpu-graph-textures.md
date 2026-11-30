@@ -15,12 +15,12 @@ const graph = new GPUGraph();
 graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
 graph.add(gpuCopy.bind({input: 'image', output: 'result'}));
 
-const compiled = graph.compile(device, {outputs: {result: {type: 'texture', format: 'rgba8unorm'}}});
-const {result} = await compiled.run({inputs: {image: sourceTexture}});
+const compiledGraph = graph.compile(device, {outputs: {result: {type: 'texture', format: 'rgba8unorm'}}});
+const {result} = await compiledGraph.run({inputs: {image: sourceTexture}});
 // result has the input's dimensions and mip/layer topology, with independent storage.
 // Use it for later GPU work, then destroy it.
 result.destroy();
-compiled.destroy();
+compiledGraph.destroy();
 // sourceTexture remains caller-owned.
 ```
 
@@ -100,7 +100,7 @@ Supply a `TextureView` to bind a selected mip/layer range. Sizes are relative to
 base mip, and the graph preserves that selection when lowering and encoding:
 
 ```typescript
-const compiled = graph.compile(device, {outputs: {result: {type: 'texture', format: 'rgba8unorm'}}});
+const compiledGraph = graph.compile(device, {outputs: {result: {type: 'texture', format: 'rgba8unorm'}}});
 const image = sourceTexture.createView({
   dimension: '2d', baseMipLevel: 1, mipLevelCount: 1,
   baseArrayLayer: 2, arrayLayerCount: 1
@@ -109,7 +109,7 @@ const result = destinationTexture.createView({
   dimension: '2d', baseMipLevel: 0, mipLevelCount: 1,
   baseArrayLayer: 0, arrayLayerCount: 1
 });
-const execution = compiled.prepare({
+const execution = compiledGraph.prepare({
   inputs: {image},
   outputTargets: {result}
 });

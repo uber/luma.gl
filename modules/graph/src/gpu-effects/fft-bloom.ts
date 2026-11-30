@@ -118,7 +118,6 @@ export type GPUConvolutionBloomContributionProps<Parameters> = {
   output: GraphTextureHandle;
   exposureTexture?: GraphTextureHandle;
   lensDirtTexture?: GraphTextureHandle;
-  getFrame: (parameters: Parameters) => GPUGraphFrame;
   getOptions?: (
     parameters: Parameters
   ) => Omit<
@@ -136,6 +135,7 @@ export const gpuConvolutionBloom = {
     const {id, bloom, source, output, exposureTexture, lensDirtTexture} = props;
     graph.addCopyPass({
       id,
+      requiresFrame: true,
       resources: [
         {texture: source, usage: 'sampled'},
         {texture: output, usage: 'storage-write'},
@@ -143,13 +143,9 @@ export const gpuConvolutionBloom = {
         ...(lensDirtTexture ? [{texture: lensDirtTexture, usage: 'sampled' as const}] : [])
       ],
       compile: () => ({
-        encode: ({commandEncoder, getTexture, parameters}) => {
-          const frame = props.getFrame(parameters);
-          if (frame.commandEncoder !== commandEncoder) {
-            throw new Error('Bloom frame must own the graph encoder');
-          }
+        encode: ({frame, getTexture, parameters}) => {
           try {
-            bloom.encodeFrame(frame, {
+            bloom.encodeFrame(frame!, {
               ...props.getOptions?.(parameters),
               sourceTexture: getTexture(source),
               outputTexture: getTexture(output),
@@ -157,13 +153,13 @@ export const gpuConvolutionBloom = {
               lensDirtTexture: lensDirtTexture && getTexture(lensDirtTexture)
             });
           } catch (error) {
-            frame.fail();
+            frame!.fail();
             throw error;
           }
         }
       })
     });
-    return {result: {output}, destroy() {}};
+    return {result: {output}};
   }
 } as const;
 

@@ -34,14 +34,14 @@ graph.add(gpuExpression.bind({
   expression: 'positions * scale + offset'
 }));
 
-const compiled = graph.compile(device, {outputs: {transformed: {type: 'vector', format: 'float32'}}});
-const first = await compiled.run({inputs: {positions, scale: 2, offset}});
-const second = await compiled.run({inputs: {positions: nextPositions, scale: 3, offset: nextOffset}});
+const compiledGraph = graph.compile(device, {outputs: {transformed: {type: 'vector', format: 'float32'}}});
+const first = await compiledGraph.run({inputs: {positions, scale: 2, offset}});
+const second = await compiledGraph.run({inputs: {positions: nextPositions, scale: 3, offset: nextOffset}});
 // Each result is independent, including when the second input has a different length.
 // After GPU consumers have finished:
 first.transformed.destroy();
 second.transformed.destroy();
-compiled.destroy();
+compiledGraph.destroy();
 ```
 
 Declarations contain types, not data. An omitted vector length is resolved from execution
@@ -361,8 +361,8 @@ const output = graph.compiler.vector('output', 'float32');
 const scale = graph.compiler.scalar('scale', 'float32');
 graph.add(gpuExpression.bind({output: 'transformed', expression: 'input * scale'}));
 graph.add(new GPUGraphVectorMADD({input: transformed, scale, addend: input, output}));
-const compiled = graph.compile(device, {outputs: {output: {type: 'vector', format: 'float32'}}});
-const results = await compiled.run({input: inputVector, scale: 2, output: outputVector});
+const compiledGraph = graph.compile(device, {outputs: {output: {type: 'vector', format: 'float32'}}});
+const results = await compiledGraph.run({input: inputVector, scale: 2, output: outputVector});
 ```
 
 Expressions can also consume scalars produced by preceding `GPUGraphDotProduct`,

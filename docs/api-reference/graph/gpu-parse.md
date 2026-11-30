@@ -324,8 +324,8 @@ for await (const encodedBatch of source.readPages({
   const decodedBatch = graph.getContribution('decoded-pages', gpuDecodeParquetPageBatch);
 
   // Add table, filtering, rendering, or readback operations that consume decodedBatch.pages.
-  const compiled = graph.compile();
-  // Encode and submit the compiled graph, then destroy compiled and inputBuffer when finished.
+  const compiledGraph = graph.compile();
+  // Encode and submit the compiledGraph graph, then destroy compiledGraph and inputBuffer when finished.
 }
 ```
 

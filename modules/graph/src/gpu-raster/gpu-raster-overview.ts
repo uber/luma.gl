@@ -156,49 +156,13 @@ export class GPURasterOverview {
     this.sum = props.sum;
     this.validCount = props.validCount;
 
-    if (this.input.storage.kind !== 'buffer' || this.input.format !== 'float32') {
-      throw new Error(`${this.id} requires a packed float32 source band`);
-    }
-    const hasInputAggregates = Boolean(this.inputSum || this.inputValidCount);
-    if (Boolean(this.inputSum) !== Boolean(this.inputValidCount)) {
-      throw new Error(`${this.id} weighted inputs require both source sums and valid counts`);
-    }
-    if (hasInputAggregates && props.maximumInputValidCount === undefined) {
-      throw new Error(`${this.id} weighted inputs require an explicit maximum valid-count bound`);
-    }
-    this.maximumInputValidCount = props.maximumInputValidCount ?? 1;
-    if (
-      !Number.isSafeInteger(this.maximumInputValidCount) ||
-      this.maximumInputValidCount <= 0 ||
-      (!hasInputAggregates && this.maximumInputValidCount !== 1)
-    ) {
-      throw new Error(`${this.id} maximum input valid count must be an exact positive bound`);
-    }
-    const maximumOutputCount =
-      this.horizontalScale * this.verticalScale * this.maximumInputValidCount;
-    if (
-      !Number.isSafeInteger(maximumOutputCount) ||
-      maximumOutputCount > MAXIMUM_RASTER_PIXEL_COUNT
-    ) {
-      throw new Error(`${this.id} weighted valid counts could overflow uint32`);
-    }
-
-    const owner = validateRasterBand(this.input, props.metadata, `${this.id} input`);
-    const sourcePixelCount = this.sourceWidth * this.sourceHeight;
+    const {owner, inputs, maximumInputValidCount} = validateContinuousOverviewInput(
+      props,
+      shape,
+      this.id
+    );
+    this.maximumInputValidCount = maximumInputValidCount;
     const pixelCount = this.width * this.height;
-    const inputs: GraphDataView[] = [
-      this.input.storage.values,
-      ...(this.input.validity ? [this.input.validity] : [])
-    ];
-    if (this.inputSum && this.inputValidCount) {
-      validateRasterScalarView(this.inputSum, 'float32', sourcePixelCount, `${this.id} input sum`);
-      validateRasterValidityView(
-        this.inputValidCount,
-        sourcePixelCount,
-        `${this.id} input valid count`
-      );
-      inputs.push(this.inputSum, this.inputValidCount);
-    }
     validateRasterScalarView(this.output, 'float32', pixelCount, `${this.id} output`);
     validateRasterValidityView(this.outputValidity, pixelCount, `${this.id} output validity`);
     validateRasterScalarView(this.sum, 'float32', pixelCount, `${this.id} sum`);
@@ -679,6 +643,54 @@ function addOverviewPass<Parameters>(
   });
 }
 
+function validateContinuousOverviewInput(
+  props: Pick<
+    GPURasterOverviewProps,
+    'metadata' | 'input' | 'inputSum' | 'inputValidCount' | 'maximumInputValidCount'
+  >,
+  shape: NormalizedOverviewShape,
+  id: string
+) {
+  if (props.input.storage.kind !== 'buffer' || props.input.format !== 'float32') {
+    throw new Error(`${id} requires a packed float32 source band`);
+  }
+  const hasInputAggregates = Boolean(props.inputSum || props.inputValidCount);
+  if (Boolean(props.inputSum) !== Boolean(props.inputValidCount)) {
+    throw new Error(`${id} weighted inputs require both source sums and valid counts`);
+  }
+  if (hasInputAggregates && props.maximumInputValidCount === undefined) {
+    throw new Error(`${id} weighted inputs require an explicit maximum valid-count bound`);
+  }
+  const maximumInputValidCount = props.maximumInputValidCount ?? 1;
+  if (
+    !Number.isSafeInteger(maximumInputValidCount) ||
+    maximumInputValidCount <= 0 ||
+    (!hasInputAggregates && maximumInputValidCount !== 1)
+  ) {
+    throw new Error(`${id} maximum input valid count must be an exact positive bound`);
+  }
+  const maximumOutputCount = shape.horizontalScale * shape.verticalScale * maximumInputValidCount;
+  if (
+    !Number.isSafeInteger(maximumOutputCount) ||
+    maximumOutputCount > MAXIMUM_RASTER_PIXEL_COUNT
+  ) {
+    throw new Error(`${id} weighted valid counts could overflow uint32`);
+  }
+
+  const owner = validateRasterBand(props.input, props.metadata, `${id} input`);
+  const sourcePixelCount = shape.sourceWidth * shape.sourceHeight;
+  const inputs: GraphDataView[] = [
+    props.input.storage.values,
+    ...(props.input.validity ? [props.input.validity] : [])
+  ];
+  if (props.inputSum && props.inputValidCount) {
+    validateRasterScalarView(props.inputSum, 'float32', sourcePixelCount, `${id} input sum`);
+    validateRasterValidityView(props.inputValidCount, sourcePixelCount, `${id} input valid count`);
+    inputs.push(props.inputSum, props.inputValidCount);
+  }
+  return {owner, inputs, maximumInputValidCount};
+}
+
 /** Add an overview with graph-owned storage for omitted destinations. */
 export const gpuRasterOverview = {
   [gpuCommandGraphContribution]<Parameters>(
@@ -688,10 +700,26 @@ export const gpuRasterOverview = {
         id: string;
       }
   ): GPUCommandGraphContribution<
-    Pick<GPURasterOverview, 'metadata' | 'output' | 'outputValidity' | 'sum' | 'validCount'>
+    Pick<GPURasterOverview, 'metadata' | 'output' | 'outputValidity' | 'sum' | 'validCount'> & {
+      readonly band: GPURasterBufferBand<'float32'>;
+    }
   > {
-    const metadata = makeRasterOverviewMetadata(props.metadata, props.scale, props);
-    const length = metadata.width * metadata.height;
+    const shape = normalizeOverviewShape(props.metadata, props.scale, props, props.id);
+    const {owner, inputs} = validateContinuousOverviewInput(props, shape, props.id);
+    const length = shape.width * shape.height;
+    if (owner !== graph) throw new Error('Raster overview inputs must belong to the target graph');
+    if (props.output) validateRasterScalarView(props.output, 'float32', length, props.id);
+    if (props.outputValidity) validateRasterValidityView(props.outputValidity, length, props.id);
+    if (props.sum) validateRasterScalarView(props.sum, 'float32', length, props.id);
+    if (props.validCount) validateRasterValidityView(props.validCount, length, props.id);
+    assertOverviewOwnership(
+      owner,
+      inputs,
+      [props.output, props.outputValidity, props.sum, props.validCount].filter(
+        view => view !== undefined
+      ),
+      props.id
+    );
     const overview = new GPURasterOverview({
       ...props,
       output: props.output ?? createTransientView(graph, props.id + '-output', 'float32', length),
@@ -705,13 +733,18 @@ export const gpuRasterOverview = {
     overview.addToGraph(graph);
     return {
       result: {
+        band: {
+          id: props.id,
+          format: 'float32',
+          storage: {kind: 'buffer', values: overview.output},
+          validity: overview.outputValidity
+        },
         metadata: overview.metadata,
         output: overview.output,
         outputValidity: overview.outputValidity,
         sum: overview.sum,
         validCount: overview.validCount
-      },
-      destroy() {}
+      }
     };
   }
 } as const;
@@ -728,10 +761,32 @@ export const gpuRasterCategoricalOverview = {
     Pick<
       GPURasterCategoricalOverview<Format>,
       'metadata' | 'output' | 'outputValidity' | 'validCount'
-    >
+    > & {readonly band: GPURasterBufferBand<Format>}
   > {
     const metadata = makeRasterOverviewMetadata(props.metadata, props.scale, props);
     const length = metadata.width * metadata.height;
+    if (
+      props.input.storage.kind !== 'buffer' ||
+      (props.input.format !== 'uint32' && props.input.format !== 'sint32')
+    ) {
+      throw new Error('Raster overview requires integer buffer samples');
+    }
+    if (props.policy !== 'nearest' && props.policy !== 'mode') {
+      throw new Error('Raster overview category policy must be nearest or mode');
+    }
+    const owner = validateRasterBand(props.input, props.metadata, props.id);
+    if (owner !== graph) throw new Error('Raster overview inputs must belong to the target graph');
+    if (props.output) validateRasterScalarView(props.output, props.input.format, length, props.id);
+    if (props.outputValidity) validateRasterValidityView(props.outputValidity, length, props.id);
+    if (props.validCount) validateRasterValidityView(props.validCount, length, props.id);
+    const inputs = [
+      props.input.storage.values,
+      ...(props.input.validity ? [props.input.validity] : [])
+    ];
+    const outputs = [props.output, props.outputValidity, props.validCount].filter(
+      view => view !== undefined
+    );
+    assertOverviewOwnership(owner, inputs, outputs, props.id);
     const overview = new GPURasterCategoricalOverview<Format>({
       ...props,
       output:
@@ -744,12 +799,17 @@ export const gpuRasterCategoricalOverview = {
     overview.addToGraph(graph);
     return {
       result: {
+        band: {
+          id: props.id,
+          format: props.input.format,
+          storage: {kind: 'buffer', values: overview.output},
+          validity: overview.outputValidity
+        } as GPURasterBufferBand<Format>,
         metadata: overview.metadata,
         output: overview.output,
         outputValidity: overview.outputValidity,
         validCount: overview.validCount
-      },
-      destroy() {}
+      }
     };
   }
 } as const;

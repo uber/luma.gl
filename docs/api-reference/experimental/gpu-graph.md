@@ -44,8 +44,8 @@ graph.add(gpuLabelPropagation, {id: 'communities', topology, converged: true});
 const {output: labels} = graph.getContribution<GPULabelPropagationResult>('communities');
 
 // Add consumers of scores and labels before compiling.
-using compiled = graph.compile();
-compiled.encode(commandEncoder, {parameters: undefined});
+using compiledGraph = graph.compile();
+compiledGraph.encode(commandEncoder, {parameters: undefined});
 device.submit(commandEncoder.finish());
 ```
 

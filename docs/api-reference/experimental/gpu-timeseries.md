@@ -44,7 +44,7 @@ graph.add(gpuTimeSeriesEnvelope, {
   counts: 'coverage'
 }).add(gpuExpression, {output: 'span', expression: 'envelope.y - envelope.x'});
 
-const compiled = graph.compile(device, {outputs: ['span', 'sampleIds', 'coverage']});
+const compiledGraph = graph.compile(device, {outputs: ['span', 'sampleIds', 'coverage']});
 ```
 
 Bind a new `window` at execution to change the visible sample range without recompiling.

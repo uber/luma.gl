@@ -92,14 +92,14 @@ graph.add(cpuCallback.bind({
     }))}};
   }
 }));
-const compiled = graph.compile(device, {
+const compiledGraph = graph.compile(device, {
   outputs: {result: {type: 'vector', format: 'float32'}}, outputLocations: {result: 'cpu'}
 });
 try {
-  const {result} = await compiled.run({inputs: {source}});
+  const {result} = await compiledGraph.run({inputs: {source}});
   // result retains CPU storage; CPUVector has no destroy() method.
 } finally {
-  compiled.destroy();
+  compiledGraph.destroy();
 }
 ```
 

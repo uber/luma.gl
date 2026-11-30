@@ -17,13 +17,13 @@ graph.add(gpuCompact, {
 graph.add(gpuExpression, {
   output: 'countAsFloat', expression: 'float32(selectedCount)'
 });
-const compiled = graph.compile(device, {outputs: ['selected', 'selectedCount', 'countAsFloat']});
-const outputs = await compiled.run({inputs: {indices, flags}});
+const compiledGraph = graph.compile(device, {outputs: ['selected', 'selectedCount', 'countAsFloat']});
+const outputs = await compiledGraph.run({inputs: {indices, flags}});
 // outputs.selected.length is capacity, NOT the GPU-generated logical count.
 // outputs.selectedCount is a one-row uint32 GPUVector.
 // Consume the count on the GPU, or explicitly read it back if the application needs it.
 Object.values(outputs).forEach(output => output.destroy());
-compiled.destroy();
+compiledGraph.destroy();
 ```
 
 ## Properties

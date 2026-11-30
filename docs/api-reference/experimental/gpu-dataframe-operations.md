@@ -214,8 +214,8 @@ const result = graph.getContribution<GPUDataFrameQueryContribution>('valid-fares
 const fare = result.getColumn('fare');
 addFareConsumer(graph, fare.values, result.selectionMask, fare.validity);
 
-using compiled = graph.compile();
-compiled.encode(commandEncoder, {parameters: {}});
+using compiledGraph = graph.compile();
+compiledGraph.encode(commandEncoder, {parameters: {}});
 device.submit(commandEncoder.finish());
 ```
 
@@ -340,7 +340,7 @@ implicit scalar broadcasting, vector ordering and SQL unsigned array syntax.
 ```ts
 const position = vector('float32x3', [column('x'), column('y'), column('z')]);
 const query = frame.withColumn('position', position, {format: 'float32x3'});
-const compiled = query.compile(graph);
+const compiledGraph = query.compile(graph);
 ```
 
 Use `vectorColumn('position')` to reference an existing packed vector column in

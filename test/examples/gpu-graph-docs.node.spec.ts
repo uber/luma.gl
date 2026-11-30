@@ -288,8 +288,8 @@ describe('GPU Graph GPU-resident graph analytics documentation', () => {
     expect(packageDocumentation).toContain('flat-grid approximation');
     expect(graphDocumentation).toContain("from '@luma.gl/graph/gpu-graph-algorithms';");
     expect(graphDocumentation).toContain('topology.addToGraph(workflow);');
-    expect(graphDocumentation).toContain('const compiled = workflow.compile();');
-    expect(graphDocumentation).toContain('compiled.encode(encoder, {parameters: undefined});');
+    expect(graphDocumentation).toContain('const compiledGraph = workflow.compile();');
+    expect(graphDocumentation).toContain('compiledGraph.encode(encoder, {parameters: undefined});');
     expect(graphDocumentation).toContain('device.submit(encoder.finish());');
   });
 

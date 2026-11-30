@@ -303,7 +303,7 @@ graph.addComputePass({
   compile: ({device}) => createAccumulationExecutable(device, previous, current)
 });
 
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 const histories = new GPUGraphFrameHistory(
   device,
   [{history, previous: 'previous-radiance', current: 'current-radiance'}],
@@ -313,7 +313,7 @@ const histories = new GPUGraphFrameHistory(
 function encodeFrame(camera: CameraSnapshot, shouldPresent: boolean) {
   using frame = new GPUGraphFrame(device.createCommandEncoder());
   const bindings = histories.beginFrame(frame, {camera});
-  compiled.encode(frame.commandEncoder, {
+  compiledGraph.encode(frame, {
     parameters: undefined,
     textures: bindings.textures
   });
@@ -461,9 +461,9 @@ graph.addRenderPass({
   })
 });
 
-const compiled = graph.compile();
-compiled.encode(commandEncoder, {parameters: {framebuffer: firstTarget}});
-compiled.encode(otherCommandEncoder, {parameters: {framebuffer: secondTarget}});
+const compiledGraph = graph.compile();
+compiledGraph.encode(commandEncoder, {parameters: {framebuffer: firstTarget}});
+compiledGraph.encode(otherCommandEncoder, {parameters: {framebuffer: secondTarget}});
 ```
 
 Changing the compatible framebuffer does not recompile the graph, and both framebuffers remain
@@ -962,8 +962,8 @@ declared entry points, workgroup dimensions, and binding layouts in preflight. U
 to also include available WGSL. Default compilation omits these details.
 
 ```ts
-const compiled = graph.compile({kernelMetadata: 'layout'});
-inspector.registerGraph(compiled);
+const compiledGraph = graph.compile({kernelMetadata: 'layout'});
+inspector.registerGraph(compiledGraph);
 const nodes = inspector.getSnapshot().graphs[0].preflight?.nodes;
 ```
 

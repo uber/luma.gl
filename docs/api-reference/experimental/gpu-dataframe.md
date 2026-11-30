@@ -35,7 +35,7 @@ graph.add(query, {id: 'long-trips'});
 const trips = graph.getContribution<GPUDataFrameQueryContribution>('long-trips');
 
 // Use trips.getColumn('duration') and trips.selectionMask in downstream nodes.
-using compiled = graph.compile();
+using compiledGraph = graph.compile();
 ```
 
 ## Core concepts and data model

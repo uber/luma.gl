@@ -257,12 +257,12 @@ graph.add([
   }),
   new GPUGraphReduction({input: 'groups', output: 'domain', operation: 'extent'})
 ]);
-const compiled = graph.compile(device, {outputs: ['groups', 'domain']});
-const result = await compiled.run({inputs: {keys, weights, selection}});
+const compiledGraph = graph.compile(device, {outputs: ['groups', 'domain']});
+const result = await compiledGraph.run({inputs: {keys, weights, selection}});
 // Both outputs are GPUVectors. Readback is explicit.
 result.groups.destroy();
 result.domain.destroy();
-compiled.destroy();
+compiledGraph.destroy();
 ```
 
 ### Inputs and outputs

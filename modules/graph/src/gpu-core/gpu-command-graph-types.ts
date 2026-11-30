@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {GPUGraphFrame} from './gpu-graph-frame-history';
 import type {GPURenderInputs} from './gpu-render-inputs';
 
 import type {GPUVectorLike} from '@luma.gl/graph/gpu-data';
@@ -477,6 +478,8 @@ export type GPUCommandGraphCompileContext = {
 export type GPUCommandGraphEncodeContext<Parameters> = {
   /** Caller-owned encoder receiving the graph's commands. */
   commandEncoder: CommandEncoder;
+  /** Frame that settles state for this encoding, when supplied. */
+  frame?: GPUGraphFrame;
   /** Per-encoding application parameters. */
   parameters: Parameters;
   /** Resolves a logical buffer or data view to its concrete buffer. */
@@ -560,6 +563,8 @@ export type GPUCommandGraphNodeConditionPreflight = {
 };
 
 type GPUCommandGraphNodeBase<Condition> = {
+  /** Requires encoding through a caller-owned graph frame. */
+  requiresFrame?: boolean;
   /** @internal Logical result buffers kept live across the containing operation. */
   retainedBuffers?: readonly GraphBufferHandle[];
   /** Optional plain-text explanation shown in debugging tools and retained in traces. */

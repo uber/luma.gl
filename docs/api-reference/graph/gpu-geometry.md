@@ -40,10 +40,10 @@ graph.add(gpuMeshVertexNormals, {
   faceIndices: 'incidence',
   output: 'normals'
 });
-const compiled = graph.compile(device, {
+const compiledGraph = graph.compile(device, {
   outputs: {normals: {type: 'vector', format: 'float32x3'}}
 });
-const {normals} = await compiled.run({inputs: {positions, indices, offsets, incidence}});
+const {normals} = await compiledGraph.run({inputs: {positions, indices, offsets, incidence}});
 ```
 
 ## Smooth a mesh and draw it in one submission

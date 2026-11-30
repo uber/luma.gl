@@ -33,11 +33,11 @@ fn shade(textureCoordinates: vec2<f32>) -> vec4<f32> {
 }`
 }));
 
-const compiled = graph.compile(device, {outputs: {result: {type: 'texture', format: 'rgba8unorm'}}});
-const {result} = await compiled.run({inputs: {image: sourceTexture, gain: 0.5}});
+const compiledGraph = graph.compile(device, {outputs: {result: {type: 'texture', format: 'rgba8unorm'}}});
+const {result} = await compiledGraph.run({inputs: {image: sourceTexture, gain: 0.5}});
 // Consume result, then release caller-owned storage.
 result.destroy();
-compiled.destroy();
+compiledGraph.destroy();
 ```
 
 The executable example is `examples/v10/gpu-simple-graph/src/color-adjustment.ts`.

@@ -95,10 +95,10 @@ graph
     overflow: 'overflow'
   });
 
-const compiled = graph.compile(device, {
+const compiledGraph = graph.compile(device, {
   outputs: ['counts', 'minimum', 'maximum', 'converged', 'overflow']
 });
-const regions = await compiled.run({inputs: {density}});
+const regions = await compiledGraph.run({inputs: {density}});
 ```
 
 Threshold validity distinguishes nodata from valid background. Pass it to morphology so missing

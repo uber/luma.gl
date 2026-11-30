@@ -329,9 +329,9 @@ new GPUGraphAlgorithmsSpatialForceLayout({
   overflow: spatialIndexOverflow
 }).addToGraph(workflow);
 
-const compiled = workflow.compile();
+const compiledGraph = workflow.compile();
 const encoder = device.createCommandEncoder({id: 'analyze-network'});
-compiled.encode(encoder, {parameters: undefined});
+compiledGraph.encode(encoder, {parameters: undefined});
 device.submit(encoder.finish());
 ```
 

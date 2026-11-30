@@ -11,7 +11,7 @@ import {
 } from '@luma.gl/graph/gpu-effects';
 import {fromHalfFloat, toHalfFloat} from '@luma.gl/shaders';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {expect, it} from 'vitest';
+import {expect, it, vi} from 'vitest';
 
 it('GPUConvolutionBloom convolves RGB highlights with caller-supplied optical kernels', async () => {
   const device = await getWebGPUTestDevice();
@@ -50,7 +50,7 @@ it('GPUConvolutionBloom convolves RGB highlights with caller-supplied optical ke
     width,
     height,
     format: 'rgba16float',
-    usage: Texture.SAMPLE | Texture.COPY_DST,
+    usage: Texture.SAMPLE | Texture.COPY_DST | Texture.RENDER,
     data: sourceValues
   });
   const outputTexture = device.createTexture({
@@ -73,37 +73,93 @@ it('GPUConvolutionBloom convolves RGB highlights with caller-supplied optical ke
   });
 
   try {
-    using graph = new GPUCommandGraph<GPUGraphFrame>(device);
+    using graph = new GPUCommandGraph(device);
     const source = graph.importTexture(
-      {id: 'source', width, height, format: 'rgba16float', usage: Texture.SAMPLE},
+      {id: 'source', width, height, format: 'rgba16float', usage: Texture.SAMPLE | Texture.RENDER},
       sourceTexture
     );
     const output = graph.importTexture(
-      {id: 'output', width, height, format: 'rgba16float', usage: Texture.STORAGE},
+      {
+        id: 'output',
+        width,
+        height,
+        format: 'rgba16float',
+        usage: Texture.STORAGE | Texture.COPY_SRC
+      },
       outputTexture
     );
+    graph.addRenderPass({
+      id: 'scene',
+      attachments: {colorAttachments: [graph.createTextureView(source)]},
+      compile: () => ({
+        getRenderPassProps: () => ({clearColor: false}),
+        encode: () => {}
+      })
+    });
     graph.add(gpuConvolutionBloom, {
       id: 'bloom',
       bloom: renderer,
       source,
-      output,
-      getFrame: frame => frame
+      output
     });
     expect(graph.getContribution('bloom', gpuConvolutionBloom).output).toBe(output);
-    using compiled = graph.compile();
+    const consumedTexture = device.createTexture({
+      width,
+      height,
+      format: 'rgba16float',
+      usage: Texture.COPY_DST | Texture.COPY_SRC
+    });
+    const consumed = graph.importTexture(
+      {id: 'consumed', width, height, format: 'rgba16float', usage: Texture.COPY_DST},
+      consumedTexture
+    );
+    graph.addCopyPass({
+      id: 'consume-bloom',
+      resources: [
+        {texture: output, usage: 'copy-source'},
+        {texture: consumed, usage: 'copy-destination'}
+      ],
+      compile: () => ({
+        encode: ({commandEncoder, getTexture}) => {
+          commandEncoder.copyTextureToTexture({
+            sourceTexture: getTexture(output),
+            destinationTexture: getTexture(consumed),
+            width,
+            height
+          });
+        }
+      })
+    });
+    using compiledGraph = graph.compile();
+    const rawEncoder = device.createCommandEncoder();
+    try {
+      expect(() => compiledGraph.encode(rawEncoder, {parameters: undefined})).toThrow(
+        /requires a graph frame/
+      );
+    } finally {
+      rawEncoder.destroy();
+    }
     {
       using discardedFrame = new GPUGraphFrame(
         device.createCommandEncoder({id: 'discarded-bloom'})
       );
-      compiled.encode(discardedFrame.commandEncoder, {parameters: discardedFrame});
+      compiledGraph.encode(discardedFrame, {parameters: undefined});
     }
     using identityFrame = new GPUGraphFrame(
       device.createCommandEncoder({id: 'fft-bloom-identity-encoder'})
     );
-    compiled.encode(identityFrame.commandEncoder, {parameters: identityFrame});
-    identityFrame.submit();
+    compiledGraph.encode(identityFrame, {parameters: undefined});
+    const submit = vi.spyOn(device, 'submit');
+    try {
+      identityFrame.submit();
+      expect(submit).toHaveBeenCalledTimes(1);
+    } finally {
+      submit.mockRestore();
+    }
     identityFrame.complete();
-    const identityPixels = await readHDRPixels(outputTexture, width, height);
+    const identityPixels = await readHDRPixels(consumedTexture, width, height);
+    consumedTexture.destroy();
+    compiledGraph.destroy();
     const readPixel = (pixels: number[], pixelX: number, pixelY: number, channel = 0): number =>
       pixels[(pixelY * width + pixelX) * 4 + channel];
 

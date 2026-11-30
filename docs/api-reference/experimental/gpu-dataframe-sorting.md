@@ -56,14 +56,14 @@ const globallySorted = dataframe.sortByGlobal('fare', {
 const highestOverall = dataframe.topKGlobal('fare', 10);
 const lowestOverall = dataframe.sortByGlobal('fare').topK(10);
 
-const compiled = highestOverall.compile(
+const compiledGraph = highestOverall.compile(
   new GPUCommandGraph<GPUDataFrameQueryParameters>(device)
 );
 
-compiled.globalRowIndices;
-compiled.globalSelectedCount;
-compiled.selectionMask;
-compiled.selectedCounts;
+compiledGraph.globalRowIndices;
+compiledGraph.globalSelectedCount;
+compiledGraph.selectionMask;
+compiledGraph.selectedCounts;
 ```
 
 `globalRowIndices` contains one globally stable source-row permutation, including discontinuous

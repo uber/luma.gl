@@ -115,12 +115,12 @@ export class GPUSQLGeneralJoinQuery {
     let terminal: GPUCommandGraphContribution<GPUSQLQueryContribution> | undefined;
     const destroy = () => {
       try {
-        terminal?.destroy();
+        terminal?.destroy?.();
       } finally {
         try {
-          projection?.destroy();
+          projection?.destroy?.();
         } finally {
-          pairs.destroy();
+          pairs.destroy?.();
         }
       }
     };
@@ -204,7 +204,7 @@ export class CompiledGPUSQLGeneralJoin {
     this.result.destroy();
     this.projection.graph.destroy();
     this.projection.destroy();
-    this.pairs.destroy();
+    this.pairs.destroy?.();
   }
 }
 
@@ -286,7 +286,7 @@ export function compileGPUSQLGeneralJoinStatement(
       throw error;
     }
   } catch (error) {
-    pairs.destroy();
+    pairs.destroy?.();
     throw error;
   }
 }

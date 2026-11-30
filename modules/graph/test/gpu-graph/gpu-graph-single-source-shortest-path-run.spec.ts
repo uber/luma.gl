@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph, GPUGraphFrame} from '@luma.gl/graph/gpu-core';
 import {
   GPUGraphAlgorithmsData,
   GPUGraphAlgorithmsSingleSourceShortestPath,
@@ -35,6 +35,38 @@ type RunFixture = {
   converged: GPUVector<'uint32'>;
   destroy: () => void;
 };
+
+it('resumes across submitted frames and ignores an abandoned reset', async () => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return;
+  const fixture = createRunFixture(device, makePath(10));
+  const search = new GPUGraphAlgorithmsSingleSourceShortestPath({
+    topology: fixture.topology,
+    sourceVertex: 0,
+    distances: fixture.distances,
+    predecessors: fixture.predecessors
+  });
+  try {
+    for (const roundCount of [2, 3, 4]) {
+      {
+        using frame = new GPUGraphFrame(device.createCommandEncoder());
+        search.encodeStep(frame, roundCount);
+        frame.submit();
+      }
+      if (roundCount === 2) {
+        using abandonedFrame = new GPUGraphFrame(device.createCommandEncoder());
+        search.encodeStep(abandonedFrame, 1, {reset: true});
+      }
+    }
+    const stepped = await readVector(fixture.distances);
+    expect(stepped[9]).toBe(9);
+    await search.run();
+    expect(await readVector(fixture.distances)).toEqual(stepped);
+  } finally {
+    search.destroy();
+    fixture.destroy();
+  }
+});
 
 it('GPUGraphAlgorithmsSingleSourceShortestPath run() converges past 1,024 rounds on a long path', async () => {
   const device = await getWebGPUTestDevice();

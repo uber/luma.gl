@@ -178,15 +178,15 @@ graph
     counts: 'counts'
   })
   .add(gpuProjectCoordinates, {
-    program: projection, // A compiled projection accepting float32x2 longitude/latitude.
+    program: projection, // A compiledGraph projection accepting float32x2 longitude/latitude.
     input: 'longitudeLatitude',
     output: 'projected'
   });
 
-const compiled = graph.compile(device, {
+const compiledGraph = graph.compile(device, {
   outputs: {projected: {type: 'vector', format: 'float32x2'}, counts: {type: 'vector', format: 'uint32'}}
 });
-const {projected, counts} = await compiled.run({inputs: {cells}});
+const {projected, counts} = await compiledGraph.run({inputs: {cells}});
 ```
 
 Within each projected chunk, cell row `i` begins at

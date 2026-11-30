@@ -39,10 +39,10 @@ const query = planGPUDataFrameQuery(frame, {
   columns: ['fare', 'category'],
   parameters: {minimum: 8}
 });
-const compiled = query.compile(new GPUCommandGraph(device));
+const compiledGraph = query.compile(new GPUCommandGraph(device));
 
 const commandEncoder = device.createCommandEncoder();
-compiled.encode(commandEncoder, {minimum: 10});
+compiledGraph.encode(commandEncoder, {minimum: 10});
 device.submit(commandEncoder.finish());
 ```
 
@@ -85,8 +85,8 @@ const adjusted = result.getColumn('adjusted');
 // The application's consumer uses the same graph views as a DataFrame query.
 addFareConsumer(graph, adjusted.values, result.selectionMask, adjusted.validity);
 
-using compiled = graph.compile();
-compiled.encode(commandEncoder, {parameters: {minimum: 10}});
+using compiledGraph = graph.compile();
+compiledGraph.encode(commandEncoder, {parameters: {minimum: 10}});
 device.submit(commandEncoder.finish());
 ```
 

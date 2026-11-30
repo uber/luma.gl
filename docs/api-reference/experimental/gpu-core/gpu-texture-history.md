@@ -93,10 +93,10 @@ graph.addComputePass({
   compile: ({device}) => createAccumulationExecutable(device, previous, current)
 });
 
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 
 function encodeFrame(commandEncoder) {
-  compiled.encode(commandEncoder, {
+  compiledGraph.encode(commandEncoder, {
     parameters: undefined,
     textures: history.getBindings('previous-radiance', 'current-radiance')
   });

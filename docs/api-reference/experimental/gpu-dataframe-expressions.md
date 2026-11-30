@@ -72,18 +72,18 @@ without recompiling and records work into an application-owned command encoder:
 
 ```ts
 const graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
-const compiled = query.compile(graph);
+const compiledGraph = query.compile(graph);
 
 const commandEncoder = device.createCommandEncoder({id: 'gpu-dataframe-interaction'});
-compiled.encode(commandEncoder, {minimumFare: 25});
+compiledGraph.encode(commandEncoder, {minimumFare: 25});
 device.submit(commandEncoder.finish());
 
-compiled.table;
-compiled.validity;
-compiled.dictionaries;
-compiled.selectionMask;
-compiled.rowIndices;
-compiled.selectedCounts;
+compiledGraph.table;
+compiledGraph.validity;
+compiledGraph.dictionaries;
+compiledGraph.selectionMask;
+compiledGraph.rowIndices;
+compiledGraph.selectedCounts;
 ```
 
 `selectionMask` is source-aligned, `rowIndices` contains stable selected source identifiers, and

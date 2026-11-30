@@ -24,13 +24,13 @@ graph.add([
   gpuExpression.bind({output: 'lengths', expression: 'length(scaled)'})
 ]);
 
-const compiled = graph.compile(device, {outputs: {lengths: {type: 'vector', format: 'float32'}}});
-const results = await compiled.run({
+const compiledGraph = graph.compile(device, {outputs: {lengths: {type: 'vector', format: 'float32'}}});
+const results = await compiledGraph.run({
   inputs: {positions: positionsVector, scale: 2}
 });
 // After downstream GPU consumers finish:
 results.lengths.destroy();
-compiled.destroy();
+compiledGraph.destroy();
 ```
 
 There are no declarations for `scaled` or `lengths`. Expressions infer their numeric formats,
@@ -66,13 +66,13 @@ In the example above, TypeScript infers `results.lengths` as `GPUVector<'float32
 To return CPU rows from asynchronous execution, request their location by name:
 
 ```typescript
-const compiled = graph.compile(device, {
+const compiledGraph = graph.compile(device, {
   outputs: {lengths: {type: 'vector', format: 'float32'}},
   outputLocations: {lengths: 'cpu'}
 });
-const {lengths} = await compiled.run({inputs: {positions: positionsVector, scale: 2}});
-// lengths is a CPUVector<'float32'> whose arrays can outlive the compiled graph.
-compiled.destroy();
+const {lengths} = await compiledGraph.run({inputs: {positions: positionsVector, scale: 2}});
+// lengths is a CPUVector<'float32'> whose arrays can outlive the compiledGraph graph.
+compiledGraph.destroy();
 ```
 
 A selected scalar uses a one-row vector. A texture result is a `Texture | TextureView`,

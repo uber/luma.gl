@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {GPUGraphFrame} from './gpu-graph-frame-history';
 import {graphDispose} from '../utils/graph-dispose';
 import {readGPUResourcePreview, type GPUResourcePreview} from './gpu-resource-preview';
 import {Buffer, Texture} from '@luma.gl/core';
@@ -1016,7 +1017,7 @@ export class GPUCommandGraphBuilder<Parameters = void> {
     try {
       const contribution = contributor[gpuCommandGraphContribution](this, options);
       if (this.destroyed) {
-        contribution.destroy();
+        contribution.destroy?.();
         throw new Error('GPU command graph was destroyed while adding a contribution');
       }
       this.contributions.set(id, {contributor, contribution});
@@ -1543,7 +1544,7 @@ function destroyGraphContributions(
   const errors: unknown[] = [];
   for (const contribution of Array.from(contributions).reverse()) {
     try {
-      contribution?.destroy();
+      contribution?.destroy?.();
     } catch (error) {
       errors.push(error);
     }
@@ -1664,14 +1665,29 @@ export class CompiledGPUCommandGraph<Parameters = void> {
    * resource when either handle is written. This method records only; it does not finish or submit
    * the encoder.
    *
-   * @param commandEncoder Encoder that receives all graph commands.
+   * @param target Encoder or frame that receives all graph commands.
    * @param options Per-encoding parameters and optional imported-resource replacements.
    */
   encode(
-    commandEncoder: CommandEncoder,
+    target: CommandEncoder | GPUGraphFrame,
     options: GPUCommandGraphEncodeOptions<Parameters>
   ): GPUCommandGraphEncoding {
-    return this.encodeNodeRange(commandEncoder, options, 0, this.compiledNodes.length);
+    if (!(target instanceof GPUGraphFrame)) {
+      return this.encodeNodeRange(target, options, 0, this.compiledNodes.length);
+    }
+    target.assertRecording();
+    try {
+      return this.encodeNodeRange(
+        target.commandEncoder,
+        options,
+        0,
+        this.compiledNodes.length,
+        target
+      );
+    } catch (error) {
+      target.fail();
+      throw error;
+    }
   }
 
   /**
@@ -1712,12 +1728,16 @@ export class CompiledGPUCommandGraph<Parameters = void> {
     commandEncoder: CommandEncoder,
     options: GPUCommandGraphEncodeOptions<Parameters>,
     firstNodeIndex: number,
-    nextNodeIndex: number
+    nextNodeIndex: number,
+    frame?: GPUGraphFrame
   ): GPUCommandGraphEncoding {
     if (this.destroyed) {
       throw new Error(`CompiledGPUCommandGraph "${this.id}" has been destroyed`);
     }
     assertDeviceAvailable(this.device, 'encoding');
+    if (!frame && this.compiledNodes.some(({node}) => node.requiresFrame)) {
+      throw new Error('GPUCommandGraph requires a graph frame');
+    }
     if (commandEncoder.device !== this.device) {
       throw new Error('GPUCommandGraph command encoder must belong to the graph device');
     }
@@ -1815,6 +1835,7 @@ export class CompiledGPUCommandGraph<Parameters = void> {
 
     const sharedContext: GPUCommandGraphEncodeContext<Parameters> = {
       commandEncoder,
+      frame,
       parameters: options.parameters,
       getBuffer,
       getTexture,

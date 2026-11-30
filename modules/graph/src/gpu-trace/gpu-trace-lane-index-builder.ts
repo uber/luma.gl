@@ -109,7 +109,7 @@ export const gpuTraceLaneIndex = {
       }
     });
     builder.addToGraph(graph);
-    return {result: builder.output, destroy() {}};
+    return {result: builder.output};
   }
 } as const satisfies GPUCommandGraphContributor<void, GPUTraceLaneIndexContributionProps>;
 

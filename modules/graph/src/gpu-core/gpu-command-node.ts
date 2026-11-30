@@ -29,7 +29,7 @@ export const gpuCommandGraphContribution = Symbol.for('@luma.gl/graph/command-gr
 /** A result and the resources whose ownership transfers to the command graph. */
 export type GPUCommandGraphContribution<Result extends object = object> = {
   readonly result: Result;
-  destroy(): void;
+  destroy?(): void;
 };
 
 /** Adds configured work and transfers its resources to the enclosing command graph. */

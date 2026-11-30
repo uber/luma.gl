@@ -110,7 +110,7 @@ export const gpuTraceComparison = {
     };
     const operation = new GPUTraceComparison({...props, output});
     operation.addToGraph(graph);
-    return {result: {...output, stats: operation.stats}, destroy() {}};
+    return {result: {...output, stats: operation.stats}};
   }
 } as const satisfies GPUCommandGraphContributor<void, GPUTraceComparisonContributionProps>;
 

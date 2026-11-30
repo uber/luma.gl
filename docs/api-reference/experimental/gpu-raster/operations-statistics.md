@@ -44,8 +44,8 @@ graph
     output: 'selected'
   });
 
-const compiled = graph.compile(device, {outputs: ['selected']});
-const {selected} = await compiled.run({inputs: {samples, validity}});
+const compiledGraph = graph.compile(device, {outputs: ['selected']});
+const {selected} = await compiledGraph.run({inputs: {samples, validity}});
 ```
 
 The graph manages the intermediate bins, extent, and cutoff. The histogram uses raw samples and
@@ -252,9 +252,9 @@ graph.add(gpuRasterHistogram, {
   domainOutput: validExtent
 });
 
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 const encoder = device.createCommandEncoder();
-compiled.encode(encoder, {parameters: undefined});
+compiledGraph.encode(encoder, {parameters: undefined});
 device.submit(encoder.finish());
 ```
 

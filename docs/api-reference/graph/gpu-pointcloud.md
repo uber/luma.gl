@@ -115,7 +115,7 @@ graph.add(gpuPointCloudRadiusFilter, {
   radius: 0.22, minimumNeighbors: 3, mask
 });
 const {counts: neighborCounts} = graph.getContribution('radius-filter', gpuPointCloudRadiusFilter);
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 ```
 
 Omit a destination to let the graph allocate it. Use `operation.commands(props)`

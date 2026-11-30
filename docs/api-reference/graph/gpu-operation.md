@@ -165,16 +165,16 @@ const graph = new GPUGraph();
 graph.addInput('input', {type: 'vector', format: 'uint32x2'});
 graph.add(new CopyRows('copy', 'input', 'output'));
 
-const compiled = graph.compile(device, {lowerings: [copyRowsLowering], outputs: ['output']});
+const compiledGraph = graph.compile(device, {lowerings: [copyRowsLowering], outputs: ['output']});
 try {
-  const results = await compiled.run({inputs: {input: inputVector}});
+  const results = await compiledGraph.run({inputs: {input: inputVector}});
   try {
     // Submit downstream GPU consumers of results.output here.
   } finally {
     results.output.destroy();
   }
 } finally {
-  compiled.destroy();
+  compiledGraph.destroy();
 }
 ```
 

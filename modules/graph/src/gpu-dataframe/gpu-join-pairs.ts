@@ -121,7 +121,7 @@ export class CompiledGPUDataFrameJoinPairs implements GPUDataFrameJoinPairOutput
     try {
       this.graph.destroy();
     } finally {
-      this.contribution.destroy();
+      this.contribution.destroy?.();
     }
   }
 }
@@ -182,7 +182,7 @@ export function compileGPUDataFrameJoinPairs<Left extends GPUTypeMap, Right exte
   try {
     return new CompiledGPUDataFrameJoinPairs(graph.compile(), contribution);
   } catch (error) {
-    contribution.destroy();
+    contribution.destroy?.();
     throw error;
   }
 }

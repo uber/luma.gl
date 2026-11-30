@@ -50,10 +50,10 @@ const input = GPUSimpleGraphValue.upload(new Float32Array([1, 2, 3]));
 const output = simpleGraphOperations.add(simpleGraphOperations.multiply(input, 2), 1);
 const graph = new GPUSimpleGraph(device);
 graph.addValue('output', output);
-const compiled = graph.compile();
-const results = await compiled.run(); // results.output is a GPUVector
+const compiledGraph = graph.compile();
+const results = await compiledGraph.run(); // results.output is a GPUVector
 // Consume results.output on the GPU; readback is explicit.
-compiled.destroy(); // after all consumers finish
+compiledGraph.destroy(); // after all consumers finish
 ```
 
 `GPUSimpleGraphValue.upload(data, options)` describes a CPU input. `constant(value)`
@@ -106,10 +106,10 @@ const graph = new GPUSimpleGraph(device).add([
   }),
   new GPUSimpleGraphCopyOperation({id: 'result', input: 'input'})
 ]);
-const compiled = graph.compile({outputs: ['result']});
-const {result} = await compiled.run(); // GPUVector, no CPU readback
+const compiledGraph = graph.compile({outputs: ['result']});
+const {result} = await compiledGraph.run(); // GPUVector, no CPU readback
 // After all consumers finish:
-compiled.destroy();
+compiledGraph.destroy();
 ```
 
 Upload inputs use the existing array layout rules: optional `type`, `size`, `normalized`,
@@ -129,7 +129,7 @@ unaligned copies fail explicitly. Copies to the same buffer are unsupported in t
 ## Borrowed output storage
 
 ```typescript
-const compiled = graph.compile({
+const compiledGraph = graph.compile({
   outputs: ['result'],
   outputTargets: {
     result: {buffer: destination, byteOffset: 16, byteStride: 8}
@@ -226,8 +226,8 @@ const clear = new GPURenderOperation({
   }
 });
 simpleGraph.add(clear);
-const compiled = simpleGraph.compile();
-compiled.runSync(); // WebGL; asynchronous run() also supports WebGPU
+const compiledGraph = simpleGraph.compile();
+compiledGraph.runSync(); // WebGL; asynchronous run() also supports WebGPU
 ```
 
 Declare sampled textures and buffer reads/writes in `resources`. Attachment writes
@@ -299,8 +299,8 @@ const operation = new GPURenderOperation<{weightsChanged: boolean}>({
   }
 });
 graph.add(operation);
-const compiled = graph.compile();
-await compiled.run({
+const compiledGraph = graph.compile();
+await compiledGraph.run({
   parameters: {weightsChanged: true},
   buffers: {weights: weightBuffer},
   textures: {bins: binTexture}
@@ -349,8 +349,8 @@ graph.add(cpuCallback.bind({
   }
 }));
 graph.add(gpuExpression.bind({output: 'scaled', expression: 'meshPositions * 2'}));
-const compiled = graph.compile(device, {outputs: {scaled: {type: 'vector', format: 'float32x2'}, meshIndices: {type: 'vector', format: 'uint32'}}});
-const results = await compiled.run({inputs: {positions: positionsVector}});
+const compiledGraph = graph.compile(device, {outputs: {scaled: {type: 'vector', format: 'float32x2'}, meshIndices: {type: 'vector', format: 'uint32'}}});
+const results = await compiledGraph.run({inputs: {positions: positionsVector}});
 ```
 
 Callbacks receive numeric scalars or CPU vector snapshots with `format`, `length`, and
