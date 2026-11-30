@@ -9,7 +9,6 @@ import {GPUGraph, gpuCompact, type GraphDataView} from '@luma.gl/graph/gpu-core'
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {
   GPUPointCloudVoxelDownsample,
-  GPUPointCloudRadiusFilter,
   gpuPointCloudRadiusFilter,
   gpuPointCloudVoxelDownsample
 } from '@luma.gl/graph/gpu-pointcloud';
@@ -96,7 +95,7 @@ it('GPU radius filtering matches a CPU oracle, including duplicates and inclusiv
     const mask = fixture.view('uint32', new Uint32Array(6));
     const sourceIds = fixture.view('uint32', Uint32Array.of(1, 12, 8, 90, 2, 3));
     fixture.graph.add(
-      new GPUPointCloudRadiusFilter({
+      gpuPointCloudRadiusFilter.commands({
         positions: positions.view,
         validity: validity.view,
         radius: 1,
@@ -215,7 +214,6 @@ it('GPU empty clouds clear voxel outputs and compose into radius filtering', asy
     const representatives = fixture.view('uint32', new Uint32Array([42]));
     const counts = fixture.view('uint32', new Uint32Array([42]));
     const output = fixture.view('float32x3', new Float32Array([9, 9, 9]));
-    const neighbors = fixture.view('uint32', new Uint32Array(1));
     const mask = fixture.view('uint32', new Uint32Array(1));
     fixture.graph.add(
       new GPUPointCloudVoxelDownsample({
@@ -228,16 +226,17 @@ it('GPU empty clouds clear voxel outputs and compose into radius filtering', asy
         gridSize: [1, 1, 1]
       })
     );
-    fixture.graph.add(
-      new GPUPointCloudRadiusFilter({
-        positions: output.view,
-        validity: counts.view,
-        counts: neighbors.view,
-        mask: mask.view,
-        radius: 1,
-        minimumNeighbors: 0
-      })
-    );
+    fixture.graph.add(gpuPointCloudRadiusFilter, {
+      id: 'radius',
+      positions: output.view,
+      validity: counts.view,
+      mask: mask.view,
+      radius: 1,
+      minimumNeighbors: 0
+    });
+    const filtered = fixture.graph.getContribution('radius', gpuPointCloudRadiusFilter);
+    expect(filtered.mask).toBe(mask.view);
+    expect(filtered.counts.buffer.transient).toBe(true);
     await fixture.run();
     expect(await readIntegers(counts.buffer)).toEqual([0]);
     expect(await readIntegers(representatives.buffer)).toEqual([0xffffffff]);

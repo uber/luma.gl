@@ -5,6 +5,12 @@
 import {assert} from '@luma.gl/core';
 import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
 import {GPUCommandOperation} from '../gpu-core/gpu-command-operation';
+import {
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor
+} from '../gpu-core/gpu-command-node';
+import {createTransientView} from '../gpu-core/graph-data-view-utils';
 import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
 import {getSpatialOperationNodes} from '../utils/gpu-spatial-operation';
 
@@ -23,6 +29,7 @@ export type GPUPointCloudRadiusFilterProps = {
 /** Exact all-pairs radius counts and outlier mask for bounded clouds. O(N²); no hidden truncation. */
 export class GPUPointCloudRadiusFilter {
   readonly id: string;
+  /** @deprecated Use `graph.add(gpuPointCloudRadiusFilter, props)` or `gpuPointCloudRadiusFilter.commands(props)`. */
   constructor(readonly props: GPUPointCloudRadiusFilterProps) {
     this.id = props.id ?? 'gpu-pointcloud-radius-filter';
     // Squared distances must have a positive finite float32 threshold.
@@ -74,6 +81,22 @@ export type GPUPointCloudRadiusFilterOperationProps = Pick<
   mask: string;
 };
 
+/** Packed point views and optional caller-owned destinations. */
+export type GPUPointCloudRadiusFilterContributionProps = Omit<
+  GPUPointCloudRadiusFilterProps,
+  'id' | 'counts' | 'mask'
+> & {
+  id: string;
+  counts?: GraphDataView<'uint32'>;
+  mask?: GraphDataView<'uint32'>;
+};
+
+/** Neighbor counts and selection flags in input row order. */
+export type GPUPointCloudRadiusFilterResult = {
+  readonly counts: GraphDataView<'uint32'>;
+  readonly mask: GraphDataView<'uint32'>;
+};
+
 /** Count neighbors and select points in one packed cloud while preserving source row order. */
 export const gpuPointCloudRadiusFilter = {
   type: 'point-cloud-radius-filter',
@@ -118,7 +141,7 @@ export const gpuPointCloudRadiusFilter = {
             (!flags || (flags.data.length <= 1 && flags.length === points.length))
         );
         if (!points.data.length) return [];
-        return new GPUPointCloudRadiusFilter({
+        return bindRadiusFilterCommands({
           id,
           positions: points.data[0],
           counts: resolveVector<'uint32'>('counts').data[0],
@@ -129,5 +152,27 @@ export const gpuPointCloudRadiusFilter = {
         });
       }
     });
+  },
+  commands: bindRadiusFilterCommands,
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    props: GPUPointCloudRadiusFilterContributionProps
+  ): GPUCommandGraphContribution<GPUPointCloudRadiusFilterResult> {
+    const {id, positions} = props;
+    const counts =
+      props.counts ?? createTransientView(graph, `${id}-counts`, 'uint32', positions.length);
+    const mask = props.mask ?? createTransientView(graph, `${id}-mask`, 'uint32', positions.length);
+    graph.add(bindRadiusFilterCommands({...props, counts, mask}));
+    return {result: {counts, mask}, destroy() {}};
   }
-} as const satisfies GPUGraphOperation;
+} as const satisfies GPUGraphOperation &
+  GPUCommandGraphContributor<void, GPUPointCloudRadiusFilterContributionProps> & {
+    commands: typeof bindRadiusFilterCommands;
+  };
+
+/** Binds explicit destinations for use inside a nested command producer. */
+function bindRadiusFilterCommands(
+  props: GPUPointCloudRadiusFilterProps
+): Pick<GPUPointCloudRadiusFilter, 'getCommandNodes'> {
+  return new GPUPointCloudRadiusFilter(props);
+}

@@ -14,8 +14,10 @@ export type {
 } from './gpu-pointcloud-voxel-downsample';
 export {GPUPointCloudRadiusFilter, gpuPointCloudRadiusFilter} from './gpu-pointcloud-radius-filter';
 export type {
+  GPUPointCloudRadiusFilterContributionProps,
+  GPUPointCloudRadiusFilterOperationProps,
   GPUPointCloudRadiusFilterProps,
-  GPUPointCloudRadiusFilterOperationProps
+  GPUPointCloudRadiusFilterResult
 } from './gpu-pointcloud-radius-filter';
 export {
   GPUPointCloudOctree,

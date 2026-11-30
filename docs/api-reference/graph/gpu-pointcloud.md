@@ -6,7 +6,7 @@ as operations in a caller-owned `GPUCommandGraph`.
 | Operation | Result | Cost |
 | --- | --- | --- |
 | `gpuPointCloudVoxelDownsample` | Representative source IDs, voxel populations, representative positions | O(points + voxels) time; O(voxels) output storage |
-| `GPUPointCloudRadiusFilter` | Exact other-point neighbor counts and an outlier selection mask | O(points²) time; O(points) output storage |
+| `gpuPointCloudRadiusFilter` | Exact other-point neighbor counts and an outlier selection mask | O(points²) time; O(points) output storage |
 | `GPUPointCloudOctree` | Source-ID ranges and sparse additive octree nodes | Stable sort + O(points × depth) work; O(points) scratch |
 
 ## Select original point IDs in GPUGraph
@@ -101,23 +101,25 @@ zero-based row indices across the entire cloud. Search returns the dataset's sta
 ## Compose downsampling and filtering
 
 ```ts
-import {gpuPointCloudVoxelDownsample, GPUPointCloudRadiusFilter} from '@luma.gl/graph/gpu-pointcloud';
+import {gpuPointCloudVoxelDownsample, gpuPointCloudRadiusFilter} from '@luma.gl/graph/gpu-pointcloud';
 
-// Inputs and outputs are caller-allocated GraphDataViews in the same graph.
+// Import the caller-owned views into the same graph before adding the operations.
 graph.add(gpuPointCloudVoxelDownsample, {
   id: 'sampled-voxels',
   positions, origin: [-1, -1, -1], voxelSize: 0.125, gridSize: [16, 16, 16],
   representatives, counts: voxelCounts, output: sampledPositions
 });
-graph.add(new GPUPointCloudRadiusFilter({
+graph.add(gpuPointCloudRadiusFilter, {
+  id: 'radius-filter',
   positions: sampledPositions, validity: voxelCounts,
-  radius: 0.22, minimumNeighbors: 3, counts: neighborCounts, mask
-}));
+  radius: 0.22, minimumNeighbors: 3, mask
+});
+const {counts: neighborCounts} = graph.getContribution('radius-filter', gpuPointCloudRadiusFilter);
 const compiled = graph.compile();
 ```
 
-Use `gpuPointCloudVoxelDownsample.commands(props)` to bind explicit destinations inside
-a nested command producer.
+Omit a destination to let the graph allocate it. Use `operation.commands(props)`
+with explicit destinations inside a nested command producer.
 
 The resulting mask and sampled position buffer can drive instanced rendering directly. If compact
 output is needed, explicitly compose `GPUCompaction` over representative IDs using the mask and a

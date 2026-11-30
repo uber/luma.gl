@@ -21,7 +21,7 @@ import {
 } from '@luma.gl/graph/gpu-geometry';
 import {
   gpuPointCloudVoxelDownsample,
-  GPUPointCloudRadiusFilter
+  gpuPointCloudRadiusFilter
 } from '@luma.gl/graph/gpu-pointcloud';
 import {
   ExamplePanelManager,
@@ -349,7 +349,6 @@ ${mode === 'pointcloud' ? '<label class="toggle">Voxel grid on input<input data-
       const originalMask = this.createBuffer(new Uint32Array(original.byteLength / 12).fill(1));
       const output = this.createBuffer(new Float32Array(4096 * 3));
       const counts = this.createBuffer(new Uint32Array(4096));
-      const neighborCounts = this.createBuffer(new Uint32Array(4096));
       const mask = this.createBuffer(new Uint32Array(4096));
       this.models.push(
         this.createModel(original, originalMask),
@@ -377,16 +376,14 @@ ${mode === 'pointcloud' ? '<label class="toggle">Voxel grid on input<input data-
           voxelSize: 2 / this.gridSize,
           gridSize: [this.gridSize, this.gridSize, this.gridSize]
         });
-        graph.add(
-          new GPUPointCloudRadiusFilter({
-            positions: outputView,
-            validity: countView,
-            counts: this.importView(graph, neighborCounts, 'uint32', voxelCount),
-            mask: maskView,
-            radius,
-            minimumNeighbors: 3
-          })
-        );
+        graph.add(gpuPointCloudRadiusFilter, {
+          id: 'gpu-pointcloud-radius-filter',
+          positions: outputView,
+          validity: countView,
+          mask: maskView,
+          radius,
+          minimumNeighbors: 3
+        });
         graph.add(
           new GPUReduction({
             input: maskView,
