@@ -5,12 +5,16 @@
 import {assert, Texture, type TextureFormatColor} from '@luma.gl/core';
 import {
   gpuCommand,
+  gpuCommandGraphContribution,
   GPURenderInputs,
   GPURenderOperation,
   type GPUCommandOperation,
   type GPUCommandOperationContext,
   type GPUCommandGraph,
   type GPUCommandGraphComputeNode,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor,
+  type GPUCommandNodeProducer,
   type GPURenderCommandNode,
   type GPURenderOperationResources,
   type GPUGraph,
@@ -34,7 +38,8 @@ import {copyPass} from '../passes/screen-space/copy-pass';
 import {
   resolveEffect,
   resolveEffectEntries,
-  type EffectEntries
+  type EffectEntries,
+  type EffectEntry
 } from '../../passes/effect-renderer';
 import {
   calculateTextureScale,
@@ -142,7 +147,12 @@ export class GPUEffectOperation<Options extends readonly unknown[] = readonly un
   }
 }
 
-/** Apply a separately supplied effect stack to named graph textures. */
+/** Borrowed output view of an effect stack added to a command graph. */
+export type GPUGraphEffectsResult = {
+  readonly output: GraphTextureView<TextureFormatColor>;
+};
+
+/** Apply an effect stack in a named graph or a command graph. */
 export const gpuEffects = {
   type: 'effects',
   bind<Options extends readonly unknown[]>(
@@ -161,8 +171,25 @@ export const gpuEffects = {
       contract,
       createNodes: context => getEffectNodes(operation, context)
     });
+  },
+  /** Build a producer for APIs that accept nested command nodes. */
+  commands: bindEffectCommands,
+  [gpuCommandGraphContribution]<Frame>(
+    graph: GPUCommandGraph<Frame>,
+    // Each occurrence can have a different option type. GraphEffectsProps can specify the tuple.
+    props: GraphEffectsProps<Frame, readonly any[]>
+  ): GPUCommandGraphContribution<GPUGraphEffectsResult> {
+    graph.add(bindEffectCommands(props));
+    return {result: {output: props.output}, destroy() {}};
   }
-} as const satisfies GPUGraphOperation;
+} as const satisfies GPUGraphOperation &
+  GPUCommandGraphContributor<void, GraphEffectsProps> & {commands: typeof bindEffectCommands};
+
+function bindEffectCommands<Frame = void, Options extends readonly unknown[] = readonly unknown[]>(
+  props: GraphEffectsProps<Frame, Options>
+): GPUCommandNodeProducer<Frame> {
+  return new GPUCommandEffectOperation(props);
+}
 
 /** Appends an effect stack and returns its logical color result. */
 export function appendEffects<Options extends readonly unknown[]>(
@@ -365,7 +392,10 @@ type GraphEffectFrameBindings<Frame> = {
 };
 
 /** A fullscreen effect chain with logical views and optional temporal bindings. */
-export type GraphEffectsProps<Frame, Options extends readonly unknown[]> = {
+export type GraphEffectsProps<
+  Frame = void,
+  Options extends readonly unknown[] = readonly unknown[]
+> = {
   /** Scope for generated graph nodes. */
   id: string;
   /** Source color view. */
@@ -377,8 +407,9 @@ export type GraphEffectsProps<Frame, Options extends readonly unknown[]> = {
   /** Shared read-only storage bindings keyed by shader name. */
   storage?: EffectStorageBindings;
   /** Typed entries with optional per-occurrence storage, history, and frame mappings. */
-  effects: GPUEffectEntries<Options, GraphTextureView> & {
-    readonly [Index in keyof Options]: GraphEffectFrameBindings<Frame>;
+  effects: {
+    readonly [Index in keyof Options]: EffectEntry<Options[Index], GraphTextureView> &
+      GraphEffectFrameBindings<Frame>;
   };
 };
 
@@ -387,7 +418,7 @@ export class GPUCommandEffectOperation<
   Frame = void,
   Options extends readonly unknown[] = readonly unknown[]
 > {
-  /** Declarative chain and its graph resource bindings. */
+  /** @deprecated Use `graph.add(gpuEffects, props)` or `gpuEffects.commands(props)`. */
   constructor(readonly props: GraphEffectsProps<Frame, Options>) {}
 
   /** Lowers the chain into ordinary render and compute command nodes. */

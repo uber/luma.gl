@@ -82,6 +82,18 @@ Shared types for operation authors use the `GPUGraphOperation` prefix. For examp
 `GPUGraphOperationContract` describes logical resource access, and a
 `GPUGraphOperationLowering` tells the compiler how to lower an operation.
 
+## Command-graph contributions
+
+On a `GPUCommandGraph`, the two-argument form of `add` binds concrete graph views and
+typically takes an `id`. Retrieve the typed result with `getContribution<Result>(id)`
+before compiling. Consumers use the returned views to declare resource dependencies.
+Keep graph-owned results within that graph and keep borrowed inputs alive through submission.
+
+A library can offer both forms under the same definition. For example, `gpuEffects` takes named
+textures on `GPUGraph`. On `GPUCommandGraph`, it takes texture views and can bind temporal history
+and per-frame uniforms. Use `gpuEffects.commands(props)` when composing a nested command producer,
+and `gpuEffects.bind(props)` when composing a named step.
+
 ## Core operations
 
 Every authoring operation below can be passed directly to `GPUGraph.add`.

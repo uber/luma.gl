@@ -250,21 +250,24 @@ function lowerEffectPass<TargetName extends string>(
   return {...routing, shaderPass: {...module, passes: [{action: kind}]}};
 }
 
+/** One effect definition or a configured occurrence with its own bindings. */
+export type EffectEntry<Options, TextureBinding> =
+  | EffectDefinition
+  | ({
+      effect: ConfigurableEffectDefinition<Options>;
+      options?: NoInfer<Options>;
+    } & EffectOccurrenceOverrides<TextureBinding>)
+  | ({
+      effect: EffectDefinition & {configure?: never; optionDefaults?: never};
+      options?: never;
+    } & EffectOccurrenceOverrides<TextureBinding>);
+
 /** Ordered effect definitions and their individually typed construction options. */
 export type EffectEntries<
   Options extends readonly unknown[],
   TextureBinding = Binding | TextureBindingSource
 > = {
-  readonly [Index in keyof Options]:
-    | EffectDefinition
-    | ({
-        effect: ConfigurableEffectDefinition<Options[Index]>;
-        options?: NoInfer<Options[Index]>;
-      } & EffectOccurrenceOverrides<TextureBinding>)
-    | ({
-        effect: EffectDefinition & {configure?: never; optionDefaults?: never};
-        options?: never;
-      } & EffectOccurrenceOverrides<TextureBinding>);
+  readonly [Index in keyof Options]: EffectEntry<Options[Index], TextureBinding>;
 };
 
 export type EffectRendererProps<Options extends readonly unknown[] = readonly unknown[]> = {

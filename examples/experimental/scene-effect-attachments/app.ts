@@ -22,7 +22,7 @@ import {
   type SceneCapturePassDefinition
 } from '@luma.gl/engine';
 import {
-  GPUCommandEffectOperation,
+  gpuEffects,
   bloomEffect,
   createEffectRenderOperation,
   fxaaEffect,
@@ -31,6 +31,9 @@ import {
   sepiaEffect,
   ssaoEffect,
   toneMappingEffect,
+  type BloomEffectOptions,
+  type GraphEffectsProps,
+  type SSAOEffectOptions,
   type SceneEffectAttachments
 } from '@luma.gl/engine/effects';
 import {GPUCommandGraph, type GraphTextureView} from '@luma.gl/graph/gpu-core';
@@ -48,6 +51,10 @@ import {
 
 /** Camera and animation state for a single capture. */
 type SceneFrame = {time: number; aspect: number};
+type SceneEffects = GraphEffectsProps<
+  SceneFrame,
+  readonly [SSAOEffectOptions, BloomEffectOptions, ...unknown[]]
+>;
 
 /** A compiled scene capture and color stack for the current canvas size. */
 type ScenePipeline = {
@@ -268,7 +275,10 @@ export default class SceneEffectsExample extends AnimationLoopTemplate {
         depthStencilAttachment: depthTexture
       },
       compile: () => ({
-        getRenderPassProps: () => ({clearColors: [[...CLEAR], [0.5, 0.5, 1, 1]], clearDepth: 1}),
+        getRenderPassProps: () => ({
+          clearColors: [new Float32Array(CLEAR), Float32Array.of(0.5, 0.5, 1, 1)],
+          clearDepth: 1
+        }),
         prepare: ({commandEncoder, parameters}) => capture.prepare?.(commandEncoder, parameters),
         encode: ({renderPass, parameters}) => {
           capture.draw(renderPass, parameters);
@@ -281,27 +291,25 @@ export default class SceneEffectsExample extends AnimationLoopTemplate {
       depthTexture
     } satisfies SceneEffectAttachments<GraphTextureView>;
     const {color: input, ...bindings} = attachments;
-    graph.add(
-      new GPUCommandEffectOperation<SceneFrame>({
-        id: 'finish-hdr-scene',
-        input,
-        output: destination,
-        bindings,
-        effects: [
-          {
-            effect: ssaoEffect,
-            options: {normalSource: 'normal-texture', resolutionScale: 0.5},
-            uniforms: {ssaoEvaluate: {nearPlane: NEAR, farPlane: FAR}}
-          },
-          {effect: hdrBloom, options: {quality: 'low', colorFormat: 'rgba16float', intensity: 0.2}},
-          {effect: toneMappingEffect, uniforms: {toneMapping: {exposure: 1.15}}},
-          displayEncodingEffect,
-          {effect: sepiaEffect, uniforms: {sepia: {amount: 0.08}}},
-          fxaaEffect,
-          outputDitheringEffect
-        ]
-      })
-    );
+    graph.add<SceneEffects>(gpuEffects, {
+      id: 'finish-hdr-scene',
+      input,
+      output: destination,
+      bindings,
+      effects: [
+        {
+          effect: ssaoEffect,
+          options: {normalSource: 'normal-texture', resolutionScale: 0.5},
+          uniforms: {ssaoEvaluate: {nearPlane: NEAR, farPlane: FAR}}
+        },
+        {effect: hdrBloom, options: {quality: 'low', colorFormat: 'rgba16float', intensity: 0.2}},
+        {effect: toneMappingEffect, uniforms: {toneMapping: {exposure: 1.15}}},
+        displayEncodingEffect,
+        {effect: sepiaEffect, uniforms: {sepia: {amount: 0.08}}},
+        fxaaEffect,
+        outputDitheringEffect
+      ]
+    });
     const compiled = graph.compile();
     return {
       draw: frame => {

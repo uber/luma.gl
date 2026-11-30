@@ -14,11 +14,16 @@ import {
 } from '@luma.gl/graph/gpu-core';
 import {
   GPUCommandEffectOperation,
+  gpuEffects,
   gtao,
   ssgi,
   ssr,
   addGraphTAA,
   importTemporalGraphHistory,
+  type GraphEffectsProps,
+  type GTAOEffectOptions,
+  type SSGIEffectOptions,
+  type GPUGraphEffectsResult,
   type TemporalFrame
 } from '@luma.gl/engine/effects';
 
@@ -302,40 +307,36 @@ it('publishes independently supplied GTAO and SSGI histories only on submitted f
         usage: Texture.SAMPLE | Texture.RENDER
       })
     );
-    graph.add(
-      new GPUCommandEffectOperation<LightingFrame>({
-        id: 'ambient-occlusion',
-        input: importTexture('source', source, 'rgba8unorm'),
-        output: ambientColor,
-        bindings: sharedBindings,
-        effects: [
-          {
-            effect: gtao,
-            options: {resolutionScale: 0.5},
-            history: {gtaoHistory: ao.roles, gtaoHistoryDepth: aoDepth.roles},
-            frameUniforms: {gtaoEvaluate: trace, gtaoTemporal: temporal},
-            resetUniforms: {gtaoTemporal: {historyWeight: 0}}
-          }
-        ]
-      })
-    );
-    graph.add(
-      new GPUCommandEffectOperation<LightingFrame>({
-        id: 'indirect-lighting',
-        input: ambientColor,
-        output: importTexture('output', output, 'rgba8unorm'),
-        bindings: sharedBindings,
-        effects: [
-          {
-            effect: ssgi,
-            options: {resolutionScale: 0.5},
-            history: {ssgiHistory: diffuse.roles, ssgiHistoryDepth: diffuseDepth.roles},
-            frameUniforms: {ssgiTrace: trace, ssgiTemporal: temporal},
-            resetUniforms: {ssgiTemporal: {historyWeight: 0}}
-          }
-        ]
-      })
-    );
+    graph.add<GraphEffectsProps<LightingFrame, readonly [GTAOEffectOptions]>>(gpuEffects, {
+      id: 'ambient-occlusion',
+      input: importTexture('source', source, 'rgba8unorm'),
+      output: ambientColor,
+      bindings: sharedBindings,
+      effects: [
+        {
+          effect: gtao,
+          options: {resolutionScale: 0.5},
+          history: {gtaoHistory: ao.roles, gtaoHistoryDepth: aoDepth.roles},
+          frameUniforms: {gtaoEvaluate: trace, gtaoTemporal: temporal},
+          resetUniforms: {gtaoTemporal: {historyWeight: 0}}
+        }
+      ]
+    });
+    graph.add<GraphEffectsProps<LightingFrame, readonly [SSGIEffectOptions]>>(gpuEffects, {
+      id: 'indirect-lighting',
+      input: graph.getContribution<GPUGraphEffectsResult>('ambient-occlusion').output,
+      output: importTexture('output', output, 'rgba8unorm'),
+      bindings: sharedBindings,
+      effects: [
+        {
+          effect: ssgi,
+          options: {resolutionScale: 0.5},
+          history: {ssgiHistory: diffuse.roles, ssgiHistoryDepth: diffuseDepth.roles},
+          frameUniforms: {ssgiTrace: trace, ssgiTemporal: temporal},
+          resetUniforms: {ssgiTemporal: {historyWeight: 0}}
+        }
+      ]
+    });
     const compiled = own(graph.compile());
     expect(compiled.stats.physicalTransientTextureCount).toBeLessThan(
       compiled.stats.logicalTransientTextureCount

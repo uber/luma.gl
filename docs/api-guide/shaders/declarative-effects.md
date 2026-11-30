@@ -789,7 +789,7 @@ result. Effect options, pass ordering, and compute fallback selection use the
 same plan as `EffectRenderer`. The graph tracks each draw and dispatch with its
 texture uses, so effect-local scratch textures can be reused across passes
 when lifetimes allow. Use the command graph integration below for velocity TAA.
-Use `GPUCommandEffectOperation` on a command graph to bind retained roles to effect occurrences.
+Use `gpuEffects` with concrete graph views to bind retained roles on a WebGPU command graph.
 
 For WebGL, use `createEffectRenderOperation` from `@luma.gl/engine/effects`
 with the device-bound `GPUSimpleGraph`. Give it caller-owned input and
@@ -928,8 +928,8 @@ graph and history pairs after resizing.
 
 #### Chain graph GTAO and SSGI
 
-`GPUCommandEffectOperation` accepts the same effect definitions and construction
-options as `EffectRenderer`. Each occurrence can bind previous/current
+On a WebGPU command graph, `gpuEffects` accepts the same effect definitions and
+construction options as `EffectRenderer`. Each occurrence can bind previous/current
 history roles by resource name, map shader uniforms to named frame fields,
 and override uniforms on reset. These mappings also work for custom effects.
 
@@ -940,9 +940,15 @@ each pair from the effect's `resolutionScale` using rounded dimensions with
 a minimum of one pixel.
 
 ```ts
+import {
+  gpuEffects, gtao, ssgi,
+  type GraphEffectsProps, type GPUGraphEffectsResult,
+  type GTAOEffectOptions, type SSGIEffectOptions
+} from '@luma.gl/engine/effects';
+
 const geometryBindings = {depthTexture: depth, normalTexture: normals, velocityTexture: velocity};
 // ambientColor is a transient renderable and sampleable color view.
-graph.add(new GPUCommandEffectOperation({
+graph.add<GraphEffectsProps<LightingFrame, readonly [GTAOEffectOptions]>>(gpuEffects, {
   id: 'ambient-occlusion',
   input: sceneColor,
   output: ambientColor,
@@ -954,10 +960,10 @@ graph.add(new GPUCommandEffectOperation({
     frameUniforms: {gtaoEvaluate: traceUniforms, gtaoTemporal: temporalUniforms},
     resetUniforms: {gtaoTemporal: {historyWeight: 0}}
   }]
-}));
-graph.add(new GPUCommandEffectOperation({
+});
+graph.add<GraphEffectsProps<LightingFrame, readonly [SSGIEffectOptions]>>(gpuEffects, {
   id: 'indirect-lighting',
-  input: ambientColor,
+  input: graph.getContribution<GPUGraphEffectsResult>('ambient-occlusion').output,
   output: litColor,
   bindings: geometryBindings,
   effects: [{
@@ -967,9 +973,11 @@ graph.add(new GPUCommandEffectOperation({
     frameUniforms: {ssgiTrace: traceUniforms, ssgiTemporal: temporalUniforms},
     resetUniforms: {ssgiTemporal: {historyWeight: 0}}
   }]
-}));
+});
 ```
 
+Use the application’s frame parameter type in place of `LightingFrame`. For
+an effect stack nested in a command producer, use `gpuEffects.commands(props)`.
 Map the trace uniforms to frame fields for projection, inverse projection,
 and sampling index. Map the temporal uniforms to inverse projection and
 both jitter values. Each operation can supply its own `GPUGraphFrameHistory`
@@ -982,7 +990,7 @@ and leaves the last submitted state available for the next encoding.
 
 #### Retain screen-space reflections in a graph
 
-Add `ssr` to a `GPUCommandEffectOperation` with the same scene color, hardware
+Add `ssr` with `gpuEffects` with the same scene color, hardware
 depth, and normal/roughness views used for direct rendering. Use the
 `quality` preset or `resolutionScale` to choose the tracing resolution.
 
