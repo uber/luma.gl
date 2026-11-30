@@ -66,7 +66,7 @@ test('gpu-core named math operations compose with configured uploads', async ({s
   graph.add(gpuUpload, {output: 'offset', format: 'float32', data: new Float32Array([2, 1, 0])});
   graph.addInput('scale', {type: 'scalar', format: 'float32'});
   graph.add(gpuMultiplyAdd, {input: 'x', scale: 'scale', addend: 'offset', output: 'scaled'});
-  graph.add(gpuDotProduct, {left: 'scaled', right: 'x', output: 'total'});
+  graph.add([gpuDotProduct.bind({left: 'scaled', right: 'x', output: 'total'})]);
   const compiled = graph.compile<Record<'total', GPUVector<'float32'>>>(device, {
     outputs: ['total']
   });

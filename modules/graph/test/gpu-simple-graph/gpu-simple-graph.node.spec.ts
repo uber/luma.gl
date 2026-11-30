@@ -171,13 +171,15 @@ describe('GPUSimpleGraph semantic composition', () => {
     const group = composite.bind(
       [inputOperation, composite.bind([outputOperation], {id: 'inner'})],
       {
-        id: 'outer'
+        id: 'outer',
+        metadata: {workload: {steps: 2}}
       }
     );
     const program = new GPUGraph().add([group]);
     const graph = new GPUSimpleGraph(device);
     expect(graph.add([[group]])).toBe(graph);
     expect(graph.operationTree).toEqual(program.operationTree);
+    expect(graph.operationTree[0].metadata).toEqual({workload: {steps: 2}});
     expect(graph.operationTree[0].children?.[1].children?.[0]).toMatchObject({
       id: 'output',
       type: 'simple-graph-evaluator',

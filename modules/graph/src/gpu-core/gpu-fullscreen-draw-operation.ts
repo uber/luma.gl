@@ -8,7 +8,7 @@ import {valueDescriptors, type GPUGraphTextureDescriptor} from './gpu-graph-valu
 import type {GPUGraphOperationInstance} from './gpu-operation';
 import type {GPUGraphOperationContract} from './gpu-operation-contract';
 
-export type GPUFullscreenDrawOperationProps = {
+export type GPUDrawFullscreenProps = {
   id?: string;
   /** WGSL defining fn shade(textureCoordinates: vec2<f32>) -> vec4<f32>. */
   fragmentSource: string;
@@ -34,7 +34,8 @@ export class GPUFullscreenDrawOperation implements GPUGraphOperationInstance {
   readonly output: string;
   readonly outputDescriptor: GPUGraphTextureDescriptor<TextureFormatColor>;
 
-  constructor(props: GPUFullscreenDrawOperationProps) {
+  /** @deprecated Use `graph.add(gpuDrawFullscreen, props)` or `gpuDrawFullscreen.bind(props)`. */
+  constructor(props: GPUDrawFullscreenProps) {
     this.id = props.id ?? `${props.output}-fullscreen-draw`;
     this.fragmentSource = props.fragmentSource;
     this.inputs = Object.freeze({...props.inputs});
@@ -106,7 +107,10 @@ export class GPUFullscreenDrawOperation implements GPUGraphOperationInstance {
 /** Describe a fullscreen shader pass over graph textures. */
 export const gpuDrawFullscreen = {
   type: 'fullscreen-draw',
-  bind(props: GPUFullscreenDrawOperationProps): GPUFullscreenDrawOperation {
+  bind(props: GPUDrawFullscreenProps): GPUFullscreenDrawOperation {
     return new GPUFullscreenDrawOperation(props);
   }
 } as const satisfies GPUGraphOperation;
+
+/** @deprecated Use {@link GPUDrawFullscreenProps}. */
+export type GPUFullscreenDrawOperationProps = GPUDrawFullscreenProps;

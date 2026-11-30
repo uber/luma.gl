@@ -1,6 +1,6 @@
-# GPUCompactionOperation
+# gpuCompact
 
-`GPUCompactionOperation` is a WebGPU operation that stably selects `uint32` rows. It produces
+`gpuCompact` is a WebGPU operation that stably selects `uint32` rows. It produces
 two named values: a vector with sufficient **capacity** and a GPU scalar containing the
 **logical count**. Applications do not declare or allocate its intermediate storage.
 
@@ -34,12 +34,15 @@ compiled.destroy();
 | `flags` | Name of a packed `uint32` mask with the same total row count. Zero rejects; any nonzero value accepts. |
 | `output` | Name of the produced vector, with input-sized capacity and the input chunk partition. |
 | `count` | Name of the produced `uint32` scalar. |
-| `id` | Optional diagnostic identifier in the constructor form. |
+| `id` | Optional diagnostic identifier. |
 
 The accepted rows occupy one **global prefix** across the output's existing chunks, in source
 order. A chunk boundary is not a selection boundary. Input and flag chunk partitions may differ.
 Empty input writes count zero. Unwritten capacity beyond the count is unspecified and must not
 be treated as valid data.
+
+Use `gpuCompact.bind(props)` when compaction is the body of a conditional or loop. The
+`GPUCompactionOperation` constructor is deprecated.
 
 ## Capacity and logical count
 

@@ -11,7 +11,7 @@ input data when running the compiled graph.
 | --- | --- | --- |
 | Describes work to add to a graph | A lower camel case `gpu` name for the GPU operation. Prefer a verb such as `compact`; a recognized algorithm name such as `connectedComponents` also works. | `graph.add(gpuExpression, props)`, `graph.add(gpuConnectedComponents, props)` |
 | Attaches work immediately | A verb describing the mutation, with the destination graph as an argument | `appendEffects(graph, props)` |
-| Represents an operation implementation | A PascalCase class or interface | `GPUCompactionOperation`, `GPUGraphOperationInstance` |
+| Represents an operation implementation | A PascalCase class or interface | `GPUGraphOperationInstance`, `GPUCommandOperation` |
 | Holds device resources or persistent simulation state | A noun with an explicit lifecycle | `GPUVector`, `GPURigidBodyWorld` |
 
 A definition describes an operation independently of any particular use. Pass its
@@ -75,10 +75,8 @@ inspection. Grouping execution nodes introduces no synchronization boundary.
 
 The target convention for public GPU names reserves `GPU<Name>` and
 `GPU<Name>Props` outside an established family for a graph operation and its
-configuration. For example, `GPUCompact` and `GPUCompactProps` would name the
-bound operation and its props. The current exports are
-`GPUCompactionOperation` and `GPUCompactionOperationProps`. Shared graph
-concepts use a family prefix such as `GPUGraph` or `GPUCommand`.
+configuration. For instance, `GPUCompactProps` configures `gpuCompact`. Shared
+graph concepts use a family prefix such as `GPUGraph` or `GPUCommand`.
 
 Shared types for operation authors use the `GPUGraphOperation` prefix. For example,
 `GPUGraphOperationContract` describes logical resource access, and a
@@ -116,31 +114,37 @@ const compiled = graph.compile(device, {outputs: ['total']});
 
 Supply `scale` at execution. Multiply-add allocates `y` with the capacity and
 chunk partition of `x`. Dot product produces a scalar and can consume vectors
-with different chunk boundaries. Use the constructors `GPUGraphVectorMADD` and
-`GPUGraphDotProduct` when composing bound steps with compiler resource handles.
+with different chunk boundaries. Both definitions also accept typed compiler handles.
+For example, `gpuDotProduct.bind({left: inputVector, right: weightsVector, output: totalScalar})`
+can be nested in a bounded loop.
 
-| Package root | Operation |
+| Package root definition | Configuration type |
 | --- | --- |
-| `gpuExpression` | `GPUExpressionOperation` |
-| `gpuUpload`, `gpuCopy` | `GPUUploadOperation`, `GPUCopyOperation` |
-| `gpuCompact` | Declarative definition, added with a separate bindings argument. The constructor form is `GPUCompactionOperation`. |
-| `gpuReduce`, `gpuGroupAggregate` | `GPUGraphReduction`, `GPUGraphGroupAggregation` |
-| `gpuDrawFullscreen` | `GPUFullscreenDrawOperation` |
-| `gpuCommand` | `GPUCommandOperation` |
-| `cpuCallback` | `GPUCPUOperation`. The callback executes on the host. |
+| `gpuExpression` | `GPUExpressionProps` |
+| `gpuUpload`, `gpuCopy` | `GPUUploadProps`, `GPUCopyProps` |
+| `gpuCompact` | `GPUCompactProps` |
+| `gpuReduce`, `gpuGroupAggregate` | `GPUReduceProps`, `GPUGroupAggregateProps` |
+| `gpuDrawFullscreen` | `GPUDrawFullscreenProps` |
+| `gpuCommand` | `GPUCommandProps` |
+| `cpuCallback` | `CPUCallbackProps`. The callback executes on the host. |
 
-| Compiler authoring | Operation |
+| Compiler authoring definition | Configuration type |
 | --- | --- |
-| `gpuIf`, `gpuLoop` | `GPUConditionalOperation`, `GPULoopOperation` |
-| `gpuScalarLiteral` | `GPUGraphScalarLiteral` |
-| `scalarArithmetic`, `scalarCompare` | Configured definitions for `GPUGraphScalarOperation` |
-| `gpuMultiplyAdd`, `gpuDotProduct` | `GPUGraphVectorMADD`, `GPUGraphDotProduct` |
-| `gpuSparseMatVec` | `GPUGraphSpMV` |
-| `gpuRender` | `GPURenderOperation` |
-| `composite` | Configured definition for `GPUCompositeOperation`, also exported from the root |
+| `gpuIf`, `gpuLoop` | `GPUIfProps`, `GPULoopProps` |
+| `gpuScalarLiteral` | `GPUScalarLiteralProps` |
+| `scalarArithmetic`, `scalarCompare` | `GPUScalarArithmeticProps`, `GPUScalarCompareProps` |
+| `gpuMultiplyAdd`, `gpuDotProduct` | `GPUMultiplyAddProps`, `GPUDotProductProps`. Both accept named bindings or compiler handles. |
+| `gpuSparseMatVec` | `GPUSparseMatVecProps` |
+| `gpuRender` | `GPURenderProps` |
+| `composite` | An array of steps and optional `GPUGraphCompositeProps`. Also exported from the root. |
+
+Use `graph.add(definition, props)` for a top-level step in `GPUGraph`. Use
+`definition.bind(props)` to create a step for a conditional, a loop, a group, or
+a compatible `GPUSimpleGraph`. Existing constructors with equivalent definitions
+are deprecated; their returned instance types still describe bound work.
 
 Pass operation descriptions directly to `graph.add([...])` to build a sequence.
-Use `composite.bind(operations, {id})` when the group needs an identity. Scheduling
+Use `composite.bind(operations, {id, metadata})` when the group needs diagnostic details. Scheduling
 primitives such as `GPUScan` take concrete resource views and remain in the command API.
 
 ## Compose operations from two modules

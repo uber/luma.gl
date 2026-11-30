@@ -9,7 +9,7 @@ import {
   GPUGraph,
   GPUUploadOperation,
   gpuCopy,
-  GPUCompactionOperation,
+  gpuCompact,
   GPUExpressionOperation
 } from '@luma.gl/graph';
 import {
@@ -174,7 +174,7 @@ for (const flags of [[0, 2, 0, 7, 1], [0, 0, 0, 0, 0], [1, 1, 1, 1, 1], []]) {
     graph.add([
       new GPUUploadOperation({output: 'input', format: 'uint32', data: split(input)}),
       new GPUUploadOperation({output: 'flags', format: 'uint32', data: split(flags)}),
-      new GPUCompactionOperation({
+      gpuCompact.bind({
         input: 'input',
         flags: 'flags',
         output: 'selected',
@@ -306,7 +306,7 @@ for (const control of ['conditional', 'loop'])
           graph.compiler.vector(name, 'uint32', length, {external: true});
         const count = graph.compiler.scalar('count', 'uint32');
         const active = graph.compiler.scalar('active', 'uint32');
-        const body = new GPUCompactionOperation({
+        const body = gpuCompact.bind({
           input: 'input',
           flags: 'flags',
           output: 'output',

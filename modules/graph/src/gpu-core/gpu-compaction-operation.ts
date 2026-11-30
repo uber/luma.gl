@@ -4,21 +4,29 @@
 
 import {GPUCompaction} from './gpu-compaction';
 import type {GPUGraphOperationLoweringContext} from './gpu-graph-lowering';
-import {
-  BoundGraphOperation,
-  type GPUGraphOperation,
-  type GPUGraphOperationBindings
-} from './gpu-operation-definition';
+import {BoundGraphOperation, type GPUGraphOperation} from './gpu-operation-definition';
 
 const uintVector = {type: 'vector', format: 'uint32'} as const;
+
+const inputPorts = {input: uintVector, flags: uintVector};
+const outputPorts = {
+  output: {...uintVector, capacityLike: 'input'},
+  count: {type: 'scalar', format: 'uint32'}
+} as const;
+
+/** Named resources for stable compaction and an optional diagnostic identifier. */
+export type GPUCompactProps = Readonly<
+  Record<keyof typeof inputPorts | keyof typeof outputPorts, string>
+> & {id?: string};
 
 /** Stable WebGPU compaction. Output capacity follows input and count holds the valid row count. */
 export const gpuCompact = {
   type: 'compaction',
-  inputs: {input: uintVector, flags: uintVector},
-  outputs: {
-    output: {...uintVector, capacityLike: 'input'},
-    count: {type: 'scalar', format: 'uint32'}
+  inputs: inputPorts,
+  outputs: outputPorts,
+  /** Bind one compaction step for a composite, conditional, or loop. */
+  bind({id, ...bindings}: GPUCompactProps): BoundGraphOperation {
+    return new BoundGraphOperation(gpuCompact, bindings, id ?? `${bindings.output}-compaction`);
   },
   lower<Parameters>(
     context: GPUGraphOperationLoweringContext<Parameters>,
@@ -37,11 +45,13 @@ export const gpuCompact = {
   }
 } as const satisfies GPUGraphOperation;
 
-export type GPUCompactionOperationProps = GPUGraphOperationBindings<typeof gpuCompact> & {
-  id?: string;
-};
+/** @deprecated Use {@link GPUCompactProps}. */
+export type GPUCompactionOperationProps = GPUCompactProps;
 
-/** Constructor form for a bound compaction, including composition inside other operations. */
+/**
+ * Constructor form for a bound compaction.
+ * @deprecated Use `graph.add(gpuCompact, props)` or `gpuCompact.bind(props)` for nested steps.
+ */
 export class GPUCompactionOperation extends BoundGraphOperation {
   readonly props: Readonly<GPUCompactionOperationProps>;
   constructor(props: GPUCompactionOperationProps) {

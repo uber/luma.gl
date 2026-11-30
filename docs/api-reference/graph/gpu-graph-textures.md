@@ -8,12 +8,12 @@ operations on WebGPU; its evaluator API is unchanged.
 ## Declare and copy a texture
 
 ```typescript
-import {GPUGraph, GPUCopyOperation} from '@luma.gl/graph';
+import {GPUGraph, gpuCopy} from '@luma.gl/graph';
 
 const graph = new GPUGraph();
 // Alternatively: new GPUSimpleGraph(), imported from @luma.gl/graph/gpu-simple-graph.
 graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
-graph.add(new GPUCopyOperation({input: 'image', output: 'result'}));
+graph.add(gpuCopy.bind({input: 'image', output: 'result'}));
 
 const compiled = graph.compile(device, {outputs: {result: {type: 'texture', format: 'rgba8unorm'}}});
 const {result} = await compiled.run({inputs: {image: sourceTexture}});
@@ -27,7 +27,7 @@ compiled.destroy();
 The descriptor selects `result` and checks its format at compilation. The inferred result is
 `Texture | TextureView`: supplying a view as an output target returns that borrowed view.
 
-`GPUCopyOperation` preserves bytes, dimensions, and every selected mip/layer. It performs no
+`gpuCopy` preserves bytes, dimensions, and every selected mip/layer. It performs no
 sampling, conversion, resizing, or mip generation. Copies require single-sampled storage,
 `COPY_SRC` on the source, and `COPY_DST` on a supplied destination.
 

@@ -16,14 +16,14 @@ Both forms use the same declarations and operations.
 ## Declare, initialize, and advance
 
 ```typescript
-import {GPUGraph, GPUExpressionOperation, GPUCopyOperation} from '@luma.gl/graph';
+import {GPUGraph, gpuExpression, gpuCopy} from '@luma.gl/graph';
 
 const graph = new GPUGraph();
 graph.addInput('factor', {type: 'scalar', format: 'float32'});
 graph.addState('positions', {type: 'vector', format: 'float32x2'});
 graph.add([
-  new GPUExpressionOperation({output: 'nextPositions', expression: 'positions * factor'}),
-  new GPUCopyOperation({input: 'nextPositions', target: 'positions'})
+  gpuExpression.bind({output: 'nextPositions', expression: 'positions * factor'}),
+  gpuCopy.bind({input: 'nextPositions', target: 'positions'})
 ]);
 const compiled = graph.compile(device, {outputs: ['positions']});
 

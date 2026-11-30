@@ -324,17 +324,17 @@ graph. No deck.gl migration is part of this API change.
 
 ## CPU callbacks and dynamically sized results
 
-Reusable SimpleGraph programs accept `GPUCPUOperation`, imported from `@luma.gl/graph`.
+Reusable SimpleGraph programs accept a step from `cpuCallback.bind(props)`. Import `cpuCallback` from `@luma.gl/graph`.
 The same operation also runs in `GPUGraph` on WebGPU. SimpleGraph supports CPU execution
 through `new GPUSimpleGraph().compile(device)`; evaluator recipes are not supported.
 
 ```typescript
-import {GPUCPUOperation, GPUExpressionOperation} from '@luma.gl/graph';
+import {cpuCallback, gpuExpression} from '@luma.gl/graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 const graph = new GPUSimpleGraph();
 graph.addInput('positions', {type: 'vector', format: 'float32x2'});
-graph.add(new GPUCPUOperation({
+graph.add(cpuCallback.bind({
   id: 'tessellate',
   inputs: {positions: 'positions'},
   outputs: {
@@ -348,7 +348,7 @@ graph.add(new GPUCPUOperation({
     return {meshPositions: mesh.positions, meshIndices: mesh.indices};
   }
 }));
-graph.add(new GPUExpressionOperation({output: 'scaled', expression: 'meshPositions * 2'}));
+graph.add(gpuExpression.bind({output: 'scaled', expression: 'meshPositions * 2'}));
 const compiled = graph.compile(device, {outputs: {scaled: {type: 'vector', format: 'float32x2'}, meshIndices: {type: 'vector', format: 'uint32'}}});
 const results = await compiled.run({inputs: {positions: positionsVector}});
 ```

@@ -15,6 +15,7 @@ export {
   GraphTextureView,
   GraphVectorView,
   composite,
+  type GPUGraphCompositeProps,
   GPUGraph,
   GPUGraphScalar,
   GPUGraphVector,
@@ -163,6 +164,7 @@ export type {
 
 export {gpuExpression, GPUExpressionOperation} from './gpu-core/gpu-expression-operation';
 export type {
+  GPUExpressionProps,
   GPUExpressionOperationProps,
   GPUExpressionAST
 } from './gpu-core/gpu-expression-operation';
@@ -212,13 +214,21 @@ export {
   gpuDrawFullscreen,
   GPUFullscreenDrawOperation
 } from './gpu-core/gpu-fullscreen-draw-operation';
-export type {GPUFullscreenDrawOperationProps} from './gpu-core/gpu-fullscreen-draw-operation';
 export type {
+  GPUDrawFullscreenProps,
+  GPUFullscreenDrawOperationProps
+} from './gpu-core/gpu-fullscreen-draw-operation';
+export type {
+  GPUUploadProps,
   GPUUploadOperationProps,
+  GPUCopyProps,
   GPUCopyOperationProps
 } from './gpu-core/gpu-transfer-operation';
 export {gpuCompact, GPUCompactionOperation} from './gpu-core/gpu-compaction-operation';
-export type {GPUCompactionOperationProps} from './gpu-core/gpu-compaction-operation';
+export type {
+  GPUCompactProps,
+  GPUCompactionOperationProps
+} from './gpu-core/gpu-compaction-operation';
 
 export {GPUGraphState} from './gpu-core/gpu-graph-state';
 export type {GPUGraphStateBindings, GPUGraphStateOptions} from './gpu-core/gpu-graph-state';
@@ -232,6 +242,7 @@ export type {
 
 export {cpuCallback, GPUCPUOperation} from './gpu-core/gpu-cpu-operation';
 export type {
+  CPUCallbackProps,
   GPUCPUOperationProps,
   GPUCPUArray,
   GPUCPUVector,
@@ -245,7 +256,9 @@ export {
   GPUGraphReduction
 } from './gpu-core/gpu-semantic-aggregation-operation';
 export type {
+  GPUGroupAggregateProps,
   GPUGraphGroupAggregationProps,
+  GPUReduceProps,
   GPUGraphReductionProps
 } from './gpu-core/gpu-semantic-aggregation-operation';
 
@@ -254,6 +267,7 @@ export type {GPURenderInputsProps} from './gpu-core/gpu-render-inputs';
 
 export {gpuCommand, GPUCommandOperation} from './gpu-core/gpu-command-operation';
 export type {
+  GPUCommandProps,
   GPUCommandOperationProps,
   GPUCommandOperationContext
 } from './gpu-core/gpu-command-operation';

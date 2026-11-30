@@ -73,6 +73,7 @@ export type {
 } from '../gpu-core/gpu-command-graph';
 
 export {composite, GPUGraph} from '../gpu-core/gpu-graph';
+export type {GPUGraphCompositeProps} from '../gpu-core/gpu-graph';
 export {
   GPUGraphScalar,
   GPUGraphVector,

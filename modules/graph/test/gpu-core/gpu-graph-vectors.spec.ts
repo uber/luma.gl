@@ -9,8 +9,8 @@ import {GPUData} from '@luma.gl/graph/gpu-data';
 import {
   GPUGraph,
   GPUGraphCompiler,
-  GPUGraphVectorMADD,
-  GPUGraphDotProduct,
+  gpuMultiplyAdd,
+  gpuDotProduct,
   GPUGraphScalarLiteral,
   GPUConditionalOperation
 } from '@luma.gl/graph/gpu-core';
@@ -50,8 +50,8 @@ for (const enabled of [0, 1]) {
       new GPUConditionalOperation({
         predicate: {id: 'enabled', source: 'gpu', value: active},
         body: [
-          new GPUGraphVectorMADD({input, addend, output, scale}),
-          new GPUGraphDotProduct({left: input, right: addend, output: total})
+          gpuMultiplyAdd.bind({input, addend, output, scale}),
+          gpuDotProduct.bind({left: input, right: addend, output: total})
         ]
       })
     ]);
@@ -129,7 +129,7 @@ for (const outputAlias of ['input', 'addend', 'both'] as const) {
       const scale = program.compiler.scalar('scale', 'float32');
       program.add([
         new GPUGraphScalarLiteral({output: scale, value: 2}),
-        new GPUGraphVectorMADD({input, addend, output, scale})
+        gpuMultiplyAdd.bind({input, addend, output, scale})
       ]);
       const compilation = new GPUGraphCompiler(device).compile(program, {
         vectors: {input: inputData, addend: addendData}

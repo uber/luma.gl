@@ -11,7 +11,7 @@ import type {GPUGraphOperationInstance} from './gpu-operation';
 
 /** Parsed math.gl syntax tree. Only the documented numeric GPU subset is accepted. */
 export type GPUExpressionAST = ReturnType<typeof parse>;
-export type GPUExpressionOperationProps = {
+export type GPUExpressionProps = {
   id?: string;
   output: string;
   expression: string | GPUExpressionAST;
@@ -31,9 +31,10 @@ export class GPUExpressionOperation implements GPUGraphOperationInstance {
   readonly id: string;
   readonly output: string;
   readonly expression: string | GPUExpressionAST;
-  readonly integerRounding: NonNullable<GPUExpressionOperationProps['integerRounding']>;
+  readonly integerRounding: NonNullable<GPUExpressionProps['integerRounding']>;
 
-  constructor(props: GPUExpressionOperationProps) {
+  /** @deprecated Use `graph.add(gpuExpression, props)` or `gpuExpression.bind(props)`. */
+  constructor(props: GPUExpressionProps) {
     this.id = props.id ?? `${props.output}-expression`;
     this.output = props.output;
     this.expression = props.expression;
@@ -313,7 +314,7 @@ export function getGPUExpressionFormat(
 export const gpuExpression = {
   type: 'expression',
   getContract(
-    props: GPUExpressionOperationProps
+    props: GPUExpressionProps
   ): GPUGraphOperationContract & {[parsedExpression]?: GPUExpression} {
     const expression = parseGPUExpression(props.expression);
     const references = getGPUExpressionReferences(expression);
@@ -347,7 +348,10 @@ export const gpuExpression = {
       ]
     };
   },
-  bind(props: GPUExpressionOperationProps): GPUExpressionOperation {
+  bind(props: GPUExpressionProps): GPUExpressionOperation {
     return new GPUExpressionOperation(props);
   }
 } as const satisfies GPUGraphOperation;
+
+/** @deprecated Use {@link GPUExpressionProps}. */
+export type GPUExpressionOperationProps = GPUExpressionProps;

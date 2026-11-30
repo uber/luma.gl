@@ -6,7 +6,7 @@ import {assert} from '@luma.gl/core';
 import {
   GPUCommandOperation,
   type GPUCommandOperationContext,
-  type GPUCommandOperationProps
+  type GPUCommandProps
 } from '../gpu-core/gpu-command-operation';
 import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
 import {GPURasterBandMath, type GPURasterBandMathProps} from './gpu-raster-band-math';
@@ -104,7 +104,7 @@ function bindRasterOperation(
   outputs: Readonly<Record<string, GPURasterScalarFormat>>,
   length: number,
   threshold: string | undefined,
-  createNodes: GPUCommandOperationProps['createNodes']
+  createNodes: GPUCommandProps['createNodes']
 ): GPUCommandOperation {
   const bandValues = bands.map(band => band.values);
   const masks = bands.flatMap(band => (band.validity === undefined ? [] : [band.validity]));

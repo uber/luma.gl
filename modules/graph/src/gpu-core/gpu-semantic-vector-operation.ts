@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {assert} from '@luma.gl/core';
 import {GPUDotProductScalar} from './gpu-dot-product-scalar';
 import {GPUVectorScalarMADD} from './gpu-elementwise-scalar';
-import type {GPUGraphOperation} from './gpu-operation-definition';
+import {BoundGraphOperation, type GPUGraphOperation} from './gpu-operation-definition';
 import type {GPUGraphOperationLoweringContext} from './gpu-graph-lowering';
 import type {GPUGraphOperationContract} from './gpu-operation-contract';
 import type {GPUGraphOperationInstance, GPUOperationMetadata} from './gpu-operation';
@@ -26,6 +27,7 @@ export class GPUGraphVectorMADD implements GPUGraphOperationInstance {
   readonly type = 'vector-madd';
   readonly id: string;
   readonly metadata: GPUOperationMetadata;
+  /** @deprecated Use `graph.add(gpuMultiplyAdd, props)` or `gpuMultiplyAdd.bind(props)`. */
   constructor(
     readonly props: {
       id?: string;
@@ -63,6 +65,7 @@ export class GPUGraphDotProduct implements GPUGraphOperationInstance {
   readonly type = 'dot-product';
   readonly id: string;
   readonly metadata: GPUOperationMetadata;
+  /** @deprecated Use `graph.add(gpuDotProduct, props)` or `gpuDotProduct.bind(props)`. */
   constructor(
     readonly props: {
       id?: string;
@@ -87,11 +90,29 @@ export class GPUGraphDotProduct implements GPUGraphOperationInstance {
 const vector = {type: 'vector', format: 'float32'} as const;
 const scalar = {type: 'scalar', format: 'float32'} as const;
 
+/** Bind multiply-add using names or typed compiler handles. */
+export type GPUMultiplyAddProps =
+  | {id?: string; input: string; scale: string; addend: string; output: string}
+  | GPUGraphVectorMADD['props'];
+
 /** Broadcast multiply-add over named float32 ports. Output capacity follows the input. */
 export const gpuMultiplyAdd = {
   type: 'vector-madd',
   inputs: {input: vector, scale: scalar, addend: vector},
   outputs: {output: {...vector, capacityLike: 'input'}},
+  bind({id, input, scale, addend, output}: GPUMultiplyAddProps): GPUGraphOperationInstance {
+    if (typeof input === 'string') {
+      // Named bindings and compiler handles are separate authoring forms.
+      assert(typeof scale === 'string' && typeof addend === 'string' && typeof output === 'string');
+      return new BoundGraphOperation(
+        gpuMultiplyAdd,
+        {input, scale, addend, output},
+        id ?? `${output}-vector-madd`
+      );
+    }
+    assert(typeof scale !== 'string' && typeof addend !== 'string' && typeof output !== 'string');
+    return new GPUGraphVectorMADD({id, input, scale, addend, output});
+  },
   lower<Parameters>(
     context: GPUGraphOperationLoweringContext<Parameters>,
     {input, scale, addend, output}: Readonly<Record<string, string>> | GPUGraphVectorMADD['props'],
@@ -115,11 +136,29 @@ export const gpuMultiplyAdd = {
   }
 } as const satisfies GPUGraphOperation;
 
+/** Bind dot product using names or typed compiler handles. */
+export type GPUDotProductProps =
+  | {id?: string; left: string; right: string; output: string}
+  | GPUGraphDotProduct['props'];
+
 /** Whole-vector float32 dot product writing a named scalar. */
 export const gpuDotProduct = {
   type: 'dot-product',
   inputs: {left: vector, right: vector},
   outputs: {output: scalar},
+  bind({id, left, right, output}: GPUDotProductProps): GPUGraphOperationInstance {
+    if (typeof left === 'string') {
+      // Named bindings and compiler handles are separate authoring forms.
+      assert(typeof right === 'string' && typeof output === 'string');
+      return new BoundGraphOperation(
+        gpuDotProduct,
+        {left, right, output},
+        id ?? `${output}-dot-product`
+      );
+    }
+    assert(typeof right !== 'string' && typeof output !== 'string');
+    return new GPUGraphDotProduct({id, left, right, output});
+  },
   lower<Parameters>(
     context: GPUGraphOperationLoweringContext<Parameters>,
     {left, right, output}: Readonly<Record<string, string>> | GPUGraphDotProduct['props'],

@@ -55,6 +55,7 @@ export class GPUCompositeOperation<Operation extends GPUGraphStep = GPUGraphStep
   readonly operations: readonly Operation[];
   readonly metadata?: GPUOperationMetadata;
 
+  /** @deprecated Add a step array directly or use `composite.bind(steps, props)` for a named group. */
   constructor(
     props:
       | readonly Operation[]

@@ -13,15 +13,15 @@ private temporaries; callers do not need to declare every intermediate value.
 ## Declare the interface, add operations
 
 ```typescript
-import {GPUGraph, GPUExpressionOperation} from '@luma.gl/graph';
+import {GPUGraph, gpuExpression} from '@luma.gl/graph';
 
 const graph = new GPUGraph();
 graph.addInput('positions', {type: 'vector', format: 'float32x3'});
 graph.addInput('scale', {type: 'scalar', format: 'float32'});
 
 graph.add([
-  new GPUExpressionOperation({output: 'scaled', expression: 'positions * scale'}),
-  new GPUExpressionOperation({output: 'lengths', expression: 'length(scaled)'})
+  gpuExpression.bind({output: 'scaled', expression: 'positions * scale'}),
+  gpuExpression.bind({output: 'lengths', expression: 'length(scaled)'})
 ]);
 
 const compiled = graph.compile(device, {outputs: {lengths: {type: 'vector', format: 'float32'}}});

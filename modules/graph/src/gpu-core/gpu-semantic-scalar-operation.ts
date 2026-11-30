@@ -31,6 +31,7 @@ export class GPUGraphScalarOperation implements GPUGraphOperationInstance {
   readonly output: GPUGraphScalar;
   readonly metadata: GPUOperationMetadata;
 
+  /** @deprecated Use `scalarArithmetic` or `scalarCompare` with graph.add() or .bind(). */
   constructor(props: {
     id?: string;
     operation: GPUScalarOperation;
@@ -55,28 +56,34 @@ export class GPUGraphScalarOperation implements GPUGraphOperationInstance {
   }
 }
 
+/** Configuration for {@link scalarArithmetic}. */
+export type GPUScalarArithmeticProps = {
+  id?: string;
+  operation: GPUScalarArithmeticOperation;
+  left: GPUGraphScalar;
+  right?: GPUGraphScalar;
+  output: GPUGraphScalar;
+};
+
 export const scalarArithmetic = {
   type: 'scalar-operation',
-  bind(props: {
-    id?: string;
-    operation: GPUScalarArithmeticOperation;
-    left: GPUGraphScalar;
-    right?: GPUGraphScalar;
-    output: GPUGraphScalar;
-  }): GPUGraphScalarOperation {
+  bind(props: GPUScalarArithmeticProps): GPUGraphScalarOperation {
     return new GPUGraphScalarOperation(props);
   }
 } as const satisfies GPUGraphOperation;
 
+/** Configuration for {@link scalarCompare}. */
+export type GPUScalarCompareProps = {
+  id?: string;
+  operation: GPUScalarComparisonOperation;
+  left: GPUGraphScalar;
+  right: GPUGraphScalar;
+  output: GPUGraphScalar<'uint32'>;
+};
+
 export const scalarCompare = {
   type: 'scalar-operation',
-  bind(props: {
-    id?: string;
-    operation: GPUScalarComparisonOperation;
-    left: GPUGraphScalar;
-    right: GPUGraphScalar;
-    output: GPUGraphScalar<'uint32'>;
-  }): GPUGraphScalarOperation {
+  bind(props: GPUScalarCompareProps): GPUGraphScalarOperation {
     return new GPUGraphScalarOperation(props);
   }
 } as const satisfies GPUGraphOperation;

@@ -17,8 +17,11 @@ this reference also covers the advanced, concrete-dimension compiler interface.
 Built-in reusable operations include
 [GPUUploadOperation and GPUCopyOperation](/docs/api-reference/graph/gpu-transfer-operations),
 which also work in reusable SimpleGraph, and WebGPU
-[GPUCompactionOperation](/docs/api-reference/graph/gpu-compaction-operation), which produces
+[gpuCompact](/docs/api-reference/graph/gpu-compaction-operation), which produces
 capacity and a GPU logical count.
+
+Existing code can migrate from the deprecated `GPUCompactionOperation` constructor to
+`graph.add(gpuCompact, props)` or `gpuCompact.bind(props)`.
 
 <GPUOperationContract operation="gpu-graph" />
 

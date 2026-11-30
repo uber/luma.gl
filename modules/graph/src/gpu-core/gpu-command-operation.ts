@@ -25,7 +25,7 @@ export type GPUCommandOperationContext<Parameters = void> = {
   resolveTextureView<Format extends TextureFormat>(port: string): GraphTextureView<Format>;
 };
 
-export type GPUCommandOperationProps<Parameters = void> = {
+export type GPUCommandProps<Parameters = void> = {
   id: string;
   /** Port names map to logical graph value names declared by the contract. */
   ports: Readonly<Record<string, string>>;
@@ -40,9 +40,10 @@ export class GPUCommandOperation<Parameters = void> implements GPUGraphOperation
   readonly id: string;
   readonly ports: Readonly<Record<string, string>>;
   readonly contract: GPUGraphOperationContract;
-  readonly createNodes: GPUCommandOperationProps<Parameters>['createNodes'];
+  readonly createNodes: GPUCommandProps<Parameters>['createNodes'];
 
-  constructor(props: GPUCommandOperationProps<Parameters>) {
+  /** @deprecated Use `graph.add(gpuCommand, props)` or `gpuCommand.bind(props)`. */
+  constructor(props: GPUCommandProps<Parameters>) {
     this.id = props.id;
     this.ports = Object.freeze({...props.ports});
     this.contract = props.contract;
@@ -76,9 +77,10 @@ export class GPUCommandOperation<Parameters = void> implements GPUGraphOperation
 /** Describe work lowered to command nodes for each invocation. */
 export const gpuCommand = {
   type: 'command-operation',
-  bind<Parameters = void>(
-    props: GPUCommandOperationProps<Parameters>
-  ): GPUCommandOperation<Parameters> {
+  bind<Parameters = void>(props: GPUCommandProps<Parameters>): GPUCommandOperation<Parameters> {
     return new GPUCommandOperation<Parameters>(props);
   }
 } as const satisfies GPUGraphOperation;
+
+/** @deprecated Use {@link GPUCommandProps}. */
+export type GPUCommandOperationProps<Parameters = void> = GPUCommandProps<Parameters>;

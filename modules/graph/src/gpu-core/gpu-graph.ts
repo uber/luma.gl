@@ -18,6 +18,7 @@ import {
   GPUCompositeOperation,
   getGPUOperationTree,
   type GPUOperationLike,
+  type GPUOperationMetadata,
   type GPUOperationTree,
   type GPUGraphStep
 } from './gpu-operation';
@@ -256,13 +257,16 @@ export class GPUGraph {
       throw new Error(`${this.id} accepts GPU operations only`);
   }
 }
+/** Optional diagnostics for a named group of bound steps. */
+export type GPUGraphCompositeProps = {id?: string; metadata?: GPUOperationMetadata};
+
 export const composite = {
   type: 'composite',
   bind<Operation extends GPUGraphStep>(
     operations: readonly Operation[],
-    props: {id?: string} = {}
+    props: GPUGraphCompositeProps = {}
   ): GPUCompositeOperation<Operation> {
-    return new GPUCompositeOperation({id: props.id, operations});
+    return new GPUCompositeOperation({...props, operations});
   }
 } as const satisfies GPUGraphOperation;
 
