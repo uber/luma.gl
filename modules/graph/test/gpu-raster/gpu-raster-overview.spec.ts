@@ -92,7 +92,9 @@ it('GPURaster analytical overview skips invalid/nodata samples and preserves rag
     sum: importView(graph, 'sum', overviewBuffers.sums, 'float32', outputLength, 4),
     validCount: importView(graph, 'count', overviewBuffers.counts, 'uint32', outputLength, 4)
   } satisfies GPURasterOverviewProps;
-  expect(() => graph.add(gpuRasterOverview, {...props, maximumInputValidCount: 0})).toThrow();
+  expect(() =>
+    graph.add(gpuRasterOverview, {...props, sum: undefined, maximumInputValidCount: 0})
+  ).toThrow();
   graph.add(gpuRasterOverview, props);
   const first = graph.getContribution(props.id, gpuRasterOverview);
   const finalValues = makeGuardedBuffer(device, 'float32', [0], 1);
