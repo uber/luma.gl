@@ -221,6 +221,11 @@
       "types": "./dist/gpu-simple-graph/operations/webgpu/index.d.ts",
       "import": "./dist/gpu-simple-graph/operations/webgpu/index.js",
       "require": "./dist/gpu-simple-graph/operations/webgpu/index.cjs"
+    },
+    "./execution": {
+      "types": "./dist/execution/index.d.ts",
+      "import": "./dist/execution/index.js",
+      "require": "./dist/execution/index.cjs"
     }
   },
   "peerDependencies": {

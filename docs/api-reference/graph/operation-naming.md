@@ -135,7 +135,7 @@ with different chunk boundaries. Both definitions also accept typed compiler han
 For example, `gpuDotProduct.bind({left: inputVector, right: weightsVector, output: totalScalar})`
 can be nested in a bounded loop.
 
-| Package root definition | Configuration type |
+| `/gpu-graph` definition | Configuration type |
 | --- | --- |
 | `gpuExpression` | `GPUExpressionProps` |
 | `gpuUpload`, `gpuCopy` | `GPUUploadProps`, `GPUCopyProps` |
@@ -153,7 +153,7 @@ can be nested in a bounded loop.
 | `gpuMultiplyAdd`, `gpuDotProduct` | `GPUMultiplyAddProps`, `GPUDotProductProps`. Both accept named bindings or compiler handles. |
 | `gpuSparseMatVec` | `GPUSparseMatVecProps` |
 | `gpuRender` | `GPURenderProps` |
-| `composite` | An array of steps and optional `GPUGraphCompositeProps`. Also exported from the root. |
+| `composite` | An array of steps and optional `GPUGraphCompositeProps`. Also available from `/gpu-graph`. |
 
 Use `graph.add(definition, props)` for a top-level step in `GPUGraph`. Use
 `definition.bind(props)` to create a step for a conditional, a loop, a group, or

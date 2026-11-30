@@ -17,6 +17,7 @@ These are the imports used for each task in this guide.
 | --- | --- | --- |
 | Author and execute a reusable WebGPU program | `/gpu-graph` | `GPUGraph`, `gpuExpression`. Both `run()` and caller-owned encoding use this entry. |
 | Implement a lowering or encode concrete passes | [`/gpu-graph`](./entry-points/gpu-graph.md) | `GPUGraphCompiler`, `GPUCommandGraph`, resource handles and execution plans |
+| Dispatch a standalone compute or render kernel | `/execution` | `Kernel`, `RenderKernel` |
 | Use a built-in numerical primitive | `/gpu-core` | `GPUMatVec` and `GPUMatMul` |
 | Supply actual storage or convert Arrow data | `/gpu-data`, `/arrow` | `GPUData` and `GPUVector` hold chunks. Describe input formats with plain objects. |
 | Run portable operations or build a lazy evaluator recipe | [`/gpu-simple-graph`](./gpu-simple-graph.md#choose-an-authoring-mode) | Choose an authoring mode first. The CPU, WebGL and WebGPU backend entries are for explicit backend setup. |

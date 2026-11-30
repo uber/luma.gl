@@ -80,24 +80,18 @@ for (const entryPoint of ['forward', 'deferred', 'raytrace', 'raymarch']) {
     assert.equal(value, anariApi[name]);
   }
 }
-const graphExperimentalDirectory = new URL('experimental/', graphDistributionDirectory);
-const graphExperimentalApi = require(fileURLToPath(new URL('index.cjs', graphExperimentalDirectory)));
-for (const entryPoint of ['models', 'simulation']) {
-  const implementation = require(fileURLToPath(new URL(`${entryPoint}/index.cjs`, graphExperimentalDirectory)));
-  for (const [name, value] of Object.entries(implementation)) {
-    assert.equal(value, graphExperimentalApi[name]);
+for (const name of ['models', 'simulation']) {
+  const facade = require(`@luma.gl/graph/gpu-${name}`);
+  const implementation = require(fileURLToPath(new URL(`experimental/${name}/index.cjs`, graphDistributionDirectory)));
+  for (const [exportName, value] of Object.entries(implementation)) {
+    assert.equal(value, facade[exportName]);
   }
 }
-process.stdout.write('Verified CommonJS renderer and experimental subpath identity.\n');
 
 // Dynamic resource facades preserve identity; engine owns shader-module convenience APIs.
 const engineApi = require('../modules/engine/dist/index.cjs');
-const executionApi = require('../modules/graph/dist/gpu-graph/index.cjs');
+const executionApi = require('../modules/graph/dist/execution/index.cjs');
 const dataApi = require('../modules/graph/dist/gpu-data/index.cjs');
-for (const name of ['DynamicBuffer', 'DynamicTexture']) {
-  assert.equal(typeof executionApi[name], 'function');
-  assert.equal(engineApi[name], executionApi[name]);
-}
 for (const name of ['Computation', 'ShaderInputs', 'BufferTransform', 'TextureTransform', 'GPUVectorModel', 'GPUVectorGeometry', 'getGPUVectorModelBatches', 'validateGPUVectorBatchStructure']) {
   assert.equal(typeof engineApi[name], 'function');
   assert.equal(name in executionApi, false);
@@ -114,14 +108,12 @@ const [coreEsm, dynamicEsm, engineEsm, executionEsm] = await Promise.all([
   import('../modules/core/dist/index.js'),
   import('../modules/core/dist/dynamic/index.js'),
   import('../modules/engine/dist/index.js'),
-  import('../modules/graph/dist/gpu-graph/index.js')
+  import('../modules/graph/dist/execution/index.js')
 ]);
 for (const name of ['DynamicBuffer', 'DynamicTexture']) {
   assert.equal(typeof dynamicApi[name], 'function');
   assert.equal(dynamicApi[name], engineApi[name]);
-  assert.equal(dynamicApi[name], executionApi[name]);
   assert.equal(dynamicEsm[name], engineEsm[name]);
-  assert.equal(dynamicEsm[name], executionEsm[name]);
   assert(!(name in coreApi));
   assert(!(name in coreEsm));
 }

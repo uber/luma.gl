@@ -4,7 +4,7 @@
 
 import {Texture} from '@luma.gl/core';
 import {RenderKernel} from '../../../execution/compute/render-kernel';
-import {getPlatformInfo} from '../../../execution/utils/get-platform-info';
+import {getPlatformInfo} from '@luma.gl/core';
 import {GLSLShaderAssembler} from '@luma.gl/shaders/glsl';
 import {OperationHandler} from '../../operation/operation';
 import {GPUDataEvaluator} from '../../operation/gpu-data-evaluator';

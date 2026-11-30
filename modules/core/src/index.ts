@@ -322,3 +322,5 @@ export {
   _getTextureFormatDefinition,
   _getTextureFormatTable
 } from './shadertypes/index';
+
+export {getPlatformInfo} from './api/adapter-utils/get-platform-info';

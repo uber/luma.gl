@@ -1224,7 +1224,7 @@ The benchmark does not automatically select arithmetic or relax application tole
 
 ### Production table-consumer benchmarks
 
-`runProjectionTableBenchmark()` from the optional `/gpu-project-benchmarks` entry point compares
+`runProjectionTableBenchmark()` from the optional `/gpu-project/benchmarks` entry point compares
 the real `ProjectionTableTransform` CPU adapter with its `GPUProjectionTable` materialization:
 
 ```typescript
@@ -1379,7 +1379,7 @@ upload data or submit commands. Those operations remain caller-owned.
 
 ## Fixed-arithmetic routing measurements and execution selection
 
-The optional `gpu-project-benchmarks` entry point exports `runProjectionRoutingBenchmark(device,
+The optional `gpu-project/benchmarks` entry point exports `runProjectionRoutingBenchmark(device,
 options)`. Supply one double-single plan, coordinates, independent oracle and explicit error budget.
 It uses identical coefficients for scan/index full-program qualification, then times lookup-only
 shaders and verifies their selected IDs agree before/after measurement. Reports include index

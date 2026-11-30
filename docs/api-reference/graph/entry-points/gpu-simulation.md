@@ -9,4 +9,6 @@ The [fire simulation reference](/docs/api-reference/experimental/volumetric-fire
 shows how to supply step options, draw the updated volume, and submit or discard both
 in one frame.
 
+For particle advection and trajectory history, see the [scientific flow tracer](../../experimental/scientific-flow-tracer.md).
+
 See the [package reference](../README.md) for related APIs.
