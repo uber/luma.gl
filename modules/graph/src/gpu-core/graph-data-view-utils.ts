@@ -74,7 +74,9 @@ export function getViewBinding(
 }
 
 /** Returns the aligned byte range made available to a logical data view binding. @internal */
-export function getViewBindingRange(view: GraphDataView): GraphDataViewBindingRange {
+export function getViewBindingRange(
+  view: Pick<GraphDataView, 'byteOffset' | 'byteStride' | 'rowByteLength' | 'length'>
+): GraphDataViewBindingRange {
   const alignedByteOffset =
     Math.floor(view.byteOffset / STORAGE_BINDING_ALIGNMENT) * STORAGE_BINDING_ALIGNMENT;
   const prefixByteLength = view.byteOffset - alignedByteOffset;
@@ -89,7 +91,7 @@ export function getViewBindingRange(view: GraphDataView): GraphDataViewBindingRa
 }
 
 /** Returns the view offset in 32-bit components from its aligned storage binding. */
-export function getViewElementOffset(view: GraphDataView): number {
+export function getViewElementOffset(view: Pick<GraphDataView, 'byteOffset'>): number {
   if (view.byteOffset % UINT32_BYTE_LENGTH !== 0) {
     throw new Error('GraphDataView storage binding must be uint32-aligned');
   }
@@ -108,7 +110,7 @@ export function doGraphDataViewsOverlap(first: GraphDataView, second: GraphDataV
 }
 
 /** Creates a packed, fixed-width graph-owned transient buffer and a typed view spanning it. */
-export function createTransientView<T extends VertexFormat, Parameters>(
+export function createTransientView<T extends GPUVectorFormat, Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
   format: T,
@@ -216,3 +218,6 @@ export function validateMatchingVectorTopology(
     throw new Error(`${name} must preserve the same chunk topology`);
   }
 }
+
+/** One packed uint32 flag per source row, in source order and with matching chunk boundaries. */
+export type GPURowSelectionMask = GraphDataView<'uint32'> | GraphVectorView<'uint32'>;

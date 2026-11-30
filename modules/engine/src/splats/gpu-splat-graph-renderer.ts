@@ -2,19 +2,35 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert, Buffer, type CommandEncoder, type Device, type ShaderLayout} from '@luma.gl/core';
+import {
+  assert,
+  Buffer,
+  type CommandEncoder,
+  type Device,
+  type RenderPass,
+  type RenderPipeline,
+  type RenderPipelineParameters,
+  type ShaderLayout
+} from '@luma.gl/core';
 import {Computation, Model} from '@luma.gl/engine';
 import {
   DrawCommandBuffer,
+  getViewBindingRange,
+  getViewElementOffset,
   GPUCommandGraph,
   GPUCommandGraphEncoding,
   GPUSort,
   type CompiledGPUCommandGraph,
+  type GPUCommandGraphExecution,
+  type GPUGraphFrame,
   type GPUCommandGraphStats,
   type GraphBufferHandle,
   type GraphDataView,
   type GraphImportedBuffer
 } from '@luma.gl/graph/gpu-core';
+import type {GPUVector} from '@luma.gl/graph/gpu-data';
+import {SplatFrameRecording, writeSplatBuffer} from './splat-frame-recording';
+import {bindSplatPipeline} from './splat-render-pipeline';
 import {GPUSplatData} from './splat-data';
 import {
   GPU_SPLAT_FEATURE_SHADER,
@@ -36,11 +52,27 @@ import {
 } from './splat-spherical-harmonics';
 import type {SplatSortMode} from './splat-sort';
 
+/** Borrowed inputs for a pass that consumes the renderer's prepared visible rows. */
+export type GPUSplatPreparedDraw = {
+  readonly bindings: Readonly<{
+    graphUniforms: Buffer;
+    projectedRecords: Buffer;
+    sortedIds: Buffer;
+  }>;
+  /** Slot zero contains the GPU-counted indirect draw. */
+  readonly drawCommands: DrawCommandBuffer;
+  /** Source batches in the order encoded into the projected records. */
+  readonly batches: readonly GPUSplatData[];
+  readonly splatCapacity: number;
+};
+
 /** Camera, styling, borrowed data, and canvas clearing for graph-native Gaussian rendering. */
 export type GPUSplatGraphRendererProps = Omit<
   SplatRendererProps,
   'depthCompare' | 'depthWriteEnabled' | 'depthConvention'
 > & {
+  /** Borrowed packed uint32 flags with one chunk per source batch. Zero rejects a row. */
+  selectionMask?: GPUVector<'uint32'>;
   /** Color used when the graph opens its single default-framebuffer render pass. */
   clearColor?: [number, number, number, number];
   /** Optional final row count used to reserve one persistent progressively populated graph. */
@@ -72,6 +104,7 @@ type ResolvedGPUSplatGraphRendererProps = {
   cameraPosition: [number, number, number];
   sphericalHarmonicsDegree: SplatSphericalHarmonicsDegree;
   semanticFilter?: SplatSemanticFilter;
+  selectionMask?: GPUVector<'uint32'>;
   sortMode: SplatSortMode;
   alphaCutoff: number;
   screenSizeCutoffPixels: number;
@@ -110,7 +143,8 @@ const MINIMUM_SEMANTIC_SELECTION_CAPACITY = 64;
 
 type SourceSlotColumnName =
   | (typeof SOURCE_SLOT_COLUMNS)[number]['name']
-  | (typeof FEATURE_SOURCE_SLOT_COLUMNS)[number]['name'];
+  | (typeof FEATURE_SOURCE_SLOT_COLUMNS)[number]['name']
+  | 'selectionMask';
 
 /**
  * WebGPU-only Gaussian renderer composed entirely from reusable GPU command-graph nodes.
@@ -140,6 +174,7 @@ export class GPUSplatGraphRenderer {
   private readonly batchUniforms: Buffer[] = [];
   private readonly batchFeatureUniforms: Buffer[] = [];
   private readonly cachedBatchRevisions: number[] = [];
+  private readonly hostPipelines = new Map<string, RenderPipeline>();
   private model?: Model;
   private projectedRecordsBuffer?: Buffer;
   private sortedValuesBuffer?: Buffer;
@@ -149,10 +184,13 @@ export class GPUSplatGraphRenderer {
   private semanticExcludeCount = 0;
   private semanticSelectionCapacity = 0;
   private requiresGraphRebuild = true;
+  private readonly frameRecording = new SplatFrameRecording();
   private requiresEncoding = true;
   private allocatedSplatCapacity = 0;
   private allocatedBatchCapacity = 0;
   private hasExplicitToneMapping: boolean;
+  private pendingPresentation?: GPUCommandGraphExecution;
+  private preparedDraw?: GPUSplatPreparedDraw;
   private hasPresentedContent = false;
   private isDestroyed = false;
 
@@ -181,6 +219,7 @@ export class GPUSplatGraphRenderer {
       cameraPosition: [...(props.cameraPosition ?? [0, 0, 0])],
       sphericalHarmonicsDegree: props.sphericalHarmonicsDegree ?? 3,
       ...(props.semanticFilter ? {semanticFilter: props.semanticFilter} : {}),
+      ...(props.selectionMask ? {selectionMask: props.selectionMask} : {}),
       sortMode: 'global',
       alphaCutoff: props.alphaCutoff ?? props.opacityThreshold ?? 1 / 255,
       screenSizeCutoffPixels: props.screenSizeCutoffPixels ?? 0,
@@ -241,6 +280,7 @@ export class GPUSplatGraphRenderer {
 
   /** Borrows one source batch while preserving its original GPU column allocations. */
   appendData(batch: GPUSplatData): void {
+    this.frameRecording.assertIdle();
     if (this.isDestroyed || batch.destroyed || batch.device !== this.device) {
       throw new Error('GPUSplatGraphRenderer requires live data prepared on its own device');
     }
@@ -269,6 +309,7 @@ export class GPUSplatGraphRenderer {
       Omit<GPUSplatGraphRendererProps, 'clearColor' | 'expectedSplatCount' | 'expectedBatchCount'>
     >
   ): void {
+    this.frameRecording.assertIdle();
     if (props.data !== undefined) {
       const replacementBatches = normalizeSplatGraphBatches(props.data);
       const matchesRetainedBatches =
@@ -337,6 +378,12 @@ export class GPUSplatGraphRenderer {
       this.requiresEncoding = true;
     }
 
+    if ('selectionMask' in props) {
+      // The producer may have updated the same GPU buffer since the previous preparation.
+      this.props.selectionMask = props.selectionMask;
+      this.requiresEncoding = true;
+    }
+
     const updates: Partial<ResolvedGPUSplatGraphRendererProps> = {
       ...(props.alphaCutoff !== undefined || props.opacityThreshold !== undefined
         ? {alphaCutoff: props.alphaCutoff ?? props.opacityThreshold}
@@ -375,18 +422,81 @@ export class GPUSplatGraphRenderer {
    * The caller still owns command submission. An unchanged scene or an initially empty source
    * returns `undefined`; transitioning from presented content to an empty frontier clears once.
    */
-  encode(commandEncoder: CommandEncoder): GPUCommandGraphEncoding | undefined {
-    if (this.isDestroyed) {
-      return undefined;
-    }
+  encode(target: CommandEncoder | GPUGraphFrame): GPUCommandGraphEncoding | undefined {
+    return this.recordFrame(target, true);
+  }
+
+  /** Records projection and sorting before a host render pass or pick. */
+  prepare(target: CommandEncoder | GPUGraphFrame): GPUCommandGraphEncoding | undefined {
+    return this.recordFrame(target, false);
+  }
+
+  /**
+   * Returns the borrowed bindings and command for the latest preparation.
+   * During a pending frame, record consumers on the same encoder. Reacquire the result after
+   * preparing or changing the renderer. An empty source exposes no prepared draw. Discard restores
+   * the previous draw when its storage survives.
+   */
+  getPreparedDraw(): GPUSplatPreparedDraw | undefined {
+    return this.preparedDraw && this.batches.some(batch => batch.length > 0)
+      ? this.preparedDraw
+      : undefined;
+  }
+
+  /** Draws prepared splats into a caller-owned render pass. */
+  draw(renderPass: RenderPass, parameters?: RenderPipelineParameters): void {
+    const prepared = this.getPreparedDraw();
+    if (!prepared || !this.model) return;
+    bindSplatPipeline(this.device, this.model, renderPass, this.hostPipelines, parameters);
+    renderPass.setVertexArray(this.model.vertexArray);
+    renderPass.setBindings(prepared.bindings);
+    prepared.drawCommands.draw(renderPass, 0);
+  }
+
+  private recordFrame(
+    target: CommandEncoder | GPUGraphFrame,
+    includeRenderPass: boolean
+  ): GPUCommandGraphEncoding | undefined {
+    if (this.isDestroyed) return undefined;
+    const previousGraph = this.compiledGraph;
+    const previousEncoding = this.lastEncoding;
+    const previousDraw = this.preparedDraw;
+    const wasPresented = this.hasPresentedContent;
+    return this.frameRecording.record(
+      target,
+      this.device,
+      () => {
+        // An interrupted execution cannot resume. Rebuild its commands on retry.
+        const retainedGraph = previousGraph === this.compiledGraph;
+        this.lastEncoding = retainedGraph ? previousEncoding : undefined;
+        this.preparedDraw = retainedGraph ? previousDraw : undefined;
+        this.hasPresentedContent = wasPresented;
+        this.pendingPresentation = undefined;
+        this.requiresEncoding = true;
+      },
+      (encoder, uploadEncoder) => this.encodeFrame(encoder, includeRenderPass, uploadEncoder)
+    );
+  }
+
+  private encodeFrame(
+    commandEncoder: CommandEncoder,
+    includeRenderPass: boolean,
+    uploadEncoder?: CommandEncoder
+  ): GPUCommandGraphEncoding | undefined {
     if (this.getRowCount() === 0) {
-      if (!this.requiresEncoding || !this.hasPresentedContent) {
+      if (this.preparedDraw) {
+        writeSplatBuffer(
+          this.drawCommands.buffer,
+          new Uint32Array([0]),
+          uploadEncoder,
+          this.drawCommands.getInstanceCountByteOffset(0)
+        );
+      }
+      this.preparedDraw = undefined;
+      this.pendingPresentation = undefined;
+      if (!includeRenderPass || !this.hasPresentedContent) {
         return undefined;
       }
-      this.drawCommands.buffer.write(
-        new Uint32Array([0]),
-        this.drawCommands.getInstanceCountByteOffset(0)
-      );
       const renderPass = commandEncoder.beginRenderPass({
         id: 'gaussian-splat-graph-clear-pass',
         clearColor: this.clearColor,
@@ -419,8 +529,16 @@ export class GPUSplatGraphRenderer {
       }
     }
     if (!this.requiresEncoding) {
-      return undefined;
+      if (!includeRenderPass || !this.pendingPresentation) return undefined;
+      this.lastEncoding = this.pendingPresentation.encodeNext(commandEncoder, {
+        parameters: undefined,
+        buffers: this.getSourceBufferOverrides()
+      }).encoding;
+      this.pendingPresentation = undefined;
+      this.hasPresentedContent = true;
+      return this.lastEncoding;
     }
+    this.validateSelectionMask();
     if (this.requiresGraphRebuild) {
       this.rebuildGraph();
     }
@@ -428,12 +546,32 @@ export class GPUSplatGraphRenderer {
       return undefined;
     }
 
-    this.writeBatchUniforms();
-    this.lastEncoding = this.compiledGraph.encode(commandEncoder, {
-      parameters: undefined,
-      buffers: this.getSourceBufferOverrides()
-    });
-    this.hasPresentedContent = true;
+    this.writeBatchUniforms(uploadEncoder);
+    // A compiled graph supplies all three render bindings.
+    assert(this.projectedRecordsBuffer && this.sortedValuesBuffer && this.batchUniforms[0]);
+    this.preparedDraw = {
+      bindings: {
+        graphUniforms: this.batchUniforms[0],
+        projectedRecords: this.projectedRecordsBuffer,
+        sortedIds: this.sortedValuesBuffer
+      },
+      drawCommands: this.drawCommands,
+      batches: [...this.batches],
+      splatCapacity: this.allocatedSplatCapacity
+    };
+    this.pendingPresentation = undefined;
+    const options = {parameters: undefined, buffers: this.getSourceBufferOverrides()};
+    if (includeRenderPass) {
+      this.lastEncoding = this.compiledGraph.encode(commandEncoder, options);
+      this.hasPresentedContent = true;
+    } else {
+      const execution = this.compiledGraph.createExecution(
+        {maximumInvocationCount: Number.MAX_SAFE_INTEGER},
+        {breakBeforeNode: 'gaussian-splat-indirect-render'}
+      );
+      this.lastEncoding = execution.encodeNext(commandEncoder, options).encoding;
+      this.pendingPresentation = execution;
+    }
     this.requiresEncoding = false;
     return this.lastEncoding;
   }
@@ -479,6 +617,7 @@ export class GPUSplatGraphRenderer {
     if (this.isDestroyed) {
       return;
     }
+    this.frameRecording.assertIdle();
     this.releaseCompiledGraph();
     this.drawCommands.destroy();
     this.cachedBatchRevisions.length = 0;
@@ -667,19 +806,7 @@ export class GPUSplatGraphRenderer {
           clearDepth: 1,
           clearStencil: false
         }),
-        encode: ({renderPass, getBuffer}) => {
-          if (!this.model) {
-            return;
-          }
-          renderPass.setPipeline(this.model.pipeline);
-          renderPass.setVertexArray(this.model.vertexArray);
-          renderPass.setBindings({
-            graphUniforms: getBuffer(firstUniform),
-            projectedRecords: getBuffer(projectedRecords),
-            sortedIds: getBuffer(sortedIndices)
-          });
-          this.drawCommands.draw(renderPass, 0);
-        }
+        encode: ({renderPass}) => this.draw(renderPass)
       })
     });
 
@@ -831,6 +958,7 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
       4
     );
     const semanticIds = this.importSourceSlotBuffer(graph, batchIndex, 'semanticIds', 4);
+    const selectionMask = this.importSourceSlotBuffer(graph, batchIndex, 'selectionMask', 4);
 
     graph.addComputePass({
       id: `gaussian-splat-features-batch-${batchIndex}`,
@@ -839,6 +967,7 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
         {buffer: sphericalHarmonics, usage: 'storage-read'},
         {buffer: semanticIds, usage: 'storage-read'},
         {buffer: semanticSelections, usage: 'storage-read'},
+        {buffer: selectionMask, usage: 'storage-read'},
         {buffer: projectedRecords, usage: 'storage-read-write'},
         {buffer: depthKeys, usage: 'storage-read-write'},
         {buffer: drawCommands, usage: 'storage-read-write'},
@@ -858,15 +987,20 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
               !batch ||
               batch.length === 0 ||
               (!this.props.semanticFilter &&
+                !this.props.selectionMask &&
                 (!batch.sphericalHarmonics || this.props.sphericalHarmonicsDegree === 0))
             ) {
               return;
             }
+            const selection = this.props.selectionMask?.data[batchIndex];
             computation.setBindings({
               positions: getBuffer(positions),
               sphericalHarmonics: getBuffer(sphericalHarmonics),
               semanticIds: getBuffer(semanticIds),
               semanticSelections: getBuffer(semanticSelections),
+              selectionMask: selection
+                ? {buffer: getBuffer(selectionMask), ...getViewBindingRange(selection)}
+                : getBuffer(selectionMask),
               projectedRecords: getBuffer(projectedRecords),
               depthKeys: getBuffer(depthKeys),
               drawCommands: getBuffer(drawCommands),
@@ -881,9 +1015,9 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
     });
   }
 
-  private writeBatchUniforms(): void {
-    if (this.semanticSelectionValues.length > 0) {
-      this.semanticSelectionBuffer?.write(this.semanticSelectionValues);
+  private writeBatchUniforms(uploadEncoder?: CommandEncoder): void {
+    if (this.semanticSelectionValues.length > 0 && this.semanticSelectionBuffer) {
+      writeSplatBuffer(this.semanticSelectionBuffer, this.semanticSelectionValues, uploadEncoder);
     }
     let batchOffset = 0;
     for (let batchIndex = 0; batchIndex < this.allocatedBatchCapacity; batchIndex++) {
@@ -905,7 +1039,7 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
       integerValues[27] = batchOffset;
       integerValues[28] = batch?.length ?? 0;
       integerValues[29] = batch?.colors.format === 'float32x4' ? 1 : 0;
-      this.batchUniforms[batchIndex].write(new Uint8Array(uniformData));
+      writeSplatBuffer(this.batchUniforms[batchIndex], new Uint8Array(uniformData), uploadEncoder);
 
       const featureData = new ArrayBuffer(GPU_SPLAT_GRAPH_FEATURE_UNIFORM_BYTE_LENGTH);
       const featureFloatValues = new Float32Array(featureData);
@@ -928,8 +1062,33 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
           ? 1
           : 0;
       featureIntegerValues[10] = this.props.semanticFilter ? 1 : 0;
-      this.batchFeatureUniforms[batchIndex].write(new Uint8Array(featureData));
+      const selection = this.props.selectionMask?.data[batchIndex];
+      featureIntegerValues[11] = selection ? getViewElementOffset(selection) + 1 : 0;
+      writeSplatBuffer(
+        this.batchFeatureUniforms[batchIndex],
+        new Uint8Array(featureData),
+        uploadEncoder
+      );
       batchOffset += batch?.length ?? 0;
+    }
+  }
+
+  private validateSelectionMask(): void {
+    const mask = this.props.selectionMask;
+    if (!mask) return;
+    // The mask follows the current borrowed frontier, including empty source batches.
+    assert(mask.format === 'uint32' && mask.data.length === this.batches.length);
+    for (const [batchIndex, chunk] of mask.data.entries()) {
+      // Each flag is a packed word in live storage on the renderer's device.
+      assert(
+        chunk.length === this.batches[batchIndex].length &&
+          chunk.byteStride === 4 &&
+          chunk.rowByteLength === 4 &&
+          chunk.byteOffset % 4 === 0 &&
+          !chunk.buffer.destroyed &&
+          chunk.buffer.device === this.device &&
+          (chunk.buffer.usage & Buffer.STORAGE) !== 0
+      );
     }
   }
 
@@ -939,6 +1098,9 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
       if (batch.length === 0) {
         continue;
       }
+      const selection = this.props.selectionMask?.data[batchIndex];
+      if (selection)
+        overrides[getSourceSlotBufferId(batchIndex, 'selectionMask')] = selection.buffer;
       for (const {name} of SOURCE_SLOT_COLUMNS) {
         overrides[getSourceSlotBufferId(batchIndex, name)] = batch[name].data[0].buffer;
       }
@@ -1050,9 +1212,14 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
   }
 
   private releaseCompiledGraph(): void {
+    this.preparedDraw = undefined;
+    this.pendingPresentation = undefined;
     this.compiledGraph?.destroy();
     this.compiledGraph = undefined;
     this.lastEncoding = undefined;
+    for (const pipeline of this.hostPipelines.values())
+      this.model?.pipelineFactory.release(pipeline);
+    this.hostPipelines.clear();
     this.model?.destroy();
     this.model = undefined;
     for (const buffer of this.ownedBuffers) {

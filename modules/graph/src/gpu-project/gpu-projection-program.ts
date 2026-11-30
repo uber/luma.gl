@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuProj.
 
+import {graphDispose} from '../utils/graph-dispose';
 import {Buffer} from '@luma.gl/core';
 import {
   getViewElementOffset,
@@ -64,6 +65,20 @@ export class GPUProjectionProgram {
   private registered = false;
   private destroyed = false;
 
+  private getShaderPrecision(shader: ProjectionShader) {
+    if (this.projection.arithmetic === 'double-single') {
+      return {precise: true, fp64Arithmetic: 'platform' as const};
+    }
+    if (shader.modules.length) {
+      return {
+        precise: true,
+        fp64Arithmetic: 'integer' as const,
+        fp64Profile: 'predicate-raw' as const
+      };
+    }
+    return {};
+  }
+
   constructor(props: GPUProjectionProgramProps) {
     this.id = props.id ?? 'gpu-projection-program';
     this.props = {...props};
@@ -94,14 +109,91 @@ export class GPUProjectionProgram {
   /** Writes only parameters; consumers retain their shader, bindings, and graph topology. */
   updateProjection(projection: CompiledProjection): void {
     this.assertAvailable();
-    if (!this.projection.isCompatible(projection)) {
-      throw new Error('projection updates must retain the compiled operation layout');
-    }
+    validateProjectionUpdate(this.projection, projection);
     this.parameterBuffer?.write(projection.packParameters());
     this.projection = projection;
   }
 
   addToGraph<Parameters>(graph: GPUCommandGraph<Parameters>): void {
+    this.validateGraph(graph);
+    const parameters = this.projection.packParameters();
+    this.parameterBuffer = graph.device.createBuffer({
+      id: `${this.id}-parameters`,
+      data: parameters,
+      usage: Buffer.STORAGE | Buffer.COPY_DST
+    });
+    const handle = graph.importBuffer(
+      {
+        id: `${this.id}-parameters`,
+        byteLength: parameters.byteLength,
+        usage: this.parameterBuffer.usage
+      },
+      this.parameterBuffer
+    );
+    this.addProjectionPasses(
+      graph,
+      graph.createDataView(handle, {
+        format: 'uint32',
+        length: parameters.length
+      })
+    );
+    this.registered = true;
+  }
+
+  /** @internal Encodes fixed parameters or a compatible program picked for this execution. */
+  addWithEncodedParameters<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    programParameter?: string
+  ): void {
+    this.validateGraph(graph);
+    if (this.props.positions.length === 0) return;
+    const projection = this.projection;
+    const defaultParameters = projection.packParameters();
+    const handle = graph.createTransientBuffer({
+      id: `${this.id}-parameters`,
+      byteLength: defaultParameters.byteLength,
+      usage: Buffer.STORAGE | Buffer.COPY_DST
+    });
+    const parameterView = graph.createDataView(handle, {
+      format: 'uint32',
+      length: defaultParameters.length
+    });
+    graph.addCopyPass({
+      id: `${this.id}-upload-parameters`,
+      resources: [{buffer: parameterView, usage: 'copy-destination'}],
+      compile: ({device}) => {
+        if (programParameter !== undefined) {
+          return {
+            encode: ({commandEncoder, getBuffer, parameters}) => {
+              const next = (
+                parameters as Record<string, CompiledProjection | undefined> | undefined
+              )?.[programParameter];
+              let words = defaultParameters;
+              if (next !== undefined && next !== projection) {
+                validateProjectionUpdate(projection, next);
+                words = next.packParameters();
+              }
+              device.writeBufferViaCommandEncoder(commandEncoder, getBuffer(parameterView), words);
+            }
+          };
+        }
+        const upload = device.createBuffer({data: defaultParameters, usage: Buffer.COPY_SRC});
+        return {
+          encode: ({commandEncoder, getBuffer}) =>
+            commandEncoder.copyBufferToBuffer({
+              sourceBuffer: upload,
+              destinationBuffer: getBuffer(parameterView),
+              size: defaultParameters.byteLength
+            }),
+          destroy: () => upload.destroy()
+        };
+      }
+    });
+    this.addProjectionPasses(graph, parameterView);
+    this.registered = true;
+  }
+
+  private validateGraph<Parameters>(graph: GPUCommandGraph<Parameters>): void {
     this.assertAvailable();
     if (this.registered) {
       throw new Error('projection program is already registered');
@@ -117,24 +209,13 @@ export class GPUProjectionProgram {
       ],
       this.id
     );
-    const parameters = this.projection.packParameters();
-    this.parameterBuffer = graph.device.createBuffer({
-      id: `${this.id}-parameters`,
-      data: parameters,
-      usage: Buffer.STORAGE | Buffer.COPY_DST
-    });
-    const handle = graph.importBuffer(
-      {
-        id: `${this.id}-parameters`,
-        byteLength: parameters.byteLength,
-        usage: this.parameterBuffer.usage
-      },
-      this.parameterBuffer
-    );
-    const parameterView = graph.createDataView(handle, {
-      format: 'uint32',
-      length: parameters.length
-    });
+  }
+
+  private addProjectionPasses<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    parameterView: GraphDataView<'uint32'>
+  ): void {
+    const {positions, output, inputValidity, validity} = this.props;
     const shader = this.projection.getShader();
     const outputChunks = getRowChunks(output);
     const inputValidityChunks = inputValidity ? getRowChunks(inputValidity) : undefined;
@@ -197,8 +278,7 @@ export class GPUProjectionProgram {
         bindings,
         resources,
         dispatchLayout,
-        precise: true,
-        fp64Arithmetic: 'platform',
+        ...this.getShaderPrecision(shader),
         source: `
 ${shader.source}
 @group(0) @binding(auto) var<storage, read> positions: array<${shader.inputType}>;
@@ -215,7 +295,6 @@ fn main(@builtin(workgroup_id) workgroupId: vec3u, @builtin(local_invocation_id)
 }`
       });
     }
-    this.registered = true;
   }
 
   /**
@@ -291,8 +370,7 @@ fn main(@builtin(workgroup_id) workgroupId: vec3u, @builtin(local_invocation_id)
       bindings,
       resources,
       dispatchLayout,
-      precise: true,
-      fp64Arithmetic: 'platform',
+      ...this.getShaderPrecision(shader),
       source: `
 ${shader.source}
 ${declarations.join('\n')}
@@ -317,6 +395,11 @@ fn main(@builtin(workgroup_id) workgroupId: vec3u, @builtin(local_invocation_id)
     return true;
   }
 
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
+  }
+
   /** Only the internally allocated parameter storage is owned by this contributor. */
   destroy(): void {
     if (!this.destroyed) {
@@ -330,5 +413,11 @@ fn main(@builtin(workgroup_id) workgroupId: vec3u, @builtin(local_invocation_id)
     if (this.destroyed) {
       throw new Error('projection program has been destroyed');
     }
+  }
+}
+
+function validateProjectionUpdate(projection: CompiledProjection, next: CompiledProjection): void {
+  if (!next || !projection.isCompatible(next)) {
+    throw new Error('projection updates must retain the compiled operation layout');
   }
 }

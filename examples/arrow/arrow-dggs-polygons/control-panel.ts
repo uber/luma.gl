@@ -169,12 +169,12 @@ export function makeArrowDggsPolygonsSettingsSchema(): SettingsSchema {
 
 export function makeArrowDggsPolygonsControlPanelHtml(): string {
   return `\
-  <p>Renders DGGS cell ids from Arrow Uint64 or Utf8 columns as generated polygon paths.</p>
+  <p>The graph generates and projects cell boundaries from Arrow Uint64 or Utf8 IDs. The renderer draws the projected paths in source order.</p>
   ${makeMetricRow('Active Arrow column', ACTIVE_COLUMN_ID)}
   ${makeMetricRow('Rows', ROW_COUNT_ID)}
   ${makeMetricRow('Uint64 key bytes', KEY_BYTES_ID)}
-  ${makeMetricRow('Generated path bytes', PATH_BYTES_ID)}
-  ${makeMetricRow('Transient compute bytes', TRANSIENT_BYTES_ID)}
+  ${makeMetricRow('Projected vertices and counts', PATH_BYTES_ID)}
+  ${makeMetricRow('Intermediate data bytes', TRANSIENT_BYTES_ID)}
   `;
 }
 

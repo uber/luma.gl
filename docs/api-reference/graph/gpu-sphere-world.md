@@ -29,7 +29,7 @@ const world = new GPUSphereWorld({
   plane: {halfExtents: [6, 6]},
   gravity: [0, 0, -9.81]
 });
-world.addToGraph(definition);
+definition.add(world);
 const graph = await definition.compileAsync();
 
 world.update({gravity: [2, 0, -9.81]});
@@ -93,7 +93,11 @@ world when it is added to the graph and exposed on its fields. They persist acro
 encodings. Zero quaternions initialize to identity. Caller-supplied orientation
 quaternions should be normalized. The graph owns scratch; the world owns only buffers
 it allocated. Destroy the compiled graph before destroying the world. Neither
-operation destroys caller-owned state. A world instance can be added to one graph.
+operation destroys caller-owned state. Each `definition.add(world)` records another step over the same persistent state. A
+`GPUGraph` can bind that state by name with `gpuStepSphereWorld`. This lets an expression read
+solved positions and send its selection mask into compaction in the same graph. For example,
+[select the IDs of spheres that rise above a height](./operation-naming.md#from-sphere-motion-to-selected-ids).
+Use `gpuAdvanceSpheres` for a constant-velocity step when the frame does not need contacts.
 
 ## Contact and material model
 
@@ -152,7 +156,7 @@ same deterministic tangent basis as the original plane: normalize `[normal.z,
 0, -normal.x]` when `abs(normal.y) < 0.9`, otherwise normalize `[0, -normal.z,
 normal.y]`. The second tangent is `cross(normal, firstTangent)`.
 
-After `addToGraph`, body controls submit ordered GPU commands immediately:
+After recording the first solver step, body controls submit ordered GPU commands immediately:
 
 ```ts
 world.applyImpulse(0, [2, 0, 0]);

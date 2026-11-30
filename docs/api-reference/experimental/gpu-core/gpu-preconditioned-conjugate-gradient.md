@@ -102,8 +102,8 @@ const solver = new GPUJacobiPCG({
 });
 graph.add(solver);
 const {initialResidualSquared, residualSquared, breakdown} = solver.getResult();
-const compiled = graph.compile();
-compiled.encode(encoder, {parameters: undefined});
+const compiledGraph = graph.compile();
+compiledGraph.encode(encoder, {parameters: undefined});
 ```
 
 `iterations` is a maximum budget. `toleranceSquared` is an absolute squared residual threshold,

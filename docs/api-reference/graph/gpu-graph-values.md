@@ -13,24 +13,24 @@ private temporaries; callers do not need to declare every intermediate value.
 ## Declare the interface, add operations
 
 ```typescript
-import {GPUGraph, GPUExpressionOperation} from '@luma.gl/graph';
+import {GPUGraph, gpuExpression} from '@luma.gl/graph';
 
 const graph = new GPUGraph();
 graph.addInput('positions', {type: 'vector', format: 'float32x3'});
 graph.addInput('scale', {type: 'scalar', format: 'float32'});
 
 graph.add([
-  new GPUExpressionOperation({output: 'scaled', expression: 'positions * scale'}),
-  new GPUExpressionOperation({output: 'lengths', expression: 'length(scaled)'})
+  gpuExpression.bind({output: 'scaled', expression: 'positions * scale'}),
+  gpuExpression.bind({output: 'lengths', expression: 'length(scaled)'})
 ]);
 
-const compiled = graph.compile(device, {outputs: {lengths: {type: 'vector', format: 'float32'}}});
-const results = await compiled.run({
+const compiledGraph = graph.compile(device, {outputs: {lengths: {type: 'vector', format: 'float32'}}});
+const results = await compiledGraph.run({
   inputs: {positions: positionsVector, scale: 2}
 });
 // After downstream GPU consumers finish:
 results.lengths.destroy();
-compiled.destroy();
+compiledGraph.destroy();
 ```
 
 There are no declarations for `scaled` or `lengths`. Expressions infer their numeric formats,
@@ -66,13 +66,13 @@ In the example above, TypeScript infers `results.lengths` as `GPUVector<'float32
 To return CPU rows from asynchronous execution, request their location by name:
 
 ```typescript
-const compiled = graph.compile(device, {
+const compiledGraph = graph.compile(device, {
   outputs: {lengths: {type: 'vector', format: 'float32'}},
   outputLocations: {lengths: 'cpu'}
 });
-const {lengths} = await compiled.run({inputs: {positions: positionsVector, scale: 2}});
-// lengths is a CPUVector<'float32'> whose arrays can outlive the compiled graph.
-compiled.destroy();
+const {lengths} = await compiledGraph.run({inputs: {positions: positionsVector, scale: 2}});
+// lengths is a CPUVector<'float32'> whose arrays can outlive the compiledGraph graph.
+compiledGraph.destroy();
 ```
 
 A selected scalar uses a one-row vector. A texture result is a `Texture | TextureView`,
@@ -195,7 +195,7 @@ borrowed resources survive. Its promise does not imply GPU completion.
 A custom operation can publish result declarations through its contract:
 
 ```typescript
-const copyContract: GPUOperationContract = {
+const copyContract: GPUGraphOperationContract = {
   outputs: {copied: {type: 'vector', format: 'uint32x2'}},
   values: [
     {value: 'input', access: 'read'},
@@ -208,7 +208,7 @@ const copyContract: GPUOperationContract = {
 types, `outputs` can be a pure function of logical input declarations:
 
 ```typescript
-const copyContract: GPUOperationContract = {
+const copyContract: GPUGraphOperationContract = {
   outputs: ({getValue}) => ({copied: getValue('input')}),
   values: [
     {value: 'input', access: 'read'},
@@ -217,7 +217,7 @@ const copyContract: GPUOperationContract = {
 };
 ```
 
-Import `GPUOperationContract` as a type from `@luma.gl/graph`. Output inference receives no
+Import `GPUGraphOperationContract` as a type from `@luma.gl/graph`. Output inference receives no
 GPU data or device and must not allocate resources or have side effects. It may run more than
 once during compilation. The operation's lowering uses the resolved names through
 `context.resolveVector()` or `context.resolveScalar()` as before.

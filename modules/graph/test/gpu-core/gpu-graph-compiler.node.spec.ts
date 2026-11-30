@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {
-  GPUConditionalOperation,
-  GPULoopOperation,
+  gpuIf,
+  gpuLoop,
   GPUGraph,
   GPUGraphCompiler,
   GPUGraphScalarLiteral,
@@ -24,10 +24,10 @@ describe('GPUGraphCompiler command lowering', () => {
     program.add([
       new GPUGraphScalarLiteral({output: outerPredicate, value: 1}),
       new GPUGraphScalarLiteral({output: innerPredicate, value: 1}),
-      new GPUConditionalOperation({
+      gpuIf.bind({
         id: 'outer-condition',
         predicate: {id: 'outer-active', source: 'gpu', value: outerPredicate},
-        body: new GPUConditionalOperation({
+        body: gpuIf.bind({
           id: 'inner-condition',
           predicate: {id: 'inner-active', source: 'gpu', value: innerPredicate},
           body: new GPUGraphScalarLiteral({id: 'conditional-write', output, value: 2})
@@ -48,7 +48,7 @@ describe('GPUGraphCompiler command lowering', () => {
     const program = new GPUGraph({id: 'unrolled-program'});
     const output = program.compiler.scalar('output', 'float32');
     program.add(
-      new GPULoopOperation({
+      gpuLoop.bind({
         id: 'bounded-loop',
         maximumIterations: 3,
         body: new GPUGraphScalarLiteral({id: 'loop-write', output, value: 1})

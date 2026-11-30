@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import type {Device, Texture, TextureFormat} from '@luma.gl/core';
 import type {GraphTextureDescriptor} from './gpu-command-graph-types';
 
@@ -81,6 +82,11 @@ export class GPUTextureHistory<Format extends TextureFormat = TextureFormat> {
   reset(): void {
     this.assertIdle();
     this.previousIndex = 0;
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Releases both caller-owned physical textures. Repeated calls are safe. */

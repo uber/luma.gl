@@ -6,7 +6,8 @@ import {Buffer, type Device} from '@luma.gl/core';
 import {GPUCommandGraph, type GraphDataView} from '@luma.gl/graph/gpu-core';
 import {
   GPURasterCategoricalOverview,
-  GPURasterOverview,
+  type GPURasterOverviewProps,
+  gpuRasterOverview,
   type GPURasterBufferBand,
   type GPURasterCategoricalOverviewFormat,
   type GPURasterMetadata,
@@ -63,7 +64,7 @@ it('GPURaster analytical overview skips invalid/nodata samples and preserves rag
   const sourceValidity = makeGuardedBuffer(device, 'uint32', rawValidity, 2);
   const outputLength = 6;
   const overviewBuffers = makeOwnedOverview(device, outputLength);
-  new GPURasterOverview({
+  const props = {
     id: 'weighted-odd-coverage',
     metadata,
     scale: [2, 3],
@@ -90,7 +91,23 @@ it('GPURaster analytical overview skips invalid/nodata samples and preserves rag
     ),
     sum: importView(graph, 'sum', overviewBuffers.sums, 'float32', outputLength, 4),
     validCount: importView(graph, 'count', overviewBuffers.counts, 'uint32', outputLength, 4)
-  }).addToGraph(graph);
+  } satisfies GPURasterOverviewProps;
+  expect(() =>
+    graph.add(gpuRasterOverview, {...props, sum: undefined, maximumInputValidCount: 0})
+  ).toThrow();
+  graph.add(gpuRasterOverview, props);
+  const first = graph.getContribution(props.id, gpuRasterOverview);
+  const finalValues = makeGuardedBuffer(device, 'float32', [0], 1);
+  graph.add(gpuRasterOverview, {
+    id: 'second-level',
+    metadata: first.metadata,
+    scale: [3, 2],
+    input: first.band,
+    inputSum: first.sum,
+    inputValidCount: first.validCount,
+    maximumInputValidCount: 6,
+    output: importView(graph, 'final-mean', finalValues, 'float32', 1, 4)
+  });
 
   const compiled = submitGraph(device, graph, 'submit-ragged-overview');
   const oracle = computeFloatingOracle(
@@ -124,7 +141,12 @@ it('GPURaster analytical overview skips invalid/nodata samples and preserves rag
     'the final all-nodata parent is explicitly NaN'
   ).toBe(true);
 
+  expect((await readSamples(finalValues, 'float32'))[1]).toBeCloseTo(
+    oracle.sums.reduce((total, value) => total + value, 0) /
+      oracle.counts.reduce((total, count) => total + count, 0)
+  );
   compiled.destroy();
+  finalValues.destroy();
   for (const buffer of [sourceValues, sourceValidity, ...Object.values(overviewBuffers)]) {
     expect(
       Boolean(buffer.destroyed),
@@ -149,7 +171,8 @@ it('GPURaster analytical overviews merge child sums/counts and reject dishonest 
   const sourceCounts = makeGuardedBuffer(device, 'uint32', [1, 3, 1, 1], 1);
   const sourceValidity = makeGuardedBuffer(device, 'uint32', [1, 1, 1, 1], 1);
   const outputs = makeOwnedOverview(device, 1);
-  const contributor = new GPURasterOverview({
+  graph.add(gpuRasterOverview, {
+    id: 'weighted-overview',
     metadata: makeMetadata(2, 2, 1),
     scale: 2,
     input: {
@@ -166,7 +189,8 @@ it('GPURaster analytical overviews merge child sums/counts and reject dishonest 
     sum: importView(graph, 'sum', outputs.sums, 'float32', 1, 4),
     validCount: importView(graph, 'count', outputs.counts, 'uint32', 1, 4)
   });
-  contributor.addToGraph(graph);
+  const result = graph.getContribution('weighted-overview', gpuRasterOverview);
+  expect(result.metadata.width).toBe(1);
   const compiled = graph.compile();
   encodeGraph(device, compiled, 'weighted-child-valid');
 

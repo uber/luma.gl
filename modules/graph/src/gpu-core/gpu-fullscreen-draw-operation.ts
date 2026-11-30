@@ -2,12 +2,13 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {GPUGraphOperation} from './gpu-operation-definition';
 import {assert, type SamplerProps, type TextureFormatColor} from '@luma.gl/core';
 import {valueDescriptors, type GPUGraphTextureDescriptor} from './gpu-graph-value';
-import type {GPUOperation} from './gpu-operation';
-import type {GPUOperationContract} from './gpu-operation-contract';
+import type {GPUGraphOperationInstance} from './gpu-operation';
+import type {GPUGraphOperationContract} from './gpu-operation-contract';
 
-export type GPUFullscreenDrawOperationProps = {
+export type GPUDrawFullscreenProps = {
   id?: string;
   /** WGSL defining fn shade(textureCoordinates: vec2<f32>) -> vec4<f32>. */
   fragmentSource: string;
@@ -23,7 +24,7 @@ export type GPUFullscreenDrawOperationProps = {
 };
 
 /** One fullscreen WGSL draw, shared by GPUGraph and WebGPU SimpleGraph. */
-export class GPUFullscreenDrawOperation implements GPUOperation {
+export class GPUFullscreenDrawOperation implements GPUGraphOperationInstance {
   readonly type = 'fullscreen-draw';
   readonly id: string;
   readonly fragmentSource: string;
@@ -33,7 +34,8 @@ export class GPUFullscreenDrawOperation implements GPUOperation {
   readonly output: string;
   readonly outputDescriptor: GPUGraphTextureDescriptor<TextureFormatColor>;
 
-  constructor(props: GPUFullscreenDrawOperationProps) {
+  /** @deprecated Use `graph.add(gpuDrawFullscreen, props)` or `gpuDrawFullscreen.bind(props)`. */
+  constructor(props: GPUDrawFullscreenProps) {
     this.id = props.id ?? `${props.output}-fullscreen-draw`;
     this.fragmentSource = props.fragmentSource;
     this.inputs = Object.freeze({...props.inputs});
@@ -74,7 +76,7 @@ export class GPUFullscreenDrawOperation implements GPUOperation {
       assert((sampler.type ?? 'color-sampler') === 'color-sampler');
   }
 
-  get contract(): GPUOperationContract {
+  get contract(): GPUGraphOperationContract {
     return {
       values: [
         ...Object.values(this.inputs).map(value => ({
@@ -101,3 +103,14 @@ export class GPUFullscreenDrawOperation implements GPUOperation {
     };
   }
 }
+
+/** Describe a fullscreen shader pass over graph textures. */
+export const gpuDrawFullscreen = {
+  type: 'fullscreen-draw',
+  bind(props: GPUDrawFullscreenProps): GPUFullscreenDrawOperation {
+    return new GPUFullscreenDrawOperation(props);
+  }
+} as const satisfies GPUGraphOperation;
+
+/** @deprecated Use {@link GPUDrawFullscreenProps}. */
+export type GPUFullscreenDrawOperationProps = GPUDrawFullscreenProps;

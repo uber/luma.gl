@@ -23,23 +23,21 @@ when spans may have several causal predecessors.
 ## Usage
 
 ```ts
-import {GPUTraceCriticalPath} from '@luma.gl/graph/gpu-trace';
+import {gpuTraceCriticalPath, type GPUTraceCriticalPathResult} from '@luma.gl/graph/gpu-trace';
 
-new GPUTraceCriticalPath({
+graph.add(gpuTraceCriticalPath, {
+  id: 'critical-path',
   parentIndices,
   durations,
   maximumRowsPerPass: 262_144,
-  output: {
-    pathDurations,
-    slackDurations,
-    criticalPredecessors,
-    rootIndices,
-    hopCounts,
-    criticalMask,
-    summary
-  }
-}).addToGraph(graph);
+  output: {summary}
+});
+const result = graph.getContribution<GPUTraceCriticalPathResult>('critical-path');
 ```
+
+In this example, `summary` is a caller-owned four-word GPU view for compact readback. Omitted
+outputs are graph-owned. Pass the result views to downstream GPU passes before compiling.
+`result.stats` describes the operation's static sizing.
 
 ## Inputs and outputs
 

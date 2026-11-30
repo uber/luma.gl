@@ -16,23 +16,23 @@ Both forms use the same declarations and operations.
 ## Declare, initialize, and advance
 
 ```typescript
-import {GPUGraph, GPUExpressionOperation, GPUCopyOperation} from '@luma.gl/graph';
+import {GPUGraph, gpuExpression, gpuCopy} from '@luma.gl/graph';
 
 const graph = new GPUGraph();
 graph.addInput('factor', {type: 'scalar', format: 'float32'});
 graph.addState('positions', {type: 'vector', format: 'float32x2'});
 graph.add([
-  new GPUExpressionOperation({output: 'nextPositions', expression: 'positions * factor'}),
-  new GPUCopyOperation({input: 'nextPositions', target: 'positions'})
+  gpuExpression.bind({output: 'nextPositions', expression: 'positions * factor'}),
+  gpuCopy.bind({input: 'nextPositions', target: 'positions'})
 ]);
-const compiled = graph.compile(device, {outputs: ['positions']});
+const compiledGraph = graph.compile(device, {outputs: ['positions']});
 
 // initialPositions is an initialized GPUVector. Its dimensions supply the state shape.
-const first = compiled.createState({positions: initialPositions}, {copy: true});
-const second = compiled.createState({positions: initialPositions}, {copy: true});
+const first = compiledGraph.createState({positions: initialPositions}, {copy: true});
+const second = compiledGraph.createState({positions: initialPositions}, {copy: true});
 
-await compiled.run({inputs: {factor: 2}, state: first});
-await compiled.run({inputs: {factor: 3}, state: second});
+await compiledGraph.run({inputs: {factor: 2}, state: first});
+await compiledGraph.run({inputs: {factor: 3}, state: second});
 // first and second now contain different values; initialPositions is unchanged.
 
 first.reset({positions: initialPositions});
@@ -40,7 +40,7 @@ first.reset({positions: initialPositions});
 
 first.destroy();
 second.destroy();
-compiled.destroy();
+compiledGraph.destroy();
 // initialPositions remains caller-owned.
 ```
 

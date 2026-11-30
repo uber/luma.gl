@@ -107,12 +107,18 @@ export function addGPUGraphAlgorithmsSingleSourceShortestPathToGraphWithDispatch
   commandGraph: GPUCommandGraph<Parameters>,
   maxComputeWorkgroupsPerDimension: number,
   roundCount = Math.min(search.maxIterations, 1024)
-): void {
+) {
   const state = importShortestPathState(search, commandGraph, maxComputeWorkgroupsPerDimension, {
     rounds: roundCount > 0
   });
   addInitialization(commandGraph, state, search);
   addRounds(commandGraph, state, roundCount, 0);
+  return {
+    distances: state.distances,
+    predecessors: state.predecessors,
+    converged: state.converged,
+    invalidWeightCount: state.invalidWeightCount
+  };
 }
 
 /** Adds only the reset, weight validation, status, and seed passes of a batched run. @internal */

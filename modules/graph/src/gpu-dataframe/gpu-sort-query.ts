@@ -4,18 +4,22 @@
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuDF.
 
 import type {GPUTypeMap} from '@luma.gl/graph/gpu-tables';
-import type {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {
+  gpuCommandGraphContribution,
+  type GPUCommandGraph,
+  type GPUCommandGraphContribution
+} from '@luma.gl/graph/gpu-core';
 import type {GPUDataFrameQuery} from './gpu-data-frame-query';
 import {
-  compileGPUDataFrameGlobalSort,
+  planGPUDataFrameGlobalSort,
   type CompiledGPUDataFrameGlobalSort
 } from './gpu-global-sort-compiler';
 import {
   getGPUDataFrameAnalyticColumnFormat,
   type GPUDataFrameScalarColumnNames
 } from './gpu-global-aggregation-query';
-import type {GPUDataFrameQueryParameters} from './gpu-query-compiler';
-import {compileGPUDataFrameSort, type CompiledGPUDataFrameSort} from './gpu-sort-compiler';
+import type {GPUDataFrameQueryParameters, GPUDataFrameSortContribution} from './gpu-query-compiler';
+import {planGPUDataFrameSort, type CompiledGPUDataFrameSort} from './gpu-sort-compiler';
 
 const MAXIMUM_UINT32 = 0xffffffff;
 
@@ -95,14 +99,25 @@ export class GPUDataFrameSortQuery<
   compile(
     graph: GPUCommandGraph<GPUDataFrameQueryParameters>
   ): CompiledGPUDataFrameSort<Pick<Logical, SelectedColumns>> {
-    return compileGPUDataFrameSort<Source, Pick<Logical, SelectedColumns>>(
+    return this.plan().compile(graph);
+  }
+
+  /** Contributes sorted row IDs and active GPU counts to an enclosing graph. */
+  [gpuCommandGraphContribution](
+    graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+    options: {id: string}
+  ): GPUCommandGraphContribution<GPUDataFrameSortContribution<Pick<Logical, SelectedColumns>>> {
+    return this.plan()[gpuCommandGraphContribution](graph, options);
+  }
+
+  protected plan() {
+    return planGPUDataFrameSort<Source, Pick<Logical, SelectedColumns>>(
       this.query.source,
       this.query.predicates,
       this.query.selectedColumns,
       this.query.derivedColumns,
       this.column,
-      this.options,
-      graph
+      this.options
     );
   }
 }
@@ -145,14 +160,17 @@ export class GPUDataFrameGlobalSortQuery<
   override compile(
     graph: GPUCommandGraph<GPUDataFrameQueryParameters>
   ): CompiledGPUDataFrameGlobalSort<Pick<Logical, SelectedColumns>> {
-    return compileGPUDataFrameGlobalSort<Source, Pick<Logical, SelectedColumns>>(
+    return this.plan().compile(graph);
+  }
+
+  protected override plan() {
+    return planGPUDataFrameGlobalSort<Source, Pick<Logical, SelectedColumns>>(
       this.query.source,
       this.query.predicates,
       this.query.selectedColumns,
       this.query.derivedColumns,
       this.column,
-      this.options,
-      graph
+      this.options
     );
   }
 }

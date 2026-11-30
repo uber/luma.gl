@@ -22,6 +22,94 @@ Use GPU Project when many GPU-resident coordinates share a bounded source region
 will remain on the GPU. Use a direct CPU projection when the dataset is small, unbounded, or
 immediately needed by JavaScript.
 
+## Compose a projection in GPUGraph
+
+Pass a prepared `CompiledProjection` to `gpuProjectCoordinates`. The operation preserves row and
+chunk boundaries, and the graph allocates the projected coordinates and any requested validity
+mask. Later operations can refer to those values by name.
+
+```ts
+import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-core';
+import {compileProjectionProgram, gpuProjectCoordinates} from '@luma.gl/graph/gpu-project';
+
+const program = compileProjectionProgram({
+  precision: 'local-f32',
+  operations: [{type: 'affine', scale: [2, 3], offset: [1, -1]}]
+});
+
+const graph = new GPUGraph();
+graph.addInput('positions', {type: 'vector', format: 'float32x2'});
+graph.add(gpuProjectCoordinates, {
+  input: 'positions',
+  output: 'projected',
+  validity: 'validRows',
+  program
+});
+graph.add(gpuExpression, {expression: 'projected.x', output: 'projectedX'});
+const compiledGraph = graph.compile(device, {
+  outputs: {
+    projectedX: {type: 'vector', format: 'float32'},
+    validRows: {type: 'vector', format: 'uint32'}
+  }
+});
+```
+
+The WebGPU program supports caller-owned encoding through `compiled.prepare()` with GPU-resident
+inputs. An operation configured with `format` and a CPU `projection` provider uses `run()`.
+The compiled graph exposes this distinction through `supportsCallerOwnedEncoding`.
+
+### Project concrete views inside a command graph
+
+In `GPUCommandGraph`, pass a concrete coordinate view or a chunked vector of views. A
+caller-provided destination must match the input's rows and chunk boundaries. Omit
+`output` to allocate a graph-owned destination. Set `validity: true` to produce an aligned
+mask, or pass a view for the mask. A zero flag can distinguish invalid coordinates from
+a valid position at the origin.
+
+```ts
+graph.add(gpuProjectCoordinates, {
+  id: 'project',
+  program,
+  input: positions,
+  inputValidity,
+  validity: true
+});
+const result = graph.getContribution<GPUProjectCoordinatesResult>('project');
+```
+
+Retrieve the views before compiling and pass them to downstream commands on the same graph.
+
+### Change parameters between command graph encodings
+
+Set `programParameter` to the name of a projection passed at encoding. The initial `program`
+determines the shader, input format, and output layout. Its parameters are used when the named
+value is absent.
+
+```ts
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {gpuProjectCoordinates, type CompiledProjection} from '@luma.gl/graph/gpu-project';
+
+using graph = new GPUCommandGraph<{projection?: CompiledProjection}>(device);
+graph.add(gpuProjectCoordinates, {
+  id: 'project',
+  program: initialProjection,
+  programParameter: 'projection',
+  input: positions
+});
+// Add consumers of the projected view before compiling.
+using compiledGraph = graph.compile();
+
+compiledGraph.encode(encoder, {parameters: {}});
+// Encode a consumer or copy these results before reusing the same output.
+compiledGraph.encode(encoder, {parameters: {projection: compatibleProjection}});
+device.submit(encoder.finish());
+```
+
+Each parameter upload is recorded in the caller's encoder, so both encodings can share a
+submission and still use different values. The program must pass
+`initialProjection.isCompatible(compatibleProjection)`. Changes to the shader or its
+parameter layout require a new compile. Omit `programParameter` for a fixed projection.
+
 ## Attribution and licensing
 
 GPU Project is inspired by
@@ -67,7 +155,7 @@ published results or cross-machine performance guarantees.
 
 ```ts
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
-import {GPUProjection, compileProjectionPlan} from '@luma.gl/graph/gpu-project';
+import {compileProjectionPlan, compileProjectionProgram, gpuProjectCoordinates} from '@luma.gl/graph/gpu-project';
 import {projectionEngine} from '@math.gl/geospatial/projection';
 
 const projection = projectionEngine.createProjection({
@@ -79,20 +167,27 @@ const plan = compileProjectionPlan({
   projection,
   bounds: [580_000, 4_085_000, 600_000, 4_105_000],
   tolerance: 0.01,
-  degree: 3
+  degree: 3,
+  precision: 'double-single'
 });
 
 const graph = new GPUCommandGraph(device);
 
-new GPUProjection({
-  positions: sourcePositions,
+const program = compileProjectionProgram({
+  precision: 'local-f32',
+  destinationOrigin: plan.destinationOrigin,
+  operations: [{type: 'adaptive', plan}]
+});
+graph.add(gpuProjectCoordinates, {
+  id: 'project',
+  input: sourcePositions,
   output: projectedPositions,
-  plan
-}).addToGraph(graph);
+  program
+});
 
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 const encoder = device.createCommandEncoder({id: 'project-visible-points'});
-compiled.encode(encoder, {parameters: undefined});
+compiledGraph.encode(encoder, {parameters: undefined});
 device.submit(encoder.finish());
 ```
 
@@ -176,10 +271,16 @@ operations. The initial operation set includes axis permutation, unit conversion
 scale/offset, and adaptive plans. The same `CompiledProjection` supports materialized GPU Graph
 output and inline calls from rendering or analysis shaders.
 
+For display and other workloads that can round at each stage, use `arithmetic: 'float32'`
+with `precision: 'local-f32'`. This mode supports axis permutation, unit conversion, affine
+transforms, and Web Mercator. Coordinates and parameters round to Float32 before evaluation.
+Packed binary64 input rounds once at entry. Use the default double-single arithmetic when
+large origins or near-cancelling transforms need to preserve low bits.
+
 ```ts
 import {
   compileProjectionProgram,
-  GPUProjectionProgram,
+  gpuProjectCoordinates,
   invertProjectionProgram,
   type ProjectionProgram
 } from '@luma.gl/graph/gpu-project';
@@ -193,14 +294,14 @@ const program: ProjectionProgram = {
   ]
 };
 const projection = compileProjectionProgram(program, {inputFormat: 'uint32x4'});
-const contributor = new GPUProjectionProgram({
-  projection,
-  positions: sourcePositions,
+graph.add(gpuProjectCoordinates, {
+  id: 'project-program',
+  program: projection,
+  input: sourcePositions,
   output: doubleSinglePositions,
   inputValidity: sourceValidity,
   validity: projectedValidity
 });
-contributor.addToGraph(graph);
 
 const inverse = compileProjectionProgram(invertProjectionProgram(program), {
   inputFormat: 'float32x4'
@@ -248,7 +349,7 @@ Zero input validity, non-finite intermediates, and rejected domains produce zero
 The graph contributor preserves source chunks, including empty chunks, and owns only its parameter
 buffer. Input, output, and validity columns remain caller-owned.
 
-Set `groupChunks: true` on `GPUProjectionProgram` to pair nonempty chunks of a
+Set `groupChunks: true` on `gpuProjectCoordinates` to pair nonempty chunks of a
 `GraphVectorView` in one dispatch. The program binds the existing position, output and validity
 views directly. Physical chunks and their byte offsets stay intact. This is opt-in and requires at
 least nine compute storage bindings. Adapters below that limit dispatch each chunk individually.
@@ -256,10 +357,10 @@ A trailing chunk and pairs that share a graph buffer or exceed the dispatch limi
 individual path. Parameter updates still reuse the existing graph.
 
 `projection.isCompatible(nextProjection)` checks whether the generated shader and parameter layout
-are unchanged. `contributor.updateProjection(nextProjection)` then writes the new parameters without
-rebuilding or submitting the graph. Numeric parameters and same-sized adaptive plans can change;
-changes to operation topology, direction, axis permutation, precision, or input encoding can require
-recompilation. Inline consumers can perform the same check and update their own parameter buffer.
+are unchanged. With `programParameter`, pass a compatible program when encoding. Numeric
+parameters and same-sized adaptive plans can change. Changes to operation topology, direction,
+axis permutation, precision, or input encoding can require recompilation. Inline consumers can
+perform the same check and update their own parameter buffer.
 
 ## Numerical metadata
 
@@ -356,6 +457,7 @@ Keep the prepared transform and its program unchanged while using the consumer.
 
 ```typescript
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {gpuProjectTable, type GPUProjectTableResult} from '@luma.gl/graph/gpu-project';
 import {
   prepareCRSProjection,
   ProjectionTableTransform
@@ -378,21 +480,21 @@ for (const output of transform.projectBatches(cpuBatches)) {
 }
 
 // GPU choice: gpuTable is already resident. Upload is a separate application/Arrow-adapter step.
-const projected = transform.createGPUProjectionTable(device, {
+const graph = new GPUCommandGraph(device);
+graph.add(gpuProjectTable, {
   id: 'utm-table',
+  projection: prepared.compiledGraph,
   table: gpuTable,
   positions: 'coordinates', // packed uint32x4: x-low-word, x-high-word, y-low-word, y-high-word
   inputValidity: 'selected' // optional packed uint32: zero invalid, nonzero valid
 });
-const graph = new GPUCommandGraph(device);
-projected.addToGraph(graph);
-// projected.table has only positions and validity columns. Add downstream graph consumers here.
-const compiled = graph.compile();
+const projected = graph.getContribution<GPUProjectTableResult>('utm-table');
+// Add consumers of projected.positions and projected.validity before compiling.
+const compiledGraph = graph.compile();
 const encoder = device.createCommandEncoder();
-compiled.encode(encoder, {parameters: undefined});
+compiledGraph.encode(encoder, {parameters: undefined});
 device.submit(encoder.finish());
-// When submitted work completes and consumers no longer need these resources:
-// compiled.destroy(); projected.destroy();
+// Destroy compiledGraph after submitted work completes and consumers finish using the results.
 ```
 
 `projectBatch()` processes one batch; `projectBatches()` is a lazy synchronous iterator, so callers
@@ -420,11 +522,12 @@ including empty batches. No unrelated source columns are copied into the derived
 authoritative: output `nullCount` is not computed via hidden readback. The contributor snapshots
 the current batch topology; create another contributor for subsequently appended batches.
 
-Input chunks are borrowed and must remain alive until submitted work completes. Output aggregate
-vectors borrow their chunks; `projected.destroy()` releases owned output and parameter buffers,
-not the source table or graph. Registration is once-only and does not submit. On registration
-failure, discard the partially constructed graph and destroy the contributor. Readback, repacking,
-backend selection and CPU/GPU precision conversion are always application decisions.
+The graph owns the derived output buffers and projection parameters. The
+`projected.positions` and `projected.validity` views are ready for downstream commands
+in the same graph. Keep the source table alive through GPU completion, then release it
+separately. Destroying an uncompiled builder or its compiled graph releases the derived
+resources. For incremental scheduling of selected batches, use `GPUProjectionTable`
+and manage its lifetime explicitly.
 
 The adapter rejects indexed tables, missing/constant selected columns, nonpacked layouts, native
 null bitmaps and wrong-device/non-storage buffers. A batch declaring null rows requires an explicit
@@ -536,7 +639,7 @@ The default is raw binary64 `uint32x4` input and double-single output.
 
 ```ts
 import {planCRSProjection} from '@luma.gl/graph/gpu-project-crs';
-import {GPUProjectionProgram} from '@luma.gl/graph/gpu-project';
+import {gpuProjectCoordinates} from '@luma.gl/graph/gpu-project';
 
 const result = planCRSProjection({
   from: 'EPSG:4326',
@@ -545,13 +648,13 @@ const result = planCRSProjection({
   tolerance: 0.001
 });
 if (result.status === 'ready') {
-  const contributor = new GPUProjectionProgram({
-    projection: result.compiled,
-    positions: rawBinary64Positions,
+  graph.add(gpuProjectCoordinates, {
+    id: 'crs-projection',
+    program: result.compiled,
+    input: rawBinary64Positions,
     output: doubleSinglePositions,
     validity
   });
-  contributor.addToGraph(graph);
   // result.compiled.getShader() exposes the same transformation for inline use.
 }
 ```

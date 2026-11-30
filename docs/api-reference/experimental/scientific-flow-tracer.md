@@ -22,6 +22,42 @@ while (!result.complete) result = await tracer.continue();
 tracer.destroy();
 ```
 
+## Compose a single advection step
+
+Use `gpuAdvectParticles` to integrate one bounded timestep inside a larger `GPUGraph`.
+Supply packed `float32x4` particle rows, a named velocity-field texture, and a named
+`float32` timestep in seconds. A second step can read the first step's output by name, or an
+expression can extract the advanced positions for another GPU consumer. Select the final
+particle buffer at compile time and let the graph keep any intermediate step private.
+
+```ts
+import {GPUGraph} from '@luma.gl/graph';
+import {gpuAdvectParticles} from '@luma.gl/graph/experimental-simulation';
+
+const graph = new GPUGraph();
+graph.addInput('particles', {type: 'vector', format: 'float32x4'});
+graph.addInput('velocity', {type: 'texture', format: 'rgba32float'});
+graph.addInput('stepSeconds', {type: 'scalar', format: 'float32'});
+graph.add(gpuAdvectParticles, {
+  particles: 'particles',
+  velocityField: 'velocity',
+  deltaTime: 'stepSeconds',
+  output: 'firstStep',
+  integrator: 'rk4'
+}).add(gpuAdvectParticles, {
+  particles: 'firstStep',
+  velocityField: 'velocity',
+  deltaTime: 'stepSeconds',
+  output: 'advancedParticles',
+  integrator: 'rk4'
+});
+const compiledGraph = graph.compile(device, {outputs: ['advancedParticles']});
+```
+
+This example uses a steady Cartesian velocity field. Use `ScientificFlowTracer` when the
+application needs adaptive stepping, persistent termination states, or continuation across
+time intervals. See [staggered fields](./staggered-flow-fields.md) for C-grid layouts.
+
 ## Accuracy and field support
 
 The tolerance compares the embedded fourth- and fifth-order displacement estimates;

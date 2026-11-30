@@ -13,7 +13,13 @@ import {
   type EffectRenderOptions
 } from '@luma.gl/engine';
 import {hdrBloom, toneMappingEffect} from '@luma.gl/engine/effects';
-import {SpectralOceanSimulation} from '@luma.gl/graph/gpu-simulation';
+import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {
+  gpuStepSpectralOcean,
+  type GPUStepSpectralOceanProps,
+  type GPUStepSpectralOceanResult,
+  type SpectralOceanSimulationEncodeOptions
+} from '@luma.gl/graph/gpu-simulation';
 import type {ShaderModule} from '@luma.gl/shaders';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 import {
@@ -90,12 +96,13 @@ export type TempestOceanExampleProps = Pick<AnimationProps, 'device' | 'width' |
   stormIntensity?: number;
 };
 
-/** Cinematic HDR renderer that consumes {@link SpectralOceanSimulation} without owning submission. */
+/** Cinematic HDR renderer that composes simulation and drawing in the same command graph. */
 export default class TempestOceanAnimationLoopTemplate extends AnimationLoopTemplate {
   static info = TEMPEST_OCEAN_INFO_HTML;
 
   readonly device: Device;
-  readonly simulation: SpectralOceanSimulation;
+  readonly simulation: GPUStepSpectralOceanResult;
+  readonly frameGraph: CompiledGPUCommandGraph<SpectralOceanSimulationEncodeOptions>;
   readonly gridPlan: TempestOceanGridPlan;
   readonly skyModel: Model;
   readonly oceanModel: Model;
@@ -141,8 +148,12 @@ export default class TempestOceanAnimationLoopTemplate extends AnimationLoopTemp
     this.gridPlan = makeTempestOceanGridPlan(gridResolution, tileCount);
     this.patchSize = patchSize;
     this.stormIntensity = stormIntensity;
-    this.simulation = new SpectralOceanSimulation(device, {
+    using graph = new GPUCommandGraph<SpectralOceanSimulationEncodeOptions>(device, {
+      id: 'tempest-ocean-frame'
+    });
+    graph.add<GPUStepSpectralOceanProps>(gpuStepSpectralOcean, {
       id: 'tempest-ocean-simulation',
+      getStepOptions: options => options,
       resolution: simulationResolution,
       patchSize,
       windDirection: [0.86, 0.5],
@@ -154,6 +165,7 @@ export default class TempestOceanAnimationLoopTemplate extends AnimationLoopTemp
       foamThreshold: 0.83,
       foamGain: 2.6
     });
+    this.simulation = graph.getContribution('tempest-ocean-simulation', gpuStepSpectralOcean);
     this.sceneTarget = createTempestOceanSceneTarget(device, width, height);
     this.skyModel = new Model(device, {
       id: 'tempest-ocean-sky',
@@ -168,10 +180,6 @@ export default class TempestOceanAnimationLoopTemplate extends AnimationLoopTemp
       vertexCount: this.gridPlan.vertexCount,
       instanceCount: this.gridPlan.instanceCount,
       shaderInputs: this.oceanShaderInputs,
-      bindings: {
-        oceanDisplacements: this.simulation.outputs.displacementBuffer,
-        oceanNormalFoam: this.simulation.outputs.normalFoamBuffer
-      },
       colorAttachmentFormats: ['rgba16float'],
       depthStencilAttachmentFormat: 'depth24plus',
       parameters: {
@@ -180,6 +188,34 @@ export default class TempestOceanAnimationLoopTemplate extends AnimationLoopTemp
         cullMode: 'none'
       }
     });
+    const {displacement, normalFoam} = this.simulation;
+    graph.addRenderPass({
+      id: 'tempest-ocean-scene-pass',
+      resources: [
+        {buffer: displacement, usage: 'storage-read'},
+        {buffer: normalFoam, usage: 'storage-read'}
+      ],
+      compile: () => ({
+        prepare: ({commandEncoder, getBuffer}) => {
+          this.oceanModel.setBindings({
+            oceanDisplacements: getBuffer(displacement),
+            oceanNormalFoam: getBuffer(normalFoam)
+          });
+          this.skyModel.predraw(commandEncoder);
+          this.oceanModel.predraw(commandEncoder);
+        },
+        getRenderPassProps: () => ({
+          framebuffer: this.sceneTarget.framebuffer,
+          clearColor: [0.004, 0.009, 0.018, 1],
+          clearDepth: 1
+        }),
+        encode: ({renderPass}) => {
+          this.skyModel.draw(renderPass);
+          this.oceanModel.draw(renderPass);
+        }
+      })
+    });
+    this.frameGraph = graph.compile();
     this.postprocessingRenderer = new EffectRenderer(device, {
       effects: [
         {effect: hdrBloom, options: {colorFormat: 'rgba16float', resolutionScale: 0.62}},
@@ -306,23 +342,13 @@ export default class TempestOceanAnimationLoopTemplate extends AnimationLoopTemp
     this.skyShaderInputs.setProps({tempestOceanScene: sceneProps});
     this.oceanShaderInputs.setProps({tempestOceanScene: sceneProps});
 
-    // Preserve the reusable primitive's contract: simulation first, draw second, one caller encoder.
-    this.simulation.encode(device.commandEncoder, {
-      time: this.simulationTimeSeconds,
-      deltaTime: this.paused ? 0 : deltaTimeSeconds,
-      resetFoamHistory
+    this.frameGraph.encode(device.commandEncoder, {
+      parameters: {
+        time: this.simulationTimeSeconds,
+        deltaTime: this.paused ? 0 : deltaTimeSeconds,
+        resetFoamHistory
+      }
     });
-    this.skyModel.predraw(device.commandEncoder);
-    this.oceanModel.predraw(device.commandEncoder);
-    const scenePass = device.beginRenderPass({
-      id: 'tempest-ocean-scene-pass',
-      framebuffer: this.sceneTarget.framebuffer,
-      clearColor: [0.004, 0.009, 0.018, 1],
-      clearDepth: 1
-    });
-    this.skyModel.draw(scenePass);
-    this.oceanModel.draw(scenePass);
-    scenePass.end();
 
     this.postprocessingRenderer.renderToScreen(
       this.getPostprocessingOptions(
@@ -349,7 +375,7 @@ export default class TempestOceanAnimationLoopTemplate extends AnimationLoopTemp
     this.skyShaderInputs.destroy();
     this.oceanShaderInputs.destroy();
     destroyTempestOceanSceneTarget(this.sceneTarget);
-    this.simulation.destroy();
+    this.frameGraph.destroy();
     this.oceanAudio.destroy();
   }
 

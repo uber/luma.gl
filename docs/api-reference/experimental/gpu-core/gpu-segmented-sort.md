@@ -66,9 +66,9 @@ const sort = new GPUSegmentedSort({
 
 graph.add(sort);
 
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 const commandEncoder = device.createCommandEncoder({id: 'sort-packed-meshes'});
-compiled.encode(commandEncoder, {parameters: undefined});
+compiledGraph.encode(commandEncoder, {parameters: undefined});
 device.submit(commandEncoder.finish());
 ```
 

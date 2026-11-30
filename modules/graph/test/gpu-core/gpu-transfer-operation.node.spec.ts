@@ -7,12 +7,7 @@ import {Buffer} from '@luma.gl/core';
 import {GPUData, type GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPUGraphCompiler} from '@luma.gl/graph/gpu-core';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {
-  GPUGraph,
-  GPUUploadOperation,
-  GPUCopyOperation,
-  GPUCompactionOperation
-} from '@luma.gl/graph';
+import {GPUGraph, GPUUploadOperation, GPUCopyOperation, gpuCompact} from '@luma.gl/graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 import {GPUExpressionProgram} from '../../src/gpu-core/gpu-expression-plan';
 
@@ -61,9 +56,7 @@ test('compaction declares capacity and GPU count independently', () => {
   const graph = new GPUGraph();
   graph.addInput('input', {type: 'vector', format: 'uint32'});
   graph.addInput('flags', {type: 'vector', format: 'uint32'});
-  graph.add(
-    new GPUCompactionOperation({input: 'input', flags: 'flags', output: 'selected', count: 'count'})
-  );
+  graph.add(gpuCompact, {input: 'input', flags: 'flags', output: 'selected', count: 'count'});
   const program = new GPUExpressionProgram(graph);
   expect(program.outputs).toEqual(['selected', 'count']);
   expect(program.scalars.find(value => value.id === 'count')?.format).toBe('uint32');
@@ -71,9 +64,7 @@ test('compaction declares capacity and GPU count independently', () => {
   const simple = new GPUSimpleGraph();
   simple.addInput('input', {type: 'vector', format: 'uint32'});
   simple.addInput('flags', {type: 'vector', format: 'uint32'});
-  simple.add(
-    new GPUCompactionOperation({input: 'input', flags: 'flags', output: 'selected', count: 'count'})
-  );
+  simple.add(gpuCompact.bind({input: 'input', flags: 'flags', output: 'selected', count: 'count'}));
   const device = new NullDevice({});
   try {
     expect(() => simple.compile(device)).toThrow('SimpleGraph declarative execution supports');

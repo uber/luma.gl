@@ -17,15 +17,23 @@ import {
 } from '@luma.gl/graph/gpu-core';
 import {
   GPUGraphAlgorithmsData,
-  GPUGraphAlgorithmsBreadthFirstSearch,
-  GPUGraphAlgorithmsConnectedComponents,
-  GPUGraphAlgorithmsDegree,
   GPUGraphAlgorithmsForceLayout,
-  GPUGraphAlgorithmsLabelPropagation,
-  GPUGraphAlgorithmsPageRank,
-  GPUGraphAlgorithmsSpatialForceLayout,
-  GPUGraphAlgorithmsTopology,
-  type GPUGraphAlgorithmsAdjacency
+  gpuBreadthFirstSearch,
+  gpuConnectedComponents,
+  gpuGraphTopology,
+  gpuLabelPropagation,
+  gpuPageRank,
+  gpuStepForceLayout,
+  gpuVertexDegree,
+  type GPUBreadthFirstSearchProps,
+  type GPUBreadthFirstSearchResult,
+  type GPUConnectedComponentsResult,
+  type GPUGraphAlgorithmsTopology,
+  type GPULabelPropagationResult,
+  type GPUPageRankResult,
+  type GPUStepForceLayoutProps,
+  type GPUStepForceLayoutResult,
+  type GPUVertexDegreeResult
 } from '@luma.gl/graph/gpu-graph-algorithms';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {
@@ -98,13 +106,14 @@ export default class GPUGraphExplorerAnimationLoopTemplate extends AnimationLoop
   readonly device: Device;
   graph!: GPUGraphAlgorithmsData;
   topology!: GPUGraphAlgorithmsTopology;
-  degree!: GPUGraphAlgorithmsDegree;
-  pageRank!: GPUGraphAlgorithmsPageRank;
-  components!: GPUGraphAlgorithmsConnectedComponents;
-  communities!: GPUGraphAlgorithmsLabelPropagation;
-  search!: GPUGraphAlgorithmsBreadthFirstSearch;
+  degree!: GPUVertexDegreeResult;
+  pageRank!: GPUPageRankResult;
+  components!: GPUConnectedComponentsResult;
+  communities!: GPULabelPropagationResult;
+  search!: GPUBreadthFirstSearchProps & GPUBreadthFirstSearchResult;
   layout!: GPUGraphAlgorithmsForceLayout;
-  spatialLayout: GPUGraphAlgorithmsSpatialForceLayout | null = null;
+  spatialLayout: NonNullable<GPUStepForceLayoutProps['spatial']> | null = null;
+  spatialDiagnostics?: GPUStepForceLayoutResult['spatial'];
   activeLayoutMode: 'exact' | 'spatial' | 'sampled' = 'exact';
   pointMode = false;
   nodeModel!: Model;
@@ -114,6 +123,7 @@ export default class GPUGraphExplorerAnimationLoopTemplate extends AnimationLoop
   frameGraph!: CompiledGPUCommandGraph<FrameParameters>;
   pickingGraph!: CompiledGPUCommandGraph<PickingParameters>;
   private searchGraph: CompiledGPUCommandGraph<void> | null = null;
+  private analyticsBufferBytes = 0;
   private readonly analysisStages: CompiledGPUCommandGraph<void>[] = [];
 
   private readonly buffers: Buffer[] = [];
@@ -307,46 +317,7 @@ export default class GPUGraphExplorerAnimationLoopTemplate extends AnimationLoop
       directed: true
     });
 
-    const forward = this.createAdjacency('forward', dataset.vertexCount, this.graph.edgeCount);
-    const reverse = this.createAdjacency('reverse', dataset.vertexCount, this.graph.edgeCount);
-    this.topology = new GPUGraphAlgorithmsTopology({
-      id: 'gpu-graph-explorer-topology',
-      graph: this.graph,
-      forward,
-      reverse,
-      invalidEdgeCount: this.createScalarVector('invalid-edges', 'uint32', 1)
-    });
-
-    this.degree = new GPUGraphAlgorithmsDegree({
-      id: 'gpu-graph-explorer-degree',
-      topology: this.topology,
-      output: this.createScalarVector('vertex-degrees', 'uint32', dataset.vertexCount)
-    });
-    this.pageRank = new GPUGraphAlgorithmsPageRank({
-      id: 'gpu-graph-explorer-page-rank',
-      topology: this.topology,
-      output: this.createScalarVector('vertex-importance', 'float32', dataset.vertexCount),
-      residual: this.createScalarVector('rank-residual', 'float32', 1),
-      iterations: isLinearScale
-        ? 2
-        : dataset.vertexCount > GRAPH_EXPLORER_MAXIMUM_EXACT_VERTEX_COUNT
-          ? 8
-          : 16
-    });
-    this.components = new GPUGraphAlgorithmsConnectedComponents({
-      id: 'gpu-graph-explorer-components',
-      topology: this.topology,
-      output: this.createScalarVector('vertex-components', 'uint32', dataset.vertexCount),
-      converged: this.createScalarVector('components-converged', 'uint32', 1),
-      iterations: isLinearScale ? 4 : 12
-    });
-    this.communities = new GPUGraphAlgorithmsLabelPropagation({
-      id: 'gpu-graph-explorer-communities',
-      topology: this.topology,
-      output: this.createScalarVector('community-labels', 'uint32', dataset.vertexCount),
-      converged: this.createScalarVector('communities-converged', 'uint32', 1),
-      iterations: isLinearScale ? 2 : 8
-    });
+    this.analysisGraph = this.createAnalysisGraph(isLinearScale);
 
     this.seeds = this.createScalarVector('selected-vertices', 'uint32', 1, [0]);
     this.seedCount = this.createScalarVector('selected-vertex-count', 'uint32', 1, [1]);
@@ -358,7 +329,7 @@ export default class GPUGraphExplorerAnimationLoopTemplate extends AnimationLoop
       'uint32',
       dataset.vertexCount
     );
-    this.search = new GPUGraphAlgorithmsBreadthFirstSearch({
+    this.search = {
       id: 'gpu-graph-explorer-neighborhood',
       topology: this.topology,
       seeds: this.seeds,
@@ -369,7 +340,7 @@ export default class GPUGraphExplorerAnimationLoopTemplate extends AnimationLoop
       maxDepth: MAXIMUM_NEIGHBORHOOD_DEPTH,
       activeDepth: this.activeDepth,
       direction: 'both'
-    });
+    };
 
     const positions = this.createCoordinateVector(
       'vertex-positions',
@@ -404,24 +375,12 @@ export default class GPUGraphExplorerAnimationLoopTemplate extends AnimationLoop
         : 'exact';
     const useSpatialLayout = this.activeLayoutMode === 'spatial';
     if (useSpatialLayout) {
-      const gridSize = getGraphExplorerGridSize(dataset.vertexCount);
-      const cellCount = gridSize[0] * gridSize[1];
-      this.spatialLayout = new GPUGraphAlgorithmsSpatialForceLayout({
-        id: 'gpu-graph-explorer-spatial-layout',
-        layout: this.layout,
-        gridSize,
+      this.spatialLayout = {
+        gridSize: getGraphExplorerGridSize(dataset.vertexCount),
         bounds: GRAPH_EXPLORER_SPATIAL_BOUNDS,
         theta: 0.65,
-        nearCellRadius: 1,
-        cellOffsets: this.createScalarVector('spatial-cell-offsets', 'uint32', cellCount + 1),
-        vertexIds: this.createScalarVector('spatial-vertex-ids', 'uint32', dataset.vertexCount),
-        cellCenters: this.createCoordinateVector(
-          'spatial-cell-centers',
-          new Float32Array(cellCount * 2)
-        ),
-        count: this.createScalarVector('spatial-accepted-count', 'uint32', 1),
-        overflow: this.createScalarVector('spatial-overflow', 'uint32', 1)
-      });
+        nearCellRadius: 1
+      };
     } else {
       this.spatialLayout = null;
     }
@@ -429,7 +388,6 @@ export default class GPUGraphExplorerAnimationLoopTemplate extends AnimationLoop
     this.nodeModel = this.createNodeModel();
     this.pickingModel = this.createPickingModel();
     this.edgeModels = this.createEdgeModels();
-    this.analysisGraph = this.createAnalysisGraph();
     this.searchGraph = isLinearScale ? this.createSearchGraph() : null;
 
     const [width, height] = this.getDeviceSize();
@@ -557,13 +515,13 @@ export default class GPUGraphExplorerAnimationLoopTemplate extends AnimationLoop
   /** Releases graph-owned models and buffers exactly once while preserving the shared UI host. */
   private destroyGraph(): void {
     this.diagnostics.clear();
-    this.analysisGraph.destroy();
     this.frameGraph.destroy();
     this.pickingGraph.destroy();
     this.searchGraph?.destroy();
     this.searchGraph = null;
     for (const stage of this.analysisStages) stage.destroy();
     this.analysisStages.length = 0;
+    this.analysisGraph.destroy();
     for (const {model} of this.edgeModels) model.destroy();
     this.nodeModel.destroy();
     this.pickingModel.destroy();
@@ -573,29 +531,89 @@ export default class GPUGraphExplorerAnimationLoopTemplate extends AnimationLoop
     this.buffers.length = 0;
     this.edgeModels.length = 0;
     this.spatialLayout = null;
+    this.spatialDiagnostics = undefined;
   }
 
-  /** Builds persistent analytics once; animation never reruns PageRank or components. */
-  private createAnalysisGraph(): CompiledGPUCommandGraph<void> {
-    const graph = new GPUCommandGraph<void>(this.device, {id: 'gpu-graph-explorer-analysis'});
-    this.topology.addToGraph(graph);
-    this.degree.addToGraph(graph);
-    if (this.graph.vertexCount >= GRAPH_EXPLORER_LINEAR_LAYOUT_VERTEX_COUNT) {
-      for (const [name, contributor] of [
-        ['components', this.components],
-        ['communities', this.communities],
-        ['page-rank', this.pageRank]
-      ] as const) {
-        const stage = new GPUCommandGraph<void>(this.device, {
-          id: `gpu-graph-explorer-${name}-analysis`
-        });
-        contributor.addToGraph(stage);
-        this.analysisStages.push(stage.compile());
-      }
-    } else {
-      this.components.addToGraph(graph);
-      this.communities.addToGraph(graph);
-      this.pageRank.addToGraph(graph);
+  /** Builds shared CSR once and keeps expensive analytics independently scheduled at scale. */
+  private createAnalysisGraph(isLinearScale: boolean): CompiledGPUCommandGraph<void> {
+    using graph = new GPUCommandGraph<void>(this.device, {id: 'gpu-graph-explorer-analysis'});
+    graph.add(gpuGraphTopology, {
+      id: 'gpu-graph-explorer-topology',
+      graph: this.graph,
+      reverse: true
+    });
+    this.topology = graph.getContribution<GPUGraphAlgorithmsTopology>(
+      'gpu-graph-explorer-topology'
+    );
+    const topology = this.topology;
+
+    const degreeId = 'gpu-graph-explorer-degree';
+    graph.add(gpuVertexDegree, {id: degreeId, topology});
+    this.degree = graph.getContribution<GPUVertexDegreeResult>(degreeId);
+
+    using componentStage = isLinearScale
+      ? new GPUCommandGraph<void>(this.device, {id: 'gpu-graph-explorer-components-analysis'})
+      : undefined;
+    using communityStage = isLinearScale
+      ? new GPUCommandGraph<void>(this.device, {id: 'gpu-graph-explorer-communities-analysis'})
+      : undefined;
+    using rankStage = isLinearScale
+      ? new GPUCommandGraph<void>(this.device, {id: 'gpu-graph-explorer-page-rank-analysis'})
+      : undefined;
+    const componentGraph = componentStage ?? graph;
+    const communityGraph = communityStage ?? graph;
+    const rankGraph = rankStage ?? graph;
+
+    const componentsId = 'gpu-graph-explorer-components';
+    componentGraph.add(gpuConnectedComponents, {
+      id: componentsId,
+      topology,
+      converged: true,
+      iterations: isLinearScale ? 4 : 12
+    });
+    this.components = componentGraph.getContribution<GPUConnectedComponentsResult>(componentsId);
+
+    const communitiesId = 'gpu-graph-explorer-communities';
+    communityGraph.add(gpuLabelPropagation, {
+      id: communitiesId,
+      topology,
+      converged: true,
+      iterations: isLinearScale ? 2 : 8
+    });
+    this.communities = communityGraph.getContribution<GPULabelPropagationResult>(communitiesId);
+
+    const rankId = 'gpu-graph-explorer-page-rank';
+    rankGraph.add(gpuPageRank, {
+      id: rankId,
+      topology,
+      includeResidual: true,
+      iterations: isLinearScale
+        ? 2
+        : this.graph.vertexCount > GRAPH_EXPLORER_MAXIMUM_EXACT_VERTEX_COUNT
+          ? 8
+          : 16
+    });
+    this.pageRank = rankGraph.getContribution<GPUPageRankResult>(rankId);
+    this.analyticsBufferBytes =
+      topology.outputByteLength +
+      [
+        this.degree.output,
+        this.components.output,
+        this.components.converged,
+        this.communities.output,
+        this.communities.converged,
+        this.pageRank.output,
+        this.pageRank.residual
+      ].reduce(
+        (total, vector) => total + (vector ? this.getVectorBuffer(vector).byteLength : 0),
+        0
+      );
+    if (componentStage && communityStage && rankStage) {
+      this.analysisStages.push(
+        componentStage.compile(),
+        communityStage.compile(),
+        rankStage.compile()
+      );
     }
     return graph.compile();
   }
@@ -603,7 +621,7 @@ export default class GPUGraphExplorerAnimationLoopTemplate extends AnimationLoop
   /** Million-scale traversal runs only when a real selection or depth changes. */
   private createSearchGraph(): CompiledGPUCommandGraph<void> {
     const graph = new GPUCommandGraph<void>(this.device, {id: 'gpu-graph-explorer-search'});
-    this.search.addToGraph(graph);
+    graph.add(gpuBreadthFirstSearch, this.search);
     return graph.compile();
   }
 
@@ -617,18 +635,26 @@ export default class GPUGraphExplorerAnimationLoopTemplate extends AnimationLoop
     const graph = new GPUCommandGraph<FrameParameters>(this.device, {
       id: 'gpu-graph-explorer-frame'
     });
-    if (!this.paused) {
-      if (this.activeLayoutMode === 'sampled') {
-        addGraphExplorerSampledLayoutToGraph(graph, this.layout);
-      } else if (this.spatialLayout) {
-        this.spatialLayout.addToGraph(graph);
-      } else {
-        this.layout.addToGraph(graph);
-      }
+    const layoutId = 'gpu-graph-explorer-layout';
+    const stepLayout = !this.paused && this.activeLayoutMode !== 'sampled';
+    if (stepLayout) {
+      graph.add(gpuStepForceLayout, {
+        id: layoutId,
+        layout: this.layout,
+        spatial: this.spatialLayout ?? undefined
+      });
+    } else if (!this.paused) {
+      addGraphExplorerSampledLayoutToGraph(graph, this.layout);
     }
-    if (!this.searchGraph) this.search.addToGraph(graph);
+    if (!this.searchGraph) graph.add(gpuBreadthFirstSearch, this.search);
 
-    const positions = graph.importGPUVector('render-positions', this.layout.positions).data[0];
+    const layoutResult = stepLayout
+      ? graph.getContribution<GPUStepForceLayoutResult>(layoutId)
+      : undefined;
+    this.spatialDiagnostics = layoutResult?.spatial;
+    const positions =
+      layoutResult?.positions ??
+      graph.importGPUVector('render-positions', this.layout.positions).data[0];
     const importance = graph.importGPUVector('render-importance', this.pageRank.output).data[0];
     const componentLabels = graph.importGPUVector('render-components', this.components.output)
       .data[0];
@@ -945,21 +971,6 @@ export default class GPUGraphExplorerAnimationLoopTemplate extends AnimationLoop
     });
     this.vectors.push(vector);
     return vector;
-  }
-
-  /** Allocates every caller-owned topology/status vector without aliasing graph sources. */
-  private createAdjacency(
-    name: string,
-    vertexCount: number,
-    capacity: number
-  ): GPUGraphAlgorithmsAdjacency {
-    return {
-      offsets: this.createScalarVector(`${name}-offsets`, 'uint32', vertexCount + 1),
-      neighbors: this.createScalarVector(`${name}-neighbors`, 'uint32', capacity),
-      edgeIds: this.createScalarVector(`${name}-edge-ids`, 'uint32', capacity),
-      count: this.createScalarVector(`${name}-count`, 'uint32', 1),
-      overflow: this.createScalarVector(`${name}-overflow`, 'uint32', 1)
-    };
   }
 
   private getVectorBuffer(vector: GPUVector): Buffer {
@@ -1340,7 +1351,9 @@ export default class GPUGraphExplorerAnimationLoopTemplate extends AnimationLoop
     if (memory) {
       const residentBytes =
         this.buffers.reduce((total, buffer) => total + buffer.byteLength, 0) +
-        this.viewUniforms.byteLength;
+        this.analyticsBufferBytes +
+        this.viewUniforms.byteLength +
+        (this.spatialDiagnostics?.byteLength ?? 0);
       const transientBytes =
         this.analysisGraph.stats.physicalTransientBytes +
         this.analysisStages.reduce(

@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {GPUGraphOperation} from './gpu-operation-definition';
 import {assert} from '@luma.gl/core';
 import {getGPUVectorFormatInfo} from '@luma.gl/graph/gpu-data';
 import {valueDescriptors, type GPUGraphVectorFormat} from './gpu-graph-value';
-import type {GPUOperation} from './gpu-operation';
-import type {GPUOperationContract} from './gpu-operation-contract';
+import type {GPUGraphOperationInstance} from './gpu-operation';
+import type {GPUGraphOperationContract} from './gpu-operation-contract';
 
-export type GPUUploadOperationProps = {
+export type GPUUploadProps = {
   id?: string;
   output: string;
   format: GPUGraphVectorFormat;
@@ -21,7 +22,7 @@ export type GPUUploadOperationProps = {
 };
 
 /** Upload immutable host data into an operation-owned result on each execution. */
-export class GPUUploadOperation implements GPUOperation {
+export class GPUUploadOperation implements GPUGraphOperationInstance {
   readonly type = 'vector-upload';
   readonly id: string;
   readonly output: string;
@@ -29,7 +30,8 @@ export class GPUUploadOperation implements GPUOperation {
   private readonly chunks: readonly Uint8Array[];
   readonly chunkLengths: readonly number[];
 
-  constructor(props: GPUUploadOperationProps) {
+  /** @deprecated Use `graph.add(gpuUpload, props)` or `gpuUpload.bind(props)`. */
+  constructor(props: GPUUploadProps) {
     this.id = props.id ?? `${props.output}-upload`;
     this.output = props.output;
     this.format = props.format;
@@ -56,7 +58,7 @@ export class GPUUploadOperation implements GPUOperation {
     return this.chunks.map(chunk => chunk.slice());
   }
 
-  get contract(): GPUOperationContract {
+  get contract(): GPUGraphOperationContract {
     const shape = {
       length: this.chunkLengths.reduce((sum, length) => sum + length, 0),
       chunkLengths: this.chunkLengths
@@ -68,19 +70,20 @@ export class GPUUploadOperation implements GPUOperation {
   }
 }
 
-export type GPUCopyOperationProps = {id?: string; input: string} & (
+export type GPUCopyProps = {id?: string; input: string} & (
   | {output: string; target?: never}
   | {target: string; output?: never}
 );
 
 /** Copy rows into a new result or an explicitly named mutable target. */
-export class GPUCopyOperation implements GPUOperation {
+export class GPUCopyOperation implements GPUGraphOperationInstance {
   readonly type = 'vector-copy';
   readonly id: string;
   readonly input: string;
   readonly output: string;
   readonly target?: string;
-  constructor(props: GPUCopyOperationProps) {
+  /** @deprecated Use `graph.add(gpuCopy, props)` or `gpuCopy.bind(props)`. */
+  constructor(props: GPUCopyProps) {
     this.output = props.output ?? props.target!;
     this.target = props.target;
     this.id = props.id ?? `${this.output}-copy`;
@@ -89,7 +92,7 @@ export class GPUCopyOperation implements GPUOperation {
     assert((props.output === undefined) !== (props.target === undefined));
     assert(this.input !== this.output);
   }
-  get contract(): GPUOperationContract {
+  get contract(): GPUGraphOperationContract {
     return {
       outputs: ({getValue}) => {
         const input = getValue(this.input);
@@ -124,3 +127,25 @@ export class GPUCopyOperation implements GPUOperation {
     };
   }
 }
+
+/** Describe an upload from host rows to a named vector. */
+export const gpuUpload = {
+  type: 'vector-upload',
+  bind(props: GPUUploadProps): GPUUploadOperation {
+    return new GPUUploadOperation(props);
+  }
+} as const satisfies GPUGraphOperation;
+
+/** Describe a copy into a named result or mutable state. */
+export const gpuCopy = {
+  type: 'vector-copy',
+  bind(props: GPUCopyProps): GPUCopyOperation {
+    return new GPUCopyOperation(props);
+  }
+} as const satisfies GPUGraphOperation;
+
+/** @deprecated Use {@link GPUUploadProps}. */
+export type GPUUploadOperationProps = GPUUploadProps;
+
+/** @deprecated Use {@link GPUCopyProps}. */
+export type GPUCopyOperationProps = GPUCopyProps;

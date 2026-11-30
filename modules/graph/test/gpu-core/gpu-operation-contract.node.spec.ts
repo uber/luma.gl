@@ -7,10 +7,12 @@ import {NullDevice} from '@luma.gl/core/test-utils';
 import {
   GPUGraph,
   GPUExpressionOperation,
+  gpuCompact,
+  gpuExpression,
   GPUGraphCompiler,
-  type GPUOperationLowering,
-  type GPUOperation,
-  type GPUOperationContract
+  type GPUGraphOperationLowering,
+  type GPUGraphOperationInstance,
+  type GPUGraphOperationContract
 } from '@luma.gl/graph';
 import {
   GPUGraphDotProduct,
@@ -23,7 +25,7 @@ import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPUExpressionProgram} from '../../src/gpu-core/gpu-expression-plan';
 import {validateGPUOperationContract} from '../../src/gpu-core/gpu-operation-contract';
 
-function makeOperation(contract: GPUOperationContract): GPUOperation {
+function makeOperation(contract: GPUGraphOperationContract): GPUGraphOperationInstance {
   return {id: 'custom', type: 'custom', contract};
 }
 
@@ -64,7 +66,7 @@ test('lowering snapshots retain prototype methods and their receiver', () => {
   const device = new NullDevice({});
   Object.defineProperty(device, 'type', {value: 'webgpu'});
   const lower = vi.fn();
-  class CustomLowering implements GPUOperationLowering {
+  class CustomLowering implements GPUGraphOperationLowering {
     readonly type = 'custom';
     readonly value = 7;
     lower() {
@@ -137,7 +139,7 @@ test('contracts resolve named and typed references and reject invalid shapes', (
     {values: [{value: output, access: 'write', shape: {like: input}}]},
     {values: [{value: output, access: 'write', shape: {length: -1}}]},
     {values: [{value: output, access: 'write', shape: {length: 3, chunkLengths: [1, 1]}}]}
-  ] satisfies GPUOperationContract[]) {
+  ] satisfies GPUGraphOperationContract[]) {
     expect(() => validateGPUOperationContract(graph, contract)).toThrow();
   }
   const other = new GPUGraph().compiler.vector('input', 'float32');
@@ -255,7 +257,7 @@ test('existing algorithms describe their dependencies and output topology', () =
 test('lowering inputs augment core implementations and are snapshotted without mutation', () => {
   const device = new NullDevice({});
   const custom = {type: 'custom', lower: () => {}};
-  const lowerings: GPUOperationLowering[] = [custom];
+  const lowerings: GPUGraphOperationLowering[] = [custom];
   try {
     const compiler = new GPUGraphCompiler(device, lowerings);
     expect(compiler.lowerings.map(lowering => lowering.type)).toContain('custom');
@@ -327,4 +329,37 @@ test('read-write outputs preserve initialized storage and reject replacement tar
     replacement.destroy();
     device.destroy();
   }
+});
+
+test('each use of a declarative operation captures its own named ports', () => {
+  const graph = new GPUGraph();
+  const bindings = {input: 'rows', flags: 'flags', output: 'first', count: 'count1'};
+  graph.add(gpuCompact, bindings);
+  bindings.output = 'second';
+  bindings.count = 'count2';
+  graph.add(gpuCompact, bindings);
+  const operations = graph.operations.map(operation => {
+    if (!('contract' in operation)) throw new Error('Expected a bound semantic operation');
+    return {
+      id: operation.id,
+      writes: operation.contract?.values.filter(use => use.access === 'write').map(use => use.value)
+    };
+  });
+  expect(operations[0].id).not.toBe(operations[1].id);
+  expect(operations.map(operation => operation.writes)).toEqual([
+    ['first', 'count1'],
+    ['second', 'count2']
+  ]);
+});
+
+test('an expression definition exposes the same resource accesses as its bound step', () => {
+  const props = {expression: 'x * scale', output: 'scaled'};
+  const accesses = gpuExpression.getContract(props).values;
+  expect(accesses).toEqual([
+    {value: 'x', access: 'read'},
+    {value: 'scale', access: 'read'},
+    {value: 'scaled', access: 'write'}
+  ]);
+  expect(gpuExpression.bind(props).contract.values).toEqual(accesses);
+  expect(typeof gpuExpression).toBe('object');
 });

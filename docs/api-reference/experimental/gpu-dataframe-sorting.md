@@ -56,14 +56,14 @@ const globallySorted = dataframe.sortByGlobal('fare', {
 const highestOverall = dataframe.topKGlobal('fare', 10);
 const lowestOverall = dataframe.sortByGlobal('fare').topK(10);
 
-const compiled = highestOverall.compile(
+const compiledGraph = highestOverall.compile(
   new GPUCommandGraph<GPUDataFrameQueryParameters>(device)
 );
 
-compiled.globalRowIndices;
-compiled.globalSelectedCount;
-compiled.selectionMask;
-compiled.selectedCounts;
+compiledGraph.globalRowIndices;
+compiledGraph.globalSelectedCount;
+compiledGraph.selectionMask;
+compiledGraph.selectedCounts;
 ```
 
 `globalRowIndices` contains one globally stable source-row permutation, including discontinuous
@@ -72,6 +72,30 @@ valid prefix. Equal keys retain their original cross-batch source order; null pl
 placement, signed zeros, infinities, filtered rows, and derived values follow the same rules as
 per-batch sorting. A global top-K limit is applied once across all batches; the original
 batch-aligned selection masks and counts are updated to match that same global result.
+
+### Use sorted rows in the same graph
+
+Add a sort plan to an enclosing command graph when another GPU pass needs its row IDs. The same
+contribution type works for per-batch and global sorting.
+
+```ts
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import type {
+  GPUDataFrameQueryParameters,
+  GPUDataFrameSortContribution
+} from '@luma.gl/graph/gpu-dataframe';
+
+const graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
+graph.add(dataframe.topKGlobal('fare', 10), {id: 'highest-fares'});
+const {ordering} = graph.getContribution<GPUDataFrameSortContribution>('highest-fares');
+// Pass ordering.rowIndices and ordering.selectedCounts to a downstream GPU pass.
+```
+
+Each count is the valid prefix length for the matching row-ID chunk. A per-batch sort publishes
+one prefix per original batch, including a zero count for an empty batch. A global sort or page
+publishes one prefix across all batches. Row IDs retain source offsets. The underlying columns
+stay in source order and can be accessed through `getColumn()`. Consume the permutation explicitly
+when order matters. The graph owns the sort result and releases it when destroyed.
 
 ### Scaling beyond one-dimensional workgroup limits
 

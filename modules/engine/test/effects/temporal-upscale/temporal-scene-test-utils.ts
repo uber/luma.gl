@@ -9,7 +9,7 @@ import {
   getJitterOffset,
   getJitterPhaseCount
 } from '../../../src/effects/temporal-upscale';
-import {GPUCommandGraph, GPUTextureHistory} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph, GPUGraphFrame, GPUTextureHistory} from '@luma.gl/graph/gpu-core';
 import {importTemporalGraphHistory} from '../../../src/effects/graph/temporal-graph-history';
 import type {TemporalUpscalerGraphFrame} from '../../../src/effects/temporal-upscale';
 import {temporalUpscaleVertex} from '../../../src/effects/temporal-upscale/temporal-upscale-shaders';
@@ -270,7 +270,12 @@ export function createTemporalScene(
     return {
       destroy,
       /** Renders input, reference and temporal output, submitting before any uniform rewrite. */
-      render(frame: number, sceneOptions: SceneOptions = {}, tuning: TuningOptions = {}): void {
+      render(
+        frame: number,
+        sceneOptions: SceneOptions = {},
+        tuning: TuningOptions = {},
+        submission?: 'submit' | 'discard'
+      ): void {
         const jitter = getJitterOffset(frame, getJitterPhaseCount(renderSize[0], OUTPUT_SIZE[0]));
         settings.write(
           new Float32Array([
@@ -301,16 +306,24 @@ export function createTemporalScene(
         if (graphRender) {
           graphRender(options);
         } else {
-          upscaler.render({
-            ...options,
-            colorTexture,
-            depthTexture,
-            velocityTexture,
-            target
-          });
-          device.submit();
+          const inputs = {...options, colorTexture, depthTexture, velocityTexture, target};
+          if (submission) {
+            // Publish the scene inputs before independently deciding the upscaler submission.
+            device.submit();
+            const graphFrame = new GPUGraphFrame(device.createCommandEncoder());
+            try {
+              upscaler.render(inputs, graphFrame);
+              if (submission === 'submit') graphFrame.submit();
+            } finally {
+              graphFrame.complete();
+            }
+          } else {
+            upscaler.render(inputs);
+            device.submit();
+          }
         }
       },
+      getHistoryTexture: () => upscaler.historyTexture,
       /** Reads the unsharpened resolved output (or diagnostic output). */
       readOutput: () => readPixels(device, outputTexture),
       /** Reads the box-filtered ground truth. */

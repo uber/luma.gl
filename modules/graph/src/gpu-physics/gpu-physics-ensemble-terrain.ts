@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import {
   GPURigidBodyTerrainStream,
   RigidBodyTerrainLoadQueue,
@@ -104,6 +105,11 @@ export class GPUPhysicsEnsembleTerrain {
     this.validateInstance(instance);
     this.streams.get(instance)?.clear();
     this.streams.delete(instance);
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.release();
   }
 
   /** @internal Cancel outstanding provider demand when the parent ensemble is destroyed. */

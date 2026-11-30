@@ -27,6 +27,7 @@ export {
   isFlowParticleSimulationSupported,
   MAX_FLOW_PARTICLES,
   FLOW_PARTICLE_TIME_STEP,
+  type FlowGraphStep,
   type FlowParticleField,
   type FlowParticleSimulationProps,
   type FlowParticleStepResult,
@@ -73,3 +74,4 @@ export type {
   SphericalFlowGraphProps,
   SphericalFlowTracerProps
 } from './simulation/index';
+export {gpuAdvectParticles, type GPUAdvectParticlesProps} from './simulation/gpu-advect-particles';

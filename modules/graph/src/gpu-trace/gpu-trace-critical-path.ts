@@ -12,6 +12,9 @@ import {
 } from '@luma.gl/graph/gpu-core';
 import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from '@luma.gl/graph/gpu-core';
 import {
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor,
   createTransientView,
   doGraphDataViewsOverlap,
   getViewBinding,
@@ -64,11 +67,59 @@ export type GPUTraceCriticalPathProps = {
   maximumRowsPerPass?: number;
 };
 
+/** Supply persistent destinations when needed. The graph owns omitted columns. */
+export type GPUTraceCriticalPathContributionProps = Omit<
+  GPUTraceCriticalPathProps,
+  'id' | 'output'
+> & {
+  id: string;
+  output?: Partial<GPUTraceCriticalPathOutput>;
+};
+
+/** Append critical path and expose its GPU result views before compilation. */
+export const gpuTraceCriticalPath = {
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    props: GPUTraceCriticalPathContributionProps
+  ): GPUCommandGraphContribution<GPUTraceCriticalPathResult> {
+    const {id} = props;
+    const length = props.parentIndices.length;
+    const output = {
+      pathDurations:
+        props.output?.pathDurations ??
+        createTransientView(graph, id + '-pathDurations', 'float32', length),
+      slackDurations:
+        props.output?.slackDurations ??
+        createTransientView(graph, id + '-slackDurations', 'float32', length),
+      criticalPredecessors:
+        props.output?.criticalPredecessors ??
+        createTransientView(graph, id + '-criticalPredecessors', 'uint32', length),
+      rootIndices:
+        props.output?.rootIndices ??
+        createTransientView(graph, id + '-rootIndices', 'uint32', length),
+      hopCounts:
+        props.output?.hopCounts ?? createTransientView(graph, id + '-hopCounts', 'uint32', length),
+      criticalMask:
+        props.output?.criticalMask ??
+        createTransientView(graph, id + '-criticalMask', 'uint32', length),
+      summary: props.output?.summary ?? createTransientView(graph, id + '-summary', 'uint32', 4)
+    };
+    const operation = new GPUTraceCriticalPath({...props, output});
+    operation.addToGraph(graph);
+    return {result: {...output, stats: operation.stats}, destroy() {}};
+  }
+} as const satisfies GPUCommandGraphContributor<void, GPUTraceCriticalPathContributionProps>;
+
 /** Static work and capacity information for one critical-path contributor. */
 export type GPUTraceCriticalPathStats = {
   spanCount: number;
   pointerJumpPassCount: number;
   maximumCriticalPathLength: number;
+};
+
+/** GPU result views and static size information for the contributed operation. */
+export type GPUTraceCriticalPathResult = Readonly<GPUTraceCriticalPathOutput> & {
+  readonly stats: Readonly<GPUTraceCriticalPathStats>;
 };
 
 /**
@@ -86,6 +137,7 @@ export class GPUTraceCriticalPath {
   readonly props: GPUTraceCriticalPathProps;
   readonly stats: Readonly<GPUTraceCriticalPathStats>;
 
+  /** @deprecated Use `graph.add(gpuTraceCriticalPath, props)` for a graph contribution. */
   constructor(props: GPUTraceCriticalPathProps) {
     this.id = props.id ?? 'gpu-trace-critical-path';
     this.props = props;

@@ -9,7 +9,10 @@ import {
   column,
   literal,
   parameter,
-  type GPUDataFrameQueryParameters
+  type GPUDataFrameHistogramResult,
+  type GPUDataFrameQueryContribution,
+  type GPUDataFrameQueryParameters,
+  type GPUDataFrameTableContribution
 } from '@luma.gl/graph/gpu-dataframe';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-tables';
@@ -27,6 +30,97 @@ type GPUAnalyticsFixture = {
   frame: GPUDataFrame<GPUAnalyticsSourceSchema>;
   sourceBuffers: Buffer[];
 };
+
+it('contributes aggregate values, validity, and dense histogram counts before compilation', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const {frame, sourceBuffers} = createGPUAnalyticsFixture(device);
+  using graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
+  const readback = device.createBuffer({byteLength: 40, usage: Buffer.COPY_DST | Buffer.MAP_READ});
+  try {
+    const filtered = frame
+      .filter(column('category').isValid())
+      .filter(column('fare').greaterThan(parameter('minimumFare', 0)));
+    expect(graph.add(filtered.aggregate({totalFare: {sum: 'fare'}}), {id: 'totals'})).toBe(graph);
+    expect(graph.add(filtered.histogram('fare', {bins: 4, domain: [0, 80]}), {id: 'bins'})).toBe(
+      graph
+    );
+
+    const totals =
+      graph.getContribution<GPUDataFrameTableContribution<{totalFare: 'float32'}>>('totals');
+    const histogram =
+      graph.getContribution<GPUDataFrameTableContribution<GPUDataFrameHistogramResult>>('bins');
+    graph.add(
+      histogram.query(source => source.filter(column('count').greaterThan(literal(1)))),
+      {
+        id: 'populated-bins'
+      }
+    );
+    const selected =
+      graph.getContribution<GPUDataFrameQueryContribution>('populated-bins').selectionMask.data[0];
+    expect(totals.table.numRows).toBe(1);
+    expect(histogram.table.numRows).toBe(4);
+
+    const total = totals.getColumn('totalFare');
+    const count = histogram.getColumn('count').values.data[0];
+    const sources = [
+      {view: total.values.data[0], offset: 0, size: 4},
+      {view: total.validity!.data[0], offset: 4, size: 4},
+      {view: count, offset: 8, size: 16},
+      {view: selected, offset: 24, size: 16}
+    ];
+    const destination = graph.importBuffer(
+      {id: 'analytics-readback', byteLength: readback.byteLength, usage: readback.usage},
+      readback
+    );
+    graph.addCopyPass({
+      id: 'read-analytics-results',
+      resources: [
+        ...sources.map(({view}) => ({buffer: view, usage: 'copy-source' as const})),
+        {buffer: destination, usage: 'copy-destination'}
+      ],
+      compile: () => ({
+        encode: ({commandEncoder, getBuffer}) => {
+          for (const {view, offset, size} of sources) {
+            commandEncoder.copyBufferToBuffer({
+              sourceBuffer: getBuffer(view),
+              sourceOffset: view.byteOffset,
+              destinationBuffer: getBuffer(destination),
+              destinationOffset: offset,
+              size
+            });
+          }
+        }
+      })
+    });
+    frame.destroy();
+    expect(sourceBuffers.every(buffer => !buffer.destroyed)).toBe(true);
+
+    using compiled = graph.compile();
+    const encoder = device.createCommandEncoder();
+    try {
+      compiled.encode(encoder, {parameters: {minimumFare: 15}});
+      device.submit(encoder.finish());
+    } finally {
+      encoder.destroy();
+    }
+    const bytes = await readback.readAsync();
+    expect(new Float32Array(bytes.buffer, bytes.byteOffset, 1)[0]).toBe(50);
+    expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset + 4, 9))).toEqual([
+      1, 0, 2, 0, 0, 0, 1, 0, 0
+    ]);
+
+    compiled.destroy();
+    expect(() => totals.getColumn('totalFare')).toThrow(/destroyed/);
+    expect(() => histogram.getColumn('count')).toThrow(/destroyed/);
+    expect(sourceBuffers.every(buffer => buffer.destroyed)).toBe(true);
+  } finally {
+    frame.destroy();
+    readback.destroy();
+  }
+});
 
 it('GPUDataFrame reduces nullable scalar GPU vectors without flattening source batches', async () => {
   const device = await getWebGPUTestDevice();

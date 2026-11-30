@@ -3,12 +3,17 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuXfilter.
 
+import {graphDispose} from '../utils/graph-dispose';
 import {Buffer, type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import {
   GraphVectorView,
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor,
   type GPUCommandGraph,
   type GraphBufferUse,
+  type GPURowSelectionMask,
   type GraphDataView
 } from '@luma.gl/graph/gpu-core';
 import {createTransientView, getViewBinding, getViewElementOffset} from '@luma.gl/graph/gpu-core';
@@ -29,7 +34,7 @@ export type GPUCrossfilterScalarInput<
 > = GraphDataView<T> | GraphVectorView<T>;
 
 /** Source-aligned selection flags: zero rejects and one accepts a row. */
-export type GPUCrossfilterMask = GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+export type GPUCrossfilterMask = GPURowSelectionMask;
 
 /** One scalar dimension with an optional caller-owned output mask. */
 export type GPUCrossfilterRangeDimension = {
@@ -203,6 +208,11 @@ export class GPUCrossfilterSelection {
     }
   }
 
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
+  }
+
   /** Releases only this selection's private control buffer; all graph/source data remains borrowed. */
   destroy(): void {
     if (this.destroyed) {
@@ -220,6 +230,40 @@ export class GPUCrossfilterSelection {
     this.stateBuffer.write(this.stateValues);
   }
 }
+
+/** One interactive dimension contributed to an enclosing command graph. */
+export type GPUCrossfilterSelectionProps = GPUCrossfilterDimension;
+
+/** Borrowed selection controls and a source-aligned mask for downstream commands. */
+export type GPUCrossfilterSelectionResult = Pick<
+  GPUCrossfilterSelection,
+  'mask' | 'setRange' | 'setBounds' | 'clear'
+>;
+
+/** Add an interactive predicate and transfer ownership of its control buffer to the graph. */
+export const gpuCrossfilterSelection = {
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    props: GPUCrossfilterSelectionProps
+  ): GPUCommandGraphContribution<GPUCrossfilterSelectionResult> {
+    const selection = new GPUCrossfilterSelection(graph, props);
+    try {
+      selection.addToGraph(graph);
+      return {
+        result: {
+          mask: selection.mask,
+          setRange: range => selection.setRange(range),
+          setBounds: bounds => selection.setBounds(bounds),
+          clear: () => selection.clear()
+        },
+        destroy: () => selection.destroy()
+      };
+    } catch (error) {
+      selection.destroy();
+      throw error;
+    }
+  }
+} as const satisfies GPUCommandGraphContributor<void, GPUCrossfilterSelectionProps>;
 
 /** Creates graph-owned uint32 output storage with exactly the source vector's chunk topology. */
 function createSelectionMask<Parameters>(

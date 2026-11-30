@@ -12,3 +12,10 @@ sidebar_custom_props:
 import {GPUDataAnalysisExample} from '@site/src/examples';
 
 <GPUDataAnalysisExample />
+
+The SQL panel adds its parameterized filter to the command graph. Grouped counts and means use the
+filter's GPU selection mask, and the preview gathers the first matching source rows from its GPU
+row IDs. The demo reads back these summaries and a few preview values to verify them against the
+same predicate on the CPU.
+
+See [contributing a dataframe query to an enclosing graph](/docs/api-reference/experimental/gpu-dataframe-operations#contribute-a-query-to-an-enclosing-graph).

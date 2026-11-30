@@ -28,6 +28,7 @@ import {
   validateGPUClusteringRowViews,
   type GPUClusteringMatrixTile
 } from './gpu-clustering-utils';
+import {GPUData} from '@luma.gl/graph/gpu-data';
 import {GPUKMeans, type GPUKMeansLabels} from './gpu-k-means';
 import type {GPUEmbeddingFilterMask, GPUEmbeddingMetric, GraphEmbeddingMatrix} from './types';
 
@@ -104,9 +105,8 @@ export type GPUIVFFlatSearchProps = {
  * rows. Reduced probing is approximate. By default, restrictive filters automatically expand to
  * all lists when the probed lists contain fewer than `k` eligible rows.
  *
- * Build and search may be declared on one graph. To time or schedule them separately, import the
- * same caller-owned physical buffers into another graph, construct a second index descriptor, and
- * call `addSearchToGraph()` after the caller has submitted the original build.
+ * Build and search may be declared on one graph. Use `importGPUIVFFlatIndex()` with persistent
+ * buffers to schedule the build separately from reusable searches.
  */
 export class GPUIVFFlatIndex {
   readonly id: string;
@@ -175,21 +175,32 @@ export class GPUIVFFlatIndex {
 
   /** Adds k-means training, prefix-scanned offsets, and deterministic stable-ID list scatter. */
   addToGraph<Parameters>(graph: GPUCommandGraph<Parameters>): void {
+    this.addIndexPasses(graph, true);
+  }
+
+  /** Builds inverted lists from counts, labels, and centroids already produced on this graph. */
+  addTrainedListsToGraph<Parameters>(graph: GPUCommandGraph<Parameters>): void {
+    this.addIndexPasses(graph, false);
+  }
+
+  private addIndexPasses<Parameters>(graph: GPUCommandGraph<Parameters>, train: boolean): void {
     if (this.buildRegistered) {
       throw new Error(`${this.id} index build has already been added to a command graph`);
     }
     validateIndexGraphOwnership(graph, this);
 
-    new GPUKMeans({
-      id: `${this.id}-training`,
-      dataset: this.dataset,
-      clusterCount: this.listCount,
-      centroids: this.centroids,
-      labels: this.labels,
-      counts: this.listCounts,
-      ...(this.status ? {status: this.status} : {}),
-      ...(this.maxIterations !== undefined ? {maxIterations: this.maxIterations} : {})
-    }).addToGraph(graph);
+    if (train) {
+      new GPUKMeans({
+        id: `${this.id}-training`,
+        dataset: this.dataset,
+        clusterCount: this.listCount,
+        centroids: this.centroids,
+        labels: this.labels,
+        counts: this.listCounts,
+        ...(this.status ? {status: this.status} : {}),
+        ...(this.maxIterations !== undefined ? {maxIterations: this.maxIterations} : {})
+      }).addToGraph(graph);
+    }
 
     const offsetsWithoutTotal = createGPUClusteringRowSubview(
       graph,
@@ -407,17 +418,75 @@ function validateDistinctIndexStorage(index: GPUIVFFlatIndex): void {
   }
 }
 
-function validateIndexGraphOwnership<Parameters>(
+/**
+ * Borrows the default buffers of a persistent IVF-flat build in another graph on the same
+ * device. The application retains the buffers and orders the build submission before search.
+ */
+export function importGPUIVFFlatIndex<Parameters>(
   graph: GPUCommandGraph<Parameters>,
-  index: GPUIVFFlatIndex
-): void {
+  index: GPUIVFFlatIndex,
+  id = index.id
+): GPUIVFFlatIndex {
+  for (const view of getIndexStorageViews(index)) {
+    const buffer = view.buffer.defaultBuffer;
+    if (!buffer || buffer.destroyed || buffer.device !== graph.device) {
+      throw new Error('IVF-flat import requires live persistent buffers on the same device');
+    }
+  }
+  const importView = <Format extends 'float32' | 'uint32'>(
+    name: string,
+    view: GraphDataView<Format>
+  ): GraphDataView<Format> =>
+    graph.importGPUData(
+      `${id}-${name}`,
+      new GPUData({
+        buffer: view.buffer.defaultBuffer!,
+        format: view.format,
+        length: view.length,
+        byteOffset: view.byteOffset,
+        byteStride: view.byteStride,
+        rowByteLength: view.rowByteLength
+      })
+    );
+  const {dataset, labels, status} = index;
+  return new GPUIVFFlatIndex({
+    id,
+    dataset: {
+      ...dataset,
+      chunks: dataset.chunks.map((chunk, chunkIndex) => ({
+        ...chunk,
+        values: importView(`values-${chunkIndex}`, chunk.values),
+        sourceRowIds: chunk.sourceRowIds && importView(`ids-${chunkIndex}`, chunk.sourceRowIds),
+        validity: chunk.validity && importView(`validity-${chunkIndex}`, chunk.validity)
+      }))
+    },
+    listCount: index.listCount,
+    centroids: importView('centroids', index.centroids),
+    labels:
+      labels instanceof GraphVectorView
+        ? new GraphVectorView({
+            ...labels,
+            id: `${id}-labels`,
+            data: labels.data.map((view, chunkIndex) => importView(`labels-${chunkIndex}`, view))
+          })
+        : importView('labels', labels),
+    listCounts: importView('list-counts', index.listCounts),
+    listOffsets: importView('list-offsets', index.listOffsets),
+    listSourceIds: importView('list-source-ids', index.listSourceIds),
+    listRowIndices: importView('list-row-indices', index.listRowIndices),
+    status: status && importView('status', status),
+    maxIterations: index.maxIterations
+  });
+}
+
+function getIndexStorageViews(index: GPUIVFFlatIndex): GraphDataView[] {
   const labels = index.labels instanceof GraphVectorView ? index.labels.data : [index.labels];
   const matrixViews = index.dataset.chunks.flatMap(chunk => [
     chunk.values,
     ...(chunk.sourceRowIds ? [chunk.sourceRowIds] : []),
     ...(chunk.validity ? [chunk.validity] : [])
   ]);
-  const views = [
+  return [
     ...matrixViews,
     ...labels,
     index.centroids,
@@ -427,9 +496,17 @@ function validateIndexGraphOwnership<Parameters>(
     index.listRowIndices,
     ...(index.status ? [index.status] : [])
   ];
+}
+
+function validateIndexGraphOwnership<Parameters>(
+  graph: GPUCommandGraph<Parameters>,
+  index: GPUIVFFlatIndex
+): void {
+  const views = getIndexStorageViews(index);
   if (views.some(view => view.buffer.graph !== graph)) {
     throw new Error(`${index.id} index resources must belong to the target graph`);
   }
+  const labels = index.labels instanceof GraphVectorView ? index.labels.data : [index.labels];
   const boundedIndexViews = [
     {name: 'centroids', view: index.centroids},
     {name: 'listCounts', view: index.listCounts},

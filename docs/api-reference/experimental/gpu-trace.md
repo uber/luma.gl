@@ -196,9 +196,34 @@ trace-specific time/lane interpretation.
 | Resolve a timeline coordinate to its visible canonical span | `getGPUTracePickingShader` | Understands trace timing, scanned lanes, and interaction visibility |
 | Control queue submission, asynchronous readback, or UI state | Application-owned code | Keeps scheduling, resource lifetime, and presentation policies explicit |
 
-The embedded explorer uses the complete trace stack together. The standalone scene explorer shows
-that applications can also compose the generic primitives directly when they need a smaller
-rendering model or different interaction policy.
+The embedded explorer uses the complete trace stack together. The standalone
+[GPU Scene Trace Explorer](/examples/experimental/gpu-trace-scene) shares one
+`gpuTraceTimeWindow` result between indirect draws and a time-window activity summary.
+The mask reads the scene's interleaved span records directly and keeps their source row IDs.
+
+```ts
+graph.add(gpuTraceTimeWindow, {
+  id: 'window',
+  startTimes: trace.startTimes,
+  durations: trace.durations,
+  domain
+});
+const {output: timeSelection} = graph.getContribution<GPUTraceTimeWindowResult>('window');
+new GPUTraceInteraction({...interaction, timeSelection}).addToGraph(graph);
+graph.add(gpuTraceTimeBuckets, {
+  id: 'activity',
+  trace,
+  domain,
+  selection: timeSelection,
+  bucketCount: 64
+});
+const activity = graph.getContribution<GPUTraceTimeBucketsResult>('activity');
+```
+
+The mask selects spans with positive overlap. The renderer applies its duration, hierarchy,
+classification, and focus filters on top. The activity summary shows the count and summed
+overlap before display filters. Update the shared GPU domain before encoding to pan both
+views together.
 
 ## Public API
 
@@ -210,13 +235,14 @@ rendering model or different interaction policy.
 | `GPUTraceTemporalIndexBuilder` | Builds persistent batch summaries and temporal levels without changing canonical span identity |
 | `GPUTraceLaneIndexBuilder` | Builds lane-aware start/end indexes used by bounded viewport queries |
 | `GPUTraceMipmapBoundaries` | Chooses stable trace-coordinate boundaries for multi-resolution summaries |
-| `GPUTracePixelMipmap` | Selects representative pixel-scale spans while retaining wide exact spans |
+| `gpuTraceTimeWindow` | Produces shared source-row flags over packed or interleaved span intervals |
+| `gpuTracePixelMipmap` | Selects representative pixel-scale spans with optional source-row selection flags |
 | `GPUTraceRangeMaximumIndexBuilder` | Retains reusable range maxima for important-span selection |
 | [`GPUTraceCriticalPath`](/docs/api-reference/experimental/gpu-trace/critical-path) | Cycle-safe parent-path durations, roots, hops, stable endpoint selection, and exact critical mask |
 | [`GPUTraceAnomalyScoring`](/docs/api-reference/experimental/gpu-trace/anomaly-scoring) | Explicit peer-baseline duration and error scoring with GPU-resident scores, masks, and compact validation summary |
 | [`GPUTraceComparison`](/docs/api-reference/experimental/gpu-trace/comparison) | Dictionary-aligned current/baseline group deltas and explicit regression scoring |
 | [`GPUTraceAggregation`](/docs/api-reference/experimental/gpu-trace/aggregation) | GPU-resident grouping, duration statistics, and clipped trace-time buckets |
-| `GPUTraceTimeBuckets` | Builds trace-time utilization and duration summaries for viewport, measured, or full-trace intervals |
+| `gpuTraceTimeBuckets` | Builds trace-time utilization and duration summaries for viewport, measured, or full-trace intervals |
 | `GPUTraceAnalyticsOutputLayout` | Named, packed chart-result views and typed compact-readback decoding without duplicated byte-offset arithmetic |
 | `GPU_TRACE_SPAN_RECORD_WORD_LENGTH` | Number of 32-bit words in one canonical trace span |
 | `GPU_TRACE_LINK_RECORD_WORD_LENGTH` | Number of 32-bit words in one dependency record |

@@ -9,18 +9,22 @@ import {
   packDggsQuadkeyKey,
   packDggsS2CellKey,
   convertDggsCellIdsToGPUKeys,
-  convertDggsCellKeysToGPUPaths,
+  makeGPUVectorFromArrow,
   type DggsCellEncoding,
-  type PreparedDggsCellKeyGPUVector,
-  type PreparedDggsCellPathGPUVector
+  type PreparedDggsCellKeyGPUVector
 } from '@luma.gl/graph/arrow';
-import type {CommandEncoder, Device, RenderPass} from '@luma.gl/core';
+import {Buffer, type CommandEncoder, type Device, type RenderPass} from '@luma.gl/core';
 import {GPURenderable} from '@luma.gl/graph/gpu-tables';
-import {type PathStorageModel} from '@luma.gl/engine/models';
+import {GPUGraph, gpuExpression} from '@luma.gl/graph';
+import {getDGGSCellBoundaryCapacity, gpuDGGSCellBoundary} from '@luma.gl/graph/gpu-dggs';
+import {compileProjectionProgram, gpuProjectCoordinates} from '@luma.gl/graph/gpu-project';
+import type {GPUVector} from '@luma.gl/graph/gpu-data';
+import type {Model} from '@luma.gl/engine';
 import * as arrow from 'apache-arrow';
 import {
   createDggsPolygonPathModel,
   createDggsPolygonShaderInputs,
+  projectDggsViewportCenter,
   type DggsPolygonShaderInputs
 } from './dggs-polygon-model';
 
@@ -39,8 +43,6 @@ export type ArrowDggsPolygonRendererProps = {
   scale?: number;
   /** Constant polygon stroke color. Defaults to the active encoding color. */
   color?: [number, number, number, number];
-  /** Constant polygon stroke width. */
-  width?: number;
 };
 
 /** Metrics displayed by the Arrow DGGS polygon example control panel. */
@@ -53,15 +55,31 @@ export type ArrowDggsPolygonRendererMetrics = {
   keyBytes: number;
   /** Bytes used by prepared boundary path data. */
   pathBytes: number;
-  /** Transient bytes used while converting keys and paths. */
+  /** Temporary input and intermediate coordinate bytes used while generating paths. */
   transientBytes: number;
 };
 
 type DggsPreparedInput = {
-  keys?: PreparedDggsCellKeyGPUVector;
-  paths: PreparedDggsCellPathGPUVector;
+  verticesPerCell: number;
+  projected: GPUVector<'float32x2'>;
+  counts: GPUVector<'uint32'>;
+  keyByteLength: number;
+  transientByteLength: number;
+  encode: (encoder: CommandEncoder) => void;
   destroy: () => void;
 };
+
+// Halving longitude admits continuous rings that cross ±180°. Mercator is linear in longitude,
+// so restoring the original scale after projection keeps those edges continuous.
+const dggsProjection = compileProjectionProgram({
+  precision: 'local-f32',
+  arithmetic: 'float32',
+  operations: [
+    {type: 'unit', factor: Math.PI / 180},
+    {type: 'web-mercator', arithmetic: 'float32', radius: 1 / Math.PI},
+    {type: 'affine', scale: [2, 1], offset: [0, 0]}
+  ]
+});
 
 const SAMPLE_GEOHASH_PRECISION = 2;
 const SAMPLE_QUADKEY_ZOOM = 5;
@@ -151,7 +169,6 @@ const ENCODING_COLORS: Record<DggsCellEncoding, [number, number, number, number]
 };
 const DEFAULT_DGGS_CENTER: [number, number] = [0, 18];
 const DEFAULT_DGGS_SCALE = 1.25;
-const DEFAULT_DGGS_WIDTH = 1;
 
 /** Example layer that prepares Arrow DGGS cell keys and renders their GPU-decoded boundaries. */
 export class ArrowDggsPolygonRenderer extends GPURenderable<[RenderPass, {aspect: number}]> {
@@ -163,7 +180,7 @@ export class ArrowDggsPolygonRenderer extends GPURenderable<[RenderPass, {aspect
   activeEncoding: DggsCellEncoding;
   activeSourceKind: DggsSourceKind;
   activeInput!: DggsPreparedInput;
-  pathModel!: PathStorageModel;
+  readonly pathModel: Model;
   props: ArrowDggsPolygonRendererProps;
 
   constructor(device: Device, props: ArrowDggsPolygonRendererProps = {}) {
@@ -176,64 +193,60 @@ export class ArrowDggsPolygonRenderer extends GPURenderable<[RenderPass, {aspect
     this.activeEncoding = props.encoding ?? 'geohash';
     this.activeSourceKind = props.sourceKind ?? 'uint64';
     this.activeInput = this.getOrCreatePreparedInput(this.activeEncoding, this.activeSourceKind);
-    this.pathModel = this.createPathModel(this.activeInput, this.activeEncoding);
+    this.pathModel = createDggsPolygonPathModel(this.device, this.shaderInputs);
   }
 
   setProps(props: ArrowDggsPolygonRendererProps): void {
-    const previousColor = this.props.color;
-    const previousWidth = this.props.width;
+    const encoding = props.encoding ?? this.activeEncoding;
+    const sourceKind = props.sourceKind ?? this.activeSourceKind;
+    this.activeInput = this.getOrCreatePreparedInput(encoding, sourceKind);
     this.props = {...this.props, ...props};
-    const nextEncoding = props.encoding ?? this.activeEncoding;
-    const nextSourceKind = props.sourceKind ?? this.activeSourceKind;
-    if (
-      nextEncoding === this.activeEncoding &&
-      nextSourceKind === this.activeSourceKind &&
-      props.color === previousColor &&
-      props.width === previousWidth
-    ) {
-      return;
-    }
-    const previousModel = this.pathModel;
-    this.activeEncoding = nextEncoding;
-    this.activeSourceKind = nextSourceKind;
-    this.activeInput = this.getOrCreatePreparedInput(nextEncoding, nextSourceKind);
-    this.pathModel = this.createPathModel(this.activeInput, nextEncoding);
-    previousModel.destroy();
+    this.activeEncoding = encoding;
+    this.activeSourceKind = sourceKind;
   }
 
   override predraw(commandEncoder: CommandEncoder): void {
-    this.pathModel.predraw(commandEncoder);
+    this.activeInput.encode(commandEncoder);
   }
 
   override draw(renderPass: RenderPass, props: {aspect: number}): void {
+    const {verticesPerCell, projected, counts} = this.activeInput;
+    const [red, green, blue, alpha] = this.props.color ?? ENCODING_COLORS[this.activeEncoding];
     this.shaderInputs.setProps({
       dggsViewport: {
-        center: this.props.center ?? DEFAULT_DGGS_CENTER,
+        center: projectDggsViewportCenter(this.props.center ?? DEFAULT_DGGS_CENTER),
         scale: this.props.scale ?? DEFAULT_DGGS_SCALE,
-        aspect: props.aspect
+        aspect: props.aspect,
+        color: [red / 255, green / 255, blue / 255, alpha / 255],
+        verticesPerCell
       }
     });
-    this.pathModel.draw(renderPass);
+    for (const [index, chunk] of counts.data.entries()) {
+      if (!chunk.length) continue;
+      this.pathModel.setBindings({
+        vertices: projected.data[index].buffer,
+        vertexCounts: chunk.buffer
+      });
+      this.pathModel.setInstanceCount(chunk.length * (verticesPerCell - 1));
+      this.pathModel.draw(renderPass);
+    }
   }
 
   destroy(): void {
-    this.pathModel?.destroy();
+    this.pathModel.destroy();
     for (const preparedInput of Object.values(this.preparedInputs)) {
       preparedInput?.destroy();
     }
   }
 
   getMetrics(): ArrowDggsPolygonRendererMetrics {
-    const keyBytes = this.activeInput.keys?.keyByteLength ?? this.uint64Table.numRows * 8;
-    const transientBytes =
-      this.activeInput.paths.transientByteLength +
-      (this.activeInput.keys?.transientByteLength ?? 0);
+    const {keyByteLength, projected, counts, transientByteLength} = this.activeInput;
     return {
       activeColumn: this.activeEncoding,
-      rowCount: this.uint64Table.numRows,
-      keyBytes,
-      pathBytes: this.activeInput.paths.pathByteLength,
-      transientBytes
+      rowCount: counts.length,
+      keyBytes: keyByteLength,
+      pathBytes: projected.length * 8 + counts.length * 4,
+      transientBytes: transientByteLength
     };
   }
 
@@ -247,45 +260,83 @@ export class ArrowDggsPolygonRenderer extends GPURenderable<[RenderPass, {aspect
       return cachedInput;
     }
 
-    let preparedKeys: PreparedDggsCellKeyGPUVector | undefined;
-    let keys: PreparedDggsCellKeyGPUVector['keys'] | arrow.Vector<arrow.Uint64>;
-    if (sourceKind === 'utf8') {
-      preparedKeys = convertDggsCellIdsToGPUKeys(
+    const id = `dggs-${sourceKind}-${encoding}`;
+    const preparedKeys: PreparedDggsCellKeyGPUVector | undefined =
+      sourceKind === 'utf8'
+        ? convertDggsCellIdsToGPUKeys(
+            this.device,
+            getTableVector<arrow.Utf8>(this.stringTable, encoding),
+            {id, encoding}
+          )
+        : undefined;
+    const cells =
+      preparedKeys?.keys ??
+      makeGPUVectorFromArrow(
         this.device,
-        getTableVector<arrow.Utf8>(this.stringTable, encoding),
-        {
-          id: `dggs-${sourceKind}-${encoding}`,
-          encoding
-        }
+        getTableVector<arrow.Uint64>(this.uint64Table, encoding),
+        {id, format: 'uint32x2', usage: Buffer.STORAGE | Buffer.COPY_DST}
       );
-      keys = preparedKeys.keys;
-    } else {
-      keys = getTableVector<arrow.Uint64>(this.uint64Table, encoding);
-    }
-    const preparedPaths = convertDggsCellKeysToGPUPaths(this.device, keys, {
-      id: `dggs-${sourceKind}-${encoding}-paths`,
-      encoding
-    });
-    const preparedInput = {
-      ...(preparedKeys ? {keys: preparedKeys} : {}),
-      paths: preparedPaths,
-      destroy: () => {
-        preparedPaths.destroy();
-        preparedKeys?.destroy();
+    const destroyCells = () => (preparedKeys ? preparedKeys.destroy() : cells.destroy());
+    const verticesPerCell = getDGGSCellBoundaryCapacity(encoding);
+    const graph = new GPUGraph();
+    graph.addInput('cells', {type: 'vector', format: 'uint32x2'});
+    graph
+      .add(gpuDGGSCellBoundary, {
+        family: encoding,
+        cells: 'cells',
+        vertices: 'lonLat',
+        counts: 'counts'
+      })
+      .add(gpuExpression, {
+        expression:
+          'vec2(lonLat.x * 0.5, select(-85 > lonLat.y, -85, select(lonLat.y > 85, 85, lonLat.y)))',
+        output: 'projectionInput'
+      })
+      .add(gpuProjectCoordinates, {
+        input: 'projectionInput',
+        output: 'projected',
+        program: dggsProjection
+      });
+    try {
+      const compiled = graph.compile(this.device, {
+        outputs: {
+          projected: {type: 'vector', format: 'float32x2'},
+          counts: {type: 'vector', format: 'uint32'}
+        }
+      });
+      try {
+        const execution = compiled.prepare({inputs: {cells}});
+        const {projected, counts} = execution.outputs;
+        let recorded = false;
+        const preparedInput: DggsPreparedInput = {
+          verticesPerCell,
+          projected,
+          counts,
+          keyByteLength: cells.length * 8,
+          transientByteLength: (preparedKeys?.transientByteLength ?? 0) + projected.length * 16,
+          encode: encoder => {
+            if (recorded) return;
+            execution.encode(encoder);
+            recorded = true;
+          },
+          destroy: () => {
+            execution.destroy();
+            compiled.destroy();
+            projected.destroy();
+            counts.destroy();
+            destroyCells();
+          }
+        };
+        this.preparedInputs[cacheKey] = preparedInput;
+        return preparedInput;
+      } catch (error) {
+        compiled.destroy();
+        throw error;
       }
-    };
-    this.preparedInputs[cacheKey] = preparedInput;
-    return preparedInput;
-  }
-
-  createPathModel(input: DggsPreparedInput, encoding: DggsCellEncoding): PathStorageModel {
-    return createDggsPolygonPathModel(this.device, {
-      id: `arrow-dggs-polygons-${encoding}`,
-      paths: input.paths.paths,
-      shaderInputs: this.shaderInputs,
-      color: this.props.color ?? ENCODING_COLORS[encoding],
-      width: this.props.width ?? DEFAULT_DGGS_WIDTH
-    });
+    } catch (error) {
+      destroyCells();
+      throw error;
+    }
   }
 }
 
@@ -378,7 +429,7 @@ function getS2Token(cellKey: bigint): string {
   if (cellKey === 0n) {
     return 'X';
   }
-  return cellKey.toString(16).replace(/0+$/, '');
+  return cellKey.toString(16).padStart(16, '0').replace(/0+$/, '');
 }
 
 function getA5Token(cellKey: bigint): string {

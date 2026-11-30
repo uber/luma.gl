@@ -10,37 +10,39 @@ import {
   type GraphDataView
 } from '@luma.gl/graph/gpu-core';
 import {
-  GPURasterBandMath,
-  GPURasterBoxBlur,
-  GPURasterCategoricalOverview,
+  gpuRasterCategoricalOverview,
   GPURasterClosing,
-  GPURasterConnectedComponents,
   GPURasterContrast,
-  GPURasterContours,
-  GPURasterCrossTileComponents,
-  GPURasterDenseComponents,
   GPURasterDilation,
   GPURasterErosion,
-  GPURasterGaussianBlur,
   GPURasterGlobalHistogramMerge,
   GPURasterGlobalInitialize,
   GPURasterGlobalPercentile,
   GPURasterGlobalStatisticsMerge,
-  GPURasterGradientMagnitude,
-  GPURasterHistogram,
   GPURasterLaplacian,
   GPURasterNDVI,
-  GPURasterOtsuThreshold,
-  GPURasterOverview,
+  gpuRasterOverview,
   GPURasterOpening,
-  GPURasterRegionMeasurements,
-  GPURasterScharr,
-  GPURasterSobel,
   GPURasterStatistics,
-  GPURasterThreshold,
   GPURasterTileCoreExtract,
   GPURasterTileHaloFill,
   getRasterRegionWorldCentroid,
+  gpuRasterBandMath,
+  gpuRasterGradient,
+  gpuRasterSmooth,
+  gpuRasterHistogram,
+  gpuRasterOtsuThreshold,
+  gpuRasterConnectedComponents,
+  gpuRasterContours,
+  gpuRasterCrossTileComponents,
+  gpuRasterDenseComponents,
+  gpuRasterRegionMeasurements,
+  gpuRasterThreshold,
+  type GPURasterConnectedComponentsResult,
+  type GPURasterDenseComponentsResult,
+  type GPURasterRegionMeasurementsResult,
+  type GPURasterNeighborhoodResult,
+  type GPURasterThresholdResult,
   type GPURasterBufferBand,
   type GPURasterGlobalAccumulator,
   type GPURasterMetadata,
@@ -144,10 +146,6 @@ type RasterLabBuffers = {
   sourceValidity: Buffer;
   vegetationIndex: Buffer;
   outputValidity: Buffer;
-  smoothedValues: Buffer;
-  smoothedValidity: Buffer;
-  edgeValues: Buffer;
-  edgeValidity: Buffer;
   morphologyValues: Buffer;
   grayscaleMorphologyValidity: Buffer;
   analyzedValues: Buffer;
@@ -338,26 +336,6 @@ export class RasterLabEngine {
       }),
       outputValidity: device.createBuffer({
         id: 'raster-lab-output-validity',
-        byteLength: dataset.pixelCount * Uint32Array.BYTES_PER_ELEMENT,
-        usage: outputUsage
-      }),
-      smoothedValues: device.createBuffer({
-        id: 'raster-lab-smoothed-values',
-        byteLength: dataset.pixelCount * Float32Array.BYTES_PER_ELEMENT,
-        usage: outputUsage
-      }),
-      smoothedValidity: device.createBuffer({
-        id: 'raster-lab-smoothed-validity',
-        byteLength: dataset.pixelCount * Uint32Array.BYTES_PER_ELEMENT,
-        usage: outputUsage
-      }),
-      edgeValues: device.createBuffer({
-        id: 'raster-lab-edge-values',
-        byteLength: dataset.pixelCount * Float32Array.BYTES_PER_ELEMENT,
-        usage: outputUsage
-      }),
-      edgeValidity: device.createBuffer({
-        id: 'raster-lab-edge-validity',
         byteLength: dataset.pixelCount * Uint32Array.BYTES_PER_ELEMENT,
         usage: outputUsage
       }),
@@ -1018,45 +996,15 @@ export class RasterLabEngine {
         'uint32',
         this.dataset.pixelCount
       );
-      const redSum = this.createTransientView(
-        graph,
-        'overview-red-sum',
-        'float32',
-        this.dataset.pixelCount
-      );
-      const redValidCount = this.createTransientView(
-        graph,
-        'overview-red-valid-count',
-        'uint32',
-        this.dataset.pixelCount
-      );
       const nearInfraredMeanValidity = this.createTransientView(
         graph,
         'overview-near-infrared-mean-validity',
         'uint32',
         this.dataset.pixelCount
       );
-      const nearInfraredSum = this.createTransientView(
-        graph,
-        'overview-near-infrared-sum',
-        'float32',
-        this.dataset.pixelCount
-      );
-      const nearInfraredValidCount = this.createTransientView(
-        graph,
-        'overview-near-infrared-valid-count',
-        'uint32',
-        this.dataset.pixelCount
-      );
       const categoryValidity = this.createTransientView(
         graph,
         'overview-category-validity',
-        'uint32',
-        this.dataset.pixelCount
-      );
-      const categoryCoverage = this.createTransientView(
-        graph,
-        'overview-category-coverage',
         'uint32',
         this.dataset.pixelCount
       );
@@ -1075,42 +1023,37 @@ export class RasterLabEngine {
         noDataValue: RASTER_LAB_NO_DATA_VALUE
       };
 
-      new GPURasterOverview({
+      graph.add(gpuRasterOverview, {
         id: 'raster-lab-generated-red-overview',
         metadata: this.overview.metadata,
         scale: 2,
         input: nativeRedBand,
         output: redValues,
-        outputValidity: redMeanValidity,
-        sum: redSum,
-        validCount: redValidCount
-      }).addToGraph(graph);
-      new GPURasterOverview({
+        outputValidity: redMeanValidity
+      });
+      graph.add(gpuRasterOverview, {
         id: 'raster-lab-generated-near-infrared-overview',
         metadata: this.overview.metadata,
         scale: 2,
         input: nativeNearInfraredBand,
         output: nearInfraredValues,
-        outputValidity: nearInfraredMeanValidity,
-        sum: nearInfraredSum,
-        validCount: nearInfraredValidCount
-      }).addToGraph(graph);
+        outputValidity: nearInfraredMeanValidity
+      });
 
       const nativeCloudCategories: GPURasterBufferBand<'uint32'> = {
         id: 'native-cloud-category',
         format: 'uint32',
         storage: {kind: 'buffer', values: nativeValidity}
       };
-      new GPURasterCategoricalOverview({
+      graph.add(gpuRasterCategoricalOverview, {
         id: `raster-lab-generated-cloud-${this.overview.categoryPolicy}`,
         metadata: this.overview.metadata,
         scale: 2,
         input: nativeCloudCategories,
         policy: this.overview.categoryPolicy,
         output: sourceValidity,
-        outputValidity: categoryValidity,
-        validCount: categoryCoverage
-      }).addToGraph(graph);
+        outputValidity: categoryValidity
+      });
     }
 
     const vegetationIndex = this.importView(
@@ -1124,34 +1067,6 @@ export class RasterLabEngine {
       graph,
       'output-validity',
       this.buffers.outputValidity,
-      'uint32',
-      this.dataset.pixelCount
-    );
-    const smoothedValues = this.importView(
-      graph,
-      'smoothed-values',
-      this.buffers.smoothedValues,
-      'float32',
-      this.dataset.pixelCount
-    );
-    const smoothedValidity = this.importView(
-      graph,
-      'smoothed-validity',
-      this.buffers.smoothedValidity,
-      'uint32',
-      this.dataset.pixelCount
-    );
-    const edgeValues = this.importView(
-      graph,
-      'edge-values',
-      this.buffers.edgeValues,
-      'float32',
-      this.dataset.pixelCount
-    );
-    const edgeValidity = this.importView(
-      graph,
-      'edge-validity',
-      this.buffers.edgeValidity,
       'uint32',
       this.dataset.pixelCount
     );
@@ -1319,10 +1234,6 @@ export class RasterLabEngine {
           ? redValues
           : nearInfraredValues;
     let selectedValidity = outputValidity;
-    let processingSmoothedValues = smoothedValues;
-    let processingSmoothedValidity = smoothedValidity;
-    let processingEdgeValues = edgeValues;
-    let processingEdgeValidity = edgeValidity;
     let processingMorphologyValues = morphologyValues;
     let processingMorphologyValidity = grayscaleMorphologyValidity;
 
@@ -1467,30 +1378,6 @@ export class RasterLabEngine {
             ? assembledRed
             : assembledNearInfrared;
       selectedValidity = assembledVegetationValidity;
-      processingSmoothedValues = this.createTransientView(
-        graph,
-        'halo-smoothed-values',
-        'float32',
-        haloPixelCount
-      );
-      processingSmoothedValidity = this.createTransientView(
-        graph,
-        'halo-smoothed-validity',
-        'uint32',
-        haloPixelCount
-      );
-      processingEdgeValues = this.createTransientView(
-        graph,
-        'halo-edge-values',
-        'float32',
-        haloPixelCount
-      );
-      processingEdgeValidity = this.createTransientView(
-        graph,
-        'halo-edge-validity',
-        'uint32',
-        haloPixelCount
-      );
       processingMorphologyValues = this.createTransientView(
         graph,
         'halo-morphology-values',
@@ -1513,74 +1400,70 @@ export class RasterLabEngine {
       ...(this.settings.mode === 'ndvi' ? {} : {noDataValue: RASTER_LAB_NO_DATA_VALUE})
     };
 
+    let filteredBand = sourceBand;
     if (this.settings.smoothingMode !== 'none') {
       const smoothingProps = {
         id: `raster-lab-${this.settings.smoothingMode}-blur`,
         width: processingWidth,
         height: processingHeight,
         input: sourceBand,
-        output: processingSmoothedValues,
-        outputValidity: processingSmoothedValidity,
         radius: this.settings.smoothingRadius,
         borderMode: 'reflect' as const,
         noDataPolicy: 'ignore-renormalize' as const
       };
-      const smoothing =
+      graph.add(
+        gpuRasterSmooth,
         this.settings.smoothingMode === 'gaussian'
-          ? new GPURasterGaussianBlur({...smoothingProps, sigma: this.settings.smoothingSigma})
-          : new GPURasterBoxBlur(smoothingProps);
-      smoothing.addToGraph(graph);
+          ? {...smoothingProps, operator: 'gaussian', sigma: this.settings.smoothingSigma}
+          : {...smoothingProps, operator: 'box'}
+      );
+      const {output, outputValidity} = graph.getContribution(smoothingProps.id, gpuRasterSmooth);
+      filteredBand = {
+        id: smoothingProps.id,
+        format: 'float32',
+        storage: {kind: 'buffer', values: output},
+        validity: outputValidity
+      };
     }
 
-    const filteredBand: GPURasterBufferBand<'float32'> =
-      this.settings.smoothingMode === 'none'
-        ? sourceBand
-        : {
-            id: `${this.settings.mode}-${this.settings.smoothingMode}-smoothed`,
-            format: 'float32',
-            storage: {kind: 'buffer', values: processingSmoothedValues},
-            validity: processingSmoothedValidity
-          };
-
+    let derivativeBand = filteredBand;
     if (this.settings.edgeMode !== 'none') {
       const edgeProps = {
         id: `raster-lab-${this.settings.edgeMode}-${this.settings.edgeDirection}`,
         width: processingWidth,
         height: processingHeight,
         input: filteredBand,
-        output: processingEdgeValues,
-        outputValidity: processingEdgeValidity,
         borderMode: 'reflect' as const,
         scale: this.settings.edgeMode === 'scharr' ? 0.25 : 1
       };
 
+      let edges: GPURasterNeighborhoodResult;
       if (this.settings.edgeMode === 'laplacian') {
-        new GPURasterLaplacian({...edgeProps, connectivity: 4}).addToGraph(graph);
-      } else if (this.settings.edgeDirection === 'magnitude') {
-        new GPURasterGradientMagnitude({
-          ...edgeProps,
-          operator: this.settings.edgeMode
-        }).addToGraph(graph);
-      } else if (this.settings.edgeMode === 'sobel') {
-        new GPURasterSobel({...edgeProps, direction: this.settings.edgeDirection}).addToGraph(
-          graph
+        const length = processingWidth * processingHeight;
+        const output = this.createTransientView(graph, 'laplacian-values', 'float32', length);
+        const outputValidity = this.createTransientView(
+          graph,
+          'laplacian-validity',
+          'uint32',
+          length
         );
+        edges = {output, outputValidity};
+        graph.add(new GPURasterLaplacian({...edgeProps, connectivity: 4, ...edges}));
       } else {
-        new GPURasterScharr({...edgeProps, direction: this.settings.edgeDirection}).addToGraph(
-          graph
-        );
+        graph.add(gpuRasterGradient, {
+          ...edgeProps,
+          operator: this.settings.edgeMode,
+          direction: this.settings.edgeDirection
+        });
+        edges = graph.getContribution(edgeProps.id, gpuRasterGradient);
       }
+      derivativeBand = {
+        id: edgeProps.id,
+        format: 'float32',
+        storage: {kind: 'buffer', values: edges.output},
+        validity: edges.outputValidity
+      };
     }
-
-    const derivativeBand: GPURasterBufferBand<'float32'> =
-      this.settings.edgeMode === 'none'
-        ? filteredBand
-        : {
-            id: `${this.settings.mode}-${this.settings.edgeMode}-edges`,
-            format: 'float32',
-            storage: {kind: 'buffer', values: processingEdgeValues},
-            validity: processingEdgeValidity
-          };
     const morphologyClass =
       this.settings.morphologyOperation === 'dilate'
         ? GPURasterDilation
@@ -1688,23 +1571,23 @@ export class RasterLabEngine {
           };
           this.addGlobalAccumulator(graph, 'baseline', globalBands, baselineAccumulator);
         } else {
-          new GPURasterHistogram({
+          graph.add(gpuRasterHistogram, {
             id: 'raster-lab-baseline-histogram',
             input: analyzedBand,
             output: baselineHistogram,
             domainOutput: baselineDomain
-          }).addToGraph(graph);
+          });
         }
 
-        new GPURasterOtsuThreshold({
+        graph.add(gpuRasterOtsuThreshold, {
           id: 'raster-lab-otsu-threshold',
           histogram: baselineHistogram,
           domain: baselineDomain,
           output: automaticThreshold
-        }).addToGraph(graph);
+        });
       }
 
-      new GPURasterThreshold({
+      graph.add(gpuRasterThreshold, {
         id: 'raster-lab-threshold',
         width: this.dataset.width,
         height: this.dataset.height,
@@ -1713,7 +1596,7 @@ export class RasterLabEngine {
         threshold: this.settings.automaticThreshold ? automaticThreshold : this.settings.threshold,
         operation: 'above',
         inclusive: true
-      }).addToGraph(graph);
+      });
     }
 
     if (binaryMorphologyEnabled) {
@@ -1766,7 +1649,7 @@ export class RasterLabEngine {
           storage: {kind: 'buffer', values: paddedAnalyzedValues},
           validity: paddedAnalyzedValidity
         };
-        new GPURasterThreshold({
+        graph.add(gpuRasterThreshold, {
           id: 'raster-lab-padded-binary-threshold',
           width: processingWidth,
           height: processingHeight,
@@ -1777,7 +1660,7 @@ export class RasterLabEngine {
             : this.settings.threshold,
           operation: 'above',
           inclusive: true
-        }).addToGraph(graph);
+        });
 
         const paddedBinarySeed: GPURasterBufferBand<'uint32'> = {
           id: 'raster-lab-padded-binary-threshold-seed',
@@ -1834,105 +1717,63 @@ export class RasterLabEngine {
       });
     } else if (this.settings.componentsEnabled) {
       const denseLabelMode = this.settings.componentLabelMode === 'dense';
-      const sparseComponentLabels = denseLabelMode
-        ? this.createTransientView(
-            graph,
-            'raster-lab-sparse-component-roots',
-            'uint32',
-            this.dataset.pixelCount
-          )
-        : componentLabels;
-      const sparseComponentValidity = denseLabelMode
-        ? this.createTransientView(
-            graph,
-            'raster-lab-sparse-component-validity',
-            'uint32',
-            this.dataset.pixelCount
-          )
-        : componentValidity;
       const componentInput: GPURasterBufferBand<'uint32'> = {
         id: 'raster-lab-classified-foreground',
         format: 'uint32',
         storage: {kind: 'buffer', values: thresholdValidity},
         validity: binaryMorphologyEnabled ? binaryMorphologyValidity : analyzedValidity
       };
-      new GPURasterConnectedComponents({
-        id: 'raster-lab-connected-components',
+      const sparseId = 'raster-lab-connected-components';
+      graph.add(gpuRasterConnectedComponents, {
+        id: sparseId,
         width: this.dataset.width,
         height: this.dataset.height,
         input: componentInput,
-        output: sparseComponentLabels,
-        outputValidity: sparseComponentValidity,
+        output: denseLabelMode ? undefined : componentLabels,
+        outputValidity: denseLabelMode ? undefined : componentValidity,
         converged: contourOverflow,
         iterationCount: contourRequiredSegmentCount,
         connectivity: this.settings.componentConnectivity,
         maximumIterations: this.settings.componentMaximumIterations
-      }).addToGraph(graph);
+      });
+      const sparse = graph.getContribution<GPURasterConnectedComponentsResult>(sparseId);
 
-      const denseComponentLabels = denseLabelMode
-        ? componentLabels
-        : this.createTransientView(
-            graph,
-            'raster-lab-dense-component-identifiers',
-            'uint32',
-            this.dataset.pixelCount
-          );
-      const denseComponentValidity = denseLabelMode
-        ? componentValidity
-        : this.createTransientView(
-            graph,
-            'raster-lab-dense-component-validity',
-            'uint32',
-            this.dataset.pixelCount
-          );
-      const boundedComponentCount = this.createTransientView(
-        graph,
-        'raster-lab-bounded-component-count',
-        'uint32',
-        1
-      );
-      const componentOverflow = this.createTransientView(
-        graph,
-        'raster-lab-component-overflow',
-        'uint32',
-        1
-      );
+      const denseId = 'raster-lab-dense-connected-components';
       const componentCapacity = Math.min(
         this.settings.componentCapacity,
         this.dataset.pixelCount,
         REGION_RESULT_CAPACITY
       );
-      new GPURasterDenseComponents({
-        id: 'raster-lab-dense-connected-components',
+      graph.add(gpuRasterDenseComponents, {
+        id: denseId,
         width: this.dataset.width,
         height: this.dataset.height,
-        input: sparseComponentLabels,
-        inputValidity: sparseComponentValidity,
-        converged: contourOverflow,
-        output: denseComponentLabels,
-        outputValidity: denseComponentValidity,
-        componentCount: boundedComponentCount,
-        overflow: componentOverflow,
+        input: sparse.output,
+        inputValidity: sparse.outputValidity,
+        converged: sparse.converged,
+        output: denseLabelMode ? componentLabels : undefined,
+        outputValidity: denseLabelMode ? componentValidity : undefined,
         requiredComponentCount: contourSegmentCount,
         capacity: componentCapacity
-      }).addToGraph(graph);
+      });
 
       if (this.settings.regionMetricsEnabled) {
         if (!this.dataset.metadata) {
           throw new Error('Raster region measurements require affine source metadata');
         }
-        new GPURasterRegionMeasurements({
+        const dense = graph.getContribution<GPURasterDenseComponentsResult>(denseId);
+        graph.add(gpuRasterRegionMeasurements, {
           id: 'raster-lab-dense-region-measurements',
           metadata: this.dataset.metadata,
-          labels: denseComponentLabels,
-          labelValidity: denseComponentValidity,
-          converged: contourOverflow,
-          componentCount: boundedComponentCount,
-          overflow: componentOverflow,
+          labels: dense.output,
+          labelValidity: dense.outputValidity,
+          converged: sparse.converged,
+          componentCount: dense.componentCount,
+          overflow: dense.overflow,
           intensity: analyzedBand,
           output: this.importRegionOutputs(graph),
           capacity: componentCapacity
-        }).addToGraph(graph);
+        });
       }
     }
 
@@ -1946,7 +1787,7 @@ export class RasterLabEngine {
             validity: binaryMorphologyValidity
           }
         : analyzedBand;
-      new GPURasterContours({
+      graph.add(gpuRasterContours, {
         id: 'raster-lab-contours',
         width: this.dataset.width,
         height: this.dataset.height,
@@ -1957,8 +1798,8 @@ export class RasterLabEngine {
         overflow: contourOverflow,
         requiredSegmentCount: contourRequiredSegmentCount,
         draw: contourDraw,
-        ...(this.dataset.metadata ? {metadata: this.dataset.metadata} : {})
-      }).addToGraph(graph);
+        metadata: this.dataset.metadata
+      });
     }
 
     const selectedBand: GPURasterBufferBand<'float32'> = {
@@ -1978,7 +1819,7 @@ export class RasterLabEngine {
           'uint32',
           tile.width * tile.height
         );
-        new GPURasterThreshold({
+        graph.add(gpuRasterThreshold, {
           id: `raster-lab-global-${tile.name}-threshold`,
           width: tile.width,
           height: tile.height,
@@ -1989,7 +1830,7 @@ export class RasterLabEngine {
             : this.settings.threshold,
           operation: 'above',
           inclusive: true
-        }).addToGraph(graph);
+        });
         return {...tile, input: {...tile.input, validity: selection}};
       });
       const accumulator: GPURasterGlobalAccumulator = {
@@ -2008,7 +1849,7 @@ export class RasterLabEngine {
           output: automaticThreshold
         }).addToGraph(graph);
       }
-      new GPURasterBandMath({
+      graph.add(gpuRasterBandMath, {
         id: 'raster-lab-global-mean',
         width: 1,
         height: 1,
@@ -2023,9 +1864,8 @@ export class RasterLabEngine {
           storage: {kind: 'buffer', values: validCount}
         },
         operation: 'divide',
-        output: mean,
-        outputValidity: this.createTransientView(graph, 'global-mean-validity', 'uint32', 1)
-      }).addToGraph(graph);
+        output: mean
+      });
     } else {
       new GPURasterStatistics({
         id: 'raster-lab-valid-statistics',
@@ -2038,12 +1878,12 @@ export class RasterLabEngine {
         extent: domain
       }).addToGraph(graph);
 
-      new GPURasterHistogram({
+      graph.add(gpuRasterHistogram, {
         id: 'raster-lab-valid-histogram',
         input: selectedBand,
         output: histogram,
         domain
-      }).addToGraph(graph);
+      });
     }
 
     return graph.compile();
@@ -2068,125 +1908,82 @@ export class RasterLabEngine {
     const tiles = bands.map(band => {
       const tile = global.tiles.find(candidate => candidate.name === band.name);
       if (!tile) throw new Error('Cross-tile component source is unavailable');
-      const pixelCount = tile.width * tile.height;
-      const prefix = `cross-tile-${tile.name}`;
-      const selection = this.createTransientView(
-        graph,
-        `${prefix}-threshold`,
-        'uint32',
-        pixelCount
-      );
-      new GPURasterThreshold({
-        id: `raster-lab-${prefix}-threshold`,
+      const prefix = 'raster-lab-cross-tile-' + tile.name;
+      const thresholdId = prefix + '-threshold';
+      graph.add(gpuRasterThreshold, {
+        id: thresholdId,
         width: tile.width,
         height: tile.height,
         input: band.input,
-        output: selection,
         threshold: this.settings.threshold,
         operation: 'above',
         inclusive: true
-      }).addToGraph(graph);
-      const sparseLabels = this.createTransientView(
-        graph,
-        `${prefix}-sparse-labels`,
-        'uint32',
-        pixelCount
-      );
-      const sparseValidity = this.createTransientView(
-        graph,
-        `${prefix}-sparse-validity`,
-        'uint32',
-        pixelCount
-      );
-      const convergence = this.createTransientView(graph, `${prefix}-converged`, 'uint32', 1);
+      });
+      const {output: selection} = graph.getContribution<GPURasterThresholdResult>(thresholdId);
       const selected = tile.name === this.dataset.tile;
-      new GPURasterConnectedComponents({
-        id: `raster-lab-${prefix}-components`,
+      const sparseId = prefix + '-components';
+      graph.add(gpuRasterConnectedComponents, {
+        id: sparseId,
         width: tile.width,
         height: tile.height,
         input: {
-          id: `${prefix}-classified-foreground`,
+          id: prefix + '-classified-foreground',
           format: 'uint32',
           storage: {kind: 'buffer', values: selection},
           validity: band.input.validity
         },
-        output: sparseLabels,
-        outputValidity: sparseValidity,
-        converged: convergence,
-        ...(selected ? {iterationCount: published.selectedIterations} : {}),
+        iterationCount: selected ? published.selectedIterations : undefined,
         connectivity: this.settings.componentConnectivity,
         maximumIterations: this.settings.componentMaximumIterations
-      }).addToGraph(graph);
-      const denseLabels = this.createTransientView(
-        graph,
-        `${prefix}-dense-labels`,
-        'uint32',
-        pixelCount
-      );
-      const denseValidity = this.createTransientView(
-        graph,
-        `${prefix}-dense-validity`,
-        'uint32',
-        pixelCount
-      );
-      const componentCount = this.createTransientView(graph, `${prefix}-count`, 'uint32', 1);
-      const overflow = this.createTransientView(graph, `${prefix}-overflow`, 'uint32', 1);
-      new GPURasterDenseComponents({
-        id: `raster-lab-${prefix}-dense-components`,
+      });
+      const sparse = graph.getContribution<GPURasterConnectedComponentsResult>(sparseId);
+      const denseId = prefix + '-dense-components';
+      graph.add(gpuRasterDenseComponents, {
+        id: denseId,
         width: tile.width,
         height: tile.height,
-        input: sparseLabels,
-        inputValidity: sparseValidity,
-        converged: convergence,
-        output: denseLabels,
-        outputValidity: denseValidity,
-        componentCount,
-        overflow,
+        input: sparse.output,
+        inputValidity: sparse.outputValidity,
+        converged: sparse.converged,
         capacity: REGION_RESULT_CAPACITY
-      }).addToGraph(graph);
-      const measurements = this.createTransientRegionOutputs(graph, prefix);
-      new GPURasterRegionMeasurements({
-        id: `raster-lab-${prefix}-measurements`,
+      });
+      const dense = graph.getContribution<GPURasterDenseComponentsResult>(denseId);
+      const measurementsId = prefix + '-measurements';
+      graph.add(gpuRasterRegionMeasurements, {
+        id: measurementsId,
         metadata: tile.metadata,
-        labels: denseLabels,
-        labelValidity: denseValidity,
-        converged: convergence,
-        componentCount,
-        overflow,
+        labels: dense.output,
+        labelValidity: dense.outputValidity,
+        converged: sparse.converged,
+        componentCount: dense.componentCount,
+        overflow: dense.overflow,
         intensity: band.input,
-        output: measurements,
         capacity: REGION_RESULT_CAPACITY
-      }).addToGraph(graph);
+      });
       return {
         metadata: tile.metadata,
         pixelBounds: tile.pixelBounds,
-        labels: denseLabels,
-        labelValidity: denseValidity,
-        componentCount,
-        converged: convergence,
-        overflow,
-        measurements,
-        outputLabels: selected
-          ? published.labels
-          : this.createTransientView(graph, `${prefix}-global-labels`, 'uint32', pixelCount),
-        outputValidity: selected
-          ? published.validity
-          : this.createTransientView(graph, `${prefix}-global-validity`, 'uint32', pixelCount)
+        labels: dense.output,
+        labelValidity: dense.outputValidity,
+        componentCount: dense.componentCount,
+        converged: sparse.converged,
+        overflow: dense.overflow,
+        measurements: graph.getContribution<GPURasterRegionMeasurementsResult>(measurementsId),
+        outputLabels: selected ? published.labels : undefined,
+        outputValidity: selected ? published.validity : undefined
       };
     });
-    new GPURasterCrossTileComponents({
+    graph.add(gpuRasterCrossTileComponents, {
       id: 'raster-lab-cross-tile-components',
       metadata: global.metadata,
       tiles,
       connectivity: this.settings.componentConnectivity,
       maximumIterations: this.settings.componentMaximumIterations,
-      componentCount: this.createTransientView(graph, 'cross-tile-global-count', 'uint32', 1),
       requiredComponentCount: published.requiredCount,
       converged: published.converged,
-      overflow: this.createTransientView(graph, 'cross-tile-global-overflow', 'uint32', 1),
       output: this.importRegionOutputs(graph),
       capacity: Math.min(this.settings.componentCapacity, REGION_RESULT_CAPACITY)
-    }).addToGraph(graph);
+    });
   }
 
   /** Import the fixed-size, explicitly cache-accounted global/selected region result columns. */
@@ -2266,81 +2063,6 @@ export class RasterLabEngine {
         graph,
         'region-affine-areas',
         this.buffers.regionAreas,
-        'float32',
-        REGION_RESULT_CAPACITY
-      )
-    };
-  }
-
-  /** Local partials stay graph-owned; the final bounded columns alone outlive this encoding. */
-  private createTransientRegionOutputs(
-    graph: GPUCommandGraph,
-    prefix: string
-  ): GPURasterRegionMeasurementOutputs {
-    return {
-      pixelCounts: this.createTransientView(
-        graph,
-        `${prefix}-region-pixel-counts`,
-        'uint32',
-        REGION_RESULT_CAPACITY
-      ),
-      intensityCounts: this.createTransientView(
-        graph,
-        `${prefix}-region-intensity-counts`,
-        'uint32',
-        REGION_RESULT_CAPACITY
-      ),
-      intensitySums: this.createTransientView(
-        graph,
-        `${prefix}-region-intensity-sums`,
-        'float32',
-        REGION_RESULT_CAPACITY
-      ),
-      intensityMinimums: this.createTransientView(
-        graph,
-        `${prefix}-region-intensity-minimums`,
-        'float32',
-        REGION_RESULT_CAPACITY
-      ),
-      intensityMaximums: this.createTransientView(
-        graph,
-        `${prefix}-region-intensity-maximums`,
-        'float32',
-        REGION_RESULT_CAPACITY
-      ),
-      intensityMeans: this.createTransientView(
-        graph,
-        `${prefix}-region-intensity-means`,
-        'float32',
-        REGION_RESULT_CAPACITY
-      ),
-      columnSums: this.createTransientView(
-        graph,
-        `${prefix}-region-column-sums`,
-        'float32',
-        REGION_RESULT_CAPACITY
-      ),
-      rowSums: this.createTransientView(
-        graph,
-        `${prefix}-region-row-sums`,
-        'float32',
-        REGION_RESULT_CAPACITY
-      ),
-      centroidColumns: this.createTransientView(
-        graph,
-        `${prefix}-region-centroid-columns`,
-        'float32',
-        REGION_RESULT_CAPACITY
-      ),
-      centroidRows: this.createTransientView(
-        graph,
-        `${prefix}-region-centroid-rows`,
-        'float32',
-        REGION_RESULT_CAPACITY
-      ),
-      areas: this.createTransientView(
-        graph,
-        `${prefix}-region-affine-areas`,
         'float32',
         REGION_RESULT_CAPACITY
       )

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import {assert, Buffer, type CommandEncoder, type Device} from '@luma.gl/core';
 import {GPUVector} from '@luma.gl/graph/gpu-data';
 import type {GPUGraphVector} from './gpu-graph-value';
@@ -140,6 +141,11 @@ export class GPUGraphState {
         });
       }
     }
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Destroy owned copies only, after all prepared executions and submissions using them. */

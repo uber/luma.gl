@@ -175,7 +175,7 @@ new GPUTraceInteraction({
   maxFocusDepth: 3
 }).addToGraph(graph);
 
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 
 // Later interaction updates write small caller-owned buffers and reuse the same graph.
 timeWindowBuffer.write(Float32Array.from([120, 260, 0.5]));

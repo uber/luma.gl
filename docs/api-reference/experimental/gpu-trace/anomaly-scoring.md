@@ -21,20 +21,27 @@ is intended for explainable policy scores, not model training or an embedded obs
 ## Usage
 
 ```ts
-import {GPUTraceAnomalyScoring} from '@luma.gl/graph/gpu-trace';
+import {gpuTraceAnomalyScoring, type GPUTraceAnomalyScoringResult} from '@luma.gl/graph/gpu-trace';
 
-new GPUTraceAnomalyScoring({
+graph.add(gpuTraceAnomalyScoring, {
+  id: 'anomalies',
   groupIndices,
   durations,
   errorMask,
+  selection, // optional source-aligned flags from gpuTraceTimeWindow or another producer
   baselineDurationMeans,
   baselineDurationStandardDeviations,
   baselineErrorRates,
   threshold: 3,
   maximumRowsPerPass: 262_144,
-  output: {scores, anomalyMask, summary}
-}).addToGraph(graph);
+  output: {summary}
+});
+const result = graph.getContribution<GPUTraceAnomalyScoringResult>('anomalies');
 ```
+
+In this example, `summary` is a caller-owned four-word GPU view for compact readback. Omitted
+outputs are graph-owned. Pass the result views to downstream GPU passes before compiling.
+`result.stats` describes the operation's static sizing.
 
 Baselines may come from a saved trace, a deployment cohort, or another GPU Core aggregation. The
 primitive does not embed one observability product's grouping or anomaly semantics.
@@ -50,6 +57,21 @@ durationWeight × max((duration - peerMean) / max(peerDeviation, floor), 0)
 
 Set `durationMode: 'two-sided'` to use the absolute duration z-score. Invalid group indices,
 durations, or baselines produce a zero score, stay out of the mask, and set a validation flag.
+
+Trace Viewer snapshots the completed scope's resident group summaries to prepare its synthetic
+peer cohort. Comparison and anomaly scoring share those baseline views. When the user chooses
+a measured interval, scoring also reuses the completed analytics selection for that interval.
+Other scopes use the current aggregates as the baseline and score the full trace.
+
+Supply `selection` to score a subset without compacting the input. It accepts a zero/nonzero
+`uint32` column with the canonical row and chunk order. Unselected rows return zero scores and
+mask values and do not contribute to the summary, including validation flags. The maximum still
+reports a canonical span ID. An empty selection returns `0xffffffff` for that ID.
+
+When the source uses multiple chunks, pass matching interval vectors to `gpuTraceTimeWindow`
+and retrieve `getContribution<GPUTraceTimeWindowResult<'vector'>>(id).output`. The result
+retains the input chunk lengths, including empty chunks, and can feed scoring and time buckets
+in the same command graph.
 
 ## Inputs and outputs
 
@@ -84,7 +106,8 @@ capacity is fixed by the canonical span count compiled into the graph.
 
 ## Performance
 
-Work is linear in the selected span count plus a bounded summary reduction. Use
+Work is linear in the canonical span count. The selection preserves source positions and is applied
+during summary reduction. Use
 `maximumRowsPerPass` and resumable execution for large global analyses.
 
 ## Limitations

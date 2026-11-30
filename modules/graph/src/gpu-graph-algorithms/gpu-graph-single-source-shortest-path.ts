@@ -3,10 +3,16 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuGraph.
 
+import type {GPUGraphFrame} from '../gpu-core/gpu-graph-frame-history';
+import {graphDispose} from '../utils/graph-dispose';
 import {Buffer, type Device} from '@luma.gl/core';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import type {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
-import {GPUCommandGraph, type CompiledGPUCommandGraph} from '../gpu-core/gpu-command-graph';
+import {
+  GPUCommandGraph,
+  type CompiledGPUCommandGraph,
+  type GraphDataView
+} from '../gpu-core/gpu-command-graph';
 import {
   type GPUGraphAlgorithmsShortestPathPersistentState,
   SHORTEST_PATH_CONTROL_BYTE_LENGTH,
@@ -17,6 +23,11 @@ import {
   addGPUGraphAlgorithmsShortestPathRoundsToGraph,
   addGPUGraphAlgorithmsSingleSourceShortestPathToGraphWithDispatchLimit
 } from './gpu-graph-single-source-shortest-path-internals';
+import {
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor
+} from '../gpu-core/gpu-command-node';
 import type {GPUGraphAlgorithmsAdjacency, GPUGraphAlgorithmsTopology} from './gpu-graph-topology';
 
 /** Most relaxation rounds that one command graph encodes. */
@@ -78,6 +89,39 @@ export type GPUGraphAlgorithmsSingleSourceShortestPathRunResult = {
   submissions: number;
 };
 
+/** Configures a fresh search with a fixed relaxation budget for each encoding. */
+export type GPUShortestPathProps = GPUGraphAlgorithmsSingleSourceShortestPathProps & {
+  id: string;
+  /** Number of rounds to record, from 1 to 1,024. */
+  roundCount: number;
+};
+
+/** Same-graph results. Distances are provisional while the convergence flag is zero. */
+export type GPUShortestPathResult = {
+  readonly distances: GraphDataView<'float32'>;
+  readonly predecessors: GraphDataView<'uint32'>;
+  readonly converged: GraphDataView<'uint32'>;
+  readonly invalidWeightCount: GraphDataView<'uint32'>;
+};
+
+/** Initializes a shortest-path search and records a bounded batch of GPU-gated rounds. */
+export const gpuShortestPath = {
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    {roundCount, ...props}: GPUShortestPathProps
+  ): GPUCommandGraphContribution<GPUShortestPathResult> {
+    validateRoundCount(roundCount);
+    const search = new GPUGraphAlgorithmsSingleSourceShortestPath(props);
+    const result = addGPUGraphAlgorithmsSingleSourceShortestPathToGraphWithDispatchLimit(
+      search,
+      graph,
+      graph.device.limits.maxComputeWorkgroupsPerDimension,
+      Math.min(roundCount, search.maxIterations)
+    );
+    return {result, destroy() {}};
+  }
+} as const satisfies GPUCommandGraphContributor<void, GPUShortestPathProps>;
+
 /**
  * Computes bounded, non-negative weighted shortest paths without reading GPU graph data.
  *
@@ -111,6 +155,8 @@ export class GPUGraphAlgorithmsSingleSourceShortestPath {
   private _runner?: ShortestPathRunner;
   /** Whether a run owns the runner and its outputs. */
   private _running = false;
+  private stepPending = false;
+  private stepInitialized = false;
 
   /** Validates caller-owned metadata without allocating, submitting, or reading GPU work. */
   constructor(props: GPUGraphAlgorithmsSingleSourceShortestPathProps) {
@@ -197,6 +243,46 @@ export class GPUGraphAlgorithmsSingleSourceShortestPath {
     );
   }
 
+  /** Records a bounded step. The first submitted frame initializes the search. */
+  encodeStep(frame: GPUGraphFrame, roundCount: number, options: {reset?: boolean} = {}): void {
+    this.assertStepAvailable();
+    validateRoundCount(roundCount);
+    frame.assertRecording();
+    if (frame.device !== getPhysicalBuffer(this.distances.data[0]).device) {
+      throw new Error('Shortest-path frame must belong to the search device');
+    }
+    const runner = this.getRunner(roundCount);
+    frame.attachHistory(submitted => {
+      this.stepPending = false;
+      if (submitted) this.stepInitialized = true;
+    });
+    this.stepPending = true;
+    try {
+      if (!this.stepInitialized || options.reset) {
+        runner.initialization.encode(frame, {parameters: undefined});
+      }
+      runner.rounds.encode(frame, {parameters: undefined});
+    } catch (error) {
+      frame.fail();
+      throw error;
+    }
+  }
+
+  private assertStepAvailable(): void {
+    if (this._running || this.stepPending) {
+      throw new Error(this.id + ' is already running. Complete the active run or frame first.');
+    }
+  }
+
+  private getRunner(roundCount: number): ShortestPathRunner {
+    if (this._runner?.iterationsPerSubmit !== roundCount) {
+      const replacement = createShortestPathRunner(this, roundCount, this._runner?.control);
+      this._runner?.destroy(false);
+      this._runner = replacement;
+    }
+    return this._runner;
+  }
+
   /**
    * Runs the search to convergence or to `maxIterations`, in batches of GPU-gated rounds.
    *
@@ -208,25 +294,13 @@ export class GPUGraphAlgorithmsSingleSourceShortestPath {
   async run(
     options: GPUGraphAlgorithmsSingleSourceShortestPathRunOptions = {}
   ): Promise<GPUGraphAlgorithmsSingleSourceShortestPathRunResult> {
-    if (this._running) {
-      throw new Error(`${this.id} is already running. Await run() before starting another run.`);
-    }
+    this.assertStepAvailable();
     const iterationsPerSubmit = options.iterationsPerSubmit ?? DEFAULT_ITERATIONS_PER_SUBMIT;
-    if (
-      !Number.isSafeInteger(iterationsPerSubmit) ||
-      iterationsPerSubmit < 1 ||
-      iterationsPerSubmit > MAXIMUM_ENCODED_ITERATIONS
-    ) {
-      throw new Error(`${this.id} iterationsPerSubmit must be an integer between 1 and 1024`);
-    }
+    validateRoundCount(iterationsPerSubmit, 'iterationsPerSubmit');
     this._running = true;
     try {
-      if (this._runner?.iterationsPerSubmit !== iterationsPerSubmit) {
-        this._runner?.destroy();
-        this._runner = undefined;
-        this._runner = createShortestPathRunner(this, iterationsPerSubmit);
-      }
-      const runner = this._runner;
+      this.stepInitialized = false;
+      const runner = this.getRunner(iterationsPerSubmit);
       const {device} = runner;
 
       let submissions = 0;
@@ -253,10 +327,27 @@ export class GPUGraphAlgorithmsSingleSourceShortestPath {
     }
   }
 
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
+  }
+
   /** Releases the command graphs and status buffers. Await {@link run} before calling this method. */
   destroy(): void {
+    this.assertStepAvailable();
+    this.stepInitialized = false;
     this._runner?.destroy();
     this._runner = undefined;
+  }
+}
+
+function validateRoundCount(roundCount: number, name = 'roundCount'): void {
+  if (
+    !Number.isSafeInteger(roundCount) ||
+    roundCount < 1 ||
+    roundCount > MAXIMUM_ENCODED_ITERATIONS
+  ) {
+    throw new Error(name + ' must be an integer between 1 and 1024');
   }
 }
 
@@ -266,26 +357,29 @@ type ShortestPathRunner = {
   control: Buffer;
   initialization: CompiledGPUCommandGraph;
   rounds: CompiledGPUCommandGraph;
-  destroy: () => void;
+  destroy: (destroyControl?: boolean) => void;
 };
 
 /** Compiles the reusable initialization and round-batch command graphs for {@link run}. */
 function createShortestPathRunner(
   search: GPUGraphAlgorithmsSingleSourceShortestPath,
-  iterationsPerSubmit: number
+  iterationsPerSubmit: number,
+  previousControl?: Buffer
 ): ShortestPathRunner {
   const device = getPhysicalBuffer(search.distances.data[0]).device;
   const maxComputeWorkgroupsPerDimension = device.limits.maxComputeWorkgroupsPerDimension;
-  const control = device.createBuffer({
-    id: `${search.id}-control`,
-    byteLength: SHORTEST_PATH_CONTROL_BYTE_LENGTH,
-    usage: Buffer.STORAGE | Buffer.INDIRECT | Buffer.COPY_SRC
-  });
+  const control =
+    previousControl ??
+    device.createBuffer({
+      id: `${search.id}-control`,
+      byteLength: SHORTEST_PATH_CONTROL_BYTE_LENGTH,
+      usage: Buffer.STORAGE | Buffer.INDIRECT | Buffer.COPY_SRC
+    });
   const persistent: GPUGraphAlgorithmsShortestPathPersistentState = {control};
   const compiled: CompiledGPUCommandGraph[] = [];
-  const destroy = () => {
+  const destroy = (destroyControl = true) => {
     for (const graph of compiled) graph.destroy();
-    control.destroy();
+    if (destroyControl) control.destroy();
   };
   try {
     const initializationGraph = new GPUCommandGraph(device, {id: `${search.id}-initialization`});
@@ -316,7 +410,7 @@ function createShortestPathRunner(
       destroy
     };
   } catch (error) {
-    destroy();
+    destroy(!previousControl);
     throw error;
   }
 }

@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUOperationContract} from './gpu-operation-contract';
-import type {GPUOperation, GPUOperationMetadata} from './gpu-operation';
+import type {GPUGraphOperation} from './gpu-operation-definition';
+import type {GPUGraphOperationContract} from './gpu-operation-contract';
+import type {GPUGraphOperationInstance, GPUOperationMetadata} from './gpu-operation';
 import type {GPUGraphVector} from './gpu-graph-value';
 import type {GPUSpMVRowStatistics, GPUSpMVStrategyId} from './gpu-spmv-strategy';
 
@@ -39,9 +40,19 @@ export class GPUGraphCSRMatrix {
   }
 }
 
+/** Matrix, input, and destination for {@link gpuSparseMatVec}. */
+export type GPUSparseMatVecProps = {
+  id?: string;
+  matrix: GPUGraphCSRMatrix;
+  vector: GPUGraphVector<'float32'>;
+  output: GPUGraphVector<'float32'>;
+  /** Optional benchmark/debug hint, not portable semantics. */
+  strategy?: GPUSpMVStrategyId;
+};
+
 /** Semantic `output = matrix * vector`. Strategy selection belongs to the backend compiler. */
-export class GPUGraphSpMV implements GPUOperation {
-  get contract(): GPUOperationContract {
+export class GPUGraphSpMV implements GPUGraphOperationInstance {
+  get contract(): GPUGraphOperationContract {
     const {matrix, vector, output} = this.props;
     return {
       values: [
@@ -56,16 +67,8 @@ export class GPUGraphSpMV implements GPUOperation {
   readonly type = 'spmv';
   readonly id: string;
   readonly metadata: GPUOperationMetadata;
-  constructor(
-    readonly props: {
-      id?: string;
-      matrix: GPUGraphCSRMatrix;
-      vector: GPUGraphVector<'float32'>;
-      output: GPUGraphVector<'float32'>;
-      /** Optional benchmark/debug hint, not portable semantics. */
-      strategy?: GPUSpMVStrategyId;
-    }
-  ) {
+  /** @deprecated Use `graph.add(gpuSparseMatVec, props)` or `gpuSparseMatVec.bind(props)`. */
+  constructor(readonly props: GPUSparseMatVecProps) {
     this.id = props.id ?? 'gpu-spmv';
     if (props.vector.length !== props.matrix.columns)
       throw new Error(`${this.id} vector length must equal matrix columns`);
@@ -80,3 +83,11 @@ export class GPUGraphSpMV implements GPUOperation {
     });
   }
 }
+
+/** Describe sparse matrix-vector multiplication over a CSR matrix. */
+export const gpuSparseMatVec = {
+  type: 'spmv',
+  bind(props: GPUSparseMatVecProps): GPUGraphSpMV {
+    return new GPUGraphSpMV(props);
+  }
+} as const satisfies GPUGraphOperation;

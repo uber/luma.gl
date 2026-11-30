@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import type {CommandEncoder, Device} from '@luma.gl/core';
 import {
   GPUCommandGraph,
@@ -309,6 +310,11 @@ export class GPUPhysicsBatch {
   trim(): void {
     this.assertIdle();
     for (const slot of [...this.slots]) if (!slot.handle) this.evict(slot);
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   destroy(): void {

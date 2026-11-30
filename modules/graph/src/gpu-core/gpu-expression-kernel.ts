@@ -15,7 +15,7 @@ import {
   getGPUExpressionCastWGSL
 } from './gpu-expression-cast';
 import type {GPUExpressionPlan, GPUExpressionProgram} from './gpu-expression-plan';
-import type {GPUOperationLoweringContext} from './gpu-graph-lowering';
+import type {GPUGraphOperationLoweringContext} from './gpu-graph-lowering';
 import {createGPUComputeCommandNode, addGPUCommandNodes} from './gpu-command-node';
 import {getViewBinding, getViewElementOffset} from './graph-data-view-utils';
 import {setGPUComputeDispatchWorkgroups} from './gpu-command-dispatch-metadata';
@@ -100,8 +100,10 @@ export class GPUExpressionKernel {
           }
           return `${expression.name}(${expression.arguments.map(argument => emit(argument, laneIndex)).join(', ')})`;
         }
-        case 'binary':
-          return `(${emit(expression.left, laneIndex)} ${expression.operator} ${emit(expression.right, laneIndex)})`;
+        case 'binary': {
+          const result = `(${emit(expression.left, laneIndex)} ${expression.operator} ${emit(expression.right, laneIndex)})`;
+          return expression.operator === '>' ? `select(0u, 1u, ${result})` : result;
+        }
         case 'reference': {
           const index = this.vectorNames.indexOf(expression.name);
           const {components, componentType} = getGPUExpressionRowInfo(
@@ -176,7 +178,7 @@ fn main(@builtin(workgroup_id) workgroup: vec3u, @builtin(num_workgroups) dimens
     });
   }
 
-  lower<Parameters>(context: GPUOperationLoweringContext<Parameters>): void {
+  lower<Parameters>(context: GPUGraphOperationLoweringContext<Parameters>): void {
     const inputVectors = this.vectorNames.map(name =>
       context.resolveVector(this.program.vectors.find(value => value.id === name)!)
     );

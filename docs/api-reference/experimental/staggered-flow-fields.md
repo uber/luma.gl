@@ -26,6 +26,9 @@ while (!result.complete) result = await tracer.continue();
 tracer.destroy();
 ```
 
+The fixed-step controller can [record and publish a graph frame](./spherical-flow-graph.md)
+with downstream rendering.
+
 ## Face and mask conventions
 
 Rows run from south/lower y to north/upper y; columns run west/lower x to east/upper x.

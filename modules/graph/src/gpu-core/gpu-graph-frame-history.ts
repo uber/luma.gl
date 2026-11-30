@@ -135,7 +135,8 @@ export class GPUGraphFrame {
     return this.commandEncoder.finish();
   }
 
-  private assertRecording(): void {
+  /** @internal Validate the frame before recording graph commands. */
+  assertRecording(): void {
     if (this.status !== 'recording') throw new Error('Graph frame is no longer recording');
   }
 }

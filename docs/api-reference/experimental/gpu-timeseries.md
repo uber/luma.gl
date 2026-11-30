@@ -8,7 +8,7 @@ telemetry charts with more than three million real resident samples.
 ## GPUTimeSeries
 
 ```ts
-import {GPUTimeSeries, GPUTimeSeriesEnvelope} from '@luma.gl/graph/gpu-timeseries';
+import {GPUTimeSeries} from '@luma.gl/graph/gpu-timeseries';
 
 const series = new GPUTimeSeries({values, validity, origin: 0, interval: 0.1});
 ```
@@ -22,25 +22,65 @@ Defaults are zero and one. Irregular timestamps, resampling and streaming append
 
 Construction allocates nothing, preserves source references and does not transfer ownership.
 
-## GPUTimeSeriesEnvelope
+## Compose an envelope with downstream analysis
+
+Use `gpuTimeSeriesEnvelope` in `GPUGraph` when another GPU operation needs the per-bin results.
+For example, compute the span of each bin for a chart and keep the original sample IDs for
+picking. The graph can keep the full envelope private while returning spans, IDs, and counts.
 
 ```ts
-new GPUTimeSeriesEnvelope({
-  id: 'visible-history',
-  series,
-  range,     // one uint32x2 row: [start, end), source sample indices
-  output,    // float32x4 per bin: [minimum, maximum, first, last]
-  sourceIds, // uint32x4 per bin: source IDs in the same order
-  counts     // uint32x2 per bin: [valid, missing]
-}).addToGraph(workflow);
+import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-core';
+import {gpuTimeSeriesEnvelope} from '@luma.gl/graph/gpu-timeseries';
 
-// The caller compiles, encodes, submits and explicitly chooses any readback.
-const compiled = workflow.compile();
+const graph = new GPUGraph();
+graph.addInput('samples', {type: 'vector', format: 'float32'});
+graph.addInput('window', {type: 'vector', format: 'uint32x2'});
+graph.add(gpuTimeSeriesEnvelope, {
+  values: 'samples',
+  range: 'window',
+  bins: 512,
+  output: 'envelope',
+  sourceIds: 'sampleIds',
+  counts: 'coverage'
+}).add(gpuExpression, {output: 'span', expression: 'envelope.y - envelope.x'});
+
+const compiledGraph = graph.compile(device, {outputs: ['span', 'sampleIds', 'coverage']});
 ```
 
-All outputs and `range` must be packed single-chunk vectors. Their buffers are caller-owned;
-writable outputs require distinct physical allocations from inputs and each other. `output.length`
-sets the fixed bin count (1–16,384); `sourceIds` and `counts` must have the same length.
+Bind a new `window` at execution to change the visible sample range without recompiling.
+Use `coverage.x`, the valid count, to distinguish empty bins from bins with a genuine zero span.
+
+Pass a source-aligned `uint32` vector as `selection` to summarize a filtered subset. It can be
+the output of `gpuTraceTimeWindow`, shared with a grouped statistic. The mask must preserve the
+sample order and chunk boundaries. Bin boundaries and sample IDs still refer to the original
+row indices. An excluded row contributes to neither count. A selected row contributes to the
+missing count if its validity flag is zero or its value is nonfinite.
+[Share a time-window selection](/docs/api-reference/experimental/gpu-trace-algorithms#share-a-time-window-selection).
+
+## Compose in a command graph
+
+In a `GPUCommandGraph`, pass concrete views. Use the returned destinations in a downstream
+GPU pass before compiling.
+
+```ts
+import {gpuTimeSeriesEnvelope, type GPUTimeSeriesEnvelopeResult} from '@luma.gl/graph/gpu-timeseries';
+
+workflow.add(gpuTimeSeriesEnvelope, {
+  id: 'visible-history',
+  values: workflow.importGPUVector('samples', series.values),
+  range, // one uint32x2 view with [start, end) source sample indices
+  bins: 512
+});
+const {output, sourceIds, counts} =
+  workflow.getContribution<GPUTimeSeriesEnvelopeResult>('visible-history');
+```
+
+The three views contain packed rows. `output` is `float32x4` with minimum, maximum, first, and last.
+`sourceIds` contains the corresponding `uint32x4` source indices, and `counts` contains
+`uint32x2` valid and missing counts. Pass your own views if the results need to outlive the
+graph or feed a separate renderer. Each supplied output must match the fixed bin count
+(1–16,384) and use storage separate from the inputs. Optional `validity` and `selection`
+views follow the same chunks as `values`.
 
 The range is read on every encoding, clamped to the series length and interpreted as half-open.
 A reversed or out-of-range interval becomes empty. For `B` bins, bin `b` covers

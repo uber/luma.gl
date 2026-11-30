@@ -5,7 +5,7 @@
 import {expect, test, vi} from 'vitest';
 import {Buffer} from '@luma.gl/core';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, GPUGraphCompiler, type GPUOperationLowering} from '@luma.gl/graph';
+import {GPUGraph, GPUGraphCompiler, type GPUGraphOperationLowering} from '@luma.gl/graph';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 
 function setup() {
@@ -29,7 +29,7 @@ function setup() {
   });
   const graph = new GPUGraph();
   graph.addInput('input', {type: 'vector', format: 'float32'});
-  const lowerings: GPUOperationLowering[] = [];
+  const lowerings: GPUGraphOperationLowering[] = [];
   for (const [source, destination] of [
     ['input', 'scratch'],
     ['scratch', 'result']
@@ -200,6 +200,43 @@ test('preparation failure releases allocations and preserves borrowed input', ()
     compile.mockRestore();
     compiled.destroy();
     input.destroy();
+    device.destroy();
+  }
+});
+
+test('using releases owned graph resources on exceptions and preserves borrowed buffers', () => {
+  const {device, input, compiled} = setup();
+  const inputBuffer = input.data[0].buffer;
+  const createBuffer = vi.spyOn(device, 'createBuffer');
+  const failure = new Error('stop after preparing');
+  let published: GPUVector | undefined;
+  try {
+    expect(() => {
+      using program = compiled;
+      using execution = program.prepare({inputs: {input}});
+      published = execution.outputs.result;
+      throw failure;
+    }).toThrow(failure);
+    expect(() => compiled.prepare({inputs: {input}})).toThrow();
+    const result = published!;
+    const outputBuffer = result.data[0].buffer;
+    const scratch = createBuffer.mock.results
+      .map(result => result.value)
+      .filter(buffer => buffer !== outputBuffer);
+    expect(scratch.length).toBeGreaterThan(0);
+    expect(scratch.every(buffer => buffer.destroyed)).toBe(true);
+    expect(outputBuffer.destroyed).toBe(false);
+    expect(inputBuffer.destroyed).toBe(false);
+    {
+      using ownedOutput = result;
+      expect(ownedOutput.data[0].buffer.destroyed).toBe(false);
+    }
+    expect(outputBuffer.destroyed).toBe(true);
+  } finally {
+    createBuffer.mockRestore();
+    published?.destroy();
+    input.destroy();
+    compiled.destroy();
     device.destroy();
   }
 });

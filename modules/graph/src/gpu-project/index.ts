@@ -62,8 +62,12 @@ export type {
   ProjectionShader
 } from './projection-program';
 export {GPUProjectionProgram} from './gpu-projection-program';
-export {GPUProjectionTable} from './gpu-projection-table';
-export type {GPUProjectionTableProps, ProjectedGPUTableColumns} from './gpu-projection-table';
+export {gpuProjectTable, GPUProjectionTable} from './gpu-projection-table';
+export type {
+  GPUProjectTableResult,
+  GPUProjectionTableProps,
+  ProjectedGPUTableColumns
+} from './gpu-projection-table';
 export {getProjectionProgramMetadata} from './projection-metadata';
 export type {
   ProjectionErrorMetadata,
@@ -86,3 +90,10 @@ export type {
 } from './gpu-projection';
 
 export {CPUProjectionOperation, type CPUProjectionOperationProps} from './cpu-projection-operation';
+
+export {
+  gpuProjectCoordinates,
+  type GPUProjectCoordinatesProps,
+  type GPUProjectCoordinatesContributionProps,
+  type GPUProjectCoordinatesResult
+} from './gpu-project-coordinates';

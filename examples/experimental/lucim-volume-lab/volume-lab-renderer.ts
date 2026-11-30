@@ -14,6 +14,19 @@ export type VolumeLabDisplaySettings = {
   windowCenter: number;
   windowWidth: number;
   overlayOpacity: number;
+  minimumRegionVoxels: number;
+};
+
+type VolumeLabRenderSource = Pick<
+  VolumeLabEngine,
+  | 'sourceValues'
+  | 'sourceValidity'
+  | 'thresholdMask'
+  | 'regionSelectionMask'
+  | 'componentLabels'
+  | 'componentValidity'
+> & {
+  dataset: {metadata: {width: number; height: number; depth: number}};
 };
 
 const VOLUME_LAB_DISPLAY_SHADER = /* wgsl */ `
@@ -26,7 +39,7 @@ struct DisplayUniforms {
 @group(0) @binding(0) var<storage, read> sourceValues: array<f32>;
 @group(0) @binding(1) var<storage, read> sourceValidity: array<u32>;
 @group(0) @binding(2) var<storage, read> thresholdMask: array<u32>;
-@group(0) @binding(3) var<storage, read> morphologyMask: array<u32>;
+@group(0) @binding(3) var<storage, read> regionSelectionMask: array<u32>;
 @group(0) @binding(4) var<storage, read> componentLabels: array<u32>;
 @group(0) @binding(5) var<storage, read> componentValidity: array<u32>;
 @group(0) @binding(6) var<uniform> uniforms: DisplayUniforms;
@@ -106,7 +119,11 @@ fn getVoxelCoordinates(panel: u32, coordinates: vec2f) -> vec3u {
     }
   } else if (displayMode >= 1.5) {
     let label = componentLabels[voxelIndex];
-    if (label != 0u && morphologyMask[voxelIndex] != 0u) {
+    if (
+      label != 0u &&
+      label <= arrayLength(&regionSelectionMask) &&
+      regionSelectionMask[label - 1u] != 0u
+    ) {
       color = mix(color, getComponentColor(label), overlayOpacity);
     } else {
       color *= 0.34;
@@ -139,9 +156,12 @@ export class VolumeLabRenderer {
   readonly uniformBuffer: Buffer;
   readonly model: Model;
 
+  private readonly dimensions: readonly [number, number, number];
   private destroyed = false;
 
-  constructor(device: Device, engine: VolumeLabEngine) {
+  constructor(device: Device, source: VolumeLabRenderSource) {
+    const {width, height, depth} = source.dataset.metadata;
+    this.dimensions = [width, height, depth];
     this.device = device;
     this.uniformBuffer = device.createBuffer({
       id: 'lucim-volume-lab-display-uniforms',
@@ -162,19 +182,19 @@ export class VolumeLabRenderer {
             {name: 'sourceValues', type: 'read-only-storage', group: 0, location: 0},
             {name: 'sourceValidity', type: 'read-only-storage', group: 0, location: 1},
             {name: 'thresholdMask', type: 'read-only-storage', group: 0, location: 2},
-            {name: 'morphologyMask', type: 'read-only-storage', group: 0, location: 3},
+            {name: 'regionSelectionMask', type: 'read-only-storage', group: 0, location: 3},
             {name: 'componentLabels', type: 'read-only-storage', group: 0, location: 4},
             {name: 'componentValidity', type: 'read-only-storage', group: 0, location: 5},
             {name: 'uniforms', type: 'uniform', group: 0, location: 6}
           ]
         },
         bindings: {
-          sourceValues: engine.sourceValues,
-          sourceValidity: engine.sourceValidity,
-          thresholdMask: engine.thresholdMask,
-          morphologyMask: engine.morphologyMask,
-          componentLabels: engine.componentLabels,
-          componentValidity: engine.componentValidity,
+          sourceValues: source.sourceValues,
+          sourceValidity: source.sourceValidity,
+          thresholdMask: source.thresholdMask,
+          regionSelectionMask: source.regionSelectionMask,
+          componentLabels: source.componentLabels,
+          componentValidity: source.componentValidity,
           uniforms: this.uniformBuffer
         },
         parameters: {depthCompare: 'always', depthWriteEnabled: false}
@@ -190,21 +210,17 @@ export class VolumeLabRenderer {
   render(
     commandEncoder: CommandEncoder,
     framebuffer: Framebuffer,
-    engine: VolumeLabEngine,
     settings: VolumeLabDisplaySettings
   ): void {
     if (this.destroyed) return;
-    const metadata = engine.dataset.metadata;
     this.uniformBuffer.write(
       new Float32Array([
-        metadata.width,
-        metadata.height,
-        metadata.depth,
+        ...this.dimensions,
         getDisplayMode(settings.mode),
         settings.slices[0],
         settings.slices[1],
         settings.slices[2],
-        engine.threshold,
+        0,
         settings.windowCenter,
         Math.max(settings.windowWidth, 1),
         settings.overlayOpacity,

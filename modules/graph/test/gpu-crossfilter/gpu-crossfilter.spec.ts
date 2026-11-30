@@ -10,7 +10,11 @@ import {
   type CompiledGPUCommandGraph,
   type GraphDataView
 } from '@luma.gl/graph/gpu-core';
-import {GPUCrossfilter} from '@luma.gl/graph/gpu-crossfilter';
+import {
+  GPUCrossfilter,
+  gpuCrossfilter,
+  type GPUCrossfilterResult
+} from '@luma.gl/graph/gpu-crossfilter';
 import {GPUData, GPUVector, type GPUVectorFormat} from '@luma.gl/graph/gpu-data';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
@@ -75,7 +79,7 @@ it('GPUCrossfilter coordinates linked views across reusable GPU-resident selecti
   );
   const visibleCount = importView(graph, 'visible-count', visibleCountBuffer, 'uint32', 1);
 
-  const filter = new GPUCrossfilter(graph, {
+  graph.add(gpuCrossfilter, {
     id: 'linked-dashboard',
     dimensions: [
       {id: 'map', kind: 'bounds', x: longitude, y: latitude},
@@ -101,27 +105,25 @@ it('GPUCrossfilter coordinates linked views across reusable GPU-resident selecti
       },
       {id: 'categories', kind: 'group', keys: category, output: groups},
       {id: 'scatterplot', kind: 'visibility', output: visibleSourceIds, count: visibleCount},
-      {id: 'render-mask', kind: 'mask', output: renderMask}
+      {id: 'render-mask', kind: 'mask', output: renderMask},
+      {id: 'distribution-mask', kind: 'mask', dimension: 'value', includeOwnSelection: false}
     ],
     outputMask: globalMask
   });
 
-  expect(filter.mask, 'the caller-owned global mask remains the public selection').toBe(globalMask);
-  expect(
-    () => filter.getViewMask('distribution'),
-    'view masks are unavailable before graph nodes are registered'
-  ).toThrow(/after addToGraph/);
-
-  filter.addToGraph(graph);
-  expect(filter.getViewMask('render-mask'), 'mask views expose their exact output').toBe(
+  const result = graph.getContribution<GPUCrossfilterResult>('linked-dashboard');
+  const {controller: filter} = result;
+  expect(result.mask, 'the caller-owned global mask remains the public selection').toBe(globalMask);
+  expect(result.getViewMask('distribution-mask')).toBe(result.getViewMask('distribution'));
+  expect(result.getViewMask('render-mask'), 'mask views expose their exact output').toBe(
     renderMask
   );
   expect(
-    filter.getViewMask('selected-distribution'),
+    result.getViewMask('selected-distribution'),
     'includeOwnSelection uses the complete composed selection'
   ).toBe(globalMask);
   expect(
-    filter.getViewMask('distribution'),
+    result.getViewMask('distribution'),
     'linked histograms exclude their own range from their effective mask'
   ).not.toBe(globalMask);
 
@@ -243,7 +245,9 @@ it('GPUCrossfilter coordinates linked views across reusable GPU-resident selecti
     );
   } finally {
     compiled.destroy();
-    filter.destroy();
+    expect(() => filter.clearAll()).toThrow(/destroyed/);
+    expect(globalMaskBuffer.destroyed).toBe(false);
+    graph.destroy();
     for (const buffer of buffers) buffer.destroy();
   }
 

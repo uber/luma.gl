@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../../utils/graph-dispose';
 import type {Expression} from '@math.gl/sql/expressions';
 import type {CommandEncoder} from '@luma.gl/core';
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
@@ -169,6 +170,11 @@ export class CompiledArrowGPUSQLUnnest {
       return makeArrowTableFromGPUAnalyticsTable(columns);
     }
     return makeArrowTableFromGPUAnalyticsTable({...columns, rowIndices, selectedCounts});
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Releases both graphs and their buffers. */

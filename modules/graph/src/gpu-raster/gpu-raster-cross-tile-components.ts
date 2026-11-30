@@ -135,6 +135,7 @@ export class GPURasterCrossTileComponents {
   private readonly seams: readonly TileSeam[];
   private readonly candidateCount: number;
 
+  /** @deprecated Use `graph.add(gpuRasterCrossTileComponents, props)` for a graph contribution. */
   constructor(props: GPURasterCrossTileComponentsProps) {
     this.id = props.id ?? 'gpu-raster-cross-tile-components';
     this.metadata = props.metadata;

@@ -7,6 +7,10 @@ import {NullDevice} from '@luma.gl/core/test-utils';
 import type {Device, Texture, TextureView} from '@luma.gl/core';
 import {
   GPUGraph,
+  gpuCompact,
+  gpuExpression,
+  gpuUpload,
+  composite,
   GPUExpressionOperation,
   type GPUGraphOutput,
   type GPUGraphOutputs,
@@ -44,6 +48,26 @@ test('checked output selection validates resolved results', () => {
   expect(
     () => new GPUExpressionProgram(graph, {outputs: {image}, outputLocations: {image: 'cpu'}})
   ).toThrow(/image/);
+});
+
+test('graph.add binds definitions with no required arguments and preserves bound steps', () => {
+  const graph = new GPUGraph();
+  const parameterless = {
+    type: 'fixed',
+    bind: () => gpuExpression.bind({output: 'fixed', expression: 'input + 1'})
+  };
+  const defaulted = {
+    type: 'defaulted',
+    bind: (expression = 'input + 2') => gpuExpression.bind({output: 'defaulted', expression})
+  };
+  const bound = gpuExpression.bind({output: 'explicit', expression: 'input + 3'});
+  graph.add(parameterless).add(defaulted).add(bound);
+  expect(graph.operations.map(operation => 'id' in operation && operation.id)).toEqual([
+    parameterless.bind().id,
+    defaulted.bind().id,
+    bound.id
+  ]);
+  expect(graph.operations[2]).toBe(bound);
 });
 
 // Type-checked by tsconfig.type-tests.json. No device is required to test inference.
@@ -160,4 +184,30 @@ export function checkTargetTypes(
     // @ts-expect-error Texture readback is unsupported.
     outputLocations: {image: 'cpu'}
   });
+}
+
+/** Compile-only assertions for the two-argument authoring form. */
+export function checkCompactionBindingTypes(graph: GPUGraph) {
+  graph.add(gpuCompact, {input: 'rows', flags: 'mask', output: 'selected', count: 'length'});
+  // @ts-expect-error count is a required output port
+  graph.add(gpuCompact, {input: 'rows', flags: 'mask', output: 'selected'});
+  // @ts-expect-error mask is a value name, while flags is the port name
+  graph.add(gpuCompact, {input: 'rows', mask: 'mask', output: 'selected', count: 'length'});
+  // @ts-expect-error a definition requires bindings
+  graph.add(gpuCompact);
+}
+
+export function checkConfiguredOperationTypes(graph: GPUGraph) {
+  graph.add(gpuExpression, {expression: 'x + 1', output: 'y'});
+  graph.add(composite, [gpuExpression.bind({expression: 'y * 2', output: 'z'})], {id: 'double'});
+  // @ts-expect-error Operation exports are definition objects.
+  gpuExpression({expression: 'x', output: 'y'});
+  // @ts-expect-error Plain factories are not graph definitions.
+  graph.add((output: string) => gpuExpression.bind({expression: 'x', output}), 'y');
+  // @ts-expect-error Upload requires data.
+  graph.add(gpuUpload, {output: 'x', format: 'float32'});
+  // @ts-expect-error The definition requires its configuration.
+  graph.add(gpuExpression);
+  // @ts-expect-error Expression props do not take an extra argument.
+  graph.add(gpuExpression, {expression: 'x + 1', output: 'y'}, {});
 }

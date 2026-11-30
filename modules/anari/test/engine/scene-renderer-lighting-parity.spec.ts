@@ -4,6 +4,8 @@
 
 import {Buffer, type Device, type Framebuffer, Texture} from '@luma.gl/core';
 import {SphereGeometry} from '@luma.gl/engine';
+import {gaussianBlurEffect, gpuEffects, sepiaEffect} from '@luma.gl/engine/effects';
+import {GPUGraph, GPUGraphFrame, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-core';
 import {
   DeferredSceneRenderer,
   RayTracingSceneRenderer,
@@ -13,7 +15,7 @@ import {
 } from '@luma.gl/anari';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {Matrix4} from '@math.gl/core/matrix';
-import {expect, it} from 'vitest';
+import {expect, it, vi} from 'vitest';
 
 type LightingParityTarget = {
   color: Texture;
@@ -361,6 +363,80 @@ it('ray tracing renders linear HDR into caller-owned depthless offscreen targets
   void 0;
 });
 
+it('composes ray tracing and independently supplied effects in a graph frame', async ({skip}) => {
+  const device = await getWebGPUTestDevice('core');
+  if (!device) return skip();
+  const renderer = new RayTracingSceneRenderer(device);
+  const extent = {width: 19, height: 17};
+  const source = makeLightingParityTarget(device, extent.width, extent.height, 'rgba8unorm', false);
+  const destination = device.createTexture({
+    ...extent,
+    format: 'rgba8unorm',
+    usage: Texture.RENDER | Texture.COPY_SRC
+  });
+  const options = {
+    ...makeLightingParityOptions('graph-effects', makeLightingParitySurface(), source.framebuffer),
+    progressive: true,
+    varianceGuidance: true
+  };
+  const graph = new GPUGraph();
+  graph.addInput('rayColor', {type: 'texture', format: 'rgba8unorm'});
+  graph.add(gpuEffects, {
+    input: 'rayColor',
+    output: 'blurred',
+    outputDescriptor: {type: 'texture', format: 'rgba8unorm', extent: {like: 'rayColor'}},
+    effects: [gaussianBlurEffect]
+  });
+  graph.add(gpuEffects, {
+    input: 'blurred',
+    output: 'present',
+    outputDescriptor: {type: 'texture', format: 'rgba8unorm', extent: {like: 'blurred'}},
+    effects: [gaussianBlurEffect, {effect: sepiaEffect, uniforms: {sepia: {amount: 1}}}]
+  });
+  const compiled = graph.compile(device, {
+    outputs: {present: {type: 'texture', format: 'rgba8unorm'}}
+  });
+  const submit = vi.spyOn(device, 'submit');
+  try {
+    for (const shouldSubmit of [false, true]) {
+      const frame = new GPUGraphFrame(device.createCommandEncoder());
+      const execution = compiled.prepare({
+        inputs: {rayColor: source.color},
+        outputTargets: {present: destination}
+      });
+      try {
+        const executable: CompiledGPUCommandGraph = Reflect.get(execution, 'executable');
+        expect(executable.stats.logicalTransientTextureCount).toBeGreaterThan(
+          executable.stats.physicalTransientTextureCount
+        );
+        expect(renderer.render(options, frame).rayTracing?.accumulatedSamples).toBe(1);
+        execution.encode(frame.commandEncoder);
+        expect(submit).not.toHaveBeenCalled();
+        expect(await renderer.readRadiance(options.id)).toBeNull();
+        if (shouldSubmit) {
+          frame.submit();
+          expect(await renderer.readRadiance(options.id)).toBeNull();
+        }
+      } finally {
+        frame.complete();
+        execution.destroy();
+      }
+    }
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(await renderer.readRadiance(options.id)).not.toBeNull();
+    const [red, green, blue, alpha] = await readLightingParityPixel(destination, 9, 8);
+    expect(red).toBeGreaterThan(green);
+    expect(green).toBeGreaterThan(blue);
+    expect(alpha).toBe(255);
+  } finally {
+    submit.mockRestore();
+    compiled.destroy();
+    renderer.destroy();
+    source.destroy();
+    destination.destroy();
+  }
+});
+
 it('ray tracing without temporal accumulation renders deterministic one-sample pixels', async () => {
   const device = await getWebGPUTestDevice('core');
   if (!device) {
@@ -534,7 +610,7 @@ function makeLightingParityTarget(
     width,
     height,
     format,
-    usage: Texture.RENDER | Texture.COPY_SRC
+    usage: Texture.RENDER | Texture.SAMPLE | Texture.COPY_SRC
   });
   const depth = includeDepth
     ? device.createTexture({

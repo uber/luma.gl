@@ -1,6 +1,7 @@
 // luma.gl
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
+import {graphDispose} from '../../utils/graph-dispose';
 import {inspectEvaluators, type GPUEvaluatorInspection} from './gpu-evaluator-inspection';
 import {
   Device,
@@ -806,6 +807,11 @@ export class GPUDataEvaluator {
       }
       this._gpuVector = undefined;
     }
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Releases cached GPU storage owned by this evaluator and prevents future evaluation. */

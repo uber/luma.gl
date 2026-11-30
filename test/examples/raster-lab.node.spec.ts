@@ -237,7 +237,7 @@ describe('GPURaster Satellite Raster Lab synthetic imagery', () => {
       'utf8'
     );
 
-    expect(rasterEngine).toContain('new GPURasterContours(');
+    expect(rasterEngine).toContain('graph.add(gpuRasterContours, ');
     expect(rasterEngine).toContain('this.contourCommands.importToGraph(graph)');
     expect(rasterRenderer).toContain('this.contourCommands.draw(renderPass, 0)');
     expect(rasterInterface).toContain('data-raster-control="contours-enabled"');
@@ -258,9 +258,9 @@ describe('GPURaster Satellite Raster Lab synthetic imagery', () => {
       'utf8'
     );
 
-    expect(rasterEngine).toContain('new GPURasterGradientMagnitude(');
-    expect(rasterEngine).toContain('new GPURasterSobel(');
-    expect(rasterEngine).toContain('new GPURasterScharr(');
+    expect(rasterEngine).toContain('graph.getContribution(smoothingProps.id, gpuRasterSmooth)');
+    expect(rasterEngine).toContain('graph.add(gpuRasterGradient, {');
+    expect(rasterEngine).toContain('graph.getContribution(edgeProps.id, gpuRasterGradient)');
     expect(rasterEngine).toContain('new GPURasterLaplacian(');
     expect(rasterEngine).toContain('validity: this.buffers.analyzedValidity');
     expect(rasterRenderer).toContain('uniforms.presentation.z > 0.5');
@@ -324,7 +324,11 @@ describe('GPURaster Satellite Raster Lab synthetic imagery', () => {
     expect(rasterApplication).toContain('this.sourceAbortController.abort()');
     expect(rasterApplication).toContain('const engine = new RasterLabEngine(');
     expect(rasterApplication).toContain('replacement = replacementGraphLease.value');
-    expect(rasterEngine).toContain('{metadata: this.dataset.metadata}');
+    const contourOperation = rasterEngine.slice(
+      rasterEngine.indexOf('graph.add(gpuRasterContours, {'),
+      rasterEngine.indexOf('const selectedBand: GPURasterBufferBand')
+    );
+    expect(contourOperation).toContain('metadata: this.dataset.metadata');
     expect(rasterInterface).toContain('data-raster-source-tile="west"');
     expect(rasterInterface).toContain('data-raster-source-tile="east"');
     expect(rasterInterface).toContain('data-raster-source-overview="1"');
@@ -488,20 +492,20 @@ describe('GPURaster Satellite Raster Lab synthetic imagery', () => {
     );
     const cloudCategory = rasterEngine.slice(
       rasterEngine.indexOf("const nativeCloudCategories: GPURasterBufferBand<'uint32'>"),
-      rasterEngine.indexOf('new GPURasterCategoricalOverview({')
+      rasterEngine.indexOf('graph.add(gpuRasterCategoricalOverview, {')
     );
 
     expect(rasterApplication).toContain('const sourceLevel = generatesOverview ? 0 : level');
     expect(rasterApplication).toContain('categoryPolicy: overview.categoryPolicy');
     expect(rasterApplication).toContain("this.overviewPolicy = 'source'");
     expect(rasterApplication).toContain("this.haloMode = 'off'");
-    expect(rasterEngine.match(/new GPURasterOverview\(\{/g)).toHaveLength(2);
-    expect(rasterEngine).toContain('new GPURasterCategoricalOverview({');
-    expect(rasterEngine).toContain('sum: redSum');
-    expect(rasterEngine).toContain('validCount: redValidCount');
+    expect(rasterEngine.match(/graph.add\(gpuRasterOverview, \{/g)).toHaveLength(2);
+    expect(rasterEngine).toContain('graph.add(gpuRasterCategoricalOverview, {');
+    expect(rasterEngine).not.toContain('sum: redSum');
+    expect(rasterEngine).not.toContain('validCount: redValidCount');
     expect(rasterEngine).toContain('policy: this.overview.categoryPolicy');
     expect(cloudCategory).not.toContain('validity:');
-    expect(rasterEngine.indexOf('new GPURasterOverview({')).toBeLessThan(
+    expect(rasterEngine.indexOf('graph.add(gpuRasterOverview, {')).toBeLessThan(
       rasterEngine.indexOf('new GPURasterNDVI({')
     );
     expect(generatedDataset).toContain('makeRasterOverviewMetadata(tile.metadata, 2');
@@ -598,9 +602,9 @@ describe('GPURaster Satellite Raster Lab synthetic imagery', () => {
     expect(components).toContain(
       'validity: binaryMorphologyEnabled ? binaryMorphologyValidity : analyzedValidity'
     );
-    expect(components).toContain('new GPURasterConnectedComponents({');
-    expect(components).toContain('output: sparseComponentLabels');
-    expect(components).toContain('outputValidity: sparseComponentValidity');
+    expect(components).toContain('graph.add(gpuRasterConnectedComponents, {');
+    expect(components).toContain('output: denseLabelMode ? undefined : componentLabels');
+    expect(components).toContain('outputValidity: denseLabelMode ? undefined : componentValidity');
     expect(components).toContain('converged: contourOverflow');
     expect(components).toContain('iterationCount: contourRequiredSegmentCount');
     expect(rasterEngine.match(/\.readAsync\(/g)).toHaveLength(1);
@@ -640,19 +644,19 @@ describe('GPURaster Satellite Raster Lab synthetic imagery', () => {
       'utf8'
     );
     const denseComponents = rasterEngine.slice(
-      rasterEngine.indexOf('const denseComponentLabels ='),
+      rasterEngine.indexOf("const denseId = 'raster-lab-dense-connected-components'"),
       rasterEngine.indexOf(
         'if (this.settings.contoursEnabled)',
-        rasterEngine.indexOf('new GPURasterDenseComponents({')
+        rasterEngine.indexOf('graph.add(gpuRasterDenseComponents, {')
       )
     );
 
-    expect(denseComponents).toContain('input: sparseComponentLabels');
-    expect(denseComponents).toContain('inputValidity: sparseComponentValidity');
-    expect(denseComponents).toContain('converged: contourOverflow');
+    expect(denseComponents).toContain('input: sparse.output');
+    expect(denseComponents).toContain('inputValidity: sparse.outputValidity');
+    expect(denseComponents).toContain('converged: sparse.converged');
     expect(denseComponents).toContain('requiredComponentCount: contourSegmentCount');
-    expect(denseComponents).toContain("'raster-lab-bounded-component-count'");
-    expect(denseComponents).toContain("'raster-lab-component-overflow'");
+    expect(denseComponents).toContain('componentCount: dense.componentCount');
+    expect(denseComponents).toContain('overflow: dense.overflow');
     expect(denseComponents).toContain('const componentCapacity = Math.min(');
     expect(denseComponents).toContain('capacity: componentCapacity');
     expect(rasterEngine).toContain('aggregateView.getUint32(CONTOUR_COUNT_BYTE_OFFSET, true)');
@@ -691,7 +695,7 @@ describe('GPURaster Satellite Raster Lab synthetic imagery', () => {
     expect(rasterEngine).toContain('const REGION_MEASUREMENT_SCALAR_COUNT = 8');
     expect(rasterEngine).toContain('HISTOGRAM_BIN_COUNT - REGION_MEASUREMENT_SCALAR_COUNT');
     expect(rasterEngine).toContain('const REGION_RESULT_CAPACITY = 2048');
-    expect(rasterEngine).toContain('new GPURasterRegionMeasurements({');
+    expect(rasterEngine).toContain('graph.add(gpuRasterRegionMeasurements, {');
     expect(rasterEngine).toContain('intensity: analyzedBand');
     expect(rasterEngine).toContain('pixelCounts: this.importView(');
     expect(rasterEngine).toContain('intensityCounts: this.importView(');
@@ -740,11 +744,11 @@ describe('GPURaster Satellite Raster Lab synthetic imagery', () => {
       rasterEngine.indexOf('private importRegionOutputs(')
     );
 
-    expect(crossTileComponents).toContain('new GPURasterThreshold({');
-    expect(crossTileComponents).toContain('new GPURasterConnectedComponents({');
-    expect(crossTileComponents).toContain('new GPURasterDenseComponents({');
-    expect(crossTileComponents).toContain('new GPURasterRegionMeasurements({');
-    expect(crossTileComponents).toContain('new GPURasterCrossTileComponents({');
+    expect(crossTileComponents).toContain('graph.add(gpuRasterThreshold, {');
+    expect(crossTileComponents).toContain('graph.add(gpuRasterConnectedComponents, {');
+    expect(crossTileComponents).toContain('graph.add(gpuRasterDenseComponents, {');
+    expect(crossTileComponents).toContain('graph.add(gpuRasterRegionMeasurements, {');
+    expect(crossTileComponents).toContain('graph.add(gpuRasterCrossTileComponents, {');
     expect(crossTileComponents).toContain('metadata: global.metadata');
     expect(crossTileComponents).toContain('pixelBounds: tile.pixelBounds');
     expect(crossTileComponents).toContain('capacity: REGION_RESULT_CAPACITY');
@@ -753,6 +757,10 @@ describe('GPURaster Satellite Raster Lab synthetic imagery', () => {
     );
     expect(crossTileComponents).toContain('requiredComponentCount: published.requiredCount');
     expect(crossTileComponents).toContain('output: this.importRegionOutputs(graph)');
+    expect(crossTileComponents).toContain('outputLabels: selected ? published.labels : undefined');
+    expect(crossTileComponents).toContain(
+      'measurements: graph.getContribution<GPURasterRegionMeasurementsResult>'
+    );
     expect(rasterEngine.match(/\.readAsync\(/g)).toHaveLength(1);
     expect(rasterApplication).toContain("this.display.componentScope === 'stitched'");
     expect(rasterApplication).toContain("kind: statistics ? 'statistics' : 'components'");

@@ -209,6 +209,60 @@ generated viewer dataset enforces that invariant. Sources that allow same-lane o
 assign overlap depths as separate logical lanes or treat lane utilization as bounded load rather
 than unique occupied time.
 
+### Share a time-window selection
+
+Bind the viewport as a packed two-row `float32` vector. Use `gpuTraceTimeWindow` to produce a
+mask once, then use it for timeline buckets, a grouped duration sum, and a duration envelope. The trace
+columns and group keys retain their original row order and matching chunk boundaries.
+
+```ts
+import {gpuExpression, gpuGroupAggregate} from '@luma.gl/graph';
+import {gpuTraceTimeBuckets, gpuTraceTimeWindow} from '@luma.gl/graph/gpu-trace';
+import {gpuTimeSeriesEnvelope} from '@luma.gl/graph/gpu-timeseries';
+
+graph
+  .add(gpuExpression, {expression: '6 > durations', output: 'shortSpans'})
+  .add(gpuTraceTimeWindow, {
+    startTimes: 'starts',
+    durations: 'durations',
+    domain: 'viewport',
+    selection: 'shortSpans',
+    output: 'visibleSpans'
+  })
+  .add(gpuTraceTimeBuckets, {
+    startTimes: 'starts',
+    durations: 'durations',
+    selection: 'visibleSpans',
+    domain: 'viewport',
+    bucketCount: 4,
+    counts: 'spanCounts',
+    clippedDurations: 'clippedTime'
+  })
+  .add(gpuGroupAggregate, {
+    keys: 'groupIds',
+    values: 'durations',
+    mask: 'visibleSpans',
+    operation: 'sum',
+    groupCount,
+    output: 'groupDurations'
+  })
+  .add(gpuTimeSeriesEnvelope, {
+    values: 'durations',
+    selection: 'visibleSpans',
+    range: 'sampleRange', // one uint32x2 row of half-open source indices
+    bins: 4,
+    output: 'durationEnvelope',
+    sourceIds: 'envelopeSourceIds',
+    counts: 'envelopeCoverage'
+  });
+```
+
+The mask selects spans with positive overlap. Spans that only touch an endpoint and
+zero-duration events are excluded. Timeline buckets accumulate only the overlap with each
+bucket. The group sum uses each selected span's full duration. The envelope uses full
+durations too, and its bins follow source row positions within `sampleRange`. Bind a new
+viewport between executions to update all three results without recompiling the graph.
+
 The advanced viewer demonstrates a custom operation dimension without widening canonical span
 storage. Its selection pass derives the same small operation-dictionary ID used by fitted labels,
 then `GPUTraceAggregation` groups that transient GPU column alongside renderer group, status,
@@ -333,10 +387,40 @@ The pixel-mipmap foundation is inspired by Lalit Maganti's
 and [Perfetto PR #4648](https://github.com/google/perfetto/pull/4648). Perfetto exploits sorted
 pixel-boundary queries by performing one binary search and then galloping forward from each prior
 result. `GPUGallopingSearch` generalizes that ordered-query operation. `GPUTraceLaneIndexBuilder`,
-`GPUTraceMipmapBoundaries`, `GPUTraceRangeMaximumIndexBuilder`, and `GPUTracePixelMipmap` compose it
+`GPUTraceMipmapBoundaries`, `GPUTraceRangeMaximumIndexBuilder`, and `gpuTracePixelMipmap` compose it
 with lane/depth ordering and longest-span preservation. The GPU version deliberately tiles query
 streams to retain parallelism, so its performance must be measured rather than assuming Perfetto's
 CPU speedup transfers unchanged to WebGPU.
+
+Share the source-row flags from `gpuTraceTimeWindow` with both the pixel mipmap and trace
+analytics. Pixel selection applies the flag before comparing durations, so a filtered
+longest span cannot hide a selected shorter span. Use one packed index per lane group.
+If the index has a `rowOrder` vector, flags still address the original source rows.
+
+```ts
+graph.add(gpuTracePixelMipmap, {
+  index: {
+    startTimes: 'starts',
+    durations: 'durations',
+    spanIds: 'spanIds',
+    rowOrder: 'laneOrder',
+    laneOffsets: 'laneOffsets'
+  },
+  query: {domain: 'pixelDomain', pixelCount: 'pixelCount'},
+  maximumPixelCount: 1024,
+  selection: 'selectedSpans', // gpuTraceTimeWindow output
+  output: 'representatives',
+  validationErrors: 'pixelErrors'
+});
+```
+
+Supply `pixelDomain` as `[firstBoundaryTime, timePerPixel]`. The time-window operation uses
+`[minimumTime, maximumTime]`. With dynamic selection, omit the maximum-duration tree so
+the mipmap can search the selected spans. The operation also accepts concrete views in a
+caller-owned command graph. The existing `selectionMask` option accepts packed bits when
+that is how the application stores its selection. Use the `GPUTracePixelMipmap` class
+when you need to inspect validated index capacity and dispatch statistics before
+adding work to a graph.
 
 The same query can follow a compact `rowOrder` index over strided canonical span records. That form
 is important for 25M-scale chunked storage: it adds one 32-bit row ID per span instead of copying

@@ -8,6 +8,7 @@ import {Model} from '@luma.gl/engine';
 import {makeGPUSplatData, type SplatSource} from '@luma.gl/engine/splats';
 import {getTestDevices, NullDevice} from '@luma.gl/core/test-utils';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
+import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
 import {GPUPagedSplatRenderer} from '../../src/splats/gpu-paged-splat-renderer';
 import {
   GPU_PAGED_SPLAT_RENDER_SHADER,
@@ -241,9 +242,20 @@ it('camera-only frames skip unchanged sparse row uploads on real WebGPU', async 
     // Explicit setFrontier also supports re-submitting a mutated row array.
     activeRows[0] = 1;
     renderer.setFrontier([{id: 'page', data, activeRows}]);
-    renderer.prepare(device.commandEncoder);
-    device.submit();
-    expect(write).toHaveBeenCalledTimes(1);
+    using abandoned = new GPUGraphFrame(device.createCommandEncoder());
+    expect(renderer.prepare(abandoned)).toBeDefined();
+    expect(() => renderer.prepare(device.commandEncoder)).toThrow('pending graph frame');
+    abandoned.complete();
+    const retainedRows = await segment.activeRowBuffer.readAsync();
+    expect(new DataView(retainedRows.buffer, retainedRows.byteOffset).getUint32(0, true)).toBe(2);
+
+    using frame = new GPUGraphFrame(device.createCommandEncoder());
+    expect(renderer.prepare(frame)).toBeDefined();
+    frame.submit();
+    frame.complete();
+    const nextRows = await segment.activeRowBuffer.readAsync();
+    expect(new DataView(nextRows.buffer, nextRows.byteOffset).getUint32(0, true)).toBe(1);
+    expect(write).not.toHaveBeenCalled();
     renderer.destroy();
     data.destroy();
   }
@@ -311,12 +323,17 @@ it('GPUPagedSplatRenderer prepares before and draws repeatedly inside host-owned
       pages: [{id: 'page', data: page}],
       viewportSize: [16, 16]
     });
-    const encoder = device.commandEncoder;
+    using abandoned = new GPUGraphFrame(device.createCommandEncoder());
+    expect(renderer.prepare(abandoned)).toBeDefined();
+    abandoned.complete();
+
+    using frame = new GPUGraphFrame(device.createCommandEncoder());
+    const encoder = frame.commandEncoder;
     const beginRenderPass = vi.spyOn(encoder, 'beginRenderPass');
-    expect(renderer.prepare(encoder)).toBeDefined();
+    expect(renderer.prepare(frame)).toBeDefined();
     expect(beginRenderPass).not.toHaveBeenCalled();
     beginRenderPass.mockRestore();
-    const renderPass = device.beginRenderPass({clearColor: false, clearDepth: 1});
+    const renderPass = encoder.beginRenderPass({clearColor: false, clearDepth: 1});
     const draw = vi.spyOn(renderPass, 'drawIndirect');
     const end = vi.spyOn(renderPass, 'end');
     renderer.draw(renderPass);
@@ -324,15 +341,16 @@ it('GPUPagedSplatRenderer prepares before and draws repeatedly inside host-owned
     expect(draw).toHaveBeenCalledTimes(2);
     expect(end).not.toHaveBeenCalled();
     renderPass.end();
-    device.submit();
+    frame.submit();
+    frame.complete();
     expect(renderer.prepare(device.commandEncoder)).toBeUndefined();
     renderer.setFrontier([]);
-    expect(renderer.prepare(device.commandEncoder)).toBeUndefined();
     const emptyPass = device.beginRenderPass({clearColor: false, clearDepth: false});
     const emptyDraw = vi.spyOn(emptyPass, 'drawIndirect');
     renderer.draw(emptyPass);
     expect(emptyDraw).not.toHaveBeenCalled();
     emptyPass.end();
+    expect(renderer.prepare(device.commandEncoder)).toBeUndefined();
     device.submit();
     renderer.destroy();
     expect(page.destroyed).toBe(false);
@@ -340,7 +358,7 @@ it('GPUPagedSplatRenderer prepares before and draws repeatedly inside host-owned
   }
 });
 
-it('GPUPagedSplatRenderer rebuilds the presentation boundary when switching render modes', async () => {
+it('GPUPagedSplatRenderer resumes presentation on the same graph when switching render modes', async () => {
   const devices = await getTestDevices(['webgpu']);
   expect(devices.length).toBeGreaterThan(0);
   for (const device of devices) {
@@ -358,15 +376,12 @@ it('GPUPagedSplatRenderer rebuilds the presentation boundary when switching rend
     ).toBe(true);
     device.submit();
 
-    expect(renderer.prepare(device.commandEncoder)).toBeDefined();
-    const externalGraph = renderer.compiledGraph;
-    expect(externalGraph, 'rebuilds when the host takes ownership of presentation').not.toBe(
-      internalGraph
-    );
-    expect(
-      externalGraph?.stats.nodeOrder.includes('paged-gaussian-segmented-render'),
-      'omits the renderer-owned presentation pass in prepare mode'
-    ).toBe(false);
+    expect(renderer.prepare(device.commandEncoder)).toBeUndefined();
+    renderer.setProps({radiusScale: 1.5});
+    const prepared = renderer.prepare(device.commandEncoder);
+    expect(prepared).toBeDefined();
+    expect(prepared?.stats.nodes.some(node => node.type === 'render')).toBe(false);
+    expect(renderer.compiledGraph).toBe(internalGraph);
     const renderPass = device.beginRenderPass({clearColor: false, clearDepth: 1});
     const draw = vi.spyOn(renderPass, 'drawIndirect');
     renderer.draw(renderPass);
@@ -374,14 +389,12 @@ it('GPUPagedSplatRenderer rebuilds the presentation boundary when switching rend
     renderPass.end();
     device.submit();
 
-    expect(renderer.encode(device.commandEncoder)).toBeDefined();
-    expect(renderer.compiledGraph, 'rebuilds again when returning to encode mode').not.toBe(
-      externalGraph
-    );
-    expect(
-      renderer.compiledGraph?.stats.nodeOrder.includes('paged-gaussian-segmented-render'),
-      'restores the renderer-owned presentation pass'
-    ).toBe(true);
+    const presented = renderer.encode(device.commandEncoder);
+    expect(presented?.stats.nodes.map(node => node.id)).toEqual([
+      'paged-gaussian-segmented-render'
+    ]);
+    expect(renderer.compiledGraph).toBe(internalGraph);
+    expect(renderer.encode(device.commandEncoder)).toBeUndefined();
     device.submit();
 
     renderer.destroy();

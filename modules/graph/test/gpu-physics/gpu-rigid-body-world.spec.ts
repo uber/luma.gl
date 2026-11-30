@@ -2,12 +2,22 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {expect, it} from 'vitest';
+import {expect, it, vi} from 'vitest';
+import {Buffer, Texture} from '@luma.gl/core';
+import {Model} from '@luma.gl/engine';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {waitForSubmittedPhysicsWork} from './physics-test-utils';
-import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
+import {
+  GPUCommandGraph,
+  GPUGraphFrame,
+  GPUGather,
+  createTransientView,
+  getViewBinding
+} from '@luma.gl/graph/gpu-core';
 import {
   GPURigidBodyWorld,
+  gpuStepRigidBodyWorld,
+  type GPUStepRigidBodyWorldResult,
   type GPURigidBody,
   type GPURigidBodyWorldProps
 } from '../../src/gpu-physics';
@@ -51,6 +61,222 @@ const box = (position: [number, number, number]) => ({
   position,
   friction: 0.7,
   restitution: 0
+});
+
+it('composes a graph-owned rigid-body step with a GPU pose gather', async ({skip}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const graph = new GPUCommandGraph(device);
+  const bodyIndices = device.createBuffer({data: Uint32Array.of(1), usage: Buffer.STORAGE});
+  const readback = device.createBuffer({byteLength: 112, usage: Buffer.COPY_DST | Buffer.MAP_READ});
+  const submit = vi.spyOn(device, 'submit');
+  try {
+    const bounds = [
+      [-0.5, -0.5, -0.5],
+      [0.5, 0.5, 0.5]
+    ] as const;
+    graph.add(gpuStepRigidBodyWorld, {
+      id: 'step',
+      bodies: [
+        {...box([0, 0, 0]), mass: 0},
+        {...box([3, 2, 1]), velocity: [2, 0, 0]}
+      ],
+      publicationBounds: [bounds, bounds],
+      gravity: [0, 0, 0],
+      timeStep: 1 / 60,
+      sleepAfter: 0
+    });
+    const {positions, poseMatrices, poseBounds, world} =
+      graph.getContribution<GPUStepRigidBodyWorldResult>('step');
+    expect(poseMatrices?.length).toBe(2);
+    expect(poseBounds?.length).toBe(2);
+    if (!poseMatrices || !poseBounds) throw new Error('Missing graph pose publication');
+    const indices = graph.createDataView(
+      graph.importBuffer(
+        {
+          id: 'body-indices',
+          byteLength: bodyIndices.byteLength,
+          usage: bodyIndices.usage
+        },
+        bodyIndices
+      ),
+      {format: 'uint32', length: 1}
+    );
+    const selectedPose = createTransientView(
+      graph,
+      'selected-pose',
+      'fixed-size-list<float32,16>',
+      1,
+      Buffer.STORAGE | Buffer.COPY_SRC
+    );
+    graph.add(
+      new GPUGather({id: 'gather-pose', source: poseMatrices, indices, output: selectedPose})
+    );
+    const destination = graph.importBuffer(
+      {
+        id: 'readback',
+        byteLength: readback.byteLength,
+        usage: readback.usage
+      },
+      readback
+    );
+    graph.addCopyPass({
+      id: 'read-solved-state',
+      resources: [
+        ...[selectedPose, poseBounds, positions].map(buffer => ({
+          buffer,
+          usage: 'copy-source' as const
+        })),
+        {buffer: destination, usage: 'copy-destination'}
+      ],
+      compile: () => ({
+        encode: ({commandEncoder, getBuffer}) => {
+          let destinationOffset = 0;
+          for (const [view, row] of [
+            [selectedPose, 0],
+            [poseBounds, 1],
+            [positions, 1]
+          ] as const) {
+            const size = view.rowByteLength;
+            commandEncoder.copyBufferToBuffer({
+              sourceBuffer: getBuffer(view),
+              sourceOffset: view.byteOffset + row * view.byteStride,
+              destinationBuffer: readback,
+              destinationOffset,
+              size
+            });
+            destinationOffset += size;
+          }
+        }
+      })
+    });
+    const compiled = await graph.compileAsync();
+    const encoder = device.createCommandEncoder();
+    try {
+      expect(compiled.stats.nodeOrder.indexOf('step-publish-poses')).toBeLessThan(
+        compiled.stats.nodeOrder.findIndex(id => id.startsWith('gather-pose'))
+      );
+      compiled.encode(encoder, {parameters: undefined});
+      expect(submit).not.toHaveBeenCalled();
+      device.submit(encoder.finish());
+      const bytes = await readback.readAsync();
+      const result = new Float32Array(bytes.buffer, bytes.byteOffset, 28);
+      const expectedX = 3 + 2 / 60;
+      expect(result[12]).toBeCloseTo(expectedX);
+      expect(Array.from(result.slice(13, 16))).toEqual([2, 1, 1]);
+      expect(result[16]).toBeCloseTo(expectedX - 0.5);
+      expect(result[20]).toBeCloseTo(expectedX + 0.5);
+      expect(result[24]).toBeCloseTo(expectedX);
+      expect(Array.from(result.slice(25, 27))).toEqual([2, 1]);
+    } finally {
+      encoder.destroy();
+      compiled.destroy();
+    }
+    expect(world.positions?.destroyed).toBe(true);
+    expect(world.poseMatrices?.destroyed).toBe(true);
+    expect(bodyIndices.destroyed).toBe(false);
+  } finally {
+    submit.mockRestore();
+    graph.destroy();
+    bodyIndices.destroy();
+    readback.destroy();
+  }
+});
+
+it('renders one submitted rigid-body step after discarding a frame', async ({skip}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const world = new GPURigidBodyWorld({
+    id: 'borrowed-world',
+    bodies: [{...box([3, 0, 0]), velocity: [2, 0, 0]}],
+    publishPoses: true,
+    gravity: [0, 0, 0],
+    timeStep: 1 / 60,
+    sleepAfter: 0
+  });
+  using graph = new GPUCommandGraph(device);
+  const color = device.createTexture({
+    width: 1,
+    height: 1,
+    format: 'rgba8unorm',
+    usage: Texture.RENDER | Texture.COPY_SRC
+  });
+  const readback = device.createBuffer({byteLength: 256, usage: Buffer.COPY_DST | Buffer.MAP_READ});
+  const submit = vi.spyOn(device, 'submit');
+  try {
+    graph.add(gpuStepRigidBodyWorld, {id: 'step', world});
+    const step = graph.getContribution<GPUStepRigidBodyWorldResult>('step');
+    expect(step.world).toBe(world);
+    const poseMatrices = step.poseMatrices;
+    if (!poseMatrices) throw new Error('Missing solved pose matrices');
+    const target = graph.importTexture(
+      {id: 'pose-color', width: 1, height: 1, format: 'rgba8unorm', usage: Texture.RENDER},
+      color
+    );
+    graph.addRenderPass({
+      id: 'draw-solved-pose',
+      resources: [{buffer: poseMatrices, usage: 'storage-read'}],
+      attachments: {colorAttachments: [graph.createTextureView(target)]},
+      compile: ({device: drawDevice}) => {
+        const model = new Model(drawDevice, {
+          source: /* wgsl */ `
+@group(0) @binding(0) var<storage, read> poses: array<mat4x4f>;
+@vertex fn vertexMain(@builtin(vertex_index) index: u32) -> @builtin(position) vec4f {
+  let corners = array<vec2f, 3>(vec2f(-1.0, -1.0), vec2f(3.0, -1.0), vec2f(-1.0, 3.0));
+  return vec4f(corners[index], 0.0, 1.0);
+}
+@fragment fn fragmentMain() -> @location(0) vec4f {
+  let x = poses[0][3].x;
+  return vec4f(select(0.0, 1.0, x > 3.02 && x < 3.05), 0.0, 0.0, 1.0);
+}`,
+          vertexCount: 3,
+          colorAttachmentFormats: ['rgba8unorm'],
+          shaderLayout: {
+            attributes: [],
+            bindings: [{name: 'poses', group: 0, location: 0, type: 'read-only-storage'}]
+          }
+        });
+        return {
+          encode: ({renderPass, getBuffer}) => {
+            model.setBindings({poses: getViewBinding(poseMatrices, getBuffer)});
+            model.draw(renderPass);
+          },
+          destroy: () => model.destroy()
+        };
+      }
+    });
+    using compiled = await graph.compileAsync();
+    {
+      using discarded = new GPUGraphFrame(device.createCommandEncoder());
+      compiled.encode(discarded.commandEncoder, {parameters: undefined});
+    }
+    expect(submit).not.toHaveBeenCalled();
+
+    {
+      using frame = new GPUGraphFrame(device.createCommandEncoder());
+      compiled.encode(frame.commandEncoder, {parameters: undefined});
+      frame.commandEncoder.copyTextureToBuffer({
+        sourceTexture: color,
+        destinationBuffer: readback,
+        width: 1,
+        height: 1,
+        bytesPerRow: 256
+      });
+      frame.submit();
+    }
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(Array.from((await readback.readAsync()).subarray(0, 4))).toEqual([255, 0, 0, 255]);
+    expect((await world.readState())[0].position[0]).toBeCloseTo(3 + 2 / 60, 5);
+    compiled.destroy();
+    expect(world.poseMatrices?.destroyed).toBe(false);
+    expect(world.positions?.destroyed).toBe(false);
+  } finally {
+    submit.mockRestore();
+    color.destroy();
+    readback.destroy();
+    world.destroy();
+  }
+  expect(world.poseMatrices?.destroyed).toBe(true);
 });
 
 it('GPURigidBodyWorld uses authored center of mass and rotated principal inertia', async context => {

@@ -2,9 +2,17 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert} from '@luma.gl/core';
+import {assert, Buffer} from '@luma.gl/core';
 import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
-import {getSpatialOperationNodes} from '../utils/gpu-spatial-operation';
+import {gpuCommand} from '../gpu-core/gpu-command-operation';
+import {
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor
+} from '../gpu-core/gpu-command-node';
+import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
+import {createTransientView} from '../gpu-core/graph-data-view-utils';
+import {getPackedSpatialView, getSpatialOperationNodes} from '../utils/gpu-spatial-operation';
 
 /** Packed views borrowed by a tangent-generation graph operation. */
 export type GPUMeshTangentsProps = {
@@ -36,7 +44,7 @@ export class GPUMeshTangents {
   /** Mesh inputs, topology, and destination buffer. */
   readonly props: GPUMeshTangentsProps;
 
-  /** Creates an operation for the supplied mesh views. */
+  /** @deprecated Use `graph.add(gpuMeshTangents, props)` or `gpuMeshTangents.commands(props)`. */
   constructor(props: GPUMeshTangentsProps) {
     this.props = props;
     this.id = props.id ?? 'gpu-mesh-tangents';
@@ -112,4 +120,121 @@ if (length(projected) <= 1e-6 * length(tangentSum)) {
 writeTangents(index, vec4f(tangent, select(handedness, 1.0, handedness == 0.0)));`
     });
   }
+}
+
+/** Named vertex attributes and optional indexed topology for tangent generation in GPUGraph. */
+export type GPUMeshTangentsOperationProps = {
+  positions: string;
+  normals: string;
+  textureCoordinates: string;
+  output: string;
+  topology?: {
+    indices: string;
+    offsets: string;
+    faceIndices: string;
+  };
+};
+
+/** Concrete vertex attributes and an optional caller-owned tangent destination. */
+export type GPUMeshTangentsContributionProps = Omit<GPUMeshTangentsProps, 'id' | 'tangents'> & {
+  id: string;
+  tangents?: GraphDataView<'float32x4'>;
+};
+
+/** Packed glTF tangents, one per input vertex. */
+export type GPUMeshTangentsResult = {
+  readonly tangents: GraphDataView<'float32x4'>;
+};
+
+/** Computes mesh tangents using named values or concrete command graph views. */
+export const gpuMeshTangents = {
+  type: 'mesh-tangents',
+  bind({positions, normals, textureCoordinates, output, topology}: GPUMeshTangentsOperationProps) {
+    const id = output + '-mesh-tangents';
+    const ports = {positions, normals, textureCoordinates, output, ...topology};
+    const inputs = [
+      [positions, 'float32x3'],
+      [normals, 'float32x3'],
+      [textureCoordinates, 'float32x2'],
+      ...(topology
+        ? ([
+            [topology.indices, 'uint32'],
+            [topology.offsets, 'uint32'],
+            [topology.faceIndices, 'uint32']
+          ] as const)
+        : [])
+    ] as const;
+    const reads = new Set(inputs.map(([name]) => name));
+    // The tangent destination is separate from the inputs.
+    assert(!reads.has(output));
+    return gpuCommand.bind({
+      id,
+      ports,
+      contract: {
+        values: [
+          ...Array.from(reads, value => ({value, access: 'read' as const})),
+          {value: output, access: 'write', shape: {like: positions}}
+        ],
+        outputs: ({getValue}) => {
+          for (const [name, format] of inputs) {
+            const value = getValue(name);
+            // Each shader accessor expects the declared packed format.
+            assert(value.type === 'vector' && value.format === format);
+          }
+          return {[output]: {type: 'vector', format: 'float32x4'}};
+        }
+      },
+      createNodes: ({resolveVector}) => {
+        const tangents = resolveVector<'float32x4'>('output');
+        const vertexPositions = resolveVector<'float32x3'>('positions');
+        const vertexNormals = resolveVector<'float32x3'>('normals');
+        const vertexTextureCoordinates = resolveVector<'float32x2'>('textureCoordinates');
+        // Check vertex counts even when the graph has no work to dispatch.
+        assert(
+          vertexPositions.length === vertexNormals.length &&
+            vertexPositions.length === vertexTextureCoordinates.length
+        );
+        if (!tangents.length) return [];
+        return bindTangentCommands({
+          id,
+          positions: getPackedSpatialView(vertexPositions),
+          normals: getPackedSpatialView(vertexNormals),
+          textureCoordinates: getPackedSpatialView(vertexTextureCoordinates),
+          tangents: getPackedSpatialView(tangents),
+          topology: topology && {
+            indices: getPackedSpatialView(resolveVector<'uint32'>('indices')),
+            offsets: getPackedSpatialView(resolveVector<'uint32'>('offsets')),
+            faceIndices: getPackedSpatialView(resolveVector<'uint32'>('faceIndices'))
+          }
+        });
+      }
+    });
+  },
+  commands: bindTangentCommands,
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    props: GPUMeshTangentsContributionProps
+  ): GPUCommandGraphContribution<GPUMeshTangentsResult> {
+    const tangents =
+      props.tangents ??
+      createTransientView(
+        graph,
+        `${props.id}-tangents`,
+        'float32x4',
+        props.positions.length,
+        Buffer.STORAGE | Buffer.VERTEX
+      );
+    graph.add(bindTangentCommands({...props, tangents}));
+    return {result: {tangents}, destroy() {}};
+  }
+} as const satisfies GPUGraphOperation &
+  GPUCommandGraphContributor<void, GPUMeshTangentsContributionProps> & {
+    commands: typeof bindTangentCommands;
+  };
+
+/** Binds caller-owned mesh views for use inside a nested command producer. */
+function bindTangentCommands(
+  props: GPUMeshTangentsProps
+): Pick<GPUMeshTangents, 'getCommandNodes'> {
+  return new GPUMeshTangents(props);
 }

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {GPUGraphOperation} from './gpu-operation-definition';
 import type {GPUCommandGraph} from './gpu-command-graph';
 import type {GPURenderCommandNode} from './gpu-command-node';
 
@@ -16,6 +17,14 @@ export type GPURenderOperationResources<Parameters = unknown> = Pick<
   | 'createTextureView'
 >;
 
+/** Render pass construction and diagnostic identifier for {@link gpuRender}. */
+export type GPURenderProps<Parameters = unknown> = {
+  id: string;
+  createNodes: (
+    graph: GPURenderOperationResources<Parameters>
+  ) => readonly GPURenderCommandNode<Parameters>[];
+};
+
 /**
  * A reusable render primitive. Each compilation creates fresh logical resources and executables.
  * Declare every buffer and texture access so the containing graph can schedule its passes.
@@ -28,12 +37,8 @@ export class GPURenderOperation<Parameters = unknown> {
     graph: GPURenderOperationResources<Parameters>
   ) => readonly GPURenderCommandNode<Parameters>[];
 
-  constructor(props: {
-    id: string;
-    createNodes: (
-      graph: GPURenderOperationResources<Parameters>
-    ) => readonly GPURenderCommandNode<Parameters>[];
-  }) {
+  /** @deprecated Use `graph.add(gpuRender, props)` or `gpuRender.bind(props)`. */
+  constructor(props: GPURenderProps<Parameters>) {
     this.id = props.id;
     this.createNodes = props.createNodes;
   }
@@ -45,3 +50,11 @@ export class GPURenderOperation<Parameters = unknown> {
     return this.createNodes(graph);
   }
 }
+
+/** Describe render nodes using the resources of the destination graph. */
+export const gpuRender = {
+  type: 'render-operation',
+  bind<Parameters = unknown>(props: GPURenderProps<Parameters>): GPURenderOperation<Parameters> {
+    return new GPURenderOperation<Parameters>(props);
+  }
+} as const satisfies GPUGraphOperation;

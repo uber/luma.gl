@@ -34,7 +34,11 @@ export function evaluateWebMercator(
 /** Equivalent to PROJ's spherical formulas, using odd functions to avoid equatorial cancellation.
  * https://proj.org/en/stable/operations/projections/webmerc.html
  */
-export function getWebMercatorStage(operation: WebMercatorOperation, offset: number): string {
+export function getWebMercatorStage(
+  operation: WebMercatorOperation,
+  offset: number,
+  float32 = false
+): string {
   if (
     operation.arithmetic !== 'float32' ||
     !(operation.radius > 0) ||
@@ -45,15 +49,18 @@ export function getWebMercatorStage(operation: WebMercatorOperation, offset: num
       'Web Mercator requires explicit float32 arithmetic and a finite positive radius'
     );
   }
-  // Check double-single inputs before narrowing them. Otherwise out-of-domain coordinates
-  // that round onto the edge could be reported as valid.
-  return `{
-    if (compare_fp64(value.xy, PROGRAM_scalar(${offset + 2}u)) < 0 ||
+  // Validate against the program's input precision before using the analytic formula.
+  const check = float32
+    ? `if (any(value < vec2f(PROGRAM_scalar(${offset + 2}u), PROGRAM_scalar(${offset + 4}u))) ||
+          any(value > vec2f(PROGRAM_scalar(${offset + 6}u), PROGRAM_scalar(${offset + 8}u)))) { return invalid; }`
+    : `if (compare_fp64(value.xy, PROGRAM_scalar(${offset + 2}u)) < 0 ||
         compare_fp64(value.zw, PROGRAM_scalar(${offset + 4}u)) < 0 ||
         compare_fp64(value.xy, PROGRAM_scalar(${offset + 6}u)) > 0 ||
-        compare_fp64(value.zw, PROGRAM_scalar(${offset + 8}u)) > 0) { return invalid; }
-    let radius = PROGRAM_scalar(${offset}u).x;
-    let coordinates = vec2f(value.x + value.y, value.z + value.w);
+        compare_fp64(value.zw, PROGRAM_scalar(${offset + 8}u)) > 0) { return invalid; }`;
+  return `{
+    ${check}
+    let radius = PROGRAM_scalar(${offset}u)${float32 ? '' : '.x'};
+    let coordinates = ${float32 ? 'value' : 'vec2f(value.x + value.y, value.z + value.w)'};
     let ordinate = ${operation.inverse ? 'coordinates.y / radius' : 'coordinates.y'};
     var transformed: f32;
     if (abs(ordinate) < 0.01) {
@@ -69,6 +76,6 @@ export function getWebMercatorStage(operation: WebMercatorOperation, offset: num
         ? 'vec2f(coordinates.x / radius, transformed)'
         : 'vec2f(coordinates.x * radius, transformed * radius)'
     };
-    value = vec4f(projected.x, 0.0, projected.y, 0.0);
+    value = ${float32 ? 'projected' : 'vec4f(projected.x, 0.0, projected.y, 0.0)'};
   }`;
 }

@@ -4,7 +4,7 @@ import {expect, it} from 'vitest';
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core';
-import {GPUA5CellProjection} from '@luma.gl/graph/gpu-a5';
+import {gpuDGGSCellProjection, type GPUDGGSCellProjectionResult} from '@luma.gl/graph/gpu-dggs';
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
@@ -98,7 +98,17 @@ async function runA5Projection(
     length: cells.length
   });
   const validity = graph.createDataView(validityHandle, {format: 'uint32', length: cells.length});
-  new GPUA5CellProjection({cells: input, output, validity, projection}).addToGraph(graph);
+  graph.add(gpuDGGSCellProjection, {
+    id: 'project',
+    family: 'a5',
+    cells: input,
+    output,
+    validity,
+    projection
+  });
+  const projected = graph.getContribution<GPUDGGSCellProjectionResult>('project');
+  expect(projected.output).toBe(output);
+  expect(projected.validity).toBe(validity);
   const compiled = graph.compile();
 
   try {

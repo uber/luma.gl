@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import {Buffer, type Device} from '@luma.gl/core';
 import {GPUData} from '@luma.gl/graph/gpu-data';
 import {GPUCommandGraph, type CompiledGPUCommandGraph} from './gpu-command-graph';
@@ -199,6 +200,11 @@ export class GPUIncrementalExecution<Data, Partial> {
       if (!committed) for (const buffer of allocated) buffer.destroy();
       this.updating = false;
     }
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Release cached partials. Borrowed source data and caller-owned final outputs remain alive. */

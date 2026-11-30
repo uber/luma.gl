@@ -1,6 +1,6 @@
-# GPUExpressionOperation
+# gpuExpression
 
-`GPUExpressionOperation` describes a numeric expression over named graph declarations.
+`gpuExpression` describes a numeric expression over named graph declarations.
 Both `GPUGraph` and `GPUSimpleGraph` accept it through `graph.add()`. Expressions are parsed
 with `@math.gl/sql/expressions`; its JavaScript evaluator is not used to execute GPU work.
 The same expression works on WebGL through SimpleGraph and on WebGPU through either graph.
@@ -22,26 +22,26 @@ Declare external inputs; expressions define their own results. No output declara
 See [Graph inputs, results, and state](./gpu-graph-values.md) for the shared ownership model.
 
 ```typescript
-import {GPUGraph, GPUExpressionOperation} from '@luma.gl/graph';
+import {GPUGraph, gpuExpression} from '@luma.gl/graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 const graph = device.type === 'webgpu' ? new GPUGraph() : new GPUSimpleGraph();
 graph.addInput('positions', {type: 'vector', format: 'float32'});
 graph.addInput('scale', {type: 'scalar', format: 'float32'});
 graph.addInput('offset', {type: 'vector', format: 'float32'});
-graph.add(new GPUExpressionOperation({
+graph.add(gpuExpression.bind({
   output: 'transformed',
   expression: 'positions * scale + offset'
 }));
 
-const compiled = graph.compile(device, {outputs: {transformed: {type: 'vector', format: 'float32'}}});
-const first = await compiled.run({inputs: {positions, scale: 2, offset}});
-const second = await compiled.run({inputs: {positions: nextPositions, scale: 3, offset: nextOffset}});
+const compiledGraph = graph.compile(device, {outputs: {transformed: {type: 'vector', format: 'float32'}}});
+const first = await compiledGraph.run({inputs: {positions, scale: 2, offset}});
+const second = await compiledGraph.run({inputs: {positions: nextPositions, scale: 3, offset: nextOffset}});
 // Each result is independent, including when the second input has a different length.
 // After GPU consumers have finished:
 first.transformed.destroy();
 second.transformed.destroy();
-compiled.destroy();
+compiledGraph.destroy();
 ```
 
 Declarations contain types, not data. An omitted vector length is resolved from execution
@@ -66,6 +66,7 @@ Arithmetic operands must have float32 components; use explicit casts for integer
 | `dot(x, y)` | Sum component products **within each row** | `dot(positions, directions)` |
 | `length(x)` | Euclidean magnitude **within each row** | `length(positions)` |
 | `equalAll(x, y)` | All components equal; one uint32 0/1 per row | `equalAll(ids, targetIds)` |
+| `left > right` | Strict component-wise comparison of matching numeric types, with scalar broadcasting. Produces uint32 flags. | `centers.y > height` |
 | `select(condition, whenTrue, whenFalse)` | Choose values using a numeric condition | `select(mask, colors, vec4(0))` |
 
 These are the complete supported operators and function names; JavaScript's broader
@@ -77,18 +78,17 @@ The `expression` property accepts a string or the AST returned by math.gl's `par
 
 ```typescript
 import {parse} from '@math.gl/sql/expressions';
-const operation = new GPUExpressionOperation({
+const operation = gpuExpression.bind({
   output: 'transformed',
   expression: parse('positions * scale + offset')
 });
 ```
 
 Supported expressions contain declared identifiers, finite numeric literals, parentheses,
-unary negation, binary `+`, `-`, `*`, `/`, and the function calls described below. Operators act elementwise; scalars broadcast to
+unary negation, binary `+`, `-`, `*`, `/`, `>`, and the function calls described below. Operators act elementwise; scalars broadcast to
 vector rows. Execution-sized vector outputs require a vector input; inferred constant rows have length one. Scalar expressions produce a
 one-row output vector with the declared numeric format. Use `equalAll` and `select` for
-equality and conditional value selection; JavaScript comparison and ternary operators are
-not supported. Parsing successfully in math.gl does not imply support by the GPU compiler.
+equality and conditional value selection. Parsing successfully in math.gl does not imply support by the GPU compiler.
 
 Compilation rejects undeclared identifiers, incompatible formats, duplicate expression
 writers, forward references to expression outputs, and unsupported syntax. Add producers
@@ -104,11 +104,11 @@ number of rows and is supplied at execution; width is not another runtime dimens
 graph.addInput('positions', {type: 'vector', format: 'float32x3'});
 graph.addInput('offsets', {type: 'vector', format: 'float32x3'});
 graph.addInput('scale', {type: 'scalar', format: 'float32'});
-graph.add(new GPUExpressionOperation({
+graph.add(gpuExpression.bind({
   output: 'transformed',
   expression: 'positions * scale + offsets'
 }));
-graph.add(new GPUExpressionOperation({
+graph.add(gpuExpression.bind({
   output: 'indices',
   expression: 'sint32(transformed)',
   integerRounding: 'nearest'
@@ -146,11 +146,11 @@ count must exactly match the constructor width; there is no implicit padding or 
 
 ```typescript
 graph.addInput('positions', {type: 'vector', format: 'float32x3'});
-graph.add(new GPUExpressionOperation({
+graph.add(gpuExpression.bind({
   output: 'homogeneous',
   expression: 'vec4(positions, 1)'
 }));
-graph.add(new GPUExpressionOperation({
+graph.add(gpuExpression.bind({
   output: 'reordered',
   expression: 'homogeneous.zyx'
 }));
@@ -185,7 +185,7 @@ Here the operation infers a float32 result from the cast:
 
 ```typescript
 graph.addInput('indices', {type: 'vector', format: 'uint32'});
-graph.add(new GPUExpressionOperation({
+graph.add(gpuExpression.bind({
   output: 'weights',
   expression: 'sqrt(float32(indices))'
 }));
@@ -196,7 +196,7 @@ Set `integerRounding: 'nearest'` on an expression operation to round to the near
 with exact half-way ties away from zero, before saturation:
 
 ```typescript
-graph.add(new GPUExpressionOperation({
+graph.add(gpuExpression.bind({
   output: 'indices',
   expression: 'uint32(position)',
   integerRounding: 'nearest' // default: 'truncate'
@@ -250,8 +250,8 @@ The scalar row result broadcasts in surrounding arithmetic:
 ```typescript
 graph.addInput('positions', {type: 'vector', format: 'float32x3'});
 graph.addInput('epsilon', {type: 'scalar', format: 'float32'});
-graph.add(new GPUExpressionOperation({output: 'distance', expression: 'length(positions)'}));
-graph.add(new GPUExpressionOperation({
+graph.add(gpuExpression.bind({output: 'distance', expression: 'length(positions)'}));
+graph.add(gpuExpression.bind({
   output: 'direction',
   expression: 'positions / (distance + epsilon)'
 }));
@@ -295,7 +295,7 @@ last. Expression syntax always uses the condition-first order shown above.
 graph.addInput('ids', {type: 'vector', format: 'uint32'});
 graph.addInput('selectedId', {type: 'scalar', format: 'uint32'});
 graph.addInput('colors', {type: 'vector', format: 'float32x4'});
-graph.add(new GPUExpressionOperation({
+graph.add(gpuExpression.bind({
   output: 'highlighted',
   expression: 'select(equalAll(ids, selectedId), vec4(1, 1, 0, 1), colors)'
 }));
@@ -326,7 +326,7 @@ easier to locate; the default is `<output>-expression`.
 | `positions[0]`, `positions.rgba` | Use static `.xyzw` selectors. |
 | `x == y`, `condition ? a : b` | Use `equalAll(x, y)` and `select(condition, a, b)`. |
 
-Assignments, arbitrary calls, logical/comparison operators, computed indexing, and general
+Assignments, arbitrary calls, logical operators and comparisons other than `>`, computed indexing, and general
 JavaScript objects are unsupported. Expressions cannot gather other rows, generate sequences,
 perform whole-vector reductions, or process variable-length rows. Use dedicated graph/evaluator
 operations for those tasks. Physical formats such as float16, narrow integers, normalized
@@ -359,10 +359,10 @@ const input = graph.compiler.vector('input', 'float32');
 const transformed = graph.compiler.vector('transformed', 'float32');
 const output = graph.compiler.vector('output', 'float32');
 const scale = graph.compiler.scalar('scale', 'float32');
-graph.add(new GPUExpressionOperation({output: 'transformed', expression: 'input * scale'}));
+graph.add(gpuExpression.bind({output: 'transformed', expression: 'input * scale'}));
 graph.add(new GPUGraphVectorMADD({input: transformed, scale, addend: input, output}));
-const compiled = graph.compile(device, {outputs: {output: {type: 'vector', format: 'float32'}}});
-const results = await compiled.run({input: inputVector, scale: 2, output: outputVector});
+const compiledGraph = graph.compile(device, {outputs: {output: {type: 'vector', format: 'float32'}}});
+const results = await compiledGraph.run({input: inputVector, scale: 2, output: outputVector});
 ```
 
 Expressions can also consume scalars produced by preceding `GPUGraphDotProduct`,

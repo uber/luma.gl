@@ -2,17 +2,18 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {GPUGraphOperation} from './gpu-operation-definition';
 import {assert} from '@luma.gl/core';
 import {valueDescriptors, type GPUGraphVector} from './gpu-graph-value';
-import type {GPUOperation} from './gpu-operation';
-import {getGPUOperationValueName, type GPUOperationContract} from './gpu-operation-contract';
+import type {GPUGraphOperationInstance} from './gpu-operation';
+import {getGPUOperationValueName, type GPUGraphOperationContract} from './gpu-operation-contract';
 import type {GPUGroupAggregationOperation} from './gpu-group-aggregation';
 import type {GPUReductionOperation} from './gpu-reduction';
 
 type ScalarFormat = 'uint32' | 'sint32' | 'float32';
 
 /** Logical inputs and destination for dense grouped statistics. */
-export type GPUGraphGroupAggregationProps = {
+export type GPUGroupAggregateProps = {
   /** Stable operation identifier. Defaults to the output name plus a suffix. */
   id?: string;
   /** Dense unsigned group keys; out-of-range keys are ignored. */
@@ -40,16 +41,17 @@ export type GPUGraphGroupAggregationProps = {
 );
 
 /** Dense grouped statistics lowered to GPUGroupAggregation by GPUGraphCompiler. */
-export class GPUGraphGroupAggregation implements GPUOperation {
+export class GPUGraphGroupAggregation implements GPUGraphOperationInstance {
   /** Semantic operation discriminator. */
   readonly type = 'group-aggregation';
   /** Stable operation identifier. */
   readonly id: string;
   /** Immutable logical operation arguments. */
-  readonly props: Readonly<GPUGraphGroupAggregationProps>;
+  readonly props: Readonly<GPUGroupAggregateProps>;
 
   /** Describe grouped reduction without allocating or reading GPU storage. */
-  constructor(props: GPUGraphGroupAggregationProps) {
+  /** @deprecated Use `graph.add(gpuGroupAggregate, props)` or `gpuGroupAggregate.bind(props)`. */
+  constructor(props: GPUGroupAggregateProps) {
     // Dense group destinations must have positive integer cardinality.
     assert(
       props.groupCount === undefined ||
@@ -60,7 +62,7 @@ export class GPUGraphGroupAggregation implements GPUOperation {
   }
 
   /** Logical dependencies and optional inferred output shape. */
-  get contract(): GPUOperationContract {
+  get contract(): GPUGraphOperationContract {
     const {keys, mask, output, groupCount} = this.props;
     const values = this.props.operation === 'count' ? undefined : this.props.values;
     return {
@@ -93,7 +95,7 @@ export class GPUGraphGroupAggregation implements GPUOperation {
 }
 
 /** Logical scalar reduction inputs and destination. */
-export type GPUGraphReductionProps = {
+export type GPUReduceProps = {
   /** Stable operation identifier. Defaults to the output name plus a suffix. */
   id?: string;
   /** Scalar uint32, sint32, or float32 input. */
@@ -107,22 +109,23 @@ export type GPUGraphReductionProps = {
 };
 
 /** Scalar statistics lowered to GPUReduction by GPUGraphCompiler. */
-export class GPUGraphReduction implements GPUOperation {
+export class GPUGraphReduction implements GPUGraphOperationInstance {
   /** Semantic operation discriminator. */
   readonly type = 'reduction';
   /** Stable operation identifier. */
   readonly id: string;
   /** Immutable logical operation arguments. */
-  readonly props: Readonly<GPUGraphReductionProps>;
+  readonly props: Readonly<GPUReduceProps>;
 
   /** Describe a scalar reduction without allocating or reading GPU storage. */
-  constructor(props: GPUGraphReductionProps) {
+  /** @deprecated Use `graph.add(gpuReduce, props)` or `gpuReduce.bind(props)`. */
+  constructor(props: GPUReduceProps) {
     this.id = props.id ?? `${getGPUOperationValueName(props.output)}-reduction`;
     this.props = Object.freeze({...props});
   }
 
   /** Infer a packed one-row result, or two rows for extent. */
-  get contract(): GPUOperationContract {
+  get contract(): GPUGraphOperationContract {
     const {input, mask, output, operation} = this.props;
     return {
       outputs: ({getValue}) => {
@@ -148,3 +151,25 @@ export class GPUGraphReduction implements GPUOperation {
     };
   }
 }
+
+/** Describe a reduction over a named vector. */
+export const gpuReduce = {
+  type: 'reduction',
+  bind(props: GPUReduceProps): GPUGraphReduction {
+    return new GPUGraphReduction(props);
+  }
+} as const satisfies GPUGraphOperation;
+
+/** Describe a per-group vector aggregation. */
+export const gpuGroupAggregate = {
+  type: 'group-aggregation',
+  bind(props: GPUGroupAggregateProps): GPUGraphGroupAggregation {
+    return new GPUGraphGroupAggregation(props);
+  }
+} as const satisfies GPUGraphOperation;
+
+/** @deprecated Use {@link GPUReduceProps}. */
+export type GPUGraphReductionProps = GPUReduceProps;
+
+/** @deprecated Use {@link GPUGroupAggregateProps}. */
+export type GPUGraphGroupAggregationProps = GPUGroupAggregateProps;

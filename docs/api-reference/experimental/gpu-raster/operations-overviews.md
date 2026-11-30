@@ -174,3 +174,20 @@ validity, weighting, categorical, or affine contracts.
 - [GPURaster overview](/docs/api-reference/experimental/gpu-raster)
 - [GPURaster concepts](/docs/api-reference/experimental/gpu-raster/concepts)
 - [GPURaster operations index](/docs/api-reference/experimental/gpu-raster/operations)
+
+### Compose an overview in a command graph
+
+Add `gpuRasterOverview` for continuous data or `gpuRasterCategoricalOverview`
+for integer labels. The graph allocates any omitted values and validity
+destinations. For continuous overviews, it also allocates sums and coverage
+counts when omitted. A categorical overview writes counts when you supply
+a count destination.
+
+```ts
+graph.add(gpuRasterOverview, {id: 'coarse', input: band, metadata, scale: 2});
+const coarse = graph.getContribution('coarse', gpuRasterOverview);
+```
+
+Pass `coarse.output`, `coarse.outputValidity`, and `coarse.metadata` to
+downstream work in the same graph. When generating another weighted level,
+also pass `coarse.sum` and `coarse.validCount` with the required coverage bound.

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../../utils/graph-dispose';
 import {type BoundKernel, createBoundKernel} from '../../gpu-core/utils/bound-kernel';
 
 import {Buffer, type CommandEncoder, type Device} from '@luma.gl/core';
@@ -467,6 +468,11 @@ export class MLSMPMFluidSimulation {
     this.encodedStepCount = 0;
     this.mostRecentSubstepCount = 0;
     this.mostRecentSubstepDeltaTime = 0;
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Releases all owned pipelines and buffers. Safe to call more than once. */

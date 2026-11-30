@@ -8,26 +8,26 @@ operations on WebGPU; its evaluator API is unchanged.
 ## Declare and copy a texture
 
 ```typescript
-import {GPUGraph, GPUCopyOperation} from '@luma.gl/graph';
+import {GPUGraph, gpuCopy} from '@luma.gl/graph';
 
 const graph = new GPUGraph();
 // Alternatively: new GPUSimpleGraph(), imported from @luma.gl/graph/gpu-simple-graph.
 graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
-graph.add(new GPUCopyOperation({input: 'image', output: 'result'}));
+graph.add(gpuCopy.bind({input: 'image', output: 'result'}));
 
-const compiled = graph.compile(device, {outputs: {result: {type: 'texture', format: 'rgba8unorm'}}});
-const {result} = await compiled.run({inputs: {image: sourceTexture}});
+const compiledGraph = graph.compile(device, {outputs: {result: {type: 'texture', format: 'rgba8unorm'}}});
+const {result} = await compiledGraph.run({inputs: {image: sourceTexture}});
 // result has the input's dimensions and mip/layer topology, with independent storage.
 // Use it for later GPU work, then destroy it.
 result.destroy();
-compiled.destroy();
+compiledGraph.destroy();
 // sourceTexture remains caller-owned.
 ```
 
 The descriptor selects `result` and checks its format at compilation. The inferred result is
 `Texture | TextureView`: supplying a view as an output target returns that borrowed view.
 
-`GPUCopyOperation` preserves bytes, dimensions, and every selected mip/layer. It performs no
+`gpuCopy` preserves bytes, dimensions, and every selected mip/layer. It performs no
 sampling, conversion, resizing, or mip generation. Copies require single-sampled storage,
 `COPY_SRC` on the source, and `COPY_DST` on a supplied destination.
 
@@ -75,11 +75,11 @@ const operation = {
       }
     }
   }
-} satisfies GPUOperation;
+} satisfies GPUGraphOperationInstance;
 graph.add(operation);
 ```
 
-Import `GPUOperation` from `@luma.gl/graph`. Supply a matching `GPUOperationLowering` in
+Import `GPUGraphOperationInstance` from `@luma.gl/graph`. Supply a matching `GPUGraphOperationLowering` in
 `compile(device, {lowerings: [...]})`. Its lowering resolves named textures with
 `context.resolveTextureView('image')` and contributes render/compute/copy nodes with their actual
 resource uses. The operation contract and lowered resource accesses must agree; contracts do not
@@ -100,7 +100,7 @@ Supply a `TextureView` to bind a selected mip/layer range. Sizes are relative to
 base mip, and the graph preserves that selection when lowering and encoding:
 
 ```typescript
-const compiled = graph.compile(device, {outputs: {result: {type: 'texture', format: 'rgba8unorm'}}});
+const compiledGraph = graph.compile(device, {outputs: {result: {type: 'texture', format: 'rgba8unorm'}}});
 const image = sourceTexture.createView({
   dimension: '2d', baseMipLevel: 1, mipLevelCount: 1,
   baseArrayLayer: 2, arrayLayerCount: 1
@@ -109,7 +109,7 @@ const result = destinationTexture.createView({
   dimension: '2d', baseMipLevel: 0, mipLevelCount: 1,
   baseArrayLayer: 0, arrayLayerCount: 1
 });
-const execution = compiled.prepare({
+const execution = compiledGraph.prepare({
   inputs: {image},
   outputTargets: {result}
 });

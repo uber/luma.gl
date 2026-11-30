@@ -4,10 +4,25 @@
 
 import {expect, it} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
-import {GPUCommandGraph, type GraphDataView} from '@luma.gl/graph/gpu-core';
+import {
+  GPUCommandGraph,
+  GPUGraph,
+  gpuIf,
+  gpuScalarLiteral,
+  type GraphDataView
+} from '@luma.gl/graph/gpu-core';
+import {GPUVector} from '@luma.gl/graph/gpu-data';
 import {
   GPURasterBandMath,
-  GPURasterHistogram,
+  gpuRasterBandMath,
+  gpuRasterGradient,
+  gpuRasterSmooth,
+  gpuRasterConnectedComponents,
+  gpuRasterDenseComponents,
+  gpuRasterRegionMeasurements,
+  gpuRasterHistogram,
+  gpuRasterOtsuThreshold,
+  gpuRasterThreshold,
   GPURasterNDVI,
   type GPURasterBandMathOperation,
   type GPURasterBufferBand,
@@ -16,6 +31,252 @@ import {
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 type ScalarArray = Float32Array | Uint32Array | Int32Array;
+
+it.for([
+  {mode: 'supplied', expected: [1, 0, 0, 0, 1, 1], counts: [1, 2]},
+  {mode: 'Otsu', expected: [0, 0, 0, 0, 1, 1], counts: [2, 0]}
+])('named raster band math and a $mode threshold feed region measurements in one graph', async ({
+  mode,
+  expected,
+  counts
+}, {skip}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+
+  const inputs = {
+    nearInfrared: createVector(
+      device,
+      'nearInfrared',
+      'uint32',
+      Uint32Array.of(3, 3, 65535, 5, 4, 1)
+    ),
+    red: createVector(device, 'red', 'uint32', Uint32Array.of(1, 2, 1, 1, 1, 0)),
+    validity: createVector(device, 'validity', 'uint32', Uint32Array.of(1, 1, 1, 0, 1, 1)),
+    ...(mode === 'supplied'
+      ? {cutoff: createVector(device, 'cutoff', 'float32', Float32Array.of(0.6))}
+      : {})
+  };
+  const graph = new GPUGraph();
+  graph.compiler.vector('nearInfrared', 'uint32', 6, {external: true});
+  graph.compiler.vector('red', 'uint32', 6, {external: true});
+  graph.compiler.vector('validity', 'uint32', 6, {external: true});
+
+  const grid = {width: 3, height: 2};
+  const index = {values: 'index', validity: 'indexValid'};
+  const seed = {
+    index: createVector(device, 'index', 'float32', new Float32Array(6)),
+    indexValid: createVector(device, 'indexValid', 'uint32', new Uint32Array(6)),
+    selected: createVector(device, 'selected', 'uint32', new Uint32Array(6)),
+    observed: createVector(device, 'observed', 'uint32', new Uint32Array(6))
+  };
+  graph.compiler.vector('index', 'float32', 6, {external: true});
+  for (const name of ['indexValid', 'selected', 'observed']) {
+    graph.compiler.vector(name, 'uint32', 6, {external: true});
+  }
+  const enabled = graph.compiler.scalar('enabled', 'uint32');
+  graph.add(gpuScalarLiteral, {output: enabled, value: 1});
+  graph.add(gpuIf, {
+    id: 'band-math-if',
+    predicate: {id: 'band-math-enabled', source: 'gpu', value: enabled},
+    body: gpuRasterBandMath.bind({
+      ...grid,
+      left: {values: 'nearInfrared', validity: 'validity', noDataValue: 65535, scale: 2},
+      right: {values: 'red'},
+      operation: 'normalized-difference',
+      output: index.values,
+      outputValidity: index.validity
+    })
+  });
+  if (mode === 'supplied') {
+    graph.compiler.vector('cutoff', 'float32', 1, {external: true});
+  } else {
+    graph
+      .add(gpuRasterHistogram, {
+        input: index,
+        bins: 4,
+        output: 'histogram',
+        domainOutput: 'domain'
+      })
+      .add(gpuRasterOtsuThreshold, {histogram: 'histogram', domain: 'domain', output: 'cutoff'});
+  }
+  graph
+    .add(gpuIf, {
+      id: 'threshold-if',
+      predicate: {id: 'threshold-enabled', source: 'gpu', value: enabled},
+      body: gpuRasterThreshold.bind({
+        ...grid,
+        input: index,
+        threshold: 'cutoff',
+        output: 'selected',
+        outputValidity: 'observed'
+      })
+    })
+    .add(gpuRasterConnectedComponents, {
+      ...grid,
+      input: {values: 'selected', validity: 'observed'},
+      output: 'sparse',
+      outputValidity: 'sparseValidity',
+      converged: 'converged'
+    })
+    .add(gpuRasterDenseComponents, {
+      ...grid,
+      input: 'sparse',
+      inputValidity: 'sparseValidity',
+      converged: 'converged',
+      output: 'dense',
+      outputValidity: 'denseValidity',
+      componentCount: 'componentCount',
+      overflow: 'overflow',
+      capacity: 2
+    })
+    .add(gpuRasterRegionMeasurements, {
+      metadata: {
+        ...grid,
+        affine: [1, 0, 0, 0, 1, 0],
+        pixelInterpretation: 'area',
+        coordinateReferenceSystem: {authority: 'EPSG:32610'},
+        levelZeroOrigin: [0, 0],
+        level: 0
+      },
+      labels: 'dense',
+      labelValidity: 'denseValidity',
+      converged: 'converged',
+      componentCount: 'componentCount',
+      overflow: 'overflow',
+      intensity: index,
+      capacity: 2,
+      output: {
+        pixelCounts: 'pixelCounts',
+        intensityCounts: 'intensityCounts',
+        intensitySums: 'intensitySums',
+        intensityMinimums: 'intensityMinimums',
+        intensityMaximums: 'intensityMaximums',
+        intensityMeans: 'intensityMeans',
+        columnSums: 'columnSums',
+        rowSums: 'rowSums',
+        centroidColumns: 'centroidColumns',
+        centroidRows: 'centroidRows',
+        areas: 'areas'
+      }
+    });
+
+  const compiled = graph.compile(device, {
+    outputs: {
+      selected: {type: 'vector', format: 'uint32'},
+      pixelCounts: {type: 'vector', format: 'uint32'}
+    }
+  });
+  try {
+    const outputs = await compiled.run({...inputs, ...seed});
+    try {
+      expect(Object.keys(outputs)).toEqual(['selected', 'pixelCounts']);
+      const {buffer: selected} = outputs.selected.data[0];
+      const {buffer: pixelCounts} = outputs.pixelCounts.data[0];
+      expect(await readUint32(selected instanceof Buffer ? selected : selected.buffer, 6)).toEqual(
+        expected
+      );
+      expect(
+        await readUint32(pixelCounts instanceof Buffer ? pixelCounts : pixelCounts.buffer, 2)
+      ).toEqual(counts);
+    } finally {
+      outputs.pixelCounts.destroy();
+    }
+  } finally {
+    compiled.destroy();
+    for (const vector of Object.values({...inputs, ...seed})) vector.destroy();
+  }
+});
+
+function createVector<Format extends GPURasterScalarFormat>(
+  device: Device,
+  name: string,
+  format: Format,
+  data: ScalarArray
+) {
+  return new GPUVector({
+    type: 'buffer',
+    name,
+    format,
+    buffer: device.createBuffer({data, usage: Buffer.STORAGE | Buffer.COPY_SRC}),
+    length: data.length,
+    ownsBuffer: true
+  });
+}
+
+it('composes named smoothing and a conditional gradient across both tile axes', async ({skip}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+
+  const grid = {width: 16, height: 16};
+  const length = grid.width * grid.height;
+  const graph = new GPUGraph();
+  graph.compiler.vector('source', 'float32', length, {external: true});
+  graph.compiler.vector('sourceValid', 'uint32', length, {external: true});
+  graph.compiler.vector('gradient', 'float32', length, {external: true});
+  graph.compiler.vector('gradientValid', 'uint32', length, {external: true});
+  const enabled = graph.compiler.scalar('enabled', 'uint32');
+  graph.add(gpuScalarLiteral, {output: enabled, value: 1});
+  graph.add(gpuRasterSmooth, {
+    ...grid,
+    operator: 'gaussian',
+    radius: 1,
+    borderMode: 'reflect',
+    noDataPolicy: 'ignore-renormalize',
+    input: {values: 'source', validity: 'sourceValid'},
+    output: 'smooth',
+    outputValidity: 'smoothValid'
+  });
+  graph.add(gpuIf, {
+    id: 'gradient-if',
+    predicate: {id: 'gradient-enabled', source: 'gpu', value: enabled},
+    body: gpuRasterGradient.bind({
+      ...grid,
+      operator: 'scharr',
+      direction: 'magnitude',
+      scale: 1 / 32,
+      borderMode: 'reflect',
+      input: {values: 'smooth', validity: 'smoothValid'},
+      output: 'gradient',
+      outputValidity: 'gradientValid'
+    })
+  });
+  const flags = new Uint32Array(length).fill(1);
+  flags[0] = 0;
+  const inputs = {
+    source: createVector(
+      device,
+      'source',
+      'float32',
+      Float32Array.from({length}, (_, index) => index % grid.width)
+    ),
+    sourceValid: createVector(device, 'sourceValid', 'uint32', flags),
+    gradient: createVector(device, 'gradient', 'float32', new Float32Array(length)),
+    gradientValid: createVector(device, 'gradientValid', 'uint32', new Uint32Array(length))
+  };
+  const compiled = graph.compile(device, {
+    outputs: {
+      gradient: {type: 'vector', format: 'float32'},
+      gradientValid: {type: 'vector', format: 'uint32'}
+    }
+  });
+  try {
+    const outputs = await compiled.run(inputs);
+    const {buffer: values} = outputs.gradient.data[0];
+    const {buffer: validity} = outputs.gradientValid.data[0];
+    const interior = 12 * grid.width + 12;
+    const observed = await readUint32(
+      validity instanceof Buffer ? validity : validity.buffer,
+      length
+    );
+    const gradient = await readFloat32(values instanceof Buffer ? values : values.buffer, length);
+    expect(observed[0]).toBe(0);
+    expect(observed[interior]).toBe(1);
+    expect(gradient[interior]).toBeCloseTo(1);
+  } finally {
+    compiled.destroy();
+    for (const vector of Object.values(inputs)) vector.destroy();
+  }
+});
 
 it('GPURaster composes calibrated NDVI, masked extent, and histogram without intermediate readback', async () => {
   const device = await getWebGPUTestDevice();
@@ -67,7 +328,7 @@ it('GPURaster composes calibrated NDVI, masked extent, and histogram without int
     output: vegetationIndex,
     outputValidity: vegetationValidity
   }).addToGraph(graph);
-  new GPURasterHistogram({
+  graph.add(gpuRasterHistogram, {
     id: 'vegetation-distribution',
     input: {
       id: 'vegetation-index',
@@ -77,7 +338,10 @@ it('GPURaster composes calibrated NDVI, masked extent, and histogram without int
     },
     output: histogram,
     domainOutput: validExtent
-  }).addToGraph(graph);
+  });
+  const distribution = graph.getContribution('vegetation-distribution', gpuRasterHistogram);
+  expect(distribution.output).toBe(histogram);
+  expect(distribution.domainOutput).toBe(validExtent);
 
   const compiled = graph.compile();
   const ndviIndex = compiled.stats.nodeOrder.indexOf('vegetation-index');
@@ -230,7 +494,7 @@ it('GPURaster band math evaluates every calibrated operation, honors offsets, an
       6,
       4
     );
-    new GPURasterBandMath({
+    graph.add(gpuRasterBandMath, {
       id: `operation-${fixture.operation}-${fixtureIndex}`,
       width: 3,
       height: 2,
@@ -240,7 +504,7 @@ it('GPURaster band math evaluates every calibrated operation, honors offsets, an
       output,
       outputValidity,
       clamp: fixture.clamp
-    }).addToGraph(graph);
+    });
     return {fixture, outputBuffer, validityBuffer};
   });
 

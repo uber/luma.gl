@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../../utils/graph-dispose';
 import {assert, Buffer, Texture, type Device, type QuerySet} from '@luma.gl/core';
 import {Kernel} from '../../execution/compute/kernel';
 import {
@@ -431,6 +432,11 @@ export class ScientificFlowTracer {
     this.timeRange = [startTime, endTime];
     this.elapsedTime = 0;
     this.timeCompensation = 0;
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   destroy(): void {

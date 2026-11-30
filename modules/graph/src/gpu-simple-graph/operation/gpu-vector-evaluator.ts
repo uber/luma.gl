@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../../utils/graph-dispose';
 import type {GPUEvaluationScope} from './gpu-evaluation-scope';
 import {inspectEvaluators, type GPUEvaluatorInspection} from './gpu-evaluator-inspection';
 import type {Device} from '@luma.gl/core';
@@ -253,6 +254,11 @@ export class GPUVectorEvaluator {
     this.assertScopeAccess();
     if (this._destroyed) throw new Error('Cannot invalidate a destroyed evaluator');
     this._gpuVector = undefined;
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Releases cached GPU resources owned through child `GPUDataEvaluator` instances. */

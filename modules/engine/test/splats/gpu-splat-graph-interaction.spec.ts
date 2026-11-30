@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {expect, it} from 'vitest';
+import {expect, it, vi} from 'vitest';
 import {Buffer, Texture, type Device} from '@luma.gl/core';
 import {Model} from '@luma.gl/engine';
 import {
@@ -12,6 +12,7 @@ import {
   type SplatSource
 } from '@luma.gl/engine/splats';
 import {getTestDevices} from '@luma.gl/core/test-utils';
+import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
 import {
   GPUSplatGraphMixedRenderer,
   GPUSplatGraphPicker
@@ -47,10 +48,13 @@ it('GPUSplatGraphPicker reads original streamed identities from one real WebGPU 
     const notifications: SplatPickingInfo[] = [];
     const picker = new GPUSplatGraphPicker(renderer, {onPick: info => notifications.push(info)});
 
+    const beginPickPass = vi.spyOn(device.commandEncoder, 'beginRenderPass');
     expect(
       await picker.pick([0, 0]),
       'reads the first projected Gaussian while excluding a nearer GPU-culled transparent source'
     ).toEqual({batchIndex: 500, rowIndex: 100, batchRowIndex: 0, semanticId: 4});
+    expect(beginPickPass.mock.calls.every(([props]) => Boolean(props?.framebuffer))).toBe(true);
+    beginPickPass.mockRestore();
     expect(
       Boolean(picker.model?.pipeline.isErrored),
       'compiles the projected-record integer GPU pipeline'
@@ -245,14 +249,19 @@ it('GPUSplatGraphMixedRenderer depth-tests real projected splats between opaque 
       usage: Buffer.COPY_DST | Buffer.MAP_READ
     });
     const drawOrder: string[] = [];
+    using frame = new GPUGraphFrame(device.createCommandEncoder());
+    const {commandEncoder} = frame;
+    const beginPreparationPass = vi.spyOn(commandEncoder, 'beginRenderPass');
 
     expect(
-      Boolean(mixedRenderer.predraw(device.commandEncoder)),
+      Boolean(mixedRenderer.predraw(frame)),
       'projects and globally sorts the Gaussian before opening the shared mesh render pass'
     ).toBe(true);
-    opaqueMesh.predraw(device.commandEncoder);
-    transparentMesh.predraw(device.commandEncoder);
-    const mixedPass = device.beginRenderPass({
+    expect(beginPreparationPass).not.toHaveBeenCalled();
+    beginPreparationPass.mockRestore();
+    opaqueMesh.predraw(commandEncoder);
+    transparentMesh.predraw(commandEncoder);
+    const mixedPass = commandEncoder.beginRenderPass({
       framebuffer,
       clearColor: [0, 0, 0, 0],
       clearDepth: 1
@@ -281,7 +290,8 @@ it('GPUSplatGraphMixedRenderer depth-tests real projected splats between opaque 
       'records opaque mesh, graph-visible Gaussian indirect draw, and transparent mesh'
     ).toBe(true);
     mixedPass.end();
-    device.submit();
+    frame.submit();
+    frame.complete();
     colorTexture.readBuffer({width: textureSize, height: textureSize}, readback);
     const mixedPixels = await readback.readAsync(0, pixelLayout.byteLength);
     const centerPixelOffset = 2 * pixelLayout.bytesPerRow + 2 * 4;

@@ -8,6 +8,8 @@ import {
   GPURasterTileHaloAssembler,
   GPURasterTileCache,
   GPURasterTileReader,
+  gpuRasterGradient,
+  gpuRasterSmooth,
   type GPURasterTileHaloLease,
   type GPURasterTileGraphLease,
   type GPURasterTileLease,
@@ -1218,10 +1220,14 @@ export default class RasterLabAnimationLoopTemplate extends AnimationLoopTemplat
   private getHaloStages(): Array<{requiredHalo: number}> {
     const stages: Array<{requiredHalo: number}> = [];
     if (this.display.smoothingMode !== 'none') {
-      stages.push({requiredHalo: this.display.smoothingRadius});
+      stages.push({
+        requiredHalo: gpuRasterSmooth.getRequiredHalo({radius: this.display.smoothingRadius})
+      });
     }
     if (this.display.edgeMode !== 'none') {
-      stages.push({requiredHalo: 1});
+      stages.push({
+        requiredHalo: this.display.edgeMode === 'laplacian' ? 1 : gpuRasterGradient.requiredHalo
+      });
     }
     if (this.display.morphologyOperation !== 'none') {
       const composed =

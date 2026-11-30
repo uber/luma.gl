@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuVS.
 
-import type {GraphDataView, GraphVectorView} from '@luma.gl/graph/gpu-core';
+import type {GraphDataView, GPURowSelectionMask} from '@luma.gl/graph/gpu-core';
 
 /** Exact distance or similarity used to order embedding search results. */
 export type GPUEmbeddingMetric = 'squared-euclidean' | 'inner-product' | 'cosine';
@@ -37,7 +37,7 @@ export type GraphEmbeddingMatrix = {
 };
 
 /** Source-aligned selection flags, including chunk-preserving LuxFilter output. */
-export type GPUEmbeddingFilterMask = GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+export type GPUEmbeddingFilterMask = GPURowSelectionMask;
 
 /** Properties accepted by an exact, graph-native embedding similarity search. */
 export type GPUSimilaritySearchProps = {

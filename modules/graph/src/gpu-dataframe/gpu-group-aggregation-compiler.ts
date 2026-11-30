@@ -48,7 +48,8 @@ import {
   addGPUDataFrameResultProjection,
   CompiledGPUDataFrameQuery,
   projectGPUDataFrameQueryResult,
-  compileGPUDataFrameQuery,
+  planGPUDataFrameExtendedQuery,
+  type GPUDataFrameQueryCompilationExtension,
   type CompiledGPUDataFrameQueryProps,
   type GPUDataFrameQueryExtensionContext,
   type GPUDataFrameQueryExtensionResult,
@@ -109,14 +110,13 @@ export type GPUGroupedOutputProjection = Readonly<{
 type GPUGroupingKeys = readonly Readonly<{source: string; output?: string}>[];
 
 /** Adds observed numeric and composite grouping bounded by the source row count. @internal */
-export function compileGPUDataFrameObservedAggregation(
+export function planGPUDataFrameObservedAggregation(
   source: GPUDataFrame,
   predicates: readonly GPUExpression<boolean, string>[],
   selectedColumns: readonly string[],
   derivedColumns: readonly GPUDataFrameDerivedColumn[],
   keys: GPUGroupingKeys,
   definitions: readonly GPUDataFrameAggregationDefinition[],
-  graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
   columns: readonly string[],
   ordering?: readonly GPUGlobalSortKey[],
   having?: GPUExpression<boolean, string>,
@@ -126,43 +126,46 @@ export function compileGPUDataFrameObservedAggregation(
   page?: {offset: number; limit: number},
   sortExpressions: readonly GPUDataFrameDerivedColumn[] = [],
   resultExpressions: readonly GPUDataFrameDerivedColumn[] = []
-): CompiledGPUDataFrameGroupedAggregation {
-  if (source.numRows > 0) validateGPUGroupingCapacity(source, source.numRows, graph);
-  validateGPUGroupingSourceColumns(
+) {
+  return createGroupedQueryPlan<GPUTypeMap, GPUTypeMap, GPUTypeMap>(
     source,
-    keys.map(key => key.source),
-    definitions
-  );
-  return compileGPUDataFrameQuery<
-    GPUTypeMap,
-    GPUTypeMap,
-    GPUTypeMap,
-    CompiledGPUDataFrameGroupedAggregation
-  >(source, predicates, selectedColumns, graph, derivedColumns, {
-    prepare: context => {
-      const prepare = (input: typeof context) =>
-        addGPUGroupedAggregationToGraph(
-          input,
-          keys,
-          source.numRows,
-          definitions,
-          columns,
-          true,
-          ordering,
-          having,
-          maxMeanScratchBytes,
-          maxReductionScratchBytes,
-          page,
-          sortExpressions,
-          resultExpressions
-        );
-      return join ? prepareGPUJoinAggregation(source, context, join, prepare) : prepare(context);
+    predicates,
+    selectedColumns,
+    derivedColumns,
+    graph => {
+      if (source.numRows > 0) validateGPUGroupingCapacity(source, source.numRows, graph);
+      validateGPUGroupingSourceColumns(
+        source,
+        keys.map(key => key.source),
+        definitions
+      );
+    },
+    {
+      prepare: context => {
+        const prepare = (input: typeof context) =>
+          addGPUGroupedAggregationToGraph(
+            input,
+            keys,
+            source.numRows,
+            definitions,
+            columns,
+            true,
+            ordering,
+            having,
+            maxMeanScratchBytes,
+            maxReductionScratchBytes,
+            page,
+            sortExpressions,
+            resultExpressions
+          );
+        return join ? prepareGPUJoinAggregation(source, context, join, prepare) : prepare(context);
+      }
     }
-  });
+  );
 }
 
 /** Adds dense categorical aggregation to source-row work before the shared graph is frozen. */
-export function compileGPUDataFrameGroupedAggregation<
+export function planGPUDataFrameGroupedAggregation<
   Source extends GPUTypeMap,
   Selection extends GPUTypeMap,
   Result extends GPUTypeMap
@@ -174,7 +177,6 @@ export function compileGPUDataFrameGroupedAggregation<
   key: keyof Selection & string,
   groupCount: number,
   definitions: readonly GPUDataFrameAggregationDefinition[],
-  graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
   projection?: GPUGroupedOutputProjection,
   ordering?: readonly GPUGlobalSortKey<keyof Result & string>[],
   having?: GPUExpression<boolean, string>,
@@ -184,35 +186,65 @@ export function compileGPUDataFrameGroupedAggregation<
   page?: {offset: number; limit: number},
   sortExpressions: readonly GPUDataFrameDerivedColumn[] = [],
   resultExpressions: readonly GPUDataFrameDerivedColumn[] = []
-): CompiledGPUDataFrameGroupedAggregation<Result> {
-  validateGPUGroupingCapacity(source, groupCount, graph);
-  validateGPUGroupingSourceColumns(source, [key], definitions);
-  return compileGPUDataFrameQuery<
-    Source,
+) {
+  return createGroupedQueryPlan<Source, Selection, Result>(
+    source,
+    predicates,
+    selectedColumns,
+    derivedColumns,
+    graph => {
+      validateGPUGroupingCapacity(source, groupCount, graph);
+      validateGPUGroupingSourceColumns(source, [key], definitions);
+    },
+    {
+      prepare: context => {
+        const prepare = (input: typeof context) =>
+          addGPUGroupedAggregationToGraph<Selection, Result>(
+            input,
+            [{source: key, output: projection?.key ?? key}],
+            groupCount,
+            definitions,
+            projection?.columns,
+            false,
+            ordering,
+            having,
+            maxMeanScratchBytes,
+            maxReductionScratchBytes,
+            page,
+            sortExpressions,
+            resultExpressions
+          );
+        return join ? prepareGPUJoinAggregation(source, context, join, prepare) : prepare(context);
+      }
+    }
+  );
+}
+
+function createGroupedQueryPlan<
+  Source extends GPUTypeMap,
+  Selection extends GPUTypeMap,
+  Result extends GPUTypeMap
+>(
+  source: GPUDataFrame<Source>,
+  predicates: readonly GPUExpression<boolean, string>[],
+  selectedColumns: readonly (keyof Selection & string)[],
+  derivedColumns: readonly GPUDataFrameDerivedColumn[],
+  validate: (graph: GPUCommandGraph<GPUDataFrameQueryParameters>) => void,
+  extension: GPUDataFrameQueryCompilationExtension<
     Selection,
     Result,
     CompiledGPUDataFrameGroupedAggregation<Result>
-  >(source, predicates, selectedColumns, graph, derivedColumns, {
-    prepare: context => {
-      const prepare = (input: typeof context) =>
-        addGPUGroupedAggregationToGraph<Selection, Result>(
-          input,
-          [{source: key, output: projection?.key ?? key}],
-          groupCount,
-          definitions,
-          projection?.columns,
-          false,
-          ordering,
-          having,
-          maxMeanScratchBytes,
-          maxReductionScratchBytes,
-          page,
-          sortExpressions,
-          resultExpressions
-        );
-      return join ? prepareGPUJoinAggregation(source, context, join, prepare) : prepare(context);
-    }
-  });
+  >
+) {
+  return planGPUDataFrameExtendedQuery(
+    source,
+    predicates,
+    selectedColumns,
+    derivedColumns,
+    extension,
+    (_views, selection, ordering) => ({selection, ordering}),
+    validate
+  );
 }
 
 /** Rejects unsupported constants and explicitly unknown source nullability before GPU allocation. */
@@ -618,6 +650,15 @@ function addGPUGroupedAggregationToGraph<Selection extends GPUTypeMap, Result ex
         resultTable
       ],
       ownedVectors,
+      resultSelection: rowSelection && {
+        selectionMask: rowSelection.mask,
+        rowIndices: rowSelection.rows,
+        selectedCounts: rowSelection.count
+      },
+      resultOrdering: ordering && {
+        rowIndices: ordering.globalRowIndices,
+        selectedCounts: ordering.globalSelectedCount
+      },
       createCompiled: props =>
         new CompiledGPUDataFrameGroupedAggregation(
           rowSelection

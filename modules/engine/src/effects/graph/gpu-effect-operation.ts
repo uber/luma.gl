@@ -4,18 +4,26 @@
 
 import {assert, Texture, type TextureFormatColor} from '@luma.gl/core';
 import {
+  gpuCommand,
+  gpuCommandGraphContribution,
   GPURenderInputs,
   GPURenderOperation,
+  type GPUCommandOperation,
+  type GPUCommandOperationContext,
   type GPUCommandGraph,
   type GPUCommandGraphComputeNode,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor,
+  type GPUCommandNodeProducer,
   type GPURenderCommandNode,
   type GPURenderOperationResources,
   type GPUGraph,
   type GPUGraphTextureDescriptor,
-  type GPUOperation,
-  type GPUOperationContract,
-  type GPUOperationLowering,
-  type GPUOperationLoweringContext,
+  type GPUGraphOperation,
+  type GPUGraphOperationInstance,
+  type GPUGraphOperationContract,
+  type GPUGraphOperationLowering,
+  type GPUGraphOperationLoweringContext,
   type GraphBufferHandle,
   type GraphDataView,
   type GraphTextureView
@@ -30,7 +38,8 @@ import {copyPass} from '../passes/screen-space/copy-pass';
 import {
   resolveEffect,
   resolveEffectEntries,
-  type EffectEntries
+  type EffectEntries,
+  type EffectEntry
 } from '../../passes/effect-renderer';
 import {
   calculateTextureScale,
@@ -81,7 +90,7 @@ export type GPUEffectOperationProps<Options extends readonly unknown[]> = {
 
 /** Lowers an ordered, stateless effect stack into the graph's render and compute nodes. */
 export class GPUEffectOperation<Options extends readonly unknown[] = readonly unknown[]>
-  implements GPUOperation
+  implements GPUGraphOperationInstance
 {
   readonly type = 'effects';
   readonly id: string;
@@ -92,6 +101,7 @@ export class GPUEffectOperation<Options extends readonly unknown[] = readonly un
   /** @internal Single-sample output used by the operation contract. */
   readonly outputDescriptor: GPUGraphTextureDescriptor<TextureFormatColor>;
 
+  /** @deprecated Use `graph.add(gpuEffects, props)` for self-contained lowering. */
   constructor(readonly props: GPUEffectOperationProps<Options>) {
     this.id = props.id ?? props.output + '-effects';
     this.effects = planEffectOccurrences<Options, string>(props.effects);
@@ -115,7 +125,7 @@ export class GPUEffectOperation<Options extends readonly unknown[] = readonly un
   }
 
   /** The named values consumed and produced by this operation. */
-  get contract(): GPUOperationContract {
+  get contract(): GPUGraphOperationContract {
     return {
       values: [
         ...Array.from(
@@ -133,8 +143,52 @@ export class GPUEffectOperation<Options extends readonly unknown[] = readonly un
         {value: this.props.output, access: 'write', textureUsage: 'render-attachment'}
       ],
       outputs: {[this.props.output]: this.outputDescriptor}
-    } satisfies GPUOperationContract;
+    } satisfies GPUGraphOperationContract;
   }
+}
+
+/** Borrowed output view of an effect stack added to a command graph. */
+export type GPUGraphEffectsResult = {
+  readonly output: GraphTextureView<TextureFormatColor>;
+};
+
+/** Apply an effect stack in a named graph or a command graph. */
+export const gpuEffects = {
+  type: 'effects',
+  bind<Options extends readonly unknown[]>(
+    props: GPUEffectOperationProps<Options>
+  ): GPUCommandOperation {
+    const operation = new GPUEffectOperation({...props});
+    const contract = operation.contract;
+    return gpuCommand.bind({
+      id: operation.id,
+      ports: Object.fromEntries(
+        contract.values.map(({value}) => {
+          const name = typeof value === 'string' ? value : value.id;
+          return [name, name];
+        })
+      ),
+      contract,
+      createNodes: context => getEffectNodes(operation, context)
+    });
+  },
+  /** Build a producer for APIs that accept nested command nodes. */
+  commands: bindEffectCommands,
+  [gpuCommandGraphContribution]<Frame>(
+    graph: GPUCommandGraph<Frame>,
+    // Each occurrence can have a different option type. GraphEffectsProps can specify the tuple.
+    props: GraphEffectsProps<Frame, readonly any[]>
+  ): GPUCommandGraphContribution<GPUGraphEffectsResult> {
+    graph.add(bindEffectCommands(props));
+    return {result: {output: props.output}, destroy() {}};
+  }
+} as const satisfies GPUGraphOperation &
+  GPUCommandGraphContributor<void, GraphEffectsProps> & {commands: typeof bindEffectCommands};
+
+function bindEffectCommands<Frame = void, Options extends readonly unknown[] = readonly unknown[]>(
+  props: GraphEffectsProps<Frame, Options>
+): GPUCommandNodeProducer<Frame> {
+  return new GPUCommandEffectOperation(props);
 }
 
 /** Appends an effect stack and returns its logical color result. */
@@ -151,30 +205,35 @@ export function appendEffects<Options extends readonly unknown[]>(
 export const effectOperationLowering = {
   type: 'effects',
   lower: lowerEffectOperation
-} satisfies GPUOperationLowering<void, GPUEffectOperation>;
+} satisfies GPUGraphOperationLowering<void, GPUEffectOperation>;
 
 type Target = {view: GraphTextureView; sampler?: EffectResource['sampler']};
 
 function lowerEffectOperation(
   operation: GPUEffectOperation,
-  context: GPUOperationLoweringContext
+  context: GPUGraphOperationLoweringContext
 ): void {
-  const {graph} = context;
+  for (const node of getEffectNodes(operation, context)) {
+    if (node.type === 'compute') context.graph.addComputePass(node);
+    else context.graph.addRenderPass(node);
+  }
+}
+
+function getEffectNodes(
+  operation: GPUEffectOperation,
+  {graph, resolveTextureView}: Pick<GPUCommandOperationContext, 'graph' | 'resolveTextureView'>
+) {
   const {props} = operation;
-  const nodes = buildEffectNodes(graph, {
+  return buildEffectNodes(graph, {
     ...props,
     id: graph.getUniqueResourceId(operation.id),
     effects: operation.effects,
-    source: context.resolveTextureView<TextureFormatColor>(props.input),
-    output: context.resolveTextureView<TextureFormatColor>(props.output),
-    resolveTexture: name => context.resolveTextureView(name),
+    source: resolveTextureView<TextureFormatColor>(props.input),
+    output: resolveTextureView<TextureFormatColor>(props.output),
+    resolveTexture: name => resolveTextureView(name),
     bindings: operation.bindings,
     allowCompute: true
   });
-  for (const node of nodes) {
-    if (node.type === 'compute') graph.addComputePass(node);
-    else graph.addRenderPass(node);
-  }
 }
 
 /** Borrowed textures for a portable SimpleGraph effect stack. */
@@ -333,7 +392,10 @@ type GraphEffectFrameBindings<Frame> = {
 };
 
 /** A fullscreen effect chain with logical views and optional temporal bindings. */
-export type GraphEffectsProps<Frame, Options extends readonly unknown[]> = {
+export type GraphEffectsProps<
+  Frame = void,
+  Options extends readonly unknown[] = readonly unknown[]
+> = {
   /** Scope for generated graph nodes. */
   id: string;
   /** Source color view. */
@@ -345,8 +407,9 @@ export type GraphEffectsProps<Frame, Options extends readonly unknown[]> = {
   /** Shared read-only storage bindings keyed by shader name. */
   storage?: EffectStorageBindings;
   /** Typed entries with optional per-occurrence storage, history, and frame mappings. */
-  effects: GPUEffectEntries<Options, GraphTextureView> & {
-    readonly [Index in keyof Options]: GraphEffectFrameBindings<Frame>;
+  effects: {
+    readonly [Index in keyof Options]: EffectEntry<Options[Index], GraphTextureView> &
+      GraphEffectFrameBindings<Frame>;
   };
 };
 
@@ -355,7 +418,7 @@ export class GPUCommandEffectOperation<
   Frame = void,
   Options extends readonly unknown[] = readonly unknown[]
 > {
-  /** Declarative chain and its graph resource bindings. */
+  /** @deprecated Use `graph.add(gpuEffects, props)` or `gpuEffects.commands(props)`. */
   constructor(readonly props: GraphEffectsProps<Frame, Options>) {}
 
   /** Lowers the chain into ordinary render and compute command nodes. */

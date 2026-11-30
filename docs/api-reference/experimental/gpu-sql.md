@@ -39,10 +39,10 @@ const query = planGPUDataFrameQuery(frame, {
   columns: ['fare', 'category'],
   parameters: {minimum: 8}
 });
-const compiled = query.compile(new GPUCommandGraph(device));
+const compiledGraph = query.compile(new GPUCommandGraph(device));
 
 const commandEncoder = device.createCommandEncoder();
-compiled.encode(commandEncoder, {minimum: 10});
+compiledGraph.encode(commandEncoder, {minimum: 10});
 device.submit(commandEncoder.finish());
 ```
 
@@ -57,6 +57,55 @@ Use `makeGPUAnalyticsTableFromArrowTable()` to upload input, construct a `GPUDat
 the query into a caller-owned `GPUCommandGraph`, then encode and submit the graph. Downstream
 rendering and compute can use the compiled GPU resources directly. Call
 `makeArrowTableFromGPUAnalyticsTable()` only when the application explicitly needs CPU readback.
+
+### Use a SQL result in the same graph
+
+Check `query.graphContribution` during CPU planning before allocating an enclosing graph.
+Resident projections, grouping, ordering, pagination, aggregation, bounded joins, and
+`UNION ALL` can contribute results. Use the capability to choose the execution path.
+
+| Capability | Caller action |
+| --- | --- |
+| `supported: true` | Add the query with `graph.add(query, {id})` and get the borrowed result before compiling. |
+| `supported: false, executeWith: 'compile'` | Use `query.compile(graph)` to execute the query on its own. |
+| `supported: false, executeWith: 'execute'` | Iterate `plan.execute()` for a spill plan that reaches host memory or storage. |
+
+An unsupported capability includes the stage that requires the standalone path. The example
+below uses the result type for a projection because the SQL is known in advance.
+
+```ts
+const query = context.query(
+  'SELECT fare * 2 AS adjusted FROM trips WHERE fare >= :minimum',
+  {parameters: {minimum: 8}}
+);
+using graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
+graph.add(query, {id: 'adjusted-fares'});
+const result = graph.getContribution<GPUDataFrameQueryContribution>('adjusted-fares');
+const adjusted = result.getColumn('adjusted');
+// The application's consumer uses the same graph views as a DataFrame query.
+addFareConsumer(graph, adjusted.values, result.selectionMask, adjusted.validity);
+
+using compiledGraph = graph.compile();
+compiledGraph.encode(commandEncoder, {parameters: {minimum: 10}});
+device.submit(commandEncoder.finish());
+```
+
+The column retains source row order and batch boundaries. Use the selection mask for filtered
+rows and the validity sidecar for nulls. The enclosing graph keeps the contribution’s GPU resources alive. See [DataFrame query contributions](/docs/api-reference/experimental/gpu-dataframe-operations#contribute-a-query-to-an-enclosing-graph).
+
+For dynamic resident SQL, use `getContribution<GPUSQLQueryContribution>(id)`. Every result
+exposes `getColumn()`, and `supportsQueryChaining` indicates whether another DataFrame row query
+can consume it in the same graph. An ordered result exposes the row IDs and active counts
+through `ordering`. Use those views to consume rows in query order after paging.
+
+Use `GPUDataFrameGroupedAggregationContribution` for a known grouped query. In an observed
+grouping or a query with `HAVING`, `selection` describes the active group rows.
+
+
+For a unique-right join, read `GPUDataFrameJoinContribution` from the graph. Projected right
+values and their validity are aligned to the physical left rows. `rightRowIndices` and
+`rightValidity` describe compacted matches, while `contractViolation` and `overflows` carry
+GPU diagnostics. A duplicate right key invalidates the match publication.
 
 ## Supported grammar
 
@@ -191,6 +240,12 @@ The `CompiledGPUDataFrameUnionAll` result keeps the branch batches on the GPU. R
 `globalRowIndices` and `globalSelectedCount` for ordered results, or use
 `rowIndices` and `selectedCounts` in source order. Aggregate and grouped UNION ALL
 branches are outside the current GPU route.
+
+Use `graph.add(query, {id})` to let another GPU pass consume a compound query in the
+same submission. Retrieve a `GPUDataFrameUnionAllContribution` from `getContribution(id)`.
+Its columns remain in branch and batch order. Read `rowIndices` and `selectedCounts`
+to consume the selected rows in that order, or use `ordering` when the query has
+`ORDER BY`. The graph retains the branch inputs and owns the combined selection.
 
 SQL keywords and registered table names are case-insensitive. Column names must match the
 dataframe schema exactly, even when unquoted. Double-quote reserved names such as `"limit"`
@@ -392,6 +447,25 @@ yarn test-browser-benchmarks modules/graph/test/arrow/arrow-gpu-external-benchma
 
 ## Query repeated and composite GPU join keys
 
+To compose a repeated-key or composite SQL join with other GPU commands, add a
+`GPUSQLGeneralJoinQuery` to the enclosing graph. Pair publication, payload gathering, and
+the terminal SQL operations share one compilation.
+
+```ts
+import {GPUSQLGeneralJoinQuery} from '@luma.gl/graph/gpu-sql';
+
+const query = new GPUSQLGeneralJoinQuery(sql, {orders, shipments}, {capacity: 16_384});
+graph.add(query, {id: 'order-shipments'});
+const joined = graph.getContribution('order-shipments', query);
+const weight = joined.result.getColumn('weight');
+// A downstream command can consume weight.values, weight.validity, and joined.rowCounts.overflow.
+```
+
+`rowCounts` uses the same named GPU views as [DataFrame joins and UNNEST](./gpu-dataframe-indexes-joins.md).
+It describes pairs before filtering, grouping, ordering, or pagination. Terminal SQL operations
+apply to the published prefix, even when `rowCounts.overflow` reports truncation.
+
+
 Use `compileGPUSQLGeneralJoin` for resident inputs with repeated right keys or composite
 `ON` conditions. It accepts one INNER, LEFT, SEMI, or ANTI join with up to four
 column equalities connected by `AND`. Qualify columns when both sources use the same name.
@@ -471,6 +545,12 @@ for await (const batch of plan.execute({signal})) {
   consume(batch);
 }
 ```
+
+A spill-backed plan reports `graphContribution.supported: false` and
+`executeWith: 'execute'`. The reported stage is `external-join` for partitioned joins,
+`external-sort` for external ordering, or `gpu-select` when batching and transferring host rows
+is the only boundary. Use `plan.explain()` for the complete stage sequence, and iterate
+`plan.execute()` to consume the Arrow batches.
 
 A spill-backed query supports one row-returning SELECT, optionally with an INNER, LEFT,
 SEMI, or ANTI join using up to four equality keys. Filtering precedes global ordering and

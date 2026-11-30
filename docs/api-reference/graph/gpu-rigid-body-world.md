@@ -699,25 +699,42 @@ An explicit collision body overrides inference while visual bounds still come fr
 the original geometry. CPU POSITION data must remain available during cooking.
 
 ```ts
+import {gpuStepRigidBodyWorld, type GPUStepRigidBodyWorldResult} from '@luma.gl/graph/gpu-physics';
+
 const snapshot = makePhysicsScenegraph(authoredRoot);
-const world = new GPURigidBodyWorld({
+graph.add(gpuStepRigidBodyWorld, {
+  id: 'physics',
   bodies: snapshot.bodies,
   publicationBounds: snapshot.publicationBounds
 });
-world.addToGraph(graph);
-// After each submitted step, bind world.poseMatrices and world.poseBounds on GPU.
+const {world, poseMatrices, poseBounds} = graph.getContribution<GPUStepRigidBodyWorldResult>('physics');
+
+// Add render or culling commands that read these views before compiling the graph.
+addPoseConsumers(graph, poseMatrices, poseBounds);
+using compiled = await graph.compileAsync();
+compiled.encode(commandEncoder, {parameters: undefined});
+device.submit(commandEncoder.finish());
 ```
 
+Here `addPoseConsumers` is application code. Declare each pose input as a resource read so
+the graph places consumers after publication. Every encoding records one fixed step before
+the consumers. When you pass a world configuration, the graph owns the world and releases it
+when the compiled graph is destroyed. Use `world` for controls between encodings.
+
+If the application already owns an unattached world, pass it with
+`graph.add(gpuStepRigidBodyWorld, {id: 'physics', world})`. The contribution returns the same
+solved views. The world attaches to this graph once. Keep it alive through GPU completion and
+destroy it separately. The engine's scenegraph physics instance uses this form to manage the
+world together with scene revisions.
+
 `GPURigidBodyBounds` is `[minimum, maximum]` in body-node coordinates.
-`publicationBounds` enables one compute publication pass after rollback resolution.
-`poseMatrices` holds one column-major `mat4x4<f32>` (64 bytes) per body: rotation plus
-body-node translation, with the rotated COM offset removed. Multiply it by a source
+`publicationBounds` enables a compute publication pass after rollback resolution.
+`poseMatrices` holds one column-major `mat4x4<f32>` (64 bytes) per body. Its translation is
+the body-node origin, with the rotated center-of-mass offset removed. Multiply it by a source
 binding's `localMatrix` for that node's geometry. `poseBounds` holds two padded
 `vec4<f32>` values (32 bytes) per body containing the conservative world visual AABB.
-These buffers are world-owned and null before attachment or when publication is off;
-their contents are initialized by the first physics step. Rendering and shadow passes
-must execute after physics publication. The cradle consumes the same GPU matrices
-in its PBR rendering and shadow passes, without per-frame pose readback.
+Use `publishPoses: true` for matrices alone. The contribution also exposes positions,
+orientations, and velocities as graph views. Positions use the world's local center of mass.
 
 The adapter is an explicit authoring snapshot, not an automatic scene observer.
 Physics owns dynamic body poses after construction. Animate kinematic bodies through

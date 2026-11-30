@@ -8,6 +8,8 @@ import {DrawCommandBuffer, GPUCommandGraph, type GraphDataView} from '@luma.gl/g
 import {
   GPURasterContourClassifier,
   GPURasterContours,
+  gpuRasterContours,
+  type GPURasterContoursResult,
   type GPURasterBufferBand,
   type GPURasterScalarFormat
 } from '@luma.gl/graph/gpu-raster';
@@ -96,12 +98,13 @@ it('GPURaster contours scatter stable affine-local geometry and update a GPU-onl
     type: 'draw',
     commands: [
       {vertexCount: 5, instanceCount: 7, firstVertex: 3, firstInstance: 9},
-      {vertexCount: 19, instanceCount: 123, firstVertex: 11, firstInstance: 17}
+      {vertexCount: 19, instanceCount: 123, firstVertex: 11, firstInstance: 17},
+      {vertexCount: 0, instanceCount: 0, firstVertex: 0, firstInstance: 0}
     ]
   });
   const draw = drawCommands.importToGraph(graph);
 
-  new GPURasterContours({
+  graph.add(gpuRasterContours, {
     id: 'checkerboard-lines',
     width: 3,
     height: 2,
@@ -120,7 +123,24 @@ it('GPURaster contours scatter stable affine-local geometry and update a GPU-onl
       pixelInterpretation: 'area',
       coordinateReferenceSystem: {authority: 'EPSG:32610'}
     }
-  }).addToGraph(graph);
+  });
+  const contours = graph.getContribution<GPURasterContoursResult>('checkerboard-lines');
+  expect(contours.vertices.length).toBe(10);
+  expect(contours.vertices.byteOffset).toBe(8);
+  graph.add(gpuRasterContours, {
+    id: 'transient-lines',
+    width: 3,
+    height: 2,
+    input: makeBand(graph, 'transient-source', sourceBuffer, 'float32', 6, 4),
+    level: importView(graph, 'transient-level', levelBuffer, 'float32', 1, 4),
+    capacity: 1,
+    requiredSegmentCount: true,
+    draw,
+    drawCommandIndex: 2
+  });
+  const transient = graph.getContribution<GPURasterContoursResult>('transient-lines');
+  expect(transient.vertices.length).toBe(2);
+  expect(transient.requiredSegmentCount?.length).toBe(1);
 
   const compiled = graph.compile();
   const execution = submitGraph(device, compiled, 'contour-indirect-first');
@@ -139,17 +159,17 @@ it('GPURaster contours scatter stable affine-local geometry and update a GPU-onl
     'row-major exclusive scan writes both deterministic saddle segments per cell'
   ).toEqual([0.5, 1, 1, 0.5, 1.5, 1, 1, 1.5, 2, 0.5, 2.5, 1, 2, 1.5, 1.5, 1]);
   expect(
-    await readUint32(drawCommands.buffer, 8),
-    'GPU resets the entire selected indirect record while preserving adjacent commands'
-  ).toEqual([5, 7, 3, 9, 2, 4, 0, 0]);
+    await readUint32(drawCommands.buffer, 12),
+    'each GPU contribution publishes its bounded indirect record and preserves the first'
+  ).toEqual([5, 7, 3, 9, 2, 4, 0, 0, 2, 1, 0, 0]);
 
   levelBuffer.write(Float32Array.from([99, 2]));
   submitGraph(device, compiled, 'contour-indirect-reuse');
   expect(await readUint32(segmentCountBuffer, 2), 'dynamic GPU level reuses graph').toEqual([0, 0]);
   expect(
-    await readUint32(drawCommands.buffer, 8),
+    await readUint32(drawCommands.buffer, 12),
     'empty contours reset the entire selected indirect command without CPU polling'
-  ).toEqual([5, 7, 3, 9, 2, 0, 0, 0]);
+  ).toEqual([5, 7, 3, 9, 2, 0, 0, 0, 2, 0, 0, 0]);
 
   compiled.destroy();
   expect(

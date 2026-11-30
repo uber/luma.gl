@@ -11,13 +11,15 @@ import {
 import {parseSQLPredicate} from '@loaders.gl/sql';
 import {Buffer} from '@luma.gl/core';
 import * as graphRootModule from '@luma.gl/graph';
+import {makeArrowGPUSQLSpillContext} from '@luma.gl/graph/arrow';
 import * as luDataFrameModule from '@luma.gl/graph/gpu-dataframe';
 import {GPUDataFrame} from '@luma.gl/graph/gpu-dataframe';
 import * as sqlModule from '@luma.gl/graph/gpu-sql';
-import {GPUSQLContext, GPUSQLQuery} from '@luma.gl/graph/gpu-sql';
+import {GPUSQLContext, GPUSQLGeneralJoinQuery, GPUSQLQuery} from '@luma.gl/graph/gpu-sql';
 import {GPUData} from '@luma.gl/graph/gpu-data';
 import {GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-tables';
 import {NullDevice} from '@luma.gl/core/test-utils';
+import * as arrow from 'apache-arrow';
 import {describe, expect, test, vi} from 'vitest';
 
 type GPUSQLFixtureColumns = {fare: 'float32'; category: 'uint32'; identifier: 'uint32'};
@@ -94,10 +96,63 @@ describe('GPUSQL immutable GPU dataframe planning', () => {
         columns: ['fare'],
         workingColumns: ['fare', 'identifier']
       });
+      const projection = context.query('SELECT fare * 2 AS adjusted FROM trips WHERE fare > 0');
+      expect(projection.supportsGraphContribution).toBe(true);
+      expect(projection.graphContribution).toEqual({supported: true});
+      expect(Object.isFrozen(projection.graphContribution)).toBe(true);
+      for (const sql of [
+        'SELECT fare FROM trips LIMIT 1',
+        'SELECT fare FROM trips ORDER BY fare',
+        'SELECT COUNT(*) FROM trips'
+      ]) {
+        expect(context.query(sql).supportsGraphContribution).toBe(true);
+      }
+      const union = context.query('SELECT fare FROM trips UNION ALL SELECT fare FROM trips');
+      expect(union.graphContribution).toEqual({supported: true});
+      const generalJoin = new GPUSQLGeneralJoinQuery(
+        'SELECT l.fare FROM trips l JOIN accounts r ON l.identifier = r.identifier',
+        {trips: frame, accounts: frame},
+        {capacity: 8}
+      );
+      expect(generalJoin.graphContribution).toEqual({supported: true});
       expect(createBuffer).not.toHaveBeenCalled();
     } finally {
       createBuffer.mockRestore();
       frame.destroy();
+    }
+  });
+
+  test('identifies the host boundary of spill-backed SQL without allocating GPU buffers', () => {
+    const device = new NullDevice({id: 'spill-capability'});
+    const createBuffer = vi.spyOn(device, 'createBuffer');
+    const table = arrow.tableFromArrays({identifier: Uint32Array.of(1, 2)});
+    try {
+      const context = makeArrowGPUSQLSpillContext(
+        device,
+        {trips: table, accounts: table},
+        {
+          batchRows: 1,
+          join: {tileRows: 1, pairCapacity: 1},
+          order: {runRows: 1}
+        }
+      );
+      for (const [sql, stage] of [
+        ['SELECT identifier FROM trips', 'gpu-select'],
+        ['SELECT identifier FROM trips ORDER BY identifier', 'external-sort'],
+        [
+          'SELECT l.identifier FROM trips l JOIN accounts r ON l.identifier = r.identifier ORDER BY 1',
+          'external-join'
+        ]
+      ]) {
+        const plan = context.query(sql);
+        expect(plan.graphContribution).toEqual({supported: false, executeWith: 'execute', stage});
+        expect(plan.explain()).toContain(stage);
+        expect(Object.isFrozen(plan.graphContribution)).toBe(true);
+      }
+      expect(createBuffer).not.toHaveBeenCalled();
+    } finally {
+      createBuffer.mockRestore();
+      device.destroy();
     }
   });
 

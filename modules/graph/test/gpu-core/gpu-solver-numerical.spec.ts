@@ -11,7 +11,7 @@ import {
   createGPUConjugateGradientGraph,
   GPUGraphCompiler,
   GPUJacobiPCG,
-  type GPUOperationLowering
+  type GPUGraphOperationLowering
 } from '@luma.gl/graph/gpu-core';
 import {BatchConformanceFixture} from './batch-conformance-utils';
 
@@ -262,7 +262,7 @@ test('named Jacobi-PCG ports compose with a CPU consumer across repeated GPUGrap
       ]
     }
   });
-  const lowering: GPUOperationLowering = {
+  const lowering: GPUGraphOperationLowering = {
     type: 'jacobi-pcg',
     lower: (operation, context) => {
       const initialSolution = context.resolveVector<'float32'>('initialSolution').data[0];

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import {Buffer, type CommandEncoder, type Device} from '@luma.gl/core';
 
 /** Construction properties for {@link GPUReadbackRing}. */
@@ -196,6 +197,11 @@ export class GPUReadbackRing {
       return Promise.reject(new Error('GPUReadbackRing has been destroyed'));
     }
     return new Promise((resolve, reject) => this.waiters.push({resolve, reject}));
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Rejects pending waiters and destroys idle slots; active slots are destroyed on release. */

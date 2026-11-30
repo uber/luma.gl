@@ -2,16 +2,22 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type BoundKernel, createBoundKernel} from '../gpu-core/utils/bound-kernel';
+import {graphDispose} from '../utils/graph-dispose';
+import {createBoundKernel} from '../gpu-core/utils/bound-kernel';
 
-import {Buffer, type CommandEncoder, type Device} from '@luma.gl/core';
+import {assert, Buffer, type CommandEncoder, type Device} from '@luma.gl/core';
 
 import {
+  createTransientView,
   getGPUFFT2DSupport,
+  gpuCommandGraphContribution,
   GPUFFT2D,
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor,
   type GPUFFT2DStats,
+  type GraphDataView,
   makeGPUFFT2DStats
 } from '@luma.gl/graph/gpu-core';
 import {makeSpectralOceanInitialSpectrum} from './spectral-ocean-initial-spectrum';
@@ -132,21 +138,35 @@ type ResolvedSpectralOceanSimulationProps = {
   foamGain: number;
 };
 
-type SpectralOceanSimulationResources = {
-  initialSpectrumBuffer: Buffer;
-  heightSpectrumBuffer: Buffer;
-  displacementXSpectrumBuffer: Buffer;
-  displacementZSpectrumBuffer: Buffer;
-  heightFieldBuffer: Buffer;
-  displacementXFieldBuffer: Buffer;
-  displacementZFieldBuffer: Buffer;
-  displacementBuffer: Buffer;
-  normalFoamBuffer: Buffer;
-  uniformBuffer: Buffer;
-  evolutionComputation: BoundKernel;
-  assemblyComputation: BoundKernel;
-  fft: CompiledGPUCommandGraph;
+/** Per-encoding inputs for one graph-owned ocean. */
+export type GPUStepSpectralOceanProps<Parameters = SpectralOceanSimulationEncodeOptions> =
+  SpectralOceanSimulationProps & {
+    id: string;
+    getStepOptions: (parameters: Parameters) => SpectralOceanSimulationEncodeOptions;
+  };
+
+/** Borrowed displacement and normal/foam records for consumers in the same graph. */
+export type GPUStepSpectralOceanResult = {
+  readonly displacement: GraphDataView<'float32x4'>;
+  readonly normalFoam: GraphDataView<'float32x4'>;
+  readonly resolution: number;
 };
+
+/** Compose an ocean step, including its inverse FFTs, in a caller-owned command graph. */
+export const gpuStepSpectralOcean = {
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    {getStepOptions, ...props}: GPUStepSpectralOceanProps<Parameters>
+  ): GPUCommandGraphContribution<GPUStepSpectralOceanResult> {
+    const resolvedProps = resolveSpectralOceanSimulationProps(props);
+    const support = getSpectralOceanSimulationSupport(graph.device, props);
+    if (!support.supported || !support.stats) throw new Error(support.reason);
+    return contributeOceanStep(graph, resolvedProps, support.stats, getStepOptions);
+  }
+} as const satisfies GPUCommandGraphContributor<
+  SpectralOceanSimulationEncodeOptions,
+  GPUStepSpectralOceanProps
+>;
 
 /**
  * GPU-resident Tessendorf-style periodic ocean field built on {@link GPUFFT2D}.
@@ -172,7 +192,7 @@ export class SpectralOceanSimulation {
   readonly stats: SpectralOceanSimulationStats;
   readonly outputs: SpectralOceanSimulationOutputs;
 
-  private readonly resources: SpectralOceanSimulationResources;
+  private readonly compiled: CompiledGPUCommandGraph<SpectralOceanSimulationEncodeOptions>;
   private destroyed = false;
 
   constructor(device: Device, props: SpectralOceanSimulationProps) {
@@ -196,10 +216,24 @@ export class SpectralOceanSimulation {
     this.foamThreshold = resolvedProps.foamThreshold;
     this.foamGain = resolvedProps.foamGain;
     this.stats = support.stats;
-    this.resources = createSpectralOceanSimulationResources(device, resolvedProps, this.stats);
+    using graph = new GPUCommandGraph<SpectralOceanSimulationEncodeOptions>(device, {
+      id: `${this.id}-graph`
+    });
+    const contribution = {
+      ...props,
+      id: this.id,
+      getStepOptions: (options: SpectralOceanSimulationEncodeOptions) => options
+    };
+    graph.add(gpuStepSpectralOcean, contribution);
+    const ocean = graph.getContribution(this.id, gpuStepSpectralOcean);
+    const displacementBuffer = ocean.displacement.buffer.defaultBuffer;
+    const normalFoamBuffer = ocean.normalFoam.buffer.defaultBuffer;
+    // The ocean contribution always imports these fixed buffers over the owning allocation.
+    assert(displacementBuffer instanceof Buffer && normalFoamBuffer instanceof Buffer);
+    this.compiled = graph.compile();
     this.outputs = Object.freeze({
-      displacementBuffer: this.resources.displacementBuffer,
-      normalFoamBuffer: this.resources.normalFoamBuffer,
+      displacementBuffer,
+      normalFoamBuffer,
       resolution: this.resolution,
       vertexCount: this.stats.elementCount,
       byteStride: 16
@@ -222,65 +256,13 @@ export class SpectralOceanSimulation {
     if (commandEncoder.device !== this.device) {
       throw new Error('SpectralOceanSimulation command encoder belongs to a different device.');
     }
-    validateSpectralOceanSimulationEncodeOptions(options);
-    const deltaTime = options.deltaTime ?? DEFAULT_DELTA_TIME;
-    this.device.writeBufferViaCommandEncoder(
-      commandEncoder,
-      this.resources.uniformBuffer,
-      makeSpectralOceanUniformData({
-        resolution: this.resolution,
-        patchSize: this.patchSize,
-        gravity: this.gravity,
-        choppiness: this.choppiness,
-        time: options.time,
-        deltaTime,
-        foamDecay: this.foamDecay,
-        foamThreshold: this.foamThreshold,
-        foamGain: this.foamGain,
-        resetFoamHistory: options.resetFoamHistory ?? false
-      })
-    );
-
-    const evolutionPass = commandEncoder.beginComputePass({id: `${this.id}-evolve`});
-    this.resources.evolutionComputation.kernel.dispatch(evolutionPass, {
-      bindings: this.resources.evolutionComputation.bindings,
-      x: this.stats.workgroupCount[0],
-      y: this.stats.workgroupCount[1],
-      z: this.stats.workgroupCount[2]
-    });
-    evolutionPass.end();
-
-    this.resources.fft.encode(commandEncoder, {
-      parameters: undefined,
-      buffers: {
-        input: this.resources.heightSpectrumBuffer,
-        output: this.resources.heightFieldBuffer
-      }
-    });
-    this.resources.fft.encode(commandEncoder, {
-      parameters: undefined,
-      buffers: {
-        input: this.resources.displacementXSpectrumBuffer,
-        output: this.resources.displacementXFieldBuffer
-      }
-    });
-    this.resources.fft.encode(commandEncoder, {
-      parameters: undefined,
-      buffers: {
-        input: this.resources.displacementZSpectrumBuffer,
-        output: this.resources.displacementZFieldBuffer
-      }
-    });
-
-    const assemblyPass = commandEncoder.beginComputePass({id: `${this.id}-assemble`});
-    this.resources.assemblyComputation.kernel.dispatch(assemblyPass, {
-      bindings: this.resources.assemblyComputation.bindings,
-      x: this.stats.workgroupCount[0],
-      y: this.stats.workgroupCount[1],
-      z: this.stats.workgroupCount[2]
-    });
-    assemblyPass.end();
+    this.compiled.encode(commandEncoder, {parameters: options});
     return this.outputs;
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Releases every class-owned GPU resource. Safe to call more than once. */
@@ -289,7 +271,7 @@ export class SpectralOceanSimulation {
       return;
     }
     this.destroyed = true;
-    destroySpectralOceanSimulationResources(this.resources);
+    this.compiled.destroy();
   }
 }
 
@@ -411,191 +393,192 @@ function makeSpectralOceanSimulationStatsFromResolved(
   });
 }
 
-function createSpectralOceanSimulationResources(
-  device: Device,
+function contributeOceanStep<Parameters>(
+  graph: GPUCommandGraph<Parameters>,
   props: ResolvedSpectralOceanSimulationProps,
-  stats: SpectralOceanSimulationStats
-): SpectralOceanSimulationResources {
-  const cleanupActions: Array<() => void> = [];
-  const own = <T extends {destroy(): void}>(resource: T): T => {
-    cleanupActions.push(() => resource.destroy());
-    return resource;
+  stats: SpectralOceanSimulationStats,
+  getStepOptions: GPUStepSpectralOceanProps<Parameters>['getStepOptions']
+): GPUCommandGraphContribution<GPUStepSpectralOceanResult> {
+  const {device} = graph;
+  const {id, resolution} = props;
+  const ownedBuffers: Buffer[] = [];
+  const destroy = () => {
+    for (const buffer of ownedBuffers) buffer.destroy();
   };
+  const importOwnedBuffer = (buffer: Buffer) => {
+    ownedBuffers.push(buffer);
+    return graph.importBuffer(
+      {id: buffer.id, byteLength: buffer.byteLength, usage: buffer.usage},
+      buffer
+    );
+  };
+  const createOutput = (name: string) =>
+    graph.createDataView(
+      importOwnedBuffer(
+        device.createBuffer({
+          id: `${id}-${name}`,
+          byteLength: stats.outputBufferByteLength,
+          usage: Buffer.STORAGE | Buffer.VERTEX | Buffer.COPY_SRC
+        })
+      ),
+      {format: 'float32x4', length: stats.elementCount}
+    );
 
-  const ownKernel = (resource: BoundKernel): BoundKernel => {
-    own(resource.kernel);
-    return resource;
-  };
   try {
-    const initialSpectrumBuffer = own(
+    const initialSpectrum = importOwnedBuffer(
       device.createBuffer({
-        id: `${props.id}-initial-spectrum`,
+        id: `${id}-initial-spectrum`,
         data: makeSpectralOceanInitialSpectrum(props),
-        usage: Buffer.STORAGE | Buffer.COPY_DST
+        usage: Buffer.STORAGE
       })
     );
-    const heightSpectrumBuffer = own(
-      createComplexBuffer(device, `${props.id}-height-spectrum`, stats.complexBufferByteLength)
+    const displacement = createOutput('displacements');
+    // Foam reads the previous value and replaces it in queue order. Discarding an encoder
+    // drops the writes together with its rendering commands.
+    const normalFoam = createOutput('normal-foam');
+    const parameters = graph.createTransientBuffer({
+      id: `${id}-uniforms`,
+      byteLength: SPECTRAL_OCEAN_UNIFORM_BYTE_LENGTH,
+      usage: Buffer.UNIFORM | Buffer.COPY_DST
+    });
+    const spectra = ['height', 'displacement-x', 'displacement-z'].map(name =>
+      createTransientView(graph, `${id}-${name}-spectrum`, 'float32x2', stats.elementCount)
     );
-    const displacementXSpectrumBuffer = own(
-      createComplexBuffer(
-        device,
-        `${props.id}-displacement-x-spectrum`,
-        stats.complexBufferByteLength
-      )
+    const fields = ['height', 'displacement-x', 'displacement-z'].map(name =>
+      createTransientView(graph, `${id}-${name}-field`, 'float32x2', stats.elementCount)
     );
-    const displacementZSpectrumBuffer = own(
-      createComplexBuffer(
-        device,
-        `${props.id}-displacement-z-spectrum`,
-        stats.complexBufferByteLength
-      )
-    );
-    const heightFieldBuffer = own(
-      createComplexBuffer(device, `${props.id}-height-field`, stats.complexBufferByteLength)
-    );
-    const displacementXFieldBuffer = own(
-      createComplexBuffer(device, `${props.id}-displacement-x-field`, stats.complexBufferByteLength)
-    );
-    const displacementZFieldBuffer = own(
-      createComplexBuffer(device, `${props.id}-displacement-z-field`, stats.complexBufferByteLength)
-    );
-    const displacementBuffer = own(
-      createOutputBuffer(device, `${props.id}-displacements`, stats.outputBufferByteLength)
-    );
-    const normalFoamBuffer = own(
-      createOutputBuffer(device, `${props.id}-normal-foam`, stats.outputBufferByteLength)
-    );
-    const uniformBuffer = own(
-      device.createBuffer({
-        id: `${props.id}-uniforms`,
-        byteLength: SPECTRAL_OCEAN_UNIFORM_BYTE_LENGTH,
-        usage: Buffer.UNIFORM | Buffer.COPY_DST
-      })
-    );
+    const [heightSpectrum, displacementXSpectrum, displacementZSpectrum] = spectra;
+    const [heightField, displacementXField, displacementZField] = fields;
+    const [x, y, z] = stats.workgroupCount;
 
-    const evolutionComputation = ownKernel(
-      createBoundKernel(device, {
-        id: `${props.id}-evolution`,
-        source: SPECTRAL_OCEAN_EVOLUTION_SHADER,
-        shaderLayout: {
-          bindings: [
-            {name: 'initialSpectrum', type: 'read-only-storage', group: 0, location: 0},
-            {name: 'heightSpectrum', type: 'storage', group: 0, location: 1},
-            {name: 'displacementXSpectrum', type: 'storage', group: 0, location: 2},
-            {name: 'displacementZSpectrum', type: 'storage', group: 0, location: 3},
-            {name: 'parameters', type: 'uniform', group: 0, location: 4}
-          ]
-        },
-        bindings: {
-          initialSpectrum: initialSpectrumBuffer,
-          heightSpectrum: heightSpectrumBuffer,
-          displacementXSpectrum: displacementXSpectrumBuffer,
-          displacementZSpectrum: displacementZSpectrumBuffer,
-          parameters: uniformBuffer
+    graph.addCopyPass({
+      id: `${id}-upload-parameters`,
+      resources: [{buffer: parameters, usage: 'copy-destination'}],
+      compile: () => ({
+        encode: context => {
+          const options = getStepOptions(context.parameters);
+          validateSpectralOceanSimulationEncodeOptions(options);
+          device.writeBufferViaCommandEncoder(
+            context.commandEncoder,
+            context.getBuffer(parameters),
+            makeSpectralOceanUniformData({
+              ...props,
+              time: options.time,
+              deltaTime: options.deltaTime ?? DEFAULT_DELTA_TIME,
+              resetFoamHistory: options.resetFoamHistory ?? false
+            })
+          );
         }
       })
-    );
-    const assemblyComputation = ownKernel(
-      createBoundKernel(device, {
-        id: `${props.id}-assembly`,
-        source: SPECTRAL_OCEAN_ASSEMBLY_SHADER,
-        shaderLayout: {
-          bindings: [
-            {name: 'heightField', type: 'read-only-storage', group: 0, location: 0},
-            {name: 'displacementXField', type: 'read-only-storage', group: 0, location: 1},
-            {name: 'displacementZField', type: 'read-only-storage', group: 0, location: 2},
-            {name: 'displacements', type: 'storage', group: 0, location: 3},
-            {name: 'normalFoam', type: 'storage', group: 0, location: 4},
-            {name: 'parameters', type: 'uniform', group: 0, location: 5}
-          ]
-        },
-        bindings: {
-          heightField: heightFieldBuffer,
-          displacementXField: displacementXFieldBuffer,
-          displacementZField: displacementZFieldBuffer,
-          displacements: displacementBuffer,
-          normalFoam: normalFoamBuffer,
-          parameters: uniformBuffer
-        }
-      })
-    );
-    const graph = new GPUCommandGraph(device, {id: `${props.id}-fft`});
-    const input = graph.importBuffer(
-      {id: 'input', byteLength: heightSpectrumBuffer.byteLength, usage: heightSpectrumBuffer.usage},
-      heightSpectrumBuffer
-    );
-    const output = graph.importBuffer(
-      {id: 'output', byteLength: heightFieldBuffer.byteLength, usage: heightFieldBuffer.usage},
-      heightFieldBuffer
-    );
-    graph.add(
-      new GPUFFT2D({
-        id: `${props.id}-fft`,
-        width: props.resolution,
-        height: props.resolution,
-        direction: 'inverse',
-        input: graph.createDataView(input, {format: 'float32x2', length: props.resolution ** 2}),
-        output: graph.createDataView(output, {format: 'float32x2', length: props.resolution ** 2})
-      })
-    );
-    const fft = own(graph.compile());
-
-    return {
-      initialSpectrumBuffer,
-      heightSpectrumBuffer,
-      displacementXSpectrumBuffer,
-      displacementZSpectrumBuffer,
-      heightFieldBuffer,
-      displacementXFieldBuffer,
-      displacementZFieldBuffer,
-      displacementBuffer,
-      normalFoamBuffer,
-      uniformBuffer,
-      evolutionComputation,
-      assemblyComputation,
-      fft
-    };
-  } catch (error) {
-    for (const cleanup of cleanupActions.reverse()) {
-      try {
-        cleanup();
-      } catch {
-        // Preserve the original construction error after attempting every owned cleanup.
+    });
+    graph.addComputePass({
+      id: `${id}-evolve`,
+      resources: [
+        {buffer: initialSpectrum, usage: 'storage-read'},
+        ...spectra.map(buffer => ({buffer, usage: 'storage-write' as const})),
+        {buffer: parameters, usage: 'uniform'}
+      ],
+      compile: () => {
+        const {kernel} = createBoundKernel(device, {
+          id: `${id}-evolution`,
+          source: SPECTRAL_OCEAN_EVOLUTION_SHADER,
+          shaderLayout: {
+            bindings: [
+              {name: 'initialSpectrum', type: 'read-only-storage', group: 0, location: 0},
+              {name: 'heightSpectrum', type: 'storage', group: 0, location: 1},
+              {name: 'displacementXSpectrum', type: 'storage', group: 0, location: 2},
+              {name: 'displacementZSpectrum', type: 'storage', group: 0, location: 3},
+              {name: 'parameters', type: 'uniform', group: 0, location: 4}
+            ]
+          }
+        });
+        return {
+          encode: ({computePass, getBuffer}) =>
+            kernel.dispatch(computePass, {
+              bindings: {
+                initialSpectrum: getBuffer(initialSpectrum),
+                heightSpectrum: getBuffer(heightSpectrum),
+                displacementXSpectrum: getBuffer(displacementXSpectrum),
+                displacementZSpectrum: getBuffer(displacementZSpectrum),
+                parameters: getBuffer(parameters)
+              },
+              x,
+              y,
+              z
+            }),
+          destroy: () => kernel.destroy()
+        };
       }
+    });
+
+    // Keep the inverse transforms ordered so their scratch lifetimes can share storage.
+    let previousTransformEnd: string | undefined;
+    for (const [index, input] of spectra.entries()) {
+      const transform = new GPUFFT2D({
+        id: `${id}-fft-${index}`,
+        width: resolution,
+        height: resolution,
+        direction: 'inverse',
+        input,
+        output: fields[index]
+      });
+      const [first, ...remaining] = transform.getCommandNodes(graph);
+      graph.add(
+        previousTransformEnd
+          ? {...first, dependsOn: [...(first.dependsOn ?? []), previousTransformEnd]}
+          : first
+      );
+      graph.add(remaining);
+      previousTransformEnd = (remaining.at(-1) ?? first).id;
     }
+
+    graph.addComputePass({
+      id: `${id}-assemble`,
+      resources: [
+        ...fields.map(buffer => ({buffer, usage: 'storage-read' as const})),
+        {buffer: displacement, usage: 'storage-write'},
+        {buffer: normalFoam, usage: 'storage-read-write'},
+        {buffer: parameters, usage: 'uniform'}
+      ],
+      compile: () => {
+        const {kernel} = createBoundKernel(device, {
+          id: `${id}-assembly`,
+          source: SPECTRAL_OCEAN_ASSEMBLY_SHADER,
+          shaderLayout: {
+            bindings: [
+              {name: 'heightField', type: 'read-only-storage', group: 0, location: 0},
+              {name: 'displacementXField', type: 'read-only-storage', group: 0, location: 1},
+              {name: 'displacementZField', type: 'read-only-storage', group: 0, location: 2},
+              {name: 'displacements', type: 'storage', group: 0, location: 3},
+              {name: 'normalFoam', type: 'storage', group: 0, location: 4},
+              {name: 'parameters', type: 'uniform', group: 0, location: 5}
+            ]
+          }
+        });
+        return {
+          encode: ({computePass, getBuffer}) =>
+            kernel.dispatch(computePass, {
+              bindings: {
+                heightField: getBuffer(heightField),
+                displacementXField: getBuffer(displacementXField),
+                displacementZField: getBuffer(displacementZField),
+                displacements: getBuffer(displacement),
+                normalFoam: getBuffer(normalFoam),
+                parameters: getBuffer(parameters)
+              },
+              x,
+              y,
+              z
+            }),
+          destroy: () => kernel.destroy()
+        };
+      }
+    });
+    return {result: {displacement, normalFoam, resolution}, destroy};
+  } catch (error) {
+    destroy();
     throw error;
   }
-}
-
-function createComplexBuffer(device: Device, id: string, byteLength: number): Buffer {
-  return device.createBuffer({id, byteLength, usage: Buffer.STORAGE});
-}
-
-function createOutputBuffer(device: Device, id: string, byteLength: number): Buffer {
-  return device.createBuffer({
-    id,
-    byteLength,
-    usage: Buffer.STORAGE | Buffer.VERTEX | Buffer.COPY_SRC
-  });
-}
-
-function destroySpectralOceanSimulationResources(
-  resources: SpectralOceanSimulationResources
-): void {
-  resources.fft.destroy();
-  resources.assemblyComputation.kernel.destroy();
-  resources.evolutionComputation.kernel.destroy();
-  resources.uniformBuffer.destroy();
-  resources.normalFoamBuffer.destroy();
-  resources.displacementBuffer.destroy();
-  resources.displacementZFieldBuffer.destroy();
-  resources.displacementXFieldBuffer.destroy();
-  resources.heightFieldBuffer.destroy();
-  resources.displacementZSpectrumBuffer.destroy();
-  resources.displacementXSpectrumBuffer.destroy();
-  resources.heightSpectrumBuffer.destroy();
-  resources.initialSpectrumBuffer.destroy();
 }
 
 function resolveSpectralOceanSimulationProps(

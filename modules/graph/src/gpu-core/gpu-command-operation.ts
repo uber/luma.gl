@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {GPUGraphOperation} from './gpu-operation-definition';
 import {assert, type TextureFormat} from '@luma.gl/core';
 import type {
   GPUCommandGraph,
@@ -11,10 +12,10 @@ import type {
 } from './gpu-command-graph';
 import type {GPUGraphVectorFormat} from './gpu-graph-value';
 import type {GPUScalar} from './gpu-scalar';
-import type {GPUOperation} from './gpu-operation';
-import type {GPUOperationContract} from './gpu-operation-contract';
-import type {GPUOperationLoweringContext} from './gpu-graph-lowering';
-import type {GPUNode} from './gpu-command-node';
+import type {GPUGraphOperationInstance} from './gpu-operation';
+import type {GPUGraphOperationContract} from './gpu-operation-contract';
+import type {GPUGraphOperationLoweringContext} from './gpu-graph-lowering';
+import type {GPUGraphNode} from './gpu-command-node';
 
 export type GPUCommandOperationContext<Parameters = void> = {
   graph: GPUCommandGraph<Parameters>;
@@ -24,24 +25,25 @@ export type GPUCommandOperationContext<Parameters = void> = {
   resolveTextureView<Format extends TextureFormat>(port: string): GraphTextureView<Format>;
 };
 
-export type GPUCommandOperationProps<Parameters = void> = {
+export type GPUCommandProps<Parameters = void> = {
   id: string;
   /** Port names map to logical graph value names declared by the contract. */
   ports: Readonly<Record<string, string>>;
-  contract: GPUOperationContract;
+  contract: GPUGraphOperationContract;
   /** Called for each lowering with this execution's resolved resources. */
-  createNodes(context: GPUCommandOperationContext<Parameters>): GPUNode<Parameters>;
+  createNodes(context: GPUCommandOperationContext<Parameters>): GPUGraphNode<Parameters>;
 };
 
 /** Adapts command-node producers to the logical value contracts of GPUGraph. */
-export class GPUCommandOperation<Parameters = void> implements GPUOperation {
+export class GPUCommandOperation<Parameters = void> implements GPUGraphOperationInstance {
   readonly type = 'command-operation';
   readonly id: string;
   readonly ports: Readonly<Record<string, string>>;
-  readonly contract: GPUOperationContract;
-  readonly createNodes: GPUCommandOperationProps<Parameters>['createNodes'];
+  readonly contract: GPUGraphOperationContract;
+  readonly createNodes: GPUCommandProps<Parameters>['createNodes'];
 
-  constructor(props: GPUCommandOperationProps<Parameters>) {
+  /** @deprecated Use `graph.add(gpuCommand, props)` or `gpuCommand.bind(props)`. */
+  constructor(props: GPUCommandProps<Parameters>) {
     this.id = props.id;
     this.ports = Object.freeze({...props.ports});
     this.contract = props.contract;
@@ -54,7 +56,7 @@ export class GPUCommandOperation<Parameters = void> implements GPUOperation {
   }
 
   /** @internal Called by the compiler with logical names resolved through this operation's ports. */
-  lower(context: GPUOperationLoweringContext<Parameters>): void {
+  lower(context: GPUGraphOperationLoweringContext<Parameters>): void {
     const getValue = (port: string): string => {
       // Prototype names are valid only when explicitly declared as ports.
       assert(Object.hasOwn(this.ports, port));
@@ -71,3 +73,14 @@ export class GPUCommandOperation<Parameters = void> implements GPUOperation {
     );
   }
 }
+
+/** Describe work lowered to command nodes for each invocation. */
+export const gpuCommand = {
+  type: 'command-operation',
+  bind<Parameters = void>(props: GPUCommandProps<Parameters>): GPUCommandOperation<Parameters> {
+    return new GPUCommandOperation<Parameters>(props);
+  }
+} as const satisfies GPUGraphOperation;
+
+/** @deprecated Use {@link GPUCommandProps}. */
+export type GPUCommandOperationProps<Parameters = void> = GPUCommandProps<Parameters>;

@@ -33,7 +33,7 @@ import {sequence} from './operations/sequence';
 import {swizzle} from './operations/swizzle';
 import {castData} from './operations/cast-data';
 import {convertColorData} from './operations/convert-colors';
-import type {GPUOperation, GPUOperationMetadata} from '@luma.gl/graph/gpu-core';
+import type {GPUGraphOperationInstance, GPUOperationMetadata} from '@luma.gl/graph/gpu-core';
 import type {GPUSimpleGraphUploadProps} from './gpu-simple-graph-transfer';
 
 const OPERATIONS = {
@@ -127,7 +127,7 @@ export const simpleGraphOperations: GPUSimpleGraphOperations = Object.fromEntrie
 ) as GPUSimpleGraphOperations;
 
 /** Publishes an expression as a named graph output. */
-export class GPUSimpleGraphValueOperation implements GPUOperation {
+export class GPUSimpleGraphValueOperation implements GPUGraphOperationInstance {
   readonly type = 'simple-graph-value';
   readonly id: string;
   constructor(

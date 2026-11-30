@@ -12,7 +12,11 @@ import {
   type ComputePipeline,
   type QuerySet
 } from '@luma.gl/core';
-import {GPUCommandGraph, GPUCommandGraphEncoding} from '@luma.gl/graph/gpu-core';
+import {
+  GPUCommandGraph,
+  GPUCommandGraphEncoding,
+  gpuCommandGraphContribution
+} from '@luma.gl/graph/gpu-core';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {describe, expect, test, vi} from 'vitest';
 
@@ -649,3 +653,56 @@ function destroyComputePassFixture(fixture: ComputePassFixture): void {
   fixture.commandEncoder.destroy();
   fixture.device.destroy();
 }
+
+test('command graph owns contributions through abandonment, compilation and compilation failure', async () => {
+  const device = new NullDevice({});
+  Object.defineProperty(device, 'type', {value: 'webgpu'});
+  const result = {name: 'contributed-results'};
+  const abandon = vi.fn();
+  const release = vi.fn();
+  const fail = vi.fn();
+  const contribute = (destroy: () => void) => ({
+    [gpuCommandGraphContribution]: () => ({result, destroy})
+  });
+  try {
+    {
+      using graph = new GPUCommandGraph(device);
+      const definition = contribute(abandon);
+      expect(graph.add(definition, {id: 'result'})).toBe(graph);
+      expect(graph.getContribution<typeof result>('result')).toBe(result);
+      expect(graph.getContribution('result', definition).name).toBe(result.name);
+      expect(() => graph.getContribution('result', contribute(abandon))).toThrow(
+        /different contributor/
+      );
+      expect(abandon).not.toHaveBeenCalled();
+    }
+    expect(abandon).toHaveBeenCalledOnce();
+
+    const graph = new GPUCommandGraph(device);
+    graph.add(contribute(release), {id: 'result'});
+    const compilation = graph.compileAsync();
+    graph.destroy();
+    expect(release).not.toHaveBeenCalled();
+    const compiled = await compilation;
+    expect(release).not.toHaveBeenCalled();
+    compiled.destroy();
+    compiled.destroy();
+    expect(release).toHaveBeenCalledOnce();
+
+    using failing = new GPUCommandGraph(device);
+    failing.add(contribute(fail), {id: 'result'});
+    expect(
+      failing.add({
+        id: 'fail-to-compile',
+        type: 'copy',
+        compile: () => {
+          throw new Error('compile failed');
+        }
+      })
+    ).toBe(failing);
+    expect(() => failing.compile()).toThrow('compile failed');
+    expect(fail).toHaveBeenCalledOnce();
+  } finally {
+    device.destroy();
+  }
+});

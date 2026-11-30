@@ -3,18 +3,43 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {GPUA5CellBoundary} from '@luma.gl/graph/gpu-a5';
+import {ArrowDggsPolygonRenderer} from '../../../../examples/arrow/arrow-dggs-polygons/arrow-dggs-polygon-renderer';
 import {
   GPUH3CellBoundary,
   GPUH3CellBoundaryOffsets,
   GPUH3CompactCellBoundary
 } from '@luma.gl/graph/gpu-h3';
-import {Buffer} from '@luma.gl/core';
+import {Texture, Buffer} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUDGGSCellBoundary, getDGGSCellBoundaryCapacity} from '@luma.gl/graph/gpu-dggs';
-import {GPUCommandGraph, type GraphDataView} from '@luma.gl/graph/gpu-core';
-import {cellToBoundary as getA5Boundary} from 'a5-js';
-import {cellToBoundary as getH3Boundary, getPentagons, getRes0Cells, gridDisk} from 'h3-js';
-import {expect, it} from 'vitest';
+import {
+  GPUDGGSCellBoundary,
+  getDGGSCellBoundaryCapacity,
+  gpuDGGSCellBoundary,
+  gpuDGGSCellProjection,
+  type GPUDGGSCellBoundaryResult
+} from '@luma.gl/graph/gpu-dggs';
+import {
+  GPUCommandGraph,
+  GPUGraph,
+  gpuIf,
+  gpuScalarLiteral,
+  type GraphDataView
+} from '@luma.gl/graph/gpu-core';
+import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
+import {
+  compileProjectionProgram,
+  gpuProjectCoordinates,
+  type GPUProjectCoordinatesResult
+} from '@luma.gl/graph/gpu-project';
+import {cellToBoundary as getA5Boundary, cellToLonLat as getA5Center} from 'a5-js';
+import {
+  cellToBoundary as getH3Boundary,
+  cellToLatLng as getH3Center,
+  getPentagons,
+  getRes0Cells,
+  gridDisk
+} from 'h3-js';
+import {expect, it, vi} from 'vitest';
 
 /** Cover all pentagons and their immediate face-crossing neighbors at every resolution, plus every base cell. */
 const H3_KEYS = [
@@ -60,6 +85,258 @@ const QUADRILATERALS = {
     ]
   }
 };
+
+it('renders projected boundaries from both key sources in the Global Grids example', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+
+  const width = 256;
+  const height = 128;
+  const target = device.createTexture({
+    width,
+    height,
+    format: device.preferredColorFormat,
+    usage: Texture.RENDER_ATTACHMENT | Texture.COPY_SRC
+  });
+  const framebuffer = device.createFramebuffer({width, height, colorAttachments: [target]});
+  const memory = target.computeMemoryLayout({width, height});
+  const readback = device.createBuffer({
+    byteLength: memory.byteLength,
+    usage: Buffer.COPY_DST | Buffer.MAP_READ
+  });
+  const renderer = new ArrowDggsPolygonRenderer(device, {encoding: 'h3'});
+  try {
+    for (const encoding of ['geohash', 'quadkey', 's2', 'a5', 'h3'] as const) {
+      let packedPixels: Uint8Array | undefined;
+      for (const sourceKind of ['uint64', 'utf8'] as const) {
+        renderer.setProps({encoding, sourceKind});
+        expect(renderer.getMetrics().rowCount).toBe(renderer.uint64Table.numRows);
+        const encoder = device.createCommandEncoder();
+        try {
+          renderer.predraw(encoder);
+          const pass = encoder.beginRenderPass({framebuffer, clearColor: [0, 0, 0, 1]});
+          try {
+            renderer.draw(pass, {aspect: width / height});
+          } finally {
+            pass.end();
+          }
+          device.submit(encoder.finish());
+        } finally {
+          encoder.destroy();
+        }
+        target.readBuffer({width, height}, readback);
+        const bytes = await readback.readAsync();
+        expect(
+          bytes.some((component, index) => index % 4 !== 3 && component > 0),
+          `${encoding} ${sourceKind} draws at least one edge`
+        ).toBe(true);
+        if (packedPixels) {
+          const expected = packedPixels;
+          const differences = bytes.reduce(
+            (count, component, index) => count + Number(component !== expected[index]),
+            0
+          );
+          expect(differences, `${encoding} has matching projected paths from both sources`).toBe(0);
+        } else {
+          packedPixels = bytes;
+        }
+      }
+    }
+  } finally {
+    renderer.destroy();
+    readback.destroy();
+    framebuffer.destroy();
+    target.destroy();
+  }
+});
+
+it.for([
+  'h3',
+  'a5'
+] as const)('projects %s boundary slots and cell centers in one caller-owned submission', async (family, {
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const keys = family === 'h3' ? [0x89283080c83ffffn, H3_KEYS[4]] : A5_KEYS.slice(0, 2);
+  const cells = new GPUVector({
+    type: 'data',
+    name: 'cells',
+    format: 'uint32x2',
+    ownsData: true,
+    data: [[keys[0]], [0n, keys[1]]].map(
+      chunk =>
+        new GPUData({
+          format: 'uint32x2',
+          length: chunk.length,
+          ownsBuffer: true,
+          buffer: device.createBuffer({
+            data: Uint32Array.from(
+              chunk.flatMap(key => [Number(key & 0xffffffffn), Number(key >> 32n)])
+            ),
+            usage: Buffer.STORAGE
+          })
+        })
+    )
+  });
+  const capacity = getDGGSCellBoundaryCapacity(family);
+  const graph = new GPUGraph();
+  graph.compiler.vector('cells', 'uint32x2', 3, {chunkLengths: [1, 2], external: true});
+  const program = compileProjectionProgram({
+    precision: 'local-f32',
+    arithmetic: 'float32',
+    operations: [{type: 'affine', scale: [2, 3], offset: [1, -1]}]
+  });
+  function seedVector<Format extends 'uint32' | 'float32x2'>(
+    name: string,
+    format: Format,
+    chunkLengths: number[]
+  ) {
+    graph.compiler.vector(name, format, {chunkLengths, external: true});
+    return new GPUVector({
+      type: 'data',
+      format,
+      ownsData: true,
+      data: chunkLengths.map(
+        length =>
+          new GPUData({
+            format,
+            length,
+            ownsBuffer: true,
+            buffer: device!.createBuffer({
+              byteLength: length * (format === 'float32x2' ? 8 : 4),
+              usage: Buffer.STORAGE | Buffer.COPY_SRC
+            })
+          })
+      )
+    });
+  }
+  const seed = {
+    vertices: seedVector('vertices', 'float32x2', [capacity, 2 * capacity]),
+    centers: seedVector('centers', 'float32x2', [1, 2]),
+    counts: seedVector('counts', 'uint32', [1, 2]),
+    validCenters: seedVector('validCenters', 'uint32', [1, 2])
+  };
+  const enabled = graph.compiler.scalar('enabled', 'uint32');
+  graph
+    .add(gpuScalarLiteral, {output: enabled, value: 1})
+    .add(gpuIf, {
+      predicate: {id: 'compute-cells', source: 'gpu', value: enabled},
+      body: [
+        gpuDGGSCellBoundary.bind({family, cells: 'cells', vertices: 'vertices', counts: 'counts'}),
+        gpuDGGSCellProjection.bind({
+          family,
+          cells: 'cells',
+          output: 'centers',
+          validity: 'validCenters'
+        })
+      ]
+    })
+    .add(gpuProjectCoordinates, {input: 'vertices', output: 'projected', program})
+    .add(gpuProjectCoordinates, {
+      input: 'centers',
+      inputValidity: 'validCenters',
+      output: 'projectedCenters',
+      validity: 'projectedCenterValidity',
+      program
+    });
+  const compiled = graph.compile(device, {
+    outputs: {
+      projected: {type: 'vector', format: 'float32x2'},
+      counts: {type: 'vector', format: 'uint32'},
+      projectedCenters: {type: 'vector', format: 'float32x2'},
+      projectedCenterValidity: {type: 'vector', format: 'uint32'}
+    }
+  });
+  const encoder = device.createCommandEncoder();
+  const projectedBytes = 3 * capacity * 8;
+  const staging = device.createBuffer({
+    byteLength: projectedBytes + 3 * (4 + 8 + 4),
+    usage: Buffer.COPY_DST | Buffer.MAP_READ
+  });
+  const submit = vi.spyOn(device, 'submit');
+  try {
+    const execution = compiled.prepare({cells, ...seed});
+    const {projected, counts, projectedCenters, projectedCenterValidity} = execution.outputs;
+    try {
+      expect(projected.data.map((chunk: GPUData) => chunk.length)).toEqual([
+        capacity,
+        2 * capacity
+      ]);
+      expect(counts.data.map((chunk: GPUData) => chunk.length)).toEqual([1, 2]);
+      expect(projectedCenters.data.map((chunk: GPUData) => chunk.length)).toEqual([1, 2]);
+      expect(projectedCenterValidity.data.map((chunk: GPUData) => chunk.length)).toEqual([1, 2]);
+      execution.encode(encoder);
+      let destinationOffset = 0;
+      for (const vector of [projected, counts, projectedCenters, projectedCenterValidity]) {
+        for (const chunk of vector.data) {
+          const size = chunk.length * (vector.format === 'float32x2' ? 8 : 4);
+          encoder.copyBufferToBuffer({
+            sourceBuffer: chunk.buffer instanceof Buffer ? chunk.buffer : chunk.buffer.buffer,
+            sourceOffset: chunk.byteOffset,
+            destinationBuffer: staging,
+            destinationOffset,
+            size
+          });
+          destinationOffset += size;
+        }
+      }
+      expect(submit).not.toHaveBeenCalled();
+      device.submit(encoder.finish());
+      const bytes = await staging.readAsync();
+      const coordinates = new Float32Array(bytes.buffer, bytes.byteOffset, 3 * capacity * 2);
+      const vertexCounts = new Uint32Array(bytes.buffer, bytes.byteOffset + projectedBytes, 3);
+      const centerCoordinates = new Float32Array(
+        bytes.buffer,
+        bytes.byteOffset + projectedBytes + 12,
+        6
+      );
+      const centerFlags = new Uint32Array(bytes.buffer, bytes.byteOffset + projectedBytes + 36, 3);
+      expect(Array.from(centerFlags)).toEqual([1, 0, 1]);
+      expect(Array.from(centerCoordinates.slice(2, 4))).toEqual([0, 0]);
+      expect(vertexCounts[1]).toBe(0);
+      for (const [index, key] of keys.entries()) {
+        const ring =
+          family === 'h3'
+            ? getH3Boundary(key.toString(16), true)
+            : getA5Boundary(key, {segments: 1, closedRing: true});
+        const row = index * 2;
+        expect(vertexCounts[row]).toBe(ring.length);
+        const [centerLongitude, centerLatitude] =
+          family === 'h3' ? [...getH3Center(key.toString(16))].reverse() : getA5Center(key);
+        const centerLongitudeDelta = Math.abs(
+          centerCoordinates[row * 2] - (centerLongitude * 2 + 1)
+        );
+        expect(Math.min(centerLongitudeDelta, Math.abs(centerLongitudeDelta - 720))).toBeLessThan(
+          0.06
+        );
+        expect(Math.abs(centerCoordinates[row * 2 + 1] - (centerLatitude * 3 - 1))).toBeLessThan(
+          0.09
+        );
+        for (const [vertex, [longitude, latitude]] of ring.entries()) {
+          const offset = 2 * (row * capacity + vertex);
+          const longitudeDelta = Math.abs(coordinates[offset] - (longitude * 2 + 1));
+          expect(Math.min(longitudeDelta, Math.abs(longitudeDelta - 720))).toBeLessThan(0.06);
+          expect(Math.abs(coordinates[offset + 1] - (latitude * 3 - 1))).toBeLessThan(0.09);
+        }
+      }
+    } finally {
+      execution.destroy();
+      projected.destroy();
+      projectedCenters.destroy();
+      projectedCenterValidity.destroy();
+    }
+  } finally {
+    submit.mockRestore();
+    staging.destroy();
+    encoder.destroy();
+    compiled.destroy();
+    cells.destroy();
+    for (const vector of Object.values(seed)) vector.destroy();
+  }
+});
 
 it('decodes all five resident boundary families with sliced buffers and per-cell counts', async context => {
   const device = await getWebGPUTestDevice();
@@ -122,12 +399,14 @@ it('decodes all five resident boundary families with sliced buffers and per-cell
       /output lengths/
     );
     const props = {cells, vertices, counts, wordOrder} as const;
-    const boundary = h3
-      ? new GPUH3CellBoundary(props)
-      : a5
-        ? new GPUA5CellBoundary(props)
-        : new GPUDGGSCellBoundary({...props, family});
-    boundary.addToGraph(graph);
+    if (h3) new GPUH3CellBoundary(props).addToGraph(graph);
+    else if (a5) new GPUA5CellBoundary(props).addToGraph(graph);
+    else {
+      graph.add(gpuDGGSCellBoundary, {id: family, family, ...props});
+      const result = graph.getContribution<GPUDGGSCellBoundaryResult>(family);
+      expect(result.vertices).toBe(vertices);
+      expect(result.counts).toBe(counts);
+    }
     const compact = h3 ? addCompactH3TestPasses(graph, cells, keys) : undefined;
     const compiled = graph.compile();
     try {
@@ -200,6 +479,97 @@ it('decodes all five resident boundary families with sliced buffers and per-cell
       verticesBuffer.destroy();
       countsBuffer.destroy();
     }
+  }
+});
+
+it('projects graph-owned boundary slots and reads counts to the same command submission', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  using graph = new GPUCommandGraph(device);
+  const key = H3_KEYS[0];
+  const input = device.createBuffer({
+    data: Uint32Array.of(Number(key & 0xffffffffn), Number(key >> 32n), 0, 0),
+    usage: Buffer.STORAGE
+  });
+  const output = device.createBuffer({byteLength: 24, usage: Buffer.COPY_DST | Buffer.MAP_READ});
+  try {
+    const source = graph.importBuffer({id: 'input', byteLength: 16, usage: input.usage}, input);
+    const cells = graph.createDataView(source, {format: 'uint32x2', length: 2});
+    graph.add(gpuDGGSCellBoundary, {id: 'boundary', family: 'h3', cells, counts: true});
+    const {vertices, counts} =
+      graph.getContribution<GPUDGGSCellBoundaryResult<'float32x2'>>('boundary');
+    expect(vertices.length).toBe(2 * getDGGSCellBoundaryCapacity('h3'));
+    expect(vertices.buffer.transient).toBe(true);
+    expect(counts!.buffer.transient).toBe(true);
+    graph.add(gpuProjectCoordinates, {
+      id: 'projection',
+      input: vertices,
+      program: compileProjectionProgram({
+        precision: 'local-f32',
+        arithmetic: 'float32',
+        operations: [{type: 'unit', factor: 2}]
+      })
+    });
+    const {output: projected} =
+      graph.getContribution<GPUProjectCoordinatesResult<'float32x2', 'data'>>('projection');
+    expect(projected.length).toBe(vertices.length);
+    const destination = graph.importBuffer(
+      {id: 'readback', byteLength: output.byteLength, usage: output.usage},
+      output
+    );
+    graph.addCopyPass({
+      id: 'inspect-boundary',
+      resources: [
+        {buffer: projected, usage: 'copy-source'},
+        {buffer: counts!, usage: 'copy-source'},
+        {buffer: destination, usage: 'copy-destination'}
+      ],
+      compile: () => ({
+        encode: ({commandEncoder, getBuffer}) => {
+          commandEncoder.copyBufferToBuffer({
+            sourceBuffer: getBuffer(counts!),
+            destinationBuffer: getBuffer(destination),
+            size: 8
+          });
+          commandEncoder.copyBufferToBuffer({
+            sourceBuffer: getBuffer(projected),
+            destinationBuffer: getBuffer(destination),
+            destinationOffset: 8,
+            size: 8
+          });
+          commandEncoder.copyBufferToBuffer({
+            sourceBuffer: getBuffer(projected),
+            destinationBuffer: getBuffer(destination),
+            sourceOffset: getDGGSCellBoundaryCapacity('h3') * 8,
+            destinationOffset: 16,
+            size: 8
+          });
+        }
+      })
+    });
+    using compiled = graph.compile();
+    const encoder = device.createCommandEncoder();
+    try {
+      compiled.encode(encoder, {parameters: undefined});
+      device.submit(encoder.finish());
+      const bytes = await output.readAsync();
+      const boundary = getH3Boundary(key.toString(16), true);
+      expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset, 2))).toEqual([
+        boundary.length,
+        0
+      ]);
+      const coordinates = new Float32Array(bytes.buffer, bytes.byteOffset + 8, 4);
+      expect(coordinates[0]).toBeCloseTo(boundary[0][0] * 2, 2);
+      expect(coordinates[1]).toBeCloseTo(boundary[0][1] * 2, 2);
+      expect(Array.from(coordinates.slice(2))).toEqual([0, 0]);
+    } finally {
+      encoder.destroy();
+    }
+  } finally {
+    output.destroy();
+    input.destroy();
   }
 });
 

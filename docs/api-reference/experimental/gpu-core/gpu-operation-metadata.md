@@ -11,7 +11,7 @@ a backend execution strategy.
 
 ## Why operations need metadata
 
-`GPUOperation` preserves semantic computation above `GPUCommandGraph` command nodes. Identity and hierarchy are enough to display a program tree, but a planner needs a little more information to reason about the computation without decoding WGSL or bindings.
+`GPUGraphOperationInstance` preserves semantic computation above `GPUCommandGraph` command nodes. Identity and hierarchy are enough to display a program tree, but a planner needs a little more information to reason about the computation without decoding WGSL or bindings.
 
 Operation metadata answers four questions:
 
@@ -121,7 +121,7 @@ This gives an inspector both algorithm-level meaning and operation-level detail.
 The intended layering is:
 
 ```text
-GPUOperation
+GPUGraphOperationInstance
   semantic identity
   semantic metadata
        ↓

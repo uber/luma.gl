@@ -8,10 +8,116 @@ import {GPUCommandGraph, GraphVectorView, type GraphDataView} from '@luma.gl/gra
 import {GPUData, GPUVector, type FixedSizeList} from '@luma.gl/graph/gpu-data';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {importGPUEmbeddingVector} from '../../src/gpu-vector-search/embedding-matrix';
-import {GPUIVFFlatIndex} from '../../src/gpu-vector-search/gpu-ivf-flat-index';
+import {
+  gpuCrossfilterSelection,
+  type GPUCrossfilterSelectionResult
+} from '@luma.gl/graph/gpu-crossfilter';
+import {
+  column,
+  GPUDataFrame,
+  literal,
+  type GPUDataFrameQueryContribution,
+  type GPUDataFrameQueryParameters
+} from '@luma.gl/graph/gpu-dataframe';
+import {GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-tables';
 import type {GraphEmbeddingMatrix} from '../../src/gpu-vector-search/types';
 
+import {
+  gpuKMeans,
+  gpuIVFFlatIndex,
+  gpuIVFFlatSearch,
+  GPUIVFFlatIndex,
+  importGPUIVFFlatIndex,
+  type GPUKMeansResult,
+  type GPUSimilaritySearchResults
+} from '@luma.gl/graph/gpu-vector-search';
+
 const INVALID_SOURCE_ID = 0xffffffff;
+
+it('trains once and publishes IVF-flat search results from shared graph storage', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const graph = new GPUCommandGraph(device);
+  const resources: Buffer[] = [];
+  try {
+    const dataset = makeEmbeddingView(graph, resources, 'dataset', [
+      {values: Float32Array.of(0, 0, 1, 0), sourceIds: Uint32Array.of(42, 7)},
+      {values: Float32Array.of(10, 10, 11, 10), sourceIds: Uint32Array.of(100, 101)}
+    ]);
+    const queries = makeEmbeddingView(graph, resources, 'queries', [
+      {values: Float32Array.of(0, 0, 10, 10)}
+    ]);
+    graph.add(gpuKMeans, {id: 'fit', dataset, clusterCount: 2, maxIterations: 3});
+    const training = graph.getContribution<GPUKMeansResult>('fit');
+    expect(training.labels.data.map(chunk => chunk.length)).toEqual([2, 2]);
+    graph.add(gpuIVFFlatIndex, {id: 'index', training});
+    const index = graph.getContribution<GPUIVFFlatIndex>('index');
+    expect(index.centroids).toBe(training.centroids);
+    expect(index.listCounts).toBe(training.counts);
+    expect(() => importGPUIVFFlatIndex(graph, index, 'transient-index')).toThrow(/persistent/);
+    graph.add(gpuIVFFlatSearch, {
+      id: 'search',
+      index,
+      queries,
+      k: 1,
+      probeCount: 2,
+      includeCandidateCounts: true
+    });
+    const search = graph.getContribution<GPUSimilaritySearchResults>('search');
+    const readback = device.createBuffer({
+      byteLength: 24,
+      usage: Buffer.COPY_DST | Buffer.MAP_READ
+    });
+    resources.push(readback);
+    const destination = graph.importBuffer(
+      {
+        id: 'readback',
+        byteLength: readback.byteLength,
+        usage: readback.usage
+      },
+      readback
+    );
+    const sources = [search.outputIds, search.resultCounts, search.candidateCounts!];
+    graph.addCopyPass({
+      id: 'inspect-indexed-search',
+      resources: [
+        ...sources.map(buffer => ({buffer, usage: 'copy-source' as const})),
+        {buffer: destination, usage: 'copy-destination'}
+      ],
+      compile: () => ({
+        encode: ({commandEncoder, getBuffer}) => {
+          for (const [index, source] of sources.entries()) {
+            commandEncoder.copyBufferToBuffer({
+              sourceBuffer: getBuffer(source),
+              sourceOffset: source.byteOffset,
+              destinationBuffer: getBuffer(destination),
+              destinationOffset: index * 8,
+              size: 8
+            });
+          }
+        }
+      })
+    });
+    const compiled = graph.compile();
+    try {
+      expect(compiled.stats.nodeOrder.some(identifier => identifier.startsWith('fit-'))).toBe(true);
+      expect(
+        compiled.stats.nodeOrder.some(identifier => identifier.startsWith('index-training-'))
+      ).toBe(false);
+      const encoder = device.createCommandEncoder();
+      compiled.encode(encoder, {parameters: undefined});
+      device.submit(encoder.finish());
+      expect(await readUnsigned(readback, 6)).toEqual([42, 100, 1, 1, 4, 4]);
+    } finally {
+      compiled.destroy();
+    }
+  } finally {
+    graph.destroy();
+    for (const buffer of resources) buffer.destroy();
+  }
+});
 
 it('GPUIVFFlatIndex builds stable lists and exactly reranks bounded approximate probes', async () => {
   const device = await getWebGPUTestDevice();
@@ -400,7 +506,7 @@ it('GPUIVFFlatIndex preserves cosine, inner-product, zero-vector, and non-finite
   }
 });
 
-it('GPUIVFFlatIndex preserves indexed stable IDs across independently imported search graphs', async () => {
+it('GPUIVFFlatIndex reuses stable IDs while Crossfilter updates search and DataFrame selection', async () => {
   const device = await getWebGPUTestDevice();
   if (!device) {
     return;
@@ -474,7 +580,6 @@ it('GPUIVFFlatIndex preserves indexed stable IDs across independently imported s
   const buildIndex = new GPUIVFFlatIndex(buildProps);
   buildIndex.addToGraph(buildGraph);
   const compiledBuild = buildGraph.compile();
-  let compiledSearch: ReturnType<GPUCommandGraph['compile']> | undefined;
   try {
     const buildEncoder = device.createCommandEncoder({id: 'luvs-ivf-prebuilt-build-encoder'});
     compiledBuild.encode(buildEncoder, {parameters: undefined});
@@ -484,34 +589,15 @@ it('GPUIVFFlatIndex preserves indexed stable IDs across independently imported s
       'the build persists explicit stable IDs separately from logical source positions'
     ).toEqual([42, 7, 99, 3]);
 
-    const searchGraph = new GPUCommandGraph(device, {id: 'luvs-ivf-prebuilt-search'});
-    const searchDataset = reimportEmbeddingViewWithoutSourceIds(
-      searchGraph,
-      buildDataset,
-      'prebuilt-search-dataset'
-    );
+    compiledBuild.destroy();
+    using searchGraph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device, {
+      id: 'luvs-ivf-prebuilt-search'
+    });
     const searchQueries = makeEmbeddingView(searchGraph, resources, 'prebuilt-queries', [
       {values: Float32Array.from([0, 0, 10, 10])}
     ]);
-    const searchIndex = new GPUIVFFlatIndex({
-      id: 'prebuilt-search-index',
-      dataset: searchDataset,
-      listCount: 2,
-      centroids: importExistingOutput(searchGraph, 'prebuilt-search-centroids', centroids),
-      labels: importExistingOutput(searchGraph, 'prebuilt-search-labels', labels),
-      listCounts: importExistingOutput(searchGraph, 'prebuilt-search-list-counts', listCounts),
-      listOffsets: importExistingOutput(searchGraph, 'prebuilt-search-list-offsets', listOffsets),
-      listSourceIds: importExistingOutput(
-        searchGraph,
-        'prebuilt-search-list-source-ids',
-        listSourceIds
-      ),
-      listRowIndices: importExistingOutput(
-        searchGraph,
-        'prebuilt-search-list-row-indices',
-        listRowIndices
-      )
-    });
+    const searchIndex = importGPUIVFFlatIndex(searchGraph, buildIndex);
+    expect(searchIndex.dataset.chunks.map(chunk => chunk.rowCount)).toEqual([2, 2]);
     const results = makeSearchOutputs(searchGraph, resources, 'prebuilt-search-results', 2, 2);
 
     expect(
@@ -528,31 +614,304 @@ it('GPUIVFFlatIndex preserves indexed stable IDs across independently imported s
       'manually constructed query descriptors fail before graph resources or nodes are created'
     ).toThrow(/row stride must contain every embedding dimension/);
 
-    searchIndex.addSearchToGraph(searchGraph, {
-      id: 'prebuilt-search-results',
+    const fields = [{name: 'category', format: 'uint32' as const}];
+    const batches = [
+      [1, 2],
+      [2, 1]
+    ].map(values => {
+      const buffer = device.createBuffer({data: Uint32Array.from(values), usage: Buffer.STORAGE});
+      resources.push(buffer);
+      return new GPURecordBatch<{category: 'uint32'}>({
+        fields,
+        gpuData: {category: new GPUData({buffer, format: 'uint32', length: values.length})}
+      });
+    });
+    using frame = new GPUDataFrame({
+      table: new GPUTable<{category: 'uint32'}>({batches}),
+      ownership: 'owned'
+    });
+    const categoryColumn = frame.column('category');
+    if (!(categoryColumn instanceof GPUVector)) throw new Error('Expected a varying category');
+    const category = searchGraph.importGPUVector('category', categoryColumn);
+    searchGraph.add(gpuCrossfilterSelection, {id: 'brush', kind: 'range', input: category});
+    const brush = searchGraph.getContribution<GPUCrossfilterSelectionResult>('brush');
+    searchGraph.add(frame.filter(column('category').greaterThan(literal(1))), {
+      id: 'selected',
+      filterMask: brush.mask
+    });
+    const selected = searchGraph.getContribution<GPUDataFrameQueryContribution>('selected');
+    searchGraph.add(gpuIVFFlatSearch, {
+      id: 'prebuilt-search',
+      index: searchIndex,
       queries: searchQueries,
-      ...results.views,
       k: 2,
-      probeCount: 2,
-      tileSize: 1
+      probeCount: 1,
+      tileSize: 1,
+      filterMask: brush.mask,
+      includeCandidateCounts: true
     });
-    compiledSearch = searchGraph.compile();
-    const searchEncoder = device.createCommandEncoder({id: 'luvs-ivf-prebuilt-search-encoder'});
-    compiledSearch.encode(searchEncoder, {parameters: undefined});
-    device.submit(searchEncoder.finish());
-    expect(
-      await readSearchOutputs(results, 2, 2),
-      'reranking uses persisted inverted-list IDs even when search embedding chunks omit source IDs'
-    ).toEqual({
-      ids: [42, 7, 99, 3],
-      scores: [0, 1, 0, 1],
-      resultCounts: [2, 2],
-      candidateCounts: [4, 4]
-    });
+    const search = searchGraph.getContribution<GPUSimilaritySearchResults>('prebuilt-search');
+    const {readback} = addUint32Readback(searchGraph, resources, 'selected-neighbors', [
+      search.outputIds,
+      search.resultCounts,
+      search.candidateCounts!,
+      ...selected.selectedCounts.data
+    ]);
+    using compiled = searchGraph.compile();
+    expect(compiled.stats.nodeOrder.some(id => id.startsWith('prebuilt-index-training'))).toBe(
+      false
+    );
+    for (const [range, expected] of [
+      [undefined, [42, 7, 99, 3, 2, 2, 2, 2, 1, 1]],
+      [
+        [1, 1],
+        [42, 3, 3, 42, 2, 2, 2, 2, 0, 0]
+      ],
+      [
+        [2, 2],
+        [7, 99, 99, 7, 2, 2, 2, 2, 1, 1]
+      ]
+    ] as const) {
+      if (range) brush.setRange(range);
+      const encoder = device.createCommandEncoder();
+      try {
+        compiled.encode(encoder, {parameters: {}});
+        device.submit(encoder.finish());
+        expect(await readUnsigned(readback, 10)).toEqual(expected);
+      } finally {
+        encoder.destroy();
+      }
+    }
+    compiled.destroy();
+    expect(listSourceIds.buffer.destroyed).toBe(false);
+    expect(() => brush.clear()).toThrow(/destroyed/);
   } finally {
-    compiledSearch?.destroy();
     compiledBuild.destroy();
     for (const resource of resources) resource.destroy();
+  }
+});
+
+it('replaces an IVF-flat index and its aligned Crossfilter contributions while the original remains live', async ({
+  skip
+}) => {
+  const testDevice = await getWebGPUTestDevice();
+  if (!testDevice) return skip();
+  const device = testDevice;
+
+  type SourceChunk = {
+    values: readonly number[];
+    sourceIds: readonly number[];
+    categories: readonly number[];
+  };
+  const firstChunks: readonly SourceChunk[] = [
+    {values: [0, 0, 1, 0], sourceIds: [42, 7], categories: [1, 2]},
+    {values: [10, 10, 11, 10], sourceIds: [99, 3], categories: [2, 1]}
+  ];
+  const replacementChunks: readonly SourceChunk[] = [
+    {values: [11, 10], sourceIds: [103], categories: [1]},
+    {values: [0, 0, 10, 10, 1, 0], sourceIds: [142, 199, 107], categories: [1, 2, 2]}
+  ];
+  const fields = [{name: 'category', format: 'uint32' as const}];
+
+  function makeFrame(chunks: readonly SourceChunk[]) {
+    const batches = chunks.map(
+      ({categories}) =>
+        new GPURecordBatch<{category: 'uint32'}>({
+          fields,
+          gpuData: {
+            category: new GPUData({
+              buffer: device.createBuffer({
+                data: Uint32Array.from(categories),
+                usage: Buffer.STORAGE
+              }),
+              format: 'uint32',
+              length: categories.length,
+              ownsBuffer: true
+            })
+          }
+        })
+    );
+    return new GPUDataFrame({table: new GPUTable({batches}), ownership: 'owned'});
+  }
+
+  using firstFrame = makeFrame(firstChunks);
+  using replacementFrame = makeFrame(replacementChunks);
+  const firstIndexBuffers: Buffer[] = [];
+  const replacementIndexBuffers: Buffer[] = [];
+  const searchBuffers: Buffer[] = [];
+
+  function buildIndex(id: string, resources: Buffer[], chunks: readonly SourceChunk[]) {
+    using graph = new GPUCommandGraph(device, {id});
+    const dataset = makeEmbeddingView(
+      graph,
+      resources,
+      `${id}-dataset`,
+      chunks.map(({values, sourceIds}) => ({
+        values: Float32Array.from(values),
+        sourceIds: Uint32Array.from(sourceIds)
+      }))
+    );
+    const index = new GPUIVFFlatIndex({
+      id,
+      dataset,
+      listCount: 2,
+      centroids: makeOutput(graph, resources, `${id}-centroids`, 'float32', 4).view,
+      labels: makeOutput(graph, resources, `${id}-labels`, 'uint32', 4).view,
+      listCounts: makeOutput(graph, resources, `${id}-counts`, 'uint32', 2).view,
+      listOffsets: makeOutput(graph, resources, `${id}-offsets`, 'uint32', 3).view,
+      listSourceIds: makeOutput(graph, resources, `${id}-ids`, 'uint32', 4).view,
+      listRowIndices: makeOutput(graph, resources, `${id}-rows`, 'uint32', 4).view,
+      maxIterations: 3
+    });
+    index.addToGraph(graph);
+    using compiled = graph.compile();
+    const encoder = device.createCommandEncoder();
+    try {
+      compiled.encode(encoder, {parameters: undefined});
+      device.submit(encoder.finish());
+    } finally {
+      encoder.destroy();
+    }
+    return index;
+  }
+
+  function compileSearch(
+    index: GPUIVFFlatIndex,
+    frame: GPUDataFrame<{category: 'uint32'}>,
+    previousFrame?: GPUDataFrame<{category: 'uint32'}>
+  ) {
+    using graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device, {
+      id: `${index.id}-search`
+    });
+    const category = frame.column('category');
+    if (!(category instanceof GPUVector)) throw new Error('Expected a varying category');
+    const input = graph.importGPUVector('category', category);
+    const mask = new GraphVectorView({
+      id: 'sliced-mask',
+      name: 'sliced-mask',
+      format: 'uint32',
+      length: input.length,
+      valueLength: input.length,
+      stride: 1,
+      byteStride: Uint32Array.BYTES_PER_ELEMENT,
+      rowByteLength: Uint32Array.BYTES_PER_ELEMENT,
+      data: input.data.map((chunk, index) => {
+        const buffer = graph.createTransientBuffer({
+          id: 'mask-chunk-' + index,
+          byteLength: (chunk.length + 2) * Uint32Array.BYTES_PER_ELEMENT,
+          usage: Buffer.STORAGE
+        });
+        return graph.createDataView(buffer, {
+          format: 'uint32',
+          length: chunk.length,
+          byteOffset: Uint32Array.BYTES_PER_ELEMENT
+        });
+      })
+    });
+    graph.add(gpuCrossfilterSelection, {id: 'brush', kind: 'range', input, mask});
+    const brush = graph.getContribution('brush', gpuCrossfilterSelection);
+    const query = frame.filter(column('category').greaterThan(literal(0)));
+    graph.add(query, {id: 'selected', filterMask: brush.mask});
+    const selected = graph.getContribution('selected', query);
+    const queries = makeEmbeddingView(graph, searchBuffers, 'queries', [
+      {values: Float32Array.of(0, 0, 10, 10)}
+    ]);
+    const outputs = makeSearchOutputs(graph, searchBuffers, 'results', 2, 2);
+    const importedIndex = importGPUIVFFlatIndex(graph, index);
+    const searchOptions = {...outputs.views, queries, k: 2, probeCount: 1};
+    if (previousFrame) {
+      const previousCategory = previousFrame.column('category');
+      if (!(previousCategory instanceof GPUVector)) throw new Error('Expected a varying category');
+      const previousMaskLayout = graph.importGPUVector('previous-category', previousCategory);
+      expect(() =>
+        importedIndex.addSearchToGraph(graph, {...searchOptions, filterMask: previousMaskLayout})
+      ).toThrow(/filterMask.*chunk/);
+    }
+    graph.add(gpuIVFFlatSearch, {
+      ...searchOptions,
+      id: 'neighbors',
+      index: importedIndex,
+      filterMask: brush.mask
+    });
+    const neighbors = graph.getContribution('neighbors', gpuIVFFlatSearch);
+    expect(neighbors.outputIds).toBe(outputs.views.outputIds);
+    expect(neighbors.candidateCounts).toBe(outputs.views.candidateCounts);
+
+    const {readback, wordCount} = addUint32Readback(graph, searchBuffers, 'selected-rows', [
+      ...selected.selectedCounts.data,
+      ...selected.rowIndices.data
+    ]);
+    const compiled = graph.compile();
+    return {
+      [Symbol.dispose]: () => compiled.destroy(),
+      async search(range: readonly [number, number]) {
+        brush.setRange(range);
+        const encoder = device.createCommandEncoder();
+        try {
+          compiled.encode(encoder, {parameters: {}});
+          device.submit(encoder.finish());
+        } finally {
+          encoder.destroy();
+        }
+        const selection = await readUnsigned(readback, wordCount);
+        const selectedCounts = selection.slice(0, selected.selectedCounts.data.length);
+        let rowOffset = selectedCounts.length;
+        const selectedRows = selected.rowIndices.data.map((chunk, index) => {
+          const rows = selection.slice(rowOffset, rowOffset + selectedCounts[index]);
+          rowOffset += chunk.length;
+          return rows;
+        });
+        return {
+          ids: await readUnsigned(outputs.outputIds, 4),
+          counts: await readUnsigned(outputs.resultCounts, 2),
+          selectedCounts,
+          selectedRows
+        };
+      }
+    };
+  }
+
+  try {
+    const first = buildIndex('first', firstIndexBuffers, firstChunks);
+    {
+      using firstSearch = compileSearch(first, firstFrame);
+      expect(await firstSearch.search([1, 1])).toEqual({
+        ids: [42, 3, 3, 42],
+        counts: [2, 2],
+        selectedCounts: [1, 1],
+        selectedRows: [[0], [3]]
+      });
+
+      const replacement = buildIndex('replacement', replacementIndexBuffers, replacementChunks);
+      using replacementSearch = compileSearch(replacement, replacementFrame, firstFrame);
+      expect(await replacementSearch.search([1, 1])).toEqual({
+        ids: [142, 103, 103, 142],
+        counts: [2, 2],
+        selectedCounts: [1, 1],
+        selectedRows: [[0], [1]]
+      });
+      expect(await firstSearch.search([2, 2])).toEqual({
+        ids: [7, 99, 99, 7],
+        counts: [2, 2],
+        selectedCounts: [1, 1],
+        selectedRows: [[1], [2]]
+      });
+
+      firstSearch[Symbol.dispose]();
+      expect(firstIndexBuffers.every(buffer => !buffer.destroyed)).toBe(true);
+      for (const buffer of firstIndexBuffers) buffer.destroy();
+      expect(await replacementSearch.search([1, 2])).toEqual({
+        ids: [142, 107, 199, 103],
+        counts: [2, 2],
+        selectedCounts: [1, 3],
+        selectedRows: [[0], [1, 2, 3]]
+      });
+    }
+    expect(replacementIndexBuffers.every(buffer => !buffer.destroyed)).toBe(true);
+  } finally {
+    for (const buffer of [...firstIndexBuffers, ...replacementIndexBuffers, ...searchBuffers]) {
+      buffer.destroy();
+    }
   }
 });
 
@@ -714,8 +1073,8 @@ it('GPUIVFFlatIndex shards query outputs under artificial binding and dispatch l
 
 type EmbeddingFixture = {values: Float32Array; sourceIds?: Uint32Array};
 
-function makeEmbeddingView(
-  graph: GPUCommandGraph,
+function makeEmbeddingView<Parameters>(
+  graph: GPUCommandGraph<Parameters>,
   resources: Buffer[],
   id: string,
   chunks: EmbeddingFixture[]
@@ -763,53 +1122,6 @@ function makeEmbeddingView(
   return {dimensions: 2, rowCount: sourceRowOffset, chunks: matrixChunks};
 }
 
-function reimportEmbeddingViewWithoutSourceIds(
-  graph: GPUCommandGraph,
-  matrix: GraphEmbeddingMatrix,
-  id: string
-): GraphEmbeddingMatrix {
-  const format: FixedSizeList<'float32'> = `fixed-size-list<float32,${matrix.dimensions}>`;
-  const chunks = matrix.chunks.map(chunk => {
-    const buffer = chunk.values.buffer.defaultBuffer;
-    if (!(buffer instanceof Buffer)) {
-      throw new Error('Prebuilt embedding fixtures require a caller-owned physical buffer');
-    }
-    return new GPUData<FixedSizeList<'float32'>>({
-      buffer,
-      format,
-      length: chunk.rowCount,
-      byteOffset: chunk.byteOffset,
-      byteStride: chunk.rowStride * Float32Array.BYTES_PER_ELEMENT
-    });
-  });
-  const vector = new GPUVector<FixedSizeList<'float32'>>({
-    type: 'data',
-    name: id,
-    format,
-    data: chunks
-  });
-  return importGPUEmbeddingVector(graph, vector, {
-    id,
-    sourceRowOffsets: matrix.chunks.map(chunk => chunk.sourceRowOffset)
-  });
-}
-
-function importExistingOutput<Format extends 'float32' | 'uint32'>(
-  graph: GPUCommandGraph,
-  id: string,
-  output: {view: GraphDataView<Format>; buffer: Buffer}
-): GraphDataView<Format> {
-  const handle = graph.importBuffer(
-    {id, byteLength: output.buffer.byteLength, usage: output.buffer.usage},
-    output.buffer
-  );
-  return graph.createDataView<Format>(handle, {
-    format: output.view.format,
-    length: output.view.length,
-    byteOffset: output.view.byteOffset
-  });
-}
-
 function makeInput(
   graph: GPUCommandGraph,
   resources: Buffer[],
@@ -829,8 +1141,8 @@ function makeInput(
   return graph.createDataView(handle, {format: 'uint32', length: values.length});
 }
 
-function makeOutput<T extends 'uint32' | 'float32'>(
-  graph: GPUCommandGraph,
+function makeOutput<Parameters, T extends 'uint32' | 'float32'>(
+  graph: GPUCommandGraph<Parameters>,
   resources: Buffer[],
   id: string,
   format: T,
@@ -862,8 +1174,8 @@ type IVFSearchFixture = {
   candidateCounts: Buffer;
 };
 
-function makeSearchOutputs(
-  graph: GPUCommandGraph,
+function makeSearchOutputs<Parameters>(
+  graph: GPUCommandGraph<Parameters>,
   resources: Buffer[],
   id: string,
   queryCount: number,
@@ -900,6 +1212,48 @@ async function readSearchOutputs(fixture: IVFSearchFixture, queryCount: number, 
     resultCounts: await readUnsigned(fixture.resultCounts, queryCount),
     candidateCounts: await readUnsigned(fixture.candidateCounts, queryCount)
   };
+}
+
+function addUint32Readback<Parameters>(
+  graph: GPUCommandGraph<Parameters>,
+  resources: Buffer[],
+  id: string,
+  sources: readonly GraphDataView<'uint32'>[]
+): {readback: Buffer; wordCount: number} {
+  const wordCount = sources.reduce((sum, view) => sum + view.length, 0);
+  const readback = graph.device.createBuffer({
+    byteLength: wordCount * Uint32Array.BYTES_PER_ELEMENT,
+    usage: Buffer.COPY_DST | Buffer.MAP_READ
+  });
+  resources.push(readback);
+  const destination = graph.importBuffer(
+    {id, byteLength: readback.byteLength, usage: readback.usage},
+    readback
+  );
+  graph.addCopyPass({
+    id: `${id}-readback`,
+    resources: [
+      ...sources.map(buffer => ({buffer, usage: 'copy-source' as const})),
+      {buffer: destination, usage: 'copy-destination'}
+    ],
+    compile: () => ({
+      encode: ({commandEncoder, getBuffer}) => {
+        let destinationOffset = 0;
+        for (const source of sources) {
+          const size = source.length * Uint32Array.BYTES_PER_ELEMENT;
+          commandEncoder.copyBufferToBuffer({
+            sourceBuffer: getBuffer(source),
+            sourceOffset: source.byteOffset,
+            destinationBuffer: getBuffer(destination),
+            destinationOffset,
+            size
+          });
+          destinationOffset += size;
+        }
+      }
+    })
+  });
+  return {readback, wordCount};
 }
 
 async function readUnsigned(buffer: Buffer, length: number): Promise<number[]> {

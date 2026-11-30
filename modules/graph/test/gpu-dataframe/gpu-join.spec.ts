@@ -8,6 +8,7 @@ import {
   GPUDataFrame,
   column,
   parameter,
+  type GPUDataFrameJoinContribution,
   type GPUDataFrameQueryParameters
 } from '@luma.gl/graph/gpu-dataframe';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
@@ -33,6 +34,76 @@ type GPUJoinFixtureOptions = {
   invalidRight?: boolean;
   noRightBatches?: boolean;
 };
+
+it('contributed joins preserve both source leases and publish unique-right violations', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const fixture = createGPUJoinFixture(device, {duplicateRight: true});
+  const graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
+  const readback = device.createBuffer({byteLength: 8, usage: Buffer.COPY_DST | Buffer.MAP_READ});
+  const {left, right, leftBuffers, rightBuffers} = fixture;
+  try {
+    const query = left.leftJoin(right, {leftOn: 'key', rightOn: 'lookupKey'});
+    graph.add(query, {id: 'enriched', rightColumns: {matchedWeight: 'weight'}});
+    const result =
+      graph.getContribution<
+        GPUDataFrameJoinContribution<GPUJoinLeftSchema & {matchedWeight: 'float32'}>
+      >('enriched');
+    expect(result.getColumn('matchedWeight').validity).toBeDefined();
+    const sources = [result.contractViolation, result.selectedCounts.data[0]];
+    const destination = graph.importBuffer(
+      {
+        id: 'readback',
+        byteLength: readback.byteLength,
+        usage: readback.usage
+      },
+      readback
+    );
+    graph.addCopyPass({
+      id: 'consume-join-diagnostics',
+      resources: [
+        ...sources.map(buffer => ({buffer, usage: 'copy-source' as const})),
+        {buffer: destination, usage: 'copy-destination'}
+      ],
+      compile: () => ({
+        encode: ({commandEncoder, getBuffer}) => {
+          for (const [index, source] of sources.entries()) {
+            commandEncoder.copyBufferToBuffer({
+              sourceBuffer: getBuffer(source),
+              sourceOffset: source.byteOffset,
+              destinationBuffer: getBuffer(destination),
+              destinationOffset: index * 4,
+              size: 4
+            });
+          }
+        }
+      })
+    });
+    left.destroy();
+    right.destroy();
+    expect([...leftBuffers, ...rightBuffers].every(buffer => !buffer.destroyed)).toBe(true);
+
+    const compiled = graph.compile();
+    try {
+      const encoder = device.createCommandEncoder();
+      compiled.encode(encoder, {parameters: {}});
+      device.submit(encoder.finish());
+      const bytes = await readback.readAsync();
+      expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset, 2))).toEqual([1, 0]);
+    } finally {
+      compiled.destroy();
+    }
+    expect([...leftBuffers, ...rightBuffers].every(buffer => buffer.destroyed)).toBe(true);
+  } finally {
+    graph.destroy();
+    readback.destroy();
+    left.destroy();
+    right.destroy();
+    for (const buffer of [...leftBuffers, ...rightBuffers]) buffer.destroy();
+  }
+});
 
 it('GPUDataFrame inner joins preserve mismatched nullable batches, stable row identities, and both source leases', async () => {
   const device = await getWebGPUTestDevice();

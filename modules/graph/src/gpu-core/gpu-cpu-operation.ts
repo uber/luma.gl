@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUOperation} from './gpu-operation';
-import type {GPUOperationContract} from './gpu-operation-contract';
+import type {GPUGraphOperation} from './gpu-operation-definition';
+import type {GPUGraphOperationInstance} from './gpu-operation';
+import type {GPUGraphOperationContract} from './gpu-operation-contract';
 import type {GPUGraphVectorDescriptor, GPUGraphVectorFormat} from './gpu-graph-value';
 
 /** Packed numeric rows supported by portable graph operations. */
@@ -16,7 +17,7 @@ export type GPUCPUVector = {
   pack(): GPUCPUArray;
 };
 export type GPUCPUResult = GPUCPUArray | {chunks: readonly {values: GPUCPUArray}[]};
-export type GPUCPUOperationProps = {
+export type CPUCallbackProps = {
   id: string;
   inputs: Readonly<Record<string, string>>;
   outputs: Readonly<Record<string, GPUGraphVectorDescriptor>>;
@@ -27,14 +28,15 @@ export type GPUCPUOperationProps = {
 };
 
 /** Shared CPU operation intent. Executed by reusable, unscoped GPUGraph and GPUSimpleGraph. */
-export class GPUCPUOperation implements GPUOperation {
+export class GPUCPUOperation implements GPUGraphOperationInstance {
   readonly type = 'cpu';
   readonly id: string;
-  readonly inputs: GPUCPUOperationProps['inputs'];
-  readonly outputs: GPUCPUOperationProps['outputs'];
-  readonly execute: GPUCPUOperationProps['execute'];
+  readonly inputs: CPUCallbackProps['inputs'];
+  readonly outputs: CPUCallbackProps['outputs'];
+  readonly execute: CPUCallbackProps['execute'];
 
-  constructor(props: GPUCPUOperationProps) {
+  /** @deprecated Use `graph.add(cpuCallback, props)` or `cpuCallback.bind(props)`. */
+  constructor(props: CPUCallbackProps) {
     this.id = props.id;
     this.inputs = Object.freeze({...props.inputs});
     this.outputs = Object.freeze(
@@ -53,13 +55,27 @@ export class GPUCPUOperation implements GPUOperation {
     this.execute = props.execute;
   }
 
-  get contract(): GPUOperationContract {
-    return {
-      outputs: this.outputs,
-      values: [
-        ...Object.values(this.inputs).map(value => ({value, access: 'read' as const})),
-        ...Object.keys(this.outputs).map(value => ({value, access: 'write' as const}))
-      ]
-    };
+  get contract(): GPUGraphOperationContract {
+    return cpuCallback.getContract(this);
   }
 }
+
+/** Describe a host callback that participates in graph execution. */
+export const cpuCallback = {
+  type: 'cpu',
+  getContract(props: CPUCallbackProps): GPUGraphOperationContract {
+    return {
+      outputs: props.outputs,
+      values: [
+        ...Object.values(props.inputs).map(value => ({value, access: 'read' as const})),
+        ...Object.keys(props.outputs).map(value => ({value, access: 'write' as const}))
+      ]
+    };
+  },
+  bind(props: CPUCallbackProps): GPUCPUOperation {
+    return new GPUCPUOperation(props);
+  }
+} as const satisfies GPUGraphOperation;
+
+/** @deprecated Use {@link CPUCallbackProps}. */
+export type GPUCPUOperationProps = CPUCallbackProps;

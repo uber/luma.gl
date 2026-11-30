@@ -51,10 +51,10 @@ export function addRigidBodyPosePublication<Parameters>(
     );
   const matrices = allocate('pose-matrices', initialMatrices);
   const worldBounds = allocate('pose-bounds', bodies.length * 32);
-  const imported = (name: string, buffer: Buffer) => ({
+  const imported = (name: string, buffer: Buffer, usage = Buffer.STORAGE) => ({
     buffer,
     resource: graph.importBuffer(
-      {id: `${id}-${name}`, byteLength: buffer.byteLength, usage: Buffer.STORAGE},
+      {id: `${id}-${name}`, byteLength: buffer.byteLength, usage},
       buffer
     )
   });
@@ -62,8 +62,8 @@ export function addRigidBodyPosePublication<Parameters>(
     positions,
     orientations,
     metadata: imported('pose-metadata', metadata),
-    matrices: imported('pose-matrices', matrices),
-    worldBounds: imported('pose-bounds', worldBounds)
+    matrices: imported('pose-matrices', matrices, Buffer.STORAGE | Buffer.COPY_SRC),
+    worldBounds: imported('pose-bounds', worldBounds, Buffer.STORAGE | Buffer.COPY_SRC)
   };
   const properties = {
     id: `${id}-publish-poses`,
@@ -122,6 +122,8 @@ fn rotate(rotation:vec4f,point:vec3f)->vec3f{return point+2.0*cross(rotation.xyz
   return {
     matrices,
     bounds: worldBounds,
+    matrixResource: entries.matrices.resource,
+    boundsResource: entries.worldBounds.resource,
     encode: (encoder: CommandEncoder) => {
       const pass = encoder.beginComputePass();
       publicationComputation.kernel.dispatch(pass, {

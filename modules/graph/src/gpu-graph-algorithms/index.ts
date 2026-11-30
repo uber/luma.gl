@@ -15,8 +15,12 @@ export type {
   GPUGraphAlgorithmsAdjacency,
   GPUGraphAlgorithmsTopologyProps
 } from './gpu-graph-topology';
-export {addGPUGraphAlgorithmsDegree, GPUGraphAlgorithmsDegree} from './gpu-graph-degree';
+export {
+  addGPUGraphAlgorithmsDegree,
+  GPUGraphAlgorithmsDegree
+} from './gpu-graph-degree';
 export type {
+  GPUVertexDegreeProps,
   GPUGraphAlgorithmsDegreeDirection,
   GPUGraphAlgorithmsDegreeProps,
   GPUGraphAlgorithmsDegreeViews
@@ -26,8 +30,13 @@ export type {
   GPUGraphAlgorithmsBreadthFirstSearchDirection,
   GPUGraphAlgorithmsBreadthFirstSearchProps
 } from './gpu-graph-breadth-first-search';
-export {GPUGraphAlgorithmsSingleSourceShortestPath} from './gpu-graph-single-source-shortest-path';
+export {
+  GPUGraphAlgorithmsSingleSourceShortestPath,
+  gpuShortestPath
+} from './gpu-graph-single-source-shortest-path';
 export type {
+  GPUShortestPathProps,
+  GPUShortestPathResult,
   GPUGraphAlgorithmsSingleSourceShortestPathDirection,
   GPUGraphAlgorithmsSingleSourceShortestPathProps
 } from './gpu-graph-single-source-shortest-path';
@@ -36,6 +45,7 @@ export {
   GPUGraphAlgorithmsConnectedComponents
 } from './gpu-graph-connected-components';
 export type {
+  GPUConnectedComponentsProps,
   GPUGraphAlgorithmsConnectedComponentsProps,
   GPUGraphAlgorithmsConnectedComponentsViews
 } from './gpu-graph-connected-components';
@@ -58,3 +68,26 @@ export type {GPUGraphAlgorithmsSpatialForceLayoutProps} from './gpu-graph-spatia
 
 export {addGPUGraphAlgorithmsModularity} from './gpu-graph-modularity-views';
 export type {GPUGraphAlgorithmsModularityViews} from './gpu-graph-modularity-views';
+
+export {
+  gpuGraphTopology,
+  gpuVertexDegree,
+  gpuConnectedComponents,
+  gpuLabelPropagation,
+  type GPUVertexDegreeContributionProps,
+  type GPUVertexDegreeResult,
+  type GPUConnectedComponentsContributionProps,
+  type GPUConnectedComponentsResult,
+  type GPULabelPropagationProps,
+  type GPULabelPropagationResult,
+  gpuBreadthFirstSearch,
+  gpuPageRank,
+  gpuStepForceLayout,
+  type GPUGraphTopologyProps,
+  type GPUBreadthFirstSearchProps,
+  type GPUBreadthFirstSearchResult,
+  type GPUPageRankProps,
+  type GPUPageRankResult,
+  type GPUStepForceLayoutProps,
+  type GPUStepForceLayoutResult
+} from './gpu-graph-contributions';

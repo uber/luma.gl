@@ -2,15 +2,16 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {GPUGraphOperation} from './gpu-operation-definition';
 import {parse, type Expression} from '@math.gl/sql/expressions';
 import {getGPUVectorFormatInfo} from '@luma.gl/graph/gpu-data';
-import {valueDescriptors, type GPUGraphVectorFormat} from './gpu-graph-value';
-import type {GPUOperationContract} from './gpu-operation-contract';
-import type {GPUOperation} from './gpu-operation';
+import {valueDescriptors, type GPUGraphScalarFormat} from './gpu-graph-value';
+import type {GPUGraphOperationContract} from './gpu-operation-contract';
+import type {GPUGraphOperationInstance} from './gpu-operation';
 
 /** Parsed math.gl syntax tree. Only the documented numeric GPU subset is accepted. */
 export type GPUExpressionAST = ReturnType<typeof parse>;
-export type GPUExpressionOperationProps = {
+export type GPUExpressionProps = {
   id?: string;
   output: string;
   expression: string | GPUExpressionAST;
@@ -22,47 +23,18 @@ export type GPUExpressionOperationProps = {
 export const parsedExpression = Symbol();
 
 /** A named, backend-independent numeric expression. Parsing and validation happen at compilation. */
-export class GPUExpressionOperation implements GPUOperation {
-  get contract(): GPUOperationContract & {[parsedExpression]?: GPUExpression} {
-    const expression = parseGPUExpression(this.expression);
-    const references = getGPUExpressionReferences(expression);
-    return {
-      [parsedExpression]: expression,
-      outputs: ({getValue}) => {
-        const inputs = references.map(name => {
-          const value = getValue(name);
-          if (value.type === 'texture') throw new Error('Numeric expressions cannot read textures');
-          return [name, value] as const;
-        });
-        const format = getGPUExpressionFormat(
-          expression,
-          new Map(inputs.map(([name, value]) => [name, value.format]))
-        );
-        const vector = inputs.some(([, value]) => value.type === 'vector');
-        // A multi-component constant is a one-row vector, not a scalar.
-        return {
-          [this.output]:
-            vector || !isGPUExpressionFormat(format)
-              ? valueDescriptors.vector(format, vector ? {} : {length: 1})
-              : valueDescriptors.scalar(format)
-        };
-      },
-      values: [
-        ...references.map(value => ({
-          value,
-          access: 'read' as const
-        })),
-        {value: this.output, access: 'write'}
-      ]
-    };
+export class GPUExpressionOperation implements GPUGraphOperationInstance {
+  get contract(): GPUGraphOperationContract & {[parsedExpression]?: GPUExpression} {
+    return gpuExpression.getContract(this);
   }
   readonly type = 'expression';
   readonly id: string;
   readonly output: string;
   readonly expression: string | GPUExpressionAST;
-  readonly integerRounding: NonNullable<GPUExpressionOperationProps['integerRounding']>;
+  readonly integerRounding: NonNullable<GPUExpressionProps['integerRounding']>;
 
-  constructor(props: GPUExpressionOperationProps) {
+  /** @deprecated Use `graph.add(gpuExpression, props)` or `gpuExpression.bind(props)`. */
+  constructor(props: GPUExpressionProps) {
     this.id = props.id ?? `${props.output}-expression`;
     this.output = props.output;
     this.expression = props.expression;
@@ -71,7 +43,7 @@ export class GPUExpressionOperation implements GPUOperation {
 }
 
 export type GPUExpressionFormat = 'float32' | 'sint32' | 'uint32';
-export type GPUExpressionRowFormat = GPUGraphVectorFormat;
+export type GPUExpressionRowFormat = GPUGraphScalarFormat | `${GPUGraphScalarFormat}x${2 | 3 | 4}`;
 
 /** @internal */
 export function isGPUExpressionRowFormat(format: string): format is GPUExpressionRowFormat {
@@ -117,7 +89,12 @@ export type GPUExpression =
   | {kind: 'construct'; width: number; arguments: GPUExpression[]}
   | {kind: 'cast'; format: GPUExpressionFormat; argument: GPUExpression}
   | {kind: 'call'; name: GPUExpressionFunction; arguments: GPUExpression[]}
-  | {kind: 'binary'; operator: '+' | '-' | '*' | '/'; left: GPUExpression; right: GPUExpression};
+  | {
+      kind: 'binary';
+      operator: '+' | '-' | '*' | '/' | '>';
+      left: GPUExpression;
+      right: GPUExpression;
+    };
 
 /** @internal */
 export function parseGPUExpression(expression: string | GPUExpressionAST): GPUExpression {
@@ -186,10 +163,10 @@ export function parseGPUExpression(expression: string | GPUExpressionAST): GPUEx
         };
       }
       case 'BinaryExpression':
-        if (['+', '-', '*', '/'].includes(node.operator))
+        if (['+', '-', '*', '/', '>'].includes(node.operator))
           return {
             kind: 'binary',
-            operator: node.operator as '+' | '-' | '*' | '/',
+            operator: node.operator as '+' | '-' | '*' | '/' | '>',
             left: visit(node.left),
             right: visit(node.right)
           };
@@ -314,7 +291,10 @@ export function getGPUExpressionFormat(
         if (expression.name === 'dot' && first.components !== second.components)
           throw new Error('dot requires matching row widths');
       }
-      if (argumentTypes.some(argument => argument.componentType !== 'float32'))
+      const comparison = expression.kind === 'binary' && expression.operator === '>';
+      if (comparison && argumentTypes[0].componentType !== argumentTypes[1].componentType)
+        throw new Error('Comparison requires matching component types');
+      if (!comparison && argumentTypes.some(argument => argument.componentType !== 'float32'))
         throw new Error('Arithmetic requires float32 operands; use an explicit float32 cast');
       if (expression.kind === 'call' && (expression.name === 'dot' || expression.name === 'length'))
         return 'float32';
@@ -325,7 +305,55 @@ export function getGPUExpressionFormat(
         )
       )
         throw new Error('Expression row widths must match or broadcast from one component');
-      return makeGPUExpressionRowFormat('float32', components);
+      return makeGPUExpressionRowFormat(comparison ? 'uint32' : 'float32', components);
     }
   }
 }
+
+/** Describe a named numeric graph expression. */
+export const gpuExpression = {
+  type: 'expression',
+  getContract(
+    props: GPUExpressionProps
+  ): GPUGraphOperationContract & {[parsedExpression]?: GPUExpression} {
+    const expression = parseGPUExpression(props.expression);
+    const references = getGPUExpressionReferences(expression);
+    return {
+      [parsedExpression]: expression,
+      outputs: ({getValue}) => {
+        const inputs = references.map(name => {
+          const value = getValue(name);
+          if (value.type === 'texture') throw new Error('Numeric expressions cannot read textures');
+          if (!isGPUExpressionRowFormat(value.format))
+            throw new Error(`Unsupported expression format for "${name}"`);
+          return {name, type: value.type, format: value.format};
+        });
+        const format = getGPUExpressionFormat(
+          expression,
+          new Map(inputs.map(({name, format}) => [name, format]))
+        );
+        const vector = inputs.some(({type}) => type === 'vector');
+        // A multi-component constant is a one-row vector, not a scalar.
+        return {
+          [props.output]:
+            vector || !isGPUExpressionFormat(format)
+              ? valueDescriptors.vector(format, vector ? {} : {length: 1})
+              : valueDescriptors.scalar(format)
+        };
+      },
+      values: [
+        ...references.map(value => ({
+          value,
+          access: 'read' as const
+        })),
+        {value: props.output, access: 'write'}
+      ]
+    };
+  },
+  bind(props: GPUExpressionProps): GPUExpressionOperation {
+    return new GPUExpressionOperation(props);
+  }
+} as const satisfies GPUGraphOperation;
+
+/** @deprecated Use {@link GPUExpressionProps}. */
+export type GPUExpressionOperationProps = GPUExpressionProps;

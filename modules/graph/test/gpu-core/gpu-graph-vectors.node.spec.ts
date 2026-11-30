@@ -16,7 +16,8 @@ import {
   GPUGraphCompiler,
   GPUGraphVectorMADD,
   GPUGraphDotProduct,
-  GPUGraphScalarLiteral,
+  gpuDotProduct,
+  gpuScalarLiteral,
   GPUConditionalOperation
 } from '@luma.gl/graph/gpu-core';
 
@@ -128,8 +129,8 @@ test('MADD and dot product lower differing chunk boundaries, including GPU predi
   const total = program.compiler.scalar('total', 'float32');
   const active = program.compiler.scalar('active', 'uint32');
   program.add([
-    new GPUGraphScalarLiteral({output: active, value: 1}),
-    new GPUGraphScalarLiteral({output: scale, value: 2}),
+    gpuScalarLiteral.bind({output: active, value: 1}),
+    gpuScalarLiteral.bind({output: scale, value: 2}),
     new GPUConditionalOperation({
       predicate: {id: 'enabled', source: 'gpu', value: active},
       body: [
@@ -156,7 +157,7 @@ test('an empty chunk array remains an empty logical vector and dot writes zero',
   const program = new GPUGraph();
   const input = program.compiler.vector('empty', 'float32', 0, {external: true});
   const output = program.compiler.scalar('total', 'float32');
-  program.add(new GPUGraphDotProduct({left: input, right: input, output}));
+  program.add(gpuDotProduct, {left: input.id, right: input.id, output: output.id});
   const compilation = new GPUGraphCompiler(device).compile(program, {vectors: {empty: []}});
   expect(compilation.vectors.get('empty')!.data).toHaveLength(0);
   expect(compilation.lowering.nodes).toHaveLength(1);

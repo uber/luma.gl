@@ -2,11 +2,21 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Binding} from '@luma.gl/core';
+import {createGPUComputeCommandNode} from '../gpu-core/gpu-command-node';
+import {setGPUComputeDispatchWorkgroups} from '../gpu-core/gpu-command-dispatch-metadata';
+import {assert, Buffer, type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import {dggs} from '@luma.gl/shaders';
 import {GPUCommandGraph, type GraphDataView} from '../gpu-core/gpu-command-graph';
+import {gpuCommand} from '../gpu-core/gpu-command-operation';
 import {
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor
+} from '../gpu-core/gpu-command-node';
+import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
+import {
+  createTransientView,
   getViewBinding,
   getViewElementOffset,
   validatePackedUint32View,
@@ -42,12 +52,7 @@ type NormalizedDGGSCellProjectionProps = Required<
 > &
   Pick<GPUDGGSCellProjectionProps, 'cells' | 'output' | 'validity'>;
 
-/**
- * Family-neutral command-graph primitive for projecting packed DGGS cell indexes.
- *
- * Prefer the H3 and A5 subclasses when the family is known statically. This class is useful for
- * planners, benchmarks, and applications that select a supported grid at runtime.
- */
+/** Projects packed DGGS cell indexes using one command-graph view per column. */
 export class GPUDGGSCellProjection {
   readonly id: string;
   readonly family: DGGSCellFamily;
@@ -57,6 +62,7 @@ export class GPUDGGSCellProjection {
   readonly projection: DGGSCellProjectionKind;
   readonly wordOrder: DGGSCellWordOrder;
 
+  /** @deprecated Use `graph.add(gpuDGGSCellProjection, props)`. */
   constructor(props: GPUDGGSCellProjectionProps) {
     this.id = props.id ?? `gpu-${props.family}-cell-projection`;
     this.family = props.family;
@@ -74,13 +80,118 @@ export class GPUDGGSCellProjection {
   }
 }
 
+/** Named split-uint64 cells, projected centers, and optional validity. */
+export type GPUDGGSCellProjectionOperationProps = Omit<
+  GPUDGGSCellProjectionProps,
+  'cells' | 'output' | 'validity'
+> & {
+  cells: string;
+  output: string;
+  validity?: string;
+};
+
+/** Project concrete cell views with optional caller-owned output buffers. */
+export type GPUDGGSCellProjectionContributionProps = Omit<
+  GPUDGGSCellProjectionProps,
+  'id' | 'output' | 'validity'
+> & {
+  id: string;
+  output?: GraphDataView<DGGSCellProjectionOutputFormat>;
+  /** Pass true to allocate validity flags or supply a destination view. */
+  validity?: true | GraphDataView<'uint32'>;
+};
+
+/** One projected center per cell and optional flags distinguishing invalid cells from zeros. */
+export type GPUDGGSCellProjectionResult<
+  Format extends DGGSCellProjectionOutputFormat = DGGSCellProjectionOutputFormat
+> = {
+  readonly output: GraphDataView<Format>;
+  readonly validity?: GraphDataView<'uint32'>;
+};
+
+/** Project H3 or A5 cell centers into geographic coordinates or unit vectors. */
+export const gpuDGGSCellProjection = {
+  type: 'dggs-cell-projection',
+  bind({cells, output, validity, ...options}: GPUDGGSCellProjectionOperationProps) {
+    const id = options.id ?? output + '-cell-projection';
+    const format = getCenterFormat(options.projection);
+    const outputs = validity === undefined ? [output] : [output, validity];
+    // Input cells, projected centers, and validity need separate storage.
+    assert(new Set([cells, ...outputs]).size === outputs.length + 1);
+    return gpuCommand.bind({
+      id,
+      ports: {cells, output, ...(validity === undefined ? {} : {validity})},
+      contract: {
+        values: [
+          {value: cells, access: 'read'},
+          ...outputs.map(value => ({value, access: 'write' as const, shape: {like: cells}}))
+        ],
+        outputs: ({getValue}) => {
+          const source = getValue(cells);
+          // Cell IDs are a pair of packed uint32 words per row.
+          assert(source.type === 'vector' && source.format === 'uint32x2');
+          return {
+            [output]: {type: 'vector', format},
+            ...(validity === undefined
+              ? {}
+              : {[validity]: {type: 'vector', format: 'uint32' as const}})
+          };
+        }
+      },
+      createNodes: ({graph, resolveVector}) => {
+        const source = resolveVector<'uint32x2'>('cells');
+        const centers = resolveVector<DGGSCellProjectionOutputFormat>('output');
+        const flags = validity === undefined ? undefined : resolveVector<'uint32'>('validity');
+        for (const [index, chunk] of source.data.entries()) {
+          new GPUDGGSCellProjection({
+            ...options,
+            id: `${id}-${index}`,
+            cells: chunk,
+            output: centers.data[index],
+            validity: flags?.data[index]
+          }).addToGraph(graph);
+        }
+        return [];
+      }
+    });
+  },
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    props: GPUDGGSCellProjectionContributionProps
+  ): GPUCommandGraphContribution<GPUDGGSCellProjectionResult> {
+    const format = getCenterFormat(props.projection);
+    const output =
+      props.output ??
+      createTransientView(
+        graph,
+        props.id + '-centers',
+        format,
+        props.cells.length,
+        Buffer.STORAGE | Buffer.VERTEX
+      );
+    const validity =
+      props.validity === true
+        ? createTransientView(graph, props.id + '-validity', 'uint32', props.cells.length)
+        : props.validity;
+    new GPUDGGSCellProjection({...props, output, validity}).addToGraph(graph);
+    return {result: {output, validity}, destroy() {}};
+  }
+} as const satisfies GPUGraphOperation &
+  GPUCommandGraphContributor<void, GPUDGGSCellProjectionContributionProps>;
+
+function getCenterFormat(
+  projection: DGGSCellProjectionKind = 'lnglat'
+): DGGSCellProjectionOutputFormat {
+  return projection === 'lnglat' ? 'float32x2' : 'float32x3';
+}
+
 function validateDGGSCellProjection(props: NormalizedDGGSCellProjectionProps): void {
   validatePackedView(props.cells, ['uint32x2'], `${props.id} cells`);
   validatePackedView(props.output, ['float32x2', 'float32x3'], `${props.id} output`);
   if (props.validity) {
     validatePackedUint32View(props.validity, `${props.id} validity`);
   }
-  const expectedFormat = props.projection === 'lnglat' ? 'float32x2' : 'float32x3';
+  const expectedFormat = getCenterFormat(props.projection);
   if (props.output.format !== expectedFormat) {
     throw new Error(`${props.id} ${props.projection} output must use ${expectedFormat}`);
   }
@@ -124,7 +235,7 @@ function addDGGSCellProjectionToGraph<Parameters>(
     projectedValues: props.output,
     ...(props.validity ? {validity: props.validity} : {})
   };
-  graph.addComputePass({
+  const node = createGPUComputeCommandNode<Parameters>({
     id: props.id,
     workload: {
       operation: `${props.family.toUpperCase()}CellProjection`,
@@ -176,6 +287,9 @@ function addDGGSCellProjectionToGraph<Parameters>(
       };
     }
   });
+  graph.add(
+    setGPUComputeDispatchWorkgroups(node, [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z])
+  );
 }
 
 function getDGGSCellProjectionShaderSource(

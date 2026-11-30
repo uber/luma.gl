@@ -53,7 +53,7 @@ export const GPUGRAPH_OPERATION_CONTRACTS = {
     work: 'Metadata describes logical work; the selected lowering determines physical commands.',
     chunks: 'Logical shapes remain explicit and are not implicitly combined or repacked.',
     execution: 'A GPUGraphCompiler selects and records the executable realization.',
-    neighborhood: 'application intent → GPUOperation tree → backend lowering → command graph.',
+    neighborhood: 'application intent → GPUGraphOperationInstance tree → backend lowering → command graph.',
     cost: 'Semantic construction is CPU-only; execution cost belongs to the chosen lowering.',
     mistake: 'Do not embed WebGPU resources or dispatch policy in a semantic operation.'
   },
@@ -65,7 +65,7 @@ export const GPUGRAPH_OPERATION_CONTRACTS = {
     work: 'Reports problem size while leaving command counts and dispatch geometry to lowering.',
     chunks: 'Shape metadata describes logical data; physical chunk handling remains explicit.',
     execution: 'Consumed during planning and inspection, with no GPU work of its own.',
-    neighborhood: 'GPUOperation metadata → planner decisions → backend lowering report.',
+    neighborhood: 'GPUGraphOperationInstance metadata → planner decisions → backend lowering report.',
     cost: 'Small CPU-side records retained for diagnostics and planning.',
     mistake: 'Do not encode a selected workgroup shape as backend-independent workload metadata.'
   },

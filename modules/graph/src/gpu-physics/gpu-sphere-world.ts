@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import {
   type BoundKernel,
   createBoundKernel,
@@ -16,7 +17,10 @@ import {
   type GraphBufferUse
 } from '../gpu-core/gpu-command-graph';
 import type {GPUCommandGraphComputeExecutable} from '../gpu-core/gpu-command-graph-types';
-import {addGPUCommandNodes} from '../gpu-core/gpu-command-node';
+import {GPUData} from '../gpu-data/gpu-data';
+import type {GPUGraphCommandProducer} from '../gpu-core/gpu-operation';
+import {setGPUComputeDispatchWorkgroups} from '../gpu-core/gpu-command-dispatch-metadata';
+import {type GPUCommandNode, createGPUComputeCommandNode} from '../gpu-core/gpu-command-node';
 import {GPUSort} from '../gpu-core/gpu-sort';
 import {GPUScan} from '../gpu-core/gpu-scan';
 import {createTransientView, getViewBinding} from '../gpu-core/graph-data-view-utils';
@@ -190,7 +194,7 @@ type PassBinding = {
 };
 
 /** GPU-resident, bounded-contact sphere dynamics composed from sort, scan and Jacobi passes. */
-export class GPUSphereWorld {
+export class GPUSphereWorld implements GPUGraphCommandProducer {
   readonly id: string;
   readonly count: number;
   readonly positions: Buffer;
@@ -224,7 +228,10 @@ export class GPUSphereWorld {
   private commandSettings?: Buffer;
   private bodyControl?: BoundKernel;
   private ownedBuffers: Buffer[] = [];
+  private clock?: Buffer;
+  private contactStates?: Buffer;
   private added = false;
+  private destroyed = false;
   private wakeRevision = 1;
 
   constructor(props: GPUSphereWorldProps) {
@@ -469,6 +476,13 @@ export class GPUSphereWorld {
   /** Adds one world to one graph. Scratch belongs to the graph; omitted state belongs to this world. */
   addToGraph<Parameters>(graph: GPUCommandGraph<Parameters>): void {
     if (this.added) throw new Error('Sphere world has already been added to a graph');
+    graph.add(this);
+  }
+
+  /** Build one step using this world's persistent state and graph-owned solver scratch. */
+  getCommandNodes<Parameters>(graph: GPUCommandGraph<Parameters>): GPUCommandNode<Parameters>[] {
+    if (this.destroyed || graph.device !== this.positions.device)
+      throw new Error('Sphere world requires its live device');
     if (Math.ceil(this.count / 64) > graph.device.limits.maxComputeWorkgroupsPerDimension)
       throw new Error('Sphere world exceeds device dispatch limits');
     if (
@@ -483,151 +497,145 @@ export class GPUSphereWorld {
       ) > graph.device.limits.maxStorageBufferBindingSize
     )
       throw new Error('Sphere world exceeds maxStorageBufferBindingSize');
-    const allocate = (id: string, byteLength: number, uniform = false): Buffer => {
+    const allocate = (
+      id: string,
+      byteLength: number,
+      usage = Buffer.STORAGE | Buffer.COPY_SRC
+    ): Buffer => {
       const buffer = graph.device.createBuffer({
         id: `${this.id}-${id}`,
         byteLength,
-        usage: (uniform ? Buffer.UNIFORM : Buffer.STORAGE | Buffer.COPY_SRC) | Buffer.COPY_DST
+        usage: usage | Buffer.COPY_DST
       });
       this.ownedBuffers.push(buffer);
       return buffer;
     };
-    this.settings = allocate('settings', 128 + 32 * 96, true);
+    this.settings ??= allocate('settings', 128 + 32 * 96, Buffer.UNIFORM);
     this.orientations ??= allocate('orientations', this.count * 16);
     this.angularVelocities ??= allocate('angular-velocities', this.count * 16);
     this.sleepStates ??= allocate('sleep-states', this.count * 16);
     this.diagnostics ??= allocate('diagnostics', 32);
-    const importView = (
+    this.clock ??= allocate('clock', 16, Buffer.UNIFORM | Buffer.STORAGE);
+    if (this.warmStarting)
+      this.contactCache ??= allocate('contact-cache', this.count * (this.count + 32) * 48);
+    if (this.eventCapacity) {
+      this.contactStates ??= allocate('contact-states', this.count * (this.count + 32) * 4);
+      this.events ??= allocate('events', 16 + this.eventCapacity * 32);
+    }
+    this.commandSettings ??= allocate('body-command', 80, Buffer.UNIFORM);
+    this.bodyControl ??= createBoundKernel(graph.device, {
+      id: `${this.id}-body-control`,
+      source: CONTROL_SPHERE,
+      bindings: {
+        command: this.commandSettings,
+        positions: this.positions,
+        velocities: this.velocities,
+        angularVelocities: this.angularVelocities,
+        orientations: this.orientations,
+        sleepStates: this.sleepStates
+      },
+      shaderLayout: {
+        bindings: [
+          {name: 'command', type: 'uniform', group: 0, location: 0},
+          ...['positions', 'velocities', 'angularVelocities', 'orientations', 'sleepStates'].map(
+            (name, index): BindingDeclaration => ({
+              name,
+              type: 'storage',
+              group: 0,
+              location: index + 1
+            })
+          )
+        ]
+      }
+    });
+    if (!this.added) this.writeSettings();
+    this.added = true;
+
+    const nodes: GPUCommandNode<Parameters>[] = [];
+    const scratchId = graph.getUniqueResourceId(this.id + '-predicted-positions');
+    const stepId = scratchId === this.id + '-predicted-positions' ? this.id : scratchId;
+    const importView = <Format extends 'uint32' | 'float32x4'>(
       name: string,
       buffer: Buffer,
-      length: number,
-      uniform = false
-    ): GraphDataView<'float32x4'> =>
-      graph.createDataView(
-        graph.importBuffer(
-          {
-            id: `${this.id}-${name}`,
-            byteLength: length * 16,
-            usage: uniform ? Buffer.UNIFORM : Buffer.STORAGE
-          },
-          buffer
-        ),
-        {format: 'float32x4', length}
+      format: Format,
+      length: number
+    ) =>
+      graph.importGPUData(
+        graph.getUniqueResourceId(stepId + '-' + name),
+        new GPUData({buffer, format, length})
       );
-    const settings = importView('settings', this.settings, 8 + 32 * 6, true);
+    const settings = importView('settings', this.settings, 'float32x4', 8 + 32 * 6);
     const state: StateViews = {
-      positions: importView('positions', this.positions, this.count),
-      velocities: importView('velocities', this.velocities, this.count),
-      angularVelocities: importView('angular-velocities', this.angularVelocities, this.count)
-    };
-    const orientations = importView('orientations', this.orientations, this.count);
-    const sleepStates = importView('sleep-states', this.sleepStates, this.count);
-    const diagnostics = graph.createDataView(
-      graph.importBuffer(
-        {id: `${this.id}-diagnostics`, byteLength: 32, usage: Buffer.STORAGE},
-        this.diagnostics
-      ),
-      {format: 'uint32', length: 8}
-    );
-    const scratch: StateViews = {
-      positions: createTransientView(
-        graph,
-        `${this.id}-predicted-positions`,
+      positions: importView('positions', this.positions, 'float32x4', this.count),
+      velocities: importView('velocities', this.velocities, 'float32x4', this.count),
+      angularVelocities: importView(
+        'angular-velocities',
+        this.angularVelocities,
         'float32x4',
         this.count
-      ),
+      )
+    };
+    const orientations = importView('orientations', this.orientations, 'float32x4', this.count);
+    const sleepStates = importView('sleep-states', this.sleepStates, 'float32x4', this.count);
+    const diagnostics = importView('diagnostics', this.diagnostics, 'uint32', 8);
+    const scratch: StateViews = {
+      positions: createTransientView(graph, scratchId, 'float32x4', this.count),
       velocities: createTransientView(
         graph,
-        `${this.id}-predicted-velocities`,
+        `${stepId}-predicted-velocities`,
         'float32x4',
         this.count
       ),
       angularVelocities: createTransientView(
         graph,
-        `${this.id}-predicted-angular`,
+        `${stepId}-predicted-angular`,
         'float32x4',
         this.count
       )
     };
-    const keys = createTransientView(graph, `${this.id}-keys`, 'uint32', this.count);
-    const values = createTransientView(graph, `${this.id}-values`, 'uint32', this.count);
-    const sortedKeys = createTransientView(graph, `${this.id}-sorted-keys`, 'uint32', this.count);
+    const keys = createTransientView(graph, `${stepId}-keys`, 'uint32', this.count);
+    const values = createTransientView(graph, `${stepId}-values`, 'uint32', this.count);
+    const sortedKeys = createTransientView(graph, `${stepId}-sorted-keys`, 'uint32', this.count);
     const sortedBodies = createTransientView(
       graph,
-      `${this.id}-sorted-bodies`,
+      `${stepId}-sorted-bodies`,
       'uint32',
       this.count
     );
-    const counts = createTransientView(graph, `${this.id}-counts`, 'uint32', this.count);
-    const offsets = createTransientView(graph, `${this.id}-offsets`, 'uint32', this.count + 1);
+    const counts = createTransientView(graph, `${stepId}-counts`, 'uint32', this.count);
+    const offsets = createTransientView(graph, `${stepId}-offsets`, 'uint32', this.count + 1);
     const contacts = createTransientView(
       graph,
-      `${this.id}-contacts`,
+      `${stepId}-contacts`,
       'uint32x2',
       this.count * (this.warmStarting ? (this.maximumContacts + 32) * 6 : this.maximumContacts)
     );
-    let contactCache: GraphDataView | undefined;
-    if (this.warmStarting) {
-      this.contactCache = allocate('contact-cache', this.count * (this.count + 32) * 48);
-      contactCache = importView(
+    const contactCache =
+      this.contactCache &&
+      importView(
         'contact-cache',
         this.contactCache,
+        'float32x4',
         this.count * (this.count + 32) * 3
       );
-    }
-    const clockBuffer = graph.device.createBuffer({
-      id: `${this.id}-clock`,
-      byteLength: 16,
-      usage: Buffer.UNIFORM | Buffer.STORAGE | Buffer.COPY_DST
-    });
-    this.ownedBuffers.push(clockBuffer);
-    const clock = graph.createDataView(
-      graph.importBuffer(
-        {id: `${this.id}-clock`, byteLength: 16, usage: Buffer.STORAGE | Buffer.UNIFORM},
-        clockBuffer
-      ),
-      {format: 'float32x4', length: 1}
-    );
+    const clock = importView('clock', this.clock, 'float32x4', 1);
     const previousPositions = createTransientView(
       graph,
-      `${this.id}-previous-positions`,
+      `${stepId}-previous-positions`,
       'float32x4',
       this.count
     );
     const previousVelocities = createTransientView(
       graph,
-      `${this.id}-previous-velocities`,
+      `${stepId}-previous-velocities`,
       'float32x4',
       this.count
     );
-    let eventView: GraphDataView | undefined;
-    let contactStates: GraphDataView | undefined;
-    if (this.eventCapacity) {
-      const contactBuffer = allocate('contact-states', this.count * (this.count + 32) * 4);
-      contactStates = graph.createDataView(
-        graph.importBuffer(
-          {
-            id: `${this.id}-contact-states`,
-            byteLength: contactBuffer.byteLength,
-            usage: Buffer.STORAGE
-          },
-          contactBuffer
-        ),
-        {format: 'uint32', length: this.count * (this.count + 32)}
-      );
-      this.events = allocate('events', 16 + this.eventCapacity * 32);
-      eventView = graph.createDataView(
-        graph.importBuffer(
-          {
-            id: `${this.id}-events`,
-            byteLength: this.events.byteLength,
-            usage: Buffer.STORAGE
-          },
-          this.events
-        ),
-        {format: 'uint32', length: this.events.byteLength / 4}
-      );
-    }
+    const eventView =
+      this.events && importView('events', this.events, 'uint32', this.events.byteLength / 4);
+    const contactStates =
+      this.contactStates &&
+      importView('contact-states', this.contactStates, 'uint32', this.contactStates.byteLength / 4);
     const header = getSphereWorldShaderHeader(
       this.count,
       this.maximumRadius,
@@ -695,7 +703,7 @@ export class GPUSphereWorld {
         })
       };
       const props = {
-        id: `${this.id}-${name}`,
+        id: `${stepId}-${name}`,
         source:
           (usesClock
             ? header
@@ -719,15 +727,20 @@ export class GPUSphereWorld {
         },
         destroy: () => computation.kernel.destroy()
       });
-      graph.addComputePass({
-        id: props.id,
-        description:
-          passDescriptions[name.replace(/^step-\d+-(?:impact-\d+-)?/, '').replace(/-\d+$/, '')],
-        resources,
-        compile: ({device}) => createExecutable(createBoundKernel(device, props)),
-        compileAsync: async ({device}) =>
-          createExecutable(await createBoundKernelAsync(device, props))
-      });
+      nodes.push(
+        setGPUComputeDispatchWorkgroups(
+          createGPUComputeCommandNode<Parameters>({
+            id: props.id,
+            description:
+              passDescriptions[name.replace(/^step-\d+-(?:impact-\d+-)?/, '').replace(/-\d+$/, '')],
+            resources,
+            compile: ({device}) => createExecutable(createBoundKernel(device, props)),
+            compileAsync: async ({device}) =>
+              createExecutable(await createBoundKernelAsync(device, props))
+          }),
+          [workgroups, 1, 1]
+        )
+      );
     };
     for (let substep = 0; substep < this.substeps; substep++) {
       const prefix = `step-${substep}`;
@@ -811,10 +824,9 @@ export class GPUSphereWorld {
           false
         );
         if (this.broadPhase === 'grid')
-          addGPUCommandNodes(
-            graph,
-            new GPUSort({
-              id: `${this.id}-${impactPrefix}-sort`,
+          nodes.push(
+            ...new GPUSort({
+              id: `${stepId}-${impactPrefix}-sort`,
               keys,
               values,
               outputKeys: sortedKeys,
@@ -834,10 +846,9 @@ export class GPUSphereWorld {
           getSphereContactShader('count', this.broadPhase === 'all-pairs'),
           [...commonContacts, bind('counts', counts, 5, 'write')]
         );
-        addGPUCommandNodes(
-          graph,
-          new GPUScan({
-            id: `${this.id}-${impactPrefix}-scan`,
+        nodes.push(
+          ...new GPUScan({
+            id: `${stepId}-${impactPrefix}-scan`,
             input: counts,
             output: offsets
           }).getCommandNodes(graph)
@@ -991,34 +1002,7 @@ ${eventView ? '@group(0) @binding(2) var<storage, read_write> events: array<atom
           1
         );
     }
-    this.commandSettings = allocate('body-command', 80, true);
-    this.bodyControl = createBoundKernel(graph.device, {
-      id: `${this.id}-body-control`,
-      source: CONTROL_SPHERE,
-      bindings: {
-        command: this.commandSettings,
-        positions: this.positions,
-        velocities: this.velocities,
-        angularVelocities: this.angularVelocities,
-        orientations: this.orientations,
-        sleepStates: this.sleepStates
-      },
-      shaderLayout: {
-        bindings: [
-          {name: 'command', type: 'uniform', group: 0, location: 0},
-          ...['positions', 'velocities', 'angularVelocities', 'orientations', 'sleepStates'].map(
-            (name, index): BindingDeclaration => ({
-              name,
-              type: 'storage',
-              group: 0,
-              location: index + 1
-            })
-          )
-        ]
-      }
-    });
-    this.added = true;
-    this.writeSettings();
+    return nodes;
   }
 
   /** Submit a world-space impulse, optionally at a world-space point, and wake the body. */
@@ -1150,8 +1134,14 @@ ${eventView ? '@group(0) @binding(2) var<storage, read_write> events: array<atom
     return this.eventRead;
   }
 
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
+  }
+
   /** Destroy the compiled graph first. Never destroys caller-supplied state. */
   destroy(): void {
+    this.destroyed = true;
     this.bodyControl?.kernel.destroy();
     this.bodyControl = undefined;
     for (const buffer of this.ownedBuffers) buffer.destroy();

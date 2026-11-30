@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUOperationContract} from './gpu-operation-contract';
-import type {GPUOperation, GPUOperationMetadata} from './gpu-operation';
+import type {GPUGraphOperation} from './gpu-operation-definition';
+import type {GPUGraphOperationContract} from './gpu-operation-contract';
+import type {GPUGraphOperationInstance, GPUOperationMetadata} from './gpu-operation';
 import type {GPUGraphScalar} from './gpu-graph-value';
 import type {
   GPUScalarArithmeticOperation,
@@ -12,8 +13,8 @@ import type {
 } from './gpu-scalar-operation';
 
 /** Backend-independent scalar arithmetic/comparison in a GPUGraph. */
-export class GPUGraphScalarOperation implements GPUOperation {
-  get contract(): GPUOperationContract {
+export class GPUGraphScalarOperation implements GPUGraphOperationInstance {
+  get contract(): GPUGraphOperationContract {
     return {
       values: [
         {value: this.left, access: 'read'},
@@ -30,6 +31,7 @@ export class GPUGraphScalarOperation implements GPUOperation {
   readonly output: GPUGraphScalar;
   readonly metadata: GPUOperationMetadata;
 
+  /** @deprecated Use `scalarArithmetic` or `scalarCompare` with graph.add() or .bind(). */
   constructor(props: {
     id?: string;
     operation: GPUScalarOperation;
@@ -54,25 +56,37 @@ export class GPUGraphScalarOperation implements GPUOperation {
   }
 }
 
-export function scalarArithmetic(props: {
+/** Configuration for {@link scalarArithmetic}. */
+export type GPUScalarArithmeticProps = {
   id?: string;
   operation: GPUScalarArithmeticOperation;
   left: GPUGraphScalar;
   right?: GPUGraphScalar;
   output: GPUGraphScalar;
-}): GPUGraphScalarOperation {
-  return new GPUGraphScalarOperation(props);
-}
+};
 
-export function scalarCompare(props: {
+export const scalarArithmetic = {
+  type: 'scalar-operation',
+  bind(props: GPUScalarArithmeticProps): GPUGraphScalarOperation {
+    return new GPUGraphScalarOperation(props);
+  }
+} as const satisfies GPUGraphOperation;
+
+/** Configuration for {@link scalarCompare}. */
+export type GPUScalarCompareProps = {
   id?: string;
   operation: GPUScalarComparisonOperation;
   left: GPUGraphScalar;
   right: GPUGraphScalar;
   output: GPUGraphScalar<'uint32'>;
-}): GPUGraphScalarOperation {
-  return new GPUGraphScalarOperation(props);
-}
+};
+
+export const scalarCompare = {
+  type: 'scalar-operation',
+  bind(props: GPUScalarCompareProps): GPUGraphScalarOperation {
+    return new GPUGraphScalarOperation(props);
+  }
+} as const satisfies GPUGraphOperation;
 
 function validateScalarOperation(operation: GPUGraphScalarOperation): void {
   const unary = operation.operation === 'copy' || operation.operation === 'sqrt';

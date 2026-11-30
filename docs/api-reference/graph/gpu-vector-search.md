@@ -184,6 +184,15 @@ share the same WebGPU device. Query output and embedding chunks are tiled to act
 while persistent packed IVF arrays and the bounded query-by-list probe flags must each fit a
 storage binding.
 
+To replace an index while a compiled search still uses it, build the replacement into separate
+caller-owned buffers. Import it into the next search graph with `importGPUIVFFlatIndex()`. Once
+previous submissions have finished and the old search graph is retired, release the old buffers.
+The two graphs can share a Crossfilter source column if both indexes preserve its row order and
+chunk boundaries. If the replacement changes the order or chunk lengths, build its selection
+from a filter column in the new layout. A chunked mask with different lengths is rejected.
+The application keeps filters and embeddings in the same row order, even when chunk lengths
+match.
+
 The current scope is Float32 fixed-size embeddings, Uint32 row identities, squared-Euclidean
 k-means, exact or IVF-flat search, full index rebuilds, and explicit selection masks. Native
 Float64 arithmetic, incremental index updates, distributed search, hierarchical graph indexes,
@@ -319,6 +328,39 @@ logical row counts. Existing GPU allocations can also be wrapped in ordinary bor
 and assembled into a `GPURecordBatch`;
 `GPUTable.destroy()` follows the existing per-chunk ownership contract.
 
+## Search named embedding columns in GPUGraph
+
+Declare each embedding column with its stored format. Bind the existing GPU vectors at
+execution, including any row-aligned validity, stable IDs, or selection masks. The search
+uses the input chunks and their row strides directly.
+
+```ts
+import {GPUGraph} from '@luma.gl/graph';
+import {gpuSimilaritySearch} from '@luma.gl/graph/gpu-vector-search';
+
+const graph = new GPUGraph();
+graph.addInput('dataset', {type: 'vector', format: 'fixed-size-list<float32,768>'});
+graph.addInput('queries', {type: 'vector', format: 'fixed-size-list<float32,768>'});
+graph.addInput('sourceIds', {type: 'vector', format: 'uint32'});
+graph.addInput('datasetValidity', {type: 'vector', format: 'uint32'});
+graph.add(gpuSimilaritySearch, {
+  dataset: {values: 'dataset', sourceRowIds: 'sourceIds', validity: 'datasetValidity'},
+  queries: {values: 'queries'},
+  k: 8,
+  outputIds: 'neighbors',
+  outputScores: 'scores',
+  resultCounts: 'counts'
+});
+
+const compiledGraph = graph.compile(device, {outputs: ['neighbors', 'scores', 'counts']});
+const results = await compiledGraph.run({inputs: {dataset, queries, sourceIds, datasetValidity}});
+```
+
+The result buffers are sized from the query row count at execution. IDs and scores contain
+`k` consecutive slots per query, and counts give the number of populated slots. A later
+operation can consume the named outputs in the same graph. Use `prepare({inputs})` for
+caller-owned encoding. Supply a GPU validity vector for nullable embedding columns.
+
 ## Encode an exact nearest-neighbor search
 
 ```ts
@@ -352,9 +394,9 @@ new GPUSimilaritySearch({
   metric: 'cosine'
 }).addToGraph(graph);
 
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 const encoder = device.createCommandEncoder({id: 'nearest-embeddings'});
-compiled.encode(encoder, {parameters: undefined});
+compiledGraph.encode(encoder, {parameters: undefined});
 device.submit(encoder.finish());
 ```
 
@@ -391,6 +433,38 @@ positive infinity for squared distance and negative infinity for similarity metr
 The sentinel `0xffffffff` is reserved and cannot be used as an explicit source-row identifier.
 `excludeSelf: true` omits candidates whose stable source-row ID equals the corresponding query ID.
 An optional `tileSize` bounds candidate work without changing exact global result order.
+
+For exact or IVF-flat contributions, pass `outputIds`, `outputScores`, `resultCounts`,
+or `candidateCounts` to write into caller-owned graph views. The contribution returns those
+same views and allocates omitted required destinations. Set `includeCandidateCounts: true`
+to allocate that optional result. Keep borrowed buffers alive through submission.
+
+## Rerank a GPU-resident shortlist
+
+For a single selected embedding, an exact search can produce a shortlist that a second
+search reranks using another metric. Add both searches to the same `GPUCommandGraph`.
+Here `dataset` and `query` are embedding matrices already imported into that graph.
+
+```ts
+import {gpuSimilaritySearch, type GPUSimilaritySearchResults} from '@luma.gl/graph/gpu-vector-search';
+
+graph.add(gpuSimilaritySearch, {
+  id: 'shortlist', dataset, queries: query, k: 32, metric: 'squared-euclidean'
+});
+const shortlist = graph.getContribution<GPUSimilaritySearchResults>('shortlist');
+
+graph.add(gpuSimilaritySearch, {
+  id: 'ranked', dataset, queries: query, k: 8, metric: 'cosine',
+  candidateIds: shortlist.outputIds
+});
+const ranked = graph.getContribution<GPUSimilaritySearchResults>('ranked');
+// Bind ranked.outputIds and ranked.resultCounts in a downstream pass before compiling.
+```
+
+The final cosine ranking is over the shortlist. The graph schedules both searches and
+manages their query-major output buffers. Retrieve the graph views while building and
+declare them as reads in the consuming pass. IDs retain their source identity across
+chunks, and the counts identify valid results in each query's `k` slots.
 
 ## Reuse GPU-resident linked selections
 
@@ -506,12 +580,65 @@ the original Float32 embeddings; recall@K should be measured against exact searc
 `'expand'` fallback considers all lists when restrictive filters leave fewer than K eligible
 candidates. Select `'none'` to keep probing bounded and accept fewer results.
 
-Index construction, command encoding, submission, reuse, and disposal remain explicit. To schedule
-training separately from reusable searches, import the same caller-owned physical index buffers
-into a second command graph, construct a second `GPUIVFFlatIndex` descriptor around those views,
-and call `addSearchToGraph()` only after submitting the original build. List storage and embedding
-buffers stay on one WebGPU device; luVS does not claim distributed processing or cross-API
-zero-copy sharing with a WebGL-based renderer.
+### Reuse an index as filters change
+
+Build an index into its default caller-owned buffers and submit the build once. Then use
+`importGPUIVFFlatIndex` to borrow those buffers in a reusable search graph on the same
+WebGPU device. The build graph can be destroyed after submission. Keep the embedding and
+index buffers alive while the search graph uses them.
+
+```ts
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {gpuCrossfilterSelection} from '@luma.gl/graph/gpu-crossfilter';
+import {importGPUIVFFlatIndex, gpuIVFFlatSearch} from '@luma.gl/graph/gpu-vector-search';
+import {column, literal, type GPUDataFrameQueryParameters} from '@luma.gl/graph/gpu-dataframe';
+
+const searchGraph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
+const searchIndex = importGPUIVFFlatIndex(searchGraph, index);
+// Import category and queries into searchGraph before adding the consumers.
+searchGraph.add(gpuCrossfilterSelection, {id: 'category-brush', kind: 'range', input: category});
+const {mask, setRange} = searchGraph.getContribution('category-brush', gpuCrossfilterSelection);
+
+const selectedCategories = dataframe.filter(column('category').greaterThan(literal(0)));
+searchGraph.add(selectedCategories, {id: 'selected-categories', filterMask: mask});
+const {selectedCounts, rowIndices} = searchGraph.getContribution('selected-categories', selectedCategories);
+searchGraph.add(gpuIVFFlatSearch, {
+  id: 'neighbors', index: searchIndex, queries, k: 8, probeCount: 4, filterMask: mask
+});
+```
+
+Import the filter column as a vector so that its mask retains the dataset's batch boundaries.
+The mask indexes source positions. Search still returns the stable IDs stored in the inverted
+lists. Before each encoding, call `setRange()` to change the filter without retraining or
+rebuilding the index. A DataFrame query can combine the same mask with its predicates. It
+returns compacted source positions and a selected count for each source batch. IVF-flat returns
+stable neighbor IDs and a result count per query, bounded by `k`.
+
+## Train, index, and search in one graph
+
+Compose K-means with IVF-flat when the same training results also feed another pass.
+Import the dataset and query matrices into the enclosing command graph before adding the steps.
+
+```ts
+import {
+  gpuKMeans, gpuIVFFlatIndex, gpuIVFFlatSearch,
+  type GPUKMeansResult, type GPUIVFFlatIndex, type GPUSimilaritySearchResults
+} from '@luma.gl/graph/gpu-vector-search';
+
+graph.add(gpuKMeans, {id: 'training', dataset, clusterCount: 32});
+const training = graph.getContribution<GPUKMeansResult>('training');
+
+graph.add(gpuIVFFlatIndex, {id: 'index', training});
+const index = graph.getContribution<GPUIVFFlatIndex>('index');
+
+graph.add(gpuIVFFlatSearch, {id: 'neighbors', index, queries, k: 8, probeCount: 4});
+const neighbors = graph.getContribution<GPUSimilaritySearchResults>('neighbors');
+// Use neighbors.outputIds and neighbors.resultCounts in a downstream pass.
+```
+
+The index uses the training step's centroids, assignments, and counts. Assignments preserve
+the original embedding chunk boundaries. The graph owns the intermediate buffers and
+records a single training sequence followed by list construction and search.
 
 ## Integrate GPU results with rendering
 

@@ -100,10 +100,10 @@ import.
 
 ## Extension libraries
 
-Small algorithm libraries can implement the structural `GPUGraphPrimitive` interface:
+Small algorithm libraries can implement the structural `GPUGraphCommandProducer` interface:
 
 ```ts
-class GPUAlgorithm implements GPUGraphPrimitive {
+class GPUAlgorithm implements GPUGraphCommandProducer {
   getCommandNodes<Parameters>(graph: GPUCommandGraph<Parameters>): readonly GPUCommandNode<Parameters>[] {
     const output = createTransientView(
       graph,
@@ -120,12 +120,16 @@ class GPUAlgorithm implements GPUGraphPrimitive {
 graph.add(new GPUAlgorithm());
 ```
 
-`graph.add(node)` accepts command nodes, leaf primitives, groups exposing `getNodes()`, and arrays.
-Groups return child primitives or nested groups without receiving a graph. The graph recursively
-expands them in depth-first order and calls `getCommandNodes(graph)` on leaves before scheduling
-their compute, render, and copy nodes. `GPUNode<Parameters>` describes this structural input. It rejects additions after compilation, before invoking the primitive.
-Use `getCommandNodes(graph)` directly when you need to inspect or transform nodes before scheduling
-them with `addGPUCommandNodes(graph, nodes)`.
+Pass a `GPUGraphNode<Parameters>` to `GPUCommandGraph.add()`. A node can be a
+concrete command, a producer, a group exposing `getNodes()`, or an array of nodes.
+The command graph passes itself to each producer's `getCommandNodes(graph)` and
+recursively expands the result in depth-first order. Concrete compute, render,
+and copy commands are scheduled in that order. Additions after compilation fail
+before any producer is invoked.
+
+To inspect a producer's results before scheduling, call `getCommandNodes(graph)`
+directly. Pass the returned list to `graph.add(nodes)` to expand nested producers.
+Use `addGPUCommandNodes(graph, nodes)` when the list contains only concrete commands.
 
 A primitive only declares resources and constructs nodes. It does not compile the graph, encode commands,
 submit work, or read results back. This keeps ownership and scheduling with the application and
@@ -299,7 +303,7 @@ graph.addComputePass({
   compile: ({device}) => createAccumulationExecutable(device, previous, current)
 });
 
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 const histories = new GPUGraphFrameHistory(
   device,
   [{history, previous: 'previous-radiance', current: 'current-radiance'}],
@@ -309,7 +313,7 @@ const histories = new GPUGraphFrameHistory(
 function encodeFrame(camera: CameraSnapshot, shouldPresent: boolean) {
   using frame = new GPUGraphFrame(device.createCommandEncoder());
   const bindings = histories.beginFrame(frame, {camera});
-  compiled.encode(frame.commandEncoder, {
+  compiledGraph.encode(frame, {
     parameters: undefined,
     textures: bindings.textures
   });
@@ -463,9 +467,9 @@ graph.addRenderPass({
   })
 });
 
-const compiled = graph.compile();
-compiled.encode(commandEncoder, {parameters: {framebuffer: firstTarget}});
-compiled.encode(otherCommandEncoder, {parameters: {framebuffer: secondTarget}});
+const compiledGraph = graph.compile();
+compiledGraph.encode(commandEncoder, {parameters: {framebuffer: firstTarget}});
+compiledGraph.encode(otherCommandEncoder, {parameters: {framebuffer: secondTarget}});
 ```
 
 Changing the compatible framebuffer does not recompile the graph, and both framebuffers remain
@@ -534,6 +538,11 @@ totals, and an oversized-step count before commands enter the GPU queue. This le
 explain expensive work, lower its budget, or require confirmation without speculative execution.
 Progress from `encodeNext()` is based on planned submissions, so it remains stable when nodes have
 very different costs.
+
+Use `{breakBeforeNode: 'present'}` when a caller owns the timing of a specific scheduled node.
+For example, a splat renderer can encode projection and sorting, draw the prepared data into a host
+pass, and resume its standalone presentation later. The named node starts a new step. Tighter
+budgets can split the preceding work into multiple steps. Submit steps in order on the same queue.
 
 Every execution carries an explicit `interactive`, `normal`, or `background` latency priority.
 The graph exposes it on the immutable plan and every returned step so an application scheduler can
@@ -959,8 +968,8 @@ declared entry points, workgroup dimensions, and binding layouts in preflight. U
 to also include available WGSL. Default compilation omits these details.
 
 ```ts
-const compiled = graph.compile({kernelMetadata: 'layout'});
-inspector.registerGraph(compiled);
+const compiledGraph = graph.compile({kernelMetadata: 'layout'});
+inspector.registerGraph(compiledGraph);
 const nodes = inspector.getSnapshot().graphs[0].preflight?.nodes;
 ```
 

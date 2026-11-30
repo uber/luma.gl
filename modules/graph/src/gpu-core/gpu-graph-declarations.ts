@@ -10,11 +10,16 @@ import {
   valueDescriptors,
   type GPUGraphValueDescriptor
 } from './gpu-graph-value';
-import {GPUCompositeOperation, isGPUOperation, type GPUGraphOperation} from './gpu-operation';
 import {
+  GPUCompositeOperation,
+  isGPUGraphOperationInstance,
+  type GPUGraphStep
+} from './gpu-operation';
+import {
+  getOperationVectorChunkLengths,
   getGPUOperationValueName,
   validateGPUOperationContract,
-  type GPUOperationContract
+  type GPUGraphOperationContract
 } from './gpu-operation-contract';
 
 /** Carries a parent compilation's contracts into execution stages. @internal */
@@ -22,11 +27,14 @@ export const compiledOperationContracts = Symbol();
 
 /** Contracts belong to one compilation, including its later binding-dependent lowering. @internal */
 export class GPUOperationContracts {
-  private readonly contracts = new Map<GPUGraphOperation, GPUOperationContract | undefined>();
+  private readonly contracts = new Map<GPUGraphStep, GPUGraphOperationContract | undefined>();
 
-  get(operation: GPUGraphOperation): GPUOperationContract | undefined {
+  get(operation: GPUGraphStep): GPUGraphOperationContract | undefined {
     if (!this.contracts.has(operation))
-      this.contracts.set(operation, isGPUOperation(operation) ? operation.contract : undefined);
+      this.contracts.set(
+        operation,
+        isGPUGraphOperationInstance(operation) ? operation.contract : undefined
+      );
     return this.contracts.get(operation);
   }
 }
@@ -41,13 +49,13 @@ export function resolveGPUGraphDeclarations(
     [...program.scalars, ...program.vectors, ...program.textures].map(value => [value.id, value])
   );
   const written = new Set<string>();
-  const visit = (operation: GPUGraphOperation, conditional = false): void => {
+  const visit = (operation: GPUGraphStep, conditional = false): void => {
     if (operation instanceof GPUCompositeOperation) {
       for (const child of operation.operations)
         visit(child, conditional || operation.type !== 'composite');
       return;
     }
-    if (!isGPUOperation(operation)) return;
+    if (!isGPUGraphOperationInstance(operation)) return;
     try {
       const contract = contracts.get(operation);
       if (!contract) return;
@@ -109,12 +117,20 @@ export function resolveGPUGraphDeclarations(
               'like' in shape ? values.get(getGPUOperationValueName(shape.like)) : undefined;
             const dimensions =
               'length' in shape ? shape : source instanceof GPUGraphVector ? source : undefined;
-            if (dimensions?.length !== undefined)
+            if (dimensions?.length !== undefined) {
+              const chunkLengths =
+                'like' in shape
+                  ? getOperationVectorChunkLengths(shape, dimensions)
+                  : dimensions.chunkLengths;
+              const length =
+                chunkLengths?.reduce((sum, count) => sum + count, 0) ??
+                ('like' in shape && shape.getChunkLength ? undefined : dimensions.length);
               resolvedDescriptor = {
                 ...descriptor,
-                length: dimensions.length,
-                chunkLengths: descriptor.chunkLengths ?? dimensions.chunkLengths
+                length,
+                chunkLengths: descriptor.chunkLengths ?? chunkLengths
               };
+            }
           }
           const declaration = program.addDeclaration(name, resolvedDescriptor, 'value');
           values.set(name, declaration);

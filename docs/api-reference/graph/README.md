@@ -15,7 +15,7 @@ These are the imports used for each task in this guide.
 
 | Task | Import | Start with |
 | --- | --- | --- |
-| Author and execute a reusable WebGPU program | package root | `GPUGraph`, `GPUExpressionOperation`. Both `run()` and caller-owned encoding use this entry. |
+| Author and execute a reusable WebGPU program | package root | `GPUGraph`, `gpuExpression`. Both `run()` and caller-owned encoding use this entry. |
 | Implement a lowering or encode concrete passes | [`/gpu-graph`](./entry-points/gpu-graph.md) | `GPUGraphCompiler`, `GPUCommandGraph`, resource handles and execution plans |
 | Use a built-in numerical primitive | `/gpu-core` | `GPUMatVec` and `GPUMatMul` |
 | Supply actual storage or convert Arrow data | `/gpu-data`, `/arrow` | `GPUData` and `GPUVector` hold chunks. Describe input formats with plain objects. |
@@ -32,7 +32,7 @@ The `/_internal/*` paths support implementation sharing within the repository.
 3. [Expression syntax](./gpu-expression-operation.md): arithmetic, functions, casts, components, and typed rows.
 4. [Upload and copy](./gpu-transfer-operations.md) and [capacity/count results](./gpu-compaction-operation.md): data movement and GPU-sized selection.
 5. [Texture values](./gpu-graph-textures.md) and [fullscreen shader passes](./gpu-fullscreen-draw-operation.md): image inputs, operation-owned results, and shared WebGPU effects.
-6. [Operation contracts](./gpu-operation.md): extend the graph with explicit logical effects and lowerings.
+6. [Operation contracts](./gpu-operation.md): extend the graph with explicit logical effects and lowerings. [Operation naming](./operation-naming.md) shows how root and domain operation definitions compose.
 7. [Command-graph concepts](/docs/api-reference/experimental/gpu-core/concepts): scheduling and physical resources when implementing a lowering or diagnosing execution.
 
 Read [CPU and GPU data flow](./data-flow.md) for residency, transfer diagrams, Arrow/GeoArrow adapters, and layer preparation.

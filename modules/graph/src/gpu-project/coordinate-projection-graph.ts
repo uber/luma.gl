@@ -3,11 +3,13 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuProj.
 
+import {graphDispose} from '../utils/graph-dispose';
 import {assert, type Device} from '@luma.gl/core';
 import {CPUVector, GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPUSimpleGraph} from '../gpu-simple-graph/gpu-simple-graph';
 import {GPUGraph} from '../gpu-core/gpu-graph';
-import {CPUProjectionOperation, type CPUProjectionOperationProps} from './cpu-projection-operation';
+import type {CPUProjectionOperationProps} from './cpu-projection-operation';
+import {gpuProjectCoordinates} from './gpu-project-coordinates';
 
 export type CoordinateProjectionGraphProps = {
   format: 'float32x2' | 'float32x3';
@@ -17,6 +19,7 @@ export type ProjectedCoordinateResult = {
   positions: GPUVector<CoordinateProjectionGraphProps['format']>;
   /** Release this invocation's GPU result after downstream consumers finish. */
   destroy(): void;
+  [graphDispose](): void;
 };
 
 /** Reusable layer-facing point-coordinate pipeline. Projection loading remains caller-owned. */
@@ -30,7 +33,7 @@ export class CoordinateProjectionGraph {
     const graph = device.type === 'webgpu' ? new GPUGraph() : new GPUSimpleGraph();
     graph.addInput('source', {type: 'vector', format: props.format});
     graph.add(
-      new CPUProjectionOperation({
+      gpuProjectCoordinates.bind({
         id: 'project-coordinates',
         input: 'source',
         output: 'positions',
@@ -49,7 +52,13 @@ export class CoordinateProjectionGraph {
     // Point layers must handle null filtering before this numeric projection boundary.
     assert(source.data.every(chunk => !chunk.nullBitmap && !chunk.valueOffsets));
     const {positions} = await this.graph.run({inputs: {source}});
-    return {positions, destroy: () => positions.destroy()};
+    const destroy = () => positions.destroy();
+    return {positions, destroy, [graphDispose]: destroy};
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Destroy the compiled pipeline. Previously returned results remain caller-owned. */

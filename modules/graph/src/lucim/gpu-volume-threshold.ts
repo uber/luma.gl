@@ -4,6 +4,8 @@
 
 import type {Binding, BindingDeclaration} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
+import {setGPUComputeDispatchWorkgroups} from '../gpu-core/gpu-command-dispatch-metadata';
+import {addGPUCommandNodes, createGPUComputeCommandNode} from '../gpu-core/gpu-command-node';
 import type {GPUCommandGraph, GraphDataView, GraphResourceUse} from '@luma.gl/graph/gpu-core';
 import {getViewBinding, getViewElementOffset} from '@luma.gl/graph/gpu-core';
 import type {GPUVolumeBufferChannel} from './types';
@@ -35,6 +37,8 @@ export type GPUVolumeThresholdProps = {
   input: GPUVolumeBufferChannel;
   /** Caller-owned packed uint32 selection flags, canonicalized to zero or one. */
   output: GraphDataView<'uint32'>;
+  /** Optional observation flags distinguishing invalid voxels from valid background. */
+  outputValidity?: GraphDataView<'uint32'>;
   /** One value for above/below, or two ordered values for range. */
   threshold: GPUVolumeThresholdValue;
   /** Defaults to above. */
@@ -56,10 +60,12 @@ export class GPUVolumeThreshold {
   readonly depth: number;
   readonly input: GPUVolumeBufferChannel;
   readonly output: GraphDataView<'uint32'>;
+  readonly outputValidity?: GraphDataView<'uint32'>;
   readonly threshold: GPUVolumeThresholdValue;
   readonly operation: GPUVolumeThresholdOperation;
   readonly inclusive: boolean;
 
+  /** @deprecated Use `graph.add(gpuVolumeThreshold, props)` or `gpuVolumeThreshold.commands(props)`. */
   constructor(props: GPUVolumeThresholdProps) {
     this.id = props.id ?? 'gpu-volume-threshold';
     this.width = props.width;
@@ -67,6 +73,7 @@ export class GPUVolumeThreshold {
     this.depth = props.depth;
     this.input = props.input;
     this.output = props.output;
+    this.outputValidity = props.outputValidity;
     this.threshold = props.threshold;
     this.operation = props.operation ?? 'above';
     this.inclusive = props.inclusive ?? true;
@@ -81,14 +88,24 @@ export class GPUVolumeThreshold {
 
     const owner = validateVolumeChannel(this.input, this, `${this.id} input`);
     validateVolumeScalarView(this.output, 'uint32', voxelCount, `${this.id} output`);
-    if (this.output.buffer.graph !== owner) {
-      throw new Error(`${this.id} resources must belong to the same graph`);
+    if (this.outputValidity) {
+      validateVolumeScalarView(
+        this.outputValidity,
+        'uint32',
+        voxelCount,
+        `${this.id} output validity`
+      );
     }
-    if (
-      this.output.buffer === this.input.values.buffer ||
-      this.output.buffer === this.input.validity?.buffer
-    ) {
-      throw new Error(`${this.id} input and output must use separate buffers`);
+    const outputs = [this.output, ...(this.outputValidity ? [this.outputValidity] : [])];
+    const usedBuffers = new Set([this.input.values.buffer, this.input.validity?.buffer]);
+    for (const output of outputs) {
+      if (output.buffer.graph !== owner) {
+        throw new Error(`${this.id} resources must belong to the same graph`);
+      }
+      if (usedBuffers.has(output.buffer)) {
+        throw new Error(`${this.id} input and output must use separate buffers`);
+      }
+      usedBuffers.add(output.buffer);
     }
 
     if (typeof this.threshold === 'number') {
@@ -119,7 +136,7 @@ export class GPUVolumeThreshold {
       if (threshold.buffer.graph !== owner) {
         throw new Error(`${this.id} threshold must belong to the same graph`);
       }
-      if (threshold.buffer === this.output.buffer) {
+      if (outputs.some(output => threshold.buffer === output.buffer)) {
         throw new Error(`${this.id} threshold and output must use separate buffers`);
       }
     }
@@ -130,13 +147,19 @@ export class GPUVolumeThreshold {
 
   /** Adds one bounded three-dimensional classification pass; its pipeline belongs to the graph. */
   addToGraph<Parameters>(graph: GPUCommandGraph<Parameters>): void {
+    addGPUCommandNodes(graph, this.getCommandNodes(graph));
+  }
+
+  /** Builds the compute node with its exact three-dimensional dispatch. */
+  getCommandNodes<Parameters>(graph: GPUCommandGraph<Parameters>) {
     const gpuThreshold = getGPUThreshold(this.threshold);
     const inputViews = [
       this.input.values,
       ...(this.input.validity ? [this.input.validity] : []),
       ...(gpuThreshold ? [gpuThreshold] : [])
     ];
-    for (const view of [...inputViews, this.output]) {
+    const {outputValidity} = this;
+    for (const view of [...inputViews, this.output, ...(outputValidity ? [outputValidity] : [])]) {
       if (view.buffer.graph !== graph) {
         throw new Error(`${this.id} resources must belong to the target graph`);
       }
@@ -156,8 +179,9 @@ export class GPUVolumeThreshold {
     ];
     if (this.input.validity) resources.push({buffer: this.input.validity, usage: 'storage-read'});
     if (gpuThreshold) resources.push({buffer: gpuThreshold, usage: 'storage-read'});
+    if (outputValidity) resources.push({buffer: outputValidity, usage: 'storage-write'});
 
-    graph.addComputePass({
+    const node = createGPUComputeCommandNode<Parameters>({
       id: this.id,
       resources,
       compile: ({device}) => {
@@ -173,7 +197,15 @@ export class GPUVolumeThreshold {
             name: 'thresholdValues',
             type: 'read-only-storage',
             group: 0,
-            location: this.input.validity ? 3 : 2
+            location: bindings.length
+          });
+        }
+        if (outputValidity) {
+          bindings.push({
+            name: 'outputValidity',
+            type: 'storage',
+            group: 0,
+            location: bindings.length
           });
         }
         const kernel = new Kernel(device, {
@@ -193,6 +225,9 @@ export class GPUVolumeThreshold {
             if (gpuThreshold) {
               resolvedBindings['thresholdValues'] = getViewBinding(gpuThreshold, getBuffer);
             }
+            if (outputValidity) {
+              resolvedBindings['outputValidity'] = getViewBinding(outputValidity, getBuffer);
+            }
             const kernelBindings = resolvedBindings;
             kernel.dispatch(computePass, {
               bindings: kernelBindings,
@@ -205,6 +240,7 @@ export class GPUVolumeThreshold {
         };
       }
     });
+    return [setGPUComputeDispatchWorkgroups(node, dispatch)];
   }
 
   private getShaderSource(gpuThreshold?: GraphDataView<'float32'>): string {
@@ -214,6 +250,10 @@ export class GPUVolumeThreshold {
       : '';
     const thresholdDeclaration = gpuThreshold
       ? `@group(0) @binding(${sourceValidity ? 3 : 2}) var<storage, read> thresholdValues: array<f32>;\nconst THRESHOLD_OFFSET: u32 = ${getViewElementOffset(gpuThreshold)}u;`
+      : '';
+    const outputValidityDeclaration = this.outputValidity
+      ? `@group(0) @binding(${2 + Number(Boolean(sourceValidity)) + Number(Boolean(gpuThreshold))}) var<storage, read_write> outputValidity: array<u32>;
+const OUTPUT_VALIDITY_OFFSET: u32 = ${getViewElementOffset(this.outputValidity)}u;`
       : '';
     const thresholdExpression = gpuThreshold
       ? 'thresholdValues[THRESHOLD_OFFSET]'
@@ -262,6 +302,7 @@ const OUTPUT_OFFSET: u32 = ${getViewElementOffset(this.output)}u;
 @group(0) @binding(1) var<storage, read_write> outputValues: array<u32>;
 ${validityDeclaration}
 ${thresholdDeclaration}
+${outputValidityDeclaration}
 
 fn isFiniteValue(value: f32) -> bool {
   return value == value && abs(value) <= 3.402823466e+38;
@@ -275,8 +316,10 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
   let sample = f32(rawSample) * ${getVolumeFloatLiteral(this.input.scale ?? 1)} + ${getVolumeFloatLiteral(this.input.offset ?? 0)};
   let lowerThreshold = ${thresholdExpression};
   ${upperThresholdExpression ? `let upperThreshold = ${upperThresholdExpression};` : ''}
-  let selected = ${validityConditions.join(' && ')} && (${selectedExpression});
+  let valid = ${validityConditions.join(' && ')};
+  let selected = valid && (${selectedExpression});
   outputValues[OUTPUT_OFFSET + voxelIndex] = select(0u, 1u, selected);
+  ${this.outputValidity ? 'outputValidity[OUTPUT_VALIDITY_OFFSET + voxelIndex] = select(0u, 1u, valid);' : ''}
 }`;
   }
 }

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import type {GPURigidBodyWorld, GPURigidBodyHeightFieldEdit} from './gpu-rigid-body-world';
 import {
   stitchRigidBodyTerrainTiles,
@@ -208,6 +209,11 @@ export class GPURigidBodyTerrainStream {
     this.cancel();
     const edits = Array.from(this.resident.stitched.keys(), collider => ({collider, field: null}));
     if (edits.length) this.world.setHeightFieldTiles(edits);
+    this.release();
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
     this.release();
   }
 

@@ -3,7 +3,6 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {
-  Buffer,
   CommandEncoder,
   CompareFunction,
   Device,
@@ -13,10 +12,11 @@ import type {
   TextureFormatDepthStencil
 } from '@luma.gl/core';
 import {Model, PickingManager, type PickInfo, type PickingShouldPickOptions} from '@luma.gl/engine';
+import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
 import type {GPUSplatData} from './splat-data';
 import type {SplatPickingInfo, SplatPickingProps} from './splat-picking';
 import type {SplatMixedRenderOptions} from './splat-renderer';
-import {GPUSplatGraphRenderer} from './gpu-splat-graph-renderer';
+import type {GPUSplatGraphRenderer, GPUSplatPreparedDraw} from './gpu-splat-graph-renderer';
 import {GPU_SPLAT_RENDER_SHADER, GPU_SPLAT_RENDER_SHADER_LAYOUT} from './gpu-splat-graph-shaders';
 
 const EMPTY_GPU_SPLAT_GRAPH_PICKING_INFO: SplatPickingInfo = {
@@ -174,10 +174,8 @@ export type GPUSplatGraphMixedRendererProps = {
 /**
  * Composites graph-projected Gaussians between opaque and transparent meshes in one shared pass.
  *
- * Call `predraw(commandEncoder)` before opening the external render pass. Graph projection must
- * already exist or will be encoded first; the current graph also records its normal presentation
- * pass during that preparation. The mixed pass then reuses the original projected records, global
- * sort, and GPU-visible indirect command without CPU projection or source-buffer uploads.
+ * Call `predraw(commandEncoder)` before opening the host pass to refresh projected records,
+ * global ordering and the indirect draw command.
  */
 export class GPUSplatGraphMixedRenderer {
   /** WebGPU device shared by the borrowing graph renderer and mixed scene. */
@@ -189,9 +187,6 @@ export class GPUSplatGraphMixedRenderer {
   /** Reusable display model borrowing graph-owned projected rows, sort indices, and uniforms. */
   model?: Model;
 
-  private projectedRecordBuffer?: Buffer;
-  private sortedIndexBuffer?: Buffer;
-  private uniformBuffer?: Buffer;
   private isDestroyed = false;
 
   /** Borrows one live graph renderer without compiling a graph or allocating a display model. */
@@ -221,20 +216,17 @@ export class GPUSplatGraphMixedRenderer {
 
   /**
    * Refreshes graph projection and prepares the mixed-scene model before the caller opens a pass.
-   *
-   * Caller-owned command submission is preserved. The current graph also records its standard
-   * presentation draw while updating projection; the actual mixed composition remains one pass.
    */
-  predraw(commandEncoder: CommandEncoder): boolean {
+  predraw(target: CommandEncoder | GPUGraphFrame): boolean {
     if (this.isDestroyed || this.renderer.destroyed || this.renderer.batches.length === 0) {
       return false;
     }
-    this.renderer.encode(commandEncoder);
-    const model = this.getMixedModel();
-    if (!model || model.pipeline.isErrored) {
-      return false;
-    }
-    model.predraw(commandEncoder);
+    this.renderer.prepare(target);
+    const prepared = this.renderer.getPreparedDraw();
+    if (!prepared) return false;
+    const model = this.getMixedModel(prepared);
+    if (model.pipeline.isErrored) return false;
+    model.predraw(target instanceof GPUGraphFrame ? target.commandEncoder : target);
     return true;
   }
 
@@ -251,24 +243,16 @@ export class GPUSplatGraphMixedRenderer {
       recordedDraw = true;
     }
 
-    const model = this.getMixedModel();
-    if (
-      model &&
-      !model.pipeline.isErrored &&
-      this.renderer.batches.length > 0 &&
-      this.projectedRecordBuffer &&
-      this.sortedIndexBuffer &&
-      this.uniformBuffer
-    ) {
-      renderPass.setPipeline(model.pipeline);
-      renderPass.setVertexArray(model.vertexArray);
-      renderPass.setBindings({
-        graphUniforms: this.uniformBuffer,
-        projectedRecords: this.projectedRecordBuffer,
-        sortedIds: this.sortedIndexBuffer
-      });
-      this.renderer.drawCommands.draw(renderPass, 0);
-      recordedDraw = true;
+    const prepared = this.renderer.getPreparedDraw();
+    if (prepared) {
+      const model = this.getMixedModel(prepared);
+      if (!model.pipeline.isErrored) {
+        renderPass.setPipeline(model.pipeline);
+        renderPass.setVertexArray(model.vertexArray);
+        renderPass.setBindings(prepared.bindings);
+        prepared.drawCommands.draw(renderPass, 0);
+        recordedDraw = true;
+      }
     }
 
     for (const mesh of options.transparentMeshes ?? []) {
@@ -285,45 +269,30 @@ export class GPUSplatGraphMixedRenderer {
     }
     this.model?.destroy();
     this.model = undefined;
-    this.projectedRecordBuffer = undefined;
-    this.sortedIndexBuffer = undefined;
-    this.uniformBuffer = undefined;
     this.isDestroyed = true;
   }
 
-  private getMixedModel(): Model | undefined {
-    const projectedRecordBuffer = this.renderer.projectedRecordBuffer;
-    const sortedIndexBuffer = this.renderer.sortedIndexBuffer;
-    const uniformBuffer = this.renderer.uniformBuffer;
-    if (!projectedRecordBuffer || !sortedIndexBuffer || !uniformBuffer) {
-      return undefined;
-    }
+  private getMixedModel(prepared: GPUSplatPreparedDraw): Model {
+    const {bindings} = prepared;
     if (
       this.model &&
-      this.projectedRecordBuffer === projectedRecordBuffer &&
-      this.sortedIndexBuffer === sortedIndexBuffer &&
-      this.uniformBuffer === uniformBuffer
+      this.model.bindings['projectedRecords'] === bindings.projectedRecords &&
+      this.model.bindings['sortedIds'] === bindings.sortedIds &&
+      this.model.bindings['graphUniforms'] === bindings.graphUniforms
     ) {
       return this.model;
     }
 
     this.model?.destroy();
-    this.projectedRecordBuffer = projectedRecordBuffer;
-    this.sortedIndexBuffer = sortedIndexBuffer;
-    this.uniformBuffer = uniformBuffer;
     this.model = new Model(this.device, {
       id: 'gaussian-splat-graph-mixed-renderer',
       source: GPU_SPLAT_RENDER_SHADER,
       shaderLayout: GPU_SPLAT_RENDER_SHADER_LAYOUT,
-      bindings: {
-        graphUniforms: uniformBuffer,
-        projectedRecords: projectedRecordBuffer,
-        sortedIds: sortedIndexBuffer
-      },
+      bindings,
       colorAttachmentFormats: [this.props.colorAttachmentFormat],
       depthStencilAttachmentFormat: this.props.depthStencilAttachmentFormat,
       isInstanced: true,
-      instanceCount: this.renderer.capacity.splatCount,
+      instanceCount: prepared.splatCapacity,
       vertexCount: 4,
       topology: 'triangle-strip',
       parameters: {
@@ -363,9 +332,6 @@ export class GPUSplatGraphPicker {
   /** Latest resolved original source batch, global row, batch-local row, and semantic identity. */
   pickInfo: SplatPickingInfo = {...EMPTY_GPU_SPLAT_GRAPH_PICKING_INFO};
 
-  private projectedRecordBuffer?: Buffer;
-  private sortedIndexBuffer?: Buffer;
-  private uniformBuffer?: Buffer;
   private pickingBatches: readonly GPUSplatData[] = [];
   private pendingPickingRequest: Promise<void> = Promise.resolve();
   private pickingGeneration = 0;
@@ -456,19 +422,27 @@ export class GPUSplatGraphPicker {
       return this.pickInfo;
     }
 
-    this.renderer.encode(this.device.commandEncoder);
-    const model = this.getPickingModel();
-    if (!model || model.pipeline.isErrored) {
+    this.renderer.prepare(this.device.commandEncoder);
+    const prepared = this.renderer.getPreparedDraw();
+    if (!prepared) {
+      this.clear();
+      return this.pickInfo;
+    }
+    const model = this.getPickingModel(prepared);
+    if (model.pipeline.isErrored) {
       this.clear();
       return this.pickInfo;
     }
 
     this.activePickingGeneration = requestedGeneration;
-    this.pickingBatches = [...this.renderer.batches];
+    this.pickingBatches = prepared.batches;
     model.predraw(this.device.commandEncoder);
     const renderPass = this.manager.beginRenderPass();
     try {
-      this.draw(renderPass, model);
+      renderPass.setPipeline(model.pipeline);
+      renderPass.setVertexArray(model.vertexArray);
+      renderPass.setBindings(prepared.bindings);
+      prepared.drawCommands.draw(renderPass, 0);
     } finally {
       renderPass.end();
     }
@@ -514,9 +488,6 @@ export class GPUSplatGraphPicker {
     this.model = undefined;
     this.manager.destroy();
     this.pickingBatches = [];
-    this.projectedRecordBuffer = undefined;
-    this.sortedIndexBuffer = undefined;
-    this.uniformBuffer = undefined;
     this.isDestroyed = true;
   }
 
@@ -544,57 +515,31 @@ export class GPUSplatGraphPicker {
     return this.pickInfo;
   }
 
-  private getPickingModel(): Model | undefined {
-    const projectedRecordBuffer = this.renderer.projectedRecordBuffer;
-    const sortedIndexBuffer = this.renderer.sortedIndexBuffer;
-    const uniformBuffer = this.renderer.uniformBuffer;
-    if (!projectedRecordBuffer || !sortedIndexBuffer || !uniformBuffer) {
-      return undefined;
-    }
+  private getPickingModel(prepared: GPUSplatPreparedDraw): Model {
+    const {bindings} = prepared;
     if (
       this.model &&
-      this.projectedRecordBuffer === projectedRecordBuffer &&
-      this.sortedIndexBuffer === sortedIndexBuffer &&
-      this.uniformBuffer === uniformBuffer
+      this.model.bindings['projectedRecords'] === bindings.projectedRecords &&
+      this.model.bindings['sortedIds'] === bindings.sortedIds &&
+      this.model.bindings['graphUniforms'] === bindings.graphUniforms
     ) {
       return this.model;
     }
 
     this.model?.destroy();
-    this.projectedRecordBuffer = projectedRecordBuffer;
-    this.sortedIndexBuffer = sortedIndexBuffer;
-    this.uniformBuffer = uniformBuffer;
     this.model = new Model(this.device, {
       id: 'gaussian-splat-graph-index-picking',
       source: GPU_SPLAT_GRAPH_PICKING_SHADER,
       shaderLayout: GPU_SPLAT_GRAPH_PICKING_SHADER_LAYOUT,
-      bindings: {
-        graphUniforms: uniformBuffer,
-        projectedRecords: projectedRecordBuffer,
-        sortedIds: sortedIndexBuffer
-      },
+      bindings,
       colorAttachmentFormats: ['rgba8unorm', 'rg32sint'],
       depthStencilAttachmentFormat: 'depth24plus',
       isInstanced: true,
-      instanceCount: this.renderer.capacity.splatCount,
+      instanceCount: prepared.splatCapacity,
       vertexCount: 4,
       topology: 'triangle-strip',
       parameters: {depthWriteEnabled: true, depthCompare: 'less-equal', blend: false}
     });
     return this.model;
-  }
-
-  private draw(renderPass: RenderPass, model: Model): void {
-    if (!this.projectedRecordBuffer || !this.sortedIndexBuffer || !this.uniformBuffer) {
-      return;
-    }
-    renderPass.setPipeline(model.pipeline);
-    renderPass.setVertexArray(model.vertexArray);
-    renderPass.setBindings({
-      graphUniforms: this.uniformBuffer,
-      projectedRecords: this.projectedRecordBuffer,
-      sortedIds: this.sortedIndexBuffer
-    });
-    this.renderer.drawCommands.draw(renderPass, 0);
   }
 }

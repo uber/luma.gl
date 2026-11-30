@@ -4,8 +4,15 @@
 
 import {Buffer} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {compileGPUUnnestFromArrow, makeArrowTableFromGPUAnalyticsTable} from '@luma.gl/graph/arrow';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {
+  compileGPUUnnestFromArrow,
+  gpuUnnestFromArrow,
+  makeArrowTableFromGPUAnalyticsTable,
+  type ArrowGPUUnnestContribution
+} from '@luma.gl/graph/arrow';
+import {GPUCommandGraph, getViewElementOffset} from '@luma.gl/graph/gpu-core';
+import type {GPUDataFrameQueryParameters} from '@luma.gl/graph/gpu-dataframe';
+import {addGPUAnalyticsWordPass} from '../../src/gpu-dataframe/gpu-analytics-compiler-utils';
 import {queryArrowSQL} from '@math.gl/sql/query';
 import * as arrow from 'apache-arrow';
 import {expect, test} from 'vitest';
@@ -116,5 +123,94 @@ test('expands numeric Arrow maps with key, value, and ordinality', async () => {
     expect(Array.from(result.getChild('ordinality') ?? [])).toEqual([1, 2, null, null]);
   } finally {
     compiled.destroy();
+  }
+});
+
+test('consumes bounded Arrow expansions and their GPU counts in one graph', async ({skip}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+
+  const listType = new arrow.List(new arrow.Field('item', new arrow.Uint32(), true));
+  const collection = arrow
+    .vectorFromArray([[10, 90], []], listType)
+    .concat(arrow.vectorFromArray([null, [7, 20]], listType));
+
+  using graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
+  graph
+    .add(gpuUnnestFromArrow, {id: 'capped', collection, capacity: 1})
+    .add(gpuUnnestFromArrow, {id: 'left', collection, type: 'left', capacity: 8});
+  const summaries = [];
+  const outputBuffers = [];
+  try {
+    for (const id of ['capped', 'left']) {
+      const result = graph.getContribution<ArrowGPUUnnestContribution>(id);
+      const {values, validity} = result.getColumn('value');
+      const {published, requiredLow, overflow, capacity} = result.rowCounts;
+      expect(capacity).toBe(id === 'capped' ? 1 : 8);
+      expect(result.rowCounts.requiredHigh).toBeUndefined();
+      expect(validity).toBeDefined();
+      const output = result.table.gpuVectors.value.data[0].buffer;
+      outputBuffers.push(output);
+      const summary = device.createBuffer({
+        byteLength: 16,
+        usage: Buffer.STORAGE | Buffer.COPY_SRC
+      });
+      summaries.push(summary);
+      const handle = graph.importBuffer(
+        {id: id + '-summary', byteLength: summary.byteLength, usage: summary.usage},
+        summary
+      );
+      addGPUAnalyticsWordPass(
+        graph,
+        id + '-summarize',
+        1,
+        {
+          values: {view: values, access: 'read'},
+          validity: {view: validity!, access: 'read'},
+          rowIds: {view: result.rowIndices, access: 'read'},
+          selected: {view: published, access: 'read'},
+          required: {view: requiredLow, access: 'read'},
+          overflow: {view: overflow, access: 'read'},
+          summary: {
+            view: graph.createDataView(handle, {format: 'uint32', length: 4}),
+            access: 'write'
+          }
+        },
+        `
+var total = 0u;
+for (var row = 0u; row < selected[0]; row++) {
+  let rowId = rowIds[row];
+  if (validity[rowId] != 0u) { total += values[rowId]; }
+}
+summary[0] = total;
+summary[1] = selected[0];
+summary[2] = required[${getViewElementOffset(requiredLow)}u];
+summary[3] = overflow[${getViewElementOffset(overflow)}u];
+`
+      );
+    }
+
+    using compiled = graph.compile();
+    const encoder = device.createCommandEncoder();
+    try {
+      compiled.encode(encoder, {parameters: {}});
+      device.submit(encoder.finish());
+      const results = await Promise.all(
+        summaries.map(async buffer => {
+          const bytes = await buffer.readAsync();
+          return Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset, 4));
+        })
+      );
+      expect(results).toEqual([
+        [10, 1, 4, 1],
+        [127, 6, 6, 0]
+      ]);
+    } finally {
+      encoder.destroy();
+    }
+    compiled.destroy();
+    expect(outputBuffers.every(buffer => buffer.destroyed)).toBe(true);
+  } finally {
+    for (const summary of summaries) summary.destroy();
   }
 });

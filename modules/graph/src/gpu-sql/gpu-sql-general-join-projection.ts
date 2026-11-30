@@ -21,7 +21,11 @@ import {
   type GPUDataFrameValidity
 } from '../gpu-dataframe/gpu-data-frame';
 import {addGPUJoinProjectionPass} from '../gpu-dataframe/gpu-join-projection';
-import type {CompiledGPUDataFrameJoinPairs} from '../gpu-dataframe/gpu-join-pairs';
+import {
+  getGPUJoinPairRowCounts,
+  type GPUDataFrameJoinPairsContribution,
+  type CompiledGPUDataFrameJoinPairs
+} from '../gpu-dataframe/gpu-join-pairs';
 import {
   createGPUQueryOutputVector,
   type GPUDataFrameQueryParameters
@@ -40,17 +44,35 @@ export type GPUSQLGeneralJoinField = {
   name: string;
 };
 
-/** Builds a bounded GPU relation by gathering payloads from the published row pairs. */
+/** Compiles payload gathering as a standalone stage. */
 export function compileGPUSQLJoinProjection(
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
   pairs: CompiledGPUDataFrameJoinPairs,
   fields: readonly GPUSQLGeneralJoinField[],
   selection: string
 ) {
+  const projection = addGPUSQLJoinProjection(graph, pairs, fields, selection, 'general-join');
+  try {
+    return {...projection, graph: graph.compile()};
+  } catch (error) {
+    projection.destroy();
+    throw error;
+  }
+}
+
+/** Gathers payloads from row pairs into a bounded GPU relation in the enclosing graph. */
+export function addGPUSQLJoinProjection(
+  graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+  pairs: GPUDataFrameJoinPairsContribution | CompiledGPUDataFrameJoinPairs,
+  fields: readonly GPUSQLGeneralJoinField[],
+  selection: string,
+  prefix: string
+) {
   /** The same capacity backs each output column and the live-row mask. */
   const capacity = pairs.leftRowIndices.length;
   /** Owns allocated buffers until a complete projection plan can take responsibility. */
   const resources: GPUVector[] = [];
+  const sources = new Map<GPUDataFrame, GPUDataFrame>();
   /** Arrow-free relation metadata and vector sidecars are populated together. */
   const schema: GPUField[] = [];
   /** Capacity-backed GPU vectors indexed by bound SQL names. */
@@ -76,25 +98,48 @@ export function compileGPUSQLJoinProjection(
   };
 
   try {
+    const columnsBySource = new Map<GPUDataFrame, Set<string>>();
+    for (const {source, column} of fields) {
+      let sourceColumns = columnsBySource.get(source);
+      if (!sourceColumns) {
+        sourceColumns = new Set();
+        columnsBySource.set(source, sourceColumns);
+      }
+      sourceColumns.add(column);
+    }
+    for (const [source, sourceColumns] of columnsBySource) {
+      sources.set(source, source.select([...sourceColumns]));
+    }
     /** Tracks the number of published pairs independently of row-index values or nullness. */
-    const live = allocate('general-join-live', 'uint32');
+    const live = allocate(prefix + '-live', 'uint32');
     columns.set(selection, live.vector);
     schema.push({name: selection, format: 'uint32', nullable: false});
     if (capacity) {
       /** Pair identities, match flags, and publication diagnostics belong to the first graph. */
-      const count = graph.importGPUVector('pair-counts', pairs.counts).data[0];
+      const {published: count} =
+        'rowCounts' in pairs
+          ? pairs.rowCounts
+          : getGPUJoinPairRowCounts(
+              graph,
+              graph.importGPUData(prefix + '-pair-counts', pairs.counts.data[0]),
+              capacity
+            );
       /** Match validity distinguishes LEFT placeholders from valid right row zero. */
-      const rightValidity = graph.importGPUVector('pair-right-validity', pairs.rightValidity)
-        .data[0];
+      const rightValidity = graph.importGPUVector(
+        prefix + '-pair-right-validity',
+        pairs.rightValidity
+      ).data[0];
       /** Original left source identities from the pair graph. */
-      const leftRows = graph.importGPUVector('pair-left-ids', pairs.leftRowIndices).data[0];
+      const leftRows = graph.importGPUVector(prefix + '-pair-left-ids', pairs.leftRowIndices)
+        .data[0];
       /** Original right source identities from the pair graph. */
-      const rightRows = graph.importGPUVector('pair-right-ids', pairs.rightRowIndices).data[0];
+      const rightRows = graph.importGPUVector(prefix + '-pair-right-ids', pairs.rightRowIndices)
+        .data[0];
       /** Padded slots are excluded even when another query previously filled their buffers. */
-      const matched = allocate('general-join-matched', 'uint32');
+      const matched = allocate(prefix + '-matched', 'uint32');
       addGPUAnalyticsWordPass(
         graph,
-        'mark-general-join-slots',
+        prefix + '-mark-slots',
         capacity,
         {
           count: {view: count, access: 'read'},
@@ -103,7 +148,7 @@ export function compileGPUSQLJoinProjection(
           matched: {view: matched.view, access: 'write'}
         },
         `
-let published = index < count[${getViewElementOffset(count) + 1}u];
+let published = index < count[${getViewElementOffset(count)}u];
 live[index] = select(0u, 1u, published);
 matched[index] = select(0u, rightValidity[${getViewElementOffset(rightValidity)}u + index], published);
 `
@@ -123,39 +168,35 @@ matched[index] = select(0u, rightValidity[${getViewElementOffset(rightValidity)}
     /** Retain the projected chunks as borrowed views owned by this projection. */
     const table = createGPUAnalyticsResultTable({schema: {metadata: new Map()}}, schema, columns);
     try {
-      /** Downstream SQL borrows this frame and compiles a separate command graph. */
       const frame = new GPUDataFrame({table, validity, dictionaries});
-      try {
-        return {
-          frame,
-          graph: graph.compile(),
-          /** Releases the borrowed relation after downstream graph destruction. */
-          destroy() {
-            frame.destroy();
-            table.destroy();
-            for (const vector of resources) vector.destroy();
-          }
-        };
-      } catch (error) {
-        frame.destroy();
-        throw error;
-      }
+      return {
+        frame,
+        destroy() {
+          frame.destroy();
+          table.destroy();
+          for (const vector of resources.splice(0)) vector.destroy();
+          for (const source of sources.values()) source.destroy();
+          sources.clear();
+        }
+      };
     } catch (error) {
       table.destroy();
       throw error;
     }
   } catch (error) {
     for (const vector of resources) vector.destroy();
+    for (const source of sources.values()) source.destroy();
     throw error;
   }
 
   /** Gathers one packed column using the row identities and validity for its side. */
   function addField(
-    {source, column, name}: GPUSQLGeneralJoinField,
+    {source: originalSource, column, name}: GPUSQLGeneralJoinField,
     index: number,
     rows?: GraphDataView<'uint32'>,
     matches?: GraphDataView<'uint32'>
   ): void {
+    const source = sources.get(originalSource)!;
     /** Payload format and metadata are determined by the original source schema. */
     const field = source.schema.fields.find(candidate => candidate.name === column)!;
     /** Packed storage layout used by the existing gather kernel. */
@@ -167,7 +208,7 @@ matched[index] = select(0u, rightValidity[${getViewElementOffset(rightValidity)}
     validateGPUAnalyticsOutputLength(graph, capacity * vectorLayout.components);
     validateGPUAnalyticsSource(source, [column], () => vectorLayout.packedByteStride);
     /** Output and null sidecar are initialized independently of the source batch count. */
-    const id = 'general-join-field-' + index;
+    const id = prefix + '-field-' + index;
     /** Destination with precisely one row for each potential published pair. */
     const output = allocate(id, format);
     /** Marks nullable source values and missing right payloads. */

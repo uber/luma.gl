@@ -27,24 +27,25 @@ layout answers where an application can draw that vertex. Your application still
 renderer, colors, labels, and interaction design.
 
 ```ts
-import {GPUGraphAlgorithmsForceLayout} from '@luma.gl/graph/gpu-graph-algorithms';
+import {gpuStepForceLayout, type GPUStepForceLayoutResult} from '@luma.gl/graph/gpu-graph-algorithms';
 
-const layout = new GPUGraphAlgorithmsForceLayout({
+const layout = {
   topology,
   positions: nodePositions,
   velocities: nodeVelocities,
   pinned: pinnedVertices,
   reset: resetRequested,
   seed: 42,
-  iterationsPerFrame: 4,
-  repulsion: 1,
-  attraction: 0.1,
-  gravity: 0.01,
-  damping: 0.9,
-  maxVelocity: 1,
-  timeStep: 1
-});
+  iterationsPerFrame: 4
+};
+workflow.add(gpuStepForceLayout, {id: 'layout', layout});
+const {positions} = workflow.getContribution<GPUStepForceLayoutResult>('layout');
+// Use positions as the source of a render input before compiling the workflow.
 ```
+
+Graph Explorer declares its render pass using this view. Each encoding advances the layout
+and draws the new positions in order. Keep the position, velocity, and topology buffers alive
+through the submitted work.
 
 `positions` and `velocities` are distinct, caller-owned, packed `GPUVector<'float32x2'>` values
 with one row per vertex. The physical position buffer must have both `Buffer.STORAGE` and
@@ -103,42 +104,26 @@ force must be reproducible, the network is small enough that index construction 
 it saves, vertices are too concentrated to benefit from grouping, or meaningful fixed coordinates
 should not be replaced by a force-directed arrangement.
 
+Pass spatial options to the same operation to approximate distant forces. Choose one step
+configuration per encoding. Both modes advance the same position and velocity buffers.
+
 ```ts
-import {
-  GPUGraphAlgorithmsForceLayout,
-  GPUGraphAlgorithmsSpatialForceLayout
-} from '@luma.gl/graph/gpu-graph-algorithms';
-
-const layout = new GPUGraphAlgorithmsForceLayout({
-  topology,
-  positions: nodePositions,
-  velocities: nodeVelocities,
-  pinned: pinnedVertices,
-  reset: resetRequested,
-  iterationsPerFrame: 4
-});
-
-const spatialLayout = new GPUGraphAlgorithmsSpatialForceLayout({
+workflow.add(gpuStepForceLayout, {
+  id: 'layout',
   layout,
-  gridSize: [32, 32],
-  bounds: [-4, -4, 4, 4],
-  theta: 0.6,
-  nearCellRadius: 1,
-  cellOffsets: spatialCellOffsets,
-  vertexIds: spatialVertexIds,
-  cellCenters: spatialCellCenters,
-  count: indexedVertexCount,
-  overflow: spatialIndexOverflow
+  spatial: {
+    gridSize: [32, 32],
+    bounds: [-4, -4, 4, 4],
+    theta: 0.6,
+    nearCellRadius: 1
+  }
 });
-
-spatialLayout.addToGraph(workflow);
+const {positions, spatial} = workflow.getContribution<GPUStepForceLayoutResult>('layout');
 ```
 
-Add either `layout` or `spatialLayout` to a workflow, not both: the spatial contributor advances
-the same base positions and velocities itself. Existing directed and undirected spring behavior,
-deterministic resets, pinned vertices, velocity limits, progressive warm starts, and directly
-renderable position buffers remain intact. Directed attraction still requires reverse adjacency;
-existing edge-weight columns remain intentionally unused by the unweighted spring model.
+The graph owns the spatial index. The contribution exposes its GPU-resident `spatial.count`
+and `spatial.overflow` for downstream diagnostics. Set `vertexCapacity` to reserve a
+specific index size. The default capacity matches the topology's vertex count.
 
 ### Accuracy and spatial controls
 
@@ -162,8 +147,10 @@ cell centers from grouped vertex identifiers without floating-point atomics.
 ### Bounds, buffers, and failure behavior
 
 `gridSize: [columns, rows]` creates `G = columns × rows` equally sized cells inside the explicit,
-inclusive `bounds: [minimumX, minimumY, maximumX, maximumY]`. The application supplies five
-packed, single-chunk GPU vectors with physically distinct buffer allocations:
+inclusive `bounds: [minimumX, minimumY, maximumX, maximumY]`. The graph allocates five packed
+vectors when using `gpuStepForceLayout`. Use `GPUGraphAlgorithmsSpatialForceLayout` directly
+when you need to supply and inspect index buffers yourself. The five vectors use
+physically distinct buffer allocations.
 
 - `cellOffsets`: `GPUVector<'uint32'>` with exactly `G + 1` rows.
 - `vertexIds`: `GPUVector<'uint32'>` with caller-selected indexing capacity; allow at least `V`
@@ -172,7 +159,7 @@ packed, single-chunk GPU vectors with physically distinct buffer allocations:
 - `count`: a one-row `GPUVector<'uint32'>` reporting accepted in-domain vertices.
 - `overflow`: a one-row `GPUVector<'uint32'>` signaling insufficient `vertexIds` capacity.
 
-The GPU rebuilds these caller-owned buffers on every spatial force iteration because vertices can
+The GPU rebuilds the index buffers on every spatial force iteration because vertices can
 cross cell boundaries as the layout moves. Choose bounds that include every current coordinate,
 deterministic reset positions in `[-1, 1]`, and sufficient room for future movement. Bounds do not
 expand automatically; a vertex outside the domain makes `count` smaller than `vertexCount` even
@@ -188,7 +175,7 @@ silently replaced.
 
 Every vertex still scans every grid cell, even empty cells. With `V` vertices, `G` cells, `P`
 individual near-field or rejected-far-field interactions, and `E` edges, each iteration performs
-`Θ(V × G + P + E)` work plus one grid rebuild and uses `Θ(V + G)` caller-owned grid storage.
+`Θ(V × G + P + E)` work plus one grid rebuild and uses `Θ(V + G)` spatial grid storage.
 A sensible grid can reduce the number of individual interactions when vertices are distributed
 across well-separated regions, but an oversized grid wastes scans and a crowded grid cell
 restores pairwise work. The worst case can return to `Θ(V² + E)`; a grid with more cells than
@@ -342,9 +329,9 @@ new GPUGraphAlgorithmsSpatialForceLayout({
   overflow: spatialIndexOverflow
 }).addToGraph(workflow);
 
-const compiled = workflow.compile();
+const compiledGraph = workflow.compile();
 const encoder = device.createCommandEncoder({id: 'analyze-network'});
-compiled.encode(encoder, {parameters: undefined});
+compiledGraph.encode(encoder, {parameters: undefined});
 device.submit(encoder.finish());
 ```
 
@@ -352,13 +339,13 @@ Constructors validate existing metadata; they do not upload graph data, submit c
 results. `addToGraph()` declares GPU work, `compile()` resolves the workflow, and the application
 explicitly encodes and submits it. Re-encoding rebuilds topology and recomputes the declared
 results from the current source and control buffers while progressively advancing the existing
-layout positions and velocities. Replace the spatial contributor with `layout.addToGraph(workflow)`
-when exact all-pairs repulsion is the better fit.
+layout positions and velocities. With `gpuStepForceLayout`, omit `spatial` to use exact
+all-pairs repulsion.
 
 ## Ownership, capacity, and failure boundaries
 
-- All original source vectors and output vectors are caller-owned. Contributors neither destroy
-  them nor silently repack their existing chunks.
+- The graph borrows supplied vectors and preserves their existing chunks. Contributions own
+  only the resources they allocate.
 - Writable outputs require physically distinct GPU buffer allocations, including when a
   `DynamicBuffer` wrapper exposes the same underlying allocation through different views.
 - Adjacency capacities and overflow statuses are explicit. Breadth-first search fails closed to

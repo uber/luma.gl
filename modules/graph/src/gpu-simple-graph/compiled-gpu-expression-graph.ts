@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import {compiledOperationContracts} from '../gpu-core/gpu-graph-declarations';
 import type {GPUGraphCompileOptions} from '../gpu-core/gpu-result-selection';
 import {Buffer, assert, type Device, type CommandEncoder} from '@luma.gl/core';
@@ -415,6 +416,18 @@ export class CompiledGPUSimpleExpressionGraph<Outputs extends GPUGraphOutputs = 
                 return arithmetic(expression.name as ArithmeticOp, first);
               }
               case 'binary': {
+                if (expression.operator === '>') {
+                  return retain(
+                    new GPUExpressionRowOperation(
+                      'greater-than',
+                      {
+                        left: asEvaluator(lower(expression.left)),
+                        right: asEvaluator(lower(expression.right))
+                      },
+                      getGPUExpressionFormat(expression, plan.formats)
+                    ).output
+                  );
+                }
                 const operation = (
                   {'+': 'add', '-': 'subtract', '*': 'multiply', '/': 'divide'} as const
                 )[expression.operator];
@@ -448,6 +461,11 @@ export class CompiledGPUSimpleExpressionGraph<Outputs extends GPUGraphOutputs = 
       for (const buffer of scalarBuffers) buffer.destroy();
       this.running = false;
     }
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   destroy(): void {

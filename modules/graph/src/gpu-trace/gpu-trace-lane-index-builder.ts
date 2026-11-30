@@ -14,6 +14,9 @@ import {
   createTransientView,
   getViewBinding,
   getViewElementOffset,
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor,
   validatePackedUint32View,
   validatePackedView
 } from '@luma.gl/graph/gpu-core';
@@ -71,6 +74,44 @@ export type GPUTraceLaneIndexBuilderStats = {
   laneCount: number;
   sortCount: number;
 };
+
+/** Configure a lane index with optional destinations for persistent consumers. */
+export type GPUTraceLaneIndexContributionProps = Omit<
+  GPUTraceLaneIndexBuilderProps,
+  'id' | 'output'
+> & {
+  id: string;
+  output?: Partial<GPUTraceLaneIndexOutput>;
+};
+
+/** Builds a lane index and publishes its borrowed views to the enclosing graph. */
+export const gpuTraceLaneIndex = {
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    {id, source, laneCount, output}: GPUTraceLaneIndexContributionProps
+  ): GPUCommandGraphContribution<GPUTraceLaneIndexOutput> {
+    const builder = new GPUTraceLaneIndexBuilder({
+      id,
+      source,
+      laneCount,
+      output: {
+        startTimes: output?.startTimes,
+        durations: output?.durations,
+        spanIds:
+          output?.spanIds ??
+          createTransientView(graph, id + '-span-ids', 'uint32', source.startTimes.length),
+        laneOffsets:
+          output?.laneOffsets ??
+          createTransientView(graph, id + '-lane-offsets', 'uint32', laneCount + 1),
+        validationErrors:
+          output?.validationErrors ??
+          createTransientView(graph, id + '-validation-errors', 'uint32', 1)
+      }
+    });
+    builder.addToGraph(graph);
+    return {result: builder.output};
+  }
+} as const satisfies GPUCommandGraphContributor<void, GPUTraceLaneIndexContributionProps>;
 
 /**
  * Builds a canonical-ID-preserving lane/time secondary index entirely on the GPU.

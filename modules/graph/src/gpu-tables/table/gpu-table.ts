@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../../utils/graph-dispose';
 import {getGPUDataBufferProps} from '../../gpu-data/gpu-data-buffer-props';
 import {Buffer, type BufferLayout, type VertexFormat} from '@luma.gl/core';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
@@ -381,6 +382,11 @@ export class GPUTable<T extends GPUTypeMap = GPUTypeMap> {
     }
     this.refreshFromBatches();
     return detachedBatches;
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Destroys retained GPU batches and follows their vector-level ownership graphs. */

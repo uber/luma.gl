@@ -11,15 +11,13 @@ between the two implementations.
 ## 1. Describe the computation
 
 ```typescript
-import {GPUGraph, GPUExpressionOperation} from '@luma.gl/graph';
+import {GPUGraph, gpuExpression} from '@luma.gl/graph';
 
 const graph = new GPUGraph();
 graph.addInput('values', {type: 'vector', format: 'float32'});
 graph.addInput('scale', {type: 'scalar', format: 'float32'});
-graph.add([
-  new GPUExpressionOperation({output: 'scaled', expression: 'values * scale'}),
-  new GPUExpressionOperation({output: 'result', expression: 'scaled + 1'})
-]);
+graph.add(gpuExpression, {output: 'scaled', expression: 'values * scale'});
+graph.add(gpuExpression, {output: 'result', expression: 'scaled + 1'});
 ```
 
 Names connect operations. `values` and `scale` are inputs; `scaled` and `result` are produced
@@ -38,8 +36,8 @@ containing three float32 rows: `[1, 2, 3]`. The [executable walkthrough](https:/
 includes the upload, readback, and cleanup on failure.
 
 ```typescript
-const compiled = graph.compile(device, {outputs: {result: {type: 'vector', format: 'float32'}}});
-const {result} = await compiled.run({inputs: {values, scale: 2}});
+const compiledGraph = graph.compile(device, {outputs: {result: {type: 'vector', format: 'float32'}}});
+const {result} = await compiledGraph.run({inputs: {values, scale: 2}});
 try {
   const chunk = result.data[0];
   const bytes = await chunk.buffer.readAsync(chunk.byteOffset, 12);
@@ -66,6 +64,34 @@ Chunk boundaries are preserved. Expressions require matching vector-input partit
 graph does not silently concatenate or repack data. Reuse is within one invocation, not a
 cache shared between concurrent executions. See [values and storage](./gpu-graph-values.md)
 for state, targets, lifetime rules, and allocation limits.
+
+### Scoped cleanup with `using`
+
+Compiled graphs, prepared executions, state, and owned vectors support `Symbol.dispose`.
+A `using` declaration runs their normal cleanup at the end of the scope, including on early
+return or error. Declare owners before the resources that depend on them so cleanup happens in
+reverse order.
+
+```ts
+{
+  using program = graph.compile(device, {outputs: ['result']});
+  using execution = program.prepare({inputs: {values, scale: 3}});
+  using result = execution.outputs.result;
+
+  execution.encode(encoder);
+  addDownstreamCommands(encoder, result);
+  device.submit(encoder.finish());
+}
+```
+
+Keep the scope open through submission or discard the encoder before leaving the scope.
+Prepared execution cleanup releases scratch and keeps returned outputs alive. Give an allocated
+output its own `using` declaration when that scope owns it. Keep borrowed inputs or output targets
+under their original owner.
+
+Use a runtime with `Symbol.dispose`, or load its polyfill before importing the graph package.
+TypeScript projects can include `ESNext.Disposable` in their compiler libraries.
+`destroy()` remains available for resources that outlive a lexical scope.
 
 ## 4. Compose with a frame
 
@@ -105,14 +131,47 @@ selected output. A prepared execution encodes once. See [values and state](./gpu
 for the detailed lifetime rules and [CPU and GPU data flow](./data-flow.md) for programs
 with asynchronous CPU stages.
 
+## 5. Add work from a GPU library
+
+Choose the graph that matches the inputs you already have.
+
+| Inputs and output you need | How to add the work | Example |
+| --- | --- | --- |
+| Named inputs connected to other operations | `graph.add(definition, props)` on `GPUGraph`. Use the output names in downstream operations. | [Raster smoothing and gradients](/docs/api-reference/experimental/gpu-raster/operations-filters-morphology#compose-smoothing-and-gradients) |
+| Existing GPU buffers or textures, with results to consume before compiling | `graph.add(query, {id})` or `graph.add(definition, props)` on `GPUCommandGraph`. Borrow typed views with `graph.getContribution(id, queryOrDefinition)`. | [Shared topology and traversal](/docs/api-reference/experimental/gpu-graph-traversal), [indexed vector search](./gpu-vector-search.md) |
+| Concrete GPU commands inside an existing command graph | `graph.add(producer)`. The producer supplies compute, render, or copy nodes. | [Nested effect commands](/docs/api-guide/shaders/declarative-effects#chain-graph-gtao-and-ssgi) |
+
+A contribution's views stay valid while their enclosing graph owns the allocations.
+After compiling, encode producers and consumers together. For a frame that may be
+abandoned, use [`GPUGraphFrame`](/docs/api-reference/experimental/gpu-core/gpu-command-graph#retained-texture-history-without-copies) to submit all recorded work
+and publish any attached history together.
+
 ## Where to go next
 
 - [Graph inputs, results, and state](./gpu-graph-values.md): declarations, execution bindings, ownership, and sizing.
 - [Expression syntax](./gpu-expression-operation.md): the built-in expression operation shared with SimpleGraph.
-- [GPUOperation contracts](./gpu-operation.md): define a logical operation and supply its lowering.
+- [Graph operation definitions and contracts](./gpu-operation.md): define a logical operation and supply its lowering.
 - [Command-graph concepts](/docs/api-reference/experimental/gpu-core/concepts): passes, hazards, transient resources, and scheduling beneath the operation API.
 - [Evaluator operations](./operations.md): the separate lazy evaluator API, including operations outside the shared expression subset.
 
 To see why operations need intermediate values, try the [interactive visibility pipeline](/docs/api-reference/experimental/gpu-core/tutorial).
 Toggle a row and trace it from input to draw. The [compiler diagram](/docs/api-reference/experimental/gpu-core/concepts)
 then shows when two named temporaries can occupy the same physical buffer.
+
+### Own resources across frames
+
+Set allocation sizes when adding a contribution or creating its controller.
+For example, ocean resolution and fire volume dimensions determine which
+resources the graph allocates. Pass per-frame settings through the compiled
+graph's execution parameters.
+
+Use `getContribution(id, definition)` before compilation to connect borrowed
+result views to downstream work. For example, a render pass can sample the
+fire contribution's combustion texture. A physics application can also use
+the rigid-body contribution's `world` to change controls or read diagnostics
+between frames.
+
+The graph releases resources its contributions create. If you supply an
+existing controller, keep it alive through graph execution and release it
+afterward. When several steps maintain frame history, give them the same
+`GPUGraphFrame` so their state advances with the submitted work.

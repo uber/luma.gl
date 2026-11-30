@@ -9,7 +9,13 @@ import {
   type GPUVectorWGSLFormat as GPUExpressionNumericFormat
 } from '@luma.gl/graph/gpu-data';
 import type {GPUTypeMap} from '@luma.gl/graph/gpu-tables';
-import type {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {
+  gpuCommandGraphContribution,
+  type GPUCommandGraph,
+  type GPUCommandGraphContribution,
+  type GraphDataView,
+  type GraphVectorView
+} from '@luma.gl/graph/gpu-core';
 import type {GPUDataFrame} from './gpu-data-frame';
 import {
   getGPUExpressionColumnNames,
@@ -37,8 +43,10 @@ import {
   type GPUDataFrameLookupOptions
 } from './gpu-join-query';
 import {
+  addGPUDataFrameQueryToGraph,
   compileGPUDataFrameQuery,
   type CompiledGPUDataFrameQuery,
+  type GPUDataFrameQueryContribution,
   type GPUDataFrameQueryParameters
 } from './gpu-query-compiler';
 import {
@@ -325,6 +333,26 @@ export class GPUDataFrameQuery<
     options: GPUDataFrameLookupOptions<LeftKey, RightKey>
   ): GPUDataFrameLookupQuery<Logical, SelectedColumns, Right, LeftKey, RightKey, Source> {
     return new GPUDataFrameLookupQuery(this, right, options);
+  }
+
+  /**
+   * Adds this query to a caller-owned command graph under a unique ID and leaves it open for
+   * downstream operations. The enclosing graph owns the contribution. A source-aligned filter
+   * mask is combined with this query's predicates.
+   */
+  [gpuCommandGraphContribution](
+    graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+    {id, filterMask}: {id: string; filterMask?: GraphDataView<'uint32'> | GraphVectorView<'uint32'>}
+  ): GPUCommandGraphContribution<GPUDataFrameQueryContribution<Pick<Logical, SelectedColumns>>> {
+    return addGPUDataFrameQueryToGraph<Source, Pick<Logical, SelectedColumns>>(
+      this.source,
+      this.predicates,
+      this.selectedColumns,
+      graph,
+      this.derivedColumns,
+      id,
+      filterMask
+    );
   }
 
   /** Materializes reusable GPU graph passes and compiler-owned selection/index/count outputs. */

@@ -1,6 +1,6 @@
 import {DocumentationBadge, DocumentationBadges} from '@site/src/components/docs/documentation-badges';
 
-# GPU Volume Algorithms GPU Volume Algorithms
+# GPU Volume Algorithms
 
 <DocumentationBadges>
   <DocumentationBadge tone="version">From v10</DocumentationBadge>
@@ -8,25 +8,20 @@ import {DocumentationBadge, DocumentationBadges} from '@site/src/components/docs
   <DocumentationBadge tone="experimental">Experimental</DocumentationBadge>
 </DocumentationBadges>
 
-`@luma.gl/graph/lucim` contributes three-dimensional image-processing algorithms to a
+`@luma.gl/graph/lucim` provides three-dimensional image-processing operations for
+[`GPUGraph`](/docs/api-reference/graph/entry-points/gpu-graph) and
 caller-owned [`GPUCommandGraph`](/docs/api-reference/experimental/gpu-core/gpu-command-graph).
 GPU Volume Algorithms is inspired by [RAPIDS cuCIM](https://docs.rapids.ai/api/cucim/stable/) and its GPU-accelerated
 n-dimensional image-processing categories. It is not a JavaScript port or an API-compatibility
 layer: cuCIM targets CUDA arrays and a scikit-image-compatible Python surface, while GPU Volume Algorithms targets
 portable browser WebGPU, explicit graph resources, and application-owned command submission.
 
-## Implemented tranches
-
-| Tranche | Contract | Implemented algorithms |
-| --- | --- | --- |
-| 1. Volume foundation and classification | Dense x-fastest buffers, physical spacing/origin/direction, validity, raw nodata, calibration | `GPUVolume`, `GPUVolumeThreshold` |
-| 2. Neighborhood morphology | Explicit 3D footprints, borders, nodata policy, graph-owned scratch for composed operations | `GPUVolumeDilation`, `GPUVolumeErosion`, `GPUVolumeOpening`, `GPUVolumeClosing` |
-| 3. Segmentation | Deterministic sparse roots, bounded GPU-only stabilization, fail-closed publication | `GPUVolumeConnectedComponents` with 6, 18, or 26 connectivity |
-| 4. Region measurements | Fixed-capacity GPU outputs with explicit label overflow | `GPUVolumeRegionMeasurements` voxel counts and index-space bounds |
-
-The tranches compose without intermediate CPU readback. A threshold mask can feed morphology,
-morphology can feed connected components, and the sparse component labels can feed measurements in
-one compiled graph.
+| Operation | Result |
+| --- | --- |
+| `gpuVolumeThreshold` | Classification mask and optional observation validity |
+| `gpuVolumeMorphology` | Dilated, eroded, opened, or closed volume with observation validity |
+| `gpuVolumeConnectedComponents` | Sparse component labels, validity, and convergence diagnostics |
+| `gpuVolumeRegionMeasurements` | Per-label voxel counts, index-space bounds, and capacity overflow |
 
 ## Data model
 
@@ -50,73 +45,119 @@ index grid and never silently resample or reorient it.
 
 ## Composing a pipeline
 
-The application creates and imports every persistent input and output. GPU Volume Algorithms contributors declare
-the nodes and any bounded transient scratch:
+Pass one grid shape through the stages. Bind packed x-fastest samples by name. The graph
+allocates intermediate masks, validity, and labels from the grid dimensions.
 
 ```ts
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUGraph} from '@luma.gl/graph';
 import {
-  GPUVolumeConnectedComponents,
-  GPUVolumeDilation,
-  GPUVolumeRegionMeasurements,
-  GPUVolumeThreshold
+  gpuVolumeConnectedComponents,
+  gpuVolumeMorphology,
+  gpuVolumeRegionMeasurements,
+  gpuVolumeThreshold
 } from '@luma.gl/graph/lucim';
 
-const graph = new GPUCommandGraph(device, {id: 'volume-segmentation'});
+const grid = {width, height, depth};
+const graph = new GPUGraph();
+graph.addInput('density', {type: 'vector', format: 'float32'});
+graph
+  .add(gpuVolumeThreshold, {
+    ...grid,
+    input: {values: 'density', noDataValue: -999},
+    threshold: 0.42,
+    output: 'seeds',
+    outputValidity: 'seedValidity'
+  })
+  .add(gpuVolumeMorphology, {
+    ...grid,
+    input: {values: 'seeds', validity: 'seedValidity'},
+    mode: 'binary',
+    operation: 'dilate',
+    radius: 1,
+    structuringElement: 'ball',
+    noDataPolicy: 'ignore',
+    output: 'expanded',
+    outputValidity: 'expandedValidity'
+  })
+  .add(gpuVolumeConnectedComponents, {
+    ...grid,
+    input: {values: 'expanded', validity: 'expandedValidity'},
+    output: 'labels',
+    outputValidity: 'labelValidity',
+    converged: 'converged',
+    connectivity: 26
+  })
+  .add(gpuVolumeRegionMeasurements, {
+    ...grid,
+    labels: 'labels',
+    labelValidity: 'labelValidity',
+    output: {voxelCounts: 'counts', minimumCoordinates: 'minimum', maximumCoordinates: 'maximum'},
+    overflow: 'overflow'
+  });
 
-new GPUVolumeThreshold({
-  width,
-  height,
-  depth,
-  input: densityChannel,
-  output: thresholdMask,
-  threshold: 0.42
-}).addToGraph(graph);
-
-new GPUVolumeDilation({
-  mode: 'binary',
-  width,
-  height,
-  depth,
-  radius: 1,
-  structuringElement: 'ball',
-  input: {id: 'threshold', format: 'uint32', values: thresholdMask},
-  output: expandedMask,
-  outputValidity: expandedValidity
-}).addToGraph(graph);
-
-new GPUVolumeConnectedComponents({
-  width,
-  height,
-  depth,
-  input: {
-    id: 'expanded',
-    format: 'uint32',
-    values: expandedMask,
-    validity: expandedValidity
-  },
-  output: labels,
-  outputValidity: labelValidity,
-  converged,
-  connectivity: 26
-}).addToGraph(graph);
-
-new GPUVolumeRegionMeasurements({
-  width,
-  height,
-  depth,
-  labels,
-  labelValidity,
-  output: {voxelCounts, minimumCoordinates, maximumCoordinates},
-  overflow
-}).addToGraph(graph);
-
-const compiled = graph.compile();
-compiled.encode(commandEncoder, {parameters: undefined});
+const compiledGraph = graph.compile(device, {
+  outputs: ['counts', 'minimum', 'maximum', 'converged', 'overflow']
+});
+const regions = await compiledGraph.run({inputs: {density}});
 ```
 
-Compilation owns pipelines and transient buffers. The compiled graph borrows imports, records into
-the caller's encoder, and does not submit commands or read results back.
+Threshold validity distinguishes nodata from valid background. Pass it to morphology so missing
+voxels stay missing. With `noDataPolicy: 'ignore'`, a valid voxel can still use its other
+neighbors. Inspect `converged` and `overflow` before using the measurements.
+
+Use `compiled.prepare({inputs})` to record the same pipeline into a caller-owned encoder.
+Threshold and morphology can also be bound inside a GPU conditional with
+`gpuVolumeThreshold.bind(props)` and `gpuVolumeMorphology.bind(props)`. Declare their output values
+before adding the conditional. Supply an execution binding for any destination that a later pass
+may read even when the conditional skips its writes.
+
+### Compose with concrete buffer views
+
+Use the same operations in a `GPUCommandGraph`. Pass concrete views for inputs and use
+`getContribution(id)` to pass outputs to the next stage before compiling. When a nested command
+producer supplies concrete destinations, use `gpuVolumeThreshold.commands(props)` or
+`gpuVolumeMorphology.commands(props)`.
+
+```ts
+import type {
+  GPUVolumeConnectedComponentsResult,
+  GPUVolumeThresholdResult
+} from '@luma.gl/graph/lucim';
+
+commandGraph.add(gpuVolumeThreshold, {
+  id: 'seeds',
+  ...grid,
+  input: densityChannel,
+  threshold: 0.42,
+  outputValidity: true
+});
+const seeds = commandGraph.getContribution<GPUVolumeThresholdResult>('seeds');
+
+commandGraph.add(gpuVolumeConnectedComponents, {
+  id: 'components',
+  ...grid,
+  input: {
+    id: 'seeds',
+    format: 'uint32',
+    values: seeds.output,
+    validity: seeds.outputValidity
+  }
+});
+const components =
+  commandGraph.getContribution<GPUVolumeConnectedComponentsResult>('components');
+
+commandGraph.add(gpuVolumeRegionMeasurements, {
+  id: 'regions',
+  ...grid,
+  labels: components.output,
+  labelValidity: components.outputValidity
+});
+```
+
+Omit destinations for graph-owned storage. Supply a view for an output that must stay
+available to a separate graph or a renderer. Pass `outputValidity: true` on thresholding
+or `iterationCount: true` on segmentation to allocate those optional outputs. The
+command graph borrows any supplied views and owns the storage it allocates.
 
 ## Morphology
 
@@ -134,11 +175,11 @@ behavior explicit. With `noDataPolicy: 'propagate'`, any included missing neighb
 result; `ignore` skips missing neighbors but never makes an invalid center valid.
 
 Opening and closing contribute two ordered passes and allocate type-matching graph-owned scratch.
-They still borrow their source and final outputs.
+They borrow their source and any supplied final outputs.
 
 ## Connected components
 
-`GPUVolumeConnectedComponents` labels nonzero valid voxels using deterministic minimum x-fastest
+`gpuVolumeConnectedComponents` labels nonzero valid voxels using deterministic minimum x-fastest
 roots. Label zero remains background or invalid; positive labels are the root voxel index plus one.
 The result is intentionally sparse, avoiding an implicit sort, compaction, or readback.
 
@@ -149,7 +190,7 @@ closed by clearing every output label and validity flag.
 
 ## Region measurements
 
-`GPUVolumeRegionMeasurements` accepts any zero-background one-based label field. Output capacity is
+`gpuVolumeRegionMeasurements` accepts any zero-background one-based label field. Output capacity is
 the length of `voxelCounts`; `minimumCoordinates` and `maximumCoordinates` contain one packed
 `uint32x3` row per slot. Maximum coordinates are exclusive, so an occupied region's grid extent is
 `maximum - minimum`. Empty slots are canonical zero rows.
@@ -157,6 +198,18 @@ the length of `voxelCounts`; `minimumCoordinates` and `maximumCoordinates` conta
 Sparse connected-component roots can be measured directly by allocating up to the voxel count, or
 an application can supply its own dense labels and smaller capacity. A positive label beyond the
 capacity sets `overflow` and is not folded into another region.
+
+### Use measurements in a slice overlay
+
+Bind the labels, their validity flags, and `voxelCounts` as read-only storage. For a
+valid voxel with a label between 1 and the measurement capacity, read
+`voxelCounts[label - 1]`. A fragment shader can use this count to hide small components.
+Bounds can be read from the same slot. Ignore background, invalid voxels, and labels
+outside the measured capacity.
+
+Encode the segmentation and measurement passes before the draw on the same command
+encoder. The counts and labels can be reused on subsequent frames. Changing a display
+cutoff only changes a render uniform, so it can update without running segmentation again.
 
 ## Boundaries and next tranches
 
@@ -173,5 +226,9 @@ and readback remain application responsibilities.
 
 The [GPU Volume Algorithms Volume Lab](/examples/experimental/lucim-volume-lab) runs the implemented tranches over a
 deterministic, non-diagnostic CT-like phantom. Its synchronized axial, coronal, and sagittal views
-sample resident source, mask, and sparse-label buffers directly. Threshold changes update one GPU
-scalar and reuse the compiled graph; only convergence, iteration, and overflow status are read back.
+sample resident volume and sparse-label buffers. The lab wraps the measured voxel counts in a
+one-column GPU table, with row `i` representing label `i + 1`. **Minimum component voxels** updates
+a parameter on a compiled DataFrame query. The slice renderer samples its row-aligned selection
+mask, so changing the minimum leaves segmentation results and component IDs intact. Segmentation,
+selection, and drawing can all record to one frame encoder. CPU readback is limited to convergence,
+iteration, and overflow status.

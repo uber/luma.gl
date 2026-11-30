@@ -20,7 +20,13 @@ import {
   encodeSceneCapturePass,
   type SceneCapturePassDefinition
 } from '../../passes/scene-capture-pass';
-import type {GPUCommandGraph, GraphTextureView} from '@luma.gl/graph/gpu-core';
+import {
+  GPUGraphFrameHistory,
+  GPUTextureHistory,
+  type GPUGraphFrame,
+  type GPUCommandGraph,
+  type GraphTextureView
+} from '@luma.gl/graph/gpu-core';
 import type {TemporalGraphHistory} from '../graph/temporal-graph-history';
 import type {TemporalFrame} from '../passes/screen-space/temporal-frame';
 import {DEFAULT_KERNEL_SHARPNESS, DEFAULT_RESPONSIVENESS} from './temporal-math';
@@ -137,14 +143,12 @@ export type TemporalUpscalerGraphViews = {
   output: GraphTextureView<TextureFormatColor>;
 };
 
-/** Owned MRT history resources; attachments are explicitly destroyed by the upscaler. */
-type HistoryFrame = {
-  /** Premultiplied accumulated color. */
-  color: Texture;
-  /** One minus device depth and sample count. */
-  auxiliary: Texture;
-  /** MRT attachment container. */
-  framebuffer: Framebuffer;
+/** Owned texture pairs and framebuffers for the two direct-render destinations. */
+type DirectHistory = {
+  color: GPUTextureHistory<'rgba16float'>;
+  auxiliary: GPUTextureHistory<'rg16float'>;
+  framebuffers: Map<Texture, Framebuffer>;
+  publication: GPUGraphFrameHistory<undefined>;
 };
 
 /** Raw-core WebGPU implementation inspired by AMD FSR 2; independently authored, non-neural. */
@@ -171,10 +175,8 @@ export class TemporalUpscaler {
   private readonly sharpenShaderLayout: ShaderLayout;
   /** Color format of a `null` target. */
   private readonly outputFormat: TextureFormatColor;
-  /** Ping-pong history pair. */
-  private histories: HistoryFrame[] = [];
-  /** Index of the most recently accumulated frame. */
-  private historyIndex = 0;
+  private history?: DirectHistory;
+  private pendingFrame = false;
   /** Whether the next frame must start from current color. */
   private needsReset = true;
   /** Whether owned resources have been released. */
@@ -253,67 +255,109 @@ export class TemporalUpscaler {
     this.destroyHistories();
     this.renderSize = [...renderSize];
     this.outputSize = [...outputSize];
-    this.historyIndex = 0;
     this.resetHistory();
   }
 
-  private ensureHistories(): void {
+  private ensureHistory(): DirectHistory {
     assert(!this.destroyed);
-    if (this.histories.length) return;
-    const outputSize = this.outputSize;
-    this.histories = [0, 1].map(index => {
-      const common = {
-        width: outputSize[0],
-        height: outputSize[1],
-        usage: Texture.TEXTURE | Texture.RENDER_ATTACHMENT
-      };
-      const color = this.device.createTexture({
+    if (this.history) return this.history;
+    const [width, height] = this.outputSize;
+    const common = {width, height, usage: Texture.TEXTURE | Texture.RENDER_ATTACHMENT};
+    const color = new GPUTextureHistory(this.device, {
+      ...common,
+      id: this.id + '-color',
+      format: 'rgba16float'
+    });
+    let auxiliary: GPUTextureHistory<'rg16float'> | undefined;
+    const framebuffers = new Map<Texture, Framebuffer>();
+    try {
+      auxiliary = new GPUTextureHistory(this.device, {
         ...common,
-        id: `${this.id}-color-${index}`,
-        format: 'rgba16float'
-      });
-      const auxiliary = this.device.createTexture({
-        ...common,
-        id: `${this.id}-auxiliary-${index}`,
+        id: this.id + '-auxiliary',
         format: 'rg16float'
       });
-      const framebuffer = this.device.createFramebuffer({
-        id: `${this.id}-history-${index}`,
-        width: outputSize[0],
-        height: outputSize[1],
-        colorAttachments: [color, auxiliary]
-      });
-      return {color, auxiliary, framebuffer};
-    });
+      const attachments = [
+        [color.previousTexture, auxiliary.previousTexture],
+        [color.currentTexture, auxiliary.currentTexture]
+      ];
+      for (const [index, [colorTexture, auxiliaryTexture]] of attachments.entries()) {
+        framebuffers.set(
+          colorTexture,
+          this.device.createFramebuffer({
+            id: `${this.id}-history-${index}`,
+            width,
+            height,
+            colorAttachments: [colorTexture, auxiliaryTexture]
+          })
+        );
+      }
+      const publication = new GPUGraphFrameHistory<undefined>(
+        this.device,
+        [
+          {history: color, previous: 'previousColor', current: 'currentColor'},
+          {history: auxiliary, previous: 'previousAuxiliary', current: 'currentAuxiliary'}
+        ],
+        undefined
+      );
+      this.history = {color, auxiliary, framebuffers, publication};
+      return this.history;
+    } catch (error) {
+      for (const framebuffer of framebuffers.values()) framebuffer.destroy();
+      auxiliary?.destroy();
+      color.destroy();
+      throw error;
+    }
   }
 
   /**
-   * Encodes accumulation then sharpening. The caller must submit before the next render,
-   * resize or destruction (uniform writes use the device queue). No submission occurs here.
-   * Each pass ends before a sampled texture becomes an attachment in a later frame;
-   * separate WebGPU render-pass usage scopes need no intermediate submission.
+   * Encodes accumulation and sharpening. Supply a graph frame to publish both histories on
+   * submission and completion. With the default encoder, submit before the next render or resize.
    */
-  render(options: TemporalUpscalerRenderOptions): void {
-    this.ensureHistories();
-    const previous = this.histories[this.historyIndex];
-    const nextIndex = 1 - this.historyIndex;
-    const next = this.histories[nextIndex];
-    this.uniformBuffer.write(
-      this.getUniforms(options, this.needsReset || Boolean(options.resetHistory))
-    );
+  render(options: TemporalUpscalerRenderOptions, frame?: GPUGraphFrame): void {
+    this.assertIdle();
+    if (frame && frame.device !== this.device)
+      throw new Error('Upscaler frame uses another device');
+    try {
+      this.encodeFrame(options, frame);
+    } catch (error) {
+      frame?.fail();
+      throw error;
+    }
+  }
+
+  private encodeFrame(
+    options: TemporalUpscalerRenderOptions,
+    frame: GPUGraphFrame | undefined
+  ): void {
+    const {color, auxiliary, framebuffers, publication} = this.ensureHistory();
+    const commandEncoder = frame?.commandEncoder ?? this.device.commandEncoder;
+    const uniforms = this.getUniforms(options, this.needsReset || Boolean(options.resetHistory));
+    if (frame) {
+      frame.attachHistory(submitted => {
+        if (submitted) this.needsReset = false;
+        this.pendingFrame = false;
+      });
+      this.pendingFrame = true;
+      publication.beginFrame(frame, undefined);
+      this.device.writeBufferViaCommandEncoder(commandEncoder, this.uniformBuffer, uniforms);
+    } else {
+      this.uniformBuffer.write(uniforms);
+    }
+    const nextColor = color.currentTexture;
+    const nextFramebuffer = framebuffers.get(nextColor);
+    assert(nextFramebuffer);
     const bindings = {
       settings: this.uniformBuffer,
       colorTexture: options.colorTexture,
       depthTexture: options.depthTexture,
       velocityTexture: options.velocityTexture,
-      historyColor: previous.color,
-      historyAux: previous.auxiliary,
+      historyColor: color.previousTexture,
+      historyAux: auxiliary.previousTexture,
       linearSampler: this.sampler
     };
-    const commandEncoder = this.device.commandEncoder;
     encodeSceneCapturePass(temporalUpscaleAccumulationPass, {
       commandEncoder,
-      framebuffers: {history: next.framebuffer},
+      framebuffers: {history: nextFramebuffer},
       frame: {pipeline: this.accumulatePipeline, outputSize: this.outputSize, bindings}
     });
     // A color-only view of the target avoids coupling this pipeline to a caller's
@@ -336,22 +380,25 @@ export class TemporalUpscaler {
         frame: {
           pipeline: this.getSharpenPipeline(colorTarget),
           outputSize: this.outputSize,
-          bindings: {...bindings, resolvedColor: next.color},
+          bindings: {...bindings, resolvedColor: nextColor},
           clear: options.clear
         }
       });
     } finally {
       if (colorTarget !== target) colorTarget.destroy();
     }
-    this.historyIndex = nextIndex;
-    this.needsReset = false;
+    if (!frame) {
+      color.advance();
+      auxiliary.advance();
+      this.needsReset = false;
+    }
   }
 
   /**
    * Appends accumulation and sharpening to a WebGPU command graph. The compiled graph
    * borrows this upscaler's pipelines and the supplied history roles. Set resetHistory
-   * on the first frame and camera cuts. Bind and advance both history pairs together
-   * after submission. Rebuild the graph after setSize and destroy it before the upscaler.
+   * on the first frame and camera cuts. Use one GPUGraphFrameHistory group to publish both pairs
+   * on submission. Rebuild the graph after setSize and destroy it before the upscaler.
    */
   addToGraph<Frame extends TemporalUpscalerGraphFrame>(
     graph: GPUCommandGraph<Frame>,
@@ -459,20 +506,20 @@ export class TemporalUpscaler {
 
   /** Discards history on the next render, without GPU work or clearing textures. */
   resetHistory(): void {
+    this.assertIdle();
     this.needsReset = true;
   }
 
   /** Latest unsharpened output-sized rgba16float history; borrowed, never destroy it externally. */
   get historyTexture(): Texture {
-    this.ensureHistories();
-    return this.histories[this.historyIndex].color;
+    return this.ensureHistory().color.previousTexture;
   }
 
   /** Releases all owned GPU resources; call after submitting pending rendering. Idempotent. */
   destroy(): void {
     if (this.destroyed) return;
-    this.destroyed = true;
     this.destroyHistories();
+    this.destroyed = true;
     this.accumulatePipeline.destroy();
     for (const pipeline of this.sharpenPipelines.values()) pipeline.destroy();
     this.sharpenPipelines.clear();
@@ -526,13 +573,17 @@ export class TemporalUpscaler {
     return pipeline;
   }
 
-  /** Releases framebuffers and their explicitly owned attachments. */
+  private assertIdle(): void {
+    if (this.pendingFrame) throw new Error('Complete the pending upscaler frame first');
+  }
+
+  /** Releases both framebuffers and their owned history textures. */
   private destroyHistories(): void {
-    for (const history of this.histories) {
-      history.framebuffer.destroy();
-      history.color.destroy();
-      history.auxiliary.destroy();
-    }
-    this.histories = [];
+    this.assertIdle();
+    if (!this.history) return;
+    for (const framebuffer of this.history.framebuffers.values()) framebuffer.destroy();
+    this.history.color.destroy();
+    this.history.auxiliary.destroy();
+    this.history = undefined;
   }
 }

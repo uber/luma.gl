@@ -75,7 +75,6 @@ export const GPU_DATA_ANALYSIS_TEMPLATE = `
           <h2>Plan on the CPU. Filter on the GPU.</h2>
           <p>Use the loaders.gl 5.0 query syntax against the GPU buffers driving the charts above.</p>
         </div>
-        <span class="lab-badge">ZERO ROW COPIES</span>
       </div>
 
       <div class="expression-editor">
@@ -87,7 +86,8 @@ export const GPU_DATA_ANALYSIS_TEMPLATE = `
         <div class="expression-code">
           <p><span>01</span> <i>const</i> predicate = <b>parseSQLPredicate</b>(<em>'value &gt; :threshold'</em>, {preserveParameters: true});</p>
           <p><span>02</span> <i>const</i> query = <b>planGPUDataFrameQuery</b>(frame, {</p>
-          <p><span>03</span>   predicate, columns: [<em>'category'</em>, <em>'value'</em>] });</p>
+          <p><span>03</span>   predicate, columns: [<em>'category'</em>, <em>'value'</em>], parameters: {threshold} });</p>
+          <p><span>04</span> graph.<b>add</b>(query, {id: <em>'sql-filter'</em>});</p>
         </div>
         <div class="live-expression">
           <span>LIVE EXPRESSION</span>
@@ -109,8 +109,10 @@ export const GPU_DATA_ANALYSIS_TEMPLATE = `
         <article class="preview-metric"><span>GPU VALUE PREVIEW</span><strong data-gpu-dataframe-preview>—</strong></article>
       </div>
 
+      <div class="groups" data-gpu-dataframe-groups aria-label="Selected counts and means by category"></div>
+
       <p class="query-status" data-gpu-dataframe-result role="status" aria-live="polite">
-        Parse a portable loaders.gl predicate and filter Arrow-backed GPU columns without copying rows.
+        Filter Arrow-backed GPU columns without copying rows into a new table, then count and average the selected rows by category.
       </p>
     </section>
 
@@ -436,6 +438,7 @@ export const GPU_DATA_ANALYSIS_STYLES = `
   }
 
   .query-metrics { margin-top: 18px; }
+  .query-metrics + .groups:empty { display: none; }
   .query-metrics article { background: rgba(10, 16, 24, 0.6); }
   .query-metrics .preview-metric strong { color: var(--amber); font-size: 12px; }
 

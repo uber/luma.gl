@@ -12,7 +12,7 @@ export type GPUH3CellBoundaryProps = Omit<GPUDGGSCellBoundaryProps, 'family'>;
 
 /** Expands packed H3 cells with the shared DGGS boundary contract. */
 export class GPUH3CellBoundary extends GPUDGGSCellBoundary {
-  /** Selects the H3 boundary kernel. */
+  /** @deprecated Use `graph.add(gpuDGGSCellBoundary, {...props, family: 'h3'})`. */
   constructor(props: GPUH3CellBoundaryProps) {
     super({...props, family: 'h3'});
   }

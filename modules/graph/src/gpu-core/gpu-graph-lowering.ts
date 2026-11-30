@@ -15,24 +15,24 @@ import type {
   GPUGraphTextureView
 } from './gpu-graph-value';
 import type {GPUOperationPredicate} from './gpu-control-flow-operation';
-import type {GPUOperation, GPUGraphOperation} from './gpu-operation';
+import type {GPUGraphOperationInstance, GPUGraphStep} from './gpu-operation';
 export type GPUGraphBackendCapabilities = {
   backend: string;
   gpuConditionals: boolean;
   nativeLoops: boolean;
   childGraphs: boolean;
 };
-export type GPUOperationLoweringDecision = {
+export type GPUGraphOperationLoweringDecision = {
   operationId: string;
   operationType: string;
   lowering: string;
   reason: string;
 };
-export type GPUOperationLoweringContext<Parameters = void> = {
+export type GPUGraphOperationLoweringContext<Parameters = void> = {
   graph: GPUCommandGraph<Parameters>;
   capabilities: GPUGraphBackendCapabilities;
-  lower: (operation: GPUGraphOperation) => void;
-  lowerConditional: (predicate: GPUOperationPredicate, operation: GPUGraphOperation) => void;
+  lower: (operation: GPUGraphStep) => void;
+  lowerConditional: (predicate: GPUOperationPredicate, operation: GPUGraphStep) => void;
   resolveScalar: <T extends 'float32' | 'uint32' | 'sint32'>(
     scalar: GPUGraphScalar<T> | string
   ) => GPUScalar<T>;
@@ -45,17 +45,17 @@ export type GPUOperationLoweringContext<Parameters = void> = {
   resolveTextureView: <Format extends TextureFormat>(
     texture: GPUGraphTexture<Format> | GPUGraphTextureView<Format> | string
   ) => GraphTextureView<Format>;
-  recordDecision: (decision: GPUOperationLoweringDecision) => void;
+  recordDecision: (decision: GPUGraphOperationLoweringDecision) => void;
 };
-export type GPUOperationLowerer<
+export type GPUGraphOperationLowerer<
   Parameters = void,
-  Operation extends GPUOperation = GPUOperation
-> = (operation: Operation, context: GPUOperationLoweringContext<Parameters>) => void;
+  Operation extends GPUGraphOperationInstance = GPUGraphOperationInstance
+> = (operation: Operation, context: GPUGraphOperationLoweringContext<Parameters>) => void;
 /** Immutable compilation input; compose sets with ordinary array spread. */
-export type GPUOperationLowering<
+export type GPUGraphOperationLowering<
   Parameters = void,
-  Operation extends GPUOperation = GPUOperation
+  Operation extends GPUGraphOperationInstance = GPUGraphOperationInstance
 > = Readonly<{
   type: string;
-  lower(operation: Operation, context: GPUOperationLoweringContext<Parameters>): void;
+  lower(operation: Operation, context: GPUGraphOperationLoweringContext<Parameters>): void;
 }>;

@@ -198,6 +198,90 @@ Validation compares GPU results with CPU references for filtering, grouped aggre
 sorting, and unique-right joins. This benchmark's bounded result readback is explicit and optional;
 ordinary GPU Dataframe query execution never reads source rows or results back implicitly.
 
+## Contribute a query to an enclosing graph
+
+Use `graph.add(query, {id})` when another GPU operation needs the query's results in the same
+command graph. Give each contribution a unique ID. The result exposes the selected columns and
+their validity sidecars, the selection mask, compacted row IDs, and one selected count per batch.
+Column views retain source row order and batch boundaries. Use the selection mask to distinguish
+filtered rows from selected rows, and use the column validity mask to distinguish nulls.
+
+```ts
+using graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
+const query = frame.filter(column('fare').isValid()).select(['fare']);
+graph.add(query, {id: 'valid-fares'});
+const result = graph.getContribution<GPUDataFrameQueryContribution>('valid-fares');
+const fare = result.getColumn('fare');
+addFareConsumer(graph, fare.values, result.selectionMask, fare.validity);
+
+using compiledGraph = graph.compile();
+compiledGraph.encode(commandEncoder, {parameters: {}});
+device.submit(commandEncoder.finish());
+```
+
+Here `addFareConsumer` is application code that adds downstream work to the same graph.
+`getColumn()` preserves the physical format from the result schema, so a typed
+`float32` column can pass straight to a GPU reduction. The
+[GPU Data Analysis example](/examples/experimental/gpu-data-analysis) uses the selection mask
+for grouped counts and means and gathers a short preview from the selected row IDs.
+Use `result.query(source => ...)` to filter or project that result in the same graph. The second
+query receives the projected schema and intersects its filter with the first query's GPU selection.
+The columns remain aligned to their original batches and the active counts stay on the GPU.
+
+```ts
+graph.add(
+  result.query(source => source.filter(column('fare').greaterThan(literal(20)))),
+  {id: 'high-fares'}
+);
+```
+
+The callback builds a row query from the supplied source. Contribute it before compiling the
+original graph. When handling results from different query shapes, check
+`result.supportsQueryChaining` before building the next query. Ordered results expose
+`ordering.rowIndices` and `ordering.selectedCounts`; a GPU consumer can use those views directly
+to visit rows in order. Materialize that order if another DataFrame query needs it.
+
+The builder owns the contribution until compilation transfers ownership to the compiled graph.
+Scope exit releases the contribution through whichever graph owns it. Use `query.compile(graph)` to own and execute the
+query as a standalone unit.
+
+### Contribute grouped results
+
+Reuse `graph.add(query, {id})` for a dense grouped DataFrame query.
+
+```ts
+import type {GPUDataFrameGroupedAggregationContribution} from '@luma.gl/graph/gpu-dataframe';
+
+const query = trips.groupBy('category').aggregate({totalFare: {sum: 'fare'}});
+graph.add(query, {id: 'fare-by-category'});
+const groups = graph.getContribution<
+  GPUDataFrameGroupedAggregationContribution<{category: 'uint32'; totalFare: 'float32'}>
+>('fare-by-category');
+const {values, validity} = groups.getColumn('totalFare');
+// Declare both views as reads in a downstream command before compiling.
+```
+
+Dense grouping keeps a row for every category. A nullable metric's validity identifies groups
+where it received a value. Grouped SQL queries can also expose GPU-selected group rows and
+ordering. The enclosing graph owns the grouped buffers through compilation and execution.
+
+### Contribute a bounded join
+
+```ts
+import type {GPUDataFrameJoinContribution} from '@luma.gl/graph/gpu-dataframe';
+
+const join = trips.leftJoin(accounts, {leftOn: 'accountId', rightOn: 'id'});
+graph.add(join, {id: 'enriched', rightColumns: {accountScore: 'score'}});
+const results = graph.getContribution<GPUDataFrameJoinContribution>('enriched');
+const score = results.getColumn('accountScore');
+// Use the left-row selection, the right-value validity, and the GPU diagnostics in the consumer.
+addAccountConsumer(graph, score.values, score.validity, results.selectionMask, results.contractViolation);
+```
+
+The graph retains both sources until it is destroyed. Right projections stay aligned to the
+original left batches. Compacted right row identifiers line up with the published left row
+identifiers. Consume the required counts and overflow flags when output capacity is bounded.
+
 ## Ownership, fallback, and intentional limits
 
 `ownership: 'borrowed'` is the default: destroying a dataframe or its projections does not destroy
@@ -256,7 +340,7 @@ implicit scalar broadcasting, vector ordering and SQL unsigned array syntax.
 ```ts
 const position = vector('float32x3', [column('x'), column('y'), column('z')]);
 const query = frame.withColumn('position', position, {format: 'float32x3'});
-const compiled = query.compile(graph);
+const compiledGraph = query.compile(graph);
 ```
 
 Use `vectorColumn('position')` to reference an existing packed vector column in

@@ -74,6 +74,13 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
         format: 'float32',
         expected: [14, -2, 12]
       },
+      {
+        name: 'above',
+        expression: 'positions > 0',
+        format: 'uint32x3',
+        expected: [1, 1, 0, 0, 0, 1, 1, 0, 1]
+      },
+      {name: 'unsignedAbove', expression: 'ids.x > ids.y', format: 'uint32', expected: [1, 1, 0]},
       {name: 'length', expression: 'length(positions)', format: 'float32', expected: [5, 3, 6]},
       {
         name: 'length4',

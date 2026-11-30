@@ -127,6 +127,7 @@ export function getProjectionProgramMetadata(
       index,
       operation: operation.type,
       arithmetic:
+        program.arithmetic === 'float32' ||
         operation.type === 'web-mercator' ||
         operation.type === 'transverse-mercator' ||
         operation.type === 'lambert-conformal-conic' ||

@@ -13,9 +13,8 @@ without pulling a large cell column back to JavaScript.
 | --- | --- | --- |
 | Packed `uint32x2` cell IDs | validation → topology decode → spherical projection | `float32x2` longitude/latitude or `float32x3` unit vectors |
 
-The same command-graph operation powers the family-specific [`gpu-h3`](./gpu-h3) and
-[`gpu-a5`](./gpu-a5) modules. Use those typed adapters when the grid is known in advance. Use
-`GPUDGGSCellProjection` when a planner or application selects the grid at runtime.
+The same operation projects centers for [H3](./gpu-h3) and [A5](./gpu-a5). Set the
+`family` from your source data or application configuration.
 
 ## Live benchmark
 
@@ -29,32 +28,49 @@ Benchmark input is already resident when timing begins. Upload, shader compilati
 readback are deliberately excluded. That makes the result representative of a projection pass
 inside a larger GPU pipeline, not a claim about end-to-end file ingestion.
 
-## One contract, three entry points
+## Project cell centers
 
-| Entry point | Primary class | Best fit |
-| --- | --- | --- |
-| `@luma.gl/graph/gpu-dggs` | `GPUDGGSCellProjection` | Runtime-selected H3/A5 workflows and reusable planners |
-| `@luma.gl/graph/gpu-h3` | `GPUH3CellProjection` | H3-specific pipelines and the clearest static types |
-| `@luma.gl/graph/gpu-a5` | `GPUA5CellProjection` | A5-specific pipelines and the clearest static types |
-
-All three classes implement `GPUCommandGraphContributor`. They add one bounded compute pass; they
-do not submit commands, allocate hidden result buffers, or read output back.
+Use `gpuDGGSCellProjection` for both H3 and A5. Choose the grid with `family` and
+choose longitude/latitude degrees or unit vectors with `projection`.
 
 ```ts
-import {GPUDGGSCellProjection} from '@luma.gl/graph/gpu-dggs';
+import {gpuDGGSCellProjection} from '@luma.gl/graph/gpu-dggs';
 
-new GPUDGGSCellProjection({
-  family: selectedGrid, // 'h3' | 'a5'
-  cells,
-  output: centers,
-  validity,
-  projection: 'unit-vector'
-}).addToGraph(graph);
+graph.addInput('cells', {type: 'vector', format: 'uint32x2'});
+graph.add(gpuDGGSCellProjection, {
+  family: 'h3',
+  cells: 'cells',
+  output: 'centers',
+  validity: 'validCenters'
+});
 ```
+
+The named outputs inherit the row count and chunk boundaries of `cells`. Pass
+`centers` and `validCenters` to `gpuProjectCoordinates` to transform geographic centers
+while keeping invalid rows masked.
+
+In a caller-owned command graph, pass a concrete view. Supply destination views or let the
+graph allocate them.
+
+```ts
+import type {GPUDGGSCellProjectionResult} from '@luma.gl/graph/gpu-dggs';
+
+commandGraph.add(gpuDGGSCellProjection, {
+  id: 'centers',
+  family: 'a5',
+  cells,
+  validity: true,
+  projection: 'unit-vector'
+});
+const centers = commandGraph.getContribution<GPUDGGSCellProjectionResult<'float32x3'>>('centers');
+```
+
+`centers.output` can feed a vertex input or compute pass. The command graph owns
+allocated output buffers. It borrows any destination passed as `output` or `validity`.
 
 ## GPU data contract
 
-`cells` is a packed `GraphDataView<'uint32x2'>`. The default `wordOrder: 'little-endian'` expects
+`cells` supplies packed `uint32x2` rows. The default `wordOrder: 'little-endian'` expects
 the low 32-bit word first and matches a native `BigUint64Array` on the browser platforms WebGPU
 targets. Set `wordOrder: 'high-low'` for canonical high-word-first storage.
 
@@ -88,7 +104,7 @@ to compose with existing graph operations.
 | Cull invalid data | projection with validity → `GPUCompaction` |
 | Aggregate spatial metrics | unit vectors → expression/filter → reduction |
 | Publish coordinates to the CPU | projection → explicit readback ring |
-| Switch grids at runtime | planner chooses `family` → `GPUDGGSCellProjection` |
+| Switch grids at runtime | pass `family` to `gpuDGGSCellProjection` |
 
 The fixed H3 icosahedron basis is currently a 960-byte module-scope WGSL constant. A storage-buffer
 table would add a binding and upload without reducing the working set. The shared family-neutral
@@ -97,31 +113,28 @@ adapter-specific table path could be added later without changing application gr
 
 ## Resident cell boundaries
 
-Use `GPUDGGSCellBoundary` to generate closed cell paths from packed resident keys.
-Use `GPUH3CellBoundary` or `GPUA5CellBoundary` from the family subpath when the
-family is known at compile time. The boundary family type includes S2, quadkey, and geohash independently of the center projection family type.
+Use `graph.add(gpuDGGSCellBoundary, props)` to generate a closed ring from each packed key.
+The definition supports H3, A5, S2, quadkey, and geohash.
 
 ```ts
-import {GPUDGGSCellBoundary, getDGGSCellBoundaryCapacity} from '@luma.gl/graph/gpu-dggs';
+import {gpuDGGSCellBoundary, type GPUDGGSCellBoundaryResult} from '@luma.gl/graph/gpu-dggs';
 
-const family = 'a5';
-const capacity = getDGGSCellBoundaryCapacity(family);
 const cells = graph.createDataView(inputHandle, {format: 'uint32x2', length: cellCount});
-const vertices = graph.createDataView(outputHandle, {
-  format: 'float32x2',
-  length: cellCount * capacity
-});
-const counts = graph.createDataView(countHandle, {format: 'uint32', length: cellCount});
-
-new GPUDGGSCellBoundary({family, cells, vertices, counts}).addToGraph(graph);
+graph.add(gpuDGGSCellBoundary, {id: 'rings', family: 'a5', cells, counts: true});
+const {vertices, counts} = graph.getContribution<GPUDGGSCellBoundaryResult<'float32x2'>>('rings');
 ```
 
-Register one operation per physical source chunk. The input, vertices, and optional
-counts use separate caller-owned storage buffers. The caller compiles, encodes, and
-submits the graph. Vertex row `i * capacity` starts the path for input row `i`.
+Pass `vertices` directly to `graph.add(gpuProjectCoordinates, {id, input: vertices, program})`
+to project them in the same command graph. Keep the DGGS counts to identify valid rings and
+their closing vertices.
+
+Add one contribution per physical source chunk. Supply `vertices` and `counts` views to
+borrow caller-owned output buffers. Use `counts: true` to allocate a transient count buffer,
+or omit it when the consumer can use the padded slot directly. Input keys and each output
+use separate storage buffers. The caller compiles, encodes, and submits the graph.
+Vertex row `i * getDGGSCellBoundaryCapacity(family)` starts the path for input row `i`.
 Coordinates are longitude/latitude in degrees. Choose `float32x4` for the
-`[longitude, latitude, 0, 0]` layout used by existing split-position consumers.
-This layout retains Float32 coordinate precision.
+`[longitude, latitude, 0, 0]` layout used by split-position consumers.
 
 The optional count includes the closing point. A count of zero identifies an invalid or
 unsupported key, whose slot is zero-filled. Valid short paths repeat their first vertex
@@ -144,6 +157,48 @@ H3 slots increased from seven to eleven. Allocate with
 The Arrow adapter uses eleven positions per H3 row and pads shorter rings with their
 first vertex. Icosahedron face crossings are part of the H3 ring. Antimeridian
 splitting for a specific map viewport remains a consumer operation.
+
+### Project boundaries in a GPUGraph
+
+Use the same operation for H3 and A5. The graph creates one vertex chunk and one count chunk per
+cell chunk. A downstream projection consumes the named vertex vector directly.
+
+```ts
+import {GPUGraph} from '@luma.gl/graph';
+import {gpuDGGSCellBoundary} from '@luma.gl/graph/gpu-dggs';
+import {gpuProjectCoordinates} from '@luma.gl/graph/gpu-project';
+
+const graph = new GPUGraph();
+graph.addInput('cells', {type: 'vector', format: 'uint32x2'});
+graph
+  .add(gpuDGGSCellBoundary, {
+    family: 'h3', // Use 'a5' for A5 cell IDs.
+    cells: 'cells',
+    vertices: 'longitudeLatitude',
+    counts: 'counts'
+  })
+  .add(gpuProjectCoordinates, {
+    program: projection, // A compiledGraph projection accepting float32x2 longitude/latitude.
+    input: 'longitudeLatitude',
+    output: 'projected'
+  });
+
+const compiledGraph = graph.compile(device, {
+  outputs: {projected: {type: 'vector', format: 'float32x2'}, counts: {type: 'vector', format: 'uint32'}}
+});
+const {projected, counts} = await compiledGraph.run({inputs: {cells}});
+```
+
+Within each projected chunk, cell row `i` begins at
+`i * getDGGSCellBoundaryCapacity(family)`. The matching count gives the length of its closed
+ring. Skip rows with count zero and ignore vertices past each ring's count. Fixed slots let the
+graph allocate storage from the bound chunk lengths before the GPU writes the actual counts.
+
+The [Global Grids example](/examples/arrow/arrow-dggs-polygons) uses this sequence for both packed Uint64 and UTF-8 inputs.
+It records boundary generation and projection on the render encoder, then draws directly from
+the projected vertex and count buffers. Each line instance can recover its source cell within the chunk by
+dividing the instance index by the number of segment slots per cell. The shader skips zero
+counts and padded segments, so invalid cells do not shift later rows.
 
 ## Compact H3 boundaries
 

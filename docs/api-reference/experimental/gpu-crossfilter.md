@@ -51,7 +51,7 @@ buffer to update its visible counts and distributions.
 
 ```ts
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
-import {GPUCrossfilter} from '@luma.gl/graph/gpu-crossfilter';
+import {gpuCrossfilter, type GPUCrossfilterResult} from '@luma.gl/graph/gpu-crossfilter';
 
 const graph = new GPUCommandGraph(device);
 const longitude = graph.importGPUVector('longitude', longitudeVector);
@@ -59,7 +59,7 @@ const latitude = graph.importGPUVector('latitude', latitudeVector);
 const value = graph.importGPUVector('value', valueVector);
 const category = graph.importGPUVector('category', categoryVector);
 
-const filter = new GPUCrossfilter(graph, {
+graph.add(gpuCrossfilter, {
   id: 'linked-dashboard',
   dimensions: [
     {id: 'map', kind: 'bounds', x: longitude, y: latitude},
@@ -86,15 +86,16 @@ const filter = new GPUCrossfilter(graph, {
   outputMask: combinedSelectionMask
 });
 
-filter.addToGraph(graph);
-const compiled = graph.compile();
+const {controller, getViewMask} = graph.getContribution<GPUCrossfilterResult>('linked-dashboard');
+// Pass getViewMask('distribution') to downstream GPU work before compiling.
+const compiledGraph = graph.compile();
 
-filter.setBounds('map', [minimumLongitude, minimumLatitude, maximumLongitude, maximumLatitude]);
-filter.setRange('value', [20, 40]);
-filter.setRange('category', [categoryId, categoryId]);
+controller.setBounds('map', [minimumLongitude, minimumLatitude, maximumLongitude, maximumLatitude]);
+controller.setRange('value', [20, 40]);
+controller.setRange('category', [categoryId, categoryId]);
 
 const encoder = device.createCommandEncoder({id: 'linked-dashboard-update'});
-compiled.encode(encoder, {parameters: undefined});
+compiledGraph.encode(encoder, {parameters: undefined});
 device.submit(encoder.finish());
 ```
 
@@ -106,11 +107,46 @@ Histogram and group views exclude their own associated selection by default, ret
 distribution while that view is brushed. Set `includeOwnSelection: true` when a view should include
 its own predicate. Visibility views publish stable compacted row identifiers and a visible count;
 mask views publish source-aligned selection flags for custom rendering or compute work.
+Omit a mask view's `output` to borrow its effective mask directly, with no additional copy.
+A histogram or group that includes all rows can return `undefined` from `getViewMask()`.
 
 Selections accept packed `float32`, `sint32`, and `uint32` scalar inputs. Chunked `GPUVector` inputs
 retain their original ordered chunk boundaries; chunking is not distributed or multi-GPU execution.
-Call `filter.clear(dimensionId)`, `filter.clearAll()`, or `filter.destroy()` as the application
-updates or releases its selections.
+Use `controller.clear(dimensionId)` or `controller.clearAll()` to reset selections between
+encodings. The compiled graph owns the controller's GPU controls. Destroy the builder if
+you abandon it before compiling, or destroy the compiled graph to release the controls.
+
+## Feed an interactive selection into vector search
+
+Use `gpuCrossfilterSelection` to contribute a single interactive predicate to an existing
+command graph. In this example, the category column and the embedding dataset share source
+row order and chunk boundaries.
+
+```ts
+import {gpuCrossfilterSelection, type GPUCrossfilterSelectionResult} from '@luma.gl/graph/gpu-crossfilter';
+import {gpuSimilaritySearch} from '@luma.gl/graph/gpu-vector-search';
+
+graph.add(gpuCrossfilterSelection, {id: 'brush', kind: 'range', input: category});
+const brush = graph.getContribution<GPUCrossfilterSelectionResult>('brush');
+
+graph.add(gpuSimilaritySearch, {
+  id: 'neighbors', dataset, queries, k: 8, filterMask: brush.mask
+});
+
+const compiledGraph = graph.compile();
+brush.setRange([selectedCategory, selectedCategory]);
+const encoder = device.createCommandEncoder();
+compiledGraph.encode(encoder, {parameters: undefined});
+device.submit(encoder.finish());
+```
+
+Get the contribution while building the graph. Retain its controls to change the filter before
+subsequent encodes. The compiled graph owns the control buffer and mask storage. The existing
+`GPUCrossfilter` controller coordinates multiple dimensions and self-excluding views.
+
+The same mask can filter a DataFrame query and a reusable IVF-flat search. Both consumers use
+source row positions for the mask, and IVF-flat returns its indexed stable row IDs.
+See [Reuse an index as filters change](/docs/api-reference/graph/gpu-vector-search#reuse-an-index-as-filters-change).
 
 ## Core concepts and data model
 
@@ -185,3 +221,20 @@ GPU execution.
 See [GPU Primitives and Command Graphs](/docs/api-reference/experimental/gpu-core) for the
 underlying compute infrastructure and [GPU Coordinate Projection](/docs/api-reference/experimental/gpu-project)
 for another browser-native GPU data workflow.
+
+### Feed a selection into vector search
+
+```ts
+graph.add(gpuCrossfilterSelection, {id: 'brush', kind: 'range', input: categories});
+const brush = graph.getContribution('brush', gpuCrossfilterSelection);
+graph.add(gpuIVFFlatSearch, {id: 'neighbors', index, queries, k: 8, probeCount: 2, filterMask: brush.mask});
+const neighbors = graph.getContribution('neighbors', gpuIVFFlatSearch);
+```
+
+Import `gpuIVFFlatSearch` from `@luma.gl/graph/gpu-vector-search`. Supply the
+category column in the index's source-row order with the same chunk boundaries.
+The shared `GPURowSelectionMask` uses one packed `uint32` per row. Zero excludes
+the row and any nonzero value includes it. A chunk may be a view into a larger
+buffer. The graph orders the selection before the search, so the mask stays on
+the GPU between the two steps. Call `brush.setRange([minimum, maximum])` to
+update the selection before encoding.

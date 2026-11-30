@@ -6,16 +6,41 @@ integration → ping-pong storage buffers. Renderers consume the buffers directl
 There is no particle readback or runtime dependency on loaders.gl.
 
 ```ts
-const flow = new ScientificFlowGraph(device, {
-  input: vectorField,
-  particleCount: 262144,
-  lifetime: 45,
-  integrator: 'rk4' // default; 'rk2' selects midpoint integration
+import {gpuAdvectParticles} from '@luma.gl/graph/experimental-simulation';
+
+graph.addInput('particles', {type: 'vector', format: 'float32x4'});
+graph.addInput('wind', {type: 'texture', format: 'rgba32float'});
+graph.addInput('seconds', {type: 'scalar', format: 'float32'});
+graph.add(gpuAdvectParticles, {
+  particles: 'particles', velocityField: 'wind', deltaTime: 'seconds', output: 'advected'
 });
-const state = flow.step(1 / 60); // Buffer: normalized x, y, age, generation
-// Bind state and flow.previous as read-only storage buffers when rendering.
-flow.destroy();
+graph.add(gpuExpression, {output: 'positions', expression: 'advected.xy'});
 ```
+
+Each output row contains normalized x, y, age and generation. Bind a packed
+`float32x4` vector with 16-byte-aligned rows and a scientific field texture.
+The output inherits the input partition. The default field is a collocated
+Cartesian unit square. Pass the uploaded field's bounds, coordinates, layout
+and periodicLongitude when they differ. RK4 is the default; RK2 is also supported.
+Supply a nonnegative timestep within the field's stable substep limit
+(at most 1/30 second). An optional uint32 `frame` input varies the respawn seed.
+
+For moving fields, pass `interval: {nextVelocityField, elapsedTime, duration}`.
+The first two values name a second texture and a float32 scalar. Duration is the
+positive time between snapshots in seconds. Both textures describe the same
+grid. Bind elapsed time relative to the first snapshot and end the step within
+the interval. The kernel samples both snapshots at each Runge–Kutta stage.
+
+Each prepared execution binds its own timestep, so multiple steps can share
+one encoder. Pass the first execution's `outputs.advected` as the next execution's
+particle input, encode in order, then submit once. Release the executions
+after submission and release their output vectors after their consumers finish.
+
+Use `ScientificFlowGraph` for controller-managed playback as in Vector Observatory.
+It maintains the simulation clock, advances bounded substeps, and rotates
+resident snapshots. Its existing low-level recording API uses shared uniforms;
+submit each recording before recording the next. Both paths use the same kernel
+and compute-node builder.
 
 The structural input contract accepts the normalized regular grids produced by
 loaders.gl's experimental ScientificVectorField adapter (visgl/loaders.gl#4312).

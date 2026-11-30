@@ -11,7 +11,7 @@ import type {
   GPUCommandGraphRenderNode
 } from './gpu-command-graph-types';
 
-/** Execution-layer node scheduled by a GPUCommandGraph. Never a semantic GPUOperation. */
+/** Execution-layer node scheduled by a GPUCommandGraph. Never a semantic GPUGraphOperationInstance. */
 export type GPUCommandNode<Parameters = void> = GPUCommandGraphNode<Parameters>;
 export type GPUComputeCommandNode<Parameters = void> = GPUCommandGraphComputeNode<Parameters>;
 export type GPURenderCommandNode<Parameters = void> = GPUCommandGraphRenderNode<Parameters>;
@@ -23,12 +23,29 @@ export interface GPUCommandNodeProducer<Parameters = void> {
   getCommandNodes(graph: GPUCommandGraph<Parameters>): readonly GPUCommandNode<Parameters>[];
 }
 
-/** A concrete command, a leaf primitive, or a recursively composed group of execution nodes. */
-export type GPUNode<Parameters = void> =
+/** Symbol implemented by a library to contribute configured work through command graph add(). */
+export const gpuCommandGraphContribution = Symbol.for('@luma.gl/graph/command-graph-contribution');
+
+/** A result and the resources whose ownership transfers to the command graph. */
+export type GPUCommandGraphContribution<Result extends object = object> = {
+  readonly result: Result;
+  destroy?(): void;
+};
+
+/** Adds configured work and transfers its resources to the enclosing command graph. */
+export interface GPUCommandGraphContributor<Parameters, Options extends {id: string}> {
+  [gpuCommandGraphContribution](
+    graph: GPUCommandGraph<Parameters>,
+    options: Options
+  ): GPUCommandGraphContribution;
+}
+
+/** An execution input that the command graph expands depth-first until it reaches concrete commands. */
+export type GPUGraphNode<Parameters = void> =
   | GPUCommandNode<Parameters>
-  | GPUCommandNodeProducer<Parameters>
-  | {getNodes(): readonly GPUNode<Parameters>[]}
-  | readonly GPUNode<Parameters>[];
+  | {getCommandNodes(graph: GPUCommandGraph<Parameters>): readonly GPUGraphNode<Parameters>[]}
+  | {getNodes(): readonly GPUGraphNode<Parameters>[]}
+  | readonly GPUGraphNode<Parameters>[];
 
 /** Adds one already-constructed execution node to a command graph. */
 export function addGPUCommandNode<Parameters>(

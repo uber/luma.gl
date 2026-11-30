@@ -69,7 +69,7 @@ is the default result representation.
 
 ```typescript
 import {CPUData, CPUVector} from '@luma.gl/graph/gpu-data';
-import {GPUCPUOperation} from '@luma.gl/graph';
+import {cpuCallback} from '@luma.gl/graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 const source = new CPUVector({
@@ -81,7 +81,7 @@ const source = new CPUVector({
 });
 const graph = new GPUSimpleGraph();
 graph.addInput('source', {type: 'vector', format: 'float32'});
-graph.add(new GPUCPUOperation({
+graph.add(cpuCallback.bind({
   id: 'double', inputs: {values: 'source'},
   outputs: {result: {type: 'vector', format: 'float32'}},
   execute({inputs}) {
@@ -92,14 +92,14 @@ graph.add(new GPUCPUOperation({
     }))}};
   }
 }));
-const compiled = graph.compile(device, {
+const compiledGraph = graph.compile(device, {
   outputs: {result: {type: 'vector', format: 'float32'}}, outputLocations: {result: 'cpu'}
 });
 try {
-  const {result} = await compiled.run({inputs: {source}});
+  const {result} = await compiledGraph.run({inputs: {source}});
   // result retains CPU storage; CPUVector has no destroy() method.
 } finally {
-  compiled.destroy();
+  compiledGraph.destroy();
 }
 ```
 
@@ -116,7 +116,7 @@ GPU input → GPU producer ─ readback ─┬→ CPU consumer A
 ```
 
 Transfers are demand-driven, not optimizations inferred from callback code. The executor
-knows that a `GPUCPUOperation` executes on CPU; it does not inspect its JavaScript body.
+knows that a `cpuCallback` step executes on CPU; it does not inspect its JavaScript body.
 CPU callbacks can return promises, but do not automatically run in workers.
 
 Readback introduces a submission/synchronization boundary. A CPU consumer cannot read GPU
@@ -197,7 +197,7 @@ it does not update a deck.gl layer, schedule redraws, or dispose a layer's previ
 | --- | --- |
 | `new CPUData({buffer, format, length, ...layout})` | Borrow one buffer/view. Supplied byteOffset is relative to the view; stored byteOffset is absolute in its underlying buffer. Optional stride, flattened count, offsets and bitmap describe storage. |
 | `new CPUVector({name?, format, data})` | Preserve ordered compatible chunks. CPU memory is garbage-collected; no destroy method. |
-| `new GPUCPUOperation({id, inputs, outputs, execute})` | Named reads and typed results. Callback receives scalars or CPU snapshots with chunks/pack(); returns typed arrays or explicit chunks, synchronously or asynchronously. Dynamic output lengths resolve after execution. |
+| `cpuCallback.bind({id, inputs, outputs, execute})` | Named reads and typed results. Callback receives scalars or CPU snapshots with chunks/pack(); returns typed arrays or explicit chunks, synchronously or asynchronously. Dynamic output lengths resolve after execution. |
 | `compile(device, {outputs, outputLocations})` | Select escaped results. Omitted location means GPU. Descriptor selections infer CPU result types from the requested locations. |
 | `new CPUProjectionOperation({id, input, output, format, projection})` | Flat Float32 xy/xyz forward projection. Copies inputs and awaits the transform; CRS/loading/axis semantics remain caller-owned. |
 | `new CoordinateProjectionGraph(device, {format, projection})` | Compile the point preparation pipeline. `run(source)` returns independent `{positions, destroy()}` results. |

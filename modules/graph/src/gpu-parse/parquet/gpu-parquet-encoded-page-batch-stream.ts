@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../../utils/graph-dispose';
 import {Buffer, type CommandEncoder, type Device} from '@luma.gl/core';
 import {
   GPUCommandGraph,
@@ -10,7 +11,7 @@ import {
   type GPUCommandGraphEncoding
 } from '@luma.gl/graph/gpu-core';
 import {
-  addGPUParquetEncodedPageBatchToGraph,
+  gpuDecodeParquetPageBatch,
   type GPUParquetEncodedPageBatch
 } from './gpu-parquet-encoded-page-batch';
 import type {GPUParquetEncodedPageBatchPlan} from './parquet-encoded-page-batch';
@@ -293,6 +294,11 @@ export class GPUParquetEncodedPageBatchStream<Parameters = void, Output = unknow
     return new Promise((resolve, reject) => this.waiters.push({plan, resolve, reject}));
   }
 
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
+  }
+
   /** Rejects queued acquisitions and destroys idle slots; active slots are destroyed on release. */
   destroy(): void {
     if (this.destroyed) return;
@@ -334,7 +340,9 @@ export class GPUParquetEncodedPageBatchStream<Parameters = void, Output = unknow
     });
     let output: Output | undefined;
     try {
-      const batch = addGPUParquetEncodedPageBatchToGraph(graph, templatePlan, inputBuffer);
+      const id = `${graph.id}-decode`;
+      graph.add(gpuDecodeParquetPageBatch, {id, plan: templatePlan, inputBuffer});
+      const batch = graph.getContribution(id, gpuDecodeParquetPageBatch);
       output = this.props.configureGraph({graph, batch, slotIndex});
       const compiled = graph.compile();
       return {inputBuffer, compiled, batch, output, destroyed: false};

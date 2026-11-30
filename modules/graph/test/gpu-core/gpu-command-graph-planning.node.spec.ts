@@ -98,6 +98,22 @@ it('GPUCommandGraph execution planning rejects invalid budgets', () => {
   ).toThrow(/maximumReadByteLength must be a positive safe integer/);
 });
 
+it('splits before a named node while respecting tighter budgets', () => {
+  const preflight = {
+    nodes: ['a', 'b', 'c', 'draw'].map(id => makeNode(id, 1)),
+    annotatedNodeCount: 4
+  };
+  const steps = (breakBeforeNode: string) =>
+    getGPUCommandGraphExecutionPlan(
+      preflight,
+      {maximumInvocationCount: 2},
+      {breakBeforeNode}
+    ).steps.map(step => step.nodeCount);
+  expect(steps('draw')).toEqual([2, 1, 1]);
+  expect(steps('a')).toEqual([2, 2]);
+  expect(() => steps('missing')).toThrow(/missing/);
+});
+
 it('GPUCommandGraph execution planning controls coherent partial publication', () => {
   const preflight = {
     nodes: [

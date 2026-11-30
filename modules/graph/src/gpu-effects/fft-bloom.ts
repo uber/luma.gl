@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import {encodeComputePipeline, type ComputePipelineDefinition} from './compute-pipeline';
 
 import {type BoundKernel, createBoundKernel} from '../gpu-core/utils/bound-kernel';
@@ -19,6 +20,10 @@ import {
   GPUFFT2D,
   makeGPUFFT2DStats,
   GPUCommandGraph,
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUGraphFrame,
+  type GraphTextureHandle,
   type CompiledGPUCommandGraph
 } from '@luma.gl/graph/gpu-core';
 import {
@@ -104,6 +109,59 @@ export type GPUConvolutionBloomEncodeOptions = {
   /** Optional sampled dirt texture used when lens.dirtIntensity is positive. */
   lensDirtTexture?: Texture;
 };
+
+/** Binds whole graph textures and a caller-owned bloom controller to one frame. */
+export type GPUConvolutionBloomContributionProps<Parameters> = {
+  id: string;
+  bloom: GPUConvolutionBloom;
+  source: GraphTextureHandle;
+  output: GraphTextureHandle;
+  exposureTexture?: GraphTextureHandle;
+  lensDirtTexture?: GraphTextureHandle;
+  getOptions?: (
+    parameters: Parameters
+  ) => Omit<
+    GPUConvolutionBloomEncodeOptions,
+    'sourceTexture' | 'outputTexture' | 'exposureTexture' | 'lensDirtTexture'
+  >;
+};
+
+/** Adds FFT bloom to a command graph and exposes the resulting HDR texture. */
+export const gpuConvolutionBloom = {
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    props: GPUConvolutionBloomContributionProps<Parameters>
+  ): GPUCommandGraphContribution<{readonly output: GraphTextureHandle}> {
+    const {id, bloom, source, output, exposureTexture, lensDirtTexture} = props;
+    graph.addCopyPass({
+      id,
+      requiresFrame: true,
+      resources: [
+        {texture: source, usage: 'sampled'},
+        {texture: output, usage: 'storage-write'},
+        ...(exposureTexture ? [{texture: exposureTexture, usage: 'sampled' as const}] : []),
+        ...(lensDirtTexture ? [{texture: lensDirtTexture, usage: 'sampled' as const}] : [])
+      ],
+      compile: () => ({
+        encode: ({frame, getTexture, parameters}) => {
+          try {
+            bloom.encodeFrame(frame!, {
+              ...props.getOptions?.(parameters),
+              sourceTexture: getTexture(source),
+              outputTexture: getTexture(output),
+              exposureTexture: exposureTexture && getTexture(exposureTexture),
+              lensDirtTexture: lensDirtTexture && getTexture(lensDirtTexture)
+            });
+          } catch (error) {
+            frame!.fail();
+            throw error;
+          }
+        }
+      })
+    });
+    return {result: {output}};
+  }
+} as const;
 
 /** Immutable resource and dispatch budget for the premium convolution path. */
 export type GPUConvolutionBloomStats = {
@@ -307,6 +365,7 @@ export class GPUConvolutionBloom {
   private readonly temporalStability: number;
   private readonly lens: Required<GPUConvolutionBloomLensOptions>;
   private kernelNeedsTransform = true;
+  private framePending = false;
   private historyValid = false;
   private historyIndex = 0;
   private previousExposure?: number;
@@ -364,14 +423,47 @@ export class GPUConvolutionBloom {
     if (this.destroyed) {
       throw new Error('GPUConvolutionBloom has been destroyed.');
     }
+    this.assertFrameSettled();
     this.resources.spatialChannels.write(
       makeComplexPointSpreadFunction(pointSpreadFunction, this.stats.elementCount)
     );
     this.kernelNeedsTransform = true;
   }
 
+  /** Records bloom in a caller-owned frame and commits its history only on submission. */
+  encodeFrame(frame: GPUGraphFrame, options: GPUConvolutionBloomEncodeOptions): Texture {
+    this.assertFrameSettled();
+    const exposure = options.exposure;
+    frame.attachHistory(submitted => {
+      this.framePending = false;
+      if (submitted) this.commitEncoding(exposure);
+    });
+    try {
+      const output = this.record(frame.commandEncoder, options);
+      this.framePending = true;
+      return output;
+    } catch (error) {
+      frame.fail();
+      throw error;
+    }
+  }
+
+  private assertFrameSettled(): void {
+    if (this.framePending) throw new Error('Bloom frame is still pending');
+  }
+
   /** Records extraction, RGB frequency multiplication, inverse transforms, and HDR composition. */
   encode(commandEncoder: CommandEncoder, options: GPUConvolutionBloomEncodeOptions): Texture {
+    this.assertFrameSettled();
+    const texture = this.record(commandEncoder, options);
+    this.commitEncoding(options.exposure);
+    return texture;
+  }
+
+  private record(
+    commandEncoder: CommandEncoder,
+    options: GPUConvolutionBloomEncodeOptions
+  ): Texture {
     if (this.destroyed) {
       throw new Error('GPUConvolutionBloom has been destroyed.');
     }
@@ -385,7 +477,9 @@ export class GPUConvolutionBloom {
       options.previousExposure ?? this.previousExposure ?? exposure,
       0.0001
     );
-    this.resources.parameters.write(
+    this.device.writeBufferViaCommandEncoder(
+      commandEncoder,
+      this.resources.parameters,
       makeGPUConvolutionBloomParameters(this.stats, {
         threshold: options.threshold ?? this.defaults.threshold,
         intensity: options.intensity ?? this.defaults.intensity,
@@ -421,30 +515,39 @@ export class GPUConvolutionBloom {
         stats: this.stats,
         transform: resources.transform,
         kernelNeedsTransform: this.kernelNeedsTransform,
-        markKernelTransformed: () => {
-          this.kernelNeedsTransform = false;
-        }
+        markKernelTransformed: () => {}
       },
       dispatch: (kernel, computePass, bindings, [x, y = 1, z = 1]) => {
         resources[kernel].kernel.dispatch(computePass, {bindings, x, y, z});
       }
     });
+    return options.outputTexture;
+  }
+
+  private commitEncoding(exposure: number | undefined): void {
+    this.kernelNeedsTransform = false;
     if (this.resources.historyTextures) {
       this.historyIndex = 1 - this.historyIndex;
       this.historyValid = true;
     }
-    this.previousExposure = exposure;
-    return options.outputTexture;
+    this.previousExposure = Math.max(exposure ?? this.defaults.exposure, 0.0001);
   }
 
   /** Drops optical history without reallocating cached FFT buffers or lens resources. */
   resetHistory(): void {
+    this.assertFrameSettled();
     this.historyValid = false;
     this.previousExposure = undefined;
   }
 
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
+  }
+
   /** Releases the FFT, cached optical spectrum, compute pipelines, and all owned GPU buffers. */
   destroy(): void {
+    this.assertFrameSettled();
     if (this.destroyed) {
       return;
     }

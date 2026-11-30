@@ -18,6 +18,7 @@ describe('GPU data-analysis loaders.gl SQL example', () => {
     const rate = container.querySelector<HTMLElement>('[data-gpu-dataframe-rate]');
     const execution = container.querySelector<HTMLElement>('[data-gpu-dataframe-execution]');
     const preview = container.querySelector<HTMLElement>('[data-gpu-dataframe-preview]');
+    const groups = container.querySelector<HTMLElement>('[data-gpu-dataframe-groups]');
     const threshold = container.querySelector<HTMLInputElement>('[data-gpu-dataframe-threshold]');
     const result = container.querySelector<HTMLElement>('[data-gpu-dataframe-result]');
 
@@ -29,6 +30,7 @@ describe('GPU data-analysis loaders.gl SQL example', () => {
       expect(rate).not.toBeNull();
       expect(execution).not.toBeNull();
       expect(preview).not.toBeNull();
+      expect(groups).not.toBeNull();
       expect(threshold).not.toBeNull();
       expect(result).not.toBeNull();
       if (
@@ -39,6 +41,7 @@ describe('GPU data-analysis loaders.gl SQL example', () => {
         !rate ||
         !execution ||
         !preview ||
+        !groups ||
         !threshold ||
         !result
       ) {
@@ -69,6 +72,10 @@ describe('GPU data-analysis loaders.gl SQL example', () => {
           expect(rate.textContent).toMatch(/\d+\.\d%/);
           expect(execution.textContent).toMatch(/\d+\.\d ms/);
           expect(preview.textContent).toMatch(/-?\d+\.\d{2}/);
+          const firstMatch = Number(preview.textContent?.trim().split(/\s+/)[0]);
+          expect(firstMatch).toBeGreaterThanOrEqual(Number(threshold.value));
+          expect(groups.children).toHaveLength(4);
+          expect(groups.textContent).toContain('μ');
         },
         {timeout: 30_000, interval: 100}
       );
@@ -94,6 +101,10 @@ describe('GPU data-analysis loaders.gl SQL example', () => {
       await vi.waitFor(
         () => {
           expect(selected.textContent).toBe('0');
+          expect(preview.textContent).toBe('—');
+          expect(Array.from(groups.querySelectorAll('strong'), node => node.textContent)).toEqual(
+            Array(4).fill('0 · μ empty')
+          );
           expect(result.textContent).toContain('CPU verified');
         },
         {timeout: 30_000, interval: 100}

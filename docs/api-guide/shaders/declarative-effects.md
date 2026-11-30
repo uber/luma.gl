@@ -760,16 +760,15 @@ and override construction-time uniform defaults.
 ## Run effects in a GPU graph
 
 Use the same effect entries in the WebGPU graph. Declare a graph texture input,
-give the effect operation named shader bindings and an output, and install the
-engine lowering in the graph compiler.
+then give the effect operation named shader bindings and an output.
 
 ```ts
 import {GPUGraph} from '@luma.gl/graph';
-import {GPUEffectOperation, effectOperationLowering, sepiaEffect} from '@luma.gl/engine/effects';
+import {gpuEffects, sepiaEffect} from '@luma.gl/engine/effects';
 
 const graph = new GPUGraph();
 graph.addInput('sceneColor', {type: 'texture', format: 'rgba8unorm'});
-graph.add(new GPUEffectOperation({
+graph.add(gpuEffects, {
   input: 'sceneColor',
   output: 'filteredColor',
   outputDescriptor: {
@@ -779,9 +778,9 @@ graph.add(new GPUEffectOperation({
   },
   effects: [sepiaEffect],
   uniforms: {sepia: {amount: 0.6}}
-}));
+});
 
-const compiled = graph.compile(device, {lowerings: [effectOperationLowering]});
+const compiled = graph.compile(device, {outputs: ['filteredColor']});
 ```
 
 Call `run` for submission or `prepare` to bind logical textures for a
@@ -790,7 +789,7 @@ result. Effect options, pass ordering, and compute fallback selection use the
 same plan as `EffectRenderer`. The graph tracks each draw and dispatch with its
 texture uses, so effect-local scratch textures can be reused across passes
 when lifetimes allow. Use the command graph integration below for velocity TAA.
-Use `GPUCommandEffectOperation` on a command graph to bind retained roles to effect occurrences.
+Use `gpuEffects` with concrete graph views to bind retained roles on a WebGPU command graph.
 
 For WebGL, use `createEffectRenderOperation` from `@luma.gl/engine/effects`
 with the device-bound `GPUSimpleGraph`. Give it caller-owned input and
@@ -799,8 +798,8 @@ uses the same fullscreen plan and fragment fallback as the WebGPU graph.
 Choose effects with GLSL implementations. The graph owns any transient
 scratch textures and borrows the input, output, and optional shader bindings.
 
-Use `appendEffects(graph, props)` to connect a stack and pass its logical
-color result to the next operation. An entry can attach its own `bindings`
+Add independently supplied stacks with `graph.add(gpuEffects, props)` and pass
+each named color result to the next operation. An entry can attach its own `bindings`
 and `uniforms`, so two occurrences of the same definition can sample different
 graph textures or use different values. Supply a named depth or normal output
 from a scene render operation just as you would supply a named imported
@@ -877,13 +876,20 @@ pairs on resize, and destroy the compiled graph before releasing the pairs.
 
 #### How the WebGPU upscaler fits
 
+For direct rendering, pass a `GPUGraphFrame` to `upscaler.render(options, frame)`.
+Record the scene and upscaler on that frame's encoder, then call `frame.submit()` when
+the frame is ready. Call `frame.complete()` in a `finally` block to publish both histories
+after submission or retain the last submitted history when discarding.
+
 Use `TemporalUpscaler.addToGraph()` to schedule the same accumulation and
-sharpening kernels in a WebGPU command graph. Create output-sized
+sharpening passes in a WebGPU command graph. Create output-sized
 `GPUTextureHistory` pairs with sampled and render-attachment usage. Use
-`rgba16float` for accumulated color and `rg16float` for the auxiliary depth
-and weight. Import both pairs with `importTemporalGraphHistory()`.
+`rgba16float` for accumulated color and `rg16float` for auxiliary depth
+and weight. Import each pair with `importTemporalGraphHistory()`.
 
 ```ts
+import {GPUGraphFrame, GPUGraphFrameHistory} from '@luma.gl/graph/gpu-core';
+
 upscaler.addToGraph(graph, {
   color: sceneColor,
   depth: sceneDepth,
@@ -894,24 +900,36 @@ upscaler.addToGraph(graph, {
 });
 
 const compiled = graph.compile();
-// During each frame:
-compiled.encode(commandEncoder, {
-  parameters: {currentJitter, resetHistory, sharpness: 0.25},
-  textures: {...upscaleColor.getBindings(), ...upscaleAuxiliary.getBindings()}
-});
+const history = new GPUGraphFrameHistory<undefined>(
+  device,
+  [upscaleColor.historyTexture, upscaleAuxiliary.historyTexture],
+  undefined
+);
+
+function encodeUpscaledFrame(currentJitter, cameraCut, shouldPresent) {
+  const frame = new GPUGraphFrame(device.createCommandEncoder());
+  try {
+    const previous = history.beginFrame(frame, undefined);
+    compiled.encode(frame.commandEncoder, {
+      parameters: {currentJitter, resetHistory: cameraCut || !previous.valid, sharpness: 0.25},
+      textures: previous.textures
+    });
+    if (shouldPresent) frame.submit();
+  } finally {
+    frame.complete();
+  }
+}
 ```
 
-Set `resetHistory` on the first frame and camera cuts. After submitting the
-frame, advance both physical history pairs together. Accumulation reads both
-previous views and writes both current views as MRT attachments. Sharpening
-samples current color and writes the output. The velocity texture uses the
-shared XY convention and supplies expected previous depth and validity in Z/W.
-Recreate the compiled graph and history pairs after resizing.
+Accumulation samples both previous views and writes both current views as MRT attachments.
+Sharpening samples current color and writes the output. The velocity texture uses the shared
+XY convention and supplies expected previous depth and validity in Z/W. Recreate the compiled
+graph and history pairs after resizing.
 
 #### Chain graph GTAO and SSGI
 
-`GPUCommandEffectOperation` accepts the same effect definitions and construction
-options as `EffectRenderer`. Each occurrence can bind previous/current
+On a WebGPU command graph, `gpuEffects` accepts the same effect definitions and
+construction options as `EffectRenderer`. Each occurrence can bind previous/current
 history roles by resource name, map shader uniforms to named frame fields,
 and override uniforms on reset. These mappings also work for custom effects.
 
@@ -922,38 +940,57 @@ each pair from the effect's `resolutionScale` using rounded dimensions with
 a minimum of one pixel.
 
 ```ts
-graph.add(new GPUCommandEffectOperation({
-  id: 'screen-space-lighting',
+import {
+  gpuEffects, gtao, ssgi,
+  type GraphEffectsProps, type GPUGraphEffectsResult,
+  type GTAOEffectOptions, type SSGIEffectOptions
+} from '@luma.gl/engine/effects';
+
+const geometryBindings = {depthTexture: depth, normalTexture: normals, velocityTexture: velocity};
+// ambientColor is a transient renderable and sampleable color view.
+graph.add<GraphEffectsProps<LightingFrame, readonly [GTAOEffectOptions]>>(gpuEffects, {
+  id: 'ambient-occlusion',
   input: sceneColor,
+  output: ambientColor,
+  bindings: geometryBindings,
+  effects: [{
+    effect: gtao,
+    options: {resolutionScale: 0.5},
+    history: {gtaoHistory: aoHistory, gtaoHistoryDepth: aoDepthHistory},
+    frameUniforms: {gtaoEvaluate: traceUniforms, gtaoTemporal: temporalUniforms},
+    resetUniforms: {gtaoTemporal: {historyWeight: 0}}
+  }]
+});
+graph.add<GraphEffectsProps<LightingFrame, readonly [SSGIEffectOptions]>>(gpuEffects, {
+  id: 'indirect-lighting',
+  input: graph.getContribution<GPUGraphEffectsResult>('ambient-occlusion').output,
   output: litColor,
-  bindings: {depthTexture: depth, normalTexture: normals, velocityTexture: velocity},
-  effects: [
-    {
-      effect: gtao,
-      options: {resolutionScale: 0.5},
-      history: {gtaoHistory: aoHistory, gtaoHistoryDepth: aoDepthHistory},
-      frameUniforms: {gtaoEvaluate: traceUniforms, gtaoTemporal: temporalUniforms},
-      resetUniforms: {gtaoTemporal: {historyWeight: 0}}
-    },
-    {
-      effect: ssgi,
-      options: {resolutionScale: 0.5},
-      history: {ssgiHistory: indirectHistory, ssgiHistoryDepth: indirectDepthHistory},
-      frameUniforms: {ssgiTrace: traceUniforms, ssgiTemporal: temporalUniforms},
-      resetUniforms: {ssgiTemporal: {historyWeight: 0}}
-    }
-  ]
-}));
+  bindings: geometryBindings,
+  effects: [{
+    effect: ssgi,
+    options: {resolutionScale: 0.5},
+    history: {ssgiHistory: indirectHistory, ssgiHistoryDepth: indirectDepthHistory},
+    frameUniforms: {ssgiTrace: traceUniforms, ssgiTemporal: temporalUniforms},
+    resetUniforms: {ssgiTemporal: {historyWeight: 0}}
+  }]
+});
 ```
 
+Use the application’s frame parameter type in place of `LightingFrame`. For
+an effect stack nested in a command producer, use `gpuEffects.commands(props)`.
 Map the trace uniforms to frame fields for projection, inverse projection,
 and sampling index. Map the temporal uniforms to inverse projection and
-both jitter values. Supply all four history pairs' bindings to each
-encoding and advance them together after submission.
+both jitter values. Each operation can supply its own `GPUGraphFrameHistory`
+group with a color and depth pair. Call `beginFrame()` on both groups with
+the same `GPUGraphFrame` and pass their combined texture bindings to
+`encode()`. Use the groups' `valid` flags to choose whether to reset history.
+Calling `complete()` publishes all four textures and their CPU state after
+submission. Completing an unsubmitted frame preserves every previous slot
+and leaves the last submitted state available for the next encoding.
 
 #### Retain screen-space reflections in a graph
 
-Add `ssr` to a `GPUCommandEffectOperation` with the same scene color, hardware
+Add `ssr` with `gpuEffects` with the same scene color, hardware
 depth, and normal/roughness views used for direct rendering. Use the
 `quality` preset or `resolutionScale` to choose the tracing resolution.
 

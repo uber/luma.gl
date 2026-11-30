@@ -9,6 +9,13 @@ import {ExperimentalDocsTabs} from '@site/src/components/docs/experimental-docs-
 
 <ExperimentalDocsTabs active="gpu-graph-metrics" />
 
+## Use degree as a graph input to analysis
+
+Add `gpuVertexDegree` to a `GPUGraph` when another operation needs the row degree.
+The output has one value per CSR vertex, so an expression can compare degrees against a threshold
+and use the resulting mask to compact original vertex IDs. Declare which outputs to retain when
+compiling the graph. See [the named CSR degree example](../graph/operation-naming.md#domain-operations-and-persistent-state).
+
 ## Find durable network backbones with GPUGraphAlgorithmsCoreNumber
 
 **Question: Which vertices stay connected to a mutually supportive group after peripheral
@@ -143,16 +150,21 @@ those citations without asking how influential their sources are; PageRank propa
 additional context through the surrounding network.
 
 ```ts
-import {GPUGraphAlgorithmsPageRank} from '@luma.gl/graph/gpu-graph-algorithms';
+import {gpuPageRank, type GPUPageRankResult} from '@luma.gl/graph/gpu-graph-algorithms';
 
-const importance = new GPUGraphAlgorithmsPageRank({
+graph.add(gpuPageRank, {
+  id: 'importance',
   topology,
-  output: importanceScores,
   damping: 0.85,
   iterations: 40,
-  residual: finalRankChange
+  includeResidual: true
 });
+const {output: scores, residual} = graph.getContribution<GPUPageRankResult>('importance');
 ```
+
+Use the same `topology` contribution for traversal and ranking. The enclosing graph owns
+the score buffer and optional residual. Use `GPUGraphAlgorithmsPageRank` when you already
+have caller-owned destination vectors.
 
 Directed graphs require reverse CSR so each vertex can gather incoming influence; undirected graphs
 reuse their symmetric forward adjacency. Every fixed iteration redistributes probability from

@@ -18,6 +18,8 @@ import {
   validateRasterScalarView,
   validateRasterValidityView
 } from './raster-utils';
+import {addGPUCommandNodes, createGPUComputeCommandNode} from '../gpu-core/gpu-command-node';
+import {setGPUComputeDispatchWorkgroups} from '../gpu-core/gpu-command-dispatch-metadata';
 import type {GPURasterBufferBand} from './types';
 
 /** Explicit treatment of samples outside the current raster grid. */
@@ -185,6 +187,11 @@ export class GPURasterNeighborhood {
 
   /** Adds one 8×8 bounded stencil dispatch with workgroup-local source and validity tiles. */
   addToGraph<Parameters>(graph: GPUCommandGraph<Parameters>): void {
+    addGPUCommandNodes(graph, this.getCommandNodes(graph));
+  }
+
+  /** Builds the bounded stencil dispatch for an enclosing command producer. */
+  getCommandNodes<Parameters>(graph: GPUCommandGraph<Parameters>) {
     const views = [
       this.input.storage.values,
       this.output,
@@ -215,7 +222,7 @@ export class GPURasterNeighborhood {
     ];
     if (this.input.validity) resources.push({buffer: this.input.validity, usage: 'storage-read'});
 
-    graph.addComputePass({
+    const node = createGPUComputeCommandNode<Parameters>({
       id: this.id,
       resources,
       compile: ({device}) => {
@@ -253,6 +260,7 @@ export class GPURasterNeighborhood {
         };
       }
     });
+    return [setGPUComputeDispatchWorkgroups(node, [dispatchSize[0], dispatchSize[1], 1])];
   }
 
   private getShaderSource(): string {

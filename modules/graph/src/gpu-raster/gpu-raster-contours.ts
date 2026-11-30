@@ -6,7 +6,12 @@ import type {Binding, BindingDeclaration} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import type {DrawCommandBufferView} from '@luma.gl/graph/gpu-core';
 import type {GPUCommandGraph, GraphDataView, GraphResourceUse} from '@luma.gl/graph/gpu-core';
-import {GPUScan} from '@luma.gl/graph/gpu-core';
+import {
+  GPUScan,
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor
+} from '@luma.gl/graph/gpu-core';
 import {
   createTransientView,
   getViewBinding,
@@ -70,6 +75,49 @@ export type GPURasterContoursProps = {
   /** Spatial metadata is retained without reprojection; area pixels use half-pixel centers. */
   metadata?: GPURasterMetadata;
 };
+
+/** Produce contours into caller-owned views or allocate bounded geometry in the graph. */
+export type GPURasterContoursContributionProps = Omit<
+  GPURasterContoursProps,
+  'id' | 'vertices' | 'capacity' | 'segmentCount' | 'overflow' | 'requiredSegmentCount'
+> & {
+  id: string;
+  segmentCount?: GraphDataView<'uint32'>;
+  overflow?: GraphDataView<'uint32'>;
+  /** Supply a view or request a graph-owned scalar for the unclamped segment count. */
+  requiredSegmentCount?: true | GraphDataView<'uint32'>;
+} & (
+    | {vertices: GraphDataView<'float32x2'>; capacity?: number}
+    | {vertices?: undefined; capacity: number}
+  );
+
+/** Bounded line geometry and segment counts that downstream commands can read directly. */
+export type GPURasterContoursResult = Readonly<
+  Pick<GPURasterContoursProps, 'vertices' | 'segmentCount' | 'overflow' | 'requiredSegmentCount'>
+>;
+
+/** Produce marching-squares contours and optionally write an indirect draw count. */
+export const gpuRasterContours = {
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    props: GPURasterContoursContributionProps
+  ): GPUCommandGraphContribution<GPURasterContoursResult> {
+    const {id} = props;
+    const vertices =
+      props.vertices ??
+      createTransientView(graph, id + '-vertices', 'float32x2', props.capacity * 2);
+    const segmentCount =
+      props.segmentCount ?? createTransientView(graph, id + '-segmentCount', 'uint32', 1);
+    const overflow = props.overflow ?? createTransientView(graph, id + '-overflow', 'uint32', 1);
+    const requiredSegmentCount =
+      props.requiredSegmentCount === true
+        ? createTransientView(graph, id + '-requiredSegmentCount', 'uint32', 1)
+        : props.requiredSegmentCount;
+    const result = {vertices, segmentCount, overflow, requiredSegmentCount};
+    new GPURasterContours({...props, ...result}).addToGraph(graph);
+    return {result};
+  }
+} as const satisfies GPUCommandGraphContributor<void, GPURasterContoursContributionProps>;
 
 type RasterContourDescription = Pick<
   GPURasterContourClassifierProps,
@@ -190,6 +238,7 @@ export class GPURasterContours {
   readonly metadata?: GPURasterMetadata;
   readonly cellCount: number;
 
+  /** @deprecated Use `graph.add(gpuRasterContours, props)` for a graph contribution. */
   constructor(props: GPURasterContoursProps) {
     this.id = props.id ?? 'gpu-raster-contours';
     this.width = props.width;

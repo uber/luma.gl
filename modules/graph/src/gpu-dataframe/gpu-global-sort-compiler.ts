@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuDF.
 
+import {assert} from '@luma.gl/core';
 import {type GPUVector} from '@luma.gl/graph/gpu-data';
 import {type GPUTypeMap} from '@luma.gl/graph/gpu-tables';
 import {
@@ -32,9 +33,11 @@ import type {GPUDataFrameDerivedColumn} from './gpu-data-frame-query';
 import type {GPUExpression} from './gpu-expression';
 import {
   CompiledGPUDataFrameQuery,
-  compileGPUDataFrameQuery,
+  planGPUDataFrameExtendedQuery,
   projectGPUDataFrameQueryResult,
   type CompiledGPUDataFrameQueryProps,
+  type GPUDataFrameContributionSelection,
+  type GPUDataFrameSortContribution,
   type GPUDataFrameQueryExtensionContext,
   type GPUDataFrameQueryExtensionResult,
   type GPUDataFrameQueryParameters
@@ -84,53 +87,65 @@ export type GPUGlobalSortKey<Column extends string = string> = Readonly<{
 }>;
 
 /** Adds explicit globally stable ordering while leaving source buffers and batches untouched. */
-export function compileGPUDataFrameGlobalSort<
-  Source extends GPUTypeMap,
-  Selection extends GPUTypeMap
->(
+export function planGPUDataFrameGlobalSort<Source extends GPUTypeMap, Selection extends GPUTypeMap>(
   source: GPUDataFrame<Source>,
   predicates: readonly GPUExpression<boolean, string>[],
   selectedColumns: readonly (keyof Selection & string)[],
   derivedColumns: readonly GPUDataFrameDerivedColumn[],
   column: keyof Selection & string,
   options: GPUDataFrameNormalizedSortOptions,
-  graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
   resultColumns?: readonly (keyof Selection & string)[],
   additionalKeys: readonly GPUGlobalSortKey<keyof Selection & string>[] = []
-): CompiledGPUDataFrameGlobalSort<Selection> {
+) {
   const keys = [{column, options}, ...additionalKeys];
-  validateGPUAnalyticsSource(
-    source,
-    keys.map(key => key.column)
-  );
-  validateGPUGlobalSortCapacity(source, graph);
-  return compileGPUDataFrameQuery<
+  return planGPUDataFrameExtendedQuery<
     Source,
     Selection,
     Selection,
-    CompiledGPUDataFrameGlobalSort<Selection>
-  >(source, predicates, selectedColumns, graph, derivedColumns, {
-    prepare: context => addGPUGlobalSortToGraph(context, keys, resultColumns)
-  });
+    CompiledGPUDataFrameGlobalSort<Selection>,
+    GPUDataFrameContributionSelection & Pick<GPUDataFrameSortContribution, 'ordering'>
+  >(
+    source,
+    predicates,
+    selectedColumns,
+    derivedColumns,
+    {
+      prepare: context => addGPUGlobalSortToGraph(context, keys, resultColumns)
+    },
+    (views, _selection, ordering) => {
+      // Global sorting always publishes a separate permutation and count.
+      assert(ordering);
+      return {...views, ordering};
+    },
+    graph => {
+      validateGPUAnalyticsSource(
+        source,
+        keys.map(key => key.column)
+      );
+      validateGPUGlobalSortCapacity(source, graph);
+    }
+  );
 }
 
 /** Compacts the filtered source-order page without sorting or reading GPU counts on the CPU. */
-export function compileGPUDataFrameSourcePage<Selection extends GPUTypeMap>(
+export function planGPUDataFrameSourcePage<Selection extends GPUTypeMap>(
   source: GPUDataFrame,
   predicates: readonly GPUExpression<boolean, string>[],
   columns: readonly (keyof Selection & string)[],
   derivedColumns: readonly GPUDataFrameDerivedColumn[],
   offset: number,
-  limit: number,
-  graph: GPUCommandGraph<GPUDataFrameQueryParameters>
-): CompiledGPUDataFrameQuery<Selection> {
-  if (source.numRows > MAXIMUM_UINT32)
-    throw new Error('GPUDataFrame source pagination requires a Uint32 source row count');
-  return compileGPUDataFrameQuery<GPUTypeMap, Selection, Selection>(
+  limit: number
+) {
+  return planGPUDataFrameExtendedQuery<
+    GPUTypeMap,
+    Selection,
+    Selection,
+    CompiledGPUDataFrameQuery<Selection>,
+    GPUDataFrameContributionSelection
+  >(
     source,
     predicates,
     columns,
-    graph,
     derivedColumns,
     {
       prepare: context => {
@@ -142,6 +157,11 @@ export function compileGPUDataFrameSourcePage<Selection extends GPUTypeMap>(
           createCompiled: props => new CompiledGPUDataFrameQuery(props)
         };
       }
+    },
+    views => views,
+    () => {
+      if (source.numRows > MAXIMUM_UINT32)
+        throw new Error('GPUDataFrame source pagination requires a Uint32 source row count');
     }
   );
 }
@@ -249,6 +269,7 @@ function addGPUGlobalSortToGraph<Selection extends GPUTypeMap>(
       dictionaries: projection?.dictionaries ?? context.dictionaries,
       ownedTables: projection ? [projection] : [],
       ownedVectors,
+      resultOrdering: {rowIndices: globalRowIndices, selectedCounts: globalSelectedCount},
       createCompiled: props =>
         new CompiledGPUDataFrameGlobalSort(
           props,

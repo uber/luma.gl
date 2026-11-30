@@ -3,11 +3,14 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuGraph.
 
-import type {Buffer} from '@luma.gl/core';
+import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
+import {GPUCommandOperation} from '../gpu-core/gpu-command-operation';
+import {assert, type Buffer} from '@luma.gl/core';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import type {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
 import {
+  getDegreeNodes,
   addDegreeViews,
   addGPUGraphAlgorithmsDegreeToGraphWithDispatchLimit
 } from './gpu-graph-degree-internals';
@@ -79,7 +82,11 @@ export class GPUGraphAlgorithmsDegree {
   /** Outgoing or incoming edge orientation. */
   readonly direction: GPUGraphAlgorithmsDegreeDirection;
 
-  /** Validates caller-owned metadata without allocating, submitting, or reading GPU work. */
+  /**
+   * Validates caller-owned metadata without allocating, submitting, or reading GPU work.
+   *
+   * @deprecated Use `graph.add(gpuVertexDegree, props)` to contribute this operation.
+   */
   constructor(props: GPUGraphAlgorithmsDegreeProps) {
     this.id = props.id ?? 'gpu-graph-degree';
     this.topology = props.topology;
@@ -180,3 +187,51 @@ function getAdjacencyVectors(
 function getPhysicalBuffer(chunk: GPUData<'uint32'> | GPUData<'float32'>): Buffer {
   return chunk.buffer instanceof DynamicBuffer ? chunk.buffer.buffer : chunk.buffer;
 }
+
+/** Named packed CSR row offsets and one produced uint32 degree per vertex. */
+export type GPUVertexDegreeProps = {offsets: string; output: string; vertexCount: number};
+
+/** Count outgoing or incoming edges according to the supplied CSR orientation. */
+export const namedVertexDegree = {
+  type: 'vertex-degree',
+  bind({offsets, output, vertexCount}: GPUVertexDegreeProps) {
+    assert(
+      offsets !== output &&
+        Number.isSafeInteger(vertexCount) &&
+        vertexCount >= 0 &&
+        vertexCount < 0xffffffff
+    );
+    const id = output + '-vertex-degree';
+    return new GPUCommandOperation({
+      id,
+      ports: {offsets, output},
+      contract: {
+        values: [
+          {value: offsets, access: 'read'},
+          {value: output, access: 'write', shape: {length: vertexCount}}
+        ],
+        outputs: ({getValue}) => {
+          const input = getValue(offsets);
+          assert(input.type === 'vector' && input.format === 'uint32');
+          return {[output]: {type: 'vector', format: 'uint32', length: vertexCount}};
+        }
+      },
+      createNodes: ({graph, resolveVector}) => {
+        const source = resolveVector<'uint32'>('offsets');
+        const destination = resolveVector<'uint32'>('output');
+        // CSR row starts are contiguous and include a final sentinel.
+        assert(
+          source.data.length === 1 &&
+            source.length === vertexCount + 1 &&
+            destination.length === vertexCount
+        );
+        if (!vertexCount) return [];
+        assert(destination.data.length === 1);
+        return getDegreeNodes(
+          {id, offsets: source.data[0], output: destination.data[0]},
+          graph.device.limits.maxComputeWorkgroupsPerDimension
+        );
+      }
+    });
+  }
+} as const satisfies GPUGraphOperation;

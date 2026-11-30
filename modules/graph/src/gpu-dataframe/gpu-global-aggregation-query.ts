@@ -4,11 +4,11 @@
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuDF.
 
 import type {GPUTypeMap} from '@luma.gl/graph/gpu-tables';
-import type {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {gpuCommandGraphContribution, type GPUCommandGraph} from '@luma.gl/graph/gpu-core';
 import type {GPUDataFrameQuery} from './gpu-data-frame-query';
 import {getGPUExpressionResultFormats} from './gpu-expression';
 import {
-  compileGPUDataFrameAggregation,
+  planGPUDataFrameAggregation,
   type CompiledGPUDataFrameAggregation
 } from './gpu-global-aggregation-compiler';
 import type {GPUDataFrameAggregationDefinition} from './gpu-group-by-query';
@@ -100,7 +100,19 @@ export class GPUDataFrameAggregationQuery<
   compile(
     graph: GPUCommandGraph<GPUDataFrameQueryParameters>
   ): CompiledGPUDataFrameAggregation<GPUDataFrameGlobalAggregationResult<Logical, Definitions>> {
-    return compileGPUDataFrameAggregation<
+    return this.createPlan().compile(graph);
+  }
+
+  /** Adds a singleton reduction result to the enclosing command graph. */
+  [gpuCommandGraphContribution](
+    graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+    options: {id: string}
+  ) {
+    return this.createPlan()[gpuCommandGraphContribution](graph, options);
+  }
+
+  private createPlan() {
+    return planGPUDataFrameAggregation<
       Source,
       Pick<Logical, SelectedColumns>,
       GPUDataFrameGlobalAggregationResult<Logical, Definitions>
@@ -109,8 +121,7 @@ export class GPUDataFrameAggregationQuery<
       this.query.predicates,
       this.query.selectedColumns,
       this.query.derivedColumns,
-      this.definitions,
-      graph
+      this.definitions
     );
   }
 }

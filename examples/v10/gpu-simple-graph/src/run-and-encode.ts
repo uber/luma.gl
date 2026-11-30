@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core';
-import {GPUGraph, GPUExpressionOperation} from '@luma.gl/graph';
+import {GPUGraph, gpuExpression} from '@luma.gl/graph';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 
 /** Execute the getting-started computation twice on one WebGPU device. */
@@ -12,8 +12,8 @@ export async function runAndEncode(device: Device) {
   graph.addInput('values', {type: 'vector', format: 'float32'});
   graph.addInput('scale', {type: 'scalar', format: 'float32'});
   graph.add([
-    new GPUExpressionOperation({output: 'scaled', expression: 'values * scale'}),
-    new GPUExpressionOperation({output: 'result', expression: 'scaled + 1'})
+    gpuExpression.bind({output: 'scaled', expression: 'values * scale'}),
+    gpuExpression.bind({output: 'result', expression: 'scaled + 1'})
   ]);
   const compiled = graph.compile(device, {outputs: {result: {type: 'vector', format: 'float32'}}});
   try {

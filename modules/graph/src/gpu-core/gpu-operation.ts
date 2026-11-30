@@ -2,14 +2,15 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUCommandNode, GPUNode} from './gpu-command-node';
-import type {GPUOperationContract} from './gpu-operation-contract';
+import type {GPUGraphNode} from './gpu-command-node';
+import type {GPUGraphOperationContract} from './gpu-operation-contract';
 import type {GPUCommandGraph} from './gpu-command-graph';
 
-export interface GPUGraphPrimitive {
+/** Builds command nodes using resources from the target command graph. */
+export interface GPUGraphCommandProducer {
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[];
+  ): readonly GPUGraphNode<Parameters>[];
 }
 
 export type GPUOperationResource = {
@@ -33,30 +34,28 @@ export type GPUOperationMetadata = {
  * Operations describe intent and contain no execution-graph mutation API. Backends lower them
  * through GPUGraphCompiler. Concrete primitives construct execution nodes explicitly.
  */
-export interface GPUOperation {
+export interface GPUGraphOperationInstance {
   readonly id: string;
   readonly type: string;
   readonly metadata?: GPUOperationMetadata;
   /** Logical reads, writes and output shapes for reusable-program planning. */
-  readonly contract?: GPUOperationContract;
+  readonly contract?: GPUGraphOperationContract;
 }
 
-/** Semantic operations and concrete execution primitives accepted by GPUGraph. */
-export type GPUGraphOperation =
-  | GPUOperation
-  | GPUGraphPrimitive
-  | {getNodes<Parameters>(): readonly GPUNode<Parameters>[]};
-export type GPUOperationLike = GPUGraphOperation | readonly GPUOperationLike[];
+/** A semantic operation or an explicit command producer accepted by GPUGraph. */
+export type GPUGraphStep = GPUGraphOperationInstance | GPUGraphCommandProducer;
+export type GPUOperationLike = GPUGraphStep | readonly GPUOperationLike[];
 
 /** Semantic hierarchy. Grouping never implies synchronization or a command-graph child graph. */
-export class GPUCompositeOperation<Operation extends GPUGraphOperation = GPUGraphOperation>
-  implements GPUOperation
+export class GPUCompositeOperation<Operation extends GPUGraphStep = GPUGraphStep>
+  implements GPUGraphOperationInstance
 {
   readonly id: string;
   readonly type: string = 'composite';
   readonly operations: readonly Operation[];
   readonly metadata?: GPUOperationMetadata;
 
+  /** @deprecated Add a step array directly or use `composite.bind(steps, props)` for a named group. */
   constructor(
     props:
       | readonly Operation[]
@@ -90,12 +89,14 @@ export type GPUOperationTree = {
   children?: readonly GPUOperationTree[];
 };
 
-export function isGPUOperation(operation: GPUGraphOperation): operation is GPUOperation {
-  const candidate = operation as Partial<GPUOperation>;
+export function isGPUGraphOperationInstance(
+  operation: GPUGraphStep
+): operation is GPUGraphOperationInstance {
+  const candidate = operation as Partial<GPUGraphOperationInstance>;
   return typeof candidate.id === 'string' && typeof candidate.type === 'string';
 }
 
-export function getGPUOperationTree(operation: GPUGraphOperation): GPUOperationTree {
+export function getGPUOperationTree(operation: GPUGraphStep): GPUOperationTree {
   if (operation instanceof GPUCompositeOperation) {
     return Object.freeze({
       id: operation.id,
@@ -104,7 +105,7 @@ export function getGPUOperationTree(operation: GPUGraphOperation): GPUOperationT
       children: Object.freeze(operation.operations.map(getGPUOperationTree))
     });
   }
-  if (isGPUOperation(operation)) {
+  if (isGPUGraphOperationInstance(operation)) {
     return Object.freeze({
       id: operation.id,
       type: operation.type,
@@ -118,8 +119,8 @@ export function getGPUOperationTree(operation: GPUGraphOperation): GPUOperationT
 }
 
 /** Identifies concrete execution primitives. */
-export function isGPUCommandNodeProducer(
-  operation: GPUGraphOperation
-): operation is GPUGraphPrimitive {
-  return typeof (operation as GPUGraphPrimitive).getCommandNodes === 'function';
+export function isGPUGraphCommandProducer(
+  operation: GPUGraphStep
+): operation is GPUGraphCommandProducer {
+  return typeof (operation as GPUGraphCommandProducer).getCommandNodes === 'function';
 }

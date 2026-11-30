@@ -1,6 +1,7 @@
 // luma.gl
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
+import {graphDispose} from '../../utils/graph-dispose';
 import {assert, Buffer, Texture, type Device, type QuerySet} from '@luma.gl/core';
 import {Kernel} from '../../execution/compute/kernel';
 import {GPUCommandGraph, type CompiledGPUCommandGraph} from '../../gpu-core/index';
@@ -399,6 +400,11 @@ export class SphericalFlowTracer {
     this.elapsed = 0;
     this.compensation = 0;
   }
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
+  }
+
   /** Release owned resources after any outstanding readback has completed. */
   destroy(): void {
     assert(!this.busy); // Outstanding readback owns these buffers until its promise settles.

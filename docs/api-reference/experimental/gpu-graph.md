@@ -24,18 +24,40 @@ algorithm whose result is immediately needed on the CPU, a CPU graph library may
 
 ```ts
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
-import {GPUGraphAlgorithmsData, GPUGraphAlgorithmsPageRank, GPUGraphAlgorithmsTopology} from '@luma.gl/graph/gpu-graph-algorithms';
+import {
+  GPUGraphAlgorithmsData,
+  gpuGraphTopology,
+  gpuLabelPropagation,
+  gpuPageRank,
+  type GPUGraphAlgorithmsTopology,
+  type GPULabelPropagationResult,
+  type GPUPageRankResult
+} from '@luma.gl/graph/gpu-graph-algorithms';
 
-const graph = new GPUCommandGraph({device, id: 'graph-analysis'});
-const topology = new GPUGraphAlgorithmsTopology({device, graph, edges, vertexCount});
-const pageRank = new GPUGraphAlgorithmsPageRank({device, graph, topology});
+const edgeData = new GPUGraphAlgorithmsData({vertexCount, sourceVertices, targetVertices});
+using graph = new GPUCommandGraph(device, {id: 'graph-analysis'});
+graph.add(gpuGraphTopology, {id: 'csr', graph: edgeData, reverse: edgeData.directed});
+const topology = graph.getContribution<GPUGraphAlgorithmsTopology>('csr');
+graph.add(gpuPageRank, {id: 'importance', topology});
+const {output: scores} = graph.getContribution<GPUPageRankResult>('importance');
+graph.add(gpuLabelPropagation, {id: 'communities', topology, converged: true});
+const {output: labels} = graph.getContribution<GPULabelPropagationResult>('communities');
 
-pageRank.addPasses();
-const compiledGraph = graph.compile();
+// Add consumers of scores and labels before compiling.
+using compiledGraph = graph.compile();
+compiledGraph.encode(commandEncoder, {parameters: undefined});
+device.submit(commandEncoder.finish());
 ```
 
-The application compiles, encodes, submits, and decides whether a bounded result should be read
-back. Operations contribute nodes and graph views only.
+The graph owns the CSR buffers, scores, and community labels. The application supplies the edge
+columns and decides when to encode, submit, or read back a result. The same topology also drives
+`gpuVertexDegree`, `gpuConnectedComponents`, and
+[breadth-first search](./gpu-graph-traversal.md#build-topology-and-traverse-in-one-command-graph).
+
+Graph Explorer uses a single graph for small datasets. At larger scales it schedules components,
+communities, and PageRank separately after building CSR once. Keep the compiled topology owner alive
+for as long as any stage or renderer borrows its buffers. If a traversal graph is rebuilt on resize,
+pass the existing `distances`, `predecessors`, and `mask` destinations to keep their buffer identities.
 
 ## Core concepts and data model
 

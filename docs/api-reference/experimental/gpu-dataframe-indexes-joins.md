@@ -156,6 +156,28 @@ buffers alive until `destroy()` and publishes source IDs for downstream gathers.
 GPU SQL uses the unique-right join path. Right and full outer joins and raw string-key
 hashing remain outside the current native join surface.
 
+### Contribute repeated-key joins to an enclosing graph
+
+Call `joinPairs` with two arguments to get a `GPUDataFrameJoinPairsQuery` that you can add
+alongside other passes.
+
+```ts
+const pairs = orders.joinPairs(shipments, {
+  keys: [{left: 'orderId', right: 'orderId'}, {left: 'region', right: 'region'}],
+  capacity: 1_024
+});
+graph.add(pairs, {id: 'order-shipments'});
+const {rowCounts, leftRowIndices} = graph.getContribution('order-shipments', pairs);
+// Bind rowCounts.published to limit downstream work over leftRowIndices.
+```
+
+`rowCounts` has the same shape for joins and UNNEST. Use `published` to bound the
+initialized row prefix and `overflow` to detect truncation. `requiredLow` and optional
+`requiredHigh` give the exact required count. An absent high word means zero.
+The counts are one-word GPU views that borrow existing buffers. Bind subviews with
+`getViewBinding` and account for `getViewElementOffset` when indexing the storage array in WGSL. The enclosing graph owns the outputs and retains
+source keys through execution.
+
 ## Expand Arrow lists and maps on the GPU
 
 Use `compileGPUUnnestFromArrow` with an Arrow List, FixedSizeList, or Map
@@ -188,6 +210,30 @@ On the GPU, consume the prefix indicated by `selectedCounts`. The two `counts`
 words report the required row count and whether capacity truncated the output.
 A capacity of zero counts results without publishing rows. Call `destroy()`
 after downstream GPU consumers finish using the compiled result.
+
+Use `gpuUnnestFromArrow` if a later pass consumes the expansion in the same graph.
+
+```ts
+import {gpuUnnestFromArrow} from '@luma.gl/graph/arrow';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import type {GPUDataFrameQueryParameters} from '@luma.gl/graph/gpu-dataframe';
+
+const graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
+graph.add(gpuUnnestFromArrow, {
+  id: 'expand-items',
+  collection: records.getChild('items')!,
+  type: 'left',
+  capacity: 65536
+});
+const expanded = graph.getContribution('expand-items', gpuUnnestFromArrow);
+const {values, validity} = expanded.getColumn('value');
+// Bind values, validity, and expanded.rowCounts.published in the downstream pass.
+```
+
+Use `rowCounts.published` and `rowCounts.overflow` in the downstream pass to limit work
+and check for truncation.
+Compile once after adding the consumer, then encode both stages into the same submission.
+The enclosing graph releases the uploaded and expanded buffers when destroyed.
 
 ## Share GPU outputs with rendering and GPUCrossfilter
 

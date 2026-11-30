@@ -2,78 +2,34 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type Device, type ComputePass} from '@luma.gl/core';
-import {Kernel} from '../../execution/compute/kernel';
-import {SCIENTIFIC_FLOW_SAMPLING} from './scientific-flow-sampling-shaders';
+import {graphDispose} from '../../utils/graph-dispose';
+import {
+  Buffer,
+  type Texture,
+  type Device,
+  type ComputePass,
+  type CommandEncoder
+} from '@luma.gl/core';
+import type {GPUGraphFrame, GPUCommandGraphEncoding} from '../../gpu-core/index';
+import {FlowFramePublication, type FlowGraphStep} from './flow-frame';
+import type {Kernel} from '../../execution/compute/kernel';
+import {createScientificFlowKernel} from './scientific-flow-kernel';
 import type {ScientificFlowField} from './scientific-flow-field';
 
-const WGSL = /* wgsl */ `
-struct Parameters {
-  domain: vec4<f32>,
-  simulation: vec4<f32>,
-  counters: vec4<u32>,
-  temporal: vec4<f32>
+type FlowBindings = {
+  parameters: Buffer;
+  previous: Buffer;
+  next: Buffer;
+  velocityField: Texture;
+  nextVelocityField: Texture;
 };
-@group(0) @binding(0) var<uniform> parameters: Parameters;
-@group(0) @binding(1) var<storage, read> previous: array<vec4<f32>>;
-@group(0) @binding(2) var<storage, read_write> next: array<vec4<f32>>;
-@group(0) @binding(3) var velocityField: texture_2d<f32>;
-@group(0) @binding(4) var nextVelocityField: texture_2d<f32>;
-
-${SCIENTIFIC_FLOW_SAMPLING}
-fn hash(x: u32) -> f32 {
-  var value = x;
-  value = (value ^ (value >> 16u)) * 2246822519u;
-  value = (value ^ (value >> 13u)) * 3266489917u;
-  return f32((value ^ (value >> 16u)) >> 8u) / 16777216.0;
-}
-fn advect(initial: vec4<f32>, particleIndex: u32, substep: u32) -> vec4<f32> {
-  var particle = initial;
-  // Interpolate between batch endpoints so the final stage lands exactly on its snapshot.
-  let fraction = mix(parameters.temporal.x, parameters.temporal.y, f32(substep) / parameters.temporal.z);
-  let middleFraction = mix(parameters.temporal.x, parameters.temporal.y, (f32(substep) + 0.5) / parameters.temporal.z);
-  let endFraction = mix(parameters.temporal.x, parameters.temporal.y, f32(substep + 1u) / parameters.temporal.z);
-  let deltaTime = parameters.simulation.x;
-  let first = velocity(particle.xy, fraction);
-  let midpoint = particle.xy + first.xy * (deltaTime * 0.5);
-  let middle = velocity(midpoint, middleFraction);
-  var destination = particle.xy + middle.xy * deltaTime;
-  var stagesValid = middle.z;
-  if (parameters.simulation.z > 0.5) {
-    let third = velocity(particle.xy + middle.xy * (deltaTime * 0.5), middleFraction);
-    let fourth = velocity(particle.xy + third.xy * deltaTime, endFraction);
-    destination = particle.xy + (first.xy + 2.0 * middle.xy + 2.0 * third.xy + fourth.xy) * (deltaTime / 6.0);
-    stagesValid = min(stagesValid, min(third.z, fourth.z));
-  }
-  let last = velocity(destination, endFraction);
-  if (particle.z < 0.0 || particle.z + deltaTime >= parameters.simulation.y ||
-      first.z < 0.5 || stagesValid < 0.5 || last.z < 0.5) {
-    let seed = particleIndex * 747796405u + parameters.counters.z * 2891336453u + parameters.counters.w + substep;
-    let location = vec2<f32>(hash(seed), hash(seed + 1013904223u));
-    let valid = velocity(location, endFraction).z > 0.5;
-    particle = vec4<f32>(location, select(-1.0, select(0.0, hash(seed + 1664525u) * parameters.simulation.y, particle.w == 0.0), valid), (particle.w + 1.0) % 65536.0);
-  } else {
-    particle = vec4<f32>(wrapPosition(destination), particle.z + deltaTime, particle.w);
-  }
-  return particle;
-}
-@compute @workgroup_size(128)
-fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
-  let particleIndex = invocation.x;
-  if (particleIndex >= parameters.counters.x) {return;}
-  var particle = previous[particleIndex];
-  for (var substep = 0u; substep < u32(parameters.temporal.z); substep++) {
-    particle = advect(particle, particleIndex, substep);
-  }
-  next[particleIndex] = particle;
-}
-`;
 
 export class ScientificFlowCompute {
   readonly particleCount: number;
   readonly state: readonly [Buffer, Buffer];
   readonly uniforms: Buffer;
   readonly kernel: Kernel;
+  private readonly publication = new FlowFramePublication();
   private current = 0;
   private frame = 0;
   private readonly device: Device;
@@ -129,31 +85,7 @@ export class ScientificFlowCompute {
       byteLength: 64,
       usage: Buffer.UNIFORM | Buffer.COPY_DST
     });
-    this.kernel = new Kernel(device, {
-      id: 'scientific-flow-advection',
-      source: WGSL,
-      shaderLayout: {
-        bindings: [
-          {name: 'parameters', type: 'uniform', group: 0, location: 0},
-          {name: 'previous', type: 'read-only-storage', group: 0, location: 1},
-          {name: 'next', type: 'storage', group: 0, location: 2},
-          {
-            name: 'velocityField',
-            type: 'texture',
-            group: 0,
-            location: 3,
-            sampleType: 'unfilterable-float'
-          },
-          {
-            name: 'nextVelocityField',
-            type: 'texture',
-            group: 0,
-            location: 4,
-            sampleType: 'unfilterable-float'
-          }
-        ]
-      }
-    });
+    this.kernel = createScientificFlowKernel(device);
   }
   /** Bind a collocated timestamp pair. The graph owns and validates these fields. */
   setTimeInterval(
@@ -161,6 +93,7 @@ export class ScientificFlowCompute {
     nextField: ScientificFlowField,
     timeRange: readonly [number, number]
   ): void {
+    this.publication.assertIdle();
     if (
       !timeRange.every(Number.isFinite) ||
       timeRange[1] <= timeRange[0] ||
@@ -215,8 +148,49 @@ export class ScientificFlowCompute {
     }
   }
 
-  /** Substeps execute in one dispatch with immutable parameters. Submit before recording again. */
+  /** Substeps execute in one dispatch. Submit a raw compute pass before recording again. */
   encode(pass: ComputePass, deltaTime: number, substeps = 1): void {
+    const {bytes, publish} = this.prepareStep(deltaTime, substeps);
+    this.uniforms.write(bytes);
+    this.dispatchBound(pass, {
+      parameters: this.uniforms,
+      previous: this.output,
+      next: this.previous,
+      velocityField: this.field.texture,
+      nextVelocityField: this.nextField.texture
+    });
+    publish();
+  }
+
+  /** @internal Apply an encoder-ordered step and publish it through the frame when supplied. */
+  recordStep(
+    target: CommandEncoder | GPUGraphFrame,
+    deltaTime: number,
+    substeps: number,
+    encode: (encoder: CommandEncoder) => GPUCommandGraphEncoding
+  ): FlowGraphStep | GPUCommandGraphEncoding {
+    const {bytes, publish} = this.prepareStep(deltaTime, substeps);
+    return this.publication.record(target, this.previous, this.output, publish, encoder => {
+      this.device.writeBufferViaCommandEncoder(encoder, this.uniforms, bytes);
+      return encode(encoder);
+    });
+  }
+
+  /** @internal Dispatch with bindings resolved by the enclosing command graph. */
+  dispatchBound(pass: ComputePass, bindings: FlowBindings): void {
+    this.kernel.dispatch(pass, {x: Math.ceil(this.particleCount / 128), bindings});
+  }
+
+  /** @internal Ensure no recorded frame still borrows the simulation's resources. */
+  assertFrameIdle(): void {
+    this.publication.assertIdle();
+  }
+
+  private prepareStep(
+    deltaTime: number,
+    substeps: number
+  ): {bytes: Uint8Array; publish: () => void} {
+    this.publication.assertIdle();
     this.validateStep(deltaTime, substeps);
     const [west, south, east, north] = this.field.field.bounds;
     const bytes = new ArrayBuffer(64);
@@ -246,29 +220,24 @@ export class ScientificFlowCompute {
       substeps,
       0
     ].forEach((value, index) => view.setFloat32(48 + index * 4, value, true));
-    this.uniforms.write(new Uint8Array(bytes));
-    this.kernel.dispatch(pass, {
-      x: Math.ceil(this.particleCount / 128),
-      bindings: {
-        parameters: this.uniforms,
-        previous: this.state[this.current],
-        next: this.state[1 - this.current],
-        velocityField: this.field.texture,
-        nextVelocityField: this.nextField.texture
+    return {
+      bytes: new Uint8Array(bytes),
+      publish: () => {
+        this.current = 1 - this.current;
+        this.frame = (this.frame + substeps) >>> 0;
+        // Compensated, interval-relative accumulation avoids adding frame durations to an epoch.
+        const increment = deltaTime * substeps - this.timeCompensation;
+        const endTime = this.elapsedTime + increment;
+        this.timeCompensation = endTime - this.elapsedTime - increment;
+        this.elapsedTime = endTime;
+        if (this.timeRange && Math.abs(this.elapsedTime - duration) <= 1e-12 * duration) {
+          this.elapsedTime = duration;
+          this.timeCompensation = 0;
+        }
       }
-    });
-    this.current = 1 - this.current;
-    this.frame = (this.frame + substeps) >>> 0;
-    // Compensated, interval-relative accumulation avoids adding frame durations to an epoch.
-    const increment = deltaTime * substeps - this.timeCompensation;
-    const endTime = this.elapsedTime + increment;
-    this.timeCompensation = endTime - this.elapsedTime - increment;
-    this.elapsedTime = endTime;
-    if (this.timeRange && Math.abs(this.elapsedTime - duration) <= 1e-12 * duration) {
-      this.elapsedTime = duration;
-      this.timeCompensation = 0;
-    }
+    };
   }
+
   get output(): Buffer {
     return this.state[this.current];
   }
@@ -284,7 +253,13 @@ export class ScientificFlowCompute {
     this.device.submit(encoder.finish());
     return this.output;
   }
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
+  }
+
   destroy(): void {
+    this.assertFrameIdle();
     this.kernel.destroy();
     this.uniforms.destroy();
     for (const buffer of this.state) buffer.destroy();

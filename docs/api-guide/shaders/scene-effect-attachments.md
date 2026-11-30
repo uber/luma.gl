@@ -53,11 +53,19 @@ renderer.renderToScreen({
 });
 ```
 
-In a WebGPU command graph, use `SceneEffectAttachments<GraphTextureView>` and pass the views produced by the capture node directly to `GPUCommandEffectOperation`. The graph infers producer-to-consumer dependencies from the views. Import external textures if another part of your renderer owns them.
+In a WebGPU command graph, use `SceneEffectAttachments<GraphTextureView>` and pass the views produced by the capture node directly to `gpuEffects`. The graph infers producer-to-consumer dependencies from the views. Import external textures if another part of your renderer owns them.
 
 ```ts
+import {
+  gpuEffects, ssaoEffect, hdrBloom, toneMappingEffect, fxaaEffect, outputDitheringEffect,
+  type GraphEffectsProps, type SSAOEffectOptions, type BloomEffectOptions
+} from '@luma.gl/engine/effects';
+
 const {color: input, ...bindings} = attachments;
-graph.add(new GPUCommandEffectOperation({
+type SceneEffects = GraphEffectsProps<
+  SceneFrame, readonly [SSAOEffectOptions, BloomEffectOptions, ...unknown[]]
+>;
+graph.add<SceneEffects>(gpuEffects, {
   id: 'finish-scene',
   input,
   output: displayColorView,
@@ -68,13 +76,13 @@ graph.add(new GPUCommandEffectOperation({
       options: {normalSource: 'normal-texture', resolutionScale: 0.5},
       uniforms: {ssaoEvaluate: {nearPlane: 0.15, farPlane: 25}}
     },
-    hdrBloom,
+    {effect: hdrBloom},
     toneMappingEffect,
     displayEncodingEffect, // App-defined transfer for an unorm display target.
     fxaaEffect,
     outputDitheringEffect
   ]
-}));
+});
 ```
 
 With named `GPUGraph`, use the graph's resource names as the attachment values. With `GPUSimpleGraph`, pass borrowed textures to `createEffectRenderOperation` and add the result with `graph.addRenderOperation`. Select fragment effects with implementations for both backends, such as sepia, FXAA, or simple bloom. A fragment implementation written only in WGSL still needs WebGPU. The [declarative effects guide](./declarative-effects.md) covers effect definitions and compute-to-fragment selection.

@@ -12,6 +12,10 @@ import {
 } from '@luma.gl/graph/gpu-core';
 import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from '@luma.gl/graph/gpu-core';
 import {
+  createTransientView,
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor,
   doGraphDataViewsOverlap,
   getViewBinding,
   getViewElementOffset,
@@ -54,6 +58,8 @@ export type GPUTraceAnomalyScoringProps = {
   durations: GPUTraceAnomalyColumn<'float32'>;
   /** Zero for success and nonzero for an error per canonical span. */
   errorMask: GPUTraceAnomalyColumn<'uint32'>;
+  /** Optional nonzero inclusion flags in canonical row and chunk order. */
+  selection?: GPUTraceAnomalyColumn<'uint32'>;
   /** Baseline duration mean per dense peer group. */
   baselineDurationMeans: GraphDataView<'float32'>;
   /** Baseline duration standard deviation per dense peer group. */
@@ -75,11 +81,46 @@ export type GPUTraceAnomalyScoringProps = {
   maximumRowsPerPass?: number;
 };
 
+/** Supply persistent destinations when needed. The graph owns omitted columns. */
+export type GPUTraceAnomalyScoringContributionProps = Omit<
+  GPUTraceAnomalyScoringProps,
+  'id' | 'output'
+> & {
+  id: string;
+  output?: Partial<GPUTraceAnomalyScoringOutput>;
+};
+
+/** Append anomaly scoring and expose its GPU result views before compilation. */
+export const gpuTraceAnomalyScoring = {
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    props: GPUTraceAnomalyScoringContributionProps
+  ): GPUCommandGraphContribution<GPUTraceAnomalyScoringResult> {
+    const {id} = props;
+    const length = props.durations.length;
+    const output = {
+      scores: props.output?.scores ?? createTransientView(graph, id + '-scores', 'float32', length),
+      anomalyMask:
+        props.output?.anomalyMask ??
+        createTransientView(graph, id + '-anomalyMask', 'uint32', length),
+      summary: props.output?.summary ?? createTransientView(graph, id + '-summary', 'uint32', 4)
+    };
+    const operation = new GPUTraceAnomalyScoring({...props, output});
+    operation.addToGraph(graph);
+    return {result: {...output, stats: operation.stats}, destroy() {}};
+  }
+} as const satisfies GPUCommandGraphContributor<void, GPUTraceAnomalyScoringContributionProps>;
+
 /** Static work information for one anomaly-scoring contributor. */
 export type GPUTraceAnomalyScoringStats = {
   spanCount: number;
   groupCount: number;
   chunkCount: number;
+};
+
+/** GPU result views and static size information for the contributed operation. */
+export type GPUTraceAnomalyScoringResult = Readonly<GPUTraceAnomalyScoringOutput> & {
+  readonly stats: Readonly<GPUTraceAnomalyScoringStats>;
 };
 
 /**
@@ -95,6 +136,7 @@ export class GPUTraceAnomalyScoring {
   readonly props: GPUTraceAnomalyScoringProps;
   readonly stats: Readonly<GPUTraceAnomalyScoringStats>;
 
+  /** @deprecated Use `graph.add(gpuTraceAnomalyScoring, props)` for a graph contribution. */
   constructor(props: GPUTraceAnomalyScoringProps) {
     this.id = props.id ?? 'gpu-trace-anomaly-scoring';
     this.props = props;
@@ -135,15 +177,20 @@ export class GPUTraceAnomalyScoring {
       }
       firstSpanIndex += groupChunks[chunkIndex].length;
     }
-    for (let firstPassSpanIndex = 0; firstPassSpanIndex < this.stats.spanCount; ) {
-      const rowCount = Math.min(maximumRowsPerPass, this.stats.spanCount - firstPassSpanIndex);
-      addSummaryPass(graph, this, firstPassSpanIndex, rowCount);
-      firstPassSpanIndex += rowCount;
-    }
-    for (let firstPassSpanIndex = 0; firstPassSpanIndex < this.stats.spanCount; ) {
-      const rowCount = Math.min(maximumRowsPerPass, this.stats.spanCount - firstPassSpanIndex);
-      addMaximumIndexPass(graph, this, firstPassSpanIndex, rowCount);
-      firstPassSpanIndex += rowCount;
+    // Keep the scoring stage within eight storage bindings on baseline WebGPU devices.
+    const selection = this.props.selection;
+    const summaryChunks = selection ? getColumnChunks(selection) : [undefined];
+    for (const addPass of [addSummaryPass, addMaximumIndexPass]) {
+      let chunkStart = 0;
+      for (const selectionChunk of summaryChunks) {
+        const chunkLength = selectionChunk?.length ?? this.stats.spanCount;
+        for (let offset = 0; offset < chunkLength; ) {
+          const rowCount = Math.min(maximumRowsPerPass, chunkLength - offset);
+          addPass(graph, this, chunkStart + offset, rowCount, selectionChunk, offset);
+          offset += rowCount;
+        }
+        chunkStart += chunkLength;
+      }
     }
   }
 }
@@ -298,7 +345,9 @@ function addSummaryPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   scoring: GPUTraceAnomalyScoring,
   firstSpanIndex: number,
-  rowCount: number
+  rowCount: number,
+  selection: GraphDataView<'uint32'> | undefined,
+  selectionOffset: number
 ): void {
   const {props, stats, id} = scoring;
   const {output} = props;
@@ -310,9 +359,10 @@ const FIRST_SPAN_INDEX: u32 = ${firstSpanIndex}u;
 const SCORE_OFFSET: u32 = ${getViewElementOffset(output.scores)}u;
 const MASK_OFFSET: u32 = ${getViewElementOffset(output.anomalyMask)}u;
 const SUMMARY_OFFSET: u32 = ${getViewElementOffset(output.summary)}u;
-@group(0) @binding(0) var<storage, read> scores: array<f32>;
+@group(0) @binding(0) var<storage, ${selection ? 'read_write' : 'read'}> scores: array<f32>;
 @group(0) @binding(1) var<storage, read_write> anomalyMask: array<atomic<u32>>;
 @group(0) @binding(2) var<storage, read_write> summary: array<atomic<u32>>;
+${selection ? '@group(0) @binding(3) var<storage, read> selection: array<u32>;' : ''}
 @compute @workgroup_size(${ANOMALY_WORKGROUP_SIZE})
 fn main(
   @builtin(local_invocation_index) localInvocationIndex: u32,
@@ -321,6 +371,15 @@ fn main(
   ${getBoundedInvocationIndexSource(dispatch, ANOMALY_WORKGROUP_SIZE)}
   if (index >= ROW_COUNT) { return; }
   let spanIndex = FIRST_SPAN_INDEX + index;
+  ${
+    selection
+      ? `if (${getSelectionValue(selection, selectionOffset)} == 0u) {
+    scores[SCORE_OFFSET + spanIndex] = 0.0;
+    atomicStore(&anomalyMask[MASK_OFFSET + spanIndex], 0u);
+    return;
+  }`
+      : ''
+  }
   let encodedMask = atomicLoad(&anomalyMask[MASK_OFFSET + spanIndex]);
   let anomalous = encodedMask & 1u;
   let validationFlags = encodedMask >> 16u;
@@ -339,12 +398,14 @@ fn main(
     bindings: {
       scores: output.scores,
       anomalyMask: output.anomalyMask,
-      summary: output.summary
+      summary: output.summary,
+      ...(selection && {selection})
     },
     resources: [
-      {buffer: output.scores, usage: 'storage-read'},
+      {buffer: output.scores, usage: selection ? 'storage-read-write' : 'storage-read'},
       {buffer: output.anomalyMask, usage: 'storage-read-write'},
-      {buffer: output.summary, usage: 'storage-read-write'}
+      {buffer: output.summary, usage: 'storage-read-write'},
+      ...(selection ? [{buffer: selection, usage: 'storage-read' as const}] : [])
     ],
     dispatch,
     invocationCount: rowCount
@@ -355,7 +416,9 @@ function addMaximumIndexPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   scoring: GPUTraceAnomalyScoring,
   firstSpanIndex: number,
-  rowCount: number
+  rowCount: number,
+  selection: GraphDataView<'uint32'> | undefined,
+  selectionOffset: number
 ): void {
   const {props, stats, id} = scoring;
   const {output} = props;
@@ -368,6 +431,7 @@ const SCORE_OFFSET: u32 = ${getViewElementOffset(output.scores)}u;
 const SUMMARY_OFFSET: u32 = ${getViewElementOffset(output.summary)}u;
 @group(0) @binding(0) var<storage, read> scores: array<f32>;
 @group(0) @binding(1) var<storage, read_write> summary: array<atomic<u32>>;
+${selection ? '@group(0) @binding(2) var<storage, read> selection: array<u32>;' : ''}
 @compute @workgroup_size(${ANOMALY_WORKGROUP_SIZE})
 fn main(
   @builtin(local_invocation_index) localInvocationIndex: u32,
@@ -376,6 +440,7 @@ fn main(
   ${getBoundedInvocationIndexSource(dispatch, ANOMALY_WORKGROUP_SIZE)}
   if (
     index < ROW_COUNT &&
+    ${selection ? getSelectionValue(selection, selectionOffset) + ' != 0u &&' : ''}
     bitcast<u32>(scores[SCORE_OFFSET + FIRST_SPAN_INDEX + index]) == atomicLoad(&summary[SUMMARY_OFFSET + 1u])
   ) {
     atomicMin(&summary[SUMMARY_OFFSET + 2u], FIRST_SPAN_INDEX + index);
@@ -384,14 +449,21 @@ fn main(
   addAnomalyPass(graph, {
     id: `${id}-select-maximum-${firstSpanIndex}`,
     source,
-    bindings: {scores: output.scores, summary: output.summary},
+    bindings: {scores: output.scores, summary: output.summary, ...(selection && {selection})},
     resources: [
       {buffer: output.scores, usage: 'storage-read'},
-      {buffer: output.summary, usage: 'storage-read-write'}
+      {buffer: output.summary, usage: 'storage-read-write'},
+      ...(selection ? [{buffer: selection, usage: 'storage-read' as const}] : [])
     ],
     dispatch,
     invocationCount: rowCount
   });
+}
+
+function getSelectionValue(view: GraphDataView<'uint32'>, offset: number): string {
+  const stride = getScalarStride(view);
+  const start = getViewElementOffset(view) + offset * stride;
+  return `selection[${start}u + index * ${stride}u]`;
 }
 
 function validateAnomalyScoring(
@@ -403,6 +475,10 @@ function validateAnomalyScoring(
   validateScalarColumn(props.errorMask, 'uint32', `${id} errorMask`);
   validateMatchingColumns(props.groupIndices, props.durations, `${id} durations`);
   validateMatchingColumns(props.groupIndices, props.errorMask, `${id} errorMask`);
+  if (props.selection) {
+    validateScalarColumn(props.selection, 'uint32', `${id} selection`);
+    validateMatchingColumns(props.groupIndices, props.selection, `${id} selection`);
+  }
   validatePackedView(props.baselineDurationMeans, ['float32'], `${id} baselineDurationMeans`);
   validatePackedView(
     props.baselineDurationStandardDeviations,
@@ -609,6 +685,7 @@ function getAnomalyInputViews(props: GPUTraceAnomalyScoringProps): GraphDataView
     ...getColumnChunks(props.groupIndices),
     ...getColumnChunks(props.durations),
     ...getColumnChunks(props.errorMask),
+    ...(props.selection ? getColumnChunks(props.selection) : []),
     props.baselineDurationMeans,
     props.baselineDurationStandardDeviations,
     props.baselineErrorRates

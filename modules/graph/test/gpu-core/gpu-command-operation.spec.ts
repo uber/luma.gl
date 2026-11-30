@@ -5,7 +5,7 @@
 import type {GPUVector} from '@luma.gl/graph/gpu-data';
 import {expect, test} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, GPUCPUOperation, GPUCommandOperation} from '@luma.gl/graph';
+import {GPUGraph, cpuCallback, gpuCommand} from '@luma.gl/graph';
 import {GPUScan} from '@luma.gl/graph/gpu-core';
 
 test('named command ports compose CPU inputs, GPU primitives, and CPU consumers across runs', async ({
@@ -16,7 +16,7 @@ test('named command ports compose CPU inputs, GPU primitives, and CPU consumers 
   const graph = new GPUGraph();
   graph.addInput('length', {type: 'scalar', format: 'uint32'});
   graph.add(
-    new GPUCPUOperation({
+    cpuCallback.bind({
       id: 'values',
       inputs: {length: 'length'},
       outputs: {values: {type: 'vector', format: 'uint32'}},
@@ -36,7 +36,7 @@ test('named command ports compose CPU inputs, GPU primitives, and CPU consumers 
     })
   );
   graph.add(
-    new GPUCommandOperation({
+    gpuCommand.bind({
       id: 'prefix',
       ports: {constructor: 'values', output: 'prefixes'},
       contract: {
@@ -55,7 +55,7 @@ test('named command ports compose CPU inputs, GPU primitives, and CPU consumers 
     })
   );
   graph.add(
-    new GPUCPUOperation({
+    cpuCallback.bind({
       id: 'consume',
       inputs: {values: 'prefixes'},
       outputs: {result: {type: 'vector', format: 'uint32'}},

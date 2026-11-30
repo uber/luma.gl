@@ -4,10 +4,15 @@
 
 import {expect, it} from 'vitest';
 import {Buffer, Texture} from '@luma.gl/core';
+import {Model} from '@luma.gl/engine';
+import {GPUCommandGraph, GPUGraphFrame} from '@luma.gl/graph/gpu-core';
 import {
+  gpuStepVolumetricFire,
   makeVolumetricFireSimulationUniformData,
   MAX_VOLUMETRIC_FIRE_EMITTERS,
   VolumetricFireSimulation,
+  type GPUStepVolumetricFireProps,
+  type GPUStepVolumetricFireResult,
   type VolumetricFireSimulationStepOptions
 } from '@luma.gl/graph/gpu-simulation';
 import {fromHalfFloat, toHalfFloat} from '@luma.gl/shaders';
@@ -31,6 +36,142 @@ const PASSIVE_STEP_OPTIONS = {
   emitters: [],
   reset: false
 } as const satisfies Omit<VolumetricFireSimulationStepOptions, 'deltaTime'>;
+
+it('renders the fire volume without publishing a discarded reset', async ({skip}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+
+  const obstacleTexture = device.createTexture({
+    dimension: '3d',
+    width: 8,
+    height: 8,
+    depth: 8,
+    format: 'r8unorm',
+    usage: Texture.SAMPLE
+  });
+  const outputTexture = device.createTexture({
+    width: 1,
+    height: 1,
+    format: 'rgba8unorm',
+    usage: Texture.RENDER | Texture.COPY_SRC
+  });
+  const bytesPerRow = 256;
+  const readback = device.createBuffer({
+    byteLength: bytesPerRow * 2,
+    usage: Buffer.COPY_DST | Buffer.MAP_READ
+  });
+  type FrameParameters = {fire: VolumetricFireSimulationStepOptions};
+  using graph = new GPUCommandGraph<FrameParameters>(device);
+  try {
+    graph.add<GPUStepVolumetricFireProps<FrameParameters>>(gpuStepVolumetricFire, {
+      id: 'fire',
+      dimensions: [8, 8, 8],
+      pressureIterations: 2,
+      obstacleTexture,
+      getStepOptions: ({fire}) => fire
+    });
+    const {combustion} = graph.getContribution<GPUStepVolumetricFireResult>('fire');
+    const color = graph.importTexture(
+      {
+        id: 'pixel',
+        width: 1,
+        height: 1,
+        format: 'rgba8unorm',
+        usage: outputTexture.props.usage
+      },
+      outputTexture
+    );
+    let renderedVolume: Texture | undefined;
+    graph.addRenderPass({
+      id: 'sample-combustion',
+      resources: [{texture: combustion, usage: 'sampled'}],
+      attachments: {colorAttachments: [graph.createTextureView(color)]},
+      compile: ({device: renderDevice}) => {
+        const model = new Model(renderDevice, {
+          source: /* wgsl */ `
+@group(0) @binding(0) var volume: texture_3d<f32>;
+
+@vertex fn vertexMain(@builtin(vertex_index) index: u32) -> @builtin(position) vec4f {
+  let vertices = array<vec2f, 3>(vec2f(-1.0, -1.0), vec2f(3.0, -1.0), vec2f(-1.0, 3.0));
+  return vec4f(vertices[index], 0.0, 1.0);
+}
+
+@fragment fn fragmentMain() -> @location(0) vec4f {
+  return vec4f(textureLoad(volume, vec3i(4, 4, 4), 0).r, 0.0, 0.0, 1.0);
+}`,
+          vertexCount: 3,
+          colorAttachmentFormats: ['rgba8unorm'],
+          shaderLayout: {
+            attributes: [],
+            bindings: [
+              {
+                name: 'volume',
+                type: 'texture',
+                group: 0,
+                location: 0,
+                viewDimension: '3d',
+                sampleType: 'float'
+              }
+            ]
+          }
+        });
+        return {
+          encode: ({getTexture, getTextureView, renderPass}) => {
+            renderedVolume = getTexture(combustion);
+            model.setBindings({volume: getTextureView(combustion)});
+            model.draw(renderPass);
+          },
+          destroy: () => model.destroy()
+        };
+      }
+    });
+
+    using compiled = graph.compile();
+    const activeEmitters = [
+      {position: [0.5, 0.5, 0.5], radius: 0.3, density: 1, rate: 60}
+    ] as const;
+    const passiveStep = {...PASSIVE_STEP_OPTIONS, deltaTime: 1 / 60};
+    const resetStep = {...passiveStep, reset: true};
+    {
+      using initial = new GPUGraphFrame(device.createCommandEncoder());
+      compiled.encode(initial.commandEncoder, {
+        parameters: {fire: {...resetStep, emitters: activeEmitters}}
+      });
+      initial.submit();
+    }
+    {
+      using discarded = new GPUGraphFrame(device.createCommandEncoder());
+      compiled.encode(discarded.commandEncoder, {parameters: {fire: resetStep}});
+    }
+    {
+      using frame = new GPUGraphFrame(device.createCommandEncoder());
+      for (const [resultIndex, fire] of [passiveStep, resetStep].entries()) {
+        compiled.encode(frame.commandEncoder, {parameters: {fire}});
+        frame.commandEncoder.copyTextureToBuffer({
+          sourceTexture: outputTexture,
+          destinationBuffer: readback,
+          width: 1,
+          height: 1,
+          bytesPerRow,
+          byteOffset: resultIndex * bytesPerRow
+        });
+      }
+      frame.submit();
+    }
+    const pixels = await readback.readAsync();
+    expect(pixels[0]).toBeGreaterThan(20);
+    expect(pixels[bytesPerRow]).toBe(0);
+    expect(renderedVolume?.destroyed).toBe(false);
+    compiled.destroy();
+    expect(renderedVolume?.destroyed).toBe(true);
+    expect(obstacleTexture.destroyed).toBe(false);
+    expect(outputTexture.destroyed).toBe(false);
+  } finally {
+    obstacleTexture.destroy();
+    outputTexture.destroy();
+    readback.destroy();
+  }
+});
 
 it('VolumetricFireSimulation packs its fixed shader ABI', () => {
   const uniformData = makeVolumetricFireSimulationUniformData([8, 12, 10], {

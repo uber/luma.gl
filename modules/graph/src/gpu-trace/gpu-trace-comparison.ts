@@ -7,6 +7,10 @@ import {Kernel} from '../execution/compute/kernel';
 import {GPUCommandGraph, type GraphBufferUse, type GraphDataView} from '@luma.gl/graph/gpu-core';
 import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from '@luma.gl/graph/gpu-core';
 import {
+  createTransientView,
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor,
   doGraphDataViewsOverlap,
   getViewBinding,
   getViewElementOffset,
@@ -71,9 +75,53 @@ export type GPUTraceComparisonProps = {
   minimumBaselineDuration?: number;
 };
 
+/** Supply persistent destinations when needed. The graph owns omitted columns. */
+export type GPUTraceComparisonContributionProps = Omit<GPUTraceComparisonProps, 'id' | 'output'> & {
+  id: string;
+  output?: Partial<GPUTraceComparisonOutput>;
+};
+
+/** Append comparison and expose its GPU result views before compilation. */
+export const gpuTraceComparison = {
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    props: GPUTraceComparisonContributionProps
+  ): GPUCommandGraphContribution<GPUTraceComparisonResult> {
+    const {id} = props;
+    const length = props.current.counts.length;
+    const output = {
+      countDeltas:
+        props.output?.countDeltas ??
+        createTransientView(graph, id + '-countDeltas', 'float32', length),
+      durationDeltas:
+        props.output?.durationDeltas ??
+        createTransientView(graph, id + '-durationDeltas', 'float32', length),
+      durationRatios:
+        props.output?.durationRatios ??
+        createTransientView(graph, id + '-durationRatios', 'float32', length),
+      errorRateDeltas:
+        props.output?.errorRateDeltas ??
+        createTransientView(graph, id + '-errorRateDeltas', 'float32', length),
+      scores: props.output?.scores ?? createTransientView(graph, id + '-scores', 'float32', length),
+      regressionMask:
+        props.output?.regressionMask ??
+        createTransientView(graph, id + '-regressionMask', 'uint32', length),
+      summary: props.output?.summary ?? createTransientView(graph, id + '-summary', 'uint32', 4)
+    };
+    const operation = new GPUTraceComparison({...props, output});
+    operation.addToGraph(graph);
+    return {result: {...output, stats: operation.stats}};
+  }
+} as const satisfies GPUCommandGraphContributor<void, GPUTraceComparisonContributionProps>;
+
 /** Static work information for one trace comparison contributor. */
 export type GPUTraceComparisonStats = {
   groupCount: number;
+};
+
+/** GPU result views and static size information for the contributed operation. */
+export type GPUTraceComparisonResult = Readonly<GPUTraceComparisonOutput> & {
+  readonly stats: Readonly<GPUTraceComparisonStats>;
 };
 
 /**
@@ -88,6 +136,7 @@ export class GPUTraceComparison {
   readonly props: GPUTraceComparisonProps;
   readonly stats: Readonly<GPUTraceComparisonStats>;
 
+  /** @deprecated Use `graph.add(gpuTraceComparison, props)` for a graph contribution. */
   constructor(props: GPUTraceComparisonProps) {
     this.id = props.id ?? 'gpu-trace-comparison';
     this.props = props;

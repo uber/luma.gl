@@ -3,12 +3,14 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuDF.
 
-import {Buffer, type Device} from '@luma.gl/core';
+import {assert, Buffer, type Device} from '@luma.gl/core';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {type GPUTable, type GPUTypeMap} from '@luma.gl/graph/gpu-tables';
 import {GPUBatchHashIndex} from '@luma.gl/graph/gpu-core';
 import {
+  gpuCommandGraphContribution,
   type GPUCommandGraph,
+  type GPUCommandGraphContribution,
   type GraphBufferUse,
   type GraphDataView,
   GraphVectorView
@@ -49,6 +51,10 @@ import {
   addGPUDataFrameResultProjection,
   CompiledGPUDataFrameQuery,
   compileGPUDataFrameQuery,
+  addGPUDataFrameExtendedQueryToGraph,
+  type GPUDataFrameQueryCompilationExtension,
+  type GPUDataFrameQueryContribution,
+  type GPUDataFrameContributionOrdering,
   projectGPUDataFrameQueryResult,
   type CompiledGPUDataFrameQueryProps,
   type GPUDataFrameQueryExtensionContext,
@@ -197,8 +203,25 @@ export class CompiledGPUDataFrameLookup<
   }
 }
 
-/** Compiles a nullable, filtered, bounded join against an independently batched right side. */
-export function compileGPUDataFrameJoin<
+/** Borrowed bounded join results and the GPU diagnostics needed to consume them. */
+export type GPUDataFrameJoinContribution<T extends GPUTypeMap = GPUTypeMap> =
+  GPUDataFrameQueryContribution<T> & {
+    /** Compacted right row IDs aligned to the selected left row IDs. */
+    readonly rightRowIndices: GraphVectorView<'uint32'>;
+    /** One validity flag per published right row ID. */
+    readonly rightValidity: GraphVectorView<'uint32'>;
+    /** Required pair count per left batch before publication capacity. */
+    readonly requiredCounts: GraphVectorView<'uint32'>;
+    /** Nonzero per-batch publication or index overflow. */
+    readonly overflows: GraphVectorView<'uint32'>;
+    /** One nonzero word when the unique-right hash index cannot publish valid matches. */
+    readonly contractViolation: GraphDataView<'uint32'>;
+    /** Ordered source-row indices and active count when the plan sorts the join. */
+    readonly ordering?: GPUDataFrameContributionOrdering;
+  };
+
+/** Plans a nullable bounded join against independently batched right data. */
+export function planGPUDataFrameJoin<
   Source extends GPUTypeMap,
   Selection extends GPUTypeMap,
   Right extends GPUTypeMap
@@ -210,23 +233,27 @@ export function compileGPUDataFrameJoin<
   right: GPUDataFrame<Right>,
   options: GPUDataFrameNormalizedJoinOptions,
   joinType: GPUDataFrameJoinType,
-  graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
   resultColumns?: readonly (keyof Selection & string)[],
   rightColumns: readonly GPUJoinRightColumn[] = [],
   maxProjectionScratchBytes = Infinity,
   resultExpressions?: GPUJoinResultExpressions,
   window?: GPUJoinResultWindow
-): CompiledGPUDataFrameJoin<Selection, Right> {
-  validateGPUJoinSources(source, right, options, graph);
-  if (window?.ordering) validateGPUGlobalSortCapacity(source, graph);
-  const retainedRight = right.select(right.columnNames);
-  try {
-    return compileGPUDataFrameQuery<
-      Source,
-      Selection,
-      Selection,
-      CompiledGPUDataFrameJoin<Selection, Right>
-    >(source, predicates, selectedColumns, graph, derivedColumns, {
+) {
+  function retainRight(graph: GPUCommandGraph<GPUDataFrameQueryParameters>) {
+    validateGPUJoinSources(source, right, options, graph);
+    if (window?.ordering) validateGPUGlobalSortCapacity(source, graph);
+    return right.select(right.columnNames);
+  }
+
+  function createExtension(
+    retainedRight: GPUDataFrame<Right>,
+    publish?: (fields: GPUJoinContributionFields) => void
+  ): GPUDataFrameQueryCompilationExtension<
+    Selection,
+    Selection,
+    CompiledGPUDataFrameJoin<Selection, Right>
+  > {
+    return {
       prepare: context =>
         addGPUJoinToGraph(
           context,
@@ -237,14 +264,73 @@ export function compileGPUDataFrameJoin<
           rightColumns,
           maxProjectionScratchBytes,
           resultExpressions,
-          window
+          window,
+          publish
         )
-    });
-  } catch (error) {
-    retainedRight.destroy();
-    throw error;
+    };
   }
+
+  return {
+    compile(graph: GPUCommandGraph<GPUDataFrameQueryParameters>) {
+      const retainedRight = retainRight(graph);
+      try {
+        return compileGPUDataFrameQuery(
+          source,
+          predicates,
+          selectedColumns,
+          graph,
+          derivedColumns,
+          createExtension(retainedRight)
+        );
+      } catch (error) {
+        retainedRight.destroy();
+        throw error;
+      }
+    },
+    [gpuCommandGraphContribution](
+      graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+      {id}: {id: string}
+    ): GPUCommandGraphContribution<GPUDataFrameJoinContribution<Selection>> {
+      const retainedRight = retainRight(graph);
+      let fields: GPUJoinContributionFields | undefined;
+      try {
+        const contribution = addGPUDataFrameExtendedQueryToGraph(
+          source,
+          predicates,
+          selectedColumns,
+          graph,
+          derivedColumns,
+          id,
+          createExtension(retainedRight, value => {
+            fields = value;
+          }),
+          (views, _selection, ordering) => {
+            assert(fields);
+            return {...views, ...fields, ordering};
+          }
+        );
+        return {
+          result: contribution.result,
+          destroy() {
+            try {
+              contribution.destroy?.();
+            } finally {
+              retainedRight.destroy();
+            }
+          }
+        };
+      } catch (error) {
+        retainedRight.destroy();
+        throw error;
+      }
+    }
+  };
 }
+
+type GPUJoinContributionFields = Pick<
+  GPUDataFrameJoinContribution,
+  'rightRowIndices' | 'rightValidity' | 'requiredCounts' | 'overflows' | 'contractViolation'
+>;
 
 /** Compiles a nullable, filtered, source-aligned lookup without changing source batch boundaries. */
 export function compileGPUDataFrameLookup<
@@ -323,7 +409,8 @@ function addGPUJoinToGraph<Left extends GPUTypeMap, Right extends GPUTypeMap>(
   rightColumns: readonly GPUJoinRightColumn[],
   maxProjectionScratchBytes: number,
   resultExpressions?: GPUJoinResultExpressions,
-  window?: GPUJoinResultWindow
+  window?: GPUJoinResultWindow,
+  publish?: (fields: GPUJoinContributionFields) => void
 ): GPUDataFrameQueryExtensionResult<Left, CompiledGPUDataFrameJoin<Left, Right>> {
   const ownedVectors: GPUVector[] = [];
   const ownedTables: {destroy(): void}[] = [];
@@ -562,12 +649,23 @@ function addGPUJoinToGraph<Left extends GPUTypeMap, Right extends GPUTypeMap>(
         ownedTables.push(projection);
       }
     }
+    publish?.({
+      rightRowIndices: rightRows,
+      rightValidity: rightValid,
+      requiredCounts: required,
+      overflows: overflow,
+      contractViolation: violation
+    });
     return {
       table: projection?.table ?? context.table,
       validity: projection?.validity ?? context.validity,
       dictionaries: projection?.dictionaries ?? context.dictionaries,
       ownedTables,
       ownedVectors,
+      resultOrdering: resources.ordering && {
+        rowIndices: resources.ordering.globalRowIndices,
+        selectedCounts: resources.ordering.globalSelectedCount
+      },
       createCompiled: props => new CompiledGPUDataFrameJoin(props, resources)
     };
   } catch (error) {

@@ -8,6 +8,7 @@ import type {ScenegraphNode} from '../../index';
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
 import {
   GPURigidBodyWorld,
+  gpuStepRigidBodyWorld,
   type GPURigidBodyWorldProps,
   type GPURigidBodyCapture
 } from '@luma.gl/graph/gpu-physics';
@@ -324,7 +325,7 @@ async function compile(device: Device, props: GPURigidBodyWorldProps): Promise<E
   const world = new GPURigidBodyWorld(props);
   try {
     const definition = new GPUCommandGraph(device);
-    world.addToGraph(definition);
+    definition.add(gpuStepRigidBodyWorld, {id: world.id, world});
     return {world, graph: await definition.compileAsync()};
   } catch (error) {
     world.destroy();

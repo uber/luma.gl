@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Device} from '@luma.gl/core';
-import {GPUGraph, GPUExpressionOperation} from '@luma.gl/graph';
+import {GPUGraph, gpuExpression} from '@luma.gl/graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 /** Compile once, then call run({inputs: {positions, scale, offset}}) for each batch of GPUVectors. */
@@ -13,7 +13,7 @@ export function compilePositionExpression(device: Device, useSimpleGraph = true)
   graph.addInput('scale', {type: 'scalar', format: 'float32'});
   graph.addInput('offset', {type: 'vector', format: 'float32'});
   graph.add(
-    new GPUExpressionOperation({
+    gpuExpression.bind({
       output: 'transformed',
       expression: 'positions * scale + offset'
     })

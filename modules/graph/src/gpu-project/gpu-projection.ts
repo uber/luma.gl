@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuProj.
 
+import {graphDispose} from '../utils/graph-dispose';
 import {Buffer} from '@luma.gl/core';
 
 import {
@@ -242,6 +243,11 @@ export class GPUProjection {
     }
 
     this.hasRegisteredGraph = true;
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Releases privately allocated plan storage; caller-owned input, output, and plan remain intact. */

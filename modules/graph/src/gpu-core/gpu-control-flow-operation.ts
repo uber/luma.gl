@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import type {GPUGraphOperation} from './gpu-operation-definition';
 import {
   GPUCompositeOperation,
-  type GPUOperation,
-  type GPUGraphOperation,
+  type GPUGraphOperationInstance,
+  type GPUGraphStep,
   type GPUOperationMetadata
 } from './gpu-operation';
 import type {GPUGraphScalar} from './gpu-graph-value';
@@ -19,39 +20,47 @@ export type GPUOperationPredicate = {
 };
 export type GPUControlFlowLowering = 'auto' | 'unroll' | 'dynamic-gpu';
 
+/** Configuration for {@link gpuIf}. */
+export type GPUIfProps = {
+  id?: string;
+  predicate: GPUOperationPredicate;
+  body: GPUGraphStep | readonly GPUGraphStep[];
+  metadata?: GPUOperationMetadata;
+  lowering?: GPUControlFlowLowering;
+};
+
 export class GPUConditionalOperation extends GPUCompositeOperation {
   override readonly type: string = 'conditional';
   readonly predicate: GPUOperationPredicate;
   readonly lowering: GPUControlFlowLowering;
-  constructor(props: {
-    id?: string;
-    predicate: GPUOperationPredicate;
-    body: GPUGraphOperation | readonly GPUGraphOperation[];
-    metadata?: GPUOperationMetadata;
-    lowering?: GPUControlFlowLowering;
-  }) {
-    const operations = Array.isArray(props.body) ? props.body : [props.body as GPUGraphOperation];
+  /** @deprecated Use `graph.add(gpuIf, props)` or `gpuIf.bind(props)`. */
+  constructor(props: GPUIfProps) {
+    const operations = Array.isArray(props.body) ? props.body : [props.body as GPUGraphStep];
     super({id: props.id ?? 'gpu-conditional-operation', operations, metadata: props.metadata});
     this.predicate = Object.freeze({...props.predicate});
     this.lowering = props.lowering ?? 'auto';
   }
 }
+/** Configuration for {@link gpuLoop}. */
+export type GPULoopProps = {
+  id?: string;
+  body: GPUGraphStep | readonly GPUGraphStep[];
+  predicate?: GPUOperationPredicate;
+  maximumIterations: number;
+  minimumIterations?: number;
+  metadata?: GPUOperationMetadata;
+  lowering?: GPUControlFlowLowering;
+};
+
 export class GPULoopOperation extends GPUCompositeOperation {
   override readonly type: string = 'loop';
   readonly predicate?: GPUOperationPredicate;
   readonly maximumIterations: number;
   readonly minimumIterations: number;
   readonly lowering: GPUControlFlowLowering;
-  constructor(props: {
-    id?: string;
-    body: GPUGraphOperation | readonly GPUGraphOperation[];
-    predicate?: GPUOperationPredicate;
-    maximumIterations: number;
-    minimumIterations?: number;
-    metadata?: GPUOperationMetadata;
-    lowering?: GPUControlFlowLowering;
-  }) {
-    const operations = Array.isArray(props.body) ? props.body : [props.body as GPUGraphOperation];
+  /** @deprecated Use `graph.add(gpuLoop, props)` or `gpuLoop.bind(props)`. */
+  constructor(props: GPULoopProps) {
+    const operations = Array.isArray(props.body) ? props.body : [props.body as GPUGraphStep];
     super({id: props.id ?? 'gpu-loop-operation', operations, metadata: props.metadata});
     if (!Number.isSafeInteger(props.maximumIterations) || props.maximumIterations < 1)
       throw new Error(`${this.id} maximumIterations must be a positive safe integer`);
@@ -69,7 +78,23 @@ export class GPULoopOperation extends GPUCompositeOperation {
   }
 }
 export function isGPUControlFlowOperation(
-  operation: GPUOperation
+  operation: GPUGraphOperationInstance
 ): operation is GPUConditionalOperation | GPULoopOperation {
   return operation.type === 'conditional' || operation.type === 'loop';
 }
+
+/** Describe a conditional body guarded by a GPU predicate. */
+export const gpuIf = {
+  type: 'conditional',
+  bind(props: GPUIfProps): GPUConditionalOperation {
+    return new GPUConditionalOperation(props);
+  }
+} as const satisfies GPUGraphOperation;
+
+/** Describe a bounded loop over graph operations. */
+export const gpuLoop = {
+  type: 'loop',
+  bind(props: GPULoopProps): GPULoopOperation {
+    return new GPULoopOperation(props);
+  }
+} as const satisfies GPUGraphOperation;

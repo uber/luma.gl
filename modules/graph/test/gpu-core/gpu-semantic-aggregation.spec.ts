@@ -7,12 +7,7 @@ import {Buffer} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPUConditionalOperation, GPUGraphScalarLiteral} from '@luma.gl/graph/gpu-core';
-import {
-  GPUGraph,
-  GPUGraphCompiler,
-  GPUGraphGroupAggregation,
-  GPUGraphReduction
-} from '@luma.gl/graph';
+import {GPUGraph, GPUGraphCompiler, gpuGroupAggregate, gpuReduce} from '@luma.gl/graph';
 
 for (const operation of ['count', 'sum', 'min', 'max', 'mean'] as const) {
   test(`semantic grouped ${operation} composes with extent across independent chunks`, async ({
@@ -55,14 +50,14 @@ for (const operation of ['count', 'sum', 'min', 'max', 'mean'] as const) {
     program.addInput('mask', {type: 'vector', format: 'uint32'});
     program.add(
       operation === 'count'
-        ? new GPUGraphGroupAggregation({
+        ? gpuGroupAggregate.bind({
             keys: 'keys',
             mask: 'mask',
             output: 'groups',
             groupCount: 3,
             operation
           })
-        : new GPUGraphGroupAggregation({
+        : gpuGroupAggregate.bind({
             keys: 'keys',
             values: 'weights',
             mask: 'mask',
@@ -71,7 +66,7 @@ for (const operation of ['count', 'sum', 'min', 'max', 'mean'] as const) {
             operation
           })
     );
-    program.add(new GPUGraphReduction({input: 'groups', output: 'extent', operation: 'extent'}));
+    program.add(gpuReduce.bind({input: 'groups', output: 'extent', operation: 'extent'}));
     const compiled = program.compile<Record<'groups' | 'extent', GPUVector>>(device, {
       outputs: ['groups', 'extent']
     });
@@ -141,13 +136,13 @@ test('semantic aggregation reuses borrowed destinations and resets them between 
   program.addInput('keys', {type: 'vector', format: 'uint32'});
   program.addInput('mask', {type: 'vector', format: 'uint32'});
   program.add([
-    new GPUGraphGroupAggregation({
+    gpuGroupAggregate.bind({
       keys: 'keys',
       output: 'counts',
       groupCount: 2,
       operation: 'count'
     }),
-    new GPUGraphReduction({input: 'counts', mask: 'mask', output: 'selected', operation: 'sum'})
+    gpuReduce.bind({input: 'counts', mask: 'mask', output: 'selected', operation: 'sum'})
   ]);
   const compiled = program.compile<Record<'counts' | 'selected', GPUVector>>(device, {
     outputs: ['counts', 'selected']
@@ -225,13 +220,13 @@ for (const enabled of [0, 1]) {
       new GPUConditionalOperation({
         predicate: {id: 'enabled', source: 'gpu', value: active},
         body: [
-          new GPUGraphGroupAggregation({
+          gpuGroupAggregate.bind({
             keys: 'keys',
             values: 'values',
             output: 'groups',
             operation: 'sum'
           }),
-          new GPUGraphReduction({input: 'groups', output: 'extent', operation: 'extent'})
+          gpuReduce.bind({input: 'groups', output: 'extent', operation: 'extent'})
         ]
       })
     ]);

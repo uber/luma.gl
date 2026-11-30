@@ -1,6 +1,6 @@
-# GPUOperation contracts
+# Graph operation definitions and contracts
 
-A `GPUOperation` describes logical work. Its contract identifies graph values it reads and
+A `GPUGraphOperationInstance` describes logical work. Its contract identifies graph values it reads and
 writes and how vector output dimensions are determined. A supplied lowering turns the
 operation into command-graph passes. Contracts do not execute work or own GPU storage.
 
@@ -11,14 +11,51 @@ to graph execution, start with [Getting started](./getting-started.md).
 Built-in [upload/copy](./gpu-transfer-operations.md) and [compaction](./gpu-compaction-operation.md)
 operations already provide these contracts and their backend lowerings.
 
+## Define a WebGPU operation
+
+A `GPUGraphOperation` describes reusable scalar and vector ports and supplies a
+WebGPU lowering. The example uses the existing compaction primitive to implement
+stable selection. Each use can bind a different input, mask, output and count.
+
+```ts
+import type {GPUGraphOperation} from '@luma.gl/graph';
+import {GPUCompaction} from '@luma.gl/graph/gpu-core';
+
+const rows = {type: 'vector', format: 'uint32'} as const;
+const selectRows = {
+  type: 'select-rows',
+  inputs: {input: rows, flags: rows},
+  outputs: {
+    output: {...rows, capacityLike: 'input'},
+    count: {type: 'scalar', format: 'uint32'}
+  },
+  lower(context, ports, id) {
+    context.graph.add(new GPUCompaction({
+      id,
+      input: context.resolveVector<'uint32'>(ports.input),
+      flags: context.resolveVector<'uint32'>(ports.flags),
+      output: context.resolveVector<'uint32'>(ports.output),
+      count: context.resolveScalar<'uint32'>(ports.count).view
+    }));
+  }
+} as const satisfies GPUGraphOperation;
+
+graph.add(selectRows, {input: 'ids', flags: 'visible', output: 'selected', count: 'length'});
+```
+
+The compiler derives the occurrence's read/write contract from the ports. It
+allocates the output with the input's capacity and chunk partition. The GPU writes
+the valid row count during execution. Use `id` for scratch and command names so
+unrolled iterations can allocate distinct resources.
+
 ## Contract types
 
 ```typescript
-import {GPUGraph, type GPUOperation, type GPUOperationContract, type GPUOperationLowering} from '@luma.gl/graph';
+import {GPUGraph, type GPUGraphOperationInstance, type GPUGraphOperationContract, type GPUGraphOperationLowering} from '@luma.gl/graph';
 
-class CopyRows implements GPUOperation {
+class CopyRows implements GPUGraphOperationInstance {
   readonly type = 'copy-rows';
-  readonly contract: GPUOperationContract;
+  readonly contract: GPUGraphOperationContract;
 
   constructor(
     readonly id: string,
@@ -92,7 +129,7 @@ implicit state initialization or permit self-referential expression outputs.
 Extensions add to the built-in lowerings:
 
 ```typescript
-const copyRowsLowering: GPUOperationLowering<void, CopyRows> = {
+const copyRowsLowering: GPUGraphOperationLowering<void, CopyRows> = {
   type: 'copy-rows',
   lower: (operation, context) => {
     const source = context.resolveVector(operation.input);
@@ -128,16 +165,16 @@ const graph = new GPUGraph();
 graph.addInput('input', {type: 'vector', format: 'uint32x2'});
 graph.add(new CopyRows('copy', 'input', 'output'));
 
-const compiled = graph.compile(device, {lowerings: [copyRowsLowering], outputs: ['output']});
+const compiledGraph = graph.compile(device, {lowerings: [copyRowsLowering], outputs: ['output']});
 try {
-  const results = await compiled.run({inputs: {input: inputVector}});
+  const results = await compiledGraph.run({inputs: {input: inputVector}});
   try {
     // Submit downstream GPU consumers of results.output here.
   } finally {
     results.output.destroy();
   }
 } finally {
-  compiled.destroy();
+  compiledGraph.destroy();
 }
 ```
 

@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {GPUGraphFrame} from './gpu-graph-frame-history';
+import {graphDispose} from '../utils/graph-dispose';
 import {readGPUResourcePreview, type GPUResourcePreview} from './gpu-resource-preview';
 import {Buffer, Texture} from '@luma.gl/core';
 import type {
@@ -45,7 +47,13 @@ import {
   GraphTextureView,
   GraphVectorView
 } from './gpu-command-graph-types';
-import {addGPUCommandNode, addGPUCommandNodes, type GPUNode} from './gpu-command-node';
+import {
+  addGPUCommandNode,
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor,
+  type GPUGraphNode
+} from './gpu-command-node';
 import type {GPUCommandGraphAutotuner} from './gpu-command-graph-autotuner';
 
 import type {
@@ -163,6 +171,8 @@ export type GPUCommandGraphExecutionPublicationPolicy = 'final' | 'progressive';
 
 /** Scheduling policy for one immutable resumable execution plan. */
 export type GPUCommandGraphExecutionOptions = {
+  /** Start a new encoding step before this scheduled node, even when budget remains. */
+  breakBeforeNode?: string;
   /** Urgency exposed to application schedulers and adaptive budget controllers. Default `normal`. */
   latencyPriority?: GPUCommandGraphExecutionLatencyPriority;
   /** Whether declared intermediate result boundaries should be surfaced. Default `final`. */
@@ -349,6 +359,12 @@ export function getGPUCommandGraphExecutionPlan(
     );
   }
   const nodes = preflight.nodes;
+  if (
+    options.breakBeforeNode !== undefined &&
+    !nodes.some(node => node.id === options.breakBeforeNode)
+  ) {
+    throw new Error(`Unknown execution boundary "${options.breakBeforeNode}"`);
+  }
   const steps: Readonly<GPUCommandGraphExecutionPlanStep>[] = [];
   let nextNodeIndex = 0;
   while (nextNodeIndex < nodes.length) {
@@ -358,7 +374,8 @@ export function getGPUCommandGraphExecutionPlan(
       const nextCost = addGPUCommandGraphExecutionCost(cost, nodes[nextNodeIndex]);
       if (
         nextNodeIndex > firstNodeIndex &&
-        exceedsGPUCommandGraphExecutionBudget(nextCost, budget)
+        (nodes[nextNodeIndex].id === options.breakBeforeNode ||
+          exceedsGPUCommandGraphExecutionBudget(nextCost, budget))
       ) {
         break;
       }
@@ -660,6 +677,15 @@ export class GPUCommandGraphEncoding {
   }
 }
 
+type GPUCommandGraphContributionSource<Result extends object = object> = {
+  [gpuCommandGraphContribution](...args: never[]): GPUCommandGraphContribution<Result>;
+};
+
+type GPUCommandGraphContributionEntry = {
+  contributor: GPUCommandGraphContributionSource;
+  contribution: GPUCommandGraphContribution;
+};
+
 /**
  * Declarative WebGPU command graph with explicit resource access and ownership.
  *
@@ -682,7 +708,9 @@ export class GPUCommandGraphBuilder<Parameters = void> {
   private readonly dynamicBufferHandles = new Map<DynamicBuffer, GraphBufferHandle>();
   private readonly nodes: GPUCommandGraphNode<Parameters>[] = [];
   private readonly nodeIds = new Set<string>();
+  private contributions = new Map<string, GPUCommandGraphContributionEntry | undefined>();
   private compiled = false;
+  private destroyed = false;
 
   /**
    * Creates a mutable graph definition.
@@ -764,6 +792,8 @@ export class GPUCommandGraphBuilder<Parameters = void> {
       byteOffset?: number;
       byteStride?: number;
       rowByteLength?: number;
+      /** Borrowed CPU validity metadata, with one bit per view row. */
+      nullBitmap?: Uint8Array;
     }
   ): GraphDataView<T> {
     this.assertBuffer(buffer);
@@ -782,7 +812,8 @@ export class GPUCommandGraphBuilder<Parameters = void> {
       length: props.length,
       byteOffset,
       byteStride,
-      rowByteLength
+      rowByteLength,
+      nullBitmap: props.nullBitmap
     });
   }
 
@@ -915,17 +946,107 @@ export class GPUCommandGraphBuilder<Parameters = void> {
   }
 
   /** Expands groups and primitives, scheduling concrete command nodes in depth-first order. */
-  add(node: GPUNode<Parameters>): void {
+  add(node: GPUGraphNode<Parameters>): this;
+  /** Adds configured work and takes ownership of its contribution. */
+  add<Options extends {id: string}>(
+    contributor: GPUCommandGraphContributor<Parameters, Options>,
+    options: Options
+  ): this;
+  add<Options extends {id: string}>(
+    ...args: [GPUGraphNode<Parameters>] | [GPUCommandGraphContributor<Parameters, Options>, Options]
+  ): this {
     this.assertMutable();
+    if (args.length === 2) {
+      this.addContribution(...args);
+      return this;
+    }
+    const [node] = args;
     if ('getNodes' in node) {
       for (const child of node.getNodes()) this.add(child);
     } else if ('getCommandNodes' in node) {
-      addGPUCommandNodes(this, node.getCommandNodes(this));
+      for (const child of node.getCommandNodes(this)) this.add(child);
     } else if ('type' in node) {
       addGPUCommandNode(this, node);
     } else {
       for (const child of node) this.add(child);
     }
+    return this;
+  }
+
+  /**
+   * Gets a borrowed contribution result before compilation. Pass the same definition or query
+   * passed to add() to check its identity and infer the result type.
+   */
+  getContribution<Result extends object>(
+    id: string,
+    contributor?: GPUCommandGraphContributionSource<Result>
+  ): Result {
+    this.assertMutable();
+    const entry = this.contributions.get(id);
+    if (!entry) throw new Error(`Unknown GPU command graph contribution "${id}"`);
+    if (contributor && entry.contributor !== contributor) {
+      throw new Error(`GPU command graph contribution "${id}" has a different contributor`);
+    }
+    return entry.contribution.result as Result;
+  }
+
+  /** Releases contributions if the builder is abandoned before compilation. */
+  destroy(): void {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    const contributions = this.contributions;
+    this.contributions = new Map();
+    destroyGraphContributions(Array.from(contributions.values(), entry => entry?.contribution));
+  }
+
+  /** Releases resources still owned by this builder at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
+  }
+
+  private addContribution<Options extends {id: string}>(
+    contributor: GPUCommandGraphContributor<Parameters, Options>,
+    options: Options
+  ): void {
+    const {id} = options;
+    if (!id || this.contributions.has(id)) {
+      throw new Error(`Invalid or duplicate GPU command graph contribution ID "${id}"`);
+    }
+    const workCount = this.getDeclaredWorkCount();
+    this.contributions.set(id, undefined);
+    try {
+      const contribution = contributor[gpuCommandGraphContribution](this, options);
+      if (this.destroyed) {
+        contribution.destroy?.();
+        throw new Error('GPU command graph was destroyed while adding a contribution');
+      }
+      this.contributions.set(id, {contributor, contribution});
+    } catch (error) {
+      this.contributions.delete(id);
+      // A partial contribution can leave nodes referencing resources it already released.
+      if (workCount !== this.getDeclaredWorkCount()) this.destroy();
+      throw error;
+    }
+  }
+
+  private getDeclaredWorkCount(): number {
+    return (
+      this.nodes.length +
+      this.buffers.size +
+      this.textures.size +
+      this.externalTextures.size +
+      this.contributions.size
+    );
+  }
+
+  private beginCompilation(): GPUCommandGraphContribution[] {
+    this.assertMutable();
+    const contributions = Array.from(this.contributions.values(), entry => entry?.contribution);
+    if (!contributions.every(contribution => contribution !== undefined))
+      throw new Error('Cannot compile a command graph while adding a contribution');
+    this.compiled = true;
+    this.contributions.clear();
+    return contributions;
   }
 
   /**
@@ -1003,20 +1124,25 @@ export class GPUCommandGraphBuilder<Parameters = void> {
    * @returns An executable graph that owns compiled node state and transient allocations.
    */
   compile(options: GPUCommandGraphCompileOptions = {}): CompiledGPUCommandGraph<Parameters> {
-    this.assertMutable();
-    assertDeviceAvailable(this.device, 'compilation');
-    this.compiled = true;
-    return new CompiledGPUCommandGraph(
-      compileGPUCommandGraph({
-        device: this.device,
-        id: this.id,
-        buffers: this.buffers,
-        textures: this.textures,
-        externalTextures: this.externalTextures,
-        nodes: this.nodes,
-        kernelMetadata: options.kernelMetadata
-      })
-    );
+    const contributions = this.beginCompilation();
+    try {
+      assertDeviceAvailable(this.device, 'compilation');
+      return new CompiledGPUCommandGraph(
+        compileGPUCommandGraph({
+          device: this.device,
+          id: this.id,
+          buffers: this.buffers,
+          textures: this.textures,
+          externalTextures: this.externalTextures,
+          nodes: this.nodes,
+          kernelMetadata: options.kernelMetadata
+        }),
+        contributions
+      );
+    } catch (error) {
+      destroyGraphContributions(contributions);
+      throw error;
+    }
   }
 
   /**
@@ -1034,20 +1160,25 @@ export class GPUCommandGraphBuilder<Parameters = void> {
   async compileAsync(
     options: GPUCommandGraphCompileOptions = {}
   ): Promise<CompiledGPUCommandGraph<Parameters>> {
-    this.assertMutable();
-    assertDeviceAvailable(this.device, 'compilation');
-    this.compiled = true;
-    return new CompiledGPUCommandGraph(
-      await compileGPUCommandGraphAsync({
-        device: this.device,
-        id: this.id,
-        buffers: this.buffers,
-        textures: this.textures,
-        externalTextures: this.externalTextures,
-        nodes: this.nodes,
-        kernelMetadata: options.kernelMetadata
-      })
-    );
+    const contributions = this.beginCompilation();
+    try {
+      assertDeviceAvailable(this.device, 'compilation');
+      return new CompiledGPUCommandGraph(
+        await compileGPUCommandGraphAsync({
+          device: this.device,
+          id: this.id,
+          buffers: this.buffers,
+          textures: this.textures,
+          externalTextures: this.externalTextures,
+          nodes: this.nodes,
+          kernelMetadata: options.kernelMetadata
+        }),
+        contributions
+      );
+    } catch (error) {
+      destroyGraphContributions(contributions);
+      throw error;
+    }
   }
 
   private addNode(node: GPUCommandGraphNode<Parameters>): void {
@@ -1239,7 +1370,8 @@ export class GPUCommandGraphBuilder<Parameters = void> {
       length: data.length,
       byteOffset: data.byteOffset,
       byteStride: data.byteStride,
-      rowByteLength: data.rowByteLength
+      rowByteLength: data.rowByteLength,
+      nullBitmap: data.nullBitmap
     });
   }
 
@@ -1320,6 +1452,7 @@ export class GPUCommandGraphBuilder<Parameters = void> {
   }
 
   private assertMutable(): void {
+    if (this.destroyed) throw new Error(`GPUCommandGraph "${this.id}" has been destroyed`);
     if (this.compiled) {
       throw new Error(`GPUCommandGraph "${this.id}" has already been compiled`);
     }
@@ -1405,6 +1538,22 @@ export class GPUCommandGraphBuilder<Parameters = void> {
   }
 }
 
+function destroyGraphContributions(
+  contributions: Iterable<GPUCommandGraphContribution | undefined>
+): void {
+  const errors: unknown[] = [];
+  for (const contribution of Array.from(contributions).reverse()) {
+    try {
+      contribution?.destroy?.();
+    } catch (error) {
+      errors.push(error);
+    }
+  }
+  if (errors.length === 1) throw errors[0];
+  if (errors.length > 1)
+    throw new AggregateError(errors, 'Command graph contribution cleanup failed');
+}
+
 /**
  * Executable, fixed-capacity command graph.
  *
@@ -1459,7 +1608,10 @@ export class CompiledGPUCommandGraph<Parameters = void> {
   }
 
   /** @internal */
-  constructor(props: GPUCommandGraphCompilation<Parameters>) {
+  constructor(
+    props: GPUCommandGraphCompilation<Parameters>,
+    private readonly contributions: GPUCommandGraphContribution[] = []
+  ) {
     this.device = props.device;
     this.id = props.id;
     this.buffers = props.buffers;
@@ -1513,14 +1665,29 @@ export class CompiledGPUCommandGraph<Parameters = void> {
    * resource when either handle is written. This method records only; it does not finish or submit
    * the encoder.
    *
-   * @param commandEncoder Encoder that receives all graph commands.
+   * @param target Encoder or frame that receives all graph commands.
    * @param options Per-encoding parameters and optional imported-resource replacements.
    */
   encode(
-    commandEncoder: CommandEncoder,
+    target: CommandEncoder | GPUGraphFrame,
     options: GPUCommandGraphEncodeOptions<Parameters>
   ): GPUCommandGraphEncoding {
-    return this.encodeNodeRange(commandEncoder, options, 0, this.compiledNodes.length);
+    if (!(target instanceof GPUGraphFrame)) {
+      return this.encodeNodeRange(target, options, 0, this.compiledNodes.length);
+    }
+    target.assertRecording();
+    try {
+      return this.encodeNodeRange(
+        target.commandEncoder,
+        options,
+        0,
+        this.compiledNodes.length,
+        target
+      );
+    } catch (error) {
+      target.fail();
+      throw error;
+    }
   }
 
   /**
@@ -1561,12 +1728,16 @@ export class CompiledGPUCommandGraph<Parameters = void> {
     commandEncoder: CommandEncoder,
     options: GPUCommandGraphEncodeOptions<Parameters>,
     firstNodeIndex: number,
-    nextNodeIndex: number
+    nextNodeIndex: number,
+    frame?: GPUGraphFrame
   ): GPUCommandGraphEncoding {
     if (this.destroyed) {
       throw new Error(`CompiledGPUCommandGraph "${this.id}" has been destroyed`);
     }
     assertDeviceAvailable(this.device, 'encoding');
+    if (!frame && this.compiledNodes.some(({node}) => node.requiresFrame)) {
+      throw new Error('GPUCommandGraph requires a graph frame');
+    }
     if (commandEncoder.device !== this.device) {
       throw new Error('GPUCommandGraph command encoder must belong to the graph device');
     }
@@ -1664,6 +1835,7 @@ export class CompiledGPUCommandGraph<Parameters = void> {
 
     const sharedContext: GPUCommandGraphEncodeContext<Parameters> = {
       commandEncoder,
+      frame,
       parameters: options.parameters,
       getBuffer,
       getTexture,
@@ -1881,31 +2053,40 @@ export class CompiledGPUCommandGraph<Parameters = void> {
     );
   }
 
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
+  }
+
   /**
-   * Releases compiled node state, cached views and framebuffers, and graph-owned transients.
+   * Releases compiled node state, cached views, transients, and owned contributions.
    *
-   * Imported resources are borrowed and are never destroyed. Repeated calls are safe.
+   * Ordinary imported resources remain caller-owned. Repeated calls are safe.
    */
   destroy(): void {
     if (this.destroyed) {
       return;
     }
-    for (const {executable} of this.compiledNodes) {
-      executable.destroy?.();
-    }
-    for (const cached of this.cachedFramebuffers) {
-      cached.framebuffer.destroy();
-    }
-    for (const cached of this.cachedTextureViews) {
-      cached.view.destroy();
-    }
-    for (const allocation of this.bufferTransientAllocations) {
-      allocation.buffer?.destroy();
-    }
-    for (const allocation of this.textureTransientAllocations) {
-      allocation.texture?.destroy();
-    }
     this.destroyed = true;
+    try {
+      for (const {executable} of this.compiledNodes) {
+        executable.destroy?.();
+      }
+      for (const cached of this.cachedFramebuffers) {
+        cached.framebuffer.destroy();
+      }
+      for (const cached of this.cachedTextureViews) {
+        cached.view.destroy();
+      }
+      for (const allocation of this.bufferTransientAllocations) {
+        allocation.buffer?.destroy();
+      }
+      for (const allocation of this.textureTransientAllocations) {
+        allocation.texture?.destroy();
+      }
+    } finally {
+      destroyGraphContributions(this.contributions.splice(0));
+    }
   }
 
   private resolveImportedBuffers(

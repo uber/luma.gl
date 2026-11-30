@@ -5,6 +5,11 @@
 import {expect, it, vi} from 'vitest';
 import {Buffer} from '@luma.gl/core';
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {
+  compileProjectionProgram,
+  gpuProjectTable,
+  type GPUProjectTableResult
+} from '@luma.gl/graph/gpu-project';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {
   makeSourceBatches,
@@ -12,13 +17,109 @@ import {
   uploadSourceTable
 } from './projection-table-fixtures';
 
+it('contributes projected columns to a downstream pass in one submission', async ({skip}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const roundedLongitude = 7 + 2 ** -22;
+  const roundedLatitude = 8 + 3 * 2 ** -22;
+  const batches = [
+    {positions: Float64Array.of(3, 4, 5, 6), inputValidity: Uint32Array.of(1, 0)},
+    {positions: new Float64Array(0)},
+    {positions: Float64Array.of(roundedLongitude, roundedLatitude)}
+  ];
+  using source = uploadSourceTable(device, batches);
+  const sourceBuffer = source.batches[0].gpuData['coordinates'].buffer;
+  using graph = new GPUCommandGraph(device);
+  const readback = device.createBuffer({byteLength: 36, usage: Buffer.MAP_READ | Buffer.COPY_DST});
+  const submit = vi.spyOn(device, 'submit');
+  try {
+    const projection = compileProjectionProgram(
+      {operations: [], precision: 'local-f32', arithmetic: 'float32'},
+      {inputFormat: 'uint32x4'}
+    );
+    expect(
+      graph.add(gpuProjectTable, {
+        id: 'projected',
+        table: source,
+        positions: 'coordinates',
+        inputValidity: 'selected',
+        projection
+      })
+    ).toBe(graph);
+    const projected = graph.getContribution<GPUProjectTableResult>('projected');
+    expect(projected.positions.data.map(view => view.length)).toEqual([2, 0, 1]);
+    expect(projected.validity.data.map(view => view.length)).toEqual([2, 0, 1]);
+    expect(projected.table.batches.map(batch => batch.numRows)).toEqual([2, 0, 1]);
+    const outputBuffers = projected.table.batches.flatMap(batch =>
+      Object.values(batch.gpuData).map(data => data.buffer)
+    );
+    const destination = graph.importBuffer(
+      {id: 'readback', byteLength: readback.byteLength, usage: readback.usage},
+      readback
+    );
+    const copies = [
+      ...projected.positions.data.map(view => ({view, rowBytes: 8})),
+      ...projected.validity.data.map(view => ({view, rowBytes: 4}))
+    ].filter(({view}) => view.length);
+    graph.addCopyPass({
+      id: 'consume-projected-rows',
+      resources: [
+        ...copies.map(({view}) => ({buffer: view, usage: 'copy-source' as const})),
+        {buffer: destination, usage: 'copy-destination'}
+      ],
+      compile: () => ({
+        encode: ({commandEncoder, getBuffer}) => {
+          let destinationOffset = 0;
+          for (const {view, rowBytes} of copies) {
+            const size = view.length * rowBytes;
+            commandEncoder.copyBufferToBuffer({
+              sourceBuffer: getBuffer(view),
+              sourceOffset: view.byteOffset,
+              destinationBuffer: getBuffer(destination),
+              destinationOffset,
+              size
+            });
+            destinationOffset += size;
+          }
+        }
+      })
+    });
+    using compiled = graph.compile();
+    const encoder = device.createCommandEncoder();
+    try {
+      compiled.encode(encoder, {parameters: undefined});
+      expect(submit).not.toHaveBeenCalled();
+      device.submit(encoder.finish());
+      expect(submit).toHaveBeenCalledOnce();
+    } finally {
+      encoder.destroy();
+    }
+    const bytes = await readback.readAsync();
+    expect(Array.from(new Float32Array(bytes.buffer, bytes.byteOffset, 6))).toEqual([
+      3,
+      4,
+      0,
+      0,
+      Math.fround(roundedLongitude),
+      Math.fround(roundedLatitude)
+    ]);
+    expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset + 24, 3))).toEqual([1, 0, 1]);
+    compiled.destroy();
+    expect(outputBuffers.every(buffer => buffer.destroyed)).toBe(true);
+    expect(sourceBuffer.destroyed).toBe(false);
+  } finally {
+    submit.mockRestore();
+    readback.destroy();
+  }
+});
+
 for (const precision of ['double-single', 'local-f32'] as const) {
   it(`projects a preserved UTM table with explicit ${precision} output and caller submission`, async context => {
     const device = await getWebGPUTestDevice();
-    if (!device) context.skip();
+    if (!device) return context.skip();
     // Raw binary64/double-single arithmetic is qualified on hardware separately from software CI.
     if (device.info.gpu === 'software' || device.info.gpuType === 'cpu' || device.info.fallback)
-      context.skip();
+      return context.skip();
     const transform = makeTableTransform(precision);
     const batches = makeSourceBatches();
     const expected = [...transform.projectBatches(batches)];

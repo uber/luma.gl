@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
+import type {GraphOperationDefinition} from '../gpu-core/gpu-operation-definition';
 import {GPUGraph} from '../gpu-core/gpu-graph';
 import type {TextureFormat} from '@luma.gl/core';
 import type {GPUGraphOutputs} from '../gpu-core/gpu-texture-plan';
@@ -40,7 +42,7 @@ import {
   getGPUOperationTree,
   type GPUOperationLike,
   type GPUOperationTree,
-  type GPUGraphOperation
+  type GPUGraphStep
 } from '@luma.gl/graph/gpu-core';
 import {
   GPUSimpleGraphOperation,
@@ -96,7 +98,7 @@ export class GPUSimpleGraph<Parameters = void> {
   readonly id: string;
   private readonly leafOperations: SimpleOperation[] = [];
   private readonly evaluatorIds = new Set<string>();
-  private readonly programOperations: GPUGraphOperation[] = [];
+  private readonly programOperations: GPUGraphStep[] = [];
   private compiled = false;
   private readonly renderOperations: GPURenderOperation<Parameters>[] = [];
 
@@ -163,8 +165,9 @@ export class GPUSimpleGraph<Parameters = void> {
   };
 
   /** Accepts evaluator operations, semantic composites, and recursively nested arrays. */
-  add<Operation extends GPUOperationLike>(
+  add<Operation extends GPUOperationLike | GraphOperationDefinition>(
     operation: Operation &
+      GPUOperationLike &
       (true extends HasIncompatibleRenderParameters<NoInfer<Operation>, Parameters>
         ? never
         : unknown)
@@ -182,7 +185,7 @@ export class GPUSimpleGraph<Parameters = void> {
     const pending: (SimpleOperation | GPURenderOperation<Parameters>)[] = [];
     let hasRenderOperation = this.renderOperations.length > 0;
     const pendingEvaluatorIds = new Set<string>();
-    const operations: GPUGraphOperation[] = [];
+    const operations: GPUGraphStep[] = [];
     const visit = (value: GPUOperationLike): void => {
       if (Array.isArray(value)) {
         for (const child of value) visit(child);
@@ -227,7 +230,7 @@ export class GPUSimpleGraph<Parameters = void> {
         for (const child of value) collect(child);
       } else {
         // Arrays were handled above; this is one semantic operation or group.
-        operations.push(value as GPUGraphOperation);
+        operations.push(value as GPUGraphStep);
       }
     };
     visit(operation);
@@ -488,6 +491,11 @@ export class CompiledGPUSimpleGraph<Parameters = void> {
     for (const [evaluator, dirty] of affected) {
       if (dirty) evaluator.invalidate();
     }
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Releases semantic evaluator results, preserving borrowed inputs and wrappers. */

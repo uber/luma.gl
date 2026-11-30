@@ -15,7 +15,12 @@ import {
   CompiledGPUDataFrameGroupedAggregation,
   GPUDataFrame
 } from '@luma.gl/graph/gpu-dataframe';
-import {compileGPUSQLGeneralJoin, type CompiledGPUSQLGeneralJoin} from '@luma.gl/graph/gpu-sql';
+import {
+  compileGPUSQLGeneralJoin,
+  GPUSQLGeneralJoinQuery,
+  type CompiledGPUSQLGeneralJoin,
+  type GPUSQLGeneralJoinContribution
+} from '@luma.gl/graph/gpu-sql';
 import {queryArrowSQL} from '@math.gl/sql/query';
 import * as arrow from 'apache-arrow';
 import {expect, test} from 'vitest';
@@ -111,6 +116,124 @@ const joinCases = [
     counts: [2, 2, 0]
   }
 ];
+test('general joins contribute ordered, grouped, and aggregate results over one enclosing graph', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const frames = Object.fromEntries(
+    Object.entries(fixture()).map(([name, table]) => [
+      name,
+      new GPUDataFrame({...makeGPUAnalyticsTableFromArrowTable(device, table), ownership: 'owned'})
+    ])
+  );
+  const graph = new GPUCommandGraph(device);
+  const readback = device.createBuffer({byteLength: 128, usage: Buffer.COPY_DST | Buffer.MAP_READ});
+  try {
+    const makeQuery = (sql: string, capacity: number) =>
+      new GPUSQLGeneralJoinQuery(sql, frames, {capacity});
+    graph.add(makeQuery(joinCases[1].sql, 16), {id: 'ranked'});
+    graph.add(makeQuery(joinCases[3].sql, 16), {id: 'grouped'});
+    graph.add(
+      makeQuery(
+        'SELECT COUNT(*) AS entries FROM left_records l LEFT JOIN right_records r ' + compositeOn,
+        4
+      ),
+      {id: 'aggregate'}
+    );
+    graph.add(
+      makeQuery(
+        'SELECT l.id AS id FROM left_records l LEFT JOIN right_records r ' +
+          compositeOn +
+          ' LIMIT 2 OFFSET 2',
+        16
+      ),
+      {id: 'page'}
+    );
+    const ranked = graph.getContribution<GPUSQLGeneralJoinContribution>('ranked');
+    const grouped = graph.getContribution<GPUSQLGeneralJoinContribution>('grouped');
+    const aggregate = graph.getContribution<GPUSQLGeneralJoinContribution>('aggregate');
+    const page = graph.getContribution<GPUSQLGeneralJoinContribution>('page');
+    expect(ranked.explanation.execution).toBe('global-sort');
+    expect(grouped.explanation.execution).toBe('observed-grouping');
+    expect(aggregate.explanation.execution).toBe('global-aggregation');
+    expect(page.explanation.execution).toBe('source-page');
+    if (
+      !('ordering' in ranked.result) ||
+      !ranked.result.ordering ||
+      !('ordering' in grouped.result) ||
+      !grouped.result.ordering ||
+      !('rowIndices' in page.result)
+    ) {
+      throw new Error('Expected SQL ordering and page selection');
+    }
+    expect(aggregate.rowCounts.capacity).toBe(4);
+    const sources = [
+      [ranked.result.getColumn('id').values.data[0], 64],
+      [ranked.result.ordering.rowIndices.data[0], 4],
+      [grouped.result.ordering.selectedCounts.data[0], 4],
+      [grouped.result.getColumn('region').values.data[0], 4],
+      [aggregate.result.getColumn('entries').values.data[0], 4],
+      [aggregate.rowCounts.requiredLow, 4],
+      [aggregate.rowCounts.published, 4],
+      [aggregate.rowCounts.overflow, 4],
+      [page.result.rowIndices.data[0], 8],
+      [page.result.getColumn('id').values.data[0], 16]
+    ] as const;
+    const destination = graph.importBuffer(
+      {
+        id: 'readback',
+        byteLength: readback.byteLength,
+        usage: readback.usage
+      },
+      readback
+    );
+    graph.addCopyPass({
+      id: 'consume-general-join-results',
+      resources: [
+        ...sources.map(([buffer]) => ({buffer, usage: 'copy-source' as const})),
+        {buffer: destination, usage: 'copy-destination'}
+      ],
+      compile: () => ({
+        encode: ({commandEncoder, getBuffer}) => {
+          let offset = 0;
+          for (const [source, size] of sources) {
+            commandEncoder.copyBufferToBuffer({
+              sourceBuffer: getBuffer(source),
+              sourceOffset: source.byteOffset,
+              destinationBuffer: getBuffer(destination),
+              destinationOffset: offset,
+              size
+            });
+            offset += size;
+          }
+        }
+      })
+    });
+    for (const frame of Object.values(frames)) frame.destroy();
+    const compiled = graph.compile();
+    try {
+      const encoder = device.createCommandEncoder();
+      compiled.encode(encoder, {parameters: {}});
+      device.submit(encoder.finish());
+      const bytes = await readback.readAsync();
+      const words = new Uint32Array(bytes.buffer, bytes.byteOffset);
+      expect(words[words[16]]).toBe(3);
+      expect(words[17]).toBe(1);
+      expect(words[18]).toBe(1);
+      expect(Array.from(words.slice(19, 23))).toEqual([4, 9, 4, 1]);
+      expect([words[25 + words[23]], words[25 + words[24]]]).toEqual([1, 2]);
+    } finally {
+      compiled.destroy();
+    }
+    expect(() => aggregate.result.getColumn('entries')).toThrow(/destroyed/);
+  } finally {
+    graph.destroy();
+    readback.destroy();
+    for (const frame of Object.values(frames)) frame.destroy();
+  }
+});
+
 test.each(
   joinCases.flatMap(example =>
     ['tiled', 'indexed'].map(strategy => ({

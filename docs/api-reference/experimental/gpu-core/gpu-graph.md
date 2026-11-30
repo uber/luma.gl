@@ -17,14 +17,17 @@ this reference also covers the advanced, concrete-dimension compiler interface.
 Built-in reusable operations include
 [GPUUploadOperation and GPUCopyOperation](/docs/api-reference/graph/gpu-transfer-operations),
 which also work in reusable SimpleGraph, and WebGPU
-[GPUCompactionOperation](/docs/api-reference/graph/gpu-compaction-operation), which produces
+[gpuCompact](/docs/api-reference/graph/gpu-compaction-operation), which produces
 capacity and a GPU logical count.
+
+Existing code can migrate from the deprecated `GPUCompactionOperation` constructor to
+`graph.add(gpuCompact, props)` or `gpuCompact.bind(props)`.
 
 <GPUOperationContract operation="gpu-graph" />
 
 ```text
 GPUGraph                       semantic / portable
-  GPUOperation
+  GPUGraphOperationInstance
   GPUCompositeOperation
   GPUConditionalOperation
   GPULoopOperation
@@ -82,14 +85,14 @@ Arrays are root-level construction sugar. `GPUCompositeOperation` preserves sema
 The public semantic value and operation types are `GPUGraphScalar`, `GPUGraphVector`, `GPUGraphTexture`, `GPUGraphTextureView`,
 `GPUGraphScalarLiteral`, `GPUGraphScalarOperation`, `GPUGraphVectorMADD`,
 `GPUGraphDotProduct`, `GPUGraphCSRMatrix`, and `GPUGraphSpMV`. The WebGPU
-`GPUGraphCompiler` lowers these built-ins using explicit `GPUOperationLowering` descriptors; custom
+`GPUGraphCompiler` lowers these built-ins using explicit `GPUGraphOperationLowering` descriptors; custom
 semantic operation types can supply an equally explicit backend lowering.
 
 ## Hard boundary
 
-A semantic `GPUOperation` does not expose `getCommandNodes()`. Operations do not own a `Device`, command encoder, bindings, dispatch dimensions, or command-graph nodes.
+A semantic `GPUGraphOperationInstance` does not expose `getCommandNodes()`. Operations do not own a `Device`, command encoder, bindings, dispatch dimensions, or command-graph nodes.
 
-`GPUGraph` also accepts `GPUGraphPrimitive` objects that construct explicit command nodes against the compiler-supplied graph. There is no graph-mutation compatibility fallback. Semantic operations require an explicit backend lowerer.
+`GPUGraph` also accepts `GPUGraphCommandProducer` objects that construct explicit command nodes against the compiler-supplied graph. There is no graph-mutation compatibility fallback. Semantic operations require an explicit backend lowerer.
 
 The intended end state is:
 
@@ -254,12 +257,12 @@ graph.add([
   }),
   new GPUGraphReduction({input: 'groups', output: 'domain', operation: 'extent'})
 ]);
-const compiled = graph.compile(device, {outputs: ['groups', 'domain']});
-const result = await compiled.run({inputs: {keys, weights, selection}});
+const compiledGraph = graph.compile(device, {outputs: ['groups', 'domain']});
+const result = await compiledGraph.run({inputs: {keys, weights, selection}});
 // Both outputs are GPUVectors. Readback is explicit.
 result.groups.destroy();
 result.domain.destroy();
-compiled.destroy();
+compiledGraph.destroy();
 ```
 
 ### Inputs and outputs

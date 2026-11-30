@@ -48,3 +48,25 @@ export type {
   GPUVolumeRegionMeasurementOutputs,
   GPUVolumeRegionMeasurementsProps
 } from './gpu-volume-region-measurements';
+
+export {
+  gpuVolumeConnectedComponents,
+  gpuVolumeMorphology,
+  gpuVolumeRegionMeasurements,
+  gpuVolumeThreshold
+} from './gpu-volume-operations';
+export type {
+  GPUVolumeChannelBinding,
+  GPUVolumeConnectedComponentsContributionProps,
+  GPUVolumeConnectedComponentsOperationProps,
+  GPUVolumeConnectedComponentsResult,
+  GPUVolumeMorphologyContributionProps,
+  GPUVolumeMorphologyOperationProps,
+  GPUVolumeMorphologyResult,
+  GPUVolumeRegionMeasurementsContributionProps,
+  GPUVolumeRegionMeasurementsOperationProps,
+  GPUVolumeRegionMeasurementsResult,
+  GPUVolumeThresholdContributionProps,
+  GPUVolumeThresholdOperationProps,
+  GPUVolumeThresholdResult
+} from './gpu-volume-operations';

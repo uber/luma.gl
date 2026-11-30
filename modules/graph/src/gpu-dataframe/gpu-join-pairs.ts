@@ -3,9 +3,12 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuDF.
 
+import {graphDispose} from '../utils/graph-dispose';
 import type {CommandEncoder} from '@luma.gl/core';
 import type {GPUVector} from '@luma.gl/graph/gpu-data';
 import {
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
   GPUScan,
   GPUScanUint64,
   createTransientView,
@@ -21,6 +24,8 @@ import {
   type GPUDataFrameJoinType
 } from './gpu-join-query';
 import {
+  getGPUDataFrameCountWord,
+  type GPUDataFrameBoundedRowCounts,
   addGPUAnalyticsWordPass,
   createGPUAnalyticsOutputVector,
   validateGPUAnalyticsOutputLength,
@@ -52,8 +57,7 @@ export type GPUDataFrameJoinPairsOptions<
   type?: GPUDataFrameJoinType;
 }>;
 
-/** Reusable join graph and its GPU-resident row-pair output vectors. */
-export class CompiledGPUDataFrameJoinPairs {
+type GPUDataFrameJoinPairOutputs = {
   /** Left source row IDs in left-batch and row order. */
   readonly leftRowIndices: GPUVector<'uint32'>;
   /** Right source row IDs in right-batch and row order within each left row. */
@@ -62,26 +66,41 @@ export class CompiledGPUDataFrameJoinPairs {
   readonly rightValidity: GPUVector<'uint32'>;
   /** Required count low word, published count, overflow flag, and optional required count high word. */
   readonly counts: GPUVector<'uint32'>;
-  /** Candidate strategy chosen for this compilation. */
+  /** Candidate strategy selected for the join. */
   readonly strategy: 'tiled' | 'indexed';
-  /** Owns the transient join graph. */
-  private readonly graph: CompiledGPUCommandGraph<GPUDataFrameQueryParameters>;
-  /** Retains key buffers across application-side source destruction. */
-  private readonly retained: readonly {destroy(): void}[];
-  /** Makes destruction idempotent. */
+};
+
+/** Graph-owned join pair outputs, available to downstream passes in the same graph. */
+export type GPUDataFrameJoinPairsContribution = GPUDataFrameJoinPairOutputs & {
+  /** Count words borrowed from this contribution's packed diagnostics. */
+  readonly rowCounts: GPUDataFrameBoundedRowCounts;
+};
+
+/** Reusable join graph and its GPU-resident row-pair output vectors. */
+export class CompiledGPUDataFrameJoinPairs implements GPUDataFrameJoinPairOutputs {
+  /** Left source row IDs in left-batch and row order. */
+  readonly leftRowIndices: GPUVector<'uint32'>;
+  /** Right source row IDs in right-batch and row order within each left row. */
+  readonly rightRowIndices: GPUVector<'uint32'>;
+  /** Right ID validity, independent of the bit pattern used for missing IDs. */
+  readonly rightValidity: GPUVector<'uint32'>;
+  /** Required count low word, published count, overflow flag, and optional required count high word. */
+  readonly counts: GPUVector<'uint32'>;
+  /** Candidate strategy selected for the join. */
+  readonly strategy: 'tiled' | 'indexed';
   private destroyed = false;
 
   /** @internal */
   constructor(
-    graph: CompiledGPUCommandGraph<GPUDataFrameQueryParameters>,
-    retained: readonly {destroy(): void}[],
-    outputs: readonly GPUVector<'uint32'>[],
-    strategy: 'tiled' | 'indexed'
+    private readonly graph: CompiledGPUCommandGraph<GPUDataFrameQueryParameters>,
+    private readonly contribution: GPUCommandGraphContribution<GPUDataFrameJoinPairsContribution>
   ) {
-    this.graph = graph;
+    const {leftRowIndices, rightRowIndices, rightValidity, counts, strategy} = contribution.result;
+    this.leftRowIndices = leftRowIndices;
+    this.rightRowIndices = rightRowIndices;
+    this.rightValidity = rightValidity;
+    this.counts = counts;
     this.strategy = strategy;
-    this.retained = retained;
-    [this.leftRowIndices, this.rightRowIndices, this.rightValidity, this.counts] = outputs;
   }
 
   /** Encodes a fresh join into an application-owned encoder. */
@@ -90,16 +109,50 @@ export class CompiledGPUDataFrameJoinPairs {
     return this.graph.encode(encoder, {parameters: {}});
   }
 
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
+  }
+
   /** Releases outputs, temporary storage, and retained inputs. */
   destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;
-    this.graph.destroy();
-    this.leftRowIndices.destroy();
-    this.rightRowIndices.destroy();
-    this.rightValidity.destroy();
-    this.counts.destroy();
-    for (const source of this.retained) source.destroy();
+    try {
+      this.graph.destroy();
+    } finally {
+      this.contribution.destroy?.();
+    }
+  }
+}
+
+/** An immutable repeated-key or composite join over two existing GPU dataframes. */
+export class GPUDataFrameJoinPairsQuery<Left extends GPUTypeMap, Right extends GPUTypeMap> {
+  private readonly options: GPUDataFrameJoinPairsOptions<keyof Left & string, keyof Right & string>;
+
+  constructor(
+    private readonly left: GPUDataFrame<Left>,
+    private readonly right: GPUDataFrame<Right>,
+    options: GPUDataFrameJoinPairsOptions<keyof Left & string, keyof Right & string>
+  ) {
+    this.options = Object.freeze({
+      ...options,
+      keys: Object.freeze(options.keys.map(key => Object.freeze({...key})))
+    });
+    Object.freeze(this);
+  }
+
+  /** Adds both matching and bounded publication passes to an enclosing command graph. */
+  [gpuCommandGraphContribution](
+    graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+    {id}: {id: string}
+  ): GPUCommandGraphContribution<GPUDataFrameJoinPairsContribution> {
+    return addGPUDataFrameJoinPairsToGraph(this.left, this.right, this.options, graph, id);
+  }
+
+  /** Compiles this join as its own reusable execution. */
+  compile(graph: GPUCommandGraph<GPUDataFrameQueryParameters>): CompiledGPUDataFrameJoinPairs {
+    return compileGPUDataFrameJoinPairs(this.left, this.right, this.options, graph);
   }
 }
 
@@ -117,6 +170,33 @@ export function compileGPUDataFrameJoinPairs<Left extends GPUTypeMap, Right exte
   leftSelection?: keyof Left & string,
   rightSelection?: keyof Right & string
 ): CompiledGPUDataFrameJoinPairs {
+  const contribution = addGPUDataFrameJoinPairsToGraph(
+    left,
+    right,
+    options,
+    graph,
+    'join-pairs',
+    leftSelection,
+    rightSelection
+  );
+  try {
+    return new CompiledGPUDataFrameJoinPairs(graph.compile(), contribution);
+  } catch (error) {
+    contribution.destroy?.();
+    throw error;
+  }
+}
+
+/** Adds bounded join passes and their owned outputs before graph compilation. @internal */
+export function addGPUDataFrameJoinPairsToGraph<Left extends GPUTypeMap, Right extends GPUTypeMap>(
+  left: GPUDataFrame<Left>,
+  right: GPUDataFrame<Right>,
+  options: GPUDataFrameJoinPairsOptions<keyof Left & string, keyof Right & string>,
+  graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+  id: string,
+  leftSelection?: keyof Left & string,
+  rightSelection?: keyof Right & string
+): GPUCommandGraphContribution<GPUDataFrameJoinPairsContribution> {
   /** Validated operation selects whether to emit every match or one existence result. */
   const type = options.type ?? 'inner';
   /** The output allocation never exceeds this number of pairs. */
@@ -203,6 +283,10 @@ export function compileGPUDataFrameJoinPairs<Left extends GPUTypeMap, Right exte
   const retained: {destroy(): void}[] = [];
   /** Each independently allocated vector is tracked immediately for error cleanup. */
   const outputs: GPUVector<'uint32'>[] = [];
+  const destroy = () => {
+    for (const vector of outputs.splice(0)) vector.destroy();
+    for (const source of retained.splice(0)) source.destroy();
+  };
   try {
     /** Borrowed projection that keeps the left key buffers alive. */
     const leftSource = left.select([
@@ -226,17 +310,17 @@ export function compileGPUDataFrameJoinPairs<Left extends GPUTypeMap, Right exte
       /** Owned output allocated and tracked before its graph import. */
       const vector = createGPUAnalyticsOutputVector(
         graph.device,
-        'join-pairs-' + name,
+        id + '-' + name,
         'uint32',
         length
       );
       outputs.push(vector);
-      return graph.importGPUVector('join-pairs-' + name, vector).data[0];
+      return graph.importGPUVector(id + '-' + name, vector).data[0];
     });
     /** Packed tuples in left input batch order. */
     const leftBatches = prepareBatches(
       graph,
-      'join-pairs-left',
+      id + '-left',
       leftSource,
       keys.map(key => key.left),
       domains.map(({mixedInteger}) => mixedInteger),
@@ -246,7 +330,7 @@ export function compileGPUDataFrameJoinPairs<Left extends GPUTypeMap, Right exte
     /** Packed tuples in right input batch order. */
     const rightBatches = prepareBatches(
       graph,
-      'join-pairs-right',
+      id + '-right',
       rightSource,
       keys.map(key => key.right),
       domains.map(({mixedInteger}) => mixedInteger),
@@ -255,11 +339,11 @@ export function compileGPUDataFrameJoinPairs<Left extends GPUTypeMap, Right exte
     );
     /** Build right-side segments in source order and share them across every left probe batch. */
     const indexes = indexRight
-      ? buildIndexSegments(graph, rightBatches, keys.length, indexRows)
+      ? buildIndexSegments(graph, rightBatches, keys.length, indexRows, id)
       : [];
     addGPUAnalyticsWordPass(
       graph,
-      'join-pairs-reset',
+      id + '-reset',
       1,
       {counts: {view: counts, access: 'write'}},
       `counts[0] = 0u; counts[1] = 0u; counts[2] = 0u;${wideCounts ? ' counts[3] = 0u;' : ''}`
@@ -267,7 +351,7 @@ export function compileGPUDataFrameJoinPairs<Left extends GPUTypeMap, Right exte
     for (const [batchIndex, batch] of leftBatches.entries()) {
       addBatchJoin(
         graph,
-        'join-pairs-' + batchIndex,
+        id + '-' + batchIndex,
         batch,
         rightBatches,
         keys.length,
@@ -278,17 +362,37 @@ export function compileGPUDataFrameJoinPairs<Left extends GPUTypeMap, Right exte
         wideCounts
       );
     }
-    return new CompiledGPUDataFrameJoinPairs(
-      graph.compile(),
-      retained,
-      outputs,
-      indexes.length ? 'indexed' : 'tiled'
-    );
+    const [leftRowIndices, rightRowIndices, rightIdValidity, pairCounts] = outputs;
+    return {
+      result: {
+        leftRowIndices,
+        rightRowIndices,
+        rightValidity: rightIdValidity,
+        counts: pairCounts,
+        rowCounts: getGPUJoinPairRowCounts(graph, counts, capacity),
+        strategy: indexes.length ? 'indexed' : 'tiled'
+      },
+      destroy
+    };
   } catch (error) {
-    for (const vector of outputs) vector.destroy();
-    for (const source of retained) source.destroy();
+    destroy();
     throw error;
   }
+}
+
+/** Maps the packed join diagnostics to named views without allocating a new buffer. @internal */
+export function getGPUJoinPairRowCounts(
+  graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+  counts: GraphDataView<'uint32'>,
+  capacity: number
+): GPUDataFrameBoundedRowCounts {
+  return {
+    capacity,
+    requiredLow: getGPUDataFrameCountWord(graph, counts, 0),
+    published: getGPUDataFrameCountWord(graph, counts, 1),
+    overflow: getGPUDataFrameCountWord(graph, counts, 2),
+    ...(counts.length === 4 ? {requiredHigh: getGPUDataFrameCountWord(graph, counts, 3)} : {})
+  };
 }
 
 /** Groups ordered right tuples into independently bindable indexes. */
@@ -296,7 +400,8 @@ function buildIndexSegments(
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
   batches: readonly GPUJoinPairBatch[],
   keyCount: number,
-  maximumRows: number
+  maximumRows: number,
+  id: string
 ): GPUJoinPairIndex[] {
   /** Completed indexes in original right source order. */
   const indexes: GPUJoinPairIndex[] = [];
@@ -313,7 +418,7 @@ function buildIndexSegments(
       rows += length;
       if (rows === maximumRows) {
         indexes.push(
-          buildGPUJoinPairIndex(graph, segment, keyCount, 'join-pair-index-' + indexes.length)
+          buildGPUJoinPairIndex(graph, segment, keyCount, id + '-index-' + indexes.length)
         );
         segment = [];
         rows = 0;
@@ -321,9 +426,7 @@ function buildIndexSegments(
     }
   }
   if (rows)
-    indexes.push(
-      buildGPUJoinPairIndex(graph, segment, keyCount, 'join-pair-index-' + indexes.length)
-    );
+    indexes.push(buildGPUJoinPairIndex(graph, segment, keyCount, id + '-index-' + indexes.length));
   return indexes;
 }
 

@@ -76,6 +76,62 @@ tangent deformation. Joint changes rebuild ray acceleration geometry. All
 placements of a surface share its pose. GPU-only and per-instance joint palettes
 require a compatible raster renderer.
 
+## Compose a ray-traced frame with effects
+
+Render into a framebuffer whose color texture supports both `Texture.RENDER` and
+`Texture.SAMPLE`. Bind that texture as the input of a compiled
+[effect graph](../../api-guide/shaders/declarative-effects.md#run-effects-in-a-gpu-graph).
+Record the scene and effects on the same encoder. The effect graph can reuse temporary
+textures across separately supplied effects when their lifetimes do not overlap.
+
+```ts
+import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
+
+const effects = compiledEffects.prepare({
+  inputs: {rayColor},
+  outputTargets: {present: destination}
+});
+const frame = new GPUGraphFrame(device.createCommandEncoder());
+try {
+  renderer.render({...options, framebuffer: rayFramebuffer}, frame);
+  effects.encode(frame.commandEncoder);
+  if (shouldPresent) frame.submit();
+} finally {
+  frame.complete();
+  effects.destroy();
+}
+```
+
+Call `frame.complete()` to publish the submitted ray-tracing result and advance its color,
+metadata, optional moment textures, and previous camera state together. Closing an
+unsubmitted frame discards all recorded work and leaves the last submitted history available.
+
+### Publish renderer and upscaler history together
+
+Pass the same `GPUGraphFrame` to both renderers. The upscaler samples the ray color
+written earlier on the same encoder. Supply matching depth and motion textures
+from your scene; the ray-tracing presentation framebuffer provides the color input.
+
+```ts
+import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
+
+// rayFramebuffer has rayColor as its renderable, sampleable color attachment.
+using frame = new GPUGraphFrame(device.createCommandEncoder());
+renderer.render({...options, framebuffer: rayFramebuffer}, frame);
+upscaler.render({
+  colorTexture: rayColor,
+  depthTexture: sceneDepth,
+  velocityTexture: sceneMotion,
+  currentJitter,
+  target: outputFramebuffer
+}, frame);
+if (shouldPresent) frame.submit();
+```
+
+Scope exit calls `frame.complete()`. Both renderers publish their pending history
+at that point if the frame was submitted. If you skip submission, both retain
+the history from the previous frame.
+
 ## Material support
 
 | Material feature | Ray-traced support |

@@ -104,10 +104,48 @@ unless a function explicitly documents an isolated slice.
 | `GPUParquetNestedColumnLayout` | required, optional, list, or nested-list levels must preserve page chunks | one shared leaf layout plus element/row/list offsets for every requested schema depth |
 | `GPULZ4RawDecompressor` | a page body uses LZ4_RAW | semantic wrapper over `GPULZByteDecompressor` |
 | `GPUSnappyDecompressor` | a Parquet page body uses raw Snappy | semantic wrapper over `GPULZByteDecompressor` |
-| `addGPUParquetEncodedPageBatchToGraph` | a loaders.gl page-batch plan should become executable GPU work | decompression, level decoding, value decoding, dictionary reuse, and result graph views |
+| `gpuDecodeParquetPageBatch` | a loaders.gl page-batch plan should become executable GPU work | decompression, level decoding, value decoding, dictionary reuse, and result graph views |
 | `GPUParquetEncodedPageBatchStream` | repeated page batches have one stable decode layout | a fixed pool of upload buffers, compiled decode/consumer graphs, and FIFO backpressure |
 
 ## Common recipes
+
+### Filter a decoded boolean column
+
+Use `gpuDecodeParquetPlainBoolean` when the packed payloads for a required PLAIN BOOLEAN column
+are already resident. Supply one packed `uint32` view and logical row count per page. The result is
+a borrowed `GPUTable` with one batch per page in the supplied order and one `uint32` per row
+(`0` or `1`). Each page can carry its original source batch and row offsets.
+
+```ts
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {column, GPUDataFrame, literal} from '@luma.gl/graph/gpu-dataframe';
+import type {
+  GPUDataFrameQueryContribution,
+  GPUDataFrameQueryParameters
+} from '@luma.gl/graph/gpu-dataframe';
+import {gpuDecodeParquetPlainBoolean} from '@luma.gl/graph/gpu-parse';
+import type {GPUDecodeParquetPlainBooleanResult} from '@luma.gl/graph/gpu-parse';
+
+const graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
+// packedPages contains word-aligned views imported into this graph.
+graph.add(gpuDecodeParquetPlainBoolean, {
+  id: 'decode-visible',
+  column: 'visible',
+  pages: packedPages
+});
+
+const {table} =
+  graph.getContribution<GPUDecodeParquetPlainBooleanResult<'visible'>>('decode-visible');
+using frame = new GPUDataFrame({table});
+graph.add(frame.filter(column('visible').greaterThan(literal(0))), {id: 'visible-rows'});
+const {selectionMask} =
+  graph.getContribution<GPUDataFrameQueryContribution>('visible-rows');
+```
+
+Pass the mask to a downstream command before compiling. Decode, filtering, and any downstream
+commands can then be encoded into one caller-owned submission. The graph releases the decoded
+column when destroyed, and the caller retains ownership of the packed input buffers. Use the
+page-batch decoder and level layout operations for nullable or repeated columns.
 
 ### PLAIN and BYTE_STREAM_SPLIT
 
@@ -122,6 +160,37 @@ unless a function explicitly documents an isolated slice.
 - PLAIN BYTE_ARRAY uses `parseParquetPlainByteArrayPlan` and
   `GPUParquetPlainByteArrayDecoder`. Its metadata layout is directly compatible with
   `GPUByteRangeGather`.
+
+#### Use decoded numeric pages in a DataFrame
+
+For resident scalar FLOAT and INT32 pages, `gpuDecodeParquetByteStreamSplit` produces a table
+that queries can consume in the same command graph. Choose `float32`, `sint32`, or `uint32`
+according to the column's logical type. Supply the byte planes after decompression and a
+physical value count that excludes nulls. For an optional scalar page, pass page-local
+`validity` and `valueOffsets` from the level layout. Required pages can omit `layout`.
+
+```ts
+import {
+  gpuDecodeParquetByteStreamSplit,
+  type GPUDecodeParquetByteStreamSplitResult
+} from '@luma.gl/graph/gpu-parse';
+import {GPUDataFrame} from '@luma.gl/graph/gpu-dataframe';
+
+graph.add(gpuDecodeParquetByteStreamSplit, {
+  id: 'fare-pages',
+  column: 'fare',
+  format: 'float32',
+  pages: [{input: bytePlanes, valueCount, layout: {validity, valueOffsets}}]
+});
+const decoded =
+  graph.getContribution<GPUDecodeParquetByteStreamSplitResult<'fare', 'float32'>>('fare-pages');
+using fares = new GPUDataFrame(decoded);
+graph.add(fares.aggregate({averageFare: {mean: 'fare'}}), {id: 'average-fare'});
+```
+
+The table and validity mask retain one chunk per page, including empty and all-null pages.
+The graph owns the decoded results and borrows the input views. Keep the inputs alive through
+submission. For other physical widths, use `GPUParquetByteStreamSplitDecoder` directly.
 
 ### Dictionary data
 
@@ -235,8 +304,8 @@ Request encoded pages and preserve only codecs that `gpu-parse` can decompress:
 import {ParquetSource} from '@loaders.gl/tables/parquet/bundled';
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
 import {
-  addGPUParquetEncodedPageBatchToGraph,
   createGPUParquetEncodedPageBatchInputBuffer,
+  gpuDecodeParquetPageBatch,
   planGPUParquetEncodedPageBatch
 } from '@luma.gl/graph/gpu-parse';
 
@@ -251,13 +320,18 @@ for await (const encodedBatch of source.readPages({
   });
   const inputBuffer = createGPUParquetEncodedPageBatchInputBuffer(device, plan);
   const graph = new GPUCommandGraph(device);
-  const decodedBatch = addGPUParquetEncodedPageBatchToGraph(graph, plan, inputBuffer);
+  graph.add(gpuDecodeParquetPageBatch, {id: 'decoded-pages', plan, inputBuffer});
+  const decodedBatch = graph.getContribution('decoded-pages', gpuDecodeParquetPageBatch);
 
   // Add table, filtering, rendering, or readback operations that consume decodedBatch.pages.
-  const compiled = graph.compile();
-  // Encode and submit the compiled graph, then destroy compiled and inputBuffer when finished.
+  const compiledGraph = graph.compile();
+  // Encode and submit the compiledGraph graph, then destroy compiledGraph and inputBuffer when finished.
 }
 ```
+
+Each contribution ID scopes its decoding passes and resources, so one graph can decode
+multiple batches. The graph owns the transient decoded pages. Keep each borrowed upload
+buffer alive until submitted work has finished.
 
 ### What the adapter does
 

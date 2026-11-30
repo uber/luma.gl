@@ -9,46 +9,86 @@ import type {GPUGraphValueDescriptor} from './gpu-graph-value';
 import type {GPUGraph} from './gpu-graph';
 
 /** A logical declaration or its name; never a bound buffer or command-graph view. */
-export type GPUOperationValueReference = string | GPUGraphScalar | GPUGraphVector | GPUGraphTexture;
+export type GPUGraphOperationValueReference =
+  | string
+  | GPUGraphScalar
+  | GPUGraphVector
+  | GPUGraphTexture;
 
-/** Output topology is fixed, or inherited without repacking from another vector. */
-export type GPUOperationVectorShape =
-  | {like: string | GPUGraphVector}
+/** Output topology is fixed, inherited, or sized from the row count of an input vector. */
+export type GPUGraphOperationVectorShape =
+  | ({like: string | GPUGraphVector} & (
+      | {
+          /** Derives a packed, single-chunk output length from the source row count. */
+          getLength?: (sourceLength: number) => number;
+          getChunkLength?: never;
+        }
+      | {
+          getLength?: never;
+          /** Derives one output chunk per source chunk. */
+          getChunkLength: (sourceChunkLength: number) => number;
+        }
+    ))
   | {length: number; chunkLengths?: readonly number[]};
 
-export type GPUOperationValueUse = {
-  value: GPUOperationValueReference;
+/** Resolve a derived size once the source length is known. @internal */
+function getDerivedGraphVectorLength(
+  getLength: (sourceLength: number) => number,
+  sourceLength: number
+): number {
+  const length = getLength(sourceLength);
+  if (!Number.isSafeInteger(length) || length < 0)
+    throw new Error('Invalid derived operation output length');
+  return length;
+}
+
+/** Resolve inherited and derived vector chunk lengths for declarations and execution. @internal */
+export function getOperationVectorChunkLengths(
+  shape: Extract<GPUGraphOperationVectorShape, {like: unknown}>,
+  source: {length?: number; chunkLengths?: readonly number[]}
+): readonly number[] | undefined {
+  if (shape.getLength && source.length !== undefined) {
+    return [getDerivedGraphVectorLength(shape.getLength, source.length)];
+  }
+  const getChunkLength = shape.getChunkLength;
+  return getChunkLength
+    ? source.chunkLengths?.map(length => getDerivedGraphVectorLength(getChunkLength, length))
+    : source.chunkLengths;
+}
+
+export type GPUGraphOperationValueUse = {
+  value: GPUGraphOperationValueReference;
   access: 'read' | 'write' | 'read-write';
   /** Required texture access; drives allocation usage and binding validation. */
   textureUsage?: GraphTextureUsage;
   /** Vector outputs only. Omitted shapes use the output declaration or supplied storage. */
-  shape?: GPUOperationVectorShape;
+  shape?: GPUGraphOperationVectorShape;
 };
 
-export type GPUOperationOutputDeclarations = Readonly<Record<string, GPUGraphValueDescriptor>>;
-export type GPUOperationContractContext = {
+export type GPUGraphOperationOutputDeclarations = Readonly<Record<string, GPUGraphValueDescriptor>>;
+export type GPUGraphOperationContractContext = {
   getValue(name: string): GPUGraphValueDescriptor;
 };
 
 /** Compiler-facing dependencies and outputs, separate from diagnostic metadata. */
-export type GPUOperationContract = {
-  values: readonly GPUOperationValueUse[];
+export type GPUGraphOperationContract = {
+  values: readonly GPUGraphOperationValueUse[];
   /** Logical results owned by this operation. Types may depend on earlier logical values. */
   outputs?:
-    | GPUOperationOutputDeclarations
-    | ((context: GPUOperationContractContext) => GPUOperationOutputDeclarations);
+    | GPUGraphOperationOutputDeclarations
+    | ((context: GPUGraphOperationContractContext) => GPUGraphOperationOutputDeclarations);
   requiredFeatures?: readonly DeviceFeature[];
 };
 
 /** @internal */
-export function getGPUOperationValueName(value: GPUOperationValueReference): string {
+export function getGPUOperationValueName(value: GPUGraphOperationValueReference): string {
   return typeof value === 'string' ? value : value.id;
 }
 
 /** Resolve names and typed references through the same declaration namespace. @internal */
 export function resolveGPUOperationValue(
   program: GPUGraph,
-  reference: GPUOperationValueReference
+  reference: GPUGraphOperationValueReference
 ): GPUGraphScalar | GPUGraphVector | GPUGraphTexture {
   const name = getGPUOperationValueName(reference);
   const declaration = [...program.scalars, ...program.vectors, ...program.textures].find(
@@ -66,12 +106,16 @@ export function resolveGPUOperationValue(
 /** Compile-time structural checks; bindings and physical hazards remain separate. @internal */
 export function validateGPUOperationContract(
   program: GPUGraph,
-  contract: GPUOperationContract
+  contract: GPUGraphOperationContract
 ): void {
   for (const use of contract.values) {
     const declaration = resolveGPUOperationValue(program, use.value);
     if (declaration instanceof GPUGraphTexture && use.shape && 'like' in use.shape) {
-      if (!(resolveGPUOperationValue(program, use.shape.like) instanceof GPUGraphTexture))
+      if (
+        use.shape.getLength ||
+        use.shape.getChunkLength ||
+        !(resolveGPUOperationValue(program, use.shape.like) instanceof GPUGraphTexture)
+      )
         throw new Error('Texture shape requires a texture source');
       continue;
     }

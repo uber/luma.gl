@@ -11,15 +11,20 @@ import {
 } from '@luma.gl/graph/gpu-core';
 import {
   GPUGraphAlgorithmsData,
-  GPUGraphAlgorithmsBreadthFirstSearch,
-  GPUGraphAlgorithmsConnectedComponents,
-  GPUGraphAlgorithmsDegree,
   GPUGraphAlgorithmsForceLayout,
-  GPUGraphAlgorithmsLabelPropagation,
-  GPUGraphAlgorithmsPageRank,
   GPUGraphAlgorithmsSpatialForceLayout,
-  GPUGraphAlgorithmsTopology,
-  type GPUGraphAlgorithmsAdjacency
+  gpuBreadthFirstSearch,
+  gpuConnectedComponents,
+  gpuGraphTopology,
+  gpuLabelPropagation,
+  gpuPageRank,
+  gpuVertexDegree,
+  type GPUBreadthFirstSearchResult,
+  type GPUConnectedComponentsResult,
+  type GPUGraphAlgorithmsTopology,
+  type GPULabelPropagationResult,
+  type GPUPageRankResult,
+  type GPUVertexDegreeResult
 } from '@luma.gl/graph/gpu-graph-algorithms';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 /** Caller-owned graph input preserving original edge partitions and vertex allocations. */
@@ -110,11 +115,11 @@ export class GPUGraphDeckEffect implements Effect {
   readonly dataset: GPUGraphDeckDataset;
   readonly graph: GPUGraphAlgorithmsData;
   readonly topology: GPUGraphAlgorithmsTopology;
-  readonly degree: GPUGraphAlgorithmsDegree;
-  readonly pageRank: GPUGraphAlgorithmsPageRank;
-  readonly components: GPUGraphAlgorithmsConnectedComponents;
-  readonly communities: GPUGraphAlgorithmsLabelPropagation;
-  readonly search: GPUGraphAlgorithmsBreadthFirstSearch;
+  readonly degree: GPUVertexDegreeResult;
+  readonly pageRank: GPUPageRankResult;
+  readonly components: GPUConnectedComponentsResult;
+  readonly communities: GPULabelPropagationResult;
+  readonly search: GPUBreadthFirstSearchResult;
   readonly layout: GPUGraphAlgorithmsForceLayout;
   readonly spatialLayout?: GPUGraphAlgorithmsSpatialForceLayout;
   readonly activeLayoutMode: 'exact' | 'spatial' | 'sampled';
@@ -135,6 +140,11 @@ export class GPUGraphDeckEffect implements Effect {
   private readonly pinnedVertices = new Set<number>();
   private readonly encodeGraph: NonNullable<GPUGraphDeckEffectOptions['encodeGraph']>;
   private readonly onStats?: (stats: GPUGraphDeckEffectStats) => void;
+  private readonly analyticsBufferBytes: number;
+  private readonly analyticsIterations: Pick<
+    GPUGraphDeckEffectStats,
+    'pageRankIterations' | 'componentIterations' | 'communityIterations'
+  >;
   private readonly analysisStages: CompiledGPUCommandGraph<void>[];
   private selectedVertex: number | null = 0;
   private neighborhoodDepth = DEFAULT_NEIGHBORHOOD_DEPTH;
@@ -194,36 +204,54 @@ export class GPUGraphDeckEffect implements Effect {
       targetVertices: this.createChunkedVector('target-vertices', dataset.targetChunks)
     });
     this.renderedEdgeCount = Math.min(this.graph.edgeCount, visibleEdgeCapacity);
-    this.topology = new GPUGraphAlgorithmsTopology({
-      id: 'gpu-graph-deck-topology',
-      graph: this.graph,
-      forward: this.createAdjacency('forward', dataset.vertexCount, this.graph.edgeCount),
-      reverse: this.createAdjacency('reverse', dataset.vertexCount, this.graph.edgeCount),
-      invalidEdgeCount: this.createScalarVector('invalid-edges', 'uint32', 1)
+    using analysis = new GPUCommandGraph<void>(device, {id: 'gpu-graph-deck-analysis'});
+    const topologyId = 'gpu-graph-deck-topology';
+    analysis.add(gpuGraphTopology, {id: topologyId, graph: this.graph, reverse: true});
+    const topology = analysis.getContribution<GPUGraphAlgorithmsTopology>(topologyId);
+    this.topology = topology;
+    const degreeId = 'gpu-graph-deck-degree';
+    analysis.add(gpuVertexDegree, {id: degreeId, topology});
+    this.degree = analysis.getContribution<GPUVertexDegreeResult>(degreeId);
+
+    using componentStage = massiveGraph
+      ? new GPUCommandGraph<void>(device, {id: 'gpu-graph-deck-components-analysis'})
+      : undefined;
+    using communityStage = massiveGraph
+      ? new GPUCommandGraph<void>(device, {id: 'gpu-graph-deck-communities-analysis'})
+      : undefined;
+    using rankStage = massiveGraph
+      ? new GPUCommandGraph<void>(device, {id: 'gpu-graph-deck-page-rank-analysis'})
+      : undefined;
+    const componentGraph = componentStage ?? analysis;
+    const communityGraph = communityStage ?? analysis;
+    const rankGraph = rankStage ?? analysis;
+
+    this.analyticsIterations = {
+      pageRankIterations: massiveGraph ? 2 : 12,
+      componentIterations: massiveGraph ? 2 : 16,
+      communityIterations: massiveGraph ? 2 : 8
+    };
+    const componentsId = 'gpu-graph-deck-components';
+    componentGraph.add(gpuConnectedComponents, {
+      id: componentsId,
+      topology,
+      iterations: this.analyticsIterations.componentIterations
     });
-    this.degree = new GPUGraphAlgorithmsDegree({
-      id: 'gpu-graph-deck-degree',
-      topology: this.topology,
-      output: this.createScalarVector('degrees', 'uint32', dataset.vertexCount)
+    this.components = componentGraph.getContribution<GPUConnectedComponentsResult>(componentsId);
+    const communitiesId = 'gpu-graph-deck-communities';
+    communityGraph.add(gpuLabelPropagation, {
+      id: communitiesId,
+      topology,
+      iterations: this.analyticsIterations.communityIterations
     });
-    this.pageRank = new GPUGraphAlgorithmsPageRank({
-      id: 'gpu-graph-deck-page-rank',
-      topology: this.topology,
-      output: this.createScalarVector('importance', 'float32', dataset.vertexCount),
-      iterations: massiveGraph ? 2 : 12
+    this.communities = communityGraph.getContribution<GPULabelPropagationResult>(communitiesId);
+    const rankId = 'gpu-graph-deck-page-rank';
+    rankGraph.add(gpuPageRank, {
+      id: rankId,
+      topology,
+      iterations: this.analyticsIterations.pageRankIterations
     });
-    this.components = new GPUGraphAlgorithmsConnectedComponents({
-      id: 'gpu-graph-deck-components',
-      topology: this.topology,
-      output: this.createScalarVector('components', 'uint32', dataset.vertexCount),
-      iterations: massiveGraph ? 2 : 16
-    });
-    this.communities = new GPUGraphAlgorithmsLabelPropagation({
-      id: 'gpu-graph-deck-communities',
-      topology: this.topology,
-      output: this.createScalarVector('communities', 'uint32', dataset.vertexCount),
-      iterations: massiveGraph ? 2 : 8
-    });
+    this.pageRank = rankGraph.getContribution<GPUPageRankResult>(rankId);
 
     this.seeds = this.createScalarVector('seeds', 'uint32', 1, Uint32Array.of(0));
     this.seedCount = this.createScalarVector('seed-count', 'uint32', 1, Uint32Array.of(1));
@@ -233,19 +261,6 @@ export class GPUGraphDeckEffect implements Effect {
       1,
       Uint32Array.of(DEFAULT_NEIGHBORHOOD_DEPTH)
     );
-    this.search = new GPUGraphAlgorithmsBreadthFirstSearch({
-      id: 'gpu-graph-deck-neighborhood',
-      topology: this.topology,
-      seeds: this.seeds,
-      seedCount: this.seedCount,
-      distances: this.createScalarVector('distances', 'uint32', dataset.vertexCount),
-      predecessors: this.createScalarVector('predecessors', 'uint32', dataset.vertexCount),
-      mask: this.createScalarVector('selection-mask', 'uint32', dataset.vertexCount),
-      maxDepth: MAXIMUM_NEIGHBORHOOD_DEPTH,
-      activeDepth: this.activeDepth,
-      direction: 'both'
-    });
-
     this.pinned = this.createScalarVector('pinned', 'uint32', dataset.vertexCount);
     this.reset = this.createScalarVector('reset', 'uint32', 1, Uint32Array.of(0));
     this.layout = new GPUGraphAlgorithmsForceLayout({
@@ -294,38 +309,52 @@ export class GPUGraphDeckEffect implements Effect {
       });
     }
 
-    const analysis = new GPUCommandGraph<void>(device, {id: 'gpu-graph-deck-analysis'});
-    this.topology.addToGraph(analysis);
-    this.degree.addToGraph(analysis);
-    if (!massiveGraph) {
-      this.components.addToGraph(analysis);
-      this.communities.addToGraph(analysis);
-      this.pageRank.addToGraph(analysis);
-    }
     this.analysisGraph = analysis.compile();
     this.analysisStages = [this.analysisGraph];
-    if (massiveGraph) {
-      for (const [name, contributor] of [
-        ['components', this.components],
-        ['communities', this.communities],
-        ['page-rank', this.pageRank]
-      ] as const) {
-        const stage = new GPUCommandGraph<void>(device, {id: `gpu-graph-deck-${name}-analysis`});
-        contributor.addToGraph(stage);
-        this.analysisStages.push(stage.compile());
-      }
+    if (componentStage && communityStage && rankStage) {
+      this.analysisStages.push(
+        componentStage.compile(),
+        communityStage.compile(),
+        rankStage.compile()
+      );
     }
 
-    const frame = new GPUCommandGraph<void>(device, {id: 'gpu-graph-deck-frame'});
-    if (this.activeLayoutMode === 'sampled') {
-      const search = new GPUCommandGraph<void>(device, {id: 'gpu-graph-deck-selection'});
-      this.search.addToGraph(search);
-      this.searchGraph = search.compile();
+    using frame = new GPUCommandGraph<void>(device, {id: 'gpu-graph-deck-frame'});
+    using searchStage =
+      this.activeLayoutMode === 'sampled'
+        ? new GPUCommandGraph<void>(device, {id: 'gpu-graph-deck-selection'})
+        : undefined;
+    const searchGraph = searchStage ?? frame;
+    const searchId = 'gpu-graph-deck-neighborhood';
+    searchGraph.add(gpuBreadthFirstSearch, {
+      id: searchId,
+      topology,
+      seeds: this.seeds,
+      seedCount: this.seedCount,
+      maxDepth: MAXIMUM_NEIGHBORHOOD_DEPTH,
+      activeDepth: this.activeDepth,
+      direction: 'both'
+    });
+    this.search = searchGraph.getContribution<GPUBreadthFirstSearchResult>(searchId);
+    this.analyticsBufferBytes =
+      topology.outputByteLength +
+      [
+        this.degree.output,
+        this.components.output,
+        this.communities.output,
+        this.pageRank.output,
+        this.search.distances,
+        this.search.predecessors,
+        this.search.mask
+      ].reduce((total, vector) => total + this.getVectorBuffer(vector).byteLength, 0);
+
+    if (searchStage) {
+      this.searchGraph = searchStage.compile();
       options.addSampledLayoutToGraph!(frame, this.layout);
+    } else if (this.spatialLayout) {
+      this.spatialLayout.addToGraph(frame);
     } else {
-      this.search.addToGraph(frame);
-      if (this.spatialLayout) this.spatialLayout.addToGraph(frame);
-      else this.layout.addToGraph(frame);
+      this.layout.addToGraph(frame);
     }
     this.frameGraph = frame.compile();
   }
@@ -356,7 +385,7 @@ export class GPUGraphDeckEffect implements Effect {
   }
 
   get selectionMask(): Buffer {
-    return this.getVectorBuffer(this.search.mask!);
+    return this.getVectorBuffer(this.search.mask);
   }
 
   get currentSelection(): number | null {
@@ -466,9 +495,9 @@ export class GPUGraphDeckEffect implements Effect {
   cleanup(_context: EffectContext): void {
     if (this.destroyed) return;
     this.destroyed = true;
-    for (const stage of this.analysisStages) stage.destroy();
-    this.searchGraph?.destroy();
     this.frameGraph.destroy();
+    this.searchGraph?.destroy();
+    for (const stage of this.analysisStages.reverse()) stage.destroy();
     for (const vector of this.vectors.reverse()) vector.destroy();
     for (const buffer of this.buffers.reverse()) buffer.destroy();
   }
@@ -499,7 +528,9 @@ export class GPUGraphDeckEffect implements Effect {
       layoutMode: this.activeLayoutMode,
       renderMode: this.renderMode,
       gridCellCount: spatial?.cellCount ?? 0,
-      residentBufferBytes: this.buffers.reduce((total, buffer) => total + buffer.byteLength, 0),
+      residentBufferBytes:
+        this.analyticsBufferBytes +
+        this.buffers.reduce((total, buffer) => total + buffer.byteLength, 0),
       transientBufferBytes:
         this.analysisStages.reduce(
           (total, stage) => total + stage.stats.physicalTransientBytes,
@@ -518,9 +549,7 @@ export class GPUGraphDeckEffect implements Effect {
       framesPerSecond: this.smoothedFramesPerSecond,
       completedAnalysisStages: this.completedAnalysisStages,
       totalAnalysisStages: this.analysisStages.length,
-      pageRankIterations: this.pageRank.iterations,
-      componentIterations: this.components.iterations,
-      communityIterations: this.communities.iterations
+      ...this.analyticsIterations
     });
   }
 
@@ -597,20 +626,6 @@ export class GPUGraphDeckEffect implements Effect {
     });
     this.vectors.push(vector);
     return vector;
-  }
-
-  private createAdjacency(
-    name: string,
-    vertexCount: number,
-    capacity: number
-  ): GPUGraphAlgorithmsAdjacency {
-    return {
-      offsets: this.createScalarVector(`${name}-offsets`, 'uint32', vertexCount + 1),
-      neighbors: this.createScalarVector(`${name}-neighbors`, 'uint32', capacity),
-      edgeIds: this.createScalarVector(`${name}-edge-ids`, 'uint32', capacity),
-      count: this.createScalarVector(`${name}-count`, 'uint32', 1),
-      overflow: this.createScalarVector(`${name}-overflow`, 'uint32', 1)
-    };
   }
 
   private getVectorBuffer(vector: GPUVector): Buffer {

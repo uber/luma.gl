@@ -6,6 +6,7 @@ export type {
   BloomPointSpreadFunction,
   BloomPointSpreadFunctionOptions,
   BloomSpectralPointSpreadFunction,
+  GPUConvolutionBloomContributionProps,
   GPUConvolutionBloomEncodeOptions,
   GPUConvolutionBloomLensOptions,
   GPUConvolutionBloomProps,
@@ -16,6 +17,7 @@ export {
   fftBloomPipeline,
   getGPUConvolutionBloomSupport,
   GPUConvolutionBloom,
+  gpuConvolutionBloom,
   makeBloomPointSpreadFunction,
   makeBloomSpectralPointSpreadFunction,
   makeGPUConvolutionBloomStats

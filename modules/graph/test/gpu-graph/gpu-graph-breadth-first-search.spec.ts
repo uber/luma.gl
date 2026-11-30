@@ -3,9 +3,20 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core';
-import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {GPUCommandGraph, GPUCompaction} from '@luma.gl/graph/gpu-core';
 import {
   GPUGraphAlgorithmsData,
+  gpuGraphTopology,
+  gpuBreadthFirstSearch,
+  gpuPageRank,
+  gpuVertexDegree,
+  gpuConnectedComponents,
+  gpuLabelPropagation,
+  type GPUVertexDegreeResult,
+  type GPUConnectedComponentsResult,
+  type GPULabelPropagationResult,
+  type GPUPageRankResult,
+  type GPUBreadthFirstSearchResult,
   GPUGraphAlgorithmsBreadthFirstSearch,
   GPUGraphAlgorithmsTopology,
   type GPUGraphAlgorithmsAdjacency,
@@ -289,6 +300,161 @@ const searchScenarios: SearchScenario[] = [
     maximumWorkgroups: 2
   }
 ];
+
+it('shares one CSR build across analytics, traversal, and a separately compiled ranking stage', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const buffers: Buffer[] = [];
+  const vectors: GPUVector[] = [];
+  const commandGraph = new GPUCommandGraph(device);
+  const createInput = (name: string, chunks: number[][]) =>
+    createInputVector(device, buffers, vectors, name, 'uint32', chunks);
+  const createOutput = (name: string, length: number) =>
+    createOutputVector(device, buffers, vectors, name, 'uint32', length);
+  try {
+    const graph = new GPUGraphAlgorithmsData({
+      vertexCount: 5,
+      sourceVertices: createInput('sources', [[0], [1, 2]]),
+      targetVertices: createInput('targets', [[1], [2, 3]])
+    });
+    commandGraph.add(gpuGraphTopology, {id: 'csr', graph, reverse: true});
+    const topology = commandGraph.getContribution<GPUGraphAlgorithmsTopology>('csr');
+    commandGraph.add(gpuVertexDegree, {id: 'degree', topology});
+    const {output: degrees} = commandGraph.getContribution<GPUVertexDegreeResult>('degree');
+    commandGraph.add(gpuConnectedComponents, {id: 'components', topology, iterations: 8});
+    const {output: labels} =
+      commandGraph.getContribution<GPUConnectedComponentsResult>('components');
+    commandGraph.add(gpuLabelPropagation, {
+      id: 'communities',
+      topology,
+      iterations: 8,
+      converged: true
+    });
+    const {output: communities, converged} =
+      commandGraph.getContribution<GPULabelPropagationResult>('communities');
+    const borrowedPredecessors = createOutput('predecessors', graph.vertexCount);
+    commandGraph.add(gpuBreadthFirstSearch, {
+      id: 'neighborhood',
+      topology,
+      seeds: createInput('seeds', [[0]]),
+      predecessors: borrowedPredecessors,
+      maxDepth: 2
+    });
+    const {distances, predecessors, mask} =
+      commandGraph.getContribution<GPUBreadthFirstSearchResult>('neighborhood');
+    expect(predecessors).toBe(borrowedPredecessors);
+    using rankingGraph = new GPUCommandGraph(device, {id: 'rank-stage'});
+    rankingGraph.add(gpuPageRank, {
+      id: 'importance',
+      topology,
+      damping: 0.5,
+      iterations: 1,
+      includeResidual: true
+    });
+    const {output: scores, residual} =
+      rankingGraph.getContribution<GPUPageRankResult>('importance');
+    const vertexIds = createInput('stable-ids', [[10, 20, 30, 40, 50]]);
+    const selected = createOutput('selected', graph.vertexCount);
+    const count = createOutput('count', 1);
+    commandGraph.add(
+      new GPUCompaction({
+        input: commandGraph.importGPUVector('stable-ids', vertexIds),
+        flags: commandGraph.importGPUVector('reachable', mask),
+        output: commandGraph.importGPUVector('selected', selected),
+        count: commandGraph.importGPUData('selected-count', count.data[0])
+      })
+    );
+    const compiled = commandGraph.compile();
+    using ranking = rankingGraph.compile();
+    const encoder = device.createCommandEncoder();
+    const readback = device.createBuffer({
+      byteLength: 152,
+      usage: Buffer.COPY_DST | Buffer.MAP_READ
+    });
+    const submit = vi.spyOn(device, 'submit');
+    try {
+      expect(
+        compiled.stats.nodeOrder.filter(id => /^csr-(forward|reverse)-initialize$/.test(id))
+      ).toEqual(['csr-forward-initialize', 'csr-reverse-initialize']);
+      compiled.encode(encoder, {parameters: undefined});
+      ranking.encode(encoder, {parameters: undefined});
+      let destinationOffset = 0;
+      for (const vector of [
+        distances,
+        predecessors,
+        count,
+        selected,
+        scores,
+        residual!,
+        degrees,
+        labels,
+        communities,
+        converged!
+      ]) {
+        const chunk = vector.data[0];
+        const size = chunk.length * 4;
+        encoder.copyBufferToBuffer({
+          sourceBuffer: chunk.buffer instanceof Buffer ? chunk.buffer : chunk.buffer.buffer,
+          sourceOffset: chunk.byteOffset,
+          destinationBuffer: readback,
+          destinationOffset,
+          size
+        });
+        destinationOffset += size;
+      }
+      expect(submit).not.toHaveBeenCalled();
+      device.submit(encoder.finish());
+      const bytes = await readback.readAsync();
+      const integers = new Uint32Array(bytes.buffer, bytes.byteOffset, 16);
+      expect(Array.from(integers.slice(0, 5))).toEqual([
+        0,
+        1,
+        2,
+        UNREACHABLE_VERTEX,
+        UNREACHABLE_VERTEX
+      ]);
+      expect(Array.from(integers.slice(5, 10))).toEqual([
+        UNREACHABLE_VERTEX,
+        0,
+        1,
+        UNREACHABLE_VERTEX,
+        UNREACHABLE_VERTEX
+      ]);
+      expect(Array.from(integers.slice(10, 14))).toEqual([3, 10, 20, 30]);
+      const ranks = new Float32Array(bytes.buffer, bytes.byteOffset + 64, 6);
+      // One iteration from uniform scores. Vertices 3 and 4 contribute dangling mass.
+      for (const [index, expected] of [0.14, 0.24, 0.24, 0.24, 0.14, 0.24].entries()) {
+        expect(ranks[index]).toBeCloseTo(expected, 5);
+      }
+      const analytics = new Uint32Array(bytes.buffer, bytes.byteOffset + 88, 16);
+      expect(Array.from(analytics.slice(0, 5))).toEqual([1, 1, 1, 0, 0]);
+      expect(Array.from(analytics.slice(5, 10))).toEqual([0, 0, 0, 0, 4]);
+      expect(Array.from(analytics.slice(10, 15))).toEqual([0, 0, 0, 0, 4]);
+      expect(analytics[15]).toBe(1);
+    } finally {
+      submit.mockRestore();
+      readback.destroy();
+      encoder.destroy();
+      ranking.destroy();
+      compiled.destroy();
+    }
+    expect(mask.data[0].buffer.destroyed).toBe(true);
+    expect(degrees.data[0].buffer.destroyed).toBe(true);
+    expect(labels.data[0].buffer.destroyed).toBe(true);
+    expect(communities.data[0].buffer.destroyed).toBe(true);
+    expect(predecessors.data[0].buffer.destroyed).toBe(false);
+    expect(scores.data[0].buffer.destroyed).toBe(true);
+    expect(residual!.data[0].buffer.destroyed).toBe(true);
+    expect(topology.forward.offsets.data[0].buffer.destroyed).toBe(true);
+    expect(buffers.every(buffer => !buffer.destroyed)).toBe(true);
+  } finally {
+    commandGraph.destroy();
+    for (const vector of vectors) vector.destroy();
+    for (const buffer of buffers) buffer.destroy();
+  }
+});
 
 it('GPUGraphAlgorithmsBreadthFirstSearch plans bounded three-dimensional seed and vertex dispatch', () => {
   expect(getGPUGraphAlgorithmsBreadthFirstSearchDispatchLayout(0, 2)).toEqual({x: 1, y: 1, z: 1});

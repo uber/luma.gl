@@ -55,6 +55,8 @@ export type GPUTraceInteractionProps = {
   trace: GPUTraceSceneView;
   /** Packed float32 [minimumTime, maximumTime, minimumDuration] updated between encodings. */
   timeWindow: GraphDataView<'float32'>;
+  /** Optional canonical row flags that supply the time test. The minimum-duration control still applies. */
+  timeSelection?: GraphDataView<'uint32'>;
   /** Packed uint32 [requiredClassificationBits, excludedClassificationBits, focusEnabled]. */
   policy: GraphDataView<'uint32'>;
   /** Zero/nonzero process expansion states. */
@@ -158,6 +160,8 @@ export class GPUTraceInteraction {
   readonly trace: GPUTraceSceneView;
   /** Mutable `[minimumTime, maximumTime, minimumDuration]` control buffer. */
   readonly timeWindow: GraphDataView<'float32'>;
+  /** Optional source-aligned flags shared with other views of this trace. */
+  readonly timeSelection?: GraphDataView<'uint32'>;
   /** Mutable `[requiredClassificationBits, excludedClassificationBits, focusEnabled]` controls. */
   readonly policy: GraphDataView<'uint32'>;
   /** Mutable zero/nonzero expansion states for each process. */
@@ -211,6 +215,7 @@ export class GPUTraceInteraction {
     this.id = props.id ?? 'gpu-trace-interaction';
     this.trace = props.trace;
     this.timeWindow = props.timeWindow;
+    this.timeSelection = props.timeSelection;
     this.policy = props.policy;
     this.processStates = props.processStates;
     this.threadStates = props.threadStates;
@@ -336,6 +341,7 @@ function addPolicyPass<Parameters>(
     interaction.trace.scene.capacity,
     graph.device.limits.maxComputeWorkgroupsPerDimension
   );
+  const timeSelection = interaction.timeSelection;
   const source = /* wgsl */ `
 const DISPATCH_X: u32 = ${dispatch.x * TRACE_INTERACTION_WORKGROUP_SIZE}u;
 const DISPATCH_Y: u32 = ${dispatch.y}u;
@@ -357,6 +363,7 @@ const OUTPUT_OFFSET: u32 = ${getViewElementOffset(interaction.visibleMask)}u;
 @group(0) @binding(4) var<storage, read> reachedSpans: array<u32>;
 @group(0) @binding(5) var<storage, read> selectedCount: array<u32>;
 @group(0) @binding(6) var<storage, read_write> visibleMask: array<u32>;
+${timeSelection ? '@group(0) @binding(7) var<storage, read> timeSelection: array<u32>;' : ''}
 
 @compute @workgroup_size(${TRACE_INTERACTION_WORKGROUP_SIZE})
 fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
@@ -375,15 +382,18 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
   let process = ownership.x;
   let thread = ownership.y;
   let classification = ownership.w;
-  let minimumTime = timeWindow[WINDOW_OFFSET];
-  let maximumTime = timeWindow[WINDOW_OFFSET + 1u];
   let minimumDuration = timeWindow[WINDOW_OFFSET + 2u];
   let requiredBits = policy[POLICY_OFFSET];
   let excludedBits = policy[POLICY_OFFSET + 1u];
   let focusEnabled = policy[POLICY_OFFSET + 2u] != 0u;
 
   var visible = 1u;
-  if (!(minimumTime <= maximumTime) || start > maximumTime || start + duration < minimumTime) {
+  if (${
+    timeSelection
+      ? `timeSelection[${getViewElementOffset(timeSelection)}u + index] == 0u`
+      : `!(timeWindow[WINDOW_OFFSET] <= timeWindow[WINDOW_OFFSET + 1u]) ||
+    start > timeWindow[WINDOW_OFFSET + 1u] || start + duration < timeWindow[WINDOW_OFFSET]`
+  }) {
     visible = 0u;
   }
   if (duration < minimumDuration || (classification & requiredBits) != requiredBits) {
@@ -418,7 +428,8 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
     threadHeights: interaction.threadHeights,
     reachedSpans: interaction.reachedSpans,
     selectedCount: interaction.selectedCount,
-    visibleMask: interaction.visibleMask
+    visibleMask: interaction.visibleMask,
+    ...(timeSelection ? {timeSelection} : {})
   };
   const resources: GraphBufferUse[] = [
     {buffer: sourceWords, usage: 'storage-read'},
@@ -427,7 +438,8 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
     {buffer: interaction.threadHeights, usage: 'storage-read'},
     {buffer: interaction.reachedSpans, usage: 'storage-read'},
     {buffer: interaction.selectedCount, usage: 'storage-read'},
-    {buffer: interaction.visibleMask, usage: 'storage-write'}
+    {buffer: interaction.visibleMask, usage: 'storage-write'},
+    ...(timeSelection ? [{buffer: timeSelection, usage: 'storage-read' as const}] : [])
   ];
 
   graph.addComputePass({
@@ -508,6 +520,12 @@ function validateInteraction(interaction: GPUTraceInteraction): void {
     throw new Error(`${interaction.id} process, thread, and lane topology must be consistent`);
   }
   const spanCount = interaction.trace.startTimes.length;
+  if (interaction.timeSelection) {
+    validatePackedUint32View(interaction.timeSelection, `${interaction.id} timeSelection`);
+    if (interaction.timeSelection.length !== spanCount) {
+      throw new Error(`${interaction.id} timeSelection must match canonical span rows`);
+    }
+  }
   if (
     interaction.reachedSpans.length !== spanCount ||
     interaction.projectedAncestors.length !== spanCount ||
@@ -525,6 +543,7 @@ function validateInteraction(interaction: GPUTraceInteraction): void {
 
   const inputs: GraphDataView[] = [
     interaction.timeWindow,
+    ...(interaction.timeSelection ? [interaction.timeSelection] : []),
     interaction.policy,
     interaction.processStates,
     interaction.threadStates,
@@ -560,6 +579,7 @@ function validateInteraction(interaction: GPUTraceInteraction): void {
 function getInteractionViews(interaction: GPUTraceInteraction): GraphDataView[] {
   return [
     interaction.timeWindow,
+    ...(interaction.timeSelection ? [interaction.timeSelection] : []),
     interaction.policy,
     interaction.processStates,
     interaction.threadStates,

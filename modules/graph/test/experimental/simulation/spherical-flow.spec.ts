@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 import {expect, it} from 'vitest';
+import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
 import {getTestDevice} from '@luma.gl/core/test-utils';
 import {SphericalFlowGraph, SphericalFlowField} from '../../../src/experimental/simulation/index';
 
@@ -33,8 +34,32 @@ for (const integrator of ['rk2', 'rk4'] as const) {
       maximumTimeStep: 0.01
     });
     try {
+      const initial = graph.output;
+      const candidate = graph.previous;
+      using abandoned = new GPUGraphFrame(device.createCommandEncoder());
+      expect(graph.record(abandoned, graph.maximumTimeStep).output).toBe(candidate);
+      expect(graph.time).toBe(0);
+      expect(graph.output).toBe(initial);
+      abandoned.complete();
+      expect(graph.time).toBe(0);
+      expect(graph.output).toBe(initial);
+
       for (let quarter = 1; quarter <= 4; quarter++) {
-        graph.advance(Math.PI / 2);
+        if (quarter === 1) {
+          using frame = new GPUGraphFrame(device.createCommandEncoder());
+          const duration = Math.PI / 2;
+          const substeps = Math.ceil(duration / graph.maximumTimeStep);
+          const step = graph.record(frame, duration / substeps, substeps);
+          expect(step.output).toBe(candidate);
+          expect(step.previous).toBe(initial);
+          frame.submit();
+          expect(graph.time).toBe(0);
+          frame.complete();
+          expect(graph.output).toBe(candidate);
+          expect(graph.time).toBeCloseTo(duration);
+        } else {
+          graph.advance(Math.PI / 2);
+        }
         const bytes = await graph.output.readAsync();
         const values = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);
         expect(Math.hypot(values[0], values[1], values[2])).toBeCloseTo(1, 6);

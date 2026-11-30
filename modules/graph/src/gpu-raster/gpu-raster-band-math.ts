@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {setGPUComputeDispatchWorkgroups} from '../gpu-core/gpu-command-dispatch-metadata';
 import type {Binding, BindingDeclaration} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import type {GPUCommandGraph, GraphDataView, GraphResourceUse} from '@luma.gl/graph/gpu-core';
+import {addGPUCommandNodes, createGPUComputeCommandNode} from '../gpu-core/gpu-command-node';
 import {getViewBinding, getViewElementOffset} from '@luma.gl/graph/gpu-core';
 import {
   assertRasterStorageBindingFits,
@@ -64,6 +66,7 @@ export class GPURasterBandMath {
   readonly epsilon: number;
   readonly clamp?: readonly [number, number];
 
+  /** @deprecated Use `graph.add(gpuRasterBandMath, props)` or `gpuRasterBandMath.commands(props)`. */
   constructor(props: GPURasterBandMathProps) {
     this.id = props.id ?? 'gpu-raster-band-math';
     this.width = props.width;
@@ -141,6 +144,11 @@ export class GPURasterBandMath {
 
   /** Adds one bounded two-dimensional compute pass; its kernel is owned by the graph. */
   addToGraph<Parameters>(graph: GPUCommandGraph<Parameters>): void {
+    addGPUCommandNodes(graph, this.getCommandNodes(graph));
+  }
+
+  /** Builds the command using this graph’s device limits. */
+  getCommandNodes<Parameters>(graph: GPUCommandGraph<Parameters>) {
     const inputViews = [
       this.left.storage.values,
       this.right.storage.values,
@@ -172,7 +180,7 @@ export class GPURasterBandMath {
       resources.push({buffer: this.right.validity, usage: 'storage-read'});
     }
 
-    graph.addComputePass({
+    const node = createGPUComputeCommandNode<Parameters>({
       id: this.id,
       resources,
       compile: ({device}) => {
@@ -223,6 +231,7 @@ export class GPURasterBandMath {
         };
       }
     });
+    return [setGPUComputeDispatchWorkgroups(node, [horizontalCount, verticalCount, 1])];
   }
 
   private getShaderSource(): string {

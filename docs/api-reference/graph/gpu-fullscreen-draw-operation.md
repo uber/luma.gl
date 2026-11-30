@@ -1,6 +1,6 @@
-# GPUFullscreenDrawOperation
+# gpuDrawFullscreen
 
-`GPUFullscreenDrawOperation` draws one fullscreen triangle into an operation-owned texture.
+`gpuDrawFullscreen` draws one fullscreen triangle into an operation-owned texture.
 It uses the same description in `GPUGraph` and WebGPU `GPUSimpleGraph`, including named inputs,
 scalar parameters, output targets, and caller-owned encoding. No engine model is required.
 
@@ -10,13 +10,13 @@ and selected-view rules.
 ## Color adjustment on either graph
 
 ```typescript
-import {GPUGraph, GPUFullscreenDrawOperation} from '@luma.gl/graph';
+import {GPUGraph, gpuDrawFullscreen} from '@luma.gl/graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 const graph = useSimpleGraph ? new GPUSimpleGraph() : new GPUGraph();
 graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
 graph.addInput('gain', {type: 'scalar', format: 'float32'});
-graph.add(new GPUFullscreenDrawOperation({
+graph.add(gpuDrawFullscreen.bind({
   inputs: {imageTexture: 'image'},
   samplers: {imageSampler: {minFilter: 'nearest', magFilter: 'nearest'}},
   parameters: {gain: 'gain'},
@@ -33,11 +33,11 @@ fn shade(textureCoordinates: vec2<f32>) -> vec4<f32> {
 }`
 }));
 
-const compiled = graph.compile(device, {outputs: {result: {type: 'texture', format: 'rgba8unorm'}}});
-const {result} = await compiled.run({inputs: {image: sourceTexture, gain: 0.5}});
+const compiledGraph = graph.compile(device, {outputs: {result: {type: 'texture', format: 'rgba8unorm'}}});
+const {result} = await compiledGraph.run({inputs: {image: sourceTexture, gain: 0.5}});
 // Consume result, then release caller-owned storage.
 result.destroy();
-compiled.destroy();
+compiledGraph.destroy();
 ```
 
 The executable example is `examples/v10/gpu-simple-graph/src/color-adjustment.ts`.
@@ -87,7 +87,7 @@ them as `parameters.field`, with corresponding WGSL `f32`, `i32`, or `u32` types
 scalars in `run({inputs: ...})` or `prepare({inputs: ...})`.
 
 A parameter may also reference a scalar produced by an earlier operation. For example, add
-`new GPUExpressionOperation({output: 'effectiveGain', expression: 'gain * 2'})` before the pass,
+`gpuExpression.bind({output: 'effectiveGain', expression: 'gain * 2'})` before the pass,
 then use `parameters: {gain: 'effectiveGain'}`. Both executors transfer that scalar on the GPU,
 without readback. Each invocation has independent parameter storage.
 

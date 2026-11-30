@@ -101,7 +101,7 @@ try {
   };
   const world = new GPUSphereWorld(worldProps);
   const definition = new GPUCommandGraph<void>(device);
-  world.addToGraph(definition);
+  definition.add(world);
   const graph = await definition.compileAsync();
   const forecast = await createShotForecast(device, world, worldProps);
   const infoBox = createPoolInfoBox(graph);

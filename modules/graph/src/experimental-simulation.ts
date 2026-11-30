@@ -12,6 +12,7 @@ export {
   ScientificFlowField,
   ScientificFlowGraph,
   ScientificFlowCompute,
+  gpuAdvectParticles,
   ScientificFlowTracer,
   FlowTrajectoryHistory,
   ScientificParticleStatus,
@@ -26,6 +27,7 @@ export {
   MLSMPMFluidSimulation
 } from './experimental/simulation/index';
 export type {
+  FlowGraphStep,
   FlowParticleField,
   FlowParticleSimulationProps,
   FlowParticleStepResult,
@@ -35,6 +37,7 @@ export type {
   StaggeredVectorFieldInput,
   ScientificFlowFieldProps,
   ScientificFlowGraphProps,
+  GPUAdvectParticlesProps,
   ScientificFlowTracerProps,
   ScientificFlowTraceResult,
   FlowTrajectoryFrame,

@@ -5,26 +5,121 @@ as operations in a caller-owned `GPUCommandGraph`.
 
 | Operation | Result | Cost |
 | --- | --- | --- |
-| `GPUPointCloudVoxelDownsample` | Representative source IDs, voxel populations, representative positions | O(points + voxels) time; O(voxels) output storage |
-| `GPUPointCloudRadiusFilter` | Exact other-point neighbor counts and an outlier selection mask | O(points²) time; O(points) output storage |
+| `gpuPointCloudVoxelDownsample` | Representative source IDs, voxel populations, representative positions | O(points + voxels) time; O(voxels) output storage |
+| `gpuPointCloudRadiusFilter` | Exact other-point neighbor counts and an outlier selection mask | O(points²) time; O(points) output storage |
 | `GPUPointCloudOctree` | Source-ID ranges and sparse additive octree nodes | Stable sort + O(points × depth) work; O(points) scratch |
+
+## Select original point IDs in GPUGraph
+
+Use named values to pass the radius filter's selection mask to stable compaction. Supply one packed
+point cloud and the corresponding original IDs at execution. The graph allocates the row-aligned
+counts and mask, and only publishes the outputs selected at compilation.
+
+```ts
+import {GPUGraph, gpuCompact} from '@luma.gl/graph/gpu-core';
+import {gpuPointCloudRadiusFilter} from '@luma.gl/graph/gpu-pointcloud';
+
+const graph = new GPUGraph();
+graph.addInput('positions', {type: 'vector', format: 'float32x3'});
+graph.addInput('sourceIds', {type: 'vector', format: 'uint32'});
+graph.add(gpuPointCloudRadiusFilter, {
+  positions: 'positions',
+  radius: 0.22,
+  minimumNeighbors: 3,
+  counts: 'neighborCounts',
+  mask: 'validPoints'
+}).add(gpuCompact, {
+  input: 'sourceIds',
+  flags: 'validPoints',
+  output: 'selectedIds',
+  count: 'selectedCount'
+});
+```
+
+The compacted IDs retain input order. Use the GPU scalar `selectedCount` in a subsequent operation
+that consumes the compacted prefix.
+
+## Sample a filtered cloud without changing its row indices
+
+Pass the radius filter's named mask directly to voxel downsampling. Use the original positions
+for both operations so each representative still indexes the source rows.
+
+```ts
+import {gpuPointCloudVoxelDownsample} from '@luma.gl/graph/gpu-pointcloud';
+
+// The radius filter above produces 'validPoints' from 'positions'.
+graph.add(gpuPointCloudVoxelDownsample, {
+  positions: 'positions',
+  mask: 'validPoints',
+  origin: [-1, -1, -1],
+  gridSize: [20, 20, 20],
+  voxelSize: 0.1,
+  representatives: 'representativeRows',
+  counts: 'voxelPopulations',
+  output: 'sampledPositions'
+});
+```
+
+Each occupied voxel returns the lowest selected source row index in that voxel. Its population
+counts only selected points. Pick the results you need at compilation or pass them to later
+GPU operations. The graph sizes the three outputs from the grid and allocates them for execution.
+
+A command graph can use an interactive Crossfilter selection for both voxel sampling and
+vector search. Each flag addresses an original source row. Voxel sampling walks the ordered
+point and mask chunks without combining them, even when their boundaries differ.
+
+```ts
+import {gpuCrossfilterSelection, type GPUCrossfilterSelectionResult} from '@luma.gl/graph/gpu-crossfilter';
+import {gpuPointCloudVoxelDownsample} from '@luma.gl/graph/gpu-pointcloud';
+import {gpuSimilaritySearch} from '@luma.gl/graph/gpu-vector-search';
+
+graph.add(gpuCrossfilterSelection, {id: 'category', kind: 'range', input: categories});
+const selection = graph.getContribution<GPUCrossfilterSelectionResult>('category');
+
+graph.add(gpuPointCloudVoxelDownsample, {
+  id: 'samples',
+  positions,
+  mask: selection.mask,
+  origin: [-1, -1, -1],
+  gridSize: [16, 16, 16],
+  voxelSize: 0.125
+});
+graph.add(gpuSimilaritySearch, {
+  id: 'neighbors',
+  dataset: embeddings,
+  queries,
+  k: 8,
+  filterMask: selection.mask
+});
+```
+
+Keep positions, category values, and embeddings in the same source row order. Match the
+selection chunks to the embedding chunks for search. One range update changes both
+results on the next encoding of the same compiled graph. Voxel representatives are
+zero-based row indices across the entire cloud. Search returns the dataset's stable IDs.
 
 ## Compose downsampling and filtering
 
 ```ts
-import {GPUPointCloudVoxelDownsample, GPUPointCloudRadiusFilter} from '@luma.gl/graph/gpu-pointcloud';
+import {gpuPointCloudVoxelDownsample, gpuPointCloudRadiusFilter} from '@luma.gl/graph/gpu-pointcloud';
 
-// Inputs and outputs are caller-allocated GraphDataViews in the same graph.
-graph.add(new GPUPointCloudVoxelDownsample({
+// Import the caller-owned views into the same graph before adding the operations.
+graph.add(gpuPointCloudVoxelDownsample, {
+  id: 'sampled-voxels',
   positions, origin: [-1, -1, -1], voxelSize: 0.125, gridSize: [16, 16, 16],
   representatives, counts: voxelCounts, output: sampledPositions
-}));
-graph.add(new GPUPointCloudRadiusFilter({
+});
+graph.add(gpuPointCloudRadiusFilter, {
+  id: 'radius-filter',
   positions: sampledPositions, validity: voxelCounts,
-  radius: 0.22, minimumNeighbors: 3, counts: neighborCounts, mask
-}));
-const compiled = graph.compile();
+  radius: 0.22, minimumNeighbors: 3, mask
+});
+const {counts: neighborCounts} = graph.getContribution('radius-filter', gpuPointCloudRadiusFilter);
+const compiledGraph = graph.compile();
 ```
+
+Omit a destination to let the graph allocate it. Use `operation.commands(props)`
+with explicit destinations inside a nested command producer.
 
 The resulting mask and sampled position buffer can drive instanced rendering directly. If compact
 output is needed, explicitly compose `GPUCompaction` over representative IDs using the mask and a
@@ -33,7 +128,8 @@ indexes the original input position view.
 
 ## Voxel contract
 
-- Positions and output positions are packed `float32x3`; counts and IDs are packed `uint32`.
+- Position chunks and output positions are packed `float32x3`. Counts, IDs, and optional selection
+  flags are packed `uint32`. Selection length must match the total number of source rows.
 - `gridSize` contains three positive integer dimensions; all three voxel output views have exactly
   their product in rows. The grid is dense and bounded, not an unbounded spatial hash.
 - Coordinates use `floor((position - origin) / voxelSize)` and x-fastest ordering:
@@ -41,7 +137,7 @@ indexes the original input position view.
 - Bounds are half-open: the minimum is included and the maximum excluded. Non-finite positions
   and points outside the grid do not contribute.
 - Each occupied voxel selects the minimum input row ID deterministically. This is representative
-  sampling, not centroid averaging. Counts preserve the source population per cell (including the representative itself).
+  sampling, not centroid averaging. Counts report the included source population per cell (including the representative itself).
   Bind this count as a per-instance attribute to size reduced points: radius proportional to
   `sqrt(count)` makes their displayed area proportional to the represented population.
 - Empty voxels have count zero, representative `0xffffffff`, and position `[0, 0, 0]`. Always use
@@ -63,16 +159,14 @@ and there is no silent candidate truncation.
 
 ## Ownership and batching
 
-Inputs and outputs are non-owning `GraphDataView`s with support for nonzero byte offsets. Output
-buffers must be separate from input buffers. Writable output storage bindings must remain disjoint
-after their start offsets are rounded down to 256-byte alignment; disjoint logical views alone are
-not sufficient. Use separate buffers or leave sufficient aligned space between output views. The caller owns
-allocation, graph compilation, encoding, submission, rendering and optional readback. Destroying
-compiled kernels does not destroy imported buffers.
+Imported views support nonzero byte offsets. The command graph borrows those buffers and owns
+destinations allocated for a contribution. Output buffers must be separate from input buffers.
+Writable storage bindings must remain disjoint after rounding start offsets down to 256-byte
+alignment. Compile after adding consumers, then encode and submit from the application.
 
-Initial operations accept one resident packed view per attribute, fitting device storage-binding
-limits. They never concatenate streaming chunks. Sampling separately per batch produces per-batch
-representatives; global voxel merging requires an explicit future operation.
+Voxel sampling accepts ordered chunks that each fit the device storage-binding limit. Call the
+operation once with those chunks to share one voxel grid and select representatives across the
+whole cloud. Radius filtering and octree construction accept one packed view per attribute.
 
 [Run the cleanup lab](/examples/experimental/gpu-pointcloud) to compare original samples with voxel
 representatives filtered by local density. Normal estimation and registration are future extensions.
@@ -85,17 +179,24 @@ Across the complete tree every accepted source row occurs exactly once, includin
 with identical coordinates. No position or other attribute buffers are reordered.
 
 ```ts
-import {GPUPointCloudOctree, GPU_POINT_CLOUD_OCTREE_NODE_STRIDE} from '@luma.gl/graph/gpu-pointcloud';
+import {gpuPointCloudOctree, type GPUPointCloudOctreeResult} from '@luma.gl/graph/gpu-pointcloud';
 
-// Caller-created, packed GraphDataViews in the same graph:
-// positions: float32x3[N], pointIndices: uint32[N],
-// nodes: uint32[nodeCapacity * GPU_POINT_CLOUD_OCTREE_NODE_STRIDE], status: uint32[4].
-graph.add(new GPUPointCloudOctree({
-  positions, pointIndices, nodes, status,
+graph.add(gpuPointCloudOctree, {
+  id: 'octree',
+  positions,
   origin: [-1, -1, -1], size: 2,
   maximumDepth: 6, nodePointLimit: 64, samplingLevels: 2
-}));
+});
+const {pointIndices, nodes, status} =
+  graph.getContribution<GPUPointCloudOctreeResult>('octree');
 ```
+
+Supply `pointIndices`, `nodes`, or `status` views to keep the corresponding output in
+caller-owned storage. Omitted outputs are graph transients. The
+[Additive Octree example](/examples/experimental/gpu-pointcloud-octree) reads the node
+ranges and status directly in a downstream pass that writes point and tile draw counts
+for each depth. Rendering can begin in the same submission. The controls read back only
+the compact draw counts, frontier counts, and status.
 
 `status` must use a separate buffer from `nodes` and `pointIndices`: intermediate passes read
 status while writing those outputs. `nodes` and `pointIndices` may share disjoint output storage.

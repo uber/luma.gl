@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {expect, it} from 'vitest';
+import {expect, it, vi} from 'vitest';
 import {Buffer, Texture, type Device} from '@luma.gl/core';
 import {
   GPUSplatGraphMixedRenderer,
@@ -10,7 +10,13 @@ import {
   makeGPUSplatData,
   type SplatSource
 } from '@luma.gl/engine/splats';
-import {getTestDevices} from '@luma.gl/core/test-utils';
+import {getTestDevices, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
+import {GPUCommandGraph, GPUGraphFrame} from '@luma.gl/graph/gpu-core';
+import {
+  gpuCrossfilterSelection,
+  type GPUCrossfilterSelectionResult
+} from '@luma.gl/graph/gpu-crossfilter';
+import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 
 it('GPUSplatGraphRenderer projects, culls, globally sorts, and indirectly draws preserved WebGPU batches', async () => {
   const devices = await getTestDevices(['webgpu']);
@@ -28,7 +34,13 @@ it('GPUSplatGraphRenderer projects, culls, globally sorts, and indirectly draws 
       clearColor: [0, 0, 0, 0]
     });
 
-    const encoding = renderer.encode(device.commandEncoder);
+    using abandoned = new GPUGraphFrame(device.createCommandEncoder());
+    expect(renderer.encode(abandoned)).toBeDefined();
+    abandoned.complete();
+    expect(renderer.lastEncoding).toBeUndefined();
+
+    using frame = new GPUGraphFrame(device.createCommandEncoder());
+    const encoding = renderer.encode(frame);
     expect(
       Boolean(encoding),
       'encodes every projection, global sort, and render node into the caller encoder'
@@ -49,7 +61,8 @@ it('GPUSplatGraphRenderer projects, culls, globally sorts, and indirectly draws 
       renderer.stats.drawCallCount,
       'renders all source batches through one indirect draw'
     ).toBe(1);
-    device.submit();
+    frame.submit();
+    frame.complete();
 
     if (isSoftwareBackedGraphDevice(device)) {
       void 0;
@@ -87,10 +100,14 @@ it('GPUSplatGraphRenderer projects, culls, globally sorts, and indirectly draws 
     ).toBe(undefined);
     const previousGraph = renderer.compiledGraph;
     renderer.setProps({radiusScale: 1.5});
-    expect(
-      Boolean(renderer.encode(device.commandEncoder)),
-      'encodes updated camera/style uniforms'
-    ).toBe(true);
+    const preparation = renderer.prepare(device.commandEncoder);
+    expect(preparation).toBeDefined();
+    expect(preparation?.stats.nodes.some(node => node.type === 'render')).toBe(false);
+    expect(renderer.prepare(device.commandEncoder)).toBeUndefined();
+    const presentation = renderer.encode(device.commandEncoder);
+    expect(presentation?.stats.nodes.map(node => node.id)).toEqual([
+      'gaussian-splat-indirect-render'
+    ]);
     expect(renderer.compiledGraph, 'reuses the compiled graph for property changes').toBe(
       previousGraph
     );
@@ -107,6 +124,114 @@ it('GPUSplatGraphRenderer projects, culls, globally sorts, and indirectly draws 
   }
 
   void 0;
+});
+
+it('consumes and refreshes a graph-produced selection in splat source row order', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice('core');
+  if (!device) return skip();
+
+  const firstBatch = makeGPUSplatData(device, makeBrowserGraphSplatSource([0.2, 0.9], 0));
+  const secondBatch = makeGPUSplatData(device, makeBrowserGraphSplatSource([0.6, 0.4, 0.3], 2));
+  const renderer = new GPUSplatGraphRenderer(device, {
+    data: [firstBatch, secondBatch],
+    viewportSize: [32, 32]
+  });
+  const input = device.createBuffer({
+    data: Uint32Array.of(1, 2, 2, 3, 1),
+    usage: Buffer.STORAGE
+  });
+  const maskBuffer = device.createBuffer({byteLength: 280, usage: Buffer.STORAGE});
+  using graph = new GPUCommandGraph(device);
+
+  // Borrow two chunks in one allocation, both at nonzero byte offsets.
+  const mask = new GPUVector({
+    type: 'data',
+    name: 'splat-selection',
+    data: [
+      new GPUData({buffer: maskBuffer, format: 'uint32', length: 2, byteOffset: 8}),
+      new GPUData({buffer: maskBuffer, format: 'uint32', length: 3, byteOffset: 268})
+    ]
+  });
+  const categories = new GPUVector({
+    type: 'data',
+    name: 'categories',
+    data: [
+      new GPUData({buffer: input, format: 'uint32', length: 2}),
+      new GPUData({buffer: input, format: 'uint32', length: 3, byteOffset: 8})
+    ]
+  });
+  try {
+    graph.add(gpuCrossfilterSelection, {
+      id: 'brush',
+      kind: 'range',
+      input: graph.importGPUVector('categories', categories),
+      mask: graph.importGPUVector('mask', mask)
+    });
+    const brush = graph.getContribution<GPUCrossfilterSelectionResult>('brush');
+    using compiled = graph.compile();
+
+    const checkRows = async (expectedIds: number[], range?: [number, number]): Promise<void> => {
+      renderer.setProps({selectionMask: range ? mask : undefined});
+      using frame = new GPUGraphFrame(device.createCommandEncoder());
+      if (range) {
+        brush.setRange(range);
+        compiled.encode(frame.commandEncoder, {parameters: undefined});
+      }
+      expect(renderer.prepare(frame)).toBeDefined();
+      frame.submit();
+      frame.complete();
+      const drawBytes = await renderer.drawCommands.buffer.readAsync();
+      expect(new DataView(drawBytes.buffer, drawBytes.byteOffset).getUint32(4, true)).toBe(
+        expectedIds.length
+      );
+      const ids = await renderer.sortedIndexBuffer!.readAsync();
+      expect(Array.from(new Uint32Array(ids.buffer, ids.byteOffset, expectedIds.length))).toEqual(
+        expectedIds
+      );
+    };
+
+    expect(renderer.getPreparedDraw()).toBeUndefined();
+    await checkRows([1, 2, 3, 4, 0]);
+    const submittedDraw = renderer.getPreparedDraw();
+    expect(submittedDraw?.bindings.projectedRecords).toBe(renderer.projectedRecordBuffer);
+    expect(submittedDraw?.bindings.sortedIds).toBe(renderer.sortedIndexBuffer);
+    expect(submittedDraw?.drawCommands).toBe(renderer.drawCommands);
+    expect(submittedDraw?.batches).toEqual([firstBatch, secondBatch]);
+
+    const originalGraph = renderer.compiledGraph;
+    const lastEncoding = renderer.lastEncoding;
+    renderer.setProps({selectionMask: mask});
+    using abandoned = new GPUGraphFrame(device.createCommandEncoder());
+    brush.setRange([2, 2]);
+    compiled.encode(abandoned.commandEncoder, {parameters: undefined});
+    expect(renderer.prepare(abandoned)).toBeDefined();
+    expect(renderer.getPreparedDraw()).not.toBe(submittedDraw);
+    expect(() => renderer.destroy()).toThrow('pending graph frame');
+    abandoned.complete();
+    expect(renderer.lastEncoding).toBe(lastEncoding);
+    expect(renderer.getPreparedDraw()).toBe(submittedDraw);
+    const retainedDraw = await renderer.drawCommands.buffer.readAsync();
+    expect(new DataView(retainedDraw.buffer, retainedDraw.byteOffset).getUint32(4, true)).toBe(5);
+
+    await checkRows([1, 2], [2, 2]);
+    await checkRows([4, 0], [1, 1]);
+    await checkRows([], [4, 4]);
+    await checkRows([1, 2, 3, 4, 0]);
+    expect(renderer.compiledGraph).toBe(originalGraph);
+
+    renderer.destroy();
+    expect(maskBuffer.destroyed).toBe(false);
+  } finally {
+    renderer.destroy();
+    firstBatch.destroy();
+    secondBatch.destroy();
+    categories.destroy();
+    mask.destroy();
+    input.destroy();
+    maskBuffer.destroy();
+  }
 });
 
 it('GPUSplatGraphRenderer progressively binds borrowed batches without rebuilding its reserved graph', async () => {
@@ -544,7 +669,17 @@ it('GPUSplatGraphRenderer reuses fixed graph slots across bounded residency fron
       false
     );
 
+    expect(renderer.getPreparedDraw()).toBeDefined();
     renderer.setProps({data: []});
+    expect(
+      renderer.getPreparedDraw(),
+      'hides stale draws before recording the empty frame'
+    ).toBeUndefined();
+    const hostPass = device.beginRenderPass({clearColor: false, clearDepth: false});
+    const draw = vi.spyOn(hostPass, 'drawIndirect');
+    renderer.draw(hostPass);
+    expect(draw).not.toHaveBeenCalled();
+    hostPass.end();
     expect(renderer.compiledGraph, 'retains the graph across an empty frontier').toBe(
       originalGraph
     );

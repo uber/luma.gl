@@ -23,6 +23,7 @@ export type {
   ScientificFlowInput,
   ScientificFlowFieldProps
 } from './scientific-flow-field';
+export type {FlowGraphStep} from './flow-frame';
 export {ScientificFlowGraph} from './scientific-flow-graph';
 
 export {ScientificFlowCompute} from './scientific-flow-compute';
@@ -65,3 +66,4 @@ export type {StaggeredVectorFieldInput} from './staggered-flow-field';
 
 export {SphericalFlowTracer} from './spherical-flow-tracer';
 export type {SphericalFlowTracerProps} from './spherical-flow-tracer';
+export {gpuAdvectParticles, type GPUAdvectParticlesProps} from './gpu-advect-particles';

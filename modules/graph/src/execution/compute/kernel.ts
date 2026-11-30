@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../../utils/graph-dispose';
 import type {Binding, ComputePipelineProps, Shader} from '@luma.gl/core';
 import {
   Buffer,
@@ -130,6 +131,11 @@ export class Kernel {
   dispatchIndirect(computePass: ComputePass, options: KernelDispatchIndirectOptions): void {
     this._setPipeline(computePass, options.bindings);
     computePass.dispatchIndirect(options.indirectBuffer, options.indirectOffset ?? 0);
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   destroy(): void {

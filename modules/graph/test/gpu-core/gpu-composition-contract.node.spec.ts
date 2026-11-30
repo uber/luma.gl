@@ -4,12 +4,13 @@
 
 import {readdirSync, readFileSync} from 'node:fs';
 import {expect, test, vi} from 'vitest';
+import type {GPUGraphCommandProducer} from '@luma.gl/graph';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {
   GPUCommandGraph,
   GPUGraph,
   GPUGraphCompiler,
-  type GPUNode,
+  type GPUGraphNode,
   GPUScan,
   type GPUCommandNodeProducer,
   addGPUCommandNodes,
@@ -95,13 +96,13 @@ test('graph.add recursively expands groups, arrays and primitives in depth-first
   vi.spyOn(graph, 'addCopyPass').mockImplementation(node => {
     scheduled.push(node.id);
   });
-  const copy = (id: string): GPUNode<{count: number}> => ({
+  const copy = (id: string): GPUGraphNode<{count: number}> => ({
     type: 'copy',
     id,
     compile: () => ({encode() {}})
   });
   const group = {
-    getNodes(): readonly GPUNode<{count: number}>[] {
+    getNodes(): readonly GPUGraphNode<{count: number}>[] {
       expanded.push('outer');
       return [
         copy('first'),
@@ -134,15 +135,15 @@ test('graph.add recursively expands groups, arrays and primitives in depth-first
   device.destroy();
 });
 
-test('GPUGraph lowers structural execution groups through graph.add', () => {
+test('GPUGraph lowers a producer returning nested producers through graph.add', () => {
   const device = new NullDevice({});
   Object.defineProperty(device, 'type', {value: 'webgpu'});
   // A graph-independent leaf lets this test inspect scheduling without allocating GPU resources.
   const group = {
-    getNodes<Parameters>(): readonly GPUNode<Parameters>[] {
+    getCommandNodes<Parameters>(): readonly GPUGraphNode<Parameters>[] {
       return [
         {
-          getNodes() {
+          getCommandNodes() {
             return [
               {
                 getCommandNodes() {
@@ -156,7 +157,7 @@ test('GPUGraph lowers structural execution groups through graph.add', () => {
         }
       ];
     }
-  };
+  } satisfies GPUGraphCommandProducer;
   const program = new GPUGraph();
   program.add(group);
   const result = new GPUGraphCompiler(device).compile(program);

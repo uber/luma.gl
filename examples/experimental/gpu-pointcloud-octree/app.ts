@@ -5,8 +5,17 @@
 import '../gpu-spatial-lab.css';
 import {Buffer, type Device} from '@luma.gl/core';
 import {AnimationLoopTemplate, Model, OrbitControls, type AnimationProps} from '@luma.gl/engine';
-import {GPUCommandGraph, GPUCommandGraphInspector} from '@luma.gl/graph/gpu-core';
-import {GPUPointCloudOctree} from '@luma.gl/graph/gpu-pointcloud';
+import {
+  DrawCommandBuffer,
+  GPUCommandGraph,
+  GPUCommandGraphInspector
+} from '@luma.gl/graph/gpu-core';
+import {
+  gpuPointCloudOctree,
+  GPU_POINT_CLOUD_OCTREE_NODE_STRIDE,
+  type GPUPointCloudOctreeResult
+} from '@luma.gl/graph/gpu-pointcloud';
+import {addOctreeDrawLevels} from './octree-draw-levels';
 import {GPUCommandGraphDebugPanel} from '../../gpu-command-graph-debug-panel';
 import {
   ExamplePanelManager,
@@ -56,8 +65,10 @@ export default class OctreeExample extends AnimationLoopTemplate {
   readonly tileModel: Model;
   readonly status: Buffer;
   readonly nodes: Buffer;
-  records: Uint32Array = new Uint32Array(0);
-  counts = new Array<number>(MAXIMUM_DEPTH + 1).fill(0);
+  readonly frontierCounts: Buffer;
+  readonly drawCommands: DrawCommandBuffer;
+  counts = new Uint32Array(MAXIMUM_DEPTH + 1);
+  frontiers = new Uint32Array(MAXIMUM_DEPTH + 1);
   detail = 2;
   showTiles = true;
   rotating = true;
@@ -81,7 +92,16 @@ export default class OctreeExample extends AnimationLoopTemplate {
     };
     const positions = createBuffer(makePoints());
     const pointIndices = createBuffer(new Uint32Array(POINT_COUNT));
-    this.nodes = createBuffer(new Uint32Array(POINT_COUNT * 8));
+    this.nodes = createBuffer(new Uint32Array(POINT_COUNT * GPU_POINT_CLOUD_OCTREE_NODE_STRIDE));
+    this.frontierCounts = createBuffer(new Uint32Array(MAXIMUM_DEPTH + 1));
+    this.drawCommands = new DrawCommandBuffer(device, {
+      id: 'octree-level-draws',
+      type: 'draw',
+      commands: Array.from({length: MAXIMUM_DEPTH + 1}, () => [
+        {vertexCount: 6, instanceCount: 0},
+        {vertexCount: 24, instanceCount: 0}
+      ]).flat()
+    });
     this.status = createBuffer(new Uint32Array(4));
     this.view = device.createBuffer({byteLength: 32, usage: Buffer.UNIFORM | Buffer.COPY_DST});
     this.orbit =
@@ -108,17 +128,22 @@ export default class OctreeExample extends AnimationLoopTemplate {
           length: buffer.byteLength / (format === 'float32x3' ? 12 : 4)
         }
       );
-    graph.add(
-      new GPUPointCloudOctree({
-        positions: importView(positions, 'float32x3'),
-        pointIndices: importView(pointIndices, 'uint32'),
-        nodes: importView(this.nodes, 'uint32'),
-        status: importView(this.status, 'uint32'),
-        origin: [-1, -1, -1],
-        size: 2,
-        maximumDepth: MAXIMUM_DEPTH,
-        nodePointLimit: 64
-      })
+    graph.add(gpuPointCloudOctree, {
+      id: 'octree',
+      positions: importView(positions, 'float32x3'),
+      pointIndices: importView(pointIndices, 'uint32'),
+      nodes: importView(this.nodes, 'uint32'),
+      status: importView(this.status, 'uint32'),
+      origin: [-1, -1, -1],
+      size: 2,
+      maximumDepth: MAXIMUM_DEPTH,
+      nodePointLimit: 64
+    });
+    addOctreeDrawLevels(
+      graph,
+      graph.getContribution<GPUPointCloudOctreeResult>('octree'),
+      this.drawCommands.importToGraph(graph),
+      importView(this.frontierCounts, 'uint32')
     );
     this.compiled = graph.compile();
     this.inspector.registerGraph(this.compiled);
@@ -195,33 +220,30 @@ export default class OctreeExample extends AnimationLoopTemplate {
       const input = root.querySelector<HTMLInputElement>(`[${selector}]`);
       if (input) input.checked = checked;
     }
-    let frontier = 0;
-    for (let offset = 0; offset < this.records.length; offset += 8) {
-      const level = this.records[offset + 1];
-      if (level === this.detail || (level < this.detail && this.records[offset + 4] === 0))
-        frontier++;
-    }
     const counts = root.querySelector('[data-counts]');
     if (counts)
       counts.textContent = this.ready
-        ? `Source: ${POINT_COUNT.toLocaleString()} · Visible: ${this.counts[this.detail].toLocaleString()} · Frontier tiles: ${frontier.toLocaleString()}`
+        ? `Source: ${POINT_COUNT.toLocaleString()} · Visible: ${this.counts[this.detail].toLocaleString()} · Frontier tiles: ${this.frontiers[this.detail].toLocaleString()}`
         : this.message;
   }
 
   async readMetadata() {
     try {
-      const result = await this.status.readAsync();
+      const [result, drawBytes, frontierBytes] = await Promise.all([
+        this.status.readAsync(),
+        this.drawCommands.buffer.readAsync(),
+        this.frontierCounts.readAsync()
+      ]);
       if (this.destroyed) return;
       const status = new Uint32Array(result.buffer, result.byteOffset, 4);
       if (status[3] || status[2] || status[1] !== POINT_COUNT) throw new Error('Incomplete octree');
-      const data = await this.nodes.readAsync(0, status[0] * 32);
-      if (this.destroyed) return;
-      this.records = new Uint32Array(data.buffer, data.byteOffset, status[0] * 8);
-      for (let offset = 0; offset < this.records.length; offset += 8) {
-        for (let level = this.records[offset + 1]; level <= MAXIMUM_DEPTH; level++)
-          this.counts[level] += this.records[offset + 6];
+      const commands = new Uint32Array(drawBytes.buffer, drawBytes.byteOffset);
+      this.frontiers.set(
+        new Uint32Array(frontierBytes.buffer, frontierBytes.byteOffset, MAXIMUM_DEPTH + 1)
+      );
+      for (let level = 0; level <= MAXIMUM_DEPTH; level++) {
+        this.counts[level] = commands[level * 8 + 1];
       }
-      this.tileModel.setInstanceCount(status[0]);
       this.ready = true;
       this.updateControls();
     } catch {
@@ -239,8 +261,11 @@ export default class OctreeExample extends AnimationLoopTemplate {
       topology: tiles ? 'line-list' : 'triangle-list',
       vertexCount: tiles ? 24 : 6,
       isInstanced: true,
-      instanceCount: 0,
-      bindings: {view: this.view, nodes: this.nodes, ...(tiles ? {} : {positions, pointIndices})},
+      bindings: {
+        view: this.view,
+        nodes: this.nodes,
+        ...(tiles ? {} : {positions, pointIndices, status: this.status})
+      },
       shaderLayout: {
         attributes: [],
         bindings: [
@@ -260,7 +285,8 @@ export default class OctreeExample extends AnimationLoopTemplate {
                   group: 0,
                   location: 3,
                   type: 'read-only-storage' as const
-                }
+                },
+                {name: 'status', group: 0, location: 4, type: 'read-only-storage' as const}
               ])
         ]
       },
@@ -276,10 +302,11 @@ export default class OctreeExample extends AnimationLoopTemplate {
       this.inspector.recordEncoding(this.compiled.id, encoding);
       this.debugPanel.update(this.inspector.getSnapshot(), this.compiled.id);
       this.pending = false;
-      device.submit();
-      void this.readMetadata();
+      setTimeout(() => {
+        if (!this.destroyed) void this.readMetadata();
+      }, 0);
     }
-    if (this.ready && this.progressive && time - this.lastReveal > 1800) {
+    if (this.progressive && time - this.lastReveal > 1800) {
       if (this.lastReveal) this.detail = (this.detail + 1) % (MAXIMUM_DEPTH + 1);
       this.lastReveal = time;
       this.updateControls();
@@ -296,17 +323,18 @@ export default class OctreeExample extends AnimationLoopTemplate {
         viewportWidth / Math.max(height, 1),
         1 / (this.orbit?.distance ?? 1),
         this.detail,
-        this.records.length / 8,
+        0,
         this.orbit?.roll ?? 0,
         0
       ])
     );
-    this.pointModel.setInstanceCount(this.counts[this.detail]);
     const pass = device.beginRenderPass({clearColor: [0.018, 0.028, 0.055, 1], clearDepth: 1});
     pass.setParameters({viewport: [viewportLeft, 0, viewportWidth, height]});
-    if (this.ready) {
-      this.pointModel.draw(pass);
-      if (this.showTiles) this.tileModel.draw(pass);
+    const pointDraw = this.drawCommands.getCommandByteOffset(2 * this.detail);
+    this.pointModel.drawIndirect(pass, this.drawCommands.buffer, pointDraw);
+    if (this.showTiles) {
+      const tileDraw = this.drawCommands.getCommandByteOffset(2 * this.detail + 1);
+      this.tileModel.drawIndirect(pass, this.drawCommands.buffer, tileDraw);
     }
     pass.end();
   }
@@ -319,15 +347,16 @@ export default class OctreeExample extends AnimationLoopTemplate {
     this.pointModel.destroy();
     this.tileModel.destroy();
     this.view.destroy();
+    this.drawCommands.destroy();
     this.buffers.forEach(buffer => buffer.destroy());
   }
 }
 
 function makeShader(tiles: boolean) {
-  return `struct View { angle: f32, pitch: f32, aspect: f32, zoom: f32, detail: f32, nodeCount: f32, roll: f32, padding: f32 };
+  return `struct View { angle: f32, pitch: f32, aspect: f32, zoom: f32, detail: f32, reserved: f32, roll: f32, padding: f32 };
 @group(0) @binding(0) var<uniform> view: View;
 @group(0) @binding(1) var<storage, read> nodes: array<u32>;
-${tiles ? '' : '@group(0) @binding(2) var<storage, read> positions: array<f32>;\n@group(0) @binding(3) var<storage, read> pointIndices: array<u32>;'}
+${tiles ? '' : '@group(0) @binding(2) var<storage, read> positions: array<f32>;\n@group(0) @binding(3) var<storage, read> pointIndices: array<u32>;\n@group(0) @binding(4) var<storage, read> status: array<u32>;'}
 struct VertexOutput { @builtin(position) position: vec4f, @location(0) color: vec3f, @location(1) corner: vec2f };
 fn project(position: vec3f) -> vec4f {
   let horizontal = cos(view.angle) * position.x + sin(view.angle) * position.z;
@@ -365,7 +394,7 @@ fn color(level: u32) -> vec3f {
       : `let source = pointIndices[instance] * 3u;
   output.position = project(vec3f(positions[source], positions[source+1u], positions[source+2u]));
   var lower = 0u;
-  var upper = u32(view.nodeCount);
+  var upper = status[0];
   // Node ranges are ordered, disjoint and nonempty.
   while (lower + 1u < upper) {
     let middle = (lower + upper) / 2u;

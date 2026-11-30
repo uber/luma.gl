@@ -5,10 +5,15 @@
 import {Buffer, type Device} from '@luma.gl/core';
 import {GPUCommandGraph, type GraphDataView} from '@luma.gl/graph/gpu-core';
 import {
-  GPURasterConnectedComponents,
-  GPURasterDenseComponents,
+  gpuRasterConnectedComponents,
+  gpuRasterDenseComponents,
+  gpuRasterRegionMeasurements,
+  gpuRasterThreshold,
+  type GPURasterConnectedComponentsResult,
+  type GPURasterDenseComponentsResult,
+  type GPURasterRegionMeasurementsResult,
+  type GPURasterThresholdResult,
   GPURasterRegionMeasurements,
-  GPURasterThreshold,
   getRasterRegionWorldCentroid,
   type GPURasterBufferBand,
   type GPURasterMetadata,
@@ -187,6 +192,7 @@ it('GPURaster classification, connected roots, dense labels, and regional measur
       return Number(column % 4 <= 1 && row % 3 === 0) * 0.8 + 0.1;
     })
   );
+  classification[3] = -999;
   const sourceValidity = Uint32Array.from(Array.from({length: pixelCount}, () => 1));
   sourceValidity[27] = 0;
   const intensity = Float32Array.from(
@@ -217,15 +223,6 @@ it('GPURaster classification, connected roots, dense labels, and regional measur
     'intensity-validity',
     intensityValidity
   );
-  const thresholdBuffer = makeGuardedOutputBuffer(device, ownedBuffers, 'threshold', pixelCount);
-  const sparseBuffer = makeGuardedOutputBuffer(device, ownedBuffers, 'sparse', pixelCount, 1);
-  const sparseValidityBuffer = makeGuardedOutputBuffer(
-    device,
-    ownedBuffers,
-    'sparse-validity',
-    pixelCount,
-    2
-  );
   const denseBuffer = makeGuardedOutputBuffer(device, ownedBuffers, 'dense', pixelCount, 1);
   const denseValidityBuffer = makeGuardedOutputBuffer(
     device,
@@ -241,8 +238,7 @@ it('GPURaster classification, connected roots, dense labels, and regional measur
   const outputs = makeMeasurementOutputs(graph, device, ownedBuffers, capacity);
 
   const classificationMask = importView(graph, sourceValidityBuffer, 'uint32', pixelCount);
-  const threshold = importView(graph, thresholdBuffer, 'uint32', pixelCount);
-  new GPURasterThreshold({
+  graph.add(gpuRasterThreshold, {
     id: 'region-classification',
     width: metadata.width,
     height: metadata.height,
@@ -253,59 +249,61 @@ it('GPURaster classification, connected roots, dense labels, and regional measur
         kind: 'buffer',
         values: importView(graph, classificationBuffer, 'float32', pixelCount)
       },
-      validity: classificationMask
+      validity: classificationMask,
+      noDataValue: -999
     },
-    output: threshold,
+    outputValidity: true,
     threshold: 0.5
-  }).addToGraph(graph);
+  });
+  const classified = graph.getContribution<GPURasterThresholdResult>('region-classification');
 
-  const sparseLabels = importView(graph, sparseBuffer, 'uint32', pixelCount, 1);
-  const sparseValidity = importView(graph, sparseValidityBuffer, 'uint32', pixelCount, 2);
   const convergence = importView(graph, convergenceBuffer, 'uint32', 1, 1);
-  new GPURasterConnectedComponents({
+  graph.add(gpuRasterConnectedComponents, {
     id: 'region-sparse-components',
     width: metadata.width,
     height: metadata.height,
     input: {
       id: 'threshold-foreground',
       format: 'uint32',
-      storage: {kind: 'buffer', values: threshold},
-      validity: classificationMask
+      storage: {kind: 'buffer', values: classified.output},
+      validity: classified.outputValidity
     },
-    output: sparseLabels,
-    outputValidity: sparseValidity,
     converged: convergence,
     connectivity: 4,
     maximumIterations: 24
-  }).addToGraph(graph);
+  });
+  const sparse = graph.getContribution<GPURasterConnectedComponentsResult>(
+    'region-sparse-components'
+  );
 
   const denseLabels = importView(graph, denseBuffer, 'uint32', pixelCount, 1);
   const denseValidity = importView(graph, denseValidityBuffer, 'uint32', pixelCount, 2);
   const componentCount = importView(graph, countBuffer, 'uint32', 1, 1);
   const overflow = importView(graph, overflowBuffer, 'uint32', 1, 1);
-  new GPURasterDenseComponents({
+  graph.add(gpuRasterDenseComponents, {
     id: 'region-dense-components',
     width: metadata.width,
     height: metadata.height,
-    input: sparseLabels,
-    inputValidity: sparseValidity,
-    converged: convergence,
+    input: sparse.output,
+    inputValidity: sparse.outputValidity,
+    converged: sparse.converged,
     output: denseLabels,
     outputValidity: denseValidity,
     componentCount,
     requiredComponentCount: importView(graph, requiredBuffer, 'uint32', 1, 1),
     overflow,
     capacity
-  }).addToGraph(graph);
+  });
+  const dense = graph.getContribution<GPURasterDenseComponentsResult>('region-dense-components');
 
-  new GPURasterRegionMeasurements({
+  graph.add(gpuRasterRegionMeasurements, {
     id: 'region-measurements',
     metadata,
-    labels: denseLabels,
-    labelValidity: denseValidity,
-    converged: convergence,
-    componentCount,
-    overflow,
+    labels: dense.output,
+    labelValidity: dense.outputValidity,
+    converged: sparse.converged,
+    componentCount: dense.componentCount,
+    overflow: dense.overflow,
     intensity: {
       id: 'region-intensity',
       format: 'float32',
@@ -317,7 +315,9 @@ it('GPURaster classification, connected roots, dense labels, and regional measur
     },
     output: getOutputViews(outputs),
     capacity
-  }).addToGraph(graph);
+  });
+  const measured = graph.getContribution<GPURasterRegionMeasurementsResult>('region-measurements');
+  expect(measured.pixelCounts).toBe(outputs.pixelCounts.view);
 
   const compiled = graph.compile();
   for (let encodingIndex = 0; encodingIndex < 2; encodingIndex++) {
@@ -334,6 +334,8 @@ it('GPURaster classification, connected roots, dense labels, and regional measur
     submitGraph(device, compiled, `region-composition-${encodingIndex}`);
     const labels = Uint32Array.from(await readLogical(denseBuffer, pixelCount, 1));
     const labelValidity = Uint32Array.from(await readLogical(denseValidityBuffer, pixelCount, 2));
+    expect(labelValidity[3]).toBe(encodingIndex === 0 ? 0 : 1);
+    expect(labelValidity[27]).toBe(0);
     const publishedCount = (await readLogical(countBuffer, 1, 1))[0]!;
     const expected = makeReferenceMeasurements(
       {

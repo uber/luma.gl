@@ -12,7 +12,7 @@ export type GPUA5CellBoundaryProps = Omit<GPUDGGSCellBoundaryProps, 'family'>;
 
 /** Expands packed A5 cells with the shared DGGS boundary contract. */
 export class GPUA5CellBoundary extends GPUDGGSCellBoundary {
-  /** Selects the A5 boundary kernel. */
+  /** @deprecated Use `graph.add(gpuDGGSCellBoundary, {...props, family: 'a5'})`. */
   constructor(props: GPUA5CellBoundaryProps) {
     super({...props, family: 'a5'});
   }

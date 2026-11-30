@@ -2,13 +2,17 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import {type BoundKernel, createBoundKernel} from '../gpu-core/utils/bound-kernel';
 
-import type {CommandEncoder, Device, Sampler, Texture} from '@luma.gl/core';
+import type {CommandEncoder, Device, Sampler, Texture, TextureFormat} from '@luma.gl/core';
 import {Buffer, Texture as TextureResource} from '@luma.gl/core';
 
 import {
   GPUCommandGraph,
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor,
   type CompiledGPUCommandGraph,
   type GPUCommandGraphEncoding,
   type GPUCommandGraphStats,
@@ -118,12 +122,47 @@ export type VolumetricFireSimulationBindings = {
   obstacleTexture: Texture;
 };
 
+/** One graph-owned fire volume and the execution parameters that advance it. */
+export type GPUStepVolumetricFireProps<Parameters = VolumetricFireSimulationStepOptions> =
+  VolumetricFireSimulationProps & {
+    id: string;
+    /** Selects the simulation inputs for each graph encoding. */
+    getStepOptions: (parameters: Parameters) => VolumetricFireSimulationStepOptions;
+  };
+
+/** Views of the updated fields in the enclosing command graph. */
+export type GPUStepVolumetricFireResult = {
+  readonly velocity: GraphTextureView<'rgba16float'>;
+  readonly combustion: GraphTextureView<'rgba16float'>;
+  readonly obstacles: GraphTextureView<'r8unorm'>;
+};
+
+/** Adds one fire simulation step with textures that downstream passes can sample. */
+export const gpuStepVolumetricFire = {
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    {getStepOptions, ...props}: GPUStepVolumetricFireProps<Parameters>
+  ): GPUCommandGraphContribution<GPUStepVolumetricFireResult> {
+    const state = new VolumetricFireState(graph.device, props);
+    try {
+      return {
+        result: state.addStepToGraph(graph, `${props.id}-`, getStepOptions),
+        destroy: () => state.destroy()
+      };
+    } catch (error) {
+      state.destroy();
+      throw error;
+    }
+  }
+} as const satisfies GPUCommandGraphContributor<
+  VolumetricFireSimulationStepOptions,
+  GPUStepVolumetricFireProps
+>;
+
 /**
  * Evolves an obstacle-aware reactive fire volume entirely on WebGPU.
  *
- * The caller owns time. Each encode records exactly one semi-Lagrangian advection, pressure
- * projection, and combustion step into the supplied command encoder without submitting or
- * reading GPU data.
+ * Each encode records one simulation step in the supplied encoder.
  */
 export class VolumetricFireSimulation {
   readonly device: Device;
@@ -134,11 +173,83 @@ export class VolumetricFireSimulation {
   readonly combustionTexture: Texture;
   readonly obstacleTexture: Texture;
 
-  private readonly ownsObstacleTexture: boolean;
-  private readonly uniformBuffer: Buffer;
-  private readonly volumeSampler: Sampler;
+  private readonly state: VolumetricFireState;
   private readonly compiled: CompiledGPUCommandGraph<void>;
   private destroyed = false;
+
+  constructor(device: Device, props: VolumetricFireSimulationProps = {}) {
+    const state = new VolumetricFireState(device, props);
+    try {
+      const graph = new GPUCommandGraph<void>(device, {id: `${state.id}-graph`});
+      state.addStepToGraph(graph, '');
+      this.compiled = graph.compile();
+    } catch (error) {
+      state.destroy();
+      throw error;
+    }
+    this.state = state;
+    this.device = device;
+    this.id = state.id;
+    this.dimensions = state.dimensions;
+    this.pressureIterations = state.pressureIterations;
+    this.velocityTexture = state.velocityTexture;
+    this.combustionTexture = state.combustionTexture;
+    this.obstacleTexture = state.obstacleTexture;
+  }
+
+  /** Resource-allocation and scheduled-node diagnostics from the compiled command graph. */
+  get stats(): GPUCommandGraphStats {
+    return this.compiled.stats;
+  }
+
+  /** Returns the current GPU-resident fields without transferring them to the CPU. */
+  getBindings(): VolumetricFireSimulationBindings {
+    return {
+      velocityTexture: this.velocityTexture,
+      combustionTexture: this.combustionTexture,
+      obstacleTexture: this.obstacleTexture
+    };
+  }
+
+  /** Records one deterministic simulation step into a caller-owned command encoder. */
+  encode(
+    commandEncoder: CommandEncoder,
+    options: VolumetricFireSimulationStepOptions
+  ): GPUCommandGraphEncoding {
+    if (this.destroyed) {
+      throw new Error('VolumetricFireSimulation has been destroyed.');
+    }
+    this.state.uploadStepOptions(commandEncoder, this.state.uniformBuffer, options);
+    return this.compiled.encode(commandEncoder, {parameters: undefined});
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
+  }
+
+  /** Releases graph-owned resources and simulation textures. */
+  destroy(): void {
+    if (this.destroyed) return;
+    this.compiled.destroy();
+    this.state.destroy();
+    this.destroyed = true;
+  }
+}
+
+/** Persistent storage and reusable pass declarations for one fixed-resolution fire volume. */
+class VolumetricFireState {
+  readonly device: Device;
+  readonly id: string;
+  readonly dimensions: readonly [number, number, number];
+  readonly pressureIterations: number;
+  readonly velocityTexture: Texture;
+  readonly combustionTexture: Texture;
+  readonly obstacleTexture: Texture;
+
+  private readonly ownsObstacleTexture: boolean;
+  readonly uniformBuffer: Buffer;
+  private readonly volumeSampler: Sampler;
 
   constructor(device: Device, props: VolumetricFireSimulationProps = {}) {
     if (device.type !== 'webgpu') {
@@ -214,7 +325,6 @@ export class VolumetricFireSimulation {
       this.obstacleTexture = obstacleTexture;
       this.uniformBuffer = uniformBuffer;
       this.volumeSampler = volumeSampler;
-      this.compiled = this.createCommandGraph();
     } catch (error) {
       volumeSampler?.destroy();
       uniformBuffer?.destroy();
@@ -227,42 +337,19 @@ export class VolumetricFireSimulation {
     }
   }
 
-  /** Resource-allocation and scheduled-node diagnostics from the compiled command graph. */
-  get stats(): GPUCommandGraphStats {
-    return this.compiled.stats;
-  }
-
-  /** Returns the current GPU-resident fields without transferring them to the CPU. */
-  getBindings(): VolumetricFireSimulationBindings {
-    return {
-      velocityTexture: this.velocityTexture,
-      combustionTexture: this.combustionTexture,
-      obstacleTexture: this.obstacleTexture
-    };
-  }
-
-  /** Records one deterministic simulation step into a caller-owned command encoder. */
-  encode(
-    commandEncoder: CommandEncoder,
+  uploadStepOptions(
+    encoder: CommandEncoder,
+    uniforms: Buffer,
     options: VolumetricFireSimulationStepOptions
-  ): GPUCommandGraphEncoding {
-    if (this.destroyed) {
-      throw new Error('VolumetricFireSimulation has been destroyed.');
-    }
+  ): void {
     this.device.writeBufferViaCommandEncoder(
-      commandEncoder,
-      this.uniformBuffer,
+      encoder,
+      uniforms,
       makeVolumetricFireSimulationUniformData(this.dimensions, options)
     );
-    return this.compiled.encode(commandEncoder, {parameters: undefined});
   }
 
-  /** Releases graph-owned resources and simulation textures. */
   destroy(): void {
-    if (this.destroyed) {
-      return;
-    }
-    this.compiled.destroy();
     this.volumeSampler.destroy();
     this.uniformBuffer.destroy();
     this.velocityTexture.destroy();
@@ -270,33 +357,47 @@ export class VolumetricFireSimulation {
     if (this.ownsObstacleTexture) {
       this.obstacleTexture.destroy();
     }
-    this.destroyed = true;
   }
 
-  private createCommandGraph(): CompiledGPUCommandGraph<void> {
-    const graph = new GPUCommandGraph<void>(this.device, {id: `${this.id}-graph`});
+  addStepToGraph<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    prefix: string,
+    getStepOptions?: (parameters: Parameters) => VolumetricFireSimulationStepOptions
+  ): GPUStepVolumetricFireResult {
+    const getId = (name: string) => `${prefix}${name}`;
     const velocity = graph.importTexture(
-      getGraphTextureDescriptor('velocity', this.velocityTexture),
+      getGraphTextureDescriptor(getId('velocity'), this.velocityTexture, 'rgba16float'),
       this.velocityTexture
     );
     const combustion = graph.importTexture(
-      getGraphTextureDescriptor('combustion', this.combustionTexture),
+      getGraphTextureDescriptor(getId('combustion'), this.combustionTexture, 'rgba16float'),
       this.combustionTexture
     );
     const obstacles = graph.importTexture(
-      getGraphTextureDescriptor('obstacles', this.obstacleTexture),
+      getGraphTextureDescriptor(getId('obstacles'), this.obstacleTexture, 'r8unorm'),
       this.obstacleTexture
     );
     const uniforms = graph.importBuffer(
       {
-        id: 'uniforms',
+        id: getId('uniforms'),
         byteLength: this.uniformBuffer.byteLength,
         usage: this.uniformBuffer.usage
       },
       this.uniformBuffer
     );
+    if (getStepOptions) {
+      graph.addCopyPass({
+        id: getId('upload-step'),
+        resources: [{buffer: uniforms, usage: 'copy-destination'}],
+        compile: () => ({
+          encode: ({commandEncoder, getBuffer, parameters}) => {
+            this.uploadStepOptions(commandEncoder, getBuffer(uniforms), getStepOptions(parameters));
+          }
+        })
+      });
+    }
     const velocityScratch = graph.createTransientTexture({
-      id: 'velocity-scratch',
+      id: getId('velocity-scratch'),
       dimension: '3d',
       width: this.dimensions[0],
       height: this.dimensions[1],
@@ -305,7 +406,7 @@ export class VolumetricFireSimulation {
       usage: TextureResource.SAMPLE | TextureResource.STORAGE
     });
     const combustionScratch = graph.createTransientTexture({
-      id: 'combustion-scratch',
+      id: getId('combustion-scratch'),
       dimension: '3d',
       width: this.dimensions[0],
       height: this.dimensions[1],
@@ -314,7 +415,7 @@ export class VolumetricFireSimulation {
       usage: TextureResource.SAMPLE | TextureResource.STORAGE | TextureResource.COPY_SRC
     });
     const divergence = graph.createTransientTexture({
-      id: 'divergence',
+      id: getId('divergence'),
       dimension: '3d',
       width: this.dimensions[0],
       height: this.dimensions[1],
@@ -323,7 +424,7 @@ export class VolumetricFireSimulation {
       usage: TextureResource.SAMPLE | TextureResource.STORAGE
     });
     const pressureA = graph.createTransientTexture({
-      id: 'pressure-a',
+      id: getId('pressure-a'),
       dimension: '3d',
       width: this.dimensions[0],
       height: this.dimensions[1],
@@ -332,7 +433,7 @@ export class VolumetricFireSimulation {
       usage: TextureResource.SAMPLE | TextureResource.STORAGE
     });
     const pressureB = graph.createTransientTexture({
-      id: 'pressure-b',
+      id: getId('pressure-b'),
       dimension: '3d',
       width: this.dimensions[0],
       height: this.dimensions[1],
@@ -352,6 +453,7 @@ export class VolumetricFireSimulation {
 
     this.addAdvectVelocityPass(
       graph,
+      getId('advect-fire-velocity'),
       velocityView,
       combustionView,
       obstacleView,
@@ -360,6 +462,7 @@ export class VolumetricFireSimulation {
     );
     this.addDivergencePass(
       graph,
+      getId('measure-divergence-and-clear-pressure'),
       velocityScratchView,
       obstacleView,
       divergenceView,
@@ -372,6 +475,7 @@ export class VolumetricFireSimulation {
     for (let iteration = 0; iteration < this.pressureIterations; iteration++) {
       this.addJacobiPass(
         graph,
+        getId(`project-pressure-${iteration + 1}`),
         iteration,
         pressureInput,
         divergenceView,
@@ -384,6 +488,7 @@ export class VolumetricFireSimulation {
 
     this.addProjectionPass(
       graph,
+      getId('project-fire-velocity'),
       velocityScratchView,
       pressureInput,
       obstacleView,
@@ -392,6 +497,7 @@ export class VolumetricFireSimulation {
     );
     this.addCombustionPass(
       graph,
+      getId('advect-react-and-emit'),
       combustionView,
       velocityView,
       obstacleView,
@@ -399,7 +505,7 @@ export class VolumetricFireSimulation {
       uniforms
     );
     graph.addCopyPass({
-      id: 'commit-combustion',
+      id: getId('commit-combustion'),
       resources: [
         {texture: combustionScratch, usage: 'copy-source'},
         {texture: combustion, usage: 'copy-destination'}
@@ -417,11 +523,12 @@ export class VolumetricFireSimulation {
       })
     });
 
-    return graph.compile();
+    return {velocity: velocityView, combustion: combustionView, obstacles: obstacleView};
   }
 
-  private addAdvectVelocityPass(
-    graph: GPUCommandGraph<void>,
+  private addAdvectVelocityPass<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    id: string,
     velocityInput: GraphTextureView,
     combustionInput: GraphTextureView,
     obstacleTexture: GraphTextureView,
@@ -429,7 +536,7 @@ export class VolumetricFireSimulation {
     uniforms: GraphBufferHandle
   ): void {
     graph.addComputePass({
-      id: 'advect-fire-velocity',
+      id,
       resources: [
         {texture: velocityInput, usage: 'sampled'},
         {texture: combustionInput, usage: 'sampled'},
@@ -461,8 +568,9 @@ export class VolumetricFireSimulation {
     });
   }
 
-  private addDivergencePass(
-    graph: GPUCommandGraph<void>,
+  private addDivergencePass<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    id: string,
     velocityInput: GraphTextureView,
     obstacleTexture: GraphTextureView,
     divergenceOutput: GraphTextureView,
@@ -470,7 +578,7 @@ export class VolumetricFireSimulation {
     uniforms: GraphBufferHandle
   ): void {
     graph.addComputePass({
-      id: 'measure-divergence-and-clear-pressure',
+      id,
       resources: [
         {texture: velocityInput, usage: 'sampled'},
         {texture: obstacleTexture, usage: 'sampled'},
@@ -501,8 +609,9 @@ export class VolumetricFireSimulation {
     });
   }
 
-  private addJacobiPass(
-    graph: GPUCommandGraph<void>,
+  private addJacobiPass<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    id: string,
     iteration: number,
     pressureInput: GraphTextureView,
     divergenceInput: GraphTextureView,
@@ -511,7 +620,7 @@ export class VolumetricFireSimulation {
     uniforms: GraphBufferHandle
   ): void {
     graph.addComputePass({
-      id: `project-pressure-${iteration + 1}`,
+      id,
       resources: [
         {texture: pressureInput, usage: 'sampled'},
         {texture: divergenceInput, usage: 'sampled'},
@@ -542,8 +651,9 @@ export class VolumetricFireSimulation {
     });
   }
 
-  private addProjectionPass(
-    graph: GPUCommandGraph<void>,
+  private addProjectionPass<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    id: string,
     velocityInput: GraphTextureView,
     pressureInput: GraphTextureView,
     obstacleTexture: GraphTextureView,
@@ -551,7 +661,7 @@ export class VolumetricFireSimulation {
     uniforms: GraphBufferHandle
   ): void {
     graph.addComputePass({
-      id: 'project-fire-velocity',
+      id,
       resources: [
         {texture: velocityInput, usage: 'sampled'},
         {texture: pressureInput, usage: 'sampled'},
@@ -582,8 +692,9 @@ export class VolumetricFireSimulation {
     });
   }
 
-  private addCombustionPass(
-    graph: GPUCommandGraph<void>,
+  private addCombustionPass<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    id: string,
     combustionInput: GraphTextureView,
     velocityInput: GraphTextureView,
     obstacleTexture: GraphTextureView,
@@ -591,7 +702,7 @@ export class VolumetricFireSimulation {
     uniforms: GraphBufferHandle
   ): void {
     graph.addComputePass({
-      id: 'advect-react-and-emit',
+      id,
       resources: [
         {texture: combustionInput, usage: 'sampled'},
         {texture: velocityInput, usage: 'sampled'},
@@ -756,14 +867,18 @@ function createSimulationTexture(
   });
 }
 
-function getGraphTextureDescriptor(id: string, texture: Texture) {
+function getGraphTextureDescriptor<Format extends TextureFormat>(
+  id: string,
+  texture: Texture,
+  format: Format
+) {
   return {
     id,
     dimension: texture.dimension,
     width: texture.width,
     height: texture.height,
     depth: texture.depth,
-    format: texture.format,
+    format,
     usage: texture.props.usage
   } as const;
 }

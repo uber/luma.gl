@@ -73,6 +73,7 @@ export type {
 } from '../gpu-core/gpu-command-graph';
 
 export {composite, GPUGraph} from '../gpu-core/gpu-graph';
+export type {GPUGraphCompositeProps} from '../gpu-core/gpu-graph';
 export {
   GPUGraphScalar,
   GPUGraphVector,
@@ -91,11 +92,11 @@ export type {
   GPUGraphLoweredNode,
   GPUGraphLoweringReport
 } from '../gpu-core/gpu-graph-compiler';
-export type {GPUOperationLowering} from '../gpu-core/gpu-graph-lowering';
+export type {GPUGraphOperationLowering} from '../gpu-core/gpu-graph-lowering';
 export type {
-  GPUOperationLowerer,
-  GPUOperationLoweringContext,
-  GPUOperationLoweringDecision,
+  GPUGraphOperationLowerer,
+  GPUGraphOperationLoweringContext,
+  GPUGraphOperationLoweringDecision,
   GPUGraphBackendCapabilities
 } from '../gpu-core/gpu-graph-lowering';
 export {inspectGPUGraphCompilation} from '../gpu-core/gpu-graph-inspector';
@@ -107,12 +108,22 @@ export type {
 } from '../gpu-core/gpu-graph-validation';
 
 export type {
-  GPUOperationContract,
-  GPUOperationValueReference,
-  GPUOperationValueUse,
-  GPUOperationVectorShape
+  GPUGraphOperationContract,
+  GPUGraphOperationValueReference,
+  GPUGraphOperationValueUse,
+  GPUGraphOperationVectorShape
 } from '../gpu-core/gpu-operation-contract';
-export type {GPUOperation} from '../gpu-core/gpu-operation';
+export {gpuCommandGraphContribution} from '../gpu-core/gpu-command-node';
+export type {
+  GPUCommandGraphContribution,
+  GPUCommandGraphContributor,
+  GPUGraphNode
+} from '../gpu-core/gpu-command-node';
+export type {
+  GPUGraphStep,
+  GPUGraphOperationInstance,
+  GPUGraphCommandProducer
+} from '../gpu-core/gpu-operation';
 
 export type {
   GPUGraphScalarDescriptor,
@@ -122,13 +133,13 @@ export type {
 } from '../gpu-core/gpu-graph-value';
 export type {GPUGraphExecutionBindings} from '../gpu-core/gpu-expression-plan';
 export type {
-  GPUOperationOutputDeclarations,
-  GPUOperationContractContext
+  GPUGraphOperationOutputDeclarations,
+  GPUGraphOperationContractContext
 } from '../gpu-core/gpu-operation-contract';
 
 export {CompiledGPUGraph, PreparedGPUGraphExecution} from '../gpu-core/compiled-gpu-graph';
 
-export {GPUCPUOperation} from '../gpu-core/gpu-cpu-operation';
+export {cpuCallback, GPUCPUOperation} from '../gpu-core/gpu-cpu-operation';
 export type {
   GPUCPUOperationProps,
   GPUCPUArray,
@@ -137,7 +148,9 @@ export type {
 } from '../gpu-core/gpu-cpu-operation';
 
 export {
+  gpuGroupAggregate,
   GPUGraphGroupAggregation,
+  gpuReduce,
   GPUGraphReduction
 } from '../gpu-core/gpu-semantic-aggregation-operation';
 export type {
@@ -153,3 +166,8 @@ export type {
   GPUGraphCompileOptions,
   GPUGraphSelectedResults
 } from '../gpu-core/gpu-result-selection';
+
+export type {
+  GPUGraphOperation,
+  GPUGraphOperationBindings
+} from '../gpu-core/gpu-operation-definition';

@@ -5,7 +5,12 @@
 import {Buffer} from '@luma.gl/core';
 import {compareUTF8} from '@math.gl/core/utf8';
 import {GPUData} from '@luma.gl/graph/gpu-data';
-import type {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {
+  gpuCommandGraphContribution,
+  type GPUCommandGraph,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor
+} from '@luma.gl/graph/gpu-core';
 import {
   DataType,
   Precision,
@@ -17,8 +22,10 @@ import {
   type Vector
 } from 'apache-arrow';
 import {
+  addGPUDataFrameUnnestToGraph,
   compileGPUDataFrameUnnest,
   type CompiledGPUDataFrameUnnest,
+  type GPUDataFrameUnnestContribution,
   type GPUDataFrameUnnestOptions,
   type GPUUnnestBatch,
   type GPUUnnestChild,
@@ -47,6 +54,35 @@ export function compileGPUUnnestFromArrow(
     true
   );
 }
+
+/** Inputs for bounded expansion of one Arrow collection in an enclosing graph. */
+export type ArrowGPUUnnestProps = GPUDataFrameUnnestOptions & {
+  id: string;
+  /** Arrow List, FixedSizeList, or Map to upload and expand. */
+  collection: Vector;
+};
+
+/** Borrowed expansion result and lexical dictionaries from its Arrow inputs. */
+export type ArrowGPUUnnestContribution = GPUDataFrameUnnestContribution & {
+  readonly dictionaries: Readonly<Record<string, GPUAnalyticsDictionary>>;
+};
+
+/** Uploads and expands an Arrow collection in the command graph that consumes it. */
+export const gpuUnnestFromArrow = {
+  [gpuCommandGraphContribution](
+    graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+    {id, collection, ...options}: ArrowGPUUnnestProps
+  ): GPUCommandGraphContribution<ArrowGPUUnnestContribution> {
+    const {fields, batches, dictionaries} = prepareArrowUnnestProjection(
+      graph,
+      id,
+      collection,
+      getArrowUnnestFields(collection.type)
+    );
+    const {result, destroy} = addGPUDataFrameUnnestToGraph(graph, id, fields, batches, options);
+    return {result: {...result, dictionaries}, destroy};
+  }
+} as const satisfies GPUCommandGraphContributor<GPUDataFrameQueryParameters, ArrowGPUUnnestProps>;
 
 /** Binds a result field to either a flattened child or a parent-aligned Arrow vector. @internal */
 export type ArrowUnnestField = GPUUnnestField &
@@ -92,6 +128,25 @@ export function compileArrowUnnestProjection(
   fields: readonly ArrowUnnestField[],
   includeIdentityColumns = false
 ): CompiledGPUDataFrameUnnest & {dictionaries: Record<string, GPUAnalyticsDictionary>} {
+  const prepared = prepareArrowUnnestProjection(graph, 'arrow-unnest', collection, fields);
+  return Object.assign(
+    compileGPUDataFrameUnnest(
+      graph,
+      prepared.fields,
+      prepared.batches,
+      options,
+      includeIdentityColumns
+    ),
+    {dictionaries: prepared.dictionaries}
+  );
+}
+
+function prepareArrowUnnestProjection(
+  graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+  id: string,
+  collection: Vector,
+  fields: readonly ArrowUnnestField[]
+) {
   /** Maps emit fields from their entry struct. */
   const isMap = DataType.isMap(collection.type);
   /** Fixed-size lists derive offsets from their declared width. */
@@ -182,7 +237,7 @@ export function compileArrowUnnestProjection(
           : new Uint32Array(1);
         /** Owned GPU storage for one flattened child field. */
         const buffer = graph.device.createBuffer({
-          id: `arrow-unnest-${batchIndex}-input-${fieldIndex}`,
+          id: `${id}-${batchIndex}-input-${fieldIndex}`,
           usage: Buffer.STORAGE,
           data: values
         });
@@ -212,18 +267,13 @@ export function compileArrowUnnestProjection(
     for (const data of uploaded) data.destroy();
     throw error;
   }
-  return Object.assign(
-    compileGPUDataFrameUnnest(
-      graph,
-      fields.map((field, index) =>
-        codes[index] ? {...field, metadata: new Map([[GPU_SQL_TEXT_KEY, 'utf8']])} : field
-      ),
-      batches,
-      options,
-      includeIdentityColumns
+  return {
+    fields: fields.map((field, index) =>
+      codes[index] ? {...field, metadata: new Map([[GPU_SQL_TEXT_KEY, 'utf8']])} : field
     ),
-    {dictionaries}
-  );
+    batches,
+    dictionaries
+  };
 }
 
 /** Tests the Arrow text types mapped to shared UTF-8 codebooks. @internal */

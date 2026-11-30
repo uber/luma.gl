@@ -42,6 +42,14 @@ one only when the final iteration reaches a fixed point; zero means convergence 
 or the required adjacency overflowed. A connected component answers whether entities connect at
 all; it does not claim to discover densely connected communities within one connected network.
 
+### Use component labels in a larger graph
+
+Use `gpuConnectedComponents` with named CSR offsets and neighbors to produce one label per vertex
+in `GPUGraph`. A downstream operation can consume those labels while they are still on the GPU.
+For example, feed them and a vertex selection mask to `gpuCompact` to retain the labels for
+selected vertices in source order. The graph can keep the full label vector private.
+See [the connectivity and compaction example](../graph/operation-naming.md#compose-operations-from-two-modules).
+
 ## Discover densely connected communities with GPUGraphAlgorithmsLabelPropagation
 
 **Question: Which vertices form closely connected communities inside a network that is otherwise

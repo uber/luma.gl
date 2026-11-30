@@ -13,10 +13,17 @@ export {
   type ImportGPUEmbeddingTableOptions,
   type ImportGPUEmbeddingVectorOptions
 } from './embedding-matrix';
-export {GPUSimilaritySearch} from './gpu-similarity-search';
+export {
+  GPUSimilaritySearch,
+  gpuSimilaritySearch,
+  type GPUEmbeddingBinding,
+  type GPUSimilaritySearchContributionProps,
+  type GPUSimilaritySearchOperationProps,
+  type GPUSimilaritySearchResults
+} from './gpu-similarity-search';
 export {GPUKMeans} from './gpu-k-means';
 export type {GPUKMeansLabels, GPUKMeansProps} from './gpu-k-means';
-export {GPUIVFFlatIndex} from './gpu-ivf-flat-index';
+export {GPUIVFFlatIndex, importGPUIVFFlatIndex} from './gpu-ivf-flat-index';
 export type {GPUIVFFlatIndexProps, GPUIVFFlatSearchProps} from './gpu-ivf-flat-index';
 export type {
   GPUEmbeddingFilterMask,
@@ -25,3 +32,13 @@ export type {
   GraphEmbeddingMatrix,
   GraphEmbeddingMatrixChunk
 } from './types';
+
+export {
+  gpuKMeans,
+  gpuIVFFlatIndex,
+  gpuIVFFlatSearch,
+  type GPUKMeansContributionProps,
+  type GPUKMeansResult,
+  type GPUIVFFlatIndexContributionProps,
+  type GPUIVFFlatSearchContributionProps
+} from './gpu-clustering-contributions';

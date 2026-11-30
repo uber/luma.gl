@@ -5,7 +5,14 @@
 import type {Binding, BindingDeclaration} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import type {GPUCommandGraph, GraphDataView, GraphResourceUse} from '@luma.gl/graph/gpu-core';
-import {createTransientView, getViewBinding, getViewElementOffset} from '@luma.gl/graph/gpu-core';
+import {
+  addGPUCommandNodes,
+  createGPUComputeCommandNode,
+  createTransientView,
+  getViewBinding,
+  getViewElementOffset,
+  setGPUComputeDispatchWorkgroups
+} from '@luma.gl/graph/gpu-core';
 import {
   GPURasterNeighborhood,
   type GPURasterBorderMode,
@@ -189,6 +196,11 @@ export class GPURasterGradientMagnitude {
 
   /** Adds horizontal, vertical, and overflow-resistant magnitude compute passes. */
   addToGraph<Parameters>(graph: GPUCommandGraph<Parameters>): void {
+    addGPUCommandNodes(graph, this.getCommandNodes(graph));
+  }
+
+  /** Builds both derivatives followed by their magnitude pass. */
+  getCommandNodes<Parameters>(graph: GPUCommandGraph<Parameters>) {
     const borrowedViews = [
       this.input.storage.values,
       this.output,
@@ -243,20 +255,20 @@ export class GPURasterGradientMagnitude {
       borderValue: this.borderValue,
       scale: this.scale
     };
-    new GPURasterGradient({
+    const horizontal = new GPURasterGradient({
       ...gradientProps,
       id: `${this.id}-horizontal`,
       output: horizontalValues,
       outputValidity: horizontalValidity,
       direction: 'x'
-    }).addToGraph(graph);
-    new GPURasterGradient({
+    });
+    const vertical = new GPURasterGradient({
       ...gradientProps,
       id: `${this.id}-vertical`,
       output: verticalValues,
       outputValidity: verticalValidity,
       direction: 'y'
-    }).addToGraph(graph);
+    });
 
     const resources: GraphResourceUse[] = [
       {buffer: horizontalValues, usage: 'storage-read'},
@@ -266,7 +278,7 @@ export class GPURasterGradientMagnitude {
       {buffer: this.output, usage: 'storage-write'},
       {buffer: this.outputValidity, usage: 'storage-write'}
     ];
-    graph.addComputePass({
+    const node = createGPUComputeCommandNode<Parameters>({
       id: `${this.id}-magnitude`,
       resources,
       compile: ({device}) => {
@@ -309,6 +321,11 @@ export class GPURasterGradientMagnitude {
         };
       }
     });
+    return [
+      ...horizontal.getCommandNodes(graph),
+      ...vertical.getCommandNodes(graph),
+      setGPUComputeDispatchWorkgroups(node, [dispatchSize[0], dispatchSize[1], 1])
+    ];
   }
 
   private getMagnitudeShaderSource(

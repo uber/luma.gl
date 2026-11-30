@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core';
+import {getGPUComputeDispatchWorkgroups} from '../../src/gpu-core/gpu-command-dispatch-metadata';
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
 import {
   addGPUGraphAlgorithmsConnectedComponents,
@@ -50,6 +51,7 @@ it.each([
   const offsets = makeView('offsets', [0, 2, 3, 4, 4, 4]);
   const output = makeView('output', [99, 99, 99, 99, 99]);
   const converged = makeView('converged', [99]);
+  const passes = vi.spyOn(graph, 'addComputePass');
   addGPUGraphAlgorithmsConnectedComponents(graph, {
     offsets,
     output,
@@ -59,6 +61,11 @@ it.each([
     vertexMask: makeView('vertex-mask', [1, 1, 1, 1, 0]),
     adjacencyMask: makeView('slot-mask', [1, 0, 1, 1].slice(0, neighbors.length))
   });
+  // The control-flow compiler needs the exact geometry of every predicated compute node.
+  expect(passes.mock.calls.length).toBeGreaterThan(0);
+  for (const [node] of passes.mock.calls)
+    expect(getGPUComputeDispatchWorkgroups(node)).toEqual([1, 1, 1]);
+  passes.mockRestore();
   const compiled = graph.compile();
   try {
     compiled.encode(device.commandEncoder, {parameters: undefined});

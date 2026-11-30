@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, Texture} from '@luma.gl/core';
-import {GPUGraph, GPUGraphCompiler, type GPUOperationLowering} from '@luma.gl/graph/gpu-core';
+import {GPUGraph, GPUGraphCompiler, type GPUGraphOperationLowering} from '@luma.gl/graph/gpu-core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {expect, test, vi} from 'vitest';
 
@@ -41,7 +41,7 @@ test('program texture subresources and rebound imports compose in one submission
     usage: Texture.COPY_DST | Texture.COPY_SRC,
     external: true
   });
-  const lowerings: GPUOperationLowering[] = [];
+  const lowerings: GPUGraphOperationLowering[] = [];
   let physicalScratch: Texture | undefined;
   lowerings.push({
     type: 'copy',

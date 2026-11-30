@@ -4,6 +4,7 @@
 import {luma, Buffer, Texture, type Framebuffer} from '@luma.gl/core';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {Model, loadImageBitmap} from '@luma.gl/engine';
+import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
 import earthTextureUrl from '../../showcase/globe/earth.jpg';
 import {GLOBE_PRESENTATION} from './globe';
 import {SphericalTrails} from './spherical-trails';
@@ -12,6 +13,7 @@ import {
   SphericalFlowTracer,
   ScientificFlowGraph,
   ScientificFlowTracer,
+  type FlowGraphStep,
   type ScientificFlowTraceResult
 } from '@luma.gl/graph/experimental-simulation';
 import {makeField} from './fields';
@@ -408,74 +410,78 @@ struct View {size: vec4f, options: vec4f};
             activeField === 'gyre' || activeField === 'weather' || activeField === 'spherical'
               ? Math.min(queuedTime, graph.remainingTime)
               : queuedTime;
-          if (graph instanceof ScientificFlowTracer || graph instanceof SphericalFlowTracer) {
-            if (graph.hasPendingWork) traceResult = await graph.continue();
-            else {
-              queuedTime -= deltaTime;
-              traceResult = await graph.advance(deltaTime);
+          const fixedGraph =
+            graph instanceof ScientificFlowGraph || graph instanceof SphericalFlowGraph
+              ? graph
+              : undefined;
+          const querySet =
+            fixedGraph && graphSamples++ % 60 === 0 && device.features.has('timestamp-query')
+              ? device.createQuerySet({type: 'timestamp', count: 2})
+              : undefined;
+          let step: FlowGraphStep | undefined;
+          try {
+            using frame = fixedGraph
+              ? new GPUGraphFrame(device.createCommandEncoder({timeProfilingQuerySet: querySet}))
+              : undefined;
+            if (graph instanceof ScientificFlowTracer || graph instanceof SphericalFlowTracer) {
+              if (graph.hasPendingWork) traceResult = await graph.continue();
+              else {
+                queuedTime -= deltaTime;
+                traceResult = await graph.advance(deltaTime);
+              }
+              /** Every dispatch in the batch contributes a separate inspectable trace. */
+              for (const encoding of traceResult.encodings)
+                controls.diagnostics.record(graph.commandGraph, encoding);
+            } else if (fixedGraph && frame) {
+              const substeps = Math.max(1, Math.ceil(deltaTime / fixedGraph.maximumTimeStep));
+              step = fixedGraph.record(frame, deltaTime / substeps, substeps);
             }
-            /** Every dispatch in the batch contributes a separate inspectable trace. */
-            for (const encoding of traceResult.encodings)
-              controls.diagnostics.record(graph.commandGraph, encoding);
-          } else {
-            const substeps = Math.max(
-              1,
-              Math.ceil(
-                deltaTime /
-                  (graph instanceof SphericalFlowGraph
-                    ? graph.maximumTimeStep
-                    : graph.simulation.maximumTimeStep)
-              )
+            if (stopped) return;
+            view.write(
+              new Float32Array([
+                canvas.width,
+                canvas.height,
+                controls.settings.streakWidth,
+                // Dense closed-cell circulation needs less additive exposure than the weather atlas.
+                (controls.settings.exposure * 1.2 * 65536 * (activeField === 'c-grid' ? 0.08 : 1)) /
+                  activeCount,
+                controls.settings.coloring === 'step'
+                  ? 1
+                  : controls.settings.coloring === 'status'
+                    ? 2
+                    : 0,
+                activeIntegrator === 'rk45' ? 1 : 0,
+                activeField === 'spherical' ? 2 : activeField === 'weather' ? 1 : 0,
+                1 - Math.exp(-frameSeconds / controls.settings.trailPersistence)
+              ])
             );
-            const querySet =
-              graphSamples++ % 60 === 0 && device.features.has('timestamp-query')
-                ? device.createQuerySet({type: 'timestamp', count: 2})
-                : undefined;
-            try {
-              const encoder = device.createCommandEncoder({timeProfilingQuerySet: querySet});
-              const encoding = graph.record(encoder, deltaTime / substeps, substeps);
-              device.submit(encoder.finish());
-              controls.diagnostics.record(graph.commandGraph, encoding, querySet);
-            } catch (error) {
-              querySet?.destroy();
-              throw error;
+            const current = step?.output ?? graph.output;
+            particles.setBindings({
+              view,
+              current,
+              previous: step?.previous ?? graph.previous,
+              diagnostics:
+                graph instanceof ScientificFlowTracer || graph instanceof SphericalFlowTracer
+                  ? graph.diagnostics
+                  : current
+            });
+            const encoder = frame?.commandEncoder ?? device.commandEncoder;
+            const pass = encoder.beginRenderPass({framebuffer: history, clearColor: false});
+            if (firstSegment) fade.draw(pass);
+            if (!sphericalTrails) particles.draw(pass);
+            pass.end();
+            if (frame && fixedGraph && step) {
+              frame.submit();
+              frame.complete();
+              queuedTime -= deltaTime;
+              controls.diagnostics.record(fixedGraph.commandGraph, step.encoding, querySet);
+            } else {
+              device.submit();
             }
-            queuedTime -= deltaTime;
+          } catch (error) {
+            querySet?.destroy();
+            throw error;
           }
-          if (stopped) return;
-          view.write(
-            new Float32Array([
-              canvas.width,
-              canvas.height,
-              controls.settings.streakWidth,
-              // Dense closed-cell circulation needs less additive exposure than the weather atlas.
-              (controls.settings.exposure * 1.2 * 65536 * (activeField === 'c-grid' ? 0.08 : 1)) /
-                activeCount,
-              controls.settings.coloring === 'step'
-                ? 1
-                : controls.settings.coloring === 'status'
-                  ? 2
-                  : 0,
-              activeIntegrator === 'rk45' ? 1 : 0,
-              activeField === 'spherical' ? 2 : activeField === 'weather' ? 1 : 0,
-              1 - Math.exp(-frameSeconds / controls.settings.trailPersistence)
-            ])
-          );
-          particles.setBindings({
-            view,
-            current: graph.output,
-            previous: graph.previous,
-            diagnostics:
-              graph instanceof ScientificFlowTracer || graph instanceof SphericalFlowTracer
-                ? graph.diagnostics
-                : graph.output
-          });
-          const pass = device.beginRenderPass({framebuffer: history, clearColor: false});
-          if (firstSegment) fade.draw(pass);
-          if (!sphericalTrails) particles.draw(pass);
-          pass.end();
-          // Submit this segment before the next advance reuses its state and uniform buffers.
-          device.submit();
           firstSegment = false;
           if (graph instanceof ScientificFlowTracer || graph instanceof SphericalFlowTracer) break; // One bounded batch per animation frame.
         }

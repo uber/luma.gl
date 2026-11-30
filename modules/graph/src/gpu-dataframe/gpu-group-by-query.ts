@@ -4,12 +4,12 @@
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuDF.
 
 import type {GPUTypeMap} from '@luma.gl/graph/gpu-tables';
-import type {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {gpuCommandGraphContribution, type GPUCommandGraph} from '@luma.gl/graph/gpu-core';
 import type {GPUDataFrameDictionary} from './gpu-data-frame';
 import type {GPUDataFrameQuery} from './gpu-data-frame-query';
 import {getGPUExpressionResultFormats} from './gpu-expression';
 import {
-  compileGPUDataFrameGroupedAggregation,
+  planGPUDataFrameGroupedAggregation,
   type CompiledGPUDataFrameGroupedAggregation
 } from './gpu-group-aggregation-compiler';
 import type {GPUDataFrameQueryParameters} from './gpu-query-compiler';
@@ -207,7 +207,19 @@ export class GPUDataFrameGroupedAggregationQuery<
   ): CompiledGPUDataFrameGroupedAggregation<
     GPUDataFrameGroupedAggregationResult<Key, Definitions>
   > {
-    return compileGPUDataFrameGroupedAggregation<
+    return this.createPlan().compile(graph);
+  }
+
+  /** Adds grouping to a mutable command graph and transfers ownership of its result. */
+  [gpuCommandGraphContribution](
+    graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
+    options: {id: string}
+  ) {
+    return this.createPlan()[gpuCommandGraphContribution](graph, options);
+  }
+
+  private createPlan() {
+    return planGPUDataFrameGroupedAggregation<
       Source,
       Pick<Logical, SelectedColumns>,
       GPUDataFrameGroupedAggregationResult<Key, Definitions>
@@ -219,7 +231,6 @@ export class GPUDataFrameGroupedAggregationQuery<
       this.key,
       this.groupCount,
       this.definitions,
-      graph,
       undefined,
       undefined,
       undefined,

@@ -26,17 +26,18 @@ import type {GPUExpression} from './gpu-expression';
 import type {GPUDataFrameHistogramOptions} from './gpu-histogram-query';
 import {
   CompiledGPUDataFrameQuery,
-  compileGPUDataFrameQuery,
+  planGPUDataFrameExtendedQuery,
   type CompiledGPUDataFrameQueryProps,
   type GPUDataFrameQueryExtensionContext,
   type GPUDataFrameQueryExtensionResult,
   type GPUDataFrameQueryParameters
 } from './gpu-query-compiler';
 
-type GPUHistogramResult = {bin: 'uint32'; count: 'uint32'};
+/** Dense histogram output columns in bin order. */
+export type GPUDataFrameHistogramResult = {bin: 'uint32'; count: 'uint32'};
 
 /** Dense source-aligned histogram with explicit, immutable numeric bin metadata. */
-export class CompiledGPUDataFrameHistogram extends CompiledGPUDataFrameQuery<GPUHistogramResult> {
+export class CompiledGPUDataFrameHistogram extends CompiledGPUDataFrameQuery<GPUDataFrameHistogramResult> {
   /** Number of dense GPU-resident histogram bins. */
   readonly binCount: number;
   /** Inclusive equal-width source domain, when explicit boundaries are not supplied. */
@@ -46,7 +47,7 @@ export class CompiledGPUDataFrameHistogram extends CompiledGPUDataFrameQuery<GPU
 
   /** @internal */
   constructor(
-    props: CompiledGPUDataFrameQueryProps<GPUHistogramResult>,
+    props: CompiledGPUDataFrameQueryProps<GPUDataFrameHistogramResult>,
     options: GPUDataFrameHistogramOptions
   ) {
     super(props);
@@ -61,31 +62,35 @@ export class CompiledGPUDataFrameHistogram extends CompiledGPUDataFrameQuery<GPU
 }
 
 /** Adds filtered numeric histogram work to the same graph as the source dataframe query. */
-export function compileGPUDataFrameHistogram<
-  Source extends GPUTypeMap,
-  Selection extends GPUTypeMap
->(
+export function planGPUDataFrameHistogram<Source extends GPUTypeMap, Selection extends GPUTypeMap>(
   source: GPUDataFrame<Source>,
   predicates: readonly GPUExpression<boolean, string>[],
   selectedColumns: readonly (keyof Selection & string)[],
   derivedColumns: readonly GPUDataFrameDerivedColumn[],
   column: keyof Selection & string,
-  options: GPUDataFrameHistogramOptions,
-  graph: GPUCommandGraph<GPUDataFrameQueryParameters>
-): CompiledGPUDataFrameHistogram {
-  validateGPUAnalyticsSource(source, [column]);
-  validateGPUAnalyticsOutputLength(
-    graph,
-    'edges' in options ? options.edges.length - 1 : options.bins
-  );
-  return compileGPUDataFrameQuery<
+  options: GPUDataFrameHistogramOptions
+) {
+  return planGPUDataFrameExtendedQuery<
     Source,
     Selection,
-    GPUHistogramResult,
-    CompiledGPUDataFrameHistogram
-  >(source, predicates, selectedColumns, graph, derivedColumns, {
-    prepare: context => addGPUHistogramToGraph(context, column, options)
-  });
+    GPUDataFrameHistogramResult,
+    CompiledGPUDataFrameHistogram,
+    object
+  >(
+    source,
+    predicates,
+    selectedColumns,
+    derivedColumns,
+    {prepare: context => addGPUHistogramToGraph(context, column, options)},
+    () => ({}),
+    graph => {
+      validateGPUAnalyticsSource(source, [column]);
+      validateGPUAnalyticsOutputLength(
+        graph,
+        'edges' in options ? options.edges.length - 1 : options.bins
+      );
+    }
+  );
 }
 
 /** Initializes dense bin IDs and applies source null/selection masks to native histogram passes. */
@@ -93,12 +98,12 @@ function addGPUHistogramToGraph<Selection extends GPUTypeMap>(
   context: GPUDataFrameQueryExtensionContext<Selection>,
   column: keyof Selection & string,
   options: GPUDataFrameHistogramOptions
-): GPUDataFrameQueryExtensionResult<GPUHistogramResult, CompiledGPUDataFrameHistogram> {
+): GPUDataFrameQueryExtensionResult<GPUDataFrameHistogramResult, CompiledGPUDataFrameHistogram> {
   const prefix = `${context.queryId}-histogram`;
   const binCount = 'edges' in options ? options.edges.length - 1 : options.bins;
   const ownedVectors: GPUVector[] = [];
   let table:
-    | ReturnType<typeof createGPUAnalyticsResultTable<Selection, GPUHistogramResult>>
+    | ReturnType<typeof createGPUAnalyticsResultTable<Selection, GPUDataFrameHistogramResult>>
     | undefined;
 
   try {
@@ -139,7 +144,7 @@ function addGPUHistogramToGraph<Selection extends GPUTypeMap>(
       ['bin', bins],
       ['count', counts]
     ]);
-    table = createGPUAnalyticsResultTable<Selection, GPUHistogramResult>(
+    table = createGPUAnalyticsResultTable<Selection, GPUDataFrameHistogramResult>(
       context.table,
       fields,
       vectors
@@ -147,8 +152,10 @@ function addGPUHistogramToGraph<Selection extends GPUTypeMap>(
 
     return {
       table,
-      validity: Object.freeze({}) as Readonly<GPUDataFrameValidity<GPUHistogramResult>>,
-      dictionaries: Object.freeze({}) as Readonly<GPUDataFrameDictionaries<GPUHistogramResult>>,
+      validity: Object.freeze({}) as Readonly<GPUDataFrameValidity<GPUDataFrameHistogramResult>>,
+      dictionaries: Object.freeze({}) as Readonly<
+        GPUDataFrameDictionaries<GPUDataFrameHistogramResult>
+      >,
       ownedTables: [table],
       ownedVectors,
       createCompiled: props => new CompiledGPUDataFrameHistogram(props, options)

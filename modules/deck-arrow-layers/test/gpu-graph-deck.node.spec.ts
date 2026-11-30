@@ -137,8 +137,8 @@ describe('GPU Graph native deck.gl resident layers', () => {
       new URL('../src/gpu-graph/gpu-graph-effect.ts', import.meta.url),
       'utf8'
     );
-    expect(effectSource).toContain('GPUGraphAlgorithmsDegree');
-    expect(effectSource).toContain('GPUGraphAlgorithmsLabelPropagation');
+    expect(effectSource).toContain('analysis.add(gpuVertexDegree,');
+    expect(effectSource).toContain('communityGraph.add(gpuLabelPropagation,');
     expect(effectSource).toContain('GPUGraphAlgorithmsSpatialForceLayout');
     expect(effectSource).toContain('addSampledLayoutToGraph');
     expect(effectSource).toContain('this.renderedVertexCount = dataset.vertexCount');

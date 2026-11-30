@@ -41,6 +41,38 @@ const outputs = ocean.encode(commandEncoder, {
 device.submit(commandEncoder.finish());
 ```
 
+## Compose simulation and drawing
+
+Use `gpuStepSpectralOcean` when a renderer or compute pass consumes the ocean fields in the same
+command graph. One compiled graph can encode repeatedly with new time and reset parameters.
+
+```ts
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {
+  gpuStepSpectralOcean,
+  type GPUStepSpectralOceanProps,
+  type SpectralOceanSimulationEncodeOptions
+} from '@luma.gl/graph/gpu-simulation';
+
+using graph = new GPUCommandGraph<SpectralOceanSimulationEncodeOptions>(device);
+graph.add<GPUStepSpectralOceanProps>(gpuStepSpectralOcean, {
+  id: 'ocean',
+  resolution: 256,
+  patchSize: 512,
+  getStepOptions: options => options
+});
+const {displacement, normalFoam} = graph.getContribution('ocean', gpuStepSpectralOcean);
+
+// Declare both views as storage reads on the downstream render pass.
+// Resolve them with getBuffer(view) when binding the ocean mesh.
+```
+
+The producer schedules spectrum evolution, three inverse FFTs, and surface assembly. The
+graph owns the output buffers and scratch storage. Foam stays in the normal/foam output
+between submissions. A discarded encoder has no effect on the last submitted foam history,
+even if the discarded step requested a reset. The existing [Tempest Ocean example](/examples/showcase/tempest-ocean)
+uses the views directly in its render pass.
+
 ## Constructor
 
 ### `new SpectralOceanSimulation(device, props)`
@@ -134,19 +166,19 @@ workgroup, dispatch, binding-count, storage-binding-size, and buffer-size limits
 resources. A valid CPU plan is included in `stats` even when a device limit prevents execution.
 
 `makeSpectralOceanSimulationStats(props)` returns the same immutable plan without a device. It
-includes field and output byte lengths, storage/uniform buffer counts, workgroup dimensions, the
-three-transform dispatch count, total dispatches per encode, and the nested `GPUFFT2DStats` plan.
+includes field and output byte lengths, logical storage and uniform buffer counts, workgroup
+dimensions, and the nested `GPUFFT2DStats` plan. The compiled graph can reuse physical scratch
+allocations across stages with disjoint lifetimes.
 
 ## Ownership and lifecycle
 
-The class owns its initial and evolved spectra, three spatial fields, output buffers, uniform
-storage, compute pipelines, and `GPUFFT2D` instance. The caller owns command encoders, submission,
-render models, optional output copies, and readback. `destroy()` releases every class-owned
-resource and is idempotent; output references become destroyed resources.
+The class compiles the same operation in its own command graph. The caller owns command encoders,
+submission, render models, output copies, and readback. `destroy()` releases the compiled graph
+and output buffers and is safe to call more than once.
 
-Ordered encodes on one command encoder are supported. Do not submit overlapping command buffers
-that use the same simulation instance because its spectrum, spatial, output, foam-history, and FFT
-scratch buffers are shared. Use one instance per independently executing ocean cascade.
+Encode multiple steps in one command encoder, or submit separate encoders in the order you want
+foam history to advance. Use a separate ocean contribution or instance for each independent
+ocean cascade.
 
 ## Current limits
 

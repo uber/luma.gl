@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {Buffer, Texture} from '@luma.gl/core';
+import {TemporalUpscaler} from '@luma.gl/engine/effects';
 import {Geometry} from '@luma.gl/engine';
 import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
 import {
@@ -10,6 +12,7 @@ import {
   type SceneSurface
 } from '@luma.gl/anari';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
+import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {Matrix4} from '@math.gl/core/matrix';
 import {expect, it} from 'vitest';
 import {updateRayTracingAdaptiveBudget} from '../../src/engine/ray-tracing-scene-renderer';
@@ -1091,6 +1094,200 @@ it('RayTracingSceneRenderer uploads only committed dirty placement transforms', 
   void 0;
 });
 
+it('publishes ray tracing and temporal upscaling together on the same graph frame', async ({
+  skip
+}) => {
+  if (!webgpuAdapter.isSupported()) return skip();
+  // Both stages render into explicit framebuffers. Avoid acquiring a shared canvas swapchain.
+  const device = await webgpuAdapter
+    .create({featureLevel: 'core', createCanvasContext: false, debug: true})
+    .catch((error: unknown) => {
+      // An exposed WebGPU API can still have no available adapter in the shared browser.
+      if (
+        error instanceof Error &&
+        'code' in error &&
+        error.code === 'LUMA_WEBGPU_ADAPTER_UNAVAILABLE'
+      ) {
+        return null;
+      }
+      throw error;
+    });
+  if (!device) return skip('WebGPU adapter is unavailable');
+
+  const renderSize: [number, number] = [8, 8];
+  const outputSize: [number, number] = [16, 16];
+  const [width, height] = renderSize;
+  const renderer = new RayTracingSceneRenderer(device);
+  const upscaler = new TemporalUpscaler(device, {renderSize, outputSize});
+  const colorTexture = device.createTexture({
+    width,
+    height,
+    format: 'rgba8unorm',
+    usage: Texture.RENDER_ATTACHMENT | Texture.SAMPLE
+  });
+  const depthTexture = device.createTexture({
+    width,
+    height,
+    format: 'depth32float',
+    usage: Texture.RENDER_ATTACHMENT | Texture.SAMPLE
+  });
+  const velocityTexture = device.createTexture({
+    width,
+    height,
+    format: 'rgba16float',
+    usage: Texture.RENDER_ATTACHMENT | Texture.SAMPLE
+  });
+  const output = device.createTexture({
+    width: outputSize[0],
+    height: outputSize[1],
+    format: 'rgba8unorm',
+    usage: Texture.RENDER_ATTACHMENT | Texture.COPY_SRC
+  });
+  const rayTarget = device.createFramebuffer({width, height, colorAttachments: [colorTexture]});
+  const guides = device.createFramebuffer({
+    width,
+    height,
+    colorAttachments: [velocityTexture],
+    depthStencilAttachment: depthTexture
+  });
+  const outputTarget = device.createFramebuffer({
+    width: outputSize[0],
+    height: outputSize[1],
+    colorAttachments: [output]
+  });
+  const pixelLayout = output.computeMemoryLayout({width: 1, height: 1});
+  const pixelBuffer = device.createBuffer({
+    byteLength: pixelLayout.byteLength,
+    usage: Buffer.COPY_DST | Buffer.MAP_READ
+  });
+  const options: RayTracingSceneRenderOptions = {
+    id: 'ray-temporal-frame',
+    surfaces: [
+      {
+        id: 'triangle',
+        geometry: new Geometry({
+          topology: 'triangle-list',
+          attributes: {
+            POSITION: {size: 3, value: new Float32Array([-2, -2, 0, 2, -2, 0, 0, 2, 0])},
+            NORMAL: {size: 3, value: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1])}
+          }
+        }),
+        material: {id: 'red', uniforms: {unlit: true, baseColorFactor: [1, 0, 0, 1]}},
+        transforms: [new Matrix4()]
+      }
+    ],
+    camera: {
+      position: [0, 0, 4],
+      viewMatrix: new Matrix4().lookAt({eye: [0, 0, 4], center: [0, 0, 0], up: [0, 1, 0]}),
+      projectionMatrix: new Matrix4().perspective({
+        fovy: Math.PI / 3,
+        aspect: 1,
+        near: 0.1,
+        far: 20
+      })
+    },
+    framebuffer: rayTarget,
+    background: [1, 0, 0, 1],
+    outputColorSpace: 'linear',
+    toneMapMode: 0,
+    resolutionScale: 1,
+    samplesPerPixel: 1,
+    adaptiveResolution: false,
+    progressive: true,
+    varianceGuidance: true
+  };
+
+  function record(frame: GPUGraphFrame, resetHistory = false) {
+    frame.commandEncoder
+      .beginRenderPass({
+        framebuffer: guides,
+        clearColor: [0, 0, 0.5, 1],
+        clearDepth: 0.5,
+        clearStencil: false
+      })
+      .end();
+    const stats = renderer.render(
+      {
+        ...options,
+        background: resetHistory ? [0, 1, 0, 1] : options.background
+      },
+      frame
+    );
+    upscaler.render(
+      {
+        colorTexture,
+        depthTexture,
+        velocityTexture,
+        target: outputTarget,
+        currentJitter: [0, 0],
+        resetHistory
+      },
+      frame
+    );
+    return stats.rayTracing?.accumulatedSamples;
+  }
+
+  /** Both applications retain independent ping-pong pairs. Inspect the published roles only. */
+  function getPublishedTextures(): readonly unknown[] {
+    const ray = getRayTracingFrameResources(renderer, options.id);
+    const auxiliary: {previousTexture: Texture} = Reflect.get(upscaler, 'history').auxiliary;
+    return [
+      ray.colorHistory.previousTexture,
+      ray.metadataHistory.previousTexture,
+      ray.momentHistory!.previousTexture,
+      upscaler.historyTexture,
+      auxiliary.previousTexture
+    ];
+  }
+
+  async function readOutputPixel(): Promise<number[]> {
+    output.readBuffer({x: 0, y: 0, width: 1, height: 1}, pixelBuffer);
+    const pixel = await pixelBuffer.readAsync();
+    return Array.from(pixel.slice(0, 4));
+  }
+
+  try {
+    {
+      using frame = new GPUGraphFrame(device.createCommandEncoder());
+      expect(record(frame)).toBe(1);
+      frame.submit();
+    }
+    const previous = getPublishedTextures();
+    const red = await readOutputPixel();
+    expect(red).toEqual([255, 0, 0, 255]);
+
+    {
+      using frame = new GPUGraphFrame(device.createCommandEncoder());
+      record(frame, true);
+    }
+    getPublishedTextures().forEach((texture, index) => expect(texture).toBe(previous[index]));
+    expect(await readOutputPixel()).toEqual(red);
+
+    using frame = new GPUGraphFrame(device.createCommandEncoder());
+    expect(record(frame)).toBe(2);
+    frame.submit();
+    getPublishedTextures().forEach((texture, index) => expect(texture).toBe(previous[index]));
+    frame.complete();
+    const current = getPublishedTextures();
+    current.forEach((texture, index) => expect(texture).not.toBe(previous[index]));
+    frame.complete();
+    getPublishedTextures().forEach((texture, index) => expect(texture).toBe(current[index]));
+    expect(await readOutputPixel()).toEqual(red);
+  } finally {
+    upscaler.destroy();
+    renderer.destroy();
+    pixelBuffer.destroy();
+    outputTarget.destroy();
+    guides.destroy();
+    rayTarget.destroy();
+    output.destroy();
+    velocityTexture.destroy();
+    depthTexture.destroy();
+    colorTexture.destroy();
+    device.destroy();
+  }
+});
+
 type InspectableCompiledGraph = {
   stats: {
     nodeOrder: string[];
@@ -1113,6 +1310,7 @@ type InspectableRayTracingFrameResources = {
   phaseIndex: number;
   colorHistory: {previousTexture: object; currentTexture: object};
   metadataHistory: {previousTexture: object; currentTexture: object};
+  momentHistory?: {previousTexture: object; currentTexture: object};
 };
 
 function getRayTracingFrameResources(

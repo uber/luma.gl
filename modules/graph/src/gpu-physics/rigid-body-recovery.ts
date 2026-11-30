@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import type {Device} from '@luma.gl/core';
 import {GPUCommandGraph, type GPUCommandGraphEncoding} from '../gpu-core/gpu-command-graph';
 import {
@@ -214,6 +215,11 @@ export class GPURigidBodyRecoveryRunner {
       this.busy = false;
     }
   }
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
+  }
+
   destroy(): void {
     if (this.busy) throw new Error('Recovery runner is busy');
     if (this.destroyed) return;

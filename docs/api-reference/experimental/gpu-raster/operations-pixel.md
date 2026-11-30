@@ -86,6 +86,47 @@ produce invalid output. NDVI is not implicitly limited to `[-1, 1]`: negative ca
 reflectance can produce valid values outside that interval. Supply `clamp` explicitly only when
 the application intends to discard that analytical range.
 
+## Compose band math and classification in a GPUGraph
+
+Bind packed raster bands by name to compute NDVI and select dense vegetation. The
+classification consumes both the NDVI values and their validity flags. Only the selection
+mask is returned, so the graph manages the two intermediate bands.
+
+```ts
+import {GPUGraph} from '@luma.gl/graph/gpu-core';
+import {gpuRasterBandMath, gpuRasterThreshold} from '@luma.gl/graph/gpu-raster';
+
+const graph = new GPUGraph();
+graph.addInput('nearInfrared', {type: 'vector', format: 'uint32'});
+graph.addInput('red', {type: 'vector', format: 'uint32'});
+
+graph
+  .add(gpuRasterBandMath, {
+    width,
+    height,
+    left: {values: 'nearInfrared', noDataValue: 65535, scale: 0.0001},
+    right: {values: 'red', noDataValue: 65535, scale: 0.0001},
+    operation: 'normalized-difference',
+    output: 'ndvi',
+    outputValidity: 'ndviValid'
+  })
+  .add(gpuRasterThreshold, {
+    width,
+    height,
+    input: {values: 'ndvi', validity: 'ndviValid'},
+    threshold: 0.4,
+    output: 'selected'
+  });
+
+const compiledGraph = graph.compile(device, {
+  outputs: {selected: {type: 'vector', format: 'uint32'}}
+});
+const {selected} = await compiledGraph.run({inputs: {nearInfrared, red}});
+```
+
+Supply each band as a single packed GPU vector with `width * height` rows. A threshold may
+also name a packed `float32` graph value with one row, or two rows for a range.
+
 ## Contrast, gamma, and histogram equalization
 
 `GPURasterContrast` transforms calibrated samples while preserving a separate validity mask:

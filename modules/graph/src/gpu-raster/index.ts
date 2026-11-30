@@ -63,6 +63,8 @@ export type {
 export {
   GPURasterCategoricalOverview,
   GPURasterOverview,
+  gpuRasterOverview,
+  gpuRasterCategoricalOverview,
   makeRasterOverviewMetadata
 } from './gpu-raster-overview';
 export type {
@@ -119,7 +121,54 @@ export {GPURasterBufferToTexture} from './gpu-raster-buffer-to-texture';
 export type {GPURasterBufferToTextureProps} from './gpu-raster-buffer-to-texture';
 
 export {GPURasterBandMath} from './gpu-raster-band-math';
+export {
+  gpuRasterBandMath,
+  gpuRasterHistogram,
+  gpuRasterOtsuThreshold,
+  gpuRasterThreshold,
+  type GPURasterBandBinding,
+  type GPURasterBandMathContributionProps,
+  type GPURasterBandMathOperationProps,
+  type GPURasterBandMathResult,
+  type GPURasterHistogramContributionProps,
+  type GPURasterHistogramOperationProps,
+  type GPURasterHistogramResult,
+  type GPURasterOtsuThresholdContributionProps,
+  type GPURasterOtsuThresholdOperationProps,
+  type GPURasterOtsuThresholdResult,
+  type GPURasterThresholdContributionProps,
+  type GPURasterThresholdOperationProps,
+  type GPURasterThresholdResult
+} from './gpu-raster-pixel-operations';
+export {
+  gpuRasterConnectedComponents,
+  gpuRasterCrossTileComponents,
+  type GPURasterCrossTileInput,
+  type GPURasterCrossTileComponentsContributionProps,
+  type GPURasterCrossTileComponentsResult,
+  gpuRasterDenseComponents,
+  gpuRasterRegionMeasurements,
+  type GPURasterConnectedComponentsContributionProps,
+  type GPURasterConnectedComponentsOperationProps,
+  type GPURasterConnectedComponentsResult,
+  type GPURasterDenseComponentsContributionProps,
+  type GPURasterDenseComponentsOperationProps,
+  type GPURasterDenseComponentsResult,
+  type GPURasterRegionMeasurementsContributionProps,
+  type GPURasterRegionMeasurementsOperationProps,
+  type GPURasterRegionMeasurementsResult
+} from './gpu-raster-region-operations';
 export type {GPURasterBandMathOperation, GPURasterBandMathProps} from './gpu-raster-band-math';
+
+export {
+  gpuRasterGradient,
+  gpuRasterSmooth,
+  type GPURasterGradientContributionProps,
+  type GPURasterGradientOperationProps,
+  type GPURasterNeighborhoodResult,
+  type GPURasterSmoothContributionProps,
+  type GPURasterSmoothProps
+} from './gpu-raster-neighborhood-operations';
 
 export {GPURasterNeighborhood} from './gpu-raster-neighborhood';
 export type {
@@ -188,11 +237,17 @@ export type {
   GPURasterContrastProps
 } from './gpu-raster-contrast';
 
-export {GPURasterContourClassifier, GPURasterContours} from './gpu-raster-contours';
+export {
+  gpuRasterContours,
+  GPURasterContourClassifier,
+  GPURasterContours
+} from './gpu-raster-contours';
 export type {
   GPURasterContourClassifierProps,
   GPURasterContourLevel,
-  GPURasterContoursProps
+  GPURasterContoursProps,
+  GPURasterContoursContributionProps,
+  GPURasterContoursResult
 } from './gpu-raster-contours';
 
 export {GPURasterNDVI} from './gpu-raster-ndvi';

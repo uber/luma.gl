@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../utils/graph-dispose';
 import {
   type Buffer,
   type Device,
@@ -405,6 +406,11 @@ export class GPUVector<T extends GPUVectorFormat = GPUVectorFormat> implements G
       throw new Error('GPUVector ownership can only be transferred to the same buffer');
     }
     sourceData.transferBufferOwnership(targetData);
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   /** Releases owned GPU data and detached ownership handles. */

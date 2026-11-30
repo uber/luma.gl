@@ -117,8 +117,8 @@ try {
       rollingResistance: 0.08,
       plane: {halfExtents: [halfExtent, halfExtent]}
     });
-    world.addToGraph(definition);
     try {
+      definition.add(world);
       const graph = await definition.compileAsync();
       const result = {scene, count, halfExtent, positions, velocities, orientations, world, graph};
       resetSpheres(result);

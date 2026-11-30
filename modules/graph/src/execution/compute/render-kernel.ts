@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {graphDispose} from '../../utils/graph-dispose';
 import type {
   Binding,
   RenderPass,
@@ -191,6 +192,11 @@ export class RenderKernel {
     const {bindings = {}, vertexArray, indirectBuffer, indirectOffset = 0} = options;
     this._setPipeline(renderPass, bindings, vertexArray);
     renderPass.drawIndexedIndirect(indirectBuffer, indirectOffset);
+  }
+
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
   }
 
   destroy(): void {

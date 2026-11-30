@@ -10,7 +10,7 @@ import {
   GPUCommandGraphInspector,
   type CompiledGPUCommandGraph
 } from '@luma.gl/graph/gpu-core';
-import {GPUTimeSeries, GPUTimeSeriesEnvelope} from '@luma.gl/graph/gpu-timeseries';
+import {gpuTimeSeriesEnvelope} from '@luma.gl/graph/gpu-timeseries';
 import {GAP_END, GAP_START, INCIDENT_SAMPLE, SAMPLE_COUNT, SERIES, makeTelemetry} from './data';
 
 import {
@@ -60,8 +60,8 @@ export default class TimeSeriesExample extends AnimationLoopTemplate {
     this.canvas = canvas;
     this.range = this.makeBuffer('visible-range', new Uint32Array([0, SAMPLE_COUNT]));
     this.display = this.makeBuffer('display-mode', new Uint32Array([1, 0, 0, 0]));
-    const range = this.makeVector('visible-range', 'uint32x2', this.range, 1);
     const graph = new GPUCommandGraph(device);
+    const range = this.importView(graph, 'visible-range', 'uint32x2', this.range, 1);
     SERIES.forEach((series, channel) => {
       const samples = makeTelemetry(channel);
       // Real separate source batches: the reducer never combines or uploads them implicitly.
@@ -91,14 +91,21 @@ export default class TimeSeriesExample extends AnimationLoopTemplate {
       const identifiers = this.makeBuffer(`identifiers-${channel}`, new Uint32Array(BIN_COUNT * 4));
       const counts = this.makeBuffer(`counts-${channel}`, new Uint32Array(BIN_COUNT * 2));
       this.outputs.push({values: summary, identifiers, counts});
-      new GPUTimeSeriesEnvelope({
+      graph.add(gpuTimeSeriesEnvelope, {
         id: `telemetry-${channel}`,
-        series: new GPUTimeSeries({values, interval: 0.1}),
+        bins: BIN_COUNT,
+        values: graph.importGPUVector(`channel-${channel}`, values),
         range,
-        output: this.makeVector(`summary-${channel}`, 'float32x4', summary, BIN_COUNT),
-        sourceIds: this.makeVector(`identifiers-${channel}`, 'uint32x4', identifiers, BIN_COUNT),
-        counts: this.makeVector(`counts-${channel}`, 'uint32x2', counts, BIN_COUNT)
-      }).addToGraph(graph);
+        output: this.importView(graph, `summary-${channel}`, 'float32x4', summary, BIN_COUNT),
+        sourceIds: this.importView(
+          graph,
+          `identifiers-${channel}`,
+          'uint32x4',
+          identifiers,
+          BIN_COUNT
+        ),
+        counts: this.importView(graph, `counts-${channel}`, 'uint32x2', counts, BIN_COUNT)
+      });
       const model = new Model(device, {
         id: `telemetry-chart-${channel}`,
         source: makeChartShader(channel),
@@ -344,22 +351,18 @@ export default class TimeSeriesExample extends AnimationLoopTemplate {
     return buffer;
   }
 
-  private makeVector<Format extends GPUVectorFormat>(
-    name: string,
+  private importView<Format extends GPUVectorFormat>(
+    graph: GPUCommandGraph,
+    id: string,
     format: Format,
     buffer: Buffer,
     length: number
-  ): GPUVector<Format> {
-    const vector = new GPUVector<Format>({
-      type: 'buffer',
-      name,
-      format,
-      buffer,
-      length,
-      ownsBuffer: false
-    });
-    this.vectors.push(vector);
-    return vector;
+  ) {
+    const handle = graph.importBuffer(
+      {id, byteLength: buffer.byteLength, usage: buffer.usage},
+      buffer
+    );
+    return graph.createDataView(handle, {format, length});
   }
 
   private getFraction(clientX: number): number {

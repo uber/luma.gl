@@ -14,6 +14,9 @@ import {
 import {
   GPUTraceInteraction,
   GPUTraceScene,
+  gpuTraceTimeBuckets,
+  gpuTraceTimeWindow,
+  type GPUTraceTimeWindowResult,
   type GPUTraceInteractionProps
 } from '@luma.gl/graph/gpu-trace';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
@@ -138,6 +141,74 @@ it('GPUTraceInteraction reuses one graph for time, hierarchy, dependency, and sc
   compiled.destroy();
   destroyFixture(fixture);
   void 0;
+});
+
+it('shares a strided trace time window between stable draw rows and interval analytics', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+
+  const fixture = makeFixture(device);
+  const {graph, window} = fixture;
+  const trace = fixture.props.trace;
+  const summary = makeUint32(device, graph, 'summary', [123, 0, 0]);
+  try {
+    const domain = graph.createDataView(window.view.buffer, {format: 'float32', length: 2});
+    graph.add(gpuTraceTimeWindow, {
+      id: 'scene-window',
+      startTimes: trace.startTimes,
+      durations: trace.durations,
+      domain
+    });
+    const {output: timeSelection} = graph.getContribution<GPUTraceTimeWindowResult>('scene-window');
+    new GPUTraceInteraction({...fixture.props, timeSelection}).addToGraph(graph);
+    graph.add(gpuTraceTimeBuckets, {
+      bucketCount: 1,
+      id: 'time-summary',
+      trace,
+      domain,
+      selection: timeSelection,
+      countOutput: graph.createDataView(summary.view.buffer, {
+        format: 'uint32',
+        length: 1,
+        byteOffset: 4
+      }),
+      durationOutput: graph.createDataView(summary.view.buffer, {
+        format: 'float32',
+        length: 1,
+        byteOffset: 8
+      })
+    });
+
+    using compiled = graph.compile();
+    const assertFrame = async (
+      controls: number[],
+      expected: number[],
+      count: number,
+      duration: number
+    ): Promise<void> => {
+      window.buffer.write(Float32Array.from(controls));
+      encode(device, compiled);
+      await assertVisible(fixture, expected, 'display policy preserves canonical draw IDs');
+      const bytes = await summary.buffer.readAsync();
+      const result = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      expect([
+        result.getUint32(0, true),
+        result.getUint32(4, true),
+        result.getFloat32(8, true)
+      ]).toEqual([123, count, duration]);
+    };
+
+    await assertFrame([4, 8, 0], [0, 2], 2, 7);
+    await assertFrame([4, 8, 4], [0], 2, 7);
+    await assertFrame([10, 20, 0], [3], 1, 2);
+    await assertFrame([8, 8, 0], [], 0, 0);
+  } finally {
+    graph.destroy();
+    summary.buffer.destroy();
+    destroyFixture(fixture);
+  }
 });
 
 it('GPUTraceInteraction validates topology, policy lengths, and nonaliasing output contracts', async () => {

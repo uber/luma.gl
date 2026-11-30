@@ -1,13 +1,16 @@
 // luma.gl
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
+import {graphDispose} from '../../utils/graph-dispose';
 import {assert, Buffer, Texture, type Device, type CommandEncoder} from '@luma.gl/core';
 import {Kernel} from '../../execution/compute/kernel';
 import {
   GPUCommandGraph,
+  GPUGraphFrame,
   type CompiledGPUCommandGraph,
   type GPUCommandGraphEncoding
 } from '../../gpu-core/index';
+import {FlowFramePublication, type FlowGraphStep} from './flow-frame';
 import {SphericalFlowField, type SphericalVectorFieldInput} from './spherical-flow-field';
 import {SPHERICAL_FLOW_SHADER} from './spherical-flow-shaders';
 
@@ -55,6 +58,7 @@ export class SphericalFlowGraph {
   private nextField: SphericalFlowField;
   /** Index of the current state buffer. */
   private current = 0;
+  private readonly publication = new FlowFramePublication();
   /** Physical start and end times, omitted for steady fields. */
   private interval: readonly [number, number] | undefined;
   /** Elapsed time within the resident interval. */
@@ -190,15 +194,15 @@ export class SphericalFlowGraph {
           writeByteLength: initial.byteLength
         },
         compile: () => ({
-          encode: ({computePass}) =>
+          encode: ({computePass, getBuffer, getTexture}) =>
             this.kernel.dispatch(computePass, {
               x: Math.ceil(this.particleCount / 128),
               bindings: {
-                parameters: this.uniforms,
-                previous: this.output,
-                next: this.previous,
-                velocityField: this.currentField.texture,
-                nextVelocityField: this.nextField.texture
+                parameters: getBuffer(uniforms),
+                previous: getBuffer(previous),
+                next: getBuffer(next),
+                velocityField: getTexture(currentField),
+                nextVelocityField: getTexture(nextField)
               }
             })
         })
@@ -239,8 +243,16 @@ export class SphericalFlowGraph {
     );
   }
 
-  /** Encode at most 4096 substeps into one dispatch. Submit before recording again or rotating snapshots. */
-  record(encoder: CommandEncoder, deltaTime: number, substeps = 1): GPUCommandGraphEncoding {
+  /** Record a tentative step. The output can feed other GPU work in this frame. */
+  record(frame: GPUGraphFrame, deltaTime: number, substeps?: number): FlowGraphStep;
+  /** Record a step on a raw encoder and advance the CPU state immediately. Submit before reuse. */
+  record(encoder: CommandEncoder, deltaTime: number, substeps?: number): GPUCommandGraphEncoding;
+  record(
+    target: CommandEncoder | GPUGraphFrame,
+    deltaTime: number,
+    substeps = 1
+  ): FlowGraphStep | GPUCommandGraphEncoding {
+    this.publication.assertIdle();
     // Dividing a horizon into equal steps can round one ulp above the requested cap.
     assert(
       Number.isFinite(deltaTime) &&
@@ -262,25 +274,36 @@ export class SphericalFlowGraph {
     [this.particleCount, substeps, this.integrator === 'rk4' ? 4 : 2, 0].forEach((value, index) =>
       view.setUint32(16 + index * 4, value, true)
     );
-    this.uniforms.write(new Uint8Array(bytes));
-    const encoding = this.commandGraph.encode(encoder, {
-      parameters: undefined,
-      buffers: {'sphere-previous': this.output, 'sphere-next': this.previous},
-      textures: {
-        'sphere-field': this.currentField.texture,
-        'sphere-next-field': this.nextField.texture
+    return this.publication.record(
+      target,
+      this.previous,
+      this.output,
+      () => {
+        this.current = 1 - this.current;
+        const increment = duration - this.compensation;
+        const elapsed = this.elapsed + increment;
+        this.compensation = elapsed - this.elapsed - increment;
+        this.elapsed = elapsed;
+        if (
+          this.interval &&
+          Math.abs(this.elapsed - intervalDuration) <= 1e-12 * intervalDuration
+        ) {
+          this.elapsed = intervalDuration;
+          this.compensation = 0;
+        }
+      },
+      encoder => {
+        this.device.writeBufferViaCommandEncoder(encoder, this.uniforms, new Uint8Array(bytes));
+        return this.commandGraph.encode(encoder, {
+          parameters: undefined,
+          buffers: {'sphere-previous': this.output, 'sphere-next': this.previous},
+          textures: {
+            'sphere-field': this.currentField.texture,
+            'sphere-next-field': this.nextField.texture
+          }
+        });
       }
-    });
-    this.current = 1 - this.current;
-    const increment = duration - this.compensation;
-    const elapsed = this.elapsed + increment;
-    this.compensation = elapsed - this.elapsed - increment;
-    this.elapsed = elapsed;
-    if (this.interval && Math.abs(this.elapsed - intervalDuration) <= 1e-12 * intervalDuration) {
-      this.elapsed = intervalDuration;
-      this.compensation = 0;
-    }
-    return encoding;
+    );
   }
 
   /** Submit an interval in batches of at most 4096 substeps, without CPU readback. */
@@ -297,10 +320,10 @@ export class SphericalFlowGraph {
     const deltaTime = boundedDuration / substeps;
     for (let completed = 0; completed < substeps; ) {
       const batchSteps = Math.min(4096, substeps - completed);
-      const encoder = this.device.createCommandEncoder();
+      using frame = new GPUGraphFrame(this.device.createCommandEncoder());
       // Clock subtraction can round the last remainder below its nominal duration.
-      this.record(encoder, Math.min(deltaTime, this.remainingTime / batchSteps), batchSteps);
-      this.device.submit(encoder.finish());
+      this.record(frame, Math.min(deltaTime, this.remainingTime / batchSteps), batchSteps);
+      frame.submit();
       completed += batchSteps;
     }
     return this.output;
@@ -308,6 +331,7 @@ export class SphericalFlowGraph {
 
   /** Rotate a completed snapshot interval, preserving its endpoint field. */
   setNextSnapshot(input: SphericalVectorFieldInput, endTime: number): void {
+    this.publication.assertIdle();
     assert(
       this.interval && this.remainingTime === 0 && Number.isFinite(endTime) && endTime > this.time
     );
@@ -328,8 +352,14 @@ export class SphericalFlowGraph {
     this.compensation = 0;
   }
 
+  /** Releases this object at scope exit. */
+  [graphDispose](): void {
+    this.destroy();
+  }
+
   /** Release all owned resources; callers must finish using recorded commands first. */
   destroy(): void {
+    this.publication.assertIdle();
     this.commandGraph.destroy();
     this.kernel.destroy();
     this.uniforms.destroy();
