@@ -15,6 +15,8 @@ import {
 import {Computation, Model} from '@luma.gl/engine';
 import {
   DrawCommandBuffer,
+  getViewBindingRange,
+  getViewElementOffset,
   GPUCommandGraph,
   GPUCommandGraphEncoding,
   GPUSort,
@@ -25,6 +27,7 @@ import {
   type GraphDataView,
   type GraphImportedBuffer
 } from '@luma.gl/graph/gpu-core';
+import type {GPUVector} from '@luma.gl/graph/gpu-data';
 import {bindSplatPipeline} from './splat-render-pipeline';
 import {GPUSplatData} from './splat-data';
 import {
@@ -52,6 +55,8 @@ export type GPUSplatGraphRendererProps = Omit<
   SplatRendererProps,
   'depthCompare' | 'depthWriteEnabled' | 'depthConvention'
 > & {
+  /** Borrowed packed uint32 flags with one chunk per source batch. Zero rejects a row. */
+  selectionMask?: GPUVector<'uint32'>;
   /** Color used when the graph opens its single default-framebuffer render pass. */
   clearColor?: [number, number, number, number];
   /** Optional final row count used to reserve one persistent progressively populated graph. */
@@ -83,6 +88,7 @@ type ResolvedGPUSplatGraphRendererProps = {
   cameraPosition: [number, number, number];
   sphericalHarmonicsDegree: SplatSphericalHarmonicsDegree;
   semanticFilter?: SplatSemanticFilter;
+  selectionMask?: GPUVector<'uint32'>;
   sortMode: SplatSortMode;
   alphaCutoff: number;
   screenSizeCutoffPixels: number;
@@ -121,7 +127,8 @@ const MINIMUM_SEMANTIC_SELECTION_CAPACITY = 64;
 
 type SourceSlotColumnName =
   | (typeof SOURCE_SLOT_COLUMNS)[number]['name']
-  | (typeof FEATURE_SOURCE_SLOT_COLUMNS)[number]['name'];
+  | (typeof FEATURE_SOURCE_SLOT_COLUMNS)[number]['name']
+  | 'selectionMask';
 
 /**
  * WebGPU-only Gaussian renderer composed entirely from reusable GPU command-graph nodes.
@@ -195,6 +202,7 @@ export class GPUSplatGraphRenderer {
       cameraPosition: [...(props.cameraPosition ?? [0, 0, 0])],
       sphericalHarmonicsDegree: props.sphericalHarmonicsDegree ?? 3,
       ...(props.semanticFilter ? {semanticFilter: props.semanticFilter} : {}),
+      ...(props.selectionMask ? {selectionMask: props.selectionMask} : {}),
       sortMode: 'global',
       alphaCutoff: props.alphaCutoff ?? props.opacityThreshold ?? 1 / 255,
       screenSizeCutoffPixels: props.screenSizeCutoffPixels ?? 0,
@@ -351,6 +359,12 @@ export class GPUSplatGraphRenderer {
       this.requiresEncoding = true;
     }
 
+    if ('selectionMask' in props) {
+      // The producer may have updated the same GPU buffer since the previous preparation.
+      this.props.selectionMask = props.selectionMask;
+      this.requiresEncoding = true;
+    }
+
     const updates: Partial<ResolvedGPUSplatGraphRendererProps> = {
       ...(props.alphaCutoff !== undefined || props.opacityThreshold !== undefined
         ? {alphaCutoff: props.alphaCutoff ?? props.opacityThreshold}
@@ -477,6 +491,7 @@ export class GPUSplatGraphRenderer {
       this.hasPresentedContent = true;
       return this.lastEncoding;
     }
+    this.validateSelectionMask();
     if (this.requiresGraphRebuild) {
       this.rebuildGraph();
     }
@@ -884,6 +899,7 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
       4
     );
     const semanticIds = this.importSourceSlotBuffer(graph, batchIndex, 'semanticIds', 4);
+    const selectionMask = this.importSourceSlotBuffer(graph, batchIndex, 'selectionMask', 4);
 
     graph.addComputePass({
       id: `gaussian-splat-features-batch-${batchIndex}`,
@@ -892,6 +908,7 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
         {buffer: sphericalHarmonics, usage: 'storage-read'},
         {buffer: semanticIds, usage: 'storage-read'},
         {buffer: semanticSelections, usage: 'storage-read'},
+        {buffer: selectionMask, usage: 'storage-read'},
         {buffer: projectedRecords, usage: 'storage-read-write'},
         {buffer: depthKeys, usage: 'storage-read-write'},
         {buffer: drawCommands, usage: 'storage-read-write'},
@@ -911,15 +928,20 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
               !batch ||
               batch.length === 0 ||
               (!this.props.semanticFilter &&
+                !this.props.selectionMask &&
                 (!batch.sphericalHarmonics || this.props.sphericalHarmonicsDegree === 0))
             ) {
               return;
             }
+            const selection = this.props.selectionMask?.data[batchIndex];
             computation.setBindings({
               positions: getBuffer(positions),
               sphericalHarmonics: getBuffer(sphericalHarmonics),
               semanticIds: getBuffer(semanticIds),
               semanticSelections: getBuffer(semanticSelections),
+              selectionMask: selection
+                ? {buffer: getBuffer(selectionMask), ...getViewBindingRange(selection)}
+                : getBuffer(selectionMask),
               projectedRecords: getBuffer(projectedRecords),
               depthKeys: getBuffer(depthKeys),
               drawCommands: getBuffer(drawCommands),
@@ -981,8 +1003,29 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
           ? 1
           : 0;
       featureIntegerValues[10] = this.props.semanticFilter ? 1 : 0;
+      const selection = this.props.selectionMask?.data[batchIndex];
+      featureIntegerValues[11] = selection ? getViewElementOffset(selection) + 1 : 0;
       this.batchFeatureUniforms[batchIndex].write(new Uint8Array(featureData));
       batchOffset += batch?.length ?? 0;
+    }
+  }
+
+  private validateSelectionMask(): void {
+    const mask = this.props.selectionMask;
+    if (!mask) return;
+    // The mask follows the current borrowed frontier, including empty source batches.
+    assert(mask.format === 'uint32' && mask.data.length === this.batches.length);
+    for (const [batchIndex, chunk] of mask.data.entries()) {
+      // Each flag is a packed word in live storage on the renderer's device.
+      assert(
+        chunk.length === this.batches[batchIndex].length &&
+          chunk.byteStride === 4 &&
+          chunk.rowByteLength === 4 &&
+          chunk.byteOffset % 4 === 0 &&
+          !chunk.buffer.destroyed &&
+          chunk.buffer.device === this.device &&
+          (chunk.buffer.usage & Buffer.STORAGE) !== 0
+      );
     }
   }
 
@@ -992,6 +1035,9 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
       if (batch.length === 0) {
         continue;
       }
+      const selection = this.props.selectionMask?.data[batchIndex];
+      if (selection)
+        overrides[getSourceSlotBufferId(batchIndex, 'selectionMask')] = selection.buffer;
       for (const {name} of SOURCE_SLOT_COLUMNS) {
         overrides[getSourceSlotBufferId(batchIndex, name)] = batch[name].data[0].buffer;
       }

@@ -75,7 +75,7 @@ The caller owns command submission. Within an existing animation loop, pass the 
 command encoder to `renderer.encode(...)` and let the loop submit normally. The graph opens its own
 default-framebuffer render pass. To compose with other draws, call `renderer.prepare(commandEncoder)`
 before opening the host pass, then `renderer.draw(renderPass)` inside it. An unchanged camera and
-source reuse the prepared buffers. Submit preparation before any draw that consumes it.
+source reuse the prepared buffers. Record preparation before any draw that consumes it.
 
 ### Constructor options
 
@@ -90,6 +90,7 @@ tone-mapping options from `SplatRenderer`, plus the following graph-specific pro
 | `cameraPosition` | `[number, number, number]` | World-space camera position used to evaluate directional source radiance directly on the GPU. |
 | `sphericalHarmonicsDegree` | `0 \| 1 \| 2 \| 3` | Highest fully prepared spherical-harmonic band evaluated by graph projection. |
 | `semanticFilter` | `SplatSemanticFilter` | GPU-resident include/exclude class selection and unlabeled-source visibility. |
+| `selectionMask` | `GPUVector<'uint32'>` | Borrowed GPU row flags in source batch order. Zero excludes a row before global sorting. |
 
 `clearColor`, `expectedSplatCount`, and `expectedBatchCount` are constructor-only options.
 `setProps(...)` accepts mutable camera, styling, semantic-filter, and borrowed-source updates.
@@ -151,6 +152,29 @@ indirect count once while retaining the compiled graph; subsequent empty frames 
 Calling `setProps(...)`, `appendData(...)`, or `updateRows(...)` on a retained source batch marks
 the next frame dirty; a stationary, unchanged scene is not repeatedly projected or sorted. Source
 row updates and compatible frontier restoration reuse the compiled graph and caller-owned buffers.
+
+### Use a graph-produced selection
+
+A graph can write a selection into a caller-owned `GPUVector<'uint32'>`. Give the vector one
+packed storage chunk per retained splat batch, with matching row counts and order. For example,
+pass `selectionGraph.importGPUVector('mask', selectionMask)` as the `mask` destination to
+`gpuCrossfilterSelection`.
+
+```ts
+compiledSelection.encode(commandEncoder, {parameters: undefined});
+renderer.setProps({selectionMask});
+renderer.prepare(commandEncoder);
+
+const renderPass = commandEncoder.beginRenderPass({framebuffer});
+renderer.draw(renderPass);
+renderPass.end();
+device.submit(commandEncoder.finish());
+```
+
+Set the mask again after the producer changes its GPU contents, even when the vector object
+is the same. The renderer reuses its compiled graph and combines the mask with its existing
+culling and semantic filters. Set `selectionMask: undefined` to draw without the extra mask.
+Keep the vector and its buffers alive until the renderer is done using them.
 
 ### Reserved capacity and unknown-size streams
 

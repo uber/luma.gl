@@ -6,7 +6,7 @@
 
 import type {ShaderLayout} from '@luma.gl/core';
 import {
-  GPU_SPLAT_FEATURE_SHADER,
+  GPU_SPLAT_UNMASKED_FEATURE_SHADER,
   GPU_SPLAT_PROJECTION_SHADER,
   GPU_SPLAT_RENDER_SHADER
 } from './gpu-splat-graph-shaders';
@@ -114,7 +114,7 @@ export const GPU_PAGED_SPLAT_FEATURE_SHADER = replacePagedShaderSource(
           replacePagedShaderSource(
             replacePagedShaderSource(
               replacePagedShaderSource(
-                GPU_SPLAT_FEATURE_SHADER,
+                GPU_SPLAT_UNMASKED_FEATURE_SHADER,
                 '  semanticFilterActive: u32,\n  padding: u32,\n};',
                 '  semanticFilterActive: u32,\n  padding: u32,\n  colorScale: vec3<f32>,\n};'
               ),

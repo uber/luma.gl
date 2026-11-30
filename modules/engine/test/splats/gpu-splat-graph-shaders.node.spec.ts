@@ -103,9 +103,7 @@ it('GPU Gaussian projection stays within guaranteed WebGPU storage binding limit
 
 it('GPU Gaussian enhancement evaluates harmonics and semantic filters within WebGPU limits', () => {
   const feature = new WgslReflect(GPU_SPLAT_FEATURE_SHADER);
-  expect(feature.storage.length, 'directional radiance and semantics need only seven buffers').toBe(
-    7
-  );
+  expect(feature.storage.length, 'directional radiance and visibility fit eight buffers').toBe(8);
   expect(
     feature.storage.map(resource => ({name: resource.name, location: resource.binding})),
     'borrows separate source-owned coefficient and semantic buffers without packing source rows'
@@ -132,7 +130,7 @@ it('GPU Gaussian enhancement evaluates harmonics and semantic filters within Web
     {name: 'hasIncludeSelection', offset: 32},
     {name: 'includeUnlabeled', offset: 36},
     {name: 'semanticFilterActive', offset: 40},
-    {name: 'padding', offset: 44}
+    {name: 'selectionOffsetPlusOne', offset: 44}
   ]);
   expect(
     GPU_SPLAT_FEATURE_SHADER,

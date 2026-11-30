@@ -10,7 +10,13 @@ import {
   makeGPUSplatData,
   type SplatSource
 } from '@luma.gl/engine/splats';
-import {getTestDevices} from '@luma.gl/core/test-utils';
+import {getTestDevices, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+import {
+  gpuCrossfilterSelection,
+  type GPUCrossfilterSelectionResult
+} from '@luma.gl/graph/gpu-crossfilter';
+import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 
 it('GPUSplatGraphRenderer projects, culls, globally sorts, and indirectly draws preserved WebGPU batches', async () => {
   const devices = await getTestDevices(['webgpu']);
@@ -111,6 +117,96 @@ it('GPUSplatGraphRenderer projects, culls, globally sorts, and indirectly draws 
   }
 
   void 0;
+});
+
+it('consumes and refreshes a graph-produced selection in splat source row order', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice('core');
+  if (!device) return skip();
+
+  const firstBatch = makeGPUSplatData(device, makeBrowserGraphSplatSource([0.2, 0.9], 0));
+  const secondBatch = makeGPUSplatData(device, makeBrowserGraphSplatSource([0.6, 0.4, 0.3], 2));
+  const renderer = new GPUSplatGraphRenderer(device, {
+    data: [firstBatch, secondBatch],
+    viewportSize: [32, 32]
+  });
+  const input = device.createBuffer({
+    data: Uint32Array.of(1, 2, 2, 3, 1),
+    usage: Buffer.STORAGE
+  });
+  const maskBuffer = device.createBuffer({byteLength: 280, usage: Buffer.STORAGE});
+  using graph = new GPUCommandGraph(device);
+
+  // Borrow two chunks in one allocation, both at nonzero byte offsets.
+  const mask = new GPUVector({
+    type: 'data',
+    name: 'splat-selection',
+    data: [
+      new GPUData({buffer: maskBuffer, format: 'uint32', length: 2, byteOffset: 8}),
+      new GPUData({buffer: maskBuffer, format: 'uint32', length: 3, byteOffset: 268})
+    ]
+  });
+  const categories = new GPUVector({
+    type: 'data',
+    name: 'categories',
+    data: [
+      new GPUData({buffer: input, format: 'uint32', length: 2}),
+      new GPUData({buffer: input, format: 'uint32', length: 3, byteOffset: 8})
+    ]
+  });
+  try {
+    graph.add(gpuCrossfilterSelection, {
+      id: 'brush',
+      kind: 'range',
+      input: graph.importGPUVector('categories', categories),
+      mask: graph.importGPUVector('mask', mask)
+    });
+    const brush = graph.getContribution<GPUCrossfilterSelectionResult>('brush');
+    using compiled = graph.compile();
+
+    const checkRows = async (expectedIds: number[], range?: [number, number]): Promise<void> => {
+      const encoder = device.createCommandEncoder();
+      try {
+        if (range) {
+          brush.setRange(range);
+          compiled.encode(encoder, {parameters: undefined});
+        }
+        renderer.setProps({selectionMask: range ? mask : undefined});
+        expect(renderer.prepare(encoder)).toBeDefined();
+        device.submit(encoder.finish());
+      } finally {
+        encoder.destroy();
+      }
+      const drawBytes = await renderer.drawCommands.buffer.readAsync();
+      expect(new DataView(drawBytes.buffer, drawBytes.byteOffset).getUint32(4, true)).toBe(
+        expectedIds.length
+      );
+      const ids = await renderer.sortedIndexBuffer!.readAsync();
+      expect(Array.from(new Uint32Array(ids.buffer, ids.byteOffset, expectedIds.length))).toEqual(
+        expectedIds
+      );
+    };
+
+    await checkRows([1, 2, 3, 4, 0]);
+    const originalGraph = renderer.compiledGraph;
+    await checkRows([1, 2], [2, 2]);
+    await checkRows([4, 0], [1, 1]);
+    await checkRows([], [4, 4]);
+    await checkRows([1, 2, 3, 4, 0]);
+    expect(renderer.compiledGraph).toBe(originalGraph);
+
+    renderer.destroy();
+    expect(maskBuffer.destroyed).toBe(false);
+  } finally {
+    renderer.destroy();
+    firstBatch.destroy();
+    secondBatch.destroy();
+    categories.destroy();
+    mask.destroy();
+    input.destroy();
+    maskBuffer.destroy();
+  }
 });
 
 it('GPUSplatGraphRenderer progressively binds borrowed batches without rebuilding its reserved graph', async () => {
