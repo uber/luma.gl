@@ -91,4 +91,9 @@ export type {
 
 export {CPUProjectionOperation, type CPUProjectionOperationProps} from './cpu-projection-operation';
 
-export {gpuProjectCoordinates, type GPUProjectCoordinatesProps} from './gpu-project-coordinates';
+export {
+  gpuProjectCoordinates,
+  type GPUProjectCoordinatesProps,
+  type GPUProjectCoordinatesContributionProps,
+  type GPUProjectCoordinatesResult
+} from './gpu-project-coordinates';

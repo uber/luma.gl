@@ -3,7 +3,20 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuProj.
 
-import {assert} from '@luma.gl/core';
+import {assert, Buffer} from '@luma.gl/core';
+import {isGraphVectorView, type GPURowView} from '../geospatial/geospatial-utils';
+import {getGPUVectorFormatInfo} from '../gpu-data/gpu-vector-format';
+import {
+  GraphVectorView,
+  type GPUCommandGraph,
+  type GraphDataView
+} from '../gpu-core/gpu-command-graph';
+import {
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor
+} from '../gpu-core/gpu-command-node';
+import {createTransientView} from '../gpu-core/graph-data-view-utils';
 import {GPUCommandOperation} from '../gpu-core/gpu-command-operation';
 import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
 import {CPUProjectionOperation, type CPUProjectionOperationProps} from './cpu-projection-operation';
@@ -23,6 +36,36 @@ export type GPUProjectCoordinatesProps =
     }
   | CPUProjectionOperationProps;
 
+type ProjectedFormat = 'float32x2' | 'float32x4';
+
+/** Fixed projection over concrete GPU coordinate views in an enclosing command graph. */
+export type GPUProjectCoordinatesContributionProps = {
+  id: string;
+  program: CompiledProjection;
+  input: GPURowView<ProjectionInputFormat>;
+  /** Supply a destination with matching row and chunk topology, or use graph scratch. */
+  output?: GPURowView<ProjectedFormat>;
+  /** Optional source-aligned flags. Zero skips projection of that row. */
+  inputValidity?: GPURowView<'uint32'>;
+  /** Pass true to allocate output flags or supply a destination with matching topology. */
+  validity?: true | GPURowView<'uint32'>;
+  /** Pair nonempty chunks on devices with at least nine compute storage bindings. */
+  groupChunks?: boolean;
+};
+
+/** Same row and chunk topology as the input, with format selected by the program's precision. */
+export type GPUProjectCoordinatesResult<
+  Format extends ProjectedFormat = ProjectedFormat,
+  View extends 'data' | 'vector' = 'data' | 'vector'
+> = {
+  readonly output: View extends 'data' ? GraphDataView<Format> : GraphVectorView<Format>;
+  readonly validity?: View extends 'data' ? GraphDataView<'uint32'> : GraphVectorView<'uint32'>;
+};
+
+function getProjectedFormat(program: CompiledProjection): ProjectedFormat {
+  return program.precision === 'double-single' ? 'float32x4' : 'float32x2';
+}
+
 function bindProjectCoordinates(props: CPUProjectionOperationProps): CPUProjectionOperation;
 function bindProjectCoordinates(
   props: GPUProjectCoordinatesProps
@@ -33,7 +76,7 @@ function bindProjectCoordinates(
   if (!('program' in props)) return new CPUProjectionOperation(props);
   const {input, output, program, inputValidity, validity} = props;
   const id = output + '-project-coordinates';
-  const format = program.precision === 'double-single' ? 'float32x4' : 'float32x2';
+  const format = getProjectedFormat(program);
   const inputs = inputValidity === undefined ? [input] : [input, inputValidity];
   const outputs = validity === undefined ? [output] : [output, validity];
   // Projection writes distinct rows and masks without mutating its inputs.
@@ -82,8 +125,75 @@ function bindProjectCoordinates(
   });
 }
 
-/** Project named coordinates, preserving input row and chunk boundaries. */
+/** Project named coordinates or concrete views, preserving input row and chunk boundaries. */
 export const gpuProjectCoordinates = {
   type: 'project-coordinates',
-  bind: bindProjectCoordinates
-} as const satisfies GPUGraphOperation;
+  bind: bindProjectCoordinates,
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    {
+      id,
+      program,
+      input,
+      output,
+      inputValidity,
+      validity,
+      groupChunks
+    }: GPUProjectCoordinatesContributionProps
+  ): GPUCommandGraphContribution<GPUProjectCoordinatesResult> {
+    const projected =
+      output ??
+      allocateProjectionRows(
+        graph,
+        id + '-positions',
+        input,
+        getProjectedFormat(program),
+        Buffer.STORAGE | Buffer.VERTEX | Buffer.COPY_SRC
+      );
+    const projectedValidity =
+      validity === true
+        ? allocateProjectionRows(
+            graph,
+            id + '-validity',
+            input,
+            'uint32',
+            Buffer.STORAGE | Buffer.COPY_SRC
+          )
+        : validity;
+    new GPUProjectionProgram({
+      id,
+      projection: program,
+      positions: input,
+      output: projected,
+      inputValidity,
+      validity: projectedValidity,
+      groupChunks
+    }).addImmutableToGraph(graph);
+    return {result: {output: projected, validity: projectedValidity}, destroy() {}};
+  }
+} as const satisfies GPUGraphOperation &
+  GPUCommandGraphContributor<void, GPUProjectCoordinatesContributionProps>;
+
+function allocateProjectionRows<Parameters, Format extends ProjectedFormat | 'uint32'>(
+  graph: GPUCommandGraph<Parameters>,
+  id: string,
+  input: GPURowView<ProjectionInputFormat>,
+  format: Format,
+  usage: number
+): GPURowView<Format> {
+  if (!isGraphVectorView(input)) return createTransientView(graph, id, format, input.length, usage);
+  const {components, byteLength} = getGPUVectorFormatInfo(format);
+  return new GraphVectorView({
+    id,
+    name: id,
+    format,
+    length: input.length,
+    valueLength: input.length * components,
+    stride: components,
+    byteStride: byteLength,
+    rowByteLength: byteLength,
+    data: input.data.map((chunk, index) =>
+      createTransientView(graph, id + '-' + index, format, chunk.length, usage)
+    )
+  });
+}

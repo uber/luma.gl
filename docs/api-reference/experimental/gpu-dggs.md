@@ -124,6 +124,10 @@ graph.add(gpuDGGSCellBoundary, {id: 'rings', family: 'a5', cells, counts: true})
 const {vertices, counts} = graph.getContribution<GPUDGGSCellBoundaryResult<'float32x2'>>('rings');
 ```
 
+Pass `vertices` directly to `graph.add(gpuProjectCoordinates, {id, input: vertices, program})`
+to project them in the same command graph. Keep the DGGS counts to identify valid rings and
+their closing vertices.
+
 Add one contribution per physical source chunk. Supply `vertices` and `counts` views to
 borrow caller-owned output buffers. Use `counts: true` to allocate a transient count buffer,
 or omit it when the consumer can use the padded slot directly. Input keys and each output

@@ -58,6 +58,29 @@ The WebGPU program supports caller-owned encoding through `compiled.prepare()` w
 inputs. An operation configured with `format` and a CPU `projection` provider uses `run()`.
 The compiled graph exposes this distinction through `supportsCallerOwnedEncoding`.
 
+### Project concrete views inside a command graph
+
+In `GPUCommandGraph`, pass a concrete coordinate view or a chunked vector of views. A
+caller-provided destination must match the input's rows and chunk boundaries. Omit
+`output` to allocate a graph-owned destination. Set `validity: true` to produce an aligned
+mask, or pass a view for the mask. A zero flag can distinguish invalid coordinates from
+a valid position at the origin.
+
+```ts
+graph.add(gpuProjectCoordinates, {
+  id: 'project',
+  program,
+  input: positions,
+  inputValidity,
+  validity: true
+});
+const result = graph.getContribution<GPUProjectCoordinatesResult>('project');
+```
+
+Retrieve the views before compiling and pass them to downstream commands on the same graph.
+The projection parameters are fixed for that occurrence. Use `GPUProjectionProgram.updateProjection()`
+when a compatible program's parameters need to change between encodings.
+
 ## Attribution and licensing
 
 GPU Project is inspired by

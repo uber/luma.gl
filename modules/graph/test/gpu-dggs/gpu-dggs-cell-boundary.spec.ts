@@ -20,7 +20,11 @@ import {
 } from '@luma.gl/graph/gpu-dggs';
 import {GPUCommandGraph, GPUGraph, type GraphDataView} from '@luma.gl/graph/gpu-core';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
-import {compileProjectionProgram, gpuProjectCoordinates} from '@luma.gl/graph/gpu-project';
+import {
+  compileProjectionProgram,
+  gpuProjectCoordinates,
+  type GPUProjectCoordinatesResult
+} from '@luma.gl/graph/gpu-project';
 import {cellToBoundary as getA5Boundary, cellToLonLat as getA5Center} from 'a5-js';
 import {
   cellToBoundary as getH3Boundary,
@@ -438,7 +442,7 @@ it('decodes all five resident boundary families with sliced buffers and per-cell
   }
 });
 
-it('contributes graph-owned boundary slots and counts to the same command submission', async ({
+it('projects graph-owned boundary slots and reads counts to the same command submission', async ({
   skip
 }) => {
   const device = await getWebGPUTestDevice();
@@ -459,6 +463,17 @@ it('contributes graph-owned boundary slots and counts to the same command submis
     expect(vertices.length).toBe(2 * getDGGSCellBoundaryCapacity('h3'));
     expect(vertices.buffer.transient).toBe(true);
     expect(counts!.buffer.transient).toBe(true);
+    graph.add(gpuProjectCoordinates, {
+      id: 'projection',
+      input: vertices,
+      program: compileProjectionProgram({
+        precision: 'local-f32',
+        operations: [{type: 'unit', factor: 2}]
+      })
+    });
+    const {output: projected} =
+      graph.getContribution<GPUProjectCoordinatesResult<'float32x2', 'data'>>('projection');
+    expect(projected.length).toBe(vertices.length);
     const destination = graph.importBuffer(
       {id: 'readback', byteLength: output.byteLength, usage: output.usage},
       output
@@ -466,7 +481,7 @@ it('contributes graph-owned boundary slots and counts to the same command submis
     graph.addCopyPass({
       id: 'inspect-boundary',
       resources: [
-        {buffer: vertices, usage: 'copy-source'},
+        {buffer: projected, usage: 'copy-source'},
         {buffer: counts!, usage: 'copy-source'},
         {buffer: destination, usage: 'copy-destination'}
       ],
@@ -478,13 +493,13 @@ it('contributes graph-owned boundary slots and counts to the same command submis
             size: 8
           });
           commandEncoder.copyBufferToBuffer({
-            sourceBuffer: getBuffer(vertices),
+            sourceBuffer: getBuffer(projected),
             destinationBuffer: getBuffer(destination),
             destinationOffset: 8,
             size: 8
           });
           commandEncoder.copyBufferToBuffer({
-            sourceBuffer: getBuffer(vertices),
+            sourceBuffer: getBuffer(projected),
             destinationBuffer: getBuffer(destination),
             sourceOffset: getDGGSCellBoundaryCapacity('h3') * 8,
             destinationOffset: 16,
@@ -505,8 +520,8 @@ it('contributes graph-owned boundary slots and counts to the same command submis
         0
       ]);
       const coordinates = new Float32Array(bytes.buffer, bytes.byteOffset + 8, 4);
-      expect(coordinates[0]).toBeCloseTo(boundary[0][0], 2);
-      expect(coordinates[1]).toBeCloseTo(boundary[0][1], 2);
+      expect(coordinates[0]).toBeCloseTo(boundary[0][0] * 2, 2);
+      expect(coordinates[1]).toBeCloseTo(boundary[0][1] * 2, 2);
       expect(Array.from(coordinates.slice(2))).toEqual([0, 0]);
     } finally {
       encoder.destroy();
