@@ -398,6 +398,7 @@ export class WebGPUDevice extends Device {
     if (error) throw error;
   }
 
+  /** Submits the command buffer and manages profiling and temporary resource lifetimes. */
   private submitCommandBuffer(
     commandBuffer: WebGPUCommandBuffer | undefined,
     checked: boolean

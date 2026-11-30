@@ -128,6 +128,7 @@ export class GPUGraphFrame {
     }
   }
 
+  /** Finishes the frame encoder after checking that it and its device are still live. */
   private finishRecording() {
     if (this.device.isLost) throw new Error('Cannot submit a graph frame on a lost device');
     if (this.commandEncoder.destroyed) throw new Error('Graph frame encoder is already closed');
