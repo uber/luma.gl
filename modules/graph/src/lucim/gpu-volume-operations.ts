@@ -4,7 +4,13 @@
 
 import {assert} from '@luma.gl/core';
 import {
+  createTransientView,
   gpuCommand,
+  gpuCommandGraphContribution,
+  type GPUCommandGraph,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor,
+  type GraphDataView,
   type GPUCommandOperationContext,
   type GPUCommandProps,
   type GPUGraphOperation
@@ -15,7 +21,9 @@ import {
   GPUVolumeDilation,
   GPUVolumeErosion,
   GPUVolumeOpening,
+  type GPUVolumeBinaryMorphologyProps,
   type GPUVolumeDilationProps,
+  type GPUVolumeGrayscaleMorphologyProps,
   type GPUVolumeMorphologyBaseProps,
   type GPUVolumeMorphologyMode
 } from './gpu-volume-morphology';
@@ -25,6 +33,7 @@ import {
 } from './gpu-volume-connected-components';
 import {
   GPUVolumeRegionMeasurements,
+  type GPUVolumeRegionMeasurementOutputs,
   type GPUVolumeRegionMeasurementsProps
 } from './gpu-volume-region-measurements';
 import type {GPUVolumeBufferChannel, GPUVolumeScalarFormat} from './types';
@@ -48,6 +57,23 @@ export type GPUVolumeThresholdOperationProps = Omit<
   threshold: number | readonly [number, number] | string;
   output: string;
   outputValidity?: string;
+};
+
+/** Classify concrete volume views and optionally provide a destination for each output. */
+export type GPUVolumeThresholdContributionProps = Omit<
+  GPUVolumeThresholdProps,
+  'id' | 'output' | 'outputValidity'
+> & {
+  id: string;
+  output?: GraphDataView<'uint32'>;
+  /** Pass true to allocate a validity view, or supply a borrowed view. */
+  outputValidity?: GraphDataView<'uint32'> | true;
+};
+
+/** Borrowed threshold mask and optional validity from a command graph contribution. */
+export type GPUVolumeThresholdResult = {
+  readonly output: GraphDataView<'uint32'>;
+  readonly outputValidity?: GraphDataView<'uint32'>;
 };
 
 /** Produce a classification mask and optionally preserve observation validity. */
@@ -84,8 +110,22 @@ export const gpuVolumeThreshold = {
         return [];
       }
     );
+  },
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    props: GPUVolumeThresholdContributionProps
+  ): GPUCommandGraphContribution<GPUVolumeThresholdResult> {
+    const length = validateVolumeDimensions(props, props.id);
+    const output = props.output ?? createTransientView(graph, props.id + '-mask', 'uint32', length);
+    const outputValidity =
+      props.outputValidity === true
+        ? createTransientView(graph, props.id + '-validity', 'uint32', length)
+        : props.outputValidity;
+    new GPUVolumeThreshold({...props, output, outputValidity}).addToGraph(graph);
+    return {result: {output, outputValidity}, destroy() {}};
   }
-} as const satisfies GPUGraphOperation;
+} as const satisfies GPUGraphOperation &
+  GPUCommandGraphContributor<void, GPUVolumeThresholdContributionProps>;
 
 /** Dilation, erosion, opening or closing over one dense volume. */
 export type GPUVolumeMorphologyOperationProps = Omit<
@@ -99,6 +139,27 @@ export type GPUVolumeMorphologyOperationProps = Omit<
   /** Defaults to grayscale. Binary morphology consumes and produces uint32 masks. */
   mode?: GPUVolumeMorphologyMode;
 };
+
+/** Concrete morphology inputs, with optional borrowed value and validity destinations. */
+export type GPUVolumeMorphologyContributionProps = {
+  id: string;
+  operation: GPUVolumeMorphologyOperationProps['operation'];
+  outputValidity?: GraphDataView<'uint32'>;
+} & (
+  | (Omit<GPUVolumeBinaryMorphologyProps, 'id' | 'output' | 'outputValidity'> & {
+      output?: GraphDataView<'uint32'>;
+    })
+  | (Omit<GPUVolumeGrayscaleMorphologyProps, 'id' | 'output' | 'outputValidity'> & {
+      output?: GraphDataView<'float32'>;
+    })
+);
+
+/** Binary or grayscale morphology values and their observation flags. */
+export type GPUVolumeMorphologyResult<Format extends 'uint32' | 'float32' = 'uint32' | 'float32'> =
+  {
+    readonly output: GraphDataView<Format>;
+    readonly outputValidity: GraphDataView<'uint32'>;
+  };
 
 const MORPHOLOGY = {
   dilate: GPUVolumeDilation,
@@ -156,8 +217,34 @@ export const gpuVolumeMorphology = {
         return [];
       }
     );
+  },
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    {operation, ...props}: GPUVolumeMorphologyContributionProps
+  ): GPUCommandGraphContribution<GPUVolumeMorphologyResult> {
+    const length = validateVolumeDimensions(props, props.id);
+    const outputValidity =
+      props.outputValidity ?? createTransientView(graph, props.id + '-validity', 'uint32', length);
+    const Morphology = MORPHOLOGY[operation];
+    const concrete: GPUVolumeDilationProps =
+      props.mode === 'binary'
+        ? {
+            ...props,
+            output:
+              props.output ?? createTransientView(graph, props.id + '-mask', 'uint32', length),
+            outputValidity
+          }
+        : {
+            ...props,
+            output:
+              props.output ?? createTransientView(graph, props.id + '-values', 'float32', length),
+            outputValidity
+          };
+    new Morphology(concrete).addToGraph(graph);
+    return {result: {output: concrete.output, outputValidity}, destroy() {}};
   }
-} as const satisfies GPUGraphOperation;
+} as const satisfies GPUGraphOperation &
+  GPUCommandGraphContributor<void, GPUVolumeMorphologyContributionProps>;
 
 /** Name the foreground mask, sparse labels, and GPU convergence results. */
 export type GPUVolumeConnectedComponentsOperationProps = Omit<
@@ -169,6 +256,27 @@ export type GPUVolumeConnectedComponentsOperationProps = Omit<
   outputValidity: string;
   converged: string;
   iterationCount?: string;
+};
+
+/** Concrete foreground channel, with optional borrowed segmentation destinations. */
+export type GPUVolumeConnectedComponentsContributionProps = Omit<
+  GPUVolumeConnectedComponentsProps,
+  'id' | 'output' | 'outputValidity' | 'converged' | 'iterationCount'
+> & {
+  id: string;
+  output?: GraphDataView<'uint32'>;
+  outputValidity?: GraphDataView<'uint32'>;
+  converged?: GraphDataView<'uint32'>;
+  /** Pass true to allocate an iteration counter, or supply a borrowed view. */
+  iterationCount?: GraphDataView<'uint32'> | true;
+};
+
+/** Sparse labels, observation validity, and stabilization diagnostics. */
+export type GPUVolumeConnectedComponentsResult = {
+  readonly output: GraphDataView<'uint32'>;
+  readonly outputValidity: GraphDataView<'uint32'>;
+  readonly converged: GraphDataView<'uint32'>;
+  readonly iterationCount?: GraphDataView<'uint32'>;
 };
 
 /** Label connected voxels with sparse one-based roots and fail-closed validity. */
@@ -213,8 +321,33 @@ export const gpuVolumeConnectedComponents = {
         return [];
       }
     );
+  },
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    props: GPUVolumeConnectedComponentsContributionProps
+  ): GPUCommandGraphContribution<GPUVolumeConnectedComponentsResult> {
+    const length = validateVolumeDimensions(props, props.id);
+    const output =
+      props.output ?? createTransientView(graph, props.id + '-labels', 'uint32', length);
+    const outputValidity =
+      props.outputValidity ?? createTransientView(graph, props.id + '-validity', 'uint32', length);
+    const converged =
+      props.converged ?? createTransientView(graph, props.id + '-converged', 'uint32', 1);
+    const iterationCount =
+      props.iterationCount === true
+        ? createTransientView(graph, props.id + '-iteration-count', 'uint32', 1)
+        : props.iterationCount;
+    new GPUVolumeConnectedComponents({
+      ...props,
+      output,
+      outputValidity,
+      converged,
+      iterationCount
+    }).addToGraph(graph);
+    return {result: {output, outputValidity, converged, iterationCount}, destroy() {}};
   }
-} as const satisfies GPUGraphOperation;
+} as const satisfies GPUGraphOperation &
+  GPUCommandGraphContributor<void, GPUVolumeConnectedComponentsContributionProps>;
 
 /** Measure populations and index-space bounds for named one-based labels. */
 export type GPUVolumeRegionMeasurementsOperationProps = Omit<
@@ -227,6 +360,24 @@ export type GPUVolumeRegionMeasurementsOperationProps = Omit<
   capacity?: number;
   output: {voxelCounts: string; minimumCoordinates: string; maximumCoordinates: string};
   overflow: string;
+};
+
+/** Concrete labels with optional borrowed destinations for measurements and overflow. */
+export type GPUVolumeRegionMeasurementsContributionProps = Omit<
+  GPUVolumeRegionMeasurementsProps,
+  'id' | 'output' | 'overflow'
+> & {
+  id: string;
+  /** Defaults to the supplied output length or the voxel count. */
+  capacity?: number;
+  output?: GPUVolumeRegionMeasurementOutputs;
+  overflow?: GraphDataView<'uint32'>;
+};
+
+/** Counts and bounds indexed by sparse label, plus the overflow flag. */
+export type GPUVolumeRegionMeasurementsResult = {
+  readonly output: Readonly<GPUVolumeRegionMeasurementOutputs>;
+  readonly overflow: GraphDataView<'uint32'>;
 };
 
 /** Produce populations, bounds, and capacity overflow without reading labels back. */
@@ -272,8 +423,27 @@ export const gpuVolumeRegionMeasurements = {
         return [];
       }
     );
+  },
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    {capacity, ...props}: GPUVolumeRegionMeasurementsContributionProps
+  ): GPUCommandGraphContribution<GPUVolumeRegionMeasurementsResult> {
+    const length =
+      capacity ?? props.output?.voxelCounts.length ?? validateVolumeDimensions(props, props.id);
+    // A borrowed destination determines the capacity; any explicit capacity must match.
+    assert(!props.output || props.output.voxelCounts.length === length);
+    const output = props.output ?? {
+      voxelCounts: createTransientView(graph, props.id + '-counts', 'uint32', length),
+      minimumCoordinates: createTransientView(graph, props.id + '-minimum', 'uint32x3', length),
+      maximumCoordinates: createTransientView(graph, props.id + '-maximum', 'uint32x3', length)
+    };
+    const overflow =
+      props.overflow ?? createTransientView(graph, props.id + '-overflow', 'uint32', 1);
+    new GPUVolumeRegionMeasurements({...props, output, overflow}).addToGraph(graph);
+    return {result: {output, overflow}, destroy() {}};
   }
-} as const satisfies GPUGraphOperation;
+} as const satisfies GPUGraphOperation &
+  GPUCommandGraphContributor<void, GPUVolumeRegionMeasurementsContributionProps>;
 
 type VolumeVectorFormat = GPUVolumeScalarFormat | 'uint32x3';
 

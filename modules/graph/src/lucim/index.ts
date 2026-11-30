@@ -57,8 +57,16 @@ export {
 } from './gpu-volume-operations';
 export type {
   GPUVolumeChannelBinding,
+  GPUVolumeConnectedComponentsContributionProps,
   GPUVolumeConnectedComponentsOperationProps,
+  GPUVolumeConnectedComponentsResult,
+  GPUVolumeMorphologyContributionProps,
   GPUVolumeMorphologyOperationProps,
+  GPUVolumeMorphologyResult,
+  GPUVolumeRegionMeasurementsContributionProps,
   GPUVolumeRegionMeasurementsOperationProps,
-  GPUVolumeThresholdOperationProps
+  GPUVolumeRegionMeasurementsResult,
+  GPUVolumeThresholdContributionProps,
+  GPUVolumeThresholdOperationProps,
+  GPUVolumeThresholdResult
 } from './gpu-volume-operations';

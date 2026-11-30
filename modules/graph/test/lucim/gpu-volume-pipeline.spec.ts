@@ -10,10 +10,10 @@ import {
   gpuVolumeMorphology,
   gpuVolumeRegionMeasurements,
   gpuVolumeThreshold,
-  GPUVolumeConnectedComponents,
-  GPUVolumeDilation,
-  GPUVolumeRegionMeasurements,
-  GPUVolumeThreshold
+  type GPUVolumeConnectedComponentsResult,
+  type GPUVolumeMorphologyResult,
+  type GPUVolumeRegionMeasurementsResult,
+  type GPUVolumeThresholdResult
 } from '@luma.gl/graph/lucim';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {expect, it, vi} from 'vitest';
@@ -27,6 +27,7 @@ it('composes named volume operations without losing nodata or submitting between
   const grid = {width: 3, height: 1, depth: 2};
   const voxels = new GPUVector({
     type: 'buffer',
+    name: 'voxels',
     format: 'sint32',
     length: 6,
     ownsBuffer: true,
@@ -34,6 +35,7 @@ it('composes named volume operations without losing nodata or submitting between
   });
   const validity = new GPUVector({
     type: 'buffer',
+    name: 'validity',
     format: 'uint32',
     length: 6,
     ownsBuffer: true,
@@ -41,6 +43,7 @@ it('composes named volume operations without losing nodata or submitting between
   });
   const cutoff = new GPUVector({
     type: 'buffer',
+    name: 'cutoff',
     format: 'float32',
     length: 1,
     ownsBuffer: true,
@@ -158,7 +161,7 @@ it('GPU Volume Algorithms composes segmentation, measurements, and the region-si
   );
   const thresholdMask = makeBuffer(device, voxelCount);
   const dilatedMask = makeBuffer(device, voxelCount);
-  const morphologyValidity = makeBuffer(device, voxelCount);
+  const sourceValidity = makeBuffer(device, new Uint32Array(voxelCount).fill(1));
   const labels = makeBuffer(device, voxelCount);
   const labelValidity = makeBuffer(device, voxelCount);
   const converged = makeBuffer(device, 1);
@@ -171,13 +174,6 @@ it('GPU Volume Algorithms composes segmentation, measurements, and the region-si
   const sourceView = importView(graph, 'source', source, 'float32', voxelCount);
   const thresholdView = importView(graph, 'threshold-mask', thresholdMask, 'uint32', voxelCount);
   const dilatedView = importView(graph, 'dilated-mask', dilatedMask, 'uint32', voxelCount);
-  const morphologyValidityView = importView(
-    graph,
-    'morphology-validity',
-    morphologyValidity,
-    'uint32',
-    voxelCount
-  );
   const labelView = importView(graph, 'labels', labels, 'uint32', voxelCount);
   const labelValidityView = importView(
     graph,
@@ -187,17 +183,27 @@ it('GPU Volume Algorithms composes segmentation, measurements, and the region-si
     voxelCount
   );
 
-  new GPUVolumeThreshold({
+  graph.add(gpuVolumeThreshold, {
     id: 'select-seeds',
     width,
     height,
     depth,
-    input: {id: 'density', format: 'float32', values: sourceView},
+    input: {
+      id: 'density',
+      format: 'float32',
+      values: sourceView,
+      validity: importView(graph, 'source-validity', sourceValidity, 'uint32', voxelCount)
+    },
     output: thresholdView,
+    outputValidity: true,
     threshold: 0.5
-  }).addToGraph(graph);
-  new GPUVolumeDilation({
+  });
+  const seeds = graph.getContribution<GPUVolumeThresholdResult>('select-seeds');
+  expect(seeds.output).toBe(thresholdView);
+  expect(seeds.outputValidity?.length).toBe(voxelCount);
+  graph.add(gpuVolumeMorphology, {
     id: 'expand-seeds',
+    operation: 'dilate',
     mode: 'binary',
     width,
     height,
@@ -206,11 +212,16 @@ it('GPU Volume Algorithms composes segmentation, measurements, and the region-si
     structuringElement: 'octahedron',
     borderMode: 'constant',
     borderValue: 0,
-    input: {id: 'seed-mask', format: 'uint32', values: thresholdView},
-    output: dilatedView,
-    outputValidity: morphologyValidityView
-  }).addToGraph(graph);
-  new GPUVolumeConnectedComponents({
+    input: {
+      id: 'seed-mask',
+      format: 'uint32',
+      values: seeds.output,
+      validity: seeds.outputValidity
+    },
+    output: dilatedView
+  });
+  const expanded = graph.getContribution<GPUVolumeMorphologyResult<'uint32'>>('expand-seeds');
+  graph.add(gpuVolumeConnectedComponents, {
     id: 'label-expanded-seeds',
     width,
     height,
@@ -218,8 +229,8 @@ it('GPU Volume Algorithms composes segmentation, measurements, and the region-si
     input: {
       id: 'expanded-seeds',
       format: 'uint32',
-      values: dilatedView,
-      validity: morphologyValidityView
+      values: expanded.output,
+      validity: expanded.outputValidity
     },
     output: labelView,
     outputValidity: labelValidityView,
@@ -227,14 +238,16 @@ it('GPU Volume Algorithms composes segmentation, measurements, and the region-si
     iterationCount: importView(graph, 'iteration-count', iterationCount, 'uint32', 1),
     connectivity: 6,
     maximumIterations: 8
-  }).addToGraph(graph);
-  new GPUVolumeRegionMeasurements({
+  });
+  const components =
+    graph.getContribution<GPUVolumeConnectedComponentsResult>('label-expanded-seeds');
+  graph.add(gpuVolumeRegionMeasurements, {
     id: 'measure-expanded-seeds',
     width,
     height,
     depth,
-    labels: labelView,
-    labelValidity: labelValidityView,
+    labels: components.output,
+    labelValidity: components.outputValidity,
     output: {
       voxelCounts: importView(graph, 'voxel-counts', voxelCounts, 'uint32', voxelCount),
       minimumCoordinates: importView(
@@ -253,13 +266,16 @@ it('GPU Volume Algorithms composes segmentation, measurements, and the region-si
       )
     },
     overflow: importView(graph, 'overflow', overflow, 'uint32', 1)
-  }).addToGraph(graph);
+  });
+  const measurements =
+    graph.getContribution<GPUVolumeRegionMeasurementsResult>('measure-expanded-seeds');
+  expect(measurements.output.voxelCounts.length).toBe(voxelCount);
 
   const compiled = graph.compile();
   const renderer = new VolumeLabRenderer(device, {
     dataset: {metadata: {width, height, depth}},
     sourceValues: source,
-    sourceValidity: morphologyValidity,
+    sourceValidity,
     thresholdMask,
     componentLabels: labels,
     componentValidity: labelValidity,
@@ -361,7 +377,7 @@ it('GPU Volume Algorithms composes segmentation, measurements, and the region-si
     source,
     thresholdMask,
     dilatedMask,
-    morphologyValidity,
+    sourceValidity,
     labels,
     labelValidity,
     converged,
