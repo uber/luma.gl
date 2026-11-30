@@ -208,6 +208,10 @@ export class WebGPUDevice extends Device {
     }
   }
 
+  protected override async waitForSubmittedWork(): Promise<void> {
+    await Promise.race([this.handle.queue.onSubmittedWorkDone(), this.lost]);
+  }
+
   get isLost(): boolean {
     return this._isLost;
   }

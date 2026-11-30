@@ -110,6 +110,36 @@ it('WebGLDevice#destroy marks the device lost', async () => {
   expect(device.isLost, 'destroy synchronously marks the device lost').toBe(true);
 });
 
+it('WebGLDevice async disposal drains a borrowed context and releases its fence', async () => {
+  const gl = document.createElement('canvas').getContext('webgl2')!;
+  const device = await webgl2Adapter.attach(gl);
+  const fence = device.createFence();
+  const createFence = vi.spyOn(device, 'createFence').mockReturnValueOnce(fence);
+
+  await device[Symbol.asyncDispose]();
+
+  expect(createFence).toHaveBeenCalledOnce();
+  expect(fence.isSignaled()).toBe(true);
+  expect(fence.destroyed).toBe(true);
+  expect(device.isLost).toBe(true);
+  expect(gl.isContextLost()).toBe(false);
+});
+
+it('WebGLDevice drains again when a reused wrapper enters another scope', async () => {
+  const device = await webgl2Adapter.create({createCanvasContext: true, _reuseDevices: true});
+  const createFence = vi.spyOn(device, 'createFence');
+
+  try {
+    await device[Symbol.asyncDispose]();
+    expect(device.isLost).toBe(false);
+    await device[Symbol.asyncDispose]();
+    expect(createFence).toHaveBeenCalledTimes(2);
+    expect(device.isLost).toBe(false);
+  } finally {
+    device.loseDevice();
+  }
+});
+
 it('WebGLDevice rejects resource creation while its context is lost', async () => {
   const device = await webgl2Adapter.create({createCanvasContext: true, debug: false});
   const resourceCounts = device.statsManager.getStats('Resource Counts');

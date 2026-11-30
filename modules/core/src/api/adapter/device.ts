@@ -4,6 +4,7 @@
 
 import {StatsManager, lumaStats} from '../utils/stats-manager';
 import {log} from '../utils/log';
+import {asyncDisposeSymbol, disposeSymbol} from '../utils/disposal-symbols';
 import {uid} from '../utils/uid';
 import type {VertexFormat, VertexFormatInfo} from '../../shadertypes/vertex-types/vertex-formats';
 import type {
@@ -599,6 +600,8 @@ export abstract class Device {
   /** Internal timestamp query set used when GPU timing collection is enabled for this device. */
   protected _debugGPUTimeQuery: QuerySet | null = null;
 
+  private disposalPromise?: Promise<void>;
+
   constructor(props: DeviceProps) {
     this.props = {...Device.defaultProps, ...props};
     this.id = this.props.id || uid(this[Symbol.toStringTag].toLowerCase());
@@ -606,6 +609,37 @@ export abstract class Device {
 
   /** Releases the wrapper and its owned native handle. */
   abstract destroy(): void;
+
+  /** Releases the device when leaving a using scope. */
+  [disposeSymbol](): void {
+    this.destroy();
+  }
+
+  /** Waits for previously submitted GPU work, then releases the device. */
+  [asyncDisposeSymbol](): Promise<void> {
+    this.disposalPromise ??= this.disposeAsync().finally(() => {
+      // A reused WebGL wrapper stays live after destroy() and can be used in another scope.
+      if (!this.isLost) {
+        this.disposalPromise = undefined;
+      }
+    });
+    return this.disposalPromise;
+  }
+
+  /** Backends with queued GPU work override this hook to wait for completion. */
+  protected waitForSubmittedWork(): Promise<void> {
+    return Promise.resolve();
+  }
+
+  private async disposeAsync(): Promise<void> {
+    try {
+      if (!this.isLost) {
+        await this.waitForSubmittedWork();
+      }
+    } finally {
+      this.destroy();
+    }
+  }
 
   // TODO - just expose the shadertypes decoders?
 

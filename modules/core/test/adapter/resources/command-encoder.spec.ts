@@ -134,14 +134,16 @@ it('Transient command resources release core stats', async () => {
         : undefined;
     const beforeStats = getResourceStats(device);
 
-    const renderPass = device.beginRenderPass({clearColor: [0, 0, 0, 0], framebuffer});
-    const duringRenderPassStats = getResourceStats(device);
-    expect(
-      duringRenderPassStats.renderPasssActive - beforeStats.renderPasssActive,
-      `${device.type} beginRenderPass increments RenderPasss Active`
-    ).toBe(1);
-
-    renderPass.end();
+    {
+      using renderPass = device.beginRenderPass({clearColor: [0, 0, 0, 0], framebuffer});
+      expect(renderPass.destroyed).toBe(false);
+      const duringRenderPassStats = getResourceStats(device);
+      expect(
+        duringRenderPassStats.renderPasssActive - beforeStats.renderPasssActive,
+        `${device.type} beginRenderPass increments RenderPasss Active`
+      ).toBe(1);
+    }
+    device.submit();
 
     const afterRenderPassStats = getResourceStats(device);
     expect(
