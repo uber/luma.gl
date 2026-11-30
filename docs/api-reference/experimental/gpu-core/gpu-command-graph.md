@@ -325,6 +325,12 @@ submitted history or discards the pending state and the encoder. Use a dedicated
 stage resource writes on it if those writes also need to be discardable. The texture pairs remain
 owned by their original caller.
 
+Use `await frame.submitChecked()` in place of `frame.submit()` to validate the WebGPU queue
+submission before publishing history. The promise resolves once WebGPU accepts the submission
+and the frame publishes its history, without waiting for execution to finish. If submission fails,
+the promise rejects and the frame discards its pending history. Calling `complete()` while
+validation is pending leaves settlement to the checked submission.
+
 Pass that same frame to `RayTracingSceneRenderer.render(options, frame)` to stage the ray tracer's
 camera, sampling counters, acceleration work, and history with other command graphs. Discarding
 a frame keeps the last submitted ray-tracing state.
