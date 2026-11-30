@@ -1409,3 +1409,7 @@ GPU execution and precision techniques.
 `CPUProjectionOperation` runs a prepared math.gl projection on CPU coordinate chunks in
 GPUGraph or GPUSimpleGraph, with executor-managed readback and upload. See
 [CPU coordinate projection](/docs/api-reference/graph/gpu-simple-graph#cpu-coordinate-projection).
+
+## Related imports
+
+- [`@luma.gl/graph/gpu-project/benchmarks`](../graph/entry-points/gpu-project-benchmarks.md) Run and compare the workloads used to measure this GPU operation family.

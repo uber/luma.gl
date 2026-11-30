@@ -7,3 +7,7 @@ logical operation as several physical passes.
 For application code, start with the [graph authoring guide](../getting-started.md).
 Use `run()` for graph-managed submission. When `compiled.supportsCallerOwnedEncoding`
 is true, use `prepare()` to append commands to your own encoder.
+
+## Related imports
+
+- [`@luma.gl/graph/gpu-graph/diagnostics`](gpu-graph-diagnostics.md) Inspect a compiled graph with `inspectGPUGraphCompilation`. Observe command encodings with `GPUCommandGraphInspector`, capture buffers with `GPUBufferCapture`, and tune kernel selection with `GPUCommandGraphAutotuner`.

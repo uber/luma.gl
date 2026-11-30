@@ -113,3 +113,7 @@ validation, and performance for each family.
   operations.
 - [GPU Dataframe](./gpu-dataframe) analyzes columnar records rather than graph topology.
 - [GPU Trace](./gpu-trace) adds trace-specific dependency and hierarchy semantics.
+
+## Related imports
+
+- [`@luma.gl/graph/gpu-graph-algorithms/benchmarks`](../graph/entry-points/gpu-graph-algorithms-benchmarks.md) Run and compare the workloads used to measure this GPU operation family.

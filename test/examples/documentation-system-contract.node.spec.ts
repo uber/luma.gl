@@ -136,6 +136,13 @@ describe('documentation system contracts', () => {
       'developer/dev-tools/llm-friendly-test-setup',
       'developer/dev-tools/playwright'
     ]);
+    // Nested package entries are reached through links on their owning sidebar page.
+    for (const file of markdownFiles.filter(file => tocRoutes.has(getRouteForFile(file)))) {
+      const source = readFileSync(file, 'utf8');
+      for (const [, target] of source.matchAll(/\[`@luma\.gl\/[^`]+`\]\(([^)]+\.mdx?)\)/g)) {
+        allowedStandaloneRoutes.add(getRouteForFile(join(dirname(file), target)));
+      }
+    }
     const orphaned = [...curatedRoutes].filter(
       route => !tocRoutes.has(route) && !allowedStandaloneRoutes.has(route)
     );
@@ -149,6 +156,7 @@ describe('documentation system contracts', () => {
         if (typeof item === 'string') flattened.push(item.replace(/\/README$/, ''));
         else if (item.type === 'doc') flattened.push(item.id.replace(/\/README$/, ''));
         else if (item.type === 'category') {
+          expect(item.link?.type, item.label).toBe('doc');
           if (item.link) flattened.push(item.link.id.replace(/\/README$/, ''));
           visit(item.items);
         }

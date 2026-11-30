@@ -146,7 +146,7 @@ describe('GPGPU example catalog navigation', () => {
     collectGraphCategories(documentationTableOfContents);
     expect(graphCategories).toHaveLength(1);
     const crossfilterCategory = graphCategories[0].items.find(
-      entry => typeof entry !== 'string' && entry.label === '@luma.gl/graph/gpu-crossfilter'
+      entry => typeof entry !== 'string' && entry.label === '/gpu-crossfilter'
     );
     expect(crossfilterCategory).toBeDefined();
     expect(crossfilterCategory).toMatchObject({id: 'api-reference/experimental/gpu-crossfilter'});

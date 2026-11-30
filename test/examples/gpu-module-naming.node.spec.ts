@@ -185,11 +185,12 @@ describe('experimental GPU module naming', () => {
     }
   });
 
-  test('nests every published luma.gl import under its package and parent subpath', () => {
+  test('lists direct package imports and documents nested imports on the parent page', () => {
     type DocumentationCategory = {
       label: string;
       items: Array<string | DocumentationCategory>;
       id?: string;
+      link?: {id: string};
     };
     const documentation = JSON.parse(
       readFileSync(path.join(process.cwd(), 'docs/table-of-contents.json'), 'utf8')
@@ -202,15 +203,24 @@ describe('experimental GPU module naming', () => {
         readFileSync(path.join(process.cwd(), 'modules', moduleName, 'package.json'), 'utf8')
       ) as {exports: Record<string, unknown>};
       for (const subpath of Object.keys(manifest.exports).filter(key => key.startsWith('./'))) {
-        let section = packageSection;
-        let label = packageName;
-        for (const segment of subpath.slice(2).split('/')) {
-          label += `/${segment}`;
-          section = section?.items?.find(
-            (item): item is DocumentationCategory =>
-              typeof item !== 'string' && item.label === label
+        const [parent, nested] = subpath.slice(2).split('/');
+        const section = packageSection?.items.find(
+          (item): item is DocumentationCategory =>
+            typeof item !== 'string' && item.label === '/' + parent
+        );
+        expect(section, subpath).toBeDefined();
+        if (nested) {
+          const page = path.join('docs', String(section?.id || section?.link?.id));
+          const source = readFileSync(
+            existsSync(page + '.md') ? page + '.md' : page + '.mdx',
+            'utf8'
           );
-          expect(section, label).toBeDefined();
+          expect(source).toContain(packageName + subpath.slice(1));
+          expect(
+            section?.items?.some(
+              item => typeof item !== 'string' && item.label?.endsWith('/' + nested)
+            )
+          ).toBeFalsy();
         }
       }
     }

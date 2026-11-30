@@ -248,3 +248,7 @@ reference centers. It rejects invalid cells, compares every output component wit
 range-checks geographic centers, verifies vector normalization, and returns distributions rather
 than a single best-case sample. Use `referenceTolerance` to override the default `0.03°` geographic
 or `0.002` unit-vector component tolerance.
+
+## Related imports
+
+- [`@luma.gl/graph/gpu-dggs/benchmarks`](../graph/entry-points/gpu-dggs-benchmarks.md) Run and compare the workloads used to measure this GPU operation family.

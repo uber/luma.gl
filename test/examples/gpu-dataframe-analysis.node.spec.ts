@@ -48,7 +48,7 @@ describe('GPU Dataframe documentation and opt-in Arrow benchmark integration', (
 
     expect(graphCategories).toHaveLength(1);
     const dataframesCategory = graphCategories[0].items.find(
-      entry => typeof entry !== 'string' && entry.label === '@luma.gl/graph/gpu-dataframe'
+      entry => typeof entry !== 'string' && entry.label === '/gpu-dataframe'
     );
     expect(dataframesCategory).toBeDefined();
     expect(dataframesCategory).toMatchObject({link: {id: GPU_DATAFRAME_DOCUMENT_IDENTIFIER}});

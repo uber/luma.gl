@@ -61,7 +61,7 @@ describe('GPU Graph GPU-resident graph analytics documentation', () => {
     expect(graphDocumentation).toContain('<ExperimentalDocsTabs active="gpu-graph" />');
     expect(sidebar.match(/"api-reference\/experimental\/gpu-graph"[,\]\s]/gu)).toHaveLength(1);
     expect(sidebar).toMatch(
-      /"label": "@luma.gl\/graph\/gpu-graph-algorithms"[\s\S]*?"api-reference\/experimental\/gpu-graph"/u
+      /"label": "\/gpu-graph-algorithms"[\s\S]*?"api-reference\/experimental\/gpu-graph"/u
     );
     expect(experimentalTabs).toContain("| 'gpu-graph'");
     expect(experimentalTabs).toContain("href: '/docs/api-reference/experimental/gpu-graph'");

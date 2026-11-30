@@ -112,3 +112,7 @@ chunks remain borrowed, and destroying aggregate vectors must not destroy borrow
 adapters append independent batches; packing or merging remains an explicit caller decision.
 Readback remains asynchronous and explicit. `GPUVector.format` describes stored GPU bytes;
 Arrow type metadata supports conversion and readback rather than replacing the GPU format.
+
+## Related imports
+
+- [`@luma.gl/graph/arrow/adapters`](../graph/entry-points/arrow-adapters.md) Low-level integration helpers expose Arrow field lookup, validity buffers, and polygon tessellation to adapter authors. Applications can upload and read vectors through the parent [Arrow entry](/docs/api-reference/arrow).

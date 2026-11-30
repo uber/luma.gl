@@ -75,7 +75,6 @@ describe('getting-started onboarding', () => {
     expect(websiteStyles).toContain('.container:has(.luma-example-page):not(:has(> .row))');
     expect(developerGuide?.items).toEqual(
       expect.arrayContaining([
-        'community',
         'developer-guide/contributing',
         'developer-guide/testing',
         {type: 'doc', id: 'developer-guide/releasing', label: 'Releasing'},
@@ -94,7 +93,7 @@ describe('getting-started onboarding', () => {
     expect(JSON.stringify(tableOfContents)).toContain('capabilities/gpu-data-compute');
     expect(tableOfContents[0]).toMatchObject({
       label: 'Overview',
-      items: expect.arrayContaining(['README'])
+      link: {type: 'doc', id: 'README'}
     });
 
     expect(onboardingSource).toMatch(

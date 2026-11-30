@@ -462,3 +462,9 @@ This first pass accepts explicit command-graph resource references. SimpleGraph
 expression outputs still connect through explicit output-target buffers; automatic
 semantic-value resolution and multi-chunk drawing are follow-ups. Uniform buffers,
 storage textures, and index/indirect draw inputs are not part of this initial API.
+
+## Related imports
+
+- [`@luma.gl/graph/gpu-simple-graph/cpu`](entry-points/gpu-simple-graph-cpu.md) Use the CPU operations for a reusable simple graph.
+- [`@luma.gl/graph/gpu-simple-graph/webgl`](entry-points/gpu-simple-graph-webgl.md) Use the WebGL operations for a reusable simple graph.
+- [`@luma.gl/graph/gpu-simple-graph/webgpu`](entry-points/gpu-simple-graph-webgpu.md) Use the WebGPU operations for a reusable simple graph.
