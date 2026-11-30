@@ -5,11 +5,15 @@
 `@luma.gl/graph/gpu-h3` decodes GPU-resident H3 cell indexes into center coordinates. It covers every H3 resolution, pentagon topology, and face transition while retaining one output row per input cell.
 
 ```
-import {GPUH3CellProjection} from '@luma.gl/graph/gpu-h3';
+import {gpuDGGSCellProjection} from '@luma.gl/graph/gpu-dggs';
 
 
 
-new GPUH3CellProjection({
+graph.add(gpuDGGSCellProjection, {
+
+  id: 'centers',
+
+  family: 'h3',
 
   cells,
 
@@ -19,10 +23,10 @@ new GPUH3CellProjection({
 
   projection: 'unit-vector'
 
-}).addToGraph(graph);
+});
 ```
 
-The operation is the H3-typed adapter over the shared [`GPUDGGSCellProjection`](https://luma.gl/next/docs/api-reference/experimental/gpu-dggs.md) primitive. It adds no family-specific JavaScript overhead.
+The [shared DGGS operation](https://luma.gl/next/docs/api-reference/experimental/gpu-dggs.md) selects the H3 kernel when you pass `family: 'h3'`.
 
 ## Try it on this device[​](#try-it-on-this-device "Direct link to Try it on this device")
 

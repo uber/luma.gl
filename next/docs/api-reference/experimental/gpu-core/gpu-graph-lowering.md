@@ -24,7 +24,7 @@
 ```
 GPUGraph
 
-  GPUOperation
+  GPUGraphOperationInstance
 
   Composite
 
@@ -43,7 +43,7 @@ execution graph
 
 ## Lowering registry[​](#lowering-registry "Direct link to Lowering registry")
 
-`GPUOperationLowering` descriptors map semantic operation types to backend implementations. Supply a readonly array to the compiler; it takes an immutable snapshot and combines it with the built-in lowerings. Operations do not import WebGPU APIs or mutate a command graph.
+`GPUGraphOperationLowering` descriptors map semantic operation types to backend implementations. Supply a readonly array to the compiler; it takes an immutable snapshot and combines it with the built-in lowerings. Operations do not import WebGPU APIs or mutate a command graph.
 
 A WebGPU compiler can flatten a composite because WebGPU has no child-graph primitive. A future CUDA compiler could preserve the same composite as a CUDA child graph when that improves execution.
 
@@ -85,7 +85,7 @@ Loops without runtime predicates can already lower by bounded unrolling. Runtime
 
 ## Execution primitives[​](#execution-primitives "Direct link to Execution primitives")
 
-Semantic operations use registered backend lowerers. Concrete `GPUGraphPrimitive` objects return nodes through `getCommandNodes(graph)`; their decision is recorded as `explicit-command-nodes`. Construction may allocate graph-owned scratch but cannot schedule work. There is no legacy mutation fallback.
+Semantic operations use registered backend lowerers. Concrete `GPUGraphCommandProducer` objects return nodes through `getCommandNodes(graph)`; their decision is recorded as `explicit-command-nodes`. Construction may allocate graph-owned scratch but cannot schedule work. There is no legacy mutation fallback.
 
 ## Why record decisions?[​](#why-record-decisions "Direct link to Why record decisions?")
 

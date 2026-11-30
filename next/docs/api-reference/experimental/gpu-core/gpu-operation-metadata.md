@@ -15,7 +15,7 @@ Operation metadata describes logical inputs, outputs, workload, and constraints 
 | **Expected work**        | Reports problem size while leaving command counts and dispatch geometry to lowering. |
 | **Chunks**               | Shape metadata describes logical data; physical chunk handling remains explicit.     |
 | **Conditions / budgets** | Consumed during planning and inspection, with no GPU work of its own.                |
-| **Neighborhood**         | GPUOperation metadata → planner decisions → backend lowering report.                 |
+| **Neighborhood**         | GPUGraphOperationInstance metadata → planner decisions → backend lowering report.    |
 
 **Cost**Small CPU-side records retained for diagnostics and planning.
 
@@ -23,7 +23,7 @@ Operation metadata describes logical inputs, outputs, workload, and constraints 
 
 ## Why operations need metadata[​](#why-operations-need-metadata "Direct link to Why operations need metadata")
 
-`GPUOperation` preserves semantic computation above `GPUCommandGraph` command nodes. Identity and hierarchy are enough to display a program tree, but a planner needs a little more information to reason about the computation without decoding WGSL or bindings.
+`GPUGraphOperationInstance` preserves semantic computation above `GPUCommandGraph` command nodes. Identity and hierarchy are enough to display a program tree, but a planner needs a little more information to reason about the computation without decoding WGSL or bindings.
 
 Operation metadata answers four questions:
 
@@ -167,7 +167,7 @@ This gives an inspector both algorithm-level meaning and operation-level detail.
 The intended layering is:
 
 ```
-GPUOperation
+GPUGraphOperationInstance
 
   semantic identity
 

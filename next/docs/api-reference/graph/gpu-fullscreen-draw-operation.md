@@ -1,13 +1,13 @@
-# GPUFullscreenDrawOperation
+# gpuDrawFullscreen
 
-`GPUFullscreenDrawOperation` draws one fullscreen triangle into an operation-owned texture. It uses the same description in `GPUGraph` and WebGPU `GPUSimpleGraph`, including named inputs, scalar parameters, output targets, and caller-owned encoding. No engine model is required.
+`gpuDrawFullscreen` draws one fullscreen triangle into an operation-owned texture. It uses the same description in `GPUGraph` and WebGPU `GPUSimpleGraph`, including named inputs, scalar parameters, output targets, and caller-owned encoding. No engine model is required.
 
 Start with [texture values and execution bindings](https://luma.gl/next/docs/api-reference/graph/gpu-graph-textures.md) for texture ownership and selected-view rules.
 
 ## Color adjustment on either graph[​](#color-adjustment-on-either-graph "Direct link to Color adjustment on either graph")
 
 ```
-import {GPUGraph, GPUFullscreenDrawOperation} from '@luma.gl/graph';
+import {GPUGraph, gpuDrawFullscreen} from '@luma.gl/graph';
 
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
@@ -19,7 +19,7 @@ graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
 
 graph.addInput('gain', {type: 'scalar', format: 'float32'});
 
-graph.add(new GPUFullscreenDrawOperation({
+graph.add(gpuDrawFullscreen.bind({
 
   inputs: {imageTexture: 'image'},
 
@@ -53,15 +53,15 @@ fn shade(textureCoordinates: vec2<f32>) -> vec4<f32> {
 
 
 
-const compiled = graph.compile(device, {outputs: {result: {type: 'texture', format: 'rgba8unorm'}}});
+const compiledGraph = graph.compile(device, {outputs: {result: {type: 'texture', format: 'rgba8unorm'}}});
 
-const {result} = await compiled.run({inputs: {image: sourceTexture, gain: 0.5}});
+const {result} = await compiledGraph.run({inputs: {image: sourceTexture, gain: 0.5}});
 
 // Consume result, then release caller-owned storage.
 
 result.destroy();
 
-compiled.destroy();
+compiledGraph.destroy();
 ```
 
 The executable example is `examples/v10/gpu-simple-graph/src/color-adjustment.ts`. The image and gain can change on every invocation without changing the authored graph.
@@ -94,7 +94,7 @@ As with other texture operations, output targets must have the required render-a
 
 Parameters use existing scalar declarations: `float32`, `sint32`, or `uint32`. The shader reads them as `parameters.field`, with corresponding WGSL `f32`, `i32`, or `u32` types. Supply input scalars in `run({inputs: ...})` or `prepare({inputs: ...})`.
 
-A parameter may also reference a scalar produced by an earlier operation. For example, add `new GPUExpressionOperation({output: 'effectiveGain', expression: 'gain * 2'})` before the pass, then use `parameters: {gain: 'effectiveGain'}`. Both executors transfer that scalar on the GPU, without readback. Each invocation has independent parameter storage.
+A parameter may also reference a scalar produced by an earlier operation. For example, add `gpuExpression.bind({output: 'effectiveGain', expression: 'gain * 2'})` before the pass, then use `parameters: {gain: 'effectiveGain'}`. Both executors transfer that scalar on the GPU, without readback. Each invocation has independent parameter storage.
 
 GPUGraph lowers parameter transfers and rendering into ordinary dependency-tracked copy/render nodes. SimpleGraph encodes the same transfers and render kernel through its own execution scope. Shader passes can be interleaved with expressions and copies in `run()`.
 

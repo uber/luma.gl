@@ -311,11 +311,11 @@ new GPURasterHistogram({
 
 
 
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 
 const encoder = device.createCommandEncoder();
 
-compiled.encode(encoder, {parameters: undefined});
+compiledGraph.encode(encoder, {parameters: undefined});
 
 device.submit(encoder.finish());
 ```

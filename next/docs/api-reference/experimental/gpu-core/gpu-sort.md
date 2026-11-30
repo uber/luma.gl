@@ -108,11 +108,11 @@ graph.add(sort);
 
 
 
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 
 const commandEncoder = device.createCommandEncoder({id: 'sort-records'});
 
-compiled.encode(commandEncoder, {parameters: undefined});
+compiledGraph.encode(commandEncoder, {parameters: undefined});
 
 device.submit(commandEncoder.finish());
 ```

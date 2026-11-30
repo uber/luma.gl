@@ -154,9 +154,9 @@ graph.add(solver);
 
 const {initialResidualSquared, residualSquared, breakdown} = solver.getResult();
 
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 
-compiled.encode(encoder, {parameters: undefined});
+compiledGraph.encode(encoder, {parameters: undefined});
 ```
 
 `iterations` is a maximum budget. `toleranceSquared` is an absolute squared residual threshold, defaulting to `1e-12`. Every encoding starts from the current solution and computes `rhs - A * solution`. An already-converged initial guess performs no solver updates. GPU predicates stop later updates when the residual reaches the tolerance; no per-iteration CPU readback is required.

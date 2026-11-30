@@ -107,10 +107,10 @@ Imported buffers, textures, external textures, `GPUData`, and `GPUVectorLike` ch
 
 ## Extension libraries[​](#extension-libraries "Direct link to Extension libraries")
 
-Small algorithm libraries can implement the structural `GPUGraphPrimitive` interface:
+Small algorithm libraries can implement the structural `GPUGraphCommandProducer` interface:
 
 ```
-class GPUAlgorithm implements GPUGraphPrimitive {
+class GPUAlgorithm implements GPUGraphCommandProducer {
 
   getCommandNodes<Parameters>(graph: GPUCommandGraph<Parameters>): readonly GPUCommandNode<Parameters>[] {
 
@@ -141,7 +141,9 @@ class GPUAlgorithm implements GPUGraphPrimitive {
 graph.add(new GPUAlgorithm());
 ```
 
-`graph.add(node)` accepts command nodes, leaf primitives, groups exposing `getNodes()`, and arrays. Groups return child primitives or nested groups without receiving a graph. The graph recursively expands them in depth-first order and calls `getCommandNodes(graph)` on leaves before scheduling their compute, render, and copy nodes. `GPUNode<Parameters>` describes this structural input. It rejects additions after compilation, before invoking the primitive. Use `getCommandNodes(graph)` directly when you need to inspect or transform nodes before scheduling them with `addGPUCommandNodes(graph, nodes)`.
+Pass a `GPUGraphNode<Parameters>` to `GPUCommandGraph.add()`. A node can be a concrete command, a producer, a group exposing `getNodes()`, or an array of nodes. The command graph passes itself to each producer's `getCommandNodes(graph)` and recursively expands the result in depth-first order. Concrete compute, render, and copy commands are scheduled in that order. Additions after compilation fail before any producer is invoked.
+
+To inspect a producer's results before scheduling, call `getCommandNodes(graph)` directly. Pass the returned list to `graph.add(nodes)` to expand nested producers. Use `addGPUCommandNodes(graph, nodes)` when the list contains only concrete commands.
 
 A primitive only declares resources and constructs nodes. It does not compile the graph, encode commands, submit work, or read results back. This keeps ownership and scheduling with the application and allows independently authored primitives to compose without a runtime registry.
 
@@ -313,7 +315,7 @@ graph.addComputePass({
 
 
 
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 
 const histories = new GPUGraphFrameHistory(
 
@@ -333,7 +335,7 @@ function encodeFrame(camera: CameraSnapshot, shouldPresent: boolean) {
 
   const bindings = histories.beginFrame(frame, {camera});
 
-  compiled.encode(frame.commandEncoder, {
+  compiledGraph.encode(frame, {
 
     parameters: undefined,
 
@@ -483,11 +485,11 @@ graph.addRenderPass({
 
 
 
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 
-compiled.encode(commandEncoder, {parameters: {framebuffer: firstTarget}});
+compiledGraph.encode(commandEncoder, {parameters: {framebuffer: firstTarget}});
 
-compiled.encode(otherCommandEncoder, {parameters: {framebuffer: secondTarget}});
+compiledGraph.encode(otherCommandEncoder, {parameters: {framebuffer: secondTarget}});
 ```
 
 Changing the compatible framebuffer does not recompile the graph, and both framebuffers remain caller-owned. The graph still opens and closes the render pass; acquiring or destroying the framebuffer and submitting each command encoder remain the application's responsibilities. Render pipelines must match the selected target's color and depth/stencil formats, so callers should recreate incompatible pipelines when those formats change.
@@ -556,6 +558,8 @@ function encodeBackgroundStep(): void {
 ```
 
 `getExecutionPlan()` is a dry run: it returns immutable step boundaries, complete static cost totals, and an oversized-step count before commands enter the GPU queue. This lets an application explain expensive work, lower its budget, or require confirmation without speculative execution. Progress from `encodeNext()` is based on planned submissions, so it remains stable when nodes have very different costs.
+
+Use `{breakBeforeNode: 'present'}` when a caller owns the timing of a specific scheduled node. For example, a splat renderer can encode projection and sorting, draw the prepared data into a host pass, and resume its standalone presentation later. The named node starts a new step. Tighter budgets can split the preceding work into multiple steps. Submit steps in order on the same queue.
 
 Every execution carries an explicit `interactive`, `normal`, or `background` latency priority. The graph exposes it on the immutable plan and every returned step so an application scheduler can arbitrate several ready executions without guessing from graph IDs. Priority does not reorder nodes or bypass dependencies.
 
@@ -904,9 +908,9 @@ See [Buffers and textures](https://luma.gl/next/docs/api-reference/experimental/
 Pass `{kernelMetadata: 'layout'}` to `graph.compile()` or `graph.compileAsync()` to include declared entry points, workgroup dimensions, and binding layouts in preflight. Use `'source'` to also include available WGSL. Default compilation omits these details.
 
 ```
-const compiled = graph.compile({kernelMetadata: 'layout'});
+const compiledGraph = graph.compile({kernelMetadata: 'layout'});
 
-inspector.registerGraph(compiled);
+inspector.registerGraph(compiledGraph);
 
 const nodes = inspector.getSnapshot().graphs[0].preflight?.nodes;
 ```

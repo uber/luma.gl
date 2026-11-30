@@ -30,11 +30,13 @@ Use this contributor when current and baseline traces already share a stable den
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {GPUTraceComparison} from '@luma.gl/graph/gpu-trace';
+import {gpuTraceComparison, type GPUTraceComparisonResult} from '@luma.gl/graph/gpu-trace';
 
 
 
-new GPUTraceComparison({
+graph.add(gpuTraceComparison, {
+
+  id: 'comparison',
 
   current: {counts, durationMeans, errorRates},
 
@@ -50,26 +52,14 @@ new GPUTraceComparison({
 
   threshold: 0.25,
 
-  output: {
+  output: {summary}
 
-    countDeltas,
+});
 
-    durationDeltas,
-
-    durationRatios,
-
-    errorRateDeltas,
-
-    scores,
-
-    regressionMask,
-
-    summary
-
-  }
-
-}).addToGraph(graph);
+const result = graph.getContribution<GPUTraceComparisonResult>('comparison');
 ```
+
+In this example, `summary` is a caller-owned four-word GPU view for compact readback. Omitted outputs are graph-owned. Pass the result views to downstream GPU passes before compiling. `result.stats` describes the operation's static sizing.
 
 The primitive operates on group summaries rather than canonical span rows. This keeps storage and dispatch cost proportional to the operation dictionary even when each trace contains tens of millions of spans. A renderer can map `scores` or `regressionMask` back to spans through the same dense group ID.
 

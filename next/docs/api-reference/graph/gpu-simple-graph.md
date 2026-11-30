@@ -40,13 +40,13 @@ const graph = new GPUSimpleGraph(device);
 
 graph.addValue('output', output);
 
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 
-const results = await compiled.run(); // results.output is a GPUVector
+const results = await compiledGraph.run(); // results.output is a GPUVector
 
 // Consume results.output on the GPU; readback is explicit.
 
-compiled.destroy(); // after all consumers finish
+compiledGraph.destroy(); // after all consumers finish
 ```
 
 `GPUSimpleGraphValue.upload(data, options)` describes a CPU input. `constant(value)` describes a scalar or vector literal. `fromGPUData(chunk)` borrows an existing GPU chunk. `simpleGraphOperations` exposes the existing GPGPU arithmetic, dot, length, extent, fround, gather, interleave, equalAll, select, sequence, segmentedMap, swizzle, castData, and convertColorData functions with graph-value operands. Their arguments, output layouts, backend support, and numerical behavior are unchanged. These recipes do not extend the operation set supported by WebGL or promise a full GPUCommandGraph lowering.
@@ -96,13 +96,13 @@ const graph = new GPUSimpleGraph(device).add([
 
 ]);
 
-const compiled = graph.compile({outputs: ['result']});
+const compiledGraph = graph.compile({outputs: ['result']});
 
-const {result} = await compiled.run(); // GPUVector, no CPU readback
+const {result} = await compiledGraph.run(); // GPUVector, no CPU readback
 
 // After all consumers finish:
 
-compiled.destroy();
+compiledGraph.destroy();
 ```
 
 Upload inputs use the existing array layout rules: optional `type`, `size`, `normalized`, and byte `offset`/`stride`. Typed arrays are borrowed until materialization; plain arrays are converted during compilation. Compilation allocates no GPU storage. Repeated runs use cached results. After editing a borrowed typed array, call `compiled.invalidate([inputId])` before the next run. Plain arrays are copied at compilation; rebuild for changes to those arrays or to the input layout. Uploads can issue immediate queue writes even inside a scope; cancellation does not undo those writes.
@@ -112,7 +112,7 @@ Copy inputs name an earlier operation's output. Copies preserve stored bytes and
 ## Borrowed output storage[​](#borrowed-output-storage "Direct link to Borrowed output storage")
 
 ```
-const compiled = graph.compile({
+const compiledGraph = graph.compile({
 
   outputs: ['result'],
 
@@ -208,9 +208,9 @@ const clear = new GPURenderOperation({
 
 simpleGraph.add(clear);
 
-const compiled = simpleGraph.compile();
+const compiledGraph = simpleGraph.compile();
 
-compiled.runSync(); // WebGL; asynchronous run() also supports WebGPU
+compiledGraph.runSync(); // WebGL; asynchronous run() also supports WebGPU
 ```
 
 Declare sampled textures and buffer reads/writes in `resources`. Attachment writes are inferred from `attachments`. The shared graph compiler validates usage, views, and hazards, allocates transient textures, and owns framebuffers and compiled node state. Imported buffers and textures remain caller-owned. Destroy the compiled SimpleGraph after its work is no longer in use; its `renderGraph` exposes the usual resource statistics, preflight metadata, and inspection APIs. Transient textures may alias when lifetimes do not overlap; publish persistent results into imports.
@@ -260,9 +260,9 @@ const operation = new GPURenderOperation<{weightsChanged: boolean}>({
 
 graph.add(operation);
 
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 
-await compiled.run({
+await compiledGraph.run({
 
   parameters: {weightsChanged: true},
 
@@ -273,16 +273,16 @@ await compiled.run({
 });
 ```
 
-Typed parameters are required when the graph declares a non-void parameter type. A `GPURenderOperation` without an explicit parameter type is parameter-independent (`unknown`) and can be mixed with parameterized passes in either graph API. `add()` checks render-operation parameter types through inferred arrays and shared `composite()` / `GPUCompositeOperation` groups. Keep the inferred group type rather than widening it to the general `GPUOperation` interface, which erases that information. WebGL `runSync(options)` accepts the same bindings and parameters. Conditions are explicit: rebinding a resource does not automatically mark a channel dirty. A skipped producer must leave valid data for any consumer that still runs. Use imported storage for persistent channel results; transient allocation lifetimes do not promise that skipped-pass results survive reuse by other passes.
+Typed parameters are required when the graph declares a non-void parameter type. A `GPURenderOperation` without an explicit parameter type is parameter-independent (`unknown`) and can be mixed with parameterized passes in either graph API. `add()` checks render-operation parameter types through inferred arrays and shared `composite.bind()` / `GPUCompositeOperation` groups. Keep the inferred group type rather than widening it to the general `GPUGraphOperationInstance` interface, which erases that information. WebGL `runSync(options)` accepts the same bindings and parameters. Conditions are explicit: rebinding a resource does not automatically mark a channel dirty. A skipped producer must leave valid data for any consumer that still runs. Use imported storage for persistent channel results; transient allocation lifetimes do not promise that skipped-pass results survive reuse by other passes.
 
 The same parameterized `GPURenderOperation` can be added to a compatible full WebGPU graph. No deck.gl migration is part of this API change.
 
 ## CPU callbacks and dynamically sized results[​](#cpu-callbacks-and-dynamically-sized-results "Direct link to CPU callbacks and dynamically sized results")
 
-Reusable SimpleGraph programs accept `GPUCPUOperation`, imported from `@luma.gl/graph`. The same operation also runs in `GPUGraph` on WebGPU. SimpleGraph supports CPU execution through `new GPUSimpleGraph().compile(device)`; evaluator recipes are not supported.
+Reusable SimpleGraph programs accept a step from `cpuCallback.bind(props)`. Import `cpuCallback` from `@luma.gl/graph`. The same operation also runs in `GPUGraph` on WebGPU. SimpleGraph supports CPU execution through `new GPUSimpleGraph().compile(device)`; evaluator recipes are not supported.
 
 ```
-import {GPUCPUOperation, GPUExpressionOperation} from '@luma.gl/graph';
+import {cpuCallback, gpuExpression} from '@luma.gl/graph';
 
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
@@ -292,7 +292,7 @@ const graph = new GPUSimpleGraph();
 
 graph.addInput('positions', {type: 'vector', format: 'float32x2'});
 
-graph.add(new GPUCPUOperation({
+graph.add(cpuCallback.bind({
 
   id: 'tessellate',
 
@@ -320,11 +320,11 @@ graph.add(new GPUCPUOperation({
 
 }));
 
-graph.add(new GPUExpressionOperation({output: 'scaled', expression: 'meshPositions * 2'}));
+graph.add(gpuExpression.bind({output: 'scaled', expression: 'meshPositions * 2'}));
 
-const compiled = graph.compile(device, {outputs: {scaled: {type: 'vector', format: 'float32x2'}, meshIndices: {type: 'vector', format: 'uint32'}}});
+const compiledGraph = graph.compile(device, {outputs: {scaled: {type: 'vector', format: 'float32x2'}, meshIndices: {type: 'vector', format: 'uint32'}}});
 
-const results = await compiled.run({inputs: {positions: positionsVector}});
+const results = await compiledGraph.run({inputs: {positions: positionsVector}});
 ```
 
 Callbacks receive numeric scalars or CPU vector snapshots with `format`, `length`, and `chunks`. Each chunk has `values` and `length`. Readback preserves source chunks; `pack()` explicitly combines them into a new array. Treat input arrays as read-only.

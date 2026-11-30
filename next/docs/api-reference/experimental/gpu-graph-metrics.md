@@ -2,6 +2,10 @@
 
 [Overview](https://luma.gl/next/docs/api-reference/experimental/gpu-graph.md)[Operations](https://luma.gl/next/docs/api-reference/experimental/gpu-graph-operations.md)[Topology](https://luma.gl/next/docs/api-reference/experimental/gpu-graph-topology.md)[Traversal](https://luma.gl/next/docs/api-reference/experimental/gpu-graph-traversal.md)[Connectivity](https://luma.gl/next/docs/api-reference/experimental/gpu-graph-connectivity.md)[Metrics](https://luma.gl/next/docs/api-reference/experimental/gpu-graph-metrics.md)[Layouts](https://luma.gl/next/docs/api-reference/experimental/gpu-graph-layouts.md)
 
+## Use degree as a graph input to analysis[​](#use-degree-as-a-graph-input-to-analysis "Direct link to Use degree as a graph input to analysis")
+
+Add `gpuVertexDegree` to a `GPUGraph` when another operation needs the row degree. The output has one value per CSR vertex, so an expression can compare degrees against a threshold and use the resulting mask to compact original vertex IDs. Declare which outputs to retain when compiling the graph. See [the named CSR degree example](https://luma.gl/next/docs/api-reference/graph/operation-naming.md#domain-operations-and-persistent-state).
+
 ## Find durable network backbones with GPUGraphAlgorithmsCoreNumber[​](#find-durable-network-backbones-with-gpugraphalgorithmscorenumber "Direct link to Find durable network backbones with GPUGraphAlgorithmsCoreNumber")
 
 **Question: Which vertices stay connected to a mutually supportive group after peripheral relationships disappear?**
@@ -87,24 +91,28 @@ Use PageRank when raw degree is not enough: prioritize influential accounts, ran
 In a directed graph, `paper A -> paper B` contributes influence from A to B. A paper cited by one highly influential source can outrank a paper cited by several obscure sources. Degree would count those citations without asking how influential their sources are; PageRank propagates that additional context through the surrounding network.
 
 ```
-import {GPUGraphAlgorithmsPageRank} from '@luma.gl/graph/gpu-graph-algorithms';
+import {gpuPageRank, type GPUPageRankResult} from '@luma.gl/graph/gpu-graph-algorithms';
 
 
 
-const importance = new GPUGraphAlgorithmsPageRank({
+graph.add(gpuPageRank, {
+
+  id: 'importance',
 
   topology,
-
-  output: importanceScores,
 
   damping: 0.85,
 
   iterations: 40,
 
-  residual: finalRankChange
+  includeResidual: true
 
 });
+
+const {output: scores, residual} = graph.getContribution<GPUPageRankResult>('importance');
 ```
+
+Use the same `topology` contribution for traversal and ranking. The enclosing graph owns the score buffer and optional residual. Use `GPUGraphAlgorithmsPageRank` when you already have caller-owned destination vectors.
 
 Directed graphs require reverse CSR so each vertex can gather incoming influence; undirected graphs reuse their symmetric forward adjacency. Every fixed iteration redistributes probability from dangling vertices with no outgoing edges, applies teleportation, and normalizes the published `float32` scores so their total is approximately one.
 

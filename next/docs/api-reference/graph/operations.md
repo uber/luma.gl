@@ -2,7 +2,7 @@
 
 [Overview](https://luma.gl/next/docs/api-reference/graph/gpu-evaluation.md)[GPU evaluators](https://luma.gl/next/docs/api-reference/graph/gpu-data-evaluator.md)[Operations](https://luma.gl/next/docs/api-reference/graph/operations.md)[Custom operations](https://luma.gl/next/docs/api-reference/graph/custom-operation.md)[cleanEvaluate](https://luma.gl/next/docs/api-reference/graph/clean-evaluate.md)
 
-This page describes the evaluator API. For logical operations added to `GPUGraph`, see [GPUOperation contracts](https://luma.gl/next/docs/api-reference/graph/gpu-operation.md); their lowering interface is separate from an evaluator `Operation` and its backend handlers.
+This page describes the evaluator API. For logical operations added to `GPUGraph`, see [Graph operation definitions and contracts](https://luma.gl/next/docs/api-reference/graph/gpu-operation.md); their lowering interface is separate from an evaluator `Operation` and its backend handlers.
 
 This page is the top-level API reference for the lazy operations exported by `@luma.gl/graph/gpu-simple-graph`.
 

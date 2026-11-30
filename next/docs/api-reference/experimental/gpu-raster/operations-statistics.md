@@ -2,6 +2,76 @@
 
 [Overview](https://luma.gl/next/docs/api-reference/experimental/gpu-raster.md)[Concepts](https://luma.gl/next/docs/api-reference/experimental/gpu-raster/concepts.md)[Operations](https://luma.gl/next/docs/api-reference/experimental/gpu-raster/operations.md)
 
+## Choose a threshold from a single tile[​](#choose-a-threshold-from-a-single-tile "Direct link to Choose a threshold from a single tile")
+
+Use named graph operations to calculate the histogram and its domain, choose an Otsu threshold, and classify a tile in one execution.
+
+```
+import {GPUGraph} from '@luma.gl/graph';
+
+import {
+
+  gpuRasterHistogram,
+
+  gpuRasterOtsuThreshold,
+
+  gpuRasterThreshold
+
+} from '@luma.gl/graph/gpu-raster';
+
+
+
+const graph = new GPUGraph();
+
+graph.addInput('samples', {type: 'vector', format: 'float32'});
+
+graph.addInput('validity', {type: 'vector', format: 'uint32'});
+
+const band = {values: 'samples', validity: 'validity'};
+
+
+
+graph
+
+  .add(gpuRasterHistogram, {
+
+    input: band,
+
+    bins: 64,
+
+    output: 'histogram',
+
+    domainOutput: 'extent'
+
+  })
+
+  .add(gpuRasterOtsuThreshold, {histogram: 'histogram', domain: 'extent', output: 'cutoff'})
+
+  .add(gpuRasterThreshold, {
+
+    input: band,
+
+    width,
+
+    height,
+
+    operation: 'above',
+
+    threshold: 'cutoff',
+
+    output: 'selected'
+
+  });
+
+
+
+const compiledGraph = graph.compile(device, {outputs: ['selected']});
+
+const {selected} = await compiledGraph.run({inputs: {samples, validity}});
+```
+
+The graph manages the intermediate bins, extent, and cutoff. The histogram uses raw samples and excludes invalid and nodata pixels. Its automatic extent has the same format as its input. For a calibrated band or integer samples, use the float32 values and validity output of [`gpuRasterBandMath`](https://luma.gl/next/docs/api-reference/experimental/gpu-raster/operations-pixel.md) when you want a GPU-derived Otsu threshold in calibrated units. Pass the same band to the histogram and the final classification.
+
 ## Replayable global tiled statistics[​](#replayable-global-tiled-statistics "Direct link to Replayable global tiled statistics")
 
 Use tile-local statistics when a displayed window intentionally defines its own numerical extent, histogram, and classification threshold. Use explicit global accumulators when independently resident windows must share one dataset-wide contrast domain, histogram, percentile, or Otsu threshold. Computing a separate automatic domain per tile and adding those bin arrays is incorrect: equivalent bin indexes then refer to different numerical ranges.
@@ -172,7 +242,7 @@ Resident replay can avoid repeat decoding and GPU upload when cache budgets reta
 
 ## Validity-aware histograms[​](#validity-aware-histograms "Direct link to Validity-aware histograms")
 
-`GPURasterHistogram` keeps its inferred domain and binning on the GPU:
+`gpuRasterHistogram` keeps its inferred domain and binning on the GPU:
 
 ```
 const ndviBand: GPURasterBufferBand<'float32'> = {
@@ -189,7 +259,7 @@ const ndviBand: GPURasterBufferBand<'float32'> = {
 
 
 
-new GPURasterHistogram({
+graph.add(gpuRasterHistogram, {
 
   id: 'vegetation-distribution',
 
@@ -199,20 +269,20 @@ new GPURasterHistogram({
 
   domainOutput: validExtent
 
-}).addToGraph(graph);
+});
 
 
 
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 
 const encoder = device.createCommandEncoder();
 
-compiled.encode(encoder, {parameters: undefined});
+compiledGraph.encode(encoder, {parameters: undefined});
 
 device.submit(encoder.finish());
 ```
 
-The default `domain: 'valid-auto'` computes a masked extent and passes that two-row GPU result explicitly to the existing histogram primitive. Finite raw nodata sentinels are excluded before the extent and histogram; source validity is preserved. `domainOutput` optionally publishes the caller-owned extent. If omitted, the extent is graph-owned transient storage.
+The default `domain: 'valid-auto'` computes a masked extent and passes that two-row GPU result explicitly to the existing histogram primitive. Finite raw nodata sentinels are excluded before the extent and histogram. Pass `bins` to allocate graph-owned counts, or supply an existing `output` view for the bins. Pass `domainOutput: true` to publish the automatic extent in its original sample format, or supply a destination for it. Use `graph.getContribution(id, gpuRasterHistogram)` to retrieve the output views before compiling. With a float32 domain, `gpuRasterOtsuThreshold` can consume those bins and bounds in the same graph.
 
 An application may instead supply a fixed `[minimum, maximum]` tuple or a caller-owned two-row GPU domain in the same scalar format. `domainOutput` is valid only with the automatic domain. Output bins are cleared on every encoding, so re-encoding a compiled graph recomputes the distribution instead of accumulating stale counts.
 

@@ -12,7 +12,7 @@ Applications declare the graph's external interface. Operations define their res
 ## Declare the interface, add operations[​](#declare-the-interface-add-operations "Direct link to Declare the interface, add operations")
 
 ```
-import {GPUGraph, GPUExpressionOperation} from '@luma.gl/graph';
+import {GPUGraph, gpuExpression} from '@luma.gl/graph';
 
 
 
@@ -26,17 +26,17 @@ graph.addInput('scale', {type: 'scalar', format: 'float32'});
 
 graph.add([
 
-  new GPUExpressionOperation({output: 'scaled', expression: 'positions * scale'}),
+  gpuExpression.bind({output: 'scaled', expression: 'positions * scale'}),
 
-  new GPUExpressionOperation({output: 'lengths', expression: 'length(scaled)'})
+  gpuExpression.bind({output: 'lengths', expression: 'length(scaled)'})
 
 ]);
 
 
 
-const compiled = graph.compile(device, {outputs: {lengths: {type: 'vector', format: 'float32'}}});
+const compiledGraph = graph.compile(device, {outputs: {lengths: {type: 'vector', format: 'float32'}}});
 
-const results = await compiled.run({
+const results = await compiledGraph.run({
 
   inputs: {positions: positionsVector, scale: 2}
 
@@ -46,7 +46,7 @@ const results = await compiled.run({
 
 results.lengths.destroy();
 
-compiled.destroy();
+compiledGraph.destroy();
 ```
 
 There are no declarations for `scaled` or `lengths`. Expressions infer their numeric formats, component widths, and scalar/vector kinds from their inputs. Result declarations are resolved on a compilation snapshot; compilation does not add declarations to the authored graph.
@@ -72,7 +72,7 @@ Both `GPUGraph` and the reusable `GPUSimpleGraph` accept a map of result names t
 In the example above, TypeScript infers `results.lengths` as `GPUVector<'float32'>`. To return CPU rows from asynchronous execution, request their location by name:
 
 ```
-const compiled = graph.compile(device, {
+const compiledGraph = graph.compile(device, {
 
   outputs: {lengths: {type: 'vector', format: 'float32'}},
 
@@ -80,11 +80,11 @@ const compiled = graph.compile(device, {
 
 });
 
-const {lengths} = await compiled.run({inputs: {positions: positionsVector, scale: 2}});
+const {lengths} = await compiledGraph.run({inputs: {positions: positionsVector, scale: 2}});
 
-// lengths is a CPUVector<'float32'> whose arrays can outlive the compiled graph.
+// lengths is a CPUVector<'float32'> whose arrays can outlive the compiledGraph graph.
 
-compiled.destroy();
+compiledGraph.destroy();
 ```
 
 A selected scalar uses a one-row vector. A texture result is a `Texture | TextureView`, since an execution can supply a borrowed view as its output target. Texture outputs require GPU residency. A literal name array such as `outputs: ['lengths']` preserves the selected keys. Without a descriptor, each handle has type `GPUGraphOutput` (`GPUVector | CPUVector | Texture | TextureView`). A variable-length array, a tuple containing a runtime choice of names, or an implicit terminal selection returns `GPUGraphOutputs`. Narrow a handle before accessing type-specific properties, or select a descriptor when its kind and format are known. An explicit result type argument remains a caller assertion.
@@ -182,7 +182,7 @@ An execution cannot be encoded twice, including after a failed encoding attempt.
 A custom operation can publish result declarations through its contract:
 
 ```
-const copyContract: GPUOperationContract = {
+const copyContract: GPUGraphOperationContract = {
 
   outputs: {copied: {type: 'vector', format: 'uint32x2'}},
 
@@ -200,7 +200,7 @@ const copyContract: GPUOperationContract = {
 `outputs` defines logical types; the writable use's `shape` describes dimensions. For dependent types, `outputs` can be a pure function of logical input declarations:
 
 ```
-const copyContract: GPUOperationContract = {
+const copyContract: GPUGraphOperationContract = {
 
   outputs: ({getValue}) => ({copied: getValue('input')}),
 
@@ -215,7 +215,7 @@ const copyContract: GPUOperationContract = {
 };
 ```
 
-Import `GPUOperationContract` as a type from `@luma.gl/graph`. Output inference receives no GPU data or device and must not allocate resources or have side effects. It may run more than once during compilation. The operation's lowering uses the resolved names through `context.resolveVector()` or `context.resolveScalar()` as before.
+Import `GPUGraphOperationContract` as a type from `@luma.gl/graph`. Output inference receives no GPU data or device and must not allocate resources or have side effects. It may run more than once during compilation. The operation's lowering uses the resolved names through `context.resolveVector()` or `context.resolveScalar()` as before.
 
 Add producers before consumers. Produced results have a single writer. A missing producer, multiple writers, writes to inputs, and result names conflicting with inputs or state fail at compilation. Explicit compiler declarations such as `graph.compiler.vector()` accept flat execution bindings. Application declarations use grouped `inputs` and `state` bindings.
 

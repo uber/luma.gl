@@ -17,7 +17,10 @@ import {
 import {
   GPUTraceInteraction,
   GPUTraceScene,
-  getGPUTracePickingShader
+  getGPUTracePickingShader,
+  gpuTraceTimeBuckets,
+  gpuTraceTimeWindow,
+  type GPUTraceTimeWindowResult
 } from '@luma.gl/graph/gpu-trace';
 import {
   ExamplePanelManager,
@@ -72,7 +75,7 @@ type SceneTraceResources = {
   selectedCount: Buffer;
   focusDepth: Buffer;
   visibleCount: Buffer;
-  groupCounts: Buffer;
+  summary: Buffer;
   pickRequest: Buffer;
   pickResult: Buffer;
 };
@@ -125,7 +128,7 @@ export default class GPUTraceSceneAnimationLoopTemplate extends AnimationLoopTem
     });
     this.readbackRing = new GPUReadbackRing(device, {
       id: 'scene-trace-readback',
-      byteLength: Math.max(TRACE_GROUPS.length * UINT32_BYTE_LENGTH, UINT32_BYTE_LENGTH),
+      byteLength: (TRACE_GROUPS.length + 2) * UINT32_BYTE_LENGTH,
       slotCount: 3
     });
     this.model = new Model(device, {
@@ -197,8 +200,8 @@ export default class GPUTraceSceneAnimationLoopTemplate extends AnimationLoopTem
     if (this.frameIndex++ % 30 === 0) {
       const ticket = this.readbackRing.tryAcquire();
       if (ticket) {
-        ticket.copyFrom(device.commandEncoder, this.resources.groupCounts);
-        queueMicrotask(() => void this.readGroupCounts(ticket));
+        ticket.copyFrom(device.commandEncoder, this.resources.summary);
+        queueMicrotask(() => void this.readSummary(ticket));
       }
       this.inspectorPanel?.update(this.graphInspector.getSnapshot(), this.resources.compiled.id);
     }
@@ -261,6 +264,15 @@ export default class GPUTraceSceneAnimationLoopTemplate extends AnimationLoopTem
       Float32Array.of(this.timeMinimum, this.timeMaximum, 0),
       'float32'
     );
+    const domain = graph.createDataView(timeWindow.view.buffer, {format: 'float32', length: 2});
+    graph.add(gpuTraceTimeWindow, {
+      id: 'scene-trace-window',
+      startTimes: source.startTimes,
+      durations: source.durations,
+      domain
+    });
+    const {output: timeSelection} =
+      graph.getContribution<GPUTraceTimeWindowResult>('scene-trace-window');
     const policy = makeUint32('policy', new Uint32Array(3));
     const processStates = makeUint32('process-states', this.processExpansion);
     const threadStates = makeUint32('thread-states', this.threadExpansion);
@@ -282,6 +294,7 @@ export default class GPUTraceSceneAnimationLoopTemplate extends AnimationLoopTem
       id: 'scene-trace-interaction',
       trace: source,
       timeWindow: timeWindow.view,
+      timeSelection,
       policy: policy.view,
       processStates: processStates.view,
       threadStates: threadStates.view,
@@ -306,7 +319,30 @@ export default class GPUTraceSceneAnimationLoopTemplate extends AnimationLoopTem
       maxFocusDepth: MAXIMUM_FOCUS_DEPTH
     }).addToGraph(graph);
 
-    const groupCounts = makeUint32('group-counts', new Uint32Array(dataset.groups.length));
+    const summary = makeUint32('summary', new Uint32Array(dataset.groups.length + 2));
+    const groupCounts = graph.createDataView(summary.view.buffer, {
+      format: 'uint32',
+      length: dataset.groups.length
+    });
+    const windowCount = graph.createDataView(summary.view.buffer, {
+      format: 'uint32',
+      length: 1,
+      byteOffset: dataset.groups.length * UINT32_BYTE_LENGTH
+    });
+    const windowDuration = graph.createDataView(summary.view.buffer, {
+      format: 'float32',
+      length: 1,
+      byteOffset: (dataset.groups.length + 1) * UINT32_BYTE_LENGTH
+    });
+    graph.add(gpuTraceTimeBuckets, {
+      bucketCount: 1,
+      id: 'scene-trace-window-summary',
+      trace: source,
+      domain,
+      selection: timeSelection,
+      countOutput: windowCount,
+      durationOutput: windowDuration
+    });
     const groupOverflows = makeUint32('group-overflows', new Uint32Array(dataset.groups.length));
     const groupOverflow = makeUint32('group-overflow', new Uint32Array(1));
     graph.add(
@@ -320,7 +356,7 @@ export default class GPUTraceSceneAnimationLoopTemplate extends AnimationLoopTem
           commandCount: group.count,
           geometryId: 0
         })),
-        counts: groupCounts.view,
+        counts: groupCounts,
         overflows: groupOverflows.view,
         overflow: groupOverflow.view
       })
@@ -411,7 +447,7 @@ export default class GPUTraceSceneAnimationLoopTemplate extends AnimationLoopTem
       selectedCount: selectedCount.buffer,
       focusDepth: focusDepth.buffer,
       visibleCount: visibleCount.buffer,
-      groupCounts: groupCounts.buffer,
+      summary: summary.buffer,
       pickRequest: pickRequest.buffer,
       pickResult: pickResult.buffer
     };
@@ -539,7 +575,7 @@ export default class GPUTraceSceneAnimationLoopTemplate extends AnimationLoopTem
     }
   }
 
-  private async readGroupCounts(ticket: GPUReadbackTicket): Promise<void> {
+  private async readSummary(ticket: GPUReadbackTicket): Promise<void> {
     try {
       const bytes = await ticket.read();
       const counts = new Uint32Array(bytes.buffer, bytes.byteOffset, TRACE_GROUPS.length);
@@ -548,6 +584,14 @@ export default class GPUTraceSceneAnimationLoopTemplate extends AnimationLoopTem
           `[data-scene-trace-group="${index}"]`
         );
         if (value) value.textContent = formatSceneCount(counts[index]);
+      }
+      const activity = this.controls?.querySelector<HTMLElement>('[data-scene-trace-activity]');
+      if (activity) {
+        const offset = bytes.byteOffset + TRACE_GROUPS.length * UINT32_BYTE_LENGTH;
+        const summary = new DataView(bytes.buffer, offset, 2 * UINT32_BYTE_LENGTH);
+        const count = formatSceneCount(summary.getUint32(0, true));
+        const duration = summary.getFloat32(UINT32_BYTE_LENGTH, true).toFixed(1);
+        activity.textContent = `${count} spans · ${duration} ms summed overlap`;
       }
     } catch {
       // Optional diagnostics must not disrupt rendering on cancellation or device loss.
@@ -634,6 +678,10 @@ function makeControlMarkup({
       <div class="trace-check-row">${threads}</div>
     </section>
     <div class="trace-selection">Selection: <strong data-scene-trace-selection>None</strong></div>
+    <div class="trace-context-line">
+      <span>Time window before display filters</span>
+      <strong data-scene-trace-activity>—</strong>
+    </div>
     <section class="trace-section" data-scene-trace-groups>
       <div class="trace-section-header"><span class="trace-section-title">Visible resource groups</span><span class="trace-section-note">sampled GPU output</span></div>
       <div class="trace-metric-grid">${groupCards}</div>

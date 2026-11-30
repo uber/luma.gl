@@ -136,11 +136,11 @@ graph.add(new GPUHashIndexQuery({
 
 
 
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 
 const commandEncoder = device.createCommandEncoder();
 
-compiled.encode(commandEncoder);
+compiledGraph.encode(commandEncoder);
 
 device.submit(commandEncoder.finish());
 ```

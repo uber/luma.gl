@@ -30,11 +30,13 @@ Use this contributor when a trace has one canonical parent per span and the appl
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {GPUTraceCriticalPath} from '@luma.gl/graph/gpu-trace';
+import {gpuTraceCriticalPath, type GPUTraceCriticalPathResult} from '@luma.gl/graph/gpu-trace';
 
 
 
-new GPUTraceCriticalPath({
+graph.add(gpuTraceCriticalPath, {
+
+  id: 'critical-path',
 
   parentIndices,
 
@@ -42,26 +44,14 @@ new GPUTraceCriticalPath({
 
   maximumRowsPerPass: 262_144,
 
-  output: {
+  output: {summary}
 
-    pathDurations,
+});
 
-    slackDurations,
-
-    criticalPredecessors,
-
-    rootIndices,
-
-    hopCounts,
-
-    criticalMask,
-
-    summary
-
-  }
-
-}).addToGraph(graph);
+const result = graph.getContribution<GPUTraceCriticalPathResult>('critical-path');
 ```
+
+In this example, `summary` is a caller-owned four-word GPU view for compact readback. Omitted outputs are graph-owned. Pass the result views to downstream GPU passes before compiling. `result.stats` describes the operation's static sizing.
 
 ## Inputs and outputs[​](#inputs-and-outputs "Direct link to Inputs and outputs")
 

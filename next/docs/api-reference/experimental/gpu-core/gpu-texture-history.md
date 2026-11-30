@@ -132,13 +132,13 @@ graph.addComputePass({
 
 
 
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 
 
 
 function encodeFrame(commandEncoder) {
 
-  compiled.encode(commandEncoder, {
+  compiledGraph.encode(commandEncoder, {
 
     parameters: undefined,
 

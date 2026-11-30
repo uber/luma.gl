@@ -40,6 +40,8 @@ while (!result.complete) result = await tracer.continue();
 tracer.destroy();
 ```
 
+The fixed-step controller can [record and publish a graph frame](https://luma.gl/next/docs/api-reference/experimental/spherical-flow-graph.md) with downstream rendering.
+
 ## Face and mask conventions[​](#face-and-mask-conventions "Direct link to Face and mask conventions")
 
 Rows run from south/lower y to north/upper y; columns run west/lower x to east/upper x. For `shape: [rows, columns]`, eastward values have `rows * (columns + 1)` entries, and northward values have `(rows + 1) * columns` entries. Each component has its own equally sized validity array. Nonzero mask values mean valid. A closed face must contain a **valid zero velocity**; a missing face stops sampling of its adjacent cells instead of silently behaving as a wall. Every face of the sampled cell must be valid, even if its interpolation weight is zero.

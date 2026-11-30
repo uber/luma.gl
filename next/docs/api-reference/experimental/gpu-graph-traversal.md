@@ -40,6 +40,48 @@ const search = new GPUGraphAlgorithmsBreadthFirstSearch({
 
 Reached roots have distance zero. Unreachable vertices and root predecessors contain `0xffffffff`; equal-length parent ties select the numerically lowest stable vertex identifier. Invalid seeds are ignored, duplicate seeds are harmless, and the optional mask publishes zero or one per vertex. This is an unweighted shortest-path operation, not a weighted route or travel-time solver.
 
+### Build topology and traverse in one command graph[​](#build-topology-and-traverse-in-one-command-graph "Direct link to Build topology and traverse in one command graph")
+
+Contribute a CSR build and a traversal using caller-owned edge and seed columns. The enclosing graph owns both the adjacency and the vertex-aligned results.
+
+```
+import {
+
+  gpuGraphTopology,
+
+  gpuBreadthFirstSearch,
+
+  type GPUGraphAlgorithmsTopology,
+
+  type GPUBreadthFirstSearchResult
+
+} from '@luma.gl/graph/gpu-graph-algorithms';
+
+
+
+graph.add(gpuGraphTopology, {id: 'csr', graph: edgeData});
+
+const topology = graph.getContribution<GPUGraphAlgorithmsTopology>('csr');
+
+graph.add(gpuBreadthFirstSearch, {
+
+  id: 'nearby',
+
+  topology,
+
+  seeds: selectedVertexIds,
+
+  maxDepth: 2
+
+});
+
+const {distances, predecessors, mask} =
+
+  graph.getContribution<GPUBreadthFirstSearchResult>('nearby');
+```
+
+Import the borrowed mask back into the same graph and use it as compaction flags or a rendering input. Both consumers share the traversal's storage and execute after it in the same submission. By default the topology reserves capacity for every source edge, including both orientations for an undirected graph. For a directed incoming search, request `reverse: true` when building topology. Use `capacity` to set an explicit limit and inspect the topology's overflow result.
+
 ## Find least-cost routes with GPUGraphAlgorithmsSingleSourceShortestPath[​](#find-least-cost-routes-with-gpugraphalgorithmssinglesourceshortestpath "Direct link to Find least-cost routes with GPUGraphAlgorithmsSingleSourceShortestPath")
 
 **Question: Which route from my starting vertex costs the least when each connection has its own travel time, distance, latency, or other nonnegative price?**
@@ -121,3 +163,29 @@ shortestPaths.destroy();
 * [GPU Graph overview](https://luma.gl/next/docs/api-reference/experimental/gpu-graph.md)
 * [GPU Graph operations index](https://luma.gl/next/docs/api-reference/experimental/gpu-graph-operations.md)
 * [GPU Core](https://luma.gl/next/docs/api-reference/experimental/gpu-core.md)
+
+### Encode a bounded shortest-path search[​](#encode-a-bounded-shortest-path-search "Direct link to Encode a bounded shortest-path search")
+
+Add `gpuShortestPath` when downstream work in the same command graph needs distances or predecessors. Each encoding initializes the search and records up to `roundCount` GPU-gated relaxation rounds. Build the topology before encoding.
+
+```
+graph.add(gpuShortestPath, {
+
+  id: 'routes',
+
+  topology,
+
+  sourceVertex: 0,
+
+  distances,
+
+  predecessors,
+
+  roundCount: 32
+
+});
+
+const routes = graph.getContribution('routes', gpuShortestPath);
+```
+
+`routes.converged` is a GPU flag. A value of zero means the distances may still improve. Use the controller's `run()` when you want it to submit successive batches up to convergence or the configured iteration limit.

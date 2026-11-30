@@ -94,17 +94,17 @@ graph.add([
 
 ]);
 
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 
 const encoder = device.createCommandEncoder();
 
-compiled.encode(encoder, {parameters: undefined});
+compiledGraph.encode(encoder, {parameters: undefined});
 
 device.submit(encoder.finish());
 
 // After the application finishes using the plan:
 
-compiled.destroy();
+compiledGraph.destroy();
 ```
 
 Both transforms compose in one command buffer without intermediate submission or CPU synchronization. Use `graph.importBuffer()` and `graph.createDataView()` for individual buffers.

@@ -46,7 +46,8 @@ export default class VolumeLabAnimationLoopTemplate extends AnimationLoopTemplat
       slices: [Math.floor(width / 2), Math.floor(height / 2), Math.floor(depth / 2)],
       windowCenter: -120,
       windowWidth: 1450,
-      overlayOpacity: 0.78
+      overlayOpacity: 0.78,
+      minimumRegionVoxels: 1
     };
     this.userInterface = new VolumeLabUserInterface({
       dataset: this.dataset,
@@ -62,7 +63,10 @@ export default class VolumeLabAnimationLoopTemplate extends AnimationLoopTemplat
   }
 
   override onRender({device}: AnimationProps): void {
-    const encoding = this.engine.encodeIfNeeded(device.commandEncoder);
+    const encoding = this.engine.encodeIfNeeded(
+      device.commandEncoder,
+      this.settings.minimumRegionVoxels
+    );
     if (encoding) {
       this.userInterface.updateEncoding(encoding.stats);
       const version = this.engine.version;
@@ -70,7 +74,7 @@ export default class VolumeLabAnimationLoopTemplate extends AnimationLoopTemplat
       setTimeout(() => void this.readAnalysisStatus(version, token), 0);
     }
     const framebuffer = device.getDefaultCanvasContext().getCurrentFramebuffer();
-    this.renderer.render(device.commandEncoder, framebuffer, this.engine, this.settings);
+    this.renderer.render(device.commandEncoder, framebuffer, this.settings);
   }
 
   override onFinalize(): void {

@@ -68,29 +68,29 @@ Each query compiles into one caller-provided command graph. Encoding updates nam
 ```
 const graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
 
-const compiled = query.compile(graph);
+const compiledGraph = query.compile(graph);
 
 
 
 const commandEncoder = device.createCommandEncoder({id: 'gpu-dataframe-interaction'});
 
-compiled.encode(commandEncoder, {minimumFare: 25});
+compiledGraph.encode(commandEncoder, {minimumFare: 25});
 
 device.submit(commandEncoder.finish());
 
 
 
-compiled.table;
+compiledGraph.table;
 
-compiled.validity;
+compiledGraph.validity;
 
-compiled.dictionaries;
+compiledGraph.dictionaries;
 
-compiled.selectionMask;
+compiledGraph.selectionMask;
 
-compiled.rowIndices;
+compiledGraph.rowIndices;
 
-compiled.selectedCounts;
+compiledGraph.selectedCounts;
 ```
 
 `selectionMask` is source-aligned, `rowIndices` contains stable selected source identifiers, and `selectedCounts` contains one GPU count per original batch. Derived values, reductions, category groups, histograms, and joined row identifiers are also exposed as GPU-backed tables or vectors. No GPU Dataframe method submits the command encoder or performs implicit CPU readback.

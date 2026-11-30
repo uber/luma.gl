@@ -5,7 +5,7 @@ Reusable `GPUGraph` programs declare texture inputs without allocating storage o
 ## Declare and copy a texture[​](#declare-and-copy-a-texture "Direct link to Declare and copy a texture")
 
 ```
-import {GPUGraph, GPUCopyOperation} from '@luma.gl/graph';
+import {GPUGraph, gpuCopy} from '@luma.gl/graph';
 
 
 
@@ -15,13 +15,13 @@ const graph = new GPUGraph();
 
 graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
 
-graph.add(new GPUCopyOperation({input: 'image', output: 'result'}));
+graph.add(gpuCopy.bind({input: 'image', output: 'result'}));
 
 
 
-const compiled = graph.compile(device, {outputs: {result: {type: 'texture', format: 'rgba8unorm'}}});
+const compiledGraph = graph.compile(device, {outputs: {result: {type: 'texture', format: 'rgba8unorm'}}});
 
-const {result} = await compiled.run({inputs: {image: sourceTexture}});
+const {result} = await compiledGraph.run({inputs: {image: sourceTexture}});
 
 // result has the input's dimensions and mip/layer topology, with independent storage.
 
@@ -29,14 +29,14 @@ const {result} = await compiled.run({inputs: {image: sourceTexture}});
 
 result.destroy();
 
-compiled.destroy();
+compiledGraph.destroy();
 
 // sourceTexture remains caller-owned.
 ```
 
 The descriptor selects `result` and checks its format at compilation. The inferred result is `Texture | TextureView`: supplying a view as an output target returns that borrowed view.
 
-`GPUCopyOperation` preserves bytes, dimensions, and every selected mip/layer. It performs no sampling, conversion, resizing, or mip generation. Copies require single-sampled storage, `COPY_SRC` on the source, and `COPY_DST` on a supplied destination.
+`gpuCopy` preserves bytes, dimensions, and every selected mip/layer. It performs no sampling, conversion, resizing, or mip generation. Copies require single-sampled storage, `COPY_SRC` on the source, and `COPY_DST` on a supplied destination.
 
 ## Texture descriptors[​](#texture-descriptors "Direct link to Texture descriptors")
 
@@ -93,12 +93,12 @@ const operation = {
 
   }
 
-} satisfies GPUOperation;
+} satisfies GPUGraphOperationInstance;
 
 graph.add(operation);
 ```
 
-Import `GPUOperation` from `@luma.gl/graph`. Supply a matching `GPUOperationLowering` in `compile(device, {lowerings: [...]})`. Its lowering resolves named textures with `context.resolveTextureView('image')` and contributes render/compute/copy nodes with their actual resource uses. The operation contract and lowered resource accesses must agree; contracts do not replace command-level hazard declarations.
+Import `GPUGraphOperationInstance` from `@luma.gl/graph`. Supply a matching `GPUGraphOperationLowering` in `compile(device, {lowerings: [...]})`. Its lowering resolves named textures with `context.resolveTextureView('image')` and contributes render/compute/copy nodes with their actual resource uses. The operation contract and lowered resource accesses must agree; contracts do not replace command-level hazard declarations.
 
 `textureUsage` is required for reusable texture accesses. Supported usages are `sampled`, `storage-read`, `storage-write`, `storage-read-write`, `render-attachment`, `copy-source`, and `copy-destination`. The planner unions required usage flags across consumers. Allocated textures also support sampling and, when single-sampled, copy-source access for downstream use/readback. Caller-supplied textures must already support the usages required by the program.
 
@@ -109,7 +109,7 @@ Inputs are read-only. Results must have a producer before a consumer, and are si
 Supply a `TextureView` to bind a selected mip/layer range. Sizes are relative to the selected base mip, and the graph preserves that selection when lowering and encoding:
 
 ```
-const compiled = graph.compile(device, {outputs: {result: {type: 'texture', format: 'rgba8unorm'}}});
+const compiledGraph = graph.compile(device, {outputs: {result: {type: 'texture', format: 'rgba8unorm'}}});
 
 const image = sourceTexture.createView({
 
@@ -127,7 +127,7 @@ const result = destinationTexture.createView({
 
 });
 
-const execution = compiled.prepare({
+const execution = compiledGraph.prepare({
 
   inputs: {image},
 

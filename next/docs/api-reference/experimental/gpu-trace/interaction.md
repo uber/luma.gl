@@ -177,7 +177,7 @@ new GPUTraceInteraction({
 
 
 
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 
 
 

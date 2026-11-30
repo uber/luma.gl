@@ -143,3 +143,15 @@ The floating reduction evaluates up to `horizontalScale * verticalScale` observa
 * [GPURaster overview](https://luma.gl/next/docs/api-reference/experimental/gpu-raster.md)
 * [GPURaster concepts](https://luma.gl/next/docs/api-reference/experimental/gpu-raster/concepts.md)
 * [GPURaster operations index](https://luma.gl/next/docs/api-reference/experimental/gpu-raster/operations.md)
+
+### Compose an overview in a command graph[​](#compose-an-overview-in-a-command-graph "Direct link to Compose an overview in a command graph")
+
+Add `gpuRasterOverview` for continuous data or `gpuRasterCategoricalOverview` for integer labels. The graph allocates any omitted values and validity destinations. For continuous overviews, it also allocates sums and coverage counts when omitted. A categorical overview writes counts when you supply a count destination.
+
+```
+graph.add(gpuRasterOverview, {id: 'coarse', input: band, metadata, scale: 2});
+
+const coarse = graph.getContribution('coarse', gpuRasterOverview);
+```
+
+Pass `coarse.output`, `coarse.outputValidity`, and `coarse.metadata` to downstream work in the same graph. When generating another weighted level, also pass `coarse.sum` and `coarse.validCount` with the required coverage bound.

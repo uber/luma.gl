@@ -32,6 +32,10 @@ Once propagation converges, every vertex in a weakly connected component receive
 
 The caller chooses a bounded iteration budget. The optional one-row `uint32` `converged` result is one only when the final iteration reaches a fixed point; zero means convergence was not established or the required adjacency overflowed. A connected component answers whether entities connect at all; it does not claim to discover densely connected communities within one connected network.
 
+### Use component labels in a larger graph[​](#use-component-labels-in-a-larger-graph "Direct link to Use component labels in a larger graph")
+
+Use `gpuConnectedComponents` with named CSR offsets and neighbors to produce one label per vertex in `GPUGraph`. A downstream operation can consume those labels while they are still on the GPU. For example, feed them and a vertex selection mask to `gpuCompact` to retain the labels for selected vertices in source order. The graph can keep the full label vector private. See [the connectivity and compaction example](https://luma.gl/next/docs/api-reference/graph/operation-naming.md#compose-operations-from-two-modules).
+
 ## Discover densely connected communities with GPUGraphAlgorithmsLabelPropagation[​](#discover-densely-connected-communities-with-gpugraphalgorithmslabelpropagation "Direct link to Discover densely connected communities with GPUGraphAlgorithmsLabelPropagation")
 
 **Question: Which vertices form closely connected communities inside a network that is otherwise connected?**

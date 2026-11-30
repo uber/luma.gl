@@ -1,6 +1,6 @@
-# GPUExpressionOperation
+# gpuExpression
 
-`GPUExpressionOperation` describes a numeric expression over named graph declarations. Both `GPUGraph` and `GPUSimpleGraph` accept it through `graph.add()`. Expressions are parsed with `@math.gl/sql/expressions`; its JavaScript evaluator is not used to execute GPU work. The same expression works on WebGL through SimpleGraph and on WebGPU through either graph.
+`gpuExpression` describes a numeric expression over named graph declarations. Both `GPUGraph` and `GPUSimpleGraph` accept it through `graph.add()`. Expressions are parsed with `@math.gl/sql/expressions`; its JavaScript evaluator is not used to execute GPU work. The same expression works on WebGL through SimpleGraph and on WebGPU through either graph.
 
 This page is the expression syntax reference as well as the operation API guide. For the complete authoring and execution lifecycle, start with [Getting started](https://luma.gl/next/docs/api-reference/graph/getting-started.md).
 
@@ -17,7 +17,7 @@ This page is the expression syntax reference as well as the operation API guide.
 Declare external inputs; expressions define their own results. No output declaration is needed. See [Graph inputs, results, and state](https://luma.gl/next/docs/api-reference/graph/gpu-graph-values.md) for the shared ownership model.
 
 ```
-import {GPUGraph, GPUExpressionOperation} from '@luma.gl/graph';
+import {GPUGraph, gpuExpression} from '@luma.gl/graph';
 
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
@@ -31,7 +31,7 @@ graph.addInput('scale', {type: 'scalar', format: 'float32'});
 
 graph.addInput('offset', {type: 'vector', format: 'float32'});
 
-graph.add(new GPUExpressionOperation({
+graph.add(gpuExpression.bind({
 
   output: 'transformed',
 
@@ -41,11 +41,11 @@ graph.add(new GPUExpressionOperation({
 
 
 
-const compiled = graph.compile(device, {outputs: {transformed: {type: 'vector', format: 'float32'}}});
+const compiledGraph = graph.compile(device, {outputs: {transformed: {type: 'vector', format: 'float32'}}});
 
-const first = await compiled.run({inputs: {positions, scale: 2, offset}});
+const first = await compiledGraph.run({inputs: {positions, scale: 2, offset}});
 
-const second = await compiled.run({inputs: {positions: nextPositions, scale: 3, offset: nextOffset}});
+const second = await compiledGraph.run({inputs: {positions: nextPositions, scale: 3, offset: nextOffset}});
 
 // Each result is independent, including when the second input has a different length.
 
@@ -55,28 +55,29 @@ first.transformed.destroy();
 
 second.transformed.destroy();
 
-compiled.destroy();
+compiledGraph.destroy();
 ```
 
 Declarations contain types, not data. An omitted vector length is resolved from execution bindings. An explicit length, such as `{type: 'vector', format: 'float32', length: 1024}` passed to `addInput()`, constrains all executions. Inputs are borrowed `GPUVector` objects or numeric scalar values. Expressions use float32, sint32, and uint32 scalars and packed vector rows of one to four components (`float32`, `float32x2`, `float32x3`, `float32x4`, and corresponding integer formats). Arithmetic operands must have float32 components; use explicit casts for integer inputs.
 
 ## Syntax at a glance[​](#syntax-at-a-glance "Direct link to Syntax at a glance")
 
-| Syntax                                           | Meaning                                                        | Example                         |
-| ------------------------------------------------ | -------------------------------------------------------------- | ------------------------------- |
-| Declared name                                    | Execution-time scalar or vector input, or preceding output     | `positions`, `scale`            |
-| Numeric literal                                  | Finite float32 number                                          | `1`, `0.25`, `1e-3`             |
-| `(...)`                                          | Grouping; multiplication/division precede addition/subtraction | `(positions + offset) * scale`  |
-| `-x`, `+`, `-`, `*`, `/`                         | Component-wise float32 arithmetic                              | `positions * scale`             |
-| `abs`, `sqrt`, `sin`, `cos`, `tan`, `exp`, `log` | One-argument component-wise float32 functions                  | `sqrt(abs(values))`             |
-| `pow(x, exponent)`                               | Component-wise float32 power                                   | `pow(values, 2)`                |
-| `float32`, `sint32`, `uint32`                    | Explicit, width-preserving numeric casts                       | `sint32(positions)`             |
-| `.x`, `.yz`, `.zyx`, `.xx`                       | Static component selection, reordering, repetition             | `positions.zyx`                 |
-| `vec2`, `vec3`, `vec4`                           | Concatenate components or replicate one component              | `vec4(positions, 1)`            |
-| `dot(x, y)`                                      | Sum component products **within each row**                     | `dot(positions, directions)`    |
-| `length(x)`                                      | Euclidean magnitude **within each row**                        | `length(positions)`             |
-| `equalAll(x, y)`                                 | All components equal; one uint32 0/1 per row                   | `equalAll(ids, targetIds)`      |
-| `select(condition, whenTrue, whenFalse)`         | Choose values using a numeric condition                        | `select(mask, colors, vec4(0))` |
+| Syntax                                           | Meaning                                                                                                      | Example                         |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ | ------------------------------- |
+| Declared name                                    | Execution-time scalar or vector input, or preceding output                                                   | `positions`, `scale`            |
+| Numeric literal                                  | Finite float32 number                                                                                        | `1`, `0.25`, `1e-3`             |
+| `(...)`                                          | Grouping; multiplication/division precede addition/subtraction                                               | `(positions + offset) * scale`  |
+| `-x`, `+`, `-`, `*`, `/`                         | Component-wise float32 arithmetic                                                                            | `positions * scale`             |
+| `abs`, `sqrt`, `sin`, `cos`, `tan`, `exp`, `log` | One-argument component-wise float32 functions                                                                | `sqrt(abs(values))`             |
+| `pow(x, exponent)`                               | Component-wise float32 power                                                                                 | `pow(values, 2)`                |
+| `float32`, `sint32`, `uint32`                    | Explicit, width-preserving numeric casts                                                                     | `sint32(positions)`             |
+| `.x`, `.yz`, `.zyx`, `.xx`                       | Static component selection, reordering, repetition                                                           | `positions.zyx`                 |
+| `vec2`, `vec3`, `vec4`                           | Concatenate components or replicate one component                                                            | `vec4(positions, 1)`            |
+| `dot(x, y)`                                      | Sum component products **within each row**                                                                   | `dot(positions, directions)`    |
+| `length(x)`                                      | Euclidean magnitude **within each row**                                                                      | `length(positions)`             |
+| `equalAll(x, y)`                                 | All components equal; one uint32 0/1 per row                                                                 | `equalAll(ids, targetIds)`      |
+| `left > right`                                   | Strict component-wise comparison of matching numeric types, with scalar broadcasting. Produces uint32 flags. | `centers.y > height`            |
+| `select(condition, whenTrue, whenFalse)`         | Choose values using a numeric condition                                                                      | `select(mask, colors, vec4(0))` |
 
 These are the complete supported operators and function names; JavaScript's broader syntax and math.gl's other functions are not implicitly available.
 
@@ -87,7 +88,7 @@ The `expression` property accepts a string or the AST returned by math.gl's `par
 ```
 import {parse} from '@math.gl/sql/expressions';
 
-const operation = new GPUExpressionOperation({
+const operation = gpuExpression.bind({
 
   output: 'transformed',
 
@@ -96,7 +97,7 @@ const operation = new GPUExpressionOperation({
 });
 ```
 
-Supported expressions contain declared identifiers, finite numeric literals, parentheses, unary negation, binary `+`, `-`, `*`, `/`, and the function calls described below. Operators act elementwise; scalars broadcast to vector rows. Execution-sized vector outputs require a vector input; inferred constant rows have length one. Scalar expressions produce a one-row output vector with the declared numeric format. Use `equalAll` and `select` for equality and conditional value selection; JavaScript comparison and ternary operators are not supported. Parsing successfully in math.gl does not imply support by the GPU compiler.
+Supported expressions contain declared identifiers, finite numeric literals, parentheses, unary negation, binary `+`, `-`, `*`, `/`, `>`, and the function calls described below. Operators act elementwise; scalars broadcast to vector rows. Execution-sized vector outputs require a vector input; inferred constant rows have length one. Scalar expressions produce a one-row output vector with the declared numeric format. Use `equalAll` and `select` for equality and conditional value selection. Parsing successfully in math.gl does not imply support by the GPU compiler.
 
 Compilation rejects undeclared identifiers, incompatible formats, duplicate expression writers, forward references to expression outputs, and unsupported syntax. Add producers before their consumers. Expressions nested inside conditional or loop composites are not yet supported. Runtime checks enforce the supplied device, formats, declared lengths, and relationships between input dimensions.
 
@@ -111,7 +112,7 @@ graph.addInput('offsets', {type: 'vector', format: 'float32x3'});
 
 graph.addInput('scale', {type: 'scalar', format: 'float32'});
 
-graph.add(new GPUExpressionOperation({
+graph.add(gpuExpression.bind({
 
   output: 'transformed',
 
@@ -119,7 +120,7 @@ graph.add(new GPUExpressionOperation({
 
 }));
 
-graph.add(new GPUExpressionOperation({
+graph.add(gpuExpression.bind({
 
   output: 'indices',
 
@@ -147,7 +148,7 @@ Static `.xyzw` selectors choose one to four components per row. `positions.x` re
 ```
 graph.addInput('positions', {type: 'vector', format: 'float32x3'});
 
-graph.add(new GPUExpressionOperation({
+graph.add(gpuExpression.bind({
 
   output: 'homogeneous',
 
@@ -155,7 +156,7 @@ graph.add(new GPUExpressionOperation({
 
 }));
 
-graph.add(new GPUExpressionOperation({
+graph.add(gpuExpression.bind({
 
   output: 'reordered',
 
@@ -179,7 +180,7 @@ Use `float32(x)`, `sint32(x)`, and `uint32(x)` for explicit numeric value conver
 ```
 graph.addInput('indices', {type: 'vector', format: 'uint32'});
 
-graph.add(new GPUExpressionOperation({
+graph.add(gpuExpression.bind({
 
   output: 'weights',
 
@@ -191,7 +192,7 @@ graph.add(new GPUExpressionOperation({
 Float-to-integer casts default to truncation toward zero and saturate to the destination range. Set `integerRounding: 'nearest'` on an expression operation to round to the nearest integer, with exact half-way ties away from zero, before saturation:
 
 ```
-graph.add(new GPUExpressionOperation({
+graph.add(gpuExpression.bind({
 
   output: 'indices',
 
@@ -230,9 +231,9 @@ graph.addInput('positions', {type: 'vector', format: 'float32x3'});
 
 graph.addInput('epsilon', {type: 'scalar', format: 'float32'});
 
-graph.add(new GPUExpressionOperation({output: 'distance', expression: 'length(positions)'}));
+graph.add(gpuExpression.bind({output: 'distance', expression: 'length(positions)'}));
 
-graph.add(new GPUExpressionOperation({
+graph.add(gpuExpression.bind({
 
   output: 'direction',
 
@@ -272,7 +273,7 @@ graph.addInput('selectedId', {type: 'scalar', format: 'uint32'});
 
 graph.addInput('colors', {type: 'vector', format: 'float32x4'});
 
-graph.add(new GPUExpressionOperation({
+graph.add(gpuExpression.bind({
 
   output: 'highlighted',
 
@@ -301,7 +302,7 @@ Compilation prefixes concise errors with the operation ID. Supplying `id` makes 
 | `positions[0]`, `positions.rgba`                            | Use static `.xyzw` selectors.                                 |
 | `x == y`, `condition ? a : b`                               | Use `equalAll(x, y)` and `select(condition, a, b)`.           |
 
-Assignments, arbitrary calls, logical/comparison operators, computed indexing, and general JavaScript objects are unsupported. Expressions cannot gather other rows, generate sequences, perform whole-vector reductions, or process variable-length rows. Use dedicated graph/evaluator operations for those tasks. Physical formats such as float16, narrow integers, normalized colors, and float64 high/low splitting remain outside the expression format subset.
+Assignments, arbitrary calls, logical operators and comparisons other than `>`, computed indexing, and general JavaScript objects are unsupported. Expressions cannot gather other rows, generate sequences, perform whole-vector reductions, or process variable-length rows. Use dedicated graph/evaluator operations for those tasks. Physical formats such as float16, narrow integers, normalized colors, and float64 high/low splitting remain outside the expression format subset.
 
 ## Chunking and ownership[​](#chunking-and-ownership "Direct link to Chunking and ownership")
 
@@ -330,13 +331,13 @@ const output = graph.compiler.vector('output', 'float32');
 
 const scale = graph.compiler.scalar('scale', 'float32');
 
-graph.add(new GPUExpressionOperation({output: 'transformed', expression: 'input * scale'}));
+graph.add(gpuExpression.bind({output: 'transformed', expression: 'input * scale'}));
 
 graph.add(new GPUGraphVectorMADD({input: transformed, scale, addend: input, output}));
 
-const compiled = graph.compile(device, {outputs: {output: {type: 'vector', format: 'float32'}}});
+const compiledGraph = graph.compile(device, {outputs: {output: {type: 'vector', format: 'float32'}}});
 
-const results = await compiled.run({input: inputVector, scale: 2, output: outputVector});
+const results = await compiledGraph.run({input: inputVector, scale: 2, output: outputVector});
 ```
 
 Expressions can also consume scalars produced by preceding `GPUGraphDotProduct`, `GPUGraphScalarLiteral`, or `GPUGraphScalarOperation` operations without a host binding. Those scalar results can be selected as outputs and are returned as one-row GPUVectors. Internal vector outputs from `GPUGraphVectorMADD` and `GPUGraphSpMV` are prepared before their consumers and can also be selected as results. MADD inherits its input chunk topology when no output topology is declared; other fixed-shape outputs use their declared dimensions.

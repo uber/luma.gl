@@ -82,6 +82,48 @@ const customEdges = dataframe.histogram('fare', {
 
 Histograms publish a dense GPU table of `uint32` `bin` identifiers and `count` values. Supply either an explicit equal-width domain or 2–257 strictly ascending literal edges; automatic domains are not supported because masked or nullable source values must not influence an inferred extent. Existing filters, null masks, derived columns, and repeated query parameters apply before binning.
 
+## Consume analytics in an enclosing graph[​](#consume-analytics-in-an-enclosing-graph "Direct link to Consume analytics in an enclosing graph")
+
+Add the reduction and histogram queries to a mutable command graph. Use the contribution ID to borrow result columns before compiling. Reductions expose one result row and each metric's validity. Histogram results expose every bin, including empty ones.
+
+```
+import {
+
+  column,
+
+  literal,
+
+  type GPUDataFrameHistogramResult,
+
+  type GPUDataFrameTableContribution
+
+} from '@luma.gl/graph/gpu-dataframe';
+
+
+
+commandGraph.add(totals, {id: 'fare-totals'});
+
+commandGraph.add(equalWidth, {id: 'fare-histogram'});
+
+
+
+const histogram =
+
+  commandGraph.getContribution<GPUDataFrameTableContribution<GPUDataFrameHistogramResult>>(
+
+    'fare-histogram'
+
+  );
+
+commandGraph.add(histogram.query(bins => bins.filter(column('count').greaterThan(literal(0)))), {
+
+  id: 'nonempty-bins'
+
+});
+```
+
+Add any remaining consumers before compiling the command graph. The compiled graph keeps the contributed inputs and outputs alive through encoding and releases them when destroyed. You can also compile an individual reduction or histogram with `query.compile(commandGraph)`.
+
 ## Related pages[​](#related-pages "Direct link to Related pages")
 
 * [GPU Dataframe overview](https://luma.gl/next/docs/api-reference/experimental/gpu-dataframe.md)

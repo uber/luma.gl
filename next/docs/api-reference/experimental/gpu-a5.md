@@ -5,11 +5,15 @@
 `@luma.gl/graph/gpu-a5` brings the same GPU-resident cell-center workflow to A5 indexes. Its API is intentionally identical to the H3 adapter, allowing graph builders to change the grid family without changing buffer layouts or downstream coordinate consumers.
 
 ```
-import {GPUA5CellProjection} from '@luma.gl/graph/gpu-a5';
+import {gpuDGGSCellProjection} from '@luma.gl/graph/gpu-dggs';
 
 
 
-new GPUA5CellProjection({
+graph.add(gpuDGGSCellProjection, {
+
+  id: 'centers',
+
+  family: 'a5',
 
   cells,
 
@@ -19,7 +23,7 @@ new GPUA5CellProjection({
 
   projection: 'lnglat'
 
-}).addToGraph(graph);
+});
 ```
 
 ## Try it on this device[​](#try-it-on-this-device "Direct link to Try it on this device")
@@ -40,7 +44,7 @@ Mobile quality · smallest workload
 
 ## Shared by design[​](#shared-by-design "Direct link to Shared by design")
 
-`GPUA5CellProjection` subclasses the public [`GPUDGGSCellProjection`](https://luma.gl/next/docs/api-reference/experimental/gpu-dggs.md) contributor. Buffer validation, word ordering, output formats, validity masks, resource declarations, workload estimates, bounded dispatch, and benchmark timing are shared with H3. Only the index validation and topology-to-sphere functions differ.
+The [shared DGGS operation](https://luma.gl/next/docs/api-reference/experimental/gpu-dggs.md) selects the A5 kernel when you pass `family: 'a5'`. Buffer validation, word ordering, output formats, validity masks, resource declarations, workload estimates, bounded dispatch, and benchmark timing are shared with H3. Only the index validation and topology-to-sphere functions differ.
 
 | Property                    | A5 behavior                                                         |
 | --------------------------- | ------------------------------------------------------------------- |
@@ -52,12 +56,6 @@ Mobile quality · smallest workload
 ## Resolution and topology[​](#resolution-and-topology "Direct link to Resolution and topology")
 
 The shader deserializes the A5 resolution and topology bits from the split index, reconstructs the cell's spherical center, and handles resolution-zero centers explicitly. The unit-vector path is a natural choice for globe rendering and spatial tests; longitude/latitude is available for labels, interchange, and downstream projections.
-
-tip
-
-**One planner for both grids.**
-
-If an application selects A5 or H3 from data metadata, instantiate `GPUDGGSCellProjection` with a runtime `family` value. If the grid is fixed, prefer `GPUA5CellProjection`: its import communicates intent and prevents accidentally selecting another family.
 
 ## Composition[​](#composition "Direct link to Composition")
 

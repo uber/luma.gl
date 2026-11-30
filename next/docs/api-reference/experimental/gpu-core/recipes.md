@@ -169,9 +169,9 @@ See [Resumable execution and work budgets](https://luma.gl/next/docs/api-referen
 
 ## Package a reusable operation[​](#package-a-reusable-operation "Direct link to Package a reusable operation")
 
-**Pipeline neighborhood:** typed props → composite `getNodes()` → leaf `getCommandNodes(graph)` → command nodes → caller compilation and encoding
+**Pipeline neighborhood:** typed props → composite `getCommandNodes()` → leaf `getCommandNodes(graph)` → command nodes → caller compilation and encoding
 
-A contributor validates its fixed contract, declares every resource use, creates any bounded transients, and constructs nodes with stable identifiers. Composites can return their child primitives from `getNodes()` without receiving a graph; `graph.add()` recursively expands them in order. It does not submit commands, own the frame loop, or map application data. Expose ordinary graph views, masks, counts, and indirect commands so the next operation can compose without CPU translation.
+A contributor validates its fixed contract, declares every resource use, creates any bounded transients, and constructs nodes with stable identifiers. Composites can return their child primitives from `getCommandNodes()` without receiving a graph; `graph.add()` recursively expands them in order. It does not submit commands, own the frame loop, or map application data. Expose ordinary graph views, masks, counts, and indirect commands so the next operation can compose without CPU translation.
 
 ```
 class VisibleItems {
@@ -180,7 +180,7 @@ class VisibleItems {
 
 
 
-  getNodes() {
+  getCommandNodes() {
 
     return [
 

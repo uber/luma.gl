@@ -118,11 +118,13 @@ The supported metrics are `count`, `duration-sum`, `duration-min`, `duration-max
 ## Trace-time buckets[​](#trace-time-buckets "Direct link to Trace-time buckets")
 
 ```
-import {GPUTraceTimeBuckets} from '@luma.gl/graph/gpu-trace';
+import {gpuTraceTimeBuckets, type GPUTraceTimeBucketsResult} from '@luma.gl/graph/gpu-trace';
 
 
 
-new GPUTraceTimeBuckets({
+graph.add(gpuTraceTimeBuckets, {
+
+  id: 'activity',
 
   trace: traceView,
 
@@ -130,14 +132,16 @@ new GPUTraceTimeBuckets({
 
   selection: interaction.visibleMask,
 
-  countOutput: intersectingSpanCounts,
+  bucketCount: 64
 
-  durationOutput: clippedDurationSums
+});
 
-}).addToGraph(graph);
+const {countOutput, durationOutput} =
+
+  graph.getContribution<GPUTraceTimeBucketsResult>('activity');
 ```
 
-The output length defines an equal-width trace-time partition. A span contributes once to every bucket it intersects, and its duration contribution is clipped at the bucket boundaries. For traces that guarantee non-overlapping spans within each lane, dividing a bucket's duration sum by `bucketDuration * laneCount` yields utilization. Overlapping spans intentionally produce summed occupancy rather than an interval union.
+Each output contains one row per equal-width bucket. By default the graph allocates both outputs. Pass `countOutput` or `durationOutput` to write into caller-owned views of length `bucketCount`. A span contributes once to every bucket it intersects. Its duration is clipped at the bucket boundaries. For traces that guarantee non-overlapping spans within each lane, dividing a bucket's duration sum by `bucketDuration * laneCount` yields utilization. Overlapping spans intentionally produce summed occupancy rather than an interval union.
 
 ## Execution contract[​](#execution-contract "Direct link to Execution contract")
 

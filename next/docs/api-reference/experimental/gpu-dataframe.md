@@ -15,21 +15,33 @@ Use GPU Dataframe when columnar data is already on the GPU or when its results w
 ```
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
 
-import {GPUDataFrame} from '@luma.gl/graph/gpu-dataframe';
+import {GPUCommandGraph} from '@luma.gl/graph/gpu-core';
+
+import {
+
+  GPUDataFrame, column, literal,
+
+  type GPUDataFrameQueryContribution, type GPUDataFrameQueryParameters
+
+} from '@luma.gl/graph/gpu-dataframe';
 
 
 
-const graph = new GPUCommandGraph({device, id: 'dataframe-analysis'});
+using frame = new GPUDataFrame({table});
 
-const frame = new GPUDataFrame({device, graph, table});
+using graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device);
 
-const filtered = frame.filter({column: 'duration', greaterThan: 10});
+const query = frame.filter(column('duration').greaterThan(literal(10))).select(['duration']);
+
+graph.add(query, {id: 'long-trips'});
+
+const trips = graph.getContribution<GPUDataFrameQueryContribution>('long-trips');
 
 
 
-filtered.groupBy('service').mean('duration');
+// Use trips.getColumn('duration') and trips.selectionMask in downstream nodes.
 
-const compiledGraph = graph.compile();
+using compiledGraph = graph.compile();
 ```
 
 ## Core concepts and data model[​](#core-concepts-and-data-model "Direct link to Core concepts and data model")
@@ -37,7 +49,7 @@ const compiledGraph = graph.compile();
 * A dataframe borrows or owns explicit GPU table storage.
 * Expressions describe work without encoding or submitting it.
 * Compilation fixes formats, chunk topology, capacities, and execution shape.
-* Filters and derived columns remain GPU-resident and can be shared with renderers or GPU Crossfilter.
+* Filters and derived columns remain GPU-resident. [Contribute them to the same command graph](https://luma.gl/next/docs/api-reference/experimental/gpu-dataframe-operations.md#contribute-a-query-to-an-enclosing-graph) as downstream compute or rendering.
 * Global ordering and bounded joins require explicit policies rather than hidden repacking.
 
 ## Try the interactive example[​](#try-the-interactive-example "Direct link to Try the interactive example")

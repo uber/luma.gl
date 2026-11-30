@@ -1,9 +1,9 @@
 # Upload and copy operations
 
-`GPUUploadOperation` and `GPUCopyOperation` use the same descriptions in `GPUGraph` and reusable `GPUSimpleGraph`. They compose with expressions in program order and define their own results. Import them from `@luma.gl/graph`.
+`gpuUpload` and `gpuCopy` use the same descriptions in `GPUGraph` and reusable `GPUSimpleGraph`. They compose with expressions in program order and define their own results. Import them from `@luma.gl/graph`.
 
 ```
-import {GPUGraph, GPUUploadOperation, GPUCopyOperation, GPUExpressionOperation} from '@luma.gl/graph';
+import {GPUGraph, gpuUpload, gpuCopy, gpuExpression} from '@luma.gl/graph';
 
 
 
@@ -11,7 +11,7 @@ const graph = new GPUGraph(); // Or new GPUSimpleGraph() for WebGL/WebGPU.
 
 graph.add([
 
-  new GPUUploadOperation({
+  gpuUpload.bind({
 
     output: 'positions',
 
@@ -21,21 +21,21 @@ graph.add([
 
   }),
 
-  new GPUExpressionOperation({output: 'scaled', expression: 'positions * 2'}),
+  gpuExpression.bind({output: 'scaled', expression: 'positions * 2'}),
 
-  new GPUCopyOperation({input: 'scaled', output: 'result'})
+  gpuCopy.bind({input: 'scaled', output: 'result'})
 
 ]);
 
-const compiled = graph.compile(device);
+const compiledGraph = graph.compile(device);
 
-const {result} = await compiled.run({});
+const {result} = await compiledGraph.run({});
 
 // Use result, then release it. Each run produces independent storage.
 
 result.destroy();
 
-compiled.destroy();
+compiledGraph.destroy();
 ```
 
 ## Upload[​](#upload "Direct link to Upload")

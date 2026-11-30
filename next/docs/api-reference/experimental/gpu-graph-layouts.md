@@ -11,11 +11,11 @@
 Use it to arrange a social graph so overlapping circles of friends become easier to inspect, map service dependencies around their most connected systems, expose connected counterparties in a transaction investigation, or turn a citation list into a navigable document network. Unlike degree, connected components, and PageRank, which answer numerical questions about a vertex, force layout answers where an application can draw that vertex. Your application still owns its renderer, colors, labels, and interaction design.
 
 ```
-import {GPUGraphAlgorithmsForceLayout} from '@luma.gl/graph/gpu-graph-algorithms';
+import {gpuStepForceLayout, type GPUStepForceLayoutResult} from '@luma.gl/graph/gpu-graph-algorithms';
 
 
 
-const layout = new GPUGraphAlgorithmsForceLayout({
+const layout = {
 
   topology,
 
@@ -29,22 +29,18 @@ const layout = new GPUGraphAlgorithmsForceLayout({
 
   seed: 42,
 
-  iterationsPerFrame: 4,
+  iterationsPerFrame: 4
 
-  repulsion: 1,
+};
 
-  attraction: 0.1,
+workflow.add(gpuStepForceLayout, {id: 'layout', layout});
 
-  gravity: 0.01,
+const {positions} = workflow.getContribution<GPUStepForceLayoutResult>('layout');
 
-  damping: 0.9,
-
-  maxVelocity: 1,
-
-  timeStep: 1
-
-});
+// Use positions as the source of a render input before compiling the workflow.
 ```
+
+Graph Explorer declares its render pass using this view. Each encoding advances the layout and draws the new positions in order. Keep the position, velocity, and topology buffers alive through the submitted work.
 
 `positions` and `velocities` are distinct, caller-owned, packed `GPUVector<'float32x2'>` values with one row per vertex. The physical position buffer must have both `Buffer.STORAGE` and `Buffer.VERTEX` usage: compute updates the exact same allocation that an application can bind as a render vertex attribute. Velocity storage requires `Buffer.STORAGE`. There is no intermediate position copy, CPU coordinate readback, or graph-owned layout scratch buffer.
 
@@ -68,65 +64,33 @@ Each force step performs exact `O(V² + E)` work: doubling the vertex count roug
 
 Use it when an interactive dependency map, social network, transaction investigation, or citation visualization already owns GPU-resident graph data and can trade a bounded amount of visual accuracy for fewer individual far-field calculations. Keep the exact layout when every pairwise force must be reproducible, the network is small enough that index construction costs more than it saves, vertices are too concentrated to benefit from grouping, or meaningful fixed coordinates should not be replaced by a force-directed arrangement.
 
+Pass spatial options to the same operation to approximate distant forces. Choose one step configuration per encoding. Both modes advance the same position and velocity buffers.
+
 ```
-import {
+workflow.add(gpuStepForceLayout, {
 
-  GPUGraphAlgorithmsForceLayout,
-
-  GPUGraphAlgorithmsSpatialForceLayout
-
-} from '@luma.gl/graph/gpu-graph-algorithms';
-
-
-
-const layout = new GPUGraphAlgorithmsForceLayout({
-
-  topology,
-
-  positions: nodePositions,
-
-  velocities: nodeVelocities,
-
-  pinned: pinnedVertices,
-
-  reset: resetRequested,
-
-  iterationsPerFrame: 4
-
-});
-
-
-
-const spatialLayout = new GPUGraphAlgorithmsSpatialForceLayout({
+  id: 'layout',
 
   layout,
 
-  gridSize: [32, 32],
+  spatial: {
 
-  bounds: [-4, -4, 4, 4],
+    gridSize: [32, 32],
 
-  theta: 0.6,
+    bounds: [-4, -4, 4, 4],
 
-  nearCellRadius: 1,
+    theta: 0.6,
 
-  cellOffsets: spatialCellOffsets,
+    nearCellRadius: 1
 
-  vertexIds: spatialVertexIds,
-
-  cellCenters: spatialCellCenters,
-
-  count: indexedVertexCount,
-
-  overflow: spatialIndexOverflow
+  }
 
 });
 
-
-
-spatialLayout.addToGraph(workflow);
+const {positions, spatial} = workflow.getContribution<GPUStepForceLayoutResult>('layout');
 ```
 
-Add either `layout` or `spatialLayout` to a workflow, not both: the spatial contributor advances the same base positions and velocities itself. Existing directed and undirected spring behavior, deterministic resets, pinned vertices, velocity limits, progressive warm starts, and directly renderable position buffers remain intact. Directed attraction still requires reverse adjacency; existing edge-weight columns remain intentionally unused by the unweighted spring model.
+The graph owns the spatial index. The contribution exposes its GPU-resident `spatial.count` and `spatial.overflow` for downstream diagnostics. Set `vertexCapacity` to reserve a specific index size. The default capacity matches the topology's vertex count.
 
 ### Accuracy and spatial controls[​](#accuracy-and-spatial-controls "Direct link to Accuracy and spatial controls")
 
@@ -138,7 +102,7 @@ This implementation is a **flat uniform-grid monopole approximation**, not hiera
 
 ### Bounds, buffers, and failure behavior[​](#bounds-buffers-and-failure-behavior "Direct link to Bounds, buffers, and failure behavior")
 
-`gridSize: [columns, rows]` creates `G = columns × rows` equally sized cells inside the explicit, inclusive `bounds: [minimumX, minimumY, maximumX, maximumY]`. The application supplies five packed, single-chunk GPU vectors with physically distinct buffer allocations:
+`gridSize: [columns, rows]` creates `G = columns × rows` equally sized cells inside the explicit, inclusive `bounds: [minimumX, minimumY, maximumX, maximumY]`. The graph allocates five packed vectors when using `gpuStepForceLayout`. Use `GPUGraphAlgorithmsSpatialForceLayout` directly when you need to supply and inspect index buffers yourself. The five vectors use physically distinct buffer allocations.
 
 * `cellOffsets`: `GPUVector<'uint32'>` with exactly `G + 1` rows.
 * `vertexIds`: `GPUVector<'uint32'>` with caller-selected indexing capacity; allow at least `V` rows to accept every vertex without overflow.
@@ -146,13 +110,13 @@ This implementation is a **flat uniform-grid monopole approximation**, not hiera
 * `count`: a one-row `GPUVector<'uint32'>` reporting accepted in-domain vertices.
 * `overflow`: a one-row `GPUVector<'uint32'>` signaling insufficient `vertexIds` capacity.
 
-The GPU rebuilds these caller-owned buffers on every spatial force iteration because vertices can cross cell boundaries as the layout moves. Choose bounds that include every current coordinate, deterministic reset positions in `[-1, 1]`, and sufficient room for future movement. Bounds do not expand automatically; a vertex outside the domain makes `count` smaller than `vertexCount` even when indexing capacity is sufficient.
+The GPU rebuilds the index buffers on every spatial force iteration because vertices can cross cell boundaries as the layout moves. Choose bounds that include every current coordinate, deterministic reset positions in `[-1, 1]`, and sufficient room for future movement. Bounds do not expand automatically; a vertex outside the domain makes `count` smaller than `vertexCount` even when indexing capacity is sufficient.
 
 If any vertex is outside the bounds, the index overflows, or required forward/reverse adjacency overflows, the spatial step fails closed: it preserves every existing position and clears all velocities. Counts and overflow flags remain explicit GPU-resident outputs until an application deliberately reads them back. Caller-owned layout and grid allocations are never destroyed or silently replaced.
 
 ### Cost and when acceleration helps[​](#cost-and-when-acceleration-helps "Direct link to Cost and when acceleration helps")
 
-Every vertex still scans every grid cell, even empty cells. With `V` vertices, `G` cells, `P` individual near-field or rejected-far-field interactions, and `E` edges, each iteration performs `Θ(V × G + P + E)` work plus one grid rebuild and uses `Θ(V + G)` caller-owned grid storage. A sensible grid can reduce the number of individual interactions when vertices are distributed across well-separated regions, but an oversized grid wastes scans and a crowded grid cell restores pairwise work. The worst case can return to `Θ(V² + E)`; a grid with more cells than vertices can be even more expensive. Measure the application's actual graph distribution, index-rebuild cost, accuracy, and frame budget before choosing this path.
+Every vertex still scans every grid cell, even empty cells. With `V` vertices, `G` cells, `P` individual near-field or rejected-far-field interactions, and `E` edges, each iteration performs `Θ(V × G + P + E)` work plus one grid rebuild and uses `Θ(V + G)` spatial grid storage. A sensible grid can reduce the number of individual interactions when vertices are distributed across well-separated regions, but an oversized grid wastes scans and a crowded grid cell restores pairwise work. The worst case can return to `Θ(V² + E)`; a grid with more cells than vertices can be even more expensive. Measure the application's actual graph distribution, index-rebuild cost, accuracy, and frame budget before choosing this path.
 
 ## Compose one GPU-resident workflow[​](#compose-one-gpu-resident-workflow "Direct link to Compose one GPU-resident workflow")
 
@@ -439,20 +403,20 @@ new GPUGraphAlgorithmsSpatialForceLayout({
 
 
 
-const compiled = workflow.compile();
+const compiledGraph = workflow.compile();
 
 const encoder = device.createCommandEncoder({id: 'analyze-network'});
 
-compiled.encode(encoder, {parameters: undefined});
+compiledGraph.encode(encoder, {parameters: undefined});
 
 device.submit(encoder.finish());
 ```
 
-Constructors validate existing metadata; they do not upload graph data, submit commands, or read results. `addToGraph()` declares GPU work, `compile()` resolves the workflow, and the application explicitly encodes and submits it. Re-encoding rebuilds topology and recomputes the declared results from the current source and control buffers while progressively advancing the existing layout positions and velocities. Replace the spatial contributor with `layout.addToGraph(workflow)` when exact all-pairs repulsion is the better fit.
+Constructors validate existing metadata; they do not upload graph data, submit commands, or read results. `addToGraph()` declares GPU work, `compile()` resolves the workflow, and the application explicitly encodes and submits it. Re-encoding rebuilds topology and recomputes the declared results from the current source and control buffers while progressively advancing the existing layout positions and velocities. With `gpuStepForceLayout`, omit `spatial` to use exact all-pairs repulsion.
 
 ## Ownership, capacity, and failure boundaries[​](#ownership-capacity-and-failure-boundaries "Direct link to Ownership, capacity, and failure boundaries")
 
-* All original source vectors and output vectors are caller-owned. Contributors neither destroy them nor silently repack their existing chunks.
+* The graph borrows supplied vectors and preserves their existing chunks. Contributions own only the resources they allocate.
 * Writable outputs require physically distinct GPU buffer allocations, including when a `DynamicBuffer` wrapper exposes the same underlying allocation through different views.
 * Adjacency capacities and overflow statuses are explicit. Breadth-first search fails closed to unreachable distances, weighted routing publishes `+Infinity` and `0xffffffff` predecessors, weak components, community detection, modularity optimization, and core numbers publish `0xffffffff`, local clustering publishes zero coefficients and optional `0xffffffff` triangle statuses, and PageRank publishes zero scores when a required neighbor list overflowed. Force layout preserves its existing positions and clears velocities on required adjacency overflow.
 * Invalid negative or nonfinite edge weights also fail weighted routing closed; optional `invalidWeightCount` reports invalid original source edges without double-counting reverse CSR.

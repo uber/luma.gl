@@ -573,7 +573,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [GPU Trace Picking](https://luma.gl/next/docs/api-reference/experimental/gpu-trace/picking.md): Overview
 - [GPUTraceScene](https://luma.gl/next/docs/api-reference/experimental/gpu-trace/scene.md): Overview
 - [GPUTraceTemporalIndex](https://luma.gl/next/docs/api-reference/experimental/gpu-trace/temporal-index.md): Overview
-- [GPU Volume Algorithms GPU Volume Algorithms](https://luma.gl/next/docs/api-reference/experimental/lucim.md): From v10
+- [GPU Volume Algorithms](https://luma.gl/next/docs/api-reference/experimental/lucim.md): From v10
 - [MLSMPMFluidSimulation](https://luma.gl/next/docs/api-reference/experimental/mls-mpm-fluid-simulation.md): MLSMPMFluidSimulation is an experimental WebGPU-only, fixed-capacity two-dimensional fluid
 - [ScientificFlowTracer (Experimental)](https://luma.gl/next/docs/api-reference/experimental/scientific-flow-tracer.md): ScientificFlowTracer traces explicitly seeded particles through regular 2D
 - [SpectralOceanSimulation](https://luma.gl/next/docs/api-reference/experimental/spectral-ocean-simulation.md): Overview
@@ -819,7 +819,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Class: DirectionalLightModel](https://luma.gl/next/docs/api-reference/generated/engine/classes/DirectionalLightModel.md): Defined in22
 - [Class: DynamicBuffer](https://luma.gl/next/docs/api-reference/generated/engine/classes/DynamicBuffer.md): Defined in45
 - [Class: DynamicTexture](https://luma.gl/next/docs/api-reference/generated/engine/classes/DynamicTexture.md): Defined in37
-- [Class: EffectRenderer<Options>](https://luma.gl/next/docs/api-reference/generated/engine/classes/EffectRenderer.md): Defined in327
+- [Class: EffectRenderer<Options>](https://luma.gl/next/docs/api-reference/generated/engine/classes/EffectRenderer.md): Defined in330
 - [Class: Geometry](https://luma.gl/next/docs/api-reference/generated/engine/classes/Geometry.md): Defined in20
 - [Class: GeometryNode](https://luma.gl/next/docs/api-reference/generated/engine/classes/GeometryNode.md): Defined in12
 - [Class: GPUGeometry](https://luma.gl/next/docs/api-reference/generated/engine/classes/GPUGeometry.md): Defined in39
@@ -1333,22 +1333,22 @@ Describe GPU computations, bind data, and compose execution with rendering.
 - [@luma.gl/graph/gpu-simple-graph-cpu](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-simple-graph-cpu.md): Use the CPU operations for a reusable simple graph.
 - [@luma.gl/graph/gpu-simple-graph-webgl](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-simple-graph-webgl.md): Use the WebGL operations for a reusable simple graph.
 - [@luma.gl/graph/gpu-simple-graph-webgpu](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-simple-graph-webgpu.md): Use the WebGPU operations for a reusable simple graph.
-- [@luma.gl/graph/gpu-simulation](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-simulation.md): Compose GPU simulation operations.
+- [@luma.gl/graph/gpu-simulation](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-simulation.md): gpuStepVolumetricFire and gpuStepSpectralOcean contribute one simulation step to an
 - [@luma.gl/graph/gpu-sql](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-sql.md): Plan and execute SQL queries over GPU dataframes.
 - [Getting started with graphs](https://luma.gl/next/docs/api-reference/graph/getting-started.md): A graph describes a GPU computation before its input data is supplied. Declare the external
-- [GPUCompactionOperation](https://luma.gl/next/docs/api-reference/graph/gpu-compaction-operation.md): GPUCompactionOperation is a WebGPU operation that stably selects uint32 rows. It produces
+- [gpuCompact](https://luma.gl/next/docs/api-reference/graph/gpu-compaction-operation.md): gpuCompact is a WebGPU operation that stably selects uint32 rows. It produces
 - [GPUConstant](https://luma.gl/next/docs/api-reference/graph/gpu-constant.md): GPUConstant is one immutable fixed-width value shared by
 - [GPUData](https://luma.gl/next/docs/api-reference/graph/gpu-data.md): From v9.4
 - [GPU Evaluators](https://luma.gl/next/docs/api-reference/graph/gpu-data-evaluator.md): @luma.gl/graph/gpu-simple-graph has two evaluator layers:
 - [GPUDataView](https://luma.gl/next/docs/api-reference/graph/gpu-data-view.md): From v9.4
 - [Overview](https://luma.gl/next/docs/api-reference/graph/gpu-evaluation.md): Evaluate portable GPU data operations and compose vectors, custom operations, and precision-aware compute workflows.
-- [GPUExpressionOperation](https://luma.gl/next/docs/api-reference/graph/gpu-expression-operation.md): GPUExpressionOperation describes a numeric expression over named graph declarations.
-- [GPUFullscreenDrawOperation](https://luma.gl/next/docs/api-reference/graph/gpu-fullscreen-draw-operation.md): GPUFullscreenDrawOperation draws one fullscreen triangle into an operation-owned texture.
+- [gpuExpression](https://luma.gl/next/docs/api-reference/graph/gpu-expression-operation.md): gpuExpression describes a numeric expression over named graph declarations.
+- [gpuDrawFullscreen](https://luma.gl/next/docs/api-reference/graph/gpu-fullscreen-draw-operation.md): gpuDrawFullscreen draws one fullscreen triangle into an operation-owned texture.
 - [GPU Geometry](https://luma.gl/next/docs/api-reference/graph/gpu-geometry.md): @luma.gl/graph/gpu-geometry provides experimental WebGPU mesh operations that compose in a
 - [Mutable graph state](https://luma.gl/next/docs/api-reference/graph/gpu-graph-state.md): A compiled GPUGraph describes a reusable program. Its mutable state is supplied separately,
 - [Texture values and execution bindings](https://luma.gl/next/docs/api-reference/graph/gpu-graph-textures.md): Reusable GPUGraph programs declare texture inputs without allocating storage or fixing their
 - [Graph inputs, results, and state](https://luma.gl/next/docs/api-reference/graph/gpu-graph-values.md): Applications declare the graph's external interface. Operations define their results and
-- [GPUOperation contracts](https://luma.gl/next/docs/api-reference/graph/gpu-operation.md): A GPUOperation describes logical work. Its contract identifies graph values it reads and
+- [Graph operation definitions and contracts](https://luma.gl/next/docs/api-reference/graph/gpu-operation.md): A GPUGraphOperationInstance describes logical work. Its contract identifies graph values it reads and
 - [GPU Parse](https://luma.gl/next/docs/api-reference/graph/gpu-parse.md): Experimental, composable WebGPU operations for turning encoded columnar page buffers into packed GPU
 - [GPU physics](https://luma.gl/next/docs/api-reference/graph/gpu-physics.md): Choose a WebGPU physics world and integrate its simulation, rendering and diagnostics.
 - [Rigid-body collision coverage](https://luma.gl/next/docs/api-reference/graph/gpu-physics-collision-coverage.md): This is an executable coverage contract, not a claim of complete geometry qualification.
@@ -1356,11 +1356,12 @@ Describe GPU computations, bind data, and compose execution with rendering.
 - [GPURigidBodyWorld](https://luma.gl/next/docs/api-reference/graph/gpu-rigid-body-world.md): General-shape GPU rigid bodies, solver configuration, capacity, diagnostics and resource ownership.
 - [GPUSimpleGraph](https://luma.gl/next/docs/api-reference/graph/gpu-simple-graph.md): @luma.gl/graph/gpu-simple-graph provides portable expression and transfer execution and the lazy evaluator
 - [GPUSphereWorld](https://luma.gl/next/docs/api-reference/graph/gpu-sphere-world.md): GPU-resident sphere dynamics, controls, contacts, events and bounded continuous collision detection.
-- [Upload and copy operations](https://luma.gl/next/docs/api-reference/graph/gpu-transfer-operations.md): GPUUploadOperation and GPUCopyOperation use the same descriptions in GPUGraph and
+- [Upload and copy operations](https://luma.gl/next/docs/api-reference/graph/gpu-transfer-operations.md): gpuUpload and gpuCopy use the same descriptions in GPUGraph and
 - [GPUVector](https://luma.gl/next/docs/api-reference/graph/gpu-vector.md): From v9.4
 - [GPUVectorFormat](https://luma.gl/next/docs/api-reference/graph/gpu-vector-format.md): From v9.4
 - [GPU Vector Search: Similarity, Clustering, and IVF-flat](https://luma.gl/next/docs/api-reference/graph/gpu-vector-search.md): Overview
 - [Kernel and RenderKernel](https://luma.gl/next/docs/api-reference/graph/kernel.md): Overview
+- [Naming graph operations](https://luma.gl/next/docs/api-reference/graph/operation-naming.md): Use graph.add(gpuCompact, bindings) to bind a reusable WebGPU operation to named
 - [Evaluator operations](https://luma.gl/next/docs/api-reference/graph/operations.md): This page describes the evaluator API. For logical operations added to GPUGraph, see
 - [RenderKernel](https://luma.gl/next/docs/api-reference/graph/render-kernel.md): Import RenderKernel alongside Kernel from @luma.gl/graph. Neither class is exported by engine or core.
 

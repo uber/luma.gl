@@ -2,6 +2,124 @@
 
 [Overview](https://luma.gl/next/docs/api-reference/experimental/gpu-raster.md)[Concepts](https://luma.gl/next/docs/api-reference/experimental/gpu-raster/concepts.md)[Operations](https://luma.gl/next/docs/api-reference/experimental/gpu-raster/operations.md)
 
+## Classify and measure regions in one graph[​](#classify-and-measure-regions-in-one-graph "Direct link to Classify and measure regions in one graph")
+
+Thresholding produces a foreground mask. Request observation flags so that nodata and invalid samples remain distinct from valid background. Label connected pixels, compact the sparse roots into bounded dense labels, and measure the resulting regions.
+
+```
+import {
+
+  gpuRasterConnectedComponents,
+
+  gpuRasterDenseComponents,
+
+  gpuRasterRegionMeasurements,
+
+  gpuRasterThreshold,
+
+  type GPURasterConnectedComponentsResult,
+
+  type GPURasterDenseComponentsResult,
+
+  type GPURasterRegionMeasurementsResult,
+
+  type GPURasterThresholdResult
+
+} from '@luma.gl/graph/gpu-raster';
+
+
+
+const grid = {width: metadata.width, height: metadata.height};
+
+graph.add(gpuRasterThreshold, {
+
+  id: 'classified',
+
+  ...grid,
+
+  input: sourceBand,
+
+  threshold: 0.5,
+
+  outputValidity: true
+
+});
+
+const classified = graph.getContribution<GPURasterThresholdResult>('classified');
+
+
+
+graph.add(gpuRasterConnectedComponents, {
+
+  id: 'sparse',
+
+  ...grid,
+
+  input: {
+
+    id: 'foreground',
+
+    format: 'uint32',
+
+    storage: {kind: 'buffer', values: classified.output},
+
+    validity: classified.outputValidity
+
+  }
+
+});
+
+const sparse = graph.getContribution<GPURasterConnectedComponentsResult>('sparse');
+
+
+
+graph.add(gpuRasterDenseComponents, {
+
+  id: 'dense',
+
+  ...grid,
+
+  input: sparse.output,
+
+  inputValidity: sparse.outputValidity,
+
+  converged: sparse.converged,
+
+  capacity
+
+});
+
+const dense = graph.getContribution<GPURasterDenseComponentsResult>('dense');
+
+
+
+graph.add(gpuRasterRegionMeasurements, {
+
+  id: 'regions',
+
+  metadata,
+
+  labels: dense.output,
+
+  labelValidity: dense.outputValidity,
+
+  converged: sparse.converged,
+
+  componentCount: dense.componentCount,
+
+  overflow: dense.overflow,
+
+  intensity: sourceBand,
+
+  capacity
+
+});
+
+const regions = graph.getContribution<GPURasterRegionMeasurementsResult>('regions');
+```
+
+This example uses a packed `float32` band for both classification and intensity and a region capacity chosen by the application. Add commands that use `regions.pixelCounts` or other measurement columns before compiling. The command graph allocates omitted destinations. Supply views for results that must live outside that graph. The same operations accept named vectors in `GPUGraph`, where the compiler can keep label and diagnostic buffers private.
+
 ## Connected-component labeling[​](#connected-component-labeling "Direct link to Connected-component labeling")
 
 A connected component is one maximal group of foreground pixels reachable through a selected pixel-neighbor relationship. Use `GPURasterConnectedComponents` after thresholding or binary morphology when you need to identify which selected observations form the same contiguous field, cloud, water body, microscopy object, or other classified region.
@@ -164,7 +282,7 @@ A dropped foreground pixel is `label = 0, validity = 0`; a genuine background pi
 
 Dense relabeling consumes the exact GPU `converged` scalar published by its sparse upstream contributor. If that scalar is zero, every dense label, output-validity flag, bounded count, optional required count, and overflow value is cleared. Thus `overflow = 0` alone does not prove a usable result: consumers must also require `converged = 1`. Out-of-range or malformed sparse representatives are rejected at the affected pixels without out-of-bounds root access.
 
-Capacity is a bound on published component IDs, not a count of foreground pixels and not a global multi-tile region limit. Ordering is deterministic within the current raster/core. `GPURasterRegionMeasurements` can consume those converged dense IDs directly; cross-tile region identity reconciliation remains a separate future contributor. Source decoding, graph submission, fences, and any optional compact readback remain application-owned.
+Capacity is a bound on published component IDs, not a count of foreground pixels and not a global multi-tile region limit. Ordering is deterministic within the current raster/core. `gpuRasterRegionMeasurements` consumes the converged dense IDs directly. Use `gpuRasterCrossTileComponents` to reconcile IDs and merge their measurements across owned tiles. Source decoding, submission, fences, and optional compact readback remain application-owned.
 
 ## Per-region intensity and spatial measurements[​](#per-region-intensity-and-spatial-measurements "Direct link to Per-region intensity and spatial measurements")
 
@@ -298,7 +416,63 @@ Valid topology with no accepted intensity observations publishes a real nonzero 
 
 If the upstream dense stage did not converge, its overflow flag is nonzero, its published count exceeds region capacity, or a dense label is invalid/out of range, region grouping refuses the unsafe rows. Global convergence/overflow/count failures reset **every** output row to the empty contract on each encoding; partially valid-looking tables never survive a failed execution. Group keys are zero-based scratch derived from bounded 1-based labels, never unbounded sparse representatives. Existing `GPUGroupAggregation` contributors perform the typed grouped work; intermediate keys, masks, calibrated values, and moments are graph-owned transient resources.
 
-All result columns, metadata, source samples, submission, completion fences, optional inspection, and coordinate policy remain application-owned. No full label array, region table, source imagery, or CPU result is read by the contributor. Cross-tile region identity reconciliation, global region merges, polygon-zonal metrics, and exact integer intensity aggregation remain separate future integrations.
+The caller supplies metadata, source samples, and the coordinate policy. Result columns can use graph-owned views or caller-owned storage. The operation keeps labels, measurements, and source imagery on the GPU. The caller controls submission, completion fences, and any inspection.
+
+## Reconcile tiled regions[​](#reconcile-tiled-regions "Direct link to Reconcile tiled regions")
+
+Use `gpuRasterCrossTileComponents` after thresholding, dense labeling, and measurements for each resident tile core. Pass each core's half-open pixel bounds in the global overview grid. Use the same connectivity for local labeling and seam reconciliation. The example below assumes `localTiles` contains the tile metadata, bounds, and results from the preceding local passes.
+
+```
+import {
+
+  gpuRasterCrossTileComponents,
+
+  type GPURasterCrossTileComponentsResult
+
+} from '@luma.gl/graph/gpu-raster';
+
+
+
+graph.add(gpuRasterCrossTileComponents, {
+
+  id: 'stitched',
+
+  metadata: overviewMetadata,
+
+  connectivity: 8,
+
+  capacity: 2048,
+
+  requiredComponentCount: true,
+
+  tiles: localTiles.map(({metadata, pixelBounds, sparse, dense, measurements}) => ({
+
+    metadata,
+
+    pixelBounds,
+
+    labels: dense.output,
+
+    labelValidity: dense.outputValidity,
+
+    converged: sparse.converged,
+
+    componentCount: dense.componentCount,
+
+    overflow: dense.overflow,
+
+    measurements
+
+  }))
+
+});
+
+const stitched = graph.getContribution<GPURasterCrossTileComponentsResult>('stitched');
+```
+
+The result exposes each core's global labels and validity in the supplied tile order. Global IDs follow the first pixel of each region in global row-major order, including when the caller supplies tiles in reverse order. `stitched.output` contains the merged measurements. Pass these views to downstream passes before compiling. To retain a displayed tile or selected measurements for later frames, supply caller-owned destinations.
+
+Raster Lab uses this path for its stitched mode. The residency controller loads and pins the cores. The graph owns the local masks, labels, and partial measurements, and the renderer reads the selected core's global labels directly.
 
 ## Marching-squares contour classification[​](#marching-squares-contour-classification "Direct link to Marching-squares contour classification")
 
@@ -330,9 +504,15 @@ Classification is useful when callers need compact topology, custom styling, or 
 
 ## GPU contour geometry and indirect overlays[​](#gpu-contour-geometry-and-indirect-overlays "Direct link to GPU contour geometry and indirect overlays")
 
-Use `GPURasterContours` when an analytical boundary should become reusable line geometry: vegetation isolines, elevation contours, concentration thresholds, or map overlays. The contributor composes case classification, a GPU prefix scan, bounded segment scattering, and an optional GPU-written indirect draw count without reading the raster or segment count.
+Use `gpuRasterContours` when an analytical boundary should become reusable line geometry: vegetation isolines, elevation contours, concentration thresholds, or map overlays. The contributor composes case classification, a GPU prefix scan, bounded segment scattering, and an optional GPU-written indirect draw count without reading the raster or segment count.
 
 ```
+import {DrawCommandBuffer} from '@luma.gl/graph/gpu-core';
+
+import {gpuRasterContours, type GPURasterContoursResult} from '@luma.gl/graph/gpu-raster';
+
+
+
 const contourCommands = new DrawCommandBuffer(device, {
 
   id: 'vegetation-contour-draw',
@@ -345,7 +525,7 @@ const contourCommands = new DrawCommandBuffer(device, {
 
 
 
-new GPURasterContours({
+graph.add(gpuRasterContours, {
 
   id: 'vegetation-contours',
 
@@ -359,17 +539,15 @@ new GPURasterContours({
 
   vertices: contourVertices,
 
-  segmentCount: visibleSegmentCount,
-
-  overflow: contourOverflow,
-
-  requiredSegmentCount: totalSegmentCount,
+  requiredSegmentCount: true,
 
   draw: contourCommands.importToGraph(graph),
 
   metadata: rasterMetadata
 
-}).addToGraph(graph);
+});
+
+const counts = graph.getContribution<GPURasterContoursResult>('vegetation-contours');
 
 
 
@@ -378,9 +556,9 @@ new GPURasterContours({
 contourCommands.draw(renderPass, 0);
 ```
 
-`vertices` is a caller-owned packed `float32x2` view containing two vertices per segment. Its length must therefore be even. `segmentCount` is clamped to vertex capacity, `overflow` signals truncated output, and optional `requiredSegmentCount` reports the original unclamped requirement. Cases are emitted in deterministic row-major order. The draw record describes a non-indexed, two-vertex instanced line. Every encoding publishes the complete four-word indirect command: `vertexCount: 2`, the capacity-clamped `instanceCount`, `firstVertex: 0`, and `firstInstance: 0`. This remains valid when the selected indirect-command slot was zero-initialized or reused for a different draw.
+In this example the renderer borrows caller-owned vertices. Supply `capacity` and omit `vertices` to allocate the geometry in the graph. The packed `float32x2` view has two positions per segment. `segmentCount` is clamped to vertex capacity, `overflow` signals truncated output, and optional `requiredSegmentCount` reports the original unclamped requirement. Cases are emitted in deterministic row-major order. The draw record describes a non-indexed, two-vertex instanced line. Every encoding publishes the complete four-word indirect command: `vertexCount: 2`, the capacity-clamped `instanceCount`, `firstVertex: 0`, and `firstInstance: 0`. This remains valid when the selected indirect-command slot was zero-initialized or reused for a different draw.
 
-Coordinates remain raster-local `float32` pixel positions. Pixel-area rasters use pixel centers; point-sampled rasters use integer sample coordinates. Preserve the supplied affine transform, tile origin, and CRS on the CPU when projecting positions into a geographic overlay; silently converting large world coordinates to `float32` would lose precision. Multi-tile seam ownership and deck.gl-specific adapters remain separate future work.
+Coordinates remain raster-local `float32` pixel positions. Pixel-area rasters use pixel centers; point-sampled rasters use integer sample coordinates. Preserve the supplied affine transform, tile origin, and CRS on the CPU when projecting positions into a geographic overlay; silently converting large world coordinates to `float32` would lose precision. Each contour operation emits geometry for its supplied grid. Cross-tile reconciliation applies to region labels and measurements.
 
 ### Analytical contours versus presentation effects[​](#analytical-contours-versus-presentation-effects "Direct link to Analytical contours versus presentation effects")
 

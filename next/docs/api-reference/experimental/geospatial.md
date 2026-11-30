@@ -38,7 +38,7 @@ new GPUHaversineDistance({
 
 
 
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 ```
 
 The geospatial entry point is intentionally separate from the experimental root and standalone bundle. Importing the subpath is the explicit opt-in.

@@ -1,9 +1,9 @@
-# GPUCompactionOperation
+# gpuCompact
 
-`GPUCompactionOperation` is a WebGPU operation that stably selects `uint32` rows. It produces two named values: a vector with sufficient **capacity** and a GPU scalar containing the **logical count**. Applications do not declare or allocate its intermediate storage.
+`gpuCompact` is a WebGPU operation that stably selects `uint32` rows. It produces two named values: a vector with sufficient **capacity** and a GPU scalar containing the **logical count**. Applications do not declare or allocate its intermediate storage.
 
 ```
-import {GPUGraph, GPUCompactionOperation, GPUExpressionOperation} from '@luma.gl/graph';
+import {GPUGraph, gpuCompact, gpuExpression} from '@luma.gl/graph';
 
 
 
@@ -13,23 +13,23 @@ graph.addInput('indices', {type: 'vector', format: 'uint32'});
 
 graph.addInput('flags', {type: 'vector', format: 'uint32'});
 
-graph.add(new GPUCompactionOperation({
+graph.add(gpuCompact, {
 
   input: 'indices', flags: 'flags', output: 'selected', count: 'selectedCount'
 
-}));
+});
 
 // The produced scalar can feed later GPU work without a CPU readback.
 
-graph.add(new GPUExpressionOperation({
+graph.add(gpuExpression, {
 
   output: 'countAsFloat', expression: 'float32(selectedCount)'
 
-}));
+});
 
-const compiled = graph.compile(device, {outputs: ['selected', 'selectedCount', 'countAsFloat']});
+const compiledGraph = graph.compile(device, {outputs: ['selected', 'selectedCount', 'countAsFloat']});
 
-const outputs = await compiled.run({inputs: {indices, flags}});
+const outputs = await compiledGraph.run({inputs: {indices, flags}});
 
 // outputs.selected.length is capacity, NOT the GPU-generated logical count.
 
@@ -39,7 +39,7 @@ const outputs = await compiled.run({inputs: {indices, flags}});
 
 Object.values(outputs).forEach(output => output.destroy());
 
-compiled.destroy();
+compiledGraph.destroy();
 ```
 
 ## Properties[​](#properties "Direct link to Properties")
@@ -53,6 +53,8 @@ compiled.destroy();
 | `id`     | Optional diagnostic identifier.                                                                        |
 
 The accepted rows occupy one **global prefix** across the output's existing chunks, in source order. A chunk boundary is not a selection boundary. Input and flag chunk partitions may differ. Empty input writes count zero. Unwritten capacity beyond the count is unspecified and must not be treated as valid data.
+
+Use `gpuCompact.bind(props)` when compaction is the body of a conditional or loop. The `GPUCompactionOperation` constructor is deprecated.
 
 ## Capacity and logical count[​](#capacity-and-logical-count "Direct link to Capacity and logical count")
 

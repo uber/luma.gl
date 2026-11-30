@@ -88,6 +88,62 @@ new GPURasterConvolution({
 
 Use direct convolution for custom two-dimensional kernels that cannot be factored into independent horizontal and vertical filters, including asymmetric and signed response operators. Its spatial work grows with the kernel area: a square radius-`r` kernel evaluates `(2r + 1)²` taps per pixel. Keep normalization explicit for kernels whose coefficient sum should preserve constant-valued imagery; `normalize` defaults to `false`, and normalizing a zero-sum kernel is rejected. Signed response operators should retain their intended weights and use the strict `propagate` validity policy.
 
+## Compose smoothing and gradients[​](#compose-smoothing-and-gradients "Direct link to Compose smoothing and gradients")
+
+Use `gpuRasterSmooth` to choose a box or Gaussian kernel and `gpuRasterGradient` to choose a Sobel or Scharr derivative. Each step publishes float32 values and a separate uint32 validity mask. In a `GPUGraph`, pass the same pair of names to the next step and select only the final values you need.
+
+```
+import {gpuRasterGradient, gpuRasterSmooth} from '@luma.gl/graph/gpu-raster';
+
+
+
+graph
+
+  .add(gpuRasterSmooth, {
+
+    width,
+
+    height,
+
+    input: {values: 'band', validity: 'observed'},
+
+    operator: 'gaussian',
+
+    radius: 2,
+
+    borderMode: 'reflect',
+
+    noDataPolicy: 'ignore-renormalize',
+
+    output: 'smooth',
+
+    outputValidity: 'smoothValid'
+
+  })
+
+  .add(gpuRasterGradient, {
+
+    width,
+
+    height,
+
+    input: {values: 'smooth', validity: 'smoothValid'},
+
+    operator: 'scharr',
+
+    direction: 'magnitude',
+
+    borderMode: 'reflect',
+
+    output: 'edges',
+
+    outputValidity: 'edgesValid'
+
+  });
+```
+
+For a tiled workflow, plan the halo for both stages before loading the source tile. `gpuRasterSmooth.getRequiredHalo({radius: 2})` returns two pixels per side, and `gpuRasterGradient.requiredHalo` adds one. Raster Lab uses these values when assembling its source tiles. In a `GPUCommandGraph`, the same definitions accept concrete band views and optionally borrowed destinations. Omit the destinations and use `graph.getContribution(id, gpuRasterSmooth)` or `graph.getContribution(id, gpuRasterGradient)` to pass graph-owned values and validity to another command.
+
 ## Separable Gaussian smoothing[​](#separable-gaussian-smoothing "Direct link to Separable Gaussian smoothing")
 
 `GPURasterGaussianBlur` composes independent horizontal and vertical passes around graph-owned intermediate scratch:

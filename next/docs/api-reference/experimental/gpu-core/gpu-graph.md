@@ -6,7 +6,9 @@ For portable fullscreen image processing on WebGPU, use [`GPUFullscreenDrawOpera
 
 `GPUGraph` describes operations and logical values without requiring a device during authoring. Its execution implementation currently requires WebGPU. `GPUCommandGraph` is the lower-level pass and resource graph produced by lowering. Start with the [graph tutorial](https://luma.gl/next/docs/api-reference/graph/getting-started.md) for reusable compilation and runtime inputs; this reference also covers the advanced, concrete-dimension compiler interface.
 
-Built-in reusable operations include [GPUUploadOperation and GPUCopyOperation](https://luma.gl/next/docs/api-reference/graph/gpu-transfer-operations.md), which also work in reusable SimpleGraph, and WebGPU [GPUCompactionOperation](https://luma.gl/next/docs/api-reference/graph/gpu-compaction-operation.md), which produces capacity and a GPU logical count.
+Built-in reusable operations include [GPUUploadOperation and GPUCopyOperation](https://luma.gl/next/docs/api-reference/graph/gpu-transfer-operations.md), which also work in reusable SimpleGraph, and WebGPU [gpuCompact](https://luma.gl/next/docs/api-reference/graph/gpu-compaction-operation.md), which produces capacity and a GPU logical count.
+
+Existing code can migrate from the deprecated `GPUCompactionOperation` constructor to `graph.add(gpuCompact, props)` or `gpuCompact.bind(props)`.
 
 ## At a glance
 
@@ -28,7 +30,7 @@ Built-in reusable operations include [GPUUploadOperation and GPUCopyOperation](h
 ```
 GPUGraph                       semantic / portable
 
-  GPUOperation
+  GPUGraphOperationInstance
 
   GPUCompositeOperation
 
@@ -105,13 +107,13 @@ const commandGraph = compilation.graph;
 
 Arrays are root-level construction sugar. `GPUCompositeOperation` preserves semantic grouping.
 
-The public semantic value and operation types are `GPUGraphScalar`, `GPUGraphVector`, `GPUGraphTexture`, `GPUGraphTextureView`, `GPUGraphScalarLiteral`, `GPUGraphScalarOperation`, `GPUGraphVectorMADD`, `GPUGraphDotProduct`, `GPUGraphCSRMatrix`, and `GPUGraphSpMV`. The WebGPU `GPUGraphCompiler` lowers these built-ins using explicit `GPUOperationLowering` descriptors; custom semantic operation types can supply an equally explicit backend lowering.
+The public semantic value and operation types are `GPUGraphScalar`, `GPUGraphVector`, `GPUGraphTexture`, `GPUGraphTextureView`, `GPUGraphScalarLiteral`, `GPUGraphScalarOperation`, `GPUGraphVectorMADD`, `GPUGraphDotProduct`, `GPUGraphCSRMatrix`, and `GPUGraphSpMV`. The WebGPU `GPUGraphCompiler` lowers these built-ins using explicit `GPUGraphOperationLowering` descriptors; custom semantic operation types can supply an equally explicit backend lowering.
 
 ## Hard boundary[​](#hard-boundary "Direct link to Hard boundary")
 
-A semantic `GPUOperation` does not expose `getCommandNodes()`. Operations do not own a `Device`, command encoder, bindings, dispatch dimensions, or command-graph nodes.
+A semantic `GPUGraphOperationInstance` does not expose `getCommandNodes()`. Operations do not own a `Device`, command encoder, bindings, dispatch dimensions, or command-graph nodes.
 
-`GPUGraph` also accepts `GPUGraphPrimitive` objects that construct explicit command nodes against the compiler-supplied graph. There is no graph-mutation compatibility fallback. Semantic operations require an explicit backend lowerer.
+`GPUGraph` also accepts `GPUGraphCommandProducer` objects that construct explicit command nodes against the compiler-supplied graph. There is no graph-mutation compatibility fallback. Semantic operations require an explicit backend lowerer.
 
 The intended end state is:
 
@@ -264,9 +266,9 @@ graph.add([
 
 ]);
 
-const compiled = graph.compile(device, {outputs: ['groups', 'domain']});
+const compiledGraph = graph.compile(device, {outputs: ['groups', 'domain']});
 
-const result = await compiled.run({inputs: {keys, weights, selection}});
+const result = await compiledGraph.run({inputs: {keys, weights, selection}});
 
 // Both outputs are GPUVectors. Readback is explicit.
 
@@ -274,7 +276,7 @@ result.groups.destroy();
 
 result.domain.destroy();
 
-compiled.destroy();
+compiledGraph.destroy();
 ```
 
 ### Inputs and outputs[​](#inputs-and-outputs "Direct link to Inputs and outputs")
