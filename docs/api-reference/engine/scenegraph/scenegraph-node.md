@@ -75,11 +75,7 @@ Base implementation returns `null`.
 
 Base implementation is a no-op.
 
-Use `using` for a scenegraph root owned by the scope. Scope exit calls the
-node’s `destroy()` method. A `GroupNode` also destroys its children, so declare
-the root with `using` and let it manage its subtree.
-
-For compiler and runtime requirements, see [Scoped cleanup](/docs/api-reference/core/device#scoped-cleanup).
+A scope-owned scenegraph root also supports [scoped cleanup](/docs/api-reference/core/device#scoped-cleanup). A `GroupNode` destroys its children as part of teardown.
 
 ### `delete(): void`
 

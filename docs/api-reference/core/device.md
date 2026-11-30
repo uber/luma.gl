@@ -327,30 +327,19 @@ or that the `lost` promise is resolved before any API errors are triggered by ac
 
 ### Scoped cleanup
 
-Use `using` to call the device’s synchronous teardown at scope exit. Use `await using`
-to wait for GPU work already submitted when disposal starts, then tear down the device.
+For applications using JavaScript explicit resource management, `using` calls
+`destroy()` at scope exit. On a device, `await using` waits for previously
+submitted GPU work before teardown. Submit commands explicitly and keep any
+resources needed through completion alive during the wait. Disposal runs in
+reverse declaration order.
 
-```ts
-async function renderFrame(draw: (device: Device) => void) {
-  await using device = await luma.createDevice({adapters: [webgpuAdapter]});
-  draw(device);
-  device.submit();
-}
-```
-
-Submit encoded commands explicitly. On an attached device, the wait covers previously
-submitted work on the shared queue. Device teardown follows the wrapper’s native
-handle ownership rules.
-
-Core resources such as buffers and textures also support `using`. Declare only
-resources your scope owns. Disposal runs in reverse declaration order, so a
-resource declared after a device is disposed before the device starts draining.
-Keep any resources needed through completion alive until the async device scope exits.
+Buffers, textures, and other core resources also support scoped cleanup.
 Render and compute passes call `end()` at scope exit.
 
-Use TypeScript 5.2 or newer with `ESNext.Disposable` included in your compiler
-libraries. When targeting runtimes without the disposal symbols, install the
-`Symbol.dispose` and `Symbol.asyncDispose` polyfills before importing luma.gl.
+Runtimes without native declaration syntax require transpilation. With TypeScript
+5.2 or newer, include `ESNext.Disposable` in your compiler libraries. If the
+runtime lacks the disposal symbols, load the `Symbol.dispose` and
+`Symbol.asyncDispose` polyfills before importing luma.gl.
 
 ### createCanvasContext()
 

@@ -14,14 +14,12 @@ Create a device with `createCanvasContext`, then begin a pass without a framebuf
 to target its default canvas:
 
 ```ts
-{
-  using renderPass = device.beginRenderPass({clearColor: [0, 0, 0, 1]});
-  model.draw(renderPass);
-}
+const renderPass = device.beginRenderPass({clearColor: [0, 0, 0, 1]});
+model.draw(renderPass);
+renderPass.end();
 device.submit();
 ```
 
-The pass ends at scope exit, including on an early return or exception.
 When using `AnimationLoop`, omit `device.submit()` inside `onRender`: the loop submits
 after the callback returns. Ending a pass finishes encoding; it does not itself submit WebGPU work.
 See [Issuing GPU commands](/docs/api-guide/gpu/gpu-commands) for explicit command encoders.
