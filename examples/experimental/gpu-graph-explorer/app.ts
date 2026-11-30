@@ -23,7 +23,9 @@ import {
   GPUGraphAlgorithmsForceLayout,
   GPUGraphAlgorithmsLabelPropagation,
   GPUGraphAlgorithmsPageRank,
-  GPUGraphAlgorithmsSpatialForceLayout,
+  gpuStepForceLayout,
+  type GPUStepForceLayoutProps,
+  type GPUStepForceLayoutResult,
   GPUGraphAlgorithmsTopology,
   type GPUGraphAlgorithmsAdjacency
 } from '@luma.gl/graph/gpu-graph-algorithms';
@@ -104,7 +106,8 @@ export default class GPUGraphExplorerAnimationLoopTemplate extends AnimationLoop
   communities!: GPUGraphAlgorithmsLabelPropagation;
   search!: GPUGraphAlgorithmsBreadthFirstSearch;
   layout!: GPUGraphAlgorithmsForceLayout;
-  spatialLayout: GPUGraphAlgorithmsSpatialForceLayout | null = null;
+  spatialLayout: NonNullable<GPUStepForceLayoutProps['spatial']> | null = null;
+  spatialDiagnostics?: GPUStepForceLayoutResult['spatial'];
   activeLayoutMode: 'exact' | 'spatial' | 'sampled' = 'exact';
   pointMode = false;
   nodeModel!: Model;
@@ -404,24 +407,12 @@ export default class GPUGraphExplorerAnimationLoopTemplate extends AnimationLoop
         : 'exact';
     const useSpatialLayout = this.activeLayoutMode === 'spatial';
     if (useSpatialLayout) {
-      const gridSize = getGraphExplorerGridSize(dataset.vertexCount);
-      const cellCount = gridSize[0] * gridSize[1];
-      this.spatialLayout = new GPUGraphAlgorithmsSpatialForceLayout({
-        id: 'gpu-graph-explorer-spatial-layout',
-        layout: this.layout,
-        gridSize,
+      this.spatialLayout = {
+        gridSize: getGraphExplorerGridSize(dataset.vertexCount),
         bounds: GRAPH_EXPLORER_SPATIAL_BOUNDS,
         theta: 0.65,
-        nearCellRadius: 1,
-        cellOffsets: this.createScalarVector('spatial-cell-offsets', 'uint32', cellCount + 1),
-        vertexIds: this.createScalarVector('spatial-vertex-ids', 'uint32', dataset.vertexCount),
-        cellCenters: this.createCoordinateVector(
-          'spatial-cell-centers',
-          new Float32Array(cellCount * 2)
-        ),
-        count: this.createScalarVector('spatial-accepted-count', 'uint32', 1),
-        overflow: this.createScalarVector('spatial-overflow', 'uint32', 1)
-      });
+        nearCellRadius: 1
+      };
     } else {
       this.spatialLayout = null;
     }
@@ -573,6 +564,7 @@ export default class GPUGraphExplorerAnimationLoopTemplate extends AnimationLoop
     this.buffers.length = 0;
     this.edgeModels.length = 0;
     this.spatialLayout = null;
+    this.spatialDiagnostics = undefined;
   }
 
   /** Builds persistent analytics once; animation never reruns PageRank or components. */
@@ -617,18 +609,26 @@ export default class GPUGraphExplorerAnimationLoopTemplate extends AnimationLoop
     const graph = new GPUCommandGraph<FrameParameters>(this.device, {
       id: 'gpu-graph-explorer-frame'
     });
-    if (!this.paused) {
-      if (this.activeLayoutMode === 'sampled') {
-        addGraphExplorerSampledLayoutToGraph(graph, this.layout);
-      } else if (this.spatialLayout) {
-        this.spatialLayout.addToGraph(graph);
-      } else {
-        this.layout.addToGraph(graph);
-      }
+    const layoutId = 'gpu-graph-explorer-layout';
+    const stepLayout = !this.paused && this.activeLayoutMode !== 'sampled';
+    if (stepLayout) {
+      graph.add(gpuStepForceLayout, {
+        id: layoutId,
+        layout: this.layout,
+        spatial: this.spatialLayout ?? undefined
+      });
+    } else if (!this.paused) {
+      addGraphExplorerSampledLayoutToGraph(graph, this.layout);
     }
     if (!this.searchGraph) this.search.addToGraph(graph);
 
-    const positions = graph.importGPUVector('render-positions', this.layout.positions).data[0];
+    const layoutResult = stepLayout
+      ? graph.getContribution<GPUStepForceLayoutResult>(layoutId)
+      : undefined;
+    this.spatialDiagnostics = layoutResult?.spatial;
+    const positions =
+      layoutResult?.positions ??
+      graph.importGPUVector('render-positions', this.layout.positions).data[0];
     const importance = graph.importGPUVector('render-importance', this.pageRank.output).data[0];
     const componentLabels = graph.importGPUVector('render-components', this.components.output)
       .data[0];
@@ -1340,7 +1340,8 @@ export default class GPUGraphExplorerAnimationLoopTemplate extends AnimationLoop
     if (memory) {
       const residentBytes =
         this.buffers.reduce((total, buffer) => total + buffer.byteLength, 0) +
-        this.viewUniforms.byteLength;
+        this.viewUniforms.byteLength +
+        (this.spatialDiagnostics?.byteLength ?? 0);
       const transientBytes =
         this.analysisGraph.stats.physicalTransientBytes +
         this.analysisStages.reduce(

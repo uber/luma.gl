@@ -4,7 +4,11 @@
 
 import {Buffer, Texture, type Device} from '@luma.gl/core';
 import type {AnimationProps} from '@luma.gl/engine';
-import {decodeGPUIndexPickInfo, INDEX_PICKING_READBACK_BYTE_LENGTH} from '@luma.gl/graph/gpu-core';
+import {
+  decodeGPUIndexPickInfo,
+  INDEX_PICKING_READBACK_BYTE_LENGTH,
+  type GraphDataView
+} from '@luma.gl/graph/gpu-core';
 import type {GPUVector} from '@luma.gl/graph/gpu-data';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {expect, it, vi} from 'vitest';
@@ -679,7 +683,8 @@ it('GPU Graph showcase rebuilds an accessible graph slider with real spatial ind
       Boolean(explorer.spatialLayout),
       'explicit spatial mode creates a real caller-owned index'
     ).toBe(true);
-    if (!explorer.spatialLayout) throw new Error('The showcase did not create its spatial layout');
+    const initialSpatial = explorer.spatialDiagnostics;
+    if (!initialSpatial) throw new Error('The showcase did not contribute spatial diagnostics');
     expect(
       ownExpandSpy.mock.calls.length,
       'the native showcase opens its own collapsed graph-inspector controls once'
@@ -778,13 +783,13 @@ it('GPU Graph showcase rebuilds an accessible graph slider with real spatial ind
 
     executeShowcaseFrame(device, explorer, color, depth);
     const [initialCount, initialOverflow, initialCommunity, initialComponents] = await Promise.all([
-      readUint32Vector(explorer.spatialLayout.count),
-      readUint32Vector(explorer.spatialLayout.overflow),
+      readUint32View(initialSpatial.count),
+      readUint32View(initialSpatial.overflow),
       readUint32Vector(explorer.communities.output),
       readUint32Vector(explorer.components.output)
     ]);
     expect(initialCount[0], 'the actual GPU grid accepts every original vertex').toBe(32);
-    expect(initialOverflow[0], 'caller-owned vertex-ID capacity does not overflow').toBe(0);
+    expect(initialOverflow[0], 'graph-owned vertex-ID capacity does not overflow').toBe(0);
     expect(initialComponents[8], 'one bridge joins the first two weak components').toBe(0);
     expect(initialCommunity[8], 'actual majority votes retain a separate community').toBe(8);
 
@@ -811,13 +816,15 @@ it('GPU Graph showcase rebuilds an accessible graph slider with real spatial ind
       Boolean(explorer.spatialLayout),
       'the selected spatial mode survives graph resizing'
     ).toBe(true);
-    if (!explorer.spatialLayout) throw new Error('The rebuilt showcase lost its spatial layout');
+    const resizedSpatial = explorer.spatialDiagnostics;
+    if (!resizedSpatial) throw new Error('The rebuilt showcase lost its spatial diagnostics');
+    expect(initialSpatial.count.buffer.defaultBuffer?.destroyed).toBe(true);
 
     executeShowcaseFrame(device, explorer, color, depth);
     const [resizedCount, resizedOverflow, resizedCommunities, resizedComponents] =
       await Promise.all([
-        readUint32Vector(explorer.spatialLayout.count),
-        readUint32Vector(explorer.spatialLayout.overflow),
+        readUint32View(resizedSpatial.count),
+        readUint32View(resizedSpatial.overflow),
         readUint32Vector(explorer.communities.output),
         readUint32Vector(explorer.components.output)
       ]);
@@ -880,6 +887,16 @@ function executeAnalysis(device: Device, explorer: GPUGraphExplorerAnimationLoop
   const encoder = device.createCommandEncoder({id: 'gpu-graph-explorer-analysis-test'});
   explorer.analysisGraph.encode(encoder, {parameters: undefined});
   device.submit(encoder.finish());
+}
+
+async function readUint32View(view: GraphDataView<'uint32'>): Promise<number[]> {
+  const buffer = view.buffer.defaultBuffer;
+  if (!(buffer instanceof Buffer)) throw new Error('Expected a resident diagnostic buffer');
+  const bytes = await buffer.readAsync(
+    view.byteOffset,
+    view.length * Uint32Array.BYTES_PER_ELEMENT
+  );
+  return Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset, view.length));
 }
 
 async function readUint32Vector(vector: GPUVector<'uint32'>): Promise<number[]> {

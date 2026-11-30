@@ -70,9 +70,12 @@ export {
   gpuGraphTopology,
   gpuBreadthFirstSearch,
   gpuPageRank,
+  gpuStepForceLayout,
   type GPUGraphTopologyProps,
   type GPUBreadthFirstSearchProps,
   type GPUBreadthFirstSearchResult,
   type GPUPageRankProps,
-  type GPUPageRankResult
+  type GPUPageRankResult,
+  type GPUStepForceLayoutProps,
+  type GPUStepForceLayoutResult
 } from './gpu-graph-contributions';

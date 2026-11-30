@@ -695,7 +695,7 @@ describe('GPU Graph GPU-resident graph analytics documentation', () => {
     expect(graphDocumentation).toContain('Barnes–Hut, ForceAtlas2');
     expect(graphDocumentation).toContain('not guarantee subquadratic complexity');
     expect(graphDocumentation).toContain('`Θ(V × G + P + E)`');
-    expect(graphDocumentation).toContain('`Θ(V + G)` caller-owned grid storage');
+    expect(graphDocumentation).toContain('`Θ(V + G)` spatial grid storage');
     expect(graphDocumentation).toContain('worst case can return to `Θ(V² + E)`');
     expect(graphDocumentation).toContain('without floating-point atomics');
   });
@@ -717,14 +717,12 @@ describe('GPU Graph GPU-resident graph analytics documentation', () => {
     expect(graphDocumentation).toContain('expand automatically');
     expect(graphDocumentation).toContain('`count` smaller than `vertexCount`');
     expect(graphDocumentation).toContain('it preserves every existing position and clears all');
+    expect(graphDocumentation).toContain('intentionally ignored by this unweighted');
+    expect(graphDocumentation).toContain('workflow.add(gpuStepForceLayout, {');
     expect(graphDocumentation).toContain(
-      'existing edge-weight columns remain intentionally unused'
+      "workflow.getContribution<GPUStepForceLayoutResult>('layout')"
     );
-    expect(graphDocumentation).toContain('new GPUGraphAlgorithmsSpatialForceLayout({');
-    expect(graphDocumentation).toContain('spatialLayout.addToGraph(workflow);');
-    expect(graphDocumentation).toContain(
-      'Replace the spatial contributor with `layout.addToGraph(workflow)`'
-    );
+    expect(graphDocumentation).toContain('omit `spatial` to use exact');
   });
 
   test('preserves independent MIT ownership and accurate NVIDIA RAPIDS inspiration', () => {

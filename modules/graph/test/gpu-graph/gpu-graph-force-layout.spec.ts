@@ -8,6 +8,9 @@ import {
   GPUGraphAlgorithmsData,
   GPUGraphAlgorithmsForceLayout,
   GPUGraphAlgorithmsTopology,
+  gpuGraphTopology,
+  gpuStepForceLayout,
+  type GPUStepForceLayoutResult,
   type GPUGraphAlgorithmsAdjacency
 } from '@luma.gl/graph/gpu-graph-algorithms';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
@@ -320,6 +323,131 @@ const layoutScenarios: ForceLayoutScenario[] = [
     maximumWorkgroups: 2
   }
 ];
+
+it.for([
+  'exact',
+  'spatial'
+] as const)('steps a shared CSR layout and consumes %s positions in the same graph', async (mode, {
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const buffers: Buffer[] = [];
+  const vectors: GPUVector[] = [];
+  using graph = new GPUCommandGraph(device);
+  const readback = device.createBuffer({
+    byteLength: 24,
+    usage: Buffer.COPY_DST | Buffer.MAP_READ
+  });
+  const submit = vi.spyOn(device, 'submit');
+  try {
+    const edges = new GPUGraphAlgorithmsData({
+      vertexCount: 2,
+      directed: false,
+      sourceVertices: createInputVector(device, buffers, vectors, 'sources', 'uint32', [[0]]),
+      targetVertices: createInputVector(device, buffers, vectors, 'targets', 'uint32', [[1]])
+    });
+    graph.add(gpuGraphTopology, {id: 'topology', graph: edges});
+    const topology = graph.getContribution<GPUGraphAlgorithmsTopology>('topology');
+    const positions = createCoordinateVector(
+      device,
+      buffers,
+      vectors,
+      'positions',
+      [2, 0, -2, 0],
+      8,
+      true
+    );
+    const velocities = createCoordinateVector(
+      device,
+      buffers,
+      vectors,
+      'velocities',
+      [0, 0, 0, 0],
+      4
+    );
+    graph.add(gpuStepForceLayout, {
+      id: 'layout',
+      layout: {
+        topology,
+        positions,
+        velocities,
+        gravity: 0.25,
+        damping: 1,
+        attraction: 0,
+        repulsion: 0,
+        iterationsPerFrame: 1
+      },
+      spatial: mode === 'spatial' ? {gridSize: [4, 4], bounds: [-4, -4, 4, 4]} : undefined
+    });
+    const result = graph.getContribution<GPUStepForceLayoutResult>('layout');
+    expect(result.positions.byteOffset).toBe(8);
+    expect(result.spatial !== undefined).toBe(mode === 'spatial');
+    const destination = graph.importBuffer(
+      {id: 'layout-readback', byteLength: readback.byteLength, usage: readback.usage},
+      readback
+    );
+    const outputs = [
+      {view: result.positions, size: 16, offset: 0},
+      ...(result.spatial
+        ? [
+            {view: result.spatial.count, size: 4, offset: 16},
+            {view: result.spatial.overflow, size: 4, offset: 20}
+          ]
+        : [])
+    ];
+    graph.addCopyPass({
+      id: 'consume-layout-positions',
+      resources: [
+        ...outputs.map(({view}) => ({buffer: view, usage: 'copy-source' as const})),
+        {buffer: destination, usage: 'copy-destination'}
+      ],
+      compile: () => ({
+        encode: ({commandEncoder, getBuffer}) => {
+          for (const {view, size, offset} of outputs) {
+            commandEncoder.copyBufferToBuffer({
+              sourceBuffer: getBuffer(view),
+              sourceOffset: view.byteOffset,
+              destinationBuffer: getBuffer(destination),
+              destinationOffset: offset,
+              size
+            });
+          }
+        }
+      })
+    });
+    using compiled = graph.compile();
+    for (const coordinate of [1.5, 0.625]) {
+      const encoder = device.createCommandEncoder();
+      try {
+        submit.mockClear();
+        compiled.encode(encoder, {parameters: undefined});
+        expect(submit).not.toHaveBeenCalled();
+        device.submit(encoder.finish());
+      } finally {
+        encoder.destroy();
+      }
+      const bytes = await readback.readAsync();
+      expect(Array.from(new Float32Array(bytes.buffer, bytes.byteOffset, 4))).toEqual([
+        coordinate,
+        0,
+        -coordinate,
+        0
+      ]);
+      if (result.spatial) {
+        expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset + 16, 2))).toEqual([2, 0]);
+      }
+    }
+    compiled.destroy();
+    expect(positions.data[0].buffer.destroyed).toBe(false);
+    expect(velocities.data[0].buffer.destroyed).toBe(false);
+  } finally {
+    submit.mockRestore();
+    readback.destroy();
+    for (const vector of vectors) vector.destroy();
+    for (const buffer of buffers) buffer.destroy();
+  }
+});
 
 it('GPUGraphAlgorithmsForceLayout plans bounded three-dimensional exact repulsion dispatch', () => {
   expect(getGPUGraphAlgorithmsForceLayoutDispatchLayout(0, 2)).toEqual({x: 1, y: 1, z: 1});

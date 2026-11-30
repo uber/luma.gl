@@ -4,17 +4,26 @@
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuGraph.
 
 import {assert, Buffer, type Device} from '@luma.gl/core';
-import {GPUVector} from '@luma.gl/graph/gpu-data';
+import {getGPUVectorFormatInfo, GPUVector} from '@luma.gl/graph/gpu-data';
 import {
   gpuCommandGraphContribution,
   type GPUCommandGraph,
   type GPUCommandGraphContribution,
-  type GPUCommandGraphContributor
+  type GPUCommandGraphContributor,
+  type GraphDataView
 } from '@luma.gl/graph/gpu-core';
 import {
   GPUGraphAlgorithmsBreadthFirstSearch,
   type GPUGraphAlgorithmsBreadthFirstSearchProps
 } from './gpu-graph-breadth-first-search';
+import {
+  GPUGraphAlgorithmsForceLayout,
+  type GPUGraphAlgorithmsForceLayoutProps
+} from './gpu-graph-force-layout';
+import {
+  GPUGraphAlgorithmsSpatialForceLayout,
+  type GPUGraphAlgorithmsSpatialForceLayoutProps
+} from './gpu-graph-spatial-force-layout';
 import {
   GPUGraphAlgorithmsPageRank,
   type GPUGraphAlgorithmsPageRankProps
@@ -211,16 +220,111 @@ export const gpuPageRank = {
   }
 } as const satisfies GPUCommandGraphContributor<void, GPUPageRankProps>;
 
-function allocateOutput<Format extends 'uint32' | 'float32'>(
+/** Progressive layout state and optional spatial approximation, on an existing CSR topology. */
+export type GPUStepForceLayoutProps = {
+  id: string;
+  layout: Omit<GPUGraphAlgorithmsForceLayoutProps, 'id'>;
+  /** Omit to use exact all-pairs repulsion. The graph allocates the spatial index. */
+  spatial?: Pick<
+    GPUGraphAlgorithmsSpatialForceLayoutProps,
+    'gridSize' | 'bounds' | 'theta' | 'nearCellRadius'
+  > & {
+    /** Maximum indexed vertices. Defaults to the topology's vertex count. */
+    vertexCapacity?: number;
+  };
+};
+
+/** Borrowed state views for downstream rendering or analysis, with optional spatial diagnostics. */
+export type GPUStepForceLayoutResult = {
+  readonly positions: GraphDataView<'float32x2'>;
+  readonly velocities: GraphDataView<'float32x2'>;
+  readonly spatial?: {
+    readonly count: GraphDataView<'uint32'>;
+    readonly overflow: GraphDataView<'uint32'>;
+    /** Physical bytes allocated for the spatial index. */
+    readonly byteLength: number;
+  };
+};
+
+/** Advance exact or spatial force layout without rebuilding CSR or submitting commands. */
+export const gpuStepForceLayout = {
+  [gpuCommandGraphContribution]<Parameters>(
+    commandGraph: GPUCommandGraph<Parameters>,
+    {id, layout: configuration, spatial}: GPUStepForceLayoutProps
+  ): GPUCommandGraphContribution<GPUStepForceLayoutResult> {
+    const layout = new GPUGraphAlgorithmsForceLayout({...configuration, id});
+    const {device} = commandGraph;
+    const vectors: GPUVector[] = [];
+    const destroy = () => {
+      for (const vector of vectors) vector.destroy();
+    };
+    try {
+      let spatialResult: GPUStepForceLayoutResult['spatial'];
+      if (spatial) {
+        const prefix = id + '-spatial';
+        const [width, height] = spatial.gridSize;
+        // Each dimension must be a positive integer before allocating the index.
+        assert(
+          Number.isSafeInteger(width) && width > 0 && Number.isSafeInteger(height) && height > 0
+        );
+        const cellCount = width * height;
+        const count = allocateOutput(device, vectors, prefix + '-count', 'uint32', 1);
+        const overflow = allocateOutput(device, vectors, prefix + '-overflow', 'uint32', 1);
+        new GPUGraphAlgorithmsSpatialForceLayout({
+          ...spatial,
+          id: prefix,
+          layout,
+          cellOffsets: allocateOutput(
+            device,
+            vectors,
+            prefix + '-offsets',
+            'uint32',
+            cellCount + 1
+          ),
+          vertexIds: allocateOutput(
+            device,
+            vectors,
+            prefix + '-vertices',
+            'uint32',
+            spatial.vertexCapacity ?? layout.topology.graph.vertexCount
+          ),
+          cellCenters: allocateOutput(device, vectors, prefix + '-centers', 'float32x2', cellCount),
+          count,
+          overflow
+        }).addToGraph(commandGraph);
+        spatialResult = {
+          count: commandGraph.importGPUVector(prefix + '-count', count).data[0],
+          overflow: commandGraph.importGPUVector(prefix + '-overflow', overflow).data[0],
+          byteLength: vectors.reduce((total, vector) => total + vector.data[0].buffer.byteLength, 0)
+        };
+      } else {
+        layout.addToGraph(commandGraph);
+      }
+      return {
+        result: {
+          positions: commandGraph.importGPUVector(id + '-positions', layout.positions).data[0],
+          velocities: commandGraph.importGPUVector(id + '-velocities', layout.velocities).data[0],
+          spatial: spatialResult
+        },
+        destroy
+      };
+    } catch (error) {
+      destroy();
+      throw error;
+    }
+  }
+} as const satisfies GPUCommandGraphContributor<void, GPUStepForceLayoutProps>;
+
+function allocateOutput<Format extends 'uint32' | 'float32' | 'float32x2'>(
   device: Device,
   vectors: GPUVector[],
   name: string,
   format: Format,
   length: number
 ): GPUVector<Format> {
-  // CSR offsets, vertex IDs and capacities are expressed in uint32 words.
+  // Algorithm indices and capacities use uint32 addressing.
   assert(Number.isSafeInteger(length) && length >= 0 && length <= 0xffffffff);
-  const byteLength = Math.max(length, 1) * Uint32Array.BYTES_PER_ELEMENT;
+  const byteLength = Math.max(length, 1) * getGPUVectorFormatInfo(format).byteLength;
   // Each packed vector must fit one GPU allocation and storage binding.
   assert(
     byteLength <= device.limits.maxBufferSize &&
