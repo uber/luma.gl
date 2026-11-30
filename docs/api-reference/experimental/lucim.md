@@ -219,6 +219,9 @@ and readback remain application responsibilities.
 
 The [GPU Volume Algorithms Volume Lab](/examples/experimental/lucim-volume-lab) runs the implemented tranches over a
 deterministic, non-diagnostic CT-like phantom. Its synchronized axial, coronal, and sagittal views
-sample resident source, mask, sparse-label, and region-count buffers directly. In Components mode,
-**Minimum component voxels** filters the overlay using the measured counts. Density threshold changes
-reuse the compiled segmentation graph. Only convergence, iteration, and overflow status are read back.
+sample resident volume and sparse-label buffers. The lab wraps the measured voxel counts in a
+one-column GPU table, with row `i` representing label `i + 1`. **Minimum component voxels** updates
+a parameter on a compiled DataFrame query. The slice renderer samples its row-aligned selection
+mask, so changing the minimum leaves segmentation results and component IDs intact. Segmentation,
+selection, and drawing can all record to one frame encoder. CPU readback is limited to convergence,
+iteration, and overflow status.

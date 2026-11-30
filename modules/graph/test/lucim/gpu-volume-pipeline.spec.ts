@@ -17,6 +17,8 @@ import {
 } from '@luma.gl/graph/lucim';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {expect, it, vi} from 'vitest';
+import {resolveBufferBindingSource} from '@luma.gl/core/dynamic';
+import {compileVolumeLabRegionSelection} from '../../../../examples/experimental/lucim-volume-lab/volume-lab-engine';
 import {VolumeLabRenderer} from '../../../../examples/experimental/lucim-volume-lab/volume-lab-renderer';
 
 it('composes named volume operations without losing nodata or submitting between stages', async ({
@@ -272,6 +274,7 @@ it('GPU Volume Algorithms composes segmentation, measurements, and the region-si
   expect(measurements.output.voxelCounts.length).toBe(voxelCount);
 
   const compiled = graph.compile();
+  using regionSelection = compileVolumeLabRegionSelection(device, voxelCounts, voxelCount);
   const renderer = new VolumeLabRenderer(device, {
     dataset: {metadata: {width, height, depth}},
     sourceValues: source,
@@ -279,7 +282,7 @@ it('GPU Volume Algorithms composes segmentation, measurements, and the region-si
     thresholdMask,
     componentLabels: labels,
     componentValidity: labelValidity,
-    regionVoxelCounts: voxelCounts
+    regionSelectionMask: resolveBufferBindingSource(regionSelection.selectionMask.data[0].buffer)
   });
   const target = device.createTexture({
     width: width * 3,
@@ -303,6 +306,7 @@ it('GPU Volume Algorithms composes segmentation, measurements, and the region-si
       const encoder = device.createCommandEncoder({id: 'lucim-volume-pipeline'});
       try {
         if (updateAnalysis) compiled.encode(encoder, {parameters: undefined});
+        regionSelection.encode(encoder, {minimumRegionVoxels});
         renderer.render(encoder, framebuffer, {
           mode: 'components',
           slices: [2, 2, 0],
@@ -325,7 +329,12 @@ it('GPU Volume Algorithms composes segmentation, measurements, and the region-si
       }
     };
     const visible = await render(4, true);
+    const mask = resolveBufferBindingSource(regionSelection.selectionMask.data[0].buffer);
+    expect(await readUint32(mask, voxelCount)).toEqual(
+      Array.from({length: voxelCount}, (_, row) => Number(row === 0 || row === 8))
+    );
     const hidden = await render(5, false);
+    expect(await readUint32(mask, voxelCount)).toEqual(new Array<number>(voxelCount).fill(0));
     // The first pixel covers the four-voxel component at x=0, y=0, z=0.
     expect(Math.max(...visible.slice(0, 3))).toBeGreaterThan(220);
     expect(Math.max(...hidden.slice(0, 3))).toBeLessThan(90);

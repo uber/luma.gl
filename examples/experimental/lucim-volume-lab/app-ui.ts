@@ -188,7 +188,7 @@ export class VolumeLabUserInterface {
         ${makeRangeControl('slice-y', 'Coronal Y', 0, height - 1, 1, sliceY, String(sliceY))}
         ${makeRangeControl('slice-z', 'Axial Z', 0, depth - 1, 1, sliceZ, String(sliceZ))}
         <button type="button" data-volume-reset-slices>Center all slices</button>
-        <div class="volume-card"><strong>${width} × ${height} × ${depth}</strong> voxels · ${spacing.join(' × ')} mm<br />${formatBytes(this.props.residentByteLength)} resident including graph scratch · ${this.props.nodeCount} reusable nodes</div>
+        <div class="volume-card"><strong>${width} × ${height} × ${depth}</strong> voxels · ${spacing.join(' × ')} mm<br />${formatBytes(this.props.residentByteLength)} GPU buffers and segmentation scratch · ${this.props.nodeCount} segmentation nodes</div>
         <div class="volume-card" data-volume-encode>Analysis queued</div>
         <div class="volume-card" data-volume-status>Waiting for compact GPU status</div>
       </div>`;

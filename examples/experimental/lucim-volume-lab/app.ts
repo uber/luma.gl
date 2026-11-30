@@ -63,7 +63,10 @@ export default class VolumeLabAnimationLoopTemplate extends AnimationLoopTemplat
   }
 
   override onRender({device}: AnimationProps): void {
-    const encoding = this.engine.encodeIfNeeded(device.commandEncoder);
+    const encoding = this.engine.encodeIfNeeded(
+      device.commandEncoder,
+      this.settings.minimumRegionVoxels
+    );
     if (encoding) {
       this.userInterface.updateEncoding(encoding.stats);
       const version = this.engine.version;

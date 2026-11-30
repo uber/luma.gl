@@ -22,7 +22,7 @@ type VolumeLabRenderSource = Pick<
   | 'sourceValues'
   | 'sourceValidity'
   | 'thresholdMask'
-  | 'regionVoxelCounts'
+  | 'regionSelectionMask'
   | 'componentLabels'
   | 'componentValidity'
 > & {
@@ -39,7 +39,7 @@ struct DisplayUniforms {
 @group(0) @binding(0) var<storage, read> sourceValues: array<f32>;
 @group(0) @binding(1) var<storage, read> sourceValidity: array<u32>;
 @group(0) @binding(2) var<storage, read> thresholdMask: array<u32>;
-@group(0) @binding(3) var<storage, read> regionVoxelCounts: array<u32>;
+@group(0) @binding(3) var<storage, read> regionSelectionMask: array<u32>;
 @group(0) @binding(4) var<storage, read> componentLabels: array<u32>;
 @group(0) @binding(5) var<storage, read> componentValidity: array<u32>;
 @group(0) @binding(6) var<uniform> uniforms: DisplayUniforms;
@@ -119,11 +119,10 @@ fn getVoxelCoordinates(panel: u32, coordinates: vec2f) -> vec3u {
     }
   } else if (displayMode >= 1.5) {
     let label = componentLabels[voxelIndex];
-    let minimum = u32(uniforms.windowing.w);
     if (
       label != 0u &&
-      label <= arrayLength(&regionVoxelCounts) &&
-      regionVoxelCounts[label - 1u] >= minimum
+      label <= arrayLength(&regionSelectionMask) &&
+      regionSelectionMask[label - 1u] != 0u
     ) {
       color = mix(color, getComponentColor(label), overlayOpacity);
     } else {
@@ -183,7 +182,7 @@ export class VolumeLabRenderer {
             {name: 'sourceValues', type: 'read-only-storage', group: 0, location: 0},
             {name: 'sourceValidity', type: 'read-only-storage', group: 0, location: 1},
             {name: 'thresholdMask', type: 'read-only-storage', group: 0, location: 2},
-            {name: 'regionVoxelCounts', type: 'read-only-storage', group: 0, location: 3},
+            {name: 'regionSelectionMask', type: 'read-only-storage', group: 0, location: 3},
             {name: 'componentLabels', type: 'read-only-storage', group: 0, location: 4},
             {name: 'componentValidity', type: 'read-only-storage', group: 0, location: 5},
             {name: 'uniforms', type: 'uniform', group: 0, location: 6}
@@ -193,7 +192,7 @@ export class VolumeLabRenderer {
           sourceValues: source.sourceValues,
           sourceValidity: source.sourceValidity,
           thresholdMask: source.thresholdMask,
-          regionVoxelCounts: source.regionVoxelCounts,
+          regionSelectionMask: source.regionSelectionMask,
           componentLabels: source.componentLabels,
           componentValidity: source.componentValidity,
           uniforms: this.uniformBuffer
@@ -225,7 +224,7 @@ export class VolumeLabRenderer {
         settings.windowCenter,
         Math.max(settings.windowWidth, 1),
         settings.overlayOpacity,
-        Math.max(1, Math.floor(settings.minimumRegionVoxels))
+        0
       ])
     );
     this.model.predraw(commandEncoder);

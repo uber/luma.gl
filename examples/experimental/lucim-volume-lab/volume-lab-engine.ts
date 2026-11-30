@@ -18,6 +18,15 @@ import {
   type GPUVolumeMorphologyResult,
   type GPUVolumeThresholdResult
 } from '@luma.gl/graph/lucim';
+import {resolveBufferBindingSource} from '@luma.gl/core/dynamic';
+import {GPUData} from '@luma.gl/graph/gpu-data';
+import {
+  column,
+  GPUDataFrame,
+  parameter,
+  type GPUDataFrameQueryParameters
+} from '@luma.gl/graph/gpu-dataframe';
+import {GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-tables';
 import {VOLUME_LAB_DEFAULT_THRESHOLD, type VolumeLabDataset} from './volume-lab-data';
 
 export type VolumeLabAnalysisStatus = {
@@ -45,6 +54,9 @@ export class VolumeLabEngine {
   readonly regionMaximumCoordinates: Buffer;
   readonly regionOverflow: Buffer;
   readonly compiled: CompiledGPUCommandGraph<void>;
+  readonly regionSelectionMask: Buffer;
+  private readonly regionSelection: ReturnType<typeof compileVolumeLabRegionSelection>;
+  private minimumRegionVoxels = 0;
   readonly buffers: readonly Buffer[];
   readonly nodeCount: number;
   readonly residentByteLength: number;
@@ -291,10 +303,29 @@ export class VolumeLabEngine {
     });
 
     this.compiled = graph.compile();
+    try {
+      this.regionSelection = compileVolumeLabRegionSelection(
+        device,
+        this.regionVoxelCounts,
+        voxelCount
+      );
+    } catch (error) {
+      this.compiled.destroy();
+      for (const buffer of [...this.buffers].reverse()) buffer.destroy();
+      throw error;
+    }
+    this.regionSelectionMask = resolveBufferBindingSource(
+      this.regionSelection.selectionMask.data[0].buffer
+    );
     this.nodeCount = this.compiled.stats.nodeOrder.length;
     this.residentByteLength =
       this.buffers.reduce((byteLength, buffer) => byteLength + buffer.byteLength, 0) +
-      this.compiled.stats.physicalTransientResourceBytes;
+      this.compiled.stats.physicalTransientResourceBytes +
+      [
+        this.regionSelection.selectionMask,
+        this.regionSelection.rowIndices,
+        this.regionSelection.selectedCounts
+      ].reduce((byteLength, vector) => byteLength + vector.data[0].buffer.byteLength, 0);
   }
 
   setThreshold(threshold: number): void {
@@ -307,11 +338,23 @@ export class VolumeLabEngine {
     this.analysisPending = true;
   }
 
-  /** Records a changed analysis exactly once and returns its synchronous encoding metadata. */
-  encodeIfNeeded(commandEncoder: CommandEncoder): GPUCommandGraphEncoding | null {
-    if (this.destroyed || !this.analysisPending) return null;
-    this.analysisPending = false;
-    return this.compiled.encode(commandEncoder, {parameters: undefined});
+  /** Encode changed segmentation first, then update the overlay selection if either input changed. */
+  encodeIfNeeded(
+    commandEncoder: CommandEncoder,
+    minimumRegionVoxels = 1
+  ): GPUCommandGraphEncoding | null {
+    if (this.destroyed) return null;
+    const minimum = Math.max(1, Math.floor(minimumRegionVoxels));
+    let encoding: GPUCommandGraphEncoding | null = null;
+    if (this.analysisPending) {
+      encoding = this.compiled.encode(commandEncoder, {parameters: undefined});
+      this.analysisPending = false;
+    }
+    if (encoding || this.minimumRegionVoxels !== minimum) {
+      this.regionSelection.encode(commandEncoder, {minimumRegionVoxels: minimum});
+      this.minimumRegionVoxels = minimum;
+    }
+    return encoding;
   }
 
   /** Reads only three scalar status fields; source values, masks, labels, and regions stay resident. */
@@ -332,8 +375,32 @@ export class VolumeLabEngine {
   destroy(): void {
     if (this.destroyed) return;
     this.destroyed = true;
+    this.regionSelection.destroy();
     this.compiled.destroy();
     for (const buffer of [...this.buffers].reverse()) buffer.destroy();
+  }
+}
+
+/** Row i borrows the measured voxel count for sparse label i + 1. Empty rows have count zero. */
+export function compileVolumeLabRegionSelection(device: Device, buffer: Buffer, length: number) {
+  const table = new GPUTable<{voxelCount: 'uint32'}>({
+    batches: [
+      new GPURecordBatch({
+        gpuData: {voxelCount: new GPUData({buffer, format: 'uint32', length, ownsBuffer: false})}
+      })
+    ]
+  });
+  using frame = new GPUDataFrame({table, ownership: 'owned'});
+  const graph = new GPUCommandGraph<GPUDataFrameQueryParameters>(device, {
+    id: 'lucim-volume-lab-region-selection'
+  });
+  try {
+    return frame
+      .filter(column('voxelCount').greaterThanOrEqual(parameter('minimumRegionVoxels', 1)))
+      .compile(graph);
+  } catch (error) {
+    graph.destroy();
+    throw error;
   }
 }
 
