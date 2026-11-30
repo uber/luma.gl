@@ -3,8 +3,12 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, Texture} from '@luma.gl/core';
-import {GPUGraphFrame} from '@luma.gl/graph/gpu-core';
-import {getGPUConvolutionBloomSupport, GPUConvolutionBloom} from '@luma.gl/graph/gpu-effects';
+import {GPUCommandGraph, GPUGraphFrame} from '@luma.gl/graph/gpu-core';
+import {
+  getGPUConvolutionBloomSupport,
+  gpuConvolutionBloom,
+  GPUConvolutionBloom
+} from '@luma.gl/graph/gpu-effects';
 import {fromHalfFloat, toHalfFloat} from '@luma.gl/shaders';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {expect, it} from 'vitest';
@@ -69,19 +73,34 @@ it('GPUConvolutionBloom convolves RGB highlights with caller-supplied optical ke
   });
 
   try {
+    using graph = new GPUCommandGraph<GPUGraphFrame>(device);
+    const source = graph.importTexture(
+      {id: 'source', width, height, format: 'rgba16float', usage: Texture.SAMPLE},
+      sourceTexture
+    );
+    const output = graph.importTexture(
+      {id: 'output', width, height, format: 'rgba16float', usage: Texture.STORAGE},
+      outputTexture
+    );
+    graph.add(gpuConvolutionBloom, {
+      id: 'bloom',
+      bloom: renderer,
+      source,
+      output,
+      getFrame: frame => frame
+    });
+    expect(graph.getContribution('bloom', gpuConvolutionBloom).output).toBe(output);
+    using compiled = graph.compile();
     {
       using discardedFrame = new GPUGraphFrame(
         device.createCommandEncoder({id: 'discarded-bloom'})
       );
-      renderer.encodeFrame(discardedFrame, {sourceTexture, outputTexture});
+      compiled.encode(discardedFrame.commandEncoder, {parameters: discardedFrame});
     }
     using identityFrame = new GPUGraphFrame(
       device.createCommandEncoder({id: 'fft-bloom-identity-encoder'})
     );
-    expect(
-      renderer.encodeFrame(identityFrame, {sourceTexture, outputTexture}),
-      'encoding returns the caller-owned HDR destination'
-    ).toBe(outputTexture);
+    compiled.encode(identityFrame.commandEncoder, {parameters: identityFrame});
     identityFrame.submit();
     identityFrame.complete();
     const identityPixels = await readHDRPixels(outputTexture, width, height);
