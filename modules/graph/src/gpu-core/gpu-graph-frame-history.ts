@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {CommandEncoder, Device, Texture} from '@luma.gl/core';
+import type {WebGPUDevice} from '@luma.gl/core/webgpu';
 import {GPUTextureHistory} from './gpu-texture-history';
 
 const dispose: typeof Symbol.dispose = Symbol.dispose ?? Symbol.for('Symbol.dispose');
@@ -25,7 +26,7 @@ export type GPUGraphFrameHistoryBindings<State> = {
 /** One caller-owned submission decision shared by any number of history groups. */
 export class GPUGraphFrame {
   readonly device: Device;
-  private status: 'recording' | 'failed' | 'submitted' | 'complete' = 'recording';
+  private status: 'recording' | 'validating' | 'failed' | 'submitted' | 'complete' = 'recording';
   private readonly histories: ((submitted: boolean) => void)[] = [];
 
   /** Takes ownership of an explicit encoder. All commands on it are submitted or abandoned together. */
@@ -46,9 +47,7 @@ export class GPUGraphFrame {
   submit(): void {
     this.assertRecording();
     this.status = 'failed';
-    if (this.device.isLost) throw new Error('Cannot submit a graph frame on a lost device');
-    if (this.commandEncoder.destroyed) throw new Error('Graph frame encoder is already closed');
-    const commands = this.commandEncoder.finish();
+    const commands = this.finishRecording();
     try {
       this.device.submit(commands);
       this.status = 'submitted';
@@ -58,9 +57,34 @@ export class GPUGraphFrame {
     }
   }
 
-  /** Publishes a submitted frame or discards its pending state and encoder. */
+  /**
+   * Submits this frame once and publishes its history after WebGPU accepts the submission.
+   * Resolves after validation without waiting for GPU execution to finish.
+   * Rejects and discards the frame if submission fails.
+   */
+  async submitChecked(): Promise<void> {
+    this.assertRecording();
+    this.status = 'validating';
+    try {
+      const commands = this.finishRecording() as Parameters<WebGPUDevice['submitChecked']>[0];
+      try {
+        await (this.device as WebGPUDevice).submitChecked(commands);
+      } catch (error) {
+        commands.destroy();
+        throw error;
+      }
+      this.status = 'submitted';
+    } catch (error) {
+      this.status = 'failed';
+      throw error;
+    } finally {
+      this.complete();
+    }
+  }
+
+  /** Publishes or discards the frame. A pending checked submission settles itself. */
   complete(): void {
-    if (this.status === 'complete') return;
+    if (this.status === 'complete' || this.status === 'validating') return;
     const submitted = this.status === 'submitted';
     this.status = 'complete';
     if (!submitted) {
@@ -102,6 +126,13 @@ export class GPUGraphFrame {
     } catch {
       // A user error handler must not mask the original exception in a finally block.
     }
+  }
+
+  /** Finishes the frame encoder after checking that it and its device are still live. */
+  private finishRecording() {
+    if (this.device.isLost) throw new Error('Cannot submit a graph frame on a lost device');
+    if (this.commandEncoder.destroyed) throw new Error('Graph frame encoder is already closed');
+    return this.commandEncoder.finish();
   }
 
   private assertRecording(): void {
