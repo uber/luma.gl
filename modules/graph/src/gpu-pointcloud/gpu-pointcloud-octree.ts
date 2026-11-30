@@ -2,9 +2,14 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert} from '@luma.gl/core';
+import {assert, Buffer} from '@luma.gl/core';
 import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
-import type {GPUCommandNode} from '../gpu-core/gpu-command-node';
+import {
+  gpuCommandGraphContribution,
+  type GPUCommandGraphContribution,
+  type GPUCommandGraphContributor,
+  type GPUCommandNode
+} from '../gpu-core/gpu-command-node';
 import {GPUSort} from '../gpu-core/gpu-sort';
 import {GPUScan} from '../gpu-core/gpu-scan';
 import {createTransientView, validatePackedView} from '../gpu-core/graph-data-view-utils';
@@ -45,6 +50,7 @@ export class GPUPointCloudOctree {
   readonly nodePointLimit: number;
   readonly samplingLevels: number;
 
+  /** @deprecated Use `graph.add(gpuPointCloudOctree, props)` for a graph contribution. */
   constructor(readonly props: GPUPointCloudOctreeProps) {
     this.id = props.id ?? 'gpu-pointcloud-octree';
     this.maximumDepth = props.maximumDepth ?? 6;
@@ -354,3 +360,45 @@ if (nodeCount > ${nodeCapacity}u) { writeStatus(3u, 1u); }`
     return commands;
   }
 }
+
+/** Build an octree with optional caller-owned destinations for its packed results. */
+export type GPUPointCloudOctreeContributionProps = Omit<
+  GPUPointCloudOctreeProps,
+  'id' | 'pointIndices' | 'nodes' | 'status'
+> & {
+  id: string;
+  pointIndices?: GraphDataView<'uint32'>;
+  nodes?: GraphDataView<'uint32'>;
+  status?: GraphDataView<'uint32'>;
+};
+
+/** Packed additive node ranges, stable source point IDs, and four status words. */
+export type GPUPointCloudOctreeResult = Readonly<
+  Pick<GPUPointCloudOctreeProps, 'pointIndices' | 'nodes' | 'status'>
+>;
+
+/** Build over resident coordinates and publish views that downstream GPU commands can borrow. */
+export const gpuPointCloudOctree = {
+  [gpuCommandGraphContribution]<Parameters>(
+    graph: GPUCommandGraph<Parameters>,
+    props: GPUPointCloudOctreeContributionProps
+  ): GPUCommandGraphContribution<GPUPointCloudOctreeResult> {
+    const usage = Buffer.STORAGE | Buffer.COPY_SRC;
+    const {id, positions} = props;
+    const pointIndices =
+      props.pointIndices ??
+      createTransientView(graph, id + '-indices', 'uint32', positions.length, usage);
+    const nodes =
+      props.nodes ??
+      createTransientView(
+        graph,
+        id + '-nodes',
+        'uint32',
+        positions.length * GPU_POINT_CLOUD_OCTREE_NODE_STRIDE,
+        usage
+      );
+    const status = props.status ?? createTransientView(graph, id + '-status', 'uint32', 4, usage);
+    graph.add(new GPUPointCloudOctree({...props, pointIndices, nodes, status}));
+    return {result: {pointIndices, nodes, status}, destroy() {}};
+  }
+} as const satisfies GPUCommandGraphContributor<void, GPUPointCloudOctreeContributionProps>;

@@ -4,7 +4,13 @@
 
 import {expect, it} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUPointCloudOctree} from '@luma.gl/graph/gpu-pointcloud';
+import {DrawCommandBuffer} from '@luma.gl/graph/gpu-core';
+import {
+  GPUPointCloudOctree,
+  gpuPointCloudOctree,
+  type GPUPointCloudOctreeResult
+} from '@luma.gl/graph/gpu-pointcloud';
+import {addOctreeDrawLevels} from '../../../../examples/experimental/gpu-pointcloud-octree/octree-draw-levels';
 import {makeSpatialFixture, readFloats, readIntegers} from '../spatial-test-utils';
 
 /** Independent breadth-first CPU reference, matching the documented Morton-cell sample order. */
@@ -99,20 +105,30 @@ it('GPU additive octree matches a sparse CPU tree, owns each accepted row once, 
   const pointIndices = fixture.view('uint32', new Uint32Array(290), 260);
   const nodes = fixture.view('uint32', new Uint32Array(283 * 8), 12);
   const status = fixture.view('uint32', new Uint32Array(4), 4);
+  const frontier = fixture.view('uint32', new Uint32Array(4), 8);
+  using draws = new DrawCommandBuffer(device, {
+    type: 'draw',
+    commands: Array.from({length: 4}, () => [
+      {vertexCount: 6, instanceCount: 0},
+      {vertexCount: 24, instanceCount: 0}
+    ]).flat()
+  });
   try {
-    fixture.graph.add(
-      new GPUPointCloudOctree({
-        positions: positions.view,
-        pointIndices: pointIndices.view,
-        nodes: nodes.view,
-        status: status.view,
-        origin: [0, 0, 0],
-        size: 1,
-        maximumDepth: 3,
-        nodePointLimit: 3,
-        samplingLevels: 1
-      })
-    );
+    fixture.graph.add(gpuPointCloudOctree, {
+      id: 'octree',
+      positions: positions.view,
+      pointIndices: pointIndices.view,
+      nodes: nodes.view,
+      status: status.view,
+      origin: [0, 0, 0],
+      size: 1,
+      maximumDepth: 3,
+      nodePointLimit: 3,
+      samplingLevels: 1
+    });
+    const result = fixture.graph.getContribution<GPUPointCloudOctreeResult>('octree');
+    expect(result.pointIndices).toBe(pointIndices.view);
+    addOctreeDrawLevels(fixture.graph, result, draws.importToGraph(fixture.graph), frontier.view);
     for (const input of [source, new Float32Array(source.length).fill(0.5)]) {
       positions.buffer.write(input, 268);
       await fixture.run(2);
@@ -130,12 +146,31 @@ it('GPU additive octree matches a sparse CPU tree, owns each accepted row once, 
         expected.indices.length
       );
       expect(await readFloats(positions.buffer, 268)).toEqual(Array.from(input));
+      const drawWords = await readIntegers(draws.buffer);
+      const frontiers = await readIntegers(frontier.buffer, 8);
       let previousCount = 0;
       for (let level = 0; level <= 3; level++) {
         let count = 0;
+        let tiles = 0;
+        let frontierCount = 0;
         for (let node = 0; node < expected.nodes.length; node += 8) {
-          if (actualNodes[node + 1] <= level) count += actualNodes[node + 6];
+          const depth = actualNodes[node + 1];
+          if (depth > level) continue;
+          count += actualNodes[node + 6];
+          tiles++;
+          if (depth === level || actualNodes[node + 4] === 0) frontierCount++;
         }
+        expect(drawWords.slice(level * 8, level * 8 + 8)).toEqual([
+          6,
+          count,
+          0,
+          0,
+          24,
+          tiles,
+          0,
+          0
+        ]);
+        expect(frontiers[level]).toBe(frontierCount);
         expect(count).toBeGreaterThanOrEqual(previousCount);
         previousCount = count;
       }

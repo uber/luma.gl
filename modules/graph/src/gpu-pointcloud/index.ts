@@ -17,5 +17,13 @@ export type {
   GPUPointCloudRadiusFilterProps,
   GPUPointCloudRadiusFilterOperationProps
 } from './gpu-pointcloud-radius-filter';
-export {GPUPointCloudOctree, GPU_POINT_CLOUD_OCTREE_NODE_STRIDE} from './gpu-pointcloud-octree';
-export type {GPUPointCloudOctreeProps} from './gpu-pointcloud-octree';
+export {
+  GPUPointCloudOctree,
+  GPU_POINT_CLOUD_OCTREE_NODE_STRIDE,
+  gpuPointCloudOctree
+} from './gpu-pointcloud-octree';
+export type {
+  GPUPointCloudOctreeProps,
+  GPUPointCloudOctreeContributionProps,
+  GPUPointCloudOctreeResult
+} from './gpu-pointcloud-octree';

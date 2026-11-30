@@ -173,17 +173,24 @@ Across the complete tree every accepted source row occurs exactly once, includin
 with identical coordinates. No position or other attribute buffers are reordered.
 
 ```ts
-import {GPUPointCloudOctree, GPU_POINT_CLOUD_OCTREE_NODE_STRIDE} from '@luma.gl/graph/gpu-pointcloud';
+import {gpuPointCloudOctree, type GPUPointCloudOctreeResult} from '@luma.gl/graph/gpu-pointcloud';
 
-// Caller-created, packed GraphDataViews in the same graph:
-// positions: float32x3[N], pointIndices: uint32[N],
-// nodes: uint32[nodeCapacity * GPU_POINT_CLOUD_OCTREE_NODE_STRIDE], status: uint32[4].
-graph.add(new GPUPointCloudOctree({
-  positions, pointIndices, nodes, status,
+graph.add(gpuPointCloudOctree, {
+  id: 'octree',
+  positions,
   origin: [-1, -1, -1], size: 2,
   maximumDepth: 6, nodePointLimit: 64, samplingLevels: 2
-}));
+});
+const {pointIndices, nodes, status} =
+  graph.getContribution<GPUPointCloudOctreeResult>('octree');
 ```
+
+Supply `pointIndices`, `nodes`, or `status` views to keep the corresponding output in
+caller-owned storage. Omitted outputs are graph transients. The
+[Additive Octree example](/examples/experimental/gpu-pointcloud-octree) reads the node
+ranges and status directly in a downstream pass that writes point and tile draw counts
+for each depth. Rendering can begin in the same submission. The controls read back only
+the compact draw counts, frontier counts, and status.
 
 `status` must use a separate buffer from `nodes` and `pointIndices`: intermediate passes read
 status while writing those outputs. `nodes` and `pointIndices` may share disjoint output storage.
