@@ -10,7 +10,7 @@ import {
   type PathAttributeModelProps,
   type PathStorageModelProps,
   type PathTripsStorageModelProps
-} from '@luma.gl/engine/geometry-models';
+} from '@luma.gl/engine/models';
 import {
   makePathAttributeModelProps,
   convertArrowPathToGPUVectors,

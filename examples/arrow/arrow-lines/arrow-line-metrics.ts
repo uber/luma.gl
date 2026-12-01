@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {type GPUVector} from '@luma.gl/graph/gpu-data';
-import {PathStorageModel, PathTripsStorageModel} from '@luma.gl/engine/geometry-models';
+import {PathStorageModel, PathTripsStorageModel} from '@luma.gl/engine/models';
 import type {ArrowLineControlPanelMetrics} from './control-panel';
 import type {
   ArrowLineRenderer,

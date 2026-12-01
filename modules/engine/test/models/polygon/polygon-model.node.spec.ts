@@ -10,7 +10,7 @@ import {
   PolygonAttributeModel,
   createPolygonShaderInputs,
   PolygonStorageModel
-} from '@luma.gl/engine/geometry-models';
+} from '@luma.gl/engine/models';
 import {POLYGON_GPU_INPUT_SCHEMA, type PolygonGPUVectors} from '@luma.gl/graph/gpu-models';
 import {NullDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import type {ShaderModule} from '@luma.gl/shaders';

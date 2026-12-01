@@ -30,7 +30,7 @@ import {
 } from './arrow-layer-types';
 import type {ArrowLayerPickingInfo} from './arrow-layer-types';
 import {GPUVector, type GPURecordBatchSourceInfo} from '@luma.gl/graph/gpu-data';
-import {POLYGON_STORAGE_SHADER_LAYOUT} from '@luma.gl/engine/geometry-models';
+import {POLYGON_STORAGE_SHADER_LAYOUT} from '@luma.gl/engine/models';
 import {Vector} from 'apache-arrow';
 import {
   assertArrowLayerColorGPUVector,

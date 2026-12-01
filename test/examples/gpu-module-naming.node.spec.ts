@@ -16,7 +16,7 @@ import * as gpuGraphModule from '@luma.gl/graph/gpu-graph-algorithms';
 import * as gpuVectorSearch from '@luma.gl/graph/gpu-vector-search';
 import * as gpuProject from '@luma.gl/graph/gpu-project';
 import * as gpuRaster from '@luma.gl/graph/gpu-raster';
-import * as models from '@luma.gl/engine/geometry-models';
+import * as models from '@luma.gl/engine/models';
 import * as gpuModels from '@luma.gl/graph/gpu-models';
 import * as gpuTrace from '@luma.gl/graph/gpu-trace';
 import {describe, expect, test} from 'vitest';
@@ -202,7 +202,7 @@ describe('experimental GPU module naming', () => {
         readFileSync(path.join(process.cwd(), 'modules', moduleName, 'package.json'), 'utf8')
       ) as {exports: Record<string, unknown>};
       const importsWithoutSidebarEntries = new Set([
-        '@luma.gl/engine/geometry-models',
+        '@luma.gl/engine/models',
         '@luma.gl/core/test-utils-legacy',
         '@luma.gl/core/webgl-constants',
         '@luma.gl/core/webgl-debug',

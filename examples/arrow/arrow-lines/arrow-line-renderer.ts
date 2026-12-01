@@ -25,7 +25,7 @@ import {
   PathTripsStorageModel,
   type PathAttributeModelProps,
   type PathStorageInputProps
-} from '@luma.gl/engine/geometry-models';
+} from '@luma.gl/engine/models';
 import * as arrow from 'apache-arrow';
 import {
   createArrowLineShaderInputs,

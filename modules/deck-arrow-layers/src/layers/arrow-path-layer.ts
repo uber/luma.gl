@@ -31,7 +31,7 @@ import {
 } from '@luma.gl/core/api';
 import type {Model} from '@luma.gl/engine/api';
 import {GPUConstant, GPUVector, type GPUVectorFormat} from '@luma.gl/graph/gpu-data';
-import {PathAttributeModel, PathStorageModel} from '@luma.gl/engine/geometry-models';
+import {PathAttributeModel, PathStorageModel} from '@luma.gl/engine/models';
 import {
   DataType,
   vectorFromArray,

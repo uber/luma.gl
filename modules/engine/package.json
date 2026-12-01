@@ -61,10 +61,10 @@
       "import": "./dist/graph/tables/index.js",
       "require": "./dist/graph/tables/index.cjs"
     },
-    "./geometry-models": {
-      "types": "./dist/geometry-models/index.d.ts",
-      "import": "./dist/geometry-models/index.js",
-      "require": "./dist/geometry-models/index.cjs"
+    "./models": {
+      "types": "./dist/models/index.d.ts",
+      "import": "./dist/models/index.js",
+      "require": "./dist/models/index.cjs"
     },
     "./gltf": {
       "types": "./dist/gltf/index.d.ts",
