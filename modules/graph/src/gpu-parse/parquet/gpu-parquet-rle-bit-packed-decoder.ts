@@ -2,19 +2,14 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Binding, Device} from '@luma.gl/core';
-import {Kernel} from '../../execution/compute/kernel';
+import type {Device} from '@luma.gl/core';
 import {GPUCommandGraph, type GraphDataView} from '../../gpu-core/gpu-command-graph';
 import {
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource,
   type GPUBoundedDispatchLayout
 } from '../../gpu-core/gpu-dispatch-utils';
-import {
-  getViewBinding,
-  getViewElementOffset,
-  validatePackedUint32View
-} from '../../gpu-core/graph-data-view-utils';
+import {getViewElementOffset, validatePackedUint32View} from '../../gpu-core/graph-data-view-utils';
 import {PARQUET_RLE_RUN_DESCRIPTOR_WORDS} from './parquet-rle-bit-packed';
 
 /** Number of decoded values produced by one WebGPU workgroup. */
@@ -169,7 +164,8 @@ function addDecodePass<Parameters>(
   dispatchLayout: GPUBoundedDispatchLayout
 ): void {
   const source = getGPUParquetRleBitPackedShaderSource(decoder, dispatchLayout);
-  graph.addComputePass({
+  graph.add({
+    type: 'compute',
     id: decoder.id,
     workload: {
       operation: 'GPUParquetRleBitPackedDecoder',
@@ -185,40 +181,15 @@ function addDecodePass<Parameters>(
         decoder.runCount * PARQUET_RLE_RUN_DESCRIPTOR_WORDS * Uint32Array.BYTES_PER_ELEMENT,
       writeByteLength: decoder.valueCount * Uint32Array.BYTES_PER_ELEMENT
     },
-    resources: [
-      {buffer: decoder.input, usage: 'storage-read'},
-      {buffer: decoder.runDescriptors, usage: 'storage-read'},
-      {buffer: decoder.output, usage: 'storage-write'}
-    ],
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id: decoder.id,
-        source,
-        shaderLayout: {
-          bindings: [
-            {name: 'inputWords', type: 'read-only-storage', group: 0, location: 0},
-            {name: 'descriptors', type: 'read-only-storage', group: 0, location: 1},
-            {name: 'outputValues', type: 'storage', group: 0, location: 2}
-          ]
-        }
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const bindings: Record<string, Binding> = {
-            inputWords: getViewBinding(decoder.input, getBuffer),
-            descriptors: getViewBinding(decoder.runDescriptors, getBuffer),
-            outputValues: getViewBinding(decoder.output, getBuffer)
-          };
-          const kernelBindings = bindings;
-          kernel.dispatch(computePass, {
-            bindings: kernelBindings,
-            x: dispatchLayout.x,
-            y: dispatchLayout.y,
-            z: dispatchLayout.z
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
+    command: {
+      op: 'dispatch',
+      source,
+      workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+      bindings: [
+        {name: 'inputWords', buffer: decoder.input, usage: 'storage-read'},
+        {name: 'descriptors', buffer: decoder.runDescriptors, usage: 'storage-read'},
+        {name: 'outputValues', buffer: decoder.output, usage: 'storage-write'}
+      ]
     }
   });
 }

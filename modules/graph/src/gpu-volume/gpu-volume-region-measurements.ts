@@ -2,19 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Binding, BindingDeclaration} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
-import type {
-  GPUCommandGraph,
-  GraphBufferUsage,
-  GraphDataView,
-  GraphResourceUse
-} from '../gpu-core/gpu-command-graph';
-import {
-  getViewBinding,
-  getViewElementOffset,
-  validatePackedView
-} from '../gpu-core/graph-data-view-utils';
+import type {GPUDispatchNode} from '../gpu-core/gpu-declarative-command';
+import type {GPUCommandGraph, GraphBufferUsage, GraphDataView} from '../gpu-core/gpu-command-graph';
+import {getViewElementOffset, validatePackedView} from '../gpu-core/graph-data-view-utils';
 import {
   assertVolumeStorageBindingFits,
   getVolumeDispatchSize,
@@ -359,44 +349,17 @@ function addMeasurementPass<Parameters>(
   if (bindings.length > graph.device.limits.maxStorageBuffersPerShaderStage) {
     throw new Error(`${id} exceeds the device storage binding count`);
   }
-  const resources: GraphResourceUse[] = [];
-  const declarations: BindingDeclaration[] = [];
   const locations = new Map<string, number>();
-  for (const [index, binding] of bindings.entries()) {
-    resources.push({buffer: binding.view, usage: binding.usage});
-    declarations.push({
-      name: binding.name,
-      type: binding.usage === 'storage-read' ? 'read-only-storage' : 'storage',
-      group: 0,
-      location: index
-    });
-    locations.set(binding.name, index);
-  }
-  graph.addComputePass({
-    id,
-    resources,
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id,
-        source: makeShader(locations),
-        shaderLayout: {bindings: declarations}
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const resolved: Record<string, Binding> = {};
-          for (const binding of bindings) {
-            resolved[binding.name] = getViewBinding(binding.view, getBuffer);
-          }
-          const kernelBindings = resolved;
-          kernel.dispatch(computePass, {
-            bindings: kernelBindings,
-            x: dispatch[0],
-            y: dispatch[1],
-            z: dispatch[2]
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
-    }
+  const operands = bindings.map(({name, view, usage}, location) => {
+    locations.set(name, location);
+    return {name, buffer: view, usage};
   });
+  const source = makeShader(locations);
+  const command: GPUDispatchNode<Parameters>['command'] = {
+    op: 'dispatch',
+    source,
+    bindings: operands,
+    workgroups: dispatch
+  };
+  graph.add({type: 'compute', id, command});
 }

@@ -6,7 +6,6 @@
 import {graphDispose} from '../utils/graph-dispose';
 import {
   Buffer,
-  type Binding,
   type BufferLayout,
   type CommandEncoder,
   type Device,
@@ -24,12 +23,11 @@ import {
   type GPUField,
   type GPUTypeMap
 } from '@luma.gl/graph/gpu-data';
-import {Kernel} from '../execution/compute/kernel';
+import type {GPUDispatchBufferBinding} from '../gpu-core/gpu-declarative-command';
 import {
   type CompiledGPUCommandGraph,
   type GPUCommandGraph,
   type GPUCommandGraphEncoding,
-  type GraphBufferUse,
   type GraphDataView,
   GraphVectorView
 } from '../gpu-core/gpu-command-graph';
@@ -45,11 +43,7 @@ import {
 } from '../gpu-core/gpu-dispatch-utils';
 import {GPUScan} from '../gpu-core/gpu-scan';
 import {GPUVisibilityWorkflow} from '../gpu-core/gpu-visibility-workflow';
-import {
-  createTransientView,
-  getViewBinding,
-  getViewElementOffset
-} from '../gpu-core/graph-data-view-utils';
+import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
   GPUDataFrame,
   type GPUDataFrameDictionaries,
@@ -1391,8 +1385,7 @@ function addGPUQueryPredicatePass(
   }
 ): void {
   const declarations: string[] = [];
-  const bindings: Record<string, GraphDataView> = {};
-  const resources: GraphBufferUse[] = [];
+  const bindings: GPUDispatchBufferBinding[] = [];
   let bindingIndex = 0;
 
   for (const column of props.columns) {
@@ -1416,8 +1409,7 @@ function addGPUQueryPredicatePass(
     declarations.push(
       `fn readInput${column.index}(row: u32) -> ${layout.shaderType} { return ${layout.components === 1 ? components[0] : `${layout.shaderType}(${components.join(', ')})`}; }`
     );
-    bindings[`input${column.index}`] = values;
-    resources.push({buffer: values, usage: 'storage-read'});
+    bindings.push({name: `input${column.index}`, buffer: values, usage: 'storage-read'});
 
     if (column.nullable) {
       const validity = views.validity;
@@ -1430,8 +1422,7 @@ function addGPUQueryPredicatePass(
       declarations.push(
         `@group(0) @binding(${bindingIndex++}) var<storage, read> validity${column.index}: array<u32>;`
       );
-      bindings[`validity${column.index}`] = validity;
-      resources.push({buffer: validity, usage: 'storage-read'});
+      bindings.push({name: `validity${column.index}`, buffer: validity, usage: 'storage-read'});
     }
   }
 
@@ -1440,8 +1431,7 @@ function addGPUQueryPredicatePass(
     declarations.push(
       `@group(0) @binding(${bindingIndex++}) var<storage, read> queryControls: array<u32>;`
     );
-    bindings['queryControls'] = props.controls;
-    resources.push({buffer: props.controls, usage: 'storage-read'});
+    bindings.push({name: 'queryControls', buffer: props.controls, usage: 'storage-read'});
   }
 
   const derivedWrites: string[] = [];
@@ -1457,8 +1447,7 @@ function addGPUQueryPredicatePass(
     declarations.push(
       `@group(0) @binding(${bindingIndex++}) var<storage, read_write> derived${output.index}: array<${getGPUVectorWGSLLayout(output.format).scalarType}>;`
     );
-    bindings[`derived${output.index}`] = values;
-    resources.push({buffer: values, usage: 'storage-write'});
+    bindings.push({name: `derived${output.index}`, buffer: values, usage: 'storage-write'});
     const layout = getGPUVectorWGSLLayout(output.format);
     for (let component = 0; component < layout.components; component++) {
       derivedWrites.push(
@@ -1477,8 +1466,11 @@ function addGPUQueryPredicatePass(
       declarations.push(
         `@group(0) @binding(${bindingIndex++}) var<storage, read_write> derivedValidity${output.index}: array<u32>;`
       );
-      bindings[`derivedValidity${output.index}`] = validity;
-      resources.push({buffer: validity, usage: 'storage-write'});
+      bindings.push({
+        name: `derivedValidity${output.index}`,
+        buffer: validity,
+        usage: 'storage-write'
+      });
       derivedWrites.push(
         `derivedValidity${output.index}[DERIVED_VALIDITY_${output.index}_OFFSET + index] = select(0u, 1u, ${output.valid});`
       );
@@ -1493,8 +1485,7 @@ function addGPUQueryPredicatePass(
     declarations.push(
       `@group(0) @binding(${bindingIndex++}) var<storage, read> inputSelection: array<u32>;`
     );
-    bindings['inputSelection'] = props.inputSelection;
-    resources.push({buffer: props.inputSelection, usage: 'storage-read'});
+    bindings.push({name: 'inputSelection', buffer: props.inputSelection, usage: 'storage-read'});
     selectionCondition = `inputSelection[INPUT_SELECTION_OFFSET + index] != 0u && (${selectionCondition})`;
   }
 
@@ -1503,8 +1494,7 @@ function addGPUQueryPredicatePass(
     declarations.push(
       `@group(0) @binding(${bindingIndex}) var<storage, read_write> outputMask: array<u32>;`
     );
-    bindings['outputMask'] = props.output;
-    resources.push({buffer: props.output, usage: 'storage-write'});
+    bindings.push({name: 'outputMask', buffer: props.output, usage: 'storage-write'});
   }
 
   const dispatchLayout = getBoundedDispatchLayout(
@@ -1532,38 +1522,14 @@ fn main(
   ${props.output ? `outputMask[OUTPUT_OFFSET + index] = select(0u, 1u, ${selectionCondition});` : ''}
 }`;
 
-  graph.addComputePass({
+  graph.add({
+    type: 'compute',
     id: props.id,
-    resources,
-    compile: ({device}) => {
-      // Kernel skips the per-instance shader assembly and ShaderInputs that Computation performs.
-      const kernel = new Kernel(device, {
-        id: props.id,
-        source,
-        shaderLayout: {
-          bindings: Object.keys(bindings).map((name, location) => ({
-            name,
-            type: 'storage' as const,
-            group: 0,
-            location
-          }))
-        }
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const resolvedBindings: Record<string, Binding> = {};
-          for (const [name, view] of Object.entries(bindings)) {
-            resolvedBindings[name] = getViewBinding(view, getBuffer);
-          }
-          kernel.dispatch(computePass, {
-            bindings: resolvedBindings,
-            x: dispatchLayout.x,
-            y: dispatchLayout.y,
-            z: dispatchLayout.z
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
+    command: {
+      op: 'dispatch',
+      source,
+      workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+      bindings
     }
   });
 }
@@ -2042,37 +2008,14 @@ fn main(
 ) {
   ${props.main}
 }`;
-  graph.addComputePass({
+  graph.add({
+    type: 'compute',
     id: props.id,
-    resources: entries.map(([, {view, usage}]) => ({buffer: view, usage})),
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id: props.id,
-        source,
-        shaderLayout: {
-          bindings: entries.map(([name], location) => ({
-            name,
-            type: 'storage' as const,
-            group: 0,
-            location
-          }))
-        }
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const bindings: Record<string, Binding> = {};
-          for (const [name, {view}] of entries) {
-            bindings[name] = getViewBinding(view, getBuffer);
-          }
-          kernel.dispatch(computePass, {
-            bindings,
-            x: props.dispatchLayout.x,
-            y: props.dispatchLayout.y,
-            z: props.dispatchLayout.z
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
+    command: {
+      op: 'dispatch',
+      source,
+      workgroups: [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z],
+      bindings: entries.map(([name, {view, usage}]) => ({name, buffer: view, usage}))
     }
   });
 }

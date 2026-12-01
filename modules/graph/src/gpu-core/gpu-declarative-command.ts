@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert, Buffer, type Binding} from '@luma.gl/core';
+import {assert, Buffer, type Binding, type BindingDeclaration} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import {
   setGPUComputeDispatchWorkgroups,
@@ -11,7 +11,7 @@ import {
 import {
   GraphDataView,
   type GraphBufferHandle,
-  type GraphBufferUse,
+  type GraphResourceUse,
   type GraphTextureView
 } from './gpu-command-graph-types';
 import type {GPUCopyCommandNode, GPUComputeCommandNode} from './gpu-command-node';
@@ -118,19 +118,62 @@ export function lowerCopyCommand<Parameters>(
 }
 
 /** One storage binding in group zero. Array order supplies its shader binding location. */
-type DispatchBinding = {
+export type GPUDispatchBufferBinding = {
   readonly name: string;
-} & (
+  readonly buffer: GraphBufferHandle | GraphDataView;
+  readonly usage: 'storage-read' | 'storage-write' | 'storage-read-write';
+};
+
+type DispatchBinding =
+  | GPUDispatchBufferBinding
   | {
-      readonly buffer: GraphBufferHandle | GraphDataView;
-      readonly usage: 'storage-read' | 'storage-write' | 'storage-read-write';
-    }
-  | {
+      readonly name: string;
       /** Read-only contents captured when the command enters the graph. */
       readonly data: Uint32Array | Int32Array | Float32Array;
       readonly usage: 'storage-read';
     }
-);
+  | {
+      readonly name: string;
+      readonly texture: GraphTextureView;
+      readonly usage: 'sampled';
+      readonly sampleType: NonNullable<
+        Extract<BindingDeclaration, {type: 'texture'}>['sampleType']
+      >;
+    }
+  | {
+      readonly name: string;
+      readonly texture: GraphTextureView;
+      readonly usage: 'storage-read' | 'storage-write' | 'storage-read-write';
+    };
+
+function getDispatchBindingLayout(binding: DispatchBinding, location: number): BindingDeclaration {
+  const slot = {name: binding.name, group: 0, location};
+  if (!('texture' in binding)) {
+    return {...slot, type: binding.usage === 'storage-read' ? 'read-only-storage' : 'storage'};
+  }
+  const {texture} = binding;
+  if (binding.usage === 'sampled') {
+    return {
+      ...slot,
+      type: 'texture',
+      viewDimension: texture.dimension,
+      sampleType: binding.sampleType,
+      multisampled: texture.texture.samples > 1
+    };
+  }
+  const access = {
+    'storage-read': 'read-only',
+    'storage-write': 'write-only',
+    'storage-read-write': 'read-write'
+  } as const;
+  return {
+    ...slot,
+    type: 'storage',
+    viewDimension: texture.dimension,
+    format: texture.format,
+    access: access[binding.usage]
+  };
+}
 
 /** A single WGSL dispatch with direct geometry or a GPU-written indirect record. */
 export type GPUDispatchNode<Parameters = void> = Pick<
@@ -164,9 +207,11 @@ export function lowerDispatchCommand<Parameters>({
   const bindings = command.bindings.map(binding =>
     'data' in binding ? {...binding, data: binding.data.slice()} : {...binding}
   );
-  const resources: GraphBufferUse[] = bindings.flatMap(binding =>
-    'buffer' in binding ? [{buffer: binding.buffer, usage: binding.usage}] : []
-  );
+  const resources = bindings.flatMap<GraphResourceUse>(binding => {
+    if ('buffer' in binding) return [{buffer: binding.buffer, usage: binding.usage}];
+    if ('texture' in binding) return [{texture: binding.texture, usage: binding.usage}];
+    return [];
+  });
   const workgroups = command.op === 'dispatch' ? ([...command.workgroups] as const) : undefined;
   const indirect =
     command.op === 'dispatchIndirect'
@@ -199,12 +244,7 @@ export function lowerDispatchCommand<Parameters>({
         id: node.id,
         source,
         shaderLayout: {
-          bindings: bindings.map(({name, usage}, location) => ({
-            name,
-            group: 0,
-            location,
-            type: usage === 'storage-read' ? 'read-only-storage' : 'storage'
-          }))
+          bindings: bindings.map(getDispatchBindingLayout)
         }
       });
       const ownedBuffers: Buffer[] = [];
@@ -214,7 +254,7 @@ export function lowerDispatchCommand<Parameters>({
       };
       try {
         const compiledBindings = bindings.map(binding => {
-          if ('buffer' in binding) return binding;
+          if (!('data' in binding)) return binding;
           const buffer = device.createBuffer({
             id: `${node.id}-${binding.name}`,
             data: binding.data,
@@ -224,16 +264,16 @@ export function lowerDispatchCommand<Parameters>({
           return {name: binding.name, constant: buffer};
         });
         return {
-          encode: ({computePass, getBuffer}) => {
+          encode: ({computePass, getBuffer, getTextureView}) => {
+            const resolveBinding = (binding: (typeof compiledBindings)[number]): Binding => {
+              if ('texture' in binding) return getTextureView(binding.texture);
+              if ('constant' in binding) return binding.constant;
+              return binding.buffer instanceof GraphDataView
+                ? getViewBinding(binding.buffer, getBuffer)
+                : getBuffer(binding.buffer);
+            };
             const resolved: Record<string, Binding> = Object.fromEntries(
-              compiledBindings.map(binding => [
-                binding.name,
-                'constant' in binding
-                  ? binding.constant
-                  : binding.buffer instanceof GraphDataView
-                    ? getViewBinding(binding.buffer, getBuffer)
-                    : getBuffer(binding.buffer)
-              ])
+              compiledBindings.map(binding => [binding.name, resolveBinding(binding)])
             );
             if (workgroups) {
               const [x, y, z] = workgroups;

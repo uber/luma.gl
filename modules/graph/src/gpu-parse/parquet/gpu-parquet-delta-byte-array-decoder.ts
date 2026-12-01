@@ -2,13 +2,11 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Binding, Device} from '@luma.gl/core';
-import {Kernel} from '../../execution/compute/kernel';
+import type {Device} from '@luma.gl/core';
 import {GPUCommandGraph, type GraphDataView} from '../../gpu-core/gpu-command-graph';
 import {GPUScan} from '../../gpu-core/gpu-scan';
 import {
   createTransientView,
-  getViewBinding,
   getViewElementOffset,
   validatePackedUint32View
 } from '../../gpu-core/graph-data-view-utils';
@@ -301,7 +299,8 @@ function addPass<Parameters>(
   }
 ): void {
   const workgroupCount = Math.ceil(props.length / GPU_PARQUET_DELTA_BYTE_ARRAY_WORKGROUP_SIZE);
-  graph.addComputePass({
+  graph.add({
+    type: 'compute',
     id: props.id,
     workload: {
       operation: props.operation,
@@ -315,36 +314,11 @@ function addPass<Parameters>(
         .filter(binding => binding[2] === 'storage-write')
         .reduce((sum, binding) => sum + binding[1].length * 4, 0)
     },
-    resources: props.bindings.map(binding => ({buffer: binding[1], usage: binding[2]})),
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id: props.id,
-        source: props.source,
-        shaderLayout: {
-          bindings: props.bindings.map((binding, location) => ({
-            name: binding[0],
-            type: binding[2] === 'storage-read' ? 'read-only-storage' : 'storage',
-            group: 0,
-            location
-          }))
-        }
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const bindings: Record<string, Binding> = {};
-          for (const binding of props.bindings) {
-            bindings[binding[0]] = getViewBinding(binding[1], getBuffer);
-          }
-          const kernelBindings = bindings;
-          kernel.dispatch(computePass, {
-            bindings: kernelBindings,
-            x: props.dispatchLayout.x,
-            y: props.dispatchLayout.y,
-            z: props.dispatchLayout.z
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
+    command: {
+      op: 'dispatch',
+      source: props.source,
+      workgroups: [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z],
+      bindings: props.bindings.map(([name, buffer, usage]) => ({name, buffer, usage}))
     }
   });
 }

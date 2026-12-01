@@ -2,12 +2,13 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Binding, BindingDeclaration} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
-import {setGPUComputeDispatchWorkgroups} from '../gpu-core/gpu-command-dispatch-metadata';
-import {addGPUCommandNodes, createGPUComputeCommandNode} from '../gpu-core/gpu-command-node';
-import type {GPUCommandGraph, GraphDataView, GraphResourceUse} from '../gpu-core/gpu-command-graph';
-import {getViewBinding, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
+import {
+  lowerDispatchCommand,
+  type GPUDispatchBufferBinding
+} from '../gpu-core/gpu-declarative-command';
+import {addGPUCommandNodes} from '../gpu-core/gpu-command-node';
+import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import {getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import type {GPUVolumeBufferChannel} from './types';
 import {
   assertVolumeStorageBindingFits,
@@ -173,74 +174,31 @@ export class GPUVolumeThreshold {
       this.id
     );
 
-    const resources: GraphResourceUse[] = [
-      {buffer: this.input.values, usage: 'storage-read'},
-      {buffer: this.output, usage: 'storage-write'}
+    const bindings: GPUDispatchBufferBinding[] = [
+      {name: 'sourceValues', buffer: this.input.values, usage: 'storage-read'},
+      {name: 'outputValues', buffer: this.output, usage: 'storage-write'}
     ];
-    if (this.input.validity) resources.push({buffer: this.input.validity, usage: 'storage-read'});
-    if (gpuThreshold) resources.push({buffer: gpuThreshold, usage: 'storage-read'});
-    if (outputValidity) resources.push({buffer: outputValidity, usage: 'storage-write'});
-
-    const node = createGPUComputeCommandNode<Parameters>({
-      id: this.id,
-      resources,
-      compile: ({device}) => {
-        const bindings: BindingDeclaration[] = [
-          {name: 'sourceValues', type: 'read-only-storage', group: 0, location: 0},
-          {name: 'outputValues', type: 'storage', group: 0, location: 1}
-        ];
-        if (this.input.validity) {
-          bindings.push({name: 'sourceValidity', type: 'read-only-storage', group: 0, location: 2});
-        }
-        if (gpuThreshold) {
-          bindings.push({
-            name: 'thresholdValues',
-            type: 'read-only-storage',
-            group: 0,
-            location: bindings.length
-          });
-        }
-        if (outputValidity) {
-          bindings.push({
-            name: 'outputValidity',
-            type: 'storage',
-            group: 0,
-            location: bindings.length
-          });
-        }
-        const kernel = new Kernel(device, {
-          id: this.id,
+    if (this.input.validity) {
+      bindings.push({name: 'sourceValidity', buffer: this.input.validity, usage: 'storage-read'});
+    }
+    if (gpuThreshold) {
+      bindings.push({name: 'thresholdValues', buffer: gpuThreshold, usage: 'storage-read'});
+    }
+    if (outputValidity) {
+      bindings.push({name: 'outputValidity', buffer: outputValidity, usage: 'storage-write'});
+    }
+    return [
+      lowerDispatchCommand<Parameters>({
+        type: 'compute',
+        id: this.id,
+        command: {
+          op: 'dispatch',
           source: this.getShaderSource(gpuThreshold),
-          shaderLayout: {bindings}
-        });
-        return {
-          encode: ({computePass, getBuffer}) => {
-            const resolvedBindings: Record<string, Binding> = {
-              sourceValues: getViewBinding(this.input.values, getBuffer),
-              outputValues: getViewBinding(this.output, getBuffer)
-            };
-            if (this.input.validity) {
-              resolvedBindings['sourceValidity'] = getViewBinding(this.input.validity, getBuffer);
-            }
-            if (gpuThreshold) {
-              resolvedBindings['thresholdValues'] = getViewBinding(gpuThreshold, getBuffer);
-            }
-            if (outputValidity) {
-              resolvedBindings['outputValidity'] = getViewBinding(outputValidity, getBuffer);
-            }
-            const kernelBindings = resolvedBindings;
-            kernel.dispatch(computePass, {
-              bindings: kernelBindings,
-              x: dispatch[0],
-              y: dispatch[1],
-              z: dispatch[2]
-            });
-          },
-          destroy: () => kernel.destroy()
-        };
-      }
-    });
-    return [setGPUComputeDispatchWorkgroups(node, dispatch)];
+          workgroups: dispatch,
+          bindings
+        }
+      })
+    ];
   }
 
   private getShaderSource(gpuThreshold?: GraphDataView<'float32'>): string {

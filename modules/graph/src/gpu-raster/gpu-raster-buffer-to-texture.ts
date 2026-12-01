@@ -2,15 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Binding, BindingDeclaration} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
-import type {
-  GPUCommandGraph,
-  GraphDataView,
-  GraphResourceUse,
-  GraphTextureView
-} from '../gpu-core/gpu-command-graph';
-import {getViewBinding, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
+import type {GPUDispatchNode} from '../gpu-core/gpu-declarative-command';
+import type {GPUCommandGraph, GraphDataView, GraphTextureView} from '../gpu-core/gpu-command-graph';
+import {getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
   assertRasterStorageBindingFits,
   getRasterDispatchSize,
@@ -146,64 +140,24 @@ export class GPURasterBufferToTexture<
       this.height,
       this.id
     );
-    const resources: GraphResourceUse[] = [
-      {buffer: this.input.storage.values, usage: 'storage-read'},
-      {texture: this.output, usage: 'storage-write'}
+    const bindings: GPUDispatchNode['command']['bindings'][number][] = [
+      {name: 'inputValues', buffer: this.input.storage.values, usage: 'storage-read'},
+      {name: 'outputTexture', texture: this.output, usage: 'storage-write'}
     ];
     if (this.input.validity) {
-      resources.push({buffer: this.input.validity, usage: 'storage-read'});
+      bindings.push({name: 'sourceValidity', buffer: this.input.validity, usage: 'storage-read'});
     }
     if (this.outputValidity) {
-      resources.push({buffer: this.outputValidity, usage: 'storage-write'});
+      bindings.push({name: 'outputValidity', buffer: this.outputValidity, usage: 'storage-write'});
     }
-
-    graph.addComputePass({
+    graph.add({
+      type: 'compute',
       id: this.id,
-      resources,
-      compile: ({device}) => {
-        const bindings: BindingDeclaration[] = [
-          {name: 'inputValues', type: 'read-only-storage', group: 0, location: 0},
-          {
-            name: 'outputTexture',
-            type: 'storage',
-            group: 0,
-            location: 1,
-            access: 'write-only',
-            format: this.output.format
-          }
-        ];
-        if (this.input.validity) {
-          bindings.push({name: 'sourceValidity', type: 'read-only-storage', group: 0, location: 2});
-        }
-        if (this.outputValidity) {
-          bindings.push({name: 'outputValidity', type: 'storage', group: 0, location: 3});
-        }
-        const kernel = new Kernel(device, {
-          id: this.id,
-          source: this.getShaderSource(),
-          shaderLayout: {bindings}
-        });
-        return {
-          encode: ({computePass, getBuffer, getTextureView}) => {
-            const resolvedBindings: Record<string, Binding> = {
-              inputValues: getViewBinding(this.input.storage.values, getBuffer),
-              outputTexture: getTextureView(this.output)
-            };
-            if (this.input.validity) {
-              resolvedBindings['sourceValidity'] = getViewBinding(this.input.validity, getBuffer);
-            }
-            if (this.outputValidity) {
-              resolvedBindings['outputValidity'] = getViewBinding(this.outputValidity, getBuffer);
-            }
-            const kernelBindings = resolvedBindings;
-            kernel.dispatch(computePass, {
-              bindings: kernelBindings,
-              x: horizontalCount,
-              y: verticalCount
-            });
-          },
-          destroy: () => kernel.destroy()
-        };
+      command: {
+        op: 'dispatch',
+        source: this.getShaderSource(),
+        workgroups: [horizontalCount, verticalCount, 1],
+        bindings
       }
     });
   }
@@ -217,7 +171,7 @@ export class GPURasterBufferToTexture<
       ? `@group(0) @binding(2) var<storage, read> sourceValidity: array<u32>;\nconst SOURCE_VALIDITY_OFFSET: u32 = ${getViewElementOffset(sourceValidity)}u;`
       : '';
     const outputValidityDeclaration = this.outputValidity
-      ? `@group(0) @binding(3) var<storage, read_write> outputValidity: array<u32>;\nconst OUTPUT_VALIDITY_OFFSET: u32 = ${getViewElementOffset(this.outputValidity)}u;`
+      ? `@group(0) @binding(${sourceValidity ? 3 : 2}) var<storage, read_write> outputValidity: array<u32>;\nconst OUTPUT_VALIDITY_OFFSET: u32 = ${getViewElementOffset(this.outputValidity)}u;`
       : '';
     const validityConditions: string[] = [];
     if (sourceValidity) {
