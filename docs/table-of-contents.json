@@ -8,11 +8,6 @@
       "community",
       "references-and-credits",
       "developer-guide/contributing",
-      {
-        "type": "doc",
-        "id": "developer-guide/working-with-ai",
-        "label": "AI Agents"
-      },
       "api-guide/background/api-design"
     ],
     "link": {
@@ -86,7 +81,12 @@
           "id": "capabilities"
         }
       },
-      "terminology"
+      "terminology",
+      {
+        "type": "doc",
+        "id": "developer-guide/working-with-ai",
+        "label": "AI Agents"
+      }
     ],
     "link": {
       "type": "doc",
