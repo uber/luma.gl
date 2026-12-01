@@ -1,4 +1,5 @@
 ---
+sidebar_label: Connectivity and communities
 slug: /api-reference/experimental/gpu-graph-connectivity
 title: GPU Graph connectivity and communities
 description: Connected components, label propagation, modularity optimization, and community scoring.

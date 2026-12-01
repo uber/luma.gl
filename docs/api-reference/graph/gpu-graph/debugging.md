@@ -63,7 +63,7 @@ list resources, but cannot read data. Application renderers must submit their gr
 buffers before the UI requests a preview. The data-only inspector exposes the same explicit API:
 
 ```typescript
-const preview = await inspector.readResource(compiled.id, nodeId, resourceIndex);
+const preview = await inspector.readResource(compiledGraph.id, nodeId, resourceIndex);
 ```
 
 `resourceIndex` addresses the node's declared resources in the inspector snapshot. Reads are
@@ -100,10 +100,10 @@ panel collection and give the graph panel its own host element.
 import {GPUCommandGraphInspector} from '@luma.gl/graph/gpu-graph/diagnostics';
 
 const inspector = new GPUCommandGraphInspector({maxSamples: 120});
-const observation = inspector.observeGraph(compiled);
+const observation = inspector.observeGraph(compiledGraph);
 
 // A timestamp pair per node; WebGPU query sets allow at most 8192 entries.
-const timestampQueryCount = Math.max(2, compiled.stats.nodeOrder.length * 2);
+const timestampQueryCount = Math.max(2, compiledGraph.stats.nodeOrder.length * 2);
 const timestampQuerySet =
   device.features.has('timestamp-query') && timestampQueryCount <= 8192
     ? device.createQuerySet({type: 'timestamp', count: timestampQueryCount})
@@ -115,15 +115,15 @@ const encoding = observation.encode(commandEncoder, {parameters});
 device.submit(commandEncoder.finish());
 
 // graphPanel and tracePanel are the mounted example helpers.
-graphPanel.update(inspector.getSnapshot(), compiled.id);
-tracePanel.update(encoding.stats, compiled.id);
+graphPanel.update(inspector.getSnapshot(), compiledGraph.id);
+tracePanel.update(encoding.stats, compiledGraph.id);
 
 // Sample after submission and retain the query set until the read finishes.
 try {
   if (encoding.canReadGPUTimings) {
     const report = await observation.recordGPUTimings(encoding);
-    graphPanel.update(inspector.getSnapshot(), compiled.id);
-    tracePanel.update(report, compiled.id);
+    graphPanel.update(inspector.getSnapshot(), compiledGraph.id);
+    tracePanel.update(report, compiledGraph.id);
   }
 } finally {
   timestampQuerySet?.destroy();

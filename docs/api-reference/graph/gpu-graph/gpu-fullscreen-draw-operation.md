@@ -103,7 +103,7 @@ Shader passes can be interleaved with expressions and copies in `run()`.
 ## Caller-owned encoding
 
 ```typescript
-const execution = compiled.prepare({inputs: {image: sourceTexture, gain: 0.75}});
+const execution = compiledGraph.prepare({inputs: {image: sourceTexture, gain: 0.75}});
 const encoder = device.createCommandEncoder();
 try {
   execution.encode(encoder);

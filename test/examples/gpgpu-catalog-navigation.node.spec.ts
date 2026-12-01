@@ -150,7 +150,7 @@ describe('GPGPU example catalog navigation', () => {
         (entry): entry is ExampleCategory =>
           typeof entry !== 'string' &&
           entry.type === 'category' &&
-          entry.label === 'Compute libraries'
+          entry.label === 'GPU Graph Modules'
       )
       ?.items.find(entry => typeof entry !== 'string' && entry.label === '/gpu-crossfilter');
     expect(crossfilterCategory).toBeDefined();

@@ -712,8 +712,8 @@ const {world, poseMatrices, poseBounds} = graph.getContribution<GPUStepRigidBody
 
 // Add render or culling commands that read these views before compiling the graph.
 addPoseConsumers(graph, poseMatrices, poseBounds);
-using compiled = await graph.compileAsync();
-compiled.encode(commandEncoder, {parameters: undefined});
+using compiledGraph = await graph.compileAsync();
+compiledGraph.encode(commandEncoder, {parameters: undefined});
 device.submit(commandEncoder.finish());
 ```
 

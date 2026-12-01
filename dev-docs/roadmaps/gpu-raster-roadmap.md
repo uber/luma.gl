@@ -1546,7 +1546,7 @@ For every selected dataset, record separately:
 - CPU graph encoding p50/p95 without output readback.
 - Optional per-pass and total GPU timing collected explicitly after submission.
 - Input, output, logical transient, and physically allocated transient bytes.
-- Buffer and texture allocation reuse reported by `compiled.stats`.
+- Buffer and texture allocation reuse reported by `compiledGraph.stats`.
 - CPU decode time, worker time, tile transfer, and GPU compute as separate measurements.
 - Resident tile count, cache hit rate, canceled requests, and peak host/GPU memory.
 - Replay/merge pass count, persistent global accumulator size, pinned in-flight tiles, and

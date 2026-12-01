@@ -217,7 +217,7 @@ describe('shader-pass reference documentation', () => {
     const tableOfContents = JSON.parse(
       readFileSync(path.join(process.cwd(), 'docs/table-of-contents.json'), 'utf8')
     ) as SidebarEntry[];
-    const shaderPassCatalog = findCategory(tableOfContents, 'Shader Pass Catalog');
+    const shaderPassCatalog = findCategory(tableOfContents, 'Effects');
 
     expect(shaderPassCatalog).toBeDefined();
     if (!shaderPassCatalog) {

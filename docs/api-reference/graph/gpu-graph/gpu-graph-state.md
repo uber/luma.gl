@@ -10,7 +10,7 @@ so one compiled program can advance several independent simulations.
 Start with a plain binding map when your application already owns the storage:
 
 ```typescript
-await compiled.run({inputs: {factor: 2}, state: {positions}});
+await compiledGraph.run({inputs: {factor: 2}, state: {positions}});
 ```
 
 Reusing `positions` preserves its contents across runs. The compiled graph never destroys it.
@@ -54,7 +54,7 @@ operation-defined scratch; callers do not allocate or bind it. With `output` ins
 
 ## Borrowing and ownership
 
-`compiled.createState(bindings, options?)` requires every declared state name and no extra
+`compiledGraph.createState(bindings, options?)` requires every declared state name and no extra
 names. Each binding is an initialized `GPUVector` on the compilation device.
 
 | Form | Storage | Initialization | Destruction |
@@ -101,12 +101,12 @@ neither finishes nor submits the encoder, and can be used between retained execu
 
 ```typescript
 const encoder = device.createCommandEncoder();
-const state = compiled.createState(
+const state = compiledGraph.createState(
   {positions: initialPositions},
   {copy: true, commandEncoder: encoder}
 );
-const firstStep = compiled.prepare({inputs: {factor: 2}, state});
-const secondStep = compiled.prepare({inputs: {factor: 3}, state});
+const firstStep = compiledGraph.prepare({inputs: {factor: 2}, state});
+const secondStep = compiledGraph.prepare({inputs: {factor: 3}, state});
 try {
   firstStep.encode(encoder);
   state.encodeReset(encoder, {positions: initialPositions});

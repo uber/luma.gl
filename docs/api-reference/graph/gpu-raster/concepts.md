@@ -1,4 +1,5 @@
 ---
+sidebar_label: Raster execution model
 slug: /api-reference/experimental/gpu-raster/concepts
 ---
 
@@ -32,7 +33,7 @@ reads the accumulated bins.
 Pixel, neighborhood and overview passes dispatch a fixed grid derived from the tile dimensions.
 Connected-component hooking and compression read their workgroup counts from a GPU-written indirect
 record. Once the graph converges, a zero count skips those rounds on subsequent dispatches without
-a CPU readback. Inspect `compiled.preflight.nodes` for direct workgroup bounds and indirect buffer
+a CPU readback. Inspect `compiledGraph.preflight.nodes` for direct workgroup bounds and indirect buffer
 dependencies. Graph compilation owns kernels and scratch storage. The application owns the imported
 tile buffers and can re-encode the compiled graph after updating them.
 

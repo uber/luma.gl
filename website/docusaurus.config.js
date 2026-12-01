@@ -48,6 +48,7 @@ const config = getDocusaurusConfig({
       '@docusaurus/plugin-client-redirects',
       {
         redirects: [
+          {from: '/docs/api-reference/graph/foundations', to: '/docs/api-reference/graph'},
           {from: '/docs/api-reference/experimental/lucim', to: '/docs/api-reference/experimental/gpu-volume'},
           {from: '/examples/experimental/lucim-volume-lab', to: '/examples/experimental/gpu-volume-lab'},
           {from: '/docs/api-reference/graph/entry-points/experimental-simulation', to: '/docs/api-reference/graph/entry-points/gpu-simulation'},

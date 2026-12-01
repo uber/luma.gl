@@ -4362,6 +4362,7 @@ html[data-theme="dark"] .markdown .luma-onboarding {
 }
 
 .navbar-project-badge img {
+  min-width: 76px;
   display: block;
   height: 20px;
   width: auto;
@@ -4396,17 +4397,17 @@ html[data-theme="dark"] .markdown .luma-onboarding {
   }
 }
 
-/* Tablet widths can accommodate the project badges alongside the mobile menu. */
-@media (min-width: 768px) and (max-width: 996px) {
-  .navbar__inner .navbar-badge {
-    display: flex;
+/* Keep both project links in the toolbar when navigation moves into the drawer. */
+@media (max-width: 996px) {
+  .navbar__inner .navbar__item.navbar-badge {
+    display: flex !important;
     align-items: center;
   }
 }
 
-@media (min-width: 768px) and (max-width: 996px) {
+@media (max-width: 996px) {
   .navbar__inner [class*='navbarSearchContainer'] {
-    position: static;
+    position: static !important;
     padding-left: var(--ifm-navbar-item-padding-horizontal);
   }
 
@@ -4558,6 +4559,34 @@ html[data-theme="dark"] .markdown .luma-onboarding {
   outline-offset: 2px;
 }
 
+@media (max-width: 600px) {
+  .navbar__inner .aa-DetachedSearchButtonPlaceholder {
+    display: none;
+  }
+  .navbar__inner .aa-DetachedSearchButton {
+    min-width: 0;
+    width: 36px;
+  }
+  .navbar__inner .navbar-badge {
+    padding: 0 !important;
+  }
+
+  .navbar__inner .navbar-project-badge img {
+    display: none;
+  }
+
+  .navbar__inner .navbar-project-icon {
+    display: block;
+  }
+
+  .navbar__inner .navbar-project-badge {
+    justify-content: center;
+    width: 32px;
+    min-height: 44px;
+    color: var(--ifm-navbar-link-color);
+  }
+}
+
 /* Phone layouts include landscape: reserve space for navigation and keep controls tappable. */
 @media (pointer: coarse) and (max-width: 996px) {
   .navbar__toggle {
@@ -4567,10 +4596,6 @@ html[data-theme="dark"] .markdown .luma-onboarding {
     min-width: 44px;
     min-height: 44px;
     margin-right: 0.5rem;
-  }
-
-  .navbar__inner .navbar-badge {
-    display: none;
   }
 
   .navbar__inner [class*='colorModeToggle'] button {
@@ -4632,4 +4657,48 @@ body:has([data-luma-example-page][data-luma-example-immersive='true']) .theme-ba
   main .container {
     min-height: calc(100dvh - var(--ifm-navbar-height));
   }
+}
+
+/* Size documentation navigation to its expanded labels, including their indentation. */
+html.docs-wrapper .navbar-sidebar {
+  --ifm-navbar-sidebar-width: min(90vw, clamp(16.5rem, var(--luma-doc-menu-width, 18rem), 20rem));
+}
+
+@media (min-width: 997px) {
+  /* Docusaurus waits for the width transition before showing its expand button. */
+  @supports (interpolate-size: allow-keywords) {
+    .theme-doc-sidebar-container {
+      interpolate-size: allow-keywords;
+      flex-shrink: 0;
+    }
+
+    .theme-doc-sidebar-container:has(.menu):not([class*='docSidebarContainerHidden']) {
+      width: max-content;
+      min-width: 16.5rem;
+      max-width: 20rem;
+      --doc-sidebar-width: auto;
+    }
+
+    .theme-doc-sidebar-container + main {
+      flex: 1 1 0;
+      min-width: 0;
+      /* Override the theme stylesheet’s fixed-width calculation after cascade-layer compilation. */
+      max-width: none !important;
+    }
+  }
+}
+
+body:has(.theme-doc-markdown) .menu__link {
+  overflow-wrap: anywhere;
+}
+
+/* Shader module references use compact headings for sections and API signatures. */
+html[class*='docs-doc-id-api-reference/shaders/shader-modules/'] .theme-doc-markdown > h2 {
+  font-size: 1.375rem !important;
+  line-height: 1.35;
+}
+
+html[class*='docs-doc-id-api-reference/shaders/shader-modules/'] .theme-doc-markdown > h3 {
+  font-size: 1.0625rem !important;
+  line-height: 1.45;
 }

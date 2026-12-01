@@ -182,7 +182,7 @@ graph
     counts: 'counts'
   })
   .add(gpuProjectCoordinates, {
-    program: projection, // A compiledGraph projection accepting float32x2 longitude/latitude.
+    program: projection, // A compiled projection accepting float32x2 longitude/latitude.
     input: 'longitudeLatitude',
     output: 'projected'
   });

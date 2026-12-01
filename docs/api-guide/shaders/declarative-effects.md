@@ -780,7 +780,7 @@ graph.add(gpuEffects, {
   uniforms: {sepia: {amount: 0.6}}
 });
 
-const compiled = graph.compile(device, {outputs: ['filteredColor']});
+const compiledGraph = graph.compile(device, {outputs: ['filteredColor']});
 ```
 
 Call `run` for submission or `prepare` to bind logical textures for a
@@ -849,12 +849,12 @@ addGraphTAA(graph, {
   colorHistory: colorRoles,
   depthHistory: depthRoles
 });
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 
 function renderFrame(frame: TemporalFrame) {
   const encoder = device.createCommandEncoder();
   try {
-    compiled.encode(encoder, {
+    compiledGraph.encode(encoder, {
       parameters: frame,
       textures: {...colorRoles.getBindings(), ...depthRoles.getBindings()}
     });
@@ -899,7 +899,7 @@ upscaler.addToGraph(graph, {
   output: presentationColor
 });
 
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 const history = new GPUGraphFrameHistory<undefined>(
   device,
   [upscaleColor.historyTexture, upscaleAuxiliary.historyTexture],
@@ -910,7 +910,7 @@ function encodeUpscaledFrame(currentJitter, cameraCut, shouldPresent) {
   const frame = new GPUGraphFrame(device.createCommandEncoder());
   try {
     const previous = history.beginFrame(frame, undefined);
-    compiled.encode(frame.commandEncoder, {
+    compiledGraph.encode(frame.commandEncoder, {
       parameters: {currentJitter, resetHistory: cameraCut || !previous.valid, sharpness: 0.25},
       textures: previous.textures
     });

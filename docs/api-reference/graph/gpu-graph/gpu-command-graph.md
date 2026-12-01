@@ -70,8 +70,8 @@ graph.addComputePass({
   compile: ({device}) => makeExecutableNode(device)
 });
 
-const compiled = await graph.compileAsync();
-const encoding = compiled.encode(device.commandEncoder, {parameters: {time}});
+const compiledGraph = await graph.compileAsync();
+const encoding = compiledGraph.encode(device.commandEncoder, {parameters: {time}});
 console.log(encoding.stats.cpuEncodeTimeMilliseconds);
 ```
 
@@ -406,7 +406,7 @@ graph.addRenderPass({
 });
 
 const externalTexture = device.createExternalTexture({source: videoElement});
-compiled.encode(device.commandEncoder, {
+compiledGraph.encode(device.commandEncoder, {
   parameters,
   externalTextures: {video: {texture: externalTexture, frameId}}
 });
@@ -658,9 +658,9 @@ commandGraph.add([
   }
 ]);
 
-const compiled = commandGraph.compile();
-compiled.encode(encoder, {parameters: {gain: 0.5}});
-compiled.encode(encoder, {parameters: {gain: 0.25}});
+const compiledGraph = commandGraph.compile();
+compiledGraph.encode(encoder, {parameters: {gain: 0.5}});
+compiledGraph.encode(encoder, {parameters: {gain: 0.25}});
 ```
 
 Here `valueBuffer` is a caller-owned storage buffer of float32 values. Both encodings can
@@ -670,7 +670,7 @@ across encodings.
 
 ### Budgeted execution across frames
 
-`compiled.createExecution({maximumInvocationCount})` creates a resumable cursor over one graph
+`compiledGraph.createExecution({maximumInvocationCount})` creates a resumable cursor over one graph
 invocation. Budgets can additionally cap nodes, commands, bytes read, and bytes written per
 submission. Each `encodeNext()` call records the next contiguous dependency-ordered range fitting
 all supplied limits. The graph still does not own submission or animation scheduling: applications
@@ -686,11 +686,11 @@ const executionOptions = {
   latencyPriority: 'background' as const,
   publicationPolicy: 'progressive' as const
 };
-const plan = compiled.getExecutionPlan(budget, executionOptions);
+const plan = compiledGraph.getExecutionPlan(budget, executionOptions);
 if (plan.oversizedStepCount > 0) {
   showWarning(`${plan.oversizedStepCount} indivisible operations exceed the frame budget`);
 }
-const execution = compiled.createExecution(budget, executionOptions);
+const execution = compiledGraph.createExecution(budget, executionOptions);
 
 function encodeBackgroundStep(): void {
   const commandEncoder = device.createCommandEncoder();
@@ -760,7 +760,7 @@ const controller = new GPUCommandGraphExecutionBudgetController({
   latencyPriority: 'interactive'
 });
 
-const execution = compiled.createExecution(controller.budget);
+const execution = compiledGraph.createExecution(controller.budget);
 while (!execution.completed) {
   const encoder = device.createCommandEncoder();
   const step = execution.encodeNext(encoder, {parameters});
@@ -826,7 +826,7 @@ graph.addComputePass({
 
 const report = await inspectorObservation.recordGPUTimings(encoding);
 if (report) {
-  autotuner.observeTimingReport(report, compiled.preflight);
+  autotuner.observeTimingReport(report, compiledGraph.preflight);
   saveApplicationProfile(autotuner.exportProfile());
 }
 ```
@@ -987,7 +987,7 @@ percentages. Imported bytes describe borrowed capacity and are never counted as 
 ### Benchmarking protocol
 
 Performance comparisons should warm the graph, then record `encoding.stats`, optional
-`readTimings()` results, and `compiled.stats` without adding readback to the normal frame loop. Use
+`readTimings()` results, and `compiledGraph.stats` without adding readback to the normal frame loop. Use
 the same adapter and viewport for each run and include:
 
 - empty, one-row, workgroup-boundary, and immediately-over-boundary inputs;
@@ -1015,7 +1015,7 @@ the caller submits the command buffer:
 import {GPUCommandGraphInspector} from '@luma.gl/graph/gpu-graph/diagnostics';
 
 const inspector = new GPUCommandGraphInspector({maxSamples: 120});
-const observation = inspector.observeGraph(compiled);
+const observation = inspector.observeGraph(compiledGraph);
 
 const commandEncoder = device.createCommandEncoder();
 const encoding = observation.encode(commandEncoder, {parameters: {time}});
@@ -1065,12 +1065,12 @@ to an example panel collection, then pass it an already collected timing report:
 ```typescript
 const tracePanel = new GPUTracePanel();
 // Include tracePanel.panel in the application's panel collection.
-tracePanel.update(await encoding.readTimings(), compiled.id);
+tracePanel.update(await encoding.readTimings(), compiledGraph.id);
 ```
 
 Call `readTimings()` after submission, or reuse the report returned by
 `observation.recordGPUTimings(encoding)` to avoid an extra read. For a CPU-only preview,
-`tracePanel.update(encoding.stats, compiled.id)` works before GPU readback completes.
+`tracePanel.update(encoding.stats, compiledGraph.id)` works before GPU readback completes.
 The panel retains only the latest report across unmounts, shows separate CPU and GPU clocks,
 keeps gaps between node spans, and exposes node details on hover and keyboard focus.
 `GPUTracePanelRenderer` provides the same view directly inside an `HTMLElement` with

@@ -1,4 +1,5 @@
 ---
+sidebar_label: Execution techniques
 slug: /api-reference/experimental/gpu-core/execution-techniques
 ---
 

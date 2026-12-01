@@ -122,7 +122,7 @@ A temporal renderer can keep radiance and hit metadata in separate texture pairs
 compiled graph:
 
 ```ts
-compiled.encode(commandEncoder, {
+compiledGraph.encode(commandEncoder, {
   parameters,
   textures: {
     ...radianceHistory.getBindings('previous-radiance', 'current-radiance'),

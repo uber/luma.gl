@@ -1,9 +1,9 @@
 ---
-title: Graph
+title: '@luma.gl/graph'
 description: Describe GPU computations, bind data, and compose execution with rendering.
 ---
 
-# Graph
+# @luma.gl/graph
 
 `@luma.gl/graph` provides operations, GPU data, and execution infrastructure. Start with
 [Getting started with graphs](gpu-graph/getting-started.md) for a complete computation and cleanup example.
@@ -18,9 +18,9 @@ These are the imports used for each task in this guide.
 | Author and execute a reusable WebGPU program | `/gpu-graph` | `GPUGraph`, `gpuExpression`. Both `run()` and caller-owned encoding use this entry. |
 | Implement a lowering or encode concrete passes | [`/gpu-graph`](gpu-graph/README.md) | `GPUGraphCompiler`, `GPUCommandGraph`, resource handles and execution plans |
 | Inspect, capture, or tune graph execution | `/gpu-graph/diagnostics` | `GPUCommandGraphInspector`, `GPUBufferCapture`, `GPUCommandGraphAutotuner`, `GPUCommandGraphSubmissionPacer` |
-| Dispatch a standalone compute or render kernel | `/gpu-graph` | `Kernel`, `RenderKernel` |
+| Dispatch a standalone compute or render kernel | [`/gpu-graph`](gpu-graph/kernels.md) | `Kernel`, `RenderKernel` |
 | Use a built-in numerical primitive | `/gpu-primitives` | `GPUMatVec` and `GPUMatMul` |
-| Supply actual storage or convert Arrow data | `/gpu-data`, `/arrow` | `GPUData` and `GPUVector` hold chunks. Describe input formats with plain objects. |
+| Supply storage or convert Arrow data | [`/gpu-data`](gpu-data/README.md), [`/arrow`](arrow/README.mdx) | `GPUData` and `GPUVector` hold chunks. Describe input formats with plain objects. |
 | Run portable operations or build a lazy evaluator recipe | [`/gpu-simple-graph`](gpu-simple-graph/README.md#choose-an-authoring-mode) | Choose an authoring mode first. The CPU, WebGL and WebGPU backend entries are for explicit backend setup. |
 | Analyze vertices and edges | `/gpu-graph-algorithms` | Graph topology and analytics. Other domain entries are listed below. |
 

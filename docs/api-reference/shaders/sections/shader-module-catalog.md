@@ -1,4 +1,4 @@
-# Shader Module Catalog
+# Shader Modules
 
 - [Precision and utility](precision-and-utility.md)
 - [Lighting and materials](lighting-and-materials.md)

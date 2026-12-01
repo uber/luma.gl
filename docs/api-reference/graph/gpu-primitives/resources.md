@@ -119,7 +119,7 @@ const compilation = compiler.compile(program, {textures: {image: applicationText
 
 `external: true` means borrowed ordinary texture storage, not a WebGPU `ExternalTexture` image.
 The compilation binding is an optional default. An operation that uses this texture requires a
-compatible binding either there or in `compiled.encode(encoder, {parameters, textures: {image:
+compatible binding either there or in `compiledGraph.encode(encoder, {parameters, textures: {image:
 currentTexture}})`. This permits swapping history or application-owned output textures without
 changing the logical program. Missing or incompatible active imports fail before node recording.
 
