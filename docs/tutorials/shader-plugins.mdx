@@ -28,54 +28,17 @@ data may declare the shader-facing name and type through `vertexInputs`; the
 model or table still owns the matching `bufferLayout`, buffer, and update
 lifecycle.
 
-One injection selects the GLSL or WGSL pattern implementation for `fs:#decl`. The base fragment shader calls that implementation without knowing how the GLSL or WGSL source differs.
+The plugin installs the [`patternFillFunctions` module](/docs/api-reference/shaders/shader-modules/pattern-fill) and injects a fragment helper at `#decl`. The helper translates the example's nine presets and per-triangle dimensions into pattern coordinates, calls `patternFill_getPatternCoverage`, and multiplies the fragment alpha by its result.
 
-```typescript
+```ts
 import type {ShaderPlugin} from '@luma.gl/shaders/assembler';
+import {patternFillFunctions} from '@luma.gl/shaders/modules';
 
 const fillPatternPlugin: ShaderPlugin = {
   name: 'fill-pattern-plugin',
+  module: patternFillFunctions,
   injections: [{stage: 'fragment', target: '#decl', glsl: GLSL_FILL_PATTERN_SOURCE, wgsl: WGSL_FILL_PATTERN_SOURCE}]
 };
-```
-
-The injected shader source can expose a stable callable surface while still using language-specific syntax internally:
-
-```typescript
-const GLSL_FILL_PATTERN_SOURCE = /* glsl */ `
-float plugin_fillPatternStripeMask(float position, vec2 size) {
-  float stepLength = max(size.x + size.y, 0.0001);
-  float wrappedPosition = fract(position / stepLength) * stepLength;
-  float edgeWidth = 0.0025;
-  return 1.0 - smoothstep(size.x - edgeWidth, size.x + edgeWidth, wrappedPosition);
-}
-
-vec4 plugin_applyFillPattern(vec4 color, float fillPatternType, vec2 uv, vec2 size) {
-  float opacity =
-    fillPatternType < 0.5 ? 1.0 : plugin_fillPatternStripeMask(uv.x + uv.y, size);
-  return vec4(color.rgb, color.a * opacity);
-}
-`;
-
-const WGSL_FILL_PATTERN_SOURCE = /* wgsl */ `
-fn pluginFillPatternStripeMask(position: f32, size: vec2<f32>) -> f32 {
-  let stepLength = max(size.x + size.y, 0.0001);
-  let wrappedPosition = fract(position / stepLength) * stepLength;
-  let edgeWidth = 0.0025;
-  return 1.0 - smoothstep(size.x - edgeWidth, size.x + edgeWidth, wrappedPosition);
-}
-
-fn pluginApplyFillPattern(
-  color: vec4<f32>,
-  fillPatternType: f32,
-  uv: vec2<f32>,
-  size: vec2<f32>
-) -> vec4<f32> {
-  let opacity =
-    select(pluginFillPatternStripeMask(uv.x + uv.y, size), 1.0, fillPatternType < 0.5);
-  return vec4<f32>(color.rgb, color.a * opacity);
-}
-`;
 ```
 
 The model opts into the behavior through `plugins`, while the explicit attributes stay on the model:

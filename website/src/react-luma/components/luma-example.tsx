@@ -111,7 +111,7 @@ export type LumaExampleProps = React.PropsWithChildren<
     sourcePath?: string;
     stackBlitz?: boolean;
     infoBoxAppearance?: InfoBoxAppearance;
-    infoBoxExtraTabs?: {id: string; label: string}[];
+    infoBoxExtraTabs?: {id: string; label: string; hostId?: string}[];
     container?: string;
     panel?: boolean;
     showHeader?: boolean;
@@ -195,8 +195,9 @@ export type ExampleStageProps = React.PropsWithChildren<{
 
 type ExampleHeaderProps = React.PropsWithChildren<
   ExampleInfoProps & {
+    headerControlsHostId?: string;
     infoBoxAppearance?: InfoBoxAppearance;
-    infoBoxExtraTabs?: {id: string; label: string}[];
+    infoBoxExtraTabs?: {id: string; label: string; hostId?: string}[];
     devices?: DeviceTabSelection[];
     style?: CSSProperties;
   }
@@ -479,6 +480,7 @@ export const ExampleHeader: FC<ExampleHeaderProps> = (props: ExampleHeaderProps)
         sourcePath={props.sourcePath}
         stackBlitz={props.stackBlitz}
         appearance={props.infoBoxAppearance}
+        headerControlsHostId={props.headerControlsHostId}
         extraTabs={props.infoBoxExtraTabs}
         style={{pointerEvents: 'auto'}}
       >

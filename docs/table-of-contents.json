@@ -385,6 +385,7 @@
           },
           "api-reference/shaders/shader-conventions",
           "api-guide/shaders/writing-portable-shaders",
+          "api-guide/shaders/wgsl-bindings",
           "api-guide/shaders/cookbook",
           "api-guide/shaders/gpu-floating-point-precision"
         ]
@@ -408,54 +409,83 @@
         "items": [
           {
             "type": "category",
-            "label": "Precision and utility",
+            "label": "Math",
             "items": [
-              "api-reference/shaders/shader-modules/float-colors",
-              "api-reference/shaders/shader-modules/depth-interval",
               "api-reference/shaders/shader-modules/fp32",
               "api-reference/shaders/shader-modules/fp64",
               "api-reference/shaders/shader-modules/fp64-arithmetic",
-              "api-reference/shaders/shader-modules/random",
-              "api-reference/shaders/shader-modules/pattern-fill",
-              "api-reference/shaders/shader-modules/sketch-stroke",
-              "api-reference/shaders/shader-modules/point-glow"
+              "api-reference/shaders/shader-modules/random"
             ],
             "link": {
               "type": "doc",
-              "id": "api-reference/shaders/sections/precision-and-utility"
+              "id": "api-reference/shaders/sections/math"
             }
           },
           {
             "type": "category",
-            "label": "Lighting and materials",
+            "label": "Color and Depth",
             "items": [
+              "api-reference/shaders/shader-modules/float-colors",
+              "api-reference/shaders/shader-modules/depth-interval"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/shaders/sections/color-and-depth"
+            }
+          },
+          {
+            "type": "category",
+            "label": "Materials",
+            "items": [
+              "api-reference/shaders/shader-modules/lighting",
               "api-reference/shaders/shader-modules/dirlight",
               "api-reference/shaders/shader-modules/unlit-material",
               "api-reference/shaders/shader-modules/lambert-material",
-              "api-reference/shaders/shader-modules/lighting",
-              "api-reference/shaders/shader-modules/pbr-material",
+              "api-reference/shaders/shader-modules/gouraud-material",
               "api-reference/shaders/shader-modules/phong-material",
-              "api-reference/shaders/shader-modules/gouraud-material"
+              "api-reference/shaders/shader-modules/pbr-material"
             ],
             "link": {
               "type": "doc",
-              "id": "api-reference/shaders/sections/lighting-and-materials"
+              "id": "api-reference/shaders/sections/materials"
             }
           },
           {
             "type": "category",
-            "label": "Projection and interaction",
+            "label": "Geometry",
             "items": [
-              "api-reference/shaders/shader-modules/dggs",
-              "api-reference/shaders/shader-modules/gpu-picking",
-              "api-reference/shaders/shader-modules/picking",
               "api-reference/shaders/shader-modules/path-dash",
-              "api-reference/shaders/shader-modules/project",
+              "api-reference/shaders/shader-modules/pattern-fill",
+              "api-reference/shaders/shader-modules/point-glow",
+              "api-reference/shaders/shader-modules/sketch-stroke",
               "api-reference/shaders/shader-modules/skin"
             ],
             "link": {
               "type": "doc",
-              "id": "api-reference/shaders/sections/projection-and-interaction"
+              "id": "api-reference/shaders/sections/geometry"
+            }
+          },
+          {
+            "type": "category",
+            "label": "Projection",
+            "items": [
+              "api-reference/shaders/shader-modules/project",
+              "api-reference/shaders/shader-modules/dggs"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/shaders/sections/projection"
+            }
+          },
+          {
+            "type": "category",
+            "label": "Interaction",
+            "items": [
+              "api-reference/shaders/shader-modules/picking"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/shaders/sections/interaction"
             }
           }
         ],
@@ -475,21 +505,6 @@
           "api-reference/shaders/shader-plugins/filter",
           "api-reference/shaders/shader-plugins/clip"
         ]
-      },
-      {
-        "type": "doc",
-        "id": "api-reference/shaders/entry-points/glsl",
-        "label": "/glsl"
-      },
-      {
-        "type": "doc",
-        "id": "api-reference/shaders/entry-points/wgsl",
-        "label": "/wgsl"
-      },
-      {
-        "type": "doc",
-        "label": "/types",
-        "id": "api-reference/shaders/entry-points/types"
       }
     ],
     "link": {
@@ -1164,6 +1179,7 @@
             "label": "Models and frame lifecycle",
             "items": [
               "api-guide/engine/redraw",
+              "api-guide/engine/gpu-picking",
               "api-guide/engine/cookbook"
             ],
             "link": {

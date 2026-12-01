@@ -6,7 +6,7 @@ import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, test} from 'vitest';
 import FP64App, {
-  formatFP64RenderTiming,
+  formatRenderTiming,
   getVisualizationDefines,
   makeFP64SettingsSchema
 } from '../../examples/experimental/fp64/app';
@@ -61,12 +61,12 @@ describe('FP64 example responsive layout', () => {
     );
   });
 
-  test('formats render time as an explicitly labeled FPS-equivalent', () => {
-    expect(formatFP64RenderTiming({milliseconds: 4, source: 'GPU completion'})).toBe(
-      'fp64 GPU completion = 4.00 ms · 250.0 FPS-equivalent'
+  test('labels GPU and CPU timings in milliseconds', () => {
+    expect(formatRenderTiming({milliseconds: 4, source: 'GPU completion'})).toBe(
+      'GPU timing: 4.00 ms · ≈250.0 FPS'
     );
-    expect(formatFP64RenderTiming({milliseconds: 0.25, source: 'CPU encode'})).toBe(
-      'fp64 CPU encode = 0.250 ms · 4000.0 FPS-equivalent'
+    expect(formatRenderTiming({milliseconds: 0.25, source: 'CPU encode'})).toBe(
+      'CPU timing: 0.250 ms · ≈4000.0 FPS'
     );
   });
 

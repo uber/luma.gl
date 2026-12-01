@@ -145,7 +145,6 @@ const subscribeToInactiveApplication = (_listener: () => void): (() => void) => 
 
 type WebsiteExampleProps = React.PropsWithChildren<
   ExampleDisplayProps & {
-    autoStart?: boolean;
     panel?: boolean;
     showHeader?: boolean;
     showStats?: boolean;
@@ -2364,120 +2363,71 @@ export const MultiCanvasExample: React.FC<WebsiteExampleProps> = props => {
   );
 };
 
-export const FP64Example: React.FC<WebsiteExampleProps> = ({
-  autoStart = false,
-  embeddedHeight,
-  ...props
-}) => {
-  const [isBenchmarkRequested, setIsBenchmarkRequested] = useState(!props.embedded || autoStart);
-  const {module, errorMessage} = useDeferredExampleModule(loadFP64Example, isBenchmarkRequested);
-  const deviceType = useStore(store => store.deviceType);
+export const FP64Example: React.FC<WebsiteExampleProps> = props => {
+  const instanceId = React.useId();
+  const headerControlsHostId = `${instanceId}-playback`;
+  const settingsHostId = `${instanceId}-fp64-settings-host`;
+  const benchmarkHostId = `${instanceId}-benchmark`;
+  const {module, errorMessage} = useDeferredExampleModule(loadFP64Example);
   const presentationDevice = useStore(store => store.presentationDevice);
   const presentationDeviceError = useStore(store => store.presentationDeviceError);
-  const previewImageUrl = useBaseUrl('/images/examples/experimental/fp64.jpg');
-
-  if (!isBenchmarkRequested) {
-    return (
-      <ExamplePage
-        embedded
-        embeddedHeight={300}
-        style={{
-          border: '1px solid rgba(148, 163, 184, 0.24)',
-          borderRadius: 12,
-          background: `linear-gradient(90deg, rgba(4, 10, 20, 0.97), rgba(4, 10, 20, 0.68)), url("${previewImageUrl}") center / cover`,
-          margin: '1.5rem 0'
-        }}
-      >
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            display: 'grid',
-            alignContent: 'center',
-            justifyItems: 'start',
-            gap: 12,
-            padding: 28,
-            color: '#f8fafc'
-          }}
-        >
-          <span
-            style={{
-              color: '#a5b4fc',
-              fontSize: 11,
-              fontWeight: 750,
-              letterSpacing: '0.12em',
-              textTransform: 'uppercase'
-            }}
-          >
-            Optional interactive GPU benchmark
-          </span>
-          <strong style={{fontSize: 22, lineHeight: 1.2}}>
-            Explore floating-point precision.
-          </strong>
-          <span style={{maxWidth: 460, color: '#cbd5e1', fontSize: 14, lineHeight: 1.6}}>
-            Compare Mandelbrot rendering and compute precision when you are ready to use your GPU.
-          </span>
-          <button
-            onClick={() => setIsBenchmarkRequested(true)}
-            style={{
-              border: 0,
-              borderRadius: 999,
-              background: '#e2e8f0',
-              color: '#0f172a',
-              cursor: 'pointer',
-              fontSize: 13,
-              fontWeight: 700,
-              padding: '10px 16px'
-            }}
-            type="button"
-          >
-            Launch precision benchmark →
-          </button>
-        </div>
-      </ExamplePage>
-    );
-  }
-
-  if (presentationDeviceError) {
-    return (
-      <ExamplePage
-        {...props}
-        embeddedHeight={embeddedHeight ?? (props.embedded ? 720 : undefined)}
-        runtimeState="unsupported"
-      >
-        <div role="alert">{presentationDeviceError}</div>
-      </ExamplePage>
-    );
-  }
-
-  if (errorMessage || !module) {
-    return (
-      <DeferredGPUExampleStatus
-        {...props}
-        title="64-bit GPU Precision"
-        description="Loading the interactive Mandelbrot and floating-point compute benchmark."
-        errorMessage={errorMessage}
-        embeddedHeight={embeddedHeight ?? (props.embedded ? 720 : undefined)}
-      />
-    );
-  }
-
-  return deviceType && presentationDevice ? (
-    <ReactExample
-      {...props}
-      component={module.default}
-      componentProps={{presentationDevice}}
-      embeddedHeight={embeddedHeight ?? (props.embedded ? 720 : undefined)}
-      showStats={false}
-      style={{overflow: 'auto', ...props.style}}
-    />
-  ) : (
+  const Renderer = module?.default;
+  const error = errorMessage || presentationDeviceError;
+  return (
     <ExamplePage
       {...props}
-      embeddedHeight={embeddedHeight ?? (props.embedded ? 720 : undefined)}
-      runtimeState="loading"
+      runtimeState={error ? 'failed' : Renderer && presentationDevice ? 'running' : 'loading'}
+      style={{overflow: 'auto', ...props.style}}
     >
-      <div>Initializing device...</div>
+      <ExampleHeader
+        id="fp64"
+        title="Mandelbrot"
+        directory="experimental"
+        infoBoxAppearance="cinematic"
+        headerControlsHostId={headerControlsHostId}
+        infoBoxExtraTabs={[
+          {id: 'settings', label: 'Settings', hostId: settingsHostId},
+          {id: 'benchmark', label: 'Benchmark', hostId: benchmarkHostId}
+        ]}
+        devices={['webgl2', 'webgpu']}
+        style={{position: 'relative', padding: '0 0 12px'}}
+      >
+        <div>
+          <div style={{marginBottom: 12}}>
+            Two fragment shaders following the same Mandelbrot zoom path. The left canvas uses float32
+            arithmetic, while the right canvas uses the <code>fp64arithmetic</code> shader module from{' '}
+            <code>@luma.gl/shaders/modules</code>.
+          </div>
+          <div style={{marginBottom: 12}}>
+            On Apple WebGPU/Metal, automatic arithmetic selection uses an integer-controlled
+            double-single implementation. That reliable path is too expensive for an iterative
+            per-pixel Mandelbrot shader, so the live FP64 pane defaults to a hybrid path on every
+            WebGPU backend: integer operations reconstruct the critical high-part residuals while
+            native <code>f32</code> accumulates lower-order terms. The benchmark still exercises the fully
+            reliable path, and its automatic mode uses classic floating-point error transforms on
+            non-Apple GPUs.
+          </div>
+          <div style={{marginBottom: 12}}>
+            The opt-in WebGPU benchmark in the Benchmark tab compares automatic selection, classic,
+            hybrid, fully integer-controlled, and native float32 arithmetic for add, multiply, divide,
+            and square-root compute workloads. It reports timing and numerical error together; the
+            results are diagnostic and do not impose performance thresholds.
+          </div>
+        </div>
+      </ExampleHeader>
+
+      {error ? (
+        <div role="alert">{error}</div>
+      ) : Renderer && presentationDevice ? (
+        <Renderer
+          presentationDevice={presentationDevice}
+          settingsHostId={settingsHostId}
+          benchmarkHostId={benchmarkHostId}
+          headerControlsHostId={headerControlsHostId}
+        />
+      ) : (
+        <p role="status">Loading Mandelbrot…</p>
+      )}
     </ExamplePage>
   );
 };

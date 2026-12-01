@@ -3,7 +3,12 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {ShaderModule} from '../../../lib/shader-module/shader-module';
-import {PATTERN_FILL_GLSL, PATTERN_FILL_WGSL} from './pattern-fill-shaders';
+import {
+  PATTERN_FILL_FUNCTIONS_GLSL,
+  PATTERN_FILL_FUNCTIONS_WGSL,
+  PATTERN_FILL_GLSL,
+  PATTERN_FILL_WGSL
+} from './pattern-fill-shaders';
 
 export type PatternFillUniforms = {
   patternType: number;
@@ -25,9 +30,17 @@ const DEFAULT_UNIFORMS: PatternFillUniforms = {
   offset: [0, 0]
 };
 
+/** Filtered per-feature pattern coverage for fragment shaders, with no resource bindings. */
+export const patternFillFunctions: ShaderModule = {
+  name: 'patternFillFunctions',
+  fs: PATTERN_FILL_FUNCTIONS_GLSL,
+  source: PATTERN_FILL_FUNCTIONS_WGSL
+};
+
 /** Fragment coverage for coordinate-anchored, filtered hatch and dot fills. */
 export const patternFill: ShaderModule<PatternFillProps, PatternFillUniforms> = {
   name: 'patternFill',
+  dependencies: [patternFillFunctions],
   firstBindingSlot: 0,
   bindingLayout: [{name: 'patternFill', group: 3}],
   source: PATTERN_FILL_WGSL,

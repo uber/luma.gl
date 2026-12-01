@@ -14,13 +14,13 @@ const PRECISION_DOCUMENTATION_PAGES = [
 describe('FP64 live benchmark documentation', () => {
   test.each(
     PRECISION_DOCUMENTATION_PAGES
-  )('embeds an explicit-launch, device-backed benchmark in %s', documentationPath => {
+  )('embeds the shared, device-backed Mandelbrot example in %s', documentationPath => {
     const documentationContent = readFileSync(new URL(documentationPath, import.meta.url), 'utf8');
 
     expect(documentationContent).toContain(
       "import {DeferredFP64Example} from '@site/src/components/docs/deferred-fp64-example';"
     );
-    expect(documentationContent).toContain('<DeferredFP64Example embeddedHeight={900} />');
+    expect(documentationContent).toContain('<DeferredFP64Example />');
     expect(documentationContent).not.toContain("from '@site/src/examples'");
   });
 

@@ -114,6 +114,7 @@ export {heightFogFunctions} from './modules/lighting/height-fog/height-fog-funct
 export type {HeightFogProps, HeightFogUniforms} from './modules/lighting/height-fog/height-fog';
 export {
   patternFill,
+  patternFillFunctions,
   type PatternFillProps,
   type PatternFillUniforms
 } from './modules/geometry/pattern-fill/pattern-fill';

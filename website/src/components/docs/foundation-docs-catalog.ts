@@ -265,14 +265,6 @@ export const FOUNDATION_DOCS_CATALOG = {
         {id: 'shader-assembler', label: 'Shader Assembler', href: '/docs/api-reference/shaders/shader-assembler'},
         {id: 'shader-conventions', label: 'Shader Conventions', href: '/docs/api-reference/shaders/shader-conventions'}
       ]
-    },
-    execution: {
-      label: 'Assembly and execution',
-      tabs: [
-        {id: 'shader-assembler', label: 'Shader Assembler', href: '/docs/api-reference/shaders/shader-assembler'},
-        {id: 'shader-info', label: 'Shader parsing', href: '/docs/api-reference/shaders/entry-points/glsl'},
-        {id: 'wgsl-support', label: 'WGSL', href: '/docs/api-reference/shaders/entry-points/wgsl'}
-      ]
     }
   }
 } as const;

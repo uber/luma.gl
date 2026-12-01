@@ -1,12 +1,6 @@
-import {ShadersDocsTabs} from '@site/src/components/docs/shaders-docs-tabs';
+# WGSL Bindings and Assembly
 
-# @luma.gl/shaders/wgsl
-
-<ShadersDocsTabs group="execution" active="wgsl-support" />
-
-Import `WGSLShaderAssembler` to assemble WGSL source and `scanWGSLInterface` to inspect its entry points and bindings.
-For cross-backend authoring guidance, see
-[Writing Portable Shaders](/docs/api-guide/shaders/writing-portable-shaders).
+When assembling WGSL, luma.gl can assign binding numbers and select shader code for the capabilities of the current device.
 
 ## Recommended Binding Style
 

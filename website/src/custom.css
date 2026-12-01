@@ -4390,13 +4390,6 @@ html[data-theme="dark"] .markdown .luma-onboarding {
   display: block;
 }
 
-/* Keep theme selection visible in the compact toolbar. */
-@media (max-width: 996px) {
-  .navbar__inner [class*='colorModeToggle'] {
-    display: flex;
-  }
-}
-
 /* Keep both project links in the toolbar when navigation moves into the drawer. */
 @media (max-width: 996px) {
   .navbar__inner .navbar__item.navbar-badge {
@@ -4417,6 +4410,8 @@ html[data-theme="dark"] .markdown .luma-onboarding {
 }
 
 .navbar__inner .navbar__items--right [class*='colorModeToggle'] {
+  display: flex !important;
+  flex-shrink: 0;
   order: 1;
   margin-left: var(--ifm-navbar-item-padding-horizontal);
 }
@@ -4701,4 +4696,9 @@ html[class*='docs-doc-id-api-reference/shaders/shader-modules/'] .theme-doc-mark
 html[class*='docs-doc-id-api-reference/shaders/shader-modules/'] .theme-doc-markdown > h3 {
   font-size: 1.0625rem !important;
   line-height: 1.45;
+}
+
+/* Use the active settings panel theme in standalone and embedded Mandelbrot examples. */
+[id$='fp64-settings-host'] [data-setting-row-for] > label {
+  color: var(--menu-text, var(--ifm-font-color-base)) !important;
 }

@@ -1,8 +1,4 @@
-import {ShadersDocsTabs} from '@site/src/components/docs/shaders-docs-tabs';
-
 # @luma.gl/shaders/glsl
-
-<ShadersDocsTabs group="execution" active="shader-info" />
 
 Import `GLSLShaderAssembler` to assemble a vertex and fragment shader pair, or `getShaderInfo` to inspect a GLSL source string.
 

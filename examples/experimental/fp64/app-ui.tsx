@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import React from 'react';
+import {createPortal} from 'react-dom';
 import type {Device} from '@luma.gl/core';
 import type {FP64BenchmarkMode, FP64ComputeBenchmarkResult} from './fp64-compute-benchmark';
 
@@ -19,7 +20,11 @@ export function makeFP64ExampleLayout(props: {
   isReady: boolean;
   onRunBenchmark: () => Promise<void>;
   onToggleAutoZoom: () => void;
-  settingsHostId: string;
+  benchmarkHost: HTMLElement | null;
+  settingsHostId?: string;
+  magnification: number;
+  headerControlsHost: HTMLElement | null;
+  fp32Ulps: number;
   visualizations: Array<{
     canvasRef: React.RefObject<HTMLCanvasElement>;
     description: string;
@@ -28,6 +33,52 @@ export function makeFP64ExampleLayout(props: {
     title: string;
   }>;
 }): React.ReactNode {
+  const benchmarkPanel = (
+    <FP64BenchmarkPanel
+      device={props.device}
+      error={props.benchmarkError}
+      isRunning={props.isBenchmarkRunning}
+      onRun={props.onRunBenchmark}
+      results={props.benchmarkResults}
+    />
+  );
+  const playback = (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: '4px 10px',
+        fontSize: 12,
+        fontVariantNumeric: 'tabular-nums'
+      }}
+    >
+      <button
+        type="button"
+        onClick={props.onToggleAutoZoom}
+        aria-label={props.isAutoZooming ? 'Stop automatic zoom' : 'Play automatic zoom'}
+        style={{
+          padding: '3px 9px',
+          borderRadius: 6,
+          border: '1px solid var(--luma-example-border, currentColor)',
+          color: 'inherit',
+          background: 'transparent',
+          cursor: 'pointer'
+        }}
+      >
+        {props.isAutoZooming ? 'Stop' : 'Play'}
+      </button>
+      <span title="Magnification relative to the starting view.">
+        Zoom {formatIndicator(props.magnification)}×
+      </span>
+      <span title="FP32 ULPs per render-buffer pixel at the center, on the less precise axis. Below 1, adjacent pixels can round to the same coordinate.">
+        F32 {formatIndicator(props.fp32Ulps)}
+      </span>
+      <span title="Estimated ULPs per pixel on the same axis, assuming 48 significant bits for double-single arithmetic.">
+        F64 ≈{formatIndicator(props.fp32Ulps * 2 ** 24)}
+      </span>
+    </div>
+  );
   return (
     <div
       style={{
@@ -43,14 +94,8 @@ export function makeFP64ExampleLayout(props: {
       {props.initializationError ? (
         <p style={{color: '#b00020', margin: 0}}>{props.initializationError}</p>
       ) : null}
-      <div id={props.settingsHostId} />
-      <button
-        onClick={props.onToggleAutoZoom}
-        style={{alignSelf: 'flex-start', padding: '7px 12px'}}
-        type="button"
-      >
-        {props.isAutoZooming ? 'Stop automatic zoom' : 'Start automatic zoom'}
-      </button>
+      {props.settingsHostId && <div id={props.settingsHostId} />}
+      {props.headerControlsHost ? createPortal(playback, props.headerControlsHost) : playback}
       <div
         style={{
           display: 'grid',
@@ -78,15 +123,14 @@ export function makeFP64ExampleLayout(props: {
           </div>
         ))}
       </div>
-      <FP64BenchmarkPanel
-        device={props.device}
-        error={props.benchmarkError}
-        isRunning={props.isBenchmarkRunning}
-        onRun={props.onRunBenchmark}
-        results={props.benchmarkResults}
-      />
+      {props.benchmarkHost ? createPortal(benchmarkPanel, props.benchmarkHost) : benchmarkPanel}
     </div>
   );
+}
+
+/** Two significant digits keep the live readouts stable in the collapsed header. */
+function formatIndicator(value: number): string {
+  return value.toPrecision(2).replace('e+', 'e');
 }
 
 function ExamplePaneCopy(props: {description: string; title: string}): React.ReactNode {

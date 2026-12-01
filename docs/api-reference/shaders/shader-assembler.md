@@ -21,7 +21,7 @@ For the assembly model, see
 [Shader Assembly](/docs/api-guide/shaders/shader-assembly). For extension design,
 see [Shader Injection](/docs/api-guide/shaders/shader-injection).
 For WGSL binding relocation and conditionals, see
-[WGSL Support](/docs/api-reference/shaders/entry-points/wgsl).
+[WGSL Support](/docs/api-guide/shaders/wgsl-bindings).
 
 <DocumentationContract title="ShaderAssembler" rows={[
   {label: 'Languages', value: 'Separate stateful GLSL and WGSL assembler implementations'},
