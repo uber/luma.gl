@@ -238,6 +238,10 @@ export class WebGPURenderPipeline extends RenderPipeline {
     if (depthFormat && descriptor.depthStencil) {
       descriptor.depthStencil.format = getWebGPUTextureFormat(depthFormat);
     }
+    // Depth parameters add depth-stencil state, which a pass without a depth attachment rejects.
+    if (depthFormat === false) {
+      delete descriptor.depthStencil;
+    }
     if (!fragment) {
       delete descriptor.fragment;
     }

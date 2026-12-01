@@ -17,7 +17,7 @@ it('getPipelineDepthStencilFormat follows the depth attachment over parameters.d
   ).toBe('depth32float');
 });
 
-it('getPipelineDepthStencilFormat falls back to parameters.depthFormat without an attachment', async () => {
+it('getPipelineDepthStencilFormat falls back to parameters.depthFormat while the attachment is unknown', async () => {
   const device = await getNullTestDevice();
   expect(
     getPipelineDepthStencilFormat(device, {
@@ -27,4 +27,34 @@ it('getPipelineDepthStencilFormat falls back to parameters.depthFormat without a
   expect(getPipelineDepthStencilFormat(device, {parameters: {depthFormat: 'depth16unorm'}})).toBe(
     'depth16unorm'
   );
+});
+
+it('getPipelineDepthStencilFormat resolves no depth state for a pass without a depth attachment', async () => {
+  const device = await getNullTestDevice();
+  expect(
+    getPipelineDepthStencilFormat(device, {
+      parameters: {depthFormat: 'depth24plus', depthWriteEnabled: false},
+      depthStencilAttachmentFormat: false
+    })
+  ).toBe(false);
+  expect(
+    getPipelineDepthStencilFormat(device, {
+      parameters: {depthWriteEnabled: true, depthCompare: 'less-equal'},
+      depthStencilAttachmentFormat: false
+    })
+  ).toBe(false);
+  // Without depth parameters the pipeline is the same as one for an unknown attachment.
+  expect(
+    getPipelineDepthStencilFormat(device, {
+      parameters: {depthWriteEnabled: false, cullMode: 'back'},
+      depthStencilAttachmentFormat: false
+    })
+  ).toBeUndefined();
+  // Stencil state needs a stencil attachment, as it does with a depth-only format.
+  expect(() =>
+    getPipelineDepthStencilFormat(device, {
+      parameters: {stencilCompare: 'equal'},
+      depthStencilAttachmentFormat: false
+    })
+  ).toThrow('Active stencil state requires a stencil attachment format.');
 });
