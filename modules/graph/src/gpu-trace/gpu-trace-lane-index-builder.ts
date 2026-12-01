@@ -2,8 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type Binding} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
+import {getDispatchBufferBindings} from '../gpu-core/gpu-declarative-command';
 import {
   GPUCommandGraph,
   type GraphBufferUse,
@@ -16,7 +15,6 @@ import {
 } from '../gpu-core/gpu-dispatch-utils';
 import {
   createTransientView,
-  getViewBinding,
   getViewElementOffset,
   validatePackedUint32View,
   validatePackedView
@@ -675,9 +673,9 @@ function addComputationPass<Parameters>(
     resources: GraphBufferUse[];
   }
 ): void {
-  graph.addComputePass({
+  graph.add({
+    type: 'compute',
     id: props.id,
-    resources: props.resources,
     workload: {
       operation: props.operation,
       commandCount: 1,
@@ -685,35 +683,11 @@ function addComputationPass<Parameters>(
       maximumInvocationCount:
         props.dispatch.x * props.dispatch.y * props.dispatch.z * LANE_INDEX_WORKGROUP_SIZE
     },
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id: props.id,
-        source: props.source,
-        shaderLayout: {
-          bindings: Object.keys(props.bindings).map((name, location) => ({
-            name,
-            type: 'storage' as const,
-            group: 0,
-            location
-          }))
-        }
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const bindings: Record<string, Binding> = {};
-          for (const [name, view] of Object.entries(props.bindings)) {
-            bindings[name] = getViewBinding(view, getBuffer);
-          }
-          const kernelBindings = bindings;
-          kernel.dispatch(computePass, {
-            bindings: kernelBindings,
-            x: props.dispatch.x,
-            y: props.dispatch.y,
-            z: props.dispatch.z
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
+    command: {
+      op: 'dispatch',
+      source: props.source,
+      workgroups: [props.dispatch.x, props.dispatch.y, props.dispatch.z],
+      bindings: getDispatchBufferBindings(props.bindings, props.resources)
     }
   });
 }

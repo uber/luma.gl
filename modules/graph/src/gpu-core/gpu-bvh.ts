@@ -2,13 +2,11 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
-import type {Binding} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
+import {type GPUCommandNode} from './gpu-command-node';
+import {lowerDispatchCommand, getDispatchBufferBindings} from './gpu-declarative-command';
 import {getGPUVectorFormatInfo} from '@luma.gl/graph/gpu-data';
 import type {GPUCommandGraph, GraphBufferUse, GraphDataView} from './gpu-command-graph';
 import {
-  getViewBinding,
   getViewElementOffset,
   validatePackedUint32View,
   validatePackedView
@@ -600,42 +598,16 @@ function addKernelPass<Parameters>(
 ): readonly GPUCommandNode<Parameters>[] {
   const nodes: GPUCommandNode<Parameters>[] = [];
   nodes.push(
-    createGPUComputeCommandNode<Parameters>({
+    lowerDispatchCommand<Parameters>({
+      type: 'compute',
       id: props.id,
-      resources: props.resources,
-      compile: ({device}) => {
-        const kernel = new Kernel(device, {
-          id: props.id,
-          source: props.source,
-          shaderLayout: {
-            bindings: Object.keys(props.bindings).map((name, location) => ({
-              name,
-              type: 'storage' as const,
-              group: 0,
-              location
-            }))
-          }
-        });
-        return {
-          encode: ({computePass, getBuffer}) => {
-            const bindings: Record<string, Binding> = {};
-            for (const [name, view] of Object.entries(props.bindings)) {
-              bindings[name] = getViewBinding(view, getBuffer);
-            }
-
-            if (props.dispatchSize) {
-              kernel.dispatch(computePass, {
-                bindings,
-                x: props.dispatchSize.x,
-                y: props.dispatchSize.y,
-                z: props.dispatchSize.z
-              });
-            } else {
-              kernel.dispatch(computePass, {bindings, x: props.dispatchCount!});
-            }
-          },
-          destroy: () => kernel.destroy()
-        };
+      command: {
+        op: 'dispatch',
+        source: props.source,
+        workgroups: props.dispatchSize
+          ? [props.dispatchSize.x, props.dispatchSize.y, props.dispatchSize.z]
+          : [props.dispatchCount!, 1, 1],
+        bindings: getDispatchBufferBindings(props.bindings, props.resources)
       }
     })
   );

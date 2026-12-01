@@ -588,7 +588,8 @@ buffer and releases it when you destroy the compiled graph. Use a graph buffer f
 changes between executions. Supported constant inputs are `Uint32Array`, `Int32Array`, and
 `Float32Array`.
 
-Bindings are consecutive locations in group zero, in array order. Use a buffer handle for
+Bindings use group zero. By default, array order assigns consecutive locations. A binding can
+supply a `location` for shaders with gaps in their binding indices. Use a buffer handle for
 the whole buffer or a data view for an aligned storage range. A shader consuming a data view
 uses `getViewElementOffset(view)` to index its first row. Bind a sampled texture view with
 `{name: 'sourceTexture', texture: sourceView, usage: 'sampled', sampleType: 'unfilterable-float'}`
@@ -598,8 +599,13 @@ device capabilities. The graph derives the shader view dimension and storage for
 view and tracks its mip, layer, and aspect range for scheduling. Both direct and indirect
 dispatch resolve the current physical view during encoding.
 
-Use the callback pass API for additional bind groups, samplers, uniforms, or several
-dispatches in one node.
+Use `{name: 'settings', buffer: uniformBuffer, usage: 'uniform'}` to bind a graph buffer as
+a uniform and `{name: 'linearSampler', sampler}` to borrow a sampler. Specify `samplerType`
+for a non-filtering or comparison sampler. Set `entryPoint` when the shader entry point has
+a name other than `main`.
+
+Use the callback pass API when a node needs multiple dispatches, per-encoding dispatch
+geometry supplied by CPU parameters, additional bind groups, or custom pipeline assembly.
 Direct commands support GPU predicates. An indirect command already takes its geometry from
 GPU memory and can use a CPU condition.
 

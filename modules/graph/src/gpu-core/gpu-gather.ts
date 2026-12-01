@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
-import type {Binding} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
+import {type GPUCommandNode} from './gpu-command-node';
+import {lowerDispatchCommand} from './gpu-declarative-command';
 import {
   getGPUVectorFormatInfo,
   getGPUVectorChunks,
@@ -16,14 +15,11 @@ import {GPUCommandGraph, type GraphDataView, type GraphVectorView} from './gpu-c
 import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from './gpu-dispatch-utils';
 import {
   getGraphDataPrefix,
-  getViewBinding,
   getViewBindingRange,
   getViewElementOffset,
   validatePackedUint32View
 } from './graph-data-view-utils';
 import {alignGraphVectorViews, getGraphVectorData} from './graph-vector-view-utils';
-
-import {setGPUComputeDispatchWorkgroups} from './gpu-command-dispatch-metadata';
 
 const GATHER_WORKGROUP_SIZE = 256;
 const UINT32_BYTE_LENGTH = Uint32Array.BYTES_PER_ELEMENT;
@@ -150,78 +146,35 @@ export function getGatherCommandNodes<Parameters>(
         dispatchLayout
       });
       nodes.push(
-        setGPUComputeDispatchWorkgroups(
-          createGPUComputeCommandNode<Parameters>({
-            id,
-            workload: {
-              operation,
-              commandCount: 1,
-              maximumWorkgroupCount: dispatchLayout.x * dispatchLayout.y * dispatchLayout.z,
-              maximumInvocationCount:
-                dispatchLayout.x * dispatchLayout.y * dispatchLayout.z * GATHER_WORKGROUP_SIZE,
-              readByteLength: sourceView
-                ? indices.length * (UINT32_BYTE_LENGTH + sourceView.rowByteLength)
-                : 0,
-              writeByteLength: indices.length * destination.rowByteLength
-            },
-            resources: [
+        lowerDispatchCommand<Parameters>({
+          type: 'compute',
+          id,
+          workload: {
+            operation,
+            commandCount: 1,
+            maximumWorkgroupCount: dispatchLayout.x * dispatchLayout.y * dispatchLayout.z,
+            maximumInvocationCount:
+              dispatchLayout.x * dispatchLayout.y * dispatchLayout.z * GATHER_WORKGROUP_SIZE,
+            readByteLength: sourceView
+              ? indices.length * (UINT32_BYTE_LENGTH + sourceView.rowByteLength)
+              : 0,
+            writeByteLength: indices.length * destination.rowByteLength
+          },
+          command: {
+            op: 'dispatch',
+            source,
+            workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+            bindings: [
+              {name: 'outputWords', buffer: destination, usage: 'storage-write'},
               ...(sourceView
                 ? [
-                    {buffer: sourceView, usage: 'storage-read' as const},
-                    {buffer: indices, usage: 'storage-read' as const}
+                    {name: 'sourceWords', buffer: sourceView, usage: 'storage-read'} as const,
+                    {name: 'indices', buffer: indices, usage: 'storage-read'} as const
                   ]
-                : []),
-              {buffer: destination, usage: 'storage-write'}
-            ],
-            compile: ({device}) => {
-              const kernel = new Kernel(device, {
-                id,
-                source,
-                shaderLayout: {
-                  bindings: [
-                    {name: 'outputWords', type: 'storage', group: 0, location: 0},
-                    ...(sourceView
-                      ? [
-                          {
-                            name: 'sourceWords',
-                            type: 'read-only-storage' as const,
-                            group: 0,
-                            location: 1
-                          },
-                          {
-                            name: 'indices',
-                            type: 'read-only-storage' as const,
-                            group: 0,
-                            location: 2
-                          }
-                        ]
-                      : [])
-                  ]
-                }
-              });
-              return {
-                encode: ({computePass, getBuffer}) => {
-                  const bindings: Record<string, Binding> = {
-                    outputWords: getViewBinding(destination, getBuffer)
-                  };
-                  if (sourceView) {
-                    bindings['sourceWords'] = getViewBinding(sourceView, getBuffer);
-                    bindings['indices'] = getViewBinding(indices, getBuffer);
-                  }
-
-                  kernel.dispatch(computePass, {
-                    bindings,
-                    x: dispatchLayout.x,
-                    y: dispatchLayout.y,
-                    z: dispatchLayout.z
-                  });
-                },
-                destroy: () => kernel.destroy()
-              };
-            }
-          }),
-          [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z]
-        )
+                : [])
+            ]
+          }
+        })
       );
     }
   }

@@ -2,11 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {setGPUComputeDispatchWorkgroups} from '../gpu-core/gpu-command-dispatch-metadata';
-import {assert, Buffer, type Binding} from '@luma.gl/core';
+import {assert, Buffer} from '@luma.gl/core';
 import {
   addGPUCommandNodes,
-  createGPUComputeCommandNode,
   gpuCommandGraphContribution,
   type GPUCommandGraphContribution,
   type GPUCommandGraphContributor
@@ -14,7 +12,7 @@ import {
 import {validateChunkViews} from '../gpu-core/gpu-chunk-utils';
 import {gpuCommand, type GPUCommandOperationContext} from '../gpu-core/gpu-command-operation';
 import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
-import {Kernel} from '../execution/compute/kernel';
+import {lowerDispatchCommand, getDispatchBufferBindings} from '../gpu-core/gpu-declarative-command';
 import {
   GPUCommandGraph,
   GraphDataView,
@@ -29,7 +27,6 @@ import {
 import {
   createTransientView,
   doGraphDataViewsOverlap,
-  getViewBinding,
   getViewElementOffset,
   validateMatchingVectorTopology,
   validatePackedUint32View,
@@ -934,51 +931,22 @@ function getComputationNode<Parameters>(props: {
 }) {
   const maximumWorkgroupCount =
     props.dispatchLayout.x * props.dispatchLayout.y * props.dispatchLayout.z;
-  const node = createGPUComputeCommandNode<Parameters>({
+  return lowerDispatchCommand<Parameters>({
+    type: 'compute',
     id: props.id,
-    resources: props.resources,
     workload: {
       operation: props.operation ?? 'GPUTraceTimeBuckets',
       commandCount: 1,
       maximumWorkgroupCount,
       maximumInvocationCount: maximumWorkgroupCount * TIME_BUCKET_WORKGROUP_SIZE
     },
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id: props.id,
-        source: props.source,
-        shaderLayout: {
-          bindings: Object.keys(props.bindings).map((name, location) => ({
-            name,
-            type: 'storage' as const,
-            group: 0,
-            location
-          }))
-        }
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const bindings: Record<string, Binding> = {};
-          for (const [name, view] of Object.entries(props.bindings)) {
-            bindings[name] = getViewBinding(view, getBuffer);
-          }
-          const kernelBindings = bindings;
-          kernel.dispatch(computePass, {
-            bindings: kernelBindings,
-            x: props.dispatchLayout.x,
-            y: props.dispatchLayout.y,
-            z: props.dispatchLayout.z
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
+    command: {
+      op: 'dispatch',
+      source: props.source,
+      workgroups: [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z],
+      bindings: getDispatchBufferBindings(props.bindings, props.resources)
     }
   });
-  return setGPUComputeDispatchWorkgroups(node, [
-    props.dispatchLayout.x,
-    props.dispatchLayout.y,
-    props.dispatchLayout.z
-  ]);
 }
 
 function getTimeBucketDispatchLayout<Parameters>(

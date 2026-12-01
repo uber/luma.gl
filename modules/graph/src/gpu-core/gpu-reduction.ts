@@ -2,10 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {setGPUComputeDispatchWorkgroups} from './gpu-command-dispatch-metadata';
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
-import {type Binding, type Device} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
+import {type GPUCommandNode} from './gpu-command-node';
+import {type Device} from '@luma.gl/core';
+import {lowerDispatchCommand, getDispatchBufferBindings} from './gpu-declarative-command';
 import {
   GPUCommandGraph,
   GraphVectorView,
@@ -19,7 +18,6 @@ import {
 } from './gpu-dispatch-utils';
 import {
   createTransientView,
-  getViewBinding,
   getViewElementOffset,
   type GPUScalarFormat,
   validatePackedUint32View,
@@ -703,38 +701,18 @@ function addKernelPass<Parameters>(
   }
 ): readonly GPUCommandNode<Parameters>[] {
   const {x, y, z} = props.dispatchLayout ?? {x: props.dispatchCount ?? 1, y: 1, z: 1};
-  const node = createGPUComputeCommandNode<Parameters>({
-    id: props.id,
-    resources: props.resources,
-    compile: ({device}) => {
-      const bindingNames = Object.keys(props.bindings);
-      const kernel = new Kernel(device, {
-        id: props.id,
+  return [
+    lowerDispatchCommand({
+      type: 'compute',
+      id: props.id,
+      command: {
+        op: 'dispatch',
         source: props.source,
-        shaderLayout: {
-          bindings: bindingNames.map((name, location) => ({
-            name,
-            type: 'storage' as const,
-            group: 0,
-            location
-          }))
-        }
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const bindings: Record<string, Binding> = {};
-          for (const [name, view] of Object.entries(props.bindings)) {
-            bindings[name] = getViewBinding(view, getBuffer);
-          }
-
-          kernel.dispatch(computePass, {bindings, x, y, z});
-        },
-        destroy: () => kernel.destroy()
-      };
-    }
-  });
-
-  return [setGPUComputeDispatchWorkgroups(node, [x, y, z])];
+        workgroups: [x, y, z],
+        bindings: getDispatchBufferBindings(props.bindings, props.resources)
+      }
+    })
+  ];
 }
 
 /** Returns the WGSL scalar type corresponding to a supported GPU storage format. */

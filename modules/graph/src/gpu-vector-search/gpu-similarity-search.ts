@@ -3,14 +3,12 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuVS.
 
-import {assert, Buffer, type Binding} from '@luma.gl/core';
+import {assert, Buffer} from '@luma.gl/core';
 import type {FixedSizeList} from '@luma.gl/graph/gpu-data';
-import {Kernel} from '../execution/compute/kernel';
 import {assembleComputeKernel} from '../utils/assemble-compute-kernel';
 import {
   createTransientView,
   doGraphDataViewsOverlap,
-  getViewBinding,
   getViewBindingRange,
   getViewElementOffset,
   validatePackedUint32View,
@@ -30,7 +28,6 @@ import {
 import {type GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
 import {
   type GPUCommandGraph,
-  type GraphBufferUse,
   type GraphDataView,
   type GraphVectorView
 } from '../gpu-core/gpu-command-graph';
@@ -1322,54 +1319,34 @@ function addSearchComputationPass<Parameters>(
   elementCount: number,
   readOnlyBindings: ReadonlySet<string>
 ): void {
-  const resources: GraphBufferUse[] = Object.entries(views).map(([name, buffer]) => ({
-    buffer,
-    usage: readOnlyBindings.has(name) ? 'storage-read' : 'storage-read-write'
-  }));
   const layout = getBoundedDispatchLayout(
     id,
     elementCount,
     SEARCH_WORKGROUP_SIZE,
     graph.device.limits.maxComputeWorkgroupsPerDimension
   );
-  graph.addComputePass({
+  const bindings = Object.entries(views).map(([name, buffer]) => {
+    if (getViewBindingRange(buffer).size > graph.device.limits.maxStorageBufferBindingSize) {
+      throw new Error(`${id} storage binding exceeds maxStorageBufferBindingSize`);
+    }
+    return {
+      name,
+      buffer,
+      usage: readOnlyBindings.has(name)
+        ? ('storage-read' as const)
+        : ('storage-read-write' as const)
+    };
+  });
+  const assembled = assembleComputeKernel(graph.device, {id, source});
+  graph.add({
+    type: 'compute',
     id,
-    resources,
-    compile: ({device}) => {
-      const kernel = new Kernel(
-        device,
-        assembleComputeKernel(device, {
-          id,
-          source,
-          shaderLayout: {
-            bindings: Object.keys(views).map((name, location) => ({
-              name,
-              type: 'storage' as const,
-              group: 0,
-              location
-            }))
-          }
-        })
-      );
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const bindings: Record<string, Binding> = {};
-          for (const [name, view] of Object.entries(views)) {
-            if (getViewBindingRange(view).size > device.limits.maxStorageBufferBindingSize) {
-              throw new Error(`${id} storage binding exceeds maxStorageBufferBindingSize`);
-            }
-            bindings[name] = getViewBinding(view, getBuffer);
-          }
-          const kernelBindings = bindings;
-          kernel.dispatch(computePass, {
-            bindings: kernelBindings,
-            x: layout.x,
-            y: layout.y,
-            z: layout.z
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
+    command: {
+      op: 'dispatch',
+      source: assembled.source,
+      entryPoint: assembled.entryPoint,
+      workgroups: [layout.x, layout.y, layout.z],
+      bindings
     }
   });
 }

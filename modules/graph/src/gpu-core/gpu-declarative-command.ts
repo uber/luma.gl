@@ -2,7 +2,14 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert, Buffer, type Binding, type BindingDeclaration} from '@luma.gl/core';
+import {
+  assert,
+  Buffer,
+  type Binding,
+  type BindingDeclaration,
+  type Device,
+  type Sampler
+} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import {
   setGPUComputeDispatchWorkgroups,
@@ -11,6 +18,7 @@ import {
 import {
   GraphDataView,
   type GraphBufferHandle,
+  type GraphBufferUse,
   type GraphResourceUse,
   type GraphTextureView
 } from './gpu-command-graph-types';
@@ -124,8 +132,18 @@ export type GPUDispatchBufferBinding = {
   readonly usage: 'storage-read' | 'storage-write' | 'storage-read-write';
 };
 
-type DispatchBinding =
+type DispatchBinding = (
   | GPUDispatchBufferBinding
+  | {
+      readonly name: string;
+      readonly sampler: Sampler;
+      readonly samplerType?: 'filtering' | 'non-filtering' | 'comparison';
+    }
+  | {
+      readonly name: string;
+      readonly buffer: GraphBufferHandle;
+      readonly usage: 'uniform';
+    }
   | {
       readonly name: string;
       /** Read-only contents captured when the command enters the graph. */
@@ -144,10 +162,13 @@ type DispatchBinding =
       readonly name: string;
       readonly texture: GraphTextureView;
       readonly usage: 'storage-read' | 'storage-write' | 'storage-read-write';
-    };
+    }
+) & {readonly location?: number};
 
-function getDispatchBindingLayout(binding: DispatchBinding, location: number): BindingDeclaration {
-  const slot = {name: binding.name, group: 0, location};
+function getDispatchBindingLayout(binding: DispatchBinding, index: number): BindingDeclaration {
+  const slot = {name: binding.name, group: 0, location: binding.location ?? index};
+  if ('sampler' in binding) return {...slot, type: 'sampler', samplerType: binding.samplerType};
+  if (binding.usage === 'uniform') return {...slot, type: 'uniform'};
   if (!('texture' in binding)) {
     return {...slot, type: binding.usage === 'storage-read' ? 'read-only-storage' : 'storage'};
   }
@@ -188,7 +209,11 @@ export type GPUDispatchNode<Parameters = void> = Pick<
   | 'requiresFrame'
   | 'kernel'
 > & {
-  readonly command: {readonly source: string; readonly bindings: readonly DispatchBinding[]} & (
+  readonly command: {
+    readonly source: string;
+    readonly entryPoint?: string;
+    readonly bindings: readonly DispatchBinding[];
+  } & (
     | {readonly op: 'dispatch'; readonly workgroups: GPUComputeDispatchWorkgroups}
     | {
         readonly op: 'dispatchIndirect';
@@ -228,6 +253,65 @@ export function lowerDispatchCommand<Parameters>({
     assert(node.condition?.source !== 'gpu');
     resources.push({buffer: indirect.buffer, usage: 'indirect'});
   }
+  const kernelProps = {
+    id: node.id,
+    source,
+    entryPoint: command.entryPoint,
+    shaderLayout: {bindings: bindings.map(getDispatchBindingLayout)}
+  };
+
+  function createExecutable(
+    device: Device,
+    kernel: Kernel
+  ): ReturnType<GPUComputeCommandNode<Parameters>['compile']> {
+    const ownedBuffers: Buffer[] = [];
+    const destroy = () => {
+      kernel.destroy();
+      for (const buffer of ownedBuffers) buffer.destroy();
+    };
+    try {
+      const compiledBindings = bindings.map(binding => {
+        if (!('data' in binding)) return binding;
+        const buffer = device.createBuffer({
+          id: `${node.id}-${binding.name}`,
+          data: binding.data,
+          usage: Buffer.STORAGE
+        });
+        ownedBuffers.push(buffer);
+        return {name: binding.name, constant: buffer};
+      });
+      return {
+        encode: ({computePass, getBuffer, getTextureView}) => {
+          const resolveBinding = (binding: (typeof compiledBindings)[number]): Binding => {
+            if ('texture' in binding) return getTextureView(binding.texture);
+            if ('sampler' in binding) return binding.sampler;
+            if ('constant' in binding) return binding.constant;
+            return binding.buffer instanceof GraphDataView
+              ? getViewBinding(binding.buffer, getBuffer)
+              : getBuffer(binding.buffer);
+          };
+          const resolved: Record<string, Binding> = Object.fromEntries(
+            compiledBindings.map(binding => [binding.name, resolveBinding(binding)])
+          );
+          if (workgroups) {
+            const [x, y, z] = workgroups;
+            kernel.dispatch(computePass, {bindings: resolved, x, y, z});
+          } else if (indirect) {
+            kernel.dispatchIndirect(computePass, {
+              bindings: resolved,
+              indirectBuffer: getBuffer(indirect.buffer),
+              indirectOffset: indirect.offset
+            });
+          }
+        },
+        destroy
+      };
+    } catch (error) {
+      destroy();
+      throw error;
+    }
+  }
+
   const dispatch: GPUComputeCommandNode<Parameters> = {
     ...node,
     resources,
@@ -239,60 +323,23 @@ export function lowerDispatchCommand<Parameters>({
         ? {maximumWorkgroupCount: workgroups[0] * workgroups[1] * workgroups[2]}
         : {})
     },
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id: node.id,
-        source,
-        shaderLayout: {
-          bindings: bindings.map(getDispatchBindingLayout)
-        }
-      });
-      const ownedBuffers: Buffer[] = [];
-      const destroy = () => {
-        kernel.destroy();
-        for (const buffer of ownedBuffers) buffer.destroy();
-      };
-      try {
-        const compiledBindings = bindings.map(binding => {
-          if (!('data' in binding)) return binding;
-          const buffer = device.createBuffer({
-            id: `${node.id}-${binding.name}`,
-            data: binding.data,
-            usage: Buffer.STORAGE
-          });
-          ownedBuffers.push(buffer);
-          return {name: binding.name, constant: buffer};
-        });
-        return {
-          encode: ({computePass, getBuffer, getTextureView}) => {
-            const resolveBinding = (binding: (typeof compiledBindings)[number]): Binding => {
-              if ('texture' in binding) return getTextureView(binding.texture);
-              if ('constant' in binding) return binding.constant;
-              return binding.buffer instanceof GraphDataView
-                ? getViewBinding(binding.buffer, getBuffer)
-                : getBuffer(binding.buffer);
-            };
-            const resolved: Record<string, Binding> = Object.fromEntries(
-              compiledBindings.map(binding => [binding.name, resolveBinding(binding)])
-            );
-            if (workgroups) {
-              const [x, y, z] = workgroups;
-              kernel.dispatch(computePass, {bindings: resolved, x, y, z});
-            } else if (indirect) {
-              kernel.dispatchIndirect(computePass, {
-                bindings: resolved,
-                indirectBuffer: getBuffer(indirect.buffer),
-                indirectOffset: indirect.offset
-              });
-            }
-          },
-          destroy
-        };
-      } catch (error) {
-        destroy();
-        throw error;
-      }
-    }
+    compile: ({device}) => createExecutable(device, new Kernel(device, kernelProps)),
+    compileAsync: async ({device}) =>
+      createExecutable(device, await Kernel.createAsync(device, kernelProps))
   };
   return workgroups ? setGPUComputeDispatchWorkgroups(dispatch, workgroups) : dispatch;
+}
+
+/** Associates a generated kernel's ordered buffer slots with its graph access declarations. @internal */
+export function getDispatchBufferBindings(
+  views: Readonly<Record<string, GraphDataView>>,
+  resources: readonly GraphBufferUse[]
+): GPUDispatchBufferBinding[] {
+  const usageByView = new Map(resources.map(({buffer, usage}) => [buffer, usage]));
+  return Object.entries(views).map(([name, buffer]) => {
+    const usage = usageByView.get(buffer);
+    // Generated storage bindings must have one matching buffer access.
+    assert(usage === 'storage-read' || usage === 'storage-write' || usage === 'storage-read-write');
+    return {name, buffer, usage};
+  });
 }
