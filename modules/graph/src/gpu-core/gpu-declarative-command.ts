@@ -118,14 +118,14 @@ export function lowerCopyCommand<Parameters>(
 }
 
 /** One storage binding in group zero. Array order supplies its shader binding location. */
-export type GPUDispatchBufferBinding = {
+export type GPUGraphDispatchBufferBinding = {
   readonly name: string;
   readonly buffer: GPUGraphBufferHandle | GPUGraphDataView;
   readonly usage: 'storage-read' | 'storage-write' | 'storage-read-write';
 };
 
 type DispatchBinding =
-  | GPUDispatchBufferBinding
+  | GPUGraphDispatchBufferBinding
   | {
       readonly name: string;
       /** Read-only contents captured when the command enters the graph. */

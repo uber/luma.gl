@@ -23,7 +23,7 @@ import {
   type GPUField,
   type GPUTypeMap
 } from '@luma.gl/graph/gpu-data';
-import type {GPUDispatchBufferBinding} from '../gpu-core/gpu-declarative-command';
+import type {GPUGraphDispatchBufferBinding} from '../gpu-core/gpu-declarative-command';
 import {
   type CompiledGPUCommandGraph,
   type GPUCommandGraph,
@@ -1385,7 +1385,7 @@ function addGPUQueryPredicatePass(
   }
 ): void {
   const declarations: string[] = [];
-  const bindings: GPUDispatchBufferBinding[] = [];
+  const bindings: GPUGraphDispatchBufferBinding[] = [];
   let bindingIndex = 0;
 
   for (const column of props.columns) {

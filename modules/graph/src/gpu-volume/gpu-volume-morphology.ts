@@ -4,7 +4,7 @@
 
 import {
   lowerDispatchCommand,
-  type GPUDispatchBufferBinding
+  type GPUGraphDispatchBufferBinding
 } from '../gpu-core/gpu-declarative-command';
 import {addGPUCommandNodes} from '../gpu-core/gpu-command-node';
 import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
@@ -188,7 +188,7 @@ export class GPUVolumeMorphology {
   /** Builds the compute node with its exact three-dimensional dispatch. */
   getCommandNodes<Parameters>(graph: GPUCommandGraph<Parameters>) {
     const dispatch = validateMorphologyGraphResources(graph, this);
-    const bindings: GPUDispatchBufferBinding[] = [
+    const bindings: GPUGraphDispatchBufferBinding[] = [
       {name: 'sourceValues', buffer: this.input.values, usage: 'storage-read'},
       {name: 'outputValues', buffer: this.output, usage: 'storage-write'},
       {name: 'outputValidity', buffer: this.outputValidity, usage: 'storage-write'}

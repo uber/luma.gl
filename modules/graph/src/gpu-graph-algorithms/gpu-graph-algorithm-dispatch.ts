@@ -6,7 +6,7 @@
 import {
   lowerDispatchCommand,
   type GPUDispatchNode,
-  type GPUDispatchBufferBinding
+  type GPUGraphDispatchBufferBinding
 } from '../gpu-core/gpu-declarative-command';
 import type {GPUGraphDataView} from '../gpu-core/gpu-command-graph-types';
 import type {GPUBoundedDispatchLayout} from '../gpu-core/gpu-dispatch-utils';
@@ -14,7 +14,7 @@ import type {GPUCommandGraphComputeNode} from '../gpu-core/gpu-command-node';
 
 export type GraphAlgorithmBinding<View extends GPUGraphDataView = GPUGraphDataView> = {
   view: View;
-  usage: GPUDispatchBufferBinding['usage'];
+  usage: GPUGraphDispatchBufferBinding['usage'];
 };
 
 type ScalarStorageBinding = GraphAlgorithmBinding<GPUGraphDataView<'float32' | 'uint32'>> & {
