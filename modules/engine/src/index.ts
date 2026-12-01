@@ -396,4 +396,7 @@ export {createAreaLightLTCTextures} from './lighting/ltc-textures';
 
 export {makeGPUVectorGeometry} from './geometry/gpu-vector-geometry-adapter';
 
-export {makeDepthIntervalPlugin} from './shader-plugins/depth-interval';
+export {
+  depthIntervalPlugin,
+  multisampledDepthIntervalPlugin
+} from './shader-plugins/depth-interval';

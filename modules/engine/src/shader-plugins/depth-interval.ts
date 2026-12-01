@@ -2,44 +2,53 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderPlugin} from '@luma.gl/shaders';
+import type {ShaderModule, ShaderPlugin} from '@luma.gl/shaders/assembler';
 
-/**
- * WebGPU depth-bound filtering for a caller-owned texture matching the render target.
- * Bind `depthIntervalBound` and a `vec4<u32>` uniform named `depthIntervalCompare`.
- * A nonzero first component selects greater; zero selects less-equal.
- * Pass framebuffer pixel coordinates, stored depth, and the host coverage mask.
- * For MSAA, write the result to the fragment's `sample_mask` output.
- */
-export function makeDepthIntervalPlugin(sampleCount: number, bindGroup = 1): ShaderPlugin {
-  const multisampled = sampleCount > 1;
-  const textureType = multisampled ? 'texture_depth_multisampled_2d' : 'texture_depth_2d';
-  const sampleLimit = multisampled ? 'textureNumSamples(depthIntervalBound)' : '1u';
-  const loadIndex = multisampled ? 'sampleIndex' : '0';
+/** Fragment bindings shared by the single-sample and multisampled depth filters. */
+const bindingLayout: ShaderModule['bindingLayout'] = [
+  {name: 'depthIntervalBound', group: 1, visibility: 2},
+  {name: 'depthIntervalCompare', group: 1, visibility: 2}
+];
 
-  return {
+/** WebGPU depth filter for a single-sample depth texture. Returns the surviving coverage bit. */
+export const depthIntervalPlugin: ShaderPlugin = {
+  name: 'depthInterval',
+  module: {
     name: 'depthInterval',
-    module: {
-      name: 'depthInterval',
-      bindingLayout: [
-        {name: 'depthIntervalBound', group: bindGroup, visibility: 2},
-        {name: 'depthIntervalCompare', group: bindGroup, visibility: 2}
-      ],
-      source: /* wgsl */ `
-@group(${bindGroup}) @binding(auto) var depthIntervalBound: ${textureType};
-@group(${bindGroup}) @binding(auto) var<uniform> depthIntervalCompare: vec4<u32>;
+    bindingLayout,
+    source: /* wgsl */ `
+@group(1) @binding(auto) var depthIntervalBound: texture_depth_2d;
+@group(1) @binding(auto) var<uniform> depthIntervalCompare: vec4<u32>;
+
+fn filterDepthInterval(pixel: vec2<i32>, depth: f32, coverage: u32) -> u32 {
+  let bound = textureLoad(depthIntervalBound, pixel, 0);
+  let keep = (depth > bound) == (depthIntervalCompare.x != 0u);
+  return select(0u, coverage & 1u, keep);
+}
+`
+  }
+};
+
+/** WebGPU depth filter for an MSAA depth texture. Writes surviving samples into the returned coverage mask. */
+export const multisampledDepthIntervalPlugin: ShaderPlugin = {
+  name: 'multisampledDepthInterval',
+  module: {
+    name: 'multisampledDepthInterval',
+    bindingLayout,
+    source: /* wgsl */ `
+@group(1) @binding(auto) var depthIntervalBound: texture_depth_multisampled_2d;
+@group(1) @binding(auto) var<uniform> depthIntervalCompare: vec4<u32>;
 
 fn filterDepthInterval(pixel: vec2<i32>, depth: f32, coverage: u32) -> u32 {
   let keepGreater = depthIntervalCompare.x != 0u;
   var mask = 0u;
-  for (var sampleIndex = 0u; sampleIndex < ${sampleLimit}; sampleIndex++) {
-    if ((depth > textureLoad(depthIntervalBound, pixel, ${loadIndex})) == keepGreater) {
+  for (var sampleIndex = 0u; sampleIndex < textureNumSamples(depthIntervalBound); sampleIndex++) {
+    if ((depth > textureLoad(depthIntervalBound, pixel, sampleIndex)) == keepGreater) {
       mask |= 1u << sampleIndex;
     }
   }
   return coverage & mask;
 }
 `
-    }
-  };
-}
+  }
+};

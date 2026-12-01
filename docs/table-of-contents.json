@@ -465,6 +465,11 @@
       },
       {
         "type": "doc",
+        "label": "Shader Plugins",
+        "id": "api-reference/shaders/shader-plugins"
+      },
+      {
+        "type": "doc",
         "id": "api-reference/shaders/entry-points/glsl",
         "label": "/glsl"
       },

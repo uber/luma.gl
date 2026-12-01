@@ -15,7 +15,10 @@ import {
 import {ShaderInputs} from '@luma.gl/engine';
 import {GPUData, GPURecordBatch, GPUTable, type GPUInputSchema} from '@luma.gl/graph/gpu-data';
 import {GPUTableModel} from '@luma.gl/engine/tables';
-import {makeDepthIntervalPlugin} from '../shader-plugins/depth-interval';
+import {
+  depthIntervalPlugin,
+  multisampledDepthIntervalPlugin
+} from '../shader-plugins/depth-interval';
 import {GPUSplatData} from './splat-data';
 import {projectSplatCovarianceToScreen} from './splat-covariance';
 import {acceptsSplatSemantic, type SplatSemanticFilter} from './splat-filter';
@@ -643,7 +646,11 @@ export class SplatRenderer {
       shaderLayout: isWebGPU ? SPLAT_STORAGE_SHADER_LAYOUT : SPLAT_ATTRIBUTE_SHADER_LAYOUT,
       plugins:
         isWebGPU && this.props.depthIntervalSamples !== undefined
-          ? [makeDepthIntervalPlugin(this.props.depthIntervalSamples)]
+          ? [
+              this.props.depthIntervalSamples > 1
+                ? multisampledDepthIntervalPlugin
+                : depthIntervalPlugin
+            ]
           : [],
       modules: [splatUniforms],
       shaderInputs: this.shaderInputs,

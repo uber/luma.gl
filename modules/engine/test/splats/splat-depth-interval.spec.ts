@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {Buffer, Texture} from '@luma.gl/core';
-import {makeDepthIntervalPlugin, Model} from '@luma.gl/engine';
+import {multisampledDepthIntervalPlugin, Model} from '@luma.gl/engine';
 import {getTestDevices} from '@luma.gl/core/test-utils';
 import {makeGPUSplatData, SplatRenderer, type SplatDepthInterval} from '@luma.gl/engine/splats';
 
@@ -167,7 +167,7 @@ struct FragmentOutput {
 @fragment fn fragmentMain(@builtin(position) position: vec4f) -> FragmentOutput {
   return FragmentOutput(vec4f(1.0), filterDepthInterval(vec2i(position.xy), position.z, 5u));
 }`,
-              plugins: [makeDepthIntervalPlugin(samples)],
+              plugins: [multisampledDepthIntervalPlugin],
               bindings: {depthIntervalBound: bound, depthIntervalCompare: comparison},
               vertexCount: 3,
               depthStencilAttachmentFormat: 'depth32float',

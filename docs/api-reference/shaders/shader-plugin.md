@@ -311,7 +311,7 @@ fragment struct inputs are rejected with an assembly error.
 `Computation` rejects plugins with `vertexInputs` or `interStageVariables` because compute
 pipelines do not have a render vertex-to-fragment interface.
 
-The Shaders package exports two ready-made plugins. The Engine package also exports `makeDepthIntervalPlugin()`, which creates a WebGPU depth-filtering plugin.
+See [Shader Plugins](./shader-plugins.md) for the built-in descriptors and their import paths.
 
 ## `filterShaderPlugin`
 

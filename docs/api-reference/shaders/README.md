@@ -119,7 +119,7 @@ props, adding injection targets, injecting source, composing dependencies, and c
 
 <FoundationAPIIndex module="shaders" />
 
-Browse [Shader Modules](sections/shader-module-catalog.md) for reusable shader functionality.
+Browse [Shader Modules](sections/shader-module-catalog.md) for reusable shader code and [Shader Plugins](shader-plugins.md) for ready-made filtering and clipping.
 
 ## Limits and compatibility
 
