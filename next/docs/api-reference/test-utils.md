@@ -30,4 +30,4 @@ nullDevice.destroy();
 * `NullDevice`, `NullAdapter`, and `nullAdapter` provide the null backend.
 * `checkType`, `deepCopy`, `getResourceCounts`, and `getLeakedResources` support test assertions.
 
-Use Vitest and the repository Playwright utilities for browser execution and image comparisons. See [Testing](https://luma.gl/next/docs/developer-guide/testing.md) and [browser automation](https://luma.gl/next/docs/developer/dev-tools/playwright.md).
+Use Vitest and the repository Playwright utilities for browser execution and image comparisons. See [Testing](https://luma.gl/next/docs/developer-guide/contributing.md#testing) and [browser automation](https://luma.gl/next/docs/developer/dev-tools/playwright.md).

@@ -37,7 +37,7 @@ Portable GPU, engine, shader, effects, glTF, scene, splat, simulation, and immer
 
 Build a luma.gl application incrementally, from the first triangle through shader composition, instancing, lighting, and GPU transforms.
 
-- [Fundamentals](https://luma.gl/next/docs/tutorials.md): Build a luma.gl application incrementally, from the first triangle through shader composition, instancing, lighting, and GPU transforms.
+- [Tutorials](https://luma.gl/next/docs/tutorials.md): Build a luma.gl application incrementally, from the first triangle through shader composition, instancing, lighting, and GPU transforms.
 
 #### external-webgl-context
 
@@ -98,12 +98,6 @@ This tutorial uses BufferTransform to update per-instance data on the GPU and re
 This tutorial demonstrates animating geometry using transform feedback via the BufferTransform class. A compute shader rotates triangle vertices on the GPU each frame.
 
 - [Transform Feedback](https://luma.gl/next/docs/tutorials/transform-feedback.md): This tutorial demonstrates animating geometry using transform feedback via the BufferTransform class. A compute shader rotates triangle vertices on the GPU each frame.
-
-#### whats-next
-
-That concludes our luma.gl tutorial series. If you went through the full set
-
-- [What's Next?](https://luma.gl/next/docs/tutorials/whats-next.md): That concludes our luma.gl tutorial series. If you went through the full set
 
 ### api-guide
 
@@ -186,36 +180,28 @@ Build rendered applications around Model, then add updates, redraw, interaction,
 
 #### gpu
 
-Follow the GPU lifecycle from device creation and resource ownership through bindings, command encoding, submission, and presentation.
+Create a device, record and submit a frame, and release the resources your application owns.
 
-- [Core GPU programming](https://luma.gl/next/docs/api-guide/gpu.md): Follow the GPU lifecycle from device creation and resource ownership through bindings, command encoding, submission, and presentation.
+- [Core GPU programming](https://luma.gl/next/docs/api-guide/gpu.md): Create a device, record and submit a frame, and release the resources your application owns.
 - [Batch semantics and coverage](https://luma.gl/next/docs/api-guide/gpu/batch-semantics.md): A GPUVector is an ordered logical array backed by GPUData[]. Chunk boundaries describe
-- [Core GPU cookbook](https://luma.gl/next/docs/api-guide/gpu/cookbook.md): These recipes are intentionally small. Follow the linked guide for the mental model and the
 - [Depth buffers](https://luma.gl/next/docs/api-guide/gpu/depth-buffers.md): A depth attachment stores a depth value per framebuffer sample. For overlapping opaque draws, the depth comparison decides which surface is visible. The projection, render pass and pipeline must agree on which end of the depth range is closer.
 - [GPU Graph module](https://luma.gl/next/docs/api-guide/gpu/gpgpu.md): Build GPU computations with named inputs and outputs, compose operations, and reuse the compiled graph.
 - [Antialiasing and Multisampling](https://luma.gl/next/docs/api-guide/gpu/gpu-antialiasing.md): Aliasing is not one problem with one switch. A jagged triangle edge, a shimmering checkerboard,
 - [Attributes](https://luma.gl/next/docs/api-guide/gpu/gpu-attributes.md): Note that while attributes is a structured and performant mechanism to provide columnar data to shaders that works on both WebGPU and WebGL, they are rather rigid and have a number of limitations. In WebGPU a more significantly more flexible approach is to use storage buffers.
 - [Bind Groups and Bindings](https://luma.gl/next/docs/api-guide/gpu/gpu-bindings.md): luma.gl uses the term binding for GPU resources that shaders read through
-- [Using GPU Buffers](https://luma.gl/next/docs/api-guide/gpu/gpu-buffers.md): See also Issuing GPU Commands for guidance on when buffer operations should use immediate resource helpers versus explicit command encoding.
-- [Issuing GPU Commands](https://luma.gl/next/docs/api-guide/gpu/gpu-commands.md): GPU work happens when your application records commands and submits them to a Device. A command can draw, dispatch compute work, copy data, write a timestamp, or replay previously recorded draws.
+- [Commands, passes, and presentation](https://luma.gl/next/docs/api-guide/gpu/gpu-commands.md): A command encoder records ordered GPU work. Draw inside a render pass, dispatch inside a compute pass, and record transfers outside either pass. End each pass before using its results in the next one.
 - [Choosing a GPU Data-Processing API](https://luma.gl/next/docs/api-guide/gpu/gpu-data-processing.md): luma.gl offers several ways to transform data on the GPU. The right starting point depends mainly
 - [GPU Evaluations](https://luma.gl/next/docs/api-guide/gpu/gpu-evaluations.md): Compose lazy GPU vector expressions while preserving source chunks and controlling evaluation.
-- [Initialize a GPU device](https://luma.gl/next/docs/api-guide/gpu/gpu-initialization.md): Register the backends your application supports, create a device, and select feature-dependent paths from reported capabilities.
-- [Reason about GPU memory](https://luma.gl/next/docs/api-guide/gpu/gpu-memory.md): Understand allocation, transfer, synchronization, readback, and residency before choosing buffer and texture workflows.
-- [GPU Memory Layouts](https://luma.gl/next/docs/api-guide/gpu/gpu-memory-layouts.md): GPU buffers are byte ranges. A layout describes how shader-visible rows and columns are mapped onto those bytes.
-- [Using GPU parameters](https://luma.gl/next/docs/api-guide/gpu/gpu-parameters.md): GPU parameters control culling, depth and stencil tests, blending, and rasterization.
+- [Buffers and memory](https://luma.gl/next/docs/api-guide/gpu/gpu-memory.md): Allocate buffers, upload and reuse GPU data, and read back bounded results.
+- [Layouts and shader bindings](https://luma.gl/next/docs/api-guide/gpu/gpu-memory-layouts.md): A buffer contains bytes. A vertex layout describes how a draw steps through them, while a shader binding identifies a resource a shader can access. Start with the shader’s input contract, then choose a storage layout that satisfies it.
 - [How physics engines work](https://luma.gl/next/docs/api-guide/gpu/gpu-physics.md): How rigid-body physics works, how luma.gl maps it to WebGPU, and the tradeoffs of GPU-resident simulation.
-- [How GPU rendering works](https://luma.gl/next/docs/api-guide/gpu/gpu-rendering.md): A draw combines shaders and vertex data with a render target. A RenderPass owns the
-- [Create and own GPU resources](https://luma.gl/next/docs/api-guide/gpu/gpu-resources.md): Distinguish durable GPU resources from recorded commands, declare their intended use, and make ownership explicit.
-- [Storage Buffers](https://luma.gl/next/docs/api-guide/gpu/gpu-storage-buffers.md): Storage buffers are the flexible WebGPU path for shader-visible data that should
 - [GPU Tables](https://luma.gl/next/docs/api-guide/gpu/gpu-tables.md): @luma.gl/graph/gpu-data provides primitive GPU chunks and vectors, while the experimental
-- [Using GPU Textures](https://luma.gl/next/docs/api-guide/gpu/gpu-textures.md): See also Issuing GPU Commands for the difference between immediate texture helpers such as writeData() and explicit CommandEncoder copy operations.
+- [Textures and sampling](https://luma.gl/next/docs/api-guide/gpu/gpu-textures.md): Choose a texture's dimensions, format, and usage before allocating it. An image sampled by a fragment shader, an offscreen render target, and an array of data values can all use textures, but they have different format and filtering requirements. Check the texture format reference and device capabilities when selecting a format.
 - [Uniforms](https://luma.gl/next/docs/api-guide/gpu/gpu-uniforms.md): Uniforms are shader variables whose values can be set from JavaScript.
 - [HTML-in-Canvas](https://luma.gl/next/docs/api-guide/gpu/html-in-canvas.md): HTML-in-Canvas is an emerging browser API for drawing laid out DOM descendants of a
-- [Resource ownership](https://luma.gl/next/docs/api-guide/gpu/resource-ownership.md): luma.gl resources have explicit lifetimes. An owner destroys its owned resources when it is
+- [Resource ownership](https://luma.gl/next/docs/api-guide/gpu/resource-ownership.md): Manage owned and borrowed resources, transfer ownership, and release device resources.
 - [Stencil buffers](https://luma.gl/next/docs/api-guide/gpu/stencil-buffers.md): A stencil attachment stores a small unsigned integer at each framebuffer sample. Draws can
 - [Tabular Data in WGSL](https://luma.gl/next/docs/api-guide/gpu/tabular-data-in-wgsl.md): Many GPU workloads start with tabular data: each logical row describes one
-- [Working With Video Textures](https://luma.gl/next/docs/api-guide/gpu/video-textures.md): From v9.4
 
 #### luma-layers
 
@@ -252,7 +238,7 @@ luma.gl applications must provide the shader source code that will ultimately
 
 Find the curated and generated API references for every stable and experimental luma.gl package.
 
-- [Overview](https://luma.gl/next/docs/api-reference.md): Find the curated and generated API references for every stable and experimental luma.gl package.
+- [Package reference](https://luma.gl/next/docs/api-reference.md): Find the curated and generated API references for every stable and experimental luma.gl package.
 
 #### anari
 
@@ -1547,49 +1533,21 @@ luma.gl is published as tree-shakeable ES modules. Application bundle size depen
 
 #### contributing
 
-Contributions of all sizes are welcome. Learn more about the
+There are many ways to help: report a problem, improve an explanation or example,
 
-- [Contributing](https://luma.gl/next/docs/developer-guide/contributing.md): Contributions of all sizes are welcome. Learn more about the
+- [Contributing](https://luma.gl/next/docs/developer-guide/contributing.md): There are many ways to help: report a problem, improve an explanation or example,
 
 #### debugging
 
 Why GPU Debugging can be hard
 
-- [Debugging](https://luma.gl/next/docs/developer-guide/debugging.md): Why GPU Debugging can be hard
+- [Debugging and profiling](https://luma.gl/next/docs/developer-guide/debugging.md): Why GPU Debugging can be hard
 
 #### installing
 
 When you are ready to turn an idea into your own application, this guide takes you from
 
 - [Setup](https://luma.gl/next/docs/developer-guide/installing.md): When you are ready to turn an idea into your own application, this guide takes you from
-
-#### multiple-canvases
-
-This guide covers the recommended way to use luma.gl with more than one canvas.
-
-- [Multiple Canvases](https://luma.gl/next/docs/developer-guide/multiple-canvases.md): This guide covers the recommended way to use luma.gl with more than one canvas.
-
-#### profiling
-
-GPU programming is all about performance, so having tools to systematically
-
-- [Profiling](https://luma.gl/next/docs/developer-guide/profiling.md): GPU programming is all about performance, so having tools to systematically
-
-#### releasing
-
-This guide is for maintainers preparing a luma.gl release. Releases are published
-
-- [Releasing](https://luma.gl/next/docs/developer-guide/releasing.md): This guide is for maintainers preparing a luma.gl release. Releases are published
-
-#### sections
-
-- [Background and help](https://luma.gl/next/docs/developer-guide/sections/background-and-help.md): - Design Philosophy
-
-#### testing
-
-luma.gl uses Vitest for Node and browser tests. Start with a focused check while
-
-- [Testing](https://luma.gl/next/docs/developer-guide/testing.md): luma.gl uses Vitest for Node and browser tests. Start with a focused check while
 
 #### working-with-ai
 
@@ -1603,12 +1561,6 @@ Meet the luma.gl and Open Visualization community.
 
 - [Community](https://luma.gl/next/docs/community.md): Meet the luma.gl and Open Visualization community.
 
-### credits
-
-Contributors, upstream implementations, research citations, and example asset credits for luma.gl.
-
-- [Attributions and credits](https://luma.gl/next/docs/credits.md): Contributors, upstream implementations, research citations, and example asset credits for luma.gl.
-
 ### developer
 
 
@@ -1618,38 +1570,38 @@ Contributors, upstream implementations, research citations, and example asset cr
 - [LLM-friendly test setup](https://luma.gl/next/docs/developer/dev-tools/llm-friendly-test-setup.md): This guidance is now in the Testing guide.
 - [Playwright support](https://luma.gl/next/docs/developer/dev-tools/playwright.md): This guidance is now in the Testing guide.
 
-### faq
-
-How do I draw to the screen?
-
-- [FAQ](https://luma.gl/next/docs/faq.md): How do I draw to the screen?
-
-### glossary
-
-Plain-language definitions for the GPU, rendering, shader, and command-graph terms used throughout luma.gl.
-
-- [luma.gl glossary](https://luma.gl/next/docs/glossary.md): Plain-language definitions for the GPU, rendering, shader, and command-graph terms used throughout luma.gl.
-
 ### packages
 
 Explore the primary packages, optional subpaths, and exploratory integrations in luma.gl.
 
 - [Packages](https://luma.gl/next/docs/packages.md): Explore the primary packages, optional subpaths, and exploratory integrations in luma.gl.
 
+### packages-and-backends
+
+For a rendering application, install @luma.gl/core and @luma.gl/engine. Core creates the device and its GPU resources. Engine’s Model combines geometry and shaders and draws them into a render pass. Both backend adapters ship with Core.
+
+- [Packages and backends](https://luma.gl/next/docs/packages-and-backends.md): For a rendering application, install @luma.gl/core and @luma.gl/engine. Core creates the device and its GPU resources. Engine’s Model combines geometry and shaders and draws them into a render pass. Both backend adapters ship with Core.
+
 ### references-and-credits
 
 luma.gl grows from the work of many people: library authors, graphics researchers,
 
-- [References and credits](https://luma.gl/next/docs/references-and-credits.md): luma.gl grows from the work of many people: library authors, graphics researchers,
+- [Attribution](https://luma.gl/next/docs/references-and-credits.md): luma.gl grows from the work of many people: library authors, graphics researchers,
+
+### terminology
+
+Plain-language definitions for the GPU, rendering, shader, and command-graph terms used throughout luma.gl.
+
+- [Terminology](https://luma.gl/next/docs/terminology.md): Plain-language definitions for the GPU, rendering, shader, and command-graph terms used throughout luma.gl.
 
 ### upgrade-guide
 
 Upgrading to v10.0
 
-- [Upgrade Guide](https://luma.gl/next/docs/upgrade-guide.md): Upgrading to v10.0
+- [Upgrading](https://luma.gl/next/docs/upgrade-guide.md): Upgrading to v10.0
 
 ### whats-new
 
 Version 10.0
 
-- [What's New](https://luma.gl/next/docs/whats-new.md): Version 10.0
+- [News](https://luma.gl/next/docs/whats-new.md): Version 10.0

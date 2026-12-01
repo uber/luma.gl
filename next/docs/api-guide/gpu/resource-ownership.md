@@ -2,6 +2,20 @@
 
 luma.gl resources have explicit lifetimes. An owner destroys its owned resources when it is destroyed. A borrower can use a resource, but does not control its lifetime.
 
+[Buffers and memory](https://luma.gl/next/docs/api-guide/gpu/gpu-memory.md)[Ownership](https://luma.gl/next/docs/api-guide/gpu/resource-ownership.md)[Layouts and bindings](https://luma.gl/next/docs/api-guide/gpu/gpu-memory-layouts.md)[Data processing](https://luma.gl/next/docs/api-guide/gpu/gpu-data-processing.md)
+
+## Create a resource[​](#create-a-resource "Direct link to Create a resource")
+
+1. **Choose the contract.** Decide format, byte size, dimensions, usage, and backend compatibility before allocation.
+2. **Create.** Use the matching `Device` factory or pass-begin method.
+3. **Initialize.** Upload data immediately or encode an ordered copy.
+4. **Bind and use.** Connect the resource to compatible layouts, pipelines, and passes.
+5. **Update or reuse.** Change contents without reallocating when the resource contract remains valid.
+6. **Replace deliberately.** Recreate when size, format, usage, or another structural property changes.
+7. **Destroy owned resources.** Stop work that may reference them, then release them once.
+
+Create device resources through their device. Use the [Device reference](https://luma.gl/next/docs/api-reference/core/device.md) for the creation methods and the [Buffer reference](https://luma.gl/next/docs/api-reference/core/resources/buffer.md) for allocation options.
+
 ## Resource and DeviceResource[​](#resource-and-deviceresource "Direct link to Resource and DeviceResource")
 
 `Resource` is a device-independent base class for deterministic cleanup. It provides ownership, transfer, and destruction without requiring a GPU device or allocating GPU resource statistics.
@@ -132,4 +146,4 @@ Ownership also does not synchronize GPU execution. Existing encoding, submission
 
 `detachResource(child)` releases a child only if the receiver owns it. Prefer checking `child.owner` and calling `child.transferOwnershipTo(null)`. `destroyAttachedResource(child)` similarly destroys only a child owned by the receiver. `destroyAttachedResources()` destroys current children without destroying the receiver. These attachment methods remain as deprecated compatibility helpers.
 
-See the [Resource reference](https://luma.gl/next/docs/api-reference/core/resources/resource.md), [DeviceResource reference](https://luma.gl/next/docs/api-reference/core/resources/device-resource.md), and [upgrade guide](https://luma.gl/next/docs/upgrade-guide.md).
+See the [Resource reference](https://luma.gl/next/docs/api-reference/core/resources/resource.md), [DeviceResource reference](https://luma.gl/next/docs/api-reference/core/resources/device-resource.md), and [Upgrading](https://luma.gl/next/docs/upgrade-guide.md).

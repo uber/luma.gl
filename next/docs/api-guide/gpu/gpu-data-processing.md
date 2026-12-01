@@ -1,6 +1,6 @@
 # Choosing a GPU Data-Processing API
 
-[Initialization](https://luma.gl/next/docs/api-guide/gpu/gpu-initialization.md)[Resources](https://luma.gl/next/docs/api-guide/gpu/gpu-resources.md)[Data processing](https://luma.gl/next/docs/api-guide/gpu/gpu-data-processing.md)
+[Buffers and memory](https://luma.gl/next/docs/api-guide/gpu/gpu-memory.md)[Ownership](https://luma.gl/next/docs/api-guide/gpu/resource-ownership.md)[Layouts and bindings](https://luma.gl/next/docs/api-guide/gpu/gpu-memory-layouts.md)[Data processing](https://luma.gl/next/docs/api-guide/gpu/gpu-data-processing.md)
 
 luma.gl offers several ways to transform data on the GPU. The right starting point depends mainly on whether your application must run on WebGL, how much control it needs over command submission, and whether the computation is a single transformation or a reusable multi-pass workflow.
 

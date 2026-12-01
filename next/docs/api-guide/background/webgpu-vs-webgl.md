@@ -114,11 +114,11 @@ luma.gl v9 intentionally removed WebGL 1 support. Maintaining a third backend pa
 
 ## Further Reading[​](#further-reading "Direct link to Further Reading")
 
-* [GPU Initialization](https://luma.gl/next/docs/api-guide/gpu/gpu-initialization.md)
+* [GPU Initialization](https://luma.gl/next/docs/api-guide/gpu.md#create-a-device)
 * [CanvasContext](https://luma.gl/next/docs/api-reference/core/canvas-context.md)
 * [PresentationContext](https://luma.gl/next/docs/api-reference/core/presentation-context.md)
 * [GPU Bindings](https://luma.gl/next/docs/api-guide/gpu/gpu-bindings.md)
 * [Issuing GPU Commands](https://luma.gl/next/docs/api-guide/gpu/gpu-commands.md)
-* [GPU Storage Buffers](https://luma.gl/next/docs/api-guide/gpu/gpu-storage-buffers.md)
+* [GPU Storage Buffers](https://luma.gl/next/docs/api-guide/gpu/gpu-memory-layouts.md#bind-shader-inputs)
 * [GPU Computations](https://luma.gl/next/docs/api-guide/engine/transforms.md)
 * [Efficiently rendering glTF models](https://toji.dev/webgpu-gltf-case-study/)

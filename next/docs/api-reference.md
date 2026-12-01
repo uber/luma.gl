@@ -1,6 +1,6 @@
-# Overview
+# Package reference
 
-Explore the [packages](https://luma.gl/next/docs/packages.md) for a visual overview of primary packages, smaller packages, and exploratory modules.
+For help choosing imports, see [Packages and backends](https://luma.gl/next/docs/packages-and-backends.md). Explore the [packages](https://luma.gl/next/docs/packages.md) for a visual overview of primary packages, smaller packages, and exploratory modules.
 
 luma.gl provides published, composable npm modules with stable and experimental APIs, alongside optional Arrow adapters and private deck.gl adapters under active development. Applications can choose the rendering, compute, and visualization functionality they need while checking the maturity of each package.
 

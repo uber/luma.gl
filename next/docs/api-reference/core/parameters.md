@@ -1,6 +1,6 @@
 # GPU parameters
 
-Pipeline parameters are fixed state; pass parameters describe a target and its mutable draw state. See [Using GPU parameters](https://luma.gl/next/docs/api-guide/gpu/gpu-parameters.md) for examples.
+Pipeline parameters are fixed state; pass parameters describe a target and its mutable draw state. See [Using GPU parameters](https://luma.gl/next/docs/api-guide/gpu/gpu-commands.md#change-a-viewport-between-draws) for examples.
 
 ## Parameter ownership[​](#parameter-ownership "Direct link to Parameter ownership")
 

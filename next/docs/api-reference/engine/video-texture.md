@@ -8,7 +8,7 @@ From v9.4
 
 Use [`Texture`](https://luma.gl/next/docs/api-reference/core/resources/texture.md) for one uploaded image or when the shader needs ordinary texture features such as mipmaps, repeat addressing, render-target usage, or storage usage. Use `VideoTexture` when a `Model` or `Material` should follow a live video source across draws.
 
-For the copied-versus-external texture tradeoff, see [Working With Video Textures](https://luma.gl/next/docs/api-guide/gpu/video-textures.md).
+For the copied-versus-external texture tradeoff, see [Working With Video Textures](https://luma.gl/next/docs/api-guide/gpu/gpu-textures.md#video-frames).
 
 ## Usage[​](#usage "Direct link to Usage")
 

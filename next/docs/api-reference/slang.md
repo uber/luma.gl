@@ -6,6 +6,16 @@ ExperimentalSince v10
 
 `@luma.gl/slang` transpiles a subset of Slang shader source to WGSL or GLSL. It runs in browsers and Node.js without runtime dependencies, a native compiler, or WebAssembly.
 
+## Feature card[​](#feature-card "Direct link to Feature card")
+
+**[Compile render shaders](#compile-your-first-shader)**&#x47;enerate WGSL or GLSL ES 3.00 from supported Slang source.
+
+**[Compile compute shaders](#compatibility-and-limits)**&#x54;arget WebGPU compute and storage operations.
+
+**[Integrate shader modules](#named-imports-and-native-shader-contracts)**&#x55;se named imports and native WGSL or GLSL implementations.
+
+[Compare rendering and visualization support](https://luma.gl/next/docs/capabilities/rendering-visualization.md).
+
 The package explores a smaller compiler for web applications where download size matters. Note that the Slang project provides a fully featured [WebAssembly compiler](https://github.com/shader-slang/slang/blob/master/docs/building.md#webassembly-build) but its large bundle size can be a barrier for web applications. See the [bundle size comparison](#bundle-size) for measured sizes.
 
 ### Slang Shaders

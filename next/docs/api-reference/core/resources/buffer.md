@@ -4,7 +4,7 @@
 
 Holds a block of GPU memory. The length of a buffer cannot be changed after creation.
 
-See also [Using GPU Buffers](https://luma.gl/next/docs/api-guide/gpu/gpu-buffers.md) and [GPU Commands](https://luma.gl/next/docs/api-guide/gpu/gpu-commands.md) for when buffer operations should use direct resource methods versus explicit command encoding.
+See also [Using GPU Buffers](https://luma.gl/next/docs/api-guide/gpu/gpu-memory.md#storage-and-copies) and [GPU Commands](https://luma.gl/next/docs/api-guide/gpu/gpu-commands.md) for when buffer operations should use direct resource methods versus explicit command encoding.
 
 **Buffer**
 

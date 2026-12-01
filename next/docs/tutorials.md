@@ -1,4 +1,4 @@
-# Fundamentals
+# Tutorials
 
 [Overview](https://luma.gl/next/docs/tutorials.md)[Triangle](https://luma.gl/next/docs/tutorials/hello-triangle.md)[Cube](https://luma.gl/next/docs/tutorials/hello-cube.md)[Instancing](https://luma.gl/next/docs/tutorials/hello-instancing.md)
 
@@ -32,4 +32,4 @@ Curious where these fundamentals can take you? [Getting Started](https://luma.gl
 * The backend selector reflects the backends supported by each example.
 * Full source links point to the same files rendered in the documentation.
 
-After the course, use [What's Next?](https://luma.gl/next/docs/tutorials/whats-next.md) to choose a deeper API guide or a larger example. Ready to work with the code on your own machine? The [Installing guide](https://luma.gl/next/docs/developer-guide/installing.md) takes you from an empty project to your first rendered frame.
+After the course, explore the [API guides](https://luma.gl/next/docs/api-guide.md) or browse the [examples](https://luma.gl/next/examples). The [developer guide](https://luma.gl/next/docs/developer-guide.md) covers debugging, profiling, and bundling. Ready to work with the code on your own machine? The [Installing guide](https://luma.gl/next/docs/developer-guide/installing.md) takes you from an empty project to your first rendered frame.

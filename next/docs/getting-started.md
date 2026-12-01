@@ -12,7 +12,7 @@ cd luma-demo
 npm install @luma.gl/core @luma.gl/engine
 ```
 
-Use matching versions of the luma.gl packages. See [Installing](https://luma.gl/next/docs/developer-guide/installing.md) for other package managers and smaller installations.
+Use matching versions of the luma.gl packages. Both adapters are included with Core. See [Installing](https://luma.gl/next/docs/developer-guide/installing.md) for other package managers and smaller installations.
 
 ## Render the triangle[​](#render-the-triangle "Direct link to Render the triangle")
 
@@ -218,11 +218,11 @@ Scroll page · Ctrl/⌘ + scroll to interact
 
 ## Next steps[​](#next-steps "Direct link to Next steps")
 
-Browse the [packages](https://luma.gl/next/docs/packages.md) to choose additional tools and integrations.
+Continue with the [Tutorials](https://luma.gl/next/docs/tutorials.md) to add geometry, lighting, and GPU-driven updates. For a specific task:
 
-* [Hello Cube](https://luma.gl/next/docs/tutorials/hello-cube.md) adds geometry, uniforms, and depth testing.
-* [Choosing an API layer](https://luma.gl/next/docs/api-guide.md) explains Engine, Core, and Shaders.
-* [API reference](https://luma.gl/next/docs/api-reference.md) provides exact class and resource contracts.
-* [Examples](https://luma.gl/next/examples) show larger rendering and compute workflows.
+* [Create GPU resources](https://luma.gl/next/docs/api-guide/gpu/resource-ownership.md#create-a-resource) to store vertex data or upload a texture.
+* [Compose shaders](https://luma.gl/next/docs/api-guide/shaders/shader-assembly.md) to share a shader function across models.
+* [Compute on the GPU](https://luma.gl/next/docs/api-guide/gpu/gpgpu.md) to use operation outputs as inputs to later operations.
+* [Render a first scene](https://luma.gl/next/docs/tutorials/hello-triangle.md) to explore the triangle and its source interactively.
 
-[Learn**Learn the fundamentals**Learn more about the luma.gl API and explore how to render a cube using the Core and Engine APIsAPI overview, Core, Engine](https://luma.gl/next/docs/fundamentals)[Framework capabilities**Explore the complete feature set**See how GPU-native data, large-scale visualization, compute pipelines, portable rendering, and visual effects fit together.Packages, techniques, and maturity](https://luma.gl/next/docs/capabilities)[Explore**Explore the tutorials**Learn how various GPU techniques work in luma.glInstancing, Lighting, glTF](https://luma.gl/next/docs/tutorials)[See it in action**Explore live GPU examples**Launch interactive scenes for lighting, oceans, fire, Gaussian splats, effects, and data visualization.Interactive examples in your browser](https://luma.gl/next/examples)[Design and concepts**Browse the API guides**Understand the Engine, portable GPU, and Shader APIs before choosing individual resources.Task-oriented explanations](https://luma.gl/next/docs/api-guide)[Look up details**Use the API reference**Find packages, classes, resource methods, accepted formats, and backend-specific behavior.Organized by npm package](https://luma.gl/next/docs/api-reference)
+See [Packages and backends](https://luma.gl/next/docs/packages-and-backends.md) to choose imports and compare WebGPU with WebGL 2.

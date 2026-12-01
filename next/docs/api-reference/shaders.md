@@ -6,6 +6,20 @@
 
 `@luma.gl/shaders` assembles reusable shader behavior. It resolves module dependencies, typed props and bindings, injection targets, injections, and plugins into shader source. It does not create a device or compile shaders itself. The generated Shaders API index at `/docs/api-reference/generated/shaders` contains every public descriptor, helper, built-in module, and type with source links.
 
+## Feature card[​](#feature-card "Direct link to Feature card")
+
+**Modules and dependencies**Package shader behavior once and assemble dependencies in deterministic order.
+
+**Typed props and bindings**Describe CPU-facing configuration and shader-visible resources together.
+
+**Hooks and injections**Extend stable shader contracts without copying whole shader programs.
+
+**Plugins**Bundle modules, bindings, and source changes into configurable rendering features.
+
+**WGSL and GLSL paths**Share one feature model while supplying source for WebGPU and WebGL 2.
+
+[Compare backend support](https://luma.gl/next/docs/capabilities/rendering-visualization.md).
+
 ## How the pieces fit together[​](#how-the-pieces-fit-together "Direct link to How the pieces fit together")
 
 | Concept          | Responsibility                                                                                               | Example                                           |
@@ -121,18 +135,6 @@ Loading interactive example…
 * pipelineCompiled shader stages plus fixed GPU state used for rendering or compute work.
 
   Compiled shader stages plus fixed GPU state used for rendering or compute work.
-
-## Feature card[​](#feature-card "Direct link to Feature card")
-
-**Modules and dependencies**Package shader behavior once and assemble dependencies in deterministic order.
-
-**Typed props and bindings**Describe CPU-facing configuration and shader-visible resources together.
-
-**Hooks and injections**Extend stable shader contracts without copying whole shader programs.
-
-**Plugins**Bundle modules, bindings, and source changes into configurable rendering features.
-
-**WGSL and GLSL paths**Share one feature model while supplying source for WebGPU and WebGL 2.
 
 ## Workflows[​](#workflows "Direct link to Workflows")
 

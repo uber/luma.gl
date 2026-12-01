@@ -4,8 +4,6 @@
 
 luma.gl is part of the [Open Visualization community](https://www.openvisualization.org/), an OpenJS Foundation collaboration space that supports open governance and shared stewardship of visualization projects. Community participation and technical contributions are welcome.
 
-There are many ways to help: report a problem, improve an explanation or example, review a change, or contribute code and tests. Whether your change is small or large, we welcome your perspective.
-
 ![Participants at the 2026 Open Visualization Collaborator Summit in Zürich](/images/community/zurich-summit-2026.jpg)
 
 Participants at the 2026 Open Visualization Collaborator Summit in Zürich.

@@ -1,12 +1,28 @@
 # Core GPU API
 
-[Overview](https://luma.gl/next/docs/api-reference/core.md)[Programming guide](https://luma.gl/next/docs/api-guide/gpu.md)[Cookbook](https://luma.gl/next/docs/api-guide/gpu/cookbook.md)
+[Overview](https://luma.gl/next/docs/api-reference/core.md)[Programming guide](https://luma.gl/next/docs/api-guide/gpu.md)[Resource ownership](https://luma.gl/next/docs/api-guide/gpu/resource-ownership.md)
 
 ## Overview[​](#overview "Direct link to Overview")
 
 `@luma.gl/core` is the portable GPU layer. It gives applications one API for devices, resources, pipelines, passes, command submission, presentation, and readback across WebGPU and WebGL 2 adapters.
 
 The curated pages explain workflows and portability. The [generated API index](https://luma.gl/next/docs/api-reference/generated/core.md) is the exact, source-linked TypeScript contract.
+
+## Feature card[​](#feature-card "Direct link to Feature card")
+
+**Portable adapters**Choose WebGPU or WebGL 2 without changing the application-facing device model.
+
+**Explicit resources**Control GPU memory, usage flags, ownership, updates, and destruction.
+
+**Layouts and bindings**Connect typed application data to shader-visible attributes, uniforms, textures, and storage.
+
+**Pipelines and passes**Compile reusable GPU state and encode bounded render or compute work.
+
+**Submission and presentation**Submit command buffers, present canvas frames, and read results back deliberately.
+
+**Capabilities and validation**Inspect backend limits and features before selecting an implementation path.
+
+[Compare backend support](https://luma.gl/next/docs/capabilities/gpu-data-compute.md).
 
 ## When to use it[​](#when-to-use-it "Direct link to When to use it")
 
@@ -80,27 +96,13 @@ The learning spine is: choose an adapter and create a `Device`; create and own r
 6. reuse
 7. destroy
 
-## Feature card[​](#feature-card "Direct link to Feature card")
-
-**Portable adapters**Choose WebGPU or WebGL 2 without changing the application-facing device model.
-
-**Explicit resources**Control GPU memory, usage flags, ownership, updates, and destruction.
-
-**Layouts and bindings**Connect typed application data to shader-visible attributes, uniforms, textures, and storage.
-
-**Pipelines and passes**Compile reusable GPU state and encode bounded render or compute work.
-
-**Submission and presentation**Submit command buffers, present canvas frames, and read results back deliberately.
-
-**Capabilities and validation**Inspect backend limits and features before selecting an implementation path.
-
 ## Workflows[​](#workflows "Direct link to Workflows")
 
 1. [Learn the workflow](https://luma.gl/next/docs/api-guide/gpu.md)Build the mental model before choosing classes.
-2. [Copy a focused recipe](https://luma.gl/next/docs/api-guide/gpu/cookbook.md)Start from a complete, small task.
+2. [Record and submit commands](https://luma.gl/next/docs/api-guide/gpu/gpu-commands.md)Start from a complete, small task.
 3. [Check the complete API](https://luma.gl/next/docs/api-reference/generated/core.md)Confirm exact types, defaults, and ownership.
 
-The [Core cookbook](https://luma.gl/next/docs/api-guide/gpu/cookbook.md) has compact recipes for initialization, upload, render, compute, readback, resize, and recovery from validation or device errors.
+The [Core cookbook](https://luma.gl/next/docs/api-guide/gpu.md#continue-by-task) has compact recipes for initialization, upload, render, compute, readback, resize, and recovery from validation or device errors.
 
 ## API index[​](#api-index "Direct link to API index")
 

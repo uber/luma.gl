@@ -99,7 +99,7 @@ The following APIs are owned by `@luma.gl/anari`.
 
 Experimental modules follow the same ownership model as the rest of luma.gl: callers own the frame loop and command submission unless a reference explicitly says otherwise. GPU Core contributors declare work but do not submit it. Renderer and simulation references state which resources they own, borrow, cache, or expose.
 
-Use the [shared glossary](https://luma.gl/next/docs/glossary.md) for resource, ownership, binding, pipeline, pass, submission, data hazard, indirect work, and GPU residency terminology.
+Use [Terminology](https://luma.gl/next/docs/terminology.md) for resource, ownership, binding, pipeline, pass, submission, data hazard, indirect work, and GPU residency terminology.
 
 ## Limits and compatibility[​](#limits-and-compatibility "Direct link to Limits and compatibility")
 

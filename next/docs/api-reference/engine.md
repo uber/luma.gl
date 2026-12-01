@@ -6,6 +6,22 @@
 
 `@luma.gl/engine` turns common rendering patterns into reusable classes. `Geometry` describes CPU-side attributes, `ShaderInputs` manages shader-module values, and `Model` connects them to Core resources, pipelines, bindings, and draw calls while tracking redraw needs. The generated Engine API index at `/docs/api-reference/generated/engine` contains every public value and TypeScript type with source links.
 
+## Feature card[​](#feature-card "Direct link to Feature card")
+
+**Geometry**Keep CPU attributes and shader-facing GPU layouts connected without hiding either side.
+
+**Model**Own the shaders, pipeline, bindings, geometry, and draw contract for one rendered object.
+
+**Shader inputs**Update module props and bindings through one structured interface.
+
+**Demand-driven redraw**Render when visible state changes instead of continuously burning GPU time.
+
+**Interaction and scenes**Compose picking, controls, hierarchy, and reusable scenegraph nodes.
+
+**Animation, compute, and passes**Add time-varying state, GPU transforms, and postprocessing with focused helpers.
+
+[Compare backend support](https://luma.gl/next/docs/capabilities/rendering-visualization.md).
+
 ## When to use it[​](#when-to-use-it "Direct link to When to use it")
 
 Use Engine for most rendered applications. Drop to [Core](https://luma.gl/next/docs/api-reference/core.md) when you need exact resource or command control. Use [Shaders](https://luma.gl/next/docs/api-reference/shaders.md) to make shader behavior reusable. Add GPU Core only when work becomes a scheduled GPU dataflow; a single `Model` does not need a graph.
@@ -69,20 +85,6 @@ The learning spine is: geometry, shader inputs, models, redraw/frame lifecycle, 
 | Model            | Shaders + RenderPipeline + VertexArray  |
 | model.draw(pass) | Pass bindings + draw command            |
 | needsRedraw()    | Whether another submission is necessary |
-
-## Feature card[​](#feature-card "Direct link to Feature card")
-
-**Geometry**Keep CPU attributes and shader-facing GPU layouts connected without hiding either side.
-
-**Model**Own the shaders, pipeline, bindings, geometry, and draw contract for one rendered object.
-
-**Shader inputs**Update module props and bindings through one structured interface.
-
-**Demand-driven redraw**Render when visible state changes instead of continuously burning GPU time.
-
-**Interaction and scenes**Compose picking, controls, hierarchy, and reusable scenegraph nodes.
-
-**Animation, compute, and passes**Add time-varying state, GPU transforms, and postprocessing with focused helpers.
 
 ## Workflows[​](#workflows "Direct link to Workflows")
 

@@ -8,7 +8,7 @@ This guide uses **WebGPU**, an existing luma.gl `device`, and three layers:
 * **`PhysicsController`:** describes which objects move and how they collide. It prepares colliders, advances fixed steps and publishes GPU poses.
 * **`SceneRenderer`:** receives the camera, lights and target. It manages PBR models, batches compatible meshes and binds their evaluated transforms.
 
-For device setup, see [GPU initialization](https://luma.gl/next/docs/api-guide/gpu/gpu-initialization.md).
+For device setup, see [GPU initialization](https://luma.gl/next/docs/api-guide/gpu.md#create-a-device).
 
 ## 1. Describe the scene[​](#1-describe-the-scene "Direct link to 1. Describe the scene")
 

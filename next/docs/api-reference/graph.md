@@ -2,6 +2,16 @@
 
 `@luma.gl/graph` provides operations, GPU data, and execution infrastructure. Start with [Getting started with graphs](https://luma.gl/next/docs/api-reference/graph/getting-started.md) for a complete computation and cleanup example.
 
+## Feature card[​](#feature-card "Direct link to Feature card")
+
+**[Compose operations](https://luma.gl/next/docs/api-reference/graph/getting-started.md)**&#x43;onnect named inputs and outputs and reuse the compiled computation on WebGPU.
+
+**[Keep data on the GPU](https://luma.gl/next/docs/api-reference/graph/entry-points/gpu-data.md)**&#x53;hare vectors and tables across operations.
+
+**[Control execution](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-graph.md#control-flow)**&#x42;ranch or repeat work using GPU-resident scalar predicates.
+
+[Compare GPU data and compute support](https://luma.gl/next/docs/capabilities/gpu-data-compute.md).
+
 ## Choose an import[​](#choose-an-import "Direct link to Choose an import")
 
 Paths below are relative to `@luma.gl/graph`. Import from a named entry point. These are the imports used for each task in this guide.

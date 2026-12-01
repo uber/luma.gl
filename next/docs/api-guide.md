@@ -29,13 +29,13 @@ The core luma.gl API is designed to expose the capabilities of the GPU and shade
 
 Core responsibilities for any GPU library are to enable applications to perform:
 
-* [GPU initialization](https://luma.gl/next/docs/api-guide/gpu/gpu-initialization.md) - Open a GPU device and query its capabilities
-* [GPU memory management](https://luma.gl/next/docs/api-guide/gpu/gpu-memory.md) - Create, upload memory to and read from [Buffers](https://luma.gl/next/docs/api-guide/gpu/gpu-buffers.md), [Textures](https://luma.gl/next/docs/api-guide/gpu/gpu-textures.md) etc.
+* [GPU initialization](https://luma.gl/next/docs/api-guide/gpu.md#create-a-device) - Open a GPU device and query its capabilities
+* [GPU memory management](https://luma.gl/next/docs/api-guide/gpu/gpu-memory.md) - Create, upload memory to and read from [Buffers](https://luma.gl/next/docs/api-guide/gpu/gpu-memory.md#storage-and-copies), [Textures](https://luma.gl/next/docs/api-guide/gpu/gpu-textures.md) etc.
 * [GPU command encoding](https://luma.gl/next/docs/api-guide/gpu/gpu-commands.md) - Decide when to use immediate resource helpers versus explicit `CommandEncoder` recording.
-* [GPU resource management](https://luma.gl/next/docs/api-guide/gpu/gpu-resources.md) - Create `Shader`, `RenderPipeline`, `RenderPass` etc objects.
+* [GPU resource management](https://luma.gl/next/docs/api-guide/gpu/resource-ownership.md#create-a-resource) - Create `Shader`, `RenderPipeline`, `RenderPass` etc objects.
 * [GPU binding management](https://luma.gl/next/docs/api-guide/gpu/gpu-bindings.md) - Make attribute buffers, uniforms, textures, samplers available to GPU shaders.
-* [Shader execution / rendering](https://luma.gl/next/docs/api-guide/gpu/gpu-rendering.md) - Drawing into textures, running compute shaders.
-* [GPU parameter management](https://luma.gl/next/docs/api-guide/gpu/gpu-parameters.md) - Configuring blending, clipping, depth tests etc.
+* [Shader execution / rendering](https://luma.gl/next/docs/api-guide/gpu/gpu-commands.md#draw-to-a-canvas) - Drawing into textures, running compute shaders.
+* [GPU parameter management](https://luma.gl/next/docs/api-guide/gpu/gpu-commands.md#change-a-viewport-between-draws) - Configuring blending, clipping, depth tests etc.
 
 ## Shaders[​](#shaders "Direct link to Shaders")
 

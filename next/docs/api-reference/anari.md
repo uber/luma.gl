@@ -6,6 +6,16 @@ ExperimentalFrom v10
 
 `@luma.gl/anari` provides an experimental retained-mode rendering API inspired by the ANARI object model and built on luma.gl.
 
+## Feature card[​](#feature-card "Direct link to Feature card")
+
+**[Build a retained scene](https://luma.gl/next/docs/api-reference/anari/anari-scene.md)**&#x47;roup geometry, materials and lights into a world.
+
+**[Choose a renderer](https://luma.gl/next/docs/api-reference/anari/anari-rendering.md)**&#x52;ender a frame with a camera and a supported WebGPU or WebGL 2 renderer.
+
+**[Render volumes](https://luma.gl/next/docs/api-reference/anari/raymarch.md)**&#x45;xplore structured volume ray marching.
+
+[Compare rendering and visualization support](https://luma.gl/next/docs/capabilities/rendering-visualization.md).
+
 In retained mode, an application creates a scene from objects such as geometry, materials, lights, and cameras. The library retains those objects between frames; the application updates and commits their parameters when the scene changes.
 
 To render, the application combines a world, camera, and renderer in a frame and requests an image. The renderer interprets the scene using its rendering approach and supported WebGPU or WebGL 2 backend. Renderer capabilities and backend support vary.

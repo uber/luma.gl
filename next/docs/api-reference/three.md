@@ -12,6 +12,16 @@ The compute buffer bridge has a version-pinned support contract for Three.js **0
 * Use deck.gl in Three.js applications.
 * Add Three.js objects to a deck.gl application.
 
+## Feature card[​](#feature-card "Direct link to Feature card")
+
+**[Share compute buffers](#using-with-graph)**&#x55;se WebGPU results as Three.js geometry without CPU readback.
+
+**[Render with luma.gl](#using-with-core)**&#x44;raw a Three.js scene through a luma.gl backend.
+
+**[Integrate deck.gl](#using-with-deckgl)**&#x53;hare a WebGL 2 canvas or draw layers in a separate overlay.
+
+[Compare rendering and visualization support](https://luma.gl/next/docs/capabilities/rendering-visualization.md).
+
 Loading interactive example…
 
 ## Using with Graph[​](#using-with-graph "Direct link to Using with Graph")

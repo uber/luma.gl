@@ -1,6 +1,6 @@
 # Working with AI Coding Agents
 
-[Testing](https://luma.gl/next/docs/developer-guide/testing.md)[Debugging](https://luma.gl/next/docs/developer-guide/debugging.md)[Profiling](https://luma.gl/next/docs/developer-guide/profiling.md)[Bundling](https://luma.gl/next/docs/developer-guide/bundling.md)[AI agents](https://luma.gl/next/docs/developer-guide/working-with-ai.md)
+[Testing](https://luma.gl/next/docs/developer-guide/contributing.md#testing)[Debugging and profiling](https://luma.gl/next/docs/developer-guide/debugging.md)[Bundling](https://luma.gl/next/docs/developer-guide/bundling.md)[AI agents](https://luma.gl/next/docs/developer-guide/working-with-ai.md)
 
 AI coding agents can help design, implement, and debug luma.gl applications when they work from the version actually installed in the application and can observe the result in a real browser. This page describes a practical workflow for application developers first, followed by additional guidance for contributors to the luma.gl repository.
 
@@ -24,9 +24,10 @@ Give the agent the smallest API surface appropriate to the task:
 | ------------ | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | Engine API   | Building a rendered application, model, animation loop, geometry, picking, or common GPU transform  | `@luma.gl/engine` plus one or more adapters                    |
 | Core GPU API | Managing devices, buffers, textures, pipelines, bindings, render passes, or compute passes directly | `@luma.gl/core`, `@luma.gl/core/webgpu`, `@luma.gl/core/webgl` |
+| GPU Graph    | Composing reusable GPU computations with named inputs and outputs                                   | `@luma.gl/graph/gpu-graph`                                     |
 | Shader API   | Assembling reusable shader modules, hooks, plugins, or matching WGSL and GLSL implementations       | `@luma.gl/shaders`, usually with Engine or Core                |
 
-Most applications should start with `Model` and `AnimationLoop` from Engine, then use Core resources only where explicit control is useful. Shader tooling composes shader code; it does not replace Engine or Core execution. See [A Tale of Three APIs](https://luma.gl/next/docs/api-guide.md) for the complete object model.
+Most applications should start with `Model` and `AnimationLoop` from Engine, then use Core resources only where explicit control is useful. Shader tooling composes shader code; it does not replace Engine or Core execution. See [Packages and backends](https://luma.gl/next/docs/packages-and-backends.md) for package selection and backend requirements.
 
 ## Install the luma.gl skill[​](#install-the-lumagl-skill "Direct link to Install the luma.gl skill")
 
@@ -91,15 +92,3 @@ yarn website-debug --example hello-triangle --backend webgl2
 `website-debug` records the final URL, a screenshot, a WebGPU capability probe, and page diagnostics under `.playwright-artifacts/`. Ask the agent to inspect those artifacts and report concrete evidence instead of concluding that a browser task passed because the process exited successfully.
 
 Before merge, follow the checks required by `AGENTS.md`. In particular, targeted tests do not replace the final repository `yarn build` and `yarn test` gates. This workflow does not add an AI disclosure requirement or otherwise change the contribution policy.
-
-## How other frameworks inform this model[​](#how-other-frameworks-inform-this-model "Direct link to How other frameworks inform this model")
-
-| Project                                                       | Forward-looking support                            | Lesson used by luma.gl                                  |
-| ------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------- |
-| [Next.js](https://nextjs.org/blog/agentic-future)             | Agent-oriented documentation and upgrade workflows | Make version-aware framework knowledge easy to retrieve |
-| [Nuxt](https://nuxt.com/docs/4.x/guide/ai/llms-txt)           | Documented `llms.txt` variants for agent context   | Publish a curated index and page-level Markdown         |
-| [Svelte](https://svelte.dev/llms.txt)                         | A public machine-readable documentation index      | Give agents stable, direct documentation URLs           |
-| [TanStack](https://tanstack.com/intent/latest/docs/overview)  | Intent and procedural guidance beyond API lookup   | Encode task routing and judgment in a skill             |
-| [MapLibre](https://github.com/maplibre/maplibre-agent-skills) | Installable framework-specific Agent Skills        | Ship the skill with the framework source                |
-
-luma.gl combines these ideas into four layers: accurate human documentation, raw Markdown plus `llms.txt` for knowledge retrieval, one installable skill for procedural work, and an offline corpus for manually comparing agent behavior. The repository documents the [evaluation protocol](https://github.com/visgl/luma.gl/blob/master/test/llm/README.md); CI validates the corpus but does not invoke a model. An embedded assistant, MCP server, additional specialized skills, and a monolithic `llms-full.txt` are intentionally deferred until evaluation or runtime-observability evidence shows they are needed.

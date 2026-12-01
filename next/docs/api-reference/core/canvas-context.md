@@ -105,7 +105,7 @@ const device = await luma.createDevice({
 
 `device.preferredColorFormat` becomes `'rgba16float'` for the HDR device. Render pipelines, offscreen passes, and the final fragment shader must preserve values above `1.0`; an SDR tone mapping curve that clamps every channel defeats HDR presentation even with an HDR canvas.
 
-On non-HDR displays, use the normal 8-bit presentation format and standard tone mapping. WebGL can use floating-point intermediate textures when supported, but HDR canvas presentation is currently a WebGPU feature. See [High-dynamic-range presentation](https://luma.gl/next/docs/api-guide/gpu/gpu-rendering.md#high-dynamic-range-presentation) for the complete rendering pipeline and fallback guidance.
+On non-HDR displays, use the normal 8-bit presentation format and standard tone mapping. WebGL can use floating-point intermediate textures when supported, but HDR canvas presentation is currently a WebGPU feature. See [High-dynamic-range presentation](https://luma.gl/next/docs/api-guide/gpu/gpu-commands.md#draw-to-a-canvas) for the complete rendering pipeline and fallback guidance.
 
 Use a device's default canvas context to render into the associated canvas
 

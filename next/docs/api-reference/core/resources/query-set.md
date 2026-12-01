@@ -4,7 +4,7 @@
 
 A `QuerySet` stores asynchronous GPU query results.
 
-For guidance on how this data is used for profiling in luma.gl, see [Performance Profiling](https://luma.gl/next/docs/developer-guide/profiling.md). For guidance on how queries fit into explicit command streams, see [GPU Commands](https://luma.gl/next/docs/api-guide/gpu/gpu-commands.md).
+For guidance on how this data is used for profiling in luma.gl, see [Performance Profiling](https://luma.gl/next/docs/developer-guide/debugging.md#measure-time-and-memory). For guidance on how queries fit into explicit command streams, see [GPU Commands](https://luma.gl/next/docs/api-guide/gpu/gpu-commands.md).
 
 * Use `type: 'occlusion'` to count samples that pass depth/stencil tests.
 * Use `type: 'timestamp'` to profile GPU work durations.

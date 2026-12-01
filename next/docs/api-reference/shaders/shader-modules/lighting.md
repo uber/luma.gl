@@ -310,4 +310,4 @@ LTC supports diffuse, isotropic GGX and clearcoat. Disk emitters use an inscribe
 
 Area lights are not evaluated by Lambert, Phong or Gouraud. Neither LTC nor the numerical fallback provides shadows or indirect illumination.
 
-For the LTC paper citation, fitted-table provenance and retained license notice, see [Attributions and Credits](https://luma.gl/next/docs/credits.md#area-lighting-ltc).
+For the LTC paper citation, fitted-table provenance and retained license notice, see [Attribution](https://luma.gl/next/docs/references-and-credits.md#area-lighting-ltc).

@@ -1,6 +1,6 @@
 # Stencil buffers
 
-[Overview](https://luma.gl/next/docs/api-guide/gpu.md)[Rendering](https://luma.gl/next/docs/api-guide/gpu/gpu-rendering.md)[Antialiasing](https://luma.gl/next/docs/api-guide/gpu/gpu-antialiasing.md)[Parameters](https://luma.gl/next/docs/api-guide/gpu/gpu-parameters.md)[Depth buffers](https://luma.gl/next/docs/api-guide/gpu/depth-buffers.md)[Stencil buffers](https://luma.gl/next/docs/api-guide/gpu/stencil-buffers.md)[Bindings](https://luma.gl/next/docs/api-guide/gpu/gpu-bindings.md)
+[Overview](https://luma.gl/next/docs/api-guide/gpu.md)[Commands and passes](https://luma.gl/next/docs/api-guide/gpu/gpu-commands.md)[Antialiasing](https://luma.gl/next/docs/api-guide/gpu/gpu-antialiasing.md)[Depth buffers](https://luma.gl/next/docs/api-guide/gpu/depth-buffers.md)[Stencil buffers](https://luma.gl/next/docs/api-guide/gpu/stencil-buffers.md)[Bindings](https://luma.gl/next/docs/api-guide/gpu/gpu-bindings.md)
 
 A stencil attachment stores a small unsigned integer at each framebuffer sample. Draws can label samples, test those labels, and update them. Use the labels to clip one draw to the shape of another, reserve bits for independent effects, or count coverage.
 
@@ -185,7 +185,7 @@ Use a single color attachment for portable color write masks. With multiple colo
 * When changing passes, verify the reader loads stencil and uses the reference and read mask you expect.
 * Visualize a mask by drawing a solid color through the stencil comparison. For a regression test, read back the resulting color pixels.
 
-See also [GPU parameters](https://luma.gl/next/docs/api-guide/gpu/gpu-parameters.md), the [RenderPass API](https://luma.gl/next/docs/api-reference/core/resources/render-pass.md), and the [WebGPU depth/stencil state specification](https://www.w3.org/TR/webgpu/#depth-stencil-state).
+See also [GPU parameters](https://luma.gl/next/docs/api-guide/gpu/gpu-commands.md#change-a-viewport-between-draws), the [RenderPass API](https://luma.gl/next/docs/api-reference/core/resources/render-pass.md), and the [WebGPU depth/stencil state specification](https://www.w3.org/TR/webgpu/#depth-stencil-state).
 
 ## Read stencil in a shader[​](#read-stencil-in-a-shader "Direct link to Read stencil in a shader")
 

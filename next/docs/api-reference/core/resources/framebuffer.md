@@ -2,7 +2,7 @@
 
 [CanvasContext](https://luma.gl/next/docs/api-reference/core/canvas-context.md)[PresentationContext](https://luma.gl/next/docs/api-reference/core/presentation-context.md)[Framebuffer](https://luma.gl/next/docs/api-reference/core/resources/framebuffer.md)
 
-A `Framebuffer` groups color and optional depth/stencil texture views for a [RenderPass](https://luma.gl/next/docs/api-reference/core/resources/render-pass.md). Clear values and draw state belong to the pass. See the [rendering guide](https://luma.gl/next/docs/api-guide/gpu/gpu-rendering.md) for the workflow.
+A `Framebuffer` groups color and optional depth/stencil texture views for a [RenderPass](https://luma.gl/next/docs/api-reference/core/resources/render-pass.md). Clear values and draw state belong to the pass. See the [rendering guide](https://luma.gl/next/docs/api-guide/gpu/gpu-commands.md#draw-to-a-canvas) for the workflow.
 
 ## Usage[​](#usage "Direct link to Usage")
 

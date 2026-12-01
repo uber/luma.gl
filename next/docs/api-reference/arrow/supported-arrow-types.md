@@ -669,7 +669,7 @@ For portable WebGPU layouts, prefer `Float32` for `vec3<f32>` attributes or pad 
 
 * [GPU Table Lifecycle](https://luma.gl/next/docs/api-reference/experimental/gpu-tables/gpu-table-lifecycle.md)
 * [Attributes](https://luma.gl/next/docs/api-guide/gpu/gpu-attributes.md)
-* [Storage Buffers](https://luma.gl/next/docs/api-guide/gpu/gpu-storage-buffers.md)
+* [Storage Buffers](https://luma.gl/next/docs/api-guide/gpu/gpu-memory-layouts.md#bind-shader-inputs)
 * [GPUInputSchema](https://luma.gl/next/docs/api-reference/experimental/gpu-tables/gpu-input-schema.md)
 * [ShaderLayout](https://luma.gl/next/docs/api-reference/core/shader-layout.md)
 * [BufferLayout](https://luma.gl/next/docs/api-reference/core/buffer-layout.md)

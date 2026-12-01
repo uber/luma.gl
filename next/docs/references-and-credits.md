@@ -1,10 +1,10 @@
-# References and credits
+# Attribution
 
 luma.gl grows from the work of many people: library authors, graphics researchers, standards contributors, artists, educators, and the developers who maintain the web graphics ecosystem. We are grateful for the code, ideas, tools, and freely available examples that make this project possible.
 
 This guide distinguishes adapted source, research implemented independently, inspiration, standards compatibility, and separately installed dependencies. The package notices contain redistribution terms; the acknowledgments here also recognize contributions that go beyond license requirements.
 
-For feature-specific literature and detailed scientific citations, see [Attributions and credits](https://luma.gl/next/docs/credits.md).
+Full terms are recorded in the [repository license](https://github.com/visgl/luma.gl/blob/master/LICENSE), source headers, and package notices.
 
 ## Origins and community[​](#origins-and-community "Direct link to Origins and community")
 
@@ -14,7 +14,7 @@ luma.gl began as an ES6 port of **Nicolas Garcia Belmonte's PhiloGL**, developed
 
 ## Package source inventory[​](#package-source-inventory "Direct link to Package source inventory")
 
-Every public package ships a `THIRD-PARTY-NOTICES.md` index, the repository license, and applicable full notices. The links below identify affected source, upstream terms, known revisions, and changes. Unknown historical revisions are marked explicitly rather than inferred from current upstream releases. The website also distributes [standalone example notices](https://luma.gl/next/assets/files/THIRD-PARTY-NOTICES-e41d35edaefca06be9a0c80a95b9c63b.txt).
+Every public package ships a `THIRD-PARTY-NOTICES.md` index, the repository license, and applicable full notices. The links below identify affected source, upstream terms, known revisions, and changes. Unknown historical revisions are marked explicitly rather than inferred from current upstream releases. The website also distributes [standalone example notices](https://luma.gl/next/assets/files/THIRD-PARTY-NOTICES-574db5928bc5ab8adfe45dffe559f7ed.txt).
 
 | Package                                                                                                            | Contributions and foundations                                                                                                                                    |
 | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -30,29 +30,31 @@ Every public package ships a `THIRD-PARTY-NOTICES.md` index, the repository lice
 
 The ANARI workspace explores the **Khronos ANARI** object model. Standards inspiration and format support do not imply certification, affiliation, or endorsement. Package boundaries can change: primitive generation has moved to math.gl; its TDL and PhiloGL history remains part of luma.gl's lineage.
 
-## Graphics implementations and educational foundations[​](#graphics-implementations-and-educational-foundations "Direct link to Graphics implementations and educational foundations")
+## Adapted implementations and data[​](#adapted-implementations-and-data "Direct link to Adapted implementations and data")
 
-* **Evan Wallace** made [glfx.js](https://github.com/evanw/glfx.js) available with clear, compact image-processing shaders. The classic adjustment, blur, warp, and artistic filters retain that implementation lineage through luma.gl's shader-pass interfaces. The repository license also acknowledges adapted [three.js](https://github.com/mrdoob/three.js) postprocessing work.
-* **Gregg Tavares** and the [webgpu-utils](https://github.com/greggman/webgpu-utils) contributors supplied the mipmap implementation foundation. His web graphics teaching and utilities help make the underlying APIs accessible.
-* **Mohamad Moneimne and contributors** supplied the historical [glTF-WebGL-PBR reference shader](https://github.com/KhronosGroup/glTF-Sample-Viewer/tree/88eda8c5358efe03128b72b6c5f5f6e5b6d023e1). Both GLSL and WGSL adaptations preserve its 2016–2017 MIT terms. The modern Sample Viewer's later Apache license does not replace that historical license.
-* **Ricardo Cabello (mrdoob) and the three.js contributors** provided the text geometry, font loading, curves, extrusion, and half-float conversion foundations. **MAGENTA Ltd.** supplied the font data behind Helvetiker; its embedded font permission terms are retained separately from the code's MIT license.
-* **Google's TDL contributors** supplied the acknowledged plane, sphere, and truncated-cone primitive lineage. Porting, moving, or replacing these helpers does not erase their contribution.
-* **NVIDIA's FXAA authors** and the **Cesium contributors** supplied the FXAA 3.11 shader lineage. The retained source records luma.gl's sampling, alpha, and luminance modifications; package notices preserve NVIDIA and Cesium terms.
-* **Mikola Lysenko and regl contributors**, **wwwtyro**, and the **Babylon.js Spector.js contributors** supplied useful WebGL compatibility and debugging foundations. These source adaptations are recorded in the core package notices.
-* **Benjamin Wasty** supplied [gltf-loader-ts](https://github.com/bwasty/gltf-loader-ts) schema types, retained through loaders.gl and now adapted in luma.gl’s glTF package. Its MIT notice accompanies both schema files and the package.
-* **World Labs and Spark contributors** supplied RAD opacity and Gaussian support behavior adapted for luma.gl's paged splat rendering. This acknowledgment describes retained implementation work, beyond compatibility with Spark data.
+| Source                                                                                                                                                             | Use in luma.gl                                                                                             | Attribution and license references                                                                                                                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [PhiloGL](https://github.com/philogb/philogl)                                                                                                                      | Historical foundations retained in luma.gl.                                                                | Sencha Labs, 2013; MIT terms recorded in the repository license.                                                                                                                                                                                                                                                       |
+| [three.js](https://github.com/mrdoob/three.js)                                                                                                                     | Adapted post-processing code, text geometry and font/path utilities, and half-float conversion.            | Ricardo Cabello (mrdoob) and the three.js contributors. MIT. The repository license and the affected source headers identify these adaptations.                                                                                                                                                                        |
+| [Historical Khronos glTF-WebGL-PBR shader](https://github.com/KhronosGroup/glTF-Sample-Viewer/blob/88eda8c5358efe03128b72b6c5f5f6e5b6d023e1/shaders/pbr-frag.glsl) | Foundation of the shared GLSL and WGSL PBR material shaders.                                               | Mohamad Moneimne and Contributors, 2016–2017; the incorporated revision is MIT-licensed. See the [PBR attribution](https://luma.gl/next/docs/api-reference/shaders/shader-modules/pbr-material.md#attribution) for the historical license and later upstream licensing changes.                                   |
+| [LTC fitting data](https://github.com/selfshadow/ltc_code/tree/31e5e96b54f98f33098f8503003119ba2231a1c6)                                                           | Precomputed GGX lookup coefficients for optional linearly transformed cosine area-light shading.           | Eric Heitz, Jonathan Dupuy, Stephen Hill and David Neubelt, 2017. The [upstream notice](https://github.com/selfshadow/ltc_code/blob/31e5e96b54f98f33098f8503003119ba2231a1c6/LICENSE) is retained as `LTC-LICENSE.txt` with the data. It includes a paper-citation condition; see [Area lighting](#area-lighting-ltc). |
+| [webgpu-utils](https://github.com/greggman/webgpu-utils)                                                                                                           | Adapted WebGPU mipmap generation.                                                                          | Gregg Tavares and the webgpu-utils contributors, 2022. MIT. His educational materials also helped make the web graphics APIs accessible. The implementation preserves its upstream copyright.                                                                                                                          |
+| [FXAA pass](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/effects/passes/postprocessing/fxaa/fxaa.ts)                                            | FXAA 3.11 adapted through the Cesium WebGL implementation, with changes to sampling, alpha, and luminance. | NVIDIA CORPORATION, 2014–2015. The source retains NVIDIA’s full notice and records the Cesium Apache-2.0 adaptation lineage.                                                                                                                                                                                           |
+| [Spark](https://github.com/sparkjsdev/spark)                                                                                                                       | Adapted Gaussian-splat rendering and level-of-detail behavior, including RAD opacity/support behavior.     | WORLD LABS TECHNOLOGIES, INC., 2025; MIT. Attribution is retained in the repository license and relevant splat sources.                                                                                                                                                                                                |
+| [Parcels `AdvectionRK45`](https://github.com/Parcels-code/Parcels/blob/8584c09a4189ed29a49aa980b9830a2379e42c65/src/parcels/kernels/_advection.py)                 | Adapted RKF45 stages and controller for the scientific flow tracer.                                        | Parcels team, 2025; MIT. The shader retains the notice, which also ships as `simulation/PARCELS-LICENSE.txt`. See the [flow tracer documentation](https://luma.gl/next/docs/api-reference/experimental/scientific-flow-tracer.md).                                                                                |
+| [deck.gl](https://github.com/visgl/deck.gl) and [deck.gl-community](https://github.com/visgl/deck.gl-community)                                                    | Adapted browser text-atlas, text-layout, and glyph-range utilities.                                        | The corresponding source headers record the MIT-licensed adaptations.                                                                                                                                                                                                                                                  |
+| [gl-format-compiler-error](https://github.com/wwwtyro/gl-format-compiler-error)                                                                                    | Reference for parsing WebGL shader compiler diagnostics.                                                   | Recorded as a public-domain source in the compiler-log parser.                                                                                                                                                                                                                                                         |
+| [Spector.js](https://github.com/BabylonJS/Spector.js) and [gltf-loader-ts](https://github.com/bwasty/gltf-loader-ts)                                               | Upstream sources for the Spector integration declarations and glTF schema types, respectively.             | Babylon.js contributors supplied the Spector declarations. Benjamin Wasty’s MIT-licensed glTF schema types came through loaders.gl. Their notice accompanies the schema sources and package.                                                                                                                           |
+| [glfx.js](https://github.com/evanw/glfx.js)                                                                                                                        | Classic adjustment, blur, warp, and artistic filters.                                                      | Evan Wallace supplied the image-processing shaders adapted through luma.gl’s shader-pass interfaces.                                                                                                                                                                                                                   |
+| Google TDL                                                                                                                                                         | Plane, sphere, and truncated-cone primitive geometry.                                                      | Google’s TDL contributors developed the original primitive helpers.                                                                                                                                                                                                                                                    |
+| regl                                                                                                                                                               | WebGL compatibility polyfills.                                                                             | Mikola Lysenko and the regl contributors. See the [core notice index](https://github.com/visgl/luma.gl/blob/master/modules/core/THIRD-PARTY-NOTICES.md).                                                                                                                                                               |
+| Helvetiker                                                                                                                                                         | Embedded font data.                                                                                        | MAGENTA Ltd. supplied the font. Its own permission terms accompany the font data.                                                                                                                                                                                                                                      |
 
 ## Research and algorithm references[​](#research-and-algorithm-references "Direct link to Research and algorithm references")
 
 Research credit and source-code provenance are complementary. These works explain important ideas used by the rendering and compute features:
 
-* **Brian Karis**, [Real Shading in Unreal Engine 4](https://blog.selfshadow.com/publications/s2013-shading-course/karis/s2013_pbs_epic_notes_v2.pdf); **Brent Burley**, [Physically-Based Shading at Disney](https://blog.selfshadow.com/publications/s2012-shading-course/burley/s2012_pbs_disney_brdf_notes_v3.pdf); and **Christophe Schlick**, *An Inexpensive BRDF Model for Physically-based Rendering*. See the [PBR material reference](https://luma.gl/next/docs/api-reference/shaders/shader-modules/pbr-material.md) for their relationship to the shader.
-
-* **Eric Heitz, Jonathan Dupuy, Stephen Hill, and David Neubelt**, [Real-Time Polygonal-Light Shading with Linearly Transformed Cosines](https://eheitzresearch.wordpress.com/415-2/), ACM Transactions on Graphics (SIGGRAPH 2016), 35(4), 2016. Their GGX fit data supplies area-light shading tables, pinned to selfshadow/ltc\_code commit `31e5e96b54f98f33098f8503003119ba2231a1c6`. The full LTC terms and required paper citation ship beside the source and with standalone distribution notices.
-
 * **The PROJ contributors** document the projection formulas, unit conversions, and published Krüger coefficient matrices referenced by GPU projection kernels. The [projection documentation](https://proj.org/en/stable/operations/projections/index.html) supplies mathematical references, distinct from source-code adaptation.
-
-* **Bernhard Kerbl, Georgios Kopanas, Thomas Leimkühler, and George Drettakis**, [3D Gaussian Splatting for Real-Time Radiance Field Rendering](https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/), established the rendering representation behind Gaussian-splat workflows. This citation does not imply redistribution of their reference implementation.
 
 * **NVIDIA and the RAPIDS contributors** pioneered GPU-resident analysis through [cuDF](https://github.com/rapidsai/cudf), [cuGraph](https://github.com/rapidsai/cugraph), [cuVS](https://github.com/rapidsai/cuvs), [cuSpatial](https://github.com/rapidsai/cuspatial), [cuProj](https://github.com/rapidsai/cuproj), [cuCIM](https://github.com/rapidsai/cucim), and [cuXfilter](https://github.com/rapidsai/cuxfilter). luma.gl's related APIs document independent WebGPU implementations and their differing scope. **Crossfilter's authors and contributors** also deserve credit for coordinated, interactive filtering; see the [crossfilter attribution](https://luma.gl/next/docs/api-reference/experimental/gpu-crossfilter.md#attribution-and-feature-comparison).
 
@@ -61,6 +63,45 @@ Research credit and source-code provenance are complementary. These works explai
 * **Jeroen van der Zijp's** *Fast Half Float Conversions* is the algorithm reference cited by the three.js-derived half-float conversion utility.
 
 * **Erin Catto and the Box2D contributors** provide the [simulation timestep reference](https://box2d.org/documentation/md_simulation.html) linked by the [GPU physics guide](https://luma.gl/next/docs/api-guide/gpu/gpu-physics.md). This is a numerical/educational reference, not a claim that luma.gl redistributes Box2D.
+
+### Area lighting (LTC)[​](#area-lighting-ltc "Direct link to Area lighting (LTC)")
+
+**Eric Heitz, Jonathan Dupuy, Stephen Hill and David Neubelt.** *Real-Time Polygonal-Light Shading with Linearly Transformed Cosines.* ACM Transactions on Graphics (Proceedings of ACM SIGGRAPH 2016), 35(4), 2016. [Author project page and paper](https://eheitzresearch.wordpress.com/415-2/).
+
+luma.gl uses the fitted GGX tables from the upstream implementation for its optional LTC PBR area-light path. The LTC terms and required paper citation ship alongside the fitted tables and in the standalone distribution notices. The tables and their retained notice are distinct from the shader assembly system. The numerical area-light fallback does not require the tables. See [AreaLight and LTC PBR shading](https://luma.gl/next/docs/api-reference/shaders/shader-modules/lighting.md#arealight-and-ltc-pbr-shading).
+
+```
+@article{heitz2016ltc,
+
+  author = {Heitz, Eric and Dupuy, Jonathan and Hill, Stephen and Neubelt, David},
+
+  title = {Real-Time Polygonal-Light Shading with Linearly Transformed Cosines},
+
+  journal = {ACM Transactions on Graphics},
+
+  volume = {35},
+
+  number = {4},
+
+  year = {2016}
+
+}
+```
+
+### Physically based materials[​](#physically-based-materials "Direct link to Physically based materials")
+
+The [PBR module reference](https://luma.gl/next/docs/api-reference/shaders/shader-modules/pbr-material.md#references) records the shading literature used by the material implementation, including:
+
+* **Brian Karis.** *Real Shading in Unreal Engine 4.* SIGGRAPH 2013 course notes. [Course notes](https://blog.selfshadow.com/publications/s2013-shading-course/karis/s2013_pbs_epic_notes_v2.pdf).
+* **Brent Burley.** *Physically Based Shading at Disney.* SIGGRAPH 2012 course notes. [Course notes](https://blog.selfshadow.com/publications/s2012-shading-course/burley/s2012_pbs_disney_brdf_notes_v3.pdf).
+
+Christophe Schlick’s *An Inexpensive BRDF Model for Physically-based Rendering* also informs the material implementation. The adapted PBR source has the separate historical Khronos attribution recorded above.
+
+### Gaussian splatting[​](#gaussian-splatting "Direct link to Gaussian splatting")
+
+**Bernhard Kerbl, Georgios Kopanas, Thomas Leimkühler and George Drettakis.** *3D Gaussian Splatting for Real-Time Radiance Field Rendering.* ACM Transactions on Graphics, 42(4), 2023. [Author project page, paper and citation](https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/).
+
+This is a research reference for the Gaussian representation and rendering approach used by [luma.gl's splat renderer](https://luma.gl/next/docs/api-reference/splats.md). The Spark adaptations listed above have their own implementation credits and license.
 
 ## Standards, libraries, and tools[​](#standards-libraries-and-tools "Direct link to Standards, libraries, and tools")
 
