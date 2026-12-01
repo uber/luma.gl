@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {valueDescriptors} from '../gpu-core/gpu-graph-value';
+
 /** GPU graph authoring and command execution. */
 export {
   GPUCommandGraph,
@@ -298,3 +300,10 @@ export type {
   GPUCopyTextureNode,
   GPUDispatchNode
 } from '../gpu-core/gpu-declarative-command';
+
+// Deprecated Deck alpha.3 compatibility exports. Keep on the 10.0 patch line.
+/** @deprecated Pass scalar, vector or texture descriptors directly to the graph. */
+export const gpuGraph = {...valueDescriptors};
+
+/** @deprecated Use `graph.add(gpuGroupAggregate, props)` or `gpuGroupAggregate.bind(props)`. */
+export {GPUGraphGroupAggregation} from '../gpu-core/gpu-semantic-aggregation-operation';
