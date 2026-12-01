@@ -6,7 +6,7 @@ Pass a [`ShaderPlugin`](./shader-plugin.md) descriptor in the `plugins` array wh
 
 | Plugin | What the host shader provides |
 | --- | --- |
-| [`filterPlugin`](./shader-plugins/filter.md) | A `FILTER_POSITION` vertex target and one scalar `filterValues` attribute per value to test. |
+| [`filterPlugin`](./shader-plugins/filter.md) | **`FILTER_POSITION`** vertex shader target. **`filterValues`** scalar column, with one value tested per row. |
 | [`clipPlugin`](./shader-plugins/clip.md) | `CLIP_POSITION` and `CLIP_COLOR` targets for rectangular clipping. |
 | [`depthIntervalPlugin`](./shader-plugins/depth-interval.md) | A WGSL fragment shader and a single-sample depth texture. |
 | [`multisampledDepthIntervalPlugin`](./shader-plugins/depth-interval.md) | A WGSL fragment shader and a multisampled depth texture matching the render target's sample count. |

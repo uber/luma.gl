@@ -7,9 +7,12 @@ import TabItem from '@theme/TabItem';
 import {filterPlugin} from '@luma.gl/shaders';
 ```
 
-`filterPlugin` is a portable scalar inclusive-range filter. It declares
-the `filterValues: 'f32'` vertex input and attaches a `filter` shader module with
-`enabled`, `min`, and `max` props. Defaults are `{enabled: true, min: 0, max: 1}`.
+`filterPlugin` tests one value per row against an inclusive range.
+
+- **`FILTER_POSITION`** is the vertex shader target the host registers and calls.
+- **`filterValues`** is the scalar column. Supply one `float32` value per row through the `filterValues` vertex input.
+
+The plugin attaches a `filter` shader module with `enabled`, `min`, and `max` props. Defaults are `{enabled: true, min: 0, max: 1}`.
 
 Compatible base shaders register and call the position target:
 
