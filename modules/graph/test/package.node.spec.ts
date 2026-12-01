@@ -52,8 +52,14 @@ describe('GPU Graph package entry points', () => {
     }
   });
 
+  it('retains the two Deck alpha.3 compatibility exports on the public entry point', () => {
+    expect(graph.gpuGraph.scalar('uint32')).toEqual({type: 'scalar', format: 'uint32'});
+    expect(graph.GPUGraphGroupAggregation).toBeTypeOf('function');
+    expect(coreGraph).not.toHaveProperty('gpuGraph');
+    expect(coreGraph).not.toHaveProperty('GPUGraphGroupAggregation');
+  });
+
   it('keeps optional processing modules out of the authoring API', () => {
-    for (const entry of [graph, coreGraph]) expect('gpuGraph' in entry).toBe(false);
     expect('GPUDataFrame' in graph).toBe(false);
     expect('GPUVolume' in graph).toBe(false);
     expect('GPUScan' in graph).toBe(false);
