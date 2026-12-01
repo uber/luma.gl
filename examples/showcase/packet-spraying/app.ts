@@ -63,7 +63,7 @@ import {
   wboit,
   wboitPlugin
 } from '@luma.gl/anari';
-import type {ShaderModule, ShaderPlugin} from '@luma.gl/shaders/assembler';
+import type {ShaderModule} from '@luma.gl/shaders/assembler';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 import {type Panel, type SettingsChangeDescriptor} from '@deck.gl-community/panels';
 import {
@@ -312,11 +312,6 @@ const ADDITIVE_PARAMETERS = {
   cullMode: 'none'
 } as const satisfies RenderPipelineParameters;
 
-const networkNodePickingPlugin = {
-  name: 'networkNodePicking',
-  module: colorPicking as ShaderModule
-} as const satisfies ShaderPlugin;
-
 class InstancedMesh<
   ShaderProps extends Partial<Record<string, Record<string, unknown>>> = {app: AppUniforms}
 > {
@@ -420,7 +415,6 @@ class InstancedMesh<
         OPAQUE_REFLECTIVE: reflective && !transparent ? 1 : 0
       },
       plugins: [
-        ...(pickable ? [networkNodePickingPlugin] : []),
         ...(glass || reflective ? [opticalPointLightsPlugin] : []),
         ...(reflective ? [opticalCausticsPlugin] : []),
         ...(glass ? [glassMaterialPlugin] : []),

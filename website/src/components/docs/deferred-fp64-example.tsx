@@ -20,7 +20,7 @@ export function DeferredFP64Example({embeddedHeight = 900}: {embeddedHeight?: nu
           </div>
         }
       >
-        <LazyFP64Example autoStart embedded embeddedHeight={embeddedHeight} />
+        <LazyFP64Example embedded embeddedHeight={embeddedHeight} />
       </Suspense>
     );
   }

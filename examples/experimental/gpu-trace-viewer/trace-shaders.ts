@@ -974,6 +974,13 @@ struct DensityVertexOutput {
   let laneRange = max(viewUniforms.laneMax - viewUniforms.laneMin, 1.0);
   let laneCoordinate = viewUniforms.laneMin + viewportPosition.y * laneRange;
   let lane = u32(max(floor(laneCoordinate), 0.0));
+  let patternOffset = f32((lane * 3u) % 10u);
+  let patternColor = pluginApplyFillPattern(
+    vec4<f32>(1.0),
+    f32(viewUniforms.densityPattern),
+    input.position.xy + vec2<f32>(patternOffset, 0.0),
+    vec2<f32>(2.0, 8.0)
+  );
   let timeRange = max(viewUniforms.timeMax - viewUniforms.timeMin, 0.0001);
   let traceTime = viewUniforms.timeMin + viewportPosition.x * timeRange;
   let binCoordinate =
@@ -1005,13 +1012,6 @@ struct DensityVertexOutput {
   // Keep the density LOD at the same perceived brightness as exact span geometry.
   let densityColor = groupColor * (0.92 + intensity * 0.08);
   let color = vec4<f32>(densityColor, (0.86 + 0.04 * intensity) * densityOpacity);
-  let patternOffset = f32((lane * 3u) % 10u);
-  let patternColor = pluginApplyFillPattern(
-    vec4<f32>(color.rgb, 1.0),
-    f32(viewUniforms.densityPattern),
-    input.position.xy + vec2<f32>(patternOffset, 0.0),
-    vec2<f32>(2.0, 8.0)
-  );
   // Use thin, low-contrast marks instead of alpha gaps so the pattern cannot be mistaken for
   // thick boundaries between spans. The default diagonal pattern remains brightness-neutral.
   let patternBrightness = select(

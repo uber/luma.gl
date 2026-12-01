@@ -90,12 +90,10 @@ describe('responsive GPGPU website examples', () => {
     const examplesSource = readFileSync(WEBSITE_EXAMPLES_PATH, 'utf8');
     const deferredExampleSource = readFileSync(DEFERRED_FP64_EXAMPLE_PATH, 'utf8');
 
-    expect(examplesSource).toContain('useState(!props.embedded || autoStart)');
-    expect(examplesSource).toContain(
-      'useDeferredExampleModule(loadFP64Example, isBenchmarkRequested)'
-    );
-    expect(examplesSource).toContain('if (!isBenchmarkRequested)');
-    expect(examplesSource).toContain('Launch precision benchmark');
+    expect(examplesSource).toContain('useDeferredExampleModule(loadFP64Example)');
+    expect(deferredExampleSource).toContain('useState(false)');
+    expect(deferredExampleSource).toContain('Launch precision benchmark');
+    expect(deferredExampleSource).toContain('<LazyFP64Example embedded');
     expect(deferredExampleSource).toContain("await import('../../examples')");
     expect(deferredExampleSource).toContain('if (isRequested)');
 

@@ -276,42 +276,20 @@ describe('GPGPU example catalog navigation', () => {
     );
   });
 
-  test('shares GPGPU documentation tabs across precision guides and fp64 shader modules', () => {
-    const precisionDocuments = [
-      [
-        'api-guide/shaders/gpu-floating-point-precision.md',
-        'precision-guide',
-        '/docs/api-guide/shaders/gpu-floating-point-precision'
-      ],
-      [
-        'api-reference/shaders/shader-modules/fp64.md',
-        'fp64',
-        '/docs/api-reference/shaders/shader-modules/fp64'
-      ],
-      [
-        'api-reference/shaders/shader-modules/fp64-arithmetic.md',
-        'fp64-arithmetic',
-        '/docs/api-reference/shaders/shader-modules/fp64-arithmetic'
-      ]
+  test('shows one precision navigation bar across the guide, shader modules and benchmark', () => {
+    const pages = [
+      ['docs/api-guide/shaders/gpu-floating-point-precision.md', 'precision-guide'],
+      ['docs/api-reference/shaders/shader-modules/fp32.md', 'fp32'],
+      ['docs/api-reference/shaders/shader-modules/fp64.md', 'fp64'],
+      ['docs/api-reference/shaders/shader-modules/fp64-arithmetic.md', 'fp64-arithmetic'],
+      ['website/content/examples/experimental/fp64.mdx', 'fp64-example']
     ] as const;
-    const generalPurposeGPUTabs = readFileSync(
-      path.join(process.cwd(), 'website/src/components/docs/gpgpu-docs-tabs.tsx'),
-      'utf8'
-    );
 
-    for (const [documentPath, tabIdentifier, expectedRoute] of precisionDocuments) {
-      const documentSource = readFileSync(path.join(DOCUMENTATION_DIRECTORY, documentPath), 'utf8');
-
-      expect(documentSource).toContain(
-        "import {GPGPUDocsTabs} from '@site/src/components/docs/gpgpu-docs-tabs';"
-      );
-      expect(documentSource).toContain(`<GPGPUDocsTabs active="${tabIdentifier}" />`);
-      expect(documentSource).toContain(
-        `<ShaderModuleDocsTabs group="precision" active="${tabIdentifier}" />`
-      );
-      expect(generalPurposeGPUTabs).toMatch(
-        new RegExp(`id:\\s*['"]${tabIdentifier}['"][^}]*href:\\s*['"]${expectedRoute}['"]`)
-      );
+    for (const [file, active] of pages) {
+      const source = readFileSync(path.join(process.cwd(), file), 'utf8');
+      expect(source.match(/<\w+DocsTabs\b[^>]*\/>/g)).toEqual([
+        `<ShaderModuleDocsTabs group="precision" active="${active}" />`
+      ]);
     }
   });
 });

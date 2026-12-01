@@ -43,6 +43,8 @@ const outputTexture = renderer.render({
 });
 ```
 
+`wboitPlugin` installs the shader module. The renderer supplies the accumulation and revealage targets, blend parameters, and resolve pass. Models can share the plugin when they participate in that capture pass.
+
 The final fragment color must pass through one of the portable WGSL/GLSL helpers:
 
 ```wgsl

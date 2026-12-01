@@ -1,5 +1,5 @@
 ---
-title: FP64
+title: Mandelbrot
 description: Compare float32 and emulated float64 shader arithmetic along the same deep Mandelbrot zoom.
 sidebar_custom_props:
   backends: [webgpu, webgl2]
@@ -8,7 +8,6 @@ sidebar_custom_props:
   topics: [rendering, precision, shaders]
 ---
 
-import {ExampleHeader, ExampleStage} from '@site/src/react-luma';
 import {FP64Example} from '@site/src/examples';
 import {ShaderModuleDocsTabs} from '@site/src/components/docs/shader-module-docs-tabs';
 
@@ -16,36 +15,4 @@ import {ShaderModuleDocsTabs} from '@site/src/components/docs/shader-module-docs
   <ShaderModuleDocsTabs group="precision" active="fp64-example" />
 </div>
 
-<ExampleStage>
-  <ExampleHeader
-    id="fp64"
-    directory="experimental"
-    devices={['webgl2', 'webgpu']}
-    style={{position: 'relative', padding: '0 0 12px'}}
-  >
-    <div>
-      <div style={{marginBottom: 12}}>
-        Two fragment shaders following the same Mandelbrot zoom path. The left canvas uses float32
-        arithmetic, while the right canvas uses the `fp64arithmetic` shader module from
-        `@luma.gl/shaders`.
-      </div>
-      <div style={{marginBottom: 12}}>
-        On Apple WebGPU/Metal, automatic arithmetic selection uses an integer-controlled
-        double-single implementation. That reliable path is too expensive for an iterative
-        per-pixel Mandelbrot shader, so the live FP64 pane defaults to a hybrid path on every
-        WebGPU backend: integer operations reconstruct the critical high-part residuals while
-        native `f32` accumulates lower-order terms. The benchmark still exercises the fully
-        reliable path, and its automatic mode uses classic floating-point error transforms on
-        non-Apple GPUs.
-      </div>
-      <div style={{marginBottom: 12}}>
-        The opt-in WebGPU benchmark below the canvases compares automatic selection, classic,
-        hybrid, fully integer-controlled, and native float32 arithmetic for add, multiply, divide,
-        and square-root compute workloads. It reports timing and numerical error together; the
-        results are diagnostic and do not impose performance thresholds.
-      </div>
-    </div>
-  </ExampleHeader>
-
-  <FP64Example />
-</ExampleStage>
+<FP64Example />

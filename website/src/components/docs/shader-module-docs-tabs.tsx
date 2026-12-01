@@ -41,14 +41,14 @@ const SHADER_MODULE_DOCS_TABS: Record<ShaderModuleDocsTabGroupId, ShaderModuleDo
     },
     {
       id: 'fp64-example',
-      label: 'Mandelbrot & Benchmarks',
+      label: 'Mandelbrot',
       href: '/examples/experimental/fp64'
     }
   ],
   lighting: [
-    {id: 'unlit-material', label: 'unlitMaterial', href: '/docs/api-reference/shaders/shader-modules/unlit-material'},
     {id: 'lighting', label: 'lighting', href: '/docs/api-reference/shaders/shader-modules/lighting'},
     {id: 'dirlight', label: 'dirlight', href: '/docs/api-reference/shaders/shader-modules/dirlight'},
+    {id: 'unlit-material', label: 'unlitMaterial', href: '/docs/api-reference/shaders/shader-modules/unlit-material'},
     {
       id: 'lambert-material',
       label: 'lambertMaterial',

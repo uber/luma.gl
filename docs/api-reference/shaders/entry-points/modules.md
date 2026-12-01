@@ -10,6 +10,9 @@ const modules = [sampleCount > 1 ? multisampledDepthInterval : depthInterval];
 
 ## Module catalog
 
-- [Precision and utility](../sections/precision-and-utility.md)
-- [Lighting and materials](../sections/lighting-and-materials.md)
-- [Projection and interaction](../sections/projection-and-interaction.md)
+- [Math](../sections/math.md)
+- [Color and Depth](../sections/color-and-depth.md)
+- [Materials](../sections/materials.md)
+- [Geometry](../sections/geometry.md)
+- [Projection](../sections/projection.md)
+- [Interaction](../sections/interaction.md)

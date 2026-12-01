@@ -1,10 +1,7 @@
-import {GPGPUDocsTabs} from '@site/src/components/docs/gpgpu-docs-tabs';
 import {DeferredFP64Example} from '@site/src/components/docs/deferred-fp64-example';
 import {ShaderModuleDocsTabs} from '@site/src/components/docs/shader-module-docs-tabs';
 
 # fp64arithmetic
-
-<GPGPUDocsTabs active="fp64-arithmetic" />
 
 <ShaderModuleDocsTabs group="precision" active="fp64-arithmetic" />
 

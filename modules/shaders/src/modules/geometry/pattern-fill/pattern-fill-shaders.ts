@@ -22,15 +22,10 @@ float patternFill_stripe(float coordinate, float footprint, float width) {
     patternFill_integral(center - extent * 0.5, width)) / extent, 0.0, 1.0);
 }
 
-float patternFill_getCoverage(vec2 coordinates) {
-  float cosine = cos(patternFill.angle);
-  float sine = sin(patternFill.angle);
-  vec2 local = coordinates - patternFill.offset;
-  vec2 rotated = vec2(dot(local, vec2(cosine, sine)), dot(local, vec2(-sine, cosine)));
-  vec2 phase = rotated / max(patternFill.spacing, 0.0001);
+float patternFill_getPatternCoverage(vec2 phase, int patternType, float widthFraction) {
   // Evaluate derivatives before pattern selection so WGSL and GLSL use the same footprint.
   vec2 footprint = fwidth(phase);
-  float width = clamp(patternFill.width, 0.0, 1.0);
+  float width = clamp(widthFraction, 0.0, 1.0);
   float first = patternFill_stripe(phase.x, footprint.x, width);
   float second = patternFill_stripe(phase.y, footprint.y, width);
   vec2 cell = fract(phase + 0.5) - 0.5;
@@ -39,9 +34,18 @@ float patternFill_getCoverage(vec2 coordinates) {
   float dotMean = 3.141592653589793 * radius * radius;
   dots = mix(dots, dotMean, smoothstep(0.35, 1.0, max(footprint.x, footprint.y)));
   if (width <= 0.0) return 0.0;
-  if (patternFill.patternType == 2) return dots;
-  if (patternFill.patternType == 1) return first + second - first * second;
+  if (patternType == 2) return dots;
+  if (patternType == 1) return first + second - first * second;
   return first;
+}
+
+float patternFill_getCoverage(vec2 coordinates) {
+  float cosine = cos(patternFill.angle);
+  float sine = sin(patternFill.angle);
+  vec2 local = coordinates - patternFill.offset;
+  vec2 rotated = vec2(dot(local, vec2(cosine, sine)), dot(local, vec2(-sine, cosine)));
+  vec2 phase = rotated / max(patternFill.spacing, 0.0001);
+  return patternFill_getPatternCoverage(phase, patternFill.patternType, patternFill.width);
 }
 `;
 
@@ -65,14 +69,9 @@ fn patternFill_stripe(coordinate: f32, footprint: f32, width: f32) -> f32 {
     patternFill_integral(center - extent * 0.5, width)) / extent, 0.0, 1.0);
 }
 
-fn patternFill_getCoverage(coordinates: vec2<f32>) -> f32 {
-  let cosine = cos(patternFill.angle);
-  let sine = sin(patternFill.angle);
-  let local = coordinates - patternFill.offset;
-  let rotated = vec2<f32>(dot(local, vec2<f32>(cosine, sine)), dot(local, vec2<f32>(-sine, cosine)));
-  let phase = rotated / max(patternFill.spacing, 0.0001);
+fn patternFill_getPatternCoverage(phase: vec2<f32>, patternType: i32, widthFraction: f32) -> f32 {
   let footprint = fwidth(phase);
-  let width = clamp(patternFill.width, 0.0, 1.0);
+  let width = clamp(widthFraction, 0.0, 1.0);
   let first = patternFill_stripe(phase.x, footprint.x, width);
   let second = patternFill_stripe(phase.y, footprint.y, width);
   let cell = fract(phase + 0.5) - 0.5;
@@ -81,8 +80,17 @@ fn patternFill_getCoverage(coordinates: vec2<f32>) -> f32 {
   let dotMean = 3.141592653589793 * radius * radius;
   dots = mix(dots, dotMean, smoothstep(0.35, 1.0, max(footprint.x, footprint.y)));
   if (width <= 0.0) { return 0.0; }
-  if (patternFill.patternType == 2) { return dots; }
-  if (patternFill.patternType == 1) { return first + second - first * second; }
+  if (patternType == 2) { return dots; }
+  if (patternType == 1) { return first + second - first * second; }
   return first;
+}
+
+fn patternFill_getCoverage(coordinates: vec2<f32>) -> f32 {
+  let cosine = cos(patternFill.angle);
+  let sine = sin(patternFill.angle);
+  let local = coordinates - patternFill.offset;
+  let rotated = vec2<f32>(dot(local, vec2<f32>(cosine, sine)), dot(local, vec2<f32>(-sine, cosine)));
+  let phase = rotated / max(patternFill.spacing, 0.0001);
+  return patternFill_getPatternCoverage(phase, patternFill.patternType, patternFill.width);
 }
 `;
