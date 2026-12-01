@@ -7,7 +7,6 @@ import {
   ExampleHeader,
   ExampleLoadingIndicator,
   ExamplePage,
-  ExampleStage,
   getCanvasContainer,
   InfoBox,
   LumaExample,
@@ -2369,8 +2368,17 @@ export const FP64Example: React.FC<WebsiteExampleProps> = props => {
   const headerControlsHostId = `${instanceId}-playback`;
   const settingsHostId = `${instanceId}-settings`;
   const benchmarkHostId = `${instanceId}-benchmark`;
+  const {module, errorMessage} = useDeferredExampleModule(loadFP64Example);
+  const presentationDevice = useStore(store => store.presentationDevice);
+  const presentationDeviceError = useStore(store => store.presentationDeviceError);
+  const Renderer = module?.default;
+  const error = errorMessage || presentationDeviceError;
   return (
-    <ExampleStage style={props.embedded ? {height: 'auto'} : undefined}>
+    <ExamplePage
+      {...props}
+      runtimeState={error ? 'failed' : Renderer && presentationDevice ? 'running' : 'loading'}
+      style={{overflow: 'auto', ...props.style}}
+    >
       <ExampleHeader
         id="fp64"
         title="Mandelbrot"
@@ -2408,61 +2416,18 @@ export const FP64Example: React.FC<WebsiteExampleProps> = props => {
         </div>
       </ExampleHeader>
 
-      <FP64RenderSurface {...props} headerControlsHostId={headerControlsHostId} settingsHostId={settingsHostId} benchmarkHostId={benchmarkHostId} />
-    </ExampleStage>
-  );
-};
-
-const FP64RenderSurface: React.FC<WebsiteExampleProps & {
-  headerControlsHostId: string;
-  settingsHostId: string;
-  benchmarkHostId: string;
-}> = ({headerControlsHostId, settingsHostId, benchmarkHostId, embeddedHeight, ...props}) => {
-  const {module, errorMessage} = useDeferredExampleModule(loadFP64Example);
-  const deviceType = useStore(store => store.deviceType);
-  const presentationDevice = useStore(store => store.presentationDevice);
-  const presentationDeviceError = useStore(store => store.presentationDeviceError);
-
-  if (presentationDeviceError) {
-    return (
-      <ExamplePage
-        {...props}
-        embeddedHeight={embeddedHeight ?? (props.embedded ? 720 : undefined)}
-        runtimeState="unsupported"
-      >
-        <div role="alert">{presentationDeviceError}</div>
-      </ExamplePage>
-    );
-  }
-
-  if (errorMessage || !module) {
-    return (
-      <DeferredGPUExampleStatus
-        {...props}
-        title="64-bit GPU Precision"
-        description="Loading the interactive Mandelbrot and floating-point compute benchmark."
-        errorMessage={errorMessage}
-        embeddedHeight={embeddedHeight ?? (props.embedded ? 720 : undefined)}
-      />
-    );
-  }
-
-  return deviceType && presentationDevice ? (
-    <ReactExample
-      {...props}
-      component={module.default}
-      componentProps={{presentationDevice, settingsHostId, benchmarkHostId, headerControlsHostId}}
-      embeddedHeight={embeddedHeight ?? (props.embedded ? 720 : undefined)}
-      showStats={false}
-      style={{overflow: 'auto', ...props.style}}
-    />
-  ) : (
-    <ExamplePage
-      {...props}
-      embeddedHeight={embeddedHeight ?? (props.embedded ? 720 : undefined)}
-      runtimeState="loading"
-    >
-      <div>Initializing device...</div>
+      {error ? (
+        <div role="alert">{error}</div>
+      ) : Renderer && presentationDevice ? (
+        <Renderer
+          presentationDevice={presentationDevice}
+          settingsHostId={settingsHostId}
+          benchmarkHostId={benchmarkHostId}
+          headerControlsHostId={headerControlsHostId}
+        />
+      ) : (
+        <p role="status">Loading Mandelbrot…</p>
+      )}
     </ExamplePage>
   );
 };
