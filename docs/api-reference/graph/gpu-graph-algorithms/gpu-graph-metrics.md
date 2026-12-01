@@ -17,12 +17,12 @@ The output has one value per CSR vertex, so an expression can compare degrees ag
 and use the resulting mask to compact original vertex IDs. Declare which outputs to retain when
 compiling the graph. See [the named CSR degree example](../gpu-graph/operation-naming.md#domain-operations-and-persistent-state).
 
-## Find durable network backbones with GPUGraphAlgorithmsCoreNumber
+## Find durable network backbones with gpuCoreNumber
 
 **Question: Which vertices stay connected to a mutually supportive group after peripheral
 relationships disappear?**
 
-`GPUGraphAlgorithmsCoreNumber` separates a genuinely cohesive network backbone from a vertex that merely has
+`gpuCoreNumber` separates a genuinely cohesive network backbone from a vertex that merely has
 many fragile spokes. A vertex belongs to the **k-core** when it remains in a largest subgraph where
 every remaining vertex has at least `k` other remaining neighbors; its core number is the highest
 such `k`. An isolated vertex has core number zero.
@@ -36,17 +36,16 @@ for immediate popularity, local clustering for connections among one vertex's ne
 labels for a proposed group assignment, and core numbers for repeated structural support.
 
 ```ts
-import {GPUGraphAlgorithmsCoreNumber} from '@luma.gl/graph/gpu-graph-algorithms';
+import {gpuCoreNumber} from '@luma.gl/graph/gpu-graph-algorithms';
 
-const cores = new GPUGraphAlgorithmsCoreNumber({
+workflow.add(gpuCoreNumber, {
+  id: 'cores',
   topology,
   output: coreNumbers,
   iterations: 32,
   converged: coresConverged,
   degeneracy: maximumCoreNumber
 });
-
-cores.addToGraph(workflow);
 ```
 
 `output` is a caller-owned, packed `GPUVector<'uint32'>` with exactly one row per vertex. The
@@ -77,12 +76,12 @@ and distinct weak degree `d`, unsorted CSR deduplication and H-index selection r
 optional bounded reduction workspace when reporting degeneracy; large hubs or insufficient round
 budgets require explicit measurement rather than assumed convergence.
 
-## Measure neighborhood density with GPUGraphAlgorithmsLocalClusteringCoefficient
+## Measure neighborhood density with gpuLocalClusteringCoefficient
 
 **Question: Do this vertex's neighbors actually connect to one another, or do they only share the
 same central contact?**
 
-`GPUGraphAlgorithmsLocalClusteringCoefficient` distinguishes a tightly connected friend circle from a loose
+`gpuLocalClusteringCoefficient` distinguishes a tightly connected friend circle from a loose
 hub. A person with ten friends does not necessarily belong to a close community: if those friends
 also know one another, local clustering is high; if none of them connect, it is zero. Use the
 coefficient to identify closed friendship circles, mutually connected transaction accounts,
@@ -94,15 +93,14 @@ identifier describing a larger connected region. The coefficient describes each 
 surroundings; it does not assign community membership or optimize a global clustering objective.
 
 ```ts
-import {GPUGraphAlgorithmsLocalClusteringCoefficient} from '@luma.gl/graph/gpu-graph-algorithms';
+import {gpuLocalClusteringCoefficient} from '@luma.gl/graph/gpu-graph-algorithms';
 
-const localClustering = new GPUGraphAlgorithmsLocalClusteringCoefficient({
+workflow.add(gpuLocalClusteringCoefficient, {
+  id: 'clustering',
   topology,
   output: clusteringCoefficients,
   triangles: incidentTriangleCounts
 });
-
-localClustering.addToGraph(workflow);
 ```
 
 `output` is a caller-owned, packed `GPUVector<'float32'>` with exactly one row per vertex. The
@@ -207,7 +205,7 @@ once to internal and total edge weight. The scoring implementation contributes a
 edge to both endpoint volumes, including twice for a self-loop. Degree counts each stored slot
 once. Included vertices require community labels below the vertex count. Excluded vertices may retain
 the `0xffffffff` sentinel produced by weak components.
-Weights and scoring validity follow `GPUGraphAlgorithmsModularity`; floating-point atomics retain
+Weights and scoring validity follow `gpuModularity`; floating-point atomics retain
 the existing accumulation behavior.
 
 The adapter expands source IDs into graph-owned scratch and reuses the existing modularity

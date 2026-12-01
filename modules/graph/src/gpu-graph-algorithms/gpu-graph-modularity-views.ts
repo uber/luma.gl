@@ -3,6 +3,9 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuGraph.
 
+import type {GPUCommandNode} from '../gpu-core/gpu-command-node';
+import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
+import {gpuCommand} from '../gpu-core/gpu-command-operation';
 import {assert, type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import {
@@ -20,7 +23,7 @@ import {
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource
 } from '../gpu-core/gpu-dispatch-utils';
-import {addModularityViews} from './gpu-graph-modularity-internals';
+import {getModularityNodes} from './gpu-graph-modularity-internals';
 
 export type GPUGraphAlgorithmsModularityViews = {
   id?: string;
@@ -42,7 +45,16 @@ export function addGPUGraphAlgorithmsModularity<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   views: GPUGraphAlgorithmsModularityViews
 ): void {
-  const id = views.id ?? 'gpu-csr-modularity';
+  graph.add(getCSRModularityNodes(graph, views));
+}
+
+function getCSRModularityNodes<Parameters>(
+  graph: GPUCommandGraph<Parameters>,
+  views: GPUGraphAlgorithmsModularityViews
+): GPUCommandNode<Parameters>[] {
+  const nodes: GPUCommandNode<Parameters>[] = [];
+  // The first scratch buffer reserves this prefix, including for repeated control-flow bodies.
+  const id = graph.getUniqueResourceId((views.id ?? 'gpu-csr-modularity') + '-sources');
   const vertexCount = views.communities.length;
   const resolution = views.resolution ?? 1;
   assert(Number.isFinite(Math.fround(resolution)) && resolution >= 0);
@@ -68,7 +80,7 @@ export function addGPUGraphAlgorithmsModularity<Parameters>(
     // Output writes cannot alias any input or another output allocation.
     for (const output of outputs) if (view !== output) assert(view.buffer !== output.buffer);
   }
-  const sources = createTransientView(graph, id + '-sources', 'uint32', views.neighbors.length);
+  const sources = createTransientView(graph, id, 'uint32', views.neighbors.length);
   if (sources.length) {
     const inputs = {
       offsets: views.offsets,
@@ -105,7 +117,8 @@ fn main(@builtin(workgroup_id) workgroupId: vec3u, @builtin(local_invocation_ind
   ${views.vertexMask ? `if (accepted) { accepted = ${read('vertexMask', 'first')} != 0u && ${read('vertexMask', 'neighborVertex')} != 0u; }` : ''}
   sources[index] = select(0xffffffffu, first, accepted);
 }`;
-    graph.addComputePass({
+    nodes.push({
+      type: 'compute',
       id: id + '-expand-csr',
       resources: [
         ...entries.map(([, buffer]) => ({buffer, usage: 'storage-read' as const})),
@@ -152,22 +165,136 @@ fn main(@builtin(workgroup_id) workgroupId: vec3u, @builtin(local_invocation_ind
       length: view.length,
       data: [view]
     });
-  addModularityViews(
-    graph,
-    {
-      id,
-      vertexCount,
-      directed: views.directed ?? true,
-      resolution: Math.fround(resolution),
-      sourceVertices: vector(sources),
-      targetVertices: vector(views.neighbors),
-      edgeWeights: views.weights ? vector(views.weights) : undefined,
-      communities: views.communities,
-      vertexMask: views.vertexMask,
-      output: views.output,
-      valid: views.valid,
-      contributions: views.communityContributions
-    },
-    graph.device.limits.maxComputeWorkgroupsPerDimension
+  nodes.push(
+    ...getModularityNodes(
+      graph,
+      {
+        id,
+        vertexCount,
+        directed: views.directed ?? true,
+        resolution: Math.fround(resolution),
+        sourceVertices: vector(sources),
+        targetVertices: vector(views.neighbors),
+        edgeWeights: views.weights ? vector(views.weights) : undefined,
+        communities: views.communities,
+        vertexMask: views.vertexMask,
+        output: views.output,
+        valid: views.valid,
+        contributions: views.communityContributions
+      },
+      graph.device.limits.maxComputeWorkgroupsPerDimension
+    )
   );
+  return nodes;
 }
+
+/** Logical names of packed CSR columns and modularity results. Each accepted slot is one edge. */
+export type GPUModularityProps = {
+  id?: string;
+  offsets: string;
+  neighbors: string;
+  communities: string;
+  output: string;
+  weights?: string;
+  vertexMask?: string;
+  adjacencyMask?: string;
+  directed?: boolean;
+  resolution?: number;
+  communityContributions?: string;
+  valid?: string;
+};
+
+export const namedModularity = {
+  type: 'command-operation',
+  bind({
+    id,
+    directed,
+    resolution,
+    offsets,
+    neighbors,
+    communities,
+    output,
+    weights,
+    vertexMask,
+    adjacencyMask,
+    communityContributions,
+    valid
+  }: GPUModularityProps) {
+    const inputs = {
+      offsets,
+      neighbors,
+      communities,
+      ...(weights !== undefined && {weights}),
+      ...(vertexMask !== undefined && {vertexMask}),
+      ...(adjacencyMask !== undefined && {adjacencyMask})
+    };
+    const outputs = {
+      output,
+      ...(valid !== undefined && {valid}),
+      ...(communityContributions !== undefined && {communityContributions})
+    };
+    const inputNames = Object.values(inputs);
+    const outputNames = Object.values(outputs);
+    // Each writable port needs independent storage.
+    assert(
+      new Set(outputNames).size === outputNames.length &&
+        outputNames.every(name => !inputNames.includes(name))
+    );
+    const operationId = id ?? output + '-modularity';
+    return gpuCommand.bind({
+      id: operationId,
+      ports: {...inputs, ...outputs},
+      contract: {
+        values: [
+          ...inputNames.map(value => ({value, access: 'read' as const})),
+          ...Object.entries(outputs).map(([port, value]) => ({
+            value,
+            access: 'write' as const,
+            shape: port === 'communityContributions' ? {like: communities} : {length: 1}
+          }))
+        ],
+        outputs: ({getValue}) => {
+          for (const [port, name] of Object.entries(inputs)) {
+            const input = getValue(name);
+            assert(
+              input.type === 'vector' &&
+                input.format === (port === 'weights' ? 'float32' : 'uint32')
+            );
+          }
+          return {
+            [output]: {type: 'vector', format: 'float32', length: 1},
+            ...(valid !== undefined && {[valid]: {type: 'vector', format: 'uint32', length: 1}}),
+            ...(communityContributions !== undefined && {
+              [communityContributions]: {type: 'vector', format: 'float32'}
+            })
+          };
+        }
+      },
+      createNodes: ({graph, resolveVector}) => {
+        const packed = <Format extends 'uint32' | 'float32'>(port: string) => {
+          const vector = resolveVector<Format>(port);
+          assert(vector.data.length === 1);
+          return vector.data[0];
+        };
+        return getCSRModularityNodes(graph, {
+          id: operationId,
+          directed,
+          resolution,
+          offsets: packed<'uint32'>('offsets'),
+          neighbors: packed<'uint32'>('neighbors'),
+          communities: packed<'uint32'>('communities'),
+          output: packed<'float32'>('output'),
+          weights: weights === undefined ? undefined : packed<'float32'>('weights'),
+          vertexMask: vertexMask === undefined ? undefined : packed<'uint32'>('vertexMask'),
+          adjacencyMask:
+            adjacencyMask === undefined ? undefined : packed<'uint32'>('adjacencyMask'),
+          communityContributions:
+            communityContributions === undefined
+              ? undefined
+              : packed<'float32'>('communityContributions'),
+          valid: valid === undefined ? undefined : packed<'uint32'>('valid')
+        });
+      }
+    });
+  }
+} as const satisfies GPUGraphOperation;
