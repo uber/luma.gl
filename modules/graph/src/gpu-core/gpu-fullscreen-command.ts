@@ -35,15 +35,9 @@ type FullscreenFragment = {source: string; entryPoint?: string; shaderLayout?: S
 /** Declare a WebGPU fullscreen triangle using graph-owned attachments and named resource bindings. */
 export type GPUGraphFullscreenDrawNode<Parameters = void> = Pick<
   GPUCommandGraphRenderNode<Parameters>,
-  | 'type'
-  | 'id'
-  | 'condition'
-  | 'dependsOn'
-  | 'publication'
-  | 'description'
-  | 'requiresFrame'
-  | 'workload'
+  'id' | 'condition' | 'dependsOn' | 'publication' | 'description' | 'requiresFrame' | 'workload'
 > & {
+  readonly op: 'drawFullscreen';
   readonly attachments: {
     readonly colorAttachments: readonly GPUGraphTextureView<TextureFormatColor>[];
     readonly resolveTargets?: readonly (GPUGraphTextureView<TextureFormatColor> | null)[];
@@ -54,15 +48,16 @@ export type GPUGraphFullscreenDrawNode<Parameters = void> = Pick<
   readonly pass?:
     | Omit<RenderPassProps, 'framebuffer' | 'resolveTargets'>
     | ((parameters: Parameters) => Omit<RenderPassProps, 'framebuffer' | 'resolveTargets'>);
-  readonly command: {readonly op: 'drawFullscreen'} & (
-    | {readonly pipeline: RenderPipeline}
-    | {readonly fragment: FullscreenFragment}
+} & (
+    | {readonly pipeline: RenderPipeline; readonly fragment?: never}
+    | {readonly fragment: FullscreenFragment; readonly pipeline?: never}
   );
-};
 
 /** Create the executable lazily. The command borrows caller pipelines and owns its generated kernel. */
 export function lowerFullscreenDraw<Parameters>({
-  command,
+  op: _op,
+  pipeline,
+  fragment: fragmentDescriptor,
   inputs: declarations,
   pass,
   attachments: targets,
@@ -74,10 +69,10 @@ export function lowerFullscreenDraw<Parameters>({
     depthStencilAttachment: targets.depthStencilAttachment
   };
   const inputs = new GPURenderInputs(declarations ?? {});
-  const pipeline = 'pipeline' in command ? command.pipeline : undefined;
-  const fragment = 'fragment' in command ? {...command.fragment} : undefined;
+  const fragment = fragmentDescriptor && {...fragmentDescriptor};
   return {
     ...node,
+    type: 'render',
     attachments,
     inputs,
     workload: {operation: 'drawFullscreen', ...node.workload, commandCount: 1},

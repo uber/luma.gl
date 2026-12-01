@@ -808,11 +808,11 @@ function addShortestPathPass<Parameters>(
   props: ShortestPathPassProps
 ): void {
   const node = getGraphAlgorithmDispatch<Parameters>(props);
-  const bindings = [...node.command.bindings];
+  const bindings = [...node.bindings];
   if (props.ownedSeed !== undefined) {
     bindings.push({name: 'seeds', data: Uint32Array.of(props.ownedSeed), usage: 'storage-read'});
   }
-  commandGraph.add({...node, condition: props.condition, command: {...node.command, bindings}});
+  commandGraph.add({...node, condition: props.condition, bindings});
 }
 
 /** Plans one bounded vertex or source-edge dispatch using the owning adapter's limits. */

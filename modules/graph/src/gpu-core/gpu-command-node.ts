@@ -7,7 +7,8 @@ import {
   lowerDispatchCommand,
   type GPUGraphCopyRowsNode,
   type GPUGraphCopyTextureNode,
-  type GPUGraphDispatchNode
+  type GPUGraphDispatchNode,
+  type GPUGraphWriteBufferNode
 } from './gpu-declarative-command';
 import {lowerFullscreenDraw, type GPUGraphFullscreenDrawNode} from './gpu-fullscreen-command';
 import type {GPUCommandGraph} from './gpu-command-graph';
@@ -54,6 +55,7 @@ export type GPUCommandGraphEntry<Parameters = void> =
   | GPUGraphCopyRowsNode<Parameters>
   | GPUGraphCopyTextureNode<Parameters>
   | GPUGraphDispatchNode<Parameters>
+  | GPUGraphWriteBufferNode<Parameters>
   | GPUGraphFullscreenDrawNode<Parameters>
   | {
       getCommandNodes(
@@ -71,11 +73,13 @@ export function addGPUCommandNode<Parameters>(
     | GPUGraphCopyRowsNode<Parameters>
     | GPUGraphCopyTextureNode<Parameters>
     | GPUGraphDispatchNode<Parameters>
+    | GPUGraphWriteBufferNode<Parameters>
     | GPUGraphFullscreenDrawNode<Parameters>
 ): void {
-  if (!('compile' in node)) {
-    if (node.type === 'compute') graph.addComputePass(lowerDispatchCommand(node));
-    else if (node.type === 'render') graph.addRenderPass(lowerFullscreenDraw(node));
+  if ('op' in node) {
+    if (node.op === 'dispatch' || node.op === 'dispatchIndirect')
+      graph.addComputePass(lowerDispatchCommand(node));
+    else if (node.op === 'drawFullscreen') graph.addRenderPass(lowerFullscreenDraw(node));
     else graph.addCopyPass(lowerCopyCommand(node));
     return;
   }

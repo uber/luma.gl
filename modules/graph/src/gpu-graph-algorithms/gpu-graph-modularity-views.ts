@@ -118,17 +118,14 @@ fn main(@builtin(workgroup_id) workgroupId: vec3u, @builtin(local_invocation_ind
 }`;
     nodes.push(
       lowerDispatchCommand<Parameters>({
-        type: 'compute',
+        op: 'dispatch',
         id: `${id}-expand-csr`,
-        command: {
-          op: 'dispatch',
-          source,
-          workgroups: [dispatch.x, dispatch.y, dispatch.z],
-          bindings: [
-            ...entries.map(([name, buffer]) => ({name, buffer, usage: 'storage-read' as const})),
-            {name: 'sources', buffer: sources, usage: 'storage-write'}
-          ]
-        }
+        source,
+        workgroups: [dispatch.x, dispatch.y, dispatch.z],
+        bindings: [
+          ...entries.map(([name, buffer]) => ({name, buffer, usage: 'storage-read' as const})),
+          {name: 'sources', buffer: sources, usage: 'storage-write'}
+        ]
       })
     );
   }

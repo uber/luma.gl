@@ -293,7 +293,8 @@ export type {DispatchCommandBufferProps} from '../gpu-core/dispatch-command-buff
 export type {
   GPUGraphCopyRowsNode,
   GPUGraphCopyTextureNode,
-  GPUGraphDispatchNode
+  GPUGraphDispatchNode,
+  GPUGraphWriteBufferNode
 } from '../gpu-core/gpu-declarative-command';
 
 // Deprecated Deck alpha.3 compatibility exports. Keep on the 10.0 patch line.

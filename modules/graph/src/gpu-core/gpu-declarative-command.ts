@@ -26,21 +26,23 @@ import type {GPUCommandGraphCopyNode, GPUCommandGraphComputeNode} from './gpu-co
 import {encodeTextureCopy} from './gpu-texture-copy';
 import {getViewBinding} from './graph-data-view-utils';
 
-/** Copy equally sized rows between two fixed-width graph views. */
-export type GPUGraphCopyRowsNode<Parameters = void> = Pick<
+type CopyNodeMetadata<Parameters> = Pick<
   GPUCommandGraphCopyNode<Parameters>,
-  'type' | 'id' | 'description' | 'condition' | 'dependsOn' | 'publication' | 'requiresFrame'
-> & {
-  readonly command: {
-    readonly op: 'copyRows';
-    readonly source: GPUGraphDataView;
-    readonly destination: GPUGraphDataView;
-  };
+  'id' | 'description' | 'condition' | 'dependsOn' | 'publication' | 'requiresFrame'
+>;
+
+/** Copy equally sized rows between two fixed-width graph views. */
+export type GPUGraphCopyRowsNode<Parameters = void> = CopyNodeMetadata<Parameters> & {
+  readonly op: 'copyRows';
+  readonly source: GPUGraphDataView;
+  readonly destination: GPUGraphDataView;
 };
 
 /** Normalize row copies before scheduling so resource hazards and execution use the same views. */
 function lowerCopyRows<Parameters>({
-  command: {source, destination},
+  op: _op,
+  source,
+  destination,
   ...node
 }: GPUGraphCopyRowsNode<Parameters>): GPUCommandGraphCopyNode<Parameters> {
   const {length, rowByteLength} = source;
@@ -66,6 +68,7 @@ function lowerCopyRows<Parameters>({
   }
   return {
     ...node,
+    type: 'copy',
     resources: [
       {buffer: source, usage: 'copy-source'},
       {buffer: destination, usage: 'copy-destination'}
@@ -96,26 +99,66 @@ function lowerCopyRows<Parameters>({
 }
 
 /** Copy the selected mip and layer ranges of compatible texture views. */
-export type GPUGraphCopyTextureNode<Parameters = void> = Omit<
-  GPUGraphCopyRowsNode<Parameters>,
-  'command'
-> & {
-  readonly command: {
-    readonly op: 'copyTexture';
-    readonly source: GPUGraphTextureView;
-    readonly destination: GPUGraphTextureView;
-  };
+export type GPUGraphCopyTextureNode<Parameters = void> = CopyNodeMetadata<Parameters> & {
+  readonly op: 'copyTexture';
+  readonly source: GPUGraphTextureView;
+  readonly destination: GPUGraphTextureView;
+};
+
+/** Upload fixed-size bytes derived from the current encoding parameters. */
+export type GPUGraphWriteBufferNode<Parameters = void> = CopyNodeMetadata<Parameters> & {
+  readonly op: 'writeBuffer';
+  readonly destination: GPUGraphBufferHandle;
+  readonly byteOffset?: number;
+  readonly byteLength: number;
+  /** Packs the current run parameters without recording GPU work. */
+  readonly getData: (parameters: Parameters) => ArrayBufferView;
 };
 
 /** Normalize copy declarations before compiler scopes apply conditions and resource tracking. */
 export function lowerCopyCommand<Parameters>(
-  node: GPUGraphCopyTextureNode<Parameters> | GPUGraphCopyRowsNode<Parameters>
+  node:
+    | GPUGraphCopyTextureNode<Parameters>
+    | GPUGraphCopyRowsNode<Parameters>
+    | GPUGraphWriteBufferNode<Parameters>
 ): GPUCommandGraphCopyNode<Parameters> {
-  const {command, ...pass} = node;
-  if (command.op === 'copyRows') return lowerCopyRows({...pass, command});
-  const {source, destination} = command;
+  if (node.op === 'copyRows') return lowerCopyRows(node);
+  if (node.op === 'writeBuffer') {
+    const {op: _op, destination, byteOffset = 0, byteLength, getData, ...pass} = node;
+    // Encoder uploads copy a fixed range with four-byte alignment.
+    assert(
+      Number.isSafeInteger(byteOffset) &&
+        byteOffset >= 0 &&
+        byteOffset % 4 === 0 &&
+        Number.isSafeInteger(byteLength) &&
+        byteLength > 0 &&
+        byteLength % 4 === 0 &&
+        byteOffset + byteLength <= destination.byteLength
+    );
+    return {
+      ...pass,
+      type: 'copy',
+      resources: [{buffer: destination, usage: 'copy-destination'}],
+      workload: {operation: 'writeBuffer', commandCount: 1, writeByteLength: byteLength},
+      compile: ({device}) => ({
+        encode: ({commandEncoder, getBuffer, parameters}) => {
+          const data = getData(parameters);
+          // The returned bytes must fit the upload described when the graph was built.
+          assert(data.byteLength === byteLength);
+          device.writeBufferViaCommandEncoder(
+            commandEncoder,
+            getBuffer(destination),
+            data,
+            byteOffset
+          );
+        }
+      })
+    };
+  }
+  const {op: _op, source, destination, ...pass} = node;
   return {
     ...pass,
+    type: 'copy',
     resources: [
       {texture: source, usage: 'copy-source'},
       {texture: destination, usage: 'copy-destination'}
@@ -128,48 +171,51 @@ export function lowerCopyCommand<Parameters>(
   };
 }
 
-/** One storage binding in group zero. Array order supplies its shader binding location. */
-export type GPUGraphDispatchBufferBinding = {
+type DispatchBindingSlot = {
   readonly name: string;
+  /** WGSL bind group. Defaults to zero. */
+  readonly group?: number;
+  /** WGSL binding number. Defaults to the binding's index within its group. */
+  readonly location?: number;
+};
+
+/** A storage buffer binding and its graph access mode. */
+export type GPUGraphDispatchBufferBinding = DispatchBindingSlot & {
   readonly buffer: GPUGraphBufferHandle | GPUGraphDataView;
   readonly usage: 'storage-read' | 'storage-write' | 'storage-read-write';
 };
 
-type DispatchBinding = (
-  | GPUGraphDispatchBufferBinding
-  | {
-      readonly name: string;
-      readonly sampler: Sampler;
-      readonly samplerType?: 'filtering' | 'non-filtering' | 'comparison';
-    }
-  | {
-      readonly name: string;
-      readonly buffer: GPUGraphBufferHandle;
-      readonly usage: 'uniform';
-    }
-  | {
-      readonly name: string;
-      /** Read-only contents captured when the command enters the graph. */
-      readonly data: Uint32Array | Int32Array | Float32Array;
-      readonly usage: 'storage-read' | 'uniform';
-    }
-  | {
-      readonly name: string;
-      readonly texture: GPUGraphTextureView;
-      readonly usage: 'sampled';
-      readonly sampleType: NonNullable<
-        Extract<BindingDeclaration, {type: 'texture'}>['sampleType']
-      >;
-    }
-  | {
-      readonly name: string;
-      readonly texture: GPUGraphTextureView;
-      readonly usage: 'storage-read' | 'storage-write' | 'storage-read-write';
-    }
-) & {readonly location?: number};
+type DispatchBinding = DispatchBindingSlot &
+  (
+    | GPUGraphDispatchBufferBinding
+    | {
+        readonly sampler: Sampler;
+        readonly samplerType?: 'filtering' | 'non-filtering' | 'comparison';
+      }
+    | {
+        readonly buffer: GPUGraphBufferHandle;
+        readonly usage: 'uniform';
+      }
+    | {
+        /** Read-only contents captured when the command enters the graph. */
+        readonly data: Uint32Array | Int32Array | Float32Array;
+        readonly usage: 'storage-read' | 'uniform';
+      }
+    | {
+        readonly texture: GPUGraphTextureView;
+        readonly usage: 'sampled';
+        readonly sampleType: NonNullable<
+          Extract<BindingDeclaration, {type: 'texture'}>['sampleType']
+        >;
+      }
+    | {
+        readonly texture: GPUGraphTextureView;
+        readonly usage: 'storage-read' | 'storage-write' | 'storage-read-write';
+      }
+  );
 
 function getDispatchBindingLayout(binding: DispatchBinding, index: number): BindingDeclaration {
-  const slot = {name: binding.name, group: 0, location: binding.location ?? index};
+  const slot = {name: binding.name, group: binding.group ?? 0, location: binding.location ?? index};
   if ('sampler' in binding) return {...slot, type: 'sampler', samplerType: binding.samplerType};
   if (binding.usage === 'uniform') return {...slot, type: 'uniform'};
   if (!('texture' in binding)) {
@@ -202,7 +248,6 @@ function getDispatchBindingLayout(binding: DispatchBinding, index: number): Bind
 /** A single WGSL dispatch with direct geometry or a GPU-written indirect record. */
 export type GPUGraphDispatchNode<Parameters = void> = Pick<
   GPUCommandGraphComputeNode<Parameters>,
-  | 'type'
   | 'id'
   | 'description'
   | 'dependsOn'
@@ -212,27 +257,36 @@ export type GPUGraphDispatchNode<Parameters = void> = Pick<
   | 'requiresFrame'
   | 'kernel'
 > & {
-  readonly command: {
-    readonly source: string;
-    readonly entryPoint?: string;
-    readonly bindings: readonly DispatchBinding[];
-  } & (
-    | {readonly op: 'dispatch'; readonly workgroups: GPUComputeDispatchWorkgroups}
+  readonly source: string;
+  readonly entryPoint?: string;
+  readonly bindings: readonly DispatchBinding[];
+} & (
+    | {
+        readonly op: 'dispatch';
+        readonly workgroups: GPUComputeDispatchWorkgroups;
+        readonly buffer?: never;
+        readonly byteOffset?: never;
+      }
     | {
         readonly op: 'dispatchIndirect';
         readonly buffer: GPUGraphBufferHandle;
         readonly byteOffset?: number;
+        readonly workgroups?: never;
       }
   );
-};
 
 /** Materialize one kernel per compiled node and resolve borrowed bindings on each encoding. */
 export function lowerDispatchCommand<Parameters>({
-  command,
+  op,
+  source,
+  entryPoint,
+  bindings: bindingDescriptors,
+  workgroups: declaredWorkgroups,
+  buffer,
+  byteOffset,
   ...node
 }: GPUGraphDispatchNode<Parameters>): GPUCommandGraphComputeNode<Parameters> {
-  const {source} = command;
-  const bindings = command.bindings.map(binding =>
+  const bindings = bindingDescriptors.map(binding =>
     'data' in binding ? {...binding, data: binding.data.slice()} : {...binding}
   );
   const resources = bindings.flatMap<GPUGraphResourceUse>(binding => {
@@ -240,11 +294,8 @@ export function lowerDispatchCommand<Parameters>({
     if ('texture' in binding) return [{texture: binding.texture, usage: binding.usage}];
     return [];
   });
-  const workgroups = command.op === 'dispatch' ? ([...command.workgroups] as const) : undefined;
-  const indirect =
-    command.op === 'dispatchIndirect'
-      ? {buffer: command.buffer, offset: command.byteOffset ?? 0}
-      : undefined;
+  const workgroups = op === 'dispatch' ? ([...declaredWorkgroups] as const) : undefined;
+  const indirect = op === 'dispatchIndirect' ? {buffer, offset: byteOffset ?? 0} : undefined;
   if (indirect) {
     // One indirect dispatch reads three consecutive uint32 workgroup counts.
     assert(
@@ -256,11 +307,18 @@ export function lowerDispatchCommand<Parameters>({
     assert(node.condition?.source !== 'gpu');
     resources.push({buffer: indirect.buffer, usage: 'indirect'});
   }
+  const bindingCountsByGroup = new Map<number, number>();
+  const bindingLayout = bindings.map(binding => {
+    const group = binding.group ?? 0;
+    const index = bindingCountsByGroup.get(group) ?? 0;
+    bindingCountsByGroup.set(group, index + 1);
+    return getDispatchBindingLayout(binding, index);
+  });
   const kernelProps = {
     id: node.id,
     source,
-    entryPoint: command.entryPoint,
-    shaderLayout: {bindings: bindings.map(getDispatchBindingLayout)}
+    entryPoint,
+    shaderLayout: {bindings: bindingLayout}
   };
 
   function createExecutable(
@@ -317,6 +375,7 @@ export function lowerDispatchCommand<Parameters>({
 
   const dispatch: GPUCommandGraphComputeNode<Parameters> = {
     ...node,
+    type: 'compute',
     resources,
     workload: {
       ...node.workload,
