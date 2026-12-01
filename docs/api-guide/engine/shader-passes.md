@@ -14,7 +14,7 @@ Choose an effect and adjust its parameters to see a shader pass update the sourc
 ## Author a pass
 
 ```ts
-import {EffectRenderer, type EffectDefinition} from '@luma.gl/engine';
+import {EffectRenderer, type EffectDefinition} from '@luma.gl/engine/api';
 import type {ShaderModule} from '@luma.gl/shaders/api';
 
 const vignette = {
@@ -84,7 +84,7 @@ surface attachments without owning scene traversal or material shading. Multiple
 | named extras | `GBuffer.getExtraColorTexture(name)` | Application-specific material, debug, lighting, or resolve passes. |
 
 ```ts
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 import {
   hdrBloom,
   motionBlur,
@@ -422,7 +422,7 @@ fragment pipeline.
 ## Minimal Shape
 
 ```typescript
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 
 const renderer = new EffectRenderer(device, {
   effects: [myEffect, myMultiPassEffect]

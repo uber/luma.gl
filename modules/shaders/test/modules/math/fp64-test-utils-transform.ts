@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Device} from '@luma.gl/core/api';
-import {BufferTransform} from '@luma.gl/engine';
+import {BufferTransform} from '@luma.gl/engine/api';
 import {fp64} from '@luma.gl/shaders';
 import {equals, config} from '@math.gl/core/matrix';
 import {expect} from 'vitest';

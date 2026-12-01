@@ -105,7 +105,7 @@ The existing deck.gl `PostProcessEffect` accepts shader-pass modules rather than
 Place it after bloom or other HDR effects so bright highlights roll off before presentation:
 
 ```typescript
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 import {hdrBloom, toneMappingEffect} from '@luma.gl/engine/effects';
 
 const renderer = new EffectRenderer(device, {
@@ -172,7 +172,7 @@ two-level HDR bloom to rendered scene color. Supply the current TAA matrices and
 `uniforms` alongside the textures.
 
 ```ts
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 import {bloomLow, cameraReprojectionTaa, ssao} from '@luma.gl/engine/effects';
 
 const renderer = new EffectRenderer(device, {

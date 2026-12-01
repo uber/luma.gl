@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Sampler, Texture} from '@luma.gl/core/api';
-import type {EffectDefinition} from '@luma.gl/engine';
+import type {EffectDefinition} from '@luma.gl/engine/api';
 import type {ShaderModule} from '@luma.gl/shaders/api';
 import {Matrix4} from '@math.gl/core/matrix';
 import {type NumberArray3} from '@math.gl/core/types';

@@ -6,7 +6,7 @@ import {readFile} from 'node:fs/promises';
 import {parse} from '@loaders.gl/core';
 import {GLTFLoader} from '@loaders.gl/scene/gltf';
 import {postProcessGLTF} from '@luma.gl/engine/gltf';
-import {ModelNode} from '@luma.gl/engine';
+import {ModelNode} from '@luma.gl/engine/scenegraph';
 import {createScenegraphsFromGLTF} from '@luma.gl/engine/gltf';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {expect, test, vi} from 'vitest';

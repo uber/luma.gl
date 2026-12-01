@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {assert, Buffer, type Device, type RenderPass, type Texture} from '@luma.gl/core/api';
-import {Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
 import {SELECTION_OUTLINE_SHADER} from './selection-outline-shaders';
 
 export type SelectionOutlineOptions = {

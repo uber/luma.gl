@@ -34,7 +34,7 @@ Attaching a `Device` to an externally created `WebGL2RenderingContext`.
 
 ```typescript
 import {Device} from '@luma.gl/core/api';
-import {Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
 
 const gl = canvas.getContext('webgl2', ...);
 const device = Device.attach(gl);

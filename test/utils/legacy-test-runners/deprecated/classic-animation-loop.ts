@@ -12,7 +12,7 @@ import {
   cancelAnimationFramePolyfill,
   Timeline,
   AnimationProps
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {Stats, Stat} from 'probe.gl/stats';
 import {isBrowser} from 'probe.gl/env';
 

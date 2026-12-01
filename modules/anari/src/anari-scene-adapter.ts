@@ -11,7 +11,7 @@ import {
   SphereGeometry,
   TorusGeometry,
   RingGeometry
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import type {SceneCamera, SceneMaterial, SceneRenderOptions, SceneSurface} from './renderers';
 import {
   type Light,

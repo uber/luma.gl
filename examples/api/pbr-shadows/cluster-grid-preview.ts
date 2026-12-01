@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device, type RenderPass} from '@luma.gl/core/api';
-import {ClipSpace} from '@luma.gl/engine';
+import {ClipSpace} from '@luma.gl/engine/api';
 import {ClusteredLightGrid} from '@luma.gl/engine/lighting';
 import {clusteredLightGrid} from '@luma.gl/shaders/modules';
 import {Matrix4} from '@math.gl/core/matrix';

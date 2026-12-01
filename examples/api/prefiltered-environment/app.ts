@@ -8,7 +8,7 @@ import {
   OrbitControls,
   type Model,
   type AnimationProps
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {Matrix4} from '@math.gl/core/matrix';
 import {
   createPBRMaterial,

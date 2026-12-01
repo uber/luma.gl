@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {CubeGeometry, GroupNode, type Geometry} from '@luma.gl/engine';
+import {CubeGeometry, type Geometry} from '@luma.gl/engine/api';
+import {GroupNode} from '@luma.gl/engine/scenegraph';
 import {Matrix4} from '@math.gl/core/matrix';
 import {type GPURigidBody} from '@luma.gl/graph/gpu-physics';
 

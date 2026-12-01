@@ -16,7 +16,7 @@ import {
   EffectRenderer,
   encodeSceneCapturePass,
   type SceneCapturePassDefinition
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {type ABufferShaderModuleProps} from './a-buffer';
 import {
   aBufferResolveEffect,

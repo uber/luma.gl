@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Binding} from '@luma.gl/core/api';
-import {Computation} from '@luma.gl/engine';
+import {Computation} from '@luma.gl/engine/api';
 import {GPUCommandGraph, type GPUGraphDataView} from '@luma.gl/graph/gpu-graph';
 
 export type VectorFieldGraphParameters = {presetIndex: number; time: number};

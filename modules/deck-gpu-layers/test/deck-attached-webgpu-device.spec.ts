@@ -4,7 +4,7 @@
 
 import {Deck, Layer, OrthographicView} from '@deck.gl/core';
 import {Buffer, Texture, type Device, type RenderPass} from '@luma.gl/core/api';
-import {Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
 import {WGSLShaderAssembler} from '@luma.gl/shaders';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {expect, it} from 'vitest';

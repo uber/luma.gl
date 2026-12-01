@@ -4,8 +4,8 @@
 
 import {type DggsCellEncoding} from '@luma.gl/graph/arrow';
 import type {Device} from '@luma.gl/core/api';
-import type {AnimationProps} from '@luma.gl/engine';
-import {AnimationLoopTemplate} from '@luma.gl/engine';
+import type {AnimationProps} from '@luma.gl/engine/api';
+import {AnimationLoopTemplate} from '@luma.gl/engine/api';
 import {formatDggsPolygonMetrics} from './arrow-dggs-polygon-metrics';
 import {ArrowDggsPolygonRenderer, type DggsSourceKind} from './arrow-dggs-polygon-renderer';
 import {ArrowDggsPolygonsControlPanel} from './control-panel';

@@ -12,7 +12,7 @@ import {
   type UpdateParameters
 } from '@deck.gl/core';
 import {Buffer, type RenderPass} from '@luma.gl/core/api';
-import {Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
 
 const GPU_GRAPH_DECK_POINT_VERTEX_COUNT = 65_536;
 

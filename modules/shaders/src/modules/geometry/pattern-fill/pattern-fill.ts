@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderModule} from '../../../lib/shader-module/shader-module';
+import type {ShaderModule} from '../../../api/shader-module/shader-module';
 import {
   PATTERN_FILL_FUNCTIONS_GLSL,
   PATTERN_FILL_FUNCTIONS_WGSL,

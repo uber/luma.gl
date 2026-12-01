@@ -15,15 +15,14 @@ import {
   textureFormatDecoder
 } from '@luma.gl/core/api';
 import {
-  GroupNode,
-  type ScenegraphNode,
   type Geometry,
   type Model,
   type ModelProps,
   type MorphTargetAttributes,
   ShaderInputs,
   updateMorphTargetBuffers
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
+import {GroupNode, type ScenegraphNode} from '@luma.gl/engine/scenegraph';
 import {
   type Light,
   PBR_TONE_MAP_MODE,

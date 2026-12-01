@@ -6,7 +6,7 @@ import {load} from '@loaders.gl/core';
 import {GLTFLoader} from '@loaders.gl/scene/gltf';
 import {postProcessGLTF} from '@luma.gl/engine/gltf';
 import {Buffer, Texture} from '@luma.gl/core/api';
-import {ModelNode} from '@luma.gl/engine';
+import {ModelNode} from '@luma.gl/engine/scenegraph';
 import {Matrix4} from '@math.gl/core/matrix';
 import {getTestDevices, getWebGLTestDevice} from '@luma.gl/core/test-utils';
 import {expect, test} from 'vitest';

@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device, type RenderPass} from '@luma.gl/core/api';
-import {Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
 
 /** Full-screen Fourier-space view of the same evolving spectrum used to reconstruct the wave. */
 export class SpectralViewRenderer {

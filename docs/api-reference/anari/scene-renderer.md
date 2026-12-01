@@ -20,7 +20,8 @@ primitives rather than an opinionated scene renderer.
 For a scene built from shared geometry and PBR descriptions, pass the root directly:
 
 ```ts
-import {CubeGeometry, GroupNode} from '@luma.gl/engine';
+import {CubeGeometry} from '@luma.gl/engine/api';
+import {GroupNode} from '@luma.gl/engine/scenegraph';
 import {SceneMeshNode, SceneRenderer} from '@luma.gl/anari';
 
 const scene = new GroupNode({children: [new SceneMeshNode({
@@ -125,7 +126,7 @@ producer; the controller detaches its source when destroyed.
 
 
 ```ts
-import {Geometry} from '@luma.gl/engine';
+import {Geometry} from '@luma.gl/engine/api';
 import {SceneRenderer, type SceneRenderOptions, type SceneSurface} from '@luma.gl/anari';
 import {Matrix4} from '@math.gl/core/matrix';
 

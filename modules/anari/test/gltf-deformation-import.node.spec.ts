@@ -8,7 +8,7 @@ import {GLTFLoader} from '@loaders.gl/scene/gltf';
 import {postProcessGLTF} from '@luma.gl/engine/gltf';
 import {ANARIDevice, type ANARIGeometry, ANARIGroup, type ANARIInstance} from '@luma.gl/anari';
 import {ANARISceneSchema} from '@luma.gl/anari/schemas';
-import {ModelNode} from '@luma.gl/engine';
+import {ModelNode} from '@luma.gl/engine/scenegraph';
 import {createScenegraphsFromGLTF} from '@luma.gl/engine/gltf';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {expect, it} from 'vitest';

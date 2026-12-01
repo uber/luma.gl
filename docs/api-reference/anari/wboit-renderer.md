@@ -12,7 +12,7 @@ resolves the captured transparency over an application-owned opaque color textur
 ## Usage
 
 ```ts
-import {Model, ShaderInputs, EffectRenderer} from '@luma.gl/engine';
+import {Model, ShaderInputs, EffectRenderer} from '@luma.gl/engine/api';
 import {WBOITRenderer, wboitResolveEffect, wboit, wboitPlugin} from '@luma.gl/anari';
 
 const shaderInputs = new ShaderInputs({wboit});
@@ -62,7 +62,7 @@ stack, call `capture()` and pass its bindings to a `EffectRenderer` containing
 `wboitResolveEffect`:
 
 ```ts
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 import {multiscaleBloomEffect} from '@luma.gl/engine/effects';
 import {wboitResolveEffect} from '@luma.gl/anari';
 

@@ -4,8 +4,8 @@
 
 import type {ExternalTexture, NumberArray, VariableShaderType} from '@luma.gl/core/api';
 import {Texture, UniformStore} from '@luma.gl/core/api';
-import type {AnimationProps} from '@luma.gl/engine';
-import {AnimationLoopTemplate, CylinderGeometry, Model, VideoTexture} from '@luma.gl/engine';
+import type {AnimationProps} from '@luma.gl/engine/api';
+import {AnimationLoopTemplate, CylinderGeometry, Model, VideoTexture} from '@luma.gl/engine/api';
 import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {Matrix4} from '@math.gl/core/matrix';
 import {Input, ALL_FORMATS, BlobSource, VideoSampleSink} from 'mediabunny';

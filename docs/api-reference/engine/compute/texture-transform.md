@@ -12,7 +12,7 @@ It builds an internal [`GPUVectorModel`](/docs/api-reference/engine/model), mana
 ## Usage
 
 ```typescript
-import {TextureTransform} from '@luma.gl/engine';
+import {TextureTransform} from '@luma.gl/engine/api';
 
 const transform = new TextureTransform(device, {
   vs: VERTEX_SHADER,

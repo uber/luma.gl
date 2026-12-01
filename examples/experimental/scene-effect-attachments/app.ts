@@ -14,13 +14,12 @@ import {
   AnimationLoopTemplate,
   CubeGeometry,
   EffectRenderer,
-  GroupNode,
   Model,
-  ModelNode,
   encodeSceneCapturePass,
   type AnimationProps,
   type SceneCapturePassDefinition
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
+import {GroupNode, ModelNode} from '@luma.gl/engine/scenegraph';
 import {
   gpuEffects,
   bloomEffect,

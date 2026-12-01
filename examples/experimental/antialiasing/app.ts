@@ -5,8 +5,14 @@
 import type {Framebuffer, Sampler, SamplerProps, Texture, TextureView} from '@luma.gl/core/api';
 import {Texture as TextureResource, UniformStore} from '@luma.gl/core/api';
 import {fxaaEffect} from '@luma.gl/engine/effects';
-import type {AnimationProps} from '@luma.gl/engine';
-import {AnimationLoopTemplate, ClipSpace, Geometry, Model, EffectRenderer} from '@luma.gl/engine';
+import type {AnimationProps} from '@luma.gl/engine/api';
+import {
+  AnimationLoopTemplate,
+  ClipSpace,
+  Geometry,
+  Model,
+  EffectRenderer
+} from '@luma.gl/engine/api';
 import {DynamicTexture} from '@luma.gl/core/dynamic';
 import {ComparisonSplitter} from '@luma.gl/engine/experimental-controls';
 import type {ShaderModule} from '@luma.gl/shaders/api';

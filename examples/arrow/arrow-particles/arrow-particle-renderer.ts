@@ -11,7 +11,7 @@ import {
 import {loadArrowRecordBatches, type ArrowRecordBatchSource} from '@luma.gl/engine/arrow';
 import {makeGPURecordBatchFromArrowRecordBatch} from '@luma.gl/graph/arrow';
 import {Buffer, type CommandEncoder, type Device, type RenderPass} from '@luma.gl/core/api';
-import {Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
 import {TableTransform} from '@luma.gl/engine/tables';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import {

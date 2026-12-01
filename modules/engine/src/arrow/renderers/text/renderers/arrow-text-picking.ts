@@ -8,7 +8,7 @@ import {
   getArrowPickingModules,
   supportsArrowIndexPicking
 } from '../../../arrow-picking';
-import {indexPicking, Model, type PickingManager, type ShaderInputs} from '@luma.gl/engine';
+import {indexPicking, Model, type PickingManager, type ShaderInputs} from '@luma.gl/engine/api';
 import {getGPUDataBuffersForLayout, type GPUTable} from '@luma.gl/graph/gpu-data';
 import {
   TextAttributeModel,

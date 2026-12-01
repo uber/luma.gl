@@ -11,7 +11,7 @@ All times, durations, and interpolation keyframes use **seconds**.
 ## Usage
 
 ```typescript
-import {AnimationClip, AnimationMixer, AnimationTrack} from '@luma.gl/engine';
+import {AnimationClip, AnimationMixer, AnimationTrack} from '@luma.gl/engine/api';
 
 let translation = [0, 0, 0];
 
@@ -227,7 +227,7 @@ Without an explicit `id`, the binding object identity determines whether tracks 
 The lower-level sampler can also be evaluated independently:
 
 ```typescript
-import {evaluateAnimationSampler} from '@luma.gl/engine';
+import {evaluateAnimationSampler} from '@luma.gl/engine/api';
 
 const value = evaluateAnimationSampler(0.5, {
   input: [0, 1],

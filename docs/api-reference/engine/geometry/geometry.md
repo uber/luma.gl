@@ -26,7 +26,7 @@ representing the result as a normal `Geometry`.
 ## Usage
 
 ```typescript
-import {Geometry} from '@luma.gl/engine';
+import {Geometry} from '@luma.gl/engine/api';
 
 const geometry = new Geometry({
   topology: 'triangle-list',
@@ -134,7 +134,7 @@ Packs non-index geometry attributes into one typed-array-backed buffer and retur
 The returned geometry has one attribute, named `geometry` by default, and a multi-attribute `bufferLayout`.
 
 ```typescript
-import {Geometry, makeInterleavedGeometry} from '@luma.gl/engine';
+import {Geometry, makeInterleavedGeometry} from '@luma.gl/engine/api';
 
 const geometry = new Geometry({
   topology: 'triangle-list',
@@ -168,7 +168,7 @@ edges, welds duplicate positions across attribute seams, ignores duplicate and d
 triangles, and retains edges shared by more than two faces.
 
 ```typescript
-import {CubeGeometry, makeEdgeGeometry} from '@luma.gl/engine';
+import {CubeGeometry, makeEdgeGeometry} from '@luma.gl/engine/api';
 
 const surface = new CubeGeometry();
 const edges = makeEdgeGeometry(surface, {angleThreshold: 30});
@@ -203,7 +203,7 @@ meshes is emitted once. Separately extracting each tile cannot distinguish a til
 an open boundary.
 
 ```typescript
-import {makeEdgeGeometryFromGeometries} from '@luma.gl/engine';
+import {makeEdgeGeometryFromGeometries} from '@luma.gl/engine/api';
 
 const edges = makeEdgeGeometryFromGeometries(loadedTileGeometries, {
   angleThreshold: 30,

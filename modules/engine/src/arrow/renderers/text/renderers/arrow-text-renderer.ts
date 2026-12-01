@@ -11,7 +11,7 @@ import {
 } from '@luma.gl/graph/arrow';
 import {readArrowGPUVectorAsync} from '@luma.gl/graph/arrow';
 import {convertArrowToGPUVector} from '@luma.gl/graph/arrow';
-import {type ModelProps} from '@luma.gl/engine';
+import {type ModelProps} from '@luma.gl/engine/api';
 import {GLSLShaderAssembler, WGSLShaderAssembler} from '@luma.gl/shaders';
 import {GPUVector, getRequiredGPUVector, GPURenderable, GPUTable} from '@luma.gl/graph/gpu-data';
 import {

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {resolveEffect, resolveEffectOptions} from '../../../src/passes/effect-renderer';
+import {resolveEffect, resolveEffectOptions} from '../../../src/api/passes/effect-renderer';
 import {expect, it} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {WgslReflect} from 'wgsl_reflect';
@@ -42,9 +42,9 @@ import {
   vignette,
   zoomBlur
 } from '../../../src/effects/index';
-import {WGSLShaderAssembler} from '../../../../shaders/src/lib/shader-assembler';
-import {getFragmentShaderForRenderPass} from '../../../src/passes/get-fragment-shader';
-import {textureTransform} from '../../../src/passes/texture-transform-module';
+import {WGSLShaderAssembler} from '../../../../shaders/src/api/shader-assembler';
+import {getFragmentShaderForRenderPass} from '../../../src/api/passes/get-fragment-shader';
+import {textureTransform} from '../../../src/api/passes/texture-transform-module';
 
 const CLIP_SPACE_VERTEX_SHADER_WGSL = /* wgsl */ `\
 struct VertexInputs {

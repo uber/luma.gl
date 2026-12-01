@@ -11,7 +11,7 @@ import type {
   TextureFormatColor,
   TextureFormatDepthStencil
 } from '@luma.gl/core/api';
-import type {Model} from '@luma.gl/engine';
+import type {Model} from '@luma.gl/engine/api';
 
 /** Selects a cached splat pipeline compatible with the caller's render targets. */
 export function bindSplatPipeline(

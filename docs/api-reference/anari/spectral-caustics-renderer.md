@@ -21,7 +21,7 @@ scene in an HDR target until bloom and tone mapping.
 ## Usage
 
 ```ts
-import {Model, ShaderInputs} from '@luma.gl/engine';
+import {Model, ShaderInputs} from '@luma.gl/engine/api';
 import {SpectralCausticsRenderer, spectralCaustics} from '@luma.gl/anari';
 
 const causticsRenderer = new SpectralCausticsRenderer(device, {

@@ -9,7 +9,7 @@ import {
   type ScenegraphGPUAnimationOptions,
   type ScenegraphGPUAnimationLayout,
   type ScenegraphGPUAnimationPlan
-} from '../../animation/scenegraph-gpu-animation-layout';
+} from '../../api/animation/scenegraph-gpu-animation-layout';
 
 export type {
   ScenegraphGPUAnimationClip as GLTFCrowdGPUAnimationClip,
@@ -19,8 +19,8 @@ export type {
   ScenegraphGPUAnimationStats as GLTFGPUAnimationStats,
   ScenegraphGPUAnimationFallbackReason as GLTFGPUAnimationFallbackReason,
   ScenegraphGPUAnimationFallbackReason as GLTFCrowdGPUAnimationFallbackReason
-} from '../../animation/scenegraph-gpu-animation-layout';
-export {getScenegraphGPUAnimationFrames as getGLTFCrowdGPUAnimationFrames} from '../../animation/scenegraph-gpu-animation-layout';
+} from '../../api/animation/scenegraph-gpu-animation-layout';
+export {getScenegraphGPUAnimationFrames as getGLTFCrowdGPUAnimationFrames} from '../../api/animation/scenegraph-gpu-animation-layout';
 
 /** Adapts source accessors and mesh layouts to the scenegraph atlas planner. */
 export function planGLTFCrowdGPUAnimation(

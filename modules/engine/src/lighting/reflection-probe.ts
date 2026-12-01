@@ -12,8 +12,8 @@ import {
 import {Matrix4} from '@math.gl/core/matrix';
 import {type NumberArray3} from '@math.gl/core/types';
 import {PBR_ENVIRONMENT_FRAGMENT_WGSL, pbrEnvironmentFilter} from '@luma.gl/shaders';
-import {ClipSpace} from '../models/clip-space';
-import {ShaderInputs} from '../shader-inputs';
+import {ClipSpace} from '../api/models/clip-space';
+import {ShaderInputs} from '../api/shader-inputs';
 
 const FACES: {direction: NumberArray3; up: NumberArray3}[] = [
   {direction: [1, 0, 0], up: [0, -1, 0]},

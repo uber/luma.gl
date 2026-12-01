@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {AnimationFrameCallback, AnimationFrameProvider} from '../../index';
+import type {AnimationFrameCallback, AnimationFrameProvider} from '../../api/index';
 
 /** Experimental v10 XRSession-backed animation frame source. */
 export class WebXRAnimationFrameProvider implements AnimationFrameProvider {

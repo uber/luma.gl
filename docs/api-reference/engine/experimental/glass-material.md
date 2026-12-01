@@ -112,7 +112,7 @@ cameraPosition)` and add its RGB result to the receiver's existing material colo
 ## Usage
 
 ```ts
-import {Model, ShaderInputs} from '@luma.gl/engine';
+import {Model, ShaderInputs} from '@luma.gl/engine/api';
 import {glassMaterial, glassMaterialPlugin} from '@luma.gl/engine/experimental-materials';
 
 const shaderInputs = new ShaderInputs({glassMaterial});

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {AnimationProps} from '@luma.gl/engine';
+import type {AnimationProps} from '@luma.gl/engine/api';
 import {getWebGLTestDevice} from '@luma.gl/core/test-utils';
 import {expect, test, vi} from 'vitest';
 import ScatterExample from '../../examples/gltf/features/app';

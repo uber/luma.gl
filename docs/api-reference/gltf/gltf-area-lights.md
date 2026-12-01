@@ -8,7 +8,7 @@ Pass its current results to the `areaLighting` shader module after updating the
 scene's animations:
 
 ```ts
-import {AreaLightController} from '@luma.gl/engine';
+import {AreaLightController} from '@luma.gl/engine/scenegraph';
 import {parseGLTFAreaLights} from '@luma.gl/engine/gltf';
 const controller = new AreaLightController(parseGLTFAreaLights({gltf, ...scenegraphs}));
 model.shaderInputs.setProps({areaLighting: {lights: controller.getLights()}});

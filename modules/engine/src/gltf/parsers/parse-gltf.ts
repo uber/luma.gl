@@ -13,16 +13,15 @@ import {
   decodeMorphTargetAttribute,
   Geometry,
   GeometryAttribute,
-  GroupNode,
   Material,
   MaterialFactory,
-  ModelNode,
   type ModelProps,
   type MorphTargetAttributes
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
+import {GroupNode, ModelNode} from '@luma.gl/engine/scenegraph';
 import {pbrMaterial, SKIN_MAX_JOINTS} from '@luma.gl/shaders';
 import {createGLTFMaterial, createGLTFModel} from '../gltf/create-gltf-model';
-import type {ScenegraphGPUAnimationModelOptions} from '../../animation/scenegraph-gpu-animation-layout';
+import type {ScenegraphGPUAnimationModelOptions} from '../../api/animation/scenegraph-gpu-animation-layout';
 import {type GLTFGPUInstancing, getGLTFNodeInstancing} from '../gltf/gltf-instancing';
 import {
   type GLTFNodeLightmapExtension,
@@ -31,7 +30,7 @@ import {
   resolveGLTFLightmapTransform,
   validateGLTFNodeLightmaps
 } from '../gltf/gltf-lightmap';
-import type {PrimitiveMaterialVariants} from '@luma.gl/engine';
+import type {PrimitiveMaterialVariants} from '@luma.gl/engine/scenegraph';
 import {type GLTFMorphTargetState, setGLTFMorphWeights} from '../gltf/morph-targets';
 import {type PBRLightingEnvironment} from '../../lighting/pbr-environment';
 import {type PBREnvironment} from '../pbr/pbr-environment';
@@ -46,7 +45,7 @@ import {parsePBRMaterial} from './parse-pbr-material';
 /** Options that influence how a post-processed glTF is turned into a luma.gl scenegraph. */
 export type ParseGLTFOptions = {
   /** Resolved host properties for animation pointers, such as physics motion and drives. */
-  properties?: import('@luma.gl/engine').InteractivityPropertyAdapter | null;
+  properties?: import('@luma.gl/engine/api').InteractivityPropertyAdapter | null;
   /** Borrowed rigid GPU matrices. The renderer selects a body and local transform per draw. */
   publishedTransforms?: Buffer | null;
   /** Compile skinned meshes for a storage palette, including small WebGPU rigs. */

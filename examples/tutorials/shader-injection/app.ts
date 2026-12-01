@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, NumberArray, UniformStore} from '@luma.gl/core/api';
-import {AnimationLoopTemplate, AnimationProps, Model} from '@luma.gl/engine';
+import {AnimationLoopTemplate, AnimationProps, Model} from '@luma.gl/engine/api';
 import {GLSLShaderAssembler} from '@luma.gl/shaders/glsl';
 import type {ShaderPlugin} from '@luma.gl/shaders/api';
 import {ShaderInjectionInfoHtml} from './app-ui';

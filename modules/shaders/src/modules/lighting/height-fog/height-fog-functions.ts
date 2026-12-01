@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderModule} from '../../../lib/shader-module/shader-module';
+import type {ShaderModule} from '../../../api/shader-module/shader-module';
 import {valueNoise} from '../../math/value-noise/value-noise';
 
 /** Uniform-free analytic extinction shared by materials and screen-space effects.

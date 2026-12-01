@@ -3,7 +3,7 @@
 import {expect, test} from 'vitest';
 import {Buffer} from '@luma.gl/core/api';
 import {getTestDevices} from '@luma.gl/core/test-utils';
-import {Geometry} from '@luma.gl/engine';
+import {Geometry} from '@luma.gl/engine/api';
 import {
   LightmapBaker,
   createLightmapAtlas,

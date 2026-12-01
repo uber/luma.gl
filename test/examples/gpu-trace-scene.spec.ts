@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {describe, expect, test} from 'vitest';
-import type {AnimationProps} from '@luma.gl/engine';
+import type {AnimationProps} from '@luma.gl/engine/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import GPUTraceSceneAnimationLoopTemplate from '../../examples/experimental/gpu-trace-scene/app';
 import {TRACE_DURATION_FILTER_MAXIMUM} from '../../examples/experimental/gpu-trace-viewer/trace-data';

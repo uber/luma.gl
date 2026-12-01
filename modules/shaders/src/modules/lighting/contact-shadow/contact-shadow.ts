@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {NumberArray3, NumberArray16} from '@math.gl/core/types';
-import type {ShaderModule} from '../../../lib/shader-module/shader-module';
+import type {ShaderModule} from '../../../api/shader-module/shader-module';
 
 const IDENTITY_MATRIX: NumberArray16 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 

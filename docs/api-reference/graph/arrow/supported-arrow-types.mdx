@@ -614,7 +614,7 @@ support mesh and point-cloud tables that use glTF-style column names such as
 
 ```ts
 import {ArrowTableGeometry, makeGPUGeometryFromArrow, type ArrowMeshTable} from '@luma.gl/engine/arrow';
-import {Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
 
 const geometry = new ArrowTableGeometry(device, {
   arrowMesh,

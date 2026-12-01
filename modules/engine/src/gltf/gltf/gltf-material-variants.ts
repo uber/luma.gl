@@ -9,7 +9,7 @@ import {
   type MaterialVariant,
   type MaterialVariantBinding,
   type PrimitiveMaterialVariants
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/scenegraph';
 import type {GLTFPostprocessed} from '../types/gltf-postprocessed-schema';
 
 /** Resolve glTF variant declarations and primitive mappings for the engine runtime. */

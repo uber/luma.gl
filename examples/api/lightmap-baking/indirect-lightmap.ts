@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 import {Texture, type Device, type RenderPass} from '@luma.gl/core/api';
-import {ClipSpace, type Geometry} from '@luma.gl/engine';
+import {ClipSpace, type Geometry} from '@luma.gl/engine/api';
 import type {LightmapAtlas} from '@luma.gl/engine/lighting';
 import {RayTracingSceneRenderer, ScenegraphSurfaces} from '@luma.gl/anari';
 import {Matrix4} from '@math.gl/core/matrix';

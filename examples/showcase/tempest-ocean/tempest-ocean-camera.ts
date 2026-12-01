@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {OrbitControlsProps} from '@luma.gl/engine';
+import type {OrbitControlsProps} from '@luma.gl/engine/api';
 
 export const TEMPEST_OCEAN_FIELD_OF_VIEW_DEGREES = 54;
 

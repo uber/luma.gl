@@ -4,14 +4,13 @@
 
 import type {GLTFPostprocessed} from '../types/gltf-postprocessed-schema';
 import {assert, Buffer, type Device, type RenderPass, Texture} from '@luma.gl/core/api';
-import type {Model} from '@luma.gl/engine';
+import type {Model} from '@luma.gl/engine/api';
 import {
   type AnimationLoopMode,
   type AnimationMixer,
-  GroupNode,
-  ModelNode,
   updateSkinJointMatrices
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
+import {GroupNode, ModelNode} from '@luma.gl/engine/scenegraph';
 import {Matrix4} from '@math.gl/core/matrix';
 import {type NumericArray} from '@math.gl/core/types';
 import type {ParseGLTFOptions} from '../parsers/parse-gltf';
@@ -28,10 +27,10 @@ import {
   getGLTFCrowdGPUAnimationFrames
 } from './gltf-gpu-animation';
 import {generateGLTFLODLevels, getGLTFNodeLODs} from './gltf-lod';
-import {SkinController} from '@luma.gl/engine';
+import {SkinController} from '@luma.gl/engine/scenegraph';
 import {parseGLTFSkins} from './gltf-skin';
 import {createGLTFAnimationNodes} from './gltf-animation-nodes';
-import {bakeScenegraphGPUAnimation} from '../../animation/scenegraph-gpu-animation';
+import {bakeScenegraphGPUAnimation} from '../../api/animation/scenegraph-gpu-animation';
 
 /** Authored or generated screen-space detail selection for independently animated crowd actors. */
 export type GLTFCrowdLODOptions = {

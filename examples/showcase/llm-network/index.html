@@ -20,7 +20,7 @@
         const [{luma}, {makeAnimationLoop}, {webgpuAdapter}, {default: LLMNetwork}] =
           await Promise.all([
             import('@luma.gl/core/api'),
-            import('@luma.gl/engine'),
+            import('@luma.gl/engine/api'),
             import('@luma.gl/core/webgpu'),
             import('./app.ts')
           ]);

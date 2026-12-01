@@ -37,7 +37,7 @@ requiring motion vectors, such as TAA or motion blur, must retain the default co
 ## Usage
 
 ```ts
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 import {ssr, taa} from '@luma.gl/engine/effects';
 import {GBuffer} from '@luma.gl/anari';
 

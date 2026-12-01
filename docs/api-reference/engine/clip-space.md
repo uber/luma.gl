@@ -11,7 +11,7 @@ It is commonly used for fullscreen rendering, postprocessing, texture blits, and
 ## Usage
 
 ```typescript
-import {ClipSpace} from '@luma.gl/engine';
+import {ClipSpace} from '@luma.gl/engine/api';
 
 const fullscreenModel = new ClipSpace(device, {
   fs: FRAGMENT_SHADER,

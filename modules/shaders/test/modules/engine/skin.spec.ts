@@ -3,7 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer} from '@luma.gl/core/api';
-import {GroupNode, ShaderInputs} from '@luma.gl/engine';
+import {ShaderInputs} from '@luma.gl/engine/api';
+import {GroupNode} from '@luma.gl/engine/scenegraph';
 import {assembleGLSLShaderPair, WGSLShaderAssembler, type PlatformInfo} from '@luma.gl/shaders';
 import {SKIN_MAX_JOINTS, skin} from '@luma.gl/shaders/modules';
 import {getWebGLTestDevice, getWebGPUTestDevice, NullDevice} from '@luma.gl/core/test-utils';

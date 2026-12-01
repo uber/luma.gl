@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {Buffer} from '@luma.gl/core/api';
-import {Computation, ShaderInputs} from '@luma.gl/engine';
+import {Computation, ShaderInputs} from '@luma.gl/engine/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {
   assembleGLSLShaderPair,

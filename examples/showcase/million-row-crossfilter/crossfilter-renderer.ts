@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type CanvasContext, type Device} from '@luma.gl/core/api';
-import {Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
 import {CROSS_FILTER_DOMAINS, CROSS_FILTER_MAP_DOMAIN} from './crossfilter-data';
 
 /** Canvas-backed rectangle expressed in physical pixels from the upper-left corner. */

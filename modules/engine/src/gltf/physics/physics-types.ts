@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GroupNode, ScenegraphJoint} from '@luma.gl/engine';
+import type {GroupNode, ScenegraphJoint} from '@luma.gl/engine/scenegraph';
 import type {
   GPURigidBody,
   GPURigidBodyCollider,

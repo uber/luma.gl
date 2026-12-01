@@ -15,7 +15,7 @@ WebGL device, it draws one triangle with object index `0`. The model and manager
 `ShaderInputs`, so picking and highlighting uniforms reach the model.
 
 ```ts
-import {Model, PickingManager, ShaderInputs, colorPicking} from '@luma.gl/engine';
+import {Model, PickingManager, ShaderInputs, colorPicking} from '@luma.gl/engine/api';
 
 const shaderInputs = new ShaderInputs({picking: colorPicking});
 shaderInputs.setProps({

@@ -8,7 +8,7 @@ import {
   type ArrowTableGeometry
 } from '@luma.gl/engine/arrow';
 import type {Device} from '@luma.gl/core/api';
-import {indexPicking, ShaderInputs} from '@luma.gl/engine';
+import {indexPicking, ShaderInputs} from '@luma.gl/engine/api';
 import {
   getGPUVectorBuffer,
   type GPUVector,

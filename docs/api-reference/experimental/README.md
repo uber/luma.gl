@@ -22,7 +22,7 @@ are considered for stable packages.
   <DocumentationBadge tone="webgpu">WebGPU features available</DocumentationBadge>
 </DocumentationBadges>
 
-Use the matching public package and explicit subpath for each API. Public scene renderers and their lighting, shadow, and transparency helpers now live in `@luma.gl/anari`. Controls, material plugins, texture helpers, and WebXR APIs live under `@luma.gl/engine/experimental-*`. Path/polygon models live under `@luma.gl/engine/models`; simulation code lives under `@luma.gl/graph/gpu-simulation`.
+Use the matching public package and explicit subpath for each API. Public scene renderers and their lighting, shadow, and transparency helpers now live in `@luma.gl/anari`. Controls, material plugins, texture helpers, and WebXR APIs live under `@luma.gl/engine/experimental-*`. Simulation code lives under `@luma.gl/graph/gpu-simulation`.
 
 ## When to use it
 
@@ -46,7 +46,6 @@ stable Engine models and Shaders passes.
 | --- | --- |
 | [`@luma.gl/graph/gpu-data`](/docs/api-reference/graph/gpu-data) | Primitive GPU chunks, views, vectors, constants, memory formats, and basic layout helpers. |
 | [`@luma.gl/graph/gpu-data`](/docs/api-reference/experimental/gpu-tables) | GPU record batches, tables, schemas, bindings, computations, and generic table planners. |
-| `@luma.gl/engine/models` | Experimental path and polygon rendering models. GPU input preparation remains in `@luma.gl/graph/gpu-models`. |
 | [`@luma.gl/graph/gpu-graph`](/docs/api-reference/experimental/gpu-core) | Schedule reusable GPU algorithms, validate resource dependencies, reuse transient storage, and drive indirect work. |
 | [`@luma.gl/graph/gpu-graph-algorithms`](/docs/api-reference/experimental/gpu-graph) | GPU-resident topology, traversal, connectivity, ranking, community, and layout algorithms. |
 | [GPU Raster](/docs/api-reference/experimental/gpu-raster) | Validity-aware raster overviews, statistics, filters, morphology, contours, and bounded residency. |

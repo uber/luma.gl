@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {AnimationProps, ScenegraphNode} from '@luma.gl/engine';
+import type {AnimationProps} from '@luma.gl/engine/api';
+import type {ScenegraphNode} from '@luma.gl/engine/scenegraph';
 import {
   ScenegraphPhysicsSession,
   type ScenegraphPhysicsSessionCapture

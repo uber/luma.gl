@@ -5,7 +5,7 @@
 import {expect, it} from 'vitest';
 import {makeShaderBlockLayout} from '@luma.gl/core/api';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {ShaderInputs} from '@luma.gl/engine';
+import {ShaderInputs} from '@luma.gl/engine/api';
 import {
   emissiveMaterial,
   emissiveMaterialPlugin,

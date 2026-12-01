@@ -13,7 +13,7 @@ import {
   EffectRenderer,
   TruncatedConeGeometry,
   type AnimationProps
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {hdrBloom, toneMappingEffect} from '@luma.gl/engine/effects';
 import {
   spectralCaustics,

@@ -14,7 +14,7 @@ import {
   type PickingMode,
   type PickingShouldPickOptions,
   type ResolvedPickingMode
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {GPUTableModel} from '@luma.gl/engine/tables';
 import type {GPUSplatData} from './splat-data';
 import {SplatRenderer, type SplatDrawRun} from './splat-renderer';

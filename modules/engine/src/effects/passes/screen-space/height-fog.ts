@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {EffectDefinition} from '../../../passes/effect-renderer';
+import type {EffectDefinition} from '../../../api/passes/effect-renderer';
 import type {Texture} from '@luma.gl/core/api';
 import type {NumberArray16} from '@math.gl/core/types';
 import {
@@ -10,7 +10,7 @@ import {
   heightFogFunctions,
   type HeightFogUniforms
 } from '@luma.gl/shaders';
-import type {FullscreenEffectModule} from '../../../passes/fullscreen-effect-module';
+import type {FullscreenEffectModule} from '../../../api/passes/fullscreen-effect-module';
 
 /** Reconstructs positions in the same metre-space coordinate frame as the camera. */
 export type HeightFogPassUniforms = HeightFogUniforms & {

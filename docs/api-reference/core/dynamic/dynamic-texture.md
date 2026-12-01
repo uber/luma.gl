@@ -21,7 +21,7 @@ This cubemap loads six faces asynchronously, generates mipmaps, and samples the 
 ## Usage
 
 ```typescript
-import {loadImageBitmap, Model} from '@luma.gl/engine';
+import {loadImageBitmap, Model} from '@luma.gl/engine/api';
 import {DynamicTexture} from '@luma.gl/core/dynamic';
 
 const dynamicTexture = new DynamicTexture(device, {

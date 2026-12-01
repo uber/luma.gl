@@ -31,8 +31,8 @@ import {
   type GPUGraphTextureView
 } from '@luma.gl/graph/gpu-graph';
 import {initializeShaderModule} from '@luma.gl/shaders';
-import type {FullscreenEffectPlan} from '../../passes/fullscreen-effect-plan';
-import type {EffectResource} from '../../passes/fullscreen-effect-module';
+import type {FullscreenEffectPlan} from '../../api/passes/fullscreen-effect-plan';
+import type {EffectResource} from '../../api/passes/fullscreen-effect-module';
 import {taa, taaResolve} from '../passes/screen-space/temporal-antialiasing';
 import type {TemporalFrame} from '../passes/screen-space/temporal-frame';
 import type {TemporalGraphHistory} from './temporal-graph-history';
@@ -42,7 +42,7 @@ import {
   resolveEffectEntries,
   type EffectEntries,
   type EffectEntry
-} from '../../passes/effect-renderer';
+} from '../../api/passes/effect-renderer';
 import {
   calculateTextureScale,
   FullscreenComputePass,
@@ -50,7 +50,7 @@ import {
   SubPassRenderer,
   type EffectOccurrenceOverrides,
   type PlannedFullscreenPass
-} from '../../passes/fullscreen-effect-executor';
+} from '../../api/passes/fullscreen-effect-executor';
 
 /** Typed effect entries with graph bindings and uniforms for each occurrence. */
 export type GPUEffectEntries<

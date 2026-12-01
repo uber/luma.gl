@@ -4,7 +4,7 @@
 
 import React from 'react';
 import type {Device} from '@luma.gl/core/api';
-import type {Model} from '@luma.gl/engine';
+import type {Model} from '@luma.gl/engine/api';
 import {CompressedTexture} from './components/compressed-texture';
 import {IMAGES_DATA, type TextureFormatsInfo} from './textures-data';
 

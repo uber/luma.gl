@@ -5,11 +5,11 @@
 import {
   AnimationLoopTemplate,
   AnimationProps,
-  ModelNode,
   OrbitControls,
   Interactivity,
   type InteractivityDefinition
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
+import {ModelNode} from '@luma.gl/engine/scenegraph';
 import {Device, log} from '@luma.gl/core/api';
 import {load} from '@loaders.gl/core';
 import {GLTFLoader} from '@loaders.gl/scene/gltf';
@@ -29,7 +29,7 @@ import {
 import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {ScenegraphPhysicsMotion, type ScenegraphPhysicsPublication} from '@luma.gl/engine/physics';
 import {type GPURigidBodyWorld} from '@luma.gl/graph/gpu-physics';
-import type {ScenegraphNode} from '@luma.gl/engine';
+import type {ScenegraphNode} from '@luma.gl/engine/scenegraph';
 import {INFO_HTML, showError, showSampleDescription, createPhysicsPanels} from './app-ui';
 import {GPUGraphDiagnostics} from '../../gpu-graph-diagnostics';
 import {makeLegacyMeshGeometryResolver} from './legacy-mesh-positions';

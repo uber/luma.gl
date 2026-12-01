@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {AnimationProps} from '@luma.gl/engine';
+import type {AnimationProps} from '@luma.gl/engine/api';
 import {ArrowDggsPolygonDataSourceController} from './arrow-dggs-polygon-data-source';
 export {title, description} from './arrow-dggs-polygon-data-source';
 

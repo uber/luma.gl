@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {SnapshotTestRunnerTestCase} from '../utils/legacy-test-runners/snapshot-test-runner';
-import {AnimationLoopTemplate, AnimationProps, setPathPrefix} from '@luma.gl/engine';
+import {AnimationLoopTemplate, AnimationProps, setPathPrefix} from '@luma.gl/engine/api';
 
 const RESOURCE_PATH = 'https://raw.githubusercontent.com/uber/luma.gl/master';
 

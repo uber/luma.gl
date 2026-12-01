@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderBinding as Binding} from '../../../types';
+import type {ShaderBinding as Binding} from '../../../types/index';
 import {Matrix4} from '@math.gl/core/matrix';
 
-import {ShaderModule} from '../../../lib/shader-module/shader-module';
+import {ShaderModule} from '../../../api/shader-module/shader-module';
 
 /** Fits comfortably inside the minimum portable WebGL uniform-block limit. */
 export const SKIN_MAX_JOINTS = 64;

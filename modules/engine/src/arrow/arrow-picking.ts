@@ -12,7 +12,7 @@ import {
   type PickingManagerProps,
   type PickingShouldPickOptions,
   type ShaderInputs
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {
   type GPUVector,
   type GPURecordBatchSourceInfo,

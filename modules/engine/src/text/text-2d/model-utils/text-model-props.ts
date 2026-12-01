@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ModelProps} from '@luma.gl/engine';
+import type {ModelProps} from '@luma.gl/engine/api';
 import {
   type GPUVector,
   type ValueList,

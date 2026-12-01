@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {OrbitControls} from '@luma.gl/engine';
+import {OrbitControls} from '@luma.gl/engine/api';
 
 it('OrbitControls advances auto-rotation from elapsed milliseconds', () => {
   const controls = new OrbitControls(makeTestCanvas(), {

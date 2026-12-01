@@ -10,7 +10,7 @@ import {
   type TextureFormatColor
 } from '@luma.gl/core/api';
 import {lightmapFilter} from '@luma.gl/shaders';
-import {ClipSpace} from '../models/clip-space';
+import {ClipSpace} from '../api/models/clip-space';
 
 export type LightmapBakerProps = {width: number; height: number; format?: TextureFormatColor};
 export type LightmapTextures = {lightmapTexture: Texture};

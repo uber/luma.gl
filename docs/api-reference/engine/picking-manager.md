@@ -26,7 +26,7 @@ Do not render and read the picking target on every animation frame when the curs
 ## Usage
 
 ```ts
-import {Model, PickingManager, ShaderInputs, picking} from '@luma.gl/engine';
+import {Model, PickingManager, ShaderInputs, picking} from '@luma.gl/engine/api';
 
 const shaderInputs = new ShaderInputs({picking});
 const pickingManager = new PickingManager(device, {

@@ -10,7 +10,7 @@ effect’s intermediate textures and keeps history across frames. See the
 authoring, resource routing, and reusable configurations.
 
 ```typescript
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 import {bloomEffect, toneMappingEffect} from '@luma.gl/engine/effects';
 
 const renderer = new EffectRenderer(device, {

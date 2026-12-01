@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Device, RenderPass} from '@luma.gl/core/api';
-import {Model, type ModelProps} from '@luma.gl/engine';
+import {Model, type ModelProps} from '@luma.gl/engine/api';
 import {getGPUTextDataProps, type GPUTextData, type GPUTextStats} from './gpu-text-data';
 import {TextAttributeModel} from './models/text-attribute-model';
 import {TextDictionaryModel} from './models/text-dictionary-model';

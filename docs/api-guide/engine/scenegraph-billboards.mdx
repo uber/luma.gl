@@ -16,7 +16,7 @@ separate facing transforms after animation has updated the hierarchy.
 ## Create a binding
 
 ```ts
-import {BillboardController, GroupNode} from '@luma.gl/engine';
+import {BillboardController, GroupNode} from '@luma.gl/engine/scenegraph';
 
 const labelNode = new GroupNode({id: 'label'});
 const scene = new GroupNode({children: [labelNode]});

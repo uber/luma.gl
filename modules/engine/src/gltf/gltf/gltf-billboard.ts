@@ -7,7 +7,7 @@ import {
   type BillboardBinding,
   type BillboardOrientation,
   type GroupNode
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/scenegraph';
 import type {GLTFPostprocessed} from '../types/gltf-postprocessed-schema';
 import {assert} from '@luma.gl/core/api';
 

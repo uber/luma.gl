@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {Buffer, type Texture} from '@luma.gl/core/api';
-import {CubeGeometry, Model} from '@luma.gl/engine';
+import {CubeGeometry, Model} from '@luma.gl/engine/api';
 import {fromHalfFloat} from '@luma.gl/shaders';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {SpectralCausticsRenderer} from '../../src/rendering/spectral-caustics-renderer';

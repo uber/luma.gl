@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {AudioController} from '@luma.gl/engine';
+import {AudioController} from '@luma.gl/engine/scenegraph';
 import {parseGLTFAudio, postProcessGLTF, createScenegraphsFromGLTF} from '@luma.gl/engine/gltf';
 import {describe, expect, test, vi} from 'vitest';
 import {parse} from '@loaders.gl/core';

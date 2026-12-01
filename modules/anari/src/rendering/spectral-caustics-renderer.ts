@@ -11,7 +11,7 @@ import {
   type RenderPipelineParameters,
   Texture
 } from '@luma.gl/core/api';
-import {Computation, Model} from '@luma.gl/engine';
+import {Computation, Model} from '@luma.gl/engine/api';
 import type {Matrix4Like} from '@math.gl/core/matrix';
 import type {NumberArray3} from '@math.gl/core/types';
 import type {SpectralCausticsProps} from './spectral-caustics';

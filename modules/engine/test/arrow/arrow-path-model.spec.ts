@@ -24,7 +24,7 @@ import {
   PathStorageModel,
   PathTripsStorageModel,
   createPathStorageState
-} from '@luma.gl/engine/models';
+} from '@luma.gl/engine/geometry-models';
 import {NullDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import * as arrow from 'apache-arrow';
 

@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {AudioController} from '@luma.gl/engine';
+import {AudioController} from '@luma.gl/engine/scenegraph';
 import {parseGLTFAudio} from '@luma.gl/engine/gltf';
-import {AnimationLoopTemplate, AnimationProps, ModelNode, OrbitControls} from '@luma.gl/engine';
+import {AnimationLoopTemplate, AnimationProps, OrbitControls} from '@luma.gl/engine/api';
+import {ModelNode} from '@luma.gl/engine/scenegraph';
 import {Device, log} from '@luma.gl/core/api';
 import {load} from '@loaders.gl/core';
 import {GLTFLoader} from '@loaders.gl/scene/gltf';

@@ -3,7 +3,7 @@
 Triangulates a connected path into a local XY stroke, with butt, square, or round caps and miter, bevel, or round joins. Optional vertex elevations are preserved. Width and distance use the same units as the input coordinates; convert geographic coordinates to a local Cartesian system before calling this helper.
 
 ```typescript
-import {makeStrokeGeometry} from '@luma.gl/engine';
+import {makeStrokeGeometry} from '@luma.gl/engine/api';
 
 const geometry = makeStrokeGeometry([[0, 0, 0], [100, 0, 0], [100, 75, 8]], {
   width: 4,

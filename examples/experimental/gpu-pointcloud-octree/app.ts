@@ -4,7 +4,12 @@
 
 import '../gpu-spatial-lab.css';
 import {Buffer, type Device} from '@luma.gl/core/api';
-import {AnimationLoopTemplate, Model, OrbitControls, type AnimationProps} from '@luma.gl/engine';
+import {
+  AnimationLoopTemplate,
+  Model,
+  OrbitControls,
+  type AnimationProps
+} from '@luma.gl/engine/api';
 import {DrawCommandBuffer, GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {GPUCommandGraphInspector} from '@luma.gl/graph/gpu-graph/diagnostics';
 import {

@@ -11,8 +11,8 @@ import {
   makeEmptyScenegraphBounds
 } from './scenegraph-bounds';
 import type {ScenegraphBounds} from './scenegraph-bounds';
-import {Model} from '../model/model';
-import type {ScenegraphGPUAnimationResources} from '../animation/scenegraph-gpu-animation';
+import {Model} from '../api/model/model';
+import type {ScenegraphGPUAnimationResources} from '../api/animation/scenegraph-gpu-animation';
 
 export type ModelNodeProps = ScenegraphNodeProps & {
   model: Model;

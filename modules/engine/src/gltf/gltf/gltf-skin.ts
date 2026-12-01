@@ -10,7 +10,7 @@ import {
   type SkinBinding,
   type SkinControllerProps,
   createSkinJointPaletteResource
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/scenegraph';
 import {SKIN_MAX_JOINTS} from '@luma.gl/shaders';
 
 /** Inputs already produced by the canonical glTF scenegraph parser. */

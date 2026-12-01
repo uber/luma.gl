@@ -4,7 +4,7 @@
 
 import type {NumberArray2, NumberArray3} from '@math.gl/core/types';
 import type {Vector2, Vector3} from '@math.gl/core/matrix';
-import {ShaderModule} from '../../../lib/shader-module/shader-module';
+import {ShaderModule} from '../../../api/shader-module/shader-module';
 import {lighting} from '../lights/lighting';
 import {WATER_FS, WATER_VS} from './water-shaders-glsl';
 import {WATER_WGSL} from './water-shaders-wgsl';

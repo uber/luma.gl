@@ -9,7 +9,7 @@ import type {
   GLTFPostprocessed
 } from '../types/gltf-postprocessed-schema';
 import {assert} from '@luma.gl/core/api';
-import {simplifyMesh, type MeshSimplificationAttribute} from '@luma.gl/engine';
+import {simplifyMesh, type MeshSimplificationAttribute} from '@luma.gl/engine/api';
 
 const DEFAULT_LOD_RATIOS = [0.5, 0.25] as const;
 const DEFAULT_SCREEN_COVERAGE = [0.5, 0.2, 0.01] as const;

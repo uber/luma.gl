@@ -4,7 +4,7 @@
 import {expect, test, vi} from 'vitest';
 import {Buffer, Texture} from '@luma.gl/core/api';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {Geometry, Model} from '@luma.gl/engine';
+import {Geometry, Model} from '@luma.gl/engine/api';
 import {createPBRMaterial, createPBRSurfaceModel, PBRSurfacePass} from '@luma.gl/engine/lighting';
 import {Matrix4} from '@math.gl/core/matrix';
 

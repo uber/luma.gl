@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderBinding as Binding} from '../../types';
-import {ShaderModule} from '../../lib/shader-module/shader-module';
+import type {ShaderBinding as Binding} from '../../types/index';
+import {ShaderModule} from '../../api/shader-module/shader-module';
 
 /** Props for semantic color normalization helpers. */
 export type ColorsProps = {

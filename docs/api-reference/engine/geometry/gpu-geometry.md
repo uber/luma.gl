@@ -14,7 +14,7 @@ one vertex buffer plus an optional index buffer.
 ## Usage
 
 ```typescript
-import {GPUGeometry} from '@luma.gl/engine';
+import {GPUGeometry} from '@luma.gl/engine/api';
 
 const gpuGeometry = new GPUGeometry({
   topology: 'triangle-list',

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Geometry} from '@luma.gl/engine';
+import {Geometry} from '@luma.gl/engine/api';
 import {Texture} from '@luma.gl/core/api';
 import type {SceneSurface} from '../../src/engine/scene-renderer';
 import {getRayMaterialTextures} from '../../src/engine/ray-tracing-material-textures';

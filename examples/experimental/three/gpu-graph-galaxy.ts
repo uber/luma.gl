@@ -5,7 +5,7 @@
 // Three 0.187.0 is intentionally pinned: the bridge uses private renderer hooks.
 import {Buffer, luma, log} from '@luma.gl/core/api';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
-import {Computation} from '@luma.gl/engine';
+import {Computation} from '@luma.gl/engine/api';
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {ThreeBufferBridge, getThreeBufferBridgeSupport} from '@luma.gl/three/interop';
 import {

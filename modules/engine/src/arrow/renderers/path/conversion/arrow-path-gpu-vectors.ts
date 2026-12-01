@@ -48,7 +48,7 @@ import type {
   PathAttributeModelState,
   PathRenderBatchState,
   PathSegmentLayout
-} from '@luma.gl/engine/models';
+} from '@luma.gl/engine/geometry-models';
 import {
   makeArrowPathViewOriginVector,
   type ArrowPathViewOriginType,

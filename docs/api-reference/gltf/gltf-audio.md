@@ -5,7 +5,7 @@
 Opt-in Web Audio playback of the **draft** `KHR_audio_emitter` extension. Rendering works with either WebGPU or WebGL; audio uses a borrowed browser audio context.
 
 ```ts
-import {AudioController} from '@luma.gl/engine';
+import {AudioController} from '@luma.gl/engine/scenegraph';
 import {parseGLTFAudio} from '@luma.gl/engine/gltf';
 
 import {Matrix4} from '@math.gl/core/matrix';

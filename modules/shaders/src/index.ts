@@ -7,19 +7,19 @@
 export type {
   /** @deprecated Import from `@luma.gl/shaders/api`. */
   PlatformInfo
-} from './api';
-export type {ShaderBindingDebugRow} from './lib/shader-assembly/wgsl-binding-debug';
+} from './api/index';
+export type {ShaderBindingDebugRow} from './wgsl/wgsl-binding-debug';
 export {
   scanWGSLInterface,
   type ScanWGSLInterfaceOptions
-} from './lib/shader-assembly/wgsl-interface-scan';
+} from './wgsl/wgsl-interface-scan';
 
 // ShaderModules
 
 export type {
   /** @deprecated Import from `@luma.gl/shaders/api`. */
   ShaderModule
-} from './api';
+} from './api/index';
 export type {
   /** @deprecated Import from `@luma.gl/shaders/api`. */
   ResolvedShaderPlugins,
@@ -31,38 +31,38 @@ export type {
   ShaderPluginInterStageVariable,
   /** @deprecated Import from `@luma.gl/shaders/api`. */
   ShaderPluginInterStageVariableInterpolation
-} from './api';
+} from './api/index';
 export type {
   /** @deprecated Import from `@luma.gl/shaders/api`. */
   ShaderModuleUniformValue,
   /** @deprecated Import from `@luma.gl/shaders/api`. */
   UniformTypes
-} from './api';
+} from './api/index';
 
 export {
   /** @deprecated Import from `@luma.gl/shaders/api`. */
   initializeShaderModule,
   /** @deprecated Import from `@luma.gl/shaders/api`. */
   initializeShaderModules
-} from './api';
+} from './api/index';
 export {
   /** @deprecated Import from `@luma.gl/shaders/api`. */
   getShaderModuleUniforms
-} from './api';
+} from './api/index';
 export {
   /** @deprecated Import from `@luma.gl/shaders/api`. */
   getShaderModuleDependencies
-} from './api';
+} from './api/index';
 export {
   /** @deprecated Import from `@luma.gl/shaders/api`. */
   checkShaderModuleDeprecations
-} from './api';
+} from './api/index';
 export {
   /** @deprecated Import from `@luma.gl/shaders/api`. */
   mergeShaderPluginModules,
   /** @deprecated Import from `@luma.gl/shaders/api`. */
   resolveShaderPlugins
-} from './api';
+} from './api/index';
 export type {
   /** @deprecated Import from `@luma.gl/shaders/api`. */
   GLSLUniformBlockInfo,
@@ -70,7 +70,7 @@ export type {
   ShaderModuleUniformLayoutStage,
   /** @deprecated Import from `@luma.gl/shaders/api`. */
   ShaderModuleUniformLayoutValidationResult
-} from './api';
+} from './api/index';
 export {
   /** @deprecated Import from `@luma.gl/shaders/api`. */
   getGLSLUniformBlocks,
@@ -84,14 +84,14 @@ export {
   validateShaderModuleUniformLayout,
   /** @deprecated Import from `@luma.gl/shaders/api`. */
   warnIfGLSLUniformBlocksAreNotStd140
-} from './api';
+} from './api/index';
 
 export {
   /** @deprecated Import from `@luma.gl/shaders/api`. */
   getShaderModuleSource
-} from './api';
+} from './api/index';
 
-export {resolveModules as _resolveModules} from './lib/shader-module/shader-module-dependencies';
+export {resolveModules as _resolveModules} from './api/shader-module/shader-module-dependencies';
 
 // ShaderAssembler
 export {
@@ -101,39 +101,39 @@ export {
   GLSLShaderAssembler,
   /** @deprecated Import from `@luma.gl/shaders/api`. */
   WGSLShaderAssembler
-} from './api';
+} from './api/index';
 export type {
   /** @deprecated Import from `@luma.gl/shaders/api`. */
   ShaderInjectionTarget
-} from './api';
+} from './api/index';
 export type {
   /** @deprecated Import from `@luma.gl/shaders/api`. */
   ShaderInjection,
   /** @deprecated Import from `@luma.gl/shaders/api`. */
   ResolvedShaderInjection
-} from './api';
+} from './api/index';
 
 // SHADER HELPERS
 
 // Shader source introspection
-export {getShaderInfo} from './lib/glsl-utils/get-shader-info';
+export {getShaderInfo} from './glsl/get-shader-info';
 export {
   getQualifierDetails,
   getPassthroughFS,
   typeToChannelSuffix,
   typeToChannelCount,
   convertToVec4
-} from './lib/glsl-utils/shader-utils';
+} from './glsl/shader-utils';
 
 // EXPERIMENTAL - Do not use in production applications
-export type {ShaderGenerationOptions} from './lib/shader-generator/generate-shader';
-export {generateShaderForModule} from './lib/shader-generator/generate-shader';
-export {capitalize} from './lib/shader-generator/utils/capitalize';
+export type {ShaderGenerationOptions} from './api/shader-generator/generate-shader';
+export {generateShaderForModule} from './api/shader-generator/generate-shader';
+export {capitalize} from './api/shader-generator/utils/capitalize';
 
 // TEST EXPORTS - Do not use in production applications
-export {preprocess} from './lib/preprocessor/preprocessor';
-export {assembleGLSLShaderPair} from './lib/shader-assembly/assemble-shaders';
-export {combineInjects} from './lib/shader-assembly/shader-injections';
+export {preprocess} from './api/preprocessor/preprocessor';
+export {assembleGLSLShaderPair} from './api/shader-assembly/assemble-shaders';
+export {combineInjects} from './api/shader-assembly/shader-injections';
 
 export type {
   /** @deprecated Import from `@luma.gl/shaders/api`. */
@@ -144,7 +144,7 @@ export type {
   ShaderTranspileResult,
   /** @deprecated Import from `@luma.gl/shaders/api`. */
   ShaderTranspilerEntryPoints
-} from './api';
+} from './api/index';
 
 export {
   /** @deprecated Import from @luma.gl/shaders/modules. */
@@ -283,7 +283,7 @@ export {
   lightmapBake,
   /** @deprecated Import from @luma.gl/shaders/modules. */
   lightmapFilter
-} from './modules';
+} from './modules/index';
 export type {
   /** @deprecated Import from @luma.gl/shaders/modules. */
   SketchStrokeProps,
@@ -457,17 +457,17 @@ export type {
   PBRAmbientOcclusionProps,
   /** @deprecated Import from @luma.gl/shaders/modules. */
   LightmapBakeUniforms
-} from './modules';
+} from './modules/index';
 
 export {
   /** @deprecated Import from @luma.gl/shaders/plugins. */
   filterPlugin,
   /** @deprecated Import from @luma.gl/shaders/plugins. */
   clipPlugin
-} from './plugins';
+} from './plugins/index';
 export type {
   /** @deprecated Import from @luma.gl/shaders/plugins. */
   FilterPluginProps,
   /** @deprecated Import from @luma.gl/shaders/plugins. */
   ClipPluginProps
-} from './plugins';
+} from './plugins/index';

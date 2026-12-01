@@ -8,9 +8,9 @@ import {
   type AnimationLoopMode,
   AnimationMixer,
   AnimationTrack,
-  GroupNode,
   updateSkinJointMatrices
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
+import {GroupNode} from '@luma.gl/engine/scenegraph';
 import {
   type GLTFAnimation,
   type GLTFAnimationChannel,

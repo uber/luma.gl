@@ -13,8 +13,8 @@ import {
   contactShadowComposite
 } from '@luma.gl/shaders';
 import {PBR_MODEL_WGSL_SHADER} from '@luma.gl/engine/lighting';
-import {getFragmentShaderForRenderPass} from '../../src/passes/get-fragment-shader';
-import {textureTransform} from '../../src/passes/texture-transform-module';
+import {getFragmentShaderForRenderPass} from '../../src/api/passes/get-fragment-shader';
+import {textureTransform} from '../../src/api/passes/texture-transform-module';
 import {contactShadowTrace as compatibleTrace} from '../../../anari/src/shadows/contact-shadow';
 
 const platformInfo = {
