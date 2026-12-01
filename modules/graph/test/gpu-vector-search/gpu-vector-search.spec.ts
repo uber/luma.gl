@@ -1,6 +1,6 @@
 import {
   createGPUComputeCommandNode,
-  type GPUCommandNode
+  type GPUCommandGraphNode
 } from '../../src/gpu-core/gpu-command-node';
 import {expect, it, vi} from 'vitest';
 // luma.gl
@@ -20,8 +20,8 @@ import {
 import {getViewBinding, getViewElementOffset} from '../../src/gpu-core/graph-data-view-utils';
 import {
   GPUCommandGraph,
-  type GraphDataView,
-  type GraphVectorView
+  type GPUGraphDataView,
+  type GPUGraphVectorView
 } from '../../src/gpu-core/gpu-command-graph';
 import {GPUGraph} from '../../src/gpu-core/gpu-graph';
 import {gpuExpression} from '../../src/gpu-core/gpu-expression-operation';
@@ -1484,7 +1484,7 @@ it('GPUSimilaritySearch preserves every allowlisted ID when bounded GPU hash ins
     const nodes = (originalGetCommandNodes<Parameters>).call(
       this,
       graph
-    ) as readonly GPUCommandNode<Parameters>[];
+    ) as readonly GPUCommandGraphNode<Parameters>[];
     const index = this;
     const identifier = `${index.id}-simulate-candidate-overflow`;
     const source = /* wgsl */ `
@@ -2514,7 +2514,7 @@ function createUint32View(
   identifier: string,
   length: number,
   values: Uint32Array = new Uint32Array(length)
-): GraphDataView<'uint32'> {
+): GPUGraphDataView<'uint32'> {
   const vector = createOwnedUint32Vector(graph.device, ownedVectors, identifier, values);
   return graph.importGPUData(identifier, vector.data[0]);
 }
@@ -2524,7 +2524,7 @@ function createFloat32View(
   ownedVectors: GPUVector[],
   identifier: string,
   length: number
-): GraphDataView<'float32'> {
+): GPUGraphDataView<'float32'> {
   const buffer = graph.device.createBuffer({
     id: identifier,
     byteLength: Math.max(length, 1) * Float32Array.BYTES_PER_ELEMENT,
@@ -2547,7 +2547,7 @@ function createChunkedFilterMask(
   ownedVectors: GPUVector[],
   identifier: string,
   chunks: readonly (readonly number[])[]
-): GraphVectorView<'uint32'> {
+): GPUGraphVectorView<'uint32'> {
   const data = chunks.map((chunk, chunkIndex) => {
     const vector = createOwnedUint32Vector(
       graph.device,
@@ -2570,7 +2570,7 @@ function createChunkedFilterMask(
 
 async function readUint32View(
   ownedVectors: readonly GPUVector[],
-  view: GraphDataView<'uint32'>,
+  view: GPUGraphDataView<'uint32'>,
   length: number
 ): Promise<number[]> {
   if (length === 0) return [];
@@ -2585,7 +2585,7 @@ async function readUint32View(
 
 async function readFloat32View(
   ownedVectors: readonly GPUVector[],
-  view: GraphDataView<'float32'>,
+  view: GPUGraphDataView<'float32'>,
   length: number
 ): Promise<number[]> {
   if (length === 0) return [];

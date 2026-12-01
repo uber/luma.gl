@@ -3,7 +3,11 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {addRasterDispatch} from './raster-dispatch';
-import type {GPUCommandGraph, GraphBufferUsage, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {
+  GPUCommandGraph,
+  GPUGraphBufferUsage,
+  GPUGraphDataView
+} from '../gpu-core/gpu-command-graph';
 import {GPUGroupAggregation} from '../gpu-core/gpu-group-aggregation';
 import {
   createTransientView,
@@ -26,27 +30,27 @@ import type {GPURasterBufferBand, GPURasterMetadata} from './types';
 /** Distinct caller-owned, equally sized dense region columns and mergeable partials. */
 export type GPURasterRegionMeasurementOutputs = {
   /** Topological region population, independent of missing intensity observations. */
-  pixelCounts: GraphDataView<'uint32'>;
+  pixelCounts: GPUGraphDataView<'uint32'>;
   /** Population of finite, calibrated intensity observations in each topological region. */
-  intensityCounts: GraphDataView<'uint32'>;
+  intensityCounts: GPUGraphDataView<'uint32'>;
   /** Mergeable sum of finite calibrated float32 intensity observations. */
-  intensitySums: GraphDataView<'float32'>;
+  intensitySums: GPUGraphDataView<'float32'>;
   /** Smallest finite calibrated intensity; canonical NaN for an empty intensity population. */
-  intensityMinimums: GraphDataView<'float32'>;
+  intensityMinimums: GPUGraphDataView<'float32'>;
   /** Largest finite calibrated intensity; canonical NaN for an empty intensity population. */
-  intensityMaximums: GraphDataView<'float32'>;
+  intensityMaximums: GPUGraphDataView<'float32'>;
   /** Calibrated intensity sum divided by intensity count; canonical NaN for empty regions. */
-  intensityMeans: GraphDataView<'float32'>;
+  intensityMeans: GPUGraphDataView<'float32'>;
   /** Mergeable local pixel-center column moment for every valid topological member. */
-  columnSums: GraphDataView<'float32'>;
+  columnSums: GPUGraphDataView<'float32'>;
   /** Mergeable local pixel-center row moment for every valid topological member. */
-  rowSums: GraphDataView<'float32'>;
+  rowSums: GPUGraphDataView<'float32'>;
   /** Local pixel-center centroid column; retain affine translation separately at JS precision. */
-  centroidColumns: GraphDataView<'float32'>;
+  centroidColumns: GPUGraphDataView<'float32'>;
   /** Local pixel-center centroid row; retain affine translation separately at JS precision. */
-  centroidRows: GraphDataView<'float32'>;
+  centroidRows: GPUGraphDataView<'float32'>;
   /** Topological population multiplied by the absolute affine determinant, in CRS units². */
-  areas: GraphDataView<'float32'>;
+  areas: GPUGraphDataView<'float32'>;
 };
 
 /** Borrowed bounded dense labels, float-only observations, convergence, and region destinations. */
@@ -55,15 +59,15 @@ export type GPURasterRegionMeasurementsProps = {
   /** Affine coordinates already describe this local grid; tile origins are not applied again. */
   metadata: GPURasterMetadata;
   /** Converged dense component labels: zero is background, foreground starts at one. */
-  labels: GraphDataView<'uint32'>;
+  labels: GPUGraphDataView<'uint32'>;
   /** Separate dense-label observation validity, including capacity-truncated foreground. */
-  labelValidity: GraphDataView<'uint32'>;
+  labelValidity: GPUGraphDataView<'uint32'>;
   /** Upstream component convergence scalar; zero invalidates every region row. */
-  converged: GraphDataView<'uint32'>;
+  converged: GPUGraphDataView<'uint32'>;
   /** Upstream bounded dense component count. Values above capacity invalidate every row. */
-  componentCount: GraphDataView<'uint32'>;
+  componentCount: GPUGraphDataView<'uint32'>;
   /** Upstream dense capacity-overflow scalar; nonzero invalidates every region row. */
-  overflow: GraphDataView<'uint32'>;
+  overflow: GPUGraphDataView<'uint32'>;
   /** Explicitly float32 source; callers must promote integer samples deliberately. */
   intensity: GPURasterBufferBand<'float32'>;
   /** Equally sized caller-owned dense region columns. Row zero represents dense label one. */
@@ -74,8 +78,8 @@ export type GPURasterRegionMeasurementsProps = {
 
 type RegionBinding = {
   name: string;
-  view: GraphDataView;
-  usage: Extract<GraphBufferUsage, 'storage-read' | 'storage-write'>;
+  view: GPUGraphDataView;
+  usage: Extract<GPUGraphBufferUsage, 'storage-read' | 'storage-write'>;
 };
 
 /**
@@ -96,11 +100,11 @@ export class GPURasterRegionMeasurements {
   readonly metadata: GPURasterMetadata;
   readonly width: number;
   readonly height: number;
-  readonly labels: GraphDataView<'uint32'>;
-  readonly labelValidity: GraphDataView<'uint32'>;
-  readonly converged: GraphDataView<'uint32'>;
-  readonly componentCount: GraphDataView<'uint32'>;
-  readonly overflow: GraphDataView<'uint32'>;
+  readonly labels: GPUGraphDataView<'uint32'>;
+  readonly labelValidity: GPUGraphDataView<'uint32'>;
+  readonly converged: GPUGraphDataView<'uint32'>;
+  readonly componentCount: GPUGraphDataView<'uint32'>;
+  readonly overflow: GPUGraphDataView<'uint32'>;
   readonly intensity: GPURasterBufferBand<'float32'>;
   readonly output: GPURasterRegionMeasurementOutputs;
   readonly capacity: number;
@@ -323,8 +327,8 @@ export class GPURasterRegionMeasurements {
 
   private addMembershipPass<Parameters>(
     graph: GPUCommandGraph<Parameters>,
-    groupKeys: GraphDataView<'uint32'>,
-    topologyMask: GraphDataView<'uint32'>,
+    groupKeys: GPUGraphDataView<'uint32'>,
+    topologyMask: GPUGraphDataView<'uint32'>,
     dispatch: readonly [number, number]
   ): void {
     addRasterDispatch(
@@ -378,11 +382,11 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
 
   private addSamplePass<Parameters>(
     graph: GPUCommandGraph<Parameters>,
-    topologyMask: GraphDataView<'uint32'>,
-    intensityMask: GraphDataView<'uint32'>,
-    intensityValues: GraphDataView<'float32'>,
-    columnValues: GraphDataView<'float32'>,
-    rowValues: GraphDataView<'float32'>,
+    topologyMask: GPUGraphDataView<'uint32'>,
+    intensityMask: GPUGraphDataView<'uint32'>,
+    intensityValues: GPUGraphDataView<'float32'>,
+    columnValues: GPUGraphDataView<'float32'>,
+    rowValues: GPUGraphDataView<'float32'>,
     dispatch: readonly [number, number]
   ): void {
     const bindings: RegionBinding[] = [
@@ -541,7 +545,7 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
     );
   }
 
-  private getInputViews(): GraphDataView[] {
+  private getInputViews(): GPUGraphDataView[] {
     return [
       this.labels,
       this.labelValidity,
@@ -553,7 +557,7 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
     ];
   }
 
-  private getOutputViews(): GraphDataView[] {
+  private getOutputViews(): GPUGraphDataView[] {
     return [
       this.output.pixelCounts,
       this.output.intensityCounts,

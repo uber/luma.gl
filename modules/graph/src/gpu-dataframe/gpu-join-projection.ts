@@ -13,8 +13,8 @@ import {
 import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
   type GPUCommandGraph,
-  type GraphDataView,
-  type GraphVectorView
+  type GPUGraphDataView,
+  type GPUGraphVectorView
 } from '../gpu-core/gpu-command-graph';
 import {
   addGPUAnalyticsComputePass,
@@ -39,8 +39,8 @@ export function projectGPUJoinColumns<Left extends GPUTypeMap, Right extends GPU
   right: GPUDataFrame<Right>,
   columns: readonly (keyof Left & string)[],
   rightColumns: readonly GPUJoinRightColumn[],
-  matchedRows: GraphVectorView<'uint32'>,
-  matches: GraphVectorView<'uint32'>,
+  matchedRows: GPUGraphVectorView<'uint32'>,
+  matches: GPUGraphVectorView<'uint32'>,
   ownedVectors: GPUVector[],
   maxScratchBytes: number
 ) {
@@ -114,7 +114,7 @@ export function projectGPUJoinColumns<Left extends GPUTypeMap, Right extends GPU
         const validOutput = graph.importGPUVector(id + '-output-validity', valid);
         const chunks = sortedRanges.map(({batchIndex, first}) => ({
           first,
-          input: input.data[batchIndex] as GraphDataView<GPUVectorWGSLFormat>,
+          input: input.data[batchIndex] as GPUGraphDataView<GPUVectorWGSLFormat>,
           inputValidity: validInput?.data[batchIndex]
         }));
         const projection =
@@ -167,9 +167,9 @@ type GPUJoinProjectionChunk = {
   /** Source-row ID of the first value in the range. */
   first: number;
   /** Packed numeric payload for every row in the range. */
-  input: GraphDataView<GPUVectorWGSLFormat>;
+  input: GPUGraphDataView<GPUVectorWGSLFormat>;
   /** Optional validity words aligned one-to-one with the payload rows. */
-  inputValidity?: GraphDataView<'uint32'>;
+  inputValidity?: GPUGraphDataView<'uint32'>;
 };
 
 /** Stages consecutive chunks when they fit the budget and reduce the compute pass count. */
@@ -308,7 +308,7 @@ function packGPUJoinProjectionRange(
 function addGPUJoinProjectionStagingPass(
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
   id: string,
-  copies: readonly {source: GraphDataView; target: GraphDataView}[]
+  copies: readonly {source: GPUGraphDataView; target: GPUGraphDataView}[]
 ): void {
   const length = copies[0].source.length;
   const declarations = copies.map(
@@ -357,12 +357,12 @@ export function addGPUJoinProjectionPass(
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
   id: string,
   props: {
-    rows: GraphDataView<'uint32'>;
-    matches: GraphDataView<'uint32'>;
-    input: GraphDataView<GPUVectorWGSLFormat>;
-    inputValidity?: GraphDataView<'uint32'>;
-    output: GraphDataView<GPUVectorWGSLFormat>;
-    outputValidity: GraphDataView<'uint32'>;
+    rows: GPUGraphDataView<'uint32'>;
+    matches: GPUGraphDataView<'uint32'>;
+    input: GPUGraphDataView<GPUVectorWGSLFormat>;
+    inputValidity?: GPUGraphDataView<'uint32'>;
+    output: GPUGraphDataView<GPUVectorWGSLFormat>;
+    outputValidity: GPUGraphDataView<'uint32'>;
     first: number;
     initialize: boolean;
   }

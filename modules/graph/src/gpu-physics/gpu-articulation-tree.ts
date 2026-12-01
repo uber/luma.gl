@@ -4,7 +4,7 @@
 
 import {graphDispose} from '../utils/graph-dispose';
 import {Buffer} from '@luma.gl/core';
-import type {GPUCommandGraph, GraphBufferHandle} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphBufferHandle} from '../gpu-core/gpu-command-graph';
 import type {GPUArticulationCollider} from './articulation-world-contacts';
 import {getArticulationTreeShader} from './articulation-tree-shader';
 
@@ -264,7 +264,7 @@ export class GPUArticulationTree {
   addToGraph<P>(
     graph: GPUCommandGraph<P>,
     coupling?: {
-      boxes: GraphBufferHandle;
+      boxes: GPUGraphBufferHandle;
       count: number;
       pads?: GPUArticulationPayload['pads'];
       colliders?: readonly GPUArticulationCollider[];

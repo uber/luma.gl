@@ -86,8 +86,8 @@ const commandGraph = compilation.graph;
 
 Arrays are root-level construction sugar. `composite` preserves semantic grouping.
 
-Graph values and operation definitions include `GPUGraphScalar`, `GPUGraphVector`, `GPUGraphTexture`, `GPUGraphTextureView`,
-`gpuScalarLiteral`, `scalarArithmetic`, `scalarCompare`, `gpuMultiplyAdd`,
+Graph values and operation definitions include `GPUGraphScalar`, `GPUGraphVector`, `GPUGraphTexture`, `GPUGraphTextureViewRef`,
+`gpuScalarLiteral`, `gpuScalarArithmetic`, `gpuScalarCompare`, `gpuMultiplyAdd`,
 `gpuDotProduct`, `GPUGraphCSRMatrix`, and `gpuSparseMatVec`. The WebGPU
 `GPUGraphCompiler` lowers these built-ins using explicit `GPUGraphOperationLowering` descriptors; custom
 semantic operation types can supply an equally explicit backend lowering.
@@ -168,7 +168,7 @@ const compilation = new GPUGraphCompiler(device).compile(graph, {
   vectors: {input: [batch0, batch1]} // Existing GPUData chunks; no upload or concatenation.
 });
 const chunks = compilation.vectors.get(input.id).chunks;
-// Each descriptor has offset (logical rows), length, and data (a physical GraphDataView).
+// Each descriptor has offset (logical rows), length, and data (a physical GPUGraphDataView).
 ```
 
 Bindings accept a `GPUVectorLike` (including `GPUVector`), a single `GPUData`, or a readonly
@@ -177,11 +177,11 @@ must be wrapped in `GPUData` with explicit format and layout. Import preserves p
 byte offsets, row strides, empty chunks, and source order. Shared physical buffers share graph
 hazard tracking. Imports borrow storage; destroying a compiled program does not destroy the source.
 
-Both `GPUVector.chunks` and `GraphVectorView.chunks` use the same metadata definition. A descriptor's
+Both `GPUVector.chunks` and `GPUGraphVectorView.chunks` use the same metadata definition. A descriptor's
 `data` holds canonical physical format, byte offset, byte stride and row payload size. Compiler
 bindings snapshot the current source chunks; later appends require recompilation to participate.
 
-`resolveVector()` and `compilation.vectors` always return `GraphVectorView`. Explicit transient
+`resolveVector()` and `compilation.vectors` always return `GPUGraphVectorView`. Explicit transient
 `chunkLengths` are retained; otherwise the compiler partitions transients to fit the device's
 storage-buffer binding capacity. External bindings must match logical format and length, and must
 match explicit chunk lengths when supplied. They are never repacked to satisfy a declaration.
@@ -203,7 +203,7 @@ constraints and performance costs.
 
 `GPUVectorLike<Format, Data>` is the structural, read-only contract for an ordered vector. Its
 required fields are `length` and `data`; `format` can be inferred from nonempty chunks. Optional
-aggregate metadata is inferred during graph import. `GPUVector` and `GraphVectorView` implement
+aggregate metadata is inferred during graph import. `GPUVector` and `GPUGraphVectorView` implement
 this contract using their respective physical and graph-managed chunk types. It carries no
 allocation or destruction methods, so other implementations do not need to subclass `GPUVector`.
 

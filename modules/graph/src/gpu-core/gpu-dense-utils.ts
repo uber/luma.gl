@@ -4,8 +4,8 @@
 
 import {Kernel} from '../execution/compute/kernel';
 import {getGPUVectorChunks} from '@luma.gl/graph/gpu-data';
-import type {GPUCommandGraph, GraphDataView, GraphVectorView} from './gpu-command-graph';
-import {createGPUComputeCommandNode, type GPUCommandNode} from './gpu-command-node';
+import type {GPUCommandGraph, GPUGraphDataView, GPUGraphVectorView} from './gpu-command-graph';
+import {createGPUComputeCommandNode, type GPUCommandGraphNode} from './gpu-command-node';
 import {getGraphVectorData} from './graph-vector-view-utils';
 import {
   doGraphDataViewsOverlap,
@@ -17,8 +17,8 @@ import {
 } from './graph-data-view-utils';
 
 /** Packed dense operands retain their independent physical partitions. @internal */
-export type DenseView = GraphDataView<'float32'> | GraphVectorView<'float32'>;
-export type DenseChunk = {data: GraphDataView<'float32'>; offset: number; length: number};
+export type DenseView = GPUGraphDataView<'float32'> | GPUGraphVectorView<'float32'>;
+export type DenseChunk = {data: GPUGraphDataView<'float32'>; offset: number; length: number};
 export type DenseDispatch = {x: number; y: number; z: number};
 
 export function validateDenseDimensions(dimensions: number[], products: number[]): void {
@@ -104,14 +104,14 @@ export function createDenseNode<Parameters>(
   props: {
     id: string;
     operation: string;
-    inputs: Record<string, GraphDataView<'float32'>>;
-    output: GraphDataView<'float32'>;
+    inputs: Record<string, GPUGraphDataView<'float32'>>;
+    output: GPUGraphDataView<'float32'>;
     source: string;
     dispatch: DenseDispatch;
     accumulate?: boolean;
     tiled?: boolean;
   }
-): GPUCommandNode<Parameters> {
+): GPUCommandGraphNode<Parameters> {
   const limits = graph.device.limits;
   if (
     graph.device.type !== 'webgpu' ||
@@ -179,8 +179,8 @@ export function createDenseZeroNode<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
   operation: string,
-  output: GraphDataView<'float32'>
-): GPUCommandNode<Parameters> {
+  output: GPUGraphDataView<'float32'>
+): GPUCommandGraphNode<Parameters> {
   const dispatch = getDenseDispatch(graph, Math.ceil(output.length / 256));
   return createDenseNode(graph, {
     id,

@@ -8,7 +8,11 @@ import {
   getScalarBindingDeclarations,
   type GraphAlgorithmBinding
 } from './gpu-graph-algorithm-dispatch';
-import type {GPUCommandGraph, GraphDataView, GraphVectorView} from '../gpu-core/gpu-command-graph';
+import type {
+  GPUCommandGraph,
+  GPUGraphDataView,
+  GPUGraphVectorView
+} from '../gpu-core/gpu-command-graph';
 import {
   type GPUBoundedDispatchLayout,
   getBoundedDispatchLayout,
@@ -22,26 +26,26 @@ const BREADTH_FIRST_SEARCH_WORKGROUP_SIZE = 256;
 const UNREACHABLE_VERTEX = 0xffffffff;
 
 type ImportedSearchAdjacency = {
-  offsets: GraphDataView<'uint32'>;
-  neighbors: GraphDataView<'uint32'>;
-  overflow: GraphDataView<'uint32'>;
+  offsets: GPUGraphDataView<'uint32'>;
+  neighbors: GPUGraphDataView<'uint32'>;
+  overflow: GPUGraphDataView<'uint32'>;
 };
 
 type ImportedBreadthFirstSearch = {
   id: string;
   vertexCount: number;
-  seeds: GraphVectorView<'uint32'>;
-  distances: GraphDataView<'uint32'>;
-  predecessors: GraphDataView<'uint32'>;
-  mask?: GraphDataView<'uint32'>;
-  seedCount?: GraphDataView<'uint32'>;
-  activeDepth?: GraphDataView<'uint32'>;
+  seeds: GPUGraphVectorView<'uint32'>;
+  distances: GPUGraphDataView<'uint32'>;
+  predecessors: GPUGraphDataView<'uint32'>;
+  mask?: GPUGraphDataView<'uint32'>;
+  seedCount?: GPUGraphDataView<'uint32'>;
+  activeDepth?: GPUGraphDataView<'uint32'>;
   primaryAdjacency: ImportedSearchAdjacency;
   secondaryAdjacency?: ImportedSearchAdjacency;
   maxComputeWorkgroupsPerDimension: number;
 };
 
-type BreadthFirstSearchBinding = GraphAlgorithmBinding<GraphDataView<'uint32'>> & {
+type BreadthFirstSearchBinding = GraphAlgorithmBinding<GPUGraphDataView<'uint32'>> & {
   atomic?: boolean;
 };
 
@@ -189,7 +193,7 @@ function addSeedPass<Parameters>(
   commandGraph: GPUCommandGraph<Parameters>,
   props: {
     state: ImportedBreadthFirstSearch;
-    seeds: GraphDataView<'uint32'>;
+    seeds: GPUGraphDataView<'uint32'>;
     seedBase: number;
     chunkIndex: number;
   }

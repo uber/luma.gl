@@ -4,11 +4,11 @@
 
 import {graphDispose} from '../utils/graph-dispose';
 import type {Device, Texture, TextureFormat} from '@luma.gl/core';
-import type {GraphTextureDescriptor} from './gpu-command-graph-types';
+import type {GPUGraphTextureAllocationDescriptor} from './gpu-command-graph-types';
 
 /** Descriptor for two retained, descriptor-identical history textures. */
 export type GPUTextureHistoryProps<Format extends TextureFormat = TextureFormat> = Omit<
-  GraphTextureDescriptor<Format>,
+  GPUGraphTextureAllocationDescriptor<Format>,
   'id'
 > & {
   /** Prefix for the two caller-owned physical textures. */

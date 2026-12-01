@@ -6,10 +6,10 @@ import type {Buffer} from '@luma.gl/core';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import {describe, expect, it} from 'vitest';
 import {
-  GraphBufferHandle,
-  GraphDataView,
-  GraphVectorView,
-  type GraphImportedBuffer
+  GPUGraphBufferHandle,
+  GPUGraphDataView,
+  GPUGraphVectorView,
+  type GPUGraphImportedBuffer
 } from '../../src/gpu-core/gpu-command-graph';
 import type {Device} from '@luma.gl/core';
 import {
@@ -137,8 +137,8 @@ describe('validateDisjointGeospatialViews', () => {
   });
 });
 
-function makeHandle(id: string, defaultBuffer?: GraphImportedBuffer): GraphBufferHandle {
-  return new GraphBufferHandle(
+function makeHandle(id: string, defaultBuffer?: GPUGraphImportedBuffer): GPUGraphBufferHandle {
+  return new GPUGraphBufferHandle(
     {id: 'geospatial-utils-test'},
     {id, byteLength: BUFFER_BYTE_LENGTH, usage: 0},
     false,
@@ -147,11 +147,11 @@ function makeHandle(id: string, defaultBuffer?: GraphImportedBuffer): GraphBuffe
 }
 
 function makeView(
-  buffer: GraphBufferHandle,
+  buffer: GPUGraphBufferHandle,
   byteOffset: number,
   length: number = 1
-): GraphDataView<'uint32'> {
-  return new GraphDataView(buffer, {
+): GPUGraphDataView<'uint32'> {
+  return new GPUGraphDataView(buffer, {
     format: 'uint32',
     length,
     byteOffset,
@@ -160,8 +160,8 @@ function makeView(
   });
 }
 
-function makeVector(data: readonly GraphDataView<'uint32'>[]): GraphVectorView<'uint32'> {
-  return new GraphVectorView({
+function makeVector(data: readonly GPUGraphDataView<'uint32'>[]): GPUGraphVectorView<'uint32'> {
+  return new GPUGraphVectorView({
     id: 'test-vector',
     name: 'test-vector',
     format: 'uint32',

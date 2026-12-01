@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {addRasterDispatch, type RasterStorageBinding} from './raster-dispatch';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {GPUScan} from '../gpu-core/gpu-scan';
 import {GPUSort} from '../gpu-core/gpu-sort';
 import {
@@ -32,15 +32,15 @@ export type GPURasterCrossTile = {
   metadata: GPURasterMetadata;
   /** Owned half-open rectangle in the global metadata's current overview-level coordinates. */
   pixelBounds: GPURasterPixelBounds;
-  labels: GraphDataView<'uint32'>;
-  labelValidity: GraphDataView<'uint32'>;
-  componentCount: GraphDataView<'uint32'>;
-  converged: GraphDataView<'uint32'>;
-  overflow: GraphDataView<'uint32'>;
+  labels: GPUGraphDataView<'uint32'>;
+  labelValidity: GPUGraphDataView<'uint32'>;
+  componentCount: GPUGraphDataView<'uint32'>;
+  converged: GPUGraphDataView<'uint32'>;
+  overflow: GPUGraphDataView<'uint32'>;
   measurements: GPURasterRegionMeasurementOutputs;
   /** Caller-owned global dense labels; valid background remains distinct from missing values. */
-  outputLabels: GraphDataView<'uint32'>;
-  outputValidity: GraphDataView<'uint32'>;
+  outputLabels: GPUGraphDataView<'uint32'>;
+  outputValidity: GPUGraphDataView<'uint32'>;
 };
 
 /** Bounded tile identities, global dense status, and caller-owned merged region columns. */
@@ -50,11 +50,11 @@ export type GPURasterCrossTileComponentsProps = {
   tiles: readonly GPURasterCrossTile[];
   connectivity?: GPURasterConnectivity;
   maximumIterations?: number;
-  componentCount: GraphDataView<'uint32'>;
-  requiredComponentCount?: GraphDataView<'uint32'>;
-  converged: GraphDataView<'uint32'>;
+  componentCount: GPUGraphDataView<'uint32'>;
+  requiredComponentCount?: GPUGraphDataView<'uint32'>;
+  converged: GPUGraphDataView<'uint32'>;
   /** One on upstream, global-capacity, malformed-population, or unsigned count overflow. */
-  overflow: GraphDataView<'uint32'>;
+  overflow: GPUGraphDataView<'uint32'>;
   output: GPURasterRegionMeasurementOutputs;
   capacity?: number;
 };
@@ -79,16 +79,16 @@ type TileSeam = {
 };
 
 type CrossTileScratch = {
-  ready: GraphDataView<'uint32'>;
-  changed: GraphDataView<'uint32'>;
-  rootPositions: GraphDataView<'uint32'>;
-  candidateIndices: GraphDataView<'uint32'>;
-  sortedPositions: GraphDataView<'uint32'>;
-  sortedCandidates: GraphDataView<'uint32'>;
-  candidateRanks: GraphDataView<'uint32'>;
-  parents: GraphDataView<'uint32'>;
-  rootFlags: GraphDataView<'uint32'>;
-  rootOffsets: GraphDataView<'uint32'>;
+  ready: GPUGraphDataView<'uint32'>;
+  changed: GPUGraphDataView<'uint32'>;
+  rootPositions: GPUGraphDataView<'uint32'>;
+  candidateIndices: GPUGraphDataView<'uint32'>;
+  sortedPositions: GPUGraphDataView<'uint32'>;
+  sortedCandidates: GPUGraphDataView<'uint32'>;
+  candidateRanks: GPUGraphDataView<'uint32'>;
+  parents: GPUGraphDataView<'uint32'>;
+  rootFlags: GPUGraphDataView<'uint32'>;
+  rootOffsets: GPUGraphDataView<'uint32'>;
 };
 
 const MAXIMUM_CROSS_TILE_ITERATIONS = 64;
@@ -112,10 +112,10 @@ export class GPURasterCrossTileComponents {
   readonly tiles: readonly GPURasterCrossTile[];
   readonly connectivity: GPURasterConnectivity;
   readonly maximumIterations: number;
-  readonly componentCount: GraphDataView<'uint32'>;
-  readonly requiredComponentCount?: GraphDataView<'uint32'>;
-  readonly converged: GraphDataView<'uint32'>;
-  readonly overflow: GraphDataView<'uint32'>;
+  readonly componentCount: GPUGraphDataView<'uint32'>;
+  readonly requiredComponentCount?: GPUGraphDataView<'uint32'>;
+  readonly converged: GPUGraphDataView<'uint32'>;
+  readonly overflow: GPUGraphDataView<'uint32'>;
   readonly output: GPURasterRegionMeasurementOutputs;
   readonly capacity: number;
   private readonly plannedTiles: readonly PlannedTile[];
@@ -1054,7 +1054,7 @@ fn main(@builtin(global_invocation_id) globalId:vec3<u32>){
     );
   }
 
-  private getInputViews(): GraphDataView[] {
+  private getInputViews(): GPUGraphDataView[] {
     return this.plannedTiles.flatMap(({tile}) => [
       tile.labels,
       tile.labelValidity,
@@ -1065,7 +1065,7 @@ fn main(@builtin(global_invocation_id) globalId:vec3<u32>){
     ]);
   }
 
-  private getWritableViews(): GraphDataView[] {
+  private getWritableViews(): GPUGraphDataView[] {
     return [
       this.componentCount,
       this.converged,
@@ -1076,12 +1076,12 @@ fn main(@builtin(global_invocation_id) globalId:vec3<u32>){
     ];
   }
 
-  private getBorrowedViews(): GraphDataView[] {
+  private getBorrowedViews(): GPUGraphDataView[] {
     return [...this.getInputViews(), ...this.getWritableViews()];
   }
 }
 
-function getMeasurementViews(output: GPURasterRegionMeasurementOutputs): GraphDataView[] {
+function getMeasurementViews(output: GPURasterRegionMeasurementOutputs): GPUGraphDataView[] {
   return [
     output.pixelCounts,
     output.intensityCounts,
@@ -1273,7 +1273,7 @@ function makeTileSeams(
   return seams;
 }
 
-function followParentFunction(parents: GraphDataView<'uint32'>): string {
+function followParentFunction(parents: GPUGraphDataView<'uint32'>): string {
   return /* wgsl */ `
 fn followRoot(rank:u32)->u32{
  var root=rank;
@@ -1358,7 +1358,7 @@ fn main(@builtin(global_invocation_id) globalId:vec3<u32>){
 function declareBinding(
   locations: ReadonlyMap<string, number>,
   name: string,
-  view: GraphDataView,
+  view: GPUGraphDataView,
   access: 'read' | 'write' | 'atomic'
 ): string {
   const scalar = view.format === 'float32' ? 'f32' : 'u32';

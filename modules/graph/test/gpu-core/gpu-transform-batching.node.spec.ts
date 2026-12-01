@@ -7,7 +7,7 @@ import {NullDevice} from '@luma.gl/core/test-utils';
 import {GPUFFT1D, getGPUFFT1DSupport} from '../../src/gpu-core/gpu-fft1d';
 import {GPUFFT2D, getGPUFFT2DSupport} from '../../src/gpu-core/gpu-fft2d';
 import {GPUConvolution, getGPUConvolutionSupport} from '../../src/gpu-core/gpu-convolution';
-import {GraphVectorView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUGraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {getViewBindingRange} from '../../src/gpu-core/graph-data-view-utils';
 import {BatchConformanceFixture} from './batch-conformance-utils';
 
@@ -164,9 +164,9 @@ test('transform batching rejects aliases, overlapping destinations, bad layouts,
     const input = fixture.column('input', 'float32x2', Array(32).fill(1), [0, 8, 8]);
     const output = fixture.column('output', 'float32x2', Array(32).fill(77), [8, 8, 0]);
     if (!('data' in input) || !('data' in output)) throw new Error('Expected vectors');
-    const overlap = new GraphVectorView({...output, data: [output.data[0], output.data[0]]});
+    const overlap = new GPUGraphVectorView({...output, data: [output.data[0], output.data[0]]});
     const empty = foreign.output('empty', 'float32x2', 0);
-    const invalid = new GraphVectorView({...input, data: [...input.data, empty]});
+    const invalid = new GPUGraphVectorView({...input, data: [...input.data, empty]});
     const props = {input, output, length: 8, batchCount: 2};
     expect(() => new GPUFFT1D({...props, output: input})).toThrow(/separate buffers/);
     expect(() => new GPUFFT1D({...props, output: overlap})).toThrow(/overlap/);
@@ -202,7 +202,7 @@ test('transform batching rejects aliases, overlapping destinations, bad layouts,
       () =>
         new GPUConvolution({
           ...convolution,
-          output: new GraphVectorView({
+          output: new GPUGraphVectorView({
             ...scalarOutput,
             data: [scalarOutput.data[0], scalarOutput.data[0]]
           })
@@ -211,7 +211,7 @@ test('transform batching rejects aliases, overlapping destinations, bad layouts,
     expect(() =>
       new GPUConvolution({
         ...convolution,
-        kernel: new GraphVectorView({
+        kernel: new GPUGraphVectorView({
           ...kernel,
           data: [...kernel.data, foreign.output('empty-kernel', 'float32', 0)]
         })

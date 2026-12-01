@@ -4,7 +4,7 @@
 
 import type {RasterDispatchBinding} from './raster-dispatch';
 import {lowerDispatchCommand} from '../gpu-core/gpu-declarative-command';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
   assertRasterStorageBindingFits,
@@ -38,9 +38,9 @@ export type GPURasterNeighborhoodProps = {
   /** Native-format nodata and validity are resolved before calibration. */
   input: GPURasterBufferBand;
   /** Separate caller-owned packed float32 output samples. */
-  output: GraphDataView<'float32'>;
+  output: GPUGraphDataView<'float32'>;
   /** Separate caller-owned packed uint32 validity flags. */
-  outputValidity: GraphDataView<'uint32'>;
+  outputValidity: GPUGraphDataView<'uint32'>;
   /** Every axis is bounded to eight pixels; tuple radii permit separable passes. */
   radius: GPURasterNeighborhoodRadius;
   /** Row-major coefficients, with exactly `(2 * radiusX + 1) * (2 * radiusY + 1)` entries. */
@@ -69,8 +69,8 @@ export class GPURasterNeighborhood {
   readonly width: number;
   readonly height: number;
   readonly input: GPURasterBufferBand;
-  readonly output: GraphDataView<'float32'>;
-  readonly outputValidity: GraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'float32'>;
+  readonly outputValidity: GPUGraphDataView<'uint32'>;
   readonly radius: GPURasterNeighborhoodRadius;
   readonly horizontalRadius: number;
   readonly verticalRadius: number;

@@ -8,7 +8,7 @@ import type {GPUVector} from '@luma.gl/graph/gpu-data';
 import type {GPUGraphTexture, GPUGraphTextureDescriptor} from './gpu-graph-value';
 import type {GPUGraphOperationContract} from './gpu-operation-contract';
 import {getGPUOperationValueName} from './gpu-operation-contract';
-import type {GraphTextureUsage, GraphTextureViewProps} from './gpu-command-graph';
+import type {GPUGraphTextureUsage, GPUGraphTextureViewProps} from './gpu-command-graph';
 
 export type GPUGraphTextureBinding = Texture | TextureView;
 export type GPUGraphOutput = CPUVector | GPUVector | GPUGraphTextureBinding;
@@ -61,8 +61,8 @@ export function getTextureBindingInfo(binding: GPUGraphTextureBinding) {
 /** Compose a logical view relative to an execution-supplied view. @internal */
 export function getBoundTextureViewProps(
   binding: TextureView,
-  props: GraphTextureViewProps = {}
-): GraphTextureViewProps {
+  props: GPUGraphTextureViewProps = {}
+): GPUGraphTextureViewProps {
   const info = getTextureBindingInfo(binding);
   const baseMipLevel = props.baseMipLevel ?? 0;
   const baseArrayLayer = props.baseArrayLayer ?? 0;
@@ -92,7 +92,7 @@ export function getBoundTextureViewProps(
   };
 }
 
-const TEXTURE_USAGE: Record<GraphTextureUsage, number> = {
+const TEXTURE_USAGE: Record<GPUGraphTextureUsage, number> = {
   sampled: Texture.SAMPLE,
   'storage-read': Texture.STORAGE,
   'storage-write': Texture.STORAGE,

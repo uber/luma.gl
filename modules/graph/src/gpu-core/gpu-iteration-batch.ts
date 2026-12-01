@@ -7,9 +7,9 @@ import {assert, Buffer, type Device} from '@luma.gl/core';
 import {
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
-  type GraphDataView
+  type GPUGraphDataView
 } from './gpu-command-graph';
-import type {GPUCommandNode} from './gpu-command-node';
+import type {GPUCommandGraphNode} from './gpu-command-node';
 import {createGPUScalar} from './gpu-scalar';
 import {gateGPUCommandNodes} from './gpu-scalar-dispatch-gate';
 
@@ -21,10 +21,10 @@ export type GPUIterationBatchProps<Parameters = void> = {
   /** Build one round. Write active=0 at convergence. State buffers must persist between batches. */
   createIteration(context: {
     graph: GPUCommandGraph<Parameters>;
-    active: GraphDataView<'uint32'>;
+    active: GPUGraphDataView<'uint32'>;
     /** Position within this reusable batch, independent of the total iteration budget. */
     index: number;
-  }): readonly GPUCommandNode<Parameters>[];
+  }): readonly GPUCommandGraphNode<Parameters>[];
 };
 
 export type GPUIterationBatchResult = {

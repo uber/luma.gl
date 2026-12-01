@@ -4,10 +4,10 @@
 
 import {
   lowerDispatchCommand,
-  type GPUDispatchBufferBinding
+  type GPUGraphDispatchBufferBinding
 } from '../gpu-core/gpu-declarative-command';
 import {addGPUCommandNodes} from '../gpu-core/gpu-command-node';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import type {GPUVolumeBufferChannel} from './types';
 import {
@@ -55,21 +55,21 @@ export type GPUVolumeMorphologyBaseProps = {
   /** Defaults to strict propagation. Invalid center voxels never become valid. */
   noDataPolicy?: GPUVolumeMorphologyNoDataPolicy;
   /** Separate caller-owned packed uint32 validity flags. */
-  outputValidity: GraphDataView<'uint32'>;
+  outputValidity: GPUGraphDataView<'uint32'>;
 };
 
 /** Canonical binary morphology accepts uint32 threshold flags without recalibration. */
 export type GPUVolumeBinaryMorphologyProps = GPUVolumeMorphologyBaseProps & {
   mode: 'binary';
   input: GPUVolumeBufferChannel<'uint32'>;
-  output: GraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
 };
 
 /** Grayscale morphology calibrates native scalar samples before selecting extrema. */
 export type GPUVolumeGrayscaleMorphologyProps = GPUVolumeMorphologyBaseProps & {
   mode?: 'grayscale';
   input: GPUVolumeBufferChannel;
-  output: GraphDataView<'float32'>;
+  output: GPUGraphDataView<'float32'>;
 };
 
 /** One explicit min/max pass over a strictly discriminated binary or grayscale volume. */
@@ -96,8 +96,8 @@ export class GPUVolumeMorphology {
   readonly height: number;
   readonly depth: number;
   readonly input: GPUVolumeBufferChannel;
-  readonly output: GraphDataView<'float32'> | GraphDataView<'uint32'>;
-  readonly outputValidity: GraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'float32'> | GPUGraphDataView<'uint32'>;
+  readonly outputValidity: GPUGraphDataView<'uint32'>;
   readonly mode: GPUVolumeMorphologyMode;
   readonly operation: GPUVolumeMorphologyOperation;
   readonly radius: number;
@@ -188,7 +188,7 @@ export class GPUVolumeMorphology {
   /** Builds the compute node with its exact three-dimensional dispatch. */
   getCommandNodes<Parameters>(graph: GPUCommandGraph<Parameters>) {
     const dispatch = validateMorphologyGraphResources(graph, this);
-    const bindings: GPUDispatchBufferBinding[] = [
+    const bindings: GPUGraphDispatchBufferBinding[] = [
       {name: 'sourceValues', buffer: this.input.values, usage: 'storage-read'},
       {name: 'outputValues', buffer: this.output, usage: 'storage-write'},
       {name: 'outputValidity', buffer: this.outputValidity, usage: 'storage-write'}
@@ -371,8 +371,8 @@ abstract class GPUVolumeComposedMorphology {
   readonly height: number;
   readonly depth: number;
   readonly input: GPUVolumeBufferChannel;
-  readonly output: GraphDataView<'float32'> | GraphDataView<'uint32'>;
-  readonly outputValidity: GraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'float32'> | GPUGraphDataView<'uint32'>;
+  readonly outputValidity: GPUGraphDataView<'uint32'>;
   readonly mode: GPUVolumeMorphologyMode;
   readonly radius: number;
   readonly requiredHalo: number;

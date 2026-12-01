@@ -14,10 +14,10 @@ import {
   type GPUTypeMap
 } from '@luma.gl/graph/gpu-data';
 import {
-  GraphVectorView,
+  GPUGraphVectorView,
   type GPUCommandGraph,
-  type GraphBufferUse,
-  type GraphDataView
+  type GPUGraphBufferUse,
+  type GPUGraphDataView
 } from '../gpu-core/gpu-command-graph';
 import {
   getBoundedDispatchLayout,
@@ -139,7 +139,7 @@ export function getGPUAnalyticsSelectionMask<Selection extends GPUTypeMap>(
   name: string,
   id: string,
   baseMask = context.selectionMask
-): GraphVectorView<'uint32'> {
+): GPUGraphVectorView<'uint32'> {
   const field = context.table.schema.fields.find(candidate => candidate.name === name);
   if (!field?.nullable) {
     return baseMask;
@@ -167,10 +167,10 @@ export function getGPUAnalyticsSelectionMask<Selection extends GPUTypeMap>(
 export function createGPUAnalyticsTransientVector<Format extends GPUAnalyticsScalarFormat>(
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
   id: string,
-  template: GraphVectorView,
+  template: GPUGraphVectorView,
   format: Format
-): GraphVectorView<Format> {
-  let emptyChunk: GraphDataView<Format> | undefined;
+): GPUGraphVectorView<Format> {
+  let emptyChunk: GPUGraphDataView<Format> | undefined;
   const data = template.data.map((chunk, chunkIndex) => {
     if (chunk.length === 0) {
       emptyChunk ??= createTransientView(graph, `${id}-empty`, format, 0);
@@ -178,7 +178,7 @@ export function createGPUAnalyticsTransientVector<Format extends GPUAnalyticsSca
     }
     return createTransientView(graph, `${id}-chunk-${chunkIndex}`, format, chunk.length);
   });
-  return new GraphVectorView({
+  return new GPUGraphVectorView({
     id,
     name: id,
     format,
@@ -250,8 +250,8 @@ export function addGPUAnalyticsComputePass(
   props: {
     id: string;
     source: string;
-    resources: readonly GraphBufferUse[];
-    bindings: Readonly<Record<string, GraphDataView>>;
+    resources: readonly GPUGraphBufferUse[];
+    bindings: Readonly<Record<string, GPUGraphDataView>>;
     length: number;
   }
 ): void {
@@ -306,7 +306,7 @@ export function getGPUAnalyticsShaderType(format: GPUAnalyticsScalarFormat): 'f3
 
 /** Access contract for one packed-word kernel binding. */
 type GPUAnalyticsWordBinding = Readonly<{
-  view: GraphDataView;
+  view: GPUGraphDataView;
   access: 'read' | 'write' | 'read-write';
 }>;
 
@@ -358,21 +358,21 @@ export type GPUDataFrameBoundedRowCounts = {
   /** Maximum number of rows the operation can publish. */
   readonly capacity: number;
   /** Number of initialized output rows, at most capacity. */
-  readonly published: GraphDataView<'uint32'>;
+  readonly published: GPUGraphDataView<'uint32'>;
   /** Low word of the exact number of rows required. */
-  readonly requiredLow: GraphDataView<'uint32'>;
+  readonly requiredLow: GPUGraphDataView<'uint32'>;
   /** High word of the exact required count, when it can exceed uint32. An absent word is zero. */
-  readonly requiredHigh?: GraphDataView<'uint32'>;
+  readonly requiredHigh?: GPUGraphDataView<'uint32'>;
   /** One when the required count exceeds capacity, zero otherwise. */
-  readonly overflow: GraphDataView<'uint32'>;
+  readonly overflow: GPUGraphDataView<'uint32'>;
 };
 
 /** Creates a one-word view over existing count storage. @internal */
 export function getGPUDataFrameCountWord(
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
-  counts: GraphDataView<'uint32'>,
+  counts: GPUGraphDataView<'uint32'>,
   word: number
-): GraphDataView<'uint32'> {
+): GPUGraphDataView<'uint32'> {
   return graph.createDataView(counts.buffer, {
     format: 'uint32',
     length: 1,

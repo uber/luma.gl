@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {DrawCommandBufferView} from '../gpu-core/draw-command-buffer';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {GPUScan} from '../gpu-core/gpu-scan';
 import {
   gpuCommandGraphContribution,
@@ -31,7 +31,7 @@ import {
 import type {GPURasterBufferBand, GPURasterMetadata} from './types';
 
 /** One fixed contour value, or one caller-owned GPU scalar updated between graph encodings. */
-export type GPURasterContourLevel = number | GraphDataView<'float32'>;
+export type GPURasterContourLevel = number | GPUGraphDataView<'float32'>;
 
 /** Caller-owned per-cell outputs for reusable, GPU-native marching-squares classification. */
 export type GPURasterContourClassifierProps = {
@@ -43,9 +43,9 @@ export type GPURasterContourClassifierProps = {
   /** A sample exactly equal to this level belongs to the high side. */
   level: GPURasterContourLevel;
   /** One packed case per cell: top-left=1, top-right=2, bottom-right=4, bottom-left=8. */
-  cases: GraphDataView<'uint32'>;
+  cases: GPUGraphDataView<'uint32'>;
   /** One packed zero, one, or two segment count for every row-major raster cell. */
-  segmentCounts: GraphDataView<'uint32'>;
+  segmentCounts: GPUGraphDataView<'uint32'>;
 };
 
 /** Bounded caller-owned geometry, scalar results, and optional indirect draw destination. */
@@ -56,13 +56,13 @@ export type GPURasterContoursProps = {
   input: GPURasterBufferBand;
   level: GPURasterContourLevel;
   /** Two tightly packed local float32x2 positions are written for each emitted segment. */
-  vertices: GraphDataView<'float32x2'>;
+  vertices: GPUGraphDataView<'float32x2'>;
   /** Caller-owned scalar receiving min(requiredSegmentCount, vertex capacity / 2). */
-  segmentCount: GraphDataView<'uint32'>;
+  segmentCount: GPUGraphDataView<'uint32'>;
   /** Caller-owned scalar receiving one when the available vertex capacity was insufficient. */
-  overflow: GraphDataView<'uint32'>;
+  overflow: GPUGraphDataView<'uint32'>;
   /** Optional caller-owned scalar receiving the complete unclamped segment count. */
-  requiredSegmentCount?: GraphDataView<'uint32'>;
+  requiredSegmentCount?: GPUGraphDataView<'uint32'>;
   /** Optional graph-imported draw record, initially configured with exactly two vertices. */
   draw?: DrawCommandBufferView;
   /** Record whose instance count receives the GPU-generated clamped segment count. */
@@ -79,12 +79,12 @@ export type GPURasterContoursContributionProps = Omit<
   'id' | 'vertices' | 'capacity' | 'segmentCount' | 'overflow' | 'requiredSegmentCount'
 > & {
   id: string;
-  segmentCount?: GraphDataView<'uint32'>;
-  overflow?: GraphDataView<'uint32'>;
+  segmentCount?: GPUGraphDataView<'uint32'>;
+  overflow?: GPUGraphDataView<'uint32'>;
   /** Supply a view or request a graph-owned scalar for the unclamped segment count. */
-  requiredSegmentCount?: true | GraphDataView<'uint32'>;
+  requiredSegmentCount?: true | GPUGraphDataView<'uint32'>;
 } & (
-    | {vertices: GraphDataView<'float32x2'>; capacity?: number}
+    | {vertices: GPUGraphDataView<'float32x2'>; capacity?: number}
     | {vertices?: undefined; capacity: number}
   );
 
@@ -135,8 +135,8 @@ export class GPURasterContourClassifier {
   readonly height: number;
   readonly input: GPURasterBufferBand;
   readonly level: GPURasterContourLevel;
-  readonly cases: GraphDataView<'uint32'>;
-  readonly segmentCounts: GraphDataView<'uint32'>;
+  readonly cases: GPUGraphDataView<'uint32'>;
+  readonly segmentCounts: GPUGraphDataView<'uint32'>;
   readonly cellCount: number;
 
   constructor(props: GPURasterContourClassifierProps) {
@@ -216,10 +216,10 @@ export class GPURasterContours {
   readonly height: number;
   readonly input: GPURasterBufferBand;
   readonly level: GPURasterContourLevel;
-  readonly vertices: GraphDataView<'float32x2'>;
-  readonly segmentCount: GraphDataView<'uint32'>;
-  readonly overflow: GraphDataView<'uint32'>;
-  readonly requiredSegmentCount?: GraphDataView<'uint32'>;
+  readonly vertices: GPUGraphDataView<'float32x2'>;
+  readonly segmentCount: GPUGraphDataView<'uint32'>;
+  readonly overflow: GPUGraphDataView<'uint32'>;
+  readonly requiredSegmentCount?: GPUGraphDataView<'uint32'>;
   readonly draw?: DrawCommandBufferView;
   readonly drawCommandIndex: number;
   readonly capacity: number;
@@ -278,7 +278,7 @@ export class GPURasterContours {
     }
     if (this.draw) validateContourDraw(this.id, this.draw, this.drawCommandIndex);
 
-    const outputs: GraphDataView[] = [
+    const outputs: GPUGraphDataView[] = [
       this.vertices,
       this.segmentCount,
       this.overflow,
@@ -352,9 +352,9 @@ export class GPURasterContours {
 
   private addScatterPass<Parameters>(
     graph: GPUCommandGraph<Parameters>,
-    cases: GraphDataView<'uint32'>,
-    segmentOffsets: GraphDataView<'uint32'>,
-    gpuLevel?: GraphDataView<'float32'>
+    cases: GPUGraphDataView<'uint32'>,
+    segmentOffsets: GPUGraphDataView<'uint32'>,
+    gpuLevel?: GPUGraphDataView<'float32'>
   ): void {
     const [horizontalCount, verticalCount] = getRasterDispatchSize(
       graph.device,
@@ -378,8 +378,8 @@ export class GPURasterContours {
 
   private addSummaryPass<Parameters>(
     graph: GPUCommandGraph<Parameters>,
-    segmentCounts: GraphDataView<'uint32'>,
-    segmentOffsets: GraphDataView<'uint32'>
+    segmentCounts: GPUGraphDataView<'uint32'>,
+    segmentOffsets: GPUGraphDataView<'uint32'>
   ): void {
     const hasCells = this.cellCount > 0;
     const bindings: ContourBinding[] = [
@@ -401,7 +401,7 @@ export class GPURasterContours {
   }
 }
 
-type ContourBinding = {name: string; view: GraphDataView; writable: boolean};
+type ContourBinding = {name: string; view: GPUGraphDataView; writable: boolean};
 
 function addContourComputePass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
@@ -466,7 +466,7 @@ function validateContourDescription(description: RasterContourDescription): numb
   return cellCount;
 }
 
-function validateContourCellView(view: GraphDataView, cellCount: number, label: string): void {
+function validateContourCellView(view: GPUGraphDataView, cellCount: number, label: string): void {
   validatePackedUint32View(view, label);
   if (view.length !== cellCount) {
     throw new Error(`${label} must contain exactly one value per raster cell`);
@@ -475,8 +475,8 @@ function validateContourCellView(view: GraphDataView, cellCount: number, label: 
 
 function validateContourOwnership(
   id: string,
-  owner: GraphDataView['buffer']['graph'],
-  views: GraphDataView[]
+  owner: GPUGraphDataView['buffer']['graph'],
+  views: GPUGraphDataView[]
 ): void {
   if (views.some(view => view.buffer.graph !== owner)) {
     throw new Error(`${id} resources must belong to the same graph`);
@@ -485,8 +485,8 @@ function validateContourOwnership(
 
 function assertDistinctContourOutputs(
   id: string,
-  outputs: GraphDataView[],
-  inputs: GraphDataView[]
+  outputs: GPUGraphDataView[],
+  inputs: GPUGraphDataView[]
 ): void {
   const outputBuffers = new Set(outputs.map(output => output.buffer));
   if (
@@ -513,7 +513,7 @@ function validateContourDraw(id: string, draw: DrawCommandBufferView, index: num
 function validateContourGraphResources<Parameters>(
   id: string,
   graph: GPUCommandGraph<Parameters>,
-  views: GraphDataView[]
+  views: GPUGraphDataView[]
 ): void {
   for (const view of views) {
     if (view.buffer.graph !== graph) {
@@ -523,13 +523,13 @@ function validateContourGraphResources<Parameters>(
   }
 }
 
-function getGPUContourLevel(level: GPURasterContourLevel): GraphDataView<'float32'> | undefined {
+function getGPUContourLevel(level: GPURasterContourLevel): GPUGraphDataView<'float32'> | undefined {
   return typeof level === 'number' ? undefined : level;
 }
 
 function getClassificationShaderSource(
   classifier: GPURasterContourClassifier,
-  gpuLevel?: GraphDataView<'float32'>
+  gpuLevel?: GPUGraphDataView<'float32'>
 ): string {
   const validity = classifier.input.validity;
   const validityLocation = 3;
@@ -625,9 +625,9 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
 
 function getScatterShaderSource(
   contours: GPURasterContours,
-  cases: GraphDataView<'uint32'>,
-  segmentOffsets: GraphDataView<'uint32'>,
-  gpuLevel?: GraphDataView<'float32'>
+  cases: GPUGraphDataView<'uint32'>,
+  segmentOffsets: GPUGraphDataView<'uint32'>,
+  gpuLevel?: GPUGraphDataView<'float32'>
 ): string {
   const levelDeclaration = gpuLevel
     ? `@group(0) @binding(4) var<storage, read> levelValues: array<f32>;
@@ -763,8 +763,8 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
 
 function getSummaryShaderSource(
   contours: GPURasterContours,
-  segmentCounts: GraphDataView<'uint32'>,
-  segmentOffsets: GraphDataView<'uint32'>,
+  segmentCounts: GPUGraphDataView<'uint32'>,
+  segmentOffsets: GPUGraphDataView<'uint32'>,
   bindings: ContourBinding[]
 ): string {
   const declarations = bindings

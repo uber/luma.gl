@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuSpatial.
 
-import {type GPUCommandGraph, type GraphDataView} from '../gpu-core/gpu-command-graph';
+import {type GPUCommandGraph, type GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
   GEOSPATIAL_WORKGROUP_SIZE,
@@ -67,13 +67,13 @@ type GPUPairwisePointInPolygonBaseProps = {
    *
    * Each point row is paired with one polygon or multipolygon geometry.
    */
-  geometryOffsets: GraphDataView<'uint32'>;
+  geometryOffsets: GPUGraphDataView<'uint32'>;
   /** Polygon-to-ring offsets with one terminal entry. */
-  polygonOffsets: GraphDataView<'uint32'>;
+  polygonOffsets: GPUGraphDataView<'uint32'>;
   /** Ring-to-vertex offsets with one terminal entry. Rings close implicitly. */
-  ringOffsets: GraphDataView<'uint32'>;
+  ringOffsets: GPUGraphDataView<'uint32'>;
   /** Caller-owned classification rows aligned one-to-one with `points`. */
-  output: GraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
 };
 
 /** Properties for pairwise point-in-polygon classification over aligned geometry rows. */
@@ -81,15 +81,15 @@ export type GPUPairwisePointInPolygonProps = GPUPairwisePointInPolygonBaseProps 
   (
     | {
         /** Local f32 point rows. */
-        points: GraphDataView<'float32x2'>;
+        points: GPUGraphDataView<'float32x2'>;
         /** Flattened local f32 polygon vertices. */
-        polygonPositions: GraphDataView<'float32x2'>;
+        polygonPositions: GPUGraphDataView<'float32x2'>;
       }
     | {
         /** Raw binary64 point rows in browser `Float64Array` word order. */
-        points: GraphDataView<'uint32x4'>;
+        points: GPUGraphDataView<'uint32x4'>;
         /** Flattened raw binary64 polygon vertices in browser `Float64Array` word order. */
-        polygonPositions: GraphDataView<'uint32x4'>;
+        polygonPositions: GPUGraphDataView<'uint32x4'>;
       }
   );
 
@@ -104,12 +104,12 @@ export type GPUPairwisePointInPolygonProps = GPUPairwisePointInPolygonBaseProps 
  */
 export class GPUPairwisePointInPolygon {
   readonly id: string;
-  readonly points: GraphDataView<'float32x2'> | GraphDataView<'uint32x4'>;
-  readonly polygonPositions: GraphDataView<'float32x2'> | GraphDataView<'uint32x4'>;
-  readonly geometryOffsets: GraphDataView<'uint32'>;
-  readonly polygonOffsets: GraphDataView<'uint32'>;
-  readonly ringOffsets: GraphDataView<'uint32'>;
-  readonly output: GraphDataView<'uint32'>;
+  readonly points: GPUGraphDataView<'float32x2'> | GPUGraphDataView<'uint32x4'>;
+  readonly polygonPositions: GPUGraphDataView<'float32x2'> | GPUGraphDataView<'uint32x4'>;
+  readonly geometryOffsets: GPUGraphDataView<'uint32'>;
+  readonly polygonOffsets: GPUGraphDataView<'uint32'>;
+  readonly ringOffsets: GPUGraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'uint32'>;
 
   /** Creates a predicate contributor without compiling or submitting GPU work. */
   constructor(props: GPUPairwisePointInPolygonProps) {

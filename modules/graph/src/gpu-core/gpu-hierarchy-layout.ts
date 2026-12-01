@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
 import {type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import {GPUCommandGraph, GraphVectorView, type GraphDataView} from './gpu-command-graph';
+import {GPUCommandGraph, GPUGraphVectorView, type GPUGraphDataView} from './gpu-command-graph';
 import {GPUScan} from './gpu-scan';
 import {
   getViewBinding,
@@ -20,7 +20,7 @@ import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from './gpu-d
 const HIERARCHY_LAYOUT_WORKGROUP_SIZE = 256;
 
 /** Packed hierarchy data stored in one allocation or ordered partitions. */
-export type GPUHierarchyLayoutData = GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+export type GPUHierarchyLayoutData = GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
 
 /** Properties for scan-based GPU layout of fixed-width parent/child groups. */
 export type GPUHierarchyLayoutProps = {
@@ -131,8 +131,8 @@ export class GPUHierarchyLayout {
   /** Adds one hierarchy-height kernel and the graph-native exclusive prefix scan. */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     for (const data of [this.parentStates, this.childStates, this.heights, this.offsets]) {
       for (const view of getHierarchyChunks(data)) {
         if (view.buffer.graph !== graph) {
@@ -192,16 +192,16 @@ export class GPUHierarchyLayout {
     graph: GPUCommandGraph<Parameters>,
     props: {
       id: string;
-      parentStates: GraphDataView<'uint32'>;
+      parentStates: GPUGraphDataView<'uint32'>;
       parentBase: number;
-      childStates: GraphDataView<'uint32'>;
-      childHeights: GraphDataView<'uint32'>;
+      childStates: GPUGraphDataView<'uint32'>;
+      childHeights: GPUGraphDataView<'uint32'>;
       childBase: number;
       firstChild: number;
       childCount: number;
     }
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     const dispatch = getBoundedDispatchLayout(
       this.id,
       props.childCount,
@@ -298,15 +298,15 @@ fn main(@builtin(workgroup_id) workgroupId: vec3u, @builtin(local_invocation_ind
 }
 
 /** Normalizes hierarchy data into ordered physical chunks. */
-function getHierarchyChunks(data: GPUHierarchyLayoutData): readonly GraphDataView<'uint32'>[] {
-  return data instanceof GraphVectorView ? data.data : [data];
+function getHierarchyChunks(data: GPUHierarchyLayoutData): readonly GPUGraphDataView<'uint32'>[] {
+  return data instanceof GPUGraphVectorView ? data.data : [data];
 }
 
 /** Adds stable cumulative row bases without modifying caller-owned chunk metadata. */
 function getHierarchyChunkRanges(data: GPUHierarchyLayoutData): Array<{
   index: number;
   base: number;
-  view: GraphDataView<'uint32'>;
+  view: GPUGraphDataView<'uint32'>;
 }> {
   let base = 0;
   return getHierarchyChunks(data).map((view, index) => {
@@ -319,7 +319,7 @@ function getHierarchyChunkRanges(data: GPUHierarchyLayoutData): Array<{
 /** Validates every hierarchy partition as packed unsigned scalar data. */
 function validateHierarchyData(data: GPUHierarchyLayoutData, name: string): void {
   for (const [chunkIndex, view] of getHierarchyChunks(data).entries()) {
-    const chunkName = data instanceof GraphVectorView ? `${name} chunk ${chunkIndex}` : name;
+    const chunkName = data instanceof GPUGraphVectorView ? `${name} chunk ${chunkIndex}` : name;
     validatePackedUint32View(view, chunkName);
   }
 }

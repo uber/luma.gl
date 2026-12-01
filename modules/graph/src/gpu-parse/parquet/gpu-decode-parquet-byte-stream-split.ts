@@ -4,7 +4,7 @@
 
 import {assert, Buffer, type Device} from '@luma.gl/core';
 import type {GPUCommandGraph} from '../../gpu-core/gpu-command-graph';
-import type {GraphDataView} from '../../gpu-core/gpu-command-graph-types';
+import type {GPUGraphDataView} from '../../gpu-core/gpu-command-graph-types';
 import {
   gpuCommandGraphContribution,
   type GPUCommandGraphContribution,
@@ -37,15 +37,15 @@ export type GPUDecodeParquetByteStreamSplitProps<
   format: Format;
   pages: readonly {
     /** Borrowed byte planes over the present values, with one word per physical value. */
-    input: GraphDataView<'uint32'>;
+    input: GPUGraphDataView<'uint32'>;
     /** Physical value count, excluding null rows. */
     valueCount: number;
     /** Optional per-row layout, such as the scalar outputs of GPUParquetLevelLayout. */
     layout?: {
       /** One for a present row, zero for a null row. */
-      validity: GraphDataView<'uint32'>;
+      validity: GPUGraphDataView<'uint32'>;
       /** Exclusive count of present values within this page, with one entry per row. */
-      valueOffsets: GraphDataView<'uint32'>;
+      valueOffsets: GPUGraphDataView<'uint32'>;
     };
     sourceInfo?: GPURecordBatchSourceInfo;
   }[];
@@ -193,8 +193,8 @@ function allocateChunk<Format extends GPUParquetByteStreamSplitColumnFormat>(
 function addDecode<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
-  input: GraphDataView<'uint32'>,
-  output: GraphDataView<'uint32'>,
+  input: GPUGraphDataView<'uint32'>,
+  output: GPUGraphDataView<'uint32'>,
   valueCount: number
 ): void {
   new GPUParquetByteStreamSplitDecoder({

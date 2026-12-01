@@ -7,8 +7,8 @@ import type {GPUTypeMap} from '@luma.gl/graph/gpu-data';
 import {GPUBatchSort} from '../gpu-core/gpu-batch-sort';
 import {
   type GPUCommandGraph,
-  type GraphBufferUse,
-  type GraphDataView
+  type GPUGraphBufferUse,
+  type GPUGraphDataView
 } from '../gpu-core/gpu-command-graph';
 import {createTransientVectorView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
@@ -37,13 +37,13 @@ import type {GPUDataFrameNormalizedSortOptions} from './gpu-sort-query';
 const MAXIMUM_UINT32 = 0xffffffff;
 
 type GPUSortChunk = {
-  input: GraphDataView<GPUAnalyticsScalarFormat>;
-  selection: GraphDataView<'uint32'>;
-  validity?: GraphDataView<'uint32'>;
-  encodedKeys: GraphDataView<'uint32'>;
-  localIndices: GraphDataView<'uint32'>;
-  sortedKeys: GraphDataView<'uint32'>;
-  sortedIndices: GraphDataView<'uint32'>;
+  input: GPUGraphDataView<GPUAnalyticsScalarFormat>;
+  selection: GPUGraphDataView<'uint32'>;
+  validity?: GPUGraphDataView<'uint32'>;
+  encodedKeys: GPUGraphDataView<'uint32'>;
+  localIndices: GPUGraphDataView<'uint32'>;
+  sortedKeys: GPUGraphDataView<'uint32'>;
+  sortedIndices: GPUGraphDataView<'uint32'>;
 };
 
 /** Stable, source-batch-preserving numeric row ordering with optional per-batch top-K limits. */
@@ -286,8 +286,8 @@ fn main(
     outputIndices[INDEX_OFFSET + index] = index;
   }
 }`;
-  const resources: GraphBufferUse[] = [{buffer: chunk.input, usage: 'storage-read'}];
-  const bindings: Record<string, GraphDataView> = {inputValues: chunk.input};
+  const resources: GPUGraphBufferUse[] = [{buffer: chunk.input, usage: 'storage-read'}];
+  const bindings: Record<string, GPUGraphDataView> = {inputValues: chunk.input};
   if (chunk.validity) {
     resources.push({buffer: chunk.validity, usage: 'storage-read'});
     bindings['validityValues'] = chunk.validity;
@@ -386,12 +386,12 @@ fn main(
     outputClasses[OUTPUT_OFFSET + index] = rank;
   }
 }`;
-  const resources: GraphBufferUse[] = [
+  const resources: GPUGraphBufferUse[] = [
     {buffer: chunk.input, usage: 'storage-read'},
     {buffer: chunk.selection, usage: 'storage-read'},
     {buffer: chunk.sortedIndices, usage: 'storage-read'}
   ];
-  const bindings: Record<string, GraphDataView> = {
+  const bindings: Record<string, GPUGraphDataView> = {
     inputValues: chunk.input,
     selectionMask: chunk.selection,
     sortedIndices: chunk.sortedIndices
@@ -416,11 +416,11 @@ function addGPUSortPublishPermutationPass(
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
   id: string,
   props: {
-    sortedClasses: GraphDataView<'uint32'>;
-    sortedIndices: GraphDataView<'uint32'>;
-    selection: GraphDataView<'uint32'>;
-    outputIndices: GraphDataView<'uint32'>;
-    selectedCount: GraphDataView<'uint32'>;
+    sortedClasses: GPUGraphDataView<'uint32'>;
+    sortedIndices: GPUGraphDataView<'uint32'>;
+    selection: GPUGraphDataView<'uint32'>;
+    outputIndices: GPUGraphDataView<'uint32'>;
+    selectedCount: GPUGraphDataView<'uint32'>;
     sourceOffset: number;
     limit: number;
   }

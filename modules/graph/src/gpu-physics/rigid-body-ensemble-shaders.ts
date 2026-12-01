@@ -12,7 +12,7 @@ import {Buffer} from '@luma.gl/core';
 
 import type {
   GPUCommandGraph,
-  GraphBufferHandle,
+  GPUGraphBufferHandle,
   GPUCommandGraphComputeExecutable
 } from '../gpu-core/gpu-command-graph';
 
@@ -92,11 +92,11 @@ export function addEnsembleStatus<Parameters>(
   id: string,
   instances: number,
   bodiesPerInstance: number,
-  bodies: {buffer: Buffer; resource: GraphBufferHandle},
-  sleepStates: {buffer: Buffer; resource: GraphBufferHandle},
-  ensemble: {buffer: Buffer; resource: GraphBufferHandle},
-  statistics: {buffer: Buffer; resource: GraphBufferHandle},
-  failureSource?: {buffer: Buffer; resource: GraphBufferHandle; wordOffset: number}
+  bodies: {buffer: Buffer; resource: GPUGraphBufferHandle},
+  sleepStates: {buffer: Buffer; resource: GPUGraphBufferHandle},
+  ensemble: {buffer: Buffer; resource: GPUGraphBufferHandle},
+  statistics: {buffer: Buffer; resource: GPUGraphBufferHandle},
+  failureSource?: {buffer: Buffer; resource: GPUGraphBufferHandle; wordOffset: number}
 ) {
   const properties = {
     id: `${id}-ensemble-status`,

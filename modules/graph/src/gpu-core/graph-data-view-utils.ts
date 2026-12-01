@@ -9,16 +9,16 @@ import {
   isVertexListGPUVectorFormat,
   type GPUVectorFormat
 } from '@luma.gl/graph/gpu-data';
-import {GPUCommandGraph, GraphVectorView, type GraphDataView} from './gpu-command-graph';
+import {GPUCommandGraph, GPUGraphVectorView, type GPUGraphDataView} from './gpu-command-graph';
 
 const UINT32_BYTE_LENGTH = Uint32Array.BYTES_PER_ELEMENT;
 const STORAGE_BINDING_ALIGNMENT = 256;
 
 /** Aligned buffer range that can be bound for a logical graph data view. */
-export type GraphDataViewBinding = {buffer: Buffer; offset: number; size: number};
+export type GPUGraphDataViewBinding = {buffer: Buffer; offset: number; size: number};
 
 /** Aligned byte range occupied by a logical graph data view's storage binding. @internal */
-export type GraphDataViewBindingRange = {offset: number; size: number};
+export type GPUGraphDataViewBindingRange = {offset: number; size: number};
 
 /** Packed 32-bit scalar formats supported by graph-native analysis primitives. @internal */
 export type GPUScalarFormat = 'uint32' | 'sint32' | 'float32';
@@ -32,10 +32,10 @@ export type GPUScalarFormat = 'uint32' | 'sint32' | 'float32';
  * @internal
  */
 export function validatePackedView<T extends GPUVectorFormat>(
-  view: GraphDataView,
+  view: GPUGraphDataView,
   formats: readonly T[],
   name: string
-): asserts view is GraphDataView<T> {
+): asserts view is GPUGraphDataView<T> {
   const formatInfo = getGPUVectorFormatInfo(view.format);
   if (
     !formats.includes(view.format as T) ||
@@ -48,7 +48,7 @@ export function validatePackedView<T extends GPUVectorFormat>(
 }
 
 /** Validates a packed `uint32` view used for flags, counts, or indices. @internal */
-export function validatePackedUint32View(view: GraphDataView, name: string): void {
+export function validatePackedUint32View(view: GPUGraphDataView, name: string): void {
   validatePackedView(view, ['uint32'], name);
 }
 
@@ -59,24 +59,24 @@ export function validatePackedUint32View(view: GraphDataView, name: string): voi
  * offset from {@link getViewElementOffset} to reach the view's actual first row.
  */
 export function getViewBinding(
-  view: GraphDataView,
-  getBuffer: (view: GraphDataView) => Buffer
-): GraphDataViewBinding {
+  view: GPUGraphDataView,
+  getBuffer: (view: GPUGraphDataView) => Buffer
+): GPUGraphDataViewBinding {
   const range = getViewBindingRange(view);
   const binding = {
     buffer: getBuffer(view),
     ...range
   };
   if (binding.offset + binding.size > view.buffer.byteLength) {
-    throw new Error('GraphDataView storage binding exceeds its logical buffer');
+    throw new Error('GPUGraphDataView storage binding exceeds its logical buffer');
   }
   return binding;
 }
 
 /** Returns the aligned byte range made available to a logical data view binding. @internal */
 export function getViewBindingRange(
-  view: Pick<GraphDataView, 'byteOffset' | 'byteStride' | 'rowByteLength' | 'length'>
-): GraphDataViewBindingRange {
+  view: Pick<GPUGraphDataView, 'byteOffset' | 'byteStride' | 'rowByteLength' | 'length'>
+): GPUGraphDataViewBindingRange {
   const alignedByteOffset =
     Math.floor(view.byteOffset / STORAGE_BINDING_ALIGNMENT) * STORAGE_BINDING_ALIGNMENT;
   const prefixByteLength = view.byteOffset - alignedByteOffset;
@@ -91,15 +91,18 @@ export function getViewBindingRange(
 }
 
 /** Returns the view offset in 32-bit components from its aligned storage binding. */
-export function getViewElementOffset(view: Pick<GraphDataView, 'byteOffset'>): number {
+export function getViewElementOffset(view: Pick<GPUGraphDataView, 'byteOffset'>): number {
   if (view.byteOffset % UINT32_BYTE_LENGTH !== 0) {
-    throw new Error('GraphDataView storage binding must be uint32-aligned');
+    throw new Error('GPUGraphDataView storage binding must be uint32-aligned');
   }
   return (view.byteOffset % STORAGE_BINDING_ALIGNMENT) / UINT32_BYTE_LENGTH;
 }
 
 /** Returns whether two logical views touch any of the same bytes. @internal */
-export function doGraphDataViewsOverlap(first: GraphDataView, second: GraphDataView): boolean {
+export function doGraphDataViewsOverlap(
+  first: GPUGraphDataView,
+  second: GPUGraphDataView
+): boolean {
   if (first.buffer !== second.buffer || first.length === 0 || second.length === 0) {
     return false;
   }
@@ -116,15 +119,15 @@ export function createTransientView<T extends GPUVectorFormat, Parameters>(
   format: T,
   length: number,
   usage: number = Buffer.STORAGE
-): GraphDataView<T> {
+): GPUGraphDataView<T> {
   if (!Number.isSafeInteger(length) || length < 0) {
-    throw new Error('Transient GraphDataView length must be a non-negative safe integer');
+    throw new Error('Transient GPUGraphDataView length must be a non-negative safe integer');
   }
   if ((usage & Buffer.STORAGE) === 0) {
-    throw new Error('Transient GraphDataView usage must include Buffer.STORAGE');
+    throw new Error('Transient GPUGraphDataView usage must include Buffer.STORAGE');
   }
   if (isVertexListGPUVectorFormat(format) || isValueListGPUVectorFormat(format)) {
-    throw new Error('Transient GraphDataView requires a fixed-width GPUVector format');
+    throw new Error('Transient GPUGraphDataView requires a fixed-width GPUVector format');
   }
   const formatInfo = getGPUVectorFormatInfo(format);
   const buffer = graph.createTransientBuffer({
@@ -139,9 +142,9 @@ export function createTransientView<T extends GPUVectorFormat, Parameters>(
 export function createTransientVectorView<T extends VertexFormat, Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
-  template: GraphVectorView<T>
-): GraphVectorView<T> {
-  let emptyChunk: GraphDataView<T> | undefined;
+  template: GPUGraphVectorView<T>
+): GPUGraphVectorView<T> {
+  let emptyChunk: GPUGraphDataView<T> | undefined;
   const data = template.data.map((chunk, chunkIndex) => {
     if (chunk.length === 0) {
       emptyChunk ??= createTransientView(graph, `${id}-empty`, template.format, 0);
@@ -149,7 +152,7 @@ export function createTransientVectorView<T extends VertexFormat, Parameters>(
     }
     return createTransientView(graph, `${id}-chunk-${chunkIndex}`, template.format, chunk.length);
   });
-  return new GraphVectorView({
+  return new GPUGraphVectorView({
     id,
     name: id,
     format: template.format,
@@ -168,16 +171,16 @@ export function getGraphDataPrefix<
   T extends Exclude<GPUVectorFormat, `vertex-list<${string}>` | `value-list<${string}>`>
 >(
   graph: GPUCommandGraph<Parameters>,
-  input: GraphDataView<T> | GraphVectorView<T>,
+  input: GPUGraphDataView<T> | GPUGraphVectorView<T>,
   length: number
-): GraphDataView<T> | GraphVectorView<T> {
+): GPUGraphDataView<T> | GPUGraphVectorView<T> {
   if (!Number.isSafeInteger(length) || length < 0 || length > input.length) {
     throw new Error('Graph prefix must fit within the input');
   }
   if (length === input.length) return input;
-  const chunks = input instanceof GraphVectorView ? input.data : [input];
+  const chunks = input instanceof GPUGraphVectorView ? input.data : [input];
   let remaining = length;
-  const data: GraphDataView<T>[] = [];
+  const data: GPUGraphDataView<T>[] = [];
   for (const chunk of chunks) {
     const chunkLength = Math.min(remaining, chunk.length);
     data.push(
@@ -194,8 +197,8 @@ export function getGraphDataPrefix<
     remaining -= chunkLength;
     if (remaining === 0) break;
   }
-  return input instanceof GraphVectorView
-    ? new GraphVectorView({
+  return input instanceof GPUGraphVectorView
+    ? new GPUGraphVectorView({
         ...input,
         length,
         valueLength: length * (getGPUVectorFormatInfo(input.format).listSize ?? 1),
@@ -206,8 +209,8 @@ export function getGraphDataPrefix<
 
 /** Validates that two vectors have identical ordered chunk lengths. @internal */
 export function validateMatchingVectorTopology(
-  first: GraphVectorView,
-  second: GraphVectorView,
+  first: GPUGraphVectorView,
+  second: GPUGraphVectorView,
   name: string
 ): void {
   if (
@@ -220,4 +223,4 @@ export function validateMatchingVectorTopology(
 }
 
 /** One packed uint32 flag per source row, in source order and with matching chunk boundaries. */
-export type GPURowSelectionMask = GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+export type GPURowSelectionMask = GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;

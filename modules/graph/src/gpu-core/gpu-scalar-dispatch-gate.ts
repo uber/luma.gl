@@ -4,8 +4,8 @@
 
 import {Buffer, type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import {GPUCommandGraph, type GraphBufferHandle} from './gpu-command-graph';
-import {createGPUComputeCommandNode, type GPUCommandNode} from './gpu-command-node';
+import {GPUCommandGraph, type GPUGraphBufferHandle} from './gpu-command-graph';
+import {createGPUComputeCommandNode, type GPUCommandGraphNode} from './gpu-command-node';
 import {
   getGPUComputeDispatchWorkgroups,
   setGPUComputeDispatchWorkgroups
@@ -17,7 +17,7 @@ export class GPUScalarDispatchGate {
   readonly id: string;
   readonly active: GPUScalar<'uint32'>;
   readonly workgroups: readonly [number, number, number];
-  readonly dispatchBuffer: GraphBufferHandle;
+  readonly dispatchBuffer: GPUGraphBufferHandle;
   constructor(
     graph: Pick<GPUCommandGraph<unknown>, 'createTransientBuffer'> & object,
     props: {id: string; active: GPUScalar<'uint32'>; workgroups: readonly [number, number, number]}
@@ -36,7 +36,7 @@ export class GPUScalarDispatchGate {
   getUpdateCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>,
     id = `${this.id}-update`
-  ): readonly GPUCommandNode<Parameters>[] {
+  ): readonly GPUCommandGraphNode<Parameters>[] {
     if (this.active.arena.graph !== (graph as unknown as GPUCommandGraph<unknown>))
       throw new Error(`${this.id} active scalar must belong to target graph`);
     const arenaBuffer = this.active.arena.buffer;
@@ -104,9 +104,9 @@ fn main() {
 /** Adds a fresh GPU predicate command for each concrete dispatch. @internal */
 export function gateGPUCommandNodes<Parameters>(
   graph: GPUCommandGraph<Parameters>,
-  nodes: readonly GPUCommandNode<Parameters>[],
+  nodes: readonly GPUCommandGraphNode<Parameters>[],
   active: GPUScalar<'uint32'>
-): GPUCommandNode<Parameters>[] {
+): GPUCommandGraphNode<Parameters>[] {
   return nodes.flatMap(node => {
     const workgroups = getGPUComputeDispatchWorkgroups(node);
     if (node.type !== 'compute' || node.condition || !workgroups) {

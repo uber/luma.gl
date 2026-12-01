@@ -6,8 +6,8 @@ import {Buffer, type Device} from '@luma.gl/core';
 import {expect, it} from 'vitest';
 import {
   GPUCommandGraph,
-  GraphVectorView,
-  type GraphDataView
+  GPUGraphVectorView,
+  type GPUGraphDataView
 } from '../../src/gpu-core/gpu-command-graph';
 import {
   compileProjectionPlan,
@@ -1404,7 +1404,7 @@ function importView<T extends GPUVectorFormat>(
   format: T,
   length: number,
   byteOffset: number = 0
-): GraphDataView<T> {
+): GPUGraphDataView<T> {
   const handle = graph.importBuffer(
     {id: identifier, byteLength: buffer.byteLength, usage: buffer.usage},
     buffer
@@ -1419,7 +1419,7 @@ function importVector<T extends GPUVectorFormat>(
   format: T,
   stride: number,
   chunks: readonly (Float32Array | Uint32Array)[]
-): {view: GraphVectorView<T>; buffers: Buffer[]} {
+): {view: GPUGraphVectorView<T>; buffers: Buffer[]} {
   const buffers: Buffer[] = [];
   const data = chunks.map((values, chunkIndex) => {
     const buffer =
@@ -1435,7 +1435,7 @@ function importVector<T extends GPUVectorFormat>(
   const length = data.reduce((total, chunk) => total + chunk.length, 0);
   const rowByteLength = stride * Uint32Array.BYTES_PER_ELEMENT;
   return {
-    view: new GraphVectorView({
+    view: new GPUGraphVectorView({
       id: identifier,
       name: identifier,
       format,
@@ -1457,7 +1457,7 @@ function importOutputVector<T extends GPUVectorFormat>(
   format: T,
   stride: number,
   chunkLengths: readonly number[]
-): {view: GraphVectorView<T>; buffers: Buffer[]} {
+): {view: GPUGraphVectorView<T>; buffers: Buffer[]} {
   const rowByteLength = stride * Uint32Array.BYTES_PER_ELEMENT;
   const buffers = chunkLengths.map(length => createOutputBuffer(device, length * stride));
   const data = buffers.map((buffer, chunkIndex) =>
@@ -1465,7 +1465,7 @@ function importOutputVector<T extends GPUVectorFormat>(
   );
   const length = chunkLengths.reduce((total, chunkLength) => total + chunkLength, 0);
   return {
-    view: new GraphVectorView({
+    view: new GPUGraphVectorView({
       id: identifier,
       name: identifier,
       format,

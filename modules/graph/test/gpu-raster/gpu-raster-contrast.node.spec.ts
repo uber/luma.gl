@@ -5,8 +5,8 @@
 import {recordRasterCommand} from './raster-command-recorder';
 import {describe, expect, test} from 'vitest';
 import {
-  GraphBufferHandle,
-  GraphDataView,
+  GPUGraphBufferHandle,
+  GPUGraphDataView,
   type GPUCommandGraph,
   type GPUCommandGraphComputeNode
 } from '../../src/gpu-core/gpu-command-graph';
@@ -18,7 +18,7 @@ import {
   type GPURasterScalarFormat
 } from '@luma.gl/graph/gpu-raster';
 
-type GraphOwner = GraphBufferHandle['graph'];
+type GraphOwner = GPUGraphBufferHandle['graph'];
 type RecordingGraph = GPUCommandGraph & {passes: GPUCommandGraphComputeNode[]};
 
 describe('GPURasterContrast contributor validation', () => {
@@ -105,7 +105,7 @@ describe('GPURasterContrast contributor validation', () => {
     ).toThrow(/same graph/);
     expect(
       new GPURasterContrast({...props, domain: makeView(owner, 'gpu-domain', 'float32', 2)}).domain
-    ).toBeInstanceOf(GraphDataView);
+    ).toBeInstanceOf(GPUGraphDataView);
   });
 
   test('requires caller-owned nonaliasing outputs and explicit equalization histograms', () => {
@@ -245,13 +245,13 @@ function makeView<Format extends GPURasterScalarFormat>(
   id: string,
   format: Format,
   length: number
-): GraphDataView<Format> {
-  const buffer = new GraphBufferHandle(
+): GPUGraphDataView<Format> {
+  const buffer = new GPUGraphBufferHandle(
     owner,
     {id, byteLength: Math.max(length, 1) * 4, usage: 0},
     false
   );
-  return new GraphDataView(buffer, {
+  return new GPUGraphDataView(buffer, {
     format,
     length,
     byteOffset: 0,

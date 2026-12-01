@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
 import type {Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import type {GPUBVHBoundsView} from './gpu-bvh';
-import type {GPUCommandGraph, GraphDataView} from './gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from './gpu-command-graph';
 import {getBoundedDispatchLayout, type GPUBoundedDispatchLayout} from './gpu-dispatch-utils';
 import {
   getViewBinding,
@@ -48,13 +48,13 @@ export type GPUSegmentedBVHProps = {
   /** Caller-owned packed hierarchy node maxima. */
   nodeMaxima: GPUBVHBoundsView;
   /** Caller-owned packed complete-binary child pairs. */
-  nodeChildren: GraphDataView<'uint32x2'>;
+  nodeChildren: GPUGraphDataView<'uint32x2'>;
   /** Caller-owned packed segment-local leaf identities. */
-  leafIds: GraphDataView<'uint32'>;
+  leafIds: GPUGraphDataView<'uint32'>;
   /** Caller-owned full source counts, one row per independent hierarchy. */
-  counts: GraphDataView<'uint32'>;
+  counts: GPUGraphDataView<'uint32'>;
   /** Caller-owned capacity-overflow flags, one row per independent hierarchy. */
-  overflows: GraphDataView<'uint32'>;
+  overflows: GPUGraphDataView<'uint32'>;
   /** CPU-known independent packed hierarchy descriptors. */
   segments: readonly GPUBVHSegment[];
 };
@@ -79,13 +79,13 @@ export class GPUSegmentedBVH {
   /** Caller-owned packed hierarchy node maxima. */
   readonly nodeMaxima: GPUBVHBoundsView;
   /** Caller-owned packed complete-binary child pairs. */
-  readonly nodeChildren: GraphDataView<'uint32x2'>;
+  readonly nodeChildren: GPUGraphDataView<'uint32x2'>;
   /** Caller-owned packed segment-local leaf identities. */
-  readonly leafIds: GraphDataView<'uint32'>;
+  readonly leafIds: GPUGraphDataView<'uint32'>;
   /** Caller-owned full source counts. */
-  readonly counts: GraphDataView<'uint32'>;
+  readonly counts: GPUGraphDataView<'uint32'>;
   /** Caller-owned capacity-overflow flags. */
-  readonly overflows: GraphDataView<'uint32'>;
+  readonly overflows: GPUGraphDataView<'uint32'>;
   /** Immutable snapshot of independent packed hierarchy descriptors. */
   readonly segments: readonly GPUBVHSegment[];
   /** Number of packed scalar components per source and node bound. */
@@ -161,8 +161,8 @@ export class GPUSegmentedBVH {
   /** Records one CORE-compatible complete hierarchy pass for each occupied leaf-capacity bucket. */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     nodes.push(
       ...getGPUSegmentedBVHCommandNodesWithDispatchLimit(
         this,
@@ -180,8 +180,8 @@ export function getGPUSegmentedBVHCommandNodesWithDispatchLimit<Parameters>(
   hierarchy: GPUSegmentedBVH,
   graph: GPUCommandGraph<Parameters>,
   maxComputeWorkgroupsPerDimension: number
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   for (const view of [
     hierarchy.minima,
     hierarchy.maxima,
@@ -352,8 +352,8 @@ function addHierarchyBucketPass<Parameters>(
   leafCapacity: number,
   segments: readonly GPUBVHSegment[],
   dispatchLayout: GPUBoundedDispatchLayout
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const descriptorSource = segments
     .map(
       segment =>
@@ -484,7 +484,7 @@ fn finite(value: f32) -> bool {
   }
 }`;
   const identifier = `${hierarchy.id}-fused-refit-${leafCapacity}`;
-  const bindingViews: Record<string, GraphDataView> = {
+  const bindingViews: Record<string, GPUGraphDataView> = {
     sourceMinima: hierarchy.minima,
     sourceMaxima: hierarchy.maxima,
     nodeMinima: hierarchy.nodeMinima,

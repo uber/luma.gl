@@ -2,8 +2,12 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUDispatchNode} from '../gpu-core/gpu-declarative-command';
-import type {GPUCommandGraph, GraphBufferUsage, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUGraphDispatchNode} from '../gpu-core/gpu-declarative-command';
+import type {
+  GPUCommandGraph,
+  GPUGraphBufferUsage,
+  GPUGraphDataView
+} from '../gpu-core/gpu-command-graph';
 import {getViewElementOffset, validatePackedView} from '../gpu-core/graph-data-view-utils';
 import {
   assertVolumeStorageBindingFits,
@@ -17,11 +21,11 @@ import {
 /** Caller-owned per-label counts and x/y/z index-space bounds. */
 export type GPUVolumeRegionMeasurementOutputs = {
   /** Number of valid voxels for labels one through output capacity. */
-  voxelCounts: GraphDataView<'uint32'>;
+  voxelCounts: GPUGraphDataView<'uint32'>;
   /** Inclusive minimum x/y/z coordinates, or zero for an empty output slot. */
-  minimumCoordinates: GraphDataView<'uint32x3'>;
+  minimumCoordinates: GPUGraphDataView<'uint32x3'>;
   /** Exclusive maximum x/y/z coordinates, or zero for an empty output slot. */
-  maximumCoordinates: GraphDataView<'uint32x3'>;
+  maximumCoordinates: GPUGraphDataView<'uint32x3'>;
 };
 
 /** Sparse or dense labels and fixed-capacity caller-owned measurement destinations. */
@@ -31,18 +35,18 @@ export type GPUVolumeRegionMeasurementsProps = {
   height: number;
   depth: number;
   /** Zero is background; positive labels address one-based output slots. */
-  labels: GraphDataView<'uint32'>;
+  labels: GPUGraphDataView<'uint32'>;
   /** Optional observation validity. Zero-valued entries do not participate. */
-  labelValidity?: GraphDataView<'uint32'>;
+  labelValidity?: GPUGraphDataView<'uint32'>;
   output: GPUVolumeRegionMeasurementOutputs;
   /** One caller-owned uint32 set when a positive label exceeds output capacity. */
-  overflow: GraphDataView<'uint32'>;
+  overflow: GPUGraphDataView<'uint32'>;
 };
 
 type MeasurementBinding = {
   name: string;
-  view: GraphDataView;
-  usage: Extract<GraphBufferUsage, 'storage-read' | 'storage-write' | 'storage-read-write'>;
+  view: GPUGraphDataView;
+  usage: Extract<GPUGraphBufferUsage, 'storage-read' | 'storage-write' | 'storage-read-write'>;
 };
 
 const LINEAR_WORKGROUP_SIZE = 256;
@@ -58,10 +62,10 @@ export class GPUVolumeRegionMeasurements {
   readonly width: number;
   readonly height: number;
   readonly depth: number;
-  readonly labels: GraphDataView<'uint32'>;
-  readonly labelValidity?: GraphDataView<'uint32'>;
+  readonly labels: GPUGraphDataView<'uint32'>;
+  readonly labelValidity?: GPUGraphDataView<'uint32'>;
   readonly output: GPUVolumeRegionMeasurementOutputs;
-  readonly overflow: GraphDataView<'uint32'>;
+  readonly overflow: GPUGraphDataView<'uint32'>;
   readonly capacity: number;
 
   constructor(props: GPUVolumeRegionMeasurementsProps) {
@@ -320,7 +324,7 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
     );
   }
 
-  private getViews(): GraphDataView[] {
+  private getViews(): GPUGraphDataView[] {
     return [
       this.labels,
       ...(this.labelValidity ? [this.labelValidity] : []),
@@ -332,7 +336,7 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
   }
 }
 
-function validateCoordinateView(view: GraphDataView, capacity: number, label: string): void {
+function validateCoordinateView(view: GPUGraphDataView, capacity: number, label: string): void {
   validatePackedView(view, ['uint32x3'], label);
   if (view.length !== capacity) {
     throw new Error(`${label} must contain exactly one coordinate per output slot`);
@@ -355,7 +359,7 @@ function addMeasurementPass<Parameters>(
     return {name, buffer: view, usage};
   });
   const source = makeShader(locations);
-  const command: GPUDispatchNode<Parameters>['command'] = {
+  const command: GPUGraphDispatchNode<Parameters>['command'] = {
     op: 'dispatch',
     source,
     bindings: operands,

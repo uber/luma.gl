@@ -3,20 +3,20 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {GPUByteRangeGather} from '../../gpu-core/gpu-byte-range-gather';
-import {GPUCommandGraph, type GraphDataView} from '../../gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../gpu-core/gpu-command-graph';
 import {GPUScan} from '../../gpu-core/gpu-scan';
 import {GPUUint32Gather} from '../../gpu-core/gpu-uint32-gather';
 import {createTransientView} from '../../gpu-core/graph-data-view-utils';
 
 export type GPUParquetByteArrayDictionaryDecoderProps = {
   id?: string;
-  dictionary: GraphDataView<'uint32'>;
-  dictionaryLengths: GraphDataView<'uint32'>;
-  dictionaryOffsets: GraphDataView<'uint32'>;
-  indices: GraphDataView<'uint32'>;
-  outputLengths: GraphDataView<'uint32'>;
-  outputOffsets: GraphDataView<'uint32'>;
-  output: GraphDataView<'uint32'>;
+  dictionary: GPUGraphDataView<'uint32'>;
+  dictionaryLengths: GPUGraphDataView<'uint32'>;
+  dictionaryOffsets: GPUGraphDataView<'uint32'>;
+  indices: GPUGraphDataView<'uint32'>;
+  outputLengths: GPUGraphDataView<'uint32'>;
+  outputOffsets: GPUGraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
   dictionaryByteLength: number;
   outputByteCapacity: number;
 };

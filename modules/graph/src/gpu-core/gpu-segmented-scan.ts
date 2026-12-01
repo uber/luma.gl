@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
 import type {Binding, ComputeShaderLayout} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import {GPUCommandGraph, type GraphDataView} from './gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from './gpu-command-graph';
 import {getBoundedWorkgroupLayout, type GPUBoundedDispatchLayout} from './gpu-dispatch-utils';
 import {
   getViewBinding,
@@ -20,20 +20,20 @@ export type GPUSegmentedScanMode = 'exclusive' | 'inclusive';
 export type GPUSegmentedScanProps = {
   id?: string;
   /** Packed uint32 values. */
-  input: GraphDataView<'uint32'>;
+  input: GPUGraphDataView<'uint32'>;
   /** CSR-style offsets, one per segment plus a terminal offset. */
-  segmentOffsets: GraphDataView<'uint32'>;
+  segmentOffsets: GPUGraphDataView<'uint32'>;
   /** Caller-owned packed uint32 output with the same length as input. */
-  output: GraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
   mode?: GPUSegmentedScanMode;
 };
 
 /** Performs an independent uint32 prefix sum inside every CSR-style segment. */
 export class GPUSegmentedScan {
   readonly id: string;
-  readonly input: GraphDataView<'uint32'>;
-  readonly segmentOffsets: GraphDataView<'uint32'>;
-  readonly output: GraphDataView<'uint32'>;
+  readonly input: GPUGraphDataView<'uint32'>;
+  readonly segmentOffsets: GPUGraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'uint32'>;
   readonly mode: GPUSegmentedScanMode;
 
   constructor(props: GPUSegmentedScanProps) {
@@ -60,8 +60,8 @@ export class GPUSegmentedScan {
 
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     for (const view of [this.input, this.segmentOffsets, this.output]) {
       if (view.buffer.graph !== graph)
         throw new Error(`${this.id} views must belong to target graph`);

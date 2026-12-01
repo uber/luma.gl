@@ -8,7 +8,7 @@ import {GPUGraphCompiler} from '../../src/gpu-core/gpu-graph-compiler';
 import {GPUGraphTexture} from '../../src/gpu-core/gpu-graph-value';
 import {GPUConditionalOperation} from '../../src/gpu-core/gpu-control-flow-operation';
 import {type GPUGraphOperationLowering} from '../../src/gpu-core/gpu-graph-lowering';
-import {type GraphTextureView} from '../../src/gpu-core/gpu-command-graph';
+import {type GPUGraphTextureView} from '../../src/gpu-core/gpu-command-graph';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {expect, test} from 'vitest';
 
@@ -45,7 +45,7 @@ test('program textures preserve full graph descriptors and concrete format typin
     arrayLayerCount: 1
   });
   const lowerings: GPUGraphOperationLowering[] = [];
-  let resolved: GraphTextureView<'rgba16float'> | undefined;
+  let resolved: GPUGraphTextureView<'rgba16float'> | undefined;
   lowerings.push({
     type: 'inspect',
     lower: (_operation, context) => {

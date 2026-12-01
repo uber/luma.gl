@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {GPUCommandGraph, GraphDataView, GraphVectorView} from '../gpu-core/gpu-command-graph';
+import {GPUCommandGraph, GPUGraphDataView, GPUGraphVectorView} from '../gpu-core/gpu-command-graph';
 import {
   GPUGroupAggregation,
   type GPUGroupAggregationOperation
@@ -10,8 +10,8 @@ import {
 
 /** One packed canonical column or ordered chunks preserving canonical row order. */
 export type GPUTraceAggregationColumn<T extends 'uint32' | 'float32'> =
-  | GraphDataView<T>
-  | GraphVectorView<T>;
+  | GPUGraphDataView<T>
+  | GPUGraphVectorView<T>;
 
 /** Minimal trace-column source accepted by {@link GPUTraceAggregation}. */
 export type GPUTraceAggregationSource = {
@@ -56,12 +56,12 @@ export type GPUTraceAggregationProps = GPUTraceAggregationBaseProps &
     | {
         metric: 'count';
         /** Caller-owned dense unsigned counts; its length defines the accepted key range. */
-        output: GraphDataView<'uint32'>;
+        output: GPUGraphDataView<'uint32'>;
       }
     | {
         metric: Exclude<GPUTraceAggregationMetric, 'count'>;
         /** Caller-owned dense floating-point duration statistics. */
-        output: GraphDataView<'float32'>;
+        output: GPUGraphDataView<'float32'>;
       }
   );
 
@@ -86,7 +86,7 @@ export class GPUTraceAggregation {
   /** Optional source-aligned zero/nonzero selection. */
   readonly selection?: GPUTraceAggregationColumn<'uint32'>;
   /** Caller-owned aggregation result. */
-  readonly output: GraphDataView<'uint32'> | GraphDataView<'float32'>;
+  readonly output: GPUGraphDataView<'uint32'> | GPUGraphDataView<'float32'>;
 
   constructor(props: GPUTraceAggregationProps) {
     this.id = props.id ?? 'gpu-trace-aggregation';
@@ -111,7 +111,7 @@ export class GPUTraceAggregation {
           id: this.id,
           keys,
           mask: this.selection,
-          output: this.output as GraphDataView<'uint32'>,
+          output: this.output as GPUGraphDataView<'uint32'>,
           operation: 'count'
         })
       );
@@ -124,7 +124,7 @@ export class GPUTraceAggregation {
         keys,
         values: this.trace.durations,
         mask: this.selection,
-        output: this.output as GraphDataView<'float32'>,
+        output: this.output as GPUGraphDataView<'float32'>,
         operation: getDurationOperation(this.metric)
       })
     );
@@ -135,7 +135,8 @@ function getDimensionView(
   trace: GPUTraceAggregationSource,
   dimension: GPUTraceAggregationDimension | GPUTraceAggregationColumn<'uint32'>
 ): GPUTraceAggregationColumn<'uint32'> {
-  if (dimension instanceof GraphDataView || dimension instanceof GraphVectorView) return dimension;
+  if (dimension instanceof GPUGraphDataView || dimension instanceof GPUGraphVectorView)
+    return dimension;
   switch (dimension) {
     case 'lane':
       return trace.lanes;

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode} from './gpu-command-node';
-import {GraphVectorView, type GPUCommandGraph, type GraphDataView} from './gpu-command-graph';
+import {type GPUCommandGraphNode} from './gpu-command-node';
+import {GPUGraphVectorView, type GPUCommandGraph, type GPUGraphDataView} from './gpu-command-graph';
 import {
   doGraphDataViewsOverlap,
   validateMatchingVectorTopology,
@@ -24,19 +24,19 @@ export type GPUBatchHashIndexProps = {
   /** Prefix for the shared initialization and ordered per-batch graph passes. */
   id?: string;
   /** Ordered packed unsigned key chunks. */
-  keys: GraphVectorView<'uint32'>;
+  keys: GPUGraphVectorView<'uint32'>;
   /** Optional packed values with exactly the same ordered chunk topology as `keys`. */
-  values?: GraphVectorView<'uint32'>;
+  values?: GPUGraphVectorView<'uint32'>;
   /** Optional packed nonzero/zero validity with exactly the same source topology. */
-  validity?: GraphVectorView<'uint32'>;
+  validity?: GPUGraphVectorView<'uint32'>;
   /** First generated value for each source chunk. Mutually exclusive with `values`. */
   firstValues?: readonly number[];
   /** Caller-owned power-of-two key table shared by all source chunks. */
-  tableKeys: GraphDataView<'uint32'>;
+  tableKeys: GPUGraphDataView<'uint32'>;
   /** Caller-owned values aligned with `tableKeys`. */
-  tableValues: GraphDataView<'uint32'>;
+  tableValues: GPUGraphDataView<'uint32'>;
   /** Caller-owned six-row cumulative build-statistics block. */
-  statistics: GraphDataView<'uint32'>;
+  statistics: GPUGraphDataView<'uint32'>;
   /** Maximum slots examined per valid input row. Defaults to table capacity. */
   maxProbeCount?: number;
 };
@@ -56,13 +56,13 @@ export type GPUBatchHashIndexStats = GPUHashIndexStats & {
  */
 export class GPUBatchHashIndex implements GPUHashIndexView {
   readonly id: string;
-  readonly keys: GraphVectorView<'uint32'>;
-  readonly values?: GraphVectorView<'uint32'>;
-  readonly validity?: GraphVectorView<'uint32'>;
+  readonly keys: GPUGraphVectorView<'uint32'>;
+  readonly values?: GPUGraphVectorView<'uint32'>;
+  readonly validity?: GPUGraphVectorView<'uint32'>;
   readonly firstValues: readonly number[];
-  readonly tableKeys: GraphDataView<'uint32'>;
-  readonly tableValues: GraphDataView<'uint32'>;
-  readonly statistics: GraphDataView<'uint32'>;
+  readonly tableKeys: GPUGraphDataView<'uint32'>;
+  readonly tableValues: GPUGraphDataView<'uint32'>;
+  readonly statistics: GPUGraphDataView<'uint32'>;
   readonly maxProbeCount: number;
   readonly stats: GPUBatchHashIndexStats;
   readonly updatePolicy = 'rebuild' as const;
@@ -163,8 +163,8 @@ export class GPUBatchHashIndex implements GPUHashIndexView {
   /** Adds one shared clear and sequential chunk-local build/finalize passes to a graph. */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     const views = [
       ...this.keys.data,
       ...(this.values?.data ?? []),
@@ -189,9 +189,9 @@ export class GPUBatchHashIndex implements GPUHashIndexView {
   }
 }
 
-function validateSourceVector(vector: GraphVectorView<'uint32'>, name: string): void {
-  if (!(vector instanceof GraphVectorView) || vector.format !== 'uint32') {
-    throw new Error(`${name} must be a uint32 GraphVectorView`);
+function validateSourceVector(vector: GPUGraphVectorView<'uint32'>, name: string): void {
+  if (!(vector instanceof GPUGraphVectorView) || vector.format !== 'uint32') {
+    throw new Error(`${name} must be a uint32 GPUGraphVectorView`);
   }
   if (
     !Number.isSafeInteger(vector.length) ||

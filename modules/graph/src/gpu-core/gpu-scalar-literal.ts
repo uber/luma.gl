@@ -4,7 +4,7 @@
 
 import {lowerDispatchCommand} from './gpu-declarative-command';
 import type {GPUCommandGraph} from './gpu-command-graph';
-import type {GPUComputeCommandNode} from './gpu-command-node';
+import type {GPUCommandGraphComputeNode} from './gpu-command-node';
 import {GPUScalar, getGPUScalarWGSLStore, getGPUValueArenaWGSLBinding} from './gpu-scalar';
 
 /** WebGPU execution primitive writing one host-known literal to an arena scalar. */
@@ -17,7 +17,7 @@ export class GPUScalarLiteral {
   /** Constructs execution nodes without mutating the target graph. */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUComputeCommandNode<Parameters>[] {
+  ): readonly GPUCommandGraphComputeNode<Parameters>[] {
     const {output, value} = this.props;
     if (output.arena.graph !== (graph as unknown as GPUCommandGraph<unknown>))
       throw new Error(`${this.id} output must belong to target graph`);

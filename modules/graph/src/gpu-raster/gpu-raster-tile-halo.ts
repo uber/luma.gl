@@ -4,7 +4,7 @@
 
 import {graphDispose} from '../utils/graph-dispose';
 import type {RasterDispatchBinding} from './raster-dispatch';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
   GPURasterTileCache,
@@ -79,8 +79,8 @@ export type GPURasterTileHaloFillProps<
   id?: string;
   pixelBounds: GPURasterPixelBounds;
   sources: readonly GPURasterTileHaloSource<Format>[];
-  output: GraphDataView<Format>;
-  outputValidity: GraphDataView<'uint32'>;
+  output: GPUGraphDataView<Format>;
+  outputValidity: GPUGraphDataView<'uint32'>;
 };
 
 /** Explicit packed extraction of exactly one caller-owned half-open processed tile core. */
@@ -91,8 +91,8 @@ export type GPURasterTileCoreExtractProps<
   availablePixelBounds: GPURasterPixelBounds;
   corePixelBounds: GPURasterPixelBounds;
   input: GPURasterBufferBand<Format>;
-  output: GraphDataView<Format>;
-  outputValidity: GraphDataView<'uint32'>;
+  output: GPUGraphDataView<Format>;
+  outputValidity: GPUGraphDataView<'uint32'>;
 };
 
 type RasterTransfer<Format extends GPURasterScalarFormat> = {
@@ -105,8 +105,8 @@ type RasterTransfer<Format extends GPURasterScalarFormat> = {
   destinationOrigin: readonly [number, number];
   width: number;
   height: number;
-  output: GraphDataView<Format>;
-  outputValidity: GraphDataView<'uint32'>;
+  output: GPUGraphDataView<Format>;
+  outputValidity: GPUGraphDataView<'uint32'>;
 };
 
 /**
@@ -238,8 +238,8 @@ export class GPURasterTileHaloFill<Format extends GPURasterScalarFormat = GPURas
   readonly id: string;
   readonly pixelBounds: GPURasterPixelBounds;
   readonly sources: readonly GPURasterTileHaloSource<Format>[];
-  readonly output: GraphDataView<Format>;
-  readonly outputValidity: GraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<Format>;
+  readonly outputValidity: GPUGraphDataView<'uint32'>;
   readonly width: number;
   readonly height: number;
 
@@ -340,8 +340,8 @@ export class GPURasterTileCoreExtract<
   readonly availablePixelBounds: GPURasterPixelBounds;
   readonly corePixelBounds: GPURasterPixelBounds;
   readonly input: GPURasterBufferBand<Format>;
-  readonly output: GraphDataView<Format>;
-  readonly outputValidity: GraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<Format>;
+  readonly outputValidity: GPUGraphDataView<'uint32'>;
   readonly width: number;
   readonly height: number;
 
@@ -570,8 +570,8 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
 
 function assertSeparateTransferBuffers(
   input: GPURasterBufferBand,
-  output: GraphDataView,
-  outputValidity: GraphDataView<'uint32'>,
+  output: GPUGraphDataView,
+  outputValidity: GPUGraphDataView<'uint32'>,
   label: string
 ): void {
   if (

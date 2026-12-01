@@ -89,7 +89,7 @@ segments remain untouched.
 ### `new GPUSegmentedBVH(props)`
 
 ```ts
-type GPUBVHBoundsView = GraphDataView<'float32x2'> | GraphDataView<'float32x3'>;
+type GPUBVHBoundsView = GPUGraphDataView<'float32x2'> | GPUGraphDataView<'float32x3'>;
 
 type GPUBVHSegment = {
   sourceOffset: number;
@@ -106,10 +106,10 @@ type GPUSegmentedBVHProps = {
   maxima: GPUBVHBoundsView;
   nodeMinima: GPUBVHBoundsView;
   nodeMaxima: GPUBVHBoundsView;
-  nodeChildren: GraphDataView<'uint32x2'>;
-  leafIds: GraphDataView<'uint32'>;
-  counts: GraphDataView<'uint32'>;
-  overflows: GraphDataView<'uint32'>;
+  nodeChildren: GPUGraphDataView<'uint32x2'>;
+  leafIds: GPUGraphDataView<'uint32'>;
+  counts: GPUGraphDataView<'uint32'>;
+  overflows: GPUGraphDataView<'uint32'>;
   segments: readonly GPUBVHSegment[];
 };
 ```

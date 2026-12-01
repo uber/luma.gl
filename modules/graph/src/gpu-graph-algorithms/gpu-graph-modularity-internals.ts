@@ -3,13 +3,17 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuGraph.
 
-import type {GPUCommandNode} from '../gpu-core/gpu-command-node';
+import type {GPUCommandGraphNode} from '../gpu-core/gpu-command-node';
 import {
   getGraphAlgorithmComputeNode,
   getScalarBindingDeclarations,
   type GraphAlgorithmBinding
 } from './gpu-graph-algorithm-dispatch';
-import type {GPUCommandGraph, GraphDataView, GraphVectorView} from '../gpu-core/gpu-command-graph';
+import type {
+  GPUCommandGraph,
+  GPUGraphDataView,
+  GPUGraphVectorView
+} from '../gpu-core/gpu-command-graph';
 import {
   type GPUBoundedDispatchLayout,
   getBoundedDispatchLayout,
@@ -21,26 +25,26 @@ import type {GPUGraphAlgorithmsModularity} from './gpu-graph-modularity';
 
 const MODULARITY_WORKGROUP_SIZE = 256;
 
-type ModularityView = GraphDataView<'uint32'> | GraphDataView<'float32'>;
+type ModularityView = GPUGraphDataView<'uint32'> | GPUGraphDataView<'float32'>;
 
 type ImportedModularity = {
   id: string;
   vertexCount: number;
   directed: boolean;
   resolution: number;
-  sourceVertices: GraphVectorView<'uint32'>;
-  targetVertices: GraphVectorView<'uint32'>;
-  edgeWeights?: GraphVectorView<'float32'>;
-  communities: GraphDataView<'uint32'>;
-  vertexMask?: GraphDataView<'uint32'>;
-  outgoingVolumes: GraphDataView<'float32'>;
-  incomingVolumes?: GraphDataView<'float32'>;
-  internalWeights: GraphDataView<'float32'>;
-  contributions: GraphDataView<'float32'>;
-  totalVolume: GraphDataView<'float32'>;
-  status: GraphDataView<'uint32'>;
-  output: GraphDataView<'float32'>;
-  valid?: GraphDataView<'uint32'>;
+  sourceVertices: GPUGraphVectorView<'uint32'>;
+  targetVertices: GPUGraphVectorView<'uint32'>;
+  edgeWeights?: GPUGraphVectorView<'float32'>;
+  communities: GPUGraphDataView<'uint32'>;
+  vertexMask?: GPUGraphDataView<'uint32'>;
+  outgoingVolumes: GPUGraphDataView<'float32'>;
+  incomingVolumes?: GPUGraphDataView<'float32'>;
+  internalWeights: GPUGraphDataView<'float32'>;
+  contributions: GPUGraphDataView<'float32'>;
+  totalVolume: GPUGraphDataView<'float32'>;
+  status: GPUGraphDataView<'uint32'>;
+  output: GPUGraphDataView<'float32'>;
+  valid?: GPUGraphDataView<'uint32'>;
   maxComputeWorkgroupsPerDimension: number;
 };
 
@@ -107,9 +111,9 @@ export function getModularityNodes<Parameters>(
     | 'communities'
     | 'output'
     | 'valid'
-  > & {contributions?: GraphDataView<'float32'>},
+  > & {contributions?: GPUGraphDataView<'float32'>},
   maxComputeWorkgroupsPerDimension: number
-): GPUCommandNode<Parameters>[] {
+): GPUCommandGraphNode<Parameters>[] {
   const {id, vertexCount} = props;
   const state: ImportedModularity = {
     ...props,
@@ -126,7 +130,7 @@ export function getModularityNodes<Parameters>(
     maxComputeWorkgroupsPerDimension
   };
 
-  const nodes: GPUCommandNode<Parameters>[] = [getStatusInitializationPass(state)];
+  const nodes: GPUCommandGraphNode<Parameters>[] = [getStatusInitializationPass(state)];
   if (vertexCount > 0) nodes.push(getCommunityInitializationPass(state));
 
   for (const [chunkIndex, sources] of state.sourceVertices.data.entries()) {
@@ -169,7 +173,7 @@ export function getModularityNodes<Parameters>(
 /** Resets status and scalar outputs before any parallel label validation or edge accumulation. */
 function getStatusInitializationPass<Parameters>(
   state: ImportedModularity
-): GPUCommandNode<Parameters> {
+): GPUCommandGraphNode<Parameters> {
   const bindings: Record<string, ModularityBinding> = {
     status: {view: state.status, usage: 'storage-write', atomic: true},
     output: {view: state.output, usage: 'storage-write'},
@@ -198,7 +202,7 @@ fn main() {
 /** Clears dense community volumes and rejects out-of-domain labels on included vertices, including isolates. */
 function getCommunityInitializationPass<Parameters>(
   state: ImportedModularity
-): GPUCommandNode<Parameters> {
+): GPUCommandGraphNode<Parameters> {
   const bindings: Record<string, ModularityBinding> = {
     communities: {view: state.communities, usage: 'storage-read'},
     ...(state.vertexMask
@@ -247,10 +251,10 @@ fn main(
 function getEdgeAccumulationPass<Parameters>(props: {
   state: ImportedModularity;
   chunkIndex: number;
-  sources: GraphDataView<'uint32'>;
-  targets: GraphDataView<'uint32'>;
-  weights?: GraphDataView<'float32'>;
-}): GPUCommandNode<Parameters> {
+  sources: GPUGraphDataView<'uint32'>;
+  targets: GPUGraphDataView<'uint32'>;
+  weights?: GPUGraphDataView<'float32'>;
+}): GPUCommandGraphNode<Parameters> {
   const {state} = props;
   const bindings: Record<string, ModularityBinding> = {
     sourceVertices: {view: props.sources, usage: 'storage-read'},
@@ -318,7 +322,9 @@ fn main(
 }
 
 /** Computes stable-label contributions after a synchronized exact total-volume reduction. */
-function getContributionPass<Parameters>(state: ImportedModularity): GPUCommandNode<Parameters> {
+function getContributionPass<Parameters>(
+  state: ImportedModularity
+): GPUCommandGraphNode<Parameters> {
   const bindings: Record<string, ModularityBinding> = {
     outgoingVolumes: {view: state.outgoingVolumes, usage: 'storage-read'},
     ...(state.incomingVolumes
@@ -381,7 +387,7 @@ fn main(
 /** Publishes final scalar validity and clears every contribution when any stage failed closed. */
 function getValidityFinalizationPass<Parameters>(
   state: ImportedModularity
-): GPUCommandNode<Parameters> {
+): GPUCommandGraphNode<Parameters> {
   const bindings: Record<string, ModularityBinding> = {
     status: {view: state.status, usage: 'storage-read'},
     totalVolume: {view: state.totalVolume, usage: 'storage-read'},

@@ -10,8 +10,8 @@ import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
 import {GPUGraph} from '../../src/gpu-core/gpu-graph';
 import {GPUGraphCompiler} from '../../src/gpu-core/gpu-graph-compiler';
 import {
-  type GPUGraphNode,
-  type GPUCommandNodeProducer,
+  type GPUCommandGraphEntry,
+  type GPUCommandGraphNodeProducer,
   addGPUCommandNodes
 } from '../../src/gpu-core/gpu-command-node';
 import {GPUScan} from '../../src/gpu-core/gpu-scan';
@@ -56,7 +56,7 @@ test('graph.add passes the graph to a typed producer and schedules mixed nodes i
   vi.spyOn(graph, 'addCopyPass').mockImplementation(node => {
     scheduled.push(node.id);
   });
-  const getCommandNodes = vi.fn<GPUCommandNodeProducer<{count: number}>['getCommandNodes']>(
+  const getCommandNodes = vi.fn<GPUCommandGraphNodeProducer<{count: number}>['getCommandNodes']>(
     receivedGraph => {
       expect(receivedGraph).toBe(graph);
       return [
@@ -96,13 +96,13 @@ test('graph.add recursively expands groups, arrays and primitives in depth-first
   vi.spyOn(graph, 'addCopyPass').mockImplementation(node => {
     scheduled.push(node.id);
   });
-  const copy = (id: string): GPUGraphNode<{count: number}> => ({
+  const copy = (id: string): GPUCommandGraphEntry<{count: number}> => ({
     type: 'copy',
     id,
     compile: () => ({encode() {}})
   });
   const group = {
-    getNodes(): readonly GPUGraphNode<{count: number}>[] {
+    getNodes(): readonly GPUCommandGraphEntry<{count: number}>[] {
       expanded.push('outer');
       return [
         copy('first'),
@@ -140,7 +140,7 @@ test('GPUGraph lowers a producer returning nested producers through graph.add', 
   Object.defineProperty(device, 'type', {value: 'webgpu'});
   // A graph-independent leaf lets this test inspect scheduling without allocating GPU resources.
   const group = {
-    getCommandNodes<Parameters>(): readonly GPUGraphNode<Parameters>[] {
+    getCommandNodes<Parameters>(): readonly GPUCommandGraphEntry<Parameters>[] {
       return [
         {
           getCommandNodes() {

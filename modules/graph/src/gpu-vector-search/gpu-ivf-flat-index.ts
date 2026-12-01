@@ -12,10 +12,10 @@ import {
   validatePackedView
 } from '../gpu-core/graph-data-view-utils';
 import {
-  GraphVectorView,
+  GPUGraphVectorView,
   type GPUCommandGraph,
-  type GraphBufferUse,
-  type GraphDataView
+  type GPUGraphBufferUse,
+  type GPUGraphDataView
 } from '../gpu-core/gpu-command-graph';
 import {GPUScan} from '../gpu-core/gpu-scan';
 import {
@@ -39,10 +39,10 @@ const MAXIMUM_UINT32 = 0xffffffff;
 
 /** One query chunk slice plus binding-size-safe caller-owned query-major output windows. */
 type IVFQueryTile = GPUClusteringMatrixTile & {
-  outputIds: GraphDataView<'uint32'>;
-  outputScores: GraphDataView<'float32'>;
-  resultCounts: GraphDataView<'uint32'>;
-  candidateCounts?: GraphDataView<'uint32'>;
+  outputIds: GPUGraphDataView<'uint32'>;
+  outputScores: GPUGraphDataView<'float32'>;
+  resultCounts: GPUGraphDataView<'uint32'>;
+  candidateCounts?: GPUGraphDataView<'uint32'>;
 };
 
 /** Explicit caller-owned storage and training parameters for a non-graph IVF-flat index. */
@@ -54,19 +54,19 @@ export type GPUIVFFlatIndexProps = {
   /** Positive number of k-means centroids and inverted lists. */
   listCount: number;
   /** Caller-owned `listCount * dimensions` flattened float32 centroid values. */
-  centroids: GraphDataView<'float32'>;
+  centroids: GPUGraphDataView<'float32'>;
   /** Caller-owned source-aligned centroid assignment, retaining chunks when desired. */
   labels: GPUKMeansLabels;
   /** Caller-owned valid candidate count for each inverted list. */
-  listCounts: GraphDataView<'uint32'>;
+  listCounts: GPUGraphDataView<'uint32'>;
   /** Caller-owned `listCount + 1` exclusive list boundaries. */
-  listOffsets: GraphDataView<'uint32'>;
+  listOffsets: GPUGraphDataView<'uint32'>;
   /** Caller-owned stable source IDs grouped deterministically by list and source order. */
-  listSourceIds: GraphDataView<'uint32'>;
+  listSourceIds: GPUGraphDataView<'uint32'>;
   /** Caller-owned logical dataset row positions, parallel to `listSourceIds` and list offsets. */
-  listRowIndices: GraphDataView<'uint32'>;
+  listRowIndices: GPUGraphDataView<'uint32'>;
   /** Optional caller-owned `[executedIterations, changedLabels, converged]` training state. */
-  status?: GraphDataView<'uint32'>;
+  status?: GPUGraphDataView<'uint32'>;
   /** Maximum number of bounded k-means training iterations. */
   maxIterations?: number;
 };
@@ -78,13 +78,13 @@ export type GPUIVFFlatSearchProps = {
   /** Flattened query rows with the same dimensionality as the indexed dataset. */
   queries: GraphEmbeddingMatrix;
   /** Caller-owned stable result IDs with at least `queryCount * k` slots. */
-  outputIds: GraphDataView<'uint32'>;
+  outputIds: GPUGraphDataView<'uint32'>;
   /** Caller-owned exact float32 distances or similarities. */
-  outputScores: GraphDataView<'float32'>;
+  outputScores: GPUGraphDataView<'float32'>;
   /** Caller-owned actual result count for each query. */
-  resultCounts: GraphDataView<'uint32'>;
+  resultCounts: GPUGraphDataView<'uint32'>;
   /** Optional caller-owned actual exact-reranking candidate count for each query. */
-  candidateCounts?: GraphDataView<'uint32'>;
+  candidateCounts?: GPUGraphDataView<'uint32'>;
   /** Requested maximum number of deterministic results for each query. */
   k: number;
   /** Number of closest centroid lists examined before fallback. Defaults to one. */
@@ -114,13 +114,13 @@ export class GPUIVFFlatIndex {
   readonly id: string;
   readonly dataset: GraphEmbeddingMatrix;
   readonly listCount: number;
-  readonly centroids: GraphDataView<'float32'>;
+  readonly centroids: GPUGraphDataView<'float32'>;
   readonly labels: GPUKMeansLabels;
-  readonly listCounts: GraphDataView<'uint32'>;
-  readonly listOffsets: GraphDataView<'uint32'>;
-  readonly listSourceIds: GraphDataView<'uint32'>;
-  readonly listRowIndices: GraphDataView<'uint32'>;
-  readonly status?: GraphDataView<'uint32'>;
+  readonly listCounts: GPUGraphDataView<'uint32'>;
+  readonly listOffsets: GPUGraphDataView<'uint32'>;
+  readonly listSourceIds: GPUGraphDataView<'uint32'>;
+  readonly listRowIndices: GPUGraphDataView<'uint32'>;
+  readonly status?: GPUGraphDataView<'uint32'>;
   readonly maxIterations?: number;
   /** Index contents are rebuilt explicitly whenever source vectors or assignments change. */
   readonly updatePolicy = 'rebuild' as const;
@@ -402,7 +402,7 @@ function validateDistinctIndexStorage(index: GPUIVFFlatIndex): void {
       }
     }
   }
-  const labels = index.labels instanceof GraphVectorView ? index.labels.data : [index.labels];
+  const labels = index.labels instanceof GPUGraphVectorView ? index.labels.data : [index.labels];
   if (labels.some(label => outputs.some(output => label.buffer === output.buffer))) {
     throw new Error(`${index.id} labels and inverted-list outputs must use separate buffers`);
   }
@@ -437,8 +437,8 @@ export function importGPUIVFFlatIndex<Parameters>(
   }
   const importView = <Format extends 'float32' | 'uint32'>(
     name: string,
-    view: GraphDataView<Format>
-  ): GraphDataView<Format> =>
+    view: GPUGraphDataView<Format>
+  ): GPUGraphDataView<Format> =>
     graph.importGPUData(
       `${id}-${name}`,
       new GPUData({
@@ -465,8 +465,8 @@ export function importGPUIVFFlatIndex<Parameters>(
     listCount: index.listCount,
     centroids: importView('centroids', index.centroids),
     labels:
-      labels instanceof GraphVectorView
-        ? new GraphVectorView({
+      labels instanceof GPUGraphVectorView
+        ? new GPUGraphVectorView({
             ...labels,
             id: `${id}-labels`,
             data: labels.data.map((view, chunkIndex) => importView(`labels-${chunkIndex}`, view))
@@ -481,8 +481,8 @@ export function importGPUIVFFlatIndex<Parameters>(
   });
 }
 
-function getIndexStorageViews(index: GPUIVFFlatIndex): GraphDataView[] {
-  const labels = index.labels instanceof GraphVectorView ? index.labels.data : [index.labels];
+function getIndexStorageViews(index: GPUIVFFlatIndex): GPUGraphDataView[] {
+  const labels = index.labels instanceof GPUGraphVectorView ? index.labels.data : [index.labels];
   const matrixViews = index.dataset.chunks.flatMap(chunk => [
     chunk.values,
     ...(chunk.sourceRowIds ? [chunk.sourceRowIds] : []),
@@ -508,7 +508,7 @@ function validateIndexGraphOwnership<Parameters>(
   if (views.some(view => view.buffer.graph !== graph)) {
     throw new Error(`${index.id} index resources must belong to the target graph`);
   }
-  const labels = index.labels instanceof GraphVectorView ? index.labels.data : [index.labels];
+  const labels = index.labels instanceof GPUGraphVectorView ? index.labels.data : [index.labels];
   const boundedIndexViews = [
     {name: 'centroids', view: index.centroids},
     {name: 'listCounts', view: index.listCounts},
@@ -556,7 +556,7 @@ function addFinalizeListOffsetsPass<Parameters>(
 function addClearListCursorsPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   index: GPUIVFFlatIndex,
-  cursors: GraphDataView<'uint32'>
+  cursors: GPUGraphDataView<'uint32'>
 ): void {
   const dispatchLayout = getGPUClusteringDispatchLayout(
     index.id,
@@ -589,7 +589,7 @@ function addStableListScatterPass<Parameters>(
   index: GPUIVFFlatIndex,
   tile: GPUClusteringMatrixTile,
   tileIndex: number,
-  cursors: GraphDataView<'uint32'>
+  cursors: GPUGraphDataView<'uint32'>
 ): void {
   const labels = getGPUClusteringTileRowView(graph, index.labels, tile);
   const dispatchLayout = getGPUClusteringDispatchLayout(
@@ -641,7 +641,7 @@ ${sourceIdsBinding}
       {buffer: index.listSourceIds, usage: 'storage-write'},
       {buffer: index.listRowIndices, usage: 'storage-write'},
       ...(tile.sourceRowIds
-        ? ([{buffer: tile.sourceRowIds, usage: 'storage-read'}] as GraphBufferUse[])
+        ? ([{buffer: tile.sourceRowIds, usage: 'storage-read'}] as GPUGraphBufferUse[])
         : [])
     ],
     bindings: {
@@ -736,11 +736,13 @@ function validateIVFFlatSearch<Parameters>(
   }
   if (search.filterMask) {
     const filterChunks =
-      search.filterMask instanceof GraphVectorView ? search.filterMask.data : [search.filterMask];
+      search.filterMask instanceof GPUGraphVectorView
+        ? search.filterMask.data
+        : [search.filterMask];
     if (filterChunks.some(view => view.buffer.graph !== graph)) {
       throw new Error(`${id} filterMask must belong to the target graph`);
     }
-    if (search.filterMask instanceof GraphVectorView) {
+    if (search.filterMask instanceof GPUGraphVectorView) {
       validateGPUClusteringRowViews(index.dataset, search.filterMask, `${id} filterMask`);
     } else {
       validatePackedUint32View(search.filterMask, `${id} filterMask`);
@@ -759,9 +761,9 @@ function validateIVFFlatSearch<Parameters>(
     ...(chunk.sourceRowIds ? [chunk.sourceRowIds] : []),
     ...(chunk.validity ? [chunk.validity] : [])
   ]);
-  const labels = index.labels instanceof GraphVectorView ? index.labels.data : [index.labels];
+  const labels = index.labels instanceof GPUGraphVectorView ? index.labels.data : [index.labels];
   const filterViews = search.filterMask
-    ? search.filterMask instanceof GraphVectorView
+    ? search.filterMask instanceof GPUGraphVectorView
       ? search.filterMask.data
       : [search.filterMask]
     : [];
@@ -842,10 +844,10 @@ function createIVFQueryTiles<Parameters>(
 /** Borrows a packed scalar range without concatenating or creating another graph handle. */
 function createIVFScalarSubview<Format extends 'float32' | 'uint32', Parameters>(
   graph: GPUCommandGraph<Parameters>,
-  view: GraphDataView<Format>,
+  view: GPUGraphDataView<Format>,
   rowOffset: number,
   rowCount: number
-): GraphDataView<Format> {
+): GPUGraphDataView<Format> {
   return graph.createDataView<Format>(view.buffer, {
     format: view.format,
     length: rowCount,
@@ -858,7 +860,7 @@ function addClearZeroResultSearchPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
   queryTile: IVFQueryTile,
-  probedCandidateCounts?: GraphDataView<'uint32'>
+  probedCandidateCounts?: GPUGraphDataView<'uint32'>
 ): void {
   const dispatchLayout = getGPUClusteringDispatchLayout(
     id,
@@ -899,10 +901,10 @@ ${probeBinding}
     resources: [
       {buffer: queryTile.resultCounts, usage: 'storage-write'},
       ...(queryTile.candidateCounts
-        ? ([{buffer: queryTile.candidateCounts, usage: 'storage-write'}] as GraphBufferUse[])
+        ? ([{buffer: queryTile.candidateCounts, usage: 'storage-write'}] as GPUGraphBufferUse[])
         : []),
       ...(probedCandidateCounts
-        ? ([{buffer: probedCandidateCounts, usage: 'storage-write'}] as GraphBufferUse[])
+        ? ([{buffer: probedCandidateCounts, usage: 'storage-write'}] as GPUGraphBufferUse[])
         : [])
     ],
     bindings: {
@@ -918,8 +920,8 @@ ${probeBinding}
 function addPublishProbedCandidateCountsPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
-  probedCandidateCounts: GraphDataView<'uint32'>,
-  candidateCounts: GraphDataView<'uint32'>
+  probedCandidateCounts: GPUGraphDataView<'uint32'>,
+  candidateCounts: GPUGraphDataView<'uint32'>
 ): void {
   const dispatchLayout = getGPUClusteringDispatchLayout(
     id,
@@ -958,7 +960,7 @@ function addInitializeIVFSearchPass<Parameters>(
   search: GPUIVFFlatSearchProps,
   queryTile: IVFQueryTile,
   metric: GPUEmbeddingMetric,
-  probedCandidateCounts: GraphDataView<'uint32'>
+  probedCandidateCounts: GPUGraphDataView<'uint32'>
 ): void {
   const resultSlotCount = queryTile.rowCount * search.k;
   const elementCount = Math.max(resultSlotCount, queryTile.rowCount);
@@ -1004,7 +1006,7 @@ ${candidateBinding}
       {buffer: queryTile.resultCounts, usage: 'storage-write'},
       {buffer: probedCandidateCounts, usage: 'storage-write'},
       ...(queryTile.candidateCounts
-        ? ([{buffer: queryTile.candidateCounts, usage: 'storage-write'}] as GraphBufferUse[])
+        ? ([{buffer: queryTile.candidateCounts, usage: 'storage-write'}] as GPUGraphBufferUse[])
         : [])
     ],
     bindings: {
@@ -1027,7 +1029,7 @@ function addProbeCentroidsPass<Parameters>(
   searchId: string,
   metric: GPUEmbeddingMetric,
   probeCount: number,
-  probeFlags: GraphDataView<'uint32'>
+  probeFlags: GPUGraphDataView<'uint32'>
 ): void {
   const elementCount = queryTile.rowCount * index.listCount;
   const dispatchLayout = getGPUClusteringDispatchLayout(
@@ -1136,7 +1138,7 @@ fn centroidScore(queryRow: u32, listIndex: u32) -> f32 {
       {buffer: index.centroids, usage: 'storage-read'},
       {buffer: probeFlags, usage: 'storage-write'},
       ...(queryTile.validity
-        ? ([{buffer: queryTile.validity, usage: 'storage-read'}] as GraphBufferUse[])
+        ? ([{buffer: queryTile.validity, usage: 'storage-read'}] as GPUGraphBufferUse[])
         : [])
     ],
     bindings: {
@@ -1154,9 +1156,9 @@ function getIVFFilterTile<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   filterMask: GPUEmbeddingFilterMask | undefined,
   tile: GPUClusteringMatrixTile
-): GraphDataView<'uint32'> | undefined {
+): GPUGraphDataView<'uint32'> | undefined {
   if (!filterMask) return undefined;
-  if (filterMask instanceof GraphVectorView) {
+  if (filterMask instanceof GPUGraphVectorView) {
     return createGPUClusteringRowSubview(
       graph,
       filterMask.data[tile.chunkIndex],
@@ -1175,8 +1177,8 @@ function addCountProbedCandidatesPass<Parameters>(
     id: string;
     queryTile: GPUClusteringMatrixTile;
     datasetTile: GPUClusteringMatrixTile;
-    probeFlags: GraphDataView<'uint32'>;
-    probedCandidateCounts: GraphDataView<'uint32'>;
+    probeFlags: GPUGraphDataView<'uint32'>;
+    probedCandidateCounts: GPUGraphDataView<'uint32'>;
     filterMask?: GPUEmbeddingFilterMask;
   }
 ): void {
@@ -1266,9 +1268,9 @@ fn lowerBoundRow(start: u32, end: u32, logicalRow: u32) -> u32 {
       {buffer: index.listSourceIds, usage: 'storage-read'},
       {buffer: props.probeFlags, usage: 'storage-read'},
       {buffer: props.probedCandidateCounts, usage: 'storage-read-write'},
-      ...(filter ? ([{buffer: filter, usage: 'storage-read'}] as GraphBufferUse[]) : []),
+      ...(filter ? ([{buffer: filter, usage: 'storage-read'}] as GPUGraphBufferUse[]) : []),
       ...(props.datasetTile.validity
-        ? ([{buffer: props.datasetTile.validity, usage: 'storage-read'}] as GraphBufferUse[])
+        ? ([{buffer: props.datasetTile.validity, usage: 'storage-read'}] as GPUGraphBufferUse[])
         : [])
     ],
     bindings: {
@@ -1292,9 +1294,9 @@ function addCollectIndexedCandidatesPass<Parameters>(
     id: string;
     queryTile: GPUClusteringMatrixTile;
     datasetTile: GPUClusteringMatrixTile;
-    probeFlags: GraphDataView<'uint32'>;
-    probedCandidateCounts: GraphDataView<'uint32'>;
-    tileCandidates: GraphDataView<'uint32'>;
+    probeFlags: GPUGraphDataView<'uint32'>;
+    probedCandidateCounts: GPUGraphDataView<'uint32'>;
+    tileCandidates: GPUGraphDataView<'uint32'>;
     tileSize: number;
     filterMask?: GPUEmbeddingFilterMask;
     fallback: 'expand' | 'none';
@@ -1417,11 +1419,11 @@ fn lowerBoundRow(start: u32, end: u32, logicalRow: u32) -> u32 {
       {buffer: props.probeFlags, usage: 'storage-read'},
       {buffer: props.tileCandidates, usage: 'storage-write'},
       ...(usesFallbackExpansion
-        ? ([{buffer: props.probedCandidateCounts, usage: 'storage-read'}] as GraphBufferUse[])
+        ? ([{buffer: props.probedCandidateCounts, usage: 'storage-read'}] as GPUGraphBufferUse[])
         : []),
-      ...(filter ? ([{buffer: filter, usage: 'storage-read'}] as GraphBufferUse[]) : []),
+      ...(filter ? ([{buffer: filter, usage: 'storage-read'}] as GPUGraphBufferUse[]) : []),
       ...(props.datasetTile.validity
-        ? ([{buffer: props.datasetTile.validity, usage: 'storage-read'}] as GraphBufferUse[])
+        ? ([{buffer: props.datasetTile.validity, usage: 'storage-read'}] as GPUGraphBufferUse[])
         : [])
     ],
     bindings: {
@@ -1446,7 +1448,7 @@ function addExactRerankingPass<Parameters>(
     id: string;
     queryTile: IVFQueryTile;
     datasetTile: GPUClusteringMatrixTile;
-    tileCandidates: GraphDataView<'uint32'>;
+    tileCandidates: GPUGraphDataView<'uint32'>;
     tileSize: number;
     metric: GPUEmbeddingMetric;
     search: GPUIVFFlatSearchProps;
@@ -1590,7 +1592,7 @@ fn candidateScore(queryRow: u32, row: u32) -> f32 {
       ...(props.queryTile.candidateCounts
         ? ([
             {buffer: props.queryTile.candidateCounts, usage: 'storage-read-write'}
-          ] as GraphBufferUse[])
+          ] as GPUGraphBufferUse[])
         : [])
     ],
     bindings: {

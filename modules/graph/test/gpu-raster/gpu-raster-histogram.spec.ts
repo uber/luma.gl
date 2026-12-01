@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
-import {GPUCommandGraph, type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {
   GPURasterHistogram,
   gpuRasterHistogram,
@@ -244,7 +244,7 @@ function importView<Format extends GPURasterScalarFormat>(
   format: Format,
   length: number,
   byteOffset: number = 0
-): GraphDataView<Format> {
+): GPUGraphDataView<Format> {
   const handle = graph.importBuffer(
     {id, byteLength: buffer.byteLength, usage: buffer.usage},
     buffer

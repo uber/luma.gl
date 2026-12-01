@@ -5,12 +5,7 @@
 import type {GPUVector} from '@luma.gl/graph/gpu-data';
 import {expect, test} from 'vitest';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {
-  GPUGraph,
-  GPUCPUOperation,
-  GPUUploadOperation,
-  GPUExpressionOperation
-} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, cpuCallback, gpuUpload, gpuExpression} from '@luma.gl/graph/gpu-graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 for (const backend of ['webgl', 'webgpu', 'webgpu-graph']) {
@@ -19,15 +14,15 @@ for (const backend of ['webgl', 'webgpu', 'webgpu-graph']) {
     if (!device) return skip();
     const graph = backend === 'webgpu-graph' ? new GPUGraph() : new GPUSimpleGraph();
     graph.add(
-      new GPUUploadOperation({
+      gpuUpload.bind({
         output: 'source',
         format: 'float32',
         data: new Float32Array([1, 2, 3])
       })
     );
-    graph.add(new GPUExpressionOperation({output: 'doubled', expression: 'source * 2'}));
+    graph.add(gpuExpression.bind({output: 'doubled', expression: 'source * 2'}));
     graph.add(
-      new GPUCPUOperation({
+      cpuCallback.bind({
         id: 'expand',
         inputs: {source: 'doubled'},
         outputs: {expanded: {type: 'vector', format: 'float32'}},
@@ -39,7 +34,7 @@ for (const backend of ['webgl', 'webgpu', 'webgpu-graph']) {
         }
       })
     );
-    graph.add(new GPUExpressionOperation({output: 'result', expression: 'expanded + 1'}));
+    graph.add(gpuExpression.bind({output: 'result', expression: 'expanded + 1'}));
     const compiled = graph.compile<Record<string, GPUVector>>(device);
     try {
       const outputs = await compiled.run({});
@@ -64,16 +59,16 @@ for (const backend of ['simple', 'graph']) {
     if (!device) return skip();
     const graph = backend === 'graph' ? new GPUGraph() : new GPUSimpleGraph();
     graph.addInput('scale', {type: 'scalar', format: 'float32'});
-    graph.add(new GPUExpressionOperation({output: 'factor', expression: 'scale * 2'}));
+    graph.add(gpuExpression.bind({output: 'factor', expression: 'scale * 2'}));
     graph.add(
-      new GPUCPUOperation({
+      cpuCallback.bind({
         id: 'source',
         inputs: {},
         outputs: {source: {type: 'vector', format: 'float32'}},
         execute: () => ({source: new Float32Array([2, 3])})
       })
     );
-    graph.add(new GPUExpressionOperation({output: 'result', expression: 'source * factor'}));
+    graph.add(gpuExpression.bind({output: 'result', expression: 'source * factor'}));
     const compiled = graph.compile<Record<string, GPUVector>>(device);
     try {
       const outputs = await compiled.run({inputs: {scale: 3}});

@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core';
-import {GPUCommandGraph, type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {
   GPURasterCategoricalOverview,
   GPURasterOverview,
@@ -16,10 +16,10 @@ import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {expect, it} from 'vitest';
 
 type FloatOverviewOutputs = {
-  values: GraphDataView<'float32'>;
-  validity: GraphDataView<'uint32'>;
-  sum: GraphDataView<'float32'>;
-  count: GraphDataView<'uint32'>;
+  values: GPUGraphDataView<'float32'>;
+  validity: GPUGraphDataView<'uint32'>;
+  sum: GPUGraphDataView<'float32'>;
+  count: GPUGraphDataView<'uint32'>;
 };
 
 const PYRAMID_METADATA: GPURasterMetadata = {
@@ -299,7 +299,7 @@ function makeInputView<Format extends GPURasterScalarFormat>(
   id: string,
   format: Format,
   data: Float32Array | Uint32Array
-): GraphDataView<Format> {
+): GPUGraphDataView<Format> {
   const buffer = device.createBuffer({id, data, usage: Buffer.STORAGE | Buffer.COPY_DST});
   ownedBuffers.push(buffer);
   const handle = graph.importBuffer(
@@ -316,7 +316,7 @@ function makeOutputView<Format extends GPURasterScalarFormat>(
   id: string,
   format: Format,
   length: number
-): GraphDataView<Format> {
+): GPUGraphDataView<Format> {
   const buffer = device.createBuffer({
     id,
     byteLength: length * Uint32Array.BYTES_PER_ELEMENT,
@@ -331,7 +331,7 @@ function makeOutputView<Format extends GPURasterScalarFormat>(
 }
 
 async function readFloat(
-  view: GraphDataView<'float32'>,
+  view: GPUGraphDataView<'float32'>,
   ownedBuffers: readonly Buffer[]
 ): Promise<Float32Array> {
   const buffer = ownedBuffers.find(candidate => candidate.id === view.buffer.id);
@@ -341,7 +341,7 @@ async function readFloat(
 }
 
 async function readUnsigned(
-  view: GraphDataView<'uint32'>,
+  view: GPUGraphDataView<'uint32'>,
   ownedBuffers: readonly Buffer[]
 ): Promise<Uint32Array> {
   const buffer = ownedBuffers.find(candidate => candidate.id === view.buffer.id);

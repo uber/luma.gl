@@ -3,15 +3,15 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuGraph.
 
-import type {GPUCommandNode} from '../gpu-core/gpu-command-node';
+import type {GPUCommandGraphNode} from '../gpu-core/gpu-command-node';
 import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
 import {gpuCommand} from '../gpu-core/gpu-command-operation';
 import {assert} from '@luma.gl/core';
 import {lowerDispatchCommand} from '../gpu-core/gpu-declarative-command';
 import {
-  GraphVectorView,
+  GPUGraphVectorView,
   type GPUCommandGraph,
-  type GraphDataView
+  type GPUGraphDataView
 } from '../gpu-core/gpu-command-graph';
 import {
   createTransientView,
@@ -26,17 +26,17 @@ import {getModularityNodes} from './gpu-graph-modularity-internals';
 
 export type GPUGraphAlgorithmsModularityViews = {
   id?: string;
-  offsets: GraphDataView<'uint32'>;
-  neighbors: GraphDataView<'uint32'>;
-  communities: GraphDataView<'uint32'>;
-  output: GraphDataView<'float32'>;
-  weights?: GraphDataView<'float32'>;
-  vertexMask?: GraphDataView<'uint32'>;
-  adjacencyMask?: GraphDataView<'uint32'>;
+  offsets: GPUGraphDataView<'uint32'>;
+  neighbors: GPUGraphDataView<'uint32'>;
+  communities: GPUGraphDataView<'uint32'>;
+  output: GPUGraphDataView<'float32'>;
+  weights?: GPUGraphDataView<'float32'>;
+  vertexMask?: GPUGraphDataView<'uint32'>;
+  adjacencyMask?: GPUGraphDataView<'uint32'>;
   directed?: boolean;
   resolution?: number;
-  communityContributions?: GraphDataView<'float32'>;
-  valid?: GraphDataView<'uint32'>;
+  communityContributions?: GPUGraphDataView<'float32'>;
+  valid?: GPUGraphDataView<'uint32'>;
 };
 
 /** Scores caller-owned CSR slots. Each accepted slot represents one edge, including self-loops. */
@@ -50,8 +50,8 @@ export function addGPUGraphAlgorithmsModularity<Parameters>(
 function getCSRModularityNodes<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   views: GPUGraphAlgorithmsModularityViews
-): GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   // The first scratch buffer reserves this prefix, including for repeated control-flow bodies.
   const id = graph.getUniqueResourceId((views.id ?? 'gpu-csr-modularity') + '-sources');
   const vertexCount = views.communities.length;
@@ -132,8 +132,8 @@ fn main(@builtin(workgroup_id) workgroupId: vec3u, @builtin(local_invocation_ind
       })
     );
   }
-  const vector = <Format extends 'uint32' | 'float32'>(view: GraphDataView<Format>) =>
-    new GraphVectorView({
+  const vector = <Format extends 'uint32' | 'float32'>(view: GPUGraphDataView<Format>) =>
+    new GPUGraphVectorView({
       id: view.buffer.id,
       name: view.buffer.id,
       valueLength: view.length,

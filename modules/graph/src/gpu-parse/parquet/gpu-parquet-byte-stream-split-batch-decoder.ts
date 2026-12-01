@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Device} from '@luma.gl/core';
-import {GPUCommandGraph, type GraphDataView} from '../../gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../gpu-core/gpu-command-graph';
 import {GPU_LZ_BYTE_BATCH_JOB_WORDS} from '../../gpu-core/gpu-lz-byte-batch-decompressor';
 import {getViewElementOffset, validatePackedUint32View} from '../../gpu-core/graph-data-view-utils';
 
@@ -14,11 +14,11 @@ export const GPU_PARQUET_BYTE_STREAM_SPLIT_BATCH_WORKGROUP_SIZE = 256;
 export type GPUParquetByteStreamSplitBatchDecoderProps = {
   id?: string;
   /** Page-major encoded byte streams in word-aligned ranges. */
-  input: GraphDataView<'uint32'>;
+  input: GPUGraphDataView<'uint32'>;
   /** Eight-word job records whose trailing words contain value count and byte width. */
-  jobs: GraphDataView<'uint32'>;
+  jobs: GPUGraphDataView<'uint32'>;
   /** Page-major final physical values using the same aligned ranges as `input`. */
-  output: GraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
   jobCount: number;
   outputByteLength: number;
   maximumOutputWordCount: number;

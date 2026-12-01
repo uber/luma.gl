@@ -4,7 +4,7 @@
 
 import type {GPUGraphOperation} from './gpu-operation-definition';
 import type {GPUCommandGraph} from './gpu-command-graph';
-import type {GPURenderCommandNode} from './gpu-command-node';
+import type {GPUCommandGraphRenderNode} from './gpu-command-node';
 
 /** Resource declarations shared by SimpleGraph and full WebGPU graphs. */
 export type GPURenderOperationResources<Parameters = unknown> = Pick<
@@ -22,7 +22,7 @@ export type GPURenderProps<Parameters = unknown> = {
   id: string;
   createNodes: (
     graph: GPURenderOperationResources<Parameters>
-  ) => readonly GPURenderCommandNode<Parameters>[];
+  ) => readonly GPUCommandGraphRenderNode<Parameters>[];
 };
 
 /**
@@ -35,7 +35,7 @@ export class GPURenderOperation<Parameters = unknown> {
   readonly id: string;
   private readonly createNodes: (
     graph: GPURenderOperationResources<Parameters>
-  ) => readonly GPURenderCommandNode<Parameters>[];
+  ) => readonly GPUCommandGraphRenderNode<Parameters>[];
 
   /** @deprecated Use `graph.add(gpuRender, props)` or `gpuRender.bind(props)`. */
   constructor(props: GPURenderProps<Parameters>) {
@@ -46,7 +46,7 @@ export class GPURenderOperation<Parameters = unknown> {
   /** Contributes individual passes to the containing graph; never compiles or submits it. */
   getCommandNodes(
     graph: GPURenderOperationResources<Parameters>
-  ): readonly GPURenderCommandNode<Parameters>[] {
+  ): readonly GPUCommandGraphRenderNode<Parameters>[] {
     return this.createNodes(graph);
   }
 }

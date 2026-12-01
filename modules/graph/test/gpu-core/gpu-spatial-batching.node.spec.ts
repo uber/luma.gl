@@ -7,7 +7,7 @@ import {NullDevice} from '@luma.gl/core/test-utils';
 import {GPUGridBinning} from '../../src/gpu-core/gpu-grid-binning';
 import {GPUGridAggregation} from '../../src/gpu-core/gpu-grid-aggregation';
 import {GPUPointSpatialFilter} from '../../src/gpu-core/gpu-point-spatial-filter';
-import {GraphVectorView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUGraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {BatchConformanceFixture} from './batch-conformance-utils';
 import {getViewBindingRange} from '../../src/gpu-core/graph-data-view-utils';
 
@@ -95,19 +95,19 @@ test('spatial validation rejects writable overlap, packed-layout mismatches, and
     const overflow = fixture.output('overflow', 'uint32', 1);
     if (!('data' in positions) || !('data' in output) || !('data' in mask))
       throw new Error('Expected vectors');
-    const foreignPositions = new GraphVectorView({
+    const foreignPositions = new GPUGraphVectorView({
       ...positions,
       data: [...positions.data, foreign.output('empty', 'float32x2', 0)]
     });
-    const foreignMask = new GraphVectorView({
+    const foreignMask = new GPUGraphVectorView({
       ...mask,
       data: [...mask.data, foreign.output('empty-mask', 'uint32', 0)]
     });
-    const overlappingOutput = new GraphVectorView({
+    const overlappingOutput = new GPUGraphVectorView({
       ...output,
       data: [output.data[0], output.data[0]]
     });
-    const overlappingMask = new GraphVectorView({...mask, data: [mask.data[0], mask.data[0]]});
+    const overlappingMask = new GPUGraphVectorView({...mask, data: [mask.data[0], mask.data[0]]});
     const shared = {positions, gridSize: [2, 2] as const, bounds: [0, 0, 1, 1] as const};
     expect(() => new GPUGridAggregation({...shared, weights, output: overlappingOutput})).toThrow(
       /overlap/

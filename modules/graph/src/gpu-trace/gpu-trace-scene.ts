@@ -6,8 +6,8 @@ import {graphDispose} from '../utils/graph-dispose';
 import {Buffer, type Device} from '@luma.gl/core';
 import {
   GPUCommandGraph,
-  type GraphBufferHandle,
-  type GraphDataView
+  type GPUGraphBufferHandle,
+  type GPUGraphDataView
 } from '../gpu-core/gpu-command-graph';
 import {
   GPUScene,
@@ -126,43 +126,43 @@ export type GPUTraceSceneView = {
   /** Generic, renderer-independent flat scene projected from the canonical span records. */
   scene: GPUSceneView;
   /** Imported handle for the packed canonical span-record buffer. */
-  spans: GraphBufferHandle;
+  spans: GPUGraphBufferHandle;
   /** Imported handle for the packed directed dependency-record buffer. */
-  links: GraphBufferHandle;
+  links: GPUGraphBufferHandle;
   /** Source-aligned `float32` span start times. */
-  startTimes: GraphDataView<'float32'>;
+  startTimes: GPUGraphDataView<'float32'>;
   /** Source-aligned, nonnegative `float32` span durations. */
-  durations: GraphDataView<'float32'>;
+  durations: GPUGraphDataView<'float32'>;
   /** Source-aligned original timeline lane identities before hierarchy collapse. */
-  lanes: GraphDataView<'uint32'>;
+  lanes: GPUGraphDataView<'uint32'>;
   /** Source-aligned renderer-owned pipeline or resource-group identities. */
-  groupIds: GraphDataView<'uint32'>;
+  groupIds: GPUGraphDataView<'uint32'>;
   /** Source-aligned process identities used by the expansion hierarchy. */
-  processIds: GraphDataView<'uint32'>;
+  processIds: GPUGraphDataView<'uint32'>;
   /** Source-aligned globally numbered thread identities. */
-  threadIds: GraphDataView<'uint32'>;
+  threadIds: GPUGraphDataView<'uint32'>;
   /** Source-aligned, stable application object identities distinct from canonical row indices. */
-  objectIds: GraphDataView<'uint32'>;
+  objectIds: GPUGraphDataView<'uint32'>;
   /** Source-aligned application-defined classification and filtering bits. */
-  classifications: GraphDataView<'uint32'>;
+  classifications: GPUGraphDataView<'uint32'>;
   /** Source-aligned canonical parent rows or invalid-reference sentinels. */
-  parents: GraphDataView<'uint32'>;
+  parents: GPUGraphDataView<'uint32'>;
   /** Canonical source row for each directed dependency. */
-  linkSources: GraphDataView<'uint32'>;
+  linkSources: GPUGraphDataView<'uint32'>;
   /** Canonical destination row for each directed dependency. */
-  linkDestinations: GraphDataView<'uint32'>;
+  linkDestinations: GPUGraphDataView<'uint32'>;
   /** Application-defined dependency family for each directed edge. */
-  linkFamilies: GraphDataView<'uint32'>;
+  linkFamilies: GPUGraphDataView<'uint32'>;
   /** Application-defined dependency flags for each directed edge. */
-  linkFlags: GraphDataView<'uint32'>;
+  linkFlags: GPUGraphDataView<'uint32'>;
   /** Forward compressed-sparse-row neighbor boundaries indexed by canonical source row. */
-  outgoingOffsets: GraphDataView<'uint32'>;
+  outgoingOffsets: GPUGraphDataView<'uint32'>;
   /** Forward dependency destinations in preserved source-edge order. */
-  outgoingNeighbors: GraphDataView<'uint32'>;
+  outgoingNeighbors: GPUGraphDataView<'uint32'>;
   /** Reverse compressed-sparse-row neighbor boundaries indexed by canonical destination row. */
-  incomingOffsets: GraphDataView<'uint32'>;
+  incomingOffsets: GPUGraphDataView<'uint32'>;
   /** Reverse dependency sources in preserved source-edge order. */
-  incomingNeighbors: GraphDataView<'uint32'>;
+  incomingNeighbors: GPUGraphDataView<'uint32'>;
   /** Immutable source batch descriptors, including explicitly supplied empty partitions. */
   partitions: readonly Readonly<GPUTraceScenePartition>[];
 };
@@ -336,29 +336,29 @@ export class GPUTraceScene {
           buffer
         )
       ])
-    ) as Record<keyof GPUTraceSceneBuffers, GraphBufferHandle>;
-    const spanUint = (word: number): GraphDataView<'uint32'> =>
+    ) as Record<keyof GPUTraceSceneBuffers, GPUGraphBufferHandle>;
+    const spanUint = (word: number): GPUGraphDataView<'uint32'> =>
       graph.createDataView(handles.spans, {
         format: 'uint32',
         length: this.stats.spanCount,
         byteOffset: word * UINT32_BYTE_LENGTH,
         byteStride: GPU_TRACE_SPAN_RECORD_WORD_LENGTH * UINT32_BYTE_LENGTH
       });
-    const spanFloat = (word: number): GraphDataView<'float32'> =>
+    const spanFloat = (word: number): GPUGraphDataView<'float32'> =>
       graph.createDataView(handles.spans, {
         format: 'float32',
         length: this.stats.spanCount,
         byteOffset: word * UINT32_BYTE_LENGTH,
         byteStride: GPU_TRACE_SPAN_RECORD_WORD_LENGTH * UINT32_BYTE_LENGTH
       });
-    const linkField = (word: number): GraphDataView<'uint32'> =>
+    const linkField = (word: number): GPUGraphDataView<'uint32'> =>
       graph.createDataView(handles.links, {
         format: 'uint32',
         length: this.stats.linkCount,
         byteOffset: word * UINT32_BYTE_LENGTH,
         byteStride: GPU_TRACE_LINK_RECORD_WORD_LENGTH * UINT32_BYTE_LENGTH
       });
-    const packed = (handle: GraphBufferHandle, length: number): GraphDataView<'uint32'> =>
+    const packed = (handle: GPUGraphBufferHandle, length: number): GPUGraphDataView<'uint32'> =>
       graph.createDataView(handle, {format: 'uint32', length});
 
     return {

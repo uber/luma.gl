@@ -6,7 +6,7 @@ import {expect, test, vi} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {GPUGather} from '../../src/gpu-core/gpu-gather';
 import {GPUUint32Gather} from '../../src/gpu-core/gpu-uint32-gather';
-import {GraphVectorView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUGraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {getGraphDataPrefix} from '../../src/gpu-core/graph-data-view-utils';
 import {BatchConformanceFixture} from './batch-conformance-utils';
 
@@ -41,7 +41,7 @@ test('gather validates every chunk and lowers without allocating or copying buff
       expect(() => new Operation({...props, output: props.source})).toThrow(/separate buffer/);
       expect(() => new Operation({...props, output: props.indices})).toThrow(/separate buffer/);
       if (!('data' in props.output)) throw new Error('Expected vector fixture');
-      const output = new GraphVectorView({
+      const output = new GPUGraphVectorView({
         ...props.output,
         length: 6,
         valueLength: 6,
@@ -85,7 +85,7 @@ test('fixed-size-list prefixes preserve flattened value counts and borrow comple
       length: 3,
       byteOffset: 24
     });
-    const vector = new GraphVectorView({
+    const vector = new GPUGraphVectorView({
       id: 'lists',
       name: 'lists',
       format: first.format,
@@ -97,7 +97,7 @@ test('fixed-size-list prefixes preserve flattened value counts and borrow comple
       data: [first, second]
     });
     const prefix = getGraphDataPrefix(fixture.graph, vector, 3);
-    expect(prefix).toBeInstanceOf(GraphVectorView);
+    expect(prefix).toBeInstanceOf(GPUGraphVectorView);
     if (!('data' in prefix)) throw new Error('Expected vector prefix');
     expect(prefix.valueLength).toBe(9);
     expect(prefix.data[0]).toBe(first);

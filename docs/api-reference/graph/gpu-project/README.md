@@ -354,7 +354,7 @@ The graph contributor preserves source chunks, including empty chunks, and owns 
 buffer. Input, output, and validity columns remain caller-owned.
 
 Set `groupChunks: true` on `gpuProjectCoordinates` to pair nonempty chunks of a
-`GraphVectorView` in one dispatch. The program binds the existing position, output and validity
+`GPUGraphVectorView` in one dispatch. The program binds the existing position, output and validity
 views directly. Physical chunks and their byte offsets stay intact. This is opt-in and requires at
 least nine compute storage bindings. Adapters below that limit dispatch each chunk individually.
 A trailing chunk and pairs that share a graph buffer or exceed the dispatch limits also use the

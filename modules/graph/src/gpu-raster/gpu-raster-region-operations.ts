@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {assert} from '@luma.gl/core';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {
   gpuCommandGraphContribution,
   type GPUCommandGraphContribution,
@@ -54,18 +54,18 @@ export type GPURasterConnectedComponentsContributionProps = Omit<
   'id' | 'output' | 'outputValidity' | 'converged' | 'iterationCount'
 > & {
   id: string;
-  output?: GraphDataView<'uint32'>;
-  outputValidity?: GraphDataView<'uint32'>;
-  converged?: GraphDataView<'uint32'>;
-  iterationCount?: true | GraphDataView<'uint32'>;
+  output?: GPUGraphDataView<'uint32'>;
+  outputValidity?: GPUGraphDataView<'uint32'>;
+  converged?: GPUGraphDataView<'uint32'>;
+  iterationCount?: true | GPUGraphDataView<'uint32'>;
 };
 
 /** Borrowed sparse labels and segmentation diagnostics. */
 export type GPURasterConnectedComponentsResult = {
-  readonly output: GraphDataView<'uint32'>;
-  readonly outputValidity: GraphDataView<'uint32'>;
-  readonly converged: GraphDataView<'uint32'>;
-  readonly iterationCount?: GraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'uint32'>;
+  readonly outputValidity: GPUGraphDataView<'uint32'>;
+  readonly converged: GPUGraphDataView<'uint32'>;
+  readonly iterationCount?: GPUGraphDataView<'uint32'>;
 };
 
 /** Produce sparse labels for downstream raster operations. */
@@ -161,20 +161,20 @@ export type GPURasterDenseComponentsContributionProps = Omit<
   'id' | 'output' | 'outputValidity' | 'componentCount' | 'overflow' | 'requiredComponentCount'
 > & {
   id: string;
-  output?: GraphDataView<'uint32'>;
-  outputValidity?: GraphDataView<'uint32'>;
-  componentCount?: GraphDataView<'uint32'>;
-  overflow?: GraphDataView<'uint32'>;
-  requiredComponentCount?: true | GraphDataView<'uint32'>;
+  output?: GPUGraphDataView<'uint32'>;
+  outputValidity?: GPUGraphDataView<'uint32'>;
+  componentCount?: GPUGraphDataView<'uint32'>;
+  overflow?: GPUGraphDataView<'uint32'>;
+  requiredComponentCount?: true | GPUGraphDataView<'uint32'>;
 };
 
 /** Borrowed dense labels and segmentation diagnostics. */
 export type GPURasterDenseComponentsResult = {
-  readonly output: GraphDataView<'uint32'>;
-  readonly outputValidity: GraphDataView<'uint32'>;
-  readonly componentCount: GraphDataView<'uint32'>;
-  readonly overflow: GraphDataView<'uint32'>;
-  readonly requiredComponentCount?: GraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'uint32'>;
+  readonly outputValidity: GPUGraphDataView<'uint32'>;
+  readonly componentCount: GPUGraphDataView<'uint32'>;
+  readonly overflow: GPUGraphDataView<'uint32'>;
+  readonly requiredComponentCount?: GPUGraphDataView<'uint32'>;
 };
 
 /** Produce dense labels for downstream raster operations. */
@@ -295,11 +295,11 @@ export type GPURasterCrossTileComponentsContributionProps = Omit<
 > & {
   id: string;
   tiles: readonly GPURasterCrossTileInput[];
-  componentCount?: GraphDataView<'uint32'>;
+  componentCount?: GPUGraphDataView<'uint32'>;
   /** Supply a destination or request a graph-owned scalar for the unclamped region count. */
-  requiredComponentCount?: true | GraphDataView<'uint32'>;
-  converged?: GraphDataView<'uint32'>;
-  overflow?: GraphDataView<'uint32'>;
+  requiredComponentCount?: true | GPUGraphDataView<'uint32'>;
+  converged?: GPUGraphDataView<'uint32'>;
+  overflow?: GPUGraphDataView<'uint32'>;
 } & (
     | {output: GPURasterRegionMeasurementOutputs; capacity?: number}
     | {output?: undefined; capacity: number}
@@ -474,7 +474,7 @@ function createRasterRegionOutputs<Parameters>(
 }
 
 function mapRasterRegionColumns(
-  create: (column: RasterRegionColumn) => GraphDataView<'uint32' | 'float32'>
+  create: (column: RasterRegionColumn) => GPUGraphDataView<'uint32' | 'float32'>
 ): GPURasterRegionMeasurementOutputs {
   // The shared format map determines the view format for each column.
   return Object.fromEntries(

@@ -12,7 +12,7 @@ import {GPUOperationContract} from '@site/src/components/docs/gpu-operation-cont
 ## Overview
 
 `GPUBatchHashIndex` builds one fixed-capacity `uint32` key/value index from an ordered
-`GraphVectorView`. Every source chunk retains its existing GPU buffer, physical offset, and record
+`GPUGraphVectorView`. Every source chunk retains its existing GPU buffer, physical offset, and record
 batch boundary. The index clears its shared table once, processes chunks in source order, and
 publishes one cumulative set of build diagnostics without CPU readback or implicit concatenation.
 
@@ -67,7 +67,7 @@ new GPUBatchHashIndex({
 
 | Property | Purpose |
 | --- | --- |
-| `keys` | Ordered packed `GraphVectorView<'uint32'>`; original chunks and empty batches are retained. |
+| `keys` | Ordered packed `GPUGraphVectorView<'uint32'>`; original chunks and empty batches are retained. |
 | `values` | Optional packed value vector with exactly the same ordered chunk topology as `keys`. |
 | `validity` | Optional aligned `uint32` validity vector; zero skips a source row and nonzero includes it. |
 | `firstValues` | Optional generated row-ID base for each chunk; cannot be combined with explicit `values`. |

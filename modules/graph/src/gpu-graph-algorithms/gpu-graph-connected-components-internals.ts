@@ -3,13 +3,13 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuGraph.
 
-import type {GPUComputeCommandNode} from '../gpu-core/gpu-command-node';
+import type {GPUCommandGraphComputeNode} from '../gpu-core/gpu-command-node';
 import {
   getGraphAlgorithmComputeNode,
   getScalarBindingDeclarations,
   type GraphAlgorithmBinding
 } from './gpu-graph-algorithm-dispatch';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {
   type GPUBoundedDispatchLayout,
   getBoundedDispatchLayout,
@@ -27,17 +27,17 @@ const INVALID_COMPONENT = 0xffffffff;
 type ImportedConnectedComponents = {
   id: string;
   vertexCount: number;
-  offsets: GraphDataView<'uint32'>;
-  neighbors: GraphDataView<'uint32'>;
-  overflow?: GraphDataView<'uint32'>;
-  vertexMask?: GraphDataView<'uint32'>;
-  adjacencyMask?: GraphDataView<'uint32'>;
-  output: GraphDataView<'uint32'>;
-  converged?: GraphDataView<'uint32'>;
+  offsets: GPUGraphDataView<'uint32'>;
+  neighbors: GPUGraphDataView<'uint32'>;
+  overflow?: GPUGraphDataView<'uint32'>;
+  vertexMask?: GPUGraphDataView<'uint32'>;
+  adjacencyMask?: GPUGraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
+  converged?: GPUGraphDataView<'uint32'>;
   maxComputeWorkgroupsPerDimension: number;
 };
 
-type ConnectedComponentsBinding = GraphAlgorithmBinding<GraphDataView<'uint32'>> & {
+type ConnectedComponentsBinding = GraphAlgorithmBinding<GPUGraphDataView<'uint32'>> & {
   atomic?: boolean;
 };
 
@@ -94,7 +94,7 @@ export function getConnectedComponentViewNodes<Parameters>(
   }: GPUGraphAlgorithmsConnectedComponentsViews,
   iterations: number,
   maxComputeWorkgroupsPerDimension: number
-): GPUComputeCommandNode<Parameters>[] {
+): GPUCommandGraphComputeNode<Parameters>[] {
   for (const [name, view, length] of [
     ['offsets', offsets, output.length + 1],
     ['neighbors', neighbors, neighbors.length],
@@ -127,7 +127,7 @@ export function getConnectedComponentViewNodes<Parameters>(
 function getConnectedComponentNodes<Parameters>(
   state: ImportedConnectedComponents,
   iterations: number
-): GPUComputeCommandNode<Parameters>[] {
+): GPUCommandGraphComputeNode<Parameters>[] {
   if (state.vertexCount === 0 && !state.converged) return [];
   const nodes = [getInitializationPass<Parameters>(state)];
   if (state.vertexCount && state.neighbors.length) {
@@ -154,7 +154,7 @@ function getOverflowExpression(state: ImportedConnectedComponents): string {
 /** Initializes identity labels, fails closed on overflow, and marks empty graphs converged. */
 function getInitializationPass<Parameters>(
   state: ImportedConnectedComponents
-): GPUComputeCommandNode<Parameters> {
+): GPUCommandGraphComputeNode<Parameters> {
   const bindings: Record<string, ConnectedComponentsBinding> = {
     ...(state.vertexCount
       ? {output: {view: state.output, usage: 'storage-write', atomic: true}}
@@ -218,7 +218,7 @@ fn main(
 function getConvergenceResetPass<Parameters>(props: {
   state: ImportedConnectedComponents;
   iteration: number;
-}): GPUComputeCommandNode<Parameters> {
+}): GPUCommandGraphComputeNode<Parameters> {
   const {state} = props;
   const converged = state.converged!;
   const bindings: Record<string, ConnectedComponentsBinding> = {
@@ -255,7 +255,7 @@ fn main(
 function getHookingPass<Parameters>(props: {
   state: ImportedConnectedComponents;
   iteration: number;
-}): GPUComputeCommandNode<Parameters> {
+}): GPUCommandGraphComputeNode<Parameters> {
   const {state} = props;
   const bindings: Record<string, ConnectedComponentsBinding> = {
     offsets: {view: state.offsets, usage: 'storage-read'},
@@ -327,7 +327,7 @@ fn main(
 function getPointerJumpPass<Parameters>(props: {
   state: ImportedConnectedComponents;
   iteration: number;
-}): GPUComputeCommandNode<Parameters> {
+}): GPUCommandGraphComputeNode<Parameters> {
   const {state} = props;
   const bindings: Record<string, ConnectedComponentsBinding> = {
     output: {view: state.output, usage: 'storage-read-write', atomic: true},

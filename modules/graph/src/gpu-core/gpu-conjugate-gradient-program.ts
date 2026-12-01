@@ -5,7 +5,7 @@
 import {composite, GPUGraph} from './gpu-graph';
 import {gpuLoop} from './gpu-control-flow-operation';
 import {gpuScalarLiteral} from './gpu-semantic-state-operation';
-import {scalarArithmetic, scalarCompare} from './gpu-semantic-scalar-operation';
+import {gpuScalarArithmetic, gpuScalarCompare} from './gpu-semantic-scalar-operation';
 import {gpuDotProduct, gpuMultiplyAdd} from './gpu-semantic-vector-operation';
 import {GPUGraphCSRMatrix, gpuSparseMatVec} from './gpu-semantic-spmv';
 import type {GPUSpMVRowStatistics} from './gpu-spmv-strategy';
@@ -84,7 +84,7 @@ export function createGPUConjugateGradientGraph(props: {
       output: search
     }),
     gpuDotProduct.bind({id: `${id}-rr0`, left: residual, right: residual, output: rr}),
-    scalarCompare.bind({
+    gpuScalarCompare.bind({
       id: `${id}-initial-active`,
       operation: 'greater-than',
       left: rr,
@@ -96,21 +96,21 @@ export function createGPUConjugateGradientGraph(props: {
     [
       gpuSparseMatVec.bind({id: `${id}-spmv`, matrix, vector: search, output: q}),
       gpuDotProduct.bind({id: `${id}-pq`, left: search, right: q, output: pq}),
-      scalarCompare.bind({
+      gpuScalarCompare.bind({
         id: `${id}-breakdown`,
         operation: 'less-than-or-equal',
         left: pq,
         right: zero,
         output: breakdown
       }),
-      scalarCompare.bind({
+      gpuScalarCompare.bind({
         id: `${id}-curvature-active`,
         operation: 'greater-than',
         left: pq,
         right: zero,
         output: active
       }),
-      scalarArithmetic.bind({
+      gpuScalarArithmetic.bind({
         id: `${id}-alpha`,
         operation: 'divide',
         left: rr,
@@ -124,7 +124,7 @@ export function createGPUConjugateGradientGraph(props: {
         addend: solution,
         output: solution
       }),
-      scalarArithmetic.bind({
+      gpuScalarArithmetic.bind({
         id: `${id}-neg-alpha`,
         operation: 'multiply',
         left: alpha,
@@ -144,7 +144,7 @@ export function createGPUConjugateGradientGraph(props: {
         right: residual,
         output: newRR
       }),
-      scalarArithmetic.bind({
+      gpuScalarArithmetic.bind({
         id: `${id}-beta`,
         operation: 'divide',
         left: newRR,
@@ -158,13 +158,13 @@ export function createGPUConjugateGradientGraph(props: {
         addend: residual,
         output: search
       }),
-      scalarArithmetic.bind({
+      gpuScalarArithmetic.bind({
         id: `${id}-rr-copy`,
         operation: 'copy',
         left: newRR,
         output: rr
       }),
-      scalarCompare.bind({
+      gpuScalarCompare.bind({
         id: `${id}-active`,
         operation: 'greater-than',
         left: rr,

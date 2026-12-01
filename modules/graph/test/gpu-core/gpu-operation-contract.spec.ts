@@ -7,7 +7,7 @@ import {Buffer, type Device} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {
   GPUGraph,
-  GPUExpressionOperation,
+  gpuExpression,
   type GPUGraphOperationLowering,
   type GPUGraphOperationInstance,
   type GPUGraphOperationContract,
@@ -180,7 +180,7 @@ test('custom contracts allocate typed outputs and feed expressions alongside bui
   graph.add([
     new CustomCopy(input, copied),
     new CustomScalar(scale, computed),
-    new GPUExpressionOperation({
+    gpuExpression.bind({
       output: 'result',
       expression: 'select(equalAll(copied, input), computed, 0)'
     })
@@ -274,7 +274,7 @@ test('existing dot-product algorithm exposes a scalar result through its contrac
   graph.compiler.scalar('result', 'float32');
   graph.add([
     new GPUGraphDotProduct({left: input, right: input, output: sum}),
-    new GPUExpressionOperation({output: 'result', expression: 'sqrt(sum)'})
+    gpuExpression.bind({output: 'result', expression: 'sqrt(sum)'})
   ]);
   const compiled = graph.compile<Record<'sum' | 'result', GPUVector>>(device, {
     outputs: ['sum', 'result']

@@ -12,7 +12,6 @@ import {
   gpuExpression,
   gpuUpload,
   composite,
-  GPUExpressionOperation,
   type GPUGraphOutput,
   type GPUGraphOutputs,
   type GPUGraphResultSelection
@@ -25,7 +24,7 @@ test('checked output selection validates resolved results', () => {
   const graph = new GPUGraph();
   graph.addInput('source', {type: 'vector', format: 'float32x2'});
   graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
-  graph.add(new GPUExpressionOperation({output: 'lengths', expression: 'length(source)'}));
+  graph.add(gpuExpression.bind({output: 'lengths', expression: 'length(source)'}));
   const lengths = {type: 'vector', format: 'float32'} as const;
   const image = {type: 'texture', format: 'rgba8unorm'} as const;
   expect(new GPUExpressionProgram(graph, {outputs: {lengths, image}}).outputs).toEqual([
@@ -126,7 +125,7 @@ test('each compilation captures one operation contract and supports retrying a s
   const device = new NullDevice({});
   const graph = new GPUSimpleGraph();
   graph.addInput('value', {type: 'scalar', format: 'float32'});
-  const operation = new GPUExpressionOperation({output: 'scaled', expression: 'value * 2'});
+  const operation = gpuExpression.bind({output: 'scaled', expression: 'value * 2'});
   const contract = vi.spyOn(operation, 'contract', 'get');
   graph.add(operation);
   try {

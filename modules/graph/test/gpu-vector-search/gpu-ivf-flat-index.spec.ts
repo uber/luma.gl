@@ -6,8 +6,8 @@ import {expect, it} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
 import {
   GPUCommandGraph,
-  GraphVectorView,
-  type GraphDataView
+  GPUGraphVectorView,
+  type GPUGraphDataView
 } from '../../src/gpu-core/gpu-command-graph';
 import {
   GPUData,
@@ -194,7 +194,7 @@ it('GPUIVFFlatIndex builds stable lists and exactly reranks bounded approximate 
 
   const firstFilter = makeInput(graph, resources, 'filter-first', Uint32Array.from([0, 0, 1]));
   const secondFilter = makeInput(graph, resources, 'filter-second', Uint32Array.from([1, 0, 0]));
-  const filterMask = new GraphVectorView({
+  const filterMask = new GPUGraphVectorView({
     id: 'chunked-filter',
     name: 'chunked-filter',
     format: 'uint32',
@@ -795,7 +795,7 @@ it('replaces an IVF-flat index and its aligned Crossfilter contributions while t
     const category = frame.column('category');
     if (!(category instanceof GPUVector)) throw new Error('Expected a varying category');
     const input = graph.importGPUVector('category', category);
-    const mask = new GraphVectorView({
+    const mask = new GPUGraphVectorView({
       id: 'sliced-mask',
       name: 'sliced-mask',
       format: 'uint32',
@@ -1136,7 +1136,7 @@ function makeInput(
   resources: Buffer[],
   id: string,
   values: Uint32Array
-): GraphDataView<'uint32'> {
+): GPUGraphDataView<'uint32'> {
   const buffer = graph.device.createBuffer({
     id,
     data: values,
@@ -1156,7 +1156,7 @@ function makeOutput<Parameters, T extends 'uint32' | 'float32'>(
   id: string,
   format: T,
   length: number
-): {view: GraphDataView<T>; buffer: Buffer} {
+): {view: GPUGraphDataView<T>; buffer: Buffer} {
   const buffer = graph.device.createBuffer({
     id,
     byteLength: Math.max(length, 1) * Uint32Array.BYTES_PER_ELEMENT,
@@ -1172,10 +1172,10 @@ function makeOutput<Parameters, T extends 'uint32' | 'float32'>(
 
 type IVFSearchFixture = {
   views: {
-    outputIds: GraphDataView<'uint32'>;
-    outputScores: GraphDataView<'float32'>;
-    resultCounts: GraphDataView<'uint32'>;
-    candidateCounts: GraphDataView<'uint32'>;
+    outputIds: GPUGraphDataView<'uint32'>;
+    outputScores: GPUGraphDataView<'float32'>;
+    resultCounts: GPUGraphDataView<'uint32'>;
+    candidateCounts: GPUGraphDataView<'uint32'>;
   };
   outputIds: Buffer;
   outputScores: Buffer;
@@ -1227,7 +1227,7 @@ function addUint32Readback<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   resources: Buffer[],
   id: string,
-  sources: readonly GraphDataView<'uint32'>[]
+  sources: readonly GPUGraphDataView<'uint32'>[]
 ): {readback: Buffer; wordCount: number} {
   const wordCount = sources.reduce((sum, view) => sum + view.length, 0);
   const readback = graph.device.createBuffer({

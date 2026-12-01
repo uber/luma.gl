@@ -6,7 +6,7 @@ import {Buffer, type Device} from '@luma.gl/core';
 import {
   type CompiledGPUCommandGraph,
   GPUCommandGraph,
-  type GraphDataView
+  type GPUGraphDataView
 } from '../../src/gpu-core/gpu-command-graph';
 import {
   GPUGridIndex,
@@ -693,7 +693,7 @@ function importView<T extends 'float32x2' | 'float32x3' | 'float32' | 'uint32'>(
   buffer: Buffer,
   format: T,
   length: number
-): GraphDataView<T> {
+): GPUGraphDataView<T> {
   const handle = graph.importBuffer(
     {id, byteLength: buffer.byteLength, usage: buffer.usage},
     buffer

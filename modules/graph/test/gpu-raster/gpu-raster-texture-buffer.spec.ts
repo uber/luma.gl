@@ -6,8 +6,8 @@ import {expect, it} from 'vitest';
 import {Buffer, Texture, type Device, type TextureFormat} from '@luma.gl/core';
 import {
   GPUCommandGraph,
-  type GraphDataView,
-  type GraphTextureView
+  type GPUGraphDataView,
+  type GPUGraphTextureView
 } from '../../src/gpu-core/gpu-command-graph';
 import {GPUHistogram} from '../../src/gpu-core/gpu-histogram';
 import {GPUReduction} from '../../src/gpu-core/gpu-reduction';
@@ -459,7 +459,7 @@ function importView<Format extends GPURasterScalarFormat>(
   format: Format,
   length: number,
   byteOffset: number = 0
-): GraphDataView<Format> {
+): GPUGraphDataView<Format> {
   const handle = graph.importBuffer(
     {id, byteLength: buffer.byteLength, usage: buffer.usage},
     buffer
@@ -471,7 +471,7 @@ function importTexture<Format extends TextureFormat>(
   graph: GPUCommandGraph,
   id: string,
   texture: Texture & {format: Format}
-): GraphTextureView<Format> {
+): GPUGraphTextureView<Format> {
   const handle = graph.importTexture(
     {
       id,

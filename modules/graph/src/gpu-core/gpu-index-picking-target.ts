@@ -7,10 +7,10 @@ export type GPUIndexPickInfo = {batchIndex: number | null; objectIndex: number |
 import {Kernel} from '../execution/compute/kernel';
 import {
   GPUCommandGraph,
-  type GraphBufferHandle,
-  type GraphDataView,
-  type GraphRenderPassAttachments,
-  type GraphTextureView
+  type GPUGraphBufferHandle,
+  type GPUGraphDataView,
+  type GPUGraphRenderPassAttachments,
+  type GPUGraphTextureView
 } from './gpu-command-graph';
 import {
   getViewBinding,
@@ -52,12 +52,12 @@ export type GPUIndexPickingRegionProps = {
   /** Render node that must complete before the index texture is inspected. */
   after: string;
   /** Packed `[x, y, width, height]` device-pixel rectangle, updated on the GPU or CPU. */
-  region: GraphDataView<'uint32'>;
+  region: GPUGraphDataView<'uint32'>;
   /**
    * Packed result words: total count, overflow flag, then object/batch index pairs.
    * The pair capacity is `floor((result.length - 2) / 2)`.
    */
-  result: GraphDataView<'uint32'>;
+  result: GPUGraphDataView<'uint32'>;
 };
 
 /** Decoded capacity-bounded result from {@link GPUIndexPickingTarget.addRegionPass}. */
@@ -84,17 +84,17 @@ export class GPUIndexPickingTarget<Parameters = void> {
   /** Target height in device pixels. */
   readonly height: number;
   /** Normalized color attachment available to the application render node. */
-  readonly colorAttachment: GraphTextureView<'rgba8unorm'>;
+  readonly colorAttachment: GPUGraphTextureView<'rgba8unorm'>;
   /** Signed object/batch index attachment copied during readback. */
-  readonly indexAttachment: GraphTextureView<'rg32sint'>;
+  readonly indexAttachment: GPUGraphTextureView<'rg32sint'>;
   /** Depth attachment shared by the picking render node. */
-  readonly depthStencilAttachment: GraphTextureView<'depth24plus'>;
+  readonly depthStencilAttachment: GPUGraphTextureView<'depth24plus'>;
   /** Complete attachment set for `GPUCommandGraph.addRenderPass`. */
-  readonly attachments: GraphRenderPassAttachments;
+  readonly attachments: GPUGraphRenderPassAttachments;
   /** Clear values matching the color, index, and depth attachments. */
   readonly renderPassProps: Pick<RenderPassProps, 'clearColors' | 'clearDepth'>;
   private readonly graph: GPUCommandGraph<Parameters>;
-  private readbackHandle: GraphBufferHandle | null = null;
+  private readbackHandle: GPUGraphBufferHandle | null = null;
   private readbackPassAdded = false;
   private regionPassAdded = false;
 
@@ -153,7 +153,7 @@ export class GPUIndexPickingTarget<Parameters = void> {
   }
 
   /** Borrowed logical handle for the caller-owned single-pixel readback buffer. */
-  get readback(): GraphBufferHandle {
+  get readback(): GPUGraphBufferHandle {
     if (!this.readbackHandle) {
       throw new Error('GPU index picking readback pass has not been added');
     }
@@ -366,7 +366,7 @@ ${
     });
   }
 
-  private createReadbackHandle(readbackBuffer?: Buffer): GraphBufferHandle {
+  private createReadbackHandle(readbackBuffer?: Buffer): GPUGraphBufferHandle {
     return this.graph.importBuffer(
       {
         id: `${this.id}-readback`,

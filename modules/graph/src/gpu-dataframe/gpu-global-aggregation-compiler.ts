@@ -6,9 +6,9 @@
 import {GPUVector, type GPUField, type GPUTypeMap} from '@luma.gl/graph/gpu-data';
 import {
   type GPUCommandGraph,
-  type GraphBufferUse,
-  type GraphDataView,
-  type GraphVectorView
+  type GPUGraphBufferUse,
+  type GPUGraphDataView,
+  type GPUGraphVectorView
 } from '../gpu-core/gpu-command-graph';
 import {GPUReduction} from '../gpu-core/gpu-reduction';
 import {GPUVisibilityWorkflow} from '../gpu-core/gpu-visibility-workflow';
@@ -47,11 +47,11 @@ import {
 } from './gpu-query-compiler';
 
 type GPUGlobalMetricState = {
-  values: GraphVectorView<GPUAnalyticsScalarFormat>;
-  acceptedRows: GraphVectorView<'uint32'>;
-  acceptedCount: GraphDataView<'uint32'>;
+  values: GPUGraphVectorView<GPUAnalyticsScalarFormat>;
+  acceptedRows: GPUGraphVectorView<'uint32'>;
+  acceptedCount: GPUGraphDataView<'uint32'>;
   validity: GPUVector<'uint32'>;
-  sanitized: Map<string, GraphVectorView<GPUAnalyticsScalarFormat>>;
+  sanitized: Map<string, GPUGraphVectorView<GPUAnalyticsScalarFormat>>;
 };
 
 import {prepareGPUJoinAggregation, type GPUAggregateJoin} from './gpu-join-compiler';
@@ -356,7 +356,7 @@ function createGPUGlobalMetricState<Selection extends GPUTypeMap>(
       ? createGPUGlobalFiniteMask(
           context.graph,
           `${id}-finite`,
-          values as GraphVectorView<'float32'>,
+          values as GPUGraphVectorView<'float32'>,
           selectedRows
         )
       : selectedRows;
@@ -390,9 +390,9 @@ function createGPUGlobalMetricState<Selection extends GPUTypeMap>(
 function createGPUGlobalFiniteMask(
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
   id: string,
-  values: GraphVectorView<'float32'>,
-  selectedRows: GraphVectorView<'uint32'>
-): GraphVectorView<'uint32'> {
+  values: GPUGraphVectorView<'float32'>,
+  selectedRows: GPUGraphVectorView<'uint32'>
+): GPUGraphVectorView<'uint32'> {
   const output = createGPUAnalyticsTransientVector(graph, id, selectedRows, 'uint32');
   for (const [chunkIndex, mask] of output.data.entries()) {
     if (mask.length === 0) {
@@ -446,7 +446,7 @@ function getGPUSanitizedMetricValues<Selection extends GPUTypeMap>(
   state: GPUGlobalMetricState,
   operation: Exclude<GPUDataFrameAggregationDefinition['operation'], 'count'>,
   id: string
-): GraphVectorView<GPUAnalyticsScalarFormat> {
+): GPUGraphVectorView<GPUAnalyticsScalarFormat> {
   const outputFormat = operation === 'mean' ? 'float32' : state.values.format;
   const cacheKey = `${outputFormat}-${operation === 'mean' ? 'sum' : operation}`;
   const cached = state.sanitized.get(cacheKey);
@@ -531,8 +531,8 @@ function getGPUGlobalIdentity(
 function addGPUGlobalValidityPass(
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
   id: string,
-  acceptedCount: GraphDataView<'uint32'>,
-  validity: GraphDataView<'uint32'>
+  acceptedCount: GPUGraphDataView<'uint32'>,
+  validity: GPUGraphDataView<'uint32'>
 ): void {
   const source = /* wgsl */ `
 const COUNT_OFFSET: u32 = ${getViewElementOffset(acceptedCount)}u;
@@ -560,8 +560,8 @@ fn main() {
 function addGPUFinalizeGlobalMetricPass(
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
   id: string,
-  output: GraphDataView<GPUAnalyticsScalarFormat>,
-  acceptedCount: GraphDataView<'uint32'>,
+  output: GPUGraphDataView<GPUAnalyticsScalarFormat>,
+  acceptedCount: GPUGraphDataView<'uint32'>,
   operation: 'min' | 'max' | 'mean'
 ): void {
   const outputType = getGPUAnalyticsShaderType(output.format);
@@ -585,7 +585,7 @@ fn main() {
     outputValues[OUTPUT_OFFSET] = ${populated};
   }
 }`;
-  const resources: GraphBufferUse[] = [
+  const resources: GPUGraphBufferUse[] = [
     {buffer: acceptedCount, usage: 'storage-read'},
     {buffer: output, usage: 'storage-read-write'}
   ];

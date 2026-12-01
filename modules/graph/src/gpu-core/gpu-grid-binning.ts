@@ -3,12 +3,12 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {GPU_GRID_COORDINATE_WGSL} from './gpu-grid-coordinate';
-import type {GPUCommandNode} from './gpu-command-node';
+import type {GPUCommandGraphNode} from './gpu-command-node';
 import {
   GPUCommandGraph,
-  GraphVectorView,
-  type GraphBufferUse,
-  type GraphDataView
+  GPUGraphVectorView,
+  type GPUGraphBufferUse,
+  type GPUGraphDataView
 } from './gpu-command-graph';
 import {
   getViewElementOffset,
@@ -32,10 +32,12 @@ const MAXIMUM_SUBGROUP_COALESCED_CELL_COUNT = 16;
 /** Literal `[minX, minY, maxX, maxY]` bounds or one GPU-resident `float32x4` row. */
 export type GPUGridBinningBounds =
   | readonly [number, number, number, number]
-  | GraphDataView<'float32x4'>;
+  | GPUGraphDataView<'float32x4'>;
 
 /** Packed float32x2 graph data accepted by {@link GPUGridBinning}. */
-export type GPUGridBinningPositions = GraphDataView<'float32x2'> | GraphVectorView<'float32x2'>;
+export type GPUGridBinningPositions =
+  | GPUGraphDataView<'float32x2'>
+  | GPUGraphVectorView<'float32x2'>;
 
 /** Properties for graph-native two-dimensional grid counting. */
 export type GPUGridBinningProps = {
@@ -44,7 +46,7 @@ export type GPUGridBinningProps = {
   /** One packed position view or an ordered vector of packed position chunks. */
   positions: GPUGridBinningPositions;
   /** Caller-owned row-major cell counts. */
-  output: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  output: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Positive integer `[width, height]` cell dimensions. */
   gridSize: readonly [number, number];
   /** Inclusive literal or GPU-resident spatial bounds. */
@@ -64,7 +66,7 @@ export class GPUGridBinning {
   /** Packed two-dimensional positions or ordered position vector. */
   readonly positions: GPUGridBinningPositions;
   /** Caller-owned row-major cell counts. */
-  readonly output: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  readonly output: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Positive integer grid dimensions. */
   readonly gridSize: readonly [number, number];
   /** Literal or GPU-resident spatial bounds. */
@@ -131,7 +133,7 @@ export class GPUGridBinning {
       }
       if (
         getGraphVectorData(this.output).some(
-          output => output.buffer === (this.bounds as GraphDataView).buffer
+          output => output.buffer === (this.bounds as GPUGraphDataView).buffer
         )
       ) {
         throw new Error(`${this.id} bounds and output must use separate buffers`);
@@ -146,8 +148,8 @@ export class GPUGridBinning {
    */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     if (
       getPositionChunks(this.positions).some(chunk => chunk.buffer.graph !== graph) ||
       getGraphVectorData(this.output).some(chunk => chunk.buffer.graph !== graph)
@@ -187,9 +189,9 @@ export class GPUGridBinning {
 function addClearGridPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
-  output: GraphDataView<'uint32'>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  output: GPUGraphDataView<'uint32'>
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const passId = `${id}-clear`;
   const dispatch = getBoundedDispatchLayout(
     id,
@@ -226,14 +228,14 @@ function addGridPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   binning: {
     id: string;
-    positions: GraphDataView<'float32x2'>;
-    output: GraphDataView<'uint32'>;
+    positions: GPUGraphDataView<'float32x2'>;
+    output: GPUGraphDataView<'uint32'>;
     outputStart: number;
     gridSize: readonly [number, number];
     bounds: GPUGridBinningBounds;
   }
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const [width, height] = binning.gridSize;
   const dispatch = getBoundedDispatchLayout(
     binning.id,
@@ -284,7 +286,7 @@ const HEIGHT: u32 = ${height}u;
 const CELL_COUNT: u32 = ${binning.output.length}u;
 const OUTPUT_START: u32 = ${binning.outputStart}u;
 const POSITIONS_OFFSET: u32 = ${getViewElementOffset(binning.positions)}u;
-${gpuBounds ? `const BOUNDS_OFFSET: u32 = ${getViewElementOffset(binning.bounds as GraphDataView)}u;` : ''}
+${gpuBounds ? `const BOUNDS_OFFSET: u32 = ${getViewElementOffset(binning.bounds as GPUGraphDataView)}u;` : ''}
 const OUTPUT_OFFSET: u32 = ${getViewElementOffset(binning.output)}u;
 @group(0) @binding(0) var<storage, read> positions: array<f32>;
 ${boundsBinding}
@@ -321,10 +323,12 @@ ${GPU_GRID_COORDINATE_WGSL}
   }
   ${accumulation}
 }`;
-  const resources: GraphBufferUse[] = [
+  const resources: GPUGraphBufferUse[] = [
     {buffer: binning.positions, usage: 'storage-read'},
     ...(gpuBounds
-      ? ([{buffer: binning.bounds as GraphDataView, usage: 'storage-read'}] as GraphBufferUse[])
+      ? ([
+          {buffer: binning.bounds as GPUGraphDataView, usage: 'storage-read'}
+        ] as GPUGraphBufferUse[])
       : []),
     {buffer: binning.output, usage: 'storage-read-write'}
   ];
@@ -335,7 +339,7 @@ ${GPU_GRID_COORDINATE_WGSL}
       resources,
       bindings: {
         positions: binning.positions,
-        ...(gpuBounds ? {boundsValues: binning.bounds as GraphDataView} : {}),
+        ...(gpuBounds ? {boundsValues: binning.bounds as GPUGraphDataView} : {}),
         outputCounts: binning.output
       },
       dispatch
@@ -351,12 +355,14 @@ function getFloatLiteral(value: number): string {
 }
 
 /** Narrows grid bounds to their GPU-resident `float32x4` view form. */
-function isGPUGridBoundsView(bounds: GPUGridBinningBounds): bounds is GraphDataView<'float32x4'> {
+function isGPUGridBoundsView(
+  bounds: GPUGridBinningBounds
+): bounds is GPUGraphDataView<'float32x4'> {
   return !Array.isArray(bounds);
 }
 
 function getPositionChunks(
   positions: GPUGridBinningPositions
-): readonly GraphDataView<'float32x2'>[] {
-  return positions instanceof GraphVectorView ? positions.data : [positions];
+): readonly GPUGraphDataView<'float32x2'>[] {
+  return positions instanceof GPUGraphVectorView ? positions.data : [positions];
 }

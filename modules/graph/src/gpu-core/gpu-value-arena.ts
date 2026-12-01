@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 import {Buffer} from '@luma.gl/core';
-import {GPUCommandGraph, GraphDataView, type GraphBufferHandle} from './gpu-command-graph';
+import {GPUCommandGraph, GPUGraphDataView, type GPUGraphBufferHandle} from './gpu-command-graph';
 
 export type GPUValueFormat = 'float32' | 'uint32' | 'sint32';
 export const DEFAULT_GPU_VALUE_ARENA_BYTE_LENGTH = 16 * 1024;
@@ -29,11 +29,11 @@ export function getGPUValueArena<Parameters>(graph: GPUCommandGraph<Parameters>)
 export class GPUValueArena {
   readonly id: string;
   readonly graph: object;
-  readonly buffer: GraphBufferHandle;
+  readonly buffer: GPUGraphBufferHandle;
   readonly capacityByteLength: number;
   private nextByteOffset = 0;
   private readonly slots = new Map<string, GPUValueSlot>();
-  private readonly views = new Map<string, GraphDataView>();
+  private readonly views = new Map<string, GPUGraphDataView>();
 
   constructor(
     graph: GPUValueArenaGraph,
@@ -75,7 +75,7 @@ export class GPUValueArena {
     this.slots.set(id, slot);
     this.views.set(
       id,
-      new GraphDataView(this.buffer, {
+      new GPUGraphDataView(this.buffer, {
         format,
         length: 1,
         byteOffset: slot.byteOffset,
@@ -94,10 +94,10 @@ export class GPUValueArena {
     return Object.freeze([...this.slots.values()]);
   }
 
-  getView<T extends GPUValueFormat>(slot: GPUValueSlot<T>): GraphDataView<T> {
+  getView<T extends GPUValueFormat>(slot: GPUValueSlot<T>): GPUGraphDataView<T> {
     const view = this.views.get(slot.id);
     if (!view) throw new Error(`${this.id} does not contain slot "${slot.id}"`);
-    return view as GraphDataView<T>;
+    return view as GPUGraphDataView<T>;
   }
 
   get byteLength(): number {

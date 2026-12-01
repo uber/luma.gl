@@ -8,7 +8,7 @@ import {projectionEngine} from '@math.gl/geospatial/projection';
 import {lngLatToEPSG3857 as projectWebMercator} from '@math.gl/geospatial/web-mercator';
 import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
 import * as projectionModule from '@luma.gl/graph/gpu-project';
-import type {GraphDataView} from '../../src/gpu-core/gpu-command-graph';
+import type {GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {
   compileProjectionPlan,
   createWebMercatorProjection,
@@ -39,10 +39,10 @@ const GPU_PROJECT_RUNTIME_EXPORTS = [
 /** Compile-time coverage for precision-discriminated projection outputs. */
 export function checkGPUProjectionTypes(
   plan: ProjectionPlan,
-  positions: GraphDataView<'uint32x4'>,
-  localOutput: GraphDataView<'float32x2'>,
-  doubleSingleOutput: GraphDataView<'float32x4'>,
-  validity: GraphDataView<'uint32'>
+  positions: GPUGraphDataView<'uint32x4'>,
+  localOutput: GPUGraphDataView<'float32x2'>,
+  doubleSingleOutput: GPUGraphDataView<'float32x4'>,
+  validity: GPUGraphDataView<'uint32'>
 ): void {
   ({positions, output: localOutput, plan}) satisfies GPUProjectionProps;
   ({

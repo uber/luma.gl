@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode} from './gpu-command-node';
 import {lowerDispatchCommand, getDispatchBufferBindings} from './gpu-declarative-command';
 import {
   GPUCommandGraph,
-  GraphVectorView,
-  type GraphBufferUse,
-  type GraphDataView
+  GPUGraphVectorView,
+  type GPUGraphBufferUse,
+  type GPUGraphDataView
 } from './gpu-command-graph';
 import {
   type GPUBoundedDispatchLayout,
@@ -29,7 +29,7 @@ const MAXIMUM_GRAPH_TRAVERSAL_DEPTH = 1024;
 export type GPUGraphTraversalDirection = 'outgoing' | 'incoming' | 'both';
 
 /** Packed traversal data stored in one allocation or ordered partitions. */
-export type GPUGraphTraversalData = GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+export type GPUGraphTraversalData = GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
 
 /** Properties for bounded, GPU-resident breadth-first graph traversal. */
 export type GPUGraphTraversalProps = {
@@ -46,13 +46,13 @@ export type GPUGraphTraversalProps = {
   /** Caller-owned stable starting node indices. */
   seeds: GPUGraphTraversalData;
   /** Optional GPU-resident number of active seed rows. */
-  seedCount?: GraphDataView<'uint32'>;
+  seedCount?: GPUGraphDataView<'uint32'>;
   /** Caller-owned, node-aligned zero/one reachability mask. */
   output: GPUGraphTraversalData;
   /** Maximum number of compiled graph hops. Defaults to one. */
   maxDepth?: number;
   /** Optional dynamic hop count, clamped by the compiled maximum. */
-  activeDepth?: GraphDataView<'uint32'>;
+  activeDepth?: GPUGraphDataView<'uint32'>;
   /** Edge direction. Defaults to outgoing. */
   direction?: GPUGraphTraversalDirection;
 };
@@ -60,8 +60,8 @@ export type GPUGraphTraversalProps = {
 type TraversalPassProps = {
   id: string;
   source: string;
-  resources: GraphBufferUse[];
-  bindings: Record<string, GraphDataView<'uint32'>>;
+  resources: GPUGraphBufferUse[];
+  bindings: Record<string, GPUGraphDataView<'uint32'>>;
   dispatchLayout: GPUBoundedDispatchLayout;
 };
 
@@ -86,13 +86,13 @@ export class GPUGraphTraversal {
   /** Stable starting node indices. */
   readonly seeds: GPUGraphTraversalData;
   /** Optional active seed count. */
-  readonly seedCount?: GraphDataView<'uint32'>;
+  readonly seedCount?: GPUGraphDataView<'uint32'>;
   /** Caller-owned reachability mask. */
   readonly output: GPUGraphTraversalData;
   /** Number of compiled breadth-first expansion stages. */
   readonly maxDepth: number;
   /** Optional dynamically selected number of active expansion stages. */
-  readonly activeDepth?: GraphDataView<'uint32'>;
+  readonly activeDepth?: GPUGraphDataView<'uint32'>;
   /** Forward, reverse, or combined adjacency selection. */
   readonly direction: GPUGraphTraversalDirection;
 
@@ -160,8 +160,8 @@ export class GPUGraphTraversal {
    */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     nodes.push(
       ...getGPUGraphTraversalCommandNodesWithDispatchLimit(
         this,
@@ -179,8 +179,8 @@ export function getGPUGraphTraversalCommandNodesWithDispatchLimit<Parameters>(
   traversal: GPUGraphTraversal,
   graph: GPUCommandGraph<Parameters>,
   maxComputeWorkgroupsPerDimension: number
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   for (const [, data] of getNamedTraversalData(traversal)) {
     for (const view of getTraversalChunks(data)) {
       if (view.buffer.graph !== graph) {
@@ -192,7 +192,7 @@ export function getGPUGraphTraversalCommandNodesWithDispatchLimit<Parameters>(
     return nodes;
   }
 
-  if (traversal.output instanceof GraphVectorView) {
+  if (traversal.output instanceof GPUGraphVectorView) {
     nodes.push(
       ...addPartitionedTraversalToGraph(traversal, graph, maxComputeWorkgroupsPerDimension)
     );
@@ -208,13 +208,13 @@ function addPackedTraversalToGraph<Parameters>(
   traversal: GPUGraphTraversal,
   graph: GPUCommandGraph<Parameters>,
   maxComputeWorkgroupsPerDimension: number
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
-  const output = traversal.output as GraphDataView<'uint32'>;
-  const offsets = traversal.offsets as GraphDataView<'uint32'>;
-  const neighbors = traversal.neighbors as GraphDataView<'uint32'>;
-  const reverseOffsets = traversal.reverseOffsets as GraphDataView<'uint32'> | undefined;
-  const reverseNeighbors = traversal.reverseNeighbors as GraphDataView<'uint32'> | undefined;
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
+  const output = traversal.output as GPUGraphDataView<'uint32'>;
+  const offsets = traversal.offsets as GPUGraphDataView<'uint32'>;
+  const neighbors = traversal.neighbors as GPUGraphDataView<'uint32'>;
+  const reverseOffsets = traversal.reverseOffsets as GPUGraphDataView<'uint32'> | undefined;
+  const reverseNeighbors = traversal.reverseNeighbors as GPUGraphDataView<'uint32'> | undefined;
   let currentFrontier = createTransientView(
     graph,
     `${traversal.id}-frontier-current`,
@@ -244,7 +244,7 @@ function addPackedTraversalToGraph<Parameters>(
             graph,
             {
               id:
-                traversal.seeds instanceof GraphVectorView
+                traversal.seeds instanceof GPUGraphVectorView
                   ? `${traversal.id}-seed-${seedChunk.index}`
                   : `${traversal.id}-seed`,
               seeds: seedChunk.view,
@@ -319,13 +319,13 @@ function addPartitionedTraversalToGraph<Parameters>(
   traversal: GPUGraphTraversal,
   graph: GPUCommandGraph<Parameters>,
   maxComputeWorkgroupsPerDimension: number
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
-  const output = traversal.output as GraphVectorView<'uint32'>;
-  const offsets = traversal.offsets as GraphVectorView<'uint32'>;
-  const neighbors = traversal.neighbors as GraphVectorView<'uint32'>;
-  const reverseOffsets = traversal.reverseOffsets as GraphVectorView<'uint32'> | undefined;
-  const reverseNeighbors = traversal.reverseNeighbors as GraphVectorView<'uint32'> | undefined;
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
+  const output = traversal.output as GPUGraphVectorView<'uint32'>;
+  const offsets = traversal.offsets as GPUGraphVectorView<'uint32'>;
+  const neighbors = traversal.neighbors as GPUGraphVectorView<'uint32'>;
+  const reverseOffsets = traversal.reverseOffsets as GPUGraphVectorView<'uint32'> | undefined;
+  const reverseNeighbors = traversal.reverseNeighbors as GPUGraphVectorView<'uint32'> | undefined;
   let currentFrontier = createTransientVectorView(
     graph,
     `${traversal.id}-frontier-current`,
@@ -457,11 +457,11 @@ function getNamedTraversalData(
 function addInitializationPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
-  output: GraphDataView<'uint32'>,
-  frontier: GraphDataView<'uint32'>,
+  output: GPUGraphDataView<'uint32'>,
+  frontier: GPUGraphDataView<'uint32'>,
   maxComputeWorkgroupsPerDimension: number
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const dispatchLayout = getGPUGraphTraversalDispatchLayout(
     output.length,
     maxComputeWorkgroupsPerDimension
@@ -506,16 +506,16 @@ function addSeedPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   props: {
     id: string;
-    seeds: GraphDataView<'uint32'>;
+    seeds: GPUGraphDataView<'uint32'>;
     seedBase: number;
-    seedCount?: GraphDataView<'uint32'>;
+    seedCount?: GPUGraphDataView<'uint32'>;
     targetBase: number;
-    frontier: GraphDataView<'uint32'>;
-    output: GraphDataView<'uint32'>;
+    frontier: GPUGraphDataView<'uint32'>;
+    output: GPUGraphDataView<'uint32'>;
   },
   maxComputeWorkgroupsPerDimension: number
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const dispatchLayout = getGPUGraphTraversalDispatchLayout(
     props.seeds.length,
     maxComputeWorkgroupsPerDimension
@@ -558,12 +558,12 @@ fn main(
     atomicStore(&frontier[FRONTIER_OFFSET + targetIndex], 1u);
   }
 }`;
-  const bindings: Record<string, GraphDataView<'uint32'>> = {
+  const bindings: Record<string, GPUGraphDataView<'uint32'>> = {
     seeds: props.seeds,
     reached: props.output,
     frontier: props.frontier
   };
-  const resources: GraphBufferUse[] = [
+  const resources: GPUGraphBufferUse[] = [
     {buffer: props.seeds, usage: 'storage-read'},
     {buffer: props.output, usage: 'storage-write'},
     {buffer: props.frontier, usage: 'storage-write'}
@@ -589,10 +589,10 @@ fn main(
 function addClearFrontierPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
-  frontier: GraphDataView<'uint32'>,
+  frontier: GPUGraphDataView<'uint32'>,
   maxComputeWorkgroupsPerDimension: number
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const dispatchLayout = getGPUGraphTraversalDispatchLayout(
     frontier.length,
     maxComputeWorkgroupsPerDimension
@@ -631,18 +631,18 @@ function addExpansionPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   props: {
     id: string;
-    offsets: GraphDataView<'uint32'>;
-    neighbors: GraphDataView<'uint32'>;
-    frontier: GraphDataView<'uint32'>;
-    nextFrontier: GraphDataView<'uint32'>;
-    output: GraphDataView<'uint32'>;
+    offsets: GPUGraphDataView<'uint32'>;
+    neighbors: GPUGraphDataView<'uint32'>;
+    frontier: GPUGraphDataView<'uint32'>;
+    nextFrontier: GPUGraphDataView<'uint32'>;
+    output: GPUGraphDataView<'uint32'>;
     targetBase: number;
-    activeDepth?: GraphDataView<'uint32'>;
+    activeDepth?: GPUGraphDataView<'uint32'>;
     depth: number;
   },
   maxComputeWorkgroupsPerDimension: number
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const dispatchLayout = getGPUGraphTraversalDispatchLayout(
     props.frontier.length,
     maxComputeWorkgroupsPerDimension
@@ -697,14 +697,14 @@ fn main(
     }
   }
 }`;
-  const bindings: Record<string, GraphDataView<'uint32'>> = {
+  const bindings: Record<string, GPUGraphDataView<'uint32'>> = {
     offsets: props.offsets,
     neighbors: props.neighbors,
     frontier: props.frontier,
     nextFrontier: props.nextFrontier,
     reached: props.output
   };
-  const resources: GraphBufferUse[] = [
+  const resources: GPUGraphBufferUse[] = [
     {buffer: props.offsets, usage: 'storage-read'},
     {buffer: props.neighbors, usage: 'storage-read'},
     {buffer: props.frontier, usage: 'storage-read'},
@@ -733,17 +733,17 @@ function addPartitionedExpansionPasses<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   props: {
     id: string;
-    offsets: GraphVectorView<'uint32'>;
-    neighbors: GraphVectorView<'uint32'>;
-    currentFrontier: GraphVectorView<'uint32'>;
-    nextFrontier: GraphVectorView<'uint32'>;
-    output: GraphVectorView<'uint32'>;
-    activeDepth?: GraphDataView<'uint32'>;
+    offsets: GPUGraphVectorView<'uint32'>;
+    neighbors: GPUGraphVectorView<'uint32'>;
+    currentFrontier: GPUGraphVectorView<'uint32'>;
+    nextFrontier: GPUGraphVectorView<'uint32'>;
+    output: GPUGraphVectorView<'uint32'>;
+    activeDepth?: GPUGraphDataView<'uint32'>;
     depth: number;
   },
   maxComputeWorkgroupsPerDimension: number
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const sourceRanges = getTraversalChunkRanges(props.output);
   for (const sourceRange of sourceRanges) {
     if (sourceRange.view.length === 0) {
@@ -784,10 +784,10 @@ function validateAdjacencyTopology(
   output: GPUGraphTraversalData,
   direction: 'forward' | 'reverse'
 ): void {
-  const partitioned = output instanceof GraphVectorView;
+  const partitioned = output instanceof GPUGraphVectorView;
   if (
-    offsets instanceof GraphVectorView !== partitioned ||
-    neighbors instanceof GraphVectorView !== partitioned
+    offsets instanceof GPUGraphVectorView !== partitioned ||
+    neighbors instanceof GPUGraphVectorView !== partitioned
   ) {
     throw new Error(`${id} ${direction} adjacency must use the same partition kind as output`);
   }
@@ -798,9 +798,9 @@ function validateAdjacencyTopology(
     }
     return;
   }
-  const offsetVector = offsets as GraphVectorView<'uint32'>;
-  const neighborVector = neighbors as GraphVectorView<'uint32'>;
-  const outputVector = output as GraphVectorView<'uint32'>;
+  const offsetVector = offsets as GPUGraphVectorView<'uint32'>;
+  const neighborVector = neighbors as GPUGraphVectorView<'uint32'>;
+  const outputVector = output as GPUGraphVectorView<'uint32'>;
   if (
     offsetVector.data.length !== outputVector.data.length ||
     neighborVector.data.length !== outputVector.data.length
@@ -817,15 +817,15 @@ function validateAdjacencyTopology(
 }
 
 /** Normalizes traversal data into ordered physical chunks. */
-function getTraversalChunks(data: GPUGraphTraversalData): readonly GraphDataView<'uint32'>[] {
-  return data instanceof GraphVectorView ? data.data : [data];
+function getTraversalChunks(data: GPUGraphTraversalData): readonly GPUGraphDataView<'uint32'>[] {
+  return data instanceof GPUGraphVectorView ? data.data : [data];
 }
 
 /** Adds stable global row bases to ordered traversal chunks. */
 function getTraversalChunkRanges(data: GPUGraphTraversalData): Array<{
   index: number;
   base: number;
-  view: GraphDataView<'uint32'>;
+  view: GPUGraphDataView<'uint32'>;
 }> {
   let base = 0;
   return getTraversalChunks(data).map((view, index) => {
@@ -838,7 +838,7 @@ function getTraversalChunkRanges(data: GPUGraphTraversalData): Array<{
 /** Validates every traversal partition as packed unsigned scalar data. */
 function validateTraversalData(data: GPUGraphTraversalData, name: string): void {
   for (const [chunkIndex, view] of getTraversalChunks(data).entries()) {
-    const chunkName = data instanceof GraphVectorView ? `${name} chunk ${chunkIndex}` : name;
+    const chunkName = data instanceof GPUGraphVectorView ? `${name} chunk ${chunkIndex}` : name;
     validatePackedUint32View(view, chunkName);
   }
 }
@@ -867,8 +867,8 @@ export function getGPUGraphTraversalInvocationIndexSource(
 function addTraversalPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   props: TraversalPassProps
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   nodes.push(
     lowerDispatchCommand<Parameters>({
       type: 'compute',

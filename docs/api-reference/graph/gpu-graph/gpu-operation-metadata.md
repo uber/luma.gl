@@ -69,7 +69,7 @@ rows / nnz                          dispatch dimensions
 
 The left side is suitable for planners, inspectors and higher-level algorithms. The right side is precise enough for WebGPU hazard tracking and encoding.
 
-Metadata does not replace `GraphDataView`, `GraphBufferHandle`, or node resource declarations.
+Metadata does not replace `GPUGraphDataView`, `GPUGraphBufferHandle`, or node resource declarations.
 
 ## Workload is not strategy
 

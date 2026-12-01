@@ -61,8 +61,8 @@ graph.add(new GPUHierarchyLayout({
 }));
 ```
 
-Inputs and outputs may be packed `GraphDataView<'uint32'>` values or ordered
-`GraphVectorView<'uint32'>` partitions. A nonzero state is expanded; a zero state is collapsed.
+Inputs and outputs may be packed `GPUGraphDataView<'uint32'>` values or ordered
+`GPUGraphVectorView<'uint32'>` partitions. A nonzero state is expanded; a zero state is collapsed.
 
 - Expanded parents publish one height for each child.
 - Expanded children use `expandedChildHeight`.

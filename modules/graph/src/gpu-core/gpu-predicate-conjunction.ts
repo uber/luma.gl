@@ -5,7 +5,7 @@
 import type {Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import type {GPUCommandGraph} from './gpu-command-graph';
-import {createGPUComputeCommandNode, type GPUCommandNode} from './gpu-command-node';
+import {createGPUComputeCommandNode, type GPUCommandGraphNode} from './gpu-command-node';
 import {
   GPUScalar,
   getGPUScalarWGSLLoad,
@@ -31,7 +31,7 @@ export class GPUPredicateConjunction {
   }
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
+  ): readonly GPUCommandGraphNode<Parameters>[] {
     const {inputs, output} = this.props;
     if (output.arena.graph !== (graph as unknown as GPUCommandGraph<unknown>))
       throw new Error(`${this.id} predicates must belong to target graph`);

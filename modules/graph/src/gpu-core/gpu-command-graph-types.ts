@@ -37,7 +37,7 @@ export type GPUCommandGraphOwner = {
  * write-after-write dependencies. It also validates that the physical buffer has the required
  * WebGPU usage flag.
  */
-export type GraphBufferUsage =
+export type GPUGraphBufferUsage =
   | 'storage-read'
   | 'storage-write'
   | 'storage-read-write'
@@ -53,7 +53,7 @@ export type GraphBufferUsage =
  *
  * Texture hazards are inferred only when the declared mip, layer, and aspect ranges overlap.
  */
-export type GraphTextureUsage =
+export type GPUGraphTextureUsage =
   | 'sampled'
   | 'storage-read'
   | 'storage-write'
@@ -63,21 +63,21 @@ export type GraphTextureUsage =
   | 'copy-destination';
 
 /** Caller-owned buffer accepted as a fixed or per-encoding graph import. */
-export type GraphImportedBuffer = Buffer | DynamicBuffer;
+export type GPUGraphImportedBuffer = Buffer | DynamicBuffer;
 
 /** Caller-owned texture accepted as a fixed or per-encoding graph import. */
-export type GraphImportedTexture = Texture | DynamicTexture;
+export type GPUGraphImportedTexture = Texture | DynamicTexture;
 
 /** One explicitly numbered frame-scoped texture binding. */
-export type GraphFrameTextureBinding = {
+export type GPUGraphFrameTextureBinding = {
   /** Caller-acquired texture valid for this encoding only. */
-  texture: GraphImportedTexture;
+  texture: GPUGraphImportedTexture;
   /** Strictly increasing application frame identifier for this compiled graph. */
   frameId: number;
 };
 
 /** Descriptor for one frame-scoped external-image binding. */
-export type GraphExternalTextureDescriptor = {
+export type GPUGraphExternalTextureDescriptor = {
   /** Graph-wide resource identifier. */
   id: string;
   /** Expected source width in pixels. */
@@ -87,7 +87,7 @@ export type GraphExternalTextureDescriptor = {
 };
 
 /** One explicitly numbered external-image binding valid for a single encoding. */
-export type GraphExternalTextureBinding = {
+export type GPUGraphExternalTextureBinding = {
   /** Fresh caller-acquired external texture for this encoding. */
   texture: ExternalTexture;
   /** Strictly increasing application frame identifier for this compiled graph. */
@@ -95,7 +95,7 @@ export type GraphExternalTextureBinding = {
 };
 
 /** Descriptor for one imported or transient graph buffer. */
-export type GraphBufferDescriptor = {
+export type GPUGraphBufferDescriptor = {
   /** Graph-wide resource identifier. */
   id: string;
   /** Required capacity in bytes. */
@@ -105,13 +105,13 @@ export type GraphBufferDescriptor = {
 };
 
 /** Logical texture dimension supported by the command graph. */
-export type GraphTextureDimension = '1d' | '2d' | '2d-array' | 'cube' | 'cube-array' | '3d';
+export type GPUGraphTextureDimension = '1d' | '2d' | '2d-array' | 'cube' | 'cube-array' | '3d';
 
-/** Depth/stencil aspect selected by a {@link GraphTextureView}. */
-export type GraphTextureAspect = 'all' | 'stencil-only' | 'depth-only';
+/** Depth/stencil aspect selected by a {@link GPUGraphTextureView}. */
+export type GPUGraphTextureAspect = 'all' | 'stencil-only' | 'depth-only';
 
 /** Descriptor for one fixed-size imported or transient graph texture. */
-export type GraphTextureDescriptor<Format extends TextureFormat = TextureFormat> = {
+export type GPUGraphTextureAllocationDescriptor<Format extends TextureFormat = TextureFormat> = {
   /** Graph-wide resource identifier. */
   id: string;
   /** Physical texel format. */
@@ -123,7 +123,7 @@ export type GraphTextureDescriptor<Format extends TextureFormat = TextureFormat>
   /** Bitwise union of the required luma.gl texture usage flags. */
   usage: number;
   /** Texture dimension. Defaults to `'2d'`. */
-  dimension?: GraphTextureDimension;
+  dimension?: GPUGraphTextureDimension;
   /** Array-layer count or depth for a 3D texture. Defaults to `1`. */
   depth?: number;
   /** Number of mip levels. Defaults to `1`. */
@@ -139,7 +139,7 @@ export type NormalizedGraphTextureDescriptor<Format extends TextureFormat = Text
   width: number;
   height: number;
   usage: number;
-  dimension: GraphTextureDimension;
+  dimension: GPUGraphTextureDimension;
   depth: number;
   mipLevels: number;
   samples: number;
@@ -151,7 +151,7 @@ export type NormalizedGraphTextureDescriptor<Format extends TextureFormat = Text
  * A handle describes capacity, usage, and ownership but does not expose a concrete buffer. The
  * concrete buffer is resolved while encoding a {@link CompiledGPUCommandGraph}.
  */
-export class GraphBufferHandle {
+export class GPUGraphBufferHandle {
   /** Graph-wide resource identifier. */
   readonly id: string;
   /** Required capacity in bytes. */
@@ -163,14 +163,14 @@ export class GraphBufferHandle {
   /** @internal */
   readonly graph: GPUCommandGraphOwner;
   /** @internal */
-  readonly defaultBuffer?: GraphImportedBuffer;
+  readonly defaultBuffer?: GPUGraphImportedBuffer;
 
   /** @internal */
   constructor(
     graph: GPUCommandGraphOwner,
-    descriptor: GraphBufferDescriptor,
+    descriptor: GPUGraphBufferDescriptor,
     transient: boolean,
-    defaultBuffer?: GraphImportedBuffer
+    defaultBuffer?: GPUGraphImportedBuffer
   ) {
     this.graph = graph;
     this.id = descriptor.id;
@@ -182,14 +182,14 @@ export class GraphBufferHandle {
 }
 
 /**
- * Typed logical range within one {@link GraphBufferHandle}.
+ * Typed logical range within one {@link GPUGraphBufferHandle}.
  *
  * A data view mirrors one fixed-width `GPUData` chunk: it carries layout metadata but does not own
  * the underlying buffer. Hazards remain buffer-granular, so two views of the same handle alias.
  */
-export class GraphDataView<T extends GPUVectorFormat = GPUVectorFormat> {
+export class GPUGraphDataView<T extends GPUVectorFormat = GPUVectorFormat> {
   /** Logical buffer containing the range. */
-  readonly buffer: GraphBufferHandle;
+  readonly buffer: GPUGraphBufferHandle;
   /** Stored GPU value format. */
   readonly format: T;
   /** Number of logical rows. */
@@ -205,7 +205,7 @@ export class GraphDataView<T extends GPUVectorFormat = GPUVectorFormat> {
 
   /** @internal */
   constructor(
-    buffer: GraphBufferHandle,
+    buffer: GPUGraphBufferHandle,
     props: {
       format: T;
       length: number;
@@ -229,13 +229,13 @@ export class GraphDataView<T extends GPUVectorFormat = GPUVectorFormat> {
  * Ordered graph data views that preserve one fixed-width `GPUVector`'s chunk boundaries.
  *
  * A vector view is metadata and an ordered list only. Nodes declare uses of individual
- * {@link GraphDataView} chunks so that the compiler continues to track physical buffer hazards.
+ * {@link GPUGraphDataView} chunks so that the compiler continues to track physical buffer hazards.
  */
-export class GraphVectorView<T extends GPUVectorFormat = GPUVectorFormat>
-  implements GPUVectorLike<T, GraphDataView<T>>
+export class GPUGraphVectorView<T extends GPUVectorFormat = GPUVectorFormat>
+  implements GPUVectorLike<T, GPUGraphDataView<T>>
 {
   /** Canonical logical positions and physical views for every chunk. */
-  readonly chunks: readonly GPUVectorChunk<GraphDataView<T>>[];
+  readonly chunks: readonly GPUVectorChunk<GPUGraphDataView<T>>[];
   /** Identifier supplied to `GPUCommandGraph.importGPUVector`. */
   readonly id: string;
   /** Source vector name. */
@@ -253,7 +253,7 @@ export class GraphVectorView<T extends GPUVectorFormat = GPUVectorFormat>
   /** Source vector bytes occupied by one row. */
   readonly rowByteLength: number;
   /** Imported chunks in source order. */
-  readonly data: readonly GraphDataView<T>[];
+  readonly data: readonly GPUGraphDataView<T>[];
 
   /** @internal */
   constructor(props: {
@@ -265,7 +265,7 @@ export class GraphVectorView<T extends GPUVectorFormat = GPUVectorFormat>
     stride: number;
     byteStride: number;
     rowByteLength: number;
-    data: readonly GraphDataView<T>[];
+    data: readonly GPUGraphDataView<T>[];
   }) {
     this.id = props.id;
     this.name = props.name;
@@ -294,7 +294,7 @@ export class GraphVectorView<T extends GPUVectorFormat = GPUVectorFormat>
  * The descriptor is fixed at graph construction. Imported textures must match it exactly at each
  * encoding; transient textures are created and owned by the compiled graph.
  */
-export class GraphTextureHandle<Format extends TextureFormat = TextureFormat> {
+export class GPUGraphTextureHandle<Format extends TextureFormat = TextureFormat> {
   /** Graph-wide resource identifier. */
   readonly id: string;
   /** Physical texel format. */
@@ -306,7 +306,7 @@ export class GraphTextureHandle<Format extends TextureFormat = TextureFormat> {
   /** Required luma.gl texture usage flags. */
   readonly usage: number;
   /** Logical texture dimension. */
-  readonly dimension: GraphTextureDimension;
+  readonly dimension: GPUGraphTextureDimension;
   /** Array-layer count or depth for a 3D texture. */
   readonly depth: number;
   /** Number of mip levels. */
@@ -320,14 +320,14 @@ export class GraphTextureHandle<Format extends TextureFormat = TextureFormat> {
   /** @internal */
   readonly graph: GPUCommandGraphOwner;
   /** @internal */
-  readonly defaultTexture?: GraphImportedTexture;
+  readonly defaultTexture?: GPUGraphImportedTexture;
 
   /** @internal */
   constructor(
     graph: GPUCommandGraphOwner,
     descriptor: NormalizedGraphTextureDescriptor<Format>,
     transient: boolean,
-    defaultTexture?: GraphImportedTexture,
+    defaultTexture?: GPUGraphImportedTexture,
     frameScoped = false
   ) {
     this.graph = graph;
@@ -352,7 +352,7 @@ export class GraphTextureHandle<Format extends TextureFormat = TextureFormat> {
  * External textures are sampled-only browser snapshots. They cannot be viewed, copied, stored,
  * attached, allocated, or destroyed by the graph.
  */
-export class GraphExternalTextureHandle {
+export class GPUGraphExternalTextureHandle {
   /** Graph-wide resource identifier. */
   readonly id: string;
   /** Expected source width in pixels. */
@@ -363,7 +363,7 @@ export class GraphExternalTextureHandle {
   readonly graph: GPUCommandGraphOwner;
 
   /** @internal */
-  constructor(graph: GPUCommandGraphOwner, descriptor: GraphExternalTextureDescriptor) {
+  constructor(graph: GPUCommandGraphOwner, descriptor: GPUGraphExternalTextureDescriptor) {
     this.graph = graph;
     this.id = descriptor.id;
     this.width = descriptor.width;
@@ -372,11 +372,11 @@ export class GraphExternalTextureHandle {
 }
 
 /** Subresource range selected by `GPUCommandGraph.createTextureView`. */
-export type GraphTextureViewProps = {
+export type GPUGraphTextureViewProps = {
   /** View dimension. Defaults to the dimension implied by the texture. */
-  dimension?: GraphTextureDimension;
+  dimension?: GPUGraphTextureDimension;
   /** Depth/stencil aspect. Defaults to `'all'`. */
-  aspect?: GraphTextureAspect;
+  aspect?: GPUGraphTextureAspect;
   /** First visible mip level. Defaults to `0`. */
   baseMipLevel?: number;
   /** Number of visible mip levels. Defaults to all remaining levels. */
@@ -388,15 +388,15 @@ export type GraphTextureViewProps = {
 };
 
 /** Logical mip, layer, and aspect range within one graph texture. */
-export class GraphTextureView<Format extends TextureFormat = TextureFormat> {
+export class GPUGraphTextureView<Format extends TextureFormat = TextureFormat> {
   /** Logical texture containing the selected range. */
-  readonly texture: GraphTextureHandle<Format>;
+  readonly texture: GPUGraphTextureHandle<Format>;
   /** Physical texel format inherited from the texture. */
   readonly format: Format;
   /** View dimension. */
-  readonly dimension: GraphTextureDimension;
+  readonly dimension: GPUGraphTextureDimension;
   /** Selected depth/stencil aspect. */
-  readonly aspect: GraphTextureAspect;
+  readonly aspect: GPUGraphTextureAspect;
   /** First selected mip level. */
   readonly baseMipLevel: number;
   /** Number of selected mip levels. */
@@ -414,8 +414,8 @@ export class GraphTextureView<Format extends TextureFormat = TextureFormat> {
 
   /** @internal */
   constructor(
-    texture: GraphTextureHandle<Format>,
-    props: Required<GraphTextureViewProps> & {width: number; height: number; depth: number}
+    texture: GPUGraphTextureHandle<Format>,
+    props: Required<GPUGraphTextureViewProps> & {width: number; height: number; depth: number}
   ) {
     this.texture = texture;
     this.format = texture.format;
@@ -432,40 +432,43 @@ export class GraphTextureView<Format extends TextureFormat = TextureFormat> {
 }
 
 /** One buffer use declared by a graph node. */
-export type GraphBufferUse = {
+export type GPUGraphBufferUse = {
   /** Whole logical buffer or typed range whose physical buffer is used. */
-  buffer: GraphBufferHandle | GraphDataView;
+  buffer: GPUGraphBufferHandle | GPUGraphDataView;
   /** Access performed by the node. */
-  usage: GraphBufferUsage;
+  usage: GPUGraphBufferUsage;
 };
 
 /** One texture or texture-view use declared by a graph node. */
-export type GraphTextureUse = {
+export type GPUGraphTextureUse = {
   /** Whole logical texture or selected subresource range used by the node. */
-  texture: GraphTextureHandle | GraphTextureView;
+  texture: GPUGraphTextureHandle | GPUGraphTextureView;
   /** Access performed by the node. */
-  usage: GraphTextureUsage;
+  usage: GPUGraphTextureUsage;
 };
 
 /** One sampled-only external-image use declared by a graph node. */
-export type GraphExternalTextureUse = {
+export type GPUGraphExternalTextureUse = {
   /** Frame-scoped external texture sampled by the node. */
-  externalTexture: GraphExternalTextureHandle;
+  externalTexture: GPUGraphExternalTextureHandle;
   /** External textures expose sampled access only. */
   usage: 'sampled';
 };
 
 /** One resource use declared by a graph node. */
-export type GraphResourceUse = GraphBufferUse | GraphTextureUse | GraphExternalTextureUse;
+export type GPUGraphResourceUse =
+  | GPUGraphBufferUse
+  | GPUGraphTextureUse
+  | GPUGraphExternalTextureUse;
 
 /** Graph-owned texture attachments resolved into a framebuffer for a render node. */
-export type GraphRenderPassAttachments = {
+export type GPUGraphRenderPassAttachments = {
   /** Color attachment views in render-target order. */
-  colorAttachments: GraphTextureView[];
+  colorAttachments: GPUGraphTextureView[];
   /** Optional single-sample resolve target corresponding to each color attachment. */
-  resolveTargets?: (GraphTextureView | null)[];
+  resolveTargets?: (GPUGraphTextureView | null)[];
   /** Optional depth/stencil attachment view. */
-  depthStencilAttachment?: GraphTextureView;
+  depthStencilAttachment?: GPUGraphTextureView;
 };
 
 /** Context available while compiling one graph node. */
@@ -483,13 +486,13 @@ export type GPUCommandGraphEncodeContext<Parameters> = {
   /** Per-encoding application parameters. */
   parameters: Parameters;
   /** Resolves a logical buffer or data view to its concrete buffer. */
-  getBuffer: (buffer: GraphBufferHandle | GraphDataView) => Buffer;
+  getBuffer: (buffer: GPUGraphBufferHandle | GPUGraphDataView) => Buffer;
   /** Resolves a logical texture or view to its concrete texture. */
-  getTexture: (texture: GraphTextureHandle | GraphTextureView) => Texture;
+  getTexture: (texture: GPUGraphTextureHandle | GPUGraphTextureView) => Texture;
   /** Resolves and caches the concrete texture view for a logical texture or view. */
-  getTextureView: (texture: GraphTextureHandle | GraphTextureView) => TextureView;
+  getTextureView: (texture: GPUGraphTextureHandle | GPUGraphTextureView) => TextureView;
   /** Resolves a frame-scoped external-image handle to its concrete sampled binding. */
-  getExternalTexture: (texture: GraphExternalTextureHandle) => ExternalTexture;
+  getExternalTexture: (texture: GPUGraphExternalTextureHandle) => ExternalTexture;
 };
 
 /** Compiled compute-pass callback. */
@@ -543,7 +546,7 @@ export type GPUCommandGraphGPUIndirectCondition = {
   source: 'gpu';
   mode: 'indirect';
   /** Buffer containing a standard WebGPU `[x, y, z]` indirect dispatch command. */
-  buffer: GraphBufferHandle;
+  buffer: GPUGraphBufferHandle;
   /** Aligned byte offset of the indirect dispatch command. Default `0`. */
   byteOffset?: number;
 };
@@ -566,13 +569,13 @@ type GPUCommandGraphNodeBase<Condition> = {
   /** Requires encoding through a caller-owned graph frame. */
   requiresFrame?: boolean;
   /** @internal Logical result buffers kept live across the containing operation. */
-  retainedBuffers?: readonly GraphBufferHandle[];
+  retainedBuffers?: readonly GPUGraphBufferHandle[];
   /** Optional plain-text explanation shown in debugging tools and retained in traces. */
   description?: string;
   /** Graph-wide node identifier. */
   id: string;
   /** Resources read or written by the node, used for validation and hazard inference. */
-  resources?: GraphResourceUse[];
+  resources?: GPUGraphResourceUse[];
   /** Explicit predecessor node identifiers in addition to inferred resource dependencies. */
   dependsOn?: string[];
   /** Optional upper-bound work estimate used by graph preflight diagnostics. */
@@ -617,8 +620,8 @@ export type GPUCommandGraphResourceSummary = Readonly<{
   baseArrayLayer?: number;
   mipLevelCount?: number;
   arrayLayerCount?: number;
-  aspect?: GraphTextureAspect;
-  usage: GraphBufferUsage | GraphTextureUsage;
+  aspect?: GPUGraphTextureAspect;
+  usage: GPUGraphBufferUsage | GPUGraphTextureUsage;
   byteLength?: number;
   byteOffset?: number;
   format?: string;
@@ -679,7 +682,7 @@ export type GPUCommandGraphPreflightReport = {
 };
 
 /** Compute node compiled once and encoded into a graph-owned compute pass. */
-export type GPUCommandGraphComputeNode<Parameters> = GPUCommandGraphNodeBase<
+export type GPUCommandGraphComputeNode<Parameters = void> = GPUCommandGraphNodeBase<
   GPUCommandGraphNodeCondition<Parameters>
 > & {
   /** Node discriminator. */
@@ -695,7 +698,7 @@ export type GPUCommandGraphComputeNode<Parameters> = GPUCommandGraphNodeBase<
 };
 
 /** Render node compiled once and encoded into a graph-owned render pass. */
-export type GPUCommandGraphRenderNode<Parameters> = GPUCommandGraphNodeBase<
+export type GPUCommandGraphRenderNode<Parameters = void> = GPUCommandGraphNodeBase<
   GPUCommandGraphCPUCondition<Parameters>
 > & {
   /** Node discriminator. */
@@ -703,7 +706,7 @@ export type GPUCommandGraphRenderNode<Parameters> = GPUCommandGraphNodeBase<
   /** Declarative shader inputs; their resource accesses are added automatically. */
   inputs?: GPURenderInputs;
   /** Optional graph-managed render attachments. */
-  attachments?: GraphRenderPassAttachments;
+  attachments?: GPUGraphRenderPassAttachments;
   /** Creates reusable node resources and the encode callback. */
   compile: (context: GPUCommandGraphCompileContext) => GPUCommandGraphRenderExecutable<Parameters>;
   /** Creates reusable node resources through asynchronous backend compilation when available. */
@@ -713,7 +716,7 @@ export type GPUCommandGraphRenderNode<Parameters> = GPUCommandGraphNodeBase<
 };
 
 /** Copy or pass-independent node compiled once and encoded directly on the command encoder. */
-export type GPUCommandGraphCopyNode<Parameters> = GPUCommandGraphNodeBase<
+export type GPUCommandGraphCopyNode<Parameters = void> = GPUCommandGraphNodeBase<
   GPUCommandGraphCPUCondition<Parameters>
 > & {
   /** Node discriminator. */
@@ -727,7 +730,7 @@ export type GPUCommandGraphCopyNode<Parameters> = GPUCommandGraphNodeBase<
 };
 
 /** Any node accepted by a `GPUCommandGraph`. */
-export type GPUCommandGraphNode<Parameters> =
+export type GPUCommandGraphNode<Parameters = void> =
   | GPUCommandGraphComputeNode<Parameters>
   | GPUCommandGraphRenderNode<Parameters>
   | GPUCommandGraphCopyNode<Parameters>;
@@ -902,11 +905,11 @@ export type GPUCommandGraphEncodeOptions<Parameters> = {
    */
   coalesceComputePasses?: boolean;
   /** Per-encoding imported-buffer replacements keyed by graph resource ID. */
-  buffers?: Record<string, GraphImportedBuffer>;
+  buffers?: Record<string, GPUGraphImportedBuffer>;
   /** Per-encoding imported-texture replacements keyed by graph resource ID. */
-  textures?: Record<string, GraphImportedTexture>;
+  textures?: Record<string, GPUGraphImportedTexture>;
   /** Per-encoding frame-scoped texture bindings keyed by graph resource ID. */
-  frameTextures?: Record<string, GraphFrameTextureBinding>;
+  frameTextures?: Record<string, GPUGraphFrameTextureBinding>;
   /** Per-encoding frame-scoped external-image bindings keyed by graph resource ID. */
-  externalTextures?: Record<string, GraphExternalTextureBinding>;
+  externalTextures?: Record<string, GPUGraphExternalTextureBinding>;
 };

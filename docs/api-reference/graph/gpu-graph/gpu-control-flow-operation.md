@@ -55,7 +55,7 @@ GPU loops always carry `maximumIterations`. This provides a finite static bound 
 
 ## Predicates
 
-A `GPUOperationPredicate` records semantic intent:
+A `GPUGraphPredicate` records semantic intent:
 
 ```ts
 const active = program.compiler.scalar('active', 'uint32');

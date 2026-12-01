@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
 import type {Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import {getGPUVectorChunks} from '@luma.gl/graph/gpu-data';
-import {GPUCommandGraph, type GraphDataView, type GraphVectorView} from './gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView, type GPUGraphVectorView} from './gpu-command-graph';
 import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from './gpu-dispatch-utils';
 import {
   doGraphDataViewsOverlap,
@@ -22,12 +22,12 @@ const BYTE_RANGE_GATHER_WORKGROUP_SIZE = 256;
 export type GPUByteRangeGatherProps = {
   id?: string;
   /** Packed words in global byte order; offsets are relative to the logical source. */
-  source: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  sourceOffsets: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  lengths: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  source: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  sourceOffsets: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  lengths: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Each range starts at or after the preceding range's end, including empty ranges. */
-  outputOffsets: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  output: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  outputOffsets: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  output: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   sourceByteLength: number;
   outputByteCapacity: number;
 };
@@ -89,8 +89,8 @@ export class GPUByteRangeGather {
 
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     const props = this.props;
     for (const view of [
       props.source,
@@ -148,11 +148,15 @@ export class GPUByteRangeGather {
 
 type GatherPass = {
   id: string;
-  source?: GraphDataView<'uint32'>;
+  source?: GPUGraphDataView<'uint32'>;
   sourceByteOffset: number;
   sourceByteLength: number;
-  ranges?: readonly [GraphDataView<'uint32'>, GraphDataView<'uint32'>, GraphDataView<'uint32'>];
-  output: GraphDataView<'uint32'>;
+  ranges?: readonly [
+    GPUGraphDataView<'uint32'>,
+    GPUGraphDataView<'uint32'>,
+    GPUGraphDataView<'uint32'>
+  ];
+  output: GPUGraphDataView<'uint32'>;
   outputByteOffset: number;
   outputByteCapacity: number;
   initialize: boolean;
@@ -161,7 +165,7 @@ type GatherPass = {
 function makeGatherNode<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   props: GatherPass
-): GPUCommandNode<Parameters> {
+): GPUCommandGraphNode<Parameters> {
   const dispatchLayout = getBoundedDispatchLayout(
     'GPUByteRangeGather',
     props.output.length,

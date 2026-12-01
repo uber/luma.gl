@@ -7,7 +7,7 @@ import {
   getViewBinding,
   getViewElementOffset,
   type GPUCommandGraph,
-  type GraphDataView,
+  type GPUGraphDataView,
   type DrawCommandBufferView
 } from '@luma.gl/graph/gpu-graph';
 import {
@@ -20,7 +20,7 @@ export function addOctreeDrawLevels(
   graph: GPUCommandGraph,
   {nodes, status}: GPUPointCloudOctreeResult,
   commands: DrawCommandBufferView,
-  frontier: GraphDataView<'uint32'>
+  frontier: GPUGraphDataView<'uint32'>
 ): void {
   const bindings = {nodes, status, commands: commands.words, frontier};
   const source = /* wgsl */ `

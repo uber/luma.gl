@@ -61,7 +61,7 @@ The single-argument form accepts a step or a nested array of steps.
 | Step | What you supply | When to use it |
 | --- | --- | --- |
 | `GPUGraphOperationInstance` | An `id`, a semantic `type`, and optionally metadata and a resource contract | Describe work such as `gpuExpression.bind(props)` and let the compiler lower it. |
-| `GPUGraphCommandProducer` | `getCommandNodes(graph)` returning a list of `GPUGraphNode` values | Supply explicit commands or compose other producers. The method can use the target graph to declare scratch resources. |
+| `GPUGraphCommandProducer` | `getCommandNodes(graph)` returning a list of `GPUCommandGraphEntry` values | Supply explicit commands or compose other producers. The method can use the target graph to declare scratch resources. |
 
 A producer with fixed children can omit the graph argument. Here a single authoring
 step groups two producers. At compilation the command graph visits their children in
@@ -153,7 +153,7 @@ can be nested in a bounded loop.
 | --- | --- |
 | `gpuIf`, `gpuLoop` | `GPUIfProps`, `GPULoopProps` |
 | `gpuScalarLiteral` | `GPUScalarLiteralProps` |
-| `scalarArithmetic`, `scalarCompare` | `GPUScalarArithmeticProps`, `GPUScalarCompareProps` |
+| `gpuScalarArithmetic`, `gpuScalarCompare` | `GPUScalarArithmeticProps`, `GPUScalarCompareProps` |
 | `gpuMultiplyAdd`, `gpuDotProduct` | `GPUMultiplyAddProps`, `GPUDotProductProps`. Both accept named bindings or compiler handles. |
 | `gpuSparseMatVec` | `GPUSparseMatVecProps` |
 | `gpuRender` | `GPURenderProps` |
@@ -285,7 +285,7 @@ IDs to preserve their names in diagnostics.
 | --- | --- |
 | `GPUCompositeOperation` | `composite.bind(steps, {id})` |
 | `GPUConditionalOperation`, `GPULoopOperation` | `gpuIf`, `gpuLoop` |
-| `GPUGraphScalarLiteral`, `GPUGraphScalarOperation` | `gpuScalarLiteral`, then choose `scalarArithmetic` or `scalarCompare` for the operator |
+| `GPUGraphScalarLiteral`, `GPUGraphScalarOperation` | `gpuScalarLiteral`, then choose `gpuScalarArithmetic` or `gpuScalarCompare` for the operator |
 | `GPUGraphSpMV`, `GPUGraphVectorMADD`, `GPUGraphDotProduct` | `gpuSparseMatVec`, `gpuMultiplyAdd`, `gpuDotProduct` |
 | `GPUGraphGroupAggregation`, `GPUGraphReduction` | `gpuGroupAggregate`, `gpuReduce` |
 | `GPUUploadOperation`, `GPUCopyOperation`, `GPUCompactionOperation` | `gpuUpload`, `gpuCopy`, `gpuCompact` |

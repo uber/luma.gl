@@ -11,7 +11,7 @@ import type {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
-  type GraphDataView
+  type GPUGraphDataView
 } from '../gpu-core/gpu-command-graph';
 import {
   type GPUGraphAlgorithmsShortestPathPersistentState,
@@ -98,10 +98,10 @@ export type GPUShortestPathProps = GPUGraphAlgorithmsSingleSourceShortestPathPro
 
 /** Same-graph results. Distances are provisional while the convergence flag is zero. */
 export type GPUShortestPathResult = {
-  readonly distances: GraphDataView<'float32'>;
-  readonly predecessors: GraphDataView<'uint32'>;
-  readonly converged: GraphDataView<'uint32'>;
-  readonly invalidWeightCount: GraphDataView<'uint32'>;
+  readonly distances: GPUGraphDataView<'float32'>;
+  readonly predecessors: GPUGraphDataView<'uint32'>;
+  readonly converged: GPUGraphDataView<'uint32'>;
+  readonly invalidWeightCount: GPUGraphDataView<'uint32'>;
 };
 
 /** Initializes a shortest-path search and records a bounded batch of GPU-gated rounds. */

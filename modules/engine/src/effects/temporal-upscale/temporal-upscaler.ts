@@ -24,7 +24,7 @@ import {
   GPUTextureHistory,
   type GPUGraphFrame,
   type GPUCommandGraph,
-  type GraphTextureView
+  type GPUGraphTextureView
 } from '@luma.gl/graph/gpu-graph';
 import type {TemporalGraphHistory} from '../graph/temporal-graph-history';
 import type {TemporalFrame} from '../passes/screen-space/temporal-frame';
@@ -129,17 +129,17 @@ export type TemporalUpscalerGraphFrame = Omit<
 /** Logical texture views for the two upscaling passes. */
 export type TemporalUpscalerGraphViews = {
   /** Jittered, render-resolution color. */
-  color: GraphTextureView;
+  color: GPUGraphTextureView;
   /** Render-resolution device depth. */
-  depth: GraphTextureView;
+  depth: GPUGraphTextureView;
   /** Motion, expected previous depth and validity, at render resolution. */
-  velocity: GraphTextureView<'rgba16float'>;
+  velocity: GPUGraphTextureView<'rgba16float'>;
   /** Borrowed output-resolution color history roles. */
   colorHistory: TemporalGraphHistory<'rgba16float'>;
   /** Borrowed output-resolution depth and weight history roles. */
   auxiliaryHistory: TemporalGraphHistory<'rg16float'>;
   /** Final output-resolution color attachment. */
-  output: GraphTextureView<TextureFormatColor>;
+  output: GPUGraphTextureView<TextureFormatColor>;
 };
 
 /** Owned texture pairs and framebuffers for the two direct-render destinations. */

@@ -4,11 +4,7 @@
 
 import {describe, expect, it} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {
-  GPUCPUOperation,
-  GPUUploadOperation,
-  GPUExpressionOperation
-} from '@luma.gl/graph/gpu-graph';
+import {cpuCallback, gpuUpload, gpuExpression} from '@luma.gl/graph/gpu-graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 import {backendRegistry} from '@luma.gl/graph/gpu-simple-graph';
 import * as cpuBackend from '@luma.gl/graph/gpu-simple-graph/cpu';
@@ -33,11 +29,9 @@ describe('GPUCPUOperation', () => {
     const device = new NullDevice({});
     let count = 2;
     const graph = new GPUSimpleGraph();
+    graph.add(gpuUpload.bind({output: 'input', format: 'float32', data: new Float32Array([3, 4])}));
     graph.add(
-      new GPUUploadOperation({output: 'input', format: 'float32', data: new Float32Array([3, 4])})
-    );
-    graph.add(
-      new GPUCPUOperation({
+      cpuCallback.bind({
         id: 'expand',
         inputs: {source: 'input'},
         outputs: {
@@ -52,7 +46,7 @@ describe('GPUCPUOperation', () => {
         }
       })
     );
-    graph.add(new GPUExpressionOperation({output: 'scaled', expression: 'positions * 2'}));
+    graph.add(gpuExpression.bind({output: 'scaled', expression: 'positions * 2'}));
     const compiled = graph.compile<Record<'positions' | 'indices' | 'scaled', GPUVector>>(device, {
       outputs: ['positions', 'indices', 'scaled']
     });
@@ -75,7 +69,7 @@ describe('GPUCPUOperation', () => {
     const device = new NullDevice({});
     const graph = new GPUSimpleGraph();
     graph.add(
-      new GPUCPUOperation({
+      cpuCallback.bind({
         id: 'source',
         inputs: {},
         outputs: {source: {type: 'vector', format: 'float32'}},
@@ -91,7 +85,7 @@ describe('GPUCPUOperation', () => {
       })
     );
     graph.add(
-      new GPUCPUOperation({
+      cpuCallback.bind({
         id: 'consume',
         inputs: {source: 'source'},
         outputs: {empty: {type: 'vector', format: 'float32'}},
@@ -118,7 +112,7 @@ describe('GPUCPUOperation', () => {
     let mode = 0;
     const graph = new GPUSimpleGraph();
     graph.add(
-      new GPUCPUOperation({
+      cpuCallback.bind({
         id: 'source',
         inputs: {},
         outputs: {result: {type: 'vector', format: 'float32x2', length: 1}},
@@ -156,7 +150,7 @@ it('enforces graph-declared CPU output lengths and chunk boundaries', async () =
   const graph = new GPUSimpleGraph();
   graph.compiler.vector('result', 'float32', 2, {chunkLengths: [1, 1]});
   graph.add(
-    new GPUCPUOperation({
+    cpuCallback.bind({
       id: 'source',
       inputs: {},
       outputs: {result: {type: 'vector', format: 'float32'}},
@@ -183,14 +177,14 @@ it('preserves graph-declared output constraints in GPU stages after CPU work', a
   const graph = new GPUSimpleGraph();
   graph.compiler.vector('result', 'float32', 2);
   graph.add(
-    new GPUCPUOperation({
+    cpuCallback.bind({
       id: 'source',
       inputs: {},
       outputs: {source: {type: 'vector', format: 'float32'}},
       execute: () => ({source: new Float32Array(3)})
     })
   );
-  graph.add(new GPUExpressionOperation({output: 'result', expression: 'source * 2'}));
+  graph.add(gpuExpression.bind({output: 'result', expression: 'source * 2'}));
   const compiled = graph.compile(device, {outputs: ['result']});
   try {
     await expect(compiled.run({})).rejects.toThrow();
@@ -204,14 +198,14 @@ it('preserves produced vector roles for scalar-only expressions in CPU graphs', 
   const device = new NullDevice({});
   const graph = new GPUSimpleGraph();
   graph.add(
-    new GPUCPUOperation({
+    cpuCallback.bind({
       id: 'cpu',
       inputs: {},
       outputs: {input: {type: 'vector', format: 'float32'}},
       execute: () => ({input: new Float32Array([1])})
     })
   );
-  graph.add(new GPUExpressionOperation({output: 'result', expression: 'vec2(1, 2)'}));
+  graph.add(gpuExpression.bind({output: 'result', expression: 'vec2(1, 2)'}));
   const compiled = graph.compile(device, {outputs: ['result']});
   try {
     expect(compiled).toBeDefined();

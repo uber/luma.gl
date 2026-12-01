@@ -21,7 +21,7 @@ every device-owned or specialized tree API accepts arbitrary vector topology.
 
 Earlier landed work supplies scans, reductions, elementwise operations, compaction, dense matrix
 operations, 1D FFT/convolution, projections, hash operations, binning, aggregation, and exact point
-filtering. These changes use the existing `GPUVector`/`GPUVectorLike` and `GraphVectorView`
+filtering. These changes use the existing `GPUVector`/`GPUVectorLike` and `GPUGraphVectorView`
 contracts. No compatibility contributor or second public vector wrapper is introduced.
 
 ## Deliberate domain boundaries

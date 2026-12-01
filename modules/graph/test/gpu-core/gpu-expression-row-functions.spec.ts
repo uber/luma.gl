@@ -5,11 +5,7 @@
 import {expect, test, vi} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {
-  GPUGraph,
-  GPUExpressionOperation,
-  type GPUGraphVectorFormat
-} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, gpuExpression, type GPUGraphVectorFormat} from '@luma.gl/graph/gpu-graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 import {GPUData, GPUVector, getGPUVectorFormatInfo} from '@luma.gl/graph/gpu-data';
 
@@ -65,7 +61,7 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
     graph.compiler.vector('ids', 'uint32x3');
     graph.compiler.scalar('fallback', 'uint32');
     graph.compiler.vector('mask', 'uint32');
-    graph.add(new GPUExpressionOperation({output: 'mask', expression: 'equalAll(ids, ids.zyx)'}));
+    graph.add(gpuExpression.bind({output: 'mask', expression: 'equalAll(ids, ids.zyx)'}));
     const cases: {
       name: string;
       expression: string;
@@ -155,7 +151,7 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
     ];
     for (const entry of cases) {
       graph.compiler.vector(entry.name, entry.format);
-      graph.add(new GPUExpressionOperation({output: entry.name, expression: entry.expression}));
+      graph.add(gpuExpression.bind({output: entry.name, expression: entry.expression}));
     }
     const compiled = graph.compile<Record<string, GPUVector>>(device, {
       outputs: cases.map(entry => entry.name)
@@ -232,11 +228,9 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
     graph.compiler.scalar('magnitude', 'float32');
     graph.compiler.scalar('match', 'uint32');
     graph.compiler.scalar('chosen', 'sint32');
-    graph.add(new GPUExpressionOperation({output: 'magnitude', expression: 'length(value)'}));
-    graph.add(new GPUExpressionOperation({output: 'match', expression: 'equalAll(id, id)'}));
-    graph.add(
-      new GPUExpressionOperation({output: 'chosen', expression: 'select(value, id, sint32(0))'})
-    );
+    graph.add(gpuExpression.bind({output: 'magnitude', expression: 'length(value)'}));
+    graph.add(gpuExpression.bind({output: 'match', expression: 'equalAll(id, id)'}));
+    graph.add(gpuExpression.bind({output: 'chosen', expression: 'select(value, id, sint32(0))'}));
     const compiled = graph.compile<Record<string, GPUVector>>(device);
     const results = await compiled.run({value: -0.25, id: -2147483648});
     compiled.destroy();

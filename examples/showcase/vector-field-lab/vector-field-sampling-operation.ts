@@ -4,19 +4,19 @@
 
 import {Buffer, type Binding} from '@luma.gl/core';
 import {Computation} from '@luma.gl/engine';
-import {GPUCommandGraph, type GraphDataView} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '@luma.gl/graph/gpu-graph';
 
 export type VectorFieldGraphParameters = {presetIndex: number; time: number};
 
 /** Example-local graph operation that evaluates analytic 3D presets directly into GPU volumes. */
 export class GPUVectorFieldSampler3D {
-  readonly scalar: GraphDataView<'float32'>;
-  readonly vector: GraphDataView<'float32x4'>;
+  readonly scalar: GPUGraphDataView<'float32'>;
+  readonly vector: GPUGraphDataView<'float32x4'>;
   readonly resolution: number;
 
   constructor(props: {
-    scalar: GraphDataView<'float32'>;
-    vector: GraphDataView<'float32x4'>;
+    scalar: GPUGraphDataView<'float32'>;
+    vector: GPUGraphDataView<'float32x4'>;
     resolution: number;
   }) {
     this.scalar = props.scalar;

@@ -3,8 +3,12 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer} from '@luma.gl/core';
-import type {GPUDispatchNode} from '../gpu-core/gpu-declarative-command';
-import type {GPUCommandGraph, GraphBufferUsage, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUGraphDispatchNode} from '../gpu-core/gpu-declarative-command';
+import type {
+  GPUCommandGraph,
+  GPUGraphBufferUsage,
+  GPUGraphDataView
+} from '../gpu-core/gpu-command-graph';
 import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import type {GPUVolumeBufferChannel} from './types';
 import {
@@ -30,13 +34,13 @@ export type GPUVolumeConnectedComponentsProps = {
   /** Nonzero native uint32 values are foreground; masks and raw nodata remain independent. */
   input: GPUVolumeBufferChannel<'uint32'>;
   /** Sparse deterministic minimum x-fastest root plus one; zero means background or invalid. */
-  output: GraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
   /** Separate observation validity; every flag becomes zero when the round budget fails. */
-  outputValidity: GraphDataView<'uint32'>;
+  outputValidity: GPUGraphDataView<'uint32'>;
   /** One caller-owned uint32: one only after a completed no-change stabilization round. */
-  converged: GraphDataView<'uint32'>;
+  converged: GPUGraphDataView<'uint32'>;
   /** Optional caller-owned number of executed active rounds, including stabilization. */
-  iterationCount?: GraphDataView<'uint32'>;
+  iterationCount?: GPUGraphDataView<'uint32'>;
   /** Defaults to orthogonal six-connectivity. */
   connectivity?: GPUVolumeConnectivity;
   /** Explicit round budget from one through 64; defaults to ceil(log2(voxel count)) + 2. */
@@ -45,8 +49,8 @@ export type GPUVolumeConnectedComponentsProps = {
 
 type ComponentBinding = {
   name: string;
-  view: GraphDataView;
-  usage: Extract<GraphBufferUsage, 'storage-read' | 'storage-write' | 'storage-read-write'>;
+  view: GPUGraphDataView;
+  usage: Extract<GPUGraphBufferUsage, 'storage-read' | 'storage-write' | 'storage-read-write'>;
 };
 
 const MAXIMUM_COMPONENT_ITERATIONS = 64;
@@ -65,10 +69,10 @@ export class GPUVolumeConnectedComponents {
   readonly height: number;
   readonly depth: number;
   readonly input: GPUVolumeBufferChannel<'uint32'>;
-  readonly output: GraphDataView<'uint32'>;
-  readonly outputValidity: GraphDataView<'uint32'>;
-  readonly converged: GraphDataView<'uint32'>;
-  readonly iterationCount?: GraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'uint32'>;
+  readonly outputValidity: GPUGraphDataView<'uint32'>;
+  readonly converged: GPUGraphDataView<'uint32'>;
+  readonly iterationCount?: GPUGraphDataView<'uint32'>;
   readonly connectivity: GPUVolumeConnectivity;
   readonly maximumIterations: number;
 
@@ -170,9 +174,9 @@ export class GPUVolumeConnectedComponents {
 
   private addInitializationPass<Parameters>(
     graph: GPUCommandGraph<Parameters>,
-    parents: GraphDataView<'uint32'>,
-    changed: GraphDataView<'uint32'>,
-    commands: GraphDataView<'uint32'>,
+    parents: GPUGraphDataView<'uint32'>,
+    changed: GPUGraphDataView<'uint32'>,
+    commands: GPUGraphDataView<'uint32'>,
     dispatch: readonly [number, number, number]
   ): void {
     const bindings: ComponentBinding[] = [
@@ -256,9 +260,9 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
 
   private addHookPass<Parameters>(
     graph: GPUCommandGraph<Parameters>,
-    parents: GraphDataView<'uint32'>,
-    changed: GraphDataView<'uint32'>,
-    commands: GraphDataView<'uint32'>,
+    parents: GPUGraphDataView<'uint32'>,
+    changed: GPUGraphDataView<'uint32'>,
+    commands: GPUGraphDataView<'uint32'>,
     iteration: number
   ): void {
     const neighborStatements = getPreviousNeighborOffsets(this.connectivity)
@@ -333,9 +337,9 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
 
   private addCompressionPass<Parameters>(
     graph: GPUCommandGraph<Parameters>,
-    parents: GraphDataView<'uint32'>,
-    changed: GraphDataView<'uint32'>,
-    commands: GraphDataView<'uint32'>,
+    parents: GPUGraphDataView<'uint32'>,
+    changed: GPUGraphDataView<'uint32'>,
+    commands: GPUGraphDataView<'uint32'>,
     iteration: number
   ): void {
     addComponentPass(
@@ -379,8 +383,8 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
 
   private addConvergencePass<Parameters>(
     graph: GPUCommandGraph<Parameters>,
-    changed: GraphDataView<'uint32'>,
-    commands: GraphDataView<'uint32'>,
+    changed: GPUGraphDataView<'uint32'>,
+    commands: GPUGraphDataView<'uint32'>,
     iteration: number
   ): void {
     const bindings: ComponentBinding[] = [
@@ -434,7 +438,7 @@ fn main() {
 
   private addPublicationPass<Parameters>(
     graph: GPUCommandGraph<Parameters>,
-    parents: GraphDataView<'uint32'>,
+    parents: GPUGraphDataView<'uint32'>,
     dispatch: readonly [number, number, number]
   ): void {
     addComponentPass(
@@ -473,7 +477,7 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
     );
   }
 
-  private getBorrowedViews(): GraphDataView[] {
+  private getBorrowedViews(): GPUGraphDataView[] {
     return [
       this.input.values,
       ...(this.input.validity ? [this.input.validity] : []),
@@ -509,7 +513,7 @@ function addComponentPass<Parameters>(
   id: string,
   bindings: readonly ComponentBinding[],
   makeShader: (locations: ReadonlyMap<string, number>) => string,
-  dispatch: readonly [number, number, number] | GraphDataView<'uint32'>
+  dispatch: readonly [number, number, number] | GPUGraphDataView<'uint32'>
 ): void {
   if (bindings.length > graph.device.limits.maxStorageBuffersPerShaderStage) {
     throw new Error(`${id} exceeds the device storage binding count`);
@@ -524,7 +528,7 @@ function addComponentPass<Parameters>(
     return {name, buffer: view, usage};
   });
   const source = makeShader(locations);
-  const command: GPUDispatchNode<Parameters>['command'] =
+  const command: GPUGraphDispatchNode<Parameters>['command'] =
     'buffer' in dispatch
       ? {
           op: 'dispatchIndirect',

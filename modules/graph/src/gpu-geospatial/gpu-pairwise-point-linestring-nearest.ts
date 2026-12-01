@@ -3,7 +3,11 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuSpatial.
 
-import type {GPUCommandGraph, GraphBufferUse, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {
+  GPUCommandGraph,
+  GPUGraphBufferUse,
+  GPUGraphDataView
+} from '../gpu-core/gpu-command-graph';
 import {getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
   GEOSPATIAL_WORKGROUP_SIZE,
@@ -26,39 +30,39 @@ type GPUPairwisePointLinestringNearestBaseProps = {
   /** Prefix for generated graph-node IDs. */
   id?: string;
   /** Part offsets with one more row than `points`. */
-  geometryOffsets: GraphDataView<'uint32'>;
+  geometryOffsets: GPUGraphDataView<'uint32'>;
   /** Flattened-vertex offsets with one more row than the total linestring-part count. */
-  linestringOffsets: GraphDataView<'uint32'>;
+  linestringOffsets: GPUGraphDataView<'uint32'>;
   /** Optional local linestring-part ordinal per result row. */
-  linestringIndices?: GraphDataView<'uint32'>;
+  linestringIndices?: GPUGraphDataView<'uint32'>;
   /** Optional local segment ordinal within the selected linestring part. */
-  segmentIndices?: GraphDataView<'uint32'>;
+  segmentIndices?: GPUGraphDataView<'uint32'>;
 };
 
 /** Properties for nearest queries over aligned local-f32 point and multipart-linestring rows. */
 export type GPUFloat32PairwisePointLinestringNearestProps =
   GPUPairwisePointLinestringNearestBaseProps & {
     /** One local f32 point per geometry row. */
-    points: GraphDataView<'float32x2'>;
+    points: GPUGraphDataView<'float32x2'>;
     /** Flattened local f32 linestring vertices. */
-    linestringPositions: GraphDataView<'float32x2'>;
+    linestringPositions: GPUGraphDataView<'float32x2'>;
     /** Caller-owned f32 distance rows. */
-    output: GraphDataView<'float32'>;
+    output: GPUGraphDataView<'float32'>;
     /** Optional caller-owned nearest f32 position rows. */
-    nearestPoints?: GraphDataView<'float32x2'>;
+    nearestPoints?: GPUGraphDataView<'float32x2'>;
   };
 
 /** Properties for nearest queries over aligned raw-binary64 point and multipart-linestring rows. */
 export type GPUFloat64PairwisePointLinestringNearestProps =
   GPUPairwisePointLinestringNearestBaseProps & {
     /** One raw binary64 point per geometry row. */
-    points: GraphDataView<'uint32x4'>;
+    points: GPUGraphDataView<'uint32x4'>;
     /** Flattened raw binary64 linestring vertices. */
-    linestringPositions: GraphDataView<'uint32x4'>;
+    linestringPositions: GPUGraphDataView<'uint32x4'>;
     /** Caller-owned `[high, low]` double-single distance rows. */
-    output: GraphDataView<'float32x2'>;
+    output: GPUGraphDataView<'float32x2'>;
     /** Optional absolute `[xHigh, xLow, yHigh, yLow]` double-single nearest positions. */
-    nearestPoints?: GraphDataView<'float32x4'>;
+    nearestPoints?: GPUGraphDataView<'float32x4'>;
   };
 
 /** Properties for one aligned point-to-multipart-linestring nearest query. */
@@ -78,14 +82,14 @@ export type GPUPairwisePointLinestringNearestProps =
  */
 export class GPUPairwisePointLinestringNearest {
   readonly id: string;
-  readonly points: GraphDataView<'float32x2'> | GraphDataView<'uint32x4'>;
-  readonly linestringPositions: GraphDataView<'float32x2'> | GraphDataView<'uint32x4'>;
-  readonly geometryOffsets: GraphDataView<'uint32'>;
-  readonly linestringOffsets: GraphDataView<'uint32'>;
-  readonly output: GraphDataView<'float32'> | GraphDataView<'float32x2'>;
-  readonly nearestPoints?: GraphDataView<'float32x2'> | GraphDataView<'float32x4'>;
-  readonly linestringIndices?: GraphDataView<'uint32'>;
-  readonly segmentIndices?: GraphDataView<'uint32'>;
+  readonly points: GPUGraphDataView<'float32x2'> | GPUGraphDataView<'uint32x4'>;
+  readonly linestringPositions: GPUGraphDataView<'float32x2'> | GPUGraphDataView<'uint32x4'>;
+  readonly geometryOffsets: GPUGraphDataView<'uint32'>;
+  readonly linestringOffsets: GPUGraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'float32'> | GPUGraphDataView<'float32x2'>;
+  readonly nearestPoints?: GPUGraphDataView<'float32x2'> | GPUGraphDataView<'float32x4'>;
+  readonly linestringIndices?: GPUGraphDataView<'uint32'>;
+  readonly segmentIndices?: GPUGraphDataView<'uint32'>;
 
   /** Creates a nearest-linestring contributor without compiling or submitting GPU work. */
   constructor(props: GPUPairwisePointLinestringNearestProps) {
@@ -238,14 +242,14 @@ fn main(
   if (index >= ELEMENT_COUNT) { return; }
   ${expression}
 }`;
-    const resources: GraphBufferUse[] = [
+    const resources: GPUGraphBufferUse[] = [
       {buffer: this.points, usage: 'storage-read'},
       {buffer: this.linestringPositions, usage: 'storage-read'},
       {buffer: this.geometryOffsets, usage: 'storage-read'},
       {buffer: this.linestringOffsets, usage: 'storage-read'},
       {buffer: this.output, usage: 'storage-write'}
     ];
-    const bindings: Record<string, GraphDataView> = {
+    const bindings: Record<string, GPUGraphDataView> = {
       points: this.points,
       linestringPositions: this.linestringPositions,
       geometryOffsets: this.geometryOffsets,
@@ -291,7 +295,7 @@ fn main(
   ${linestringIndexWrite}
   ${segmentIndexWrite}
 }`;
-      const initializeResources: GraphBufferUse[] = [
+      const initializeResources: GPUGraphBufferUse[] = [
         {buffer: this.output, usage: 'storage-write'},
         ...(this.nearestPoints
           ? [{buffer: this.nearestPoints, usage: 'storage-write'} as const]
@@ -303,7 +307,7 @@ fn main(
           ? [{buffer: this.segmentIndices, usage: 'storage-write'} as const]
           : [])
       ];
-      const initializeBindings: Record<string, GraphDataView> = {
+      const initializeBindings: Record<string, GPUGraphDataView> = {
         outputDistances: this.output,
         ...(this.nearestPoints ? {outputNearestPoints: this.nearestPoints} : {}),
         ...(this.linestringIndices ? {outputLinestringIndices: this.linestringIndices} : {}),

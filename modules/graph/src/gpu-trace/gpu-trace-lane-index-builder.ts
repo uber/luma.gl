@@ -5,8 +5,8 @@
 import {getDispatchBufferBindings} from '../gpu-core/gpu-declarative-command';
 import {
   GPUCommandGraph,
-  type GraphBufferUse,
-  type GraphDataView
+  type GPUGraphBufferUse,
+  type GPUGraphDataView
 } from '../gpu-core/gpu-command-graph';
 import {
   getBoundedDispatchLayout,
@@ -42,25 +42,25 @@ export const GPU_TRACE_LANE_INDEX_OVERLAPPING_SPANS = 8;
 /** Canonical source columns consumed by {@link GPUTraceLaneIndexBuilder}. */
 export type GPUTraceLaneIndexSource = {
   /** Span start times in canonical source order. */
-  startTimes: GraphDataView<'float32'>;
+  startTimes: GPUGraphDataView<'float32'>;
   /** Span durations in canonical source order. */
-  durations: GraphDataView<'float32'>;
+  durations: GPUGraphDataView<'float32'>;
   /** Dense lane/depth identifier for each canonical span. */
-  laneIds: GraphDataView<'uint32'>;
+  laneIds: GPUGraphDataView<'uint32'>;
 };
 
 /** Persistent lane-major columns produced by {@link GPUTraceLaneIndexBuilder}. */
 export type GPUTraceLaneIndexOutput = {
   /** Optional gathered start times sorted by lane, then start time, then source row. */
-  startTimes?: GraphDataView<'float32'>;
+  startTimes?: GPUGraphDataView<'float32'>;
   /** Optional gathered durations in the same secondary-index order. */
-  durations?: GraphDataView<'float32'>;
+  durations?: GPUGraphDataView<'float32'>;
   /** Source row for every secondary-index row. This is also a compact `rowOrder` index. */
-  spanIds: GraphDataView<'uint32'>;
+  spanIds: GPUGraphDataView<'uint32'>;
   /** Lane offsets with one trailing sentinel, analogous to CSR offsets. */
-  laneOffsets: GraphDataView<'uint32'>;
+  laneOffsets: GPUGraphDataView<'uint32'>;
   /** One persistent validation word populated by malformed source rows. */
-  validationErrors: GraphDataView<'uint32'>;
+  validationErrors: GPUGraphDataView<'uint32'>;
 };
 
 /** Properties for GPU construction of a lane/time-ordered trace secondary index. */
@@ -290,7 +290,7 @@ function validateBuilder(
 }
 
 function validateScalarSourceView(
-  view: GraphDataView,
+  view: GPUGraphDataView,
   format: 'float32' | 'uint32',
   name: string
 ): void {
@@ -307,7 +307,7 @@ function validateScalarSourceView(
 function addClearPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   builder: GPUTraceLaneIndexBuilder,
-  laneCounts: GraphDataView<'uint32'>
+  laneCounts: GPUGraphDataView<'uint32'>
 ): void {
   const length = Math.max(builder.stats.laneCount, 1);
   const dispatch = getBoundedDispatchLayout(
@@ -351,8 +351,8 @@ const ERROR_OFFSET: u32 = ${getViewElementOffset(builder.output.validationErrors
 function addTimeKeyPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   builder: GPUTraceLaneIndexBuilder,
-  timeKeys: GraphDataView<'uint32'>,
-  spanIds: GraphDataView<'uint32'>
+  timeKeys: GPUGraphDataView<'uint32'>,
+  spanIds: GPUGraphDataView<'uint32'>
 ): void {
   const dispatch = getSpanDispatch(graph, builder, 'time-keys');
   const startStride = builder.source.startTimes.byteStride / UINT32_BYTE_LENGTH;
@@ -406,8 +406,8 @@ const ERROR_OFFSET: u32 = ${getViewElementOffset(builder.output.validationErrors
 function addLaneKeyPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   builder: GPUTraceLaneIndexBuilder,
-  timeSortedSpanIds: GraphDataView<'uint32'>,
-  laneKeys: GraphDataView<'uint32'>
+  timeSortedSpanIds: GPUGraphDataView<'uint32'>,
+  laneKeys: GPUGraphDataView<'uint32'>
 ): void {
   const dispatch = getSpanDispatch(graph, builder, 'lane-keys');
   const laneStride = builder.source.laneIds.byteStride / UINT32_BYTE_LENGTH;
@@ -460,8 +460,8 @@ const ERROR_OFFSET: u32 = ${getViewElementOffset(builder.output.validationErrors
 function addGatherPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   builder: GPUTraceLaneIndexBuilder,
-  sortedLaneKeys: GraphDataView<'uint32'>,
-  laneCounts: GraphDataView<'uint32'>
+  sortedLaneKeys: GPUGraphDataView<'uint32'>,
+  laneCounts: GPUGraphDataView<'uint32'>
 ): void {
   const outputStartTimes = builder.output.startTimes;
   const outputDurations = builder.output.durations;
@@ -549,8 +549,8 @@ const ERROR_OFFSET: u32 = ${getViewElementOffset(builder.output.validationErrors
 function addCompactFinalizePass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   builder: GPUTraceLaneIndexBuilder,
-  sortedLaneKeys: GraphDataView<'uint32'>,
-  laneCounts: GraphDataView<'uint32'>
+  sortedLaneKeys: GPUGraphDataView<'uint32'>,
+  laneCounts: GPUGraphDataView<'uint32'>
 ): void {
   const dispatch = getSpanDispatch(graph, builder, 'compact-finalize');
   const startStride = builder.source.startTimes.byteStride / UINT32_BYTE_LENGTH;
@@ -623,7 +623,7 @@ const ERROR_OFFSET: u32 = ${getViewElementOffset(builder.output.validationErrors
 function addOffsetSentinelPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   builder: GPUTraceLaneIndexBuilder,
-  laneCounts: GraphDataView<'uint32'>
+  laneCounts: GPUGraphDataView<'uint32'>
 ): void {
   const source = /* wgsl */ `
 const LANE_COUNT: u32 = ${builder.stats.laneCount}u;
@@ -669,8 +669,8 @@ function addComputationPass<Parameters>(
     operation: string;
     source: string;
     dispatch: GPUBoundedDispatchLayout;
-    bindings: Record<string, GraphDataView>;
-    resources: GraphBufferUse[];
+    bindings: Record<string, GPUGraphDataView>;
+    resources: GPUGraphBufferUse[];
   }
 ): void {
   graph.add({

@@ -7,13 +7,13 @@ import {Buffer} from '@luma.gl/core';
 import {GPUData, type GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPUGraphCompiler} from '../../src/gpu-core/gpu-graph-compiler';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, GPUUploadOperation, GPUCopyOperation, gpuCompact} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, gpuUpload, gpuCopy, gpuCompact} from '@luma.gl/graph/gpu-graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 import {GPUExpressionProgram} from '../../src/gpu-core/gpu-expression-plan';
 
 test('upload snapshots typed rows and copy preserves empty chunks', () => {
   const data = new Float32Array([1, 2, 3, 4]);
-  const upload = new GPUUploadOperation({
+  const upload = gpuUpload.bind({
     output: 'uploaded',
     format: 'float32x2',
     data: [data, new Float32Array(0)]
@@ -23,7 +23,7 @@ test('upload snapshots typed rows and copy preserves empty chunks', () => {
   upload.getData()[0].fill(0);
   expect(Array.from(new Float32Array(upload.getData()[0].buffer))).toEqual([1, 2, 3, 4]);
   const graph = new GPUGraph();
-  graph.add([upload, new GPUCopyOperation({input: 'uploaded', output: 'copied'})]);
+  graph.add([upload, gpuCopy.bind({input: 'uploaded', output: 'copied'})]);
   const program = new GPUExpressionProgram(graph);
   expect(program.outputs).toEqual(['copied']);
   const device = new NullDevice({});
@@ -39,16 +39,15 @@ test('upload snapshots typed rows and copy preserves empty chunks', () => {
 });
 
 test('transfer contracts reject scalar copy, wrong host types and partial rows', () => {
-  expect(
-    () => new GPUUploadOperation({output: 'out', format: 'uint32', data: new Float32Array([1])})
+  expect(() =>
+    gpuUpload.bind({output: 'out', format: 'uint32', data: new Float32Array([1])})
   ).toThrow();
-  expect(
-    () =>
-      new GPUUploadOperation({output: 'out', format: 'float32x3', data: new Float32Array([1, 2])})
+  expect(() =>
+    gpuUpload.bind({output: 'out', format: 'float32x3', data: new Float32Array([1, 2])})
   ).toThrow();
   const graph = new GPUGraph();
   graph.addInput('input', {type: 'scalar', format: 'float32'});
-  graph.add(new GPUCopyOperation({input: 'input', output: 'copy'}));
+  graph.add(gpuCopy.bind({input: 'input', output: 'copy'}));
   expect(() => new GPUExpressionProgram(graph)).toThrow();
 });
 
@@ -92,8 +91,8 @@ test('direct compiler inherits bound partitions through copy chains and adds tra
   graph.compiler.vector('input', 'uint32', 3, {external: true});
   graph.compiler.vector('intermediate', 'uint32', 3);
   graph.add([
-    new GPUCopyOperation({input: 'input', output: 'intermediate'}),
-    new GPUCopyOperation({input: 'intermediate', output: 'result'})
+    gpuCopy.bind({input: 'input', output: 'intermediate'}),
+    gpuCopy.bind({input: 'intermediate', output: 'result'})
   ]);
   const compilation = new GPUGraphCompiler(device).compile(graph, {vectors: {input: data}});
   try {

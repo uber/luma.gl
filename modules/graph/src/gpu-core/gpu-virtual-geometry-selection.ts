@@ -3,11 +3,11 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {graphDispose} from '../utils/graph-dispose';
-import {type GPUCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode} from './gpu-command-node';
 import {Buffer} from '@luma.gl/core';
 import {lowerDispatchCommand, getDispatchBufferBindings} from './gpu-declarative-command';
 import {getGPUVectorFormatInfo, type GPUVectorFormat} from '@luma.gl/graph/gpu-data';
-import {GPUCommandGraph, type GraphBufferUse, type GraphDataView} from './gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphBufferUse, type GPUGraphDataView} from './gpu-command-graph';
 import {
   doGraphDataViewsOverlap,
   getViewElementOffset,
@@ -25,13 +25,13 @@ export const GPU_VIRTUAL_GEOMETRY_FRUSTUM_PLANE_COUNT = 6;
 /** Breadth-level hierarchy consumed by {@link GPUVirtualGeometrySelection}. */
 export type GPUVirtualGeometryHierarchy = {
   /** World-space bounding sphere per hierarchy node as center XYZ and nonnegative radius. */
-  sphereBounds: GraphDataView<'float32x4'>;
+  sphereBounds: GPUGraphDataView<'float32x4'>;
   /** World-space geometric error per hierarchy node, scaled with its world-space bounds. */
-  geometricErrors: GraphDataView<'float32'>;
+  geometricErrors: GPUGraphDataView<'float32'>;
   /** First-child index and child count per node. A zero child count identifies a leaf. */
-  children: GraphDataView<'uint32x2'>;
+  children: GPUGraphDataView<'uint32x2'>;
   /** Render-cluster ID represented by each node. */
-  clusterIds: GraphDataView<'uint32'>;
+  clusterIds: GPUGraphDataView<'uint32'>;
   /** CPU-known breadth-level offsets beginning at zero and ending at the node count. */
   levelOffsets: readonly number[];
 };
@@ -39,13 +39,13 @@ export type GPUVirtualGeometryHierarchy = {
 /** Mutable camera and error metric consumed by {@link GPUVirtualGeometrySelection}. */
 export type GPUVirtualGeometryView = {
   /** Six inward-facing world-space planes as normalized normal XYZ and signed distance. */
-  frustumPlanes: GraphDataView<'float32x4'>;
+  frustumPlanes: GPUGraphDataView<'float32x4'>;
   /** World-space camera position. */
-  cameraPosition: GraphDataView<'float32x3'>;
+  cameraPosition: GPUGraphDataView<'float32x3'>;
   /** Projection scale in pixels at unit distance. */
-  pixelProjectionScale: GraphDataView<'float32'>;
+  pixelProjectionScale: GPUGraphDataView<'float32'>;
   /** Maximum permitted screen-space error in pixels. */
-  maximumScreenSpaceError: GraphDataView<'float32'>;
+  maximumScreenSpaceError: GPUGraphDataView<'float32'>;
 };
 
 /** Immutable CPU selection plan derived from one breadth-level hierarchy. */
@@ -66,13 +66,13 @@ export type GPUVirtualGeometrySelectionProps = {
   /** Caller-owned mutable camera and screen-space error state. */
   view: GPUVirtualGeometryView;
   /** Borrowed stable selected cluster IDs in node order. Its length is the retained capacity. */
-  output: GraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
   /** Borrowed retained count; may target an indirect instance-count word. */
-  count: GraphDataView<'uint32'>;
+  count: GPUGraphDataView<'uint32'>;
   /** Optional full selected count before output-capacity clamping. */
-  totalCount?: GraphDataView<'uint32'>;
+  totalCount?: GPUGraphDataView<'uint32'>;
   /** One when `totalCount` exceeds `output.length`, otherwise zero. */
-  overflow: GraphDataView<'uint32'>;
+  overflow: GPUGraphDataView<'uint32'>;
 };
 
 /**
@@ -132,10 +132,10 @@ export class GPUVirtualGeometrySelection {
   readonly id: string;
   readonly hierarchy: GPUVirtualGeometryHierarchy;
   readonly view: GPUVirtualGeometryView;
-  readonly output: GraphDataView<'uint32'>;
-  readonly count: GraphDataView<'uint32'>;
-  readonly totalCount?: GraphDataView<'uint32'>;
-  readonly overflow: GraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'uint32'>;
+  readonly count: GPUGraphDataView<'uint32'>;
+  readonly totalCount?: GPUGraphDataView<'uint32'>;
+  readonly overflow: GPUGraphDataView<'uint32'>;
   readonly plan: Readonly<GPUVirtualGeometrySelectionPlan>;
   private readonly ownedBuffers: Buffer[] = [];
   private addedToGraph = false;
@@ -220,8 +220,8 @@ export class GPUVirtualGeometrySelection {
   /** Adds initialization, breadth-level traversal, stable compaction, and bounded publication. */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     if (this.destroyed) {
       throw new Error(`${this.id} has been destroyed`);
     }
@@ -317,7 +317,7 @@ export class GPUVirtualGeometrySelection {
     id: string,
     format: T,
     length: number
-  ): GraphDataView<T> {
+  ): GPUGraphDataView<T> {
     const byteLength = Math.max(length, 1) * getGPUVectorFormatInfo(format).byteLength;
     const buffer = graph.device.createBuffer({id, byteLength, usage: Buffer.STORAGE});
     this.ownedBuffers.push(buffer);
@@ -329,10 +329,10 @@ export class GPUVirtualGeometrySelection {
 function addInitializePass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   selection: GPUVirtualGeometrySelection,
-  activeNodes: GraphDataView<'uint32'>,
-  selectedMask: GraphDataView<'uint32'>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  activeNodes: GPUGraphDataView<'uint32'>,
+  selectedMask: GPUGraphDataView<'uint32'>
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const source = /* wgsl */ `
 const NODE_COUNT: u32 = ${selection.plan.nodeCount}u;
 const ROOT_COUNT: u32 = ${selection.plan.rootCount}u;
@@ -368,9 +368,9 @@ const SELECTED_OFFSET: u32 = ${getViewElementOffset(selectedMask)}u;
 function addPackViewPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   selection: GPUVirtualGeometrySelection,
-  packedView: GraphDataView<'float32x4'>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  packedView: GPUGraphDataView<'float32x4'>
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const source = /* wgsl */ `
 const CAMERA_OFFSET: u32 = ${getViewElementOffset(selection.view.cameraPosition)}u;
 const SCALE_OFFSET: u32 = ${getViewElementOffset(selection.view.pixelProjectionScale)}u;
@@ -414,12 +414,12 @@ const OUTPUT_OFFSET: u32 = ${getViewElementOffset(packedView)}u;
 function addTraversalPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   selection: GPUVirtualGeometrySelection,
-  activeNodes: GraphDataView<'uint32'>,
-  selectedMask: GraphDataView<'uint32'>,
-  packedView: GraphDataView<'float32x4'>,
+  activeNodes: GPUGraphDataView<'uint32'>,
+  selectedMask: GPUGraphDataView<'uint32'>,
+  packedView: GPUGraphDataView<'float32x4'>,
   levelIndex: number
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const firstNode = selection.plan.levelOffsets[levelIndex];
   const levelEnd = selection.plan.levelOffsets[levelIndex + 1];
   const nodeCount = levelEnd - firstNode;
@@ -560,10 +560,10 @@ fn sphereVisible(center: vec3f, radius: f32) -> bool {
 function addFinalizePass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   selection: GPUVirtualGeometrySelection,
-  compactedClusterIds: GraphDataView<'uint32'>,
-  selectedTotalCount: GraphDataView<'uint32'>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  compactedClusterIds: GPUGraphDataView<'uint32'>,
+  selectedTotalCount: GPUGraphDataView<'uint32'>
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const totalCountBinding = selection.totalCount
     ? '@group(0) @binding(5) var<storage, read_write> publishedTotalCount: array<u32>;'
     : '';
@@ -615,7 +615,7 @@ ${totalCountBinding}
         {buffer: selection.count, usage: 'storage-write'},
         {buffer: selection.overflow, usage: 'storage-write'},
         ...(selection.totalCount
-          ? ([{buffer: selection.totalCount, usage: 'storage-write'}] as GraphBufferUse[])
+          ? ([{buffer: selection.totalCount, usage: 'storage-write'}] as GPUGraphBufferUse[])
           : [])
       ],
       bindings: {
@@ -640,12 +640,12 @@ function addKernelPass<Parameters>(
   props: {
     id: string;
     source: string;
-    resources: GraphBufferUse[];
-    bindings: Record<string, GraphDataView>;
+    resources: GPUGraphBufferUse[];
+    bindings: Record<string, GPUGraphDataView>;
     dispatchCount: number;
   }
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   nodes.push(
     lowerDispatchCommand<Parameters>({
       type: 'compute',

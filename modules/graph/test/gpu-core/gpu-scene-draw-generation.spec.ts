@@ -7,7 +7,7 @@ import {Buffer, type Device} from '@luma.gl/core';
 import {
   CompiledGPUCommandGraph,
   GPUCommandGraph,
-  type GraphDataView
+  type GPUGraphDataView
 } from '../../src/gpu-core/gpu-command-graph';
 import {DrawCommandBuffer} from '../../src/gpu-core/draw-command-buffer';
 import {GPUScene, GPU_SCENE_INVALID_REFERENCE} from '../../src/gpu-core/gpu-scene';
@@ -265,7 +265,7 @@ function makeScalar(
   device: Device,
   graph: GPUCommandGraph,
   id: string
-): {buffer: Buffer; view: GraphDataView<'uint32'>} {
+): {buffer: Buffer; view: GPUGraphDataView<'uint32'>} {
   const buffer = device.createBuffer({byteLength: 4, usage: STORAGE_USAGE});
   return {buffer, view: importUint32(graph, buffer, id, 1)};
 }
@@ -275,7 +275,7 @@ function importUint32(
   buffer: Buffer,
   id: string,
   length: number
-): GraphDataView<'uint32'> {
+): GPUGraphDataView<'uint32'> {
   const handle = graph.importBuffer(
     {id, byteLength: buffer.byteLength, usage: buffer.usage},
     buffer

@@ -5,7 +5,7 @@
 import {expect, it} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
 import {DrawCommandBuffer} from '../../src/gpu-core/draw-command-buffer';
-import {GPUCommandGraph, type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {
   GPURasterContourClassifier,
   GPURasterContours,
@@ -512,7 +512,7 @@ function importView<Format extends ContourFormat>(
   format: Format,
   length: number,
   byteOffset: number = 0
-): GraphDataView<Format> {
+): GPUGraphDataView<Format> {
   const handle = graph.importBuffer(
     {id, byteLength: buffer.byteLength, usage: buffer.usage},
     buffer

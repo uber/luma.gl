@@ -4,10 +4,10 @@
 
 import {
   lowerDispatchCommand,
-  type GPUDispatchBufferBinding
+  type GPUGraphDispatchBufferBinding
 } from '../gpu-core/gpu-declarative-command';
 import {addGPUCommandNodes} from '../gpu-core/gpu-command-node';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import type {GPUVolumeBufferChannel} from './types';
 import {
@@ -26,7 +26,10 @@ import {
 export type GPUVolumeThresholdOperation = 'above' | 'below' | 'range';
 
 /** Literal sample threshold, ordered literal range, or caller-owned GPU threshold values. */
-export type GPUVolumeThresholdValue = number | readonly [number, number] | GraphDataView<'float32'>;
+export type GPUVolumeThresholdValue =
+  | number
+  | readonly [number, number]
+  | GPUGraphDataView<'float32'>;
 
 /** Borrowed source samples and caller-owned uint32 destination for volume classification. */
 export type GPUVolumeThresholdProps = {
@@ -37,9 +40,9 @@ export type GPUVolumeThresholdProps = {
   /** Source samples are calibrated only after exact raw-format nodata rejection. */
   input: GPUVolumeBufferChannel;
   /** Caller-owned packed uint32 selection flags, canonicalized to zero or one. */
-  output: GraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
   /** Optional observation flags distinguishing invalid voxels from valid background. */
-  outputValidity?: GraphDataView<'uint32'>;
+  outputValidity?: GPUGraphDataView<'uint32'>;
   /** One value for above/below, or two ordered values for range. */
   threshold: GPUVolumeThresholdValue;
   /** Defaults to above. */
@@ -60,8 +63,8 @@ export class GPUVolumeThreshold {
   readonly height: number;
   readonly depth: number;
   readonly input: GPUVolumeBufferChannel;
-  readonly output: GraphDataView<'uint32'>;
-  readonly outputValidity?: GraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'uint32'>;
+  readonly outputValidity?: GPUGraphDataView<'uint32'>;
   readonly threshold: GPUVolumeThresholdValue;
   readonly operation: GPUVolumeThresholdOperation;
   readonly inclusive: boolean;
@@ -127,7 +130,7 @@ export class GPUVolumeThreshold {
       getVolumeFloatLiteral(this.threshold[0]);
       getVolumeFloatLiteral(this.threshold[1]);
     } else {
-      const threshold = this.threshold as GraphDataView<'float32'>;
+      const threshold = this.threshold as GPUGraphDataView<'float32'>;
       validateVolumeScalarView(
         threshold,
         'float32',
@@ -174,7 +177,7 @@ export class GPUVolumeThreshold {
       this.id
     );
 
-    const bindings: GPUDispatchBufferBinding[] = [
+    const bindings: GPUGraphDispatchBufferBinding[] = [
       {name: 'sourceValues', buffer: this.input.values, usage: 'storage-read'},
       {name: 'outputValues', buffer: this.output, usage: 'storage-write'}
     ];
@@ -201,7 +204,7 @@ export class GPUVolumeThreshold {
     ];
   }
 
-  private getShaderSource(gpuThreshold?: GraphDataView<'float32'>): string {
+  private getShaderSource(gpuThreshold?: GPUGraphDataView<'float32'>): string {
     const sourceValidity = this.input.validity;
     const validityDeclaration = sourceValidity
       ? `@group(0) @binding(2) var<storage, read> sourceValidity: array<u32>;\nconst SOURCE_VALIDITY_OFFSET: u32 = ${getViewElementOffset(sourceValidity)}u;`
@@ -282,8 +285,10 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
   }
 }
 
-function getGPUThreshold(threshold: GPUVolumeThresholdValue): GraphDataView<'float32'> | undefined {
+function getGPUThreshold(
+  threshold: GPUVolumeThresholdValue
+): GPUGraphDataView<'float32'> | undefined {
   return typeof threshold === 'number' || Array.isArray(threshold)
     ? undefined
-    : (threshold as GraphDataView<'float32'>);
+    : (threshold as GPUGraphDataView<'float32'>);
 }

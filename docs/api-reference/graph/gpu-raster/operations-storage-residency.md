@@ -357,7 +357,7 @@ one 228-byte GPU-to-CPU readback; no complete region table or label raster is co
 `GPURaster` combines caller-owned bands with explicit width, height, affine pixel transform,
 pixel interpretation, optional coordinate-reference-system identity, overview level, and tile
 origin. Supported scalar formats are `float32`, `uint32`, and `sint32`. A band uses exactly one
-borrowed representation: a packed `GraphDataView` buffer or a compatible single-mip texture view.
+borrowed representation: a packed `GPUGraphDataView` buffer or a compatible single-mip texture view.
 
 Band metadata can define:
 

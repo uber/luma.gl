@@ -6,7 +6,7 @@ import {expect, test, vi} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {GPUHashIndex, GPUHashIndexQuery} from '../../src/gpu-core/gpu-hash-index';
 import {GPUHashJoin} from '../../src/gpu-core/gpu-hash-join';
-import {GraphVectorView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUGraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {BatchConformanceFixture} from './batch-conformance-utils';
 import {getViewBindingRange} from '../../src/gpu-core/graph-data-view-utils';
 
@@ -87,8 +87,8 @@ test('hash family validates every chunk, including foreign empty chunks', () => 
   const {device, fixture, keys, indexProps, queryProps, joinProps} = setup();
   const foreign = new BatchConformanceFixture(device);
   try {
-    if (!(keys instanceof GraphVectorView)) throw new Error('Expected vector');
-    const invalid = new GraphVectorView({
+    if (!(keys instanceof GPUGraphVectorView)) throw new Error('Expected vector');
+    const invalid = new GPUGraphVectorView({
       ...keys,
       data: [...keys.data, foreign.output('empty', 'uint32', 0)]
     });
@@ -99,8 +99,8 @@ test('hash family validates every chunk, including foreign empty chunks', () => 
     ])
       expect(() => operation.getCommandNodes(fixture.graph)).toThrow(/target graph/);
     const output = queryProps.probes;
-    if (!(output instanceof GraphVectorView)) throw new Error('Expected vector');
-    const invalidOutput = new GraphVectorView({
+    if (!(output instanceof GPUGraphVectorView)) throw new Error('Expected vector');
+    const invalidOutput = new GPUGraphVectorView({
       ...output,
       data: [...output.data, foreign.output('empty-output', 'uint32', 0)]
     });
@@ -127,8 +127,8 @@ test('hash family rejects cross-chunk aliases, overlapping outputs, and invalid 
   const {device, fixture, keys, indexProps, queryProps, joinProps} = setup();
   try {
     const output = queryProps.values;
-    if (!(output instanceof GraphVectorView)) throw new Error('Expected vector');
-    const overlap = new GraphVectorView({
+    if (!(output instanceof GPUGraphVectorView)) throw new Error('Expected vector');
+    const overlap = new GPUGraphVectorView({
       ...output,
       data: [output.data[0], output.data[0], output.data[2]]
     });

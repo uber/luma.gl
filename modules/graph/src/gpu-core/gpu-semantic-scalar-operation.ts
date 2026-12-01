@@ -4,7 +4,7 @@
 
 import type {GPUGraphOperation} from './gpu-operation-definition';
 import type {GPUGraphOperationContract} from './gpu-operation-contract';
-import type {GPUGraphOperationInstance, GPUOperationMetadata} from './gpu-operation';
+import type {GPUGraphOperationInstance, GPUGraphOperationMetadata} from './gpu-operation';
 import type {GPUGraphScalar} from './gpu-graph-value';
 import type {
   GPUScalarArithmeticOperation,
@@ -29,9 +29,9 @@ export class GPUGraphScalarOperation implements GPUGraphOperationInstance {
   readonly left: GPUGraphScalar;
   readonly right?: GPUGraphScalar;
   readonly output: GPUGraphScalar;
-  readonly metadata: GPUOperationMetadata;
+  readonly metadata: GPUGraphOperationMetadata;
 
-  /** @deprecated Use `scalarArithmetic` or `scalarCompare` with graph.add() or .bind(). */
+  /** @deprecated Use `gpuScalarArithmetic` or `gpuScalarCompare` with graph.add() or .bind(). */
   constructor(props: {
     id?: string;
     operation: GPUScalarOperation;
@@ -56,7 +56,7 @@ export class GPUGraphScalarOperation implements GPUGraphOperationInstance {
   }
 }
 
-/** Configuration for {@link scalarArithmetic}. */
+/** Configuration for {@link gpuScalarArithmetic}. */
 export type GPUScalarArithmeticProps = {
   id?: string;
   operation: GPUScalarArithmeticOperation;
@@ -65,14 +65,14 @@ export type GPUScalarArithmeticProps = {
   output: GPUGraphScalar;
 };
 
-export const scalarArithmetic = {
+export const gpuScalarArithmetic = {
   type: 'scalar-operation',
   bind(props: GPUScalarArithmeticProps): GPUGraphScalarOperation {
     return new GPUGraphScalarOperation(props);
   }
 } as const satisfies GPUGraphOperation;
 
-/** Configuration for {@link scalarCompare}. */
+/** Configuration for {@link gpuScalarCompare}. */
 export type GPUScalarCompareProps = {
   id?: string;
   operation: GPUScalarComparisonOperation;
@@ -81,7 +81,7 @@ export type GPUScalarCompareProps = {
   output: GPUGraphScalar<'uint32'>;
 };
 
-export const scalarCompare = {
+export const gpuScalarCompare = {
   type: 'scalar-operation',
   bind(props: GPUScalarCompareProps): GPUGraphScalarOperation {
     return new GPUGraphScalarOperation(props);

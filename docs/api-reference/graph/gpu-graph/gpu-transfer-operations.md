@@ -90,7 +90,7 @@ operations belong to the reusable `compile(device)` interface.
 
 ## Copying concrete row views
 
-When composing a `GPUCommandGraph`, supply the source and destination `GraphDataView`
+When composing a `GPUCommandGraph`, supply the source and destination `GPUGraphDataView`
 for a single chunk. The graph derives the copy accesses and workload from the views.
 
 ```ts

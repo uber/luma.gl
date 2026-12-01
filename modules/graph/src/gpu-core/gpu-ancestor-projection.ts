@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
 import {type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import {GPUCommandGraph, type GraphDataView, GraphVectorView} from './gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView, GPUGraphVectorView} from './gpu-command-graph';
 import {
   getViewBinding,
   getViewElementOffset,
@@ -27,13 +27,13 @@ export type GPUAncestorProjectionProps = {
   /** Prefix for the generated command-graph node. */
   id?: string;
   /** One canonical parent node index per source row. */
-  parents: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  parents: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Current source-aligned, zero/nonzero visibility mask. */
-  visibility: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  visibility: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Optional one-row value that marks currently visible entries instead of any nonzero value. */
-  visibilityValue?: GraphDataView<'uint32'>;
+  visibilityValue?: GPUGraphDataView<'uint32'>;
   /** Caller-owned nearest-visible source index per node. */
-  output: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  output: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Maximum number of hidden canonical parent edges to follow. Defaults to 32. */
   maxDepth?: number;
   /** Sentinel returned for missing, cyclic, or out-of-range ancestry. */
@@ -51,13 +51,13 @@ export class GPUAncestorProjection {
   /** Prefix for the generated command-graph node. */
   readonly id: string;
   /** Canonical parent source IDs. */
-  readonly parents: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  readonly parents: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Current source-aligned visibility mask. */
-  readonly visibility: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  readonly visibility: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Optional exact visibility value, useful for generation-tagged sparse masks. */
-  readonly visibilityValue?: GraphDataView<'uint32'>;
+  readonly visibilityValue?: GPUGraphDataView<'uint32'>;
   /** Caller-owned resolved source IDs. */
-  readonly output: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  readonly output: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Maximum number of ancestry edges visited per source row. */
   readonly maxDepth: number;
   /** Sentinel for unresolved ancestry. */
@@ -118,14 +118,14 @@ export class GPUAncestorProjection {
   /** Adds one bounded, source-aligned projection pass without submitting GPU work. */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
+  ): readonly GPUCommandGraphNode<Parameters>[] {
     validateChunkViews(
       graph,
       [this.parents, this.visibility, ...(this.visibilityValue ? [this.visibilityValue] : [])],
       [this.output]
     );
     if (
-      [this.parents, this.visibility, this.output].some(view => view instanceof GraphVectorView)
+      [this.parents, this.visibility, this.output].some(view => view instanceof GPUGraphVectorView)
     ) {
       return getChunkedAncestorNodes(graph, this);
     }
@@ -134,16 +134,16 @@ export class GPUAncestorProjection {
 }
 
 type AtomicAncestorProjection = Omit<GPUAncestorProjection, 'parents' | 'visibility' | 'output'> & {
-  parents: GraphDataView<'uint32'>;
-  visibility: GraphDataView<'uint32'>;
-  output: GraphDataView<'uint32'>;
+  parents: GPUGraphDataView<'uint32'>;
+  visibility: GPUGraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
 };
 
 function getAtomicAncestorNodes<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   projection: AtomicAncestorProjection
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   if (
     projection.parents.buffer.graph !== graph ||
     projection.visibility.buffer.graph !== graph ||
@@ -252,8 +252,8 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
 function getChunkedAncestorNodes<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   projection: GPUAncestorProjection
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const output = getGraphDataRange(graph, projection.output, 0, projection.output.length);
   if (!output.length) return nodes;
   let current = createTransientVectorView(graph, `${projection.id}-current`, output);

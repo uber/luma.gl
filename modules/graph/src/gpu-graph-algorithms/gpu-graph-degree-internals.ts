@@ -4,8 +4,8 @@
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuGraph.
 
 import {lowerDispatchCommand} from '../gpu-core/gpu-declarative-command';
-import type {GPUComputeCommandNode} from '../gpu-core/gpu-command-node';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraphComputeNode} from '../gpu-core/gpu-command-node';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {
   type GPUBoundedDispatchLayout,
   getBoundedDispatchLayout,
@@ -55,7 +55,7 @@ export function getDegreeNodes<Parameters>(
     neighbors
   }: GPUGraphAlgorithmsDegreeViews,
   maxComputeWorkgroupsPerDimension: number
-): GPUComputeCommandNode<Parameters>[] {
+): GPUCommandGraphComputeNode<Parameters>[] {
   validatePackedUint32View(offsets, 'CSR offsets');
   validatePackedUint32View(output, 'Degree output');
   const vertexCount = output.length;
@@ -88,7 +88,7 @@ export function getDegreeNodes<Parameters>(
     {name: 'output', view: output},
     ...(slotCount === 0 ? [] : [{name: 'offsets', view: offsets}, ...maskInputs])
   ].map(({name, view}, location) => ({name, view, location, writable: name === 'output'}));
-  const read = (name: string, view: GraphDataView<'uint32'>, index: string) =>
+  const read = (name: string, view: GPUGraphDataView<'uint32'>, index: string) =>
     `${name}[${getViewElementOffset(view)}u + ${index}]`;
   const rowStart = read('offsets', offsets, 'index');
   const rowEnd = read('offsets', offsets, 'index + 1u');

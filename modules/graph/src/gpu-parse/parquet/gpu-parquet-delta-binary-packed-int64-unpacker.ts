@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Device} from '@luma.gl/core';
-import {GPUCommandGraph, type GraphDataView} from '../../gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../gpu-core/gpu-command-graph';
 import {
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource,
@@ -16,10 +16,10 @@ const WORKGROUP_SIZE = 256;
 
 export type GPUParquetDeltaBinaryPackedInt64UnpackerProps = {
   id?: string;
-  input: GraphDataView<'uint32'>;
-  miniBlockDescriptors: GraphDataView<'uint32'>;
-  outputDeltaLow: GraphDataView<'uint32'>;
-  outputDeltaHigh: GraphDataView<'uint32'>;
+  input: GPUGraphDataView<'uint32'>;
+  miniBlockDescriptors: GPUGraphDataView<'uint32'>;
+  outputDeltaLow: GPUGraphDataView<'uint32'>;
+  outputDeltaHigh: GPUGraphDataView<'uint32'>;
   encodedByteLength: number;
   valueCount: number;
   descriptorCount: number;

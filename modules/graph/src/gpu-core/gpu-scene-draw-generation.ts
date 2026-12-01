@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode} from './gpu-command-node';
 import {Buffer} from '@luma.gl/core';
 import {lowerDispatchCommand, getDispatchBufferBindings} from './gpu-declarative-command';
 import type {DrawCommandBufferView} from './draw-command-buffer';
-import {GPUCommandGraph, type GraphBufferUse, type GraphDataView} from './gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphBufferUse, type GPUGraphDataView} from './gpu-command-graph';
 import {
   createTransientView,
   doGraphDataViewsOverlap,
@@ -30,15 +30,15 @@ export type GPUSceneDrawGenerationProps = {
   /** Active flags and explicit command slots from one scene partition. */
   scene: GPUSceneDrawSource;
   /** Optional packed source-aligned visibility flags. Nonzero rows are visible. */
-  visibility?: GraphDataView<'uint32'>;
+  visibility?: GPUGraphDataView<'uint32'>;
   /** Imported indirect records whose geometry fields are already initialized. */
   commands: DrawCommandBufferView;
   /** Number of active visible records requesting a non-invalid command slot. */
-  requiredCount: GraphDataView<'uint32'>;
+  requiredCount: GPUGraphDataView<'uint32'>;
   /** Number of unique in-range command slots published successfully. */
-  publishedCount: GraphDataView<'uint32'>;
+  publishedCount: GPUGraphDataView<'uint32'>;
   /** Nonzero when a requested slot is out of range or claimed by more than one record. */
-  overflow: GraphDataView<'uint32'>;
+  overflow: GPUGraphDataView<'uint32'>;
 };
 
 /** CPU-visible storage and dispatch facts for {@link GPUSceneDrawGeneration}. */
@@ -61,11 +61,11 @@ export type GPUSceneDrawGenerationStats = {
 export class GPUSceneDrawGeneration {
   readonly id: string;
   readonly scene: GPUSceneDrawSource;
-  readonly visibility?: GraphDataView<'uint32'>;
+  readonly visibility?: GPUGraphDataView<'uint32'>;
   readonly commands: DrawCommandBufferView;
-  readonly requiredCount: GraphDataView<'uint32'>;
-  readonly publishedCount: GraphDataView<'uint32'>;
-  readonly overflow: GraphDataView<'uint32'>;
+  readonly requiredCount: GPUGraphDataView<'uint32'>;
+  readonly publishedCount: GPUGraphDataView<'uint32'>;
+  readonly overflow: GPUGraphDataView<'uint32'>;
   readonly stats: GPUSceneDrawGenerationStats;
 
   constructor(props: GPUSceneDrawGenerationProps) {
@@ -103,8 +103,8 @@ export class GPUSceneDrawGeneration {
   /** Adds deterministic initialize, eligibility, claim, and publish passes to the target graph. */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     if (!graph.device.features.has('indirect-first-instance')) {
       throw new Error(`${this.id} requires the indirect-first-instance device feature`);
     }
@@ -151,10 +151,10 @@ export class GPUSceneDrawGeneration {
 function addEligibilityPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   generation: GPUSceneDrawGeneration,
-  sceneRecords: GraphDataView<'uint32'>,
-  eligibility: GraphDataView<'uint32'>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  sceneRecords: GPUGraphDataView<'uint32'>,
+  eligibility: GPUGraphDataView<'uint32'>
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const dispatch = getDispatchLayout(
     generation.scene.flags.length,
     graph.device.limits.maxComputeWorkgroupsPerDimension
@@ -212,9 +212,9 @@ ${visibilityDeclaration}
 function addInitializePass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   generation: GPUSceneDrawGeneration,
-  owners: GraphDataView<'uint32'>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  owners: GPUGraphDataView<'uint32'>
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const recordWords = generation.commands.recordByteLength / UINT32_BYTE_LENGTH;
   const firstInstanceWord = recordWords - 1;
   const dispatch = getDispatchLayout(
@@ -278,10 +278,10 @@ const OVERFLOW_OFFSET: u32 = ${getViewElementOffset(generation.overflow)}u;
 function addClaimPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   generation: GPUSceneDrawGeneration,
-  eligibility: GraphDataView<'uint32'>,
-  owners: GraphDataView<'uint32'>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  eligibility: GPUGraphDataView<'uint32'>,
+  owners: GPUGraphDataView<'uint32'>
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const useSubgroups = getGPUShaderSubgroupStrategy(graph.device) === 'subgroups';
   const dispatch = getDispatchLayout(
     generation.scene.flags.length,
@@ -370,10 +370,10 @@ ${
 function addPublishPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   generation: GPUSceneDrawGeneration,
-  eligibility: GraphDataView<'uint32'>,
-  owners: GraphDataView<'uint32'>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  eligibility: GPUGraphDataView<'uint32'>,
+  owners: GPUGraphDataView<'uint32'>
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const useSubgroups = getGPUShaderSubgroupStrategy(graph.device) === 'subgroups';
   const recordWords = generation.commands.recordByteLength / UINT32_BYTE_LENGTH;
   const firstInstanceWord = recordWords - 1;
@@ -486,12 +486,12 @@ function addKernelPass<Parameters>(
   props: {
     id: string;
     source: string;
-    resources: GraphBufferUse[];
-    bindings: Record<string, GraphDataView>;
+    resources: GPUGraphBufferUse[];
+    bindings: Record<string, GPUGraphDataView>;
     dispatch: DispatchLayout;
   }
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   nodes.push(
     lowerDispatchCommand<Parameters>({
       type: 'compute',
@@ -511,7 +511,7 @@ function addKernelPass<Parameters>(
 function validateSceneSource(
   id: string,
   scene: GPUSceneDrawSource,
-  visibility?: GraphDataView<'uint32'>
+  visibility?: GPUGraphDataView<'uint32'>
 ): void {
   if (
     !Number.isSafeInteger(scene.recordCount) ||
@@ -538,7 +538,7 @@ function validateSceneSource(
   }
 }
 
-function validateSceneField(view: GraphDataView, name: string): void {
+function validateSceneField(view: GPUGraphDataView, name: string): void {
   if (
     view.format !== 'uint32' ||
     view.rowByteLength !== UINT32_BYTE_LENGTH ||

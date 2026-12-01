@@ -3,12 +3,12 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {assert, Buffer} from '@luma.gl/core';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {
   gpuCommandGraphContribution,
   type GPUCommandGraphContribution,
   type GPUCommandGraphContributor,
-  type GPUCommandNode
+  type GPUCommandGraphNode
 } from '../gpu-core/gpu-command-node';
 import {GPUSort} from '../gpu-core/gpu-sort';
 import {GPUScan} from '../gpu-core/gpu-scan';
@@ -21,7 +21,7 @@ export const GPU_POINT_CLOUD_OCTREE_NODE_STRIDE = 8;
 
 export type GPUPointCloudOctreeProps = {
   id?: string;
-  positions: GraphDataView<'float32x3'>;
+  positions: GPUGraphDataView<'float32x3'>;
   /** Native-coordinate cube. Both minimum and maximum faces are included. */
   origin: readonly [number, number, number];
   size: number;
@@ -32,11 +32,11 @@ export type GPUPointCloudOctreeProps = {
   /** Sample one point per occupied cell in a 2^samplingLevels grid per axis. Defaults to 2. */
   samplingLevels?: number;
   /** Source row IDs grouped into additive node ranges; capacity >= positions.length. */
-  pointIndices: GraphDataView<'uint32'>;
+  pointIndices: GPUGraphDataView<'uint32'>;
   /** Packed breadth-first node records. Capacity of positions.length nodes always suffices. */
-  nodes: GraphDataView<'uint32'>;
+  nodes: GPUGraphDataView<'uint32'>;
   /** Four words: required nodes, retained points, rejected points, overflow. Must use a separate buffer from nodes and pointIndices. */
-  status: GraphDataView<'uint32'>;
+  status: GPUGraphDataView<'uint32'>;
 };
 
 /**
@@ -93,13 +93,13 @@ export class GPUPointCloudOctree {
 
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
+  ): readonly GPUCommandGraphNode<Parameters>[] {
     const {positions, pointIndices, nodes: nodeData, status, origin, size} = this.props;
     validateChunkViews(graph, [positions], [pointIndices, nodeData, status]);
     const length = positions.length;
     const nodeCapacity = nodeData.length / GPU_POINT_CLOUD_OCTREE_NODE_STRIDE;
-    const commands: GPUCommandNode<Parameters>[] = [];
-    type Views = Record<string, GraphDataView<'uint32'>>;
+    const commands: GPUCommandGraphNode<Parameters>[] = [];
+    type Views = Record<string, GPUGraphDataView<'uint32'>>;
     const kernel = (
       name: string,
       count: number,
@@ -123,8 +123,8 @@ export class GPUPointCloudOctree {
       createTransientView(graph, `${this.id}-${name}`, 'uint32', count);
     const scan = (
       name: string,
-      input: GraphDataView<'uint32'>,
-      output: GraphDataView<'uint32'>
+      input: GPUGraphDataView<'uint32'>,
+      output: GPUGraphDataView<'uint32'>
     ) => {
       commands.push(
         ...new GPUScan({id: `${this.id}-${name}`, input, output}).getCommandNodes(graph)
@@ -367,9 +367,9 @@ export type GPUPointCloudOctreeContributionProps = Omit<
   'id' | 'pointIndices' | 'nodes' | 'status'
 > & {
   id: string;
-  pointIndices?: GraphDataView<'uint32'>;
-  nodes?: GraphDataView<'uint32'>;
-  status?: GraphDataView<'uint32'>;
+  pointIndices?: GPUGraphDataView<'uint32'>;
+  nodes?: GPUGraphDataView<'uint32'>;
+  status?: GPUGraphDataView<'uint32'>;
 };
 
 /** Packed additive node ranges, stable source point IDs, and four status words. */

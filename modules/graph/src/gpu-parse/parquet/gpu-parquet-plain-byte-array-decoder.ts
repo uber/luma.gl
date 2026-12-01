@@ -3,15 +3,15 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {GPUByteRangeGather} from '../../gpu-core/gpu-byte-range-gather';
-import {GPUCommandGraph, type GraphDataView} from '../../gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../gpu-core/gpu-command-graph';
 
 export type GPUParquetPlainByteArrayDecoderProps = {
   id?: string;
-  input: GraphDataView<'uint32'>;
-  sourceOffsets: GraphDataView<'uint32'>;
-  valueLengths: GraphDataView<'uint32'>;
-  valueOffsets: GraphDataView<'uint32'>;
-  output: GraphDataView<'uint32'>;
+  input: GPUGraphDataView<'uint32'>;
+  sourceOffsets: GPUGraphDataView<'uint32'>;
+  valueLengths: GPUGraphDataView<'uint32'>;
+  valueOffsets: GPUGraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
   encodedByteLength: number;
   outputByteLength: number;
 };

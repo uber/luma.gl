@@ -26,7 +26,7 @@ synchronization. Resource hazards and explicit dependencies determine execution 
 
 A `GPUGraphOperationInstance` declares `id`, `type`, and optional metadata. Its registered backend lowerer resolves
 logical resources and emits nodes. `GPUGraphCommandProducer` instead exposes
-`getCommandNodes(graph): readonly GPUGraphNode[]`. It may declare graph-owned scratch resources,
+`getCommandNodes(graph): readonly GPUCommandGraphEntry[]`. It may declare graph-owned scratch resources,
 but must not schedule nodes, encode, submit, or read back data while constructing them.
 
 Existing graph-bound primitives can be scheduled directly with

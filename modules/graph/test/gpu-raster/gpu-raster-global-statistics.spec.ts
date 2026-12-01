@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core';
-import {GPUCommandGraph, type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {
   GPURasterGlobalHistogramMerge,
   GPURasterGlobalInitialize,
@@ -440,7 +440,7 @@ function importView<Format extends GlobalFormat>(
   graph: GPUCommandGraph,
   entry: GuardedGlobalBuffer,
   format: Format
-): GraphDataView<Format> {
+): GPUGraphDataView<Format> {
   const handle = graph.importBuffer(
     {id: entry.buffer.id, byteLength: entry.buffer.byteLength, usage: entry.buffer.usage},
     entry.buffer

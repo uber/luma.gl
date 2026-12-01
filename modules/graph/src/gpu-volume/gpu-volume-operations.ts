@@ -6,7 +6,7 @@ import {assert} from '@luma.gl/core';
 import {createTransientView} from '../gpu-core/graph-data-view-utils';
 import {
   gpuCommand,
-  type GPUCommandOperationContext,
+  type GPUCommandContext,
   type GPUCommandProps
 } from '../gpu-core/gpu-command-operation';
 import {
@@ -14,7 +14,7 @@ import {
   type GPUCommandGraphContribution,
   type GPUCommandGraphContributor
 } from '../gpu-core/gpu-command-node';
-import {type GPUCommandGraph, type GraphDataView} from '../gpu-core/gpu-command-graph';
+import {type GPUCommandGraph, type GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {type GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
 import {GPUVolumeThreshold, type GPUVolumeThresholdProps} from './gpu-volume-threshold';
 import {
@@ -66,15 +66,15 @@ export type GPUVolumeThresholdContributionProps = Omit<
   'id' | 'output' | 'outputValidity'
 > & {
   id: string;
-  output?: GraphDataView<'uint32'>;
+  output?: GPUGraphDataView<'uint32'>;
   /** Pass true to allocate a validity view, or supply a borrowed view. */
-  outputValidity?: GraphDataView<'uint32'> | true;
+  outputValidity?: GPUGraphDataView<'uint32'> | true;
 };
 
 /** Borrowed threshold mask and optional validity from a command graph contribution. */
 export type GPUVolumeThresholdResult = {
-  readonly output: GraphDataView<'uint32'>;
-  readonly outputValidity?: GraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'uint32'>;
+  readonly outputValidity?: GPUGraphDataView<'uint32'>;
 };
 
 /** Produce a classification mask and optionally preserve observation validity. */
@@ -153,21 +153,21 @@ export type GPUVolumeMorphologyOperationProps = Omit<
 export type GPUVolumeMorphologyContributionProps = {
   id: string;
   operation: GPUVolumeMorphologyOperationProps['operation'];
-  outputValidity?: GraphDataView<'uint32'>;
+  outputValidity?: GPUGraphDataView<'uint32'>;
 } & (
   | (Omit<GPUVolumeBinaryMorphologyProps, 'id' | 'output' | 'outputValidity'> & {
-      output?: GraphDataView<'uint32'>;
+      output?: GPUGraphDataView<'uint32'>;
     })
   | (Omit<GPUVolumeGrayscaleMorphologyProps, 'id' | 'output' | 'outputValidity'> & {
-      output?: GraphDataView<'float32'>;
+      output?: GPUGraphDataView<'float32'>;
     })
 );
 
 /** Binary or grayscale morphology values and their observation flags. */
 export type GPUVolumeMorphologyResult<Format extends 'uint32' | 'float32' = 'uint32' | 'float32'> =
   {
-    readonly output: GraphDataView<Format>;
-    readonly outputValidity: GraphDataView<'uint32'>;
+    readonly output: GPUGraphDataView<Format>;
+    readonly outputValidity: GPUGraphDataView<'uint32'>;
   };
 
 const MORPHOLOGY = {
@@ -284,19 +284,19 @@ export type GPUVolumeConnectedComponentsContributionProps = Omit<
   'id' | 'output' | 'outputValidity' | 'converged' | 'iterationCount'
 > & {
   id: string;
-  output?: GraphDataView<'uint32'>;
-  outputValidity?: GraphDataView<'uint32'>;
-  converged?: GraphDataView<'uint32'>;
+  output?: GPUGraphDataView<'uint32'>;
+  outputValidity?: GPUGraphDataView<'uint32'>;
+  converged?: GPUGraphDataView<'uint32'>;
   /** Pass true to allocate an iteration counter, or supply a borrowed view. */
-  iterationCount?: GraphDataView<'uint32'> | true;
+  iterationCount?: GPUGraphDataView<'uint32'> | true;
 };
 
 /** Sparse labels, observation validity, and stabilization diagnostics. */
 export type GPUVolumeConnectedComponentsResult = {
-  readonly output: GraphDataView<'uint32'>;
-  readonly outputValidity: GraphDataView<'uint32'>;
-  readonly converged: GraphDataView<'uint32'>;
-  readonly iterationCount?: GraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'uint32'>;
+  readonly outputValidity: GPUGraphDataView<'uint32'>;
+  readonly converged: GPUGraphDataView<'uint32'>;
+  readonly iterationCount?: GPUGraphDataView<'uint32'>;
 };
 
 /** Label connected voxels with sparse one-based roots and fail-closed validity. */
@@ -391,13 +391,13 @@ export type GPUVolumeRegionMeasurementsContributionProps = Omit<
   /** Defaults to the supplied output length or the voxel count. */
   capacity?: number;
   output?: GPUVolumeRegionMeasurementOutputs;
-  overflow?: GraphDataView<'uint32'>;
+  overflow?: GPUGraphDataView<'uint32'>;
 };
 
 /** Counts and bounds indexed by sparse label, plus the overflow flag. */
 export type GPUVolumeRegionMeasurementsResult = {
   readonly output: Readonly<GPUVolumeRegionMeasurementOutputs>;
-  readonly overflow: GraphDataView<'uint32'>;
+  readonly overflow: GPUGraphDataView<'uint32'>;
 };
 
 /** Produce populations, bounds, and capacity overflow without reading labels back. */
@@ -526,10 +526,7 @@ function bindVolumeOperation(
   });
 }
 
-function resolveView<Format extends VolumeVectorFormat>(
-  context: GPUCommandOperationContext,
-  name: string
-) {
+function resolveView<Format extends VolumeVectorFormat>(context: GPUCommandContext, name: string) {
   const vector = context.resolveVector<Format>(name);
   // Each dense grid and each measurement destination uses one packed storage view.
   assert(vector.data.length === 1);
@@ -537,7 +534,7 @@ function resolveView<Format extends VolumeVectorFormat>(
 }
 
 function resolveChannel<Format extends GPUVolumeScalarFormat = GPUVolumeScalarFormat>(
-  context: GPUCommandOperationContext,
+  context: GPUCommandContext,
   {values, validity, ...calibration}: GPUVolumeChannelBinding
 ): GPUVolumeBufferChannel<Format> {
   const view = resolveView<Format>(context, values);

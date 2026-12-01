@@ -23,9 +23,9 @@ import {
   type GPUCommandGraphExecution,
   type GPUGraphFrame,
   type GPUCommandGraphStats,
-  type GraphBufferHandle,
-  type GraphDataView,
-  type GraphImportedBuffer
+  type GPUGraphBufferHandle,
+  type GPUGraphDataView,
+  type GPUGraphImportedBuffer
 } from '@luma.gl/graph/gpu-graph';
 import {GPUSort} from '@luma.gl/graph/gpu-primitives';
 import type {GPUVector} from '@luma.gl/graph/gpu-data';
@@ -702,7 +702,7 @@ export class GPUSplatGraphRenderer {
       this.allocatedSplatCapacity
     );
 
-    let firstUniform: GraphBufferHandle | undefined;
+    let firstUniform: GPUGraphBufferHandle | undefined;
     for (let batchIndex = 0; batchIndex < this.allocatedBatchCapacity; batchIndex++) {
       const uniformBuffer = this.device.createBuffer({
         id: `gaussian-splat-graph-uniforms-${batchIndex}`,
@@ -816,9 +816,9 @@ export class GPUSplatGraphRenderer {
 
   private addInitializationPass(
     graph: GPUCommandGraph,
-    sourceIndices: GraphDataView<'uint32'>,
-    depthKeys: GraphDataView<'uint32'>,
-    drawCommands: GraphBufferHandle,
+    sourceIndices: GPUGraphDataView<'uint32'>,
+    depthKeys: GPUGraphDataView<'uint32'>,
+    drawCommands: GPUGraphBufferHandle,
     rowCount: number
   ): void {
     const shader = /* wgsl */ `
@@ -870,12 +870,12 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
     graph: GPUCommandGraph,
     props: {
       batchIndex: number;
-      projectedRecords: GraphBufferHandle;
-      depthKeys: GraphDataView<'uint32'>;
-      drawCommands: GraphBufferHandle;
-      uniforms: GraphBufferHandle;
+      projectedRecords: GPUGraphBufferHandle;
+      depthKeys: GPUGraphDataView<'uint32'>;
+      drawCommands: GPUGraphBufferHandle;
+      uniforms: GPUGraphBufferHandle;
     }
-  ): GraphBufferHandle {
+  ): GPUGraphBufferHandle {
     const {batchIndex, projectedRecords, depthKeys, drawCommands, uniforms} = props;
     const positions = this.importSourceSlotBuffer(graph, batchIndex, 'positions', 12);
     const scales = this.importSourceSlotBuffer(graph, batchIndex, 'scales', 12);
@@ -932,13 +932,13 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
     graph: GPUCommandGraph,
     props: {
       batchIndex: number;
-      positions: GraphBufferHandle;
-      projectedRecords: GraphBufferHandle;
-      depthKeys: GraphDataView<'uint32'>;
-      drawCommands: GraphBufferHandle;
-      semanticSelections: GraphBufferHandle;
-      uniforms: GraphBufferHandle;
-      featureUniforms: GraphBufferHandle;
+      positions: GPUGraphBufferHandle;
+      projectedRecords: GPUGraphBufferHandle;
+      depthKeys: GPUGraphDataView<'uint32'>;
+      drawCommands: GPUGraphBufferHandle;
+      semanticSelections: GPUGraphBufferHandle;
+      uniforms: GPUGraphBufferHandle;
+      featureUniforms: GPUGraphBufferHandle;
     }
   ): void {
     const {
@@ -1092,8 +1092,8 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
     }
   }
 
-  private getSourceBufferOverrides(): Record<string, GraphImportedBuffer> {
-    const overrides: Record<string, GraphImportedBuffer> = {};
+  private getSourceBufferOverrides(): Record<string, GPUGraphImportedBuffer> {
+    const overrides: Record<string, GPUGraphImportedBuffer> = {};
     for (const [batchIndex, batch] of this.batches.entries()) {
       if (batch.length === 0) {
         continue;
@@ -1136,7 +1136,7 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
     batchIndex: number,
     columnName: SourceSlotColumnName,
     minimumByteLength: number
-  ): GraphBufferHandle {
+  ): GPUGraphBufferHandle {
     const sourceId = getSourceSlotBufferId(batchIndex, columnName);
     const placeholder = this.createOwnedBuffer(`${sourceId}-placeholder`, minimumByteLength);
     return graph.importBuffer(
@@ -1192,7 +1192,7 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
     return buffer;
   }
 
-  private importOwnedBuffer(graph: GPUCommandGraph, buffer: Buffer): GraphBufferHandle {
+  private importOwnedBuffer(graph: GPUCommandGraph, buffer: Buffer): GPUGraphBufferHandle {
     return graph.importBuffer(
       {id: buffer.id, byteLength: buffer.byteLength, usage: buffer.usage},
       buffer
@@ -1203,7 +1203,7 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
     graph: GPUCommandGraph,
     buffer: Buffer,
     length: number
-  ): GraphDataView<'uint32'> {
+  ): GPUGraphDataView<'uint32'> {
     return graph.createDataView(this.importOwnedBuffer(graph, buffer), {format: 'uint32', length});
   }
 

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUCommandNode} from './gpu-command-node';
+import type {GPUCommandGraphNode} from './gpu-command-node';
 import type {GPUCommandGraph} from './gpu-command-graph';
 import {GPUGather, getGatherCommandNodes, type GPUGatherProps} from './gpu-gather';
 
@@ -29,7 +29,7 @@ export class GPUUint32Gather extends GPUGather<'uint32'> {
 
   override getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
+  ): readonly GPUCommandGraphNode<Parameters>[] {
     return getGatherCommandNodes(graph, this, this.invalidValue, 'GPUUint32Gather');
   }
 }

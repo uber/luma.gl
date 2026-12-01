@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {valueDescriptors} from '../gpu-core/gpu-graph-value';
+
 /** GPU graph authoring and command execution. */
 export {
   GPUCommandGraph,
@@ -9,12 +11,12 @@ export {
   GPUCommandGraphEncoding,
   GPUCommandGraphExecution,
   getGPUCommandGraphExecutionPlan,
-  GraphBufferHandle,
-  GraphDataView,
-  GraphExternalTextureHandle,
-  GraphTextureHandle,
-  GraphTextureView,
-  GraphVectorView
+  GPUGraphBufferHandle,
+  GPUGraphDataView,
+  GPUGraphExternalTextureHandle,
+  GPUGraphTextureHandle,
+  GPUGraphTextureView,
+  GPUGraphVectorView
 } from '../gpu-core/gpu-command-graph';
 export type {
   GPUCommandGraphCompileContext,
@@ -45,23 +47,23 @@ export type {
   GPUCommandGraphStats,
   GPUCommandGraphEncodingStats,
   GPUCommandGraphTimingReport,
-  GraphBufferDescriptor,
-  GraphBufferUsage,
-  GraphBufferUse,
-  GraphExternalTextureBinding,
-  GraphExternalTextureDescriptor,
-  GraphExternalTextureUse,
-  GraphFrameTextureBinding,
-  GraphImportedBuffer,
-  GraphImportedTexture,
-  GraphRenderPassAttachments,
-  GraphResourceUse,
-  GraphTextureAspect,
-  GraphTextureDescriptor,
-  GraphTextureDimension,
-  GraphTextureUsage,
-  GraphTextureUse,
-  GraphTextureViewProps,
+  GPUGraphBufferDescriptor,
+  GPUGraphBufferUsage,
+  GPUGraphBufferUse,
+  GPUGraphExternalTextureBinding,
+  GPUGraphExternalTextureDescriptor,
+  GPUGraphExternalTextureUse,
+  GPUGraphFrameTextureBinding,
+  GPUGraphImportedBuffer,
+  GPUGraphImportedTexture,
+  GPUGraphRenderPassAttachments,
+  GPUGraphResourceUse,
+  GPUGraphTextureAspect,
+  GPUGraphTextureAllocationDescriptor,
+  GPUGraphTextureDimension,
+  GPUGraphTextureUsage,
+  GPUGraphTextureUse,
+  GPUGraphTextureViewProps,
   GPUCommandGraphExecutionBudget,
   GPUCommandGraphExecutionLatencyPriority,
   GPUCommandGraphExecutionPublicationPolicy,
@@ -78,7 +80,7 @@ export {
   GPUGraphScalar,
   GPUGraphVector,
   GPUGraphTexture,
-  GPUGraphTextureView
+  GPUGraphTextureViewRef
 } from '../gpu-core/gpu-graph-value';
 export type {
   GPUGraphScalarFormat,
@@ -115,7 +117,7 @@ export {gpuCommandGraphContribution} from '../gpu-core/gpu-command-node';
 export type {
   GPUCommandGraphContribution,
   GPUCommandGraphContributor,
-  GPUGraphNode
+  GPUCommandGraphEntry
 } from '../gpu-core/gpu-command-node';
 export type {
   GPUGraphStep,
@@ -137,26 +139,12 @@ export type {
 
 export {CompiledGPUGraph, PreparedGPUGraphExecution} from '../gpu-core/compiled-gpu-graph';
 
-export {cpuCallback, GPUCPUOperation} from '../gpu-core/gpu-cpu-operation';
-export type {
-  GPUCPUOperationProps,
-  GPUCPUArray,
-  GPUCPUVector,
-  GPUCPUResult
-} from '../gpu-core/gpu-cpu-operation';
+export {cpuCallback} from '../gpu-core/gpu-cpu-operation';
+export type {GPUCPUArray, GPUCPUVector, GPUCPUResult} from '../gpu-core/gpu-cpu-operation';
 
-export {
-  gpuGroupAggregate,
-  GPUGraphGroupAggregation,
-  gpuReduce,
-  GPUGraphReduction
-} from '../gpu-core/gpu-semantic-aggregation-operation';
-export type {
-  GPUGraphGroupAggregationProps,
-  GPUGraphReductionProps
-} from '../gpu-core/gpu-semantic-aggregation-operation';
+export {gpuGroupAggregate, gpuReduce} from '../gpu-core/gpu-semantic-aggregation-operation';
 
-export type {GPUFullscreenDrawNode} from '../gpu-core/gpu-fullscreen-command';
+export type {GPUGraphFullscreenDrawNode} from '../gpu-core/gpu-fullscreen-command';
 export {GPURenderInputs} from '../gpu-core/gpu-render-inputs';
 export type {GPURenderInputsProps} from '../gpu-core/gpu-render-inputs';
 
@@ -172,46 +160,23 @@ export type {
   GPUGraphOperationBindings
 } from '../gpu-core/gpu-operation-definition';
 
-export {gpuExpression, GPUExpressionOperation} from '../gpu-core/gpu-expression-operation';
+export {gpuExpression} from '../gpu-core/gpu-expression-operation';
 
-export type {
-  GPUExpressionProps,
-  GPUExpressionOperationProps,
-  GPUExpressionAST
-} from '../gpu-core/gpu-expression-operation';
+export type {GPUExpressionProps, GPUExpressionAST} from '../gpu-core/gpu-expression-operation';
 
 export type {GPUGraphRunBindings, GPUGraphRunOptions} from '../gpu-core/gpu-expression-plan';
 
-export {
-  gpuUpload,
-  GPUUploadOperation,
-  gpuCopy,
-  GPUCopyOperation
-} from '../gpu-core/gpu-transfer-operation';
+export {gpuUpload, gpuCopy} from '../gpu-core/gpu-transfer-operation';
 
-export {
-  gpuDrawFullscreen,
-  GPUFullscreenDrawOperation
-} from '../gpu-core/gpu-fullscreen-draw-operation';
+export {gpuDrawFullscreen} from '../gpu-core/gpu-fullscreen-draw-operation';
 
-export type {
-  GPUDrawFullscreenProps,
-  GPUFullscreenDrawOperationProps
-} from '../gpu-core/gpu-fullscreen-draw-operation';
+export type {GPUDrawFullscreenProps} from '../gpu-core/gpu-fullscreen-draw-operation';
 
-export type {
-  GPUUploadProps,
-  GPUUploadOperationProps,
-  GPUCopyProps,
-  GPUCopyOperationProps
-} from '../gpu-core/gpu-transfer-operation';
+export type {GPUUploadProps, GPUCopyProps} from '../gpu-core/gpu-transfer-operation';
 
-export {gpuCompact, GPUCompactionOperation} from '../gpu-core/gpu-compaction-operation';
+export {gpuCompact} from '../gpu-core/gpu-compaction-operation';
 
-export type {
-  GPUCompactProps,
-  GPUCompactionOperationProps
-} from '../gpu-core/gpu-compaction-operation';
+export type {GPUCompactProps} from '../gpu-core/gpu-compaction-operation';
 
 export {GPUGraphState} from '../gpu-core/gpu-graph-state';
 
@@ -232,37 +197,25 @@ export type {
   GPUReduceProps
 } from '../gpu-core/gpu-semantic-aggregation-operation';
 
-export {gpuCommand, GPUCommandOperation} from '../gpu-core/gpu-command-operation';
+export {gpuCommand} from '../gpu-core/gpu-command-operation';
 
-export type {
-  GPUCommandProps,
-  GPUCommandOperationProps,
-  GPUCommandOperationContext
-} from '../gpu-core/gpu-command-operation';
+export type {GPUCommandProps, GPUCommandContext} from '../gpu-core/gpu-command-operation';
 
-export type {GPUCommandNodeProducer, GPURenderCommandNode} from '../gpu-core/gpu-command-node';
+export type {GPUCommandGraphNodeProducer} from '../gpu-core/gpu-command-node';
 
 export {GPUGraphFrame, GPUGraphFrameHistory} from '../gpu-core/gpu-graph-frame-history';
 
 export type {GPUGraphFrameHistoryTexture} from '../gpu-core/gpu-graph-frame-history';
 
-export {GPUGraphScalarLiteral} from '../gpu-core/gpu-semantic-state-operation';
-
 export {GPUGraphTraversal} from '../gpu-core/gpu-graph-traversal';
 
-export {
-  GPUGraphVectorMADD,
-  gpuDotProduct,
-  gpuMultiplyAdd
-} from '../gpu-core/gpu-semantic-vector-operation';
+export {gpuDotProduct, gpuMultiplyAdd} from '../gpu-core/gpu-semantic-vector-operation';
 
 export type {GPUIncrementalBatch} from '../gpu-core/gpu-incremental-execution';
 
 export {GPUIncrementalExecution} from '../gpu-core/gpu-incremental-execution';
 
 export {GPUIterationBatch} from '../gpu-core/gpu-iteration-batch';
-
-export {GPURenderOperation} from '../gpu-core/gpu-render-operation';
 
 export type {GPURenderOperationResources} from '../gpu-core/gpu-render-operation';
 
@@ -281,11 +234,11 @@ export {gpuIf, gpuLoop} from '../gpu-core/gpu-control-flow-operation';
 export type {
   GPUIfProps,
   GPULoopProps,
-  GPUOperationPredicate
+  GPUGraphPredicate
 } from '../gpu-core/gpu-control-flow-operation';
 export {gpuScalarLiteral} from '../gpu-core/gpu-semantic-state-operation';
 export type {GPUScalarLiteralProps} from '../gpu-core/gpu-semantic-state-operation';
-export {scalarArithmetic, scalarCompare} from '../gpu-core/gpu-semantic-scalar-operation';
+export {gpuScalarArithmetic, gpuScalarCompare} from '../gpu-core/gpu-semantic-scalar-operation';
 export type {
   GPUScalarArithmeticProps,
   GPUScalarCompareProps
@@ -343,7 +296,14 @@ export type {DrawCommandBufferProps} from '../gpu-core/draw-command-buffer';
 export type {DispatchCommandBufferProps} from '../gpu-core/dispatch-command-buffer';
 
 export type {
-  GPUCopyRowsNode,
-  GPUCopyTextureNode,
-  GPUDispatchNode
+  GPUGraphCopyRowsNode,
+  GPUGraphCopyTextureNode,
+  GPUGraphDispatchNode
 } from '../gpu-core/gpu-declarative-command';
+
+// Deprecated Deck alpha.3 compatibility exports. Keep on the 10.0 patch line.
+/** @deprecated Pass scalar, vector or texture descriptors directly to the graph. */
+export const gpuGraph = {...valueDescriptors};
+
+/** @deprecated Use `graph.add(gpuGroupAggregate, props)` or `gpuGroupAggregate.bind(props)`. */
+export {GPUGraphGroupAggregation} from '../gpu-core/gpu-semantic-aggregation-operation';

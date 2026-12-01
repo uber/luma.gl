@@ -7,7 +7,7 @@ import {setGPUComputeDispatchWorkgroups} from '../gpu-core/gpu-command-dispatch-
 import {assert, Buffer, type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import {dggs} from '@luma.gl/shaders';
-import {GPUCommandGraph, type GraphDataView} from '../gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {gpuCommand} from '../gpu-core/gpu-command-operation';
 import {
   gpuCommandGraphContribution,
@@ -40,9 +40,9 @@ export type DGGSCellFamily = 'h3' | 'a5';
 export type GPUDGGSCellProjectionProps = {
   id?: string;
   family: 'h3' | 'a5';
-  cells: GraphDataView<'uint32x2'>;
-  output: GraphDataView<DGGSCellProjectionOutputFormat>;
-  validity?: GraphDataView<'uint32'>;
+  cells: GPUGraphDataView<'uint32x2'>;
+  output: GPUGraphDataView<DGGSCellProjectionOutputFormat>;
+  validity?: GPUGraphDataView<'uint32'>;
   projection?: DGGSCellProjectionKind;
   wordOrder?: DGGSCellWordOrder;
 };
@@ -56,9 +56,9 @@ type NormalizedDGGSCellProjectionProps = Required<
 export class GPUDGGSCellProjection {
   readonly id: string;
   readonly family: DGGSCellFamily;
-  readonly cells: GraphDataView<'uint32x2'>;
-  readonly output: GraphDataView<DGGSCellProjectionOutputFormat>;
-  readonly validity?: GraphDataView<'uint32'>;
+  readonly cells: GPUGraphDataView<'uint32x2'>;
+  readonly output: GPUGraphDataView<DGGSCellProjectionOutputFormat>;
+  readonly validity?: GPUGraphDataView<'uint32'>;
   readonly projection: DGGSCellProjectionKind;
   readonly wordOrder: DGGSCellWordOrder;
 
@@ -96,17 +96,17 @@ export type GPUDGGSCellProjectionContributionProps = Omit<
   'id' | 'output' | 'validity'
 > & {
   id: string;
-  output?: GraphDataView<DGGSCellProjectionOutputFormat>;
+  output?: GPUGraphDataView<DGGSCellProjectionOutputFormat>;
   /** Pass true to allocate validity flags or supply a destination view. */
-  validity?: true | GraphDataView<'uint32'>;
+  validity?: true | GPUGraphDataView<'uint32'>;
 };
 
 /** One projected center per cell and optional flags distinguishing invalid cells from zeros. */
 export type GPUDGGSCellProjectionResult<
   Format extends DGGSCellProjectionOutputFormat = DGGSCellProjectionOutputFormat
 > = {
-  readonly output: GraphDataView<Format>;
-  readonly validity?: GraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<Format>;
+  readonly validity?: GPUGraphDataView<'uint32'>;
 };
 
 /** Project H3 or A5 cell centers into geographic coordinates or unit vectors. */

@@ -6,7 +6,7 @@ import type {GPUVectorFormat} from '@luma.gl/graph/gpu-data';
 import {GPUDataEvaluator} from './operation/gpu-data-evaluator';
 import {GPUVectorEvaluator} from './operation/gpu-vector-evaluator';
 import {getGPUDataEvaluatorFormat} from './operation/gpu-evaluator-inspection';
-import type {GPUGraphOperationInstance, GPUOperationMetadata} from '../gpu-core/gpu-operation';
+import type {GPUGraphOperationInstance, GPUGraphOperationMetadata} from '../gpu-core/gpu-operation';
 
 export type GPUSimpleGraphEvaluator = GPUDataEvaluator | GPUVectorEvaluator;
 
@@ -24,7 +24,7 @@ export class GPUSimpleGraphOperation<
     this.evaluator = props.evaluator;
   }
 
-  get metadata(): GPUOperationMetadata {
+  get metadata(): GPUGraphOperationMetadata {
     return {
       outputs: [
         {

@@ -498,7 +498,7 @@ try {
   type RasterDeviceLimits,
   type RasterDispatchStripe
 } from '@luma.gl/graph/gpu-raster';
-import type {CompiledGPUCommandGraph, GraphDataView} from '@luma.gl/graph/gpu-graph';
+import type {CompiledGPUCommandGraph, GPUGraphDataView} from '@luma.gl/graph/gpu-graph';
 import type {GPUReductionMask} from '@luma.gl/graph/gpu-primitives';
 
 // Experimental raster builders retain their own mutation API until their domain migration.
@@ -814,8 +814,8 @@ const supportedMorphologyNoDataPolicies: readonly GPURasterMorphologyNoDataPolic
   'propagate',
   'ignore'
 ];
-const binaryMorphologyOutput: GraphDataView<'uint32'> = binaryMorphologyOptions.output;
-const grayscaleMorphologyOutput: GraphDataView<'float32'> = grayscaleMorphologyOptions.output;
+const binaryMorphologyOutput: GPUGraphDataView<'uint32'> = binaryMorphologyOptions.output;
+const grayscaleMorphologyOutput: GPUGraphDataView<'float32'> = grayscaleMorphologyOptions.output;
 const binaryMorphologyInputFormat: 'uint32' = binaryMorphologyOptions.input.format;
 const supportedTileCoordinateSpaces: readonly GPURasterTileCoordinateSpace[] = [
   'level',
@@ -829,104 +829,104 @@ const exactTileDownsample: readonly [number, number] = tileLevel.downsample;
 const decodedTileBounds: GPURasterPixelBounds = decodedTile.pixelBounds;
 const decodedLevelZeroBounds: GPURasterPixelBounds = decodedTile.levelZeroBounds;
 const componentForegroundInput: GPURasterBufferBand<'uint32'> = connectedComponentsOptions.input;
-const sparseComponentLabels: GraphDataView<'uint32'> = connectedComponentsOptions.output;
-const componentObservationValidity: GraphDataView<'uint32'> =
+const sparseComponentLabels: GPUGraphDataView<'uint32'> = connectedComponentsOptions.output;
+const componentObservationValidity: GPUGraphDataView<'uint32'> =
   connectedComponentsOptions.outputValidity;
-const componentConvergence: GraphDataView<'uint32'> = connectedComponentsOptions.converged;
-const optionalComponentIterationCount: GraphDataView<'uint32'> | undefined =
+const componentConvergence: GPUGraphDataView<'uint32'> = connectedComponentsOptions.converged;
+const optionalComponentIterationCount: GPUGraphDataView<'uint32'> | undefined =
   connectedComponentsOptions.iterationCount;
 const optionalComponentConnectivity: GPURasterConnectivity | undefined =
   connectedComponentsOptions.connectivity;
 const optionalMaximumComponentIterations: number | undefined =
   connectedComponentsOptions.maximumIterations;
 const declaredComponentInput: GPURasterBufferBand<'uint32'> = connectedComponents.input;
-const declaredComponentOutput: GraphDataView<'uint32'> = connectedComponents.output;
-const declaredComponentValidity: GraphDataView<'uint32'> = connectedComponents.outputValidity;
-const declaredComponentConvergence: GraphDataView<'uint32'> = connectedComponents.converged;
-const declaredComponentIterationCount: GraphDataView<'uint32'> | undefined =
+const declaredComponentOutput: GPUGraphDataView<'uint32'> = connectedComponents.output;
+const declaredComponentValidity: GPUGraphDataView<'uint32'> = connectedComponents.outputValidity;
+const declaredComponentConvergence: GPUGraphDataView<'uint32'> = connectedComponents.converged;
+const declaredComponentIterationCount: GPUGraphDataView<'uint32'> | undefined =
   connectedComponents.iterationCount;
 const declaredComponentConnectivity: GPURasterConnectivity = connectedComponents.connectivity;
 const declaredMaximumComponentIterations: number = connectedComponents.maximumIterations;
-const denseComponentSparseInput: GraphDataView<'uint32'> = denseComponentsOptions.input;
-const denseComponentInputValidity: GraphDataView<'uint32'> = denseComponentsOptions.inputValidity;
-const denseComponentInputConvergence: GraphDataView<'uint32'> = denseComponentsOptions.converged;
-const denseComponentLabels: GraphDataView<'uint32'> = denseComponentsOptions.output;
-const denseComponentObservationValidity: GraphDataView<'uint32'> =
+const denseComponentSparseInput: GPUGraphDataView<'uint32'> = denseComponentsOptions.input;
+const denseComponentInputValidity: GPUGraphDataView<'uint32'> = denseComponentsOptions.inputValidity;
+const denseComponentInputConvergence: GPUGraphDataView<'uint32'> = denseComponentsOptions.converged;
+const denseComponentLabels: GPUGraphDataView<'uint32'> = denseComponentsOptions.output;
+const denseComponentObservationValidity: GPUGraphDataView<'uint32'> =
   denseComponentsOptions.outputValidity;
-const boundedDenseComponentCount: GraphDataView<'uint32'> = denseComponentsOptions.componentCount;
-const denseComponentOverflow: GraphDataView<'uint32'> = denseComponentsOptions.overflow;
-const optionalRequiredDenseComponentCount: GraphDataView<'uint32'> | undefined =
+const boundedDenseComponentCount: GPUGraphDataView<'uint32'> = denseComponentsOptions.componentCount;
+const denseComponentOverflow: GPUGraphDataView<'uint32'> = denseComponentsOptions.overflow;
+const optionalRequiredDenseComponentCount: GPUGraphDataView<'uint32'> | undefined =
   denseComponentsOptions.requiredComponentCount;
 const optionalDenseComponentCapacity: number | undefined = denseComponentsOptions.capacity;
-const declaredDenseComponentInput: GraphDataView<'uint32'> = denseComponents.input;
-const declaredDenseComponentInputValidity: GraphDataView<'uint32'> = denseComponents.inputValidity;
-const declaredDenseComponentConvergence: GraphDataView<'uint32'> = denseComponents.converged;
-const declaredDenseComponentOutput: GraphDataView<'uint32'> = denseComponents.output;
-const declaredDenseComponentValidity: GraphDataView<'uint32'> = denseComponents.outputValidity;
-const declaredDenseComponentCount: GraphDataView<'uint32'> = denseComponents.componentCount;
-const declaredDenseComponentOverflow: GraphDataView<'uint32'> = denseComponents.overflow;
-const declaredRequiredDenseComponentCount: GraphDataView<'uint32'> | undefined =
+const declaredDenseComponentInput: GPUGraphDataView<'uint32'> = denseComponents.input;
+const declaredDenseComponentInputValidity: GPUGraphDataView<'uint32'> = denseComponents.inputValidity;
+const declaredDenseComponentConvergence: GPUGraphDataView<'uint32'> = denseComponents.converged;
+const declaredDenseComponentOutput: GPUGraphDataView<'uint32'> = denseComponents.output;
+const declaredDenseComponentValidity: GPUGraphDataView<'uint32'> = denseComponents.outputValidity;
+const declaredDenseComponentCount: GPUGraphDataView<'uint32'> = denseComponents.componentCount;
+const declaredDenseComponentOverflow: GPUGraphDataView<'uint32'> = denseComponents.overflow;
+const declaredRequiredDenseComponentCount: GPUGraphDataView<'uint32'> | undefined =
   denseComponents.requiredComponentCount;
 const declaredDenseComponentCapacity: number = denseComponents.capacity;
 const regionMetadata: GPURasterMetadata = regionMeasurementsOptions.metadata;
-const regionDenseLabels: GraphDataView<'uint32'> = regionMeasurementsOptions.labels;
-const regionLabelValidity: GraphDataView<'uint32'> = regionMeasurementsOptions.labelValidity;
-const regionConvergence: GraphDataView<'uint32'> = regionMeasurementsOptions.converged;
-const regionComponentCount: GraphDataView<'uint32'> = regionMeasurementsOptions.componentCount;
-const regionComponentOverflow: GraphDataView<'uint32'> = regionMeasurementsOptions.overflow;
+const regionDenseLabels: GPUGraphDataView<'uint32'> = regionMeasurementsOptions.labels;
+const regionLabelValidity: GPUGraphDataView<'uint32'> = regionMeasurementsOptions.labelValidity;
+const regionConvergence: GPUGraphDataView<'uint32'> = regionMeasurementsOptions.converged;
+const regionComponentCount: GPUGraphDataView<'uint32'> = regionMeasurementsOptions.componentCount;
+const regionComponentOverflow: GPUGraphDataView<'uint32'> = regionMeasurementsOptions.overflow;
 const regionIntensity: GPURasterBufferBand<'float32'> = regionMeasurementsOptions.intensity;
 const regionOutputs: GPURasterRegionMeasurementOutputs = regionMeasurementsOptions.output;
 const optionalRegionCapacity: number | undefined = regionMeasurementsOptions.capacity;
-const regionPixelCounts: GraphDataView<'uint32'> = regionMeasurementOutputs.pixelCounts;
-const regionIntensityCounts: GraphDataView<'uint32'> = regionMeasurementOutputs.intensityCounts;
-const regionIntensitySums: GraphDataView<'float32'> = regionMeasurementOutputs.intensitySums;
-const regionIntensityMinimums: GraphDataView<'float32'> =
+const regionPixelCounts: GPUGraphDataView<'uint32'> = regionMeasurementOutputs.pixelCounts;
+const regionIntensityCounts: GPUGraphDataView<'uint32'> = regionMeasurementOutputs.intensityCounts;
+const regionIntensitySums: GPUGraphDataView<'float32'> = regionMeasurementOutputs.intensitySums;
+const regionIntensityMinimums: GPUGraphDataView<'float32'> =
   regionMeasurementOutputs.intensityMinimums;
-const regionIntensityMaximums: GraphDataView<'float32'> =
+const regionIntensityMaximums: GPUGraphDataView<'float32'> =
   regionMeasurementOutputs.intensityMaximums;
-const regionIntensityMeans: GraphDataView<'float32'> = regionMeasurementOutputs.intensityMeans;
-const regionColumnSums: GraphDataView<'float32'> = regionMeasurementOutputs.columnSums;
-const regionRowSums: GraphDataView<'float32'> = regionMeasurementOutputs.rowSums;
-const regionCentroidColumns: GraphDataView<'float32'> = regionMeasurementOutputs.centroidColumns;
-const regionCentroidRows: GraphDataView<'float32'> = regionMeasurementOutputs.centroidRows;
-const regionAreas: GraphDataView<'float32'> = regionMeasurementOutputs.areas;
+const regionIntensityMeans: GPUGraphDataView<'float32'> = regionMeasurementOutputs.intensityMeans;
+const regionColumnSums: GPUGraphDataView<'float32'> = regionMeasurementOutputs.columnSums;
+const regionRowSums: GPUGraphDataView<'float32'> = regionMeasurementOutputs.rowSums;
+const regionCentroidColumns: GPUGraphDataView<'float32'> = regionMeasurementOutputs.centroidColumns;
+const regionCentroidRows: GPUGraphDataView<'float32'> = regionMeasurementOutputs.centroidRows;
+const regionAreas: GPUGraphDataView<'float32'> = regionMeasurementOutputs.areas;
 const declaredRegionMetadata: GPURasterMetadata = regionMeasurements.metadata;
-const declaredRegionLabels: GraphDataView<'uint32'> = regionMeasurements.labels;
-const declaredRegionValidity: GraphDataView<'uint32'> = regionMeasurements.labelValidity;
-const declaredRegionConvergence: GraphDataView<'uint32'> = regionMeasurements.converged;
-const declaredRegionComponentCount: GraphDataView<'uint32'> = regionMeasurements.componentCount;
-const declaredRegionOverflow: GraphDataView<'uint32'> = regionMeasurements.overflow;
+const declaredRegionLabels: GPUGraphDataView<'uint32'> = regionMeasurements.labels;
+const declaredRegionValidity: GPUGraphDataView<'uint32'> = regionMeasurements.labelValidity;
+const declaredRegionConvergence: GPUGraphDataView<'uint32'> = regionMeasurements.converged;
+const declaredRegionComponentCount: GPUGraphDataView<'uint32'> = regionMeasurements.componentCount;
+const declaredRegionOverflow: GPUGraphDataView<'uint32'> = regionMeasurements.overflow;
 const declaredRegionIntensity: GPURasterBufferBand<'float32'> = regionMeasurements.intensity;
 const declaredRegionOutputs: GPURasterRegionMeasurementOutputs = regionMeasurements.output;
 const declaredRegionCapacity: number = regionMeasurements.capacity;
 const crossTileMetadata: GPURasterMetadata = crossTile.metadata;
 const crossTileBounds: GPURasterPixelBounds = crossTile.pixelBounds;
-const crossTileLabels: GraphDataView<'uint32'> = crossTile.labels;
-const crossTileValidity: GraphDataView<'uint32'> = crossTile.labelValidity;
-const crossTileLocalCount: GraphDataView<'uint32'> = crossTile.componentCount;
-const crossTileLocalConvergence: GraphDataView<'uint32'> = crossTile.converged;
-const crossTileLocalOverflow: GraphDataView<'uint32'> = crossTile.overflow;
+const crossTileLabels: GPUGraphDataView<'uint32'> = crossTile.labels;
+const crossTileValidity: GPUGraphDataView<'uint32'> = crossTile.labelValidity;
+const crossTileLocalCount: GPUGraphDataView<'uint32'> = crossTile.componentCount;
+const crossTileLocalConvergence: GPUGraphDataView<'uint32'> = crossTile.converged;
+const crossTileLocalOverflow: GPUGraphDataView<'uint32'> = crossTile.overflow;
 const crossTileLocalMeasurements: GPURasterRegionMeasurementOutputs = crossTile.measurements;
-const crossTileGlobalLabels: GraphDataView<'uint32'> = crossTile.outputLabels;
-const crossTileGlobalValidity: GraphDataView<'uint32'> = crossTile.outputValidity;
+const crossTileGlobalLabels: GPUGraphDataView<'uint32'> = crossTile.outputLabels;
+const crossTileGlobalValidity: GPUGraphDataView<'uint32'> = crossTile.outputValidity;
 const crossTileDatasetMetadata: GPURasterMetadata = crossTileComponentsOptions.metadata;
 const crossTileInputs: readonly GPURasterCrossTile[] = crossTileComponentsOptions.tiles;
 const optionalCrossTileConnectivity: GPURasterConnectivity | undefined =
   crossTileComponentsOptions.connectivity;
 const optionalCrossTileIterations: number | undefined = crossTileComponentsOptions.maximumIterations;
-const crossTileBoundedCount: GraphDataView<'uint32'> = crossTileComponentsOptions.componentCount;
-const optionalCrossTileRequiredCount: GraphDataView<'uint32'> | undefined =
+const crossTileBoundedCount: GPUGraphDataView<'uint32'> = crossTileComponentsOptions.componentCount;
+const optionalCrossTileRequiredCount: GPUGraphDataView<'uint32'> | undefined =
   crossTileComponentsOptions.requiredComponentCount;
-const crossTileGlobalConvergence: GraphDataView<'uint32'> = crossTileComponentsOptions.converged;
-const crossTileGlobalOverflow: GraphDataView<'uint32'> = crossTileComponentsOptions.overflow;
+const crossTileGlobalConvergence: GPUGraphDataView<'uint32'> = crossTileComponentsOptions.converged;
+const crossTileGlobalOverflow: GPUGraphDataView<'uint32'> = crossTileComponentsOptions.overflow;
 const crossTileGlobalMeasurements: GPURasterRegionMeasurementOutputs =
   crossTileComponentsOptions.output;
 const optionalCrossTileCapacity: number | undefined = crossTileComponentsOptions.capacity;
-const persistentGlobalExtent: GraphDataView<'float32'> = globalAccumulator.extent;
-const persistentGlobalCount: GraphDataView<'uint32'> = globalAccumulator.count;
-const persistentGlobalSum: GraphDataView<'float32'> = globalAccumulator.sum;
-const persistentGlobalHistogram: GraphDataView<'uint32'> = globalAccumulator.histogram;
-const persistentGlobalOverflow: GraphDataView<'uint32'> = globalAccumulator.overflow;
+const persistentGlobalExtent: GPUGraphDataView<'float32'> = globalAccumulator.extent;
+const persistentGlobalCount: GPUGraphDataView<'uint32'> = globalAccumulator.count;
+const persistentGlobalSum: GPUGraphDataView<'float32'> = globalAccumulator.sum;
+const persistentGlobalHistogram: GPUGraphDataView<'uint32'> = globalAccumulator.histogram;
+const persistentGlobalOverflow: GPUGraphDataView<'uint32'> = globalAccumulator.overflow;
 const initializedAccumulator: GPURasterGlobalAccumulator = globalInitializeOptions.accumulator;
 const statisticsAccumulator: GPURasterGlobalAccumulator =
   globalStatisticsMergeOptions.accumulator;
@@ -939,16 +939,16 @@ const mergedStatisticsHeight: number = globalStatisticsMergeOptions.height;
 const replayedHistogramWidth: number = globalHistogramMergeOptions.width;
 const replayedHistogramHeight: number = globalHistogramMergeOptions.height;
 const requestedGlobalPercentile: number = globalPercentileOptions.percentile;
-const publishedGlobalPercentile: GraphDataView<'float32'> = globalPercentileOptions.output;
-const optionalGlobalPercentileValidity: GraphDataView<'uint32'> | undefined =
+const publishedGlobalPercentile: GPUGraphDataView<'float32'> = globalPercentileOptions.output;
+const optionalGlobalPercentileValidity: GPUGraphDataView<'uint32'> | undefined =
   globalPercentileOptions.outputValidity;
 const declaredGlobalAccumulator: GPURasterGlobalAccumulator = globalStatisticsMerge.accumulator;
 const declaredGlobalMergeWidth: number = globalStatisticsMerge.width;
 const declaredGlobalMergeHeight: number = globalStatisticsMerge.height;
 const declaredGlobalMergeInput: GPURasterBufferBand<'float32'> = globalStatisticsMerge.input;
 const declaredGlobalPercentile: number = globalPercentile.percentile;
-const declaredGlobalPercentileOutput: GraphDataView<'float32'> = globalPercentile.output;
-const declaredGlobalPercentileValidity: GraphDataView<'uint32'> | undefined =
+const declaredGlobalPercentileOutput: GPUGraphDataView<'float32'> = globalPercentile.output;
+const declaredGlobalPercentileValidity: GPUGraphDataView<'uint32'> | undefined =
   globalPercentile.outputValidity;
 const isotropicOverviewScale: GPURasterOverviewScale = 2;
 const anisotropicOverviewScale: GPURasterOverviewScale = [2, 3];
@@ -961,22 +961,22 @@ const supportedCategoricalOverviewPolicies: readonly GPURasterOverviewCategorica
   'mode'
 ];
 const floatingOverviewInputFormat: 'float32' = overviewOptions.input.format;
-const floatingOverviewValues: GraphDataView<'float32'> = overviewOptions.output;
-const floatingOverviewSums: GraphDataView<'float32'> = overviewOptions.sum;
-const floatingOverviewValidity: GraphDataView<'uint32'> = overviewOptions.outputValidity;
-const floatingOverviewCounts: GraphDataView<'uint32'> = overviewOptions.validCount;
-const optionalOverviewInputSums: GraphDataView<'float32'> | undefined = overviewOptions.inputSum;
-const optionalOverviewInputCounts: GraphDataView<'uint32'> | undefined =
+const floatingOverviewValues: GPUGraphDataView<'float32'> = overviewOptions.output;
+const floatingOverviewSums: GPUGraphDataView<'float32'> = overviewOptions.sum;
+const floatingOverviewValidity: GPUGraphDataView<'uint32'> = overviewOptions.outputValidity;
+const floatingOverviewCounts: GPUGraphDataView<'uint32'> = overviewOptions.validCount;
+const optionalOverviewInputSums: GPUGraphDataView<'float32'> | undefined = overviewOptions.inputSum;
+const optionalOverviewInputCounts: GPUGraphDataView<'uint32'> | undefined =
   overviewOptions.inputValidCount;
 const optionalMaximumOverviewInputCount: number | undefined =
   overviewOptions.maximumInputValidCount;
 const unsignedCategoricalInputFormat: 'uint32' = categoricalOverviewOptions.input.format;
-const unsignedCategoricalOverviewValues: GraphDataView<'uint32'> = categoricalOverviewOptions.output;
-const signedCategoricalOverviewValues: GraphDataView<'sint32'> =
+const unsignedCategoricalOverviewValues: GPUGraphDataView<'uint32'> = categoricalOverviewOptions.output;
+const signedCategoricalOverviewValues: GPUGraphDataView<'sint32'> =
   signedCategoricalOverviewOptions.output;
-const categoricalOverviewValidity: GraphDataView<'uint32'> =
+const categoricalOverviewValidity: GPUGraphDataView<'uint32'> =
   categoricalOverviewOptions.outputValidity;
-const optionalCategoricalOverviewCounts: GraphDataView<'uint32'> | undefined =
+const optionalCategoricalOverviewCounts: GPUGraphDataView<'uint32'> | undefined =
   categoricalOverviewOptions.validCount;
 const declaredCategoricalPolicy: GPURasterOverviewCategoricalPolicy =
   categoricalOverviewOptions.policy;
@@ -1021,10 +1021,10 @@ const leasedHaloSources: readonly GPURasterTileLease[] = tileHaloLease.tiles;
 const leasedNeighborCount: number = tileHaloLease.tiles.length;
 const selectedHaloSourceBounds: GPURasterPixelBounds = tileHaloSource.pixelBounds;
 const selectedHaloSourceFormat: 'float32' = tileHaloSource.input.format;
-const floatingHaloOutput: GraphDataView<'float32'> = tileHaloFillOptions.output;
-const floatingHaloValidity: GraphDataView<'uint32'> = tileHaloFillOptions.outputValidity;
-const unsignedCoreOutput: GraphDataView<'uint32'> = tileCoreExtractOptions.output;
-const unsignedCoreValidity: GraphDataView<'uint32'> = tileCoreExtractOptions.outputValidity;
+const floatingHaloOutput: GPUGraphDataView<'float32'> = tileHaloFillOptions.output;
+const floatingHaloValidity: GPUGraphDataView<'uint32'> = tileHaloFillOptions.outputValidity;
+const unsignedCoreOutput: GPUGraphDataView<'uint32'> = tileCoreExtractOptions.output;
+const unsignedCoreValidity: GPUGraphDataView<'uint32'> = tileCoreExtractOptions.outputValidity;
 const boundedTileCapacity: number = tileCacheBudgets.maxTiles;
 const boundedGraphCapacity: number = tileCacheBudgets.maxGraphs;
 const boundedCpuBytes: number = tileCacheBudgets.maxCpuBytes;
@@ -1056,42 +1056,42 @@ const unsupportedRasterConnectivity: GPURasterConnectivity = 6;
 // @ts-expect-error Component foreground is an exact uint32 classification band.
 const invalidComponentForeground: GPURasterBufferBand<'float32'> = connectedComponentsOptions.input;
 // @ts-expect-error Sparse representative labels remain exact unsigned integers.
-const invalidComponentLabelFormat: GraphDataView<'float32'> = connectedComponentsOptions.output;
+const invalidComponentLabelFormat: GPUGraphDataView<'float32'> = connectedComponentsOptions.output;
 // @ts-expect-error Component observation validity cannot masquerade as floating labels.
-const invalidComponentValidityFormat: GraphDataView<'float32'> =
+const invalidComponentValidityFormat: GPUGraphDataView<'float32'> =
   connectedComponentsOptions.outputValidity;
 // @ts-expect-error Convergence is a required, caller-owned uint32 scalar.
-const invalidComponentConvergenceFormat: GraphDataView<'float32'> =
+const invalidComponentConvergenceFormat: GPUGraphDataView<'float32'> =
   connectedComponentsOptions.converged;
 // @ts-expect-error Dense relabeling consumes exact unsigned sparse representative IDs.
-const invalidDenseComponentInput: GraphDataView<'float32'> = denseComponentsOptions.input;
+const invalidDenseComponentInput: GPUGraphDataView<'float32'> = denseComponentsOptions.input;
 // @ts-expect-error Dense component labels remain exact unsigned integers.
-const invalidDenseComponentOutput: GraphDataView<'float32'> = denseComponentsOptions.output;
+const invalidDenseComponentOutput: GPUGraphDataView<'float32'> = denseComponentsOptions.output;
 // @ts-expect-error Bounded component populations are explicit unsigned GPU counters.
-const invalidDenseComponentCount: GraphDataView<'float32'> = denseComponentsOptions.componentCount;
+const invalidDenseComponentCount: GPUGraphDataView<'float32'> = denseComponentsOptions.componentCount;
 // @ts-expect-error Dense truncation status is a required unsigned GPU scalar.
-const invalidDenseComponentOverflow: GraphDataView<'float32'> = denseComponentsOptions.overflow;
+const invalidDenseComponentOverflow: GPUGraphDataView<'float32'> = denseComponentsOptions.overflow;
 // @ts-expect-error Region intensity does not silently convert exact unsigned integer bands.
 const invalidRegionIntensity: GPURasterBufferBand<'uint32'> = regionMeasurementsOptions.intensity;
 // @ts-expect-error Region geometry population is an exact unsigned counter.
-const invalidRegionPixelCount: GraphDataView<'float32'> = regionMeasurementOutputs.pixelCounts;
+const invalidRegionPixelCount: GPUGraphDataView<'float32'> = regionMeasurementOutputs.pixelCounts;
 // @ts-expect-error Region intensity population is an exact unsigned counter.
-const invalidRegionIntensityCount: GraphDataView<'float32'> =
+const invalidRegionIntensityCount: GPUGraphDataView<'float32'> =
   regionMeasurementOutputs.intensityCounts;
 // @ts-expect-error Region intensity statistics preserve calibrated floating values.
-const invalidRegionIntensitySum: GraphDataView<'uint32'> =
+const invalidRegionIntensitySum: GPUGraphDataView<'uint32'> =
   regionMeasurementOutputs.intensitySums;
 // @ts-expect-error Local centroids retain floating pixel coordinates.
-const invalidRegionCentroid: GraphDataView<'uint32'> =
+const invalidRegionCentroid: GPUGraphDataView<'uint32'> =
   regionMeasurementOutputs.centroidColumns;
 // @ts-expect-error Affine-coordinate-unit areas are floating measurements.
-const invalidRegionArea: GraphDataView<'uint32'> = regionMeasurementOutputs.areas;
+const invalidRegionArea: GPUGraphDataView<'uint32'> = regionMeasurementOutputs.areas;
 // @ts-expect-error Cross-tile local component labels preserve exact unsigned identity.
-const invalidCrossTileLocalLabels: GraphDataView<'float32'> = crossTile.labels;
+const invalidCrossTileLocalLabels: GPUGraphDataView<'float32'> = crossTile.labels;
 // @ts-expect-error Global raster component IDs preserve exact unsigned identity.
-const invalidCrossTileGlobalLabels: GraphDataView<'float32'> = crossTile.outputLabels;
+const invalidCrossTileGlobalLabels: GPUGraphDataView<'float32'> = crossTile.outputLabels;
 // @ts-expect-error Dataset-wide component populations are unsigned GPU scalars.
-const invalidCrossTileCount: GraphDataView<'float32'> = crossTileComponentsOptions.componentCount;
+const invalidCrossTileCount: GPUGraphDataView<'float32'> = crossTileComponentsOptions.componentCount;
 // @ts-expect-error Cross-tile connectivity accepts only four or eight neighbors.
 const unsupportedCrossTileConnectivity: GPURasterCrossTileComponentsProps['connectivity'] = 6;
 // @ts-expect-error Morphology exposes binary and grayscale scalar contracts only.
@@ -1103,9 +1103,9 @@ const unsupportedStructuringElement: GPURasterStructuringElement = 'disk';
 // @ts-expect-error Max/min morphology never renormalizes missing neighbors.
 const unsupportedMorphologyNoDataPolicy: GPURasterMorphologyNoDataPolicy = 'ignore-renormalize';
 // @ts-expect-error Binary morphology publishes canonical uint32 values, not float32.
-const invalidBinaryMorphologyOutput: GraphDataView<'float32'> = binaryMorphologyOptions.output;
+const invalidBinaryMorphologyOutput: GPUGraphDataView<'float32'> = binaryMorphologyOptions.output;
 // @ts-expect-error Grayscale morphology publishes calibrated float32 values, not uint32.
-const invalidGrayscaleMorphologyOutput: GraphDataView<'uint32'> = grayscaleMorphologyOptions.output;
+const invalidGrayscaleMorphologyOutput: GPUGraphDataView<'uint32'> = grayscaleMorphologyOptions.output;
 // @ts-expect-error Source windows are expressed in level-local or level-zero pixels only.
 const unsupportedTileCoordinateSpace: GPURasterTileCoordinateSpace = 'projected-world';
 // @ts-expect-error Floating decoded bands preserve Float32Array storage.
@@ -1130,31 +1130,31 @@ const invalidTileReleaseFence: GPURasterTileReleaseFence = 100;
 // @ts-expect-error Cumulative halo requests require an explicitly ordered stage sequence.
 const missingHaloStages: GPURasterTileHaloRequest = tileRequest;
 // @ts-expect-error Native floating-point halo sources cannot publish uint32 sample values.
-const invalidFloatingHaloOutput: GraphDataView<'uint32'> = tileHaloFillOptions.output;
+const invalidFloatingHaloOutput: GPUGraphDataView<'uint32'> = tileHaloFillOptions.output;
 // @ts-expect-error Unsigned core extraction preserves uint32 samples without float conversion.
-const invalidUnsignedCoreOutput: GraphDataView<'float32'> = tileCoreExtractOptions.output;
+const invalidUnsignedCoreOutput: GPUGraphDataView<'float32'> = tileCoreExtractOptions.output;
 // @ts-expect-error Floating classifications cannot masquerade as exact categorical labels.
 const unsupportedCategoricalOverviewFormat: GPURasterCategoricalOverviewFormat = 'float32';
 // @ts-expect-error Integer categories support nearest or deterministic mode, never averaging.
 const unsupportedCategoricalOverviewPolicy: GPURasterOverviewCategoricalPolicy = 'mean';
 // @ts-expect-error Continuous overview means preserve calibrated float32 outputs.
-const invalidFloatingOverviewOutput: GraphDataView<'uint32'> = overviewOptions.output;
+const invalidFloatingOverviewOutput: GPUGraphDataView<'uint32'> = overviewOptions.output;
 // @ts-expect-error Unsigned category labels are never rounded through float32.
-const invalidUnsignedCategoricalOverviewOutput: GraphDataView<'float32'> =
+const invalidUnsignedCategoricalOverviewOutput: GPUGraphDataView<'float32'> =
   categoricalOverviewOptions.output;
 // @ts-expect-error Signed category labels cannot be reinterpreted as unsigned values.
-const invalidSignedCategoricalOverviewOutput: GraphDataView<'uint32'> =
+const invalidSignedCategoricalOverviewOutput: GPUGraphDataView<'uint32'> =
   signedCategoricalOverviewOptions.output;
 // @ts-expect-error Persistent global extrema always retain calibrated float32 scalar samples.
-const invalidGlobalExtentFormat: GraphDataView<'uint32'> = globalAccumulator.extent;
+const invalidGlobalExtentFormat: GPUGraphDataView<'uint32'> = globalAccumulator.extent;
 // @ts-expect-error Persistent global population counters never masquerade as floating values.
-const invalidGlobalCountFormat: GraphDataView<'float32'> = globalAccumulator.count;
+const invalidGlobalCountFormat: GPUGraphDataView<'float32'> = globalAccumulator.count;
 // @ts-expect-error Persistent global histogram bins retain exact uint32 counts.
-const invalidGlobalHistogramFormat: GraphDataView<'float32'> = globalAccumulator.histogram;
+const invalidGlobalHistogramFormat: GPUGraphDataView<'float32'> = globalAccumulator.histogram;
 // @ts-expect-error Sticky overflow diagnostics use an explicit uint32 bit mask.
-const invalidGlobalOverflowFormat: GraphDataView<'float32'> = globalAccumulator.overflow;
+const invalidGlobalOverflowFormat: GPUGraphDataView<'float32'> = globalAccumulator.overflow;
 // @ts-expect-error Percentile outputs preserve calibrated float32 values.
-const invalidGlobalPercentileFormat: GraphDataView<'uint32'> = globalPercentileOptions.output;
+const invalidGlobalPercentileFormat: GPUGraphDataView<'uint32'> = globalPercentileOptions.output;
 
 void GPURaster;
 void GPURasterBandMath;

@@ -7,7 +7,7 @@ import {Kernel} from '../execution/compute/kernel';
 import {
   type CompiledGPUCommandGraph,
   GPUCommandGraph,
-  type GraphDataView
+  type GPUGraphDataView
 } from './gpu-command-graph';
 import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from './gpu-dispatch-utils';
 import {getViewBinding, getViewElementOffset} from './graph-data-view-utils';
@@ -204,8 +204,8 @@ function makeGPUTransposeBenchmarkPath(
 function addGPUTransposeReferencePass(
   graph: GPUCommandGraph,
   benchmarkId: string,
-  input: GraphDataView<'float32'>,
-  output: GraphDataView<'float32'>,
+  input: GPUGraphDataView<'float32'>,
+  output: GPUGraphDataView<'float32'>,
   rows: number,
   columns: number
 ): void {
@@ -275,7 +275,7 @@ function importGPUTransposeBenchmarkView(
   id: string,
   buffer: Buffer,
   length: number
-): GraphDataView<'float32'> {
+): GPUGraphDataView<'float32'> {
   const handle = graph.importBuffer(
     {id, byteLength: buffer.byteLength, usage: buffer.usage},
     buffer

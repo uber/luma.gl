@@ -6,7 +6,7 @@ import {existsSync, readFileSync} from 'node:fs';
 
 import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
 import * as gpuCoreModule from '../../src/gpu-core';
-import {GraphBufferHandle, GraphDataView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUGraphBufferHandle, GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import * as traceModule from '@luma.gl/graph/gpu-trace';
 import {
   GPUTraceAnalyticsOutputLayout,
@@ -152,22 +152,22 @@ describe('@luma.gl/graph/gpu-trace package boundary', () => {
 
   test('rejects occupancy output ranges that overlap the count output', () => {
     const owner = {id: 'time-bucket-overlap-test'};
-    const sourceHandle = new GraphBufferHandle(
+    const sourceHandle = new GPUGraphBufferHandle(
       owner,
       {id: 'time-bucket-source', byteLength: 16, usage: 0},
       false
     );
-    const outputHandle = new GraphBufferHandle(
+    const outputHandle = new GPUGraphBufferHandle(
       owner,
       {id: 'time-bucket-output', byteLength: 32, usage: 0},
       false
     );
     const makeView = <Format extends 'float32' | 'uint32'>(
-      buffer: GraphBufferHandle,
+      buffer: GPUGraphBufferHandle,
       format: Format,
       byteOffset: number
-    ): GraphDataView<Format> =>
-      new GraphDataView(buffer, {
+    ): GPUGraphDataView<Format> =>
+      new GPUGraphDataView(buffer, {
         format,
         length: 2,
         byteOffset,

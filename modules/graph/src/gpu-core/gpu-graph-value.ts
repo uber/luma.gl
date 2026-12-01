@@ -5,9 +5,9 @@
 import type {TextureFormat} from '@luma.gl/core';
 import type {FixedSizeList} from '@luma.gl/graph/gpu-data';
 import type {
-  GraphTextureDescriptor,
-  GraphTextureDimension,
-  GraphTextureViewProps
+  GPUGraphTextureAllocationDescriptor,
+  GPUGraphTextureDimension,
+  GPUGraphTextureViewProps
 } from './gpu-command-graph';
 
 /** Scalar/vector formats portable across current Jarnevon execution backends. */
@@ -36,7 +36,7 @@ export type GPUGraphTextureExtent =
 export type GPUGraphTextureDescriptor<Format extends TextureFormat = TextureFormat> = Readonly<{
   type: 'texture';
   format: Format;
-  dimension?: GraphTextureDimension;
+  dimension?: GPUGraphTextureDimension;
   extent?: GPUGraphTextureExtent;
   mipLevels?: number;
   samples?: number;
@@ -121,7 +121,7 @@ export class GPUGraphScalar<T extends GPUGraphScalarFormat = GPUGraphScalarForma
 /**
  * Backend-independent dense one-dimensional value array.
  *
- * A vector describes logical shape/type only. It is not a WebGPU Buffer or GraphDataView. Backend
+ * A vector describes logical shape/type only. It is not a WebGPU Buffer or GPUGraphDataView. Backend
  * compilers decide allocation, packing and binding. `external` vectors represent program I/O whose
  * concrete storage is supplied to the legacy compiler; transient vectors are compiler-owned scratch/state.
  * Reusable programs bind storage at execution. An omitted length is resolved from those bindings.
@@ -174,7 +174,7 @@ export class GPUGraphTexture<Format extends TextureFormat = TextureFormat> {
   readonly role?: GPUGraphValueRole;
   readonly descriptor?: GPUGraphTextureDescriptor<Format>;
   readonly usage: number;
-  readonly dimension?: GraphTextureDimension;
+  readonly dimension?: GPUGraphTextureDimension;
   readonly depth?: number;
   readonly mipLevels?: number;
   readonly samples?: number;
@@ -207,16 +207,16 @@ export class GPUGraphTexture<Format extends TextureFormat = TextureFormat> {
 
 /** Uses the same descriptor vocabulary as GPUCommandGraph; defaults are applied during lowering. */
 export type GPUGraphTextureProps<Format extends TextureFormat = TextureFormat> = Omit<
-  GraphTextureDescriptor<Format>,
+  GPUGraphTextureAllocationDescriptor<Format>,
   'id'
 > & {external?: boolean};
 
 /** A subresource selection, never an allocation or an independently owned texture. */
-export class GPUGraphTextureView<Format extends TextureFormat = TextureFormat> {
+export class GPUGraphTextureViewRef<Format extends TextureFormat = TextureFormat> {
   readonly texture: GPUGraphTexture<Format>;
-  readonly props: Readonly<GraphTextureViewProps>;
+  readonly props: Readonly<GPUGraphTextureViewProps>;
 
-  constructor(texture: GPUGraphTexture<Format>, props: GraphTextureViewProps = {}) {
+  constructor(texture: GPUGraphTexture<Format>, props: GPUGraphTextureViewProps = {}) {
     this.texture = texture;
     this.props = Object.freeze({...props});
   }

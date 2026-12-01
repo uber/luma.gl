@@ -7,8 +7,8 @@ import {expect, it} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
 import {
   GPUCommandGraph,
-  GraphVectorView,
-  type GraphDataView
+  GPUGraphVectorView,
+  type GPUGraphDataView
 } from '../../src/gpu-core/gpu-command-graph';
 import {GPUPartitionedIndexedRangeCompaction} from '../../src/gpu-core/gpu-indexed-range-compaction';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
@@ -84,12 +84,12 @@ function createImportedVector(
   resources: Buffer[],
   id: string,
   chunks: readonly (readonly number[])[]
-): GraphVectorView<'uint32'> {
+): GPUGraphVectorView<'uint32'> {
   const data = chunks.map((chunk, chunkIndex) =>
     createImportedView(graph, device, resources, `${id}-${chunkIndex}`, chunk)
   );
   const length = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
-  return new GraphVectorView({
+  return new GPUGraphVectorView({
     id,
     name: id,
     format: 'uint32',
@@ -108,14 +108,14 @@ function createOutputVector(
   resources: Buffer[],
   id: string,
   chunkLengths: readonly number[]
-): {buffers: Buffer[]; view: GraphVectorView<'uint32'>} {
+): {buffers: Buffer[]; view: GPUGraphVectorView<'uint32'>} {
   const outputs = chunkLengths.map((length, chunkIndex) =>
     createOutputView(graph, device, resources, `${id}-${chunkIndex}`, length)
   );
   const length = chunkLengths.reduce((sum, chunkLength) => sum + chunkLength, 0);
   return {
     buffers: outputs.map(output => output.buffer),
-    view: new GraphVectorView({
+    view: new GPUGraphVectorView({
       id,
       name: id,
       format: 'uint32',
@@ -135,7 +135,7 @@ function createImportedView(
   resources: Buffer[],
   id: string,
   values: readonly number[]
-): GraphDataView<'uint32'> {
+): GPUGraphDataView<'uint32'> {
   return createImportedBuffer(graph, device, resources, id, values, Buffer.STORAGE).view;
 }
 
@@ -146,7 +146,11 @@ function createImportedBuffer(
   id: string,
   values: readonly number[],
   usage: number
-): {buffer: Buffer; handle: GraphDataView<'uint32'>['buffer']; view: GraphDataView<'uint32'>} {
+): {
+  buffer: Buffer;
+  handle: GPUGraphDataView<'uint32'>['buffer'];
+  view: GPUGraphDataView<'uint32'>;
+} {
   const buffer = device.createBuffer({data: Uint32Array.from(values), usage});
   resources.push(buffer);
   const handle = graph.importBuffer(
@@ -166,7 +170,7 @@ function createOutputView(
   resources: Buffer[],
   id: string,
   length: number
-): {buffer: Buffer; view: GraphDataView<'uint32'>} {
+): {buffer: Buffer; view: GPUGraphDataView<'uint32'>} {
   const buffer = device.createBuffer({
     byteLength: Math.max(length, 1) * Uint32Array.BYTES_PER_ELEMENT,
     usage: Buffer.STORAGE | Buffer.COPY_SRC

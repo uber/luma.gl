@@ -18,7 +18,7 @@ import {
   gpuDGGSCellProjection,
   type GPUDGGSCellBoundaryResult
 } from '@luma.gl/graph/gpu-dggs';
-import {GPUCommandGraph, type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {GPUGraph} from '../../src/gpu-core/gpu-graph';
 import {gpuIf} from '../../src/gpu-core/gpu-control-flow-operation';
 import {gpuScalarLiteral} from '../../src/gpu-core/gpu-semantic-state-operation';
@@ -573,7 +573,7 @@ it('projects graph-owned boundary slots and reads counts to the same command sub
 /** Registers the offset and compact write stages in a single GPU graph. */
 function addCompactH3TestPasses(
   graph: GPUCommandGraph<void>,
-  cells: GraphDataView<'uint32x2'>,
+  cells: GPUGraphDataView<'uint32x2'>,
   keys: bigint[]
 ) {
   const {device} = graph;

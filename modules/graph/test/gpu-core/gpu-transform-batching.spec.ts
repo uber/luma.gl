@@ -6,7 +6,7 @@ import {expect, test} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUFFT1D} from '../../src/gpu-core/gpu-fft1d';
 import {GPUConvolution} from '../../src/gpu-core/gpu-convolution';
-import {type GraphDataView, type GraphVectorView} from '../../src/gpu-core/gpu-command-graph';
+import {type GPUGraphDataView, type GPUGraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {BatchConformanceFixture} from './batch-conformance-utils';
 
 const fftCases = [
@@ -369,7 +369,7 @@ function assertAtomicAgreement(actual: number[], expected: number[]): void {
 
 function writeValues<T extends 'float32' | 'float32x2'>(
   fixture: BatchConformanceFixture,
-  view: GraphDataView<T> | GraphVectorView<T>,
+  view: GPUGraphDataView<T> | GPUGraphVectorView<T>,
   values: number[]
 ): void {
   let offset = 0;

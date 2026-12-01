@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core';
-import {GPUCommandGraph, type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {
   GPURasterConnectedComponents,
   type GPURasterBufferBand,
@@ -405,7 +405,7 @@ function makeGuardedBuffer(
   return entry;
 }
 
-function importView(graph: GPUCommandGraph, entry: GuardedBuffer): GraphDataView<'uint32'> {
+function importView(graph: GPUCommandGraph, entry: GuardedBuffer): GPUGraphDataView<'uint32'> {
   const handle = graph.importBuffer(
     {id: entry.buffer.id, byteLength: entry.buffer.byteLength, usage: entry.buffer.usage},
     entry.buffer

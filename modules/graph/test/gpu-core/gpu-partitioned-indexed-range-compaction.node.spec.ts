@@ -4,7 +4,7 @@
 
 import {addGPUCommandNodes} from '../../src/gpu-core/gpu-command-node';
 import {Buffer} from '@luma.gl/core';
-import {GPUCommandGraph, GraphVectorView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUCommandGraph, GPUGraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {GPUPartitionedIndexedRangeCompaction} from '../../src/gpu-core/gpu-indexed-range-compaction';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {describe, expect, test, vi} from 'vitest';
@@ -143,11 +143,11 @@ function createVector(
   graph: GPUCommandGraph,
   id: string,
   chunkLengths: readonly number[]
-): GraphVectorView<'uint32'> {
+): GPUGraphVectorView<'uint32'> {
   const data = chunkLengths.map((length, chunkIndex) =>
     createView(graph, `${id}-${chunkIndex}`, length)
   );
-  return new GraphVectorView({
+  return new GPUGraphVectorView({
     id,
     name: id,
     format: 'uint32',

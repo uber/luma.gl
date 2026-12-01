@@ -8,7 +8,7 @@ import {
   getScalarBindingDeclarations,
   type GraphAlgorithmBinding
 } from './gpu-graph-algorithm-dispatch';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {
   type GPUBoundedDispatchLayout,
   getBoundedDispatchLayout,
@@ -23,19 +23,21 @@ const INVALID_COMMUNITY = 0xffffffff;
 type ImportedLabelPropagation = {
   id: string;
   vertexCount: number;
-  forwardOffsets: GraphDataView<'uint32'>;
-  forwardNeighbors: GraphDataView<'uint32'>;
-  forwardOverflow: GraphDataView<'uint32'>;
-  reverseOffsets?: GraphDataView<'uint32'>;
-  reverseNeighbors?: GraphDataView<'uint32'>;
-  reverseOverflow?: GraphDataView<'uint32'>;
-  output: GraphDataView<'uint32'>;
-  scratch?: GraphDataView<'uint32'>;
-  converged?: GraphDataView<'uint32'>;
+  forwardOffsets: GPUGraphDataView<'uint32'>;
+  forwardNeighbors: GPUGraphDataView<'uint32'>;
+  forwardOverflow: GPUGraphDataView<'uint32'>;
+  reverseOffsets?: GPUGraphDataView<'uint32'>;
+  reverseNeighbors?: GPUGraphDataView<'uint32'>;
+  reverseOverflow?: GPUGraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
+  scratch?: GPUGraphDataView<'uint32'>;
+  converged?: GPUGraphDataView<'uint32'>;
   maxComputeWorkgroupsPerDimension: number;
 };
 
-type LabelPropagationBinding = GraphAlgorithmBinding<GraphDataView<'uint32'>> & {atomic?: boolean};
+type LabelPropagationBinding = GraphAlgorithmBinding<GPUGraphDataView<'uint32'>> & {
+  atomic?: boolean;
+};
 
 /** Adds synchronous deterministic neighborhood-majority community propagation. @internal */
 export function addGPUGraphAlgorithmsLabelPropagationToGraphWithDispatchLimit<Parameters>(

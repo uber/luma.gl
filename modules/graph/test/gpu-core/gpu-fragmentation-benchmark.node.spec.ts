@@ -4,7 +4,7 @@
 
 import {Buffer} from '@luma.gl/core';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {GPUCommandGraph, GraphVectorView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUCommandGraph, GPUGraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {getGraphDataRange, validateChunkViews} from '../../src/gpu-core/gpu-chunk-utils';
 import {expect, test} from 'vitest';
 
@@ -25,7 +25,7 @@ test.skipIf(process.env.LUMA_TEST_FRAGMENTATION_BENCHMARK !== 'true')(
         const views = buffers.map(buffer =>
           graph.createDataView(buffer, {format: 'float32', length: 1})
         );
-        const vector = new GraphVectorView({
+        const vector = new GPUGraphVectorView({
           id: 'vector',
           name: 'vector',
           format: 'float32',

@@ -2,12 +2,12 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUCommandNode} from './gpu-command-node';
+import type {GPUCommandGraphNode} from './gpu-command-node';
 import {
   GPUCommandGraph,
-  type GraphVectorView,
-  type GraphBufferUse,
-  type GraphDataView
+  type GPUGraphVectorView,
+  type GPUGraphBufferUse,
+  type GPUGraphDataView
 } from './gpu-command-graph';
 import {
   getViewElementOffset,
@@ -27,11 +27,11 @@ export type GPUPointSpatialFilterKind = 'bounds' | 'radius';
 /** Optional compact candidate rows used instead of scanning every source point. */
 export type GPUPointSpatialFilterCandidates = {
   /** Source-row IDs to test. */
-  ids: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  ids: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Number of valid IDs, which may exceed `ids.length` when the producer overflowed. */
-  count: GraphDataView<'uint32'>;
+  count: GPUGraphDataView<'uint32'>;
   /** Optional producer overflow flag propagated to the filter output. */
-  overflow?: GraphDataView<'uint32'>;
+  overflow?: GPUGraphDataView<'uint32'>;
 };
 
 /** Properties for one exact point spatial predicate. */
@@ -39,15 +39,17 @@ export type GPUPointSpatialFilterProps = {
   /** Prefix for generated graph node IDs. */
   id?: string;
   /** Packed two- or three-dimensional source points. */
-  positions: GraphDataView<'float32x2' | 'float32x3'> | GraphVectorView<'float32x2' | 'float32x3'>;
+  positions:
+    | GPUGraphDataView<'float32x2' | 'float32x3'>
+    | GPUGraphVectorView<'float32x2' | 'float32x3'>;
   /** Exact predicate to evaluate. */
   kind: GPUPointSpatialFilterKind;
   /** Packed bounds or center/radius values, mutable between graph encodings. */
-  query: GraphDataView<'float32'>;
+  query: GPUGraphDataView<'float32'>;
   /** Source-row-aligned mask, cleared on every encoding. */
-  outputMask: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  outputMask: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Receives candidate truncation or producer overflow. */
-  overflow: GraphDataView<'uint32'>;
+  overflow: GPUGraphDataView<'uint32'>;
   /** When present, test only these source rows instead of scanning all positions. */
   candidates?: GPUPointSpatialFilterCandidates;
 };
@@ -63,12 +65,12 @@ export type GPUPointSpatialFilterProps = {
 export class GPUPointSpatialFilter {
   readonly id: string;
   readonly positions:
-    | GraphDataView<'float32x2' | 'float32x3'>
-    | GraphVectorView<'float32x2' | 'float32x3'>;
+    | GPUGraphDataView<'float32x2' | 'float32x3'>
+    | GPUGraphVectorView<'float32x2' | 'float32x3'>;
   readonly kind: GPUPointSpatialFilterKind;
-  readonly query: GraphDataView<'float32'>;
-  readonly outputMask: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  readonly overflow: GraphDataView<'uint32'>;
+  readonly query: GPUGraphDataView<'float32'>;
+  readonly outputMask: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  readonly overflow: GPUGraphDataView<'uint32'>;
   readonly candidates?: GPUPointSpatialFilterCandidates;
   readonly dimension: 2 | 3;
 
@@ -135,8 +137,8 @@ export class GPUPointSpatialFilter {
   /** Adds mask initialization and exact point filtering without submission or readback. */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     const views = [
       this.positions,
       this.query,
@@ -201,8 +203,8 @@ export class GPUPointSpatialFilter {
 function addInitializePass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   filter: GPUPointSpatialFilter
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   for (const [chunkIndex, outputMask] of getGraphVectorData(filter.outputMask).entries()) {
     if (!outputMask.length) continue;
     const dispatch = getBoundedDispatchLayout(
@@ -250,10 +252,10 @@ ${candidates?.overflow ? '@group(0) @binding(2) var<storage, read> sourceOverflo
       resources: [
         {buffer: filter.overflow, usage: 'storage-write'},
         ...(candidates
-          ? [{buffer: candidates.count, usage: 'storage-read'} as GraphBufferUse]
+          ? [{buffer: candidates.count, usage: 'storage-read'} as GPUGraphBufferUse]
           : []),
         ...(candidates?.overflow
-          ? [{buffer: candidates.overflow, usage: 'storage-read'} as GraphBufferUse]
+          ? [{buffer: candidates.overflow, usage: 'storage-read'} as GPUGraphBufferUse]
           : [])
       ],
       bindings: {
@@ -271,15 +273,15 @@ ${candidates?.overflow ? '@group(0) @binding(2) var<storage, read> sourceOverflo
 function addFilterPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   filter: Pick<GPUPointSpatialFilter, 'id' | 'kind' | 'dimension' | 'query'> & {
-    positions: GraphDataView<'float32x2' | 'float32x3'>;
-    outputMask: GraphDataView<'uint32'>;
+    positions: GPUGraphDataView<'float32x2' | 'float32x3'>;
+    outputMask: GPUGraphDataView<'uint32'>;
     positionStart: number;
     candidateStart: number;
     candidateCapacity: number;
-    candidates?: Omit<GPUPointSpatialFilterCandidates, 'ids'> & {ids: GraphDataView<'uint32'>};
+    candidates?: Omit<GPUPointSpatialFilterCandidates, 'ids'> & {ids: GPUGraphDataView<'uint32'>};
   }
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const dispatchLength = filter.candidates?.ids.length ?? filter.positions.length;
   const dispatch = getBoundedDispatchLayout(
     filter.id,
@@ -332,7 +334,7 @@ fn finite(value: f32) -> bool {
   ${predicate}
   if (selected) { atomicStore(&outputMask[MASK_OFFSET + sourceRow], 1u); }
 }`;
-  const resources: GraphBufferUse[] = [
+  const resources: GPUGraphBufferUse[] = [
     {buffer: filter.positions, usage: 'storage-read'},
     {buffer: filter.query, usage: 'storage-read'},
     {buffer: filter.outputMask, usage: 'storage-read-write'},
@@ -340,7 +342,7 @@ fn finite(value: f32) -> bool {
       ? ([
           {buffer: filter.candidates.ids, usage: 'storage-read'},
           {buffer: filter.candidates.count, usage: 'storage-read'}
-        ] as GraphBufferUse[])
+        ] as GPUGraphBufferUse[])
       : [])
   ];
   nodes.push(

@@ -3,8 +3,11 @@ import {expect, it} from 'vitest';
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {addGPUCommandNodes, type GPUCommandNodeProducer} from '../../src/gpu-core/gpu-command-node';
-import type {GPUCommandGraph, GraphDataView} from '../../src/gpu-core/gpu-command-graph';
+import {
+  addGPUCommandNodes,
+  type GPUCommandGraphNodeProducer
+} from '../../src/gpu-core/gpu-command-node';
+import type {GPUCommandGraph, GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {GPUBVH, type GPUBVHStrategy} from '../../src/gpu-core/gpu-bvh';
 
 type RecordedGraphNode = {
@@ -165,7 +168,7 @@ function makeGraph(limitOverrides: Record<string, number> = {}): MockGraph {
       }
     },
     recordedNodes,
-    add(this: GPUCommandGraph, primitive: GPUCommandNodeProducer): void {
+    add(this: GPUCommandGraph, primitive: GPUCommandGraphNodeProducer): void {
       addGPUCommandNodes(this, primitive.getCommandNodes(this));
     },
     addComputePass: (node: RecordedGraphNode) => recordedNodes.push(node)
@@ -204,7 +207,7 @@ function makeView<T extends 'float32x2' | 'float32x3' | 'uint32x2' | 'uint32'>(
   graph: MockGraph,
   format: T,
   length: number
-): GraphDataView<T> {
+): GPUGraphDataView<T> {
   const byteStride = format === 'uint32' ? 4 : format.endsWith('x2') ? 8 : 12;
   return {
     buffer: {graph, byteLength: Math.max(1, length) * byteStride},
@@ -213,5 +216,5 @@ function makeView<T extends 'float32x2' | 'float32x3' | 'uint32x2' | 'uint32'>(
     byteOffset: 0,
     byteStride,
     rowByteLength: byteStride
-  } as GraphDataView<T>;
+  } as GPUGraphDataView<T>;
 }

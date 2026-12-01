@@ -4,7 +4,7 @@ import {expect, it} from 'vitest';
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core';
-import {GPUCommandGraph, type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {GPUHistogram, type GPUHistogramMask} from '../../src/gpu-core/gpu-histogram';
 import {GPUData, GPUVector, type GPUVectorFormat} from '@luma.gl/graph/gpu-data';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
@@ -349,7 +349,7 @@ async function runMaskedHistogram(props: {
   let edgesBuffer: Buffer | undefined;
 
   if ('edges' in props.options) {
-    let edges: readonly number[] | GraphDataView<ScalarFormat> = props.options.edges;
+    let edges: readonly number[] | GPUGraphDataView<ScalarFormat> = props.options.edges;
     if (props.options.gpuEdges) {
       const EdgeArray =
         props.format === 'uint32'
@@ -435,7 +435,7 @@ function importView<T extends GPUVectorFormat>(
   buffer: Buffer,
   format: T,
   length: number
-): GraphDataView<T> {
+): GPUGraphDataView<T> {
   const handle = graph.importBuffer(
     {id, byteLength: buffer.byteLength, usage: buffer.usage},
     buffer

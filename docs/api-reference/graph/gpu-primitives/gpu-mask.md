@@ -57,8 +57,8 @@ Supported operations:
 - `'difference'`: retain rows accepted by the first input and none of the remaining inputs.
 - `'not'`: invert exactly one input.
 
-Inputs and output must have equal logical lengths and may be packed `GraphDataView<'uint32'>`
-values or `GraphVectorView<'uint32'>` values with independent chunk boundaries. Composition
+Inputs and output must have equal logical lengths and may be packed `GPUGraphDataView<'uint32'>`
+values or `GPUGraphVectorView<'uint32'>` values with independent chunk boundaries. Composition
 intersects boundaries with borrowed views, emits one pass per nonempty span, and never concatenates
 or repacks source data.
 

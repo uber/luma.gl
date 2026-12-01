@@ -78,7 +78,7 @@ The matrix contains at least `rows * columns` packed `float32` values, `x` conta
 
 ## Physical chunks
 
-Each operand accepts a `GraphDataView<'float32'>` or `GraphVectorView<'float32'>`. Their
+Each operand accepts a `GPUGraphDataView<'float32'>` or `GPUGraphVectorView<'float32'>`. Their
 partitions are independent, and a matrix chunk can split a row. Logical column indices address
 the whole vector. Empty chunks and nonzero aligned byte offsets are supported.
 

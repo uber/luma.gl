@@ -12,8 +12,8 @@ import {
 import type {
   GPUCommandGraph,
   GPUCommandGraphGPUIndirectCondition,
-  GraphDataView,
-  GraphVectorView
+  GPUGraphDataView,
+  GPUGraphVectorView
 } from '../gpu-core/gpu-command-graph';
 import {
   type GPUBoundedDispatchLayout,
@@ -48,13 +48,13 @@ export type GPUGraphAlgorithmsShortestPathPersistentState = {
   control: Buffer;
 };
 
-type ShortestPathDataView = GraphDataView<'uint32'> | GraphDataView<'float32'>;
+type ShortestPathDataView = GPUGraphDataView<'uint32'> | GPUGraphDataView<'float32'>;
 
 type ImportedShortestPathAdjacency = {
-  offsets: GraphDataView<'uint32'>;
-  neighbors: GraphDataView<'uint32'>;
-  edgeWeights?: GraphDataView<'float32'>;
-  overflow: GraphDataView<'uint32'>;
+  offsets: GPUGraphDataView<'uint32'>;
+  neighbors: GPUGraphDataView<'uint32'>;
+  edgeWeights?: GPUGraphDataView<'float32'>;
+  overflow: GPUGraphDataView<'uint32'>;
 };
 
 type ImportedShortestPathState = {
@@ -62,19 +62,19 @@ type ImportedShortestPathState = {
   vertexCount: number;
   edgeCount: number;
   maxIterations: number;
-  distances: GraphDataView<'float32'>;
-  predecessors: GraphDataView<'uint32'>;
-  converged: GraphDataView<'uint32'>;
-  invalidWeightCount: GraphDataView<'uint32'>;
-  control: GraphDataView<'uint32'>;
+  distances: GPUGraphDataView<'float32'>;
+  predecessors: GPUGraphDataView<'uint32'>;
+  converged: GPUGraphDataView<'uint32'>;
+  invalidWeightCount: GPUGraphDataView<'uint32'>;
+  control: GPUGraphDataView<'uint32'>;
   roundCondition: GPUCommandGraphGPUIndirectCondition;
   useIncoming: boolean;
-  seeds?: GraphDataView<'uint32'>;
-  previousDistances?: GraphDataView<'float32'>;
-  changed?: GraphDataView<'uint32'>;
-  sourceVertices?: GraphVectorView<'uint32'>;
-  targetVertices?: GraphVectorView<'uint32'>;
-  sourceWeights?: GraphVectorView<'float32'>;
+  seeds?: GPUGraphDataView<'uint32'>;
+  previousDistances?: GPUGraphDataView<'float32'>;
+  changed?: GPUGraphDataView<'uint32'>;
+  sourceVertices?: GPUGraphVectorView<'uint32'>;
+  targetVertices?: GPUGraphVectorView<'uint32'>;
+  sourceWeights?: GPUGraphVectorView<'float32'>;
   primaryAdjacency: ImportedShortestPathAdjacency;
   secondaryAdjacency?: ImportedShortestPathAdjacency;
   maxComputeWorkgroupsPerDimension: number;
@@ -366,9 +366,9 @@ function addWeightValidationPass<Parameters>(
   commandGraph: GPUCommandGraph<Parameters>,
   props: {
     state: ImportedShortestPathState;
-    sources: GraphDataView<'uint32'>;
-    targets: GraphDataView<'uint32'>;
-    weights: GraphDataView<'float32'>;
+    sources: GPUGraphDataView<'uint32'>;
+    targets: GPUGraphDataView<'uint32'>;
+    weights: GPUGraphDataView<'float32'>;
     chunkIndex: number;
   }
 ): void {

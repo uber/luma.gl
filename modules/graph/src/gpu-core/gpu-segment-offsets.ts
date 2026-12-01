@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
 import type {Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import {GPUCommandGraph, GraphVectorView, type GraphDataView} from './gpu-command-graph';
+import {GPUCommandGraph, GPUGraphVectorView, type GPUGraphDataView} from './gpu-command-graph';
 import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from './gpu-dispatch-utils';
 import {GPUScan, type GPUScanInput} from './gpu-scan';
 import {
@@ -30,9 +30,9 @@ export type GPUSegmentOffsetsProps = {
   /** Exclusive start-flag prefix; the destination index at each segment start. */
   segmentIndices: GPUScanInput;
   /** Logical-element offset for every segment plus one terminal offset. */
-  segmentOffsets: GraphDataView<'uint32'>;
+  segmentOffsets: GPUGraphDataView<'uint32'>;
   /** Single uint32 receiving the number of segments. */
-  segmentCount: GraphDataView<'uint32'>;
+  segmentCount: GPUGraphDataView<'uint32'>;
 };
 
 /**
@@ -55,8 +55,8 @@ export class GPUSegmentOffsets {
   /** Adds a segment-index scan followed by segment-offset and count publication passes. */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     for (const view of [
       ...getChunks(this.props.elementFlags),
       ...getChunks(this.props.elementOffsets),
@@ -120,15 +120,15 @@ export class GPUSegmentOffsets {
 
 type PassResource = {
   name: string;
-  view: GraphDataView<'uint32'>;
+  view: GPUGraphDataView<'uint32'>;
   usage: 'storage-read' | 'storage-write';
 };
 
 function addEmptyPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   props: Readonly<GPUSegmentOffsetsProps>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const source = `const SEGMENT_OFFSETS_OFFSET: u32 = ${getViewElementOffset(props.segmentOffsets)}u;
 const SEGMENT_COUNT_OFFSET: u32 = ${getViewElementOffset(props.segmentCount)}u;
 @group(0) @binding(0) var<storage, read_write> segmentOffsets: array<u32>;
@@ -152,13 +152,13 @@ fn main(@builtin(local_invocation_index) localInvocationIndex: u32) {
 function addSegmentOffsetsPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   props: Readonly<GPUSegmentOffsetsProps> & {
-    elementFlags: GraphDataView<'uint32'>;
-    elementOffsets: GraphDataView<'uint32'>;
-    segmentStartFlags: GraphDataView<'uint32'>;
-    segmentIndices: GraphDataView<'uint32'>;
+    elementFlags: GPUGraphDataView<'uint32'>;
+    elementOffsets: GPUGraphDataView<'uint32'>;
+    segmentStartFlags: GPUGraphDataView<'uint32'>;
+    segmentIndices: GPUGraphDataView<'uint32'>;
   }
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const length = props.elementFlags.length;
   const source = `const LENGTH: u32 = ${length}u;
 const ELEMENT_OFFSET: u32 = ${getViewElementOffset(props.elementOffsets)}u;
@@ -204,8 +204,8 @@ fn main(
 function addSegmentCountPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   props: Readonly<GPUSegmentOffsetsProps>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const elementFlagChunk = getLastNonEmptyChunk(props.elementFlags);
   const elementOffsetChunk = getLastNonEmptyChunk(props.elementOffsets);
   const segmentStartFlagChunk = getLastNonEmptyChunk(props.segmentStartFlags);
@@ -254,8 +254,8 @@ function addPass<Parameters>(
   source: string,
   length: number,
   resources: PassResource[]
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const dispatchLayout = getBoundedDispatchLayout(
     operation,
     length,
@@ -337,11 +337,11 @@ function validateConfiguration(props: Readonly<GPUSegmentOffsetsProps>): void {
   }
 }
 
-function getChunks(input: GPUScanInput): readonly GraphDataView<'uint32'>[] {
-  return input instanceof GraphVectorView ? input.data : [input];
+function getChunks(input: GPUScanInput): readonly GPUGraphDataView<'uint32'>[] {
+  return input instanceof GPUGraphVectorView ? input.data : [input];
 }
 
-function getLastNonEmptyChunk(input: GPUScanInput): GraphDataView<'uint32'> {
+function getLastNonEmptyChunk(input: GPUScanInput): GPUGraphDataView<'uint32'> {
   const chunks = getChunks(input);
   for (let chunkIndex = chunks.length - 1; chunkIndex >= 0; chunkIndex--) {
     if (chunks[chunkIndex].length > 0) {

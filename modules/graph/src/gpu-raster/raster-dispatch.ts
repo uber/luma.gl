@@ -2,15 +2,15 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
-import type {GPUDispatchNode} from '../gpu-core/gpu-declarative-command';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUGraphDispatchNode} from '../gpu-core/gpu-declarative-command';
 import {assertRasterStorageBindingFits} from './raster-utils';
 
-export type RasterDispatchBinding = GPUDispatchNode['command']['bindings'][number];
+export type RasterDispatchBinding = GPUGraphDispatchNode['command']['bindings'][number];
 
 export type RasterStorageBinding = {
   name: string;
-  view: GraphDataView;
+  view: GPUGraphDataView;
   usage: 'storage-read' | 'storage-write' | 'storage-read-write';
 };
 
@@ -20,7 +20,7 @@ export function addRasterDispatch<Parameters>(
   id: string,
   inputs: readonly RasterStorageBinding[],
   makeShader: (locations: ReadonlyMap<string, number>) => string,
-  dispatch: readonly [number, number] | GraphDataView<'uint32'>
+  dispatch: readonly [number, number] | GPUGraphDataView<'uint32'>
 ): void {
   if (inputs.length > graph.device.limits.maxStorageBuffersPerShaderStage) {
     throw new Error(`${id} exceeds the device storage binding count`);
@@ -35,7 +35,7 @@ export function addRasterDispatch<Parameters>(
     return {name, buffer: view, usage};
   });
   const source = makeShader(locations);
-  const command: GPUDispatchNode<Parameters>['command'] =
+  const command: GPUGraphDispatchNode<Parameters>['command'] =
     'buffer' in dispatch
       ? {
           op: 'dispatchIndirect',

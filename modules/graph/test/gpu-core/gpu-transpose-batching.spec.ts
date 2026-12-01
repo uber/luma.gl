@@ -5,7 +5,7 @@
 import {expect, test} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUTranspose, type GPUTransposeFormat} from '../../src/gpu-core/gpu-transpose';
-import {GraphVectorView, type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUGraphVectorView, type GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {BATCH_PARTITIONS, BatchConformanceFixture} from './batch-conformance-utils';
 
 const cases = [
@@ -127,9 +127,9 @@ for (const [rows, columns] of [
 
 function reinterpret<T extends GPUTransposeFormat>(
   fixture: BatchConformanceFixture,
-  view: GraphDataView<'uint32'> | GraphVectorView<'uint32'>,
+  view: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>,
   format: T
-): GraphDataView<T> | GraphVectorView<T> {
+): GPUGraphDataView<T> | GPUGraphVectorView<T> {
   const data = ('data' in view ? view.data : [view]).map(chunk =>
     fixture.graph.createDataView(chunk.buffer, {
       format,
@@ -137,5 +137,5 @@ function reinterpret<T extends GPUTransposeFormat>(
       byteOffset: chunk.byteOffset
     })
   );
-  return 'data' in view ? new GraphVectorView({...view, format, data}) : data[0];
+  return 'data' in view ? new GPUGraphVectorView({...view, format, data}) : data[0];
 }

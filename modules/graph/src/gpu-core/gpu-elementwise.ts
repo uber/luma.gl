@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
 import {setGPUComputeDispatchWorkgroups} from './gpu-command-dispatch-metadata';
 import type {Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import {GPUCommandGraph, type GraphDataView, GraphVectorView} from './gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView, GPUGraphVectorView} from './gpu-command-graph';
 import {alignGraphVectorViews, getGraphVectorData} from './graph-vector-view-utils';
 import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from './gpu-dispatch-utils';
 import {
@@ -32,13 +32,13 @@ export type GPUElementwiseOperation =
 export type GPUElementwiseProps<T extends GPUScalarFormat = GPUScalarFormat> = {
   id?: string;
   /** First packed scalar input. */
-  input: GraphDataView<T> | GraphVectorView<T>;
+  input: GPUGraphDataView<T> | GPUGraphVectorView<T>;
   /** Second packed scalar input required by binary and ternary operations. */
-  inputB?: GraphDataView<T> | GraphVectorView<T>;
+  inputB?: GPUGraphDataView<T> | GPUGraphVectorView<T>;
   /** Third packed scalar input required by `multiply-add`. */
-  inputC?: GraphDataView<T> | GraphVectorView<T>;
+  inputC?: GPUGraphDataView<T> | GPUGraphVectorView<T>;
   /** Caller-owned packed scalar output. */
-  output: GraphDataView<T> | GraphVectorView<T>;
+  output: GPUGraphDataView<T> | GPUGraphVectorView<T>;
   /** Operation applied independently to every row. */
   operation: GPUElementwiseOperation;
 };
@@ -124,8 +124,8 @@ export class GPUElementwise<T extends GPUScalarFormat = GPUScalarFormat> {
 
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     const views = [this.input, this.inputB, this.inputC, this.output];
     for (const view of views) {
       if (view && getGraphVectorData(view).some(chunk => chunk.buffer.graph !== graph)) {
@@ -133,10 +133,10 @@ export class GPUElementwise<T extends GPUScalarFormat = GPUScalarFormat> {
       }
     }
     if (
-      this.input instanceof GraphVectorView ||
-      this.inputB instanceof GraphVectorView ||
-      this.inputC instanceof GraphVectorView ||
-      this.output instanceof GraphVectorView
+      this.input instanceof GPUGraphVectorView ||
+      this.inputB instanceof GPUGraphVectorView ||
+      this.inputC instanceof GPUGraphVectorView ||
+      this.output instanceof GPUGraphVectorView
     ) {
       const operands = [
         this.input,
@@ -236,10 +236,10 @@ export class GPUElementwise<T extends GPUScalarFormat = GPUScalarFormat> {
 
 function makeShaderSource(
   elementwise: {
-    input: GraphDataView;
-    inputB?: GraphDataView;
-    inputC?: GraphDataView;
-    output: GraphDataView;
+    input: GPUGraphDataView;
+    inputB?: GPUGraphDataView;
+    inputC?: GPUGraphDataView;
+    output: GPUGraphDataView;
     operation: GPUElementwiseOperation;
   },
   dispatchLayout: ReturnType<typeof getBoundedDispatchLayout>

@@ -10,7 +10,7 @@ import {
   type GPUReadbackTicket,
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
-  type GraphDataView
+  type GPUGraphDataView
 } from '@luma.gl/graph/gpu-graph';
 import {GPUCommandGraphInspector} from '@luma.gl/graph/gpu-graph/diagnostics';
 import {GPUSceneResourceGroups} from '@luma.gl/graph/gpu-scene';
@@ -58,7 +58,7 @@ const INITIAL_TIME_WINDOW_FRACTION = 0.5;
 
 type OwnedView<Format extends 'uint32' | 'float32'> = {
   buffer: Buffer;
-  view: GraphDataView<Format>;
+  view: GPUGraphDataView<Format>;
 };
 
 type SceneTraceResources = {

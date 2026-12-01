@@ -124,8 +124,8 @@ The operation performs three complete prefix scans plus one complete publication
 appropriate when several downstream stages reuse the resulting layout or when avoiding a CPU
 decode/readback/re-upload boundary matters more than a single lightweight CPU pass.
 
-The six slot-aligned views may independently be packed `GraphDataView<'uint32'>` or
-`GraphVectorView<'uint32'>` values. Their chunk boundaries may differ. Scans carry across chunks,
+The six slot-aligned views may independently be packed `GPUGraphDataView<'uint32'>` or
+`GPUGraphVectorView<'uint32'>` values. Their chunk boundaries may differ. Scans carry across chunks,
 including segments spanning multiple chunks; empty chunks do not introduce segments. Alignment
 borrows views without concatenating or copying source storage.
 

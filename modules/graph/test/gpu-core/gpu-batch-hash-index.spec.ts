@@ -7,8 +7,8 @@ import {Buffer, type Device} from '@luma.gl/core';
 import {GPUBatchHashIndex} from '../../src/gpu-core/gpu-batch-hash-index';
 import {
   GPUCommandGraph,
-  GraphVectorView,
-  type GraphDataView
+  GPUGraphVectorView,
+  type GPUGraphDataView
 } from '../../src/gpu-core/gpu-command-graph';
 import {GPUHashIndexQuery, GPU_HASH_INDEX_EMPTY_KEY} from '../../src/gpu-core/gpu-hash-index';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
@@ -227,9 +227,9 @@ function createImportedVector(
   id: string,
   chunks: readonly (readonly number[])[],
   byteOffset = 0
-): GraphVectorView<'uint32'> {
+): GPUGraphVectorView<'uint32'> {
   const length = chunks.reduce((total, chunk) => total + chunk.length, 0);
-  return new GraphVectorView({
+  return new GPUGraphVectorView({
     id,
     name: id,
     format: 'uint32',
@@ -251,7 +251,7 @@ function createImportedView(
   id: string,
   values: readonly number[],
   byteOffset = 0
-): GraphDataView<'uint32'> {
+): GPUGraphDataView<'uint32'> {
   const prefixLength = byteOffset / Uint32Array.BYTES_PER_ELEMENT;
   const data = new Uint32Array(prefixLength + Math.max(values.length, 1));
   data.set(values, prefixLength);
@@ -270,7 +270,7 @@ function createOutputView(
   resources: Buffer[],
   id: string,
   length: number
-): {buffer: Buffer; view: GraphDataView<'uint32'>} {
+): {buffer: Buffer; view: GPUGraphDataView<'uint32'>} {
   const buffer = device.createBuffer({
     byteLength: Math.max(length, 1) * Uint32Array.BYTES_PER_ELEMENT,
     usage: Buffer.STORAGE | Buffer.COPY_SRC

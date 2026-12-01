@@ -74,12 +74,12 @@ graph.add(new GPUGridAggregation({
 ```ts
 type GPUGridAggregationProps = {
   id?: string;
-  positions: GraphDataView<'float32x2'> | GraphVectorView<'float32x2'>;
-  weights: GraphDataView<'float32'> | GraphVectorView<'float32'>;
-  output: GraphDataView<'float32'> | GraphVectorView<'float32'>;
+  positions: GPUGraphDataView<'float32x2'> | GPUGraphVectorView<'float32x2'>;
+  weights: GPUGraphDataView<'float32'> | GPUGraphVectorView<'float32'>;
+  output: GPUGraphDataView<'float32'> | GPUGraphVectorView<'float32'>;
   operation?: 'sum' | 'min' | 'max' | 'mean';
   gridSize: readonly [number, number];
-  bounds: readonly [number, number, number, number] | GraphDataView<'float32x4'>;
+  bounds: readonly [number, number, number, number] | GPUGraphDataView<'float32x4'>;
 };
 ```
 

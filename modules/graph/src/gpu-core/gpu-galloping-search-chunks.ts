@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUCommandGraph, GraphDataView} from './gpu-command-graph';
-import type {GPUCommandNode} from './gpu-command-node';
+import type {GPUCommandGraph, GPUGraphDataView} from './gpu-command-graph';
+import type {GPUCommandGraphNode} from './gpu-command-node';
 import type {GPUGallopingSearch, GPUGallopingSearchFormat} from './gpu-galloping-search';
 import {getGraphVectorData} from './graph-vector-view-utils';
 import {getGraphDataRange, createChunkNode} from './gpu-chunk-utils';
@@ -16,9 +16,9 @@ import {GPUScatter} from './gpu-scatter';
 export function getChunkedGallopingSearchNodes<Parameters, Format extends GPUGallopingSearchFormat>(
   graph: GPUCommandGraph<Parameters>,
   search: GPUGallopingSearch<Format>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
-  let valueChunks: readonly GraphDataView<Format>[] = getGraphVectorData(search.values);
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
+  let valueChunks: readonly GPUGraphDataView<Format>[] = getGraphVectorData(search.values);
   if (search.valueOrder) {
     // An explicit indirect ordering needs a value permutation. Retain the order vector's
     // chunk boundaries; never concatenate the original values or indices.

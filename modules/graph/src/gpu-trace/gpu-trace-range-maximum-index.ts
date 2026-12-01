@@ -5,8 +5,8 @@
 import {getDispatchBufferBindings} from '../gpu-core/gpu-declarative-command';
 import {
   GPUCommandGraph,
-  type GraphBufferUse,
-  type GraphDataView
+  type GPUGraphBufferUse,
+  type GPUGraphDataView
 } from '../gpu-core/gpu-command-graph';
 import {
   getBoundedDispatchLayout,
@@ -29,19 +29,19 @@ export const GPU_TRACE_RANGE_MAXIMUM_INVALID_ROW = 4;
 export type GPUTraceRangeMaximumIndexBuilderProps = {
   id?: string;
   /** Scalar durations, directly ordered or addressed by rowOrder. */
-  durations: GraphDataView<'float32'>;
+  durations: GPUGraphDataView<'float32'>;
   /** Canonical span IDs in the same source-row order as durations. */
-  spanIds: GraphDataView<'uint32'>;
+  spanIds: GPUGraphDataView<'uint32'>;
   /** Optional packed lane/time-ordered row indices into durations and spanIds. */
-  rowOrder?: GraphDataView<'uint32'>;
+  rowOrder?: GPUGraphDataView<'uint32'>;
   /** Lane offsets with a trailing sentinel. */
-  laneOffsets: GraphDataView<'uint32'>;
+  laneOffsets: GPUGraphDataView<'uint32'>;
   /** Power-of-two leaf capacity reserved independently for every lane. */
   leafCapacity: number;
   /** Segment-major binary heaps, each containing `2 * leafCapacity` index words. */
-  output: GraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
   /** One validation word. */
-  validationErrors: GraphDataView<'uint32'>;
+  validationErrors: GPUGraphDataView<'uint32'>;
 };
 
 /** Immutable capacity and build-pass information. */
@@ -343,7 +343,11 @@ fn chooseLongest(left: u32, right: u32) -> u32 {
   });
 }
 
-function validateScalarView(view: GraphDataView, format: 'float32' | 'uint32', name: string): void {
+function validateScalarView(
+  view: GPUGraphDataView,
+  format: 'float32' | 'uint32',
+  name: string
+): void {
   if (
     view.format !== format ||
     view.rowByteLength !== Uint32Array.BYTES_PER_ELEMENT ||
@@ -375,8 +379,8 @@ function addComputationPass<Parameters>(
     source: string;
     dispatch: GPUBoundedDispatchLayout;
     workgroupSize: number;
-    bindings: Record<string, GraphDataView>;
-    resources: GraphBufferUse[];
+    bindings: Record<string, GPUGraphDataView>;
+    resources: GPUGraphBufferUse[];
   }
 ): void {
   graph.add({

@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core';
-import {GPUCommandGraph, type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {
   GPURasterNeighborhood,
   GPURasterTileCache,
@@ -229,7 +229,7 @@ function importResidentBand(graph: GPUCommandGraph, band: GPURasterResidentBand)
     {id: 'source-validity', byteLength: mask.byteLength, usage: mask.usage},
     mask
   );
-  const source: GraphDataView<'float32'> = graph.createDataView(sourceHandle, {
+  const source: GPUGraphDataView<'float32'> = graph.createDataView(sourceHandle, {
     format: 'float32',
     length: 4
   });

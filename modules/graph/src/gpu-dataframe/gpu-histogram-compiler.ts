@@ -4,7 +4,7 @@
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuDF.
 
 import {GPUVector, type GPUField, type GPUTypeMap} from '@luma.gl/graph/gpu-data';
-import {type GPUCommandGraph, type GraphDataView} from '../gpu-core/gpu-command-graph';
+import {type GPUCommandGraph, type GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {GPUHistogram} from '../gpu-core/gpu-histogram';
 import {getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
@@ -172,7 +172,7 @@ function addGPUHistogramToGraph<Selection extends GPUTypeMap>(
 function addGPUHistogramBinIdentityPass(
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
   id: string,
-  output: GraphDataView<'uint32'>
+  output: GPUGraphDataView<'uint32'>
 ): void {
   const source = /* wgsl */ `
 const ELEMENT_COUNT: u32 = ${output.length}u;

@@ -8,7 +8,7 @@ import {gpuCommand} from '../gpu-core/gpu-command-operation';
 import {assert, type Buffer} from '@luma.gl/core';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import type {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {
   getDegreeNodes,
   addDegreeViews,
@@ -26,17 +26,17 @@ export type GPUGraphAlgorithmsDegreeViews = {
   /** Command node identifier. */
   id?: string;
   /** One unsigned row start per vertex plus a final sentinel. Offsets must be nondecreasing. */
-  offsets: GraphDataView<'uint32'>;
+  offsets: GPUGraphDataView<'uint32'>;
   /** One unsigned degree per vertex. */
-  output: GraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
   /** One nonzero inclusion flag per adjacency slot. */
-  adjacencyMask?: GraphDataView<'uint32'>;
+  adjacencyMask?: GPUGraphDataView<'uint32'>;
 } & (
   | {
       /** One flag per vertex. Both endpoints must have nonzero flags. */
-      vertexMask: GraphDataView<'uint32'>;
+      vertexMask: GPUGraphDataView<'uint32'>;
       /** Neighbor vertex ID per slot in the selected CSR orientation. */
-      neighbors: GraphDataView<'uint32'>;
+      neighbors: GPUGraphDataView<'uint32'>;
     }
   | {vertexMask?: never; neighbors?: never}
 );

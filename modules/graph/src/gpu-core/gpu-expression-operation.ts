@@ -354,6 +354,3 @@ export const gpuExpression = {
     return new GPUExpressionOperation(props);
   }
 } as const satisfies GPUGraphOperation;
-
-/** @deprecated Use {@link GPUExpressionProps}. */
-export type GPUExpressionOperationProps = GPUExpressionProps;

@@ -5,11 +5,7 @@
 import {expect, test, vi} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {
-  GPUGraph,
-  GPUExpressionOperation,
-  type GPUGraphVectorFormat
-} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, gpuExpression, type GPUGraphVectorFormat} from '@luma.gl/graph/gpu-graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 import {GPUData, GPUVector, getGPUVectorFormatInfo} from '@luma.gl/graph/gpu-data';
 
@@ -71,19 +67,19 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
       graph.compiler.vector('integers', `sint32x${width}`);
       graph.compiler.vector('unsigned', `uint32x${width}`);
       graph.add(
-        new GPUExpressionOperation({
+        gpuExpression.bind({
           output: 'output',
           expression: 'sqrt(abs(input * scale + weights))'
         })
       );
       graph.add(
-        new GPUExpressionOperation({
+        gpuExpression.bind({
           output: 'integers',
           expression: 'sint32(input)',
           integerRounding: 'nearest'
         })
       );
-      graph.add(new GPUExpressionOperation({output: 'unsigned', expression: 'uint32(integers)'}));
+      graph.add(gpuExpression.bind({output: 'unsigned', expression: 'uint32(integers)'}));
       const compiled = graph.compile<Record<string, GPUVector>>(device);
       try {
         for (const rowCount of [3, 1]) {
@@ -156,8 +152,8 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
     graph.compiler.vector('input', 'uint32x3');
     graph.compiler.vector('signed', 'sint32x3');
     graph.compiler.vector('float', 'float32x3');
-    graph.add(new GPUExpressionOperation({output: 'signed', expression: 'sint32(input)'}));
-    graph.add(new GPUExpressionOperation({output: 'float', expression: 'float32(input)'}));
+    graph.add(gpuExpression.bind({output: 'signed', expression: 'sint32(input)'}));
+    graph.add(gpuExpression.bind({output: 'float', expression: 'float32(input)'}));
     const compiled = graph.compile<Record<string, GPUVector>>(device);
     const input = createVector(device, 'uint32x3', [[16777217, 2147483648, 4294967295]], 1);
     try {

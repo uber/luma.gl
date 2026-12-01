@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUDispatchNode} from '../gpu-core/gpu-declarative-command';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUGraphDispatchNode} from '../gpu-core/gpu-declarative-command';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
   assertRasterStorageBindingFits,
@@ -27,9 +27,9 @@ export type GPURasterTextureToBufferProps<
   id?: string;
   input: GPURasterTextureBand<InputFormat>;
   /** Caller-owned packed output; format remains unchanged unless calibration is explicitly enabled. */
-  output: GraphDataView<OutputFormat>;
+  output: GPUGraphDataView<OutputFormat>;
   /** Caller-owned canonical source-aligned uint32 validity flags. */
-  outputValidity: GraphDataView<'uint32'>;
+  outputValidity: GPUGraphDataView<'uint32'>;
   /** Applies scale/offset once and explicitly promotes integer samples to float32. */
   applyCalibration?: boolean;
 };
@@ -46,8 +46,8 @@ export class GPURasterTextureToBuffer<
 > {
   readonly id: string;
   readonly input: GPURasterTextureBand<InputFormat>;
-  readonly output: GraphDataView<OutputFormat>;
-  readonly outputValidity: GraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<OutputFormat>;
+  readonly outputValidity: GPUGraphDataView<'uint32'>;
   readonly applyCalibration: boolean;
   readonly width: number;
   readonly height: number;
@@ -109,7 +109,7 @@ export class GPURasterTextureToBuffer<
       this.height,
       this.id
     );
-    const bindings: GPUDispatchNode['command']['bindings'][number][] = [
+    const bindings: GPUGraphDispatchNode['command']['bindings'][number][] = [
       {
         name: 'sourceTexture',
         texture: this.input.storage.view,

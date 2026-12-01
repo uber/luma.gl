@@ -12,7 +12,7 @@ import {
 } from '@luma.gl/core';
 import {scanWGSLInterface} from '@luma.gl/core/wgsl';
 import {RenderKernel} from '../execution/compute/render-kernel';
-import type {GPUCommandGraphRenderNode, GraphTextureView} from './gpu-command-graph-types';
+import type {GPUCommandGraphRenderNode, GPUGraphTextureView} from './gpu-command-graph-types';
 import {GPURenderInputs, type GPURenderInputsProps} from './gpu-render-inputs';
 
 /** Shared fullscreen triangle, with top-left UV coordinates at location zero. */
@@ -33,7 +33,7 @@ struct GraphShaderPassVertex {
 type FullscreenFragment = {source: string; entryPoint?: string; shaderLayout?: ShaderLayout};
 
 /** Declare a WebGPU fullscreen triangle using graph-owned attachments and named resource bindings. */
-export type GPUFullscreenDrawNode<Parameters = void> = Pick<
+export type GPUGraphFullscreenDrawNode<Parameters = void> = Pick<
   GPUCommandGraphRenderNode<Parameters>,
   | 'type'
   | 'id'
@@ -45,9 +45,9 @@ export type GPUFullscreenDrawNode<Parameters = void> = Pick<
   | 'workload'
 > & {
   readonly attachments: {
-    readonly colorAttachments: readonly GraphTextureView<TextureFormatColor>[];
-    readonly resolveTargets?: readonly (GraphTextureView<TextureFormatColor> | null)[];
-    readonly depthStencilAttachment?: GraphTextureView<TextureFormatDepthStencil>;
+    readonly colorAttachments: readonly GPUGraphTextureView<TextureFormatColor>[];
+    readonly resolveTargets?: readonly (GPUGraphTextureView<TextureFormatColor> | null)[];
+    readonly depthStencilAttachment?: GPUGraphTextureView<TextureFormatDepthStencil>;
   };
   readonly inputs?: Omit<GPURenderInputsProps, 'attributes'>;
   /** Attachment load/clear and viewport settings, evaluated for the current frame. */
@@ -67,7 +67,7 @@ export function lowerFullscreenDraw<Parameters>({
   pass,
   attachments: targets,
   ...node
-}: GPUFullscreenDrawNode<Parameters>): GPUCommandGraphRenderNode<Parameters> {
+}: GPUGraphFullscreenDrawNode<Parameters>): GPUCommandGraphRenderNode<Parameters> {
   const attachments = {
     colorAttachments: [...targets.colorAttachments],
     resolveTargets: targets.resolveTargets && [...targets.resolveTargets],

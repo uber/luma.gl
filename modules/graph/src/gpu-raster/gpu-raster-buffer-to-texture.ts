@@ -2,8 +2,12 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUDispatchNode} from '../gpu-core/gpu-declarative-command';
-import type {GPUCommandGraph, GraphDataView, GraphTextureView} from '../gpu-core/gpu-command-graph';
+import type {GPUGraphDispatchNode} from '../gpu-core/gpu-declarative-command';
+import type {
+  GPUCommandGraph,
+  GPUGraphDataView,
+  GPUGraphTextureView
+} from '../gpu-core/gpu-command-graph';
 import {getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
   assertRasterStorageBindingFits,
@@ -27,9 +31,9 @@ export type GPURasterBufferToTextureProps<
 > = {
   id?: string;
   input: GPURasterBufferBand<InputFormat>;
-  output: GraphTextureView<GPURasterTextureFormat<OutputFormat>>;
+  output: GPUGraphTextureView<GPURasterTextureFormat<OutputFormat>>;
   /** Optional caller-owned destination for the resolved source validity flags. */
-  outputValidity?: GraphDataView<'uint32'>;
+  outputValidity?: GPUGraphDataView<'uint32'>;
   /** Selected destination channel; other texture channels are explicitly zero-filled. */
   channel?: 0 | 1 | 2 | 3;
   /** Applies scale/offset once and explicitly promotes integer samples to float32. */
@@ -48,8 +52,8 @@ export class GPURasterBufferToTexture<
 > {
   readonly id: string;
   readonly input: GPURasterBufferBand<InputFormat>;
-  readonly output: GraphTextureView<GPURasterTextureFormat<OutputFormat>>;
-  readonly outputValidity?: GraphDataView<'uint32'>;
+  readonly output: GPUGraphTextureView<GPURasterTextureFormat<OutputFormat>>;
+  readonly outputValidity?: GPUGraphDataView<'uint32'>;
   readonly channel: 0 | 1 | 2 | 3;
   readonly applyCalibration: boolean;
   readonly width: number;
@@ -140,7 +144,7 @@ export class GPURasterBufferToTexture<
       this.height,
       this.id
     );
-    const bindings: GPUDispatchNode['command']['bindings'][number][] = [
+    const bindings: GPUGraphDispatchNode['command']['bindings'][number][] = [
       {name: 'inputValues', buffer: this.input.storage.values, usage: 'storage-read'},
       {name: 'outputTexture', texture: this.output, usage: 'storage-write'}
     ];

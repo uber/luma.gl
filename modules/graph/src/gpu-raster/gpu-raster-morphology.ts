@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {RasterDispatchBinding} from './raster-dispatch';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import type {GPURasterBorderMode} from './gpu-raster-neighborhood';
 import {
@@ -48,21 +48,21 @@ export type GPURasterMorphologyBaseProps = {
   /** Defaults to strict propagation. Invalid center pixels never become valid. */
   noDataPolicy?: GPURasterMorphologyNoDataPolicy;
   /** Separate caller-owned packed uint32 validity flags. */
-  outputValidity: GraphDataView<'uint32'>;
+  outputValidity: GPUGraphDataView<'uint32'>;
 };
 
 /** Canonical binary morphology accepts uint32 threshold flags without recalibration. */
 export type GPURasterBinaryMorphologyProps = GPURasterMorphologyBaseProps & {
   mode: 'binary';
   input: GPURasterBufferBand<'uint32'>;
-  output: GraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
 };
 
 /** Grayscale morphology calibrates native scalar samples before selecting extrema. */
 export type GPURasterGrayscaleMorphologyProps = GPURasterMorphologyBaseProps & {
   mode?: 'grayscale';
   input: GPURasterBufferBand;
-  output: GraphDataView<'float32'>;
+  output: GPUGraphDataView<'float32'>;
 };
 
 /** One explicit min/max pass over a strictly discriminated binary or grayscale raster. */
@@ -102,8 +102,8 @@ export class GPURasterMorphology {
   readonly width: number;
   readonly height: number;
   readonly input: GPURasterBufferBand;
-  readonly output: GraphDataView<'float32'> | GraphDataView<'uint32'>;
-  readonly outputValidity: GraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'float32'> | GPUGraphDataView<'uint32'>;
+  readonly outputValidity: GPUGraphDataView<'uint32'>;
   readonly mode: GPURasterMorphologyMode;
   readonly operation: GPURasterMorphologyOperation;
   readonly radius: number;
@@ -379,8 +379,8 @@ abstract class GPURasterComposedMorphology {
   readonly width: number;
   readonly height: number;
   readonly input: GPURasterBufferBand;
-  readonly output: GraphDataView<'float32'> | GraphDataView<'uint32'>;
-  readonly outputValidity: GraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'float32'> | GPUGraphDataView<'uint32'>;
+  readonly outputValidity: GPUGraphDataView<'uint32'>;
   readonly mode: GPURasterMorphologyMode;
   readonly radius: number;
   readonly requiredHalo: number;

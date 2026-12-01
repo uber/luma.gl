@@ -2,7 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {compiledOperationContracts, type GPUOperationContracts} from './gpu-graph-declarations';
+import {
+  compiledOperationContracts,
+  type GPUGraphOperationContracts
+} from './gpu-graph-declarations';
 import {assert} from '@luma.gl/core';
 import type {CPUVector, GPUVector} from '../gpu-data';
 import {
@@ -82,7 +85,7 @@ export type GPUGraphCompileOptions<
   Selection extends OutputSelection = OutputSelection,
   Locations extends Readonly<Record<string, Location>> = Readonly<Record<string, Location>>
 > = {
-  [compiledOperationContracts]?: GPUOperationContracts;
+  [compiledOperationContracts]?: GPUGraphOperationContracts;
   lowerings?: readonly GPUGraphOperationLowering[];
   outputs?: Selection;
   outputLocations?: Locations & {

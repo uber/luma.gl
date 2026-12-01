@@ -8,7 +8,7 @@ import {GPUVectorScalarMADD} from './gpu-elementwise-scalar';
 import {bindOperation, type GPUGraphOperation} from './gpu-operation-definition';
 import type {GPUGraphOperationLoweringContext} from './gpu-graph-lowering';
 import type {GPUGraphOperationContract} from './gpu-operation-contract';
-import type {GPUGraphOperationInstance, GPUOperationMetadata} from './gpu-operation';
+import type {GPUGraphOperationInstance, GPUGraphOperationMetadata} from './gpu-operation';
 import type {GPUGraphScalar, GPUGraphVector} from './gpu-graph-value';
 
 /** Semantic broadcast multiply-add: output = scale * input + addend. */
@@ -26,7 +26,7 @@ export class GPUGraphVectorMADD implements GPUGraphOperationInstance {
   }
   readonly type = 'vector-madd';
   readonly id: string;
-  readonly metadata: GPUOperationMetadata;
+  readonly metadata: GPUGraphOperationMetadata;
   /** @deprecated Use `graph.add(gpuMultiplyAdd, props)` or `gpuMultiplyAdd.bind(props)`. */
   constructor(
     readonly props: {
@@ -64,7 +64,7 @@ export class GPUGraphDotProduct implements GPUGraphOperationInstance {
   }
   readonly type = 'dot-product';
   readonly id: string;
-  readonly metadata: GPUOperationMetadata;
+  readonly metadata: GPUGraphOperationMetadata;
   /** @deprecated Use `graph.add(gpuDotProduct, props)` or `gpuDotProduct.bind(props)`. */
   constructor(
     readonly props: {

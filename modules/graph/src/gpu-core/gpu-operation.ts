@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUGraphNode} from './gpu-command-node';
+import type {GPUCommandGraphEntry} from './gpu-command-node';
 import type {GPUGraphOperationContract} from './gpu-operation-contract';
 import type {GPUCommandGraph} from './gpu-command-graph';
 
@@ -10,22 +10,22 @@ import type {GPUCommandGraph} from './gpu-command-graph';
 export interface GPUGraphCommandProducer {
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUGraphNode<Parameters>[];
+  ): readonly GPUCommandGraphEntry<Parameters>[];
 }
 
-export type GPUOperationResource = {
+export type GPUGraphOperationResource = {
   name: string;
   kind?: string;
   format?: string;
   shape?: readonly number[];
 };
-export type GPUOperationWorkload = Readonly<Record<string, number | string | boolean>>;
-export type GPUOperationConstraints = Readonly<Record<string, number | string | boolean>>;
-export type GPUOperationMetadata = {
-  inputs?: readonly GPUOperationResource[];
-  outputs?: readonly GPUOperationResource[];
-  workload?: GPUOperationWorkload;
-  constraints?: GPUOperationConstraints;
+export type GPUGraphOperationWorkload = Readonly<Record<string, number | string | boolean>>;
+export type GPUGraphOperationConstraints = Readonly<Record<string, number | string | boolean>>;
+export type GPUGraphOperationMetadata = {
+  inputs?: readonly GPUGraphOperationResource[];
+  outputs?: readonly GPUGraphOperationResource[];
+  workload?: GPUGraphOperationWorkload;
+  constraints?: GPUGraphOperationConstraints;
 };
 
 /**
@@ -37,14 +37,14 @@ export type GPUOperationMetadata = {
 export interface GPUGraphOperationInstance {
   readonly id: string;
   readonly type: string;
-  readonly metadata?: GPUOperationMetadata;
+  readonly metadata?: GPUGraphOperationMetadata;
   /** Logical reads, writes and output shapes for reusable-program planning. */
   readonly contract?: GPUGraphOperationContract;
 }
 
 /** A semantic operation or an explicit command producer accepted by GPUGraph. */
 export type GPUGraphStep = GPUGraphOperationInstance | GPUGraphCommandProducer;
-export type GPUOperationLike = GPUGraphStep | readonly GPUOperationLike[];
+export type GPUGraphOperationLike = GPUGraphStep | readonly GPUGraphOperationLike[];
 
 /** Semantic hierarchy. Grouping never implies synchronization or a command-graph child graph. */
 export class GPUCompositeOperation<Operation extends GPUGraphStep = GPUGraphStep>
@@ -53,7 +53,7 @@ export class GPUCompositeOperation<Operation extends GPUGraphStep = GPUGraphStep
   readonly id: string;
   readonly type: string = 'composite';
   readonly operations: readonly Operation[];
-  readonly metadata?: GPUOperationMetadata;
+  readonly metadata?: GPUGraphOperationMetadata;
 
   /** @deprecated Add a step array directly or use `composite.bind(steps, props)` for a named group. */
   constructor(
@@ -62,19 +62,19 @@ export class GPUCompositeOperation<Operation extends GPUGraphStep = GPUGraphStep
       | {
           id?: string;
           operations: readonly Operation[];
-          metadata?: GPUOperationMetadata;
+          metadata?: GPUGraphOperationMetadata;
         }
   ) {
     const normalized: {
       id?: string;
       operations: readonly Operation[];
-      metadata?: GPUOperationMetadata;
+      metadata?: GPUGraphOperationMetadata;
     } = Array.isArray(props)
       ? {operations: props as readonly Operation[]}
       : (props as {
           id?: string;
           operations: readonly Operation[];
-          metadata?: GPUOperationMetadata;
+          metadata?: GPUGraphOperationMetadata;
         });
     this.id = normalized.id ?? 'gpu-composite-operation';
     this.operations = Object.freeze([...normalized.operations]);
@@ -82,11 +82,11 @@ export class GPUCompositeOperation<Operation extends GPUGraphStep = GPUGraphStep
   }
 }
 
-export type GPUOperationTree = {
+export type GPUGraphOperationTree = {
   id: string;
   type: string;
-  metadata?: GPUOperationMetadata;
-  children?: readonly GPUOperationTree[];
+  metadata?: GPUGraphOperationMetadata;
+  children?: readonly GPUGraphOperationTree[];
 };
 
 export function isGPUGraphOperationInstance(
@@ -96,7 +96,7 @@ export function isGPUGraphOperationInstance(
   return typeof candidate.id === 'string' && typeof candidate.type === 'string';
 }
 
-export function getGPUOperationTree(operation: GPUGraphStep): GPUOperationTree {
+export function getGPUOperationTree(operation: GPUGraphStep): GPUGraphOperationTree {
   if (operation instanceof GPUCompositeOperation) {
     return Object.freeze({
       id: operation.id,

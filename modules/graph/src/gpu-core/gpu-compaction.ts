@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode} from './gpu-command-node';
 import {lowerDispatchCommand, getDispatchBufferBindings} from './gpu-declarative-command';
-import {GPUCommandGraph, GraphVectorView, type GraphDataView} from './gpu-command-graph';
+import {GPUCommandGraph, GPUGraphVectorView, type GPUGraphDataView} from './gpu-command-graph';
 import {
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource,
@@ -22,7 +22,7 @@ import {alignGraphVectorViews} from './graph-vector-view-utils';
 const COMPACTION_WORKGROUP_SIZE = 256;
 
 /** Packed uint32 graph data accepted by {@link GPUCompaction}. */
-export type GPUCompactionInput = GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+export type GPUCompactionInput = GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
 
 /** Properties for one graph-native stable compaction. */
 export type GPUCompactionProps = {
@@ -35,7 +35,7 @@ export type GPUCompactionProps = {
   /** Caller-owned destination with sufficient logical capacity. */
   output: GPUCompactionInput;
   /** Caller-owned view whose first row receives the accepted value count. */
-  count: GraphDataView<'uint32'>;
+  count: GPUGraphDataView<'uint32'>;
 };
 
 /**
@@ -55,7 +55,7 @@ export class GPUCompaction {
   /** Caller-owned compacted destination with enough logical capacity. */
   readonly output: GPUCompactionInput;
   /** Caller-owned accepted-count destination. */
-  readonly count: GraphDataView<'uint32'>;
+  readonly count: GPUGraphDataView<'uint32'>;
 
   /**
    * Creates and validates a stable compaction description.
@@ -92,8 +92,8 @@ export class GPUCompaction {
    */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     nodes.push(
       ...getGPUCompactionCommandNodesWithDispatchLimit(
         this,
@@ -111,8 +111,8 @@ export function getGPUCompactionCommandNodesWithDispatchLimit<Parameters>(
   compaction: GPUCompaction,
   graph: GPUCommandGraph<Parameters>,
   maxComputeWorkgroupsPerDimension: number
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   for (const view of [
     ...getCompactionChunks(compaction.input),
     ...getCompactionChunks(compaction.flags),
@@ -130,12 +130,12 @@ export function getGPUCompactionCommandNodesWithDispatchLimit<Parameters>(
   }
 
   const offsets =
-    compaction.flags instanceof GraphVectorView
+    compaction.flags instanceof GPUGraphVectorView
       ? createTransientVectorView(graph, `${compaction.id}-offsets`, compaction.flags)
       : createTransientView(graph, `${compaction.id}-offsets`, 'uint32', compaction.flags.length);
   // Normalize nonzero flags before the prefix sum, matching the scatter's selection semantics.
   const normalized =
-    compaction.flags instanceof GraphVectorView
+    compaction.flags instanceof GPUGraphVectorView
       ? createTransientVectorView(graph, `${compaction.id}-flags`, compaction.flags)
       : createTransientView(graph, `${compaction.id}-flags`, 'uint32', compaction.flags.length);
   for (const [index, input] of getCompactionChunks(compaction.flags).entries()) {
@@ -198,8 +198,8 @@ export function getGPUCompactionCommandNodesWithDispatchLimit<Parameters>(
 function addClearCountPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
-  count: GraphDataView<'uint32'>
-): readonly GPUCommandNode<Parameters>[] {
+  count: GPUGraphDataView<'uint32'>
+): readonly GPUCommandGraphNode<Parameters>[] {
   return [
     lowerDispatchCommand({
       type: 'compute',
@@ -224,10 +224,10 @@ function addScatterPasses<Parameters>(
   flags: GPUCompactionInput,
   offsets: GPUCompactionInput,
   output: GPUCompactionInput,
-  count: GraphDataView<'uint32'>,
+  count: GPUGraphDataView<'uint32'>,
   maxComputeWorkgroupsPerDimension: number
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const sourceSpans = alignGraphVectorViews(graph, [input, flags, offsets]);
   const inputChunks = sourceSpans.map(span => span[0]);
   const flagChunks = sourceSpans.map(span => span[1]);
@@ -241,7 +241,7 @@ function addScatterPasses<Parameters>(
     .filter(chunkIndex => chunkIndex >= 0);
   const countInputChunkIndex = inputChunkIndices[inputChunkIndices.length - 1];
   const countOutputChunkIndex = outputChunkIndices[outputChunkIndices.length - 1];
-  const isVector = sourceSpans.length > 1 || output instanceof GraphVectorView;
+  const isVector = sourceSpans.length > 1 || output instanceof GPUGraphVectorView;
 
   let outputStart = 0;
   for (let outputChunkIndex = 0; outputChunkIndex < outputChunks.length; outputChunkIndex++) {
@@ -284,17 +284,17 @@ function addScatterPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   props: {
     id: string;
-    input: GraphDataView<'uint32'>;
-    flags: GraphDataView<'uint32'>;
-    offsets: GraphDataView<'uint32'>;
-    output: GraphDataView<'uint32'>;
+    input: GPUGraphDataView<'uint32'>;
+    flags: GPUGraphDataView<'uint32'>;
+    offsets: GPUGraphDataView<'uint32'>;
+    output: GPUGraphDataView<'uint32'>;
     outputStart: number;
     outputEnd: number;
-    count?: GraphDataView<'uint32'>;
+    count?: GPUGraphDataView<'uint32'>;
     dispatchLayout: GPUBoundedDispatchLayout;
   }
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const countBinding = props.count
     ? '@group(0) @binding(4) var<storage, read_write> outputCount: array<u32>;'
     : '';
@@ -363,14 +363,14 @@ function addCompactionPass<Parameters>(
     id: string;
     source: string;
     resources: Array<{
-      buffer: GraphDataView;
+      buffer: GPUGraphDataView;
       usage: 'storage-read' | 'storage-write' | 'storage-read-write';
     }>;
-    bindings: Record<string, GraphDataView>;
+    bindings: Record<string, GPUGraphDataView>;
     dispatchLayout: GPUBoundedDispatchLayout;
   }
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   nodes.push(
     lowerDispatchCommand<Parameters>({
       type: 'compute',
@@ -414,8 +414,8 @@ function addCompactionPass<Parameters>(
 }
 
 /** Normalizes one compaction input or vector into its ordered atomic chunks. */
-function getCompactionChunks(input: GPUCompactionInput): readonly GraphDataView<'uint32'>[] {
-  return input instanceof GraphVectorView ? input.data : [input];
+function getCompactionChunks(input: GPUCompactionInput): readonly GPUGraphDataView<'uint32'>[] {
+  return input instanceof GPUGraphVectorView ? input.data : [input];
 }
 
 /** Validates every atomic chunk accepted by a compaction input. */

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUCommandGraph, GraphDataView, GraphVectorView} from './gpu-command-graph';
-import type {GPUCommandNode} from './gpu-command-node';
+import type {GPUCommandGraph, GPUGraphDataView, GPUGraphVectorView} from './gpu-command-graph';
+import type {GPUCommandGraphNode} from './gpu-command-node';
 import {getViewElementOffset, validatePackedView} from './graph-data-view-utils';
 import {alignGraphVectorViews, getGraphVectorData} from './graph-vector-view-utils';
 import {createChunkNode, getGraphDataRange, validateChunkViews} from './gpu-chunk-utils';
@@ -11,11 +11,11 @@ import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from './gpu-d
 
 export type GPUJacobiPreconditionerProps = {
   id?: string;
-  rowOffsets: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  columnIndices: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  values: GraphDataView<'float32'> | GraphVectorView<'float32'>;
+  rowOffsets: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  columnIndices: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  values: GPUGraphDataView<'float32'> | GPUGraphVectorView<'float32'>;
   /** Reciprocal of the sum of each row's diagonal entries; zero when the diagonal is missing. */
-  inverseDiagonal: GraphDataView<'float32'> | GraphVectorView<'float32'>;
+  inverseDiagonal: GPUGraphDataView<'float32'> | GPUGraphVectorView<'float32'>;
 };
 
 /** Builds a Jacobi reciprocal diagonal from independently chunked CSR storage. */
@@ -45,7 +45,7 @@ export class GPUJacobiPreconditioner {
   }
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
+  ): readonly GPUCommandGraphNode<Parameters>[] {
     const {rowOffsets, columnIndices, values, inverseDiagonal} = this.props;
     validateChunkViews(graph, [rowOffsets, columnIndices, values], [inverseDiagonal]);
     const rows = alignGraphVectorViews(graph, [
@@ -54,7 +54,7 @@ export class GPUJacobiPreconditioner {
       inverseDiagonal
     ]);
     const entries = alignGraphVectorViews(graph, [columnIndices, values]);
-    const nodes: GPUCommandNode<Parameters>[] = [];
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     let rowStart = 0;
     for (const [rowIndex, [begins, ends, output]] of rows.entries()) {
       let entryStart = 0;

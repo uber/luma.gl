@@ -4,7 +4,7 @@
 
 import {graphDispose} from '../utils/graph-dispose';
 import type {CommandEncoder} from '@luma.gl/core';
-import {GPUCommandGraph, type GraphDataView} from '../gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {
   gpuCommandGraphContribution,
   type GPUCommandGraphContribution
@@ -52,7 +52,7 @@ export type GPUSQLGeneralJoinContribution = {
   readonly result: GPUSQLQueryContribution;
   readonly explanation: GPUSQLExplanation;
   /** Required low word, published count, overflow flag, and optional required high word. */
-  readonly pairCounts: GraphDataView<'uint32'>;
+  readonly pairCounts: GPUGraphDataView<'uint32'>;
   /** Borrowed pair counts before any terminal SQL filters, grouping, or paging. */
   readonly rowCounts: GPUDataFrameBoundedRowCounts;
   readonly strategy: 'tiled' | 'indexed';

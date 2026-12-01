@@ -5,8 +5,8 @@
 import {getDispatchBufferBindings} from '../gpu-core/gpu-declarative-command';
 import {
   GPUCommandGraph,
-  type GraphBufferUse,
-  type GraphDataView
+  type GPUGraphBufferUse,
+  type GPUGraphDataView
 } from '../gpu-core/gpu-command-graph';
 import {
   getBoundedDispatchLayout,
@@ -37,29 +37,29 @@ export const GPU_TRACE_COMPARISON_NUMERIC_OVERFLOW = 4;
 /** Aligned aggregate columns for one trace or saved peer cohort. */
 export type GPUTraceComparisonSummary = {
   /** Span count per dense operation or application-defined peer group. */
-  counts: GraphDataView<'uint32'>;
+  counts: GPUGraphDataView<'uint32'>;
   /** Mean span duration per group. */
-  durationMeans: GraphDataView<'float32'>;
+  durationMeans: GPUGraphDataView<'float32'>;
   /** Error probability in the inclusive range zero to one per group. */
-  errorRates: GraphDataView<'float32'>;
+  errorRates: GPUGraphDataView<'float32'>;
 };
 
 /** Caller-owned group columns produced by one trace comparison. */
 export type GPUTraceComparisonOutput = {
   /** Signed current-minus-baseline count per group. */
-  countDeltas: GraphDataView<'float32'>;
+  countDeltas: GPUGraphDataView<'float32'>;
   /** Signed current-minus-baseline mean duration per group. */
-  durationDeltas: GraphDataView<'float32'>;
+  durationDeltas: GPUGraphDataView<'float32'>;
   /** Current mean duration divided by the guarded baseline mean. */
-  durationRatios: GraphDataView<'float32'>;
+  durationRatios: GPUGraphDataView<'float32'>;
   /** Signed current-minus-baseline error probability per group. */
-  errorRateDeltas: GraphDataView<'float32'>;
+  errorRateDeltas: GPUGraphDataView<'float32'>;
   /** Explicit weighted regression score per group. */
-  scores: GraphDataView<'float32'>;
+  scores: GPUGraphDataView<'float32'>;
   /** One when the score reaches the threshold and zero otherwise. */
-  regressionMask: GraphDataView<'uint32'>;
+  regressionMask: GPUGraphDataView<'uint32'>;
   /** Regression count, maximum-score bits, stable group index, and validation flags. */
-  summary: GraphDataView<'uint32'>;
+  summary: GPUGraphDataView<'uint32'>;
 };
 
 /** Properties for aligned baseline/current trace comparison. */
@@ -521,11 +521,11 @@ function validateSummary(summary: GPUTraceComparisonSummary, name: string): void
   }
 }
 
-function getSummaryViews(summary: GPUTraceComparisonSummary): GraphDataView[] {
+function getSummaryViews(summary: GPUTraceComparisonSummary): GPUGraphDataView[] {
   return [summary.counts, summary.durationMeans, summary.errorRates];
 }
 
-function getOutputViews(output: GPUTraceComparisonOutput): GraphDataView[] {
+function getOutputViews(output: GPUTraceComparisonOutput): GPUGraphDataView[] {
   return [
     output.countDeltas,
     output.durationDeltas,
@@ -537,7 +537,7 @@ function getOutputViews(output: GPUTraceComparisonOutput): GraphDataView[] {
   ];
 }
 
-function getComparisonViews(props: GPUTraceComparisonProps): GraphDataView[] {
+function getComparisonViews(props: GPUTraceComparisonProps): GPUGraphDataView[] {
   return [
     ...getSummaryViews(props.current),
     ...getSummaryViews(props.baseline),
@@ -563,8 +563,8 @@ function addComparisonComputePass<Parameters>(
   props: {
     id: string;
     source: string;
-    bindings: Record<string, GraphDataView>;
-    resources: GraphBufferUse[];
+    bindings: Record<string, GPUGraphDataView>;
+    resources: GPUGraphBufferUse[];
     dispatch: {x: number; y: number; z: number};
   }
 ): void {

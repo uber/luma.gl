@@ -6,7 +6,7 @@ import {expect, test, vi} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {CPUData, CPUVector, GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
-import {GPUCPUOperation} from '@luma.gl/graph/gpu-graph';
+import {cpuCallback, gpuExpression} from '@luma.gl/graph/gpu-graph';
 
 test('CPU chains return CPUVector without GPU allocation or readback', async () => {
   const device = new NullDevice({});
@@ -18,7 +18,7 @@ test('CPU chains return CPUVector without GPU allocation or readback', async () 
     ['first', 'result']
   ]) {
     graph.add(
-      new GPUCPUOperation({
+      cpuCallback.bind({
         id: output,
         inputs: {value: input},
         outputs: {[output]: {type: 'vector', format: 'float32'}},
@@ -75,7 +75,7 @@ test('GPU input is read back once across CPU branches', async () => {
   graph.addInput('source', {type: 'vector', format: 'float32'});
   for (const output of ['a', 'b'])
     graph.add(
-      new GPUCPUOperation({
+      cpuCallback.bind({
         id: output,
         inputs: {source: 'source'},
         outputs: {[output]: {type: 'vector', format: 'float32'}},
@@ -102,7 +102,6 @@ test('GPU input is read back once across CPU branches', async () => {
 });
 
 test('CPU input uploads once for multiple GPU consumers', async () => {
-  const {GPUExpressionOperation} = await import('@luma.gl/graph/gpu-graph');
   const {backendRegistry} = await import('@luma.gl/graph/gpu-simple-graph');
   const backend = await import('@luma.gl/graph/gpu-simple-graph/cpu');
   await backendRegistry.add('null', backend);
@@ -110,8 +109,8 @@ test('CPU input uploads once for multiple GPU consumers', async () => {
   const create = vi.spyOn(device, 'createBuffer');
   const graph = new GPUSimpleGraph();
   graph.addInput('source', {type: 'vector', format: 'float32'});
-  graph.add(new GPUExpressionOperation({output: 'a', expression: 'source * 2'}));
-  graph.add(new GPUExpressionOperation({output: 'b', expression: 'source * 3'}));
+  graph.add(gpuExpression.bind({output: 'a', expression: 'source * 2'}));
+  graph.add(gpuExpression.bind({output: 'b', expression: 'source * 3'}));
   const compiled = graph.compile<Record<'a' | 'b', GPUVector>>(device, {outputs: ['a', 'b']});
   const source = new CPUVector({
     format: 'float32',
@@ -134,7 +133,7 @@ test('rejects unsupported CPU validity metadata before callbacks execute', async
   const graph = new GPUSimpleGraph();
   graph.addInput('source', {type: 'vector', format: 'float32'});
   graph.add(
-    new GPUCPUOperation({
+    cpuCallback.bind({
       id: 'copy',
       inputs: {source: 'source'},
       outputs: {result: {type: 'vector', format: 'float32'}},

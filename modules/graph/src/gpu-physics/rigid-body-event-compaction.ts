@@ -6,7 +6,7 @@ import {Buffer, type BindingDeclaration} from '@luma.gl/core';
 import type {
   GPUCommandGraph,
   GPUCommandGraphComputeExecutable,
-  GraphBufferHandle
+  GPUGraphBufferHandle
 } from '../gpu-core/gpu-command-graph';
 import {
   createBoundKernel,
@@ -27,7 +27,7 @@ export type RigidBodyEventBinding = {
   /** Binding number in group zero. */
   location: number;
   /** Caller-owned simulation resource. */
-  resource: GraphBufferHandle;
+  resource: GPUGraphBufferHandle;
   /** Whether the underlying declaration is read-only storage. */
   readOnly?: boolean;
 };

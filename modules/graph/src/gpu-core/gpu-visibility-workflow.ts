@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
 import {type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import {GPUCommandGraph, GraphVectorView, type GraphDataView} from './gpu-command-graph';
+import {GPUCommandGraph, GPUGraphVectorView, type GPUGraphDataView} from './gpu-command-graph';
 import {
   getGPUCompactionCommandNodesWithDispatchLimit,
   GPUCompaction,
@@ -48,7 +48,7 @@ export type GPUVisibilityWorkflowProps = {
   /** Destination for stable visible source IDs. */
   output: GPUCompactionInput;
   /** Destination for the visible count, often an indirect command's instance-count field. */
-  count: GraphDataView<'uint32'>;
+  count: GPUGraphDataView<'uint32'>;
   /** Optional caller-visible destination for the canonical composed mask. */
   outputMask?: GPUCompactionInput;
   /** Optional explicit stable source IDs. Identity IDs are generated when omitted. */
@@ -74,7 +74,7 @@ export class GPUVisibilityWorkflow {
   /** Stable compacted visible IDs. */
   readonly output: GPUCompactionInput;
   /** Visible count or indirect instance-count destination. */
-  readonly count: GraphDataView<'uint32'>;
+  readonly count: GPUGraphDataView<'uint32'>;
   /** Optional caller-visible canonical mask. */
   readonly outputMask?: GPUCompactionInput;
   /** Optional explicit source IDs. */
@@ -135,8 +135,8 @@ export class GPUVisibilityWorkflow {
    */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     nodes.push(
       ...getGPUVisibilityWorkflowCommandNodesWithDispatchLimit(
         this,
@@ -154,8 +154,8 @@ export function getGPUVisibilityWorkflowCommandNodesWithDispatchLimit<Parameters
   workflow: GPUVisibilityWorkflow,
   graph: GPUCommandGraph<Parameters>,
   maxComputeWorkgroupsPerDimension: number
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const template = workflow.predicates[0].mask;
   for (const view of [
     ...workflow.predicates.flatMap(predicate => getVisibilityChunks(predicate.mask)),
@@ -221,7 +221,7 @@ function createTransientVisibilityInput<Parameters>(
   id: string,
   template: GPUCompactionInput
 ): GPUCompactionInput {
-  return template instanceof GraphVectorView
+  return template instanceof GPUGraphVectorView
     ? createTransientVectorView(graph, id, template)
     : createTransientView(graph, id, 'uint32', template.length);
 }
@@ -233,14 +233,14 @@ function addIdentityPasses<Parameters>(
   output: GPUCompactionInput,
   firstSourceIndex: number,
   maxComputeWorkgroupsPerDimension: number
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   let chunkSourceOffset = firstSourceIndex;
   for (const [chunkIndex, chunk] of getVisibilityChunks(output).entries()) {
     if (chunk.length > 0) {
       nodes.push(
         ...addIdentityPass(graph, {
-          id: output instanceof GraphVectorView ? `${id}-chunk-${chunkIndex}` : id,
+          id: output instanceof GPUGraphVectorView ? `${id}-chunk-${chunkIndex}` : id,
           output: chunk,
           firstSourceIndex: chunkSourceOffset,
           dispatchLayout: getBoundedDispatchLayout(
@@ -263,12 +263,12 @@ function addIdentityPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   props: {
     id: string;
-    output: GraphDataView<'uint32'>;
+    output: GPUGraphDataView<'uint32'>;
     firstSourceIndex: number;
     dispatchLayout: GPUBoundedDispatchLayout;
   }
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const source = /* wgsl */ `
 const ELEMENT_COUNT: u32 = ${props.output.length}u;
 const OUTPUT_OFFSET: u32 = ${getViewElementOffset(props.output)}u;
@@ -320,8 +320,8 @@ fn main(
 }
 
 /** Returns ordered atomic chunks without repacking vector-backed masks. */
-function getVisibilityChunks(input: GPUCompactionInput): readonly GraphDataView<'uint32'>[] {
-  return input instanceof GraphVectorView ? input.data : [input];
+function getVisibilityChunks(input: GPUCompactionInput): readonly GPUGraphDataView<'uint32'>[] {
+  return input instanceof GPUGraphVectorView ? input.data : [input];
 }
 
 /** Validates every atomic chunk accepted by the workflow. */

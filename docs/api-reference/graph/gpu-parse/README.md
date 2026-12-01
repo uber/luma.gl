@@ -238,7 +238,7 @@ An all-null page has zero physical values and therefore a known empty result. Th
 - After level expansion, use `GPUParquetLevelLayout` for one scalar or repeated depth. It classifies
   Parquet definition/repetition levels into binary flags, then composes `GPUSegmentedLayout`.
 - Use `GPUParquetNestedColumnLayout` when one column has multiple requested schema depths or page
-  chunks must remain explicit. It accepts matching definition/repetition `GraphVectorView`s, scans
+  chunks must remain explicit. It accepts matching definition/repetition `GPUGraphVectorView`s, scans
   leaf validity across the vector, and composes chunk-aware `GPUFlagOffsets` plus
   `GPUSegmentOffsets` per depth.
   Required, optional, list, and nested-list layouts differ only in their schema-derived definition

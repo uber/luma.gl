@@ -11,7 +11,11 @@ import {
   type GPUVector,
   type GPUVectorFormat
 } from '@luma.gl/graph/gpu-data';
-import type {GPUCommandGraph, GraphDataView, GraphVectorView} from '../gpu-core/gpu-command-graph';
+import type {
+  GPUCommandGraph,
+  GPUGraphDataView,
+  GPUGraphVectorView
+} from '../gpu-core/gpu-command-graph';
 import type {GraphEmbeddingMatrix, GraphEmbeddingMatrixChunk} from './types';
 
 const FLOAT32_BYTE_LENGTH = Float32Array.BYTES_PER_ELEMENT;
@@ -363,13 +367,13 @@ function importEmbeddingChunk<Parameters>(
 /** Adapt a named fixed-size-list view to the existing row-oriented search kernels. @internal */
 export function getGraphEmbeddingMatrix<Parameters>(
   graph: GPUCommandGraph<Parameters>,
-  vector: GraphVectorView<FixedSizeList<'float32'>>,
+  vector: GPUGraphVectorView<FixedSizeList<'float32'>>,
   options: Pick<
     ImportGPUEmbeddingVectorOptions,
     'dimensions' | 'sourceRowOffset' | 'sourceRowOffsets'
   > & {
-    sourceRowIds?: GraphVectorView<'uint32'>;
-    validity?: GraphVectorView<'uint32'>;
+    sourceRowIds?: GPUGraphVectorView<'uint32'>;
+    validity?: GPUGraphVectorView<'uint32'>;
   }
 ): GraphEmbeddingMatrix {
   const dimensions = getEmbeddingDimensions(vector.format, vector.name, options.dimensions);
@@ -405,11 +409,11 @@ export function getGraphEmbeddingMatrix<Parameters>(
 
 function createEmbeddingChunkView<Parameters>(
   graph: GPUCommandGraph<Parameters>,
-  data: GraphDataView<FixedSizeList<'float32'>>,
+  data: GPUGraphDataView<FixedSizeList<'float32'>>,
   dimensions: number,
   sourceRowOffset: number,
-  sourceRowIds?: GraphDataView<'uint32'>,
-  validity?: GraphDataView<'uint32'>
+  sourceRowIds?: GPUGraphDataView<'uint32'>,
+  validity?: GPUGraphDataView<'uint32'>
 ): GraphEmbeddingMatrixChunk {
   const rowStride = data.byteStride / FLOAT32_BYTE_LENGTH;
   const values = graph.createDataView(data.buffer, {
@@ -433,6 +437,6 @@ function importOptionalRowData<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   data: GPUData<'uint32'> | undefined,
   identifier: string
-): GraphDataView<'uint32'> | undefined {
+): GPUGraphDataView<'uint32'> | undefined {
   return data ? graph.importGPUData(identifier, data) : undefined;
 }

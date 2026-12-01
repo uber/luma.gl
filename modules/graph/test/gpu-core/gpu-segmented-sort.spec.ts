@@ -8,7 +8,7 @@ import {Kernel} from '@luma.gl/graph/gpu-graph';
 import {
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
-  type GraphDataView
+  type GPUGraphDataView
 } from '../../src/gpu-core/gpu-command-graph';
 import {GPUSegmentedSort, type GPUSortSegment} from '../../src/gpu-core/gpu-segmented-sort';
 import {type GPUSortDirection} from '../../src/gpu-core/gpu-sort';
@@ -365,7 +365,7 @@ function importView(
   buffer: Buffer,
   prefix: number,
   length: number
-): GraphDataView<'uint32'> {
+): GPUGraphDataView<'uint32'> {
   const handle = graph.importBuffer(
     {id: identifier, byteLength: buffer.byteLength, usage: buffer.usage},
     buffer

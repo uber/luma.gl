@@ -63,8 +63,8 @@ graph.add(new GPUGraphTraversal({
 }));
 ```
 
-Inputs may use one packed `GraphDataView<'uint32'>` adjacency or partitioned
-`GraphVectorView<'uint32'>` adjacency:
+Inputs may use one packed `GPUGraphDataView<'uint32'>` adjacency or partitioned
+`GPUGraphVectorView<'uint32'>` adjacency:
 
 - `offsets` has `nodeCount + 1` entries; `neighbors` stores the forward CSR destinations.
 - `reverseOffsets` and `reverseNeighbors` provide reverse CSR for `'incoming'` or `'both'`.

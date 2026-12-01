@@ -4,8 +4,8 @@
 
 import {Buffer, type VertexFormat} from '@luma.gl/core';
 import {
-  GraphBufferHandle,
-  GraphDataView,
+  GPUGraphBufferHandle,
+  GPUGraphDataView,
   type GPUCommandGraph,
   type GPUCommandGraphComputeNode
 } from '../../src/gpu-core/gpu-command-graph';
@@ -20,13 +20,13 @@ import {
   type GPUVolumeMetadata
 } from '@luma.gl/graph/gpu-volume';
 import {addGPUCommandNode} from '../../src/gpu-core/gpu-command-node';
-import type {GPUDispatchNode} from '../../src/gpu-core/gpu-declarative-command';
+import type {GPUGraphDispatchNode} from '../../src/gpu-core/gpu-declarative-command';
 import {describe, expect, test} from 'vitest';
 
-type GraphOwner = GraphBufferHandle['graph'];
+type GraphOwner = GPUGraphBufferHandle['graph'];
 type RecordingGraph = GPUCommandGraph & {
   passes: GPUCommandGraphComputeNode[];
-  transientBuffers: GraphBufferHandle[];
+  transientBuffers: GPUGraphBufferHandle[];
 };
 
 describe('GPUVolume physical and ownership contract', () => {
@@ -253,7 +253,7 @@ function makeRecordingGraph(
   limitOverrides: Partial<GPUCommandGraph['device']['limits']> = {}
 ): RecordingGraph {
   const passes: GPUCommandGraphComputeNode[] = [];
-  const transientBuffers: GraphBufferHandle[] = [];
+  const transientBuffers: GPUGraphBufferHandle[] = [];
   const graph = {
     id,
     device: {
@@ -272,7 +272,7 @@ function makeRecordingGraph(
     },
     passes,
     transientBuffers,
-    add(this: GPUCommandGraph, node: GPUDispatchNode): void {
+    add(this: GPUCommandGraph, node: GPUGraphDispatchNode): void {
       addGPUCommandNode(this, node);
     },
     addComputePass(pass: GPUCommandGraphComputeNode): void {
@@ -282,16 +282,16 @@ function makeRecordingGraph(
       id: string;
       byteLength: number;
       usage: number;
-    }): GraphBufferHandle {
-      const handle = new GraphBufferHandle(graph as unknown as GraphOwner, descriptor, true);
+    }): GPUGraphBufferHandle {
+      const handle = new GPUGraphBufferHandle(graph as unknown as GraphOwner, descriptor, true);
       transientBuffers.push(handle);
       return handle;
     },
     createDataView<Format extends VertexFormat>(
-      buffer: GraphBufferHandle,
+      buffer: GPUGraphBufferHandle,
       props: {format: Format; length: number}
-    ): GraphDataView<Format> {
-      return new GraphDataView(buffer, {
+    ): GPUGraphDataView<Format> {
+      return new GPUGraphDataView(buffer, {
         format: props.format,
         length: props.length,
         byteOffset: 0,
@@ -321,14 +321,14 @@ function makeView<Format extends VertexFormat>(
   id: string,
   format: Format,
   length: number
-): GraphDataView<Format> {
+): GPUGraphDataView<Format> {
   const rowByteLength = format === 'uint32x3' ? 12 : 4;
-  const buffer = new GraphBufferHandle(
+  const buffer = new GPUGraphBufferHandle(
     owner,
     {id, byteLength: Math.max(length, 1) * rowByteLength, usage: Buffer.STORAGE},
     false
   );
-  return new GraphDataView(buffer, {
+  return new GPUGraphDataView(buffer, {
     format,
     length,
     byteOffset: 0,

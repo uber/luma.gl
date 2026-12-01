@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode} from './gpu-command-node';
-import {GraphVectorView, type GPUCommandGraph} from './gpu-command-graph';
+import {type GPUCommandGraphNode} from './gpu-command-node';
+import {GPUGraphVectorView, type GPUCommandGraph} from './gpu-command-graph';
 import {validateMatchingVectorTopology} from './graph-data-view-utils';
 import {GPUSort, type GPUSortAlgorithm, type GPUSortDirection} from './gpu-sort';
 
@@ -12,13 +12,13 @@ export type GPUBatchSortProps = {
   /** Prefix for generated per-batch graph node and transient resource IDs. */
   id?: string;
   /** Ordered unsigned key chunks. */
-  keys: GraphVectorView<'uint32'>;
+  keys: GPUGraphVectorView<'uint32'>;
   /** Ordered payload chunks paired row-for-row with `keys`. */
-  values: GraphVectorView<'uint32'>;
+  values: GPUGraphVectorView<'uint32'>;
   /** Caller-owned sorted key chunks with the same topology as `keys`. */
-  outputKeys: GraphVectorView<'uint32'>;
+  outputKeys: GPUGraphVectorView<'uint32'>;
   /** Caller-owned sorted payload chunks with the same topology as `keys`. */
-  outputValues: GraphVectorView<'uint32'>;
+  outputValues: GPUGraphVectorView<'uint32'>;
   /** Requested implementation for every batch. Defaults to `'auto'`. */
   algorithm?: GPUSortAlgorithm;
   /** Requested order within every batch. Defaults to `'ascending'`. */
@@ -38,13 +38,13 @@ export class GPUBatchSort {
   /** Prefix for generated graph node and transient resource IDs. */
   readonly id: string;
   /** Ordered unsigned key chunks. */
-  readonly keys: GraphVectorView<'uint32'>;
+  readonly keys: GPUGraphVectorView<'uint32'>;
   /** Ordered payload chunks paired with the keys. */
-  readonly values: GraphVectorView<'uint32'>;
+  readonly values: GPUGraphVectorView<'uint32'>;
   /** Caller-owned sorted key chunks. */
-  readonly outputKeys: GraphVectorView<'uint32'>;
+  readonly outputKeys: GPUGraphVectorView<'uint32'>;
   /** Caller-owned sorted payload chunks. */
-  readonly outputValues: GraphVectorView<'uint32'>;
+  readonly outputValues: GPUGraphVectorView<'uint32'>;
   /** Algorithm requested for every chunk. */
   readonly algorithm: GPUSortAlgorithm;
   /** Final order within every chunk. */
@@ -76,8 +76,8 @@ export class GPUBatchSort {
       ['outputKeys', this.outputKeys],
       ['outputValues', this.outputValues]
     ] as const) {
-      if (!(vector instanceof GraphVectorView) || vector.format !== 'uint32') {
-        throw new Error(`${this.id} ${name} must be a uint32 GraphVectorView`);
+      if (!(vector instanceof GPUGraphVectorView) || vector.format !== 'uint32') {
+        throw new Error(`${this.id} ${name} must be a uint32 GPUGraphVectorView`);
       }
     }
     validateMatchingVectorTopology(this.keys, this.values, `${this.id} keys and values`);
@@ -114,8 +114,8 @@ export class GPUBatchSort {
    */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     for (const sort of this.chunkSorts) {
       nodes.push(...sort.getCommandNodes(graph));
     }
@@ -125,7 +125,7 @@ export class GPUBatchSort {
 }
 
 /** Rejects overlapping writable chunks while allowing disjoint slices of one logical buffer. */
-function validateDisjointOutputChunks(vector: GraphVectorView<'uint32'>, name: string): void {
+function validateDisjointOutputChunks(vector: GPUGraphVectorView<'uint32'>, name: string): void {
   for (let firstIndex = 0; firstIndex < vector.data.length; firstIndex++) {
     const first = vector.data[firstIndex];
     if (first.length === 0) continue;

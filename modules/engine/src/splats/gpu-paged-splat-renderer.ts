@@ -22,8 +22,8 @@ import {
   type GPUCommandGraphExecution,
   type GPUGraphFrame,
   type GPUCommandGraphStats,
-  type GraphBufferHandle,
-  type GraphDataView
+  type GPUGraphBufferHandle,
+  type GPUGraphDataView
 } from '@luma.gl/graph/gpu-graph';
 import {GPUSort} from '@luma.gl/graph/gpu-primitives';
 import type {GPUSplatGraphRendererProps} from './gpu-splat-graph-renderer';
@@ -161,10 +161,10 @@ type SourceSegment = PlannedSourceSegment & {
   projectedRecordBuffer: Buffer;
   uniformBuffer: Buffer;
   featureUniformBuffer: Buffer;
-  graphUniforms: GraphBufferHandle;
-  graphFeatureUniforms: GraphBufferHandle;
-  graphActiveRows: GraphBufferHandle;
-  graphProjectedRecords: GraphBufferHandle;
+  graphUniforms: GPUGraphBufferHandle;
+  graphFeatureUniforms: GPUGraphBufferHandle;
+  graphActiveRows: GPUGraphBufferHandle;
+  graphProjectedRecords: GPUGraphBufferHandle;
 };
 
 type OutputSegment = {
@@ -172,7 +172,7 @@ type OutputSegment = {
   globalRowOffset: number;
   rowCount: number;
   projectedRecordBuffer: Buffer;
-  graphProjectedRecords: GraphBufferHandle;
+  graphProjectedRecords: GPUGraphBufferHandle;
 };
 
 const SOURCE_COLUMNS = [
@@ -867,9 +867,9 @@ export class GPUPagedSplatRenderer {
 
   private addInitializationPass(
     graph: GPUCommandGraph,
-    values: GraphDataView<'uint32'>,
-    depthKeys: GraphDataView<'uint32'>,
-    drawCommands: GraphBufferHandle
+    values: GPUGraphDataView<'uint32'>,
+    depthKeys: GPUGraphDataView<'uint32'>,
+    drawCommands: GPUGraphBufferHandle
   ): void {
     const dispatch = getPagedDispatch(this.globalSortCapacity, this.device);
     const shader = /* wgsl */ `
@@ -921,7 +921,7 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
   private addProjectionPass(
     graph: GPUCommandGraph,
     segment: SourceSegment,
-    depthKeys: GraphDataView<'uint32'>
+    depthKeys: GPUGraphDataView<'uint32'>
   ): void {
     const sourceHandles = this.importSourceBuffers(graph, segment);
     graph.addComputePass({
@@ -981,9 +981,9 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
   private addFeaturePass(
     graph: GPUCommandGraph,
     segment: SourceSegment,
-    depthKeys: GraphDataView<'uint32'>,
-    drawCommands: GraphBufferHandle,
-    semanticSelections: GraphBufferHandle
+    depthKeys: GPUGraphDataView<'uint32'>,
+    drawCommands: GPUGraphBufferHandle,
+    semanticSelections: GPUGraphBufferHandle
   ): void {
     const sourceHandles = this.importFeatureBuffers(graph, segment);
     graph.addComputePass({
@@ -1045,8 +1045,8 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
 
   private addInversePermutationPass(
     graph: GPUCommandGraph,
-    sortedIndices: GraphDataView<'uint32'>,
-    inverseIndices: GraphDataView<'uint32'>
+    sortedIndices: GPUGraphDataView<'uint32'>,
+    inverseIndices: GPUGraphDataView<'uint32'>
   ): void {
     const dispatch = getPagedDispatch(this.globalSortCapacity, this.device);
     const shader = /* wgsl */ `
@@ -1091,7 +1091,7 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
     graph: GPUCommandGraph,
     sourceSegment: SourceSegment,
     outputSegment: OutputSegment,
-    inverseIndices: GraphDataView<'uint32'>
+    inverseIndices: GPUGraphDataView<'uint32'>
   ): void {
     const shader = /* wgsl */ `
 struct ProjectedSplat {
@@ -1172,7 +1172,7 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
   private addSegmentDrawCountPass(
     graph: GPUCommandGraph,
     segment: OutputSegment,
-    drawCommands: GraphBufferHandle
+    drawCommands: GPUGraphBufferHandle
   ): void {
     const shader = /* wgsl */ `
 const SEGMENT_OFFSET: u32 = ${segment.globalRowOffset}u;
@@ -1212,7 +1212,7 @@ fn main() {
     });
   }
 
-  private addRenderPass(graph: GPUCommandGraph, drawCommands: GraphBufferHandle): void {
+  private addRenderPass(graph: GPUCommandGraph, drawCommands: GPUGraphBufferHandle): void {
     const firstUniform = this.sourceSegments[0].graphUniforms;
     const firstUniformBuffer = this.sourceSegments[0].uniformBuffer;
     const firstOutput = this.outputSegments[0];
@@ -1265,8 +1265,8 @@ fn main() {
   private importSourceBuffers(
     graph: GPUCommandGraph,
     segment: SourceSegment
-  ): Record<(typeof SOURCE_COLUMNS)[number]['name'], GraphBufferHandle> {
-    const handles = {} as Record<(typeof SOURCE_COLUMNS)[number]['name'], GraphBufferHandle>;
+  ): Record<(typeof SOURCE_COLUMNS)[number]['name'], GPUGraphBufferHandle> {
+    const handles = {} as Record<(typeof SOURCE_COLUMNS)[number]['name'], GPUGraphBufferHandle>;
     for (const {name, rowByteLength} of SOURCE_COLUMNS) {
       const buffer = segment.page.data[name].data[0].buffer;
       handles[name] = graph.importBuffer(
@@ -1285,9 +1285,9 @@ fn main() {
     graph: GPUCommandGraph,
     segment: SourceSegment
   ): {
-    positions: GraphBufferHandle;
-    sphericalHarmonics: GraphBufferHandle;
-    semanticIds: GraphBufferHandle;
+    positions: GPUGraphBufferHandle;
+    sphericalHarmonics: GPUGraphBufferHandle;
+    semanticIds: GPUGraphBufferHandle;
   } {
     const positions = graph.importBuffer(
       {
@@ -1549,7 +1549,7 @@ fn main() {
     return buffer;
   }
 
-  private importOwnedBuffer(graph: GPUCommandGraph, buffer: Buffer): GraphBufferHandle {
+  private importOwnedBuffer(graph: GPUCommandGraph, buffer: Buffer): GPUGraphBufferHandle {
     return graph.importBuffer(
       {id: buffer.id, byteLength: buffer.byteLength, usage: buffer.usage},
       buffer
@@ -1560,7 +1560,7 @@ fn main() {
     graph: GPUCommandGraph,
     buffer: Buffer,
     length: number
-  ): GraphDataView<'uint32'> {
+  ): GPUGraphDataView<'uint32'> {
     return graph.createDataView(this.importOwnedBuffer(graph, buffer), {format: 'uint32', length});
   }
 

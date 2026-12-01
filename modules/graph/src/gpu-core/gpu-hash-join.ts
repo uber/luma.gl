@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode} from './gpu-command-node';
 import {lowerDispatchCommand, getDispatchBufferBindings} from './gpu-declarative-command';
 import {
   GPUCommandGraph,
-  GraphVectorView,
-  type GraphBufferUse,
-  type GraphDataView
+  GPUGraphVectorView,
+  type GPUGraphBufferUse,
+  type GPUGraphDataView
 } from './gpu-command-graph';
 import {GPUHashIndexQuery, type GPUHashIndexView} from './gpu-hash-index';
 import {GPUScan} from './gpu-scan';
@@ -32,25 +32,25 @@ export type GPUHashJoinProps = {
   /** Previously built right-side key-to-row index. */
   index: GPUHashIndexView;
   /** Packed left-side keys in source order. */
-  keys: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  keys: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Optional left-side row IDs aligned with `keys`. */
-  leftRows?: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  leftRows?: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** First generated left row ID. Mutually exclusive with `leftRows`. */
   firstLeftRow?: number;
   /** Stable compacted left row IDs. Its length defines output capacity. */
-  outputLeftRows: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  outputLeftRows: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Matched right row IDs aligned with `outputLeftRows`. */
-  outputRightRows: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  outputRightRows: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Required match count before capacity truncation. */
-  count: GraphDataView<'uint32'>;
+  count: GPUGraphDataView<'uint32'>;
   /** Nonzero when `count` exceeds output capacity. */
-  overflow: GraphDataView<'uint32'>;
+  overflow: GPUGraphDataView<'uint32'>;
   /** Four-row hash-query statistics block. */
-  statistics: GraphDataView<'uint32'>;
+  statistics: GPUGraphDataView<'uint32'>;
   /** Optional source-aligned match mask. */
-  found?: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  found?: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Optional source-aligned probe counts. */
-  probes?: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  probes?: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Defaults to the index probe bound. */
   maxProbeCount?: number;
 };
@@ -72,16 +72,16 @@ export type GPUHashJoinStats = {
 export class GPUHashJoin {
   readonly id: string;
   readonly index: GPUHashIndexView;
-  readonly keys: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  readonly leftRows?: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  readonly keys: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  readonly leftRows?: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   readonly firstLeftRow: number;
-  readonly outputLeftRows: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  readonly outputRightRows: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  readonly count: GraphDataView<'uint32'>;
-  readonly overflow: GraphDataView<'uint32'>;
-  readonly statistics: GraphDataView<'uint32'>;
-  readonly found?: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  readonly probes?: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  readonly outputLeftRows: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  readonly outputRightRows: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  readonly count: GPUGraphDataView<'uint32'>;
+  readonly overflow: GPUGraphDataView<'uint32'>;
+  readonly statistics: GPUGraphDataView<'uint32'>;
+  readonly found?: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  readonly probes?: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   readonly maxProbeCount: number;
   readonly stats: GPUHashJoinStats;
 
@@ -201,8 +201,8 @@ export class GPUHashJoin {
   /** Adds lookup, exclusive scan, and stable bounded pair publication to a graph. */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     const views = [
       this.index.tableKeys,
       this.index.tableValues,
@@ -222,7 +222,7 @@ export class GPUHashJoin {
     }
 
     const createScratch = (id: string) =>
-      this.keys instanceof GraphVectorView
+      this.keys instanceof GPUGraphVectorView
         ? createTransientVectorView(graph, id, this.keys)
         : createTransientView(graph, id, 'uint32', this.keys.length);
     const matchedRightRows = createScratch(`${this.id}-matched-right-rows`);
@@ -300,8 +300,8 @@ export class GPUHashJoin {
 function addEmptyJoinPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   join: GPUHashJoin
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const source = /* wgsl */ `
 const COUNT_OFFSET: u32 = ${getViewElementOffset(join.count)}u;
 const OVERFLOW_OFFSET: u32 = ${getViewElementOffset(join.overflow)}u;
@@ -332,16 +332,16 @@ function addJoinScatterPass<Parameters>(
   join: {
     id: string;
     firstLeftRow: number;
-    leftRows?: GraphDataView<'uint32'>;
-    outputLeftRows: GraphDataView<'uint32'>;
-    outputRightRows: GraphDataView<'uint32'>;
+    leftRows?: GPUGraphDataView<'uint32'>;
+    outputLeftRows: GPUGraphDataView<'uint32'>;
+    outputRightRows: GPUGraphDataView<'uint32'>;
     outputStart: number;
   },
-  matchedRightRows: GraphDataView<'uint32'>,
-  found: GraphDataView<'uint32'>,
-  offsets: GraphDataView<'uint32'>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  matchedRightRows: GPUGraphDataView<'uint32'>,
+  found: GPUGraphDataView<'uint32'>,
+  offsets: GPUGraphDataView<'uint32'>
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const layout = getDispatchLayout(
     matchedRightRows.length,
     graph.device.limits.maxComputeWorkgroupsPerDimension
@@ -395,7 +395,7 @@ ${leftRowsBinding}
         {buffer: found, usage: 'storage-read'},
         {buffer: offsets, usage: 'storage-read'},
         ...(join.leftRows
-          ? ([{buffer: join.leftRows, usage: 'storage-read'}] as GraphBufferUse[])
+          ? ([{buffer: join.leftRows, usage: 'storage-read'}] as GPUGraphBufferUse[])
           : []),
         {buffer: join.outputLeftRows, usage: 'storage-write'},
         {buffer: join.outputRightRows, usage: 'storage-write'}
@@ -418,10 +418,10 @@ ${leftRowsBinding}
 function addJoinCountOnlyPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   join: GPUHashJoin,
-  found: GraphDataView<'uint32'>,
-  offsets: GraphDataView<'uint32'>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  found: GPUGraphDataView<'uint32'>,
+  offsets: GPUGraphDataView<'uint32'>
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const source = /* wgsl */ `
 const LAST_INDEX: u32 = ${found.length - 1}u;
 const FOUND_OFFSET: u32 = ${getViewElementOffset(found)}u;
@@ -460,10 +460,10 @@ const OVERFLOW_OFFSET: u32 = ${getViewElementOffset(join.overflow)}u;
 function addSourceOverflowPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
-  indexStatistics: GraphDataView<'uint32'>,
-  overflow: GraphDataView<'uint32'>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  indexStatistics: GPUGraphDataView<'uint32'>,
+  overflow: GPUGraphDataView<'uint32'>
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const source = /* wgsl */ `
 const INDEX_STATISTICS_OFFSET: u32 = ${getViewElementOffset(indexStatistics)}u;
 const OVERFLOW_OFFSET: u32 = ${getViewElementOffset(overflow)}u;
@@ -492,8 +492,8 @@ const OVERFLOW_OFFSET: u32 = ${getViewElementOffset(overflow)}u;
 
 function validateDisjointViews(
   id: string,
-  inputVectors: readonly (GraphDataView<'uint32'> | GraphVectorView<'uint32'>)[],
-  outputVectors: readonly (GraphDataView<'uint32'> | GraphVectorView<'uint32'>)[]
+  inputVectors: readonly (GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>)[],
+  outputVectors: readonly (GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>)[]
 ): void {
   const inputs = inputVectors.flatMap(getGraphVectorData);
   const outputs = outputVectors.flatMap(getGraphVectorData);
@@ -530,12 +530,12 @@ function addKernelPass<Parameters>(
   props: {
     id: string;
     source: string;
-    resources: GraphBufferUse[];
-    bindings: Record<string, GraphDataView>;
+    resources: GPUGraphBufferUse[];
+    bindings: Record<string, GPUGraphDataView>;
     dispatchSize: DispatchLayout;
   }
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   nodes.push(
     lowerDispatchCommand<Parameters>({
       type: 'compute',

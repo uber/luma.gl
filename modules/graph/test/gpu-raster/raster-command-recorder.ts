@@ -6,14 +6,14 @@ import type {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
 import {
   addGPUCommandNode,
   addGPUCommandNodes,
-  type GPUCommandNodeProducer
+  type GPUCommandGraphNodeProducer
 } from '../../src/gpu-core/gpu-command-node';
-import type {GPUDispatchNode} from '../../src/gpu-core/gpu-declarative-command';
+import type {GPUGraphDispatchNode} from '../../src/gpu-core/gpu-declarative-command';
 
 /** Exercise normal command lowering while recording the passes on a fixture's virtual device. */
 export function recordRasterCommand(
   this: GPUCommandGraph,
-  command: GPUDispatchNode | GPUCommandNodeProducer
+  command: GPUGraphDispatchNode | GPUCommandGraphNodeProducer
 ): void {
   if ('getCommandNodes' in command) addGPUCommandNodes(this, command.getCommandNodes(this));
   else addGPUCommandNode(this, command);

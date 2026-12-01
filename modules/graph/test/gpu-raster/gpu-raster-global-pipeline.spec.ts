@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core';
-import {GPUCommandGraph, type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {
   GPURasterGlobalHistogramMerge,
   GPURasterGlobalInitialize,
@@ -344,11 +344,11 @@ function makeMonolithicReference(
   device: Device,
   ownedBuffers: Buffer[]
 ): {
-  extent: GraphDataView<'float32'>;
-  count: GraphDataView<'uint32'>;
-  sum: GraphDataView<'float32'>;
-  histogram: GraphDataView<'uint32'>;
-  threshold: GraphDataView<'float32'>;
+  extent: GPUGraphDataView<'float32'>;
+  count: GPUGraphDataView<'uint32'>;
+  sum: GPUGraphDataView<'float32'>;
+  histogram: GPUGraphDataView<'uint32'>;
+  threshold: GPUGraphDataView<'float32'>;
 } {
   const values: number[] = [];
   const validity: number[] = [];
@@ -481,7 +481,7 @@ function makeInputView<Format extends 'float32' | 'uint32'>(
   id: string,
   format: Format,
   data: Float32Array | Uint32Array
-): GraphDataView<Format> {
+): GPUGraphDataView<Format> {
   const buffer = device.createBuffer({id, data, usage: Buffer.STORAGE | Buffer.COPY_DST});
   ownedBuffers.push(buffer);
   return importBuffer(graph, buffer, format, data.length);
@@ -494,7 +494,7 @@ function makeOutputView<Format extends 'float32' | 'uint32'>(
   id: string,
   format: Format,
   length: number
-): GraphDataView<Format> {
+): GPUGraphDataView<Format> {
   const buffer = makePersistentBuffer(device, id, length);
   ownedBuffers.push(buffer);
   return importBuffer(graph, buffer, format, length);
@@ -505,7 +505,7 @@ function importBuffer<Format extends 'float32' | 'uint32'>(
   buffer: Buffer,
   format: Format,
   length: number
-): GraphDataView<Format> {
+): GPUGraphDataView<Format> {
   const handle = graph.importBuffer(
     {id: buffer.id, byteLength: buffer.byteLength, usage: buffer.usage},
     buffer
@@ -524,7 +524,7 @@ async function readFloat(buffer: Buffer): Promise<number[]> {
 }
 
 async function readViewUnsigned(
-  view: GraphDataView<'uint32'>,
+  view: GPUGraphDataView<'uint32'>,
   buffers: readonly Buffer[]
 ): Promise<number[]> {
   const buffer = buffers.find(candidate => candidate.id === view.buffer.id);
@@ -533,7 +533,7 @@ async function readViewUnsigned(
 }
 
 async function readViewFloat(
-  view: GraphDataView<'float32'>,
+  view: GPUGraphDataView<'float32'>,
   buffers: readonly Buffer[]
 ): Promise<number[]> {
   const buffer = buffers.find(candidate => candidate.id === view.buffer.id);

@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {DeviceFeature} from '@luma.gl/core';
-import type {GraphTextureUsage} from './gpu-command-graph';
+import type {GPUGraphTextureUsage} from './gpu-command-graph';
 import {GPUGraphScalar, GPUGraphVector, GPUGraphTexture} from './gpu-graph-value';
 import type {GPUGraphValueDescriptor} from './gpu-graph-value';
 import type {GPUGraph} from './gpu-graph';
@@ -60,7 +60,7 @@ export type GPUGraphOperationValueUse = {
   value: GPUGraphOperationValueReference;
   access: 'read' | 'write' | 'read-write';
   /** Required texture access; drives allocation usage and binding validation. */
-  textureUsage?: GraphTextureUsage;
+  textureUsage?: GPUGraphTextureUsage;
   /** Vector outputs only. Omitted shapes use the output declaration or supplied storage. */
   shape?: GPUGraphOperationVectorShape;
 };

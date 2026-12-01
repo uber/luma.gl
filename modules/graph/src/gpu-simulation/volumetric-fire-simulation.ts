@@ -12,8 +12,8 @@ import {
   type CompiledGPUCommandGraph,
   type GPUCommandGraphEncoding,
   type GPUCommandGraphStats,
-  type GraphBufferHandle,
-  type GraphTextureView
+  type GPUGraphBufferHandle,
+  type GPUGraphTextureView
 } from '../gpu-core/gpu-command-graph';
 import {
   gpuCommandGraphContribution,
@@ -128,9 +128,9 @@ export type GPUStepVolumetricFireProps<Parameters = VolumetricFireSimulationStep
 
 /** Views of the updated fields in the enclosing command graph. */
 export type GPUStepVolumetricFireResult = {
-  readonly velocity: GraphTextureView<'rgba16float'>;
-  readonly combustion: GraphTextureView<'rgba16float'>;
-  readonly obstacles: GraphTextureView<'r8unorm'>;
+  readonly velocity: GPUGraphTextureView<'rgba16float'>;
+  readonly combustion: GPUGraphTextureView<'rgba16float'>;
+  readonly obstacles: GPUGraphTextureView<'r8unorm'>;
 };
 
 /** Adds one fire simulation step with textures that downstream passes can sample. */
@@ -524,11 +524,11 @@ class VolumetricFireState {
   private addAdvectVelocityPass<Parameters>(
     graph: GPUCommandGraph<Parameters>,
     id: string,
-    velocityInput: GraphTextureView,
-    combustionInput: GraphTextureView,
-    obstacleTexture: GraphTextureView,
-    velocityOutput: GraphTextureView,
-    uniforms: GraphBufferHandle
+    velocityInput: GPUGraphTextureView,
+    combustionInput: GPUGraphTextureView,
+    obstacleTexture: GPUGraphTextureView,
+    velocityOutput: GPUGraphTextureView,
+    uniforms: GPUGraphBufferHandle
   ): void {
     graph.add({
       type: 'compute',
@@ -562,11 +562,11 @@ class VolumetricFireState {
   private addDivergencePass<Parameters>(
     graph: GPUCommandGraph<Parameters>,
     id: string,
-    velocityInput: GraphTextureView,
-    obstacleTexture: GraphTextureView,
-    divergenceOutput: GraphTextureView,
-    pressureOutput: GraphTextureView,
-    uniforms: GraphBufferHandle
+    velocityInput: GPUGraphTextureView,
+    obstacleTexture: GPUGraphTextureView,
+    divergenceOutput: GPUGraphTextureView,
+    pressureOutput: GPUGraphTextureView,
+    uniforms: GPUGraphBufferHandle
   ): void {
     graph.add({
       type: 'compute',
@@ -594,11 +594,11 @@ class VolumetricFireState {
   private addJacobiPass<Parameters>(
     graph: GPUCommandGraph<Parameters>,
     id: string,
-    pressureInput: GraphTextureView,
-    divergenceInput: GraphTextureView,
-    obstacleTexture: GraphTextureView,
-    pressureOutput: GraphTextureView,
-    uniforms: GraphBufferHandle
+    pressureInput: GPUGraphTextureView,
+    divergenceInput: GPUGraphTextureView,
+    obstacleTexture: GPUGraphTextureView,
+    pressureOutput: GPUGraphTextureView,
+    uniforms: GPUGraphBufferHandle
   ): void {
     graph.add({
       type: 'compute',
@@ -636,11 +636,11 @@ class VolumetricFireState {
   private addProjectionPass<Parameters>(
     graph: GPUCommandGraph<Parameters>,
     id: string,
-    velocityInput: GraphTextureView,
-    pressureInput: GraphTextureView,
-    obstacleTexture: GraphTextureView,
-    velocityOutput: GraphTextureView,
-    uniforms: GraphBufferHandle
+    velocityInput: GPUGraphTextureView,
+    pressureInput: GPUGraphTextureView,
+    obstacleTexture: GPUGraphTextureView,
+    velocityOutput: GPUGraphTextureView,
+    uniforms: GPUGraphBufferHandle
   ): void {
     graph.add({
       type: 'compute',
@@ -673,11 +673,11 @@ class VolumetricFireState {
   private addCombustionPass<Parameters>(
     graph: GPUCommandGraph<Parameters>,
     id: string,
-    combustionInput: GraphTextureView,
-    velocityInput: GraphTextureView,
-    obstacleTexture: GraphTextureView,
-    combustionOutput: GraphTextureView,
-    uniforms: GraphBufferHandle
+    combustionInput: GPUGraphTextureView,
+    velocityInput: GPUGraphTextureView,
+    obstacleTexture: GPUGraphTextureView,
+    combustionOutput: GPUGraphTextureView,
+    uniforms: GPUGraphBufferHandle
   ): void {
     graph.add({
       type: 'compute',

@@ -3,12 +3,12 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {GPU_GRID_COORDINATE_WGSL} from './gpu-grid-coordinate';
-import type {GPUCommandNode} from './gpu-command-node';
+import type {GPUCommandGraphNode} from './gpu-command-node';
 import {
   GPUCommandGraph,
-  GraphVectorView,
-  type GraphBufferUse,
-  type GraphDataView
+  GPUGraphVectorView,
+  type GPUGraphBufferUse,
+  type GPUGraphDataView
 } from './gpu-command-graph';
 import type {GPUGridBinningBounds} from './gpu-grid-binning';
 import {
@@ -26,10 +26,12 @@ const GRID_AGGREGATION_WORKGROUP_SIZE = 256;
 const MAXIMUM_SUBGROUP_COALESCED_CELL_COUNT = 16;
 
 /** Packed point positions accepted by {@link GPUGridAggregation}. */
-export type GPUGridAggregationPositions = GraphDataView<'float32x2'> | GraphVectorView<'float32x2'>;
+export type GPUGridAggregationPositions =
+  | GPUGraphDataView<'float32x2'>
+  | GPUGraphVectorView<'float32x2'>;
 
 /** Packed point weights accepted by {@link GPUGridAggregation}. */
-export type GPUGridAggregationWeights = GraphDataView<'float32'> | GraphVectorView<'float32'>;
+export type GPUGridAggregationWeights = GPUGraphDataView<'float32'> | GPUGraphVectorView<'float32'>;
 
 /** Floating-point statistic accumulated by {@link GPUGridAggregation}. */
 export type GPUGridAggregationOperation = 'sum' | 'min' | 'max' | 'mean';
@@ -43,7 +45,7 @@ export type GPUGridAggregationProps = {
   /** One finite floating-point contribution per position with equal logical length and independent chunk boundaries. */
   weights: GPUGridAggregationWeights;
   /** Caller-owned row-major floating-point cell statistics. */
-  output: GraphDataView<'float32'> | GraphVectorView<'float32'>;
+  output: GPUGraphDataView<'float32'> | GPUGraphVectorView<'float32'>;
   /** Cell statistic to compute. Defaults to `'sum'`. */
   operation?: GPUGridAggregationOperation;
   /** Positive integer `[width, height]` cell dimensions. */
@@ -69,7 +71,7 @@ export class GPUGridAggregation {
   /** Packed weights with the same logical length as positions. */
   readonly weights: GPUGridAggregationWeights;
   /** Caller-owned row-major floating-point cell statistics. */
-  readonly output: GraphDataView<'float32'> | GraphVectorView<'float32'>;
+  readonly output: GPUGraphDataView<'float32'> | GPUGraphVectorView<'float32'>;
   /** Cell statistic computed by this aggregation. */
   readonly operation: GPUGridAggregationOperation;
   /** Positive integer grid dimensions. */
@@ -157,7 +159,7 @@ export class GPUGridAggregation {
       }
       if (
         getGraphVectorData(this.output).some(
-          output => output.buffer === (this.bounds as GraphDataView).buffer
+          output => output.buffer === (this.bounds as GPUGraphDataView).buffer
         )
       ) {
         throw new Error(`${this.id} bounds and output must use separate buffers`);
@@ -173,8 +175,8 @@ export class GPUGridAggregation {
    */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     const positionChunks = getPositionChunks(this.positions);
     const weightChunks = getWeightChunks(this.weights);
     if (
@@ -227,11 +229,11 @@ export class GPUGridAggregation {
 function addInitializeGridAggregationPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
-  output: GraphDataView<'float32'>,
+  output: GPUGraphDataView<'float32'>,
   operation: GPUGridAggregationOperation,
-  counts?: GraphDataView<'uint32'>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  counts?: GPUGraphDataView<'uint32'>
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const dispatch = getBoundedDispatchLayout(
     id,
     output.length,
@@ -266,7 +268,7 @@ ${countBinding}
       source,
       resources: [
         {buffer: output, usage: 'storage-write'},
-        ...(counts ? ([{buffer: counts, usage: 'storage-write'}] as GraphBufferUse[]) : [])
+        ...(counts ? ([{buffer: counts, usage: 'storage-write'}] as GPUGraphBufferUse[]) : [])
       ],
       bindings: {outputValues: output, ...(counts ? {outputCounts: counts} : {})},
       dispatch
@@ -281,17 +283,17 @@ function addGridAggregationPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   aggregation: {
     id: string;
-    positions: GraphDataView<'float32x2'>;
-    weights: GraphDataView<'float32'>;
-    output: GraphDataView<'float32'>;
+    positions: GPUGraphDataView<'float32x2'>;
+    weights: GPUGraphDataView<'float32'>;
+    output: GPUGraphDataView<'float32'>;
     outputStart: number;
     operation: GPUGridAggregationOperation;
-    counts?: GraphDataView<'uint32'>;
+    counts?: GPUGraphDataView<'uint32'>;
     gridSize: readonly [number, number];
     bounds: GPUGridBinningBounds;
   }
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const [width, height] = aggregation.gridSize;
   const dispatch = getBoundedDispatchLayout(
     aggregation.id,
@@ -339,7 +341,7 @@ const OUTPUT_START: u32 = ${aggregation.outputStart}u;
 const CELL_COUNT: u32 = ${aggregation.output.length}u;
 const POSITIONS_OFFSET: u32 = ${getViewElementOffset(aggregation.positions)}u;
 const WEIGHTS_OFFSET: u32 = ${getViewElementOffset(aggregation.weights)}u;
-${gpuBounds ? `const BOUNDS_OFFSET: u32 = ${getViewElementOffset(aggregation.bounds as GraphDataView)}u;` : ''}
+${gpuBounds ? `const BOUNDS_OFFSET: u32 = ${getViewElementOffset(aggregation.bounds as GPUGraphDataView)}u;` : ''}
 const OUTPUT_OFFSET: u32 = ${getViewElementOffset(aggregation.output)}u;
 @group(0) @binding(0) var<storage, read> positions: array<f32>;
 @group(0) @binding(1) var<storage, read> weights: array<f32>;
@@ -379,15 +381,17 @@ ${useSubgroups ? getSubgroupBallotHelpersWGSL() : ''}
   }
 ${accumulation}
 }`;
-  const resources: GraphBufferUse[] = [
+  const resources: GPUGraphBufferUse[] = [
     {buffer: aggregation.positions, usage: 'storage-read'},
     {buffer: aggregation.weights, usage: 'storage-read'},
     ...(gpuBounds
-      ? ([{buffer: aggregation.bounds as GraphDataView, usage: 'storage-read'}] as GraphBufferUse[])
+      ? ([
+          {buffer: aggregation.bounds as GPUGraphDataView, usage: 'storage-read'}
+        ] as GPUGraphBufferUse[])
       : []),
     {buffer: aggregation.output, usage: 'storage-read-write'},
     ...(aggregation.counts
-      ? ([{buffer: aggregation.counts, usage: 'storage-read-write'}] as GraphBufferUse[])
+      ? ([{buffer: aggregation.counts, usage: 'storage-read-write'}] as GPUGraphBufferUse[])
       : [])
   ];
   nodes.push(
@@ -398,7 +402,7 @@ ${accumulation}
       bindings: {
         positions: aggregation.positions,
         weights: aggregation.weights,
-        ...(gpuBounds ? {boundsValues: aggregation.bounds as GraphDataView} : {}),
+        ...(gpuBounds ? {boundsValues: aggregation.bounds as GPUGraphDataView} : {}),
         outputValues: aggregation.output,
         ...(aggregation.counts ? {outputCounts: aggregation.counts} : {})
       },
@@ -413,11 +417,11 @@ ${accumulation}
 function addFinalizeGridAggregationPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
-  output: GraphDataView<'float32'>,
+  output: GPUGraphDataView<'float32'>,
   operation: Exclude<GPUGridAggregationOperation, 'sum'>,
-  counts?: GraphDataView<'uint32'>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  counts?: GPUGraphDataView<'uint32'>
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const dispatch = getBoundedDispatchLayout(
     id,
     output.length,
@@ -429,7 +433,7 @@ function addFinalizeGridAggregationPass<Parameters>(
     : '';
   const finalizeStatement =
     operation === 'mean'
-      ? `let count = outputCounts[${getViewElementOffset(counts as GraphDataView)}u + index];
+      ? `let count = outputCounts[${getViewElementOffset(counts as GPUGraphDataView)}u + index];
     if (count == 0u) {
       outputValues[OUTPUT_OFFSET + index] = 0x7fc00000u;
     } else {
@@ -470,7 +474,7 @@ ${decodeFunction}
       source,
       resources: [
         {buffer: output, usage: 'storage-read-write'},
-        ...(counts ? ([{buffer: counts, usage: 'storage-read'}] as GraphBufferUse[]) : [])
+        ...(counts ? ([{buffer: counts, usage: 'storage-read'}] as GPUGraphBufferUse[]) : [])
       ],
       bindings: {outputValues: output, ...(counts ? {outputCounts: counts} : {})},
       dispatch
@@ -516,7 +520,7 @@ function getAggregationCall(
 function getSubgroupGridAggregationWGSL(
   operation: GPUGridAggregationOperation,
   cellCount: number,
-  counts?: GraphDataView<'uint32'>
+  counts?: GPUGraphDataView<'uint32'>
 ): string {
   const orderedOperation = operation === 'min' || operation === 'max';
   const selectedWeight = orderedOperation
@@ -556,16 +560,20 @@ function getFloatLiteral(value: number): string {
 }
 
 /** Narrows grid bounds to their GPU-resident `float32x4` view form. */
-function isGPUGridBoundsView(bounds: GPUGridBinningBounds): bounds is GraphDataView<'float32x4'> {
+function isGPUGridBoundsView(
+  bounds: GPUGridBinningBounds
+): bounds is GPUGraphDataView<'float32x4'> {
   return !Array.isArray(bounds);
 }
 
 function getPositionChunks(
   positions: GPUGridAggregationPositions
-): readonly GraphDataView<'float32x2'>[] {
-  return positions instanceof GraphVectorView ? positions.data : [positions];
+): readonly GPUGraphDataView<'float32x2'>[] {
+  return positions instanceof GPUGraphVectorView ? positions.data : [positions];
 }
 
-function getWeightChunks(weights: GPUGridAggregationWeights): readonly GraphDataView<'float32'>[] {
-  return weights instanceof GraphVectorView ? weights.data : [weights];
+function getWeightChunks(
+  weights: GPUGridAggregationWeights
+): readonly GPUGraphDataView<'float32'>[] {
+  return weights instanceof GPUGraphVectorView ? weights.data : [weights];
 }

@@ -8,7 +8,7 @@ import {
   getScalarBindingDeclarations,
   type GraphAlgorithmBinding
 } from './gpu-graph-algorithm-dispatch';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {
   type GPUBoundedDispatchLayout,
   getBoundedDispatchLayout,
@@ -26,21 +26,21 @@ type ImportedCoreNumber = {
   vertexCount: number;
   edgeCount: number;
   iterations: number;
-  forwardOffsets: GraphDataView<'uint32'>;
-  forwardNeighbors: GraphDataView<'uint32'>;
-  forwardOverflow: GraphDataView<'uint32'>;
-  reverseOffsets?: GraphDataView<'uint32'>;
-  reverseNeighbors?: GraphDataView<'uint32'>;
-  reverseOverflow?: GraphDataView<'uint32'>;
-  output: GraphDataView<'uint32'>;
-  converged: GraphDataView<'uint32'>;
-  degeneracy?: GraphDataView<'uint32'>;
-  scratch?: GraphDataView<'uint32'>;
-  changed?: GraphDataView<'uint32'>;
+  forwardOffsets: GPUGraphDataView<'uint32'>;
+  forwardNeighbors: GPUGraphDataView<'uint32'>;
+  forwardOverflow: GPUGraphDataView<'uint32'>;
+  reverseOffsets?: GPUGraphDataView<'uint32'>;
+  reverseNeighbors?: GPUGraphDataView<'uint32'>;
+  reverseOverflow?: GPUGraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
+  converged: GPUGraphDataView<'uint32'>;
+  degeneracy?: GPUGraphDataView<'uint32'>;
+  scratch?: GPUGraphDataView<'uint32'>;
+  changed?: GPUGraphDataView<'uint32'>;
   maxComputeWorkgroupsPerDimension: number;
 };
 
-type CoreNumberBinding = GraphAlgorithmBinding<GraphDataView<'uint32'>> & {atomic?: boolean};
+type CoreNumberBinding = GraphAlgorithmBinding<GPUGraphDataView<'uint32'>> & {atomic?: boolean};
 
 /** Adds bounded, exact simple-weak-graph k-core refinement with explicit dispatch limits. */
 export function addGPUGraphAlgorithmsCoreNumberToGraphWithDispatchLimit<Parameters>(

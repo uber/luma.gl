@@ -33,7 +33,7 @@ GPU execution; a CPU FFT is usually the simpler choice.
 ## Usage
 
 Each complex value is one packed `float32x2` row: real followed by imaginary. Input and output
-accept either `GraphDataView<'float32x2'>` or `GraphVectorView<'float32x2'>`.
+accept either `GPUGraphDataView<'float32x2'>` or `GPUGraphVectorView<'float32x2'>`.
 
 ```ts
 import {GPUFFT1D} from '@luma.gl/graph/gpu-primitives';

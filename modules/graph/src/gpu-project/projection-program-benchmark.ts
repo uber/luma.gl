@@ -6,7 +6,7 @@
 import {Buffer, type Device, type DeviceInfo} from '@luma.gl/core';
 import {
   GPUCommandGraph,
-  type GraphDataView,
+  type GPUGraphDataView,
   type CompiledGPUCommandGraph
 } from '../gpu-core/gpu-command-graph';
 import type {GPUVectorFormat} from '@luma.gl/graph/gpu-data';
@@ -310,7 +310,7 @@ async function measurePath(
     format: Format,
     byteLength: number,
     data?: Uint32Array
-  ): GraphDataView<Format> => {
+  ): GPUGraphDataView<Format> => {
     const buffer = device.createBuffer({
       id,
       byteLength,

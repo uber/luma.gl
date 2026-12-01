@@ -4,7 +4,7 @@
 
 import {Buffer} from '@luma.gl/core';
 
-import type {GPUCommandGraph, GraphBufferHandle} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphBufferHandle} from '../gpu-core/gpu-command-graph';
 
 /** Lifetime counters: sampling less often than simulation never hides incomplete steps. */
 export type GPURigidBodySimulationDiagnostics = {
@@ -51,7 +51,7 @@ export function decodeRigidBodySimulationDiagnostics(
   };
 }
 
-type DiagnosticSource = {buffer: Buffer; resource: GraphBufferHandle};
+type DiagnosticSource = {buffer: Buffer; resource: GPUGraphBufferHandle};
 
 /** One single-invocation dispatch per step; no contact scan or host synchronization. */
 export function addRigidBodyDiagnostics<Parameters>(
@@ -59,7 +59,7 @@ export function addRigidBodyDiagnostics<Parameters>(
   id: string,
   statistics: Buffer,
   inputs: {
-    statisticsResource?: GraphBufferHandle;
+    statisticsResource?: GPUGraphBufferHandle;
     continuous?: DiagnosticSource & {count: number};
     triggers?: DiagnosticSource & {count: number};
     validity?: DiagnosticSource & {count: number};

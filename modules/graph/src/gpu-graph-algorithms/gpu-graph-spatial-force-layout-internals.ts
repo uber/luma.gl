@@ -9,7 +9,7 @@ import {
   getGraphAlgorithmDispatch,
   type GraphAlgorithmBinding
 } from './gpu-graph-algorithm-dispatch';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {
   type GPUBoundedDispatchLayout,
   getBoundedDispatchLayout,
@@ -23,7 +23,7 @@ import type {GPUGraphAlgorithmsSpatialForceLayout} from './gpu-graph-spatial-for
 const SPATIAL_FORCE_WORKGROUP_SIZE = 256;
 const MINIMUM_REPULSION_DISTANCE_SQUARED = 0.0001;
 
-type SpatialDataView = GraphDataView<'uint32'> | GraphDataView<'float32x2'>;
+type SpatialDataView = GPUGraphDataView<'uint32'> | GPUGraphDataView<'float32x2'>;
 
 type ImportedSpatialLayout = {
   id: string;
@@ -40,22 +40,22 @@ type ImportedSpatialLayout = {
   damping: number;
   maxVelocity: number;
   timeStep: number;
-  positions: GraphDataView<'float32x2'>;
-  velocities: GraphDataView<'float32x2'>;
-  pinned?: GraphDataView<'uint32'>;
-  reset?: GraphDataView<'uint32'>;
-  forwardOffsets: GraphDataView<'uint32'>;
-  forwardNeighbors: GraphDataView<'uint32'>;
-  forwardOverflow: GraphDataView<'uint32'>;
-  reverseOffsets?: GraphDataView<'uint32'>;
-  reverseNeighbors?: GraphDataView<'uint32'>;
-  reverseOverflow?: GraphDataView<'uint32'>;
-  cellOffsets: GraphDataView<'uint32'>;
-  vertexIds: GraphDataView<'uint32'>;
-  cellCenters: GraphDataView<'float32x2'>;
-  count: GraphDataView<'uint32'>;
-  overflow: GraphDataView<'uint32'>;
-  validity: GraphDataView<'uint32'>;
+  positions: GPUGraphDataView<'float32x2'>;
+  velocities: GPUGraphDataView<'float32x2'>;
+  pinned?: GPUGraphDataView<'uint32'>;
+  reset?: GPUGraphDataView<'uint32'>;
+  forwardOffsets: GPUGraphDataView<'uint32'>;
+  forwardNeighbors: GPUGraphDataView<'uint32'>;
+  forwardOverflow: GPUGraphDataView<'uint32'>;
+  reverseOffsets?: GPUGraphDataView<'uint32'>;
+  reverseNeighbors?: GPUGraphDataView<'uint32'>;
+  reverseOverflow?: GPUGraphDataView<'uint32'>;
+  cellOffsets: GPUGraphDataView<'uint32'>;
+  vertexIds: GPUGraphDataView<'uint32'>;
+  cellCenters: GPUGraphDataView<'float32x2'>;
+  count: GPUGraphDataView<'uint32'>;
+  overflow: GPUGraphDataView<'uint32'>;
+  validity: GPUGraphDataView<'uint32'>;
   maxComputeWorkgroupsPerDimension: number;
 };
 

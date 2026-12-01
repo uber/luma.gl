@@ -4,10 +4,10 @@
 
 import {describe, expect, test} from 'vitest';
 import {
-  GraphBufferHandle,
-  GraphDataView,
-  GraphTextureHandle,
-  GraphTextureView
+  GPUGraphBufferHandle,
+  GPUGraphDataView,
+  GPUGraphTextureHandle,
+  GPUGraphTextureView
 } from '../../src/gpu-core/gpu-command-graph';
 import {
   GPURaster,
@@ -20,7 +20,7 @@ import {
   type GPURasterTextureFormat
 } from '@luma.gl/graph/gpu-raster';
 
-type GraphOwner = GraphBufferHandle['graph'];
+type GraphOwner = GPUGraphBufferHandle['graph'];
 
 describe('GPURaster spatial metadata and borrowed bands', () => {
   test('preserves affine precision, pixel centers, rotation, and coordinate-unit area', () => {
@@ -224,7 +224,7 @@ describe('GPURaster texture/buffer contributor validation', () => {
     const owner = {id: 'scatter-validation'};
     const textureInput = makeTextureBand(owner, 'source', 'float32', 'r32float', 3, 2);
     const aliases = makeView(owner, 'aliases', 'float32', 6);
-    const aliasMask = new GraphDataView(aliases.buffer, {
+    const aliasMask = new GPUGraphDataView(aliases.buffer, {
       format: 'uint32',
       length: 6,
       byteOffset: 0,
@@ -328,13 +328,13 @@ function makeView<Format extends GPURasterScalarFormat>(
   id: string,
   format: Format,
   length: number
-): GraphDataView<Format> {
-  const handle = new GraphBufferHandle(
+): GPUGraphDataView<Format> {
+  const handle = new GPUGraphBufferHandle(
     owner,
     {id, byteLength: Math.max(length, 1) * 4, usage: 0},
     false
   );
-  return new GraphDataView(handle, {
+  return new GPUGraphDataView(handle, {
     format,
     length,
     byteOffset: 0,
@@ -366,7 +366,7 @@ function makeTextureBand<Format extends GPURasterScalarFormat>(
   channel?: 0 | 1 | 2 | 3,
   samples: number = 1
 ): GPURasterTextureBand<Format> {
-  const texture = new GraphTextureHandle(
+  const texture = new GPUGraphTextureHandle(
     owner,
     {
       id,
@@ -381,7 +381,7 @@ function makeTextureBand<Format extends GPURasterScalarFormat>(
     },
     false
   );
-  const view = new GraphTextureView(texture, {
+  const view = new GPUGraphTextureView(texture, {
     dimension: '2d',
     aspect: 'all',
     baseMipLevel: 0,

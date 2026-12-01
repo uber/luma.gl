@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
 import type {Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import {GPUCommandGraph, type GraphDataView} from './gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from './gpu-command-graph';
 import {GPUCompaction} from './gpu-compaction';
 import {createTransientView, getViewBinding, getViewElementOffset} from './graph-data-view-utils';
 
@@ -16,17 +16,17 @@ export type GPUTextSelectionProps = {
   /** Prefix for generated graph nodes and transient resources. */
   id?: string;
   /** Source row index for every prepared glyph. Strided uint32 views are supported. */
-  glyphRows: GraphDataView<'uint32'>;
+  glyphRows: GPUGraphDataView<'uint32'>;
   /** Packed uint32 visibility flags indexed by source row. */
-  rowFlags: GraphDataView<'uint32'>;
+  rowFlags: GPUGraphDataView<'uint32'>;
   /** Packed destination receiving selected source glyph indices. */
-  output: GraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
   /** One uint32 destination receiving the selected glyph count. */
-  count: GraphDataView<'uint32'>;
+  count: GPUGraphDataView<'uint32'>;
   /** Optional packed source glyph records, expressed as uint32 words. */
-  sourceRecords?: GraphDataView<'uint32'>;
+  sourceRecords?: GPUGraphDataView<'uint32'>;
   /** Optional packed destination records in selected-glyph order. */
-  outputRecords?: GraphDataView<'uint32'>;
+  outputRecords?: GPUGraphDataView<'uint32'>;
   /** Number of uint32 words in one glyph record. Inferred when omitted. */
   recordWordLength?: number;
 };
@@ -39,12 +39,12 @@ export type GPUTextSelectionProps = {
  */
 export class GPUTextSelection {
   readonly id: string;
-  readonly glyphRows: GraphDataView<'uint32'>;
-  readonly rowFlags: GraphDataView<'uint32'>;
-  readonly output: GraphDataView<'uint32'>;
-  readonly count: GraphDataView<'uint32'>;
-  readonly sourceRecords?: GraphDataView<'uint32'>;
-  readonly outputRecords?: GraphDataView<'uint32'>;
+  readonly glyphRows: GPUGraphDataView<'uint32'>;
+  readonly rowFlags: GPUGraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'uint32'>;
+  readonly count: GPUGraphDataView<'uint32'>;
+  readonly sourceRecords?: GPUGraphDataView<'uint32'>;
+  readonly outputRecords?: GPUGraphDataView<'uint32'>;
   readonly recordWordLength: number;
 
   constructor(props: GPUTextSelectionProps) {
@@ -91,8 +91,8 @@ export class GPUTextSelection {
 
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     for (const view of [
       this.glyphRows,
       this.rowFlags,
@@ -148,8 +148,8 @@ export class GPUTextSelection {
 function addGatherGlyphRecordsPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   selection: GPUTextSelection
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const sourceRecords = selection.sourceRecords!;
   const outputRecords = selection.outputRecords!;
   const passId = `${selection.id}-gather-records`;
@@ -228,10 +228,10 @@ const COUNT_OFFSET: u32 = ${countOffset}u;
 function addGlyphVisibilityPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   selection: GPUTextSelection,
-  glyphIds: GraphDataView<'uint32'>,
-  glyphFlags: GraphDataView<'uint32'>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  glyphIds: GPUGraphDataView<'uint32'>,
+  glyphFlags: GPUGraphDataView<'uint32'>
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const passId = `${selection.id}-visibility`;
   const source = /* wgsl */ `
 const GLYPH_COUNT: u32 = ${selection.glyphRows.length}u;
@@ -303,9 +303,9 @@ const ROW_FLAG_STRIDE: u32 = ${selection.rowFlags.byteStride / Uint32Array.BYTES
 function addClearTextSelectionCount<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
-  count: GraphDataView<'uint32'>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  count: GPUGraphDataView<'uint32'>
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   nodes.push(
     createGPUComputeCommandNode<Parameters>({
       id: `${id}-clear-count`,

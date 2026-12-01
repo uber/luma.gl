@@ -7,8 +7,8 @@ import type {DrawCommandBufferView} from '../gpu-core/draw-command-buffer';
 import {GPUAncestorProjection} from '../gpu-core/gpu-ancestor-projection';
 import {
   GPUCommandGraph,
-  type GraphBufferUse,
-  type GraphDataView
+  type GPUGraphBufferUse,
+  type GPUGraphDataView
 } from '../gpu-core/gpu-command-graph';
 import {GPUGraphTraversal, type GPUGraphTraversalDirection} from '../gpu-core/gpu-graph-traversal';
 import {GPUHierarchyLayout} from '../gpu-core/gpu-hierarchy-layout';
@@ -37,11 +37,11 @@ export type GPUTraceInteractionDraw = {
   /** Renderer-authored indirect command records whose visibility is updated in place. */
   commands: DrawCommandBufferView;
   /** Single-element output containing the total number of requested visible draw commands. */
-  requiredCount: GraphDataView<'uint32'>;
+  requiredCount: GPUGraphDataView<'uint32'>;
   /** Single-element output containing the number of commands published within capacity. */
-  publishedCount: GraphDataView<'uint32'>;
+  publishedCount: GPUGraphDataView<'uint32'>;
   /** Single-element output indicating that the requested draw count exceeded capacity. */
-  overflow: GraphDataView<'uint32'>;
+  overflow: GPUGraphDataView<'uint32'>;
 };
 
 /**
@@ -56,35 +56,35 @@ export type GPUTraceInteractionProps = {
   /** Canonical trace span, topology, and generic scene views from GPUTraceScene.importToGraph(). */
   trace: GPUTraceSceneView;
   /** Packed float32 [minimumTime, maximumTime, minimumDuration] updated between encodings. */
-  timeWindow: GraphDataView<'float32'>;
+  timeWindow: GPUGraphDataView<'float32'>;
   /** Optional canonical row flags that supply the time test. The minimum-duration control still applies. */
-  timeSelection?: GraphDataView<'uint32'>;
+  timeSelection?: GPUGraphDataView<'uint32'>;
   /** Packed uint32 [requiredClassificationBits, excludedClassificationBits, focusEnabled]. */
-  policy: GraphDataView<'uint32'>;
+  policy: GPUGraphDataView<'uint32'>;
   /** Zero/nonzero process expansion states. */
-  processStates: GraphDataView<'uint32'>;
+  processStates: GPUGraphDataView<'uint32'>;
   /** Zero/nonzero thread expansion states. */
-  threadStates: GraphDataView<'uint32'>;
+  threadStates: GPUGraphDataView<'uint32'>;
   /** Stable selected canonical span-row indices. */
-  selectedSpans: GraphDataView<'uint32'>;
+  selectedSpans: GPUGraphDataView<'uint32'>;
   /** Number of active selection seeds. */
-  selectedCount: GraphDataView<'uint32'>;
+  selectedCount: GPUGraphDataView<'uint32'>;
   /** Mutable dependency hop count, clamped to maxFocusDepth. */
-  focusDepth: GraphDataView<'uint32'>;
+  focusDepth: GPUGraphDataView<'uint32'>;
   /** Caller-owned per-thread effective heights. */
-  threadHeights: GraphDataView<'uint32'>;
+  threadHeights: GPUGraphDataView<'uint32'>;
   /** Caller-owned exclusive scanned thread offsets. */
-  threadOffsets: GraphDataView<'uint32'>;
+  threadOffsets: GPUGraphDataView<'uint32'>;
   /** Caller-owned canonical dependency reachability mask. */
-  reachedSpans: GraphDataView<'uint32'>;
+  reachedSpans: GPUGraphDataView<'uint32'>;
   /** Caller-owned scene-capacity-aligned final visibility mask. */
-  visibleMask: GraphDataView<'uint32'>;
+  visibleMask: GPUGraphDataView<'uint32'>;
   /** Caller-owned stable compacted canonical source-row IDs. */
-  visibleSpans: GraphDataView<'uint32'>;
+  visibleSpans: GPUGraphDataView<'uint32'>;
   /** Caller-owned number of compacted visible spans. */
-  visibleCount: GraphDataView<'uint32'>;
+  visibleCount: GPUGraphDataView<'uint32'>;
   /** Caller-owned nearest visible ancestor for each canonical span. */
-  projectedAncestors: GraphDataView<'uint32'>;
+  projectedAncestors: GPUGraphDataView<'uint32'>;
   /** Caller-owned fixed-capacity indirect drawing records and diagnostics. */
   draw: GPUTraceInteractionDraw;
   /** Number of consecutive globally numbered threads per process. */
@@ -161,35 +161,35 @@ export class GPUTraceInteraction {
   /** Borrowed canonical trace fields, dependency topology, and generic scene views. */
   readonly trace: GPUTraceSceneView;
   /** Mutable `[minimumTime, maximumTime, minimumDuration]` control buffer. */
-  readonly timeWindow: GraphDataView<'float32'>;
+  readonly timeWindow: GPUGraphDataView<'float32'>;
   /** Optional source-aligned flags shared with other views of this trace. */
-  readonly timeSelection?: GraphDataView<'uint32'>;
+  readonly timeSelection?: GPUGraphDataView<'uint32'>;
   /** Mutable `[requiredClassificationBits, excludedClassificationBits, focusEnabled]` controls. */
-  readonly policy: GraphDataView<'uint32'>;
+  readonly policy: GPUGraphDataView<'uint32'>;
   /** Mutable zero/nonzero expansion states for each process. */
-  readonly processStates: GraphDataView<'uint32'>;
+  readonly processStates: GPUGraphDataView<'uint32'>;
   /** Mutable zero/nonzero expansion states for each globally numbered thread. */
-  readonly threadStates: GraphDataView<'uint32'>;
+  readonly threadStates: GPUGraphDataView<'uint32'>;
   /** Canonical source rows serving as dependency-focus selection seeds. */
-  readonly selectedSpans: GraphDataView<'uint32'>;
+  readonly selectedSpans: GPUGraphDataView<'uint32'>;
   /** Single-element mutable count of active dependency-focus seeds. */
-  readonly selectedCount: GraphDataView<'uint32'>;
+  readonly selectedCount: GPUGraphDataView<'uint32'>;
   /** Single-element mutable dependency-hop count bounded by {@link maxFocusDepth}. */
-  readonly focusDepth: GraphDataView<'uint32'>;
+  readonly focusDepth: GPUGraphDataView<'uint32'>;
   /** Per-thread effective heights after process and thread expansion are applied. */
-  readonly threadHeights: GraphDataView<'uint32'>;
+  readonly threadHeights: GPUGraphDataView<'uint32'>;
   /** Exclusive-scanned per-thread display offsets used by rendering and trace picking. */
-  readonly threadOffsets: GraphDataView<'uint32'>;
+  readonly threadOffsets: GPUGraphDataView<'uint32'>;
   /** Canonical source-aligned dependency reachability mask. */
-  readonly reachedSpans: GraphDataView<'uint32'>;
+  readonly reachedSpans: GPUGraphDataView<'uint32'>;
   /** Scene-capacity-aligned final visibility mask consumed by indirect drawing and picking. */
-  readonly visibleMask: GraphDataView<'uint32'>;
+  readonly visibleMask: GPUGraphDataView<'uint32'>;
   /** Stable, source-ordered compacted canonical rows that satisfy the active policies. */
-  readonly visibleSpans: GraphDataView<'uint32'>;
+  readonly visibleSpans: GPUGraphDataView<'uint32'>;
   /** Single-element exact count of compacted visible canonical rows. */
-  readonly visibleCount: GraphDataView<'uint32'>;
+  readonly visibleCount: GPUGraphDataView<'uint32'>;
   /** Nearest visible canonical ancestor for every source span. */
-  readonly projectedAncestors: GraphDataView<'uint32'>;
+  readonly projectedAncestors: GPUGraphDataView<'uint32'>;
   /** Caller-owned indirect draw slots and draw-publication diagnostics. */
   readonly draw: GPUTraceInteractionDraw;
   /** Fixed number of consecutive globally numbered threads per process. */
@@ -423,7 +423,7 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
   }
   visibleMask[OUTPUT_OFFSET + index] = visible;
 }`;
-  const bindings: Record<string, GraphDataView> = {
+  const bindings: Record<string, GPUGraphDataView> = {
     spans: sourceWords,
     timeWindow: interaction.timeWindow,
     policy: interaction.policy,
@@ -433,7 +433,7 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
     visibleMask: interaction.visibleMask,
     ...(timeSelection ? {timeSelection} : {})
   };
-  const resources: GraphBufferUse[] = [
+  const resources: GPUGraphBufferUse[] = [
     {buffer: sourceWords, usage: 'storage-read'},
     {buffer: interaction.timeWindow, usage: 'storage-read'},
     {buffer: interaction.policy, usage: 'storage-read'},
@@ -519,7 +519,7 @@ function validateInteraction(interaction: GPUTraceInteraction): void {
     throw new Error(`${interaction.id} maxAncestorDepth must be a nonnegative safe integer`);
   }
 
-  const inputs: GraphDataView[] = [
+  const inputs: GPUGraphDataView[] = [
     interaction.timeWindow,
     ...(interaction.timeSelection ? [interaction.timeSelection] : []),
     interaction.policy,
@@ -554,7 +554,7 @@ function validateInteraction(interaction: GPUTraceInteraction): void {
   }
 }
 
-function getInteractionViews(interaction: GPUTraceInteraction): GraphDataView[] {
+function getInteractionViews(interaction: GPUTraceInteraction): GPUGraphDataView[] {
   return [
     interaction.timeWindow,
     ...(interaction.timeSelection ? [interaction.timeSelection] : []),

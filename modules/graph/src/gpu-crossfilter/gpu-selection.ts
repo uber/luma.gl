@@ -7,10 +7,10 @@ import {graphDispose} from '../utils/graph-dispose';
 import {Buffer, type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import {
-  GraphVectorView,
+  GPUGraphVectorView,
   type GPUCommandGraph,
-  type GraphBufferUse,
-  type GraphDataView
+  type GPUGraphBufferUse,
+  type GPUGraphDataView
 } from '../gpu-core/gpu-command-graph';
 import {
   gpuCommandGraphContribution,
@@ -37,7 +37,7 @@ export type GPUCrossfilterScalarFormat = 'float32' | 'sint32' | 'uint32';
 /** One scalar chunk or an ordered vector whose original chunks remain intact. */
 export type GPUCrossfilterScalarInput<
   T extends GPUCrossfilterScalarFormat = GPUCrossfilterScalarFormat
-> = GraphDataView<T> | GraphVectorView<T>;
+> = GPUGraphDataView<T> | GPUGraphVectorView<T>;
 
 /** Source-aligned selection flags: zero rejects and one accepts a row. */
 export type GPUCrossfilterMask = GPURowSelectionMask;
@@ -88,7 +88,7 @@ export class GPUCrossfilterSelection {
   private readonly graph: GPUCommandGraph<any>;
   private readonly stateValues = new Uint32Array(SELECTION_STATE_WORD_COUNT);
   private readonly stateBuffer: Buffer;
-  private readonly stateView: GraphDataView<'uint32'>;
+  private readonly stateView: GPUGraphDataView<'uint32'>;
   private destroyed = false;
 
   /** Creates one initially disabled selection without reading source data back to the CPU. */
@@ -205,7 +205,7 @@ export class GPUCrossfilterSelection {
         continue;
       }
       addSelectionPass(graph, {
-        id: primaryInput instanceof GraphVectorView ? `${this.id}-chunk-${chunkIndex}` : this.id,
+        id: primaryInput instanceof GPUGraphVectorView ? `${this.id}-chunk-${chunkIndex}` : this.id,
         primaryInput: primaryChunk,
         secondaryInput: secondaryChunks?.[chunkIndex],
         state: this.stateView,
@@ -277,14 +277,14 @@ function createSelectionMask<Parameters>(
   id: string,
   input: GPUCrossfilterScalarInput
 ): GPUCrossfilterMask {
-  if (!(input instanceof GraphVectorView)) {
+  if (!(input instanceof GPUGraphVectorView)) {
     return createTransientView(graph, `${id}-mask`, 'uint32', input.length);
   }
 
   const data = input.data.map((chunk, chunkIndex) =>
     createTransientView(graph, `${id}-mask-chunk-${chunkIndex}`, 'uint32', chunk.length)
   );
-  return new GraphVectorView({
+  return new GPUGraphVectorView({
     id: `${id}-mask`,
     name: `${id}-mask`,
     format: 'uint32',
@@ -302,10 +302,10 @@ function addSelectionPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   props: {
     id: string;
-    primaryInput: GraphDataView<GPUCrossfilterScalarFormat>;
-    secondaryInput?: GraphDataView<GPUCrossfilterScalarFormat>;
-    state: GraphDataView<'uint32'>;
-    output: GraphDataView<'uint32'>;
+    primaryInput: GPUGraphDataView<GPUCrossfilterScalarFormat>;
+    secondaryInput?: GPUGraphDataView<GPUCrossfilterScalarFormat>;
+    state: GPUGraphDataView<'uint32'>;
+    output: GPUGraphDataView<'uint32'>;
   }
 ): void {
   const primaryShaderType = getScalarShaderType(props.primaryInput.format);
@@ -351,15 +351,15 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
   outputMask[OUTPUT_OFFSET + index] = select(0u, 1u, accepted);
 }`;
 
-  const resources: GraphBufferUse[] = [
+  const resources: GPUGraphBufferUse[] = [
     {buffer: props.primaryInput, usage: 'storage-read'},
     ...(props.secondaryInput
-      ? ([{buffer: props.secondaryInput, usage: 'storage-read'}] as GraphBufferUse[])
+      ? ([{buffer: props.secondaryInput, usage: 'storage-read'}] as GPUGraphBufferUse[])
       : []),
     {buffer: props.state, usage: 'storage-read'},
     {buffer: props.output, usage: 'storage-write'}
   ];
-  const bindings: Record<string, GraphDataView> = {
+  const bindings: Record<string, GPUGraphDataView> = {
     primaryValues: props.primaryInput,
     ...(props.secondaryInput ? {secondaryValues: props.secondaryInput} : {}),
     selectionState: props.state,
@@ -403,8 +403,8 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
 /** Returns source chunks in their original order without packing, copying, or concatenation. */
 function getScalarChunks<T extends GPUCrossfilterScalarFormat>(
   input: GPUCrossfilterScalarInput<T>
-): readonly GraphDataView<T>[] {
-  return input instanceof GraphVectorView ? input.data : [input];
+): readonly GPUGraphDataView<T>[] {
+  return input instanceof GPUGraphVectorView ? input.data : [input];
 }
 
 /** Ensures every input is a packed, aligned, graph-local 32-bit scalar. */
@@ -435,7 +435,7 @@ function validateMatchingTopology(
   second: GPUCrossfilterScalarInput,
   name: string
 ): void {
-  if (first instanceof GraphVectorView !== second instanceof GraphVectorView) {
+  if (first instanceof GPUGraphVectorView !== second instanceof GPUGraphVectorView) {
     throw new Error(`${name} must use the same view kind`);
   }
   const firstChunks = getScalarChunks(first);

@@ -4,7 +4,7 @@
 
 import type {RasterDispatchBinding} from './raster-dispatch';
 import {lowerDispatchCommand} from '../gpu-core/gpu-declarative-command';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {addGPUCommandNodes} from '../gpu-core/gpu-command-node';
 import {getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
@@ -38,9 +38,9 @@ export type GPURasterBandMathProps = {
   right: GPURasterBufferBand;
   operation: GPURasterBandMathOperation;
   /** Packed float32 samples; invalid pixels receive a canonical quiet NaN. */
-  output: GraphDataView<'float32'>;
+  output: GPUGraphDataView<'float32'>;
   /** Separate caller-owned packed uint32 flags, canonicalized to zero or one. */
-  outputValidity: GraphDataView<'uint32'>;
+  outputValidity: GPUGraphDataView<'uint32'>;
   /** Rejects division and normalized-difference denominators whose magnitude is at most epsilon. */
   epsilon?: number;
   /** Optional explicit output range. Without this option, valid results are never clamped. */
@@ -60,8 +60,8 @@ export class GPURasterBandMath {
   readonly left: GPURasterBufferBand;
   readonly right: GPURasterBufferBand;
   readonly operation: GPURasterBandMathOperation;
-  readonly output: GraphDataView<'float32'>;
-  readonly outputValidity: GraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'float32'>;
+  readonly outputValidity: GPUGraphDataView<'uint32'>;
   readonly epsilon: number;
   readonly clamp?: readonly [number, number];
 

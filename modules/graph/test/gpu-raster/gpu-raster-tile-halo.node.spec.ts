@@ -5,8 +5,8 @@
 import {recordRasterCommand} from './raster-command-recorder';
 import type {Device} from '@luma.gl/core';
 import {
-  GraphBufferHandle,
-  GraphDataView,
+  GPUGraphBufferHandle,
+  GPUGraphDataView,
   type GPUCommandGraph,
   type GPUCommandGraphComputeNode
 } from '../../src/gpu-core/gpu-command-graph';
@@ -29,7 +29,7 @@ import {
 } from '@luma.gl/graph/gpu-raster';
 import {describe, expect, test, vi} from 'vitest';
 
-type GraphOwner = GraphBufferHandle['graph'];
+type GraphOwner = GPUGraphBufferHandle['graph'];
 
 type FakeBuffer = {
   byteLength: number;
@@ -377,7 +377,7 @@ describe('GPURasterTileHaloFill and GPURasterTileCoreExtract graph contracts', (
       () =>
         new GPURasterTileHaloFill({
           ...props,
-          output: props.sources[0].input.storage.values as GraphDataView<'float32'>
+          output: props.sources[0].input.storage.values as GPUGraphDataView<'float32'>
         })
     ).toThrow(/one sample per pixel|separate/);
   });
@@ -588,13 +588,13 @@ function makeView<Format extends GPURasterScalarFormat>(
   id: string,
   format: Format,
   length: number
-): GraphDataView<Format> {
-  const buffer = new GraphBufferHandle(
+): GPUGraphDataView<Format> {
+  const buffer = new GPUGraphBufferHandle(
     owner,
     {id, byteLength: Math.max(length, 1) * 4, usage: 0},
     false
   );
-  return new GraphDataView(buffer, {
+  return new GPUGraphDataView(buffer, {
     format,
     length,
     byteOffset: 0,

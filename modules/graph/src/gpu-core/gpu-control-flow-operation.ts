@@ -7,32 +7,32 @@ import {
   GPUCompositeOperation,
   type GPUGraphOperationInstance,
   type GPUGraphStep,
-  type GPUOperationMetadata
+  type GPUGraphOperationMetadata
 } from './gpu-operation';
 import type {GPUGraphScalar} from './gpu-graph-value';
 
 /** Semantic boolean predicate backed by a logical uint32 program scalar (zero=false, nonzero=true). */
-export type GPUOperationPredicate = {
+export type GPUGraphPredicate = {
   id: string;
   source: 'gpu';
   value: GPUGraphScalar<'uint32'>;
   expression?: string;
 };
-export type GPUControlFlowLowering = 'auto' | 'unroll' | 'dynamic-gpu';
+export type GPUGraphControlFlowLowering = 'auto' | 'unroll' | 'dynamic-gpu';
 
 /** Configuration for {@link gpuIf}. */
 export type GPUIfProps = {
   id?: string;
-  predicate: GPUOperationPredicate;
+  predicate: GPUGraphPredicate;
   body: GPUGraphStep | readonly GPUGraphStep[];
-  metadata?: GPUOperationMetadata;
-  lowering?: GPUControlFlowLowering;
+  metadata?: GPUGraphOperationMetadata;
+  lowering?: GPUGraphControlFlowLowering;
 };
 
 export class GPUConditionalOperation extends GPUCompositeOperation {
   override readonly type: string = 'conditional';
-  readonly predicate: GPUOperationPredicate;
-  readonly lowering: GPUControlFlowLowering;
+  readonly predicate: GPUGraphPredicate;
+  readonly lowering: GPUGraphControlFlowLowering;
   /** @deprecated Use `graph.add(gpuIf, props)` or `gpuIf.bind(props)`. */
   constructor(props: GPUIfProps) {
     const operations = Array.isArray(props.body) ? props.body : [props.body as GPUGraphStep];
@@ -45,19 +45,19 @@ export class GPUConditionalOperation extends GPUCompositeOperation {
 export type GPULoopProps = {
   id?: string;
   body: GPUGraphStep | readonly GPUGraphStep[];
-  predicate?: GPUOperationPredicate;
+  predicate?: GPUGraphPredicate;
   maximumIterations: number;
   minimumIterations?: number;
-  metadata?: GPUOperationMetadata;
-  lowering?: GPUControlFlowLowering;
+  metadata?: GPUGraphOperationMetadata;
+  lowering?: GPUGraphControlFlowLowering;
 };
 
 export class GPULoopOperation extends GPUCompositeOperation {
   override readonly type: string = 'loop';
-  readonly predicate?: GPUOperationPredicate;
+  readonly predicate?: GPUGraphPredicate;
   readonly maximumIterations: number;
   readonly minimumIterations: number;
-  readonly lowering: GPUControlFlowLowering;
+  readonly lowering: GPUGraphControlFlowLowering;
   /** @deprecated Use `graph.add(gpuLoop, props)` or `gpuLoop.bind(props)`. */
   constructor(props: GPULoopProps) {
     const operations = Array.isArray(props.body) ? props.body : [props.body as GPUGraphStep];

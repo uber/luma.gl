@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode} from './gpu-command-node';
 import {Buffer} from '@luma.gl/core';
 import {lowerDispatchCommand, getDispatchBufferBindings} from './gpu-declarative-command';
 import type {DrawCommandBufferView} from './draw-command-buffer';
-import {GPUCommandGraph, type GraphBufferUse, type GraphDataView} from './gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphBufferUse, type GPUGraphDataView} from './gpu-command-graph';
 import {
   doGraphDataViewsOverlap,
   getViewElementOffset,
@@ -45,11 +45,11 @@ export type GPUSceneResourceGroupsProps = {
   /** Renderer-owned group/binding order; descriptor windows must not overlap. */
   groups: readonly GPUSceneResourceGroup[];
   /** One GPU-resident active-command count per group, in descriptor order. */
-  counts: GraphDataView<'uint32'>;
+  counts: GPUGraphDataView<'uint32'>;
   /** One mismatch/command-window overflow flag per group. */
-  overflows: GraphDataView<'uint32'>;
+  overflows: GPUGraphDataView<'uint32'>;
   /** Global overflow also covers active commands without a matching resource group. */
-  overflow: GraphDataView<'uint32'>;
+  overflow: GPUGraphDataView<'uint32'>;
 };
 
 /** CPU-visible fixed-capacity facts for {@link GPUSceneResourceGroups}. */
@@ -71,9 +71,9 @@ export class GPUSceneResourceGroups {
   readonly scene: GPUSceneResourceGroupSource;
   readonly commands: DrawCommandBufferView;
   readonly groups: readonly Readonly<GPUSceneResourceGroup>[];
-  readonly counts: GraphDataView<'uint32'>;
-  readonly overflows: GraphDataView<'uint32'>;
-  readonly overflow: GraphDataView<'uint32'>;
+  readonly counts: GPUGraphDataView<'uint32'>;
+  readonly overflows: GPUGraphDataView<'uint32'>;
+  readonly overflow: GPUGraphDataView<'uint32'>;
   readonly stats: Readonly<GPUSceneResourceGroupsStats>;
 
   constructor(props: GPUSceneResourceGroupsProps) {
@@ -114,8 +114,8 @@ export class GPUSceneResourceGroups {
   /** Adds deterministic diagnostic initialization and generated-command classification. */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     const views = [
       this.scene.groupIds,
       this.scene.geometryIds,
@@ -141,8 +141,8 @@ export class GPUSceneResourceGroups {
 function addInitializePass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   groups: GPUSceneResourceGroups
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const dispatch = getGPUSceneResourceGroupDispatchLayout(
     groups.groups.length,
     graph.device.limits.maxComputeWorkgroupsPerDimension
@@ -186,9 +186,9 @@ const OVERFLOW_OFFSET: u32 = ${getViewElementOffset(groups.overflow)}u;
 function addClassifyPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   groups: GPUSceneResourceGroups,
-  records: GraphDataView<'uint32'>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  records: GPUGraphDataView<'uint32'>
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const dispatch = getGPUSceneResourceGroupDispatchLayout(
     groups.commands.capacity,
     graph.device.limits.maxComputeWorkgroupsPerDimension
@@ -287,12 +287,12 @@ function addKernelPass<Parameters>(
   props: {
     id: string;
     source: string;
-    resources: GraphBufferUse[];
-    bindings: Record<string, GraphDataView>;
+    resources: GPUGraphBufferUse[];
+    bindings: Record<string, GPUGraphDataView>;
     dispatch: DispatchLayout;
   }
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   nodes.push(
     lowerDispatchCommand<Parameters>({
       type: 'compute',

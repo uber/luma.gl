@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
 import type {Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import {type GPUCommandGraph, type GraphDataView, GraphVectorView} from './gpu-command-graph';
+import {type GPUCommandGraph, type GPUGraphDataView, GPUGraphVectorView} from './gpu-command-graph';
 import {getBoundedDispatchLayout, type GPUBoundedDispatchLayout} from './gpu-dispatch-utils';
 import {
   getViewBinding,
@@ -40,13 +40,13 @@ export type GPUSegmentedSortProps = {
   /** Prefix for the generated width-bucket graph nodes. */
   id?: string;
   /** Parent packed unsigned-key view. */
-  keys: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  keys: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Parent packed unsigned-payload view. */
-  values: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  values: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Parent caller-owned sorted-key destination. */
-  outputKeys: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  outputKeys: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Parent caller-owned sorted-payload destination. */
-  outputValues: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  outputValues: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** CPU-known independent domains; offsets are relative to their corresponding parent views. */
   segments: readonly GPUSortSegment[];
   /** Requested stable order within every nonempty segment. Defaults to ascending. */
@@ -66,13 +66,13 @@ export class GPUSegmentedSort {
   /** Prefix for generated width-bucket graph nodes. */
   readonly id: string;
   /** Parent packed unsigned-key view. */
-  readonly keys: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  readonly keys: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Parent packed unsigned-payload view. */
-  readonly values: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  readonly values: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Parent caller-owned sorted-key destination. */
-  readonly outputKeys: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  readonly outputKeys: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Parent caller-owned sorted-payload destination. */
-  readonly outputValues: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  readonly outputValues: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Immutable snapshot of the independent source and destination domains. */
   readonly segments: readonly GPUSortSegment[];
   /** Stable order requested within each independent domain. */
@@ -126,8 +126,8 @@ export class GPUSegmentedSort {
    */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     nodes.push(
       ...getGPUSegmentedSortCommandNodesWithDispatchLimit(
         this,
@@ -145,12 +145,12 @@ export function getGPUSegmentedSortCommandNodesWithDispatchLimit<Parameters>(
   sort: GPUSegmentedSort,
   graph: GPUCommandGraph<Parameters>,
   maxComputeWorkgroupsPerDimension: number
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   validateChunkViews(graph, [sort.keys, sort.values], [sort.outputKeys, sort.outputValues]);
   if (
     [sort.keys, sort.values, sort.outputKeys, sort.outputValues].some(
-      view => view instanceof GraphVectorView
+      view => view instanceof GPUGraphVectorView
     )
   ) {
     for (const [segmentIndex, segment] of sort.segments.entries()) {
@@ -292,8 +292,8 @@ function addSegmentBucketPass<Parameters>(
   width: number,
   segments: readonly GPUSortSegment[],
   dispatchLayout: GPUBoundedDispatchLayout
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const descriptorSource = segments
     .map(
       segment =>
@@ -353,7 +353,7 @@ fn comes_before(leftIndex: u32, rightIndex: u32, length: u32) -> bool {
 ${useSubgroups ? getSubgroupSegmentedBitonicShader(width) : getPortableSegmentedBitonicShader(width)}
 }`;
   const identifier = `${sort.id}-bitonic-local-${width}`;
-  const bindingViews: Record<string, GraphDataView> = {
+  const bindingViews: Record<string, GPUGraphDataView> = {
     keys: sort.keys,
     values: sort.values,
     outputKeys: sort.outputKeys,
@@ -501,8 +501,8 @@ type AtomicSegmentedSort = Omit<
   GPUSegmentedSort,
   'keys' | 'values' | 'outputKeys' | 'outputValues'
 > & {
-  keys: GraphDataView<'uint32'>;
-  values: GraphDataView<'uint32'>;
-  outputKeys: GraphDataView<'uint32'>;
-  outputValues: GraphDataView<'uint32'>;
+  keys: GPUGraphDataView<'uint32'>;
+  values: GPUGraphDataView<'uint32'>;
+  outputKeys: GPUGraphDataView<'uint32'>;
+  outputValues: GPUGraphDataView<'uint32'>;
 };

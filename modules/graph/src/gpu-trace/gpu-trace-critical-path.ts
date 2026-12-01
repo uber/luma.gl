@@ -5,9 +5,9 @@
 import {getDispatchBufferBindings} from '../gpu-core/gpu-declarative-command';
 import {
   GPUCommandGraph,
-  type GraphBufferUse,
-  type GraphDataView,
-  GraphVectorView
+  type GPUGraphBufferUse,
+  type GPUGraphDataView,
+  GPUGraphVectorView
 } from '../gpu-core/gpu-command-graph';
 import {
   getBoundedDispatchLayout,
@@ -41,28 +41,28 @@ export const GPU_TRACE_CRITICAL_PATH_NUMERIC_OVERFLOW = 16;
 /** Caller-owned outputs produced by one critical parent-path analysis. */
 export type GPUTraceCriticalPathOutput = {
   /** Inclusive duration from each span through its canonical parent chain. */
-  pathDurations: GraphDataView<'float32'>;
+  pathDurations: GPUGraphDataView<'float32'>;
   /** Difference between the winning path duration and each valid span path duration. */
-  slackDurations: GraphDataView<'float32'>;
+  slackDurations: GPUGraphDataView<'float32'>;
   /** Validated canonical parent or `0xffffffff` for roots and invalid/cyclic rows. */
-  criticalPredecessors: GraphDataView<'uint32'>;
+  criticalPredecessors: GPUGraphDataView<'uint32'>;
   /** Root span reached by each valid parent chain. */
-  rootIndices: GraphDataView<'uint32'>;
+  rootIndices: GPUGraphDataView<'uint32'>;
   /** Number of parent edges from each span to its root. */
-  hopCounts: GraphDataView<'uint32'>;
+  hopCounts: GPUGraphDataView<'uint32'>;
   /** One for spans on the selected longest parent path and zero otherwise. */
-  criticalMask: GraphDataView<'uint32'>;
+  criticalMask: GPUGraphDataView<'uint32'>;
   /** Maximum-duration bits, endpoint index, maximum hops, and validation flags. */
-  summary: GraphDataView<'uint32'>;
+  summary: GPUGraphDataView<'uint32'>;
 };
 
 /** Properties for exact, cycle-safe critical analysis over one canonical parent per trace span. */
 export type GPUTraceCriticalPathProps = {
   id?: string;
   /** Canonical parent index per span; roots contain `0xffffffff`. */
-  parentIndices: GraphDataView<'uint32'>;
+  parentIndices: GPUGraphDataView<'uint32'>;
   /** Nonnegative finite duration per span. */
-  durations: GraphDataView<'float32'> | GraphVectorView<'float32'>;
+  durations: GPUGraphDataView<'float32'> | GPUGraphVectorView<'float32'>;
   output: GPUTraceCriticalPathOutput;
   /** Bounded serial walk used only to materialize the single winning path mask. */
   maximumCriticalPathLength?: number;
@@ -155,7 +155,7 @@ export class GPUTraceCriticalPath {
     addSummaryClearPass(graph, this);
     if (this.stats.spanCount === 0) return;
 
-    const stateViews: [GraphDataView<'uint32'>, GraphDataView<'uint32'>] = [
+    const stateViews: [GPUGraphDataView<'uint32'>, GPUGraphDataView<'uint32'>] = [
       createTransientView(
         graph,
         `${this.id}-state-a`,
@@ -250,8 +250,8 @@ fn main() {
 function addInitializationPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   analysis: GPUTraceCriticalPath,
-  state: GraphDataView<'uint32'>,
-  durationView: GraphDataView<'float32'>,
+  state: GPUGraphDataView<'uint32'>,
+  durationView: GPUGraphDataView<'float32'>,
   firstSpanIndex: number,
   firstChunkIndex: number,
   rowCount: number
@@ -334,8 +334,8 @@ fn main(
 function addPointerJumpPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   analysis: GPUTraceCriticalPath,
-  sourceState: GraphDataView<'uint32'>,
-  destinationState: GraphDataView<'uint32'>,
+  sourceState: GPUGraphDataView<'uint32'>,
+  destinationState: GPUGraphDataView<'uint32'>,
   passIndex: number,
   firstSpanIndex: number,
   rowCount: number
@@ -412,7 +412,7 @@ fn main(
 function addFinalizePass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   analysis: GPUTraceCriticalPath,
-  state: GraphDataView<'uint32'>,
+  state: GPUGraphDataView<'uint32'>,
   firstSpanIndex: number,
   rowCount: number
 ): void {
@@ -666,8 +666,8 @@ function addCriticalPathPass<Parameters>(
   props: {
     id: string;
     source: string;
-    bindings: Record<string, GraphDataView>;
-    resources: GraphBufferUse[];
+    bindings: Record<string, GPUGraphDataView>;
+    resources: GPUGraphBufferUse[];
     dispatch: {x: number; y: number; z: number};
     invocationCount: number;
   }
@@ -706,7 +706,7 @@ function addCriticalPathPass<Parameters>(
   });
 }
 
-function getGraphBufferByteLength(buffer: GraphBufferUse['buffer']): number {
+function getGraphBufferByteLength(buffer: GPUGraphBufferUse['buffer']): number {
   return 'byteLength' in buffer ? buffer.byteLength : buffer.buffer.byteLength;
 }
 
@@ -778,7 +778,7 @@ function getMaximumRowsPerPass(
   return maximumRowsPerPass;
 }
 
-function getCriticalPathViews(props: GPUTraceCriticalPathProps): GraphDataView[] {
+function getCriticalPathViews(props: GPUTraceCriticalPathProps): GPUGraphDataView[] {
   return [
     props.parentIndices,
     ...getDurationViews(props.durations),
@@ -793,12 +793,12 @@ function getCriticalPathViews(props: GPUTraceCriticalPathProps): GraphDataView[]
 }
 
 function getDurationViews(
-  durations: GraphDataView<'float32'> | GraphVectorView<'float32'>
-): readonly GraphDataView<'float32'>[] {
-  return durations instanceof GraphVectorView ? durations.data : [durations];
+  durations: GPUGraphDataView<'float32'> | GPUGraphVectorView<'float32'>
+): readonly GPUGraphDataView<'float32'>[] {
+  return durations instanceof GPUGraphVectorView ? durations.data : [durations];
 }
 
-function validateTraceDurationView(view: GraphDataView, name: string): void {
+function validateTraceDurationView(view: GPUGraphDataView, name: string): void {
   if (
     view.format !== 'float32' ||
     view.rowByteLength !== Float32Array.BYTES_PER_ELEMENT ||

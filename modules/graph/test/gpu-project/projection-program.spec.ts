@@ -6,8 +6,8 @@ import {Buffer, type Device} from '@luma.gl/core';
 import {Computation} from '@luma.gl/engine';
 import {
   GPUCommandGraph,
-  GraphVectorView,
-  type GraphDataView
+  GPUGraphVectorView,
+  type GPUGraphDataView
 } from '../../src/gpu-core/gpu-command-graph';
 import {GPUData, GPUVector, type GPUVectorFormat} from '@luma.gl/graph/gpu-data';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
@@ -83,7 +83,7 @@ for (const inputFormat of formats) {
         id: string,
         format: Format,
         data: Float32Array | Uint32Array
-      ): GraphDataView<Format> => {
+      ): GPUGraphDataView<Format> => {
         const buffer = device.createBuffer({
           byteLength: 256 + data.byteLength,
           usage: Buffer.STORAGE | Buffer.COPY_SRC | Buffer.COPY_DST
@@ -448,7 +448,7 @@ it('composes per-encoding projection parameters in one submission and preserves 
   ) => {
     const data = importView(graph, id, buffer, format, 3);
     const byteLength = components * 4;
-    return new GraphVectorView({
+    return new GPUGraphVectorView({
       id,
       name: id,
       format,
@@ -565,7 +565,7 @@ it('updates parameters on the existing graph and preserves empty source chunks',
   });
   const source = importView(graph, 'source', sourceBuffer, 'float32x2', 2);
   const output = importView(graph, 'output', outputBuffer, 'float32x4', 2);
-  const inputs = new GraphVectorView({
+  const inputs = new GPUGraphVectorView({
     id: 'inputs',
     name: 'inputs',
     length: 2,
@@ -576,7 +576,7 @@ it('updates parameters on the existing graph and preserves empty source chunks',
     format: 'float32x2',
     data: [graph.createDataView(source.buffer, {format: 'float32x2', length: 0}), source]
   });
-  const outputs = new GraphVectorView({
+  const outputs = new GPUGraphVectorView({
     id: 'outputs',
     name: 'outputs',
     length: 2,
@@ -1284,7 +1284,7 @@ function importView<Format extends GPUVectorFormat, Parameters>(
   format: Format,
   length: number,
   byteOffset = 0
-): GraphDataView<Format> {
+): GPUGraphDataView<Format> {
   const handle = graph.importBuffer(
     {id, byteLength: buffer.byteLength, usage: buffer.usage},
     buffer

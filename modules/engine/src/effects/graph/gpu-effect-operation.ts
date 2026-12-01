@@ -8,15 +8,13 @@ import {
   gpuCommandGraphContribution,
   GPURenderInputs,
   gpuRender,
-  type GPURenderOperation,
-  type GPUCommandOperation,
-  type GPUCommandOperationContext,
+  type GPUCommandContext,
   type GPUCommandGraph,
   type GPUCommandGraphComputeNode,
   type GPUCommandGraphContribution,
   type GPUCommandGraphContributor,
-  type GPUCommandNodeProducer,
-  type GPURenderCommandNode,
+  type GPUCommandGraphNodeProducer,
+  type GPUCommandGraphRenderNode,
   type GPURenderOperationResources,
   type GPUGraph,
   type GPUGraphTextureDescriptor,
@@ -25,9 +23,9 @@ import {
   type GPUGraphOperationContract,
   type GPUGraphOperationLowering,
   type GPUGraphOperationLoweringContext,
-  type GraphBufferHandle,
-  type GraphDataView,
-  type GraphTextureView
+  type GPUGraphBufferHandle,
+  type GPUGraphDataView,
+  type GPUGraphTextureView
 } from '@luma.gl/graph/gpu-graph';
 import {initializeShaderModule} from '@luma.gl/shaders';
 import type {FullscreenEffectPlan} from '../../passes/fullscreen-effect-plan';
@@ -150,7 +148,7 @@ export class GPUEffectOperation<Options extends readonly unknown[] = readonly un
 
 /** Borrowed output view of an effect stack added to a command graph. */
 export type GPUGraphEffectsResult = {
-  readonly output: GraphTextureView<TextureFormatColor>;
+  readonly output: GPUGraphTextureView<TextureFormatColor>;
 };
 
 /** Apply an effect stack in a named graph or a command graph. */
@@ -158,7 +156,7 @@ export const gpuEffects = {
   type: 'effects',
   bind<Options extends readonly unknown[]>(
     props: GPUEffectOperationProps<Options>
-  ): GPUCommandOperation {
+  ): ReturnType<typeof gpuCommand.bind<void>> {
     const operation = new GPUEffectOperation({...props});
     const contract = operation.contract;
     return gpuCommand.bind({
@@ -188,7 +186,7 @@ export const gpuEffects = {
 
 function bindEffectCommands<Frame = void, Options extends readonly unknown[] = readonly unknown[]>(
   props: GraphEffectsProps<Frame, Options>
-): GPUCommandNodeProducer<Frame> {
+): GPUCommandGraphNodeProducer<Frame> {
   return new GPUCommandEffectOperation(props);
 }
 
@@ -208,7 +206,7 @@ export const effectOperationLowering = {
   lower: lowerEffectOperation
 } satisfies GPUGraphOperationLowering<void, GPUEffectOperation>;
 
-type Target = {view: GraphTextureView; sampler?: EffectResource['sampler']};
+type Target = {view: GPUGraphTextureView; sampler?: EffectResource['sampler']};
 
 function lowerEffectOperation(
   operation: GPUEffectOperation,
@@ -222,7 +220,7 @@ function lowerEffectOperation(
 
 function getEffectNodes(
   operation: GPUEffectOperation,
-  {graph, resolveTextureView}: Pick<GPUCommandOperationContext, 'graph' | 'resolveTextureView'>
+  {graph, resolveTextureView}: Pick<GPUCommandContext, 'graph' | 'resolveTextureView'>
 ) {
   const {props} = operation;
   return buildEffectNodes(graph, {
@@ -256,13 +254,13 @@ export type EffectRenderOperationProps<Options extends readonly unknown[]> = Pic
 /** Builds a portable render operation using the fragment implementations of the effects. */
 export function createEffectRenderOperation<Options extends readonly unknown[]>(
   props: EffectRenderOperationProps<Options>
-): GPURenderOperation<void> {
+): ReturnType<typeof gpuRender.bind<void>> {
   const {id, input, output, bindings, uniforms, flipY} = props;
   const effects = planEffectOccurrences<Options, Texture>(props.effects);
   return gpuRender.bind({
     id,
     createNodes: graph => {
-      const borrowed = new Map<Texture, GraphTextureView>();
+      const borrowed = new Map<Texture, GPUGraphTextureView>();
       const importTexture = (texture: Texture, name: string) => {
         let view = borrowed.get(texture);
         if (view) return view;
@@ -287,8 +285,8 @@ export function createEffectRenderOperation<Options extends readonly unknown[]>(
       };
       return buildEffectNodes(graph, {
         id,
-        source: importTexture(input, 'source') as GraphTextureView<TextureFormatColor>,
-        output: importTexture(output, 'output') as GraphTextureView<TextureFormatColor>,
+        source: importTexture(input, 'source') as GPUGraphTextureView<TextureFormatColor>,
+        output: importTexture(output, 'output') as GPUGraphTextureView<TextureFormatColor>,
         resolveTexture: (texture, name) => importTexture(texture, 'binding-' + name),
         bindings: {...bindings},
         effects,
@@ -304,12 +302,12 @@ export type GraphTAAProps = {
   /** Scope for the generated render passes. */
   id: string;
   /** Single-sample color input and output at the render resolution. */
-  input: GraphTextureView<TextureFormatColor>;
-  output: GraphTextureView<TextureFormatColor>;
+  input: GPUGraphTextureView<TextureFormatColor>;
+  output: GPUGraphTextureView<TextureFormatColor>;
   /** Hardware depth from the same render view. */
-  depth: GraphTextureView;
+  depth: GPUGraphTextureView;
   /** Motion XY in unjittered top-left UV units, current minus previous. */
-  velocity: GraphTextureView;
+  velocity: GPUGraphTextureView;
   /** Resolved color and packed hardware depth from prior frames. */
   colorHistory: TemporalGraphHistory<TextureFormatColor>;
   depthHistory: TemporalGraphHistory<'rgba16float'>;
@@ -348,7 +346,7 @@ export function addGraphTAA<Frame extends TemporalFrame>(
   assert(
     colorHistory.previous.format === output.format && colorHistory.current.format === output.format
   );
-  const nodes = buildEffectNodes<GraphTextureView, Frame>(graph, {
+  const nodes = buildEffectNodes<GPUGraphTextureView, Frame>(graph, {
     id: graph.getUniqueResourceId(id),
     source: input,
     output,
@@ -378,7 +376,7 @@ export function addGraphTAA<Frame extends TemporalFrame>(
 }
 
 /** Read-only storage bindings consumed by a fullscreen render pass. */
-type EffectStorageBindings = Readonly<Record<string, GraphBufferHandle | GraphDataView>>;
+type EffectStorageBindings = Readonly<Record<string, GPUGraphBufferHandle | GPUGraphDataView>>;
 
 /** Declarative frame inputs for a single occurrence in the command graph. */
 type GraphEffectFrameBindings<Frame> = {
@@ -400,16 +398,16 @@ export type GraphEffectsProps<
   /** Scope for generated graph nodes. */
   id: string;
   /** Source color view. */
-  input: GraphTextureView<TextureFormatColor>;
+  input: GPUGraphTextureView<TextureFormatColor>;
   /** Destination color view. */
-  output: GraphTextureView<TextureFormatColor>;
+  output: GPUGraphTextureView<TextureFormatColor>;
   /** Shared sampled texture bindings keyed by shader binding name. */
-  bindings?: Readonly<Record<string, GraphTextureView>>;
+  bindings?: Readonly<Record<string, GPUGraphTextureView>>;
   /** Shared read-only storage bindings keyed by shader name. */
   storage?: EffectStorageBindings;
   /** Typed entries with optional per-occurrence storage, history, and frame mappings. */
   effects: {
-    readonly [Index in keyof Options]: EffectEntry<Options[Index], GraphTextureView> &
+    readonly [Index in keyof Options]: EffectEntry<Options[Index], GPUGraphTextureView> &
       GraphEffectFrameBindings<Frame>;
   };
 };
@@ -425,16 +423,16 @@ export class GPUCommandEffectOperation<
   /** Lowers the chain into ordinary render and compute command nodes. */
   getCommandNodes(
     graph: GPUCommandGraph<Frame>
-  ): readonly (GPURenderCommandNode<Frame> | GPUCommandGraphComputeNode<Frame>)[] {
+  ): readonly (GPUCommandGraphRenderNode<Frame> | GPUCommandGraphComputeNode<Frame>)[] {
     const {props} = this;
     assert(graph.device.type === 'webgpu');
-    const effects = planEffectOccurrences<Options, GraphTextureView>(props.effects).map(
+    const effects = planEffectOccurrences<Options, GPUGraphTextureView>(props.effects).map(
       (effect, index) => ({
         ...effect,
         temporal: props.effects[index]
       })
     );
-    return buildEffectNodes<GraphTextureView, Frame>(graph, {
+    return buildEffectNodes<GPUGraphTextureView, Frame>(graph, {
       id: graph.getUniqueResourceId(props.id),
       source: props.input,
       output: props.output,
@@ -452,9 +450,9 @@ function buildEffectNodes<TextureBinding, Frame = void>(
   graph: GPURenderOperationResources<Frame>,
   props: {
     id: string;
-    source: GraphTextureView<TextureFormatColor>;
-    output: GraphTextureView<TextureFormatColor>;
-    resolveTexture: (value: TextureBinding, bindingName: string) => GraphTextureView;
+    source: GPUGraphTextureView<TextureFormatColor>;
+    output: GPUGraphTextureView<TextureFormatColor>;
+    resolveTexture: (value: TextureBinding, bindingName: string) => GPUGraphTextureView;
     bindings: Readonly<Record<string, TextureBinding>>;
     storage?: EffectStorageBindings;
     effects: readonly (PlannedEffectOccurrence<TextureBinding> & {
@@ -466,13 +464,13 @@ function buildEffectNodes<TextureBinding, Frame = void>(
     history?: Readonly<Record<string, TemporalGraphHistory>>;
     getFrameUniforms?: (frame: Frame) => Readonly<Record<string, Record<string, unknown>>>;
   }
-): (GPURenderCommandNode<Frame> | GPUCommandGraphComputeNode<Frame>)[] {
+): (GPUCommandGraphRenderNode<Frame> | GPUCommandGraphComputeNode<Frame>)[] {
   const source: Target = {view: props.source};
   const output: Target = {view: props.output};
   const colorFormat = props.output.format;
   const flipY = props.flipY ?? graph.device.type === 'webgpu';
   assert(source.view.dimension === '2d' && source.view.texture.samples === 1);
-  const nodes: (GPURenderCommandNode<Frame> | GPUCommandGraphComputeNode<Frame>)[] = [];
+  const nodes: (GPUCommandGraphRenderNode<Frame> | GPUCommandGraphComputeNode<Frame>)[] = [];
   let index = 0;
   const nextId = (name: string) => props.id + '/' + index++ + '-' + name;
   const resolveBindings = (bindings: Readonly<Record<string, TextureBinding>> = {}) =>
@@ -519,7 +517,7 @@ function buildEffectNodes<TextureBinding, Frame = void>(
     {effect, bindings: effectBindings, storage, uniforms, temporal, compute, passes}
   ] of plans.entries()) {
     const targets: Record<string, Target> = Object.create(null);
-    const written = new Set<GraphTextureView>();
+    const written = new Set<GPUGraphTextureView>();
     const historyRoles = temporal?.history ?? props.history;
     for (const [name, spec] of Object.entries(effect.renderTargets ?? {})) {
       if (name === 'original' || name === 'previous') {

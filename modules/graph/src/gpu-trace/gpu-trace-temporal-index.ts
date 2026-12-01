@@ -6,8 +6,8 @@ import {Buffer} from '@luma.gl/core';
 import {getDispatchBufferBindings} from '../gpu-core/gpu-declarative-command';
 import {
   GPUCommandGraph,
-  type GraphBufferUse,
-  type GraphDataView
+  type GPUGraphBufferUse,
+  type GPUGraphDataView
 } from '../gpu-core/gpu-command-graph';
 import {
   getBoundedDispatchLayout,
@@ -28,15 +28,15 @@ const UINT32_BYTE_LENGTH = Uint32Array.BYTES_PER_ELEMENT;
 /** Immutable leaf summaries for a source-ordered trace temporal index. */
 export type GPUTraceTemporalIndexBatches = {
   /** Earliest span start in each batch. */
-  minimumTimes: GraphDataView<'float32'>;
+  minimumTimes: GPUGraphDataView<'float32'>;
   /** Latest span end in each batch. */
-  maximumTimes: GraphDataView<'float32'>;
+  maximumTimes: GPUGraphDataView<'float32'>;
   /** Dense renderer group represented by each batch. */
-  groupIds: GraphDataView<'uint32'>;
+  groupIds: GPUGraphDataView<'uint32'>;
   /** First lane touched by each batch. */
-  minimumLanes: GraphDataView<'uint32'>;
+  minimumLanes: GPUGraphDataView<'uint32'>;
   /** Exclusive last lane touched by each batch. */
-  maximumLanes: GraphDataView<'uint32'>;
+  maximumLanes: GPUGraphDataView<'uint32'>;
 };
 
 /** One immutable source-ordered hierarchy level over contiguous leaf batch ranges. */
@@ -53,34 +53,34 @@ export type GPUTraceTemporalIndexLevel = {
 
 /** Persistent multi-level summaries over contiguous leaf batch ranges. */
 export type GPUTraceTemporalIndexHierarchy = {
-  minimumTimes: GraphDataView<'float32'>;
-  maximumTimes: GraphDataView<'float32'>;
-  groupIds: GraphDataView<'uint32'>;
-  firstBatchIndices: GraphDataView<'uint32'>;
-  batchCounts: GraphDataView<'uint32'>;
-  minimumLanes: GraphDataView<'uint32'>;
-  maximumLanes: GraphDataView<'uint32'>;
+  minimumTimes: GPUGraphDataView<'float32'>;
+  maximumTimes: GPUGraphDataView<'float32'>;
+  groupIds: GPUGraphDataView<'uint32'>;
+  firstBatchIndices: GPUGraphDataView<'uint32'>;
+  batchCounts: GPUGraphDataView<'uint32'>;
+  minimumLanes: GPUGraphDataView<'uint32'>;
+  maximumLanes: GPUGraphDataView<'uint32'>;
   levels: readonly GPUTraceTemporalIndexLevel[];
 };
 
 /** Mutable GPU-resident query controls updated without rebuilding graph topology. */
 export type GPUTraceTemporalIndexQuery = {
   /** Packed `[minimumTime, maximumTime, guardPadding]`. */
-  timeWindow: GraphDataView<'float32'>;
+  timeWindow: GPUGraphDataView<'float32'>;
   /** Single 32-bit mask of enabled dense renderer groups. */
-  enabledGroups: GraphDataView<'uint32'>;
+  enabledGroups: GPUGraphDataView<'uint32'>;
   /** Packed `[minimumLane, exclusiveMaximumLane]` vertical viewport. */
-  laneWindow: GraphDataView<'uint32'>;
+  laneWindow: GPUGraphDataView<'uint32'>;
   /** Selected hierarchy level. Required when `hierarchy` is supplied. */
-  level?: GraphDataView<'uint32'>;
+  level?: GPUGraphDataView<'uint32'>;
 };
 
 /** Caller-owned stable candidate outputs shared by trace render and interaction passes. */
 export type GPUTraceTemporalIndexOutput = {
   /** Source-ordered batches intersecting the guarded time window and enabled groups. */
-  candidates: GraphDataView<'uint32'>;
+  candidates: GPUGraphDataView<'uint32'>;
   /** Exact number of entries published to `candidates`. */
-  candidateCount: GraphDataView<'uint32'>;
+  candidateCount: GPUGraphDataView<'uint32'>;
 };
 
 /** Properties for one reusable trace temporal index query. */
@@ -176,7 +176,7 @@ export class GPUTraceTemporalIndex {
 function addTemporalQueryPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   index: GPUTraceTemporalIndex,
-  candidateFlags: GraphDataView<'uint32'>
+  candidateFlags: GPUGraphDataView<'uint32'>
 ): void {
   const dispatch = getBoundedDispatchLayout(
     index.id,
@@ -184,7 +184,7 @@ function addTemporalQueryPass<Parameters>(
     TEMPORAL_INDEX_WORKGROUP_SIZE,
     graph.device.limits.maxComputeWorkgroupsPerDimension
   );
-  const stride = (view: GraphDataView): number => view.byteStride / UINT32_BYTE_LENGTH;
+  const stride = (view: GPUGraphDataView): number => view.byteStride / UINT32_BYTE_LENGTH;
   const source = /* wgsl */ `
 const BATCH_COUNT: u32 = ${index.stats.batchCount}u;
 const MINIMUM_TIME_OFFSET: u32 = ${getViewElementOffset(index.batches.minimumTimes)}u;
@@ -245,7 +245,7 @@ fn main(
     enabledGroups: index.query.enabledGroups,
     candidateFlags
   };
-  const resources: GraphBufferUse[] = [
+  const resources: GPUGraphBufferUse[] = [
     {buffer: index.batches.minimumTimes, usage: 'storage-read'},
     {buffer: index.batches.maximumTimes, usage: 'storage-read'},
     {buffer: index.batches.groupIds, usage: 'storage-read'},
@@ -346,8 +346,8 @@ function addHierarchyNodeQueryPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   index: GPUTraceTemporalIndex,
   hierarchy: GPUTraceTemporalIndexHierarchy,
-  level: GraphDataView<'uint32'>,
-  nodeFlags: GraphDataView<'uint32'>
+  level: GPUGraphDataView<'uint32'>,
+  nodeFlags: GPUGraphDataView<'uint32'>
 ): void {
   const dispatch = getBoundedDispatchLayout(
     `${index.id}-hierarchy-query`,
@@ -357,7 +357,7 @@ function addHierarchyNodeQueryPass<Parameters>(
   );
   const levelOffsets = hierarchy.levels.map(item => `${item.firstNodeIndex}u`).join(', ');
   const levelCounts = hierarchy.levels.map(item => `${item.nodeCount}u`).join(', ');
-  const stride = (view: GraphDataView): number => view.byteStride / UINT32_BYTE_LENGTH;
+  const stride = (view: GPUGraphDataView): number => view.byteStride / UINT32_BYTE_LENGTH;
   const source = /* wgsl */ `
 const LEVEL_COUNT: u32 = ${hierarchy.levels.length}u;
 const LEVEL_OFFSETS = array<u32, ${hierarchy.levels.length}>(${levelOffsets});
@@ -448,7 +448,7 @@ fn main(
 function addDispatchInitializationPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
-  dispatch: GraphDataView<'uint32'>
+  dispatch: GPUGraphDataView<'uint32'>
 ): void {
   const source = /* wgsl */ `
 const DISPATCH_OFFSET: u32 = ${getViewElementOffset(dispatch)}u;
@@ -471,7 +471,7 @@ fn main() {
 function addClearViewPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
-  view: GraphDataView<'uint32'>
+  view: GPUGraphDataView<'uint32'>
 ): void {
   const dispatch = getBoundedDispatchLayout(
     id,
@@ -504,10 +504,10 @@ function addActiveNodeCountPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   index: GPUTraceTemporalIndex,
   hierarchy: GPUTraceTemporalIndexHierarchy,
-  level: GraphDataView<'uint32'>,
-  activeNodeIds: GraphDataView<'uint32'>,
-  activeNodeDispatch: GraphDataView<'uint32'>,
-  activeNodeCounts: GraphDataView<'uint32'>
+  level: GPUGraphDataView<'uint32'>,
+  activeNodeIds: GPUGraphDataView<'uint32'>,
+  activeNodeDispatch: GPUGraphDataView<'uint32'>,
+  activeNodeCounts: GPUGraphDataView<'uint32'>
 ): void {
   const levelOffsets = hierarchy.levels.map(item => `${item.firstNodeIndex}u`).join(', ');
   const source = /* wgsl */ `
@@ -554,10 +554,10 @@ function addActiveNodeScatterPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   index: GPUTraceTemporalIndex,
   hierarchy: GPUTraceTemporalIndexHierarchy,
-  level: GraphDataView<'uint32'>,
-  activeNodeIds: GraphDataView<'uint32'>,
-  activeNodeDispatch: GraphDataView<'uint32'>,
-  activeNodeOffsets: GraphDataView<'uint32'>
+  level: GPUGraphDataView<'uint32'>,
+  activeNodeIds: GPUGraphDataView<'uint32'>,
+  activeNodeDispatch: GPUGraphDataView<'uint32'>,
+  activeNodeOffsets: GPUGraphDataView<'uint32'>
 ): void {
   const levelOffsets = hierarchy.levels.map(item => `${item.firstNodeIndex}u`).join(', ');
   const source = /* wgsl */ `
@@ -619,9 +619,9 @@ fn main(
 function addCandidateCountPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   index: GPUTraceTemporalIndex,
-  activeNodeDispatch: GraphDataView<'uint32'>,
-  activeNodeCounts: GraphDataView<'uint32'>,
-  activeNodeOffsets: GraphDataView<'uint32'>
+  activeNodeDispatch: GPUGraphDataView<'uint32'>,
+  activeNodeCounts: GPUGraphDataView<'uint32'>,
+  activeNodeOffsets: GPUGraphDataView<'uint32'>
 ): void {
   const source = /* wgsl */ `
 const DISPATCH_OFFSET: u32 = ${getViewElementOffset(activeNodeDispatch)}u;
@@ -666,7 +666,7 @@ function createTransientUint32View<Parameters>(
   id: string,
   length: number,
   additionalUsage = 0
-): GraphDataView<'uint32'> {
+): GPUGraphDataView<'uint32'> {
   return graph.createDataView(
     graph.createTransientBuffer({
       id,
@@ -682,8 +682,8 @@ function addTemporalComputePass<Parameters>(
   props: {
     id: string;
     source: string;
-    bindings: Record<string, GraphDataView>;
-    resources: GraphBufferUse[];
+    bindings: Record<string, GPUGraphDataView>;
+    resources: GPUGraphBufferUse[];
     dispatch: {x: number; y: number; z: number};
   }
 ): void {
@@ -704,9 +704,9 @@ function addTemporalIndirectComputePass<Parameters>(
   props: {
     id: string;
     source: string;
-    bindings: Record<string, GraphDataView>;
-    resources: GraphBufferUse[];
-    indirect: GraphDataView<'uint32'>;
+    bindings: Record<string, GPUGraphDataView>;
+    resources: GPUGraphBufferUse[];
+    indirect: GPUGraphDataView<'uint32'>;
   }
 ): void {
   graph.add({
@@ -776,8 +776,8 @@ function validateTemporalIndex(index: GPUTraceTemporalIndex): void {
     ...Object.values(index.batches),
     ...(index.hierarchy ? getHierarchyViews(index.hierarchy) : []),
     ...getQueryViews(index.query)
-  ] as GraphDataView[];
-  const outputs = Object.values(index.output) as GraphDataView[];
+  ] as GPUGraphDataView[];
+  const outputs = Object.values(index.output) as GPUGraphDataView[];
   if (inputs.some(input => outputs.some(output => doGraphDataViewsOverlap(input, output)))) {
     throw new Error(`${index.id} query outputs must not overlap index inputs`);
   }
@@ -839,7 +839,7 @@ function validateTemporalHierarchy(index: GPUTraceTemporalIndex): void {
   }
 }
 
-function getHierarchyViews(hierarchy: GPUTraceTemporalIndexHierarchy): GraphDataView[] {
+function getHierarchyViews(hierarchy: GPUTraceTemporalIndexHierarchy): GPUGraphDataView[] {
   return [
     hierarchy.minimumTimes,
     hierarchy.maximumTimes,
@@ -851,7 +851,7 @@ function getHierarchyViews(hierarchy: GPUTraceTemporalIndexHierarchy): GraphData
   ];
 }
 
-function getTemporalIndexViews(index: GPUTraceTemporalIndex): GraphDataView[] {
+function getTemporalIndexViews(index: GPUTraceTemporalIndex): GPUGraphDataView[] {
   return [
     ...Object.values(index.batches),
     ...(index.hierarchy ? getHierarchyViews(index.hierarchy) : []),
@@ -860,7 +860,7 @@ function getTemporalIndexViews(index: GPUTraceTemporalIndex): GraphDataView[] {
   ];
 }
 
-function getQueryViews(query: GPUTraceTemporalIndexQuery): GraphDataView[] {
+function getQueryViews(query: GPUTraceTemporalIndexQuery): GPUGraphDataView[] {
   return [
     query.timeWindow,
     query.enabledGroups,

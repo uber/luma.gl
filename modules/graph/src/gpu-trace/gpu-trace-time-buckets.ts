@@ -10,14 +10,14 @@ import {
   type GPUCommandGraphContributor
 } from '../gpu-core/gpu-command-node';
 import {validateChunkViews} from '../gpu-core/gpu-chunk-utils';
-import {gpuCommand, type GPUCommandOperationContext} from '../gpu-core/gpu-command-operation';
+import {gpuCommand, type GPUCommandContext} from '../gpu-core/gpu-command-operation';
 import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
 import {lowerDispatchCommand, getDispatchBufferBindings} from '../gpu-core/gpu-declarative-command';
 import {
   GPUCommandGraph,
-  GraphDataView,
-  GraphVectorView,
-  type GraphBufferUse
+  GPUGraphDataView,
+  GPUGraphVectorView,
+  type GPUGraphBufferUse
 } from '../gpu-core/gpu-command-graph';
 import {
   getBoundedDispatchLayout,
@@ -53,18 +53,18 @@ export type GPUTraceTimeBucketSource = {
 };
 
 /** Literal or caller-owned dynamic trace-time domain. */
-export type GPUTraceTimeBucketDomain = readonly [number, number] | GraphDataView<'float32'>;
+export type GPUTraceTimeBucketDomain = readonly [number, number] | GPUGraphDataView<'float32'>;
 
 /** Optional derived occupancy series produced after interval accumulation. */
 export type GPUTraceTimeBucketOccupancy = {
   /** Number of logical lanes represented by the source. */
   laneCount: number;
   /** Mean number of concurrently occupied lanes in each bucket. */
-  averageConcurrencyOutput: GraphDataView<'float32'>;
+  averageConcurrencyOutput: GPUGraphDataView<'float32'>;
   /** Occupied lane-time divided by total lane-time capacity, clamped to `[0, 1]`. */
-  laneUtilizationOutput: GraphDataView<'float32'>;
+  laneUtilizationOutput: GPUGraphDataView<'float32'>;
   /** Remaining lane-time capacity in each bucket. */
-  idleLaneTimeOutput: GraphDataView<'float32'>;
+  idleLaneTimeOutput: GPUGraphDataView<'float32'>;
 };
 
 /** Properties for one graph-native trace-time profile. */
@@ -78,9 +78,9 @@ export type GPUTraceTimeBucketsProps = {
   /** Optional source-aligned zero/nonzero selection. */
   selection?: GPUTraceAggregationColumn<'uint32'>;
   /** Intersecting-span counts. Its length defines the time-bucket count. */
-  countOutput: GraphDataView<'uint32'>;
+  countOutput: GPUGraphDataView<'uint32'>;
   /** Sum of span duration clipped to each bucket. */
-  durationOutput: GraphDataView<'float32'>;
+  durationOutput: GPUGraphDataView<'float32'>;
   /** Optional derived concurrency, lane utilization, and idle lane-time outputs. */
   occupancy?: GPUTraceTimeBucketOccupancy;
 };
@@ -103,9 +103,9 @@ export class GPUTraceTimeBuckets {
   /** Optional source-aligned selection. */
   readonly selection?: GPUTraceAggregationColumn<'uint32'>;
   /** Intersecting-span counts. */
-  readonly countOutput: GraphDataView<'uint32'>;
+  readonly countOutput: GPUGraphDataView<'uint32'>;
   /** Clipped duration sums. */
-  readonly durationOutput: GraphDataView<'float32'>;
+  readonly durationOutput: GPUGraphDataView<'float32'>;
   /** Optional derived occupancy outputs. */
   readonly occupancy?: GPUTraceTimeBucketOccupancy;
 
@@ -168,7 +168,7 @@ export class GPUTraceTimeBuckets {
     if (
       sourceViews.some(view => view.buffer === this.countOutput.buffer) ||
       sourceViews.some(view => view.buffer === this.durationOutput.buffer) ||
-      (this.domain instanceof GraphDataView &&
+      (this.domain instanceof GPUGraphDataView &&
         (this.domain.buffer === this.countOutput.buffer ||
           this.domain.buffer === this.durationOutput.buffer))
     ) {
@@ -190,7 +190,7 @@ export class GPUTraceTimeBuckets {
       startTimeChunks.some(view => view.buffer.graph !== graph) ||
       durationChunks.some(view => view.buffer.graph !== graph) ||
       selectionChunks?.some(view => view.buffer.graph !== graph) ||
-      (this.domain instanceof GraphDataView && this.domain.buffer.graph !== graph) ||
+      (this.domain instanceof GPUGraphDataView && this.domain.buffer.graph !== graph) ||
       this.countOutput.buffer.graph !== graph ||
       this.durationOutput.buffer.graph !== graph ||
       (this.occupancy &&
@@ -210,7 +210,7 @@ export class GPUTraceTimeBuckets {
       nodes.push(
         getAccumulateTimeBucketsNode(graph, {
           id:
-            this.trace.startTimes instanceof GraphVectorView
+            this.trace.startTimes instanceof GPUGraphVectorView
               ? `${this.id}-chunk-${chunkIndex}`
               : this.id,
           startTimes,
@@ -253,8 +253,8 @@ export type GPUTraceTimeBucketsOperationProps = {
 };
 
 export type GPUTraceTimeBucketsResult = {
-  readonly countOutput: GraphDataView<'uint32'>;
-  readonly durationOutput: GraphDataView<'float32'>;
+  readonly countOutput: GPUGraphDataView<'uint32'>;
+  readonly durationOutput: GPUGraphDataView<'float32'>;
   readonly occupancy?: GPUTraceTimeBucketOccupancy;
 };
 
@@ -265,8 +265,8 @@ export type GPUTraceTimeBucketsContributionProps = Omit<
 > & {
   id: string;
   bucketCount: number;
-  countOutput?: GraphDataView<'uint32'>;
-  durationOutput?: GraphDataView<'float32'>;
+  countOutput?: GPUGraphDataView<'uint32'>;
+  durationOutput?: GPUGraphDataView<'float32'>;
 };
 
 /** Produce fixed-size trace buckets from span columns and an optional selection mask. */
@@ -373,10 +373,10 @@ export type GPUTraceTimeWindowProps = {
 type TraceTimeWindowViews<View extends 'data' | 'vector'> = {
   id: string;
   domain: GPUTraceTimeBucketDomain;
-  startTimes: View extends 'data' ? GraphDataView<'float32'> : GraphVectorView<'float32'>;
-  durations: View extends 'data' ? GraphDataView<'float32'> : GraphVectorView<'float32'>;
-  selection?: View extends 'data' ? GraphDataView<'uint32'> : GraphVectorView<'uint32'>;
-  output?: View extends 'data' ? GraphDataView<'uint32'> : GraphVectorView<'uint32'>;
+  startTimes: View extends 'data' ? GPUGraphDataView<'float32'> : GPUGraphVectorView<'float32'>;
+  durations: View extends 'data' ? GPUGraphDataView<'float32'> : GPUGraphVectorView<'float32'>;
+  selection?: View extends 'data' ? GPUGraphDataView<'uint32'> : GPUGraphVectorView<'uint32'>;
+  output?: View extends 'data' ? GPUGraphDataView<'uint32'> : GPUGraphVectorView<'uint32'>;
 };
 
 /** Packed or strided interval views, with an optional destination of the same topology. */
@@ -386,7 +386,7 @@ export type GPUTraceTimeWindowContributionProps =
 
 /** Canonical row flags shared by viewport and analytics consumers. */
 export type GPUTraceTimeWindowResult<View extends 'data' | 'vector' = 'data'> = {
-  readonly output: View extends 'data' ? GraphDataView<'uint32'> : GraphVectorView<'uint32'>;
+  readonly output: View extends 'data' ? GPUGraphDataView<'uint32'> : GPUGraphVectorView<'uint32'>;
 };
 
 /** Select spans with positive overlap against the same domain used by trace time buckets. */
@@ -446,16 +446,16 @@ export const gpuTraceTimeWindow = {
     {id, startTimes, durations, domain, selection, output}: GPUTraceTimeWindowContributionProps
   ): GPUCommandGraphContribution<GPUTraceTimeWindowResult<'data' | 'vector'>> {
     validateTimeDomain(domain, id);
-    if (startTimes instanceof GraphVectorView) {
-      assert(durations instanceof GraphVectorView);
-      assert(!selection || selection instanceof GraphVectorView);
-      assert(!output || output instanceof GraphVectorView);
+    if (startTimes instanceof GPUGraphVectorView) {
+      assert(durations instanceof GPUGraphVectorView);
+      assert(!selection || selection instanceof GPUGraphVectorView);
+      assert(!output || output instanceof GPUGraphVectorView);
       validateMatchingVectorTopology(startTimes, durations, id);
       if (selection) validateMatchingVectorTopology(startTimes, selection, id);
       if (output) validateMatchingVectorTopology(startTimes, output, id);
       const mask =
         output ??
-        new GraphVectorView({
+        new GPUGraphVectorView({
           id: id + '-mask',
           name: id + '-mask',
           format: 'uint32',
@@ -474,7 +474,7 @@ export const gpuTraceTimeWindow = {
           startTimes,
           durations,
           ...(selection ? [selection] : []),
-          ...(domain instanceof GraphDataView ? [domain] : [])
+          ...(domain instanceof GPUGraphDataView ? [domain] : [])
         ],
         [mask]
       );
@@ -492,9 +492,9 @@ export const gpuTraceTimeWindow = {
       );
       return {result: {output: mask}, destroy() {}};
     }
-    assert(durations instanceof GraphDataView);
-    assert(!selection || selection instanceof GraphDataView);
-    assert(!output || output instanceof GraphDataView);
+    assert(durations instanceof GPUGraphDataView);
+    assert(!selection || selection instanceof GPUGraphDataView);
+    assert(!output || output instanceof GPUGraphDataView);
     const mask = output ?? createTransientView(graph, id + '-mask', 'uint32', startTimes.length);
     graph.add(
       getTraceWindowNodes(graph, {id, startTimes, durations, domain, selection, output: mask})
@@ -513,9 +513,9 @@ function getTraceWindowNodes<Parameters>(
     domain,
     selection,
     output
-  }: TraceTimeWindowViews<'data'> & {output: GraphDataView<'uint32'>}
+  }: TraceTimeWindowViews<'data'> & {output: GPUGraphDataView<'uint32'>}
 ) {
-  const domainView = domain instanceof GraphDataView ? domain : undefined;
+  const domainView = domain instanceof GPUGraphDataView ? domain : undefined;
   validateScalarColumn(startTimes, 'float32', id + ' startTimes');
   validateScalarColumn(durations, 'float32', id + ' durations');
   if (selection) validateScalarColumn(selection, 'uint32', id + ' selection');
@@ -541,7 +541,7 @@ function getTraceWindowNodes<Parameters>(
   );
   if (!startTimes.length) return [];
   const [minimum, maximum] =
-    domain instanceof GraphDataView
+    domain instanceof GPUGraphDataView
       ? [
           `timeDomain[${getViewElementOffset(domain)}u]`,
           `timeDomain[${getViewElementOffset(domain) + 1}u]`
@@ -552,7 +552,7 @@ function getTraceWindowNodes<Parameters>(
     ([name, view], index) =>
       `@group(0) @binding(${index}) var<storage, read> ${name}: array<${view.format === 'float32' ? 'f32' : 'u32'}>;`
   );
-  const address = (view: GraphDataView) =>
+  const address = (view: GPUGraphDataView) =>
     `${getViewElementOffset(view)}u + index * ${getScalarStride(view)}u`;
   return [
     getComputationNode<Parameters>({
@@ -587,7 +587,7 @@ ${declarations.join('\n')}
 }
 
 function resolveTimeDomain(
-  resolveVector: GPUCommandOperationContext['resolveVector'],
+  resolveVector: GPUCommandContext['resolveVector'],
   domain: readonly [number, number] | string
 ): GPUTraceTimeBucketDomain {
   if (typeof domain !== 'string') return domain;
@@ -598,7 +598,7 @@ function resolveTimeDomain(
 }
 
 function validateTimeDomain(domain: GPUTraceTimeBucketDomain, id: string): void {
-  if (domain instanceof GraphDataView) {
+  if (domain instanceof GPUGraphDataView) {
     validatePackedView(domain, ['float32'], `${id} domain`);
     if (domain.length !== 2) throw new Error(`${id} GPU domain must contain two float32 rows`);
   } else if (!Number.isFinite(domain[0]) || !Number.isFinite(domain[1]) || domain[1] <= domain[0]) {
@@ -608,8 +608,8 @@ function validateTimeDomain(domain: GPUTraceTimeBucketDomain, id: string): void 
 
 function getColumnChunks<T extends 'uint32' | 'float32'>(
   column: GPUTraceAggregationColumn<T>
-): readonly GraphDataView<T>[] {
-  return column instanceof GraphVectorView ? column.data : [column];
+): readonly GPUGraphDataView<T>[] {
+  return column instanceof GPUGraphVectorView ? column.data : [column];
 }
 
 function validateScalarColumn<T extends 'uint32' | 'float32'>(
@@ -635,25 +635,25 @@ function validateMatchingColumns(
   second: GPUTraceAggregationColumn<'uint32' | 'float32'>,
   name: string
 ): void {
-  if (first instanceof GraphVectorView !== second instanceof GraphVectorView) {
+  if (first instanceof GPUGraphVectorView !== second instanceof GPUGraphVectorView) {
     throw new Error(`${name} must use the same view kind`);
   }
-  if (first instanceof GraphVectorView && second instanceof GraphVectorView) {
+  if (first instanceof GPUGraphVectorView && second instanceof GPUGraphVectorView) {
     validateMatchingVectorTopology(first, second, name);
   } else if (first.length !== second.length) {
     throw new Error(`${name} must have matching lengths`);
   }
 }
 
-function getScalarStride(view: GraphDataView): number {
+function getScalarStride(view: GPUGraphDataView): number {
   return view.byteStride / UINT32_BYTE_LENGTH;
 }
 
 function getClearTimeBucketsNode<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
-  countOutput: GraphDataView<'uint32'>,
-  durationOutput: GraphDataView<'float32'>
+  countOutput: GPUGraphDataView<'uint32'>,
+  durationOutput: GPUGraphDataView<'float32'>
 ) {
   const dispatchLayout = getTimeBucketDispatchLayout(graph, countOutput.length);
   const sharedOutputBuffer = countOutput.buffer === durationOutput.buffer;
@@ -705,16 +705,16 @@ function getAccumulateTimeBucketsNode<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   props: {
     id: string;
-    startTimes: GraphDataView<'float32'>;
-    durations: GraphDataView<'float32'>;
-    selection?: GraphDataView<'uint32'>;
-    countOutput: GraphDataView<'uint32'>;
-    durationOutput: GraphDataView<'float32'>;
+    startTimes: GPUGraphDataView<'float32'>;
+    durations: GPUGraphDataView<'float32'>;
+    selection?: GPUGraphDataView<'uint32'>;
+    countOutput: GPUGraphDataView<'uint32'>;
+    durationOutput: GPUGraphDataView<'float32'>;
     domain: GPUTraceTimeBucketDomain;
     dispatchLayout: GPUBoundedDispatchLayout;
   }
 ) {
-  const gpuDomain = props.domain instanceof GraphDataView;
+  const gpuDomain = props.domain instanceof GPUGraphDataView;
   const literalDomain = props.domain as readonly [number, number];
   const domainBinding = gpuDomain
     ? '@group(0) @binding(2) var<storage, read> domainValues: array<f32>;'
@@ -743,7 +743,7 @@ function getAccumulateTimeBucketsNode<Parameters>(
   const source = /* wgsl */ `
 const ELEMENT_COUNT: u32 = ${props.startTimes.length}u;
 const BUCKET_COUNT: u32 = ${props.countOutput.length}u;
-${gpuDomain ? `const DOMAIN_OFFSET: u32 = ${getViewElementOffset(props.domain as GraphDataView)}u;` : ''}
+${gpuDomain ? `const DOMAIN_OFFSET: u32 = ${getViewElementOffset(props.domain as GPUGraphDataView)}u;` : ''}
 const START_OFFSET: u32 = ${getViewElementOffset(props.startTimes)}u;
 const DURATION_INPUT_OFFSET: u32 = ${getViewElementOffset(props.durations)}u;
 const START_STRIDE: u32 = ${getScalarStride(props.startTimes)}u;
@@ -804,10 +804,12 @@ fn atomicAddFloat(destination: ptr<storage, atomic<u32>, read_write>, value: f32
       {buffer: props.startTimes, usage: 'storage-read'},
       {buffer: props.durations, usage: 'storage-read'},
       ...(gpuDomain
-        ? ([{buffer: props.domain as GraphDataView, usage: 'storage-read'}] as GraphBufferUse[])
+        ? ([
+            {buffer: props.domain as GPUGraphDataView, usage: 'storage-read'}
+          ] as GPUGraphBufferUse[])
         : []),
       ...(props.selection
-        ? ([{buffer: props.selection, usage: 'storage-read'}] as GraphBufferUse[])
+        ? ([{buffer: props.selection, usage: 'storage-read'}] as GPUGraphBufferUse[])
         : []),
       {
         buffer: sharedOutputView ?? props.countOutput,
@@ -815,12 +817,12 @@ fn atomicAddFloat(destination: ptr<storage, atomic<u32>, read_write>, value: f32
       },
       ...(sharedOutputBuffer
         ? []
-        : ([{buffer: props.durationOutput, usage: 'storage-read-write'}] as GraphBufferUse[]))
+        : ([{buffer: props.durationOutput, usage: 'storage-read-write'}] as GPUGraphBufferUse[]))
     ],
     bindings: {
       inputStartTimes: props.startTimes,
       inputDurations: props.durations,
-      ...(gpuDomain ? {domainValues: props.domain as GraphDataView} : {}),
+      ...(gpuDomain ? {domainValues: props.domain as GPUGraphDataView} : {}),
       ...(props.selection ? {selectionMask: props.selection} : {}),
       ...(sharedOutputBuffer
         ? {outputValues: sharedOutputView!}
@@ -836,7 +838,7 @@ function getTimeBucketOccupancyNode<Parameters>(
   props: {
     id: string;
     domain: GPUTraceTimeBucketDomain;
-    durationOutput: GraphDataView<'float32'>;
+    durationOutput: GPUGraphDataView<'float32'>;
     occupancy: GPUTraceTimeBucketOccupancy;
   }
 ) {
@@ -846,7 +848,7 @@ function getTimeBucketOccupancyNode<Parameters>(
     props.occupancy.laneUtilizationOutput,
     props.occupancy.idleLaneTimeOutput
   ];
-  const uniqueBufferViews: GraphDataView<'uint32'>[] = [];
+  const uniqueBufferViews: GPUGraphDataView<'uint32'>[] = [];
   const bufferNames = outputViews.map(view => {
     let bufferIndex = uniqueBufferViews.findIndex(candidate => candidate.buffer === view.buffer);
     if (bufferIndex < 0) {
@@ -860,7 +862,7 @@ function getTimeBucketOccupancyNode<Parameters>(
     }
     return `bucketValues${bufferIndex}`;
   });
-  const gpuDomain = props.domain instanceof GraphDataView;
+  const gpuDomain = props.domain instanceof GPUGraphDataView;
   const literalDomain = props.domain as readonly [number, number];
   const domainBinding = gpuDomain
     ? '@group(0) @binding(0) var<storage, read> domainValues: array<f32>;'
@@ -880,7 +882,7 @@ const DURATION_OFFSET: u32 = ${props.durationOutput.byteOffset / UINT32_BYTE_LEN
 const CONCURRENCY_OFFSET: u32 = ${props.occupancy.averageConcurrencyOutput.byteOffset / UINT32_BYTE_LENGTH}u;
 const UTILIZATION_OFFSET: u32 = ${props.occupancy.laneUtilizationOutput.byteOffset / UINT32_BYTE_LENGTH}u;
 const IDLE_OFFSET: u32 = ${props.occupancy.idleLaneTimeOutput.byteOffset / UINT32_BYTE_LENGTH}u;
-${gpuDomain ? `const DOMAIN_OFFSET: u32 = ${getViewElementOffset(props.domain as GraphDataView)}u;` : ''}
+${gpuDomain ? `const DOMAIN_OFFSET: u32 = ${getViewElementOffset(props.domain as GPUGraphDataView)}u;` : ''}
 ${domainBinding}
 ${outputBindings}
 
@@ -901,8 +903,8 @@ ${outputBindings}
   ${bufferNames[2]}[UTILIZATION_OFFSET + index] = bitcast<u32>(laneUtilization);
   ${bufferNames[3]}[IDLE_OFFSET + index] = bitcast<u32>(max(laneTimeCapacity - occupiedLaneTime, 0.0));
 }`;
-  const bindings: Record<string, GraphDataView> = {
-    ...(gpuDomain ? {domainValues: props.domain as GraphDataView} : {})
+  const bindings: Record<string, GPUGraphDataView> = {
+    ...(gpuDomain ? {domainValues: props.domain as GPUGraphDataView} : {})
   };
   uniqueBufferViews.forEach((view, bufferIndex) => {
     bindings[`bucketValues${bufferIndex}`] = view;
@@ -912,7 +914,9 @@ ${outputBindings}
     source,
     resources: [
       ...(gpuDomain
-        ? ([{buffer: props.domain as GraphDataView, usage: 'storage-read'}] as GraphBufferUse[])
+        ? ([
+            {buffer: props.domain as GPUGraphDataView, usage: 'storage-read'}
+          ] as GPUGraphBufferUse[])
         : []),
       ...uniqueBufferViews.map(view => ({buffer: view, usage: 'storage-read-write' as const}))
     ],
@@ -925,8 +929,8 @@ function getComputationNode<Parameters>(props: {
   id: string;
   operation?: string;
   source: string;
-  resources: GraphBufferUse[];
-  bindings: Record<string, GraphDataView>;
+  resources: GPUGraphBufferUse[];
+  bindings: Record<string, GPUGraphDataView>;
   dispatchLayout: GPUBoundedDispatchLayout;
 }) {
   const maximumWorkgroupCount =

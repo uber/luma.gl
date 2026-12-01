@@ -3,14 +3,14 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {setGPUComputeDispatchWorkgroups} from './gpu-command-dispatch-metadata';
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
 import {type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import {
   GPUCommandGraph,
-  type GraphBufferUse,
-  type GraphDataView,
-  GraphVectorView
+  type GPUGraphBufferUse,
+  type GPUGraphDataView,
+  GPUGraphVectorView
 } from './gpu-command-graph';
 import {
   getBoundedDispatchLayout,
@@ -52,21 +52,21 @@ export type GPUGallopingSearchProps<
   /** Prefix for generated graph nodes. */
   id?: string;
   /** Packed values sorted in ascending order within each declared value segment. */
-  values: GraphDataView<Format> | GraphVectorView<Format>;
+  values: GPUGraphDataView<Format> | GPUGraphVectorView<Format>;
   /** Optional packed sorted row indices into values. Segment value ranges then address this view. */
-  valueOrder?: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  valueOrder?: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Packed queries, normally sorted in ascending order within each query segment. */
-  queries: GraphDataView<Format> | GraphVectorView<Format>;
+  queries: GPUGraphDataView<Format> | GPUGraphVectorView<Format>;
   /** Packed `[valueOffset, valueCount, queryOffset, queryCount]` records. */
-  segments: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  segments: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Largest query count reserved by any segment. */
   maximumQueryCount: number;
   /** Consecutive queries handled by one shader invocation. Defaults to 32. */
   queriesPerTile?: number;
   /** Packed lower-bound positions addressed like the query view. */
-  output: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  output: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** One persistent validation word populated by malformed GPU-visible inputs. */
-  validationErrors: GraphDataView<'uint32'>;
+  validationErrors: GPUGraphDataView<'uint32'>;
   /** Preserve existing validation bits instead of clearing them before this operation. */
   preserveValidationErrors?: boolean;
 };
@@ -99,12 +99,12 @@ export class GPUGallopingSearch<
   Format extends GPUGallopingSearchFormat = GPUGallopingSearchFormat
 > {
   readonly id: string;
-  readonly values: GraphDataView<Format> | GraphVectorView<Format>;
-  readonly valueOrder?: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  readonly queries: GraphDataView<Format> | GraphVectorView<Format>;
-  readonly segments: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  readonly output: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  readonly validationErrors: GraphDataView<'uint32'>;
+  readonly values: GPUGraphDataView<Format> | GPUGraphVectorView<Format>;
+  readonly valueOrder?: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  readonly queries: GPUGraphDataView<Format> | GPUGraphVectorView<Format>;
+  readonly segments: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  readonly output: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  readonly validationErrors: GPUGraphDataView<'uint32'>;
   readonly preserveValidationErrors: boolean;
   readonly stats: Readonly<GPUGallopingSearchStats>;
 
@@ -160,7 +160,7 @@ export class GPUGallopingSearch<
         `${this.id} queriesPerTile must be an integer from 1 through ${MAXIMUM_QUERIES_PER_TILE}`
       );
     }
-    const sources: (GraphDataView | GraphVectorView)[] = [
+    const sources: (GPUGraphDataView | GPUGraphVectorView)[] = [
       this.values,
       ...(this.valueOrder ? [this.valueOrder] : []),
       this.queries,
@@ -195,8 +195,8 @@ export class GPUGallopingSearch<
   /** Adds optional validation reset and one tiled search pass to a caller-owned graph. */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     validateChunkViews(
       graph,
       [this.values, this.queries, this.segments, ...(this.valueOrder ? [this.valueOrder] : [])],
@@ -208,7 +208,7 @@ export class GPUGallopingSearch<
     if (this.stats.maximumSearchCount > 0) {
       if (
         [this.values, this.valueOrder, this.queries, this.segments, this.output].some(
-          view => view instanceof GraphVectorView
+          view => view instanceof GPUGraphVectorView
         )
       ) {
         nodes.push(...getChunkedGallopingSearchNodes(graph, this));
@@ -224,9 +224,9 @@ export class GPUGallopingSearch<
 function addValidationClearPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
-  validationErrors: GraphDataView<'uint32'>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  validationErrors: GPUGraphDataView<'uint32'>
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const source = /* wgsl */ `
 const ERROR_OFFSET: u32 = ${getViewElementOffset(validationErrors)}u;
 @group(0) @binding(0) var<storage, read_write> errors: array<u32>;
@@ -267,8 +267,8 @@ const ERROR_OFFSET: u32 = ${getViewElementOffset(validationErrors)}u;
 function addSearchPass<Parameters, Format extends GPUGallopingSearchFormat>(
   graph: GPUCommandGraph<Parameters>,
   search: AtomicGallopingSearch<Format>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const tilesPerSegment = Math.ceil(search.stats.maximumQueryCount / search.stats.queriesPerTile);
   const dispatchLayout = getBoundedDispatchLayout(
     search.id,
@@ -415,8 +415,8 @@ function addSearchKernelPass<Parameters, Format extends GPUGallopingSearchFormat
   search: AtomicGallopingSearch<Format>,
   source: string,
   dispatchLayout: GPUBoundedDispatchLayout
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const bindings = {
     values: search.values,
     ...(search.valueOrder ? {valueOrder: search.valueOrder} : {}),
@@ -425,7 +425,7 @@ function addSearchKernelPass<Parameters, Format extends GPUGallopingSearchFormat
     outputPositions: search.output,
     validationErrors: search.validationErrors
   };
-  const resources: GraphBufferUse[] = [
+  const resources: GPUGraphBufferUse[] = [
     {buffer: search.values, usage: 'storage-read'},
     ...(search.valueOrder ? [{buffer: search.valueOrder, usage: 'storage-read' as const}] : []),
     {buffer: search.queries, usage: 'storage-read'},
@@ -482,9 +482,9 @@ function addSearchKernelPass<Parameters, Format extends GPUGallopingSearchFormat
 }
 
 function validateScalarValueView(
-  view: GraphDataView,
+  view: GPUGraphDataView,
   name: string
-): asserts view is GraphDataView<GPUGallopingSearchFormat> {
+): asserts view is GPUGraphDataView<GPUGallopingSearchFormat> {
   if (
     (view.format !== 'float32' && view.format !== 'uint32') ||
     view.rowByteLength !== Uint32Array.BYTES_PER_ELEMENT ||
@@ -500,9 +500,9 @@ type AtomicGallopingSearch<Format extends GPUGallopingSearchFormat> = Omit<
   GPUGallopingSearch<Format>,
   'values' | 'valueOrder' | 'queries' | 'segments' | 'output'
 > & {
-  values: GraphDataView<Format>;
-  valueOrder?: GraphDataView<'uint32'>;
-  queries: GraphDataView<Format>;
-  segments: GraphDataView<'uint32'>;
-  output: GraphDataView<'uint32'>;
+  values: GPUGraphDataView<Format>;
+  valueOrder?: GPUGraphDataView<'uint32'>;
+  queries: GPUGraphDataView<Format>;
+  segments: GPUGraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
 };

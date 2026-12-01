@@ -4,11 +4,7 @@
 
 import {expect, test, vi} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {
-  GPUGraph,
-  GPUExpressionOperation,
-  type GPUGraphOperationInstance
-} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, gpuExpression, type GPUGraphOperationInstance} from '@luma.gl/graph/gpu-graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPUExpressionProgram} from '../../src/gpu-core/gpu-expression-plan';
@@ -32,8 +28,8 @@ test('operations declare results without mutating the authored graph', () => {
   const graph = new GPUGraph();
   graph.addInput('positions', {type: 'vector', format: 'float32x3'});
   graph.addInput('scale', {type: 'scalar', format: 'float32'});
-  graph.add(new GPUExpressionOperation({output: 'scaled', expression: 'positions * scale'}));
-  graph.add(new GPUExpressionOperation({output: 'lengths', expression: 'length(scaled)'}));
+  graph.add(gpuExpression.bind({output: 'scaled', expression: 'positions * scale'}));
+  graph.add(gpuExpression.bind({output: 'lengths', expression: 'length(scaled)'}));
   const program = new GPUExpressionProgram(graph);
   expect(graph.vectors.map(value => value.id)).toEqual(['positions']);
   expect(program.vectors.map(value => [value.id, value.format, value.role])).toEqual([
@@ -101,10 +97,10 @@ test('declaration roles reject writes to inputs and multiple result writers', ()
 
 test('missing producers and self references fail before allocation', () => {
   const graph = new GPUGraph();
-  graph.add(new GPUExpressionOperation({output: 'result', expression: 'missing * 2'}));
+  graph.add(gpuExpression.bind({output: 'result', expression: 'missing * 2'}));
   expect(() => new GPUExpressionProgram(graph)).toThrow('Undeclared operation value missing');
   const self = new GPUGraph();
-  self.add(new GPUExpressionOperation({output: 'result', expression: 'result + 1'}));
+  self.add(gpuExpression.bind({output: 'result', expression: 'result + 1'}));
   expect(() => new GPUExpressionProgram(self)).toThrow();
 });
 
@@ -126,7 +122,7 @@ test('grouped bindings separate initialized inputs, state and selected targets',
   const graph = new GPUGraph();
   graph.addInput('factor', {type: 'scalar', format: 'float32'});
   graph.addState('state', {type: 'vector', format: 'float32'});
-  graph.add(new GPUExpressionOperation({output: 'result', expression: 'state * factor'}));
+  graph.add(gpuExpression.bind({output: 'result', expression: 'state * factor'}));
   const program = new GPUExpressionProgram(graph);
   try {
     expect(() => program.resolveBindings({inputs: {factor: 2}})).toThrow('Missing state binding');
@@ -278,8 +274,8 @@ test('mixed explicit and inferred results retain terminal outputs and caller tar
       else graph.compiler.vector('input', 'float32');
       graph.compiler.vector('result', 'float32');
       graph.add([
-        new GPUExpressionOperation({output: 'scratch', expression: 'input * 2'}),
-        new GPUExpressionOperation({output: 'result', expression: 'scratch + 1'})
+        gpuExpression.bind({output: 'scratch', expression: 'input * 2'}),
+        gpuExpression.bind({output: 'result', expression: 'scratch + 1'})
       ]);
       const program = new GPUExpressionProgram(graph);
       expect(program.outputs).toEqual(['result']);

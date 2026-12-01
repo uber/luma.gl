@@ -4,7 +4,7 @@
 
 import {expect, test} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, GPUGraphCompiler, GPUExpressionOperation} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, GPUGraphCompiler, gpuExpression} from '@luma.gl/graph/gpu-graph';
 import {GPUExpressionProgram} from '../../src/gpu-core/gpu-expression-plan';
 
 for (const width of [2, 3, 4] as const) {
@@ -15,7 +15,7 @@ for (const width of [2, 3, 4] as const) {
     graph.compiler.scalar('scale', 'float32');
     graph.compiler.vector('output', `sint32x${width}`);
     graph.add(
-      new GPUExpressionOperation({
+      gpuExpression.bind({
         output: 'output',
         expression: 'sint32(sqrt(abs(positions * scale + weights)))'
       })
@@ -30,7 +30,7 @@ for (const expression of ['left + right', 'pow(left, right)']) {
     graph.compiler.vector('left', 'float32x2');
     graph.compiler.vector('right', 'float32x3');
     graph.compiler.vector('output', 'float32x3');
-    graph.add(new GPUExpressionOperation({output: 'output', expression}));
+    graph.add(gpuExpression.bind({output: 'output', expression}));
     expect(() => new GPUExpressionProgram(graph)).toThrow(/width/);
   });
 }
@@ -47,7 +47,7 @@ test('typed expression rejects integer arithmetic, width-changing casts and next
     const graph = new GPUGraph();
     graph.compiler.vector('input', 'uint32x2');
     graph.compiler.vector('output', 'float32x3');
-    graph.add(new GPUExpressionOperation({output: 'output', expression}));
+    graph.add(gpuExpression.bind({output: 'output', expression}));
     expect(() => new GPUExpressionProgram(graph)).toThrow();
   }
 });

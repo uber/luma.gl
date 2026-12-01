@@ -6,8 +6,8 @@ import {expect, it} from 'vitest';
 import {Buffer} from '@luma.gl/core';
 import {
   GPUCommandGraph,
-  GraphVectorView,
-  type GraphDataView
+  GPUGraphVectorView,
+  type GPUGraphDataView
 } from '../../../src/gpu-core/gpu-command-graph';
 import {GPUParquetNestedColumnLayout} from '@luma.gl/graph/gpu-parse';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
@@ -33,7 +33,7 @@ it('GPUParquetNestedColumnLayout preserves page chunks and materializes two dept
       return graph.createDataView(handle, {format: 'uint32', length: values.length});
     });
     const length = data.reduce((sum, chunk) => sum + chunk.length, 0);
-    return new GraphVectorView({
+    return new GPUGraphVectorView({
       id,
       name: id,
       format: 'uint32',
@@ -69,8 +69,8 @@ it('GPUParquetNestedColumnLayout preserves page chunks and materializes two dept
   expect(result.nonNullValueCounts.data.map(chunk => chunk.length)).toEqual([1, 1, 1]);
   expect(result.depths[0].listOffsets.data.map(chunk => chunk.length)).toEqual([11]);
 
-  const readbacks = new Map<GraphDataView<'uint32'>, Buffer>();
-  const addReadback = (id: string, view: GraphDataView<'uint32'>) => {
+  const readbacks = new Map<GPUGraphDataView<'uint32'>, Buffer>();
+  const addReadback = (id: string, view: GPUGraphDataView<'uint32'>) => {
     const buffer = device.createBuffer({
       byteLength: Math.max(view.length, 1) * 4,
       usage: Buffer.COPY_DST | Buffer.COPY_SRC
@@ -118,7 +118,7 @@ it('GPUParquetNestedColumnLayout preserves page chunks and materializes two dept
     const commandEncoder = device.createCommandEncoder({id: 'gpu-parquet-nested-layout-test'});
     compiled.encode(commandEncoder, {parameters: undefined});
     device.submit(commandEncoder.finish());
-    const read = async (view: GraphDataView<'uint32'>) => {
+    const read = async (view: GPUGraphDataView<'uint32'>) => {
       const bytes = await readbacks.get(view)!.readAsync();
       return Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset, view.length));
     };

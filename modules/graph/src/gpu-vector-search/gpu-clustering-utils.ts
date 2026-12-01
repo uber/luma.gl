@@ -5,10 +5,10 @@
 
 import {getDispatchBufferBindings} from '../gpu-core/gpu-declarative-command';
 import {
-  GraphVectorView,
+  GPUGraphVectorView,
   type GPUCommandGraph,
-  type GraphBufferUse,
-  type GraphDataView
+  type GPUGraphBufferUse,
+  type GPUGraphDataView
 } from '../gpu-core/gpu-command-graph';
 import {
   getBoundedDispatchLayout,
@@ -36,13 +36,13 @@ export type GPUClusteringMatrixTile = {
   logicalRowOffset: number;
   sourceRowOffset: number;
   rowCount: number;
-  values: GraphDataView<'float32'>;
-  sourceRowIds?: GraphDataView<'uint32'>;
-  validity?: GraphDataView<'uint32'>;
+  values: GPUGraphDataView<'float32'>;
+  sourceRowIds?: GPUGraphDataView<'uint32'>;
+  validity?: GPUGraphDataView<'uint32'>;
 };
 
 /** Packed row-oriented storage that may preserve source chunk boundaries. @internal */
-export type GPUClusteringRowViews = GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+export type GPUClusteringRowViews = GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
 
 /** Adds reusable GPU work without resolving imported buffers until graph encoding. @internal */
 export function addGPUClusteringComputationPass<Parameters>(
@@ -50,8 +50,8 @@ export function addGPUClusteringComputationPass<Parameters>(
   props: {
     id: string;
     source: string;
-    resources: GraphBufferUse[];
-    bindings: Record<string, GraphDataView>;
+    resources: GPUGraphBufferUse[];
+    bindings: Record<string, GPUGraphDataView>;
     elementCount: number;
     maxComputeWorkgroupsPerDimension?: number;
   }
@@ -177,11 +177,11 @@ export function validateGPUClusteringRowViews(
   input: GPUClusteringRowViews,
   name: string
 ): void {
-  const chunks = input instanceof GraphVectorView ? input.data : [input];
+  const chunks = input instanceof GPUGraphVectorView ? input.data : [input];
   for (const chunk of chunks) {
     validatePackedUint32View(chunk, name);
   }
-  if (input instanceof GraphVectorView) {
+  if (input instanceof GPUGraphVectorView) {
     if (
       input.data.length !== matrix.chunks.length ||
       input.data.some((chunk, chunkIndex) => chunk.length !== matrix.chunks[chunkIndex].rowCount)
@@ -196,10 +196,10 @@ export function validateGPUClusteringRowViews(
 /** Returns a borrowed packed row slice without creating another logical graph buffer. */
 export function createGPUClusteringRowSubview<Parameters>(
   graph: GPUCommandGraph<Parameters>,
-  view: GraphDataView<'uint32'>,
+  view: GPUGraphDataView<'uint32'>,
   rowOffset: number,
   rowCount: number
-): GraphDataView<'uint32'> {
+): GPUGraphDataView<'uint32'> {
   return graph.createDataView(view.buffer, {
     format: 'uint32',
     length: rowCount,
@@ -212,9 +212,10 @@ export function getGPUClusteringTileRowView<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   input: GPUClusteringRowViews,
   tile: GPUClusteringMatrixTile
-): GraphDataView<'uint32'> {
-  const chunk = input instanceof GraphVectorView ? input.data[tile.chunkIndex] : input;
-  const rowOffset = input instanceof GraphVectorView ? tile.chunkRowOffset : tile.logicalRowOffset;
+): GPUGraphDataView<'uint32'> {
+  const chunk = input instanceof GPUGraphVectorView ? input.data[tile.chunkIndex] : input;
+  const rowOffset =
+    input instanceof GPUGraphVectorView ? tile.chunkRowOffset : tile.logicalRowOffset;
   return createGPUClusteringRowSubview(graph, chunk, rowOffset, tile.rowCount);
 }
 
