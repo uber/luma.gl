@@ -29,7 +29,7 @@ On WebGPU, open the infobox’s **Benchmark** tab to compare native `f32`,
 automatic selection, the classic transforms, the hybrid path, and the
 integer-controlled path on the active device.
 
-<DeferredFP64Example embeddedHeight={900} />
+<DeferredFP64Example />
 
 The benchmark is diagnostic rather than a CI performance test. It reports
 numerical error alongside runtime because the fastest implementation is not

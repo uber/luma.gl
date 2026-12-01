@@ -20,7 +20,7 @@ describe('FP64 live benchmark documentation', () => {
     expect(documentationContent).toContain(
       "import {DeferredFP64Example} from '@site/src/components/docs/deferred-fp64-example';"
     );
-    expect(documentationContent).toContain('<DeferredFP64Example embeddedHeight={900} />');
+    expect(documentationContent).toContain('<DeferredFP64Example />');
     expect(documentationContent).not.toContain("from '@site/src/examples'");
   });
 

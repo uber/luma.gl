@@ -103,7 +103,7 @@ describe('responsive GPGPU website examples', () => {
       'docs/api-reference/shaders/shader-modules/fp64-arithmetic.md'
     ]) {
       const precisionPageSource = readFileSync(path.join(process.cwd(), precisionPage), 'utf8');
-      expect(precisionPageSource).toContain('<DeferredFP64Example embeddedHeight={900} />');
+      expect(precisionPageSource).toContain('<DeferredFP64Example />');
       expect(precisionPageSource).not.toMatch(/from ['"]@site\/src\/examples['"]/);
     }
   });

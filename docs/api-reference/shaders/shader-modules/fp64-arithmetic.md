@@ -27,7 +27,7 @@ double-single across add, multiply, divide, and square-root workloads. Each
 result reports its measured GPU timestamp or queue-completion timing alongside
 numerical error; the benchmark runs only when requested.
 
-<DeferredFP64Example embeddedHeight={900} />
+<DeferredFP64Example />
 
 ## Uniforms
 

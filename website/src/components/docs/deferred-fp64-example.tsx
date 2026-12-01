@@ -7,7 +7,7 @@ const LazyFP64Example = React.lazy(async () => {
 });
 
 /** Keeps the heavyweight precision scene and example registry out of ordinary documentation loads. */
-export function DeferredFP64Example({embeddedHeight = 900}: {embeddedHeight?: number}) {
+export function DeferredFP64Example() {
   const [isRequested, setIsRequested] = useState(false);
   const previewImageUrl = useBaseUrl('/images/examples/experimental/fp64.jpg');
 
@@ -20,7 +20,7 @@ export function DeferredFP64Example({embeddedHeight = 900}: {embeddedHeight?: nu
           </div>
         }
       >
-        <LazyFP64Example embedded embeddedHeight={embeddedHeight} />
+        <LazyFP64Example embedded embeddedHeight="auto" />
       </Suspense>
     );
   }
@@ -29,7 +29,6 @@ export function DeferredFP64Example({embeddedHeight = 900}: {embeddedHeight?: nu
     <section
       aria-label="Interactive GPU precision benchmark"
       style={{
-        minHeight: 280,
         display: 'grid',
         alignContent: 'center',
         justifyItems: 'start',
