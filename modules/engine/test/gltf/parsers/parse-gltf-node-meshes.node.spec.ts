@@ -74,7 +74,10 @@ function addMorphTarget(mesh: TestMesh): TestMesh {
  * Makes a document that draws a triangle mesh first from a node with `EXT_mesh_gpu_instancing`,
  * which gets its own copy of the mesh, then from an ordinary node.
  */
-function makeInstancedThenOrdinaryGLTF(mesh: TestMesh): GLTFPostprocessed {
+function makeInstancedThenOrdinaryGLTF(
+  mesh: TestMesh,
+  instancedNodeScale = [1, 1, 1]
+): GLTFPostprocessed {
   const translations = {
     components: 3,
     count: 2,
@@ -85,10 +88,82 @@ function makeInstancedThenOrdinaryGLTF(mesh: TestMesh): GLTFPostprocessed {
     {
       id: 'instanced',
       mesh,
+      scale: instancedNodeScale,
       extensions: {EXT_mesh_gpu_instancing: {attributes: {TRANSLATION: translations}}}
     },
     {id: 'ordinary', mesh, translation: [0, 2, 0]}
   ] as TestNode[]);
+}
+
+/**
+ * Makes a document that draws one triangle mesh unmirrored, mirrored by a negative scale, and
+ * mirrored twice (a negative scale under a mirroring matrix), then a second mesh only under a
+ * mirroring matrix.
+ */
+function makeMirroredNodesGLTF(): GLTFPostprocessed {
+  const sharedMesh = makeTriangleMesh('shared-triangle');
+  const mirroredMesh = makeTriangleMesh('mirrored-triangle');
+  const twiceMirroredNode = {id: 'twice-mirrored', mesh: sharedMesh, scale: [1, 1, -1]};
+  const nodes = [
+    {id: 'unmirrored', mesh: sharedMesh},
+    {id: 'scaled', mesh: sharedMesh, scale: [-1, 1, 1]},
+    {
+      id: 'mirroring-parent',
+      matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1],
+      children: [twiceMirroredNode]
+    },
+    twiceMirroredNode,
+    {
+      id: 'mirrored-only',
+      mesh: mirroredMesh,
+      matrix: [-2, 0, 0, 0, 0, 2, 0, 0, 0, 0, 2, 0, 5, 0, 0, 1]
+    }
+  ] as TestNode[];
+  return makeGLTF([sharedMesh, mirroredMesh], nodes, [nodes[0], nodes[1], nodes[2], nodes[4]]);
+}
+
+/**
+ * Makes a document with a joint at the origin and, beside it, a mesh node that the joint skins and
+ * a negative scale mirrors. The first triangle of the mesh is fully weighted to the joint, whose
+ * inverse bind matrix is the identity. The second triangle has no skin attributes.
+ */
+function makeSkinnedMirroredMeshGLTF(): GLTFPostprocessed {
+  const [skinnedPrimitive] = makeTriangleMesh('skinned').primitives;
+  skinnedPrimitive.attributes['JOINTS_0'] = {components: 4, value: new Uint8Array(12)} as never;
+  skinnedPrimitive.attributes['WEIGHTS_0'] = {
+    components: 4,
+    value: new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0])
+  } as never;
+  const [rigidPrimitive] = makeTriangleMesh('rigid').primitives;
+  const mesh = {id: 'skinned-mesh', primitives: [skinnedPrimitive, rigidPrimitive]} as TestMesh;
+  const gltf = makeGLTF([mesh], [
+    {id: 'joint'},
+    {id: 'mirrored-mesh-node', mesh, skin: 0, scale: [-1, 1, 1]}
+  ] as TestNode[]);
+  gltf.skins = [
+    {
+      id: 'skin',
+      joints: [0],
+      inverseBindMatrices: {
+        value: new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])
+      }
+    }
+  ] as unknown as GLTFPostprocessed['skins'];
+  return gltf;
+}
+
+/** One draw of a scene: its model, and whether its world transform has a negative determinant. */
+type TestDraw = {model: Model; mirrored: boolean};
+
+/** Returns every draw of a scene, in traversal order. */
+function getDraws(scene: GroupNode): TestDraw[] {
+  const draws: TestDraw[] = [];
+  scene.traverse((node, {worldMatrix}) => {
+    if (node instanceof ModelNode) {
+      draws.push({model: node.model, mirrored: worldMatrix.determinant() < 0});
+    }
+  });
+  return draws;
 }
 
 /** Makes a `NullDevice` that reports WebGPU, so that glTF parsing takes its WebGPU path. */
@@ -151,16 +226,22 @@ describe('parseGLTF meshes drawn from several nodes', () => {
       name: 'with morph targets',
       createDevice: () => new NullDevice({}),
       mesh: addMorphTarget(makeTriangleMesh('triangle'))
+    },
+    {
+      name: 'that is mirrored',
+      createDevice: () => new NullDevice({}),
+      mesh: makeTriangleMesh('triangle'),
+      instancedNodeScale: [-1, 1, 1]
     }
   ])('draws the prebuilt mesh from an ordinary node after an instanced one $name', ({
     createDevice,
-    mesh
+    mesh,
+    instancedNodeScale
   }) => {
     const device = createDevice();
     const initialBufferCount = getActiveBufferCount(device);
-    const scenegraphs = createScenegraphsFromGLTF(device, makeInstancedThenOrdinaryGLTF(mesh), {
-      lights: false
-    });
+    const gltf = makeInstancedThenOrdinaryGLTF(mesh, instancedNodeScale);
+    const scenegraphs = createScenegraphsFromGLTF(device, gltf, {lights: false});
     try {
       const drawnModels = getModels(scenegraphs.scenes[0]);
       expect(drawnModels).toHaveLength(2);
@@ -174,5 +255,92 @@ describe('parseGLTF meshes drawn from several nodes', () => {
     }
     expect(getActiveBufferCount(device)).toBe(initialBufferCount);
     device.destroy();
+  });
+});
+
+describe('parseGLTF front faces under mirrored nodes', () => {
+  test('winds models clockwise under mirrored nodes and shares a model per winding', () => {
+    const device = new NullDevice({});
+    const scenegraphs = createScenegraphsFromGLTF(device, makeMirroredNodesGLTF(), {
+      lights: false
+    });
+    try {
+      const draws = getDraws(scenegraphs.scenes[0]);
+      expect(draws.map(({mirrored}) => mirrored)).toEqual([false, true, false, true]);
+      // glTF 2.0, section 3.7.4: triangles under a negative determinant wind clockwise.
+      expect(draws.map(({model}) => model.parameters.frontFace)).toEqual([
+        undefined,
+        'cw',
+        undefined,
+        'cw'
+      ]);
+      // A model has one front face, so the shared mesh needs one model per winding.
+      expect(draws[2].model).toBe(draws[0].model);
+      expect(new Set(draws.map(({model}) => model)).size).toBe(3);
+    } finally {
+      scenegraphs.destroy();
+      device.destroy();
+    }
+  });
+
+  test.each([
+    {name: 'the default', baseline: undefined, frontFaces: [undefined, 'cw', undefined, 'cw']},
+    {name: "an explicit 'ccw'", baseline: 'ccw', frontFaces: ['ccw', 'cw', 'ccw', 'cw']},
+    {name: "an explicit 'cw'", baseline: 'cw', frontFaces: ['cw', 'ccw', 'cw', 'ccw']}
+  ] as const)('flips $name baseline front face under mirrored nodes', ({baseline, frontFaces}) => {
+    const device = new NullDevice({});
+    const scenegraphs = createScenegraphsFromGLTF(device, makeMirroredNodesGLTF(), {
+      lights: false,
+      // The default case passes `modelOptions: undefined`, as a caller forwarding an unset prop does.
+      modelOptions: baseline && {parameters: {frontFace: baseline}}
+    });
+    try {
+      const draws = getDraws(scenegraphs.scenes[0]);
+      expect(draws.map(({mirrored}) => mirrored)).toEqual([false, true, false, true]);
+      // A caller that compensates for a reflection outside the asset sets 'cw' for every node,
+      // so a mirrored node, reflected once more, winds counter-clockwise.
+      expect(draws.map(({model}) => model.parameters.frontFace)).toEqual(frontFaces);
+    } finally {
+      scenegraphs.destroy();
+      device.destroy();
+    }
+  });
+
+  test('keeps the front face of skinned primitives under a mirrored mesh node', () => {
+    const device = new NullDevice({});
+    const scenegraphs = createScenegraphsFromGLTF(device, makeSkinnedMirroredMeshGLTF(), {
+      lights: false
+    });
+    try {
+      const drawnModels = getModels(scenegraphs.scenes[0]);
+      // The joint palette includes the inverse world matrix of the mesh node, so the skinned
+      // triangle is drawn through the unmirrored joint and still winds counter-clockwise. The
+      // triangle without skin attributes is mirrored by the mesh node.
+      expect(drawnModels.map(model => model.parameters.frontFace)).toEqual([undefined, 'cw']);
+      // The prebuilt mesh takes the same windings, so the mesh node draws it.
+      for (const prebuiltModel of getModels(scenegraphs.gltfMeshIdToNodeMap.get('skinned-mesh')!)) {
+        expect(drawnModels).toContain(prebuiltModel);
+      }
+    } finally {
+      scenegraphs.destroy();
+      device.destroy();
+    }
+  });
+
+  test('gives every draw its own model with the winding of its node on WebGPU', () => {
+    const device = createWebGPUNullDevice();
+    const scenegraphs = createScenegraphsFromGLTF(device, makeMirroredNodesGLTF(), {
+      lights: false
+    });
+    try {
+      const draws = getDraws(scenegraphs.scenes[0]);
+      expect(new Set(draws.map(({model}) => model)).size).toBe(draws.length);
+      expect(draws.map(({model}) => model.parameters.frontFace === 'cw')).toEqual(
+        draws.map(({mirrored}) => mirrored)
+      );
+    } finally {
+      scenegraphs.destroy();
+      device.destroy();
+    }
   });
 });

@@ -8,7 +8,8 @@ import {
   type GLTFNodePostprocessed,
   type GLTFPostprocessed
 } from '../types/gltf-postprocessed-schema';
-import {assert, Device, type Texture, type Buffer} from '@luma.gl/core';
+import {Matrix4} from '@math.gl/core/matrix';
+import {assert, Device, type FrontFace, type Texture, type Buffer} from '@luma.gl/core';
 import {
   decodeMorphTargetAttribute,
   Geometry,
@@ -82,6 +83,8 @@ type ParseGLTFInternalOptions = Required<ParseGLTFOptions> & {
   validateAttributes?: boolean;
   materialResourcesOnly?: boolean;
   validateLightmapAttributes?: boolean;
+  /** Flips the front face of rigid primitives, for a node whose global determinant is negative. */
+  mirrored?: boolean;
 };
 
 const defaultOptions: Required<ParseGLTFOptions> = {
@@ -156,10 +159,32 @@ export function parseGLTF(
     gltfMaterialIdToMaterialMap.set(gltfMaterial.id, materials[materialIndex]);
   });
 
+  // Resolved once, for the winding choice below and for the node pass.
+  const nodeInstancings = gltf.nodes.map(gltfNode =>
+    gltfNode.mesh ? getGLTFNodeInstancing(gltf, gltfNode) : null
+  );
+  // A model has one front face. Each prebuilt mesh takes the winding of the first node that can
+  // draw it, one without instancing or a node lightmap; a node of the other winding gets its own
+  // copy below.
+  const mirroredNodeIds = getMirroredGLTFNodeIds(gltf);
+  const prebuiltMeshMirrored = new Map<string, boolean>();
+  gltf.nodes.forEach((gltfNode, idx) => {
+    const meshId = gltfNode.mesh?.id;
+    if (
+      meshId !== undefined &&
+      !prebuiltMeshMirrored.has(meshId) &&
+      !nodeInstancings[idx] &&
+      !gltfNode.extensions?.['KHR_lightmap']
+    ) {
+      prebuiltMeshMirrored.set(meshId, hasMirroredRigidPrimitives(gltfNode, mirroredNodeIds));
+    }
+  });
+
   const gltfMeshIdToNodeMap = new Map<string, GroupNode>();
   gltf.meshes.forEach((gltfMesh, idx) => {
     const newMesh = createNodeForGLTFMesh(device, gltfMesh, gltf, gltfMaterialIdToMaterialMap, {
       ...combinedOptions,
+      mirrored: prebuiltMeshMirrored.get(gltfMesh.id),
       validateLightmapAttributes: false
     });
     gltfMeshIdToNodeMap.set(gltfMesh.id, newMesh);
@@ -192,7 +217,7 @@ export function parseGLTF(
     // Nodes can have children nodes and one optional child mesh at the same time.
     if (gltfNode.mesh) {
       const sourceMesh = gltfNode.mesh;
-      const instancing = getGLTFNodeInstancing(gltf, gltfNode);
+      const instancing = nodeInstancings[idx];
       const nodeLightmap = gltfNode.extensions?.['KHR_lightmap'] as
         | GLTFNodeLightmapExtension
         | undefined;
@@ -214,18 +239,23 @@ export function parseGLTF(
         Boolean(primitive.targets?.length)
       );
       const meshClaimed = claimedMeshIds.has(sourceMesh.id);
+      const mirrored = hasMirroredRigidPrimitives(gltfNode, mirroredNodeIds);
+      const meshOptions = {...combinedOptions, mirrored};
       // On WebGPU, uniform writes are queued ahead of the render pass, so every draw of one model
       // in a pass reads its last values. A mesh drawn from several nodes needs a model per node.
       // Published transforms are WebGPU only, so this also covers them. Morph weights live in the
       // models, so a morphed mesh needs a model per node on every device.
       const mesh =
-        nodeLightmap || instancing || ((device.type === 'webgpu' || hasMorphTargets) && meshClaimed)
+        nodeLightmap ||
+        instancing ||
+        mirrored !== Boolean(prebuiltMeshMirrored.get(sourceMesh.id)) ||
+        ((device.type === 'webgpu' || hasMorphTargets) && meshClaimed)
           ? createNodeForGLTFMesh(
               device,
               sourceMesh,
               gltf,
               gltfMaterialIdToMaterialMap,
-              combinedOptions,
+              meshOptions,
               instancing || undefined,
               nodeLightmap
             )
@@ -247,7 +277,7 @@ export function parseGLTF(
               sourceMesh,
               gltf,
               gltfMaterialIdToMaterialMap,
-              combinedOptions
+              meshOptions
             )
           : mesh;
       node.add(ownedMesh);
@@ -298,6 +328,57 @@ export function parseGLTF(
     generatedTextures,
     materialInstances
   };
+}
+
+/**
+ * Returns the ids of the nodes whose global transform has a negative determinant. glTF 2.0
+ * (section 3.7.4): their triangles wind clockwise. Drawn as counter-clockwise, culling removes the
+ * outside of a mirrored single-sided mesh and double-sided shading turns its normals inward.
+ * glTF nodes form trees, so the sign of each local determinant is carried down from every root.
+ */
+function getMirroredGLTFNodeIds(gltf: GLTFPostprocessed): Set<string> {
+  const nodesById = new Map(gltf.nodes.map(node => [node.id, node]));
+  const childIds = new Set(gltf.nodes.flatMap(node => (node.children ?? []).map(({id}) => id)));
+  const mirroredNodeIds = new Set<string>();
+  const visitNode = (node: GLTFNodePostprocessed, parentMirrored: boolean): void => {
+    const [scaleX = 1, scaleY = 1, scaleZ = 1] = node.scale ?? [];
+    const determinant = node.matrix
+      ? new Matrix4(node.matrix).determinant()
+      : scaleX * scaleY * scaleZ;
+    const mirrored = parentMirrored !== determinant < 0;
+    if (mirrored) mirroredNodeIds.add(node.id);
+    for (const {id} of node.children ?? []) visitNode(nodesById.get(id)!, mirrored);
+  };
+  for (const node of gltf.nodes) {
+    if (!childIds.has(node.id)) visitNode(node, false);
+  }
+  return mirroredNodeIds;
+}
+
+/** Returns whether a node draws primitives that are not skinned under a negative determinant. */
+function hasMirroredRigidPrimitives(
+  gltfNode: GLTFNodePostprocessed,
+  mirroredNodeIds: Set<string>
+): boolean {
+  return (
+    mirroredNodeIds.has(gltfNode.id) &&
+    Boolean(gltfNode.mesh?.primitives.some(primitive => !isSkinnedGLTFPrimitive(primitive)))
+  );
+}
+
+/**
+ * Returns whether the skin shader deforms a primitive. The winding of its triangles follows the
+ * joints rather than the mesh node: the joint palette includes the inverse world matrix of the mesh
+ * node, so a reflection of the mesh node alone cancels.
+ */
+function isSkinnedGLTFPrimitive(gltfPrimitive: {attributes: Record<string, unknown>}): boolean {
+  return Boolean(gltfPrimitive.attributes['JOINTS_0'] && gltfPrimitive.attributes['WEIGHTS_0']);
+}
+
+/** Returns model options with the caller's front face flipped; luma.gl defaults to 'ccw'. */
+function getMirroredModelOptions(modelOptions: Partial<ModelProps> = {}): Partial<ModelProps> {
+  const frontFace: FrontFace = modelOptions.parameters?.frontFace === 'cw' ? 'ccw' : 'cw';
+  return {...modelOptions, parameters: {...modelOptions.parameters, frontFace}};
 }
 
 /** Records every uploaded source texture without taking ownership of borrowed IBL textures. */
@@ -462,6 +543,12 @@ function createNodeForGLTFPrimitive({
     parsedPPBRMaterial.uniforms.lightmapIntensity = binding.intensity;
   }
 
+  // glTF 2.0, section 3.7.4: under a negative determinant, triangles wind clockwise. A mirrored
+  // node flips the front face that the caller set for ordinary nodes.
+  const modelOptions =
+    options.mirrored && !isSkinnedGLTFPrimitive(gltfPrimitive)
+      ? getMirroredModelOptions(options.modelOptions)
+      : options.modelOptions;
   const modelNode = createGLTFModel(device, {
     id,
     geometry,
@@ -470,7 +557,7 @@ function createNodeForGLTFPrimitive({
         ? gltfMaterialIdToMaterialMap.get(gltfPrimitive.material.id) || null
         : null,
     parsedPPBRMaterial,
-    modelOptions: options.modelOptions,
+    modelOptions,
     scenegraphGPUAnimation: options.scenegraphGPUAnimation ?? undefined,
     publishedTransforms: options.publishedTransforms ?? undefined,
     vertexCount,
