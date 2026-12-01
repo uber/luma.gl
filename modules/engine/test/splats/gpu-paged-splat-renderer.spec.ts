@@ -993,7 +993,27 @@ it('GPUPagedSplatRenderer calibrates perspective, antialiasing, and Spark RAD pa
       parentTextureSize / 2
     );
 
-    renderer.setProps({lodOpacity: true});
+    renderer.setProps({alphaCutoff: 0.25});
+    renderer.encode(device.commandEncoder);
+    device.submit();
+    const insideCutoff = await readPagedSplatPixel(
+      device,
+      renderer,
+      parentTextureSize,
+      parentTextureSize / 2 + 8,
+      parentTextureSize / 2
+    );
+    const outsideCutoff = await readPagedSplatPixel(
+      device,
+      renderer,
+      parentTextureSize,
+      parentTextureSize / 2 + 9,
+      parentTextureSize / 2
+    );
+    expect(insideCutoff[3]).toBeGreaterThan(64);
+    expect(outsideCutoff[3]).toBe(0);
+
+    renderer.setProps({lodOpacity: true, alphaCutoff: 1 / 255});
     expect(
       Boolean(renderer.encode(device.commandEncoder)),
       'enables decoded Spark parent opacity in place'

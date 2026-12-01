@@ -364,13 +364,32 @@ fn getProjectedRotation(quaternion: vec4<f32>)`
 function makeCalibratedPagedRenderShader(source: string): string {
   let calibratedSource = replacePagedShaderSource(
     source,
-    '  output.gaussianCoordinate = corner * graphUniforms.gaussianSupportRadius;',
-    `  let adjustedSupportRadius = graphUniforms.gaussianSupportRadius + select(
+    '  let screenOffset = corner.x * projected.axis0 + corner.y * projected.axis1;',
+    `  let usesLodOpacity = (graphUniforms.isFloatColor & 2u) != 0u;
+  let peakAlpha = projected.color.a;
+  let adjustedSupportRadius = graphUniforms.gaussianSupportRadius + select(
     0.0,
-    0.7 * max(projected.color.a - 1.0, 0.0),
-    (graphUniforms.isFloatColor & 2u) != 0u
+    0.7 * max(peakAlpha - 1.0, 0.0),
+    usesLodOpacity
   );
-  output.gaussianCoordinate = corner * adjustedSupportRadius;`
+  var footprintScale = 1.0;
+  let alphaCutoff = graphUniforms.alphaCutoff;
+  if (
+    alphaCutoff > 0.0 && peakAlpha >= alphaCutoff && adjustedSupportRadius > 0.0 &&
+    !(usesLodOpacity && peakAlpha > 1.0)
+  ) {
+    let cutoffRadiusSquared = 2.0 * log(peakAlpha / alphaCutoff);
+    if (cutoffRadiusSquared < adjustedSupportRadius * adjustedSupportRadius) {
+      // Leave a small margin for exp/log rounding near the existing fragment cutoff.
+      footprintScale = min(1.0, (sqrt(cutoffRadiusSquared) + 0.0001) / adjustedSupportRadius);
+    }
+  }
+  let screenOffset = (corner.x * projected.axis0 + corner.y * projected.axis1) * footprintScale;`
+  );
+  calibratedSource = replacePagedShaderSource(
+    calibratedSource,
+    '  output.gaussianCoordinate = corner * graphUniforms.gaussianSupportRadius;',
+    '  output.gaussianCoordinate = corner * (adjustedSupportRadius * footprintScale);'
   );
   return replacePagedShaderSource(
     calibratedSource,
