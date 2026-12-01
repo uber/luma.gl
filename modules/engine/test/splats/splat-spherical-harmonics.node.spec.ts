@@ -15,24 +15,25 @@ import {
 } from '@luma.gl/engine/splats';
 import {NullDevice} from '@luma.gl/core/test-utils';
 
-it('Gaussian spherical harmonics retain GraphDECO basis order through degree three', () => {
+it('Gaussian spherical harmonics retain GraphDECO basis order through degree four', () => {
   expect(
-    ([0, 1, 2, 3] as const).map(getSplatSphericalHarmonicCoefficientCount),
+    ([0, 1, 2, 3, 4] as const).map(getSplatSphericalHarmonicCoefficientCount),
     'counts only non-DC RGB scalar coefficients'
-  ).toEqual([0, 9, 24, 45]);
+  ).toEqual([0, 9, 24, 45, 72]);
   expect(
-    [0, 9, 24, 45].map(getSplatSphericalHarmonicsDegree),
+    [0, 9, 24, 45, 72].map(getSplatSphericalHarmonicsDegree),
     'infers every supported spherical-harmonic degree'
-  ).toEqual([0, 1, 2, 3]);
+  ).toEqual([0, 1, 2, 3, 4]);
   expect(
     () => getSplatSphericalHarmonicsDegree(12),
     'rejects incomplete spherical-harmonic bands'
   ).toThrow(/coefficient count/);
 
-  const coefficients = new Float32Array(45);
+  const coefficients = new Float32Array(72);
   coefficients[2 * 3] = 2;
   coefficients[5 * 3 + 1] = 1;
   coefficients[11 * 3 + 2] = 1;
+  coefficients[19 * 3 + 2] = 1;
   const firstOrder = evaluateSplatSphericalHarmonics(
     [0.5, 0.25, 0.125],
     coefficients,
@@ -59,6 +60,9 @@ it('Gaussian spherical harmonics retain GraphDECO basis order through degree thr
     Boolean(Math.abs(thirdOrder[2] - (0.125 + 2 * 0.3731763325901154)) < 1e-6),
     'evaluates the third-order zonal basis'
   ).toBe(true);
+
+  const fourthOrder = evaluateSplatSphericalHarmonics([0.5, 0.25, 0.125], coefficients, [0, 0, 1]);
+  expect(fourthOrder[2] - thirdOrder[2]).toBeCloseTo(0.8462843753216345, 6);
   void 0;
 });
 

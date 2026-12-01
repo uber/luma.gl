@@ -13,9 +13,8 @@ For host render loops, call `GPUPagedSplatRenderer.prepare(commandEncoder)` befo
 host pass, then `draw(renderPass)` inside it. The renderer does not clear, end, or submit a
 borrowed pass. `encode(commandEncoder)` remains available for renderer-owned presentation.
 
-Prepared batches support degree-one through degree-three spherical harmonics, semantic class IDs,
-and in-place row updates. Both rendering paths evaluate view-dependent radiance and filter semantic
-classes. `SplatPicker` and `GPUSplatGraphPicker` resolve original source rows; their corresponding
+Prepared batches support spherical harmonics through degree four, semantic class IDs, and in-place
+row updates. The renderers evaluate view-dependent radiance and filter semantic classes. `SplatPicker` and `GPUSplatGraphPicker` resolve original source rows; their corresponding
 mixed-scene helpers compose splats with caller-owned depth-tested meshes.
 
 For WebGPU scenes with transparent meshes, construct `SplatRenderer` with

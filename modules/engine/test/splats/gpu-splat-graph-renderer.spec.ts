@@ -380,11 +380,12 @@ it('GPUSplatGraphRenderer evaluates higher-order spherical harmonics on real Web
 
     const source = makeBrowserGraphSplatSource([0.5], 0);
     source.colors = new Float32Array([0.5, 0.25, 0.25, 1]);
-    source.sphericalHarmonics = new Float32Array(45);
+    source.sphericalHarmonics = new Float32Array(72);
     source.sphericalHarmonics[2 * 3] = 0.75;
     source.sphericalHarmonics[5 * 3 + 1] = 0.5;
     source.sphericalHarmonics[11 * 3 + 2] = 0.5;
-    source.sphericalHarmonicsDegree = 3;
+    source.sphericalHarmonics[19 * 3 + 2] = 0.5;
+    source.sphericalHarmonicsDegree = 4;
     const batch = makeGPUSplatData(device, source);
     const sourceCoefficientBuffer = batch.sphericalHarmonics!.data[0].buffer;
     const renderer = new GPUSplatGraphRenderer(device, {
@@ -519,6 +520,16 @@ it('GPUSplatGraphRenderer evaluates higher-order spherical harmonics on real Web
       Boolean(thirdDegreeRecord[10] > 0.6),
       'evaluates the complete third-order zonal blue basis'
     ).toBe(true);
+    renderer.setProps({sphericalHarmonicsDegree: 4});
+    renderer.encode(device.commandEncoder);
+    device.submit();
+    const fourthDegreeBytes = await renderer.projectedRecordBuffer!.readAsync();
+    const fourthDegreeRecord = new Float32Array(
+      fourthDegreeBytes.buffer,
+      fourthDegreeBytes.byteOffset,
+      fourthDegreeBytes.byteLength / Float32Array.BYTES_PER_ELEMENT
+    );
+    expect(fourthDegreeRecord[10] - thirdDegreeRecord[10]).toBeCloseTo(0.4231421877, 5);
     expect(renderer.compiledGraph, 'changes SH degree without recompiling the graph').toBe(
       initialGraph
     );
