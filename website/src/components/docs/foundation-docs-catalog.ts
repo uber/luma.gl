@@ -22,14 +22,15 @@ export const FOUNDATION_DOCS_CATALOG = {
       tabs: [
         {id: 'core-reference', label: 'Overview', href: '/docs/api-reference/core'},
         {id: 'core-guide', label: 'Programming guide', href: '/docs/api-guide/gpu'},
-        {id: 'core-cookbook', label: 'Cookbook', href: '/docs/api-guide/gpu/cookbook'}
+        {id: 'resources', label: 'Resource ownership', href: '/docs/api-guide/gpu/resource-ownership'}
       ]
     },
     'guide-lifecycle': {
       label: 'Core lifecycle guides',
       tabs: [
-        {id: 'initialization', label: 'Initialization', href: '/docs/api-guide/gpu/gpu-initialization'},
-        {id: 'resources', label: 'Resources', href: '/docs/api-guide/gpu/gpu-resources'},
+        {id: 'buffers', label: 'Buffers and memory', href: '/docs/api-guide/gpu/gpu-memory'},
+        {id: 'resources', label: 'Ownership', href: '/docs/api-guide/gpu/resource-ownership'},
+        {id: 'layouts', label: 'Layouts and bindings', href: '/docs/api-guide/gpu/gpu-memory-layouts'},
         {id: 'data-processing', label: 'Data processing', href: '/docs/api-guide/gpu/gpu-data-processing'}
       ]
     },
@@ -37,9 +38,8 @@ export const FOUNDATION_DOCS_CATALOG = {
       label: 'Core rendering guides',
       tabs: [
         {id: 'core-guide', label: 'Overview', href: '/docs/api-guide/gpu'},
-        {id: 'rendering', label: 'Rendering', href: '/docs/api-guide/gpu/gpu-rendering'},
+        {id: 'command-encoding', label: 'Commands and passes', href: '/docs/api-guide/gpu/gpu-commands'},
         {id: 'antialiasing', label: 'Antialiasing', href: '/docs/api-guide/gpu/gpu-antialiasing'},
-        {id: 'parameters', label: 'Parameters', href: '/docs/api-guide/gpu/gpu-parameters'},
         {id: 'depth-buffers', label: 'Depth buffers', href: '/docs/api-guide/gpu/depth-buffers'},
         {id: 'stencil-buffers', label: 'Stencil buffers', href: '/docs/api-guide/gpu/stencil-buffers'},
         {id: 'bindings', label: 'Bindings', href: '/docs/api-guide/gpu/gpu-bindings'}
@@ -52,7 +52,6 @@ export const FOUNDATION_DOCS_CATALOG = {
         {id: 'attributes', label: 'Attributes', href: '/docs/api-guide/gpu/gpu-attributes'},
         {id: 'uniforms', label: 'Uniforms', href: '/docs/api-guide/gpu/gpu-uniforms'},
         {id: 'textures', label: 'Textures', href: '/docs/api-guide/gpu/gpu-textures'},
-        {id: 'video-textures', label: 'Video textures', href: '/docs/api-guide/gpu/video-textures'},
         {id: 'tabular-data', label: 'Tabular data', href: '/docs/api-guide/gpu/tabular-data-in-wgsl'}
       ]
     },

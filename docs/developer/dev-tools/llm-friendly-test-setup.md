@@ -1,6 +1,6 @@
 # LLM-friendly test setup
 
-This guidance is now in the [Testing guide](/docs/developer-guide/testing#how-the-test-infrastructure-fits-together).
+This guidance is now in the [Testing guide](/docs/developer-guide/contributing#how-the-test-infrastructure-fits-together).
 
 
 ## Browser CI cadence and shard timing

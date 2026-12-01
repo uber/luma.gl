@@ -19,7 +19,7 @@ cd luma-demo
 npm install @luma.gl/core @luma.gl/engine
 ```
 
-Use matching versions of the luma.gl packages. See [Installing](/docs/developer-guide/installing)
+Use matching versions of the luma.gl packages. Both adapters are included with Core. See [Installing](/docs/developer-guide/installing)
 for other package managers and smaller installations.
 
 ## Render the triangle
@@ -143,53 +143,11 @@ the error explicitly; supplying both adapters does not retry a failed WebGPU cre
 
 ## Next steps
 
-Browse the [packages](/docs/packages) to choose additional tools and integrations.
+Continue with the [Tutorials](/docs/tutorials) to add geometry, lighting, and GPU-driven updates. For a specific task:
 
-- [Hello Cube](/docs/tutorials/hello-cube) adds geometry, uniforms, and depth testing.
-- [Choosing an API layer](/docs/api-guide) explains Engine, Core, and Shaders.
-- [API reference](/docs/api-reference) provides exact class and resource contracts.
-- [Examples](/examples) show larger rendering and compute workflows.
+- [Create GPU resources](/docs/api-guide/gpu/resource-ownership#create-a-resource) to store vertex data or upload a texture.
+- [Compose shaders](/docs/api-guide/shaders/shader-assembly) to share a shader function across models.
+- [Compute on the GPU](/docs/api-guide/gpu/gpgpu) to use operation outputs as inputs to later operations.
+- [Render a first scene](/docs/tutorials/hello-triangle) to explore the triangle and its source interactively.
 
-<div className="docs-api-card-grid">
-    <a className="docs-api-card" href="/docs/fundamentals">
-        <span className="docs-api-card__kind">Learn</span>
-        <strong>Learn the fundamentals</strong>
-        <span>Learn more about the luma.gl API and explore how to render a cube using the Core and Engine APIs</span>
-        <span className="docs-api-card__meta">API overview, Core, Engine</span>
-    </a>
-
-    <a className="docs-api-card" href="/docs/capabilities">
-      <span className="docs-api-card__kind">Framework capabilities</span>
-      <strong>Explore the complete feature set</strong>
-      <span>See how GPU-native data, large-scale visualization, compute pipelines, portable rendering, and visual effects fit together.</span>
-      <span className="docs-api-card__meta">Packages, techniques, and maturity</span>
-    </a>
-
-    <a className="docs-api-card" href="/docs/tutorials">
-        <span className="docs-api-card__kind">Explore</span>
-        <strong>Explore the tutorials</strong>
-        <span>Learn how various GPU techniques work in luma.gl</span>
-        <span className="docs-api-card__meta">Instancing, Lighting, glTF</span>
-    </a>
-
-    <a className="docs-api-card" href="/examples">
-        <span className="docs-api-card__kind">See it in action</span>
-        <strong>Explore live GPU examples</strong>
-        <span>Launch interactive scenes for lighting, oceans, fire, Gaussian splats, effects, and data visualization.</span>
-        <span className="docs-api-card__meta">Interactive examples in your browser</span>
-    </a>
-
-    <a className="docs-api-card" href="/docs/api-guide">
-        <span className="docs-api-card__kind">Design and concepts</span>
-        <strong>Browse the API guides</strong>
-        <span>Understand the Engine, portable GPU, and Shader APIs before choosing individual resources.</span>
-        <span className="docs-api-card__meta">Task-oriented explanations</span>
-    </a>
-
-    <a className="docs-api-card" href="/docs/api-reference">
-        <span className="docs-api-card__kind">Look up details</span>
-        <strong>Use the API reference</strong>
-        <span>Find packages, classes, resource methods, accepted formats, and backend-specific behavior.</span>
-        <span className="docs-api-card__meta">Organized by npm package</span>
-    </a>
-</div>
+See [Packages and backends](/docs/packages-and-backends) to choose imports and compare WebGPU with WebGL 2.

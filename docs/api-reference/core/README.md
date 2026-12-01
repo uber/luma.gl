@@ -23,6 +23,12 @@ The curated pages explain workflows and portability. The
 [generated API index](/docs/api-reference/generated/core) is the exact, source-linked
 TypeScript contract.
 
+## Feature card
+
+<FoundationFeatureCard module="core" />
+
+[Compare backend support](/docs/capabilities/gpu-data-compute).
+
 ## When to use it
 
 Use Core when you need direct control over GPU memory, formats, bindings, passes, or command
@@ -67,15 +73,11 @@ record a particular unit of work.
 
 <CoreResourceLifecycle />
 
-## Feature card
-
-<FoundationFeatureCard module="core" />
-
 ## Workflows
 
 <FoundationReadingPath module="core" />
 
-The [Core cookbook](/docs/api-guide/gpu/cookbook) has compact recipes for initialization,
+The [Core cookbook](/docs/api-guide/gpu#continue-by-task) has compact recipes for initialization,
 upload, render, compute, readback, resize, and recovery from validation or device errors.
 
 ## API index

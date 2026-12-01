@@ -1,44 +1,10 @@
-# Upgrade Guide
+# Upgrading
 
 ## Upgrading to v10.0
 
-This section covers upgrades from stable luma.gl 9.x to 10.0. Update the luma.gl
-packages together and regenerate your lockfile.
+Update the luma.gl packages together and regenerate your lockfile. Most v9 applications should start with their imports.
 
-### Fullscreen effects
-
-Replace `ShaderPassRenderer` with `EffectRenderer` from `@luma.gl/engine`. Pass
-effect definitions through the `effects` option. Use definitions from
-`@luma.gl/engine/effects` for built-in effects.
-
-For custom effects, move `ShaderPass` draws into an `EffectDefinition`. Declare
-each draw as a `filter` or `sample` pass with a `ShaderModule`.
-Move `CompositeShaderPass` render targets into `resources` and its ordered steps
-into `passes`. Use `EffectRendererProps` and `EffectRenderOptions` for
-construction and frame options. See the
-[declarative effects guide](./api-guide/engine/declarative-effects.md) for examples.
-
-Built-in effect configuration types use the `EffectOptions` suffix, such as
-`BloomEffectOptions` and `SSREffectOptions`. For G-buffer and clustered lighting
-bindings, use `getBindings()`. To supply a depth range explicitly, use
-`ClusteredLightGrid.getUniformsForDepthRange(nearPlane, farPlane)`.
-The corresponding public types are `GBufferBindings` and
-`ClusteredLightGridUniforms`.
-
-### Graph fullscreen draws
-
-Use `gpuDrawFullscreen` and `GPUDrawFullscreenProps` from
-`@luma.gl/graph/gpu-graph`. Add the operation with
-`graph.add(gpuDrawFullscreen, props)`. Its operation type is `fullscreen-draw`.
-
-### Graph texture views
-
-In 10.0.1, use `GPUGraphTextureViewRef` for the semantic selection called
-`GPUGraphTextureView` in 10.0.0. The command graph view called `GraphTextureView`
-in 10.0.0 is now `GPUGraphTextureView`. Create it with
-`GPUCommandGraph.createTextureView()`.
-
-### Package imports
+### Update package imports
 
 | v9 package | v10 entry point |
 | --- | --- |
@@ -57,61 +23,16 @@ in 10.0.0 is now `GPUGraphTextureView`. Create it with
 Use the [package index](./packages.mdx) to find APIs formerly imported from
 `@luma.gl/experimental`. Scene rendering moved into `@luma.gl/anari`.
 
-For direct math.gl 5.0 imports, use the public subpaths. Use
-`@math.gl/core/matrix` for matrix and vector helpers, `@math.gl/core/types`
-for array types, and `@math.gl/geometry/primitives` for geometry classes.
-Use hyphenated projection subpaths such as
-`@math.gl/geospatial/projection-types`.
+### Migrate fullscreen effects
 
-### WebGPU device feature levels
+Replace `ShaderPassRenderer` with `EffectRenderer` from `@luma.gl/engine`. Pass built-in effects from `@luma.gl/engine/effects` as `{effect, options}`. For custom effects, declare intermediate textures in `resources` and draws in `passes`. See the [effects guide](./api-guide/engine/declarative-effects.md).
 
-Use `featureLevel: 'core-max'` where you previously requested `'max'`. Update
-comparisons of `device.info.featureLevel` and use `webgpu-core-max` for the
-corresponding example backend and browser tooling.
+### Check backend-specific code
 
-### Shaders and drawing
-
-- Create a `GLSLShaderAssembler` or `WGSLShaderAssembler` and pass it as
-  `shaderAssembler` when an application needs shared hooks or modules.
-- Import `GL` from `@luma.gl/core/webgl-constants`. The `@luma.gl/core/webgl` adapter entry no longer exports it.
-- On WebGL, indexed draws take `firstIndex` in index elements. Divide an old byte
-  offset by the index element size. Use `firstVertex` for non-indexed draws.
-- If application code draws a model’s retained pipeline directly, pass the model’s
-  current draw parameters. Calls through `Model.draw()` do this automatically.
-
-- The fullscreen effect factories and `configureEffect` were removed. Pass
-  the effect definition and its construction options inline as `{effect, options}`.
-  See the [declarative effects guide](api-guide/engine/declarative-effects.md).
-
-
-### Resources and assets
-
-- Destroying an owned WebGL device requests context loss. If you need to reuse
-  the canvas and its context after destroying the wrapper, create the device
-  with `ownsHandle: false`. An attached WebGL context is borrowed by default.
-- Narrow `userData` and glTF `extras` before reading properties. These values use
-  TypeScript’s `unknown` type.
-- Supply an image-loading callback to `loadPBREnvironment()`. Install loaders.gl
-  separately if your application uses it for asset loading.
-- Validate all geometry indices against the supplied vertices, including indices
-  outside an explicit draw count. See the [geometry reference](./api-reference/engine/geometry/geometry.md).
-
-### GPUGroupAggregation sum and mean limits
-
-`GPUGroupAggregation` `sum` and `mean` now reduce graph-owned partials in a fixed order instead
-of using float atomics. The props are unchanged, but the operation has new capacity limits:
-
-- An unpartitioned pass with more than 16,777,215 groups throws when the operation adds its command nodes.
-  Count, minimum, and maximum keep their previous limits.
-- Each operation allocates a transient partial-sum array of up to about 4 MB, or `4 × groupCount`
-  bytes above about one million groups. Mean allocates a second array of the same size for
-  partial counts. The `maxMeanScratchBytes` option caps each mean array. The graph throws when one array exceeds the device's
-  `maxStorageBufferBindingSize`.
-- Results are bitwise repeatable across runs on the same device, but can differ from earlier
-  releases in the last bits because the addition order changed. Accumulation is still
-  sequential `float32`, so cancellation-heavy inputs can lose small terms.
-
-See [GPUGroupAggregation](api-reference/graph/gpu-primitives/gpu-group-aggregation.md) for details.
+- **WebGL draws.** `firstIndex` is measured in index elements. Divide an old byte offset by the index element size. Use `firstVertex` for non-indexed draws.
+- **WebGPU devices.** Request `featureLevel: 'core-max'` in place of `'max'` and update comparisons with `device.info.featureLevel`.
+- **Custom shaders.** Pass a `GLSLShaderAssembler` or `WGSLShaderAssembler` as `shaderAssembler` when sharing hooks or modules.
+- **Borrowed WebGL contexts.** Destroying an owned device requests context loss. Use `ownsHandle: false` if the context must outlive the device.
 
 ## Upgrading to v9.4
 
@@ -135,7 +56,7 @@ for resource and canvas defaults.
 
 ## Upgrading to v9.0
 
-Follow the [Porting Guide](./legacy/porting-guide.md) to move from v8 to the device API.
+Follow the [archived v9 Porting Guide](https://github.com/visgl/luma.gl/blob/v9.4.2/docs/legacy/porting-guide.md) to move from v8 to the device API.
 
 ## Upgrading to v8 and earlier releases
 

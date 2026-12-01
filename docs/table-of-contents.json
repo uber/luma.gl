@@ -5,13 +5,10 @@
     "items": [
       "whats-new",
       "upgrade-guide",
-      "credits",
+      "community",
       "references-and-credits",
-      {
-        "type": "doc",
-        "label": "Choosing a package",
-        "id": "api-reference/README"
-      }
+      "developer-guide/contributing",
+      "api-guide/background/api-design"
     ],
     "link": {
       "type": "doc",
@@ -22,81 +19,18 @@
     "type": "category",
     "label": "Getting Started",
     "items": [
+      "packages-and-backends",
+      "tutorials/README",
+      "terminology",
       {
-        "type": "category",
-        "label": "How luma.gl fits together",
-        "items": [
-          "api-guide/README"
-        ],
-        "link": {
-          "type": "doc",
-          "id": "api-guide/luma-layers"
-        }
-      },
-      {
-        "type": "category",
-        "label": "Start with a task",
-        "items": [
-          "developer-guide/installing",
-          "tutorials/README",
-          {
-            "type": "link",
-            "label": "Create GPU resources",
-            "href": "/docs/api-guide/gpu/gpu-resources"
-          },
-          {
-            "type": "link",
-            "label": "Compose shaders",
-            "href": "/docs/api-guide/shaders/shader-assembly"
-          },
-          {
-            "type": "link",
-            "label": "Compute on the GPU",
-            "href": "/docs/api-guide/gpu/gpgpu"
-          },
-          {
-            "type": "link",
-            "label": "Render a first scene",
-            "href": "/docs/tutorials/hello-triangle"
-          }
-        ],
-        "link": {
-          "type": "doc",
-          "id": "getting-started"
-        }
-      },
-      {
-        "type": "category",
-        "label": "Capabilities and compatibility",
-        "items": [
-          "capabilities/gpu-data-compute",
-          "capabilities/rendering-visualization",
-          "api-guide/background/webgpu-vs-webgl"
-        ],
-        "link": {
-          "type": "doc",
-          "id": "capabilities"
-        }
-      },
-      {
-        "type": "category",
-        "label": "Background and help",
-        "items": [
-          "api-guide/background/api-design",
-          "api-guide/background/learning-resources",
-          "tutorials/whats-next",
-          "faq",
-          "glossary"
-        ],
-        "link": {
-          "type": "doc",
-          "id": "developer-guide/sections/background-and-help"
-        }
+        "type": "doc",
+        "id": "developer-guide/working-with-ai",
+        "label": "AI Agents"
       }
     ],
     "link": {
       "type": "doc",
-      "id": "developer-guide/README"
+      "id": "getting-started"
     }
   },
   {
@@ -111,62 +45,15 @@
           "id": "api-guide/gpu/README"
         },
         "items": [
-          "api-guide/gpu/gpu-initialization",
-          "api-guide/gpu/gpu-resources",
           "api-guide/gpu/resource-ownership",
-          {
-            "type": "category",
-            "label": "Memory and buffers",
-            "items": [
-              "api-guide/gpu/gpu-memory-layouts",
-              "api-guide/gpu/gpu-buffers",
-              "api-guide/gpu/gpu-storage-buffers"
-            ],
-            "link": {
-              "type": "doc",
-              "id": "api-guide/gpu/gpu-memory"
-            }
-          },
-          {
-            "type": "category",
-            "label": "Textures",
-            "items": [
-              "api-guide/gpu/video-textures"
-            ],
-            "link": {
-              "type": "doc",
-              "id": "api-guide/gpu/gpu-textures"
-            }
-          },
-          "api-guide/gpu/cookbook",
-          {
-            "type": "category",
-            "label": "Commands and rendering",
-            "items": [
-              "api-guide/gpu/gpu-rendering",
-              "api-guide/gpu/gpu-antialiasing",
-              "api-guide/gpu/gpu-parameters",
-              "api-guide/gpu/depth-buffers",
-              "api-guide/gpu/stencil-buffers"
-            ],
-            "link": {
-              "type": "doc",
-              "id": "api-guide/gpu/gpu-commands"
-            }
-          },
-          {
-            "type": "category",
-            "label": "Debugging and Performance",
-            "items": [
-              "developer-guide/profiling",
-              "developer-guide/bundling"
-            ],
-            "link": {
-              "type": "doc",
-              "id": "developer-guide/debugging"
-            }
-          },
-          "developer-guide/multiple-canvases"
+          "api-guide/gpu/gpu-memory",
+          "api-guide/gpu/gpu-memory-layouts",
+          "api-guide/gpu/gpu-textures",
+          "api-guide/gpu/gpu-commands",
+          "api-guide/gpu/depth-buffers",
+          "api-guide/gpu/stencil-buffers",
+          "api-guide/gpu/gpu-antialiasing",
+          "developer-guide/debugging"
         ]
       },
       {
@@ -1938,32 +1825,5 @@
       "type": "doc",
       "id": "api-reference/three/README"
     }
-  },
-  {
-    "type": "category",
-    "label": "Community",
-    "items": [
-      "developer-guide/contributing",
-      "developer-guide/testing",
-      {
-        "type": "doc",
-        "id": "developer-guide/releasing",
-        "label": "Releasing"
-      },
-      {
-        "type": "doc",
-        "id": "developer-guide/working-with-ai",
-        "label": "AI Agents"
-      }
-    ],
-    "link": {
-      "type": "doc",
-      "id": "community"
-    }
-  },
-  {
-    "type": "doc",
-    "label": "Legacy Guides",
-    "id": "legacy/porting-guide"
   }
 ]

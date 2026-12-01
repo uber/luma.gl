@@ -30,5 +30,5 @@ nullDevice.destroy();
 - `checkType`, `deepCopy`, `getResourceCounts`, and `getLeakedResources` support test assertions.
 
 Use Vitest and the repository Playwright utilities for browser execution and image comparisons.
-See [Testing](/docs/developer-guide/testing) and
+See [Testing](/docs/developer-guide/contributing#testing) and
 [browser automation](/docs/developer/dev-tools/playwright).

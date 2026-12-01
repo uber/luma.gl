@@ -21,6 +21,12 @@ Core resources, pipelines, bindings, and draw calls while tracking redraw needs.
 The generated Engine API index at `/docs/api-reference/generated/engine` contains every public
 value and TypeScript type with source links.
 
+## Feature card
+
+<FoundationFeatureCard module="engine" />
+
+[Compare backend support](/docs/capabilities/rendering-visualization).
+
 ## When to use it
 
 Use Engine for most rendered applications. Drop to [Core](/docs/api-reference/core) when you
@@ -60,10 +66,6 @@ resources, interaction and picking, scenegraphs, animation, compute helpers, and
 postprocessing. Engine objects wrap Core resources but do not make ownership disappear.
 
 <EngineCoreMapping />
-
-## Feature card
-
-<FoundationFeatureCard module="engine" />
 
 ## Workflows
 

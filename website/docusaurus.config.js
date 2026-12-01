@@ -48,6 +48,10 @@ const config = getDocusaurusConfig({
       '@docusaurus/plugin-client-redirects',
       {
         redirects: [
+          {from: '/docs/faq', to: '/docs/getting-started'},
+          {from: '/docs/credits', to: '/docs/references-and-credits'},
+          {from: '/docs/tutorials/whats-next', to: '/docs/tutorials'},
+          {from: '/docs/legacy/porting-guide', to: '/docs/upgrade-guide'},
           {from: '/docs/api-reference/shaders/sections/utilities', to: '/docs/api-reference/shaders/sections/color-and-depth'},
           {from: '/docs/api-reference/shaders/sections/lighting-and-materials', to: '/docs/api-reference/shaders/sections/materials'},
           {from: '/docs/api-reference/shaders/sections/precision', to: '/docs/api-reference/shaders/sections/math'},
@@ -330,7 +334,7 @@ module.exports = {
                 type: 'html',
                 position: 'right',
                 className: 'navbar-badge',
-                value: '<a class="navbar-project-badge" href="https://www.npmjs.com/package/@luma.gl/core" target="_blank" rel="noopener noreferrer" aria-label="@luma.gl/core on npm"><img src="https://img.shields.io/npm/dm/@luma.gl/core?label=downloads" alt="Monthly npm downloads for @luma.gl/core" height="20" /><svg class="navbar-project-icon" viewBox="0 0 18 7" width="24" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 0v6h5v1h4V6h9V0H0zm5 5H4V1h1v4zm4 0H7V1h3v4H9zm8 0h-1V1h1v4zM8 2v2h1V2H8z" /></svg><span>npm</span></a>'
+                value: '<a class="navbar-project-badge" href="https://www.npmjs.com/package/@luma.gl/core" target="_blank" rel="noopener noreferrer" aria-label="@luma.gl/core on npm"><img src="https://img.shields.io/npm/dm/@luma.gl/core?label=downloads&amp;color=176b3a" alt="Monthly npm downloads for @luma.gl/core" height="20" /><svg class="navbar-project-icon" viewBox="0 0 18 7" width="24" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M0 0v6h5v1h4V6h9V0H0zm5 5H4V1h1v4zm4 0H7V1h3v4H9zm8 0h-1V1h1v4zM8 2v2h1V2H8z" /></svg><span>npm</span></a>'
               },
               {
                 type: 'html',
@@ -354,7 +358,7 @@ module.exports = {
             )
           })),
           copyright:
-            '<div class="footer__legal-notice">Copyright <a href="https://openjsf.org">OpenJS Foundation</a> and luma.gl contributors. All rights reserved. The <a href="https://openjsf.org">OpenJS Foundation</a> has registered trademarks and uses trademarks. For a list of trademarks of the <a href="https://openjsf.org">OpenJS Foundation</a>, please see our <a href="https://trademark-policy.openjsf.org/">Trademark Policy</a> and <a href="https://trademark-list.openjsf.org/">Trademark List</a>. Trademarks and logos not indicated on the <a href="https://trademark-list.openjsf.org">list of OpenJS Foundation trademarks</a> are trademarks™ or registered® trademarks of their respective holders. Use of them does not imply any affiliation with or endorsement by them.</div><div class="footer__legal-links"><a href="' + websiteBaseUrl + 'docs/references-and-credits">References and credits</a> | <a href="https://openjsf.org/">The OpenJS Foundation</a> | <a href="https://ai-coding-assistants-policy.openjsf.org/">AI Coding Assistants Policy</a> | <a href="https://bylaws.openjsf.org/">Bylaws</a> | <a href="https://code-of-conduct.openjsf.org">Code of Conduct</a> | <a href="https://www.linuxfoundation.org/cookies/">Cookie Policy</a> | <a href="https://privacy-policy.openjsf.org/">Privacy Policy</a> | <a href="https://terms-of-use.openjsf.org/">Terms of Use</a> | <a href="https://trademark-list.openjsf.org/">Trademark List</a> | <a href="https://trademark-policy.openjsf.org/">Trademark Policy</a></div>'
+            '<div class="footer__legal-notice">Copyright <a href="https://openjsf.org">OpenJS Foundation</a> and luma.gl contributors. All rights reserved. The <a href="https://openjsf.org">OpenJS Foundation</a> has registered trademarks and uses trademarks. For a list of trademarks of the <a href="https://openjsf.org">OpenJS Foundation</a>, please see our <a href="https://trademark-policy.openjsf.org/">Trademark Policy</a> and <a href="https://trademark-list.openjsf.org/">Trademark List</a>. Trademarks and logos not indicated on the <a href="https://trademark-list.openjsf.org">list of OpenJS Foundation trademarks</a> are trademarks™ or registered® trademarks of their respective holders. Use of them does not imply any affiliation with or endorsement by them.</div><div class="footer__legal-links"><a href="' + websiteBaseUrl + 'docs/references-and-credits">Attribution</a> | <a href="https://openjsf.org/">The OpenJS Foundation</a> | <a href="https://ai-coding-assistants-policy.openjsf.org/">AI Coding Assistants Policy</a> | <a href="https://bylaws.openjsf.org/">Bylaws</a> | <a href="https://code-of-conduct.openjsf.org">Code of Conduct</a> | <a href="https://www.linuxfoundation.org/cookies/">Cookie Policy</a> | <a href="https://privacy-policy.openjsf.org/">Privacy Policy</a> | <a href="https://terms-of-use.openjsf.org/">Terms of Use</a> | <a href="https://trademark-list.openjsf.org/">Trademark List</a> | <a href="https://trademark-policy.openjsf.org/">Trademark Policy</a></div>'
         }
       : undefined
   },

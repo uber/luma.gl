@@ -5,6 +5,8 @@ title: Three.js 🧪
 import {ThreeIntegrationDocsExample} from '@site/src/examples';
 import {ClientOnlyLiveExample} from '@site/src/components/docs/client-only-live-example';
 
+import {ModuleFeatureCard} from '@site/src/components/docs/foundation-docs';
+
 # Three.js 🧪
 
 :::caution[Experimental]
@@ -20,6 +22,16 @@ The compute buffer bridge has a version-pinned support contract for Three.js **0
 - Use a luma.gl Device as the GPU backend for a Three.js renderer.
 - Use deck.gl in Three.js applications.
 - Add Three.js objects to a deck.gl application.
+
+## Feature card
+
+<ModuleFeatureCard features={[
+  {name: "Share compute buffers", outcome: "Use WebGPU results as Three.js geometry without CPU readback.", href: "#using-with-graph"},
+  {name: "Render with luma.gl", outcome: "Draw a Three.js scene through a luma.gl backend.", href: "#using-with-core"},
+  {name: "Integrate deck.gl", outcome: "Share a WebGL 2 canvas or draw layers in a separate overlay.", href: "#using-with-deckgl"},
+]} />
+
+[Compare rendering and visualization support](/docs/capabilities/rendering-visualization).
 
 <ClientOnlyLiveExample height={360}>
   <ThreeIntegrationDocsExample integration="graph" />

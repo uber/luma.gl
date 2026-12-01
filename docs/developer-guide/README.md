@@ -25,7 +25,7 @@ application, then make it easier to debug, faster to run, and lighter to ship.
     <span>Inspect shader errors, resource state, draw calls, and device diagnostics.</span>
     <span className="docs-api-card__meta">Shaders · resources · logging</span>
   </a>
-  <a className="docs-api-card" href="/docs/developer-guide/profiling">
+  <a className="docs-api-card" href="/docs/developer-guide/debugging#measure-time-and-memory">
     <span className="docs-api-card__kind">Find your bottlenecks</span>
     <strong>Measure and optimize</strong>
     <span>Understand GPU timings, frame costs, memory use, and application performance.</span>
@@ -41,7 +41,7 @@ application, then make it easier to debug, faster to run, and lighter to ship.
 
 ## Explore more workflows
 
-- [Testing](/docs/developer-guide/testing) covers reliable GPU-aware verification.
+- [Testing](/docs/developer-guide/contributing#testing) covers reliable GPU-aware verification.
 - [Working with AI coding agents](/docs/developer-guide/working-with-ai) helps agents
   navigate the documentation and choose the right API layer.
 - [Setup](/docs/developer-guide/installing) improves your shader development environment.

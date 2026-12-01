@@ -1,27 +1,16 @@
-import {GpuMemoryDocsTabs} from '@site/src/components/docs/gpu-memory-docs-tabs';
+import {GpuGuideDocsTabs} from '@site/src/components/docs/gpu-guide-docs-tabs';
 
-# GPU Memory Layouts
+# Layouts and shader bindings
 
-<GpuMemoryDocsTabs active="gpu-memory-layouts" />
+<GpuGuideDocsTabs group="lifecycle" active="layouts" />
 
-GPU buffers are byte ranges. A layout describes how shader-visible rows and columns are mapped onto those bytes.
+A buffer contains bytes. A vertex layout describes how a draw steps through them, while a shader binding identifies a resource a shader can access. Start with the shader’s input contract, then choose a storage layout that satisfies it.
 
-For the WGSL-facing difference between vertex-fetch layouts and storage-buffer
-layouts, see [Tabular Data in WGSL](./tabular-data-in-wgsl).
+## One buffer, two views
 
-When one existing GPU buffer contains logical records with several named field
-views, an inline `GPUData` struct declaration retains the physical row
-description and exposes borrowed children through `GPUData.getChild()`.
-`getBufferLayoutFromGPUDataStructFormat()` lowers the canonical format into
-`BufferLayout.attributes`, their byte offsets, and a shared `byteStride`.
+For a particle simulation, store each position as four consecutive 32-bit floats. A WebGPU compute shader can declare `array<vec4<f32>>` in a storage binding. A subsequent draw can use the same buffer as vertex input with format `float32x4` and stride 16 bytes. Create it with both storage and vertex usage. The fourth component keeps the stride explicit; a packed three-float vertex record does not have the stride of a WGSL storage array of three-component vectors.
 
-This page uses three layout terms:
-
-- **Packed** - one logical column in one tightly packed buffer.
-- **Interleaved** - multiple columns share one buffer, with each row storing all columns together.
-- **Segmented** - multiple packed columns share one buffer, stored as separate contiguous byte ranges.
-
-## Layout Shapes
+## Choose a memory layout
 
 ### Packed
 
@@ -62,19 +51,37 @@ segment 2: radius row 0, radius row 1, radius row 2
 
 Use segmented layout when a table should have one allocation but columns should remain columnar for storage-buffer access.
 
-## Terminology
+## Bind shader inputs
 
-| Term | Columns per buffer | Row layout | Column layout | Typical use |
-| --- | ---: | --- | --- | --- |
-| Packed | 1 | One column value per row | Contiguous | Independent attributes, storage arrays |
-| Interleaved | Many | All column values per row | Strided | Vertex attributes consumed together |
-| Segmented | Many | One column value per row inside each segment | Contiguous per segment | Storage-buffer tables, grouped allocations |
+- **Vertex attributes** use a format, offset, and stride. Bind each buffer to the input described by the pipeline’s vertex layout. See [Vertex attributes](./gpu-attributes.md) for interleaved inputs and indices.
+- **Uniform buffers** supply values shared across the draw or dispatch. Pack fields according to the shader’s uniform layout, including required padding. See [Uniform buffers](./gpu-uniforms.md).
+- **Storage buffers** support indexed reads and writes in WebGPU. A WGSL declaration specifies the element type and access mode; the corresponding binding must agree.
 
-`Packed` and `segmented` are both columnar. The difference is allocation: packed uses one buffer per column, while segmented stores several packed columns in one buffer.
+Storage buffers become especially useful when the shader reads a well-structured
+record array:
 
-`Interleaved` and `segmented` both store multiple columns in one buffer. The difference is order: interleaved is row-major, while segmented is column-major.
+```wgsl
+struct InstanceRecord {
+  modelMatrix: mat4x4<f32>,
+  tint: vec4<f32>,
+};
 
-## GPU Pipeline Compatibility
+@group(0) @binding(auto)
+var<storage, read> instances: array<InstanceRecord>;
+```
+
+This is not the same thing as vertex attribute layout:
+
+- storage shaders read raw WGSL memory layouts;
+- vertex fetch decodes `VertexFormat` values such as normalized colors;
+- padding rules matter for storage arrays, structs, and matrix columns.
+
+When one logical row may need both interpretations, choose names and row layouts
+with the record view in mind. Describe attribute-side views directly with
+`BufferLayout`; keep the corresponding WGSL struct or matrix layout explicit in
+the shader.
+
+## Match the pipeline
 
 | Layout | Render vertex attributes | WebGL transform feedback | WebGPU compute storage buffers | Buffer copy commands |
 | --- | --- | --- | --- | --- |
@@ -93,51 +100,4 @@ rather than a `wgsl-vertex` memory layout.
 
 Compute pipelines use storage bindings. They read raw storage values, so normalized formats are not decoded unless the compute shader does that work explicitly.
 
-## luma.gl Concepts
-
-| Concept | Packed | Interleaved | Segmented |
-| --- | --- | --- | --- |
-| `Buffer` | One buffer per column | One buffer for several columns | One buffer for several column segments |
-| `BufferLayout` | `name` plus `format` | `attributes` with offsets and shared `byteStride` | Multiple layouts or explicit segment metadata |
-| `GPUData` | One fixed-width format | `GPUDataStructFormat` with named child views | Explicit segment views |
-| [`GPUDataView`](/docs/api-reference/graph/gpu-data-view) | Contiguous borrowed values | Strided borrowed child or attribute values | Contiguous borrowed values at a segment offset |
-| `GPUVector` | One logical vector format | Explicit interleaved construction | Numeric view plus segment metadata |
-| `GPURecordBatch` | Named packed `GPUData` chunks | Named chunks with producer-supplied `BufferLayout` | Named borrowed segment chunks |
-| `GPUTable` | Multiple vectors | Interleaved vector contributes multiple attributes | Future table layout can map names to segments |
-
-`GPUDataView` describes physical fixed-width values without owning their buffer. `GPURecordBatch` groups named `GPUData` chunks and their layouts but does not choose or change the underlying memory layout.
-
-## Operation Patterns
-
-| Operation | Packed input | Interleaved input | Segmented input |
-| --- | --- | --- | --- |
-| `add` | Direct | Deinterleave or use strided shader reads | Direct by segment |
-| `interleave` | Produces an interleaved buffer | Appends or rebuilds interleaved rows | Reads segments and writes row-major output |
-| `deinterleave` | No-op or copy | Extracts one attribute to a packed buffer | Selects or copies one segment |
-| `fround` | Direct for packed `Float64` | Requires attribute extraction or strided reads | Direct by segment |
-
-In-place operations require stricter ownership and aliasing rules. They are practical with WebGPU read-write storage buffers when the input and output have compatible byte layouts. They are not a good fit for WebGL transform feedback, where input and output buffers should not alias.
-
-## Choosing a Layout
-
-| Need | Prefer |
-| --- | --- |
-| Bind one attribute independently | Packed |
-| Minimize vertex-buffer bindings for attributes consumed together | Interleaved |
-| Keep table columns in one allocation for compute | Segmented |
-| Use normalized vertex formats | Packed or interleaved render attributes |
-| Run compute over raw storage values | Packed or segmented |
-| Extract one column frequently | Packed or segmented |
-
-## Arrow Notes
-
-Arrow is naturally columnar. A normal Arrow column maps cleanly to a packed GPU vector.
-
-Interleaved GPU buffers do not map to a single numeric Arrow column. In luma.gl they are represented as `GPUVector<Binary>` with `bufferLayout` metadata describing the attributes inside each row.
-
-Segmented buffers are still columnar, but the columns share one GPU allocation. They need table-level segment metadata so each column name can resolve to a buffer, byte offset, row count, row stride, and Arrow type.
-
-## Related References
-
-- [GPU Tables](./gpu-tables)
-- [Supported Arrow Types](/docs/api-reference/arrow/supported-arrow-types)
+Use the [bindings guide](./gpu-bindings.md) for named resources, explicit groups, and backend differences. For columnar Arrow data, see [GPU data and Arrow](../../api-reference/graph/arrow/README.mdx).

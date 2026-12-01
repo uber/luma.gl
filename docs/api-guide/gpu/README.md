@@ -1,6 +1,6 @@
 ---
 title: Core GPU programming
-description: Follow the GPU lifecycle from device creation and resource ownership through bindings, command encoding, submission, and presentation.
+description: Create a device, record and submit a frame, and release the resources your application owns.
 ---
 
 import {CoreDocsTabs} from '@site/src/components/docs/core-docs-tabs';
@@ -9,133 +9,60 @@ import {CoreDocsTabs} from '@site/src/components/docs/core-docs-tabs';
 
 <CoreDocsTabs group="starting" active="core-guide" />
 
-## Outcome
+A Core application creates resources on a device, records commands that use them, and submits those commands to the GPU. Keep resources such as buffers and pipelines across frames. Create a new pass for each unit of work. If you want luma.gl to manage geometry, shader inputs, and draw state for you, start with the [Engine guide](/docs/api-guide/engine).
 
-Core gives you explicit control of GPU work without tying the application to raw WebGPU or
-WebGL 2 objects. After reading this guide, you should be able to answer five questions for any
-rendering or compute task:
+See [WebGPU vs WebGL](../background/webgpu-vs-webgl.md) for the capabilities and limits of each backend.
 
-1. Which backend and capabilities does the task require?
-2. Which resources must live on the GPU, and who owns them?
-3. How does shader code see those resources?
-4. Which commands produce the result, and when are they submitted?
-5. When can resources be reused, read back, resized, or destroyed?
+## Create a device
 
-If you would rather have geometry, shader inputs, pipeline reuse, and redraw tracking managed
-for you, start with the [Engine guide](/docs/api-guide/engine). Core is the right layer when
-those details are part of the problem you need to solve.
+```ts
+import {luma} from '@luma.gl/core';
+import {webgpuAdapter} from '@luma.gl/core/webgpu';
+import {webgl2Adapter} from '@luma.gl/core/webgl';
 
-## Mental model
+const device = await luma.createDevice({
+  type: 'best-available',
+  adapters: [webgpuAdapter, webgl2Adapter],
+  createCanvasContext: {canvas}
+});
 
-A Core application has two kinds of state:
-
-- **Durable GPU state** includes buffers, textures, samplers, shaders, pipelines, and
-  presentation contexts. Create these deliberately, reuse them across frames, and destroy the
-  resources your application owns.
-- **Recorded work** includes copies, render passes, compute passes, and command buffers. An
-  encoder records an ordered unit of work; submitting it makes that work eligible to execute.
-
-The `Device` connects the two. It reports capabilities, creates resources and pipelines, starts
-passes, and submits finished commands. It does not decide what your frame loop should render or
-when your application should redraw.
-
-```text
-adapter → device → resources → layouts and bindings → pipeline
-                                                    ↓
-CPU update → command encoder → render/compute pass → submit → present or read back
+console.log(device.type); // 'webgpu' or 'webgl'
 ```
 
-The important conclusion is that **resources describe what exists; commands describe what
-happens to it**. Keeping those lifetimes separate makes performance and ownership much easier to
-reason about.
+Here `canvas` is the application's canvas element. Use `best-available` for a renderer that supports both backends. Request `webgpu` explicitly if your algorithm requires compute passes or storage buffers. Inspect `device.features` and `device.limits` before choosing optional paths. See [Packages and backends](/docs/packages-and-backends) for adapter selection.
 
-## Complete workflow
+## Record and submit a frame
 
-### 1. Choose and create a device
+The smallest render pass clears the canvas. This example also creates a vertex buffer for subsequent draws. The buffer can survive many passes.
 
-Import the adapters your application can use, request `webgpu`, `webgl`, or
-`best-available`, then inspect features and limits before selecting an implementation path.
-See [GPU initialization](/docs/api-guide/gpu/gpu-initialization).
+```ts
+import {Buffer} from '@luma.gl/core';
 
-### 2. Create owned resources
+const positions = device.createBuffer({
+  data: new Float32Array([0, 0, 1, 0, 0, 1]),
+  usage: Buffer.VERTEX | Buffer.COPY_DST
+});
 
-Create buffers for linear data and textures for sampled or renderable images. Declare every
-usage a resource will need; backends use that information for validation and allocation. Keep
-ownership explicit so teardown does not destroy borrowed resources.
-See [GPU resources](/docs/api-guide/gpu/gpu-resources) and
-[GPU memory](/docs/api-guide/gpu/gpu-memory).
+const pass = device.beginRenderPass({clearColor: [0, 0, 0, 1]});
+pass.end();
+device.submit();
+```
 
-### 3. Describe the shader interface
+To draw the triangle, bind a compatible pipeline and vertex array before calling `draw` and ending the pass. [Commands, passes, and presentation](./gpu-commands.md) shows the draw sequence, offscreen targets, and presentation. The [triangle walkthrough](/docs/getting-started) uses an Engine model to manage that state.
 
-Layouts define how bytes become shader values. Bindings connect buffers, textures, samplers,
-and uniform blocks to that interface. Vertex attributes are one specialized input path; storage
-buffers are the general WebGPU data path.
-See [bindings](/docs/api-guide/gpu/gpu-bindings),
-[memory layouts](/docs/api-guide/gpu/gpu-memory-layouts), and
-[tabular data in WGSL](/docs/api-guide/gpu/tabular-data-in-wgsl).
+## Release owned resources
 
-### 4. Build reusable pipeline state
+When the application stops producing frames, call `positions.destroy()`. Destroy the device when its owner shuts down. A component that borrows the buffer or device leaves destruction to its owner. After device loss, stop submitting work and recreate device-owned resources on a new device.
 
-Compile shaders and fixed rendering or compute state into pipelines. Parameters such as depth,
-blending, and culling belong to the pipeline or pass according to how frequently they change.
-See [rendering](/docs/api-guide/gpu/gpu-rendering) and
-[GPU parameters](/docs/api-guide/gpu/gpu-parameters).
+## Continue by task
 
-### 5. Encode and submit work
-
-Record uploads, copies, render passes, and compute passes in dependency order. Use immediate
-helpers for isolated updates; use an explicit command encoder when ordering several operations
-matters. Finish the command buffer and submit it once.
-See [issuing GPU commands](/docs/api-guide/gpu/gpu-commands).
-
-### 6. Present, read back, and reuse
-
-Present rendered output through a canvas context, or request an asynchronous readback when the
-CPU genuinely needs a result. Reuse resources and pipelines between frames; recreate only what
-changed. Avoid using readback as an ordinary connection between GPU stages.
-
-### 7. Destroy what you own
-
-Stop producers first, then destroy application-owned models, pipelines, buffers, textures, and
-the device. Borrowed resources remain the responsibility of their owner.
-
-## Choose the next page
-
-| If you need to… | Continue with… | Conclusion you should reach |
-| --- | --- | --- |
-| Open a portable backend | [GPU initialization](/docs/api-guide/gpu/gpu-initialization) | Select by required capabilities, not by browser name. |
-| Understand allocation and transfer cost | [GPU memory](/docs/api-guide/gpu/gpu-memory) | Keep intermediate data GPU-resident when possible. |
-| Upload or copy linear data | [GPU buffers](/docs/api-guide/gpu/gpu-buffers) | Choose an operation from access pattern and synchronization cost. |
-| Sample or render images | [GPU textures](/docs/api-guide/gpu/gpu-textures) | Format, usage, layout, and sampling must agree. |
-| Expose data to shaders | [GPU bindings](/docs/api-guide/gpu/gpu-bindings) | A stable ownership convention keeps interfaces composable. |
-| Render into a canvas or texture | [GPU rendering](/docs/api-guide/gpu/gpu-rendering) | Reuse resources and pipelines; encode only the work for this frame. |
-| Run compute or data analysis | [GPU data processing](/docs/api-guide/gpu/gpu-data-processing) | Pick the highest-level abstraction that preserves the control you need. |
-| Start from a small task | [Core GPU cookbook](/docs/api-guide/gpu/cookbook) | Copy one complete lifecycle, then expand it. |
-
-## Decisions and tradeoffs
-
-- **Core or Engine?** Use Core when resource, binding, pass, or submission behavior is central.
-  Use Engine when the task is naturally one or more reusable models.
-- **WebGPU or portable?** Provide both WGSL and GLSL paths when WebGL 2 is a requirement. Do
-  not assume that a WebGPU-only storage or compute feature has a transparent fallback.
-- **Immediate helper or encoder?** Prefer a helper for one independent update. Prefer explicit
-  encoding when copies, compute, and rendering must form one ordered submission.
-- **Readback or another GPU stage?** Keep data on the GPU unless JavaScript must consume the
-  result. Readbacks introduce latency and may force synchronization.
-
-## Common mistakes
-
-- Creating pipelines, large buffers, or textures on every frame instead of reusing them.
-- Omitting a required resource usage and discovering the mismatch only when encoding work.
-- Treating byte layout, shader value type, and binding location as the same concept.
-- Reading GPU results back merely to decide the next draw or dispatch.
-- Destroying borrowed resources, or forgetting to destroy application-owned resources.
-- Assuming Core schedules a frame loop or redraw policy; those remain application decisions.
-
-## Next steps
-
-- Use the [Core GPU cookbook](/docs/api-guide/gpu/cookbook) for short, copyable workflows.
-- Use the [Core API overview](/docs/api-reference/core) to map concepts to exact classes.
-- Move up to [Engine](/docs/api-guide/engine) when a managed `Model` is a better unit of work.
-- Add [GPU Core](/docs/api-reference/experimental/gpu-core) when several GPU operations
-  need dependency scheduling, transient reuse, indirect work, or bounded multi-frame execution.
+| Task | Guide |
+| --- | --- |
+| Decide who destroys a resource | [Resource ownership](./resource-ownership.md) |
+| Upload, copy, or read back data | [Buffers and memory](./gpu-memory.md) |
+| Describe what the shader reads | [Layouts and shader bindings](./gpu-memory-layouts.md) |
+| Upload images or use a video frame | [Textures and sampling](./gpu-textures.mdx) |
+| Encode a draw or dispatch and present a frame | [Commands, passes, and presentation](./gpu-commands.md) |
+| Configure visibility and masks | [Depth](./depth-buffers.md) and [Stencil](./stencil-buffers.md) |
+| Smooth edges and reduce shimmer | [Antialiasing](./gpu-antialiasing.mdx) |
+| Inspect a validation error or measure frame time | [Debugging and profiling](/docs/developer-guide/debugging) |

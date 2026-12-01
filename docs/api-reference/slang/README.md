@@ -6,6 +6,8 @@ description: Experimental Slang shader authoring for WebGL 2 and WebGPU, availab
 import {DocumentationBadge, DocumentationBadges} from '@site/src/components/docs/documentation-badges';
 import {SlangShadersExample} from '@site/src/examples';
 
+import {ModuleFeatureCard} from '@site/src/components/docs/foundation-docs';
+
 # Slang 🧪
 
 <div style={{margin: '1rem 0'}}>
@@ -19,6 +21,16 @@ import {SlangShadersExample} from '@site/src/examples';
 
 `@luma.gl/slang` transpiles a subset of Slang shader source to WGSL or GLSL. It runs in
 browsers and Node.js without runtime dependencies, a native compiler, or WebAssembly.
+
+## Feature card
+
+<ModuleFeatureCard features={[
+  {name: "Compile render shaders", outcome: "Generate WGSL or GLSL ES 3.00 from supported Slang source.", href: "#compile-your-first-shader"},
+  {name: "Compile compute shaders", outcome: "Target WebGPU compute and storage operations.", href: "#compatibility-and-limits"},
+  {name: "Integrate shader modules", outcome: "Use named imports and native WGSL or GLSL implementations.", href: "#named-imports-and-native-shader-contracts"},
+]} />
+
+[Compare rendering and visualization support](/docs/capabilities/rendering-visualization).
 
 The package explores a smaller compiler for web applications where download size matters.
 Note that the Slang project provides a fully featured [WebAssembly compiler](https://github.com/shader-slang/slang/blob/master/docs/building.md#webassembly-build)

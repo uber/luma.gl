@@ -21,6 +21,12 @@ not create a device or compile shaders itself.
 The generated Shaders API index at `/docs/api-reference/generated/shaders` contains every
 public descriptor, helper, built-in module, and type with source links.
 
+## Feature card
+
+<FoundationFeatureCard module="shaders" />
+
+[Compare backend support](/docs/capabilities/rendering-visualization).
+
 ## How the pieces fit together
 
 | Concept | Responsibility | Example |
@@ -110,10 +116,6 @@ the assembled WGSL/GLSL application that Engine submits.
 
 <FoundationTerminology module="shaders" />
 
-
-## Feature card
-
-<FoundationFeatureCard module="shaders" />
 
 ## Workflows
 

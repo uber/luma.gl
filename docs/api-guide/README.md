@@ -56,13 +56,13 @@ that works with both WebGPU and/or WebGL depending on which adapter modules are 
 
 Core responsibilities for any GPU library are to enable applications to perform:
 
-- [GPU initialization](/docs/api-guide/gpu/gpu-initialization) - Open a GPU device and query its capabilities
-- [GPU memory management](/docs/api-guide/gpu/gpu-memory) - Create, upload memory to and read from [Buffers](/docs/api-guide/gpu/gpu-buffers), [Textures](/docs/api-guide/gpu/gpu-textures) etc.
+- [GPU initialization](/docs/api-guide/gpu#create-a-device) - Open a GPU device and query its capabilities
+- [GPU memory management](/docs/api-guide/gpu/gpu-memory) - Create, upload memory to and read from [Buffers](/docs/api-guide/gpu/gpu-memory#storage-and-copies), [Textures](/docs/api-guide/gpu/gpu-textures) etc.
 - [GPU command encoding](/docs/api-guide/gpu/gpu-commands) - Decide when to use immediate resource helpers versus explicit `CommandEncoder` recording.
-- [GPU resource management](/docs/api-guide/gpu/gpu-resources) - Create `Shader`, `RenderPipeline`, `RenderPass` etc objects.
+- [GPU resource management](/docs/api-guide/gpu/resource-ownership#create-a-resource) - Create `Shader`, `RenderPipeline`, `RenderPass` etc objects.
 - [GPU binding management](/docs/api-guide/gpu/gpu-bindings) - Make attribute buffers, uniforms, textures, samplers available to GPU shaders.
-- [Shader execution / rendering](/docs/api-guide/gpu/gpu-rendering) - Drawing into textures, running compute shaders.
-- [GPU parameter management](/docs/api-guide/gpu/gpu-parameters) - Configuring blending, clipping, depth tests etc.
+- [Shader execution / rendering](/docs/api-guide/gpu/gpu-commands#draw-to-a-canvas) - Drawing into textures, running compute shaders.
+- [GPU parameter management](/docs/api-guide/gpu/gpu-commands#change-a-viewport-between-draws) - Configuring blending, clipping, depth tests etc.
 
 ## Shaders
 

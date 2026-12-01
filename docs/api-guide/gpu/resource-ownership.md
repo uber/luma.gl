@@ -1,7 +1,30 @@
+---
+description: Manage owned and borrowed resources, transfer ownership, and release device resources.
+---
+
+import {GpuGuideDocsTabs} from '@site/src/components/docs/gpu-guide-docs-tabs';
+
 # Resource ownership
 
 luma.gl resources have explicit lifetimes. An owner destroys its owned resources when it is
 destroyed. A borrower can use a resource, but does not control its lifetime.
+
+<GpuGuideDocsTabs group="lifecycle" active="resources" />
+
+## Create a resource
+
+1. **Choose the contract.** Decide format, byte size, dimensions, usage, and backend
+   compatibility before allocation.
+2. **Create.** Use the matching `Device` factory or pass-begin method.
+3. **Initialize.** Upload data immediately or encode an ordered copy.
+4. **Bind and use.** Connect the resource to compatible layouts, pipelines, and passes.
+5. **Update or reuse.** Change contents without reallocating when the resource contract remains
+   valid.
+6. **Replace deliberately.** Recreate when size, format, usage, or another structural property
+   changes.
+7. **Destroy owned resources.** Stop work that may reference them, then release them once.
+
+Create device resources through their device. Use the [Device reference](/docs/api-reference/core/device) for the creation methods and the [Buffer reference](/docs/api-reference/core/resources/buffer) for allocation options.
 
 ## Resource and DeviceResource
 
@@ -148,4 +171,4 @@ destroying the receiver. These attachment methods remain as deprecated compatibi
 
 See the [Resource reference](/docs/api-reference/core/resources/resource),
 [DeviceResource reference](/docs/api-reference/core/resources/device-resource), and
-[upgrade guide](/docs/upgrade-guide).
+[Upgrading](/docs/upgrade-guide).

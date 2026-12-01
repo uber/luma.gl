@@ -3,7 +3,7 @@
 Original vis.gl portable GPU resource abstractions informed by W3C WebGPU and Khronos WebGL. Standards compatibility is distinct from copied implementation code.
 
 The [repository license](./LICENSE) retains historical project notices.
-See [References and credits](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
+See [Attribution](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
 Separately installed dependencies retain their own licenses; this is not a transitive dependency inventory.
 
 ## regl

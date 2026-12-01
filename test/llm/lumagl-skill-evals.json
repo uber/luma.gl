@@ -39,7 +39,7 @@
       ],
       "canonicalSources": [
         "docs/developer-guide/installing.md",
-        "docs/api-guide/gpu/gpu-resources.md",
+        "docs/api-guide/gpu/resource-ownership.md",
         "docs/api-reference/core/resources/render-pipeline.md",
         "skills/lumagl/references/architecture.md"
       ]
@@ -60,7 +60,7 @@
       ],
       "canonicalSources": [
         "docs/api-guide/background/webgpu-vs-webgl.md",
-        "docs/api-guide/gpu/gpu-storage-buffers.md",
+        "docs/api-guide/gpu/gpu-memory-layouts.md",
         "docs/api-reference/core/device-features.mdx",
         "skills/lumagl/references/portability.md"
       ]
@@ -81,7 +81,7 @@
       ],
       "canonicalSources": [
         "docs/developer-guide/debugging.md",
-        "docs/api-guide/gpu/gpu-rendering.md",
+        "docs/api-guide/gpu/gpu-commands.md",
         "docs/developer/dev-tools/playwright.md",
         "skills/lumagl/references/debugging.md"
       ]
@@ -124,7 +124,7 @@
       "canonicalSources": [
         "docs/api-reference/core/resources/resource.md",
         "docs/api-reference/engine/model.md",
-        "docs/developer-guide/profiling.md",
+        "docs/developer-guide/debugging.md",
         "skills/lumagl/references/architecture.md"
       ]
     },
@@ -166,7 +166,7 @@
       "canonicalSources": [
         "AGENTS.md",
         "docs/developer/dev-tools/llm-friendly-test-setup.md",
-        "docs/developer-guide/testing.md",
+        "docs/developer-guide/contributing.md",
         "skills/lumagl/references/contributing.md"
       ]
     },

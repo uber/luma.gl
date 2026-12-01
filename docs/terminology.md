@@ -1,9 +1,9 @@
 ---
-title: luma.gl glossary
+title: Terminology
 description: Plain-language definitions for the GPU, rendering, shader, and command-graph terms used throughout luma.gl.
 ---
 
-# luma.gl glossary
+# Terminology
 
 This glossary gives luma.gl terms one canonical definition. Reference pages link here instead of
 redefining the same concept differently in every module.

@@ -3,7 +3,7 @@
 PhiloGL heritage; primitive generation is supplied by the separately installed math.gl geometry package. Historical Google TDL primitive contributions remain acknowledged in the public credits guide, rather than being described as source shipped by this package.
 
 The [repository license](./LICENSE) retains historical project notices.
-See [References and credits](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
+See [Attribution](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
 Separately installed dependencies retain their own licenses; this is not a transitive dependency inventory.
 
 ## PhiloGL
@@ -22,7 +22,7 @@ Full terms: [philogl](./licenses/philogl.txt).
 Apache Arrow and GeoArrow provide format and interoperability foundations. The separately installed apache-arrow dependency retains its Apache-2.0 license.
 
 The [repository license](./LICENSE) retains historical project notices.
-See [References and credits](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
+See [Attribution](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
 These notices accompany the engine package.
 Separately installed dependencies retain their own licenses.
 ## Effects
@@ -30,7 +30,7 @@ Separately installed dependencies retain their own licenses.
 Classic image filters derive from Evan Wallace’s glfx.js; LICENSE also retains three.js postprocessing attribution. FXAA comes through NVIDIA and Cesium.
 
 The [repository license](./LICENSE) retains historical project notices.
-See [References and credits](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
+See [Attribution](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
 Separately installed dependencies retain their own licenses; this is not a transitive dependency inventory.
 
 ## glfx.js
@@ -85,7 +85,7 @@ Full terms: [nvidia-fxaa](./licenses/nvidia-fxaa.txt).
 glTF interpretation follows Khronos specifications. Fixture provenance, licenses, revisions, and transformations are documented at modules/engine/test/gltf/data/README.md in the repository; test fixtures are not shipped by this package.
 
 The [repository license](./LICENSE) retains historical project notices.
-See [References and credits](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
+See [Attribution](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
 Separately installed dependencies retain their own licenses; this is not a transitive dependency inventory.
 
 
@@ -104,7 +104,7 @@ Full terms: [MIT license](./licenses/gltf-loader-ts.txt).
 Gaussian-splat rendering with Spark RAD opacity/support behavior adapted from World Labs.
 
 The [repository license](./LICENSE) retains historical project notices.
-See [References and credits](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
+See [Attribution](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
 These notices accompany the engine package.
 Separately installed dependencies retain their own licenses.
 
@@ -124,7 +124,7 @@ Full terms: [spark](./licenses/spark.txt).
 Text paths, extrusion, and font loading adapted from three.js; browser atlas utilities adapted from deck.gl. Font data has its own retained terms.
 
 The [repository license](./LICENSE) retains historical project notices.
-See [References and credits](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
+See [Attribution](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
 These notices accompany the published text package and local distributions.
 Separately installed dependencies retain their own licenses.
 

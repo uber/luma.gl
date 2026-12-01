@@ -18,7 +18,7 @@ This guide uses **WebGPU**, an existing luma.gl `device`, and three layers:
 - **`SceneRenderer`:** receives the camera, lights and target. It manages PBR models,
   batches compatible meshes and binds their evaluated transforms.
 
-For device setup, see [GPU initialization](/docs/api-guide/gpu/gpu-initialization).
+For device setup, see [GPU initialization](/docs/api-guide/gpu#create-a-device).
 
 ## 1. Describe the scene
 

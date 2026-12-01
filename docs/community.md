@@ -12,10 +12,6 @@ an OpenJS Foundation collaboration space that supports open governance and share
 stewardship of visualization projects. Community participation and technical
 contributions are welcome.
 
-There are many ways to help: report a problem, improve an explanation or example,
-review a change, or contribute code and tests. Whether your change is small or
-large, we welcome your perspective.
-
 <figure>
   <img src="/images/community/zurich-summit-2026.jpg" alt="Participants at the 2026 Open Visualization Collaborator Summit in Zürich" />
   <figcaption style={{textAlign: 'center'}}>Participants at the 2026 Open Visualization Collaborator Summit in Zürich.</figcaption>
