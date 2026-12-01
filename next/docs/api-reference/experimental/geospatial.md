@@ -13,7 +13,7 @@ The `@luma.gl/graph/gpu-geospatial` entry point provides small, side-effect-free
 * `GPUGridIndex`
 * `GPUPointSpatialQuery`
 
-These classes structurally implement `GPUCommandGraphContributor`. Calling `addToGraph()` declares work, but does not compile the graph, submit commands, allocate caller-visible outputs, or read results back. Projection and simple pairwise distance kernels accept caller-allocated `GraphDataView` objects or matching `GraphVectorView` objects. The nested-offset point-in-polygon and nearest-linestring APIs, grid index, and point query consume fixed-width flat `GraphDataView` objects in V1.
+These classes structurally implement `GPUCommandGraphContributor`. Calling `addToGraph()` declares work, but does not compile the graph, submit commands, allocate caller-visible outputs, or read results back. Projection and simple pairwise distance kernels accept caller-allocated `GPUGraphDataView` objects or matching `GPUGraphVectorView` objects. The nested-offset point-in-polygon and nearest-linestring APIs, grid index, and point query consume fixed-width flat `GPUGraphDataView` objects in V1.
 
 ```
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
@@ -168,13 +168,13 @@ All query outputs are caller-owned:
 ```
 type GPUSpatialQueryOutput = {
 
-  ids: GraphDataView<'uint32'>;
+  ids: GPUGraphDataView<'uint32'>;
 
-  count: GraphDataView<'uint32'>;
+  count: GPUGraphDataView<'uint32'>;
 
-  overflow: GraphDataView<'uint32'>;
+  overflow: GPUGraphDataView<'uint32'>;
 
-  totalCount?: GraphDataView<'uint32'>;
+  totalCount?: GPUGraphDataView<'uint32'>;
 
 };
 ```

@@ -110,7 +110,7 @@ Alternatively, supply `sourceIds` to compact an explicit ID vector. `sourceIds` 
 
 ## Chunked vectors[​](#chunked-vectors "Direct link to Chunked vectors")
 
-Predicates, source IDs, output masks, and outputs may each be atomic `GraphDataView<'uint32'>` values or `GraphVectorView<'uint32'>` values. Source-aligned masks and IDs must have equal logical length, while their atomic/vector boundaries may differ. Output only needs enough logical capacity and may use an independent topology. The workflow aligns rows by logical position, preserves caller-owned chunk boundaries, generates IDs in global order, and reports one vector-wide count; it never concatenates or repacks buffers.
+Predicates, source IDs, output masks, and outputs may each be atomic `GPUGraphDataView<'uint32'>` values or `GPUGraphVectorView<'uint32'>` values. Source-aligned masks and IDs must have equal logical length, while their atomic/vector boundaries may differ. Output only needs enough logical capacity and may use an independent topology. The workflow aligns rows by logical position, preserves caller-owned chunk boundaries, generates IDs in global order, and reports one vector-wide count; it never concatenates or repacks buffers.
 
 Output capacity must cover every source row. All views must belong to the target graph, and generated IDs must fit in `uint32`.
 

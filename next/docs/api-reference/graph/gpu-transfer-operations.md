@@ -78,7 +78,7 @@ Reusable SimpleGraph executes the same descriptions on WebGL or WebGPU. Its exis
 
 ## Copying concrete row views[​](#copying-concrete-row-views "Direct link to Copying concrete row views")
 
-When composing a `GPUCommandGraph`, supply the source and destination `GraphDataView` for a single chunk. The graph derives the copy accesses and workload from the views.
+When composing a `GPUCommandGraph`, supply the source and destination `GPUGraphDataView` for a single chunk. The graph derives the copy accesses and workload from the views.
 
 ```
 commandGraph.add({

@@ -8,13 +8,13 @@
 
 ## Choose storage, then choose a view[​](#choose-storage-then-choose-a-view "Direct link to Choose storage, then choose a view")
 
-| Layer                | Buffer-backed data                                | Textures                                                    |
-| -------------------- | ------------------------------------------------- | ----------------------------------------------------------- |
-| Program values       | `GPUGraphScalar`, `GPUGraphVector`                | `GPUGraphTexture`                                           |
-| Program subresources | Vector chunks describe logical partitions         | `GPUGraphTextureView` selects mip, layer, and aspect ranges |
-| Graph storage        | `GraphBufferHandle`                               | `GraphTextureHandle`                                        |
-| Graph views          | `GraphDataView`, ordered `GraphVectorView` chunks | `GraphTextureView`                                          |
-| Physical resources   | `Buffer`                                          | `Texture` and cached `TextureView` objects                  |
+| Layer                | Buffer-backed data                                      | Textures                                                       |
+| -------------------- | ------------------------------------------------------- | -------------------------------------------------------------- |
+| Program values       | `GPUGraphScalar`, `GPUGraphVector`                      | `GPUGraphTexture`                                              |
+| Program subresources | Vector chunks describe logical partitions               | `GPUGraphTextureViewRef` selects mip, layer, and aspect ranges |
+| Graph storage        | `GPUGraphBufferHandle`                                  | `GPUGraphTextureHandle`                                        |
+| Graph views          | `GPUGraphDataView`, ordered `GPUGraphVectorView` chunks | `GPUGraphTextureView`                                          |
+| Physical resources   | `Buffer`                                                | `Texture` and cached `TextureView` objects                     |
 
 A handle identifies storage. A view describes how an operation uses part of that storage. Creating a view does not allocate another buffer or texture, copy data, or transfer ownership. Derive views from one canonical handle when several passes access the same writable storage.
 
@@ -49,7 +49,7 @@ Buffer hazard tracking is conservative at the logical buffer-handle level. Textu
 
 ## Program textures and views[​](#program-textures-and-views "Direct link to Program textures and views")
 
-Program texture descriptors reuse `GraphTextureDescriptor` fields, including depth/stencil formats, arrays, cube textures, 3D textures, mip chains, and multisampling. Device support is checked during lowering. A descriptor does not promise that every format can be sampled, stored, or rendered on every device; the selected operation and device must support the intended usage.
+Program texture descriptors reuse `GPUGraphTextureAllocationDescriptor` fields, including depth/stencil formats, arrays, cube textures, 3D textures, mip chains, and multisampling. Device support is checked during lowering. A descriptor does not promise that every format can be sampled, stored, or rendered on every device; the selected operation and device must support the intended usage.
 
 ```
 import {Texture} from '@luma.gl/core';
@@ -107,7 +107,7 @@ const compilation = compiler.compile(program, {textures: {image: applicationText
 
 `external: true` means borrowed ordinary texture storage, not a WebGPU `ExternalTexture` image. The compilation binding is an optional default. An operation that uses this texture requires a compatible binding either there or in `compiled.encode(encoder, {parameters, textures: {image: currentTexture}})`. This permits swapping history or application-owned output textures without changing the logical program. Missing or incompatible active imports fail before node recording.
 
-`compilation.textures` maps IDs to `GraphTextureHandle`s, not physical textures or default views. Custom lowerers use `resolveTexture()` for storage identity and `resolveTextureView()` for an explicit selection (or a whole-texture default view). The compiler rejects foreign program texture objects even when their string IDs match. Views retain their source texture's format type.
+`compilation.textures` maps IDs to `GPUGraphTextureHandle`s, not physical textures or default views. Custom lowerers use `resolveTexture()` for storage identity and `resolveTextureView()` for an explicit selection (or a whole-texture default view). The compiler rejects foreign program texture objects even when their string IDs match. Views retain their source texture's format type.
 
 ## Sampling, attachments, and copies[​](#sampling-attachments-and-copies "Direct link to Sampling, attachments, and copies")
 

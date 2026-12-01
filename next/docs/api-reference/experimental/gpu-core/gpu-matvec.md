@@ -103,7 +103,7 @@ The matrix contains at least `rows * columns` packed `float32` values, `x` conta
 
 ## Physical chunks[​](#physical-chunks "Direct link to Physical chunks")
 
-Each operand accepts a `GraphDataView<'float32'>` or `GraphVectorView<'float32'>`. Their partitions are independent, and a matrix chunk can split a row. Logical column indices address the whole vector. Empty chunks and nonzero aligned byte offsets are supported.
+Each operand accepts a `GPUGraphDataView<'float32'>` or `GPUGraphVectorView<'float32'>`. Their partitions are independent, and a matrix chunk can split a row. Logical column indices address the whole vector. Empty chunks and nonzero aligned byte offsets are supported.
 
 Lowering borrows the original buffers and allocates no scratch or concatenated storage. Each input-chunk pair contributes to each output chunk. The first pass initializes the output; later passes accumulate, so encoding the same graph again replaces the previous result. Different partitions can change floating-point summation order.
 

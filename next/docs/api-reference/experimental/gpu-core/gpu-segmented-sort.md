@@ -6,7 +6,7 @@
 
 `GPUSegmentedSort` stably sorts many independent key/value domains that already reside in four packed GPU buffers. Each segment remains a separate comparison domain, but equal-width segments share one compute dispatch. One hundred three-row sorts therefore require one graph node and one dispatch, not one hundred individually encoded sorts.
 
-The primitive does not pack streaming chunks, allocate physical GPU buffers, submit commands, or read results back. Its inputs and outputs remain caller-owned `GraphDataView<'uint32'>` views.
+The primitive does not pack streaming chunks, allocate physical GPU buffers, submit commands, or read results back. Its inputs and outputs remain caller-owned `GPUGraphDataView<'uint32'>` views.
 
 ## At a glance
 
@@ -30,7 +30,7 @@ The primitive does not pack streaming chunks, allocate physical GPU buffers, sub
 Choose the contract that matches the source layout:
 
 * [`GPUSort`](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-sort.md) orders one complete packed domain, including larger inputs that need a multi-workgroup radix sort.
-* `GPUBatchSort` preserves independently allocated `GraphVectorView` chunks and selects an algorithm separately for each chunk. CORE WebGPU cannot bind arbitrarily many unrelated chunk buffers in one shader without explicitly repacking them.
+* `GPUBatchSort` preserves independently allocated `GPUGraphVectorView` chunks and selects an algorithm separately for each chunk. CORE WebGPU cannot bind arbitrarily many unrelated chunk buffers in one shader without explicitly repacking them.
 * `GPUSegmentedSort` orders independent domains that already share one parent buffer per key, payload, sorted-key, and sorted-payload stream. It never moves a value across segment boundaries and never overwrites padding between segments.
 
 Typical packed-segment workloads include mesh-local Morton permutations, tile-local ordering, spatial bins, and small independent partitions inside explicitly provisioned columnar storage.
@@ -136,13 +136,13 @@ type GPUSegmentedSortProps = {
 
   id?: string;
 
-  keys: GraphDataView<'uint32'>;
+  keys: GPUGraphDataView<'uint32'>;
 
-  values: GraphDataView<'uint32'>;
+  values: GPUGraphDataView<'uint32'>;
 
-  outputKeys: GraphDataView<'uint32'>;
+  outputKeys: GPUGraphDataView<'uint32'>;
 
-  outputValues: GraphDataView<'uint32'>;
+  outputValues: GPUGraphDataView<'uint32'>;
 
   segments: readonly GPUSortSegment[];
 

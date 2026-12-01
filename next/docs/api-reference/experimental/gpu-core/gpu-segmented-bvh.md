@@ -124,7 +124,7 @@ Both hierarchies occupy the `mesh-hierarchies-fused-refit-4` graph node. Their w
 ### `new GPUSegmentedBVH(props)`[​](#new-gpusegmentedbvhprops "Direct link to new-gpusegmentedbvhprops")
 
 ```
-type GPUBVHBoundsView = GraphDataView<'float32x2'> | GraphDataView<'float32x3'>;
+type GPUBVHBoundsView = GPUGraphDataView<'float32x2'> | GPUGraphDataView<'float32x3'>;
 
 
 
@@ -158,13 +158,13 @@ type GPUSegmentedBVHProps = {
 
   nodeMaxima: GPUBVHBoundsView;
 
-  nodeChildren: GraphDataView<'uint32x2'>;
+  nodeChildren: GPUGraphDataView<'uint32x2'>;
 
-  leafIds: GraphDataView<'uint32'>;
+  leafIds: GPUGraphDataView<'uint32'>;
 
-  counts: GraphDataView<'uint32'>;
+  counts: GPUGraphDataView<'uint32'>;
 
-  overflows: GraphDataView<'uint32'>;
+  overflows: GPUGraphDataView<'uint32'>;
 
   segments: readonly GPUBVHSegment[];
 

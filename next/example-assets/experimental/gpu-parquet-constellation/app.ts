@@ -8,8 +8,8 @@ import {AnimationLoopTemplate, Model} from '@luma.gl/engine';
 import {
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
-  type GraphBufferHandle,
-  type GraphDataView
+  type GPUGraphBufferHandle,
+  type GPUGraphDataView
 } from '@luma.gl/graph/gpu-graph';
 import {
   addGPUParquetEncodedPageBatchToGraph,
@@ -473,7 +473,7 @@ export default class GPUParquetConstellationAnimationLoopTemplate extends Animat
                 buffers[column]
               )
             ])
-          ) as Record<ParquetConstellationColumn, GraphBufferHandle>;
+          ) as Record<ParquetConstellationColumn, GPUGraphBufferHandle>;
           this.addDecodedPageCopies(decodeGraph, batch.columns, decoded.pages, destinationHandles);
           const graphCompileStartedAt = performance.now();
           compiledDecode = await decodeGraph.compileAsync();
@@ -510,7 +510,7 @@ export default class GPUParquetConstellationAnimationLoopTemplate extends Animat
     graph: GPUCommandGraph<undefined>,
     sourceColumns: readonly {path: readonly string[]}[],
     pages: readonly (GPUParquetDecodedPage | {mode: 'cpu-fallback'})[],
-    destinations: Record<ParquetConstellationColumn, GraphBufferHandle>
+    destinations: Record<ParquetConstellationColumn, GPUGraphBufferHandle>
   ): void {
     const destinationByteOffsets = new Map<ParquetConstellationColumn, number>();
     for (const page of pages) {
@@ -547,8 +547,8 @@ export default class GPUParquetConstellationAnimationLoopTemplate extends Animat
 
   private addPageCopy(
     graph: GPUCommandGraph<undefined>,
-    source: GraphDataView<'uint32'>,
-    destination: GraphBufferHandle,
+    source: GPUGraphDataView<'uint32'>,
+    destination: GPUGraphBufferHandle,
     destinationByteOffset: number,
     byteLength: number,
     id: string
@@ -679,7 +679,7 @@ export default class GPUParquetConstellationAnimationLoopTemplate extends Animat
           buffers[column]
         )
       ])
-    ) as Record<ParquetConstellationColumn, GraphBufferHandle>;
+    ) as Record<ParquetConstellationColumn, GPUGraphBufferHandle>;
     const uniforms = graph.importBuffer(
       {
         id: 'constellation-uniforms',

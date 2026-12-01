@@ -340,7 +340,7 @@ const compiledGraph = graph.compile(device, {outputs: {output: {type: 'vector', 
 const results = await compiledGraph.run({input: inputVector, scale: 2, output: outputVector});
 ```
 
-Expressions can also consume scalars produced by preceding `gpuDotProduct`, `gpuScalarLiteral`, `scalarArithmetic`, or `scalarCompare` operations without a host binding. Those scalar results can be selected as outputs and are returned as one-row GPUVectors. Internal vector outputs from `gpuMultiplyAdd` and `gpuSparseMatVec` are prepared before their consumers and can also be selected as results. MADD inherits its input chunk topology when no output topology is declared; other fixed-shape outputs use their declared dimensions.
+Expressions can also consume scalars produced by preceding `gpuDotProduct`, `gpuScalarLiteral`, `gpuScalarArithmetic`, or `gpuScalarCompare` operations without a host binding. Those scalar results can be selected as outputs and are returned as one-row GPUVectors. Internal vector outputs from `gpuMultiplyAdd` and `gpuSparseMatVec` are prepared before their consumers and can also be selected as results. MADD inherits its input chunk topology when no output topology is declared; other fixed-shape outputs use their declared dimensions.
 
 The full graph encodes expressions and its other operations into one command encoder and submits once. Its expression shaders are compiled once and take dimensions at execution. Resource preparation and command-graph lowering happen per run. Existing non-expression operations may still specialize their shaders for concrete dimensions. For reusable texture programs see [Graph texture values](https://luma.gl/next/docs/api-reference/graph/gpu-graph-textures.md).
 

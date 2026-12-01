@@ -75,7 +75,7 @@ graph.add(new GPUAncestorProjection({
 }));
 ```
 
-All three views are packed `GraphDataView<'uint32'>` values with identical logical row counts. For each source node:
+All three views are packed `GPUGraphDataView<'uint32'>` values with identical logical row counts. For each source node:
 
 * A visible node projects to its own stable source index.
 * A hidden node projects to its nearest visible canonical parent.

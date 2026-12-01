@@ -134,7 +134,7 @@ Use `segmentOffsets` as one list-offset level. A format adapter can run another 
 
 The operation performs three complete prefix scans plus one complete publication pass. It is most appropriate when several downstream stages reuse the resulting layout or when avoiding a CPU decode/readback/re-upload boundary matters more than a single lightweight CPU pass.
 
-The six slot-aligned views may independently be packed `GraphDataView<'uint32'>` or `GraphVectorView<'uint32'>` values. Their chunk boundaries may differ. Scans carry across chunks, including segments spanning multiple chunks; empty chunks do not introduce segments. Alignment borrows views without concatenating or copying source storage.
+The six slot-aligned views may independently be packed `GPUGraphDataView<'uint32'>` or `GPUGraphVectorView<'uint32'>` values. Their chunk boundaries may differ. Scans carry across chunks, including segments spanning multiple chunks; empty chunks do not introduce segments. Alignment borrows views without concatenating or copying source storage.
 
 `valueFlags.length` defines the active source range. Extra input capacity is ignored and extra slot-output capacity is left untouched. Re-encoding recomputes the layout and counts from current flags. Only the first logical row initializes the implicit segment, and only the final logical row publishes its terminal offset.
 

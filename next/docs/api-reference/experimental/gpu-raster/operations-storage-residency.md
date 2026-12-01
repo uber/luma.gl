@@ -338,7 +338,7 @@ The optional **REGION METRICS** inspector selects one converged dense region and
 
 ## Raster bands and validity[​](#raster-bands-and-validity "Direct link to Raster bands and validity")
 
-`GPURaster` combines caller-owned bands with explicit width, height, affine pixel transform, pixel interpretation, optional coordinate-reference-system identity, overview level, and tile origin. Supported scalar formats are `float32`, `uint32`, and `sint32`. A band uses exactly one borrowed representation: a packed `GraphDataView` buffer or a compatible single-mip texture view.
+`GPURaster` combines caller-owned bands with explicit width, height, affine pixel transform, pixel interpretation, optional coordinate-reference-system identity, overview level, and tile origin. Supported scalar formats are `float32`, `uint32`, and `sint32`. A band uses exactly one borrowed representation: a packed `GPUGraphDataView` buffer or a compatible single-mip texture view.
 
 Band metadata can define:
 

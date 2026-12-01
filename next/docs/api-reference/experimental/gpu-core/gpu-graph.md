@@ -107,7 +107,7 @@ const commandGraph = compilation.graph;
 
 Arrays are root-level construction sugar. `composite` preserves semantic grouping.
 
-Graph values and operation definitions include `GPUGraphScalar`, `GPUGraphVector`, `GPUGraphTexture`, `GPUGraphTextureView`, `gpuScalarLiteral`, `scalarArithmetic`, `scalarCompare`, `gpuMultiplyAdd`, `gpuDotProduct`, `GPUGraphCSRMatrix`, and `gpuSparseMatVec`. The WebGPU `GPUGraphCompiler` lowers these built-ins using explicit `GPUGraphOperationLowering` descriptors; custom semantic operation types can supply an equally explicit backend lowering.
+Graph values and operation definitions include `GPUGraphScalar`, `GPUGraphVector`, `GPUGraphTexture`, `GPUGraphTextureViewRef`, `gpuScalarLiteral`, `gpuScalarArithmetic`, `gpuScalarCompare`, `gpuMultiplyAdd`, `gpuDotProduct`, `GPUGraphCSRMatrix`, and `gpuSparseMatVec`. The WebGPU `GPUGraphCompiler` lowers these built-ins using explicit `GPUGraphOperationLowering` descriptors; custom semantic operation types can supply an equally explicit backend lowering.
 
 ## Hard boundary[​](#hard-boundary "Direct link to Hard boundary")
 
@@ -192,14 +192,14 @@ const compilation = new GPUGraphCompiler(device).compile(graph, {
 
 const chunks = compilation.vectors.get(input.id).chunks;
 
-// Each descriptor has offset (logical rows), length, and data (a physical GraphDataView).
+// Each descriptor has offset (logical rows), length, and data (a physical GPUGraphDataView).
 ```
 
 Bindings accept a `GPUVectorLike` (including `GPUVector`), a single `GPUData`, or a readonly `GPUData[]`. Raw `Buffer` bindings must be wrapped in `GPUData` with explicit format and layout. Import preserves physical buffers, byte offsets, row strides, empty chunks, and source order. Shared physical buffers share graph hazard tracking. Imports borrow storage; destroying a compiled program does not destroy the source.
 
-Both `GPUVector.chunks` and `GraphVectorView.chunks` use the same metadata definition. A descriptor's `data` holds canonical physical format, byte offset, byte stride and row payload size. Compiler bindings snapshot the current source chunks; later appends require recompilation to participate.
+Both `GPUVector.chunks` and `GPUGraphVectorView.chunks` use the same metadata definition. A descriptor's `data` holds canonical physical format, byte offset, byte stride and row payload size. Compiler bindings snapshot the current source chunks; later appends require recompilation to participate.
 
-`resolveVector()` and `compilation.vectors` always return `GraphVectorView`. Explicit transient `chunkLengths` are retained; otherwise the compiler partitions transients to fit the device's storage-buffer binding capacity. External bindings must match logical format and length, and must match explicit chunk lengths when supplied. They are never repacked to satisfy a declaration.
+`resolveVector()` and `compilation.vectors` always return `GPUGraphVectorView`. Explicit transient `chunkLengths` are retained; otherwise the compiler partitions transients to fit the device's storage-buffer binding capacity. External bindings must match logical format and length, and must match explicit chunk lengths when supplied. They are never repacked to satisfy a declaration.
 
 MADD intersects source and destination chunk boundaries through borrowed views. Dot product sums chunk partials into one scalar, resetting the result on every invocation. These lowerings retain per-node dispatch geometry for GPU predicates. Neither requires matching source batches or a contiguous copy. Current numeric kernels require packed float32 rows; strided layout can be bound and inspected but is rejected by kernels that do not support it.
 
@@ -207,7 +207,7 @@ CSR SpMV resolves all operands as graph vectors. Row offsets, nonzero columns/va
 
 ### Shared vector shape[​](#shared-vector-shape "Direct link to Shared vector shape")
 
-`GPUVectorLike<Format, Data>` is the structural, read-only contract for an ordered vector. Its required fields are `length` and `data`; `format` can be inferred from nonempty chunks. Optional aggregate metadata is inferred during graph import. `GPUVector` and `GraphVectorView` implement this contract using their respective physical and graph-managed chunk types. It carries no allocation or destruction methods, so other implementations do not need to subclass `GPUVector`.
+`GPUVectorLike<Format, Data>` is the structural, read-only contract for an ordered vector. Its required fields are `length` and `data`; `format` can be inferred from nonempty chunks. Optional aggregate metadata is inferred during graph import. `GPUVector` and `GPUGraphVectorView` implement this contract using their respective physical and graph-managed chunk types. It carries no allocation or destruction methods, so other implementations do not need to subclass `GPUVector`.
 
 WebGPU graph bindings accept structural vectors whose chunks are `GPUData`, without creating an intermediate `GPUVector` wrapper:
 

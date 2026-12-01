@@ -88,6 +88,6 @@ The operation contributes one exclusive scan, one publication pass per aligned s
 
 ## Chunking and reuse[​](#chunking-and-reuse "Direct link to Chunking and reuse")
 
-Slot-aligned views may independently be atomic views or `GraphVectorView`s with different partitions. Every view must cover `elementFlags.length`; extra capacity is ignored and unwritten. Alignment borrows subviews from durable source pages without repacking their buffers. Segment indices and element offsets carry across chunks, and the operation publishes one global offset stream and count. This is important for repeated formats such as Parquet, where a logical row may begin on one page and continue on the next. The command graph can still compile once and rebind compatible imported page buffers on later executions.
+Slot-aligned views may independently be atomic views or `GPUGraphVectorView`s with different partitions. Every view must cover `elementFlags.length`; extra capacity is ignored and unwritten. Alignment borrows subviews from durable source pages without repacking their buffers. Segment indices and element offsets carry across chunks, and the operation publishes one global offset stream and count. This is important for repeated formats such as Parquet, where a logical row may begin on one page and continue on the next. The command graph can still compile once and rebind compatible imported page buffers on later executions.
 
 `segmentOffsets` remains one atomic destination for the global offset list; chunked list-offset output is follow-up work.

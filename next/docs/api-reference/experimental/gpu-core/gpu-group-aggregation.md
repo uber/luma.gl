@@ -109,9 +109,9 @@ type GPUGroupAggregationProps = {
 
   id?: string;
 
-  keys: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  keys: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
 
-  mask?: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  mask?: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
 
   maxMeanScratchBytes?: number;
 
@@ -119,13 +119,13 @@ type GPUGroupAggregationProps = {
 
 } & (
 
-  | {output: GraphDataView<'uint32'>; operation?: 'count'; values?: never}
+  | {output: GPUGraphDataView<'uint32'>; operation?: 'count'; values?: never}
 
   | {
 
-      values: GraphDataView<'float32'> | GraphVectorView<'float32'>;
+      values: GPUGraphDataView<'float32'> | GPUGraphVectorView<'float32'>;
 
-      output: GraphDataView<'float32'>;
+      output: GPUGraphDataView<'float32'>;
 
       operation: 'sum' | 'min' | 'max' | 'mean';
 

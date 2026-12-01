@@ -4,7 +4,7 @@
 
 ## Overview[​](#overview "Direct link to Overview")
 
-`GPUFFT2D` adds an out-of-place two-dimensional complex fast Fourier transform to a `GPUCommandGraph`. It accepts borrowed `GraphDataView<'float32x2'>` or `GraphVectorView<'float32x2'>` operands and declares graph-owned scratch. The compiled graph owns kernels and immutable pass parameters. Encoding never submits work or reads values back.
+`GPUFFT2D` adds an out-of-place two-dimensional complex fast Fourier transform to a `GPUCommandGraph`. It accepts borrowed `GPUGraphDataView<'float32x2'>` or `GPUGraphVectorView<'float32x2'>` operands and declares graph-owned scratch. The compiled graph owns kernels and immutable pass parameters. Encoding never submits work or reads values back.
 
 Contiguous batches use the existing 8-by-8 kernel with one transform per dispatch-depth slice. Independently chunked operands use two reusable, single-transform scratch fields. Only active spans are copied into algorithm scratch; source chunks keep their storage, offsets and ownership.
 
@@ -120,9 +120,9 @@ type GPUFFT2DProps = {
 
   id?: string;
 
-  input: GraphDataView<'float32x2'> | GraphVectorView<'float32x2'>;
+  input: GPUGraphDataView<'float32x2'> | GPUGraphVectorView<'float32x2'>;
 
-  output: GraphDataView<'float32x2'> | GraphVectorView<'float32x2'>;
+  output: GPUGraphDataView<'float32x2'> | GPUGraphVectorView<'float32x2'>;
 
   width: number;
 

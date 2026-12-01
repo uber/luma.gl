@@ -66,22 +66,22 @@ type GPUHistogramProps<T extends 'uint32' | 'sint32' | 'float32'> = {
 
   id?: string;
 
-  input: GraphDataView<T> | GraphVectorView<T>;
+  input: GPUGraphDataView<T> | GPUGraphVectorView<T>;
 
-  output: GraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
 
 } &
 
   (
 
-    | {domain: readonly [number, number] | GraphDataView<T> | 'auto'; edges?: never}
+    | {domain: readonly [number, number] | GPUGraphDataView<T> | 'auto'; edges?: never}
 
-    | {edges: readonly number[] | GraphDataView<T>; domain?: never}
+    | {edges: readonly number[] | GPUGraphDataView<T>; domain?: never}
 
   );
 ```
 
-For a `GraphVectorView`, the histogram preserves the ordered input topology: it does not pack, concatenate, or rewrite chunks. The output is cleared once, then each non-empty aligned `GraphDataView` span accumulates into the same bins in source order. Empty chunks add no accumulation pass.
+For a `GPUGraphVectorView`, the histogram preserves the ordered input topology: it does not pack, concatenate, or rewrite chunks. The output is cleared once, then each non-empty aligned `GPUGraphDataView` span accumulates into the same bins in source order. Empty chunks add no accumulation pass.
 
 Explicit domains and edges accept interleaved scalar columns directly. Automatic domains require packed input because the inserted generic extent reduction currently consumes packed scalars.
 

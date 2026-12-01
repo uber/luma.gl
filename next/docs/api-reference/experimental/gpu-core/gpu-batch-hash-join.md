@@ -4,7 +4,7 @@
 
 ## Overview[​](#overview "Direct link to Overview")
 
-`GPUBatchHashJoin` preserves `GraphVectorView` chunk boundaries while joining every left batch against one shared `GPUHashIndex`. Each input chunk has an independent pair-output capacity, required count, overflow flag, and four-row probe-statistics block. Empty chunks remain present and no match can spill into a neighboring batch.
+`GPUBatchHashJoin` preserves `GPUGraphVectorView` chunk boundaries while joining every left batch against one shared `GPUHashIndex`. Each input chunk has an independent pair-output capacity, required count, overflow flag, and four-row probe-statistics block. Empty chunks remain present and no match can spill into a neighboring batch.
 
 This contract is designed for streaming record batches, Arrow chunks, tiles, partitions, and incremental uploads where the boundary is part of the data model rather than an implementation detail. It reuses `GPUHashJoin` per chunk; it does not concatenate, repack, submit, or read back.
 
@@ -21,7 +21,7 @@ For one global compacted result across independently partitioned input and outpu
 | **Expected work**        | One bounded lookup and stable compaction workflow per chunk.                                                  |
 | **Chunks**               | Preserves empty and uneven chunks; matches never spill into a neighboring chunk.                              |
 | **Conditions / budgets** | May be conditioned with its dependent branch; encoding, submission, and publication remain application-owned. |
-| **Neighborhood**         | GPUBatchHashIndex + left GraphVectorView → GPUBatchHashJoin → grouped or rendered pairs.                      |
+| **Neighborhood**         | GPUBatchHashIndex + left GPUGraphVectorView → GPUBatchHashJoin → grouped or rendered pairs.                   |
 
 **Cost**Output capacity, index load factor, and unmatched-key probe length.
 

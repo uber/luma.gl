@@ -32,7 +32,7 @@ The single-argument form accepts a step or a nested array of steps.
 | Step                        | What you supply                                                             | When to use it                                                                                                         |
 | --------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `GPUGraphOperationInstance` | An `id`, a semantic `type`, and optionally metadata and a resource contract | Describe work such as `gpuExpression.bind(props)` and let the compiler lower it.                                       |
-| `GPUGraphCommandProducer`   | `getCommandNodes(graph)` returning a list of `GPUGraphNode` values          | Supply explicit commands or compose other producers. The method can use the target graph to declare scratch resources. |
+| `GPUGraphCommandProducer`   | `getCommandNodes(graph)` returning a list of `GPUCommandGraphEntry` values  | Supply explicit commands or compose other producers. The method can use the target graph to declare scratch resources. |
 
 A producer with fixed children can omit the graph argument. Here a single authoring step groups two producers. At compilation the command graph visits their children in order until it reaches concrete compute, render, or copy commands.
 
@@ -106,15 +106,15 @@ Supply `scale` at execution. Multiply-add allocates `y` with the capacity and ch
 | `gpuCommand`                     | `GPUCommandProps`                                      |
 | `cpuCallback`                    | `CPUCallbackProps`. The callback executes on the host. |
 
-| Compiler authoring definition       | Configuration type                                                                           |
-| ----------------------------------- | -------------------------------------------------------------------------------------------- |
-| `gpuIf`, `gpuLoop`                  | `GPUIfProps`, `GPULoopProps`                                                                 |
-| `gpuScalarLiteral`                  | `GPUScalarLiteralProps`                                                                      |
-| `scalarArithmetic`, `scalarCompare` | `GPUScalarArithmeticProps`, `GPUScalarCompareProps`                                          |
-| `gpuMultiplyAdd`, `gpuDotProduct`   | `GPUMultiplyAddProps`, `GPUDotProductProps`. Both accept named bindings or compiler handles. |
-| `gpuSparseMatVec`                   | `GPUSparseMatVecProps`                                                                       |
-| `gpuRender`                         | `GPURenderProps`                                                                             |
-| `composite`                         | An array of steps and optional `GPUGraphCompositeProps`. Also available from `/gpu-graph`.   |
+| Compiler authoring definition             | Configuration type                                                                           |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `gpuIf`, `gpuLoop`                        | `GPUIfProps`, `GPULoopProps`                                                                 |
+| `gpuScalarLiteral`                        | `GPUScalarLiteralProps`                                                                      |
+| `gpuScalarArithmetic`, `gpuScalarCompare` | `GPUScalarArithmeticProps`, `GPUScalarCompareProps`                                          |
+| `gpuMultiplyAdd`, `gpuDotProduct`         | `GPUMultiplyAddProps`, `GPUDotProductProps`. Both accept named bindings or compiler handles. |
+| `gpuSparseMatVec`                         | `GPUSparseMatVecProps`                                                                       |
+| `gpuRender`                               | `GPURenderProps`                                                                             |
+| `composite`                               | An array of steps and optional `GPUGraphCompositeProps`. Also available from `/gpu-graph`.   |
 
 Use `graph.add(definition, props)` for a top-level step in `GPUGraph`. Use `definition.bind(props)` to create a step for a conditional, a loop, a group, or a compatible `GPUSimpleGraph`. Existing constructors with equivalent definitions are deprecated; their returned instance types still describe bound work.
 
@@ -255,13 +255,13 @@ The graph manages the intermediate `above` flags. After submission, destroy both
 
 At the top level, use `graph.add(definition, props)`. Inside an array, conditional, or loop, use `definition.bind(props)` to place a step in its parent's body. Keep the original operation IDs to preserve their names in diagnostics.
 
-| Deprecated constructor                                                    | Definition                                                                             |
-| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `GPUCompositeOperation`                                                   | `composite.bind(steps, {id})`                                                          |
-| `GPUConditionalOperation`, `GPULoopOperation`                             | `gpuIf`, `gpuLoop`                                                                     |
-| `GPUGraphScalarLiteral`, `GPUGraphScalarOperation`                        | `gpuScalarLiteral`, then choose `scalarArithmetic` or `scalarCompare` for the operator |
-| `GPUGraphSpMV`, `GPUGraphVectorMADD`, `GPUGraphDotProduct`                | `gpuSparseMatVec`, `gpuMultiplyAdd`, `gpuDotProduct`                                   |
-| `GPUGraphGroupAggregation`, `GPUGraphReduction`                           | `gpuGroupAggregate`, `gpuReduce`                                                       |
-| `GPUUploadOperation`, `GPUCopyOperation`, `GPUCompactionOperation`        | `gpuUpload`, `gpuCopy`, `gpuCompact`                                                   |
-| `GPUExpressionOperation`, `GPUCPUOperation`                               | `gpuExpression`, `cpuCallback`                                                         |
-| `GPUCommandOperation`, `GPURenderOperation`, `GPUFullscreenDrawOperation` | `gpuCommand`, `gpuRender`, `gpuDrawFullscreen`                                         |
+| Deprecated constructor                                                    | Definition                                                                                   |
+| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `GPUCompositeOperation`                                                   | `composite.bind(steps, {id})`                                                                |
+| `GPUConditionalOperation`, `GPULoopOperation`                             | `gpuIf`, `gpuLoop`                                                                           |
+| `GPUGraphScalarLiteral`, `GPUGraphScalarOperation`                        | `gpuScalarLiteral`, then choose `gpuScalarArithmetic` or `gpuScalarCompare` for the operator |
+| `GPUGraphSpMV`, `GPUGraphVectorMADD`, `GPUGraphDotProduct`                | `gpuSparseMatVec`, `gpuMultiplyAdd`, `gpuDotProduct`                                         |
+| `GPUGraphGroupAggregation`, `GPUGraphReduction`                           | `gpuGroupAggregate`, `gpuReduce`                                                             |
+| `GPUUploadOperation`, `GPUCopyOperation`, `GPUCompactionOperation`        | `gpuUpload`, `gpuCopy`, `gpuCompact`                                                         |
+| `GPUExpressionOperation`, `GPUCPUOperation`                               | `gpuExpression`, `cpuCallback`                                                               |
+| `GPUCommandOperation`, `GPURenderOperation`, `GPUFullscreenDrawOperation` | `gpuCommand`, `gpuRender`, `gpuDrawFullscreen`                                               |

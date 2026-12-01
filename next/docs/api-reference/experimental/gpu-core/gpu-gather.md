@@ -53,7 +53,7 @@ Rows are copied as 32-bit words. This preserves the bit representation of fixed-
 
 ## Batching contract[​](#batching-contract "Direct link to Batching contract")
 
-`source`, `indices`, and `output` accept either `GraphDataView` or `GraphVectorView`, independently. Source indices address the global logical source row, including across chunk boundaries. The source length may differ from the index count. Index order and duplicate indices are preserved.
+`source`, `indices`, and `output` accept either `GPUGraphDataView` or `GPUGraphVectorView`, independently. Source indices address the global logical source row, including across chunk boundaries. The source length may differ from the index count. Index order and duplicate indices are preserved.
 
 Output capacity must cover the index count. Only that prefix is written; spare rows and padding remain untouched. Empty indices perform no writes. An empty source fills the active destination with invalid rows. Empty chunks do not contribute logical rows. Every encoding rebuilds results, so source values and indices may change without recompiling when their layout stays fixed.
 

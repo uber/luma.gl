@@ -51,7 +51,7 @@ graph.add(new GPUTranspose({
 }));
 ```
 
-`input` and `output` accept packed, four-byte-aligned `GraphDataView` or `GraphVectorView` values with the same scalar format. Supported formats are `float32`, `sint32`, and `uint32`. Each operand must contain at least `rows * columns` elements. Source and destination chunks must use separate graph buffers, and output chunks must not overlap one another.
+`input` and `output` accept packed, four-byte-aligned `GPUGraphDataView` or `GPUGraphVectorView` values with the same scalar format. Supported formats are `float32`, `sint32`, and `uint32`. Each operand must contain at least `rows * columns` elements. Source and destination chunks must use separate graph buffers, and output chunks must not overlap one another.
 
 The input uses row-major indexing `input[row * columns + column]`. The output has shape `columns` by `rows` and uses `output[column * rows + row]`.
 

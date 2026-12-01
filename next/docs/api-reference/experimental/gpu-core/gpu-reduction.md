@@ -44,11 +44,11 @@ type GPUReductionProps<T extends 'uint32' | 'sint32' | 'float32'> = {
 
   id?: string;
 
-  input: GraphDataView<T> | GraphVectorView<T>;
+  input: GPUGraphDataView<T> | GPUGraphVectorView<T>;
 
-  mask?: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  mask?: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
 
-  output: GraphDataView<T>;
+  output: GPUGraphDataView<T>;
 
   operation: 'sum' | 'min' | 'max' | 'extent';
 
@@ -57,7 +57,7 @@ type GPUReductionProps<T extends 'uint32' | 'sint32' | 'float32'> = {
 
 `sum`, `min`, and `max` require one output row; `extent` writes `[minimum, maximum]` and requires two. Inputs and outputs use separate caller-owned buffers. Hierarchical scratch is graph-owned.
 
-For a `GraphVectorView`, each non-empty `GraphDataView` chunk is reduced independently into graph-owned partial storage, followed by one global reduction. Chunk order and storage remain unchanged; no input is packed or concatenated. An all-empty vector follows the same zero-result behavior as an empty data view.
+For a `GPUGraphVectorView`, each non-empty `GPUGraphDataView` chunk is reduced independently into graph-owned partial storage, followed by one global reduction. Chunk order and storage remain unchanged; no input is packed or concatenated. An all-empty vector follows the same zero-result behavior as an empty data view.
 
 Integer sums wrap to 32 bits. Floating sums use a 256-way hierarchical reduction. Floating minimum, maximum, and extent ignore NaN and infinity. Empty inputs and all-invalid floating inputs produce zero.
 

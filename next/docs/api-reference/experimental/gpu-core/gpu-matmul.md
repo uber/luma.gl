@@ -127,7 +127,7 @@ All matrices are packed row-major `float32`. Edge tiles are bounds-checked, so d
 
 ## Physical chunks[​](#physical-chunks "Direct link to Physical chunks")
 
-`left`, `right`, and `output` each accept a `GraphDataView<'float32'>` or `GraphVectorView<'float32'>`. Their partitions can differ and can split rows or tiles. Empty chunks and nonzero aligned byte offsets are supported.
+`left`, `right`, and `output` each accept a `GPUGraphDataView<'float32'>` or `GPUGraphVectorView<'float32'>`. Their partitions can differ and can split rows or tiles. Empty chunks and nonzero aligned byte offsets are supported.
 
 Each source-chunk pair contributes through the existing 16×16 workgroup tiles, using global matrix coordinates and bounds-checked chunk loads. Output passes cover the rows intersecting each destination chunk and store only that chunk's elements. Workgroup memory retains tile reuse; no scratch buffers or concatenated caller storage are allocated.
 

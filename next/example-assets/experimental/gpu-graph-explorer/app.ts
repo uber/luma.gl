@@ -13,7 +13,7 @@ import {
 import {
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
-  type GraphBufferUse,
+  type GPUGraphBufferUse,
   GPUReadbackRing,
   type GPUReadbackTicket
 } from '@luma.gl/graph/gpu-graph';
@@ -692,7 +692,7 @@ export default class GPUGraphExplorerAnimationLoopTemplate extends AnimationLoop
     this.frameColorId = color.id;
     this.frameDepthId = depth.id;
 
-    const resources: GraphBufferUse[] = [
+    const resources: GPUGraphBufferUse[] = [
       {buffer: positions, usage: 'storage-read'},
       {buffer: importance, usage: 'storage-read'},
       {buffer: componentLabels, usage: 'storage-read'},

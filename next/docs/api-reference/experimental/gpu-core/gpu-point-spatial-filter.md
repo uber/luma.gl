@@ -128,7 +128,7 @@ Omit `candidates` to dispatch the identical exact predicate over every source po
 
 ## Chunked storage[​](#chunked-storage "Direct link to Chunked storage")
 
-`positions`, `outputMask`, and `candidates.ids` accept atomic `GraphDataView` or chunked `GraphVectorView` resources. Positions and masks have equal logical lengths; their boundaries and candidate-ID boundaries may differ. IDs address the complete source vector, not a candidate chunk or position chunk. Duplicate candidates set the same mask row; out-of-range IDs are ignored. Candidate count is clamped to the total ID capacity across all chunks, and producer overflow is propagated even for empty source or candidate vectors.
+`positions`, `outputMask`, and `candidates.ids` accept atomic `GPUGraphDataView` or chunked `GPUGraphVectorView` resources. Positions and masks have equal logical lengths; their boundaries and candidate-ID boundaries may differ. IDs address the complete source vector, not a candidate chunk or position chunk. Duplicate candidates set the same mask row; out-of-range IDs are ignored. Candidate count is clamped to the total ID capacity across all chunks, and producer overflow is propagated even for empty source or candidate vectors.
 
 Unindexed execution borrows aligned position/mask spans. Indexed execution visits each candidate chunk for each aligned source span and filters IDs to that span's global row range. Neither path allocates packed buffers or scratch. Query, count, and overflow metadata remain atomic views. Empty chunks emit no data work, but overflow is still initialized on every encoding. Writable views must not overlap inputs or other outputs; each active binding must fit the device limit.
 

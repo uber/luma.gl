@@ -14,7 +14,11 @@ Built-in effect configuration types use the `EffectOptions` suffix, such as `Blo
 
 ### Graph fullscreen draws[​](#graph-fullscreen-draws "Direct link to Graph fullscreen draws")
 
-Use `GPUFullscreenDrawOperation` and `GPUFullscreenDrawOperationProps` from `@luma.gl/graph`. The operation type is now `fullscreen-draw`. Its WGSL fragment source, named inputs, parameters, and output descriptor work as before.
+Use `gpuDrawFullscreen` and `GPUDrawFullscreenProps` from `@luma.gl/graph/gpu-graph`. Add the operation with `graph.add(gpuDrawFullscreen, props)`. Its operation type is `fullscreen-draw`.
+
+### Graph texture views[​](#graph-texture-views "Direct link to Graph texture views")
+
+In 10.0.1, use `GPUGraphTextureViewRef` for the semantic selection called `GPUGraphTextureView` in 10.0.0. The command graph view called `GraphTextureView` in 10.0.0 is now `GPUGraphTextureView`. Create it with `GPUCommandGraph.createTextureView()`.
 
 ### Package imports[​](#package-imports "Direct link to Package imports")
 

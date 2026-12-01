@@ -4,7 +4,7 @@
 
 ## Overview[​](#overview "Direct link to Overview")
 
-`GPUBatchHashIndex` builds one fixed-capacity `uint32` key/value index from an ordered `GraphVectorView`. Every source chunk retains its existing GPU buffer, physical offset, and record batch boundary. The index clears its shared table once, processes chunks in source order, and publishes one cumulative set of build diagnostics without CPU readback or implicit concatenation.
+`GPUBatchHashIndex` builds one fixed-capacity `uint32` key/value index from an ordered `GPUGraphVectorView`. Every source chunk retains its existing GPU buffer, physical offset, and record batch boundary. The index clears its shared table once, processes chunks in source order, and publishes one cumulative set of build diagnostics without CPU readback or implicit concatenation.
 
 The result implements the same `GPUHashIndexView` contract as `GPUHashIndex`, so `GPUHashIndexQuery`, `GPUHashJoin`, and `GPUBatchHashJoin` can query it without knowing whether its right-side source occupied one buffer or many preserved record batches.
 
@@ -19,7 +19,7 @@ The result implements the same `GPUHashIndexView` contract as `GPUHashIndex`, so
 | **Expected work**        | Linear in source rows, with probe work bounded by table capacity and maximum probe count.                     |
 | **Chunks**               | Processes chunks in source order without concatenating their buffers.                                         |
 | **Conditions / budgets** | May be conditioned with its dependent branch; encoding, submission, and publication remain application-owned. |
-| **Neighborhood**         | GraphVectorView keys/values → GPUBatchHashIndex → lookup, join, or dictionary resolution.                     |
+| **Neighborhood**         | GPUGraphVectorView keys/values → GPUBatchHashIndex → lookup, join, or dictionary resolution.                  |
 
 **Cost**Load factor and key distribution dominate probe count.
 
@@ -67,17 +67,17 @@ new GPUBatchHashIndex({
 });
 ```
 
-| Property        | Purpose                                                                                     |
-| --------------- | ------------------------------------------------------------------------------------------- |
-| `keys`          | Ordered packed `GraphVectorView<'uint32'>`; original chunks and empty batches are retained. |
-| `values`        | Optional packed value vector with exactly the same ordered chunk topology as `keys`.        |
-| `validity`      | Optional aligned `uint32` validity vector; zero skips a source row and nonzero includes it. |
-| `firstValues`   | Optional generated row-ID base for each chunk; cannot be combined with explicit `values`.   |
-| `tableKeys`     | Caller-owned packed unsigned key table with a positive power-of-two capacity.               |
-| `tableValues`   | Caller-owned value table with exactly the same capacity as `tableKeys`.                     |
-| `statistics`    | Caller-owned packed unsigned view containing at least six cumulative counters.              |
-| `maxProbeCount` | Maximum slots examined per included input row; defaults to the table capacity.              |
-| `id`            | Optional prefix used to name initialization and per-chunk graph commands.                   |
+| Property        | Purpose                                                                                        |
+| --------------- | ---------------------------------------------------------------------------------------------- |
+| `keys`          | Ordered packed `GPUGraphVectorView<'uint32'>`; original chunks and empty batches are retained. |
+| `values`        | Optional packed value vector with exactly the same ordered chunk topology as `keys`.           |
+| `validity`      | Optional aligned `uint32` validity vector; zero skips a source row and nonzero includes it.    |
+| `firstValues`   | Optional generated row-ID base for each chunk; cannot be combined with explicit `values`.      |
+| `tableKeys`     | Caller-owned packed unsigned key table with a positive power-of-two capacity.                  |
+| `tableValues`   | Caller-owned value table with exactly the same capacity as `tableKeys`.                        |
+| `statistics`    | Caller-owned packed unsigned view containing at least six cumulative counters.                 |
+| `maxProbeCount` | Maximum slots examined per included input row; defaults to the table capacity.                 |
+| `id`            | Optional prefix used to name initialization and per-chunk graph commands.                      |
 
 `firstValues` defaults to contiguous logical source offsets. Supply an explicit array when original record-batch row IDs are discontinuous. An empty chunk still has a corresponding array entry so batch identity remains unambiguous.
 

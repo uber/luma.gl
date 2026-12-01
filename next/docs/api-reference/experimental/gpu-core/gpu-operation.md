@@ -35,7 +35,7 @@ const executable = compilation.graph.compile();
 
 Arrays add sibling operations; composites preserve named hierarchy for inspection. Neither implies synchronization. Resource hazards and explicit dependencies determine execution order.
 
-A `GPUGraphOperationInstance` declares `id`, `type`, and optional metadata. Its registered backend lowerer resolves logical resources and emits nodes. `GPUGraphCommandProducer` instead exposes `getCommandNodes(graph): readonly GPUGraphNode[]`. It may declare graph-owned scratch resources, but must not schedule nodes, encode, submit, or read back data while constructing them.
+A `GPUGraphOperationInstance` declares `id`, `type`, and optional metadata. Its registered backend lowerer resolves logical resources and emits nodes. `GPUGraphCommandProducer` instead exposes `getCommandNodes(graph): readonly GPUCommandGraphEntry[]`. It may declare graph-owned scratch resources, but must not schedule nodes, encode, submit, or read back data while constructing them.
 
 Existing graph-bound primitives can be scheduled directly with `graph.add(primitive)`. Program primitives must construct resources against the graph supplied by the compiler.
 

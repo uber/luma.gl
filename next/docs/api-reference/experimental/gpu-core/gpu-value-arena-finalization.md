@@ -53,7 +53,7 @@ GPUCommandGraph compilation
 physical transient allocation
 ```
 
-This follows the command graph's existing resource model: `GraphBufferHandle` is logical during graph construction; the compiled graph owns physical transient allocations.
+This follows the command graph's existing resource model: `GPUGraphBufferHandle` is logical during graph construction; the compiled graph owns physical transient allocations.
 
 ## Why there is no `seal()`[​](#why-there-is-no-seal "Direct link to why-there-is-no-seal")
 

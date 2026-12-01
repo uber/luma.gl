@@ -10,10 +10,10 @@ import {
   type GPUCommandGraphExecutionBudget,
   type GPUCommandGraphExecutionPlan,
   type GPUCommandGraphExecution,
-  type GraphBufferHandle,
-  type GraphBufferUse,
-  type GraphDataView,
-  GraphVectorView,
+  type GPUGraphBufferHandle,
+  type GPUGraphBufferUse,
+  type GPUGraphDataView,
+  GPUGraphVectorView,
   DispatchCommandBuffer,
   DrawCommandBuffer,
   GPUReadbackRing,
@@ -575,7 +575,7 @@ function getTraceResourceBuffers(resources: TraceGraphResources): Array<{byteLen
 
 type TraceComputePassBinding = {
   name: string;
-  buffer: GraphBufferHandle;
+  buffer: GPUGraphBufferHandle;
   type: 'storage' | 'uniform';
   usage: 'storage-read' | 'storage-write' | 'storage-read-write' | 'uniform';
 };
@@ -3775,7 +3775,7 @@ export default class GPUTraceViewerAnimationLoopTemplate extends AnimationLoopTe
       ],
       length: resources.spanDraws.length
     });
-    const renderResources: GraphBufferUse[] = [
+    const renderResources: GPUGraphBufferUse[] = [
       ...handles.spanChunks.flatMap(chunk => [
         {buffer: chunk.spans, usage: 'storage-read'} as const,
         {buffer: chunk.uniforms, usage: 'uniform'} as const
@@ -6729,7 +6729,7 @@ function addTraceAnalyticsPublicationBoundary(
   graph: GPUCommandGraph<void>,
   props: {
     id: string;
-    result: GraphBufferHandle;
+    result: GPUGraphBufferHandle;
     publicationId: string;
     completeness: 'partial' | 'complete';
   }
@@ -6798,9 +6798,9 @@ function makeUint32GraphVector<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
   name: string,
-  buffer: GraphBufferHandle,
+  buffer: GPUGraphBufferHandle,
   chunkLengths: readonly number[]
-): GraphVectorView<'uint32'> {
+): GPUGraphVectorView<'uint32'> {
   let byteOffset = 0;
   const data = chunkLengths.map(length => {
     const chunk = graph.createDataView(buffer, {
@@ -6812,7 +6812,7 @@ function makeUint32GraphVector<Parameters>(
     return chunk;
   });
   const length = chunkLengths.reduce((sum, chunkLength) => sum + chunkLength, 0);
-  return new GraphVectorView({
+  return new GPUGraphVectorView({
     id,
     name,
     format: 'uint32',
@@ -6828,10 +6828,10 @@ function makeUint32GraphVector<Parameters>(
 /** Preserves independently allocated chunks as one logical uint32 graph vector. */
 function makeTraceGraphVector(
   id: string,
-  data: readonly GraphDataView<'uint32'>[]
-): GraphVectorView<'uint32'> {
+  data: readonly GPUGraphDataView<'uint32'>[]
+): GPUGraphVectorView<'uint32'> {
   const length = data.reduce((sum, chunk) => sum + chunk.length, 0);
-  return new GraphVectorView({
+  return new GPUGraphVectorView({
     id,
     name: id,
     format: 'uint32',
@@ -6848,11 +6848,11 @@ function makeTraceGraphVector(
 function makeTraceColumnVector<T extends 'uint32' | 'float32', Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
-  handles: readonly GraphBufferHandle[],
+  handles: readonly GPUGraphBufferHandle[],
   chunks: readonly TraceSpanChunkResources[],
   format: T,
   wordOffset: number
-): GraphVectorView<T> {
+): GPUGraphVectorView<T> {
   const byteStride = TRACE_SPAN_RECORD_WORD_LENGTH * UINT32_BYTE_LENGTH;
   const data = handles.map((handle, chunkIndex) =>
     graph.createDataView(handle, {
@@ -6863,7 +6863,7 @@ function makeTraceColumnVector<T extends 'uint32' | 'float32', Parameters>(
     })
   );
   const length = data.reduce((sum, chunk) => sum + chunk.length, 0);
-  return new GraphVectorView({
+  return new GPUGraphVectorView({
     id,
     name: id,
     format,
@@ -6880,11 +6880,11 @@ function makeTraceColumnVector<T extends 'uint32' | 'float32', Parameters>(
 function makeTraceAnalysisColumnVector<T extends 'uint32' | 'float32', Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
-  handles: readonly GraphBufferHandle[],
+  handles: readonly GPUGraphBufferHandle[],
   partitions: readonly TraceAnalysisPartition[],
   format: T,
   wordOffset: number
-): GraphVectorView<T> {
+): GPUGraphVectorView<T> {
   const byteStride = TRACE_SPAN_RECORD_WORD_LENGTH * UINT32_BYTE_LENGTH;
   const data = partitions.map(partition =>
     graph.createDataView(handles[partition.chunkIndex], {
@@ -6896,7 +6896,7 @@ function makeTraceAnalysisColumnVector<T extends 'uint32' | 'float32', Parameter
     })
   );
   const length = data.reduce((sum, partition) => sum + partition.length, 0);
-  return new GraphVectorView({
+  return new GPUGraphVectorView({
     id,
     name: id,
     format,
@@ -6914,23 +6914,23 @@ function importTraceBuffer<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
   buffer: Buffer
-): GraphBufferHandle {
+): GPUGraphBufferHandle {
   return graph.importBuffer({id, byteLength: buffer.byteLength, usage: buffer.usage}, buffer);
 }
 
-function storageRead(name: string, buffer: GraphBufferHandle): TraceComputePassBinding {
+function storageRead(name: string, buffer: GPUGraphBufferHandle): TraceComputePassBinding {
   return {name, buffer, type: 'storage', usage: 'storage-read'};
 }
 
-function storageWrite(name: string, buffer: GraphBufferHandle): TraceComputePassBinding {
+function storageWrite(name: string, buffer: GPUGraphBufferHandle): TraceComputePassBinding {
   return {name, buffer, type: 'storage', usage: 'storage-write'};
 }
 
-function storageReadWrite(name: string, buffer: GraphBufferHandle): TraceComputePassBinding {
+function storageReadWrite(name: string, buffer: GPUGraphBufferHandle): TraceComputePassBinding {
   return {name, buffer, type: 'storage', usage: 'storage-read-write'};
 }
 
-function uniformBinding(name: string, buffer: GraphBufferHandle): TraceComputePassBinding {
+function uniformBinding(name: string, buffer: GPUGraphBufferHandle): TraceComputePassBinding {
   return {name, buffer, type: 'uniform', usage: 'uniform'};
 }
 
@@ -7014,7 +7014,7 @@ function addTraceIndirectComputePass<Parameters>(
     id: string;
     source: string;
     bindings: readonly TraceComputePassBinding[];
-    dispatchBuffer: GraphBufferHandle;
+    dispatchBuffer: GPUGraphBufferHandle;
     dispatchByteOffset?: number;
     maximumInvocationCount?: number;
   }

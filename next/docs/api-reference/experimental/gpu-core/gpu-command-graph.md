@@ -112,7 +112,7 @@ Small algorithm libraries can implement the structural `GPUGraphCommandProducer`
 ```
 class GPUAlgorithm implements GPUGraphCommandProducer {
 
-  getCommandNodes<Parameters>(graph: GPUCommandGraph<Parameters>): readonly GPUCommandNode<Parameters>[] {
+  getCommandNodes<Parameters>(graph: GPUCommandGraph<Parameters>): readonly GPUCommandGraphNode<Parameters>[] {
 
     const output = createTransientView(
 
@@ -141,7 +141,7 @@ class GPUAlgorithm implements GPUGraphCommandProducer {
 graph.add(new GPUAlgorithm());
 ```
 
-Pass a `GPUGraphNode<Parameters>` to `GPUCommandGraph.add()`. A node can be a concrete command, a producer, a group exposing `getNodes()`, or an array of nodes. The command graph passes itself to each producer's `getCommandNodes(graph)` and recursively expands the result in depth-first order. Concrete compute, render, and copy commands are scheduled in that order. Additions after compilation fail before any producer is invoked.
+Pass a `GPUCommandGraphEntry<Parameters>` to `GPUCommandGraph.add()`. A node can be a concrete command, a producer, a group exposing `getNodes()`, or an array of nodes. The command graph passes itself to each producer's `getCommandNodes(graph)` and recursively expands the result in depth-first order. Concrete compute, render, and copy commands are scheduled in that order. Additions after compilation fail before any producer is invoked.
 
 To inspect a producer's results before scheduling, call `getCommandNodes(graph)` directly. Pass the returned list to `graph.add(nodes)` to expand nested producers. Use `addGPUCommandNodes(graph, nodes)` when the list contains only concrete commands.
 
@@ -149,7 +149,7 @@ A primitive only declares resources and constructs nodes. It does not compile th
 
 The exported `createTransientView()` helper creates packed, graph-owned typed storage for fixed-width `VertexFormat` values. Variable-length `vertex-list<...>` and `value-list<...>` formats require an explicit adapter that owns their offsets and value counts; the helper rejects them before declaring a graph resource. Its optional usage argument replaces the default `Buffer.STORAGE` value and must retain `Buffer.STORAGE` while adding flags such as `Buffer.INDIRECT`. Lengths must be non-negative safe integers.
 
-`getViewBinding()` returns the 256-byte-aligned buffer range containing a logical `GraphDataView`. `getViewElementOffset()` returns the corresponding offset in 32-bit shader elements. Bindable views must occupy at least one complete row inside the logical buffer and their byte offsets must be divisible by four.
+`getViewBinding()` returns the 256-byte-aligned buffer range containing a logical `GPUGraphDataView`. `getViewElementOffset()` returns the corresponding offset in 32-bit shader elements. Bindable views must occupy at least one complete row inside the logical buffer and their byte offsets must be divisible by four.
 
 ## Buffer APIs[​](#buffer-apis "Direct link to Buffer APIs")
 
@@ -163,7 +163,7 @@ Declares graph-owned scratch storage. Compatible logical transients with non-ove
 
 ### `createDataView(handle, props)`[​](#createdataviewhandle-props "Direct link to createdataviewhandle-props")
 
-Creates a `GraphDataView<T extends GPUVectorFormat>` with `format`, `length`, `byteOffset`, `byteStride`, and `rowByteLength` metadata.
+Creates a `GPUGraphDataView<T extends GPUVectorFormat>` with `format`, `length`, `byteOffset`, `byteStride`, and `rowByteLength` metadata.
 
 ### `importGPUData(id, data)`[​](#importgpudataid-data "Direct link to importgpudataid-data")
 
@@ -171,7 +171,7 @@ Imports the backing allocation and preserves the supplied `GPUData` range.
 
 ### `importGPUVector(id, vector)`[​](#importgpuvectorid-vector "Direct link to importgpuvectorid-vector")
 
-Imports every fixed-width `GPUData` chunk without packing and returns a `GraphVectorView`. Chunk order, vector metadata, per-chunk offsets, and shared backing buffers are preserved. Interleaved and variable-length vectors require explicit adapters and are rejected.
+Imports every fixed-width `GPUData` chunk without packing and returns a `GPUGraphVectorView`. Chunk order, vector metadata, per-chunk offsets, and shared backing buffers are preserved. Interleaved and variable-length vectors require explicit adapters and are rejected.
 
 ### Choosing a buffer feature[​](#choosing-a-buffer-feature "Direct link to Choosing a buffer feature")
 
@@ -181,7 +181,7 @@ Use `importGPUData()` when one table chunk is the unit of work. Use `importGPUVe
 
 ### Physical buffer overlap and writable aliases[​](#physical-buffer-overlap-and-writable-aliases "Direct link to Physical buffer overlap and writable aliases")
 
-Scheduling tracks buffer hazards by logical `GraphBufferHandle`, not by individual byte ranges. Two independently imported handles that resolve to one physical buffer would therefore hide a read-after-write or write-after-write dependency from the scheduler. Before recording any node, each `encode()` resolves defaults, `DynamicBuffer` wrappers, and `options.buffers` replacements to their actual physical buffers and applies these rules:
+Scheduling tracks buffer hazards by logical `GPUGraphBufferHandle`, not by individual byte ranges. Two independently imported handles that resolve to one physical buffer would therefore hide a read-after-write or write-after-write dependency from the scheduler. Before recording any node, each `encode()` resolves defaults, `DynamicBuffer` wrappers, and `options.buffers` replacements to their actual physical buffers and applies these rules:
 
 | Active graph resources                                                                                       | Result                          | Why                                                                                                                               |
 | ------------------------------------------------------------------------------------------------------------ | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
@@ -222,29 +222,29 @@ Do not work around this check by importing the same writable physical allocation
 
 ## Primitive multi-chunk support[​](#primitive-multi-chunk-support "Direct link to Primitive multi-chunk support")
 
-The multi-chunk column means that the primitive directly accepts a `GraphVectorView` and computes one globally correct result across its ordered `GraphDataView` chunks. A ❌ primitive still accepts its documented atomic graph resources; callers must select, adapt, or explicitly pack chunks.
+The multi-chunk column means that the primitive directly accepts a `GPUGraphVectorView` and computes one globally correct result across its ordered `GPUGraphDataView` chunks. A ❌ primitive still accepts its documented atomic graph resources; callers must select, adapt, or explicitly pack chunks.
 
-| Primitive               | Primary graph input                                                     | Multi-chunk `GraphVectorView` |
-| ----------------------- | ----------------------------------------------------------------------- | ----------------------------- |
-| `GPUScan`               | Scalar `GraphDataView` or `GraphVectorView`                             | ✅                            |
-| `GPUCompaction`         | Scalar `GraphDataView`s or matching `GraphVectorView`s                  | ✅                            |
-| `GPUMask`               | Scalar masks or matching mask `GraphVectorView`s                        | ✅                            |
-| `GPUHierarchyLayout`    | Parent state, child state, heights, and offsets                         | ✅                            |
-| `GPUGraphTraversal`     | Packed CSR or aligned local CSR partitions with global neighbor IDs     | ✅                            |
-| `GPUAncestorProjection` | Source-aligned parent, mask, and output views                           | ❌                            |
-| `GPUSort`               | Key and value `GraphDataView`s                                          | ❌                            |
-| `GPUReduction`          | Scalar `GraphDataView` or `GraphVectorView`                             | ✅                            |
-| `GPUHistogram`          | Scalar `GraphDataView` or `GraphVectorView`                             | ✅                            |
-| `GPUGridBinning`        | Position `GraphDataView` or `GraphVectorView`                           | ✅                            |
-| `GPUGridAggregation`    | Aligned position and weight views or vectors                            | ✅                            |
-| `GPUGroupAggregation`   | Dense group-key view or vector with optional aligned mask               | ✅                            |
-| `GPUHashIndex`          | One packed unsigned-key `GraphDataView`                                 | ❌                            |
-| `GPUBatchHashIndex`     | Ordered unsigned-key chunks and optional aligned values or validity     | ✅                            |
-| `GPUHashIndexQuery`     | One packed left-key `GraphDataView` and a shared hash index             | ❌                            |
-| `GPUHashJoin`           | One packed left-key `GraphDataView` and a shared hash index             | ❌                            |
-| `GPUBatchHashJoin`      | Ordered left-key chunks and a shared single- or multi-batch right index | ✅                            |
-| `GPUIndexPickingTarget` | Texture and readback resources                                          | ❌                            |
-| `DrawCommandBuffer`     | Indirect command buffer                                                 | ❌                            |
+| Primitive               | Primary graph input                                                     | Multi-chunk `GPUGraphVectorView` |
+| ----------------------- | ----------------------------------------------------------------------- | -------------------------------- |
+| `GPUScan`               | Scalar `GPUGraphDataView` or `GPUGraphVectorView`                       | ✅                               |
+| `GPUCompaction`         | Scalar `GPUGraphDataView`s or matching `GPUGraphVectorView`s            | ✅                               |
+| `GPUMask`               | Scalar masks or matching mask `GPUGraphVectorView`s                     | ✅                               |
+| `GPUHierarchyLayout`    | Parent state, child state, heights, and offsets                         | ✅                               |
+| `GPUGraphTraversal`     | Packed CSR or aligned local CSR partitions with global neighbor IDs     | ✅                               |
+| `GPUAncestorProjection` | Source-aligned parent, mask, and output views                           | ❌                               |
+| `GPUSort`               | Key and value `GPUGraphDataView`s                                       | ❌                               |
+| `GPUReduction`          | Scalar `GPUGraphDataView` or `GPUGraphVectorView`                       | ✅                               |
+| `GPUHistogram`          | Scalar `GPUGraphDataView` or `GPUGraphVectorView`                       | ✅                               |
+| `GPUGridBinning`        | Position `GPUGraphDataView` or `GPUGraphVectorView`                     | ✅                               |
+| `GPUGridAggregation`    | Aligned position and weight views or vectors                            | ✅                               |
+| `GPUGroupAggregation`   | Dense group-key view or vector with optional aligned mask               | ✅                               |
+| `GPUHashIndex`          | One packed unsigned-key `GPUGraphDataView`                              | ❌                               |
+| `GPUBatchHashIndex`     | Ordered unsigned-key chunks and optional aligned values or validity     | ✅                               |
+| `GPUHashIndexQuery`     | One packed left-key `GPUGraphDataView` and a shared hash index          | ❌                               |
+| `GPUHashJoin`           | One packed left-key `GPUGraphDataView` and a shared hash index          | ❌                               |
+| `GPUBatchHashJoin`      | Ordered left-key chunks and a shared single- or multi-batch right index | ✅                               |
+| `GPUIndexPickingTarget` | Texture and readback resources                                          | ❌                               |
+| `DrawCommandBuffer`     | Indirect command buffer                                                 | ❌                               |
 
 ## Texture APIs[​](#texture-apis "Direct link to Texture APIs")
 
@@ -358,7 +358,7 @@ History textures are persistent `importTexture()` resources, not `importFrameTex
 
 ### Physical texture overlap and writable aliases[​](#physical-texture-overlap-and-writable-aliases "Direct link to Physical texture overlap and writable aliases")
 
-Texture hazard inference tracks views belonging to one logical `GraphTextureHandle`. Importing the same physical texture twice under separate handles would hide cross-handle write hazards, even if one binding is supplied through an encoding override or numbered frame texture. Before recording any node, `encode()` resolves the concrete textures and applies these rules:
+Texture hazard inference tracks views belonging to one logical `GPUGraphTextureHandle`. Importing the same physical texture twice under separate handles would hide cross-handle write hazards, even if one binding is supplied through an encoding override or numbered frame texture. Before recording any node, `encode()` resolves the concrete textures and applies these rules:
 
 | Active imported resources                                                                                                                  | Result                                                               |
 | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
@@ -428,7 +428,7 @@ Declares graph-owned texture storage. Non-overlapping logical textures reuse one
 
 ### `createTextureView(texture, props?)`[​](#createtextureviewtexture-props "Direct link to createtextureviewtexture-props")
 
-Creates a `GraphTextureView` with normalized aspect, mip, and array-layer ranges. Texture hazards are inferred only between overlapping ranges. Handle-level uses conservatively cover the complete texture.
+Creates a `GPUGraphTextureView` with normalized aspect, mip, and array-layer ranges. Texture hazards are inferred only between overlapping ranges. Handle-level uses conservatively cover the complete texture.
 
 ## Render attachments and resolves[​](#render-attachments-and-resolves "Direct link to Render attachments and resolves")
 
