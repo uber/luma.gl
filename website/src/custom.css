@@ -4665,11 +4665,25 @@ html.docs-wrapper .navbar-sidebar {
 }
 
 @media (min-width: 997px) {
-  .theme-doc-sidebar-container:has(.menu) {
-    width: max-content;
-    min-width: 16.5rem;
-    max-width: 20rem;
-    --doc-sidebar-width: auto;
+  /* Docusaurus waits for the width transition before showing its expand button. */
+  @supports (interpolate-size: allow-keywords) {
+    .theme-doc-sidebar-container {
+      interpolate-size: allow-keywords;
+      flex-shrink: 0;
+    }
+
+    .theme-doc-sidebar-container:has(.menu):not([class*='docSidebarContainerHidden']) {
+      width: max-content;
+      min-width: 16.5rem;
+      max-width: 20rem;
+      --doc-sidebar-width: auto;
+    }
+
+    .theme-doc-sidebar-container + main {
+      flex: 1 1 0;
+      min-width: 0;
+      max-width: none;
+    }
   }
 }
 
