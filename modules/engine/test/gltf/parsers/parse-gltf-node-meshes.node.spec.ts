@@ -60,6 +60,37 @@ function makeSharedMeshGLTF(): GLTFPostprocessed {
   ] as TestNode[]);
 }
 
+/** Adds one morph target, which moves the triangle along z, to every primitive of a mesh. */
+function addMorphTarget(mesh: TestMesh): TestMesh {
+  for (const primitive of mesh.primitives) {
+    primitive.targets = [
+      {POSITION: {components: 3, value: new Float32Array([0, 0, 1, 0, 0, 1, 0, 0, 1])}}
+    ] as unknown as typeof primitive.targets;
+  }
+  return mesh;
+}
+
+/**
+ * Makes a document that draws a triangle mesh first from a node with `EXT_mesh_gpu_instancing`,
+ * which gets its own copy of the mesh, then from an ordinary node.
+ */
+function makeInstancedThenOrdinaryGLTF(mesh: TestMesh): GLTFPostprocessed {
+  const translations = {
+    components: 3,
+    count: 2,
+    type: 'VEC3',
+    value: new Float32Array([-1, 0, 0, 1, 0, 0])
+  };
+  return makeGLTF([mesh], [
+    {
+      id: 'instanced',
+      mesh,
+      extensions: {EXT_mesh_gpu_instancing: {attributes: {TRANSLATION: translations}}}
+    },
+    {id: 'ordinary', mesh, translation: [0, 2, 0]}
+  ] as TestNode[]);
+}
+
 /** Makes a `NullDevice` that reports WebGPU, so that glTF parsing takes its WebGPU path. */
 function createWebGPUNullDevice(): NullDevice {
   const device = new NullDevice({});
@@ -70,10 +101,10 @@ function createWebGPUNullDevice(): NullDevice {
   return device;
 }
 
-/** Returns the model of every model node of a scene, in traversal order. */
-function getDrawnModels(scene: GroupNode): Model[] {
+/** Returns the model of every model node under a scenegraph node, in traversal order. */
+function getModels(root: GroupNode): Model[] {
   const models: Model[] = [];
-  scene.traverse(node => {
+  root.traverse(node => {
     if (node instanceof ModelNode) {
       models.push(node.model);
     }
@@ -87,16 +118,13 @@ function getActiveBufferCount(device: NullDevice): number {
 }
 
 describe('parseGLTF meshes drawn from several nodes', () => {
-  test('gives every node its own model on WebGPU and releases the copies', () => {
+  // gltf-node-meshes-render.spec.ts checks that each node draws at its own transform on WebGPU.
+  test('releases every model of a mesh drawn from several nodes on WebGPU', () => {
     const device = createWebGPUNullDevice();
     const initialBufferCount = getActiveBufferCount(device);
     const scenegraphs = createScenegraphsFromGLTF(device, makeSharedMeshGLTF(), {lights: false});
     try {
-      const models = getDrawnModels(scenegraphs.scenes[0]);
-      expect(models).toHaveLength(2);
-      // WebGPU uniform writes run before the pass, so one model drawn twice would land twice
-      // at the transform of its last draw.
-      expect(models[0]).not.toBe(models[1]);
+      expect(getModels(scenegraphs.scenes[0])).toHaveLength(2);
     } finally {
       scenegraphs.destroy();
     }
@@ -108,12 +136,43 @@ describe('parseGLTF meshes drawn from several nodes', () => {
     const device = new NullDevice({});
     const scenegraphs = createScenegraphsFromGLTF(device, makeSharedMeshGLTF(), {lights: false});
     try {
-      const models = getDrawnModels(scenegraphs.scenes[0]);
+      const models = getModels(scenegraphs.scenes[0]);
       expect(models).toHaveLength(2);
       expect(models[0]).toBe(models[1]);
     } finally {
       scenegraphs.destroy();
       device.destroy();
     }
+  });
+
+  test.each([
+    {name: 'on WebGPU', createDevice: createWebGPUNullDevice, mesh: makeTriangleMesh('triangle')},
+    {
+      name: 'with morph targets',
+      createDevice: () => new NullDevice({}),
+      mesh: addMorphTarget(makeTriangleMesh('triangle'))
+    }
+  ])('draws the prebuilt mesh from an ordinary node after an instanced one $name', ({
+    createDevice,
+    mesh
+  }) => {
+    const device = createDevice();
+    const initialBufferCount = getActiveBufferCount(device);
+    const scenegraphs = createScenegraphsFromGLTF(device, makeInstancedThenOrdinaryGLTF(mesh), {
+      lights: false
+    });
+    try {
+      const drawnModels = getModels(scenegraphs.scenes[0]);
+      expect(drawnModels).toHaveLength(2);
+      // The instanced node draws its own copy, so the ordinary node takes the prebuilt mesh
+      // instead of leaving it allocated and undrawn.
+      for (const prebuiltModel of getModels(scenegraphs.gltfMeshIdToNodeMap.get('triangle')!)) {
+        expect(drawnModels).toContain(prebuiltModel);
+      }
+    } finally {
+      scenegraphs.destroy();
+    }
+    expect(getActiveBufferCount(device)).toBe(initialBufferCount);
+    device.destroy();
   });
 });
