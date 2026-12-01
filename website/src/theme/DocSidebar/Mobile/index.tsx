@@ -12,6 +12,7 @@ import {useNavbarMobileSidebar} from '@docusaurus/theme-common/internal';
 import DocSidebarItems from '@theme/DocSidebarItems';
 import type {Props} from '@theme/DocSidebar/Mobile';
 
+/** Sizes the mobile drawer to visible labels and keeps it open while readers browse categories. */
 const DocumentationMenu: NavbarSecondaryMenuComponent<Props> = ({sidebar, path}) => {
   const mobileSidebar = useNavbarMobileSidebar();
   const menu = useRef<HTMLUListElement>(null);
@@ -19,6 +20,7 @@ const DocumentationMenu: NavbarSecondaryMenuComponent<Props> = ({sidebar, path})
     const list = menu.current;
     const drawer = list?.closest<HTMLElement>('.navbar-sidebar');
     if (!list || !drawer) return;
+    /** Updates the drawer width to include indentation, label text, padding, and expansion controls. */
     const measure = () => {
       const left = list.getBoundingClientRect().left;
       let width = 0;
@@ -59,6 +61,7 @@ const DocumentationMenu: NavbarSecondaryMenuComponent<Props> = ({sidebar, path})
   );
 };
 
+/** Places the documentation tree in the mobile navbar’s secondary menu. */
 export default function DocSidebarMobile(props: Props) {
   return <NavbarSecondaryMenuFiller component={DocumentationMenu} props={props} />;
 }
