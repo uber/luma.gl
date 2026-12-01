@@ -464,9 +464,17 @@
         }
       },
       {
-        "type": "doc",
+        "type": "category",
         "label": "Shader Plugins",
-        "id": "api-reference/shaders/shader-plugins"
+        "link": {
+          "type": "doc",
+          "id": "api-reference/shaders/shader-plugins"
+        },
+        "items": [
+          "api-reference/shaders/shader-plugins/filter",
+          "api-reference/shaders/shader-plugins/clip",
+          "api-reference/shaders/shader-plugins/depth-interval"
+        ]
       },
       {
         "type": "doc",

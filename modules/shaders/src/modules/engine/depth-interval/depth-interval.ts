@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderModule, ShaderPlugin} from '@luma.gl/shaders/assembler';
+import type {ShaderModule} from '../../../lib/shader-module/shader-module';
+import type {ShaderPlugin} from '../../../lib/shader-plugin';
 
 /** Fragment bindings shared by the single-sample and multisampled depth filters. */
 const bindingLayout: ShaderModule['bindingLayout'] = [
