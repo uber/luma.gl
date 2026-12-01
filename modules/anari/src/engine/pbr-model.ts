@@ -47,8 +47,10 @@ fn sceneDiscardMaskedFragment(inputs: PBRModelFragmentInputs) {
 #ifdef ALPHA_CUTOFF
   var alpha = pbrMaterial.baseColorFactor.a * inputs.pbrColor.a;
 #ifdef HAS_BASECOLORMAP
-  let coordinates = getMaterialUV(pbrMaterial.baseColorUVSet, pbrMaterial.baseColorUVTransform);
-  alpha *= textureSample(pbr_baseColorSampler, pbr_baseColorSamplerSampler, coordinates).a;
+  if (pbrMaterial.baseColorMapEnabled != 0u) {
+    let coordinates = getMaterialUV(pbrMaterial.baseColorUVSet, pbrMaterial.baseColorUVTransform);
+    alpha *= textureSample(pbr_baseColorSampler, pbr_baseColorSamplerSampler, coordinates).a;
+  }
 #endif
   if (alpha < pbrMaterial.alphaCutoff) {discard;}
 #endif
