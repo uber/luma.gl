@@ -8,7 +8,8 @@ import {
   type GLTFNodePostprocessed,
   type GLTFPostprocessed
 } from '../types/gltf-postprocessed-schema';
-import {assert, Device, type Texture, type Buffer} from '@luma.gl/core';
+import {Matrix4} from '@math.gl/core/matrix';
+import {assert, Device, type FrontFace, type Texture, type Buffer} from '@luma.gl/core';
 import {
   decodeMorphTargetAttribute,
   Geometry,
@@ -156,10 +157,20 @@ export function parseGLTF(
     gltfMaterialIdToMaterialMap.set(gltfMaterial.id, materials[materialIndex]);
   });
 
+  // A model has one front face. Each shared mesh takes the winding of the first node that draws
+  // it; a node of the other winding gets its own copy below.
+  const mirroredNodeIds = getMirroredGLTFNodeIds(gltf);
+  const meshFrontFaces = new Map<string, FrontFace>();
+  for (const gltfNode of gltf.nodes) {
+    if (gltfNode.mesh && !meshFrontFaces.has(gltfNode.mesh.id)) {
+      meshFrontFaces.set(gltfNode.mesh.id, mirroredNodeIds.has(gltfNode.id) ? 'cw' : 'ccw');
+    }
+  }
+
   const gltfMeshIdToNodeMap = new Map<string, GroupNode>();
   gltf.meshes.forEach((gltfMesh, idx) => {
     const newMesh = createNodeForGLTFMesh(device, gltfMesh, gltf, gltfMaterialIdToMaterialMap, {
-      ...combinedOptions,
+      ...getFrontFaceOptions(combinedOptions, meshFrontFaces.get(gltfMesh.id)),
       validateLightmapAttributes: false
     });
     gltfMeshIdToNodeMap.set(gltfMesh.id, newMesh);
@@ -214,18 +225,23 @@ export function parseGLTF(
         Boolean(primitive.targets?.length)
       );
       const meshClaimed = claimedMeshIds.has(sourceMesh.id);
+      const frontFace = mirroredNodeIds.has(gltfNode.id) ? 'cw' : 'ccw';
+      const meshOptions = getFrontFaceOptions(combinedOptions, frontFace);
       // On WebGPU, uniform writes are queued ahead of the render pass, so every draw of one model
       // in a pass reads its last values. A mesh drawn from several nodes needs a model per node.
       // Published transforms are WebGPU only, so this also covers them. Morph weights live in the
       // models, so a morphed mesh needs a model per node on every device.
       const mesh =
-        nodeLightmap || instancing || ((device.type === 'webgpu' || hasMorphTargets) && meshClaimed)
+        nodeLightmap ||
+        instancing ||
+        frontFace !== meshFrontFaces.get(sourceMesh.id) ||
+        ((device.type === 'webgpu' || hasMorphTargets) && meshClaimed)
           ? createNodeForGLTFMesh(
               device,
               sourceMesh,
               gltf,
               gltfMaterialIdToMaterialMap,
-              combinedOptions,
+              meshOptions,
               instancing || undefined,
               nodeLightmap
             )
@@ -247,7 +263,7 @@ export function parseGLTF(
               sourceMesh,
               gltf,
               gltfMaterialIdToMaterialMap,
-              combinedOptions
+              meshOptions
             )
           : mesh;
       node.add(ownedMesh);
@@ -297,6 +313,44 @@ export function parseGLTF(
     gltfNodeIndexToNodeMap,
     generatedTextures,
     materialInstances
+  };
+}
+
+/**
+ * Returns the ids of the nodes whose global transform has a negative determinant. glTF 2.0
+ * (section 3.7.4): their triangles wind clockwise. Drawn as counter-clockwise, culling removes the
+ * outside of a mirrored single-sided mesh and double-sided shading turns its normals inward.
+ * glTF nodes form trees, so the sign of each local determinant is carried down from every root.
+ */
+function getMirroredGLTFNodeIds(gltf: GLTFPostprocessed): Set<string> {
+  const nodesById = new Map(gltf.nodes.map(node => [node.id, node]));
+  const childIds = new Set(gltf.nodes.flatMap(node => (node.children ?? []).map(({id}) => id)));
+  const mirroredNodeIds = new Set<string>();
+  const visitNode = (node: GLTFNodePostprocessed, parentMirrored: boolean): void => {
+    const [scaleX = 1, scaleY = 1, scaleZ = 1] = node.scale ?? [];
+    const determinant = node.matrix
+      ? new Matrix4(node.matrix).determinant()
+      : scaleX * scaleY * scaleZ;
+    const mirrored = parentMirrored !== determinant < 0;
+    if (mirrored) mirroredNodeIds.add(node.id);
+    for (const {id} of node.children ?? []) visitNode(nodesById.get(id)!, mirrored);
+  };
+  for (const node of gltf.nodes) {
+    if (!childIds.has(node.id)) visitNode(node, false);
+  }
+  return mirroredNodeIds;
+}
+
+/** Returns parse options whose models are created with this front face; luma.gl defaults to 'ccw'. */
+function getFrontFaceOptions(
+  options: ParseGLTFInternalOptions,
+  frontFace: FrontFace = 'ccw'
+): ParseGLTFInternalOptions {
+  if (frontFace === 'ccw') return options;
+  const {modelOptions} = options;
+  return {
+    ...options,
+    modelOptions: {...modelOptions, parameters: {...modelOptions.parameters, frontFace}}
   };
 }
 
