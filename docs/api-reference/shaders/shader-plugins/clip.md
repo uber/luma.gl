@@ -1,18 +1,18 @@
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-# clipShaderPlugin
+# clipPlugin
 
 ```ts
-import {clipShaderPlugin} from '@luma.gl/shaders';
+import {clipPlugin} from '@luma.gl/shaders';
 ```
 
-`clipShaderPlugin` provides coordinate-system-neutral rectangular clipping.
+`clipPlugin` provides coordinate-system-neutral rectangular clipping.
 It declares a smooth `clipCoordinates: vec2<f32>` inter-stage variable and a `clip` shader
 module with these props:
 
 ```ts
-export type ClipShaderPluginProps = {
+export type ClipPluginProps = {
   enabled?: boolean;
   bounds?: readonly [number, number, number, number];
   mode?: 'instance' | 'geometry';

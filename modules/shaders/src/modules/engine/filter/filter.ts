@@ -5,7 +5,7 @@
 import type {ShaderModule} from '../../../lib/shader-module/shader-module';
 import type {ShaderPlugin} from '../../../lib/shader-plugin';
 
-export type FilterShaderPluginProps = {
+export type FilterPluginProps = {
   /** Enables range filtering. Defaults to true. */
   enabled?: boolean;
   /** Inclusive minimum accepted value. Defaults to 0. */
@@ -22,7 +22,7 @@ type FilterUniforms = {
 
 const filterShaderModule = {
   name: 'filter',
-  props: {} as FilterShaderPluginProps,
+  props: {} as FilterPluginProps,
   uniforms: {} as FilterUniforms,
   bindingLayout: [{name: 'filter', group: 2}],
   uniformTypes: {
@@ -60,7 +60,7 @@ fn filter_isVisible(value: f32) -> bool {
     (value >= filterUniforms.min && value <= filterUniforms.max);
 }
 `,
-  getUniforms(props: FilterShaderPluginProps = {}): Partial<FilterUniforms> {
+  getUniforms(props: FilterPluginProps = {}): Partial<FilterUniforms> {
     const uniforms: Partial<FilterUniforms> = {};
     if (props.enabled !== undefined) {
       uniforms.enabled = Number(props.enabled);
@@ -73,10 +73,10 @@ fn filter_isVisible(value: f32) -> bool {
     }
     return uniforms;
   }
-} as const satisfies ShaderModule<FilterShaderPluginProps, FilterUniforms>;
+} as const satisfies ShaderModule<FilterPluginProps, FilterUniforms>;
 
 /** Scalar inclusive-range filtering for shaders that expose the `FILTER_POSITION` vertex hook. */
-export const filterShaderPlugin: ShaderPlugin = {
+export const filterPlugin: ShaderPlugin = {
   name: 'filter',
   module: filterShaderModule,
   vertexInputs: {

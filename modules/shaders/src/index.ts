@@ -185,10 +185,10 @@ export {
 // export {projection} from './modules/engine/project/project';
 export type {PickingProps, PickingUniforms} from './modules/engine/picking/picking';
 export {picking} from './modules/engine/picking/picking';
-export type {FilterShaderPluginProps} from './modules/engine/filter/filter';
-export {filterShaderPlugin} from './modules/engine/filter/filter';
-export type {ClipShaderPluginProps} from './modules/engine/clip/clip';
-export {clipShaderPlugin} from './modules/engine/clip/clip';
+export type {FilterPluginProps} from './modules/engine/filter/filter';
+export {filterPlugin} from './modules/engine/filter/filter';
+export type {ClipPluginProps} from './modules/engine/clip/clip';
+export {clipPlugin} from './modules/engine/clip/clip';
 export {
   depthIntervalPlugin,
   multisampledDepthIntervalPlugin

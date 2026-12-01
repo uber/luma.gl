@@ -5,9 +5,9 @@
 import {makeGPUTableFromArrowTable} from '@luma.gl/graph/arrow';
 import type {Device, RenderPass, ShaderLayout} from '@luma.gl/core';
 import type {ShaderModule} from '@luma.gl/shaders/assembler';
-import type {FilterShaderPluginProps} from '@luma.gl/shaders';
+import type {FilterPluginProps} from '@luma.gl/shaders';
 import {GLSLShaderAssembler, WGSLShaderAssembler} from '@luma.gl/shaders/assembler';
-import {filterShaderPlugin} from '@luma.gl/shaders';
+import {filterPlugin} from '@luma.gl/shaders';
 import {GPUTableModel} from '@luma.gl/engine/tables';
 import {type GPUTable} from '@luma.gl/graph/gpu-data';
 import type {ArrowFilteringTable} from './arrow-filtering-data';
@@ -164,7 +164,7 @@ export class ArrowFilteringRenderer {
       shaderAssembler,
       shaderLayout: FILTERING_SHADER_LAYOUT,
       modules: [filteringViewport] as never,
-      plugins: [filterShaderPlugin],
+      plugins: [filterPlugin],
       table: this.gpuTable,
       tableCount: 'instance',
       topology: 'triangle-list',
@@ -178,7 +178,7 @@ export class ArrowFilteringRenderer {
     });
   }
 
-  setFilterProps(props: FilterShaderPluginProps): void {
+  setFilterProps(props: FilterPluginProps): void {
     this.model.shaderInputs.setProps({filter: props});
   }
 

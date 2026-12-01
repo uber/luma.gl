@@ -5,7 +5,7 @@
 import type {ShaderModule} from '../../../lib/shader-module/shader-module';
 import type {ShaderPlugin} from '../../../lib/shader-plugin';
 
-export type ClipShaderPluginProps = {
+export type ClipPluginProps = {
   /** Enables clipping. Defaults to true. */
   enabled?: boolean;
   /** Inclusive lower and exclusive upper bounds. Defaults to [0, 0, 1, 1]. */
@@ -25,7 +25,7 @@ const CLIP_MODE_INSTANCE = 1;
 
 const clipShaderModule = {
   name: 'clip',
-  props: {} as ClipShaderPluginProps,
+  props: {} as ClipPluginProps,
   uniforms: {} as ClipUniforms,
   bindingLayout: [{name: 'clip', group: 2}],
   uniformTypes: {
@@ -82,7 +82,7 @@ fn clip_isInBounds(coordinates: vec2<f32>) -> bool {
     coordinates.y < clipUniforms.bounds.w;
 }
 `,
-  getUniforms(props: ClipShaderPluginProps = {}): Partial<ClipUniforms> {
+  getUniforms(props: ClipPluginProps = {}): Partial<ClipUniforms> {
     const uniforms: Partial<ClipUniforms> = {};
     if (props.enabled !== undefined) {
       uniforms.enabled = Number(props.enabled);
@@ -95,10 +95,10 @@ fn clip_isInBounds(coordinates: vec2<f32>) -> bool {
     }
     return uniforms;
   }
-} as const satisfies ShaderModule<ClipShaderPluginProps, ClipUniforms, {}>;
+} as const satisfies ShaderModule<ClipPluginProps, ClipUniforms, {}>;
 
 /** Coordinate-system-neutral instance and geometry clipping. */
-export const clipShaderPlugin: ShaderPlugin = {
+export const clipPlugin: ShaderPlugin = {
   name: 'clip',
   module: clipShaderModule,
   interStageVariables: {

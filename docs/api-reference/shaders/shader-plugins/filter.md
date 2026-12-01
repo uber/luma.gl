@@ -1,13 +1,13 @@
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-# filterShaderPlugin
+# filterPlugin
 
 ```ts
-import {filterShaderPlugin} from '@luma.gl/shaders';
+import {filterPlugin} from '@luma.gl/shaders';
 ```
 
-`filterShaderPlugin` is a portable scalar inclusive-range filter. It declares
+`filterPlugin` is a portable scalar inclusive-range filter. It declares
 the `filterValues: 'f32'` vertex input and attaches a `filter` shader module with
 `enabled`, `min`, and `max` props. Defaults are `{enabled: true, min: 0, max: 1}`.
 
@@ -40,7 +40,7 @@ changes:
 
 ```ts
 const model = new Model(device, {
-  plugins: [filterShaderPlugin],
+  plugins: [filterPlugin],
   shaderAssembler,
   bufferLayout: [{name: 'filterValues', format: 'float32', stepMode: 'instance'}],
   attributes: {filterValues: filterValueBuffer}
