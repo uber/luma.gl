@@ -166,6 +166,27 @@
       },
       {
         "type": "category",
+        "label": "/webgpu",
+        "items": [
+          "api-reference/webgpu/optional-features"
+        ],
+        "link": {
+          "type": "doc",
+          "id": "api-reference/webgpu/README"
+        }
+      },
+      {
+        "type": "doc",
+        "label": "/webgl",
+        "id": "api-reference/webgl/README"
+      },
+      {
+        "type": "doc",
+        "label": "/shadertypes",
+        "id": "api-reference/core/shader-types"
+      },
+      {
+        "type": "category",
         "label": "/dynamic",
         "link": {
           "type": "doc",
@@ -175,27 +196,6 @@
           "api-reference/core/dynamic/dynamic-buffer",
           "api-reference/core/dynamic/dynamic-texture"
         ]
-      },
-      {
-        "type": "doc",
-        "label": "/shadertypes",
-        "id": "api-reference/core/shader-types"
-      },
-      {
-        "type": "doc",
-        "label": "/webgl",
-        "id": "api-reference/webgl/README"
-      },
-      {
-        "type": "category",
-        "label": "/webgpu",
-        "items": [
-          "api-reference/webgpu/optional-features"
-        ],
-        "link": {
-          "type": "doc",
-          "id": "api-reference/webgpu/README"
-        }
       },
       {
         "type": "category",
