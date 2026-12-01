@@ -343,7 +343,15 @@ mat3 getTBN(vec2 uv)
   vec3 pos_dy = dFdy(pbr_vPosition);
   vec3 tex_dx = dFdx(vec3(uv, 0.0));
   vec3 tex_dy = dFdy(vec3(uv, 0.0));
-  vec3 t = (tex_dy.t * pos_dx - tex_dx.t * pos_dy) / (tex_dx.s * tex_dy.t - tex_dy.s * tex_dx.t);
+  float uvDeterminant = tex_dx.s * tex_dy.t - tex_dy.s * tex_dx.t;
+  // Texture coordinates that do not vary across the pixel give no tangent direction, and the
+  // division would be 0 / 0. Constant or collapsed UVs and a missing TEXCOORD_0 all do this.
+  // Use the screen-space x direction instead, as the Khronos sample renderer does, so the
+  // normal stays finite.
+  vec3 t = pos_dx;
+  if (uvDeterminant != 0.0) {
+    t = (tex_dy.t * pos_dx - tex_dx.t * pos_dy) / uvDeterminant;
+  }
 
 #ifdef HAS_NORMALS
   vec3 ng = normalize(pbr_vNormal);

@@ -496,7 +496,15 @@ fn getTBN(uv: vec2f) -> mat3x3f
   let pos_dy: vec3f = dpdy(fragmentInputs.pbr_vPosition);
   let tex_dx: vec3f = dpdx(vec3f(uv, 0.0));
   let tex_dy: vec3f = dpdy(vec3f(uv, 0.0));
-  var t: vec3f = (tex_dy.y * pos_dx - tex_dx.y * pos_dy) / (tex_dx.x * tex_dy.y - tex_dy.x * tex_dx.y);
+  let uvDeterminant: f32 = tex_dx.x * tex_dy.y - tex_dy.x * tex_dx.y;
+  // Texture coordinates that do not vary across the pixel give no tangent direction, and the
+  // division would be 0 / 0. Constant or collapsed UVs and a missing TEXCOORD_0 all do this.
+  // Use the screen-space x direction instead, as the Khronos sample renderer does, so the
+  // normal stays finite.
+  var t: vec3f = pos_dx;
+  if (uvDeterminant != 0.0) {
+    t = (tex_dy.y * pos_dx - tex_dx.y * pos_dy) / uvDeterminant;
+  }
 
   var ng: vec3f = cross(pos_dy, pos_dx);
 #ifdef HAS_NORMALS
