@@ -39,7 +39,7 @@ Scroll page · Ctrl/⌘ + scroll to interact
 [Effect definitions](https://luma.gl/next/docs/api-guide/engine/declarative-effects.md) can share one ordered [`EffectRenderer`](https://luma.gl/next/docs/api-reference/engine/passes/effect-renderer.md):
 
 ```
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 
 import {hdrBloom, toneMappingEffect, vignetteEffect} from '@luma.gl/engine/effects';
 

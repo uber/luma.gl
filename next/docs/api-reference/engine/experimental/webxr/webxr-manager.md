@@ -9,7 +9,7 @@ From v10Experimental API
 ```
 import type {Framebuffer} from '@luma.gl/core/api';
 
-import {AnimationLoop} from '@luma.gl/engine';
+import {AnimationLoop} from '@luma.gl/engine/api';
 
 import {WebXRAnimationFrameProvider, WebXRManager} from '@luma.gl/engine/experimental-webxr';
 

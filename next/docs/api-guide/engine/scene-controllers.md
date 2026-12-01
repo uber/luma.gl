@@ -11,13 +11,9 @@ Focused capability guides cover [skins](https://luma.gl/next/docs/api-guide/engi
 An `AnimationBinding` reads and writes a numeric property. `AnimationTrack` supplies its keyframes, `AnimationClip` groups tracks, and `AnimationMixer` blends active actions. The engine provides bindings for node transforms, morph weights, visibility, material uniforms, texture transforms, and resolved camera or light properties.
 
 ```
-import {
+import {AnimationClip, AnimationMixer, AnimationTrack} from '@luma.gl/engine/api';
 
-  AnimationClip, AnimationMixer, AnimationTrack, GroupNode,
-
-  makeNodeAnimationBinding
-
-} from '@luma.gl/engine';
+import {GroupNode, makeNodeAnimationBinding} from '@luma.gl/engine/scenegraph';
 
 
 
@@ -105,7 +101,7 @@ Visual morphing does not rebuild physics collision shapes. Keep deforming render
 A rectangle light uses width and height directly. It does not need a source document or extension object:
 
 ```
-import {AreaLightController, GroupNode} from '@luma.gl/engine';
+import {AreaLightController, GroupNode} from '@luma.gl/engine/scenegraph';
 
 
 
@@ -147,7 +143,7 @@ The audio context must be resumed from a user gesture before realtime playback. 
 `createScenegraphsFromGLTF()` returns engine `skins` and `variants` controllers automatically. Optional features use parsers that return engine construction props:
 
 ```
-import {AreaLightController, AudioController, BillboardController} from '@luma.gl/engine';
+import {AreaLightController, AudioController, BillboardController} from '@luma.gl/engine/scenegraph';
 
 import {parseGLTFAreaLights, parseGLTFAudio, parseGLTFBillboards} from '@luma.gl/engine/gltf';
 

@@ -55,7 +55,7 @@ The extended PBR shader path is disabled by default. Set `USE_MATERIAL_EXTENSION
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
 
 import {createPBRMaterial, type PBRMaterial} from '@luma.gl/anari';
 

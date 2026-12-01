@@ -28,7 +28,7 @@ Keep construction options in the effect entries. Pass textures and animated unif
 ```
 import type {Texture} from '@luma.gl/core/api';
 
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 
 import {ssaoEffect, type SceneEffectAttachments} from '@luma.gl/engine/effects';
 

@@ -18,7 +18,7 @@ import {
 
   ShaderInputs
 
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 
 import {ABufferRenderer, aBuffer, aBufferPlugin} from '@luma.gl/anari';
 

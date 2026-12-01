@@ -2,7 +2,7 @@
 
 > **ShaderPlugin** = `object`
 
-Defined in: [lib/shader-plugin.ts:32](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-plugin.ts#L32)
+Defined in: [api/shader-plugin.ts:32](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-plugin.ts#L32)
 
 Reusable shader assembly descriptor with one portable interface and language-specific source.
 
@@ -12,7 +12,7 @@ Reusable shader assembly descriptor with one portable interface and language-spe
 
 > `optional` **defines?**: `Record`<`string`, `boolean` | `number`>
 
-Defined in: [lib/shader-plugin.ts:38](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-plugin.ts#L38)
+Defined in: [api/shader-plugin.ts:38](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-plugin.ts#L38)
 
 Boolean or numeric preprocessor defines added to shader assembly.
 
@@ -22,7 +22,7 @@ Boolean or numeric preprocessor defines added to shader assembly.
 
 > `optional` **injections?**: [`ShaderInjection`](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ShaderInjection.md)\[] | `Record`<`string`, `string`>
 
-Defined in: [lib/shader-plugin.ts:40](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-plugin.ts#L40)
+Defined in: [api/shader-plugin.ts:40](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-plugin.ts#L40)
 
 Named injections as explicit-stage objects or optionally language-qualified string keys.
 
@@ -32,7 +32,7 @@ Named injections as explicit-stage objects or optionally language-qualified stri
 
 > `optional` **injectionTargets?**: [`ShaderInjectionTarget`](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ShaderInjectionTarget.md)\[]
 
-Defined in: [lib/shader-plugin.ts:42](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-plugin.ts#L42)
+Defined in: [api/shader-plugin.ts:42](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-plugin.ts#L42)
 
 Callable extension points with a shared name and language-specific source.
 
@@ -42,7 +42,7 @@ Callable extension points with a shared name and language-specific source.
 
 > `optional` **interStageVariables?**: `Record`<`string`, [`ShaderPluginInterStageVariable`](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ShaderPluginInterStageVariable.md)>
 
-Defined in: [lib/shader-plugin.ts:46](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-plugin.ts#L46)
+Defined in: [api/shader-plugin.ts:46](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-plugin.ts#L46)
 
 Values transported from the selected vertex entry point to the fragment entry point.
 
@@ -52,7 +52,7 @@ Values transported from the selected vertex entry point to the fragment entry po
 
 > `optional` **module?**: [`ShaderModule`](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ShaderModule.md)<`any`, `any`, `any`>
 
-Defined in: [lib/shader-plugin.ts:36](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-plugin.ts#L36)
+Defined in: [api/shader-plugin.ts:36](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-plugin.ts#L36)
 
 Primary shader module. Supporting modules belong in its dependencies; omit for injection-only plugins.
 
@@ -62,7 +62,7 @@ Primary shader module. Supporting modules belong in its dependencies; omit for i
 
 > **name**: `string`
 
-Defined in: [lib/shader-plugin.ts:34](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-plugin.ts#L34)
+Defined in: [api/shader-plugin.ts:34](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-plugin.ts#L34)
 
 Stable plugin identifier.
 
@@ -72,6 +72,6 @@ Stable plugin identifier.
 
 > `optional` **vertexInputs?**: `Record`<`string`, `AttributeShaderType`>
 
-Defined in: [lib/shader-plugin.ts:44](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-plugin.ts#L44)
+Defined in: [api/shader-plugin.ts:44](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-plugin.ts#L44)
 
 Shader-facing vertex inputs added by this plugin. Buffer ownership remains with the caller.

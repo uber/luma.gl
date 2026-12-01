@@ -2,7 +2,7 @@
 
 > **generateShaderForModule**(`module`, `options`): `string`
 
-Defined in: [lib/shader-generator/generate-shader.ts:17](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-generator/generate-shader.ts#L17)
+Defined in: [api/shader-generator/generate-shader.ts:17](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-generator/generate-shader.ts#L17)
 
 Generates shader code for a module
 

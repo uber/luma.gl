@@ -9,7 +9,7 @@ WebGPU supportedWebGL 2 not supported
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {Computation} from '@luma.gl/engine';
+import {Computation} from '@luma.gl/engine/api';
 
 
 

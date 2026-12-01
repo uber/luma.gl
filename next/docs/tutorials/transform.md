@@ -39,7 +39,7 @@ import {
 
   makeRandomGenerator
 
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 
 import {picking} from '@luma.gl/shaders/modules';
 

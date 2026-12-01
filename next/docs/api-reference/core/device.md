@@ -27,7 +27,7 @@ Attaching a `Device` to an externally created `WebGL2RenderingContext`.
 ```
 import {Device} from '@luma.gl/core/api';
 
-import {Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
 
 
 

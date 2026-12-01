@@ -13,7 +13,7 @@ For the copied-versus-external texture tradeoff, see [Working With Video Texture
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {Model, VideoTexture} from '@luma.gl/engine';
+import {Model, VideoTexture} from '@luma.gl/engine/api';
 
 
 

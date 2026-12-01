@@ -25,7 +25,7 @@ import {Matrix4} from '@math.gl/core/matrix'
 
 import {webgl2Adapter} from '@luma.gl/core/webgl'
 
-import {Model} from '@luma.gl/engine'
+import {Model} from '@luma.gl/engine/api'
 
 
 

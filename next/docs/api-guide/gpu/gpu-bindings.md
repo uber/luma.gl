@@ -367,7 +367,7 @@ You can also pass the same resources as flat `bindings`; luma.gl will route them
 At the engine level, `Model` still primarily works with flat bindings. Grouping comes from shader layout and shader-module metadata rather than a separate model API.
 
 ```
-import {Model, ShaderInputs} from '@luma.gl/engine';
+import {Model, ShaderInputs} from '@luma.gl/engine/api';
 
 import {lighting, pbrMaterial} from '@luma.gl/shaders/modules';
 

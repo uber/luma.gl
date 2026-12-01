@@ -37,7 +37,7 @@ It is useful when rendering models that use the engine `picking`, `colorPicking`
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {Model, PickingManager, ShaderInputs, picking} from '@luma.gl/engine';
+import {Model, PickingManager, ShaderInputs, picking} from '@luma.gl/engine/api';
 
 
 

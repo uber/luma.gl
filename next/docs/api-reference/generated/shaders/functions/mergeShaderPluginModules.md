@@ -2,7 +2,7 @@
 
 > **mergeShaderPluginModules**(`modules?`, `pluginModules?`, `options?`): [`ShaderModule`](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ShaderModule.md)\[]
 
-Defined in: [lib/shader-plugin.ts:98](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-plugin.ts#L98)
+Defined in: [api/shader-plugin.ts:98](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-plugin.ts#L98)
 
 Preserve explicit module inputs while appending plugin modules by first-seen name. Optional diagnostics report distinct descriptors sharing a name, without changing selection. Descriptor identity is checked; equivalent independently-created descriptors also report a conflict.
 

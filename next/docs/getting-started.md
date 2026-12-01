@@ -21,7 +21,7 @@ Replace `src/main.ts` with:
 ```
 import {luma} from '@luma.gl/core/api';
 
-import {AnimationLoopTemplate, type AnimationProps, makeAnimationLoop, Model} from '@luma.gl/engine';
+import {AnimationLoopTemplate, type AnimationProps, makeAnimationLoop, Model} from '@luma.gl/engine/api';
 
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 

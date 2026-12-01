@@ -6,20 +6,21 @@ Update the luma.gl packages together and regenerate your lockfile. Most v9 appli
 
 ### Update package imports[​](#update-package-imports "Direct link to Update package imports")
 
-| v9 package                          | v10 entry point                                                                                                    |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `@luma.gl/core`                     | `@luma.gl/core/api` for portable GPU imports. The package root forwards them and is deprecated.                    |
-| `@luma.gl/webgl`, `@luma.gl/webgpu` | `@luma.gl/core/webgl`, `@luma.gl/core/webgpu`                                                                      |
-| `@luma.gl/constants`                | `@luma.gl/core/webgl-constants`                                                                                    |
-| `@luma.gl/webgl/debug`              | `@luma.gl/core/webgl-debug`                                                                                        |
-| `@luma.gl/shadertools`              | `@luma.gl/shaders`                                                                                                 |
-| `@luma.gl/effects`                  | `@luma.gl/engine/effects`                                                                                          |
-| `@luma.gl/gltf`                     | `@luma.gl/engine/gltf`                                                                                             |
-| `@luma.gl/splats`                   | `@luma.gl/engine/splats`                                                                                           |
-| `@luma.gl/text`                     | `@luma.gl/engine/text`                                                                                             |
-| `@luma.gl/arrow`                    | `@luma.gl/graph/arrow` for GPU data and `@luma.gl/engine/arrow` for rendering adapters                             |
-| `@luma.gl/test-utils`               | `@luma.gl/core/test-utils`                                                                                         |
-| `@luma.gl/gpgpu`                    | [Graph](https://luma.gl/next/docs/api-reference/graph.md) for GPU operations and Engine for model integration |
+| v9 package                          | v10 entry point                                                                                                                                                  |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@luma.gl/core`                     | `@luma.gl/core/api` for portable GPU imports. The package root forwards them and is deprecated.                                                                  |
+| `@luma.gl/engine`                   | `@luma.gl/engine/api` for rendering and animation playback, and `@luma.gl/engine/scenegraph` for scene nodes and controllers. The deprecated root forwards both. |
+| `@luma.gl/webgl`, `@luma.gl/webgpu` | `@luma.gl/core/webgl`, `@luma.gl/core/webgpu`                                                                                                                    |
+| `@luma.gl/constants`                | `@luma.gl/core/webgl-constants`                                                                                                                                  |
+| `@luma.gl/webgl/debug`              | `@luma.gl/core/webgl-debug`                                                                                                                                      |
+| `@luma.gl/shadertools`              | `@luma.gl/shaders`                                                                                                                                               |
+| `@luma.gl/effects`                  | `@luma.gl/engine/effects`                                                                                                                                        |
+| `@luma.gl/gltf`                     | `@luma.gl/engine/gltf`                                                                                                                                           |
+| `@luma.gl/splats`                   | `@luma.gl/engine/splats`                                                                                                                                         |
+| `@luma.gl/text`                     | `@luma.gl/engine/text`                                                                                                                                           |
+| `@luma.gl/arrow`                    | `@luma.gl/graph/arrow` for GPU data and `@luma.gl/engine/arrow` for rendering adapters                                                                           |
+| `@luma.gl/test-utils`               | `@luma.gl/core/test-utils`                                                                                                                                       |
+| `@luma.gl/gpgpu`                    | [Graph](https://luma.gl/next/docs/api-reference/graph.md) for GPU operations and Engine for model integration                                               |
 
 Use the [package index](https://luma.gl/next/docs/packages.md) to find APIs formerly imported from `@luma.gl/experimental`. Scene rendering moved into `@luma.gl/anari`.
 

@@ -2,7 +2,7 @@
 
 > **GLSLUniformBlockInfo** = `object`
 
-Defined in: [lib/shader-module/shader-module-uniform-layout.ts:35](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module-uniform-layout.ts#L35)
+Defined in: [api/shader-module/shader-module-uniform-layout.ts:35](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-module/shader-module-uniform-layout.ts#L35)
 
 Parsed information about one GLSL uniform block declaration.
 
@@ -12,7 +12,7 @@ Parsed information about one GLSL uniform block declaration.
 
 > **blockName**: `string`
 
-Defined in: [lib/shader-module/shader-module-uniform-layout.ts:37](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module-uniform-layout.ts#L37)
+Defined in: [api/shader-module/shader-module-uniform-layout.ts:37](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-module/shader-module-uniform-layout.ts#L37)
 
 Declared block type name.
 
@@ -22,7 +22,7 @@ Declared block type name.
 
 > **body**: `string`
 
-Defined in: [lib/shader-module/shader-module-uniform-layout.ts:47](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module-uniform-layout.ts#L47)
+Defined in: [api/shader-module/shader-module-uniform-layout.ts:47](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-module/shader-module-uniform-layout.ts#L47)
 
 Raw source text inside the block braces.
 
@@ -32,7 +32,7 @@ Raw source text inside the block braces.
 
 > **hasLayoutQualifier**: `boolean`
 
-Defined in: [lib/shader-module/shader-module-uniform-layout.ts:43](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module-uniform-layout.ts#L43)
+Defined in: [api/shader-module/shader-module-uniform-layout.ts:43](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-module/shader-module-uniform-layout.ts#L43)
 
 Whether any explicit layout qualifier was present.
 
@@ -42,7 +42,7 @@ Whether any explicit layout qualifier was present.
 
 > **instanceName**: `string` | `null`
 
-Defined in: [lib/shader-module/shader-module-uniform-layout.ts:39](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module-uniform-layout.ts#L39)
+Defined in: [api/shader-module/shader-module-uniform-layout.ts:39](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-module/shader-module-uniform-layout.ts#L39)
 
 Optional instance name that follows the block declaration.
 
@@ -52,7 +52,7 @@ Optional instance name that follows the block declaration.
 
 > **isStd140**: `boolean`
 
-Defined in: [lib/shader-module/shader-module-uniform-layout.ts:45](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module-uniform-layout.ts#L45)
+Defined in: [api/shader-module/shader-module-uniform-layout.ts:45](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-module/shader-module-uniform-layout.ts#L45)
 
 Whether the block explicitly declares `layout(std140)`.
 
@@ -62,6 +62,6 @@ Whether the block explicitly declares `layout(std140)`.
 
 > **layoutQualifier**: `string` | `null`
 
-Defined in: [lib/shader-module/shader-module-uniform-layout.ts:41](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module-uniform-layout.ts#L41)
+Defined in: [api/shader-module/shader-module-uniform-layout.ts:41](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-module/shader-module-uniform-layout.ts#L41)
 
 Raw layout qualifier text, if present.

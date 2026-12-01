@@ -8,7 +8,7 @@ import {
   type RenderPipelineParameters,
   Texture
 } from '@luma.gl/core/api';
-import type {AnimationProps} from '@luma.gl/engine';
+import type {AnimationProps} from '@luma.gl/engine/api';
 import {
   AnimationLoopTemplate,
   BackgroundTextureModel,
@@ -16,7 +16,7 @@ import {
   Model,
   OrbitControls,
   ShaderInputs
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {
   ABufferRenderer,
   WBOITRenderer,

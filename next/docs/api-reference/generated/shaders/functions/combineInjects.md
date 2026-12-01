@@ -2,7 +2,7 @@
 
 > **combineInjects**(`injects`): `Record`<`string`, `string`>
 
-Defined in: [lib/shader-assembly/shader-injections.ts:224](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembly/shader-injections.ts#L224)
+Defined in: [api/shader-assembly/shader-injections.ts:224](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembly/shader-injections.ts#L224)
 
 ## Parameters[​](#parameters "Direct link to Parameters")
 

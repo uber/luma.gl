@@ -5,7 +5,7 @@
 `AreaLightController` extracts visible rectangle and disk lights from the [pinned draft](https://github.com/MiiBond/glTF/tree/e77b27a67d0ee19327f6104aca5d869433b3e367/extensions/2.0/Vendor/EXT_lights_area). Pass its current results to the `areaLighting` shader module after updating the scene's animations:
 
 ```
-import {AreaLightController} from '@luma.gl/engine';
+import {AreaLightController} from '@luma.gl/engine/scenegraph';
 
 import {parseGLTFAreaLights} from '@luma.gl/engine/gltf';
 

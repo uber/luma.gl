@@ -4,7 +4,7 @@
 
 > **normalizeByteColor3**(`color?`, `useByteColors?`): `NumberArray3`
 
-Defined in: [lib/color/normalize-byte-colors.ts:43](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/color/normalize-byte-colors.ts#L43)
+Defined in: [api/color/normalize-byte-colors.ts:43](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/color/normalize-byte-colors.ts#L43)
 
 Converts an RGB color to normalized numeric components without modifying the input.
 
@@ -36,7 +36,7 @@ Normalized RGB components, borrowing an exactly sized floating-point input.
 
 > **normalizeByteColor3**<`T`>(`color`, `useByteColors?`): `NumberArray3` | `T`
 
-Defined in: [lib/color/normalize-byte-colors.ts:47](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/color/normalize-byte-colors.ts#L47)
+Defined in: [api/color/normalize-byte-colors.ts:47](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/color/normalize-byte-colors.ts#L47)
 
 Converts an RGB color to normalized numeric components without modifying the input.
 
@@ -74,7 +74,7 @@ Normalized RGB components, borrowing an exactly sized floating-point input.
 
 > **normalizeByteColor3**(`color`, `useByteColors?`): `NumberArray3` | `FloatColor`
 
-Defined in: [lib/color/normalize-byte-colors.ts:51](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/color/normalize-byte-colors.ts#L51)
+Defined in: [api/color/normalize-byte-colors.ts:51](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/color/normalize-byte-colors.ts#L51)
 
 Converts an RGB color to normalized numeric components without modifying the input.
 

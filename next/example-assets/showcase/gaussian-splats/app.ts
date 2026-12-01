@@ -5,7 +5,7 @@
 import {PanelSelect, type PanelSelectOption} from '@deck.gl-community/panels';
 import {makeGPUSplatDataFromArrowStream} from '@luma.gl/engine/arrow';
 import type {Device} from '@luma.gl/core/api';
-import {AnimationLoopTemplate, OrbitControls, type AnimationProps} from '@luma.gl/engine';
+import {AnimationLoopTemplate, OrbitControls, type AnimationProps} from '@luma.gl/engine/api';
 import {
   GPUPagedSplatRenderer,
   GPUSplatGraphRenderer,

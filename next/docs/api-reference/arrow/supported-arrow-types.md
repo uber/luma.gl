@@ -537,7 +537,7 @@ Use `model.drawBatches(renderPass)` to draw preserved static GPU batches with on
 ```
 import {ArrowTableGeometry, makeGPUGeometryFromArrow, type ArrowMeshTable} from '@luma.gl/engine/arrow';
 
-import {Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
 
 
 

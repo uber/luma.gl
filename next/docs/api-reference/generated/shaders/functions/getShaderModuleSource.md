@@ -2,7 +2,7 @@
 
 > **getShaderModuleSource**(`module`, `stage`, `log?`): `string`
 
-Defined in: [lib/shader-assembly/shader-assembly-shared.ts:59](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembly/shader-assembly-shared.ts#L59)
+Defined in: [api/shader-assembly/shader-assembly-shared.ts:59](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembly/shader-assembly-shared.ts#L59)
 
 Extracts the source code chunk for the specified shader type from the named shader module
 

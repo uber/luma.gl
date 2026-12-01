@@ -69,7 +69,7 @@ See the [materials guide](https://luma.gl/next/docs/api-guide/engine/materials.m
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
 
 import {createPBRMaterial, type PBRMaterial} from '@luma.gl/anari';
 

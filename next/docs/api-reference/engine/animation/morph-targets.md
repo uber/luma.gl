@@ -9,7 +9,7 @@ The helpers use canonical mesh attribute semantics: `POSITION`, `NORMAL`, and `T
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {applyMorphTargets, type MorphTargetAttributes} from '@luma.gl/engine';
+import {applyMorphTargets, type MorphTargetAttributes} from '@luma.gl/engine/api';
 
 
 
@@ -175,7 +175,7 @@ import {
 
   updateMorphTargetBuffers
 
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 
 
 

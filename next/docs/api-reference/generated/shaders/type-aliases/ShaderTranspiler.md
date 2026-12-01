@@ -2,7 +2,7 @@
 
 > **ShaderTranspiler** = `object`
 
-Defined in: [lib/shader-transpiler/shader-transpiler.ts:30](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-transpiler/shader-transpiler.ts#L30)
+Defined in: [api/shader-transpiler/shader-transpiler.ts:30](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-transpiler/shader-transpiler.ts#L30)
 
 Application-owned compiler. Shaders has no dependency on its implementation.
 
@@ -12,7 +12,7 @@ Application-owned compiler. Shaders has no dependency on its implementation.
 
 > **name**: `string`
 
-Defined in: [lib/shader-transpiler/shader-transpiler.ts:31](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-transpiler/shader-transpiler.ts#L31)
+Defined in: [api/shader-transpiler/shader-transpiler.ts:31](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-transpiler/shader-transpiler.ts#L31)
 
 ***
 
@@ -20,7 +20,7 @@ Defined in: [lib/shader-transpiler/shader-transpiler.ts:31](https://github.com/v
 
 > **sourceLanguage**: `string`
 
-Defined in: [lib/shader-transpiler/shader-transpiler.ts:32](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-transpiler/shader-transpiler.ts#L32)
+Defined in: [api/shader-transpiler/shader-transpiler.ts:32](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-transpiler/shader-transpiler.ts#L32)
 
 ***
 
@@ -28,7 +28,7 @@ Defined in: [lib/shader-transpiler/shader-transpiler.ts:32](https://github.com/v
 
 > **transpile**: (`props`) => [`ShaderTranspileResult`](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ShaderTranspileResult.md)
 
-Defined in: [lib/shader-transpiler/shader-transpiler.ts:33](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-transpiler/shader-transpiler.ts#L33)
+Defined in: [api/shader-transpiler/shader-transpiler.ts:33](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-transpiler/shader-transpiler.ts#L33)
 
 #### Parameters[​](#parameters "Direct link to Parameters")
 

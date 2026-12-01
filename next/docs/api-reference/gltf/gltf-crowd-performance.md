@@ -212,7 +212,7 @@ Budgeting remains CPU-side and does not require GPU readback. Per-level primitiv
 Automatic levels use the reusable `simplifyMesh()` function from `@luma.gl/engine`. The dependency-free simplifier performs deterministic, quadric-error edge collapses while retaining existing vertex endpoints. It protects triangle orientation and categorical joint assignments, and considers available normal, texture-coordinate, and skin-weight data. The standalone helper preserves open mesh boundaries by default:
 
 ```
-import {simplifyMesh} from '@luma.gl/engine';
+import {simplifyMesh} from '@luma.gl/engine/api';
 
 
 

@@ -33,7 +33,7 @@
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {Geometry} from '@luma.gl/engine';
+import {Geometry} from '@luma.gl/engine/api';
 
 
 
@@ -145,7 +145,7 @@ Returns the geometry attributes, including `indices` when present.
 Packs non-index geometry attributes into one typed-array-backed buffer and returns a normal `Geometry`. The returned geometry has one attribute, named `geometry` by default, and a multi-attribute `bufferLayout`.
 
 ```
-import {Geometry, makeInterleavedGeometry} from '@luma.gl/engine';
+import {Geometry, makeInterleavedGeometry} from '@luma.gl/engine/api';
 
 
 
@@ -188,7 +188,7 @@ Calling `makeInterleavedGeometry()` on an already interleaved geometry with the 
 `makeEdgeGeometry(geometry, options?)` creates an indexed `line-list` geometry containing open boundaries and creases between adjacent triangle faces. It removes coplanar triangulation edges, welds duplicate positions across attribute seams, ignores duplicate and degenerate triangles, and retains edges shared by more than two faces.
 
 ```
-import {CubeGeometry, makeEdgeGeometry} from '@luma.gl/engine';
+import {CubeGeometry, makeEdgeGeometry} from '@luma.gl/engine/api';
 
 
 
@@ -215,7 +215,7 @@ This is CPU preprocessing for static mesh edges. Run it when geometry changes, r
 `makeEdgeGeometryFromGeometries(geometries, options?)` explicitly batches CPU meshes before running the same edge classifier. Shared coplanar edges disappear, while a crease between meshes is emitted once. Separately extracting each tile cannot distinguish a tile seam from an open boundary.
 
 ```
-import {makeEdgeGeometryFromGeometries} from '@luma.gl/engine';
+import {makeEdgeGeometryFromGeometries} from '@luma.gl/engine/api';
 
 
 

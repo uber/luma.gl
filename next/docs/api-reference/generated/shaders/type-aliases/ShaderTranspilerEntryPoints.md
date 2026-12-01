@@ -2,7 +2,7 @@
 
 > **ShaderTranspilerEntryPoints** = `object`
 
-Defined in: [lib/shader-transpiler/shader-transpiler.ts:7](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-transpiler/shader-transpiler.ts#L7)
+Defined in: [api/shader-transpiler/shader-transpiler.ts:7](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-transpiler/shader-transpiler.ts#L7)
 
 ## Properties[​](#properties "Direct link to Properties")
 
@@ -10,7 +10,7 @@ Defined in: [lib/shader-transpiler/shader-transpiler.ts:7](https://github.com/vi
 
 > `optional` **compute?**: `string`
 
-Defined in: [lib/shader-transpiler/shader-transpiler.ts:10](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-transpiler/shader-transpiler.ts#L10)
+Defined in: [api/shader-transpiler/shader-transpiler.ts:10](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-transpiler/shader-transpiler.ts#L10)
 
 ***
 
@@ -18,7 +18,7 @@ Defined in: [lib/shader-transpiler/shader-transpiler.ts:10](https://github.com/v
 
 > `optional` **fragment?**: `string`
 
-Defined in: [lib/shader-transpiler/shader-transpiler.ts:9](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-transpiler/shader-transpiler.ts#L9)
+Defined in: [api/shader-transpiler/shader-transpiler.ts:9](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-transpiler/shader-transpiler.ts#L9)
 
 ***
 
@@ -26,4 +26,4 @@ Defined in: [lib/shader-transpiler/shader-transpiler.ts:9](https://github.com/vi
 
 > `optional` **vertex?**: `string`
 
-Defined in: [lib/shader-transpiler/shader-transpiler.ts:8](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-transpiler/shader-transpiler.ts#L8)
+Defined in: [api/shader-transpiler/shader-transpiler.ts:8](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-transpiler/shader-transpiler.ts#L8)

@@ -9,7 +9,7 @@ An effect definition is a typed object you can export from a module and reuse wi
 Render the scene to sampleable color and depth textures. If you use shadow maps, render those and bind them to the scene materials during scene shading. The fullscreen stack then processes the shaded scene color.
 
 ```
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 
 import {bloomLow, ssao} from '@luma.gl/engine/effects';
 
@@ -74,7 +74,7 @@ import {load} from '@loaders.gl/core';
 
 import {CubeLUTLoader} from '@loaders.gl/images/color-lut';
 
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 
 import {lutColorGradingEffect, packColorLut} from '@luma.gl/engine/effects';
 
@@ -280,7 +280,7 @@ These effects use the same fullscreen stack as the camera effects and run on Web
 * **Displacement Map** shifts where the source image and alpha are sampled. Supply a numeric 2D texture as the `displacementTexture` binding. Red and green encode horizontal and vertical source offsets. Half intensity is neutral, with zero and one representing the negative and positive limits. Set `options.scale` in source pixels. For a smooth warp, use a linear sampler on the map.
 
 ```
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 
 import {displacementMapEffect, posterizeEffect} from '@luma.gl/engine/effects';
 
@@ -342,7 +342,7 @@ Loading interactive example…
 Set an effect entry’s `options` field for settings that affect resources or pass order. The renderer resolves the definition once at construction. Keep animated controls in the render call’s `uniforms` so they can change without reallocating those resources.
 
 ```
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 
 import {hdrBloom, ssaoEffect, ssr} from '@luma.gl/engine/effects';
 
@@ -411,7 +411,7 @@ Use these effects after scene rendering and before tone mapping. Each adds a lig
 * **Light Shafts** marches 16 samples per half-resolution pixel toward a projected light in top-left UV coordinates. Bind `lightShaftsMask` with visible light in red and zero behind occluders. Use decay and density to control the contribution and travel distance. The mask supplies the visibility information, so offscreen occluders require a different technique.
 
 ```
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 
 import {lensFlareEffect, lightShaftsEffect, selectiveGlowEffect} from '@luma.gl/engine/effects';
 
@@ -463,7 +463,7 @@ Loading interactive example…
 * **Hybrid reflections** adds a screen-space result with confidence in alpha to linear scene color that has not yet received reflections. It blends in a separate fallback radiance texture where screen-space confidence falls. A reflection probe or offscreen tracing stage can produce the fallback. Bind unweighted, already shaded reflection radiance in both textures.
 
 ```
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 
 import {hybridReflectionsEffect} from '@luma.gl/engine/effects';
 
@@ -491,7 +491,7 @@ const composited = reflections.renderToTexture({
 ANARI exposes fullscreen definitions for deferred direct lighting, ambient lighting, clustered deferred lighting, weighted blended transparency, and A-buffer transparency. Import them from `@luma.gl/anari`.
 
 ```
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 
 import {clusteredDeferredLightingEffect} from '@luma.gl/anari';
 
@@ -527,7 +527,7 @@ The scene renderer supplies and owns the G-buffer or transparency captures. The 
 Start with a fullscreen shader that follows the [shader module binding conventions](https://luma.gl/next/docs/api-reference/shaders/shader-conventions.md). Declare a pass for each draw and route each shader's inputs to the textures it samples. Use `as const satisfies EffectDefinition<...>` to check the definition while preserving its literal names and pass structure. This example adjusts contrast and then applies a vignette, reusing two built-in shaders.
 
 ```
-import type {EffectDefinition} from '@luma.gl/engine';
+import type {EffectDefinition} from '@luma.gl/engine/api';
 
 import {brightnessContrast, vignette} from '@luma.gl/engine/effects';
 

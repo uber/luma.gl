@@ -12,7 +12,7 @@ import {
   type Sampler,
   type SamplerProps
 } from '@luma.gl/core/api';
-import {AnimationLoopTemplate, type AnimationProps, Model} from '@luma.gl/engine';
+import {AnimationLoopTemplate, type AnimationProps, Model} from '@luma.gl/engine/api';
 import {DynamicTexture} from '@luma.gl/core/dynamic';
 import {ComparisonSplitter} from '@luma.gl/engine/experimental-controls';
 import {

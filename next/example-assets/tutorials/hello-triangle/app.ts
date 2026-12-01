@@ -1,4 +1,4 @@
-import {AnimationLoopTemplate, AnimationProps, Model} from '@luma.gl/engine';
+import {AnimationLoopTemplate, AnimationProps, Model} from '@luma.gl/engine/api';
 import {HELLO_TRIANGLE_INFO_HTML} from './app-ui';
 
 export const title = 'Hello Triangle';

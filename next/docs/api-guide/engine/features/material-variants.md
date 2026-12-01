@@ -33,7 +33,7 @@ For imported assets, `createScenegraphsFromGLTF()` exposes a `variants` controll
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {MaterialVariants} from '@luma.gl/engine';
+import {MaterialVariants} from '@luma.gl/engine/scenegraph';
 
 
 

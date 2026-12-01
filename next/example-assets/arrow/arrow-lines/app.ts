@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {AnimationProps} from '@luma.gl/engine';
+import type {AnimationProps} from '@luma.gl/engine/api';
 import {ArrowLineDataSourceController} from './arrow-line-data-source';
 export {title, description} from './arrow-line-data-source';
 

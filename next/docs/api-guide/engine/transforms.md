@@ -33,7 +33,7 @@ The Engine wrappers manage shader assembly and common binding work, but the appl
 `Computation` plays the compute equivalent of `Model`. It assembles WGSL, manages `ShaderInputs`, creates or reuses a compute pipeline, binds resources, and dispatches into a caller-owned `ComputePass`.
 
 ```
-import {Computation} from '@luma.gl/engine';
+import {Computation} from '@luma.gl/engine/api';
 
 
 
@@ -71,7 +71,7 @@ Use `setBindings()` or shader-module props to update values without reconstructi
 `BufferTransform` wraps transform feedback: a vertex shader reads attributes and captures named outputs into buffers. It is useful when an existing WebGL 2 workflow needs buffer-to-buffer processing, but it is not a portable substitute for general WebGPU compute.
 
 ```
-import {BufferTransform} from '@luma.gl/engine';
+import {BufferTransform} from '@luma.gl/engine/api';
 
 
 

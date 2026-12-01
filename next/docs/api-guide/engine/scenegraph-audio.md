@@ -11,7 +11,7 @@ Use the example's playback control to resume audio from a user gesture. Related 
 ## Construct a positional emitter[​](#construct-a-positional-emitter "Direct link to Construct a positional emitter")
 
 ```
-import {AudioController, GroupNode} from '@luma.gl/engine';
+import {AudioController, GroupNode} from '@luma.gl/engine/scenegraph';
 
 
 

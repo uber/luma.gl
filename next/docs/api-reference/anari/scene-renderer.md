@@ -11,7 +11,9 @@ The renderer is intentionally format-independent. glTF loaders, ANARI retained o
 For a scene built from shared geometry and PBR descriptions, pass the root directly:
 
 ```
-import {CubeGeometry, GroupNode} from '@luma.gl/engine';
+import {CubeGeometry} from '@luma.gl/engine/api';
+
+import {GroupNode} from '@luma.gl/engine/scenegraph';
 
 import {SceneMeshNode, SceneRenderer} from '@luma.gl/anari';
 
@@ -76,7 +78,7 @@ Coordinates are integer target pixels from the top left. The method renders an i
 ## Surface descriptor input[​](#surface-descriptor-input "Direct link to Surface descriptor input")
 
 ```
-import {Geometry} from '@luma.gl/engine';
+import {Geometry} from '@luma.gl/engine/api';
 
 import {SceneRenderer, type SceneRenderOptions, type SceneSurface} from '@luma.gl/anari';
 

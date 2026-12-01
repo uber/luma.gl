@@ -2,7 +2,7 @@
 
 > **scanWGSLInterface**(`source`, `options?`): `ShaderLayout` | `null`
 
-Defined in: [lib/shader-assembly/wgsl-interface-scan.ts:41](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembly/wgsl-interface-scan.ts#L41)
+Defined in: [wgsl/wgsl-interface-scan.ts:41](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/wgsl/wgsl-interface-scan.ts#L41)
 
 Scans the pipeline interface needed to create a WebGPU shader layout without a full WGSL parser. Returns `null` when an interface is ambiguous or uses unsupported syntax, signaling that the caller must provide an explicit layout.
 

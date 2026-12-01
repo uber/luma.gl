@@ -39,7 +39,7 @@ import {
 
   makeAnimationLoop
 
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 
 import {ShaderModule} from '@luma.gl/shaders/api';
 

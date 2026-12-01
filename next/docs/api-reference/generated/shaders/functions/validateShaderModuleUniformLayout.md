@@ -2,7 +2,7 @@
 
 > **validateShaderModuleUniformLayout**(`module`, `stage`, `options?`): [`ShaderModuleUniformLayoutValidationResult`](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ShaderModuleUniformLayoutValidationResult.md) | `null`
 
-Defined in: [lib/shader-module/shader-module-uniform-layout.ts:138](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module-uniform-layout.ts#L138)
+Defined in: [api/shader-module/shader-module-uniform-layout.ts:138](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-module/shader-module-uniform-layout.ts#L138)
 
 Validates that a shader module's parsed uniform block matches `uniformTypes`.
 

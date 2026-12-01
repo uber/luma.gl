@@ -189,7 +189,7 @@ For backend-specific constraints and combined ordering, see [Antialiasing and Mu
 A representative WebGPU stack is:
 
 ```
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 
 import {
 

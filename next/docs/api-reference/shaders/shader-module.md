@@ -37,7 +37,7 @@ For the composition model, see [Shader Assembly](https://luma.gl/next/docs/api-g
 Attach modules through an engine class:
 
 ```
-import {Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
 
 
 

@@ -40,7 +40,7 @@ If several changes happen before the flag is consumed, the first reason is retai
 5. Stop requesting frames when none of those conditions remains true.
 
 ```
-import {AnimationLoop, Model} from '@luma.gl/engine';
+import {AnimationLoop, Model} from '@luma.gl/engine/api';
 
 
 

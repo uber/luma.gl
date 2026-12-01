@@ -40,7 +40,7 @@ GLSL exposes the equivalent `vec4 reflectiveMaterial_getColor(...)` function. In
 Install `opticalPointLightsPlugin` as well and call `reflectiveMaterial_getIlluminatedColor(...)` to add bounded world-space point lights. Its arguments match `reflectiveMaterial_getColor(...)`, and the original helper retains its existing behavior when dynamic local lighting is unnecessary.
 
 ```
-import {Model, ShaderInputs} from '@luma.gl/engine';
+import {Model, ShaderInputs} from '@luma.gl/engine/api';
 
 import {reflectiveMaterial, reflectiveMaterialPlugin} from '@luma.gl/engine/experimental-materials';
 

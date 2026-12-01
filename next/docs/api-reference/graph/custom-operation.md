@@ -184,7 +184,7 @@ export const projectNaturalEarthCPU: OperationHandler<ProjectNaturalEarthInputs>
 The WebGL handler uses transform feedback through `BufferTransform`.
 
 ```
-import {BufferTransform} from '@luma.gl/engine';
+import {BufferTransform} from '@luma.gl/engine/api';
 
 import {type OperationHandler} from '@luma.gl/graph/gpu-simple-graph';
 
@@ -326,7 +326,7 @@ export const projectNaturalEarthWebGL: OperationHandler<ProjectNaturalEarthInput
 The WebGPU handler runs the same projection in a compute shader.
 
 ```
-import {Computation} from '@luma.gl/engine';
+import {Computation} from '@luma.gl/engine/api';
 
 import {type OperationHandler} from '@luma.gl/graph/gpu-simple-graph';
 

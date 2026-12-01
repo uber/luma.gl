@@ -81,7 +81,7 @@ That split keeps the portable GPU API focused:
 `HTMLTexture` is an experimental copied texture binding source for the Chrome HTML-in-Canvas APIs. It copies a live DOM subtree into a GPU texture when the canvas receives a browser `paint` event. The source element must be a direct child of the same canvas that participates in the HTML-in-Canvas paint cycle.
 
 ```
-import {Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
 
 import {HTMLTexture} from '@luma.gl/engine/experimental-textures';
 

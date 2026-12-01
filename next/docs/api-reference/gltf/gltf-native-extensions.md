@@ -231,7 +231,7 @@ Omitted translation, rotation, and scale components receive their glTF identity 
 Generated model nodes expose the same underlying instance data:
 
 ```
-import {ModelNode} from '@luma.gl/engine';
+import {ModelNode} from '@luma.gl/engine/scenegraph';
 
 
 

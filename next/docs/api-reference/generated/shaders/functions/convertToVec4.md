@@ -2,7 +2,7 @@
 
 > **convertToVec4**(`variable`, `channels`): `string`
 
-Defined in: [lib/glsl-utils/shader-utils.ts:100](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/glsl-utils/shader-utils.ts#L100)
+Defined in: [glsl/shader-utils.ts:100](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/glsl/shader-utils.ts#L100)
 
 Returns glsl instruction for converting to vec4
 

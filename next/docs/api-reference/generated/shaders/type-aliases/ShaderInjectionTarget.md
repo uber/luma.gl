@@ -2,7 +2,7 @@
 
 > **ShaderInjectionTarget** = `object`
 
-Defined in: [lib/shader-assembly/shader-injection-targets.ts:8](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembly/shader-injection-targets.ts#L8)
+Defined in: [api/shader-assembly/shader-injection-targets.ts:8](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembly/shader-injection-targets.ts#L8)
 
 A named callable target for shader source injections.
 
@@ -12,7 +12,7 @@ A named callable target for shader source injections.
 
 > `optional` **glsl?**: `object`
 
-Defined in: [lib/shader-assembly/shader-injection-targets.ts:14](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembly/shader-injection-targets.ts#L14)
+Defined in: [api/shader-assembly/shader-injection-targets.ts:14](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembly/shader-injection-targets.ts#L14)
 
 GLSL signature and source surrounding injected statements.
 
@@ -38,7 +38,7 @@ GLSL signature and source surrounding injected statements.
 
 > **name**: `string`
 
-Defined in: [lib/shader-assembly/shader-injection-targets.ts:10](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembly/shader-injection-targets.ts#L10)
+Defined in: [api/shader-assembly/shader-injection-targets.ts:10](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembly/shader-injection-targets.ts#L10)
 
 Function name shared by both shader languages.
 
@@ -48,7 +48,7 @@ Function name shared by both shader languages.
 
 > **stage**: `"vertex"` | `"fragment"`
 
-Defined in: [lib/shader-assembly/shader-injection-targets.ts:12](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembly/shader-injection-targets.ts#L12)
+Defined in: [api/shader-assembly/shader-injection-targets.ts:12](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembly/shader-injection-targets.ts#L12)
 
 Shader stage that calls the target.
 
@@ -58,7 +58,7 @@ Shader stage that calls the target.
 
 > `optional` **wgsl?**: `object`
 
-Defined in: [lib/shader-assembly/shader-injection-targets.ts:21](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembly/shader-injection-targets.ts#L21)
+Defined in: [api/shader-assembly/shader-injection-targets.ts:21](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembly/shader-injection-targets.ts#L21)
 
 WGSL signature and source surrounding injected statements.
 

@@ -2,7 +2,7 @@
 
 > **getShaderModuleDependencies**<`T`>(`modules`): `T`\[]
 
-Defined in: [lib/shader-module/shader-module-dependencies.ts:28](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module-dependencies.ts#L28)
+Defined in: [api/shader-module/shader-module-dependencies.ts:28](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-module/shader-module-dependencies.ts#L28)
 
 Takes a list of shader module names and returns a new list of shader module names that includes all dependencies, sorted so that modules that are dependencies of other modules come first.
 

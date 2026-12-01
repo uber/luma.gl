@@ -27,7 +27,7 @@ Scroll page · Ctrl/⌘ + scroll to interact
 ## Author a pass[​](#author-a-pass "Direct link to Author a pass")
 
 ```
-import {EffectRenderer, type EffectDefinition} from '@luma.gl/engine';
+import {EffectRenderer, type EffectDefinition} from '@luma.gl/engine/api';
 
 import type {ShaderModule} from '@luma.gl/shaders/api';
 
@@ -96,7 +96,7 @@ On WebGPU, experimental [`GBuffer`](https://luma.gl/next/docs/api-reference/anar
 | named extras       | `GBuffer.getExtraColorTexture(name)` | Application-specific material, debug, lighting, or resolve passes.                                                             |
 
 ```
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 
 import {
 
@@ -417,7 +417,7 @@ Do not use shader passes for ordinary geometry shading. Use `Model` with modules
 ## Minimal Shape[​](#minimal-shape "Direct link to Minimal Shape")
 
 ```
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 
 
 

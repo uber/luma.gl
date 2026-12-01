@@ -2,7 +2,7 @@
 
 > **PlatformInfo** = `object`
 
-Defined in: [lib/shader-assembly/platform-info.ts:10](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembly/platform-info.ts#L10)
+Defined in: [api/shader-assembly/platform-info.ts:10](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembly/platform-info.ts#L10)
 
 PlatformInfo
 
@@ -16,7 +16,7 @@ Designed so that it can be easily created from a luma.gl Device instance Without
 
 > **features**: `Set`<`string`>
 
-Defined in: [lib/shader-assembly/platform-info.ts:22](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembly/platform-info.ts#L22)
+Defined in: [api/shader-assembly/platform-info.ts:22](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembly/platform-info.ts#L22)
 
 Feature strings for feature detection
 
@@ -26,7 +26,7 @@ Feature strings for feature detection
 
 > **gpu**: `string`
 
-Defined in: [lib/shader-assembly/platform-info.ts:18](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembly/platform-info.ts#L18)
+Defined in: [api/shader-assembly/platform-info.ts:18](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembly/platform-info.ts#L18)
 
 string identifying current GPU
 
@@ -36,7 +36,7 @@ string identifying current GPU
 
 > `optional` **limits?**: `Record`<`string`, `number` | `undefined`>
 
-Defined in: [lib/shader-assembly/platform-info.ts:20](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembly/platform-info.ts#L20)
+Defined in: [api/shader-assembly/platform-info.ts:20](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembly/platform-info.ts#L20)
 
 Device limits exposed to shader preprocessing decisions such as platform capability defines.
 
@@ -46,7 +46,7 @@ Device limits exposed to shader preprocessing decisions such as platform capabil
 
 > **shaderLanguage**: `"glsl"` | `"wgsl"`
 
-Defined in: [lib/shader-assembly/platform-info.ts:14](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembly/platform-info.ts#L14)
+Defined in: [api/shader-assembly/platform-info.ts:14](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembly/platform-info.ts#L14)
 
 Which shader language is supported
 
@@ -56,7 +56,7 @@ Which shader language is supported
 
 > **shaderLanguageVersion**: `100` | `300`
 
-Defined in: [lib/shader-assembly/platform-info.ts:16](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembly/platform-info.ts#L16)
+Defined in: [api/shader-assembly/platform-info.ts:16](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembly/platform-info.ts#L16)
 
 Which shader language version is preferred
 
@@ -66,6 +66,6 @@ Which shader language version is preferred
 
 > **type**: `"webgl"` | `"webgpu"` | `"null"` | `"unknown"`
 
-Defined in: [lib/shader-assembly/platform-info.ts:12](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembly/platform-info.ts#L12)
+Defined in: [api/shader-assembly/platform-info.ts:12](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembly/platform-info.ts#L12)
 
 Current Web GPU API backend

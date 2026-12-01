@@ -29,7 +29,7 @@ Scroll page · Ctrl/⌘ + scroll to interact
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {Model, ShaderInputs} from '@luma.gl/engine';
+import {Model, ShaderInputs} from '@luma.gl/engine/api';
 
 import {SpectralCausticsRenderer, spectralCaustics} from '@luma.gl/anari';
 

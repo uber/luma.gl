@@ -69,7 +69,7 @@ See [Controllers and deformation](https://luma.gl/next/docs/api-guide/engine/sce
 `GroupNode.children` contains object references. A child's local matrix is combined with its ancestors during traversal. Nodes can also carry application metadata in `userData`; metadata does not automatically create rendering or simulation behavior.
 
 ```
-import {GroupNode} from '@luma.gl/engine';
+import {GroupNode} from '@luma.gl/engine/scenegraph';
 
 
 
@@ -143,7 +143,7 @@ For imported assets, use the returned bundle's `destroy()` method: it accounts f
 An instanced model can remain one renderable scenegraph node while providing all of its instance transforms for aggregate bounds:
 
 ```
-import {GroupNode, ModelNode} from '@luma.gl/engine';
+import {GroupNode, ModelNode} from '@luma.gl/engine/scenegraph';
 
 
 

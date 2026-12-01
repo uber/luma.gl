@@ -5,7 +5,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import {Matrix4} from '@math.gl/core/matrix';
 import {UniformStore} from '@luma.gl/core/api';
 import type {Buffer} from '@luma.gl/core/api';
-import {Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
 import type {WebGLDevice} from '@luma.gl/core/webgl';
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 

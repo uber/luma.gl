@@ -2,7 +2,7 @@
 
 > **typeToChannelCount**(`type`): `1` | `2` | `3` | `4`
 
-Defined in: [lib/glsl-utils/shader-utils.ts:76](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/glsl-utils/shader-utils.ts#L76)
+Defined in: [glsl/shader-utils.ts:76](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/glsl/shader-utils.ts#L76)
 
 convert glsl type to channel count
 

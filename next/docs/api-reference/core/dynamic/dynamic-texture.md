@@ -31,7 +31,7 @@ Scroll page · Ctrl/⌘ + scroll to interact
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {loadImageBitmap, Model} from '@luma.gl/engine';
+import {loadImageBitmap, Model} from '@luma.gl/engine/api';
 
 import {DynamicTexture} from '@luma.gl/core/dynamic';
 

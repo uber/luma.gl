@@ -47,7 +47,7 @@ import {
 
   makeAnimationLoop
 
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 
 
 

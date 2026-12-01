@@ -9,7 +9,7 @@ import {
   OrbitControls,
   ShaderInputs,
   type AnimationProps
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import type {ShaderModule} from '@luma.gl/shaders/api';
 import {Matrix4, radians} from '@math.gl/core/matrix';

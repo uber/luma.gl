@@ -4,7 +4,7 @@
 
 > **normalizeByteColor4**(`color`, `useByteColors?`): `NumberArray4`
 
-Defined in: [lib/color/normalize-byte-colors.ts:86](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/color/normalize-byte-colors.ts#L86)
+Defined in: [api/color/normalize-byte-colors.ts:86](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/color/normalize-byte-colors.ts#L86)
 
 Converts an RGB or RGBA color to normalized RGBA components without modifying the input.
 
@@ -36,7 +36,7 @@ Normalized RGBA with opaque fallback alpha, borrowing eligible float inputs.
 
 > **normalizeByteColor4**<`T`>(`color`, `useByteColors?`): `NumberArray4` | `T`
 
-Defined in: [lib/color/normalize-byte-colors.ts:90](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/color/normalize-byte-colors.ts#L90)
+Defined in: [api/color/normalize-byte-colors.ts:90](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/color/normalize-byte-colors.ts#L90)
 
 Converts an RGB or RGBA color to normalized RGBA components without modifying the input.
 
@@ -74,7 +74,7 @@ Normalized RGBA with opaque fallback alpha, borrowing eligible float inputs.
 
 > **normalizeByteColor4**(`color`, `useByteColors?`): `NumberArray4` | `FloatColor`
 
-Defined in: [lib/color/normalize-byte-colors.ts:94](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/color/normalize-byte-colors.ts#L94)
+Defined in: [api/color/normalize-byte-colors.ts:94](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/color/normalize-byte-colors.ts#L94)
 
 Converts an RGB or RGBA color to normalized RGBA components without modifying the input.
 

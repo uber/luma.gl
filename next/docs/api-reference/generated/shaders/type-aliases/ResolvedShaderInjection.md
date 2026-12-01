@@ -2,7 +2,7 @@
 
 > **ResolvedShaderInjection** = `object`
 
-Defined in: [lib/shader-assembly/shader-injections.ts:35](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembly/shader-injections.ts#L35)
+Defined in: [api/shader-assembly/shader-injections.ts:35](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembly/shader-injections.ts#L35)
 
 Language-selected source and ordering used internally during shader assembly.
 
@@ -12,7 +12,7 @@ Language-selected source and ordering used internally during shader assembly.
 
 > **injection**: `string`
 
-Defined in: [lib/shader-assembly/shader-injections.ts:38](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembly/shader-injections.ts#L38)
+Defined in: [api/shader-assembly/shader-injections.ts:38](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembly/shader-injections.ts#L38)
 
 ***
 
@@ -20,7 +20,7 @@ Defined in: [lib/shader-assembly/shader-injections.ts:38](https://github.com/vis
 
 > **order**: `number`
 
-Defined in: [lib/shader-assembly/shader-injections.ts:39](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembly/shader-injections.ts#L39)
+Defined in: [api/shader-assembly/shader-injections.ts:39](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembly/shader-injections.ts#L39)
 
 ***
 
@@ -28,6 +28,6 @@ Defined in: [lib/shader-assembly/shader-injections.ts:39](https://github.com/vis
 
 > `optional` **pluginName?**: `string`
 
-Defined in: [lib/shader-assembly/shader-injections.ts:37](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembly/shader-injections.ts#L37)
+Defined in: [api/shader-assembly/shader-injections.ts:37](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembly/shader-injections.ts#L37)
 
 Plugin responsible for this injection, when supplied by a ShaderPlugin.

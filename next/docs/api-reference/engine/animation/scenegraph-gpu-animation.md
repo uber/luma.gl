@@ -15,8 +15,6 @@ import {
 
   AnimationTrack,
 
-  GroupNode,
-
   MixerAnimationClip,
 
   ScenegraphAnimator,
@@ -27,11 +25,11 @@ import {
 
   getScenegraphGPUPlaybackClip,
 
-  makeNodeAnimationBinding,
-
   planScenegraphGPUAnimation
 
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
+
+import {GroupNode, makeNodeAnimationBinding} from '@luma.gl/engine/scenegraph';
 
 
 

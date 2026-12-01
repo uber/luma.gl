@@ -2,7 +2,7 @@
 
 > **ShaderTranspileProps** = `object`
 
-Defined in: [lib/shader-transpiler/shader-transpiler.ts:14](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-transpiler/shader-transpiler.ts#L14)
+Defined in: [api/shader-transpiler/shader-transpiler.ts:14](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-transpiler/shader-transpiler.ts#L14)
 
 One translation unit, including source-language module dependencies.
 
@@ -12,7 +12,7 @@ One translation unit, including source-language module dependencies.
 
 > **entryPoints**: [`ShaderTranspilerEntryPoints`](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ShaderTranspilerEntryPoints.md)
 
-Defined in: [lib/shader-transpiler/shader-transpiler.ts:19](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-transpiler/shader-transpiler.ts#L19)
+Defined in: [api/shader-transpiler/shader-transpiler.ts:19](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-transpiler/shader-transpiler.ts#L19)
 
 ***
 
@@ -20,7 +20,7 @@ Defined in: [lib/shader-transpiler/shader-transpiler.ts:19](https://github.com/v
 
 > **platformInfo**: [`PlatformInfo`](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/PlatformInfo.md)
 
-Defined in: [lib/shader-transpiler/shader-transpiler.ts:20](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-transpiler/shader-transpiler.ts#L20)
+Defined in: [api/shader-transpiler/shader-transpiler.ts:20](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-transpiler/shader-transpiler.ts#L20)
 
 ***
 
@@ -28,7 +28,7 @@ Defined in: [lib/shader-transpiler/shader-transpiler.ts:20](https://github.com/v
 
 > **source**: `string`
 
-Defined in: [lib/shader-transpiler/shader-transpiler.ts:15](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-transpiler/shader-transpiler.ts#L15)
+Defined in: [api/shader-transpiler/shader-transpiler.ts:15](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-transpiler/shader-transpiler.ts#L15)
 
 ***
 
@@ -36,7 +36,7 @@ Defined in: [lib/shader-transpiler/shader-transpiler.ts:15](https://github.com/v
 
 > `optional` **stage?**: `"vertex"` | `"fragment"` | `"compute"`
 
-Defined in: [lib/shader-transpiler/shader-transpiler.ts:18](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-transpiler/shader-transpiler.ts#L18)
+Defined in: [api/shader-transpiler/shader-transpiler.ts:18](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-transpiler/shader-transpiler.ts#L18)
 
 GLSL compiles one stage at a time; WGSL may compile a unified render program.
 
@@ -46,4 +46,4 @@ GLSL compiles one stage at a time; WGSL may compile a unified render program.
 
 > **target**: `"glsl"` | `"wgsl"`
 
-Defined in: [lib/shader-transpiler/shader-transpiler.ts:16](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-transpiler/shader-transpiler.ts#L16)
+Defined in: [api/shader-transpiler/shader-transpiler.ts:16](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-transpiler/shader-transpiler.ts#L16)

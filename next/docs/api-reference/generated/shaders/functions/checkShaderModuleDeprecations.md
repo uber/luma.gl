@@ -2,7 +2,7 @@
 
 > **checkShaderModuleDeprecations**(`shaderModule`, `shaderSource`, `log`): `void`
 
-Defined in: [lib/shader-module/shader-module.ts:209](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L209)
+Defined in: [api/shader-module/shader-module.ts:209](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-module/shader-module.ts#L209)
 
 ## Parameters[​](#parameters "Direct link to Parameters")
 

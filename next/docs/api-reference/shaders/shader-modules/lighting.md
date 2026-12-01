@@ -182,7 +182,7 @@ Additional non-ambient lights beyond `5` are truncated and logged as a warning.
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {ShaderInputs} from '@luma.gl/engine';
+import {ShaderInputs} from '@luma.gl/engine/api';
 
 import {lighting, phongMaterial} from '@luma.gl/shaders/modules';
 
@@ -265,7 +265,7 @@ Returns the attenuation factor for a spot light, including cone falloff.
 ### `AreaLight` and LTC PBR shading[​](#arealight-and-ltc-pbr-shading "Direct link to arealight-and-ltc-pbr-shading")
 
 ```
-import {createAreaLightLTCTextures} from '@luma.gl/engine';
+import {createAreaLightLTCTextures} from '@luma.gl/engine/api';
 
 import {type Light} from '@luma.gl/shaders/modules';
 

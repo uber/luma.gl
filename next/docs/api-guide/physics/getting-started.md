@@ -15,7 +15,9 @@ For device setup, see [GPU initialization](https://luma.gl/next/docs/api-guide/g
 Use `SceneMeshNode` for meshes managed by the shared PBR renderer. Nodes share ordinary engine geometry; a material describes appearance rather than a custom shader.
 
 ```
-import {CubeGeometry, GroupNode} from '@luma.gl/engine';
+import {CubeGeometry} from '@luma.gl/engine/api';
+
+import {GroupNode} from '@luma.gl/engine/scenegraph';
 
 import {SceneMeshNode, SceneRenderer} from '@luma.gl/anari';
 

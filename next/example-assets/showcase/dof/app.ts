@@ -16,15 +16,15 @@ import type {
 } from '@luma.gl/core/api';
 import {Framebuffer, Texture} from '@luma.gl/core/api';
 import {DynamicTexture} from '@luma.gl/core/dynamic';
-import type {AnimationProps} from '@luma.gl/engine';
+import type {AnimationProps} from '@luma.gl/engine/api';
 import {
   AnimationLoopTemplate,
   CubeGeometry,
   loadImageBitmap,
   MaterialFactory,
-  ModelNode,
   EffectRenderer
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
+import {ModelNode} from '@luma.gl/engine/scenegraph';
 import {depthOfField} from '@luma.gl/engine/effects';
 import {type ShaderModule} from '@luma.gl/shaders/api';
 import {pbrMaterial, type LightingProps} from '@luma.gl/shaders/modules';

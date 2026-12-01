@@ -13,7 +13,7 @@ The authored Joint pendulum and Driven hinge assets demonstrate resolved attachm
 ## Declare and resolve attachments[​](#declare-and-resolve-attachments "Direct link to Declare and resolve attachments")
 
 ```
-import {GroupNode, JointController} from '@luma.gl/engine';
+import {GroupNode, JointController} from '@luma.gl/engine/scenegraph';
 
 
 

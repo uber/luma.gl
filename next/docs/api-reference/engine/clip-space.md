@@ -9,7 +9,7 @@ It is commonly used for fullscreen rendering, postprocessing, texture blits, and
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {ClipSpace} from '@luma.gl/engine';
+import {ClipSpace} from '@luma.gl/engine/api';
 
 
 

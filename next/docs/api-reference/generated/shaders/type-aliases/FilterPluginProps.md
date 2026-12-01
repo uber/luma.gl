@@ -2,7 +2,7 @@
 
 > **FilterPluginProps** = `object`
 
-Defined in: [modules/engine/filter/filter.ts:8](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/engine/filter/filter.ts#L8)
+Defined in: [plugins/filter/filter.ts:8](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/plugins/filter/filter.ts#L8)
 
 ## Properties[​](#properties "Direct link to Properties")
 
@@ -10,7 +10,7 @@ Defined in: [modules/engine/filter/filter.ts:8](https://github.com/visgl/luma.gl
 
 > `optional` **enabled?**: `boolean`
 
-Defined in: [modules/engine/filter/filter.ts:10](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/engine/filter/filter.ts#L10)
+Defined in: [plugins/filter/filter.ts:10](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/plugins/filter/filter.ts#L10)
 
 Enables range filtering. Defaults to true.
 
@@ -20,7 +20,7 @@ Enables range filtering. Defaults to true.
 
 > `optional` **max?**: `number`
 
-Defined in: [modules/engine/filter/filter.ts:14](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/engine/filter/filter.ts#L14)
+Defined in: [plugins/filter/filter.ts:14](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/plugins/filter/filter.ts#L14)
 
 Inclusive maximum accepted value. Defaults to 1.
 
@@ -30,6 +30,6 @@ Inclusive maximum accepted value. Defaults to 1.
 
 > `optional` **min?**: `number`
 
-Defined in: [modules/engine/filter/filter.ts:12](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/engine/filter/filter.ts#L12)
+Defined in: [plugins/filter/filter.ts:12](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/plugins/filter/filter.ts#L12)
 
 Inclusive minimum accepted value. Defaults to 0.

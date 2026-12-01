@@ -418,14 +418,15 @@ Render models with geometry and shader inputs, manage redraw and interaction, an
 - [TextureTransform](https://luma.gl/next/docs/api-reference/engine/compute/texture-transform.md): TextureTransform is the engine helper for texture-to-texture transform passes.
 - [DynamicBuffer](https://luma.gl/next/docs/api-reference/engine/dynamic-buffer.md): This resource convenience is now documented under Core dynamic resources. The engine compatibility export remains available.
 - [DynamicTexture](https://luma.gl/next/docs/api-reference/engine/dynamic-texture.md): This resource convenience is now documented under Core dynamic resources. The engine compatibility export remains available.
+- [@luma.gl/engine/api](https://luma.gl/next/docs/api-reference/engine/entry-points/api.md): Use Engine to build and draw models on a luma.gl device. A Model brings geometry, shader inputs, and pipeline state together. Keep the model across frames and draw it into a render pass when the scene changes.
 - [@luma.gl/engine/arrow](https://luma.gl/next/docs/api-reference/engine/entry-points/arrow.md): Adapt Arrow data for engine rendering.
 - [@luma.gl/engine/experimental-controls](https://luma.gl/next/docs/api-reference/engine/entry-points/experimental-controls.md): Use the comparison splitter, flat-view controls, and rectangle selection.
 - [@luma.gl/engine/experimental-materials](https://luma.gl/next/docs/api-reference/engine/entry-points/experimental-materials.md): Compose experimental material and optical lighting plugins.
 - [@luma.gl/engine/experimental-textures](https://luma.gl/next/docs/api-reference/engine/entry-points/experimental-textures.md): Work with HTML textures and packed pixel data.
 - [@luma.gl/engine/gltf-physics](https://luma.gl/next/docs/api-reference/engine/entry-points/gltf-physics.md): Attach physics bodies and colliders to glTF scenes.
 - [@luma.gl/engine/lighting](https://luma.gl/next/docs/api-reference/engine/entry-points/lighting.md): Use reusable lighting and environment bindings.
-- [@luma.gl/engine/models](https://luma.gl/next/docs/api-reference/engine/entry-points/models.md): Render paths, polygons, and other specialized geometry.
 - [@luma.gl/engine/physics](https://luma.gl/next/docs/api-reference/engine/entry-points/physics.md): Connect scenegraphs to physics simulation.
+- [@luma.gl/engine/scenegraph](https://luma.gl/next/docs/api-reference/engine/entry-points/scenegraph.md): A scenegraph arranges objects in a hierarchy. A group applies its transform to its descendants. A model node places an Engine model in that hierarchy. Traverse the group to visit its leaves with their accumulated world transforms.
 - [@luma.gl/engine/tables](https://luma.gl/next/docs/api-reference/engine/entry-points/tables.md): Render and transform data from GPU tables.
 - [@luma.gl/engine/text-3d](https://luma.gl/next/docs/api-reference/engine/entry-points/text-3d.md): Build three-dimensional text geometry.
 - [@luma.gl/engine/text-experimental](https://luma.gl/next/docs/api-reference/engine/entry-points/text-experimental.md): Try experimental text layout and rendering APIs.
@@ -463,7 +464,7 @@ Render models with geometry and shader inputs, manage redraw and interaction, an
 - [ScenegraphNode](https://luma.gl/next/docs/api-reference/engine/scenegraph/scenegraph-node.md): ScenegraphNode is the base class for engine scenegraph objects.
 - [Compute and passes](https://luma.gl/next/docs/api-reference/engine/sections/compute-and-passes.md): - EffectRenderer
 - [Integration](https://luma.gl/next/docs/api-reference/engine/sections/integration.md): - External WebGL Contexts with MapLibre
-- [Interaction and scenegraphs](https://luma.gl/next/docs/api-reference/engine/sections/interaction-and-scenegraphs.md): - OrbitControls
+- [Interaction](https://luma.gl/next/docs/api-reference/engine/sections/interaction-and-scenegraphs.md): - OrbitControls
 - [Scene capabilities](https://luma.gl/next/docs/api-reference/engine/sections/scene-capabilities.md): - Scene visibility
 - [ShaderInputs](https://luma.gl/next/docs/api-reference/engine/shader-inputs.md): ShaderInputs stores per-module uniform values and binding values for shader modules.
 - [TableTransform](https://luma.gl/next/docs/api-reference/engine/tables/table-transform.md): TableTransform executes WebGL transform feedback over GPU table batches. It consumes a
@@ -830,291 +831,293 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Variable: shaderTypeDecoder](https://luma.gl/next/docs/api-reference/generated/core/variables/shaderTypeDecoder.md): const shaderTypeDecoder: ShaderTypeDecoder
 - [Variable: textureFormatDecoder](https://luma.gl/next/docs/api-reference/generated/core/variables/textureFormatDecoder.md): const textureFormatDecoder: TextureFormatDecoder
 - [Variable: vertexFormatDecoder](https://luma.gl/next/docs/api-reference/generated/core/variables/vertexFormatDecoder.md): const vertexFormatDecoder: VertexFormatDecoder
-- [@luma.gl/engine generated API](https://luma.gl/next/docs/api-reference/generated/engine.md): Classes
-- [Class: AnimationAction](https://luma.gl/next/docs/api-reference/generated/engine/classes/AnimationAction.md): Defined in39
-- [Class: AnimationClip](https://luma.gl/next/docs/api-reference/generated/engine/classes/AnimationClip.md): Defined in18
-- [Abstract Class: AnimationClipController](https://luma.gl/next/docs/api-reference/generated/engine/classes/AnimationClipController.md): Defined in20
-- [Class: AnimationLoop](https://luma.gl/next/docs/api-reference/generated/engine/classes/AnimationLoop.md): Defined in65
-- [Abstract Class: AnimationLoopTemplate](https://luma.gl/next/docs/api-reference/generated/engine/classes/AnimationLoopTemplate.md): Defined in22
-- [Class: AnimationMixer](https://luma.gl/next/docs/api-reference/generated/engine/classes/AnimationMixer.md): Defined in233
-- [Class: AnimationTrack](https://luma.gl/next/docs/api-reference/generated/engine/classes/AnimationTrack.md): Defined in44
-- [Class: Animator<TClip>](https://luma.gl/next/docs/api-reference/generated/engine/classes/Animator.md): Defined in51
-- [Class: AreaLightController](https://luma.gl/next/docs/api-reference/generated/engine/classes/AreaLightController.md): Defined in31
-- [Class: AudioController](https://luma.gl/next/docs/api-reference/generated/engine/classes/AudioController.md): Defined in113
-- [Class: AudioGraph](https://luma.gl/next/docs/api-reference/generated/engine/classes/AudioGraph.md): Defined in47
-- [Class: AudioReverbBus](https://luma.gl/next/docs/api-reference/generated/engine/classes/AudioReverbBus.md): Defined in83
-- [Class: BackgroundTextureModel](https://luma.gl/next/docs/api-reference/generated/engine/classes/BackgroundTextureModel.md): Defined in88
-- [Class: BillboardController](https://luma.gl/next/docs/api-reference/generated/engine/classes/BillboardController.md): Defined in41
-- [Class: BufferTransform](https://luma.gl/next/docs/api-reference/generated/engine/classes/BufferTransform.md): Defined in47
-- [Class: ClipSpace](https://luma.gl/next/docs/api-reference/generated/engine/classes/ClipSpace.md): Defined in67
-- [Class: Computation](https://luma.gl/next/docs/api-reference/generated/engine/classes/Computation.md): Defined in81
-- [Class: ConeGeometry](https://luma.gl/next/docs/api-reference/generated/engine/classes/ConeGeometry.md): Defined in132
-- [Class: CubeGeometry](https://luma.gl/next/docs/api-reference/generated/engine/classes/CubeGeometry.md): Defined in43
-- [Class: CylinderGeometry](https://luma.gl/next/docs/api-reference/generated/engine/classes/CylinderGeometry.md): Defined in120
-- [Class: DirectionalLightModel](https://luma.gl/next/docs/api-reference/generated/engine/classes/DirectionalLightModel.md): Defined in22
-- [Class: DynamicBuffer](https://luma.gl/next/docs/api-reference/generated/engine/classes/DynamicBuffer.md): Defined in45
-- [Class: DynamicTexture](https://luma.gl/next/docs/api-reference/generated/engine/classes/DynamicTexture.md): Defined in37
-- [Class: EffectRenderer<Options>](https://luma.gl/next/docs/api-reference/generated/engine/classes/EffectRenderer.md): Defined in330
-- [Class: Geometry](https://luma.gl/next/docs/api-reference/generated/engine/classes/Geometry.md): Defined in20
-- [Class: GeometryNode](https://luma.gl/next/docs/api-reference/generated/engine/classes/GeometryNode.md): Defined in12
-- [Class: GPUGeometry](https://luma.gl/next/docs/api-reference/generated/engine/classes/GPUGeometry.md): Defined in39
-- [Class: GPUVectorGeometry](https://luma.gl/next/docs/api-reference/generated/engine/classes/GPUVectorGeometry.md): Defined in19
-- [Class: GPUVectorModel](https://luma.gl/next/docs/api-reference/generated/engine/classes/GPUVectorModel.md): Defined in216
-- [Class: GroupNode](https://luma.gl/next/docs/api-reference/generated/engine/classes/GroupNode.md): Defined in36
-- [Class: IcoSphereGeometry](https://luma.gl/next/docs/api-reference/generated/engine/classes/IcoSphereGeometry.md): Defined in99
-- [Class: Interactivity](https://luma.gl/next/docs/api-reference/generated/engine/classes/Interactivity.md): Defined in128
-- [Class: JointController](https://luma.gl/next/docs/api-reference/generated/engine/classes/JointController.md): Defined in43
-- [Class: KeyFrames<T>](https://luma.gl/next/docs/api-reference/generated/engine/classes/KeyFrames.md): Defined in9
-- [Class: LegacyPickingManager](https://luma.gl/next/docs/api-reference/generated/engine/classes/LegacyPickingManager.md): Defined in13
-- [Class: Material<TModuleProps, TBindings>](https://luma.gl/next/docs/api-reference/generated/engine/classes/Material.md): Defined in84
-- [Class: MaterialFactory<TModuleProps, TBindings>](https://luma.gl/next/docs/api-reference/generated/engine/classes/MaterialFactory.md): Defined in66
-- [Class: MaterialVariants](https://luma.gl/next/docs/api-reference/generated/engine/classes/MaterialVariants.md): Defined in31
-- [Class: MixerAnimationClip](https://luma.gl/next/docs/api-reference/generated/engine/classes/MixerAnimationClip.md): Defined in104
-- [Class: Model](https://luma.gl/next/docs/api-reference/generated/engine/classes/Model.md): Defined in29
-- [Class: ModelNode](https://luma.gl/next/docs/api-reference/generated/engine/classes/ModelNode.md): Defined in28
-- [Class: OrbitControls](https://luma.gl/next/docs/api-reference/generated/engine/classes/OrbitControls.md): Defined in66
-- [Class: PickingManager](https://luma.gl/next/docs/api-reference/generated/engine/classes/PickingManager.md): Defined in105
-- [Class: PlaneGeometry](https://luma.gl/next/docs/api-reference/generated/engine/classes/PlaneGeometry.md): Defined in156
-- [Class: PointLightModel](https://luma.gl/next/docs/api-reference/generated/engine/classes/PointLightModel.md): Defined in21
-- [Class: PunctualLightController](https://luma.gl/next/docs/api-reference/generated/engine/classes/PunctualLightController.md): Defined in31
-- [Class: RingGeometry](https://luma.gl/next/docs/api-reference/generated/engine/classes/RingGeometry.md): Defined in25
-- [Class: ScenegraphAnimator<TClip>](https://luma.gl/next/docs/api-reference/generated/engine/classes/ScenegraphAnimator.md): Defined in13
-- [Class: ScenegraphGPUAnimationResources](https://luma.gl/next/docs/api-reference/generated/engine/classes/ScenegraphGPUAnimationResources.md): Defined in22
-- [Class: ScenegraphInteractionManager](https://luma.gl/next/docs/api-reference/generated/engine/classes/ScenegraphInteractionManager.md): Defined in54
-- [Class: ScenegraphNode](https://luma.gl/next/docs/api-reference/generated/engine/classes/ScenegraphNode.md): Defined in32
-- [Class: SceneMetadata](https://luma.gl/next/docs/api-reference/generated/engine/classes/SceneMetadata.md): Defined in6
-- [Class: ShaderInputs<ShaderPropsT>](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderInputs.md): Defined in42
-- [Class: SkinController](https://luma.gl/next/docs/api-reference/generated/engine/classes/SkinController.md): Defined in33
-- [Class: SphereGeometry](https://luma.gl/next/docs/api-reference/generated/engine/classes/SphereGeometry.md): Defined in71
-- [Class: SpotLightModel](https://luma.gl/next/docs/api-reference/generated/engine/classes/SpotLightModel.md): Defined in22
-- [Class: Swap<T>](https://luma.gl/next/docs/api-reference/generated/engine/classes/Swap.md): Defined in14
-- [Class: SwapBuffers](https://luma.gl/next/docs/api-reference/generated/engine/classes/SwapBuffers.md): Defined in121
-- [Class: SwapFramebuffers](https://luma.gl/next/docs/api-reference/generated/engine/classes/SwapFramebuffers.md): Defined in43
-- [Class: TextureTransform](https://luma.gl/next/docs/api-reference/generated/engine/classes/TextureTransform.md): Defined in47
-- [Class: Timeline](https://luma.gl/next/docs/api-reference/generated/engine/classes/Timeline.md): Defined in41
-- [Class: TorusGeometry](https://luma.gl/next/docs/api-reference/generated/engine/classes/TorusGeometry.md): Defined in27
-- [Class: TruncatedConeGeometry](https://luma.gl/next/docs/api-reference/generated/engine/classes/TruncatedConeGeometry.md): Defined in106
-- [Class: VideoTexture](https://luma.gl/next/docs/api-reference/generated/engine/classes/VideoTexture.md): Defined in32
-- [Function: applyMorphTargets()](https://luma.gl/next/docs/api-reference/generated/engine/functions/applyMorphTargets.md): applyMorphTargets(baseAttributes, targets, weights): MorphTargetAttributes
-- [Function: bakeScenegraphGPUAnimation()](https://luma.gl/next/docs/api-reference/generated/engine/functions/bakeScenegraphGPUAnimation.md): bakeScenegraphGPUAnimation(namedParameters): ScenegraphGPUAnimationPlayback
-- [Function: cancelAnimationFramePolyfill()](https://luma.gl/next/docs/api-reference/generated/engine/functions/cancelAnimationFramePolyfill.md): cancelAnimationFramePolyfill(timerId): void
-- [Function: createAreaLightLTCTextures()](https://luma.gl/next/docs/api-reference/generated/engine/functions/createAreaLightLTCTextures.md): createAreaLightLTCTextures(device): object
-- [Function: createParametricAudioResponse()](https://luma.gl/next/docs/api-reference/generated/engine/functions/createParametricAudioResponse.md): createParametricAudioResponse(context, parameters): AudioBuffer
-- [Function: createSkinJointPaletteResource()](https://luma.gl/next/docs/api-reference/generated/engine/functions/createSkinJointPaletteResource.md): createSkinJointPaletteResource(device, id, jointMatrices): Texture \| Buffer
-- [Function: decodeMorphTargetAttribute()](https://luma.gl/next/docs/api-reference/generated/engine/functions/decodeMorphTargetAttribute.md): decodeMorphTargetAttribute(attribute): Float32Array
-- [Function: decomposePhysicsTransform()](https://luma.gl/next/docs/api-reference/generated/engine/functions/decomposePhysicsTransform.md): decomposePhysicsTransform(matrix): object
-- [Function: deformPositions()](https://luma.gl/next/docs/api-reference/generated/engine/functions/deformPositions.md): deformPositions(props): Float32Array
-- [Function: encodeSceneCapturePass()](https://luma.gl/next/docs/api-reference/generated/engine/functions/encodeSceneCapturePass.md): encodeSceneCapturePass\(definition, options): DrawResult
-- [Function: evaluateAnimationSampler()](https://luma.gl/next/docs/api-reference/generated/engine/functions/evaluateAnimationSampler.md): evaluateAnimationSampler(time, sampler, valueType?): number[] \| null
-- [Function: getFirstScenegraphInteractionHit()](https://luma.gl/next/docs/api-reference/generated/engine/functions/getFirstScenegraphInteractionHit.md): getFirstScenegraphInteractionHit\(hits, kind): Hit \| undefined
-- [Function: getGPUVectorModelBatches()](https://luma.gl/next/docs/api-reference/generated/engine/functions/getGPUVectorModelBatches.md): getGPUVectorModelBatches\(ownerName, vectors): GPUVectorModelBatch\\["data"\]\[number\]\>[]
-- [Function: getIndexPickingModule()](https://luma.gl/next/docs/api-reference/generated/engine/functions/getIndexPickingModule.md): getIndexPickingModule(device): object
-- [Function: getPlatformInfo()](https://luma.gl/next/docs/api-reference/generated/engine/functions/getPlatformInfo.md): getPlatformInfo(device): PlatformInfo
-- [Function: getScenegraphGPUPlaybackClip()](https://luma.gl/next/docs/api-reference/generated/engine/functions/getScenegraphGPUPlaybackClip.md): getScenegraphGPUPlaybackClip(clip): AnimationClip
-- [Function: getTextureTransformDeltaMatrix()](https://luma.gl/next/docs/api-reference/generated/engine/functions/getTextureTransformDeltaMatrix.md): getTextureTransformDeltaMatrix(baseTransform, currentTransform): number[]
-- [Function: getTextureTransformMatrix()](https://luma.gl/next/docs/api-reference/generated/engine/functions/getTextureTransformMatrix.md): getTextureTransformMatrix(transform): number[]
-- [Function: isScenegraphInteractionEnabled()](https://luma.gl/next/docs/api-reference/generated/engine/functions/isScenegraphInteractionEnabled.md): isScenegraphInteractionEnabled(path, kind): boolean
-- [Function: loadImage()](https://luma.gl/next/docs/api-reference/generated/engine/functions/loadImage.md): loadImage(url, opts?): Promise\
-- [Function: loadImageBitmap()](https://luma.gl/next/docs/api-reference/generated/engine/functions/loadImageBitmap.md): loadImageBitmap(url, opts?): Promise\
-- [Function: makeAdapterAnimationBinding()](https://luma.gl/next/docs/api-reference/generated/engine/functions/makeAdapterAnimationBinding.md): makeAdapterAnimationBinding(adapter, pointer): AnimationBinding
-- [Function: makeAnimationLoop()](https://luma.gl/next/docs/api-reference/generated/engine/functions/makeAnimationLoop.md): makeAnimationLoop(AnimationLoopTemplateCtor, props?): TemplateAnimationLoop
-- [Function: makeEdgeGeometry()](https://luma.gl/next/docs/api-reference/generated/engine/functions/makeEdgeGeometry.md): makeEdgeGeometry(geometry, options?): Geometry
-- [Function: makeEdgeGeometryFromGeometries()](https://luma.gl/next/docs/api-reference/generated/engine/functions/makeEdgeGeometryFromGeometries.md): makeEdgeGeometryFromGeometries(geometries, options?): Geometry
-- [Function: makeGPUVectorGeometry()](https://luma.gl/next/docs/api-reference/generated/engine/functions/makeGPUVectorGeometry.md): makeGPUVectorGeometry(device, geometry): GPUVectorGeometry
-- [Function: makeInterleavedGeometry()](https://luma.gl/next/docs/api-reference/generated/engine/functions/makeInterleavedGeometry.md): makeInterleavedGeometry(geometry, options?): Geometry
-- [Function: makeMaterialAnimationBinding()](https://luma.gl/next/docs/api-reference/generated/engine/functions/makeMaterialAnimationBinding.md): makeMaterialAnimationBinding(materials, target, id?): AnimationBinding
-- [Function: makeNodeAnimationBinding()](https://luma.gl/next/docs/api-reference/generated/engine/functions/makeNodeAnimationBinding.md): makeNodeAnimationBinding(node, property, options?): AnimationBinding
-- [Function: makePropertyAnimationBinding()](https://luma.gl/next/docs/api-reference/generated/engine/functions/makePropertyAnimationBinding.md): makePropertyAnimationBinding(object, property, options?): AnimationBinding
-- [Function: makeRandomGenerator()](https://luma.gl/next/docs/api-reference/generated/engine/functions/makeRandomGenerator.md): makeRandomGenerator(): () => number
-- [Function: makeStrokeGeometry()](https://luma.gl/next/docs/api-reference/generated/engine/functions/makeStrokeGeometry.md): makeStrokeGeometry(path, options?): Geometry
-- [Function: makeTextureTransformAnimationBinding()](https://luma.gl/next/docs/api-reference/generated/engine/functions/makeTextureTransformAnimationBinding.md): makeTextureTransformAnimationBinding(materials, target, state?, id?): AnimationBinding
-- [Function: planScenegraphGPUAnimation()](https://luma.gl/next/docs/api-reference/generated/engine/functions/planScenegraphGPUAnimation.md): planScenegraphGPUAnimation(timings, primitives, options?, device?): ScenegraphGPUAnimationPlan
-- [Function: readPhysicsRotation()](https://luma.gl/next/docs/api-reference/generated/engine/functions/readPhysicsRotation.md): readPhysicsRotation(value): PhysicsRotation
-- [Function: readPhysicsVector()](https://luma.gl/next/docs/api-reference/generated/engine/functions/readPhysicsVector.md): readPhysicsVector(value, fallback): PhysicsVector
-- [Function: requestAnimationFramePolyfill()](https://luma.gl/next/docs/api-reference/generated/engine/functions/requestAnimationFramePolyfill.md): requestAnimationFramePolyfill(callback): any
-- [Function: resolvePickingMode()](https://luma.gl/next/docs/api-reference/generated/engine/functions/resolvePickingMode.md): resolvePickingMode(deviceType, mode?, indexPickingSupported?): ResolvedPickingMode
-- [Function: selectAudioEnvironmentZone()](https://luma.gl/next/docs/api-reference/generated/engine/functions/selectAudioEnvironmentZone.md): selectAudioEnvironmentZone(zones, position) number; outsideEnvironment? number; \} \| undefined
-- [Function: setMorphWeights()](https://luma.gl/next/docs/api-reference/generated/engine/functions/setMorphWeights.md): setMorphWeights(node, weights): void
-- [Function: setPathPrefix()](https://luma.gl/next/docs/api-reference/generated/engine/functions/setPathPrefix.md): setPathPrefix(prefix): void
-- [Function: simplifyMesh()](https://luma.gl/next/docs/api-reference/generated/engine/functions/simplifyMesh.md): simplifyMesh(options): MeshSimplificationResult
-- [Function: supportsIndexPicking()](https://luma.gl/next/docs/api-reference/generated/engine/functions/supportsIndexPicking.md): supportsIndexPicking(device): boolean
-- [Function: transformPhysicsVector()](https://luma.gl/next/docs/api-reference/generated/engine/functions/transformPhysicsVector.md): transformPhysicsVector(matrix, vector, point?): PhysicsVector
-- [Function: updateMorphTargetBuffers()](https://luma.gl/next/docs/api-reference/generated/engine/functions/updateMorphTargetBuffers.md): updateMorphTargetBuffers(model, geometry, targets, weights): void
-- [Function: updateSkinJointMatrices()](https://luma.gl/next/docs/api-reference/generated/engine/functions/updateSkinJointMatrices.md): updateSkinJointMatrices(props): Float32Array
-- [Function: validateGPUVectorBatchStructure()](https://luma.gl/next/docs/api-reference/generated/engine/functions/validateGPUVectorBatchStructure.md): validateGPUVectorBatchStructure(vectors): void
-- [Interface: AnimationFrameProvider](https://luma.gl/next/docs/api-reference/generated/engine/interfaces/AnimationFrameProvider.md): Defined in21
-- [Interface: ScenegraphTransformSource](https://luma.gl/next/docs/api-reference/generated/engine/interfaces/ScenegraphTransformSource.md): Defined in28
-- [Interface: TextureBindingSource](https://luma.gl/next/docs/api-reference/generated/engine/interfaces/TextureBindingSource.md): Defined in9
-- [Type Alias: AnimationActionProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AnimationActionProps.md): AnimationActionProps = object
-- [Type Alias: AnimationBinding](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AnimationBinding.md): AnimationBinding = object
-- [Type Alias: AnimationClipControllerProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AnimationClipControllerProps.md): AnimationClipControllerProps = object
-- [Type Alias: AnimationClipProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AnimationClipProps.md): AnimationClipProps = object
-- [Type Alias: AnimationFrameCallback](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AnimationFrameCallback.md): AnimationFrameCallback = (time, animationFrame?) => void
-- [Type Alias: AnimationInterpolation](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AnimationInterpolation.md): AnimationInterpolation = "STEP" \| "LINEAR" \| "CUBICSPLINE"
-- [Type Alias: AnimationLoopMode](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AnimationLoopMode.md): AnimationLoopMode = "once" \| "repeat" \| "ping-pong"
-- [Type Alias: AnimationLoopProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AnimationLoopProps.md): AnimationLoopProps = object
-- [Type Alias: AnimationProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AnimationProps.md): AnimationProps = object
-- [Type Alias: AnimationSampler](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AnimationSampler.md): AnimationSampler = object
-- [Type Alias: AnimationSelectionOptions](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AnimationSelectionOptions.md): AnimationSelectionOptions = object
-- [Type Alias: AnimationTrackProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AnimationTrackProps.md): AnimationTrackProps = object
-- [Type Alias: AnimationValueType](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AnimationValueType.md): AnimationValueType = "vector" \| "quaternion"
-- [Type Alias: AreaLightBinding](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AreaLightBinding.md): AreaLightBinding = object
-- [Type Alias: AreaLightControllerProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AreaLightControllerProps.md): AreaLightControllerProps = object
-- [Type Alias: AreaLightDefinition](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AreaLightDefinition.md): AreaLightDefinition = object
-- [Type Alias: AsyncTextureProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AsyncTextureProps.md): AsyncTextureProps = DynamicTextureProps
-- [Type Alias: AudioControllerOptions](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AudioControllerOptions.md): AudioControllerOptions = object
-- [Type Alias: AudioDefinition](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AudioDefinition.md): AudioDefinition = object
-- [Type Alias: AudioEnvironmentDefinition](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AudioEnvironmentDefinition.md): AudioEnvironmentDefinition = object
-- [Type Alias: AudioEnvironmentZone](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AudioEnvironmentZone.md): AudioEnvironmentZone = object
-- [Type Alias: AudioGraphDefinition](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AudioGraphDefinition.md): AudioGraphDefinition = object
-- [Type Alias: AudioGraphNode](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AudioGraphNode.md): AudioGraphNode = object
-- [Type Alias: AudioNodeBinding](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AudioNodeBinding.md): AudioNodeBinding = object
-- [Type Alias: AudioParametricReverb](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AudioParametricReverb.md): AudioParametricReverb = object
-- [Type Alias: AudioSourceProperties](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/AudioSourceProperties.md): AudioSourceProperties = object
-- [Type Alias: BackgroundTextureModelProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/BackgroundTextureModelProps.md): BackgroundTextureModelProps = ClipSpaceProps & object
-- [Type Alias: BaseLightModelProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/BaseLightModelProps.md): BaseLightModelProps = Omit\ & object
-- [Type Alias: BillboardBinding](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/BillboardBinding.md): BillboardBinding = object
-- [Type Alias: BillboardControllerProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/BillboardControllerProps.md): BillboardControllerProps = object
-- [Type Alias: BillboardDrawEntry](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/BillboardDrawEntry.md): BillboardDrawEntry = object
-- [Type Alias: BillboardOrientation](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/BillboardOrientation.md): BillboardOrientation = object
-- [Type Alias: BufferBindingSource](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/BufferBindingSource.md): BufferBindingSource = Buffer \| DynamicBuffer
-- [Type Alias: BufferTransformProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/BufferTransformProps.md): BufferTransformProps = Omit\ & object
-- [Type Alias: ClipSpaceProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ClipSpaceProps.md): ClipSpaceProps = Omit\ & object
-- [Type Alias: ComputationProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ComputationProps.md): ComputationProps = Omit\ & object
-- [Type Alias: ConeGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ConeGeometryProps.md): ConeGeometryProps = Omit\ & object
-- [Type Alias: ConfigurableEffectDefinition<Options, TargetName>](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ConfigurableEffectDefinition.md): ConfigurableEffectDefinition\ = \{ name EffectDefinition\; \} \| EffectDefinition\ & object
-- [Type Alias: CubeGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/CubeGeometryProps.md): CubeGeometryProps = object
-- [Type Alias: CylinderGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/CylinderGeometryProps.md): CylinderGeometryProps = Omit\ & object
-- [Type Alias: DepthSortedTraversalContext](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/DepthSortedTraversalContext.md): DepthSortedTraversalContext = object
-- [Type Alias: DepthSortedTraversalOptions](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/DepthSortedTraversalOptions.md): DepthSortedTraversalOptions = object
-- [Type Alias: DirectionalLightModelProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/DirectionalLightModelProps.md): DirectionalLightModelProps = BaseLightModelProps & object
-- [Type Alias: DynamicBufferProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/DynamicBufferProps.md): DynamicBufferProps = Omit\ & object
-- [Type Alias: DynamicBufferRange](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/DynamicBufferRange.md): DynamicBufferRange = object
-- [Type Alias: DynamicTextureProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/DynamicTextureProps.md): DynamicTextureProps = Omit\ & TextureDataAsyncProps & object
-- [Type Alias: EffectDefinition<TargetName>](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/EffectDefinition.md): EffectDefinition\ = object
-- [Type Alias: EffectInputSource<TargetNameT>](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/EffectInputSource.md): EffectInputSource\ = "original" \| "previous" \| TargetNameT
-- [Type Alias: EffectPass<TargetName>](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/EffectPass.md): EffectPass\ = FullscreenEffectPlan\\["steps"\]\[number\] & object \| Omit\\["steps"\]\[number\], "shaderPass"\> & object
-- [Type Alias: EffectRendererProps<Options>](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/EffectRendererProps.md): EffectRendererProps\ = object
-- [Type Alias: EffectRenderOptions](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/EffectRenderOptions.md): EffectRenderOptions = object
-- [Type Alias: EffectResource](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/EffectResource.md): EffectResource = object
-- [Type Alias: GeometryAttribute](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/GeometryAttribute.md): GeometryAttribute = object
-- [Type Alias: GeometryAttributeInput](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/GeometryAttributeInput.md): GeometryAttributeInput = GeometryAttribute \| TypedArray
-- [Type Alias: GeometryNodeProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/GeometryNodeProps.md): GeometryNodeProps = ScenegraphNodeProps & object
-- [Type Alias: GeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/GeometryProps.md): GeometryProps = MathGeometryProps & object
-- [Type Alias: GPUGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/GPUGeometryProps.md): GPUGeometryProps = object
-- [Type Alias: GPUVectorBatchStructureInput](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/GPUVectorBatchStructureInput.md): GPUVectorBatchStructureInput = \{ data number; \} \| \{ isConstant: true; \}
-- [Type Alias: GPUVectorGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/GPUVectorGeometryProps.md): GPUVectorGeometryProps = object
-- [Type Alias: GPUVectorModelAttributes](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/GPUVectorModelAttributes.md): GPUVectorModelAttributes = Readonly\\>
-- [Type Alias: GPUVectorModelBatch<Data>](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/GPUVectorModelBatch.md): GPUVectorModelBatch\ = object
-- [Type Alias: GPUVectorModelConstant](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/GPUVectorModelConstant.md): GPUVectorModelConstant = object
-- [Type Alias: GPUVectorModelCount](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/GPUVectorModelCount.md): GPUVectorModelCount = "instance" \| "vertex" \| "none"
-- [Type Alias: GPUVectorModelData](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/GPUVectorModelData.md): GPUVectorModelData = object
-- [Type Alias: GPUVectorModelDrawBatchesOptions<Inputs>](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/GPUVectorModelDrawBatchesOptions.md): GPUVectorModelDrawBatchesOptions\ = object
-- [Type Alias: GPUVectorModelInput<Data>](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/GPUVectorModelInput.md): GPUVectorModelInput\ = object
-- [Type Alias: GPUVectorModelInputs](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/GPUVectorModelInputs.md): GPUVectorModelInputs = Record\
-- [Type Alias: GPUVectorModelProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/GPUVectorModelProps.md): GPUVectorModelProps = Omit\ & object
-- [Type Alias: GroupNodeProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/GroupNodeProps.md): GroupNodeProps = ScenegraphNodeProps & object
-- [Type Alias: IcoSphereGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/IcoSphereGeometryProps.md): IcoSphereGeometryProps = PrimitiveGeometryProps & object
-- [Type Alias: InteractivityDefinition](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/InteractivityDefinition.md): InteractivityDefinition = object
-- [Type Alias: InteractivityGraph](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/InteractivityGraph.md): InteractivityGraph = object
-- [Type Alias: InteractivityNode](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/InteractivityNode.md): InteractivityNode = object
-- [Type Alias: InteractivityOptions](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/InteractivityOptions.md): InteractivityOptions = object
-- [Type Alias: InteractivityPhysics](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/InteractivityPhysics.md): InteractivityPhysics = object
-- [Type Alias: InteractivityPropertyAdapter](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/InteractivityPropertyAdapter.md): InteractivityPropertyAdapter = object
-- [Type Alias: InteractivityValue](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/InteractivityValue.md): InteractivityValue = object
-- [Type Alias: InteractivityValueType](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/InteractivityValueType.md): InteractivityValueType = unknown[]
-- [Type Alias: MakeAnimationLoopProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/MakeAnimationLoopProps.md): MakeAnimationLoopProps = Omit\ & object
-- [Type Alias: MakeEdgeGeometryOptions](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/MakeEdgeGeometryOptions.md): MakeEdgeGeometryOptions = object
-- [Type Alias: MakeInterleavedGeometryOptions](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/MakeInterleavedGeometryOptions.md): MakeInterleavedGeometryOptions = object
-- [Type Alias: MaterialAnimationTarget](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/MaterialAnimationTarget.md): MaterialAnimationTarget = object
-- [Type Alias: MaterialFactoryProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/MaterialFactoryProps.md): MaterialFactoryProps = object
-- [Type Alias: MaterialProps<TModuleProps, TBindings>](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/MaterialProps.md): MaterialProps\ = object
-- [Type Alias: MaterialTextureTransformState](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/MaterialTextureTransformState.md): MaterialTextureTransformState = Map\\>\>
-- [Type Alias: MaterialVariant](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/MaterialVariant.md): MaterialVariant = object
-- [Type Alias: MaterialVariantBinding](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/MaterialVariantBinding.md): MaterialVariantBinding = PrimitiveMaterialVariants & object
-- [Type Alias: MaterialVariantsProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/MaterialVariantsProps.md): MaterialVariantsProps = object
-- [Type Alias: MeshSimplificationAttribute](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/MeshSimplificationAttribute.md): MeshSimplificationAttribute = object
-- [Type Alias: MeshSimplificationOptions](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/MeshSimplificationOptions.md): MeshSimplificationOptions = object
-- [Type Alias: MeshSimplificationResult](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/MeshSimplificationResult.md): MeshSimplificationResult = object
-- [Type Alias: ModelDrawOptions](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ModelDrawOptions.md): ModelDrawOptions = object
-- [Type Alias: ModelNodeProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ModelNodeProps.md): ModelNodeProps = ScenegraphNodeProps & object
-- [Type Alias: ModelProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ModelProps.md): ModelProps = Omit\ & object
-- [Type Alias: MorphTargetAttributes](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/MorphTargetAttributes.md): MorphTargetAttributes = object
-- [Type Alias: MorphTargetState](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/MorphTargetState.md): MorphTargetState = object
-- [Type Alias: MorphWeightState](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/MorphWeightState.md): MorphWeightState = object
-- [Type Alias: NodeAnimationProperty](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/NodeAnimationProperty.md): NodeAnimationProperty = NodePoseProperty \| "visibility" \| "selectable" \| "hoverable"
-- [Type Alias: OrbitControlsProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/OrbitControlsProps.md): OrbitControlsProps = object
-- [Type Alias: OrbitPosition](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/OrbitPosition.md): OrbitPosition = \[number, number, number\]
-- [Type Alias: PBRTextureTransform](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/PBRTextureTransform.md): PBRTextureTransform = object
-- [Type Alias: PhysicsRotation](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/PhysicsRotation.md): PhysicsRotation = \[number, number, number, number\]
-- [Type Alias: PhysicsVector](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/PhysicsVector.md): PhysicsVector = \[number, number, number\]
-- [Type Alias: PickInfo](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/PickInfo.md): PickInfo = object
-- [Type Alias: PickingBackend](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/PickingBackend.md): PickingBackend = PickingMode
-- [Type Alias: PickingManagerProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/PickingManagerProps.md): PickingManagerProps = object
-- [Type Alias: PickingMode](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/PickingMode.md): PickingMode = "auto" \| "index" \| "color"
-- [Type Alias: PickingShouldPickOptions](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/PickingShouldPickOptions.md): PickingShouldPickOptions = object
-- [Type Alias: PickingTooltip](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/PickingTooltip.md): PickingTooltip = string \| null
-- [Type Alias: PlaneGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/PlaneGeometryProps.md): PlaneGeometryProps = object
-- [Type Alias: PointLightModelProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/PointLightModelProps.md): PointLightModelProps = BaseLightModelProps & object
-- [Type Alias: PrimitiveMaterialVariants](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/PrimitiveMaterialVariants.md): PrimitiveMaterialVariants = object
-- [Type Alias: PunctualLightBinding](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/PunctualLightBinding.md): PunctualLightBinding = object
-- [Type Alias: PunctualLightDefinition](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/PunctualLightDefinition.md): PunctualLightDefinition = object
-- [Type Alias: ResolvedPickingBackend](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ResolvedPickingBackend.md): ResolvedPickingBackend = ResolvedPickingMode
-- [Type Alias: ResolvedPickingMode](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ResolvedPickingMode.md): ResolvedPickingMode = Exclude\
-- [Type Alias: ResolvedScenegraphJoint](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ResolvedScenegraphJoint.md): ResolvedScenegraphJoint = object
-- [Type Alias: RingGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/RingGeometryProps.md): RingGeometryProps = object
-- [Type Alias: SceneCapturePassDefinition<Frame, Target, DrawResult>](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/SceneCapturePassDefinition.md): SceneCapturePassDefinition\ = object
-- [Type Alias: ScenegraphAnimationClip](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphAnimationClip.md): ScenegraphAnimationClip = AnimationClipController & object
-- [Type Alias: ScenegraphBounds](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphBounds.md): ScenegraphBounds = \[\[number, number, number\], \[number, number, number\]\]
-- [Type Alias: ScenegraphGPUAnimationBakeProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphGPUAnimationBakeProps.md): ScenegraphGPUAnimationBakeProps = object
-- [Type Alias: ScenegraphGPUAnimationLayout](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphGPUAnimationLayout.md): ScenegraphGPUAnimationLayout = object
-- [Type Alias: ScenegraphGPUAnimationOptions](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphGPUAnimationOptions.md): ScenegraphGPUAnimationOptions = object
-- [Type Alias: ScenegraphGPUAnimationPlayback](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphGPUAnimationPlayback.md): ScenegraphGPUAnimationPlayback = (animator) => void
-- [Type Alias: ScenegraphGPUAnimationStats](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphGPUAnimationStats.md): ScenegraphGPUAnimationStats = object
-- [Type Alias: ScenegraphGPUAnimationTarget](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphGPUAnimationTarget.md): ScenegraphGPUAnimationTarget = object
-- [Type Alias: ScenegraphInteractionEvent](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphInteractionEvent.md): ScenegraphInteractionEvent = object
-- [Type Alias: ScenegraphInteractionHit](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphInteractionHit.md): ScenegraphInteractionHit = object
-- [Type Alias: ScenegraphInteractionKind](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphInteractionKind.md): ScenegraphInteractionKind = "select" \| "hover"
-- [Type Alias: ScenegraphJoint](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphJoint.md): ScenegraphJoint = object
-- [Type Alias: ScenegraphJointAttachment](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphJointAttachment.md): ScenegraphJointAttachment = object
-- [Type Alias: ScenegraphJointDrive](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphJointDrive.md): ScenegraphJointDrive = object
-- [Type Alias: ScenegraphJointLimit](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphJointLimit.md): ScenegraphJointLimit = object
-- [Type Alias: ScenegraphTransformBinding](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphTransformBinding.md): ScenegraphTransformBinding = object
-- [Type Alias: ScenegraphTransformFrame](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ScenegraphTransformFrame.md): ScenegraphTransformFrame = object
-- [Type Alias: ShaderInputBinding](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ShaderInputBinding.md): ShaderInputBinding = Binding \| TextureBindingSource
-- [Type Alias: ShaderInputsProps<ShaderPropsT>](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/ShaderInputsProps.md): ShaderInputsProps\ = Partial\ }\> & object`
-- [Type Alias: SkinBinding](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/SkinBinding.md): SkinBinding = object
-- [Type Alias: SkinControllerProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/SkinControllerProps.md): SkinControllerProps = object
-- [Type Alias: SkinJointMatricesProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/SkinJointMatricesProps.md): SkinJointMatricesProps = object
-- [Type Alias: SphereGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/SphereGeometryProps.md): SphereGeometryProps = PrimitiveGeometryProps & object
-- [Type Alias: SpotLightModelProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/SpotLightModelProps.md): SpotLightModelProps = BaseLightModelProps & object
-- [Type Alias: StrokeGeometryOptions](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/StrokeGeometryOptions.md): StrokeGeometryOptions = object
-- [Type Alias: StrokePosition](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/StrokePosition.md): StrokePosition = readonly \[number, number, number?\]
-- [Type Alias: TemplateAnimationLoop](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/TemplateAnimationLoop.md): TemplateAnimationLoop = AnimationLoop & object
-- [Type Alias: Texture1DData](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/Texture1DData.md): Texture1DData = TextureSliceData
-- [Type Alias: Texture2DData](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/Texture2DData.md): Texture2DData = TextureSliceData
-- [Type Alias: Texture3DData](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/Texture3DData.md): Texture3DData = TextureSliceData[]
-- [Type Alias: TextureArrayData](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/TextureArrayData.md): TextureArrayData = TextureSliceData[]
-- [Type Alias: TextureBindingLayout](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/TextureBindingLayout.md): TextureBindingLayout = Extract\
-- [Type Alias: TextureCubeArrayData](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/TextureCubeArrayData.md): TextureCubeArrayData = Record\[]
-- [Type Alias: TextureCubeData](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/TextureCubeData.md): TextureCubeData = Record\
-- [Type Alias: TextureCubeFace](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/TextureCubeFace.md): TextureCubeFace = "+X" \| "-X" \| "+Y" \| "-Y" \| "+Z" \| "-Z"
-- [Type Alias: TextureImageData](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/TextureImageData.md): TextureImageData = object
-- [Type Alias: TextureTransformAnimationTarget](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/TextureTransformAnimationTarget.md): TextureTransformAnimationTarget = object
-- [Type Alias: TextureTransformProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/TextureTransformProps.md): TextureTransformProps = Omit\ & object
-- [Type Alias: TorusGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/TorusGeometryProps.md): TorusGeometryProps = PrimitiveGeometryProps & object
-- [Type Alias: TruncatedConeGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/TruncatedConeGeometryProps.md): TruncatedConeGeometryProps = PrimitiveGeometryProps & object
-- [Type Alias: VideoTextureProps](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/VideoTextureProps.md): VideoTextureProps = Pick\ & object
-- [Variable: AsyncTexture](https://luma.gl/next/docs/api-reference/generated/engine/variables/AsyncTexture.md): const AsyncTexture: typeof DynamicTexture = DynamicTexture
-- [Variable: colorPicking](https://luma.gl/next/docs/api-reference/generated/engine/variables/colorPicking.md): const colorPicking: object
-- [Variable: indexColorPicking](https://luma.gl/next/docs/api-reference/generated/engine/variables/indexColorPicking.md): const indexColorPicking: object
-- [Variable: indexPicking](https://luma.gl/next/docs/api-reference/generated/engine/variables/indexPicking.md): const indexPicking: object
-- [Variable: legacyColorPicking](https://luma.gl/next/docs/api-reference/generated/engine/variables/legacyColorPicking.md): const legacyColorPicking: object = shadersPicking
-- [Variable: picking](https://luma.gl/next/docs/api-reference/generated/engine/variables/picking.md): const picking: object
-- [Variable: publishedTransforms](https://luma.gl/next/docs/api-reference/generated/engine/variables/publishedTransforms.md): const publishedTransforms: object
-- [Variable: resolvePickingBackend](https://luma.gl/next/docs/api-reference/generated/engine/variables/resolvePickingBackend.md): const resolvePickingBackend: (deviceType, mode, indexPickingSupported) => ResolvedPickingMode = resolvePickingMode
+- [@luma.gl/engine generated API](https://luma.gl/next/docs/api-reference/generated/engine.md): Modules
+- [api](https://luma.gl/next/docs/api-reference/generated/engine/api.md): Classes
+- [Class: AnimationAction](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/AnimationAction.md): Defined in39
+- [Class: AnimationClip](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/AnimationClip.md): Defined in18
+- [Abstract Class: AnimationClipController](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/AnimationClipController.md): Defined in20
+- [Class: AnimationLoop](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/AnimationLoop.md): Defined in65
+- [Abstract Class: AnimationLoopTemplate](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/AnimationLoopTemplate.md): Defined in22
+- [Class: AnimationMixer](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/AnimationMixer.md): Defined in233
+- [Class: AnimationTrack](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/AnimationTrack.md): Defined in44
+- [Class: Animator<TClip>](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/Animator.md): Defined in51
+- [Class: AudioGraph](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/AudioGraph.md): Defined in47
+- [Class: AudioReverbBus](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/AudioReverbBus.md): Defined in83
+- [Class: BackgroundTextureModel](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/BackgroundTextureModel.md): Defined in88
+- [Class: BufferTransform](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/BufferTransform.md): Defined in47
+- [Class: ClipSpace](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/ClipSpace.md): Defined in67
+- [Class: Computation](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/Computation.md): Defined in81
+- [Class: ConeGeometry](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/ConeGeometry.md): Defined in132
+- [Class: CubeGeometry](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/CubeGeometry.md): Defined in43
+- [Class: CylinderGeometry](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/CylinderGeometry.md): Defined in120
+- [Class: DirectionalLightModel](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/DirectionalLightModel.md): Defined in22
+- [Class: DynamicBuffer](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/DynamicBuffer.md): Defined in45
+- [Class: DynamicTexture](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/DynamicTexture.md): Defined in37
+- [Class: EffectRenderer<Options>](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/EffectRenderer.md): Defined in330
+- [Class: Geometry](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/Geometry.md): Defined in20
+- [Class: GPUGeometry](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/GPUGeometry.md): Defined in39
+- [Class: GPUVectorGeometry](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/GPUVectorGeometry.md): Defined in19
+- [Class: GPUVectorModel](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/GPUVectorModel.md): Defined in216
+- [Class: IcoSphereGeometry](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/IcoSphereGeometry.md): Defined in99
+- [Class: Interactivity](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/Interactivity.md): Defined in128
+- [Class: KeyFrames<T>](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/KeyFrames.md): Defined in9
+- [Class: LegacyPickingManager](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/LegacyPickingManager.md): Defined in13
+- [Class: Material<TModuleProps, TBindings>](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/Material.md): Defined in84
+- [Class: MaterialFactory<TModuleProps, TBindings>](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/MaterialFactory.md): Defined in66
+- [Class: MixerAnimationClip](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/MixerAnimationClip.md): Defined in104
+- [Class: Model](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/Model.md): Defined in29
+- [Class: OrbitControls](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/OrbitControls.md): Defined in66
+- [Class: PickingManager](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/PickingManager.md): Defined in105
+- [Class: PlaneGeometry](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/PlaneGeometry.md): Defined in156
+- [Class: PointLightModel](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/PointLightModel.md): Defined in21
+- [Class: RingGeometry](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/RingGeometry.md): Defined in25
+- [Class: ScenegraphAnimator<TClip>](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/ScenegraphAnimator.md): Defined in13
+- [Class: ScenegraphGPUAnimationResources](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/ScenegraphGPUAnimationResources.md): Defined in22
+- [Class: ShaderInputs<ShaderPropsT>](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/ShaderInputs.md): Defined in42
+- [Class: SphereGeometry](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/SphereGeometry.md): Defined in71
+- [Class: SpotLightModel](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/SpotLightModel.md): Defined in22
+- [Class: Swap<T>](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/Swap.md): Defined in14
+- [Class: SwapBuffers](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/SwapBuffers.md): Defined in121
+- [Class: SwapFramebuffers](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/SwapFramebuffers.md): Defined in43
+- [Class: TextureTransform](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/TextureTransform.md): Defined in47
+- [Class: Timeline](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/Timeline.md): Defined in41
+- [Class: TorusGeometry](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/TorusGeometry.md): Defined in27
+- [Class: TruncatedConeGeometry](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/TruncatedConeGeometry.md): Defined in106
+- [Class: VideoTexture](https://luma.gl/next/docs/api-reference/generated/engine/api/classes/VideoTexture.md): Defined in32
+- [Function: applyMorphTargets()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/applyMorphTargets.md): applyMorphTargets(baseAttributes, targets, weights): MorphTargetAttributes
+- [Function: bakeScenegraphGPUAnimation()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/bakeScenegraphGPUAnimation.md): bakeScenegraphGPUAnimation(namedParameters): ScenegraphGPUAnimationPlayback
+- [Function: cancelAnimationFramePolyfill()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/cancelAnimationFramePolyfill.md): cancelAnimationFramePolyfill(timerId): void
+- [Function: createAreaLightLTCTextures()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/createAreaLightLTCTextures.md): createAreaLightLTCTextures(device): object
+- [Function: createParametricAudioResponse()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/createParametricAudioResponse.md): createParametricAudioResponse(context, parameters): AudioBuffer
+- [Function: decodeMorphTargetAttribute()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/decodeMorphTargetAttribute.md): decodeMorphTargetAttribute(attribute): Float32Array
+- [Function: deformPositions()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/deformPositions.md): deformPositions(props): Float32Array
+- [Function: encodeSceneCapturePass()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/encodeSceneCapturePass.md): encodeSceneCapturePass\(definition, options): DrawResult
+- [Function: evaluateAnimationSampler()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/evaluateAnimationSampler.md): evaluateAnimationSampler(time, sampler, valueType?): number[] \| null
+- [Function: getGPUVectorModelBatches()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/getGPUVectorModelBatches.md): getGPUVectorModelBatches\(ownerName, vectors): GPUVectorModelBatch\\["data"\]\[number\]\>[]
+- [Function: getIndexPickingModule()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/getIndexPickingModule.md): getIndexPickingModule(device): object
+- [Function: getPlatformInfo()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/getPlatformInfo.md): getPlatformInfo(device): PlatformInfo
+- [Function: getScenegraphGPUPlaybackClip()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/getScenegraphGPUPlaybackClip.md): getScenegraphGPUPlaybackClip(clip): AnimationClip
+- [Function: getTextureTransformDeltaMatrix()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/getTextureTransformDeltaMatrix.md): getTextureTransformDeltaMatrix(baseTransform, currentTransform): number[]
+- [Function: getTextureTransformMatrix()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/getTextureTransformMatrix.md): getTextureTransformMatrix(transform): number[]
+- [Function: loadImage()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/loadImage.md): loadImage(url, opts?): Promise\
+- [Function: loadImageBitmap()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/loadImageBitmap.md): loadImageBitmap(url, opts?): Promise\
+- [Function: makeAdapterAnimationBinding()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/makeAdapterAnimationBinding.md): makeAdapterAnimationBinding(adapter, pointer): AnimationBinding
+- [Function: makeAnimationLoop()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/makeAnimationLoop.md): makeAnimationLoop(AnimationLoopTemplateCtor, props?): TemplateAnimationLoop
+- [Function: makeEdgeGeometry()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/makeEdgeGeometry.md): makeEdgeGeometry(geometry, options?): Geometry
+- [Function: makeEdgeGeometryFromGeometries()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/makeEdgeGeometryFromGeometries.md): makeEdgeGeometryFromGeometries(geometries, options?): Geometry
+- [Function: makeGPUVectorGeometry()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/makeGPUVectorGeometry.md): makeGPUVectorGeometry(device, geometry): GPUVectorGeometry
+- [Function: makeInterleavedGeometry()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/makeInterleavedGeometry.md): makeInterleavedGeometry(geometry, options?): Geometry
+- [Function: makeMaterialAnimationBinding()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/makeMaterialAnimationBinding.md): makeMaterialAnimationBinding(materials, target, id?): AnimationBinding
+- [Function: makePropertyAnimationBinding()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/makePropertyAnimationBinding.md): makePropertyAnimationBinding(object, property, options?): AnimationBinding
+- [Function: makeRandomGenerator()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/makeRandomGenerator.md): makeRandomGenerator(): () => number
+- [Function: makeStrokeGeometry()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/makeStrokeGeometry.md): makeStrokeGeometry(path, options?): Geometry
+- [Function: makeTextureTransformAnimationBinding()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/makeTextureTransformAnimationBinding.md): makeTextureTransformAnimationBinding(materials, target, state?, id?): AnimationBinding
+- [Function: planScenegraphGPUAnimation()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/planScenegraphGPUAnimation.md): planScenegraphGPUAnimation(timings, primitives, options?, device?): ScenegraphGPUAnimationPlan
+- [Function: requestAnimationFramePolyfill()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/requestAnimationFramePolyfill.md): requestAnimationFramePolyfill(callback): any
+- [Function: resolvePickingMode()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/resolvePickingMode.md): resolvePickingMode(deviceType, mode?, indexPickingSupported?): ResolvedPickingMode
+- [Function: selectAudioEnvironmentZone()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/selectAudioEnvironmentZone.md): selectAudioEnvironmentZone(zones, position) number; outsideEnvironment? number; \} \| undefined
+- [Function: setPathPrefix()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/setPathPrefix.md): setPathPrefix(prefix): void
+- [Function: simplifyMesh()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/simplifyMesh.md): simplifyMesh(options): MeshSimplificationResult
+- [Function: supportsIndexPicking()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/supportsIndexPicking.md): supportsIndexPicking(device): boolean
+- [Function: updateMorphTargetBuffers()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/updateMorphTargetBuffers.md): updateMorphTargetBuffers(model, geometry, targets, weights): void
+- [Function: updateSkinJointMatrices()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/updateSkinJointMatrices.md): updateSkinJointMatrices(props): Float32Array
+- [Function: validateGPUVectorBatchStructure()](https://luma.gl/next/docs/api-reference/generated/engine/api/functions/validateGPUVectorBatchStructure.md): validateGPUVectorBatchStructure(vectors): void
+- [Interface: AnimationFrameProvider](https://luma.gl/next/docs/api-reference/generated/engine/api/interfaces/AnimationFrameProvider.md): Defined in21
+- [Interface: TextureBindingSource](https://luma.gl/next/docs/api-reference/generated/engine/api/interfaces/TextureBindingSource.md): Defined in9
+- [Type Alias: AnimationActionProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/AnimationActionProps.md): AnimationActionProps = object
+- [Type Alias: AnimationBinding](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/AnimationBinding.md): AnimationBinding = object
+- [Type Alias: AnimationClipControllerProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/AnimationClipControllerProps.md): AnimationClipControllerProps = object
+- [Type Alias: AnimationClipProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/AnimationClipProps.md): AnimationClipProps = object
+- [Type Alias: AnimationFrameCallback](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/AnimationFrameCallback.md): AnimationFrameCallback = (time, animationFrame?) => void
+- [Type Alias: AnimationInterpolation](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/AnimationInterpolation.md): AnimationInterpolation = "STEP" \| "LINEAR" \| "CUBICSPLINE"
+- [Type Alias: AnimationLoopMode](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/AnimationLoopMode.md): AnimationLoopMode = "once" \| "repeat" \| "ping-pong"
+- [Type Alias: AnimationLoopProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/AnimationLoopProps.md): AnimationLoopProps = object
+- [Type Alias: AnimationProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/AnimationProps.md): AnimationProps = object
+- [Type Alias: AnimationSampler](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/AnimationSampler.md): AnimationSampler = object
+- [Type Alias: AnimationSelectionOptions](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/AnimationSelectionOptions.md): AnimationSelectionOptions = object
+- [Type Alias: AnimationTrackProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/AnimationTrackProps.md): AnimationTrackProps = object
+- [Type Alias: AnimationValueType](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/AnimationValueType.md): AnimationValueType = "vector" \| "quaternion"
+- [Type Alias: AsyncTextureProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/AsyncTextureProps.md): AsyncTextureProps = DynamicTextureProps
+- [Type Alias: AudioEnvironmentZone](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/AudioEnvironmentZone.md): AudioEnvironmentZone = object
+- [Type Alias: AudioGraphDefinition](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/AudioGraphDefinition.md): AudioGraphDefinition = object
+- [Type Alias: AudioGraphNode](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/AudioGraphNode.md): AudioGraphNode = object
+- [Type Alias: AudioParametricReverb](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/AudioParametricReverb.md): AudioParametricReverb = object
+- [Type Alias: BackgroundTextureModelProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/BackgroundTextureModelProps.md): BackgroundTextureModelProps = ClipSpaceProps & object
+- [Type Alias: BaseLightModelProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/BaseLightModelProps.md): BaseLightModelProps = Omit\ & object
+- [Type Alias: BufferBindingSource](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/BufferBindingSource.md): BufferBindingSource = Buffer \| DynamicBuffer
+- [Type Alias: BufferTransformProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/BufferTransformProps.md): BufferTransformProps = Omit\ & object
+- [Type Alias: ClipSpaceProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/ClipSpaceProps.md): ClipSpaceProps = Omit\ & object
+- [Type Alias: ComputationProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/ComputationProps.md): ComputationProps = Omit\ & object
+- [Type Alias: ConeGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/ConeGeometryProps.md): ConeGeometryProps = Omit\ & object
+- [Type Alias: ConfigurableEffectDefinition<Options, TargetName>](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/ConfigurableEffectDefinition.md): ConfigurableEffectDefinition\ = \{ name EffectDefinition\; \} \| EffectDefinition\ & object
+- [Type Alias: CubeGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/CubeGeometryProps.md): CubeGeometryProps = object
+- [Type Alias: CylinderGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/CylinderGeometryProps.md): CylinderGeometryProps = Omit\ & object
+- [Type Alias: DirectionalLightModelProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/DirectionalLightModelProps.md): DirectionalLightModelProps = BaseLightModelProps & object
+- [Type Alias: DynamicBufferProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/DynamicBufferProps.md): DynamicBufferProps = Omit\ & object
+- [Type Alias: DynamicBufferRange](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/DynamicBufferRange.md): DynamicBufferRange = object
+- [Type Alias: DynamicTextureProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/DynamicTextureProps.md): DynamicTextureProps = Omit\ & TextureDataAsyncProps & object
+- [Type Alias: EffectDefinition<TargetName>](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/EffectDefinition.md): EffectDefinition\ = object
+- [Type Alias: EffectInputSource<TargetNameT>](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/EffectInputSource.md): EffectInputSource\ = "original" \| "previous" \| TargetNameT
+- [Type Alias: EffectPass<TargetName>](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/EffectPass.md): EffectPass\ = FullscreenEffectPlan\\["steps"\]\[number\] & object \| Omit\\["steps"\]\[number\], "shaderPass"\> & object
+- [Type Alias: EffectRendererProps<Options>](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/EffectRendererProps.md): EffectRendererProps\ = object
+- [Type Alias: EffectRenderOptions](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/EffectRenderOptions.md): EffectRenderOptions = object
+- [Type Alias: EffectResource](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/EffectResource.md): EffectResource = object
+- [Type Alias: GeometryAttribute](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GeometryAttribute.md): GeometryAttribute = object
+- [Type Alias: GeometryAttributeInput](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GeometryAttributeInput.md): GeometryAttributeInput = GeometryAttribute \| TypedArray
+- [Type Alias: GeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GeometryProps.md): GeometryProps = MathGeometryProps & object
+- [Type Alias: GPUGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GPUGeometryProps.md): GPUGeometryProps = object
+- [Type Alias: GPUVectorBatchStructureInput](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GPUVectorBatchStructureInput.md): GPUVectorBatchStructureInput = \{ data number; \} \| \{ isConstant: true; \}
+- [Type Alias: GPUVectorGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GPUVectorGeometryProps.md): GPUVectorGeometryProps = object
+- [Type Alias: GPUVectorModelAttributes](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GPUVectorModelAttributes.md): GPUVectorModelAttributes = Readonly\\>
+- [Type Alias: GPUVectorModelBatch<Data>](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GPUVectorModelBatch.md): GPUVectorModelBatch\ = object
+- [Type Alias: GPUVectorModelConstant](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GPUVectorModelConstant.md): GPUVectorModelConstant = object
+- [Type Alias: GPUVectorModelCount](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GPUVectorModelCount.md): GPUVectorModelCount = "instance" \| "vertex" \| "none"
+- [Type Alias: GPUVectorModelData](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GPUVectorModelData.md): GPUVectorModelData = object
+- [Type Alias: GPUVectorModelDrawBatchesOptions<Inputs>](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GPUVectorModelDrawBatchesOptions.md): GPUVectorModelDrawBatchesOptions\ = object
+- [Type Alias: GPUVectorModelInput<Data>](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GPUVectorModelInput.md): GPUVectorModelInput\ = object
+- [Type Alias: GPUVectorModelInputs](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GPUVectorModelInputs.md): GPUVectorModelInputs = Record\
+- [Type Alias: GPUVectorModelProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/GPUVectorModelProps.md): GPUVectorModelProps = Omit\ & object
+- [Type Alias: IcoSphereGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/IcoSphereGeometryProps.md): IcoSphereGeometryProps = PrimitiveGeometryProps & object
+- [Type Alias: InteractivityDefinition](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/InteractivityDefinition.md): InteractivityDefinition = object
+- [Type Alias: InteractivityGraph](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/InteractivityGraph.md): InteractivityGraph = object
+- [Type Alias: InteractivityNode](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/InteractivityNode.md): InteractivityNode = object
+- [Type Alias: InteractivityOptions](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/InteractivityOptions.md): InteractivityOptions = object
+- [Type Alias: InteractivityPhysics](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/InteractivityPhysics.md): InteractivityPhysics = object
+- [Type Alias: InteractivityPropertyAdapter](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/InteractivityPropertyAdapter.md): InteractivityPropertyAdapter = object
+- [Type Alias: InteractivityValue](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/InteractivityValue.md): InteractivityValue = object
+- [Type Alias: InteractivityValueType](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/InteractivityValueType.md): InteractivityValueType = unknown[]
+- [Type Alias: MakeAnimationLoopProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/MakeAnimationLoopProps.md): MakeAnimationLoopProps = Omit\ & object
+- [Type Alias: MakeEdgeGeometryOptions](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/MakeEdgeGeometryOptions.md): MakeEdgeGeometryOptions = object
+- [Type Alias: MakeInterleavedGeometryOptions](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/MakeInterleavedGeometryOptions.md): MakeInterleavedGeometryOptions = object
+- [Type Alias: MaterialAnimationTarget](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/MaterialAnimationTarget.md): MaterialAnimationTarget = object
+- [Type Alias: MaterialFactoryProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/MaterialFactoryProps.md): MaterialFactoryProps = object
+- [Type Alias: MaterialProps<TModuleProps, TBindings>](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/MaterialProps.md): MaterialProps\ = object
+- [Type Alias: MaterialTextureTransformState](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/MaterialTextureTransformState.md): MaterialTextureTransformState = Map\\>\>
+- [Type Alias: MeshSimplificationAttribute](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/MeshSimplificationAttribute.md): MeshSimplificationAttribute = object
+- [Type Alias: MeshSimplificationOptions](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/MeshSimplificationOptions.md): MeshSimplificationOptions = object
+- [Type Alias: MeshSimplificationResult](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/MeshSimplificationResult.md): MeshSimplificationResult = object
+- [Type Alias: ModelDrawOptions](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/ModelDrawOptions.md): ModelDrawOptions = object
+- [Type Alias: ModelProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/ModelProps.md): ModelProps = Omit\ & object
+- [Type Alias: MorphTargetAttributes](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/MorphTargetAttributes.md): MorphTargetAttributes = object
+- [Type Alias: OrbitControlsProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/OrbitControlsProps.md): OrbitControlsProps = object
+- [Type Alias: OrbitPosition](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/OrbitPosition.md): OrbitPosition = \[number, number, number\]
+- [Type Alias: PBRTextureTransform](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/PBRTextureTransform.md): PBRTextureTransform = object
+- [Type Alias: PickInfo](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/PickInfo.md): PickInfo = object
+- [Type Alias: PickingBackend](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/PickingBackend.md): PickingBackend = PickingMode
+- [Type Alias: PickingManagerProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/PickingManagerProps.md): PickingManagerProps = object
+- [Type Alias: PickingMode](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/PickingMode.md): PickingMode = "auto" \| "index" \| "color"
+- [Type Alias: PickingShouldPickOptions](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/PickingShouldPickOptions.md): PickingShouldPickOptions = object
+- [Type Alias: PickingTooltip](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/PickingTooltip.md): PickingTooltip = string \| null
+- [Type Alias: PlaneGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/PlaneGeometryProps.md): PlaneGeometryProps = object
+- [Type Alias: PointLightModelProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/PointLightModelProps.md): PointLightModelProps = BaseLightModelProps & object
+- [Type Alias: ResolvedPickingBackend](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/ResolvedPickingBackend.md): ResolvedPickingBackend = ResolvedPickingMode
+- [Type Alias: ResolvedPickingMode](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/ResolvedPickingMode.md): ResolvedPickingMode = Exclude\
+- [Type Alias: RingGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/RingGeometryProps.md): RingGeometryProps = object
+- [Type Alias: SceneCapturePassDefinition<Frame, Target, DrawResult>](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/SceneCapturePassDefinition.md): SceneCapturePassDefinition\ = object
+- [Type Alias: ScenegraphAnimationClip](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/ScenegraphAnimationClip.md): ScenegraphAnimationClip = AnimationClipController & object
+- [Type Alias: ScenegraphGPUAnimationBakeProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/ScenegraphGPUAnimationBakeProps.md): ScenegraphGPUAnimationBakeProps = object
+- [Type Alias: ScenegraphGPUAnimationLayout](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/ScenegraphGPUAnimationLayout.md): ScenegraphGPUAnimationLayout = object
+- [Type Alias: ScenegraphGPUAnimationOptions](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/ScenegraphGPUAnimationOptions.md): ScenegraphGPUAnimationOptions = object
+- [Type Alias: ScenegraphGPUAnimationPlayback](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/ScenegraphGPUAnimationPlayback.md): ScenegraphGPUAnimationPlayback = (animator) => void
+- [Type Alias: ScenegraphGPUAnimationStats](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/ScenegraphGPUAnimationStats.md): ScenegraphGPUAnimationStats = object
+- [Type Alias: ScenegraphGPUAnimationTarget](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/ScenegraphGPUAnimationTarget.md): ScenegraphGPUAnimationTarget = object
+- [Type Alias: ShaderInputBinding](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/ShaderInputBinding.md): ShaderInputBinding = Binding \| TextureBindingSource
+- [Type Alias: ShaderInputsProps<ShaderPropsT>](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/ShaderInputsProps.md): ShaderInputsProps\ = Partial\ }\> & object`
+- [Type Alias: SkinJointMatricesProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/SkinJointMatricesProps.md): SkinJointMatricesProps = object
+- [Type Alias: SphereGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/SphereGeometryProps.md): SphereGeometryProps = PrimitiveGeometryProps & object
+- [Type Alias: SpotLightModelProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/SpotLightModelProps.md): SpotLightModelProps = BaseLightModelProps & object
+- [Type Alias: StrokeGeometryOptions](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/StrokeGeometryOptions.md): StrokeGeometryOptions = object
+- [Type Alias: StrokePosition](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/StrokePosition.md): StrokePosition = readonly \[number, number, number?\]
+- [Type Alias: TemplateAnimationLoop](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/TemplateAnimationLoop.md): TemplateAnimationLoop = AnimationLoop & object
+- [Type Alias: Texture1DData](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/Texture1DData.md): Texture1DData = TextureSliceData
+- [Type Alias: Texture2DData](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/Texture2DData.md): Texture2DData = TextureSliceData
+- [Type Alias: Texture3DData](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/Texture3DData.md): Texture3DData = TextureSliceData[]
+- [Type Alias: TextureArrayData](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/TextureArrayData.md): TextureArrayData = TextureSliceData[]
+- [Type Alias: TextureBindingLayout](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/TextureBindingLayout.md): TextureBindingLayout = Extract\
+- [Type Alias: TextureCubeArrayData](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/TextureCubeArrayData.md): TextureCubeArrayData = Record\[]
+- [Type Alias: TextureCubeData](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/TextureCubeData.md): TextureCubeData = Record\
+- [Type Alias: TextureCubeFace](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/TextureCubeFace.md): TextureCubeFace = "+X" \| "-X" \| "+Y" \| "-Y" \| "+Z" \| "-Z"
+- [Type Alias: TextureImageData](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/TextureImageData.md): TextureImageData = object
+- [Type Alias: TextureTransformAnimationTarget](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/TextureTransformAnimationTarget.md): TextureTransformAnimationTarget = object
+- [Type Alias: TextureTransformProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/TextureTransformProps.md): TextureTransformProps = Omit\ & object
+- [Type Alias: TorusGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/TorusGeometryProps.md): TorusGeometryProps = PrimitiveGeometryProps & object
+- [Type Alias: TruncatedConeGeometryProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/TruncatedConeGeometryProps.md): TruncatedConeGeometryProps = PrimitiveGeometryProps & object
+- [Type Alias: VideoTextureProps](https://luma.gl/next/docs/api-reference/generated/engine/api/type-aliases/VideoTextureProps.md): VideoTextureProps = Pick\ & object
+- [Variable: AsyncTexture](https://luma.gl/next/docs/api-reference/generated/engine/api/variables/AsyncTexture.md): const AsyncTexture: typeof DynamicTexture = DynamicTexture
+- [Variable: colorPicking](https://luma.gl/next/docs/api-reference/generated/engine/api/variables/colorPicking.md): const colorPicking: object
+- [Variable: indexColorPicking](https://luma.gl/next/docs/api-reference/generated/engine/api/variables/indexColorPicking.md): const indexColorPicking: object
+- [Variable: indexPicking](https://luma.gl/next/docs/api-reference/generated/engine/api/variables/indexPicking.md): const indexPicking: object
+- [Variable: legacyColorPicking](https://luma.gl/next/docs/api-reference/generated/engine/api/variables/legacyColorPicking.md): const legacyColorPicking: object = shadersPicking
+- [Variable: picking](https://luma.gl/next/docs/api-reference/generated/engine/api/variables/picking.md): const picking: object
+- [Variable: resolvePickingBackend](https://luma.gl/next/docs/api-reference/generated/engine/api/variables/resolvePickingBackend.md): const resolvePickingBackend: (deviceType, mode, indexPickingSupported) => ResolvedPickingMode = resolvePickingMode
+- [scenegraph](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph.md): Classes
+- [Class: AreaLightController](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/AreaLightController.md): Defined in31
+- [Class: AudioController](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/AudioController.md): Defined in113
+- [Class: BillboardController](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/BillboardController.md): Defined in41
+- [Class: GeometryNode](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/GeometryNode.md): Defined in12
+- [Class: GroupNode](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/GroupNode.md): Defined in36
+- [Class: JointController](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/JointController.md): Defined in43
+- [Class: MaterialVariants](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/MaterialVariants.md): Defined in31
+- [Class: ModelNode](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/ModelNode.md): Defined in28
+- [Class: PunctualLightController](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/PunctualLightController.md): Defined in31
+- [Class: ScenegraphInteractionManager](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/ScenegraphInteractionManager.md): Defined in54
+- [Class: ScenegraphNode](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/ScenegraphNode.md): Defined in32
+- [Class: SceneMetadata](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/SceneMetadata.md): Defined in6
+- [Class: SkinController](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/classes/SkinController.md): Defined in33
+- [Function: createSkinJointPaletteResource()](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/createSkinJointPaletteResource.md): createSkinJointPaletteResource(device, id, jointMatrices): Texture \| Buffer
+- [Function: decomposePhysicsTransform()](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/decomposePhysicsTransform.md): decomposePhysicsTransform(matrix): object
+- [Function: getFirstScenegraphInteractionHit()](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/getFirstScenegraphInteractionHit.md): getFirstScenegraphInteractionHit\(hits, kind): Hit \| undefined
+- [Function: isScenegraphInteractionEnabled()](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/isScenegraphInteractionEnabled.md): isScenegraphInteractionEnabled(path, kind): boolean
+- [Function: makeNodeAnimationBinding()](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/makeNodeAnimationBinding.md): makeNodeAnimationBinding(node, property, options?): AnimationBinding
+- [Function: readPhysicsRotation()](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/readPhysicsRotation.md): readPhysicsRotation(value): PhysicsRotation
+- [Function: readPhysicsVector()](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/readPhysicsVector.md): readPhysicsVector(value, fallback): PhysicsVector
+- [Function: setMorphWeights()](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/setMorphWeights.md): setMorphWeights(node, weights): void
+- [Function: transformPhysicsVector()](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/functions/transformPhysicsVector.md): transformPhysicsVector(matrix, vector, point?): PhysicsVector
+- [Interface: ScenegraphTransformSource](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/interfaces/ScenegraphTransformSource.md): Defined in28
+- [Type Alias: AreaLightBinding](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/AreaLightBinding.md): AreaLightBinding = object
+- [Type Alias: AreaLightControllerProps](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/AreaLightControllerProps.md): AreaLightControllerProps = object
+- [Type Alias: AreaLightDefinition](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/AreaLightDefinition.md): AreaLightDefinition = object
+- [Type Alias: AudioControllerOptions](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/AudioControllerOptions.md): AudioControllerOptions = object
+- [Type Alias: AudioDefinition](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/AudioDefinition.md): AudioDefinition = object
+- [Type Alias: AudioEnvironmentDefinition](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/AudioEnvironmentDefinition.md): AudioEnvironmentDefinition = object
+- [Type Alias: AudioNodeBinding](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/AudioNodeBinding.md): AudioNodeBinding = object
+- [Type Alias: AudioSourceProperties](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/AudioSourceProperties.md): AudioSourceProperties = object
+- [Type Alias: BillboardBinding](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/BillboardBinding.md): BillboardBinding = object
+- [Type Alias: BillboardControllerProps](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/BillboardControllerProps.md): BillboardControllerProps = object
+- [Type Alias: BillboardDrawEntry](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/BillboardDrawEntry.md): BillboardDrawEntry = object
+- [Type Alias: BillboardOrientation](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/BillboardOrientation.md): BillboardOrientation = object
+- [Type Alias: DepthSortedTraversalContext](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/DepthSortedTraversalContext.md): DepthSortedTraversalContext = object
+- [Type Alias: DepthSortedTraversalOptions](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/DepthSortedTraversalOptions.md): DepthSortedTraversalOptions = object
+- [Type Alias: GeometryNodeProps](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/GeometryNodeProps.md): GeometryNodeProps = ScenegraphNodeProps & object
+- [Type Alias: GroupNodeProps](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/GroupNodeProps.md): GroupNodeProps = ScenegraphNodeProps & object
+- [Type Alias: MaterialVariant](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/MaterialVariant.md): MaterialVariant = object
+- [Type Alias: MaterialVariantBinding](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/MaterialVariantBinding.md): MaterialVariantBinding = PrimitiveMaterialVariants & object
+- [Type Alias: MaterialVariantsProps](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/MaterialVariantsProps.md): MaterialVariantsProps = object
+- [Type Alias: ModelNodeProps](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/ModelNodeProps.md): ModelNodeProps = ScenegraphNodeProps & object
+- [Type Alias: MorphTargetState](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/MorphTargetState.md): MorphTargetState = object
+- [Type Alias: MorphWeightState](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/MorphWeightState.md): MorphWeightState = object
+- [Type Alias: NodeAnimationProperty](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/NodeAnimationProperty.md): NodeAnimationProperty = NodePoseProperty \| "visibility" \| "selectable" \| "hoverable"
+- [Type Alias: PhysicsRotation](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/PhysicsRotation.md): PhysicsRotation = \[number, number, number, number\]
+- [Type Alias: PhysicsVector](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/PhysicsVector.md): PhysicsVector = \[number, number, number\]
+- [Type Alias: PrimitiveMaterialVariants](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/PrimitiveMaterialVariants.md): PrimitiveMaterialVariants = object
+- [Type Alias: PunctualLightBinding](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/PunctualLightBinding.md): PunctualLightBinding = object
+- [Type Alias: PunctualLightDefinition](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/PunctualLightDefinition.md): PunctualLightDefinition = object
+- [Type Alias: ResolvedScenegraphJoint](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/ResolvedScenegraphJoint.md): ResolvedScenegraphJoint = object
+- [Type Alias: ScenegraphBounds](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/ScenegraphBounds.md): ScenegraphBounds = \[\[number, number, number\], \[number, number, number\]\]
+- [Type Alias: ScenegraphInteractionEvent](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/ScenegraphInteractionEvent.md): ScenegraphInteractionEvent = object
+- [Type Alias: ScenegraphInteractionHit](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/ScenegraphInteractionHit.md): ScenegraphInteractionHit = object
+- [Type Alias: ScenegraphInteractionKind](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/ScenegraphInteractionKind.md): ScenegraphInteractionKind = "select" \| "hover"
+- [Type Alias: ScenegraphJoint](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/ScenegraphJoint.md): ScenegraphJoint = object
+- [Type Alias: ScenegraphJointAttachment](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/ScenegraphJointAttachment.md): ScenegraphJointAttachment = object
+- [Type Alias: ScenegraphJointDrive](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/ScenegraphJointDrive.md): ScenegraphJointDrive = object
+- [Type Alias: ScenegraphJointLimit](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/ScenegraphJointLimit.md): ScenegraphJointLimit = object
+- [Type Alias: ScenegraphTransformBinding](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/ScenegraphTransformBinding.md): ScenegraphTransformBinding = object
+- [Type Alias: ScenegraphTransformFrame](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/ScenegraphTransformFrame.md): ScenegraphTransformFrame = object
+- [Type Alias: SkinBinding](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/SkinBinding.md): SkinBinding = object
+- [Type Alias: SkinControllerProps](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/type-aliases/SkinControllerProps.md): SkinControllerProps = object
+- [Variable: publishedTransforms](https://luma.gl/next/docs/api-reference/generated/engine/scenegraph/variables/publishedTransforms.md): const publishedTransforms: object
 - [@luma.gl/shaders generated API](https://luma.gl/next/docs/api-reference/generated/shaders.md): Classes
-- [Class: GLSLShaderAssembler](https://luma.gl/next/docs/api-reference/generated/shaders/classes/GLSLShaderAssembler.md): Defined in11
+- [Class: GLSLShaderAssembler](https://luma.gl/next/docs/api-reference/generated/shaders/classes/GLSLShaderAssembler.md): Defined in14
 - [Abstract Class: ShaderAssembler](https://luma.gl/next/docs/api-reference/generated/shaders/classes/ShaderAssembler.md): Defined in21
 - [Class: WGSLShaderAssembler](https://luma.gl/next/docs/api-reference/generated/shaders/classes/WGSLShaderAssembler.md): Defined in19
 - [Function: assembleGLSLShaderPair()](https://luma.gl/next/docs/api-reference/generated/shaders/functions/assembleGLSLShaderPair.md): assembleGLSLShaderPair(options): object

@@ -9,7 +9,7 @@ For new applications, import the picking helpers from `@luma.gl/engine`. The leg
 This complete WebGL 2 example uses `colorPicking` with `mode: 'color'`. Given an existing WebGL device, it draws one triangle with object index `0`. The model and manager share `ShaderInputs`, so picking and highlighting uniforms reach the model.
 
 ```
-import {Model, PickingManager, ShaderInputs, colorPicking} from '@luma.gl/engine';
+import {Model, PickingManager, ShaderInputs, colorPicking} from '@luma.gl/engine/api';
 
 
 

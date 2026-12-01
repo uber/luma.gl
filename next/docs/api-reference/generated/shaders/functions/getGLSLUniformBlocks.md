@@ -2,7 +2,7 @@
 
 > **getGLSLUniformBlocks**(`shaderSource`): [`GLSLUniformBlockInfo`](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/GLSLUniformBlockInfo.md)\[]
 
-Defined in: [lib/shader-module/shader-module-uniform-layout.ts:164](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module-uniform-layout.ts#L164)
+Defined in: [api/shader-module/shader-module-uniform-layout.ts:164](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-module/shader-module-uniform-layout.ts#L164)
 
 Parses all GLSL uniform blocks in a shader source string.
 

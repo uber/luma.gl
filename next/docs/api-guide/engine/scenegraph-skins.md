@@ -29,7 +29,7 @@ The authored SimpleSkin animation moves the skeleton while the mesh follows its 
 ## Create a skin binding[​](#create-a-skin-binding "Direct link to Create a skin binding")
 
 ```
-import {GroupNode, SkinController} from '@luma.gl/engine';
+import {GroupNode, SkinController} from '@luma.gl/engine/scenegraph';
 
 
 

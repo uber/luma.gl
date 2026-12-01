@@ -186,7 +186,7 @@ Use an ordinary `Texture` when the shader needs normal texture features: `textur
 Use `VideoTexture` when the application owns a live video source and wants luma.gl to update the binding as frames arrive. For an `HTMLVideoElement` named `video`, bind the same wrapper across draws.
 
 ```
-import {Model, VideoTexture} from '@luma.gl/engine';
+import {Model, VideoTexture} from '@luma.gl/engine/api';
 
 
 

@@ -29,7 +29,7 @@ Use browser events or an application framework to decide which canvas receives i
 `OrbitControls` attaches mouse, wheel, and touch orbit behavior to one HTML canvas. A single finger changes yaw and pitch; two fingers pinch to zoom; enabling rotation lets a twist roll the camera up axis; enabling panning lets two fingers move the orbit target. Update the controls before deriving the view matrix, then invalidate the view only when its state changes.
 
 ```
-import {OrbitControls} from '@luma.gl/engine';
+import {OrbitControls} from '@luma.gl/engine/api';
 
 
 

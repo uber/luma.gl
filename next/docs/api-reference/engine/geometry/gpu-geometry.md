@@ -9,7 +9,7 @@ Use it when geometry data is already on the GPU and should not be re-uploaded fr
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {GPUGeometry} from '@luma.gl/engine';
+import {GPUGeometry} from '@luma.gl/engine/api';
 
 
 

@@ -13,7 +13,7 @@ Use Effects after rendering a scene into textures that can be consumed by a full
 ```
 import {brightnessContrastEffect, toneMappingEffect} from '@luma.gl/engine/effects';
 
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 
 
 
@@ -79,7 +79,7 @@ Simple fullscreen passes support WebGPU and WebGL 2 when both shader variants ar
 ```
 import {selectionOutlineEffect} from '@luma.gl/engine/effects';
 
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 
 
 

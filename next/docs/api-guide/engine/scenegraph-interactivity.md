@@ -15,7 +15,7 @@ The existing viewer loads published behavior-graph assets and exposes their auth
 ## Construct a graph[​](#construct-a-graph "Direct link to Construct a graph")
 
 ```
-import {Interactivity} from '@luma.gl/engine';
+import {Interactivity} from '@luma.gl/engine/api';
 
 
 

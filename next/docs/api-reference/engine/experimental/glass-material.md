@@ -88,7 +88,7 @@ The volume extension refracts the red and blue wavelengths separately at both th
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {Model, ShaderInputs} from '@luma.gl/engine';
+import {Model, ShaderInputs} from '@luma.gl/engine/api';
 
 import {glassMaterial, glassMaterialPlugin} from '@luma.gl/engine/experimental-materials';
 

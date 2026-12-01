@@ -9,7 +9,7 @@ Loading interactive example…
 ## Create a binding[​](#create-a-binding "Direct link to Create a binding")
 
 ```
-import {BillboardController, GroupNode} from '@luma.gl/engine';
+import {BillboardController, GroupNode} from '@luma.gl/engine/scenegraph';
 
 
 

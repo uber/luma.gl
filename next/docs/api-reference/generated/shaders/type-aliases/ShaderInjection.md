@@ -2,7 +2,7 @@
 
 > **ShaderInjection** = `object`
 
-Defined in: [lib/shader-assembly/shader-injections.ts:21](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembly/shader-injections.ts#L21)
+Defined in: [api/shader-assembly/shader-injections.ts:21](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembly/shader-injections.ts#L21)
 
 Language-specific source inserted at a named shader target.
 
@@ -12,7 +12,7 @@ Language-specific source inserted at a named shader target.
 
 > `optional` **glsl?**: `string`
 
-Defined in: [lib/shader-assembly/shader-injections.ts:27](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembly/shader-injections.ts#L27)
+Defined in: [api/shader-assembly/shader-injections.ts:27](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembly/shader-injections.ts#L27)
 
 GLSL source. Omit to skip this injection for GLSL assembly.
 
@@ -22,7 +22,7 @@ GLSL source. Omit to skip this injection for GLSL assembly.
 
 > `optional` **order?**: `number`
 
-Defined in: [lib/shader-assembly/shader-injections.ts:31](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembly/shader-injections.ts#L31)
+Defined in: [api/shader-assembly/shader-injections.ts:31](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembly/shader-injections.ts#L31)
 
 Relative order at the target; defaults to zero.
 
@@ -32,7 +32,7 @@ Relative order at the target; defaults to zero.
 
 > **stage**: `"vertex"` | `"fragment"`
 
-Defined in: [lib/shader-assembly/shader-injections.ts:23](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembly/shader-injections.ts#L23)
+Defined in: [api/shader-assembly/shader-injections.ts:23](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembly/shader-injections.ts#L23)
 
 Shader stage receiving the injection.
 
@@ -42,7 +42,7 @@ Shader stage receiving the injection.
 
 > **target**: `string`
 
-Defined in: [lib/shader-assembly/shader-injections.ts:25](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembly/shader-injections.ts#L25)
+Defined in: [api/shader-assembly/shader-injections.ts:25](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembly/shader-injections.ts#L25)
 
 Unqualified hook name or built-in target such as #main-start.
 
@@ -52,6 +52,6 @@ Unqualified hook name or built-in target such as #main-start.
 
 > `optional` **wgsl?**: `string`
 
-Defined in: [lib/shader-assembly/shader-injections.ts:29](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembly/shader-injections.ts#L29)
+Defined in: [api/shader-assembly/shader-injections.ts:29](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembly/shader-injections.ts#L29)
 
 WGSL source. Omit to skip this injection for WGSL assembly.

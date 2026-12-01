@@ -33,7 +33,7 @@
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {ShaderInputs} from '@luma.gl/engine';
+import {ShaderInputs} from '@luma.gl/engine/api';
 
 import {picking} from '@luma.gl/shaders/modules';
 

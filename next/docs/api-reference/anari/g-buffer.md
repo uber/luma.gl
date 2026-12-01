@@ -22,7 +22,7 @@ Named `extraColorAttachments` are appended in declaration order after the enable
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 
 import {ssr, taa} from '@luma.gl/engine/effects';
 

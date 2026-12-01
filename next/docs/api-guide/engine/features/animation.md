@@ -31,7 +31,7 @@ Scroll page · Ctrl/⌘ + scroll to interact
 `AnimationBinding`, `AnimationTrack`, `AnimationClip`, and `AnimationMixer` belong to `@luma.gl/engine`. They sample and blend resolved runtime properties without reading a source asset during playback. `ScenegraphAnimator` adds clip selection and a dependent-update callback for skin palettes and other controllers.
 
 ```
-import {AnimationMixer, MixerAnimationClip, ScenegraphAnimator} from '@luma.gl/engine';
+import {AnimationMixer, MixerAnimationClip, ScenegraphAnimator} from '@luma.gl/engine/api';
 
 
 

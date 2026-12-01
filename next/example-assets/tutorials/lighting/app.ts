@@ -3,8 +3,10 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {DynamicTexture} from '@luma.gl/core/dynamic';
-import type {AnimationProps, ModelNode} from '@luma.gl/engine';
-import {AnimationLoopTemplate, CubeGeometry, GroupNode, loadImageBitmap} from '@luma.gl/engine';
+import type {AnimationProps} from '@luma.gl/engine/api';
+import type {ModelNode} from '@luma.gl/engine/scenegraph';
+import {AnimationLoopTemplate, CubeGeometry, loadImageBitmap} from '@luma.gl/engine/api';
+import {GroupNode} from '@luma.gl/engine/scenegraph';
 import type {LightingProps, PBRProjectionProps} from '@luma.gl/shaders/modules';
 import {Matrix4} from '@math.gl/core/matrix';
 import {createPBRMesh, drawPBRScene} from '../../pbr-scene';

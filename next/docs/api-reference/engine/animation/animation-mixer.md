@@ -9,7 +9,7 @@ All times, durations, and interpolation keyframes use **seconds**.
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {AnimationClip, AnimationMixer, AnimationTrack} from '@luma.gl/engine';
+import {AnimationClip, AnimationMixer, AnimationTrack} from '@luma.gl/engine/api';
 
 
 
@@ -275,7 +275,7 @@ Without an explicit `id`, the binding object identity determines whether tracks 
 The lower-level sampler can also be evaluated independently:
 
 ```
-import {evaluateAnimationSampler} from '@luma.gl/engine';
+import {evaluateAnimationSampler} from '@luma.gl/engine/api';
 
 
 

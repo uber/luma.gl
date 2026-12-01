@@ -21,7 +21,7 @@ The engine exports are compatibility adapters over the tessellators in `@math.gl
 ## Common Pattern[​](#common-pattern "Direct link to Common Pattern")
 
 ```
-import {SphereGeometry} from '@luma.gl/engine';
+import {SphereGeometry} from '@luma.gl/engine/api';
 
 
 
@@ -80,7 +80,7 @@ const geometry = new SphereGeometry({radius: 2});
 `TorusGeometry` wraps the shared `@math.gl/geometry/primitives` tessellator with luma.gl's CPU `Geometry` container. It preserves indexed `POSITION`, `NORMAL`, and `TEXCOORD_0` semantics and caller-provided attribute overrides.
 
 ```
-import {TorusGeometry} from '@luma.gl/engine';
+import {TorusGeometry} from '@luma.gl/engine/api';
 
 
 

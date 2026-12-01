@@ -50,7 +50,7 @@ The fullscreen resolve uses the compact list while it fits. Overflow is compacte
 ```
 import {Buffer} from '@luma.gl/core/api';
 
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 
 import {ClusteredLightGrid, clusteredDeferredLightingEffect, makeDeferredPointLightBufferData, MAX_CLUSTERED_POINT_LIGHTS} from '@luma.gl/anari';
 

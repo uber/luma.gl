@@ -64,7 +64,7 @@ Treat `needsRedraw()` as an invalidation signal. State changes set it; reading i
 ## A minimal rendering shape[​](#a-minimal-rendering-shape "Direct link to A minimal rendering shape")
 
 ```
-import {Geometry, Model} from '@luma.gl/engine';
+import {Geometry, Model} from '@luma.gl/engine/api';
 
 
 

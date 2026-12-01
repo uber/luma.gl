@@ -3,7 +3,7 @@
 `createPBRModel` from `@luma.gl/engine/lighting` builds a native `Model` using the canonical PBR shaders. It accepts ordinary CPU or GPU geometry and a borrowed material, without a scene graph, scene identifiers, picking buffers, or GPU world-matrix storage.
 
 ```
-import {SphereGeometry} from '@luma.gl/engine';
+import {SphereGeometry} from '@luma.gl/engine/api';
 
 import {createPBRMaterial, createPBRModel} from '@luma.gl/engine/lighting';
 

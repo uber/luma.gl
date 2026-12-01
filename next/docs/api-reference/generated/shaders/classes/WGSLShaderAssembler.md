@@ -1,6 +1,6 @@
 # Class: WGSLShaderAssembler
 
-Defined in: [lib/wgsl-shader-assembler.ts:19](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/wgsl-shader-assembler.ts#L19)
+Defined in: [wgsl/wgsl-shader-assembler.ts:19](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/wgsl/wgsl-shader-assembler.ts#L19)
 
 Stateful assembler for unified WGSL shaders.
 
@@ -28,7 +28,7 @@ Stateful assembler for unified WGSL shaders.
 
 > `readonly` **shaderLanguage**: `"wgsl"` = `'wgsl'`
 
-Defined in: [lib/wgsl-shader-assembler.ts:20](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/wgsl-shader-assembler.ts#L20)
+Defined in: [wgsl/wgsl-shader-assembler.ts:20](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/wgsl/wgsl-shader-assembler.ts#L20)
 
 Shader language accepted by this assembler.
 
@@ -42,7 +42,7 @@ Shader language accepted by this assembler.
 
 > **\_getModuleList**(`appModules?`): [`ShaderModule`](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/ShaderModule.md)\[]
 
-Defined in: [lib/shader-assembler-base.ts:143](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembler-base.ts#L143)
+Defined in: [api/shader-assembler-base.ts:143](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembler-base.ts#L143)
 
 Dedupe and combine with default modules
 
@@ -66,7 +66,7 @@ Dedupe and combine with default modules
 
 > **addDefaultModule**(`module`): `void`
 
-Defined in: [lib/shader-assembler-base.ts:105](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembler-base.ts#L105)
+Defined in: [api/shader-assembler-base.ts:105](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembler-base.ts#L105)
 
 Add a default module that does not have to be provided with every assembly call.
 
@@ -92,7 +92,7 @@ Shader module to include in later assembly calls.
 
 > **addShaderInjectionTarget**(`injectionTarget`): `void`
 
-Defined in: [lib/shader-assembler-base.ts:128](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembler-base.ts#L128)
+Defined in: [api/shader-assembler-base.ts:128](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembler-base.ts#L128)
 
 Register a shader injection target
 
@@ -118,7 +118,7 @@ Shared stage and name with language-specific parameters, return type, and source
 
 > **addShaderTranspiler**(`transpiler`): `void`
 
-Defined in: [lib/shader-assembler-base.ts:32](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembler-base.ts#L32)
+Defined in: [api/shader-assembler-base.ts:32](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembler-base.ts#L32)
 
 Register or replace the compiler for one input language.
 
@@ -142,7 +142,7 @@ Register or replace the compiler for one input language.
 
 > **assembleWGSLShader**(`props`): `object`
 
-Defined in: [lib/wgsl-shader-assembler.ts:29](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/wgsl-shader-assembler.ts#L29)
+Defined in: [wgsl/wgsl-shader-assembler.ts:29](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/wgsl/wgsl-shader-assembler.ts#L29)
 
 Assemble a WGSL unified shader.
 
@@ -194,7 +194,7 @@ Assembled WGSL source, resolved modules, uniforms, and binding debug metadata.
 
 > **removeDefaultModule**(`module`): `void`
 
-Defined in: [lib/shader-assembler-base.ts:119](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembler-base.ts#L119)
+Defined in: [api/shader-assembler-base.ts:119](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembler-base.ts#L119)
 
 Remove a default module
 
@@ -220,7 +220,7 @@ Shader module to remove from later assembly calls.
 
 > **removeShaderTranspiler**(`sourceLanguage`): `void`
 
-Defined in: [lib/shader-assembler-base.ts:37](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembler-base.ts#L37)
+Defined in: [api/shader-assembler-base.ts:37](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembler-base.ts#L37)
 
 Remove the compiler for one input language.
 
@@ -244,7 +244,7 @@ Remove the compiler for one input language.
 
 > **resetShaderInjectionTargets**(): `void`
 
-Defined in: [lib/shader-assembler-base.ts:136](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-assembler-base.ts#L136)
+Defined in: [api/shader-assembler-base.ts:136](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-assembler-base.ts#L136)
 
 Remove all registered shader injection targets, for example before re-registering targets for a new application configuration. Default modules are not affected.
 

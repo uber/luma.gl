@@ -7,7 +7,7 @@
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {Model, ShaderInputs} from '@luma.gl/engine';
+import {Model, ShaderInputs} from '@luma.gl/engine/api';
 
 import {ShadowMapRenderer, shadow} from '@luma.gl/anari';
 

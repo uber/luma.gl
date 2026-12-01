@@ -17,7 +17,7 @@ import {
   ShaderInputs,
   EffectRenderer,
   type AnimationProps
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {hdrBloom, toneMappingEffect} from '@luma.gl/engine/effects';
 import {MLSMPMFluidSimulation, type MLSMPMParticle} from '@luma.gl/graph/gpu-simulation';
 import type {ShaderModule} from '@luma.gl/shaders/api';

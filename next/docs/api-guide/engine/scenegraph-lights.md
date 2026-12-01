@@ -9,7 +9,7 @@ Loading interactive example…
 ## Construct an area light[​](#construct-an-area-light "Direct link to Construct an area light")
 
 ```
-import {AreaLightController, GroupNode} from '@luma.gl/engine';
+import {AreaLightController, GroupNode} from '@luma.gl/engine/scenegraph';
 
 
 

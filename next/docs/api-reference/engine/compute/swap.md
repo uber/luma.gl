@@ -7,7 +7,7 @@
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {SwapBuffers} from '@luma.gl/engine';
+import {SwapBuffers} from '@luma.gl/engine/api';
 
 
 

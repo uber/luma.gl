@@ -9,7 +9,7 @@ The main motivation is TypeScript ergonomics: GPU resources can be created in th
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {AnimationLoopTemplate, ClipSpace, makeAnimationLoop} from '@luma.gl/engine';
+import {AnimationLoopTemplate, ClipSpace, makeAnimationLoop} from '@luma.gl/engine/api';
 
 
 

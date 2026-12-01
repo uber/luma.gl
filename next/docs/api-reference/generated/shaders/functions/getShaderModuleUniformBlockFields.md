@@ -2,7 +2,7 @@
 
 > **getShaderModuleUniformBlockFields**(`module`, `stage`): `string`\[] | `null`
 
-Defined in: [lib/shader-module/shader-module-uniform-layout.ts:83](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module-uniform-layout.ts#L83)
+Defined in: [api/shader-module/shader-module-uniform-layout.ts:83](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-module/shader-module-uniform-layout.ts#L83)
 
 Returns the ordered field names parsed from a shader module's uniform block.
 

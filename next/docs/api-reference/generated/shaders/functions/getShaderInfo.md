@@ -2,7 +2,7 @@
 
 > **getShaderInfo**(`source`, `defaultName?`): `ShaderInfo`
 
-Defined in: [lib/glsl-utils/get-shader-info.ts:13](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/glsl-utils/get-shader-info.ts#L13)
+Defined in: [glsl/get-shader-info.ts:13](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/glsl/get-shader-info.ts#L13)
 
 Extracts information from shader source code
 

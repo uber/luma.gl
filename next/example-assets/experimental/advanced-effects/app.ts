@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Device} from '@luma.gl/core/api';
-import type {AnimationProps} from '@luma.gl/engine';
+import type {AnimationProps} from '@luma.gl/engine/api';
 import {
   type EffectDefinition,
   type EffectRendererProps,
@@ -13,7 +13,7 @@ import {
   OrbitControls,
   ShaderInputs,
   EffectRenderer
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {
   motionBlur,
   outlines,

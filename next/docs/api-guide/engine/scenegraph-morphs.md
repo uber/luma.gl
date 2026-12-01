@@ -29,7 +29,7 @@ The authored animation changes morph weights. An active animation track can over
 ## Update weights[​](#update-weights "Direct link to Update weights")
 
 ```
-import {setMorphWeights} from '@luma.gl/engine';
+import {setMorphWeights} from '@luma.gl/engine/scenegraph';
 
 
 

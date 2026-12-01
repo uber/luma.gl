@@ -39,7 +39,7 @@
 `GPUVectorModel` accepts GPU vectors and constants. `GPUVectorGeometry` groups borrowed per-vertex columns, an optional contiguous `uint16` or `uint32` index vector (`uint8` on WebGL), and topology. CPU `Geometry` and buffer-based `GPUGeometry` inputs are accepted by `Model`.
 
 ```
-import {GPUVectorGeometry, GPUVectorModel} from '@luma.gl/engine';
+import {GPUVectorGeometry, GPUVectorModel} from '@luma.gl/engine/api';
 
 
 
@@ -129,7 +129,7 @@ This matches the proposed GPU layers' per-batch style-buffer pattern. It is not 
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {CubeGeometry, Model} from '@luma.gl/engine';
+import {CubeGeometry, Model} from '@luma.gl/engine/api';
 
 import {DynamicTexture} from '@luma.gl/core/dynamic';
 

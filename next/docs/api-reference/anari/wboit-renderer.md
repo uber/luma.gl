@@ -7,7 +7,7 @@
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {Model, ShaderInputs, EffectRenderer} from '@luma.gl/engine';
+import {Model, ShaderInputs, EffectRenderer} from '@luma.gl/engine/api';
 
 import {WBOITRenderer, wboitResolveEffect, wboit, wboitPlugin} from '@luma.gl/anari';
 
@@ -83,7 +83,7 @@ Use `wboit_capturePremultipliedColor` when RGB is already multiplied by alpha.
 `render()` returns the resolved texture. To compose WBOIT directly into a larger advanced-effects stack, call `capture()` and pass its bindings to a `EffectRenderer` containing `wboitResolveEffect`:
 
 ```
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 
 import {multiscaleBloomEffect} from '@luma.gl/engine/effects';
 

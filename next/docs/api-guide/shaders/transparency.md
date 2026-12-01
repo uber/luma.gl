@@ -41,7 +41,7 @@ WebGPU does not permit a texture to be sampled while it is also bound as the act
 Optical materials shade the surface first; the transparency plugin captures the resulting color:
 
 ```
-import {ShaderInputs} from '@luma.gl/engine';
+import {ShaderInputs} from '@luma.gl/engine/api';
 
 import {glassMaterial, glassMaterialPlugin} from '@luma.gl/engine/experimental-materials';
 

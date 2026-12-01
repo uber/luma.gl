@@ -2,7 +2,7 @@
 
 > **initializeShaderModule**(`module`): `void`
 
-Defined in: [lib/shader-module/shader-module.ts:119](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module.ts#L119)
+Defined in: [api/shader-module/shader-module.ts:119](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-module/shader-module.ts#L119)
 
 ## Parameters[​](#parameters "Direct link to Parameters")
 

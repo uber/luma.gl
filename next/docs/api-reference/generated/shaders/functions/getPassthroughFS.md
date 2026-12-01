@@ -2,7 +2,7 @@
 
 > **getPassthroughFS**(`options?`): `string`
 
-Defined in: [lib/glsl-utils/shader-utils.ts:38](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/glsl-utils/shader-utils.ts#L38)
+Defined in: [glsl/shader-utils.ts:38](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/glsl/shader-utils.ts#L38)
 
 Given the shader input and output variable names, builds and return a pass through fragment shader.
 

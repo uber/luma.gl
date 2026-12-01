@@ -4,7 +4,7 @@
 
 import {TabbedPanel} from '@deck.gl-community/panels';
 import {Buffer, Texture, type Device} from '@luma.gl/core/api';
-import {AnimationLoopTemplate, Model, type AnimationProps} from '@luma.gl/engine';
+import {AnimationLoopTemplate, Model, type AnimationProps} from '@luma.gl/engine/api';
 import {
   decodeGPUIndexPickInfo,
   GPUIndexPickingTarget,

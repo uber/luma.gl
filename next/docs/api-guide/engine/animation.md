@@ -21,7 +21,7 @@ The mixer and all keyframe times use **seconds**. Convert timestamps from `reque
 An animation binding connects a track to any numeric property. Binding values are always arrays: a scalar is represented as `[value]`, a translation as `[x, y, z]`, and a rotation quaternion as `[x, y, z, w]`.
 
 ```
-import {AnimationClip, AnimationMixer, AnimationTrack} from '@luma.gl/engine';
+import {AnimationClip, AnimationMixer, AnimationTrack} from '@luma.gl/engine/api';
 
 
 
@@ -299,7 +299,7 @@ runAction.fadeOut(0.2);
 Morph targets contain additive vertex deltas. The shared engine helpers apply any number of target weights to `POSITION`, `NORMAL`, and `TANGENT` attributes.
 
 ```
-import {applyMorphTargets, type MorphTargetAttributes} from '@luma.gl/engine';
+import {applyMorphTargets, type MorphTargetAttributes} from '@luma.gl/engine/api';
 
 
 

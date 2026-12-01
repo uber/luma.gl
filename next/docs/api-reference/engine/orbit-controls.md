@@ -7,7 +7,7 @@
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {OrbitControls} from '@luma.gl/engine';
+import {OrbitControls} from '@luma.gl/engine/api';
 
 import {Matrix4} from '@math.gl/core/matrix';
 

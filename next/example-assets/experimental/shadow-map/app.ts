@@ -3,14 +3,14 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Buffer, Device} from '@luma.gl/core/api';
-import type {AnimationProps} from '@luma.gl/engine';
+import type {AnimationProps} from '@luma.gl/engine/api';
 import {
   AnimationLoopTemplate,
   CubeGeometry,
   Model,
   OrbitControls,
   ShaderInputs
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {
   shadow,
   ShadowMapRenderer,

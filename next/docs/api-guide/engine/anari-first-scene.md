@@ -851,7 +851,7 @@ import {
 
   type AnimationProps
 
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 
 
 

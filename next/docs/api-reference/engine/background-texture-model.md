@@ -9,7 +9,7 @@ It is useful for fullscreen background imagery, texture previews, and screen-spa
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {BackgroundTextureModel} from '@luma.gl/engine';
+import {BackgroundTextureModel} from '@luma.gl/engine/api';
 
 import {DynamicTexture} from '@luma.gl/core/dynamic';
 

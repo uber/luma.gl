@@ -57,7 +57,7 @@ The controller reuses `ScenegraphPhysicsSession` for compilation, reset, rebuild
 `JointController` holds `ScenegraphJoint` declarations. Each joint references two attachment nodes, with optional limits, drives, collision policy and enabled state. These are physical constraints, distinct from the joint-node list used for skinning.
 
 ```
-import {GroupNode, JointController} from '@luma.gl/engine';
+import {GroupNode, JointController} from '@luma.gl/engine/scenegraph';
 
 
 

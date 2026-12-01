@@ -9,7 +9,7 @@
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {BufferTransform} from '@luma.gl/engine';
+import {BufferTransform} from '@luma.gl/engine/api';
 
 
 

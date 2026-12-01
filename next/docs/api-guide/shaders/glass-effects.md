@@ -39,7 +39,7 @@ For moving emitters, `emissiveMaterial_getTrailColor(...)` applies a smooth axia
 ## Attach a Glass Material[​](#attach-a-glass-material "Direct link to Attach a Glass Material")
 
 ```
-import {Model, ShaderInputs} from '@luma.gl/engine';
+import {Model, ShaderInputs} from '@luma.gl/engine/api';
 
 import {glassMaterial, glassMaterialPlugin} from '@luma.gl/engine/experimental-materials';
 

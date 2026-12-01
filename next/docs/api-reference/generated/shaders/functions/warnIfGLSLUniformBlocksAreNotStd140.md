@@ -2,7 +2,7 @@
 
 > **warnIfGLSLUniformBlocksAreNotStd140**(`shaderSource`, `stage`, `log?`, `context?`): [`GLSLUniformBlockInfo`](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/GLSLUniformBlockInfo.md)\[]
 
-Defined in: [lib/shader-module/shader-module-uniform-layout.ts:191](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/lib/shader-module/shader-module-uniform-layout.ts#L191)
+Defined in: [api/shader-module/shader-module-uniform-layout.ts:191](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/api/shader-module/shader-module-uniform-layout.ts#L191)
 
 Emits warnings for GLSL uniform blocks that do not explicitly declare `layout(std140)`.
 

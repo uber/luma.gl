@@ -7,7 +7,7 @@
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {ScenegraphNode} from '@luma.gl/engine';
+import {ScenegraphNode} from '@luma.gl/engine/scenegraph';
 
 
 

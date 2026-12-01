@@ -53,7 +53,7 @@ pnpm add @luma.gl/engine @luma.gl/core
 Replace `src/main.ts` with:
 
 ```
-import {AnimationLoopTemplate, type AnimationProps, makeAnimationLoop} from '@luma.gl/engine';
+import {AnimationLoopTemplate, type AnimationProps, makeAnimationLoop} from '@luma.gl/engine/api';
 
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 
