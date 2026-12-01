@@ -346,7 +346,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 Independently developed retained scene API inspired by Khronos ANARI. This private workspace is not an official or certified ANARI implementation. Assets retain their own terms.
 
-See the [repository license](./LICENSE) and [References and credits](https://luma.gl/docs/references-and-credits). Separately installed dependencies retain their own licenses. No additional embedded third-party source is identified in this inventory.
+See the [repository license](./LICENSE) and [Attribution](https://luma.gl/docs/references-and-credits). Separately installed dependencies retain their own licenses. No additional embedded third-party source is identified in this inventory.
 
 ===== modules/core/THIRD-PARTY-NOTICES.md =====
 
@@ -355,7 +355,7 @@ See the [repository license](./LICENSE) and [References and credits](https://lum
 Original vis.gl portable GPU resource abstractions informed by W3C WebGPU and Khronos WebGL. Standards compatibility is distinct from copied implementation code.
 
 The [repository license](./LICENSE) retains historical project notices.
-See [References and credits](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
+See [Attribution](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
 Separately installed dependencies retain their own licenses; this is not a transitive dependency inventory.
 
 ## regl
@@ -512,7 +512,7 @@ SOFTWARE.
 Interoperability built on deck.gl and Apache Arrow.
 
 The [repository license](./LICENSE) retains historical project notices.
-See [References and credits](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
+See [Attribution](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
 This workspace is private; these notices also accompany local distributions.
 Separately installed dependencies retain their own licenses.
 
@@ -523,7 +523,7 @@ Separately installed dependencies retain their own licenses.
 Interoperability built on deck.gl and luma.gl GPU data primitives.
 
 The [repository license](./LICENSE) retains historical project notices.
-See [References and credits](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
+See [Attribution](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
 This workspace is private; these notices also accompany local distributions.
 Separately installed dependencies retain their own licenses.
 
@@ -534,7 +534,7 @@ Separately installed dependencies retain their own licenses.
 PhiloGL heritage; primitive generation is supplied by the separately installed math.gl geometry package. Historical Google TDL primitive contributions remain acknowledged in the public credits guide, rather than being described as source shipped by this package.
 
 The [repository license](./LICENSE) retains historical project notices.
-See [References and credits](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
+See [Attribution](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
 Separately installed dependencies retain their own licenses; this is not a transitive dependency inventory.
 
 ## PhiloGL
@@ -553,7 +553,7 @@ Full terms: [philogl](./licenses/philogl.txt).
 Apache Arrow and GeoArrow provide format and interoperability foundations. The separately installed apache-arrow dependency retains its Apache-2.0 license.
 
 The [repository license](./LICENSE) retains historical project notices.
-See [References and credits](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
+See [Attribution](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
 These notices accompany the engine package.
 Separately installed dependencies retain their own licenses.
 ## Effects
@@ -561,7 +561,7 @@ Separately installed dependencies retain their own licenses.
 Classic image filters derive from Evan Wallace’s glfx.js; LICENSE also retains three.js postprocessing attribution. FXAA comes through NVIDIA and Cesium.
 
 The [repository license](./LICENSE) retains historical project notices.
-See [References and credits](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
+See [Attribution](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
 Separately installed dependencies retain their own licenses; this is not a transitive dependency inventory.
 
 ## glfx.js
@@ -616,7 +616,7 @@ Full terms: [nvidia-fxaa](./licenses/nvidia-fxaa.txt).
 glTF interpretation follows Khronos specifications. Fixture provenance, licenses, revisions, and transformations are documented at modules/engine/test/gltf/data/README.md in the repository; test fixtures are not shipped by this package.
 
 The [repository license](./LICENSE) retains historical project notices.
-See [References and credits](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
+See [Attribution](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
 Separately installed dependencies retain their own licenses; this is not a transitive dependency inventory.
 
 
@@ -635,7 +635,7 @@ Full terms: [MIT license](./licenses/gltf-loader-ts.txt).
 Gaussian-splat rendering with Spark RAD opacity/support behavior adapted from World Labs.
 
 The [repository license](./LICENSE) retains historical project notices.
-See [References and credits](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
+See [Attribution](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
 These notices accompany the engine package.
 Separately installed dependencies retain their own licenses.
 
@@ -655,7 +655,7 @@ Full terms: [spark](./licenses/spark.txt).
 Text paths, extrusion, and font loading adapted from three.js; browser atlas utilities adapted from deck.gl. Font data has its own retained terms.
 
 The [repository license](./LICENSE) retains historical project notices.
-See [References and credits](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
+See [Attribution](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
 These notices accompany the published text package and local distributions.
 Separately installed dependencies retain their own licenses.
 
@@ -1251,7 +1251,7 @@ THE SOFTWARE.
 
 Application-facing GPU graph composition and independently implemented analysis, physics, and projection operations. NVIDIA RAPIDS cuGraph, cuVS, cuSpatial, cuProj, cuDF, cuCIM, and cuXfilter provide inspiration; Crossfilter and Lalit Maganti/Perfetto provide interactive analysis ideas. These are algorithm and API inspirations, not claims that their implementation code is redistributed. See feature documentation for differences. The physics guide uses Erin Catto’s Box2D simulation documentation as a timestep reference; no Box2D solver port is claimed.
 
-See the [repository license](./LICENSE) and [References and credits](https://luma.gl/docs/references-and-credits). Separately installed dependencies retain their own licenses. No additional embedded third-party source is identified in this inventory.
+See the [repository license](./LICENSE) and [Attribution](https://luma.gl/docs/references-and-credits). Separately installed dependencies retain their own licenses. No additional embedded third-party source is identified in this inventory.
 
 ## Projection formula references
 
@@ -1274,7 +1274,7 @@ Copyright (c) 2025, Parcels team. RKF45 stages and controller in `src/experiment
 Shader composition by vis.gl contributors; historical Khronos PBR shaders, three.js half-float conversion, and Uber geospatial shader contributions.
 
 The [repository license](./LICENSE) retains historical project notices.
-See [References and credits](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
+See [Attribution](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
 Separately installed dependencies retain their own licenses; this is not a transitive dependency inventory.
 
 ## Khronos glTF-WebGL-PBR
@@ -1393,7 +1393,7 @@ THE SOFTWARE.
 Integration with the Slang language and compiler ecosystem. Optional compiler dependencies retain their own licenses.
 
 The [repository license](./LICENSE) retains historical project notices.
-See [References and credits](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
+See [Attribution](https://luma.gl/docs/references-and-credits) for people, research, standards, and assets.
 Separately installed dependencies retain their own licenses; this is not a transitive dependency inventory.
 
 No additional embedded third-party source is identified in the current inventory. New adaptations must add full notices here.
@@ -1404,4 +1404,4 @@ No additional embedded third-party source is identified in the current inventory
 
 Interoperability with the separately installed three.js library. Borrowed resources retain their ownership; this adapter does not relicense the upstream library.
 
-See the [repository license](./LICENSE) and [References and credits](https://luma.gl/docs/references-and-credits). Separately installed dependencies retain their own licenses. No additional embedded third-party source is identified in this inventory.
+See the [repository license](./LICENSE) and [Attribution](https://luma.gl/docs/references-and-credits). Separately installed dependencies retain their own licenses. No additional embedded third-party source is identified in this inventory.

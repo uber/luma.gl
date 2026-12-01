@@ -5,13 +5,15 @@
     "items": [
       "whats-new",
       "upgrade-guide",
-      "credits",
+      "community",
       "references-and-credits",
+      "developer-guide/contributing",
       {
         "type": "doc",
-        "label": "Choosing a package",
-        "id": "api-reference/README"
-      }
+        "id": "developer-guide/working-with-ai",
+        "label": "AI Agents"
+      },
+      "api-guide/background/api-design"
     ],
     "link": {
       "type": "doc",
@@ -22,6 +24,12 @@
     "type": "category",
     "label": "Getting Started",
     "items": [
+      {
+        "type": "doc",
+        "label": "Choosing a package",
+        "id": "api-reference/README"
+      },
+      "api-guide/background/learning-resources",
       {
         "type": "category",
         "label": "How luma.gl fits together",
@@ -78,21 +86,7 @@
           "id": "capabilities"
         }
       },
-      {
-        "type": "category",
-        "label": "Background and help",
-        "items": [
-          "api-guide/background/api-design",
-          "api-guide/background/learning-resources",
-          "tutorials/whats-next",
-          "faq",
-          "glossary"
-        ],
-        "link": {
-          "type": "doc",
-          "id": "developer-guide/sections/background-and-help"
-        }
-      }
+      "terminology"
     ],
     "link": {
       "type": "doc",
@@ -1938,32 +1932,5 @@
       "type": "doc",
       "id": "api-reference/three/README"
     }
-  },
-  {
-    "type": "category",
-    "label": "Community",
-    "items": [
-      "developer-guide/contributing",
-      "developer-guide/testing",
-      {
-        "type": "doc",
-        "id": "developer-guide/releasing",
-        "label": "Releasing"
-      },
-      {
-        "type": "doc",
-        "id": "developer-guide/working-with-ai",
-        "label": "AI Agents"
-      }
-    ],
-    "link": {
-      "type": "doc",
-      "id": "community"
-    }
-  },
-  {
-    "type": "doc",
-    "label": "Legacy Guides",
-    "id": "legacy/porting-guide"
   }
 ]

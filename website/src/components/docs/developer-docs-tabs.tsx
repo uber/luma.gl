@@ -24,7 +24,7 @@ export const DEVELOPER_DOCS_TAB_GROUPS: DocumentationTabGroup<DeveloperDocsTabId
   {
     label: 'Developer quality and delivery',
     tabs: [
-      {id: 'testing', label: 'Testing', href: '/docs/developer-guide/testing'},
+      {id: 'testing', label: 'Testing', href: '/docs/developer-guide/contributing#testing'},
       {id: 'debugging', label: 'Debugging', href: '/docs/developer-guide/debugging'},
       {id: 'profiling', label: 'Profiling', href: '/docs/developer-guide/profiling'},
       {id: 'bundling', label: 'Bundling', href: '/docs/developer-guide/bundling'},

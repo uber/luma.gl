@@ -52,20 +52,15 @@ describe('getting-started onboarding', () => {
     const websiteStyles = readFileSync(WEBSITE_STYLES_PATH, 'utf8');
     const tableOfContents = JSON.parse(
       readFileSync(DOCUMENTATION_TABLE_OF_CONTENTS_PATH, 'utf8')
-    ) as Array<
-      | string
-      | {
-          label?: string;
-          items?: Array<string | {label?: string; items?: string[]}>;
-        }
-    >;
-    const developerGuide = tableOfContents.find(
-      (
-        item
-      ): item is {
-        label: string;
-        items: Array<string | {label?: string; items?: string[]}>;
-      } => typeof item !== 'string' && item.label === 'Community' && Array.isArray(item.items)
+    ) as Array<{label: string; items?: Array<string | {label?: string; items?: unknown[]}>}>;
+    const overview = tableOfContents.find(section => section.label === 'Overview');
+    const gettingStarted = tableOfContents.find(section => section.label === 'Getting Started');
+    expect(overview?.items?.at(-1)).toBe('api-guide/background/api-design');
+    expect(gettingStarted?.items).toEqual(
+      expect.arrayContaining([
+        {type: 'doc', label: 'Choosing a package', id: 'api-reference/README'},
+        'api-guide/background/learning-resources'
+      ])
     );
 
     expect(tutorialTabsSource).toMatch(
@@ -73,14 +68,10 @@ describe('getting-started onboarding', () => {
     );
     expect(tutorialTabsSource).not.toMatch(/label:\s*'Setup'/);
     expect(websiteStyles).toContain('.container:has(.luma-example-page):not(:has(> .row))');
-    expect(developerGuide?.items).toEqual(
-      expect.arrayContaining([
-        'developer-guide/contributing',
-        'developer-guide/testing',
-        {type: 'doc', id: 'developer-guide/releasing', label: 'Releasing'},
-        {type: 'doc', id: 'developer-guide/working-with-ai', label: 'AI Agents'}
-      ])
-    );
+    const overviewItems = overview?.items ?? [];
+    expect(overviewItems).toContain('community');
+    expect(overviewItems[overviewItems.indexOf('community') + 1]).toBe('references-and-credits');
+    expect(overviewItems).toContain('developer-guide/contributing');
   });
 
   test('makes the complete capability overview discoverable from the getting started page', () => {

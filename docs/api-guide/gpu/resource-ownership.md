@@ -148,4 +148,4 @@ destroying the receiver. These attachment methods remain as deprecated compatibi
 
 See the [Resource reference](/docs/api-reference/core/resources/resource),
 [DeviceResource reference](/docs/api-reference/core/resources/device-resource), and
-[upgrade guide](/docs/upgrade-guide).
+[Upgrading](/docs/upgrade-guide).

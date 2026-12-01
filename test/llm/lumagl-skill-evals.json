@@ -166,7 +166,7 @@
       "canonicalSources": [
         "AGENTS.md",
         "docs/developer/dev-tools/llm-friendly-test-setup.md",
-        "docs/developer-guide/testing.md",
+        "docs/developer-guide/contributing.md",
         "skills/lumagl/references/contributing.md"
       ]
     },

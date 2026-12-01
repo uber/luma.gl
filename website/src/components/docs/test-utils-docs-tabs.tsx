@@ -13,7 +13,7 @@ const TEST_UTILS_DOCS_TABS: TestUtilsDocsTab[] = [
     label: 'SnapshotTestRunner',
     href: '/docs/api-reference/test-utils/snapshot-test-runner'
   },
-  {id: 'testing-guide', label: 'Testing guide', href: '/docs/developer-guide/testing'}
+  {id: 'testing-guide', label: 'Testing guide', href: '/docs/developer-guide/contributing#testing'}
 ];
 
 /** Renders page links with the same visual treatment as tabs for test utilities documentation pages. */

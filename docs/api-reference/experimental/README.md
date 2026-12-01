@@ -102,7 +102,7 @@ loop and command submission unless a reference explicitly says otherwise. GPU Co
 declare work but do not submit it. Renderer and simulation references state which resources they
 own, borrow, cache, or expose.
 
-Use the [shared glossary](/docs/glossary) for resource, ownership, binding, pipeline, pass,
+Use [Terminology](/docs/terminology) for resource, ownership, binding, pipeline, pass,
 submission, data hazard, indirect work, and GPU residency terminology.
 
 ## Limits and compatibility
