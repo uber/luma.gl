@@ -9,7 +9,7 @@ import {gpuDotProduct, gpuMultiplyAdd} from './gpu-semantic-vector-operation';
 import {GPUGraphCSRMatrix, gpuSparseMatVec} from './gpu-semantic-spmv';
 import type {GPUSpMVRowStatistics} from './gpu-spmv-strategy';
 
-/** Builds a complete backend-independent convergence-controlled conjugate-gradient program. */
+/** Builds a complete backend-independent convergence-controlled conjugate-gradient graph. */
 export function createGPUConjugateGradientGraph(props: {
   id?: string;
   size: number;
@@ -28,16 +28,16 @@ export function createGPUConjugateGradientGraph(props: {
   if (!Number.isFinite(props.toleranceSquared) || !(props.toleranceSquared > 0))
     throw new Error(`${id} toleranceSquared must be positive`);
   const n = props.size,
-    program = new GPUGraph({id});
-  const rowOffsets = program.compiler.vector(`${id}-row-offsets`, 'uint32', n + 1, {
+    graph = new GPUGraph({id});
+  const rowOffsets = graph.compiler.vector(`${id}-row-offsets`, 'uint32', n + 1, {
       external: true
     }),
-    columnIndices = program.compiler.vector(`${id}-column-indices`, 'uint32', props.nonZeros, {
+    columnIndices = graph.compiler.vector(`${id}-column-indices`, 'uint32', props.nonZeros, {
       external: true
     }),
-    values = program.compiler.vector(`${id}-values`, 'float32', props.nonZeros, {external: true}),
-    rhs = program.compiler.vector(`${id}-rhs`, 'float32', n, {external: true}),
-    solution = program.compiler.vector(`${id}-x`, 'float32', n, {external: true});
+    values = graph.compiler.vector(`${id}-values`, 'float32', props.nonZeros, {external: true}),
+    rhs = graph.compiler.vector(`${id}-rhs`, 'float32', n, {external: true}),
+    solution = graph.compiler.vector(`${id}-x`, 'float32', n, {external: true});
   const matrix = new GPUGraphCSRMatrix({
     id: `${id}-matrix`,
     rows: n,
@@ -47,22 +47,22 @@ export function createGPUConjugateGradientGraph(props: {
     values,
     statistics: props.statistics
   });
-  const ax = program.compiler.vector(`${id}-ax`, 'float32', n),
-    residual = program.compiler.vector(`${id}-r`, 'float32', n),
-    search = program.compiler.vector(`${id}-p`, 'float32', n),
-    q = program.compiler.vector(`${id}-q`, 'float32', n);
-  const rr = program.compiler.scalar(`${id}-rr`, 'float32'),
-    pq = program.compiler.scalar(`${id}-pq`, 'float32'),
-    alpha = program.compiler.scalar(`${id}-alpha`, 'float32'),
-    newRR = program.compiler.scalar(`${id}-new-rr`, 'float32'),
-    beta = program.compiler.scalar(`${id}-beta`, 'float32'),
-    negAlpha = program.compiler.scalar(`${id}-neg-alpha`, 'float32'),
-    minusOne = program.compiler.scalar(`${id}-minus-one`, 'float32'),
-    tolerance = program.compiler.scalar(`${id}-tolerance-squared`, 'float32'),
-    active = program.compiler.scalar(`${id}-active`, 'uint32'),
-    zero = program.compiler.scalar(`${id}-zero`, 'float32'),
-    breakdown = program.compiler.scalar(`${id}-breakdown`, 'uint32');
-  program
+  const ax = graph.compiler.vector(`${id}-ax`, 'float32', n),
+    residual = graph.compiler.vector(`${id}-r`, 'float32', n),
+    search = graph.compiler.vector(`${id}-p`, 'float32', n),
+    q = graph.compiler.vector(`${id}-q`, 'float32', n);
+  const rr = graph.compiler.scalar(`${id}-rr`, 'float32'),
+    pq = graph.compiler.scalar(`${id}-pq`, 'float32'),
+    alpha = graph.compiler.scalar(`${id}-alpha`, 'float32'),
+    newRR = graph.compiler.scalar(`${id}-new-rr`, 'float32'),
+    beta = graph.compiler.scalar(`${id}-beta`, 'float32'),
+    negAlpha = graph.compiler.scalar(`${id}-neg-alpha`, 'float32'),
+    minusOne = graph.compiler.scalar(`${id}-minus-one`, 'float32'),
+    tolerance = graph.compiler.scalar(`${id}-tolerance-squared`, 'float32'),
+    active = graph.compiler.scalar(`${id}-active`, 'uint32'),
+    zero = graph.compiler.scalar(`${id}-zero`, 'float32'),
+    breakdown = graph.compiler.scalar(`${id}-breakdown`, 'uint32');
+  graph
     .add(gpuScalarLiteral, {output: minusOne, value: -1})
     .add(gpuScalarLiteral, {output: tolerance, value: props.toleranceSquared})
     .add(gpuScalarLiteral, {output: zero, value: 0})
@@ -90,7 +90,7 @@ export function createGPUConjugateGradientGraph(props: {
       right: tolerance,
       output: active
     });
-  const body = program
+  const body = graph
     .createScope({id: `${id}-iteration`})
     .add(gpuSparseMatVec, {id: `${id}-spmv`, matrix, vector: search, output: q})
     .add(gpuDotProduct, {id: `${id}-pq`, left: search, right: q, output: pq})
@@ -169,7 +169,7 @@ export function createGPUConjugateGradientGraph(props: {
       right: tolerance,
       output: active
     });
-  program.loop(
+  graph.loop(
     {
       id: `${id}-loop`,
       predicate: {
@@ -184,7 +184,7 @@ export function createGPUConjugateGradientGraph(props: {
     body
   );
   return {
-    program,
+    program: graph,
     matrix,
     rowOffsets,
     columnIndices,
