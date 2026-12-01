@@ -148,18 +148,15 @@ fn main(
 
   return [
     lowerDispatchCommand<Parameters>({
-      type: 'compute',
+      command: 'dispatch',
       id,
-      command: {
-        op: 'dispatch',
-        source,
-        bindings: inputs.map(({name, view, writable}) => ({
-          name,
-          buffer: view,
-          usage: writable ? 'storage-write' : 'storage-read'
-        })),
-        workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z]
-      }
+      source,
+      bindings: inputs.map(({name, view, writable}) => ({
+        name,
+        buffer: view,
+        usage: writable ? 'storage-write' : 'storage-read'
+      })),
+      workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z]
     })
   ];
 }

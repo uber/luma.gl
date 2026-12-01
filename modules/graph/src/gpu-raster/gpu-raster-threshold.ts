@@ -206,13 +206,10 @@ export class GPURasterThreshold {
 
     const node = lowerDispatchCommand<Parameters>({
       id: this.id,
-      type: 'compute',
-      command: {
-        op: 'dispatch',
-        workgroups: [horizontalCount, verticalCount, 1],
-        source: this.getShaderSource(gpuThreshold, outputValidityBinding),
-        bindings
-      }
+      command: 'dispatch',
+      workgroups: [horizontalCount, verticalCount, 1],
+      source: this.getShaderSource(gpuThreshold, outputValidityBinding),
+      bindings
     });
     return [node];
   }
@@ -385,13 +382,10 @@ export class GPURasterOtsuThreshold {
 
     graph.add({
       id: this.id,
-      type: 'compute',
-      command: {
-        op: 'dispatch',
-        workgroups: [1, 1, 1],
-        source: this.getShaderSource(gpuDomain),
-        bindings
-      }
+      command: 'dispatch',
+      workgroups: [1, 1, 1],
+      source: this.getShaderSource(gpuDomain),
+      bindings
     });
   }
 

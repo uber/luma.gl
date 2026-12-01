@@ -18,13 +18,19 @@ export type GPUScalarLiteralProps<Format extends GPUGraphScalarFormat = GPUGraph
 export class GPUGraphScalarLiteral<T extends GPUGraphScalarFormat = GPUGraphScalarFormat>
   implements GPUGraphOperationInstance
 {
+  /** Logical write of the scalar receiving the constant value. */
   get contract(): GPUGraphOperationContract {
     return {values: [{value: this.props.output, access: 'write'}]};
   }
+  /** Discriminator used to lower a scalar assignment. */
   readonly type = 'scalar-literal';
+  /** ID of this scalar assignment occurrence. */
   readonly id: string;
   /** @deprecated Use `graph.add(gpuScalarLiteral, props)` or `gpuScalarLiteral.bind(props)`. */
-  constructor(readonly props: GPUScalarLiteralProps<T>) {
+  constructor(
+    /** Configured scalar destination and its constant value. */
+    readonly props: GPUScalarLiteralProps<T>
+  ) {
     this.id = props.id ?? `${props.output.id}-literal`;
     if (!Number.isFinite(props.value)) throw new Error(`${this.id} value must be finite`);
     if (props.output.format !== 'float32' && !Number.isInteger(props.value))
@@ -34,7 +40,9 @@ export class GPUGraphScalarLiteral<T extends GPUGraphScalarFormat = GPUGraphScal
 
 /** Describe a literal write to a compiler-declared scalar. */
 export const gpuScalarLiteral = {
+  /** Semantic discriminator for this operation in planning and diagnostics. */
   type: 'scalar-literal',
+  /** Creates a step that assigns a fixed numeric value to the destination scalar. */
   bind<Format extends GPUGraphScalarFormat>(
     props: GPUScalarLiteralProps<Format>
   ): GPUGraphScalarLiteral<Format> {

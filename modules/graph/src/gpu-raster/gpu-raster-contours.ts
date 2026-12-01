@@ -413,18 +413,15 @@ function addContourComputePass<Parameters>(
   }
 ): void {
   graph.add({
-    type: 'compute',
+    command: 'dispatch',
     id: props.id,
-    command: {
-      op: 'dispatch',
-      source: props.source,
-      bindings: props.bindings.map(({name, view, writable}) => ({
-        name,
-        buffer: view,
-        usage: writable ? 'storage-write' : 'storage-read'
-      })),
-      workgroups: [props.dispatch[0], props.dispatch[1], 1]
-    }
+    source: props.source,
+    bindings: props.bindings.map(({name, view, writable}) => ({
+      name,
+      buffer: view,
+      usage: writable ? 'storage-write' : 'storage-read'
+    })),
+    workgroups: [props.dispatch[0], props.dispatch[1], 1]
   });
 }
 

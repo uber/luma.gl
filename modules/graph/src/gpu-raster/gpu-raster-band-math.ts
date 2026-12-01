@@ -181,13 +181,10 @@ export class GPURasterBandMath {
 
     const node = lowerDispatchCommand<Parameters>({
       id: this.id,
-      type: 'compute',
-      command: {
-        op: 'dispatch',
-        workgroups: [horizontalCount, verticalCount, 1],
-        source: this.getShaderSource(),
-        bindings
-      }
+      command: 'dispatch',
+      workgroups: [horizontalCount, verticalCount, 1],
+      source: this.getShaderSource(),
+      bindings
     });
     return [node];
   }

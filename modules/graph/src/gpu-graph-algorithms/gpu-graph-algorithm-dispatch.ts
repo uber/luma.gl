@@ -51,18 +51,15 @@ export function getGraphAlgorithmDispatch<Parameters>(
 ): GPUGraphDispatchNode<Parameters> {
   const {x, y, z} = props.dispatchLayout;
   return {
-    type: 'compute',
+    command: 'dispatch',
     id: props.id,
-    command: {
-      op: 'dispatch',
-      source: props.source,
-      workgroups: [x, y, z],
-      bindings: Object.entries(props.bindings).map(([name, {view, usage}]) => ({
-        name,
-        buffer: view,
-        usage
-      }))
-    }
+    source: props.source,
+    workgroups: [x, y, z],
+    bindings: Object.entries(props.bindings).map(([name, {view, usage}]) => ({
+      name,
+      buffer: view,
+      usage
+    }))
   };
 }
 

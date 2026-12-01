@@ -51,7 +51,13 @@ export class GPUGraph extends GPUGraphScope {
     this.programTextures,
     id => this.assertValueId(id)
   );
-  constructor(props: {id?: string} = {}) {
+  /** Creates an empty semantic GPU program with an optional diagnostic ID. */
+  constructor(
+    props: {
+      /** Program identifier used in diagnostics. Defaults to `gpu-program`. */
+      id?: string;
+    } = {}
+  ) {
     super(props.id ?? 'gpu-program');
   }
   /** @deprecated Use `graph.compiler.vector(...)`. Kept for Deck alpha.3 on the 10.0 patch line. */
@@ -140,6 +146,10 @@ export class GPUGraph extends GPUGraphScope {
     this.programVectors.set(id, vector);
     return vector;
   }
+  /**
+   * Compiles a reusable program for the supplied device and optionally selects its visible results
+   * and residency.
+   */
   compile<
     Outputs extends GPUGraphOutputs = GPUGraphOutputs,
     const Selection extends OutputSelection = readonly string[] | undefined,
@@ -183,15 +193,19 @@ export class GPUGraph extends GPUGraphScope {
     program.add(this.operations);
     return program;
   }
+  /** Read-only snapshot of the program's logical texture declarations. */
   get textures(): readonly GPUGraphTexture[] {
     return Object.freeze([...this.programTextures.values()]);
   }
+  /** Read-only snapshot of the program's logical scalar declarations. */
   get scalars(): readonly GPUGraphScalar[] {
     return Object.freeze([...this.programScalars.values()]);
   }
+  /** Read-only snapshot of the program's logical vector declarations. */
   get vectors(): readonly GPUGraphVector[] {
     return Object.freeze([...this.programVectors.values()]);
   }
+  /** Semantic hierarchy of the recorded steps for validation and inspection. */
   get operationTree(): readonly GPUGraphOperationTree[] {
     return Object.freeze(this.operations.map(getGPUOperationTree));
   }
@@ -201,10 +215,18 @@ export class GPUGraph extends GPUGraphScope {
   }
 }
 /** Optional diagnostics for a named group of bound steps. */
-export type GPUGraphCompositeProps = {id?: string; metadata?: GPUGraphOperationMetadata};
+export type GPUGraphCompositeProps = {
+  /** Optional ID for the composite step, used in the operation tree and diagnostics. */
+  id?: string;
+  /** Optional descriptive metadata attached to the composite step. */
+  metadata?: GPUGraphOperationMetadata;
+};
 
+/** Reusable semantic group for named nested graph steps and their diagnostic metadata. */
 export const composite = {
+  /** Semantic discriminator for this operation in planning and diagnostics. */
   type: 'composite',
+  /** Captures configured steps in order as a single named group that can be added to a graph. */
   bind<Operation extends GPUGraphStep>(
     operations: readonly Operation[],
     props: GPUGraphCompositeProps = {}

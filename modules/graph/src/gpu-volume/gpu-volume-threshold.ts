@@ -192,14 +192,11 @@ export class GPUVolumeThreshold {
     }
     return [
       lowerDispatchCommand<Parameters>({
-        type: 'compute',
+        command: 'dispatch',
         id: this.id,
-        command: {
-          op: 'dispatch',
-          source: this.getShaderSource(gpuThreshold),
-          workgroups: dispatch,
-          bindings
-        }
+        source: this.getShaderSource(gpuThreshold),
+        workgroups: dispatch,
+        bindings
       })
     ];
   }

@@ -3,7 +3,6 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {graphDispose} from '../utils/graph-dispose';
-import {createBoundKernel} from '../gpu-core/utils/bound-kernel';
 
 import {assert, Buffer, type CommandEncoder, type Device} from '@luma.gl/core';
 
@@ -455,64 +454,34 @@ function contributeOceanStep<Parameters>(
     const [heightField, displacementXField, displacementZField] = fields;
     const [x, y, z] = stats.workgroupCount;
 
-    graph.addCopyPass({
+    graph.add({
+      command: 'writeBuffer',
       id: `${id}-upload-parameters`,
-      resources: [{buffer: parameters, usage: 'copy-destination'}],
-      compile: () => ({
-        encode: context => {
-          const options = getStepOptions(context.parameters);
-          validateSpectralOceanSimulationEncodeOptions(options);
-          device.writeBufferViaCommandEncoder(
-            context.commandEncoder,
-            context.getBuffer(parameters),
-            makeSpectralOceanUniformData({
-              ...props,
-              time: options.time,
-              deltaTime: options.deltaTime ?? DEFAULT_DELTA_TIME,
-              resetFoamHistory: options.resetFoamHistory ?? false
-            })
-          );
-        }
-      })
-    });
-    graph.addComputePass({
-      id: `${id}-evolve`,
-      resources: [
-        {buffer: initialSpectrum, usage: 'storage-read'},
-        ...spectra.map(buffer => ({buffer, usage: 'storage-write' as const})),
-        {buffer: parameters, usage: 'uniform'}
-      ],
-      compile: () => {
-        const {kernel} = createBoundKernel(device, {
-          id: `${id}-evolution`,
-          source: SPECTRAL_OCEAN_EVOLUTION_SHADER,
-          shaderLayout: {
-            bindings: [
-              {name: 'initialSpectrum', type: 'read-only-storage', group: 0, location: 0},
-              {name: 'heightSpectrum', type: 'storage', group: 0, location: 1},
-              {name: 'displacementXSpectrum', type: 'storage', group: 0, location: 2},
-              {name: 'displacementZSpectrum', type: 'storage', group: 0, location: 3},
-              {name: 'parameters', type: 'uniform', group: 0, location: 4}
-            ]
-          }
+      destination: parameters,
+      byteLength: SPECTRAL_OCEAN_UNIFORM_BYTE_LENGTH,
+      getData: runParameters => {
+        const options = getStepOptions(runParameters);
+        validateSpectralOceanSimulationEncodeOptions(options);
+        return makeSpectralOceanUniformData({
+          ...props,
+          time: options.time,
+          deltaTime: options.deltaTime ?? DEFAULT_DELTA_TIME,
+          resetFoamHistory: options.resetFoamHistory ?? false
         });
-        return {
-          encode: ({computePass, getBuffer}) =>
-            kernel.dispatch(computePass, {
-              bindings: {
-                initialSpectrum: getBuffer(initialSpectrum),
-                heightSpectrum: getBuffer(heightSpectrum),
-                displacementXSpectrum: getBuffer(displacementXSpectrum),
-                displacementZSpectrum: getBuffer(displacementZSpectrum),
-                parameters: getBuffer(parameters)
-              },
-              x,
-              y,
-              z
-            }),
-          destroy: () => kernel.destroy()
-        };
       }
+    });
+    graph.add({
+      command: 'dispatch',
+      id: `${id}-evolve`,
+      source: SPECTRAL_OCEAN_EVOLUTION_SHADER,
+      workgroups: [x, y, z],
+      bindings: [
+        {name: 'initialSpectrum', buffer: initialSpectrum, usage: 'storage-read'},
+        {name: 'heightSpectrum', buffer: heightSpectrum, usage: 'storage-write'},
+        {name: 'displacementXSpectrum', buffer: displacementXSpectrum, usage: 'storage-write'},
+        {name: 'displacementZSpectrum', buffer: displacementZSpectrum, usage: 'storage-write'},
+        {name: 'parameters', buffer: parameters, usage: 'uniform'}
+      ]
     });
 
     // Keep the inverse transforms ordered so their scratch lifetimes can share storage.
@@ -536,47 +505,19 @@ function contributeOceanStep<Parameters>(
       previousTransformEnd = (remaining.at(-1) ?? first).id;
     }
 
-    graph.addComputePass({
+    graph.add({
+      command: 'dispatch',
       id: `${id}-assemble`,
-      resources: [
-        ...fields.map(buffer => ({buffer, usage: 'storage-read' as const})),
-        {buffer: displacement, usage: 'storage-write'},
-        {buffer: normalFoam, usage: 'storage-read-write'},
-        {buffer: parameters, usage: 'uniform'}
-      ],
-      compile: () => {
-        const {kernel} = createBoundKernel(device, {
-          id: `${id}-assembly`,
-          source: SPECTRAL_OCEAN_ASSEMBLY_SHADER,
-          shaderLayout: {
-            bindings: [
-              {name: 'heightField', type: 'read-only-storage', group: 0, location: 0},
-              {name: 'displacementXField', type: 'read-only-storage', group: 0, location: 1},
-              {name: 'displacementZField', type: 'read-only-storage', group: 0, location: 2},
-              {name: 'displacements', type: 'storage', group: 0, location: 3},
-              {name: 'normalFoam', type: 'storage', group: 0, location: 4},
-              {name: 'parameters', type: 'uniform', group: 0, location: 5}
-            ]
-          }
-        });
-        return {
-          encode: ({computePass, getBuffer}) =>
-            kernel.dispatch(computePass, {
-              bindings: {
-                heightField: getBuffer(heightField),
-                displacementXField: getBuffer(displacementXField),
-                displacementZField: getBuffer(displacementZField),
-                displacements: getBuffer(displacement),
-                normalFoam: getBuffer(normalFoam),
-                parameters: getBuffer(parameters)
-              },
-              x,
-              y,
-              z
-            }),
-          destroy: () => kernel.destroy()
-        };
-      }
+      source: SPECTRAL_OCEAN_ASSEMBLY_SHADER,
+      workgroups: [x, y, z],
+      bindings: [
+        {name: 'heightField', buffer: heightField, usage: 'storage-read'},
+        {name: 'displacementXField', buffer: displacementXField, usage: 'storage-read'},
+        {name: 'displacementZField', buffer: displacementZField, usage: 'storage-read'},
+        {name: 'displacements', buffer: displacement, usage: 'storage-write'},
+        {name: 'normalFoam', buffer: normalFoam, usage: 'storage-read-write'},
+        {name: 'parameters', buffer: parameters, usage: 'uniform'}
+      ]
     });
     return {result: {displacement, normalFoam, resolution}, destroy};
   } catch (error) {

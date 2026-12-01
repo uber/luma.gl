@@ -262,13 +262,10 @@ export class GPURasterContrast {
 
     graph.add({
       id: this.id,
-      type: 'compute',
-      command: {
-        op: 'dispatch',
-        workgroups: [horizontalCount, verticalCount, 1],
-        source: this.getShaderSource(cumulativeHistogram, histogramSummary),
-        bindings
-      }
+      command: 'dispatch',
+      workgroups: [horizontalCount, verticalCount, 1],
+      source: this.getShaderSource(cumulativeHistogram, histogramSummary),
+      bindings
     });
   }
 
@@ -279,11 +276,9 @@ export class GPURasterContrast {
   ): void {
     graph.add({
       id: `${this.id}-histogram-summary`,
-      type: 'compute',
-      command: {
-        op: 'dispatch',
-        workgroups: [1, 1, 1],
-        source: /* wgsl */ `
+      command: 'dispatch',
+      workgroups: [1, 1, 1],
+      source: /* wgsl */ `
 const HISTOGRAM_OFFSET: u32 = ${getViewElementOffset(cumulativeHistogram)}u;
 const SUMMARY_OFFSET: u32 = ${getViewElementOffset(histogramSummary)}u;
 const HISTOGRAM_BIN_COUNT: u32 = ${cumulativeHistogram.length}u;
@@ -310,11 +305,10 @@ fn main() {
   histogramSummary[SUMMARY_OFFSET] = firstCount;
   histogramSummary[SUMMARY_OFFSET + 1u] = totalCount;
 }`,
-        bindings: [
-          {name: 'cumulativeHistogram', buffer: cumulativeHistogram, usage: 'storage-read'},
-          {name: 'histogramSummary', buffer: histogramSummary, usage: 'storage-write'}
-        ]
-      }
+      bindings: [
+        {name: 'cumulativeHistogram', buffer: cumulativeHistogram, usage: 'storage-read'},
+        {name: 'histogramSummary', buffer: histogramSummary, usage: 'storage-write'}
+      ]
     });
   }
 

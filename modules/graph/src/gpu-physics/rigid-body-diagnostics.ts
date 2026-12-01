@@ -113,19 +113,16 @@ fn accumulate(index:u32,value:u32){
  accumulate(0u,1u);if(incomplete){accumulate(1u,1u);}
 }`;
   graph.add({
-    type: 'compute',
+    command: 'dispatch',
     id,
     description: 'Summarize contacts, solver limits, and simulation failures for diagnostics.',
-    command: {
-      op: 'dispatch',
-      source,
-      entryPoint: 'record',
-      workgroups: [1, 1, 1],
-      bindings: bindings.map(({name, resource}, index) => ({
-        name,
-        buffer: resource,
-        usage: index === 0 ? 'storage-read-write' : 'storage-read'
-      }))
-    }
+    source,
+    entryPoint: 'record',
+    workgroups: [1, 1, 1],
+    bindings: bindings.map(({name, resource}, index) => ({
+      name,
+      buffer: resource,
+      usage: index === 0 ? 'storage-read-write' : 'storage-read'
+    }))
   });
 }

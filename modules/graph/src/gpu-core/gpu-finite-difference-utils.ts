@@ -248,7 +248,7 @@ function makeComputeNode<Parameters>(
   writeByteLength: number
 ): GPUCommandGraphNode<Parameters> {
   return lowerDispatchCommand({
-    type: 'compute',
+    command: 'dispatch',
     id,
     workload: {
       operation,
@@ -258,15 +258,12 @@ function makeComputeNode<Parameters>(
       readByteLength,
       writeByteLength
     },
-    command: {
-      op: 'dispatch',
-      source,
-      workgroups: [layout.x, layout.y, layout.z],
-      bindings: [
-        {name: 'inputValues', buffer: input, usage: 'storage-read'},
-        {name: 'outputValues', buffer: output, usage: 'storage-write'}
-      ]
-    }
+    source,
+    workgroups: [layout.x, layout.y, layout.z],
+    bindings: [
+      {name: 'inputValues', buffer: input, usage: 'storage-read'},
+      {name: 'outputValues', buffer: output, usage: 'storage-write'}
+    ]
   });
 }
 

@@ -453,15 +453,15 @@ export class TemporalUpscaler {
       samplers: {linearSampler: this.sampler}
     };
     graph.add({
-      type: 'render',
+      command: 'drawFullscreen',
       id: this.id + '/accumulate',
       inputs: shaderInputs,
       attachments: {colorAttachments: [colorHistory.current, auxiliaryHistory.current]},
       pass: temporalUpscaleAccumulationPass.pass,
-      command: {op: 'drawFullscreen', pipeline: this.accumulatePipeline}
+      pipeline: this.accumulatePipeline
     });
     graph.add({
-      type: 'render',
+      command: 'drawFullscreen',
       id: this.id + '/sharpen',
       inputs: {
         ...shaderInputs,
@@ -472,7 +472,7 @@ export class TemporalUpscaler {
         ...temporalUpscaleSharpenPass.pass,
         clearColor: frame.clear === false ? false : [0, 0, 0, 0]
       }),
-      command: {op: 'drawFullscreen', pipeline: this.getSharpenPipelineForFormat(output.format)}
+      pipeline: this.getSharpenPipelineForFormat(output.format)
     });
   }
 

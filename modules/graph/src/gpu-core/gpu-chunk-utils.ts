@@ -148,29 +148,26 @@ export function createChunkNode<Parameters>(
   }
   const count = props.dispatch.x * props.dispatch.y * props.dispatch.z;
   return lowerDispatchCommand<Parameters>({
-    type: 'compute',
+    command: 'dispatch',
     id: props.id,
     workload: {
       commandCount: 1,
       maximumWorkgroupCount: count,
       maximumInvocationCount: count * (props.workgroupSize ?? 256)
     },
-    command: {
-      op: 'dispatch',
-      source: props.source,
-      workgroups: [props.dispatch.x, props.dispatch.y, props.dispatch.z],
-      bindings: [
-        ...Object.entries(props.inputs ?? {}).map(([name, buffer]) => ({
-          name,
-          buffer,
-          usage: 'storage-read' as const
-        })),
-        ...Object.entries(props.outputs).map(([name, buffer]) => ({
-          name,
-          buffer,
-          usage: 'storage-read-write' as const
-        }))
-      ]
-    }
+    source: props.source,
+    workgroups: [props.dispatch.x, props.dispatch.y, props.dispatch.z],
+    bindings: [
+      ...Object.entries(props.inputs ?? {}).map(([name, buffer]) => ({
+        name,
+        buffer,
+        usage: 'storage-read' as const
+      })),
+      ...Object.entries(props.outputs).map(([name, buffer]) => ({
+        name,
+        buffer,
+        usage: 'storage-read-write' as const
+      }))
+    ]
   });
 }

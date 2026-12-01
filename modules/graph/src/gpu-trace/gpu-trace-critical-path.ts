@@ -673,7 +673,7 @@ function addCriticalPathPass<Parameters>(
   }
 ): void {
   graph.add({
-    type: 'compute',
+    command: 'dispatch',
     id: props.id,
     workload: {
       operation: 'GPUTraceCriticalPath',
@@ -697,12 +697,9 @@ function addCriticalPathPass<Parameters>(
         0
       )
     },
-    command: {
-      op: 'dispatch',
-      source: props.source,
-      workgroups: [props.dispatch.x, props.dispatch.y, props.dispatch.z],
-      bindings: getDispatchBufferBindings(props.bindings, props.resources)
-    }
+    source: props.source,
+    workgroups: [props.dispatch.x, props.dispatch.y, props.dispatch.z],
+    bindings: getDispatchBufferBindings(props.bindings, props.resources)
   });
 }
 

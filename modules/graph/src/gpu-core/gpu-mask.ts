@@ -190,21 +190,18 @@ fn main(
   const {x, y, z} = props.dispatchLayout;
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      type: 'compute',
+      command: 'dispatch',
       id: props.id,
-      command: {
-        op: 'dispatch',
-        source,
-        workgroups: [x, y, z],
-        bindings: [
-          ...props.inputs.map((buffer, index) => ({
-            name: `input${index}`,
-            buffer,
-            usage: 'storage-read' as const
-          })),
-          {name: 'outputMask', buffer: props.output, usage: 'storage-write'}
-        ]
-      }
+      source,
+      workgroups: [x, y, z],
+      bindings: [
+        ...props.inputs.map((buffer, index) => ({
+          name: `input${index}`,
+          buffer,
+          usage: 'storage-read' as const
+        })),
+        {name: 'outputMask', buffer: props.output, usage: 'storage-write'}
+      ]
     })
   );
 

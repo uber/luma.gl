@@ -96,6 +96,7 @@ export class GPUGraphTraversal {
   /** Forward, reverse, or combined adjacency selection. */
   readonly direction: GPUGraphTraversalDirection;
 
+  /** Configures a bounded traversal of an existing CSR topology and its graph views. */
   constructor(props: GPUGraphTraversalProps) {
     this.id = props.id ?? 'gpu-graph-traversal';
     this.offsets = props.offsets;
@@ -871,14 +872,11 @@ function addTraversalPass<Parameters>(
   const nodes: GPUCommandGraphNode<Parameters>[] = [];
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      type: 'compute',
+      command: 'dispatch',
       id: props.id,
-      command: {
-        op: 'dispatch',
-        source: props.source,
-        workgroups: [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z],
-        bindings: getDispatchBufferBindings(props.bindings, props.resources)
-      }
+      source: props.source,
+      workgroups: [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z],
+      bindings: getDispatchBufferBindings(props.bindings, props.resources)
     })
   );
 

@@ -11,8 +11,8 @@ import {GPUDataAnalysisExample} from '@site/src/examples';
 # GPUCommandGraph
 
 
-Use `GPUCommandGraph` and `CompiledGPUCommandGraph` from `@luma.gl/graph/gpu-graph` for execution scheduling.
-They are also exported by `@luma.gl/graph` and `@luma.gl/graph/gpu-graph`.
+Use `GPUCommandGraph` and `CompiledGPUCommandGraph` from `@luma.gl/graph/gpu-graph` or
+`@luma.gl/graph` for execution scheduling.
 Use `GPUGraph` to author semantic operations and `GPUGraphCompiler` to lower them to
 this command graph. Option and result types retain their `GPUCommandGraph` prefixes.
 Graph analytics live separately in `@luma.gl/graph/gpu-graph-algorithms`, using `GPUGraphAlgorithmsData`.
@@ -456,14 +456,14 @@ own framebuffer or resolve targets when graph attachments are present.
 
 ### Declare a fullscreen draw
 
-Use a `render` node with `command.op: 'drawFullscreen'` for a WebGPU post-processing pass.
+Use `graph.add({command: 'drawFullscreen', ...})` for a WebGPU post-processing pass.
 The command draws one triangle over the target. Its generated vertex shader supplies UV
 coordinates at `@location(0)` with the origin at the top left. A fragment shader can write
 multiple color attachments by returning outputs at the matching locations.
 
 ```ts
 graph.add({
-  type: 'render',
+  command: 'drawFullscreen',
   id: 'tint',
   attachments: {colorAttachments: [outputView]},
   inputs: {
@@ -471,17 +471,14 @@ graph.add({
     samplers: {imageSampler: sampler},
     uniforms: {tint: {source: tintBuffer}}
   },
-  command: {
-    op: 'drawFullscreen',
-    fragment: {
-      source: `
-        @group(0) @binding(0) var image: texture_2d<f32>;
-        @group(0) @binding(1) var imageSampler: sampler;
-        @group(0) @binding(2) var<uniform> tint: vec4f;
-        @fragment fn fragmentMain(@location(0) uv: vec2f) -> @location(0) vec4f {
-          return textureSample(image, imageSampler, uv) * tint;
-        }`
-    }
+  fragment: {
+    source: `
+      @group(0) @binding(0) var image: texture_2d<f32>;
+      @group(0) @binding(1) var imageSampler: sampler;
+      @group(0) @binding(2) var<uniform> tint: vec4f;
+      @fragment fn fragmentMain(@location(0) uv: vec2f) -> @location(0) vec4f {
+        return textureSample(image, imageSampler, uv) * tint;
+      }`
   }
 });
 ```
@@ -495,7 +492,7 @@ The fragment form creates a graph-owned pipeline at compilation using the attach
 and sample count. The default entry point is `fragmentMain`. Supply `fragment.entryPoint` to
 override it. Provide an explicit `fragment.shaderLayout` when the WGSL scanner cannot infer the bindings.
 To reuse a caller-owned triangle-list pipeline that generates its own vertices, set
-`command: {op: 'drawFullscreen', pipeline}`. Both forms accept `pass` for render-pass properties
+`pipeline` on the descriptor in place of `fragment`. Both forms accept `pass` for render-pass properties
 such as `clearColor`, or a function of the current encoding parameters that returns those properties.
 The compiled graph releases pipelines it creates. Caller-provided pipelines and samplers remain
 owned by the caller.
@@ -551,64 +548,125 @@ readback share one dependency-ordered execution without taking ownership of the 
 | Repeated `encode()` | Reuse compiled pipelines and scratch allocations with new parameters or imports. | Interactive filters, animation frames, changing selections, and reusable query plans. |
 | `createExecution()` | Advance one graph invocation through bounded dependency-ordered submissions. | Large aggregations, index builds, and background analysis that must not monopolize a frame. |
 
-### Declare copy and compute commands
+### Declare commands
 
-Use `graph.add({type, id, command})` for row copies, texture copies, and single-kernel
-dispatches. The graph derives physical resource accesses from the command, prepares
-the kernel at compilation, and resolves the current buffers or texture views at encode time.
+Pass a descriptor to `commandGraph.add()` with a `command`, an `id`, and the fields for that operation.
+The operation selects the compute, copy, or render pass. The graph tracks resource accesses
+from the operands, compiles the pipeline once, and resolves the current physical resources
+at each encoding.
 
-| Command | Operands | Encoding |
+| Layer | What you write | Discriminator |
 | --- | --- | --- |
-| `copyRows` | `source` and `destination` data views | Copies rows at their declared offsets and strides. [Layout requirements](gpu-transfer-operations.md#copying-concrete-row-views) |
-| `copyTexture` | `source` and `destination` texture views | Copies compatible mip and layer ranges, one command per mip. |
-| `dispatch` | WGSL `source`, ordered `bindings`, `workgroups: [x, y, z]` | The same exact dimensions drive direct dispatch and GPU-predicate lowering. |
-| `dispatchIndirect` | WGSL `source`, ordered `bindings`, indirect `buffer` and optional `byteOffset` | Reads three uint32 counts from an INDIRECT buffer. The offset must be four-byte aligned. |
+| Semantic operation | `graph.add(gpuOperation, props)` | An operation definition has a `type` such as `'scan'`. |
+| Command descriptor | `commandGraph.add({command: 'dispatch', id, source, bindings, workgroups})` | The `command` selects the GPU command. |
+| Callback pass | `commandGraph.addComputePass({id, resources, compile})` | The lowered node has a pass `type` such as `'compute'`. |
+
+| Operation | Required fields | What it records |
+| --- | --- | --- |
+| `dispatch` | WGSL `source`, `bindings`, and `workgroups: [x, y, z]` | One dispatch with fixed workgroup counts. |
+| `dispatchIndirect` | WGSL `source`, `bindings`, and an INDIRECT `buffer` | One dispatch using three uint32 counts from the buffer. An optional `byteOffset` selects a four-byte-aligned record. |
+| `writeBuffer` | `destination`, `byteLength`, and `getData` | A CPU-to-GPU upload ordered with the surrounding commands. |
+| `copyRows` | `source` and `destination` data views | A copy respecting both views' offsets and strides. [Layout requirements](gpu-transfer-operations.md#copying-concrete-row-views) |
+| `copyTexture` | `source` and `destination` texture views | A copy of compatible mip and layer ranges, one command per mip. |
+| `drawFullscreen` | `attachments` and a `fragment` or `pipeline` | A [fullscreen triangle](#declare-a-fullscreen-draw) with graph-managed attachments. |
+
+#### Sequence dispatches
+
+Add one descriptor per dispatch. Call `add()` for each descriptor or pass an array to add a
+sequence. For example, if a histogram dispatch writes `counts` and a prefix dispatch reads
+`counts`, add the histogram first. Their declared access modes give the scheduler a
+write-to-read dependency. Use `dependsOn: ['histogram']` for an ordering requirement that
+shared resources cannot express.
+
+Adjacent compute nodes can share one physical compute pass while keeping individual node IDs,
+resource accesses, and diagnostics. Copies and renders end the current compute pass. A
+timestamped encoding gives each compute node its own pass for measurement.
+
+#### Match bindings to WGSL
+
+Each binding specifies the WGSL variable name and its resource. `group` defaults to zero.
+A binding's default `location` is its zero-based index among entries in that group. Entries
+can be interleaved across groups. Set `location` explicitly for sparse binding numbers. For
+example, an entry with `group: 1, location: 3` matches `@group(1) @binding(3)`.
+
+| Resource | Binding fields |
+| --- | --- |
+| Storage buffer or data view | `buffer` and `usage: 'storage-read'`, `'storage-write'`, or `'storage-read-write'` |
+| Uniform buffer | `buffer` and `usage: 'uniform'` |
+| Fixed storage or uniform bytes | `data` and `usage: 'storage-read'` or `'uniform'` |
+| Sampled texture view | `texture`, `usage: 'sampled'`, and `sampleType` |
+| Storage texture view | `texture` and the storage access mode used by the shader |
+| Device sampler | `sampler` and optional `samplerType` for a non-filtering or comparison sampler |
+
+A data view binds an aligned storage range. Use `getViewElementOffset(view)` in the generated
+shader to index its first row. For example, bind an `r32float` texture for `textureLoad` with
+`sampleType: 'unfilterable-float'`. The graph derives the view dimension and storage format
+from the texture view and tracks its mip, layer, and aspect range.
+
+For fixed bytes, pass a `Uint32Array`, `Int32Array`, or `Float32Array`. Pack the values to
+match the WGSL layout, including any required padding. The graph snapshots the array when you
+add the command. Each compilation owns the resulting GPU buffer and releases it when destroyed.
+
+Set `entryPoint` if the shader entry point has a name other than `main`. Direct dispatches
+can use GPU predicates. An indirect dispatch takes its geometry from GPU memory and can use
+a CPU condition. Use a callback pass for custom encoding, such as workgroup counts computed
+from CPU parameters immediately before recording.
+
+#### Upload shader parameters per run
+
+Use `writeBuffer` when the application supplies new shader data on each encoding.
+`getData(parameters)` packs those parameters into an array-buffer view. The destination needs
+`Buffer.COPY_DST` usage. The offset defaults to zero. The offset and the positive byte length
+must be multiples of four and fit the destination. Return exactly `byteLength` bytes.
 
 ```ts
-graph.add({
-  type: 'compute',
-  id: 'increment',
-  command: {
-    op: 'dispatch',
-    source: `
-      @group(0) @binding(0) var<storage, read_write> counts: array<u32>;
-      @compute @workgroup_size(1) fn main(@builtin(global_invocation_id) index: vec3u) {
-        counts[index.x] += 1u;
-      }`,
-    bindings: [{name: 'counts', buffer: countBuffer, usage: 'storage-read-write'}],
-    workgroups: [countLength, 1, 1]
-  }
+const commandGraph = new GPUCommandGraph<{gain: number}>(device);
+const settings = commandGraph.createTransientBuffer({
+  id: 'gain',
+  byteLength: 4,
+  usage: Buffer.COPY_DST | Buffer.UNIFORM
 });
+const values = commandGraph.importBuffer(
+  {id: 'values', byteLength: valueBuffer.byteLength, usage: valueBuffer.usage},
+  valueBuffer
+);
+
+commandGraph.add([
+  {
+    command: 'writeBuffer',
+    id: 'upload-gain',
+    destination: settings,
+    byteLength: 4,
+    getData: ({gain}) => Float32Array.of(gain)
+  },
+  {
+    command: 'dispatch',
+    id: 'scale-values',
+    source: `
+      @group(0) @binding(0) var<storage, read_write> values: array<f32>;
+      @group(1) @binding(0) var<uniform> gain: f32;
+      @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) index: vec3u) {
+        if (index.x < arrayLength(&values)) {
+          values[index.x] *= gain;
+        }
+      }`,
+    workgroups: [Math.ceil(valueBuffer.byteLength / (64 * 4)), 1, 1],
+    bindings: [
+      {name: 'values', buffer: values, usage: 'storage-read-write'},
+      {name: 'gain', buffer: settings, usage: 'uniform', group: 1}
+    ]
+  }
+]);
+
+const compiled = commandGraph.compile();
+compiled.encode(encoder, {parameters: {gain: 0.5}});
+compiled.encode(encoder, {parameters: {gain: 0.25}});
 ```
 
-A dispatch can take fixed storage or uniform data directly. For example, use
-`{name: 'seeds', data: Uint32Array.of(sourceVertex), usage: 'storage-read'}` for a storage
-array or `{name: 'scale', data: Float32Array.of(scale), usage: 'uniform'}` for a scalar uniform.
-Pack the values to match the WGSL binding layout, including any required padding. The graph
-snapshots the `Uint32Array`, `Int32Array`, or `Float32Array` when you add the command. Each
-compilation uploads its own buffer and releases it when you destroy the compiled graph. Use a
-graph buffer for data that changes between executions.
-
-Bindings use group zero. By default, array order assigns consecutive locations. A binding can
-supply a `location` for shaders with gaps in their binding indices. Use a buffer handle for
-the whole buffer or a data view for an aligned storage range. A shader consuming a data view
-uses `getViewElementOffset(view)` to index its first row. Bind a sampled texture view with
-`{name: 'sourceTexture', texture: sourceView, usage: 'sampled', sampleType: 'unfilterable-float'}`
-for WGSL `textureLoad` on an `r32float` view. For a storage texture, choose
-`'storage-read'`, `'storage-write'`, or `'storage-read-write'` to match the shader and
-device capabilities. The graph derives the shader view dimension and storage format from the
-view and tracks its mip, layer, and aspect range for scheduling. Both direct and indirect
-dispatch resolve the current physical view during encoding.
-
-Use `{name: 'settings', buffer: uniformBuffer, usage: 'uniform'}` to bind a graph buffer as
-a uniform and `{name: 'linearSampler', sampler}` to borrow a sampler. Specify `samplerType`
-for a non-filtering or comparison sampler. Set `entryPoint` when the shader entry point has
-a name other than `main`.
-
-Use the callback pass API when a node needs multiple dispatches, per-encoding dispatch
-geometry supplied by CPU parameters, additional bind groups, or custom pipeline assembly.
-Direct commands support GPU predicates. An indirect command already takes its geometry from
-GPU memory and can use a CPU condition.
+Here `valueBuffer` is a caller-owned storage buffer of float32 values. Both encodings can
+share one encoder and submission. Each dispatch sees its own gain because its upload is
+recorded before it as a buffer copy. Use an inline `data` binding for a value that stays fixed
+across encodings.
 
 ### Budgeted execution across frames
 

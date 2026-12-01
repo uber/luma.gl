@@ -147,7 +147,7 @@ export function getGatherCommandNodes<Parameters>(
       });
       nodes.push(
         lowerDispatchCommand<Parameters>({
-          type: 'compute',
+          command: 'dispatch',
           id,
           workload: {
             operation,
@@ -160,20 +160,17 @@ export function getGatherCommandNodes<Parameters>(
               : 0,
             writeByteLength: indices.length * destination.rowByteLength
           },
-          command: {
-            op: 'dispatch',
-            source,
-            workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
-            bindings: [
-              {name: 'outputWords', buffer: destination, usage: 'storage-write'},
-              ...(sourceView
-                ? [
-                    {name: 'sourceWords', buffer: sourceView, usage: 'storage-read'} as const,
-                    {name: 'indices', buffer: indices, usage: 'storage-read'} as const
-                  ]
-                : [])
-            ]
-          }
+          source,
+          workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+          bindings: [
+            {name: 'outputWords', buffer: destination, usage: 'storage-write'},
+            ...(sourceView
+              ? [
+                  {name: 'sourceWords', buffer: sourceView, usage: 'storage-read'} as const,
+                  {name: 'indices', buffer: indices, usage: 'storage-read'} as const
+                ]
+              : [])
+          ]
         })
       );
     }

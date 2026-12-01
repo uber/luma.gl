@@ -130,7 +130,9 @@ export class GPUCopyOperation implements GPUGraphOperationInstance {
 
 /** Describe an upload from host rows to a named vector. */
 export const gpuUpload = {
+  /** Semantic discriminator for this operation in planning and diagnostics. */
   type: 'vector-upload',
+  /** Creates an upload step using the configured CPU source and logical GPU destination. */
   bind(props: GPUUploadProps): GPUUploadOperation {
     return new GPUUploadOperation(props);
   }
@@ -138,7 +140,9 @@ export const gpuUpload = {
 
 /** Describe a copy into a named result or mutable state. */
 export const gpuCopy = {
+  /** Semantic discriminator for this operation in planning and diagnostics. */
   type: 'vector-copy',
+  /** Creates a transfer step from the configured logical source to the destination. */
   bind(props: GPUCopyProps): GPUCopyOperation {
     return new GPUCopyOperation(props);
   }

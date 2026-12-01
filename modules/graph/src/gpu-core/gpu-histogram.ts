@@ -709,7 +709,7 @@ function addKernelPass<Parameters>(
     : (props.dispatchCount ?? 1);
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      type: 'compute',
+      command: 'dispatch',
       id: props.id,
       workload: {
         operation: 'GPUHistogram',
@@ -717,14 +717,11 @@ function addKernelPass<Parameters>(
         maximumWorkgroupCount,
         maximumInvocationCount: maximumWorkgroupCount * HISTOGRAM_WORKGROUP_SIZE
       },
-      command: {
-        op: 'dispatch',
-        source: props.source,
-        workgroups: props.dispatchLayout
-          ? [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z]
-          : [props.dispatchCount ?? 1, 1, 1],
-        bindings: getDispatchBufferBindings(props.bindings, props.resources)
-      }
+      source: props.source,
+      workgroups: props.dispatchLayout
+        ? [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z]
+        : [props.dispatchCount ?? 1, 1, 1],
+      bindings: getDispatchBufferBindings(props.bindings, props.resources)
     })
   );
 

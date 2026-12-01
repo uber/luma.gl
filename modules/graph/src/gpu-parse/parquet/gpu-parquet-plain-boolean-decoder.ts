@@ -101,7 +101,7 @@ function addDecodePass<Parameters>(
   const source = getGPUParquetPlainBooleanShaderSource(decoder, dispatchLayout);
   const workgroupCount = Math.ceil(decoder.valueCount / GPU_PARQUET_PLAIN_BOOLEAN_WORKGROUP_SIZE);
   graph.add({
-    type: 'compute',
+    command: 'dispatch',
     id: decoder.id,
     workload: {
       operation: 'GPUParquetPlainBooleanDecoder',
@@ -111,15 +111,12 @@ function addDecodePass<Parameters>(
       readByteLength: Math.ceil(decoder.valueCount / 8),
       writeByteLength: decoder.valueCount * Uint32Array.BYTES_PER_ELEMENT
     },
-    command: {
-      op: 'dispatch',
-      source,
-      workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
-      bindings: [
-        {name: 'inputWords', buffer: decoder.input, usage: 'storage-read'},
-        {name: 'outputValues', buffer: decoder.output, usage: 'storage-write'}
-      ]
-    }
+    source,
+    workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+    bindings: [
+      {name: 'inputWords', buffer: decoder.input, usage: 'storage-read'},
+      {name: 'outputValues', buffer: decoder.output, usage: 'storage-write'}
+    ]
   });
 }
 

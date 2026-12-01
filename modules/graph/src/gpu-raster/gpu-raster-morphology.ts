@@ -212,13 +212,10 @@ export class GPURasterMorphology {
 
     graph.add({
       id: this.id,
-      type: 'compute',
-      command: {
-        op: 'dispatch',
-        workgroups: [dispatchSize[0], dispatchSize[1], 1],
-        source: this.getShaderSource(),
-        bindings
-      }
+      command: 'dispatch',
+      workgroups: [dispatchSize[0], dispatchSize[1], 1],
+      source: this.getShaderSource(),
+      bindings
     });
   }
 

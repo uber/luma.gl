@@ -350,19 +350,16 @@ ${useSubgroups ? getSubgroupSegmentedBitonicShader(width) : getPortableSegmented
   const identifier = `${sort.id}-bitonic-local-${width}`;
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      type: 'compute',
+      command: 'dispatch',
       id: identifier,
-      command: {
-        op: 'dispatch',
-        source,
-        workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
-        bindings: [
-          {name: 'keys', buffer: sort.keys, usage: 'storage-read'},
-          {name: 'values', buffer: sort.values, usage: 'storage-read'},
-          {name: 'outputKeys', buffer: sort.outputKeys, usage: 'storage-write'},
-          {name: 'outputValues', buffer: sort.outputValues, usage: 'storage-write'}
-        ]
-      }
+      source,
+      workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+      bindings: [
+        {name: 'keys', buffer: sort.keys, usage: 'storage-read'},
+        {name: 'values', buffer: sort.values, usage: 'storage-read'},
+        {name: 'outputKeys', buffer: sort.outputKeys, usage: 'storage-write'},
+        {name: 'outputValues', buffer: sort.outputValues, usage: 'storage-write'}
+      ]
     })
   );
 

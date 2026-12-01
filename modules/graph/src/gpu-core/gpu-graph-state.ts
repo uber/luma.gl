@@ -13,14 +13,31 @@ import {
   validateWritableTarget
 } from './gpu-graph-vector-utils';
 
+/** GPU vectors indexed by the names of their persistent state declarations. */
 export type GPUGraphStateBindings = Readonly<Record<string, GPUVector>>;
+/** Selects borrowed state vectors or copies into independently owned storage. */
 export type GPUGraphStateOptions =
-  | {copy?: false; commandEncoder?: never}
-  | {copy: true; commandEncoder?: CommandEncoder};
+  | {
+      /** Whether to copy the supplied vectors into owned state. Defaults to borrowing them. */
+      copy?: false;
+      /** Only present in the other form of this descriptor. */
+      commandEncoder?: never;
+    }
+  | {
+      /** Whether to copy the supplied vectors into owned state. Defaults to borrowing them. */
+      copy: true;
+      /**
+       * Optional encoder that records state copies in caller-controlled order. Only used with
+       * `copy: true`.
+       */
+      commandEncoder?: CommandEncoder;
+    };
 
 /** One mutable state instance; compiled programs never own its resources. */
 export class GPUGraphState {
+  /** GPU vectors backing the state declarations, keyed by logical state ID. */
   readonly values: GPUGraphStateBindings;
+  /** Whether destroying this state also destroys the vectors it holds. */
   readonly ownsValues: boolean;
   private readonly shapes: readonly {
     name: string;
@@ -33,6 +50,7 @@ export class GPUGraphState {
 
   /** @internal Use CompiledGPUGraph.createState(). */
   constructor(
+    /** Device that owns the state vectors. */
     readonly device: Device,
     private readonly owner: object,
     declarations: readonly GPUGraphVector[],

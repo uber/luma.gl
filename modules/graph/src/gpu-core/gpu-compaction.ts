@@ -202,16 +202,13 @@ function addClearCountPass<Parameters>(
 ): readonly GPUCommandGraphNode<Parameters>[] {
   return [
     lowerDispatchCommand({
-      type: 'compute',
+      command: 'dispatch',
       id: `${id}-clear-count`,
-      command: {
-        op: 'dispatch',
-        source: `const COUNT_OFFSET: u32 = ${getViewElementOffset(count)}u;
+      source: `const COUNT_OFFSET: u32 = ${getViewElementOffset(count)}u;
 @group(0) @binding(0) var<storage, read_write> outputCount: array<u32>;
 @compute @workgroup_size(1) fn main() { outputCount[COUNT_OFFSET] = 0u; }`,
-        workgroups: [1, 1, 1],
-        bindings: [{name: 'outputCount', buffer: count, usage: 'storage-write'}]
-      }
+      workgroups: [1, 1, 1],
+      bindings: [{name: 'outputCount', buffer: count, usage: 'storage-write'}]
     })
   ];
 }
@@ -373,7 +370,7 @@ function addCompactionPass<Parameters>(
   const nodes: GPUCommandGraphNode<Parameters>[] = [];
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      type: 'compute',
+      command: 'dispatch',
       id: props.id,
       workload: {
         operation: 'GPUCompaction',
@@ -402,12 +399,9 @@ function addCompactionPass<Parameters>(
           0
         )
       },
-      command: {
-        op: 'dispatch',
-        source: props.source,
-        workgroups: [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z],
-        bindings: getDispatchBufferBindings(props.bindings, props.resources)
-      }
+      source: props.source,
+      workgroups: [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z],
+      bindings: getDispatchBufferBindings(props.bindings, props.resources)
     })
   );
   return nodes;

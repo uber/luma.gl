@@ -494,14 +494,11 @@ function addKernelPass<Parameters>(
   const nodes: GPUCommandGraphNode<Parameters>[] = [];
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      type: 'compute',
+      command: 'dispatch',
       id: props.id,
-      command: {
-        op: 'dispatch',
-        source: props.source,
-        workgroups: [props.dispatch.x, props.dispatch.y, props.dispatch.z],
-        bindings: getDispatchBufferBindings(props.bindings, props.resources)
-      }
+      source: props.source,
+      workgroups: [props.dispatch.x, props.dispatch.y, props.dispatch.z],
+      bindings: getDispatchBufferBindings(props.bindings, props.resources)
     })
   );
 

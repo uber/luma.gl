@@ -803,7 +803,7 @@ function addGPUConvolutionComputePass<Parameters>(
   const nodes: GPUCommandGraphNode<Parameters>[] = [];
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      type: 'compute',
+      command: 'dispatch',
       id: props.id,
       workload: {
         operation: props.operation,
@@ -818,23 +818,20 @@ function addGPUConvolutionComputePass<Parameters>(
         readByteLength: props.readByteLength,
         writeByteLength: props.writeByteLength
       },
-      command: {
-        op: 'dispatch',
-        source: props.source,
-        workgroups: [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z],
-        bindings: [
-          ...Object.entries(props.bindings).map(([name, buffer]) => ({
-            name,
-            buffer,
-            usage: 'storage-read' as const
-          })),
-          ...Object.entries(props.outputs).map(([name, buffer]) => ({
-            name,
-            buffer,
-            usage: props.readOutputs ? ('storage-read-write' as const) : ('storage-write' as const)
-          }))
-        ]
-      }
+      source: props.source,
+      workgroups: [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z],
+      bindings: [
+        ...Object.entries(props.bindings).map(([name, buffer]) => ({
+          name,
+          buffer,
+          usage: 'storage-read' as const
+        })),
+        ...Object.entries(props.outputs).map(([name, buffer]) => ({
+          name,
+          buffer,
+          usage: props.readOutputs ? ('storage-read-write' as const) : ('storage-write' as const)
+        }))
+      ]
     })
   );
 

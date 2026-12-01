@@ -11,26 +11,36 @@ const claimedEncoders = new WeakSet<CommandEncoder>();
 
 /** Identifiers for the read and write roles of one borrowed texture pair. */
 export type GPUGraphFrameHistoryTexture = {
+  /** Borrowed texture history that supplies the read and write textures. */
   readonly history: GPUTextureHistory;
+  /** Frame binding ID mapped to the prior accepted texture. */
   readonly previous: string;
+  /** Frame binding ID mapped to the texture written by the pending frame. */
   readonly current: string;
 };
 
 /** A stable view of history for one proposed frame. */
 export type GPUGraphFrameHistoryBindings<State> = {
+  /** Textures keyed by frame binding ID, including each history's read and write roles. */
   readonly textures: Readonly<Record<string, Texture>>;
+  /** CPU-side state accompanying the last accepted history. */
   readonly previousState: Readonly<State>;
+  /** Whether the previous textures and state represent an accepted frame. */
   readonly valid: boolean;
 };
 
 /** One caller-owned submission decision shared by any number of history groups. */
 export class GPUGraphFrame {
+  /** Device that owns the frame's command encoder and receives its submission. */
   readonly device: Device;
   private status: 'recording' | 'validating' | 'failed' | 'submitted' | 'complete' = 'recording';
   private readonly histories: ((submitted: boolean) => void)[] = [];
 
   /** Takes ownership of an explicit encoder. All commands on it are submitted or abandoned together. */
-  constructor(readonly commandEncoder: CommandEncoder) {
+  constructor(
+    /** Explicit encoder owned by this frame until submission or abandonment. */
+    readonly commandEncoder: CommandEncoder
+  ) {
     this.device = commandEncoder.device;
     if (
       this.device.type !== 'webgpu' ||
@@ -105,6 +115,7 @@ export class GPUGraphFrame {
     this.histories.length = 0;
   }
 
+  /** Closes the frame at scope exit and settles every pending history with its submission result. */
   [dispose](): void {
     this.complete();
   }
@@ -148,7 +159,12 @@ export class GPUGraphFrameHistory<State> {
   private pending = false;
   private valid = false;
 
+  /**
+   * Registers borrowed texture histories with their unique frame roles and sets the initial CPU
+   * snapshot.
+   */
   constructor(
+    /** Device shared by the borrowed histories and their frame submissions. */
     readonly device: Device,
     textures: readonly GPUGraphFrameHistoryTexture[],
     initialState: Readonly<State>

@@ -6,7 +6,7 @@ import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-gr
 import type {GPUGraphDispatchNode} from '../gpu-core/gpu-declarative-command';
 import {assertRasterStorageBindingFits} from './raster-utils';
 
-export type RasterDispatchBinding = GPUGraphDispatchNode['command']['bindings'][number];
+export type RasterDispatchBinding = GPUGraphDispatchNode['bindings'][number];
 
 export type RasterStorageBinding = {
   name: string;
@@ -35,15 +35,16 @@ export function addRasterDispatch<Parameters>(
     return {name, buffer: view, usage};
   });
   const source = makeShader(locations);
-  const command: GPUGraphDispatchNode<Parameters>['command'] =
+  const command: GPUGraphDispatchNode<Parameters> =
     'buffer' in dispatch
       ? {
-          op: 'dispatchIndirect',
+          command: 'dispatchIndirect',
+          id,
           bindings,
           source,
           buffer: dispatch.buffer,
           byteOffset: dispatch.byteOffset
         }
-      : {op: 'dispatch', bindings, source, workgroups: [dispatch[0], dispatch[1], 1]};
-  graph.add({id, type: 'compute', command});
+      : {command: 'dispatch', id, bindings, source, workgroups: [dispatch[0], dispatch[1], 1]};
+  graph.add(command);
 }

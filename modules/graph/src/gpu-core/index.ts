@@ -735,7 +735,8 @@ export type {GPUGraphOperation, GPUGraphOperationBindings} from './gpu-operation
 export type {
   GPUGraphCopyRowsNode,
   GPUGraphCopyTextureNode,
-  GPUGraphDispatchNode
+  GPUGraphDispatchNode,
+  GPUGraphWriteBufferNode
 } from './gpu-declarative-command';
 
 export {GPUGraphScope} from './gpu-graph-scope';

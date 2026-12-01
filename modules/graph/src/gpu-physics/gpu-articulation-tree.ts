@@ -429,30 +429,27 @@ export class GPUArticulationTree {
         handles.push(coupling.boxes);
       }
       graph.add({
-        type: 'compute',
+        command: 'dispatch',
         id: handles[0].id + '-joint-space',
         description: 'Integrate joint-space dynamics and publish articulated link poses.',
-        command: {
-          op: 'dispatch',
-          source: getArticulationTreeShader(
-            this.links.length,
-            Boolean(this.contact),
-            this.publishMatrices,
-            Boolean(this.payload),
-            coupling?.count ?? 0,
-            colliders?.length ?? 0,
-            this.links.some(link => link.jointType === 'prismatic'),
-            Boolean(this.loop),
-            Boolean(this.floatingBase)
-          ),
-          workgroups: [1, 1, 1],
-          bindings: names.map((name, index) => {
-            const buffer = handles[index];
-            return index === 5
-              ? {name, buffer, usage: 'uniform'}
-              : {name, buffer, usage: index < 2 ? 'storage-read' : 'storage-read-write'};
-          })
-        }
+        source: getArticulationTreeShader(
+          this.links.length,
+          Boolean(this.contact),
+          this.publishMatrices,
+          Boolean(this.payload),
+          coupling?.count ?? 0,
+          colliders?.length ?? 0,
+          this.links.some(link => link.jointType === 'prismatic'),
+          Boolean(this.loop),
+          Boolean(this.floatingBase)
+        ),
+        workgroups: [1, 1, 1],
+        bindings: names.map((name, index) => {
+          const buffer = handles[index];
+          return index === 5
+            ? {name, buffer, usage: 'uniform'}
+            : {name, buffer, usage: index < 2 ? 'storage-read' : 'storage-read-write'};
+        })
       });
       return handles[3];
     } catch (error) {

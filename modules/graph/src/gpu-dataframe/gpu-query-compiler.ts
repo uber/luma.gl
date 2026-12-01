@@ -1523,14 +1523,11 @@ fn main(
 }`;
 
   graph.add({
-    type: 'compute',
+    command: 'dispatch',
     id: props.id,
-    command: {
-      op: 'dispatch',
-      source,
-      workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
-      bindings
-    }
+    source,
+    workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+    bindings
   });
 }
 
@@ -2009,13 +2006,10 @@ fn main(
   ${props.main}
 }`;
   graph.add({
-    type: 'compute',
+    command: 'dispatch',
     id: props.id,
-    command: {
-      op: 'dispatch',
-      source,
-      workgroups: [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z],
-      bindings: entries.map(([name, {view, usage}]) => ({name, buffer: view, usage}))
-    }
+    source,
+    workgroups: [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z],
+    bindings: entries.map(([name, {view, usage}]) => ({name, buffer: view, usage}))
   });
 }

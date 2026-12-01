@@ -407,20 +407,17 @@ for (const asynchronous of [false, true]) {
         })
       );
     graph.add({
-      type: 'render',
+      command: 'drawFullscreen',
       id: 'fill',
       inputs: {uniforms: {color: {source: color}}},
       attachments: {
         colorAttachments: [multisampled || resolved],
         resolveTargets: multisampled ? [resolved] : undefined
       },
-      command: {
-        op: 'drawFullscreen',
-        fragment: {
-          entryPoint: 'fill',
-          source: `@group(0) @binding(0) var<uniform> color: vec4f;
+      fragment: {
+        entryPoint: 'fill',
+        source: `@group(0) @binding(0) var<uniform> color: vec4f;
           @fragment fn fill(@location(0) uv: vec2f) -> @location(0) vec4f {return color;}`
-        }
       }
     });
     const compiled = asynchronous ? await graph.compileAsync() : graph.compile();

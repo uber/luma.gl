@@ -71,6 +71,7 @@ export type GPUCoreNumberProps = Omit<
 
 /** Compute per-vertex core numbers and optional graph degeneracy. */
 export const gpuCoreNumber = {
+  /** Adds core-number computation and returns the GPU-resident result. */
   [gpuCommandGraphContribution]<Parameters>(
     graph: GPUCommandGraph<Parameters>,
     props: GPUCoreNumberProps
@@ -104,6 +105,7 @@ export type GPULocalClusteringCoefficientProps = Omit<
 
 /** Count closed neighbor pairs and compute local clustering coefficients. */
 export const gpuLocalClusteringCoefficient = {
+  /** Adds local clustering and returns the coefficients and triangle counts. */
   [gpuCommandGraphContribution]<Parameters>(
     graph: GPUCommandGraph<Parameters>,
     props: GPULocalClusteringCoefficientProps
@@ -138,6 +140,7 @@ export type GPUModularityContributionProps = Omit<
 /** Score existing communities against the original edge columns. */
 export const gpuModularity = {
   ...namedModularity,
+  /** Adds modularity evaluation and returns its score and diagnostics. */
   [gpuCommandGraphContribution]<Parameters>(
     graph: GPUCommandGraph<Parameters>,
     props: GPUModularityContributionProps
@@ -175,6 +178,7 @@ export type GPUOptimizeModularityProps = Omit<
 
 /** Optimize a partition and publish its modularity in the same graph. */
 export const gpuOptimizeModularity = {
+  /** Adds modularity optimization and returns the resulting community assignments and metrics. */
   [gpuCommandGraphContribution]<Parameters>(
     graph: GPUCommandGraph<Parameters>,
     props: GPUOptimizeModularityProps

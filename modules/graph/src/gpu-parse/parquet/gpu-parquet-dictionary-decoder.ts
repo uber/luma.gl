@@ -174,7 +174,7 @@ function addDecodePass<Parameters>(
 ): void {
   const source = getGPUParquetDictionaryShaderSource(decoder, dispatchLayout);
   graph.add({
-    type: 'compute',
+    command: 'dispatch',
     id: decoder.id,
     workload: {
       operation: 'GPUParquetDictionaryDecoder',
@@ -186,16 +186,13 @@ function addDecodePass<Parameters>(
         decoder.stats.valueCount * Uint32Array.BYTES_PER_ELEMENT,
       writeByteLength: decoder.stats.outputByteLength
     },
-    command: {
-      op: 'dispatch',
-      source,
-      workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
-      bindings: [
-        {name: 'dictionaryWords', buffer: decoder.dictionary, usage: 'storage-read'},
-        {name: 'dictionaryIndices', buffer: decoder.indices, usage: 'storage-read'},
-        {name: 'outputWords', buffer: decoder.output, usage: 'storage-write'}
-      ]
-    }
+    source,
+    workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+    bindings: [
+      {name: 'dictionaryWords', buffer: decoder.dictionary, usage: 'storage-read'},
+      {name: 'dictionaryIndices', buffer: decoder.indices, usage: 'storage-read'},
+      {name: 'outputWords', buffer: decoder.output, usage: 'storage-write'}
+    ]
   });
 }
 

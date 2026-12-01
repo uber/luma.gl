@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUGraphDispatchNode} from '../gpu-core/gpu-declarative-command';
 import type {
   GPUCommandGraph,
   GPUGraphBufferUsage,
@@ -359,11 +358,11 @@ function addMeasurementPass<Parameters>(
     return {name, buffer: view, usage};
   });
   const source = makeShader(locations);
-  const command: GPUGraphDispatchNode<Parameters>['command'] = {
-    op: 'dispatch',
+  graph.add({
+    command: 'dispatch',
+    id,
     source,
     bindings: operands,
     workgroups: dispatch
-  };
-  graph.add({type: 'compute', id, command});
+  });
 }

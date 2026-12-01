@@ -55,6 +55,7 @@ export class GPURenderInputs {
   private readonly uniforms: NonNullable<GPURenderInputsProps['uniforms']>;
   private readonly samplers: NonNullable<GPURenderInputsProps['samplers']>;
 
+  /** Captures named shader resources that will be resolved against graph bindings at encode time. */
   constructor(props: GPURenderInputsProps) {
     this.attributes = copyEntries(props.attributes);
     this.storage = copyEntries(props.storage);

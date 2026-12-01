@@ -165,7 +165,7 @@ function addDecodePass<Parameters>(
 ): void {
   const source = getGPUParquetRleBitPackedShaderSource(decoder, dispatchLayout);
   graph.add({
-    type: 'compute',
+    command: 'dispatch',
     id: decoder.id,
     workload: {
       operation: 'GPUParquetRleBitPackedDecoder',
@@ -181,16 +181,13 @@ function addDecodePass<Parameters>(
         decoder.runCount * PARQUET_RLE_RUN_DESCRIPTOR_WORDS * Uint32Array.BYTES_PER_ELEMENT,
       writeByteLength: decoder.valueCount * Uint32Array.BYTES_PER_ELEMENT
     },
-    command: {
-      op: 'dispatch',
-      source,
-      workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
-      bindings: [
-        {name: 'inputWords', buffer: decoder.input, usage: 'storage-read'},
-        {name: 'descriptors', buffer: decoder.runDescriptors, usage: 'storage-read'},
-        {name: 'outputValues', buffer: decoder.output, usage: 'storage-write'}
-      ]
-    }
+    source,
+    workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+    bindings: [
+      {name: 'inputWords', buffer: decoder.input, usage: 'storage-read'},
+      {name: 'descriptors', buffer: decoder.runDescriptors, usage: 'storage-read'},
+      {name: 'outputValues', buffer: decoder.output, usage: 'storage-write'}
+    ]
   });
 }
 

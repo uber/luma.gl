@@ -445,14 +445,11 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
   ];
 
   graph.add({
-    type: 'compute',
+    command: 'dispatch',
     id: `${interaction.id}-policy`,
-    command: {
-      op: 'dispatch',
-      source,
-      workgroups: [dispatch.x, dispatch.y, dispatch.z],
-      bindings: getDispatchBufferBindings(bindings, resources)
-    }
+    source,
+    workgroups: [dispatch.x, dispatch.y, dispatch.z],
+    bindings: getDispatchBufferBindings(bindings, resources)
   });
 }
 

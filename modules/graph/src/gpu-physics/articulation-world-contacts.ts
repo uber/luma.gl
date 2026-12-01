@@ -102,18 +102,15 @@ export function addArticulationWorldContacts<P>(
     }
     }`;
     graph.add({
-      type: 'compute',
+      command: 'dispatch',
       id: id + (gather ? '-gather-boxes' : '-apply-pad-impulses'),
-      command: {
-        op: 'dispatch',
-        source,
-        workgroups: [Math.ceil(count / (indexed ? 8 : 64)), 1, 1],
-        bindings: names.map((name, index) => ({
-          name,
-          buffer: handles[index],
-          usage: writable[index] ? 'storage-read-write' : 'storage-read'
-        }))
-      }
+      source,
+      workgroups: [Math.ceil(count / (indexed ? 8 : 64)), 1, 1],
+      bindings: names.map((name, index) => ({
+        name,
+        buffer: handles[index],
+        usage: writable[index] ? 'storage-read-write' : 'storage-read'
+      }))
     });
   };
   transfer(true);

@@ -300,7 +300,7 @@ function addPass<Parameters>(
 ): void {
   const workgroupCount = Math.ceil(props.length / GPU_PARQUET_DELTA_BYTE_ARRAY_WORKGROUP_SIZE);
   graph.add({
-    type: 'compute',
+    command: 'dispatch',
     id: props.id,
     workload: {
       operation: props.operation,
@@ -314,12 +314,9 @@ function addPass<Parameters>(
         .filter(binding => binding[2] === 'storage-write')
         .reduce((sum, binding) => sum + binding[1].length * 4, 0)
     },
-    command: {
-      op: 'dispatch',
-      source: props.source,
-      workgroups: [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z],
-      bindings: props.bindings.map(([name, buffer, usage]) => ({name, buffer, usage}))
-    }
+    source: props.source,
+    workgroups: [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z],
+    bindings: props.bindings.map(([name, buffer, usage]) => ({name, buffer, usage}))
   });
 }
 

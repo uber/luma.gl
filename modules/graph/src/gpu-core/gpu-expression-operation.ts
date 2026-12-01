@@ -312,7 +312,12 @@ export function getGPUExpressionFormat(
 
 /** Describe a named numeric graph expression. */
 export const gpuExpression = {
+  /** Semantic discriminator for this operation in planning and diagnostics. */
   type: 'expression',
+  /**
+   * Derives vector and scalar reads, result format, and output shape from the configured
+   * expression.
+   */
   getContract(
     props: GPUExpressionProps
   ): GPUGraphOperationContract & {[parsedExpression]?: GPUExpression} {
@@ -350,6 +355,10 @@ export const gpuExpression = {
       ]
     };
   },
+  /**
+   * Creates an expression step with the expression, output name, and optional configuration
+   * captured for later lowering.
+   */
   bind(props: GPUExpressionProps): GPUExpressionOperation {
     return new GPUExpressionOperation(props);
   }

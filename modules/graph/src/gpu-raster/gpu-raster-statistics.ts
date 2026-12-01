@@ -193,13 +193,10 @@ export class GPURasterStatistics {
 
     graph.add({
       id: `${this.id}-prepare`,
-      type: 'compute',
-      command: {
-        op: 'dispatch',
-        workgroups: [dispatchSize[0], dispatchSize[1], 1],
-        source: this.getPreparationShader(calibratedValues, resolvedValidity),
-        bindings
-      }
+      command: 'dispatch',
+      workgroups: [dispatchSize[0], dispatchSize[1], 1],
+      source: this.getPreparationShader(calibratedValues, resolvedValidity),
+      bindings
     });
   }
 
@@ -249,11 +246,9 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
   private addMeanPass<Parameters>(graph: GPUCommandGraph<Parameters>): void {
     graph.add({
       id: `${this.id}-mean`,
-      type: 'compute',
-      command: {
-        op: 'dispatch',
-        workgroups: [1, 1, 1],
-        source: /* wgsl */ `
+      command: 'dispatch',
+      workgroups: [1, 1, 1],
+      source: /* wgsl */ `
 @group(0) @binding(0) var<storage, read> countValues: array<u32>;
 @group(0) @binding(1) var<storage, read> sumValues: array<f32>;
 @group(0) @binding(2) var<storage, read_write> meanValues: array<f32>;
@@ -264,12 +259,11 @@ fn main() {
   let sum = sumValues[${getViewElementOffset(this.sum)}u];
   meanValues[${getViewElementOffset(this.mean)}u] = select(0.0, sum / f32(max(count, 1u)), count > 0u);
 }`,
-        bindings: [
-          {name: 'countValues', buffer: this.count, usage: 'storage-read'},
-          {name: 'sumValues', buffer: this.sum, usage: 'storage-read'},
-          {name: 'meanValues', buffer: this.mean, usage: 'storage-write'}
-        ]
-      }
+      bindings: [
+        {name: 'countValues', buffer: this.count, usage: 'storage-read'},
+        {name: 'sumValues', buffer: this.sum, usage: 'storage-read'},
+        {name: 'meanValues', buffer: this.mean, usage: 'storage-write'}
+      ]
     });
   }
 }

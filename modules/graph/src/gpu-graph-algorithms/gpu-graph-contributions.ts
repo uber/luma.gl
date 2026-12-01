@@ -50,7 +50,9 @@ import {
 
 /** Borrow source edges and allocate enough CSR entries for all adjacencies by default. */
 export type GPUGraphTopologyProps = {
+  /** Optional ID prefix for topology resources and command nodes. */
   id: string;
+  /** Logical directed edge input used to construct the GPU topology. */
   graph: GPUGraphAlgorithmsTopologyProps['graph'];
   /** Maximum entries per direction. The topology reports overflow if this is exceeded. */
   capacity?: number;
@@ -60,6 +62,7 @@ export type GPUGraphTopologyProps = {
 
 /** Build shared CSR topology inside the enclosing command graph. */
 export const gpuGraphTopology = {
+  /** Adds topology construction to the supplied command graph and returns its adjacency resources. */
   [gpuCommandGraphContribution]<Parameters>(
     commandGraph: GPUCommandGraph<Parameters>,
     {
@@ -152,6 +155,7 @@ export type GPUVertexDegreeResult = Pick<GPUGraphAlgorithmsDegreeProps, 'output'
 /** Count degrees using named CSR values or a concrete shared topology. */
 export const gpuVertexDegree = {
   ...namedVertexDegree,
+  /** Adds vertex degree computation and exposes the configured result vector. */
   [gpuCommandGraphContribution]<Parameters>(
     commandGraph: GPUCommandGraph<Parameters>,
     props: GPUVertexDegreeContributionProps
@@ -207,6 +211,7 @@ export type GPULabelPropagationResult = GPUConnectedComponentsResult;
 /** Label weak components using named CSR values or a concrete shared topology. */
 export const gpuConnectedComponents = {
   ...namedConnectedComponents,
+  /** Adds connected-components work and returns its labels and convergence result. */
   [gpuCommandGraphContribution]<Parameters>(
     commandGraph: GPUCommandGraph<Parameters>,
     props: GPUConnectedComponentsContributionProps
@@ -217,6 +222,7 @@ export const gpuConnectedComponents = {
 
 /** Label communities without rebuilding the shared CSR topology. */
 export const gpuLabelPropagation = {
+  /** Adds label propagation and returns the community labels and convergence result. */
   [gpuCommandGraphContribution]<Parameters>(
     commandGraph: GPUCommandGraph<Parameters>,
     props: GPULabelPropagationProps
@@ -272,6 +278,7 @@ export type GPUBreadthFirstSearchResult = Required<
 
 /** Publish vertex-aligned hop distance, predecessor, and reachability values. */
 export const gpuBreadthFirstSearch = {
+  /** Adds a bounded breadth-first traversal and returns its distances and predecessors. */
   [gpuCommandGraphContribution]<Parameters>(
     commandGraph: GPUCommandGraph<Parameters>,
     props: GPUBreadthFirstSearchProps
@@ -317,6 +324,7 @@ export type GPUPageRankResult = Pick<GPUGraphAlgorithmsPageRankProps, 'output' |
 
 /** Contribute PageRank without rebuilding topology or allocating destinations in application code. */
 export const gpuPageRank = {
+  /** Adds the configured PageRank iterations and returns their GPU-resident results. */
   [gpuCommandGraphContribution]<Parameters>(
     commandGraph: GPUCommandGraph<Parameters>,
     {includeResidual, ...props}: GPUPageRankProps
@@ -377,6 +385,7 @@ export type GPUStepForceLayoutResult = {
 
 /** Advance exact or spatial force layout without rebuilding CSR or submitting commands. */
 export const gpuStepForceLayout = {
+  /** Adds a force-layout step and returns the resulting position and velocity resources. */
   [gpuCommandGraphContribution]<Parameters>(
     commandGraph: GPUCommandGraph<Parameters>,
     {id, layout: configuration, spatial}: GPUStepForceLayoutProps

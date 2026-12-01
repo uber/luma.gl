@@ -10,8 +10,11 @@ import type {GPUGraphOperationContract} from './gpu-operation-contract';
 import {getGPUOperationValueName} from './gpu-operation-contract';
 import type {GPUGraphTextureUsage, GPUGraphTextureViewProps} from './gpu-command-graph';
 
+/** Caller-supplied texture or texture view bound to a logical graph value. */
 export type GPUGraphTextureBinding = Texture | TextureView;
+/** Value returned for one selected result, according to its type and requested residency. */
 export type GPUGraphOutput = CPUVector | GPUVector | GPUGraphTextureBinding;
+/** Selected graph outputs indexed by their logical result IDs. */
 export type GPUGraphOutputs = Record<string, GPUGraphOutput>;
 
 /** Selected view geometry, without creating another view. @internal */

@@ -151,7 +151,7 @@ function addUnpackPass<Parameters>(
   const source = getGPUParquetDeltaBinaryPackedInt64ShaderSource(props, dispatchLayout);
   const workgroupCount = Math.ceil(props.valueCount / WORKGROUP_SIZE);
   graph.add({
-    type: 'compute',
+    command: 'dispatch',
     id: props.id ?? 'gpu-parquet-delta-binary-packed-int64-unpack',
     workload: {
       operation: 'GPUParquetDeltaBinaryPackedInt64Unpacker',
@@ -165,17 +165,14 @@ function addUnpackPass<Parameters>(
           Uint32Array.BYTES_PER_ELEMENT,
       writeByteLength: props.valueCount * 2 * Uint32Array.BYTES_PER_ELEMENT
     },
-    command: {
-      op: 'dispatch',
-      source,
-      workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
-      bindings: [
-        {name: 'inputWords', buffer: props.input, usage: 'storage-read'},
-        {name: 'descriptors', buffer: props.miniBlockDescriptors, usage: 'storage-read'},
-        {name: 'outputLow', buffer: props.outputDeltaLow, usage: 'storage-write'},
-        {name: 'outputHigh', buffer: props.outputDeltaHigh, usage: 'storage-write'}
-      ]
-    }
+    source,
+    workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+    bindings: [
+      {name: 'inputWords', buffer: props.input, usage: 'storage-read'},
+      {name: 'descriptors', buffer: props.miniBlockDescriptors, usage: 'storage-read'},
+      {name: 'outputLow', buffer: props.outputDeltaLow, usage: 'storage-write'},
+      {name: 'outputHigh', buffer: props.outputDeltaHigh, usage: 'storage-write'}
+    ]
   });
 }
 

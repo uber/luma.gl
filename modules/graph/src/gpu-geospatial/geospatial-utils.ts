@@ -432,16 +432,13 @@ export function addGeospatialPass<Parameters>(
     const assembled = assembleComputeKernel(graph.device, {id: props.id, source: props.source});
     const {x, y, z} = props.dispatchLayout;
     graph.add({
-      type: 'compute',
+      command: 'dispatch',
       id: props.id,
       ...(props.operation ? {workload: {operation: props.operation}} : {}),
-      command: {
-        op: 'dispatch',
-        source: assembled.source,
-        entryPoint: assembled.entryPoint,
-        workgroups: [x, y, z],
-        bindings: getDispatchBufferBindings(props.bindings, props.resources)
-      }
+      source: assembled.source,
+      entryPoint: assembled.entryPoint,
+      workgroups: [x, y, z],
+      bindings: getDispatchBufferBindings(props.bindings, props.resources)
     });
     return;
   }

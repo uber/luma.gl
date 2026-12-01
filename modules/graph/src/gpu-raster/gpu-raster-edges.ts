@@ -274,18 +274,15 @@ export class GPURasterGradientMagnitude {
     ];
     const node = lowerDispatchCommand<Parameters>({
       id: `${this.id}-magnitude`,
-      type: 'compute',
-      command: {
-        op: 'dispatch',
-        workgroups: [dispatchSize[0], dispatchSize[1], 1],
-        source: this.getMagnitudeShaderSource(
-          horizontalValues,
-          verticalValues,
-          horizontalValidity,
-          verticalValidity
-        ),
-        bindings
-      }
+      command: 'dispatch',
+      workgroups: [dispatchSize[0], dispatchSize[1], 1],
+      source: this.getMagnitudeShaderSource(
+        horizontalValues,
+        verticalValues,
+        horizontalValidity,
+        verticalValidity
+      ),
+      bindings
     });
     return [...horizontal.getCommandNodes(graph), ...vertical.getCommandNodes(graph), node];
   }

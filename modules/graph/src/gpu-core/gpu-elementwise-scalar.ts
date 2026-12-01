@@ -101,7 +101,7 @@ fn main(
 `;
     const nodes = [
       lowerDispatchCommand<Parameters>({
-        type: 'compute',
+        command: 'dispatch',
         id: this.id,
         workload: {
           operation: 'GPUVectorScalarMADD',
@@ -111,35 +111,30 @@ fn main(
           readByteLength: input.length * 8 + 4,
           writeByteLength: output.length * 4
         },
-        command: {
-          op: 'dispatch',
-          source,
-          workgroups: [layout.x, layout.y, layout.z],
-          bindings: [
-            ...(input === output
-              ? []
-              : [
-                  {name: 'inputValues', buffer: input, usage: 'storage-read' as const, location: 0}
-                ]),
-            ...(addend === output
-              ? []
-              : [
-                  {
-                    name: 'addendValues',
-                    buffer: addend,
-                    usage: 'storage-read' as const,
-                    location: 1
-                  }
-                ]),
-            {
-              name: 'outputValues',
-              buffer: output,
-              usage: input === output || addend === output ? 'storage-read-write' : 'storage-write',
-              location: 2
-            },
-            {name: 'gpuValues', buffer: arenaBuffer, usage: 'storage-read', location: 3}
-          ]
-        }
+        source,
+        workgroups: [layout.x, layout.y, layout.z],
+        bindings: [
+          ...(input === output
+            ? []
+            : [{name: 'inputValues', buffer: input, usage: 'storage-read' as const, location: 0}]),
+          ...(addend === output
+            ? []
+            : [
+                {
+                  name: 'addendValues',
+                  buffer: addend,
+                  usage: 'storage-read' as const,
+                  location: 1
+                }
+              ]),
+          {
+            name: 'outputValues',
+            buffer: output,
+            usage: input === output || addend === output ? 'storage-read-write' : 'storage-write',
+            location: 2
+          },
+          {name: 'gpuValues', buffer: arenaBuffer, usage: 'storage-read', location: 3}
+        ]
       })
     ];
     return gate ? gateGPUCommandNodes(graph, nodes, gate.active) : nodes;

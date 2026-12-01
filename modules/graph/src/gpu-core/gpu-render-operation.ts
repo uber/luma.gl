@@ -53,7 +53,9 @@ export class GPURenderOperation<Parameters = unknown> {
 
 /** Describe render nodes using the resources of the destination graph. */
 export const gpuRender = {
+  /** Semantic discriminator for this operation in planning and diagnostics. */
   type: 'render-operation',
+  /** Creates a semantic render step with its declared resources and render encoding callback. */
   bind<Parameters = unknown>(props: GPURenderProps<Parameters>): GPURenderOperation<Parameters> {
     return new GPURenderOperation<Parameters>(props);
   }

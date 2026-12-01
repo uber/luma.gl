@@ -257,7 +257,7 @@ function addGPUTransposePass<Parameters>(
   const source = getGPUTransposeShaderSource(transpose, dispatchLayout, region);
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      type: 'compute',
+      command: 'dispatch',
       id: transpose.id,
       workload: {
         operation: 'GPUTranspose',
@@ -268,15 +268,12 @@ function addGPUTransposePass<Parameters>(
         readByteLength: region.elementCount * Uint32Array.BYTES_PER_ELEMENT,
         writeByteLength: region.elementCount * Uint32Array.BYTES_PER_ELEMENT
       },
-      command: {
-        op: 'dispatch',
-        source,
-        workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
-        bindings: [
-          {name: 'inputValues', buffer: transpose.input, usage: 'storage-read'},
-          {name: 'outputValues', buffer: transpose.output, usage: 'storage-write'}
-        ]
-      }
+      source,
+      workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+      bindings: [
+        {name: 'inputValues', buffer: transpose.input, usage: 'storage-read'},
+        {name: 'outputValues', buffer: transpose.output, usage: 'storage-write'}
+      ]
     })
   );
 

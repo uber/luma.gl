@@ -222,23 +222,20 @@ function createFFT2DPasses<Parameters>(
     ] as const;
     nodes.push(
       lowerDispatchCommand<Parameters>({
-        type: 'compute',
+        command: 'dispatch',
         id: passId,
         workload: {
           commandCount: 1,
           maximumWorkgroupCount: workgroups[0] * workgroups[1] * batchCount,
           maximumInvocationCount: workgroups[0] * workgroups[1] * batchCount * 64
         },
-        command: {
-          op: 'dispatch',
-          source: GPU_FFT2D_SHADER,
-          workgroups: workgroups,
-          bindings: [
-            {name: 'inputValues', buffer: passInput, usage: 'storage-read'},
-            {name: 'outputValues', buffer: destination, usage: 'storage-write'},
-            {name: 'parameters', data, usage: 'uniform'}
-          ]
-        }
+        source: GPU_FFT2D_SHADER,
+        workgroups: workgroups,
+        bindings: [
+          {name: 'inputValues', buffer: passInput, usage: 'storage-read'},
+          {name: 'outputValues', buffer: destination, usage: 'storage-write'},
+          {name: 'parameters', data, usage: 'uniform'}
+        ]
       })
     );
     source = destination;

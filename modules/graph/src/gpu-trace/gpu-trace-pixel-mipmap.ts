@@ -740,7 +740,7 @@ function addPixelComputePass<Parameters>(
   }
 ): void {
   graph.add({
-    type: 'compute',
+    command: 'dispatch',
     id: props.id,
     workload: {
       operation: props.operation,
@@ -749,12 +749,9 @@ function addPixelComputePass<Parameters>(
       maximumInvocationCount:
         props.dispatch.x * props.dispatch.y * props.dispatch.z * PIXEL_MIPMAP_WORKGROUP_SIZE
     },
-    command: {
-      op: 'dispatch',
-      source: props.source,
-      workgroups: [props.dispatch.x, props.dispatch.y, props.dispatch.z],
-      bindings: getDispatchBufferBindings(props.bindings, props.resources)
-    }
+    source: props.source,
+    workgroups: [props.dispatch.x, props.dispatch.y, props.dispatch.z],
+    bindings: getDispatchBufferBindings(props.bindings, props.resources)
   });
 }
 
@@ -1063,7 +1060,7 @@ fn considerCandidate(position: u32, pixelStart: f32, requireOverlap: bool, curre
     ...(selection ? [{buffer: selection, usage: 'storage-read' as const}] : [])
   ];
   graph.add({
-    type: 'compute',
+    command: 'dispatch',
     id: `${mipmap.id}-representatives`,
     workload: {
       operation: 'GPUTracePixelMipmap',
@@ -1071,12 +1068,9 @@ fn considerCandidate(position: u32, pixelStart: f32, requireOverlap: bool, curre
       maximumWorkgroupCount: dispatch.x * dispatch.y * dispatch.z,
       maximumInvocationCount: dispatch.x * dispatch.y * dispatch.z * PIXEL_MIPMAP_WORKGROUP_SIZE
     },
-    command: {
-      op: 'dispatch',
-      source,
-      workgroups: [dispatch.x, dispatch.y, dispatch.z],
-      bindings: getDispatchBufferBindings(bindings, resources)
-    }
+    source,
+    workgroups: [dispatch.x, dispatch.y, dispatch.z],
+    bindings: getDispatchBufferBindings(bindings, resources)
   });
 }
 

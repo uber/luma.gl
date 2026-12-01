@@ -531,31 +531,28 @@ class VolumetricFireState {
     uniforms: GPUGraphBufferHandle
   ): void {
     graph.add({
-      type: 'compute',
+      command: 'dispatch',
       id,
-      command: {
-        op: 'dispatch',
-        source: VOLUMETRIC_FIRE_VELOCITY_ADVECTION_SHADER,
-        workgroups: getVolumeWorkgroups(this.dimensions),
-        bindings: [
-          {name: 'velocityInput', texture: velocityInput, usage: 'sampled', sampleType: 'float'},
-          {
-            name: 'combustionInput',
-            texture: combustionInput,
-            usage: 'sampled',
-            sampleType: 'float'
-          },
-          {
-            name: 'obstacleTexture',
-            texture: obstacleTexture,
-            usage: 'sampled',
-            sampleType: 'float'
-          },
-          {name: 'volumeSampler', sampler: this.volumeSampler},
-          {name: 'velocityOutput', texture: velocityOutput, usage: 'storage-write'},
-          {name: 'uniforms', buffer: uniforms, usage: 'uniform'}
-        ]
-      }
+      source: VOLUMETRIC_FIRE_VELOCITY_ADVECTION_SHADER,
+      workgroups: getVolumeWorkgroups(this.dimensions),
+      bindings: [
+        {name: 'velocityInput', texture: velocityInput, usage: 'sampled', sampleType: 'float'},
+        {
+          name: 'combustionInput',
+          texture: combustionInput,
+          usage: 'sampled',
+          sampleType: 'float'
+        },
+        {
+          name: 'obstacleTexture',
+          texture: obstacleTexture,
+          usage: 'sampled',
+          sampleType: 'float'
+        },
+        {name: 'volumeSampler', sampler: this.volumeSampler},
+        {name: 'velocityOutput', texture: velocityOutput, usage: 'storage-write'},
+        {name: 'uniforms', buffer: uniforms, usage: 'uniform'}
+      ]
     });
   }
 
@@ -569,25 +566,22 @@ class VolumetricFireState {
     uniforms: GPUGraphBufferHandle
   ): void {
     graph.add({
-      type: 'compute',
+      command: 'dispatch',
       id,
-      command: {
-        op: 'dispatch',
-        source: VOLUMETRIC_FIRE_DIVERGENCE_PRESSURE_CLEAR_SHADER,
-        workgroups: getVolumeWorkgroups(this.dimensions),
-        bindings: [
-          {name: 'velocityInput', texture: velocityInput, usage: 'sampled', sampleType: 'float'},
-          {
-            name: 'obstacleTexture',
-            texture: obstacleTexture,
-            usage: 'sampled',
-            sampleType: 'float'
-          },
-          {name: 'divergenceOutput', texture: divergenceOutput, usage: 'storage-write'},
-          {name: 'pressureOutput', texture: pressureOutput, usage: 'storage-write'},
-          {name: 'uniforms', buffer: uniforms, usage: 'uniform'}
-        ]
-      }
+      source: VOLUMETRIC_FIRE_DIVERGENCE_PRESSURE_CLEAR_SHADER,
+      workgroups: getVolumeWorkgroups(this.dimensions),
+      bindings: [
+        {name: 'velocityInput', texture: velocityInput, usage: 'sampled', sampleType: 'float'},
+        {
+          name: 'obstacleTexture',
+          texture: obstacleTexture,
+          usage: 'sampled',
+          sampleType: 'float'
+        },
+        {name: 'divergenceOutput', texture: divergenceOutput, usage: 'storage-write'},
+        {name: 'pressureOutput', texture: pressureOutput, usage: 'storage-write'},
+        {name: 'uniforms', buffer: uniforms, usage: 'uniform'}
+      ]
     });
   }
 
@@ -601,35 +595,32 @@ class VolumetricFireState {
     uniforms: GPUGraphBufferHandle
   ): void {
     graph.add({
-      type: 'compute',
+      command: 'dispatch',
       id,
-      command: {
-        op: 'dispatch',
-        source: VOLUMETRIC_FIRE_PRESSURE_JACOBI_SHADER,
-        workgroups: getVolumeWorkgroups(this.dimensions),
-        bindings: [
-          {
-            name: 'pressureInput',
-            texture: pressureInput,
-            usage: 'sampled',
-            sampleType: 'unfilterable-float'
-          },
-          {
-            name: 'divergenceInput',
-            texture: divergenceInput,
-            usage: 'sampled',
-            sampleType: 'unfilterable-float'
-          },
-          {
-            name: 'obstacleTexture',
-            texture: obstacleTexture,
-            usage: 'sampled',
-            sampleType: 'float'
-          },
-          {name: 'pressureOutput', texture: pressureOutput, usage: 'storage-write'},
-          {name: 'uniforms', buffer: uniforms, usage: 'uniform'}
-        ]
-      }
+      source: VOLUMETRIC_FIRE_PRESSURE_JACOBI_SHADER,
+      workgroups: getVolumeWorkgroups(this.dimensions),
+      bindings: [
+        {
+          name: 'pressureInput',
+          texture: pressureInput,
+          usage: 'sampled',
+          sampleType: 'unfilterable-float'
+        },
+        {
+          name: 'divergenceInput',
+          texture: divergenceInput,
+          usage: 'sampled',
+          sampleType: 'unfilterable-float'
+        },
+        {
+          name: 'obstacleTexture',
+          texture: obstacleTexture,
+          usage: 'sampled',
+          sampleType: 'float'
+        },
+        {name: 'pressureOutput', texture: pressureOutput, usage: 'storage-write'},
+        {name: 'uniforms', buffer: uniforms, usage: 'uniform'}
+      ]
     });
   }
 
@@ -643,30 +634,27 @@ class VolumetricFireState {
     uniforms: GPUGraphBufferHandle
   ): void {
     graph.add({
-      type: 'compute',
+      command: 'dispatch',
       id,
-      command: {
-        op: 'dispatch',
-        source: VOLUMETRIC_FIRE_PRESSURE_PROJECTION_SHADER,
-        workgroups: getVolumeWorkgroups(this.dimensions),
-        bindings: [
-          {name: 'velocityInput', texture: velocityInput, usage: 'sampled', sampleType: 'float'},
-          {
-            name: 'pressureInput',
-            texture: pressureInput,
-            usage: 'sampled',
-            sampleType: 'unfilterable-float'
-          },
-          {
-            name: 'obstacleTexture',
-            texture: obstacleTexture,
-            usage: 'sampled',
-            sampleType: 'float'
-          },
-          {name: 'velocityOutput', texture: velocityOutput, usage: 'storage-write'},
-          {name: 'uniforms', buffer: uniforms, usage: 'uniform'}
-        ]
-      }
+      source: VOLUMETRIC_FIRE_PRESSURE_PROJECTION_SHADER,
+      workgroups: getVolumeWorkgroups(this.dimensions),
+      bindings: [
+        {name: 'velocityInput', texture: velocityInput, usage: 'sampled', sampleType: 'float'},
+        {
+          name: 'pressureInput',
+          texture: pressureInput,
+          usage: 'sampled',
+          sampleType: 'unfilterable-float'
+        },
+        {
+          name: 'obstacleTexture',
+          texture: obstacleTexture,
+          usage: 'sampled',
+          sampleType: 'float'
+        },
+        {name: 'velocityOutput', texture: velocityOutput, usage: 'storage-write'},
+        {name: 'uniforms', buffer: uniforms, usage: 'uniform'}
+      ]
     });
   }
 
@@ -680,31 +668,28 @@ class VolumetricFireState {
     uniforms: GPUGraphBufferHandle
   ): void {
     graph.add({
-      type: 'compute',
+      command: 'dispatch',
       id,
-      command: {
-        op: 'dispatch',
-        source: VOLUMETRIC_FIRE_COMBUSTION_ADVECTION_SHADER,
-        workgroups: getVolumeWorkgroups(this.dimensions),
-        bindings: [
-          {
-            name: 'combustionInput',
-            texture: combustionInput,
-            usage: 'sampled',
-            sampleType: 'float'
-          },
-          {name: 'velocityInput', texture: velocityInput, usage: 'sampled', sampleType: 'float'},
-          {
-            name: 'obstacleTexture',
-            texture: obstacleTexture,
-            usage: 'sampled',
-            sampleType: 'float'
-          },
-          {name: 'volumeSampler', sampler: this.volumeSampler},
-          {name: 'combustionOutput', texture: combustionOutput, usage: 'storage-write'},
-          {name: 'uniforms', buffer: uniforms, usage: 'uniform'}
-        ]
-      }
+      source: VOLUMETRIC_FIRE_COMBUSTION_ADVECTION_SHADER,
+      workgroups: getVolumeWorkgroups(this.dimensions),
+      bindings: [
+        {
+          name: 'combustionInput',
+          texture: combustionInput,
+          usage: 'sampled',
+          sampleType: 'float'
+        },
+        {name: 'velocityInput', texture: velocityInput, usage: 'sampled', sampleType: 'float'},
+        {
+          name: 'obstacleTexture',
+          texture: obstacleTexture,
+          usage: 'sampled',
+          sampleType: 'float'
+        },
+        {name: 'volumeSampler', sampler: this.volumeSampler},
+        {name: 'combustionOutput', texture: combustionOutput, usage: 'storage-write'},
+        {name: 'uniforms', buffer: uniforms, usage: 'uniform'}
+      ]
     });
   }
 }

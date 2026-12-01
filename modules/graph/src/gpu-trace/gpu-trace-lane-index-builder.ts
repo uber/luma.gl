@@ -674,7 +674,7 @@ function addComputationPass<Parameters>(
   }
 ): void {
   graph.add({
-    type: 'compute',
+    command: 'dispatch',
     id: props.id,
     workload: {
       operation: props.operation,
@@ -683,11 +683,8 @@ function addComputationPass<Parameters>(
       maximumInvocationCount:
         props.dispatch.x * props.dispatch.y * props.dispatch.z * LANE_INDEX_WORKGROUP_SIZE
     },
-    command: {
-      op: 'dispatch',
-      source: props.source,
-      workgroups: [props.dispatch.x, props.dispatch.y, props.dispatch.z],
-      bindings: getDispatchBufferBindings(props.bindings, props.resources)
-    }
+    source: props.source,
+    workgroups: [props.dispatch.x, props.dispatch.y, props.dispatch.z],
+    bindings: getDispatchBufferBindings(props.bindings, props.resources)
   });
 }

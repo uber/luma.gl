@@ -92,7 +92,7 @@ function createReductionLevel<Parameters>(
     getGPUShaderSubgroupStrategy(graph.device, {requiresSubgroupId: true}) === 'subgroups';
   const source = makeReductionLevelSource(props, dispatch, usesSubgroups);
   return lowerDispatchCommand<Parameters>({
-    type: 'compute',
+    command: 'dispatch',
     id: props.id,
     workload: {
       operation: 'GPUDotProductScalar',
@@ -102,23 +102,20 @@ function createReductionLevel<Parameters>(
       readByteLength: props.input.length * 4 * (props.inputB ? 2 : 1),
       writeByteLength: outputCount * 4
     },
-    command: {
-      op: 'dispatch',
-      source,
-      workgroups: [dispatch.x, dispatch.y, dispatch.z],
-      bindings: [
-        {name: 'inputValues', buffer: props.input, usage: 'storage-read'},
-        ...(props.inputB
-          ? [{name: 'inputBValues', buffer: props.inputB, usage: 'storage-read' as const}]
-          : []),
-        ...(props.output
-          ? [{name: 'outputValues', buffer: props.output, usage: 'storage-write' as const}]
-          : []),
-        ...(arenaBuffer
-          ? [{name: 'gpuValues', buffer: arenaBuffer, usage: 'storage-read-write' as const}]
-          : [])
-      ]
-    }
+    source,
+    workgroups: [dispatch.x, dispatch.y, dispatch.z],
+    bindings: [
+      {name: 'inputValues', buffer: props.input, usage: 'storage-read'},
+      ...(props.inputB
+        ? [{name: 'inputBValues', buffer: props.inputB, usage: 'storage-read' as const}]
+        : []),
+      ...(props.output
+        ? [{name: 'outputValues', buffer: props.output, usage: 'storage-write' as const}]
+        : []),
+      ...(arenaBuffer
+        ? [{name: 'gpuValues', buffer: arenaBuffer, usage: 'storage-read-write' as const}]
+        : [])
+    ]
   });
 }
 

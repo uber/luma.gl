@@ -180,7 +180,7 @@ export class GPUShaderPassKernel {
       });
     }
     context.graph.add({
-      type: 'render',
+      command: 'drawFullscreen',
       id: operation.id,
       inputs: {
         textures: Object.fromEntries(
@@ -191,7 +191,7 @@ export class GPUShaderPassKernel {
       },
       attachments: {colorAttachments: [output]},
       pass: {clearColor: [0, 0, 0, 0], clearDepth: false},
-      command: {op: 'drawFullscreen', pipeline: this.kernel.pipeline}
+      pipeline: this.kernel.pipeline
     });
   }
 

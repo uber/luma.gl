@@ -63,14 +63,11 @@ export function addGPUClusteringComputationPass<Parameters>(
     props.maxComputeWorkgroupsPerDimension ?? graph.device.limits.maxComputeWorkgroupsPerDimension
   );
   graph.add({
-    type: 'compute',
+    command: 'dispatch',
     id: props.id,
-    command: {
-      op: 'dispatch',
-      source: props.source,
-      workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
-      bindings: getDispatchBufferBindings(props.bindings, props.resources)
-    }
+    source: props.source,
+    workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+    bindings: getDispatchBufferBindings(props.bindings, props.resources)
   });
 }
 

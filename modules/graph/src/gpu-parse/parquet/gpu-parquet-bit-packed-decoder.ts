@@ -100,7 +100,7 @@ function addDecodePass<Parameters>(
   const source = getGPUParquetBitPackedShaderSource(props, dispatchLayout);
   const workgroupCount = Math.ceil(props.valueCount / GPU_PARQUET_BIT_PACKED_WORKGROUP_SIZE);
   graph.add({
-    type: 'compute',
+    command: 'dispatch',
     id: props.id ?? 'gpu-parquet-bit-packed',
     workload: {
       operation: 'GPUParquetBitPackedDecoder',
@@ -110,15 +110,12 @@ function addDecodePass<Parameters>(
       readByteLength: props.encodedByteLength,
       writeByteLength: props.valueCount * Uint32Array.BYTES_PER_ELEMENT
     },
-    command: {
-      op: 'dispatch',
-      source,
-      workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
-      bindings: [
-        {name: 'inputWords', buffer: props.input, usage: 'storage-read'},
-        {name: 'outputValues', buffer: props.output, usage: 'storage-write'}
-      ]
-    }
+    source,
+    workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+    bindings: [
+      {name: 'inputWords', buffer: props.input, usage: 'storage-read'},
+      {name: 'outputValues', buffer: props.output, usage: 'storage-write'}
+    ]
   });
 }
 

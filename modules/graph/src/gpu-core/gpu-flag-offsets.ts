@@ -116,7 +116,7 @@ fn main(@builtin(local_invocation_index) localInvocationIndex: u32) {
     : [{name: 'count', view: props.count, usage: 'storage-write' as const}];
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      type: 'compute',
+      command: 'dispatch',
       id: `${props.id}-count`,
       workload: {
         operation: 'GPUFlagOffsetsCount',
@@ -126,12 +126,9 @@ fn main(@builtin(local_invocation_index) localInvocationIndex: u32) {
         readByteLength: hasValues ? 8 : 0,
         writeByteLength: 4
       },
-      command: {
-        op: 'dispatch',
-        source,
-        workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
-        bindings: resources.map(({name, view, usage}) => ({name, buffer: view, usage}))
-      }
+      source,
+      workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+      bindings: resources.map(({name, view, usage}) => ({name, buffer: view, usage}))
     })
   );
 

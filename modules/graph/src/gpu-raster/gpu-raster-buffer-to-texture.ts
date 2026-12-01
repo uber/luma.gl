@@ -144,7 +144,7 @@ export class GPURasterBufferToTexture<
       this.height,
       this.id
     );
-    const bindings: GPUGraphDispatchNode['command']['bindings'][number][] = [
+    const bindings: GPUGraphDispatchNode['bindings'][number][] = [
       {name: 'inputValues', buffer: this.input.storage.values, usage: 'storage-read'},
       {name: 'outputTexture', texture: this.output, usage: 'storage-write'}
     ];
@@ -155,14 +155,11 @@ export class GPURasterBufferToTexture<
       bindings.push({name: 'outputValidity', buffer: this.outputValidity, usage: 'storage-write'});
     }
     graph.add({
-      type: 'compute',
+      command: 'dispatch',
       id: this.id,
-      command: {
-        op: 'dispatch',
-        source: this.getShaderSource(),
-        workgroups: [horizontalCount, verticalCount, 1],
-        bindings
-      }
+      source: this.getShaderSource(),
+      workgroups: [horizontalCount, verticalCount, 1],
+      bindings
     });
   }
 

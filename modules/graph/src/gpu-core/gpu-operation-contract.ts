@@ -17,19 +17,29 @@ export type GPUGraphOperationValueReference =
 
 /** Output topology is fixed, inherited, or sized from the row count of an input vector. */
 export type GPUGraphOperationVectorShape =
-  | ({like: string | GPUGraphVector} & (
+  | ({
+      /** Source vector reference or ID supplying the base shape and chunk layout. */
+      like: string | GPUGraphVector;
+    } & (
       | {
           /** Derives a packed, single-chunk output length from the source row count. */
           getLength?: (sourceLength: number) => number;
+          /** Only present in the other form of this descriptor. */
           getChunkLength?: never;
         }
       | {
+          /** Only present in the other form of this descriptor. */
           getLength?: never;
           /** Derives one output chunk per source chunk. */
           getChunkLength: (sourceChunkLength: number) => number;
         }
     ))
-  | {length: number; chunkLengths?: readonly number[]};
+  | {
+      /** Fixed output row count. */
+      length: number;
+      /** Optional fixed row counts per output chunk. Their sum must equal `length`. */
+      chunkLengths?: readonly number[];
+    };
 
 /** Resolve a derived size once the source length is known. @internal */
 function getDerivedGraphVectorLength(
@@ -56,8 +66,14 @@ export function getOperationVectorChunkLengths(
     : source.chunkLengths;
 }
 
+/** One logical resource access and any texture usage or vector shape needed by that access. */
 export type GPUGraphOperationValueUse = {
+  /** Logical value reference or ID used in this operation. */
   value: GPUGraphOperationValueReference;
+  /**
+   * How the operation accesses the value. Read and write accesses drive ordering and
+   * validation.
+   */
   access: 'read' | 'write' | 'read-write';
   /** Required texture access; drives allocation usage and binding validation. */
   textureUsage?: GPUGraphTextureUsage;
@@ -65,18 +81,23 @@ export type GPUGraphOperationValueUse = {
   shape?: GPUGraphOperationVectorShape;
 };
 
+/** Logical output descriptors keyed by the value IDs an operation declares. */
 export type GPUGraphOperationOutputDeclarations = Readonly<Record<string, GPUGraphValueDescriptor>>;
+/** Lookup for earlier declarations when an operation derives output formats or shapes. */
 export type GPUGraphOperationContractContext = {
+  /** Resolves the declaration of a named logical value while constructing output descriptors. */
   getValue(name: string): GPUGraphValueDescriptor;
 };
 
 /** Compiler-facing dependencies and outputs, separate from diagnostic metadata. */
 export type GPUGraphOperationContract = {
+  /** Logical value reads and writes used by validation, sizing, and dependency planning. */
   values: readonly GPUGraphOperationValueUse[];
   /** Logical results owned by this operation. Types may depend on earlier logical values. */
   outputs?:
     | GPUGraphOperationOutputDeclarations
     | ((context: GPUGraphOperationContractContext) => GPUGraphOperationOutputDeclarations);
+  /** Device features the backend must expose before executing this operation. */
   requiredFeatures?: readonly DeviceFeature[];
 };
 

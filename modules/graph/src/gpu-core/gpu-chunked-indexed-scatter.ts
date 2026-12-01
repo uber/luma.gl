@@ -267,18 +267,15 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
 }`;
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      type: 'compute',
+      command: 'dispatch',
       id: `${scatter.id}-initialize`,
-      command: {
-        op: 'dispatch',
-        source,
-        bindings: [
-          {name: 'sourceCount', buffer: scatter.sourceCount, usage: 'storage-read'},
-          {name: 'chunkState', buffer: chunkState, usage: 'storage-write'},
-          {name: 'sourceDispatchCommand', buffer: sourceDispatchCommand, usage: 'storage-write'}
-        ],
-        workgroups: [Math.ceil(chunkState.length / CHUNKED_SCATTER_WORKGROUP_SIZE), 1, 1]
-      }
+      source,
+      bindings: [
+        {name: 'sourceCount', buffer: scatter.sourceCount, usage: 'storage-read'},
+        {name: 'chunkState', buffer: chunkState, usage: 'storage-write'},
+        {name: 'sourceDispatchCommand', buffer: sourceDispatchCommand, usage: 'storage-write'}
+      ],
+      workgroups: [Math.ceil(chunkState.length / CHUNKED_SCATTER_WORKGROUP_SIZE), 1, 1]
     })
   );
 
@@ -375,19 +372,16 @@ ${getSubgroupCoalescedAtomicAddWGSL(
 }`;
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      type: 'compute',
+      command: 'dispatchIndirect',
       id: `${scatter.id}-count`,
-      command: {
-        op: 'dispatchIndirect',
-        source,
-        bindings: [
-          {name: 'sourceIds', buffer: scatter.sourceIds, usage: 'storage-read'},
-          {name: 'sourceCount', buffer: scatter.sourceCount, usage: 'storage-read'},
-          {name: 'routes', buffer: scatter.routes, usage: 'storage-read'},
-          {name: 'chunkState', buffer: chunkState, usage: 'storage-read-write'}
-        ],
-        buffer: sourceDispatchCommand
-      }
+      source,
+      bindings: [
+        {name: 'sourceIds', buffer: scatter.sourceIds, usage: 'storage-read'},
+        {name: 'sourceCount', buffer: scatter.sourceCount, usage: 'storage-read'},
+        {name: 'routes', buffer: scatter.routes, usage: 'storage-read'},
+        {name: 'chunkState', buffer: chunkState, usage: 'storage-read-write'}
+      ],
+      buffer: sourceDispatchCommand
     })
   );
 
@@ -428,17 +422,14 @@ fn main() {
 }`;
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      type: 'compute',
+      command: 'dispatch',
       id: `${scatter.id}-publish`,
-      command: {
-        op: 'dispatch',
-        source,
-        bindings: [
-          {name: 'chunkState', buffer: chunkState, usage: 'storage-read-write'},
-          {name: 'dispatchCommands', buffer: dispatchCommands, usage: 'storage-write'}
-        ],
-        workgroups: [1, 1, 1]
-      }
+      source,
+      bindings: [
+        {name: 'chunkState', buffer: chunkState, usage: 'storage-read-write'},
+        {name: 'dispatchCommands', buffer: dispatchCommands, usage: 'storage-write'}
+      ],
+      workgroups: [1, 1, 1]
     })
   );
 
@@ -566,20 +557,17 @@ ${
 }`;
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      type: 'compute',
+      command: 'dispatchIndirect',
       id: `${scatter.id}-scatter`,
-      command: {
-        op: 'dispatchIndirect',
-        source,
-        bindings: [
-          {name: 'sourceIds', buffer: scatter.sourceIds, usage: 'storage-read'},
-          {name: 'sourceCount', buffer: scatter.sourceCount, usage: 'storage-read'},
-          {name: 'routes', buffer: scatter.routes, usage: 'storage-read'},
-          {name: 'chunkState', buffer: chunkState, usage: 'storage-read-write'},
-          {name: 'outputJobs', buffer: scatter.output, usage: 'storage-write'}
-        ],
-        buffer: sourceDispatchCommand
-      }
+      source,
+      bindings: [
+        {name: 'sourceIds', buffer: scatter.sourceIds, usage: 'storage-read'},
+        {name: 'sourceCount', buffer: scatter.sourceCount, usage: 'storage-read'},
+        {name: 'routes', buffer: scatter.routes, usage: 'storage-read'},
+        {name: 'chunkState', buffer: chunkState, usage: 'storage-read-write'},
+        {name: 'outputJobs', buffer: scatter.output, usage: 'storage-write'}
+      ],
+      buffer: sourceDispatchCommand
     })
   );
 

@@ -34,6 +34,7 @@ export class GPUTextureHistory<Format extends TextureFormat = TextureFormat> {
   private destroyed = false;
   private pending = false;
 
+  /** Allocates the texture pair used to preserve previous and current frame contents. */
   constructor(device: Device, props: GPUTextureHistoryProps<Format>) {
     this.device = device;
     this.id = props.id ?? 'gpu-texture-history';

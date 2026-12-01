@@ -4,16 +4,27 @@
 
 import type {GPUGraphCompilation} from './gpu-graph-compiler';
 
+/** Compact counts and backend decisions for inspecting a lowered graph. */
 export type GPUGraphCompilationSummary = {
+  /** Identifier of the semantic graph being inspected. */
   programId: string;
+  /** Count of semantic operations including nested steps. */
   semanticOperationCount: number;
+  /** Count of concrete command-graph nodes emitted by lowering. */
   loweredNodeCount: number;
+  /** Count of recorded backend implementation choices. */
   loweringDecisionCount: number;
+  /** Number of scalar declarations in the source program. */
   scalarCount: number;
+  /** Number of vector declarations in the source program. */
   vectorCount: number;
+  /** Number of logical vectors that refer to externally supplied storage. */
   externalVectorCount: number;
+  /** Number of CPU readbacks accounted for by the lowering summary. */
   cpuReadbackCount: number;
+  /** Backend that produced the graph. */
   backend: string;
+  /** Human-readable lowering choices with their operation IDs and reasons. */
   decisions: readonly string[];
 };
 

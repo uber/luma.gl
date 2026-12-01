@@ -207,11 +207,17 @@ export class GPUGraphDataView<T extends GPUVectorFormat = GPUVectorFormat> {
   constructor(
     buffer: GPUGraphBufferHandle,
     props: {
+      /** Stored format of each row. */
       format: T;
+      /** Logical row count in this buffer range. */
       length: number;
+      /** Starting byte offset of the first row. */
       byteOffset: number;
+      /** Byte distance between consecutive rows. */
       byteStride: number;
+      /** Number of bytes occupied by one row. */
       rowByteLength: number;
+      /** Optional imported CPU validity metadata, preserved with this view. */
       nullBitmap?: Uint8Array;
     }
   ) {
@@ -257,14 +263,23 @@ export class GPUGraphVectorView<T extends GPUVectorFormat = GPUVectorFormat>
 
   /** @internal */
   constructor(props: {
+    /** Identifier for the imported graph vector. */
     id: string;
+    /** Name of the source vector. */
     name: string;
+    /** Format shared by the source chunks. */
     format: T;
+    /** Total row count. It must equal the sum of the chunk lengths. */
     length: number;
+    /** Total flattened value count across the source chunks. */
     valueLength: number;
+    /** Distance between source rows measured in format components. */
     stride: number;
+    /** Distance between source rows in bytes. */
     byteStride: number;
+    /** Number of bytes occupied by one source row. */
     rowByteLength: number;
+    /** Ordered views of the source chunks, each with matching format. */
     data: readonly GPUGraphDataView<T>[];
   }) {
     this.id = props.id;
@@ -415,7 +430,14 @@ export class GPUGraphTextureView<Format extends TextureFormat = TextureFormat> {
   /** @internal */
   constructor(
     texture: GPUGraphTextureHandle<Format>,
-    props: Required<GPUGraphTextureViewProps> & {width: number; height: number; depth: number}
+    props: Required<GPUGraphTextureViewProps> & {
+      /** Width of the first selected mip in texels. */
+      width: number;
+      /** Height of the first selected mip in texels. */
+      height: number;
+      /** Depth or array-layer count of the selected range. */
+      depth: number;
+    }
   ) {
     this.texture = texture;
     this.format = texture.format;

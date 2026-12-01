@@ -80,7 +80,7 @@ export class GPUSegmentedScan {
     };
     nodes.push(
       lowerDispatchCommand<Parameters>({
-        type: 'compute',
+        command: 'dispatch',
         id: this.id,
         kernel: {
           entryPoint: 'main',
@@ -96,16 +96,13 @@ export class GPUSegmentedScan {
           readByteLength: this.input.length * 4 + this.segmentOffsets.length * 4,
           writeByteLength: this.output.length * 4
         },
-        command: {
-          op: 'dispatch',
-          source,
-          workgroups: [dispatch.x, dispatch.y, dispatch.z],
-          bindings: [
-            {name: 'inputValues', buffer: this.input, usage: 'storage-read'},
-            {name: 'segmentOffsets', buffer: this.segmentOffsets, usage: 'storage-read'},
-            {name: 'outputValues', buffer: this.output, usage: 'storage-write'}
-          ]
-        }
+        source,
+        workgroups: [dispatch.x, dispatch.y, dispatch.z],
+        bindings: [
+          {name: 'inputValues', buffer: this.input, usage: 'storage-read'},
+          {name: 'segmentOffsets', buffer: this.segmentOffsets, usage: 'storage-read'},
+          {name: 'outputValues', buffer: this.output, usage: 'storage-write'}
+        ]
       })
     );
 

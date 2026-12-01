@@ -49,12 +49,19 @@ import {
 
 import {selectGraphOutputs, type GPUGraphCompileOptions} from './gpu-result-selection';
 
+/**
+ * Invocation inputs indexed by logical graph ID, including scalar numbers, vectors, and texture
+ * bindings.
+ */
 export type GPUGraphRunBindings = Readonly<
   Record<string, GPUVector | CPUVector | number | GPUGraphTextureBinding>
 >;
+/** Per-run input and state bindings together with optional destinations for selected results. */
 export type GPUGraphExecutionBindings<Outputs extends GPUGraphOutputs = GPUGraphOutputs> =
   GPUGraphRunOptions<Outputs> & {
+    /** Per-run values keyed by logical input ID. External storage is borrowed for the invocation. */
     inputs?: GPUGraphRunBindings;
+    /** Mutable graph state or caller-owned state vectors, keyed by their declared state IDs. */
     state?: GPUGraphStateBindings | GPUGraphState;
   };
 type CPUResultNames<Outputs> = {
@@ -63,6 +70,10 @@ type CPUResultNames<Outputs> = {
 
 /** Caller-owned GPU storage for selected results. CPU execution allocates its own results. */
 export type GPUGraphRunOptions<Outputs extends GPUGraphOutputs = GPUGraphOutputs> = {
+  /**
+   * Caller-provided GPU storage for selected outputs, keyed by output ID. CPU readback results
+   * have no output target.
+   */
   outputTargets?: [keyof Outputs] extends [never]
     ? Readonly<Record<string, never>>
     : [CPUResultNames<Outputs>] extends [never]

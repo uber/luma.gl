@@ -626,7 +626,7 @@ ${props.segmentFlags ? `var<workgroup> segmentScratch: array<u32, ${SCAN_WORKGRO
 
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      type: 'compute',
+      command: 'dispatch',
       id: props.id,
       kernel: {
         entryPoint: 'main',
@@ -650,48 +650,45 @@ ${props.segmentFlags ? `var<workgroup> segmentScratch: array<u32, ${SCAN_WORKGRO
           props.length * Uint32Array.BYTES_PER_ELEMENT +
           props.blockCount * Uint32Array.BYTES_PER_ELEMENT
       },
-      command: {
-        op: 'dispatch',
-        source,
-        workgroups: [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z],
-        bindings: [
-          {name: 'inputValues', buffer: props.input, usage: 'storage-read', location: 0},
-          {name: 'outputValues', buffer: props.output, usage: 'storage-write', location: 1},
-          ...(sumOutput
-            ? [{name: 'sumValues', buffer: sumOutput, usage: 'storage-write', location: 2} as const]
-            : []),
-          ...(props.segmentFlags
-            ? [
-                {
-                  name: 'segmentFlags',
-                  buffer: props.segmentFlags,
-                  usage: 'storage-read',
-                  location: 3
-                } as const
-              ]
-            : []),
-          ...(props.segmentPrefixes
-            ? [
-                {
-                  name: 'segmentPrefixes',
-                  buffer: props.segmentPrefixes,
-                  usage: 'storage-write',
-                  location: 4
-                } as const
-              ]
-            : []),
-          ...(segmentFlagOutput
-            ? [
-                {
-                  name: 'summarySegmentFlags',
-                  buffer: segmentFlagOutput,
-                  usage: 'storage-write',
-                  location: 5
-                } as const
-              ]
-            : [])
-        ]
-      }
+      source,
+      workgroups: [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z],
+      bindings: [
+        {name: 'inputValues', buffer: props.input, usage: 'storage-read', location: 0},
+        {name: 'outputValues', buffer: props.output, usage: 'storage-write', location: 1},
+        ...(sumOutput
+          ? [{name: 'sumValues', buffer: sumOutput, usage: 'storage-write', location: 2} as const]
+          : []),
+        ...(props.segmentFlags
+          ? [
+              {
+                name: 'segmentFlags',
+                buffer: props.segmentFlags,
+                usage: 'storage-read',
+                location: 3
+              } as const
+            ]
+          : []),
+        ...(props.segmentPrefixes
+          ? [
+              {
+                name: 'segmentPrefixes',
+                buffer: props.segmentPrefixes,
+                usage: 'storage-write',
+                location: 4
+              } as const
+            ]
+          : []),
+        ...(segmentFlagOutput
+          ? [
+              {
+                name: 'summarySegmentFlags',
+                buffer: segmentFlagOutput,
+                usage: 'storage-write',
+                location: 5
+              } as const
+            ]
+          : [])
+      ]
     })
   );
   return nodes;
@@ -869,7 +866,7 @@ ${props.offsetSegmentPrefixes ? '@group(0) @binding(3) var<storage, read> offset
 
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      type: 'compute',
+      command: 'dispatch',
       id: props.id,
       kernel: {
         entryPoint: 'main',
@@ -890,35 +887,32 @@ ${props.offsetSegmentPrefixes ? '@group(0) @binding(3) var<storage, read> offset
         readByteLength: props.length * Uint32Array.BYTES_PER_ELEMENT * 2,
         writeByteLength: props.length * Uint32Array.BYTES_PER_ELEMENT
       },
-      command: {
-        op: 'dispatch',
-        source,
-        workgroups: [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z],
-        bindings: [
-          {name: 'outputValues', buffer: props.output, usage: 'storage-read-write', location: 0},
-          {name: 'offsets', buffer: props.offsets, usage: 'storage-read', location: 1},
-          ...(props.segmentPrefixes
-            ? [
-                {
-                  name: 'segmentPrefixes',
-                  buffer: props.segmentPrefixes,
-                  usage: props.offsetSegmentPrefixes ? 'storage-read-write' : 'storage-read',
-                  location: 2
-                } as const
-              ]
-            : []),
-          ...(props.offsetSegmentPrefixes
-            ? [
-                {
-                  name: 'offsetSegmentPrefixes',
-                  buffer: props.offsetSegmentPrefixes,
-                  usage: 'storage-read',
-                  location: 3
-                } as const
-              ]
-            : [])
-        ]
-      }
+      source,
+      workgroups: [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z],
+      bindings: [
+        {name: 'outputValues', buffer: props.output, usage: 'storage-read-write', location: 0},
+        {name: 'offsets', buffer: props.offsets, usage: 'storage-read', location: 1},
+        ...(props.segmentPrefixes
+          ? [
+              {
+                name: 'segmentPrefixes',
+                buffer: props.segmentPrefixes,
+                usage: props.offsetSegmentPrefixes ? 'storage-read-write' : 'storage-read',
+                location: 2
+              } as const
+            ]
+          : []),
+        ...(props.offsetSegmentPrefixes
+          ? [
+              {
+                name: 'offsetSegmentPrefixes',
+                buffer: props.offsetSegmentPrefixes,
+                usage: 'storage-read',
+                location: 3
+              } as const
+            ]
+          : [])
+      ]
     })
   );
   return nodes;

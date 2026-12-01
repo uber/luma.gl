@@ -53,6 +53,10 @@ export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = GPUGraphOutputs>
     return !this.program.requiresCPUExecution;
   }
 
+  /**
+   * Prepares a semantic program for repeated execution with the selected results and custom
+   * lowerings.
+   */
   constructor(
     readonly device: Device,
     source: GPUGraph,
@@ -122,6 +126,10 @@ export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = GPUGraphOutputs>
     );
   }
 
+  /**
+   * Resolves one invocation's inputs and state, executes the program, and returns its selected
+   * outputs.
+   */
   async run(
     supplied: GPUGraphRunBindings | GPUGraphExecutionBindings<Outputs>,
     options: GPUGraphRunOptions<Outputs> = {}
@@ -317,6 +325,10 @@ export class CompiledGPUGraph<Outputs extends GPUGraphOutputs = GPUGraphOutputs>
     this.destroy();
   }
 
+  /**
+   * Releases compilation and execution resources held by this program. Caller-provided inputs and
+   * state retain their own lifetime.
+   */
   destroy(): void {
     // CPU callbacks may still be awaiting input readback or producing output arrays.
     assert(!this.runningCPU);

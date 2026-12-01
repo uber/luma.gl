@@ -38,7 +38,7 @@ fn main() {
     const buffer = output.arena.buffer;
     return [
       lowerDispatchCommand({
-        type: 'compute',
+        command: 'dispatch',
         id: this.id,
         workload: {
           operation: 'GPUScalarLiteral',
@@ -48,12 +48,9 @@ fn main() {
           readByteLength: 0,
           writeByteLength: 4
         },
-        command: {
-          op: 'dispatch',
-          source,
-          bindings: [{name: 'gpuValues', buffer, usage: 'storage-write'}],
-          workgroups: [1, 1, 1]
-        }
+        source,
+        bindings: [{name: 'gpuValues', buffer, usage: 'storage-write'}],
+        workgroups: [1, 1, 1]
       })
     ];
   }

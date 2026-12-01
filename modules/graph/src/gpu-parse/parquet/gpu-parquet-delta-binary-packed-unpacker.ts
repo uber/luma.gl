@@ -149,7 +149,7 @@ function addUnpackPass<Parameters>(
     unpacker.valueCount / GPU_PARQUET_DELTA_BINARY_PACKED_WORKGROUP_SIZE
   );
   graph.add({
-    type: 'compute',
+    command: 'dispatch',
     id: unpacker.id,
     workload: {
       operation: 'GPUParquetDeltaBinaryPackedUnpacker',
@@ -163,16 +163,13 @@ function addUnpackPass<Parameters>(
           Uint32Array.BYTES_PER_ELEMENT,
       writeByteLength: unpacker.valueCount * Uint32Array.BYTES_PER_ELEMENT
     },
-    command: {
-      op: 'dispatch',
-      source,
-      workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
-      bindings: [
-        {name: 'inputWords', buffer: unpacker.input, usage: 'storage-read'},
-        {name: 'descriptors', buffer: unpacker.miniBlockDescriptors, usage: 'storage-read'},
-        {name: 'outputDeltas', buffer: unpacker.outputDeltas, usage: 'storage-write'}
-      ]
-    }
+    source,
+    workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+    bindings: [
+      {name: 'inputWords', buffer: unpacker.input, usage: 'storage-read'},
+      {name: 'descriptors', buffer: unpacker.miniBlockDescriptors, usage: 'storage-read'},
+      {name: 'outputDeltas', buffer: unpacker.outputDeltas, usage: 'storage-write'}
+    ]
   });
 }
 

@@ -153,6 +153,7 @@ export class GPUReadbackRing {
   }> = [];
   private destroyed = false;
 
+  /** Creates a fixed-capacity pool of staging buffers for asynchronous GPU readbacks. */
   constructor(device: Device, props: GPUReadbackRingProps) {
     const slotCount = props.slotCount ?? 3;
     validateAlignedRange(Number.MAX_SAFE_INTEGER, 0, props.byteLength, 'ring');

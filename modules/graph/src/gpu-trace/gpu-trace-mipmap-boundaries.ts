@@ -220,15 +220,12 @@ const ERROR_OFFSET: u32 = ${getViewElementOffset(query.validationErrors)}u;
 @group(0) @binding(0) var<storage, read_write> errors: array<u32>;
 @compute @workgroup_size(1) fn main() { errors[ERROR_OFFSET] = 0u; }`;
   graph.add({
-    type: 'compute',
+    command: 'dispatch',
     id: `${query.id}-clear-validation`,
     workload: {operation: 'GPUTraceMipmapBoundaries', maximumInvocationCount: 1},
-    command: {
-      op: 'dispatch',
-      source,
-      workgroups: [1, 1, 1],
-      bindings: [{name: 'errors', buffer: query.validationErrors, usage: 'storage-write'}]
-    }
+    source,
+    workgroups: [1, 1, 1],
+    bindings: [{name: 'errors', buffer: query.validationErrors, usage: 'storage-write'}]
   });
 }
 
@@ -364,7 +361,7 @@ function addPreparationComputationPass<Parameters>(
     {buffer: query.validationErrors, usage: 'storage-read-write'}
   ];
   graph.add({
-    type: 'compute',
+    command: 'dispatch',
     id: `${query.id}-prepare`,
     workload: {
       operation: 'GPUTraceMipmapBoundaries',
@@ -373,11 +370,8 @@ function addPreparationComputationPass<Parameters>(
       maximumInvocationCount:
         dispatchLayout.x * dispatchLayout.y * dispatchLayout.z * MIPMAP_BOUNDARY_WORKGROUP_SIZE
     },
-    command: {
-      op: 'dispatch',
-      source,
-      workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
-      bindings: getDispatchBufferBindings(bindings, resources)
-    }
+    source,
+    workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+    bindings: getDispatchBufferBindings(bindings, resources)
   });
 }

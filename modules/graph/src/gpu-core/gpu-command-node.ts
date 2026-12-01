@@ -7,7 +7,8 @@ import {
   lowerDispatchCommand,
   type GPUGraphCopyRowsNode,
   type GPUGraphCopyTextureNode,
-  type GPUGraphDispatchNode
+  type GPUGraphDispatchNode,
+  type GPUGraphWriteBufferNode
 } from './gpu-declarative-command';
 import {lowerFullscreenDraw, type GPUGraphFullscreenDrawNode} from './gpu-fullscreen-command';
 import type {GPUCommandGraph} from './gpu-command-graph';
@@ -54,6 +55,7 @@ export type GPUCommandGraphEntry<Parameters = void> =
   | GPUGraphCopyRowsNode<Parameters>
   | GPUGraphCopyTextureNode<Parameters>
   | GPUGraphDispatchNode<Parameters>
+  | GPUGraphWriteBufferNode<Parameters>
   | GPUGraphFullscreenDrawNode<Parameters>
   | {
       getCommandNodes(
@@ -71,11 +73,13 @@ export function addGPUCommandNode<Parameters>(
     | GPUGraphCopyRowsNode<Parameters>
     | GPUGraphCopyTextureNode<Parameters>
     | GPUGraphDispatchNode<Parameters>
+    | GPUGraphWriteBufferNode<Parameters>
     | GPUGraphFullscreenDrawNode<Parameters>
 ): void {
-  if (!('compile' in node)) {
-    if (node.type === 'compute') graph.addComputePass(lowerDispatchCommand(node));
-    else if (node.type === 'render') graph.addRenderPass(lowerFullscreenDraw(node));
+  if ('command' in node) {
+    if (node.command === 'dispatch' || node.command === 'dispatchIndirect')
+      graph.addComputePass(lowerDispatchCommand(node));
+    else if (node.command === 'drawFullscreen') graph.addRenderPass(lowerFullscreenDraw(node));
     else graph.addCopyPass(lowerCopyCommand(node));
     return;
   }
@@ -98,6 +102,10 @@ export function addGPUCommandNode<Parameters>(
   }
 }
 
+/**
+ * Adds concrete nodes in order, using their declared accesses and dependencies to build the
+ * execution graph.
+ */
 export function addGPUCommandNodes<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   nodes: readonly GPUCommandGraphNode<Parameters>[]
@@ -105,16 +113,19 @@ export function addGPUCommandNodes<Parameters>(
   for (const node of nodes) addGPUCommandNode(graph, node);
 }
 
+/** Marks a compiled callback pass as a compute node. */
 export function createGPUComputeCommandNode<Parameters = void>(
   node: Omit<GPUCommandGraphComputeNode<Parameters>, 'type'>
 ): GPUCommandGraphComputeNode<Parameters> {
   return {...node, type: 'compute'};
 }
+/** Marks a compiled callback pass as a render node. */
 export function createGPURenderCommandNode<Parameters = void>(
   node: Omit<GPUCommandGraphRenderNode<Parameters>, 'type'>
 ): GPUCommandGraphRenderNode<Parameters> {
   return {...node, type: 'render'};
 }
+/** Marks a compiled callback pass as a copy or encoder-level node. */
 export function createGPUCopyCommandNode<Parameters = void>(
   node: Omit<GPUCommandGraphCopyNode<Parameters>, 'type'>
 ): GPUCommandGraphCopyNode<Parameters> {

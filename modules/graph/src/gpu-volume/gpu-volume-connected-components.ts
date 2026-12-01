@@ -528,15 +528,16 @@ function addComponentPass<Parameters>(
     return {name, buffer: view, usage};
   });
   const source = makeShader(locations);
-  const command: GPUGraphDispatchNode<Parameters>['command'] =
+  const command: GPUGraphDispatchNode<Parameters> =
     'buffer' in dispatch
       ? {
-          op: 'dispatchIndirect',
+          command: 'dispatchIndirect',
+          id,
           source,
           bindings: operands,
           buffer: dispatch.buffer,
           byteOffset: dispatch.byteOffset
         }
-      : {op: 'dispatch', source, bindings: operands, workgroups: dispatch};
-  graph.add({type: 'compute', id, command});
+      : {command: 'dispatch', id, source, bindings: operands, workgroups: dispatch};
+  graph.add(command);
 }

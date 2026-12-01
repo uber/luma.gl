@@ -263,7 +263,7 @@ function addPass<Parameters>(
   const workgroupCount = Math.ceil(length / WORKGROUP_SIZE);
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      type: 'compute',
+      command: 'dispatch',
       id,
       workload: {
         operation,
@@ -275,12 +275,9 @@ function addPass<Parameters>(
         writeByteLength:
           resources.filter(resource => resource.usage === 'storage-write').length * length * 4
       },
-      command: {
-        op: 'dispatch',
-        source,
-        workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
-        bindings: resources.map(({name, view, usage}) => ({name, buffer: view, usage}))
-      }
+      source,
+      workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+      bindings: resources.map(({name, view, usage}) => ({name, buffer: view, usage}))
     })
   );
 

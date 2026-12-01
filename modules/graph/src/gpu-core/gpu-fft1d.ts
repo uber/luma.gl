@@ -497,7 +497,7 @@ function addGPUFFT1DPass<Parameters>(
   const source = getGPUFFT1DShaderSource(props, dispatchLayout);
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      type: 'compute',
+      command: 'dispatch',
       id: props.id,
       workload: {
         operation: props.useSubgroups ? 'GPUFFT1D.subgroups' : 'GPUFFT1D',
@@ -508,15 +508,12 @@ function addGPUFFT1DPass<Parameters>(
         readByteLength: elementCount * 2 * Float32Array.BYTES_PER_ELEMENT,
         writeByteLength: elementCount * 2 * Float32Array.BYTES_PER_ELEMENT
       },
-      command: {
-        op: 'dispatch',
-        source,
-        workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
-        bindings: [
-          {name: 'inputValues', buffer: props.input, usage: 'storage-read'},
-          {name: 'outputValues', buffer: props.output, usage: 'storage-write'}
-        ]
-      }
+      source,
+      workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+      bindings: [
+        {name: 'inputValues', buffer: props.input, usage: 'storage-read'},
+        {name: 'outputValues', buffer: props.output, usage: 'storage-write'}
+      ]
     })
   );
 

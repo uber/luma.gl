@@ -38,7 +38,12 @@ export type GPUGraphAlgorithmsDegreeViews = {
       /** Neighbor vertex ID per slot in the selected CSR orientation. */
       neighbors: GPUGraphDataView<'uint32'>;
     }
-  | {vertexMask?: never; neighbors?: never}
+  | {
+      /** Only present in the other form of this descriptor. */
+      vertexMask?: never;
+      /** Only present in the other form of this descriptor. */
+      neighbors?: never;
+    }
 );
 
 /**

@@ -52,6 +52,7 @@ export class GPUGraphScope {
 
   /** @internal Scopes are supplied by the graph when authoring a control-flow body. */
   constructor(
+    /** Scope identifier used for diagnostics and generated step IDs. */
     readonly id: string,
     private readonly prefix = ''
   ) {}
@@ -105,6 +106,7 @@ export class GPUGraphScope {
     return this.add(new GPULoopOperation({...options, id, body: operations}));
   }
 
+  /** Read-only snapshot of the steps added to this scope, in declaration order. */
   get operations(): readonly GPUGraphStep[] {
     return Object.freeze([...this.programOperations]);
   }

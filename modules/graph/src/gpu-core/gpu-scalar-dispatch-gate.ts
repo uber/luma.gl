@@ -52,7 +52,7 @@ fn main() {
 }`;
     return [
       lowerDispatchCommand<Parameters>({
-        type: 'compute',
+        command: 'dispatch',
         id,
         workload: {
           operation: 'GPUScalarDispatchGate',
@@ -62,15 +62,12 @@ fn main() {
           readByteLength: 4,
           writeByteLength: 12
         },
-        command: {
-          op: 'dispatch',
-          source,
-          workgroups: [1, 1, 1],
-          bindings: [
-            {name: 'gpuValues', buffer: arenaBuffer, usage: 'storage-read'},
-            {name: 'dispatch', buffer: this.dispatchBuffer, usage: 'storage-write'}
-          ]
-        }
+        source,
+        workgroups: [1, 1, 1],
+        bindings: [
+          {name: 'gpuValues', buffer: arenaBuffer, usage: 'storage-read'},
+          {name: 'dispatch', buffer: this.dispatchBuffer, usage: 'storage-write'}
+        ]
       })
     ];
   }

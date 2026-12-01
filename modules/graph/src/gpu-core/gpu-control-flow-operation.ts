@@ -12,17 +12,25 @@ import type {GPUGraphScalar} from './gpu-graph-value';
 
 /** Semantic boolean predicate backed by a logical uint32 program scalar (zero=false, nonzero=true). */
 export type GPUGraphPredicate = {
+  /** Identifier for this predicate in validation and lowering reports. */
   id: string;
+  /** Discriminator for a predicate whose value is evaluated on the GPU. */
   source: 'gpu';
+  /** Logical uint32 scalar. A zero value is false and a nonzero value is true. */
   value: GPUGraphScalar<'uint32'>;
+  /** Optional source expression retained for explanations and diagnostics. */
   expression?: string;
 };
 
 /** @internal Captured conditional body. */
 export type GPUIfProps = {
+  /** ID for the conditional group. The enclosing scope supplies one when omitted. */
   id?: string;
+  /** GPU scalar condition that controls whether the body executes. */
   predicate: GPUGraphPredicate;
+  /** Steps captured from the scoped body, in declaration order. */
   body: GPUGraphStep | readonly GPUGraphStep[];
+  /** Descriptive metadata for the conditional group in inspection reports. */
   metadata?: GPUGraphOperationMetadata;
 };
 
@@ -37,11 +45,17 @@ export class GPUConditionalOperation extends GPUCompositeOperation {
 }
 /** @internal Captured loop body. */
 export type GPULoopProps = {
+  /** ID for the loop group. The enclosing scope supplies one when omitted. */
   id?: string;
+  /** Steps captured from the scoped body for each iteration. */
   body: GPUGraphStep | readonly GPUGraphStep[];
+  /** GPU predicate that gates body steps after the minimum iterations. Omit for a counted loop. */
   predicate?: GPUGraphPredicate;
+  /** Positive safe-integer upper bound on the number of iterations. */
   maximumIterations: number;
+  /** Number of unconditional iterations before predicate gating starts. Defaults to zero. */
   minimumIterations?: number;
+  /** Descriptive metadata for the loop group in inspection reports. */
   metadata?: GPUGraphOperationMetadata;
 };
 

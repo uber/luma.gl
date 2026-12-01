@@ -30,39 +30,72 @@ struct GraphShaderPassVertex {
 }`;
 
 /** Fragment stage for a graph-owned fullscreen pipeline. Color formats follow its attachments. */
-type FullscreenFragment = {source: string; entryPoint?: string; shaderLayout?: ShaderLayout};
+type FullscreenFragment = {
+  /**
+   * WGSL fragment module. It receives the generated fullscreen vertex stage's top-left-origin
+   * UV coordinates at location zero.
+   */
+  source: string;
+  /** Name of the fragment function in the module. Defaults to `fragmentMain`. */
+  entryPoint?: string;
+  /** Explicit layout for the fragment bindings. Omit it to infer the layout from WGSL. */
+  shaderLayout?: ShaderLayout;
+};
 
 /** Declare a WebGPU fullscreen triangle using graph-owned attachments and named resource bindings. */
 export type GPUGraphFullscreenDrawNode<Parameters = void> = Pick<
   GPUCommandGraphRenderNode<Parameters>,
-  | 'type'
-  | 'id'
-  | 'condition'
-  | 'dependsOn'
-  | 'publication'
-  | 'description'
-  | 'requiresFrame'
-  | 'workload'
+  'id' | 'condition' | 'dependsOn' | 'publication' | 'description' | 'requiresFrame' | 'workload'
 > & {
+  /** Selects one fullscreen triangle drawn into graph-managed attachments. */
+  readonly command: 'drawFullscreen';
+  /**
+   * Graph-owned attachment references that determine the pass formats, sample count, and
+   * render dependencies.
+   */
   readonly attachments: {
+    /** Ordered output views, indexed by the fragment output location. */
     readonly colorAttachments: readonly GPUGraphTextureView<TextureFormatColor>[];
+    /**
+     * Optional single-sample targets, aligned with the color attachment array. A null entry
+     * skips that slot.
+     */
     readonly resolveTargets?: readonly (GPUGraphTextureView<TextureFormatColor> | null)[];
+    /** Optional graph depth or stencil view used by the pass. */
     readonly depthStencilAttachment?: GPUGraphTextureView<TextureFormatDepthStencil>;
   };
+  /**
+   * Shader inputs resolved from current graph resources at encode time. The generated triangle
+   * needs no vertex attributes.
+   */
   readonly inputs?: Omit<GPURenderInputsProps, 'attributes'>;
   /** Attachment load/clear and viewport settings, evaluated for the current frame. */
   readonly pass?:
     | Omit<RenderPassProps, 'framebuffer' | 'resolveTargets'>
     | ((parameters: Parameters) => Omit<RenderPassProps, 'framebuffer' | 'resolveTargets'>);
-  readonly command: {readonly op: 'drawFullscreen'} & (
-    | {readonly pipeline: RenderPipeline}
-    | {readonly fragment: FullscreenFragment}
+} & (
+    | {
+        /**
+         * Caller-owned fullscreen render pipeline. It must belong to the same device and generate
+         * vertices from their indices.
+         */
+        readonly pipeline: RenderPipeline;
+        /** Only present in the other form of this descriptor. */
+        readonly fragment?: never;
+      }
+    | {
+        /** Fragment shader configuration used to create a graph-owned fullscreen pipeline. */
+        readonly fragment: FullscreenFragment;
+        /** Only present in the other form of this descriptor. */
+        readonly pipeline?: never;
+      }
   );
-};
 
 /** Create the executable lazily. The command borrows caller pipelines and owns its generated kernel. */
 export function lowerFullscreenDraw<Parameters>({
-  command,
+  command: _command,
+  pipeline,
+  fragment: fragmentDescriptor,
   inputs: declarations,
   pass,
   attachments: targets,
@@ -74,10 +107,10 @@ export function lowerFullscreenDraw<Parameters>({
     depthStencilAttachment: targets.depthStencilAttachment
   };
   const inputs = new GPURenderInputs(declarations ?? {});
-  const pipeline = 'pipeline' in command ? command.pipeline : undefined;
-  const fragment = 'fragment' in command ? {...command.fragment} : undefined;
+  const fragment = fragmentDescriptor && {...fragmentDescriptor};
   return {
     ...node,
+    type: 'render',
     attachments,
     inputs,
     workload: {operation: 'drawFullscreen', ...node.workload, commandCount: 1},

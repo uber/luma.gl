@@ -24,18 +24,31 @@ import {
 } from '../gpu-core/gpu-dispatch-utils';
 import {getModularityNodes} from './gpu-graph-modularity-internals';
 
+/** Existing CSR views and destinations for a modularity score inside a command graph. */
 export type GPUGraphAlgorithmsModularityViews = {
+  /** Optional prefix for graph scratch and command IDs. */
   id?: string;
+  /** CSR row starts and terminal offset. Requires one more entry than the vertex count. */
   offsets: GPUGraphDataView<'uint32'>;
+  /** Neighbor vertex IDs indexed by CSR adjacency slot. */
   neighbors: GPUGraphDataView<'uint32'>;
+  /** One input community label per vertex. */
   communities: GPUGraphDataView<'uint32'>;
+  /** One float32 destination for the total modularity score. */
   output: GPUGraphDataView<'float32'>;
+  /** Optional edge weights aligned with the adjacency slots. Omit for unit weights. */
   weights?: GPUGraphDataView<'float32'>;
+  /** Optional inclusion flags indexed by vertex, with zero excluding the vertex. */
   vertexMask?: GPUGraphDataView<'uint32'>;
+  /** Optional inclusion flags indexed by adjacency slot, with zero excluding the slot. */
   adjacencyMask?: GPUGraphDataView<'uint32'>;
+  /** Whether to use directed modularity. Defaults to true. */
   directed?: boolean;
+  /** Finite non-negative modularity resolution parameter. Defaults to one. */
   resolution?: number;
+  /** Optional output for the contribution of each community label, indexed by label. */
   communityContributions?: GPUGraphDataView<'float32'>;
+  /** Optional single uint32 destination reporting whether the inputs yielded a valid score. */
   valid?: GPUGraphDataView<'uint32'>;
 };
 
@@ -118,17 +131,14 @@ fn main(@builtin(workgroup_id) workgroupId: vec3u, @builtin(local_invocation_ind
 }`;
     nodes.push(
       lowerDispatchCommand<Parameters>({
-        type: 'compute',
+        command: 'dispatch',
         id: `${id}-expand-csr`,
-        command: {
-          op: 'dispatch',
-          source,
-          workgroups: [dispatch.x, dispatch.y, dispatch.z],
-          bindings: [
-            ...entries.map(([name, buffer]) => ({name, buffer, usage: 'storage-read' as const})),
-            {name: 'sources', buffer: sources, usage: 'storage-write'}
-          ]
-        }
+        source,
+        workgroups: [dispatch.x, dispatch.y, dispatch.z],
+        bindings: [
+          ...entries.map(([name, buffer]) => ({name, buffer, usage: 'storage-read' as const})),
+          {name: 'sources', buffer: sources, usage: 'storage-write'}
+        ]
       })
     );
   }

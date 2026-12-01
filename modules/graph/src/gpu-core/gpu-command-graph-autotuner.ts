@@ -117,6 +117,10 @@ export class GPUCommandGraphAutotuner {
 
   private readonly calibrations = new Map<string, MutableCalibration>();
 
+  /**
+   * Initializes tuning for one adapter. Imports a saved profile only when its adapter identity and
+   * version match.
+   */
   constructor(props: GPUCommandGraphAutotunerProps) {
     if (
       !Number.isSafeInteger(props.minimumSampleCount ?? 1) ||

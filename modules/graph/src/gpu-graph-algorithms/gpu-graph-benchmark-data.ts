@@ -13,27 +13,43 @@ export type GPUGraphAlgorithmsBenchmarkDatasetKind =
 
 /** Explicit workload and repetition controls for an opt-in graph benchmark. */
 export type GPUGraphAlgorithmsBenchmarkOptions = {
+  /** Synthetic graph family used for the workload. */
   kind: GPUGraphAlgorithmsBenchmarkDatasetKind;
+  /** Number of vertices to generate, including isolated vertices. */
   vertexCount: number;
+  /** Unsigned 32-bit seed for reproducible edge generation. Defaults to zero. */
   seed?: number;
+  /** Untimed runs per path before collecting samples. Defaults to one. */
   warmupIterations?: number;
+  /** Number of timed samples per path. Defaults to three. */
   measuredIterations?: number;
+  /** Fixed PageRank iteration budget. Defaults to 20. */
   pageRankIterations?: number;
+  /** Simulation steps for each layout algorithm. Defaults to one. */
   forceIterations?: number;
+  /** Maximum search depth for the breadth-first traversal. Defaults to eight. */
   maxDepth?: number;
+  /** Approximation threshold for spatial force layout. Defaults to 0.6. */
   theta?: number;
+  /** Spatial index cell counts along X and Y. Defaults to eight by eight. */
   gridSize?: readonly [number, number];
 };
 
 /** Source edge batches, including the deliberately preserved empty middle partition. */
 export type GPUGraphAlgorithmsBenchmarkDataset = {
+  /** Graph family used to generate these rows. */
   kind: GPUGraphAlgorithmsBenchmarkDatasetKind;
+  /** Number of valid vertex IDs, including isolated vertices. */
   vertexCount: number;
+  /** Total number of source edge rows across all partitions. */
   edgeCount: number;
+  /** Source vertex IDs in original batch order, including empty batches. */
   sourceChunks: Uint32Array[];
+  /** Destination vertex IDs aligned with the source chunks. */
   targetChunks: Uint32Array[];
   /** Positive float32 edge costs aligned with every original source partition. */
   weightChunks: Float32Array[];
+  /** Initial packed XY coordinates, two floats per vertex. */
   positions: Float32Array;
 };
 
@@ -51,14 +67,19 @@ export type GPUGraphAlgorithmsBenchmarkAlgorithm =
 
 /** Non-interpolated nearest-rank summary of real observed durations. */
 export type GPUGraphAlgorithmsBenchmarkDistribution = {
+  /** Smallest observed sample. */
   minimum: number;
+  /** Middle sample selected with the nearest-rank rule. */
   median: number;
+  /** 95th percentile selected with the nearest-rank rule. */
   percentile95: number;
+  /** Largest observed sample. */
   maximum: number;
 };
 
 /** Correctness-gated timings and physical allocations for one real GPU algorithm. */
 export type GPUGraphAlgorithmsBenchmarkPathReport = {
+  /** Algorithm implemented by this measured path. */
   algorithm: GPUGraphAlgorithmsBenchmarkAlgorithm;
   /** Compiled algorithm-iteration budget; this does not imply early stopping or convergence. */
   iterations?: number;
@@ -66,61 +87,108 @@ export type GPUGraphAlgorithmsBenchmarkPathReport = {
   converged?: boolean;
   /** Actual final GPU L1 residual when the implementation publishes that metric. */
   residual?: number;
+  /** Wall-clock duration distribution for the reference CPU implementation. */
   cpuTimeMilliseconds: GPUGraphAlgorithmsBenchmarkDistribution;
+  /** CPU time spent recording the GPU work for each measured run. */
   cpuEncodeTimeMilliseconds: GPUGraphAlgorithmsBenchmarkDistribution;
+  /**
+   * Wall-clock duration including encoder recording, submission, and waiting for GPU
+   * completion.
+   */
   synchronizedTimeMilliseconds: GPUGraphAlgorithmsBenchmarkDistribution;
+  /** GPU timestamp duration distribution, available when timestamp queries are supported. */
   gpuTimeMilliseconds?: GPUGraphAlgorithmsBenchmarkDistribution;
+  /** Largest absolute difference from the path's corresponding CPU reference. */
   maxAbsoluteError: number;
+  /** Byte capacity of buffers borrowed by the compiled graph. */
   importedBufferBytes: number;
+  /** Byte capacity of transient storage allocated by the compiled graph. */
   transientBufferBytes: number;
 };
 
 /** Browser/device-specific results; no result is populated without executing its workload. */
 export type GPUGraphAlgorithmsBenchmarkReport = {
+  /** Synthetic graph family used for this report. */
   datasetKind: GPUGraphAlgorithmsBenchmarkDatasetKind;
+  /** Number of vertices in the measured dataset. */
   vertexCount: number;
+  /** Number of edge rows in the measured dataset. */
   edgeCount: number;
+  /** Untimed repetitions performed before sampling each path. */
   warmupIterations: number;
+  /** Timed samples collected for each path. */
   measuredIterations: number;
+  /** Whether the benchmark collected device timestamp measurements. */
   timestampQueries: boolean;
+  /** Elapsed time to upload source data used by the GPU paths. */
   uploadTimeMilliseconds: number;
+  /** Elapsed time to prepare the GPU workloads before measuring execution. */
   compilationTimeMilliseconds: number;
+  /** Elapsed time to read back the results used for correctness checks. */
   readbackTimeMilliseconds: number;
+  /** Distribution for building the spatial index used by approximate layout. */
   spatialIndexBuildTimeMilliseconds: GPUGraphAlgorithmsBenchmarkDistribution;
+  /** GPU buffer bytes used by the spatial index. */
   indexMemoryBytes: number;
+  /** Largest position difference between spatial and exact force layout. */
   approximationMaxAbsoluteError: number;
+  /** Timing, correctness, and memory measurements for each executed algorithm path. */
   paths: GPUGraphAlgorithmsBenchmarkPathReport[];
 };
 
 /** @internal Exact CPU outputs used to reject incomplete or incorrect GPU measurements. */
 export type GPUGraphAlgorithmsBenchmarkReference = {
+  /** Outgoing CSR row starts and the terminal offset, indexed by vertex. */
   forwardOffsets: Uint32Array;
+  /** Target vertex IDs in outgoing adjacency order. */
   forwardNeighbors: Uint32Array;
+  /** Edge costs aligned with the outgoing adjacency slots. */
   forwardWeights: Float32Array;
+  /** Incoming CSR row starts and the terminal offset, indexed by vertex. */
   reverseOffsets: Uint32Array;
+  /** Source vertex IDs in incoming adjacency order. */
   reverseNeighbors: Uint32Array;
+  /** Edge costs aligned with the incoming adjacency slots. */
   reverseWeights: Float32Array;
+  /** Unweighted search distances from the benchmark source, with an unreachable sentinel. */
   distances: Uint32Array;
+  /** Parent vertex IDs chosen by the unweighted reference traversal. */
   predecessors: Uint32Array;
+  /** Weighted shortest-path costs from the benchmark source. */
   weightedDistances: Float32Array;
+  /** Parent vertex IDs chosen by the weighted reference traversal. */
   weightedPredecessors: Uint32Array;
+  /** Expected component label for each vertex. */
   components: Uint32Array;
+  /** Expected community label for each vertex after label propagation. */
   communities: Uint32Array;
+  /** Whether the CPU reference reached a fixed point within the run's iteration budget. */
   communityConverged: boolean;
+  /** Expected local clustering coefficient for each vertex. */
   clusteringCoefficients: Float32Array;
+  /** Expected triangle count associated with each vertex. */
   triangleCounts: Uint32Array;
+  /** Expected rank value for each vertex after the configured iterations. */
   pageRank: Float32Array;
+  /** Packed XY positions from the exact force calculation. */
   exactPositions: Float32Array;
+  /** Packed XY velocities from the exact force calculation. */
   exactVelocities: Float32Array;
+  /** Packed XY positions from the spatial approximation. */
   spatialPositions: Float32Array;
+  /** Packed XY velocities from the spatial approximation. */
   spatialVelocities: Float32Array;
 };
 
 /** @internal Shared validated source rows, independently evaluated references, and CPU timings. */
 export type GPUGraphAlgorithmsBenchmarkContext = {
+  /** Validated benchmark options with every default resolved. */
   options: Required<GPUGraphAlgorithmsBenchmarkOptions>;
+  /** Reproducible source batches and initial position data. */
   dataset: GPUGraphAlgorithmsBenchmarkDataset;
+  /** Independent CPU results used for correctness checks. */
   reference: GPUGraphAlgorithmsBenchmarkReference;
+  /** CPU duration distributions keyed by measured algorithm. */
   cpuTimeMilliseconds: Record<
     GPUGraphAlgorithmsBenchmarkAlgorithm,
     GPUGraphAlgorithmsBenchmarkDistribution
@@ -157,7 +225,12 @@ type GPUGraphAlgorithmsBenchmarkClustering = Pick<
   'clusteringCoefficients' | 'triangleCounts'
 >;
 
-type GPUGraphAlgorithmsBenchmarkLayout = {positions: Float32Array; velocities: Float32Array};
+type GPUGraphAlgorithmsBenchmarkLayout = {
+  /** Packed XY positions, two values per vertex. */
+  positions: Float32Array;
+  /** Packed XY velocities, two values per vertex. */
+  velocities: Float32Array;
+};
 
 type MeasuredGPUGraphAlgorithmsBenchmarkValue<Value> = {
   value: Value;

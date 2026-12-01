@@ -2,17 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type BindingDeclaration} from '@luma.gl/core';
-import type {
-  GPUCommandGraph,
-  GPUCommandGraphComputeExecutable,
-  GPUGraphBufferHandle
-} from '../gpu-core/gpu-command-graph';
-import {
-  createBoundKernel,
-  createBoundKernelAsync,
-  type BoundKernel
-} from '../gpu-core/utils/bound-kernel';
+import {Buffer} from '@luma.gl/core';
+import type {GPUCommandGraph, GPUGraphBufferHandle} from '../gpu-core/gpu-command-graph';
 
 /** Stable slot tiles also fit default WebGPU workgroup limits. */
 const EVENT_WORKGROUP_SIZE = 64;
@@ -32,7 +23,7 @@ export type RigidBodyEventBinding = {
   readOnly?: boolean;
 };
 
-/** Configure a publication ring and the resources each callback uses. */
+/** Configure a publication ring and the resources each stage uses. */
 type EventCompactionOptions = {
   /** Prefix for the graph nodes and temporary storage. */
   id: string;
@@ -68,44 +59,21 @@ export function addRigidBodyEventCompaction<Parameters>(
     bindings: readonly RigidBodyEventBinding[],
     count: number
   ): void {
-    /** A buffer may serve several callbacks in the fused entry point. */
+    /** A buffer may serve several stages in the fused entry point. */
     const unique = [...new Map(bindings.map(binding => [binding.name, binding])).values()];
-    /** Bind resources without declaring unused storage at this entry point. */
-    const declarations = unique.map(
-      ({name, location, readOnly}): BindingDeclaration => ({
-        name,
-        location,
-        group: 0,
-        type: readOnly ? 'read-only-storage' : 'storage'
-      })
-    );
-    /** The same bindings serve sync and async pipeline compilation. */
-    const properties = {
+    graph.add({
+      command: 'dispatch',
       id: `${options.id}-${entryPoint}`,
+      description,
       entryPoint,
       source,
-      shaderLayout: {bindings: declarations}
-    };
-    /** Connect compiler-owned scratch and source views for this dispatch. */
-    const executable = (
-      computation: BoundKernel
-    ): GPUCommandGraphComputeExecutable<Parameters> => ({
-      encode: ({computePass, getBuffer}) => {
-        for (const binding of unique)
-          computation.bindings[binding.name] = getBuffer(binding.resource);
-        computation.kernel.dispatch(computePass, {bindings: computation.bindings, x: count});
-      },
-      destroy: () => computation.kernel.destroy()
-    });
-    graph.addComputePass({
-      id: properties.id,
-      description,
-      resources: unique.map(binding => ({
-        buffer: binding.resource,
-        usage: binding.readOnly ? 'storage-read' : 'storage-read-write'
+      bindings: unique.map(({name, location, resource, readOnly}) => ({
+        name,
+        location,
+        buffer: resource,
+        usage: readOnly ? 'storage-read' : 'storage-read-write'
       })),
-      compile: () => executable(createBoundKernel(graph.device, properties)),
-      compileAsync: async () => executable(await createBoundKernelAsync(graph.device, properties))
+      workgroups: [count, 1, 1]
     });
   }
 

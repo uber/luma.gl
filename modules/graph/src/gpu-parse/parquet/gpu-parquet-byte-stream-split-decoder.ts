@@ -164,7 +164,7 @@ function addDecodePass<Parameters>(
 ): void {
   const source = getGPUParquetByteStreamSplitShaderSource(decoder, dispatchLayout);
   graph.add({
-    type: 'compute',
+    command: 'dispatch',
     id: decoder.id,
     workload: {
       operation: 'GPUParquetByteStreamSplitDecoder',
@@ -175,15 +175,12 @@ function addDecodePass<Parameters>(
       readByteLength: decoder.stats.byteLength,
       writeByteLength: decoder.stats.byteLength
     },
-    command: {
-      op: 'dispatch',
-      source,
-      workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
-      bindings: [
-        {name: 'inputWords', buffer: decoder.input, usage: 'storage-read'},
-        {name: 'outputWords', buffer: decoder.output, usage: 'storage-write'}
-      ]
-    }
+    source,
+    workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+    bindings: [
+      {name: 'inputWords', buffer: decoder.input, usage: 'storage-read'},
+      {name: 'outputWords', buffer: decoder.output, usage: 'storage-write'}
+    ]
   });
 }
 

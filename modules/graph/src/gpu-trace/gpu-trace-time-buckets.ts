@@ -936,7 +936,7 @@ function getComputationNode<Parameters>(props: {
   const maximumWorkgroupCount =
     props.dispatchLayout.x * props.dispatchLayout.y * props.dispatchLayout.z;
   return lowerDispatchCommand<Parameters>({
-    type: 'compute',
+    command: 'dispatch',
     id: props.id,
     workload: {
       operation: props.operation ?? 'GPUTraceTimeBuckets',
@@ -944,12 +944,9 @@ function getComputationNode<Parameters>(props: {
       maximumWorkgroupCount,
       maximumInvocationCount: maximumWorkgroupCount * TIME_BUCKET_WORKGROUP_SIZE
     },
-    command: {
-      op: 'dispatch',
-      source: props.source,
-      workgroups: [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z],
-      bindings: getDispatchBufferBindings(props.bindings, props.resources)
-    }
+    source: props.source,
+    workgroups: [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z],
+    bindings: getDispatchBufferBindings(props.bindings, props.resources)
   });
 }
 

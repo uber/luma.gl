@@ -544,19 +544,16 @@ ${getPartitionSelectionScanShader(compaction.flagEncoding, useSubgroups)}
 }`;
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      type: 'compute',
+      command: 'dispatchIndirect',
       id: `${compaction.id}-partition-${props.partitionIndex}-range-count`,
-      command: {
-        op: 'dispatchIndirect',
-        source,
-        bindings: [
-          {name: 'flags', buffer: props.flags, usage: 'storage-read'},
-          {name: 'ranges', buffer: compaction.ranges, usage: 'storage-read'},
-          {name: 'activeRangeIds', buffer: compaction.activeRangeIds, usage: 'storage-read'},
-          {name: 'rangeCounts', buffer: props.rangeCounts, usage: 'storage-write'}
-        ],
-        buffer: compaction.activeRangeDispatch
-      }
+      source,
+      bindings: [
+        {name: 'flags', buffer: props.flags, usage: 'storage-read'},
+        {name: 'ranges', buffer: compaction.ranges, usage: 'storage-read'},
+        {name: 'activeRangeIds', buffer: compaction.activeRangeIds, usage: 'storage-read'},
+        {name: 'rangeCounts', buffer: props.rangeCounts, usage: 'storage-write'}
+      ],
+      buffer: compaction.activeRangeDispatch
     })
   );
 
@@ -627,20 +624,17 @@ ${getPartitionSelectionScanShader(compaction.flagEncoding, useSubgroups)}
 }`;
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      type: 'compute',
+      command: 'dispatchIndirect',
       id: `${compaction.id}-partition-${props.partitionIndex}-scatter`,
-      command: {
-        op: 'dispatchIndirect',
-        source,
-        bindings: [
-          {name: 'flags', buffer: props.flags, usage: 'storage-read'},
-          {name: 'ranges', buffer: compaction.ranges, usage: 'storage-read'},
-          {name: 'activeRangeIds', buffer: compaction.activeRangeIds, usage: 'storage-read'},
-          {name: 'rangeOffsets', buffer: props.rangeOffsets, usage: 'storage-read'},
-          {name: 'outputIds', buffer: props.output, usage: 'storage-write'}
-        ],
-        buffer: compaction.activeRangeDispatch
-      }
+      source,
+      bindings: [
+        {name: 'flags', buffer: props.flags, usage: 'storage-read'},
+        {name: 'ranges', buffer: compaction.ranges, usage: 'storage-read'},
+        {name: 'activeRangeIds', buffer: compaction.activeRangeIds, usage: 'storage-read'},
+        {name: 'rangeOffsets', buffer: props.rangeOffsets, usage: 'storage-read'},
+        {name: 'outputIds', buffer: props.output, usage: 'storage-write'}
+      ],
+      buffer: compaction.activeRangeDispatch
     })
   );
 
@@ -749,19 +743,16 @@ fn main() {
 }`;
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      type: 'compute',
+      command: 'dispatch',
       id: `${compaction.id}-publish-counts`,
-      command: {
-        op: 'dispatch',
-        source,
-        bindings: [
-          {name: 'rangeCounts', buffer: rangeCounts, usage: 'storage-read'},
-          {name: 'rangeOffsets', buffer: rangeOffsets, usage: 'storage-read'},
-          {name: 'partitionCounts', buffer: partitionCounts, usage: 'storage-write'},
-          {name: 'outputCount', buffer: compaction.count, usage: 'storage-write'}
-        ],
-        workgroups: [1, 1, 1]
-      }
+      source,
+      bindings: [
+        {name: 'rangeCounts', buffer: rangeCounts, usage: 'storage-read'},
+        {name: 'rangeOffsets', buffer: rangeOffsets, usage: 'storage-read'},
+        {name: 'partitionCounts', buffer: partitionCounts, usage: 'storage-write'},
+        {name: 'outputCount', buffer: compaction.count, usage: 'storage-write'}
+      ],
+      workgroups: [1, 1, 1]
     })
   );
 
@@ -801,14 +792,11 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
 }`;
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      type: 'compute',
+      command: 'dispatch',
       id: passId,
-      command: {
-        op: 'dispatch',
-        source,
-        bindings: [{name: 'rangeCounts', buffer: rangeCounts, usage: 'storage-write'}],
-        workgroups: [Math.ceil(rangeCounts.length / RANGE_COMPACTION_WORKGROUP_SIZE), 1, 1]
-      }
+      source,
+      bindings: [{name: 'rangeCounts', buffer: rangeCounts, usage: 'storage-write'}],
+      workgroups: [Math.ceil(rangeCounts.length / RANGE_COMPACTION_WORKGROUP_SIZE), 1, 1]
     })
   );
 
@@ -870,20 +858,17 @@ ${getRangeSelectionScanShader(useSubgroups)}
 }`;
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      type: 'compute',
+      command: 'dispatchIndirect',
       id: passId,
-      command: {
-        op: 'dispatchIndirect',
-        source,
-        bindings: [
-          {name: 'flags', buffer: compaction.flags, usage: 'storage-read'},
-          {name: 'ranges', buffer: compaction.ranges, usage: 'storage-read'},
-          {name: 'activeRangeIds', buffer: compaction.activeRangeIds, usage: 'storage-read'},
-          {name: 'localOffsets', buffer: localOffsets, usage: 'storage-write'},
-          {name: 'rangeCounts', buffer: rangeCounts, usage: 'storage-write'}
-        ],
-        buffer: compaction.activeRangeDispatch
-      }
+      source,
+      bindings: [
+        {name: 'flags', buffer: compaction.flags, usage: 'storage-read'},
+        {name: 'ranges', buffer: compaction.ranges, usage: 'storage-read'},
+        {name: 'activeRangeIds', buffer: compaction.activeRangeIds, usage: 'storage-read'},
+        {name: 'localOffsets', buffer: localOffsets, usage: 'storage-write'},
+        {name: 'rangeCounts', buffer: rangeCounts, usage: 'storage-write'}
+      ],
+      buffer: compaction.activeRangeDispatch
     })
   );
 
@@ -994,21 +979,18 @@ fn main(
 }`;
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      type: 'compute',
+      command: 'dispatchIndirect',
       id: passId,
-      command: {
-        op: 'dispatchIndirect',
-        source,
-        bindings: [
-          {name: 'flags', buffer: compaction.flags, usage: 'storage-read'},
-          {name: 'ranges', buffer: compaction.ranges, usage: 'storage-read'},
-          {name: 'activeRangeIds', buffer: compaction.activeRangeIds, usage: 'storage-read'},
-          {name: 'localOffsets', buffer: localOffsets, usage: 'storage-read'},
-          {name: 'rangeOffsets', buffer: rangeOffsets, usage: 'storage-read'},
-          {name: 'outputIds', buffer: compaction.output, usage: 'storage-write'}
-        ],
-        buffer: compaction.activeRangeDispatch
-      }
+      source,
+      bindings: [
+        {name: 'flags', buffer: compaction.flags, usage: 'storage-read'},
+        {name: 'ranges', buffer: compaction.ranges, usage: 'storage-read'},
+        {name: 'activeRangeIds', buffer: compaction.activeRangeIds, usage: 'storage-read'},
+        {name: 'localOffsets', buffer: localOffsets, usage: 'storage-read'},
+        {name: 'rangeOffsets', buffer: rangeOffsets, usage: 'storage-read'},
+        {name: 'outputIds', buffer: compaction.output, usage: 'storage-write'}
+      ],
+      buffer: compaction.activeRangeDispatch
     })
   );
 
@@ -1039,18 +1021,15 @@ fn main() {
 }`;
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      type: 'compute',
+      command: 'dispatch',
       id: passId,
-      command: {
-        op: 'dispatch',
-        source,
-        bindings: [
-          {name: 'rangeCounts', buffer: rangeCounts, usage: 'storage-read'},
-          {name: 'rangeOffsets', buffer: rangeOffsets, usage: 'storage-read'},
-          {name: 'outputCount', buffer: count, usage: 'storage-write'}
-        ],
-        workgroups: [1, 1, 1]
-      }
+      source,
+      bindings: [
+        {name: 'rangeCounts', buffer: rangeCounts, usage: 'storage-read'},
+        {name: 'rangeOffsets', buffer: rangeOffsets, usage: 'storage-read'},
+        {name: 'outputCount', buffer: count, usage: 'storage-write'}
+      ],
+      workgroups: [1, 1, 1]
     })
   );
 

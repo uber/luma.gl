@@ -141,7 +141,7 @@ fn main(
 }`;
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      type: 'compute',
+      command: 'dispatch',
       id,
       workload: {
         operation: 'GPUScanUint64',
@@ -152,19 +152,16 @@ fn main(
         readByteLength: (length * 2 + (previousLow ? 1 : 0)) * Uint32Array.BYTES_PER_ELEMENT,
         writeByteLength: length * Uint32Array.BYTES_PER_ELEMENT
       },
-      command: {
-        op: 'dispatch',
-        source,
-        workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
-        bindings: [
-          {name: 'inputHigh', buffer: inputHigh, usage: 'storage-read'},
-          {name: 'prefixLow', buffer: prefixLow, usage: 'storage-read'},
-          {name: 'adjustedHigh', buffer: adjustedHigh, usage: 'storage-write'},
-          ...(previousLow
-            ? [{name: 'previousLow', buffer: previousLow, usage: 'storage-read' as const}]
-            : [])
-        ]
-      }
+      source,
+      workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+      bindings: [
+        {name: 'inputHigh', buffer: inputHigh, usage: 'storage-read'},
+        {name: 'prefixLow', buffer: prefixLow, usage: 'storage-read'},
+        {name: 'adjustedHigh', buffer: adjustedHigh, usage: 'storage-write'},
+        ...(previousLow
+          ? [{name: 'previousLow', buffer: previousLow, usage: 'storage-read' as const}]
+          : [])
+      ]
     })
   );
 

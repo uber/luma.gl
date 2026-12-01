@@ -969,7 +969,7 @@ export class GPUCommandGraphBuilder<Parameters = void> {
       for (const child of node.getNodes()) this.add(child);
     } else if ('getCommandNodes' in node) {
       for (const child of node.getCommandNodes(this)) this.add(child);
-    } else if ('type' in node) {
+    } else if ('command' in node || 'type' in node) {
       addGPUCommandNode(this, node);
     } else {
       for (const child of node) this.add(child);
@@ -2780,6 +2780,10 @@ function isDefaultGraphTextureView(view: GPUGraphTextureView): boolean {
 
 /** WebGPU command graph. SimpleGraph reuses its resource planner for portable render passes. */
 export class GPUCommandGraph<Parameters = void> extends GPUCommandGraphBuilder<Parameters> {
+  /**
+   * Creates an empty execution graph for a WebGPU device, with an optional ID and kernel
+   * autotuner.
+   */
   constructor(device: Device, props: {id?: string; autotuner?: GPUCommandGraphAutotuner} = {}) {
     if (device.type !== 'webgpu') {
       throw new Error('GPUCommandGraph requires a WebGPU device');

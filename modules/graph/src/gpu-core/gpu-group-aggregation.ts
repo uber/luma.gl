@@ -1187,7 +1187,7 @@ function addKernelPass<Parameters>(
   const {x, y, z} = props.dispatchSize ?? {x: props.dispatchCount ?? 1, y: 1, z: 1};
   const maximumWorkgroupCount = x * y * z;
   const node = lowerDispatchCommand<Parameters>({
-    type: 'compute',
+    command: 'dispatch',
     id: props.id,
 
     workload: {
@@ -1196,12 +1196,9 @@ function addKernelPass<Parameters>(
       maximumWorkgroupCount,
       maximumInvocationCount: maximumWorkgroupCount * GROUP_AGGREGATION_WORKGROUP_SIZE
     },
-    command: {
-      op: 'dispatch',
-      source: props.source,
-      workgroups: [x, y, z],
-      bindings: getDispatchBufferBindings(props.bindings, props.resources)
-    }
+    source: props.source,
+    workgroups: [x, y, z],
+    bindings: getDispatchBufferBindings(props.bindings, props.resources)
   });
   return [node];
 }

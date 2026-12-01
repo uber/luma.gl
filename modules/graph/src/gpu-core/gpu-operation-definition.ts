@@ -13,12 +13,26 @@ type Port =
   | Pick<GPUGraphVectorDescriptor, 'type' | 'format'>;
 type OutputPort =
   | Port
-  | (Pick<GPUGraphVectorDescriptor, 'type' | 'format'> & {readonly capacityLike: string});
+  | (Pick<GPUGraphVectorDescriptor, 'type' | 'format'> & {
+      /** Input port name whose vector capacity constrains this output. */
+      readonly capacityLike: string;
+    });
 
 /** A reusable graph operation. Declare fixed ports or bind configuration-dependent steps. */
 export interface GPUGraphOperation<Configuration extends unknown[] = never[]> {
+  /** Stable semantic discriminator used to identify this operation and select its lowering. */
   readonly type: string;
-  readonly inputs?: Readonly<Record<string, Port & {readonly access?: 'read-write'}>>;
+  /** Named scalar and vector input ports. Input ports are read-only unless marked `read-write`. */
+  readonly inputs?: Readonly<
+    Record<
+      string,
+      Port & {
+        /** Marks a port that the operation mutates in place. Omit for a read-only input. */
+        readonly access?: 'read-write';
+      }
+    >
+  >;
+  /** Named result ports and their formats. A vector result can inherit capacity from an input. */
   readonly outputs?: Readonly<Record<string, OutputPort>>;
   /** Construct commands for a use of a fixed-port WebGPU operation. */
   lower?<Parameters>(

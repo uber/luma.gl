@@ -328,7 +328,7 @@ fn main(
   ];
   const workgroupCount = Math.ceil(length / WORKGROUP_SIZE);
   graph.add({
-    type: 'compute',
+    command: 'dispatch',
     id: props.id,
     workload: {
       operation: 'GPUParquetNestedColumnClassify',
@@ -338,12 +338,9 @@ fn main(
       readByteLength: length * 8,
       writeByteLength: length * (props.validity ? 12 : 8)
     },
-    command: {
-      op: 'dispatch',
-      source,
-      workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
-      bindings: resources.map(({name, view, usage}) => ({name, buffer: view, usage}))
-    }
+    source,
+    workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+    bindings: resources.map(({name, view, usage}) => ({name, buffer: view, usage}))
   });
 }
 

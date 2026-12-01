@@ -14,6 +14,7 @@ import type {
 
 /** Backend-independent scalar arithmetic/comparison in a GPUGraph. */
 export class GPUGraphScalarOperation implements GPUGraphOperationInstance {
+  /** Logical operand reads and result write used by graph planning. */
   get contract(): GPUGraphOperationContract {
     return {
       values: [
@@ -23,20 +24,32 @@ export class GPUGraphScalarOperation implements GPUGraphOperationInstance {
       ]
     };
   }
+  /** ID of this scalar operation occurrence. */
   readonly id: string;
+  /** Discriminator used to select the scalar arithmetic lowering. */
   readonly type = 'scalar-operation';
+  /** Arithmetic or comparison operator applied to the operands. */
   readonly operation: GPUScalarOperation;
+  /** Logical scalar read as the first operand. */
   readonly left: GPUGraphScalar;
+  /** Logical scalar read as the second operand. */
   readonly right?: GPUGraphScalar;
+  /** Logical scalar receiving the computed result. */
   readonly output: GPUGraphScalar;
+  /** Diagnostic metadata supplied for this scalar operation. */
   readonly metadata: GPUGraphOperationMetadata;
 
   /** @deprecated Use `gpuScalarArithmetic` or `gpuScalarCompare` with graph.add() or .bind(). */
   constructor(props: {
+    /** Optional operation occurrence ID. */
     id?: string;
+    /** Scalar arithmetic or comparison operator. */
     operation: GPUScalarOperation;
+    /** Logical scalar supplying the left operand. */
     left: GPUGraphScalar;
+    /** Logical scalar supplying the right operand. */
     right?: GPUGraphScalar;
+    /** Logical scalar receiving the computed result. */
     output: GPUGraphScalar;
   }) {
     this.id = props.id ?? `gpu-scalar-${props.operation}`;
@@ -65,8 +78,11 @@ export type GPUScalarArithmeticProps = {
   output: GPUGraphScalar;
 };
 
+/** Semantic operation definition for arithmetic on logical graph scalars. */
 export const gpuScalarArithmetic = {
+  /** Semantic discriminator for this operation in planning and diagnostics. */
   type: 'scalar-operation',
+  /** Creates a scalar arithmetic step using the configured operator, operands, and destination. */
   bind(props: GPUScalarArithmeticProps): GPUGraphScalarOperation {
     return new GPUGraphScalarOperation(props);
   }
@@ -81,8 +97,14 @@ export type GPUScalarCompareProps = {
   output: GPUGraphScalar<'uint32'>;
 };
 
+/** Semantic operation definition for comparing logical graph scalars. */
 export const gpuScalarCompare = {
+  /** Semantic discriminator for this operation in planning and diagnostics. */
   type: 'scalar-operation',
+  /**
+   * Creates a scalar comparison step that writes its predicate result to the configured
+   * destination.
+   */
   bind(props: GPUScalarCompareProps): GPUGraphScalarOperation {
     return new GPUGraphScalarOperation(props);
   }

@@ -39,7 +39,7 @@ export class GPUPredicateConjunction {
     const source = `${getGPUValueArenaWGSLBinding(0, 0)}\n@compute @workgroup_size(1)fn main(){${getGPUScalarWGSLStore(output, `select(0u,1u,${expression})`)}}`;
     return [
       lowerDispatchCommand<Parameters>({
-        type: 'compute',
+        command: 'dispatch',
         id: this.id,
         workload: {
           operation: 'GPUPredicateConjunction',
@@ -49,12 +49,9 @@ export class GPUPredicateConjunction {
           readByteLength: inputs.length * 4,
           writeByteLength: 4
         },
-        command: {
-          op: 'dispatch',
-          source,
-          workgroups: [1, 1, 1],
-          bindings: [{name: 'gpuValues', buffer, usage: 'storage-write'}]
-        }
+        source,
+        workgroups: [1, 1, 1],
+        bindings: [{name: 'gpuValues', buffer, usage: 'storage-write'}]
       })
     ];
   }

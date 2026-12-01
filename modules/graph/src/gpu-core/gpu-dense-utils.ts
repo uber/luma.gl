@@ -124,7 +124,7 @@ export function createDenseNode<Parameters>(
   }
   const workgroups = props.dispatch.x * props.dispatch.y * props.dispatch.z;
   return lowerDispatchCommand<Parameters>({
-    type: 'compute',
+    command: 'dispatch',
     id: props.id,
     workload: {
       operation: props.operation,
@@ -136,23 +136,20 @@ export function createDenseNode<Parameters>(
         (props.accumulate ? props.output.length * 4 : 0),
       writeByteLength: props.output.length * 4
     },
-    command: {
-      op: 'dispatch',
-      source: props.source,
-      workgroups: [props.dispatch.x, props.dispatch.y, props.dispatch.z],
-      bindings: [
-        ...Object.entries(props.inputs).map(([name, buffer]) => ({
-          name,
-          buffer,
-          usage: 'storage-read' as const
-        })),
-        {
-          name: 'outputValues',
-          buffer: props.output,
-          usage: props.accumulate ? 'storage-read-write' : 'storage-write'
-        }
-      ]
-    }
+    source: props.source,
+    workgroups: [props.dispatch.x, props.dispatch.y, props.dispatch.z],
+    bindings: [
+      ...Object.entries(props.inputs).map(([name, buffer]) => ({
+        name,
+        buffer,
+        usage: 'storage-read' as const
+      })),
+      {
+        name: 'outputValues',
+        buffer: props.output,
+        usage: props.accumulate ? 'storage-read-write' : 'storage-write'
+      }
+    ]
   });
 }
 

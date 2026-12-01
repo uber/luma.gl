@@ -257,14 +257,11 @@ fn main(
     {buffer: candidateFlags, usage: 'storage-write'}
   ];
   graph.add({
-    type: 'compute',
+    command: 'dispatch',
     id: `${index.id}-query`,
-    command: {
-      op: 'dispatch',
-      source,
-      workgroups: [dispatch.x, dispatch.y, dispatch.z],
-      bindings: getDispatchBufferBindings(bindings, resources)
-    }
+    source,
+    workgroups: [dispatch.x, dispatch.y, dispatch.z],
+    bindings: getDispatchBufferBindings(bindings, resources)
   });
 }
 
@@ -688,14 +685,11 @@ function addTemporalComputePass<Parameters>(
   }
 ): void {
   graph.add({
-    type: 'compute',
+    command: 'dispatch',
     id: props.id,
-    command: {
-      op: 'dispatch',
-      source: props.source,
-      workgroups: [props.dispatch.x, props.dispatch.y, props.dispatch.z],
-      bindings: getDispatchBufferBindings(props.bindings, props.resources)
-    }
+    source: props.source,
+    workgroups: [props.dispatch.x, props.dispatch.y, props.dispatch.z],
+    bindings: getDispatchBufferBindings(props.bindings, props.resources)
   });
 }
 
@@ -710,15 +704,12 @@ function addTemporalIndirectComputePass<Parameters>(
   }
 ): void {
   graph.add({
-    type: 'compute',
+    command: 'dispatchIndirect',
     id: props.id,
-    command: {
-      op: 'dispatchIndirect',
-      source: props.source,
-      bindings: getDispatchBufferBindings(props.bindings, props.resources),
-      buffer: props.indirect.buffer,
-      byteOffset: props.indirect.byteOffset
-    }
+    source: props.source,
+    bindings: getDispatchBufferBindings(props.bindings, props.resources),
+    buffer: props.indirect.buffer,
+    byteOffset: props.indirect.byteOffset
   });
 }
 

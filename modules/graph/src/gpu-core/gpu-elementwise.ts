@@ -177,7 +177,7 @@ export class GPUElementwise<T extends GPUScalarFormat = GPUScalarFormat> {
 
     nodes.push(
       lowerDispatchCommand<Parameters>({
-        type: 'compute',
+        command: 'dispatch',
         id: this.id,
         workload: {
           operation: 'GPUElementwise',
@@ -191,12 +191,9 @@ export class GPUElementwise<T extends GPUScalarFormat = GPUScalarFormat> {
             (1 + Number(Boolean(this.inputB)) + Number(Boolean(this.inputC))),
           writeByteLength: this.output.length * 4
         },
-        command: {
-          op: 'dispatch',
-          source,
-          workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
-          bindings: resources.map(({name, view, usage}) => ({name, buffer: view, usage}))
-        }
+        source,
+        workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+        bindings: resources.map(({name, view, usage}) => ({name, buffer: view, usage}))
       })
     );
 

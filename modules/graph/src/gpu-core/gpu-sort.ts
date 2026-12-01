@@ -960,14 +960,11 @@ function addKernelPass<GraphParameters>(
 ): readonly GPUCommandGraphNode<GraphParameters>[] {
   return [
     lowerDispatchCommand({
-      type: 'compute',
+      command: 'dispatch',
       id: props.id,
-      command: {
-        op: 'dispatch',
-        source: props.source,
-        workgroups: [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z],
-        bindings: getDispatchBufferBindings(props.bindings, props.resources)
-      }
+      source: props.source,
+      workgroups: [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z],
+      bindings: getDispatchBufferBindings(props.bindings, props.resources)
     })
   ];
 }
