@@ -120,7 +120,7 @@ Every vertex still scans every grid cell, even empty cells. With `V` vertices, `
 
 ## Compose one GPU-resident workflow[​](#compose-one-gpu-resident-workflow "Direct link to Compose one GPU-resident workflow")
 
-All graph contributors add work to the same caller-owned `GPUCommandGraph`. The following example assumes that the source columns, packed result vectors, spatial index buffers, and one-row status vectors already exist on the same WebGPU device:
+All graph contributors add work to the same caller-owned `GPUCommandGraph`. The following example assumes that the source columns, borrowed result vectors, layout state, and one-row status vectors already exist on the same WebGPU device:
 
 ```
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
@@ -129,31 +129,29 @@ import {
 
   GPUGraphAlgorithmsData,
 
-  GPUGraphAlgorithmsBreadthFirstSearch,
+  gpuBreadthFirstSearch,
 
-  GPUGraphAlgorithmsConnectedComponents,
+  gpuConnectedComponents,
 
-  GPUGraphAlgorithmsCoreNumber,
+  gpuCoreNumber,
 
-  GPUGraphAlgorithmsDegree,
+  gpuVertexDegree,
 
-  GPUGraphAlgorithmsForceLayout,
+  gpuStepForceLayout,
 
-  GPUGraphAlgorithmsLabelPropagation,
+  gpuLabelPropagation,
 
-  GPUGraphAlgorithmsLocalClusteringCoefficient,
+  gpuLocalClusteringCoefficient,
 
-  GPUGraphAlgorithmsModularity,
+  gpuModularity,
 
-  GPUGraphAlgorithmsModularityOptimization,
+  gpuOptimizeModularity,
 
-  GPUGraphAlgorithmsPageRank,
+  gpuPageRank,
 
-  GPUGraphAlgorithmsSingleSourceShortestPath,
+  gpuShortestPath,
 
-  GPUGraphAlgorithmsSpatialForceLayout,
-
-  GPUGraphAlgorithmsTopology
+  gpuGraphTopology
 
 } from '@luma.gl/graph/gpu-graph-algorithms';
 
@@ -175,57 +173,17 @@ const graph = new GPUGraphAlgorithmsData({
 
 
 
-const topology = new GPUGraphAlgorithmsTopology({
+using workflow = new GPUCommandGraph(device);
 
-  graph,
+workflow.add(gpuGraphTopology, {id: 'csr', graph, reverse: true});
 
-  forward: {
+const topology = workflow.getContribution('csr', gpuGraphTopology);
 
-    offsets: outgoingOffsets,
+workflow.add(gpuVertexDegree, {id: 'degrees', topology, output: outgoingDegrees});
 
-    neighbors: outgoingNeighbors,
+workflow.add(gpuCoreNumber, {
 
-    edgeIds: outgoingEdgeIds,
-
-    edgeWeights: outgoingEdgeWeights,
-
-    count: outgoingCount,
-
-    overflow: outgoingOverflow
-
-  },
-
-  reverse: {
-
-    offsets: incomingOffsets,
-
-    neighbors: incomingNeighbors,
-
-    edgeIds: incomingEdgeIds,
-
-    edgeWeights: incomingEdgeWeights,
-
-    count: incomingCount,
-
-    overflow: incomingOverflow
-
-  },
-
-  invalidEdgeCount
-
-});
-
-
-
-const workflow = new GPUCommandGraph(device);
-
-
-
-topology.addToGraph(workflow);
-
-new GPUGraphAlgorithmsDegree({topology, output: outgoingDegrees}).addToGraph(workflow);
-
-new GPUGraphAlgorithmsCoreNumber({
+  id: 'cores',
 
   topology,
 
@@ -237,9 +195,11 @@ new GPUGraphAlgorithmsCoreNumber({
 
   degeneracy: maximumCoreNumber
 
-}).addToGraph(workflow);
+});
 
-new GPUGraphAlgorithmsLocalClusteringCoefficient({
+workflow.add(gpuLocalClusteringCoefficient, {
+
+  id: 'clustering',
 
   topology,
 
@@ -247,9 +207,11 @@ new GPUGraphAlgorithmsLocalClusteringCoefficient({
 
   triangles: incidentTriangleCounts
 
-}).addToGraph(workflow);
+});
 
-new GPUGraphAlgorithmsBreadthFirstSearch({
+workflow.add(gpuBreadthFirstSearch, {
+
+  id: 'neighborhood',
 
   topology,
 
@@ -265,9 +227,11 @@ new GPUGraphAlgorithmsBreadthFirstSearch({
 
   maxDepth: 6
 
-}).addToGraph(workflow);
+});
 
-new GPUGraphAlgorithmsSingleSourceShortestPath({
+workflow.add(gpuShortestPath, {
+
+  id: 'routes',
 
   topology,
 
@@ -279,13 +243,17 @@ new GPUGraphAlgorithmsSingleSourceShortestPath({
 
   maxIterations: 64,
 
+  roundCount: 64,
+
   converged: shortestPathsConverged,
 
   invalidWeightCount
 
-}).addToGraph(workflow);
+});
 
-new GPUGraphAlgorithmsConnectedComponents({
+workflow.add(gpuConnectedComponents, {
+
+  id: 'components',
 
   topology,
 
@@ -295,9 +263,11 @@ new GPUGraphAlgorithmsConnectedComponents({
 
   converged: componentsConverged
 
-}).addToGraph(workflow);
+});
 
-new GPUGraphAlgorithmsLabelPropagation({
+workflow.add(gpuLabelPropagation, {
+
+  id: 'communities',
 
   topology,
 
@@ -307,9 +277,11 @@ new GPUGraphAlgorithmsLabelPropagation({
 
   converged: communitiesConverged
 
-}).addToGraph(workflow);
+});
 
-new GPUGraphAlgorithmsModularityOptimization({
+workflow.add(gpuOptimizeModularity, {
+
+  id: 'improved-partition',
 
   topology,
 
@@ -329,9 +301,11 @@ new GPUGraphAlgorithmsModularityOptimization({
 
   valid: optimizationValid
 
-}).addToGraph(workflow);
+});
 
-new GPUGraphAlgorithmsModularity({
+workflow.add(gpuModularity, {
+
+  id: 'partition-quality',
 
   graph,
 
@@ -345,74 +319,60 @@ new GPUGraphAlgorithmsModularity({
 
   valid: modularityValid
 
-}).addToGraph(workflow);
+});
 
-new GPUGraphAlgorithmsPageRank({
+workflow.add(gpuPageRank, {
+
+  id: 'rank',
 
   topology,
-
-  output: importanceScores,
 
   damping: 0.85,
 
   iterations: 40,
 
-  residual: finalRankChange
-
-}).addToGraph(workflow);
-
-const layout = new GPUGraphAlgorithmsForceLayout({
-
-  topology,
-
-  positions: nodePositions,
-
-  velocities: nodeVelocities,
-
-  pinned: pinnedVertices,
-
-  reset: resetRequested,
-
-  iterationsPerFrame: 4
+  includeResidual: true
 
 });
 
-new GPUGraphAlgorithmsSpatialForceLayout({
+workflow.add(gpuStepForceLayout, {
 
-  layout,
+  id: 'layout',
 
-  gridSize: [32, 32],
+  layout: {
 
-  bounds: [-4, -4, 4, 4],
+    topology,
 
-  theta: 0.6,
+    positions: nodePositions,
 
-  nearCellRadius: 1,
+    velocities: nodeVelocities,
 
-  cellOffsets: spatialCellOffsets,
+    pinned: pinnedVertices,
 
-  vertexIds: spatialVertexIds,
+    reset: resetRequested,
 
-  cellCenters: spatialCellCenters,
+    iterationsPerFrame: 4
 
-  count: indexedVertexCount,
+  },
 
-  overflow: spatialIndexOverflow
+  spatial: {gridSize: [32, 32], bounds: [-4, -4, 4, 4], theta: 0.6, nearCellRadius: 1}
 
-}).addToGraph(workflow);
+});
 
 
 
-const compiledGraph = workflow.compile();
+using compiledGraph = workflow.compile();
 
 const encoder = device.createCommandEncoder({id: 'analyze-network'});
 
 compiledGraph.encode(encoder, {parameters: undefined});
 
 device.submit(encoder.finish());
+
+encoder.destroy();
 ```
 
-Constructors validate existing metadata; they do not upload graph data, submit commands, or read results. `addToGraph()` declares GPU work, `compile()` resolves the workflow, and the application explicitly encodes and submits it. Re-encoding rebuilds topology and recomputes the declared results from the current source and control buffers while progressively advancing the existing layout positions and velocities. With `gpuStepForceLayout`, omit `spatial` to use exact all-pairs repulsion.
+`workflow.add()` declares GPU work, `compile()` resolves the workflow, and the application explicitly encodes and submits it. Re-encoding rebuilds topology and recomputes the declared results from the current source and control buffers while progressively advancing the existing layout positions and velocities. With `gpuStepForceLayout`, omit `spatial` to use exact all-pairs repulsion.
 
 ## Ownership, capacity, and failure boundaries[​](#ownership-capacity-and-failure-boundaries "Direct link to Ownership, capacity, and failure boundaries")
 

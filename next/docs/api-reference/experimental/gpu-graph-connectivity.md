@@ -70,20 +70,22 @@ The default is `32` synchronous rounds; applications can explicitly choose an in
 
 If required forward or reverse adjacency overflows, all output labels become `0xffffffff` and `converged` becomes zero rather than publishing partial communities. The worst-case work is `O(sum(degree²))` per round because counting support for each candidate can rescan a vertex's neighborhood; a high-degree hub can therefore be disproportionately expensive. This deterministic label-propagation heuristic is not Louvain or Leiden, does not optimize modularity, and does not guarantee objectively correct communities or a particular clustering quality.
 
-## Improve weighted community partitions with GPUGraphAlgorithmsModularityOptimization[​](#improve-weighted-community-partitions-with-gpugraphalgorithmsmodularityoptimization "Direct link to Improve weighted community partitions with GPUGraphAlgorithmsModularityOptimization")
+## Improve weighted community partitions with gpuOptimizeModularity[​](#improve-weighted-community-partitions-with-gpuoptimizemodularity "Direct link to Improve weighted community partitions with gpuOptimizeModularity")
 
 **Question: Which actual community reassignment improves a network's measurable partition quality, rather than merely winning a neighborhood vote?**
 
-`GPUGraphAlgorithmsModularityOptimization` improves an existing or automatically initialized community partition by accepting the best strictly beneficial single-vertex move in each bounded round. Use it when a social grouping should reflect actual interaction strength, a proposed fraud ring should concentrate transaction weight, ownership boundaries should better match weighted service dependencies, or a knowledge-graph partition needs an objective comparison before and after refinement.
+`gpuOptimizeModularity` improves an existing or automatically initialized community partition by accepting the best strictly beneficial single-vertex move in each bounded round. Use it when a social grouping should reflect actual interaction strength, a proposed fraud ring should concentrate transaction weight, ownership boundaries should better match weighted service dependencies, or a knowledge-graph partition needs an objective comparison before and after refinement.
 
-Three community questions are related but distinct. `GPUGraphAlgorithmsLabelPropagation` cheaply proposes groups from unweighted neighborhood votes without optimizing their quality; `GPUGraphAlgorithmsModularity` scores any caller-provided partition without changing it; and `GPUGraphAlgorithmsModularityOptimization` actually changes group assignments when the same weighted modularity objective improves. Start from separate communities when discovering structure, or provide `initialCommunities` to refine labels supplied by a heuristic, application, or prior analysis. The caller receives both the improved labels and the score of that exact final partition.
+Three community questions are related but distinct. `GPUGraphAlgorithmsLabelPropagation` cheaply proposes groups from unweighted neighborhood votes without optimizing their quality; `gpuModularity` scores any caller-provided partition without changing it; and `gpuOptimizeModularity` actually changes group assignments when the same weighted modularity objective improves. Start from separate communities when discovering structure, or provide `initialCommunities` to refine labels supplied by a heuristic, application, or prior analysis. The caller receives both the improved labels and the score of that exact final partition.
 
 ```
-import {GPUGraphAlgorithmsModularityOptimization} from '@luma.gl/graph/gpu-graph-algorithms';
+import {gpuOptimizeModularity} from '@luma.gl/graph/gpu-graph-algorithms';
 
 
 
-const optimizedCommunities = new GPUGraphAlgorithmsModularityOptimization({
+workflow.add(gpuOptimizeModularity, {
+
+  id: 'improved-partition',
 
   topology,
 
@@ -104,15 +106,11 @@ const optimizedCommunities = new GPUGraphAlgorithmsModularityOptimization({
   valid: optimizationValid
 
 });
-
-
-
-optimizedCommunities.addToGraph(workflow);
 ```
 
 `output` is a caller-owned, packed `GPUVector<'uint32'>` with exactly one community identifier per vertex. The optional `initialCommunities` is a separate caller-owned, packed `uint32` vector with the same number of rows; without it, every vertex initially belongs to its own stable-identifier community. `modularity` is a separate caller-owned one-row `GPUVector<'float32'>` containing the real final weighted partition score. The optional `converged` and `valid` results are physically distinct caller-owned one-row `GPUVector<'uint32'>` status vectors.
 
-The objective is the same Newman modularity used by `GPUGraphAlgorithmsModularity`. Directed graphs use `Q = Σc [Lc / W - γ × Kout,c × Kin,c / W²]`; undirected graphs use `Q = Σc [Lc / W - γ × (Kc / (2W))²]`. For every eligible vertex, the contributor considers neighboring communities and the lowest genuinely unused stable community identifier. Occupancy counts every vertex, including zero-degree isolates, so an occupied zero-volume community is never mistaken for an empty one. This singleton candidate lets an over-merged warm start split even when its only relationships are self-loops: two equally weighted self-loops with initial labels `[0, 0]` can become `[1, 0]`, improving modularity from zero to `0.5`.
+The objective is the same Newman modularity used by `gpuModularity`. Directed graphs use `Q = Σc [Lc / W - γ × Kout,c × Kin,c / W²]`; undirected graphs use `Q = Σc [Lc / W - γ × (Kc / (2W))²]`. For every eligible vertex, the contributor considers neighboring communities and the lowest genuinely unused stable community identifier. Occupancy counts every vertex, including zero-degree isolates, so an occupied zero-volume community is never mistaken for an empty one. This singleton candidate lets an over-merged warm start split even when its only relationships are self-loops: two equally weighted self-loops with initial labels `[0, 0]` can become `[1, 0]`, improving modularity from zero to `0.5`.
 
 For each candidate, the contributor evaluates `ΔQ = Q(partition after moving the vertex) - Q(current partition)`. It accepts exactly **one** globally best move per round, and only when `ΔQ` is strictly positive and strictly greater than `minimumGain`. Tied gains choose the lowest stable vertex identifier, followed by the lowest candidate community identifier. Evaluating an immutable prior partition and applying only one move avoids simultaneous conflicting moves and never intentionally accepts a modularity regression.
 
@@ -120,24 +118,26 @@ This tie-breaking policy is deterministic for a fixed snapshot of computed `floa
 
 `iterations` defaults to `32` and may be any integer from `0` through `1024`. `minimumGain` defaults to zero and must be a finite, nonnegative value representable as `float32`. `resolution` defaults to one and follows the same finite, nonnegative `float32` contract as the standalone modularity scorer. Zero rounds preserve the caller's initial partition or the identity assignment, publish its real modularity, and report convergence zero for a valid nonempty graph. If a completed round finds no admissible positive-gain move, `converged` becomes one. If the iteration budget ends immediately after an improving move, convergence remains zero: a bounded improvement is not evidence that a local optimum has been reached. A local fixed point is not necessarily the globally best partition.
 
-Directed graphs require both forward and reverse CSR; undirected graphs reuse symmetric forward CSR. Original nonnegative `float32` edge weights are preserved, and missing weights mean one. Parallel source edges, reciprocal directed edges, and self-loops retain exactly the same weighted multiplicity and degree-volume conventions as `GPUGraphAlgorithmsModularity`. Out-of-domain source endpoints are ignored together with their weights; an invalid warm-start label, negative or nonfinite accepted edge weight, zero valid total edge weight, floating-point accumulation overflow, or overflow in required adjacency fails closed. Every output label then becomes `0xffffffff`, the modularity score becomes zero, and optional validity and convergence become zero. An empty graph has no label rows, score zero, validity zero, and convergence one if adjacency did not overflow.
+Directed graphs require both forward and reverse CSR; undirected graphs reuse symmetric forward CSR. Original nonnegative `float32` edge weights are preserved, and missing weights mean one. Parallel source edges, reciprocal directed edges, and self-loops retain exactly the same weighted multiplicity and degree-volume conventions as `gpuModularity`. Out-of-domain source endpoints are ignored together with their weights; an invalid warm-start label, negative or nonfinite accepted edge weight, zero valid total edge weight, floating-point accumulation overflow, or overflow in required adjacency fails closed. Every output label then becomes `0xffffffff`, the modularity score becomes zero, and optional validity and convergence become zero. An empty graph has no label rows, score zero, validity zero, and convergence one if adjacency did not overflow.
 
-The contributor encodes all bounded candidate evaluation, stable tie-broken winner selection, label updates, and final `GPUGraphAlgorithmsModularity` scoring into the caller-owned GPU command graph. It does not submit work, read results back, or synchronize with the CPU. Worst-case work for `K` rounds is `O(K × (V + E + sum(degree²)))`, with separate `O(V + E)` initialization and final scoring and `O(V + E)` graph-owned packed scratch; linear per-round community occupancy and vacancy checks are included in that bound. High-degree hubs and large round budgets require explicit measurement. This is **single-level Louvain-style local moving**, not the complete multilevel Louvain algorithm, Leiden refinement, community coarsening, hierarchical aggregation, a global optimality guarantee, or a seventh Graphalytics workload.
+The contributor encodes all bounded candidate evaluation, stable tie-broken winner selection, label updates, and final `gpuModularity` scoring into the caller-owned GPU command graph. It does not submit work, read results back, or synchronize with the CPU. Worst-case work for `K` rounds is `O(K × (V + E + sum(degree²)))`, with separate `O(V + E)` initialization and final scoring and `O(V + E)` graph-owned packed scratch; linear per-round community occupancy and vacancy checks are included in that bound. High-degree hubs and large round budgets require explicit measurement. This is **single-level Louvain-style local moving**, not the complete multilevel Louvain algorithm, Leiden refinement, community coarsening, hierarchical aggregation, a global optimality guarantee, or a seventh Graphalytics workload.
 
-## Evaluate community quality with GPUGraphAlgorithmsModularity[​](#evaluate-community-quality-with-gpugraphalgorithmsmodularity "Direct link to Evaluate community quality with GPUGraphAlgorithmsModularity")
+## Evaluate community quality with gpuModularity[​](#evaluate-community-quality-with-gpumodularity "Direct link to Evaluate community quality with gpuModularity")
 
 **Question: Does an existing community grouping keep more relationship weight inside its groups than a degree-matched random network would predict?**
 
-`GPUGraphAlgorithmsModularity` scores a partition that the application already owns; it does not create or improve that partition. Use it to compare rival social-network groupings, check whether a detected fraud ring concentrates transaction weight, evaluate whether service ownership labels follow real dependency structure, or monitor whether an evolving document grouping is more meaningful than chance. Feed it labels from `GPUGraphAlgorithmsLabelPropagation`, `GPUGraphAlgorithmsModularityOptimization`, an external clustering method, or any other caller-owned assignment.
+`gpuModularity` scores a partition that the application already owns; it does not create or improve that partition. Use it to compare rival social-network groupings, check whether a detected fraud ring concentrates transaction weight, evaluate whether service ownership labels follow real dependency structure, or monitor whether an evolving document grouping is more meaningful than chance. Feed it labels from `GPUGraphAlgorithmsLabelPropagation`, `gpuOptimizeModularity`, an external clustering method, or any other caller-owned assignment.
 
 A high positive score means the specified partition keeps more relationship weight within its groups than the corresponding degree-preserving random baseline predicts; a score near zero suggests little advantage over that baseline. A negative score means the partition keeps less internal weight than expected. Scores depend on the graph and resolution parameter: they are not universal quality percentages or proof that one partition is objectively correct.
 
 ```
-import {GPUGraphAlgorithmsModularity} from '@luma.gl/graph/gpu-graph-algorithms';
+import {gpuModularity} from '@luma.gl/graph/gpu-graph-algorithms';
 
 
 
-const partitionQuality = new GPUGraphAlgorithmsModularity({
+workflow.add(gpuModularity, {
+
+  id: 'partition-quality',
 
   graph,
 
@@ -152,10 +152,6 @@ const partitionQuality = new GPUGraphAlgorithmsModularity({
   valid: modularityValid
 
 });
-
-
-
-partitionQuality.addToGraph(workflow);
 ```
 
 `communities` is a caller-owned, packed `GPUVector<'uint32'>` containing exactly one stable community identifier per vertex. Every label must be in the range from zero through `vertexCount - 1`. `output` is a separate caller-owned, packed one-row `GPUVector<'float32'>`. The optional `communityContributions` result has one `float32` row per possible community label; unused identifiers receive zero. The optional one-row `GPUVector<'uint32'>` `valid` distinguishes a successfully evaluated partition from a zeroed failure result. Outputs may not physically alias the graph's original buffers, community labels, or one another.

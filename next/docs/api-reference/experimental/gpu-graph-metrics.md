@@ -6,20 +6,22 @@
 
 Add `gpuVertexDegree` to a `GPUGraph` when another operation needs the row degree. The output has one value per CSR vertex, so an expression can compare degrees against a threshold and use the resulting mask to compact original vertex IDs. Declare which outputs to retain when compiling the graph. See [the named CSR degree example](https://luma.gl/next/docs/api-reference/graph/operation-naming.md#domain-operations-and-persistent-state).
 
-## Find durable network backbones with GPUGraphAlgorithmsCoreNumber[​](#find-durable-network-backbones-with-gpugraphalgorithmscorenumber "Direct link to Find durable network backbones with GPUGraphAlgorithmsCoreNumber")
+## Find durable network backbones with gpuCoreNumber[​](#find-durable-network-backbones-with-gpucorenumber "Direct link to Find durable network backbones with gpuCoreNumber")
 
 **Question: Which vertices stay connected to a mutually supportive group after peripheral relationships disappear?**
 
-`GPUGraphAlgorithmsCoreNumber` separates a genuinely cohesive network backbone from a vertex that merely has many fragile spokes. A vertex belongs to the **k-core** when it remains in a largest subgraph where every remaining vertex has at least `k` other remaining neighbors; its core number is the highest such `k`. An isolated vertex has core number zero.
+`gpuCoreNumber` separates a genuinely cohesive network backbone from a vertex that merely has many fragile spokes. A vertex belongs to the **k-core** when it remains in a largest subgraph where every remaining vertex has at least `k` other remaining neighbors; its core number is the highest such `k`. An isolated vertex has core number zero.
 
 Consider a popular account with 100 followers who do not follow one another. Its degree is 100, but the account and every follower have core number one: remove the leaves and no mutually supporting dense group remains. A four-person clique instead has core number three for each member. Use core decomposition to find resilient social backbones, tightly sustained fraud rings, interdependent service groups, or the stable center of a citation network. Choose vertex degree for immediate popularity, local clustering for connections among one vertex's neighbors, community labels for a proposed group assignment, and core numbers for repeated structural support.
 
 ```
-import {GPUGraphAlgorithmsCoreNumber} from '@luma.gl/graph/gpu-graph-algorithms';
+import {gpuCoreNumber} from '@luma.gl/graph/gpu-graph-algorithms';
 
 
 
-const cores = new GPUGraphAlgorithmsCoreNumber({
+workflow.add(gpuCoreNumber, {
+
+  id: 'cores',
 
   topology,
 
@@ -32,10 +34,6 @@ const cores = new GPUGraphAlgorithmsCoreNumber({
   degeneracy: maximumCoreNumber
 
 });
-
-
-
-cores.addToGraph(workflow);
 ```
 
 `output` is a caller-owned, packed `GPUVector<'uint32'>` with exactly one row per vertex. The optional one-row `converged` output becomes one only when the final synchronized refinement proves that no core estimate changed. The optional one-row `degeneracy` output receives the maximum published core number, describing the deepest available graph core. When convergence is zero, both the per-vertex values and the maximum are **upper bounds**, not proven exact answers.
@@ -46,20 +44,22 @@ Each vertex starts at its distinct weak-neighbor degree. Every bounded round sim
 
 If either required CSR neighbor allocation overflows, every core number and the optional degeneracy become `0xffffffff`, and optional convergence becomes zero. For `K` configured rounds and distinct weak degree `d`, unsorted CSR deduplication and H-index selection require worst-case `O(K × sum(d² × log(d + 1)))` work. The implementation needs `O(V)` graph-owned scratch, plus an optional bounded reduction workspace when reporting degeneracy; large hubs or insufficient round budgets require explicit measurement rather than assumed convergence.
 
-## Measure neighborhood density with GPUGraphAlgorithmsLocalClusteringCoefficient[​](#measure-neighborhood-density-with-gpugraphalgorithmslocalclusteringcoefficient "Direct link to Measure neighborhood density with GPUGraphAlgorithmsLocalClusteringCoefficient")
+## Measure neighborhood density with gpuLocalClusteringCoefficient[​](#measure-neighborhood-density-with-gpulocalclusteringcoefficient "Direct link to Measure neighborhood density with gpuLocalClusteringCoefficient")
 
 **Question: Do this vertex's neighbors actually connect to one another, or do they only share the same central contact?**
 
-`GPUGraphAlgorithmsLocalClusteringCoefficient` distinguishes a tightly connected friend circle from a loose hub. A person with ten friends does not necessarily belong to a close community: if those friends also know one another, local clustering is high; if none of them connect, it is zero. Use the coefficient to identify closed friendship circles, mutually connected transaction accounts, strongly interlinked services, or citation neighborhoods with many shared relationships.
+`gpuLocalClusteringCoefficient` distinguishes a tightly connected friend circle from a loose hub. A person with ten friends does not necessarily belong to a close community: if those friends also know one another, local clustering is high; if none of them connect, it is zero. Use the coefficient to identify closed friendship circles, mutually connected transaction accounts, strongly interlinked services, or citation neighborhoods with many shared relationships.
 
 Choose degree when you only need the number of direct relationships, local clustering when the relationships *among those neighbors* matter, and label propagation when you need one community identifier describing a larger connected region. The coefficient describes each vertex's immediate surroundings; it does not assign community membership or optimize a global clustering objective.
 
 ```
-import {GPUGraphAlgorithmsLocalClusteringCoefficient} from '@luma.gl/graph/gpu-graph-algorithms';
+import {gpuLocalClusteringCoefficient} from '@luma.gl/graph/gpu-graph-algorithms';
 
 
 
-const localClustering = new GPUGraphAlgorithmsLocalClusteringCoefficient({
+workflow.add(gpuLocalClusteringCoefficient, {
+
+  id: 'clustering',
 
   topology,
 
@@ -68,10 +68,6 @@ const localClustering = new GPUGraphAlgorithmsLocalClusteringCoefficient({
   triangles: incidentTriangleCounts
 
 });
-
-
-
-localClustering.addToGraph(workflow);
 ```
 
 `output` is a caller-owned, packed `GPUVector<'float32'>` with exactly one row per vertex. The optional `triangles` result is a separate, caller-owned, packed `GPUVector<'uint32'>` with one row per vertex. Let `d` be the number of distinct incoming-or-outgoing neighbors. For a directed graph, count every distinct **directed** edge between those neighbors as `C`; the coefficient is `C / (d × (d - 1))`, and the optional `triangles` result contains that directed closure count `C`. Reciprocal neighbor relationships count as two directed closures, while repeated copies of the same directed edge count once. For an undirected graph, let `T` be the number of unique incident triangles: its coefficient is `2 × T / (d × (d - 1))`, and the optional `triangles` result contains `T`. A vertex with fewer than two distinct neighbors has coefficient and closure count zero.
@@ -130,6 +126,6 @@ The optional one-row `float32` `residual` reports the final iteration's L1 score
 
 `addGPUGraphAlgorithmsModularity(graph, views)` from `@luma.gl/graph/gpu-graph-algorithms` accepts packed command-graph views for `offsets`, `neighbors`, `communities`, and a one-row float32 `output`. Optional `weights`, `vertexMask`, `adjacencyMask`, `valid`, and `communityContributions` views use the same row domains as degree and weak components. Offsets are nondecreasing and relative to the neighbor view. Slots outside the first and final offset are excluded. Invalid neighbors are ignored. Vertex masks require both endpoints to be included; adjacency masks select individual slots, preserving parallel edges.
 
-Each accepted CSR slot is one edge. `directed` defaults to true. For undirected scoring, supply symmetric adjacency and set `directed: false`. Every stored slot, including a self-loop, contributes once to internal and total edge weight. The scoring implementation contributes an undirected edge to both endpoint volumes, including twice for a self-loop. Degree counts each stored slot once. Included vertices require community labels below the vertex count. Excluded vertices may retain the `0xffffffff` sentinel produced by weak components. Weights and scoring validity follow `GPUGraphAlgorithmsModularity`; floating-point atomics retain the existing accumulation behavior.
+Each accepted CSR slot is one edge. `directed` defaults to true. For undirected scoring, supply symmetric adjacency and set `directed: false`. Every stored slot, including a self-loop, contributes once to internal and total edge weight. The scoring implementation contributes an undirected edge to both endpoint volumes, including twice for a self-loop. Degree counts each stored slot once. Included vertices require community labels below the vertex count. Excluded vertices may retain the `0xffffffff` sentinel produced by weak components. Weights and scoring validity follow `gpuModularity`; floating-point atomics retain the existing accumulation behavior.
 
 The adapter expands source IDs into graph-owned scratch and reuses the existing modularity kernels. It never uploads, packs, or reads the input CSR on the CPU. Each encoding reads the current CSR and masks. Outputs have separate buffers from the inputs.
