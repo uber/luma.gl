@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {patternFill} from '@luma.gl/shaders/modules';
+import {patternFillFunctions} from '@luma.gl/shaders/modules';
 import type {ShaderPlugin} from '@luma.gl/shaders/assembler';
 
 export const FillPattern = {
@@ -55,7 +55,7 @@ fn pluginApplyFillPattern(color: vec4<f32>, preset: f32, uv: vec2<f32>, size: ve
 
 export const fillPatternShaderPlugin = {
   name: 'fill-pattern-plugin',
-  module: patternFill,
+  module: patternFillFunctions,
   injections: [
     {
       stage: 'fragment',

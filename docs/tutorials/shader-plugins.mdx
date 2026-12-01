@@ -28,15 +28,15 @@ data may declare the shader-facing name and type through `vertexInputs`; the
 model or table still owns the matching `bufferLayout`, buffer, and update
 lifecycle.
 
-The plugin installs the [`patternFill` module](/docs/api-reference/shaders/shader-modules/pattern-fill) and injects a fragment helper at `#decl`. The helper translates the example's nine presets and per-triangle dimensions into pattern coordinates, calls `patternFill_getPatternCoverage`, and multiplies the fragment alpha by its result.
+The plugin installs the [`patternFillFunctions` module](/docs/api-reference/shaders/shader-modules/pattern-fill) and injects a fragment helper at `#decl`. The helper translates the example's nine presets and per-triangle dimensions into pattern coordinates, calls `patternFill_getPatternCoverage`, and multiplies the fragment alpha by its result.
 
 ```ts
 import type {ShaderPlugin} from '@luma.gl/shaders/assembler';
-import {patternFill} from '@luma.gl/shaders/modules';
+import {patternFillFunctions} from '@luma.gl/shaders/modules';
 
 const fillPatternPlugin: ShaderPlugin = {
   name: 'fill-pattern-plugin',
-  module: patternFill,
+  module: patternFillFunctions,
   injections: [{stage: 'fragment', target: '#decl', glsl: GLSL_FILL_PATTERN_SOURCE, wgsl: WGSL_FILL_PATTERN_SOURCE}]
 };
 ```

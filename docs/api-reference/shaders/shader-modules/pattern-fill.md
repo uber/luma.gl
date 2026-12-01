@@ -29,6 +29,8 @@ the surface for hatch and crosshatch; dots remain circles with diameter equal to
 
 ## Per-feature patterns
 
+Import `patternFillFunctions` from `@luma.gl/shaders/modules` for a fragment shader that supplies its own pattern parameters. It provides the same coverage functions without allocating a uniform buffer.
+
 Call `patternFill_getPatternCoverage(phase, patternType, widthFraction)` when features in one draw have different patterns. Both shader languages take a two-component coordinate in pattern periods (one unit per repeat), an integer family (`0` hatch, `1` crosshatch, `2` dots), and a width fraction from 0 to 1. Stripes and dots are centered at integer coordinates.
 
 For example, these WGSL inputs draw dots spaced eight coordinate units apart with a diameter of two units:

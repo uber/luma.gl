@@ -2,15 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-export const PATTERN_FILL_GLSL = /* glsl */ `
-layout(std140) uniform patternFillUniforms {
-  int patternType;
-  float spacing;
-  float width;
-  float angle;
-  vec2 offset;
-} patternFill;
-
+export const PATTERN_FILL_FUNCTIONS_GLSL = /* glsl */ `
 // Integral of a unit-period pulse. Filtering the integral preserves mean coverage at distance.
 float patternFill_integral(float coordinate, float width) {
   return floor(coordinate) * width + min(fract(coordinate), width);
@@ -38,6 +30,16 @@ float patternFill_getPatternCoverage(vec2 phase, int patternType, float widthFra
   if (patternType == 1) return first + second - first * second;
   return first;
 }
+`;
+
+export const PATTERN_FILL_GLSL = /* glsl */ `
+layout(std140) uniform patternFillUniforms {
+  int patternType;
+  float spacing;
+  float width;
+  float angle;
+  vec2 offset;
+} patternFill;
 
 float patternFill_getCoverage(vec2 coordinates) {
   float cosine = cos(patternFill.angle);
@@ -49,16 +51,7 @@ float patternFill_getCoverage(vec2 coordinates) {
 }
 `;
 
-export const PATTERN_FILL_WGSL = /* wgsl */ `
-struct patternFillUniforms {
-  patternType: i32,
-  spacing: f32,
-  width: f32,
-  angle: f32,
-  offset: vec2<f32>,
-};
-@group(3) @binding(auto) var<uniform> patternFill: patternFillUniforms;
-
+export const PATTERN_FILL_FUNCTIONS_WGSL = /* wgsl */ `
 fn patternFill_integral(coordinate: f32, width: f32) -> f32 {
   return floor(coordinate) * width + min(fract(coordinate), width);
 }
@@ -84,6 +77,17 @@ fn patternFill_getPatternCoverage(phase: vec2<f32>, patternType: i32, widthFract
   if (patternType == 1) { return first + second - first * second; }
   return first;
 }
+`;
+
+export const PATTERN_FILL_WGSL = /* wgsl */ `
+struct patternFillUniforms {
+  patternType: i32,
+  spacing: f32,
+  width: f32,
+  angle: f32,
+  offset: vec2<f32>,
+};
+@group(3) @binding(auto) var<uniform> patternFill: patternFillUniforms;
 
 fn patternFill_getCoverage(coordinates: vec2<f32>) -> f32 {
   let cosine = cos(patternFill.angle);
