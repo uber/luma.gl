@@ -96,7 +96,7 @@ Parameters use existing scalar declarations: `float32`, `sint32`, or `uint32`. T
 
 A parameter may also reference a scalar produced by an earlier operation. For example, add `gpuExpression.bind({output: 'effectiveGain', expression: 'gain * 2'})` before the pass, then use `parameters: {gain: 'effectiveGain'}`. Both executors transfer that scalar on the GPU, without readback. Each invocation has independent parameter storage.
 
-GPUGraph lowers parameter transfers and rendering into ordinary dependency-tracked copy/render nodes. SimpleGraph encodes the same transfers and render kernel through its own execution scope. Shader passes can be interleaved with expressions and copies in `run()`.
+GPUGraph lowers parameter transfers to a copy pass and emits a [declarative fullscreen draw](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-command-graph.md#declare-a-fullscreen-draw) for rendering. Both nodes declare their dependencies through graph handles. SimpleGraph encodes the same transfers and render kernel through its own execution scope. Shader passes can be interleaved with expressions and copies in `run()`.
 
 ## Caller-owned encoding[​](#caller-owned-encoding "Direct link to Caller-owned encoding")
 
