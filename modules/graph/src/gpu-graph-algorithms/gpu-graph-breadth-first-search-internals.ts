@@ -3,20 +3,18 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuGraph.
 
-import {type Binding} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
-import type {
-  GPUCommandGraph,
-  GraphBufferUse,
-  GraphDataView,
-  GraphVectorView
-} from '../gpu-core/gpu-command-graph';
+import {
+  getGraphAlgorithmDispatch,
+  getScalarBindingDeclarations,
+  type GraphAlgorithmBinding
+} from './gpu-graph-algorithm-dispatch';
+import type {GPUCommandGraph, GraphDataView, GraphVectorView} from '../gpu-core/gpu-command-graph';
 import {
   type GPUBoundedDispatchLayout,
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource
 } from '../gpu-core/gpu-dispatch-utils';
-import {getViewBinding, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
+import {getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import type {GPUGraphAlgorithmsBreadthFirstSearch} from './gpu-graph-breadth-first-search';
 import type {GPUGraphAlgorithmsAdjacency} from './gpu-graph-topology';
 
@@ -43,17 +41,8 @@ type ImportedBreadthFirstSearch = {
   maxComputeWorkgroupsPerDimension: number;
 };
 
-type BreadthFirstSearchBinding = {
-  view: GraphDataView<'uint32'>;
-  usage: GraphBufferUse['usage'];
+type BreadthFirstSearchBinding = GraphAlgorithmBinding<GraphDataView<'uint32'>> & {
   atomic?: boolean;
-};
-
-type BreadthFirstSearchPassProps = {
-  id: string;
-  source: string;
-  bindings: Record<string, BreadthFirstSearchBinding>;
-  dispatchLayout: GPUBoundedDispatchLayout;
 };
 
 /** Adds deterministic GPU shortest-hop traversal with an explicit dispatch limit. @internal */
@@ -171,7 +160,7 @@ const VERTEX_COUNT: u32 = ${state.vertexCount}u;
 const DISTANCES_OFFSET: u32 = ${getViewElementOffset(state.distances)}u;
 const PREDECESSORS_OFFSET: u32 = ${getViewElementOffset(state.predecessors)}u;
 ${maskOffset}
-${getBindingDeclarations(bindings)}
+${getScalarBindingDeclarations(bindings)}
 
 @compute @workgroup_size(${BREADTH_FIRST_SEARCH_WORKGROUP_SIZE})
 fn main(
@@ -185,12 +174,14 @@ fn main(
   ${clearMask}
 }`;
 
-  addBreadthFirstSearchPass(commandGraph, {
-    id: `${state.id}-initialize`,
-    source,
-    bindings,
-    dispatchLayout
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: `${state.id}-initialize`,
+      source,
+      bindings,
+      dispatchLayout
+    })
+  );
 }
 
 /** Publishes valid roots from one original seed chunk unless selected adjacency overflowed. */
@@ -241,7 +232,7 @@ const SEEDS_OFFSET: u32 = ${getViewElementOffset(props.seeds)}u;
 const DISTANCES_OFFSET: u32 = ${getViewElementOffset(state.distances)}u;
 const OVERFLOW_OFFSET: u32 = ${getViewElementOffset(state.primaryAdjacency.overflow)}u;
 ${dynamicOffsets}
-${getBindingDeclarations(bindings)}
+${getScalarBindingDeclarations(bindings)}
 
 @compute @workgroup_size(${BREADTH_FIRST_SEARCH_WORKGROUP_SIZE})
 fn main(
@@ -258,12 +249,14 @@ fn main(
   ${publishMask}
 }`;
 
-  addBreadthFirstSearchPass(commandGraph, {
-    id: `${state.id}-seed-${props.chunkIndex}`,
-    source,
-    bindings,
-    dispatchLayout
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: `${state.id}-seed-${props.chunkIndex}`,
+      source,
+      bindings,
+      dispatchLayout
+    })
+  );
 }
 
 /** Computes the next shortest-hop layer and the deterministic lowest-ID predecessor. */
@@ -318,7 +311,7 @@ const DISTANCES_OFFSET: u32 = ${getViewElementOffset(state.distances)}u;
 const PREDECESSORS_OFFSET: u32 = ${getViewElementOffset(state.predecessors)}u;
 const OVERFLOW_OFFSET: u32 = ${getViewElementOffset(state.primaryAdjacency.overflow)}u;
 ${dynamicOffsets}
-${getBindingDeclarations(bindings)}
+${getScalarBindingDeclarations(bindings)}
 
 @compute @workgroup_size(${BREADTH_FIRST_SEARCH_WORKGROUP_SIZE})
 fn main(
@@ -343,65 +336,14 @@ fn main(
   }
 }`;
 
-  addBreadthFirstSearchPass(commandGraph, {
-    id: `${state.id}-depth-${props.depth}-${props.direction}`,
-    source,
-    bindings,
-    dispatchLayout
-  });
-}
-
-/** Declares storage buffers in the same order as the generated shader binding layout. */
-function getBindingDeclarations(bindings: Record<string, BreadthFirstSearchBinding>): string {
-  return Object.entries(bindings)
-    .map(([name, binding], location) => {
-      const access = binding.usage === 'storage-read' ? 'read' : 'read_write';
-      const element = binding.atomic ? 'atomic<u32>' : 'u32';
-      return `@group(0) @binding(${location}) var<storage, ${access}> ${name}: array<${element}>;`;
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: `${state.id}-depth-${props.depth}-${props.direction}`,
+      source,
+      bindings,
+      dispatchLayout
     })
-    .join('\n');
-}
-
-/** Compiles one bounded GPU pass without allocating, submitting, or reading graph resources. */
-function addBreadthFirstSearchPass<Parameters>(
-  commandGraph: GPUCommandGraph<Parameters>,
-  props: BreadthFirstSearchPassProps
-): void {
-  commandGraph.addComputePass({
-    id: props.id,
-    resources: Object.values(props.bindings).map(({view, usage}) => ({buffer: view, usage})),
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id: props.id,
-        source: props.source,
-        shaderLayout: {
-          bindings: Object.keys(props.bindings).map((name, location) => ({
-            name,
-            type: 'storage' as const,
-            group: 0,
-            location
-          }))
-        }
-      });
-
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const bindings: Record<string, Binding> = {};
-          for (const [name, binding] of Object.entries(props.bindings)) {
-            bindings[name] = getViewBinding(binding.view, getBuffer);
-          }
-          const kernelBindings = bindings;
-          kernel.dispatch(computePass, {
-            bindings: kernelBindings,
-            x: props.dispatchLayout.x,
-            y: props.dispatchLayout.y,
-            z: props.dispatchLayout.z
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
-    }
-  });
+  );
 }
 
 /** Plans one bounded three-dimensional breadth-first seed or vertex dispatch. @internal */

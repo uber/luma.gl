@@ -3,26 +3,20 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuGraph.
 
-import {type Binding} from '@luma.gl/core';
 import type {GPUCommandNode} from '../gpu-core/gpu-command-node';
-import {Kernel} from '../execution/compute/kernel';
-import type {
-  GPUCommandGraph,
-  GraphBufferUse,
-  GraphDataView,
-  GraphVectorView
-} from '../gpu-core/gpu-command-graph';
+import {
+  getGraphAlgorithmComputeNode,
+  getScalarBindingDeclarations,
+  type GraphAlgorithmBinding
+} from './gpu-graph-algorithm-dispatch';
+import type {GPUCommandGraph, GraphDataView, GraphVectorView} from '../gpu-core/gpu-command-graph';
 import {
   type GPUBoundedDispatchLayout,
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource
 } from '../gpu-core/gpu-dispatch-utils';
 import {GPUReduction} from '../gpu-core/gpu-reduction';
-import {
-  createTransientView,
-  getViewBinding,
-  getViewElementOffset
-} from '../gpu-core/graph-data-view-utils';
+import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import type {GPUGraphAlgorithmsModularity} from './gpu-graph-modularity';
 
 const MODULARITY_WORKGROUP_SIZE = 256;
@@ -50,18 +44,7 @@ type ImportedModularity = {
   maxComputeWorkgroupsPerDimension: number;
 };
 
-type ModularityBinding = {
-  view: ModularityView;
-  usage: GraphBufferUse['usage'];
-  atomic?: boolean;
-};
-
-type ModularityPass = {
-  id: string;
-  source: string;
-  bindings: Record<string, ModularityBinding>;
-  dispatchLayout: GPUBoundedDispatchLayout;
-};
+type ModularityBinding = GraphAlgorithmBinding<ModularityView> & {atomic?: boolean};
 
 /** Composes weighted Newman modularity directly over original ordered edge batches. @internal */
 export function addGPUGraphAlgorithmsModularityToGraphWithDispatchLimit<Parameters>(
@@ -196,7 +179,7 @@ function getStatusInitializationPass<Parameters>(
     ? `validity[${getViewElementOffset(state.valid)}u] = 0u;`
     : '';
   const source = /* wgsl */ `
-${getBindingDeclarations(bindings)}
+${getScalarBindingDeclarations(bindings)}
 
 @compute @workgroup_size(1)
 fn main() {
@@ -204,7 +187,7 @@ fn main() {
   output[${getViewElementOffset(state.output)}u] = 0.0;
   ${validityInitialization}
 }`;
-  return getModularityPass({
+  return getGraphAlgorithmComputeNode({
     id: `${state.id}-initialize-status`,
     source,
     bindings,
@@ -235,7 +218,7 @@ function getCommunityInitializationPass<Parameters>(
   const dispatchLayout = getDispatchLayout(state, state.vertexCount);
   const source = /* wgsl */ `
 const VERTEX_COUNT: u32 = ${state.vertexCount}u;
-${getBindingDeclarations(bindings)}
+${getScalarBindingDeclarations(bindings)}
 
 @compute @workgroup_size(${MODULARITY_WORKGROUP_SIZE})
 fn main(
@@ -252,7 +235,7 @@ fn main(
     atomicStore(&status[${getViewElementOffset(state.status)}u], 1u);
   }
 }`;
-  return getModularityPass({
+  return getGraphAlgorithmComputeNode({
     id: `${state.id}-initialize-communities`,
     source,
     bindings,
@@ -291,7 +274,7 @@ function getEdgeAccumulationPass<Parameters>(props: {
   const source = /* wgsl */ `
 const EDGE_COUNT: u32 = ${props.sources.length}u;
 const VERTEX_COUNT: u32 = ${state.vertexCount}u;
-${getBindingDeclarations(bindings)}
+${getScalarBindingDeclarations(bindings)}
 
 ${getAtomicFloatAdditionSource()}
 
@@ -326,7 +309,7 @@ fn main(
     atomicAddFloat(&internalWeights[${getViewElementOffset(state.internalWeights)}u + sourceCommunity], edgeWeight);
   }
 }`;
-  return getModularityPass({
+  return getGraphAlgorithmComputeNode({
     id: `${state.id}-accumulate-chunk-${props.chunkIndex}`,
     source,
     bindings,
@@ -354,7 +337,7 @@ function getContributionPass<Parameters>(state: ImportedModularity): GPUCommandN
   const source = /* wgsl */ `
 const VERTEX_COUNT: u32 = ${state.vertexCount}u;
 const RESOLUTION: f32 = ${state.resolution.toExponential()};
-${getBindingDeclarations(bindings)}
+${getScalarBindingDeclarations(bindings)}
 
 fn isFiniteValue(value: f32) -> bool {
   return (bitcast<u32>(value) & 0x7fffffffu) < 0x7f800000u;
@@ -387,7 +370,7 @@ fn main(
   }
   contributions[${getViewElementOffset(state.contributions)}u + index] = contribution;
 }`;
-  return getModularityPass({
+  return getGraphAlgorithmComputeNode({
     id: `${state.id}-community-contributions`,
     source,
     bindings,
@@ -412,7 +395,7 @@ function getValidityFinalizationPass<Parameters>(
   const dispatchLayout = getDispatchLayout(state, Math.max(state.vertexCount, 1));
   const source = /* wgsl */ `
 const VERTEX_COUNT: u32 = ${state.vertexCount}u;
-${getBindingDeclarations(bindings)}
+${getScalarBindingDeclarations(bindings)}
 
 fn isFiniteValue(value: f32) -> bool {
   return (bitcast<u32>(value) & 0x7fffffffu) < 0x7f800000u;
@@ -437,7 +420,7 @@ fn main(
     contributions[${getViewElementOffset(state.contributions)}u + index] = 0.0;
   }
 }`;
-  return getModularityPass({
+  return getGraphAlgorithmComputeNode({
     id: `${state.id}-finalize-validity`,
     source,
     bindings,
@@ -457,60 +440,6 @@ fn atomicAddFloat(destination: ptr<storage, atomic<u32>, read_write>, value: f32
     previousBits = exchange.old_value;
   }
 }`;
-}
-
-/** Declares packed float, unsigned, and portable float-atomic storage bindings. */
-function getBindingDeclarations(bindings: Record<string, ModularityBinding>): string {
-  return Object.entries(bindings)
-    .map(([name, binding], location) => {
-      const access = binding.usage === 'storage-read' ? 'read' : 'read_write';
-      const element = binding.atomic
-        ? 'atomic<u32>'
-        : binding.view.format === 'float32'
-          ? 'f32'
-          : 'u32';
-      return `@group(0) @binding(${location}) var<storage, ${access}> ${name}: array<${element}>;`;
-    })
-    .join('\n');
-}
-
-/** Compiles one graph-owned bounded pass without hidden queue submission or result readback. */
-function getModularityPass<Parameters>(props: ModularityPass): GPUCommandNode<Parameters> {
-  return {
-    type: 'compute',
-    id: props.id,
-    resources: Object.values(props.bindings).map(({view, usage}) => ({buffer: view, usage})),
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id: props.id,
-        source: props.source,
-        shaderLayout: {
-          bindings: Object.keys(props.bindings).map((name, location) => ({
-            name,
-            type: 'storage' as const,
-            group: 0,
-            location
-          }))
-        }
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const shaderBindings: Record<string, Binding> = {};
-          for (const [name, binding] of Object.entries(props.bindings)) {
-            shaderBindings[name] = getViewBinding(binding.view, getBuffer);
-          }
-          const kernelBindings = shaderBindings;
-          kernel.dispatch(computePass, {
-            bindings: kernelBindings,
-            x: props.dispatchLayout.x,
-            y: props.dispatchLayout.y,
-            z: props.dispatchLayout.z
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
-    }
-  };
 }
 
 function getDispatchLayout(

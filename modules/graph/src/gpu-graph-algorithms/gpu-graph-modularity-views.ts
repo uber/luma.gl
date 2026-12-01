@@ -6,8 +6,8 @@
 import type {GPUCommandNode} from '../gpu-core/gpu-command-node';
 import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
 import {gpuCommand} from '../gpu-core/gpu-command-operation';
-import {assert, type Binding} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
+import {assert} from '@luma.gl/core';
+import {lowerDispatchCommand} from '../gpu-core/gpu-declarative-command';
 import {
   GraphVectorView,
   type GPUCommandGraph,
@@ -15,7 +15,6 @@ import {
 } from '../gpu-core/gpu-command-graph';
 import {
   createTransientView,
-  getViewBinding,
   getViewElementOffset,
   validatePackedView
 } from '../gpu-core/graph-data-view-utils';
@@ -117,41 +116,21 @@ fn main(@builtin(workgroup_id) workgroupId: vec3u, @builtin(local_invocation_ind
   ${views.vertexMask ? `if (accepted) { accepted = ${read('vertexMask', 'first')} != 0u && ${read('vertexMask', 'neighborVertex')} != 0u; }` : ''}
   sources[index] = select(0xffffffffu, first, accepted);
 }`;
-    nodes.push({
-      type: 'compute',
-      id: id + '-expand-csr',
-      resources: [
-        ...entries.map(([, buffer]) => ({buffer, usage: 'storage-read' as const})),
-        {buffer: sources, usage: 'storage-write'}
-      ],
-      compile: ({device}) => {
-        const kernel = new Kernel(device, {
-          id,
+    nodes.push(
+      lowerDispatchCommand<Parameters>({
+        type: 'compute',
+        id: `${id}-expand-csr`,
+        command: {
+          op: 'dispatch',
           source,
-          shaderLayout: {
-            bindings: [
-              ...entries.map(([name], location) => ({
-                name,
-                location,
-                group: 0,
-                type: 'read-only-storage' as const
-              })),
-              {name: 'sources', location: entries.length, group: 0, type: 'storage'}
-            ]
-          }
-        });
-        return {
-          encode: ({computePass, getBuffer}) => {
-            const bindings: Record<string, Binding> = Object.fromEntries(
-              entries.map(([name, view]) => [name, getViewBinding(view, getBuffer)])
-            );
-            bindings['sources'] = getViewBinding(sources, getBuffer);
-            kernel.dispatch(computePass, {bindings, ...dispatch});
-          },
-          destroy: () => kernel.destroy()
-        };
-      }
-    });
+          workgroups: [dispatch.x, dispatch.y, dispatch.z],
+          bindings: [
+            ...entries.map(([name, buffer]) => ({name, buffer, usage: 'storage-read' as const})),
+            {name: 'sources', buffer: sources, usage: 'storage-write'}
+          ]
+        }
+      })
+    );
   }
   const vector = <Format extends 'uint32' | 'float32'>(view: GraphDataView<Format>) =>
     new GraphVectorView({

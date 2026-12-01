@@ -3,15 +3,18 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuGraph.
 
-import {type Binding} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
-import type {GPUCommandGraph, GraphBufferUse, GraphDataView} from '../gpu-core/gpu-command-graph';
+import {
+  getGraphAlgorithmDispatch,
+  getScalarBindingDeclarations,
+  type GraphAlgorithmBinding
+} from './gpu-graph-algorithm-dispatch';
+import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
 import {
   type GPUBoundedDispatchLayout,
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource
 } from '../gpu-core/gpu-dispatch-utils';
-import {getViewBinding, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
+import {getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import type {GPUGraphAlgorithmsLocalClusteringCoefficient} from './gpu-graph-local-clustering-coefficient';
 
 const LOCAL_CLUSTERING_WORKGROUP_SIZE = 256;
@@ -31,10 +34,9 @@ type ImportedLocalClustering = {
   triangles?: GraphDataView<'uint32'>;
 };
 
-type LocalClusteringBinding = {
-  view: GraphDataView<'uint32'> | GraphDataView<'float32'>;
-  usage: GraphBufferUse['usage'];
-};
+type LocalClusteringBinding = GraphAlgorithmBinding<
+  GraphDataView<'uint32'> | GraphDataView<'float32'>
+>;
 
 /** Declares exact Graphalytics clustering across existing unordered weak neighborhoods. @internal */
 export function addGPUGraphAlgorithmsLocalClusteringCoefficientToGraphWithDispatchLimit<Parameters>(
@@ -109,40 +111,9 @@ export function addGPUGraphAlgorithmsLocalClusteringCoefficientToGraphWithDispat
   );
   const source = getLocalClusteringSource(state, bindings, dispatchLayout);
 
-  commandGraph.addComputePass({
-    id: `${state.id}-calculate`,
-    resources: Object.values(bindings).map(({view, usage}) => ({buffer: view, usage})),
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id: `${state.id}-calculate`,
-        source,
-        shaderLayout: {
-          bindings: Object.keys(bindings).map((name, location) => ({
-            name,
-            type: 'storage' as const,
-            group: 0,
-            location
-          }))
-        }
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const shaderBindings: Record<string, Binding> = {};
-          for (const [name, binding] of Object.entries(bindings)) {
-            shaderBindings[name] = getViewBinding(binding.view, getBuffer);
-          }
-          const kernelBindings = shaderBindings;
-          kernel.dispatch(computePass, {
-            bindings: kernelBindings,
-            x: dispatchLayout.x,
-            y: dispatchLayout.y,
-            z: dispatchLayout.z
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
-    }
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({id: `${state.id}-calculate`, source, bindings, dispatchLayout})
+  );
 }
 
 /** Generates one bounded pass using at most eight baseline WebGPU storage-buffer bindings. */
@@ -193,13 +164,7 @@ const REVERSE_OVERFLOW_OFFSET: u32 = ${getViewElementOffset(state.reverseOverflo
   const publishTriangles = state.triangles
     ? `triangles[TRIANGLES_OFFSET + index] = ${state.directed ? 'closureCount' : 'closureCount / 2u'};`
     : '';
-  const declarations = Object.entries(bindings)
-    .map(([name, binding], location) => {
-      const access = binding.usage === 'storage-read' ? 'read' : 'read_write';
-      const element = binding.view.format === 'float32' ? 'f32' : 'u32';
-      return `@group(0) @binding(${location}) var<storage, ${access}> ${name}: array<${element}>;`;
-    })
-    .join('\n');
+  const declarations = getScalarBindingDeclarations(bindings);
 
   return /* wgsl */ `
 const VERTEX_COUNT: u32 = ${state.vertexCount}u;

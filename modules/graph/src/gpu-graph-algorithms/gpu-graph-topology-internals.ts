@@ -4,25 +4,18 @@
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuGraph.
 
 import {addGPUCommandNodes} from '../gpu-core/gpu-command-node';
-import {type Binding} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
-import type {
-  GPUCommandGraph,
-  GraphBufferUse,
-  GraphDataView,
-  GraphVectorView
-} from '../gpu-core/gpu-command-graph';
+import {
+  getGraphAlgorithmDispatch,
+  type GraphAlgorithmBinding
+} from './gpu-graph-algorithm-dispatch';
+import type {GPUCommandGraph, GraphDataView, GraphVectorView} from '../gpu-core/gpu-command-graph';
 import {
   type GPUBoundedDispatchLayout,
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource
 } from '../gpu-core/gpu-dispatch-utils';
 import {getGPUScanCommandNodesWithDispatchLimit, GPUScan} from '../gpu-core/gpu-scan';
-import {
-  createTransientView,
-  getViewBinding,
-  getViewElementOffset
-} from '../gpu-core/graph-data-view-utils';
+import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import type {GPUGraphAlgorithmsAdjacency, GPUGraphAlgorithmsTopology} from './gpu-graph-topology';
 
 const TOPOLOGY_WORKGROUP_SIZE = 256;
@@ -53,14 +46,6 @@ type AdjacencyBuild = {
   adjacency: ImportedAdjacency;
   invalidEdgeCount?: GraphDataView<'uint32'>;
   maxComputeWorkgroupsPerDimension: number;
-};
-
-type TopologyPassProps = {
-  id: string;
-  source: string;
-  resources: GraphBufferUse[];
-  bindings: Record<string, GraphDataView>;
-  dispatchLayout: GPUBoundedDispatchLayout;
 };
 
 /** Adds chunk-preserving GPU CSR construction with an explicit dispatch limit. @internal */
@@ -307,25 +292,21 @@ fn main(
   }
   ${invalidClear}
 }`;
-  const bindings: Record<string, GraphDataView> = {
-    degrees: props.degrees,
-    cursors: props.cursors
+  const bindings: Record<string, GraphAlgorithmBinding> = {
+    degrees: {view: props.degrees, usage: 'storage-write'},
+    cursors: {view: props.cursors, usage: 'storage-write'}
   };
-  const resources: GraphBufferUse[] = [
-    {buffer: props.degrees, usage: 'storage-write'},
-    {buffer: props.cursors, usage: 'storage-write'}
-  ];
   if (props.invalidEdgeCount) {
-    bindings['invalidEdges'] = props.invalidEdgeCount;
-    resources.push({buffer: props.invalidEdgeCount, usage: 'storage-write'});
+    bindings['invalidEdges'] = {view: props.invalidEdgeCount, usage: 'storage-write'};
   }
-  addTopologyPass(commandGraph, {
-    id: props.id,
-    source,
-    bindings,
-    resources,
-    dispatchLayout: props.dispatchLayout
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: props.id,
+      source,
+      bindings,
+      dispatchLayout: props.dispatchLayout
+    })
+  );
 }
 
 /** Counts accepted source edges once while retaining duplicate edges and isolated vertices. */
@@ -384,27 +365,22 @@ fn main(
   atomicAdd(&degrees[DEGREES_OFFSET + ${firstVertex}], 1u);
   ${symmetricCount}
 }`;
-  const bindings: Record<string, GraphDataView> = {
-    sourceVertices: props.sourceVertices,
-    targetVertices: props.targetVertices,
-    degrees: props.degrees
+  const bindings: Record<string, GraphAlgorithmBinding> = {
+    sourceVertices: {view: props.sourceVertices, usage: 'storage-read'},
+    targetVertices: {view: props.targetVertices, usage: 'storage-read'},
+    degrees: {view: props.degrees, usage: 'storage-read-write'}
   };
-  const resources: GraphBufferUse[] = [
-    {buffer: props.sourceVertices, usage: 'storage-read'},
-    {buffer: props.targetVertices, usage: 'storage-read'},
-    {buffer: props.degrees, usage: 'storage-read-write'}
-  ];
   if (props.invalidEdgeCount) {
-    bindings['invalidEdges'] = props.invalidEdgeCount;
-    resources.push({buffer: props.invalidEdgeCount, usage: 'storage-read-write'});
+    bindings['invalidEdges'] = {view: props.invalidEdgeCount, usage: 'storage-read-write'};
   }
-  addTopologyPass(commandGraph, {
-    id: props.id,
-    source,
-    bindings,
-    resources,
-    dispatchLayout: props.dispatchLayout
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: props.id,
+      source,
+      bindings,
+      dispatchLayout: props.dispatchLayout
+    })
+  );
 }
 
 /** Publishes complete untruncated CSR offsets, accepted edge count, and explicit overflow. */
@@ -453,25 +429,20 @@ fn main(
     outputOverflow[OVERFLOW_OFFSET] = select(0u, 1u, total > CAPACITY);
   }
 }`;
-  addTopologyPass(commandGraph, {
-    id: props.id,
-    source,
-    resources: [
-      {buffer: props.degrees, usage: 'storage-read'},
-      {buffer: props.scannedOffsets, usage: 'storage-read'},
-      {buffer: props.adjacency.offsets, usage: 'storage-write'},
-      {buffer: props.adjacency.count, usage: 'storage-write'},
-      {buffer: props.adjacency.overflow, usage: 'storage-write'}
-    ],
-    bindings: {
-      degrees: props.degrees,
-      scannedOffsets: props.scannedOffsets,
-      offsets: props.adjacency.offsets,
-      outputCount: props.adjacency.count,
-      outputOverflow: props.adjacency.overflow
-    },
-    dispatchLayout: props.dispatchLayout
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: props.id,
+      source,
+      bindings: {
+        degrees: {view: props.degrees, usage: 'storage-read'},
+        scannedOffsets: {view: props.scannedOffsets, usage: 'storage-read'},
+        offsets: {view: props.adjacency.offsets, usage: 'storage-write'},
+        outputCount: {view: props.adjacency.count, usage: 'storage-write'},
+        outputOverflow: {view: props.adjacency.overflow, usage: 'storage-write'}
+      },
+      dispatchLayout: props.dispatchLayout
+    })
+  );
 }
 
 /** Places neighbors and stable edge IDs with at most eight portable storage bindings. */
@@ -569,37 +540,28 @@ fn main(
   }
   ${symmetricScatter}
 }`;
-  const bindings: Record<string, GraphDataView> = {
-    sourceVertices: props.sourceVertices,
-    targetVertices: props.targetVertices,
-    scannedOffsets: props.scannedOffsets,
-    cursors: props.cursors,
-    neighbors: props.adjacency.neighbors,
-    outputEdgeIds: props.adjacency.edgeIds
+  const bindings: Record<string, GraphAlgorithmBinding> = {
+    sourceVertices: {view: props.sourceVertices, usage: 'storage-read'},
+    targetVertices: {view: props.targetVertices, usage: 'storage-read'},
+    scannedOffsets: {view: props.scannedOffsets, usage: 'storage-read'},
+    cursors: {view: props.cursors, usage: 'storage-read-write'},
+    neighbors: {view: props.adjacency.neighbors, usage: 'storage-write'},
+    outputEdgeIds: {view: props.adjacency.edgeIds, usage: 'storage-write'}
   };
-  const resources: GraphBufferUse[] = [
-    {buffer: props.sourceVertices, usage: 'storage-read'},
-    {buffer: props.targetVertices, usage: 'storage-read'},
-    {buffer: props.scannedOffsets, usage: 'storage-read'},
-    {buffer: props.cursors, usage: 'storage-read-write'},
-    {buffer: props.adjacency.neighbors, usage: 'storage-write'},
-    {buffer: props.adjacency.edgeIds, usage: 'storage-write'}
-  ];
   if (props.sourceEdgeIds) {
-    bindings['sourceEdgeIds'] = props.sourceEdgeIds;
-    resources.push({buffer: props.sourceEdgeIds, usage: 'storage-read'});
+    bindings['sourceEdgeIds'] = {view: props.sourceEdgeIds, usage: 'storage-read'};
   }
   if (props.slots) {
-    bindings['slots'] = props.slots;
-    resources.push({buffer: props.slots, usage: 'storage-write'});
+    bindings['slots'] = {view: props.slots, usage: 'storage-write'};
   }
-  addTopologyPass(commandGraph, {
-    id: props.id,
-    source,
-    bindings,
-    resources,
-    dispatchLayout: props.dispatchLayout
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: props.id,
+      source,
+      bindings,
+      dispatchLayout: props.dispatchLayout
+    })
+  );
 }
 
 /** Materializes float32 edge weights into the exact atomic slots selected by placement. */
@@ -644,62 +606,18 @@ fn main(
   }
   ${secondWeight}
 }`;
-  addTopologyPass(commandGraph, {
-    id: props.id,
-    source,
-    resources: [
-      {buffer: props.sourceWeights, usage: 'storage-read'},
-      {buffer: props.slots, usage: 'storage-read'},
-      {buffer: props.outputWeights, usage: 'storage-write'}
-    ],
-    bindings: {
-      sourceWeights: props.sourceWeights,
-      slots: props.slots,
-      outputWeights: props.outputWeights
-    },
-    dispatchLayout: props.dispatchLayout
-  });
-}
-
-/** Compiles one bounded storage-buffer kernel without submitting or reading GPU work. */
-function addTopologyPass<Parameters>(
-  commandGraph: GPUCommandGraph<Parameters>,
-  props: TopologyPassProps
-): void {
-  commandGraph.addComputePass({
-    id: props.id,
-    resources: props.resources,
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id: props.id,
-        source: props.source,
-        shaderLayout: {
-          bindings: Object.keys(props.bindings).map((name, location) => ({
-            name,
-            type: 'storage' as const,
-            group: 0,
-            location
-          }))
-        }
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const bindings: Record<string, Binding> = {};
-          for (const [name, view] of Object.entries(props.bindings)) {
-            bindings[name] = getViewBinding(view, getBuffer);
-          }
-          const kernelBindings = bindings;
-          kernel.dispatch(computePass, {
-            bindings: kernelBindings,
-            x: props.dispatchLayout.x,
-            y: props.dispatchLayout.y,
-            z: props.dispatchLayout.z
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
-    }
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: props.id,
+      source,
+      bindings: {
+        sourceWeights: {view: props.sourceWeights, usage: 'storage-read'},
+        slots: {view: props.slots, usage: 'storage-read'},
+        outputWeights: {view: props.outputWeights, usage: 'storage-write'}
+      },
+      dispatchLayout: props.dispatchLayout
+    })
+  );
 }
 
 /** Plans a bounded three-dimensional dispatch for a graph topology pass. @internal */

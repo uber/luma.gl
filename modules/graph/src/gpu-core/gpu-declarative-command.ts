@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert, type Binding} from '@luma.gl/core';
+import {assert, Buffer, type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import {
   setGPUComputeDispatchWorkgroups,
@@ -120,9 +120,17 @@ export function lowerCopyCommand<Parameters>(
 /** One storage binding in group zero. Array order supplies its shader binding location. */
 type DispatchBinding = {
   readonly name: string;
-  readonly buffer: GraphBufferHandle | GraphDataView;
-  readonly usage: 'storage-read' | 'storage-write' | 'storage-read-write';
-};
+} & (
+  | {
+      readonly buffer: GraphBufferHandle | GraphDataView;
+      readonly usage: 'storage-read' | 'storage-write' | 'storage-read-write';
+    }
+  | {
+      /** Read-only contents captured when the command enters the graph. */
+      readonly data: Uint32Array | Int32Array | Float32Array;
+      readonly usage: 'storage-read';
+    }
+);
 
 /** A single WGSL dispatch with direct geometry or a GPU-written indirect record. */
 export type GPUDispatchNode<Parameters = void> = Pick<
@@ -153,8 +161,12 @@ export function lowerDispatchCommand<Parameters>({
   ...node
 }: GPUDispatchNode<Parameters>): GPUComputeCommandNode<Parameters> {
   const {source} = command;
-  const bindings = command.bindings.map(binding => ({...binding}));
-  const resources: GraphBufferUse[] = bindings.map(({buffer, usage}) => ({buffer, usage}));
+  const bindings = command.bindings.map(binding =>
+    'data' in binding ? {...binding, data: binding.data.slice()} : {...binding}
+  );
+  const resources: GraphBufferUse[] = bindings.flatMap(binding =>
+    'buffer' in binding ? [{buffer: binding.buffer, usage: binding.usage}] : []
+  );
   const workgroups = command.op === 'dispatch' ? ([...command.workgroups] as const) : undefined;
   const indirect =
     command.op === 'dispatchIndirect'
@@ -195,29 +207,51 @@ export function lowerDispatchCommand<Parameters>({
           }))
         }
       });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const resolved: Record<string, Binding> = Object.fromEntries(
-            bindings.map(({name, buffer}) => [
-              name,
-              buffer instanceof GraphDataView
-                ? getViewBinding(buffer, getBuffer)
-                : getBuffer(buffer)
-            ])
-          );
-          if (workgroups) {
-            const [x, y, z] = workgroups;
-            kernel.dispatch(computePass, {bindings: resolved, x, y, z});
-          } else if (indirect) {
-            kernel.dispatchIndirect(computePass, {
-              bindings: resolved,
-              indirectBuffer: getBuffer(indirect.buffer),
-              indirectOffset: indirect.offset
-            });
-          }
-        },
-        destroy: () => kernel.destroy()
+      const ownedBuffers: Buffer[] = [];
+      const destroy = () => {
+        kernel.destroy();
+        for (const buffer of ownedBuffers) buffer.destroy();
       };
+      try {
+        const compiledBindings = bindings.map(binding => {
+          if ('buffer' in binding) return binding;
+          const buffer = device.createBuffer({
+            id: `${node.id}-${binding.name}`,
+            data: binding.data,
+            usage: Buffer.STORAGE
+          });
+          ownedBuffers.push(buffer);
+          return {name: binding.name, constant: buffer};
+        });
+        return {
+          encode: ({computePass, getBuffer}) => {
+            const resolved: Record<string, Binding> = Object.fromEntries(
+              compiledBindings.map(binding => [
+                binding.name,
+                'constant' in binding
+                  ? binding.constant
+                  : binding.buffer instanceof GraphDataView
+                    ? getViewBinding(binding.buffer, getBuffer)
+                    : getBuffer(binding.buffer)
+              ])
+            );
+            if (workgroups) {
+              const [x, y, z] = workgroups;
+              kernel.dispatch(computePass, {bindings: resolved, x, y, z});
+            } else if (indirect) {
+              kernel.dispatchIndirect(computePass, {
+                bindings: resolved,
+                indirectBuffer: getBuffer(indirect.buffer),
+                indirectOffset: indirect.offset
+              });
+            }
+          },
+          destroy
+        };
+      } catch (error) {
+        destroy();
+        throw error;
+      }
     }
   };
   return workgroups ? setGPUComputeDispatchWorkgroups(dispatch, workgroups) : dispatch;
