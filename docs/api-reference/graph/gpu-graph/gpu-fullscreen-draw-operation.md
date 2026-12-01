@@ -95,8 +95,9 @@ A parameter may also reference a scalar produced by an earlier operation. For ex
 then use `parameters: {gain: 'effectiveGain'}`. Both executors transfer that scalar on the GPU,
 without readback. Each invocation has independent parameter storage.
 
-GPUGraph lowers parameter transfers and rendering into ordinary dependency-tracked copy/render
-nodes. SimpleGraph encodes the same transfers and render kernel through its own execution scope.
+GPUGraph lowers parameter transfers to a copy pass and emits a
+[declarative fullscreen draw](gpu-command-graph.md#declare-a-fullscreen-draw) for rendering.
+Both nodes declare their dependencies through graph handles. SimpleGraph encodes the same transfers and render kernel through its own execution scope.
 Shader passes can be interleaved with expressions and copies in `run()`.
 
 ## Caller-owned encoding

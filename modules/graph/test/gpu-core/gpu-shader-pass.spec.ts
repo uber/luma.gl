@@ -9,8 +9,7 @@ import {
   GPUGraph,
   GPUFullscreenDrawOperation,
   GPUCopyOperation,
-  GPUExpressionOperation,
-  RenderKernel
+  GPUExpressionOperation
 } from '@luma.gl/graph/gpu-graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 import {compileColorAdjustment} from '../../../../examples/v10/gpu-simple-graph/src/color-adjustment';
@@ -161,7 +160,7 @@ for (const simple of [false, true]) {
     const compiled = compileColorAdjustment(device, simple);
     const image = makeImage(device);
     const allocate = vi.spyOn(device, 'createTexture');
-    const draw = vi.spyOn(RenderKernel.prototype, 'draw').mockImplementation(() => {
+    const framebuffer = vi.spyOn(device, 'createFramebuffer').mockImplementation(() => {
       throw new Error('injected shader-pass failure');
     });
     try {
@@ -171,7 +170,7 @@ for (const simple of [false, true]) {
       expect(allocate.mock.results.every(entry => entry.value.destroyed)).toBe(true);
       expect(image.destroyed).toBe(false);
     } finally {
-      draw.mockRestore();
+      framebuffer.mockRestore();
       allocate.mockRestore();
       compiled.destroy();
       image.destroy();

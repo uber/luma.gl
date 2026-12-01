@@ -435,7 +435,7 @@ const operation = gpuRender.bind({
 });
 ```
 
-The node derives `vertex`, storage, and `sampled` resource accesses from `inputs`.
+The node derives `vertex`, storage, `uniform`, and `sampled` resource accesses from `inputs`.
 Do not repeat those declarations in `resources`; that field remains available for
 additional accesses performed by custom encode code. Attachment writes continue to
 be inferred from `attachments`. Graph ownership, usage, aliasing, and texture-view
@@ -452,6 +452,8 @@ validation apply as usual.
   footprint, including stride gaps. The selected range is also used for graph resource declarations and storage alias checks. This does not synthesize a shader struct layout.
   Shader access must match the declared access; device-specific alignment constraints
   still apply. Storage render inputs require WebGPU.
+- `uniforms` maps each uniform binding name to `{source: bufferHandle}`. The entire buffer is
+  bound for reading and must have `Buffer.UNIFORM` usage.
 - `textures`: names match sampled texture bindings; sources are graph textures or
   texture views. Use `samplers: {shaderSamplerName: sampler}` for separately named,
   caller-owned samplers. WebGL retains its existing full-resource sampled-view limit.

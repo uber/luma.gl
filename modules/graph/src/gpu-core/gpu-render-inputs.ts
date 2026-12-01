@@ -39,6 +39,8 @@ export type GPURenderInputsProps = {
   >;
   /** Shader sampled-texture binding names. Samplers use their own shader binding names. */
   textures?: Readonly<Record<string, {source: GraphTextureHandle | GraphTextureView}>>;
+  /** Named whole-buffer uniform bindings, resolved for each encoding. */
+  uniforms?: Readonly<Record<string, {source: GraphBufferHandle}>>;
   /** Borrowed samplers; texture access determines graph dependencies. */
   samplers?: Readonly<Record<string, Sampler>>;
 };
@@ -50,14 +52,17 @@ export class GPURenderInputs {
   private readonly storage: NonNullable<GPURenderInputsProps['storage']>;
   private readonly storageViews: Record<string, GraphDataView<'uint32'>>;
   private readonly textures: NonNullable<GPURenderInputsProps['textures']>;
+  private readonly uniforms: NonNullable<GPURenderInputsProps['uniforms']>;
   private readonly samplers: NonNullable<GPURenderInputsProps['samplers']>;
 
   constructor(props: GPURenderInputsProps) {
     this.attributes = copyEntries(props.attributes);
     this.storage = copyEntries(props.storage);
     this.textures = copyEntries(props.textures);
+    this.uniforms = copyEntries(props.uniforms);
     this.samplers = Object.freeze({...props.samplers});
     const bindingNames = [
+      ...Object.keys(this.uniforms),
       ...Object.keys(this.storage),
       ...Object.keys(this.textures),
       ...Object.keys(this.samplers)
@@ -118,6 +123,10 @@ export class GPURenderInputs {
         buffer: this.storageViews[name],
         usage: access === 'read' ? ('storage-read' as const) : ('storage-read-write' as const)
       })),
+      ...Object.values(this.uniforms).map(({source}) => ({
+        buffer: source,
+        usage: 'uniform' as const
+      })),
       ...Object.values(this.textures).map(({source}) => ({
         texture: source,
         usage: 'sampled' as const
@@ -164,6 +173,13 @@ export class GPURenderInputs {
         offset: range.byteOffset,
         size: range.length * range.byteStride
       };
+    }
+    for (const [name, {source}] of Object.entries(this.uniforms)) {
+      // Uniform handles must match a uniform binding in the pipeline.
+      assert(
+        shaderLayout.bindings?.some(binding => binding.name === name && binding.type === 'uniform')
+      );
+      bindings[name] = context.getBuffer(source);
     }
     for (const [name, {source}] of Object.entries(this.textures)) {
       bindings[name] = context.getTextureView(source);
