@@ -78,9 +78,14 @@ const device = await luma.createDevice({
 console.log(device.type); // 'webgpu' or 'webgl'
 ```
 
-`best-available` prefers WebGPU when it is usable and otherwise selects WebGL 2. Registering a
-fallback does not make WGSL, compute, storage buffers, or other WebGPU-only code portable; the
-application must still provide a supported path for the selected device.
+`best-available` prefers WebGPU when it is usable and otherwise selects WebGL 2. If WebGPU returns
+an already-lost device, luma.gl retries once with a fresh adapter before initializing the canvas.
+If that retry also loses the device or finds no adapter, luma.gl can use WebGL 2 when registered
+and supported, unless the caller specified WebGPU limits. Explicit `type: 'webgpu'` requests
+still report the failure.
+
+Registering a fallback does not make WGSL, compute, storage buffers, or other WebGPU-only code
+portable; the application must still provide a supported path for the selected device.
 
 ## Select a capability-dependent path
 
