@@ -4698,7 +4698,7 @@ html[class*='docs-doc-id-api-reference/shaders/shader-modules/'] .theme-doc-mark
   line-height: 1.45;
 }
 
-/* The settings host shares the page background in both the example and the precision guide. */
-#fp64-settings-host [data-setting-row-for] > label {
-  color: var(--ifm-font-color-base) !important;
+/* Use the active settings panel theme in standalone and embedded Mandelbrot examples. */
+[id$='fp64-settings-host'] [data-setting-row-for] > label {
+  color: var(--menu-text, var(--ifm-font-color-base)) !important;
 }

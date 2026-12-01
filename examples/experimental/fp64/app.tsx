@@ -258,6 +258,7 @@ export default class App extends React.PureComponent<AppProps, AppState> {
     const initializationGeneration = ++this.initializationGeneration;
     this.destroyResources();
     this.setState({
+      renderTimings: {},
       benchmarkError: null,
       benchmarkResults: null,
       initializationError: null,
@@ -280,7 +281,11 @@ export default class App extends React.PureComponent<AppProps, AppState> {
         this.state.selectedArithmeticMode,
         this.state.zoomDepth,
         this.state.renderWidth,
-        this.handleRenderTiming
+        (kind, timing) => {
+          if (this.isReadyForInitialization(initializationGeneration)) {
+            this.handleRenderTiming(kind, timing);
+          }
+        }
       );
 
       if (!this.isReadyForInitialization(initializationGeneration)) {

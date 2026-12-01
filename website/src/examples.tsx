@@ -2366,7 +2366,7 @@ export const MultiCanvasExample: React.FC<WebsiteExampleProps> = props => {
 export const FP64Example: React.FC<WebsiteExampleProps> = props => {
   const instanceId = React.useId();
   const headerControlsHostId = `${instanceId}-playback`;
-  const settingsHostId = `${instanceId}-settings`;
+  const settingsHostId = `${instanceId}-fp64-settings-host`;
   const benchmarkHostId = `${instanceId}-benchmark`;
   const {module, errorMessage} = useDeferredExampleModule(loadFP64Example);
   const presentationDevice = useStore(store => store.presentationDevice);
