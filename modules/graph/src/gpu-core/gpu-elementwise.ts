@@ -2,15 +2,12 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
-import {setGPUComputeDispatchWorkgroups} from './gpu-command-dispatch-metadata';
-import type {Binding} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
+import {type GPUCommandGraphNode} from './gpu-command-node';
+import {lowerDispatchCommand} from './gpu-declarative-command';
 import {GPUCommandGraph, type GPUGraphDataView, GPUGraphVectorView} from './gpu-command-graph';
 import {alignGraphVectorViews, getGraphVectorData} from './graph-vector-view-utils';
 import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from './gpu-dispatch-utils';
 import {
-  getViewBinding,
   doGraphDataViewsOverlap,
   getViewElementOffset,
   validatePackedView,
@@ -179,55 +176,28 @@ export class GPUElementwise<T extends GPUScalarFormat = GPUScalarFormat> {
     const source = makeShaderSource({...this, input, inputB, inputC, output}, dispatchLayout);
 
     nodes.push(
-      setGPUComputeDispatchWorkgroups(
-        createGPUComputeCommandNode<Parameters>({
-          id: this.id,
-          workload: {
-            operation: 'GPUElementwise',
-            commandCount: 1,
-            maximumWorkgroupCount: dispatchLayout.x * dispatchLayout.y * dispatchLayout.z,
-            maximumInvocationCount:
-              dispatchLayout.x * dispatchLayout.y * dispatchLayout.z * WORKGROUP_SIZE,
-            readByteLength:
-              this.input.length *
-              4 *
-              (1 + Number(Boolean(this.inputB)) + Number(Boolean(this.inputC))),
-            writeByteLength: this.output.length * 4
-          },
-          resources: resources.map(resource => ({buffer: resource.view, usage: resource.usage})),
-          compile: ({device}) => {
-            const kernel = new Kernel(device, {
-              id: this.id,
-              source,
-              shaderLayout: {
-                bindings: resources.map((resource, location) => ({
-                  name: resource.name,
-                  type: resource.usage === 'storage-read' ? 'read-only-storage' : 'storage',
-                  group: 0,
-                  location
-                }))
-              }
-            });
-            return {
-              encode: ({computePass, getBuffer}) => {
-                const bindings: Record<string, Binding> = {};
-                for (const resource of resources) {
-                  bindings[resource.name] = getViewBinding(resource.view, getBuffer);
-                }
-
-                kernel.dispatch(computePass, {
-                  bindings,
-                  x: dispatchLayout.x,
-                  y: dispatchLayout.y,
-                  z: dispatchLayout.z
-                });
-              },
-              destroy: () => kernel.destroy()
-            };
-          }
-        }),
-        [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z]
-      )
+      lowerDispatchCommand<Parameters>({
+        type: 'compute',
+        id: this.id,
+        workload: {
+          operation: 'GPUElementwise',
+          commandCount: 1,
+          maximumWorkgroupCount: dispatchLayout.x * dispatchLayout.y * dispatchLayout.z,
+          maximumInvocationCount:
+            dispatchLayout.x * dispatchLayout.y * dispatchLayout.z * WORKGROUP_SIZE,
+          readByteLength:
+            this.input.length *
+            4 *
+            (1 + Number(Boolean(this.inputB)) + Number(Boolean(this.inputC))),
+          writeByteLength: this.output.length * 4
+        },
+        command: {
+          op: 'dispatch',
+          source,
+          workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+          bindings: resources.map(({name, view, usage}) => ({name, buffer: view, usage}))
+        }
+      })
     );
 
     return nodes;

@@ -2,15 +2,14 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Kernel} from '../execution/compute/kernel';
+import {lowerDispatchCommand} from './gpu-declarative-command';
 import {getGPUVectorChunks} from '@luma.gl/graph/gpu-data';
 import type {GPUCommandGraph, GPUGraphDataView, GPUGraphVectorView} from './gpu-command-graph';
-import {createGPUComputeCommandNode, type GPUCommandGraphNode} from './gpu-command-node';
+import {type GPUCommandGraphNode} from './gpu-command-node';
 import {getGraphVectorData} from './graph-vector-view-utils';
 import {
   doGraphDataViewsOverlap,
   getGraphDataPrefix,
-  getViewBinding,
   getViewBindingRange,
   getViewElementOffset,
   validatePackedView
@@ -123,9 +122,9 @@ export function createDenseNode<Parameters>(
   ) {
     throw new Error('Dense operation requires WebGPU compute limits for its workgroup kernel');
   }
-  const bindings = {...props.inputs, outputValues: props.output};
   const workgroups = props.dispatch.x * props.dispatch.y * props.dispatch.z;
-  return createGPUComputeCommandNode<Parameters>({
+  return lowerDispatchCommand<Parameters>({
+    type: 'compute',
     id: props.id,
     workload: {
       operation: props.operation,
@@ -137,39 +136,22 @@ export function createDenseNode<Parameters>(
         (props.accumulate ? props.output.length * 4 : 0),
       writeByteLength: props.output.length * 4
     },
-    resources: [
-      ...Object.values(props.inputs).map(buffer => ({buffer, usage: 'storage-read' as const})),
-      {buffer: props.output, usage: props.accumulate ? 'storage-read-write' : 'storage-write'}
-    ],
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id: props.id,
-        source: props.source,
-        shaderLayout: {
-          bindings: Object.keys(bindings).map((name, location) => ({
-            name,
-            type: name === 'outputValues' ? 'storage' : 'read-only-storage',
-            group: 0,
-            location
-          }))
+    command: {
+      op: 'dispatch',
+      source: props.source,
+      workgroups: [props.dispatch.x, props.dispatch.y, props.dispatch.z],
+      bindings: [
+        ...Object.entries(props.inputs).map(([name, buffer]) => ({
+          name,
+          buffer,
+          usage: 'storage-read' as const
+        })),
+        {
+          name: 'outputValues',
+          buffer: props.output,
+          usage: props.accumulate ? 'storage-read-write' : 'storage-write'
         }
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          kernel.dispatch(computePass, {
-            bindings: Object.fromEntries(
-              Object.entries(bindings).map(([name, view]) => [
-                name,
-                getViewBinding(view, getBuffer)
-              ])
-            ),
-            x: props.dispatch.x,
-            y: props.dispatch.y,
-            z: props.dispatch.z
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
+      ]
     }
   });
 }

@@ -1994,12 +1994,12 @@ it('releases owned dispatch inputs after a partial compile and a successful retr
       command: {
         op: 'dispatch',
         source: `
-        @group(0) @binding(0) var<storage, read> left: array<i32>;
+        @group(0) @binding(0) var<uniform> left: i32;
         @group(0) @binding(1) var<storage, read> right: array<f32>;
-        @compute @workgroup_size(1) fn main() { _ = f32(left[0]) + right[0]; }
+        @compute @workgroup_size(1) fn main() { _ = f32(left) + right[0]; }
       `,
         bindings: [
-          {name: 'left', data: Int32Array.of(-2), usage: 'storage-read'},
+          {name: 'left', data: Int32Array.of(-2), usage: 'uniform'},
           {name: 'right', data: Float32Array.of(0.5), usage: 'storage-read'}
         ],
         workgroups: [1, 1, 1]
@@ -2026,6 +2026,8 @@ it('releases owned dispatch inputs after a partial compile and a successful retr
     const compiled = succeedingGraph.compile();
     try {
       expect(allocated.map(buffer => buffer.destroyed)).toEqual([true, false, false]);
+      expect(allocated[1].usage & Buffer.UNIFORM).toBe(Buffer.UNIFORM);
+      expect(allocated[2].usage & Buffer.STORAGE).toBe(Buffer.STORAGE);
     } finally {
       compiled.destroy();
     }

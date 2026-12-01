@@ -2,14 +2,12 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type Device} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
+import type {Device} from '@luma.gl/core';
+import {lowerDispatchCommand} from './gpu-declarative-command';
 import {GPUCommandGraph, GPUGraphVectorView, type GPUGraphDataView} from './gpu-command-graph';
-import {createGPUComputeCommandNode, type GPUCommandGraphNode} from './gpu-command-node';
-import {setGPUComputeDispatchWorkgroups} from './gpu-command-dispatch-metadata';
+import {type GPUCommandGraphNode} from './gpu-command-node';
 import {
   createTransientView,
-  getViewBinding,
   getViewBindingRange,
   getGraphDataPrefix
 } from './graph-data-view-utils';
@@ -223,62 +221,25 @@ function createFFT2DPasses<Parameters>(
       batchCount
     ] as const;
     nodes.push(
-      setGPUComputeDispatchWorkgroups(
-        createGPUComputeCommandNode<Parameters>({
-          id: passId,
-          resources: [
-            {buffer: passInput, usage: 'storage-read'},
-            {buffer: destination, usage: 'storage-write'}
-          ],
-          workload: {
-            commandCount: 1,
-            maximumWorkgroupCount: workgroups[0] * workgroups[1] * batchCount,
-            maximumInvocationCount: workgroups[0] * workgroups[1] * batchCount * 64
-          },
-          compile: ({device}) => {
-            const parameters = device.createBuffer({
-              id: `${passId}-parameters`,
-              data,
-              usage: Buffer.UNIFORM
-            });
-            let kernel: Kernel;
-            try {
-              kernel = new Kernel(device, {
-                id: passId,
-                source: GPU_FFT2D_SHADER,
-                shaderLayout: {
-                  bindings: [
-                    {name: 'inputValues', type: 'read-only-storage', group: 0, location: 0},
-                    {name: 'outputValues', type: 'storage', group: 0, location: 1},
-                    {name: 'parameters', type: 'uniform', group: 0, location: 2}
-                  ]
-                }
-              });
-            } catch (error) {
-              parameters.destroy();
-              throw error;
-            }
-            return {
-              encode: ({computePass, getBuffer}) =>
-                kernel.dispatch(computePass, {
-                  bindings: {
-                    inputValues: getViewBinding(passInput, getBuffer),
-                    outputValues: getViewBinding(destination, getBuffer),
-                    parameters
-                  },
-                  x: workgroups[0],
-                  y: workgroups[1],
-                  z: workgroups[2]
-                }),
-              destroy: () => {
-                kernel.destroy();
-                parameters.destroy();
-              }
-            };
-          }
-        }),
-        workgroups
-      )
+      lowerDispatchCommand<Parameters>({
+        type: 'compute',
+        id: passId,
+        workload: {
+          commandCount: 1,
+          maximumWorkgroupCount: workgroups[0] * workgroups[1] * batchCount,
+          maximumInvocationCount: workgroups[0] * workgroups[1] * batchCount * 64
+        },
+        command: {
+          op: 'dispatch',
+          source: GPU_FFT2D_SHADER,
+          workgroups: workgroups,
+          bindings: [
+            {name: 'inputValues', buffer: passInput, usage: 'storage-read'},
+            {name: 'outputValues', buffer: destination, usage: 'storage-write'},
+            {name: 'parameters', data, usage: 'uniform'}
+          ]
+        }
+      })
     );
     source = destination;
   }

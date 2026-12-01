@@ -581,12 +581,13 @@ graph.add({
 });
 ```
 
-A read-only binding can also supply fixed input data, for example
-`{name: 'seeds', data: Uint32Array.of(sourceVertex), usage: 'storage-read'}`.
-The graph snapshots the typed array when you add the command. Each compilation uploads its own
-buffer and releases it when you destroy the compiled graph. Use a graph buffer for data that
-changes between executions. Supported constant inputs are `Uint32Array`, `Int32Array`, and
-`Float32Array`.
+A dispatch can take fixed storage or uniform data directly. For example, use
+`{name: 'seeds', data: Uint32Array.of(sourceVertex), usage: 'storage-read'}` for a storage
+array or `{name: 'scale', data: Float32Array.of(scale), usage: 'uniform'}` for a scalar uniform.
+Pack the values to match the WGSL binding layout, including any required padding. The graph
+snapshots the `Uint32Array`, `Int32Array`, or `Float32Array` when you add the command. Each
+compilation uploads its own buffer and releases it when you destroy the compiled graph. Use a
+graph buffer for data that changes between executions.
 
 Bindings use group zero. By default, array order assigns consecutive locations. A binding can
 supply a `location` for shaders with gaps in their binding indices. Use a buffer handle for

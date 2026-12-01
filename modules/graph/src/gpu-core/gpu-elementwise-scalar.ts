@@ -2,16 +2,14 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Binding} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
+import {lowerDispatchCommand} from './gpu-declarative-command';
 import {GPUCommandGraph, GPUGraphVectorView, type GPUGraphDataView} from './gpu-command-graph';
-import {createGPUComputeCommandNode, type GPUCommandGraphNode} from './gpu-command-node';
+import {type GPUCommandGraphNode} from './gpu-command-node';
 import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from './gpu-dispatch-utils';
-import {getViewBinding, getViewElementOffset, validatePackedView} from './graph-data-view-utils';
+import {getViewElementOffset, validatePackedView} from './graph-data-view-utils';
 import {GPUScalar, getGPUScalarWGSLLoad, getGPUValueArenaWGSLBinding} from './gpu-scalar';
 import {type GPUScalarDispatchGate, gateGPUCommandNodes} from './gpu-scalar-dispatch-gate';
 import {alignGraphVectorViews, getGraphVectorData} from './graph-vector-view-utils';
-import {setGPUComputeDispatchWorkgroups} from './gpu-command-dispatch-metadata';
 const WORKGROUP_SIZE = 256;
 export type GPUVectorScalarMADDProps = {
   id?: string;
@@ -102,74 +100,47 @@ fn main(
 }
 `;
     const nodes = [
-      setGPUComputeDispatchWorkgroups(
-        createGPUComputeCommandNode<Parameters>({
-          id: this.id,
-          workload: {
-            operation: 'GPUVectorScalarMADD',
-            commandCount: 1,
-            maximumWorkgroupCount: layout.x * layout.y * layout.z,
-            maximumInvocationCount: layout.x * layout.y * layout.z * WORKGROUP_SIZE,
-            readByteLength: input.length * 8 + 4,
-            writeByteLength: output.length * 4
-          },
-          resources: [
-            ...(input === output ? [] : [{buffer: input, usage: 'storage-read' as const}]),
-            ...(addend === output ? [] : [{buffer: addend, usage: 'storage-read' as const}]),
+      lowerDispatchCommand<Parameters>({
+        type: 'compute',
+        id: this.id,
+        workload: {
+          operation: 'GPUVectorScalarMADD',
+          commandCount: 1,
+          maximumWorkgroupCount: layout.x * layout.y * layout.z,
+          maximumInvocationCount: layout.x * layout.y * layout.z * WORKGROUP_SIZE,
+          readByteLength: input.length * 8 + 4,
+          writeByteLength: output.length * 4
+        },
+        command: {
+          op: 'dispatch',
+          source,
+          workgroups: [layout.x, layout.y, layout.z],
+          bindings: [
+            ...(input === output
+              ? []
+              : [
+                  {name: 'inputValues', buffer: input, usage: 'storage-read' as const, location: 0}
+                ]),
+            ...(addend === output
+              ? []
+              : [
+                  {
+                    name: 'addendValues',
+                    buffer: addend,
+                    usage: 'storage-read' as const,
+                    location: 1
+                  }
+                ]),
             {
+              name: 'outputValues',
               buffer: output,
-              usage: input === output || addend === output ? 'storage-read-write' : 'storage-write'
+              usage: input === output || addend === output ? 'storage-read-write' : 'storage-write',
+              location: 2
             },
-            {buffer: arenaBuffer, usage: 'storage-read'}
-          ],
-          compile: ({device}) => {
-            const kernel = new Kernel(device, {
-              id: this.id,
-              source,
-              shaderLayout: {
-                bindings: [
-                  ...(input === output
-                    ? []
-                    : [
-                        {
-                          name: 'inputValues',
-                          type: 'read-only-storage' as const,
-                          group: 0,
-                          location: 0
-                        }
-                      ]),
-                  ...(addend === output
-                    ? []
-                    : [
-                        {
-                          name: 'addendValues',
-                          type: 'read-only-storage' as const,
-                          group: 0,
-                          location: 1
-                        }
-                      ]),
-                  {name: 'outputValues', type: 'storage', group: 0, location: 2},
-                  {name: 'gpuValues', type: 'read-only-storage', group: 0, location: 3}
-                ]
-              }
-            });
-            return {
-              encode: ({computePass, getBuffer}) => {
-                const bindings: Record<string, Binding> = {
-                  ...(input === output ? {} : {inputValues: getViewBinding(input, getBuffer)}),
-                  ...(addend === output ? {} : {addendValues: getViewBinding(addend, getBuffer)}),
-                  outputValues: getViewBinding(output, getBuffer),
-                  gpuValues: getBuffer(arenaBuffer)
-                };
-
-                kernel.dispatch(computePass, {bindings, x: layout.x, y: layout.y, z: layout.z});
-              },
-              destroy: () => kernel.destroy()
-            };
-          }
-        }),
-        [layout.x, layout.y, layout.z]
-      )
+            {name: 'gpuValues', buffer: arenaBuffer, usage: 'storage-read', location: 3}
+          ]
+        }
+      })
     ];
     return gate ? gateGPUCommandNodes(graph, nodes, gate.active) : nodes;
   }

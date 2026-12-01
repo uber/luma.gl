@@ -2,11 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Binding} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
+import {lowerDispatchCommand} from './gpu-declarative-command';
 import type {GPUCommandGraph, GPUGraphDataView} from './gpu-command-graph';
-import {createGPUComputeCommandNode, type GPUCommandGraphNode} from './gpu-command-node';
-import {createTransientView, getViewBinding, getViewElementOffset} from './graph-data-view-utils';
+import {type GPUCommandGraphNode} from './gpu-command-node';
+import {createTransientView, getViewElementOffset} from './graph-data-view-utils';
 import {getGPUShaderSubgroupStrategy} from './gpu-subgroup-utils';
 import {
   GPUScalar,
@@ -14,7 +13,6 @@ import {
   getGPUScalarWGSLStore,
   getGPUValueArenaWGSLBinding
 } from './gpu-scalar';
-import {setGPUComputeDispatchWorkgroups} from './gpu-command-dispatch-metadata';
 import {getChunkDispatch} from './gpu-chunk-utils';
 
 export const GPU_REDUCTION_WORKGROUP_SIZE = 256;
@@ -90,69 +88,38 @@ function createReductionLevel<Parameters>(
     graph.device.limits.maxComputeWorkgroupsPerDimension
   );
   const arenaBuffer = props.finalScalar?.arena.buffer;
-  const outputLocation = props.inputB ? 2 : 1;
   const usesSubgroups =
     getGPUShaderSubgroupStrategy(graph.device, {requiresSubgroupId: true}) === 'subgroups';
   const source = makeReductionLevelSource(props, dispatch, usesSubgroups);
-  return setGPUComputeDispatchWorkgroups(
-    createGPUComputeCommandNode<Parameters>({
-      id: props.id,
-      workload: {
-        operation: 'GPUDotProductScalar',
-        commandCount: 1,
-        maximumWorkgroupCount: dispatch.x * dispatch.y * dispatch.z,
-        maximumInvocationCount: dispatch.x * dispatch.y * dispatch.z * GPU_REDUCTION_WORKGROUP_SIZE,
-        readByteLength: props.input.length * 4 * (props.inputB ? 2 : 1),
-        writeByteLength: outputCount * 4
-      },
-      resources: [
-        {buffer: props.input, usage: 'storage-read'},
-        ...(props.inputB ? [{buffer: props.inputB, usage: 'storage-read' as const}] : []),
-        ...(props.output ? [{buffer: props.output, usage: 'storage-write' as const}] : []),
-        ...(arenaBuffer ? [{buffer: arenaBuffer, usage: 'storage-read-write' as const}] : [])
-      ],
-      compile: ({device}) => {
-        const kernel = new Kernel(device, {
-          id: props.id,
-          source,
-          shaderLayout: {
-            bindings: [
-              {name: 'inputValues', type: 'read-only-storage', group: 0, location: 0},
-              ...(props.inputB
-                ? [
-                    {
-                      name: 'inputBValues',
-                      type: 'read-only-storage' as const,
-                      group: 0,
-                      location: 1
-                    }
-                  ]
-                : []),
-              {
-                name: props.output ? 'outputValues' : 'gpuValues',
-                type: 'storage',
-                group: 0,
-                location: outputLocation
-              }
-            ]
-          }
-        });
-        return {
-          encode: ({computePass, getBuffer}) => {
-            const bindings: Record<string, Binding> = {
-              inputValues: getViewBinding(props.input, getBuffer)
-            };
-            if (props.inputB) bindings['inputBValues'] = getViewBinding(props.inputB, getBuffer);
-            if (props.output) bindings['outputValues'] = getViewBinding(props.output, getBuffer);
-            if (arenaBuffer) bindings['gpuValues'] = getBuffer(arenaBuffer);
-            kernel.dispatch(computePass, {bindings, ...dispatch});
-          },
-          destroy: () => kernel.destroy()
-        };
-      }
-    }),
-    [dispatch.x, dispatch.y, dispatch.z]
-  );
+  return lowerDispatchCommand<Parameters>({
+    type: 'compute',
+    id: props.id,
+    workload: {
+      operation: 'GPUDotProductScalar',
+      commandCount: 1,
+      maximumWorkgroupCount: dispatch.x * dispatch.y * dispatch.z,
+      maximumInvocationCount: dispatch.x * dispatch.y * dispatch.z * GPU_REDUCTION_WORKGROUP_SIZE,
+      readByteLength: props.input.length * 4 * (props.inputB ? 2 : 1),
+      writeByteLength: outputCount * 4
+    },
+    command: {
+      op: 'dispatch',
+      source,
+      workgroups: [dispatch.x, dispatch.y, dispatch.z],
+      bindings: [
+        {name: 'inputValues', buffer: props.input, usage: 'storage-read'},
+        ...(props.inputB
+          ? [{name: 'inputBValues', buffer: props.inputB, usage: 'storage-read' as const}]
+          : []),
+        ...(props.output
+          ? [{name: 'outputValues', buffer: props.output, usage: 'storage-write' as const}]
+          : []),
+        ...(arenaBuffer
+          ? [{name: 'gpuValues', buffer: arenaBuffer, usage: 'storage-read-write' as const}]
+          : [])
+      ]
+    }
+  });
 }
 
 function makeReductionLevelSource(

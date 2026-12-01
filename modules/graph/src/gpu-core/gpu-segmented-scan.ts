@@ -2,16 +2,12 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
-import type {Binding, ComputeShaderLayout} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
+import {type GPUCommandGraphNode} from './gpu-command-node';
+import type {ComputeShaderLayout} from '@luma.gl/core';
+import {lowerDispatchCommand} from './gpu-declarative-command';
 import {GPUCommandGraph, type GPUGraphDataView} from './gpu-command-graph';
 import {getBoundedWorkgroupLayout, type GPUBoundedDispatchLayout} from './gpu-dispatch-utils';
-import {
-  getViewBinding,
-  getViewElementOffset,
-  validatePackedUint32View
-} from './graph-data-view-utils';
+import {getViewElementOffset, validatePackedUint32View} from './graph-data-view-utils';
 
 const WORKGROUP_SIZE = 256;
 
@@ -83,7 +79,8 @@ export class GPUSegmentedScan {
       ]
     };
     nodes.push(
-      createGPUComputeCommandNode<Parameters>({
+      lowerDispatchCommand<Parameters>({
+        type: 'compute',
         id: this.id,
         kernel: {
           entryPoint: 'main',
@@ -99,29 +96,15 @@ export class GPUSegmentedScan {
           readByteLength: this.input.length * 4 + this.segmentOffsets.length * 4,
           writeByteLength: this.output.length * 4
         },
-        resources: [
-          {buffer: this.input, usage: 'storage-read'},
-          {buffer: this.segmentOffsets, usage: 'storage-read'},
-          {buffer: this.output, usage: 'storage-write'}
-        ],
-        compile: ({device}) => {
-          const kernel = new Kernel(device, {
-            id: this.id,
-            source,
-            shaderLayout
-          });
-          return {
-            encode: ({computePass, getBuffer}) => {
-              const bindings: Record<string, Binding> = {
-                inputValues: getViewBinding(this.input, getBuffer),
-                segmentOffsets: getViewBinding(this.segmentOffsets, getBuffer),
-                outputValues: getViewBinding(this.output, getBuffer)
-              };
-
-              kernel.dispatch(computePass, {bindings, ...dispatch});
-            },
-            destroy: () => kernel.destroy()
-          };
+        command: {
+          op: 'dispatch',
+          source,
+          workgroups: [dispatch.x, dispatch.y, dispatch.z],
+          bindings: [
+            {name: 'inputValues', buffer: this.input, usage: 'storage-read'},
+            {name: 'segmentOffsets', buffer: this.segmentOffsets, usage: 'storage-read'},
+            {name: 'outputValues', buffer: this.output, usage: 'storage-write'}
+          ]
         }
       })
     );

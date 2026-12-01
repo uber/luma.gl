@@ -2,14 +2,12 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {setGPUComputeDispatchWorkgroups} from './gpu-command-dispatch-metadata';
-import type {Binding} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
+import {lowerDispatchCommand} from './gpu-declarative-command';
 import {getGPUVectorFormatInfo, type GPUVectorFormat} from '@luma.gl/graph/gpu-data';
 import {type GPUCommandGraph, type GPUGraphDataView, GPUGraphVectorView} from './gpu-command-graph';
-import {createGPUComputeCommandNode, type GPUCommandGraphNode} from './gpu-command-node';
+import {type GPUCommandGraphNode} from './gpu-command-node';
 import {getGraphVectorData} from './graph-vector-view-utils';
-import {getViewBinding, getViewBindingRange} from './graph-data-view-utils';
+import {getViewBindingRange} from './graph-data-view-utils';
 import type {GPUBoundedDispatchLayout} from './gpu-dispatch-utils';
 
 /** Borrows a logical interval, retaining whole chunks and their storage identities. @internal */
@@ -149,54 +147,30 @@ export function createChunkNode<Parameters>(
       throw new Error('Active chunks must fit a storage binding');
   }
   const count = props.dispatch.x * props.dispatch.y * props.dispatch.z;
-  return setGPUComputeDispatchWorkgroups(
-    createGPUComputeCommandNode<Parameters>({
-      id: props.id,
-      workload: {
-        commandCount: 1,
-        maximumWorkgroupCount: count,
-        maximumInvocationCount: count * (props.workgroupSize ?? 256)
-      },
-      resources: [
-        ...Object.values(props.inputs ?? {}).map(buffer => ({
+  return lowerDispatchCommand<Parameters>({
+    type: 'compute',
+    id: props.id,
+    workload: {
+      commandCount: 1,
+      maximumWorkgroupCount: count,
+      maximumInvocationCount: count * (props.workgroupSize ?? 256)
+    },
+    command: {
+      op: 'dispatch',
+      source: props.source,
+      workgroups: [props.dispatch.x, props.dispatch.y, props.dispatch.z],
+      bindings: [
+        ...Object.entries(props.inputs ?? {}).map(([name, buffer]) => ({
+          name,
           buffer,
           usage: 'storage-read' as const
         })),
-        ...Object.values(props.outputs).map(buffer => ({
+        ...Object.entries(props.outputs).map(([name, buffer]) => ({
+          name,
           buffer,
           usage: 'storage-read-write' as const
         }))
-      ],
-      compile: ({device}) => {
-        const kernel = new Kernel(device, {
-          id: props.id,
-          source: props.source,
-          shaderLayout: {
-            bindings: entries.map(([name], location) => ({
-              name,
-              group: 0,
-              location,
-              type:
-                location < Object.keys(props.inputs ?? {}).length ? 'read-only-storage' : 'storage'
-            }))
-          }
-        });
-        return {
-          encode: ({computePass, getBuffer}) => {
-            const bindings: Record<string, Binding> = {};
-            for (const [name, view] of entries) bindings[name] = getViewBinding(view, getBuffer);
-
-            kernel.dispatch(computePass, {
-              bindings,
-              x: props.dispatch.x,
-              y: props.dispatch.y,
-              z: props.dispatch.z
-            });
-          },
-          destroy: () => kernel.destroy()
-        };
-      }
-    }),
-    [props.dispatch.x, props.dispatch.y, props.dispatch.z]
-  );
+      ]
+    }
+  });
 }
