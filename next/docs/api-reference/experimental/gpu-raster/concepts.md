@@ -8,7 +8,7 @@ GPURaster addresses those problems inside an explicitly submitted WebGPU command
 
 ## Raster commands in a compiled graph[​](#raster-commands-in-a-compiled-graph "Direct link to Raster commands in a compiled graph")
 
-Buffer-backed raster passes declare their WGSL, ordered storage bindings and dispatch geometry together. A binding carries the original graph view, including its byte offset and access mode. The scheduler uses that same declaration to order operations. For example, a global histogram merge declares its accumulator as `storage-read-write`, so a subsequent percentile calculation reads the accumulated bins.
+Raster passes declare their WGSL, ordered bindings, and dispatch geometry together. Each buffer binding carries its graph view, including byte offset and access mode. The texture conversion passes bind a specific mip and layer as a sampled input or storage output. The scheduler uses that same declaration to order operations. For example, a global histogram merge declares its accumulator as `storage-read-write`, so a subsequent percentile calculation reads the accumulated bins.
 
 Pixel, neighborhood and overview passes dispatch a fixed grid derived from the tile dimensions. Connected-component hooking and compression read their workgroup counts from a GPU-written indirect record. Once the graph converges, a zero count skips those rounds on subsequent dispatches without a CPU readback. Inspect `compiled.preflight.nodes` for direct workgroup bounds and indirect buffer dependencies. Graph compilation owns kernels and scratch storage. The application owns the imported tile buffers and can re-encode the compiled graph after updating them.
 
