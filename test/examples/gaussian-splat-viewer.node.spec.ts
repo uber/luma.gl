@@ -453,6 +453,30 @@ describe('published Gaussian splat viewer', () => {
     );
   });
 
+  test('opens the degree-four sample even with an older site bundle and no native zstd', async () => {
+    installViewerWindow('?scene=sparkling-water');
+    vi.stubGlobal('DecompressionStream', undefined);
+    // One Zstandard-compressed SPZ v4 splat, with coefficient 71 set to 0.5.
+    const bytes = Uint8Array.from(
+      Buffer.from(
+        'TkdTUAQAAAABAAAABAwABiAAAAAAAAAAAAAAAAAAAAASAAAAAAAAAAkAAAAAAAAACgAAAAAAAAABAAAAAAAAAAwAAAAAAAAAAwAAAAAAAAAMAAAAAAAAAAMAAAAAAAAADQAAAAAAAAAEAAAAAAAAABIAAAAAAAAASAAAAAAAAAAotS/9IAlJAAAAAAAAAAAAAAAotS/9IAEJAAD/KLUv/SADGQAAgICAKLUv/SADGQAAoKCgKLUv/SAEIQAAAAAAwCi1L/0gSE0AABiAgMABAIICLA==',
+        'base64'
+      )
+    );
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(bytes))
+    );
+
+    const configuration = getLocalGaussianSplatLoadersConfiguration()!;
+    const finalCoefficients: number[] = [];
+    for await (const source of loadLocalGaussianSplatArrowSources(configuration)) {
+      const coefficient = source.data.getChild('f_rest_71')?.get(0);
+      finalCoefficients.push(Number(coefficient));
+    }
+    expect(finalCoefficients).toEqual([0.5]);
+  });
+
   test('progressively falls back to mocked GitHub sources when Hugging Face is unavailable', async () => {
     installViewerWindow();
     const configuration = getLocalGaussianSplatLoadersConfiguration();

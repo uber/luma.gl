@@ -1181,7 +1181,7 @@ async function loadLocalGaussianSplatLoaderModules(
   if (
     configuration.loaderMode === 'bundled' &&
     configuration.sourceFormat === 'SPZ' &&
-    !configuration.loaderBundleUrl
+    (configuration.sceneId === 'sparkling-water' || !configuration.loaderBundleUrl)
   ) {
     const [coreModule, {SPZLoader}] = await Promise.all([
       import('@loaders.gl/core'),
