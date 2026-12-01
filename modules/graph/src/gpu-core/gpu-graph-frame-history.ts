@@ -115,6 +115,7 @@ export class GPUGraphFrame {
     this.histories.length = 0;
   }
 
+  /** Closes the frame at scope exit and settles every pending history with its submission result. */
   [dispose](): void {
     this.complete();
   }
@@ -158,6 +159,10 @@ export class GPUGraphFrameHistory<State> {
   private pending = false;
   private valid = false;
 
+  /**
+   * Registers borrowed texture histories with their unique frame roles and sets the initial CPU
+   * snapshot.
+   */
   constructor(
     /** Device shared by the borrowed histories and their frame submissions. */
     readonly device: Device,

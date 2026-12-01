@@ -95,6 +95,7 @@ export class RenderKernel {
   private _destroyed = false;
   private readonly drawDefaults: Pick<RenderPassDrawOptions, 'parameters' | 'topology'>;
 
+  /** Creates a render kernel from its shader stages, attachment formats, and pipeline settings. */
   constructor(device: Device, props: RenderKernelProps) {
     if (device.type !== 'webgpu' && device.type !== 'webgl') {
       throw new Error('RenderKernel requires WebGL or WebGPU');
@@ -199,6 +200,7 @@ export class RenderKernel {
     this.destroy();
   }
 
+  /** Releases this kernel's render pipeline and shader references. Repeated calls are safe. */
   destroy(): void {
     if (this._destroyed) return;
     if (this.pipeline) this.pipelineFactory.release(this.pipeline);

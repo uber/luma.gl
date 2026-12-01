@@ -67,6 +67,7 @@ export class GPUCommandGraphExecutionBudgetController {
   private currentScale = 1;
   private currentSampleCount = 0;
 
+  /** Starts adapting from the supplied execution budget, latency target, and scaling limits. */
   constructor(props: GPUCommandGraphExecutionBudgetControllerProps) {
     validateExecutionBudget(props.initialBudget);
     const latencyPriority = props.latencyPriority ?? 'normal';

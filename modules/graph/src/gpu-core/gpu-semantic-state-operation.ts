@@ -40,7 +40,9 @@ export class GPUGraphScalarLiteral<T extends GPUGraphScalarFormat = GPUGraphScal
 
 /** Describe a literal write to a compiler-declared scalar. */
 export const gpuScalarLiteral = {
+  /** Semantic discriminator for this operation in planning and diagnostics. */
   type: 'scalar-literal',
+  /** Creates a step that assigns a fixed numeric value to the destination scalar. */
   bind<Format extends GPUGraphScalarFormat>(
     props: GPUScalarLiteralProps<Format>
   ): GPUGraphScalarLiteral<Format> {

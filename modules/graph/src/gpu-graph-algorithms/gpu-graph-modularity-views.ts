@@ -24,6 +24,7 @@ import {
 } from '../gpu-core/gpu-dispatch-utils';
 import {getModularityNodes} from './gpu-graph-modularity-internals';
 
+/** Existing CSR views and destinations for a modularity score inside a command graph. */
 export type GPUGraphAlgorithmsModularityViews = {
   /** Optional prefix for graph scratch and command IDs. */
   id?: string;

@@ -13,7 +13,9 @@ import {
   validateWritableTarget
 } from './gpu-graph-vector-utils';
 
+/** GPU vectors indexed by the names of their persistent state declarations. */
 export type GPUGraphStateBindings = Readonly<Record<string, GPUVector>>;
+/** Selects borrowed state vectors or copies into independently owned storage. */
 export type GPUGraphStateOptions =
   | {
       /** Whether to copy the supplied vectors into owned state. Defaults to borrowing them. */

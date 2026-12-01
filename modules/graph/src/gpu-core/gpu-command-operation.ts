@@ -76,7 +76,12 @@ export class GPUCommandOperation<Parameters = void> implements GPUGraphOperation
 
 /** Describe work lowered to command nodes for each invocation. */
 export const gpuCommand = {
+  /** Semantic discriminator for this operation in planning and diagnostics. */
   type: 'command-operation',
+  /**
+   * Creates a reusable semantic step that invokes the supplied command lowering with resolved
+   * graph resources.
+   */
   bind<Parameters = void>(props: GPUCommandProps<Parameters>): GPUCommandOperation<Parameters> {
     return new GPUCommandOperation<Parameters>(props);
   }

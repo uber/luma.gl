@@ -49,9 +49,14 @@ import {
 
 import {selectGraphOutputs, type GPUGraphCompileOptions} from './gpu-result-selection';
 
+/**
+ * Invocation inputs indexed by logical graph ID, including scalar numbers, vectors, and texture
+ * bindings.
+ */
 export type GPUGraphRunBindings = Readonly<
   Record<string, GPUVector | CPUVector | number | GPUGraphTextureBinding>
 >;
+/** Per-run input and state bindings together with optional destinations for selected results. */
 export type GPUGraphExecutionBindings<Outputs extends GPUGraphOutputs = GPUGraphOutputs> =
   GPUGraphRunOptions<Outputs> & {
     /** Per-run values keyed by logical input ID. External storage is borrowed for the invocation. */

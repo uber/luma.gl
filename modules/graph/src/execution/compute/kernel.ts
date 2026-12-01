@@ -85,6 +85,10 @@ export class Kernel {
   private _pipelineInitialization?: Promise<ComputePipeline>;
   private _destroyed = false;
 
+  /**
+   * Creates a compute kernel and acquires its WGSL shader and pipeline on the supplied WebGPU
+   * device.
+   */
   constructor(device: Device, props: KernelProps) {
     if (device.type !== 'webgpu') {
       throw new Error('Kernel is only supported in WebGPU');
@@ -138,6 +142,7 @@ export class Kernel {
     this.destroy();
   }
 
+  /** Releases the shader and pipeline references acquired by this kernel. Repeated calls are safe. */
   destroy(): void {
     if (this._destroyed) return;
     if (this.pipeline) this.pipelineFactory.release(this.pipeline);

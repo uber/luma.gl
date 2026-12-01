@@ -102,6 +102,10 @@ export function addGPUCommandNode<Parameters>(
   }
 }
 
+/**
+ * Adds concrete nodes in order, using their declared accesses and dependencies to build the
+ * execution graph.
+ */
 export function addGPUCommandNodes<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   nodes: readonly GPUCommandGraphNode<Parameters>[]
@@ -109,16 +113,19 @@ export function addGPUCommandNodes<Parameters>(
   for (const node of nodes) addGPUCommandNode(graph, node);
 }
 
+/** Marks a compiled callback pass as a compute node. */
 export function createGPUComputeCommandNode<Parameters = void>(
   node: Omit<GPUCommandGraphComputeNode<Parameters>, 'type'>
 ): GPUCommandGraphComputeNode<Parameters> {
   return {...node, type: 'compute'};
 }
+/** Marks a compiled callback pass as a render node. */
 export function createGPURenderCommandNode<Parameters = void>(
   node: Omit<GPUCommandGraphRenderNode<Parameters>, 'type'>
 ): GPUCommandGraphRenderNode<Parameters> {
   return {...node, type: 'render'};
 }
+/** Marks a compiled callback pass as a copy or encoder-level node. */
 export function createGPUCopyCommandNode<Parameters = void>(
   node: Omit<GPUCommandGraphCopyNode<Parameters>, 'type'>
 ): GPUCommandGraphCopyNode<Parameters> {

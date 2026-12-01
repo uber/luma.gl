@@ -44,6 +44,7 @@ export class GPUIterationBatch<Parameters = void> {
   private destroyed = false;
   readonly props: Readonly<GPUIterationBatchProps<Parameters>>;
 
+  /** Configures bounded GPU iteration batches and the active flag checked between submissions. */
   constructor(
     readonly device: Device,
     props: GPUIterationBatchProps<Parameters>
@@ -57,6 +58,10 @@ export class GPUIterationBatch<Parameters = void> {
     this.props = Object.freeze({...props});
   }
 
+  /**
+   * Submits iteration batches until the active flag clears or the supplied iteration budget is
+   * exhausted.
+   */
   async run(options: {
     maximumIterations: number;
     parameters: Parameters;
@@ -113,6 +118,7 @@ export class GPUIterationBatch<Parameters = void> {
     this.destroy();
   }
 
+  /** Releases the cached full-size batch graph after the current run has finished. */
   destroy(): void {
     assert(!this.running);
     if (this.destroyed) return;

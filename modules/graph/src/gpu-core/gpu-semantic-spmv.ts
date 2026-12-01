@@ -24,6 +24,7 @@ export class GPUGraphCSRMatrix {
   readonly values: GPUGraphVector<'float32'>;
   /** Optional row distribution statistics supplied to backend strategy selection. */
   readonly statistics?: GPUSpMVRowStatistics;
+  /** Validates and captures the logical dimensions and aligned CSR vectors for a sparse matrix. */
   constructor(props: {
     /** Logical identifier for this compressed sparse-row matrix. */
     id: string;
@@ -107,7 +108,9 @@ export class GPUGraphSpMV implements GPUGraphOperationInstance {
 
 /** Describe sparse matrix-vector multiplication over a CSR matrix. */
 export const gpuSparseMatVec = {
+  /** Semantic discriminator for this operation in planning and diagnostics. */
   type: 'spmv',
+  /** Creates a semantic CSR matrix-vector product for the specified input and output vectors. */
   bind(props: GPUSparseMatVecProps): GPUGraphSpMV {
     return new GPUGraphSpMV(props);
   }

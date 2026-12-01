@@ -71,6 +71,7 @@ export class GPUIncrementalExecution<Data, Partial> {
   private destroyed = false;
   private updating = false;
 
+  /** Creates a keyed incremental workload that can reuse partial results across invocations. */
   constructor(device: Device, props: GPUIncrementalExecutionProps<Data, Partial>) {
     this.device = device;
     this.id = props.id ?? 'gpu-incremental-execution';

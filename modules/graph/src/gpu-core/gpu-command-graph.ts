@@ -2780,6 +2780,10 @@ function isDefaultGraphTextureView(view: GPUGraphTextureView): boolean {
 
 /** WebGPU command graph. SimpleGraph reuses its resource planner for portable render passes. */
 export class GPUCommandGraph<Parameters = void> extends GPUCommandGraphBuilder<Parameters> {
+  /**
+   * Creates an empty execution graph for a WebGPU device, with an optional ID and kernel
+   * autotuner.
+   */
   constructor(device: Device, props: {id?: string; autotuner?: GPUCommandGraphAutotuner} = {}) {
     if (device.type !== 'webgpu') {
       throw new Error('GPUCommandGraph requires a WebGPU device');

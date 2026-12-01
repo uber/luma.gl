@@ -96,6 +96,7 @@ export class GPUGraphTraversal {
   /** Forward, reverse, or combined adjacency selection. */
   readonly direction: GPUGraphTraversalDirection;
 
+  /** Configures a bounded traversal of an existing CSR topology and its graph views. */
   constructor(props: GPUGraphTraversalProps) {
     this.id = props.id ?? 'gpu-graph-traversal';
     this.offsets = props.offsets;

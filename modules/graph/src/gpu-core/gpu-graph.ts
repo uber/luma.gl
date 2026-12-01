@@ -51,6 +51,7 @@ export class GPUGraph extends GPUGraphScope {
     this.programTextures,
     id => this.assertValueId(id)
   );
+  /** Creates an empty semantic GPU program with an optional diagnostic ID. */
   constructor(
     props: {
       /** Program identifier used in diagnostics. Defaults to `gpu-program`. */
@@ -145,6 +146,10 @@ export class GPUGraph extends GPUGraphScope {
     this.programVectors.set(id, vector);
     return vector;
   }
+  /**
+   * Compiles a reusable program for the supplied device and optionally selects its visible results
+   * and residency.
+   */
   compile<
     Outputs extends GPUGraphOutputs = GPUGraphOutputs,
     const Selection extends OutputSelection = readonly string[] | undefined,
@@ -217,8 +222,11 @@ export type GPUGraphCompositeProps = {
   metadata?: GPUGraphOperationMetadata;
 };
 
+/** Reusable semantic group for named nested graph steps and their diagnostic metadata. */
 export const composite = {
+  /** Semantic discriminator for this operation in planning and diagnostics. */
   type: 'composite',
+  /** Captures configured steps in order as a single named group that can be added to a graph. */
   bind<Operation extends GPUGraphStep>(
     operations: readonly Operation[],
     props: GPUGraphCompositeProps = {}

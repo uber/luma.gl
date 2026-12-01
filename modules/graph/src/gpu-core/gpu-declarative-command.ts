@@ -261,6 +261,7 @@ type DispatchBinding = DispatchBindingSlot &
       }
   );
 
+/** Converts a dispatch resource and its slot into the matching shader binding declaration. */
 function getDispatchBindingLayout(binding: DispatchBinding, index: number): BindingDeclaration {
   const slot = {name: binding.name, group: binding.group ?? 0, location: binding.location ?? index};
   if ('sampler' in binding) return {...slot, type: 'sampler', samplerType: binding.samplerType};

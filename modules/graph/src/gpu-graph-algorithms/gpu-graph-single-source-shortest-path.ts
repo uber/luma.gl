@@ -106,6 +106,7 @@ export type GPUShortestPathResult = {
 
 /** Initializes a shortest-path search and records a bounded batch of GPU-gated rounds. */
 export const gpuShortestPath = {
+  /** Adds weighted shortest-path work and returns the GPU-resident distances and predecessors. */
   [gpuCommandGraphContribution]<Parameters>(
     graph: GPUCommandGraph<Parameters>,
     {roundCount, ...props}: GPUShortestPathProps

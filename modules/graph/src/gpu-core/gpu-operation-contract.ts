@@ -66,6 +66,7 @@ export function getOperationVectorChunkLengths(
     : source.chunkLengths;
 }
 
+/** One logical resource access and any texture usage or vector shape needed by that access. */
 export type GPUGraphOperationValueUse = {
   /** Logical value reference or ID used in this operation. */
   value: GPUGraphOperationValueReference;
@@ -80,7 +81,9 @@ export type GPUGraphOperationValueUse = {
   shape?: GPUGraphOperationVectorShape;
 };
 
+/** Logical output descriptors keyed by the value IDs an operation declares. */
 export type GPUGraphOperationOutputDeclarations = Readonly<Record<string, GPUGraphValueDescriptor>>;
+/** Lookup for earlier declarations when an operation derives output formats or shapes. */
 export type GPUGraphOperationContractContext = {
   /** Resolves the declaration of a named logical value while constructing output descriptors. */
   getValue(name: string): GPUGraphValueDescriptor;

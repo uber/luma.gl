@@ -154,7 +154,9 @@ export class GPUGraphReduction implements GPUGraphOperationInstance {
 
 /** Describe a reduction over a named vector. */
 export const gpuReduce = {
+  /** Semantic discriminator for this operation in planning and diagnostics. */
   type: 'reduction',
+  /** Captures the input, destination, and reduction settings in a semantic step. */
   bind(props: GPUReduceProps): GPUGraphReduction {
     return new GPUGraphReduction(props);
   }
@@ -162,7 +164,9 @@ export const gpuReduce = {
 
 /** Describe a per-group vector aggregation. */
 export const gpuGroupAggregate = {
+  /** Semantic discriminator for this operation in planning and diagnostics. */
   type: 'group-aggregation',
+  /** Captures the input, grouping keys, outputs, and aggregation settings in a semantic step. */
   bind(props: GPUGroupAggregateProps): GPUGraphGroupAggregation {
     return new GPUGraphGroupAggregation(props);
   }

@@ -21,13 +21,17 @@ export type GPUCompactProps = Readonly<
 
 /** Stable WebGPU compaction. Output capacity follows input and count holds the valid row count. */
 export const gpuCompact = {
+  /** Semantic discriminator for this operation in planning and diagnostics. */
   type: 'compaction',
+  /** Input vector and per-row inclusion flags for stable compaction. */
   inputs: inputPorts,
+  /** Compacted rows and the scalar count of retained rows. */
   outputs: outputPorts,
   /** Bind one compaction step for a composite, conditional, or loop. */
   bind({id, ...bindings}: GPUCompactProps): BoundGraphOperation {
     return new BoundGraphOperation(gpuCompact, bindings, id ?? `${bindings.output}-compaction`);
   },
+  /** Resolves the declared input and output ports and adds the concrete GPU compaction work. */
   lower<Parameters>(
     context: GPUGraphOperationLoweringContext<Parameters>,
     {input, flags, output, count}: Readonly<Record<string, string>>,

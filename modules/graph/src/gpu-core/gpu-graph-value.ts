@@ -12,12 +12,18 @@ import type {
 
 /** Scalar/vector formats portable across current Jarnevon execution backends. */
 export type GPUGraphScalarFormat = 'float32' | 'uint32' | 'sint32';
+/**
+ * Physical formats supported by semantic graph vectors, including packed and fixed-size list
+ * rows.
+ */
 export type GPUGraphVectorFormat =
   | GPUGraphScalarFormat
   | `${GPUGraphScalarFormat}x${2 | 3 | 4}`
   | FixedSizeList<'float32'>;
 
+/** Classifies a logical value as an invocation input, persistent state, or graph-produced value. */
 export type GPUGraphValueRole = 'input' | 'state' | 'value';
+/** Kind and format constraint for one logical scalar declaration or result. */
 export type GPUGraphScalarDescriptor<T extends GPUGraphScalarFormat = GPUGraphScalarFormat> =
   Readonly<{
     /** Discriminator for one logical scalar value. */
@@ -25,6 +31,7 @@ export type GPUGraphScalarDescriptor<T extends GPUGraphScalarFormat = GPUGraphSc
     /** Scalar storage and shader value format. */
     format: T;
   }>;
+/** Logical vector format and optional row count and chunk layout constraints. */
 export type GPUGraphVectorDescriptor<T extends GPUGraphVectorFormat = GPUGraphVectorFormat> =
   Readonly<{
     /** Discriminator for a logical vector, possibly spread across several GPU chunks. */
@@ -36,6 +43,7 @@ export type GPUGraphVectorDescriptor<T extends GPUGraphVectorFormat = GPUGraphVe
     /** Optional ordered row counts for the vector's chunks. They partition the logical length. */
     chunkLengths?: readonly number[];
   }>;
+/** Explicit texture dimensions or dimensions derived from another logical texture. */
 export type GPUGraphTextureExtent =
   | Readonly<{
       /** Number of texels along the base mip's X axis. */
@@ -51,6 +59,7 @@ export type GPUGraphTextureExtent =
       /** Optional X and Y scale factors applied to the reference texture's dimensions. */
       scale?: readonly [number, number];
     }>;
+/** Logical texture format and optional dimension, extent, mip, and sample constraints. */
 export type GPUGraphTextureDescriptor<Format extends TextureFormat = TextureFormat> = Readonly<{
   /** Discriminator for a logical texture value. */
   type: 'texture';
@@ -65,6 +74,7 @@ export type GPUGraphTextureDescriptor<Format extends TextureFormat = TextureForm
   /** Required samples per texel when constrained. */
   samples?: number;
 }>;
+/** Discriminated descriptor for a logical scalar, vector, or texture. */
 export type GPUGraphValueDescriptor =
   | GPUGraphScalarDescriptor
   | GPUGraphVectorDescriptor
@@ -76,6 +86,7 @@ export type FormatOnly<Descriptor extends GPUGraphValueDescriptor> = Pick<
   'type' | 'format'
 > & {readonly [Key in Exclude<keyof Descriptor, 'type' | 'format'>]?: never};
 
+/** Captures a texture format and optional extent constraints in an immutable descriptor. */
 function texture<Format extends TextureFormat>(
   props: Omit<FormatOnly<GPUGraphTextureDescriptor<Format>>, 'type'>
 ): FormatOnly<GPUGraphTextureDescriptor<Format>>;
@@ -101,6 +112,7 @@ function texture<Format extends TextureFormat>(
   });
 }
 
+/** Captures a vector format and optional row count and chunk topology. */
 function vector<T extends GPUGraphVectorFormat>(format: T): FormatOnly<GPUGraphVectorDescriptor<T>>;
 function vector<T extends GPUGraphVectorFormat>(
   format: T,
@@ -120,10 +132,13 @@ function vector<T extends GPUGraphVectorFormat>(
 
 /** Immutable descriptors used inside operation contracts and declaration snapshots. @internal */
 export const valueDescriptors = {
+  /** Creates a texture descriptor for logical output declarations and constraints. */
   texture,
+  /** Creates a scalar descriptor for the requested numeric format. */
   scalar<T extends GPUGraphScalarFormat>(format: T): GPUGraphScalarDescriptor<T> {
     return Object.freeze({type: 'scalar', format});
   },
+  /** Creates a vector descriptor for logical output declarations and constraints. */
   vector
 };
 
@@ -133,6 +148,7 @@ export class GPUGraphScalar<T extends GPUGraphScalarFormat = GPUGraphScalarForma
   readonly id: string;
   /** Numeric format the compiler uses for the scalar's storage and shader access. */
   readonly format: T;
+  /** Declares a scalar with a logical ID, numeric format, and optional value role. */
   constructor(
     id: string,
     format: T,
@@ -169,6 +185,7 @@ export class GPUGraphVector<T extends GPUGraphVectorFormat = GPUGraphVectorForma
   readonly role?: GPUGraphValueRole;
   /** Optional physical partition lengths; omitted external topology is supplied by its binding. */
   readonly chunkLengths?: readonly number[];
+  /** Declares a vector's logical ID, row format, and any fixed length or chunk constraints. */
   constructor(props: {
     /** Logical vector ID used by bindings and result selection. */
     id: string;
@@ -232,6 +249,7 @@ export class GPUGraphTexture<Format extends TextureFormat = TextureFormat> {
   /** Caller-owned storage, optionally bound at compilation or supplied when encoding. */
   readonly external: boolean;
 
+  /** Declares a logical texture. The graph compiler resolves and validates its physical storage. */
   constructor(
     props: Omit<GPUGraphTextureProps<Format>, 'width' | 'height'> & {
       /** Logical texture ID in the enclosing graph. */
@@ -283,6 +301,7 @@ export class GPUGraphTextureViewRef<Format extends TextureFormat = TextureFormat
   /** Immutable subresource selection applied when resolving the logical view. */
   readonly props: Readonly<GPUGraphTextureViewProps>;
 
+  /** Selects an immutable range of subresources from a logical texture. */
   constructor(texture: GPUGraphTexture<Format>, props: GPUGraphTextureViewProps = {}) {
     this.texture = texture;
     this.props = Object.freeze({...props});

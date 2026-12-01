@@ -4,6 +4,7 @@
 
 import type {GPUGraphCompilation} from './gpu-graph-compiler';
 
+/** Compact counts and backend decisions for inspecting a lowered graph. */
 export type GPUGraphCompilationSummary = {
   /** Identifier of the semantic graph being inspected. */
   programId: string;

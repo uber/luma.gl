@@ -106,7 +106,12 @@ export class GPUFullscreenDrawOperation implements GPUGraphOperationInstance {
 
 /** Describe a fullscreen shader pass over graph textures. */
 export const gpuDrawFullscreen = {
+  /** Semantic discriminator for this operation in planning and diagnostics. */
   type: 'fullscreen-draw',
+  /**
+   * Creates a semantic fullscreen draw with the specified shader, attachment references, and
+   * inputs.
+   */
   bind(props: GPUDrawFullscreenProps): GPUFullscreenDrawOperation {
     return new GPUFullscreenDrawOperation(props);
   }

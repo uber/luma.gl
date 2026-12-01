@@ -62,7 +62,9 @@ export class GPUCPUOperation implements GPUGraphOperationInstance {
 
 /** Describe a host callback that participates in graph execution. */
 export const cpuCallback = {
+  /** Semantic discriminator for this operation in planning and diagnostics. */
   type: 'cpu',
+  /** Declares host callback inputs as logical reads and its declared outputs as logical writes. */
   getContract(props: CPUCallbackProps): GPUGraphOperationContract {
     return {
       outputs: props.outputs,
@@ -72,6 +74,7 @@ export const cpuCallback = {
       ]
     };
   },
+  /** Captures a host callback and its configured input and output declarations as a graph step. */
   bind(props: CPUCallbackProps): GPUCPUOperation {
     return new GPUCPUOperation(props);
   }

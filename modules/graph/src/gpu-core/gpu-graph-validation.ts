@@ -12,6 +12,7 @@ import {
 } from './gpu-operation';
 import {GPUConditionalOperation, GPULoopOperation} from './gpu-control-flow-operation';
 import type {GPUGraphBindings} from './gpu-graph-compiler';
+/** One diagnostic attributed to the graph, a semantic operation, or a logical value. */
 export type GPUGraphValidationIssue = {
   /** Issue severity. Errors invalidate the program; warnings remain diagnostic. */
   level: 'error' | 'warning';
@@ -24,6 +25,7 @@ export type GPUGraphValidationIssue = {
   /** Relevant logical value ID, when the issue concerns a particular declaration. */
   valueId?: string;
 };
+/** Result of checking a semantic program against its declarations and supplied bindings. */
 export type GPUGraphValidationReport = {
   /** Whether validation found no errors. */
   valid: boolean;

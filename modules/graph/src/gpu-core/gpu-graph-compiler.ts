@@ -123,6 +123,7 @@ function resolveWebGPULowerer<Parameters>(
   return lowerer;
 }
 
+/** External values supplied to the low-level graph compiler by declaration ID. */
 export type GPUGraphBindings = {
   /** @internal */
   [invocationTextureAllocations]?: ReadonlyMap<string, string>;
@@ -135,6 +136,7 @@ export type GPUGraphBindings = {
   /** Caller-owned texture sources, dynamic wrappers, or views keyed by their logical graph IDs. */
   textures?: Readonly<Record<string, GPUGraphImportedTexture | TextureView>>;
 };
+/** One concrete command-graph node and its origin in the semantic hierarchy. */
 export type GPUGraphLoweredNode = {
   /** ID of the concrete node in the command graph. */
   nodeId: string;
@@ -143,6 +145,7 @@ export type GPUGraphLoweredNode = {
   /** Ordered IDs from the outermost semantic group to the operation that emitted this node. */
   operationPath: readonly string[];
 };
+/** Semantic hierarchy, emitted command nodes, and implementation decisions from one lowering. */
 export type GPUGraphLoweringReport = {
   /** Semantic operation hierarchy in the order captured from the program. */
   operations: readonly GPUGraphOperationTree[];
@@ -151,6 +154,7 @@ export type GPUGraphLoweringReport = {
   /** Backend choices recorded by the lowerers, in emission order. */
   decisions: readonly GPUGraphOperationLoweringDecision[];
 };
+/** A lowered command graph and its resolved physical values, validation, and diagnostics. */
 export type GPUGraphCompilation<Parameters = void> = {
   /** Source program whose logical values and steps were lowered. */
   program: GPUGraph;
@@ -183,6 +187,10 @@ type LoweringState = {
   transientResultNames: ReadonlySet<string>;
   retainedBuffers: readonly GPUGraphBufferHandle[];
 };
+/**
+ * Lowers semantic GPU graph operations and resource declarations into a concrete WebGPU command
+ * graph.
+ */
 export class GPUGraphCompiler<Parameters = void> {
   /** Device used to allocate graph resources and compile pipelines. */
   readonly device: Device;
@@ -192,6 +200,7 @@ export class GPUGraphCompiler<Parameters = void> {
   readonly lowerings: readonly GPUGraphOperationLowering<Parameters>[];
   private definitionIndex = 0;
   private aggregationIndex = 0;
+  /** Registers built-in lowerers and any additional lowerers for the supplied device. */
   constructor(device: Device, lowerings: readonly GPUGraphOperationLowering<Parameters>[] = []) {
     this.device = device;
     this.capabilities = Object.freeze({
@@ -213,6 +222,10 @@ export class GPUGraphCompiler<Parameters = void> {
       )
     );
   }
+  /**
+   * Validates the declarations and bindings, resolves resource declarations, and lowers the program
+   * into a command graph.
+   */
   compile(program: GPUGraph, bindings: GPUGraphBindings = {}): GPUGraphCompilation<Parameters> {
     this.definitionIndex = 0;
     this.aggregationIndex = 0;

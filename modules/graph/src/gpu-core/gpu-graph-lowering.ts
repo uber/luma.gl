@@ -16,6 +16,7 @@ import type {
 } from './gpu-graph-value';
 import type {GPUGraphPredicate} from './gpu-control-flow-operation';
 import type {GPUGraphOperationInstance, GPUGraphStep} from './gpu-operation';
+/** Backend features considered when choosing how to lower semantic operations. */
 export type GPUGraphBackendCapabilities = {
   /** Execution backend identifier used in diagnostics and lowering. */
   backend: string;
@@ -26,6 +27,7 @@ export type GPUGraphBackendCapabilities = {
   /** Whether the backend supports executing child graphs as graph nodes. */
   childGraphs: boolean;
 };
+/** One recorded decision explaining which backend implementation was selected. */
 export type GPUGraphOperationLoweringDecision = {
   /** ID of the semantic operation being lowered. */
   operationId: string;
@@ -36,6 +38,7 @@ export type GPUGraphOperationLoweringDecision = {
   /** Explanation of the capabilities, inputs, or constraints behind the choice. */
   reason: string;
 };
+/** Compiler services used to resolve logical values and emit commands for one operation. */
 export type GPUGraphOperationLoweringContext<Parameters = void> = {
   /** Target command graph. Add commands here so their dependencies are recorded. */
   graph: GPUCommandGraph<Parameters>;
@@ -67,6 +70,7 @@ export type GPUGraphOperationLoweringContext<Parameters = void> = {
   /** Adds an implementation choice to the lowering report. */
   recordDecision: (decision: GPUGraphOperationLoweringDecision) => void;
 };
+/** Callback that emits command-graph work for one configured semantic operation. */
 export type GPUGraphOperationLowerer<
   Parameters = void,
   Operation extends GPUGraphOperationInstance = GPUGraphOperationInstance

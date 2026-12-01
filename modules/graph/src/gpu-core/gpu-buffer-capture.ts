@@ -18,6 +18,7 @@ export type GPUBufferCaptureProps<Format extends GPUVectorFormat = GPUVectorForm
 export class GPUBufferCapture<Format extends GPUVectorFormat = GPUVectorFormat> {
   readonly props: GPUBufferCaptureProps<Format>;
 
+  /** Prepares a snapshot copy between equal-format data views backed by distinct buffers. */
   constructor(props: GPUBufferCaptureProps<Format>) {
     const {source, output} = props;
     // Capture preserves logical rows and requires independent storage.
@@ -36,6 +37,10 @@ export class GPUBufferCapture<Format extends GPUVectorFormat = GPUVectorFormat> 
     this.props = Object.freeze({...props});
   }
 
+  /**
+   * Creates the copy node that captures the source rows into caller-owned storage at this point in
+   * graph order.
+   */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
   ): readonly GPUCommandGraphNode<Parameters>[] {
