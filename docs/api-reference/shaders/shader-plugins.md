@@ -1,8 +1,8 @@
 # Shader Plugin Catalog
 
-`@luma.gl/shaders` offers a set of predefined plugins.
+`@luma.gl/shaders` offers a small catalog of predefined shader plugins.
 
-Pass a [`ShaderPlugin`](./shader-plugin.md) descriptor in the `plugins` array when constructing a model.
+Pass the exported [`ShaderPlugin`](./shader-plugin.md) descriptors to the `@luma.gl/engine` [`Model`](../engine/model.md) class through its `plugins` array prop. When using [`ShaderAssembler`](./shader-assembler.md#usage) directly, call `resolveShaderPlugins()` for the target shader language and pass the resolved contributions to the assembler.
 
 | Plugin | What the host supplies | What the descriptor adds |
 | --- | --- | --- |
