@@ -778,9 +778,16 @@ describe('framework capabilities documentation', () => {
     );
 
     expect(documentationTableOfContents[0]).toMatchObject({label: 'Overview'});
-    expect(JSON.stringify(documentationTableOfContents)).toContain('capabilities/gpu-data-compute');
+    expect(JSON.stringify(documentationTableOfContents)).toContain('packages-and-backends');
 
-    expect(gettingStartedSource).toContain('/docs/capabilities');
+    expect(gettingStartedSource).toContain('/docs/packages-and-backends');
+    const chooser = readFileSync(
+      path.join(DOCUMENTATION_DIRECTORY, 'packages-and-backends.md'),
+      'utf8'
+    );
+    for (const page of ['gpu-data-compute', 'rendering-visualization']) {
+      expect(chooser).toContain('/docs/capabilities/' + page);
+    }
   });
 
   test('keeps the framework overview discoverable in generated AI-readable documentation', () => {

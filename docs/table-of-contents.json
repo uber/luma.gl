@@ -19,68 +19,8 @@
     "type": "category",
     "label": "Getting Started",
     "items": [
-      {
-        "type": "doc",
-        "label": "Choosing a package",
-        "id": "api-reference/README"
-      },
-      "api-guide/background/learning-resources",
-      {
-        "type": "category",
-        "label": "How luma.gl fits together",
-        "items": [
-          "api-guide/README"
-        ],
-        "link": {
-          "type": "doc",
-          "id": "api-guide/luma-layers"
-        }
-      },
-      {
-        "type": "category",
-        "label": "Start with a task",
-        "items": [
-          "developer-guide/installing",
-          "tutorials/README",
-          {
-            "type": "link",
-            "label": "Create GPU resources",
-            "href": "/docs/api-guide/gpu/gpu-resources"
-          },
-          {
-            "type": "link",
-            "label": "Compose shaders",
-            "href": "/docs/api-guide/shaders/shader-assembly"
-          },
-          {
-            "type": "link",
-            "label": "Compute on the GPU",
-            "href": "/docs/api-guide/gpu/gpgpu"
-          },
-          {
-            "type": "link",
-            "label": "Render a first scene",
-            "href": "/docs/tutorials/hello-triangle"
-          }
-        ],
-        "link": {
-          "type": "doc",
-          "id": "getting-started"
-        }
-      },
-      {
-        "type": "category",
-        "label": "Capabilities and compatibility",
-        "items": [
-          "capabilities/gpu-data-compute",
-          "capabilities/rendering-visualization",
-          "api-guide/background/webgpu-vs-webgl"
-        ],
-        "link": {
-          "type": "doc",
-          "id": "capabilities"
-        }
-      },
+      "packages-and-backends",
+      "tutorials/README",
       "terminology",
       {
         "type": "doc",
@@ -90,7 +30,7 @@
     ],
     "link": {
       "type": "doc",
-      "id": "developer-guide/README"
+      "id": "getting-started"
     }
   },
   {
@@ -160,7 +100,8 @@
               "id": "developer-guide/debugging"
             }
           },
-          "developer-guide/multiple-canvases"
+          "developer-guide/multiple-canvases",
+          "api-guide/background/webgpu-vs-webgl"
         ]
       },
       {

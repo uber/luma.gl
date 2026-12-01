@@ -17,10 +17,10 @@ import {
 const DOCUMENTATION_DIRECTORY = path.join(process.cwd(), 'docs');
 const OVERVIEW_SECTION_ORDER = [
   'Overview',
+  'Feature card',
   'When to use it',
   'Live example',
   'Core concepts',
-  'Feature card',
   'Workflows',
   'API index',
   'Limits and compatibility',

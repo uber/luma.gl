@@ -56,12 +56,15 @@ describe('getting-started onboarding', () => {
     const overview = tableOfContents.find(section => section.label === 'Overview');
     const gettingStarted = tableOfContents.find(section => section.label === 'Getting Started');
     expect(overview?.items?.at(-1)).toBe('api-guide/background/api-design');
-    expect(gettingStarted?.items).toEqual(
-      expect.arrayContaining([
-        {type: 'doc', label: 'Choosing a package', id: 'api-reference/README'},
-        'api-guide/background/learning-resources'
-      ])
-    );
+    expect(gettingStarted).toMatchObject({
+      link: {id: 'getting-started'},
+      items: [
+        'packages-and-backends',
+        'tutorials/README',
+        'terminology',
+        {id: 'developer-guide/working-with-ai', label: 'AI Agents'}
+      ]
+    });
 
     expect(tutorialTabsSource).toMatch(
       /id:\s*'setup',\s*label:\s*'Overview',\s*href:\s*'\/docs\/tutorials'/
@@ -74,41 +77,18 @@ describe('getting-started onboarding', () => {
     expect(overviewItems).toContain('developer-guide/contributing');
   });
 
-  test('makes the complete capability overview discoverable from the getting started page', () => {
-    const onboardingSource = readFileSync(ONBOARDING_SOURCE_PATH, 'utf8');
-    const documentationOverview = readFileSync(path.join(process.cwd(), 'docs/README.mdx'), 'utf8');
-    const tableOfContents = JSON.parse(
-      readFileSync(DOCUMENTATION_TABLE_OF_CONTENTS_PATH, 'utf8')
-    ) as Array<string | {label?: string; items?: string[]}>;
-
-    expect(JSON.stringify(tableOfContents)).toContain('capabilities/gpu-data-compute');
-    expect(tableOfContents[0]).toMatchObject({
-      label: 'Overview',
-      link: {type: 'doc', id: 'README'}
-    });
-
-    expect(onboardingSource).toMatch(
-      /<a\b(?=[^>]*\bclassName="docs-api-card")(?=[^>]*\bhref="\/docs\/fundamentals")[^>]*>/
-    );
-    expect(onboardingSource).toMatch(
-      /<a\b(?=[^>]*\bclassName="docs-api-card")(?=[^>]*\bhref="\/docs\/capabilities")[^>]*>/
-    );
-    expect(onboardingSource).toMatch(
-      /<a\b(?=[^>]*\bclassName="docs-api-card")(?=[^>]*\bhref="\/docs\/tutorials")[^>]*>/
-    );
-    expect(onboardingSource).toMatch(
-      /<a\b(?=[^>]*\bclassName="docs-api-card")(?=[^>]*\bhref="\/docs\/capabilities")[^>]*>/
-    );
-    expect(onboardingSource).toMatch(
-      /<a\b(?=[^>]*\bclassName="docs-api-card")(?=[^>]*\bhref="\/examples")[^>]*>/
-    );
-    expect(onboardingSource).toMatch(
-      /<a\b(?=[^>]*\bclassName="docs-api-card")(?=[^>]*\bhref="\/docs\/api-guide")[^>]*>/
-    );
-    expect(onboardingSource).toMatch(
-      /<a\b(?=[^>]*\bclassName="docs-api-card")(?=[^>]*\bhref="\/docs\/api-reference")[^>]*>/
-    );
-    expect(documentationOverview).not.toMatch(/\b(?:Three\.js|Babylon\.js)\b/i);
+  test('links the first project to the package chooser, tutorials and task guides', () => {
+    const onboarding = readFileSync(ONBOARDING_SOURCE_PATH, 'utf8');
+    for (const route of [
+      'packages-and-backends',
+      'tutorials',
+      'api-guide/gpu/gpu-resources',
+      'api-guide/shaders/shader-assembly',
+      'api-guide/gpu/gpgpu',
+      'tutorials/hello-triangle'
+    ]) {
+      expect(onboarding).toContain('/docs/' + route);
+    }
   });
 
   test('validates runnable LLM setup against Installing while keeping onboarding readable', () => {

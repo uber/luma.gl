@@ -23,6 +23,12 @@ The curated pages explain workflows and portability. The
 [generated API index](/docs/api-reference/generated/core) is the exact, source-linked
 TypeScript contract.
 
+## Feature card
+
+<FoundationFeatureCard module="core" />
+
+[Compare backend support](/docs/capabilities/gpu-data-compute).
+
 ## When to use it
 
 Use Core when you need direct control over GPU memory, formats, bindings, passes, or command
@@ -66,10 +72,6 @@ present or read results back. A resource is durable GPU state, while an encoder 
 record a particular unit of work.
 
 <CoreResourceLifecycle />
-
-## Feature card
-
-<FoundationFeatureCard module="core" />
 
 ## Workflows
 

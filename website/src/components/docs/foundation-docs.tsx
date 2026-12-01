@@ -83,12 +83,18 @@ export function FoundationTerminology({module}: {module: FoundationModuleId}): R
 }
 
 export function FoundationFeatureCard({module}: {module: FoundationModuleId}): ReactNode {
-  const details = MODULE_DETAILS[module];
+  return <ModuleFeatureCard features={MODULE_DETAILS[module].features} />;
+}
+
+/** Displays a package's capabilities, optionally linking each one to a guide. */
+export function ModuleFeatureCard({features}: {
+  features: readonly {name: string; outcome: string; href?: string}[];
+}): ReactNode {
   return (
     <div className="foundation-feature-card">
-      {details.features.map(feature => (
+      {features.map(feature => (
         <div key={feature.name}>
-          <strong>{feature.name}</strong>
+          <strong>{feature.href ? <Link to={feature.href}>{feature.name}</Link> : feature.name}</strong>
           <span>{feature.outcome}</span>
         </div>
       ))}

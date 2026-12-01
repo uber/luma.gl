@@ -1,11 +1,11 @@
 ---
-title: Choosing a package
+title: Package reference
 description: Find the curated and generated API references for every stable and experimental luma.gl package.
 ---
 
-# Overview
+# Package reference
 
-Explore the [packages](/docs/packages) for a visual overview of primary packages, smaller packages, and exploratory modules.
+For help choosing imports, see [Packages and backends](/docs/packages-and-backends). Explore the [packages](/docs/packages) for a visual overview of primary packages, smaller packages, and exploratory modules.
 
 luma.gl provides published, composable npm modules with stable and experimental APIs, alongside
 optional Arrow adapters and private deck.gl adapters under active development. Applications can choose the rendering,

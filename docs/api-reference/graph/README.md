@@ -3,10 +3,22 @@ title: '@luma.gl/graph'
 description: Describe GPU computations, bind data, and compose execution with rendering.
 ---
 
+import {ModuleFeatureCard} from '@site/src/components/docs/foundation-docs';
+
 # @luma.gl/graph
 
 `@luma.gl/graph` provides operations, GPU data, and execution infrastructure. Start with
 [Getting started with graphs](gpu-graph/getting-started.md) for a complete computation and cleanup example.
+
+## Feature card
+
+<ModuleFeatureCard features={[
+  {name: "Compose operations", outcome: "Connect named inputs and outputs and reuse the compiled computation on WebGPU.", href: "/docs/api-reference/graph/getting-started"},
+  {name: "Keep data on the GPU", outcome: "Share vectors and tables across operations.", href: "/docs/api-reference/graph/entry-points/gpu-data"},
+  {name: "Control execution", outcome: "Branch or repeat work using GPU-resident scalar predicates.", href: "/docs/api-reference/experimental/gpu-core/gpu-graph#control-flow"},
+]} />
+
+[Compare GPU data and compute support](/docs/capabilities/gpu-data-compute).
 
 ## Choose an import
 
