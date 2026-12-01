@@ -17,7 +17,7 @@ import {
   assert,
   log,
   dataTypeDecoder
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {
   type ShaderModule,
   type ShaderPlugin,

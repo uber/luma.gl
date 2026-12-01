@@ -16,7 +16,7 @@ See [WebGPU vs WebGL](../background/webgpu-vs-webgl.md) for the capabilities and
 ## Create a device
 
 ```ts
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 
@@ -36,7 +36,7 @@ Here `canvas` is the application's canvas element. Use `best-available` for a re
 The smallest render pass clears the canvas. This example also creates a vertex buffer for subsequent draws. The buffer can survive many passes.
 
 ```ts
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 
 const positions = device.createBuffer({
   data: new Float32Array([0, 0, 1, 0, 0, 1]),

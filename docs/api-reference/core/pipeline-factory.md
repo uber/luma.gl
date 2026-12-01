@@ -15,7 +15,7 @@ Pipeline creation involves shader compilation and backend-specific linking work.
 ## Usage
 
 ```typescript
-import {PipelineFactory} from '@luma.gl/core';
+import {PipelineFactory} from '@luma.gl/core/api';
 
 const pipelineFactory = PipelineFactory.getDefaultPipelineFactory(device);
 const pipeline = await pipelineFactory.createRenderPipelineAsync({

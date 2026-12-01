@@ -9,7 +9,7 @@ import {
   type BindingDeclaration,
   type Device,
   type Sampler
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {Kernel} from '../execution/compute/kernel';
 import {
   setGPUComputeDispatchWorkgroups,

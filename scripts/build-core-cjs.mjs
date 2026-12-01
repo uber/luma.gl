@@ -38,6 +38,11 @@ async function writeCommonJSModules(directory) {
 
 const require = createRequire(import.meta.url);
 const coreApi = require(fileURLToPath(new URL('index.cjs', distributionDirectory)));
+const publicCoreApi = require('@luma.gl/core/api');
+assert.deepEqual(Object.keys(coreApi).sort(), Object.keys(publicCoreApi).sort());
+for (const name of Object.keys(coreApi)) {
+  assert.equal(coreApi[name], publicCoreApi[name], name);
+}
 for (const backend of ['webgl', 'webgpu']) {
   const deviceClassName = backend === 'webgl' ? 'WebGLDevice' : 'WebGPUDevice';
   const implementation = await import(

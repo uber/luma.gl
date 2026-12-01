@@ -12,7 +12,7 @@ import {
   ShaderFactory,
   type ShaderLayout,
   type Texture
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {Model} from '@luma.gl/engine';
 import {DynamicBuffer, type TextureBindingSource} from '@luma.gl/core/dynamic';
 import {ShaderInputs} from '../../src/shader-inputs';

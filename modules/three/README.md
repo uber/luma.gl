@@ -438,7 +438,7 @@ pass `device.handle` as the upstream renderer's `device` option, and initialize 
 before constructing the bridge. Both engines then use the same native device and queue.
 
 ```ts
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {getThreeBufferBridgeSupport, ThreeBufferBridge} from '@luma.gl/three/interop';
 import {WebGPURenderer} from 'three/webgpu';
 

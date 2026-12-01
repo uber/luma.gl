@@ -5,7 +5,7 @@
 import {expect, it} from 'vitest';
 import {getWebGLTestDevice} from '@luma.gl/core/test-utils';
 
-import {Parameters} from '@luma.gl/core';
+import {Parameters} from '@luma.gl/core/api';
 import {GL, GLParameters} from '@luma.gl/core/webgl-constants';
 import {
   setDeviceParameters,

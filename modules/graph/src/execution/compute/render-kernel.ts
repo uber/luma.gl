@@ -10,8 +10,8 @@ import type {
   RenderPipelineProps,
   Shader,
   VertexArray
-} from '@luma.gl/core';
-import {Buffer, Device, PipelineFactory, RenderPipeline, ShaderFactory} from '@luma.gl/core';
+} from '@luma.gl/core/api';
+import {Buffer, Device, PipelineFactory, RenderPipeline, ShaderFactory} from '@luma.gl/core/api';
 
 /** Properties for a lightweight immutable render kernel. */
 export type RenderKernelProps = Omit<RenderPipelineProps, 'vs' | 'fs'> & {

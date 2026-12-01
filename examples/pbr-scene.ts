@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Buffer, Device, RenderPass, TextureFormatColor} from '@luma.gl/core';
+import type {Buffer, Device, RenderPass, TextureFormatColor} from '@luma.gl/core/api';
 import {GroupNode, ModelNode} from '@luma.gl/engine';
 import type {DynamicTexture} from '@luma.gl/core/dynamic';
 import type {Geometry} from '@luma.gl/engine';

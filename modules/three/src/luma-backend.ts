@@ -13,7 +13,7 @@ import {
   type TextureFormatColor,
   type RenderPipelineParameters,
   type AttributeShaderType
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {
   Backend,
   WGSLNodeBuilder,

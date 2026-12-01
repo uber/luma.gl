@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {makeShaderBlockLayout, ShaderBlockWriter} from '@luma.gl/core';
+import {makeShaderBlockLayout, ShaderBlockWriter} from '@luma.gl/core/api';
 import {lighting, type LightingUniforms} from '../../../src/index';
 import {expect, it} from 'vitest';
 

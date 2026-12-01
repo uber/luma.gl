@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {GL, GLDataType, GLPixelType} from '../../../webgl-constants/index';
-import {SignedDataType} from '../../../index';
+import {SignedDataType} from '../../../api/index';
 
 /** Get shadertypes data type from GL constants */
 export function convertGLDataTypeToDataType(type: GLDataType | GLPixelType): SignedDataType {

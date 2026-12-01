@@ -4,7 +4,7 @@
 
 import React from 'react';
 import {createPortal} from 'react-dom';
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import type {FP64BenchmarkMode, FP64ComputeBenchmarkResult} from './fp64-compute-benchmark';
 
 export function makeFP64ExampleLayout(props: {

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device, DeviceFeature} from '@luma.gl/core';
+import type {Device, DeviceFeature} from '@luma.gl/core/api';
 import type {PlatformInfo} from '@luma.gl/shaders';
 
 /** Create a shaders platform info from the Device */

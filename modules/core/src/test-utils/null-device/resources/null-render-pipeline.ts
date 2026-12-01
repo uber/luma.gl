@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {RenderPipelineProps, Binding, RenderPass, VertexArray} from '@luma.gl/core';
-import {RenderPipeline} from '@luma.gl/core';
+import type {RenderPipelineProps, Binding, RenderPass, VertexArray} from '@luma.gl/core/api';
+import {RenderPipeline} from '@luma.gl/core/api';
 
 import type {NullDevice} from '../null-device';
 import {NullShader} from './null-shader';

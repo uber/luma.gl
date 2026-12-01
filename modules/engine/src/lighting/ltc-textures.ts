@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {toHalfFloat} from '@luma.gl/shaders';
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import {LTC_MATRIX_DATA, LTC_AMPLITUDE_DATA} from './ltc-data';
 
 /** Creates caller-owned GGX LTC tables. Destroy once all models using the bindings are destroyed. */

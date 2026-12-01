@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, SignedDataType, Texture} from '@luma.gl/core';
+import {Buffer, SignedDataType, Texture} from '@luma.gl/core/api';
 import {ShaderModule} from '@luma.gl/shaders';
 import {GPUDataEvaluator} from '../../../operation/gpu-data-evaluator';
 import {getAttributeType, getSamplerType, getTextureFormat} from './helper';

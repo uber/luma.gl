@@ -8,7 +8,7 @@ import type {
   GLTFNodePostprocessed,
   GLTFPostprocessed
 } from '../types/gltf-postprocessed-schema';
-import {assert} from '@luma.gl/core';
+import {assert} from '@luma.gl/core/api';
 import {simplifyMesh, type MeshSimplificationAttribute} from '@luma.gl/engine';
 
 const DEFAULT_LOD_RATIOS = [0.5, 0.25] as const;

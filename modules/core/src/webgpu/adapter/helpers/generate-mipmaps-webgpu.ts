@@ -15,8 +15,8 @@ import type {
   StorageTextureBindingLayout,
   UniformBufferBindingLayout,
   SamplerBindingLayout
-} from '../../../index';
-import {Buffer, textureFormatDecoder} from '../../../index';
+} from '../../../api/index';
+import {Buffer, textureFormatDecoder} from '../../../api/index';
 import type {WebGPUDevice} from '../webgpu-device';
 import type {WebGPUComputePass} from '../resources/webgpu-compute-pass';
 import type {WebGPURenderPass} from '../resources/webgpu-render-pass';

@@ -22,7 +22,7 @@ For details, please refer to the extensive [online website](https://luma.gl).
 The portable luma.gl Device API and its WebGL2 and WebGPU implementations.
 
 ```typescript
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 

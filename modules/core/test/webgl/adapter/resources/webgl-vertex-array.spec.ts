@@ -4,7 +4,7 @@
 
 import {getWebGLTestDevice} from '@luma.gl/core/test-utils';
 
-import {VertexArray} from '@luma.gl/core';
+import {VertexArray} from '@luma.gl/core/api';
 import {GL} from '@luma.gl/core/webgl-constants';
 import {WEBGLBuffer, WEBGLVertexArray} from '@luma.gl/core/webgl';
 import {expect, it} from 'vitest';

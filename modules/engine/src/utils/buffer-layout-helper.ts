@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {getBufferLayoutAttributeNames, type BufferLayout} from '@luma.gl/core';
+import {getBufferLayoutAttributeNames, type BufferLayout} from '@luma.gl/core/api';
 
 /** BufferLayoutHelper is a helper class that should not be used directly by applications */
 export class BufferLayoutHelper {

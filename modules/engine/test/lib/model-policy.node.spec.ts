@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it, vi} from 'vitest';
-import {Buffer, assert, type ShaderLayout} from '@luma.gl/core';
+import {Buffer, assert, type ShaderLayout} from '@luma.gl/core/api';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {

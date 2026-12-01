@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {afterEach, beforeEach, describe, expect, test, vi} from 'vitest';
-import {type DeviceProps} from '@luma.gl/core';
+import {type DeviceProps} from '@luma.gl/core/api';
 import {WebGPUAdapter, getWebGPUAdapterInfo} from '../../../src/webgpu/adapter/webgpu-adapter';
 
 type Deferred<T> = {

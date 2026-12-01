@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Sampler, SamplerProps} from '../../../index';
+import {Sampler, SamplerProps} from '../../../api/index';
 import {GL, GLSamplerParameters} from '../../../webgl-constants/index';
 import {convertSamplerParametersToWebGL} from '../converters/sampler-parameters';
 import type {WebGLDevice} from '../webgl-device';

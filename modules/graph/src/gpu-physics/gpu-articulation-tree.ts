@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {graphDispose} from '../utils/graph-dispose';
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import type {GPUCommandGraph, GPUGraphBufferHandle} from '../gpu-core/gpu-command-graph';
 import type {GPUArticulationCollider} from './articulation-world-contacts';
 import {getArticulationTreeShader} from './articulation-tree-shader';

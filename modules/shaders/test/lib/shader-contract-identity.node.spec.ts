@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import * as core from '@luma.gl/core';
+import * as core from '@luma.gl/core/api';
 import * as contracts from '@luma.gl/shaders/types';
 import * as coreWGSL from '@luma.gl/core/wgsl';
 import * as shaderWGSL from '@luma.gl/shaders/wgsl';

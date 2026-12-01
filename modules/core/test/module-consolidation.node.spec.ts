@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {describe, expect, it} from 'vitest';
-import * as core from '@luma.gl/core';
+import * as core from '@luma.gl/core/api';
 import * as webgl from '@luma.gl/core/webgl';
 import {WebGPUDevice} from '@luma.gl/core/webgpu';
 import {GL} from '@luma.gl/core/webgl-constants';

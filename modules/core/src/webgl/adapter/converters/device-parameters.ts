@@ -2,8 +2,13 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {CompareFunction, StencilOperation, BlendOperation, BlendFactor} from '../../../index';
-import {Device, Parameters, PolygonMode, ProvokingVertex} from '../../../index';
+import type {
+  CompareFunction,
+  StencilOperation,
+  BlendOperation,
+  BlendFactor
+} from '../../../api/index';
+import {Device, Parameters, PolygonMode, ProvokingVertex} from '../../../api/index';
 import {hasStencilFaceState, resolveStencilFace} from '../../../api/adapter/types/stencil-state';
 import {GL} from '../../../webgl-constants/index';
 import type {

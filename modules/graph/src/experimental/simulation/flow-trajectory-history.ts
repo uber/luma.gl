@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {graphDispose} from '../../utils/graph-dispose';
-import {assert, Buffer, type CommandEncoder, type Device} from '@luma.gl/core';
+import {assert, Buffer, type CommandEncoder, type Device} from '@luma.gl/core/api';
 
 /** A retained frame in chronological order. Particle identity is its index within the frame. */
 export type FlowTrajectoryFrame = {

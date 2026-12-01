@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device, Sampler, SamplerProps, TextureProps} from '@luma.gl/core';
-import {Texture} from '@luma.gl/core';
+import type {Device, Sampler, SamplerProps, TextureProps} from '@luma.gl/core/api';
+import {Texture} from '@luma.gl/core/api';
 import type {TextureBindingSource} from '../../index';
 
 const HTML_CANVAS_LAYOUT_SUBTREE_ATTRIBUTE = 'layoutsubtree';

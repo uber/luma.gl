@@ -153,7 +153,7 @@ const model = new Model(device, {
 ## Type
 
 ```ts
-import type {AttributeShaderType} from '@luma.gl/core';
+import type {AttributeShaderType} from '@luma.gl/core/api';
 import type {ShaderInjectionTarget, ShaderInjection, ResolvedShaderInjection, ShaderModule} from '@luma.gl/shaders/assembler';
 
 export type ShaderPlugin = {

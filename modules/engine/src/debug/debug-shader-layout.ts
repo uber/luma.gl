@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderLayout} from '@luma.gl/core';
+import type {ShaderLayout} from '@luma.gl/core/api';
 
 /**
  * Extracts a table suitable for `console.table()` from a shader layout to assist in debugging.

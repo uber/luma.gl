@@ -12,7 +12,7 @@ import {
   NativeFloat16ArrayConstructor,
   type ShaderLayout,
   type TypedArray
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import type {ShaderModule} from '@luma.gl/shaders';
 import {

@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {type ConfigurableEffectDefinition} from '../../../passes/effect-renderer';
-import type {Texture} from '@luma.gl/core';
+import type {Texture} from '@luma.gl/core/api';
 import type {FullscreenEffectModule} from '../../../passes/fullscreen-effect-module';
 
 /** Construction options for GPU-resident HDR luminance metering and adaptation. */

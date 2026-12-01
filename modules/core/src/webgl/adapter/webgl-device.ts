@@ -35,8 +35,8 @@ import type {
   DeviceResource,
   VertexFormat,
   DeviceLostInfo
-} from '../../index';
-import {Device, CanvasContext, log} from '../../index';
+} from '../../api/index';
+import {Device, CanvasContext, log} from '../../api/index';
 import type {GLExtensions} from '../../webgl-constants/index';
 import {WebGLStateTracker} from '../context/state-tracker/webgl-state-tracker';
 import {createBrowserContext} from '../context/helpers/create-browser-context';

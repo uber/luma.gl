@@ -17,7 +17,7 @@ Importing `webgl2Adapter` from `@luma.gl/core/webgl` enables WebGL devices to
 be created using `luma.createDevice(props)`. See [`CreateDeviceProps`](/docs/api-reference/core/luma#createdeviceprops) for WebGL property options.
 
 ```typescript
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 
 const device = await luma.createDevice({

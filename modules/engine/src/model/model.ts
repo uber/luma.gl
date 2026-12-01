@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Geometry} from '@math.gl/geometry/primitives';
-import type {CommandEncoder, Device, Binding, BindingsByGroup} from '@luma.gl/core';
+import type {CommandEncoder, Device, Binding, BindingsByGroup} from '@luma.gl/core/api';
 import {
   GPUVectorModel,
   type GPUVectorModelProps,

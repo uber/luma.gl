@@ -3,12 +3,12 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {Buffer, Texture, luma} from '@luma.gl/core';
+import {Buffer, Texture, luma} from '@luma.gl/core/api';
 import {getNullTestDevice, getTestDevices, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 import {_getDefaultDebugValue} from '../../src/api/adapter/device';
 
-// import {luma} from '@luma.gl/core';
+// import {luma} from '@luma.gl/core/api';
 
 it('Device#info', async () => {
   for (const device of await getTestDevices()) {

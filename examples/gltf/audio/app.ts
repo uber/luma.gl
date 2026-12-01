@@ -5,7 +5,7 @@
 import {AudioController} from '@luma.gl/engine';
 import {parseGLTFAudio} from '@luma.gl/engine/gltf';
 import {AnimationLoopTemplate, AnimationProps, ModelNode, OrbitControls} from '@luma.gl/engine';
-import {Device, log} from '@luma.gl/core';
+import {Device, log} from '@luma.gl/core/api';
 import {load} from '@loaders.gl/core';
 import {GLTFLoader} from '@loaders.gl/scene/gltf';
 import {postProcessGLTF} from '@luma.gl/engine/gltf';

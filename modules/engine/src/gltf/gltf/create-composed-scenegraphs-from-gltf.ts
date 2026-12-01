@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import type {GroupNode} from '../../scenegraph/group-node';
 import type {GLTFWithBuffers} from '../types/gltf-types';
 import {postProcessGLTF} from '../parsers/post-process-gltf';

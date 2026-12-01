@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {log} from '../index';
+import {log} from '../api/index';
 import {loadScript} from './load-script';
 import {getWebGLContextData} from '../webgl/context/helpers/webgl-context-data';
 

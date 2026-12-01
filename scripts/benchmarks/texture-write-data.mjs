@@ -17,7 +17,7 @@ const bundle = await build({
     resolveDir: root,
     loader: 'ts',
     contents: `
-      import {luma} from './modules/core/src/index';
+      import {luma} from './modules/core/src/api/index';
       import {webgl2Adapter} from './modules/core/src/webgl/index';
       globalThis.benchmarkReady = (async () => {
         const device = await luma.createDevice({

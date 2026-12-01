@@ -40,7 +40,7 @@ order. If the selected adapter fails during device creation, the promise rejects
 that want to retry with WebGL 2 must do so explicitly.
 
 ```typescript
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type CommandEncoder, type Device, type ShaderLayout} from '@luma.gl/core';
+import {type CommandEncoder, type Device, type ShaderLayout} from '@luma.gl/core/api';
 import {getArrowPickingModules, makeArrowRecordBatchSourceInfo} from '../../../arrow-picking';
 import {getArrowVectorByteLength} from '@luma.gl/graph/arrow';
 import {

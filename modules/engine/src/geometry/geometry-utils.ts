@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {BufferLayout, VertexFormat} from '@luma.gl/core';
-import {vertexFormatDecoder} from '@luma.gl/core';
+import type {BufferLayout, VertexFormat} from '@luma.gl/core/api';
+import {vertexFormatDecoder} from '@luma.gl/core/api';
 import type {TypedArray} from '@math.gl/core/types';
 import type {Geometry as MathGeometry} from '@math.gl/geometry/primitives';
 export {unpackIndexedGeometry} from '@math.gl/geometry/processing';

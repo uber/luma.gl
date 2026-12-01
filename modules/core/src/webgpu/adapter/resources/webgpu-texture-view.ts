@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {TextureView, TextureViewProps} from '../../../index';
+import {TextureView, TextureViewProps} from '../../../api/index';
 import type {WebGPUDevice} from '../webgpu-device';
 import type {WebGPUTexture} from './webgpu-texture';
 import {getCpuHotspotProfiler, getTimestamp} from '../helpers/cpu-hotspot-profiler';

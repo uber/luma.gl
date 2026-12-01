@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import {GPUCommandGraph, type GPUGraphDataView} from '../../gpu-core/gpu-command-graph';
 import {GPU_LZ_BYTE_BATCH_JOB_WORDS} from '../../gpu-core/gpu-lz-byte-batch-decompressor';
 import {getViewElementOffset, validatePackedUint32View} from '../../gpu-core/graph-data-view-utils';

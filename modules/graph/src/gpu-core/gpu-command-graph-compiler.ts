@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {GPUPlanningHeap} from './gpu-planning-heap';
-import {Buffer, PipelineFactory, Texture, textureFormatDecoder} from '@luma.gl/core';
-import type {Device, TextureFormat} from '@luma.gl/core';
+import {Buffer, PipelineFactory, Texture, textureFormatDecoder} from '@luma.gl/core/api';
+import type {Device, TextureFormat} from '@luma.gl/core/api';
 import type {
   GPUCommandGraphComputeExecutable,
   GPUCommandGraphCopyExecutable,

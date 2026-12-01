@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type CommandEncoder} from '@luma.gl/core';
+import {Buffer, type CommandEncoder} from '@luma.gl/core/api';
 import {getTestDevice} from '@luma.gl/core/test-utils';
 import {encodeComputePipeline, type ComputePipelineDefinition} from '@luma.gl/graph/gpu-effects';
 import {expect, it} from 'vitest';

@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {Buffer, Texture, type Device} from '@luma.gl/core';
+import {Buffer, Texture, type Device} from '@luma.gl/core/api';
 import {ClipSpace, type ClipSpaceProps} from '@luma.gl/engine';
 import {getTestDevices} from '@luma.gl/core/test-utils';
 

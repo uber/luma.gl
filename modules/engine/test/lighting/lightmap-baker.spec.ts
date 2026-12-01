@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, test, vi} from 'vitest';
-import {Buffer, Texture, type Device} from '@luma.gl/core';
+import {Buffer, Texture, type Device} from '@luma.gl/core/api';
 import {getTestDevices, getWebGLTestDevice} from '@luma.gl/core/test-utils';
 import {Geometry, type AnimationProps} from '@luma.gl/engine';
 import {LightmapBaker, createPBRMaterial, createPBRLightmapModel} from '@luma.gl/engine/lighting';

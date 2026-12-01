@@ -16,8 +16,8 @@ export type {
   CompressedMipLevel
 } from '../types/gltf-types';
 import {Matrix3} from '@math.gl/core/matrix';
-import type {Device, ExternalImage, SamplerProps, TextureFormat} from '@luma.gl/core';
-import {assert, log, Texture, textureFormatDecoder} from '@luma.gl/core';
+import type {Device, ExternalImage, SamplerProps, TextureFormat} from '@luma.gl/core/api';
+import {assert, log, Texture, textureFormatDecoder} from '@luma.gl/core/api';
 import {type PBRMaterialBindings} from '@luma.gl/shaders';
 import {
   getPBREnvironmentBindings,

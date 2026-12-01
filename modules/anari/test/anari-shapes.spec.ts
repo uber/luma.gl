@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, Texture} from '@luma.gl/core';
+import {Buffer, Texture} from '@luma.gl/core/api';
 import {ANARIDevice} from '@luma.gl/anari';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {Matrix4} from '@math.gl/core/matrix';

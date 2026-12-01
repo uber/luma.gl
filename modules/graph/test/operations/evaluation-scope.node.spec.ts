@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {GPUDataEvaluator, interleave} from '@luma.gl/graph/gpu-simple-graph';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {interleave as interleaveWebGPU} from '../../src/gpu-simple-graph/operations/webgpu/interleave';

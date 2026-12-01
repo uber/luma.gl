@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {addGPUCommandNodes} from '../../src/gpu-core/gpu-command-node';
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {GPUBatchSort} from '../../src/gpu-core/gpu-batch-sort';
 import {GPUCommandGraph, GPUGraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {GPUSort, type GPUSortAlgorithm} from '../../src/gpu-core/gpu-sort';

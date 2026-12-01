@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {CommandEncoder, Framebuffer, RenderPassProps} from '@luma.gl/core';
+import type {CommandEncoder, Framebuffer, RenderPassProps} from '@luma.gl/core/api';
 import {encodeSceneCapturePass, type SceneCapturePassDefinition} from '@luma.gl/engine';
 import {expect, it} from 'vitest';
 

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {FramebufferProps} from '../../../index';
-import {Framebuffer, Texture} from '../../../index';
+import type {FramebufferProps} from '../../../api/index';
+import {Framebuffer, Texture} from '../../../api/index';
 import {WebGPUDevice} from '../webgpu-device';
 import {WebGPUTextureView} from './webgpu-texture-view';
 

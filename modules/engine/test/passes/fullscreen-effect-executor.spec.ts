@@ -9,7 +9,7 @@ import {FullscreenEffectExecutor} from '../../src/passes/fullscreen-effect-execu
 import {DynamicTexture} from '@luma.gl/core/dynamic';
 import type {FullscreenEffectModule} from '../../src/passes/fullscreen-effect-module';
 import type {FullscreenEffectPlan} from '../../src/passes/fullscreen-effect-plan';
-import {Buffer, CommandEncoder, Texture, type Device} from '@luma.gl/core';
+import {Buffer, CommandEncoder, Texture, type Device} from '@luma.gl/core/api';
 import {supportsComputeOptimization} from '../../src/passes/fullscreen-effect-executor';
 
 const invertPass: FullscreenEffectModule = {

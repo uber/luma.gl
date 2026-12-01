@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Binding, Device} from '@luma.gl/core';
+import type {Binding, Device} from '@luma.gl/core/api';
 import {Kernel, type KernelProps} from '../../execution/compute/kernel';
 
 /** Caller-owned bindings kept alongside a reusable executable kernel. */

@@ -7,7 +7,7 @@ import {
   textureFormatDecoder,
   type TextureFormat,
   type TextureFormatCapabilities
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 
 // biome-ignore format: preserve layout
 const TEST_CASES: {format: TextureFormat, result: any}[] = [

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Sampler, Texture} from '@luma.gl/core';
+import type {Sampler, Texture} from '@luma.gl/core/api';
 import type {EffectDefinition} from '@luma.gl/engine';
 import type {ShaderModule} from '@luma.gl/shaders/assembler';
 import {Matrix4} from '@math.gl/core/matrix';

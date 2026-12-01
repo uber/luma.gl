@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 import {graphDispose} from '../../utils/graph-dispose';
-import {assert, Buffer, Texture, type Device, type QuerySet} from '@luma.gl/core';
+import {assert, Buffer, Texture, type Device, type QuerySet} from '@luma.gl/core/api';
 import {Kernel} from '../../execution/compute/kernel';
 import {GPUCommandGraph, type CompiledGPUCommandGraph} from '../../gpu-core/index';
 import {SphericalFlowField, type SphericalVectorFieldInput} from './spherical-flow-field';

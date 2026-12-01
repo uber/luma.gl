@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import type {TextureFormat} from '@luma.gl/core';
+import type {TextureFormat} from '@luma.gl/core/api';
 import type {TextureLevel} from '@loaders.gl/core/schema';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {

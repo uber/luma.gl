@@ -4,7 +4,7 @@
 
 import {BoxPanelContainer, PanelManager} from '@deck.gl-community/panels';
 import {makeAnimationLoop} from '@luma.gl/engine';
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {configurePanelHostElement, makeHtmlCustomPanel} from '../../example-panels';
 import {applyExampleTheme} from '../../example-theme';

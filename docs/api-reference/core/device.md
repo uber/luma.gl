@@ -26,14 +26,14 @@ with changes to enable a WebGL2 implementation.
 Create a new `Device`, auto creating a canvas and a new WebGL 2 context. See [`luma.createDevice()`](./luma.md#lumacreatedevice).
 
 ```typescript
-import {Device} from '@luma.gl/core';
+import {Device} from '@luma.gl/core/api';
 const device = new luma.createDevice({type: 'webgl2', ...});
 ```
 
 Attaching a `Device` to an externally created `WebGL2RenderingContext`.
 
 ```typescript
-import {Device} from '@luma.gl/core';
+import {Device} from '@luma.gl/core/api';
 import {Model} from '@luma.gl/engine';
 
 const gl = canvas.getContext('webgl2', ...);
@@ -56,7 +56,7 @@ console.error(message);
 Request specific WebGPU device limits (WebGPU only):
 
 ```typescript
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 
 // Declare the limits the application needs instead of taking every adapter limit
 const device = await luma.createDevice({

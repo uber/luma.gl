@@ -9,7 +9,7 @@ import {
   type Framebuffer,
   type Sampler,
   Texture
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {
   AnimationLoopTemplate,
   Computation,

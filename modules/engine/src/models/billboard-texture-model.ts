@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Device, type CommandEncoder, Texture} from '@luma.gl/core';
+import {Device, type CommandEncoder, Texture} from '@luma.gl/core/api';
 import type {ShaderModule} from '@luma.gl/shaders';
 import {DynamicTexture} from '@luma.gl/core/dynamic';
 import {ClipSpace, ClipSpaceProps} from './clip-space';

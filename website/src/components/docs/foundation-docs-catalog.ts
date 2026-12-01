@@ -56,7 +56,7 @@ export const FOUNDATION_DOCS_CATALOG = {
       ]
     },
     device: {
-      label: 'Device and adapters',
+      label: '/api',
       tabs: [
         {id: 'luma', label: 'luma', href: '/docs/api-reference/core/luma'},
         {id: 'adapter', label: 'Adapter', href: '/docs/api-reference/core/adapter'},

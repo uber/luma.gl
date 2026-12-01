@@ -9,7 +9,7 @@ import {
   makeGPUTableFromArrowTable
 } from '@luma.gl/graph/arrow';
 import {makeGPUGeometryFromArrow, type ArrowMeshTable} from '@luma.gl/engine/arrow';
-import type {Buffer, ShaderLayout} from '@luma.gl/core';
+import type {Buffer, ShaderLayout} from '@luma.gl/core/api';
 import {Model} from '@luma.gl/engine';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import {GPUTable} from '@luma.gl/graph/gpu-data';

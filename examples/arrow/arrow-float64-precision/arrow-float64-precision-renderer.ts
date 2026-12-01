@@ -7,7 +7,7 @@ import {
   convertArrowPathToGPUVectors,
   type PreparedArrowPathGPUVectors
 } from '@luma.gl/engine/arrow';
-import type {CommandEncoder, Device, RenderPass} from '@luma.gl/core';
+import type {CommandEncoder, Device, RenderPass} from '@luma.gl/core/api';
 import {type GPUVector, GPURenderable} from '@luma.gl/graph/gpu-data';
 import {PathAttributeModel} from '@luma.gl/engine/models';
 import type {ShaderInputs} from '@luma.gl/engine';

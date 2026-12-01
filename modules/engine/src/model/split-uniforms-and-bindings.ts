@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Binding, CompositeShaderType, UniformValue} from '@luma.gl/core';
+import type {Binding, CompositeShaderType, UniformValue} from '@luma.gl/core/api';
 import type {ShaderModuleUniformValue} from '@luma.gl/shaders';
 import type {TextureBindingSource} from '@luma.gl/core/dynamic';
 

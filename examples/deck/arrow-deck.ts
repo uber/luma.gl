@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Deck, type DeckProps, type View} from '@deck.gl/core';
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 
 /** Construction options for the minimal Deck extensions exercised by the Arrow examples. */
 export type ArrowDeckProps<ViewsT extends View | View[]> = {

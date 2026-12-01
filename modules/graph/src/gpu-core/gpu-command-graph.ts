@@ -5,7 +5,7 @@
 import {GPUGraphFrame} from './gpu-graph-frame-history';
 import {graphDispose} from '../utils/graph-dispose';
 import {readGPUResourcePreview, type GPUResourcePreview} from './gpu-resource-preview';
-import {Buffer, Texture} from '@luma.gl/core';
+import {Buffer, Texture} from '@luma.gl/core/api';
 import type {
   CommandEncoder,
   ComputePass,
@@ -16,7 +16,7 @@ import type {
   RenderPass,
   TextureFormat,
   TextureView
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {DynamicBuffer, DynamicTexture} from '@luma.gl/core/dynamic';
 import {
   type GPUData,

@@ -30,7 +30,7 @@ example, compute pipelines are available only on WebGPU.
 For example, an application can prefer WebGPU and fall back to WebGL:
 
 ```typescript
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 

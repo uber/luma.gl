@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {TextureFormat} from '../../../index';
+import {TextureFormat} from '../../../api/index';
 
 /** Ensure a texture format is WebGPU compatible */
 export function getWebGPUTextureFormat(format: TextureFormat): GPUTextureFormat {

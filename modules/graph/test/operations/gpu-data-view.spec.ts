@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {beforeEach, describe, expect, test} from 'vitest';
-import {Buffer, type Device} from '@luma.gl/core';
+import {Buffer, type Device} from '@luma.gl/core/api';
 import {add, gather} from '@luma.gl/graph/gpu-simple-graph';
 import {GPUDataView, makeGPUDataViewFromAttribute} from '@luma.gl/graph/gpu-data';
 import {getTestDevice, verifyTableValue} from './fixtures';

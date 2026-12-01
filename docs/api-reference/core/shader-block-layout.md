@@ -23,7 +23,7 @@ layout(std140) uniform matrixBlock {
 ```
 
 ```ts
-import {makeShaderBlockLayout, ShaderBlockWriter} from '@luma.gl/core';
+import {makeShaderBlockLayout, ShaderBlockWriter} from '@luma.gl/core/api';
 
 const shaderBlockLayout = makeShaderBlockLayout({
   mvp: 'mat4x4<f32>'

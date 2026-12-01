@@ -10,7 +10,7 @@ import {
   Bindings,
   BindingsByGroup,
   _getDefaultBindGroupFactory
-} from '../../../index';
+} from '../../../api/index';
 import {WebGPUDevice} from '../webgpu-device';
 import {WebGPUBuffer} from './webgpu-buffer';
 import {WebGPUComputePipeline} from './webgpu-compute-pipeline';

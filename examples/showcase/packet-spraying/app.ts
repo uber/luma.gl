@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Texture} from '@luma.gl/core';
+import {Texture} from '@luma.gl/core/api';
 import type {
   Buffer,
   Device,
   Framebuffer,
   RenderPipelineParameters,
   TextureFormatColor
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {multiscaleBloomEffect, hdrBloom, toneMappingEffect} from '@luma.gl/engine/effects';
 import type {AnimationProps, Geometry} from '@luma.gl/engine';
 import {

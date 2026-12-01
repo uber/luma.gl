@@ -25,7 +25,7 @@ export type PublicPackageDocumentation = {
 export const PUBLIC_PACKAGE_API_INVENTORY: readonly PublicPackageDocumentation[] = [
   {
     packageName: '@luma.gl/core',
-    entryPoint: 'modules/core/src/index.ts',
+    entryPoint: 'modules/core/src/api/index.ts',
     documentation: {kind: 'generated', routePrefix: '/docs/api-reference/generated/core'}
   },
   {

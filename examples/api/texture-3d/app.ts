@@ -2,7 +2,7 @@
 
 import type {NumberArray16} from '@math.gl/core/types';
 import type {AnimationProps} from '@luma.gl/engine';
-import {Texture} from '@luma.gl/core';
+import {Texture} from '@luma.gl/core/api';
 import {AnimationLoopTemplate, Model, ShaderInputs, makeRandomGenerator} from '@luma.gl/engine';
 import {ShaderModule} from '@luma.gl/shaders/assembler';
 import {Matrix4, radians} from '@math.gl/core/matrix';

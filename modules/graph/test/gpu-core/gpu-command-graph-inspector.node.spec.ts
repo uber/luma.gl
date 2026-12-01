@@ -3,7 +3,7 @@ import {expect, it} from 'vitest';
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {CommandEncoder} from '@luma.gl/core';
+import type {CommandEncoder} from '@luma.gl/core/api';
 import {
   GPUCommandGraphInspector,
   type GPUCommandGraphInspectorEncoding,

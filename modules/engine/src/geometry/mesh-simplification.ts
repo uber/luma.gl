@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert} from '@luma.gl/core';
+import {assert} from '@luma.gl/core/api';
 
 /** Per-vertex data used to preserve appearance and deformation during simplification. */
 export type MeshSimplificationAttribute = {

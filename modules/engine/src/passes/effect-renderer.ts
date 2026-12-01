@@ -10,7 +10,7 @@ import type {
   Sampler,
   Texture,
   TextureFormatColor
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import type {FullscreenEffectPlan} from './fullscreen-effect-plan';
 import type {ShaderModule} from '@luma.gl/shaders';
 import type {DynamicTexture, TextureBindingSource} from '@luma.gl/core/dynamic';

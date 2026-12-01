@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {afterEach, beforeAll, beforeEach, expect, it, vi} from 'vitest';
-import {Buffer, luma} from '@luma.gl/core';
+import {Buffer, luma} from '@luma.gl/core/api';
 import {webgpuAdapter, type WebGPUDevice} from '@luma.gl/core/webgpu';
 
 const ELEMENTS_PER_BINDING = 4;

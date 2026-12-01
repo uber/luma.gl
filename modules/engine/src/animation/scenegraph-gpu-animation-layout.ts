@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 
 /** Optional one-time animation baking followed by GPU vertex-stage sampling. */
 export type ScenegraphGPUAnimationOptions = {

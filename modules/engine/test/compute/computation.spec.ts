@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {Buffer, Device} from '@luma.gl/core';
+import {Buffer, Device} from '@luma.gl/core/api';
 import {Computation} from '@luma.gl/engine';
 
 const source = /* WGSL*/ `\

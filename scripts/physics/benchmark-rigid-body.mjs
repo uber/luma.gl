@@ -53,7 +53,7 @@ export async function benchmarkRigidBody(options = {}) {
 async function runBenchmark(options) {
   const {root, fixture, solver, broadPhase, failurePolicy, samples, warmup, iterations, timeStep, warmStartFactor, maximumPairs, compactContacts, replayImpact, sleepAfter: requestedSleepAfter, penetrationRecoveryFraction} = options;
   const [{luma}, {webgpuAdapter}, {GPUCommandGraph}, {GPUCommandGraphInspector}, {GPURigidBodyWorld}, {makeRigidBodyScene, getRigidBodySceneGravity}, {makeMechanism}, {makeStressScene}] = await Promise.all([
-    import(`${root}/modules/core/src/index.ts`), import(`${root}/modules/core/src/webgpu/index.ts`),
+    import(`${root}/modules/core/src/api/index.ts`), import(`${root}/modules/core/src/webgpu/index.ts`),
     import(`${root}/modules/graph/src/gpu-core/gpu-command-graph.ts`),
     import(`${root}/modules/graph/src/gpu-core/gpu-command-graph-inspector.ts`),
     import(`${root}/modules/graph/src/gpu-physics/gpu-rigid-body-world.ts`),

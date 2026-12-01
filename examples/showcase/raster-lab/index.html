@@ -94,7 +94,7 @@
 
         const [{luma}, {makeAnimationLoop}, {webgpuAdapter}, {default: AnimationLoopTemplate}] =
           await Promise.all([
-            import('@luma.gl/core'),
+            import('@luma.gl/core/api'),
             import('@luma.gl/engine'),
             import('@luma.gl/core/webgpu'),
             import('./app.ts')

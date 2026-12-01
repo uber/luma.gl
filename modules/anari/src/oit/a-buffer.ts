@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Buffer, TextureView} from '@luma.gl/core';
+import type {Buffer, TextureView} from '@luma.gl/core/api';
 import type {ShaderModule, ShaderPlugin} from '@luma.gl/shaders';
 
 export type ABufferShaderModuleProps = {

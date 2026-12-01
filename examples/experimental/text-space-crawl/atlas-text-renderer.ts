@@ -4,7 +4,7 @@
 
 import {ArrowTextRenderer, createArrowTextShaderInputs} from '@luma.gl/engine/arrow';
 import {makeArrowFixedSizeListVector} from '@luma.gl/graph/arrow';
-import type {CommandEncoder, Device, RenderPass} from '@luma.gl/core';
+import type {CommandEncoder, Device, RenderPass} from '@luma.gl/core/api';
 import type {ShaderModule, ShaderPlugin} from '@luma.gl/shaders/assembler';
 import {measureFontAtlasText, type FontAtlas, type TextGlyphLayout} from '@luma.gl/engine/text';
 import type {TextAttributeModel} from '@luma.gl/engine/text-experimental';

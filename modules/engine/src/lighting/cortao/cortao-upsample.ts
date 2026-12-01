@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type Device, type Framebuffer, Texture, type TextureView} from '@luma.gl/core';
+import {type Device, type Framebuffer, Texture, type TextureView} from '@luma.gl/core/api';
 import type {ShaderModule} from '@luma.gl/shaders';
 import {ClipSpace} from '../../models/clip-space';
 import {NEAREST_SAMPLER, PASS_PARAMETERS} from './cortao-passes';

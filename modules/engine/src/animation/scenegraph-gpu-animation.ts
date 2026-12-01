@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert, Buffer, type Device, Texture, type BufferLayout} from '@luma.gl/core';
+import {assert, Buffer, type Device, Texture, type BufferLayout} from '@luma.gl/core/api';
 import {Matrix4} from '@math.gl/core/matrix';
 import {GroupNode} from '../scenegraph/group-node';
 import {type SkinBinding} from '../scenegraph/controllers/skin-controller';

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Fence, type FenceProps} from '../../../index';
+import {Fence, type FenceProps} from '../../../api/index';
 import {WebGLDevice} from '../webgl-device';
 
 /** WebGL fence implemented with gl.fenceSync */

@@ -6,7 +6,7 @@ import {expect, it} from 'vitest';
 import {getTestDevices} from '@luma.gl/core/test-utils';
 import {BackgroundTextureModel} from '@luma.gl/engine';
 import {DynamicTexture} from '@luma.gl/core/dynamic';
-import {Texture} from '@luma.gl/core';
+import {Texture} from '@luma.gl/core/api';
 
 // Ensure setProps updates the texture immediately when texture is ready
 

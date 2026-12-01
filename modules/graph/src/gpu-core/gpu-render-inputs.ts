@@ -10,7 +10,7 @@ import {
   type Sampler,
   type VertexFormat,
   type ShaderLayout
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {GPUGraphDataView} from './gpu-command-graph-types';
 import type {
   GPUGraphBufferHandle,

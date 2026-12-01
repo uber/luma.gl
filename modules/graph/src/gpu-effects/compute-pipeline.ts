@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Binding, Bindings, CommandEncoder, ComputePass} from '@luma.gl/core';
+import type {Binding, Bindings, CommandEncoder, ComputePass} from '@luma.gl/core/api';
 
 type ComputePipelineResources = Record<string, Binding | undefined>;
 type Workgroups = readonly [number, number?, number?];

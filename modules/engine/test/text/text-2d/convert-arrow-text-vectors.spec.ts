@@ -23,7 +23,7 @@ import {
   makeGPUTableFromArrowTable
 } from '@luma.gl/graph/arrow';
 import {GPUVector} from '@luma.gl/graph/gpu-data';
-import type {Device, ShaderLayout} from '@luma.gl/core';
+import type {Device, ShaderLayout} from '@luma.gl/core/api';
 import {NullDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import * as arrow from 'apache-arrow';
 import {type CharacterMapping, type FontAtlas} from '../../../src/text/index';

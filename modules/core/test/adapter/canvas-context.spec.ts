@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import type {CanvasContextProps, PresentationContextProps} from '@luma.gl/core';
-import {CanvasContext, PresentationContext, Framebuffer} from '@luma.gl/core';
+import type {CanvasContextProps, PresentationContextProps} from '@luma.gl/core/api';
+import {CanvasContext, PresentationContext, Framebuffer} from '@luma.gl/core/api';
 import {isBrowser} from 'probe.gl/env';
 import {getTestDevices, getWebGLTestDevice} from '@luma.gl/core/test-utils';
 

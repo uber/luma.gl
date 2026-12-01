@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {type EffectDefinition} from '../../../passes/effect-renderer';
-import type {Texture} from '@luma.gl/core';
+import type {Texture} from '@luma.gl/core/api';
 import type {FullscreenEffectModule} from '../../../passes/fullscreen-effect-module';
 
 type MotionBlurUniforms = {strength: number; sampleCount: number};

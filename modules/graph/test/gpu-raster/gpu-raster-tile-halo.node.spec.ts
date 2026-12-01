@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {recordRasterCommand} from './raster-command-recorder';
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import {
   GPUGraphBufferHandle,
   GPUGraphDataView,

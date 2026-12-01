@@ -4,7 +4,7 @@
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuXfilter.
 
 import {graphDispose} from '../utils/graph-dispose';
-import {Buffer, type Binding} from '@luma.gl/core';
+import {Buffer, type Binding} from '@luma.gl/core/api';
 import {Kernel} from '../execution/compute/kernel';
 import {
   GPUGraphVectorView,

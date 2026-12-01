@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 // WebGL2 QuerySet (also handles disjoint timer extensions)
-import {QuerySet, QuerySetProps} from '../../../index';
+import {QuerySet, QuerySetProps} from '../../../api/index';
 import {GL} from '../../../webgl-constants/index';
 import {WebGLDevice} from '../webgl-device';
 

@@ -4,7 +4,7 @@
 
 /* eslint-disable camelcase, no-console, no-undef */
 import {expect, it} from 'vitest';
-import {Device} from '@luma.gl/core';
+import {Device} from '@luma.gl/core/api';
 import {getWebGLTestDevice} from '@luma.gl/core/test-utils';
 import {assembleGLSLShaderPair, PlatformInfo} from '@luma.gl/shaders';
 import {

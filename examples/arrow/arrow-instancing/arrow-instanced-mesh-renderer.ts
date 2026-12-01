@@ -10,7 +10,7 @@ import {
 } from '@luma.gl/engine/arrow';
 import {makeArrowFixedSizeListVector} from '@luma.gl/graph/arrow';
 import {makeGPUTableFromArrowTable} from '@luma.gl/graph/arrow';
-import {Device, type CommandEncoder, type RenderPass, type ShaderLayout} from '@luma.gl/core';
+import {Device, type CommandEncoder, type RenderPass, type ShaderLayout} from '@luma.gl/core/api';
 import type {ModelProps, PickingShouldPickOptions} from '@luma.gl/engine';
 import {
   CubeGeometry,

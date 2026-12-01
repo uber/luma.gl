@@ -3,7 +3,7 @@
 
 import {expect, test, vi} from 'vitest';
 import {getNullTestDevice} from '@luma.gl/core/test-utils';
-import type {Device, Texture} from '@luma.gl/core';
+import type {Device, Texture} from '@luma.gl/core/api';
 import {PrefilteredEnvironment, PrefilteredEnvironmentGenerator} from '@luma.gl/engine/lighting';
 
 const textureDevice = {};

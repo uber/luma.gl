@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import {DynamicTexture} from '@luma.gl/core/dynamic';
 import type {FontAtlas} from '../fonts/atlas/font-atlas';
 import type {GPUTextData} from './gpu-text-data';

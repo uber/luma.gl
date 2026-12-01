@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {type GPUCommandGraphNode} from './gpu-command-node';
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {lowerDispatchCommand, getDispatchBufferBindings} from './gpu-declarative-command';
 import type {DrawCommandBufferView} from './draw-command-buffer';
 import {GPUCommandGraph, type GPUGraphBufferUse, type GPUGraphDataView} from './gpu-command-graph';

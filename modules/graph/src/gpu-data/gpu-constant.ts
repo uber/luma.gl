@@ -7,7 +7,7 @@ import {
   type TypedArray,
   type TypedArrayConstructor,
   type VertexFormat
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {getGPUVectorFormatInfo} from './gpu-vector-format';
 
 /** Constructor props for one immutable logical constant column value. */

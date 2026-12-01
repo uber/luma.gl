@@ -1,4 +1,4 @@
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import type {AnimationProps} from '@luma.gl/engine';
 import {
   Model,

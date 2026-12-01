@@ -1,7 +1,7 @@
 // luma.gl
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
-import {Buffer, type Device} from '@luma.gl/core';
+import {Buffer, type Device} from '@luma.gl/core/api';
 import {Model} from '@luma.gl/engine';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 const UNIFORM_BYTES = 80;

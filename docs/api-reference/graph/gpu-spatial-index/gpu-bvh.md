@@ -149,7 +149,7 @@ into the two float32 source views expected by `GPUBVH`.
 
 ```ts
 import {BoxIndex} from '@math.gl/geometry/spatial-index';
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {packGPUBVHBounds} from '@luma.gl/graph/gpu-spatial-index';
 
 const boxes = {

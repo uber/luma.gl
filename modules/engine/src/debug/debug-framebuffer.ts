@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device, Framebuffer, RenderPass, Texture} from '@luma.gl/core';
+import type {Device, Framebuffer, RenderPass, Texture} from '@luma.gl/core/api';
 
 const DEBUG_FRAMEBUFFER_STATE_KEY = '__debugFramebufferState';
 const DEFAULT_MARGIN_PX = 8;

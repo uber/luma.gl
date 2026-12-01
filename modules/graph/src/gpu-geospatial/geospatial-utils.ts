@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuSpatial.
 
-import {UniformStore, type Binding, type Buffer, type Device} from '@luma.gl/core';
+import {UniformStore, type Binding, type Buffer, type Device} from '@luma.gl/core/api';
 import {assembleComputeKernel} from '../utils/assemble-compute-kernel';
 import {getDispatchBufferBindings} from '../gpu-core/gpu-declarative-command';
 import {Kernel} from '../execution/compute/kernel';

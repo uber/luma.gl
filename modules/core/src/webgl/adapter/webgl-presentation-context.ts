@@ -2,8 +2,12 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {PresentationContextProps, TextureFormatDepthStencil, Framebuffer} from '../../index';
-import {PresentationContext} from '../../index';
+import type {
+  PresentationContextProps,
+  TextureFormatDepthStencil,
+  Framebuffer
+} from '../../api/index';
+import {PresentationContext} from '../../api/index';
 import type {WebGLDevice} from './webgl-device';
 
 type PresentationCanvasRenderingContext2D =

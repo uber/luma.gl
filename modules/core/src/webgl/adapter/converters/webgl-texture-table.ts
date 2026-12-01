@@ -7,8 +7,8 @@ import type {
   TextureFormat,
   TextureFormatCapabilities,
   DeviceTextureFormatCapabilities
-} from '../../../index';
-import {textureFormatDecoder} from '../../../index';
+} from '../../../api/index';
+import {textureFormatDecoder} from '../../../api/index';
 import {GL, GLPixelType, GLExtensions, GLTexelDataFormat} from '../../../webgl-constants/index';
 import {getWebGLExtension} from '../../context/helpers/webgl-extensions';
 import {getGLFromVertexType} from './webgl-vertex-formats';

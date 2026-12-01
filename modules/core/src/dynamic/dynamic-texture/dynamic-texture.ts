@@ -9,9 +9,9 @@ import type {
   Device,
   TextureFormat,
   TextureReadOptions
-} from '../../index';
+} from '../../api/index';
 
-import {Buffer, Texture, Sampler, log} from '../../index';
+import {Buffer, Texture, Sampler, log} from '../../api/index';
 
 import {uid} from '../../api/utils/uid';
 import {

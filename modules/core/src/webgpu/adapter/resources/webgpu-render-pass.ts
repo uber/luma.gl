@@ -12,7 +12,7 @@ import type {
   Bindings,
   BindingsByGroup,
   VertexArray
-} from '../../../index';
+} from '../../../api/index';
 import {
   Buffer,
   RenderPass,
@@ -20,7 +20,7 @@ import {
   _getDefaultBindGroupFactory,
   log,
   textureFormatDecoder
-} from '../../../index';
+} from '../../../api/index';
 import {WebGPUDevice} from '../webgpu-device';
 import {WebGPUBuffer} from './webgpu-buffer';
 // import {WebGPUCommandEncoder} from './webgpu-command-encoder';

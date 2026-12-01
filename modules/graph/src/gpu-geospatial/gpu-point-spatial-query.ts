@@ -4,7 +4,7 @@
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuSpatial.
 
 import {GPU_GRID_COORDINATE_WGSL} from '../gpu-core/gpu-grid-coordinate';
-import {type Binding, Buffer} from '@luma.gl/core';
+import {type Binding, Buffer} from '@luma.gl/core/api';
 import {assembleComputeKernel} from '../utils/assemble-compute-kernel';
 import {Kernel} from '../execution/compute/kernel';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';

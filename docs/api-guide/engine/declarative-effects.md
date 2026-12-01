@@ -830,7 +830,7 @@ import {
   type TemporalFrame
 } from '@luma.gl/engine/effects';
 import {GPUCommandGraph, GPUTextureHistory} from '@luma.gl/graph/gpu-graph';
-import {Texture} from '@luma.gl/core';
+import {Texture} from '@luma.gl/core/api';
 
 const graph = new GPUCommandGraph<TemporalFrame>(device);
 const usage = Texture.SAMPLE | Texture.RENDER;

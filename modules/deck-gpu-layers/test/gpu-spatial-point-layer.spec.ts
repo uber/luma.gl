@@ -4,7 +4,7 @@
 
 import {Deck, OrthographicView, type Layer} from '@deck.gl/core';
 import {GPUSpatialPointLayer} from '@deck.gl-community/gpu-layers';
-import {Buffer, type Device} from '@luma.gl/core';
+import {Buffer, type Device} from '@luma.gl/core/api';
 import type {Model} from '@luma.gl/engine';
 import {DrawCommandBuffer} from '@luma.gl/graph/gpu-graph';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';

@@ -86,8 +86,8 @@ export const BUNDLE_SIZE_FIXTURES = [
   },
   {
     name: 'core',
-    label: '`@luma.gl/core`',
-    entry: 'modules/core/src/index.ts',
+    label: '`@luma.gl/core/api`',
+    entry: 'modules/core/src/api/index.ts',
     external: [],
     // Includes device-creation error reporting (#3147), probe.gl v5 logging, and deferred canvas resize arbitration.
     // Resource ownership adds 1,592 B minified / 445 B gzip / 347 B Brotli versus the PR base.
@@ -100,7 +100,7 @@ export const BUNDLE_SIZE_FIXTURES = [
     name: 'webgl',
     label: '`@luma.gl/core/webgl` backend',
     entry: 'modules/core/src/webgl/index.ts',
-    external: ['@luma.gl/core'],
+    external: ['@luma.gl/core/api'],
     // Unpack fast path trades ~0.6 KB minified for fewer upload allocations.
     // Scalar setters and deletion tracking together measure 141,425 B / 39,931 B gzip.
     // Resnapshotting native state on reattachment adds about 0.15 KB minified.
@@ -113,7 +113,7 @@ export const BUNDLE_SIZE_FIXTURES = [
     name: 'webgpu',
     label: '`@luma.gl/core/webgpu` backend',
     entry: 'modules/core/src/webgpu/index.ts',
-    external: ['@luma.gl/core'],
+    external: ['@luma.gl/core/api'],
     maximum: {minified: 280_000, gzip: 58_000, brotli: 49_000},
     targetGzip: 22_000
   },

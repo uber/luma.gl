@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type Device, type RenderPass} from '@luma.gl/core';
+import {type Device, type RenderPass} from '@luma.gl/core/api';
 import {
   createArrowPickingManager,
   getArrowPickingModules,

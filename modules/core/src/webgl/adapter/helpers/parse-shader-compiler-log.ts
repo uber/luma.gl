@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type CompilerMessage} from '../../../index';
+import {type CompilerMessage} from '../../../api/index';
 
 /**
  * Parse a WebGL-format GLSL compilation log into an array of WebGPU style message records.

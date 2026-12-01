@@ -13,7 +13,7 @@ import {
 
 import type {} from '../../src/dynamic-texture/dynamic-texture';
 
-import {isExternalImage, getExternalImageSize} from '@luma.gl/core';
+import {isExternalImage, getExternalImageSize} from '@luma.gl/core/api';
 
 it('isTextureSliceData: typed array image vs not', () => {
   expect(isTextureSliceData(mkImageData(4, 2)), 'true for TextureImageData with typed array').toBe(

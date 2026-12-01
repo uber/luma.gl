@@ -11,7 +11,7 @@ import {
   type Framebuffer,
   type RenderPipelineParameters,
   type Texture as TextureResource
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {AnimationLoopTemplate, type AnimationProps, Model} from '@luma.gl/engine';
 import {
   ColumnPanel,

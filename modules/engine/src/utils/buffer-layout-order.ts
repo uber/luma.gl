@@ -8,7 +8,7 @@ import {
   getShaderAttributeLocationMap,
   type BufferLayout,
   type ShaderLayout
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 
 export function sortedBufferLayoutByShaderSourceLocations(
   shaderLayout: ShaderLayout,

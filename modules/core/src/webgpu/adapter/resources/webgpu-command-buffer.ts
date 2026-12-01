@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {DeviceResourceProps} from '../../../index';
-import {CommandBuffer} from '../../../index';
+import type {DeviceResourceProps} from '../../../api/index';
+import {CommandBuffer} from '../../../api/index';
 
 import {WebGPUDevice} from '../webgpu-device';
 import type {WebGPUCommandEncoder} from './webgpu-command-encoder';

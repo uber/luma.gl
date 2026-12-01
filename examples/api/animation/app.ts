@@ -1,4 +1,4 @@
-import {UniformStore} from '@luma.gl/core';
+import {UniformStore} from '@luma.gl/core/api';
 import {
   AnimationLoopTemplate,
   AnimationProps,
@@ -18,7 +18,7 @@ import {
   makeExamplePanelHostHtml
 } from '../../example-panels';
 import {makeAnimationPanel, makeAnimationSettingsSchema} from './app-ui';
-import type {VariableShaderType} from '@luma.gl/core';
+import type {VariableShaderType} from '@luma.gl/core/api';
 
 const {app, source, vs, fs} = getShaderSources();
 

@@ -58,7 +58,7 @@
       },
       {
         "type": "category",
-        "label": "Device and adapters",
+        "label": "/api",
         "items": [
           "api-reference/core/luma",
           "api-reference/core/adapter",

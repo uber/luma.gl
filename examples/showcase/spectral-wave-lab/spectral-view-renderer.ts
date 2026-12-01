@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type Device, type RenderPass} from '@luma.gl/core';
+import {Buffer, type Device, type RenderPass} from '@luma.gl/core/api';
 import {Model} from '@luma.gl/engine';
 
 /** Full-screen Fourier-space view of the same evolving spectrum used to reconstruct the wave. */

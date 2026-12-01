@@ -14,7 +14,7 @@ import {
   Texture,
   Framebuffer,
   assertDefined
-} from '../../../index';
+} from '../../../api/index';
 import {
   GL,
   type GLTextureTarget,

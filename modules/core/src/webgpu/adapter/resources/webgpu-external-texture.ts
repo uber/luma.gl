@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {ExternalTexture, ExternalTextureProps} from '../../../index';
+import {ExternalTexture, ExternalTextureProps} from '../../../api/index';
 import type {WebGPUDevice} from '../webgpu-device';
 import type {WebGPUSampler} from './webgpu-sampler';
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Texture, type Device, type Framebuffer} from '@luma.gl/core';
+import {Texture, type Device, type Framebuffer} from '@luma.gl/core/api';
 import {Geometry} from '@luma.gl/engine';
 import type {prepareCornellAtlas} from '../lightmap-baking/cornell-scene';
 import {estimateBakeTextureBytes, planBakeTiles} from '../lightmap-baking/bake-tiles';

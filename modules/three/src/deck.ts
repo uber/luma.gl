@@ -10,7 +10,7 @@ import {
   type PickingInfo,
   type Viewport
 } from '@deck.gl/core';
-import {type RenderPass, type RenderPipelineParameters} from '@luma.gl/core';
+import {type RenderPass, type RenderPipelineParameters} from '@luma.gl/core/api';
 import {
   Camera,
   type Scene,

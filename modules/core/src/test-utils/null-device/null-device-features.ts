@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {DeviceLimits} from '@luma.gl/core';
+import {DeviceLimits} from '@luma.gl/core/api';
 
 export class NullDeviceLimits extends DeviceLimits {
   maxTextureDimension1D = 0;

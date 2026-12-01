@@ -9,7 +9,7 @@ import {
   Texture,
   type TextureFormatColor,
   type TextureView
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {getPBREnvironmentBindings} from './pbr-environment';
 import {ClipSpace} from '../models/clip-space';
 import {ShaderInputs} from '../shader-inputs';

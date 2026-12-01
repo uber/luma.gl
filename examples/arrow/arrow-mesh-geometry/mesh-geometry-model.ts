@@ -7,7 +7,7 @@ import {
   supportsArrowIndexPicking,
   type ArrowTableGeometry
 } from '@luma.gl/engine/arrow';
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import {indexPicking, ShaderInputs} from '@luma.gl/engine';
 import {
   getGPUVectorBuffer,

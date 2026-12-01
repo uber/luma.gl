@@ -278,7 +278,7 @@ exactly two descriptor-identical textures. Import their initial roles once, comp
 replace both role bindings when encoding later frames:
 
 ```ts
-import {Texture} from '@luma.gl/core';
+import {Texture} from '@luma.gl/core/api';
 import {GPUCommandGraph, GPUGraphFrame, GPUGraphFrameHistory, GPUTextureHistory} from '@luma.gl/graph/gpu-graph';
 
 const descriptor = {

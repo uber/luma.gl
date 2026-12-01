@@ -16,7 +16,7 @@ import {
   type ArrowTableGeometry,
   type ArrowMeshTable
 } from '@luma.gl/engine/arrow';
-import type {CommandEncoder, Device} from '@luma.gl/core';
+import type {CommandEncoder, Device} from '@luma.gl/core/api';
 import type {AnimationProps, PickingShouldPickOptions} from '@luma.gl/engine';
 import {CubeGeometry, type PickingManager} from '@luma.gl/engine';
 import {type GPUVector, GPURenderable, type GPUTable} from '@luma.gl/graph/gpu-data';

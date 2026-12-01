@@ -5,7 +5,7 @@
 import {OperationHandler} from '../../operation/operation';
 import {GPUDataEvaluator} from '../../operation/gpu-data-evaluator';
 import {runCPUTransform} from './common';
-import type {TypedArray} from '@luma.gl/core';
+import type {TypedArray} from '@luma.gl/core/api';
 
 export const fround: OperationHandler<{x: GPUDataEvaluator}> = ({inputs, output, target}) => {
   return runCPUTransform({

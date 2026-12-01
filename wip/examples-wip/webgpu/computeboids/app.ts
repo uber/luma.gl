@@ -5,8 +5,8 @@
 
 import updateSprites from './update-sprites.wgsl?raw'; // eslint-disable-line
 import sprites from './sprites.wgsl?raw'; // eslint-disable-line
-import {Buffer} from '@luma.gl/core';
-// import { RenderPipelineParameters} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
+// import { RenderPipelineParameters} from '@luma.gl/core/api';
 // import {Matrix4} from '@math.gl/core';
 
 export const name = 'Compute Boids';

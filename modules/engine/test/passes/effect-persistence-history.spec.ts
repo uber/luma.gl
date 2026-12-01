@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, Texture} from '@luma.gl/core';
+import {Buffer, Texture} from '@luma.gl/core/api';
 import {getTestDevice} from '@luma.gl/core/test-utils';
 import {EffectRenderer} from '@luma.gl/engine';
 import {persistence, sepiaEffect} from '@luma.gl/engine/effects';

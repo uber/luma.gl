@@ -9,7 +9,7 @@ import {
   type LayerProps,
   type UpdateParameters
 } from '@deck.gl/core';
-import {Buffer, type RenderPass} from '@luma.gl/core';
+import {Buffer, type RenderPass} from '@luma.gl/core/api';
 import {Model} from '@luma.gl/engine';
 
 /** One original aligned source/target GPU chunk and its shared resident graph state. */

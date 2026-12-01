@@ -3,7 +3,13 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {Buffer, Texture, type Device, type RenderPassParameters, type Shader} from '@luma.gl/core';
+import {
+  Buffer,
+  Texture,
+  type Device,
+  type RenderPassParameters,
+  type Shader
+} from '@luma.gl/core/api';
 import type {WebGLDevice} from '@luma.gl/core/webgl';
 import {getTestDevices} from '@luma.gl/core/test-utils';
 

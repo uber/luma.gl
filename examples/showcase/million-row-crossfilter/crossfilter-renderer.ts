@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type CanvasContext, type Device} from '@luma.gl/core';
+import {Buffer, type CanvasContext, type Device} from '@luma.gl/core/api';
 import {Model} from '@luma.gl/engine';
 import {CROSS_FILTER_DOMAINS, CROSS_FILTER_MAP_DOMAIN} from './crossfilter-data';
 

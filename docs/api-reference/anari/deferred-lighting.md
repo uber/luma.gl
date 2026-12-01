@@ -40,7 +40,7 @@ limit.
 ## Usage
 
 ```ts
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {EffectRenderer} from '@luma.gl/engine';
 import {deferredLightingEffect, GBuffer, makeDeferredPointLightBufferData, MAX_DEFERRED_POINT_LIGHTS} from '@luma.gl/anari';
 

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Buffer, CommandEncoder} from '@luma.gl/core';
+import type {Buffer, CommandEncoder} from '@luma.gl/core/api';
 import {GPUGraphFrame, type GPUCommandGraphEncoding} from '../../gpu-core/index';
 
 /** Particle buffers available to downstream work in the same frame. */

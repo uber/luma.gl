@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {BufferProps, FramebufferProps} from '@luma.gl/core';
-import {Device, DeviceResource, Buffer, Framebuffer, Texture} from '@luma.gl/core';
+import type {BufferProps, FramebufferProps} from '@luma.gl/core/api';
+import {Device, DeviceResource, Buffer, Framebuffer, Texture} from '@luma.gl/core/api';
 
 /**
  * Helper class for working with repeated transformations / computations

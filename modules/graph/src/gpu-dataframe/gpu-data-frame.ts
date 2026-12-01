@@ -11,7 +11,7 @@ import {
 } from './gpu-join-pairs';
 import type {GPUCommandGraph} from '../gpu-core/gpu-command-graph';
 import type {GPUDataFrameQueryParameters} from './gpu-query-compiler';
-import type {BufferLayout} from '@luma.gl/core';
+import type {BufferLayout} from '@luma.gl/core/api';
 import type {GPUExpressionNumericValue} from './gpu-expression';
 import {
   GPUData,

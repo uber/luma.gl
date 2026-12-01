@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device, Texture} from '@luma.gl/core';
+import type {Device, Texture} from '@luma.gl/core/api';
 
 /** Creates a small example curve texture with separate RGB color adjustments. */
 export function makeCurvesPreviewTexture(device: Device): Texture {

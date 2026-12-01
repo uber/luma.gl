@@ -1,6 +1,6 @@
 import {create} from 'zustand';
 
-import {luma, Device, type DeviceProps} from '@luma.gl/core';
+import {luma, Device, type DeviceProps} from '@luma.gl/core/api';
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {

@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {getTestDevices} from '@luma.gl/core/test-utils';
-import {Fence} from '@luma.gl/core';
+import {Fence} from '@luma.gl/core/api';
 
 // Test basic fence functionality across supported devices
 

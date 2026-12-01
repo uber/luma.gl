@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import type {Bindings, ShaderLayout} from '@luma.gl/core';
+import type {Bindings, ShaderLayout} from '@luma.gl/core/api';
 import {
   formatBindGroupCreationErrorSummary,
   getBindGroup,

@@ -11,7 +11,7 @@ import {
   Texture,
   type TextureFormatColor,
   type TextureView
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {
   EffectRenderer,
   encodeSceneCapturePass,

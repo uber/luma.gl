@@ -22,7 +22,7 @@ try {
     const root = rootPath;
     const [{luma}, {webgpuAdapter}, {GPUCommandGraph}, {GPURigidBodyWorld}, {makeMechanism}] =
       await Promise.all([
-        import(`${root}/modules/core/src/index.ts`),
+        import(`${root}/modules/core/src/api/index.ts`),
         import(`${root}/modules/core/src/webgpu/index.ts`),
         import(`${root}/modules/graph/src/gpu-core/gpu-command-graph.ts`),
         import(`${root}/modules/graph/src/gpu-physics/gpu-rigid-body-world.ts`),

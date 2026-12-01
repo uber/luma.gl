@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {ParquetSource} from '@loaders.gl/tables/parquet/bundled';
-import {Buffer, type Device, type Framebuffer} from '@luma.gl/core';
+import {Buffer, type Device, type Framebuffer} from '@luma.gl/core/api';
 import {AnimationLoopTemplate, Model} from '@luma.gl/engine';
 import {
   GPUCommandGraph,

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, Texture, type Device, type RenderPass, type Sampler} from '@luma.gl/core';
+import {Buffer, Texture, type Device, type RenderPass, type Sampler} from '@luma.gl/core/api';
 import {Model} from '@luma.gl/engine';
 import {Matrix4} from '@math.gl/core/matrix';
 import {CHART_BASELINE_DATA} from './chart-baseline';

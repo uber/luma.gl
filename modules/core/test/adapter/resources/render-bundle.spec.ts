@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {Buffer, type Device} from '@luma.gl/core';
+import {Buffer, type Device} from '@luma.gl/core/api';
 import {getTestDevices, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 function getResourceCount(device: Device, resourceType: string): number {

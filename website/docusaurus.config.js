@@ -442,7 +442,7 @@ module.exports = {
       {
         id: 'core-api-reference',
         name: '@luma.gl/core generated API',
-        entryPoints: ['../modules/core/src/index.ts'],
+        entryPoints: ['../modules/core/src/api/index.ts'],
         tsconfig: '../modules/core/tsconfig.json',
         out: '../docs/api-reference/generated/core',
         docsPath: '../docs',

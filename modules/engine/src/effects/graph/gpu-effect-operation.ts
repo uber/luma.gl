@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert, Texture, type TextureFormatColor} from '@luma.gl/core';
+import {assert, Texture, type TextureFormatColor} from '@luma.gl/core/api';
 import {
   gpuCommand,
   gpuCommandGraphContribution,

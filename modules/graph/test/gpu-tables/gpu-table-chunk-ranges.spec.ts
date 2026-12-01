@@ -9,7 +9,7 @@ import {
   type ComputeShaderLayout,
   type Device,
   type ShaderLayout
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {Model} from '@luma.gl/engine';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import {

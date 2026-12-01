@@ -4,8 +4,8 @@
 
 // @ts-nocheck This file will be deleted in upcoming refactor
 
-import type {Buffer, Texture, FramebufferProps} from '../../../index';
-import {Framebuffer, dataTypeDecoder} from '../../../index';
+import type {Buffer, Texture, FramebufferProps} from '../../../api/index';
+import {Framebuffer, dataTypeDecoder} from '../../../api/index';
 import {
   GL,
   GLTextureTarget,

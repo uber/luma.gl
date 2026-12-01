@@ -8,7 +8,7 @@ import {
   type DeviceTextureFormatCapabilities,
   type TextureFormat,
   type WebGPUDeviceFeatureLevel
-} from '../../../index';
+} from '../../../api/index';
 
 const CREATE = 1;
 const RENDER = 2;

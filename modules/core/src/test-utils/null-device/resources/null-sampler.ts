@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Sampler, SamplerProps} from '@luma.gl/core';
+import {Sampler, SamplerProps} from '@luma.gl/core/api';
 import type {NullDevice} from '../null-device';
 
 export class NullSampler extends Sampler {

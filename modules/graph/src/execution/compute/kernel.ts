@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {graphDispose} from '../../utils/graph-dispose';
-import type {Binding, ComputePipelineProps, Shader} from '@luma.gl/core';
+import type {Binding, ComputePipelineProps, Shader} from '@luma.gl/core/api';
 import {
   Buffer,
   ComputePass,
@@ -11,7 +11,7 @@ import {
   Device,
   PipelineFactory,
   ShaderFactory
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 
 /** Properties for a lightweight immutable WebGPU compute kernel. */
 export type KernelProps = Omit<ComputePipelineProps, 'shader'> & {

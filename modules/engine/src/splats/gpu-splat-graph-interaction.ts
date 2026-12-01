@@ -10,7 +10,7 @@ import type {
   ShaderLayout,
   TextureFormatColor,
   TextureFormatDepthStencil
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {Model, PickingManager, type PickInfo, type PickingShouldPickOptions} from '@luma.gl/engine';
 import {GPUGraphFrame} from '@luma.gl/graph/gpu-graph';
 import type {GPUSplatData} from './splat-data';

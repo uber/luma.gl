@@ -175,7 +175,7 @@ Detect whether the current display advertises high dynamic range, then configure
 canvas when creating the device:
 
 ```ts
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 
 const supportsHighDynamicRange =

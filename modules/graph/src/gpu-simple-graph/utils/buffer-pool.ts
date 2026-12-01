@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Device, Buffer} from '@luma.gl/core';
+import {Device, Buffer} from '@luma.gl/core/api';
 
 class BufferPool {
   poolSize: number = 20;

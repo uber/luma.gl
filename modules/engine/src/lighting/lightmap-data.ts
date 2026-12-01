@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert, Buffer, Texture, type Device} from '@luma.gl/core';
+import {assert, Buffer, Texture, type Device} from '@luma.gl/core/api';
 import {fromHalfFloat, toHalfFloat} from '@luma.gl/shaders';
 import {LightmapBakeResult} from './lightmap-baker';
 

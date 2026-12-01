@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert, getFloat16ArrayConstructor, type BigTypedArrayConstructor} from '@luma.gl/core';
+import {assert, getFloat16ArrayConstructor, type BigTypedArrayConstructor} from '@luma.gl/core/api';
 import type {GLTFAccessorPostprocessed} from '../types/gltf-postprocessed-schema';
 
 const ARRAY_TYPES: Record<number, BigTypedArrayConstructor> = {

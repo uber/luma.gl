@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert} from '@luma.gl/core';
+import {assert} from '@luma.gl/core/api';
 
 /** Row metadata required to validate chunk alignment without consuming GPU storage. */
 export type GPUVectorBatchStructureInput =

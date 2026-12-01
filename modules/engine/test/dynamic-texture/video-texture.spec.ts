@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import type {Device, SamplerProps, Texture} from '@luma.gl/core';
+import type {Device, SamplerProps, Texture} from '@luma.gl/core/api';
 import {getNullTestDevice, getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {VideoTexture} from '../../src';
 

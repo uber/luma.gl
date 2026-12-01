@@ -10,7 +10,7 @@ import type {
   RenderPipelineParameters,
   TextureFormatColor,
   TextureFormatDepthStencil
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import type {Model} from '@luma.gl/engine';
 
 /** Selects a cached splat pipeline compatible with the caller's render targets. */

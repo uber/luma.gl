@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Stats} from 'probe.gl/stats';
-import type {Buffer, TextureWriteOptions} from '@luma.gl/core';
+import type {Buffer, TextureWriteOptions} from '@luma.gl/core/api';
 import {describe, expect, test, vi} from 'vitest';
 import type {WebGPUDevice} from '../../../../src/webgpu/adapter/webgpu-device';
 import {WebGPUTexture} from '../../../../src/webgpu/adapter/resources/webgpu-texture';

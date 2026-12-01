@@ -11,7 +11,7 @@ import {
   type RenderPass,
   type Texture,
   type TextureView
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {ShaderInputs} from '@luma.gl/engine';
 import {GPUData, GPURecordBatch, GPUTable, type GPUInputSchema} from '@luma.gl/graph/gpu-data';
 import {GPUTableModel} from '@luma.gl/engine/tables';

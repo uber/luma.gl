@@ -1,5 +1,5 @@
 import {expect, it} from 'vitest';
-import {makeShaderBlockLayout, ShaderBlockWriter, UniformStore} from '../../src';
+import {makeShaderBlockLayout, ShaderBlockWriter, UniformStore} from '../../src/api/index';
 
 function almostEqual(a: number, b: number, eps = 1e-3): boolean {
   return Math.abs(a - b) <= eps;

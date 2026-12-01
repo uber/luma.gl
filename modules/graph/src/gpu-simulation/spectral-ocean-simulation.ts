@@ -4,7 +4,7 @@
 
 import {graphDispose} from '../utils/graph-dispose';
 
-import {assert, Buffer, type CommandEncoder, type Device} from '@luma.gl/core';
+import {assert, Buffer, type CommandEncoder, type Device} from '@luma.gl/core/api';
 
 import {createTransientView} from '../gpu-core/graph-data-view-utils';
 import {

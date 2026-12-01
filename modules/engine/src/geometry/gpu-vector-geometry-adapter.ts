@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import type {Geometry} from '@math.gl/geometry/primitives';
-import {vertexFormatDecoder} from '@luma.gl/core';
+import {vertexFormatDecoder} from '@luma.gl/core/api';
 import type {GPUVectorModelInput} from '../model/gpu-vector-model-batches';
 import {GPUGeometry, makeGPUGeometry} from './gpu-geometry';
 import {GPUVectorGeometry} from './gpu-vector-geometry';

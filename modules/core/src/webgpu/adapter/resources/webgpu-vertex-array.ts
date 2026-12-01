@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device, Buffer, VertexArrayProps, RenderPass} from '../../../index';
-import {VertexArray, log} from '../../../index';
+import type {Device, Buffer, VertexArrayProps, RenderPass} from '../../../api/index';
+import {VertexArray, log} from '../../../api/index';
 import {getBrowser} from 'probe.gl/env';
 
 import {WebGPUDevice} from '../webgpu-device';

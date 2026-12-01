@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {SignedDataType} from '@luma.gl/core';
+import {SignedDataType} from '@luma.gl/core/api';
 
 export function getLiteralValue(type: string, value: number): string {
   switch (type) {

@@ -4,7 +4,7 @@
 
 import {Model, type ModelProps, CubeGeometry, ShaderInputs} from '@luma.gl/engine';
 import {DynamicTexture} from '@luma.gl/core/dynamic';
-import type {Device, Texture} from '@luma.gl/core';
+import type {Device, Texture} from '@luma.gl/core/api';
 import {ShaderModule} from '@luma.gl/shaders/assembler';
 import {NumberArray16} from '@math.gl/core/types';
 

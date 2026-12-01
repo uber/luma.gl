@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import * as arrow from 'apache-arrow';
-import type {CommandEncoder, Device, RenderPass} from '@luma.gl/core';
+import type {CommandEncoder, Device, RenderPass} from '@luma.gl/core/api';
 import {ArrowPolygonRenderer} from '@luma.gl/engine/arrow';
 import {makeArrowFixedSizeListVector} from '@luma.gl/graph/arrow';
 import {ArrowPointRenderer} from '../arrow-points/arrow-point-renderer';

@@ -6,7 +6,7 @@
 
 // TODO - replace createGLContext, instrumentGLContext, resizeGLContext?
 // TODO - remove dependency on framebuffer (bundle size impact)
-import {luma, Device, DeviceProps, log} from '@luma.gl/core';
+import {luma, Device, DeviceProps, log} from '@luma.gl/core/api';
 import {
   requestAnimationFramePolyfill,
   cancelAnimationFramePolyfill,

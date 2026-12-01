@@ -13,8 +13,8 @@ import type {
   ShaderLayout,
   TextureFormatColor,
   TextureFormatDepthStencil
-} from '@luma.gl/core';
-import {Framebuffer, Texture} from '@luma.gl/core';
+} from '@luma.gl/core/api';
+import {Framebuffer, Texture} from '@luma.gl/core/api';
 import {DynamicTexture} from '@luma.gl/core/dynamic';
 import type {AnimationProps} from '@luma.gl/engine';
 import {

@@ -129,7 +129,7 @@ npm install @luma.gl/graph
 Interleaving two buffers together
 
 ```ts
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 import {GPUDataEvaluator, add, interleave} from '@luma.gl/graph/gpu-simple-graph';
 

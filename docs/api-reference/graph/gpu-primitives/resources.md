@@ -89,7 +89,7 @@ lowering. A descriptor does not promise that every format can be sampled, stored
 every device; the selected operation and device must support the intended usage.
 
 ```typescript
-import {Texture} from '@luma.gl/core';
+import {Texture} from '@luma.gl/core/api';
 import {GPUGraph, GPUGraphCompiler} from '@luma.gl/graph/gpu-graph';
 
 const program = new GPUGraph({id: 'images'});

@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import type {Device, RenderPassProps} from '@luma.gl/core';
-import {luma} from '@luma.gl/core';
+import type {Device, RenderPassProps} from '@luma.gl/core/api';
+import {luma} from '@luma.gl/core/api';
 import {webgpuAdapter, type WebGPUDevice} from '@luma.gl/core/webgpu';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 

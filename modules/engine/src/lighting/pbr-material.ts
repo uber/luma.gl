@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Binding, Device, Texture} from '@luma.gl/core';
+import type {Binding, Device, Texture} from '@luma.gl/core/api';
 import type {Material} from '../material/material';
 import {MaterialFactory} from '../material/material-factory';
 import {type TextureBindingSource} from '@luma.gl/core/dynamic';

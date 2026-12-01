@@ -13,7 +13,7 @@ import {
   Texture,
   type TextureFormatColor,
   textureFormatDecoder
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {
   GroupNode,
   type ScenegraphNode,

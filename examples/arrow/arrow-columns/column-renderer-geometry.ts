@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {makeGPUVectorFromArrow} from '@luma.gl/graph/arrow';
-import {Buffer, type Binding, type Device, type ShaderLayout} from '@luma.gl/core';
+import {Buffer, type Binding, type Device, type ShaderLayout} from '@luma.gl/core/api';
 import {Computation} from '@luma.gl/engine';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import {GPUVector, getGPUVectorBuffer} from '@luma.gl/graph/gpu-data';

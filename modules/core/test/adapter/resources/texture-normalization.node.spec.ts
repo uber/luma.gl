@@ -10,7 +10,7 @@ import type {
   CopyImageDataOptions,
   TextureReadOptions,
   TextureWriteOptions
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 
 it.each([
   '2d-array',

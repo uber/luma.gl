@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type BindingDeclaration, type Device} from '@luma.gl/core';
+import {Buffer, type BindingDeclaration, type Device} from '@luma.gl/core/api';
 import {GPUBVH} from '../gpu-core/gpu-bvh';
 import {
   GPUCommandGraph,

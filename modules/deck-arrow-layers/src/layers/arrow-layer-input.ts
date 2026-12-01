@@ -9,7 +9,7 @@ import {
   readArrowGPUVectorAsync
 } from '@luma.gl/graph/arrow';
 import {getArrowRecordBatchAsyncIterator, type ArrowRecordBatchSource} from '@luma.gl/engine/arrow';
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import {GPUVector, type GPUVectorFormat} from '@luma.gl/graph/gpu-data';
 import {RecordBatch, Table, type DataType, type Vector} from 'apache-arrow';
 

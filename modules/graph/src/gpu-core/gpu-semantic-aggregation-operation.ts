@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {defineGPUGraphOperationFromClass} from './gpu-operation-definition';
-import {assert} from '@luma.gl/core';
+import {assert} from '@luma.gl/core/api';
 import {valueDescriptors, type GPUGraphVector} from './gpu-graph-value';
 import type {GPUGraphOperationInstance} from './gpu-operation';
 import {getGPUOperationValueName, type GPUGraphOperationContract} from './gpu-operation-contract';

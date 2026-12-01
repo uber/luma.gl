@@ -6,7 +6,7 @@ import type {Geometry} from '../../geometry/geometry';
 import {GroupNode} from '../group-node';
 import {ModelNode} from '../model-node';
 import {type MorphTargetAttributes, updateMorphTargetBuffers} from '../../animation/morph-targets';
-import {Buffer, Texture} from '@luma.gl/core';
+import {Buffer, Texture} from '@luma.gl/core/api';
 
 /** Immutable primitive attributes and morph deltas retained by its existing model node. */
 export type MorphTargetState = {

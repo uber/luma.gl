@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {Buffer, type RenderPass} from '@luma.gl/core';
+import {Buffer, type RenderPass} from '@luma.gl/core/api';
 import type {PickInfo} from '@luma.gl/engine';
 import {
   GPUSplatGraphRenderer,

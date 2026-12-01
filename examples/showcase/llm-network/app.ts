@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {CanvasContext, Device} from '@luma.gl/core';
+import type {CanvasContext, Device} from '@luma.gl/core/api';
 import {AnimationLoopTemplate, type AnimationProps} from '@luma.gl/engine';
 import {getLLMNetworkMarkup} from './app-ui';
 import {LLMNetworkRenderer} from './llm-network-renderer';

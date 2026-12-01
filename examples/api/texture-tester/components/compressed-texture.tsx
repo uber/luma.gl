@@ -18,7 +18,7 @@ import {
   type Texture,
   type TextureFormat,
   textureFormatDecoder
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {Model} from '@luma.gl/engine';
 import {DynamicTexture} from '@luma.gl/core/dynamic';
 import {type TextureSource} from '../textures-data';

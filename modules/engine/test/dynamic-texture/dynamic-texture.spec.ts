@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {getNullTestDevice, getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {Buffer, Texture, type TextureFormat} from '@luma.gl/core';
+import {Buffer, Texture, type TextureFormat} from '@luma.gl/core/api';
 import {DynamicTexture} from '../../src/index';
 
 const RENDER_MIPMAP_TEST_FORMAT = 'rgba8unorm';

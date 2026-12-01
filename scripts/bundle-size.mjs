@@ -9,12 +9,12 @@ import inlineWebGLConstants from '../dev-modules/ts-transform-inline-webgl-const
 import {BUNDLE_SIZE_FIXTURES} from '../test/size/bundle-size.config.mjs';
 
 const SOURCE_ENTRIES = {
-  '@luma.gl/core': 'modules/core/src/index.ts',
+  '@luma.gl/core/api': 'modules/core/src/api/index.ts',
   '@luma.gl/core/webgl': 'modules/core/src/webgl/index.ts',
   '@luma.gl/core/webgpu': 'modules/core/src/webgpu/index.ts'
 };
 
-const SOURCE_PACKAGE_PATTERN = /^@luma\.gl\/core(?:\/(?:webgl|webgpu))?$/;
+const SOURCE_PACKAGE_PATTERN = /^@luma\.gl\/core(?:\/(?:api|webgl|webgpu))$/;
 const BYTE_FORMATTER = new Intl.NumberFormat('en-US');
 
 const outputDirectory = parseOutputDirectory(process.argv.slice(2));
@@ -34,9 +34,9 @@ const externalCorePlugin = {
   setup(build) {
     build.onResolve({filter: /^\./}, resolveArguments => {
       const resolvedPath = resolve(resolveArguments.resolveDir, resolveArguments.path);
-      const coreEntry = resolve(SOURCE_ENTRIES['@luma.gl/core']);
+      const coreEntry = resolve(SOURCE_ENTRIES['@luma.gl/core/api']);
       if (resolvedPath === coreEntry || `${resolvedPath}.ts` === coreEntry) {
-        return {path: '@luma.gl/core', external: true};
+        return {path: '@luma.gl/core/api', external: true};
       }
       return undefined;
     });
@@ -119,7 +119,7 @@ async function measureFixture(fixture) {
     plugins: [
       inlineWebGLConstantsPlugin,
       ...(fixture.sourceAliases ? [sourceAliasesPlugin] : []),
-      ...(fixture.external.includes('@luma.gl/core') ? [externalCorePlugin] : [])
+      ...(fixture.external.includes('@luma.gl/core/api') ? [externalCorePlugin] : [])
     ],
     target: ['chrome110', 'firefox110', 'safari15'],
     treeShaking: true,

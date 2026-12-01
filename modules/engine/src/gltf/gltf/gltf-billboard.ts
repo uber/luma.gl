@@ -9,7 +9,7 @@ import {
   type GroupNode
 } from '@luma.gl/engine';
 import type {GLTFPostprocessed} from '../types/gltf-postprocessed-schema';
-import {assert} from '@luma.gl/core';
+import {assert} from '@luma.gl/core/api';
 
 export type GLTFBillboardDefinition = Omit<BillboardOrientation, 'rotationAxis'> & {
   rotationAxis?: ('X' | 'Y' | 'Z')[] | 'y';

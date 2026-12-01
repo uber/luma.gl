@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {type GPUGraphOperation, gpuGraphOperationConfiguration} from './gpu-operation-definition';
-import {assert, type TextureFormat} from '@luma.gl/core';
+import {assert, type TextureFormat} from '@luma.gl/core/api';
 import type {
   GPUCommandGraph,
   GPUGraphVectorView,

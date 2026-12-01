@@ -35,7 +35,7 @@ import {
   dataTypeDecoder,
   getAttributeInfosFromLayouts,
   normalizeBindingsByGroup
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 
 import type {ShaderBindingDebugRow, ShaderModule, ShaderPlugin} from '@luma.gl/shaders';
 import {mergeShaderPluginModules, resolveShaderPlugins, ShaderAssembler} from '@luma.gl/shaders';

@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuDF.
 
-import {assert} from '@luma.gl/core';
+import {assert} from '@luma.gl/core/api';
 import {type GPUVector, type GPUTypeMap} from '@luma.gl/graph/gpu-data';
 import {GPUScan} from '../gpu-core/gpu-scan';
 import {createTransientVectorView} from '../gpu-core/graph-data-view-utils';

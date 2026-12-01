@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {RenderPipelineParameters, Texture, TextureView} from '@luma.gl/core';
+import type {RenderPipelineParameters, Texture, TextureView} from '@luma.gl/core/api';
 import type {CORTAOCamera, CORTAOConfiguration} from './cortao-parameters';
 import type {CORTAORayCount} from './cortao-occluder-lookup-table';
 

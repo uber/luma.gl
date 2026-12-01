@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it, vi} from 'vitest';
-import {textureFormatDecoder} from '@luma.gl/core';
+import {textureFormatDecoder} from '@luma.gl/core/api';
 import {WEBGLTexture} from '../../../../src/webgl/adapter/resources/webgl-texture';
 import {GL} from '@luma.gl/core/webgl-constants';
 

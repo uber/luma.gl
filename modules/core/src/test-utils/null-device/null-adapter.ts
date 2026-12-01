@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Adapter, DeviceProps} from '@luma.gl/core';
+import {Adapter, DeviceProps} from '@luma.gl/core/api';
 import {NullDevice} from './null-device';
 
 export class NullAdapter extends Adapter {

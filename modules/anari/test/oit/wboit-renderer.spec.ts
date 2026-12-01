@@ -10,7 +10,7 @@ import {
   type Framebuffer,
   Texture,
   type TextureFormatColor
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {Model, ShaderInputs} from '@luma.gl/engine';
 import {
   WBOITRenderer,

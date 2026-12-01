@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {resolveEffect} from '../../../../src/passes/effect-renderer';
-import {Buffer, Texture} from '@luma.gl/core';
+import {Buffer, Texture} from '@luma.gl/core/api';
 import {EffectRenderer} from '@luma.gl/engine';
 import {FullscreenEffectExecutor} from '../../../../src/passes/fullscreen-effect-executor';
 import {

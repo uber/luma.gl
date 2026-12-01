@@ -10,8 +10,8 @@ import type {
   TextureFormat,
   TextureFormatColor,
   TextureView
-} from '@luma.gl/core';
-import {Buffer, Device, Framebuffer, RenderPass, Texture} from '@luma.gl/core';
+} from '@luma.gl/core/api';
+import {Buffer, Device, Framebuffer, RenderPass, Texture} from '@luma.gl/core/api';
 import type {
   FullscreenEffectModule,
   EffectInputSource,

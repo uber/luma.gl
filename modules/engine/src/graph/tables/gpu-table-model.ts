@@ -9,7 +9,7 @@ import {
   type BufferLayout,
   type CommandEncoder,
   type RenderPass
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {
   type GPUVectorModelInputs,
   type GPUVectorModelDrawBatchesOptions
