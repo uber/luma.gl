@@ -4,12 +4,10 @@
 
 import {expect, it} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
-import {Kernel} from '@luma.gl/graph/gpu-graph';
 import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
 import {GPUGraphFrame} from '../../src/gpu-core/gpu-graph-frame-history';
 import {
   gpuStepSpectralOcean,
-  makeSpectralOceanSimulationStats,
   SpectralOceanSimulation,
   type SpectralOceanSimulationEncodeOptions
 } from '@luma.gl/graph/gpu-simulation';
@@ -318,12 +316,10 @@ it('SpectralOceanSimulation construction unwinds partial allocations', async () 
 
   const id = 'spectral-ocean-allocation-failure';
   const resolution = 8;
-  const {fft} = makeSpectralOceanSimulationStats({resolution});
-  const activeBufferCount = getResourceCount(device, 'Buffers');
+  const resourceTypes = ['Buffers', 'ComputePipelines', 'Shaders'];
+  const baseline = resourceTypes.map(type => getActiveResourceCount(device, type));
   const allocatedBuffers: Buffer[] = [];
   const originalCreateBuffer = device.createBuffer;
-  const originalKernelDestroy = Kernel.prototype.destroy;
-  let kernelDestroyCount = 0;
 
   device.createBuffer = ((props: Parameters<Device['createBuffer']>[0]) => {
     const bufferId = (props as {id?: string}).id;
@@ -336,11 +332,6 @@ it('SpectralOceanSimulation construction unwinds partial allocations', async () 
     }
     return buffer;
   }) as Device['createBuffer'];
-  Kernel.prototype.destroy = function (): void {
-    kernelDestroyCount++;
-    originalKernelDestroy.call(this);
-  };
-
   try {
     expect(
       () => new SpectralOceanSimulation(device, {id, resolution}),
@@ -348,7 +339,6 @@ it('SpectralOceanSimulation construction unwinds partial allocations', async () 
     ).toThrow(/injected SpectralOceanSimulation allocation failure/);
   } finally {
     device.createBuffer = originalCreateBuffer;
-    Kernel.prototype.destroy = originalKernelDestroy;
   }
 
   expect(
@@ -359,13 +349,10 @@ it('SpectralOceanSimulation construction unwinds partial allocations', async () 
     Boolean(allocatedBuffers.every(buffer => buffer.destroyed)),
     'every buffer allocated before the failure is destroyed'
   ).toBe(true);
-  expect(kernelDestroyCount, 'evolution and all previously compiled FFT kernels are unwound').toBe(
-    fft.passCount + 2
-  );
   expect(
-    getResourceCount(device, 'Buffers'),
-    'active buffer accounting returns to its baseline'
-  ).toBe(activeBufferCount);
+    resourceTypes.map(type => getActiveResourceCount(device, type)),
+    'active buffers, compute pipelines, and shaders return to their baseline'
+  ).toEqual(baseline);
   void 0;
 });
 
@@ -406,6 +393,6 @@ function getMaximumRecordComponentDifference(
   return maximumDifference;
 }
 
-function getResourceCount(device: Device, resourceType: string): number {
-  return device.statsManager.getStats('Resource Counts').get(resourceType).count;
+function getActiveResourceCount(device: Device, resourceType: string): number {
+  return device.statsManager.getStats('GPU Resource Counts').get(`${resourceType} Active`).count;
 }
