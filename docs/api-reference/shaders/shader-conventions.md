@@ -4,6 +4,10 @@ import {ShadersDocsTabs} from '@site/src/components/docs/shaders-docs-tabs';
 
 <ShadersDocsTabs active="shader-conventions" />
 
+## Shader function names
+
+Prefix public shader functions with the module name and an underscore, as in `pathDash_getCoverage`. Shader functions share a namespace in the assembled source. Interchangeable module variants can expose the same function when applications select exactly one variant per pipeline.
+
 ## Uniform Blocks
 
 Shader modules are increasingly organized around a logical bind-group

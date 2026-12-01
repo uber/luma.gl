@@ -411,6 +411,7 @@
             "label": "Precision and utility",
             "items": [
               "api-reference/shaders/shader-modules/float-colors",
+              "api-reference/shaders/shader-modules/depth-interval",
               "api-reference/shaders/shader-modules/fp32",
               "api-reference/shaders/shader-modules/fp64",
               "api-reference/shaders/shader-modules/fp64-arithmetic",
@@ -472,8 +473,7 @@
         },
         "items": [
           "api-reference/shaders/shader-plugins/filter",
-          "api-reference/shaders/shader-plugins/clip",
-          "api-reference/shaders/shader-plugins/depth-interval"
+          "api-reference/shaders/shader-plugins/clip"
         ]
       },
       {

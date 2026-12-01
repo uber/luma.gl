@@ -190,8 +190,8 @@ export {filterPlugin} from './modules/engine/filter/filter';
 export type {ClipPluginProps} from './modules/engine/clip/clip';
 export {clipPlugin} from './modules/engine/clip/clip';
 export {
-  depthIntervalPlugin,
-  multisampledDepthIntervalPlugin
+  depthInterval,
+  multisampledDepthInterval
 } from './modules/engine/depth-interval/depth-interval';
 export type {SkinProps, SkinUniforms} from './modules/engine/skin/skin';
 export {skin, SKIN_MAX_JOINTS} from './modules/engine/skin/skin';

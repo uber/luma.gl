@@ -225,7 +225,7 @@ struct SplatDepthIntervalOutput {
 
 @fragment
 fn fragmentMain(input : SplatFragmentInputs) -> SplatDepthIntervalOutput {
-  let sampleMask = filterDepthInterval(vec2<i32>(input.position.xy), input.position.z, 0xffffffffu);
+  let sampleMask = depthInterval_filterCoverageMask(vec2<i32>(input.position.xy), input.position.z, 0xffffffffu);
   if (sampleMask == 0u) {
     discard;
   }
@@ -236,7 +236,7 @@ fn fragmentMain(input : SplatFragmentInputs) -> SplatDepthIntervalOutput {
 const SPLAT_DEPTH_INTERVAL_FRAGMENT_SINGLE_SAMPLE = /* wgsl */ `\
 @fragment
 fn fragmentMain(input : SplatFragmentInputs) -> @location(0) vec4<f32> {
-  if (filterDepthInterval(vec2<i32>(input.position.xy), input.position.z, 1u) == 0u) {
+  if (depthInterval_filterCoverageMask(vec2<i32>(input.position.xy), input.position.z, 1u) == 0u) {
     discard;
   }
   return evaluateSplatFragment(input);

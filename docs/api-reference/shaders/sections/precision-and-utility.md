@@ -8,3 +8,4 @@
 - [patternFill](../shader-modules/pattern-fill.md)
 - [sketchStroke](../shader-modules/sketch-stroke.md)
 - [pointGlow](../shader-modules/point-glow.md)
+- [Depth interval filtering](../shader-modules/depth-interval.md)
