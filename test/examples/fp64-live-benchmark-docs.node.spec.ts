@@ -14,7 +14,7 @@ const PRECISION_DOCUMENTATION_PAGES = [
 describe('FP64 live benchmark documentation', () => {
   test.each(
     PRECISION_DOCUMENTATION_PAGES
-  )('embeds an explicit-launch, device-backed benchmark in %s', documentationPath => {
+  )('embeds the shared, device-backed Mandelbrot example in %s', documentationPath => {
     const documentationContent = readFileSync(new URL(documentationPath, import.meta.url), 'utf8');
 
     expect(documentationContent).toContain(
