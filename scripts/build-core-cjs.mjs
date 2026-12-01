@@ -75,8 +75,13 @@ for (const name of ['GPU_LZ_BYTE_DESCRIPTOR_WORDS', 'GPU_LZ_BYTE_BATCH_JOB_WORDS
 }
 const graphEsm = await import('@luma.gl/graph/gpu-graph');
 const gpuCoreEsm = await import(new URL('gpu-core/index.js', graphDistributionDirectory));
-for (const name of ['GPUExpressionOperation', 'GPUUploadOperation', 'GPUCopyOperation', 'GPUFullscreenDrawOperation', 'GPUCompactionOperation', 'CompiledGPUGraph', 'GPUGraphState']) {
+for (const name of ['CompiledGPUGraph', 'GPUGraphState', 'GPUGraphTextureView', 'GPUGraphTextureViewRef']) {
   assert.equal(typeof graphApi[name], 'function');
+  assert.equal(graphApi[name], gpuCoreApi[name]);
+  assert.equal(graphEsm[name], gpuCoreEsm[name]);
+}
+for (const name of ['gpuExpression', 'gpuUpload', 'gpuCopy', 'gpuDrawFullscreen', 'gpuCompact']) {
+  assert.equal(typeof graphApi[name].bind, 'function');
   assert.equal(graphApi[name], gpuCoreApi[name]);
   assert.equal(graphEsm[name], gpuCoreEsm[name]);
 }
