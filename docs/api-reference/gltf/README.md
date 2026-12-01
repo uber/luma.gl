@@ -221,11 +221,14 @@ render pass reads the uniforms of its last draw. Those copies upload their primi
 textures again; materials stay shared.
 
 Under a node whose global transform has a negative determinant, such as a negative scale,
-triangles wind clockwise (glTF 2.0, section 3.7.4), so its models are created with
-`frontFace: 'cw'`. On WebGL, a node whose winding differs from that of the first node drawing its
-mesh gets its own models. Windings are decided once, from the authored node transforms: animated
-changes in the sign of a scale, mirroring `EXT_mesh_gpu_instancing` transforms, skinned meshes,
-and mirroring transforms applied outside the asset are not followed.
+triangles wind clockwise (glTF 2.0, section 3.7.4), so its models are created with the opposite of
+the front face in `modelOptions.parameters`. That is `'cw'` by default, and `'ccw'` for a caller
+that sets `'cw'` to compensate for a reflection of its own. Skinned primitives keep the caller's
+front face, because their joint matrices cancel the transform of the mesh node. On WebGL, a node
+whose winding differs from that of the node drawing the prebuilt mesh gets its own models.
+Windings are decided once, from the authored node transforms: animated changes in the sign of a
+scale, mirroring `EXT_mesh_gpu_instancing` transforms, and mirroring joint transforms are not
+followed.
 
 ## Materials, textures, and lights
 
