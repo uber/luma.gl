@@ -513,6 +513,8 @@ export type CreateGLTFMaterialOptions = {
   id?: string;
   parsedPPBRMaterial: ParsedPBRMaterial;
   materialFactory?: MaterialFactory;
+  /** Opt-in: the material writes only the modules changed through `setProps()`. */
+  trackUniformChanges?: boolean;
 };
 
 /** Internal shared primitive configuration supplied by the glTF crowd adapter. */
@@ -564,7 +566,8 @@ export function createGLTFMaterial(device: Device, options: CreateGLTFMaterialOp
 
   const material = materialFactory.createMaterial({
     id: options.id,
-    bindings: materialBindings
+    bindings: materialBindings,
+    trackUniformChanges: options.trackUniformChanges
   });
   material.setProps({pbrMaterial: pbrMaterialProps});
 
@@ -814,7 +817,8 @@ export function createGLTFModel(device: Device, options: CreateGLTFModelOptions)
     options.material ||
     createGLTFMaterial(device, {
       id: id ? `${id}-material` : undefined,
-      parsedPPBRMaterial
+      parsedPPBRMaterial,
+      trackUniformChanges: modelOptions.trackUniformChanges
     });
   modelProps.material = material;
 

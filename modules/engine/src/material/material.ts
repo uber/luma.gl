@@ -58,6 +58,13 @@ export type MaterialProps<
   modules?: ShaderModule[];
   /** Initial material-owned resource bindings. */
   bindings?: Partial<TBindings>;
+  /**
+   * Opt-in: write only the material modules whose uniforms changed through `setProps()`
+   * since the last `updateShaderInputs()`. Applies to the `ShaderInputs` that the material
+   * creates. For a supplied `shaderInputs`, set its `trackUniformChanges` option instead.
+   * @default false
+   */
+  trackUniformChanges?: boolean;
 };
 
 /** Structural overrides applied when cloning a {@link Material}. */
@@ -99,6 +106,8 @@ export class Material<
   readonly bindings: Record<string, MaterialBinding> = {};
 
   private _uniformStore: UniformStore;
+  /** Revisions of the shader input modules last written to `_uniformStore`, with `trackUniformChanges`. */
+  private _uniformRevisions: Record<string, number> = {};
   private _bindGroupCacheToken: object = {};
   private _dynamicResourceGenerations: Record<string, number> = {};
 
@@ -118,7 +127,11 @@ export class Material<
         module
       ])
     ) as {[P in keyof TModuleProps]?: ShaderModule[] extends never ? never : any};
-    this.shaderInputs = props.shaderInputs || new ShaderInputs<TModuleProps>(moduleMap);
+    this.shaderInputs =
+      props.shaderInputs ||
+      new ShaderInputs<TModuleProps>(moduleMap, {
+        trackUniformChanges: props.trackUniformChanges ?? false
+      });
     this._uniformStore = new UniformStore(this.device, this.shaderInputs.modules);
 
     for (const [moduleName, module] of Object.entries(this.shaderInputs.modules)) {
@@ -146,6 +159,7 @@ export class Material<
     const material = this.factory.createMaterial({
       id: props.id,
       shaderInputs: props.shaderInputs,
+      trackUniformChanges: this.shaderInputs.options.trackUniformChanges,
       bindings: {
         ...this.getResourceBindings(),
         ...props.bindings
@@ -185,7 +199,11 @@ export class Material<
    * uploads with subsequent draw commands.
    */
   updateShaderInputs(commandEncoder?: CommandEncoder): void {
-    this._uniformStore.setUniforms(this.shaderInputs.getUniformValues(), commandEncoder);
+    // With `trackUniformChanges`, pass only the modules changed through `setProps()`
+    const uniformValues = this.shaderInputs.options.trackUniformChanges
+      ? this.shaderInputs.getChangedUniformValues(this._uniformRevisions)
+      : this.shaderInputs.getUniformValues();
+    this._uniformStore.setUniforms(uniformValues, commandEncoder);
     const didChange = this._setOwnedBindings(this.shaderInputs.getBindingValues());
     if (didChange) {
       this._bindGroupCacheToken = {};

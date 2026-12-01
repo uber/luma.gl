@@ -144,7 +144,8 @@ export function parseGLTF(
           materialResourcesOnly: true
         }
       ),
-      materialFactory
+      materialFactory,
+      trackUniformChanges: combinedOptions.modelOptions?.trackUniformChanges
     })
   );
   const gltfMaterialIdToMaterialMap = new Map<string, Material>();
@@ -514,7 +515,10 @@ function createNodeForGLTFPrimitive({
           variantMaterial.uniforms.lightmapUVTransform = binding.transform;
           variantMaterial.uniforms.lightmapIntensity = binding.intensity;
         }
-        material = createGLTFMaterial(device, {parsedPPBRMaterial: variantMaterial});
+        material = createGLTFMaterial(device, {
+          parsedPPBRMaterial: variantMaterial,
+          trackUniformChanges: options.modelOptions?.trackUniformChanges
+        });
       }
       registerMaterialInstance(
         options.materialInstances,
