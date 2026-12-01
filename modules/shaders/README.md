@@ -7,7 +7,7 @@ See [luma.gl](http://luma.gl) for documentation.
 ## Language-specific assembly
 
 ```ts
-import type {ShaderAssembler} from '@luma.gl/shaders';
+import type {ShaderAssembler} from '@luma.gl/shaders/assembler';
 import {GLSLShaderAssembler} from '@luma.gl/shaders/glsl';
 import {WGSLShaderAssembler} from '@luma.gl/shaders/wgsl';
 ```

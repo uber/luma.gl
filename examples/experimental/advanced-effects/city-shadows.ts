@@ -11,7 +11,7 @@ import type {
   ShadowRenderView,
   SpotShadowLight
 } from '@luma.gl/anari';
-import type {ShaderModule} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders/assembler';
 import type {Matrix4} from '@math.gl/core/matrix';
 import type {NumberArray3} from '@math.gl/core/types';
 

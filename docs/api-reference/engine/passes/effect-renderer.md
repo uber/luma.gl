@@ -6,7 +6,7 @@ import {EngineDocsTabs} from '@site/src/components/docs/engine-docs-tabs';
 
 `EffectRenderer` runs fullscreen effects from `@luma.gl/engine`. It allocates each
 effect’s intermediate textures and keeps history across frames. See the
-[declarative effects guide](../../../api-guide/shaders/declarative-effects.md) for
+[declarative effects guide](../../../api-guide/engine/declarative-effects.md) for
 authoring, resource routing, and reusable configurations.
 
 ```typescript

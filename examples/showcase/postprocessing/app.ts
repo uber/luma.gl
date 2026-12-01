@@ -9,7 +9,7 @@ import {
   type AnimationProps,
   type EffectDefinition
 } from '@luma.gl/engine';
-import type {ShaderModule} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders/assembler';
 import type {
   Panel,
   SettingDescriptor,

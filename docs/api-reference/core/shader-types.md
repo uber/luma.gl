@@ -125,7 +125,7 @@ automatically:
 Example:
 
 ```ts
-import type {ShaderModule, UniformTypes} from '@luma.gl/shaders';
+import type {ShaderModule, UniformTypes} from '@luma.gl/shaders/assembler';
 import {ShaderInputs} from '@luma.gl/engine';
 import type {NumberArray16} from '@math.gl/core/types';
 

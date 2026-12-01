@@ -538,7 +538,7 @@ describe('framework capabilities documentation', () => {
     expect(startHereSection, 'The API reference must include a Start Here section').toBeDefined();
 
     for (const [packageName, documentationPath] of [
-      ['engine/effects', '/docs/api-guide/shaders/shader-passes'],
+      ['engine/effects', '/docs/api-guide/engine/shader-passes'],
       ['graph/gpu-simple-graph', '/docs/api-reference/graph/gpu-evaluation']
     ]) {
       const moduleRow = moduleRows.find(row => row[0].includes(`@luma.gl/${packageName}`));

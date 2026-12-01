@@ -5,7 +5,7 @@
 import type {Texture, TextureFormatColor} from '@luma.gl/core';
 import {clusteredDeferredLighting} from '@luma.gl/anari';
 import type {EffectDefinition} from '@luma.gl/engine';
-import type {ShaderModule} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders/assembler';
 import type {NumberArray16} from '@math.gl/core/types';
 import {
   LIGHTSTORM_LIGHTNING_RETURN_STROKE_DELAY_SECONDS,

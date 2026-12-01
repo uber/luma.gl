@@ -132,4 +132,4 @@ the ordered `previous` color chain.
 - [Deferred Lighting](/docs/api-reference/anari/deferred-lighting) documents the shared
   G-buffer material contract and the fixed 64-light baseline resolve.
 - [GBuffer](/docs/api-reference/anari/g-buffer) owns the scene MRT attachments.
-- [Shader Passes](/docs/api-guide/shaders/shader-passes) explains ordered fullscreen composition.
+- [Shader Passes](/docs/api-guide/engine/shader-passes) explains ordered fullscreen composition.

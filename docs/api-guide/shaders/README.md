@@ -16,9 +16,8 @@ boundaries, start with the [Shaders module overview](/docs/api-reference/shaders
 | --- | --- | --- |
 | How does luma.gl combine application source with reusable shader code? | [Shader Assembly](/docs/api-guide/shaders/shader-assembly) | [`ShaderAssembler`](/docs/api-reference/shaders/shader-assembler), [`ShaderModule`](/docs/api-reference/shaders/shader-module), [`ShaderPlugin`](/docs/api-reference/shaders/shader-plugin) |
 | How do I let optional features customize a base shader without copying it? | [Shader Injection](/docs/api-guide/shaders/shader-injection) | [`ShaderPlugin`](/docs/api-reference/shaders/shader-plugin), [`ShaderAssembler`](/docs/api-reference/shaders/shader-assembler) |
-| How do I keep one rendering feature available on WebGPU and WebGL 2? | [Writing Portable Shaders](/docs/api-guide/shaders/writing-portable-shaders) | [`Model`](/docs/api-reference/engine/model), [`WGSL Support`](/docs/api-reference/shaders/wgsl-support) |
+| How do I keep one rendering feature available on WebGPU and WebGL 2? | [Writing Portable Shaders](/docs/api-guide/shaders/writing-portable-shaders) | [`Model`](/docs/api-reference/engine/model), [`WGSL Support`](/docs/api-reference/shaders/entry-points/wgsl) |
 | How do I preserve more than `f32` precision across WebGPU and WebGL 2? | [GPU Floating-Point Precision Techniques](/docs/api-guide/shaders/gpu-floating-point-precision) | [`fp64`](/docs/api-reference/shaders/shader-modules/fp64), [`fp64arithmetic`](/docs/api-reference/shaders/shader-modules/fp64-arithmetic) |
-| How do I run image effects or other fullscreen texture stages? | [Shader Passes](/docs/api-guide/shaders/shader-passes) | [`EffectRenderer`](/docs/api-reference/engine/passes/effect-renderer) |
 
 Related reference topics:
 

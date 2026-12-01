@@ -32,6 +32,11 @@
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
     },
+    "./assembler": {
+      "types": "./dist/assembler.d.ts",
+      "import": "./dist/assembler.js",
+      "require": "./dist/assembler.cjs"
+    },
     "./wgsl": {
       "types": "./dist/wgsl.d.ts",
       "import": "./dist/wgsl.js",

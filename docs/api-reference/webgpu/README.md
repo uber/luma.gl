@@ -94,7 +94,7 @@ Read `device.info.featureLevel` to see the effective level. Use `device.limits`
 when selecting optional paths such as vertex-stage storage
 buffers. For assembled WGSL, shaders also exposes
 `LUMA_SUPPORTS_VERTEX_STORAGE_BUFFERS`; see
-[WGSL Support](/docs/api-reference/shaders/wgsl-support).
+[WGSL Support](/docs/api-reference/shaders/entry-points/wgsl).
 
 ## Using for compute only
 

@@ -41,7 +41,7 @@ With no injections its generated function is a no-op.
 ### Provide a callable target
 
 ```ts
-import type {ShaderPlugin} from '@luma.gl/shaders';
+import type {ShaderPlugin} from '@luma.gl/shaders/assembler';
 
 const colorTargets: ShaderPlugin = {
   name: 'color-targets',
@@ -156,7 +156,7 @@ const model = new Model(device, {
 
 ```ts
 import type {AttributeShaderType} from '@luma.gl/core';
-import type {ShaderInjectionTarget, ShaderInjection, ResolvedShaderInjection, ShaderModule} from '@luma.gl/shaders';
+import type {ShaderInjectionTarget, ShaderInjection, ResolvedShaderInjection, ShaderModule} from '@luma.gl/shaders/assembler';
 
 export type ShaderPlugin = {
   name: string;
@@ -310,6 +310,8 @@ fragment struct inputs are rejected with an assembly error.
 
 `Computation` rejects plugins with `vertexInputs` or `interStageVariables` because compute
 pipelines do not have a render vertex-to-fragment interface.
+
+The Shaders package exports two ready-made plugins. The Engine package also exports `makeDepthIntervalPlugin()`, which creates a WebGPU depth-filtering plugin.
 
 ## `filterShaderPlugin`
 

@@ -143,7 +143,7 @@ Choose the graph that matches the inputs you already have.
 | --- | --- | --- |
 | Named inputs connected to other operations | `graph.add(definition, props)` on `GPUGraph`. Use the output names in downstream operations. | [Raster smoothing and gradients](/docs/api-reference/experimental/gpu-raster/operations-filters-morphology#compose-smoothing-and-gradients) |
 | Existing GPU buffers or textures, with results to consume before compiling | `graph.add(query, {id})` or `graph.add(definition, props)` on `GPUCommandGraph`. Borrow typed views with `graph.getContribution(id, queryOrDefinition)`. | [Shared topology and traversal](/docs/api-reference/experimental/gpu-graph-traversal), [indexed vector search](../gpu-vector-search/README.md) |
-| Concrete GPU commands inside an existing command graph | `graph.add(producer)`. The producer supplies compute, render, or copy nodes. | [Nested effect commands](/docs/api-guide/shaders/declarative-effects#chain-graph-gtao-and-ssgi) |
+| Concrete GPU commands inside an existing command graph | `graph.add(producer)`. The producer supplies compute, render, or copy nodes. | [Nested effect commands](/docs/api-guide/engine/declarative-effects#chain-graph-gtao-and-ssgi) |
 
 A contribution's views stay valid while their enclosing graph owns the allocations.
 After compiling, encode producers and consumers together. For a frame that may be

@@ -4,11 +4,10 @@
 
 // shaders exports
 
-/**
- * Marks GLSL shaders for syntax highlighting: glsl`...`
- * Install https://marketplace.visualstudio.com/items?itemName=boyswan.glsl-literal
- */
-export type {PlatformInfo} from './lib/shader-assembly/platform-info';
+export type {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  PlatformInfo
+} from './assembler';
 export type {ShaderBindingDebugRow} from './lib/shader-assembly/wgsl-binding-debug';
 export {
   scanWGSLInterface,
@@ -17,46 +16,102 @@ export {
 
 // ShaderModules
 
-export type {ShaderModule} from './lib/shader-module/shader-module';
 export type {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  ShaderModule
+} from './assembler';
+export type {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
   ResolvedShaderPlugins,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
   ResolvedShaderPluginInterStageVariable,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
   ShaderPlugin,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
   ShaderPluginInterStageVariable,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
   ShaderPluginInterStageVariableInterpolation
-} from './lib/shader-plugin';
-export type {ShaderModuleUniformValue, UniformTypes} from './lib/utils/uniform-types';
-
-export {initializeShaderModule, initializeShaderModules} from './lib/shader-module/shader-module';
-export {getShaderModuleUniforms} from './lib/shader-module/shader-module';
-export {getShaderModuleDependencies} from './lib/shader-module/shader-module-dependencies';
-export {checkShaderModuleDeprecations} from './lib/shader-module/shader-module';
-export {mergeShaderPluginModules, resolveShaderPlugins} from './lib/shader-plugin';
+} from './assembler';
 export type {
-  GLSLUniformBlockInfo,
-  ShaderModuleUniformLayoutStage,
-  ShaderModuleUniformLayoutValidationResult
-} from './lib/shader-module/shader-module-uniform-layout';
-export {
-  getGLSLUniformBlocks,
-  getShaderModuleUniformBlockFields,
-  getShaderModuleUniformBlockName,
-  getShaderModuleUniformLayoutValidationResult,
-  validateShaderModuleUniformLayout,
-  warnIfGLSLUniformBlocksAreNotStd140
-} from './lib/shader-module/shader-module-uniform-layout';
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  ShaderModuleUniformValue,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  UniformTypes
+} from './assembler';
 
-export {getShaderModuleSource} from './lib/shader-assembly/assemble-shaders';
+export {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  initializeShaderModule,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  initializeShaderModules
+} from './assembler';
+export {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  getShaderModuleUniforms
+} from './assembler';
+export {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  getShaderModuleDependencies
+} from './assembler';
+export {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  checkShaderModuleDeprecations
+} from './assembler';
+export {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  mergeShaderPluginModules,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  resolveShaderPlugins
+} from './assembler';
+export type {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  GLSLUniformBlockInfo,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  ShaderModuleUniformLayoutStage,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  ShaderModuleUniformLayoutValidationResult
+} from './assembler';
+export {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  getGLSLUniformBlocks,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  getShaderModuleUniformBlockFields,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  getShaderModuleUniformBlockName,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  getShaderModuleUniformLayoutValidationResult,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  validateShaderModuleUniformLayout,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  warnIfGLSLUniformBlocksAreNotStd140
+} from './assembler';
+
+export {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  getShaderModuleSource
+} from './assembler';
 
 export {resolveModules as _resolveModules} from './lib/shader-module/shader-module-dependencies';
 
 // ShaderAssembler
-export {ShaderAssembler, GLSLShaderAssembler, WGSLShaderAssembler} from './lib/shader-assembler';
-export type {ShaderInjectionTarget} from './lib/shader-assembly/shader-injection-targets';
+export {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  ShaderAssembler,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  GLSLShaderAssembler,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  WGSLShaderAssembler
+} from './assembler';
 export type {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  ShaderInjectionTarget
+} from './assembler';
+export type {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
   ShaderInjection,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
   ResolvedShaderInjection
-} from './lib/shader-assembly/shader-injections';
+} from './assembler';
 
 // SHADER HELPERS
 
@@ -211,11 +266,15 @@ export type {
 } from './modules/geometry/precipitation/precipitation';
 
 export type {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
   ShaderTranspiler,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
   ShaderTranspileProps,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
   ShaderTranspileResult,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
   ShaderTranspilerEntryPoints
-} from './lib/shader-transpiler/shader-transpiler';
+} from './assembler';
 
 export {valueNoise} from './modules/math/value-noise/value-noise';
 export {clouds, type CloudProps, type CloudUniforms} from './modules/lighting/clouds/clouds';

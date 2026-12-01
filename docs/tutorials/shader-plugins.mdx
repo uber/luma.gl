@@ -31,7 +31,7 @@ lifecycle.
 One injection selects the GLSL or WGSL pattern implementation for `fs:#decl`. The base fragment shader calls that implementation without knowing how the GLSL or WGSL source differs.
 
 ```typescript
-import type {ShaderPlugin} from '@luma.gl/shaders';
+import type {ShaderPlugin} from '@luma.gl/shaders/assembler';
 
 const fillPatternPlugin: ShaderPlugin = {
   name: 'fill-pattern-plugin',
