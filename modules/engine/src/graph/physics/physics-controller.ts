@@ -16,7 +16,7 @@ import {
   type ScenegraphNode,
   type ScenegraphJoint,
   type ScenegraphTransformSource
-} from '../../index';
+} from '../../scenegraph/index';
 import {ScenegraphPhysicsSession} from './scenegraph-session';
 import {makePhysicsControllerScene} from './physics-controller-geometry';
 

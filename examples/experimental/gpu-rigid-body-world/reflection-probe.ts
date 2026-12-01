@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Texture, type Device, type Framebuffer} from '@luma.gl/core/api';
-import {ClipSpace} from '@luma.gl/engine';
+import {ClipSpace} from '@luma.gl/engine/api';
 import {PBREnvironmentGenerator} from '@luma.gl/anari';
 import {Matrix4} from '@math.gl/core/matrix';
 import {type NumberArray3} from '@math.gl/core/types';

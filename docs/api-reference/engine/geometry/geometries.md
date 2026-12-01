@@ -27,7 +27,7 @@ interleaving remain engine responsibilities.
 ## Common Pattern
 
 ```typescript
-import {SphereGeometry} from '@luma.gl/engine';
+import {SphereGeometry} from '@luma.gl/engine/api';
 
 const geometry = new SphereGeometry({radius: 2});
 ```
@@ -86,7 +86,7 @@ luma.gl's CPU `Geometry` container. It preserves indexed `POSITION`, `NORMAL`,
 and `TEXCOORD_0` semantics and caller-provided attribute overrides.
 
 ```ts
-import {TorusGeometry} from '@luma.gl/engine';
+import {TorusGeometry} from '@luma.gl/engine/api';
 
 const geometry = new TorusGeometry({
   majorRadius: 1,

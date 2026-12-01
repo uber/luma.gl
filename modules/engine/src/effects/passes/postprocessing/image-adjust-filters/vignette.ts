@@ -4,7 +4,7 @@
 // SPDX-FileCopyrightText: Copyright (C) 2011 by Evan Wallace
 // Classic filter adapted from glfx.js; see the package THIRD-PARTY-NOTICES.md.
 
-import type {FullscreenEffectModule} from '../../../../passes/fullscreen-effect-module';
+import type {FullscreenEffectModule} from '../../../../api/passes/fullscreen-effect-module';
 
 const source = /* wgsl */ `\
 struct vignetteUniforms {

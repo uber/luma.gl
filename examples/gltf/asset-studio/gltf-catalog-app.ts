@@ -10,9 +10,9 @@ import {
   AnimationLoopTemplate,
   AnimationProps,
   type Model,
-  ModelNode,
   OrbitControls
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
+import {ModelNode} from '@luma.gl/engine/scenegraph';
 import {Light, LightingProps, type PBRMaterialUniforms} from '@luma.gl/shaders/modules';
 import {
   createGLTFAnimatedCrowd,

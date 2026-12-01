@@ -5,7 +5,7 @@
 import {
   encodeSceneCapturePass,
   type SceneCapturePassDefinition
-} from '../passes/scene-capture-pass';
+} from '../api/passes/scene-capture-pass';
 import type {
   Framebuffer,
   RenderPass,

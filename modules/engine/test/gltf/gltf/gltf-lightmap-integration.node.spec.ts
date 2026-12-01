@@ -4,7 +4,7 @@
 
 import {expect, test, vi} from 'vitest';
 import type {GLTFPostprocessed} from '@luma.gl/engine/gltf';
-import {ModelNode, type GroupNode} from '@luma.gl/engine';
+import {ModelNode, type GroupNode} from '@luma.gl/engine/scenegraph';
 import {log} from '@luma.gl/core/api';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {createScenegraphsFromGLTF} from '../../../src/gltf/gltf/create-scenegraph-from-gltf';

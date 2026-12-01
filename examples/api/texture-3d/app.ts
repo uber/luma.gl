@@ -1,9 +1,9 @@
 // Ported from PicoGL.js example: https://tsherif.github.io/picogl.js/examples/3Dtexture.html
 
 import type {NumberArray16} from '@math.gl/core/types';
-import type {AnimationProps} from '@luma.gl/engine';
+import type {AnimationProps} from '@luma.gl/engine/api';
 import {Texture} from '@luma.gl/core/api';
-import {AnimationLoopTemplate, Model, ShaderInputs, makeRandomGenerator} from '@luma.gl/engine';
+import {AnimationLoopTemplate, Model, ShaderInputs, makeRandomGenerator} from '@luma.gl/engine/api';
 import {ShaderModule} from '@luma.gl/shaders/api';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 import {perlin, lerp, shuffle, range} from './perlin';

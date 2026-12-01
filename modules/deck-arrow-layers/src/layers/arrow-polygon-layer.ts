@@ -19,7 +19,7 @@ import {
 } from '@luma.gl/engine/arrow';
 import {type ArrowColorType} from '@luma.gl/graph/arrow';
 import type {ShaderLayout} from '@luma.gl/core/api';
-import type {Model} from '@luma.gl/engine';
+import type {Model} from '@luma.gl/engine/api';
 import {
   deckArrowViewport,
   DECK_ARROW_ALPHA_BLEND_PARAMETERS,

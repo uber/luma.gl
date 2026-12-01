@@ -8,7 +8,7 @@ that all its physics features work.
 Generate Vitest JSON reports using the repository test projects, for example:
 
 ```sh
-yarn exec vitest run --project node modules/engine/test/gltf/physics modules/engine/test/interactivity/physics.node.spec.ts --reporter=json --outputFile=/tmp/physics-import.json
+yarn exec vitest run --project node modules/engine/test/gltf/physics modules/engine/test/api/interactivity/physics.node.spec.ts --reporter=json --outputFile=/tmp/physics-import.json
 yarn exec vitest run --project node modules/graph/test/gpu-physics --reporter=json --outputFile=/tmp/physics-node.json
 yarn exec vitest run --project headless modules/graph/test/gpu-physics modules/engine/test/gltf/physics --reporter=json --outputFile=/tmp/physics-gpu.json
 node --test scripts/physics/qualification-report.test.mjs

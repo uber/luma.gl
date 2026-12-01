@@ -10,8 +10,8 @@ import type {
   VariableShaderType
 } from '@luma.gl/core/api';
 import {UniformStore} from '@luma.gl/core/api';
-import type {AnimationProps} from '@luma.gl/engine';
-import {AnimationLoopTemplate, Model, CubeGeometry} from '@luma.gl/engine';
+import type {AnimationProps} from '@luma.gl/engine/api';
+import {AnimationLoopTemplate, Model, CubeGeometry} from '@luma.gl/engine/api';
 import {Matrix4} from '@math.gl/core/matrix';
 import {TEXTURE_COMPRESSED_INFO_HTML} from './app-ui';
 import {

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type ConfigurableEffectDefinition} from '../../../passes/effect-renderer';
-import type {FullscreenEffectModule} from '../../../passes/fullscreen-effect-module';
+import {type ConfigurableEffectDefinition} from '../../../api/passes/effect-renderer';
+import type {FullscreenEffectModule} from '../../../api/passes/fullscreen-effect-module';
 import {copyPass} from './copy-pass';
 import {heightFog} from './height-fog';
 

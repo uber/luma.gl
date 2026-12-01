@@ -4,7 +4,7 @@
 
 import {useEffect, useRef} from 'react';
 import {Device, luma, log} from '@luma.gl/core/api';
-import {AnimationLoop, makeAnimationLoop} from '@luma.gl/engine';
+import {AnimationLoop, makeAnimationLoop} from '@luma.gl/engine/api';
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 import {CubeAnimationLoopTemplate} from './cube-animation';
 

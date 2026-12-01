@@ -13,7 +13,7 @@ import {
   type UpdateParameters
 } from '@deck.gl/core';
 import {type Buffer, type RenderPass} from '@luma.gl/core/api';
-import {GPUVectorModel} from '@luma.gl/engine';
+import {GPUVectorModel} from '@luma.gl/engine/api';
 import type {GPUVector} from '@luma.gl/graph/gpu-data';
 import {
   createGPUVectorStyleBuffer,

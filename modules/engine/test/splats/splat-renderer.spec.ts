@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {Buffer, type Device, Texture} from '@luma.gl/core/api';
-import {Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
 import {makeGPUSplatData, SplatRenderer, type SplatSource} from '@luma.gl/engine/splats';
 import {getTestDevices} from '@luma.gl/core/test-utils';
 

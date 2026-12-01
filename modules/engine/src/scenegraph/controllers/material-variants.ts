@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {RenderPipelineParameters} from '@luma.gl/core/api';
-import type {Material} from '../../material/material';
+import type {Material} from '../../api/material/material';
 import type {ModelNode} from '../model-node';
 
 export type MaterialVariantBinding = PrimitiveMaterialVariants & {modelNode: ModelNode};

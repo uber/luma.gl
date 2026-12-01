@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {resolveEffect} from '../../../engine/src/passes/effect-renderer';
+import {resolveEffect} from '../../../engine/src/api/passes/effect-renderer';
 import {expect, it} from 'vitest';
 import {Buffer, Texture} from '@luma.gl/core/api';
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 import {
   ClusteredLightGrid,
   clusteredDeferredLightingEffect,

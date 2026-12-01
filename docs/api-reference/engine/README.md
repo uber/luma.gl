@@ -18,8 +18,8 @@ import {EngineCoreMapping, FoundationAdjacency, FoundationAPIIndex, FoundationFe
 `@luma.gl/engine` turns common rendering patterns into reusable classes. `Geometry` describes
 CPU-side attributes, `ShaderInputs` manages shader-module values, and `Model` connects them to
 Core resources, pipelines, bindings, and draw calls while tracking redraw needs.
-The generated Engine API index at `/docs/api-reference/generated/engine` contains every public
-value and TypeScript type with source links.
+Import the rendering API from [`@luma.gl/engine/api`](./entry-points/api.md) and scene nodes and controllers from [`@luma.gl/engine/scenegraph`](./entry-points/scenegraph.md).
+The [generated Engine reference](/docs/api-reference/generated/engine) lists the exports from both entry points with links to their source.
 
 ## Feature card
 

@@ -13,7 +13,7 @@ import {
   EffectRenderer,
   type ConfigurableEffectDefinition,
   type EffectDefinition
-} from '../passes/effect-renderer';
+} from '../api/passes/effect-renderer';
 import {SHADOW_QUALITY_SETTINGS} from './shadow-quality';
 
 export type ContactShadowPassProps = {quality?: 'low' | 'balanced' | 'cinematic'};

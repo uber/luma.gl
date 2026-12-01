@@ -6,11 +6,11 @@ import {Buffer, type Device, type Texture, type TextureFormatColor} from '@luma.
 import type {RenderPass} from '@luma.gl/core/api';
 import {
   type ModelProps,
-  type ScenegraphNode,
   EffectRenderer,
   encodeSceneCapturePass,
   type SceneCapturePassDefinition
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
+import {type ScenegraphNode} from '@luma.gl/engine/scenegraph';
 import type {Light} from '@luma.gl/shaders';
 import {Matrix4} from '@math.gl/core/matrix';
 import {type NumberArray3} from '@math.gl/core/types';

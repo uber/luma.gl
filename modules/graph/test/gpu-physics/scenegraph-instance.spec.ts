@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GroupNode} from '@luma.gl/engine';
+import {GroupNode} from '@luma.gl/engine/scenegraph';
 import {ScenegraphPhysicsInstance, type ScenegraphPhysicsDefinition} from '@luma.gl/engine/physics';
 
 it('rebuilds geometry transactionally by scene references and resets only authored physics', async context => {

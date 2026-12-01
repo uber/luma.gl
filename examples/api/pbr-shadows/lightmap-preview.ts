@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Texture, type Device, type Framebuffer} from '@luma.gl/core/api';
-import {Geometry} from '@luma.gl/engine';
+import {Geometry} from '@luma.gl/engine/api';
 import type {prepareCornellAtlas} from '../lightmap-baking/cornell-scene';
 import {estimateBakeTextureBytes, planBakeTiles} from '../lightmap-baking/bake-tiles';
 import {IndirectLightmap} from '../lightmap-baking/indirect-lightmap';

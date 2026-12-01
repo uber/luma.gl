@@ -3,7 +3,11 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {assert} from '@luma.gl/core/api';
-import {GroupNode, type ScenegraphNode, type ScenegraphTransformFrame} from '@luma.gl/engine';
+import {
+  GroupNode,
+  type ScenegraphNode,
+  type ScenegraphTransformFrame
+} from '@luma.gl/engine/scenegraph';
 import {Matrix4} from '@math.gl/core/matrix';
 import {SceneMeshNode} from './scene-mesh-node';
 import {getSceneAlphaMode, type SceneSurface} from './scene-renderer';

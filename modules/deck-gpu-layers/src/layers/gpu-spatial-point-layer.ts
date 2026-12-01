@@ -14,7 +14,7 @@ import {
   type Viewport
 } from '@deck.gl/core';
 import {Buffer, type RenderPass} from '@luma.gl/core/api';
-import {Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
 import type {DrawCommandBuffer} from '@luma.gl/graph/gpu-graph';
 
 /** Properties accepted by {@link GPUSpatialPointLayer}. */

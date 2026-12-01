@@ -24,7 +24,7 @@ For the copied-versus-external texture tradeoff, see
 ## Usage
 
 ```typescript
-import {Model, VideoTexture} from '@luma.gl/engine';
+import {Model, VideoTexture} from '@luma.gl/engine/api';
 
 const videoTexture = new VideoTexture(device, {source: video});
 

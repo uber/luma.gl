@@ -5,7 +5,7 @@
 Select one module when creating the pipeline. Both variants expose the WGSL function `depthInterval_filterCoverageMask(pixel, depth, coverage)`. It compares fragment depth against the bound depth texture and returns the surviving bits of the incoming coverage mask.
 
 ```ts
-import {Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
 import {depthInterval, multisampledDepthInterval} from '@luma.gl/shaders/modules';
 
 const model = new Model(device, {

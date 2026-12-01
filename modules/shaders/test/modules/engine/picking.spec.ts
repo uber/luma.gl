@@ -5,7 +5,7 @@
 import {expect, it} from 'vitest';
 import {getWebGLTestDevice} from '@luma.gl/core/test-utils';
 
-import {BufferTransform} from '@luma.gl/engine';
+import {BufferTransform} from '@luma.gl/engine/api';
 import {assembleGLSLShaderPair, type PlatformInfo, getShaderModuleUniforms} from '@luma.gl/shaders';
 import {picking} from '@luma.gl/shaders/modules';
 

@@ -4,7 +4,7 @@
 
 import {expect, it, vi} from 'vitest';
 import {Buffer, Texture, type Device} from '@luma.gl/core/api';
-import {Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
 import {GPUEvaluationScope, backendRegistry} from '@luma.gl/graph/gpu-simple-graph';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';

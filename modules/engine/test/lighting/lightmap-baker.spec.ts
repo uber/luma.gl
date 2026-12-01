@@ -4,7 +4,7 @@
 import {expect, test, vi} from 'vitest';
 import {Buffer, Texture, type Device} from '@luma.gl/core/api';
 import {getTestDevices, getWebGLTestDevice} from '@luma.gl/core/test-utils';
-import {Geometry, type AnimationProps} from '@luma.gl/engine';
+import {Geometry, type AnimationProps} from '@luma.gl/engine/api';
 import {LightmapBaker, createPBRMaterial, createPBRLightmapModel} from '@luma.gl/engine/lighting';
 
 async function getDevices() {
@@ -107,7 +107,7 @@ async function readPixel(device: Device, texture: Texture, x = 0, y = 0): Promis
 test('dilation respects chart IDs and failed draws preserve accumulation', async context => {
   const devices = await getDevices();
   if (!devices.length) return context.skip('No GPU');
-  const {ClipSpace} = await import('@luma.gl/engine');
+  const {ClipSpace} = await import('@luma.gl/engine/api');
   for (const device of devices) {
     const baker = new LightmapBaker(device, {width: 8, height: 2});
     const chartData = new Float32Array(8 * 2 * 4);
@@ -356,7 +356,7 @@ test('long default bakes retain later samples in float32 history', {
 }, async context => {
   const devices = await getDevices();
   if (!devices.length) return context.skip('No GPU');
-  const {ClipSpace} = await import('@luma.gl/engine');
+  const {ClipSpace} = await import('@luma.gl/engine/api');
   for (const device of devices) {
     const baker = new LightmapBaker(device, {width: 1, height: 1});
     // After 256 samples of 1, the next update adds 0.125 / 257, below half a float16 ULP.

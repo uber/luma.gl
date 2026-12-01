@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {Buffer, Texture} from '@luma.gl/core/api';
-import {Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
 import {multisampledDepthInterval} from '@luma.gl/shaders/modules';
 import {getTestDevices} from '@luma.gl/core/test-utils';
 import {makeGPUSplatData, SplatRenderer, type SplatDepthInterval} from '@luma.gl/engine/splats';

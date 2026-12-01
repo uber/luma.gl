@@ -8,7 +8,7 @@ import {
   EffectRenderer,
   type AnimationProps,
   type EffectDefinition
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import type {ShaderModule} from '@luma.gl/shaders/api';
 import type {
   Panel,

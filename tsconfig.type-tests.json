@@ -63,9 +63,9 @@
     }
   },
   "include": [
-    "./modules/shaders/test/lib/uniform-types.spec.ts",
-    "./modules/engine/test/shader-inputs-types.spec.ts",
-    "./modules/engine/test/effect-renderer.types.ts",
+    "./modules/shaders/test/api/utils/uniform-types.spec.ts",
+    "./modules/engine/test/api/shader-inputs-types.spec.ts",
+    "./modules/engine/test/api/passes/effect-renderer.types.ts",
     "./modules/graph/test/gpu-core/gpu-result-selection.node.spec.ts",
     "./modules/graph/test/gpu-data/gpu-data-types.node.spec.ts",
     "./modules/graph/test/geospatial/geospatial-types.spec.ts"

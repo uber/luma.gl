@@ -19,7 +19,7 @@ render those and bind them to the scene materials during scene shading. The
 fullscreen stack then processes the shaded scene color.
 
 ```ts
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 import {bloomLow, ssao} from '@luma.gl/engine/effects';
 
 const effects = new EffectRenderer(device, {
@@ -106,7 +106,7 @@ a table spans multiple rows.
 ```ts
 import {load} from '@loaders.gl/core';
 import {CubeLUTLoader} from '@loaders.gl/images/color-lut';
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 import {lutColorGradingEffect, packColorLut} from '@luma.gl/engine/effects';
 
 const lookup = await load('look.cube', CubeLUTLoader);
@@ -331,7 +331,7 @@ on WebGPU and WebGL.
   sampler on the map.
 
 ```ts
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 import {displacementMapEffect, posterizeEffect} from '@luma.gl/engine/effects';
 
 const renderer = new EffectRenderer(device, {
@@ -396,7 +396,7 @@ order. The renderer resolves the definition once at construction. Keep animated
 controls in the render call’s `uniforms` so they can change without reallocating those resources.
 
 ```ts
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 import {hdrBloom, ssaoEffect, ssr} from '@luma.gl/engine/effects';
 
 const renderer = new EffectRenderer(device, {
@@ -519,7 +519,7 @@ half-resolution intermediates and a full-resolution composite.
   visibility information, so offscreen occluders require a different technique.
 
 ```ts
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 import {lensFlareEffect, lightShaftsEffect, selectiveGlowEffect} from '@luma.gl/engine/effects';
 
 const renderer = new EffectRenderer(device, {
@@ -579,7 +579,7 @@ const litColor = renderer.renderToTexture({
   Bind unweighted, already shaded reflection radiance in both textures.
 
 ```ts
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 import {hybridReflectionsEffect} from '@luma.gl/engine/effects';
 
 const reflections = new EffectRenderer(device, {
@@ -599,7 +599,7 @@ lighting, clustered deferred lighting, weighted blended transparency, and
 A-buffer transparency. Import them from `@luma.gl/anari`.
 
 ```ts
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 import {clusteredDeferredLightingEffect} from '@luma.gl/anari';
 
 const lighting = new EffectRenderer(device, {
@@ -632,7 +632,7 @@ while preserving its literal names and pass structure. This example adjusts
 contrast and then applies a vignette, reusing two built-in shaders.
 
 ```ts
-import type {EffectDefinition} from '@luma.gl/engine';
+import type {EffectDefinition} from '@luma.gl/engine/api';
 import {brightnessContrast, vignette} from '@luma.gl/engine/effects';
 
 export const softVignette = {

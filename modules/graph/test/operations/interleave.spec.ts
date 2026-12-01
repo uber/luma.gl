@@ -4,7 +4,7 @@
 
 import {test, expect, describe, beforeEach} from 'vitest';
 import type {Device} from '@luma.gl/core/api';
-import {Computation, Model} from '@luma.gl/engine';
+import {Computation, Model} from '@luma.gl/engine/api';
 import {
   cleanEvaluate,
   interleave,

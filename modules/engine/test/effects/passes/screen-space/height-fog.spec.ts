@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {resolveEffect, resolveEffectOptions} from '../../../../src/passes/effect-renderer';
+import {resolveEffect, resolveEffectOptions} from '../../../../src/api/passes/effect-renderer';
 import {expect, it} from 'vitest';
 import {Buffer, Texture} from '@luma.gl/core/api';
-import {FullscreenEffectExecutor} from '../../../../src/passes/fullscreen-effect-executor';
+import {FullscreenEffectExecutor} from '../../../../src/api/passes/fullscreen-effect-executor';
 import {volumetricFog, heightFogPass, type HeightFogPassUniforms} from '@luma.gl/engine/effects';
 import {heightFog, getShaderModuleUniformLayoutValidationResult} from '@luma.gl/shaders';
 import {Matrix4} from '@math.gl/core/matrix';

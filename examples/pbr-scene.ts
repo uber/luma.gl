@@ -3,9 +3,9 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Buffer, Device, RenderPass, TextureFormatColor} from '@luma.gl/core/api';
-import {GroupNode, ModelNode} from '@luma.gl/engine';
+import {GroupNode, ModelNode} from '@luma.gl/engine/scenegraph';
 import type {DynamicTexture} from '@luma.gl/core/dynamic';
-import type {Geometry} from '@luma.gl/engine';
+import type {Geometry} from '@luma.gl/engine/api';
 import {createPBRMaterial, createPBRModel} from '@luma.gl/engine/lighting';
 import type {PBRMaterialUniforms} from '@luma.gl/shaders/modules';
 import type {LightingProps, PBRProjectionProps} from '@luma.gl/shaders/modules';

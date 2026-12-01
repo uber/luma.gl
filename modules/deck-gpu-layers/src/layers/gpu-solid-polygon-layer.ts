@@ -13,7 +13,7 @@ import {
   type UpdateParameters
 } from '@deck.gl/core';
 import type {RenderPass} from '@luma.gl/core/api';
-import type {Model} from '@luma.gl/engine';
+import type {Model} from '@luma.gl/engine/api';
 import {GPUConstant, type GPUVector, type VertexList} from '@luma.gl/graph/gpu-data';
 import {PolygonAttributeModel} from '@luma.gl/engine/models';
 import {

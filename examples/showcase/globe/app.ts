@@ -14,7 +14,7 @@ import {
   OrbitControls,
   ShaderInputs,
   SphereGeometry
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {DynamicTexture} from '@luma.gl/core/dynamic';
 import {
   floatColors,

@@ -5,7 +5,7 @@
 import {expect, it} from 'vitest';
 import type {Framebuffer} from '@luma.gl/core/api';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {AnimationLoop, type AnimationProps} from '@luma.gl/engine';
+import {AnimationLoop, type AnimationProps} from '@luma.gl/engine/api';
 import SceneEffectsExample from '../../examples/experimental/scene-effect-attachments/app';
 
 /** Runs the scene through its presentation pass without a native swapchain. */

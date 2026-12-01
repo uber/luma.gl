@@ -1,7 +1,7 @@
 // luma.gl
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
-import type {ScenegraphNode} from '@luma.gl/engine';
+import type {ScenegraphNode} from '@luma.gl/engine/scenegraph';
 import type {GLTFPhysicsDocument} from './physics-types';
 
 /** Copy current local authoring transforms for an explicit import/cooking revision.

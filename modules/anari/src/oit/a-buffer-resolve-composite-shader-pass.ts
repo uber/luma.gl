@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ConfigurableEffectDefinition} from '@luma.gl/engine';
+import type {ConfigurableEffectDefinition} from '@luma.gl/engine/api';
 import type {Buffer} from '@luma.gl/core/api';
 import type {ShaderModule} from '@luma.gl/shaders';
 

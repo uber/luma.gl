@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Binding, Device, Texture} from '@luma.gl/core/api';
-import type {Material} from '../material/material';
-import {MaterialFactory} from '../material/material-factory';
+import type {Material} from '../api/material/material';
+import {MaterialFactory} from '../api/material/material-factory';
 import {type TextureBindingSource} from '@luma.gl/core/dynamic';
 import {type PBRMaterialBindings, type PBRMaterialUniforms, pbrMaterial} from '@luma.gl/shaders';
 

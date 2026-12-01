@@ -123,7 +123,16 @@ for (const name of ['models', 'simulation']) {
 }
 
 // Dynamic resource facades preserve identity; engine owns shader-module convenience APIs.
-const engineApi = require('../modules/engine/dist/index.cjs');
+const engineApi = require('@luma.gl/engine/api');
+for (const [rootExports, apiExports] of [
+  [require('@luma.gl/engine'), {...engineApi, ...require('@luma.gl/engine/scenegraph')}],
+  [await import('@luma.gl/engine'), {...await import('@luma.gl/engine/api'), ...await import('@luma.gl/engine/scenegraph')}]
+]) {
+  assert.deepEqual(Object.keys(rootExports).sort(), Object.keys(apiExports).sort());
+  for (const name of Object.keys(apiExports)) {
+    assert.equal(rootExports[name], apiExports[name], name);
+  }
+}
 const executionApi = graphApi;
 const dataApi = require('../modules/graph/dist/gpu-data/index.cjs');
 for (const name of ['Computation', 'ShaderInputs', 'BufferTransform', 'TextureTransform', 'GPUVectorModel', 'GPUVectorGeometry', 'getGPUVectorModelBatches', 'validateGPUVectorBatchStructure']) {
@@ -243,8 +252,8 @@ for (const subpath of ['modules', 'plugins']) {
     assert.equal(esmCatalog[name], esmRoot[name]);
   }
 }
-const glslShadersApi = require('../modules/shaders/dist/glsl.cjs');
-const wgslShadersApi = require('../modules/shaders/dist/wgsl.cjs');
+const glslShadersApi = require('../modules/shaders/dist/glsl/index.cjs');
+const wgslShadersApi = require('../modules/shaders/dist/wgsl/index.cjs');
 assert.equal(shadersApi.GLSLShaderAssembler, glslShadersApi.GLSLShaderAssembler);
 assert.equal(shadersApi.WGSLShaderAssembler, wgslShadersApi.WGSLShaderAssembler);
 assert(new glslShadersApi.GLSLShaderAssembler() instanceof shadersApi.ShaderAssembler);

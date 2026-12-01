@@ -40,7 +40,7 @@ per-vertex columns, an optional contiguous `uint16` or `uint32` index vector (`u
 CPU `Geometry` and buffer-based `GPUGeometry` inputs are accepted by `Model`.
 
 ```typescript
-import {GPUVectorGeometry, GPUVectorModel} from '@luma.gl/engine';
+import {GPUVectorGeometry, GPUVectorModel} from '@luma.gl/engine/api';
 
 const model = new GPUVectorModel(device, {
   ...shaders,
@@ -144,7 +144,7 @@ attributes, and draw counts are restored, including when a callback throws.
 ## Usage
 
 ```typescript
-import {CubeGeometry, Model} from '@luma.gl/engine';
+import {CubeGeometry, Model} from '@luma.gl/engine/api';
 import {DynamicTexture} from '@luma.gl/core/dynamic';
 
 const dynamicTexture = new DynamicTexture(device, {data: loadImageBitmap(url)});

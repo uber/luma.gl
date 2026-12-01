@@ -4,7 +4,7 @@
 
 import {assert, type Device, type CommandEncoder} from '@luma.gl/core/api';
 import {Vector3} from '@math.gl/core/matrix';
-import type {ScenegraphNode} from '../../index';
+import type {ScenegraphNode} from '../../scenegraph/index';
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {
   GPURigidBodyWorld,

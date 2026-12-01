@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {ShaderModule} from '../../../lib/shader-module/shader-module';
+import {ShaderModule} from '../../../api/shader-module/shader-module';
 import {lighting} from '../lights/lighting';
 import {LAMBERT_WGSL} from './lambert-shaders-wgsl';
 import {LAMBERT_VS, LAMBERT_FS} from './lambert-shaders-glsl';

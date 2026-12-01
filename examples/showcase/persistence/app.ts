@@ -6,16 +6,16 @@ import type {NumericArray} from '@math.gl/core/types';
 import {Buffer, Framebuffer, Texture} from '@luma.gl/core/api';
 import {persistence} from '@luma.gl/engine/effects';
 import {DynamicTexture} from '@luma.gl/core/dynamic';
-import type {AnimationProps} from '@luma.gl/engine';
+import type {AnimationProps} from '@luma.gl/engine/api';
 import {
   AnimationLoopTemplate,
   SphereGeometry,
-  GroupNode,
   makeRandomGenerator,
   loadImageBitmap,
   BackgroundTextureModel,
   EffectRenderer
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
+import {GroupNode} from '@luma.gl/engine/scenegraph';
 import {Matrix4, Vector3, radians} from '@math.gl/core/matrix';
 import {PERSISTENCE_INFO_HTML} from './app-ui';
 import type {LightingProps} from '@luma.gl/shaders/modules';

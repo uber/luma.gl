@@ -13,7 +13,7 @@ import {
   type UpdateParameters
 } from '@deck.gl/core';
 import {Buffer, type RenderPass, type Texture} from '@luma.gl/core/api';
-import {Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
 
 /** Bounds of one bitmap in source coordinates: left, bottom, right, top. */
 export type GPUBitmapBounds = readonly [number, number, number, number];

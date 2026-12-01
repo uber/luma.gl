@@ -4,7 +4,7 @@
 
 import {SHADOW_GLSL} from './shadow-glsl';
 import type {NumberArray3, NumberArray4, NumberArray16} from '@math.gl/core/types';
-import type {ShaderModule} from '../../../lib/shader-module/shader-module';
+import type {ShaderModule} from '../../../api/shader-module/shader-module';
 import type {
   DirectionalShadowLight,
   PointShadowLight,

@@ -4,7 +4,8 @@
 
 import {getWebGLTestDevice} from '@luma.gl/core/test-utils';
 // import {makeSpy} from '@probe.gl/test-utils';
-import {Model, ModelNode} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
+import {ModelNode} from '@luma.gl/engine/scenegraph';
 import {Matrix4} from '@math.gl/core/matrix';
 import {expect, it} from 'vitest';
 

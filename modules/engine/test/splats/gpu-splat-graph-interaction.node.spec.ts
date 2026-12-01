@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {Buffer, type RenderPass} from '@luma.gl/core/api';
-import type {PickInfo} from '@luma.gl/engine';
+import type {PickInfo} from '@luma.gl/engine/api';
 import {
   GPUSplatGraphRenderer,
   makeGPUSplatData,

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {AnimationProps} from '@luma.gl/engine';
-import {AnimationLoopTemplate} from '@luma.gl/engine';
+import type {AnimationProps} from '@luma.gl/engine/api';
+import {AnimationLoopTemplate} from '@luma.gl/engine/api';
 import {ArrowFilteringRenderer} from './arrow-filtering-renderer';
 import {ArrowFilteringDataSource} from './arrow-filtering-data-source';
 import {makeArrowExamplePanelHostHtml} from '../arrow-example-panels';

@@ -11,7 +11,7 @@ import {
   EffectRenderer,
   type AnimationProps,
   type EffectRenderOptions
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {hdrBloom, toneMappingEffect} from '@luma.gl/engine/effects';
 import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {

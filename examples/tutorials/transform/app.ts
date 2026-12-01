@@ -14,7 +14,7 @@ import {
   ShaderInputs,
   Swap,
   makeRandomGenerator
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import {type ShaderModule} from '@luma.gl/shaders/api';
 import {picking} from '@luma.gl/shaders/modules';

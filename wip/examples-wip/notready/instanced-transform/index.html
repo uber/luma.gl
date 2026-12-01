@@ -5,7 +5,7 @@
   // import {WebGPUDevice} from '@luma.gl/core/webgpu';
   luma.registerDevices([WebGLDevice]);
 
-  import {makeAnimationLoop} from '@luma.gl/engine';
+  import {makeAnimationLoop} from '@luma.gl/engine/api';
   import AnimationLoopTemplate from './app.ts';
   makeAnimationLoop(AnimationLoopTemplate).start();
 </script>

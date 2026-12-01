@@ -22,7 +22,7 @@ import {
 } from '@luma.gl/engine/arrow';
 import {getArrowVectorByteLength, makeArrowFixedSizeListVector} from '@luma.gl/graph/arrow';
 import type {RenderPass} from '@luma.gl/core/api';
-import type {Model} from '@luma.gl/engine';
+import type {Model} from '@luma.gl/engine/api';
 import {
   buildBitmapFontAtlas,
   GPUTextResources,

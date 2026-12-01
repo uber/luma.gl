@@ -170,7 +170,7 @@ Use `VideoTexture` when the application owns a live video source and wants luma.
 binding as frames arrive. For an `HTMLVideoElement` named `video`, bind the same wrapper across draws.
 
 ```ts
-import {Model, VideoTexture} from '@luma.gl/engine';
+import {Model, VideoTexture} from '@luma.gl/engine/api';
 
 const videoTexture = new VideoTexture(device, {source: video});
 const model = new Model(device, {source, bindings: {videoTexture}});

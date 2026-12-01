@@ -4,7 +4,7 @@
 
 import {Buffer, type CommandEncoder, type Device} from '@luma.gl/core/api';
 import {Matrix4} from '@math.gl/core/matrix';
-import {Computation} from '../../compute/computation';
+import {Computation} from '../../api/compute/computation';
 import type {SkinBinding, SkinController} from '../../scenegraph/controllers/skin-controller';
 import type {ScenegraphPhysicsPublication} from './scenegraph-publication';
 

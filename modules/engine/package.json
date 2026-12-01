@@ -26,6 +26,11 @@
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
     },
+    "./api": {
+      "types": "./dist/api/index.d.ts",
+      "import": "./dist/api/index.js",
+      "require": "./dist/api/index.cjs"
+    },
     "./experimental-controls": {
       "types": "./dist/experimental/controls/index.d.ts",
       "import": "./dist/experimental/controls/index.js",
@@ -57,9 +62,9 @@
       "require": "./dist/graph/tables/index.cjs"
     },
     "./models": {
-      "types": "./dist/graph/models/index.d.ts",
-      "import": "./dist/graph/models/index.js",
-      "require": "./dist/graph/models/index.cjs"
+      "types": "./dist/models/index.d.ts",
+      "import": "./dist/models/index.js",
+      "require": "./dist/models/index.cjs"
     },
     "./gltf": {
       "types": "./dist/gltf/index.d.ts",
@@ -110,6 +115,11 @@
       "types": "./dist/lighting/index.d.ts",
       "import": "./dist/lighting/index.js",
       "require": "./dist/lighting/index.cjs"
+    },
+    "./scenegraph": {
+      "types": "./dist/scenegraph/index.d.ts",
+      "import": "./dist/scenegraph/index.js",
+      "require": "./dist/scenegraph/index.cjs"
     }
   },
   "files": [

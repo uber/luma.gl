@@ -7,7 +7,7 @@ import {
   setPathPrefix,
   type AnimationProps,
   type TemplateAnimationLoop
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {DeviceTabs, type DeviceTabSelection} from './device-tabs';
 import {ExampleStats} from './example-stats';
 import {InfoBox, type ExampleInfoProps, type InfoBoxAppearance} from './info-box';

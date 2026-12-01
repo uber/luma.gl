@@ -2,15 +2,16 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {BillboardController, AreaLightController} from '@luma.gl/engine';
+import {BillboardController, AreaLightController} from '@luma.gl/engine/scenegraph';
 import {parseGLTFAreaLights, parseGLTFBillboards} from '@luma.gl/engine/gltf';
-import {AnimationLoopTemplate, AnimationProps, ModelNode, OrbitControls} from '@luma.gl/engine';
+import {AnimationLoopTemplate, AnimationProps, OrbitControls} from '@luma.gl/engine/api';
+import {ModelNode} from '@luma.gl/engine/scenegraph';
 import {Device, log} from '@luma.gl/core/api';
 import {load} from '@loaders.gl/core';
 import {GLTFLoader} from '@loaders.gl/scene/gltf';
 import {postProcessGLTF} from '@luma.gl/engine/gltf';
 import {createScenegraphsFromGLTF} from '@luma.gl/engine/gltf';
-import {createAreaLightLTCTextures} from '@luma.gl/engine';
+import {createAreaLightLTCTextures} from '@luma.gl/engine/api';
 import {Light, LightingProps, pbrMaterial, pbrScene, skin} from '@luma.gl/shaders/modules';
 import {Matrix4, Vector3} from '@math.gl/core/matrix';
 import {

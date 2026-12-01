@@ -77,14 +77,19 @@ describe('foundation documentation contract', () => {
       'utf8'
     );
     for (const moduleName of ['core', 'engine', 'shaders']) {
-      const entryPoint = moduleName === 'core' ? 'api/index.ts' : 'index.ts';
+      const entryPoint = {core: 'api/index.ts', engine: 'api/index.ts', shaders: 'index.ts'}[
+        moduleName
+      ];
       const sourcePath = `modules/${moduleName}/src/${entryPoint}`;
       const source = readFileSync(path.join(process.cwd(), sourcePath), 'utf8');
       const exportCount = [...source.matchAll(/\bexport\b/g)].length;
       expect(exportCount, `${moduleName} should have a meaningful public surface`).toBeGreaterThan(
         20
       );
-      expect(configuration).toContain(`entryPoints: ['../${sourcePath}']`);
+      expect(configuration).toContain(`'../${sourcePath}'`);
+      if (moduleName === 'engine') {
+        expect(configuration).toContain("'../modules/engine/src/scenegraph/index.ts'");
+      }
       expect(configuration).toContain(`out: '../docs/api-reference/generated/${moduleName}'`);
     }
   });

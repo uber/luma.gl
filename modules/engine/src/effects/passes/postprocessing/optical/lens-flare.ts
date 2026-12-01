@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ConfigurableEffectDefinition} from '../../../../passes/effect-renderer';
+import type {ConfigurableEffectDefinition} from '../../../../api/passes/effect-renderer';
 import {
   bloomLensArtifactsPass,
   type BloomLensEffectsOptions

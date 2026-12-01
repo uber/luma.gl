@@ -4,7 +4,7 @@
 
 import type {Device, TextureProps} from '@luma.gl/core/api';
 import {Texture} from '@luma.gl/core/api';
-import type {TextureBindingLayout, TextureBindingSource} from '../../index';
+import type {TextureBindingLayout, TextureBindingSource} from '../../api/index';
 import type {WebXRRawCameraBinding} from './webxr-types';
 
 /** Experimental v10 properties for a raw WebXR camera texture source. */

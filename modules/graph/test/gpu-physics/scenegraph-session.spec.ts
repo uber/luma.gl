@@ -3,13 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {
-  GroupNode,
-  ScenegraphNode,
-  AnimationClip,
-  AnimationTrack,
-  AnimationMixer
-} from '@luma.gl/engine';
+import {AnimationClip, AnimationTrack, AnimationMixer} from '@luma.gl/engine/api';
+import {GroupNode, ScenegraphNode} from '@luma.gl/engine/scenegraph';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {ScenegraphPhysicsSession, type ScenegraphPhysicsScene} from '@luma.gl/engine/physics';
 

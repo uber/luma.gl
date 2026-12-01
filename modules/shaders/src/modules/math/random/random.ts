@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {ShaderModule} from '../../../lib/shader-module/shader-module';
+import {ShaderModule} from '../../../api/shader-module/shader-module';
 
 const source = /* wgsl */ `\
 fn random(scale: vec3f, seed: f32) -> f32 {

@@ -14,7 +14,7 @@ export type {
   ClusteredLightGridBindings,
   ClusteredLightGridUniforms
 } from '@luma.gl/engine/lighting';
-import type {EffectDefinition} from '@luma.gl/engine';
+import type {EffectDefinition} from '@luma.gl/engine/api';
 import {DEFAULT_CLUSTER_DIMENSIONS, DEFAULT_MAX_LIGHTS_PER_CLUSTER} from '@luma.gl/engine/lighting';
 import type {
   ClusteredLightGridBindings,

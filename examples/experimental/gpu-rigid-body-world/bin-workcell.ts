@@ -2,12 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {
-  CubeGeometry,
-  RingGeometry,
-  GroupNode,
-  type ScenegraphTransformBinding
-} from '@luma.gl/engine';
+import {CubeGeometry, RingGeometry} from '@luma.gl/engine/api';
+import {GroupNode, type ScenegraphTransformBinding} from '@luma.gl/engine/scenegraph';
 import {makePhysicsControllerScene, type PhysicsBodyOptions} from '@luma.gl/engine/physics';
 import {SceneMeshNode, type SceneMaterial} from '@luma.gl/anari';
 import {Matrix4} from '@math.gl/core/matrix';

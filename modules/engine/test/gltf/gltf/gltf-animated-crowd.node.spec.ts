@@ -11,7 +11,7 @@ import {
   createGLTFAnimatedCrowd
 } from '@luma.gl/engine/gltf';
 import {Texture, type RenderPass} from '@luma.gl/core/api';
-import {ModelNode} from '@luma.gl/engine';
+import {ModelNode} from '@luma.gl/engine/scenegraph';
 
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {Matrix4} from '@math.gl/core/matrix';

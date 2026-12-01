@@ -4,7 +4,8 @@
 
 import {expect, it, vi} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GroupNode, ScenegraphNode, CubeGeometry, PlaneGeometry} from '@luma.gl/engine';
+import {CubeGeometry, PlaneGeometry} from '@luma.gl/engine/api';
+import {GroupNode, ScenegraphNode} from '@luma.gl/engine/scenegraph';
 import {PhysicsController, PhysicsGeometryNode} from '@luma.gl/engine/physics';
 import {GPURigidBodyWorld, rotateRigidBodyVector} from '@luma.gl/graph/gpu-physics';
 

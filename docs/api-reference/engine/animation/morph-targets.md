@@ -11,7 +11,7 @@ The helpers use canonical mesh attribute semantics: `POSITION`, `NORMAL`, and `T
 ## Usage
 
 ```typescript
-import {applyMorphTargets, type MorphTargetAttributes} from '@luma.gl/engine';
+import {applyMorphTargets, type MorphTargetAttributes} from '@luma.gl/engine/api';
 
 const baseAttributes: MorphTargetAttributes = {
   POSITION: new Float32Array([
@@ -119,7 +119,7 @@ import {
   type Model,
   type MorphTargetAttributes,
   updateMorphTargetBuffers
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 
 function setCharacterExpression(
   model: Model,

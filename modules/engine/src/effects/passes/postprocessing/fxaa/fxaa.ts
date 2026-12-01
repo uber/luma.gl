@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileCopyrightText: Copyright (c) 2014-2015, NVIDIA CORPORATION. All rights reserved.
 
-import type {EffectDefinition} from '../../../../passes/effect-renderer';
-import type {FullscreenEffectModule} from '../../../../passes/fullscreen-effect-module';
+import type {EffectDefinition} from '../../../../api/passes/effect-renderer';
+import type {FullscreenEffectModule} from '../../../../api/passes/fullscreen-effect-module';
 
 /**
  * ORIGINAL LICENCE

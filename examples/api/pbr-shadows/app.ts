@@ -11,7 +11,7 @@ import {
   type AnimationProps,
   type Model,
   type Geometry
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {
   createPBRModel,
   createPBRSurfaceModel,

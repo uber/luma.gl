@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {ShaderModule} from '../../../lib/shader-module/shader-module';
+import {ShaderModule} from '../../../api/shader-module/shader-module';
 
 import {fp64ify, fp64LowPart, fp64ifyMatrix4} from './fp64-utils';
 import {fp64arithmeticShader} from './fp64-arithmetic-glsl';

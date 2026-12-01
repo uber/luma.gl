@@ -21,7 +21,7 @@ object's material shader rather than a post-processing stage.
 
 ```ts
 import {brightnessContrastEffect, toneMappingEffect} from '@luma.gl/engine/effects';
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 
 const renderer = new EffectRenderer(device, {
   effects: [brightnessContrastEffect, toneMappingEffect]
@@ -87,7 +87,7 @@ depth when the outline should respect occlusion.
 
 ```ts
 import {selectionOutlineEffect} from '@luma.gl/engine/effects';
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 
 const renderer = new EffectRenderer(device, {effects: [selectionOutlineEffect]});
 renderer.resize([width, height]);

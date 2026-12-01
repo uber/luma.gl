@@ -4,7 +4,7 @@
 
 import {Buffer, type PrimitiveTopology} from '@luma.gl/core/api';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
-import {GPUGeometry} from '../../index';
+import {GPUGeometry} from '../../api/index';
 import {GPUTable} from '@luma.gl/graph/gpu-data';
 
 /** Props for exposing one packed GPU table as GPU geometry. */

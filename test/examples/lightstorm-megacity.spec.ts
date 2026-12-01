@@ -4,8 +4,8 @@
 
 import {describe, expect, test} from 'vitest';
 import {Buffer, type Texture} from '@luma.gl/core/api';
-import type {AnimationProps} from '@luma.gl/engine';
-import {CubeGeometry, Model, EffectRenderer} from '@luma.gl/engine';
+import type {AnimationProps} from '@luma.gl/engine/api';
+import {CubeGeometry, Model, EffectRenderer} from '@luma.gl/engine/api';
 import {ClusteredLightGrid, GBuffer, makeDeferredPointLightBufferData} from '@luma.gl/anari';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {Matrix4, radians} from '@math.gl/core/matrix';

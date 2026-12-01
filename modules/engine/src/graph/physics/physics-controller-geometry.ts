@@ -5,19 +5,17 @@
 import {assert} from '@luma.gl/core/api';
 import {Geometry} from '@math.gl/geometry/primitives';
 import {Matrix4} from '@math.gl/core/matrix';
+import {CubeGeometry, IcoSphereGeometry, SphereGeometry} from '../../api/index';
 import {
-  CubeGeometry,
   GroupNode,
-  IcoSphereGeometry,
   ModelNode,
   GeometryNode,
-  SphereGeometry,
   decomposePhysicsTransform,
   JointController,
   type ScenegraphJoint,
   type ScenegraphBounds,
   type ScenegraphNode
-} from '../../index';
+} from '../../scenegraph/index';
 import {
   makeConvexHullGeometry,
   makeTriangleMeshGeometry,

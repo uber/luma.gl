@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {assert, type Device, type CommandEncoder} from '@luma.gl/core/api';
-import {GroupNode, type ScenegraphNode, type ScenegraphBounds} from '../../index';
+import {GroupNode, type ScenegraphNode, type ScenegraphBounds} from '../../scenegraph/index';
 import {
   ScenegraphPhysicsInstance,
   type ScenegraphPhysicsDefinition,

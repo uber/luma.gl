@@ -15,7 +15,7 @@ import {
   EffectRenderer,
   encodeSceneCapturePass,
   type SceneCapturePassDefinition
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {type WBOITPass, type WBOITShaderModuleProps} from './wboit';
 import {wboitResolveEffect, type WBOITResolveBindings} from './wboit-resolve-composite-shader-pass';
 

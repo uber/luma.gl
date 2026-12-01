@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Model, type ModelProps, CubeGeometry, ShaderInputs} from '@luma.gl/engine';
+import {Model, type ModelProps, CubeGeometry, ShaderInputs} from '@luma.gl/engine/api';
 import {DynamicTexture} from '@luma.gl/core/dynamic';
 import type {Device, Texture} from '@luma.gl/core/api';
 import {ShaderModule} from '@luma.gl/shaders/api';

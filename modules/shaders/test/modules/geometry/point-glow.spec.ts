@@ -4,7 +4,7 @@
 
 import {expect, test} from 'vitest';
 import {Buffer, Texture} from '@luma.gl/core/api';
-import {Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
 import {fromHalfFloat, pointGlow, type PointGlowProps} from '@luma.gl/shaders';
 import {getTestDevice} from '@luma.gl/core/test-utils';
 

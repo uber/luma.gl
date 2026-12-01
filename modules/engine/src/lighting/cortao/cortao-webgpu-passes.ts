@@ -10,7 +10,7 @@ import {
   type Sampler,
   type TextureView
 } from '@luma.gl/core/api';
-import {Computation} from '../../compute/computation';
+import {Computation} from '../../api/compute/computation';
 import {createOccluderLookupTable} from './cortao-occluder-lookup-table';
 import {
   getCORTAOFilterPassUniforms,

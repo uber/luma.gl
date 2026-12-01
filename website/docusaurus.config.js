@@ -462,7 +462,7 @@ module.exports = {
       {
         id: 'engine-api-reference',
         name: '@luma.gl/engine generated API',
-        entryPoints: ['../modules/engine/src/index.ts'],
+        entryPoints: ['../modules/engine/src/api/index.ts', '../modules/engine/src/scenegraph/index.ts'],
         tsconfig: '../modules/engine/tsconfig.json',
         out: '../docs/api-reference/generated/engine',
         docsPath: '../docs',
@@ -539,7 +539,7 @@ module.exports = {
             '@luma.gl/engine/gltf-physics': path.resolve(__dirname, '../modules/engine/src/gltf/physics'),
             '@luma.gl/engine/gltf': path.resolve(__dirname, '../modules/engine/src/gltf'),
             '@luma.gl/engine/splats': path.resolve(__dirname, '../modules/engine/src/splats'),
-            '@luma.gl/engine/models': path.resolve(__dirname, '../modules/engine/src/graph/models'),
+            '@luma.gl/engine/models': path.resolve(__dirname, '../modules/engine/src/models'),
             '@luma.gl/engine/physics': path.resolve(__dirname, '../modules/engine/src/graph/physics'),
             '@luma.gl/engine/tables': path.resolve(__dirname, '../modules/engine/src/graph/tables'),
             ..._configuration.resolve.alias

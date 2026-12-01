@@ -13,7 +13,7 @@ import {
   type RenderPipelineParameters,
   type ShaderLayout
 } from '@luma.gl/core/api';
-import {Computation, Model} from '@luma.gl/engine';
+import {Computation, Model} from '@luma.gl/engine/api';
 import {
   DrawCommandBuffer,
   GPUCommandGraph,

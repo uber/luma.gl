@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, Device, Texture} from '@luma.gl/core/api';
-import type {AnimationProps} from '@luma.gl/engine';
+import type {AnimationProps} from '@luma.gl/engine/api';
 import {
   type EffectDefinition,
   type EffectRendererProps,
@@ -14,7 +14,7 @@ import {
   ShaderInputs,
   EffectRenderer,
   SphereGeometry
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {
   hdrBloom,
   clusteredVolumetricLighting,

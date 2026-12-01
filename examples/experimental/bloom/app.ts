@@ -11,7 +11,7 @@ import {
   ClipSpace,
   ShaderInputs,
   EffectRenderer
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {GPUGraphFrame} from '@luma.gl/graph/gpu-graph';
 import {getGPUConvolutionBloomSupport, GPUConvolutionBloom} from '@luma.gl/graph/gpu-effects';
 import type {Panel, SettingsSchema, SettingsState} from '@deck.gl-community/panels';

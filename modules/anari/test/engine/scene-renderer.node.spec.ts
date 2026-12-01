@@ -4,7 +4,7 @@
 
 import {readFileSync} from 'node:fs';
 import type {RenderPass, Texture, TextureFormatColor} from '@luma.gl/core/api';
-import {Geometry} from '@luma.gl/engine';
+import {Geometry} from '@luma.gl/engine/api';
 import {glassTransmission, opticalPointLights} from '@luma.gl/engine/experimental-materials';
 import {
   aBuffer,
@@ -54,7 +54,7 @@ const WEBGL_PLATFORM = {
 
 describe('scene rendering package architecture', () => {
   test('keeps opinionated rendering and PBR factories out of the stable engine', async () => {
-    const engineExports = await import('@luma.gl/engine');
+    const engineExports = await import('@luma.gl/engine/api');
 
     for (const exportName of [
       'SceneRenderer',

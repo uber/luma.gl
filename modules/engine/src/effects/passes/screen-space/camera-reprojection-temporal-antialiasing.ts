@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type EffectDefinition} from '../../../passes/effect-renderer';
+import {type EffectDefinition} from '../../../api/passes/effect-renderer';
 
 import type {Texture} from '@luma.gl/core/api';
-import type {FullscreenEffectModule} from '../../../passes/fullscreen-effect-module';
+import type {FullscreenEffectModule} from '../../../api/passes/fullscreen-effect-module';
 import type {NumberArray16} from '@math.gl/core/types';
 import {copyPass} from './copy-pass';
 import {temporalHelpers} from './screen-space-shader-helpers';

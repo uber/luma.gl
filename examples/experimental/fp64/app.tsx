@@ -6,7 +6,7 @@ import React from 'react';
 import {createRoot, type Root} from 'react-dom/client';
 
 import {luma, type Device, type PresentationContext} from '@luma.gl/core/api';
-import {Model, ShaderInputs} from '@luma.gl/engine';
+import {Model, ShaderInputs} from '@luma.gl/engine/api';
 import {type ShaderModule} from '@luma.gl/shaders/api';
 import {fp64arithmetic} from '@luma.gl/shaders/modules';
 import {webgl2Adapter} from '@luma.gl/core/webgl';

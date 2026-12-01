@@ -3,14 +3,12 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Device} from '@luma.gl/core/api';
+import {CubeGeometry, SphereGeometry, type Geometry} from '@luma.gl/engine/api';
 import {
-  CubeGeometry,
-  SphereGeometry,
   GroupNode,
-  type Geometry,
   type ScenegraphTransformBinding,
   type ScenegraphNode
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/scenegraph';
 import {
   SceneRenderer,
   SceneMeshNode,

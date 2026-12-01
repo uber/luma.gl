@@ -97,7 +97,7 @@ It copies a live DOM subtree into a GPU texture when the canvas receives a brows
 The source element must be a direct child of the same canvas that participates in the HTML-in-Canvas paint cycle.
 
 ```typescript
-import {Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
 import {HTMLTexture} from '@luma.gl/engine/experimental-textures';
 
 HTMLTexture.configureCanvas(canvas);

@@ -4,13 +4,13 @@
 
 import {expect, it} from 'vitest';
 import {Buffer, Texture} from '@luma.gl/core/api';
-import {Model, ShaderInputs} from '@luma.gl/engine';
+import {Model, ShaderInputs} from '@luma.gl/engine/api';
 import {getWebGPUTestDevice, getWebGLTestDevice} from '@luma.gl/core/test-utils';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 import {WgslReflect} from 'wgsl_reflect';
-import {WGSLShaderAssembler} from '../../../shaders/src/lib/shader-assembler';
-import {getFragmentShaderForRenderPass} from '../../../engine/src/passes/get-fragment-shader';
-import {textureTransform} from '../../../engine/src/passes/texture-transform-module';
+import {WGSLShaderAssembler} from '../../../shaders/src/api/shader-assembler';
+import {getFragmentShaderForRenderPass} from '../../../engine/src/api/passes/get-fragment-shader';
+import {textureTransform} from '../../../engine/src/api/passes/texture-transform-module';
 import {
   contactShadowBilateralBlur,
   contactShadowComposite,

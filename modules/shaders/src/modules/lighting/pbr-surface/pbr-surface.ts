@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {NumberArray16} from '@math.gl/core/types';
-import type {ShaderModule} from '../../../lib/shader-module/shader-module';
+import type {ShaderModule} from '../../../api/shader-module/shader-module';
 import {pbrMaterial} from '../pbr-material/pbr-material';
 
 export type PBRSurfaceProps = {

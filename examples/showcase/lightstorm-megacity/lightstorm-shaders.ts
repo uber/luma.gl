@@ -4,7 +4,7 @@
 
 import type {Texture, TextureFormatColor} from '@luma.gl/core/api';
 import {clusteredDeferredLighting} from '@luma.gl/anari';
-import type {EffectDefinition} from '@luma.gl/engine';
+import type {EffectDefinition} from '@luma.gl/engine/api';
 import type {ShaderModule} from '@luma.gl/shaders/api';
 import type {NumberArray16} from '@math.gl/core/types';
 import {

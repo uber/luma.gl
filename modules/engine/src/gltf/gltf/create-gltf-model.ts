@@ -1,4 +1,4 @@
-import {publishedTransforms} from '@luma.gl/engine';
+import {publishedTransforms} from '@luma.gl/engine/scenegraph';
 // luma.gl
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
@@ -19,11 +19,10 @@ import {
   Material,
   MaterialFactory,
   Model,
-  ModelNode,
   type ModelProps,
-  type MorphTargetAttributes,
-  type ScenegraphBounds
-} from '@luma.gl/engine';
+  type MorphTargetAttributes
+} from '@luma.gl/engine/api';
+import {ModelNode, type ScenegraphBounds} from '@luma.gl/engine/scenegraph';
 import {DynamicTexture} from '@luma.gl/core/dynamic';
 import {gpuAnimation, pbrMaterial, skin} from '@luma.gl/shaders';
 import type {NumericArray} from '@math.gl/core/types';
@@ -32,11 +31,11 @@ import type {GLTFCrowdGPUAnimationLayout} from './gltf-gpu-animation';
 import {
   getScenegraphGPUAnimationFrameStride,
   type ScenegraphGPUAnimationModelOptions
-} from '../../animation/scenegraph-gpu-animation-layout';
+} from '../../api/animation/scenegraph-gpu-animation-layout';
 import {
   createScenegraphGPUAnimationStorage,
   ScenegraphGPUAnimationResources
-} from '../../animation/scenegraph-gpu-animation';
+} from '../../api/animation/scenegraph-gpu-animation';
 
 const SHADER = /* WGSL */ `
 struct VertexInputs {

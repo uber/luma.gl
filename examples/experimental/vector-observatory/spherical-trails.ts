@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 import {assert, Buffer, type Device, type RenderPass} from '@luma.gl/core/api';
-import {Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
 import {FlowTrajectoryHistory} from '@luma.gl/graph/gpu-simulation';
 
 /** Camera-independent spherical ribbons, interpolated along short great-circle arcs. */

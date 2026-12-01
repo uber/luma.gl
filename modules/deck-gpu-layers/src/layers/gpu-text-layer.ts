@@ -10,7 +10,7 @@ import {
   type UpdateParameters
 } from '@deck.gl/core';
 import type {RenderPass} from '@luma.gl/core/api';
-import type {Model, ModelProps} from '@luma.gl/engine';
+import type {Model, ModelProps} from '@luma.gl/engine/api';
 import {TextRenderer, type GPUTextData} from '@luma.gl/engine/text';
 import {getTextRendererModel} from '@luma.gl/engine/text-experimental';
 import type {GPUVectorLayerPickingInfo} from './gpu-vector-layer-utils';

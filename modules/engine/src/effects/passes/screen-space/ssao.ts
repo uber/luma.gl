@@ -5,10 +5,10 @@
 import {
   type ConfigurableEffectDefinition,
   type EffectDefinition
-} from '../../../passes/effect-renderer';
+} from '../../../api/passes/effect-renderer';
 
 import type {Texture} from '@luma.gl/core/api';
-import type {FullscreenEffectModule} from '../../../passes/fullscreen-effect-module';
+import type {FullscreenEffectModule} from '../../../api/passes/fullscreen-effect-module';
 import {depthAwareBlur} from './depth-aware-blur';
 import {depthHelpers} from './screen-space-shader-helpers';
 

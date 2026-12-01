@@ -65,7 +65,7 @@
       "@luma.gl/engine/effects": ["./modules/engine/src/effects/index.ts"],
       "@luma.gl/engine/physics": ["./modules/engine/src/graph/physics/index.ts"],
       "@luma.gl/engine/tables": ["./modules/engine/src/graph/tables/index.ts"],
-      "@luma.gl/engine/models": ["./modules/engine/src/graph/models/index.ts"],
+      "@luma.gl/engine/models": ["./modules/engine/src/models/index.ts"],
       "@luma.gl/engine/text": ["./modules/engine/src/text/index.ts"],
       "@luma.gl/engine/text-fonts": ["./modules/engine/src/text/fonts/index.ts"],
       "@luma.gl/engine/text-3d": ["./modules/engine/src/text/text-3d/index.ts"],

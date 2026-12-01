@@ -12,7 +12,7 @@ It internally builds a [`GPUVectorModel`](/docs/api-reference/engine/model) plus
 ## Usage
 
 ```typescript
-import {BufferTransform} from '@luma.gl/engine';
+import {BufferTransform} from '@luma.gl/engine/api';
 
 const transform = new BufferTransform(device, {
   vs: VERTEX_SHADER,

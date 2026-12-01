@@ -5,7 +5,7 @@ import {expect, test, vi} from 'vitest';
 import {ScatterplotLayer, PathLayer} from '@deck.gl/layers';
 import {luma} from '@luma.gl/core/api';
 import {webgl2Adapter} from '@luma.gl/core/webgl';
-import {AnimationLoop} from '@luma.gl/engine';
+import {AnimationLoop} from '@luma.gl/engine/api';
 import {
   BoxGeometry,
   Mesh,

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {resolveEffect} from '../../../../src/passes/effect-renderer';
+import {resolveEffect} from '../../../../src/api/passes/effect-renderer';
 import {hdrBloom as hdrBloomDefinition} from '@luma.gl/engine/effects';
 import {WgslReflect} from 'wgsl_reflect';
 import {expect, it} from 'vitest';

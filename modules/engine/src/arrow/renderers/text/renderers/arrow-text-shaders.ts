@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {ShaderLayout} from '@luma.gl/core/api';
-import {picking, ShaderInputs} from '@luma.gl/engine';
+import {picking, ShaderInputs} from '@luma.gl/engine/api';
 import {ShaderAssembler, type ShaderModule} from '@luma.gl/shaders';
 import {
   makeTextGlyphAlphaGlsl,

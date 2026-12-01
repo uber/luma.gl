@@ -5,11 +5,11 @@ import {Texture, type Device} from '@luma.gl/core/api';
 import {
   CubeGeometry,
   CylinderGeometry,
-  GroupNode,
   SphereGeometry,
   TruncatedConeGeometry,
   type Geometry
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
+import {GroupNode} from '@luma.gl/engine/scenegraph';
 import {SceneMeshNode, SceneRenderer, type SceneMaterial} from '@luma.gl/anari';
 import {Matrix4, Quaternion} from '@math.gl/core/matrix';
 import type {GPUSphereBodyState} from '@luma.gl/graph/gpu-physics';

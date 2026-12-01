@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {FullscreenEffectModule} from '../../../../passes/fullscreen-effect-module';
+import type {FullscreenEffectModule} from '../../../../api/passes/fullscreen-effect-module';
 
 const source = /* wgsl */ `\
 struct inkUniforms {

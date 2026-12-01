@@ -260,7 +260,7 @@ For backend-specific constraints and combined ordering, see
 A representative WebGPU stack is:
 
 ```ts
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 import {
   hdrBloom,
   gtao,

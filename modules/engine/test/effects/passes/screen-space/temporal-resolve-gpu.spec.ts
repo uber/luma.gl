@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {Buffer, Texture} from '@luma.gl/core/api';
-import {FullscreenEffectExecutor} from '../../../../src/passes/fullscreen-effect-executor';
+import {FullscreenEffectExecutor} from '../../../../src/api/passes/fullscreen-effect-executor';
 import {cameraReprojectionTaaResolve, ssrTemporal} from '@luma.gl/engine/effects';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {Matrix4} from '@math.gl/core/matrix';

@@ -1154,7 +1154,7 @@
             "testPattern": "preserves independent collider identities"
           },
           {
-            "file": "modules/engine/test/interactivity/physics.node.spec.ts",
+            "file": "modules/engine/test/api/interactivity/physics.node.spec.ts",
             "testPattern": "preserves each trigger activation"
           },
           {

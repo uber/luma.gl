@@ -4,7 +4,7 @@
 
 import {Buffer, type Device, type RenderBundle, type TextureFormatColor} from '@luma.gl/core/api';
 import {hdrBloom, ssr, toneMappingEffect} from '@luma.gl/engine/effects';
-import type {AnimationProps} from '@luma.gl/engine';
+import type {AnimationProps} from '@luma.gl/engine/api';
 import {
   AnimationLoopTemplate,
   Computation,
@@ -12,7 +12,7 @@ import {
   Model,
   OrbitControls,
   EffectRenderer
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 import {
   decodeGPUIndexPickInfo,
   GPUIndexPickingTarget,

@@ -1226,84 +1226,104 @@
       },
       {
         "type": "category",
-        "label": "Models and frame lifecycle",
-        "items": [
-          "api-reference/engine/shader-inputs",
-          "api-reference/engine/animation-loop",
-          "api-reference/engine/animation-loop-template",
-          "api-reference/engine/clip-space",
-          "api-reference/engine/background-texture-model"
-        ],
+        "label": "/api",
         "link": {
           "type": "doc",
-          "id": "api-reference/engine/model"
-        }
+          "id": "api-reference/engine/entry-points/api"
+        },
+        "items": [
+          {
+            "type": "category",
+            "label": "Models and frame lifecycle",
+            "items": [
+              "api-reference/engine/shader-inputs",
+              "api-reference/engine/animation-loop",
+              "api-reference/engine/animation-loop-template",
+              "api-reference/engine/clip-space",
+              "api-reference/engine/background-texture-model"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/engine/model"
+            }
+          },
+          {
+            "type": "category",
+            "label": "Geometry and dynamic data",
+            "items": [
+              "api-reference/engine/geometry/geometry",
+              "api-reference/engine/geometry/stroke-geometry",
+              "api-reference/engine/geometry/gpu-geometry",
+              "api-reference/engine/dynamic-buffer",
+              "api-reference/engine/dynamic-texture",
+              "api-reference/engine/video-texture",
+              "api-reference/engine/load-image-bitmap"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/engine/geometry/geometries"
+            }
+          },
+          {
+            "type": "category",
+            "label": "Interaction",
+            "items": [
+              "api-reference/engine/orbit-controls",
+              "api-reference/engine/picking-manager"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/engine/sections/interaction-and-scenegraphs"
+            }
+          },
+          {
+            "type": "category",
+            "label": "Animation",
+            "items": [
+              "api-reference/engine/animation/scenegraph-gpu-animation",
+              "api-reference/engine/animation/morph-targets",
+              "api-reference/engine/animation/key-frames",
+              "api-reference/engine/animation/timeline"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/engine/animation/animation-mixer"
+            }
+          },
+          {
+            "type": "category",
+            "label": "Compute and passes",
+            "items": [
+              "api-reference/engine/passes/effect-renderer",
+              "api-reference/engine/compute/swap",
+              "api-reference/engine/compute/computation",
+              "api-reference/engine/compute/buffer-transform",
+              "api-reference/engine/compute/texture-transform"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/engine/sections/compute-and-passes"
+            }
+          },
+          {
+            "type": "doc",
+            "label": "Experimental utilities",
+            "id": "api-reference/engine/experimental/README"
+          }
+        ]
       },
       {
         "type": "category",
-        "label": "Geometry and dynamic data",
-        "items": [
-          "api-reference/engine/geometry/geometry",
-          "api-reference/engine/geometry/stroke-geometry",
-          "api-reference/engine/geometry/gpu-geometry",
-          "api-reference/engine/dynamic-buffer",
-          "api-reference/engine/dynamic-texture",
-          "api-reference/engine/video-texture",
-          "api-reference/engine/load-image-bitmap"
-        ],
+        "label": "/scenegraph",
         "link": {
           "type": "doc",
-          "id": "api-reference/engine/geometry/geometries"
-        }
-      },
-      {
-        "type": "category",
-        "label": "Interaction and scenegraphs",
+          "id": "api-reference/engine/entry-points/scenegraph"
+        },
         "items": [
-          "api-reference/engine/orbit-controls",
-          "api-reference/engine/picking-manager",
           "api-reference/engine/scenegraph/group-node",
           "api-reference/engine/scenegraph/model-node",
           "api-reference/engine/scenegraph/scenegraph-node"
-        ],
-        "link": {
-          "type": "doc",
-          "id": "api-reference/engine/sections/interaction-and-scenegraphs"
-        }
-      },
-      {
-        "type": "category",
-        "label": "Animation",
-        "items": [
-          "api-reference/engine/animation/scenegraph-gpu-animation",
-          "api-reference/engine/animation/morph-targets",
-          "api-reference/engine/animation/key-frames",
-          "api-reference/engine/animation/timeline"
-        ],
-        "link": {
-          "type": "doc",
-          "id": "api-reference/engine/animation/animation-mixer"
-        }
-      },
-      {
-        "type": "category",
-        "label": "Compute and passes",
-        "items": [
-          "api-reference/engine/passes/effect-renderer",
-          "api-reference/engine/compute/swap",
-          "api-reference/engine/compute/computation",
-          "api-reference/engine/compute/buffer-transform",
-          "api-reference/engine/compute/texture-transform"
-        ],
-        "link": {
-          "type": "doc",
-          "id": "api-reference/engine/sections/compute-and-passes"
-        }
-      },
-      {
-        "type": "doc",
-        "label": "Experimental utilities",
-        "id": "api-reference/engine/experimental/README"
+        ]
       },
       {
         "type": "doc",
@@ -1520,11 +1540,6 @@
           "api-reference/engine/lighting/pbr-environment",
           "api-reference/engine/lighting/prefiltered-environment"
         ]
-      },
-      {
-        "type": "doc",
-        "label": "/models",
-        "id": "api-reference/engine/entry-points/models"
       },
       {
         "type": "category",

@@ -11,23 +11,22 @@ import type {
   TextureFormatColor
 } from '@luma.gl/core/api';
 import {multiscaleBloomEffect, hdrBloom, toneMappingEffect} from '@luma.gl/engine/effects';
-import type {AnimationProps, Geometry} from '@luma.gl/engine';
+import type {AnimationProps, Geometry} from '@luma.gl/engine/api';
 import {
   type EffectDefinition,
   AnimationLoopTemplate,
   colorPicking,
   CubeGeometry,
   CylinderGeometry,
-  GroupNode,
   Model,
-  ModelNode,
   OrbitControls,
   PickingManager,
   EffectRenderer,
   ShaderInputs,
   SphereGeometry,
   TruncatedConeGeometry
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
+import {GroupNode, ModelNode} from '@luma.gl/engine/scenegraph';
 import {
   emissiveMaterial,
   emissiveMaterialPlugin,

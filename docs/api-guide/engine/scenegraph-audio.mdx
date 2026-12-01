@@ -19,7 +19,7 @@ examples demonstrate audio processing graphs and environment reverb zones.
 ## Construct a positional emitter
 
 ```ts
-import {AudioController, GroupNode} from '@luma.gl/engine';
+import {AudioController, GroupNode} from '@luma.gl/engine/scenegraph';
 
 const emitterNode = new GroupNode({position: [2, 0, 0]});
 const scene = new GroupNode({children: [emitterNode]});

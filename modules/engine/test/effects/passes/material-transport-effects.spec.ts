@@ -4,7 +4,7 @@
 
 import {Buffer, Texture} from '@luma.gl/core/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {EffectRenderer} from '@luma.gl/engine';
+import {EffectRenderer} from '@luma.gl/engine/api';
 import {
   hybridReflectionsEffect,
   subsurfaceDiffusionEffect,

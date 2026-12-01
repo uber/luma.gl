@@ -28,7 +28,7 @@ For the composition model, see
 Attach modules through an engine class:
 
 ```typescript
-import {Model} from '@luma.gl/engine';
+import {Model} from '@luma.gl/engine/api';
 
 const model = new Model(device, {
   source: wgslSource,

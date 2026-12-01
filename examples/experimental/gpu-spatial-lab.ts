@@ -6,7 +6,12 @@ import './gpu-spatial-lab.css';
 import {GPUCommandGraphDebugPanel} from '../gpu-command-graph-debug-panel';
 
 import {Buffer, type Device} from '@luma.gl/core/api';
-import {AnimationLoopTemplate, Model, OrbitControls, type AnimationProps} from '@luma.gl/engine';
+import {
+  AnimationLoopTemplate,
+  Model,
+  OrbitControls,
+  type AnimationProps
+} from '@luma.gl/engine/api';
 import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {GPUCommandGraphInspector} from '@luma.gl/graph/gpu-graph/diagnostics';
 import {GPUReduction} from '@luma.gl/graph/gpu-primitives';

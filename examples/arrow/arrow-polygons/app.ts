@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Device} from '@luma.gl/core/api';
-import type {AnimationProps} from '@luma.gl/engine';
-import {AnimationLoopTemplate} from '@luma.gl/engine';
+import type {AnimationProps} from '@luma.gl/engine/api';
+import {AnimationLoopTemplate} from '@luma.gl/engine/api';
 import {ArrowPolygonRenderer, type ArrowPolygonRendererPickingInfo} from '@luma.gl/engine/arrow';
 import type {ArrowPolygonViewState} from './arrow-polygon-data';
 import {ArrowPolygonDataSource} from './arrow-polygon-data-source';

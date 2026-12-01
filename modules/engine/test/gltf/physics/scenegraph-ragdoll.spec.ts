@@ -4,7 +4,7 @@
 
 import {Buffer} from '@luma.gl/core/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GroupNode, JointController, SkinController} from '@luma.gl/engine';
+import {GroupNode, JointController, SkinController} from '@luma.gl/engine/scenegraph';
 import {
   makeRigidBodyJointsFromScenegraph,
   ScenegraphPhysicsSession,

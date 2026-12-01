@@ -634,7 +634,7 @@ import {
   AnimationLoopTemplate,
   makeAnimationLoop,
   type AnimationProps
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
 
 class SceneLoop extends AnimationLoopTemplate {
   readonly anariDevice: ANARIDevice;

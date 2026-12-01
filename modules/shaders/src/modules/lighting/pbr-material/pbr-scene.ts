@@ -4,7 +4,7 @@
 
 import type {NumberArray2, NumberArray16} from '@math.gl/core/types';
 
-import {ShaderModule} from '../../../lib/shader-module/shader-module';
+import {ShaderModule} from '../../../api/shader-module/shader-module';
 
 /** Portable scene tone-mapping modes shared by the GLSL and WGSL PBR implementations. */
 export const PBR_TONE_MAP_MODE = {

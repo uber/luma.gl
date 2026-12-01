@@ -7,7 +7,7 @@ import {
   type AudioDefinition,
   type AudioNodeBinding,
   type AudioEnvironmentDefinition
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/scenegraph';
 import type {GLTFScenegraphs} from './create-scenegraph-from-gltf';
 
 type GraphSourceProperties = {

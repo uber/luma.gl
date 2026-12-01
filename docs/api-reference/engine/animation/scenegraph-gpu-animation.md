@@ -16,15 +16,14 @@ import {
   AnimationClip,
   AnimationMixer,
   AnimationTrack,
-  GroupNode,
   MixerAnimationClip,
   ScenegraphAnimator,
   ScenegraphGPUAnimationResources,
   bakeScenegraphGPUAnimation,
   getScenegraphGPUPlaybackClip,
-  makeNodeAnimationBinding,
   planScenegraphGPUAnimation
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/api';
+import {GroupNode, makeNodeAnimationBinding} from '@luma.gl/engine/scenegraph';
 
 const node = new GroupNode();
 const clip = new AnimationClip({

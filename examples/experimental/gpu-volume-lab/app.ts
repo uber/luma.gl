@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Device} from '@luma.gl/core/api';
-import {AnimationLoopTemplate, type AnimationProps} from '@luma.gl/engine';
+import {AnimationLoopTemplate, type AnimationProps} from '@luma.gl/engine/api';
 import {VOLUME_LAB_INFO_HTML, VolumeLabUserInterface} from './app-ui';
 import {makeVolumeLabDataset, type VolumeLabDataset} from './volume-lab-data';
 import {VolumeLabEngine} from './volume-lab-engine';

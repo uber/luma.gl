@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {ShaderModule} from '@luma.gl/shaders';
-import type {ConfigurableEffectDefinition} from '../../../../passes/effect-renderer';
+import type {ConfigurableEffectDefinition} from '../../../../api/passes/effect-renderer';
 
 /** Options for styling a layer with a shadow derived from its alpha. */
 export type DropShadowProps = {

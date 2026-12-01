@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {PickingInfo} from '@deck.gl/core';
-import type {Model} from '@luma.gl/engine';
+import type {Model} from '@luma.gl/engine/api';
 import type {ShaderModule} from '@luma.gl/shaders';
 
 /** Deck draw parameters that preserve the Arrow renderers' alpha blending defaults. */

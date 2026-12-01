@@ -11,8 +11,8 @@ import {
   type TextureView
 } from '@luma.gl/core/api';
 import {getPBREnvironmentBindings} from './pbr-environment';
-import {ClipSpace} from '../models/clip-space';
-import {ShaderInputs} from '../shader-inputs';
+import {ClipSpace} from '../api/models/clip-space';
+import {ShaderInputs} from '../api/shader-inputs';
 import {
   PBR_ENVIRONMENT_FRAGMENT_GLSL,
   PBR_ENVIRONMENT_FRAGMENT_WGSL,

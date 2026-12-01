@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {GroupNode, JointController, type ScenegraphJoint} from '@luma.gl/engine';
+import {GroupNode, JointController, type ScenegraphJoint} from '@luma.gl/engine/scenegraph';
 import {makeRigidBodyJointsFromScenegraph} from '@luma.gl/engine/physics';
 import {Matrix4} from '@math.gl/core/matrix';
 import {

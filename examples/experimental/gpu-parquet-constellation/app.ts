@@ -4,7 +4,7 @@
 
 import {ParquetSource} from '@loaders.gl/tables/parquet/bundled';
 import {Buffer, type Device, type Framebuffer} from '@luma.gl/core/api';
-import {AnimationLoopTemplate, Model} from '@luma.gl/engine';
+import {AnimationLoopTemplate, Model} from '@luma.gl/engine/api';
 import {
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
@@ -17,7 +17,7 @@ import {
   planGPUParquetEncodedPageBatch,
   type GPUParquetDecodedPage
 } from '@luma.gl/graph/gpu-parse';
-import type {AnimationProps} from '@luma.gl/engine';
+import type {AnimationProps} from '@luma.gl/engine/api';
 import {
   PARQUET_CONSTELLATION_COLUMNS,
   type ParquetConstellationColumn

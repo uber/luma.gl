@@ -4,27 +4,27 @@
 
 // SHADER MODULE API
 
-import './lib/shader-module/shader-module.spec';
-import './lib/shader-module/shader-module-dependencies.spec';
-import './lib/shader-module/project-layout-regression.spec';
+import './api/shader-module/shader-module.spec';
+import './api/shader-module/shader-module-dependencies.spec';
+import './api/shader-module/project-layout-regression.spec';
 
 // utils
-import './lib/glsl-utils/get-shader-info.spec';
-import './lib/glsl-utils/shader-utils.spec';
-import './lib/uniform-types.spec';
+import './glsl/get-shader-info.spec';
+import './glsl/shader-utils.spec';
+import './api/utils/uniform-types.spec';
 
 // shader transpilation
-import './lib/preprocessor/preprocessor.spec';
-import './lib/shader-transpiler/transpile-shader.spec';
+import './api/preprocessor/preprocessor.spec';
+import './api/shader-transpiler/transpile-shader.spec';
 
 // shader generation
-import './lib/generator/generate-shader.spec';
+import './api/shader-generator/generate-shader.spec';
 
 // SHADER ASSEMBLY
 
-import './lib/shader-assembly/inject-shader.spec';
-import './lib/shader-assembly/assemble-shaders.spec';
-import './lib/shader-assembler.spec';
+import './api/shader-assembly/inject-shader.spec';
+import './api/shader-assembly/assemble-shaders.spec';
+import './api/shader-assembler.spec';
 
 // SHADER MODULE LIBRARY
 

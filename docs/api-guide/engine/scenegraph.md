@@ -99,7 +99,7 @@ with its ancestors during traversal. Nodes can also carry application metadata i
 `userData`; metadata does not automatically create rendering or simulation behavior.
 
 ```ts
-import {GroupNode} from '@luma.gl/engine';
+import {GroupNode} from '@luma.gl/engine/scenegraph';
 
 const hinge = new GroupNode({id: 'hinge'});
 const door = new GroupNode({id: 'door', children: [hinge]});
@@ -210,7 +210,7 @@ An instanced model can remain one renderable scenegraph node while providing all
 transforms for aggregate bounds:
 
 ```ts
-import {GroupNode, ModelNode} from '@luma.gl/engine';
+import {GroupNode, ModelNode} from '@luma.gl/engine/scenegraph';
 
 const switches = new ModelNode({
   model: switchModel,

@@ -5,7 +5,7 @@
 // Adapted from THREE.js TextGeometry (https://github.com/mrdoob/three.js/) under the MIT License.
 
 // eslint-disable-next-line import/no-unresolved
-import {Geometry, type GeometryProps} from '@luma.gl/engine';
+import {Geometry, type GeometryProps} from '@luma.gl/engine/api';
 import {extrudeShapes, type ExtrudeOptions} from './extrude';
 import {Font, type TextLayoutOptions} from './font';
 import type {Text3DBounds} from './glyph-atlas';

@@ -4,7 +4,7 @@
 
 import {Buffer, Texture, type CommandEncoder, type Device} from '@luma.gl/core/api';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
-import {CubeGeometry, EffectRenderer, Model} from '@luma.gl/engine';
+import {CubeGeometry, EffectRenderer, Model} from '@luma.gl/engine/api';
 import {gtao, ssr} from '@luma.gl/engine/effects';
 import type {ShaderModule} from '@luma.gl/shaders';
 import {Matrix4} from '@math.gl/core/matrix';

@@ -11,7 +11,7 @@ cascaded directional maps, spot arrays, point-light maps, and the samplers used 
 ## Usage
 
 ```ts
-import {Model, ShaderInputs} from '@luma.gl/engine';
+import {Model, ShaderInputs} from '@luma.gl/engine/api';
 import {ShadowMapRenderer, shadow} from '@luma.gl/anari';
 
 const renderer = new ShadowMapRenderer(device, {quality: 'balanced'});

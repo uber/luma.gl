@@ -5,13 +5,13 @@
 import {parseGLTFMetadata} from '../parsers/parse-gltf-metadata';
 import {parseGLTFJointDeclarations} from '../parsers/parse-gltf-joints';
 import {Device} from '@luma.gl/core/api';
+import {Material} from '@luma.gl/engine/api';
 import {
   GroupNode,
-  Material,
   ModelNode,
   JointController,
   BillboardController
-} from '@luma.gl/engine';
+} from '@luma.gl/engine/scenegraph';
 import {GLTFPostprocessed} from '../types/gltf-postprocessed-schema';
 import {Light} from '@luma.gl/shaders';
 import {parseGLTF, type ParseGLTFOptions} from '../parsers/parse-gltf';
@@ -22,7 +22,7 @@ import {
 } from '../../scenegraph/controllers/punctual-light-controller';
 import {GLTFAnimator} from './gltf-animator';
 import {parseGLTFSkins} from './gltf-skin';
-import {SkinController, MaterialVariants} from '@luma.gl/engine';
+import {SkinController, MaterialVariants} from '@luma.gl/engine/scenegraph';
 import {parseGLTFAnimations} from '../parsers/parse-gltf-animations';
 import type {GLTFAnimation} from './animations/animations';
 import {
@@ -66,7 +66,7 @@ export type GLTFScenegraphs = {
   /** Opt-in camera-facing scene traversal using resolved runtime node bindings. */
   billboards: BillboardController | null;
   /** Metadata associated with source asset and scene resources. */
-  metadata: import('@luma.gl/engine').SceneMetadata;
+  metadata: import('@luma.gl/engine/scenegraph').SceneMetadata;
   /** Shared physical joint declarations, separate from skeletal skinning. */
   joints: JointController;
   jointIssues: {code: string; path: string; message: string}[];
@@ -296,7 +296,7 @@ export function createScenegraphsFromGLTF(
         if (node instanceof ModelNode) {
           modelNodes.add(node);
           const variants = node.userData['gltfMaterialVariants'] as
-            | import('@luma.gl/engine').PrimitiveMaterialVariants
+            | import('@luma.gl/engine/scenegraph').PrimitiveMaterialVariants
             | undefined;
           if (variants?.defaultMaterial) ownedMaterials.add(variants.defaultMaterial);
           for (const mapping of variants?.mappings.values() || []) {

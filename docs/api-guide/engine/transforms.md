@@ -45,7 +45,7 @@ owns the input/output resources and submission lifecycle.
 caller-owned `ComputePass`.
 
 ```ts
-import {Computation} from '@luma.gl/engine';
+import {Computation} from '@luma.gl/engine/api';
 
 const computation = new Computation(device, {
   source: computeShader,
@@ -72,7 +72,7 @@ outputs into buffers. It is useful when an existing WebGL 2 workflow needs buffe
 processing, but it is not a portable substitute for general WebGPU compute.
 
 ```ts
-import {BufferTransform} from '@luma.gl/engine';
+import {BufferTransform} from '@luma.gl/engine/api';
 
 const transform = new BufferTransform(device, {
   vs: vertexShader,

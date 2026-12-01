@@ -33,34 +33,34 @@
       "require": "./dist/index.cjs"
     },
     "./api": {
-      "types": "./dist/api.d.ts",
-      "import": "./dist/api.js",
-      "require": "./dist/api.cjs"
+      "types": "./dist/api/index.d.ts",
+      "import": "./dist/api/index.js",
+      "require": "./dist/api/index.cjs"
     },
     "./modules": {
-      "types": "./dist/modules.d.ts",
-      "import": "./dist/modules.js",
-      "require": "./dist/modules.cjs"
+      "types": "./dist/modules/index.d.ts",
+      "import": "./dist/modules/index.js",
+      "require": "./dist/modules/index.cjs"
     },
     "./plugins": {
-      "types": "./dist/plugins.d.ts",
-      "import": "./dist/plugins.js",
-      "require": "./dist/plugins.cjs"
+      "types": "./dist/plugins/index.d.ts",
+      "import": "./dist/plugins/index.js",
+      "require": "./dist/plugins/index.cjs"
     },
     "./wgsl": {
-      "types": "./dist/wgsl.d.ts",
-      "import": "./dist/wgsl.js",
-      "require": "./dist/wgsl.cjs"
+      "types": "./dist/wgsl/index.d.ts",
+      "import": "./dist/wgsl/index.js",
+      "require": "./dist/wgsl/index.cjs"
     },
     "./glsl": {
-      "types": "./dist/glsl.d.ts",
-      "import": "./dist/glsl.js",
-      "require": "./dist/glsl.cjs"
+      "types": "./dist/glsl/index.d.ts",
+      "import": "./dist/glsl/index.js",
+      "require": "./dist/glsl/index.cjs"
     },
     "./types": {
-      "types": "./dist/types.d.ts",
-      "import": "./dist/types.js",
-      "require": "./dist/types.cjs"
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/types/index.js",
+      "require": "./dist/types/index.cjs"
     }
   },
   "files": [

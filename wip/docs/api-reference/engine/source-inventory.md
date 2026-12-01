@@ -1,6 +1,6 @@
 # Engine API Reference Inventory
 
-Source of truth: `modules/engine/src/index.ts`
+Source of truth: `modules/engine/src/api/index.ts`
 
 ## Current primary exports now covered in live docs
 

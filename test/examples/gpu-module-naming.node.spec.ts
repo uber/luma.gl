@@ -202,6 +202,7 @@ describe('experimental GPU module naming', () => {
         readFileSync(path.join(process.cwd(), 'modules', moduleName, 'package.json'), 'utf8')
       ) as {exports: Record<string, unknown>};
       const importsWithoutSidebarEntries = new Set([
+        '@luma.gl/engine/models',
         '@luma.gl/core/test-utils-legacy',
         '@luma.gl/core/webgl-constants',
         '@luma.gl/core/webgl-debug',

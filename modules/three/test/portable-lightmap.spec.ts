@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Geometry} from '@luma.gl/engine';
+import {Geometry} from '@luma.gl/engine/api';
 import {createLightmapAtlas} from '@luma.gl/engine/lighting';
 import {exportPortableLightmap} from '../../../examples/api/lightmap-baking/portable-bake';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';

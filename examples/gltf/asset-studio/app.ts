@@ -5,7 +5,7 @@
 import {load} from '@loaders.gl/core';
 import {ImageLoader} from '@loaders.gl/images/image/bundled';
 import {RenderPass, log} from '@luma.gl/core/api';
-import {type AnimationLoopMode, AnimationProps, ClipSpace} from '@luma.gl/engine';
+import {type AnimationLoopMode, AnimationProps, ClipSpace} from '@luma.gl/engine/api';
 import {loadPBREnvironment, type PBREnvironment} from '@luma.gl/engine/gltf';
 import {type LightingProps} from '@luma.gl/shaders/modules';
 import {
