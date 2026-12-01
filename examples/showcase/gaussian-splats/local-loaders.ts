@@ -343,6 +343,10 @@ export function getLocalGaussianSplatLoadersConfiguration(
   const loadersRoot = window.__lumaGaussianSplatsLocalLoadersRoot?.replace(/\/+$/, '') || '';
   const loaderBundleUrl = window.__lumaGaussianSplatsLoaderBundleUrl;
   const sceneId = parameters.get('scene') || defaultScene || 'train';
+  const customSourceUrl = parameters.get('source');
+  const customSourcePath = customSourceUrl
+    ? new URL(customSourceUrl, window.location.href).pathname.toLowerCase()
+    : '';
   const loaderMode: LocalGaussianSplatLoadersConfiguration['loaderMode'] =
     requestedLoaderMode === 'local' ? 'local' : 'bundled';
   if (loaderMode === 'local') {
@@ -355,12 +359,12 @@ export function getLocalGaussianSplatLoadersConfiguration(
     !GAUSSIAN_SPLAT_SOURCE_CATALOG.some(
       scene => scene.id === sceneId && scene.sourceUrl.endsWith('.spz')
     ) &&
-    !parameters.get('source')?.toLowerCase().split('?')[0].endsWith('.glb')
+    !customSourcePath.endsWith('.glb') &&
+    !customSourcePath.endsWith('.spz')
   ) {
     return undefined;
   }
 
-  const customSourceUrl = parameters.get('source');
   if (customSourceUrl) {
     const sourceFormat = getGaussianSplatSourceFormat(customSourceUrl);
     return {
@@ -1178,11 +1182,7 @@ async function loadLocalGaussianSplatLoaderModules(
     configuration.sourceFormat === 'RAD'
       ? 'RADSourceLoader'
       : `${configuration.sourceFormat}Loader`;
-  if (
-    configuration.loaderMode === 'bundled' &&
-    configuration.sourceFormat === 'SPZ' &&
-    (configuration.sceneId === 'sparkling-water' || !configuration.loaderBundleUrl)
-  ) {
+  if (configuration.loaderMode === 'bundled' && configuration.sourceFormat === 'SPZ') {
     const [coreModule, {SPZLoader}] = await Promise.all([
       import('@loaders.gl/core'),
       import('@loaders.gl/splats/spz/bundled')

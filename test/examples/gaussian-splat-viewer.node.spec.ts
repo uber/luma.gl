@@ -448,13 +448,37 @@ describe('published Gaussian splat viewer', () => {
       expectedBatchCount: 1
     });
 
+    installViewerWindow(`?source=${encodeURIComponent(sparklingWater!.sourceUrl)}`);
+    delete window.__lumaGaussianSplatsLoaderBundleUrl;
+    expect(getLocalGaussianSplatLoadersConfiguration()).toMatchObject({
+      loaderMode: 'bundled',
+      sceneId: 'custom',
+      sourceFormat: 'SPZ',
+      sourceUrl: sparklingWater!.sourceUrl
+    });
+
     expect(GAUSSIAN_SPLAT_SOURCE_CATALOG.map(scene => scene.id)).toEqual(
       expect.arrayContaining(['train', 'drjohnson', 'playroom', 'truck', 'coit', 'train-github'])
     );
   });
 
-  test('opens the degree-four sample even with an older site bundle and no native zstd', async () => {
-    installViewerWindow('?scene=sparkling-water');
+  test.each([
+    'catalog scene',
+    'custom URL'
+  ])('opens the degree-four SPZ via %s when the site bundle is configured and native zstd is unavailable', async selection => {
+    const sample = GAUSSIAN_SPLAT_SOURCE_CATALOG.find(scene => scene.id === 'sparkling-water')!;
+    const search =
+      selection === 'catalog scene'
+        ? '?scene=sparkling-water'
+        : `?source=${encodeURIComponent(sample.sourceUrl)}`;
+    const bundle = pathToFileURL(
+      path.join(process.cwd(), 'website/static/standalone-examples/gaussian-splats/loaders-gl.mjs')
+    ).href;
+    installViewerWindow(search, {__lumaGaussianSplatsLoaderBundleUrl: bundle});
+    Object.assign(window.location, {
+      href: `file:///gaussian-splat-viewer.html${search}`,
+      origin: 'null'
+    });
     vi.stubGlobal('DecompressionStream', undefined);
     // One Zstandard-compressed SPZ v4 splat, with coefficient 71 set to 0.5.
     const bytes = Uint8Array.from(
