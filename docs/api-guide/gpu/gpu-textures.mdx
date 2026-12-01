@@ -11,7 +11,21 @@ Choose a texture's dimensions, format, and usage before allocating it. An image 
 
 Use a sampled texture for shader reads. Add render attachment usage if a pass will write into it. Recreate a size-dependent texture when its dimensions change. See [Commands, passes, and presentation](./gpu-commands.md#draw-to-a-texture) for a framebuffer example.
 
-Textures offer a set of methods to read and write texture data
+To upload an `ImageBitmap` for sampling, allocate a texture with the dimensions of the bitmap and copy its pixels.
+
+```ts
+import {Texture} from '@luma.gl/core';
+
+const texture = device.createTexture({
+  width: bitmap.width,
+  height: bitmap.height,
+  format: 'rgba8unorm',
+  usage: Texture.SAMPLE | Texture.COPY_DST | Texture.RENDER
+});
+texture.copyExternalImage({image: bitmap});
+```
+
+Choose a transfer method based on where the pixels live.
 
 | Method | Description |
 | --- | --- |
@@ -153,7 +167,14 @@ non-video textures. A single video frame can be copied into such a texture with
 `Texture.copyExternalImage()`.
 
 Use `VideoTexture` when the application owns a live video source and wants luma.gl to update the
-binding as frames are observed:
+binding as frames arrive. For an `HTMLVideoElement` named `video`, bind the same wrapper across draws.
+
+```ts
+import {Model, VideoTexture} from '@luma.gl/engine';
+
+const videoTexture = new VideoTexture(device, {source: video});
+const model = new Model(device, {source, bindings: {videoTexture}});
+```
 
 `VideoTexture` also accepts caller-owned `VideoFrame` objects, which is useful for decoded or
 timeline-selected frames:

@@ -11,6 +11,8 @@ import {CoreDocsTabs} from '@site/src/components/docs/core-docs-tabs';
 
 A Core application creates resources on a device, records commands that use them, and submits those commands to the GPU. Keep resources such as buffers and pipelines across frames. Create a new pass for each unit of work. If you want luma.gl to manage geometry, shader inputs, and draw state for you, start with the [Engine guide](/docs/api-guide/engine).
 
+See [WebGPU vs WebGL](../background/webgpu-vs-webgl.md) for the capabilities and limits of each backend.
+
 ## Create a device
 
 ```ts

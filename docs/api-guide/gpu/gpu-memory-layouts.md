@@ -100,4 +100,4 @@ rather than a `wgsl-vertex` memory layout.
 
 Compute pipelines use storage bindings. They read raw storage values, so normalized formats are not decoded unless the compute shader does that work explicitly.
 
-Use the [bindings guide](./gpu-bindings.md) for named resources, explicit groups, and backend differences. For columnar Arrow data, see [GPU data and Arrow](/docs/api-reference/graph/arrow).
+Use the [bindings guide](./gpu-bindings.md) for named resources, explicit groups, and backend differences. For columnar Arrow data, see [GPU data and Arrow](../../api-reference/graph/arrow/README.mdx).
