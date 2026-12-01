@@ -5,9 +5,9 @@
 // shaders exports
 
 export type {
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   PlatformInfo
-} from './assembler';
+} from './api';
 export type {ShaderBindingDebugRow} from './lib/shader-assembly/wgsl-binding-debug';
 export {
   scanWGSLInterface,
@@ -17,101 +17,101 @@ export {
 // ShaderModules
 
 export type {
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   ShaderModule
-} from './assembler';
+} from './api';
 export type {
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   ResolvedShaderPlugins,
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   ResolvedShaderPluginInterStageVariable,
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   ShaderPlugin,
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   ShaderPluginInterStageVariable,
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   ShaderPluginInterStageVariableInterpolation
-} from './assembler';
+} from './api';
 export type {
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   ShaderModuleUniformValue,
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   UniformTypes
-} from './assembler';
+} from './api';
 
 export {
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   initializeShaderModule,
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   initializeShaderModules
-} from './assembler';
+} from './api';
 export {
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   getShaderModuleUniforms
-} from './assembler';
+} from './api';
 export {
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   getShaderModuleDependencies
-} from './assembler';
+} from './api';
 export {
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   checkShaderModuleDeprecations
-} from './assembler';
+} from './api';
 export {
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   mergeShaderPluginModules,
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   resolveShaderPlugins
-} from './assembler';
+} from './api';
 export type {
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   GLSLUniformBlockInfo,
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   ShaderModuleUniformLayoutStage,
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   ShaderModuleUniformLayoutValidationResult
-} from './assembler';
+} from './api';
 export {
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   getGLSLUniformBlocks,
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   getShaderModuleUniformBlockFields,
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   getShaderModuleUniformBlockName,
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   getShaderModuleUniformLayoutValidationResult,
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   validateShaderModuleUniformLayout,
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   warnIfGLSLUniformBlocksAreNotStd140
-} from './assembler';
+} from './api';
 
 export {
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   getShaderModuleSource
-} from './assembler';
+} from './api';
 
 export {resolveModules as _resolveModules} from './lib/shader-module/shader-module-dependencies';
 
 // ShaderAssembler
 export {
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   ShaderAssembler,
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   GLSLShaderAssembler,
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   WGSLShaderAssembler
-} from './assembler';
+} from './api';
 export type {
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   ShaderInjectionTarget
-} from './assembler';
+} from './api';
 export type {
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   ShaderInjection,
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   ResolvedShaderInjection
-} from './assembler';
+} from './api';
 
 // SHADER HELPERS
 
@@ -136,15 +136,15 @@ export {assembleGLSLShaderPair} from './lib/shader-assembly/assemble-shaders';
 export {combineInjects} from './lib/shader-assembly/shader-injections';
 
 export type {
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   ShaderTranspiler,
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   ShaderTranspileProps,
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   ShaderTranspileResult,
-  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  /** @deprecated Import from `@luma.gl/shaders/api`. */
   ShaderTranspilerEntryPoints
-} from './assembler';
+} from './api';
 
 export {
   /** @deprecated Import from @luma.gl/shaders/modules. */

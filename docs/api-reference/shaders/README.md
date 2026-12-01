@@ -68,7 +68,7 @@ for a provider/consumer example with GLSL and WGSL variants. Then read
 
 | Import path | Use it for |
 | --- | --- |
-| [`@luma.gl/shaders/assembler`](entry-points/assembler.md) | Define modules and plugins and assemble shader programs. |
+| [`@luma.gl/shaders/api`](entry-points/api.md) | Define modules and plugins and assemble shader programs. |
 | [`@luma.gl/shaders/modules`](entry-points/modules.md) | Use built-in shader code for math, color, lighting, and depth filtering. |
 | [`@luma.gl/shaders/plugins`](entry-points/plugins.md) | Extend host shaders with predefined filtering and clipping plugins. |
 | [`@luma.gl/shaders/glsl`](entry-points/glsl.md) | Assemble and inspect GLSL. |

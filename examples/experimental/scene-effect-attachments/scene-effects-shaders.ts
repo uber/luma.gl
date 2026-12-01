@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {EffectDefinition} from '@luma.gl/engine';
-import type {ShaderModule} from '@luma.gl/shaders/assembler';
+import type {ShaderModule} from '@luma.gl/shaders/api';
 
 /** Transform and surface color for one mesh in the scene attachment example. */
 export const sceneEffectsUniforms = {

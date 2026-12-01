@@ -43,7 +43,7 @@ import {
   zoomBlur
 } from '@luma.gl/engine/effects';
 import type {EffectDefinition} from '@luma.gl/engine';
-import type {ShaderModule} from '@luma.gl/shaders/assembler';
+import type {ShaderModule} from '@luma.gl/shaders/api';
 
 export type EffectCategory =
   | 'Color & Tone'

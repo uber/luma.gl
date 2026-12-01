@@ -5,7 +5,7 @@
 import {Buffer} from '@luma.gl/core/api';
 import {AnimationLoopTemplate, AnimationProps, Model} from '@luma.gl/engine';
 import type {ClipPluginProps} from '@luma.gl/shaders/plugins';
-import {GLSLShaderAssembler, WGSLShaderAssembler} from '@luma.gl/shaders/assembler';
+import {GLSLShaderAssembler, WGSLShaderAssembler} from '@luma.gl/shaders/api';
 import {clipPlugin} from '@luma.gl/shaders/plugins';
 import type {SettingsChangeDescriptor, SettingsSchema} from '@deck.gl-community/panels';
 import {

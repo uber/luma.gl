@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {EffectDefinition} from '@luma.gl/engine';
-import type {ShaderModule} from '@luma.gl/shaders/assembler';
+import type {ShaderModule} from '@luma.gl/shaders/api';
 
 /** Composites the gallery layer over a neutral opaque color. */
 const module = {

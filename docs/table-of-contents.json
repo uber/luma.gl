@@ -262,10 +262,10 @@
       },
       {
         "type": "category",
-        "label": "/assembler",
+        "label": "/api",
         "link": {
           "type": "doc",
-          "id": "api-reference/shaders/entry-points/assembler"
+          "id": "api-reference/shaders/entry-points/api"
         },
         "items": [
           "api-reference/shaders/shader-assembler",

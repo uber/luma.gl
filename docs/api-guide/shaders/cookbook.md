@@ -55,7 +55,7 @@ Pass this assembler to the model through its `shaderAssembler` prop. The applica
 ## Inject source
 
 ```ts
-import type {ShaderPlugin} from '@luma.gl/shaders/assembler';
+import type {ShaderPlugin} from '@luma.gl/shaders/api';
 
 const fade: ShaderPlugin = {
   name: 'fade',

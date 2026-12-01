@@ -14,7 +14,7 @@ import {
   Model,
   ShaderInputs
 } from '@luma.gl/engine';
-import type {ShaderModule} from '@luma.gl/shaders/assembler';
+import type {ShaderModule} from '@luma.gl/shaders/api';
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {makeMultiCanvasLayout} from './app-ui';

@@ -5,7 +5,7 @@
 import {Buffer} from '@luma.gl/core/api';
 import {AnimationLoopTemplate, AnimationProps, Model, ShaderInputs} from '@luma.gl/engine';
 import type {NumberArray3} from '@math.gl/core/types';
-import type {ShaderModule} from '@luma.gl/shaders/assembler';
+import type {ShaderModule} from '@luma.gl/shaders/api';
 import {ShaderModulesInfoHtml} from './app-ui';
 
 const {source1, source2, vs1, fs1, vs2, fs2, color} = getShaderSources();

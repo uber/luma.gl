@@ -22,7 +22,7 @@ import {
   indexPicking,
   type PickingManager
 } from '@luma.gl/engine';
-import {ShaderModule} from '@luma.gl/shaders/assembler';
+import {ShaderModule} from '@luma.gl/shaders/api';
 import {dirlight} from '@luma.gl/shaders/modules';
 import {getGPUDataBuffersForLayout, GPURenderable, GPUTable} from '@luma.gl/graph/gpu-data';
 import {GPUTableModel} from '@luma.gl/engine/tables';

@@ -15,7 +15,7 @@ Choose an effect and adjust its parameters to see a shader pass update the sourc
 
 ```ts
 import {EffectRenderer, type EffectDefinition} from '@luma.gl/engine';
-import type {ShaderModule} from '@luma.gl/shaders/assembler';
+import type {ShaderModule} from '@luma.gl/shaders/api';
 
 const vignette = {
   name: 'vignette',

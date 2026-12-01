@@ -16,7 +16,7 @@ import {
   makeRandomGenerator
 } from '@luma.gl/engine';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
-import {type ShaderModule} from '@luma.gl/shaders/assembler';
+import {type ShaderModule} from '@luma.gl/shaders/api';
 import {picking} from '@luma.gl/shaders/modules';
 import * as arrow from 'apache-arrow';
 import {TRANSFORM_INFO_HTML} from './app-ui';

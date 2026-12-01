@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {type ShaderLayout} from '@luma.gl/core/api';
-import {type ShaderModule} from '@luma.gl/shaders/assembler';
+import {type ShaderModule} from '@luma.gl/shaders/api';
 import {TAU} from './arrow-temporal-starfield-data';
 
 type TemporalStarfieldUniforms = {

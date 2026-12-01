@@ -32,10 +32,10 @@
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
     },
-    "./assembler": {
-      "types": "./dist/assembler.d.ts",
-      "import": "./dist/assembler.js",
-      "require": "./dist/assembler.cjs"
+    "./api": {
+      "types": "./dist/api.d.ts",
+      "import": "./dist/api.js",
+      "require": "./dist/api.cjs"
     },
     "./modules": {
       "types": "./dist/modules.d.ts",

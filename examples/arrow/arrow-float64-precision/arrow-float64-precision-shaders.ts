@@ -4,7 +4,7 @@
 
 import type {ShaderLayout} from '@luma.gl/core/api';
 import {ShaderInputs} from '@luma.gl/engine';
-import type {ShaderModule} from '@luma.gl/shaders/assembler';
+import type {ShaderModule} from '@luma.gl/shaders/api';
 
 export const PRECISION_PATH_SHADER_LAYOUT = {
   attributes: [

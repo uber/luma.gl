@@ -41,7 +41,7 @@ configured instance through `shaderAssembler` to each model or computation that 
 
 Import `GLSLShaderAssembler` from `@luma.gl/shaders/glsl` and `WGSLShaderAssembler` from
 `@luma.gl/shaders/wgsl`. The shared `ShaderAssembler` contract can be imported as a type from
-`@luma.gl/shaders/assembler` or either language entry. Each language entry loads its own assembler and assembly backend;
+`@luma.gl/shaders/api` or either language entry. Each language entry loads its own assembler and assembly backend;
 shared modules, injection targets, uniforms and transpiler contracts retain their existing behavior.
 The WGSL entry also retains `scanWGSLInterface` and exports WGSL binding diagnostics.
 
@@ -50,7 +50,7 @@ Construct and pass a language-specific assembler; there is no global default fac
 ## Usage
 
 ```typescript
-import {resolveShaderPlugins, type ShaderPlugin} from '@luma.gl/shaders/assembler';
+import {resolveShaderPlugins, type ShaderPlugin} from '@luma.gl/shaders/api';
 import {GLSLShaderAssembler} from '@luma.gl/shaders/glsl';
 import {WGSLShaderAssembler} from '@luma.gl/shaders/wgsl';
 
@@ -138,7 +138,7 @@ glslShaderAssembler.addShaderInjectionTarget(target);
 wgslShaderAssembler.addShaderInjectionTarget(target);
 ```
 
-Import `ShaderInjectionTarget` from `@luma.gl/shaders/assembler`. `stage` is `vertex` or `fragment`.
+Import `ShaderInjectionTarget` from `@luma.gl/shaders/api`. `stage` is `vertex` or `fragment`.
 Each language implementation supplies `parameters` without parentheses and optional
 `header` and `footer` source around injected code. Set `returnType` to a GLSL or
 WGSL type to return a value. Omit it (or use `void`) for a target with no return value.
@@ -278,7 +278,7 @@ can register an adapter. These imports belong to the application:
 
 ```typescript
 import {transpileSlang, transpileSlangWGSL} from '@luma.gl/slang';
-import {type ShaderTranspiler} from '@luma.gl/shaders/assembler';
+import {type ShaderTranspiler} from '@luma.gl/shaders/api';
 
 const slangTranspiler: ShaderTranspiler = {
   name: 'slang',
@@ -331,7 +331,7 @@ assembly `injectionTargets` or plugin `injectionTargets`. Pass the same `ShaderI
 application-level `inject` or plugin `injections`:
 
 ```typescript
-import type {ShaderInjection} from '@luma.gl/shaders/assembler';
+import type {ShaderInjection} from '@luma.gl/shaders/api';
 
 const injections: ShaderInjection[] = [{
   stage: 'fragment',
