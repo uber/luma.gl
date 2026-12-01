@@ -4,8 +4,8 @@
 
 import type {Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import {GPUCommandGraph, GraphVectorView, type GraphDataView} from './gpu-command-graph';
-import {createGPUComputeCommandNode, type GPUCommandNode} from './gpu-command-node';
+import {GPUCommandGraph, GPUGraphVectorView, type GPUGraphDataView} from './gpu-command-graph';
+import {createGPUComputeCommandNode, type GPUCommandGraphNode} from './gpu-command-node';
 import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from './gpu-dispatch-utils';
 import {getViewBinding, getViewElementOffset, validatePackedView} from './graph-data-view-utils';
 import {GPUScalar, getGPUScalarWGSLLoad, getGPUValueArenaWGSLBinding} from './gpu-scalar';
@@ -15,10 +15,10 @@ import {setGPUComputeDispatchWorkgroups} from './gpu-command-dispatch-metadata';
 const WORKGROUP_SIZE = 256;
 export type GPUVectorScalarMADDProps = {
   id?: string;
-  input: GraphDataView<'float32'> | GraphVectorView<'float32'>;
+  input: GPUGraphDataView<'float32'> | GPUGraphVectorView<'float32'>;
   scale: GPUScalar<'float32'>;
-  addend: GraphDataView<'float32'> | GraphVectorView<'float32'>;
-  output: GraphDataView<'float32'> | GraphVectorView<'float32'>;
+  addend: GPUGraphDataView<'float32'> | GPUGraphVectorView<'float32'>;
+  output: GPUGraphDataView<'float32'> | GPUGraphVectorView<'float32'>;
   gate?: GPUScalarDispatchGate;
 };
 /** Broadcast MADD: `output[i] = scale * input[i] + addend[i]`. */
@@ -40,12 +40,12 @@ export class GPUVectorScalarMADD {
   }
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
+  ): readonly GPUCommandGraphNode<Parameters>[] {
     const {input, scale, addend, output, gate} = this.props;
     if (
-      input instanceof GraphVectorView ||
-      addend instanceof GraphVectorView ||
-      output instanceof GraphVectorView
+      input instanceof GPUGraphVectorView ||
+      addend instanceof GPUGraphVectorView ||
+      output instanceof GPUGraphVectorView
     ) {
       return alignGraphVectorViews(graph, [input, addend, output]).flatMap(
         ([inputChunk, addendChunk, outputChunk], index) =>

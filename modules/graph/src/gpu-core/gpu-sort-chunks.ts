@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {GPUCommandGraph} from './gpu-command-graph';
-import type {GPUCommandNode} from './gpu-command-node';
+import type {GPUCommandGraphNode} from './gpu-command-node';
 import {GPUSort, getGPUSortCommandNodesWithDispatchLimit} from './gpu-sort';
 import {alignGraphVectorViews} from './graph-vector-view-utils';
 import {createTransientView, getViewElementOffset} from './graph-data-view-utils';
@@ -15,8 +15,8 @@ export function getChunkedSortNodes<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   sort: GPUSort,
   maximum: number
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const spans = alignGraphVectorViews(graph, [sort.keys, sort.values]);
   const outputs = alignGraphVectorViews(graph, [sort.outputKeys, sort.outputValues]);
   const sorted = spans.map(([keys, values], index) => {

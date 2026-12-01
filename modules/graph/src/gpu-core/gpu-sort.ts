@@ -3,14 +3,14 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {setGPUComputeDispatchWorkgroups} from './gpu-command-dispatch-metadata';
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
 import {type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import {
   GPUCommandGraph,
-  type GraphBufferUse,
-  type GraphDataView,
-  GraphVectorView
+  type GPUGraphBufferUse,
+  type GPUGraphDataView,
+  GPUGraphVectorView
 } from './gpu-command-graph';
 import {getGraphVectorData} from './graph-vector-view-utils';
 import {getChunkedSortNodes} from './gpu-sort-chunks';
@@ -48,13 +48,13 @@ export type GPUSortProps = {
   /** Prefix for generated graph node and transient resource IDs. */
   id?: string;
   /** Packed unsigned sort keys. */
-  keys: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  keys: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Packed payload values paired row-for-row with `keys`. */
-  values: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  values: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Caller-owned sorted key destination. */
-  outputKeys: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  outputKeys: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Caller-owned payload destination permuted with the keys. */
-  outputValues: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  outputValues: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Requested implementation. Defaults to `'auto'`. */
   algorithm?: GPUSortAlgorithm;
   /** Requested final order. Defaults to `'ascending'`. */
@@ -80,13 +80,13 @@ export class GPUSort {
   /** Prefix for generated graph node and transient resource IDs. */
   readonly id: string;
   /** Packed unsigned sort keys. */
-  readonly keys: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  readonly keys: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Packed payload values paired with the keys. */
-  readonly values: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  readonly values: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Caller-owned sorted key destination. */
-  readonly outputKeys: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  readonly outputKeys: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Caller-owned sorted payload destination. */
-  readonly outputValues: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  readonly outputValues: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Algorithm requested by the caller. */
   readonly algorithm: GPUSortAlgorithm;
   /** Final key ordering. */
@@ -158,8 +158,8 @@ export class GPUSort {
    */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     nodes.push(
       ...getGPUSortCommandNodesWithDispatchLimit(
         this,
@@ -177,7 +177,7 @@ export function getGPUSortCommandNodesWithDispatchLimit<Parameters>(
   sort: GPUSort,
   graph: GPUCommandGraph<Parameters>,
   maxComputeWorkgroupsPerDimension: number
-): readonly GPUCommandNode<Parameters>[] {
+): readonly GPUCommandGraphNode<Parameters>[] {
   for (const view of [sort.keys, sort.values, sort.outputKeys, sort.outputValues]) {
     for (const chunk of getGraphVectorData(view)) {
       if (chunk.buffer.graph !== graph)
@@ -186,7 +186,7 @@ export function getGPUSortCommandNodesWithDispatchLimit<Parameters>(
   }
   if (
     [sort.keys, sort.values, sort.outputKeys, sort.outputValues].some(
-      view => view instanceof GraphVectorView
+      view => view instanceof GPUGraphVectorView
     )
   ) {
     return getChunkedSortNodes(graph, sort, maxComputeWorkgroupsPerDimension);
@@ -195,18 +195,18 @@ export function getGPUSortCommandNodesWithDispatchLimit<Parameters>(
 }
 
 type AtomicSort = Omit<GPUSort, 'keys' | 'values' | 'outputKeys' | 'outputValues'> & {
-  keys: GraphDataView<'uint32'>;
-  values: GraphDataView<'uint32'>;
-  outputKeys: GraphDataView<'uint32'>;
-  outputValues: GraphDataView<'uint32'>;
+  keys: GPUGraphDataView<'uint32'>;
+  values: GPUGraphDataView<'uint32'>;
+  outputKeys: GPUGraphDataView<'uint32'>;
+  outputValues: GPUGraphDataView<'uint32'>;
 };
 
 function getAtomicSortNodes<Parameters>(
   sort: AtomicSort,
   graph: GPUCommandGraph<Parameters>,
   maxComputeWorkgroupsPerDimension: number
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
 
   if (sort.keys.length === 0) {
     return nodes;
@@ -253,12 +253,12 @@ function validateSeparateWritableBuffers(sort: GPUSort): void {
 function addCopyPairPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   sort: AtomicSort,
-  inputKeys: GraphDataView<'uint32'> = sort.keys,
-  inputValues: GraphDataView<'uint32'> = sort.values,
+  inputKeys: GPUGraphDataView<'uint32'> = sort.keys,
+  inputValues: GPUGraphDataView<'uint32'> = sort.values,
   identifier = 'copy-pair',
   dispatchLayout: GPUBoundedDispatchLayout = {x: 1, y: 1, z: 1}
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const source = /* wgsl */ `
 const ELEMENT_COUNT: u32 = ${sort.keys.length}u;
 const KEYS_OFFSET: u32 = ${getViewElementOffset(inputKeys)}u;
@@ -308,8 +308,8 @@ function addBitonicSort<Parameters>(
   sort: AtomicSort,
   dispatchLayout: GPUBoundedDispatchLayout,
   maxComputeWorkgroupsPerDimension: number
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const paddedLength = getNextPowerOfTwo(sort.keys.length);
   if (paddedLength <= BITONIC_WORKGROUP_SIZE) {
     nodes.push(...addLocalBitonicSortPass(graph, sort, paddedLength));
@@ -363,8 +363,8 @@ function addLocalBitonicSortPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   sort: AtomicSort,
   paddedLength: number
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const descending = sort.direction === 'descending';
   const useSubgroups =
     getGPUShaderSubgroupStrategy(graph.device, {requiresSubgroupId: true}) === 'subgroups';
@@ -516,11 +516,11 @@ function getSubgroupLocalBitonicShader(): string {
 function addBitonicInitializePass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   sort: AtomicSort,
-  indices: GraphDataView<'uint32'>,
+  indices: GPUGraphDataView<'uint32'>,
   paddedLength: number,
   dispatchLayout: GPUBoundedDispatchLayout
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const source = /* wgsl */ `
 const INVALID_INDEX: u32 = ${INVALID_INDEX}u;
 const LOGICAL_LENGTH: u32 = ${sort.keys.length}u;
@@ -554,13 +554,13 @@ const INDICES_OFFSET: u32 = ${getViewElementOffset(indices)}u;
 function addBitonicStagePass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   sort: AtomicSort,
-  indicesIn: GraphDataView<'uint32'>,
-  indicesOut: GraphDataView<'uint32'>,
+  indicesIn: GPUGraphDataView<'uint32'>,
+  indicesOut: GPUGraphDataView<'uint32'>,
   paddedLength: number,
   stage: BitonicStage,
   dispatchLayout: GPUBoundedDispatchLayout
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const descending = sort.direction === 'descending';
   const source = /* wgsl */ `
 const INVALID_INDEX: u32 = ${INVALID_INDEX}u;
@@ -630,10 +630,10 @@ fn comes_before(leftIndex: u32, rightIndex: u32) -> bool {
 function addBitonicGatherPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   sort: AtomicSort,
-  indices: GraphDataView<'uint32'>,
+  indices: GPUGraphDataView<'uint32'>,
   dispatchLayout: GPUBoundedDispatchLayout
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const source = /* wgsl */ `
 const LOGICAL_LENGTH: u32 = ${sort.keys.length}u;
 const KEYS_OFFSET: u32 = ${getViewElementOffset(sort.keys)}u;
@@ -688,8 +688,8 @@ function addRadixSort<Parameters>(
   sort: AtomicSort,
   dispatchLayout: GPUBoundedDispatchLayout,
   maxComputeWorkgroupsPerDimension: number
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const digitCount = Math.ceil(sort.keyBits / RADIX_DIGIT_BITS);
   const workgroupCount = Math.ceil(sort.keys.length / RADIX_WORKGROUP_SIZE);
   const scratchKeys =
@@ -771,14 +771,14 @@ function addRadixSort<Parameters>(
 function addRadixHistogramPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   sort: AtomicSort,
-  keys: GraphDataView<'uint32'>,
-  histogram: GraphDataView<'uint32'>,
+  keys: GPUGraphDataView<'uint32'>,
+  histogram: GPUGraphDataView<'uint32'>,
   bitOffset: number,
   digitBits: number,
   workgroupCount: number,
   dispatchLayout: GPUBoundedDispatchLayout
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const bucketCount = 2 ** digitBits;
   const descending = sort.direction === 'descending';
   const source = /* wgsl */ `
@@ -839,17 +839,17 @@ var<workgroup> digitCounts: array<atomic<u32>, ${bucketCount}>;
 function addRadixScatterPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   sort: AtomicSort,
-  keys: GraphDataView<'uint32'>,
-  values: GraphDataView<'uint32'>,
-  offsets: GraphDataView<'uint32'>,
-  outputKeys: GraphDataView<'uint32'>,
-  outputValues: GraphDataView<'uint32'>,
+  keys: GPUGraphDataView<'uint32'>,
+  values: GPUGraphDataView<'uint32'>,
+  offsets: GPUGraphDataView<'uint32'>,
+  outputKeys: GPUGraphDataView<'uint32'>,
+  outputValues: GPUGraphDataView<'uint32'>,
   bitOffset: number,
   digitBits: number,
   workgroupCount: number,
   dispatchLayout: GPUBoundedDispatchLayout
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const bucketCount = 2 ** digitBits;
   const descending = sort.direction === 'descending';
   const source = /* wgsl */ `
@@ -956,12 +956,12 @@ function addKernelPass<GraphParameters>(
   props: {
     id: string;
     source: string;
-    resources: GraphBufferUse[];
-    bindings: Record<string, GraphDataView>;
+    resources: GPUGraphBufferUse[];
+    bindings: Record<string, GPUGraphDataView>;
     dispatchLayout: GPUBoundedDispatchLayout;
   }
-): readonly GPUCommandNode<GraphParameters>[] {
-  const nodes: GPUCommandNode<GraphParameters>[] = [];
+): readonly GPUCommandGraphNode<GraphParameters>[] {
+  const nodes: GPUCommandGraphNode<GraphParameters>[] = [];
   const node = createGPUComputeCommandNode<GraphParameters>({
     id: props.id,
     resources: props.resources,

@@ -51,7 +51,7 @@ graph.add(new GPUConvolution({
 }));
 ```
 
-All three values accept packed `GraphDataView<'float32'>` or `GraphVectorView<'float32'>` views
+All three values accept packed `GPUGraphDataView<'float32'>` or `GPUGraphVectorView<'float32'>` views
 belonging to the target graph. The
 input and output contain at least `width * height` row-major values. The kernel contains at least
 `kernelWidth * kernelHeight` values. Input, kernel, and output use separate graph buffers, and both

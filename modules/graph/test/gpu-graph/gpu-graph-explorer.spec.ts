@@ -8,7 +8,7 @@ import {
   decodeGPUIndexPickInfo,
   INDEX_PICKING_READBACK_BYTE_LENGTH
 } from '../../src/gpu-core/gpu-index-picking-target';
-import {type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
+import {type GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import type {GPUVector} from '@luma.gl/graph/gpu-data';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {expect, it, vi} from 'vitest';
@@ -889,7 +889,7 @@ function executeAnalysis(device: Device, explorer: GPUGraphExplorerAnimationLoop
   device.submit(encoder.finish());
 }
 
-async function readUint32View(view: GraphDataView<'uint32'>): Promise<number[]> {
+async function readUint32View(view: GPUGraphDataView<'uint32'>): Promise<number[]> {
   const buffer = view.buffer.defaultBuffer;
   if (!(buffer instanceof Buffer)) throw new Error('Expected a resident diagnostic buffer');
   const bytes = await buffer.readAsync(

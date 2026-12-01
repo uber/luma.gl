@@ -4,9 +4,9 @@
 
 import type {Device, TextureFormat} from '@luma.gl/core';
 import type {
-  GraphBufferHandle,
-  GraphDataView,
-  GraphTextureView
+  GPUGraphBufferHandle,
+  GPUGraphDataView,
+  GPUGraphTextureView
 } from '../gpu-core/gpu-command-graph';
 import {validatePackedUint32View, validatePackedView} from '../gpu-core/graph-data-view-utils';
 import type {
@@ -20,7 +20,7 @@ import type {
 export const RASTER_WORKGROUP_DIMENSION = 8;
 export const MAXIMUM_RASTER_PIXEL_COUNT = 0xffffffff;
 
-export type RasterResourceOwner = GraphBufferHandle['graph'];
+export type RasterResourceOwner = GPUGraphBufferHandle['graph'];
 
 /** Validates an explicit two-dimensional grid without allocating GPU resources. */
 export function validateRasterMetadata(metadata: GPURasterMetadata, label: string): number {
@@ -108,7 +108,7 @@ export function validateRasterBand(
 
 /** Validates one packed scalar view with exactly one row per raster pixel. */
 export function validateRasterScalarView(
-  view: GraphDataView,
+  view: GPUGraphDataView,
   format: GPURasterScalarFormat,
   pixelCount: number,
   label: string
@@ -121,7 +121,7 @@ export function validateRasterScalarView(
 
 /** Validates one non-owning source-aligned uint32 validity mask. */
 export function validateRasterValidityView(
-  view: GraphDataView,
+  view: GPUGraphDataView,
   pixelCount: number,
   label: string
 ): void {
@@ -133,7 +133,7 @@ export function validateRasterValidityView(
 
 /** Requires exactly one selected 2D mip and array layer with a matching scalar format. */
 export function validateRasterTextureView(
-  view: GraphTextureView,
+  view: GPUGraphTextureView,
   format: GPURasterScalarFormat,
   label: string
 ): void {
@@ -191,7 +191,7 @@ export function getRasterDispatchSize(
 /** Rejects a packed view whose aligned binding would exceed the current device limit. */
 export function assertRasterStorageBindingFits(
   device: Device,
-  view: GraphDataView,
+  view: GPUGraphDataView,
   label: string
 ): void {
   // Shared graph bindings are rounded down to the portable 256-byte storage alignment.

@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
 import {type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import {GPUCommandGraph, type GraphBufferUse, type GraphDataView} from './gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphBufferUse, type GPUGraphDataView} from './gpu-command-graph';
 import type {GPUBVHBoundsView} from './gpu-bvh';
 import {
   createTransientView,
@@ -24,9 +24,9 @@ export type GPUBVHView = {
   leafCapacity: number;
   nodeMinima: GPUBVHBoundsView;
   nodeMaxima: GPUBVHBoundsView;
-  nodeChildren: GraphDataView<'uint32x2'>;
-  leafIds: GraphDataView<'uint32'>;
-  overflow: GraphDataView<'uint32'>;
+  nodeChildren: GPUGraphDataView<'uint32x2'>;
+  leafIds: GPUGraphDataView<'uint32'>;
+  overflow: GPUGraphDataView<'uint32'>;
 };
 
 /** Bounds predicate evaluated during BVH traversal. */
@@ -41,17 +41,17 @@ export type GPUBVHQueryProps = {
   /** Node intersection rule. */
   kind: GPUBVHQueryKind;
   /** Packed point or minima/maxima query, mutable between graph encodings. */
-  query: GraphDataView<'float32'>;
+  query: GPUGraphDataView<'float32'>;
   /** Caller-owned capacity-bounded stable leaf IDs. */
-  output: GraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
   /** Caller-owned row receiving the full stored-tree match count. */
-  count: GraphDataView<'uint32'>;
+  count: GPUGraphDataView<'uint32'>;
   /** Caller-owned row receiving source-tree or output-capacity overflow. */
-  overflow: GraphDataView<'uint32'>;
+  overflow: GPUGraphDataView<'uint32'>;
   /** Optional source-ID-addressed result mask, cleared on every encoding. */
-  outputMask?: GraphDataView<'uint32'>;
+  outputMask?: GPUGraphDataView<'uint32'>;
   /** Optional row receiving the number of active nodes whose bounds were tested. */
-  visitedCount?: GraphDataView<'uint32'>;
+  visitedCount?: GPUGraphDataView<'uint32'>;
 };
 
 /**
@@ -65,12 +65,12 @@ export class GPUBVHQuery {
   readonly id: string;
   readonly bvh: GPUBVHView;
   readonly kind: GPUBVHQueryKind;
-  readonly query: GraphDataView<'float32'>;
-  readonly output: GraphDataView<'uint32'>;
-  readonly count: GraphDataView<'uint32'>;
-  readonly overflow: GraphDataView<'uint32'>;
-  readonly outputMask?: GraphDataView<'uint32'>;
-  readonly visitedCount?: GraphDataView<'uint32'>;
+  readonly query: GPUGraphDataView<'float32'>;
+  readonly output: GPUGraphDataView<'uint32'>;
+  readonly count: GPUGraphDataView<'uint32'>;
+  readonly overflow: GPUGraphDataView<'uint32'>;
+  readonly outputMask?: GPUGraphDataView<'uint32'>;
+  readonly visitedCount?: GPUGraphDataView<'uint32'>;
   readonly dimension: 2 | 3;
   readonly nodeCount: number;
   readonly internalNodeCount: number;
@@ -118,8 +118,8 @@ export class GPUBVHQuery {
   /** Adds initialization and level-ordered traversal without submission or readback. */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     const views = [
       this.bvh.nodeMinima,
       this.bvh.nodeMaxima,
@@ -175,9 +175,9 @@ function validateIndexView(query: GPUBVHQuery): void {
 function addInitializePass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   query: GPUBVHQuery,
-  activeNodes: GraphDataView<'uint32'>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  activeNodes: GPUGraphDataView<'uint32'>
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const maskBinding = query.outputMask
     ? '@group(0) @binding(4) var<storage, read_write> outputMask: array<u32>;'
     : '';
@@ -220,16 +220,16 @@ ${visitedBinding}
     ${query.visitedCount ? 'visitedCount[VISITED_OFFSET] = 1u;' : ''}
   }
 }`;
-  const resources: GraphBufferUse[] = [
+  const resources: GPUGraphBufferUse[] = [
     {buffer: activeNodes, usage: 'storage-write'},
     {buffer: query.bvh.overflow, usage: 'storage-read'},
     {buffer: query.count, usage: 'storage-write'},
     {buffer: query.overflow, usage: 'storage-write'},
     ...(query.outputMask
-      ? ([{buffer: query.outputMask, usage: 'storage-write'}] as GraphBufferUse[])
+      ? ([{buffer: query.outputMask, usage: 'storage-write'}] as GPUGraphBufferUse[])
       : []),
     ...(query.visitedCount
-      ? ([{buffer: query.visitedCount, usage: 'storage-write'}] as GraphBufferUse[])
+      ? ([{buffer: query.visitedCount, usage: 'storage-write'}] as GPUGraphBufferUse[])
       : [])
   ];
   nodes.push(
@@ -257,10 +257,10 @@ ${visitedBinding}
 function addTraversalLevelPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   query: GPUBVHQuery,
-  activeNodes: GraphDataView<'uint32'>,
+  activeNodes: GPUGraphDataView<'uint32'>,
   depth: number
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const firstNode = 2 ** depth - 1;
   const levelNodeCount = 2 ** depth;
   const leafLevel = depth === query.levelCount - 1;
@@ -396,7 +396,7 @@ fn finite(value: f32) -> bool {
         {buffer: query.bvh.nodeChildren, usage: 'storage-read'},
         {buffer: query.query, usage: 'storage-read'},
         ...(query.visitedCount
-          ? ([{buffer: query.visitedCount, usage: 'storage-read-write'}] as GraphBufferUse[])
+          ? ([{buffer: query.visitedCount, usage: 'storage-read-write'}] as GPUGraphBufferUse[])
           : [])
       ],
       bindings: {
@@ -444,8 +444,8 @@ function validateDisjointViews(query: GPUBVHQuery): void {
 function addOutputMaskPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   query: GPUBVHQuery
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const source = /* wgsl */ `
 const OUTPUT_CAPACITY: u32 = ${query.output.length}u;
 const MASK_LENGTH: u32 = ${query.outputMask!.length}u;
@@ -534,12 +534,12 @@ function addKernelPass<Parameters>(
   props: {
     id: string;
     source: string;
-    resources: GraphBufferUse[];
-    bindings: Record<string, GraphDataView>;
+    resources: GPUGraphBufferUse[];
+    bindings: Record<string, GPUGraphDataView>;
     dispatchCount: number;
   }
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   nodes.push(
     createGPUComputeCommandNode<Parameters>({
       id: props.id,

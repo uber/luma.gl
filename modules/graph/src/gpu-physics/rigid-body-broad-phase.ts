@@ -7,9 +7,9 @@ import {Kernel} from '../execution/compute/kernel';
 import {
   type GPUCommandGraph,
   type GPUCommandGraphComputeExecutable,
-  type GraphDataView
+  type GPUGraphDataView
 } from '../gpu-core/gpu-command-graph';
-import {createGPUComputeCommandNode, type GPUCommandNode} from '../gpu-core/gpu-command-node';
+import {createGPUComputeCommandNode, type GPUCommandGraphNode} from '../gpu-core/gpu-command-node';
 import {GPUSort} from '../gpu-core/gpu-sort';
 import {
   createTransientView,
@@ -22,20 +22,20 @@ import {
 
 export type GPURigidBodyBroadPhaseProps = {
   id?: string;
-  minima: GraphDataView<'float32x3'>;
-  maxima: GraphDataView<'float32x3'>;
+  minima: GPUGraphDataView<'float32x3'>;
+  maxima: GPUGraphDataView<'float32x3'>;
   /** Optional lower-16-bit body ID and bit-16 dynamic flag; suppress self/static pairs. */
   /** Equal contiguous collider domains. Different domains never produce pairs. */
   partitionSize?: number;
   /** GPU compact instance queue produced by the rigid-body ensemble scheduler. */
-  activeInstances?: GraphDataView<'uint32'>;
+  activeInstances?: GPUGraphDataView<'uint32'>;
   /** Optional initially zeroed persistent bucket storage for clearing only previously touched buckets. */
-  bucketState?: GraphDataView<'uint32'>;
-  objectMetadata?: GraphDataView<'uint32'>;
+  bucketState?: GPUGraphDataView<'uint32'>;
+  objectMetadata?: GPUGraphDataView<'uint32'>;
   /** Canonical source-row pairs. Order is unspecified; each pair occurs once. */
-  pairs: GraphDataView<'uint32x2'>;
+  pairs: GPUGraphDataView<'uint32x2'>;
   /** Eight uint32 words; see decodeRigidBodyBroadPhaseDiagnostics. */
-  diagnostics: GraphDataView<'uint32'>;
+  diagnostics: GPUGraphDataView<'uint32'>;
   /** Smallest cell size. Larger shapes select coarser power-of-two levels. */
   minimumCellSize?: number;
   /** Bound dense or adversarial traversal, with explicit incomplete-query diagnostics. */
@@ -136,7 +136,7 @@ export class GPURigidBodyBroadPhase {
 
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
+  ): readonly GPUCommandGraphNode<Parameters>[] {
     const {minima, maxima, pairs, diagnostics} = this.props;
     const count = minima.length;
     const keys = createTransientView(graph, `${this.id}-keys`, 'uint32', count);
@@ -306,7 +306,7 @@ export class GPURigidBodyBroadPhase {
 
 function makeBroadPhaseShader(
   props: GPURigidBodyBroadPhaseProps,
-  views: Record<string, GraphDataView>
+  views: Record<string, GPUGraphDataView>
 ): string {
   const names = Object.keys(views);
   const offsets = Object.fromEntries(names.map(name => [name, getViewElementOffset(views[name])]));

@@ -7,7 +7,7 @@ import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import {
   type CompiledGPUCommandGraph,
   GPUCommandGraph,
-  type GraphDataView
+  type GPUGraphDataView
 } from '../../src/gpu-core/gpu-command-graph';
 import {DrawCommandBuffer} from '../../src/gpu-core/draw-command-buffer';
 import {GPUGridIndex} from '../../src/gpu-core/gpu-grid-index';
@@ -709,7 +709,7 @@ function importView<T extends 'float32x2' | 'float32' | 'uint32'>(
   buffer: Buffer,
   format: T,
   length: number
-): GraphDataView<T> {
+): GPUGraphDataView<T> {
   const handle = graph.importBuffer(
     {id, byteLength: buffer.byteLength, usage: buffer.usage},
     buffer

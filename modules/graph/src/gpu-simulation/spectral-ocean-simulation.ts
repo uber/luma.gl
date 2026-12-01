@@ -22,7 +22,7 @@ import {
 import {
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
-  type GraphDataView
+  type GPUGraphDataView
 } from '../gpu-core/gpu-command-graph';
 import {makeSpectralOceanInitialSpectrum} from './spectral-ocean-initial-spectrum';
 import {
@@ -151,8 +151,8 @@ export type GPUStepSpectralOceanProps<Parameters = SpectralOceanSimulationEncode
 
 /** Borrowed displacement and normal/foam records for consumers in the same graph. */
 export type GPUStepSpectralOceanResult = {
-  readonly displacement: GraphDataView<'float32x4'>;
-  readonly normalFoam: GraphDataView<'float32x4'>;
+  readonly displacement: GPUGraphDataView<'float32x4'>;
+  readonly normalFoam: GPUGraphDataView<'float32x4'>;
   readonly resolution: number;
 };
 

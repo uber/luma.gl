@@ -5,7 +5,7 @@
 import {expect, test, vi} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {GPUScanUint64} from '../../src/gpu-core/gpu-uint64-scan';
-import {GraphVectorView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUGraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {BatchConformanceFixture} from './batch-conformance-utils';
 
 test('uint64 scan validates every chunk, capacities, ownership, and writable aliases', () => {
@@ -41,14 +41,14 @@ test('uint64 scan validates every chunk, capacities, ownership, and writable ali
       /separate buffers/
     );
     if (!('data' in props.outputLow)) throw new Error('Expected vector fixture');
-    const duplicate = new GraphVectorView({
+    const duplicate = new GPUGraphVectorView({
       ...props.outputLow,
       length: 4,
       valueLength: 4,
       data: [props.outputLow.data[0], props.outputLow.data[0]]
     });
     expect(() => new GPUScanUint64({...props, outputLow: duplicate})).toThrow(/must not overlap/);
-    const spareForeign = new GraphVectorView({
+    const spareForeign = new GPUGraphVectorView({
       ...props.outputLow,
       length: 6,
       valueLength: 6,

@@ -5,12 +5,7 @@
 import {expect, test, vi} from 'vitest';
 import {Buffer, Texture, type Device, type TextureView} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {
-  GPUGraph,
-  GPUFullscreenDrawOperation,
-  GPUCopyOperation,
-  GPUExpressionOperation
-} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, gpuDrawFullscreen, gpuCopy, gpuExpression} from '@luma.gl/graph/gpu-graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 import {compileColorAdjustment} from '../../../../examples/v10/gpu-simple-graph/src/color-adjustment';
 
@@ -55,7 +50,7 @@ for (const simple of [false, true]) {
       ['scratch-three', 'result']
     ]) {
       graph.add(
-        new GPUFullscreenDrawOperation({
+        gpuDrawFullscreen.bind({
           id: 'effect',
           inputs: {imageTexture: input},
           samplers: {imageSampler: {}},
@@ -119,7 +114,7 @@ for (const simple of [false, true]) {
     graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
     graph.addInput('overlay', {type: 'texture', format: 'rgba8unorm'});
     graph.add(
-      new GPUFullscreenDrawOperation({
+      gpuDrawFullscreen.bind({
         inputs: {imageTexture: 'image', overlayTexture: 'overlay'},
         samplers: {nearestSampler: {}, linearSampler: {minFilter: 'linear', magFilter: 'linear'}},
         output: 'result',
@@ -254,9 +249,9 @@ for (const simple of [false, true]) {
     graph.addInput('gain', {type: 'scalar', format: 'float32'});
     graph.addInput('offset', {type: 'scalar', format: 'sint32'});
     graph.addInput('blue', {type: 'scalar', format: 'uint32'});
-    graph.add(new GPUExpressionOperation({output: 'effectiveGain', expression: 'gain * 2'}));
+    graph.add(gpuExpression.bind({output: 'effectiveGain', expression: 'gain * 2'}));
     graph.add(
-      new GPUFullscreenDrawOperation({
+      gpuDrawFullscreen.bind({
         inputs: {imageTexture: 'image'},
         samplers: {imageSampler: {}},
         parameters: {gain: 'effectiveGain', offset: 'offset', blue: 'blue'},
@@ -272,7 +267,7 @@ for (const simple of [false, true]) {
       }`
       })
     );
-    graph.add(new GPUCopyOperation({input: 'filtered', output: 'result'}));
+    graph.add(gpuCopy.bind({input: 'filtered', output: 'result'}));
     const compiled = graph.compile<{result: Texture}>(device);
     const image = makeImage(device, 4);
     const allocate = vi.spyOn(device, 'createTexture');
@@ -304,7 +299,7 @@ for (const simple of [false, true]) {
     const graph = simple ? new GPUSimpleGraph() : new GPUGraph();
     graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
     graph.add(
-      new GPUFullscreenDrawOperation({
+      gpuDrawFullscreen.bind({
         inputs: {imageTexture: 'image'},
         samplers: {imageSampler: {}},
         output: 'result',

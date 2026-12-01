@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUCommandNode} from './gpu-command-node';
+import type {GPUCommandGraphNode} from './gpu-command-node';
 import type {GPUCommandGraph} from './gpu-command-graph';
 import {getViewElementOffset} from './graph-data-view-utils';
 import {
@@ -56,11 +56,11 @@ export class GPUMatVec {
 
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
+  ): readonly GPUCommandGraphNode<Parameters>[] {
     const matrices = getDenseChunks(graph, this.matrix, this.rows * this.columns);
     const vectors = getDenseChunks(graph, this.vector, this.columns);
     const outputs = getDenseChunks(graph, this.output, this.rows);
-    const nodes: GPUCommandNode<Parameters>[] = [];
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     for (const output of outputs) {
       if (!this.columns) {
         nodes.push(

@@ -8,7 +8,7 @@ import {DrawCommandBuffer} from '../../src/gpu-core/draw-command-buffer';
 import {
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
-  type GraphDataView
+  type GPUGraphDataView
 } from '../../src/gpu-core/gpu-command-graph';
 import {GPUVirtualGeometrySelection} from '../../src/gpu-core/gpu-virtual-geometry-selection';
 import type {GPUVectorFormat} from '@luma.gl/graph/gpu-data';
@@ -257,7 +257,7 @@ function importView<T extends GPUVectorFormat>(
   buffer: Buffer,
   format: T,
   length: number
-): GraphDataView<T> {
+): GPUGraphDataView<T> {
   const handle = graph.importBuffer(
     {id, byteLength: buffer.byteLength, usage: buffer.usage},
     buffer

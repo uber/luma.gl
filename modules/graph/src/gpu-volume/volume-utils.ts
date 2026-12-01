@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Device} from '@luma.gl/core';
-import type {GraphBufferHandle, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUGraphBufferHandle, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {validatePackedUint32View, validatePackedView} from '../gpu-core/graph-data-view-utils';
 import type {GPUVolumeBufferChannel, GPUVolumeMetadata, GPUVolumeScalarFormat} from './types';
 
@@ -11,7 +11,7 @@ export const VOLUME_WORKGROUP_DIMENSION = 4;
 export const MAXIMUM_VOLUME_VOXEL_COUNT = 0xffffffff;
 
 export type VolumeDimensions = Pick<GPUVolumeMetadata, 'width' | 'height' | 'depth'>;
-export type VolumeResourceOwner = GraphBufferHandle['graph'];
+export type VolumeResourceOwner = GPUGraphBufferHandle['graph'];
 
 /** Validates an explicit three-dimensional physical grid without allocating GPU resources. */
 export function validateVolumeMetadata(metadata: GPUVolumeMetadata, label: string): number {
@@ -92,7 +92,7 @@ export function validateVolumeChannel(
 
 /** Validates one packed scalar view with exactly one row per volume voxel. */
 export function validateVolumeScalarView(
-  view: GraphDataView,
+  view: GPUGraphDataView,
   format: GPUVolumeScalarFormat,
   voxelCount: number,
   label: string
@@ -105,7 +105,7 @@ export function validateVolumeScalarView(
 
 /** Validates one non-owning source-aligned uint32 validity mask. */
 export function validateVolumeValidityView(
-  view: GraphDataView,
+  view: GPUGraphDataView,
   voxelCount: number,
   label: string
 ): void {
@@ -147,7 +147,7 @@ export function getVolumeDispatchSize(
 /** Rejects a packed view whose aligned binding would exceed the current device limit. */
 export function assertVolumeStorageBindingFits(
   device: Device,
-  view: GraphDataView,
+  view: GPUGraphDataView,
   label: string
 ): void {
   const byteLength = (view.byteOffset % 256) + view.length * view.rowByteLength;

@@ -6,7 +6,7 @@ import {Buffer, type Device} from '@luma.gl/core';
 import {
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
-  type GraphDataView
+  type GPUGraphDataView
 } from '@luma.gl/graph/gpu-graph';
 import {GPUJacobiPCG} from '@luma.gl/graph/gpu-primitives';
 import {
@@ -173,7 +173,7 @@ function importView<Format extends 'uint32' | 'float32'>(
   id: string,
   format: Format,
   length: number
-): GraphDataView<Format> {
+): GPUGraphDataView<Format> {
   const handle = graph.importBuffer(
     {id, byteLength: buffer.byteLength, usage: buffer.usage},
     buffer

@@ -36,7 +36,7 @@ and table permutation because a later consumer can still recover the canonical s
 ranked against every other row—for example, one back-to-front draw list or one global event
 timeline.
 
-`GPUBatchSort` treats every `GraphVectorView` chunk as an independent comparison domain. It keeps
+`GPUBatchSort` treats every `GPUGraphVectorView` chunk as an independent comparison domain. It keeps
 the number, order, and length of chunks unchanged. This is the right contract when boundaries are
 meaningful: streaming record batches may have separate lifetimes, map tiles may render
 independently, and incremental ingestion may need newly arrived data sorted without rewriting
@@ -129,10 +129,10 @@ graph.add(sort);
 ```ts
 type GPUSortProps = {
   id?: string;
-  keys: GraphDataView<'uint32'>;
-  values: GraphDataView<'uint32'>;
-  outputKeys: GraphDataView<'uint32'>;
-  outputValues: GraphDataView<'uint32'>;
+  keys: GPUGraphDataView<'uint32'>;
+  values: GPUGraphDataView<'uint32'>;
+  outputKeys: GPUGraphDataView<'uint32'>;
+  outputValues: GPUGraphDataView<'uint32'>;
   algorithm?: 'auto' | 'bitonic' | 'radix';
   direction?: 'ascending' | 'descending';
   keyBits?: number;
@@ -167,10 +167,10 @@ always writes directly into the requested destination.
 ```ts
 type GPUBatchSortProps = {
   id?: string;
-  keys: GraphVectorView<'uint32'>;
-  values: GraphVectorView<'uint32'>;
-  outputKeys: GraphVectorView<'uint32'>;
-  outputValues: GraphVectorView<'uint32'>;
+  keys: GPUGraphVectorView<'uint32'>;
+  values: GPUGraphVectorView<'uint32'>;
+  outputKeys: GPUGraphVectorView<'uint32'>;
+  outputValues: GPUGraphVectorView<'uint32'>;
   algorithm?: 'auto' | 'bitonic' | 'radix';
   direction?: 'ascending' | 'descending';
 };
@@ -208,6 +208,6 @@ and CPU-oracle validation.
 
 ## Chunked storage
 
-`GPUSort` accepts an atomic view or independently partitioned `GraphVectorView` for each of its four columns. Keys and payloads share a logical length, not a required physical partition. It produces one stable global order across all source chunks, including equal keys that cross chunk boundaries. Source buffers are borrowed unchanged; sorted-span scratch and rank scratch follow the intersections of key and payload chunks. The merge searches other sorted spans and scatters global ranks into destination chunks. Its dispatch count grows with the number of spans; fragmented inputs warrant benchmarking.
+`GPUSort` accepts an atomic view or independently partitioned `GPUGraphVectorView` for each of its four columns. Keys and payloads share a logical length, not a required physical partition. It produces one stable global order across all source chunks, including equal keys that cross chunk boundaries. Source buffers are borrowed unchanged; sorted-span scratch and rank scratch follow the intersections of key and payload chunks. The merge searches other sorted spans and scatters global ranks into destination chunks. Its dispatch count grows with the number of spans; fragmented inputs warrant benchmarking.
 
 `GPUBatchSort` continues to sort each batch independently. Chunk boundaries are comparison-domain boundaries only in that API.

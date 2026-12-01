@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Device} from '@luma.gl/core';
-import {GPUCommandGraph, type GraphDataView} from '../../gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../gpu-core/gpu-command-graph';
 import {
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource,
@@ -19,11 +19,11 @@ export const GPU_PARQUET_RLE_BIT_PACKED_WORKGROUP_SIZE = 256;
 export type GPUParquetRleBitPackedDecoderProps = {
   id?: string;
   /** Original hybrid stream bytes, including run headers, packed into uint32 words. */
-  input: GraphDataView<'uint32'>;
+  input: GPUGraphDataView<'uint32'>;
   /** CPU-parsed run descriptors from `parseParquetRleBitPackedRunPlan`. */
-  runDescriptors: GraphDataView<'uint32'>;
+  runDescriptors: GPUGraphDataView<'uint32'>;
   /** One decoded uint32 per value. */
-  output: GraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
   encodedByteLength: number;
   valueCount: number;
   runCount: number;
@@ -33,9 +33,9 @@ export type GPUParquetRleBitPackedDecoderProps = {
 /** Decodes one hybrid stream using CPU-parsed run control data and GPU-parallel value extraction. */
 export class GPUParquetRleBitPackedDecoder {
   readonly id: string;
-  readonly input: GraphDataView<'uint32'>;
-  readonly runDescriptors: GraphDataView<'uint32'>;
-  readonly output: GraphDataView<'uint32'>;
+  readonly input: GPUGraphDataView<'uint32'>;
+  readonly runDescriptors: GPUGraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'uint32'>;
   readonly encodedByteLength: number;
   readonly valueCount: number;
   readonly runCount: number;
@@ -232,7 +232,7 @@ function validateConfiguration(decoder: GPUParquetRleBitPackedDecoder): void {
 
 function validateGraphOwnership<Parameters>(
   graph: GPUCommandGraph<Parameters>,
-  view: GraphDataView,
+  view: GPUGraphDataView,
   name: string
 ): void {
   if (view.buffer.graph !== graph) {

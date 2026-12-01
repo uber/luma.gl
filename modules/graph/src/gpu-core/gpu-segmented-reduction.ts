@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
 import type {Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import {GPUCommandGraph, type GraphDataView} from './gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from './gpu-command-graph';
 import {getBoundedWorkgroupLayout, type GPUBoundedDispatchLayout} from './gpu-dispatch-utils';
 import {
   getViewBinding,
@@ -22,19 +22,19 @@ export type GPUSegmentedReductionOperation = 'sum' | 'min' | 'max';
 
 export type GPUSegmentedReductionProps<T extends GPUScalarFormat = GPUScalarFormat> = {
   id?: string;
-  input: GraphDataView<T>;
+  input: GPUGraphDataView<T>;
   /** Nondecreasing element offsets relative to input. Length must equal output.length + 1. */
-  segmentOffsets: GraphDataView<'uint32'>;
-  output: GraphDataView<T>;
+  segmentOffsets: GPUGraphDataView<'uint32'>;
+  output: GPUGraphDataView<T>;
   operation: GPUSegmentedReductionOperation;
 };
 
 /** Reduces packed scalar rows independently for each CSR-style segment. */
 export class GPUSegmentedReduction<T extends GPUScalarFormat = GPUScalarFormat> {
   readonly id: string;
-  readonly input: GraphDataView<T>;
-  readonly segmentOffsets: GraphDataView<'uint32'>;
-  readonly output: GraphDataView<T>;
+  readonly input: GPUGraphDataView<T>;
+  readonly segmentOffsets: GPUGraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<T>;
   readonly operation: GPUSegmentedReductionOperation;
 
   constructor(props: GPUSegmentedReductionProps<T>) {
@@ -66,8 +66,8 @@ export class GPUSegmentedReduction<T extends GPUScalarFormat = GPUScalarFormat> 
 
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     for (const view of [this.input, this.segmentOffsets, this.output]) {
       if (view.buffer.graph !== graph)
         throw new Error(`${this.id} views must belong to target graph`);

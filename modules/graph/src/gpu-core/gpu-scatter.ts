@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode} from './gpu-command-node';
 import {
   getGPUVectorFormatInfo,
   isValueListGPUVectorFormat,
   isVertexListGPUVectorFormat,
   type GPUVectorFormat
 } from '@luma.gl/graph/gpu-data';
-import {GPUCommandGraph, type GraphDataView, type GraphVectorView} from './gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView, type GPUGraphVectorView} from './gpu-command-graph';
 import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from './gpu-dispatch-utils';
 import {getViewElementOffset, validatePackedUint32View} from './graph-data-view-utils';
 
@@ -31,11 +31,11 @@ export type GPUScatterProps<T extends GPUScatterFormat = GPUScatterFormat> = {
   /** Prefix for the generated graph node. */
   id?: string;
   /** Packed fixed-width source rows. */
-  source: GraphDataView<T> | GraphVectorView<T>;
+  source: GPUGraphDataView<T> | GPUGraphVectorView<T>;
   /** Packed uint32 destination-row indices. */
-  indices: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  indices: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Caller-owned packed destination with the same format as source. */
-  output: GraphDataView<T> | GraphVectorView<T>;
+  output: GPUGraphDataView<T> | GPUGraphVectorView<T>;
 };
 
 /**
@@ -51,9 +51,9 @@ export type GPUScatterProps<T extends GPUScatterFormat = GPUScatterFormat> = {
  */
 export class GPUScatter<T extends GPUScatterFormat = GPUScatterFormat> {
   readonly id: string;
-  readonly source: GraphDataView<T> | GraphVectorView<T>;
-  readonly indices: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  readonly output: GraphDataView<T> | GraphVectorView<T>;
+  readonly source: GPUGraphDataView<T> | GPUGraphVectorView<T>;
+  readonly indices: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  readonly output: GPUGraphDataView<T> | GPUGraphVectorView<T>;
   readonly wordsPerRow: number;
 
   constructor(props: GPUScatterProps<T>) {
@@ -88,7 +88,7 @@ export class GPUScatter<T extends GPUScatterFormat = GPUScatterFormat> {
 
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
+  ): readonly GPUCommandGraphNode<Parameters>[] {
     return getGPUScatterCommandNodesWithDispatchLimit(
       this,
       graph,
@@ -102,9 +102,9 @@ export function getGPUScatterCommandNodesWithDispatchLimit<Parameters>(
   scatter: GPUScatter,
   graph: GPUCommandGraph<Parameters>,
   maximum: number
-): readonly GPUCommandNode<Parameters>[] {
+): readonly GPUCommandGraphNode<Parameters>[] {
   validateChunkViews(graph, [scatter.source, scatter.indices], [scatter.output]);
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const spans = alignGraphVectorViews(graph, [
     getGraphDataPrefix(graph, scatter.source, scatter.indices.length),
     scatter.indices
@@ -140,7 +140,7 @@ export function getGPUScatterCommandNodesWithDispatchLimit<Parameters>(
   return nodes;
 }
 
-function validateScatterView(view: GraphDataView, name: string): void {
+function validateScatterView(view: GPUGraphDataView, name: string): void {
   if (isVertexListGPUVectorFormat(view.format) || isValueListGPUVectorFormat(view.format)) {
     throw new Error(`${name} must use a fixed-width GPU data format`);
   }
@@ -157,9 +157,9 @@ function validateScatterView(view: GraphDataView, name: string): void {
 
 function makeShaderSource(
   scatter: {
-    source: GraphDataView;
-    indices: GraphDataView<'uint32'>;
-    output: GraphDataView;
+    source: GPUGraphDataView;
+    indices: GPUGraphDataView<'uint32'>;
+    output: GPUGraphDataView;
     wordsPerRow: number;
     outputStart: number;
   },

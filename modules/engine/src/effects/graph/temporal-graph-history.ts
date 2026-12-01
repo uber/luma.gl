@@ -6,16 +6,16 @@ import {assert, type Texture, type TextureFormat} from '@luma.gl/core';
 import type {
   GPUCommandGraph,
   GPUTextureHistory,
-  GraphTextureView,
+  GPUGraphTextureView,
   GPUGraphFrameHistoryTexture
 } from '@luma.gl/graph/gpu-graph';
 
 /** Stable graph views for the previous and current roles of a borrowed history pair. */
 export type TemporalGraphHistory<Format extends TextureFormat = TextureFormat> = {
   /** Sampled before the effect writes the current frame. */
-  previous: GraphTextureView<Format>;
+  previous: GPUGraphTextureView<Format>;
   /** Written during this frame and available to later graph passes. */
-  current: GraphTextureView<Format>;
+  current: GPUGraphTextureView<Format>;
   /** Role bindings for submission-scoped history. */
   readonly historyTexture?: GPUGraphFrameHistoryTexture;
   /** Current physical bindings to pass to the compiled graph on each encoding. */

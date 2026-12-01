@@ -10,7 +10,7 @@ import {
   type GPUReadbackTicket,
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
-  type GraphDataView
+  type GPUGraphDataView
 } from '@luma.gl/graph/gpu-graph';
 import {GPUCommandGraphInspector} from '@luma.gl/graph/gpu-graph/diagnostics';
 import {
@@ -46,7 +46,7 @@ export const description =
 const STORAGE_USAGE = Buffer.STORAGE | Buffer.COPY_SRC | Buffer.COPY_DST;
 const VIEW_BYTE_LENGTH = 32;
 
-type OwnedUint32 = {buffer: Buffer; view: GraphDataView<'uint32'>};
+type OwnedUint32 = {buffer: Buffer; view: GPUGraphDataView<'uint32'>};
 
 type SceneGraphResources = {
   compiled: CompiledGPUCommandGraph<void>;

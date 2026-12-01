@@ -14,19 +14,19 @@ import {GPUReduction} from './gpu-reduction';
 import type {TextureFormat} from '@luma.gl/core';
 import {getTextureBindingInfo, getBoundTextureViewProps} from './gpu-texture-plan';
 import type {
-  GraphBufferHandle,
-  GraphTextureHandle,
-  GraphImportedTexture
+  GPUGraphBufferHandle,
+  GPUGraphTextureHandle,
+  GPUGraphImportedTexture
 } from './gpu-command-graph';
-import {GPUGraphTextureView, type GPUGraphTexture} from './gpu-graph-value';
+import {GPUGraphTextureViewRef, type GPUGraphTexture} from './gpu-graph-value';
 
 import {assert, Buffer, TextureView, type Device} from '@luma.gl/core';
 import {getGPUVectorFormatInfo, type GPUVectorInput} from '@luma.gl/graph/gpu-data';
 import type {GPUGraphVectorFormat} from './gpu-graph-value';
-import {type GPUCommandGraph, GraphVectorView} from './gpu-command-graph';
+import {type GPUCommandGraph, GPUGraphVectorView} from './gpu-command-graph';
 import {
   addGPUCommandNodes,
-  type GPUCommandNode,
+  type GPUCommandGraphNode,
   type GPUCommandNodeProducer
 } from './gpu-command-node';
 import {GPUCommandLoweringGraph} from './gpu-command-graph-lowering-scope';
@@ -130,7 +130,7 @@ export type GPUGraphBindings = {
   [compiledOperationContracts]?: GPUOperationContracts;
   scalars?: Readonly<Record<string, number>>;
   vectors?: Readonly<Record<string, GPUVectorInput>>;
-  textures?: Readonly<Record<string, GraphImportedTexture | TextureView>>;
+  textures?: Readonly<Record<string, GPUGraphImportedTexture | TextureView>>;
 };
 export type GPUGraphLoweredNode = {
   nodeId: string;
@@ -146,8 +146,8 @@ export type GPUGraphCompilation<Parameters = void> = {
   program: GPUGraph;
   graph: GPUCommandGraph<Parameters>;
   scalars: ReadonlyMap<string, GPUScalar>;
-  vectors: ReadonlyMap<string, GraphVectorView>;
-  textures: ReadonlyMap<string, GraphTextureHandle>;
+  vectors: ReadonlyMap<string, GPUGraphVectorView>;
+  textures: ReadonlyMap<string, GPUGraphTextureHandle>;
   validation: GPUGraphValidationReport;
   lowering: GPUGraphLoweringReport;
 };
@@ -158,14 +158,14 @@ type LoweringState = {
   decisions: GPUGraphOperationLoweringDecision[];
   predicates: GPUOperationPredicate[];
   scalars: Map<string, GPUScalar>;
-  vectors: Map<string, GraphVectorView>;
-  textures: Map<string, GraphTextureHandle>;
+  vectors: Map<string, GPUGraphVectorView>;
+  textures: Map<string, GPUGraphTextureHandle>;
   textureValues: readonly GPUGraphTexture[];
   textureViews: ReadonlyMap<string, TextureView>;
   predicateConjunctions: Map<string, GPUScalar<'uint32'>>;
   commandNodeIds: Set<string>;
   transientResultNames: ReadonlySet<string>;
-  retainedBuffers: readonly GraphBufferHandle[];
+  retainedBuffers: readonly GPUGraphBufferHandle[];
 };
 export class GPUGraphCompiler<Parameters = void> {
   readonly device: Device;
@@ -268,13 +268,13 @@ export class GPUGraphCompiler<Parameters = void> {
         }
       });
     }
-    const vectors = new Map<string, GraphVectorView>();
+    const vectors = new Map<string, GPUGraphVectorView>();
     for (const vector of program.vectors) {
       if (vector.length === undefined)
         throw new Error(
           `${vector.id}: bind dynamic dimensions through program.compile(device).run(bindings)`
         );
-      let resolved: GraphVectorView;
+      let resolved: GPUGraphVectorView;
       if (vector.external) {
         const binding = bindings.vectors![vector.id];
         const source =
@@ -316,7 +316,7 @@ export class GPUGraphCompiler<Parameters = void> {
           )
         );
         const formatInfo = getGPUVectorFormatInfo(vector.format);
-        resolved = new GraphVectorView({
+        resolved = new GPUGraphVectorView({
           id: vector.id,
           name: vector.id,
           format: vector.format,
@@ -330,8 +330,8 @@ export class GPUGraphCompiler<Parameters = void> {
       }
       vectors.set(vector.id, resolved);
     }
-    const textures = new Map<string, GraphTextureHandle>();
-    const allocations = new Map<string, GraphTextureHandle>();
+    const textures = new Map<string, GPUGraphTextureHandle>();
+    const allocations = new Map<string, GPUGraphTextureHandle>();
     const textureViews = new Map<string, TextureView>();
     for (const texture of program.textures) {
       // Reusable declarations must have execution-resolved dimensions before low-level lowering.
@@ -639,8 +639,8 @@ export class GPUGraphCompiler<Parameters = void> {
               resolveVector: v => this.resolveVector(v, state),
               resolveTexture: texture => this.resolveTexture(texture, state),
               resolveTextureView: value => {
-                const texture = value instanceof GPUGraphTextureView ? value.texture : value;
-                const props = value instanceof GPUGraphTextureView ? value.props : {};
+                const texture = value instanceof GPUGraphTextureViewRef ? value.texture : value;
+                const props = value instanceof GPUGraphTextureViewRef ? value.props : {};
                 const binding = state.textureViews.get(
                   typeof texture === 'string' ? texture : texture.id
                 );
@@ -691,14 +691,14 @@ export class GPUGraphCompiler<Parameters = void> {
     addGPUCommandNodes(graph, decorated);
   }
   private attachDispatch(
-    node: GPUCommandNode<Parameters>,
+    node: GPUCommandGraphNode<Parameters>,
     dispatch: [number, number, number]
-  ): GPUCommandNode<Parameters> {
+  ): GPUCommandGraphNode<Parameters> {
     if (node.type !== 'compute')
       throw new Error(
         `dispatch geometry can only be attached to compute command nodes; got ${node.type} node "${node.id}"`
       );
-    return setGPUComputeDispatchWorkgroups(node, dispatch) as GPUCommandNode<Parameters>;
+    return setGPUComputeDispatchWorkgroups(node, dispatch) as GPUCommandGraphNode<Parameters>;
   }
   private withNodeDecoration<Result>(
     graph: GPUCommandLoweringGraph<Parameters>,
@@ -775,9 +775,9 @@ export class GPUGraphCompiler<Parameters = void> {
     return {...node, condition: gate.condition};
   }
   private makeCommandNodeIdUnique(
-    node: GPUCommandNode<Parameters>,
+    node: GPUCommandGraphNode<Parameters>,
     state: LoweringState
-  ): GPUCommandNode<Parameters> {
+  ): GPUCommandGraphNode<Parameters> {
     if (!state.commandNodeIds.has(node.id)) {
       state.commandNodeIds.add(node.id);
       return node;
@@ -794,7 +794,7 @@ export class GPUGraphCompiler<Parameters = void> {
   private resolveTexture<Format extends TextureFormat>(
     texture: GPUGraphTexture<Format> | string,
     state: LoweringState
-  ): GraphTextureHandle<Format> {
+  ): GPUGraphTextureHandle<Format> {
     const name = typeof texture === 'string' ? texture : texture.id;
     if (
       typeof texture === 'string'
@@ -803,7 +803,7 @@ export class GPUGraphCompiler<Parameters = void> {
     )
       throw new Error(`Undeclared program texture "${name}"`);
     // The map erases formats; identity validation above preserves the declared texture's format.
-    return state.textures.get(name)! as GraphTextureHandle<Format>;
+    return state.textures.get(name)! as GPUGraphTextureHandle<Format>;
   }
 
   private resolveScalar<T extends 'float32' | 'uint32' | 'sint32'>(
@@ -819,7 +819,7 @@ export class GPUGraphCompiler<Parameters = void> {
   private resolveVector<T extends GPUGraphVectorFormat>(
     vector: GPUGraphVector<T> | string,
     state: LoweringState
-  ): GraphVectorView<T> {
+  ): GPUGraphVectorView<T> {
     const name = typeof vector === 'string' ? vector : vector.id;
     const resolved = state.vectors.get(name);
     if (
@@ -829,7 +829,7 @@ export class GPUGraphCompiler<Parameters = void> {
           (vector.length !== undefined && resolved.length !== vector.length)))
     )
       throw new Error(`GPUGraph vector "${name}" is not part of compilation`);
-    return resolved as GraphVectorView<T>;
+    return resolved as GPUGraphVectorView<T>;
   }
 }
 
@@ -849,7 +849,7 @@ function getTransientChunkLengths(
 
 // These reduction kernels write one packed destination, never just the first of several chunks.
 function getAggregationOutput<Format extends 'uint32' | 'sint32' | 'float32'>(
-  output: GraphVectorView<Format>
+  output: GPUGraphVectorView<Format>
 ) {
   assert(output.data.length === 1);
   return output.data[0];

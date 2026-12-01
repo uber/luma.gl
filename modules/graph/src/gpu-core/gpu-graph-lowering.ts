@@ -3,16 +3,16 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {TextureFormat} from '@luma.gl/core';
-import type {GraphTextureHandle, GraphTextureView} from './gpu-command-graph';
+import type {GPUGraphTextureHandle, GPUGraphTextureView} from './gpu-command-graph';
 
-import type {GPUCommandGraph, GraphVectorView} from './gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphVectorView} from './gpu-command-graph';
 import type {GPUScalar} from './gpu-scalar';
 import type {
   GPUGraphScalar,
   GPUGraphVector,
   GPUGraphVectorFormat,
   GPUGraphTexture,
-  GPUGraphTextureView
+  GPUGraphTextureViewRef
 } from './gpu-graph-value';
 import type {GPUOperationPredicate} from './gpu-control-flow-operation';
 import type {GPUGraphOperationInstance, GPUGraphStep} from './gpu-operation';
@@ -38,13 +38,13 @@ export type GPUGraphOperationLoweringContext<Parameters = void> = {
   ) => GPUScalar<T>;
   resolveVector: <T extends GPUGraphVectorFormat>(
     vector: GPUGraphVector<T> | string
-  ) => GraphVectorView<T>;
+  ) => GPUGraphVectorView<T>;
   resolveTexture: <Format extends TextureFormat>(
     texture: GPUGraphTexture<Format> | string
-  ) => GraphTextureHandle<Format>;
+  ) => GPUGraphTextureHandle<Format>;
   resolveTextureView: <Format extends TextureFormat>(
-    texture: GPUGraphTexture<Format> | GPUGraphTextureView<Format> | string
-  ) => GraphTextureView<Format>;
+    texture: GPUGraphTexture<Format> | GPUGraphTextureViewRef<Format> | string
+  ) => GPUGraphTextureView<Format>;
   recordDecision: (decision: GPUGraphOperationLoweringDecision) => void;
 };
 export type GPUGraphOperationLowerer<

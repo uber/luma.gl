@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Device} from '@luma.gl/core';
-import {GPUCommandGraph, type GraphDataView} from '../../gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../gpu-core/gpu-command-graph';
 import {
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource,
@@ -16,9 +16,9 @@ export const GPU_PARQUET_DELTA_BINARY_PACKED_WORKGROUP_SIZE = 256;
 
 export type GPUParquetDeltaBinaryPackedUnpackerProps = {
   id?: string;
-  input: GraphDataView<'uint32'>;
-  miniBlockDescriptors: GraphDataView<'uint32'>;
-  outputDeltas: GraphDataView<'uint32'>;
+  input: GPUGraphDataView<'uint32'>;
+  miniBlockDescriptors: GPUGraphDataView<'uint32'>;
+  outputDeltas: GPUGraphDataView<'uint32'>;
   encodedByteLength: number;
   valueCount: number;
   descriptorCount: number;
@@ -28,9 +28,9 @@ export type GPUParquetDeltaBinaryPackedUnpackerProps = {
 /** Unpacks adjusted INT32 deltas; an inclusive uint32 scan reconstructs final values. */
 export class GPUParquetDeltaBinaryPackedUnpacker {
   readonly id: string;
-  readonly input: GraphDataView<'uint32'>;
-  readonly miniBlockDescriptors: GraphDataView<'uint32'>;
-  readonly outputDeltas: GraphDataView<'uint32'>;
+  readonly input: GPUGraphDataView<'uint32'>;
+  readonly miniBlockDescriptors: GPUGraphDataView<'uint32'>;
+  readonly outputDeltas: GPUGraphDataView<'uint32'>;
   readonly encodedByteLength: number;
   readonly valueCount: number;
   readonly descriptorCount: number;
@@ -233,7 +233,7 @@ function validateConfiguration(unpacker: GPUParquetDeltaBinaryPackedUnpacker): v
 
 function validateOwnership<Parameters>(
   graph: GPUCommandGraph<Parameters>,
-  view: GraphDataView,
+  view: GPUGraphDataView,
   name: string
 ): void {
   if (view.buffer.graph !== graph) {

@@ -7,9 +7,9 @@ import {assert, Buffer} from '@luma.gl/core';
 import {isGraphVectorView, type GPURowView} from '../gpu-geospatial/geospatial-utils';
 import {getGPUVectorFormatInfo} from '../gpu-data/gpu-vector-format';
 import {
-  GraphVectorView,
+  GPUGraphVectorView,
   type GPUCommandGraph,
-  type GraphDataView
+  type GPUGraphDataView
 } from '../gpu-core/gpu-command-graph';
 import {
   gpuCommandGraphContribution,
@@ -61,8 +61,10 @@ export type GPUProjectCoordinatesResult<
   Format extends ProjectedFormat = ProjectedFormat,
   View extends 'data' | 'vector' = 'data' | 'vector'
 > = {
-  readonly output: View extends 'data' ? GraphDataView<Format> : GraphVectorView<Format>;
-  readonly validity?: View extends 'data' ? GraphDataView<'uint32'> : GraphVectorView<'uint32'>;
+  readonly output: View extends 'data' ? GPUGraphDataView<Format> : GPUGraphVectorView<Format>;
+  readonly validity?: View extends 'data'
+    ? GPUGraphDataView<'uint32'>
+    : GPUGraphVectorView<'uint32'>;
 };
 
 function getProjectedFormat(program: CompiledProjection): ProjectedFormat {
@@ -187,7 +189,7 @@ function allocateProjectionRows<Parameters, Format extends ProjectedFormat | 'ui
 ): GPURowView<Format> {
   if (!isGraphVectorView(input)) return createTransientView(graph, id, format, input.length, usage);
   const {components, byteLength} = getGPUVectorFormatInfo(format);
-  return new GraphVectorView({
+  return new GPUGraphVectorView({
     id,
     name: id,
     format,

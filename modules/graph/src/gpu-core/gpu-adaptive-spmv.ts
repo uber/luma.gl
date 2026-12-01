@@ -2,8 +2,12 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandGraph, type GraphDataView, type GraphVectorView} from './gpu-command-graph';
-import type {GPUCommandNode} from './gpu-command-node';
+import {
+  type GPUCommandGraph,
+  type GPUGraphDataView,
+  type GPUGraphVectorView
+} from './gpu-command-graph';
+import type {GPUCommandGraphNode} from './gpu-command-node';
 import {
   createTransientView,
   getViewElementOffset,
@@ -27,11 +31,11 @@ import {
 
 export type GPUAdaptiveSpMVProps = {
   id?: string;
-  rowOffsets: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  columnIndices: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  values: GraphDataView<'float32'> | GraphVectorView<'float32'>;
-  vector: GraphDataView<'float32'> | GraphVectorView<'float32'>;
-  output: GraphDataView<'float32'> | GraphVectorView<'float32'>;
+  rowOffsets: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  columnIndices: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  values: GPUGraphDataView<'float32'> | GPUGraphVectorView<'float32'>;
+  vector: GPUGraphDataView<'float32'> | GPUGraphVectorView<'float32'>;
+  output: GPUGraphDataView<'float32'> | GPUGraphVectorView<'float32'>;
   columns: number;
   /** Optional row-shape metadata. No CPU readback is performed to obtain it. */
   statistics?: GPUSpMVRowStatistics;
@@ -96,11 +100,11 @@ export class GPUAdaptiveSpMV {
 
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
+  ): readonly GPUCommandGraphNode<Parameters>[] {
     const {rowOffsets, columnIndices, values, vector, output} = this.props;
     validateChunkViews(graph, [rowOffsets, columnIndices, values, vector], [output]);
     if (!output.length) return [];
-    const nodes: GPUCommandNode<Parameters>[] = [];
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     const decision = this.getStrategy(graph);
     const strategy = decision.id;
     const workgroupSize = decision.details.workgroupSize;
@@ -121,7 +125,7 @@ export class GPUAdaptiveSpMV {
       Math.floor(graph.device.limits.maxStorageBufferBindingSize / (parts * 4))
     );
     if (blockLength < 1) throw new Error('SpMV count scratch must fit a storage binding');
-    const rowBlocks: GraphDataView[][] = [];
+    const rowBlocks: GPUGraphDataView[][] = [];
     for (const rowSpan of rows) {
       for (let start = 0; start < rowSpan[0].length; start += blockLength) {
         const length = Math.min(blockLength, rowSpan[0].length - start);
@@ -151,7 +155,7 @@ export class GPUAdaptiveSpMV {
     let nonzeroStart = 0;
     let previousConsumers: string[] = [];
     for (const [nonzeroIndex, [indices, matrixValues]] of nonzeros.entries()) {
-      let gathered: GraphDataView<'float32'> | undefined;
+      let gathered: GPUGraphDataView<'float32'> | undefined;
       if (gatherVector) {
         gathered = createTransientView(
           graph,
@@ -280,12 +284,12 @@ function makeShader(props: {
   workgroupSize: number;
   parts: number;
   length: number;
-  begins: GraphDataView;
-  ends: GraphDataView;
-  indices: GraphDataView;
-  matrixValues: GraphDataView;
-  vector: GraphDataView;
-  output: GraphDataView;
+  begins: GPUGraphDataView;
+  ends: GPUGraphDataView;
+  indices: GPUGraphDataView;
+  matrixValues: GPUGraphDataView;
+  vector: GPUGraphDataView;
+  output: GPUGraphDataView;
   nonzeroStart: number;
   vectorStart: number;
   initialize: boolean;

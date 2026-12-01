@@ -18,7 +18,7 @@ import {
 import {getGPUFFT2DSupport, GPUFFT2D, makeGPUFFT2DStats} from '../gpu-core/gpu-fft2d';
 import {
   GPUCommandGraph,
-  type GraphTextureHandle,
+  type GPUGraphTextureHandle,
   type CompiledGPUCommandGraph
 } from '../gpu-core/gpu-command-graph';
 import {
@@ -114,10 +114,10 @@ export type GPUConvolutionBloomEncodeOptions = {
 export type GPUConvolutionBloomContributionProps<Parameters> = {
   id: string;
   bloom: GPUConvolutionBloom;
-  source: GraphTextureHandle;
-  output: GraphTextureHandle;
-  exposureTexture?: GraphTextureHandle;
-  lensDirtTexture?: GraphTextureHandle;
+  source: GPUGraphTextureHandle;
+  output: GPUGraphTextureHandle;
+  exposureTexture?: GPUGraphTextureHandle;
+  lensDirtTexture?: GPUGraphTextureHandle;
   getOptions?: (
     parameters: Parameters
   ) => Omit<
@@ -131,7 +131,7 @@ export const gpuConvolutionBloom = {
   [gpuCommandGraphContribution]<Parameters>(
     graph: GPUCommandGraph<Parameters>,
     props: GPUConvolutionBloomContributionProps<Parameters>
-  ): GPUCommandGraphContribution<{readonly output: GraphTextureHandle}> {
+  ): GPUCommandGraphContribution<{readonly output: GPUGraphTextureHandle}> {
     const {id, bloom, source, output, exposureTexture, lensDirtTexture} = props;
     graph.addCopyPass({
       id,

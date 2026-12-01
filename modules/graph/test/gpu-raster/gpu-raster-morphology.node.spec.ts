@@ -5,8 +5,8 @@
 import {recordRasterCommand} from './raster-command-recorder';
 import {describe, expect, test} from 'vitest';
 import {
-  GraphBufferHandle,
-  GraphDataView,
+  GPUGraphBufferHandle,
+  GPUGraphDataView,
   type GPUCommandGraph,
   type GPUCommandGraphComputeNode
 } from '../../src/gpu-core/gpu-command-graph';
@@ -22,10 +22,10 @@ import {
   type GPURasterScalarFormat
 } from '@luma.gl/graph/gpu-raster';
 
-type GraphOwner = GraphBufferHandle['graph'];
+type GraphOwner = GPUGraphBufferHandle['graph'];
 type RecordingGraph = GPUCommandGraph & {
   passes: GPUCommandGraphComputeNode[];
-  transientHandles: GraphBufferHandle[];
+  transientHandles: GPUGraphBufferHandle[];
 };
 
 describe('GPURasterMorphology binary and grayscale contracts', () => {
@@ -178,7 +178,7 @@ describe('GPURasterMorphology binary and grayscale contracts', () => {
       () =>
         new GPURasterDilation({
           ...floatingProps,
-          output: floatingProps.input.storage.values as GraphDataView<'float32'>
+          output: floatingProps.input.storage.values as GPUGraphDataView<'float32'>
         })
     ).toThrow(/separate buffers/);
   });
@@ -474,7 +474,7 @@ function makeRecordingGraph(
   limitOverrides: Partial<GPUCommandGraph['device']['limits']> = {}
 ): RecordingGraph {
   const passes: GPUCommandGraphComputeNode[] = [];
-  const transientHandles: GraphBufferHandle[] = [];
+  const transientHandles: GPUGraphBufferHandle[] = [];
   const graph = {
     id,
     device: {
@@ -499,16 +499,16 @@ function makeRecordingGraph(
       id: string;
       byteLength: number;
       usage: number;
-    }): GraphBufferHandle {
-      const handle = new GraphBufferHandle(graph as unknown as GraphOwner, descriptor, true);
+    }): GPUGraphBufferHandle {
+      const handle = new GPUGraphBufferHandle(graph as unknown as GraphOwner, descriptor, true);
       transientHandles.push(handle);
       return handle;
     },
     createDataView<Format extends GPURasterScalarFormat>(
-      buffer: GraphBufferHandle,
+      buffer: GPUGraphBufferHandle,
       props: {format: Format; length: number}
-    ): GraphDataView<Format> {
-      return new GraphDataView(buffer, {
+    ): GPUGraphDataView<Format> {
+      return new GPUGraphDataView(buffer, {
         format: props.format,
         length: props.length,
         byteOffset: 0,
@@ -540,13 +540,13 @@ function makeView<Format extends GPURasterScalarFormat>(
   format: Format,
   length: number,
   byteOffset = 0
-): GraphDataView<Format> {
-  const buffer = new GraphBufferHandle(
+): GPUGraphDataView<Format> {
+  const buffer = new GPUGraphBufferHandle(
     owner,
     {id, byteLength: Math.max(length, 1) * 4 + byteOffset, usage: 0},
     false
   );
-  return new GraphDataView(buffer, {
+  return new GPUGraphDataView(buffer, {
     format,
     length,
     byteOffset,

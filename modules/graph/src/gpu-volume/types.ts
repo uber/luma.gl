@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 
 /** Exact, fixed-width sample formats supported by graph-native volume analysis. */
 export type GPUVolumeScalarFormat = 'float32' | 'uint32' | 'sint32';
@@ -16,9 +16,9 @@ export type GPUVolumeBufferChannel<Format extends GPUVolumeScalarFormat = GPUVol
         /** Exact GPU sample representation, independent of shader value types. */
         format: Format;
         /** One packed value per voxel in x-fastest, then y, then z order. */
-        values: GraphDataView<Format>;
+        values: GPUGraphDataView<Format>;
         /** Optional source-aligned validity flags: zero rejects a sample. */
-        validity?: GraphDataView<'uint32'>;
+        validity?: GPUGraphDataView<'uint32'>;
         /** Raw source-domain nodata value, compared before calibration. */
         noDataValue?: number;
         /** Explicit source-domain calibration multiplier. Defaults to one. */

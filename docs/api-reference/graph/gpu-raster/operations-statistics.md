@@ -175,7 +175,7 @@ and retain every source/graph lease until its caller-created post-submit fence r
 Never start histogram replay before global extent merging finishes.
 
 Each graph must import the same underlying persistent GPU buffers and construct its own
-graph-local `GraphDataView` objects; views from the initialization graph cannot be passed
+graph-local `GPUGraphDataView` objects; views from the initialization graph cannot be passed
 directly to a different tile graph. Compile a merge-only tile graph once when its shape is
 compatible, replace imported source buffers at each encoding, and submit every first-pass
 encoding before any second-pass encoding. The WebGPU queue preserves submitted command order;

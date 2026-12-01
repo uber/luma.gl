@@ -116,8 +116,8 @@ every encoding; it does not submit, read back, compact, or allocate caller-visib
 
 ## Chunked storage
 
-`positions`, `outputMask`, and `candidates.ids` accept atomic `GraphDataView` or chunked
-`GraphVectorView` resources. Positions and masks have equal logical lengths; their boundaries and
+`positions`, `outputMask`, and `candidates.ids` accept atomic `GPUGraphDataView` or chunked
+`GPUGraphVectorView` resources. Positions and masks have equal logical lengths; their boundaries and
 candidate-ID boundaries may differ. IDs address the complete source vector, not a candidate chunk
 or position chunk. Duplicate candidates set the same mask row; out-of-range IDs are ignored.
 Candidate count is clamped to the total ID capacity across all chunks, and producer overflow is

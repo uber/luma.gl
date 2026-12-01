@@ -6,8 +6,8 @@ import {expect, it} from 'vitest';
 import {Buffer} from '@luma.gl/core';
 import {
   GPUCommandGraph,
-  GraphVectorView,
-  type GraphDataView
+  GPUGraphVectorView,
+  type GPUGraphDataView
 } from '../../src/gpu-core/gpu-command-graph';
 import {GPUData, GPUVector, type FixedSizeList} from '@luma.gl/graph/gpu-data';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
@@ -46,7 +46,7 @@ it('GPUKMeans trains deterministic centroids across padded, nullable, and empty 
   const labelChunks = dataset.chunks.map((chunk, chunkIndex) =>
     createView(graph, buffers, `labels-${chunkIndex}`, 'uint32', chunk.rowCount)
   );
-  const labels = new GraphVectorView({
+  const labels = new GPUGraphVectorView({
     id: 'labels',
     name: 'labels',
     format: 'uint32',
@@ -353,7 +353,7 @@ function createView<T extends 'uint32' | 'float32'>(
   id: string,
   format: T,
   length: number
-): GraphDataView<T> {
+): GPUGraphDataView<T> {
   const buffer = graph.device.createBuffer({
     id,
     byteLength: Math.max(length, 1) * Uint32Array.BYTES_PER_ELEMENT,

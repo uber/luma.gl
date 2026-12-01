@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
 import type {Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import {getGPUVectorFormatInfo} from '@luma.gl/graph/gpu-data';
-import type {GPUCommandGraph, GraphBufferUse, GraphDataView} from './gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphBufferUse, GPUGraphDataView} from './gpu-command-graph';
 import {
   getViewBinding,
   getViewElementOffset,
@@ -22,7 +22,7 @@ const INVALID_NODE = 0xffffffff;
 type GPUBVHDispatchLayout = {x: number; y: number; z: number};
 
 /** Packed two- or three-dimensional bounds consumed and published by {@link GPUBVH}. */
-export type GPUBVHBoundsView = GraphDataView<'float32x2'> | GraphDataView<'float32x3'>;
+export type GPUBVHBoundsView = GPUGraphDataView<'float32x2'> | GPUGraphDataView<'float32x3'>;
 
 /** Compute-pass strategy requested for one graph-native complete-binary BVH. */
 export type GPUBVHStrategy = 'auto' | 'fused' | 'level';
@@ -38,7 +38,7 @@ export type GPUBVHProps = {
   /** Packed source maxima with the same format and length as `minima`. */
   maxima: GPUBVHBoundsView;
   /** Optional stable IDs aligned with source rows. Identity IDs are generated when omitted. */
-  sourceIds?: GraphDataView<'uint32'>;
+  sourceIds?: GPUGraphDataView<'uint32'>;
   /** Power-of-two number of reserved leaf slots. */
   leafCapacity: number;
   /** Caller-owned minima for all `2 * leafCapacity - 1` nodes. */
@@ -46,13 +46,13 @@ export type GPUBVHProps = {
   /** Caller-owned maxima for all `2 * leafCapacity - 1` nodes. */
   nodeMaxima: GPUBVHBoundsView;
   /** Caller-owned child pairs for every node; leaves contain `0xffffffff`. */
-  nodeChildren: GraphDataView<'uint32x2'>;
+  nodeChildren: GPUGraphDataView<'uint32x2'>;
   /** Caller-owned stable IDs for the reserved leaf slots. */
-  leafIds: GraphDataView<'uint32'>;
+  leafIds: GPUGraphDataView<'uint32'>;
   /** Caller-owned row receiving the full source row count. */
-  count: GraphDataView<'uint32'>;
+  count: GPUGraphDataView<'uint32'>;
   /** Caller-owned row set when source rows exceed leaf capacity. */
-  overflow: GraphDataView<'uint32'>;
+  overflow: GPUGraphDataView<'uint32'>;
 };
 
 /** Allocation and topology facts exposed without GPU readback. */
@@ -78,14 +78,14 @@ export class GPUBVH {
   readonly resolvedStrategy: Exclude<GPUBVHStrategy, 'auto'>;
   readonly minima: GPUBVHBoundsView;
   readonly maxima: GPUBVHBoundsView;
-  readonly sourceIds?: GraphDataView<'uint32'>;
+  readonly sourceIds?: GPUGraphDataView<'uint32'>;
   readonly leafCapacity: number;
   readonly nodeMinima: GPUBVHBoundsView;
   readonly nodeMaxima: GPUBVHBoundsView;
-  readonly nodeChildren: GraphDataView<'uint32x2'>;
-  readonly leafIds: GraphDataView<'uint32'>;
-  readonly count: GraphDataView<'uint32'>;
-  readonly overflow: GraphDataView<'uint32'>;
+  readonly nodeChildren: GPUGraphDataView<'uint32x2'>;
+  readonly leafIds: GPUGraphDataView<'uint32'>;
+  readonly count: GPUGraphDataView<'uint32'>;
+  readonly overflow: GPUGraphDataView<'uint32'>;
   readonly dimension: 2 | 3;
   readonly nodeCount: number;
   readonly internalNodeCount: number;
@@ -187,8 +187,8 @@ export class GPUBVH {
   /** Adds leaf loading, topology publication, and bottom-up refit passes to the graph. */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     const views = [
       this.minima,
       this.maxima,
@@ -234,8 +234,8 @@ export class GPUBVH {
 function addFusedRefitPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   bvh: GPUBVH
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const source = /* wgsl */ `
 const SOURCE_COUNT: u32 = ${bvh.minima.length}u;
 const STORED_COUNT: u32 = ${Math.min(bvh.minima.length, bvh.leafCapacity)}u;
@@ -339,7 +339,7 @@ fn finite(value: f32) -> bool {
     destinationOffset = previousSourceOffset;
   }
 }`;
-  const resources: GraphBufferUse[] = [
+  const resources: GPUGraphBufferUse[] = [
     {buffer: bvh.minima, usage: 'storage-read'},
     {buffer: bvh.maxima, usage: 'storage-read'},
     {buffer: bvh.nodeMinima, usage: 'storage-write'},
@@ -375,8 +375,8 @@ function addLoadLeavesPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   bvh: GPUBVH,
   dispatchLayout: GPUBVHDispatchLayout
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const source = /* wgsl */ `
 const SOURCE_COUNT: u32 = ${bvh.minima.length}u;
 const STORED_COUNT: u32 = ${Math.min(bvh.minima.length, bvh.leafCapacity)}u;
@@ -450,7 +450,7 @@ fn finite(value: f32) -> bool {
     outputOverflow[OVERFLOW_OFFSET] = select(0u, 1u, SOURCE_COUNT > LEAF_CAPACITY);
   }
 }`;
-  const resources: GraphBufferUse[] = [
+  const resources: GPUGraphBufferUse[] = [
     {buffer: bvh.minima, usage: 'storage-read'},
     {buffer: bvh.maxima, usage: 'storage-read'},
     {buffer: bvh.nodeMinima, usage: 'storage-write'},
@@ -486,9 +486,9 @@ fn finite(value: f32) -> bool {
 function addRemapSourceIdsPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   bvh: GPUBVH,
-  sourceIds: GraphDataView<'uint32'>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  sourceIds: GPUGraphDataView<'uint32'>
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const storedCount = Math.min(sourceIds.length, bvh.leafCapacity);
   const dispatchLayout = getGPUBVHDispatchLayout(
     storedCount,
@@ -532,8 +532,8 @@ function addRefitLevelPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   bvh: GPUBVH,
   depth: number
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const firstNode = 2 ** depth - 1;
   const levelNodeCount = 2 ** depth;
   const source = /* wgsl */ `
@@ -592,13 +592,13 @@ function addKernelPass<Parameters>(
   props: {
     id: string;
     source: string;
-    resources: GraphBufferUse[];
-    bindings: Record<string, GraphDataView>;
+    resources: GPUGraphBufferUse[];
+    bindings: Record<string, GPUGraphDataView>;
     dispatchCount?: number;
     dispatchSize?: GPUBVHDispatchLayout;
   }
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   nodes.push(
     createGPUComputeCommandNode<Parameters>({
       id: props.id,

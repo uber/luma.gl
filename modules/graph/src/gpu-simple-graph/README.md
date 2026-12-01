@@ -27,7 +27,7 @@ caller-owned evaluators. No GPGPU APIs are removed in this first phase.
 
 ## Existing semantic operations
 
-SimpleGraph executes the existing `gpuScalarLiteral`, `scalarArithmetic`, `scalarCompare`, and `gpuMultiplyAdd`
+SimpleGraph executes the existing `gpuScalarLiteral`, `gpuScalarArithmetic`, `gpuScalarCompare`, and `gpuMultiplyAdd`
 operations without changing their definitions or the full graph compiler:
 
 ```typescript

@@ -66,8 +66,8 @@ graph.add(new GPUScan({
 }));
 ```
 
-`input` and `output` may be packed, four-byte-aligned `GraphDataView<'uint32'>` values or
-`GraphVectorView<'uint32'>` values. The output must cover the input's logical length; scalar views
+`input` and `output` may be packed, four-byte-aligned `GPUGraphDataView<'uint32'>` values or
+`GPUGraphVectorView<'uint32'>` values. The output must cover the input's logical length; scalar views
 may provide extra capacity, while vector views must have equal logical lengths. Physical chunk
 boundaries may differ.
 

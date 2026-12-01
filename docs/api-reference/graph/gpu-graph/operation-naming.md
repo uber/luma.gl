@@ -153,7 +153,7 @@ can be nested in a bounded loop.
 | --- | --- |
 | `gpuIf`, `gpuLoop` | `GPUIfProps`, `GPULoopProps` |
 | `gpuScalarLiteral` | `GPUScalarLiteralProps` |
-| `scalarArithmetic`, `scalarCompare` | `GPUScalarArithmeticProps`, `GPUScalarCompareProps` |
+| `gpuScalarArithmetic`, `gpuScalarCompare` | `GPUScalarArithmeticProps`, `GPUScalarCompareProps` |
 | `gpuMultiplyAdd`, `gpuDotProduct` | `GPUMultiplyAddProps`, `GPUDotProductProps`. Both accept named bindings or compiler handles. |
 | `gpuSparseMatVec` | `GPUSparseMatVecProps` |
 | `gpuRender` | `GPURenderProps` |
@@ -285,7 +285,7 @@ IDs to preserve their names in diagnostics.
 | --- | --- |
 | `GPUCompositeOperation` | `composite.bind(steps, {id})` |
 | `GPUConditionalOperation`, `GPULoopOperation` | `gpuIf`, `gpuLoop` |
-| `GPUGraphScalarLiteral`, `GPUGraphScalarOperation` | `gpuScalarLiteral`, then choose `scalarArithmetic` or `scalarCompare` for the operator |
+| `GPUGraphScalarLiteral`, `GPUGraphScalarOperation` | `gpuScalarLiteral`, then choose `gpuScalarArithmetic` or `gpuScalarCompare` for the operator |
 | `GPUGraphSpMV`, `GPUGraphVectorMADD`, `GPUGraphDotProduct` | `gpuSparseMatVec`, `gpuMultiplyAdd`, `gpuDotProduct` |
 | `GPUGraphGroupAggregation`, `GPUGraphReduction` | `gpuGroupAggregate`, `gpuReduce` |
 | `GPUUploadOperation`, `GPUCopyOperation`, `GPUCompactionOperation` | `gpuUpload`, `gpuCopy`, `gpuCompact` |

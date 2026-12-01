@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
 import type {Binding, Device} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import {GPUCommandGraph, type GraphDataView, type GraphVectorView} from './gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView, type GPUGraphVectorView} from './gpu-command-graph';
 import {getGPUVectorChunks} from '@luma.gl/graph/gpu-data';
 import {getGraphVectorData} from './graph-vector-view-utils';
 import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from './gpu-dispatch-utils';
@@ -49,9 +49,9 @@ export type GPUConvolutionPlanProps = {
 /** Construction properties for one graph-native convolution. */
 export type GPUConvolutionProps = GPUConvolutionPlanProps & {
   id?: string;
-  input: GraphDataView<'float32'> | GraphVectorView<'float32'>;
-  kernel: GraphDataView<'float32'> | GraphVectorView<'float32'>;
-  output: GraphDataView<'float32'> | GraphVectorView<'float32'>;
+  input: GPUGraphDataView<'float32'> | GPUGraphVectorView<'float32'>;
+  kernel: GPUGraphDataView<'float32'> | GPUGraphVectorView<'float32'>;
+  output: GPUGraphDataView<'float32'> | GPUGraphVectorView<'float32'>;
 };
 
 /** Device-independent direct and FFT workload plan. */
@@ -86,8 +86,8 @@ type FFT2DPass = GPUFFTPassPlan & {axis: FFTAxis};
 
 type FFTPassProps = {
   id: string;
-  input: GraphDataView<'float32x2'>;
-  output: GraphDataView<'float32x2'>;
+  input: GPUGraphDataView<'float32x2'>;
+  output: GPUGraphDataView<'float32x2'>;
   width: number;
   height: number;
   direction: GPUFFTDirection;
@@ -162,8 +162,8 @@ export class GPUConvolution {
   /** Adds the selected direct or FFT pipeline without compiling, submitting, or reading back. */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     validateGPUConvolutionOwnership(graph, this.input, `${this.id} input`);
     validateGPUConvolutionOwnership(graph, this.kernel, `${this.id} kernel`);
     validateGPUConvolutionOwnership(graph, this.output, `${this.id} output`);
@@ -340,8 +340,8 @@ export function getGPUConvolutionSupport(
 function addGPUConvolutionDirectPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   convolution: GPUConvolution
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const inputs = getConvolutionChunks(graph, convolution.input, convolution.stats.elementCount);
   const kernels = getConvolutionChunks(
     graph,
@@ -406,16 +406,16 @@ function getConvolutionChunks<Parameters>(
 }
 
 type AtomicConvolution = Omit<GPUConvolution, 'input' | 'kernel' | 'output' | 'getCommandNodes'> & {
-  input: GraphDataView<'float32'>;
-  kernel: GraphDataView<'float32'>;
-  output: GraphDataView<'float32'>;
+  input: GPUGraphDataView<'float32'>;
+  kernel: GPUGraphDataView<'float32'>;
+  output: GPUGraphDataView<'float32'>;
 };
 
 function addGPUConvolutionFFTPipeline<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   convolution: GPUConvolution
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const {fftElementCount} = convolution.stats;
   const packedInput = createTransientView(
     graph,
@@ -526,10 +526,10 @@ function addGPUConvolutionFFTPipeline<Parameters>(
 function addGPUConvolutionPackPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   convolution: GPUConvolution,
-  packedInput: GraphDataView<'float32x2'>,
-  packedKernel: GraphDataView<'float32x2'>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  packedInput: GPUGraphDataView<'float32x2'>,
+  packedKernel: GPUGraphDataView<'float32x2'>
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const inputs = getConvolutionChunks(graph, convolution.input, convolution.stats.elementCount);
   const kernels = getConvolutionChunks(
     graph,
@@ -629,11 +629,11 @@ fn main(@builtin(workgroup_id) workgroupId: vec3u, @builtin(local_invocation_ind
 function addGPUConvolutionMultiplyPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   convolution: GPUConvolution,
-  inputSpectrum: GraphDataView<'float32x2'>,
-  kernelSpectrum: GraphDataView<'float32x2'>,
-  productSpectrum: GraphDataView<'float32x2'>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  inputSpectrum: GPUGraphDataView<'float32x2'>,
+  kernelSpectrum: GPUGraphDataView<'float32x2'>,
+  productSpectrum: GPUGraphDataView<'float32x2'>
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const dispatchLayout = getBoundedDispatchLayout(
     `${convolution.id} FFT multiply`,
     convolution.stats.fftElementCount,
@@ -672,9 +672,9 @@ const ELEMENT_COUNT: u32 = ${convolution.stats.fftElementCount}u;
 function addGPUConvolutionCropPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   convolution: GPUConvolution,
-  inverseSpatial: GraphDataView<'float32x2'>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  inverseSpatial: GPUGraphDataView<'float32x2'>
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const outputs = getConvolutionChunks(graph, convolution.output, convolution.stats.elementCount);
   for (const [outputIndex, output] of outputs.entries()) {
     const dispatchLayout = getBoundedDispatchLayout(
@@ -722,14 +722,14 @@ const FFT_WIDTH: u32 = ${convolution.stats.fftWidth}u;
 function addGPUConvolutionFFT2D<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
-  input: GraphDataView<'float32x2'>,
-  output: GraphDataView<'float32x2'>,
-  scratch: GraphDataView<'float32x2'>,
+  input: GPUGraphDataView<'float32x2'>,
+  output: GPUGraphDataView<'float32x2'>,
+  scratch: GPUGraphDataView<'float32x2'>,
   width: number,
   height: number,
   direction: GPUFFTDirection
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const passes: FFT2DPass[] = [
     ...makeGPUFFTPassPlan(width).map(pass => ({axis: 'horizontal' as const, ...pass})),
     ...makeGPUFFTPassPlan(height).map(pass => ({axis: 'vertical' as const, ...pass}))
@@ -759,8 +759,8 @@ function addGPUConvolutionFFT2D<Parameters>(
 function addGPUConvolutionFFTPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   props: FFTPassProps
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const elementCount = props.width * props.height;
   const dispatchLayout = getBoundedDispatchLayout(
     props.id,
@@ -788,8 +788,8 @@ function addGPUConvolutionFFTPass<Parameters>(
 type ComputePassProps = {
   id: string;
   source: string;
-  bindings: Record<string, GraphDataView>;
-  outputs: Record<string, GraphDataView>;
+  bindings: Record<string, GPUGraphDataView>;
+  outputs: Record<string, GPUGraphDataView>;
   dispatchLayout: {x: number; y: number; z: number};
   operation: string;
   readByteLength: number;
@@ -800,8 +800,8 @@ type ComputePassProps = {
 function addGPUConvolutionComputePass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   props: ComputePassProps
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const entries = [...Object.entries(props.bindings), ...Object.entries(props.outputs)];
   nodes.push(
     createGPUComputeCommandNode<Parameters>({
@@ -1126,7 +1126,7 @@ function isPowerOfTwo(value: number): boolean {
   return (value & (value - 1)) === 0;
 }
 
-function getComplexViewOffset(view: GraphDataView<'float32x2'>): number {
+function getComplexViewOffset(view: GPUGraphDataView<'float32x2'>): number {
   return (view.byteOffset % 256) / (2 * Float32Array.BYTES_PER_ELEMENT);
 }
 

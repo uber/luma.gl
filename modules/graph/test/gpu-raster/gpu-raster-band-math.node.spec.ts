@@ -4,8 +4,8 @@
 
 import {describe, expect, test} from 'vitest';
 import {
-  GraphBufferHandle,
-  GraphDataView,
+  GPUGraphBufferHandle,
+  GPUGraphDataView,
   type GPUCommandGraph,
   type GPUCommandGraphComputeNode
 } from '../../src/gpu-core/gpu-command-graph';
@@ -18,7 +18,7 @@ import {
   type GPURasterScalarFormat
 } from '@luma.gl/graph/gpu-raster';
 
-type GraphOwner = GraphBufferHandle['graph'];
+type GraphOwner = GPUGraphBufferHandle['graph'];
 type RecordingGraph = GPUCommandGraph & {passes: GPUCommandGraphComputeNode[]};
 
 describe('GPURasterBandMath contributor validation', () => {
@@ -131,7 +131,7 @@ describe('GPURasterBandMath contributor validation', () => {
   test('rejects output aliases while retaining shared read-only sources and masks', () => {
     const owner = {id: 'band-math-aliases'};
     const props = makeBandMathProps(owner);
-    const aliasedValidity = new GraphDataView(props.output.buffer, {
+    const aliasedValidity = new GPUGraphDataView(props.output.buffer, {
       format: 'uint32',
       length: 6,
       byteOffset: 0,
@@ -290,13 +290,13 @@ function makeView<Format extends GPURasterScalarFormat>(
   id: string,
   format: Format,
   length: number
-): GraphDataView<Format> {
-  const buffer = new GraphBufferHandle(
+): GPUGraphDataView<Format> {
+  const buffer = new GPUGraphBufferHandle(
     owner,
     {id, byteLength: Math.max(length, 1) * 4, usage: 0},
     false
   );
-  return new GraphDataView(buffer, {
+  return new GPUGraphDataView(buffer, {
     format,
     length,
     byteOffset: 0,

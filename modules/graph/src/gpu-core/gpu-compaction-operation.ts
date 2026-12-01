@@ -45,16 +45,13 @@ export const gpuCompact = {
   }
 } as const satisfies GPUGraphOperation;
 
-/** @deprecated Use {@link GPUCompactProps}. */
-export type GPUCompactionOperationProps = GPUCompactProps;
-
 /**
  * Constructor form for a bound compaction.
  * @deprecated Use `graph.add(gpuCompact, props)` or `gpuCompact.bind(props)` for nested steps.
  */
 export class GPUCompactionOperation extends BoundGraphOperation {
-  readonly props: Readonly<GPUCompactionOperationProps>;
-  constructor(props: GPUCompactionOperationProps) {
+  readonly props: Readonly<GPUCompactProps>;
+  constructor(props: GPUCompactProps) {
     const {id, ...bindings} = props;
     super(gpuCompact, bindings, id ?? `${props.output}-compaction`);
     this.props = Object.freeze({...props});

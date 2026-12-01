@@ -16,7 +16,7 @@ import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-
 import {
   type CompiledGPUCommandGraph,
   type GPUCommandGraph,
-  type GraphDataView
+  type GPUGraphDataView
 } from '../gpu-core/gpu-command-graph';
 import type {GPUDataFrame} from './gpu-data-frame';
 import {
@@ -383,7 +383,7 @@ export function addGPUDataFrameJoinPairsToGraph<Left extends GPUTypeMap, Right e
 /** Maps the packed join diagnostics to named views without allocating a new buffer. @internal */
 export function getGPUJoinPairRowCounts(
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
-  counts: GraphDataView<'uint32'>,
+  counts: GPUGraphDataView<'uint32'>,
   capacity: number
 ): GPUDataFrameBoundedRowCounts {
   return {
@@ -527,7 +527,7 @@ function addBatchJoin(
   keyCount: number,
   type: GPUDataFrameJoinType,
   capacity: number,
-  output: Record<'leftRows' | 'rightRows' | 'rightValidity' | 'counts', GraphDataView<'uint32'>>,
+  output: Record<'leftRows' | 'rightRows' | 'rightValidity' | 'counts', GPUGraphDataView<'uint32'>>,
   indexes: readonly GPUJoinPairIndex[],
   wideCounts: boolean
 ): void {
@@ -750,7 +750,7 @@ function makeJoinCandidates(
 ) {
   const stride = keyCount + 1;
   /** Indexed candidate reads shared by both count and scatter passes. */
-  const bindings: Record<string, {view: GraphDataView<'uint32'>; access: 'read'}> = index
+  const bindings: Record<string, {view: GPUGraphDataView<'uint32'>; access: 'read'}> = index
     ? {
         candidateHashes: {view: index.hashes, access: 'read'},
         candidateOrdinals: {view: index.ordinals, access: 'read'}
@@ -772,10 +772,10 @@ function makeJoinCandidates(
 function addWideJoinOffsets(
   graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
   id: string,
-  lengths: GraphDataView<'uint32'>,
-  offsets: GraphDataView<'uint32'>,
-  base: GraphDataView<'uint32'>,
-  counts: GraphDataView<'uint32'>,
+  lengths: GPUGraphDataView<'uint32'>,
+  offsets: GPUGraphDataView<'uint32'>,
+  base: GPUGraphDataView<'uint32'>,
+  counts: GPUGraphDataView<'uint32'>,
   capacity: number
 ): void {
   /** Inclusive low-word prefix within the current left batch. */

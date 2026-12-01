@@ -4,13 +4,13 @@
 
 import {
   createGPUComputeCommandNode,
-  type GPUComputeCommandNode
+  type GPUCommandGraphComputeNode
 } from '../../gpu-core/gpu-command-node';
 import {setGPUComputeDispatchWorkgroups} from '../../gpu-core/gpu-command-dispatch-metadata';
 import type {
-  GraphBufferHandle,
-  GraphDataView,
-  GraphTextureHandle
+  GPUGraphBufferHandle,
+  GPUGraphDataView,
+  GPUGraphTextureHandle
 } from '../../gpu-core/gpu-command-graph';
 import type {Device} from '@luma.gl/core';
 import {Kernel} from '../../execution/compute/kernel';
@@ -125,13 +125,13 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
 export function createScientificFlowNode<Parameters>(props: {
   id: string;
   count: number;
-  previous: GraphBufferHandle | GraphDataView;
-  next: GraphBufferHandle | GraphDataView;
-  parameters: GraphBufferHandle;
+  previous: GPUGraphBufferHandle | GPUGraphDataView;
+  next: GPUGraphBufferHandle | GPUGraphDataView;
+  parameters: GPUGraphBufferHandle;
   parameterUsage: 'uniform' | 'storage-read';
-  field: GraphTextureHandle;
-  following: GraphTextureHandle;
-  compile: NonNullable<GPUComputeCommandNode<Parameters>['compile']>;
+  field: GPUGraphTextureHandle;
+  following: GPUGraphTextureHandle;
+  compile: NonNullable<GPUCommandGraphComputeNode<Parameters>['compile']>;
 }) {
   const workgroups = Math.ceil(props.count / 128);
   return setGPUComputeDispatchWorkgroups(

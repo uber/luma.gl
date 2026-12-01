@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
-import {GPUCommandGraph, type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import type {GPUVectorFormat} from '@luma.gl/graph/gpu-data';
 import {
@@ -570,7 +570,7 @@ function importView<T extends GPUVectorFormat>(
   buffer: Buffer,
   format: T,
   length: number
-): GraphDataView<T> {
+): GPUGraphDataView<T> {
   const handle = graph.importBuffer(
     {id, byteLength: buffer.byteLength, usage: buffer.usage},
     buffer

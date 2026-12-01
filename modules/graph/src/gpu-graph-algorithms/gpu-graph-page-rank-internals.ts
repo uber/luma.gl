@@ -8,7 +8,7 @@ import {
   getScalarBindingDeclarations,
   type GraphAlgorithmBinding
 } from './gpu-graph-algorithm-dispatch';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {
   type GPUBoundedDispatchLayout,
   getBoundedDispatchLayout,
@@ -20,19 +20,19 @@ import type {GPUGraphAlgorithmsPageRank} from './gpu-graph-page-rank';
 
 const PAGE_RANK_WORKGROUP_SIZE = 256;
 
-type PageRankDataView = GraphDataView<'uint32'> | GraphDataView<'float32'>;
+type PageRankDataView = GPUGraphDataView<'uint32'> | GPUGraphDataView<'float32'>;
 
 type ImportedPageRank = {
   id: string;
   vertexCount: number;
   damping: number;
-  forwardOffsets: GraphDataView<'uint32'>;
-  incomingOffsets: GraphDataView<'uint32'>;
-  incomingNeighbors: GraphDataView<'uint32'>;
-  overflow: GraphDataView<'uint32'>;
-  reverseOverflow?: GraphDataView<'uint32'>;
-  output: GraphDataView<'float32'>;
-  residual?: GraphDataView<'float32'>;
+  forwardOffsets: GPUGraphDataView<'uint32'>;
+  incomingOffsets: GPUGraphDataView<'uint32'>;
+  incomingNeighbors: GPUGraphDataView<'uint32'>;
+  overflow: GPUGraphDataView<'uint32'>;
+  reverseOverflow?: GPUGraphDataView<'uint32'>;
+  output: GPUGraphDataView<'float32'>;
+  residual?: GPUGraphDataView<'float32'>;
   maxComputeWorkgroupsPerDimension: number;
 };
 
@@ -195,8 +195,8 @@ fn main(
 function createReductionLevels<Parameters>(
   commandGraph: GPUCommandGraph<Parameters>,
   state: ImportedPageRank
-): GraphDataView<'float32'>[] {
-  const levels: GraphDataView<'float32'>[] = [];
+): GPUGraphDataView<'float32'>[] {
+  const levels: GPUGraphDataView<'float32'>[] = [];
   let length = state.vertexCount;
   do {
     length = Math.ceil(length / PAGE_RANK_WORKGROUP_SIZE);
@@ -217,7 +217,7 @@ function addDanglingGatherPass<Parameters>(
   commandGraph: GPUCommandGraph<Parameters>,
   props: {
     state: ImportedPageRank;
-    workspace: GraphDataView<'float32'>;
+    workspace: GPUGraphDataView<'float32'>;
     iteration: number;
   }
 ): void {
@@ -283,8 +283,8 @@ function addPullPass<Parameters>(
   commandGraph: GPUCommandGraph<Parameters>,
   props: {
     state: ImportedPageRank;
-    workspace: GraphDataView<'float32'>;
-    danglingMass: GraphDataView<'float32'>;
+    workspace: GPUGraphDataView<'float32'>;
+    danglingMass: GPUGraphDataView<'float32'>;
     iteration: number;
   }
 ): void {
@@ -381,8 +381,8 @@ function addNormalizationPass<Parameters>(
   commandGraph: GPUCommandGraph<Parameters>,
   props: {
     state: ImportedPageRank;
-    workspace: GraphDataView<'float32'>;
-    rankSum: GraphDataView<'float32'>;
+    workspace: GPUGraphDataView<'float32'>;
+    rankSum: GPUGraphDataView<'float32'>;
     iteration: number;
     collectResidual: boolean;
   }
@@ -458,11 +458,11 @@ function addReduction<Parameters>(
   props: {
     id: string;
     state: ImportedPageRank;
-    input: GraphDataView<'float32'>;
-    levels: GraphDataView<'float32'>[];
-    output?: GraphDataView<'float32'>;
+    input: GPUGraphDataView<'float32'>;
+    levels: GPUGraphDataView<'float32'>[];
+    output?: GPUGraphDataView<'float32'>;
   }
-): GraphDataView<'float32'> {
+): GPUGraphDataView<'float32'> {
   let input = props.input;
   for (const [levelIndex, level] of props.levels.entries()) {
     const last = levelIndex === props.levels.length - 1;
@@ -483,8 +483,8 @@ function addReductionPass<Parameters>(
   commandGraph: GPUCommandGraph<Parameters>,
   props: {
     id: string;
-    input: GraphDataView<'float32'>;
-    output: GraphDataView<'float32'>;
+    input: GPUGraphDataView<'float32'>;
+    output: GPUGraphDataView<'float32'>;
     maxComputeWorkgroupsPerDimension: number;
   }
 ): void {

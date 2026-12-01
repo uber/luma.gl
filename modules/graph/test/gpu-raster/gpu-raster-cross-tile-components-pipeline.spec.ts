@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Device} from '@luma.gl/core';
-import {GPUCommandGraph, type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {
   gpuRasterConnectedComponents,
   type GPURasterConnectedComponentsResult,
@@ -24,7 +24,7 @@ import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {expect, it} from 'vitest';
 
 type OutputRecord<Format extends 'float32' | 'uint32'> = {
-  view: GraphDataView<Format>;
+  view: GPUGraphDataView<Format>;
   buffer: Buffer;
   prefixLength: number;
 };
@@ -898,7 +898,7 @@ function importInput<Format extends 'float32' | 'uint32'>(
   id: string,
   format: Format,
   data: Float32Array | Uint32Array
-): GraphDataView<Format> {
+): GPUGraphDataView<Format> {
   const buffer = device.createBuffer({
     id,
     data,

@@ -5,7 +5,7 @@
 import {expect, test} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, GPUExpressionOperation} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, gpuExpression} from '@luma.gl/graph/gpu-graph';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 
 function makeInput(device: Device, chunks: number[][]): GPUVector<'float32'> {
@@ -50,13 +50,13 @@ for (const keepIntermediate of [false, true]) {
     const graph = new GPUGraph();
     graph.addInput('input', {type: 'vector', format: 'float32'});
     graph.add([
-      new GPUExpressionOperation({output: 'first', expression: 'vec2(input, input + 1)'}),
-      new GPUExpressionOperation({output: 'second', expression: 'first.x + first.y'}),
-      new GPUExpressionOperation({
+      gpuExpression.bind({output: 'first', expression: 'vec2(input, input + 1)'}),
+      gpuExpression.bind({output: 'second', expression: 'first.x + first.y'}),
+      gpuExpression.bind({
         output: 'third',
         expression: 'vec3(second, second + 1, second + 2)'
       }),
-      new GPUExpressionOperation({output: 'result', expression: 'third * 2'})
+      gpuExpression.bind({output: 'result', expression: 'third * 2'})
     ]);
     const compiled = graph.compile<Record<string, GPUVector>>(device, {
       outputs: keepIntermediate ? ['first', 'result'] : ['result']

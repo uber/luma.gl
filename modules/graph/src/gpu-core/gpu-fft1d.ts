@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
 import type {Binding, Device} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import {GPUCommandGraph, type GraphDataView, GraphVectorView} from './gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView, GPUGraphVectorView} from './gpu-command-graph';
 import {getGPUVectorChunks} from '@luma.gl/graph/gpu-data';
 import {getGraphVectorData} from './graph-vector-view-utils';
 import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from './gpu-dispatch-utils';
@@ -45,9 +45,9 @@ export type GPUFFT1DProps = {
   /** Prefix for generated graph node and transient resource IDs. */
   id?: string;
   /** Packed complex input, one `float32x2` row per complex value. */
-  input: GraphDataView<'float32x2'> | GraphVectorView<'float32x2'>;
+  input: GPUGraphDataView<'float32x2'> | GPUGraphVectorView<'float32x2'>;
   /** Packed complex destination with the same logical transforms and independent chunks. */
-  output: GraphDataView<'float32x2'> | GraphVectorView<'float32x2'>;
+  output: GPUGraphDataView<'float32x2'> | GPUGraphVectorView<'float32x2'>;
   /** Complex values per transform. Must be a power of two from 2 through 2048. */
   length: number;
   /** Number of tightly packed independent transforms. Defaults to one. */
@@ -140,8 +140,8 @@ export class GPUFFT1D {
   /** Adds FFT stages with graph-owned scratch and borrowed input/output spans. */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     validateGPUFFT1DOwnership(graph, this.input, `${this.id} input`);
     validateGPUFFT1DOwnership(graph, this.output, `${this.id} output`);
     const support = getGPUFFT1DSupport(graph.device, {
@@ -158,8 +158,8 @@ export class GPUFFT1D {
     const input = getGraphDataPrefix(graph, this.input, this.stats.elementCount);
     const output = getGraphDataPrefix(graph, this.output, this.stats.elementCount);
     if (
-      input instanceof GraphVectorView ||
-      output instanceof GraphVectorView ||
+      input instanceof GPUGraphVectorView ||
+      output instanceof GPUGraphVectorView ||
       usesGPUFFT1DBlocks(graph.device, input, output, this.stats.elementCount)
     ) {
       return addGPUFFT1DBatchedPasses(graph, this, support);
@@ -205,7 +205,7 @@ function addGPUFFT1DBatchedPasses<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   transform: GPUFFT1D,
   support: GPUFFT1DSupport
-): readonly GPUCommandNode<Parameters>[] {
+): readonly GPUCommandGraphNode<Parameters>[] {
   const inputs = getGPUVectorChunks(getGraphVectorData(transform.input));
   const outputs = getGPUVectorChunks(getGraphVectorData(transform.output));
   const blockCapacity = getGPUFFT1DBlockCapacity(graph.device, transform.stats);
@@ -219,7 +219,7 @@ function addGPUFFT1DBatchedPasses<Parameters>(
     transform.stats.stageCount > 1
       ? createTransientView(graph, `${transform.id}-scratch-b`, 'float32x2', blockCapacity)
       : undefined;
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const plan = makeGPUFFTPassPlan(transform.length);
   for (
     let blockOffset = 0;
@@ -289,11 +289,11 @@ function addGPUFFT1DBatchedPasses<Parameters>(
 /** Intersects global rows with chunk and aligned-binding boundaries without copying storage. */
 function getFFT1DSpans<Parameters>(
   graph: GPUCommandGraph<Parameters>,
-  chunks: readonly {data: GraphDataView<'float32x2'>; offset: number; length: number}[],
+  chunks: readonly {data: GPUGraphDataView<'float32x2'>; offset: number; length: number}[],
   offset: number,
   length: number
-): {data: GraphDataView<'float32x2'>; offset: number; length: number}[] {
-  const spans: {data: GraphDataView<'float32x2'>; offset: number; length: number}[] = [];
+): {data: GPUGraphDataView<'float32x2'>; offset: number; length: number}[] {
+  const spans: {data: GPUGraphDataView<'float32x2'>; offset: number; length: number}[] = [];
   for (const chunk of chunks) {
     const end = Math.min(offset + length, chunk.offset + chunk.length);
     for (let start = Math.max(offset, chunk.offset); start < end; ) {
@@ -425,13 +425,13 @@ export function getGPUFFT1DSupport(
 
 function usesGPUFFT1DBlocks(
   device: Device,
-  input: GraphDataView<'float32x2'> | GraphVectorView<'float32x2'>,
-  output: GraphDataView<'float32x2'> | GraphVectorView<'float32x2'>,
+  input: GPUGraphDataView<'float32x2'> | GPUGraphVectorView<'float32x2'>,
+  output: GPUGraphDataView<'float32x2'> | GPUGraphVectorView<'float32x2'>,
   elementCount: number
 ): boolean {
   return [input, output].some(
     view =>
-      view instanceof GraphVectorView ||
+      view instanceof GPUGraphVectorView ||
       getViewBindingRange(view).size - (view.length - elementCount) * 8 >
         device.limits.maxStorageBufferBindingSize
   );
@@ -468,8 +468,8 @@ export function getGPUFFT1DStrategy(
 
 export type GPUFFT1DPassProps = {
   id: string;
-  input: GraphDataView<'float32x2'>;
-  output: GraphDataView<'float32x2'>;
+  input: GPUGraphDataView<'float32x2'>;
+  output: GPUGraphDataView<'float32x2'>;
   length: number;
   batchCount: number;
   direction: GPUFFT1DDirection;
@@ -486,8 +486,8 @@ export type GPUFFT1DPassProps = {
 function addGPUFFT1DPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   props: GPUFFT1DPassProps
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const elementCount = props.invocationCount ?? props.length * props.batchCount;
   const dispatchLayout = getBoundedDispatchLayout(
     props.id,
@@ -647,7 +647,7 @@ function getGPUFFT1DSubgroupStageCount(device: Device, length: number): number {
   return Math.min(Math.log2(length), Math.floor(Math.log2(subgroupMinSize)));
 }
 
-function validateGPUFFT1DView(view: GraphDataView, name: string): void {
+function validateGPUFFT1DView(view: GPUGraphDataView, name: string): void {
   if (
     view.format !== 'float32x2' ||
     view.byteStride !== 2 * Float32Array.BYTES_PER_ELEMENT ||
@@ -658,7 +658,7 @@ function validateGPUFFT1DView(view: GraphDataView, name: string): void {
   }
 }
 
-function getGPUFFT1DViewOffset(view: GraphDataView<'float32x2'>): number {
+function getGPUFFT1DViewOffset(view: GPUGraphDataView<'float32x2'>): number {
   return (view.byteOffset % 256) / (2 * Float32Array.BYTES_PER_ELEMENT);
 }
 

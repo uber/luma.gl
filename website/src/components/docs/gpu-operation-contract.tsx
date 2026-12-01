@@ -534,7 +534,7 @@ export const GPUGRAPH_OPERATION_CONTRACTS = {
     work: 'Linear in source rows, with probe work bounded by table capacity and maximum probe count.',
     chunks: 'Processes chunks in source order without concatenating their buffers.',
     execution: COMMON.noSubmission,
-    neighborhood: 'GraphVectorView keys/values → GPUBatchHashIndex → lookup, join, or dictionary resolution.',
+    neighborhood: 'GPUGraphVectorView keys/values → GPUBatchHashIndex → lookup, join, or dictionary resolution.',
     cost: 'Load factor and key distribution dominate probe count.',
     mistake: 'Do not size the table to row count without reserving headroom for probing.'
   },
@@ -546,7 +546,7 @@ export const GPUGRAPH_OPERATION_CONTRACTS = {
     work: 'One bounded lookup and stable compaction workflow per chunk.',
     chunks: 'Preserves empty and uneven chunks; matches never spill into a neighboring chunk.',
     execution: COMMON.noSubmission,
-    neighborhood: 'GPUBatchHashIndex + left GraphVectorView → GPUBatchHashJoin → grouped or rendered pairs.',
+    neighborhood: 'GPUBatchHashIndex + left GPUGraphVectorView → GPUBatchHashJoin → grouped or rendered pairs.',
     cost: 'Output capacity, index load factor, and unmatched-key probe length.',
     mistake: 'Do not treat per-chunk counts as one globally packed output.'
   },

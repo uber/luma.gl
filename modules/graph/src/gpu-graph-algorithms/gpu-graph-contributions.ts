@@ -11,7 +11,7 @@ import {
   type GPUCommandGraphContribution,
   type GPUCommandGraphContributor
 } from '../gpu-core/gpu-command-node';
-import {type GPUCommandGraph, type GraphDataView} from '../gpu-core/gpu-command-graph';
+import {type GPUCommandGraph, type GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {
   namedVertexDegree,
   GPUGraphAlgorithmsDegree,
@@ -365,11 +365,11 @@ export type GPUStepForceLayoutProps = {
 
 /** Borrowed state views for downstream rendering or analysis, with optional spatial diagnostics. */
 export type GPUStepForceLayoutResult = {
-  readonly positions: GraphDataView<'float32x2'>;
-  readonly velocities: GraphDataView<'float32x2'>;
+  readonly positions: GPUGraphDataView<'float32x2'>;
+  readonly velocities: GPUGraphDataView<'float32x2'>;
   readonly spatial?: {
-    readonly count: GraphDataView<'uint32'>;
-    readonly overflow: GraphDataView<'uint32'>;
+    readonly count: GPUGraphDataView<'uint32'>;
+    readonly overflow: GPUGraphDataView<'uint32'>;
     /** Physical bytes allocated for the spatial index. */
     readonly byteLength: number;
   };

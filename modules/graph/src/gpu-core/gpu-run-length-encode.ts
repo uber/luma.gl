@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUCommandNode} from './gpu-command-node';
-import type {GPUCommandGraph, GraphDataView, GraphVectorView} from './gpu-command-graph';
+import type {GPUCommandGraphNode} from './gpu-command-node';
+import type {GPUCommandGraph, GPUGraphDataView, GPUGraphVectorView} from './gpu-command-graph';
 import {GPUScan} from './gpu-scan';
 import {
   createTransientVectorView,
@@ -17,22 +17,22 @@ import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from './gpu-d
 export type GPURunLengthEncodeProps = {
   id?: string;
   /** Ordered packed uint32 input. Equal adjacent values form one run. */
-  input: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  input: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Caller-owned unique run values, capacity >= input.length. */
-  values: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  values: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Caller-owned run lengths, capacity >= input.length. */
-  lengths: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  lengths: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Single uint32 receiving the number of valid runs. */
-  count: GraphDataView<'uint32'>;
+  count: GPUGraphDataView<'uint32'>;
 };
 
 /** Graph-native run-length encoding for ordered uint32 values. */
 export class GPURunLengthEncode {
   readonly id: string;
-  readonly input: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  readonly values: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  readonly lengths: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  readonly count: GraphDataView<'uint32'>;
+  readonly input: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  readonly values: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  readonly lengths: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  readonly count: GPUGraphDataView<'uint32'>;
 
   constructor(props: GPURunLengthEncodeProps) {
     this.id = props.id ?? 'gpu-run-length-encode';
@@ -64,9 +64,9 @@ export class GPURunLengthEncode {
 
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
+  ): readonly GPUCommandGraphNode<Parameters>[] {
     validateChunkViews(graph, [this.input], [this.values, this.lengths, this.count]);
-    const nodes: GPUCommandNode<Parameters>[] = [];
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     const input = getGraphDataRange(graph, this.input, 0, this.input.length);
     const flags = createTransientVectorView(graph, `${this.id}-flags`, input);
     const runs = createTransientVectorView(graph, `${this.id}-runs`, input);

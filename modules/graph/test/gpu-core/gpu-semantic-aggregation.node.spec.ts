@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, test} from 'vitest';
-import {GPUGraph, GPUGraphGroupAggregation, GPUGraphReduction} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, gpuGroupAggregate, gpuReduce} from '@luma.gl/graph/gpu-graph';
 import {resolveGPUGraphDeclarations} from '../../src/gpu-core/gpu-graph-declarations';
 
 function createProgram() {
@@ -17,7 +17,7 @@ function createProgram() {
 test('aggregation contracts infer group cardinality and reduction format without mutating the graph', () => {
   const program = createProgram();
   program.add(
-    new GPUGraphGroupAggregation({
+    gpuGroupAggregate.bind({
       keys: 'keys',
       values: 'weights',
       mask: 'mask',
@@ -26,7 +26,7 @@ test('aggregation contracts infer group cardinality and reduction format without
       operation: 'mean'
     })
   );
-  program.add(new GPUGraphReduction({input: 'groups', output: 'extent', operation: 'extent'}));
+  program.add(gpuReduce.bind({input: 'groups', output: 'extent', operation: 'extent'}));
   const resolved = resolveGPUGraphDeclarations(program);
   expect(program.vectors.map(vector => vector.id)).toEqual(['keys', 'weights', 'mask']);
   expect(
@@ -41,7 +41,7 @@ test('count aggregation preserves declared destination shape and accepts typed l
   const program = createProgram();
   const output = program.compiler.vector('counts', 'uint32', 2);
   program.add(
-    new GPUGraphGroupAggregation({
+    gpuGroupAggregate.bind({
       keys: program.addInput('typedKeys', {type: 'vector', format: 'uint32', length: 4}),
       output,
       operation: 'count'
@@ -55,7 +55,7 @@ for (const format of ['uint32', 'sint32', 'float32'] as const) {
   test(`scalar reduction infers ${format} output`, () => {
     const program = new GPUGraph();
     const input = program.addInput('input', {type: 'vector', format, length: 4});
-    program.add(new GPUGraphReduction({input, output: 'sum', operation: 'sum'}));
+    program.add(gpuReduce.bind({input, output: 'sum', operation: 'sum'}));
     const resolved = resolveGPUGraphDeclarations(program);
     expect(resolved.vectors[1].format).toBe(format);
     expect(resolved.vectors[1].length).toBe(1);
@@ -64,38 +64,37 @@ for (const format of ['uint32', 'sint32', 'float32'] as const) {
 
 test('semantic operations reject incompatible formats and group counts', () => {
   for (const groupCount of [0, -1, 1.5, Infinity]) {
-    expect(
-      () =>
-        new GPUGraphGroupAggregation({
-          keys: 'keys',
-          output: 'counts',
-          operation: 'count',
-          groupCount
-        })
+    expect(() =>
+      gpuGroupAggregate.bind({
+        keys: 'keys',
+        output: 'counts',
+        operation: 'count',
+        groupCount
+      })
     ).toThrow();
   }
   for (const operation of [
-    new GPUGraphGroupAggregation({
+    gpuGroupAggregate.bind({
       keys: 'weights',
       output: 'counts',
       operation: 'count',
       groupCount: 2
     }),
-    new GPUGraphGroupAggregation({
+    gpuGroupAggregate.bind({
       keys: 'keys',
       values: 'mask',
       output: 'groups',
       operation: 'sum',
       groupCount: 2
     }),
-    new GPUGraphGroupAggregation({
+    gpuGroupAggregate.bind({
       keys: 'keys',
       mask: 'weights',
       output: 'counts',
       operation: 'count',
       groupCount: 2
     }),
-    new GPUGraphReduction({
+    gpuReduce.bind({
       input: 'weights',
       mask: 'weights',
       output: 'extent',

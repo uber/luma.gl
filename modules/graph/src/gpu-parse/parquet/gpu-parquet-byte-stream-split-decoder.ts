@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Device} from '@luma.gl/core';
-import {GPUCommandGraph, type GraphDataView} from '../../gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../gpu-core/gpu-command-graph';
 import {
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource,
@@ -19,9 +19,9 @@ export type GPUParquetByteStreamSplitDecoderProps = {
   /** Prefix for the generated command-graph node ID. */
   id?: string;
   /** Encoded bytes packed into uint32 words. The final word may contain padding. */
-  input: GraphDataView<'uint32'>;
+  input: GPUGraphDataView<'uint32'>;
   /** Decoded physical bytes packed into uint32 words. The final word may contain padding. */
-  output: GraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
   /** Number of encoded physical values. */
   valueCount: number;
   /** Physical bytes per value. */
@@ -46,8 +46,8 @@ export type GPUParquetByteStreamSplitStats = {
  */
 export class GPUParquetByteStreamSplitDecoder {
   readonly id: string;
-  readonly input: GraphDataView<'uint32'>;
-  readonly output: GraphDataView<'uint32'>;
+  readonly input: GPUGraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'uint32'>;
   readonly valueCount: number;
   readonly byteWidth: number;
   readonly stats: GPUParquetByteStreamSplitStats;
@@ -197,7 +197,7 @@ function validateDimension(name: string, value: number, allowZero: boolean): voi
 
 function validateGraphOwnership<Parameters>(
   graph: GPUCommandGraph<Parameters>,
-  view: GraphDataView,
+  view: GPUGraphDataView,
   name: string
 ): void {
   if (view.buffer.graph !== graph) {

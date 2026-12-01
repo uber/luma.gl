@@ -4,7 +4,11 @@
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuXfilter.
 
 import {graphDispose} from '../utils/graph-dispose';
-import {GPUCommandGraph, GraphVectorView, type GraphDataView} from '../gpu-core/gpu-command-graph';
+import {
+  GPUCommandGraph,
+  GPUGraphVectorView,
+  type GPUGraphDataView
+} from '../gpu-core/gpu-command-graph';
 import {
   gpuCommandGraphContribution,
   type GPUCommandGraphContribution,
@@ -49,7 +53,7 @@ export type GPUCrossfilterHistogramView<
   /** Scalar source rows sharing the dashboard's chunk topology. */
   input: GPUCrossfilterScalarInput<Format>;
   /** Caller-owned bin counts. */
-  output: GraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
 } & (
     | {
         /** Equal-width literal, GPU-resident, or automatically inferred domain. */
@@ -74,7 +78,7 @@ export type GPUCrossfilterGroupView = GPUCrossfilterViewOptions & {
 } & (
     | {
         /** Caller-owned group counts. */
-        output: GraphDataView<'uint32'>;
+        output: GPUGraphDataView<'uint32'>;
         /** Counting is the default grouped operation. */
         operation?: 'count';
         /** Counting does not consume floating-point values. */
@@ -82,7 +86,7 @@ export type GPUCrossfilterGroupView = GPUCrossfilterViewOptions & {
       }
     | {
         /** Caller-owned floating-point group statistics. */
-        output: GraphDataView<'float32'>;
+        output: GPUGraphDataView<'float32'>;
         /** Floating-point grouped aggregation to compute. */
         operation: Exclude<GPUGroupAggregationOperation, 'count'>;
         /** One source-aligned floating-point contribution per row. */
@@ -97,7 +101,7 @@ export type GPUCrossfilterVisibilityView = GPUCrossfilterViewOptions & {
   /** Caller-owned destination for stable, compacted source indices. */
   output: GPUCrossfilterMask;
   /** Caller-owned visible count, optionally an indirect draw command word. */
-  count: GraphDataView<'uint32'>;
+  count: GPUGraphDataView<'uint32'>;
   /** Optional additional caller-owned, canonical source-aligned mask. */
   outputMask?: GPUCrossfilterMask;
   /** Optional explicit stable source identifiers. */
@@ -526,11 +530,11 @@ function createMaskLike<Parameters>(
   id: string,
   template: GPUCrossfilterMask
 ): GPUCrossfilterMask {
-  if (!(template instanceof GraphVectorView)) {
+  if (!(template instanceof GPUGraphVectorView)) {
     return createTransientView(graph, id, 'uint32', template.length);
   }
 
-  let emptyChunk: GraphDataView<'uint32'> | undefined;
+  let emptyChunk: GPUGraphDataView<'uint32'> | undefined;
   const data = template.data.map((chunk, chunkIndex) => {
     if (chunk.length === 0) {
       emptyChunk ??= createTransientView(graph, `${id}-empty`, 'uint32', 0);
@@ -539,7 +543,7 @@ function createMaskLike<Parameters>(
     return createTransientView(graph, `${id}-chunk-${chunkIndex}`, 'uint32', chunk.length);
   });
 
-  return new GraphVectorView({
+  return new GPUGraphVectorView({
     id,
     name: id,
     format: 'uint32',
@@ -558,15 +562,15 @@ function assertMatchingInputs(
   second: GPUCrossfilterScalarInput,
   name: string
 ): void {
-  if (first instanceof GraphVectorView !== second instanceof GraphVectorView) {
+  if (first instanceof GPUGraphVectorView !== second instanceof GPUGraphVectorView) {
     throw new Error(`${name} must preserve the same view kind`);
   }
   if (first.length !== second.length) {
     throw new Error(`${name} must preserve the same row count`);
   }
   if (
-    first instanceof GraphVectorView &&
-    second instanceof GraphVectorView &&
+    first instanceof GPUGraphVectorView &&
+    second instanceof GPUGraphVectorView &&
     (first.data.length !== second.data.length ||
       first.data.some((chunk, chunkIndex) => chunk.length !== second.data[chunkIndex].length))
   ) {

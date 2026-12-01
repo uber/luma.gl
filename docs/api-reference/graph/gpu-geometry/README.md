@@ -133,8 +133,8 @@ normal maps baked against that basis.
 
 ## Data and ownership
 
-Positions and normals are packed `GraphDataView<'float32x3'>`; indices, offsets, adjacency and pin
-flags are packed `GraphDataView<'uint32'>`. Nonzero byte offsets are supported. Each step borrows
+Positions and normals are packed `GPUGraphDataView<'float32x3'>`; indices, offsets, adjacency and pin
+flags are packed `GPUGraphDataView<'uint32'>`. Nonzero byte offsets are supported. Each step borrows
 its inputs and any supplied output. The enclosing graph owns destinations allocated for
 contributions. Output buffers must be separate from input buffers. Multiple writable output
 bindings must remain disjoint after their start offsets are rounded down to 256-byte alignment.

@@ -72,7 +72,7 @@ compile or submit the graph, or read back counts.
 
 ## Chunking and reuse
 
-Slot-aligned views may independently be atomic views or `GraphVectorView`s with different
+Slot-aligned views may independently be atomic views or `GPUGraphVectorView`s with different
 partitions. Every view must cover `elementFlags.length`; extra capacity is ignored and unwritten.
 Alignment borrows subviews from durable source pages without repacking their buffers. Segment indices and element offsets carry across chunks, and the operation publishes one
 global offset stream and count. This is important for repeated formats such as Parquet, where a

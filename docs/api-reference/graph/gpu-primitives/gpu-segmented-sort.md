@@ -17,7 +17,7 @@ share one compute dispatch. One hundred three-row sorts therefore require one gr
 dispatch, not one hundred individually encoded sorts.
 
 The primitive does not pack streaming chunks, allocate physical GPU buffers, submit commands, or
-read results back. Its inputs and outputs remain caller-owned `GraphDataView<'uint32'>` views.
+read results back. Its inputs and outputs remain caller-owned `GPUGraphDataView<'uint32'>` views.
 
 <GPUOperationContract operation="gpu-segmented-sort" />
 
@@ -27,7 +27,7 @@ Choose the contract that matches the source layout:
 
 - [`GPUSort`](/docs/api-reference/experimental/gpu-core/gpu-sort) orders one complete packed
   domain, including larger inputs that need a multi-workgroup radix sort.
-- `GPUBatchSort` preserves independently allocated `GraphVectorView` chunks and selects an
+- `GPUBatchSort` preserves independently allocated `GPUGraphVectorView` chunks and selects an
   algorithm separately for each chunk. CORE WebGPU cannot bind arbitrarily many unrelated chunk
   buffers in one shader without explicitly repacking them.
 - `GPUSegmentedSort` orders independent domains that already share one parent buffer per key,
@@ -95,10 +95,10 @@ type GPUSortSegment = {
 
 type GPUSegmentedSortProps = {
   id?: string;
-  keys: GraphDataView<'uint32'>;
-  values: GraphDataView<'uint32'>;
-  outputKeys: GraphDataView<'uint32'>;
-  outputValues: GraphDataView<'uint32'>;
+  keys: GPUGraphDataView<'uint32'>;
+  values: GPUGraphDataView<'uint32'>;
+  outputKeys: GPUGraphDataView<'uint32'>;
+  outputValues: GPUGraphDataView<'uint32'>;
   segments: readonly GPUSortSegment[];
   direction?: 'ascending' | 'descending';
 };

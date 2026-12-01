@@ -4,7 +4,11 @@
 
 import {assert} from '@luma.gl/core';
 import {getGPUVectorFormatInfo} from '../gpu-data/gpu-vector-format';
-import type {GPUCommandGraph, GraphDataView, GraphVectorView} from '../gpu-core/gpu-command-graph';
+import type {
+  GPUCommandGraph,
+  GPUGraphDataView,
+  GPUGraphVectorView
+} from '../gpu-core/gpu-command-graph';
 import {createChunkNode, validateChunkViews} from '../gpu-core/gpu-chunk-utils';
 import {
   getViewElementOffset,
@@ -19,12 +23,12 @@ import {
 /** Packed scalar and float-vector formats supported by spatial kernels. */
 const SPATIAL_FORMATS = ['float32x2', 'float32x3', 'float32x4', 'uint32', 'float32'] as const;
 /** A graph view with a format supported by the spatial WGSL accessors. */
-type SpatialView = GraphDataView<(typeof SPATIAL_FORMATS)[number]>;
+type SpatialView = GPUGraphDataView<(typeof SPATIAL_FORMATS)[number]>;
 
 /** Resolves a single packed view for kernels that address a whole topology. @internal */
 export function getPackedSpatialView<Format extends SpatialView['format']>(
-  vector: GraphVectorView<Format>
-): GraphDataView<Format> {
+  vector: GPUGraphVectorView<Format>
+): GPUGraphDataView<Format> {
   // Vertex and incidence IDs address one packed domain.
   assert(vector.data.length === 1 && vector.data[0].length === vector.length);
   return vector.data[0];

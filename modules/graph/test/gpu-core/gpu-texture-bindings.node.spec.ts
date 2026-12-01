@@ -5,7 +5,7 @@
 import {expect, test, vi} from 'vitest';
 import {Texture, TextureView} from '@luma.gl/core';
 import {NullDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, GPUCopyOperation, GPUExpressionOperation} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, gpuCopy, gpuExpression} from '@luma.gl/graph/gpu-graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 
 function makeDevice() {
@@ -24,8 +24,8 @@ function makeGraph(simple = false) {
   const graph = simple ? new GPUSimpleGraph() : new GPUGraph();
   graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
   graph.add([
-    new GPUCopyOperation({input: 'image', output: 'temporary'}),
-    new GPUCopyOperation({input: 'temporary', output: 'result'})
+    gpuCopy.bind({input: 'image', output: 'temporary'}),
+    gpuCopy.bind({input: 'temporary', output: 'result'})
   ]);
   return graph;
 }
@@ -112,7 +112,7 @@ test('numeric expressions reject texture inputs during declaration resolution', 
   const device = makeDevice();
   const graph = new GPUGraph();
   graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
-  graph.add(new GPUExpressionOperation({output: 'result', expression: 'image * 2'}));
+  graph.add(gpuExpression.bind({output: 'result', expression: 'image * 2'}));
   expect(() => graph.compile(device)).toThrow('Numeric expressions cannot read textures');
   device.destroy();
 });
@@ -125,7 +125,7 @@ test('texture descriptor snapshots and fixed constraints remain separate from al
   const image = graph.addInput('image', descriptor);
   extent.width = 8;
   expect(image.descriptor?.extent).toEqual({width: 4, height: 4});
-  graph.add(new GPUCopyOperation({input: 'image', output: 'result'}));
+  graph.add(gpuCopy.bind({input: 'image', output: 'result'}));
   const compiled = graph.compile(device);
   const wrong = makeTexture(device, 8);
   expect(() => compiled.prepare({inputs: {image: wrong}})).toThrow();

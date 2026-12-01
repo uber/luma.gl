@@ -92,8 +92,8 @@ are ignored and spare output rows are preserved.
 
 ## Physical chunks
 
-`left`, `right`, and `output` each accept a `GraphDataView<'float32'>` or
-`GraphVectorView<'float32'>`. Their partitions can differ and can split rows or tiles.
+`left`, `right`, and `output` each accept a `GPUGraphDataView<'float32'>` or
+`GPUGraphVectorView<'float32'>`. Their partitions can differ and can split rows or tiles.
 Empty chunks and nonzero aligned byte offsets are supported.
 
 Each source-chunk pair contributes through the existing 16×16 workgroup tiles, using global

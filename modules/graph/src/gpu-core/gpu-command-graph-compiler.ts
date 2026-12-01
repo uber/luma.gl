@@ -14,18 +14,18 @@ import type {
   GPUCommandGraphRenderExecutable,
   GPUCommandGraphStats,
   GPUCommandGraphResourceSummary,
-  GraphBufferHandle,
-  GraphBufferUsage,
-  GraphBufferUse,
-  GraphDataView,
-  GraphExternalTextureHandle,
-  GraphResourceUse,
-  GraphTextureAspect,
-  GraphTextureDimension,
-  GraphTextureHandle,
-  GraphTextureUse,
-  GraphTextureUsage,
-  GraphTextureView
+  GPUGraphBufferHandle,
+  GPUGraphBufferUsage,
+  GPUGraphBufferUse,
+  GPUGraphDataView,
+  GPUGraphExternalTextureHandle,
+  GPUGraphResourceUse,
+  GPUGraphTextureAspect,
+  GPUGraphTextureDimension,
+  GPUGraphTextureHandle,
+  GPUGraphTextureUse,
+  GPUGraphTextureUsage,
+  GPUGraphTextureView
 } from './gpu-command-graph-types';
 
 /** A graph node paired with the reusable executable produced by its compile callback. @internal */
@@ -48,7 +48,7 @@ export type BufferTransientAllocation = {
   /** Last scheduled node index using the most recently assigned handle. */
   lastUse: number;
   /** Logical handles assigned to this allocation in lifetime order. */
-  handles: GraphBufferHandle[];
+  handles: GPUGraphBufferHandle[];
   /** Physical buffer created during compilation. */
   buffer?: Buffer;
 };
@@ -59,7 +59,7 @@ type TransientTextureDescriptor = {
   width: number;
   height: number;
   usage: number;
-  dimension: GraphTextureDimension;
+  dimension: GPUGraphTextureDimension;
   depth: number;
   mipLevels: number;
   samples: number;
@@ -74,7 +74,7 @@ export type TextureTransientAllocation = {
   /** Last scheduled node index using the most recently assigned handle. */
   lastUse: number;
   /** Logical handles assigned to this allocation in lifetime order. */
-  handles: GraphTextureHandle[];
+  handles: GPUGraphTextureHandle[];
   /** Physical texture created during compilation. */
   texture?: Texture;
 };
@@ -86,17 +86,17 @@ export type GPUCommandGraphCompilation<Parameters> = {
   /** Graph identifier. */
   id: string;
   /** Snapshot of logical buffer resources. */
-  buffers: Map<string, GraphBufferHandle>;
+  buffers: Map<string, GPUGraphBufferHandle>;
   /** Snapshot of logical texture resources. */
-  textures: Map<string, GraphTextureHandle>;
+  textures: Map<string, GPUGraphTextureHandle>;
   /** Snapshot of logical frame-scoped external-image resources. */
-  externalTextures: Map<string, GraphExternalTextureHandle>;
+  externalTextures: Map<string, GPUGraphExternalTextureHandle>;
   /** Nodes and executables in stable topological order. */
   compiledNodes: CompiledNode<Parameters>[];
   /** Logical-to-physical transient buffer mapping. */
-  transientBuffers: Map<GraphBufferHandle, Buffer>;
+  transientBuffers: Map<GPUGraphBufferHandle, Buffer>;
   /** Logical-to-physical transient texture mapping. */
-  transientTextures: Map<GraphTextureHandle, Texture>;
+  transientTextures: Map<GPUGraphTextureHandle, Texture>;
   /** Physical buffer allocation plan retained for destruction. */
   bufferTransientAllocations: BufferTransientAllocation[];
   /** Physical texture allocation plan retained for destruction. */
@@ -110,9 +110,9 @@ export type GPUCommandGraphCompilation<Parameters> = {
 type GPUCommandGraphCompilerProps<Parameters> = {
   device: Device;
   id: string;
-  buffers: Map<string, GraphBufferHandle>;
-  textures: Map<string, GraphTextureHandle>;
-  externalTextures: Map<string, GraphExternalTextureHandle>;
+  buffers: Map<string, GPUGraphBufferHandle>;
+  textures: Map<string, GPUGraphTextureHandle>;
+  externalTextures: Map<string, GPUGraphExternalTextureHandle>;
   nodes: GPUCommandGraphNode<Parameters>[];
   kernelMetadata?: GPUCommandGraphCompileOptions['kernelMetadata'];
 };
@@ -133,8 +133,8 @@ export function compileGPUCommandGraph<Parameters>(
   const nodeOrder = getNodeOrder(props.nodes);
   const bufferPlan = getBufferTransientAllocationPlan(nodeOrder, props.buffers.values());
   const texturePlan = getTextureTransientAllocationPlan(nodeOrder, props.textures.values());
-  const transientBuffers = new Map<GraphBufferHandle, Buffer>();
-  const transientTextures = new Map<GraphTextureHandle, Texture>();
+  const transientBuffers = new Map<GPUGraphBufferHandle, Buffer>();
+  const transientTextures = new Map<GPUGraphTextureHandle, Texture>();
 
   const compiledNodes: CompiledNode<Parameters>[] = [];
   try {
@@ -200,8 +200,8 @@ export async function compileGPUCommandGraphAsync<Parameters>(
   const nodeOrder = getNodeOrder(props.nodes);
   const bufferPlan = getBufferTransientAllocationPlan(nodeOrder, props.buffers.values());
   const texturePlan = getTextureTransientAllocationPlan(nodeOrder, props.textures.values());
-  const transientBuffers = new Map<GraphBufferHandle, Buffer>();
-  const transientTextures = new Map<GraphTextureHandle, Texture>();
+  const transientBuffers = new Map<GPUGraphBufferHandle, Buffer>();
+  const transientTextures = new Map<GPUGraphTextureHandle, Texture>();
 
   try {
     for (const allocation of bufferPlan) {
@@ -278,8 +278,8 @@ function finishGPUCommandGraphCompilation<Parameters>(
   props: GPUCommandGraphCompilerProps<Parameters>,
   nodeOrder: GPUCommandGraphNode<Parameters>[],
   compiledNodes: CompiledNode<Parameters>[],
-  transientBuffers: Map<GraphBufferHandle, Buffer>,
-  transientTextures: Map<GraphTextureHandle, Texture>,
+  transientBuffers: Map<GPUGraphBufferHandle, Buffer>,
+  transientTextures: Map<GPUGraphTextureHandle, Texture>,
   bufferPlan: BufferTransientAllocation[],
   texturePlan: TextureTransientAllocation[]
 ): GPUCommandGraphCompilation<Parameters> {
@@ -388,12 +388,12 @@ function finishGPUCommandGraphCompilation<Parameters>(
   };
 }
 
-function summarizeResource(resource: GraphResourceUse): GPUCommandGraphResourceSummary {
+function summarizeResource(resource: GPUGraphResourceUse): GPUCommandGraphResourceSummary {
   if ('buffer' in resource) {
     const buffer = resource.buffer;
     const view = 'buffer' in buffer ? buffer : undefined;
     return Object.freeze({
-      id: view ? view.buffer.id : (buffer as GraphBufferHandle).id,
+      id: view ? view.buffer.id : (buffer as GPUGraphBufferHandle).id,
       kind: 'buffer',
       usage: resource.usage,
       byteOffset: view?.byteOffset ?? 0,
@@ -401,7 +401,7 @@ function summarizeResource(resource: GraphResourceUse): GPUCommandGraphResourceS
         ? view.length === 0
           ? 0
           : (view.length - 1) * view.byteStride + view.rowByteLength
-        : (buffer as GraphBufferHandle).byteLength,
+        : (buffer as GPUGraphBufferHandle).byteLength,
       ...(view ? {format: view.format, length: view.length} : {})
     });
   }
@@ -427,7 +427,7 @@ function summarizeResource(resource: GraphResourceUse): GPUCommandGraphResourceS
 
 function getGPUCommandGraphPreflightReport<Parameters>(
   device: Device,
-  buffers: GraphBufferHandle[],
+  buffers: GPUGraphBufferHandle[],
   nodes: GPUCommandGraphNode<Parameters>[],
   kernelMetadata: GPUCommandGraphCompileOptions['kernelMetadata']
 ): GPUCommandGraphPreflightReport {
@@ -522,24 +522,26 @@ function getGPUCommandGraphPreflightReport<Parameters>(
 }
 
 /** Returns the underlying logical buffer for either a handle or typed data view. @internal */
-export function getBufferHandle(buffer: GraphBufferHandle | GraphDataView): GraphBufferHandle {
+export function getBufferHandle(
+  buffer: GPUGraphBufferHandle | GPUGraphDataView
+): GPUGraphBufferHandle {
   return 'buffer' in buffer ? buffer.buffer : buffer;
 }
 
 /** Returns the underlying logical texture for either a handle or subresource view. @internal */
 export function getTextureHandle(
-  texture: GraphTextureHandle | GraphTextureView
-): GraphTextureHandle {
+  texture: GPUGraphTextureHandle | GPUGraphTextureView
+): GPUGraphTextureHandle {
   return 'texture' in texture ? texture.texture : texture;
 }
 
 /** Narrows a declared resource use to a buffer use. @internal */
-export function isGraphBufferUse(resource: GraphResourceUse): resource is GraphBufferUse {
+export function isGraphBufferUse(resource: GPUGraphResourceUse): resource is GPUGraphBufferUse {
   return 'buffer' in resource;
 }
 
 /** Narrows a declared resource use to an ordinary texture use. @internal */
-export function isGraphTextureUse(resource: GraphResourceUse): resource is GraphTextureUse {
+export function isGraphTextureUse(resource: GPUGraphResourceUse): resource is GPUGraphTextureUse {
   return 'texture' in resource;
 }
 
@@ -556,7 +558,7 @@ export function validateGraphNodeBufferBindingAliasing<Parameters>(
 ): void {
   if (node.type === 'copy') return;
   const storageUses = (node.resources ?? []).filter(
-    (resource): resource is GraphBufferUse =>
+    (resource): resource is GPUGraphBufferUse =>
       isGraphBufferUse(resource) &&
       (resource.usage === 'storage-read' ||
         resource.usage === 'storage-write' ||
@@ -588,7 +590,7 @@ export function validateGraphNodeBufferBindingAliasing<Parameters>(
   }
 }
 
-function getStorageBindingRange(buffer: GraphBufferHandle | GraphDataView): {
+function getStorageBindingRange(buffer: GPUGraphBufferHandle | GPUGraphDataView): {
   offset: number;
   size: number;
 } {
@@ -610,7 +612,7 @@ function formatByteRange(range: {offset: number; size: number}): string {
 }
 
 /** Returns whether an access observes existing buffer contents. */
-function isBufferReadUsage(usage: GraphBufferUsage): boolean {
+function isBufferReadUsage(usage: GPUGraphBufferUsage): boolean {
   return (
     usage === 'storage-read' ||
     usage === 'storage-read-write' ||
@@ -623,14 +625,14 @@ function isBufferReadUsage(usage: GraphBufferUsage): boolean {
 }
 
 /** Returns whether an access changes buffer contents. */
-function isBufferWriteUsage(usage: GraphBufferUsage): boolean {
+function isBufferWriteUsage(usage: GPUGraphBufferUsage): boolean {
   return (
     usage === 'storage-write' || usage === 'storage-read-write' || usage === 'copy-destination'
   );
 }
 
 /** Returns whether an access observes existing texture contents. */
-function isTextureReadUsage(usage: GraphTextureUsage): boolean {
+function isTextureReadUsage(usage: GPUGraphTextureUsage): boolean {
   return (
     usage === 'sampled' ||
     usage === 'storage-read' ||
@@ -641,7 +643,7 @@ function isTextureReadUsage(usage: GraphTextureUsage): boolean {
 }
 
 /** Returns whether an access may change texture contents. */
-function isTextureWriteUsage(usage: GraphTextureUsage): boolean {
+function isTextureWriteUsage(usage: GPUGraphTextureUsage): boolean {
   return (
     usage === 'storage-write' ||
     usage === 'storage-read-write' ||
@@ -662,11 +664,11 @@ function getNodeOrder<Parameters>(
 ): GPUCommandGraphNode<Parameters>[] {
   const nodeById = new Map(nodes.map(node => [node.id, node]));
   const dependencies = new Map<string, Set<string>>();
-  const lastBufferWriter = new Map<GraphBufferHandle, string>();
-  const activeBufferReaders = new Map<GraphBufferHandle, Set<string>>();
+  const lastBufferWriter = new Map<GPUGraphBufferHandle, string>();
+  const activeBufferReaders = new Map<GPUGraphBufferHandle, Set<string>>();
   const textureHistory = new Map<
-    GraphTextureHandle,
-    {nodeId: string; resource: GraphTextureUse}[]
+    GPUGraphTextureHandle,
+    {nodeId: string; resource: GPUGraphTextureUse}[]
   >();
 
   for (const node of nodes) {
@@ -755,7 +757,7 @@ function getNodeOrder<Parameters>(
 }
 
 /** Returns whether two uses refer to overlapping subresources of the same logical texture. */
-function textureUsesOverlap(left: GraphTextureUse, right: GraphTextureUse): boolean {
+function textureUsesOverlap(left: GPUGraphTextureUse, right: GPUGraphTextureUse): boolean {
   const leftHandle = getTextureHandle(left.texture);
   const rightHandle = getTextureHandle(right.texture);
   if (leftHandle !== rightHandle) {
@@ -781,8 +783,8 @@ function textureUsesOverlap(left: GraphTextureUse, right: GraphTextureUse): bool
 }
 
 /** Normalizes a whole texture or view to the range used for hazard overlap tests. */
-function getTextureSubresourceRange(texture: GraphTextureHandle | GraphTextureView): {
-  aspect: GraphTextureAspect;
+function getTextureSubresourceRange(texture: GPUGraphTextureHandle | GPUGraphTextureView): {
+  aspect: GPUGraphTextureAspect;
   baseMipLevel: number;
   mipLevelCount: number;
   baseArrayLayer: number;
@@ -801,7 +803,7 @@ function getTextureSubresourceRange(texture: GraphTextureHandle | GraphTextureVi
 }
 
 /** Returns whether two depth/stencil aspect selections overlap. */
-function aspectsOverlap(left: GraphTextureAspect, right: GraphTextureAspect): boolean {
+function aspectsOverlap(left: GPUGraphTextureAspect, right: GPUGraphTextureAspect): boolean {
   return left === 'all' || right === 'all' || left === right;
 }
 
@@ -823,14 +825,14 @@ function intervalsOverlap(
  */
 function getBufferTransientAllocationPlan<Parameters>(
   nodes: GPUCommandGraphNode<Parameters>[],
-  buffers: Iterable<GraphBufferHandle>
+  buffers: Iterable<GPUGraphBufferHandle>
 ): BufferTransientAllocation[] {
   const lifetimes = getResourceLifetimes(nodes, resource =>
     isGraphBufferUse(resource) ? getBufferHandle(resource.buffer) : null
   );
   // Each operation shares one retained-buffer list across all its command nodes. Find the
   // scope once, rather than visiting every chunk on every node in a chunked operation.
-  const scopes = new Map<readonly GraphBufferHandle[], {firstUse: number; lastUse: number}>();
+  const scopes = new Map<readonly GPUGraphBufferHandle[], {firstUse: number; lastUse: number}>();
   nodes.forEach((node, nodeIndex) => {
     if (!node.retainedBuffers?.length) return;
     const scope = scopes.get(node.retainedBuffers);
@@ -912,7 +914,7 @@ function getBufferTransientAllocationPlan<Parameters>(
  */
 function getTextureTransientAllocationPlan<Parameters>(
   nodes: GPUCommandGraphNode<Parameters>[],
-  textures: Iterable<GraphTextureHandle>
+  textures: Iterable<GPUGraphTextureHandle>
 ): TextureTransientAllocation[] {
   const lifetimes = getResourceLifetimes(nodes, resource =>
     isGraphTextureUse(resource) ? getTextureHandle(resource.texture) : null
@@ -956,7 +958,7 @@ function getTextureTransientAllocationPlan<Parameters>(
 /** Returns inclusive first/last scheduled use indices for each referenced transient resource. */
 function getResourceLifetimes<Parameters, Resource extends object>(
   nodes: GPUCommandGraphNode<Parameters>[],
-  getResource: (resource: GraphResourceUse) => Resource | null
+  getResource: (resource: GPUGraphResourceUse) => Resource | null
 ): Map<Resource, {firstUse: number; lastUse: number}> {
   const lifetimes = new Map<Resource, {firstUse: number; lastUse: number}>();
   nodes.forEach((node, nodeIndex) => {
@@ -977,7 +979,9 @@ function getResourceLifetimes<Parameters, Resource extends object>(
 }
 
 /** Copies a logical texture handle into the mutable physical-allocation descriptor. */
-function getNormalizedTextureDescriptor(texture: GraphTextureHandle): TransientTextureDescriptor {
+function getNormalizedTextureDescriptor(
+  texture: GPUGraphTextureHandle
+): TransientTextureDescriptor {
   return {
     id: texture.id,
     format: texture.format,
@@ -994,7 +998,7 @@ function getNormalizedTextureDescriptor(texture: GraphTextureHandle): TransientT
 /** Returns whether a logical texture can reuse an existing physical texture allocation. */
 function areTextureDescriptorsCompatible(
   descriptor: TransientTextureDescriptor,
-  texture: GraphTextureHandle
+  texture: GPUGraphTextureHandle
 ): boolean {
   return (
     descriptor.format === texture.format &&
@@ -1008,7 +1012,7 @@ function areTextureDescriptorsCompatible(
 }
 
 /** Estimates all mip and sample storage for texture reuse statistics. */
-function getTextureByteLength(texture: GraphTextureHandle): number {
+function getTextureByteLength(texture: GPUGraphTextureHandle): number {
   let byteLength = 0;
   for (let mipLevel = 0; mipLevel < texture.mipLevels; mipLevel++) {
     byteLength = addSafeByteLengths(

@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
-import {GPUCommandGraph, type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {GPUGraph} from '../../src/gpu-core/gpu-graph';
 import {gpuIf} from '../../src/gpu-core/gpu-control-flow-operation';
 import {gpuScalarLiteral} from '../../src/gpu-core/gpu-semantic-state-operation';
@@ -815,7 +815,7 @@ function importView<Format extends GPURasterScalarFormat>(
   format: Format,
   length: number,
   byteOffset: number = 0
-): GraphDataView<Format> {
+): GPUGraphDataView<Format> {
   const handle = graph.importBuffer(
     {id, byteLength: buffer.byteLength, usage: buffer.usage},
     buffer
@@ -830,7 +830,7 @@ function makeBufferBand<Format extends GPURasterScalarFormat>(
   format: Format,
   length: number,
   options: {
-    validity?: GraphDataView<'uint32'>;
+    validity?: GPUGraphDataView<'uint32'>;
     noDataValue?: number;
     scale?: number;
     offset?: number;

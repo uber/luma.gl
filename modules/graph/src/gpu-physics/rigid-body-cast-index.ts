@@ -7,7 +7,7 @@ import {GPUBVH} from '../gpu-core/gpu-bvh';
 import {
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
-  type GraphBufferHandle
+  type GPUGraphBufferHandle
 } from '../gpu-core/gpu-command-graph';
 import {Kernel} from '../execution/compute/kernel';
 import {getRigidBodyBatchCastShader} from './rigid-body-queries';
@@ -209,7 +209,7 @@ export function createRigidBodyCastIndex(
   function addPass(
     entryPoint: string,
     shaderSource: string,
-    bindings: Record<string, GraphBufferHandle>,
+    bindings: Record<string, GPUGraphBufferHandle>,
     writes: readonly string[],
     workgroups?: number
   ): void {

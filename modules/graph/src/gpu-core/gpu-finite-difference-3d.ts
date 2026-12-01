@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUCommandNode} from './gpu-command-node';
+import type {GPUCommandGraphNode} from './gpu-command-node';
 import type {Device} from '@luma.gl/core';
-import {GPUCommandGraph, type GraphDataView, type GraphVectorView} from './gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView, type GPUGraphVectorView} from './gpu-command-graph';
 import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from './gpu-dispatch-utils';
 import {
   getFiniteDifferenceArrayOffset,
@@ -32,9 +32,9 @@ export type GPUFiniteDifference3DPlanProps = {
 export type GPUFiniteDifference3DProps = GPUFiniteDifference3DPlanProps & {
   id?: string;
   /** Scalar (`float32`) for gradient/Laplacian; xyz in `float32x4` for divergence/curl. */
-  input: GraphDataView<'float32' | 'float32x4'> | GraphVectorView<'float32' | 'float32x4'>;
+  input: GPUGraphDataView<'float32' | 'float32x4'> | GPUGraphVectorView<'float32' | 'float32x4'>;
   /** xyz in `float32x4` for gradient/curl; scalar (`float32`) for divergence/Laplacian. */
-  output: GraphDataView<'float32' | 'float32x4'> | GraphVectorView<'float32' | 'float32x4'>;
+  output: GPUGraphDataView<'float32' | 'float32x4'> | GPUGraphVectorView<'float32' | 'float32x4'>;
 };
 
 export type GPUFiniteDifference3DStats = {
@@ -73,7 +73,7 @@ export class GPUFiniteDifference3D {
 
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
+  ): readonly GPUCommandGraphNode<Parameters>[] {
     const support = getGPUFiniteDifference3DSupport(graph.device, {
       ...this.stats,
       input: this.input,

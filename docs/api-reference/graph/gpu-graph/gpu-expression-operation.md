@@ -370,7 +370,7 @@ const results = await compiledGraph.run({input: inputVector, scale: 2, output: o
 ```
 
 Expressions can also consume scalars produced by preceding `gpuDotProduct`,
-`gpuScalarLiteral`, `scalarArithmetic`, or `scalarCompare` operations without a host binding.
+`gpuScalarLiteral`, `gpuScalarArithmetic`, or `gpuScalarCompare` operations without a host binding.
 Those scalar results can be selected as outputs and are returned as one-row GPUVectors.
 Internal vector outputs from `gpuMultiplyAdd` and `gpuSparseMatVec` are prepared before their
 consumers and can also be selected as results. MADD inherits its input chunk topology when

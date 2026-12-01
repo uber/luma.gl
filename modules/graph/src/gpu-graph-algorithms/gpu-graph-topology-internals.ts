@@ -8,7 +8,11 @@ import {
   getGraphAlgorithmDispatch,
   type GraphAlgorithmBinding
 } from './gpu-graph-algorithm-dispatch';
-import type {GPUCommandGraph, GraphDataView, GraphVectorView} from '../gpu-core/gpu-command-graph';
+import type {
+  GPUCommandGraph,
+  GPUGraphDataView,
+  GPUGraphVectorView
+} from '../gpu-core/gpu-command-graph';
 import {
   type GPUBoundedDispatchLayout,
   getBoundedDispatchLayout,
@@ -22,19 +26,19 @@ const TOPOLOGY_WORKGROUP_SIZE = 256;
 const INVALID_EDGE_SLOT = 0xffffffff;
 
 type ImportedGraphSources = {
-  sourceVertices: GraphVectorView<'uint32'>;
-  targetVertices: GraphVectorView<'uint32'>;
-  edgeIds?: GraphVectorView<'uint32'>;
-  edgeWeights?: GraphVectorView<'float32'>;
+  sourceVertices: GPUGraphVectorView<'uint32'>;
+  targetVertices: GPUGraphVectorView<'uint32'>;
+  edgeIds?: GPUGraphVectorView<'uint32'>;
+  edgeWeights?: GPUGraphVectorView<'float32'>;
 };
 
 type ImportedAdjacency = {
-  offsets: GraphDataView<'uint32'>;
-  neighbors: GraphDataView<'uint32'>;
-  edgeIds: GraphDataView<'uint32'>;
-  edgeWeights?: GraphDataView<'float32'>;
-  count: GraphDataView<'uint32'>;
-  overflow: GraphDataView<'uint32'>;
+  offsets: GPUGraphDataView<'uint32'>;
+  neighbors: GPUGraphDataView<'uint32'>;
+  edgeIds: GPUGraphDataView<'uint32'>;
+  edgeWeights?: GPUGraphDataView<'float32'>;
+  count: GPUGraphDataView<'uint32'>;
+  overflow: GPUGraphDataView<'uint32'>;
 };
 
 type AdjacencyBuild = {
@@ -44,7 +48,7 @@ type AdjacencyBuild = {
   reverse: boolean;
   sources: ImportedGraphSources;
   adjacency: ImportedAdjacency;
-  invalidEdgeCount?: GraphDataView<'uint32'>;
+  invalidEdgeCount?: GPUGraphDataView<'uint32'>;
   maxComputeWorkgroupsPerDimension: number;
 };
 
@@ -259,9 +263,9 @@ function addInitializePass<Parameters>(
   commandGraph: GPUCommandGraph<Parameters>,
   props: {
     id: string;
-    degrees: GraphDataView<'uint32'>;
-    cursors: GraphDataView<'uint32'>;
-    invalidEdgeCount?: GraphDataView<'uint32'>;
+    degrees: GPUGraphDataView<'uint32'>;
+    cursors: GPUGraphDataView<'uint32'>;
+    invalidEdgeCount?: GPUGraphDataView<'uint32'>;
     dispatchLayout: GPUBoundedDispatchLayout;
   }
 ): void {
@@ -314,10 +318,10 @@ function addDegreePass<Parameters>(
   commandGraph: GPUCommandGraph<Parameters>,
   props: {
     id: string;
-    sourceVertices: GraphDataView<'uint32'>;
-    targetVertices: GraphDataView<'uint32'>;
-    degrees: GraphDataView<'uint32'>;
-    invalidEdgeCount?: GraphDataView<'uint32'>;
+    sourceVertices: GPUGraphDataView<'uint32'>;
+    targetVertices: GPUGraphDataView<'uint32'>;
+    degrees: GPUGraphDataView<'uint32'>;
+    invalidEdgeCount?: GPUGraphDataView<'uint32'>;
     vertexCount: number;
     directed: boolean;
     reverse: boolean;
@@ -388,8 +392,8 @@ function addFinalizePass<Parameters>(
   commandGraph: GPUCommandGraph<Parameters>,
   props: {
     id: string;
-    degrees: GraphDataView<'uint32'>;
-    scannedOffsets: GraphDataView<'uint32'>;
+    degrees: GPUGraphDataView<'uint32'>;
+    scannedOffsets: GPUGraphDataView<'uint32'>;
     adjacency: ImportedAdjacency;
     vertexCount: number;
     dispatchLayout: GPUBoundedDispatchLayout;
@@ -450,14 +454,14 @@ function addScatterPass<Parameters>(
   commandGraph: GPUCommandGraph<Parameters>,
   props: {
     id: string;
-    sourceVertices: GraphDataView<'uint32'>;
-    targetVertices: GraphDataView<'uint32'>;
-    sourceEdgeIds?: GraphDataView<'uint32'>;
+    sourceVertices: GPUGraphDataView<'uint32'>;
+    targetVertices: GPUGraphDataView<'uint32'>;
+    sourceEdgeIds?: GPUGraphDataView<'uint32'>;
     sourceBase: number;
-    scannedOffsets: GraphDataView<'uint32'>;
-    cursors: GraphDataView<'uint32'>;
+    scannedOffsets: GPUGraphDataView<'uint32'>;
+    cursors: GPUGraphDataView<'uint32'>;
     adjacency: ImportedAdjacency;
-    slots?: GraphDataView<'uint32'>;
+    slots?: GPUGraphDataView<'uint32'>;
     vertexCount: number;
     directed: boolean;
     reverse: boolean;
@@ -569,9 +573,9 @@ function addWeightPass<Parameters>(
   commandGraph: GPUCommandGraph<Parameters>,
   props: {
     id: string;
-    sourceWeights: GraphDataView<'float32'>;
-    outputWeights: GraphDataView<'float32'>;
-    slots: GraphDataView<'uint32'>;
+    sourceWeights: GPUGraphDataView<'float32'>;
+    outputWeights: GPUGraphDataView<'float32'>;
+    slots: GPUGraphDataView<'uint32'>;
     directed: boolean;
     dispatchLayout: GPUBoundedDispatchLayout;
   }

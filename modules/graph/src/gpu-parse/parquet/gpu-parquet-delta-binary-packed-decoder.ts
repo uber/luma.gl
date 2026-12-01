@@ -2,16 +2,16 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {GPUCommandGraph, type GraphDataView} from '../../gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../gpu-core/gpu-command-graph';
 import {GPUScan} from '../../gpu-core/gpu-scan';
 import {createTransientView} from '../../gpu-core/graph-data-view-utils';
 import {GPUParquetDeltaBinaryPackedUnpacker} from './gpu-parquet-delta-binary-packed-unpacker';
 
 export type GPUParquetDeltaBinaryPackedDecoderProps = {
   id?: string;
-  input: GraphDataView<'uint32'>;
-  miniBlockDescriptors: GraphDataView<'uint32'>;
-  output: GraphDataView<'uint32'>;
+  input: GPUGraphDataView<'uint32'>;
+  miniBlockDescriptors: GPUGraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
   encodedByteLength: number;
   valueCount: number;
   descriptorCount: number;

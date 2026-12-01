@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {RasterDispatchBinding} from './raster-dispatch';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {
   createTransientView,
   getViewElementOffset,
@@ -26,7 +26,7 @@ import {
 import type {GPURasterBufferBand} from './types';
 
 /** A fixed calibrated sample range or a caller-owned, two-row GPU-resident float32 range. */
-export type GPURasterContrastDomain = readonly [number, number] | GraphDataView<'float32'>;
+export type GPURasterContrastDomain = readonly [number, number] | GPUGraphDataView<'float32'>;
 
 /** Linear stretching, gamma-corrected stretching, or histogram-CDF equalization. */
 export type GPURasterContrastMode = 'linear' | 'gamma' | 'equalize';
@@ -39,9 +39,9 @@ export type GPURasterContrastProps = {
   /** Native-format samples are checked for nodata and calibrated before transformation. */
   input: GPURasterBufferBand;
   /** Caller-owned packed float32 destination in the same calibrated domain as the input. */
-  output: GraphDataView<'float32'>;
+  output: GPUGraphDataView<'float32'>;
   /** Caller-owned packed validity flags; rejected samples receive zero and a quiet-NaN value. */
-  outputValidity: GraphDataView<'uint32'>;
+  outputValidity: GPUGraphDataView<'uint32'>;
   /** Inclusive calibrated range. Defaults to [0, 1]; GPU ranges remain entirely device-resident. */
   domain?: GPURasterContrastDomain;
   /** Midpoint-centered strength. Zero selects the midpoint and one preserves the input. */
@@ -51,7 +51,7 @@ export type GPURasterContrastProps = {
   /** Defaults to linear; equalize requires histogram counts in the same domain. */
   mode?: GPURasterContrastMode;
   /** Caller-owned histogram counts used by the optional graph-native inclusive CDF scan. */
-  histogram?: GraphDataView<'uint32'>;
+  histogram?: GPUGraphDataView<'uint32'>;
 };
 
 /**
@@ -67,13 +67,13 @@ export class GPURasterContrast {
   readonly width: number;
   readonly height: number;
   readonly input: GPURasterBufferBand;
-  readonly output: GraphDataView<'float32'>;
-  readonly outputValidity: GraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'float32'>;
+  readonly outputValidity: GPUGraphDataView<'uint32'>;
   readonly domain: GPURasterContrastDomain;
   readonly contrast: number;
   readonly gamma: number;
   readonly mode: GPURasterContrastMode;
-  readonly histogram?: GraphDataView<'uint32'>;
+  readonly histogram?: GPUGraphDataView<'uint32'>;
 
   constructor(props: GPURasterContrastProps) {
     this.id = props.id ?? 'gpu-raster-contrast';
@@ -190,7 +190,7 @@ export class GPURasterContrast {
 
   /** Adds an optional inclusive histogram scan and one caller-visible raster transform pass. */
   addToGraph<Parameters>(graph: GPUCommandGraph<Parameters>): void {
-    const views: GraphDataView[] = [
+    const views: GPUGraphDataView[] = [
       this.input.storage.values,
       this.output,
       this.outputValidity,
@@ -211,8 +211,8 @@ export class GPURasterContrast {
       this.id
     );
 
-    let cumulativeHistogram: GraphDataView<'uint32'> | undefined;
-    let histogramSummary: GraphDataView<'uint32'> | undefined;
+    let cumulativeHistogram: GPUGraphDataView<'uint32'> | undefined;
+    let histogramSummary: GPUGraphDataView<'uint32'> | undefined;
     if (this.histogram) {
       if (
         graph.device.limits.maxComputeInvocationsPerWorkgroup < 256 ||
@@ -274,8 +274,8 @@ export class GPURasterContrast {
 
   private addHistogramSummaryPass<Parameters>(
     graph: GPUCommandGraph<Parameters>,
-    cumulativeHistogram: GraphDataView<'uint32'>,
-    histogramSummary: GraphDataView<'uint32'>
+    cumulativeHistogram: GPUGraphDataView<'uint32'>,
+    histogramSummary: GPUGraphDataView<'uint32'>
   ): void {
     graph.add({
       id: `${this.id}-histogram-summary`,
@@ -319,8 +319,8 @@ fn main() {
   }
 
   private getShaderSource(
-    cumulativeHistogram?: GraphDataView<'uint32'>,
-    histogramSummary?: GraphDataView<'uint32'>
+    cumulativeHistogram?: GPUGraphDataView<'uint32'>,
+    histogramSummary?: GPUGraphDataView<'uint32'>
   ): string {
     let bindingIndex = 3;
     const validityDeclaration = this.input.validity
@@ -429,6 +429,6 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
 
 function isRasterContrastDomainView(
   domain: GPURasterContrastDomain
-): domain is GraphDataView<'float32'> {
+): domain is GPUGraphDataView<'float32'> {
   return !Array.isArray(domain);
 }

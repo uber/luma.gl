@@ -442,7 +442,7 @@ be inferred from `attachments`. Graph ownership, usage, aliasing, and texture-vi
 validation apply as usual.
 
 - `attributes`: names match shader attributes. Each source is a fixed-format
-  `GraphDataView`; its format, stride, and offset are preserved. Packed field offsets remain in the vertex layout so the buffer binding stays four-byte aligned. `stepMode` defaults
+  `GPUGraphDataView`; its format, stride, and offset are preserved. Packed field offsets remain in the vertex layout so the buffer binding stays four-byte aligned. `stepMode` defaults
   to `vertex`; use `instance` explicitly for instance data. Supply `inputs.bufferLayout`
   when constructing the model. Separate views can reference interleaved fields of
   one buffer without repacking.

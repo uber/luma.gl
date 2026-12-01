@@ -10,8 +10,8 @@ import {Kernel} from '../execution/compute/kernel';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import {
   GPUCommandGraph,
-  type GraphBufferUse,
-  type GraphDataView
+  type GPUGraphBufferUse,
+  type GPUGraphDataView
 } from '../gpu-core/gpu-command-graph';
 import type {GPUGridIndexBounds, GPUGridIndexSize} from '../gpu-core/gpu-grid-index';
 import {
@@ -38,13 +38,13 @@ export type GPUGridIndexView = {
   /** Inclusive index domain as minima followed by maxima. */
   bounds: GPUGridIndexBounds;
   /** Exclusive cell offsets with `cellCount + 1` rows. */
-  cellOffsets: GraphDataView<'uint32'>;
+  cellOffsets: GPUGraphDataView<'uint32'>;
   /** Position-row indices grouped by cell. Each value must address a row in `positions`. */
-  rowIndices: GraphDataView<'uint32'>;
+  rowIndices: GPUGraphDataView<'uint32'>;
   /** Scalar containing the accepted position-row count. */
-  count: GraphDataView<'uint32'>;
+  count: GPUGraphDataView<'uint32'>;
   /** Scalar set when the index exceeded `rowIndices` capacity. */
-  overflow: GraphDataView<'uint32'>;
+  overflow: GPUGraphDataView<'uint32'>;
 };
 
 /** Point predicate evaluated by {@link GPUPointSpatialQuery}. */
@@ -53,9 +53,9 @@ export type GPUPointSpatialQueryKind = 'bounds' | 'radius' | 'polygon';
 /** Polygon rings for a two-dimensional point query. */
 export type GPUPointSpatialQueryPolygon = {
   /** Packed vertices for one polygon, disjoint polygons, or their holes. Rings close implicitly. */
-  positions: GraphDataView<'float32x2'>;
+  positions: GPUGraphDataView<'float32x2'>;
   /** Ring offsets including the terminal vertex offset. All rings use even/odd fill semantics. */
-  ringOffsets: GraphDataView<'uint32'>;
+  ringOffsets: GPUGraphDataView<'uint32'>;
 };
 
 /** Properties for one point query, with an optional uniform-grid broad phase. */
@@ -63,13 +63,13 @@ export type GPUPointSpatialQueryProps = {
   /** Prefix for generated graph-node and transient-resource IDs. */
   id?: string;
   /** Packed source points addressed by zero-based row index. */
-  positions: GraphDataView<'float32x2'> | GraphDataView<'float32x3'>;
+  positions: GPUGraphDataView<'float32x2'> | GPUGraphDataView<'float32x3'>;
   /**
    * Optional application IDs aligned one-to-one with `positions`.
    *
    * Outputs use zero-based position-row indices when this view is absent.
    */
-  sourceIds?: GraphDataView<'uint32'>;
+  sourceIds?: GPUGraphDataView<'uint32'>;
   /** Optional grid index. Without it the narrow-phase predicate scans all positions. */
   index?: GPUGridIndexView;
   /** Predicate applied during the narrow phase. */
@@ -80,7 +80,7 @@ export type GPUPointSpatialQueryProps = {
    * Bounds and polygon queries use `[minimum..., maximum...]`; radius queries use
    * `[center..., radius]`.
    */
-  query: GraphDataView<'float32'>;
+  query: GPUGraphDataView<'float32'>;
   /** Polygon rings required for `polygon`; their conservative bounds are supplied in `query`. */
   polygon?: GPUPointSpatialQueryPolygon;
   /** Caller-owned compact query output. */
@@ -91,7 +91,7 @@ export type GPUPointSpatialQueryProps = {
    * Scan queries write zero. Invalid queries and indexed envelopes outside the index domain also
    * write zero.
    */
-  intersectedCellCount?: GraphDataView<'uint32'>;
+  intersectedCellCount?: GPUGraphDataView<'uint32'>;
   /**
    * Optional packed scalar receiving the exact number of rows presented to the narrow phase.
    *
@@ -99,7 +99,7 @@ export type GPUPointSpatialQueryProps = {
    * this counts only candidates retained by its capacity-bounded `rowIndices`. A valid scan query
    * counts every position row, including rows later rejected for non-finite coordinates.
    */
-  candidateCount?: GraphDataView<'uint32'>;
+  candidateCount?: GPUGraphDataView<'uint32'>;
 };
 
 /**
@@ -118,15 +118,15 @@ export type GPUPointSpatialQueryProps = {
  */
 export class GPUPointSpatialQuery {
   readonly id: string;
-  readonly positions: GraphDataView<'float32x2'> | GraphDataView<'float32x3'>;
-  readonly sourceIds?: GraphDataView<'uint32'>;
+  readonly positions: GPUGraphDataView<'float32x2'> | GPUGraphDataView<'float32x3'>;
+  readonly sourceIds?: GPUGraphDataView<'uint32'>;
   readonly index?: GPUGridIndexView;
   readonly kind: GPUPointSpatialQueryKind;
-  readonly query: GraphDataView<'float32'>;
+  readonly query: GPUGraphDataView<'float32'>;
   readonly polygon?: GPUPointSpatialQueryPolygon;
   readonly output: GPUSpatialQueryOutput;
-  readonly intersectedCellCount?: GraphDataView<'uint32'>;
-  readonly candidateCount?: GraphDataView<'uint32'>;
+  readonly intersectedCellCount?: GPUGraphDataView<'uint32'>;
+  readonly candidateCount?: GPUGraphDataView<'uint32'>;
   readonly dimension: 2 | 3;
 
   /** Creates a query contributor without compiling or submitting GPU work. */
@@ -224,8 +224,8 @@ export class GPUPointSpatialQuery {
 function addPreparePass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   query: GPUPointSpatialQuery,
-  queryState: GraphDataView<'uint32'>,
-  resultState: GraphDataView<'uint32'>
+  queryState: GPUGraphDataView<'uint32'>,
+  resultState: GPUGraphDataView<'uint32'>
 ): void {
   const index = query.index;
   const width = index?.gridSize[0] ?? 1;
@@ -326,7 +326,7 @@ fn divideRoundUp(value: u32, divisor: u32) -> u32 {
   resultState[RESULT_OFFSET + 1u] = ${initialOverflow};
   ${candidateCountInitialization}
 }`;
-  const bindings: Record<string, GraphDataView> = {
+  const bindings: Record<string, GPUGraphDataView> = {
     queryValues: query.query,
     queryState,
     resultState,
@@ -340,7 +340,7 @@ fn divideRoundUp(value: u32, divisor: u32) -> u32 {
       {buffer: query.query, usage: 'storage-read'},
       {buffer: queryState, usage: 'storage-write'},
       {buffer: resultState, usage: 'storage-write'},
-      ...(index ? ([{buffer: index.overflow, usage: 'storage-read'}] as GraphBufferUse[]) : [])
+      ...(index ? ([{buffer: index.overflow, usage: 'storage-read'}] as GPUGraphBufferUse[]) : [])
     ],
     bindings,
     dispatchCount: 1
@@ -350,8 +350,8 @@ fn divideRoundUp(value: u32, divisor: u32) -> u32 {
 function addRefinementPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   query: GPUPointSpatialQuery,
-  queryState: GraphDataView<'uint32'>,
-  resultState: GraphDataView<'uint32'>
+  queryState: GPUGraphDataView<'uint32'>,
+  resultState: GPUGraphDataView<'uint32'>
 ): void {
   const index = query.index;
   let nextBinding = 1;
@@ -486,7 +486,7 @@ fn testRow(rowIndex: u32) {
 ) {
   ${rowSelection}
 }`;
-  const bindings: Record<string, GraphDataView> = {
+  const bindings: Record<string, GPUGraphDataView> = {
     positions: query.positions,
     ...(queryValuesBinding === undefined ? {} : {queryValues: query.query}),
     queryState,
@@ -513,25 +513,25 @@ fn testRow(rowIndex: u32) {
       {buffer: query.positions, usage: 'storage-read'},
       ...(queryValuesBinding === undefined
         ? []
-        : ([{buffer: query.query, usage: 'storage-read'}] as GraphBufferUse[])),
+        : ([{buffer: query.query, usage: 'storage-read'}] as GPUGraphBufferUse[])),
       {buffer: queryState, usage: 'uniform'},
       {buffer: queryState, usage: 'indirect'},
       ...(index
         ? ([
             {buffer: index.cellOffsets, usage: 'storage-read'},
             {buffer: index.rowIndices, usage: 'storage-read'}
-          ] as GraphBufferUse[])
+          ] as GPUGraphBufferUse[])
         : []),
       {buffer: resultState, usage: 'storage-read-write'},
       {buffer: query.output.ids, usage: 'storage-write'},
       ...(query.sourceIds
-        ? ([{buffer: query.sourceIds, usage: 'storage-read'}] as GraphBufferUse[])
+        ? ([{buffer: query.sourceIds, usage: 'storage-read'}] as GPUGraphBufferUse[])
         : []),
       ...(query.polygon
         ? ([
             {buffer: query.polygon.positions, usage: 'storage-read'},
             {buffer: query.polygon.ringOffsets, usage: 'storage-read'}
-          ] as GraphBufferUse[])
+          ] as GPUGraphBufferUse[])
         : [])
     ],
     compile: ({device}) => {
@@ -573,8 +573,8 @@ fn testRow(rowIndex: u32) {
 function addFinalizePass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   query: GPUPointSpatialQuery,
-  queryState: GraphDataView<'uint32'>,
-  resultState: GraphDataView<'uint32'>
+  queryState: GPUGraphDataView<'uint32'>,
+  resultState: GPUGraphDataView<'uint32'>
 ): void {
   let nextBinding = 3;
   const totalCountBinding = query.output.totalCount ? nextBinding++ : undefined;
@@ -640,16 +640,16 @@ ${candidateCountDeclaration}
       {buffer: query.output.count, usage: 'storage-write'},
       {buffer: query.output.overflow, usage: 'storage-write'},
       ...(query.output.totalCount
-        ? ([{buffer: query.output.totalCount, usage: 'storage-write'}] as GraphBufferUse[])
+        ? ([{buffer: query.output.totalCount, usage: 'storage-write'}] as GPUGraphBufferUse[])
         : []),
       ...(query.intersectedCellCount
         ? ([
             ...(readsQueryState ? [{buffer: queryState, usage: 'storage-read'}] : []),
             {buffer: query.intersectedCellCount, usage: 'storage-write'}
-          ] as GraphBufferUse[])
+          ] as GPUGraphBufferUse[])
         : []),
       ...(query.candidateCount
-        ? ([{buffer: query.candidateCount, usage: 'storage-write'}] as GraphBufferUse[])
+        ? ([{buffer: query.candidateCount, usage: 'storage-write'}] as GPUGraphBufferUse[])
         : [])
     ],
     bindings: {
@@ -853,7 +853,7 @@ function validateQueryOutput(id: string, output: GPUSpatialQueryOutput): void {
 function validateQueryDiagnostic(
   id: string,
   name: 'intersectedCellCount' | 'candidateCount',
-  view: GraphDataView<'uint32'>
+  view: GPUGraphDataView<'uint32'>
 ): void {
   validatePackedUint32View(view, `${id} ${name}`);
   if (view.length !== 1) {
@@ -862,9 +862,9 @@ function validateQueryDiagnostic(
 }
 
 function validateDisjointQueryViews(id: string, query: GPUPointSpatialQuery): void {
-  const inputs: [string, GraphDataView][] = [
+  const inputs: [string, GPUGraphDataView][] = [
     ['positions', query.positions],
-    ...(query.sourceIds ? ([['sourceIds', query.sourceIds]] as [string, GraphDataView][]) : []),
+    ...(query.sourceIds ? ([['sourceIds', query.sourceIds]] as [string, GPUGraphDataView][]) : []),
     ['query', query.query],
     ...(query.index
       ? ([
@@ -872,13 +872,13 @@ function validateDisjointQueryViews(id: string, query: GPUPointSpatialQuery): vo
           ['index rowIndices', query.index.rowIndices],
           ['index count', query.index.count],
           ['index overflow', query.index.overflow]
-        ] as [string, GraphDataView][])
+        ] as [string, GPUGraphDataView][])
       : []),
     ...(query.polygon
       ? ([
           ['polygon positions', query.polygon.positions],
           ['polygon ringOffsets', query.polygon.ringOffsets]
-        ] as [string, GraphDataView][])
+        ] as [string, GPUGraphDataView][])
       : [])
   ];
   const outputs = [
@@ -886,15 +886,15 @@ function validateDisjointQueryViews(id: string, query: GPUPointSpatialQuery): vo
     ['count', query.output.count],
     ['overflow', query.output.overflow],
     ...(query.output.totalCount
-      ? ([['totalCount', query.output.totalCount]] as [string, GraphDataView][])
+      ? ([['totalCount', query.output.totalCount]] as [string, GPUGraphDataView][])
       : []),
     ...(query.intersectedCellCount
-      ? ([['intersectedCellCount', query.intersectedCellCount]] as [string, GraphDataView][])
+      ? ([['intersectedCellCount', query.intersectedCellCount]] as [string, GPUGraphDataView][])
       : []),
     ...(query.candidateCount
-      ? ([['candidateCount', query.candidateCount]] as [string, GraphDataView][])
+      ? ([['candidateCount', query.candidateCount]] as [string, GPUGraphDataView][])
       : [])
-  ] as [string, GraphDataView][];
+  ] as [string, GPUGraphDataView][];
   for (let outputIndex = 0; outputIndex < outputs.length; outputIndex++) {
     const [outputName, output] = outputs[outputIndex];
     for (const [inputName, input] of inputs) {
@@ -913,7 +913,10 @@ function validateDisjointQueryViews(id: string, query: GPUPointSpatialQuery): vo
 }
 
 /** Returns whether two query views occupy any of the bytes made available to their bindings. */
-function doQueryBindingFootprintsOverlap(first: GraphDataView, second: GraphDataView): boolean {
+function doQueryBindingFootprintsOverlap(
+  first: GPUGraphDataView,
+  second: GPUGraphDataView
+): boolean {
   const firstDefaultBuffer = getDefaultCoreBuffer(first);
   const secondDefaultBuffer = getDefaultCoreBuffer(second);
   if (
@@ -935,7 +938,7 @@ function doQueryBindingFootprintsOverlap(first: GraphDataView, second: GraphData
   return firstRange.offset < secondEnd && secondRange.offset < firstEnd;
 }
 
-function getDefaultCoreBuffer(view: GraphDataView): Buffer | undefined {
+function getDefaultCoreBuffer(view: GPUGraphDataView): Buffer | undefined {
   const defaultBuffer = view.buffer.defaultBuffer;
   return defaultBuffer instanceof DynamicBuffer ? defaultBuffer.buffer : defaultBuffer;
 }
@@ -978,8 +981,8 @@ function addComputationPass<Parameters>(
     id: string;
     operation: string;
     source: string;
-    resources: GraphBufferUse[];
-    bindings: Record<string, GraphDataView>;
+    resources: GPUGraphBufferUse[];
+    bindings: Record<string, GPUGraphDataView>;
     dispatchCount: number | GeospatialDispatchLayout;
   }
 ): void {

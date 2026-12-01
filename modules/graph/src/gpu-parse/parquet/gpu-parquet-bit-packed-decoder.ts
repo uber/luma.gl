@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Device} from '@luma.gl/core';
-import {GPUCommandGraph, type GraphDataView} from '../../gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../gpu-core/gpu-command-graph';
 import {
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource,
@@ -16,9 +16,9 @@ export const GPU_PARQUET_BIT_PACKED_WORKGROUP_SIZE = 256;
 export type GPUParquetBitPackedDecoderProps = {
   id?: string;
   /** Deprecated standalone BIT_PACKED bytes, packed into uint32 words. */
-  input: GraphDataView<'uint32'>;
+  input: GPUGraphDataView<'uint32'>;
   /** One decoded uint32 per value. */
-  output: GraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
   encodedByteLength: number;
   valueCount: number;
   bitWidth: number;

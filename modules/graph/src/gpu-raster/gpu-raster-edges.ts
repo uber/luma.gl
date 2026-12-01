@@ -4,7 +4,7 @@
 
 import type {RasterDispatchBinding} from './raster-dispatch';
 import {lowerDispatchCommand} from '../gpu-core/gpu-declarative-command';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {addGPUCommandNodes} from '../gpu-core/gpu-command-node';
 import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
@@ -160,8 +160,8 @@ export class GPURasterGradientMagnitude {
   readonly width: number;
   readonly height: number;
   readonly input: GPURasterBufferBand;
-  readonly output: GraphDataView<'float32'>;
-  readonly outputValidity: GraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'float32'>;
+  readonly outputValidity: GPUGraphDataView<'uint32'>;
   readonly operator: GPURasterGradientOperator;
   readonly borderMode: GPURasterBorderMode;
   readonly borderValue: number;
@@ -291,10 +291,10 @@ export class GPURasterGradientMagnitude {
   }
 
   private getMagnitudeShaderSource(
-    horizontalValues: GraphDataView<'float32'>,
-    verticalValues: GraphDataView<'float32'>,
-    horizontalValidity: GraphDataView<'uint32'>,
-    verticalValidity: GraphDataView<'uint32'>
+    horizontalValues: GPUGraphDataView<'float32'>,
+    verticalValues: GPUGraphDataView<'float32'>,
+    horizontalValidity: GPUGraphDataView<'uint32'>,
+    verticalValidity: GPUGraphDataView<'uint32'>
   ): string {
     return /* wgsl */ `
 const WIDTH: u32 = ${this.width}u;

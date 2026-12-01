@@ -8,7 +8,7 @@ import {Kernel} from '@luma.gl/graph/gpu-graph';
 import {
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
-  type GraphDataView
+  type GPUGraphDataView
 } from '../../src/gpu-core/gpu-command-graph';
 import {GPUSegmentedBVH, type GPUBVHSegment} from '../../src/gpu-core/gpu-segmented-bvh';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
@@ -486,7 +486,7 @@ function importView<T extends 'float32x2' | 'float32x3' | 'uint32x2' | 'uint32'>
   format: T,
   prefix: number,
   length: number
-): GraphDataView<T> {
+): GPUGraphDataView<T> {
   const byteStride = format.endsWith('x3') ? 12 : format.endsWith('x2') ? 8 : 4;
   const handle = graph.importBuffer(
     {id: identifier, byteLength: buffer.byteLength, usage: buffer.usage},

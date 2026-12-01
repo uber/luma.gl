@@ -28,8 +28,8 @@ graph.add(new GPUFiniteDifference2D({
 
 ## Operands and numerical policy
 
-Both `input` and `output` accept atomic `GraphDataView` or independently partitioned
-`GraphVectorView` values. All chunks must be packed. Each operand must cover the field; extra
+Both `input` and `output` accept atomic `GPUGraphDataView` or independently partitioned
+`GPUGraphVectorView` values. All chunks must be packed. Each operand must cover the field; extra
 output rows remain untouched. Dimensions must be at least four and the total row count must fit
 in a uint32 index. Spacing must be finite and positive on every axis. The 3D API also takes
 `depth` and a three-value `spacing` tuple.

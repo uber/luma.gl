@@ -4,8 +4,8 @@
 
 import type {Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import type {GPUCommandGraph, GraphDataView} from './gpu-command-graph';
-import {createGPUComputeCommandNode, type GPUCommandNode} from './gpu-command-node';
+import type {GPUCommandGraph, GPUGraphDataView} from './gpu-command-graph';
+import {createGPUComputeCommandNode, type GPUCommandGraphNode} from './gpu-command-node';
 import {createTransientView, getViewBinding, getViewElementOffset} from './graph-data-view-utils';
 import {getGPUShaderSubgroupStrategy} from './gpu-subgroup-utils';
 import {
@@ -33,10 +33,10 @@ export function getGPUHierarchicalReductionLevels(length: number): number[] {
 
 type ReductionLevelProps = {
   id: string;
-  input: GraphDataView<'float32'>;
-  inputB?: GraphDataView<'float32'>;
+  input: GPUGraphDataView<'float32'>;
+  inputB?: GPUGraphDataView<'float32'>;
   square?: boolean;
-  output?: GraphDataView<'float32'>;
+  output?: GPUGraphDataView<'float32'>;
   finalScalar?: GPUScalar<'float32'>;
   accumulate?: boolean;
 };
@@ -46,15 +46,15 @@ export function getGPUScalarReductionNodes<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   props: {
     id: string;
-    input: GraphDataView<'float32'>;
-    inputB: GraphDataView<'float32'>;
+    input: GPUGraphDataView<'float32'>;
+    inputB: GPUGraphDataView<'float32'>;
     output: GPUScalar<'float32'>;
     accumulate: boolean;
   }
-): GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   let input = props.input;
-  let inputB: GraphDataView<'float32'> | undefined =
+  let inputB: GPUGraphDataView<'float32'> | undefined =
     props.inputB === input ? undefined : props.inputB;
   let square = props.inputB === input;
   for (const [level, length] of getGPUHierarchicalReductionLevels(input.length).entries()) {
@@ -83,7 +83,7 @@ export function getGPUScalarReductionNodes<Parameters>(
 function createReductionLevel<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   props: ReductionLevelProps
-): GPUCommandNode<Parameters> {
+): GPUCommandGraphNode<Parameters> {
   const outputCount = props.output?.length ?? 1;
   const dispatch = getChunkDispatch(
     outputCount,

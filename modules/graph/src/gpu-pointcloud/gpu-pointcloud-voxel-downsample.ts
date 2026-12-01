@@ -3,7 +3,11 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {assert, Buffer} from '@luma.gl/core';
-import type {GPUCommandGraph, GraphDataView, GraphVectorView} from '../gpu-core/gpu-command-graph';
+import type {
+  GPUCommandGraph,
+  GPUGraphDataView,
+  GPUGraphVectorView
+} from '../gpu-core/gpu-command-graph';
 import {gpuCommand} from '../gpu-core/gpu-command-operation';
 import {
   gpuCommandGraphContribution,
@@ -18,18 +22,18 @@ import {getSpatialOperationNodes} from '../utils/gpu-spatial-operation';
 
 export type GPUPointCloudVoxelDownsampleProps = {
   id?: string;
-  positions: GraphDataView<'float32x3'> | GraphVectorView<'float32x3'>;
+  positions: GPUGraphDataView<'float32x3'> | GPUGraphVectorView<'float32x3'>;
   /** Optional row-aligned selection. Only rows with nonzero flags contribute. */
-  mask?: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  mask?: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   origin: readonly [number, number, number];
   voxelSize: number;
   gridSize: readonly [number, number, number];
   /** One source row ID per voxel, or 0xffffffff for an empty voxel. */
-  representatives: GraphDataView<'uint32'>;
+  representatives: GPUGraphDataView<'uint32'>;
   /** One population count per voxel. */
-  counts: GraphDataView<'uint32'>;
+  counts: GPUGraphDataView<'uint32'>;
   /** Representative positions in voxel order. Empty voxels contain zero; use counts as validity. */
-  output: GraphDataView<'float32x3'>;
+  output: GPUGraphDataView<'float32x3'>;
 };
 
 /** Deterministic minimum-source-ID voxel sampling, O(points + voxels), with explicit bounded grid. */
@@ -161,16 +165,16 @@ export type GPUPointCloudVoxelDownsampleContributionProps = Omit<
   'id' | 'representatives' | 'counts' | 'output'
 > & {
   id: string;
-  representatives?: GraphDataView<'uint32'>;
-  counts?: GraphDataView<'uint32'>;
-  output?: GraphDataView<'float32x3'>;
+  representatives?: GPUGraphDataView<'uint32'>;
+  counts?: GPUGraphDataView<'uint32'>;
+  output?: GPUGraphDataView<'float32x3'>;
 };
 
 /** Voxel-ordered source row IDs, populations, and positions. */
 export type GPUPointCloudVoxelDownsampleResult = {
-  readonly representatives: GraphDataView<'uint32'>;
-  readonly counts: GraphDataView<'uint32'>;
-  readonly output: GraphDataView<'float32x3'>;
+  readonly representatives: GPUGraphDataView<'uint32'>;
+  readonly counts: GPUGraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'float32x3'>;
 };
 
 /** Choose one representative per voxel from the selected original source rows. */

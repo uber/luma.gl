@@ -8,7 +8,7 @@ import {
   type GPUCommandGraphContribution,
   type GPUCommandGraphContributor
 } from '../gpu-core/gpu-command-node';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {createTransientView} from '../gpu-core/graph-data-view-utils';
 import type {GPUGraphCommandProducer} from '../gpu-core/gpu-operation';
 import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
@@ -69,8 +69,8 @@ export type GPURasterGradientContributionProps = NeighborhoodContribution<Raster
 
 /** Dense tile samples and a separate observation flag for each pixel. */
 export type GPURasterNeighborhoodResult = {
-  readonly output: GraphDataView<'float32'>;
-  readonly outputValidity: GraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'float32'>;
+  readonly outputValidity: GPUGraphDataView<'uint32'>;
 };
 
 /** Smooth a tile with a normalized separable kernel and graph-owned scratch. */

@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
 import type {Binding, Device} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import {GPUCommandGraph, type GraphDataView} from './gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from './gpu-command-graph';
 import {
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource,
@@ -144,11 +144,11 @@ function findContainingDescriptor(descriptors: readonly number[], outputOffset: 
 export type GPULZByteDecompressorProps = {
   id?: string;
   /** Compressed bytes packed into little-endian uint32 words. */
-  input: GraphDataView<'uint32'>;
+  input: GPUGraphDataView<'uint32'>;
   /** Sorted `[outputOffset, byteLength, literalSourceOffset, literalPeriod, matchOffset]` records. */
-  descriptors: GraphDataView<'uint32'>;
+  descriptors: GPUGraphDataView<'uint32'>;
   /** Decompressed bytes packed into little-endian uint32 words. */
-  output: GraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
   inputByteLength: number;
   outputByteLength: number;
   descriptorCount: number;
@@ -175,8 +175,8 @@ export class GPULZByteDecompressor {
 
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     const props = this.props;
     for (const view of [props.input, props.descriptors, props.output]) {
       if (view.buffer.graph !== graph) {
@@ -283,8 +283,8 @@ function addDecompressionPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   props: Readonly<GPULZByteDecompressorProps>,
   dispatchLayout: GPUBoundedDispatchLayout
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const source = getGPULZByteDecompressorShaderSource(props, dispatchLayout);
   const outputWordCount = Math.ceil(props.outputByteLength / 4);
   const workgroupCount = Math.ceil(outputWordCount / GPU_LZ_BYTE_WORKGROUP_SIZE);

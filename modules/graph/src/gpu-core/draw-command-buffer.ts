@@ -5,7 +5,11 @@
 import {graphDispose} from '../utils/graph-dispose';
 import {Buffer, type Device, type RenderPass} from '@luma.gl/core';
 import {GPUData} from '@luma.gl/graph/gpu-data';
-import {GPUCommandGraph, type GraphBufferHandle, type GraphDataView} from './gpu-command-graph';
+import {
+  GPUCommandGraph,
+  type GPUGraphBufferHandle,
+  type GPUGraphDataView
+} from './gpu-command-graph';
 
 const UINT32_BYTE_LENGTH = Uint32Array.BYTES_PER_ELEMENT;
 const DRAW_RECORD_WORDS = 4;
@@ -58,13 +62,13 @@ export type DrawCommandBufferView = {
   type: 'draw' | 'draw-indexed';
   capacity: number;
   recordByteLength: number;
-  buffer: GraphBufferHandle;
+  buffer: GPUGraphBufferHandle;
   /** Packed uint32 words covering every indirect record. */
-  words: GraphDataView<'uint32'>;
+  words: GPUGraphDataView<'uint32'>;
   /** Strided GPU-writable instance-count fields. */
-  instanceCounts: GraphDataView<'uint32'>;
+  instanceCounts: GPUGraphDataView<'uint32'>;
   /** Strided GPU-writable first-instance fields. */
-  firstInstances: GraphDataView<'uint32'>;
+  firstInstances: GPUGraphDataView<'uint32'>;
 };
 
 /**

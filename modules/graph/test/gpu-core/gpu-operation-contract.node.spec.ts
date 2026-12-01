@@ -10,9 +10,8 @@ import {
   composite,
   gpuLoop,
   type GPUGraphOperation,
-  GPUExpressionOperation,
-  gpuCompact,
   gpuExpression,
+  gpuCompact,
   GPUGraphCompiler,
   type GPUGraphOperationLowering,
   type GPUGraphOperationInstance,
@@ -93,7 +92,7 @@ test('expressions reject self references after a contract writer', () => {
   graph.compiler.vector('output', 'float32');
   graph.add([
     makeOperation({values: [{value: 'output', access: 'write', shape: {length: 1}}]}),
-    new GPUExpressionOperation({output: 'output', expression: 'output + 1'})
+    gpuExpression.bind({output: 'output', expression: 'output + 1'})
   ]);
   expect(() => new GPUExpressionProgram(graph)).toThrow('before it is produced');
 });
@@ -157,7 +156,7 @@ test('custom producers participate in ordering and scalar output selection', () 
   graph.compiler.scalar('computed', 'float32');
   graph.compiler.scalar('output', 'float32');
   const producer = makeOperation({values: [{value: 'computed', access: 'write'}]});
-  const consumer = new GPUExpressionOperation({output: 'output', expression: 'computed * 2'});
+  const consumer = gpuExpression.bind({output: 'output', expression: 'computed * 2'});
   graph.add([producer, consumer]);
   const program = new GPUExpressionProgram(graph, {outputs: ['computed', 'output']});
   expect(program.expressions[0].gpuScalarInputs).toEqual(['computed']);
@@ -182,7 +181,7 @@ test('contract dependencies reject a forward read by a custom operation', () => 
   graph.compiler.vector('output', 'float32');
   graph.add([
     makeOperation({values: [{value: 'output', access: 'read'}]}),
-    new GPUExpressionOperation({output: 'output', expression: 'input * 2'})
+    gpuExpression.bind({output: 'output', expression: 'input * 2'})
   ]);
   expect(() => new GPUExpressionProgram(graph)).toThrow(
     'custom: Reads output before it is produced'

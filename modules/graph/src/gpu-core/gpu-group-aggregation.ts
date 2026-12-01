@@ -5,14 +5,14 @@
 import {alignGraphVectorViews} from './graph-vector-view-utils';
 
 import {setGPUComputeDispatchWorkgroups} from './gpu-command-dispatch-metadata';
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
 import {type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import {
   GPUCommandGraph,
-  GraphVectorView,
-  type GraphBufferUse,
-  type GraphDataView
+  GPUGraphVectorView,
+  type GPUGraphBufferUse,
+  type GPUGraphDataView
 } from './gpu-command-graph';
 import {
   getBoundedDispatchLayout,
@@ -58,13 +58,13 @@ type GPUGroupOrderedOperation = 'min' | 'max';
 type GPUGroupSumOperation = 'sum' | 'mean';
 
 /** One scalar group-key chunk or an ordered vector of scalar group-key chunks. */
-export type GPUGroupAggregationKeys = GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+export type GPUGroupAggregationKeys = GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
 
 /** Optional nonzero/zero row selection with the same logical length as the group keys. */
-export type GPUGroupAggregationMask = GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+export type GPUGroupAggregationMask = GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
 
 /** Optional floating-point contributions with the same logical length as the group keys. */
-export type GPUGroupAggregationValues = GraphDataView<'float32'> | GraphVectorView<'float32'>;
+export type GPUGroupAggregationValues = GPUGraphDataView<'float32'> | GPUGraphVectorView<'float32'>;
 
 /** Statistic computed by {@link GPUGroupAggregation}. */
 export type GPUGroupAggregationOperation = 'count' | 'sum' | 'min' | 'max' | 'mean';
@@ -87,7 +87,7 @@ export type GPUGroupAggregationProps = GPUGroupAggregationBaseProps &
   (
     | {
         /** Caller-owned counts. Its length defines the valid group-key range. */
-        output: GraphDataView<'uint32'>;
+        output: GPUGraphDataView<'uint32'>;
         /** Row count is the default operation and does not consume values. */
         operation?: 'count';
         values?: never;
@@ -96,7 +96,7 @@ export type GPUGroupAggregationProps = GPUGroupAggregationBaseProps &
         /** One finite floating-point contribution per key with equal logical length. */
         values: GPUGroupAggregationValues;
         /** Caller-owned floating-point group statistics. */
-        output: GraphDataView<'float32'>;
+        output: GPUGraphDataView<'float32'>;
         /** Floating-point statistic to compute. */
         operation: Exclude<GPUGroupAggregationOperation, 'count'>;
       }
@@ -125,7 +125,7 @@ export class GPUGroupAggregation {
   /** Optional packed values with the same logical length as keys. */
   readonly values?: GPUGroupAggregationValues;
   /** Caller-owned dense group result. */
-  readonly output: GraphDataView<'uint32'> | GraphDataView<'float32'>;
+  readonly output: GPUGraphDataView<'uint32'> | GPUGraphDataView<'float32'>;
   /** Optional source-aligned row selection. */
   readonly mask?: GPUGroupAggregationMask;
   /** Group statistic computed by this aggregation. */
@@ -212,8 +212,8 @@ export class GPUGroupAggregation {
    */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     let keyChunks = getGroupChunks(this.keys);
     let maskChunks = this.mask ? getGroupChunks(this.mask) : undefined;
     let valueChunks = this.values ? getValueChunks(this.values) : undefined;
@@ -237,7 +237,7 @@ export class GPUGroupAggregation {
     }
 
     if (this.operation === 'count') {
-      const output = this.output as GraphDataView<'uint32'>;
+      const output = this.output as GPUGraphDataView<'uint32'>;
       nodes.push(...addClearGroupsPass(graph, this.id, output));
       const accumulationPath = output.length <= MAXIMUM_LOCAL_GROUP_COUNT ? 'local' : 'global';
       for (let chunkIndex = 0; chunkIndex < keyChunks.length; chunkIndex++) {
@@ -246,7 +246,7 @@ export class GPUGroupAggregation {
         nodes.push(
           ...addGroupCountPass(graph, {
             id:
-              this.keys instanceof GraphVectorView || keyChunks.length > 1
+              this.keys instanceof GPUGraphVectorView || keyChunks.length > 1
                 ? `${this.id}-chunk-${chunkIndex}-${accumulationPath}`
                 : `${this.id}-${accumulationPath}`,
             keys,
@@ -262,13 +262,13 @@ export class GPUGroupAggregation {
       return nodes;
     }
 
-    const output = this.output as GraphDataView<'float32'>;
+    const output = this.output as GPUGraphDataView<'float32'>;
     const operation = this.operation;
     if (operation === 'sum' || operation === 'mean') {
       nodes.push(
         ...addGroupSumNodes(graph, {
           id: this.id,
-          vectorInput: this.keys instanceof GraphVectorView || keyChunks.length > 1,
+          vectorInput: this.keys instanceof GPUGraphVectorView || keyChunks.length > 1,
           keyChunks,
           valueChunks: valueChunks!,
           maskChunks,
@@ -289,7 +289,7 @@ export class GPUGroupAggregation {
       nodes.push(
         ...addGroupStatisticPass(graph, {
           id:
-            this.keys instanceof GraphVectorView || keyChunks.length > 1
+            this.keys instanceof GPUGraphVectorView || keyChunks.length > 1
               ? `${this.id}-chunk-${chunkIndex}`
               : this.id,
           keys,
@@ -311,7 +311,7 @@ export class GPUGroupAggregation {
 }
 
 function validateScalarInputView(
-  view: GraphDataView,
+  view: GPUGraphDataView,
   format: 'uint32' | 'float32',
   name: string
 ): void {
@@ -326,20 +326,20 @@ function validateScalarInputView(
   }
 }
 
-function getScalarStride(view: GraphDataView): number {
+function getScalarStride(view: GPUGraphDataView): number {
   return view.byteStride / UINT32_BYTE_LENGTH;
 }
 
 /** Returns one atomic view or the original ordered vector chunks. */
 function getGroupChunks(
   input: GPUGroupAggregationKeys | GPUGroupAggregationMask
-): readonly GraphDataView<'uint32'>[] {
-  return input instanceof GraphVectorView ? input.data : [input];
+): readonly GPUGraphDataView<'uint32'>[] {
+  return input instanceof GPUGraphVectorView ? input.data : [input];
 }
 
 /** Returns one atomic value view or the original ordered value chunks. */
-function getValueChunks(input: GPUGroupAggregationValues): readonly GraphDataView<'float32'>[] {
-  return input instanceof GraphVectorView ? input.data : [input];
+function getValueChunks(input: GPUGroupAggregationValues): readonly GPUGraphDataView<'float32'>[] {
+  return input instanceof GPUGraphVectorView ? input.data : [input];
 }
 
 /** Validates row correspondence independently of physical chunk boundaries. */
@@ -357,9 +357,9 @@ function validateMatchingInputs(
 function addClearGroupsPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
-  output: GraphDataView<'uint32'>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  output: GPUGraphDataView<'uint32'>
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const dispatchLayout = getGPUGroupAggregationDispatchLayout(
     output.length,
     graph.device.limits.maxComputeWorkgroupsPerDimension
@@ -397,13 +397,13 @@ function addGroupCountPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   props: {
     id: string;
-    keys: GraphDataView<'uint32'>;
-    output: GraphDataView<'uint32'>;
-    mask?: GraphDataView<'uint32'>;
+    keys: GPUGraphDataView<'uint32'>;
+    output: GPUGraphDataView<'uint32'>;
+    mask?: GPUGraphDataView<'uint32'>;
     dispatchLayout: GPUGroupAggregationDispatchLayout;
   }
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const local = props.output.length <= MAXIMUM_LOCAL_GROUP_COUNT;
   const useSubgroups =
     local &&
@@ -460,9 +460,9 @@ ${useSubgroups ? getSubgroupBallotHelpersWGSL() : ''}
   }
   ${accumulation}
 }`;
-  const resources: GraphBufferUse[] = [
+  const resources: GPUGraphBufferUse[] = [
     {buffer: props.keys, usage: 'storage-read'},
-    ...(props.mask ? ([{buffer: props.mask, usage: 'storage-read'}] as GraphBufferUse[]) : []),
+    ...(props.mask ? ([{buffer: props.mask, usage: 'storage-read'}] as GPUGraphBufferUse[]) : []),
     {buffer: props.output, usage: 'storage-read-write'}
   ];
   nodes.push(
@@ -486,9 +486,9 @@ ${useSubgroups ? getSubgroupBallotHelpersWGSL() : ''}
 function addInitializeGroupStatisticsPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
-  output: GraphDataView<'float32'>,
+  output: GPUGraphDataView<'float32'>,
   operation: GPUGroupOrderedOperation
-): readonly GPUCommandNode<Parameters>[] {
+): readonly GPUCommandGraphNode<Parameters>[] {
   const dispatchLayout = getGPUGroupAggregationDispatchLayout(
     output.length,
     graph.device.limits.maxComputeWorkgroupsPerDimension
@@ -521,15 +521,15 @@ function addGroupStatisticPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   props: {
     id: string;
-    keys: GraphDataView<'uint32'>;
-    values: GraphDataView<'float32'>;
-    mask?: GraphDataView<'uint32'>;
-    output: GraphDataView<'float32'>;
+    keys: GPUGraphDataView<'uint32'>;
+    values: GPUGraphDataView<'float32'>;
+    mask?: GPUGraphDataView<'uint32'>;
+    output: GPUGraphDataView<'float32'>;
     operation: GPUGroupOrderedOperation;
     dispatchLayout: GPUGroupAggregationDispatchLayout;
   }
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const useSubgroups =
     props.output.length <= MAXIMUM_SUBGROUP_COALESCED_GROUP_COUNT &&
     getGPUShaderSubgroupStrategy(graph.device) === 'subgroups';
@@ -579,10 +579,10 @@ ${useSubgroups ? getSubgroupBallotHelpersWGSL() : ''}
   }
 ${accumulation}
 }`;
-  const resources: GraphBufferUse[] = [
+  const resources: GPUGraphBufferUse[] = [
     {buffer: props.keys, usage: 'storage-read'},
     {buffer: props.values, usage: 'storage-read'},
-    ...(props.mask ? ([{buffer: props.mask, usage: 'storage-read'}] as GraphBufferUse[]) : []),
+    ...(props.mask ? ([{buffer: props.mask, usage: 'storage-read'}] as GPUGraphBufferUse[]) : []),
     {buffer: props.output, usage: 'storage-read-write'}
   ];
   nodes.push(
@@ -607,9 +607,9 @@ ${accumulation}
 function addFinalizeGroupStatisticsPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
-  output: GraphDataView<'float32'>,
+  output: GPUGraphDataView<'float32'>,
   operation: GPUGroupOrderedOperation
-): readonly GPUCommandNode<Parameters>[] {
+): readonly GPUCommandGraphNode<Parameters>[] {
   const dispatchLayout = getGPUGroupAggregationDispatchLayout(
     output.length,
     graph.device.limits.maxComputeWorkgroupsPerDimension
@@ -690,16 +690,16 @@ function addGroupSumNodes<Parameters>(
   props: {
     id: string;
     vectorInput: boolean;
-    keyChunks: readonly GraphDataView<'uint32'>[];
-    valueChunks: readonly GraphDataView<'float32'>[];
-    maskChunks?: readonly GraphDataView<'uint32'>[];
-    output: GraphDataView<'float32'>;
+    keyChunks: readonly GPUGraphDataView<'uint32'>[];
+    valueChunks: readonly GPUGraphDataView<'float32'>[];
+    maskChunks?: readonly GPUGraphDataView<'uint32'>[];
+    output: GPUGraphDataView<'float32'>;
     operation: GPUGroupSumOperation;
     maxMeanScratchBytes?: number;
     maxReductionScratchBytes?: number;
     partitionSize: number;
   }
-): readonly GPUCommandNode<Parameters>[] {
+): readonly GPUCommandGraphNode<Parameters>[] {
   const {limits} = graph.device;
   const chunkLengths = props.keyChunks.map(chunk => chunk.length);
   const arrayCount = props.operation === 'mean' ? 2 : 1;
@@ -755,7 +755,7 @@ function addGroupSumNodes<Parameters>(
       ? createTransientView(graph, `${props.id}-partial-counts`, 'uint32', plan.partialCount)
       : undefined;
 
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   for (let firstGroup = 0; firstGroup < props.output.length; firstGroup += partitionSize) {
     const groupCount = Math.min(partitionSize, props.output.length - firstGroup);
     const output =
@@ -891,11 +891,11 @@ function addGroupPartialSumPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   props: {
     id: string;
-    keys: GraphDataView<'uint32'>;
-    values: GraphDataView<'float32'>;
-    mask?: GraphDataView<'uint32'>;
-    partialSums: GraphDataView<'float32'>;
-    partialCounts?: GraphDataView<'uint32'>;
+    keys: GPUGraphDataView<'uint32'>;
+    values: GPUGraphDataView<'float32'>;
+    mask?: GPUGraphDataView<'uint32'>;
+    partialSums: GPUGraphDataView<'float32'>;
+    partialCounts?: GPUGraphDataView<'uint32'>;
     firstGroup: number;
     groupCount: number;
     accumulateInWorkgroup: boolean;
@@ -904,7 +904,7 @@ function addGroupPartialSumPass<Parameters>(
     rowBlockOffset: number;
     columnCount: number;
   }
-): readonly GPUCommandNode<Parameters>[] {
+): readonly GPUCommandGraphNode<Parameters>[] {
   const dispatchLayout = getGPUGroupAggregationDispatchLayout(
     props.rowBlockCount * GROUP_AGGREGATION_WORKGROUP_SIZE,
     graph.device.limits.maxComputeWorkgroupsPerDimension
@@ -1045,13 +1045,13 @@ ${
     : ''
 }
 }`;
-  const resources: GraphBufferUse[] = [
+  const resources: GPUGraphBufferUse[] = [
     {buffer: props.keys, usage: 'storage-read'},
     {buffer: props.values, usage: 'storage-read'},
-    ...(props.mask ? ([{buffer: props.mask, usage: 'storage-read'}] as GraphBufferUse[]) : []),
+    ...(props.mask ? ([{buffer: props.mask, usage: 'storage-read'}] as GPUGraphBufferUse[]) : []),
     {buffer: props.partialSums, usage: 'storage-read-write'},
     ...(props.partialCounts
-      ? ([{buffer: props.partialCounts, usage: 'storage-read-write'}] as GraphBufferUse[])
+      ? ([{buffer: props.partialCounts, usage: 'storage-read-write'}] as GPUGraphBufferUse[])
       : [])
   ];
   return addKernelPass(graph, {
@@ -1080,12 +1080,12 @@ function addGroupCombineSumPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   props: {
     id: string;
-    partialSums: GraphDataView<'float32'>;
-    partialCounts?: GraphDataView<'uint32'>;
-    output: GraphDataView<'float32'>;
+    partialSums: GPUGraphDataView<'float32'>;
+    partialCounts?: GPUGraphDataView<'uint32'>;
+    output: GPUGraphDataView<'float32'>;
     columnCount: number;
   }
-): readonly GPUCommandNode<Parameters>[] {
+): readonly GPUCommandGraphNode<Parameters>[] {
   const groupCount = props.output.length;
   const workgroupCount = Math.min(
     groupCount,
@@ -1149,7 +1149,7 @@ ${includesCounts ? `var<workgroup> reductionCounts: array<u32, ${GROUP_AGGREGATI
     resources: [
       {buffer: props.partialSums, usage: 'storage-read'},
       ...(props.partialCounts
-        ? ([{buffer: props.partialCounts, usage: 'storage-read'}] as GraphBufferUse[])
+        ? ([{buffer: props.partialCounts, usage: 'storage-read'}] as GPUGraphBufferUse[])
         : []),
       {buffer: props.output, usage: 'storage-write'}
     ],
@@ -1181,12 +1181,12 @@ function addKernelPass<Parameters>(
   props: {
     id: string;
     source: string;
-    resources: GraphBufferUse[];
-    bindings: Record<string, GraphDataView>;
+    resources: GPUGraphBufferUse[];
+    bindings: Record<string, GPUGraphDataView>;
     dispatchCount?: number;
     dispatchSize?: GPUGroupAggregationDispatchLayout;
   }
-): readonly GPUCommandNode<Parameters>[] {
+): readonly GPUCommandGraphNode<Parameters>[] {
   const {x, y, z} = props.dispatchSize ?? {x: props.dispatchCount ?? 1, y: 1, z: 1};
   const maximumWorkgroupCount = x * y * z;
   const node = createGPUComputeCommandNode<Parameters>({

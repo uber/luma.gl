@@ -19,9 +19,9 @@ application. It does not submit commands, present a frame, or take ownership of 
 | Layer | Buffer-backed data | Textures |
 | --- | --- | --- |
 | Program values | `GPUGraphScalar`, `GPUGraphVector` | `GPUGraphTexture` |
-| Program subresources | Vector chunks describe logical partitions | `GPUGraphTextureView` selects mip, layer, and aspect ranges |
-| Graph storage | `GraphBufferHandle` | `GraphTextureHandle` |
-| Graph views | `GraphDataView`, ordered `GraphVectorView` chunks | `GraphTextureView` |
+| Program subresources | Vector chunks describe logical partitions | `GPUGraphTextureViewRef` selects mip, layer, and aspect ranges |
+| Graph storage | `GPUGraphBufferHandle` | `GPUGraphTextureHandle` |
+| Graph views | `GPUGraphDataView`, ordered `GPUGraphVectorView` chunks | `GPUGraphTextureView` |
 | Physical resources | `Buffer` | `Texture` and cached `TextureView` objects |
 
 A handle identifies storage. A view describes how an operation uses part of that storage. Creating
@@ -83,7 +83,7 @@ either writes; use one handle with multiple views instead. Read-only aliases are
 
 ## Program textures and views
 
-Program texture descriptors reuse `GraphTextureDescriptor` fields, including depth/stencil formats,
+Program texture descriptors reuse `GPUGraphTextureAllocationDescriptor` fields, including depth/stencil formats,
 arrays, cube textures, 3D textures, mip chains, and multisampling. Device support is checked during
 lowering. A descriptor does not promise that every format can be sampled, stored, or rendered on
 every device; the selected operation and device must support the intended usage.
@@ -123,7 +123,7 @@ compatible binding either there or in `compiled.encode(encoder, {parameters, tex
 currentTexture}})`. This permits swapping history or application-owned output textures without
 changing the logical program. Missing or incompatible active imports fail before node recording.
 
-`compilation.textures` maps IDs to `GraphTextureHandle`s, not physical textures or default views.
+`compilation.textures` maps IDs to `GPUGraphTextureHandle`s, not physical textures or default views.
 Custom lowerers use `resolveTexture()` for storage identity and `resolveTextureView()` for an
 explicit selection (or a whole-texture default view). The compiler rejects foreign program texture
 objects even when their string IDs match. Views retain their source texture's format type.

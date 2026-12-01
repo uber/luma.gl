@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
 import {type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import {
   GPUCommandGraph,
-  type GraphVectorView,
-  type GraphBufferUse,
-  type GraphDataView
+  type GPUGraphVectorView,
+  type GPUGraphBufferUse,
+  type GPUGraphDataView
 } from './gpu-command-graph';
 import {
   createTransientView,
@@ -35,24 +35,24 @@ type DispatchLayout = {x: number; y: number; z: number};
 
 /** Storage contract consumed by {@link GPUHashIndexQuery}. */
 export type GPUHashIndexView = {
-  tableKeys: GraphDataView<'uint32'>;
-  tableValues: GraphDataView<'uint32'>;
+  tableKeys: GPUGraphDataView<'uint32'>;
+  tableValues: GPUGraphDataView<'uint32'>;
   /** Optional six-row build statistics used by consumers that propagate source overflow. */
-  statistics?: GraphDataView<'uint32'>;
+  statistics?: GPUGraphDataView<'uint32'>;
   maxProbeCount: number;
 };
 
 /** One preserved packed source chunk contributed to a shared hash-index rebuild. @internal */
 export type GPUHashIndexBuildBatch = {
-  keys: GraphDataView<'uint32'>;
-  values?: GraphDataView<'uint32'>;
-  validity?: GraphDataView<'uint32'>;
+  keys: GPUGraphDataView<'uint32'>;
+  values?: GPUGraphDataView<'uint32'>;
+  validity?: GPUGraphDataView<'uint32'>;
   firstValue: number;
 };
 
 type GPUHashIndexBuildTarget = GPUHashIndexView & {
   id: string;
-  statistics: GraphDataView<'uint32'>;
+  statistics: GPUGraphDataView<'uint32'>;
 };
 
 type GPUHashIndexBuildPass = GPUHashIndexBuildBatch & {
@@ -64,17 +64,17 @@ type GPUHashIndexBuildPass = GPUHashIndexBuildBatch & {
 export type GPUHashIndexProps = {
   id?: string;
   /** Packed keys. `0xffffffff` is reserved and ignored. */
-  keys: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  keys: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Optional packed values aligned with keys. Generated row IDs are used by default. */
-  values?: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  values?: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** First generated row ID. Mutually exclusive with `values`. */
   firstValue?: number;
   /** Caller-owned power-of-two key table. Its length defines capacity. */
-  tableKeys: GraphDataView<'uint32'>;
+  tableKeys: GPUGraphDataView<'uint32'>;
   /** Caller-owned values aligned with `tableKeys`. */
-  tableValues: GraphDataView<'uint32'>;
+  tableValues: GPUGraphDataView<'uint32'>;
   /** Caller-owned six-row build-statistics block. */
-  statistics: GraphDataView<'uint32'>;
+  statistics: GPUGraphDataView<'uint32'>;
   /** Maximum slots examined per input. Defaults to table capacity. */
   maxProbeCount?: number;
 };
@@ -96,12 +96,12 @@ export type GPUHashIndexStats = {
  */
 export class GPUHashIndex implements GPUHashIndexView {
   readonly id: string;
-  readonly keys: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  readonly values?: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  readonly keys: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  readonly values?: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   readonly firstValue: number;
-  readonly tableKeys: GraphDataView<'uint32'>;
-  readonly tableValues: GraphDataView<'uint32'>;
-  readonly statistics: GraphDataView<'uint32'>;
+  readonly tableKeys: GPUGraphDataView<'uint32'>;
+  readonly tableValues: GPUGraphDataView<'uint32'>;
+  readonly statistics: GPUGraphDataView<'uint32'>;
   readonly maxProbeCount: number;
   readonly stats: GPUHashIndexStats;
   readonly updatePolicy = 'rebuild' as const;
@@ -172,8 +172,8 @@ export class GPUHashIndex implements GPUHashIndexView {
   /** Adds initialization, insertion, and deterministic value finalization to a command graph. */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     const views = [
       this.keys,
       ...(this.values ? [this.values] : []),
@@ -206,8 +206,8 @@ export function getGPUHashIndexBuildBatchesCommandNodes<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   index: GPUHashIndexBuildTarget,
   batches: readonly GPUHashIndexBuildBatch[]
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const sourceRows = createTransientView(
     graph,
     `${index.id}-source-rows`,
@@ -237,15 +237,15 @@ export function getGPUHashIndexBuildBatchesCommandNodes<Parameters>(
 export type GPUHashIndexQueryProps = {
   id?: string;
   index: GPUHashIndexView;
-  keys: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  keys: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Caller-owned values aligned with query keys. Missing values become `0xffffffff`. */
-  values: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  values: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Caller-owned nonzero/zero lookup results aligned with query keys. */
-  found: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  found: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Caller-owned number of examined slots per query. */
-  probes: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  probes: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Caller-owned four-row query-statistics block. */
-  statistics: GraphDataView<'uint32'>;
+  statistics: GPUGraphDataView<'uint32'>;
   /** Defaults to the index build probe bound. */
   maxProbeCount?: number;
 };
@@ -254,11 +254,11 @@ export type GPUHashIndexQueryProps = {
 export class GPUHashIndexQuery {
   readonly id: string;
   readonly index: GPUHashIndexView;
-  readonly keys: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  readonly values: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  readonly found: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  readonly probes: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  readonly statistics: GraphDataView<'uint32'>;
+  readonly keys: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  readonly values: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  readonly found: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  readonly probes: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  readonly statistics: GPUGraphDataView<'uint32'>;
   readonly maxProbeCount: number;
 
   constructor(props: GPUHashIndexQueryProps) {
@@ -311,8 +311,8 @@ export class GPUHashIndexQuery {
   /** Adds statistics initialization and bounded lookup spans without submission or readback. */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     const views = [
       this.index.tableKeys,
       this.index.tableValues,
@@ -347,9 +347,9 @@ export class GPUHashIndexQuery {
 function addBuildInitializePass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   index: GPUHashIndexBuildTarget,
-  sourceRows: GraphDataView<'uint32'>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  sourceRows: GPUGraphDataView<'uint32'>
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const layout = getDispatchLayout(
     Math.max(index.tableKeys.length, GPU_HASH_INDEX_STATISTICS_LENGTH),
     graph.device.limits.maxComputeWorkgroupsPerDimension
@@ -407,10 +407,10 @@ const STATISTICS_OFFSET: u32 = ${getViewElementOffset(index.statistics)}u;
 function addBuildPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   index: GPUHashIndexBuildTarget,
-  sourceRows: GraphDataView<'uint32'>,
+  sourceRows: GPUGraphDataView<'uint32'>,
   batch: GPUHashIndexBuildPass
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const layout = getDispatchLayout(
     batch.keys.length,
     graph.device.limits.maxComputeWorkgroupsPerDimension
@@ -509,7 +509,7 @@ fn hashKey(key: u32) -> u32 {
       resources: [
         {buffer: batch.keys, usage: 'storage-read'},
         ...(batch.validity
-          ? ([{buffer: batch.validity, usage: 'storage-read'}] as GraphBufferUse[])
+          ? ([{buffer: batch.validity, usage: 'storage-read'}] as GPUGraphBufferUse[])
           : []),
         {buffer: index.tableKeys, usage: 'storage-read-write'},
         {buffer: sourceRows, usage: 'storage-read-write'},
@@ -532,10 +532,10 @@ fn hashKey(key: u32) -> u32 {
 function addBuildFinalizePass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   index: GPUHashIndexBuildTarget,
-  sourceRows: GraphDataView<'uint32'>,
+  sourceRows: GPUGraphDataView<'uint32'>,
   batch: GPUHashIndexBuildPass
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const layout = getDispatchLayout(
     index.tableKeys.length,
     graph.device.limits.maxComputeWorkgroupsPerDimension
@@ -581,7 +581,7 @@ ${valueBinding}
         {buffer: sourceRows, usage: 'storage-read'},
         {buffer: index.tableValues, usage: 'storage-write'},
         ...(hasExplicitValues
-          ? ([{buffer: batch.values!, usage: 'storage-read'}] as GraphBufferUse[])
+          ? ([{buffer: batch.values!, usage: 'storage-read'}] as GPUGraphBufferUse[])
           : [])
       ],
       bindings: {
@@ -600,8 +600,8 @@ ${valueBinding}
 function addQueryInitializePass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   query: GPUHashIndexQuery
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const source = /* wgsl */ `
 const STATISTICS_OFFSET: u32 = ${getViewElementOffset(query.statistics)}u;
 @group(0) @binding(0) var<storage, read_write> statistics: array<u32>;
@@ -628,13 +628,13 @@ const STATISTICS_OFFSET: u32 = ${getViewElementOffset(query.statistics)}u;
 function addQueryPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   query: Pick<GPUHashIndexQuery, 'id' | 'index' | 'statistics' | 'maxProbeCount'> & {
-    keys: GraphDataView<'uint32'>;
-    values: GraphDataView<'uint32'>;
-    found: GraphDataView<'uint32'>;
-    probes: GraphDataView<'uint32'>;
+    keys: GPUGraphDataView<'uint32'>;
+    values: GPUGraphDataView<'uint32'>;
+    found: GPUGraphDataView<'uint32'>;
+    probes: GPUGraphDataView<'uint32'>;
   }
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const layout = getDispatchLayout(
     query.keys.length,
     graph.device.limits.maxComputeWorkgroupsPerDimension
@@ -739,8 +739,8 @@ function validateProbeCount(id: string, probes: number, capacity: number, rows: 
 
 function validateDisjointViews(
   id: string,
-  inputVectors: readonly (GraphDataView<'uint32'> | GraphVectorView<'uint32'>)[],
-  outputVectors: readonly (GraphDataView<'uint32'> | GraphVectorView<'uint32'>)[]
+  inputVectors: readonly (GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>)[],
+  outputVectors: readonly (GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>)[]
 ): void {
   const inputs = inputVectors.flatMap(getGraphVectorData);
   const outputs = outputVectors.flatMap(getGraphVectorData);
@@ -781,12 +781,12 @@ function addKernelPass<Parameters>(
   props: {
     id: string;
     source: string;
-    resources: GraphBufferUse[];
-    bindings: Record<string, GraphDataView>;
+    resources: GPUGraphBufferUse[];
+    bindings: Record<string, GPUGraphDataView>;
     dispatchSize: DispatchLayout;
   }
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   nodes.push(
     createGPUComputeCommandNode<Parameters>({
       id: props.id,

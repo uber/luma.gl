@@ -7,7 +7,7 @@ import {
   getGraphAlgorithmDispatch,
   type GraphAlgorithmBinding
 } from './gpu-graph-algorithm-dispatch';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {
   type GPUBoundedDispatchLayout,
   getBoundedDispatchLayout,
@@ -19,7 +19,7 @@ import type {GPUGraphAlgorithmsForceLayout} from './gpu-graph-force-layout';
 const FORCE_LAYOUT_WORKGROUP_SIZE = 256;
 const MINIMUM_REPULSION_DISTANCE_SQUARED = 0.0001;
 
-type ForceLayoutDataView = GraphDataView<'uint32'> | GraphDataView<'float32x2'>;
+type ForceLayoutDataView = GPUGraphDataView<'uint32'> | GPUGraphDataView<'float32x2'>;
 
 type ImportedForceLayout = {
   id: string;
@@ -31,16 +31,16 @@ type ImportedForceLayout = {
   damping: number;
   maxVelocity: number;
   timeStep: number;
-  positions: GraphDataView<'float32x2'>;
-  velocities: GraphDataView<'float32x2'>;
-  pinned?: GraphDataView<'uint32'>;
-  reset?: GraphDataView<'uint32'>;
-  forwardOffsets: GraphDataView<'uint32'>;
-  forwardNeighbors: GraphDataView<'uint32'>;
-  overflow: GraphDataView<'uint32'>;
-  reverseOffsets?: GraphDataView<'uint32'>;
-  reverseNeighbors?: GraphDataView<'uint32'>;
-  reverseOverflow?: GraphDataView<'uint32'>;
+  positions: GPUGraphDataView<'float32x2'>;
+  velocities: GPUGraphDataView<'float32x2'>;
+  pinned?: GPUGraphDataView<'uint32'>;
+  reset?: GPUGraphDataView<'uint32'>;
+  forwardOffsets: GPUGraphDataView<'uint32'>;
+  forwardNeighbors: GPUGraphDataView<'uint32'>;
+  overflow: GPUGraphDataView<'uint32'>;
+  reverseOffsets?: GPUGraphDataView<'uint32'>;
+  reverseNeighbors?: GPUGraphDataView<'uint32'>;
+  reverseOverflow?: GPUGraphDataView<'uint32'>;
   maxComputeWorkgroupsPerDimension: number;
 };
 

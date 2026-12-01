@@ -3,11 +3,11 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {describe, expect, it} from 'vitest';
-import {GPUCommandGraph, GraphDataView} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph, GPUGraphDataView} from '@luma.gl/graph/gpu-graph';
 import {GPUCommandGraphInspector} from '@luma.gl/graph/gpu-graph/diagnostics';
 import {
   GPUCommandGraph as CoreGPUGraph,
-  GraphDataView as CoreGraphDataView
+  GPUGraphDataView as CoreGraphDataView
 } from '../src/gpu-core/gpu-command-graph';
 import {GPUCommandGraphInspector as CoreInspector} from '../src/gpu-core/gpu-command-graph-inspector';
 import * as graph from '@luma.gl/graph/gpu-graph';
@@ -16,7 +16,7 @@ import * as coreGraph from '../src/gpu-core';
 describe('GPU Graph package entry points', () => {
   it('shares scheduler, resource handles, and diagnostics across entry points', () => {
     expect(GPUCommandGraph).toBe(CoreGPUGraph);
-    expect(GraphDataView).toBe(CoreGraphDataView);
+    expect(GPUGraphDataView).toBe(CoreGraphDataView);
     expect(GPUCommandGraphInspector).toBe(CoreInspector);
   });
 
@@ -31,6 +31,25 @@ describe('GPU Graph package entry points', () => {
       graph.GPUGraphVector
     );
     expect(authoredGraph.id).toBe('authored');
+  });
+
+  it('exports canonical graph resources and operation factories', () => {
+    expect(graph.GPUGraphTextureView).toBe(coreGraph.GPUGraphTextureView);
+    expect(graph.GPUGraphTextureViewRef).toBe(coreGraph.GPUGraphTextureViewRef);
+    expect(graph.gpuCopy).toBe(coreGraph.gpuCopy);
+    expect(graph.gpuScalarArithmetic).toBe(coreGraph.gpuScalarArithmetic);
+    for (const entry of [graph, coreGraph]) {
+      for (const name of [
+        'GraphDataView',
+        'GraphVectorView',
+        'GraphTextureView',
+        'GPUCopyOperation',
+        'GPUExpressionOperation',
+        'scalarArithmetic'
+      ]) {
+        expect(entry).not.toHaveProperty(name);
+      }
+    }
   });
 
   it('keeps optional processing modules out of the authoring API', () => {

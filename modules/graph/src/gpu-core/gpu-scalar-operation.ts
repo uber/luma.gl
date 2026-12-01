@@ -4,7 +4,7 @@
 
 import {lowerDispatchCommand} from './gpu-declarative-command';
 import type {GPUCommandGraph} from './gpu-command-graph';
-import type {GPUComputeCommandNode} from './gpu-command-node';
+import type {GPUCommandGraphComputeNode} from './gpu-command-node';
 import {
   GPUScalar,
   getGPUScalarWGSLLoad,
@@ -52,7 +52,7 @@ export class GPUScalarCompute {
   }
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUComputeCommandNode<Parameters>[] {
+  ): readonly GPUCommandGraphComputeNode<Parameters>[] {
     const arena = this.left.arena;
     if (this.right && this.right.arena !== arena)
       throw new Error(`${this.id} operands must belong to the same GPUValueArena`);

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GraphDataView} from './gpu-command-graph';
+import type {GPUGraphDataView} from './gpu-command-graph';
 import {
   getGPUValueArena,
   type GPUValueArena,
@@ -38,7 +38,7 @@ export class GPUScalar<T extends GPUValueFormat = GPUValueFormat> {
   }
 
   /** Returns the typed one-row graph view after the owning arena has been sealed. */
-  get view(): GraphDataView<T> {
+  get view(): GPUGraphDataView<T> {
     return this.arena.getView(this.slot);
   }
 }

@@ -3,7 +3,11 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {addRasterDispatch} from './raster-dispatch';
-import type {GPUCommandGraph, GraphBufferUsage, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {
+  GPUCommandGraph,
+  GPUGraphBufferUsage,
+  GPUGraphDataView
+} from '../gpu-core/gpu-command-graph';
 import {GPUScan} from '../gpu-core/gpu-scan';
 import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
@@ -21,29 +25,29 @@ export type GPURasterDenseComponentsProps = {
   width: number;
   height: number;
   /** One sparse minimum row-major representative plus one for every foreground pixel. */
-  input: GraphDataView<'uint32'>;
+  input: GPUGraphDataView<'uint32'>;
   /** Independent sparse-label observation validity; valid background remains distinguishable. */
-  inputValidity: GraphDataView<'uint32'>;
+  inputValidity: GPUGraphDataView<'uint32'>;
   /** Upstream GPU scalar; zero clears every dense observation and every published scalar. */
-  converged: GraphDataView<'uint32'>;
+  converged: GPUGraphDataView<'uint32'>;
   /** Caller-owned dense component identifiers, numbered from one in representative order. */
-  output: GraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
   /** Valid observations preserved inside capacity; truncated foreground becomes invalid. */
-  outputValidity: GraphDataView<'uint32'>;
+  outputValidity: GPUGraphDataView<'uint32'>;
   /** Caller-owned scalar receiving the exact component count clamped to capacity. */
-  componentCount: GraphDataView<'uint32'>;
+  componentCount: GPUGraphDataView<'uint32'>;
   /** Caller-owned scalar receiving one when the exact count exceeds capacity. */
-  overflow: GraphDataView<'uint32'>;
+  overflow: GPUGraphDataView<'uint32'>;
   /** Optional caller-owned scalar receiving the exact, unclamped component count. */
-  requiredComponentCount?: GraphDataView<'uint32'>;
+  requiredComponentCount?: GPUGraphDataView<'uint32'>;
   /** Maximum published dense identifier, from zero through pixel count. Defaults to all pixels. */
   capacity?: number;
 };
 
 type DenseComponentBinding = {
   name: string;
-  view: GraphDataView<'uint32'>;
-  usage: Extract<GraphBufferUsage, 'storage-read' | 'storage-write'>;
+  view: GPUGraphDataView<'uint32'>;
+  usage: Extract<GPUGraphBufferUsage, 'storage-read' | 'storage-write'>;
 };
 
 /**
@@ -59,14 +63,14 @@ export class GPURasterDenseComponents {
   readonly id: string;
   readonly width: number;
   readonly height: number;
-  readonly input: GraphDataView<'uint32'>;
-  readonly inputValidity: GraphDataView<'uint32'>;
-  readonly converged: GraphDataView<'uint32'>;
-  readonly output: GraphDataView<'uint32'>;
-  readonly outputValidity: GraphDataView<'uint32'>;
-  readonly componentCount: GraphDataView<'uint32'>;
-  readonly overflow: GraphDataView<'uint32'>;
-  readonly requiredComponentCount?: GraphDataView<'uint32'>;
+  readonly input: GPUGraphDataView<'uint32'>;
+  readonly inputValidity: GPUGraphDataView<'uint32'>;
+  readonly converged: GPUGraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'uint32'>;
+  readonly outputValidity: GPUGraphDataView<'uint32'>;
+  readonly componentCount: GPUGraphDataView<'uint32'>;
+  readonly overflow: GPUGraphDataView<'uint32'>;
+  readonly requiredComponentCount?: GPUGraphDataView<'uint32'>;
   readonly capacity: number;
 
   constructor(props: GPURasterDenseComponentsProps) {
@@ -169,7 +173,7 @@ export class GPURasterDenseComponents {
 
   private addMarkPass<Parameters>(
     graph: GPUCommandGraph<Parameters>,
-    rootFlags: GraphDataView<'uint32'>,
+    rootFlags: GPUGraphDataView<'uint32'>,
     dispatch: readonly [number, number]
   ): void {
     addRasterDispatch(
@@ -208,8 +212,8 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
 
   private addScatterPass<Parameters>(
     graph: GPUCommandGraph<Parameters>,
-    rootFlags: GraphDataView<'uint32'>,
-    rootOffsets: GraphDataView<'uint32'>,
+    rootFlags: GPUGraphDataView<'uint32'>,
+    rootOffsets: GPUGraphDataView<'uint32'>,
     dispatch: readonly [number, number]
   ): void {
     addRasterDispatch(
@@ -274,8 +278,8 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
 
   private addPublicationPass<Parameters>(
     graph: GPUCommandGraph<Parameters>,
-    rootFlags: GraphDataView<'uint32'>,
-    rootOffsets: GraphDataView<'uint32'>
+    rootFlags: GPUGraphDataView<'uint32'>,
+    rootOffsets: GPUGraphDataView<'uint32'>
   ): void {
     const bindings: DenseComponentBinding[] = [
       {name: 'rootFlags', view: rootFlags, usage: 'storage-read'},
@@ -333,7 +337,7 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
     );
   }
 
-  private getBorrowedViews(): GraphDataView<'uint32'>[] {
+  private getBorrowedViews(): GPUGraphDataView<'uint32'>[] {
     return [
       this.input,
       this.inputValidity,

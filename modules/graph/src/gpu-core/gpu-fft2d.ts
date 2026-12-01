@@ -4,8 +4,8 @@
 
 import {Buffer, type Device} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import {GPUCommandGraph, GraphVectorView, type GraphDataView} from './gpu-command-graph';
-import {createGPUComputeCommandNode, type GPUCommandNode} from './gpu-command-node';
+import {GPUCommandGraph, GPUGraphVectorView, type GPUGraphDataView} from './gpu-command-graph';
+import {createGPUComputeCommandNode, type GPUCommandGraphNode} from './gpu-command-node';
 import {setGPUComputeDispatchWorkgroups} from './gpu-command-dispatch-metadata';
 import {
   createTransientView,
@@ -37,8 +37,8 @@ export const GPU_FFT2D_MAX_DIMENSION = GPU_FFT_MAX_LENGTH;
 /** Construction options for {@link GPUFFT2D}. */
 export type GPUFFT2DProps = {
   /** Borrowed row-major complex values, with independent input/output chunk boundaries. */
-  input: GraphDataView<'float32x2'> | GraphVectorView<'float32x2'>;
-  output: GraphDataView<'float32x2'> | GraphVectorView<'float32x2'>;
+  input: GPUGraphDataView<'float32x2'> | GPUGraphVectorView<'float32x2'>;
+  output: GPUGraphDataView<'float32x2'> | GPUGraphVectorView<'float32x2'>;
   /** Forward is unnormalized; inverse divides by width * height. */
   direction?: GPUFFT2DDirection;
   /** Prefix used for graph resource labels. */
@@ -129,17 +129,17 @@ export class GPUFFT2D {
 
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
+  ): readonly GPUCommandGraphNode<Parameters>[] {
     validateChunkViews(graph, [this.props.input], [this.props.output]);
     const support = getGPUFFT2DSupport(graph.device, this.props);
     if (!support.supported) throw new Error(support.reason);
     const count = this.stats.elementCount * (this.props.batchCount ?? 1);
     const input = getGraphDataPrefix(graph, this.props.input, count);
     const output = getGraphDataPrefix(graph, this.props.output, count);
-    const nodes: GPUCommandNode<Parameters>[] = [];
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     const contiguous =
-      !(input instanceof GraphVectorView) &&
-      !(output instanceof GraphVectorView) &&
+      !(input instanceof GPUGraphVectorView) &&
+      !(output instanceof GPUGraphVectorView) &&
       [input, output].every(
         view => getViewBindingRange(view).size <= graph.device.limits.maxStorageBufferBindingSize
       ) &&
@@ -191,13 +191,13 @@ export class GPUFFT2D {
 function createFFT2DPasses<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   transform: GPUFFT2D,
-  input: GraphDataView<'float32x2'>,
-  output: GraphDataView<'float32x2'>,
-  scratch: GraphDataView<'float32x2'>,
+  input: GPUGraphDataView<'float32x2'>,
+  output: GPUGraphDataView<'float32x2'>,
+  scratch: GPUGraphDataView<'float32x2'>,
   batchCount: number,
   id: string
-): GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const plans = makeGPUFFT2DPassPlan(transform.props.width, transform.props.height);
   let source = input;
   for (const [index, plan] of plans.entries()) {
@@ -289,11 +289,11 @@ function createFFT2DPasses<Parameters>(
 function copyFFT2DSpans<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
-  spans: GraphVectorView<'float32x2'>,
-  field: GraphDataView<'float32x2'>,
+  spans: GPUGraphVectorView<'float32x2'>,
+  field: GPUGraphDataView<'float32x2'>,
   gather: boolean
-): GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   let logicalOffset = 0;
   for (const chunk of spans.data) {
     for (let start = 0; start < chunk.length; ) {

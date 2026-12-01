@@ -53,7 +53,7 @@ renderer.renderToScreen({
 });
 ```
 
-In a WebGPU command graph, use `SceneEffectAttachments<GraphTextureView>` and pass the views produced by the capture node directly to `gpuEffects`. The graph infers producer-to-consumer dependencies from the views. Import external textures if another part of your renderer owns them.
+In a WebGPU command graph, use `SceneEffectAttachments<GPUGraphTextureView>` and pass the views produced by the capture node directly to `gpuEffects`. The graph infers producer-to-consumer dependencies from the views. Import external textures if another part of your renderer owns them.
 
 ```ts
 import {

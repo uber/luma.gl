@@ -15,8 +15,8 @@ import {
 } from '../gpu-core/gpu-command-node';
 import {
   type GPUCommandGraph,
-  type GraphDataView,
-  type GraphVectorView
+  type GPUGraphDataView,
+  type GPUGraphVectorView
 } from '../gpu-core/gpu-command-graph';
 import type {GPUDataFrame} from './gpu-data-frame';
 import {
@@ -344,7 +344,10 @@ export class GPUDataFrameQuery<
    */
   [gpuCommandGraphContribution](
     graph: GPUCommandGraph<GPUDataFrameQueryParameters>,
-    {id, filterMask}: {id: string; filterMask?: GraphDataView<'uint32'> | GraphVectorView<'uint32'>}
+    {
+      id,
+      filterMask
+    }: {id: string; filterMask?: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>}
   ): GPUCommandGraphContribution<GPUDataFrameQueryContribution<Pick<Logical, SelectedColumns>>> {
     return addGPUDataFrameQueryToGraph<Source, Pick<Logical, SelectedColumns>>(
       this.source,

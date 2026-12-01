@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Device} from '@luma.gl/core';
-import {GPUCommandGraph, type GraphDataView} from '../../gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../gpu-core/gpu-command-graph';
 import {GPUScan} from '../../gpu-core/gpu-scan';
 import {
   createTransientView,
@@ -21,15 +21,15 @@ export const GPU_PARQUET_DELTA_BYTE_ARRAY_WORKGROUP_SIZE = 256;
 
 export type GPUParquetDeltaByteArrayDecoderProps = {
   id?: string;
-  input: GraphDataView<'uint32'>;
-  prefixMiniBlockDescriptors: GraphDataView<'uint32'>;
-  suffixMiniBlockDescriptors: GraphDataView<'uint32'>;
-  prefixLengths: GraphDataView<'uint32'>;
-  suffixLengths: GraphDataView<'uint32'>;
+  input: GPUGraphDataView<'uint32'>;
+  prefixMiniBlockDescriptors: GPUGraphDataView<'uint32'>;
+  suffixMiniBlockDescriptors: GPUGraphDataView<'uint32'>;
+  prefixLengths: GPUGraphDataView<'uint32'>;
+  suffixLengths: GPUGraphDataView<'uint32'>;
   /** Reconstructed byte length for each value. */
-  valueLengths: GraphDataView<'uint32'>;
-  valueOffsets: GraphDataView<'uint32'>;
-  output: GraphDataView<'uint32'>;
+  valueLengths: GPUGraphDataView<'uint32'>;
+  valueOffsets: GPUGraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
   encodedByteLength: number;
   suffixDataByteOffset: number;
   suffixDataByteLength: number;
@@ -111,8 +111,8 @@ export class GPUParquetDeltaByteArrayDecoder {
 
 export function getGPUParquetDeltaByteArrayReconstructionShaderSource(
   decoder: GPUParquetDeltaByteArrayDecoder,
-  valueLengths: GraphDataView<'uint32'>,
-  suffixOffsets: GraphDataView<'uint32'>,
+  valueLengths: GPUGraphDataView<'uint32'>,
+  suffixOffsets: GPUGraphDataView<'uint32'>,
   dispatchLayout: GPUBoundedDispatchLayout
 ): string {
   const props = decoder.props;
@@ -204,7 +204,7 @@ fn main(
 function addLengthPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   decoder: GPUParquetDeltaByteArrayDecoder,
-  valueLengths: GraphDataView<'uint32'>
+  valueLengths: GPUGraphDataView<'uint32'>
 ): void {
   const props = decoder.props;
   const dispatchLayout = getBoundedDispatchLayout(
@@ -247,8 +247,8 @@ fn main(
 function addReconstructionPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   decoder: GPUParquetDeltaByteArrayDecoder,
-  valueLengths: GraphDataView<'uint32'>,
-  suffixOffsets: GraphDataView<'uint32'>
+  valueLengths: GPUGraphDataView<'uint32'>,
+  suffixOffsets: GPUGraphDataView<'uint32'>
 ): void {
   const wordCount = Math.ceil(decoder.props.outputByteCapacity / 4);
   const dispatchLayout = getBoundedDispatchLayout(
@@ -283,7 +283,7 @@ function addReconstructionPass<Parameters>(
 
 type PassBinding = readonly [
   name: string,
-  view: GraphDataView<'uint32'>,
+  view: GPUGraphDataView<'uint32'>,
   usage: 'storage-read' | 'storage-write'
 ];
 

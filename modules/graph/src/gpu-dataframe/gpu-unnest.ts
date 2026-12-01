@@ -11,7 +11,7 @@ import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-
 import {
   type CompiledGPUCommandGraph,
   type GPUCommandGraph,
-  type GraphDataView
+  type GPUGraphDataView
 } from '../gpu-core/gpu-command-graph';
 import {type GPUCommandGraphContribution} from '../gpu-core/gpu-command-node';
 import {
@@ -126,17 +126,17 @@ export class CompiledGPUDataFrameUnnest {
 export type GPUDataFrameUnnestContribution = {
   readonly table: GPUTable;
   /** Dense result IDs. Only the prefix specified by selectedCount is initialized. */
-  readonly rowIndices: GraphDataView<'uint32'>;
+  readonly rowIndices: GPUGraphDataView<'uint32'>;
   /** Number of published rows after applying the capacity limit. */
-  readonly selectedCount: GraphDataView<'uint32'>;
+  readonly selectedCount: GPUGraphDataView<'uint32'>;
   /** Two words containing the required row count and overflow flag. */
-  readonly counts: GraphDataView<'uint32'>;
+  readonly counts: GPUGraphDataView<'uint32'>;
   /** Publication count and diagnostic words borrowed from the expansion. */
   readonly rowCounts: GPUDataFrameBoundedRowCounts;
   /** Resolve one result column and its optional validity mask in the enclosing graph. */
   getColumn(name: string): {
-    values: GraphDataView<GPUAnalyticsScalarFormat>;
-    validity?: GraphDataView<'uint32'>;
+    values: GPUGraphDataView<GPUAnalyticsScalarFormat>;
+    validity?: GPUGraphDataView<'uint32'>;
   };
 };
 
@@ -335,7 +335,7 @@ function prepareGPUDataFrameUnnest(
       /** WGSL condition for a non-null collection. */
       const hasParent = mask ? 'parentValidity[index] != 0u' : 'true';
       /** Adds the optional outer validity buffer to each relevant pass. */
-      const parentMask: Record<string, {view: GraphDataView<'uint32'>; access: 'read'}> = mask
+      const parentMask: Record<string, {view: GPUGraphDataView<'uint32'>; access: 'read'}> = mask
         ? {parentValidity: {view: mask, access: 'read' as const}}
         : {};
       addGPUAnalyticsWordPass(
@@ -522,7 +522,7 @@ function importWords(
   id: string,
   words: Uint32Array,
   resources: {destroy(): void}[]
-): GraphDataView<'uint32'> {
+): GPUGraphDataView<'uint32'> {
   /** Owned GPU storage for offsets or validity. */
   const buffer = graph.device.createBuffer({
     id,

@@ -5,7 +5,7 @@
 import type {GPUVector} from '@luma.gl/graph/gpu-data';
 import {expect, test} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, GPUCPUOperation, GPUExpressionOperation} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, cpuCallback, gpuExpression} from '@luma.gl/graph/gpu-graph';
 
 test('GPUGraph CPU outputs resolve shapes per run and retain caller-owned results', async ({
   skip
@@ -15,7 +15,7 @@ test('GPUGraph CPU outputs resolve shapes per run and retain caller-owned result
   const graph = new GPUGraph();
   graph.addInput('count', {type: 'scalar', format: 'uint32'});
   graph.add(
-    new GPUCPUOperation({
+    cpuCallback.bind({
       id: 'mesh',
       inputs: {count: 'count'},
       outputs: {
@@ -35,7 +35,7 @@ test('GPUGraph CPU outputs resolve shapes per run and retain caller-owned result
       }
     })
   );
-  graph.add(new GPUExpressionOperation({output: 'scaled', expression: 'positions * 2'}));
+  graph.add(gpuExpression.bind({output: 'scaled', expression: 'positions * 2'}));
   const compiled = graph.compile<Record<'positions' | 'scaled' | 'indices', GPUVector>>(device, {
     outputs: ['positions', 'scaled', 'indices']
   });
@@ -77,7 +77,7 @@ test('GPUGraph retains its executor while an async CPU callback is pending', asy
   });
   const graph = new GPUGraph();
   graph.add(
-    new GPUCPUOperation({
+    cpuCallback.bind({
       id: 'wait',
       inputs: {},
       outputs: {result: {type: 'vector', format: 'float32'}},
@@ -105,7 +105,7 @@ test('CPU output residency is captured at compile time', async ({skip}) => {
   if (!device) return skip();
   const graph = new GPUGraph();
   graph.addInput('scale', {type: 'scalar', format: 'float32'});
-  graph.add(new GPUExpressionOperation({output: 'result', expression: 'scale * 2'}));
+  graph.add(gpuExpression.bind({output: 'result', expression: 'scale * 2'}));
   const outputLocations: {result: 'cpu' | 'gpu'} = {result: 'cpu'};
   const compiled = graph.compile(device, {
     outputs: {result: {type: 'scalar', format: 'float32'}},

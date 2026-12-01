@@ -158,7 +158,7 @@ then applies the mask only while counting. This behavior is explicitly covered b
 dashboard ranges. A finite nodata sentinel therefore corrupts a raster-specific automatic range
 unless GPURaster computes a separate masked extent and passes it as an explicit GPU domain.
 
-`GPUCompaction` accepts only `GraphDataView<'uint32'>` and matching `GraphVectorView<'uint32'>`.
+`GPUCompaction` accepts only `GPUGraphDataView<'uint32'>` and matching `GPUGraphVectorView<'uint32'>`.
 It cannot compact `float32` samples, `float32x2` vertices, or label-pair records. Use `GPUScan`
 over unsigned flags/counts followed by an appropriately typed scatter kernel when those outputs
 are required.
@@ -193,7 +193,7 @@ as an explicitly temporary adapter, not the intended architecture.
 
 The preferred graph-native contributor should:
 
-1. Accept separate, packed `GraphDataView<'float32x2'>` complex input and output views plus
+1. Accept separate, packed `GPUGraphDataView<'float32x2'>` complex input and output views plus
    explicit dimensions and transform direction.
 2. Reuse the existing radix-2 WGSL, stage planner, normalization rules, and capability checks
    instead of copying ocean-specific kernels.
@@ -289,13 +289,13 @@ type GPURasterBand<Format extends GPURasterScalarFormat = GPURasterScalarFormat>
         id: string;
         format: Format;
         storage:
-          | {kind: 'buffer'; values: GraphDataView<Format>}
+          | {kind: 'buffer'; values: GPUGraphDataView<Format>}
           | {
               kind: 'texture';
-              view: GraphTextureView<GPURasterTextureFormat<Format>>;
+              view: GPUGraphTextureView<GPURasterTextureFormat<Format>>;
               channel?: 0 | 1 | 2 | 3;
             };
-        validity?: GraphDataView<'uint32'>;
+        validity?: GPUGraphDataView<'uint32'>;
         noDataValue?: number;
         scale?: number;
         offset?: number;
@@ -331,13 +331,13 @@ type GPURasterTile = {
 
 type GPURasterContourOutput = {
   /** Two consecutive local positions for each retained segment. */
-  positions: GraphDataView<'float32x2'>;
+  positions: GPUGraphDataView<'float32x2'>;
   /** Optional level identifier for each retained segment. */
-  levels?: GraphDataView<'uint32'>;
+  levels?: GPUGraphDataView<'uint32'>;
   /** Retained segment count, clamped to the available segment capacity. */
-  count: GraphDataView<'uint32'>;
-  overflow: GraphDataView<'uint32'>;
-  totalCount?: GraphDataView<'uint32'>;
+  count: GPUGraphDataView<'uint32'>;
+  overflow: GPUGraphDataView<'uint32'>;
+  totalCount?: GPUGraphDataView<'uint32'>;
   /** Double-precision world-space origin for local float32 positions. */
   origin: readonly [number, number];
   affine: readonly [number, number, number, number, number, number];
@@ -773,7 +773,7 @@ borrowed-resource survival after graph destruction.
 **Entry:** Tranches 1.1 and 0.3.
 
 **Work:** Implement an explicit texture-gather contributor that uses compute `textureLoad` to
-produce tightly packed `GraphDataView` values and a canonical `uint32` validity mask. Add the
+produce tightly packed `GPUGraphDataView` values and a canonical `uint32` validity mask. Add the
 reverse scatter contributor and explicit display conversion. Apply raw nodata before
 calibration; preserve raw scalar format unless a caller explicitly requests calibrated
 floating-point conversion. Fractional calibration and large-integer precision loss are visible

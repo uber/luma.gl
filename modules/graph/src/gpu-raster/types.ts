@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GraphDataView, GraphTextureView} from '../gpu-core/gpu-command-graph';
+import type {GPUGraphDataView, GPUGraphTextureView} from '../gpu-core/gpu-command-graph';
 import type {GPURaster} from './gpu-raster';
 
 /** Exact, fixed-width sample formats supported by graph-native raster analysis. */
@@ -21,7 +21,7 @@ type GPURasterBandMetadata<Format extends GPURasterScalarFormat> = {
   /** Exact GPU sample representation, independent of shader value types. */
   format: Format;
   /** Optional source-aligned validity flags: zero rejects a sample. */
-  validity?: GraphDataView<'uint32'>;
+  validity?: GPUGraphDataView<'uint32'>;
   /** Raw source-domain nodata value, compared before calibration. */
   noDataValue?: number;
   /** Explicit source-domain calibration multiplier. Defaults to one. */
@@ -34,7 +34,7 @@ type GPURasterBandMetadata<Format extends GPURasterScalarFormat> = {
 export type GPURasterBufferBand<Format extends GPURasterScalarFormat = GPURasterScalarFormat> =
   Format extends GPURasterScalarFormat
     ? GPURasterBandMetadata<Format> & {
-        storage: {kind: 'buffer'; values: GraphDataView<Format>};
+        storage: {kind: 'buffer'; values: GPUGraphDataView<Format>};
       }
     : never;
 
@@ -44,7 +44,7 @@ export type GPURasterTextureBand<Format extends GPURasterScalarFormat = GPURaste
     ? GPURasterBandMetadata<Format> & {
         storage: {
           kind: 'texture';
-          view: GraphTextureView<GPURasterTextureFormat<Format>>;
+          view: GPUGraphTextureView<GPURasterTextureFormat<Format>>;
           /** Selected channel. Single-channel textures accept only zero. */
           channel?: 0 | 1 | 2 | 3;
         };

@@ -9,7 +9,7 @@ import {GPUBVHQuery} from '../../src/gpu-core/gpu-bvh-query';
 import {
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
-  type GraphDataView
+  type GPUGraphDataView
 } from '../../src/gpu-core/gpu-command-graph';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
@@ -267,7 +267,7 @@ function importView<T extends 'float32' | 'float32x2' | 'float32x3' | 'uint32x2'
   buffer: Buffer,
   format: T,
   length: number
-): GraphDataView<T> {
+): GPUGraphDataView<T> {
   const handle = graph.importBuffer(
     {id, byteLength: buffer.byteLength, usage: buffer.usage},
     buffer

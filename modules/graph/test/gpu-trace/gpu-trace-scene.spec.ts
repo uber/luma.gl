@@ -7,8 +7,8 @@ import {Buffer, type Device} from '@luma.gl/core';
 import {DrawCommandBuffer} from '../../src/gpu-core/draw-command-buffer';
 import {
   GPUCommandGraph,
-  GraphVectorView,
-  type GraphDataView
+  GPUGraphVectorView,
+  type GPUGraphDataView
 } from '../../src/gpu-core/gpu-command-graph';
 import {GPUGraph} from '../../src/gpu-core/gpu-graph';
 import {gpuExpression} from '../../src/gpu-core/gpu-expression-operation';
@@ -638,7 +638,7 @@ it('GPUTraceLaneIndexBuilder preserves canonical IDs in lane/time order', async 
   const sourceColumn = <Format extends 'float32' | 'uint32'>(
     format: Format,
     wordOffset: number
-  ): GraphDataView<Format> =>
+  ): GPUGraphDataView<Format> =>
     graph.createDataView(sourceHandle, {
       format,
       length: startValues.length,
@@ -1235,8 +1235,8 @@ it('GPUTraceAnomalyScoring matches an explicit peer-policy CPU oracle', async ()
   const selectedScores = makeFloatOutput(device, graph, 'selected-scores', 6);
   const selectedMask = makeOutput(device, graph, 'selected-mask', 6);
   const selectedSummary = makeOutput(device, graph, 'selected-summary', 4);
-  function chunk<Format extends 'float32' | 'uint32'>(id: string, view: GraphDataView<Format>) {
-    return new GraphVectorView({
+  function chunk<Format extends 'float32' | 'uint32'>(id: string, view: GPUGraphDataView<Format>) {
+    return new GPUGraphVectorView({
       id,
       name: id,
       format: view.format,
@@ -2092,7 +2092,7 @@ function makeOutput(
   id: string,
   length: number,
   data?: ArrayLike<number>
-): {buffer: Buffer; view: GraphDataView<'uint32'>} {
+): {buffer: Buffer; view: GPUGraphDataView<'uint32'>} {
   const buffer = data
     ? device.createBuffer({data: Uint32Array.from(data), usage: BUFFER_USAGE})
     : device.createBuffer({byteLength: length * 4, usage: BUFFER_USAGE});
@@ -2109,7 +2109,7 @@ function makeFloatOutput(
   id: string,
   length: number,
   data?: readonly number[]
-): {buffer: Buffer; view: GraphDataView<'float32'>} {
+): {buffer: Buffer; view: GPUGraphDataView<'float32'>} {
   const buffer = data
     ? device.createBuffer({data: Float32Array.from(data), usage: BUFFER_USAGE})
     : device.createBuffer({byteLength: length * 4, usage: BUFFER_USAGE});

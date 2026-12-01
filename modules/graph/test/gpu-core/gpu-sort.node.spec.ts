@@ -5,7 +5,7 @@
 import {addGPUCommandNodes} from '../../src/gpu-core/gpu-command-node';
 import {Buffer} from '@luma.gl/core';
 import {GPUBatchSort} from '../../src/gpu-core/gpu-batch-sort';
-import {GPUCommandGraph, GraphVectorView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUCommandGraph, GPUGraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {GPUSort, type GPUSortAlgorithm} from '../../src/gpu-core/gpu-sort';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {describe, expect, test, vi} from 'vitest';
@@ -291,9 +291,9 @@ function createSortVector(
   graph: GPUCommandGraph,
   id: string,
   lengths: readonly number[]
-): GraphVectorView<'uint32'> {
+): GPUGraphVectorView<'uint32'> {
   const length = lengths.reduce((total, chunkLength) => total + chunkLength, 0);
-  return new GraphVectorView({
+  return new GPUGraphVectorView({
     id,
     name: id,
     format: 'uint32',

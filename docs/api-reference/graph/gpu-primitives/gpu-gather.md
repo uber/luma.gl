@@ -48,7 +48,7 @@ integer rows without making the movement primitive responsible for numeric conve
 
 ## Batching contract
 
-`source`, `indices`, and `output` accept either `GraphDataView` or `GraphVectorView`, independently.
+`source`, `indices`, and `output` accept either `GPUGraphDataView` or `GPUGraphVectorView`, independently.
 Source indices address the global logical source row, including across chunk boundaries. The
 source length may differ from the index count. Index order and duplicate indices are preserved.
 

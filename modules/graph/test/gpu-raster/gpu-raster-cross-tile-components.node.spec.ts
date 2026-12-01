@@ -5,8 +5,8 @@
 import {recordRasterCommand} from './raster-command-recorder';
 import {Buffer} from '@luma.gl/core';
 import {
-  GraphBufferHandle,
-  GraphDataView,
+  GPUGraphBufferHandle,
+  GPUGraphDataView,
   type GPUCommandGraph,
   type GPUCommandGraphComputeNode
 } from '../../src/gpu-core/gpu-command-graph';
@@ -23,7 +23,7 @@ import {describe, expect, test} from 'vitest';
 
 type RecordingGraph = GPUCommandGraph & {
   passes: GPUCommandGraphComputeNode[];
-  transientBuffers: GraphBufferHandle[];
+  transientBuffers: GPUGraphBufferHandle[];
 };
 
 describe('GPURasterCrossTileComponents public contracts', () => {
@@ -346,7 +346,7 @@ function makeRecordingGraph(
   deviceType: string = 'webgpu'
 ): RecordingGraph {
   const passes: GPUCommandGraphComputeNode[] = [];
-  const transientBuffers: GraphBufferHandle[] = [];
+  const transientBuffers: GPUGraphBufferHandle[] = [];
   const graph = {
     id,
     device: {
@@ -374,16 +374,16 @@ function makeRecordingGraph(
       id: string;
       byteLength: number;
       usage: number;
-    }): GraphBufferHandle {
-      const buffer = new GraphBufferHandle(graph as never, descriptor, true);
+    }): GPUGraphBufferHandle {
+      const buffer = new GPUGraphBufferHandle(graph as never, descriptor, true);
       transientBuffers.push(buffer);
       return buffer;
     },
     createDataView<Format extends GPURasterScalarFormat>(
-      buffer: GraphBufferHandle,
+      buffer: GPUGraphBufferHandle,
       props: {format: Format; length: number; byteOffset?: number}
-    ): GraphDataView<Format> {
-      return new GraphDataView(buffer, {
+    ): GPUGraphDataView<Format> {
+      return new GPUGraphDataView(buffer, {
         format: props.format,
         length: props.length,
         byteOffset: props.byteOffset ?? 0,
@@ -500,13 +500,13 @@ function makeView<Format extends GPURasterScalarFormat>(
   id: string,
   format: Format,
   length: number
-): GraphDataView<Format> {
-  const buffer = new GraphBufferHandle(
+): GPUGraphDataView<Format> {
+  const buffer = new GPUGraphBufferHandle(
     graph,
     {id, byteLength: Math.max(length, 1) * 4, usage: Buffer.STORAGE},
     false
   );
-  return new GraphDataView(buffer, {
+  return new GPUGraphDataView(buffer, {
     format,
     length,
     byteOffset: 0,

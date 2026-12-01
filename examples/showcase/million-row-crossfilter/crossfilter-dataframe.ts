@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUCommandGraph, GraphDataView} from '@luma.gl/graph/gpu-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '@luma.gl/graph/gpu-graph';
 import {GPUGroupAggregation} from '@luma.gl/graph/gpu-primitives';
 import {GPUVector, type GPUData, GPUTable} from '@luma.gl/graph/gpu-data';
 import {GPUDataFrame} from '@luma.gl/graph/gpu-dataframe';
@@ -63,8 +63,8 @@ export function createCrossfilterDataFrame(
 export function addCrossfilterDataFrameCategoryCount<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   dataFrame: GPUDataFrame<CrossfilterDataFrameSchema>,
-  selectionMask: GraphDataView<'uint32'>,
-  output: GraphDataView<'uint32'>
+  selectionMask: GPUGraphDataView<'uint32'>,
+  output: GPUGraphDataView<'uint32'>
 ): void {
   const category = dataFrame.column('category');
   if (!(category instanceof GPUVector)) {

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {GPURasterBandMath} from './gpu-raster-band-math';
 import type {GPURasterBufferBand} from './types';
 
@@ -14,9 +14,9 @@ export type GPURasterNDVIProps = {
   nearInfrared: GPURasterBufferBand;
   red: GPURasterBufferBand;
   /** Caller-owned packed float32 output; invalid pixels receive canonical quiet NaNs. */
-  output: GraphDataView<'float32'>;
+  output: GPUGraphDataView<'float32'>;
   /** Caller-owned packed uint32 flags intersecting both source validity domains. */
-  outputValidity: GraphDataView<'uint32'>;
+  outputValidity: GPUGraphDataView<'uint32'>;
   /** Rejects near-zero calibrated denominators without implicitly clamping valid results. */
   epsilon?: number;
   /** Optional explicit output range, useful when a caller requires normalized display values. */
@@ -35,8 +35,8 @@ export class GPURasterNDVI {
   readonly height: number;
   readonly nearInfrared: GPURasterBufferBand;
   readonly red: GPURasterBufferBand;
-  readonly output: GraphDataView<'float32'>;
-  readonly outputValidity: GraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'float32'>;
+  readonly outputValidity: GPUGraphDataView<'uint32'>;
   readonly epsilon: number;
   readonly clamp?: readonly [number, number];
 

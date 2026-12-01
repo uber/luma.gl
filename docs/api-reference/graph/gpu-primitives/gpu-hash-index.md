@@ -200,8 +200,8 @@ new GPUHashIndexQuery({
 });
 ```
 
-Keys, explicit values, and query outputs accept packed `GraphDataView<'uint32'>` or
-`GraphVectorView<'uint32'>` values in the target graph. Tables and statistics remain atomic views. Table key and value
+Keys, explicit values, and query outputs accept packed `GPUGraphDataView<'uint32'>` or
+`GPUGraphVectorView<'uint32'>` values in the target graph. Tables and statistics remain atomic views. Table key and value
 capacities must match, build statistics require six rows, query statistics require four rows, and
 aligned query outputs must match the query-key length. Writable views cannot overlap each other or
 their read inputs.

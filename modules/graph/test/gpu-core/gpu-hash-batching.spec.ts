@@ -10,7 +10,7 @@ import {
   GPU_HASH_INDEX_EMPTY_KEY
 } from '../../src/gpu-core/gpu-hash-index';
 import {GPUHashJoin} from '../../src/gpu-core/gpu-hash-join';
-import {type GraphDataView, type GraphVectorView} from '../../src/gpu-core/gpu-command-graph';
+import {type GPUGraphDataView, type GPUGraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {BATCH_PARTITIONS, BatchConformanceFixture} from './batch-conformance-utils';
 
 const emptyKey = GPU_HASH_INDEX_EMPTY_KEY;
@@ -248,7 +248,7 @@ for (const length of [0, 513]) {
 
 function writeValues(
   fixture: BatchConformanceFixture,
-  view: GraphDataView<'uint32'> | GraphVectorView<'uint32'>,
+  view: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>,
   values: number[]
 ): void {
   let offset = 0;

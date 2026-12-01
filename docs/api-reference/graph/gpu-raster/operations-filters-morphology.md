@@ -372,14 +372,14 @@ intended analytical result.
 dilation followed by erosion. Every contributor supports two strictly typed data domains:
 
 - `mode: 'binary'` requires a packed `GPURasterBufferBand<'uint32'>` input and a caller-owned
-  `GraphDataView<'uint32'>` output. Every nonzero input is foreground; valid output values are
+  `GPUGraphDataView<'uint32'>` output. Every nonzero input is foreground; valid output values are
   canonical `0` or `1`. Binary input calibration must be identity: `scale` can only be omitted
   or `1`, and `offset` can only be omitted or `0`.
 - `mode: 'grayscale'`, or omitted `mode`, accepts any supported scalar input format and publishes
-  caller-owned `GraphDataView<'float32'>` extrema. Raw nodata is checked in the original source
+  caller-owned `GPUGraphDataView<'float32'>` extrema. Raw nodata is checked in the original source
   format before applying source scale and offset exactly once, including opening/closing.
 
-Both domains require a separate caller-owned `GraphDataView<'uint32'>` `outputValidity`. An invalid
+Both domains require a separate caller-owned `GPUGraphDataView<'uint32'>` `outputValidity`. An invalid
 binary result contains value `0` and validity `0`; a valid background pixel contains the same
 value `0` with validity `1`. Invalid grayscale results contain `NaN` and validity `0`.
 

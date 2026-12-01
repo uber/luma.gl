@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Device} from '@luma.gl/core';
-import {GPUCommandGraph, type GraphDataView} from '../../gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../gpu-core/gpu-command-graph';
 import {
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource,
@@ -15,16 +15,16 @@ export const GPU_PARQUET_PLAIN_BOOLEAN_WORKGROUP_SIZE = 256;
 
 export type GPUParquetPlainBooleanDecoderProps = {
   id?: string;
-  input: GraphDataView<'uint32'>;
-  output: GraphDataView<'uint32'>;
+  input: GPUGraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
   valueCount: number;
 };
 
 /** Expands Parquet PLAIN LSB-first boolean bits to one uint32 value per row. */
 export class GPUParquetPlainBooleanDecoder {
   readonly id: string;
-  readonly input: GraphDataView<'uint32'>;
-  readonly output: GraphDataView<'uint32'>;
+  readonly input: GPUGraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'uint32'>;
   readonly valueCount: number;
 
   constructor(props: GPUParquetPlainBooleanDecoderProps) {
@@ -125,7 +125,7 @@ function addDecodePass<Parameters>(
 
 function validateOwnership<Parameters>(
   graph: GPUCommandGraph<Parameters>,
-  view: GraphDataView,
+  view: GPUGraphDataView,
   name: string
 ): void {
   if (view.buffer.graph !== graph) {

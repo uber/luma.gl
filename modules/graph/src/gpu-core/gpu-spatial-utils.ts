@@ -4,8 +4,8 @@
 
 import type {Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import {createGPUComputeCommandNode, type GPUCommandNode} from './gpu-command-node';
-import type {GPUCommandGraph, GraphBufferUse, GraphDataView} from './gpu-command-graph';
+import {createGPUComputeCommandNode, type GPUCommandGraphNode} from './gpu-command-node';
+import type {GPUCommandGraph, GPUGraphBufferUse, GPUGraphDataView} from './gpu-command-graph';
 import type {GPUBoundedDispatchLayout} from './gpu-dispatch-utils';
 import {
   doGraphDataViewsOverlap,
@@ -16,8 +16,8 @@ import {
 /** Validates writable spatial columns without changing their storage. @internal */
 export function validateSpatialWrites(
   id: string,
-  inputs: readonly GraphDataView[],
-  outputs: readonly GraphDataView[]
+  inputs: readonly GPUGraphDataView[],
+  outputs: readonly GPUGraphDataView[]
 ): void {
   for (const [index, output] of outputs.entries()) {
     if (
@@ -35,11 +35,11 @@ export function getSpatialCommandNodes<Parameters>(
   props: {
     id: string;
     source: string;
-    resources: GraphBufferUse[];
-    bindings: Record<string, GraphDataView>;
+    resources: GPUGraphBufferUse[];
+    bindings: Record<string, GPUGraphDataView>;
     dispatch: GPUBoundedDispatchLayout;
   }
-): readonly GPUCommandNode<Parameters>[] {
+): readonly GPUCommandGraphNode<Parameters>[] {
   for (const view of Object.values(props.bindings)) {
     if (getViewBindingRange(view).size > graph.device.limits.maxStorageBufferBindingSize) {
       throw new Error(`${props.id} active chunks must fit a storage binding`);

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode} from './gpu-command-node';
-import {GPUCommandGraph, GraphVectorView, type GraphDataView} from './gpu-command-graph';
+import {type GPUCommandGraphNode} from './gpu-command-node';
+import {GPUCommandGraph, GPUGraphVectorView, type GPUGraphDataView} from './gpu-command-graph';
 import {GPUHashJoin} from './gpu-hash-join';
 import type {GPUHashIndexView} from './gpu-hash-index';
 import {
@@ -20,25 +20,25 @@ export type GPUBatchHashJoinProps = {
   /** Shared right-side key-to-row index queried by every batch. */
   index: GPUHashIndexView;
   /** Ordered left key chunks. Each chunk is an independent publication domain. */
-  keys: GraphVectorView<'uint32'>;
+  keys: GPUGraphVectorView<'uint32'>;
   /** Optional explicit left row IDs with the same topology as `keys`. */
-  leftRows?: GraphVectorView<'uint32'>;
+  leftRows?: GPUGraphVectorView<'uint32'>;
   /** First globally generated left row ID. Mutually exclusive with `leftRows`. */
   firstLeftRow?: number;
   /** Per-batch left row outputs. Chunk lengths define independent capacities. */
-  outputLeftRows: GraphVectorView<'uint32'>;
+  outputLeftRows: GPUGraphVectorView<'uint32'>;
   /** Per-batch right row outputs with the same topology as `outputLeftRows`. */
-  outputRightRows: GraphVectorView<'uint32'>;
+  outputRightRows: GPUGraphVectorView<'uint32'>;
   /** One required match count per input chunk. */
-  counts: GraphDataView<'uint32'>;
+  counts: GPUGraphDataView<'uint32'>;
   /** One source-or-capacity overflow flag per input chunk. */
-  overflows: GraphDataView<'uint32'>;
+  overflows: GPUGraphDataView<'uint32'>;
   /** Four query statistics rows per input chunk. */
-  statistics: GraphDataView<'uint32'>;
+  statistics: GPUGraphDataView<'uint32'>;
   /** Optional source-aligned match masks preserving key topology. */
-  found?: GraphVectorView<'uint32'>;
+  found?: GPUGraphVectorView<'uint32'>;
   /** Optional source-aligned probe counts preserving key topology. */
-  probes?: GraphVectorView<'uint32'>;
+  probes?: GPUGraphVectorView<'uint32'>;
   /** Defaults to the shared index probe bound. */
   maxProbeCount?: number;
 };
@@ -62,16 +62,16 @@ export type GPUBatchHashJoinStats = {
 export class GPUBatchHashJoin {
   readonly id: string;
   readonly index: GPUHashIndexView;
-  readonly keys: GraphVectorView<'uint32'>;
-  readonly leftRows?: GraphVectorView<'uint32'>;
+  readonly keys: GPUGraphVectorView<'uint32'>;
+  readonly leftRows?: GPUGraphVectorView<'uint32'>;
   readonly firstLeftRow: number;
-  readonly outputLeftRows: GraphVectorView<'uint32'>;
-  readonly outputRightRows: GraphVectorView<'uint32'>;
-  readonly counts: GraphDataView<'uint32'>;
-  readonly overflows: GraphDataView<'uint32'>;
-  readonly statistics: GraphDataView<'uint32'>;
-  readonly found?: GraphVectorView<'uint32'>;
-  readonly probes?: GraphVectorView<'uint32'>;
+  readonly outputLeftRows: GPUGraphVectorView<'uint32'>;
+  readonly outputRightRows: GPUGraphVectorView<'uint32'>;
+  readonly counts: GPUGraphDataView<'uint32'>;
+  readonly overflows: GPUGraphDataView<'uint32'>;
+  readonly statistics: GPUGraphDataView<'uint32'>;
+  readonly found?: GPUGraphVectorView<'uint32'>;
+  readonly probes?: GPUGraphVectorView<'uint32'>;
   readonly maxProbeCount: number;
   readonly stats: GPUBatchHashJoinStats;
 
@@ -205,8 +205,8 @@ export class GPUBatchHashJoin {
   /** Adds one independently bounded join workflow per source chunk. */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     let globalLeftRow = this.firstLeftRow;
     for (let batchIndex = 0; batchIndex < this.keys.data.length; batchIndex++) {
       const keys = this.keys.data[batchIndex];
@@ -235,9 +235,9 @@ export class GPUBatchHashJoin {
   }
 }
 
-function validateUint32Vector(vector: GraphVectorView<'uint32'>, name: string): void {
-  if (!(vector instanceof GraphVectorView) || vector.format !== 'uint32') {
-    throw new Error(`${name} must be a uint32 GraphVectorView`);
+function validateUint32Vector(vector: GPUGraphVectorView<'uint32'>, name: string): void {
+  if (!(vector instanceof GPUGraphVectorView) || vector.format !== 'uint32') {
+    throw new Error(`${name} must be a uint32 GPUGraphVectorView`);
   }
   for (const chunk of vector.data) validatePackedUint32View(chunk, name);
   if (vector.length !== vector.data.reduce((sum, chunk) => sum + chunk.length, 0)) {
@@ -246,8 +246,8 @@ function validateUint32Vector(vector: GraphVectorView<'uint32'>, name: string): 
 }
 
 function validateBatchChunkCount(
-  keys: GraphVectorView<'uint32'>,
-  output: GraphVectorView<'uint32'>,
+  keys: GPUGraphVectorView<'uint32'>,
+  output: GPUGraphVectorView<'uint32'>,
   name: string
 ): void {
   if (output.data.length !== keys.data.length) {
@@ -257,10 +257,10 @@ function validateBatchChunkCount(
 
 function slicePackedView<Parameters>(
   graph: GPUCommandGraph<Parameters>,
-  view: GraphDataView<'uint32'>,
+  view: GPUGraphDataView<'uint32'>,
   rowOffset: number,
   length: number
-): GraphDataView<'uint32'> {
+): GPUGraphDataView<'uint32'> {
   return graph.createDataView(view.buffer, {
     format: 'uint32',
     length,
@@ -270,8 +270,8 @@ function slicePackedView<Parameters>(
 
 function validateDisjointViews(
   id: string,
-  inputs: readonly GraphDataView<'uint32'>[],
-  outputs: readonly GraphDataView<'uint32'>[]
+  inputs: readonly GPUGraphDataView<'uint32'>[],
+  outputs: readonly GPUGraphDataView<'uint32'>[]
 ): void {
   for (const input of inputs) {
     for (const output of outputs) {

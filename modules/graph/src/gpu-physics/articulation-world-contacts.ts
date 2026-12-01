@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer, type Binding, type ShaderLayout} from '@luma.gl/core';
-import type {GPUCommandGraph, GraphBufferHandle} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphBufferHandle} from '../gpu-core/gpu-command-graph';
 import type {GPUCommandGraphComputeExecutable} from '../gpu-core/gpu-command-graph-types';
 import {
   createBoundKernel,
@@ -48,7 +48,7 @@ export function addArticulationWorldContacts<P>(
   id: string,
   contact: GPUArticulationWorldContact,
   order: Uint32Array,
-  bindings: readonly {name: string; resource: GraphBufferHandle}[]
+  bindings: readonly {name: string; resource: GPUGraphBufferHandle}[]
 ) {
   const count = order.length;
   const indexed = Boolean(contact.colliders);

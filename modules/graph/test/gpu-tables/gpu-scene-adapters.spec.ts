@@ -5,7 +5,7 @@
 import {expect, it} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
 import {DrawCommandBuffer} from '../../src/gpu-core/draw-command-buffer';
-import {GPUCommandGraph, type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {
   GPUScene,
   GPU_SCENE_RECORD_BYTE_LENGTH,
@@ -390,7 +390,7 @@ function makeConsumerUint32(
   outputs: Buffer[],
   id: string,
   values: readonly number[]
-): {buffer: Buffer; view: GraphDataView<'uint32'>} {
+): {buffer: Buffer; view: GPUGraphDataView<'uint32'>} {
   const buffer = device.createBuffer({
     id: `cpu-consumer-${id}`,
     data: Uint32Array.from(values),

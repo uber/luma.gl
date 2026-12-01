@@ -3,12 +3,12 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {GPUVectorFormat} from '@luma.gl/graph/gpu-data';
-import {GPUCommandGraph, GraphDataView, GraphVectorView} from './gpu-command-graph';
+import {GPUCommandGraph, GPUGraphDataView, GPUGraphVectorView} from './gpu-command-graph';
 
 export function getGraphVectorData<T extends GPUVectorFormat>(
-  vector: GraphDataView<T> | GraphVectorView<T>
-): readonly GraphDataView<T>[] {
-  return vector instanceof GraphVectorView ? vector.data : [vector];
+  vector: GPUGraphDataView<T> | GPUGraphVectorView<T>
+): readonly GPUGraphDataView<T>[] {
+  return vector instanceof GPUGraphVectorView ? vector.data : [vector];
 }
 
 /** Intersects logical chunk boundaries using borrowed views, never packed buffers. */
@@ -16,10 +16,10 @@ export function alignGraphVectorViews<Parameters, const Formats extends readonly
   graph: GPUCommandGraph<Parameters>,
   vectors: {
     readonly [Index in keyof Formats]:
-      | GraphDataView<Formats[Index]>
-      | GraphVectorView<Formats[Index]>;
+      | GPUGraphDataView<Formats[Index]>
+      | GPUGraphVectorView<Formats[Index]>;
   }
-): readonly {readonly [Index in keyof Formats]: GraphDataView<Formats[Index]>}[] {
+): readonly {readonly [Index in keyof Formats]: GPUGraphDataView<Formats[Index]>}[] {
   const length = vectors[0]?.length ?? 0;
   if (vectors.some(vector => vector.length !== length)) {
     throw new Error('Aligned vectors must have equal logical lengths');
@@ -27,7 +27,7 @@ export function alignGraphVectorViews<Parameters, const Formats extends readonly
   const chunks = vectors.map(getGraphVectorData);
   const indices = vectors.map(() => 0);
   const offsets = vectors.map(() => 0);
-  const result: GraphDataView[][] = [];
+  const result: GPUGraphDataView[][] = [];
   let position = 0;
   while (position < length) {
     for (let index = 0; index < chunks.length; index++) {
@@ -38,7 +38,7 @@ export function alignGraphVectorViews<Parameters, const Formats extends readonly
     }
     const current = chunks.map((data, index) => data[indices[index]]);
     const span = Math.min(...current.map((data, index) => data.length - offsets[index]));
-    const aligned: GraphDataView[] = [];
+    const aligned: GPUGraphDataView[] = [];
     for (let index = 0; index < current.length; index++) {
       const data = current[index];
       // Preserve identity for in-place operands, but never merge distinct source views.
@@ -65,5 +65,5 @@ export function alignGraphVectorViews<Parameters, const Formats extends readonly
     position += span;
   }
   // Each span preserves the format at the corresponding operand position.
-  return result as {readonly [Index in keyof Formats]: GraphDataView<Formats[Index]>}[];
+  return result as {readonly [Index in keyof Formats]: GPUGraphDataView<Formats[Index]>}[];
 }

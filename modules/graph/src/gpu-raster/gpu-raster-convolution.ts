@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {addGPUCommandNodes} from '../gpu-core/gpu-command-node';
 import {createTransientView} from '../gpu-core/graph-data-view-utils';
 import {
@@ -65,8 +65,8 @@ abstract class GPURasterSeparableSmoothing {
   readonly width: number;
   readonly height: number;
   readonly input: GPURasterBufferBand;
-  readonly output: GraphDataView<'float32'>;
-  readonly outputValidity: GraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'float32'>;
+  readonly outputValidity: GPUGraphDataView<'uint32'>;
   readonly radius: number;
   readonly requiredHalo: number;
   readonly kernel: readonly number[];

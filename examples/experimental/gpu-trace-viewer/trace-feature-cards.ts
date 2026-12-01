@@ -33,7 +33,7 @@ export const GPU_CORE_FEATURE_CARDS: readonly TraceFeatureCard[] = [
   {
     capability: 'Batch-preserving execution',
     outcome: 'Processes ordered GPUVector chunks without silently repacking the complete dataset.',
-    surface: 'GraphVectorView contributors'
+    surface: 'GPUGraphVectorView contributors'
   },
   {
     capability: 'Conditional execution',

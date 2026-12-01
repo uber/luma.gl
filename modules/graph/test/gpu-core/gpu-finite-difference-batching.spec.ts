@@ -6,7 +6,7 @@ import {expect, test} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUFiniteDifference2D} from '../../src/gpu-core/gpu-finite-difference-2d';
 import {GPUFiniteDifference3D} from '../../src/gpu-core/gpu-finite-difference-3d';
-import {type GraphDataView, type GraphVectorView} from '../../src/gpu-core/gpu-command-graph';
+import {type GPUGraphDataView, type GPUGraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {BatchConformanceFixture} from './batch-conformance-utils';
 
 for (const dimensions of [2, 3] as const) {
@@ -186,9 +186,9 @@ test('finite-difference batching: stencil scratch is reused across output blocks
 
 function isField<T extends 'float32x2' | 'float32x4'>(
   view:
-    | GraphDataView<'float32' | 'float32x2' | 'float32x4'>
-    | GraphVectorView<'float32' | 'float32x2' | 'float32x4'>,
+    | GPUGraphDataView<'float32' | 'float32x2' | 'float32x4'>
+    | GPUGraphVectorView<'float32' | 'float32x2' | 'float32x4'>,
   vectorFormat: T
-): view is GraphDataView<'float32' | T> | GraphVectorView<'float32' | T> {
+): view is GPUGraphDataView<'float32' | T> | GPUGraphVectorView<'float32' | T> {
   return view.format === 'float32' || view.format === vectorFormat;
 }

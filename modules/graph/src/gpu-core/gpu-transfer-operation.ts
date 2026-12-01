@@ -143,9 +143,3 @@ export const gpuCopy = {
     return new GPUCopyOperation(props);
   }
 } as const satisfies GPUGraphOperation;
-
-/** @deprecated Use {@link GPUUploadProps}. */
-export type GPUUploadOperationProps = GPUUploadProps;
-
-/** @deprecated Use {@link GPUCopyProps}. */
-export type GPUCopyOperationProps = GPUCopyProps;

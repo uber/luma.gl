@@ -5,7 +5,7 @@
 import {assert, Buffer} from '@luma.gl/core';
 import {GPUData} from '../../gpu-data/gpu-data';
 import type {GPUCommandGraph} from '../../gpu-core/gpu-command-graph';
-import type {GraphDataView} from '../../gpu-core/gpu-command-graph-types';
+import type {GPUGraphDataView} from '../../gpu-core/gpu-command-graph-types';
 import {
   gpuCommandGraphContribution,
   type GPUCommandGraphContribution,
@@ -25,7 +25,7 @@ export type GPUDecodeParquetPlainBooleanProps<Name extends string = string> = {
   column: Name;
   pages: readonly {
     /** Borrowed LSB-first packed payload, padded to a whole word. */
-    input: GraphDataView<'uint32'>;
+    input: GPUGraphDataView<'uint32'>;
     valueCount: number;
     sourceInfo?: GPURecordBatchSourceInfo;
   }[];

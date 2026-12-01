@@ -8,7 +8,7 @@ import {Buffer, Texture} from '@luma.gl/core';
 import {Model} from '@luma.gl/engine';
 import {GPUGraph} from '../../src/gpu-core/gpu-graph';
 import {GPURenderInputs} from '../../src/gpu-core/gpu-render-inputs';
-import {type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
+import {type GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {
   GPUMeshNormals,
@@ -453,7 +453,7 @@ it('GPU tangents mark indexed vertices shared across mirrored charts', async con
 });
 
 function borrow<Format extends 'float32x2' | 'float32x3' | 'uint32'>(
-  {buffer, view}: {buffer: Buffer; view: GraphDataView<Format>},
+  {buffer, view}: {buffer: Buffer; view: GPUGraphDataView<Format>},
   length = view.length
 ) {
   return new GPUVector({

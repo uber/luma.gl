@@ -4,7 +4,11 @@
 
 import {graphDispose} from '../utils/graph-dispose';
 import {Buffer, type Device} from '@luma.gl/core';
-import {GPUCommandGraph, type GraphBufferHandle, type GraphDataView} from './gpu-command-graph';
+import {
+  GPUCommandGraph,
+  type GPUGraphBufferHandle,
+  type GPUGraphDataView
+} from './gpu-command-graph';
 
 const UINT32_BYTE_LENGTH = Uint32Array.BYTES_PER_ELEMENT;
 const FLOAT32_BYTE_LENGTH = Float32Array.BYTES_PER_ELEMENT;
@@ -138,24 +142,24 @@ export type GPUSceneProps = {
 export type GPUSceneView = {
   capacity: number;
   recordCount: number;
-  records: GraphBufferHandle;
-  state: GraphBufferHandle;
-  objectIds: GraphDataView<'uint32'>;
-  flags: GraphDataView<'uint32'>;
-  groupIds: GraphDataView<'uint32'>;
-  geometryIds: GraphDataView<'uint32'>;
-  commandSlots: GraphDataView<'uint32'>;
-  boundsMinimum: GraphDataView<'float32x4'>;
-  boundsMaximum: GraphDataView<'float32x4'>;
+  records: GPUGraphBufferHandle;
+  state: GPUGraphBufferHandle;
+  objectIds: GPUGraphDataView<'uint32'>;
+  flags: GPUGraphDataView<'uint32'>;
+  groupIds: GPUGraphDataView<'uint32'>;
+  geometryIds: GPUGraphDataView<'uint32'>;
+  commandSlots: GPUGraphDataView<'uint32'>;
+  boundsMinimum: GPUGraphDataView<'float32x4'>;
+  boundsMaximum: GPUGraphDataView<'float32x4'>;
   transformColumns: readonly [
-    GraphDataView<'float32x4'>,
-    GraphDataView<'float32x4'>,
-    GraphDataView<'float32x4'>,
-    GraphDataView<'float32x4'>
+    GPUGraphDataView<'float32x4'>,
+    GPUGraphDataView<'float32x4'>,
+    GPUGraphDataView<'float32x4'>,
+    GPUGraphDataView<'float32x4'>
   ];
-  count: GraphDataView<'uint32'>;
-  activeCount: GraphDataView<'uint32'>;
-  overflow: GraphDataView<'uint32'>;
+  count: GPUGraphDataView<'uint32'>;
+  activeCount: GPUGraphDataView<'uint32'>;
+  overflow: GPUGraphDataView<'uint32'>;
 };
 
 /** Allocation and layout facts available without GPU readback. */
@@ -430,14 +434,14 @@ export class GPUScene {
       },
       this.stateBuffer
     );
-    const uintField = (byteOffset: number): GraphDataView<'uint32'> =>
+    const uintField = (byteOffset: number): GPUGraphDataView<'uint32'> =>
       graph.createDataView(records, {
         format: 'uint32',
         length: this.capacity,
         byteOffset,
         byteStride: GPU_SCENE_RECORD_BYTE_LENGTH
       });
-    const vectorField = (byteOffset: number): GraphDataView<'float32x4'> =>
+    const vectorField = (byteOffset: number): GPUGraphDataView<'float32x4'> =>
       graph.createDataView(records, {
         format: 'float32x4',
         length: this.capacity,

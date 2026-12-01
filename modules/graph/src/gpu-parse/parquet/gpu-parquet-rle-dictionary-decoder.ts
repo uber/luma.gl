@@ -2,17 +2,17 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {GPUCommandGraph, type GraphDataView} from '../../gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../gpu-core/gpu-command-graph';
 import {createTransientView} from '../../gpu-core/graph-data-view-utils';
 import {GPUParquetDictionaryDecoder} from './gpu-parquet-dictionary-decoder';
 import {GPUParquetRleBitPackedDecoder} from './gpu-parquet-rle-bit-packed-decoder';
 
 export type GPUParquetRleDictionaryDecoderProps = {
   id?: string;
-  input: GraphDataView<'uint32'>;
-  runDescriptors: GraphDataView<'uint32'>;
-  dictionary: GraphDataView<'uint32'>;
-  output: GraphDataView<'uint32'>;
+  input: GPUGraphDataView<'uint32'>;
+  runDescriptors: GPUGraphDataView<'uint32'>;
+  dictionary: GPUGraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
   encodedByteLength: number;
   valueCount: number;
   runCount: number;

@@ -7,7 +7,7 @@ import {
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
   type GPUCommandGraphEncoding,
-  type GraphDataView
+  type GPUGraphDataView
 } from '@luma.gl/graph/gpu-graph';
 import {
   GPUVolume,
@@ -412,7 +412,7 @@ function importView<Format extends VertexFormat>(
   buffer: Buffer,
   format: Format,
   length: number
-): GraphDataView<Format> {
+): GPUGraphDataView<Format> {
   const handle = graph.importBuffer(
     {id, byteLength: buffer.byteLength, usage: buffer.usage},
     buffer

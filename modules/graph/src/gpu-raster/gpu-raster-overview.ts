@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {addRasterDispatch, type RasterStorageBinding} from './raster-dispatch';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
   gpuCommandGraphContribution,
@@ -41,18 +41,18 @@ export type GPURasterOverviewProps = GPURasterOverviewMetadataOptions & {
   scale: GPURasterOverviewScale;
   input: GPURasterBufferBand<'float32'>;
   /** Previously accumulated calibrated sums; must be supplied with inputValidCount. */
-  inputSum?: GraphDataView<'float32'>;
+  inputSum?: GPUGraphDataView<'float32'>;
   /** Previously accumulated coverage; must be supplied with inputSum and an explicit bound. */
-  inputValidCount?: GraphDataView<'uint32'>;
+  inputValidCount?: GPUGraphDataView<'uint32'>;
   /** Conservative maximum coverage of any single incoming aggregate pixel. */
   maximumInputValidCount?: number;
   /** Calibrated coverage-weighted mean; all-invalid pixels receive a canonical quiet NaN. */
-  output: GraphDataView<'float32'>;
-  outputValidity: GraphDataView<'uint32'>;
+  output: GPUGraphDataView<'float32'>;
+  outputValidity: GPUGraphDataView<'uint32'>;
   /** Calibrated source-domain sum carried forward to subsequent generated levels. */
-  sum: GraphDataView<'float32'>;
+  sum: GPUGraphDataView<'float32'>;
   /** Exact non-overflowing source-pixel coverage carried forward to subsequent levels. */
-  validCount: GraphDataView<'uint32'>;
+  validCount: GPUGraphDataView<'uint32'>;
 };
 
 /** Exact native categorical and label representations accepted by non-interpolating overviews. */
@@ -70,10 +70,10 @@ export type GPURasterCategoricalOverviewProps<
   scale: GPURasterOverviewScale;
   input: GPURasterBufferBand<Format>;
   policy: GPURasterOverviewCategoricalPolicy;
-  output: GraphDataView<Format>;
-  outputValidity: GraphDataView<'uint32'>;
+  output: GPUGraphDataView<Format>;
+  outputValidity: GPUGraphDataView<'uint32'>;
   /** Counts every valid footprint sample, including valid alternatives to an invalid nearest. */
-  validCount?: GraphDataView<'uint32'>;
+  validCount?: GPUGraphDataView<'uint32'>;
 };
 
 type NormalizedOverviewShape = {
@@ -124,13 +124,13 @@ export class GPURasterOverview {
   readonly verticalScale: number;
   readonly sourcePixelOrigin: readonly [number, number];
   readonly input: GPURasterBufferBand<'float32'>;
-  readonly inputSum?: GraphDataView<'float32'>;
-  readonly inputValidCount?: GraphDataView<'uint32'>;
+  readonly inputSum?: GPUGraphDataView<'float32'>;
+  readonly inputValidCount?: GPUGraphDataView<'uint32'>;
   readonly maximumInputValidCount: number;
-  readonly output: GraphDataView<'float32'>;
-  readonly outputValidity: GraphDataView<'uint32'>;
-  readonly sum: GraphDataView<'float32'>;
-  readonly validCount: GraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'float32'>;
+  readonly outputValidity: GPUGraphDataView<'uint32'>;
+  readonly sum: GPUGraphDataView<'float32'>;
+  readonly validCount: GPUGraphDataView<'uint32'>;
 
   constructor(props: GPURasterOverviewProps) {
     this.id = props.id ?? 'gpu-raster-overview';
@@ -309,9 +309,9 @@ export class GPURasterCategoricalOverview<
   readonly sourcePixelOrigin: readonly [number, number];
   readonly input: GPURasterBufferBand<Format>;
   readonly policy: GPURasterOverviewCategoricalPolicy;
-  readonly output: GraphDataView<Format>;
-  readonly outputValidity: GraphDataView<'uint32'>;
-  readonly validCount?: GraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<Format>;
+  readonly outputValidity: GPUGraphDataView<'uint32'>;
+  readonly validCount?: GPUGraphDataView<'uint32'>;
 
   constructor(props: GPURasterCategoricalOverviewProps<Format>) {
     this.id = props.id ?? 'gpu-raster-categorical-overview';
@@ -348,7 +348,7 @@ export class GPURasterCategoricalOverview<
       this.input.storage.values,
       ...(this.input.validity ? [this.input.validity] : [])
     ];
-    const outputs: GraphDataView[] = [this.output, this.outputValidity];
+    const outputs: GPUGraphDataView[] = [this.output, this.outputValidity];
     if (this.validCount) {
       validateRasterValidityView(this.validCount, pixelCount, `${this.id} valid count`);
       outputs.push(this.validCount);
@@ -564,9 +564,9 @@ function normalizeOverviewShape(
 }
 
 function assertOverviewOwnership(
-  owner: GraphDataView['buffer']['graph'],
-  inputs: readonly GraphDataView[],
-  outputs: readonly GraphDataView[],
+  owner: GPUGraphDataView['buffer']['graph'],
+  inputs: readonly GPUGraphDataView[],
+  outputs: readonly GPUGraphDataView[],
   label: string
 ): void {
   const inputBuffers = inputs.map(input => input.buffer);
@@ -636,7 +636,7 @@ function validateContinuousOverviewInput(
 
   const owner = validateRasterBand(props.input, props.metadata, `${id} input`);
   const sourcePixelCount = shape.sourceWidth * shape.sourceHeight;
-  const inputs: GraphDataView[] = [
+  const inputs: GPUGraphDataView[] = [
     props.input.storage.values,
     ...(props.input.validity ? [props.input.validity] : [])
   ];

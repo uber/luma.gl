@@ -5,14 +5,14 @@
 
 import {GPUSort} from '../gpu-core/gpu-sort';
 import {createTransientView} from '../gpu-core/graph-data-view-utils';
-import {type GPUCommandGraph, type GraphDataView} from '../gpu-core/gpu-command-graph';
+import {type GPUCommandGraph, type GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {addGPUAnalyticsWordPass} from './gpu-analytics-compiler-utils';
 import type {GPUDataFrameQueryParameters} from './gpu-query-compiler';
 
 /** Prepared right-side tuples and provenance before staging the index. @internal */
 export type GPUJoinPairBatch = {
   /** Validity word followed by packed key components. */
-  keys: GraphDataView<'uint32'>;
+  keys: GPUGraphDataView<'uint32'>;
   /** Number of tuples in this batch. */
   length: number;
   /** Original source row ID of its first tuple. */
@@ -24,11 +24,11 @@ export type GPUJoinPairBatch = {
 /** Stable sorted hash keys address the original staged tuple order. @internal */
 export type GPUJoinPairIndex = {
   /** Packed right tuples with an additional original row ID word. */
-  tuples: GraphDataView<'uint32'>;
+  tuples: GPUGraphDataView<'uint32'>;
   /** Stable candidate hash ordering. */
-  hashes: GraphDataView<'uint32'>;
+  hashes: GPUGraphDataView<'uint32'>;
   /** Tuple ordinals in the same order as hashes. */
-  ordinals: GraphDataView<'uint32'>;
+  ordinals: GPUGraphDataView<'uint32'>;
   /** Number of right candidates in the index. */
   length: number;
 };

@@ -15,7 +15,7 @@ import type {
   GPUCommandGraph,
   GPUCommandGraphComputeExecutable
 } from '../gpu-core/gpu-command-graph';
-import type {GraphBufferHandle} from '../gpu-core/gpu-command-graph';
+import type {GPUGraphBufferHandle} from '../gpu-core/gpu-command-graph';
 import type {GPURigidBody} from './rigid-body-properties';
 
 export type GPURigidBodyBounds = readonly [
@@ -29,8 +29,8 @@ export function addRigidBodyPosePublication<Parameters>(
   id: string,
   bodies: readonly GPURigidBody[],
   bounds: readonly GPURigidBodyBounds[],
-  positions: {buffer: Buffer; resource: GraphBufferHandle},
-  orientations: {buffer: Buffer; resource: GraphBufferHandle},
+  positions: {buffer: Buffer; resource: GPUGraphBufferHandle},
+  orientations: {buffer: Buffer; resource: GPUGraphBufferHandle},
   allocate: (name: string, data: number | Float32Array) => Buffer
 ) {
   const inputs = new Float32Array(bodies.length * 12);

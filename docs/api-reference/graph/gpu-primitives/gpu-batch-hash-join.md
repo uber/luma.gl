@@ -11,7 +11,7 @@ import {GPUOperationContract} from '@site/src/components/docs/gpu-operation-cont
 
 ## Overview
 
-`GPUBatchHashJoin` preserves `GraphVectorView` chunk boundaries while joining every left batch
+`GPUBatchHashJoin` preserves `GPUGraphVectorView` chunk boundaries while joining every left batch
 against one shared `GPUHashIndex`. Each input chunk has an independent pair-output capacity,
 required count, overflow flag, and four-row probe-statistics block. Empty chunks remain present and
 no match can spill into a neighboring batch.

@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {GPU_GRID_COORDINATE_WGSL} from './gpu-grid-coordinate';
-import {type GPUCommandNode} from './gpu-command-node';
-import {GPUCommandGraph, type GraphDataView, type GraphVectorView} from './gpu-command-graph';
+import {type GPUCommandGraphNode} from './gpu-command-node';
+import {GPUCommandGraph, type GPUGraphDataView, type GPUGraphVectorView} from './gpu-command-graph';
 import type {GPUGridIndexBounds, GPUGridIndexSize} from './gpu-grid-index';
 import {
   doGraphDataViewsOverlap,
@@ -26,10 +26,10 @@ import {GPUScatter} from './gpu-scatter';
 export type GPUGridIndexView = {
   gridSize: GPUGridIndexSize;
   bounds: GPUGridIndexBounds;
-  cellOffsets: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  objectIds: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  count: GraphDataView<'uint32'>;
-  overflow: GraphDataView<'uint32'>;
+  cellOffsets: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  objectIds: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  count: GPUGraphDataView<'uint32'>;
+  overflow: GPUGraphDataView<'uint32'>;
 };
 
 /** Coarse spatial query evaluated against grid cells. */
@@ -44,15 +44,15 @@ export type GPUGridIndexQueryProps = {
   /** Cell-selection rule. */
   kind: GPUGridIndexQueryKind;
   /** Packed query scalars: point, minima/maxima, or center/radius. */
-  query: GraphDataView<'float32'>;
+  query: GPUGraphDataView<'float32'>;
   /** Caller-owned capacity-bounded candidate IDs. */
-  output: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  output: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Caller-owned row receiving the stored-index candidate count. */
-  count: GraphDataView<'uint32'>;
+  count: GPUGraphDataView<'uint32'>;
   /** Caller-owned row receiving index or candidate-output overflow. */
-  overflow: GraphDataView<'uint32'>;
+  overflow: GPUGraphDataView<'uint32'>;
   /** Optional source-ID-addressed candidate mask, cleared on every encoding. */
-  outputMask?: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  outputMask?: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
 };
 
 /**
@@ -66,11 +66,11 @@ export class GPUGridIndexQuery {
   readonly id: string;
   readonly index: GPUGridIndexView;
   readonly kind: GPUGridIndexQueryKind;
-  readonly query: GraphDataView<'float32'>;
-  readonly output: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  readonly count: GraphDataView<'uint32'>;
-  readonly overflow: GraphDataView<'uint32'>;
-  readonly outputMask?: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  readonly query: GPUGraphDataView<'float32'>;
+  readonly output: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  readonly count: GPUGraphDataView<'uint32'>;
+  readonly overflow: GPUGraphDataView<'uint32'>;
+  readonly outputMask?: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   readonly dimension: 2 | 3;
 
   constructor(props: GPUGridIndexQueryProps) {
@@ -116,7 +116,7 @@ export class GPUGridIndexQuery {
   /** Adds output initialization and candidate collection without submitting or reading back work. */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
+  ): readonly GPUCommandGraphNode<Parameters>[] {
     validateChunkViews(
       graph,
       [
@@ -128,7 +128,7 @@ export class GPUGridIndexQuery {
       ],
       [this.output, this.count, this.overflow, ...(this.outputMask ? [this.outputMask] : [])]
     );
-    const nodes: GPUCommandNode<Parameters>[] = [];
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     const maximum = graph.device.limits.maxComputeWorkgroupsPerDimension;
     nodes.push(
       createChunkNode(graph, {
@@ -443,10 +443,10 @@ function makeNestedMaximum(values: string[]): string {
 function validateDisjointQueryViews(
   id: string,
   index: GPUGridIndexView,
-  query: GraphDataView<'float32'>,
-  outputs: (GraphDataView<'uint32'> | GraphVectorView<'uint32'>)[]
+  query: GPUGraphDataView<'float32'>,
+  outputs: (GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>)[]
 ): void {
-  const inputs: [string, GraphDataView | GraphVectorView][] = [
+  const inputs: [string, GPUGraphDataView | GPUGraphVectorView][] = [
     ['index cellOffsets', index.cellOffsets],
     ['index objectIds', index.objectIds],
     ['index count', index.count],

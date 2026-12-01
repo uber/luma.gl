@@ -7,7 +7,7 @@ import {Buffer, type Device} from '@luma.gl/core';
 import {
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
-  type GraphDataView
+  type GPUGraphDataView
 } from '../../src/gpu-core/gpu-command-graph';
 import {GPUGridIndex} from '../../src/gpu-core/gpu-grid-index';
 import {GPUGridIndexQuery} from '../../src/gpu-core/gpu-grid-index-query';
@@ -247,16 +247,16 @@ function addFilterAndVisibility(
   graph: GPUCommandGraph,
   props: {
     id: string;
-    positions: GraphDataView<'float32x2'> | GraphDataView<'float32x3'>;
+    positions: GPUGraphDataView<'float32x2'> | GPUGraphDataView<'float32x3'>;
     kind: GPUPointSpatialFilterKind;
-    query: GraphDataView<'float32'>;
+    query: GPUGraphDataView<'float32'>;
     result: ResultBuffers;
     length: number;
     selection?: Buffer;
     candidates?: {
-      ids: GraphDataView<'uint32'>;
-      count: GraphDataView<'uint32'>;
-      overflow: GraphDataView<'uint32'>;
+      ids: GPUGraphDataView<'uint32'>;
+      count: GPUGraphDataView<'uint32'>;
+      overflow: GPUGraphDataView<'uint32'>;
     };
   }
 ): void {
@@ -336,7 +336,7 @@ function importView<T extends 'float32x2' | 'float32x3' | 'float32' | 'uint32'>(
   buffer: Buffer,
   format: T,
   length: number
-): GraphDataView<T> {
+): GPUGraphDataView<T> {
   const handle = graph.importBuffer(
     {id, byteLength: buffer.byteLength, usage: buffer.usage},
     buffer

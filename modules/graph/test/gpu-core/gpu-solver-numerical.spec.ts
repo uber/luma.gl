@@ -5,7 +5,7 @@
 import {expect, test} from 'vitest';
 import {Buffer} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {GPUGraph, GPUCPUOperation} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, cpuCallback} from '@luma.gl/graph/gpu-graph';
 import {CPUData, CPUVector, GPUData} from '@luma.gl/graph/gpu-data';
 import {createGPUConjugateGradientGraph} from '../../src/gpu-core/gpu-conjugate-gradient-program';
 import {GPUGraphCompiler} from '../../src/gpu-core/gpu-graph-compiler';
@@ -298,7 +298,7 @@ test('named Jacobi-PCG ports compose with a CPU consumer across repeated GPUGrap
     }
   };
   graph.add(
-    new GPUCPUOperation({
+    cpuCallback.bind({
       id: 'summarize',
       inputs: {solution: 'solution'},
       outputs: {sum: {type: 'vector', format: 'float32'}},

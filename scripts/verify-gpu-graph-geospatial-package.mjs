@@ -60,7 +60,7 @@ function makeRootVector(rootModule, id, format, rowByteLength) {
     byteStride: rowByteLength,
     rowByteLength
   };
-  return new rootModule.GraphVectorView({
+  return new rootModule.GPUGraphVectorView({
     id,
     name: id,
     format,
@@ -81,7 +81,7 @@ for (const [rootModule, geospatialModule] of [
   const output = makeRootVector(rootModule, 'output', 'float32x2', 8);
   assert.doesNotThrow(
     () => new geospatialModule.GPUSinusoidalProjection({positions, output}),
-    'root GraphVectorView values must interoperate with the separately bundled geospatial subpath'
+    'root GPUGraphVectorView values must interoperate with the separately bundled geospatial subpath'
   );
 }
 

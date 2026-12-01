@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode} from './gpu-command-node';
 import {lowerDispatchCommand} from './gpu-declarative-command';
-import {GPUCommandGraph, GraphVectorView, type GraphDataView} from './gpu-command-graph';
+import {GPUCommandGraph, GPUGraphVectorView, type GPUGraphDataView} from './gpu-command-graph';
 import {
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource,
@@ -19,7 +19,7 @@ const MASK_WORKGROUP_SIZE = 256;
 export type GPUMaskOperation = 'and' | 'or' | 'xor' | 'difference' | 'not';
 
 /** One packed mask or an ordered vector of packed mask chunks. */
-export type GPUMaskInput = GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+export type GPUMaskInput = GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
 
 /** Properties for one graph-native, source-order-preserving mask composition. */
 export type GPUMaskProps = {
@@ -88,8 +88,8 @@ export class GPUMask {
    */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     nodes.push(
       ...getGPUMaskCommandNodesWithDispatchLimit(
         this,
@@ -107,8 +107,8 @@ export function getGPUMaskCommandNodesWithDispatchLimit<Parameters>(
   mask: GPUMask,
   graph: GPUCommandGraph<Parameters>,
   maxComputeWorkgroupsPerDimension: number
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const allViews = [mask.output, ...mask.inputs] as const;
   for (const chunk of allViews.flatMap(getMaskChunks)) {
     if (chunk.buffer.graph !== graph) {
@@ -142,8 +142,8 @@ export function getGPUMaskCommandNodesWithDispatchLimit<Parameters>(
 }
 
 /** Returns the original, ordered source chunks without materializing a packed vector. */
-function getMaskChunks(input: GPUMaskInput): readonly GraphDataView<'uint32'>[] {
-  return input instanceof GraphVectorView ? input.data : [input];
+function getMaskChunks(input: GPUMaskInput): readonly GPUGraphDataView<'uint32'>[] {
+  return input instanceof GPUGraphVectorView ? input.data : [input];
 }
 
 /** Adds one independently composable packed-mask compute node. */
@@ -151,13 +151,13 @@ function addMaskPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   props: {
     id: string;
-    inputs: readonly GraphDataView<'uint32'>[];
-    output: GraphDataView<'uint32'>;
+    inputs: readonly GPUGraphDataView<'uint32'>[];
+    output: GPUGraphDataView<'uint32'>;
     operation: GPUMaskOperation;
     dispatchLayout: GPUBoundedDispatchLayout;
   }
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const inputDeclarations = props.inputs
     .map(
       (input, inputIndex) =>

@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {Device} from '@luma.gl/core';
-import {GPUCommandGraph, type GraphDataView} from '../../gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../gpu-core/gpu-command-graph';
 import {
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource,
@@ -15,9 +15,9 @@ export const GPU_PARQUET_DICTIONARY_WORKGROUP_SIZE = 256;
 
 export type GPUParquetDictionaryDecoderProps = {
   id?: string;
-  dictionary: GraphDataView<'uint32'>;
-  indices: GraphDataView<'uint32'>;
-  output: GraphDataView<'uint32'>;
+  dictionary: GPUGraphDataView<'uint32'>;
+  indices: GPUGraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
   valueCount: number;
   dictionaryValueCount: number;
   byteWidth: number;
@@ -36,9 +36,9 @@ export type GPUParquetDictionaryDecoderStats = {
 /** Expands decoded indices into arbitrary fixed-width physical dictionary bytes. */
 export class GPUParquetDictionaryDecoder {
   readonly id: string;
-  readonly dictionary: GraphDataView<'uint32'>;
-  readonly indices: GraphDataView<'uint32'>;
-  readonly output: GraphDataView<'uint32'>;
+  readonly dictionary: GPUGraphDataView<'uint32'>;
+  readonly indices: GPUGraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'uint32'>;
   readonly stats: GPUParquetDictionaryDecoderStats;
 
   constructor(props: GPUParquetDictionaryDecoderProps) {
@@ -209,7 +209,7 @@ function validateDimension(name: string, value: number, allowZero: boolean): voi
 
 function validateOwnership<Parameters>(
   graph: GPUCommandGraph<Parameters>,
-  view: GraphDataView,
+  view: GPUGraphDataView,
   name: string
 ): void {
   if (view.buffer.graph !== graph) {

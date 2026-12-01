@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
 import type {Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import {
@@ -12,7 +12,7 @@ import {
   isVertexListGPUVectorFormat,
   type GPUVectorFormat
 } from '@luma.gl/graph/gpu-data';
-import {GPUCommandGraph, type GraphDataView, type GraphVectorView} from './gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView, type GPUGraphVectorView} from './gpu-command-graph';
 import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from './gpu-dispatch-utils';
 import {
   getGraphDataPrefix,
@@ -39,11 +39,11 @@ export type GPUGatherProps<T extends GPUGatherFormat = GPUGatherFormat> = {
   /** Prefix for the generated graph node. */
   id?: string;
   /** Word-aligned fixed-width source rows, optionally strided; indices address global rows. */
-  source: GraphDataView<T> | GraphVectorView<T>;
+  source: GPUGraphDataView<T> | GPUGraphVectorView<T>;
   /** Packed uint32 source-row indices, independently partitioned from source and output. */
-  indices: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  indices: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Caller-owned packed destination with the source format and capacity for every index. */
-  output: GraphDataView<T> | GraphVectorView<T>;
+  output: GPUGraphDataView<T> | GPUGraphVectorView<T>;
 };
 
 /**
@@ -54,9 +54,9 @@ export type GPUGatherProps<T extends GPUGatherFormat = GPUGatherFormat> = {
  */
 export class GPUGather<T extends GPUGatherFormat = GPUGatherFormat> {
   readonly id: string;
-  readonly source: GraphDataView<T> | GraphVectorView<T>;
-  readonly indices: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  readonly output: GraphDataView<T> | GraphVectorView<T>;
+  readonly source: GPUGraphDataView<T> | GPUGraphVectorView<T>;
+  readonly indices: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  readonly output: GPUGraphDataView<T> | GPUGraphVectorView<T>;
   readonly wordsPerRow: number;
 
   constructor(props: GPUGatherProps<T>) {
@@ -92,7 +92,7 @@ export class GPUGather<T extends GPUGatherFormat = GPUGatherFormat> {
 
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
+  ): readonly GPUCommandGraphNode<Parameters>[] {
     return getGatherCommandNodes(graph, this);
   }
 }
@@ -103,8 +103,8 @@ export function getGatherCommandNodes<Parameters>(
   gather: GPUGather,
   invalidValue = 0,
   operation = 'GPUGather'
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   for (const view of [gather.source, gather.indices, gather.output]) {
     for (const chunk of getGraphVectorData(view)) {
       if (chunk.buffer.graph !== graph) {
@@ -228,7 +228,7 @@ export function getGatherCommandNodes<Parameters>(
   return nodes;
 }
 
-function validateGatherView(view: GraphDataView, name: string, packed: boolean): void {
+function validateGatherView(view: GPUGraphDataView, name: string, packed: boolean): void {
   if (isVertexListGPUVectorFormat(view.format) || isValueListGPUVectorFormat(view.format)) {
     throw new Error(`${name} must use a fixed-width GPU data format`);
   }
@@ -246,10 +246,10 @@ function validateGatherView(view: GraphDataView, name: string, packed: boolean):
 }
 
 function makeShaderSource(props: {
-  source?: GraphDataView;
+  source?: GPUGraphDataView;
   sourceOffset: number;
-  indices: GraphDataView<'uint32'>;
-  output: GraphDataView;
+  indices: GPUGraphDataView<'uint32'>;
+  output: GPUGraphDataView;
   wordsPerRow: number;
   initialize: boolean;
   invalidValue: number;

@@ -9,7 +9,7 @@ compatibility facade or new public program wrapper.
 
 ## Shared planning
 
-- GraphVectorView computes immutable chunk descriptors once. Range extraction seeks the first
+- GPUGraphVectorView computes immutable chunk descriptors once. Range extraction seeks the first
   intersecting chunk with binary search, then visits only that range: O(log C + K) for C chunks
   and K intersecting chunks. Whole views retain identity; sliced views retain offsets and stride.
 - Chunk validation groups writable intervals by buffer, then sorts those intervals. Separate-buffer

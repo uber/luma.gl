@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {GPUCommandGraph, type GraphDataView} from '../../gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../gpu-core/gpu-command-graph';
 import {GPUSegmentedLayout} from '../../gpu-core/gpu-segmented-layout';
 import {
   getBoundedDispatchLayout,
@@ -15,29 +15,29 @@ const WORKGROUP_SIZE = 256;
 export type GPUParquetLevelLayoutProps = {
   id?: string;
   /** Decoded definition levels, one per encoded slot. */
-  definitionLevels: GraphDataView<'uint32'>;
+  definitionLevels: GPUGraphDataView<'uint32'>;
   /** Decoded repetition levels, one per encoded slot. */
-  repetitionLevels: GraphDataView<'uint32'>;
+  repetitionLevels: GPUGraphDataView<'uint32'>;
   /** One for a present physical value, zero for null or structural slots. */
-  validity: GraphDataView<'uint32'>;
+  validity: GPUGraphDataView<'uint32'>;
   /** Exclusive dense physical-value index for every encoded slot. */
-  valueOffsets: GraphDataView<'uint32'>;
+  valueOffsets: GPUGraphDataView<'uint32'>;
   /** One when a slot represents a logical child element, including nullable children. */
-  elementFlags: GraphDataView<'uint32'>;
+  elementFlags: GPUGraphDataView<'uint32'>;
   /** Exclusive dense logical-child index for every encoded slot. */
-  elementOffsets: GraphDataView<'uint32'>;
+  elementOffsets: GPUGraphDataView<'uint32'>;
   /** One when a slot starts a new row/container, except slot zero. */
-  rowStartFlags: GraphDataView<'uint32'>;
+  rowStartFlags: GPUGraphDataView<'uint32'>;
   /** Dense zero-based row/container index for every encoded slot. */
-  rowIndices: GraphDataView<'uint32'>;
+  rowIndices: GPUGraphDataView<'uint32'>;
   /** Dense physical-value offsets for each row plus one terminal offset. */
-  listOffsets: GraphDataView<'uint32'>;
+  listOffsets: GPUGraphDataView<'uint32'>;
   /** Single uint32 receiving the number of present physical values. */
-  nonNullValueCount: GraphDataView<'uint32'>;
+  nonNullValueCount: GPUGraphDataView<'uint32'>;
   /** Single uint32 receiving the number of logical child elements. */
-  elementCount: GraphDataView<'uint32'>;
+  elementCount: GPUGraphDataView<'uint32'>;
   /** Single uint32 receiving the number of rows/containers. */
-  rowCount: GraphDataView<'uint32'>;
+  rowCount: GPUGraphDataView<'uint32'>;
   maxDefinitionLevel: number;
   /** Minimum definition level at which this repeated depth contains one logical child. */
   elementDefinitionLevel: number;
@@ -65,7 +65,7 @@ export class GPUParquetLevelLayout {
   addToGraph<Parameters>(graph: GPUCommandGraph<Parameters>): void {
     const props = this.props;
     for (const view of Object.values(props).filter(
-      (value): value is GraphDataView<'uint32'> =>
+      (value): value is GPUGraphDataView<'uint32'> =>
         typeof value === 'object' && value !== null && 'buffer' in value
     )) {
       if (view.buffer.graph !== graph) {
@@ -152,7 +152,7 @@ fn main(
 
 type PassResource = {
   name: string;
-  view: GraphDataView<'uint32'>;
+  view: GPUGraphDataView<'uint32'>;
   usage: 'storage-read' | 'storage-write';
 };
 

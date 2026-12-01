@@ -5,10 +5,10 @@
 import {assert} from '@luma.gl/core';
 import {
   gpuCommand,
-  type GPUCommandOperationContext,
+  type GPUCommandContext,
   type GPUCommandProps
 } from '../gpu-core/gpu-command-operation';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {
   gpuCommandGraphContribution,
   type GPUCommandGraphContribution,
@@ -54,14 +54,14 @@ export type GPURasterBandMathContributionProps = Omit<
   'id' | 'output' | 'outputValidity'
 > & {
   id: string;
-  output?: GraphDataView<'float32'>;
-  outputValidity?: GraphDataView<'uint32'>;
+  output?: GPUGraphDataView<'float32'>;
+  outputValidity?: GPUGraphDataView<'uint32'>;
 };
 
 /** Calibrated values and observation flags in raster row order. */
 export type GPURasterBandMathResult = {
-  readonly output: GraphDataView<'float32'>;
-  readonly outputValidity: GraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'float32'>;
+  readonly outputValidity: GPUGraphDataView<'uint32'>;
 };
 
 /** Produce calibrated values and their mask with the existing buffer-backed raster kernel. */
@@ -132,15 +132,15 @@ export type GPURasterThresholdContributionProps = Omit<
   'id' | 'output' | 'outputValidity'
 > & {
   id: string;
-  output?: GraphDataView<'uint32'>;
+  output?: GPUGraphDataView<'uint32'>;
   /** Request graph-owned observation flags or supply a destination for them. */
-  outputValidity?: true | GraphDataView<'uint32'>;
+  outputValidity?: true | GPUGraphDataView<'uint32'>;
 };
 
 /** Classified pixels and optional observation flags. */
 export type GPURasterThresholdResult = {
-  readonly output: GraphDataView<'uint32'>;
-  readonly outputValidity?: GraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'uint32'>;
+  readonly outputValidity?: GPUGraphDataView<'uint32'>;
 };
 
 /** Produce a mask while applying the source band’s validity, nodata and calibration rules. */
@@ -229,14 +229,14 @@ export type GPURasterHistogramContributionProps<
 > = Omit<GPURasterHistogramProps<Format>, 'id' | 'output' | 'domainOutput'> & {
   id: string;
   /** Publish the automatic domain in its native sample format. */
-  domainOutput?: true | GraphDataView<Format>;
-} & ({bins: number; output?: never} | {output: GraphDataView<'uint32'>; bins?: never});
+  domainOutput?: true | GPUGraphDataView<Format>;
+} & ({bins: number; output?: never} | {output: GPUGraphDataView<'uint32'>; bins?: never});
 
 /** Bin counts and the optional automatic sample domain. */
 export type GPURasterHistogramResult<Format extends GPURasterScalarFormat = GPURasterScalarFormat> =
   {
-    readonly output: GraphDataView<'uint32'>;
-    readonly domainOutput?: GraphDataView<Format>;
+    readonly output: GPUGraphDataView<'uint32'>;
+    readonly domainOutput?: GPUGraphDataView<Format>;
   };
 
 /** Produce histogram bins and optionally publish their validity-aware sample domain. */
@@ -316,12 +316,12 @@ export type GPURasterOtsuThresholdContributionProps = Omit<
   'id' | 'output'
 > & {
   id: string;
-  output?: GraphDataView<'float32'>;
+  output?: GPUGraphDataView<'float32'>;
 };
 
 /** A one-row float32 threshold. */
 export type GPURasterOtsuThresholdResult = {
-  readonly output: GraphDataView<'float32'>;
+  readonly output: GPUGraphDataView<'float32'>;
 };
 
 /** Produce a one-row threshold for downstream raster classification. */
@@ -430,7 +430,7 @@ function getRasterVectorFormat(value: GPUGraphValueDescriptor): GPURasterScalarF
 
 /** @internal */
 export function resolvePackedView<Format extends GPURasterScalarFormat>(
-  context: GPUCommandOperationContext,
+  context: GPUCommandContext,
   name: string
 ) {
   const vector = context.resolveVector<Format>(name);
@@ -441,7 +441,7 @@ export function resolvePackedView<Format extends GPURasterScalarFormat>(
 
 /** @internal */
 export function resolveBand<Format extends GPURasterScalarFormat = GPURasterScalarFormat>(
-  context: GPUCommandOperationContext,
+  context: GPUCommandContext,
   {values, validity, ...metadata}: GPURasterBandBinding
 ): GPURasterBufferBand<Format> {
   const view = resolvePackedView<Format>(context, values);

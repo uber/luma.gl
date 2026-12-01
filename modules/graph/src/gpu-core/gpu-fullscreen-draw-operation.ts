@@ -111,6 +111,3 @@ export const gpuDrawFullscreen = {
     return new GPUFullscreenDrawOperation(props);
   }
 } as const satisfies GPUGraphOperation;
-
-/** @deprecated Use {@link GPUDrawFullscreenProps}. */
-export type GPUFullscreenDrawOperationProps = GPUDrawFullscreenProps;

@@ -115,7 +115,7 @@ new GPURasterConnectedComponents({
 }).addToGraph(graph);
 ```
 
-`output` and `outputValidity` are separate caller-owned `GraphDataView<'uint32'>` buffers
+`output` and `outputValidity` are separate caller-owned `GPUGraphDataView<'uint32'>` buffers
 containing one element per input pixel. `converged` is a required caller-owned, one-element
 `uint32` result. Optional `iterationCount` is another one-element caller-owned `uint32` output.
 All source and output views must belong to the same graph and must not alias incompatible
@@ -209,7 +209,7 @@ new GPURasterDenseComponents({
 }).addToGraph(graph);
 ```
 
-Every input and output is a caller-owned `GraphDataView<'uint32'>` from the same command graph.
+Every input and output is a caller-owned `GPUGraphDataView<'uint32'>` from the same command graph.
 `input`, `inputValidity`, `output`, and `outputValidity` each contain `width * height` elements;
 `converged`, `componentCount`, `overflow`, and optional `requiredComponentCount` each contain one.
 Capacity is an integer from `0` through `width * height`; omitting it admits the entire raster.
@@ -306,8 +306,8 @@ new GPURasterRegionMeasurements({
 }).addToGraph(graph);
 ```
 
-The first two result columns are exact `GraphDataView<'uint32'>`; the remaining nine are
-`GraphDataView<'float32'>`. Every column has the same caller-allocated length; row zero
+The first two result columns are exact `GPUGraphDataView<'uint32'>`; the remaining nine are
+`GPUGraphDataView<'float32'>`. Every column has the same caller-allocated length; row zero
 describes dense region ID `1`. `capacity` defaults to that length and may be explicitly reduced
 to any integer from zero through the allocated length. Zero-length columns are valid and add
 no grouped passes. Nonempty columns with `capacity: 0` are cleared into their empty-row state.

@@ -8,7 +8,7 @@ import {
   getScalarBindingDeclarations,
   type GraphAlgorithmBinding
 } from './gpu-graph-algorithm-dispatch';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {
   type GPUBoundedDispatchLayout,
   getBoundedDispatchLayout,
@@ -24,18 +24,18 @@ type ImportedLocalClustering = {
   id: string;
   vertexCount: number;
   directed: boolean;
-  forwardOffsets: GraphDataView<'uint32'>;
-  forwardNeighbors: GraphDataView<'uint32'>;
-  forwardOverflow: GraphDataView<'uint32'>;
-  reverseOffsets?: GraphDataView<'uint32'>;
-  reverseNeighbors?: GraphDataView<'uint32'>;
-  reverseOverflow?: GraphDataView<'uint32'>;
-  output: GraphDataView<'float32'>;
-  triangles?: GraphDataView<'uint32'>;
+  forwardOffsets: GPUGraphDataView<'uint32'>;
+  forwardNeighbors: GPUGraphDataView<'uint32'>;
+  forwardOverflow: GPUGraphDataView<'uint32'>;
+  reverseOffsets?: GPUGraphDataView<'uint32'>;
+  reverseNeighbors?: GPUGraphDataView<'uint32'>;
+  reverseOverflow?: GPUGraphDataView<'uint32'>;
+  output: GPUGraphDataView<'float32'>;
+  triangles?: GPUGraphDataView<'uint32'>;
 };
 
 type LocalClusteringBinding = GraphAlgorithmBinding<
-  GraphDataView<'uint32'> | GraphDataView<'float32'>
+  GPUGraphDataView<'uint32'> | GPUGraphDataView<'float32'>
 >;
 
 /** Declares exact Graphalytics clustering across existing unordered weak neighborhoods. @internal */

@@ -8,7 +8,7 @@ import {DrawCommandBuffer} from '../../src/gpu-core/draw-command-buffer';
 import {
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
-  type GraphDataView
+  type GPUGraphDataView
 } from '../../src/gpu-core/gpu-command-graph';
 import {GPU_SCENE_INVALID_REFERENCE} from '../../src/gpu-core/gpu-scene';
 import {
@@ -23,8 +23,8 @@ import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 const STORAGE_USAGE = Buffer.STORAGE | Buffer.COPY_DST | Buffer.COPY_SRC;
 
-type Uint32Fixture = {buffer: Buffer; view: GraphDataView<'uint32'>};
-type Float32Fixture = {buffer: Buffer; view: GraphDataView<'float32'>};
+type Uint32Fixture = {buffer: Buffer; view: GPUGraphDataView<'uint32'>};
+type Float32Fixture = {buffer: Buffer; view: GPUGraphDataView<'float32'>};
 type TraceInteractionFixture = {
   device: Device;
   graph: GPUCommandGraph;

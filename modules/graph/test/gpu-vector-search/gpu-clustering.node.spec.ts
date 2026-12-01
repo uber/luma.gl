@@ -4,7 +4,7 @@ import {expect, it} from 'vitest';
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer} from '@luma.gl/core';
-import {GPUCommandGraph, type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {getViewBindingRange} from '../../src/gpu-core/graph-data-view-utils';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {
@@ -54,7 +54,7 @@ it('luVS clustering rejects malformed direct graph matrices before tiling or all
     byteOffset: 0,
     byteStride: Float32Array.BYTES_PER_ELEMENT,
     rowByteLength: Float32Array.BYTES_PER_ELEMENT
-  } as GraphDataView<'float32'>;
+  } as GPUGraphDataView<'float32'>;
   const matrix: GraphEmbeddingMatrix = {
     dimensions: 2,
     rowCount: 2,
@@ -117,7 +117,7 @@ it('luVS clustering rejects malformed direct graph matrices before tiling or all
     ...values,
     format: 'uint32',
     length: 1
-  } as GraphDataView<'uint32'>;
+  } as GPUGraphDataView<'uint32'>;
   expect(
     () =>
       validateGPUClusteringEmbeddingMatrix(

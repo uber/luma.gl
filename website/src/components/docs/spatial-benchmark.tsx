@@ -1,6 +1,6 @@
 import React, {type ReactNode, useEffect, useId, useState} from 'react';
 import {Buffer, type Device} from '@luma.gl/core';
-import {type CompiledGPUCommandGraph, GPUCommandGraph, type GraphDataView} from '@luma.gl/graph/gpu-graph';
+import {type CompiledGPUCommandGraph, GPUCommandGraph, type GPUGraphDataView} from '@luma.gl/graph/gpu-graph';
 import {
   GPUGridIndex,
   type GPUGridIndexView,
@@ -441,7 +441,7 @@ function importSpatialView<Format extends 'float32' | 'float32x2' | 'uint32'>(
   buffer: Buffer,
   format: Format,
   length: number
-): GraphDataView<Format> {
+): GPUGraphDataView<Format> {
   const handle = graph.importBuffer(
     {id: identifier, byteLength: buffer.byteLength, usage: buffer.usage},
     buffer

@@ -6,8 +6,8 @@ import {graphDispose} from '../utils/graph-dispose';
 import {Buffer, type ShaderLayout, type Binding, type BindingDeclaration} from '@luma.gl/core';
 import type {
   GPUCommandGraph,
-  GraphBufferUse,
-  GraphBufferHandle
+  GPUGraphBufferUse,
+  GPUGraphBufferHandle
 } from '../gpu-core/gpu-command-graph';
 import type {GPUCommandGraphComputeExecutable} from '../gpu-core/gpu-command-graph-types';
 import {
@@ -274,7 +274,7 @@ export class GPUArticulationTree {
   addToGraph<P>(
     graph: GPUCommandGraph<P>,
     coupling?: {
-      boxes: GraphBufferHandle;
+      boxes: GPUGraphBufferHandle;
       count: number;
       pads?: GPUArticulationPayload['pads'];
       colliders?: readonly GPUArticulationCollider[];
@@ -438,7 +438,7 @@ export class GPUArticulationTree {
         names.push('boxes');
         handles.push(coupling.boxes);
       }
-      const resources: GraphBufferUse[] = handles.map((buffer, index) => ({
+      const resources: GPUGraphBufferUse[] = handles.map((buffer, index) => ({
         buffer,
         usage: index === 5 ? 'uniform' : index < 2 ? 'storage-read' : 'storage-read-write'
       }));

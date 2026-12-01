@@ -6,9 +6,9 @@ import {Buffer, type Device} from '@luma.gl/core';
 import {GPUData, getGPUVectorFormatInfo} from '@luma.gl/graph/gpu-data';
 import {
   GPUCommandGraph,
-  type GraphBufferHandle,
-  type GraphDataView,
-  type GraphVectorView
+  type GPUGraphBufferHandle,
+  type GPUGraphDataView,
+  type GPUGraphVectorView
 } from '../../src/gpu-core/gpu-command-graph';
 
 /** Shared partition fixtures. Empty chunks retain their positions in the imported vector. */
@@ -27,7 +27,7 @@ type Format = 'uint32' | 'sint32' | 'float32' | 'float32x2' | 'float32x3' | 'flo
 export class BatchConformanceFixture {
   readonly graph: GPUCommandGraph;
   readonly buffers: Buffer[] = [];
-  readonly storage = new Map<GraphBufferHandle, Buffer>();
+  readonly storage = new Map<GPUGraphBufferHandle, Buffer>();
   constructor(readonly device: Device) {
     this.graph = new GPUCommandGraph(device);
   }
@@ -78,7 +78,7 @@ export class BatchConformanceFixture {
     return options.atomic ? vector.data[0] : vector;
   }
 
-  output<T extends Format>(id: string, format: T, length: number): GraphDataView<T> {
+  output<T extends Format>(id: string, format: T, length: number): GPUGraphDataView<T> {
     return this.column(
       id,
       format,
@@ -87,10 +87,10 @@ export class BatchConformanceFixture {
       {
         atomic: true
       }
-    ) as GraphDataView<T>;
+    ) as GPUGraphDataView<T>;
   }
 
-  capture<T extends Format>(id: string, source: GraphDataView<T>): GraphDataView<T> {
+  capture<T extends Format>(id: string, source: GPUGraphDataView<T>): GPUGraphDataView<T> {
     const destination = this.output(id, source.format, source.length);
     this.graph.addCopyPass({
       id,
@@ -113,7 +113,9 @@ export class BatchConformanceFixture {
     return destination;
   }
 
-  async read<T extends Format>(view: GraphDataView<T> | GraphVectorView<T>): Promise<number[]> {
+  async read<T extends Format>(
+    view: GPUGraphDataView<T> | GPUGraphVectorView<T>
+  ): Promise<number[]> {
     const data = 'data' in view ? view.data : [view];
     const values: number[] = [];
     for (const chunk of data) {

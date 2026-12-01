@@ -5,7 +5,7 @@
 import {Buffer, type Device} from '@luma.gl/core';
 import {
   type CompiledGPUCommandGraph,
-  type GraphDataView,
+  type GPUGraphDataView,
   GPUCommandGraph
 } from '@luma.gl/graph/gpu-graph';
 import {GPUFiniteDifference3D} from '@luma.gl/graph/gpu-primitives';
@@ -170,7 +170,7 @@ function importView<Format extends 'float32' | 'float32x4', Parameters>(
   id: string,
   format: Format,
   length: number
-): GraphDataView<Format> {
+): GPUGraphDataView<Format> {
   const handle = graph.importBuffer(
     {id, byteLength: buffer.byteLength, usage: buffer.usage},
     buffer

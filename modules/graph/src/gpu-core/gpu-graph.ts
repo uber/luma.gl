@@ -12,7 +12,7 @@ import type {Device} from '@luma.gl/core';
 import type {GPUGraphOutputs} from './gpu-texture-plan';
 
 import type {TextureFormat} from '@luma.gl/core';
-import type {GraphTextureViewProps} from './gpu-command-graph';
+import type {GPUGraphTextureViewProps} from './gpu-command-graph';
 
 import {
   GPUCompositeOperation,
@@ -30,7 +30,7 @@ import {
   type GPUGraphValueRole,
   GPUGraphScalar,
   GPUGraphTexture,
-  GPUGraphTextureView,
+  GPUGraphTextureViewRef,
   type GPUGraphTextureProps,
   GPUGraphVector,
   type GPUGraphScalarFormat,
@@ -332,11 +332,11 @@ class GPUGraphCompilerDeclarations {
    */
   textureView<Format extends TextureFormat>(
     texture: GPUGraphTexture<Format>,
-    props: GraphTextureViewProps = {}
-  ): GPUGraphTextureView<Format> {
+    props: GPUGraphTextureViewProps = {}
+  ): GPUGraphTextureViewRef<Format> {
     if (this.programTextures.get(texture.id) !== texture) {
       throw new Error(`Undeclared program texture "${texture.id}"`);
     }
-    return new GPUGraphTextureView(texture, props);
+    return new GPUGraphTextureViewRef(texture, props);
   }
 }

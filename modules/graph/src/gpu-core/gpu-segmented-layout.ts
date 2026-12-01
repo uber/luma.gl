@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
 import {type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import {GPUCommandGraph, type GraphDataView} from './gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from './gpu-command-graph';
 import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from './gpu-dispatch-utils';
 import {GPUScan, type GPUScanInput} from './gpu-scan';
 import {
@@ -35,19 +35,19 @@ export type GPUSegmentedLayoutProps = {
   /** Dense zero-based segment index for every slot. */
   segmentIndices: GPUScanInput;
   /** Dense logical-element offsets for every segment plus one terminal offset. */
-  segmentOffsets: GraphDataView<'uint32'>;
+  segmentOffsets: GPUGraphDataView<'uint32'>;
   /** Single uint32 receiving the number of physical values. */
-  valueCount: GraphDataView<'uint32'>;
+  valueCount: GPUGraphDataView<'uint32'>;
   /** Single uint32 receiving the number of logical elements. */
-  elementCount: GraphDataView<'uint32'>;
+  elementCount: GPUGraphDataView<'uint32'>;
   /** Single uint32 receiving the number of segments. */
-  segmentCount: GraphDataView<'uint32'>;
+  segmentCount: GPUGraphDataView<'uint32'>;
 };
 
 /** Shader passes consume physical views after logical chunk alignment. */
 type GPUSegmentedLayoutPassProps = {
   [Key in keyof GPUSegmentedLayoutProps]: GPUSegmentedLayoutProps[Key] extends GPUScanInput
-    ? GraphDataView<'uint32'>
+    ? GPUGraphDataView<'uint32'>
     : GPUSegmentedLayoutProps[Key];
 };
 
@@ -81,8 +81,8 @@ export class GPUSegmentedLayout {
   /** Adds prefix scans and offset publication passes to a command graph. */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     for (const view of [
       this.props.valueFlags,
       this.props.elementFlags,
@@ -176,8 +176,8 @@ export class GPUSegmentedLayout {
 function addEmptyPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   props: Readonly<GPUSegmentedLayoutProps>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const dispatchLayout = getBoundedDispatchLayout(
     'GPUSegmentedLayoutEmpty',
     1,
@@ -229,8 +229,8 @@ function addSegmentOffsetsPass<Parameters>(
   props: Readonly<GPUSegmentedLayoutPassProps>,
   firstSpan: boolean,
   lastSpan: boolean
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const length = props.valueFlags.length;
   const dispatchLayout = getBoundedDispatchLayout(
     'GPUSegmentedLayoutSegmentOffsets',
@@ -297,8 +297,8 @@ fn main(
 function addCountsPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   props: Readonly<GPUSegmentedLayoutPassProps>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const length = props.valueFlags.length;
   const dispatchLayout = getBoundedDispatchLayout(
     'GPUSegmentedLayoutCounts',
@@ -363,7 +363,7 @@ fn main(
 
 type PassResource = {
   name: string;
-  view: GraphDataView<'uint32'>;
+  view: GPUGraphDataView<'uint32'>;
   usage: 'storage-read' | 'storage-write';
 };
 
@@ -375,8 +375,8 @@ function addPass<Parameters>(
   length: number,
   resources: PassResource[],
   dispatchLayout: ReturnType<typeof getBoundedDispatchLayout>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const workgroupCount = Math.ceil(length / SEGMENTED_LAYOUT_WORKGROUP_SIZE);
   nodes.push(
     createGPUComputeCommandNode<Parameters>({

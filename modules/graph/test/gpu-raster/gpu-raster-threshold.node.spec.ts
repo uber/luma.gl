@@ -5,8 +5,8 @@
 import {recordRasterCommand} from './raster-command-recorder';
 import {describe, expect, test} from 'vitest';
 import {
-  GraphBufferHandle,
-  GraphDataView,
+  GPUGraphBufferHandle,
+  GPUGraphDataView,
   type GPUCommandGraph,
   type GPUCommandGraphComputeNode
 } from '../../src/gpu-core/gpu-command-graph';
@@ -19,7 +19,7 @@ import {
   type GPURasterThresholdProps
 } from '@luma.gl/graph/gpu-raster';
 
-type GraphOwner = GraphBufferHandle['graph'];
+type GraphOwner = GPUGraphBufferHandle['graph'];
 type RecordingGraph = GPUCommandGraph & {passes: GPUCommandGraphComputeNode[]};
 
 describe('GPURasterThreshold graph contributor contracts', () => {
@@ -307,13 +307,13 @@ function makeView<Format extends GPURasterScalarFormat>(
   id: string,
   format: Format,
   length: number
-): GraphDataView<Format> {
-  const handle = new GraphBufferHandle(
+): GPUGraphDataView<Format> {
+  const handle = new GPUGraphBufferHandle(
     owner,
     {id, byteLength: Math.max(length, 1) * 4, usage: 0},
     false
   );
-  return new GraphDataView(handle, {
+  return new GPUGraphDataView(handle, {
     format,
     length,
     byteOffset: 0,

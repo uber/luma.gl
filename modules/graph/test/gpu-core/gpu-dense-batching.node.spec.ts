@@ -6,7 +6,7 @@ import {expect, test, vi} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {GPUMatVec} from '../../src/gpu-core/gpu-matvec';
 import {GPUMatMul} from '../../src/gpu-core/gpu-matmul';
-import {GraphVectorView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUGraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {BatchConformanceFixture} from './batch-conformance-utils';
 import {getViewBindingRange} from '../../src/gpu-core/graph-data-view-utils';
 
@@ -74,8 +74,8 @@ test('dense validation rejects aliases, overlap, layouts, capacities, dimensions
     const right = fixture.column('right', 'float32', Array(12).fill(1), [7, 5]);
     const output = fixture.column('output', 'float32', Array(16).fill(77), [8, 8]);
     if (!('data' in left) || !('data' in output)) throw new Error('Expected vector');
-    const overlap = new GraphVectorView({...output, data: [output.data[0], output.data[0]]});
-    const invalid = new GraphVectorView({
+    const overlap = new GPUGraphVectorView({...output, data: [output.data[0], output.data[0]]});
+    const invalid = new GPUGraphVectorView({
       ...left,
       data: [...left.data, foreign.output('empty', 'float32', 0)]
     });

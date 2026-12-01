@@ -28,8 +28,8 @@ import {
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
   type GPUCommandGraphComputeExecutable,
-  type GraphBufferHandle,
-  type GraphDataView
+  type GPUGraphBufferHandle,
+  type GPUGraphDataView
 } from '../gpu-core/gpu-command-graph';
 import {shiftRigidBodyBuffers} from './rigid-body-origin';
 import {type GPURigidBodyHeightField, packRigidBodyHeightField} from './rigid-body-height-field';
@@ -282,15 +282,15 @@ type PendingEventRead<Batch, Snapshot> = {
 /** Borrowed, read-only results of one fixed rigid-body step in the enclosing command graph. */
 export type GPURigidBodyWorldGraphViews = {
   /** Local center-of-mass positions. One packed vec4 per body. */
-  readonly positions: GraphDataView<'float32x4'>;
+  readonly positions: GPUGraphDataView<'float32x4'>;
   /** Quaternion rotation in xyzw order. */
-  readonly orientations: GraphDataView<'float32x4'>;
-  readonly velocities: GraphDataView<'float32x4'>;
-  readonly angularVelocities: GraphDataView<'float32x4'>;
+  readonly orientations: GPUGraphDataView<'float32x4'>;
+  readonly velocities: GPUGraphDataView<'float32x4'>;
+  readonly angularVelocities: GPUGraphDataView<'float32x4'>;
   /** One column-major body-node matrix per body when pose publication is enabled. */
-  readonly poseMatrices?: GraphDataView<'fixed-size-list<float32,16>'>;
+  readonly poseMatrices?: GPUGraphDataView<'fixed-size-list<float32,16>'>;
   /** One pair of padded minimum and maximum vec4s per body with authored publication bounds. */
-  readonly poseBounds?: GraphDataView<'fixed-size-list<float32,8>'>;
+  readonly poseBounds?: GPUGraphDataView<'fixed-size-list<float32,8>'>;
 };
 
 export class GPURigidBodyWorld {
@@ -1549,7 +1549,7 @@ export class GPURigidBodyWorld {
       parallelMarkSleep: 'Identify islands whose bodies are quiet enough to sleep.',
       parallelSleep: 'Put quiet constraint islands to sleep.'
     };
-    let vehicleResource: {buffer: Buffer; resource: GraphBufferHandle} | undefined;
+    let vehicleResource: {buffer: Buffer; resource: GPUGraphBufferHandle} | undefined;
     let addVehiclePass: (() => void) | undefined;
     if (this.vehicles.length) {
       const packed = new Float32Array(this.getVehicleByteLength() / 4);

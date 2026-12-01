@@ -3,14 +3,14 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {describe, expect, test} from 'vitest';
-import {GraphBufferHandle, GraphDataView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUGraphBufferHandle, GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {
   GPURasterHistogram,
   type GPURasterBufferBand,
   type GPURasterScalarFormat
 } from '@luma.gl/graph/gpu-raster';
 
-type GraphOwner = GraphBufferHandle['graph'];
+type GraphOwner = GPUGraphBufferHandle['graph'];
 
 describe('GPURasterHistogram raster-domain contracts', () => {
   test('defaults to a valid-only domain and preserves exact integer nodata', () => {
@@ -96,7 +96,7 @@ describe('GPURasterHistogram raster-domain contracts', () => {
       /separate buffers/
     );
 
-    const aliasedDomain = new GraphDataView(input.storage.values.buffer, {
+    const aliasedDomain = new GPUGraphDataView(input.storage.values.buffer, {
       format: 'uint32',
       length: 2,
       byteOffset: 0,
@@ -130,13 +130,13 @@ function makeView<Format extends GPURasterScalarFormat>(
   id: string,
   format: Format,
   length: number
-): GraphDataView<Format> {
-  const handle = new GraphBufferHandle(
+): GPUGraphDataView<Format> {
+  const handle = new GPUGraphBufferHandle(
     owner,
     {id, byteLength: Math.max(length, 1) * 4, usage: 0},
     false
   );
-  return new GraphDataView(handle, {
+  return new GPUGraphDataView(handle, {
     format,
     length,
     byteOffset: 0,

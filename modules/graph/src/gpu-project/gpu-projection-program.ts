@@ -8,9 +8,9 @@ import {Buffer} from '@luma.gl/core';
 import {getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
   type GPUCommandGraph,
-  type GraphDataView,
-  type GraphVectorView,
-  type GraphBufferUse
+  type GPUGraphDataView,
+  type GPUGraphVectorView,
+  type GPUGraphBufferUse
 } from '../gpu-core/gpu-command-graph';
 import {
   addGeospatialPass,
@@ -33,8 +33,10 @@ import type {GPUProjectionValidity} from './gpu-projection';
 export type GPUProjectionProgramProps = {
   id?: string;
   projection: CompiledProjection;
-  positions: GraphDataView<ProjectionInputFormat> | GraphVectorView<ProjectionInputFormat>;
-  output: GraphDataView<'float32x2' | 'float32x4'> | GraphVectorView<'float32x2' | 'float32x4'>;
+  positions: GPUGraphDataView<ProjectionInputFormat> | GPUGraphVectorView<ProjectionInputFormat>;
+  output:
+    | GPUGraphDataView<'float32x2' | 'float32x4'>
+    | GPUGraphVectorView<'float32x2' | 'float32x4'>;
   /** Invalid upstream rows remain invalid without evaluating the operation sequence. */
   inputValidity?: GPUProjectionValidity;
   validity?: GPUProjectionValidity;
@@ -47,13 +49,13 @@ type ProjectionChunk = {
   /** Original physical chunk index, including preceding empty chunks. */
   index: number;
   /** Borrowed source coordinate rows. */
-  input: GraphDataView<ProjectionInputFormat>;
+  input: GPUGraphDataView<ProjectionInputFormat>;
   /** Destination coordinate rows in the compiled program's output format. */
-  output: GraphDataView<'float32x2' | 'float32x4'>;
+  output: GPUGraphDataView<'float32x2' | 'float32x4'>;
   /** Optional upstream mask, where zero marks an invalid source row. */
-  inputValidity?: GraphDataView<'uint32'>;
+  inputValidity?: GPUGraphDataView<'uint32'>;
   /** Optional destination mask written by projection. */
-  validity?: GraphDataView<'uint32'>;
+  validity?: GPUGraphDataView<'uint32'>;
 };
 
 /** Materializes the same callable shader exposed by CompiledProjection. */
@@ -213,7 +215,7 @@ export class GPUProjectionProgram {
 
   private addProjectionPasses<Parameters>(
     graph: GPUCommandGraph<Parameters>,
-    parameterView: GraphDataView<'uint32'>
+    parameterView: GPUGraphDataView<'uint32'>
   ): void {
     const {positions, output, inputValidity, validity} = this.props;
     const shader = this.projection.getShader();
@@ -251,12 +253,12 @@ export class GPUProjectionProgram {
       } = first;
       const inputWidth = input.format === 'float32x2' ? 2 : 4;
       const outputWidth = destination.format === 'float32x2' ? 2 : 4;
-      const bindings: Record<string, GraphDataView> = {
+      const bindings: Record<string, GPUGraphDataView> = {
         [shader.bindingName]: parameterView,
         positions: input,
         outputPositions: destination
       };
-      const resources: GraphBufferUse[] = [
+      const resources: GPUGraphBufferUse[] = [
         {buffer: input, usage: 'storage-read'},
         {buffer: destination, usage: 'storage-write'},
         {buffer: parameterView, usage: 'storage-read'}
@@ -304,7 +306,7 @@ fn main(@builtin(workgroup_id) workgroupId: vec3u, @builtin(local_invocation_id)
   private addPairedPass<Parameters>(
     graph: GPUCommandGraph<Parameters>,
     shader: ProjectionShader,
-    parameterView: GraphDataView<'uint32'>,
+    parameterView: GPUGraphDataView<'uint32'>,
     first: ProjectionChunk,
     second: ProjectionChunk
   ): boolean {
@@ -314,8 +316,8 @@ fn main(@builtin(workgroup_id) workgroupId: vec3u, @builtin(local_invocation_id)
       Math.ceil(first.input.length / GEOSPATIAL_WORKGROUP_SIZE) * GEOSPATIAL_WORKGROUP_SIZE;
     const rowCount = firstStride + second.input.length;
     const maxDimension = graph.device.limits.maxComputeWorkgroupsPerDimension;
-    const bindings: Record<string, GraphDataView> = {[shader.bindingName]: parameterView};
-    const resources: GraphBufferUse[] = [{buffer: parameterView, usage: 'storage-read'}];
+    const bindings: Record<string, GPUGraphDataView> = {[shader.bindingName]: parameterView};
+    const resources: GPUGraphBufferUse[] = [{buffer: parameterView, usage: 'storage-read'}];
     const declarations: string[] = [];
     const readCases: string[] = [];
     const writeCases: string[] = [];

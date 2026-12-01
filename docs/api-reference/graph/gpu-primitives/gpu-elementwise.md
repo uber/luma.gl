@@ -83,7 +83,7 @@ graph.add(new GPUElementwise({
 ```
 
 Inputs/output use matching packed scalar formats and logical lengths. Each operand accepts either
-`GraphDataView` or `GraphVectorView`, with independent chunk boundaries. Lowering borrows aligned
+`GPUGraphDataView` or `GPUGraphVectorView`, with independent chunk boundaries. Lowering borrows aligned
 subviews without concatenating or allocating storage. Empty vectors emit no commands, and each
 encoding overwrites the output using the current input contents.
 

@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {GPUCommandGraph} from '../gpu-core/gpu-command-graph';
-import type {GraphBufferHandle, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUGraphBufferHandle, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 
 const WORD_BYTE_LENGTH = Uint32Array.BYTES_PER_ELEMENT;
 
@@ -86,9 +86,9 @@ export class GPUTraceAnalyticsOutputLayout {
   /** Creates a typed graph view over one named series in a caller-owned result buffer. */
   createView<Parameters>(
     graph: GPUCommandGraph<Parameters>,
-    buffer: GraphBufferHandle,
+    buffer: GPUGraphBufferHandle,
     id: string
-  ): GraphDataView<'uint32'> | GraphDataView<'float32'> {
+  ): GPUGraphDataView<'uint32'> | GPUGraphDataView<'float32'> {
     const series = this.getSeries(id);
     if (series.format === 'uint32') {
       return graph.createDataView(buffer, {
@@ -107,9 +107,9 @@ export class GPUTraceAnalyticsOutputLayout {
   /** Creates a graph view for a named unsigned-integer series. */
   createUint32View<Parameters>(
     graph: GPUCommandGraph<Parameters>,
-    buffer: GraphBufferHandle,
+    buffer: GPUGraphBufferHandle,
     id: string
-  ): GraphDataView<'uint32'> {
+  ): GPUGraphDataView<'uint32'> {
     const series = this.assertSeriesFormat(id, 'uint32');
     return graph.createDataView(buffer, {
       format: 'uint32',
@@ -121,9 +121,9 @@ export class GPUTraceAnalyticsOutputLayout {
   /** Creates a graph view for a named floating-point series. */
   createFloat32View<Parameters>(
     graph: GPUCommandGraph<Parameters>,
-    buffer: GraphBufferHandle,
+    buffer: GPUGraphBufferHandle,
     id: string
-  ): GraphDataView<'float32'> {
+  ): GPUGraphDataView<'float32'> {
     const series = this.assertSeriesFormat(id, 'float32');
     return graph.createDataView(buffer, {
       format: 'float32',

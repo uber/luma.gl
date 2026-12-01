@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {RasterDispatchBinding} from './raster-dispatch';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {GPUReduction} from '../gpu-core/gpu-reduction';
 import {getRasterDeviceLimits} from './raster-device-limits';
@@ -26,13 +26,13 @@ export type GPURasterStatisticsProps = {
   /** Packed float32 samples, optional validity flags, nodata sentinel, and calibration. */
   input: GPURasterBufferBand<'float32'>;
   /** One uint32 containing the number of finite, unmasked, non-nodata pixels. */
-  count: GraphDataView<'uint32'>;
+  count: GPUGraphDataView<'uint32'>;
   /** One float32 containing the sum of calibrated valid samples. */
-  sum: GraphDataView<'float32'>;
+  sum: GPUGraphDataView<'float32'>;
   /** One float32 containing the calibrated valid mean, or zero when count is zero. */
-  mean: GraphDataView<'float32'>;
+  mean: GPUGraphDataView<'float32'>;
   /** Two float32 rows containing the calibrated minimum and maximum, or [0, 0]. */
-  extent: GraphDataView<'float32'>;
+  extent: GPUGraphDataView<'float32'>;
 };
 
 /**
@@ -47,10 +47,10 @@ export class GPURasterStatistics {
   readonly width: number;
   readonly height: number;
   readonly input: GPURasterBufferBand<'float32'>;
-  readonly count: GraphDataView<'uint32'>;
-  readonly sum: GraphDataView<'float32'>;
-  readonly mean: GraphDataView<'float32'>;
-  readonly extent: GraphDataView<'float32'>;
+  readonly count: GPUGraphDataView<'uint32'>;
+  readonly sum: GPUGraphDataView<'float32'>;
+  readonly mean: GPUGraphDataView<'float32'>;
+  readonly extent: GPUGraphDataView<'float32'>;
 
   constructor(props: GPURasterStatisticsProps) {
     this.id = props.id ?? 'gpu-raster-statistics';
@@ -179,8 +179,8 @@ export class GPURasterStatistics {
 
   private addPreparationPass<Parameters>(
     graph: GPUCommandGraph<Parameters>,
-    calibratedValues: GraphDataView<'float32'>,
-    resolvedValidity: GraphDataView<'uint32'>,
+    calibratedValues: GPUGraphDataView<'float32'>,
+    resolvedValidity: GPUGraphDataView<'uint32'>,
     dispatchSize: readonly [number, number]
   ): void {
     const bindings: RasterDispatchBinding[] = [
@@ -204,8 +204,8 @@ export class GPURasterStatistics {
   }
 
   private getPreparationShader(
-    calibratedValues: GraphDataView<'float32'>,
-    resolvedValidity: GraphDataView<'uint32'>
+    calibratedValues: GPUGraphDataView<'float32'>,
+    resolvedValidity: GPUGraphDataView<'uint32'>
   ): string {
     const sourceValidity = this.input.validity;
     const validityDeclaration = sourceValidity

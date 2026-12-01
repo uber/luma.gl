@@ -5,7 +5,7 @@
 import {expect, test, vi} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {GPUByteRangeGather} from '../../src/gpu-core/gpu-byte-range-gather';
-import {GraphVectorView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUGraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {BatchConformanceFixture} from './batch-conformance-utils';
 
 test('byte range gather validates every chunk and borrows storage without allocations', () => {
@@ -32,7 +32,7 @@ test('byte range gather validates every chunk and borrows storage without alloca
       const data = [...original.data];
       const last = data.length - 1;
       data[last] = foreign.output(name, 'uint32', data[last].length);
-      const borrowed = new GraphVectorView({...original, data});
+      const borrowed = new GPUGraphVectorView({...original, data});
       expect(() =>
         new GPUByteRangeGather({...props, [name]: borrowed}).getCommandNodes(fixture.graph)
       ).toThrow(/target graph/);
@@ -55,7 +55,7 @@ test('byte range gather validates every chunk and borrows storage without alloca
       );
     }
     if (!('data' in props.output)) throw new Error('Expected vector fixture');
-    const duplicated = new GraphVectorView({
+    const duplicated = new GPUGraphVectorView({
       ...props.output,
       length: 4,
       valueLength: 4,
@@ -64,7 +64,7 @@ test('byte range gather validates every chunk and borrows storage without alloca
     expect(() => new GPUByteRangeGather({...props, output: duplicated})).toThrow(
       /must not overlap/
     );
-    const spareForeign = new GraphVectorView({
+    const spareForeign = new GPUGraphVectorView({
       ...props.output,
       length: 6,
       valueLength: 6,

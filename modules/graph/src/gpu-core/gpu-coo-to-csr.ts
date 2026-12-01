@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUCommandNode} from './gpu-command-node';
-import type {GPUCommandGraph, GraphDataView, GraphVectorView} from './gpu-command-graph';
+import type {GPUCommandGraphNode} from './gpu-command-node';
+import type {GPUCommandGraph, GPUGraphDataView, GPUGraphVectorView} from './gpu-command-graph';
 import {
   getViewElementOffset,
   validatePackedUint32View,
@@ -16,13 +16,13 @@ import {GPUElementwise} from './gpu-elementwise';
 
 export type GPUCOOToCSRProps = {
   id?: string;
-  rowIndices: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  columnIndices: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  values: GraphDataView<'float32'> | GraphVectorView<'float32'>;
+  rowIndices: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  columnIndices: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  values: GPUGraphDataView<'float32'> | GPUGraphVectorView<'float32'>;
   rows: number;
-  rowOffsets: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  outputColumnIndices: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  outputValues: GraphDataView<'float32'> | GraphVectorView<'float32'>;
+  rowOffsets: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  outputColumnIndices: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  outputValues: GPUGraphDataView<'float32'> | GPUGraphVectorView<'float32'>;
 };
 /** Converts row-sorted COO entries into CSR without CPU readback. */
 export class GPUCOOToCSR {
@@ -63,7 +63,7 @@ export class GPUCOOToCSR {
   }
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
+  ): readonly GPUCommandGraphNode<Parameters>[] {
     const {rowIndices, columnIndices, values, rowOffsets, outputColumnIndices, outputValues} =
       this.props;
     validateChunkViews(
@@ -71,7 +71,7 @@ export class GPUCOOToCSR {
       [rowIndices, columnIndices, values],
       [rowOffsets, outputColumnIndices, outputValues]
     );
-    const nodes: GPUCommandNode<Parameters>[] = [
+    const nodes: GPUCommandGraphNode<Parameters>[] = [
       ...new GPUElementwise({
         id: `${this.id}-copy-columns`,
         input: columnIndices,

@@ -46,8 +46,8 @@ graph.add(new GPUCompaction({
 Flags should contain `0` or `1`. Nonzero values are clamped to one by the scatter pass. Selected
 values retain their source order. `count` must provide at least one packed `uint32` row.
 
-`input`, `flags`, and `output` may each be a packed `GraphDataView<'uint32'>` or
-`GraphVectorView<'uint32'>`. Input and flag lengths must match, but their atomic/vector boundaries
+`input`, `flags`, and `output` may each be a packed `GPUGraphDataView<'uint32'>` or
+`GPUGraphVectorView<'uint32'>`. Input and flag lengths must match, but their atomic/vector boundaries
 may differ. The output only needs enough logical capacity and may use an independent atomic or
 vector topology. Scan and compaction align source rows by logical position, preserve caller-owned
 buffers and output chunk boundaries, and report one vector-wide total without concatenating data.

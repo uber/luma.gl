@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {GPU_GRID_COORDINATE_WGSL} from './gpu-grid-coordinate';
-import {type GPUCommandNode} from './gpu-command-node';
-import {type GPUCommandGraph, type GraphDataView} from './gpu-command-graph';
+import {type GPUCommandGraphNode} from './gpu-command-node';
+import {type GPUCommandGraph, type GPUGraphDataView} from './gpu-command-graph';
 import {
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource,
@@ -28,13 +28,13 @@ export function getGPUGridIndexCommandNodesWithDispatchLimit<Parameters>(
   index: GPUGridIndex,
   graph: GPUCommandGraph<Parameters>,
   maximum: number
-): readonly GPUCommandNode<Parameters>[] {
+): readonly GPUCommandGraphNode<Parameters>[] {
   validateChunkViews(
     graph,
     [index.positions, ...(index.sourceIds ? [index.sourceIds] : [])],
     [index.cellOffsets, index.objectIds, index.count, index.overflow]
   );
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const offsets = getGraphDataRange(graph, index.cellOffsets, 0, index.cellCount);
   const counts = createTransientVectorView(graph, `${index.id}-counts`, offsets);
   const cursors = createTransientVectorView(graph, `${index.id}-cursors`, offsets);
@@ -219,7 +219,7 @@ fn main() {
 
 function makePositionPassSource(
   props: GPUGridIndex,
-  positions: GraphDataView,
+  positions: GPUGraphDataView,
   dispatch: GPUBoundedDispatchLayout,
   bindings: string,
   body: string

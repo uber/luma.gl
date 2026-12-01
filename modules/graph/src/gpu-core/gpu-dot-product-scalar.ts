@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUCommandGraph, GraphVectorView, GraphDataView} from './gpu-command-graph';
-import type {GPUCommandNode} from './gpu-command-node';
+import type {GPUCommandGraph, GPUGraphVectorView, GPUGraphDataView} from './gpu-command-graph';
+import type {GPUCommandGraphNode} from './gpu-command-node';
 import {validatePackedView} from './graph-data-view-utils';
 import type {GPUScalar} from './gpu-scalar';
 import {type GPUScalarDispatchGate, gateGPUCommandNodes} from './gpu-scalar-dispatch-gate';
@@ -17,8 +17,8 @@ export class GPUDotProductScalar {
   constructor(
     readonly props: {
       id?: string;
-      left: GraphDataView<'float32'> | GraphVectorView<'float32'>;
-      right: GraphDataView<'float32'> | GraphVectorView<'float32'>;
+      left: GPUGraphDataView<'float32'> | GPUGraphVectorView<'float32'>;
+      right: GPUGraphDataView<'float32'> | GPUGraphVectorView<'float32'>;
       output: GPUScalar<'float32'>;
       gate?: GPUScalarDispatchGate;
     }
@@ -32,7 +32,7 @@ export class GPUDotProductScalar {
   }
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
+  ): readonly GPUCommandGraphNode<Parameters>[] {
     const {left, right, output, gate} = this.props;
     if (
       output.arena.graph !== graph ||
@@ -41,7 +41,7 @@ export class GPUDotProductScalar {
     ) {
       throw new Error(`${this.id} resources must belong to target graph`);
     }
-    const nodes: GPUCommandNode<Parameters>[] = [];
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     let segment = 0;
     for (const pair of alignGraphVectorViews(graph, [left, right])) {
       for (let start = 0; start < pair[0].length; ) {

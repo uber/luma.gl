@@ -7,7 +7,7 @@ import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUGridBinning} from '../../src/gpu-core/gpu-grid-binning';
 import {GPUGridAggregation} from '../../src/gpu-core/gpu-grid-aggregation';
 import {GPUPointSpatialFilter} from '../../src/gpu-core/gpu-point-spatial-filter';
-import {type GraphDataView, type GraphVectorView} from '../../src/gpu-core/gpu-command-graph';
+import {type GPUGraphDataView, type GPUGraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {BATCH_PARTITIONS, BatchConformanceFixture} from './batch-conformance-utils';
 
 for (const featureLevel of ['core', 'core-max'] as const) {
@@ -334,7 +334,7 @@ function coordinate(value: number, minimum: number, maximum: number, size: numbe
 
 function write<T extends 'uint32' | 'float32' | 'float32x2' | 'float32x3' | 'float32x4'>(
   fixture: BatchConformanceFixture,
-  view: GraphDataView<T> | GraphVectorView<T>,
+  view: GPUGraphDataView<T> | GPUGraphVectorView<T>,
   values: number[]
 ): void {
   let offset = 0;

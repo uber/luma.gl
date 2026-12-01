@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode} from './gpu-command-node';
-import {type GPUCommandGraph, type GraphDataView, GraphVectorView} from './gpu-command-graph';
+import {type GPUCommandGraphNode} from './gpu-command-node';
+import {type GPUCommandGraph, type GPUGraphDataView, GPUGraphVectorView} from './gpu-command-graph';
 import {getGPUGridIndexCommandNodesWithDispatchLimit} from './gpu-grid-index-internals';
 import {
   doGraphDataViewsOverlap,
@@ -15,13 +15,13 @@ const MAXIMUM_UINT32 = 0xffffffff;
 
 /** Packed two- or three-dimensional point data accepted by {@link GPUGridIndex}. */
 export type GPUGridIndexPositions =
-  | GraphDataView<'float32x2'>
-  | GraphVectorView<'float32x2'>
-  | GraphDataView<'float32x3'>
-  | GraphVectorView<'float32x3'>;
+  | GPUGraphDataView<'float32x2'>
+  | GPUGraphVectorView<'float32x2'>
+  | GPUGraphDataView<'float32x3'>
+  | GPUGraphVectorView<'float32x3'>;
 
 /** Optional stable object IDs aligned with {@link GPUGridIndexPositions}. */
-export type GPUGridIndexSourceIds = GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+export type GPUGridIndexSourceIds = GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
 
 /** Literal two- or three-dimensional index domain. */
 export type GPUGridIndexBounds =
@@ -46,13 +46,13 @@ export type GPUGridIndexProps = {
   /** Finite inclusive domain matching the position dimension. */
   bounds: GPUGridIndexBounds;
   /** Caller-owned `cellCount + 1` exclusive offsets. */
-  cellOffsets: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  cellOffsets: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Caller-owned capacity-bounded stable object IDs grouped by cell. */
-  objectIds: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  objectIds: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   /** Caller-owned row receiving the total number of accepted positions. */
-  count: GraphDataView<'uint32'>;
+  count: GPUGraphDataView<'uint32'>;
   /** Caller-owned row receiving `1` when `count` exceeds object ID capacity. */
-  overflow: GraphDataView<'uint32'>;
+  overflow: GPUGraphDataView<'uint32'>;
 };
 
 /**
@@ -69,10 +69,10 @@ export class GPUGridIndex {
   readonly firstSourceIndex: number;
   readonly gridSize: GPUGridIndexSize;
   readonly bounds: GPUGridIndexBounds;
-  readonly cellOffsets: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  readonly objectIds: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
-  readonly count: GraphDataView<'uint32'>;
-  readonly overflow: GraphDataView<'uint32'>;
+  readonly cellOffsets: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  readonly objectIds: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
+  readonly count: GPUGraphDataView<'uint32'>;
+  readonly overflow: GPUGraphDataView<'uint32'>;
   readonly dimension: 2 | 3;
   readonly cellCount: number;
   /** Compact offsets currently require a full rebuild after any position or membership change. */
@@ -146,8 +146,8 @@ export class GPUGridIndex {
   /** Adds a complete index rebuild to the target graph without submitting or reading back work. */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     nodes.push(
       ...getGPUGridIndexCommandNodesWithDispatchLimit(
         this,
@@ -178,7 +178,7 @@ function validateDisjointGridInputs(
   id: string,
   positions: GPUGridIndexPositions,
   sourceIds: GPUGridIndexSourceIds | undefined,
-  objectIds: GraphDataView<'uint32'> | GraphVectorView<'uint32'>
+  objectIds: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>
 ): void {
   for (const positionChunk of getPositionChunks(positions)) {
     if (
@@ -198,11 +198,13 @@ function validateDisjointGridInputs(
 
 function getPositionChunks(
   positions: GPUGridIndexPositions
-): readonly (GraphDataView<'float32x2'> | GraphDataView<'float32x3'>)[] {
-  return positions instanceof GraphVectorView ? positions.data : [positions];
+): readonly (GPUGraphDataView<'float32x2'> | GPUGraphDataView<'float32x3'>)[] {
+  return positions instanceof GPUGraphVectorView ? positions.data : [positions];
 }
 
-function getSourceIdChunks(sourceIds?: GPUGridIndexSourceIds): readonly GraphDataView<'uint32'>[] {
+function getSourceIdChunks(
+  sourceIds?: GPUGridIndexSourceIds
+): readonly GPUGraphDataView<'uint32'>[] {
   if (!sourceIds) return [];
-  return sourceIds instanceof GraphVectorView ? sourceIds.data : [sourceIds];
+  return sourceIds instanceof GPUGraphVectorView ? sourceIds.data : [sourceIds];
 }

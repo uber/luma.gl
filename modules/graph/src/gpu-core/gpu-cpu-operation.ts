@@ -76,6 +76,3 @@ export const cpuCallback = {
     return new GPUCPUOperation(props);
   }
 } as const satisfies GPUGraphOperation;
-
-/** @deprecated Use {@link CPUCallbackProps}. */
-export type GPUCPUOperationProps = CPUCallbackProps;

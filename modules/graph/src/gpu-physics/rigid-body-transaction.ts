@@ -12,11 +12,11 @@ import {Buffer} from '@luma.gl/core';
 
 import type {
   GPUCommandGraph,
-  GraphBufferHandle,
+  GPUGraphBufferHandle,
   GPUCommandGraphComputeExecutable
 } from '../gpu-core/gpu-command-graph';
 
-type TransactionBuffer = {buffer: Buffer; resource: GraphBufferHandle};
+type TransactionBuffer = {buffer: Buffer; resource: GPUGraphBufferHandle};
 
 /** Keep failed steps out of published poses and persistent solver state, entirely on the GPU. */
 export function addRigidBodyCheckpoint<Parameters>(

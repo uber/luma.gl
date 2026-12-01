@@ -5,7 +5,7 @@ import {expect, it} from 'vitest';
 
 import {Buffer, type Device} from '@luma.gl/core';
 import {GPUBatchHashJoin} from '../../src/gpu-core/gpu-batch-hash-join';
-import {GPUCommandGraph, GraphVectorView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUCommandGraph, GPUGraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {GPUHashIndex} from '../../src/gpu-core/gpu-hash-index';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
@@ -299,7 +299,7 @@ function makeOutputVector(
 
 function makeGraphVector(id: string, data: ReturnType<typeof importView>[]) {
   const length = data.reduce((sum, chunk) => sum + chunk.length, 0);
-  return new GraphVectorView({
+  return new GPUGraphVectorView({
     id,
     name: id,
     format: 'uint32',

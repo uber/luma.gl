@@ -9,7 +9,7 @@ import {
   type GPUCommandGraphContribution,
   type GPUCommandGraphContributor
 } from '../gpu-core/gpu-command-node';
-import {GraphVectorView, type GPUCommandGraph} from '../gpu-core/gpu-command-graph';
+import {GPUGraphVectorView, type GPUCommandGraph} from '../gpu-core/gpu-command-graph';
 import {GPUKMeans, type GPUKMeansProps} from './gpu-k-means';
 import {GPUIVFFlatIndex, type GPUIVFFlatSearchProps} from './gpu-ivf-flat-index';
 import {createGPUSearchResultViews, type GPUSimilaritySearchResults} from './gpu-similarity-search';
@@ -24,7 +24,7 @@ export type GPUKMeansContributionProps = Omit<GPUKMeansProps, 'id' | TrainingOut
 /** Borrowed training views, retaining their original matrix and cluster count. */
 export type GPUKMeansResult = Readonly<
   Required<Pick<GPUKMeansProps, 'centroids' | 'counts' | 'status' | 'dataset' | 'clusterCount'>> & {
-    labels: GraphVectorView<'uint32'>;
+    labels: GPUGraphVectorView<'uint32'>;
   }
 >;
 
@@ -35,7 +35,7 @@ export const gpuKMeans = {
     props: GPUKMeansContributionProps
   ): GPUCommandGraphContribution<GPUKMeansResult> {
     const {id, dataset, clusterCount} = props;
-    const labels = new GraphVectorView({
+    const labels = new GPUGraphVectorView({
       id: id + '-labels',
       name: id + '-labels',
       format: 'uint32',

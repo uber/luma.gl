@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandGraph, GraphVectorView} from './gpu-command-graph';
-import type {GPUCommandNode, GPUCommandNodeProducer} from './gpu-command-node';
+import {type GPUCommandGraph, GPUGraphVectorView} from './gpu-command-graph';
+import type {GPUCommandGraphNode, GPUCommandNodeProducer} from './gpu-command-node';
 import {createTransientView, createTransientVectorView} from './graph-data-view-utils';
 import {GPUAdaptiveSpMV, type GPUAdaptiveSpMVProps} from './gpu-adaptive-spmv';
 import {GPUJacobiPreconditioner} from './gpu-jacobi-preconditioner';
@@ -59,14 +59,14 @@ export class GPUJacobiPCG {
   }
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
+  ): readonly GPUCommandGraphNode<Parameters>[] {
     if (this.result) throw new Error(`${this.id} can only be added once`);
-    const nodes: GPUCommandNode<Parameters>[] = [];
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     const {rowOffsets, columnIndices, values, rhs, solution, columns, iterations, spmvStatistics} =
       this.props;
     validateChunkViews(graph, [rowOffsets, columnIndices, values, rhs], [solution]);
     const scratch = (name: string) =>
-      rhs instanceof GraphVectorView
+      rhs instanceof GPUGraphVectorView
         ? createTransientVectorView(graph, `${this.id}-${name}`, rhs)
         : createTransientView(graph, `${this.id}-${name}`, 'float32', rhs.length);
     const inverseDiagonal = scratch('inverse-diagonal');

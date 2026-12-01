@@ -4,14 +4,14 @@
 
 import {alignGraphVectorViews} from './graph-vector-view-utils';
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
 import {type Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
 import {
   GPUCommandGraph,
-  GraphVectorView,
-  type GraphBufferUse,
-  type GraphDataView
+  GPUGraphVectorView,
+  type GPUGraphBufferUse,
+  type GPUGraphDataView
 } from './gpu-command-graph';
 import {
   getBoundedDispatchLayout,
@@ -46,21 +46,21 @@ const SCALAR_FORMATS = ['uint32', 'sint32', 'float32'] as const;
  */
 export type GPUHistogramDomain<T extends GPUScalarFormat = GPUScalarFormat> =
   | readonly [number, number]
-  | GraphDataView<T>
+  | GPUGraphDataView<T>
   | 'auto';
 
 /** One scalar chunk or an ordered scalar vector counted by {@link GPUHistogram}. */
 export type GPUHistogramInput<T extends GPUScalarFormat = GPUScalarFormat> =
-  | GraphDataView<T>
-  | GraphVectorView<T>;
+  | GPUGraphDataView<T>
+  | GPUGraphVectorView<T>;
 
 /** Optional nonzero/zero row selection with the same logical length as histogram input. */
-export type GPUHistogramMask = GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+export type GPUHistogramMask = GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
 
 /** Ordered bin boundaries accepted by {@link GPUHistogram}. */
 export type GPUHistogramEdges<T extends GPUScalarFormat = GPUScalarFormat> =
   | readonly number[]
-  | GraphDataView<T>;
+  | GPUGraphDataView<T>;
 
 /** Properties for graph-native scalar histogram counting. */
 type GPUHistogramBaseProps<T extends GPUScalarFormat> = {
@@ -69,7 +69,7 @@ type GPUHistogramBaseProps<T extends GPUScalarFormat> = {
   /** Scalar chunk or ordered vector of scalar chunks, including interleaved columns. */
   input: GPUHistogramInput<T>;
   /** Caller-owned `uint32` counts; its length defines the bin count. */
-  output: GraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
   /** Optional nonzero/zero selection with the same logical length as `input`; chunk boundaries may differ. */
   mask?: GPUHistogramMask;
 };
@@ -106,7 +106,7 @@ export class GPUHistogram<T extends GPUScalarFormat = GPUScalarFormat> {
   /** Scalar chunk or ordered vector of scalar chunks, including interleaved columns. */
   readonly input: GPUHistogramInput<T>;
   /** Caller-owned bin counts. */
-  readonly output: GraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'uint32'>;
   /** Optional source-aligned row selection. */
   readonly mask?: GPUHistogramMask;
   /** Literal, GPU-resident, or automatically inferred domain. */
@@ -128,7 +128,8 @@ export class GPUHistogram<T extends GPUScalarFormat = GPUScalarFormat> {
     this.domain = props.domain;
     this.edges = props.edges;
     for (const [chunkIndex, input] of getHistogramInputs(this.input).entries()) {
-      const name = this.input instanceof GraphVectorView ? ` input chunk ${chunkIndex}` : ' input';
+      const name =
+        this.input instanceof GPUGraphVectorView ? ` input chunk ${chunkIndex}` : ' input';
       validateScalarInputView(input, `${this.id}${name}`);
       if (input.format !== this.input.format) {
         throw new Error(`${this.id}${name} format must match the input format`);
@@ -183,8 +184,8 @@ export class GPUHistogram<T extends GPUScalarFormat = GPUScalarFormat> {
    */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     let inputs = getHistogramInputs(this.input);
     let masks = this.mask ? getHistogramMasks(this.mask) : undefined;
     if (
@@ -218,7 +219,7 @@ export class GPUHistogram<T extends GPUScalarFormat = GPUScalarFormat> {
         nodes.push(
           ...addIrregularHistogramPass(graph, {
             id:
-              this.input instanceof GraphVectorView || inputs.length > 1
+              this.input instanceof GPUGraphVectorView || inputs.length > 1
                 ? `${this.id}-chunk-${chunkIndex}-edges-${accumulationPath}`
                 : `${this.id}-edges-${accumulationPath}`,
             input,
@@ -240,7 +241,7 @@ export class GPUHistogram<T extends GPUScalarFormat = GPUScalarFormat> {
         `${this.id}-auto-domain`,
         this.input.format,
         2
-      ) as GraphDataView<T>;
+      ) as GPUGraphDataView<T>;
       nodes.push(
         ...new GPUReduction({
           id: `${this.id}-extent`,
@@ -263,7 +264,7 @@ export class GPUHistogram<T extends GPUScalarFormat = GPUScalarFormat> {
       nodes.push(
         ...addHistogramPass(graph, {
           id:
-            this.input instanceof GraphVectorView || inputs.length > 1
+            this.input instanceof GPUGraphVectorView || inputs.length > 1
               ? `${this.id}-chunk-${chunkIndex}-${accumulationPath}`
               : `${this.id}-${accumulationPath}`,
           input,
@@ -281,16 +282,16 @@ export class GPUHistogram<T extends GPUScalarFormat = GPUScalarFormat> {
 /** Normalizes a scalar data view or vector view into its ordered chunk list. */
 function getHistogramInputs<T extends GPUScalarFormat>(
   input: GPUHistogramInput<T>
-): readonly GraphDataView<T>[] {
-  return input instanceof GraphVectorView ? input.data : [input];
+): readonly GPUGraphDataView<T>[] {
+  return input instanceof GPUGraphVectorView ? input.data : [input];
 }
 
 /** Normalizes a source-aligned selection into its original ordered chunk list. */
-function getHistogramMasks(mask: GPUHistogramMask): readonly GraphDataView<'uint32'>[] {
-  return mask instanceof GraphVectorView ? mask.data : [mask];
+function getHistogramMasks(mask: GPUHistogramMask): readonly GPUGraphDataView<'uint32'>[] {
+  return mask instanceof GPUGraphVectorView ? mask.data : [mask];
 }
 
-function validateScalarInputView(view: GraphDataView, name: string): void {
+function validateScalarInputView(view: GPUGraphDataView, name: string): void {
   if (
     !SCALAR_FORMATS.includes(view.format as (typeof SCALAR_FORMATS)[number]) ||
     view.rowByteLength !== UINT32_BYTE_LENGTH ||
@@ -302,7 +303,7 @@ function validateScalarInputView(view: GraphDataView, name: string): void {
   }
 }
 
-function getScalarStride(view: GraphDataView): number {
+function getScalarStride(view: GPUGraphDataView): number {
   return view.byteStride / UINT32_BYTE_LENGTH;
 }
 
@@ -310,9 +311,9 @@ function getScalarStride(view: GraphDataView): number {
 function addClearHistogramPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
-  output: GraphDataView<'uint32'>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  output: GPUGraphDataView<'uint32'>
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const passId = `${id}-clear`;
   const dispatchLayout = getHistogramDispatchLayout(graph, output.length);
   const source = /* wgsl */ `
@@ -343,10 +344,10 @@ const OUTPUT_OFFSET: u32 = ${getViewElementOffset(output)}u;
 function addValidateHistogramEdgesPass<Parameters, T extends GPUScalarFormat>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
-  edges: GraphDataView<T>,
-  validity: GraphDataView<'uint32'>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  edges: GPUGraphDataView<T>,
+  validity: GPUGraphDataView<'uint32'>
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const shaderType = getShaderType(edges.format);
   const finiteCondition =
     edges.format === 'float32'
@@ -396,13 +397,13 @@ function addIrregularHistogramPass<Parameters, T extends GPUScalarFormat>(
   graph: GPUCommandGraph<Parameters>,
   props: {
     id: string;
-    input: GraphDataView<T>;
-    output: GraphDataView<'uint32'>;
-    mask?: GraphDataView<'uint32'>;
+    input: GPUGraphDataView<T>;
+    output: GPUGraphDataView<'uint32'>;
+    mask?: GPUGraphDataView<'uint32'>;
     edges: GPUHistogramEdges<T>;
-    edgeValidity?: GraphDataView<'uint32'>;
+    edgeValidity?: GPUGraphDataView<'uint32'>;
   }
-): readonly GPUCommandNode<Parameters>[] {
+): readonly GPUCommandGraphNode<Parameters>[] {
   const dispatchLayout = getHistogramDispatchLayout(graph, props.input.length);
   const local = props.output.length <= MAXIMUM_LOCAL_BIN_COUNT;
   const useSubgroups =
@@ -452,7 +453,7 @@ const ELEMENT_COUNT: u32 = ${props.input.length}u;
 const BIN_COUNT: u32 = ${props.output.length}u;
 const INPUT_OFFSET: u32 = ${getViewElementOffset(props.input)}u;
 const INPUT_STRIDE: u32 = ${getScalarStride(props.input)}u;
-${gpuEdges ? `const EDGE_OFFSET: u32 = ${getViewElementOffset(props.edges as GraphDataView)}u;` : ''}
+${gpuEdges ? `const EDGE_OFFSET: u32 = ${getViewElementOffset(props.edges as GPUGraphDataView)}u;` : ''}
 ${
   props.mask
     ? `const MASK_OFFSET: u32 = ${getViewElementOffset(props.mask)}u;
@@ -502,15 +503,15 @@ ${useSubgroups ? getSubgroupBallotHelpersWGSL() : ''}
   }
   ${accumulation}
 }`;
-  const resources: GraphBufferUse[] = [
+  const resources: GPUGraphBufferUse[] = [
     {buffer: props.input, usage: 'storage-read'},
     ...(gpuEdges
-      ? ([{buffer: props.edges as GraphDataView, usage: 'storage-read'}] as GraphBufferUse[])
+      ? ([{buffer: props.edges as GPUGraphDataView, usage: 'storage-read'}] as GPUGraphBufferUse[])
       : []),
     ...(props.edgeValidity
-      ? ([{buffer: props.edgeValidity, usage: 'storage-read'}] as GraphBufferUse[])
+      ? ([{buffer: props.edgeValidity, usage: 'storage-read'}] as GPUGraphBufferUse[])
       : []),
-    ...(props.mask ? ([{buffer: props.mask, usage: 'storage-read'}] as GraphBufferUse[]) : []),
+    ...(props.mask ? ([{buffer: props.mask, usage: 'storage-read'}] as GPUGraphBufferUse[]) : []),
     {buffer: props.output, usage: 'storage-read-write'}
   ];
   return addKernelPass(graph, {
@@ -519,7 +520,7 @@ ${useSubgroups ? getSubgroupBallotHelpersWGSL() : ''}
     resources,
     bindings: {
       inputValues: props.input,
-      ...(gpuEdges ? {edgeValues: props.edges as GraphDataView} : {}),
+      ...(gpuEdges ? {edgeValues: props.edges as GPUGraphDataView} : {}),
       ...(props.edgeValidity ? {edgeValidity: props.edgeValidity} : {}),
       ...(props.mask ? {selectionMask: props.mask} : {}),
       outputCounts: props.output
@@ -533,12 +534,12 @@ function addHistogramPass<Parameters, T extends GPUScalarFormat>(
   graph: GPUCommandGraph<Parameters>,
   props: {
     id: string;
-    input: GraphDataView<T>;
-    output: GraphDataView<'uint32'>;
-    mask?: GraphDataView<'uint32'>;
-    domain: readonly [number, number] | GraphDataView<T>;
+    input: GPUGraphDataView<T>;
+    output: GPUGraphDataView<'uint32'>;
+    mask?: GPUGraphDataView<'uint32'>;
+    domain: readonly [number, number] | GPUGraphDataView<T>;
   }
-): readonly GPUCommandNode<Parameters>[] {
+): readonly GPUCommandGraphNode<Parameters>[] {
   const dispatchLayout = getHistogramDispatchLayout(graph, props.input.length);
   const local = props.output.length <= MAXIMUM_LOCAL_BIN_COUNT;
   const useSubgroups =
@@ -625,7 +626,7 @@ const ELEMENT_COUNT: u32 = ${props.input.length}u;
 const BIN_COUNT: u32 = ${props.output.length}u;
 const INPUT_OFFSET: u32 = ${getViewElementOffset(props.input)}u;
 const INPUT_STRIDE: u32 = ${getScalarStride(props.input)}u;
-${gpuDomain ? `const DOMAIN_OFFSET: u32 = ${getViewElementOffset(props.domain as GraphDataView)}u;` : ''}
+${gpuDomain ? `const DOMAIN_OFFSET: u32 = ${getViewElementOffset(props.domain as GPUGraphDataView)}u;` : ''}
 ${
   props.mask
     ? `const MASK_OFFSET: u32 = ${getViewElementOffset(props.mask)}u;
@@ -670,12 +671,12 @@ ${useSubgroups ? getSubgroupBallotHelpersWGSL() : ''}
   }
   ${accumulation}
 }`;
-  const resources: GraphBufferUse[] = [
+  const resources: GPUGraphBufferUse[] = [
     {buffer: props.input, usage: 'storage-read'},
     ...(gpuDomain
-      ? ([{buffer: props.domain as GraphDataView, usage: 'storage-read'}] as GraphBufferUse[])
+      ? ([{buffer: props.domain as GPUGraphDataView, usage: 'storage-read'}] as GPUGraphBufferUse[])
       : []),
-    ...(props.mask ? ([{buffer: props.mask, usage: 'storage-read'}] as GraphBufferUse[]) : []),
+    ...(props.mask ? ([{buffer: props.mask, usage: 'storage-read'}] as GPUGraphBufferUse[]) : []),
     {buffer: props.output, usage: 'storage-read-write'}
   ];
   return addKernelPass(graph, {
@@ -684,7 +685,7 @@ ${useSubgroups ? getSubgroupBallotHelpersWGSL() : ''}
     resources,
     bindings: {
       inputValues: props.input,
-      ...(gpuDomain ? {domainValues: props.domain as GraphDataView} : {}),
+      ...(gpuDomain ? {domainValues: props.domain as GPUGraphDataView} : {}),
       ...(props.mask ? {selectionMask: props.mask} : {}),
       outputCounts: props.output
     },
@@ -698,13 +699,13 @@ function addKernelPass<Parameters>(
   props: {
     id: string;
     source: string;
-    resources: GraphBufferUse[];
-    bindings: Record<string, GraphDataView>;
+    resources: GPUGraphBufferUse[];
+    bindings: Record<string, GPUGraphDataView>;
     dispatchCount?: number;
     dispatchLayout?: GPUBoundedDispatchLayout;
   }
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const maximumWorkgroupCount = props.dispatchLayout
     ? props.dispatchLayout.x * props.dispatchLayout.y * props.dispatchLayout.z
     : (props.dispatchCount ?? 1);
@@ -775,7 +776,7 @@ function getHistogramDispatchLayout<Parameters>(
 function validateHistogramEdges<T extends GPUScalarFormat>(
   edges: GPUHistogramEdges<T>,
   format: T,
-  output: GraphDataView<'uint32'>,
+  output: GPUGraphDataView<'uint32'>,
   id: string
 ): void {
   if (isGPUHistogramEdgesView(edges)) {
@@ -830,14 +831,14 @@ function validateLiteralDomain(
 /** Narrows a histogram domain to its GPU-resident two-row view form. */
 function isGPUHistogramDomainView<T extends GPUScalarFormat>(
   domain: GPUHistogramDomain<T> | undefined
-): domain is GraphDataView<T> {
+): domain is GPUGraphDataView<T> {
   return domain !== undefined && domain !== 'auto' && !Array.isArray(domain);
 }
 
 /** Narrows irregular edges to their GPU-resident view form. */
 function isGPUHistogramEdgesView<T extends GPUScalarFormat>(
   edges: GPUHistogramEdges<T> | undefined
-): edges is GraphDataView<T> {
+): edges is GPUGraphDataView<T> {
   return edges !== undefined && !Array.isArray(edges);
 }
 

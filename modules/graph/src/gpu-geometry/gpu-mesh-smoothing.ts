@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {assert, Buffer} from '@luma.gl/core';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {createTransientView} from '../gpu-core/graph-data-view-utils';
 import {
   gpuCommandGraphContribution,
@@ -14,15 +14,15 @@ import {getSpatialOperationNodes} from '../utils/gpu-spatial-operation';
 
 export type GPUMeshSmoothingProps = {
   id?: string;
-  positions: GraphDataView<'float32x3'>;
+  positions: GPUGraphDataView<'float32x3'>;
   /** CSR vertex-neighbor adjacency with a terminal sentinel. Neighbor IDs should be unique per row. */
-  offsets: GraphDataView<'uint32'>;
-  neighbors: GraphDataView<'uint32'>;
-  output: GraphDataView<'float32x3'>;
+  offsets: GPUGraphDataView<'uint32'>;
+  neighbors: GPUGraphDataView<'uint32'>;
+  output: GPUGraphDataView<'float32x3'>;
   /** Interpolation toward the neighbor mean, in [0, 1]. Default 0.5. */
   factor?: number;
   /** Optional nonzero flags preserve boundary or constrained vertices. */
-  pinned?: GraphDataView<'uint32'>;
+  pinned?: GPUGraphDataView<'uint32'>;
 };
 
 /** One Jacobi Laplacian smoothing iteration. Compose ping-pong buffers for multiple iterations. */
@@ -67,12 +67,12 @@ writeOutput(index, result);`
 /** One smoothing step with either a caller-supplied destination or a graph-owned vertex buffer. */
 export type GPUMeshSmoothingContributionProps = Omit<GPUMeshSmoothingProps, 'id' | 'output'> & {
   id: string;
-  output?: GraphDataView<'float32x3'>;
+  output?: GPUGraphDataView<'float32x3'>;
 };
 
 /** Packed positions in the original vertex order. */
 export type GPUMeshSmoothingResult = {
-  readonly positions: GraphDataView<'float32x3'>;
+  readonly positions: GPUGraphDataView<'float32x3'>;
 };
 
 /** Compose smoothing with any pass consuming the resulting positions. */

@@ -36,7 +36,7 @@ import {
   type SSAOEffectOptions,
   type SceneEffectAttachments
 } from '@luma.gl/engine/effects';
-import {GPUCommandGraph, type GraphTextureView} from '@luma.gl/graph/gpu-graph';
+import {GPUCommandGraph, type GPUGraphTextureView} from '@luma.gl/graph/gpu-graph';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 import {pbrMaterial, PBR_TONE_MAP_MODE, type LightingProps} from '@luma.gl/shaders';
 import {Matrix4} from '@math.gl/core/matrix';
@@ -289,7 +289,7 @@ export default class SceneEffectsExample extends AnimationLoopTemplate {
       color,
       normalTexture,
       depthTexture
-    } satisfies SceneEffectAttachments<GraphTextureView>;
+    } satisfies SceneEffectAttachments<GPUGraphTextureView>;
     const {color: input, ...bindings} = attachments;
     graph.add<SceneEffects>(gpuEffects, {
       id: 'finish-hdr-scene',

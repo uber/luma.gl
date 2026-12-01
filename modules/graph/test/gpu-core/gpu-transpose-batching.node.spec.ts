@@ -5,7 +5,7 @@
 import {expect, test, vi} from 'vitest';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {GPUTranspose} from '../../src/gpu-core/gpu-transpose';
-import {GraphVectorView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUGraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {BatchConformanceFixture} from './batch-conformance-utils';
 
 test('transpose limits dispatch to shared tiles without packing or allocating buffers', () => {
@@ -57,16 +57,16 @@ test('transpose validates all chunk layouts, aliases, capacities, and graph owne
       const data = [...original.data];
       const last = data.length - 1;
       data[last] = foreign.output(name, 'uint32', data[last].length);
-      const invalid = new GraphVectorView({...original, data});
+      const invalid = new GPUGraphVectorView({...original, data});
       expect(() =>
         new GPUTranspose({...props, [name]: invalid}).getCommandNodes(fixture.graph)
       ).toThrow(/different GPUCommandGraph/);
     }
     expect(() => new GPUTranspose({...props, output: input})).toThrow(/separate buffers/);
     if (!('data' in output)) throw new Error('Expected vector');
-    const duplicate = new GraphVectorView({...output, data: [output.data[2], output.data[2]]});
+    const duplicate = new GPUGraphVectorView({...output, data: [output.data[2], output.data[2]]});
     expect(() => new GPUTranspose({...props, output: duplicate})).toThrow(/must not overlap/);
-    const spareForeign = new GraphVectorView({
+    const spareForeign = new GPUGraphVectorView({
       ...output,
       length: 9,
       valueLength: 9,

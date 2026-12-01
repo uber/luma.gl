@@ -51,10 +51,10 @@ graph.add(new GPUGridBinning({
 ```ts
 type GPUGridBinningProps = {
   id?: string;
-  positions: GraphDataView<'float32x2'> | GraphVectorView<'float32x2'>;
-  output: GraphDataView<'uint32'> | GraphVectorView<'uint32'>;
+  positions: GPUGraphDataView<'float32x2'> | GPUGraphVectorView<'float32x2'>;
+  output: GPUGraphDataView<'uint32'> | GPUGraphVectorView<'uint32'>;
   gridSize: readonly [number, number];
-  bounds: readonly [number, number, number, number] | GraphDataView<'float32x4'>;
+  bounds: readonly [number, number, number, number] | GPUGraphDataView<'float32x4'>;
 };
 ```
 

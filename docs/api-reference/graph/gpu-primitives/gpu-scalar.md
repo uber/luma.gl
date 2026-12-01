@@ -60,7 +60,7 @@ GPUScalar rr    ──┼──▶ graph-owned GPUValueArena ──▶ one stora
 GPUScalar active──┘
 ```
 
-The scalar carries logical identity, type and slot metadata. It exposes a one-row `GraphDataView` for existing graph resource tracking.
+The scalar carries logical identity, type and slot metadata. It exposes a one-row `GPUGraphDataView` for existing graph resource tracking.
 
 ## One binding, many values
 

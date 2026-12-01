@@ -22,7 +22,7 @@ The remaining gap is in hand-written `GPUCommandGraph` callbacks. External image
 simple contract: the node resolving the handle must declare it for sampling. Ordinary buffers
 and textures need finer rules:
 
-- A `GraphDataView` resolves to a native buffer. Audit copy offsets and storage binding ranges
+- A `GPUGraphDataView` resolves to a native buffer. Audit copy offsets and storage binding ranges
   before enforcing byte containment. Checking the parent handle alone misses out-of-range use.
 - A mip or layer declaration can be widened by resolving its parent texture. Audit raw texture
   callers and route sampled bindings through the declared view. Preserve attachment and resolve

@@ -6,7 +6,7 @@ import {addGPUCommandNodes} from '../../src/gpu-core/gpu-command-node';
 import {Buffer, type Device} from '@luma.gl/core';
 import {Kernel} from '@luma.gl/graph/gpu-graph';
 import {DrawCommandBuffer} from '../../src/gpu-core/draw-command-buffer';
-import {GPUCommandGraph, type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {GPUVisibilityWorkflow} from '../../src/gpu-core/gpu-visibility-workflow';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
@@ -62,7 +62,7 @@ it('GPUVisibilityWorkflow composes predicates and publishes indirect-ready resul
         graph.createDataView(handle, {format: 'uint32', length: predicateValues.timeRange.length})
       ];
     })
-  ) as Record<keyof typeof predicateValues, GraphDataView<'uint32'>>;
+  ) as Record<keyof typeof predicateValues, GPUGraphDataView<'uint32'>>;
   const output = graph.importGPUData(
     'visible-ids',
     new GPUData({

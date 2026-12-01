@@ -9,7 +9,7 @@ import {
   getGPUVectorWGSLLayout
 } from '@luma.gl/graph/gpu-data';
 import {getViewElementOffset} from '../gpu-core/graph-data-view-utils';
-import {type GPUCommandGraph, type GraphDataView} from '../gpu-core/gpu-command-graph';
+import {type GPUCommandGraph, type GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {
   addGPUAnalyticsWordPass,
   createGPUAnalyticsResultTable,
@@ -193,8 +193,8 @@ matched[index] = select(0u, rightValidity[${getViewElementOffset(rightValidity)}
   function addField(
     {source: originalSource, column, name}: GPUSQLGeneralJoinField,
     index: number,
-    rows?: GraphDataView<'uint32'>,
-    matches?: GraphDataView<'uint32'>
+    rows?: GPUGraphDataView<'uint32'>,
+    matches?: GPUGraphDataView<'uint32'>
   ): void {
     const source = sources.get(originalSource)!;
     /** Payload format and metadata are determined by the original source schema. */

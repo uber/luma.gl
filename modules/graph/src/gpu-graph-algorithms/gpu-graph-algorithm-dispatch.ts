@@ -8,16 +8,16 @@ import {
   type GPUDispatchNode,
   type GPUDispatchBufferBinding
 } from '../gpu-core/gpu-declarative-command';
-import type {GraphDataView} from '../gpu-core/gpu-command-graph-types';
+import type {GPUGraphDataView} from '../gpu-core/gpu-command-graph-types';
 import type {GPUBoundedDispatchLayout} from '../gpu-core/gpu-dispatch-utils';
-import type {GPUComputeCommandNode} from '../gpu-core/gpu-command-node';
+import type {GPUCommandGraphComputeNode} from '../gpu-core/gpu-command-node';
 
-export type GraphAlgorithmBinding<View extends GraphDataView = GraphDataView> = {
+export type GraphAlgorithmBinding<View extends GPUGraphDataView = GPUGraphDataView> = {
   view: View;
   usage: GPUDispatchBufferBinding['usage'];
 };
 
-type ScalarStorageBinding = GraphAlgorithmBinding<GraphDataView<'float32' | 'uint32'>> & {
+type ScalarStorageBinding = GraphAlgorithmBinding<GPUGraphDataView<'float32' | 'uint32'>> & {
   atomic?: boolean;
 };
 
@@ -69,6 +69,6 @@ export function getGraphAlgorithmDispatch<Parameters>(
 /** Operation producers return executable nodes to their lowering scope. */
 export function getGraphAlgorithmComputeNode<Parameters>(
   props: GraphAlgorithmPass
-): GPUComputeCommandNode<Parameters> {
+): GPUCommandGraphComputeNode<Parameters> {
   return lowerDispatchCommand(getGraphAlgorithmDispatch<Parameters>(props));
 }

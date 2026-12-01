@@ -4,7 +4,7 @@
 
 import {Buffer} from '@luma.gl/core';
 import {addRasterDispatch, type RasterStorageBinding} from './raster-dispatch';
-import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
   assertRasterStorageBindingFits,
@@ -29,13 +29,13 @@ export type GPURasterConnectedComponentsProps = {
   /** Nonzero native uint32 values are foreground; masks and raw nodata remain independent. */
   input: GPURasterBufferBand<'uint32'>;
   /** Sparse deterministic minimum row-major root plus one; zero means background or invalid. */
-  output: GraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
   /** Separate observation validity; every flag becomes zero when the round budget fails. */
-  outputValidity: GraphDataView<'uint32'>;
+  outputValidity: GPUGraphDataView<'uint32'>;
   /** One caller-owned uint32: one only after a completed no-change stabilization round. */
-  converged: GraphDataView<'uint32'>;
+  converged: GPUGraphDataView<'uint32'>;
   /** Optional caller-owned number of executed active rounds, including stabilization. */
-  iterationCount?: GraphDataView<'uint32'>;
+  iterationCount?: GPUGraphDataView<'uint32'>;
   /** Defaults to orthogonal four-connectivity; eight also connects touching diagonals. */
   connectivity?: GPURasterConnectivity;
   /** Explicit round budget from one through 64; defaults to ceil(log2(pixel count)) + 2. */
@@ -59,10 +59,10 @@ export class GPURasterConnectedComponents {
   readonly width: number;
   readonly height: number;
   readonly input: GPURasterBufferBand<'uint32'>;
-  readonly output: GraphDataView<'uint32'>;
-  readonly outputValidity: GraphDataView<'uint32'>;
-  readonly converged: GraphDataView<'uint32'>;
-  readonly iterationCount?: GraphDataView<'uint32'>;
+  readonly output: GPUGraphDataView<'uint32'>;
+  readonly outputValidity: GPUGraphDataView<'uint32'>;
+  readonly converged: GPUGraphDataView<'uint32'>;
+  readonly iterationCount?: GPUGraphDataView<'uint32'>;
   readonly connectivity: GPURasterConnectivity;
   readonly maximumIterations: number;
 
@@ -168,9 +168,9 @@ export class GPURasterConnectedComponents {
 
   private addInitializationPass<Parameters>(
     graph: GPUCommandGraph<Parameters>,
-    parents: GraphDataView<'uint32'>,
-    changed: GraphDataView<'uint32'>,
-    commands: GraphDataView<'uint32'>,
+    parents: GPUGraphDataView<'uint32'>,
+    changed: GPUGraphDataView<'uint32'>,
+    commands: GPUGraphDataView<'uint32'>,
     dispatch: readonly [number, number]
   ): void {
     const bindings: RasterStorageBinding[] = [
@@ -255,9 +255,9 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
 
   private addHookPass<Parameters>(
     graph: GPUCommandGraph<Parameters>,
-    parents: GraphDataView<'uint32'>,
-    changed: GraphDataView<'uint32'>,
-    commands: GraphDataView<'uint32'>,
+    parents: GPUGraphDataView<'uint32'>,
+    changed: GPUGraphDataView<'uint32'>,
+    commands: GPUGraphDataView<'uint32'>,
     iteration: number
   ): void {
     addRasterDispatch(
@@ -318,9 +318,9 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
 
   private addCompressionPass<Parameters>(
     graph: GPUCommandGraph<Parameters>,
-    parents: GraphDataView<'uint32'>,
-    changed: GraphDataView<'uint32'>,
-    commands: GraphDataView<'uint32'>,
+    parents: GPUGraphDataView<'uint32'>,
+    changed: GPUGraphDataView<'uint32'>,
+    commands: GPUGraphDataView<'uint32'>,
     iteration: number
   ): void {
     addRasterDispatch(
@@ -363,8 +363,8 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
 
   private addConvergencePass<Parameters>(
     graph: GPUCommandGraph<Parameters>,
-    changed: GraphDataView<'uint32'>,
-    commands: GraphDataView<'uint32'>,
+    changed: GPUGraphDataView<'uint32'>,
+    commands: GPUGraphDataView<'uint32'>,
     iteration: number
   ): void {
     const bindings: RasterStorageBinding[] = [
@@ -421,7 +421,7 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
 
   private addPublicationPass<Parameters>(
     graph: GPUCommandGraph<Parameters>,
-    parents: GraphDataView<'uint32'>,
+    parents: GPUGraphDataView<'uint32'>,
     dispatch: readonly [number, number]
   ): void {
     addRasterDispatch(
@@ -459,7 +459,7 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
     );
   }
 
-  private getBorrowedViews(): GraphDataView[] {
+  private getBorrowedViews(): GPUGraphDataView[] {
     return [
       this.input.storage.values,
       ...(this.input.validity ? [this.input.validity] : []),

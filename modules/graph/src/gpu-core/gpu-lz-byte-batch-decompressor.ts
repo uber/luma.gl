@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
 import type {Binding, Device} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import {GPUCommandGraph, type GraphDataView} from './gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from './gpu-command-graph';
 import {getViewBinding, validatePackedUint32View} from './graph-data-view-utils';
 
 /** Words in `[inputByteOffset, descriptorWordOffset, outputByteOffset, outputByteLength,
@@ -18,11 +18,11 @@ export const GPU_LZ_BYTE_BATCH_WORKGROUP_SIZE = 256;
 export type GPULZByteBatchDecompressorProps = {
   id?: string;
   /** Packed compressed inputs, five-word LZ descriptors, and job records. */
-  upload: GraphDataView<'uint32'>;
+  upload: GPUGraphDataView<'uint32'>;
   /** Eight-word job records stored inside `upload`. */
-  jobs: GraphDataView<'uint32'>;
+  jobs: GPUGraphDataView<'uint32'>;
   /** Word-aligned aggregate decompression output. */
-  output: GraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
   jobCount: number;
   outputByteLength: number;
   maximumOutputWordCount: number;
@@ -75,8 +75,8 @@ export class GPULZByteBatchDecompressor {
   /** Adds one batch node without compiling, submitting, or reading data back. */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     for (const [name, view] of Object.entries({
       upload: this.props.upload,
       jobs: this.props.jobs,
@@ -198,8 +198,8 @@ function addDecompressionPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   decompressor: GPULZByteBatchDecompressor,
   dispatch: BatchDispatch
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const source = getGPULZByteBatchDecompressorShaderSource(decompressor, dispatch);
   nodes.push(
     createGPUComputeCommandNode<Parameters>({

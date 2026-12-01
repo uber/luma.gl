@@ -9,7 +9,7 @@ import {
   createTransientView,
   type GPUCommandGraph,
   type GPUIncrementalBatch,
-  type GraphDataView
+  type GPUGraphDataView
 } from '@luma.gl/graph/gpu-graph';
 import {
   GPUElementwise,
@@ -248,7 +248,7 @@ function mergeCounts(
     );
 }
 
-function clearCounts(graph: GPUCommandGraph, id: string, output: GraphDataView<'uint32'>): void {
+function clearCounts(graph: GPUCommandGraph, id: string, output: GPUGraphDataView<'uint32'>): void {
   graph.add(
     new GPUHistogram({id, input: importChunks(graph, `${id}-empty`, []), output, domain: [0, 1]})
   );
@@ -257,8 +257,8 @@ function clearCounts(graph: GPUCommandGraph, id: string, output: GraphDataView<'
 function copyPrefix(
   graph: GPUCommandGraph,
   id: string,
-  input: GraphDataView<'uint32'>,
-  output: GraphDataView<'uint32'>
+  input: GPUGraphDataView<'uint32'>,
+  output: GPUGraphDataView<'uint32'>
 ): void {
   const length = Math.min(input.length, output.length);
   if (!length) return;

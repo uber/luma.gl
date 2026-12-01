@@ -7,8 +7,8 @@ import {Buffer, type Device} from '@luma.gl/core';
 import {GPUFFT2D} from '../../src/gpu-core/gpu-fft2d';
 import {
   GPUCommandGraph,
-  GraphVectorView,
-  type GraphDataView
+  GPUGraphVectorView,
+  type GPUGraphDataView
 } from '../../src/gpu-core/gpu-command-graph';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
@@ -34,11 +34,11 @@ it.each([
     expected.push(...makeCPUDFT2D(values, width, height, 'forward'));
   }
   const buffers: Buffer[] = [];
-  const viewBuffers = new Map<GraphDataView<'float32x2'>, Buffer>();
+  const viewBuffers = new Map<GPUGraphDataView<'float32x2'>, Buffer>();
   const createView = (id: string, values: Float32Array, split: number) => {
     const length = values.length / 2;
     const boundaries = chunked ? [0, split, length] : [0, length];
-    const chunks: GraphDataView<'float32x2'>[] = [];
+    const chunks: GPUGraphDataView<'float32x2'>[] = [];
     for (let index = 1; index < boundaries.length; index++) {
       const first = boundaries[index - 1];
       const last = boundaries[index];
@@ -61,7 +61,7 @@ it.each([
       viewBuffers.set(chunk, buffer);
     }
     return chunked
-      ? new GraphVectorView({
+      ? new GPUGraphVectorView({
           id,
           name: id,
           format: 'float32x2',
@@ -92,7 +92,7 @@ it.each([
   const compiled = graph.compile();
   const readView = async (view: typeof input) => {
     const values: number[] = [];
-    for (const chunk of view instanceof GraphVectorView ? view.data : [view]) {
+    for (const chunk of view instanceof GPUGraphVectorView ? view.data : [view]) {
       const buffer = viewBuffers.get(chunk)!;
       const bytes = await buffer.readAsync(chunk.byteOffset, chunk.length * 8);
       values.push(...new Float32Array(bytes.buffer, bytes.byteOffset, chunk.length * 2));

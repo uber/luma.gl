@@ -8,7 +8,7 @@ import {GPUBVH} from '../../src/gpu-core/gpu-bvh';
 import {
   GPUCommandGraph,
   type CompiledGPUCommandGraph,
-  type GraphDataView
+  type GPUGraphDataView
 } from '../../src/gpu-core/gpu-command-graph';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {getGPUBVHDispatchLayout} from '../../src/gpu-core/gpu-bvh';
@@ -384,7 +384,7 @@ function importView<T extends 'float32x2' | 'float32x3' | 'uint32x2' | 'uint32'>
   format: T,
   length: number,
   byteOffset = 0
-): GraphDataView<T> {
+): GPUGraphDataView<T> {
   const handle = graph.importBuffer(
     {id, byteLength: buffer.byteLength, usage: buffer.usage},
     buffer

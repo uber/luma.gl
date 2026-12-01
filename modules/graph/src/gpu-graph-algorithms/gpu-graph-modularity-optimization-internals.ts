@@ -7,7 +7,11 @@ import {
   getGraphAlgorithmDispatch,
   type GraphAlgorithmBinding
 } from './gpu-graph-algorithm-dispatch';
-import type {GPUCommandGraph, GraphDataView, GraphVectorView} from '../gpu-core/gpu-command-graph';
+import type {
+  GPUCommandGraph,
+  GPUGraphDataView,
+  GPUGraphVectorView
+} from '../gpu-core/gpu-command-graph';
 import {
   type GPUBoundedDispatchLayout,
   getBoundedDispatchLayout,
@@ -23,10 +27,10 @@ const INVALID_STATUS = 1;
 const CONVERGED_STATUS = 2;
 
 type OptimizationView =
-  | GraphDataView<'uint32'>
-  | GraphDataView<'float32'>
-  | GraphDataView<'uint32x2'>
-  | GraphDataView<'float32x4'>;
+  | GPUGraphDataView<'uint32'>
+  | GPUGraphDataView<'float32'>
+  | GPUGraphDataView<'uint32x2'>
+  | GPUGraphDataView<'float32x4'>;
 
 type OptimizationBinding = GraphAlgorithmBinding<OptimizationView> & {atomic?: boolean};
 
@@ -37,25 +41,25 @@ type ImportedOptimization = {
   resolution: number;
   minimumGain: number;
   iterations: number;
-  sourceVertices: GraphVectorView<'uint32'>;
-  targetVertices: GraphVectorView<'uint32'>;
-  edgeWeights?: GraphVectorView<'float32'>;
-  forwardOffsets: GraphDataView<'uint32'>;
-  forwardNeighbors: GraphDataView<'uint32'>;
-  forwardWeights?: GraphDataView<'float32'>;
-  forwardOverflow: GraphDataView<'uint32'>;
-  packedForward: GraphDataView<'uint32x2'>;
-  reverseOffsets?: GraphDataView<'uint32'>;
-  reverseNeighbors?: GraphDataView<'uint32'>;
-  reverseWeights?: GraphDataView<'float32'>;
-  reverseOverflow?: GraphDataView<'uint32'>;
-  packedReverse?: GraphDataView<'uint32x2'>;
-  initialCommunities?: GraphDataView<'uint32'>;
-  output: GraphDataView<'uint32'>;
-  statistics: GraphDataView<'float32x4'>;
-  candidates: GraphDataView<'uint32x2'>;
-  control: GraphDataView<'uint32'>;
-  converged?: GraphDataView<'uint32'>;
+  sourceVertices: GPUGraphVectorView<'uint32'>;
+  targetVertices: GPUGraphVectorView<'uint32'>;
+  edgeWeights?: GPUGraphVectorView<'float32'>;
+  forwardOffsets: GPUGraphDataView<'uint32'>;
+  forwardNeighbors: GPUGraphDataView<'uint32'>;
+  forwardWeights?: GPUGraphDataView<'float32'>;
+  forwardOverflow: GPUGraphDataView<'uint32'>;
+  packedForward: GPUGraphDataView<'uint32x2'>;
+  reverseOffsets?: GPUGraphDataView<'uint32'>;
+  reverseNeighbors?: GPUGraphDataView<'uint32'>;
+  reverseWeights?: GPUGraphDataView<'float32'>;
+  reverseOverflow?: GPUGraphDataView<'uint32'>;
+  packedReverse?: GPUGraphDataView<'uint32x2'>;
+  initialCommunities?: GPUGraphDataView<'uint32'>;
+  output: GPUGraphDataView<'uint32'>;
+  statistics: GPUGraphDataView<'float32x4'>;
+  candidates: GPUGraphDataView<'uint32x2'>;
+  control: GPUGraphDataView<'uint32'>;
+  converged?: GPUGraphDataView<'uint32'>;
   maxComputeWorkgroupsPerDimension: number;
 };
 
@@ -338,9 +342,9 @@ function addAdjacencyPackingPass<Parameters>(
   props: {
     state: ImportedOptimization;
     direction: 'forward' | 'reverse';
-    neighbors: GraphDataView<'uint32'>;
-    weights?: GraphDataView<'float32'>;
-    packed: GraphDataView<'uint32x2'>;
+    neighbors: GPUGraphDataView<'uint32'>;
+    weights?: GPUGraphDataView<'float32'>;
+    packed: GPUGraphDataView<'uint32x2'>;
   }
 ): void {
   const bindings: Record<string, OptimizationBinding> = {
@@ -528,9 +532,9 @@ function addEdgeStatisticsPass<Parameters>(
     state: ImportedOptimization;
     iteration: number;
     chunkIndex: number;
-    sources: GraphDataView<'uint32'>;
-    targets: GraphDataView<'uint32'>;
-    weights?: GraphDataView<'float32'>;
+    sources: GPUGraphDataView<'uint32'>;
+    targets: GPUGraphDataView<'uint32'>;
+    weights?: GPUGraphDataView<'float32'>;
   }
 ): void {
   const {state} = props;

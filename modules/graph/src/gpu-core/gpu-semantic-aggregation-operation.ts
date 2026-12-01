@@ -167,9 +167,3 @@ export const gpuGroupAggregate = {
     return new GPUGraphGroupAggregation(props);
   }
 } as const satisfies GPUGraphOperation;
-
-/** @deprecated Use {@link GPUReduceProps}. */
-export type GPUGraphReductionProps = GPUReduceProps;
-
-/** @deprecated Use {@link GPUGroupAggregateProps}. */
-export type GPUGraphGroupAggregationProps = GPUGroupAggregateProps;

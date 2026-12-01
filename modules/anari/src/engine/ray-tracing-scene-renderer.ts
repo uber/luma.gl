@@ -41,7 +41,7 @@ import {
   GPUCommandGraph,
   type GPUCommandGraphEncoding,
   type GPUCommandGraphEncodingStats,
-  type GraphDataView
+  type GPUGraphDataView
 } from '@luma.gl/graph/gpu-graph';
 import {GPUSegmentedBVH, type GPUBVHSegment} from '@luma.gl/graph/gpu-spatial-index';
 import {GPUSegmentedSort, type GPUSortSegment} from '@luma.gl/graph/gpu-primitives';
@@ -2452,80 +2452,80 @@ export class RayTracingSceneRenderer {
     const triangleCapacity = Math.max(1, props.topology.triangleCount);
     const blasNodeCount = Math.max(1, props.topology.blasNodeCount);
     const blasTriangleIdCount = Math.max(1, props.topology.blasTriangleIdCount);
-    const triangleMinima: GraphDataView<'float32x3'> = createTransientView(
+    const triangleMinima: GPUGraphDataView<'float32x3'> = createTransientView(
       graph,
       'triangle-minima',
       'float32x3',
       triangleCapacity
     );
-    const triangleMaxima: GraphDataView<'float32x3'> = createTransientView(
+    const triangleMaxima: GPUGraphDataView<'float32x3'> = createTransientView(
       graph,
       'triangle-maxima',
       'float32x3',
       triangleCapacity
     );
-    const mortonKeys: GraphDataView<'uint32'> = createTransientView(
+    const mortonKeys: GPUGraphDataView<'uint32'> = createTransientView(
       graph,
       'blas-morton-keys',
       'uint32',
       blasTriangleIdCount
     );
-    const localTriangleIds: GraphDataView<'uint32'> = createTransientView(
+    const localTriangleIds: GPUGraphDataView<'uint32'> = createTransientView(
       graph,
       'blas-local-triangle-ids',
       'uint32',
       blasTriangleIdCount
     );
-    const sortedMortonKeys: GraphDataView<'uint32'> = createTransientView(
+    const sortedMortonKeys: GPUGraphDataView<'uint32'> = createTransientView(
       graph,
       'blas-sorted-morton-keys',
       'uint32',
       blasTriangleIdCount
     );
-    const sortedTriangleIds: GraphDataView<'uint32'> = createImportedView(
+    const sortedTriangleIds: GPUGraphDataView<'uint32'> = createImportedView(
       graph,
       'blas-triangle-ids',
       props.blasTriangleIdsBuffer,
       'uint32',
       blasTriangleIdCount
     );
-    const sortedMinima: GraphDataView<'float32x3'> = createTransientView(
+    const sortedMinima: GPUGraphDataView<'float32x3'> = createTransientView(
       graph,
       'blas-sorted-minima',
       'float32x3',
       triangleCapacity
     );
-    const sortedMaxima: GraphDataView<'float32x3'> = createTransientView(
+    const sortedMaxima: GPUGraphDataView<'float32x3'> = createTransientView(
       graph,
       'blas-sorted-maxima',
       'float32x3',
       triangleCapacity
     );
-    const nodeMinima: GraphDataView<'float32x3'> = createTransientView(
+    const nodeMinima: GPUGraphDataView<'float32x3'> = createTransientView(
       graph,
       'blas-node-minima',
       'float32x3',
       blasNodeCount
     );
-    const nodeMaxima: GraphDataView<'float32x3'> = createTransientView(
+    const nodeMaxima: GPUGraphDataView<'float32x3'> = createTransientView(
       graph,
       'blas-node-maxima',
       'float32x3',
       blasNodeCount
     );
-    const nodeChildren: GraphDataView<'uint32x2'> = createTransientView(
+    const nodeChildren: GPUGraphDataView<'uint32x2'> = createTransientView(
       graph,
       'blas-node-children',
       'uint32x2',
       blasNodeCount
     );
-    const leafIds: GraphDataView<'uint32'> = createTransientView(
+    const leafIds: GPUGraphDataView<'uint32'> = createTransientView(
       graph,
       'blas-leaf-ids',
       'uint32',
       blasTriangleIdCount
     );
-    const packedNodes: GraphDataView<'float32x4'> = createImportedView(
+    const packedNodes: GPUGraphDataView<'float32x4'> = createImportedView(
       graph,
       'blas-nodes',
       props.blasNodesBuffer,
@@ -2533,13 +2533,13 @@ export class RayTracingSceneRenderer {
       blasNodeCount * 2
     );
     const hierarchyCount = Math.max(1, props.topology.geometryLayouts.size);
-    const blasCounts: GraphDataView<'uint32'> = createTransientView(
+    const blasCounts: GPUGraphDataView<'uint32'> = createTransientView(
       graph,
       'blas-counts',
       'uint32',
       hierarchyCount
     );
-    const blasOverflows: GraphDataView<'uint32'> = createTransientView(
+    const blasOverflows: GPUGraphDataView<'uint32'> = createTransientView(
       graph,
       'blas-overflows',
       'uint32',
@@ -2693,7 +2693,7 @@ export class RayTracingSceneRenderer {
       const usesSegmentedSort = geometryLayout.triangleCount <= 256;
 
       if (!props.reuseTriangleOrder) {
-        const sceneBounds: GraphDataView<'uint32'> = createTransientView(
+        const sceneBounds: GPUGraphDataView<'uint32'> = createTransientView(
           graph,
           `blas-${geometryIndex}-scene-bounds`,
           'uint32',
@@ -3043,56 +3043,56 @@ export class RayTracingSceneRenderer {
       },
       props.blasNodesBuffer
     );
-    const primitiveMinima: GraphDataView<'float32x3'> = createTransientView(
+    const primitiveMinima: GPUGraphDataView<'float32x3'> = createTransientView(
       graph,
       'primitive-minima',
       'float32x3',
       props.primitiveCapacity
     );
-    const primitiveMaxima: GraphDataView<'float32x3'> = createTransientView(
+    const primitiveMaxima: GPUGraphDataView<'float32x3'> = createTransientView(
       graph,
       'primitive-maxima',
       'float32x3',
       props.primitiveCapacity
     );
-    const sceneBounds: GraphDataView<'uint32'> = createTransientView(
+    const sceneBounds: GPUGraphDataView<'uint32'> = createTransientView(
       graph,
       'scene-bounds',
       'uint32',
       6
     );
-    const mortonKeys: GraphDataView<'uint32'> = createTransientView(
+    const mortonKeys: GPUGraphDataView<'uint32'> = createTransientView(
       graph,
       'primitive-morton-keys',
       'uint32',
       props.primitiveCapacity
     );
-    const primitiveIds: GraphDataView<'uint32'> = createTransientView(
+    const primitiveIds: GPUGraphDataView<'uint32'> = createTransientView(
       graph,
       'primitive-ids',
       'uint32',
       props.primitiveCapacity
     );
-    const sortedMortonKeys: GraphDataView<'uint32'> = createTransientView(
+    const sortedMortonKeys: GPUGraphDataView<'uint32'> = createTransientView(
       graph,
       'sorted-primitive-morton-keys',
       'uint32',
       props.primitiveCapacity
     );
-    const sortedPrimitiveIds: GraphDataView<'uint32'> = createImportedView(
+    const sortedPrimitiveIds: GPUGraphDataView<'uint32'> = createImportedView(
       graph,
       'sorted-primitive-ids',
       props.sortedPrimitiveIdsBuffer,
       'uint32',
       props.primitiveCapacity
     );
-    const sortedMinima: GraphDataView<'float32x3'> = createTransientView(
+    const sortedMinima: GPUGraphDataView<'float32x3'> = createTransientView(
       graph,
       'sorted-primitive-minima',
       'float32x3',
       props.primitiveCapacity
     );
-    const sortedMaxima: GraphDataView<'float32x3'> = createTransientView(
+    const sortedMaxima: GPUGraphDataView<'float32x3'> = createTransientView(
       graph,
       'sorted-primitive-maxima',
       'float32x3',
@@ -3385,13 +3385,13 @@ export class RayTracingSceneRenderer {
       },
       props.blasNodesBuffer
     );
-    const primitiveMinima: GraphDataView<'float32x3'> = createTransientView(
+    const primitiveMinima: GPUGraphDataView<'float32x3'> = createTransientView(
       graph,
       'primitive-minima',
       'float32x3',
       props.primitiveCapacity
     );
-    const primitiveMaxima: GraphDataView<'float32x3'> = createTransientView(
+    const primitiveMaxima: GPUGraphDataView<'float32x3'> = createTransientView(
       graph,
       'primitive-maxima',
       'float32x3',
@@ -3530,20 +3530,20 @@ export class RayTracingSceneRenderer {
       return graph.compile();
     }
 
-    const sortedPrimitiveIds: GraphDataView<'uint32'> = createImportedView(
+    const sortedPrimitiveIds: GPUGraphDataView<'uint32'> = createImportedView(
       graph,
       'sorted-primitive-ids',
       props.sortedPrimitiveIdsBuffer,
       'uint32',
       props.primitiveCapacity
     );
-    const sortedMinima: GraphDataView<'float32x3'> = createTransientView(
+    const sortedMinima: GPUGraphDataView<'float32x3'> = createTransientView(
       graph,
       'sorted-primitive-minima',
       'float32x3',
       props.primitiveCapacity
     );
-    const sortedMaxima: GraphDataView<'float32x3'> = createTransientView(
+    const sortedMaxima: GPUGraphDataView<'float32x3'> = createTransientView(
       graph,
       'sorted-primitive-maxima',
       'float32x3',
@@ -5192,11 +5192,11 @@ type RayTracingGraphViewFormat = 'float32x3' | 'float32x4' | 'uint32x2' | 'uint3
 
 function createDataSubview<Format extends RayTracingGraphViewFormat, Parameters>(
   graph: GPUCommandGraph<Parameters>,
-  view: GraphDataView<Format>,
+  view: GPUGraphDataView<Format>,
   format: Format,
   elementOffset: number,
   length: number
-): GraphDataView<Format> {
+): GPUGraphDataView<Format> {
   return graph.createDataView(view.buffer, {
     format,
     length,
@@ -5210,7 +5210,7 @@ function createImportedView<Format extends RayTracingGraphViewFormat, Parameters
   buffer: Buffer,
   format: Format,
   length: number
-): GraphDataView<Format> {
+): GPUGraphDataView<Format> {
   const handle = graph.importBuffer(
     {id: identifier, byteLength: buffer.byteLength, usage: buffer.usage},
     buffer

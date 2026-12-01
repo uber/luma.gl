@@ -9,7 +9,7 @@ import {
   GPU_GALLOPING_SEARCH_UNSORTED_QUERIES,
   type GPUGallopingSearchFormat
 } from '../../src/gpu-core/gpu-galloping-search';
-import {GPUCommandGraph, type GraphDataView} from '../../src/gpu-core/gpu-command-graph';
+import {GPUCommandGraph, type GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 const BUFFER_USAGE = Buffer.STORAGE | Buffer.COPY_DST | Buffer.COPY_SRC;
@@ -167,7 +167,7 @@ function makeView<Format extends GPUGallopingSearchFormat | 'uint32'>(
   data: readonly number[],
   rowOffset = 0,
   rowLength = data.length
-): {buffer: Buffer; view: GraphDataView<Format>} {
+): {buffer: Buffer; view: GPUGraphDataView<Format>} {
   const typedData = format === 'float32' ? Float32Array.from(data) : Uint32Array.from(data);
   const buffer = device.createBuffer({data: typedData, usage: BUFFER_USAGE});
   const handle = graph.importBuffer(

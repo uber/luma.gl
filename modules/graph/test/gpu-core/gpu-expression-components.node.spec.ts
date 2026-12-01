@@ -4,11 +4,7 @@
 
 import {expect, test} from 'vitest';
 import {parse} from '@math.gl/sql/expressions';
-import {
-  GPUGraph,
-  GPUExpressionOperation,
-  type GPUGraphVectorFormat
-} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, gpuExpression, type GPUGraphVectorFormat} from '@luma.gl/graph/gpu-graph';
 import {GPUExpressionProgram} from '../../src/gpu-core/gpu-expression-plan';
 import {
   parseGPUExpression,
@@ -59,7 +55,7 @@ for (const [source, message] of [
     graph.compiler.vector('positions', 'float32x3');
     graph.compiler.vector('ids', 'uint32x2');
     graph.compiler.vector('output', 'float32x4');
-    graph.add(new GPUExpressionOperation({id: 'build-row', output: 'output', expression: source}));
+    graph.add(gpuExpression.bind({id: 'build-row', output: 'output', expression: source}));
     expect(() => new GPUExpressionProgram(graph)).toThrow(message);
     expect(() => new GPUExpressionProgram(graph)).toThrow('build-row:');
   });

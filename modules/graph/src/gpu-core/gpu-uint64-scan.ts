@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
 import type {Binding} from '@luma.gl/core';
 import {Kernel} from '../execution/compute/kernel';
-import {GPUCommandGraph, GraphVectorView, type GraphDataView} from './gpu-command-graph';
+import {GPUCommandGraph, GPUGraphVectorView, type GPUGraphDataView} from './gpu-command-graph';
 import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from './gpu-dispatch-utils';
 import {
   createTransientView,
@@ -43,8 +43,8 @@ export class GPUScanUint64 {
   /** Adds low-word scan, carry classification, and high-word scan nodes. */
   getCommandNodes<Parameters>(
     graph: GPUCommandGraph<Parameters>
-  ): readonly GPUCommandNode<Parameters>[] {
-    const nodes: GPUCommandNode<Parameters>[] = [];
+  ): readonly GPUCommandGraphNode<Parameters>[] {
+    const nodes: GPUCommandGraphNode<Parameters>[] = [];
     const props = this.props;
     for (const view of [props.inputLow, props.inputHigh, props.outputLow, props.outputHigh]) {
       if (getGraphVectorData(view).some(chunk => chunk.buffer.graph !== graph)) {
@@ -65,11 +65,11 @@ export class GPUScanUint64 {
       }).getCommandNodes(graph)
     );
     const adjustedHigh =
-      props.inputHigh instanceof GraphVectorView
+      props.inputHigh instanceof GPUGraphVectorView
         ? createTransientVectorView(graph, `${this.id}-adjusted-high`, props.inputHigh)
         : createTransientView(graph, `${this.id}-adjusted-high`, 'uint32', props.inputHigh.length);
     const spans = alignGraphVectorViews(graph, [props.inputHigh, outputLow, adjustedHigh]);
-    let previousLow: GraphDataView<'uint32'> | undefined;
+    let previousLow: GPUGraphDataView<'uint32'> | undefined;
     for (const [index, [inputHigh, prefixLow, adjusted]] of spans.entries()) {
       nodes.push(
         ...addCarryPass(
@@ -104,12 +104,12 @@ export class GPUScanUint64 {
 function addCarryPass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   id: string,
-  inputHigh: GraphDataView<'uint32'>,
-  prefixLow: GraphDataView<'uint32'>,
-  adjustedHigh: GraphDataView<'uint32'>,
-  previousLow?: GraphDataView<'uint32'>
-): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
+  inputHigh: GPUGraphDataView<'uint32'>,
+  prefixLow: GPUGraphDataView<'uint32'>,
+  adjustedHigh: GPUGraphDataView<'uint32'>,
+  previousLow?: GPUGraphDataView<'uint32'>
+): readonly GPUCommandGraphNode<Parameters>[] {
+  const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const length = inputHigh.length;
   const dispatchLayout = getBoundedDispatchLayout(
     'GPUScanUint64',

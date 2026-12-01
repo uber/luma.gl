@@ -5,10 +5,10 @@
 import {assert, Buffer, type Device} from '@luma.gl/core';
 import {
   GPUCommandGraph,
-  GraphVectorView,
+  GPUGraphVectorView,
   type CompiledGPUCommandGraph,
   type GPUCommandGraphStats,
-  type GraphDataView
+  type GPUGraphDataView
 } from '@luma.gl/graph/gpu-graph';
 import {gpuCrossfilter, type GPUCrossfilterResult} from '@luma.gl/graph/gpu-crossfilter';
 import {GPUData} from '@luma.gl/graph/gpu-data';
@@ -63,9 +63,9 @@ export type CrossfilterEngineOptions = CrossfilterDatasetOptions & {
 type ScalarColumn<Format extends 'float32' | 'uint32'> = {
   buffer: Buffer;
   data: GPUData<Format>;
-  view: GraphDataView<Format>;
+  view: GPUGraphDataView<Format>;
 };
-type OutputColumn = {buffer: Buffer; view: GraphDataView<'uint32'>};
+type OutputColumn = {buffer: Buffer; view: GPUGraphDataView<'uint32'>};
 type HistogramOutputs = {selected: OutputColumn; baseline: OutputColumn};
 type SummaryOutputs = {
   histograms: Record<CrossfilterRangeDimension, HistogramOutputs>;
@@ -225,7 +225,7 @@ export class CrossfilterEngine {
       const result = this.graph.getContribution<GPUCrossfilterResult>('million-row-crossfilter');
       const categoryAggregationMask = result.getViewMask('category-dataframe-counts');
       // The showcase declares packed source columns and a view that always publishes a mask.
-      assert(categoryAggregationMask && !(categoryAggregationMask instanceof GraphVectorView));
+      assert(categoryAggregationMask && !(categoryAggregationMask instanceof GPUGraphVectorView));
       addCrossfilterDataFrameCategoryCount(
         this.graph,
         initializedDataFrame,
