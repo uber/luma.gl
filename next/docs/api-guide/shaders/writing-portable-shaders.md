@@ -66,4 +66,4 @@ Use defines for real source variants, not as a substitute for two clear shader i
 * Keep module uniform descriptors aligned with the shader declarations.
 * Use shader plugins when a reusable behavior needs different GLSL and WGSL source but one application-facing attachment point.
 
-For exact WGSL rules, see [`WGSL Support`](https://luma.gl/next/docs/api-reference/shaders/entry-points/wgsl.md). For render model props, see [`Model`](https://luma.gl/next/docs/api-reference/engine/model.md). For a working dual-backend example, see the [Shader Plugins tutorial](https://luma.gl/next/docs/tutorials/shader-plugins.md).
+For exact WGSL rules, see [`WGSL Support`](https://luma.gl/next/docs/api-guide/shaders/wgsl-bindings.md). For render model props, see [`Model`](https://luma.gl/next/docs/api-reference/engine/model.md). For a working dual-backend example, see the [Shader Plugins tutorial](https://luma.gl/next/docs/tutorials/shader-plugins.md).

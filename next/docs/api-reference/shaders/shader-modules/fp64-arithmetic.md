@@ -1,8 +1,6 @@
 # fp64arithmetic
 
-[Precision guide](https://luma.gl/next/docs/api-guide/shaders/gpu-floating-point-precision.md)[fp64](https://luma.gl/next/docs/api-reference/shaders/shader-modules/fp64.md)[fp64 arithmetic](https://luma.gl/next/docs/api-reference/shaders/shader-modules/fp64-arithmetic.md)
-
-[Precision Guide](https://luma.gl/next/docs/api-guide/shaders/gpu-floating-point-precision.md)[fp32](https://luma.gl/next/docs/api-reference/shaders/shader-modules/fp32.md)[fp64](https://luma.gl/next/docs/api-reference/shaders/shader-modules/fp64.md)[fp64arithmetic](https://luma.gl/next/docs/api-reference/shaders/shader-modules/fp64-arithmetic.md)[Mandelbrot & Benchmarks](https://luma.gl/next/examples/experimental/fp64)
+[Precision Guide](https://luma.gl/next/docs/api-guide/shaders/gpu-floating-point-precision.md)[fp32](https://luma.gl/next/docs/api-reference/shaders/shader-modules/fp32.md)[fp64](https://luma.gl/next/docs/api-reference/shaders/shader-modules/fp64.md)[fp64arithmetic](https://luma.gl/next/docs/api-reference/shaders/shader-modules/fp64-arithmetic.md)[Mandelbrot](https://luma.gl/next/examples/experimental/fp64)
 
 The `fp64arithmetic` shader module provides the low-level double-single arithmetic used by [`fp64`](https://luma.gl/next/docs/api-reference/shaders/shader-modules/fp64.md). Use it directly when you only need the arithmetic primitives and want to avoid including the full `fp64` function library.
 
@@ -12,7 +10,7 @@ See [GPU Floating-Point Precision Techniques](https://luma.gl/next/docs/api-guid
 
 The Mandelbrot views below compare native `f32` and double-single precision. On Apple WebGPU, the live FP64 pane uses a hybrid path that reconstructs critical high-part residuals with integer operations while accumulating lower-order terms with native `f32`. Select **Run WebGPU benchmark** to measure native `f32`, automatic selection, classic, hybrid, and integer-controlled double-single across add, multiply, divide, and square-root workloads. Each result reports its measured GPU timestamp or queue-completion timing alongside numerical error; the benchmark runs only when requested.
 
-Optional interactive GPU benchmark**Explore floating-point precision.**&#x43;ompare Mandelbrot rendering and compute precision when you are ready to use your GPU.Launch precision benchmark →
+Loading Mandelbrot…
 
 ## Uniforms[​](#uniforms "Direct link to Uniforms")
 

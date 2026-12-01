@@ -12,6 +12,9 @@ const modules = [sampleCount > 1 ? multisampledDepthInterval : depthInterval];
 
 ## Module catalog[​](#module-catalog "Direct link to Module catalog")
 
-* [Precision and utility](https://luma.gl/next/docs/api-reference/shaders/sections/precision-and-utility.md)
-* [Lighting and materials](https://luma.gl/next/docs/api-reference/shaders/sections/lighting-and-materials.md)
-* [Projection and interaction](https://luma.gl/next/docs/api-reference/shaders/sections/projection-and-interaction.md)
+* [Math](https://luma.gl/next/docs/api-reference/shaders/sections/math.md)
+* [Color and Depth](https://luma.gl/next/docs/api-reference/shaders/sections/color-and-depth.md)
+* [Materials](https://luma.gl/next/docs/api-reference/shaders/sections/materials.md)
+* [Geometry](https://luma.gl/next/docs/api-reference/shaders/sections/geometry.md)
+* [Projection](https://luma.gl/next/docs/api-reference/shaders/sections/projection.md)
+* [Interaction](https://luma.gl/next/docs/api-reference/shaders/sections/interaction.md)

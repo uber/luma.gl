@@ -2,7 +2,7 @@
 
 > **PatternFillUniforms** = `object`
 
-Defined in: [modules/geometry/pattern-fill/pattern-fill.ts:8](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/geometry/pattern-fill/pattern-fill.ts#L8)
+Defined in: [modules/geometry/pattern-fill/pattern-fill.ts:13](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/geometry/pattern-fill/pattern-fill.ts#L13)
 
 ## Properties[​](#properties "Direct link to Properties")
 
@@ -10,7 +10,7 @@ Defined in: [modules/geometry/pattern-fill/pattern-fill.ts:8](https://github.com
 
 > **angle**: `number`
 
-Defined in: [modules/geometry/pattern-fill/pattern-fill.ts:12](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/geometry/pattern-fill/pattern-fill.ts#L12)
+Defined in: [modules/geometry/pattern-fill/pattern-fill.ts:17](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/geometry/pattern-fill/pattern-fill.ts#L17)
 
 ***
 
@@ -18,7 +18,7 @@ Defined in: [modules/geometry/pattern-fill/pattern-fill.ts:12](https://github.co
 
 > **offset**: readonly \[`number`, `number`]
 
-Defined in: [modules/geometry/pattern-fill/pattern-fill.ts:13](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/geometry/pattern-fill/pattern-fill.ts#L13)
+Defined in: [modules/geometry/pattern-fill/pattern-fill.ts:18](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/geometry/pattern-fill/pattern-fill.ts#L18)
 
 ***
 
@@ -26,7 +26,7 @@ Defined in: [modules/geometry/pattern-fill/pattern-fill.ts:13](https://github.co
 
 > **patternType**: `number`
 
-Defined in: [modules/geometry/pattern-fill/pattern-fill.ts:9](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/geometry/pattern-fill/pattern-fill.ts#L9)
+Defined in: [modules/geometry/pattern-fill/pattern-fill.ts:14](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/geometry/pattern-fill/pattern-fill.ts#L14)
 
 ***
 
@@ -34,7 +34,7 @@ Defined in: [modules/geometry/pattern-fill/pattern-fill.ts:9](https://github.com
 
 > **spacing**: `number`
 
-Defined in: [modules/geometry/pattern-fill/pattern-fill.ts:10](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/geometry/pattern-fill/pattern-fill.ts#L10)
+Defined in: [modules/geometry/pattern-fill/pattern-fill.ts:15](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/geometry/pattern-fill/pattern-fill.ts#L15)
 
 ***
 
@@ -42,4 +42,4 @@ Defined in: [modules/geometry/pattern-fill/pattern-fill.ts:10](https://github.co
 
 > **width**: `number`
 
-Defined in: [modules/geometry/pattern-fill/pattern-fill.ts:11](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/geometry/pattern-fill/pattern-fill.ts#L11)
+Defined in: [modules/geometry/pattern-fill/pattern-fill.ts:16](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/geometry/pattern-fill/pattern-fill.ts#L16)

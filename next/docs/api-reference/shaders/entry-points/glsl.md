@@ -1,7 +1,5 @@
 # @luma.gl/shaders/glsl
 
-[Shader Assembler](https://luma.gl/next/docs/api-reference/shaders/shader-assembler.md)[Shader parsing](https://luma.gl/next/docs/api-reference/shaders/entry-points/glsl.md)[WGSL](https://luma.gl/next/docs/api-reference/shaders/entry-points/wgsl.md)
-
 Import `GLSLShaderAssembler` to assemble a vertex and fragment shader pair, or `getShaderInfo` to inspect a GLSL source string.
 
 ## Functions[​](#functions "Direct link to Functions")

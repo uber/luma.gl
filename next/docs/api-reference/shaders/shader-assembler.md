@@ -9,7 +9,7 @@
 
 Applications construct and pass language-specific assemblers. Models and computations create owned assemblers when none is supplied; share an instance explicitly when several consumers should use the same injection targets, modules, or transpilers.
 
-For the assembly model, see [Shader Assembly](https://luma.gl/next/docs/api-guide/shaders/shader-assembly.md). For extension design, see [Shader Injection](https://luma.gl/next/docs/api-guide/shaders/shader-injection.md). For WGSL binding relocation and conditionals, see [WGSL Support](https://luma.gl/next/docs/api-reference/shaders/entry-points/wgsl.md).
+For the assembly model, see [Shader Assembly](https://luma.gl/next/docs/api-guide/shaders/shader-assembly.md). For extension design, see [Shader Injection](https://luma.gl/next/docs/api-guide/shaders/shader-injection.md). For WGSL binding relocation and conditionals, see [WGSL Support](https://luma.gl/next/docs/api-guide/shaders/wgsl-bindings.md).
 
 **ShaderAssembler**
 

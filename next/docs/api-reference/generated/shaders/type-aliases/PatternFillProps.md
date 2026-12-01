@@ -2,7 +2,7 @@
 
 > **PatternFillProps** = `Partial`<`Omit`<[`PatternFillUniforms`](https://luma.gl/next/docs/api-reference/generated/shaders/type-aliases/PatternFillUniforms.md), `"patternType"`>> & `object`
 
-Defined in: [modules/geometry/pattern-fill/pattern-fill.ts:16](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/geometry/pattern-fill/pattern-fill.ts#L16)
+Defined in: [modules/geometry/pattern-fill/pattern-fill.ts:21](https://github.com/visgl/luma.gl/blob/master/modules/shaders/src/modules/geometry/pattern-fill/pattern-fill.ts#L21)
 
 ## Type Declaration[​](#type-declaration "Direct link to Type Declaration")
 

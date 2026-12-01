@@ -4,7 +4,7 @@ Deprecated in v9.1
 
 caution
 
-The `picking` shader module in `@luma.gl/shaders/modules` is deprecated. It is retained as a legacy compatibility path for existing applications such as deck.gl, but it is frozen and will not gain new engine picking features. Applications that need the new index/color backend model should use the picking modules in `@luma.gl/engine`.
+The `picking` shader module in `@luma.gl/shaders/modules` is deprecated. It is retained as a legacy compatibility path for existing applications such as deck.gl, but it is frozen and will not gain new engine picking features. Applications that need the new index/color backend model should see the [GPU picking guide](https://luma.gl/next/docs/api-guide/engine/gpu-picking.md).
 
 Provides support for color-based picking.
 

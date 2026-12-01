@@ -152,6 +152,7 @@
 * [multisampledDepthInterval](https://luma.gl/next/docs/api-reference/generated/shaders/variables/multisampledDepthInterval.md)
 * [pathDash](https://luma.gl/next/docs/api-reference/generated/shaders/variables/pathDash.md)
 * [patternFill](https://luma.gl/next/docs/api-reference/generated/shaders/variables/patternFill.md)
+* [patternFillFunctions](https://luma.gl/next/docs/api-reference/generated/shaders/variables/patternFillFunctions.md)
 * [PBR\_ENVIRONMENT\_FRAGMENT\_GLSL](https://luma.gl/next/docs/api-reference/generated/shaders/variables/PBR_ENVIRONMENT_FRAGMENT_GLSL.md)
 * [PBR\_ENVIRONMENT\_FRAGMENT\_WGSL](https://luma.gl/next/docs/api-reference/generated/shaders/variables/PBR_ENVIRONMENT_FRAGMENT_WGSL.md)
 * [PBR\_TONE\_MAP\_MODE](https://luma.gl/next/docs/api-reference/generated/shaders/variables/PBR_TONE_MAP_MODE.md)
