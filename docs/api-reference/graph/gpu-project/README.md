@@ -58,7 +58,7 @@ const compiledGraph = graph.compile(device, {
 });
 ```
 
-The WebGPU program supports caller-owned encoding through `compiled.prepare()` with GPU-resident
+The WebGPU program supports caller-owned encoding through `compiledGraph.prepare()` with GPU-resident
 inputs. An operation configured with `format` and a CPU `projection` provider uses `run()`.
 The compiled graph exposes this distinction through `supportsCallerOwnedEncoding`.
 
@@ -487,7 +487,7 @@ for (const output of transform.projectBatches(cpuBatches)) {
 const graph = new GPUCommandGraph(device);
 graph.add(gpuProjectTable, {
   id: 'utm-table',
-  projection: prepared.compiledGraph,
+  projection: prepared.compiled,
   table: gpuTable,
   positions: 'coordinates', // packed uint32x4: x-low-word, x-high-word, y-low-word, y-high-word
   inputValidity: 'selected' // optional packed uint32: zero invalid, nonzero valid

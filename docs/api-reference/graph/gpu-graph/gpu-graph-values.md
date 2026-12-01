@@ -54,7 +54,7 @@ graph, and each run supplies the two vectors independently. For images, see
 [texture values and execution bindings](gpu-graph-textures.md).
 
 Compiler declarations such as `graph.compiler.vector(name, format, ...)` belong to
-[explicit compiler authoring](/docs/api-reference/experimental/gpu-core/gpu-graph#explicit-compiler-declarations). A vector's length and exact chunk boundaries normally
+[explicit compiler authoring](./gpu-graph-compilation.md#explicit-compiler-declarations). A vector's length and exact chunk boundaries normally
 come from execution bindings, so the same compiled graph can run on differently sized batches.
 Optional `{length, chunkLengths}` constraints are checked rather than used to repack inputs.
 
@@ -74,7 +74,7 @@ const compiledGraph = graph.compile(device, {
   outputLocations: {lengths: 'cpu'}
 });
 const {lengths} = await compiledGraph.run({inputs: {positions: positionsVector, scale: 2}});
-// lengths is a CPUVector<'float32'> whose arrays can outlive the compiledGraph graph.
+// lengths is a CPUVector<'float32'> whose arrays can outlive the compiled graph.
 compiledGraph.destroy();
 ```
 
@@ -136,7 +136,7 @@ pooling is introduced. Destroy the prepared execution after submission to releas
 
 ## Caller-owned encoding
 
-Read `compiled.supportsCallerOwnedEncoding` to choose between `prepare()` and `run()`.
+Read `compiledGraph.supportsCallerOwnedEncoding` to choose between `prepare()` and `run()`.
 This boolean describes the program and backend at compilation. An invocation that supplies
 a `CPUVector` input still requires asynchronous `run()`. JavaScript scalar inputs work
 with either path. Binding validation and resource lifetime rules apply to both.
@@ -148,14 +148,14 @@ with either path. Binding validation and resource lifetime rules apply to both.
 | Evaluator-backed `GPUSimpleGraph` | Use `run()`; evaluator scopes have their own submission API |
 
 
-`compiled.prepare(bindings)` binds one invocation, resolves dimensions, and allocates its
+`compiledGraph.prepare(bindings)` binds one invocation, resolves dimensions, and allocates its
 results and scratch. It does not encode commands or submit work. Each prepared execution
 can be encoded once into a caller-owned encoder:
 
 ```typescript
 import type {CommandEncoder} from '@luma.gl/core';
 
-const execution = compiled.prepare({
+const execution = compiledGraph.prepare({
   inputs: {positions: positionsVector, scale: 2}
 });
 let encoder: CommandEncoder | undefined;
@@ -189,7 +189,7 @@ An execution cannot be encoded twice, including after a failed encoding attempt.
 prepare another execution. Cancellation before encoding uses the same `destroy()` method;
 allocated outputs still belong to the caller and must also be destroyed when unused.
 
-`await compiled.run(bindings)` is the convenience path over preparation, encoding, submission,
+`await compiledGraph.run(bindings)` is the convenience path over preparation, encoding, submission,
 and scratch cleanup. On failure it also releases allocated outputs that it could not return;
 borrowed resources survive. Its promise does not imply GPU completion.
 
@@ -241,7 +241,7 @@ its contract. It must implement safe mutation in its lowering. The state name mu
 appear in `contract.outputs`, which is reserved for produced results.
 
 ```typescript
-await compiled.run({
+await compiledGraph.run({
   inputs: {deltaTime: 1 / 60},
   state: {positions: positionsVector}
 });
@@ -258,7 +258,7 @@ state. Use `graph.add(gpuCopy, {input: 'nextPositions', target: 'positions'})` a
 an expression result.
 
 For independent owned copies and explicit reset/cleanup, use
-`compiled.createState(bindings, {copy: true})` and pass the resulting `GPUGraphState` as `state`.
+`compiledGraph.createState(bindings, {copy: true})` and pass the resulting `GPUGraphState` as `state`.
 Borrowing remains the default.
 See [Mutable graph state](gpu-graph-state.md) for initialization, reset, ownership, and
 caller-owned encoding examples.
@@ -290,7 +290,7 @@ Callbacks return typed arrays (or explicit chunks), and execution allocates and 
 GPUVectors using the returned row counts. Multiple outputs can have different lengths,
 and lengths may change between runs without recompiling the authored graph.
 
-CPU-containing programs use asynchronous `compiled.run()`. GPU stages use the native
+CPU-containing programs use asynchronous `compiledGraph.run()`. GPU stages use the native
 GPUGraph compiler and submit before a CPU callback reads their outputs. Downstream
 stages resolve their dimensions only after the callback completes. The shared CPU executor
 handles readback and uploads; it does not lower CPU work to a GPU command node.

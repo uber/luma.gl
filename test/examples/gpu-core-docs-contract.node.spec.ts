@@ -96,7 +96,7 @@ describe('GPU module documentation contract', () => {
     expect(recipes).toContain('## Choose a recipe');
     expect(recipes).toContain('## Package a reusable operation');
     expect(recipes).toContain("source: 'cpu'");
-    expect(recipes).toContain('compiled.getExecutionPlan(budget');
+    expect(recipes).toContain('compiledGraph.getExecutionPlan(budget');
     expect(recipes).toMatch(
       /class VisibleItems[\s\S]*getCommandNodes\(\)[\s\S]*graph\.add\(new VisibleItems/
     );
@@ -108,6 +108,7 @@ describe('GPU module documentation contract', () => {
       ([route]) =>
         route.startsWith('api-reference/experimental/gpu-core/') &&
         ![
+          'gpu-graph', // Graph authoring overview, not an individual operation.
           'concepts',
           'recipes',
           'tutorial',
@@ -171,7 +172,7 @@ describe('GPU module documentation contract', () => {
           `${tab.href} must appear in docs/table-of-contents.json`
         ).toBe(true);
         const source = readFileSync(documentationPath!, 'utf8');
-        if (tab.href === '/docs/api-reference/graph') expect(source).toContain('# Graph');
+        if (tab.href === '/docs/api-reference/graph') expect(source).toContain('# @luma.gl/graph');
         else expect(source).toContain(`active="${tab.id}"`);
       }
     }
@@ -180,6 +181,7 @@ describe('GPU module documentation contract', () => {
   test('keeps operation headings in the canonical order', () => {
     for (const [route, filename] of graphDocumentsByRoute) {
       if (!route.startsWith('api-reference/experimental/gpu-core/')) continue;
+      if (route === 'api-reference/experimental/gpu-core/gpu-graph') continue;
       const source = readFileSync(filename, 'utf8');
       expect(source, `${filename} must introduce the operation`).toContain('## Overview');
 

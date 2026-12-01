@@ -263,14 +263,14 @@ export const FOUNDATION_DOCS_CATALOG = {
       tabs: [
         {id: 'shader-module', label: 'ShaderModule', href: '/docs/api-reference/shaders/shader-module'},
         {id: 'shader-plugin', label: 'ShaderPlugin', href: '/docs/api-reference/shaders/shader-plugin'},
-        {id: 'shader-assembler', label: 'Assembler', href: '/docs/api-reference/shaders/shader-assembler'},
-        {id: 'shader-conventions', label: 'Conventions', href: '/docs/api-reference/shaders/shader-conventions'}
+        {id: 'shader-assembler', label: 'Shader Assembler', href: '/docs/api-reference/shaders/shader-assembler'},
+        {id: 'shader-conventions', label: 'Shader Conventions', href: '/docs/api-reference/shaders/shader-conventions'}
       ]
     },
     execution: {
       label: 'Assembly and execution',
       tabs: [
-        {id: 'shader-assembler', label: 'Assembler', href: '/docs/api-reference/shaders/shader-assembler'},
+        {id: 'shader-assembler', label: 'Shader Assembler', href: '/docs/api-reference/shaders/shader-assembler'},
         {id: 'shader-info', label: 'Shader parsing', href: '/docs/api-reference/shaders/shader-info'},
         {id: 'wgsl-support', label: 'WGSL', href: '/docs/api-reference/shaders/wgsl-support'}
       ]

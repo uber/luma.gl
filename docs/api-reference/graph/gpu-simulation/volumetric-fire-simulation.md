@@ -117,7 +117,7 @@ import {GPUGraphFrame} from '@luma.gl/graph/gpu-graph';
 
 {
   using frame = new GPUGraphFrame(device.createCommandEncoder());
-  compiled.encode(frame.commandEncoder, {parameters: {fire: stepOptions}});
+  compiledGraph.encode(frame.commandEncoder, {parameters: {fire: stepOptions}});
   if (shouldPresent) frame.submit();
 }
 ```

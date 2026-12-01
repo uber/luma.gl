@@ -1,4 +1,5 @@
 ---
+sidebar_label: Texture values and bindings
 slug: /api-reference/graph/gpu-graph-textures
 ---
 

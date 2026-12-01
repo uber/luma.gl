@@ -40,8 +40,8 @@ containing three float32 rows: `[1, 2, 3]`. The [executable walkthrough](https:/
 includes the upload, readback, and cleanup on failure.
 
 ```typescript
-const compiled = graph.compile(device, {outputs: {result: {type: 'vector', format: 'float32'}}});
-const {result} = await compiled.run({inputs: {values, scale: 2}});
+const compiledGraph = graph.compile(device, {outputs: {result: {type: 'vector', format: 'float32'}}});
+const {result} = await compiledGraph.run({inputs: {values, scale: 2}});
 try {
   const chunk = result.data[0];
   const bytes = await chunk.buffer.readAsync(chunk.byteOffset, 12);
@@ -52,7 +52,7 @@ try {
 ```
 
 On this GPU-only path, `run()` submits the work. Reading the bytes waits for the result.
-Keep `compiled` and `values` for the second invocation below.
+Keep `compiledGraph` and `values` for the second invocation below.
 
 ## 3. Understand ownership
 
@@ -102,14 +102,14 @@ TypeScript projects can include `ESNext.Disposable` in their compiler libraries.
 Use the same compiled graph and input vector with a new scale. Here a buffer copy
 stands in for the next consumer in a frame. Both commands use the caller's encoder.
 When accepting a compiled graph from another component, check
-`compiled.supportsCallerOwnedEncoding` before preparing it. If false, use
-`await compiled.run(bindings)` and consume the returned outputs after it resolves.
+`compiledGraph.supportsCallerOwnedEncoding` before preparing it. If false, use
+`await compiledGraph.run(bindings)` and consume the returned outputs after it resolves.
 
 ```typescript
 import {Buffer} from '@luma.gl/core';
 
 const readback = device.createBuffer({byteLength: 12, usage: Buffer.MAP_READ | Buffer.COPY_DST});
-const execution = compiled.prepare({inputs: {values, scale: 3}});
+const execution = compiledGraph.prepare({inputs: {values, scale: 3}});
 const encoder = device.createCommandEncoder();
 execution.encode(encoder);
 const chunk = execution.outputs.result.data[0];
@@ -127,7 +127,7 @@ const bytes = await readback.readAsync();
 // new Float32Array(bytes.buffer, bytes.byteOffset, 3) contains [4, 7, 10].
 readback.destroy();
 values.destroy();
-compiled.destroy();
+compiledGraph.destroy();
 ```
 
 If encoding fails, discard the unsubmitted encoder before releasing execution scratch and the

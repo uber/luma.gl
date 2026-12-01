@@ -343,7 +343,7 @@ empty chunks. Outputs preserve that topology. The implementation never merges or
 input chunks. Execution rejects incompatible boundaries instead of copying them implicitly.
 
 `compile(device, {outputs})` selects the results to retain. For operation-defined results the default selects terminal results. Returned allocated vectors belong to the caller and survive another run or
-`compiled.destroy()`. Unselected intermediate storage is released after execution. Input
+`compiledGraph.destroy()`. Unselected intermediate storage is released after execution. Input
 vectors remain caller-owned.
 
 To supply output storage, pass `run(bindings, {outputTargets: {transformed: destination}})`.

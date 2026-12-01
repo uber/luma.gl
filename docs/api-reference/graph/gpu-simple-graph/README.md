@@ -5,7 +5,7 @@ slug: /api-reference/graph/gpu-simple-graph
 # GPUSimpleGraph
 
 `@luma.gl/graph/gpu-simple-graph` provides portable expression and transfer execution and the lazy evaluator
-API on WebGL and WebGPU. Evaluator operations and their fusion/caching behavior remain available.
+API on WebGL and WebGPU. Use [GPU Evaluators](./gpu-data-evaluator.md) to transform a single data chunk with `GPUDataEvaluator` or apply the same transform to the chunks of a column with `GPUVectorEvaluator`.
 
 For a reusable WebGPU program that mixes expressions and custom lowerings, see the
 [GPUGraph walkthrough](../gpu-graph/getting-started.md).
@@ -30,8 +30,8 @@ to declare external inputs, add a
 Expressions and shared [upload/copy operations](../gpu-graph/gpu-transfer-operations.md) infer their results; callers need not declare intermediates.
 On WebGPU, reusable programs also support [texture bindings](../gpu-graph/gpu-graph-textures.md) and
 [fullscreen shader passes](../gpu-graph/gpu-fullscreen-draw-operation.md). Texture-copy/shader-pass programs
-report `compiled.supportsCallerOwnedEncoding === true` and support synchronous `prepare()`; mixed evaluator programs use `run()`.
-Supply actual inputs with `compiled.run({inputs})`. Vector lengths can change between runs.
+report `compiledGraph.supportsCallerOwnedEncoding === true` and support synchronous `prepare()`; mixed evaluator programs use `run()`.
+Supply actual inputs with `compiledGraph.run({inputs})`. Vector lengths can change between runs.
 See [Graph inputs, results, and state](../gpu-graph/gpu-graph-values.md); use `GPUGraph.addState()` when a program needs persistent mutable vectors.
 The expression reference documents the shared interface with `GPUGraph`, supported syntax,
 and caller-owned output results. The evaluator-based APIs below remain available unchanged.
@@ -87,7 +87,7 @@ graph.addValue('scaled', chunks);
 ```
 
 Use `new GPUSimpleGraphValueOperation({id, value})` when composing with operation arrays
-or shared composite groups. `compiled.outputs` and `addEvaluator()` remain compatibility
+or shared composite groups. `compiledGraph.outputs` and `addEvaluator()` remain compatibility
 interfaces for existing evaluator users; new consumers use the GPUVectors returned by `run()`.
 Evaluator exports remain supported. Evaluator recipes can invalidate changed input contents
 and rebind render resources without rebuilding; changing evaluator input layouts still requires
@@ -120,7 +120,7 @@ Upload inputs use the existing array layout rules: optional `type`, `size`, `nor
 and byte `offset`/`stride`. Typed arrays are borrowed until materialization;
 plain arrays are converted during compilation. Compilation allocates no GPU storage.
 Repeated runs use cached results. After editing a borrowed typed array, call
-`compiled.invalidate([inputId])` before the next run. Plain arrays are copied at compilation;
+`compiledGraph.invalidate([inputId])` before the next run. Plain arrays are copied at compilation;
 rebuild for changes to those arrays or to the input layout. Uploads can issue immediate queue writes even
 inside a scope; cancellation does not undo those writes.
 
@@ -184,10 +184,10 @@ API does not yet register evaluator passes as full GPUCommandGraph resource-awar
 
 ## Inspection and composition
 
-`compiled.nodes` is built from GPGPU's evaluator inspection snapshots, with named output
+`compiledGraph.nodes` is built from GPGPU's evaluator inspection snapshots, with named output
 IDs and vector collection nodes added by SimpleGraph. Shared dependencies appear once,
 formats come from the shared decoder, and inspection never executes or reads back GPU
-work. `compiled.outputNodes` maps selected names to nodes. `operationTree` retains authored
+work. `compiledGraph.outputNodes` maps selected names to nodes. `operationTree` retains authored
 semantic groups; fused evaluator dependencies can differ from that authored tree.
 
 Existing `GPUSimpleGraphOperation` and `addEvaluator()` remain available for wrapping
@@ -266,7 +266,7 @@ backend imports. Render-only graphs do not need evaluator backend registration.
 Publish an input with `addValue('positions', GPUSimpleGraphValue.upload(typedArray))`
 or `GPUSimpleGraphValue.fromGPUData(chunk)`, then reference that value from your
 expressions. After changing the original typed array or writing to the borrowed GPU
-buffer, call `compiled.invalidate(['positions'])`. The next run recomputes only the
+buffer, call `compiledGraph.invalidate(['positions'])`. The next run recomputes only the
 reachable dependent results. Unrelated cached outputs keep their existing buffers.
 External semantic vector bindings are addressable by their GPUGraph input IDs too.
 

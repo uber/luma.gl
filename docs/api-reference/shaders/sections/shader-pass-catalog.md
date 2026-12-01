@@ -1,4 +1,6 @@
-# Shader Pass Catalog
+# Effects
+
+These effects are exported by [`@luma.gl/engine/effects`](../../effects/README.md). Choose a category to find an effect and its parameters.
 
 - [Color and Tone](color-and-tone.md)
 - [Blur, Bloom and Focus](blur-bloom-and-focus.md)

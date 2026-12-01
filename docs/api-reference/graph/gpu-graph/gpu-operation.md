@@ -1,4 +1,5 @@
 ---
+sidebar_label: Operation definitions and contracts
 slug: /api-reference/graph/gpu-operation
 ---
 

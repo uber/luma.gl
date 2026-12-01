@@ -329,7 +329,7 @@ for await (const encodedBatch of source.readPages({
 
   // Add table, filtering, rendering, or readback operations that consume decodedBatch.pages.
   const compiledGraph = graph.compile();
-  // Encode and submit the compiledGraph graph, then destroy compiledGraph and inputBuffer when finished.
+  // Encode and submit the compiled graph, then destroy compiledGraph and inputBuffer when finished.
 }
 ```
 

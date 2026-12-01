@@ -383,17 +383,7 @@
               "id": "tutorials/shader-modules"
             }
           },
-          {
-            "type": "category",
-            "label": "Conventions and portability",
-            "items": [
-              "api-reference/shaders/wgsl-support"
-            ],
-            "link": {
-              "type": "doc",
-              "id": "api-reference/shaders/shader-conventions"
-            }
-          },
+          "api-reference/shaders/shader-conventions",
           "api-guide/shaders/writing-portable-shaders",
           "api-guide/shaders/cookbook",
           "api-guide/shaders/shader-passes",
@@ -403,20 +393,20 @@
       },
       {
         "type": "category",
-        "label": "Core APIs",
-        "items": [
-          "api-reference/shaders/shader-plugin",
-          "api-reference/shaders/shader-assembler",
-          "api-reference/shaders/shader-info"
-        ],
+        "label": ". (package root)",
         "link": {
           "type": "doc",
-          "id": "api-reference/shaders/shader-module"
-        }
+          "id": "api-reference/shaders/entry-points/root"
+        },
+        "items": [
+          "api-reference/shaders/shader-assembler",
+          "api-reference/shaders/shader-module",
+          "api-reference/shaders/shader-plugin"
+        ]
       },
       {
         "type": "category",
-        "label": "Shader Module Catalog",
+        "label": "Shader Modules",
         "items": [
           {
             "type": "category",
@@ -477,125 +467,25 @@
       },
       {
         "type": "category",
-        "label": "Shader Pass Catalog",
-        "items": [
-          {
-            "type": "category",
-            "label": "Color and Tone",
-            "items": [
-              "api-reference/shaders/shader-passes/image-processing",
-              "api-reference/shaders/shader-passes/brightness-contrast",
-              "api-reference/shaders/shader-passes/hue-saturation",
-              "api-reference/shaders/shader-passes/sepia",
-              "api-reference/shaders/shader-passes/vibrance",
-              "api-reference/shaders/shader-passes/tone-mapping",
-              "api-reference/shaders/shader-passes/hdr-auto-exposure"
-            ],
-            "link": {
-              "type": "doc",
-              "id": "api-reference/shaders/sections/color-and-tone"
-            }
-          },
-          {
-            "type": "category",
-            "label": "Blur, Bloom and Focus",
-            "items": [
-              "api-reference/shaders/shader-passes/bloom",
-              "api-reference/shaders/shader-passes/gaussian-blur",
-              "api-reference/shaders/shader-passes/triangle-blur",
-              "api-reference/shaders/shader-passes/tilt-shift",
-              "api-reference/shaders/shader-passes/zoom-blur",
-              "api-reference/shaders/shader-passes/depth-of-field",
-              "api-reference/shaders/shader-passes/depth-aware-blur"
-            ],
-            "link": {
-              "type": "doc",
-              "id": "api-reference/shaders/sections/blur-bloom-and-focus"
-            }
-          },
-          {
-            "type": "category",
-            "label": "Temporal and Antialiasing",
-            "items": [
-              "api-reference/shaders/shader-passes/persistence",
-              "api-reference/shaders/shader-passes/fxaa",
-              "api-reference/shaders/shader-passes/temporal-antialiasing",
-              "api-reference/shaders/shader-passes/camera-reprojection-antialiasing",
-              "api-reference/shaders/shader-passes/motion-blur"
-            ],
-            "link": {
-              "type": "doc",
-              "id": "api-reference/shaders/sections/temporal-and-antialiasing"
-            }
-          },
-          {
-            "type": "category",
-            "label": "Lighting and Visibility",
-            "items": [
-              "api-reference/shaders/shader-passes/ssao",
-              "api-reference/shaders/shader-passes/gtao",
-              "api-reference/shaders/shader-passes/screen-space-global-illumination",
-              "api-reference/shaders/shader-passes/screen-space-reflections",
-              "api-reference/shaders/shader-passes/outlines",
-              "api-reference/shaders/shader-passes/volumetric-fog",
-              "api-reference/shaders/shader-passes/clustered-volumetric-lighting"
-            ],
-            "link": {
-              "type": "doc",
-              "id": "api-reference/shaders/sections/lighting-and-visibility"
-            }
-          },
-          {
-            "type": "category",
-            "label": "Stylization",
-            "items": [
-              "api-reference/shaders/shader-passes/color-halftone",
-              "api-reference/shaders/shader-passes/dot-screen",
-              "api-reference/shaders/shader-passes/edge-work",
-              "api-reference/shaders/shader-passes/hexagonal-pixelate"
-            ],
-            "link": {
-              "type": "doc",
-              "id": "api-reference/shaders/sections/stylization"
-            }
-          },
-          {
-            "type": "category",
-            "label": "Detail and finishing",
-            "items": [
-              "api-reference/shaders/shader-passes/ink",
-              "api-reference/shaders/shader-passes/noise",
-              "api-reference/shaders/shader-passes/vignette",
-              "api-reference/shaders/shader-passes/denoise"
-            ],
-            "link": {
-              "type": "doc",
-              "id": "api-reference/shaders/sections/detail-and-finishing"
-            }
-          },
-          {
-            "type": "category",
-            "label": "Warp and Lens",
-            "items": [
-              "api-reference/shaders/shader-passes/bulge-pinch",
-              "api-reference/shaders/shader-passes/magnify",
-              "api-reference/shaders/shader-passes/swirl"
-            ],
-            "link": {
-              "type": "doc",
-              "id": "api-reference/shaders/sections/warp-and-lens"
-            }
-          }
-        ],
+        "label": "/glsl",
         "link": {
           "type": "doc",
-          "id": "api-reference/shaders/sections/shader-pass-catalog"
-        }
+          "id": "api-reference/shaders/entry-points/glsl"
+        },
+        "items": [
+          "api-reference/shaders/shader-info"
+        ]
       },
       {
-        "type": "doc",
-        "label": "/glsl",
-        "id": "api-reference/shaders/entry-points/glsl"
+        "type": "category",
+        "label": "/wgsl",
+        "link": {
+          "type": "doc",
+          "id": "api-reference/shaders/entry-points/wgsl"
+        },
+        "items": [
+          "api-reference/shaders/wgsl-support"
+        ]
       },
       {
         "type": "doc",
@@ -603,9 +493,9 @@
         "id": "api-reference/shaders/entry-points/types"
       },
       {
-        "type": "doc",
-        "label": "/wgsl",
-        "id": "api-reference/shaders/entry-points/wgsl"
+        "type": "link",
+        "label": "Effects",
+        "href": "/docs/api-reference/shaders/sections/shader-pass-catalog"
       }
     ],
     "link": {
@@ -619,43 +509,63 @@
     "items": [
       {
         "type": "category",
-        "label": "Foundations",
+        "label": "Guide",
         "link": {
           "type": "doc",
-          "id": "api-reference/graph/foundations"
+          "id": "api-guide/gpu/gpgpu"
         },
         "items": [
           {
             "type": "category",
-            "label": "Guide",
+            "label": "Simple Computations",
+            "items": [
+              "tutorials/transform-feedback"
+            ],
             "link": {
               "type": "doc",
-              "id": "api-guide/gpu/gpgpu"
-            },
+              "id": "tutorials/transform"
+            }
+          },
+          {
+            "type": "doc",
+            "label": "GPU Evaluations",
+            "id": "api-guide/gpu/gpu-evaluations"
+          },
+          {
+            "type": "category",
+            "label": "GPU Graph",
             "items": [
+              "api-reference/graph/gpu-graph/getting-started",
+              "api-reference/graph/gpu-graph/gpu-graph-cookbook",
+              "api-reference/graph/gpu-graph/data-flow",
+              "api-guide/gpu/batch-semantics",
+              "api-reference/graph/gpu-graph/gpu-graph-values",
+              "api-reference/graph/gpu-graph/gpu-graph-state",
+              "api-reference/graph/gpu-graph/gpu-graph-textures",
+              "api-reference/graph/gpu-graph/gpu-graph-compilation",
+              "api-reference/graph/gpu-graph/debugging",
               {
                 "type": "category",
-                "label": "Simple Computations",
-                "items": [
-                  "tutorials/transform-feedback"
-                ],
+                "label": "Writing operations",
                 "link": {
                   "type": "doc",
-                  "id": "tutorials/transform"
-                }
-              },
-              {
-                "type": "doc",
-                "label": "GPU Evaluations",
-                "id": "api-guide/gpu/gpu-evaluations"
+                  "id": "api-reference/graph/gpu-graph/operation-lowering-contract"
+                },
+                "items": [
+                  "api-reference/graph/gpu-graph/operation-naming",
+                  "api-reference/graph/gpu-graph/gpu-graph-lowering"
+                ]
               },
               {
                 "type": "category",
-                "label": "GPU Graph",
+                "label": "Command graph execution",
+                "link": {
+                  "type": "doc",
+                  "id": "api-reference/graph/gpu-graph/concepts"
+                },
                 "items": [
                   "api-reference/graph/gpu-graph/webgpu-foundations",
                   "api-reference/graph/gpu-graph/execution-techniques",
-                  "api-guide/gpu/batch-semantics",
                   {
                     "type": "category",
                     "label": "Examples",
@@ -667,136 +577,126 @@
                       "id": "api-reference/graph/gpu-graph/tutorial"
                     }
                   }
-                ],
-                "link": {
-                  "type": "doc",
-                  "id": "api-reference/graph/gpu-graph/concepts"
-                }
-              },
-              {
-                "type": "category",
-                "label": "Data processing",
-                "items": [
-                  "api-guide/gpu/gpu-tables",
-                  "api-guide/gpu/tabular-data-in-wgsl"
-                ],
-                "link": {
-                  "type": "doc",
-                  "id": "api-guide/gpu/gpu-data-processing"
-                }
-              }
-            ]
-          },
-          {
-            "type": "category",
-            "label": "/gpu-graph",
-            "link": {
-              "type": "doc",
-              "id": "api-reference/graph/gpu-graph/README"
-            },
-            "items": [
-              "api-reference/graph/gpu-graph/getting-started",
-              "api-reference/graph/gpu-graph/gpu-graph-values",
-              "api-reference/graph/gpu-graph/gpu-graph-state",
-              "api-reference/graph/gpu-graph/data-flow",
-              "api-reference/graph/gpu-graph/gpu-graph-textures",
-              "api-reference/graph/gpu-graph/gpu-fullscreen-draw-operation",
-              "api-reference/graph/gpu-graph/gpu-expression-operation",
-              "api-reference/graph/gpu-graph/gpu-transfer-operations",
-              "api-reference/graph/gpu-graph/gpu-compaction-operation",
-              "api-reference/graph/gpu-graph/gpu-operation",
-              "api-reference/graph/gpu-graph/operation-naming",
-              "api-reference/graph/gpu-graph/operation-lowering-contract",
-              "api-reference/graph/gpu-graph/gpu-operation-metadata",
-              "api-reference/graph/gpu-graph/gpu-control-flow-operation",
-              "api-reference/graph/gpu-graph/gpu-operation-lowering",
-              "api-reference/graph/gpu-graph/gpu-graph",
-              "api-reference/graph/gpu-graph/gpu-graph-lowering",
-              "api-reference/graph/gpu-graph/gpu-command-graph",
-              "api-reference/graph/gpu-graph/debugging",
-              {
-                "type": "category",
-                "label": "Kernels and execution",
-                "link": {
-                  "type": "doc",
-                  "id": "api-reference/graph/gpu-graph/kernels"
-                },
-                "items": [
-                  "api-reference/graph/gpu-graph/gpu-readback-ring",
-                  "api-reference/graph/gpu-graph/kernel",
-                  "api-reference/graph/gpu-graph/render-kernel"
                 ]
               }
-            ]
-          },
-          {
-            "type": "category",
-            "label": "/gpu-simple-graph",
-            "link": {
-              "type": "doc",
-              "id": "api-reference/graph/gpu-simple-graph/README"
-            },
-            "items": [
-              "api-reference/graph/gpu-simple-graph/gpu-evaluation",
-              "api-reference/graph/gpu-simple-graph/gpu-data-evaluator",
-              "api-reference/graph/gpu-simple-graph/operations",
-              "api-reference/graph/gpu-simple-graph/clean-evaluate",
-              "api-reference/graph/gpu-simple-graph/custom-operation"
-            ]
-          },
-          {
-            "type": "category",
-            "label": "/gpu-data",
-            "link": {
-              "type": "doc",
-              "id": "api-reference/graph/gpu-data/README"
-            },
-            "items": [
-              "api-reference/graph/gpu-data/gpu-constant",
-              "api-reference/graph/gpu-data/gpu-vector",
-              "api-reference/graph/gpu-data/gpu-data",
-              "api-reference/graph/gpu-data/gpu-data-view",
-              "api-reference/graph/gpu-data/gpu-vector-format",
-              {
-                "type": "category",
-                "label": "Tables",
-                "items": [
-                  "api-reference/graph/gpu-data/gpu-table-structure",
-                  "api-reference/graph/gpu-data/gpu-table-lifecycle",
-                  "api-reference/graph/gpu-data/gpu-table",
-                  "api-reference/graph/gpu-data/gpu-record-batch",
-                  "api-reference/graph/gpu-data/gpu-schema",
-                  "api-reference/graph/gpu-data/gpu-input-schema",
-                  "api-reference/graph/gpu-data/gpu-table-shader-bindings",
-                  "api-reference/graph/gpu-data/gpu-table-buffer-planner"
-                ],
-                "link": {
-                  "type": "doc",
-                  "id": "api-reference/graph/gpu-data/tables"
-                }
-              }
-            ]
-          },
-          {
-            "type": "category",
-            "label": "/arrow",
-            "items": [
-              "api-reference/graph/arrow/arrow-representations",
-              "api-reference/graph/arrow/arrow-conversion",
-              "api-reference/graph/arrow/supported-arrow-types",
-              "api-reference/graph/arrow/deck-target-api",
-              "api-reference/graph/arrow/arrow-utils"
             ],
             "link": {
               "type": "doc",
-              "id": "api-reference/graph/arrow/README"
+              "id": "api-reference/graph/gpu-graph/gpu-graph"
+            }
+          },
+          {
+            "type": "category",
+            "label": "Data processing",
+            "items": [
+              "api-guide/gpu/gpu-tables",
+              "api-guide/gpu/tabular-data-in-wgsl"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-guide/gpu/gpu-data-processing"
             }
           }
         ]
       },
       {
         "type": "category",
-        "label": "Compute libraries",
+        "label": "/gpu-data",
+        "link": {
+          "type": "doc",
+          "id": "api-reference/graph/gpu-data/README"
+        },
+        "items": [
+          "api-reference/graph/gpu-data/gpu-constant",
+          "api-reference/graph/gpu-data/gpu-vector",
+          "api-reference/graph/gpu-data/gpu-data",
+          "api-reference/graph/gpu-data/gpu-data-view",
+          "api-reference/graph/gpu-data/gpu-vector-format",
+          {
+            "type": "category",
+            "label": "Tables",
+            "items": [
+              "api-reference/graph/gpu-data/gpu-table-structure",
+              "api-reference/graph/gpu-data/gpu-table-lifecycle",
+              "api-reference/graph/gpu-data/gpu-table",
+              "api-reference/graph/gpu-data/gpu-record-batch",
+              "api-reference/graph/gpu-data/gpu-schema",
+              "api-reference/graph/gpu-data/gpu-input-schema",
+              "api-reference/graph/gpu-data/gpu-table-shader-bindings",
+              "api-reference/graph/gpu-data/gpu-table-buffer-planner"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/graph/gpu-data/tables"
+            }
+          }
+        ]
+      },
+      {
+        "type": "category",
+        "label": "/gpu-graph",
+        "link": {
+          "type": "doc",
+          "id": "api-reference/graph/gpu-graph/README"
+        },
+        "items": [
+          "api-reference/graph/gpu-graph/gpu-fullscreen-draw-operation",
+          "api-reference/graph/gpu-graph/gpu-expression-operation",
+          "api-reference/graph/gpu-graph/gpu-transfer-operations",
+          "api-reference/graph/gpu-graph/gpu-compaction-operation",
+          "api-reference/graph/gpu-graph/gpu-operation",
+          "api-reference/graph/gpu-graph/gpu-operation-metadata",
+          "api-reference/graph/gpu-graph/gpu-control-flow-operation",
+          "api-reference/graph/gpu-graph/gpu-operation-lowering",
+          "api-reference/graph/gpu-graph/gpu-command-graph",
+          {
+            "type": "category",
+            "label": "Kernels and execution",
+            "link": {
+              "type": "doc",
+              "id": "api-reference/graph/gpu-graph/kernels"
+            },
+            "items": [
+              "api-reference/graph/gpu-graph/gpu-readback-ring",
+              "api-reference/graph/gpu-graph/kernel",
+              "api-reference/graph/gpu-graph/render-kernel"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "category",
+        "label": "/gpu-simple-graph",
+        "link": {
+          "type": "doc",
+          "id": "api-reference/graph/gpu-simple-graph/README"
+        },
+        "items": [
+          "api-reference/graph/gpu-simple-graph/gpu-evaluation",
+          "api-reference/graph/gpu-simple-graph/gpu-data-evaluator",
+          "api-reference/graph/gpu-simple-graph/operations",
+          "api-reference/graph/gpu-simple-graph/clean-evaluate",
+          "api-reference/graph/gpu-simple-graph/custom-operation"
+        ]
+      },
+      {
+        "type": "category",
+        "label": "/arrow",
+        "items": [
+          "api-reference/graph/arrow/arrow-representations",
+          "api-reference/graph/arrow/arrow-conversion",
+          "api-reference/graph/arrow/supported-arrow-types",
+          "api-reference/graph/arrow/deck-target-api",
+          "api-reference/graph/arrow/arrow-utils"
+        ],
+        "link": {
+          "type": "doc",
+          "id": "api-reference/graph/arrow/README"
+        }
+      },
+      {
+        "type": "category",
+        "label": "GPU Graph Modules",
         "link": {
           "type": "doc",
           "id": "api-reference/graph/compute-libraries"
@@ -1529,9 +1429,131 @@
         "id": "api-reference/engine/entry-points/arrow"
       },
       {
-        "type": "doc",
-        "id": "api-reference/effects/README",
-        "label": "/effects"
+        "type": "category",
+        "label": "/effects",
+        "link": {
+          "type": "doc",
+          "id": "api-reference/effects/README"
+        },
+        "items": [
+          {
+            "type": "category",
+            "label": "Effects",
+            "items": [
+              {
+                "type": "category",
+                "label": "Color and Tone",
+                "items": [
+                  "api-reference/shaders/shader-passes/image-processing",
+                  "api-reference/shaders/shader-passes/brightness-contrast",
+                  "api-reference/shaders/shader-passes/hue-saturation",
+                  "api-reference/shaders/shader-passes/sepia",
+                  "api-reference/shaders/shader-passes/vibrance",
+                  "api-reference/shaders/shader-passes/tone-mapping",
+                  "api-reference/shaders/shader-passes/hdr-auto-exposure"
+                ],
+                "link": {
+                  "type": "doc",
+                  "id": "api-reference/shaders/sections/color-and-tone"
+                }
+              },
+              {
+                "type": "category",
+                "label": "Blur, Bloom and Focus",
+                "items": [
+                  "api-reference/shaders/shader-passes/bloom",
+                  "api-reference/shaders/shader-passes/gaussian-blur",
+                  "api-reference/shaders/shader-passes/triangle-blur",
+                  "api-reference/shaders/shader-passes/tilt-shift",
+                  "api-reference/shaders/shader-passes/zoom-blur",
+                  "api-reference/shaders/shader-passes/depth-of-field",
+                  "api-reference/shaders/shader-passes/depth-aware-blur"
+                ],
+                "link": {
+                  "type": "doc",
+                  "id": "api-reference/shaders/sections/blur-bloom-and-focus"
+                }
+              },
+              {
+                "type": "category",
+                "label": "Temporal and Antialiasing",
+                "items": [
+                  "api-reference/shaders/shader-passes/persistence",
+                  "api-reference/shaders/shader-passes/fxaa",
+                  "api-reference/shaders/shader-passes/temporal-antialiasing",
+                  "api-reference/shaders/shader-passes/camera-reprojection-antialiasing",
+                  "api-reference/shaders/shader-passes/motion-blur"
+                ],
+                "link": {
+                  "type": "doc",
+                  "id": "api-reference/shaders/sections/temporal-and-antialiasing"
+                }
+              },
+              {
+                "type": "category",
+                "label": "Lighting and Visibility",
+                "items": [
+                  "api-reference/shaders/shader-passes/ssao",
+                  "api-reference/shaders/shader-passes/gtao",
+                  "api-reference/shaders/shader-passes/screen-space-global-illumination",
+                  "api-reference/shaders/shader-passes/screen-space-reflections",
+                  "api-reference/shaders/shader-passes/outlines",
+                  "api-reference/shaders/shader-passes/volumetric-fog",
+                  "api-reference/shaders/shader-passes/clustered-volumetric-lighting"
+                ],
+                "link": {
+                  "type": "doc",
+                  "id": "api-reference/shaders/sections/lighting-and-visibility"
+                }
+              },
+              {
+                "type": "category",
+                "label": "Stylization",
+                "items": [
+                  "api-reference/shaders/shader-passes/color-halftone",
+                  "api-reference/shaders/shader-passes/dot-screen",
+                  "api-reference/shaders/shader-passes/edge-work",
+                  "api-reference/shaders/shader-passes/hexagonal-pixelate"
+                ],
+                "link": {
+                  "type": "doc",
+                  "id": "api-reference/shaders/sections/stylization"
+                }
+              },
+              {
+                "type": "category",
+                "label": "Detail and finishing",
+                "items": [
+                  "api-reference/shaders/shader-passes/ink",
+                  "api-reference/shaders/shader-passes/noise",
+                  "api-reference/shaders/shader-passes/vignette",
+                  "api-reference/shaders/shader-passes/denoise"
+                ],
+                "link": {
+                  "type": "doc",
+                  "id": "api-reference/shaders/sections/detail-and-finishing"
+                }
+              },
+              {
+                "type": "category",
+                "label": "Warp and Lens",
+                "items": [
+                  "api-reference/shaders/shader-passes/bulge-pinch",
+                  "api-reference/shaders/shader-passes/magnify",
+                  "api-reference/shaders/shader-passes/swirl"
+                ],
+                "link": {
+                  "type": "doc",
+                  "id": "api-reference/shaders/sections/warp-and-lens"
+                }
+              }
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/shaders/sections/shader-pass-catalog"
+            }
+          }
+        ]
       },
       {
         "type": "category",
@@ -1851,7 +1873,7 @@
   },
   {
     "type": "category",
-    "label": "@luma.gl/slang",
+    "label": "@luma.gl/slang 🧪",
     "items": [
       "api-reference/slang/reflection",
       {

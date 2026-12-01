@@ -6,15 +6,11 @@ import {DocumentationContract} from '@site/src/components/docs/foundation-docs';
 
 <ShadersDocsTabs active="shader-module" />
 
-`ShaderModule` is the reusable shader feature descriptor used by
-`@luma.gl/shaders`. A module may contribute WGSL and/or GLSL source,
-shader-facing uniform descriptors, resource bindings, dependencies, and defines.
+`ShaderModule` lets applications define reusable shader functionality. Applications pass shader modules to the [`ShaderAssembler`](/docs/api-reference/shaders/shader-assembler) directly or through engine classes such as [`Model`](/docs/api-reference/engine/model) and [`Computation`](/docs/api-reference/engine/compute/computation).
 
-`ShaderModule`s are used by [`ShaderAssembler`](/docs/api-reference/shaders/shader-assembler)
-and engine classes such as [`Model`](/docs/api-reference/engine/model) and
-[`Computation`](/docs/api-reference/engine/compute/computation). The assembler
-resolves dependencies, prepends module source, and returns
-assembled source plus a combined uniform getter.
+A shader module can provide WGSL or GLSL source code (or both), shader-facing uniform descriptors, resource bindings, dependencies, and defines.
+
+The assembler resolves dependencies, prepends module source, and returns the assembled source and a combined uniform getter.
 
 For the composition model, see
 [Shader Assembly](/docs/api-guide/shaders/shader-assembly).

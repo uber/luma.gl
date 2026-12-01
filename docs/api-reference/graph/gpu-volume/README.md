@@ -109,7 +109,7 @@ Threshold validity distinguishes nodata from valid background. Pass it to morpho
 voxels stay missing. With `noDataPolicy: 'ignore'`, a valid voxel can still use its other
 neighbors. Inspect `converged` and `overflow` before using the measurements.
 
-Use `compiled.prepare({inputs})` to record the same pipeline into a caller-owned encoder.
+Use `compiledGraph.prepare({inputs})` to record the same pipeline into a caller-owned encoder.
 Add threshold and morphology within a GPU conditional using
 `scope.add(gpuVolumeThreshold, props)` and `scope.add(gpuVolumeMorphology, props)`. Declare their output values
 before adding the conditional. Supply an execution binding for any destination that a later pass

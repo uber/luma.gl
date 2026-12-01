@@ -1,6 +1,6 @@
 # Color and Tone
 
-- [Shader Pass Catalog](../shader-passes/image-processing.mdx)
+- [Image-processing effects](../shader-passes/image-processing.mdx)
 - [Brightness and Contrast](../shader-passes/brightness-contrast.mdx)
 - [Hue and Saturation](../shader-passes/hue-saturation.mdx)
 - [Sepia](../shader-passes/sepia.mdx)

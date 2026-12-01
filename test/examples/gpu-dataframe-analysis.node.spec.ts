@@ -52,7 +52,7 @@ describe('GPU Dataframe documentation and opt-in Arrow benchmark integration', (
         (entry): entry is DocumentationCategory =>
           typeof entry !== 'string' &&
           entry.type === 'category' &&
-          entry.label === 'Compute libraries'
+          entry.label === 'GPU Graph Modules'
       )
       ?.items.find(entry => typeof entry !== 'string' && entry.label === '/gpu-dataframe');
     expect(dataframesCategory).toBeDefined();

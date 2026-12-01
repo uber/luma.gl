@@ -121,9 +121,7 @@ props, adding injection targets, injecting source, composing dependencies, creat
 
 <FoundationAPIIndex module="shaders" />
 
-Keep the [shader module catalog](/docs/api-reference/shaders/shader-modules/random) and
-[shader pass catalog](/docs/api-reference/shaders/shader-passes/image-processing) separate
-from the teaching path; use them after choosing the relevant descriptor family.
+Browse [Shader Modules](sections/shader-module-catalog.md) for reusable shader functionality and [Effects](sections/shader-pass-catalog.md) for image-processing passes.
 
 ## Limits and compatibility
 

@@ -208,12 +208,23 @@ describe('experimental GPU module naming', () => {
       ]);
       const sections =
         moduleName === 'graph'
-          ? packageSection?.items.flatMap(group => (typeof group === 'string' ? [] : group.items))
+          ? packageSection?.items.flatMap(group =>
+              typeof group !== 'string' && group.label === 'GPU Graph Modules'
+                ? group.items
+                : [group]
+            )
           : packageSection?.items;
       if (moduleName === 'graph') {
         expect(
           packageSection?.items.map(group => (typeof group === 'string' ? group : group.label))
-        ).toEqual(['Foundations', 'Compute libraries']);
+        ).toEqual([
+          'Guide',
+          '/gpu-data',
+          '/gpu-graph',
+          '/gpu-simple-graph',
+          '/arrow',
+          'GPU Graph Modules'
+        ]);
       }
       for (const subpath of Object.keys(manifest.exports).filter(key => key.startsWith('./'))) {
         const [parent, nested] = subpath.slice(2).split('/');

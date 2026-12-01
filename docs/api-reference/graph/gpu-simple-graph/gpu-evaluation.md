@@ -1,16 +1,55 @@
 ---
 slug: /api-reference/graph/gpu-evaluation
-title: GPGPU
+title: GPU evaluator programming
 description: Evaluate portable GPU data operations and compose vectors, custom operations, and precision-aware compute workflows.
 ---
 
 import {GPGPUDocsTabs} from '@site/src/components/docs/gpgpu-docs-tabs';
 
-# Overview
+# GPU evaluator programming
 
 <GPGPUDocsTabs active="overview" />
 
-The `@luma.gl/graph/gpu-simple-graph` module performs GPU-based data transformation.
+The `@luma.gl/graph/gpu-simple-graph` entry point exports lazy evaluators for transforming GPU data. Use `GPUDataEvaluator` for a single chunk and `GPUVectorEvaluator` to apply a transform across the chunks of a column.
+
+## Evaluate a lazy expression
+
+```ts
+import {GPUDataEvaluator, add, cleanEvaluate} from '@luma.gl/graph/gpu-simple-graph';
+
+const values = GPUDataEvaluator.fromArray(new Float32Array([1, 2, 3]), {size: 1});
+const adjusted = add(values, GPUDataEvaluator.fromConstant(0.5));
+await cleanEvaluate(device, adjusted);
+const result = await adjusted.evaluate(device);
+```
+
+Operations stay lazy until evaluation. `cleanEvaluate()` retains the requested output and releases
+intermediate evaluator results. The evaluator owns the materialized result. Call `adjusted.destroy()` after its last use.
+
+## Decisions and tradeoffs
+
+- Prefer GPGPU evaluators when portability and expression composition matter most.
+- Prefer `@luma.gl/graph/gpu-primitives` when WebGPU-only scheduling, GPU-written work counts, or multi-pass resource
+  planning matter more than backend portability.
+- Preserve source chunks in GPU vectors and tables instead of silently repacking streaming data.
+- Avoid readback between operations unless the CPU actually needs the result.
+
+## Common mistakes
+
+- Evaluating every intermediate expression separately instead of evaluating the final expression.
+- Treating GPU memory layout and shader value types as the same contract.
+- Choosing a command graph for a single simple operation that has no scheduling problem to solve.
+
+## Next steps
+
+- [GPU Evaluations](/docs/api-guide/gpu/gpu-evaluations)
+
+- [GPU physics: background and architecture](/docs/api-guide/gpu/gpu-physics)
+
+- [Choosing a GPU data-processing API](/docs/api-guide/gpu/gpu-data-processing)
+- [GPU tables](/docs/api-guide/gpu/gpu-tables)
+- [Tabular data in WGSL](/docs/api-guide/gpu/tabular-data-in-wgsl)
+- [GPU floating-point precision](/docs/api-guide/shaders/gpu-floating-point-precision)
 
 ## API Reference
 
