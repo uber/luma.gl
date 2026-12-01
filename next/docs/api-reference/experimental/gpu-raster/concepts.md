@@ -6,6 +6,12 @@ A satellite image, microscope slide, terrain model, and weather grid can all be 
 
 GPURaster addresses those problems inside an explicitly submitted WebGPU command graph. This guide explains the vocabulary and decisions before the [complete GPURaster API reference](https://luma.gl/next/docs/api-reference/experimental/gpu-raster.md). The [Satellite Raster Lab](https://luma.gl/next/examples/showcase/raster-lab) makes each concept visible in a working application.
 
+## Raster commands in a compiled graph[​](#raster-commands-in-a-compiled-graph "Direct link to Raster commands in a compiled graph")
+
+Buffer-backed raster passes declare their WGSL, ordered storage bindings and dispatch geometry together. A binding carries the original graph view, including its byte offset and access mode. The scheduler uses that same declaration to order operations. For example, a global histogram merge declares its accumulator as `storage-read-write`, so a subsequent percentile calculation reads the accumulated bins.
+
+Pixel, neighborhood and overview passes dispatch a fixed grid derived from the tile dimensions. Connected-component hooking and compression read their workgroup counts from a GPU-written indirect record. Once the graph converges, a zero count skips those rounds on subsequent dispatches without a CPU readback. Inspect `compiled.preflight.nodes` for direct workgroup bounds and indirect buffer dependencies. Graph compilation owns kernels and scratch storage. The application owns the imported tile buffers and can re-encode the compiled graph after updating them.
+
 ## The execution model in one picture[​](#the-execution-model-in-one-picture "Direct link to The execution model in one picture")
 
 ```
