@@ -604,6 +604,8 @@ graph.add({
 });
 ```
 
+A read-only binding can also supply fixed input data, for example `{name: 'seeds', data: Uint32Array.of(sourceVertex), usage: 'storage-read'}`. The graph snapshots the typed array when you add the command. Each compilation uploads its own buffer and releases it when you destroy the compiled graph. Use a graph buffer for data that changes between executions. Supported constant inputs are `Uint32Array`, `Int32Array`, and `Float32Array`.
+
 Bindings are consecutive locations in group zero, in array order. Use a buffer handle for the whole buffer or a data view for an aligned storage range. A shader consuming a data view uses `getViewElementOffset(view)` to index its first row. For additional bind groups, sampled textures, uniforms, or several dispatches in one node, use the callback pass API. Direct commands support GPU predicates. An indirect command already takes its geometry from GPU memory and can use a CPU condition.
 
 ### Budgeted execution across frames[​](#budgeted-execution-across-frames "Direct link to Budgeted execution across frames")
