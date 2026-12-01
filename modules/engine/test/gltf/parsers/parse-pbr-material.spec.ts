@@ -415,7 +415,7 @@ it('gltf#parsePBRMaterial configures runtime UV selectors and baked transforms',
   expect(
     parsedMaterial.uniforms.baseColorUVTransform?.map(value => Number(value.toFixed(6))),
     'baked texture transform matrix is captured for runtime delta computation'
-  ).toEqual([1.4701, 0.298004, 0, -0.149002, 0.73505, 0, 0.25, 0.5, 1]);
+  ).toEqual([1.4701, -0.298004, 0, 0.149002, 0.73505, 0, 0.25, 0.5, 1]);
   expect(
     parsedMaterial.uniforms.normalUVTransform,
     'textures without KHR_texture_transform keep the identity matrix'

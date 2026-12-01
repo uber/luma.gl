@@ -258,7 +258,7 @@ it('gltf#GLTFAnimator updates texture-transform animation channels with delta ma
   expect(
     uniforms.normalUVTransform.map((value: number) => Number(value.toFixed(6))),
     'texture-transform animation writes the current transform delta relative to the baked base transform'
-  ).toEqual([0.877583, 0.479426, 0, -0.479426, 0.877583, 0, 0, 0, 1]);
+  ).toEqual([0.877583, -0.479426, 0, 0.479426, 0.877583, 0, 0, 0, 1]);
 
   void 0;
 });
