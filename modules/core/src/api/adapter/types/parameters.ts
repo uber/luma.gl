@@ -104,7 +104,10 @@ export type DepthStencilParameters = {
   depthWriteEnabled?: boolean;
   /** The comparison operation used to test fragment depths against existing depthStencilAttachment depth values. */
   depthCompare?: CompareFunction;
-  /** The format of depthStencilAttachment this GPURenderPipeline will be compatible with. */
+  /**
+   * The format of depthStencilAttachment this GPURenderPipeline will be compatible with, until the
+   * pipeline's `depthStencilAttachmentFormat` is known. Models take that from each render pass.
+   */
   depthFormat?: TextureFormatDepthStencil;
   /** Depth value used when clearing depth buffers. */
   clearDepth?: number;

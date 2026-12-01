@@ -52,7 +52,7 @@ export type RenderPipelineProps = DeviceResourceProps & {
 
   /** Color attachments expected by this pipeline. Defaults to [device.preferredColorFormat]. Array needs not be contiguous. */
   colorAttachmentFormats?: (TextureFormatColor | null)[];
-  /** Depth attachment expected by this pipeline. Defaults to device.preferredDepthFormat, if depthWriteEnables parameter is set */
+  /** Depth attachment expected by this pipeline. Takes precedence over `parameters.depthFormat`. Defaults to device.preferredDepthFormat, if depthWriteEnables parameter is set */
   depthStencilAttachmentFormat?: TextureFormatDepthStencil;
 
   /** Parameters that are controlled by pipeline */
@@ -78,7 +78,11 @@ export type RenderPipelineProps = DeviceResourceProps & {
   bindGroups?: BindingsByGroup;
 };
 
-/** Resolves the explicit or inferred format used by the native render pipeline and its cache key. */
+/**
+ * Resolves the explicit or inferred format used by the native render pipeline and its cache key.
+ * The depth attachment format wins over `parameters.depthFormat`, which applies only until an
+ * attachment format is known.
+ */
 export function getPipelineDepthStencilFormat(
   device: Device,
   props: RenderPipelineProps
@@ -91,9 +95,10 @@ export function getPipelineDepthStencilFormat(
     (back.compare !== undefined && back.compare !== 'always') ||
     hasStencilWriteOperation(front) ||
     hasStencilWriteOperation(back);
+  // The attachment the pipeline draws into decides; depthFormat is the fallback before one is known.
   const format = usesStencil
     ? (props.depthStencilAttachmentFormat ?? parameters.depthFormat ?? 'depth24plus-stencil8')
-    : (parameters.depthFormat ?? props.depthStencilAttachmentFormat);
+    : (props.depthStencilAttachmentFormat ?? parameters.depthFormat);
   if (format && usesStencil) {
     const aspect = textureFormatDecoder.getInfo(format).attachment;
     if (aspect !== 'stencil' && aspect !== 'depth-stencil') {
