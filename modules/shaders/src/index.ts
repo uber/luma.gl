@@ -234,6 +234,8 @@ export {
   /** @deprecated Import from @luma.gl/shaders/modules. */
   patternFill,
   /** @deprecated Import from @luma.gl/shaders/modules. */
+  patternFillFunctions,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
   pointGlow,
   /** @deprecated Import from @luma.gl/shaders/modules. */
   precipitation,
