@@ -2,16 +2,11 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Binding} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
-import {createGPUComputeCommandNode, type GPUCommandNode} from './gpu-command-node';
+import {lowerDispatchCommand, getDispatchBufferBindings} from './gpu-declarative-command';
+import {type GPUCommandNode} from './gpu-command-node';
 import type {GPUCommandGraph, GraphBufferUse, GraphDataView} from './gpu-command-graph';
 import type {GPUBoundedDispatchLayout} from './gpu-dispatch-utils';
-import {
-  doGraphDataViewsOverlap,
-  getViewBinding,
-  getViewBindingRange
-} from './graph-data-view-utils';
+import {doGraphDataViewsOverlap, getViewBindingRange} from './graph-data-view-utils';
 
 /** Validates writable spatial columns without changing their storage. @internal */
 export function validateSpatialWrites(
@@ -46,37 +41,14 @@ export function getSpatialCommandNodes<Parameters>(
     }
   }
   return [
-    createGPUComputeCommandNode<Parameters>({
+    lowerDispatchCommand<Parameters>({
+      type: 'compute',
       id: props.id,
-      resources: props.resources,
-      compile: ({device}) => {
-        const kernel = new Kernel(device, {
-          id: props.id,
-          source: props.source,
-          shaderLayout: {
-            bindings: Object.keys(props.bindings).map((name, location) => ({
-              name,
-              type: 'storage' as const,
-              group: 0,
-              location
-            }))
-          }
-        });
-        return {
-          encode: ({computePass, getBuffer}) => {
-            const bindings: Record<string, Binding> = {};
-            for (const [name, view] of Object.entries(props.bindings))
-              bindings[name] = getViewBinding(view, getBuffer);
-
-            kernel.dispatch(computePass, {
-              bindings,
-              x: props.dispatch.x,
-              y: props.dispatch.y,
-              z: props.dispatch.z
-            });
-          },
-          destroy: () => kernel.destroy()
-        };
+      command: {
+        op: 'dispatch',
+        source: props.source,
+        workgroups: [props.dispatch.x, props.dispatch.y, props.dispatch.z],
+        bindings: getDispatchBufferBindings(props.bindings, props.resources)
       }
     })
   ];

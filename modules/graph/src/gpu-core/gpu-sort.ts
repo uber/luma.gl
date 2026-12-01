@@ -2,10 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {setGPUComputeDispatchWorkgroups} from './gpu-command-dispatch-metadata';
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
-import {type Binding} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
+import {type GPUCommandNode} from './gpu-command-node';
+import {lowerDispatchCommand, getDispatchBufferBindings} from './gpu-declarative-command';
 import {
   GPUCommandGraph,
   type GraphBufferUse,
@@ -24,7 +22,6 @@ import {getGPUScanCommandNodesWithDispatchLimit, GPUScan} from './gpu-scan';
 import {getGPUShaderSubgroupStrategy} from './gpu-subgroup-utils';
 import {
   createTransientView,
-  getViewBinding,
   getViewElementOffset,
   validatePackedUint32View
 } from './graph-data-view-utils';
@@ -961,48 +958,16 @@ function addKernelPass<GraphParameters>(
     dispatchLayout: GPUBoundedDispatchLayout;
   }
 ): readonly GPUCommandNode<GraphParameters>[] {
-  const nodes: GPUCommandNode<GraphParameters>[] = [];
-  const node = createGPUComputeCommandNode<GraphParameters>({
-    id: props.id,
-    resources: props.resources,
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id: props.id,
+  return [
+    lowerDispatchCommand({
+      type: 'compute',
+      id: props.id,
+      command: {
+        op: 'dispatch',
         source: props.source,
-        shaderLayout: {
-          bindings: Object.keys(props.bindings).map((name, location) => ({
-            name,
-            type: 'storage' as const,
-            group: 0,
-            location
-          }))
-        }
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const bindings: Record<string, Binding> = {};
-          for (const [name, view] of Object.entries(props.bindings)) {
-            bindings[name] = getViewBinding(view, getBuffer);
-          }
-
-          kernel.dispatch(computePass, {
-            bindings,
-            x: props.dispatchLayout.x,
-            y: props.dispatchLayout.y,
-            z: props.dispatchLayout.z
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
-    }
-  });
-  nodes.push(
-    setGPUComputeDispatchWorkgroups(node, [
-      props.dispatchLayout.x,
-      props.dispatchLayout.y,
-      props.dispatchLayout.z
-    ])
-  );
-
-  return nodes;
+        workgroups: [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z],
+        bindings: getDispatchBufferBindings(props.bindings, props.resources)
+      }
+    })
+  ];
 }

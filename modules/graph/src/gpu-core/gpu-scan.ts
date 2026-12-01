@@ -2,10 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {setGPUComputeDispatchWorkgroups} from './gpu-command-dispatch-metadata';
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
-import {type Binding, type Device, type ComputeShaderLayout} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
+import {type GPUCommandNode} from './gpu-command-node';
+import {type Device, type ComputeShaderLayout} from '@luma.gl/core';
+import {lowerDispatchCommand} from './gpu-declarative-command';
 import {GPUCommandGraph, type GraphDataView, GraphVectorView} from './gpu-command-graph';
 import {
   type GPUBoundedDispatchLayout,
@@ -14,7 +13,6 @@ import {
 } from './gpu-dispatch-utils';
 import {
   createTransientView,
-  getViewBinding,
   getViewElementOffset,
   validatePackedUint32View
 } from './graph-data-view-utils';
@@ -627,7 +625,8 @@ ${props.segmentFlags ? `var<workgroup> segmentScratch: array<u32, ${SCAN_WORKGRO
   };
 
   nodes.push(
-    createGPUComputeCommandNode<Parameters>({
+    lowerDispatchCommand<Parameters>({
+      type: 'compute',
       id: props.id,
       kernel: {
         entryPoint: 'main',
@@ -651,63 +650,51 @@ ${props.segmentFlags ? `var<workgroup> segmentScratch: array<u32, ${SCAN_WORKGRO
           props.length * Uint32Array.BYTES_PER_ELEMENT +
           props.blockCount * Uint32Array.BYTES_PER_ELEMENT
       },
-      resources: [
-        {buffer: props.input, usage: 'storage-read'},
-        {buffer: props.output, usage: 'storage-write'},
-        ...(sumOutput ? [{buffer: sumOutput, usage: 'storage-write'} as const] : []),
-        ...(props.segmentFlags
-          ? [{buffer: props.segmentFlags, usage: 'storage-read'} as const]
-          : []),
-        ...(props.segmentPrefixes
-          ? [{buffer: props.segmentPrefixes, usage: 'storage-write'} as const]
-          : []),
-        ...(segmentFlagOutput ? [{buffer: segmentFlagOutput, usage: 'storage-write'} as const] : [])
-      ],
-      compile: ({device}) => {
-        const kernel = new Kernel(device, {
-          id: props.id,
-          source,
-          shaderLayout
-        });
-        return {
-          encode: ({computePass, getBuffer}) => {
-            const bindings: Record<string, Binding> = {
-              inputValues: getViewBinding(props.input, getBuffer),
-              outputValues: getViewBinding(props.output, getBuffer)
-            };
-            if (sumOutput) {
-              bindings['sumValues'] = getViewBinding(sumOutput, getBuffer);
-            }
-            if (props.segmentFlags) {
-              bindings['segmentFlags'] = getViewBinding(props.segmentFlags, getBuffer);
-            }
-            if (props.segmentPrefixes) {
-              bindings['segmentPrefixes'] = getViewBinding(props.segmentPrefixes, getBuffer);
-            }
-            if (segmentFlagOutput) {
-              bindings['summarySegmentFlags'] = getViewBinding(segmentFlagOutput, getBuffer);
-            }
-
-            kernel.dispatch(computePass, {
-              bindings,
-              x: props.dispatchLayout.x,
-              y: props.dispatchLayout.y,
-              z: props.dispatchLayout.z
-            });
-          },
-          destroy: () => kernel.destroy()
-        };
+      command: {
+        op: 'dispatch',
+        source,
+        workgroups: [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z],
+        bindings: [
+          {name: 'inputValues', buffer: props.input, usage: 'storage-read', location: 0},
+          {name: 'outputValues', buffer: props.output, usage: 'storage-write', location: 1},
+          ...(sumOutput
+            ? [{name: 'sumValues', buffer: sumOutput, usage: 'storage-write', location: 2} as const]
+            : []),
+          ...(props.segmentFlags
+            ? [
+                {
+                  name: 'segmentFlags',
+                  buffer: props.segmentFlags,
+                  usage: 'storage-read',
+                  location: 3
+                } as const
+              ]
+            : []),
+          ...(props.segmentPrefixes
+            ? [
+                {
+                  name: 'segmentPrefixes',
+                  buffer: props.segmentPrefixes,
+                  usage: 'storage-write',
+                  location: 4
+                } as const
+              ]
+            : []),
+          ...(segmentFlagOutput
+            ? [
+                {
+                  name: 'summarySegmentFlags',
+                  buffer: segmentFlagOutput,
+                  usage: 'storage-write',
+                  location: 5
+                } as const
+              ]
+            : [])
+        ]
       }
     })
   );
-
-  return nodes.map(node =>
-    setGPUComputeDispatchWorkgroups(node, [
-      props.dispatchLayout.x,
-      props.dispatchLayout.y,
-      props.dispatchLayout.z
-    ])
-  );
+  return nodes;
 }
 
 /** Uses empirical adapter calibration when supplied, otherwise preserves capability selection. */
@@ -881,7 +868,8 @@ ${props.offsetSegmentPrefixes ? '@group(0) @binding(3) var<storage, read> offset
   };
 
   nodes.push(
-    createGPUComputeCommandNode<Parameters>({
+    lowerDispatchCommand<Parameters>({
+      type: 'compute',
       id: props.id,
       kernel: {
         entryPoint: 'main',
@@ -902,63 +890,38 @@ ${props.offsetSegmentPrefixes ? '@group(0) @binding(3) var<storage, read> offset
         readByteLength: props.length * Uint32Array.BYTES_PER_ELEMENT * 2,
         writeByteLength: props.length * Uint32Array.BYTES_PER_ELEMENT
       },
-      resources: [
-        {buffer: props.output, usage: 'storage-read-write'},
-        {buffer: props.offsets, usage: 'storage-read'},
-        ...(props.segmentPrefixes
-          ? [
-              {
-                buffer: props.segmentPrefixes,
-                usage: props.offsetSegmentPrefixes ? 'storage-read-write' : 'storage-read'
-              } as const
-            ]
-          : []),
-        ...(props.offsetSegmentPrefixes
-          ? [{buffer: props.offsetSegmentPrefixes, usage: 'storage-read'} as const]
-          : [])
-      ],
-      compile: ({device}) => {
-        const kernel = new Kernel(device, {
-          id: props.id,
-          source,
-          shaderLayout
-        });
-        return {
-          encode: ({computePass, getBuffer}) => {
-            const bindings: Record<string, Binding> = {
-              outputValues: getViewBinding(props.output, getBuffer),
-              offsets: getViewBinding(props.offsets, getBuffer)
-            };
-            if (props.segmentPrefixes) {
-              bindings['segmentPrefixes'] = getViewBinding(props.segmentPrefixes, getBuffer);
-            }
-            if (props.offsetSegmentPrefixes) {
-              bindings['offsetSegmentPrefixes'] = getViewBinding(
-                props.offsetSegmentPrefixes,
-                getBuffer
-              );
-            }
-
-            kernel.dispatch(computePass, {
-              bindings,
-              x: props.dispatchLayout.x,
-              y: props.dispatchLayout.y,
-              z: props.dispatchLayout.z
-            });
-          },
-          destroy: () => kernel.destroy()
-        };
+      command: {
+        op: 'dispatch',
+        source,
+        workgroups: [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z],
+        bindings: [
+          {name: 'outputValues', buffer: props.output, usage: 'storage-read-write', location: 0},
+          {name: 'offsets', buffer: props.offsets, usage: 'storage-read', location: 1},
+          ...(props.segmentPrefixes
+            ? [
+                {
+                  name: 'segmentPrefixes',
+                  buffer: props.segmentPrefixes,
+                  usage: props.offsetSegmentPrefixes ? 'storage-read-write' : 'storage-read',
+                  location: 2
+                } as const
+              ]
+            : []),
+          ...(props.offsetSegmentPrefixes
+            ? [
+                {
+                  name: 'offsetSegmentPrefixes',
+                  buffer: props.offsetSegmentPrefixes,
+                  usage: 'storage-read',
+                  location: 3
+                } as const
+              ]
+            : [])
+        ]
       }
     })
   );
-
-  return nodes.map(node =>
-    setGPUComputeDispatchWorkgroups(node, [
-      props.dispatchLayout.x,
-      props.dispatchLayout.y,
-      props.dispatchLayout.z
-    ])
-  );
+  return nodes;
 }
 
 type GPUScanDispatchLayout = GPUBoundedDispatchLayout;

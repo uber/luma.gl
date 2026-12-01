@@ -3,8 +3,8 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuDF.
 
-import {Buffer, type Binding, type Device} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
+import {Buffer, type Device} from '@luma.gl/core';
+import {getDispatchBufferBindings} from '../gpu-core/gpu-declarative-command';
 import {
   GPUData,
   GPUVector,
@@ -24,11 +24,7 @@ import {
   getBoundedInvocationIndexSource
 } from '../gpu-core/gpu-dispatch-utils';
 import {GPUMask} from '../gpu-core/gpu-mask';
-import {
-  createTransientVectorView,
-  createTransientView,
-  getViewBinding
-} from '../gpu-core/graph-data-view-utils';
+import {createTransientVectorView, createTransientView} from '../gpu-core/graph-data-view-utils';
 import type {GPUDataFrame} from './gpu-data-frame';
 import type {
   GPUDataFrameQueryExtensionContext,
@@ -260,38 +256,14 @@ export function addGPUAnalyticsComputePass(
   }
 ): void {
   const dispatchLayout = getGPUAnalyticsDispatchLayout(graph, props.length);
-  graph.addComputePass({
+  graph.add({
+    type: 'compute',
     id: props.id,
-    resources: [...props.resources],
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id: props.id,
-        source: props.source,
-        shaderLayout: {
-          bindings: Object.keys(props.bindings).map((name, location) => ({
-            name,
-            type: 'storage' as const,
-            group: 0,
-            location
-          }))
-        }
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const bindings: Record<string, Binding> = {};
-          for (const [name, view] of Object.entries(props.bindings)) {
-            bindings[name] = getViewBinding(view, getBuffer);
-          }
-          const kernelBindings = bindings;
-          kernel.dispatch(computePass, {
-            bindings: kernelBindings,
-            x: dispatchLayout.x,
-            y: dispatchLayout.y,
-            z: dispatchLayout.z
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
+    command: {
+      op: 'dispatch',
+      source: props.source,
+      workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+      bindings: getDispatchBufferBindings(props.bindings, props.resources)
     }
   });
 }

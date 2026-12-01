@@ -4,9 +4,8 @@
 
 import {alignGraphVectorViews} from './graph-vector-view-utils';
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
-import {type Binding} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
+import {type GPUCommandNode} from './gpu-command-node';
+import {lowerDispatchCommand, getDispatchBufferBindings} from './gpu-declarative-command';
 import {
   GPUCommandGraph,
   GraphVectorView,
@@ -20,7 +19,6 @@ import {
 } from './gpu-dispatch-utils';
 import {
   createTransientView,
-  getViewBinding,
   getViewElementOffset,
   type GPUScalarFormat,
   validatePackedUint32View,
@@ -709,48 +707,22 @@ function addKernelPass<Parameters>(
     ? props.dispatchLayout.x * props.dispatchLayout.y * props.dispatchLayout.z
     : (props.dispatchCount ?? 1);
   nodes.push(
-    createGPUComputeCommandNode<Parameters>({
+    lowerDispatchCommand<Parameters>({
+      type: 'compute',
       id: props.id,
-      resources: props.resources,
       workload: {
         operation: 'GPUHistogram',
         commandCount: 1,
         maximumWorkgroupCount,
         maximumInvocationCount: maximumWorkgroupCount * HISTOGRAM_WORKGROUP_SIZE
       },
-      compile: ({device}) => {
-        const kernel = new Kernel(device, {
-          id: props.id,
-          source: props.source,
-          shaderLayout: {
-            bindings: Object.keys(props.bindings).map((name, location) => ({
-              name,
-              type: 'storage' as const,
-              group: 0,
-              location
-            }))
-          }
-        });
-        return {
-          encode: ({computePass, getBuffer}) => {
-            const bindings: Record<string, Binding> = {};
-            for (const [name, view] of Object.entries(props.bindings)) {
-              bindings[name] = getViewBinding(view, getBuffer);
-            }
-
-            if (props.dispatchLayout) {
-              kernel.dispatch(computePass, {
-                bindings,
-                x: props.dispatchLayout.x,
-                y: props.dispatchLayout.y,
-                z: props.dispatchLayout.z
-              });
-            } else {
-              kernel.dispatch(computePass, {bindings, x: props.dispatchCount ?? 1});
-            }
-          },
-          destroy: () => kernel.destroy()
-        };
+      command: {
+        op: 'dispatch',
+        source: props.source,
+        workgroups: props.dispatchLayout
+          ? [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z]
+          : [props.dispatchCount ?? 1, 1, 1],
+        bindings: getDispatchBufferBindings(props.bindings, props.resources)
       }
     })
   );

@@ -2,15 +2,14 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
-import {Buffer, type Binding} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
+import {type GPUCommandNode} from './gpu-command-node';
+import {Buffer} from '@luma.gl/core';
+import {lowerDispatchCommand, getDispatchBufferBindings} from './gpu-declarative-command';
 import type {DrawCommandBufferView} from './draw-command-buffer';
 import {GPUCommandGraph, type GraphBufferUse, type GraphDataView} from './gpu-command-graph';
 import {
   createTransientView,
   doGraphDataViewsOverlap,
-  getViewBinding,
   getViewElementOffset,
   validatePackedUint32View
 } from './graph-data-view-utils';
@@ -257,7 +256,7 @@ const OVERFLOW_OFFSET: u32 = ${getViewElementOffset(generation.overflow)}u;
 }`,
       resources: [
         {buffer: owners, usage: 'storage-write'},
-        {buffer: generation.commands.buffer, usage: 'storage-write'},
+        {buffer: generation.commands.words, usage: 'storage-write'},
         {buffer: generation.requiredCount, usage: 'storage-write'},
         {buffer: generation.publishedCount, usage: 'storage-write'},
         {buffer: generation.overflow, usage: 'storage-write'}
@@ -463,7 +462,7 @@ ${
         {buffer: generation.scene.commandSlots, usage: 'storage-read'},
         {buffer: eligibility, usage: 'storage-read'},
         {buffer: owners, usage: 'storage-read-write'},
-        {buffer: generation.commands.buffer, usage: 'storage-write'},
+        {buffer: generation.commands.words, usage: 'storage-write'},
         {buffer: generation.publishedCount, usage: 'storage-read-write'},
         {buffer: generation.overflow, usage: 'storage-read-write'}
       ],
@@ -494,38 +493,14 @@ function addKernelPass<Parameters>(
 ): readonly GPUCommandNode<Parameters>[] {
   const nodes: GPUCommandNode<Parameters>[] = [];
   nodes.push(
-    createGPUComputeCommandNode<Parameters>({
+    lowerDispatchCommand<Parameters>({
+      type: 'compute',
       id: props.id,
-      resources: props.resources,
-      compile: ({device}) => {
-        const kernel = new Kernel(device, {
-          id: props.id,
-          source: props.source,
-          shaderLayout: {
-            bindings: Object.keys(props.bindings).map((name, location) => ({
-              name,
-              type: 'storage' as const,
-              group: 0,
-              location
-            }))
-          }
-        });
-        return {
-          encode: ({computePass, getBuffer}) => {
-            const bindings: Record<string, Binding> = {};
-            for (const [name, view] of Object.entries(props.bindings)) {
-              bindings[name] = getViewBinding(view, getBuffer);
-            }
-
-            kernel.dispatch(computePass, {
-              bindings,
-              x: props.dispatch.x,
-              y: props.dispatch.y,
-              z: props.dispatch.z
-            });
-          },
-          destroy: () => kernel.destroy()
-        };
+      command: {
+        op: 'dispatch',
+        source: props.source,
+        workgroups: [props.dispatch.x, props.dispatch.y, props.dispatch.z],
+        bindings: getDispatchBufferBindings(props.bindings, props.resources)
       }
     })
   );

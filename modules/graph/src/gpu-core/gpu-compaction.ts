@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {setGPUComputeDispatchWorkgroups} from './gpu-command-dispatch-metadata';
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
-import {Kernel} from '../execution/compute/kernel';
+import {type GPUCommandNode} from './gpu-command-node';
+import {lowerDispatchCommand, getDispatchBufferBindings} from './gpu-declarative-command';
 import {GPUCommandGraph, GraphVectorView, type GraphDataView} from './gpu-command-graph';
 import {
   getBoundedDispatchLayout,
@@ -15,7 +14,6 @@ import {getGPUScanCommandNodesWithDispatchLimit, GPUScan} from './gpu-scan';
 import {
   createTransientVectorView,
   createTransientView,
-  getViewBinding,
   getViewElementOffset,
   validatePackedUint32View
 } from './graph-data-view-utils';
@@ -202,36 +200,20 @@ function addClearCountPass<Parameters>(
   id: string,
   count: GraphDataView<'uint32'>
 ): readonly GPUCommandNode<Parameters>[] {
-  const nodes: GPUCommandNode<Parameters>[] = [];
-  const passId = `${id}-clear-count`;
-  nodes.push(
-    createGPUComputeCommandNode<Parameters>({
-      id: passId,
-      resources: [{buffer: count, usage: 'storage-write'}],
-      compile: ({device}) => {
-        const kernel = new Kernel(device, {
-          id: passId,
-          source: `const COUNT_OFFSET: u32 = ${getViewElementOffset(count)}u;
+  return [
+    lowerDispatchCommand({
+      type: 'compute',
+      id: `${id}-clear-count`,
+      command: {
+        op: 'dispatch',
+        source: `const COUNT_OFFSET: u32 = ${getViewElementOffset(count)}u;
 @group(0) @binding(0) var<storage, read_write> outputCount: array<u32>;
 @compute @workgroup_size(1) fn main() { outputCount[COUNT_OFFSET] = 0u; }`,
-          shaderLayout: {
-            bindings: [{name: 'outputCount', type: 'storage', group: 0, location: 0}]
-          }
-        });
-        return {
-          encode: ({computePass, getBuffer}) => {
-            kernel.dispatch(computePass, {
-              bindings: {outputCount: getViewBinding(count, getBuffer)},
-              x: 1
-            });
-          },
-          destroy: () => kernel.destroy()
-        };
+        workgroups: [1, 1, 1],
+        bindings: [{name: 'outputCount', buffer: count, usage: 'storage-write'}]
       }
     })
-  );
-
-  return nodes.map(node => setGPUComputeDispatchWorkgroups(node, [1, 1, 1]));
+  ];
 }
 
 /** Routes every non-empty input chunk through each non-empty logical output range. */
@@ -390,7 +372,8 @@ function addCompactionPass<Parameters>(
 ): readonly GPUCommandNode<Parameters>[] {
   const nodes: GPUCommandNode<Parameters>[] = [];
   nodes.push(
-    createGPUComputeCommandNode<Parameters>({
+    lowerDispatchCommand<Parameters>({
+      type: 'compute',
       id: props.id,
       workload: {
         operation: 'GPUCompaction',
@@ -419,47 +402,15 @@ function addCompactionPass<Parameters>(
           0
         )
       },
-      resources: props.resources,
-      compile: ({device}) => {
-        const kernel = new Kernel(device, {
-          id: props.id,
-          source: props.source,
-          shaderLayout: {
-            bindings: Object.keys(props.bindings).map((name, location) => ({
-              name,
-              type: 'storage' as const,
-              group: 0,
-              location
-            }))
-          }
-        });
-        return {
-          encode: ({computePass, getBuffer}) => {
-            const bindings: Record<string, ReturnType<typeof getViewBinding>> = {};
-            for (const [name, view] of Object.entries(props.bindings)) {
-              bindings[name] = getViewBinding(view, getBuffer);
-            }
-
-            kernel.dispatch(computePass, {
-              bindings,
-              x: props.dispatchLayout.x,
-              y: props.dispatchLayout.y,
-              z: props.dispatchLayout.z
-            });
-          },
-          destroy: () => kernel.destroy()
-        };
+      command: {
+        op: 'dispatch',
+        source: props.source,
+        workgroups: [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z],
+        bindings: getDispatchBufferBindings(props.bindings, props.resources)
       }
     })
   );
-
-  return nodes.map(node =>
-    setGPUComputeDispatchWorkgroups(node, [
-      props.dispatchLayout.x,
-      props.dispatchLayout.y,
-      props.dispatchLayout.z
-    ])
-  );
+  return nodes;
 }
 
 /** Normalizes one compaction input or vector into its ordered atomic chunks. */

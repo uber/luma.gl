@@ -2,10 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {createGPUComputeCommandNode} from '../gpu-core/gpu-command-node';
-import {setGPUComputeDispatchWorkgroups} from '../gpu-core/gpu-command-dispatch-metadata';
-import {assert, type Binding} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
+import {assert} from '@luma.gl/core';
+import {getDispatchBufferBindings} from '../gpu-core/gpu-declarative-command';
 import {
   GPUCommandGraph,
   type GraphBufferUse,
@@ -18,7 +16,6 @@ import {
 } from '../gpu-core/gpu-dispatch-utils';
 import {
   createTransientView,
-  getViewBinding,
   getViewElementOffset,
   validatePackedUint32View,
   validatePackedView
@@ -740,9 +737,9 @@ function addPixelComputePass<Parameters>(
     resources: GraphBufferUse[];
   }
 ): void {
-  const node = createGPUComputeCommandNode<Parameters>({
+  graph.add({
+    type: 'compute',
     id: props.id,
-    resources: props.resources,
     workload: {
       operation: props.operation,
       commandCount: 1,
@@ -750,40 +747,13 @@ function addPixelComputePass<Parameters>(
       maximumInvocationCount:
         props.dispatch.x * props.dispatch.y * props.dispatch.z * PIXEL_MIPMAP_WORKGROUP_SIZE
     },
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id: props.id,
-        source: props.source,
-        shaderLayout: {
-          bindings: Object.keys(props.bindings).map((name, location) => ({
-            name,
-            type: 'storage' as const,
-            group: 0,
-            location
-          }))
-        }
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const resolvedBindings: Record<string, Binding> = {};
-          for (const [name, view] of Object.entries(props.bindings)) {
-            resolvedBindings[name] = getViewBinding(view, getBuffer);
-          }
-          const kernelBindings = resolvedBindings;
-          kernel.dispatch(computePass, {
-            bindings: kernelBindings,
-            x: props.dispatch.x,
-            y: props.dispatch.y,
-            z: props.dispatch.z
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
+    command: {
+      op: 'dispatch',
+      source: props.source,
+      workgroups: [props.dispatch.x, props.dispatch.y, props.dispatch.z],
+      bindings: getDispatchBufferBindings(props.bindings, props.resources)
     }
   });
-  graph.add(
-    setGPUComputeDispatchWorkgroups(node, [props.dispatch.x, props.dispatch.y, props.dispatch.z])
-  );
 }
 
 function addIndirectLinearRepresentativePass<Parameters>(
@@ -1090,47 +1060,22 @@ fn considerCandidate(position: u32, pixelStart: f32, requireOverlap: bool, curre
     {buffer: mipmap.output, usage: 'storage-write'},
     ...(selection ? [{buffer: selection, usage: 'storage-read' as const}] : [])
   ];
-  const node = createGPUComputeCommandNode<Parameters>({
+  graph.add({
+    type: 'compute',
     id: `${mipmap.id}-representatives`,
-    resources,
     workload: {
       operation: 'GPUTracePixelMipmap',
       commandCount: 1,
       maximumWorkgroupCount: dispatch.x * dispatch.y * dispatch.z,
       maximumInvocationCount: dispatch.x * dispatch.y * dispatch.z * PIXEL_MIPMAP_WORKGROUP_SIZE
     },
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id: `${mipmap.id}-representatives`,
-        source,
-        shaderLayout: {
-          bindings: Object.keys(bindings).map((name, location) => ({
-            name,
-            type: 'storage' as const,
-            group: 0,
-            location
-          }))
-        }
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const resolvedBindings: Record<string, Binding> = {};
-          for (const [name, view] of Object.entries(bindings)) {
-            resolvedBindings[name] = getViewBinding(view, getBuffer);
-          }
-          const kernelBindings = resolvedBindings;
-          kernel.dispatch(computePass, {
-            bindings: kernelBindings,
-            x: dispatch.x,
-            y: dispatch.y,
-            z: dispatch.z
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
+    command: {
+      op: 'dispatch',
+      source,
+      workgroups: [dispatch.x, dispatch.y, dispatch.z],
+      bindings: getDispatchBufferBindings(bindings, resources)
     }
   });
-  graph.add(setGPUComputeDispatchWorkgroups(node, [dispatch.x, dispatch.y, dispatch.z]));
 }
 
 function getSelectionDeclaration(selection: GraphDataView<'uint32'> | undefined): string {

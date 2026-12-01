@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type Binding} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
+import {Buffer} from '@luma.gl/core';
+import {getDispatchBufferBindings} from '../gpu-core/gpu-declarative-command';
 import {
   GPUCommandGraph,
   type GraphBufferUse,
@@ -15,7 +15,6 @@ import {
 } from '../gpu-core/gpu-dispatch-utils';
 import {
   doGraphDataViewsOverlap,
-  getViewBinding,
   getViewElementOffset,
   validatePackedUint32View,
   validatePackedView
@@ -257,38 +256,14 @@ fn main(
     {buffer: index.query.enabledGroups, usage: 'storage-read'},
     {buffer: candidateFlags, usage: 'storage-write'}
   ];
-  graph.addComputePass({
+  graph.add({
+    type: 'compute',
     id: `${index.id}-query`,
-    resources,
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id: `${index.id}-query`,
-        source,
-        shaderLayout: {
-          bindings: Object.keys(bindings).map((name, location) => ({
-            name,
-            type: 'storage' as const,
-            group: 0,
-            location
-          }))
-        }
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const resolved: Record<string, Binding> = {};
-          for (const [name, view] of Object.entries(bindings)) {
-            resolved[name] = getViewBinding(view, getBuffer);
-          }
-          const kernelBindings = resolved;
-          kernel.dispatch(computePass, {
-            bindings: kernelBindings,
-            x: dispatch.x,
-            y: dispatch.y,
-            z: dispatch.z
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
+    command: {
+      op: 'dispatch',
+      source,
+      workgroups: [dispatch.x, dispatch.y, dispatch.z],
+      bindings: getDispatchBufferBindings(bindings, resources)
     }
   });
 }
@@ -712,38 +687,14 @@ function addTemporalComputePass<Parameters>(
     dispatch: {x: number; y: number; z: number};
   }
 ): void {
-  graph.addComputePass({
+  graph.add({
+    type: 'compute',
     id: props.id,
-    resources: props.resources,
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id: props.id,
-        source: props.source,
-        shaderLayout: {
-          bindings: Object.keys(props.bindings).map((name, location) => ({
-            name,
-            type: 'storage' as const,
-            group: 0,
-            location
-          }))
-        }
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const resolved: Record<string, Binding> = {};
-          for (const [name, view] of Object.entries(props.bindings)) {
-            resolved[name] = getViewBinding(view, getBuffer);
-          }
-          const kernelBindings = resolved;
-          kernel.dispatch(computePass, {
-            bindings: kernelBindings,
-            x: props.dispatch.x,
-            y: props.dispatch.y,
-            z: props.dispatch.z
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
+    command: {
+      op: 'dispatch',
+      source: props.source,
+      workgroups: [props.dispatch.x, props.dispatch.y, props.dispatch.z],
+      bindings: getDispatchBufferBindings(props.bindings, props.resources)
     }
   });
 }
@@ -758,37 +709,15 @@ function addTemporalIndirectComputePass<Parameters>(
     indirect: GraphDataView<'uint32'>;
   }
 ): void {
-  graph.addComputePass({
+  graph.add({
+    type: 'compute',
     id: props.id,
-    resources: [...props.resources, {buffer: props.indirect, usage: 'indirect'}],
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id: props.id,
-        source: props.source,
-        shaderLayout: {
-          bindings: Object.keys(props.bindings).map((name, location) => ({
-            name,
-            type: 'storage' as const,
-            group: 0,
-            location
-          }))
-        }
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const resolved: Record<string, Binding> = {};
-          for (const [name, view] of Object.entries(props.bindings)) {
-            resolved[name] = getViewBinding(view, getBuffer);
-          }
-          const kernelBindings = resolved;
-          kernel.dispatchIndirect(computePass, {
-            bindings: kernelBindings,
-            indirectBuffer: getBuffer(props.indirect.buffer),
-            indirectOffset: props.indirect.byteOffset
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
+    command: {
+      op: 'dispatchIndirect',
+      source: props.source,
+      bindings: getDispatchBufferBindings(props.bindings, props.resources),
+      buffer: props.indirect.buffer,
+      byteOffset: props.indirect.byteOffset
     }
   });
 }

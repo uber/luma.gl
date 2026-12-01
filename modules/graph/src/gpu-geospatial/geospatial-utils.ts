@@ -5,6 +5,7 @@
 
 import {UniformStore, type Binding, type Buffer, type Device} from '@luma.gl/core';
 import {assembleComputeKernel} from '../utils/assemble-compute-kernel';
+import {getDispatchBufferBindings} from '../gpu-core/gpu-declarative-command';
 import {Kernel} from '../execution/compute/kernel';
 import {getPlatformInfo} from '../execution/utils/get-platform-info';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
@@ -426,6 +427,23 @@ export function addGeospatialPass<Parameters>(
     throw new Error(
       `geospatial fp64Profile '${props.fp64Profile}' requires fp64Arithmetic 'integer', not '${props.fp64Arithmetic}'`
     );
+  }
+  if (!props.precise) {
+    const assembled = assembleComputeKernel(graph.device, {id: props.id, source: props.source});
+    const {x, y, z} = props.dispatchLayout;
+    graph.add({
+      type: 'compute',
+      id: props.id,
+      ...(props.operation ? {workload: {operation: props.operation}} : {}),
+      command: {
+        op: 'dispatch',
+        source: assembled.source,
+        entryPoint: assembled.entryPoint,
+        workgroups: [x, y, z],
+        bindings: getDispatchBufferBindings(props.bindings, props.resources)
+      }
+    });
+    return;
   }
   graph.addComputePass({
     id: props.id,
