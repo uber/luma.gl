@@ -70,7 +70,7 @@ The initial WebGPU compiler advertises GPU-resident conditional dispatch but no 
 A semantic loop does not prescribe how iteration occurs:
 
 ```
-gpuLoop
+loop
 
         |
 
@@ -81,7 +81,7 @@ gpuLoop
         +-- CUDA: possible native conditional WHILE graph node
 ```
 
-Loops without runtime predicates can already lower by bounded unrolling. Runtime predicates remain explicit compiler errors until the WebGPU compiler has a concrete predicate binding plus per-node indirect-dispatch geometry. This is preferable to silently inserting CPU readback or pretending a single dispatch gate can condition an arbitrary composite.
+Fixed-count loops lower by bounded unrolling. A runtime predicate lowers through a GPU-written indirect gate on each eligible compute dispatch. The gate needs a bound predicate scalar and the dispatch geometry declared by that command.
 
 ## Execution primitives[​](#execution-primitives "Direct link to Execution primitives")
 

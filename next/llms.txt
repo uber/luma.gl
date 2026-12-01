@@ -471,7 +471,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [GPU-resident solver integration](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-cg-integration.md): Overview
 - [GPUCommandGraph](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-command-graph.md): Use GPUCommandGraph and CompiledGPUCommandGraph from @luma.gl/graph/gpu-graph for execution scheduling.
 - [GPUCompaction](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-compaction.md): Overview
-- [GPU operation control flow](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-control-flow-operation.md): Overview
+- [GPU Graph control flow](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-control-flow-operation.md): Overview
 - [GPUConvolution](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-convolution.md): Overview
 - [GPUCOOToCSR](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-coo-to-csr.md): Overview
 - [GPUElementwise](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-elementwise.md): Overview
