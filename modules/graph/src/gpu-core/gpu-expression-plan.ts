@@ -54,7 +54,9 @@ export type GPUGraphRunBindings = Readonly<
 >;
 export type GPUGraphExecutionBindings<Outputs extends GPUGraphOutputs = GPUGraphOutputs> =
   GPUGraphRunOptions<Outputs> & {
+    /** Per-run values keyed by logical input ID. External storage is borrowed for the invocation. */
     inputs?: GPUGraphRunBindings;
+    /** Mutable graph state or caller-owned state vectors, keyed by their declared state IDs. */
     state?: GPUGraphStateBindings | GPUGraphState;
   };
 type CPUResultNames<Outputs> = {
@@ -63,6 +65,10 @@ type CPUResultNames<Outputs> = {
 
 /** Caller-owned GPU storage for selected results. CPU execution allocates its own results. */
 export type GPUGraphRunOptions<Outputs extends GPUGraphOutputs = GPUGraphOutputs> = {
+  /**
+   * Caller-provided GPU storage for selected outputs, keyed by output ID. CPU readback results
+   * have no output target.
+   */
   outputTargets?: [keyof Outputs] extends [never]
     ? Readonly<Record<string, never>>
     : [CPUResultNames<Outputs>] extends [never]

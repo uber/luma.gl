@@ -128,27 +128,43 @@ export type GPUGraphBindings = {
   [invocationTextureAllocations]?: ReadonlyMap<string, string>;
   /** @internal */
   [compiledOperationContracts]?: GPUGraphOperationContracts;
+  /** CPU-supplied scalar inputs keyed by their logical graph IDs. */
   scalars?: Readonly<Record<string, number>>;
+  /** Caller-owned vector inputs keyed by their logical graph IDs. */
   vectors?: Readonly<Record<string, GPUVectorInput>>;
+  /** Caller-owned texture sources, dynamic wrappers, or views keyed by their logical graph IDs. */
   textures?: Readonly<Record<string, GPUGraphImportedTexture | TextureView>>;
 };
 export type GPUGraphLoweredNode = {
+  /** ID of the concrete node in the command graph. */
   nodeId: string;
+  /** Pass category of the lowered node in the command graph. */
   nodeType: 'compute' | 'render' | 'copy';
+  /** Ordered IDs from the outermost semantic group to the operation that emitted this node. */
   operationPath: readonly string[];
 };
 export type GPUGraphLoweringReport = {
+  /** Semantic operation hierarchy in the order captured from the program. */
   operations: readonly GPUGraphOperationTree[];
+  /** Concrete command nodes emitted during lowering, with their semantic origin paths. */
   nodes: readonly GPUGraphLoweredNode[];
+  /** Backend choices recorded by the lowerers, in emission order. */
   decisions: readonly GPUGraphOperationLoweringDecision[];
 };
 export type GPUGraphCompilation<Parameters = void> = {
+  /** Source program whose logical values and steps were lowered. */
   program: GPUGraph;
+  /** Concrete command graph produced by lowering. Compile it to obtain an executable. */
   graph: GPUCommandGraph<Parameters>;
+  /** Physical scalar arena references indexed by logical value ID. */
   scalars: ReadonlyMap<string, GPUScalar>;
+  /** Physical vector views indexed by logical value ID. Each view retains its chunk layout. */
   vectors: ReadonlyMap<string, GPUGraphVectorView>;
+  /** Command-graph texture handles indexed by logical texture ID. */
   textures: ReadonlyMap<string, GPUGraphTextureHandle>;
+  /** Issues reported while checking the graph and its supplied bindings. */
   validation: GPUGraphValidationReport;
+  /** Trace from semantic operations to concrete command nodes and backend decisions. */
   lowering: GPUGraphLoweringReport;
 };
 type LoweringState = {
@@ -168,8 +184,11 @@ type LoweringState = {
   retainedBuffers: readonly GPUGraphBufferHandle[];
 };
 export class GPUGraphCompiler<Parameters = void> {
+  /** Device used to allocate graph resources and compile pipelines. */
   readonly device: Device;
+  /** Graph features available on the selected backend. */
   readonly capabilities: GPUGraphBackendCapabilities;
+  /** Immutable list of built-in and supplied lowerers registered for this compiler. */
   readonly lowerings: readonly GPUGraphOperationLowering<Parameters>[];
   private definitionIndex = 0;
   private aggregationIndex = 0;

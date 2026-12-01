@@ -50,7 +50,9 @@ import {
 
 /** Borrow source edges and allocate enough CSR entries for all adjacencies by default. */
 export type GPUGraphTopologyProps = {
+  /** Optional ID prefix for topology resources and command nodes. */
   id: string;
+  /** Logical directed edge input used to construct the GPU topology. */
   graph: GPUGraphAlgorithmsTopologyProps['graph'];
   /** Maximum entries per direction. The topology reports overflow if this is exceeded. */
   capacity?: number;

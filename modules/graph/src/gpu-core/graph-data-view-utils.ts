@@ -15,10 +15,22 @@ const UINT32_BYTE_LENGTH = Uint32Array.BYTES_PER_ELEMENT;
 const STORAGE_BINDING_ALIGNMENT = 256;
 
 /** Aligned buffer range that can be bound for a logical graph data view. */
-export type GPUGraphDataViewBinding = {buffer: Buffer; offset: number; size: number};
+export type GPUGraphDataViewBinding = {
+  /** Physical buffer serving the aligned shader binding range. */
+  buffer: Buffer;
+  /** Aligned byte offset of the binding in the buffer. */
+  offset: number;
+  /** Size of the shader-visible range in bytes. */
+  size: number;
+};
 
 /** Aligned byte range occupied by a logical graph data view's storage binding. @internal */
-export type GPUGraphDataViewBindingRange = {offset: number; size: number};
+export type GPUGraphDataViewBindingRange = {
+  /** Aligned starting byte of the binding in the physical buffer. */
+  offset: number;
+  /** Extent in bytes of the aligned shader-visible range. */
+  size: number;
+};
 
 /** Packed 32-bit scalar formats supported by graph-native analysis primitives. @internal */
 export type GPUScalarFormat = 'uint32' | 'sint32' | 'float32';

@@ -214,20 +214,35 @@ export async function runGPUGraphAlgorithmsBenchmark(
 
 /** Caller-owned benchmark allocations, vectors, topology, and reusable algorithm contributors. */
 class GPUGraphAlgorithmsBenchmarkResources {
+  /** WebGPU device that owns the benchmark resources. */
   readonly device: Device;
+  /** CPU source data retained for setup and validation. */
   readonly dataset: GPUGraphAlgorithmsBenchmarkDataset;
+  /** Buffers allocated by the benchmark and released with its resources. */
   readonly buffers: Buffer[] = [];
+  /** GPU vectors wrapping the source columns and per-path results. */
   readonly vectors: GPUVector[] = [];
+  /** Uploaded graph rows and vertex IDs used by benchmark workloads. */
   readonly graph: GPUGraphAlgorithmsData;
+  /** GPU topology construction workload and its adjacency resources. */
   readonly topology: GPUGraphAlgorithmsTopology;
+  /** Breadth-first search workload using the computed topology. */
   readonly search: GPUGraphAlgorithmsBreadthFirstSearch;
+  /** Weighted shortest-path workload using the computed topology. */
   readonly shortestPath: GPUGraphAlgorithmsSingleSourceShortestPath;
+  /** Connected components workload and its result storage. */
   readonly components: GPUGraphAlgorithmsConnectedComponents;
+  /** Label propagation workload and its result storage. */
   readonly communities: GPUGraphAlgorithmsLabelPropagation;
+  /** Local clustering coefficient workload and its result storage. */
   readonly clustering: GPUGraphAlgorithmsLocalClusteringCoefficient;
+  /** PageRank workload and its result storage. */
   readonly pageRank: GPUGraphAlgorithmsPageRank;
+  /** Force layout using exact pairwise interactions. */
   readonly exactLayout: GPUGraphAlgorithmsForceLayout;
+  /** Force layout using the spatial approximation. */
   readonly spatialLayout: GPUGraphAlgorithmsSpatialForceLayout;
+  /** Total GPU buffer capacity devoted to the approximation's spatial index. */
   readonly indexMemoryBytes: number;
 
   constructor(device: Device, context: GPUGraphAlgorithmsBenchmarkContext) {

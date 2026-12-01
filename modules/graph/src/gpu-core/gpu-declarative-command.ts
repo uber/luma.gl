@@ -33,8 +33,14 @@ type CopyNodeMetadata<Parameters> = Pick<
 
 /** Copy equally sized rows between two fixed-width graph views. */
 export type GPUGraphCopyRowsNode<Parameters = void> = CopyNodeMetadata<Parameters> & {
+  /** Selects a row copy recorded on the command encoder. */
   readonly op: 'copyRows';
+  /** View to read. The backing buffer requires `Buffer.COPY_SRC` usage. */
   readonly source: GPUGraphDataView;
+  /**
+   * View to write. It must match the source format and row count and use a distinct `COPY_DST`
+   * buffer.
+   */
   readonly destination: GPUGraphDataView;
 };
 
@@ -100,18 +106,37 @@ function lowerCopyRows<Parameters>({
 
 /** Copy the selected mip and layer ranges of compatible texture views. */
 export type GPUGraphCopyTextureNode<Parameters = void> = CopyNodeMetadata<Parameters> & {
+  /** Selects a texture copy recorded on the command encoder. */
   readonly op: 'copyTexture';
+  /** Texture subresources to read from a copy-source texture. */
   readonly source: GPUGraphTextureView;
+  /**
+   * Texture subresources to write to a copy-destination texture with compatible format,
+   * aspect, and extent.
+   */
   readonly destination: GPUGraphTextureView;
 };
 
 /** Upload fixed-size bytes derived from the current encoding parameters. */
 export type GPUGraphWriteBufferNode<Parameters = void> = CopyNodeMetadata<Parameters> & {
+  /** Selects an encoder-ordered upload of CPU values for this run. */
   readonly op: 'writeBuffer';
+  /** Graph buffer to update. It must have `Buffer.COPY_DST` usage. */
   readonly destination: GPUGraphBufferHandle;
+  /**
+   * Starting byte in the destination. Defaults to zero and must be a non-negative multiple of
+   * four.
+   */
   readonly byteOffset?: number;
+  /**
+   * Positive upload size in bytes. It must be a multiple of four and fit the destination
+   * range.
+   */
   readonly byteLength: number;
-  /** Packs the current run parameters without recording GPU work. */
+  /**
+   * Packs the current run parameters when this upload is encoded. Return a view with exactly
+   * `byteLength` bytes. The graph records the copy before any dependent commands.
+   */
   readonly getData: (parameters: Parameters) => ArrayBufferView;
 };
 
@@ -172,6 +197,7 @@ export function lowerCopyCommand<Parameters>(
 }
 
 type DispatchBindingSlot = {
+  /** WGSL variable name used to associate a resource with its shader declaration. */
   readonly name: string;
   /** WGSL bind group. Defaults to zero. */
   readonly group?: number;
@@ -181,7 +207,9 @@ type DispatchBindingSlot = {
 
 /** A storage buffer binding and its graph access mode. */
 export type GPUGraphDispatchBufferBinding = DispatchBindingSlot & {
+  /** Whole graph buffer or an aligned range described by a data view. */
   readonly buffer: GPUGraphBufferHandle | GPUGraphDataView;
+  /** Storage access declared to the scheduler. Match the shader's read or write behavior. */
   readonly usage: 'storage-read' | 'storage-write' | 'storage-read-write';
 };
 
@@ -189,27 +217,46 @@ type DispatchBinding = DispatchBindingSlot &
   (
     | GPUGraphDispatchBufferBinding
     | {
+        /** Caller-owned sampler borrowed by the command. The graph does not destroy it. */
         readonly sampler: Sampler;
+        /**
+         * Sampler layout type. Defaults to filtering; specify comparison or non-filtering when the
+         * shader requires it.
+         */
         readonly samplerType?: 'filtering' | 'non-filtering' | 'comparison';
       }
     | {
+        /** Whole graph buffer with `Buffer.UNIFORM` usage. */
         readonly buffer: GPUGraphBufferHandle;
+        /** Uniform access to a graph buffer. */
         readonly usage: 'uniform';
       }
     | {
-        /** Read-only contents captured when the command enters the graph. */
+        /**
+         * Fixed bytes packed to the WGSL layout and snapshotted when the command is added.
+         * Each compilation owns the GPU buffer that contains these bytes.
+         */
         readonly data: Uint32Array | Int32Array | Float32Array;
+        /** Read-only storage or uniform access for the uploaded bytes. */
         readonly usage: 'storage-read' | 'uniform';
       }
     | {
+        /** Graph texture view selecting the mip and layer range used by the shader. */
         readonly texture: GPUGraphTextureView;
+        /** Sampled access to a read-only texture view. */
         readonly usage: 'sampled';
+        /**
+         * Sample type accepted by the WGSL texture binding, such as `unfilterable-float` for an
+         * `r32float` texture.
+         */
         readonly sampleType: NonNullable<
           Extract<BindingDeclaration, {type: 'texture'}>['sampleType']
         >;
       }
     | {
+        /** Graph texture view selecting the mip and layer range used by the shader. */
         readonly texture: GPUGraphTextureView;
+        /** Storage access matching the WGSL declaration and device capabilities. */
         readonly usage: 'storage-read' | 'storage-write' | 'storage-read-write';
       }
   );
@@ -257,20 +304,37 @@ export type GPUGraphDispatchNode<Parameters = void> = Pick<
   | 'requiresFrame'
   | 'kernel'
 > & {
+  /** WGSL module defining the compute entry point and its resource declarations. */
   readonly source: string;
+  /** Compute entry point in the WGSL source. Defaults to `main`. */
   readonly entryPoint?: string;
+  /**
+   * Shader resources and their access modes. Each group assigns default binding locations in
+   * array order.
+   */
   readonly bindings: readonly DispatchBinding[];
 } & (
     | {
+        /** Selects a direct dispatch using the fixed workgroup tuple. */
         readonly op: 'dispatch';
+        /** Fixed workgroup counts along X, Y, and Z, in that order. Direct dispatch uses all three. */
         readonly workgroups: GPUComputeDispatchWorkgroups;
+        /** Only present in the other form of this descriptor. */
         readonly buffer?: never;
+        /** Only present in the other form of this descriptor. */
         readonly byteOffset?: never;
       }
     | {
+        /** Selects an indirect dispatch using workgroup counts from the specified GPU buffer. */
         readonly op: 'dispatchIndirect';
+        /**
+         * Graph buffer with `Buffer.INDIRECT` usage containing three consecutive uint32 workgroup
+         * counts.
+         */
         readonly buffer: GPUGraphBufferHandle;
+        /** Start of the aligned 12-byte indirect record in the buffer. Defaults to zero. */
         readonly byteOffset?: number;
+        /** Only present in the other form of this descriptor. */
         readonly workgroups?: never;
       }
   );

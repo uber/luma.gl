@@ -13,6 +13,7 @@ import type {GPUGraphScalar, GPUGraphVector} from './gpu-graph-value';
 
 /** Semantic broadcast multiply-add: output = scale * input + addend. */
 export class GPUGraphVectorMADD implements GPUGraphOperationInstance {
+  /** Logical reads and writes for the vector multiply-add, including in-place use. */
   get contract(): GPUGraphOperationContract {
     const {input, scale, addend, output} = this.props;
     return {
@@ -24,16 +25,25 @@ export class GPUGraphVectorMADD implements GPUGraphOperationInstance {
       ]
     };
   }
+  /** Discriminator used to select the vector multiply-add lowering. */
   readonly type = 'vector-madd';
+  /** ID of this vector multiply-add occurrence. */
   readonly id: string;
+  /** Diagnostic workload and resources available for inspection. */
   readonly metadata: GPUGraphOperationMetadata;
   /** @deprecated Use `graph.add(gpuMultiplyAdd, props)` or `gpuMultiplyAdd.bind(props)`. */
   constructor(
+    /** Configured operands and destination for this multiply-add occurrence. */
     readonly props: {
+      /** Optional ID for this operation occurrence. */
       id?: string;
+      /** Float32 vector multiplied by the scalar. */
       input: GPUGraphVector<'float32'>;
+      /** Logical float32 scalar applied to every input row. */
       scale: GPUGraphScalar<'float32'>;
+      /** Float32 vector added elementwise after scaling. */
       addend: GPUGraphVector<'float32'>;
+      /** Float32 vector receiving the results. */
       output: GPUGraphVector<'float32'>;
     }
   ) {
@@ -53,6 +63,7 @@ export class GPUGraphVectorMADD implements GPUGraphOperationInstance {
 
 /** Semantic float32 dot product writing one scalar. */
 export class GPUGraphDotProduct implements GPUGraphOperationInstance {
+  /** Logical reads of the two vectors and write of the resulting scalar. */
   get contract(): GPUGraphOperationContract {
     return {
       values: [
@@ -62,15 +73,23 @@ export class GPUGraphDotProduct implements GPUGraphOperationInstance {
       ]
     };
   }
+  /** Discriminator used to select the vector dot-product lowering. */
   readonly type = 'dot-product';
+  /** ID of this dot-product occurrence. */
   readonly id: string;
+  /** Diagnostic workload and resources available for inspection. */
   readonly metadata: GPUGraphOperationMetadata;
   /** @deprecated Use `graph.add(gpuDotProduct, props)` or `gpuDotProduct.bind(props)`. */
   constructor(
+    /** Configured vectors and scalar destination for this dot-product occurrence. */
     readonly props: {
+      /** Optional ID for this operation occurrence. */
       id?: string;
+      /** First float32 vector input. */
       left: GPUGraphVector<'float32'>;
+      /** Second float32 vector input with matching length. */
       right: GPUGraphVector<'float32'>;
+      /** Logical float32 scalar receiving the sum of elementwise products. */
       output: GPUGraphScalar<'float32'>;
     }
   ) {

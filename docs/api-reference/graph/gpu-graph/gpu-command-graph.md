@@ -11,8 +11,8 @@ import {GPUDataAnalysisExample} from '@site/src/examples';
 # GPUCommandGraph
 
 
-Use `GPUCommandGraph` and `CompiledGPUCommandGraph` from `@luma.gl/graph/gpu-graph` for execution scheduling.
-They are also exported by `@luma.gl/graph` and `@luma.gl/graph/gpu-graph`.
+Use `GPUCommandGraph` and `CompiledGPUCommandGraph` from `@luma.gl/graph/gpu-graph` or
+`@luma.gl/graph` for execution scheduling.
 Use `GPUGraph` to author semantic operations and `GPUGraphCompiler` to lower them to
 this command graph. Option and result types retain their `GPUCommandGraph` prefixes.
 Graph analytics live separately in `@luma.gl/graph/gpu-graph-algorithms`, using `GPUGraphAlgorithmsData`.
@@ -550,10 +550,16 @@ readback share one dependency-ordered execution without taking ownership of the 
 
 ### Declare commands
 
-Pass a descriptor to `graph.add()` with an `op`, an `id`, and the fields for that operation.
+Pass a descriptor to `commandGraph.add()` with an `op`, an `id`, and the fields for that operation.
 The operation selects the compute, copy, or render pass. The graph tracks resource accesses
 from the operands, compiles the pipeline once, and resolves the current physical resources
 at each encoding.
+
+| Layer | What you write | Discriminator |
+| --- | --- | --- |
+| Semantic operation | `graph.add(gpuOperation, props)` | An operation definition has a `type` such as `'scan'`. |
+| Command descriptor | `commandGraph.add({op: 'dispatch', id, source, bindings, workgroups})` | The `op` selects the GPU command. |
+| Callback pass | `commandGraph.addComputePass({id, resources, compile})` | The lowered node has a pass `type` such as `'compute'`. |
 
 | Operation | Required fields | What it records |
 | --- | --- | --- |
@@ -614,18 +620,18 @@ Use `writeBuffer` when the application supplies new shader data on each encoding
 must be multiples of four and fit the destination. Return exactly `byteLength` bytes.
 
 ```ts
-const graph = new GPUCommandGraph<{gain: number}>(device);
-const settings = graph.createTransientBuffer({
+const commandGraph = new GPUCommandGraph<{gain: number}>(device);
+const settings = commandGraph.createTransientBuffer({
   id: 'gain',
   byteLength: 4,
   usage: Buffer.COPY_DST | Buffer.UNIFORM
 });
-const values = graph.importBuffer(
+const values = commandGraph.importBuffer(
   {id: 'values', byteLength: valueBuffer.byteLength, usage: valueBuffer.usage},
   valueBuffer
 );
 
-graph.add([
+commandGraph.add([
   {
     op: 'writeBuffer',
     id: 'upload-gain',
@@ -652,7 +658,7 @@ graph.add([
   }
 ]);
 
-const compiled = graph.compile();
+const compiled = commandGraph.compile();
 compiled.encode(encoder, {parameters: {gain: 0.5}});
 compiled.encode(encoder, {parameters: {gain: 0.25}});
 ```

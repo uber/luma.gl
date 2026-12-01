@@ -12,14 +12,19 @@ const EMPTY_EDGE_BATCHES: readonly GPUGraphAlgorithmsRecordBatch[] = Object.free
 
 /** Source-row identity retained by a graph property batch. */
 export type GPUGraphAlgorithmsRecordBatchSourceInfo = {
+  /** Index of the original source batch. */
   sourceBatchIndex: number;
+  /** Index of this batch's first row in the original source row sequence. */
   sourceRowIndexOffset: number;
+  /** Row count of the original source batch represented by this identity. */
   sourceRowCount: number;
 };
 
 /** Minimal record-batch interface consumed by {@link GPUGraphAlgorithmsData}. */
 export type GPUGraphAlgorithmsRecordBatch = {
+  /** Number of rows in this property batch. */
   numRows: number;
+  /** Physical columns indexed by property name. Each column belongs to this batch. */
   gpuData: Record<string, GPUData>;
   /**
    * Optional source-row identity retained for picking and row-level diagnostics. `null` marks a
@@ -30,8 +35,11 @@ export type GPUGraphAlgorithmsRecordBatch = {
 
 /** Minimal table interface consumed by {@link GPUGraphAlgorithmsData}. */
 export type GPUGraphAlgorithmsTable = {
+  /** Total rows across all property batches. */
   numRows: number;
+  /** Property batches in logical row order. Batch boundaries are preserved. */
   batches: readonly GPUGraphAlgorithmsRecordBatch[];
+  /** Logical property columns keyed by name, with chunks aligned to the batches. */
   gpuVectors: Record<string, GPUVector>;
 };
 

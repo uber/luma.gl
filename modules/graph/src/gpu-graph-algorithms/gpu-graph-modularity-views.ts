@@ -25,17 +25,29 @@ import {
 import {getModularityNodes} from './gpu-graph-modularity-internals';
 
 export type GPUGraphAlgorithmsModularityViews = {
+  /** Optional prefix for graph scratch and command IDs. */
   id?: string;
+  /** CSR row starts and terminal offset. Requires one more entry than the vertex count. */
   offsets: GPUGraphDataView<'uint32'>;
+  /** Neighbor vertex IDs indexed by CSR adjacency slot. */
   neighbors: GPUGraphDataView<'uint32'>;
+  /** One input community label per vertex. */
   communities: GPUGraphDataView<'uint32'>;
+  /** One float32 destination for the total modularity score. */
   output: GPUGraphDataView<'float32'>;
+  /** Optional edge weights aligned with the adjacency slots. Omit for unit weights. */
   weights?: GPUGraphDataView<'float32'>;
+  /** Optional inclusion flags indexed by vertex, with zero excluding the vertex. */
   vertexMask?: GPUGraphDataView<'uint32'>;
+  /** Optional inclusion flags indexed by adjacency slot, with zero excluding the slot. */
   adjacencyMask?: GPUGraphDataView<'uint32'>;
+  /** Whether to use directed modularity. Omit for the undirected calculation. */
   directed?: boolean;
+  /** Finite non-negative modularity resolution parameter. Defaults to one. */
   resolution?: number;
+  /** Optional output for the contribution of each community label, indexed by label. */
   communityContributions?: GPUGraphDataView<'float32'>;
+  /** Optional single uint32 destination reporting whether the inputs yielded a valid score. */
   valid?: GPUGraphDataView<'uint32'>;
 };
 
