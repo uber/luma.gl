@@ -4,7 +4,7 @@ import TabItem from '@theme/TabItem';
 # clipPlugin
 
 ```ts
-import {clipPlugin} from '@luma.gl/shaders';
+import {clipPlugin} from '@luma.gl/shaders/plugins';
 ```
 
 `clipPlugin` provides coordinate-system-neutral rectangular clipping.

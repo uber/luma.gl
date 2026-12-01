@@ -4,7 +4,7 @@
 
 import {AnimationLoopTemplate, CubeGeometry, GroupNode} from '@luma.gl/engine';
 import type {AnimationProps} from '@luma.gl/engine';
-import type {LightingProps, PBRProjectionProps} from '@luma.gl/shaders';
+import type {LightingProps, PBRProjectionProps} from '@luma.gl/shaders/modules';
 import {Matrix4} from '@math.gl/core/matrix';
 import {createPBRMesh, drawPBRScene} from '../../pbr-scene';
 

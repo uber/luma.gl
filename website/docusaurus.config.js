@@ -48,6 +48,8 @@ const config = getDocusaurusConfig({
       '@docusaurus/plugin-client-redirects',
       {
         redirects: [
+          {from: '/docs/api-reference/shaders/sections/shader-module-catalog', to: '/docs/api-reference/shaders/entry-points/modules'},
+          {from: '/docs/api-reference/shaders/shader-plugins', to: '/docs/api-reference/shaders/entry-points/plugins'},
           {from: '/docs/api-guide/shaders/shader-passes', to: '/docs/api-guide/engine/shader-passes'},
           {from: '/docs/api-guide/shaders/scene-effect-attachments', to: '/docs/api-guide/engine/scene-effect-attachments'},
           {from: '/docs/api-guide/shaders/declarative-effects', to: '/docs/api-guide/engine/declarative-effects'},

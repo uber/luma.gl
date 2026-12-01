@@ -5,7 +5,8 @@
 import {expect, it} from 'vitest';
 import {Buffer} from '@luma.gl/core';
 import {Model} from '@luma.gl/engine';
-import {filterPlugin, GLSLShaderAssembler, WGSLShaderAssembler} from '@luma.gl/shaders';
+import {filterPlugin} from '@luma.gl/shaders/plugins';
+import {GLSLShaderAssembler, WGSLShaderAssembler} from '@luma.gl/shaders';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 it('filterPlugin#WebGL2 model binds, updates, and draws', async () => {

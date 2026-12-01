@@ -404,7 +404,7 @@
       },
       {
         "type": "category",
-        "label": "Shader Modules",
+        "label": "/modules",
         "items": [
           {
             "type": "category",
@@ -461,15 +461,15 @@
         ],
         "link": {
           "type": "doc",
-          "id": "api-reference/shaders/sections/shader-module-catalog"
+          "id": "api-reference/shaders/entry-points/modules"
         }
       },
       {
         "type": "category",
-        "label": "Shader Plugins",
+        "label": "/plugins",
         "link": {
           "type": "doc",
-          "id": "api-reference/shaders/shader-plugins"
+          "id": "api-reference/shaders/entry-points/plugins"
         },
         "items": [
           "api-reference/shaders/shader-plugins/filter",

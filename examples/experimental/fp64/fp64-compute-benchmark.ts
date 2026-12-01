@@ -5,7 +5,7 @@
 import {Buffer, type ComputeShaderLayout, type Device, type QuerySet} from '@luma.gl/core';
 import {Computation, ShaderInputs} from '@luma.gl/engine';
 import {type ShaderModule} from '@luma.gl/shaders/assembler';
-import {fp64arithmetic} from '@luma.gl/shaders';
+import {fp64arithmetic} from '@luma.gl/shaders/modules';
 
 export type FP64BenchmarkMode = 'automatic' | 'classic' | 'hybrid' | 'integer' | 'float32';
 export type FP64BenchmarkOperation = 'add' | 'multiply' | 'divide' | 'square root';

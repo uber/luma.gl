@@ -60,7 +60,14 @@ for a provider/consumer example with GLSL and WGSL variants. Then read
 
 ## Package entry points
 
-Use [`@luma.gl/shaders/assembler`](entry-points/assembler.md) for module and plugin authoring and [`@luma.gl/shaders/types`](entry-points/types.md) for shader types and memory layouts.
+| Import path | Use it for |
+| --- | --- |
+| [`@luma.gl/shaders/assembler`](entry-points/assembler.md) | Define modules and plugins and assemble shader programs. |
+| [`@luma.gl/shaders/modules`](entry-points/modules.md) | Use built-in shader code for math, color, lighting, and depth filtering. |
+| [`@luma.gl/shaders/plugins`](entry-points/plugins.md) | Extend host shaders with predefined filtering and clipping plugins. |
+| [`@luma.gl/shaders/glsl`](entry-points/glsl.md) | Assemble and inspect GLSL. |
+| [`@luma.gl/shaders/wgsl`](entry-points/wgsl.md) | Assemble WGSL and inspect bindings. |
+| [`@luma.gl/shaders/types`](entry-points/types.md) | Describe shader types and calculate memory layouts. |
 
 Use `@luma.gl/shaders/glsl` for `GLSLShaderAssembler` and GLSL assembly helpers, or
 `@luma.gl/shaders/wgsl` for `WGSLShaderAssembler`, WGSL assembly, interface scanning and binding
@@ -119,7 +126,7 @@ props, adding injection targets, injecting source, composing dependencies, and c
 
 <FoundationAPIIndex module="shaders" />
 
-Browse [Shader Modules](sections/shader-module-catalog.md) for reusable shader code and [Shader Plugins](shader-plugins.md) for ready-made filtering and clipping.
+Browse [Shader Modules](entry-points/modules.md) for reusable shader code and [Shader Plugins](entry-points/plugins.md) for ready-made filtering and clipping.
 
 ## Limits and compatibility
 

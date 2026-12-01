@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {SlangNativeModule} from '@luma.gl/slang';
-import {valueNoise} from '@luma.gl/shaders';
+import {valueNoise} from '@luma.gl/shaders/modules';
 
 /** Adapt an existing native ShaderModule using an application-owned Slang contract. */
 export const filmGrain = {

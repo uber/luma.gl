@@ -7,8 +7,8 @@ import {GroupNode, ModelNode} from '@luma.gl/engine';
 import type {DynamicTexture} from '@luma.gl/core/dynamic';
 import type {Geometry} from '@luma.gl/engine';
 import {createPBRMaterial, createPBRModel} from '@luma.gl/engine/lighting';
-import type {PBRMaterialUniforms} from '@luma.gl/shaders';
-import type {LightingProps, PBRProjectionProps} from '@luma.gl/shaders';
+import type {PBRMaterialUniforms} from '@luma.gl/shaders/modules';
+import type {LightingProps, PBRProjectionProps} from '@luma.gl/shaders/modules';
 import {Matrix4} from '@math.gl/core/matrix';
 
 /** Creates a lit mesh from geometry with positions, normals, and a UV set. */

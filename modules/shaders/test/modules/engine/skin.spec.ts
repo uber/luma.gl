@@ -4,13 +4,8 @@
 
 import {Buffer} from '@luma.gl/core';
 import {GroupNode, ShaderInputs} from '@luma.gl/engine';
-import {
-  assembleGLSLShaderPair,
-  SKIN_MAX_JOINTS,
-  skin,
-  WGSLShaderAssembler,
-  type PlatformInfo
-} from '@luma.gl/shaders';
+import {assembleGLSLShaderPair, WGSLShaderAssembler, type PlatformInfo} from '@luma.gl/shaders';
+import {SKIN_MAX_JOINTS, skin} from '@luma.gl/shaders/modules';
 import {getWebGLTestDevice, getWebGPUTestDevice, NullDevice} from '@luma.gl/core/test-utils';
 import {Matrix4} from '@math.gl/core/matrix';
 import {expect, it} from 'vitest';

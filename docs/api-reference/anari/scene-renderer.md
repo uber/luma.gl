@@ -320,7 +320,7 @@ linear color space. Exposure is applied before tone mapping. Import the named se
 configuring an output transform:
 
 ```ts
-import {PBR_TONE_MAP_MODE} from '@luma.gl/shaders';
+import {PBR_TONE_MAP_MODE} from '@luma.gl/shaders/modules';
 
 renderer.render({
   ...options,

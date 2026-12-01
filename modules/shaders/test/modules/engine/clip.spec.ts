@@ -5,8 +5,8 @@
 import {expect, it} from 'vitest';
 import {Buffer, Device, Texture} from '@luma.gl/core';
 import {Model} from '@luma.gl/engine';
+import {clipPlugin} from '@luma.gl/shaders/plugins';
 import {
-  clipPlugin,
   GLSLShaderAssembler,
   WGSLShaderAssembler,
   type ShaderInjectionTarget

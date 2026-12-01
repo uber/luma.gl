@@ -62,7 +62,7 @@ the assembled shader and its layout rather than assuming a fixed binding slot.
 ## Usage
 
 ```ts
-import {fp64arithmetic} from '@luma.gl/shaders';
+import {fp64arithmetic} from '@luma.gl/shaders/modules';
 
 const modules = [fp64arithmetic];
 ```

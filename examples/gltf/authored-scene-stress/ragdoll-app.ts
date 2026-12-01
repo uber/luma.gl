@@ -20,7 +20,7 @@ import {
 import {makeGLTFPhysicsScene, parseGLTFPhysics} from '@luma.gl/engine/gltf-physics';
 import {ScenegraphPhysicsSession, ScenegraphRagdoll} from '@luma.gl/engine/physics';
 import {Matrix4} from '@math.gl/core/matrix';
-import type {LightingProps} from '@luma.gl/shaders';
+import type {LightingProps} from '@luma.gl/shaders/modules';
 
 /** Fixed simulation rate with one animated sample per accepted step. */
 const TIMESTEP = 1 / 60;

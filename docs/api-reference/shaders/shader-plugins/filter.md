@@ -4,7 +4,7 @@ import TabItem from '@theme/TabItem';
 # filterPlugin
 
 ```ts
-import {filterPlugin} from '@luma.gl/shaders';
+import {filterPlugin} from '@luma.gl/shaders/plugins';
 ```
 
 `filterPlugin` tests one value per row against an inclusive range.

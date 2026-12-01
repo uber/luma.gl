@@ -37,6 +37,16 @@
       "import": "./dist/assembler.js",
       "require": "./dist/assembler.cjs"
     },
+    "./modules": {
+      "types": "./dist/modules.d.ts",
+      "import": "./dist/modules.js",
+      "require": "./dist/modules.cjs"
+    },
+    "./plugins": {
+      "types": "./dist/plugins.d.ts",
+      "import": "./dist/plugins.js",
+      "require": "./dist/plugins.cjs"
+    },
     "./wgsl": {
       "types": "./dist/wgsl.d.ts",
       "import": "./dist/wgsl.js",

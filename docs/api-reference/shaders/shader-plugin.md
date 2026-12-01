@@ -309,7 +309,7 @@ fragment struct inputs are rejected with an assembly error.
 `Computation` rejects plugins with `vertexInputs` or `interStageVariables` because compute
 pipelines do not have a render vertex-to-fragment interface.
 
-See [Shader Plugins](./shader-plugins.md) for the built-in descriptors and their import paths.
+See [Shader Plugins](./entry-points/plugins.md) for the built-in descriptors and their import paths.
 
 ## Example
 

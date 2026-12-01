@@ -15,7 +15,7 @@ import {
 import {ShaderInputs} from '@luma.gl/engine';
 import {GPUData, GPURecordBatch, GPUTable, type GPUInputSchema} from '@luma.gl/graph/gpu-data';
 import {GPUTableModel} from '@luma.gl/engine/tables';
-import {depthInterval, multisampledDepthInterval} from '@luma.gl/shaders';
+import {depthInterval, multisampledDepthInterval} from '@luma.gl/shaders/modules';
 import {GPUSplatData} from './splat-data';
 import {projectSplatCovarianceToScreen} from './splat-covariance';
 import {acceptsSplatSemantic, type SplatSemanticFilter} from './splat-filter';

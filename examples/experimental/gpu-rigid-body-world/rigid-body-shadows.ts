@@ -5,7 +5,7 @@
 import type {Buffer, Device} from '@luma.gl/core';
 import {Model} from '@luma.gl/engine';
 import {ShadowMapRenderer} from '@luma.gl/anari';
-import type {SpotLight} from '@luma.gl/shaders';
+import type {SpotLight} from '@luma.gl/shaders/modules';
 import {Matrix4} from '@math.gl/core/matrix';
 import {rigidBodyPose} from './rigid-body-shaders';
 

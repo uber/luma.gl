@@ -1,12 +1,12 @@
 # Depth interval filtering
 
-`depthInterval` and `multisampledDepthInterval` are WebGPU shader modules exported by `@luma.gl/shaders`. Use the first with a single-sample depth texture and the second with an MSAA depth texture.
+`depthInterval` and `multisampledDepthInterval` are WebGPU shader modules exported by `@luma.gl/shaders/modules`. Use the first with a single-sample depth texture and the second with an MSAA depth texture.
 
 Select one module when creating the pipeline. Both variants expose the WGSL function `depthInterval_filterCoverageMask(pixel, depth, coverage)`. It compares fragment depth against the bound depth texture and returns the surviving bits of the incoming coverage mask.
 
 ```ts
 import {Model} from '@luma.gl/engine';
-import {depthInterval, multisampledDepthInterval} from '@luma.gl/shaders';
+import {depthInterval, multisampledDepthInterval} from '@luma.gl/shaders/modules';
 
 const model = new Model(device, {
   source,

@@ -6,7 +6,7 @@ and WebGL2. The `shadow` shader module from `@luma.gl/shaders` provides receiver
 
 ```typescript
 import {ShadowMapRenderer} from '@luma.gl/engine/lighting';
-import {shadow} from '@luma.gl/shaders';
+import {shadow} from '@luma.gl/shaders/modules';
 
 const shadows = new ShadowMapRenderer(device, {
   quality: 'balanced',

@@ -22,7 +22,7 @@ import {
   phongMaterial,
   type LightingProps,
   waterMaterial
-} from '@luma.gl/shaders';
+} from '@luma.gl/shaders/modules';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 import {
   ColumnPanel,
