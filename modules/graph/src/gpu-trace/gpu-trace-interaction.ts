@@ -2,8 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type Binding} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
+import {getDispatchBufferBindings} from '../gpu-core/gpu-declarative-command';
 import type {DrawCommandBufferView} from '../gpu-core/draw-command-buffer';
 import {GPUAncestorProjection} from '../gpu-core/gpu-ancestor-projection';
 import {
@@ -18,7 +17,6 @@ import type {GPUTraceSceneView} from './gpu-trace-scene';
 import {GPUVisibilityWorkflow} from '../gpu-core/gpu-visibility-workflow';
 import {
   doGraphDataViewsOverlap,
-  getViewBinding,
   getViewElementOffset,
   validatePackedUint32View,
   validatePackedView
@@ -446,38 +444,14 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
     ...(timeSelection ? [{buffer: timeSelection, usage: 'storage-read' as const}] : [])
   ];
 
-  graph.addComputePass({
+  graph.add({
+    type: 'compute',
     id: `${interaction.id}-policy`,
-    resources,
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id: `${interaction.id}-policy`,
-        source,
-        shaderLayout: {
-          bindings: Object.keys(bindings).map((name, location) => ({
-            name,
-            type: 'storage' as const,
-            group: 0,
-            location
-          }))
-        }
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const resolved: Record<string, Binding> = {};
-          for (const [name, view] of Object.entries(bindings)) {
-            resolved[name] = getViewBinding(view, getBuffer);
-          }
-          const kernelBindings = resolved;
-          kernel.dispatch(computePass, {
-            bindings: kernelBindings,
-            x: dispatch.x,
-            y: dispatch.y,
-            z: dispatch.z
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
+    command: {
+      op: 'dispatch',
+      source,
+      workgroups: [dispatch.x, dispatch.y, dispatch.z],
+      bindings: getDispatchBufferBindings(bindings, resources)
     }
   });
 }

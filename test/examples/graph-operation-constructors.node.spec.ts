@@ -138,3 +138,44 @@ test('reports direct, renamed and namespace constructors while allowing declarat
     'example.ts:5 uses new GPUCopyOperation'
   ]);
 });
+
+test('migrated graph producers declare their dispatches', () => {
+  const sourceRoot = 'modules/graph/src';
+  const families = [
+    'gpu-graph-algorithms',
+    'gpu-parse/parquet',
+    'gpu-raster',
+    'gpu-trace',
+    'gpu-vector-search',
+    'gpu-volume'
+  ];
+  const files = execFileSync(
+    'git',
+    ['ls-files', '--', ...families.map(family => `${sourceRoot}/${family}`)],
+    {
+      encoding: 'utf8'
+    }
+  )
+    .trim()
+    .split('\n')
+    .filter(file => file.endsWith('.ts'));
+  const violations: string[] = [];
+  for (const file of files) {
+    const source = readFileSync(file, 'utf8');
+    const parsed = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
+    function visit(node: ts.Node): void {
+      if (
+        (ts.isNewExpression(node) && node.expression.getText(parsed) === 'Kernel') ||
+        (ts.isCallExpression(node) &&
+          ts.isPropertyAccessExpression(node.expression) &&
+          node.expression.name.text === 'addComputePass')
+      ) {
+        const {line} = parsed.getLineAndCharacterOfPosition(node.getStart(parsed));
+        violations.push(`${file}:${line + 1}`);
+      }
+      ts.forEachChild(node, visit);
+    }
+    visit(parsed);
+  }
+  expect(violations).toEqual([]);
+});
