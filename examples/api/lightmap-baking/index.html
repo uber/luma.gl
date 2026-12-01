@@ -25,7 +25,7 @@
       const exampleSupport = await installStandaloneExampleSupport();
       if (exampleSupport.supported) {
         const [{luma}, {makeAnimationLoop}, {webgpuAdapter}, {webgl2Adapter}, {default: AnimationLoopTemplate}] = await Promise.all([
-          import('@luma.gl/core'),
+          import('@luma.gl/core/api'),
           import('@luma.gl/engine'),
           import('@luma.gl/core/webgpu'),
           import('@luma.gl/core/webgl'),

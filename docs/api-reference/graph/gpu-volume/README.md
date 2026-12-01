@@ -4,7 +4,7 @@ slug: /api-reference/experimental/gpu-volume
 
 import {DocumentationBadge, DocumentationBadges} from '@site/src/components/docs/documentation-badges';
 
-# GPU Volume Algorithms
+# @luma.gl/graph/gpu-volume
 
 <DocumentationBadges>
   <DocumentationBadge tone="version">From v10</DocumentationBadge>

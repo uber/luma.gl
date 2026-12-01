@@ -39,7 +39,7 @@ With no injections its generated function is a no-op.
 ### Provide a callable target
 
 ```ts
-import type {ShaderPlugin} from '@luma.gl/shaders/assembler';
+import type {ShaderPlugin} from '@luma.gl/shaders/api';
 
 const colorTargets: ShaderPlugin = {
   name: 'color-targets',
@@ -153,8 +153,8 @@ const model = new Model(device, {
 ## Type
 
 ```ts
-import type {AttributeShaderType} from '@luma.gl/core';
-import type {ShaderInjectionTarget, ShaderInjection, ResolvedShaderInjection, ShaderModule} from '@luma.gl/shaders/assembler';
+import type {AttributeShaderType} from '@luma.gl/core/api';
+import type {ShaderInjectionTarget, ShaderInjection, ResolvedShaderInjection, ShaderModule} from '@luma.gl/shaders/api';
 
 export type ShaderPlugin = {
   name: string;

@@ -4,7 +4,7 @@
 
 import {expect, it} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import {GPUCommandGraph} from '../../src/gpu-core';
 import {GPURigidBodyWorld, type GPURigidBodyWorldProps} from '../../src/gpu-physics';
 

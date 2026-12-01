@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import type {GPUTextData, GPUTextResources, GPUTextStrategy} from '@luma.gl/engine/text';
 import {createGPUTextData, supportsGpuTextExpansion} from '@luma.gl/engine/text-experimental';
 import {GPUVector} from '@luma.gl/graph/gpu-data';

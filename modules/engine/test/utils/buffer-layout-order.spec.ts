@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {type ShaderLayout, type BufferLayout} from '@luma.gl/core';
+import {type ShaderLayout, type BufferLayout} from '@luma.gl/core/api';
 import {sortedBufferLayoutByShaderSourceLocations} from '@luma.gl/engine/utils/buffer-layout-order';
 
 const shaderLayout: ShaderLayout = {

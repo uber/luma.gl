@@ -106,7 +106,7 @@ When accepting a compiled graph from another component, check
 `await compiledGraph.run(bindings)` and consume the returned outputs after it resolves.
 
 ```typescript
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 
 const readback = device.createBuffer({byteLength: 12, usage: Buffer.MAP_READ | Buffer.COPY_DST});
 const execution = compiledGraph.prepare({inputs: {values, scale: 3}});

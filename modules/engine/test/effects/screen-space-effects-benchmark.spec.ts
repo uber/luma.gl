@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, Texture, type CommandEncoder, type Device} from '@luma.gl/core';
+import {Buffer, Texture, type CommandEncoder, type Device} from '@luma.gl/core/api';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {CubeGeometry, EffectRenderer, Model} from '@luma.gl/engine';
 import {gtao, ssr} from '@luma.gl/engine/effects';

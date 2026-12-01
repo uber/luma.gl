@@ -8,7 +8,7 @@ import {
   createBoundKernelAsync
 } from '../gpu-core/utils/bound-kernel';
 
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 
 import type {
   GPUCommandGraph,

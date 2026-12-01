@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {RenderPipelineParameters} from '@luma.gl/core';
+import type {RenderPipelineParameters} from '@luma.gl/core/api';
 import type {Material} from '../../material/material';
 import type {ModelNode} from '../model-node';
 

@@ -58,151 +58,111 @@
       },
       {
         "type": "category",
-        "label": "Device and adapters",
+        "label": "/api",
         "items": [
-          "api-reference/core/luma",
-          "api-reference/core/adapter",
-          "api-reference/core/device",
-          "api-reference/core/device-info",
-          "api-reference/core/device-features",
-          "api-reference/core/device-limits"
+          {
+            "type": "category",
+            "label": "Device",
+            "link": {
+              "type": "doc",
+              "id": "api-reference/core/device"
+            },
+            "items": [
+              "api-reference/core/luma",
+              "api-reference/core/adapter",
+              "api-reference/core/device-info",
+              "api-reference/core/device-features",
+              "api-reference/core/device-limits"
+            ]
+          },
+          {
+            "type": "category",
+            "label": "Data and layouts",
+            "items": [
+              "api-reference/core/parameters",
+              "api-reference/core/bindings",
+              "api-reference/core/buffer-layout",
+              "api-reference/core/shader-layout",
+              "api-reference/core/shader-block-layout",
+              "api-reference/core/uniform-store",
+              "api-reference/core/resources/pipeline-layout"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/core/sections/data-and-layouts"
+            }
+          },
+          {
+            "type": "category",
+            "label": "Formats and factories",
+            "items": [
+              "api-reference/core/vertex-formats",
+              "api-reference/core/texture-formats",
+              "api-reference/core/pipeline-factory",
+              "api-reference/core/shader-factory",
+              "api-reference/core/shader-logs"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/core/sections/formats-and-factories"
+            }
+          },
+          {
+            "type": "category",
+            "label": "Buffers and textures",
+            "items": [
+              "api-reference/core/resources/device-resource",
+              "api-reference/core/resources/buffer",
+              "api-reference/core/resources/texture",
+              "api-reference/core/resources/texture-view",
+              "api-reference/core/resources/external-texture",
+              "api-reference/core/resources/sampler",
+              "api-reference/core/resources/fence"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/core/resources/resource"
+            }
+          },
+          {
+            "type": "category",
+            "label": "Commands and pipelines",
+            "items": [
+              "api-reference/core/resources/shader",
+              "api-reference/core/resources/render-pipeline",
+              "api-reference/core/resources/compute-pipeline",
+              "api-reference/core/resources/command-buffer",
+              "api-reference/core/resources/command-encoder",
+              "api-reference/core/resources/render-pass",
+              "api-reference/core/resources/compute-pass"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/core/sections/commands-and-pipelines"
+            }
+          },
+          {
+            "type": "category",
+            "label": "Presentation and specialized resources",
+            "items": [
+              "api-reference/core/canvas-context",
+              "api-reference/core/presentation-context",
+              "api-reference/core/resources/framebuffer",
+              "api-reference/core/resources/render-bundle-encoder",
+              "api-reference/core/resources/transform-feedback",
+              "api-reference/core/resources/query-set",
+              "api-reference/core/resources/vertex-array"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/core/sections/presentation-and-specialized-resources"
+            }
+          }
         ],
         "link": {
           "type": "doc",
-          "id": "api-reference/core/sections/device-and-adapters"
+          "id": "api-reference/core/entry-points/api"
         }
-      },
-      {
-        "type": "category",
-        "label": "Data and layouts",
-        "items": [
-          "api-reference/core/parameters",
-          "api-reference/core/bindings",
-          "api-reference/core/buffer-layout",
-          "api-reference/core/shader-layout",
-          "api-reference/core/shader-block-layout",
-          "api-reference/core/uniform-store",
-          "api-reference/core/resources/pipeline-layout"
-        ],
-        "link": {
-          "type": "doc",
-          "id": "api-reference/core/sections/data-and-layouts"
-        }
-      },
-      {
-        "type": "category",
-        "label": "Formats and factories",
-        "items": [
-          "api-reference/core/vertex-formats",
-          "api-reference/core/texture-formats",
-          "api-reference/core/pipeline-factory",
-          "api-reference/core/shader-factory",
-          "api-reference/core/shader-logs"
-        ],
-        "link": {
-          "type": "doc",
-          "id": "api-reference/core/sections/formats-and-factories"
-        }
-      },
-      {
-        "type": "category",
-        "label": "Buffers and textures",
-        "items": [
-          "api-reference/core/resources/device-resource",
-          "api-reference/core/resources/buffer",
-          "api-reference/core/resources/texture",
-          "api-reference/core/resources/texture-view",
-          "api-reference/core/resources/external-texture",
-          "api-reference/core/resources/sampler",
-          "api-reference/core/resources/fence"
-        ],
-        "link": {
-          "type": "doc",
-          "id": "api-reference/core/resources/resource"
-        }
-      },
-      {
-        "type": "category",
-        "label": "Commands and pipelines",
-        "items": [
-          "api-reference/core/resources/shader",
-          "api-reference/core/resources/render-pipeline",
-          "api-reference/core/resources/compute-pipeline",
-          "api-reference/core/resources/command-buffer",
-          "api-reference/core/resources/command-encoder",
-          "api-reference/core/resources/render-pass",
-          "api-reference/core/resources/compute-pass"
-        ],
-        "link": {
-          "type": "doc",
-          "id": "api-reference/core/sections/commands-and-pipelines"
-        }
-      },
-      {
-        "type": "category",
-        "label": "Presentation and specialized resources",
-        "items": [
-          "api-reference/core/canvas-context",
-          "api-reference/core/presentation-context",
-          "api-reference/core/resources/framebuffer",
-          "api-reference/core/resources/render-bundle-encoder",
-          "api-reference/core/resources/transform-feedback",
-          "api-reference/core/resources/query-set",
-          "api-reference/core/resources/vertex-array"
-        ],
-        "link": {
-          "type": "doc",
-          "id": "api-reference/core/sections/presentation-and-specialized-resources"
-        }
-      },
-      {
-        "type": "category",
-        "label": "/dynamic",
-        "link": {
-          "type": "doc",
-          "id": "api-reference/core/entry-points/dynamic"
-        },
-        "items": [
-          "api-reference/core/dynamic/dynamic-buffer",
-          "api-reference/core/dynamic/dynamic-texture"
-        ]
-      },
-      {
-        "type": "doc",
-        "label": "/shadertypes",
-        "id": "api-reference/core/shader-types"
-      },
-      {
-        "type": "category",
-        "label": "/test-utils",
-        "items": [
-          "api-reference/test-utils/snapshot-test-runner"
-        ],
-        "link": {
-          "type": "doc",
-          "id": "api-reference/test-utils/README"
-        }
-      },
-      {
-        "type": "category",
-        "label": "/webgl",
-        "items": [
-          "api-reference/webgl/constants"
-        ],
-        "link": {
-          "type": "doc",
-          "id": "api-reference/webgl/README"
-        }
-      },
-      {
-        "type": "doc",
-        "id": "api-reference/constants/README",
-        "label": "/webgl-constants"
-      },
-      {
-        "type": "doc",
-        "label": "/webgl-debug",
-        "id": "api-reference/core/entry-points/webgl-debug"
       },
       {
         "type": "category",
@@ -217,13 +177,36 @@
       },
       {
         "type": "doc",
-        "label": "/wgsl",
-        "id": "api-reference/core/entry-points/wgsl"
+        "label": "/webgl",
+        "id": "api-reference/webgl/README"
       },
       {
         "type": "doc",
-        "label": "/wgsl-binding-scan",
-        "id": "api-reference/core/entry-points/wgsl-binding-scan"
+        "label": "/shadertypes",
+        "id": "api-reference/core/shader-types"
+      },
+      {
+        "type": "category",
+        "label": "/dynamic",
+        "link": {
+          "type": "doc",
+          "id": "api-reference/core/entry-points/dynamic"
+        },
+        "items": [
+          "api-reference/core/dynamic/dynamic-buffer",
+          "api-reference/core/dynamic/dynamic-texture"
+        ]
+      },
+      {
+        "type": "category",
+        "label": "/test-utils",
+        "items": [
+          "api-reference/test-utils/snapshot-test-runner"
+        ],
+        "link": {
+          "type": "doc",
+          "id": "api-reference/test-utils/README"
+        }
       }
     ],
     "link": {
@@ -279,10 +262,10 @@
       },
       {
         "type": "category",
-        "label": "/assembler",
+        "label": "/api",
         "link": {
           "type": "doc",
-          "id": "api-reference/shaders/entry-points/assembler"
+          "id": "api-reference/shaders/entry-points/api"
         },
         "items": [
           "api-reference/shaders/shader-assembler",

@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuGraph.
 
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import type {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import type {GPUCommandGraph} from '../gpu-core/gpu-command-graph';

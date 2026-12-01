@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {Model} from '@luma.gl/engine';
 import {filterPlugin} from '@luma.gl/shaders/plugins';
 import {GLSLShaderAssembler, WGSLShaderAssembler} from '@luma.gl/shaders';

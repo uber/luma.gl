@@ -1,6 +1,6 @@
 import React, {CSSProperties, FC, useEffect, useRef, useState} from 'react'; // eslint-disable-line
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
-import {Device, luma, type DeviceLimits} from '@luma.gl/core';
+import {Device, luma, type DeviceLimits} from '@luma.gl/core/api';
 import {
   AnimationLoopTemplate,
   makeAnimationLoop,

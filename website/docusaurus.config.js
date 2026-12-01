@@ -62,7 +62,7 @@ const config = getDocusaurusConfig({
           {from: '/docs/api-guide/shaders/shader-passes', to: '/docs/api-guide/engine/shader-passes'},
           {from: '/docs/api-guide/shaders/scene-effect-attachments', to: '/docs/api-guide/engine/scene-effect-attachments'},
           {from: '/docs/api-guide/shaders/declarative-effects', to: '/docs/api-guide/engine/declarative-effects'},
-          {from: '/docs/api-reference/shaders/entry-points/root', to: '/docs/api-reference/shaders/entry-points/assembler'},
+          {from: '/docs/api-reference/shaders/entry-points/root', to: '/docs/api-reference/shaders/entry-points/api'},
           {from: '/docs/api-reference/shaders/sections/shader-pass-catalog', to: '/docs/api-reference/effects'},
           {from: ['/docs/api-reference/shaders/shader-info', '/docs/api-reference/shadertools/shader-info'], to: '/docs/api-reference/shaders/entry-points/glsl'},
           {from: ['/docs/api-reference/shaders/entry-points/wgsl', '/docs/api-reference/shaders/wgsl-support', '/docs/api-reference/shadertools/wgsl-support'], to: '/docs/api-guide/shaders/wgsl-bindings'},
@@ -442,7 +442,7 @@ module.exports = {
       {
         id: 'core-api-reference',
         name: '@luma.gl/core generated API',
-        entryPoints: ['../modules/core/src/index.ts'],
+        entryPoints: ['../modules/core/src/api/index.ts'],
         tsconfig: '../modules/core/tsconfig.json',
         out: '../docs/api-reference/generated/core',
         docsPath: '../docs',

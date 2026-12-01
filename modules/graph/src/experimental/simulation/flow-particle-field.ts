@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert, type Device, type Texture} from '@luma.gl/core';
+import {assert, type Device, type Texture} from '@luma.gl/core/api';
 
 /** A row-major vector grid. Row zero is the southern/lower edge, columns run west to east. */
 export type FlowParticleField = {

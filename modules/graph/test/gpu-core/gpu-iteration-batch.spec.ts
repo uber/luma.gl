@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, test} from 'vitest';
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUIterationBatch} from '../../src/gpu-core/gpu-iteration-batch';
 import {createGPUComputeCommandNode} from '../../src/gpu-core/gpu-command-node';

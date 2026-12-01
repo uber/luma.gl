@@ -10,7 +10,7 @@ import {
   type CommandEncoder,
   type Device,
   type DeviceLimits
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {
   GPUData,
   GPUVector,

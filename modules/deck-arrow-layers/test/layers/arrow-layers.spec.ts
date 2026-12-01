@@ -18,7 +18,7 @@ import {ArrowPolygonRenderer} from '@luma.gl/engine/arrow';
 import {makeArrowFixedSizeListVector, makeGPUVectorFromArrow} from '@luma.gl/graph/arrow';
 import {GPUPathLayer, GPUSolidPolygonLayer} from '@deck.gl-community/gpu-layers';
 import {expect, it} from 'vitest';
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import type {Model} from '@luma.gl/engine';
 import {buildBitmapFontAtlas} from '@luma.gl/engine/text';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';

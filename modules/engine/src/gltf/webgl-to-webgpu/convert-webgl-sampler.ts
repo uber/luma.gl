@@ -4,7 +4,7 @@
 
 // TODO: convert in loaders.gl?
 
-import type {SamplerProps} from '@luma.gl/core';
+import type {SamplerProps} from '@luma.gl/core/api';
 import {GLEnum} from './gltf-webgl-constants';
 
 /** Minimal glTF sampler representation used during conversion. */

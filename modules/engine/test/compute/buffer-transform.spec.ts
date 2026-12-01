@@ -7,7 +7,7 @@ import {getWebGLTestDevice} from '@luma.gl/core/test-utils';
 import {BufferTransform, GPUVectorModel} from '@luma.gl/engine';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
-import {Buffer, Device} from '@luma.gl/core';
+import {Buffer, Device} from '@luma.gl/core/api';
 
 const VS = /* glsl */ `\
 #version 300 es

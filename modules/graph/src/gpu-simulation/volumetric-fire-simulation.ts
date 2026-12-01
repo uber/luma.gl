@@ -4,8 +4,8 @@
 
 import {graphDispose} from '../utils/graph-dispose';
 
-import type {CommandEncoder, Device, Sampler, Texture, TextureFormat} from '@luma.gl/core';
-import {Buffer, Texture as TextureResource} from '@luma.gl/core';
+import type {CommandEncoder, Device, Sampler, Texture, TextureFormat} from '@luma.gl/core/api';
+import {Buffer, Texture as TextureResource} from '@luma.gl/core/api';
 
 import {
   GPUCommandGraph,

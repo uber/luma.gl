@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Texture} from '@luma.gl/core';
+import {Texture} from '@luma.gl/core/api';
 import type {
   Buffer,
   Device,
   Framebuffer,
   RenderPipelineParameters,
   TextureFormatColor
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {multiscaleBloomEffect, hdrBloom, toneMappingEffect} from '@luma.gl/engine/effects';
 import type {AnimationProps, Geometry} from '@luma.gl/engine';
 import {
@@ -63,7 +63,7 @@ import {
   wboit,
   wboitPlugin
 } from '@luma.gl/anari';
-import type {ShaderModule} from '@luma.gl/shaders/assembler';
+import type {ShaderModule} from '@luma.gl/shaders/api';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 import {type Panel, type SettingsChangeDescriptor} from '@deck.gl-community/panels';
 import {

@@ -11,7 +11,7 @@ import {
   PipelineFactory,
   _getDefaultBindGroupFactory,
   type Device
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {webgpuAdapter, type WebGPUDevice} from '@luma.gl/core/webgpu';
 
 const CPU_HOTSPOT_PROFILER_MODULE = 'cpu-hotspot-profiler';

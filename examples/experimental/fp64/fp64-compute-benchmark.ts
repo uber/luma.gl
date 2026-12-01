@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type ComputeShaderLayout, type Device, type QuerySet} from '@luma.gl/core';
+import {Buffer, type ComputeShaderLayout, type Device, type QuerySet} from '@luma.gl/core/api';
 import {Computation, ShaderInputs} from '@luma.gl/engine';
-import {type ShaderModule} from '@luma.gl/shaders/assembler';
+import {type ShaderModule} from '@luma.gl/shaders/api';
 import {fp64arithmetic} from '@luma.gl/shaders/modules';
 
 export type FP64BenchmarkMode = 'automatic' | 'classic' | 'hybrid' | 'integer' | 'float32';

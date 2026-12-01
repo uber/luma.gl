@@ -10,13 +10,13 @@ import {
   shaderTypeDecoder,
   getAttributeShaderTypeInfo,
   getVariableShaderTypeInfo
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {getTextureFormatInfo} from '../../src/shadertypes/texture-types/texture-format-decoder';
 import {getDataTypeInfo} from '../../src/shadertypes/data-types/decode-data-types';
 import {TextureFormatDecoder} from '../../src/shadertypes/texture-types/texture-format-decoder';
 import {VertexFormatDecoder} from '../../src/shadertypes/vertex-types/vertex-format-decoder';
 import {getTextureFormatDefinition} from '../../src/shadertypes/texture-types/texture-format-table';
-import type {NormalizedDataType, TextureFormat, VertexFormat} from '@luma.gl/core';
+import type {NormalizedDataType, TextureFormat, VertexFormat} from '@luma.gl/core/api';
 
 it.each<TextureFormat>([
   'r8unorm',

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {log} from '@luma.gl/core';
+import {log} from '@luma.gl/core/api';
 import type {OperationHandler} from './operation';
 import * as cpuBackend from '../operations/cpu/index';
 

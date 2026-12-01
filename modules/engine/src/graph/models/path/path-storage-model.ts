@@ -12,7 +12,7 @@ import {
   type Device,
   type RenderPass,
   type ShaderLayout
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import {Model, type ModelProps} from '../../../index';
 import {

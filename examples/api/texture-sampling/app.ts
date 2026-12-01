@@ -11,7 +11,7 @@ import {
   type RenderPass,
   type Sampler,
   type SamplerProps
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {AnimationLoopTemplate, type AnimationProps, Model} from '@luma.gl/engine';
 import {DynamicTexture} from '@luma.gl/core/dynamic';
 import {ComparisonSplitter} from '@luma.gl/engine/experimental-controls';

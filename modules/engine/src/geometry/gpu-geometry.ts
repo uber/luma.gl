@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {PrimitiveTopology, BufferLayout} from '@luma.gl/core';
-import {Device, Buffer} from '@luma.gl/core';
+import type {PrimitiveTopology, BufferLayout} from '@luma.gl/core/api';
+import {Device, Buffer} from '@luma.gl/core/api';
 import type {Geometry} from '@math.gl/geometry/primitives';
 import {getBufferLayoutFromGeometryAttributes, getGeometryShaderAttributeName} from './geometry';
 import {makeInterleavedGeometry} from './geometry-utils';

@@ -16,7 +16,7 @@ import {clipPlugin} from '@luma.gl/shaders/plugins';
 ## Language-specific assembly
 
 ```ts
-import type {ShaderAssembler} from '@luma.gl/shaders/assembler';
+import type {ShaderAssembler} from '@luma.gl/shaders/api';
 import {GLSLShaderAssembler} from '@luma.gl/shaders/glsl';
 import {WGSLShaderAssembler} from '@luma.gl/shaders/wgsl';
 ```

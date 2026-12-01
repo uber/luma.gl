@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {gpuGraphOperationConfiguration} from '../../../src/gpu-core/gpu-operation-definition';
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 import {gpuRender} from '../../../src/gpu-core/gpu-render-operation';
 import {GPUCompositeOperation} from '../../../src/gpu-core/gpu-operation';

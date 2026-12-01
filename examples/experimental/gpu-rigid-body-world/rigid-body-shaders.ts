@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderModule} from '@luma.gl/shaders/assembler';
+import type {ShaderModule} from '@luma.gl/shaders/api';
 import type {RigidBodyScene} from './scenes';
 import {WRECKING_BALL_BODY_INDEX} from './wrecking-ball';
 

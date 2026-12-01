@@ -4,7 +4,7 @@
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuProj.
 
 import {graphDispose} from '../utils/graph-dispose';
-import {Buffer, type Device} from '@luma.gl/core';
+import {Buffer, type Device} from '@luma.gl/core/api';
 import {GPUData, type GPUVector} from '@luma.gl/graph/gpu-data';
 import type {GPUCommandGraph, GPUGraphVectorView} from '../gpu-core/gpu-command-graph';
 import {

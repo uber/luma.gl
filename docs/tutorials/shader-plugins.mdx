@@ -31,7 +31,7 @@ lifecycle.
 The plugin installs the [`patternFillFunctions` module](/docs/api-reference/shaders/shader-modules/pattern-fill) and injects a fragment helper at `#decl`. The helper translates the example's nine presets and per-triangle dimensions into pattern coordinates, calls `patternFill_getPatternCoverage`, and multiplies the fragment alpha by its result.
 
 ```ts
-import type {ShaderPlugin} from '@luma.gl/shaders/assembler';
+import type {ShaderPlugin} from '@luma.gl/shaders/api';
 import {patternFillFunctions} from '@luma.gl/shaders/modules';
 
 const fillPatternPlugin: ShaderPlugin = {

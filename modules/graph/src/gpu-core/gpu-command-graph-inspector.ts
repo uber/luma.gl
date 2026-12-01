@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {GPUResourcePreview} from './gpu-resource-preview';
-import type {CommandEncoder} from '@luma.gl/core';
+import type {CommandEncoder} from '@luma.gl/core/api';
 import type {GPUCommandGraphEncoding} from './gpu-command-graph';
 import type {
   GPUCommandGraphCapabilities,

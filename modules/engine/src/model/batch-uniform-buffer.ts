@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, assert, type Device} from '@luma.gl/core';
+import {Buffer, assert, type Device} from '@luma.gl/core/api';
 
 /** Engine-owned aligned uniform slots, reused between submitted batch draws. */
 export class BatchUniformBuffer {

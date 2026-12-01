@@ -13,7 +13,7 @@ import {
   type ComputePipelineProps,
   type RenderPipeline,
   type RenderPipelineProps
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {webgl2Adapter, type WebGLDevice} from '@luma.gl/core/webgl';
 
 const vsSource = /* glsl */ `\

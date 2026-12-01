@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ComputeShaderLayout, ShaderLayout} from '@luma.gl/core';
+import type {ComputeShaderLayout, ShaderLayout} from '@luma.gl/core/api';
 
 export const WORKGROUP_SIZE = 64;
 const PARTICLE_SIZE = 0.014;

@@ -3,7 +3,7 @@
 
 import {GPUGraphFrame} from '@luma.gl/graph/gpu-graph';
 import {fromHalfFloat} from '@luma.gl/shaders';
-import {assert, Buffer, type Device, type Framebuffer, Texture} from '@luma.gl/core';
+import {assert, Buffer, type Device, type Framebuffer, Texture} from '@luma.gl/core/api';
 import {
   RayTracingSceneRenderer,
   type RayTracingSceneRenderOptions

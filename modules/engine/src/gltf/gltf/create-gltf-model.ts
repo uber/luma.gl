@@ -13,7 +13,7 @@ import {
   Sampler,
   Texture,
   TextureView
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {
   Geometry,
   Material,

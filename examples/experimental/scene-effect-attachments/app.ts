@@ -9,7 +9,7 @@ import {
   type Framebuffer,
   type RenderPass,
   type RenderPassProps
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {
   AnimationLoopTemplate,
   CubeGeometry,

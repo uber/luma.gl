@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type Device, type Texture, type TextureFormatColor} from '@luma.gl/core';
-import type {RenderPass} from '@luma.gl/core';
+import {Buffer, type Device, type Texture, type TextureFormatColor} from '@luma.gl/core/api';
+import type {RenderPass} from '@luma.gl/core/api';
 import {
   type ModelProps,
   type ScenegraphNode,

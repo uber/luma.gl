@@ -7,7 +7,7 @@ import {ClientOnlyLiveExample} from '@site/src/components/docs/client-only-live-
 import {GPUExampleCard} from '@site/src/components/docs/gpu-example-card';
 import {GPUGraphExplorerExample} from '@site/src/examples';
 
-# GPU Graph Algorithms
+# @luma.gl/graph/gpu-graph-algorithms
 
 <ExperimentalDocsTabs active="gpu-graph" />
 

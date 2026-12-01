@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {luma, type Device} from '@luma.gl/core';
+import {luma, type Device} from '@luma.gl/core/api';
 import {webgpuAdapter, WebGPUDevice} from '@luma.gl/core/webgpu';
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 import {LumaRenderer} from '@luma.gl/three/backend';

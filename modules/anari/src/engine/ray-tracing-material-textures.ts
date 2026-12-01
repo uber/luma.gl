@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Texture} from '@luma.gl/core';
+import {Texture} from '@luma.gl/core/api';
 import type {SceneSurface} from './scene-renderer';
 
 const MATERIAL_MAPS = [

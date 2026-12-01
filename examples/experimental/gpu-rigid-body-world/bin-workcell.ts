@@ -11,7 +11,7 @@ import {
 import {makePhysicsControllerScene, type PhysicsBodyOptions} from '@luma.gl/engine/physics';
 import {SceneMeshNode, type SceneMaterial} from '@luma.gl/anari';
 import {Matrix4} from '@math.gl/core/matrix';
-import type {Buffer} from '@luma.gl/core';
+import type {Buffer} from '@luma.gl/core/api';
 
 export const BIN_ANGLES = [-0.68, 0, 0.68] as const;
 export const BIN_LIFT_ANGLE = -0.55;

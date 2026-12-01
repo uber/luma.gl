@@ -2,7 +2,12 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {VariableShaderType, SignedDataType, VertexFormat, NormalizedDataType} from '../../../index';
+import {
+  VariableShaderType,
+  SignedDataType,
+  VertexFormat,
+  NormalizedDataType
+} from '../../../api/index';
 import {GL, GLUniformType, GLSamplerType, GLDataType} from '../../../webgl-constants/index';
 
 export type TextureBindingInfo = {

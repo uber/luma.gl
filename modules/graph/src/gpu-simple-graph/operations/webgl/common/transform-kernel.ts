@@ -11,7 +11,7 @@ import {
   type Device,
   type TransformFeedback,
   type VertexArray
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {getPassthroughFS, type ShaderModule} from '@luma.gl/shaders';
 import {GLSLShaderAssembler} from '@luma.gl/shaders/glsl';
 import {RenderKernel} from '../../../../execution/compute/render-kernel';

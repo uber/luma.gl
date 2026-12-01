@@ -12,7 +12,7 @@ import {
   type PickingInfo,
   type UpdateParameters
 } from '@deck.gl/core';
-import {Buffer, type RenderPass, type Texture} from '@luma.gl/core';
+import {Buffer, type RenderPass, type Texture} from '@luma.gl/core/api';
 import {Model} from '@luma.gl/engine';
 
 /** Bounds of one bitmap in source coordinates: left, bottom, right, top. */

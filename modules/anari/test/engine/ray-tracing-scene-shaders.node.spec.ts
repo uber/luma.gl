@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Geometry} from '@luma.gl/engine';
-import {Texture} from '@luma.gl/core';
+import {Texture} from '@luma.gl/core/api';
 import type {SceneSurface} from '../../src/engine/scene-renderer';
 import {getRayMaterialTextures} from '../../src/engine/ray-tracing-material-textures';
 import {describe, expect, test} from 'vitest';

@@ -8,7 +8,7 @@ import {
   GL_PARAMETER_SETTERS
 } from '@luma.gl/core/webgl/context/parameters/webgl-parameter-tables';
 
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 import {
   WebGLDevice,
   getGLParameters,

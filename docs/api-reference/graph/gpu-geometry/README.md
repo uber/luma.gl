@@ -2,7 +2,7 @@
 slug: /api-reference/graph/gpu-geometry
 ---
 
-# GPU Geometry
+# @luma.gl/graph/gpu-geometry
 
 `@luma.gl/graph/gpu-geometry` provides experimental WebGPU mesh operations that compose in a
 caller-owned `GPUCommandGraph`. These are computation operations, independent of engine `Geometry`.

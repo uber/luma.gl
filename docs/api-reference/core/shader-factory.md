@@ -9,7 +9,7 @@ If you use [`Model`](/docs/api-reference/engine/model) or [`Computation`](/docs/
 ## Usage
 
 ```typescript
-import {ShaderFactory} from '@luma.gl/core';
+import {ShaderFactory} from '@luma.gl/core/api';
 
 const shaderFactory = ShaderFactory.getDefaultShaderFactory(device);
 const shader = shaderFactory.createShader({stage: 'vertex', source: '...'});

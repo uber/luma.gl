@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {DeviceInfo} from '../../../index';
+import {DeviceInfo} from '../../../api/index';
 import {GL, GLExtensions} from '../../../webgl-constants/index';
 import {getWebGLExtension} from '../../context/helpers/webgl-extensions';
 

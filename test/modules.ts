@@ -2,7 +2,7 @@
 // Imports tests for all modules that do not depend on WebGL
 
 // Make sure the WebGL developer tools are pre-loaded. Test contexts are created synchronously
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 luma.log.set('debug', true);
 
 // Shaders is a GLSL textual processing library, no actual WebGL dependencies

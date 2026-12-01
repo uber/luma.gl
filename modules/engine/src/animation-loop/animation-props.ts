@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {CanvasContext, Device} from '@luma.gl/core';
+import {CanvasContext, Device} from '@luma.gl/core/api';
 import {Timeline} from '../animation/timeline';
 import type {AnimationLoop} from './animation-loop';
 

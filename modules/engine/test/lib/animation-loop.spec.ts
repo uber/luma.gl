@@ -4,7 +4,7 @@
 
 import {expect, it, vi} from 'vitest';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 import {webgpuAdapter, type WebGPUDevice} from '@luma.gl/core/webgpu';
 
 import {AnimationLoop, AnimationLoopTemplate, makeAnimationLoop} from '@luma.gl/engine';

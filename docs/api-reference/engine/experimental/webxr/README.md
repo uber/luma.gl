@@ -1,6 +1,6 @@
 import {DocumentationBadge, DocumentationBadges} from '@site/src/components/docs/documentation-badges';
 
-# Experimental WebXR
+# @luma.gl/engine/experimental-webxr
 
 <DocumentationBadges>
   <DocumentationBadge tone="version">From v10</DocumentationBadge>

@@ -5,7 +5,7 @@
 import React from 'react';
 import {createRoot, type Root} from 'react-dom/client';
 
-import {type Device, luma} from '@luma.gl/core';
+import {type Device, luma} from '@luma.gl/core/api';
 import {Model} from '@luma.gl/engine';
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';

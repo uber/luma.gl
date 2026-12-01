@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device, TextureProps} from '@luma.gl/core';
-import {Texture} from '@luma.gl/core';
+import type {Device, TextureProps} from '@luma.gl/core/api';
+import {Texture} from '@luma.gl/core/api';
 import type {TextureBindingLayout, TextureBindingSource} from '../../index';
 import type {WebXRRawCameraBinding} from './webxr-types';
 

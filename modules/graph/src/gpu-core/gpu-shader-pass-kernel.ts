@@ -12,7 +12,7 @@ import {
   type Sampler,
   type TextureFormatColor,
   type VertexArray
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {GPUVector} from '@luma.gl/graph/gpu-data';
 import {RenderKernel} from '../execution/compute/render-kernel';
 import type {GPUFullscreenDrawOperation} from './gpu-fullscreen-draw-operation';
@@ -59,7 +59,7 @@ export class GPUShaderPassKernel {
       !outputInfo.integer &&
         device.getTextureFormatCapabilities(operation.outputDescriptor.format).render
     );
-    const shaderBindings: import('@luma.gl/core').ShaderLayout['bindings'] = [
+    const shaderBindings: import('@luma.gl/core/api').ShaderLayout['bindings'] = [
       ...Object.keys(operation.inputs).map((name, location) => ({
         name,
         location,

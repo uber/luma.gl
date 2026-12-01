@@ -5,7 +5,7 @@
 import {load} from '@loaders.gl/core';
 import {GLTFLoader} from '@loaders.gl/scene/gltf';
 import {type GLTFPostprocessed, postProcessGLTF} from '@luma.gl/engine/gltf';
-import {Device, log, RenderPass} from '@luma.gl/core';
+import {Device, log, RenderPass} from '@luma.gl/core/api';
 import {
   AnimationLoopTemplate,
   AnimationProps,

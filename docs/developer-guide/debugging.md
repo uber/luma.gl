@@ -146,7 +146,7 @@ then reload your browser tab.
 While usually not recommended, it is also possible to activate the developer tools directly. Import the optional registration entry, then call [`luma.createDevice`](/docs/api-reference/core/luma#lumacreatedevice) with `debugWebGL: true`:
 
 ```ts
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 import '@luma.gl/core/webgl-debug';
 
 const device = await luma.createDevice({type: 'webgl', debugWebGL: true});
@@ -199,7 +199,7 @@ as a "bag" of different stats (or performance measurements), and luma.gl itself
 automatically populates `Stats` objects that can be inspected by the application.
 
 ```typescript
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 
 console.log(luma.stats.getTable());
 ```
@@ -207,7 +207,7 @@ console.log(luma.stats.getTable());
 Resource allocation and timing stats are collected in these buckets:
 
 ```typescript
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 
 const gpuTimeAndMemoryStats = luma.stats.get('GPU Time and Memory');
 const resourceStats = luma.stats.get('GPU Resource Counts');

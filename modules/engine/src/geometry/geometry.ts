@@ -6,8 +6,8 @@ import {
   Geometry as MathGeometry,
   type GeometryProps as MathGeometryProps
 } from '@math.gl/geometry/primitives';
-import type {BufferLayout} from '@luma.gl/core';
-import {vertexFormatDecoder} from '@luma.gl/core';
+import type {BufferLayout} from '@luma.gl/core/api';
+import {vertexFormatDecoder} from '@luma.gl/core/api';
 import type {GeometryAttribute} from '@math.gl/geometry/primitives';
 
 export type {GeometryAttribute} from '@math.gl/geometry/primitives';

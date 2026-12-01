@@ -8,7 +8,7 @@ import {
   PipelineLayoutProps,
   StorageBufferBindingLayout,
   StorageTextureBindingLayout
-} from '../../../index';
+} from '../../../api/index';
 import {WebGPUDevice} from '../webgpu-device';
 
 const SHADER_STAGE_VERTEX = 0x1;

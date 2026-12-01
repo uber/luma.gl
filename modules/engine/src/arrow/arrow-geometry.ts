@@ -9,7 +9,7 @@ import {
   type BufferLayout,
   type VertexFormat,
   vertexFormatDecoder
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {GPUVector, getGPUVectorData, GPURecordBatch, GPUTable} from '@luma.gl/graph/gpu-data';
 import {GPUTableGeometry} from '@luma.gl/engine/tables';
 import {Binary, DataType, Float, Int, Precision, Table, Vector} from 'apache-arrow';

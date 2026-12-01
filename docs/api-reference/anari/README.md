@@ -4,7 +4,7 @@ import {ClientOnlyLiveExample} from '@site/src/components/docs/client-only-live-
 
 import {ModuleFeatureCard} from '@site/src/components/docs/foundation-docs';
 
-# @luma.gl/anari 🧪
+# @luma.gl/anari
 
 <div className="docs-api-card__logos" role="group" aria-label="ANARI, glTF, and OpenUSD" style={{gap: '1rem'}}>
   <a href="https://www.khronos.org/anari/">

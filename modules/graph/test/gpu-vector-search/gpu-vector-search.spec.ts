@@ -8,7 +8,7 @@ import {expect, it, vi} from 'vitest';
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {makeGPUTableFromArrowTable} from '@luma.gl/graph/arrow';
-import {Buffer, type Device, type ShaderLayout} from '@luma.gl/core';
+import {Buffer, type Device, type ShaderLayout} from '@luma.gl/core/api';
 import {Computation} from '@luma.gl/engine';
 import {
   GPURecordBatch,

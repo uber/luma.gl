@@ -12,7 +12,7 @@ import {DocumentationBadge, DocumentationBadges} from '@site/src/components/docs
 ## Usage
 
 ```typescript
-import type {Framebuffer} from '@luma.gl/core';
+import type {Framebuffer} from '@luma.gl/core/api';
 import {AnimationLoop} from '@luma.gl/engine';
 import {WebXRAnimationFrameProvider, WebXRManager} from '@luma.gl/engine/experimental-webxr';
 

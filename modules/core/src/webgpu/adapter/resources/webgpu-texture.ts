@@ -12,7 +12,7 @@ import {
   Buffer,
   Texture,
   log
-} from '../../../index';
+} from '../../../api/index';
 
 import {getWebGPUTextureFormat} from '../helpers/convert-texture-format';
 import type {WebGPUDevice} from '../webgpu-device';

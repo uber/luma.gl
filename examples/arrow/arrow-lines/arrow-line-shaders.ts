@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderLayout} from '@luma.gl/core';
+import type {ShaderLayout} from '@luma.gl/core/api';
 import {ShaderInputs} from '@luma.gl/engine';
-import type {ShaderModule} from '@luma.gl/shaders/assembler';
+import type {ShaderModule} from '@luma.gl/shaders/api';
 import {TEMPORAL_MILLISECONDS_PER_MEASURE_UNIT} from './arrow-line-data';
 
 export const PATH_SHADER_LAYOUT = {

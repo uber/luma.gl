@@ -10,7 +10,7 @@ import {DocumentationBadge, DocumentationBadges} from '@site/src/components/docs
 `ANARIDevice` adapts an existing luma.gl `Device` into a retained, ANARI-inspired scene API. It creates scene objects, advertises supported subtypes and extensions, renders frames, and owns the renderer's cached GPU resources.
 
 ```ts
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {ANARIDevice} from '@luma.gl/anari';
 

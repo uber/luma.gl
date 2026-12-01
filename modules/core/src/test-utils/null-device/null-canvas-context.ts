@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {CanvasContextProps} from '@luma.gl/core';
-import {CanvasContext} from '@luma.gl/core';
+import type {CanvasContextProps} from '@luma.gl/core/api';
+import {CanvasContext} from '@luma.gl/core/api';
 import type {NullDevice} from './null-device';
 import {NullFramebuffer} from './resources/null-framebuffer';
 

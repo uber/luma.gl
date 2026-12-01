@@ -37,7 +37,7 @@ import type {
   GLTFMeshPrimitivePostprocessed
 } from '../types/gltf-postprocessed-schema';
 
-import {assert, type BigTypedArrayConstructor} from '@luma.gl/core';
+import {assert, type BigTypedArrayConstructor} from '@luma.gl/core/api';
 import {
   getAccessorArrayTypeAndLength,
   readAccessorValues,

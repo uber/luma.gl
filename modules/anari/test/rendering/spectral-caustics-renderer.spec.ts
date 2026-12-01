@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {Buffer, type Texture} from '@luma.gl/core';
+import {Buffer, type Texture} from '@luma.gl/core/api';
 import {CubeGeometry, Model} from '@luma.gl/engine';
 import {fromHalfFloat} from '@luma.gl/shaders';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';

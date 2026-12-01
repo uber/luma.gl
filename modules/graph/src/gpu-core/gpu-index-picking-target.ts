@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, Texture, type Binding, type RenderPassProps} from '@luma.gl/core';
+import {Buffer, Texture, type Binding, type RenderPassProps} from '@luma.gl/core/api';
 export type GPUIndexPickInfo = {batchIndex: number | null; objectIndex: number | null};
 import {Kernel} from '../execution/compute/kernel';
 import {

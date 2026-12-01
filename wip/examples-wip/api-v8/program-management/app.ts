@@ -1,7 +1,7 @@
 
-import {getRandomNumberGenerator, glsl} from '@luma.gl/core';
+import {getRandomNumberGenerator, glsl} from '@luma.gl/core/api';
 import {dirlight as dirlightBase} from '@luma.gl/shadertools';
-import {PipelineFactory} from '@luma.gl/core';
+import {PipelineFactory} from '@luma.gl/core/api';
 import {AnimationLoopTemplate, AnimationProps, Model, CubeGeometry} from '@luma.gl/engine';
 import {Matrix4, radians} from '@math.gl/core';
 

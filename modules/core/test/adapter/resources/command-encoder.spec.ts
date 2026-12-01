@@ -15,7 +15,7 @@ import {
   type DeviceResourceProps,
   Texture,
   TextureFormat
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {
   getNullTestDevice,
   getTestDevices,
@@ -878,8 +878,8 @@ function isSoftwareBackedDevice(device: Device): boolean {
 
 /*
 
-import type {TextureFormat} from '@luma.gl/core';
-import {Device, CommandEncoder, Framebuffer, Renderbuffer, Texture, Buffer} from '@luma.gl/core';
+import type {TextureFormat} from '@luma.gl/core/api';
+import {Device, CommandEncoder, Framebuffer, Renderbuffer, Texture, Buffer} from '@luma.gl/core/api';
 
 type WebGLTextureInfo = {
   dataFormat: number;

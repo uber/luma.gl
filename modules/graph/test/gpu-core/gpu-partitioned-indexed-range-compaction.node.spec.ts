@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {addGPUCommandNodes} from '../../src/gpu-core/gpu-command-node';
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {GPUCommandGraph, GPUGraphVectorView} from '../../src/gpu-core/gpu-command-graph';
 import {GPUPartitionedIndexedRangeCompaction} from '../../src/gpu-core/gpu-indexed-range-compaction';
 import {NullDevice} from '@luma.gl/core/test-utils';

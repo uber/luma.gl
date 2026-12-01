@@ -153,7 +153,7 @@ results and scratch. It does not encode commands or submit work. Each prepared e
 can be encoded once into a caller-owned encoder:
 
 ```typescript
-import type {CommandEncoder} from '@luma.gl/core';
+import type {CommandEncoder} from '@luma.gl/core/api';
 
 const execution = compiledGraph.prepare({
   inputs: {positions: positionsVector, scale: 2}

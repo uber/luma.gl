@@ -1,5 +1,5 @@
 ---
-title: '@luma.gl/graph'
+title: "@luma.gl/graph"
 description: Describe GPU computations, bind data, and compose execution with rendering.
 ---
 

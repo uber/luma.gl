@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {patternFillFunctions} from '@luma.gl/shaders/modules';
-import type {ShaderPlugin} from '@luma.gl/shaders/assembler';
+import type {ShaderPlugin} from '@luma.gl/shaders/api';
 
 export const FillPattern = {
   none: 0,

@@ -17,8 +17,8 @@ minimal set of limits, the device limits API lets the application discover what 
 Access the current `Device` limits using the `device.limits` field
 
 ```typescript
-import type {DeviceLimits} from '@luma.gl/core';
-import {Device} from '@luma.gl/core';
+import type {DeviceLimits} from '@luma.gl/core/api';
+import {Device} from '@luma.gl/core/api';
 
 const limits: DeviceLimits = device.limits;
 console.log(limits);

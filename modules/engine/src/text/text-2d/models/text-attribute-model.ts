@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {ModelDrawOptions} from '../../../model/gpu-vector-model';
-import {type Buffer, type Device, type RenderPass} from '@luma.gl/core';
+import {type Buffer, type Device, type RenderPass} from '@luma.gl/core/api';
 import type {ModelProps} from '@luma.gl/engine';
 import type {DynamicTexture} from '@luma.gl/core/dynamic';
 import {getGPUDataBuffersForLayout, getGPUDataByteOffsetsForLayout} from '@luma.gl/graph/gpu-data';

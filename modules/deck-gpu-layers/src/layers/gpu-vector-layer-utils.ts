@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {PickingInfo} from '@deck.gl/core';
-import {Buffer, type BufferLayout, type Device, type VertexFormat} from '@luma.gl/core';
+import {Buffer, type BufferLayout, type Device, type VertexFormat} from '@luma.gl/core/api';
 import type {GPUData, GPUVector, GPUVectorFormat} from '@luma.gl/graph/gpu-data';
 import {getGPUVectorFormatInfo} from '@luma.gl/graph/gpu-data';
 import {getGPUVectorModelBatches} from '@luma.gl/engine';

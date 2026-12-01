@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {ShaderLayout} from '@luma.gl/core';
+import type {ShaderLayout} from '@luma.gl/core/api';
 import {DECK_ARROW_WGSL_COLOR_UTILS} from './arrow-layer-types';
 
 /** Generated glyph attributes plus row data retained in storage buffers. */

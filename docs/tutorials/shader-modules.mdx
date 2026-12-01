@@ -26,7 +26,7 @@ instead of hard-coded binding numbers.
 
 ```typescript
 import {NumberArray3} from '@math.gl/core/types';
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {
   AnimationLoopTemplate,
   AnimationProps,
@@ -34,7 +34,7 @@ import {
   ShaderInputs,
   makeAnimationLoop
 } from '@luma.gl/engine';
-import {ShaderModule} from '@luma.gl/shaders/assembler';
+import {ShaderModule} from '@luma.gl/shaders/api';
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 

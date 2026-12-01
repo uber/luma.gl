@@ -8,7 +8,7 @@ import type {
   EffectPass
 } from '../../../../passes/effect-renderer';
 
-import type {Texture, TextureFormatColor} from '@luma.gl/core';
+import type {Texture, TextureFormatColor} from '@luma.gl/core/api';
 import type {
   FullscreenEffectModule,
   EffectResource

@@ -9,7 +9,7 @@ import {
   type Framebuffer,
   type Sampler,
   Texture
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {
   AnimationLoopTemplate,
   Computation,
@@ -20,7 +20,7 @@ import {
 } from '@luma.gl/engine';
 import {hdrBloom, toneMappingEffect} from '@luma.gl/engine/effects';
 import {MLSMPMFluidSimulation, type MLSMPMParticle} from '@luma.gl/graph/gpu-simulation';
-import type {ShaderModule} from '@luma.gl/shaders/assembler';
+import type {ShaderModule} from '@luma.gl/shaders/api';
 import {FLUID_FOUNDRY_INFO_HTML} from './app-ui';
 
 const PARTICLE_COUNT = 12_288;

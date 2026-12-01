@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {makeShaderBlockLayout, ShaderBlockWriter, UniformStore} from '@luma.gl/core';
+import {makeShaderBlockLayout, ShaderBlockWriter, UniformStore} from '@luma.gl/core/api';
 import {
   GLSLShaderAssembler,
   getShaderModuleUniformBlockFields,

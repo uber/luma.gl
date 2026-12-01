@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {CanvasContextProps} from '../../index';
-import {CanvasContext} from '../../index';
+import type {CanvasContextProps} from '../../api/index';
+import {CanvasContext} from '../../api/index';
 import {WebGLDevice} from './webgl-device';
 import {WEBGLFramebuffer} from './resources/webgl-framebuffer';
 

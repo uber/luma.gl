@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
-import {type Binding} from '@luma.gl/core';
+import {type Binding} from '@luma.gl/core/api';
 import {Kernel} from '../execution/compute/kernel';
 import {GPUCommandGraph, type GPUGraphDataView} from './gpu-command-graph';
 import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from './gpu-dispatch-utils';

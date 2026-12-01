@@ -9,7 +9,7 @@ import {
   type PickingInfo
 } from '@deck.gl/core';
 import {GPUProjectedPointLayer} from '@deck.gl-community/gpu-layers';
-import {Buffer, type RenderPass} from '@luma.gl/core';
+import {Buffer, type RenderPass} from '@luma.gl/core/api';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {ProjectionRenderTransform} from '@luma.gl/graph/gpu-project-crs';
 import {NullDevice} from '@luma.gl/core/test-utils';

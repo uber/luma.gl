@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {FramebufferProps} from '../../../index';
-import {Framebuffer} from '../../../index';
+import type {FramebufferProps} from '../../../api/index';
+import {Framebuffer} from '../../../api/index';
 import {GL} from '../../../webgl-constants/index';
 import {assert} from '../../../api/utils/assert';
 import {withGLParameters} from '../../context/state-tracker/with-parameters';

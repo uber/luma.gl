@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {PrimitiveTopology} from '@luma.gl/core';
+import type {PrimitiveTopology} from '@luma.gl/core/api';
 import type {AnimationLoopMode} from '@luma.gl/engine';
 
 export const GLTF_REFERENCE_EVIDENCE_SCHEMA = 'luma.gl/gltf-reference-evidence';

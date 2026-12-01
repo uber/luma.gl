@@ -7,7 +7,7 @@ import {
   type Buffer,
   type BufferLayout,
   type VertexFormat
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import type {DynamicBuffer} from '@luma.gl/core/dynamic';
 
 /** Controls which draw count follows each physical vector batch row count. */

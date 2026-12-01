@@ -4,7 +4,7 @@
 import {expect, test, vi} from 'vitest';
 import {Deck} from '@deck.gl/core';
 import {PathLayer, ScatterplotLayer} from '@deck.gl/layers';
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 import {AnimationLoop} from '@luma.gl/engine';
 import {
   BoxGeometry,

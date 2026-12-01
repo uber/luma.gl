@@ -1,4 +1,4 @@
-import {Device} from '@luma.gl/core';
+import {Device} from '@luma.gl/core/api';
 
 const CPU_HOTSPOT_PROFILER_MODULE = 'cpu-hotspot-profiler';
 

@@ -1,4 +1,4 @@
-import {glsl, NumberArray, UniformStore, ShaderUniformType} from '@luma.gl/core';
+import {glsl, NumberArray, UniformStore, ShaderUniformType} from '@luma.gl/core/api';
 import type {AnimationProps} from '@luma.gl/engine';
 import {AnimationLoopTemplate, Model, CubeGeometry, loadImage} from '@luma.gl/engine';
 import {DynamicTexture} from '@luma.gl/core/dynamic';

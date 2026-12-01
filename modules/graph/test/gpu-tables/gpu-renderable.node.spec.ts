@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import type {CommandEncoder} from '@luma.gl/core';
+import type {CommandEncoder} from '@luma.gl/core/api';
 import {GPURenderable} from '@luma.gl/graph/gpu-data';
 
 class TestRenderable extends GPURenderable<[number]> {

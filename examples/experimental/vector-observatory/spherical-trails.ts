@@ -1,7 +1,7 @@
 // luma.gl
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
-import {assert, Buffer, type Device, type RenderPass} from '@luma.gl/core';
+import {assert, Buffer, type Device, type RenderPass} from '@luma.gl/core/api';
 import {Model} from '@luma.gl/engine';
 import {FlowTrajectoryHistory} from '@luma.gl/graph/gpu-simulation';
 

@@ -43,7 +43,7 @@ try {
        for (const activeFraction of repeat % 2 ? [...activeFractions].reverse() : activeFractions) {
         const result = await page.evaluate(async ({root, options}) => {
           const [{luma}, {webgpuAdapter}, {runBatchBenchmark}] = await Promise.all([
-            import(`${root}/modules/core/src/index.ts`),
+            import(`${root}/modules/core/src/api/index.ts`),
             import(`${root}/modules/core/src/webgpu/index.ts`),
             import(`${root}/examples/experimental/physics-batch/batch-benchmark.ts`)
           ]);

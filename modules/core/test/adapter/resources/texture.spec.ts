@@ -21,7 +21,7 @@ import {
   _getTextureFormatTable,
   TextureView,
   getTypedArrayConstructor
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {GL} from '@luma.gl/core/webgl-constants';
 import {WebGLDevice} from '@luma.gl/core/webgl';
 

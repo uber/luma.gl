@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {GLTFPostprocessed} from '../types/gltf-postprocessed-schema';
-import type {Device, TextureFormat} from '@luma.gl/core';
+import type {Device, TextureFormat} from '@luma.gl/core/api';
 
 export type GLTFExtensionSupportLevel = 'built-in' | 'parsed-and-wired' | 'loader-only' | 'none';
 

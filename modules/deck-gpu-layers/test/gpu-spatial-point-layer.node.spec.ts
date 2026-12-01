@@ -5,7 +5,7 @@
 import {readFileSync} from 'node:fs';
 import type {LayerContext} from '@deck.gl/core';
 import {GPUSpatialPointLayer} from '@deck.gl-community/gpu-layers';
-import type {Buffer, Device, RenderPass} from '@luma.gl/core';
+import type {Buffer, Device, RenderPass} from '@luma.gl/core/api';
 import type {Model} from '@luma.gl/engine';
 import type {DrawCommandBuffer} from '@luma.gl/graph/gpu-graph';
 import {describe, expect, test, vi} from 'vitest';

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {BufferMapCallback, BufferProps, Device, Binding as CoreBinding} from '../../index';
-import {Buffer} from '../../index';
+import type {BufferMapCallback, BufferProps, Device, Binding as CoreBinding} from '../../api/index';
+import {Buffer} from '../../api/index';
 import {uid} from '../../api/utils/uid';
 
 /** Controls whether a {@link DynamicBuffer} keeps a CPU-side debug mirror of recent writes. */

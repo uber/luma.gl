@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {Computation} from '@luma.gl/engine';
 import {packSlangUniforms, transpileSlang} from '@luma.gl/slang';
 import {

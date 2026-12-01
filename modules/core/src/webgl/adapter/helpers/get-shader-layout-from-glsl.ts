@@ -13,8 +13,13 @@ import type {
   UniformBlockLayout,
   UniformBufferBindingLayout,
   UniformInfo
-} from '../../../index';
-import {getVariableShaderTypeInfo, assertDefined, log, makeShaderBlockLayout} from '../../../index';
+} from '../../../api/index';
+import {
+  getVariableShaderTypeInfo,
+  assertDefined,
+  log,
+  makeShaderBlockLayout
+} from '../../../api/index';
 
 import {GL, GLUniformType} from '../../../webgl-constants/index';
 import {

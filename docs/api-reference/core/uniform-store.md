@@ -12,7 +12,7 @@ machinery for shader-module props.
 ## Usage
 
 ```ts
-import {UniformStore} from '@luma.gl/core';
+import {UniformStore} from '@luma.gl/core/api';
 
 const store = new UniformStore<{frame: {time: number}}>(device, {
   frame: {uniformTypes: {time: 'f32'}, defaultUniforms: {time: 0}}

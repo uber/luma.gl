@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {BufferLayout, ShaderLayout} from '@luma.gl/core';
+import {BufferLayout, ShaderLayout} from '@luma.gl/core/api';
 import {
   getVertexBufferLayout,
   resolveVertexBufferLayouts

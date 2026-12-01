@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, ComputePass, ComputePipeline, type ComputePipelineProps} from '@luma.gl/core';
+import {Buffer, ComputePass, ComputePipeline, type ComputePipelineProps} from '@luma.gl/core/api';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import * as graphAuthoringModule from '@luma.gl/graph/gpu-graph';
 import {

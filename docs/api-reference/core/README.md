@@ -1,5 +1,5 @@
 ---
-title: Core GPU API
+title: "@luma.gl/core"
 description: Create portable GPU resources, pipelines, passes, commands, and presentation contexts across WebGPU and WebGL 2.
 ---
 
@@ -9,7 +9,7 @@ import {CoreDocsTabs} from '@site/src/components/docs/core-docs-tabs';
 import {DocumentationExampleCard} from '@site/src/components/docs/documentation-example-card';
 import {CoreResourceLifecycle, FoundationAdjacency, FoundationAPIIndex, FoundationFeatureCard, FoundationReadingPath, FoundationTerminology} from '@site/src/components/docs/foundation-docs';
 
-# Core GPU API
+# @luma.gl/core
 
 <CoreDocsTabs group="starting" active="core-reference" />
 
@@ -17,7 +17,8 @@ import {CoreResourceLifecycle, FoundationAdjacency, FoundationAPIIndex, Foundati
 
 `@luma.gl/core` is the portable GPU layer. It gives applications one API for devices,
 resources, pipelines, passes, command submission, presentation, and readback across WebGPU
-and WebGL 2 adapters.
+and WebGL 2 adapters. Import the portable API from `@luma.gl/core/api` and the backend adapters from
+`@luma.gl/core/webgpu` or `@luma.gl/core/webgl`.
 
 The curated pages explain workflows and portability. The
 [generated API index](/docs/api-reference/generated/core) is the exact, source-linked

@@ -1,9 +1,9 @@
 ---
-title: WebGPU adapter
+title: "@luma.gl/core/webgpu"
 description: Use the luma.gl Core API through the WebGPU backend, including native resource and shader-layout integration.
 ---
 
-# Overview
+# @luma.gl/core/webgpu
 
 ## WebGPU Device Adapter
 
@@ -13,7 +13,7 @@ The `webgpuAdapter` imported from `@luma.gl/core/webgpu` enables WebGPU devices 
 be created using `luma.createDevice(props)`: See [`CreateDeviceProps`](/docs/api-reference/core/luma#createdeviceprops) for WebGPU prop options.
 
 ```typescript
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 
 const device = await luma.createDevice({adapters: [webgpuAdapter], createCanvasContext: {width: 800, height: 600}});
@@ -101,7 +101,7 @@ buffers. For assembled WGSL, shaders also exposes
 If you are only interested in using WebGPU for compute and not for rendering (or if you want to manually create one or more `CanvasContext`s later), you can also create a WebGPU device without a `CanvasContext`:
 
 ```typescript
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 
 const device = await luma.createDevice({adapters: [webgpuAdapter]});

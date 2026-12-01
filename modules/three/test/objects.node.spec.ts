@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, test, vi} from 'vitest';
-import type {Device, RenderPass} from '@luma.gl/core';
+import type {Device, RenderPass} from '@luma.gl/core/api';
 import {
   BoxGeometry,
   Mesh,

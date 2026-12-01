@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, Texture} from '@luma.gl/core';
+import {Buffer, Texture} from '@luma.gl/core/api';
 import {TemporalUpscaler} from '@luma.gl/engine/effects';
 import {Geometry} from '@luma.gl/engine';
 import {GPUGraphFrame} from '@luma.gl/graph/gpu-graph';

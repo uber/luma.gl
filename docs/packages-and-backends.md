@@ -19,7 +19,7 @@ For example, to animate a colored mesh, upload its vertices to a Core buffer and
 For portable drawing, register both adapters. With `best-available`, luma.gl prefers supported WebGPU and otherwise selects WebGL 2. Handle device creation errors explicitly if your application needs to retry on another backend.
 
 ```ts
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 

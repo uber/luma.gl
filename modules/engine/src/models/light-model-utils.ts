@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, Device, type RenderPass, type RenderPipelineParameters} from '@luma.gl/core';
+import {Buffer, Device, type RenderPass, type RenderPipelineParameters} from '@luma.gl/core/api';
 import {Matrix4} from '@math.gl/core/matrix';
 import {type NumericArray} from '@math.gl/core/types';
 import type {DirectionalLight, Light, PointLight, ShaderModule, SpotLight} from '@luma.gl/shaders';

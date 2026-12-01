@@ -20,7 +20,7 @@ luma.gl WebGPU devices default to the portable `core` feature level. Request onl
 features an application can use when a targeted configuration is preferable:
 
 ```ts
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 
 const device = await luma.createDevice({

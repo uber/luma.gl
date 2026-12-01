@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {TextureFormat} from '@luma.gl/core';
+import type {TextureFormat} from '@luma.gl/core/api';
 import type {FixedSizeList} from '@luma.gl/graph/gpu-data';
 import type {
   GPUGraphTextureAllocationDescriptor,

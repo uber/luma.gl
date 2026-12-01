@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {GLTFPostprocessed} from '@luma.gl/engine/gltf';
-import {Buffer, Texture} from '@luma.gl/core';
+import {Buffer, Texture} from '@luma.gl/core/api';
 import {ModelNode} from '@luma.gl/engine';
 import {createAreaLightLTCTextures} from '@luma.gl/engine';
 import {type AreaLight, pbrScene, pbrMaterial, skin} from '@luma.gl/shaders';

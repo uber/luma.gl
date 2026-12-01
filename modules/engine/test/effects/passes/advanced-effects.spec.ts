@@ -4,7 +4,7 @@
 
 import {resolveEffect, resolveEffectOptions} from '../../../src/passes/effect-renderer';
 import {expect, it} from 'vitest';
-import {Buffer, Texture} from '@luma.gl/core';
+import {Buffer, Texture} from '@luma.gl/core/api';
 import {EffectRenderer} from '@luma.gl/engine';
 import {FullscreenEffectExecutor} from '../../../src/passes/fullscreen-effect-executor';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';

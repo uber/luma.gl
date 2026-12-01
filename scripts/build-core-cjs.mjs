@@ -38,6 +38,11 @@ async function writeCommonJSModules(directory) {
 
 const require = createRequire(import.meta.url);
 const coreApi = require(fileURLToPath(new URL('index.cjs', distributionDirectory)));
+const publicCoreApi = require('@luma.gl/core/api');
+assert.deepEqual(Object.keys(coreApi).sort(), Object.keys(publicCoreApi).sort());
+for (const name of Object.keys(coreApi)) {
+  assert.equal(coreApi[name], publicCoreApi[name], name);
+}
 for (const backend of ['webgl', 'webgpu']) {
   const deviceClassName = backend === 'webgl' ? 'WebGLDevice' : 'WebGPUDevice';
   const implementation = await import(
@@ -226,8 +231,8 @@ process.stdout.write('Verified optional effects subpath and shader-pass identity
 
 // Language entry points must share assembler constructors with the package root.
 const shadersApi = require('../modules/shaders/dist/index.cjs');
-assert.equal(require('@luma.gl/shaders/assembler').ShaderAssembler, shadersApi.ShaderAssembler);
-assert.equal((await import('@luma.gl/shaders/assembler')).ShaderAssembler, (await import('@luma.gl/shaders')).ShaderAssembler);
+assert.equal(require('@luma.gl/shaders/api').ShaderAssembler, shadersApi.ShaderAssembler);
+assert.equal((await import('@luma.gl/shaders/api')).ShaderAssembler, (await import('@luma.gl/shaders')).ShaderAssembler);
 for (const subpath of ['modules', 'plugins']) {
   const commonJsCatalog = require(`@luma.gl/shaders/${subpath}`);
   const esmCatalog = await import(`@luma.gl/shaders/${subpath}`);

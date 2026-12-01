@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert, type Device} from '@luma.gl/core';
+import {assert, type Device} from '@luma.gl/core/api';
 import type {Geometry} from '@math.gl/geometry/primitives';
 import type {
   GPURigidBody,

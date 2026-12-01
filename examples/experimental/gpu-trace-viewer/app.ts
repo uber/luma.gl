@@ -20,7 +20,7 @@ import {
   type GPUReadbackTicket
 } from '@luma.gl/graph/gpu-graph';
 import {ColumnPanel, type Panel} from '@deck.gl-community/panels';
-import {type Binding, Buffer, type Device, type RenderBundle} from '@luma.gl/core';
+import {type Binding, Buffer, type Device, type RenderBundle} from '@luma.gl/core/api';
 import type {AnimationProps} from '@luma.gl/engine';
 import {AnimationLoopTemplate, Computation, Model} from '@luma.gl/engine';
 import {

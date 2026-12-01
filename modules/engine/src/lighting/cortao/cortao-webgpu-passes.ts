@@ -9,7 +9,7 @@ import {
   type Device,
   type Sampler,
   type TextureView
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {Computation} from '../../compute/computation';
 import {createOccluderLookupTable} from './cortao-occluder-lookup-table';
 import {

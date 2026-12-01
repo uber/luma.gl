@@ -5,7 +5,7 @@
 import {expect, it} from 'vitest';
 import {getTestDevices} from '@luma.gl/core/test-utils';
 
-// import {luma} from '@luma.gl/core';
+// import {luma} from '@luma.gl/core/api';
 
 // TODO - add full reference table, more exhaustive test
 it('Device#isTextureFormatCompressed', async () => {

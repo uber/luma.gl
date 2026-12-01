@@ -1,7 +1,7 @@
 // luma.gl
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
-import {Buffer, Texture} from '@luma.gl/core';
+import {Buffer, Texture} from '@luma.gl/core/api';
 import {FullscreenEffectExecutor} from '../../../../src/passes/fullscreen-effect-executor';
 import {selectionOutline, type SelectionOutlineProps} from '@luma.gl/engine/effects';
 import {getTestDevice} from '@luma.gl/core/test-utils';

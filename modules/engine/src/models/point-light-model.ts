@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Device} from '@luma.gl/core';
+import {Device} from '@luma.gl/core/api';
 import {SphereGeometry} from '../geometry/geometry-primitives';
 import {
   BaseLightModel,

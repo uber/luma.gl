@@ -5,7 +5,7 @@
 import {load} from '@loaders.gl/core';
 import {GLTFLoader} from '@loaders.gl/scene/gltf';
 import {postProcessGLTF, createScenegraphsFromGLTF} from '@luma.gl/engine/gltf';
-import {Texture} from '@luma.gl/core';
+import {Texture} from '@luma.gl/core/api';
 import {ModelNode} from '@luma.gl/engine';
 
 import {getTestDevices} from '@luma.gl/core/test-utils';

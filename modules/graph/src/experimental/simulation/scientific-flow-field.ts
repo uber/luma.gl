@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {graphDispose} from '../../utils/graph-dispose';
-import {assert, Texture, type Device} from '@luma.gl/core';
+import {assert, Texture, type Device} from '@luma.gl/core/api';
 import {uploadStaggeredFlowField, type StaggeredVectorFieldInput} from './staggered-flow-field';
 import {validateFlowParticleDomain, type FlowParticleField} from './flow-particle-field';
 

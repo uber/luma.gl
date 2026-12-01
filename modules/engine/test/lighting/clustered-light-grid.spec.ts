@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it, vi} from 'vitest';
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {ClusteredLightGrid, CLUSTERED_POINT_LIGHT_LAYOUT} from '@luma.gl/engine/lighting';
 import {Matrix4} from '@math.gl/core/matrix';
@@ -184,7 +184,7 @@ it('standalone cluster preview consumes GPU lists without a scene renderer', asy
   const {ClusterGridPreview} = await import(
     '../../../../examples/api/pbr-shadows/cluster-grid-preview'
   );
-  const {Texture} = await import('@luma.gl/core');
+  const {Texture} = await import('@luma.gl/core/api');
   const preview = new ClusterGridPreview(device);
   const target = device.createTexture({
     width: 64,

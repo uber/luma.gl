@@ -8,7 +8,7 @@ import {
   type GLTFNodePostprocessed,
   type GLTFPostprocessed
 } from '../types/gltf-postprocessed-schema';
-import {assert, Device, type Texture, type Buffer} from '@luma.gl/core';
+import {assert, Device, type Texture, type Buffer} from '@luma.gl/core/api';
 import {
   decodeMorphTargetAttribute,
   Geometry,

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {DeviceLimits} from '../../../index';
+import {DeviceLimits} from '../../../api/index';
 import {GL} from '../../../webgl-constants/index';
 
 // biome-ignore format: preserve layout

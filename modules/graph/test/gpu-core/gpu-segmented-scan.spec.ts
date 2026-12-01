@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {describe, expect, it} from 'vitest';
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {GPUCommandGraph} from '../../src/gpu-core/gpu-command-graph';
 import {GPUCommandGraphInspector} from '../../src/gpu-core/gpu-command-graph-inspector';
 import {GPUScan} from '../../src/gpu-core/gpu-scan';

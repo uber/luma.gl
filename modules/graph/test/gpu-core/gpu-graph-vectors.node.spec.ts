@@ -7,7 +7,7 @@ import {GPUVectorScalarMADD} from '../../src/gpu-core/gpu-elementwise-scalar';
 import {createGPUScalar} from '../../src/gpu-core/gpu-scalar';
 import {alignGraphVectorViews} from '../../src/gpu-core/graph-vector-view-utils';
 import {expect, test, vi} from 'vitest';
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {GPUData, GPUVector, type GPUVectorLike} from '@luma.gl/graph/gpu-data';
 import {GPUGraph} from '../../src/gpu-core/gpu-graph';

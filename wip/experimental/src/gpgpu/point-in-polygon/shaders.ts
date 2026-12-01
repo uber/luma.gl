@@ -1,4 +1,4 @@
-import {glsl} from '@luma.gl/core';
+import {glsl} from '@luma.gl/core/api';
 
 export const POLY_TEX_VS = glsl`\
 uniform vec4 boundingBoxOriginSize; //[xMin, yMin, xSize, ySize]

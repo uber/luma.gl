@@ -8,8 +8,8 @@ import type {
   DeviceResourceProps,
   Sampler,
   SamplerProps
-} from '@luma.gl/core';
-import {Texture, assert} from '@luma.gl/core';
+} from '@luma.gl/core/api';
+import {Texture, assert} from '@luma.gl/core/api';
 import {uid} from '../utils/uid';
 import type {TextureBindingLayout, TextureBindingSource} from '@luma.gl/core/dynamic';
 

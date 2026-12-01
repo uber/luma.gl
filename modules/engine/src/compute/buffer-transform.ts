@@ -9,7 +9,7 @@ import {
   TransformFeedback,
   RenderPassProps,
   assert
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {getPassthroughFS} from '@luma.gl/shaders';
 import {GPUVectorModel} from '../model/gpu-vector-model';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';

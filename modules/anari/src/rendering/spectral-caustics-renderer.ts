@@ -10,7 +10,7 @@ import {
   type RenderPass,
   type RenderPipelineParameters,
   Texture
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {Computation, Model} from '@luma.gl/engine';
 import type {Matrix4Like} from '@math.gl/core/matrix';
 import type {NumberArray3} from '@math.gl/core/types';

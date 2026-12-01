@@ -4,7 +4,7 @@
 
 import {resolveEffect, resolveEffectOptions} from '../../../../src/passes/effect-renderer';
 import {expect, it} from 'vitest';
-import {Buffer, Texture} from '@luma.gl/core';
+import {Buffer, Texture} from '@luma.gl/core/api';
 import {FullscreenEffectExecutor} from '../../../../src/passes/fullscreen-effect-executor';
 import {volumetricFog, heightFogPass, type HeightFogPassUniforms} from '@luma.gl/engine/effects';
 import {heightFog, getShaderModuleUniformLayoutValidationResult} from '@luma.gl/shaders';

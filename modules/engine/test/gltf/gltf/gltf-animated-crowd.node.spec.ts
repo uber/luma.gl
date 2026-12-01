@@ -10,7 +10,7 @@ import {
   postProcessGLTF,
   createGLTFAnimatedCrowd
 } from '@luma.gl/engine/gltf';
-import {Texture, type RenderPass} from '@luma.gl/core';
+import {Texture, type RenderPass} from '@luma.gl/core/api';
 import {ModelNode} from '@luma.gl/engine';
 
 import {NullDevice} from '@luma.gl/core/test-utils';

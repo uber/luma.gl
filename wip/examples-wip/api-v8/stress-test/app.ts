@@ -1,4 +1,4 @@
-import {Device, getRandomNumberGenerator,glsl} from '@luma.gl/core';
+import {Device, getRandomNumberGenerator,glsl} from '@luma.gl/core/api';
 import {makeAnimationLoop, AnimationLoopTemplate, AnimationProps, CubeGeometry} from '@luma.gl/engine';
 import {dirlight} from '@luma.gl/shadertools';
 import {Model, ModelProps} from '@luma.gl/engine';

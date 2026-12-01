@@ -13,7 +13,7 @@ import {
   type BindingDeclaration,
   type CommandEncoder,
   type Device
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 
 import {getGPUFFT2DSupport, GPUFFT2D, makeGPUFFT2DStats} from '../gpu-core/gpu-fft2d';
 import {

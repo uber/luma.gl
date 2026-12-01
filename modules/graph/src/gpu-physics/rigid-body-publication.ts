@@ -7,7 +7,7 @@ import {
   createBoundKernel,
   createBoundKernelAsync
 } from '../gpu-core/utils/bound-kernel';
-import {Buffer, type CommandEncoder} from '@luma.gl/core';
+import {Buffer, type CommandEncoder} from '@luma.gl/core/api';
 import {Matrix4} from '@math.gl/core/matrix';
 import {normalizeRigidBodyRotation} from './rigid-body-properties';
 

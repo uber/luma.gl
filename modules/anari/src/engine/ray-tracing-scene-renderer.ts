@@ -24,7 +24,7 @@ import {
   type TextureFormatColor,
   type TextureFormatDepthStencil,
   textureFormatDecoder
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {
   applyMorphTargets,
   Computation,

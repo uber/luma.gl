@@ -6,7 +6,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 import {makeGPUVectorFromArrow} from '@luma.gl/graph/arrow';
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import type {GPUVector} from '@luma.gl/graph/gpu-data';
 import type {TextAttributeModelProps} from '@luma.gl/engine/text-experimental';
 import {DataType} from 'apache-arrow';

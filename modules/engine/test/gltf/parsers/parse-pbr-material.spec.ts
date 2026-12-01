@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {log, type TextureFormat} from '@luma.gl/core';
+import {log, type TextureFormat} from '@luma.gl/core/api';
 import {parsePBRMaterial} from '@luma.gl/engine/gltf/parsers/parse-pbr-material';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import type {PBREnvironment} from '@luma.gl/engine/gltf';

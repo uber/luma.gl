@@ -1,5 +1,5 @@
 ---
-title: glTF
+title: "@luma.gl/engine/gltf"
 description: Load and render standards-first glTF scenes, materials, extensions, animation, crowds, and lossless interchange.
 ---
 
@@ -13,7 +13,7 @@ import {GLTFExample} from '@site/src/examples';
   <img src="/img/standards/gltf.svg" alt="glTF" width="180" />
 </a>
 
-# Overview
+# @luma.gl/engine/gltf
 
 <GltfDocsTabs active="overview" />
 

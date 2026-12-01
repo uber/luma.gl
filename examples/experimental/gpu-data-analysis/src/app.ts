@@ -4,7 +4,7 @@
 
 import {makeArrowFixedSizeListVector, makeGPUVectorFromArrow} from '@luma.gl/graph/arrow';
 import {bindSQLPredicate, parseSQLPredicate, queryArrowTable} from '@loaders.gl/sql';
-import {Buffer, luma, type Device} from '@luma.gl/core';
+import {Buffer, luma, type Device} from '@luma.gl/core/api';
 import {mountStreamingPanel} from './streaming-panel';
 import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
 import {

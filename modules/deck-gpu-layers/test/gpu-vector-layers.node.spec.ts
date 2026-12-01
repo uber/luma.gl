@@ -13,7 +13,7 @@ import {
   GPUScatterplotLayer,
   type GPUVectorLayerPickingInfo
 } from '@deck.gl-community/gpu-layers';
-import type {Buffer, RenderPass, Texture} from '@luma.gl/core';
+import type {Buffer, RenderPass, Texture} from '@luma.gl/core/api';
 import {GPUData, GPUVector, type GPUVectorFormat} from '@luma.gl/graph/gpu-data';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {describe, expect, test, vi} from 'vitest';

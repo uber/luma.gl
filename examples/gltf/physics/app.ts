@@ -10,7 +10,7 @@ import {
   Interactivity,
   type InteractivityDefinition
 } from '@luma.gl/engine';
-import {Device, log} from '@luma.gl/core';
+import {Device, log} from '@luma.gl/core/api';
 import {load} from '@loaders.gl/core';
 import {GLTFLoader} from '@loaders.gl/scene/gltf';
 import {GLTFScenegraph} from '@loaders.gl/scene/api';

@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {defineGPUGraphOperationFromClass} from './gpu-operation-definition';
-import {assert, type SamplerProps, type TextureFormatColor} from '@luma.gl/core';
+import {assert, type SamplerProps, type TextureFormatColor} from '@luma.gl/core/api';
 import {valueDescriptors, type GPUGraphTextureDescriptor} from './gpu-graph-value';
 import type {GPUGraphOperationInstance} from './gpu-operation';
 import type {GPUGraphOperationContract} from './gpu-operation-contract';

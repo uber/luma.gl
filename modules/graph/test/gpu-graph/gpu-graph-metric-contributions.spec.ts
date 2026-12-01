@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {gpuGraphOperationConfiguration} from '../../src/gpu-core/gpu-operation-definition';
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUVector} from '@luma.gl/graph/gpu-data';
 import {GPUGraph, GPUGraphCompiler, gpuUpload} from '@luma.gl/graph/gpu-graph';

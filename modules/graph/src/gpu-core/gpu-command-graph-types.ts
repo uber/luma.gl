@@ -21,7 +21,7 @@ import type {
   Texture,
   TextureFormat,
   TextureView
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import type {DynamicBuffer, DynamicTexture} from '@luma.gl/core/dynamic';
 import type {GPUVectorFormat} from '@luma.gl/graph/gpu-data';
 

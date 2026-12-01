@@ -4,7 +4,7 @@
 
 import {resolveEffect} from '../../../engine/src/passes/effect-renderer';
 import {expect, it} from 'vitest';
-import {Buffer, type Device, type Framebuffer, Texture} from '@luma.gl/core';
+import {Buffer, type Device, type Framebuffer, Texture} from '@luma.gl/core/api';
 import {Model, ShaderInputs} from '@luma.gl/engine';
 import {
   ABufferRenderer,

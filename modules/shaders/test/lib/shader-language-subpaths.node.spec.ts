@@ -11,7 +11,7 @@ import {
   WGSLShaderAssembler as RootWGSLShaderAssembler,
   type PlatformInfo
 } from '@luma.gl/shaders';
-import {ShaderAssembler as SubpathShaderAssembler} from '@luma.gl/shaders/assembler';
+import {ShaderAssembler as SubpathShaderAssembler} from '@luma.gl/shaders/api';
 import * as shaderModules from '@luma.gl/shaders/modules';
 import * as shaderPlugins from '@luma.gl/shaders/plugins';
 import {GLSLShaderAssembler} from '@luma.gl/shaders/glsl';
@@ -88,7 +88,7 @@ for (const language of ['glsl', 'wgsl']) {
 }
 
 it('bundles all public shader entries without core or execution packages', async () => {
-  for (const entry of ['', '/assembler', '/modules', '/plugins', '/types', '/glsl', '/wgsl']) {
+  for (const entry of ['', '/api', '/modules', '/plugins', '/types', '/glsl', '/wgsl']) {
     const result = await build({
       stdin: {
         contents: `export * from '@luma.gl/shaders${entry}';`,

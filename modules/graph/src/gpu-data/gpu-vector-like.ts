@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {BufferLayout} from '@luma.gl/core';
+import type {BufferLayout} from '@luma.gl/core/api';
 import type {GPUData} from './gpu-data';
 import type {GPUVectorFormat} from './gpu-vector-format';
 

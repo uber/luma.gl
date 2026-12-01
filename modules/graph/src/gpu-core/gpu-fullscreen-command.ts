@@ -9,7 +9,7 @@ import {
   type ShaderLayout,
   type TextureFormatColor,
   type TextureFormatDepthStencil
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {scanWGSLInterface} from '@luma.gl/core/wgsl';
 import {RenderKernel} from '../execution/compute/render-kernel';
 import type {GPUCommandGraphRenderNode, GPUGraphTextureView} from './gpu-command-graph-types';

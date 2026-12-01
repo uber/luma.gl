@@ -17,7 +17,7 @@ import {
   makeGPURecordBatchFromArrowRecordBatch,
   makeGPUTableFromArrowTable
 } from '@luma.gl/graph/arrow';
-import {Buffer, type ShaderLayout} from '@luma.gl/core';
+import {Buffer, type ShaderLayout} from '@luma.gl/core/api';
 import {
   GPURecordBatch,
   GPUTable,

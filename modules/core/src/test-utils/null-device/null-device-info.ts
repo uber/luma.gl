@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {DeviceInfo} from '@luma.gl/core';
+import type {DeviceInfo} from '@luma.gl/core/api';
 
 export const NullDeviceInfo = {
   type: 'unknown',

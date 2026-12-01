@@ -10,7 +10,7 @@ import {
   type GPUGraphDeckEffectStats,
   type PickingInfo
 } from '@deck.gl-community/arrow-layers';
-import {Buffer, type Device} from '@luma.gl/core';
+import {Buffer, type Device} from '@luma.gl/core/api';
 import {GPUGraphDiagnostics} from '../../gpu-graph-diagnostics';
 import {ArrowDeck} from '../arrow-deck';
 import {getDeckExampleProps, type DeckExampleDeviceOptions} from '../deck-example-device';

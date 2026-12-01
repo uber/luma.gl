@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import type {GPUGraphBufferHandle, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {validatePackedUint32View, validatePackedView} from '../gpu-core/graph-data-view-utils';
 import type {GPUVolumeBufferChannel, GPUVolumeMetadata, GPUVolumeScalarFormat} from './types';

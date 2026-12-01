@@ -10,7 +10,7 @@ import {
   type RenderPipelineParameters,
   Texture,
   type TextureFormatColor
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {
   EffectRenderer,
   encodeSceneCapturePass,

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {assert} from '@luma.gl/core';
+import {assert} from '@luma.gl/core/api';
 
 /** Linear RGB equirectangular radiance. Row zero is the north pole; longitude zero points +X. */
 export type LightmapEnvironment = {width: number; height: number; data: Float32Array};

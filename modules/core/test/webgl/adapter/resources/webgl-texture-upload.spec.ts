@@ -7,7 +7,7 @@ import {
   Texture,
   type TextureWriteOptions,
   type CopyExternalImageOptions
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {getWebGLTestDevice} from '@luma.gl/core/test-utils';
 import {GL} from '@luma.gl/core/webgl-constants';
 import {WebGLStateTracker} from '@luma.gl/core/webgl/context/state-tracker/webgl-state-tracker';

@@ -14,7 +14,7 @@ import {
   getGLTFExtensionSupportSummary,
   getRegisteredGLTFExtensions
 } from '@luma.gl/engine/gltf';
-import type {TextureFormat} from '@luma.gl/core';
+import type {TextureFormat} from '@luma.gl/core/api';
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {expect, it, vi} from 'vitest';
 

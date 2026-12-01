@@ -14,7 +14,7 @@ import {
   type Device,
   type RenderPass,
   type RenderPipelineParameters
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {Model, ShaderInputs} from '@luma.gl/engine';
 import {type DynamicBuffer} from '@luma.gl/core/dynamic';
 import {

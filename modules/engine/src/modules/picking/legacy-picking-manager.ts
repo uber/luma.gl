@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Device, Framebuffer} from '@luma.gl/core';
+import {Device, Framebuffer} from '@luma.gl/core/api';
 import {picking} from '@luma.gl/shaders';
 import {ShaderInputs} from '../../shader-inputs';
 import {NumberArray3} from '@math.gl/core/types';

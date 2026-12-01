@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import {WEB_MERCATOR_MAX_LATITUDE, type ProjectionBounds} from '@luma.gl/graph/gpu-project';
 import {
   prepareMaterializedMapFrame,

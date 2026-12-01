@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {TypedArray} from '@math.gl/core/types';
-import type {VertexFormat} from '@luma.gl/core';
+import type {VertexFormat} from '@luma.gl/core/api';
 
 /** Holds one geometry */
 export type GeometryTable = {

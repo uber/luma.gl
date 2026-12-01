@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Texture, Framebuffer, TypedArray} from '@luma.gl/core';
+import {Texture, Framebuffer, TypedArray} from '@luma.gl/core/api';
 
 /**
  * Options for copying texture pixels to image

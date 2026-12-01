@@ -8,7 +8,7 @@ import {stringifyTypedArray} from './context-state.spec';
 
 import {setGLParameters, getGLParameters, resetGLParameters} from '@luma.gl/core/webgl';
 
-import {RenderPass} from '@luma.gl/core';
+import {RenderPass} from '@luma.gl/core/api';
 import {GL} from '@luma.gl/core/webgl-constants';
 import {GL_PARAMETER_DEFAULTS} from '@luma.gl/core/webgl/context/parameters/webgl-parameter-tables';
 import {ENUM_STYLE_SETTINGS_SET1_PRIMITIVE} from './data/sample-enum-settings';

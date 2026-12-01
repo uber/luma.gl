@@ -14,7 +14,7 @@ import {
   type RenderPipeline,
   type Shader,
   type VertexArray
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {Kernel, RenderKernel} from '@luma.gl/graph/gpu-graph';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 

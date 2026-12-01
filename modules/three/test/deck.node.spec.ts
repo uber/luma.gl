@@ -196,7 +196,7 @@ test('scene picking maps descendant hits to application IDs and safely disables 
   layer.state = {pickingIndices: new Map(), disabledPickingIndices: new Set()};
   layer.initializeState();
   layer.updateState();
-  const pass = {} as import('@luma.gl/core').RenderPass;
+  const pass = {} as import('@luma.gl/core/api').RenderPass;
   layer.draw({renderPass: pass, shaderModuleProps: {picking: {isActive: true}}});
   const getColor = drawPicking.mock
     .calls[0][3] as import('../src/objects').ThreePickingColorAccessor;

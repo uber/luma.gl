@@ -7,7 +7,7 @@ import {
   convertArrowTemporalToGPUVectors,
   type PreparedArrowTemporalGPUVector
 } from '@luma.gl/graph/arrow';
-import {type Buffer, type CommandEncoder, type Device, type RenderPass} from '@luma.gl/core';
+import {type Buffer, type CommandEncoder, type Device, type RenderPass} from '@luma.gl/core/api';
 import {Model, ShaderInputs} from '@luma.gl/engine';
 import {type DynamicBuffer} from '@luma.gl/core/dynamic';
 import {

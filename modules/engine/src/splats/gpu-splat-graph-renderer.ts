@@ -11,7 +11,7 @@ import {
   type RenderPipeline,
   type RenderPipelineParameters,
   type ShaderLayout
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {Computation, Model} from '@luma.gl/engine';
 import {
   DrawCommandBuffer,

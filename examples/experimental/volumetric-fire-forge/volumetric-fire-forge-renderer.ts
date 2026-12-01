@@ -9,7 +9,7 @@ import {
   type Framebuffer,
   type Sampler,
   Texture
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {hdrBloom, toneMappingEffect} from '@luma.gl/engine/effects';
 import {CubeGeometry, Model, ShaderInputs, EffectRenderer} from '@luma.gl/engine';
 import type {VolumetricFireSimulation} from '@luma.gl/graph/gpu-simulation';

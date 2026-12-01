@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, Device, Framebuffer, RenderPassProps, Sampler, Texture} from '@luma.gl/core';
+import {Buffer, Device, Framebuffer, RenderPassProps, Sampler, Texture} from '@luma.gl/core/api';
 import {getPassthroughFS} from '@luma.gl/shaders';
 import {
   GPUVectorModel,

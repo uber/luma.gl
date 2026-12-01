@@ -10,14 +10,14 @@ import type {
   RenderBundleEncoderProps,
   DeviceResourceProps,
   VertexArray
-} from '../../../index';
+} from '../../../api/index';
 import {
   Buffer,
   RenderBundle,
   RenderBundleEncoder,
   RenderPipeline,
   _getDefaultBindGroupFactory
-} from '../../../index';
+} from '../../../api/index';
 import {getWebGPUTextureFormat} from '../helpers/convert-texture-format';
 import type {WebGPUDevice} from '../webgpu-device';
 import {WebGPUBuffer} from './webgpu-buffer';

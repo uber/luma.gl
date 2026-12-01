@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {GroupNode, ShaderInputs} from '@luma.gl/engine';
 import {assembleGLSLShaderPair, WGSLShaderAssembler, type PlatformInfo} from '@luma.gl/shaders';
 import {SKIN_MAX_JOINTS, skin} from '@luma.gl/shaders/modules';

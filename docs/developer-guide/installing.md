@@ -157,7 +157,7 @@ yarn add @luma.gl/core
 ```
 
 ```typescript
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 
 const device = await luma.createDevice({
@@ -170,7 +170,7 @@ const device = await luma.createDevice({
 To support both backends, import both adapters from core and supply them in the adapter list:
 
 ```typescript
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 

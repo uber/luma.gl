@@ -148,7 +148,7 @@ Practical constraints:
 - Use `autoUpdate` for DOM mutations and `observeResize` for source size changes. Manual callers can use `requestUpdate()` when they know the DOM needs a new paint.
 
 ```ts
-import type {TextureProps} from '@luma.gl/core';
+import type {TextureProps} from '@luma.gl/core/api';
 
 export type HTMLTextureProps =
   Pick<TextureProps, 'format' | 'id' | 'sampler' | 'usage'> & {

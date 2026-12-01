@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {BufferLayout, PrimitiveTopology} from '@luma.gl/core';
+import type {BufferLayout, PrimitiveTopology} from '@luma.gl/core/api';
 import type {GPUVectorModelInput} from '../model/gpu-vector-model-batches';
 import type {GPUVectorModelAttributes} from '../model/gpu-vector-bindings';
 

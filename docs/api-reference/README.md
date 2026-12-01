@@ -55,7 +55,7 @@ Select at least one adapter from the core backend subpaths when creating a devic
 - [`@luma.gl/graph/gpu-models` and `/gpu-simulation`](/docs/api-reference/experimental) for path/polygon models and flow/fluid simulations.
 - [`@luma.gl/engine/gltf`][gltf] for standards-first glTF assets, physical materials, character animation, native extensions, and source-faithful `.gltf`/`.glb` interchange.
 - [`@luma.gl/core/webgl`][webgl] and [`@luma.gl/core/webgpu`][webgpu] for backend adapters used by `@luma.gl/core`.
-- [`@luma.gl/core/webgl-constants`](/docs/api-reference/webgl/constants) when you need raw numeric WebGL enums.
+- [`@luma.gl/core/webgl-constants`](/docs/api-reference/webgl#webgl-constants) when you need raw numeric WebGL enums.
 
 [webgl]: /docs/api-reference/webgl
 [webgpu]: /docs/api-reference/webgpu

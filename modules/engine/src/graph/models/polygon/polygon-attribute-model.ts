@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {BufferLayout, Device} from '@luma.gl/core';
+import type {BufferLayout, Device} from '@luma.gl/core/api';
 import {getIndexPickingModule, indexPicking, supportsIndexPicking} from '../../../index';
 import {GPUTableModel, type GPUTableModelProps} from '@luma.gl/engine/tables';
 import {

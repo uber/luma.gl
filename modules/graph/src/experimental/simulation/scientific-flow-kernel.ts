@@ -12,7 +12,7 @@ import type {
   GPUGraphDataView,
   GPUGraphTextureHandle
 } from '../../gpu-core/gpu-command-graph';
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import {Kernel} from '../../execution/compute/kernel';
 import {SCIENTIFIC_FLOW_SAMPLING} from './scientific-flow-sampling-shaders';
 

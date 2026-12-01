@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuProj.
 
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import type {GPURecordBatchSourceInfo} from '../gpu-tables/table/gpu-record-batch';
 import type {PreparedCRSProjectionResult} from './projection-engine';
 import {GPUProjectionTable, type GPUProjectionTableProps} from './gpu-projection-table';

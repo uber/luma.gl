@@ -26,7 +26,7 @@ For more information, see [Sampling](/docs/api-guide/gpu/gpu-textures#sampling) 
 Create a new `Sampler`
 
 ```typescript
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 const device = await luma.createDevice();
 const sampler = device.createSampler(gl, {
   addressModeU: 'clamp-to-edge'

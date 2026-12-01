@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {Buffer, _getDefaultBindGroupFactory} from '@luma.gl/core';
+import {Buffer, _getDefaultBindGroupFactory} from '@luma.gl/core/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
 const RENDER_SOURCE = /* WGSL */ `

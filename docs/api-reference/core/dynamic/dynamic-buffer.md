@@ -20,7 +20,7 @@ It is useful for streaming geometry, dynamic index data, uniform data, and any w
 ## Usage
 
 ```typescript
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {Model} from '@luma.gl/engine';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 

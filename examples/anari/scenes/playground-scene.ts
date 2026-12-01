@@ -26,7 +26,7 @@ import {
   type ANARIVector3
 } from '@luma.gl/anari';
 import {type ANARIAnimationSceneHandle, makeANARIAnimationScene} from '@luma.gl/anari/gltf';
-import type {SamplerProps, Texture} from '@luma.gl/core';
+import type {SamplerProps, Texture} from '@luma.gl/core/api';
 import {createGLTFTexture} from '@luma.gl/engine/gltf';
 import {Matrix4} from '@math.gl/core/matrix';
 

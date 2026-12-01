@@ -9,7 +9,7 @@ import {
   getBufferLayoutMinAttributeLocation,
   getLogicalBufferSlots,
   resolveLogicalAttributeMappings
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 
 const shaderLayout: ShaderLayout = {
   bindings: [],

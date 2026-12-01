@@ -39,7 +39,7 @@ Higher-level APIs such as `Model` have their existing lifetime contracts; they d
 this new base. An application can already use it to group device resources:
 
 ```typescript
-import {Resource, Buffer} from '@luma.gl/core';
+import {Resource, Buffer} from '@luma.gl/core/api';
 
 class ResourceScope extends Resource {}
 

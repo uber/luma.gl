@@ -9,8 +9,8 @@ import type {
   ComputeShaderLayout,
   Device,
   ShaderLayout
-} from '@luma.gl/core';
-import {Buffer, ExternalTexture, Texture, TextureView, UniformStore} from '@luma.gl/core';
+} from '@luma.gl/core/api';
+import {Buffer, ExternalTexture, Texture, TextureView, UniformStore} from '@luma.gl/core/api';
 import type {ShaderModule} from '@luma.gl/shaders';
 import {
   DynamicBuffer,

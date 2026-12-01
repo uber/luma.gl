@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type Buffer, type Device, type Framebuffer, Texture} from '@luma.gl/core';
+import {type Buffer, type Device, type Framebuffer, Texture} from '@luma.gl/core/api';
 import {
   AnimationLoopTemplate,
   CubeGeometry,
@@ -20,7 +20,7 @@ import {
   SpectralCausticsRenderer,
   type SpectralCausticsProps
 } from '@luma.gl/anari';
-import type {ShaderModule} from '@luma.gl/shaders/assembler';
+import type {ShaderModule} from '@luma.gl/shaders/api';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 import {type NumberArray3} from '@math.gl/core/types';
 

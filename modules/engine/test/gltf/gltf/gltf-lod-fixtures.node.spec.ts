@@ -10,7 +10,7 @@ import {
   postProcessGLTF,
   createGLTFAnimatedCrowd
 } from '@luma.gl/engine/gltf';
-import type {RenderPass} from '@luma.gl/core';
+import type {RenderPass} from '@luma.gl/core/api';
 
 import {NullDevice} from '@luma.gl/core/test-utils';
 import {describe, expect, test, vi} from 'vitest';

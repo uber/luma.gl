@@ -9,7 +9,7 @@ import type {
   Texture,
   TextureProps,
   TextureView
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {expect, it} from 'vitest';
 import {WebXRManager} from '../../../src/experimental/webxr/webxr-manager';
 

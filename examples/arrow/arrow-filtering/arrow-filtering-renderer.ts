@@ -3,10 +3,10 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {makeGPUTableFromArrowTable} from '@luma.gl/graph/arrow';
-import type {Device, RenderPass, ShaderLayout} from '@luma.gl/core';
-import type {ShaderModule} from '@luma.gl/shaders/assembler';
+import type {Device, RenderPass, ShaderLayout} from '@luma.gl/core/api';
+import type {ShaderModule} from '@luma.gl/shaders/api';
 import type {FilterPluginProps} from '@luma.gl/shaders/plugins';
-import {GLSLShaderAssembler, WGSLShaderAssembler} from '@luma.gl/shaders/assembler';
+import {GLSLShaderAssembler, WGSLShaderAssembler} from '@luma.gl/shaders/api';
 import {filterPlugin} from '@luma.gl/shaders/plugins';
 import {GPUTableModel} from '@luma.gl/engine/tables';
 import {type GPUTable} from '@luma.gl/graph/gpu-data';

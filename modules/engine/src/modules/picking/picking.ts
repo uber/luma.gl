@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {ShaderModule} from '@luma.gl/shaders';
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 
 import type {PickingBindings, PickingProps, PickingUniforms} from './picking-uniforms';
 import {pickingUniforms} from './picking-uniforms';

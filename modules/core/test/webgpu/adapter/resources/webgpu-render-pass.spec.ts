@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {Buffer, RenderPass, type RenderPassProps} from '@luma.gl/core';
+import {Buffer, RenderPass, type RenderPassProps} from '@luma.gl/core/api';
 import {WebGPURenderBundleEncoder} from '../../../../src/webgpu/adapter/resources/webgpu-render-bundle';
 import {WebGPURenderPass} from '../../../../src/webgpu/adapter/resources/webgpu-render-pass';
 

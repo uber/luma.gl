@@ -1,5 +1,5 @@
 /* eslint-disable no-var, max-statements */
-import {glsl} from '@luma.gl/core';
+import {glsl} from '@luma.gl/core/api';
 import {GL} from '@luma.gl/core/webgl-constants';
 // eslint-disable-next-line
 import {AnimationLoop, Cube} from '@luma.gl/engine';

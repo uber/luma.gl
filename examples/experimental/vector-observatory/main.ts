@@ -1,7 +1,7 @@
 // luma.gl
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
-import {luma, Buffer, Texture, type Framebuffer} from '@luma.gl/core';
+import {luma, Buffer, Texture, type Framebuffer} from '@luma.gl/core/api';
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 import {Model, loadImageBitmap} from '@luma.gl/engine';
 import {GPUGraphFrame} from '@luma.gl/graph/gpu-graph';

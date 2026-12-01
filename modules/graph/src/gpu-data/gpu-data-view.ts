@@ -7,7 +7,7 @@ import {
   type Buffer,
   type BufferLayout,
   type VertexFormat
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import type {DynamicBuffer} from '@luma.gl/core/dynamic';
 
 /** Minimal backing resource required by a {@link GPUDataView}. */

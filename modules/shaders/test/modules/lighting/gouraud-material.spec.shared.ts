@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {UniformValue} from '@luma.gl/core';
+import type {UniformValue} from '@luma.gl/core/api';
 import {gouraudMaterial} from '@luma.gl/shaders';
 import {expect, it} from 'vitest';
 

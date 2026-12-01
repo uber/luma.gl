@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {type GPUCommandGraphNode} from './gpu-command-node';
-import type {ComputeShaderLayout} from '@luma.gl/core';
+import type {ComputeShaderLayout} from '@luma.gl/core/api';
 import {lowerDispatchCommand} from './gpu-declarative-command';
 import {GPUCommandGraph, type GPUGraphDataView} from './gpu-command-graph';
 import {getBoundedWorkgroupLayout, type GPUBoundedDispatchLayout} from './gpu-dispatch-utils';

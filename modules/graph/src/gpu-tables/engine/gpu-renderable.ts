@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {CommandEncoder} from '@luma.gl/core';
+import type {CommandEncoder} from '@luma.gl/core/api';
 
 /** Base class for GPU-backed renderable objects that need explicit predraw handling. */
 export abstract class GPURenderable<DrawArguments extends unknown[] = unknown[]> {

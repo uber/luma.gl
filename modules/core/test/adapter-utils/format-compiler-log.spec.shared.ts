@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {CompilerMessage} from '@luma.gl/core';
+import type {CompilerMessage} from '@luma.gl/core/api';
 import {formatCompilerLog} from '../../src/api/adapter-utils/format-compiler-log';
 import {expect, it} from 'vitest';
 

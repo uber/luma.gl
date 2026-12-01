@@ -14,7 +14,7 @@ Use a sampled texture for shader reads. Add render attachment usage if a pass wi
 To upload an `ImageBitmap` for sampling, allocate a texture with the dimensions of the bitmap and copy its pixels.
 
 ```ts
-import {Texture} from '@luma.gl/core';
+import {Texture} from '@luma.gl/core/api';
 
 const texture = device.createTexture({
   width: bitmap.width,

@@ -11,7 +11,7 @@ import {
   type DeviceProps,
   type WebGPUDeviceFeature,
   log
-} from '../../index';
+} from '../../api/index';
 import {WEBGPU_ADAPTER_UNAVAILABLE} from '../../api/adapter/adapter';
 import type {WebGPUDevice} from './webgpu-device';
 

@@ -9,7 +9,7 @@ import {
   gpuGraphOperationConfiguration
 } from '../gpu-core/gpu-operation-definition';
 import {gpuCommand} from '../gpu-core/gpu-command-operation';
-import {assert} from '@luma.gl/core';
+import {assert} from '@luma.gl/core/api';
 import {lowerDispatchCommand} from '../gpu-core/gpu-declarative-command';
 import {
   GPUGraphVectorView,

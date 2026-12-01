@@ -24,7 +24,7 @@ import {
   type Device,
   type ShaderLayout,
   type TypedArray
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {ShaderInputs, type Model} from '@luma.gl/engine';
 import type {GPUTextData} from '@luma.gl/engine/text';
 import {

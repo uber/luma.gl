@@ -4,7 +4,7 @@
 
 import type {Effect, EffectContext} from '@deck.gl/core';
 import {GPUSpatialGeographicPointQueryEffect} from '@deck.gl-community/gpu-layers/query';
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {expect, test} from 'vitest';
 

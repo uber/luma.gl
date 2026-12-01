@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
-import {Buffer, type Device} from '@luma.gl/core';
+import {Buffer, type Device} from '@luma.gl/core/api';
 import {getIndexPickingModule} from '@luma.gl/engine';
 import {GPUVector, type VertexList} from '@luma.gl/graph/gpu-data';
 import {

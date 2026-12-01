@@ -1,5 +1,5 @@
 ---
-title: Gaussian splats
+title: "@luma.gl/engine/splats"
 description: GPU-native Gaussian splat rendering, streaming, shading, picking, and formats in luma.gl.
 ---
 

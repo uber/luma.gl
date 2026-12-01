@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type DeviceFeatures, Parameters, log} from '../../../index';
+import {type DeviceFeatures, Parameters, log} from '../../../api/index';
 import {hasStencilFaceState, resolveStencilFace} from '../../../api/adapter/types/stencil-state';
 
 function addDepthStencil(descriptor: GPURenderPipelineDescriptor): GPUDepthStencilState {

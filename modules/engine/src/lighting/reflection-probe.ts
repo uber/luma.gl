@@ -8,7 +8,7 @@ import {
   type Framebuffer,
   Texture,
   type TextureView
-} from '@luma.gl/core';
+} from '@luma.gl/core/api';
 import {Matrix4} from '@math.gl/core/matrix';
 import {type NumberArray3} from '@math.gl/core/types';
 import {PBR_ENVIRONMENT_FRAGMENT_WGSL, pbrEnvironmentFilter} from '@luma.gl/shaders';

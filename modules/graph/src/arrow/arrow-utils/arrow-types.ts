@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {SignedDataType, BigTypedArray} from '@luma.gl/core';
+import type {SignedDataType, BigTypedArray} from '@luma.gl/core/api';
 import {Data, DataType, FixedSizeList, Float, Int, List, Precision} from 'apache-arrow';
 
 /** Numeric Apache Arrow scalar types that can be represented as GPU vertex attributes. */

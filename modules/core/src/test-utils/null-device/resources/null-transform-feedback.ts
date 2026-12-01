@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {PrimitiveTopology, ShaderLayout, TransformFeedbackProps} from '@luma.gl/core';
-import {TransformFeedback, Buffer, BufferRange} from '@luma.gl/core';
+import type {PrimitiveTopology, ShaderLayout, TransformFeedbackProps} from '@luma.gl/core/api';
+import {TransformFeedback, Buffer, BufferRange} from '@luma.gl/core/api';
 import type {NullDevice} from '../null-device';
 
 export class NullTransformFeedback extends TransformFeedback {

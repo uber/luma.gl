@@ -201,8 +201,12 @@ describe('experimental GPU module naming', () => {
       const manifest = JSON.parse(
         readFileSync(path.join(process.cwd(), 'modules', moduleName, 'package.json'), 'utf8')
       ) as {exports: Record<string, unknown>};
-      const compatibilityImports = new Set([
+      const importsWithoutSidebarEntries = new Set([
         '@luma.gl/core/test-utils-legacy',
+        '@luma.gl/core/webgl-constants',
+        '@luma.gl/core/webgl-debug',
+        '@luma.gl/core/wgsl',
+        '@luma.gl/core/wgsl-binding-scan',
         '@luma.gl/graph/experimental-simulation',
         '@luma.gl/graph/gpu-simple-graph-webgpu'
       ]);
@@ -238,7 +242,7 @@ describe('experimental GPU module naming', () => {
           expect(section, subpath).toBeUndefined();
           continue;
         }
-        if (compatibilityImports.has(packageName + subpath.slice(1))) {
+        if (importsWithoutSidebarEntries.has(packageName + subpath.slice(1))) {
           expect(section, subpath).toBeUndefined();
           continue;
         }

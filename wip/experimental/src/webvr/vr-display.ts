@@ -1,6 +1,6 @@
 // @ts-nocheck
 
-import {log} from '@luma.gl/core';
+import {log} from '@luma.gl/core/api';
 import {Display} from './display';
 import {createEnterVRButton} from './vr-button';
 

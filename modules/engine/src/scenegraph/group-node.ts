@@ -4,7 +4,7 @@
 
 import {Matrix4, Vector3} from '@math.gl/core/matrix';
 import type {NumericArray} from '@math.gl/core/types';
-import {assert, log} from '@luma.gl/core';
+import {assert, log} from '@luma.gl/core/api';
 import {ScenegraphNode, ScenegraphNodeProps} from './scenegraph-node';
 import {
   areScenegraphBoundsDefined,

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import {EffectRenderer} from '@luma.gl/engine';
 // @ts-expect-error The legacy renderer is no longer a public export.
 export type {ShaderPassRenderer} from '@luma.gl/engine';

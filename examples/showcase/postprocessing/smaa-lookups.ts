@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device, Texture} from '@luma.gl/core';
+import type {Device, Texture} from '@luma.gl/core/api';
 
 /** Loads the reference SMAA area and packed search lookup textures for the gallery. */
 export async function loadSMAALookups(device: Device): Promise<Record<string, Texture>> {
