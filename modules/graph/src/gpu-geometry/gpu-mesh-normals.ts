@@ -5,7 +5,10 @@
 import {assert, Buffer} from '@luma.gl/core';
 import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {gpuCommand} from '../gpu-core/gpu-command-operation';
-import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
+import {
+  type GPUGraphOperation,
+  gpuGraphOperationConfiguration
+} from '../gpu-core/gpu-operation-definition';
 import {createTransientView} from '../gpu-core/graph-data-view-utils';
 import {
   gpuCommandGraphContribution,
@@ -120,9 +123,14 @@ export type GPUMeshFaceNormalsProps = {
 /** Computes triangle normals and derives their count from the packed triangle indices. */
 export const gpuMeshFaceNormals = {
   type: 'mesh-face-normals',
-  bind({positions, indices, output, areaWeighted}: GPUMeshFaceNormalsProps) {
+  [gpuGraphOperationConfiguration]({
+    positions,
+    indices,
+    output,
+    areaWeighted
+  }: GPUMeshFaceNormalsProps) {
     const id = output + '-mesh-face-normals';
-    return gpuCommand.bind({
+    return gpuCommand[gpuGraphOperationConfiguration]({
       id,
       ports: {positions, indices, output},
       contract: {
@@ -185,9 +193,14 @@ export type GPUMeshVertexNormalsOperationProps = {
 /** Computes vertex normals from the incident face normals and CSR row offsets. */
 export const gpuMeshVertexNormals = {
   type: 'mesh-vertex-normals',
-  bind({faceNormals, offsets, faceIndices, output}: GPUMeshVertexNormalsOperationProps) {
+  [gpuGraphOperationConfiguration]({
+    faceNormals,
+    offsets,
+    faceIndices,
+    output
+  }: GPUMeshVertexNormalsOperationProps) {
     const id = output + '-mesh-vertex-normals';
-    return gpuCommand.bind({
+    return gpuCommand[gpuGraphOperationConfiguration]({
       id,
       ports: {faceNormals, offsets, faceIndices, output},
       contract: {

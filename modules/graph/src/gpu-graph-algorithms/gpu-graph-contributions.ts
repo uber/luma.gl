@@ -11,6 +11,7 @@ import {
   type GPUCommandGraphContribution,
   type GPUCommandGraphContributor
 } from '../gpu-core/gpu-command-node';
+import {gpuGraphOperationConfiguration} from '../gpu-core/gpu-operation-definition';
 import {type GPUCommandGraph, type GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {
   namedVertexDegree,
@@ -154,7 +155,9 @@ export type GPUVertexDegreeResult = Pick<GPUGraphAlgorithmsDegreeProps, 'output'
 
 /** Count degrees using named CSR values or a concrete shared topology. */
 export const gpuVertexDegree = {
-  ...namedVertexDegree,
+  type: namedVertexDegree.type,
+  /** Configures a degree calculation over named CSR values. */
+  [gpuGraphOperationConfiguration]: namedVertexDegree[gpuGraphOperationConfiguration],
   /** Adds vertex degree computation and exposes the configured result vector. */
   [gpuCommandGraphContribution]<Parameters>(
     commandGraph: GPUCommandGraph<Parameters>,
@@ -210,7 +213,9 @@ export type GPULabelPropagationResult = GPUConnectedComponentsResult;
 
 /** Label weak components using named CSR values or a concrete shared topology. */
 export const gpuConnectedComponents = {
-  ...namedConnectedComponents,
+  type: namedConnectedComponents.type,
+  /** Configures weak components over named CSR values. */
+  [gpuGraphOperationConfiguration]: namedConnectedComponents[gpuGraphOperationConfiguration],
   /** Adds connected-components work and returns its labels and convergence result. */
   [gpuCommandGraphContribution]<Parameters>(
     commandGraph: GPUCommandGraph<Parameters>,

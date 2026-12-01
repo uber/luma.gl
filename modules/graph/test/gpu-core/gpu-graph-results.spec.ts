@@ -105,10 +105,9 @@ for (const [backend, getDevice] of [
       if (!device) return skip();
       const graph = kind === 'simple' ? new GPUSimpleGraph() : new GPUGraph();
       graph.addInput('scale', {type: 'scalar', format: 'float32'});
-      graph.add([
-        gpuExpression.bind({output: 'computed', expression: 'scale * 2'}),
-        gpuExpression.bind({output: 'row', expression: 'vec3(scale, computed, 1)'})
-      ]);
+      graph
+        .add(gpuExpression, {output: 'computed', expression: 'scale * 2'})
+        .add(gpuExpression, {output: 'row', expression: 'vec3(scale, computed, 1)'});
       const compiled = graph.compile<Record<string, GPUVector>>(device);
       try {
         const results = await compiled.run({inputs: {scale: 3}});
@@ -129,10 +128,9 @@ for (const [backend, getDevice] of [
       const graph = kind === 'simple' ? new GPUSimpleGraph() : new GPUGraph();
       graph.addInput('input', {type: 'vector', format: 'float32'});
       graph.addInput('factor', {type: 'scalar', format: 'float32'});
-      graph.add([
-        gpuExpression.bind({output: 'scratch', expression: 'input * factor'}),
-        gpuExpression.bind({output: 'result', expression: 'scratch + 1'})
-      ]);
+      graph
+        .add(gpuExpression, {output: 'scratch', expression: 'input * factor'})
+        .add(gpuExpression, {output: 'result', expression: 'scratch + 1'});
       const compiled = graph.compile<Record<string, GPUVector>>(device);
       try {
         for (const chunks of [[[1, 2], [], [3]], [[4]], [[]], []]) {
@@ -178,7 +176,7 @@ test('borrowed state persists across runs while operation-owned scratch is priva
   const graph = new GPUGraph();
   graph.addState('positions', {type: 'vector', format: 'float32'});
   graph.addInput('factor', {type: 'scalar', format: 'float32'});
-  graph.add(gpuExpression.bind({output: 'nextPositions', expression: 'positions * factor'}));
+  graph.add(gpuExpression, {output: 'nextPositions', expression: 'positions * factor'});
   graph.add({
     id: 'commit',
     type: 'commit-state',

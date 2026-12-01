@@ -25,7 +25,10 @@ import {
   type GPUCommandGraphContribution,
   type GPUCommandGraphContributor
 } from '../gpu-core/gpu-command-node';
-import {type GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
+import {
+  type GPUGraphOperation,
+  gpuGraphOperationConfiguration
+} from '../gpu-core/gpu-operation-definition';
 import {
   type GPUCommandGraph,
   type GPUGraphDataView,
@@ -295,7 +298,7 @@ export type GPUSimilaritySearchOperationProps = Omit<
 /** Contribute exact nearest-neighbor search and let the graph allocate its result views. */
 export const gpuSimilaritySearch = {
   type: 'similarity-search',
-  bind({
+  [gpuGraphOperationConfiguration]({
     dataset,
     queries,
     outputIds,
@@ -328,7 +331,7 @@ export const gpuSimilaritySearch = {
     const outputs = [outputIds, outputScores, ...counts];
     // Results write new resources and cannot alias inputs or each other.
     assert(new Set(outputs).size === outputs.length && outputs.every(name => !inputs.has(name)));
-    return gpuCommand.bind({
+    return gpuCommand[gpuGraphOperationConfiguration]({
       id,
       ports: Object.fromEntries([...inputs, ...outputs].map(name => [name, name])),
       contract: {

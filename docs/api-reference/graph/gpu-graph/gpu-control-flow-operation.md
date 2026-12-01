@@ -33,6 +33,23 @@ The body callbacks run once when you add the control flow. During execution, the
 evaluates the predicates and runs the captured steps. Use named resources from the
 enclosing graph inside any nested scope.
 
+### Build a body separately
+
+Use `graph.createScope()` to assemble a detached scope. Pass it to `if()` or `loop()`
+directly, or add it to the graph as a named group. Each use captures the steps present at
+that moment. Additional calls to `body.add()` affect subsequent captures. Create the
+scope from the same graph that will use it.
+
+```ts
+const body = graph.createScope({id: 'update'}).add(gpuCopy, {
+  input: 'next',
+  target: 'state'
+});
+
+graph.if(hasUpdate, body, {id: 'apply-if-ready'});
+graph.loop({id: 'repeat-update', maximumIterations: 4}, body);
+```
+
 <GPUOperationContract operation="gpu-control-flow-operation" />
 
 ## Predicates and iteration bounds

@@ -18,7 +18,10 @@ type OutputPort =
       readonly capacityLike: string;
     });
 
-/** A reusable graph operation. Declare fixed ports or bind configuration-dependent steps. */
+/** Configuration hook for libraries defining new operations. Scopes call it when adding work. */
+export const gpuGraphOperationConfiguration = Symbol.for('@luma.gl/graph/operation-configuration');
+
+/** A reusable graph operation with fixed ports or an operation-specific configuration. */
 export interface GPUGraphOperation<Configuration extends unknown[] = never[]> {
   /** Stable semantic discriminator used to identify this operation and select its lowering. */
   readonly type: string;
@@ -40,8 +43,8 @@ export interface GPUGraphOperation<Configuration extends unknown[] = never[]> {
     bindings: Readonly<Record<string, string>>,
     id: string
   ): void;
-  /** Capture configuration for one occurrence, including nested steps and callbacks. */
-  bind?(...configuration: Configuration): GPUGraphStep;
+  /** @internal Capture configuration for one occurrence, including nested steps and callbacks. */
+  [gpuGraphOperationConfiguration]?(...configuration: Configuration): GPUGraphStep;
   /** Describe resource access when the ports depend on the supplied configuration. */
   getContract?(...configuration: Configuration): GPUGraphOperationContract;
 }
@@ -50,8 +53,21 @@ type WithFields<Field extends keyof GPUGraphOperation> = Pick<GPUGraphOperation,
   Required<Pick<GPUGraphOperation, Field>>;
 /** @internal */
 export type GPUGraphPortOperation = WithFields<'inputs' | 'outputs' | 'lower'>;
+type OperationConfiguration = (...configuration: never[]) => GPUGraphStep;
 /** @internal */
-export type GPUGraphConfiguredOperation = WithFields<'bind'>;
+export type GPUGraphConfiguredOperation<
+  Type extends string = string,
+  Configure = OperationConfiguration
+> = {
+  /** Semantic discriminator for inspection and lowering. */
+  readonly type: Type;
+  /** Creates the configured occurrence when a scope adds this definition. */
+  readonly [gpuGraphOperationConfiguration]: Configure;
+};
+/** @internal Link a definition to the configuration its hook accepts. */
+export type GPUGraphOperationArguments<Definition extends GPUGraphConfiguredOperation> = Parameters<
+  Definition[typeof gpuGraphOperationConfiguration]
+>;
 /** @internal Valid authoring forms for graph.add. */
 export type GPUGraphOperationDefinition = GPUGraphPortOperation | GPUGraphConfiguredOperation;
 
@@ -60,8 +76,32 @@ export type GPUGraphOperationBindings<Definition extends GPUGraphPortOperation> 
   Record<Extract<keyof Definition['inputs'] | keyof Definition['outputs'], string>, string>
 >;
 
-/** Bind named values to fixed ports for use in a composite or control-flow body. */
-export function bindOperation<Definition extends GPUGraphPortOperation>(
+/** Defines an operation that captures typed configuration when it is added to a scope. */
+export function defineGPUGraphOperation<
+  const Type extends string,
+  Configure extends OperationConfiguration
+>(type: Type, create: Configure): GPUGraphConfiguredOperation<Type, Configure> {
+  return {type, [gpuGraphOperationConfiguration]: create} as const;
+}
+
+/** @internal Use an existing step constructor as the configuration hook. */
+export function defineGPUGraphOperationFromClass<
+  const Type extends string,
+  Configuration extends unknown[],
+  Step extends GPUGraphStep
+>(
+  type: Type,
+  Step: new (...configuration: Configuration) => Step
+): GPUGraphConfiguredOperation<Type, (...configuration: Configuration) => Step> {
+  return {
+    type,
+    [gpuGraphOperationConfiguration]: (...configuration: Configuration) =>
+      new Step(...configuration)
+  };
+}
+
+/** @internal Resolve named values for one occurrence of a fixed-port operation. */
+export function createPortOperation<Definition extends GPUGraphPortOperation>(
   definition: Definition,
   bindings: GPUGraphOperationBindings<NoInfer<Definition>>,
   id: string = definition.type

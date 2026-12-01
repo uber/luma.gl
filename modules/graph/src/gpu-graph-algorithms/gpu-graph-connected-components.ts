@@ -3,7 +3,10 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuGraph.
 
-import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
+import {
+  type GPUGraphOperation,
+  gpuGraphOperationConfiguration
+} from '../gpu-core/gpu-operation-definition';
 import {assert, type Buffer} from '@luma.gl/core';
 import {gpuCommand, type GPUCommandOperation} from '../gpu-core/gpu-command-operation';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
@@ -72,7 +75,7 @@ export type GPUConnectedComponentsProps = {
 /** Describe bounded weak-component labeling for a WebGPU graph without allocating or submitting. */
 export const namedConnectedComponents = {
   type: 'command-operation',
-  bind({
+  [gpuGraphOperationConfiguration]({
     offsets,
     neighbors,
     output,
@@ -83,7 +86,7 @@ export const namedConnectedComponents = {
     validateIterations(iterations, id);
     // CSR offsets include a uint32 sentinel after the last vertex.
     assert(Number.isSafeInteger(vertexCount) && vertexCount >= 0 && vertexCount < 0xffffffff);
-    return gpuCommand.bind({
+    return gpuCommand[gpuGraphOperationConfiguration]({
       id,
       ports: {offsets, neighbors, output},
       contract: {

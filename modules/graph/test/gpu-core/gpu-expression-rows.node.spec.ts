@@ -14,12 +14,10 @@ for (const width of [2, 3, 4] as const) {
     graph.compiler.vector('weights', 'float32');
     graph.compiler.scalar('scale', 'float32');
     graph.compiler.vector('output', `sint32x${width}`);
-    graph.add(
-      gpuExpression.bind({
-        output: 'output',
-        expression: 'sint32(sqrt(abs(positions * scale + weights)))'
-      })
-    );
+    graph.add(gpuExpression, {
+      output: 'output',
+      expression: 'sint32(sqrt(abs(positions * scale + weights)))'
+    });
     expect(new GPUExpressionProgram(graph).expressions[0].format).toBe(`sint32x${width}`);
   });
 }
@@ -30,7 +28,7 @@ for (const expression of ['left + right', 'pow(left, right)']) {
     graph.compiler.vector('left', 'float32x2');
     graph.compiler.vector('right', 'float32x3');
     graph.compiler.vector('output', 'float32x3');
-    graph.add(gpuExpression.bind({output: 'output', expression}));
+    graph.add(gpuExpression, {output: 'output', expression});
     expect(() => new GPUExpressionProgram(graph)).toThrow(/width/);
   });
 }
@@ -47,7 +45,7 @@ test('typed expression rejects integer arithmetic, width-changing casts and next
     const graph = new GPUGraph();
     graph.compiler.vector('input', 'uint32x2');
     graph.compiler.vector('output', 'float32x3');
-    graph.add(gpuExpression.bind({output: 'output', expression}));
+    graph.add(gpuExpression, {output: 'output', expression});
     expect(() => new GPUExpressionProgram(graph)).toThrow();
   }
 });

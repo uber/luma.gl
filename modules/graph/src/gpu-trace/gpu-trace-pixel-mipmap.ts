@@ -26,7 +26,10 @@ import {
   type GPUCommandGraphContribution,
   type GPUCommandGraphContributor
 } from '../gpu-core/gpu-command-node';
-import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
+import {
+  type GPUGraphOperation,
+  gpuGraphOperationConfiguration
+} from '../gpu-core/gpu-operation-definition';
 import {
   GPUTraceMipmapBoundaries,
   type GPUTraceMipmapBoundaryQuery
@@ -214,7 +217,7 @@ export type GPUTracePixelMipmapResult = {
 /** Select pixel representatives from a resident trace index and optional source-row selection. */
 export const gpuTracePixelMipmap = {
   type: 'trace-pixel-mipmap',
-  bind({
+  [gpuGraphOperationConfiguration]({
     id: operationId,
     index: {
       startTimes,
@@ -246,7 +249,7 @@ export const gpuTracePixelMipmap = {
     const reads = new Set([...floats, ...integers]);
     // Output and validation flags require separate destinations.
     assert(output !== validationErrors && !reads.has(output) && !reads.has(validationErrors));
-    return gpuCommand.bind({
+    return gpuCommand[gpuGraphOperationConfiguration]({
       id,
       ports: Object.fromEntries([...reads, output, validationErrors].map(name => [name, name])),
       contract: {

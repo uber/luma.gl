@@ -23,10 +23,9 @@ const graph = new GPUGraph();
 graph.addInput('positions', {type: 'vector', format: 'float32x3'});
 graph.addInput('scale', {type: 'scalar', format: 'float32'});
 
-graph.add([
-  gpuExpression.bind({output: 'scaled', expression: 'positions * scale'}),
-  gpuExpression.bind({output: 'lengths', expression: 'length(scaled)'})
-]);
+graph
+  .add(gpuExpression, {output: 'scaled', expression: 'positions * scale'})
+  .add(gpuExpression, {output: 'lengths', expression: 'length(scaled)'});
 
 const compiledGraph = graph.compile(device, {outputs: {lengths: {type: 'vector', format: 'float32'}}});
 const results = await compiledGraph.run({

@@ -15,7 +15,10 @@ import {
   type GPUCommandGraphContributor
 } from '../gpu-core/gpu-command-node';
 import {alignGraphVectorViews, getGraphVectorData} from '../gpu-core/graph-vector-view-utils';
-import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
+import {
+  type GPUGraphOperation,
+  gpuGraphOperationConfiguration
+} from '../gpu-core/gpu-operation-definition';
 import {createTransientView} from '../gpu-core/graph-data-view-utils';
 import {validateChunkViews} from '../gpu-core/gpu-chunk-utils';
 import {getSpatialOperationNodes} from '../utils/gpu-spatial-operation';
@@ -180,7 +183,7 @@ export type GPUPointCloudVoxelDownsampleResult = {
 /** Choose one representative per voxel from the selected original source rows. */
 export const gpuPointCloudVoxelDownsample = {
   type: 'point-cloud-voxel-downsample',
-  bind({
+  [gpuGraphOperationConfiguration]({
     id,
     positions,
     mask,
@@ -199,7 +202,7 @@ export const gpuPointCloudVoxelDownsample = {
     const dimensions = [...gridSize] as const;
     const gridOrigin = [...origin] as const;
     const length = getVoxelCount(dimensions);
-    return gpuCommand.bind({
+    return gpuCommand[gpuGraphOperationConfiguration]({
       id: identifier,
       ports: {positions, representatives, counts, output, ...(mask === undefined ? {} : {mask})},
       contract: {

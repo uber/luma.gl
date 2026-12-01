@@ -592,8 +592,7 @@ export type {
 } from './gpu-operation';
 export {isGPUControlFlowOperation} from './gpu-control-flow-operation';
 export type {GPUGraphPredicate} from './gpu-control-flow-operation';
-export {composite, GPUGraph} from './gpu-graph';
-export type {GPUGraphCompositeProps} from './gpu-graph';
+export {GPUGraph} from './gpu-graph';
 export {
   GPUGraphScalar,
   GPUGraphVector,
@@ -729,7 +728,7 @@ export type {
   GPUGraphSelectedResults
 } from './gpu-result-selection';
 
-export {bindOperation} from './gpu-operation-definition';
+export {defineGPUGraphOperation, gpuGraphOperationConfiguration} from './gpu-operation-definition';
 export type {GPUGraphOperation, GPUGraphOperationBindings} from './gpu-operation-definition';
 
 export type {
@@ -740,4 +739,4 @@ export type {
 } from './gpu-declarative-command';
 
 export {GPUGraphScope} from './gpu-graph-scope';
-export type {GPUGraphIfOptions, GPUGraphLoopOptions} from './gpu-graph-scope';
+export type {GPUGraphIfOptions, GPUGraphLoopOptions, GPUGraphScopeOptions} from './gpu-graph-scope';

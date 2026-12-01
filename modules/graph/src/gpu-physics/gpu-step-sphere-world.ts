@@ -5,7 +5,10 @@
 import {assert} from '@luma.gl/core';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
 import {gpuCommand} from '../gpu-core/gpu-command-operation';
-import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
+import {
+  type GPUGraphOperation,
+  gpuGraphOperationConfiguration
+} from '../gpu-core/gpu-operation-definition';
 import type {GPUSphereWorld} from './gpu-sphere-world';
 
 /** A caller-owned solver and the names of its two packed float32x4 state vectors. */
@@ -18,9 +21,9 @@ export type GPUStepSphereWorldProps = {
 /** Record the world's configured timestep and publish its solved positions and velocities in place. */
 export const gpuStepSphereWorld = {
   type: 'step-sphere-world',
-  bind({world, positions, velocities}: GPUStepSphereWorldProps) {
+  [gpuGraphOperationConfiguration]({world, positions, velocities}: GPUStepSphereWorldProps) {
     assert(positions !== velocities);
-    return gpuCommand.bind({
+    return gpuCommand[gpuGraphOperationConfiguration]({
       id: world.id + '-step',
       ports: {positions, velocities},
       contract: {

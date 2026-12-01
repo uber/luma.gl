@@ -9,9 +9,15 @@ import {
   type GPUIfProps,
   type GPULoopProps
 } from './gpu-control-flow-operation';
-import type {GPUGraphOperationLike, GPUGraphStep} from './gpu-operation';
 import {
-  bindOperation,
+  GPUCompositeOperation,
+  type GPUGraphOperationMetadata,
+  type GPUGraphStep
+} from './gpu-operation';
+import {
+  createPortOperation,
+  gpuGraphOperationConfiguration,
+  type GPUGraphOperationArguments,
   type GPUGraphOperationDefinition,
   type GPUGraphOperationBindings,
   type GPUGraphPortOperation,
@@ -24,9 +30,20 @@ export type GPUGraphIfOptions = Omit<GPUIfProps, 'predicate' | 'body'>;
 /** Options for a bounded GPU loop scope. */
 export type GPUGraphLoopOptions = Omit<GPULoopProps, 'body'>;
 
+/** Options for a detached scope that can be added to its graph or used as a body. */
+export type GPUGraphScopeOptions = {
+  /** Diagnostic name for the captured group. Omit it to generate a scoped identifier. */
+  id?: string;
+  /** Descriptive information attached when the scope is added as a group. */
+  metadata?: GPUGraphOperationMetadata;
+};
+
+type ScopeBody = GPUGraphScope | ((scope: GPUGraphScope) => GPUGraphScope);
+type ScopeInput = GPUGraphStep | GPUGraphScope | readonly ScopeInput[];
+
 type ConfiguredArguments = [definition: GPUGraphConfiguredOperation, ...configuration: never[]];
 type AddArguments =
-  | [GPUGraphOperationLike]
+  | [ScopeInput]
   | [GPUGraphPortOperation, Readonly<Record<string, string>>]
   | ConfiguredArguments;
 
@@ -36,8 +53,8 @@ function isConfiguredOperation(args: AddArguments): args is ConfiguredArguments 
     typeof definition === 'object' &&
     definition !== null &&
     'type' in definition &&
-    'bind' in definition &&
-    typeof definition.bind === 'function' &&
+    gpuGraphOperationConfiguration in definition &&
+    typeof definition[gpuGraphOperationConfiguration] === 'function' &&
     (args.length > 1 || (!('id' in definition) && !('getCommandNodes' in definition)))
   );
 }
@@ -48,20 +65,33 @@ function isConfiguredOperation(args: AddArguments): args is ConfiguredArguments 
  */
 export class GPUGraphScope {
   private readonly programOperations: GPUGraphStep[] = [];
+  private nextScopeIndex = 0;
   private sealed = false;
 
-  /** @internal Scopes are supplied by the graph when authoring a control-flow body. */
+  /** @internal Use `graph.createScope()` or the scope supplied to a control-flow body. */
   constructor(
     /** Scope identifier used for diagnostics and generated step IDs. */
     readonly id: string,
-    private readonly prefix = ''
+    private readonly prefix = '',
+    private readonly root?: GPUGraphScope,
+    private readonly metadata?: GPUGraphOperationMetadata
   ) {}
 
-  /** Add a bound step, bind a port definition, or configure a reusable operation. */
-  add<Operation extends GPUGraphOperationLike | GPUGraphOperationDefinition>(
+  /**
+   * Creates a detached child scope in the same graph. Adding it or passing it to control flow
+   * captures the current steps. The detached scope can continue to be authored after capture.
+   */
+  createScope({id, metadata}: GPUGraphScopeOptions = {}): GPUGraphScope {
+    this.assertWritable();
+    const scopeId = `${this.prefix}scope-${this.nextScopeIndex++}`;
+    return new GPUGraphScope(id ?? scopeId, `${scopeId}-`, this.root ?? this, metadata);
+  }
+
+  /** Add a configured operation, port binding, or a snapshot of a detached scope. */
+  add<Operation extends ScopeInput | GPUGraphOperationDefinition>(
     operation: Operation,
     ...configuration: Operation extends GPUGraphConfiguredOperation
-      ? Parameters<NoInfer<Operation>['bind']>
+      ? GPUGraphOperationArguments<NoInfer<Operation>>
       : Operation extends GPUGraphPortOperation
         ? [bindings: GPUGraphOperationBindings<Operation>]
         : []
@@ -70,13 +100,13 @@ export class GPUGraphScope {
     this.assertWritable();
     if (isConfiguredOperation(args)) {
       const [definition, ...configuration] = args;
-      this.programOperations.push(definition.bind(...configuration));
+      this.programOperations.push(definition[gpuGraphOperationConfiguration](...configuration));
       return this;
     }
     if (args.length === 2) {
       const [definition, bindings] = args;
       this.programOperations.push(
-        bindOperation(definition, bindings, this.getStepId(definition.type))
+        createPortOperation(definition, bindings, this.getStepId(definition.type))
       );
       return this;
     }
@@ -87,11 +117,7 @@ export class GPUGraphScope {
   }
 
   /** Add a GPU-conditional body and continue authoring the enclosing scope. */
-  if(
-    predicate: GPUGraphPredicate,
-    body: (scope: GPUGraphScope) => GPUGraphScope,
-    options: GPUGraphIfOptions = {}
-  ): this {
+  if(predicate: GPUGraphPredicate, body: ScopeBody, options: GPUGraphIfOptions = {}): this {
     this.assertWritable();
     const id = options.id ?? this.getStepId('if');
     const operations = this.captureBody(id, body);
@@ -99,7 +125,7 @@ export class GPUGraphScope {
   }
 
   /** Add a bounded loop and continue authoring the enclosing scope. */
-  loop(options: GPUGraphLoopOptions, body: (scope: GPUGraphScope) => GPUGraphScope): this {
+  loop(options: GPUGraphLoopOptions, body: ScopeBody): this {
     this.assertWritable();
     const id = options.id ?? this.getStepId('loop');
     const operations = this.captureBody(id, body);
@@ -111,11 +137,12 @@ export class GPUGraphScope {
     return Object.freeze([...this.programOperations]);
   }
 
-  private captureBody(
-    id: string,
-    body: (scope: GPUGraphScope) => GPUGraphScope
-  ): readonly GPUGraphStep[] {
-    const scope = new GPUGraphScope(id, this.getStepId('scope') + '-');
+  private captureBody(id: string, body: ScopeBody): readonly GPUGraphStep[] {
+    if (body instanceof GPUGraphScope) {
+      this.assertScope(body);
+      return body.operations;
+    }
+    const scope = this.createScope({id});
     try {
       if (body(scope) !== scope) {
         throw new Error(`${id} body must return the scope it receives`);
@@ -134,18 +161,34 @@ export class GPUGraphScope {
     if (this.sealed) throw new Error(`${this.id} scope is already captured`);
   }
 
-  private addOperationLike(operation: GPUGraphOperationLike): void {
+  private assertScope(scope: GPUGraphScope): void {
+    if (scope === this || scope.root !== (this.root ?? this))
+      throw new Error(`${this.id} requires a detached scope from the same graph`);
+  }
+
+  private addOperationLike(operation: ScopeInput): void {
     if (Array.isArray(operation)) {
       for (const child of operation) this.addOperationLike(child);
       return;
     }
+    if (operation instanceof GPUGraphScope) {
+      this.programOperations.push(
+        new GPUCompositeOperation({
+          id: operation.id,
+          operations: operation.operations,
+          metadata: operation.metadata
+        })
+      );
+      return;
+    }
     this.programOperations.push(operation as GPUGraphStep);
   }
-  private assertOperationLike(operation: GPUGraphOperationLike): void {
+  private assertOperationLike(operation: ScopeInput): void {
     if (Array.isArray(operation)) {
       for (const child of operation) this.assertOperationLike(child);
       return;
     }
+    if (operation instanceof GPUGraphScope) this.assertScope(operation);
     if (!operation || typeof operation !== 'object')
       throw new Error(`${this.id} accepts GPU operations only`);
   }

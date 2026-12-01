@@ -14,13 +14,7 @@ import type {GPUGraphOutputs} from './gpu-texture-plan';
 import type {TextureFormat} from '@luma.gl/core';
 import type {GPUGraphTextureViewProps} from './gpu-command-graph';
 
-import {
-  GPUCompositeOperation,
-  getGPUOperationTree,
-  type GPUGraphOperationMetadata,
-  type GPUGraphOperationTree,
-  type GPUGraphStep
-} from './gpu-operation';
+import {getGPUOperationTree, type GPUGraphOperationTree} from './gpu-operation';
 import {
   type GPUGraphScalarDescriptor,
   type GPUGraphTextureDescriptor,
@@ -36,7 +30,6 @@ import {
   type GPUGraphVectorFormat
 } from './gpu-graph-value';
 
-import type {GPUGraphOperation} from './gpu-operation-definition';
 import {GPUGraphScope} from './gpu-graph-scope';
 
 /** Backend-independent semantic GPU program. */
@@ -214,27 +207,6 @@ export class GPUGraph extends GPUGraphScope {
       throw new Error(`${this.id} value "${id}" already exists`);
   }
 }
-/** Optional diagnostics for a named group of bound steps. */
-export type GPUGraphCompositeProps = {
-  /** Optional ID for the composite step, used in the operation tree and diagnostics. */
-  id?: string;
-  /** Optional descriptive metadata attached to the composite step. */
-  metadata?: GPUGraphOperationMetadata;
-};
-
-/** Reusable semantic group for named nested graph steps and their diagnostic metadata. */
-export const composite = {
-  /** Semantic discriminator for this operation in planning and diagnostics. */
-  type: 'composite',
-  /** Captures configured steps in order as a single named group that can be added to a graph. */
-  bind<Operation extends GPUGraphStep>(
-    operations: readonly Operation[],
-    props: GPUGraphCompositeProps = {}
-  ): GPUCompositeOperation<Operation> {
-    return new GPUCompositeOperation({...props, operations});
-  }
-} as const satisfies GPUGraphOperation;
-
 /** Author explicit resource declarations for a graph compiler. */
 class GPUGraphCompilerDeclarations {
   constructor(

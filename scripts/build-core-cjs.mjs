@@ -81,13 +81,21 @@ for (const name of ['CompiledGPUGraph', 'GPUGraphState', 'GPUGraphTextureView', 
   assert.equal(graphEsm[name], gpuCoreEsm[name]);
 }
 for (const name of ['gpuExpression', 'gpuUpload', 'gpuCopy', 'gpuDrawFullscreen', 'gpuCompact']) {
-  assert.equal(typeof graphApi[name].bind, 'function');
+  assert.equal(typeof graphApi[name][graphApi.gpuGraphOperationConfiguration], 'function');
+  assert.equal('bind' in graphApi[name], false);
   assert.equal(graphApi[name], gpuCoreApi[name]);
   assert.equal(graphEsm[name], gpuCoreEsm[name]);
 }
 for (const api of [graphApi, graphEsm, gpuCoreApi, gpuCoreEsm]) {
   const graph = new api.GPUGraph();
   assert.equal(graph.addInput('image', {type: 'texture', format: 'rgba8unorm'}).format, 'rgba8unorm');
+  const scope = graph.createScope({id: 'scale'}).add(api.gpuExpression, {
+    output: 'doubled',
+    expression: 'values * 2'
+  });
+  graph.add(scope);
+  assert.equal(graph.operationTree[0].id, 'scale');
+  assert.equal(graph.operationTree[0].children.length, 1);
 }
 process.stdout.write('Verified expression operation exports in ESM and CommonJS.\n');
 

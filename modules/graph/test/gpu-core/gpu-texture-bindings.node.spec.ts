@@ -23,10 +23,9 @@ function makeTexture(
 function makeGraph(simple = false) {
   const graph = simple ? new GPUSimpleGraph() : new GPUGraph();
   graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
-  graph.add([
-    gpuCopy.bind({input: 'image', output: 'temporary'}),
-    gpuCopy.bind({input: 'temporary', output: 'result'})
-  ]);
+  graph
+    .add(gpuCopy, {input: 'image', output: 'temporary'})
+    .add(gpuCopy, {input: 'temporary', output: 'result'});
   return graph;
 }
 
@@ -112,7 +111,7 @@ test('numeric expressions reject texture inputs during declaration resolution', 
   const device = makeDevice();
   const graph = new GPUGraph();
   graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
-  graph.add(gpuExpression.bind({output: 'result', expression: 'image * 2'}));
+  graph.add(gpuExpression, {output: 'result', expression: 'image * 2'});
   expect(() => graph.compile(device)).toThrow('Numeric expressions cannot read textures');
   device.destroy();
 });
@@ -125,7 +124,7 @@ test('texture descriptor snapshots and fixed constraints remain separate from al
   const image = graph.addInput('image', descriptor);
   extent.width = 8;
   expect(image.descriptor?.extent).toEqual({width: 4, height: 4});
-  graph.add(gpuCopy.bind({input: 'image', output: 'result'}));
+  graph.add(gpuCopy, {input: 'image', output: 'result'});
   const compiled = graph.compile(device);
   const wrong = makeTexture(device, 8);
   expect(() => compiled.prepare({inputs: {image: wrong}})).toThrow();

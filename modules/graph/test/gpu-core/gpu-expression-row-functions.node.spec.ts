@@ -58,7 +58,7 @@ for (const [source, message] of [
     const graph = new GPUGraph();
     for (const [name, format] of formats) graph.compiler.vector(name, format);
     graph.compiler.vector('output', 'float32');
-    graph.add(gpuExpression.bind({id: 'row-test', output: 'output', expression: source}));
+    graph.add(gpuExpression, {id: 'row-test', output: 'output', expression: source});
     expect(() => new GPUExpressionProgram(graph)).toThrow(message);
     expect(() => new GPUExpressionProgram(graph)).toThrow('row-test:');
   });

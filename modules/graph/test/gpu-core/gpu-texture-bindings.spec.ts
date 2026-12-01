@@ -47,7 +47,7 @@ for (const simple of [false, true]) {
       graph.addInput('source', {type: 'texture', format: 'rgba8unorm'});
       let inputName = 'source';
       for (const output of ['first', 'second', 'third', 'result']) {
-        graph.add(gpuCopy.bind({input: inputName, output}));
+        graph.add(gpuCopy, {input: inputName, output});
         inputName = output;
       }
       const compiled = graph.compile<Record<string, Texture>>(device, {
@@ -87,16 +87,15 @@ for (const simple of [false, true]) {
     if (!device) return skip();
     const graph = simple ? new GPUSimpleGraph() : new GPUGraph();
     graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
-    graph.add([
-      gpuCopy.bind({input: 'image', output: 'temporary'}),
-      gpuUpload.bind({
+    graph
+      .add(gpuCopy, {input: 'image', output: 'temporary'})
+      .add(gpuUpload, {
         output: 'numbers',
         format: 'float32',
         data: new Float32Array([2, 3])
-      }),
-      gpuExpression.bind({output: 'scaled', expression: 'numbers * 3'}),
-      gpuCopy.bind({input: 'temporary', output: 'result'})
-    ]);
+      })
+      .add(gpuExpression, {output: 'scaled', expression: 'numbers * 3'})
+      .add(gpuCopy, {input: 'temporary', output: 'result'});
     const compiled = graph.compile(device, {
       outputs: {
         result: {type: 'texture', format: 'rgba8unorm'},
@@ -136,7 +135,7 @@ for (const simple of [false, true]) {
     if (!device) return skip();
     const graph = simple ? new GPUSimpleGraph() : new GPUGraph();
     graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
-    graph.add(gpuCopy.bind({input: 'image', output: 'result'}));
+    graph.add(gpuCopy, {input: 'image', output: 'result'});
     const compiled = graph.compile<{result: TextureView}>(device);
     const input = device.createTexture({
       format: 'rgba8unorm',
@@ -270,7 +269,7 @@ for (const simple of [false, true]) {
     if (!device) return skip();
     const graph = simple ? new GPUSimpleGraph() : new GPUGraph();
     graph.addInput('image', {type: 'texture', format: 'rgba8unorm', dimension: 'cube'});
-    graph.add(gpuCopy.bind({input: 'image', output: 'result'}));
+    graph.add(gpuCopy, {input: 'image', output: 'result'});
     const compiled = graph.compile<{result: Texture}>(device);
     const input = device.createTexture({
       format: 'rgba8unorm',
@@ -329,7 +328,7 @@ for (const dimension of ['2d-array', '3d'] as const) {
     if (!device) return skip();
     const graph = new GPUGraph();
     graph.addInput('image', {type: 'texture', format: 'rgba8unorm', dimension});
-    graph.add(gpuCopy.bind({input: 'image', output: 'result'}));
+    graph.add(gpuCopy, {input: 'image', output: 'result'});
     const compiled = graph.compile<{result: Texture}>(device);
     const input = device.createTexture({
       format: 'rgba8unorm',

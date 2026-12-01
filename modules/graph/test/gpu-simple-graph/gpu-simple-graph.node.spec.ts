@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {GPUCompositeOperation} from '../../src/gpu-core/gpu-operation';
 import {describe, expect, it, vi} from 'vitest';
 import {
   GPUDataEvaluator,
@@ -12,7 +13,7 @@ import {
 } from '@luma.gl/graph/gpu-simple-graph';
 import {GPUSimpleGraph, GPUSimpleGraphOperation} from '@luma.gl/graph/gpu-simple-graph';
 import {GPURenderOperation} from '../../src/gpu-core/gpu-render-operation';
-import {GPUGraph, composite} from '../../src/gpu-core/gpu-graph';
+import {GPUGraph} from '../../src/gpu-core/gpu-graph';
 import {GPUGraphScalarLiteral} from '../../src/gpu-core/gpu-semantic-state-operation';
 import {GPUGraphScalarOperation} from '../../src/gpu-core/gpu-semantic-scalar-operation';
 import {GPUGraphVectorMADD} from '../../src/gpu-core/gpu-semantic-vector-operation';
@@ -165,13 +166,16 @@ describe('GPUSimpleGraph semantic composition', () => {
     const output = multiply(source, 4);
     const inputOperation = new GPUSimpleGraphOperation({id: 'input', evaluator: source});
     const outputOperation = new GPUSimpleGraphOperation({id: 'output', evaluator: output});
-    const group = composite.bind(
-      [inputOperation, composite.bind([outputOperation], {id: 'inner'})],
-      {
+    const group = new GPUCompositeOperation({
+      operations: [
+        inputOperation,
+        new GPUCompositeOperation({operations: [outputOperation], ...{id: 'inner'}})
+      ],
+      ...{
         id: 'outer',
         metadata: {workload: {steps: 2}}
       }
-    );
+    });
     const program = new GPUGraph().add([group]);
     const graph = new GPUSimpleGraph(device);
     expect(graph.add([[group]])).toBe(graph);
@@ -203,7 +207,9 @@ describe('GPUSimpleGraph semantic composition', () => {
     const graph = new GPUSimpleGraph(device);
     expect(() => graph.add([operation, operation])).toThrow();
     expect(() =>
-      graph.add(composite.bind([operation, {id: 'unsupported', type: 'custom'}]))
+      graph.add(
+        new GPUCompositeOperation({operations: [operation, {id: 'unsupported', type: 'custom'}]})
+      )
     ).toThrow();
     expect(graph.operationTree).toEqual([]);
     graph.add(operation);

@@ -24,15 +24,23 @@ which also work in reusable SimpleGraph, and WebGPU
 [gpuCompact](/docs/api-reference/graph/gpu-compaction-operation), which produces
 capacity and a GPU logical count.
 
-Existing code can migrate from the deprecated `GPUCompactionOperation` constructor to
-`graph.add(gpuCompact, props)` or `gpuCompact.bind(props)`.
+Add a compaction with `graph.add(gpuCompact, props)`. The same call works on a child scope.
+
+```ts
+const filter = graph.createScope({id: 'filter'}).add(gpuCompact, props);
+graph.add(filter);
+```
+
+A scope is an ordered group of operations in its graph. `add(scope)` captures the current
+steps and preserves the group in the operation tree. You can also pass it as an
+[`if()` or `loop()` body](gpu-control-flow-operation.md#build-a-body-separately).
 
 <GPUOperationContract operation="gpu-graph" />
 
 ```text
 GPUGraph                       semantic / portable
   GPUGraphOperationInstance
-  composite
+  named scopes
   if
   loop
         |
@@ -253,13 +261,12 @@ const graph = new GPUGraph();
 graph.addInput('keys', {type: 'vector', format: 'uint32'});
 graph.addInput('weights', {type: 'vector', format: 'float32'});
 graph.addInput('selection', {type: 'vector', format: 'uint32'});
-graph.add([
-  gpuGroupAggregate.bind({
+graph
+  .add(gpuGroupAggregate, {
     keys: 'keys', values: 'weights', mask: 'selection',
     output: 'groups', groupCount: 100, operation: 'sum'
-  }),
-  gpuReduce.bind({input: 'groups', output: 'domain', operation: 'extent'})
-]);
+  })
+  .add(gpuReduce, {input: 'groups', output: 'domain', operation: 'extent'});
 const compiledGraph = graph.compile(device, {outputs: ['groups', 'domain']});
 const result = await compiledGraph.run({inputs: {keys, weights, selection}});
 // Both outputs are GPUVectors. Readback is explicit.

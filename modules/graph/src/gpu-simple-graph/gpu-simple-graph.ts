@@ -3,7 +3,11 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {graphDispose} from '../utils/graph-dispose';
-import type {GPUGraphOperationDefinition} from '../gpu-core/gpu-operation-definition';
+import {
+  gpuGraphOperationConfiguration,
+  type GPUGraphConfiguredOperation,
+  type GPUGraphOperationArguments
+} from '../gpu-core/gpu-operation-definition';
 import {GPUGraph} from '../gpu-core/gpu-graph';
 import type {TextureFormat} from '@luma.gl/core';
 import type {GPUGraphOutputs} from '../gpu-core/gpu-texture-plan';
@@ -31,7 +35,7 @@ import {inspectEvaluators as getGPUDataEvaluatorInspection} from './operation/gp
 import {type GPUEvaluationScope} from './operation/gpu-evaluation-scope';
 import type {GPUVector, GPUVectorFormat} from '@luma.gl/graph/gpu-data';
 
-import {GPURenderOperation} from '../gpu-core/gpu-render-operation';
+import {gpuRender, GPURenderOperation, type GPURenderProps} from '../gpu-core/gpu-render-operation';
 import {type GPUCommandGraphEncodeOptions} from '../gpu-core/gpu-command-graph';
 import {
   GPUCompositeOperation,
@@ -164,14 +168,26 @@ export class GPUSimpleGraph<Parameters = void> {
     }
   };
 
-  /** Accepts evaluator operations, semantic composites, and recursively nested arrays. */
-  add<Operation extends GPUGraphOperationLike | GPUGraphOperationDefinition>(
+  /** Add an evaluator operation, a semantic group, or an array of operations. */
+  add<Operation extends GPUGraphOperationLike>(
     operation: Operation &
-      GPUGraphOperationLike &
       (true extends HasIncompatibleRenderParameters<NoInfer<Operation>, Parameters>
         ? never
         : unknown)
+  ): this;
+  /** Configure an operation directly with the evaluator graph's authoring API. */
+  add<Definition extends GPUGraphConfiguredOperation>(
+    definition: Definition,
+    ...configuration: NoInfer<Definition> extends typeof gpuRender
+      ? [props: GPURenderProps<Parameters>]
+      : GPUGraphOperationArguments<NoInfer<Definition>>
+  ): this;
+  add(
+    operation: GPUGraphOperationLike | GPUGraphConfiguredOperation,
+    ...configuration: never[]
   ): this {
+    if (gpuGraphOperationConfiguration in operation)
+      return this.addOperations(operation[gpuGraphOperationConfiguration](...configuration));
     return this.addOperations(operation);
   }
 

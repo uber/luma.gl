@@ -37,10 +37,9 @@ const program = new GPUGraph();
 const input = program.compiler.vector('input', 'float32', inputVector.length, {external: true});
 const output = program.compiler.vector('output', 'float32', inputVector.length);
 const scale = program.compiler.scalar('scale', 'float32');
-program.add([
-  gpuScalarLiteral.bind({output: scale, value: 2}),
-  gpuMultiplyAdd.bind({input, scale, addend: input, output})
-]);
+program
+  .add(gpuScalarLiteral, {output: scale, value: 2})
+  .add(gpuMultiplyAdd, {input, scale, addend: input, output});
 const bindings = {vectors: {input: inputVector}};
 const compiled = new GPUSimpleGraph(device).add(program.operations).compile({
   bindings, outputs: ['output']

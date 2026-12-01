@@ -110,8 +110,8 @@ voxels stay missing. With `noDataPolicy: 'ignore'`, a valid voxel can still use 
 neighbors. Inspect `converged` and `overflow` before using the measurements.
 
 Use `compiled.prepare({inputs})` to record the same pipeline into a caller-owned encoder.
-Threshold and morphology can also be bound inside a GPU conditional with
-`gpuVolumeThreshold.bind(props)` and `gpuVolumeMorphology.bind(props)`. Declare their output values
+Add threshold and morphology within a GPU conditional using
+`scope.add(gpuVolumeThreshold, props)` and `scope.add(gpuVolumeMorphology, props)`. Declare their output values
 before adding the conditional. Supply an execution binding for any destination that a later pass
 may read even when the conditional skips its writes.
 

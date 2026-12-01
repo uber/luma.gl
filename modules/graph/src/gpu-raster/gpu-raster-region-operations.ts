@@ -10,7 +10,10 @@ import {
   type GPUCommandGraphContributor
 } from '../gpu-core/gpu-command-node';
 import {createTransientView} from '../gpu-core/graph-data-view-utils';
-import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
+import {
+  type GPUGraphOperation,
+  gpuGraphOperationConfiguration
+} from '../gpu-core/gpu-operation-definition';
 import {
   GPURasterConnectedComponents,
   type GPURasterConnectedComponentsProps
@@ -71,7 +74,7 @@ export type GPURasterConnectedComponentsResult = {
 /** Produce sparse labels for downstream raster operations. */
 export const gpuRasterConnectedComponents = {
   type: 'raster-connected-components',
-  bind({
+  [gpuGraphOperationConfiguration]({
     input,
     output,
     outputValidity,
@@ -180,7 +183,7 @@ export type GPURasterDenseComponentsResult = {
 /** Produce dense labels for downstream raster operations. */
 export const gpuRasterDenseComponents = {
   type: 'raster-dense-components',
-  bind({
+  [gpuGraphOperationConfiguration]({
     input,
     inputValidity,
     converged,
@@ -404,7 +407,7 @@ export type GPURasterRegionMeasurementsResult = Readonly<GPURasterRegionMeasurem
 /** Compute calibrated intensity, geometric, and mergeable columns for dense regions. */
 export const gpuRasterRegionMeasurements = {
   type: 'raster-region-measurements',
-  bind({
+  [gpuGraphOperationConfiguration]({
     labels,
     labelValidity,
     converged,

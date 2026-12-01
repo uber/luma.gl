@@ -297,20 +297,18 @@ test('named Jacobi-PCG ports compose with a CPU consumer across repeated GPUGrap
       );
     }
   };
-  graph.add(
-    cpuCallback.bind({
-      id: 'summarize',
-      inputs: {solution: 'solution'},
-      outputs: {sum: {type: 'vector', format: 'float32'}},
-      execute: ({inputs}) => {
-        const solution = inputs.solution;
-        if (typeof solution === 'number') throw new Error('Expected a solution vector');
-        const values = solution.pack();
-        expect(values[0] * 2).toBeCloseTo(values[1], 5);
-        return {sum: new Float32Array([values[0] + values[1]])};
-      }
-    })
-  );
+  graph.add(cpuCallback, {
+    id: 'summarize',
+    inputs: {solution: 'solution'},
+    outputs: {sum: {type: 'vector', format: 'float32'}},
+    execute: ({inputs}) => {
+      const solution = inputs.solution;
+      if (typeof solution === 'number') throw new Error('Expected a solution vector');
+      const values = solution.pack();
+      expect(values[0] * 2).toBeCloseTo(values[1], 5);
+      return {sum: new Float32Array([values[0] + values[1]])};
+    }
+  });
   const compiled = graph.compile<{sum: CPUVector}>(device, {
     lowerings: [lowering],
     outputs: ['sum'],

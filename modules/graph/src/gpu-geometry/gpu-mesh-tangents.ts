@@ -10,7 +10,10 @@ import {
   type GPUCommandGraphContribution,
   type GPUCommandGraphContributor
 } from '../gpu-core/gpu-command-node';
-import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
+import {
+  type GPUGraphOperation,
+  gpuGraphOperationConfiguration
+} from '../gpu-core/gpu-operation-definition';
 import {createTransientView} from '../gpu-core/graph-data-view-utils';
 import {getPackedSpatialView, getSpatialOperationNodes} from '../utils/gpu-spatial-operation';
 
@@ -149,7 +152,13 @@ export type GPUMeshTangentsResult = {
 /** Computes mesh tangents using named values or concrete command graph views. */
 export const gpuMeshTangents = {
   type: 'mesh-tangents',
-  bind({positions, normals, textureCoordinates, output, topology}: GPUMeshTangentsOperationProps) {
+  [gpuGraphOperationConfiguration]({
+    positions,
+    normals,
+    textureCoordinates,
+    output,
+    topology
+  }: GPUMeshTangentsOperationProps) {
     const id = output + '-mesh-tangents';
     const ports = {positions, normals, textureCoordinates, output, ...topology};
     const inputs = [
@@ -167,7 +176,7 @@ export const gpuMeshTangents = {
     const reads = new Set(inputs.map(([name]) => name));
     // The tangent destination is separate from the inputs.
     assert(!reads.has(output));
-    return gpuCommand.bind({
+    return gpuCommand[gpuGraphOperationConfiguration]({
       id,
       ports,
       contract: {

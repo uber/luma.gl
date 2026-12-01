@@ -74,8 +74,7 @@ export type {
   GPUCommandGraphBuilder
 } from '../gpu-core/gpu-command-graph';
 
-export {composite, GPUGraph} from '../gpu-core/gpu-graph';
-export type {GPUGraphCompositeProps} from '../gpu-core/gpu-graph';
+export {GPUGraph} from '../gpu-core/gpu-graph';
 export {
   GPUGraphScalar,
   GPUGraphVector,
@@ -154,7 +153,10 @@ export type {
   GPUGraphSelectedResults
 } from '../gpu-core/gpu-result-selection';
 
-export {bindOperation} from '../gpu-core/gpu-operation-definition';
+export {
+  defineGPUGraphOperation,
+  gpuGraphOperationConfiguration
+} from '../gpu-core/gpu-operation-definition';
 export type {
   GPUGraphOperation,
   GPUGraphOperationBindings
@@ -199,7 +201,11 @@ export type {
 
 export {gpuCommand} from '../gpu-core/gpu-command-operation';
 
-export type {GPUCommandProps, GPUCommandContext} from '../gpu-core/gpu-command-operation';
+export type {
+  GPUCommandOperation,
+  GPUCommandProps,
+  GPUCommandContext
+} from '../gpu-core/gpu-command-operation';
 
 export type {GPUCommandGraphNodeProducer} from '../gpu-core/gpu-command-node';
 
@@ -217,7 +223,10 @@ export {GPUIncrementalExecution} from '../gpu-core/gpu-incremental-execution';
 
 export {GPUIterationBatch} from '../gpu-core/gpu-iteration-batch';
 
-export type {GPURenderOperationResources} from '../gpu-core/gpu-render-operation';
+export type {
+  GPURenderOperation,
+  GPURenderOperationResources
+} from '../gpu-core/gpu-render-operation';
 
 export {GPUTextureHistory} from '../gpu-core/gpu-texture-history';
 
@@ -301,8 +310,12 @@ export type {
 /** @deprecated Pass scalar, vector or texture descriptors directly to the graph. */
 export const gpuGraph = {...valueDescriptors};
 
-/** @deprecated Use `graph.add(gpuGroupAggregate, props)` or `gpuGroupAggregate.bind(props)`. */
+/** @deprecated Use `graph.add(gpuGroupAggregate, props)`. */
 export {GPUGraphGroupAggregation} from '../gpu-core/gpu-semantic-aggregation-operation';
 
 export {GPUGraphScope} from '../gpu-core/gpu-graph-scope';
-export type {GPUGraphIfOptions, GPUGraphLoopOptions} from '../gpu-core/gpu-graph-scope';
+export type {
+  GPUGraphIfOptions,
+  GPUGraphLoopOptions,
+  GPUGraphScopeOptions
+} from '../gpu-core/gpu-graph-scope';
