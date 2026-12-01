@@ -8,6 +8,38 @@ import {getTestDevices} from '@luma.gl/core/test-utils';
 
 class ResourceScope extends Resource {}
 
+it.each(['normal', 'early return', 'throw'])('Disposes resources in reverse order on %s', exit => {
+  const destroyed: number[] = [];
+  class TrackedResource extends Resource {
+    constructor(private readonly index: number) {
+      super();
+    }
+
+    protected override onDestroy(): void {
+      destroyed.push(this.index);
+    }
+  }
+
+  const run = () => {
+    using first = new TrackedResource(1);
+    using second = new TrackedResource(2);
+    expect(first.destroyed || second.destroyed).toBe(false);
+    if (exit === 'early return') {
+      return;
+    }
+    if (exit === 'throw') {
+      throw new Error('scope failed');
+    }
+  };
+
+  if (exit === 'throw') {
+    expect(run).toThrow('scope failed');
+  } else {
+    run();
+  }
+  expect(destroyed).toEqual([2, 1]);
+});
+
 it('Resource ownership cascades through GPU attachments and balances backend statistics', async () => {
   for (const device of await getTestDevices()) {
     // Materialize a potentially device-cached sampler before the baseline.

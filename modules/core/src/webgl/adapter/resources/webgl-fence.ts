@@ -24,12 +24,18 @@ export class WEBGLFence extends Fence {
     }
     this.handle = sync;
 
-    this.signaled = new Promise(resolve => {
+    this.signaled = new Promise((resolve, reject) => {
       const poll = () => {
+        if (this.destroyed || this.device.isLost) {
+          resolve();
+          return;
+        }
         const status = this.gl.clientWaitSync(this.handle, 0, 0);
         if (status === this.gl.ALREADY_SIGNALED || status === this.gl.CONDITION_SATISFIED) {
           this._signaled = true;
           resolve();
+        } else if (status === this.gl.WAIT_FAILED) {
+          reject(new Error('Failed to wait for WebGL fence'));
         } else {
           setTimeout(poll, 1);
         }

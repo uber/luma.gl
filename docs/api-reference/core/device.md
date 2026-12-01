@@ -325,6 +325,22 @@ The application should not assume that destroying a device triggers a device los
 or that the `lost` promise is resolved before any API errors are triggered by access to the destroyed device.
 :::
 
+### Scoped cleanup
+
+For applications using JavaScript explicit resource management, `using` calls
+`destroy()` at scope exit. On a device, `await using` waits for previously
+submitted GPU work before teardown. Submit commands explicitly and keep any
+resources needed through completion alive during the wait. Disposal runs in
+reverse declaration order.
+
+Buffers, textures, and other core resources also support scoped cleanup.
+Render and compute passes call `end()` at scope exit.
+
+Runtimes without native declaration syntax require transpilation. With TypeScript
+5.2 or newer, include `ESNext.Disposable` in your compiler libraries. If the
+runtime lacks the disposal symbols, load the `Symbol.dispose` and
+`Symbol.asyncDispose` polyfills before importing luma.gl.
+
 ### createCanvasContext()
 
 <DocumentationBadges>

@@ -92,7 +92,8 @@ export const BUNDLE_SIZE_FIXTURES = [
     // Includes device-creation error reporting (#3147), probe.gl v5 logging, and deferred canvas resize arbitration.
     // Resource ownership adds 1,592 B minified / 445 B gzip / 347 B Brotli versus the PR base.
     // Null-adapter fallback measures 105,356 B minified and 29,723 B gzip.
-    maximum: {minified: 106_150, gzip: 29_975, brotli: 26_275},
+    // Explicit resource management adds scoped teardown and device queue draining.
+    maximum: {minified: 106_600, gzip: 30_100, brotli: 26_425},
     targetGzip: 24_000
   },
   {
@@ -105,7 +106,7 @@ export const BUNDLE_SIZE_FIXTURES = [
     // Resnapshotting native state on reattachment adds about 0.15 KB minified.
     // Clip control, depth clamp and polygon offset clamp together measure 142,944 B / 40,366 B gzip.
     // Per-face stencil operations and scoped stencil clears.
-    maximum: {minified: 114_150, gzip: 34_025, brotli: 29_725},
+    maximum: {minified: 114_325, gzip: 34_025, brotli: 29_725},
     targetGzip: 30_000
   },
   {
@@ -122,7 +123,7 @@ export const BUNDLE_SIZE_FIXTURES = [
     sum: ['core', 'webgl'],
     // Includes both allocation-saving changes; shared ceiling avoids merge-order regressions.
     // Combined depth-extension stack: 247,308 B minified / 69,711 B gzip / 60,325 B Brotli.
-    maximum: {minified: 220_300, gzip: 64_000, brotli: 56_000},
+    maximum: {minified: 220_925, gzip: 64_125, brotli: 56_125},
     targetGzip: 54_000
   },
   {

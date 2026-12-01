@@ -4,6 +4,7 @@
 
 import {DeviceResource, DeviceResourceProps} from './device-resource';
 import {ComputePipeline} from './compute-pipeline';
+import {DISPOSE_SYMBOL} from '../../utils/disposal-symbols';
 import type {Device} from '../device';
 import {Buffer} from './buffer';
 import {QuerySet} from './query-set';
@@ -24,6 +25,11 @@ export abstract class ComputePass extends DeviceResource<ComputePassProps> {
   }
 
   abstract end(): void;
+
+  /** End the pass when leaving a using scope. */
+  override [DISPOSE_SYMBOL](): void {
+    this.end();
+  }
 
   abstract setPipeline(pipeline: ComputePipeline): void;
 

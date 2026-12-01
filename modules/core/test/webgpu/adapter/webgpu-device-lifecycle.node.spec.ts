@@ -34,14 +34,17 @@ function makeDeferred<T>(): Deferred<T> {
   return {promise, resolve};
 }
 
-function makeNativeDevice(lost: Promise<GPUDeviceLostInfo>) {
+function makeNativeDevice(
+  lost: Promise<GPUDeviceLostInfo>,
+  onSubmittedWorkDone = vi.fn(() => Promise.resolve())
+) {
   const commandEncoder = {label: ''};
   return {
     device: {
       features: new Set(),
       limits: {},
       lost,
-      queue: {},
+      queue: {onSubmittedWorkDone},
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
       createCommandEncoder: vi.fn(() => commandEncoder),
@@ -75,6 +78,79 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+describe('WebGPU device disposal', () => {
+  test.each([
+    true,
+    false
+  ])('await using drains submitted work (ownsHandle: %s)', async ownsHandle => {
+    const submittedWork = makeDeferred<void>();
+    const pendingLoss = makeDeferred<GPUDeviceLostInfo>();
+    const onSubmittedWorkDone = vi.fn(() => submittedWork.promise);
+    const native = makeNativeDevice(pendingLoss.promise, onSubmittedWorkDone);
+    const device = await new MockWebGPUAdapter([]).attach(native.device, {ownsHandle});
+
+    const scope = async () => {
+      await using scopedDevice = device;
+      expect(scopedDevice.isLost).toBe(false);
+    };
+    const finished = scope();
+    const disposal = device[Symbol.asyncDispose]();
+    expect(device[Symbol.asyncDispose]()).toBe(disposal);
+    expect(onSubmittedWorkDone).toHaveBeenCalledTimes(1);
+    expect(device.isLost).toBe(false);
+
+    submittedWork.resolve();
+    await finished;
+    expect(device.isLost).toBe(true);
+    expect(native.device.destroy).toHaveBeenCalledTimes(ownsHandle ? 1 : 0);
+  });
+
+  test('finishes disposal when the device is lost with work pending', async () => {
+    const submittedWork = makeDeferred<void>();
+    const pendingLoss = makeDeferred<GPUDeviceLostInfo>();
+    const native = makeNativeDevice(
+      pendingLoss.promise,
+      vi.fn(() => submittedWork.promise)
+    );
+    const device = await new MockWebGPUAdapter([]).attach(native.device, {ownsHandle: true});
+    const disposal = device[Symbol.asyncDispose]();
+
+    pendingLoss.resolve({reason: 'unknown', message: 'test device loss'});
+    await disposal;
+    expect(native.device.destroy).toHaveBeenCalledOnce();
+  });
+
+  test('tolerates Dawn dropping a software instance while draining', async () => {
+    const pendingLoss = makeDeferred<GPUDeviceLostInfo>();
+    const failure = new Error('Instance dropped');
+    const native = makeNativeDevice(
+      pendingLoss.promise,
+      vi.fn(() => Promise.reject(failure))
+    );
+    const nativeAdapter = makeNativeAdapter(native.device, {
+      vendor: 'SwiftShader'
+    } as GPUAdapterInfo);
+    const device = await new MockWebGPUAdapter([nativeAdapter.adapter]).create({});
+
+    expect(device.info.gpu).toBe('software');
+    await device[Symbol.asyncDispose]();
+    expect(native.device.destroy).toHaveBeenCalledOnce();
+  });
+
+  test('destroys the device when waiting for submitted work fails', async () => {
+    const pendingLoss = makeDeferred<GPUDeviceLostInfo>();
+    const failure = new Error('queue completion failed');
+    const native = makeNativeDevice(
+      pendingLoss.promise,
+      vi.fn(() => Promise.reject(failure))
+    );
+    const device = await new MockWebGPUAdapter([]).attach(native.device, {ownsHandle: true});
+
+    await expect(device[Symbol.asyncDispose]()).rejects.toBe(failure);
+    expect(native.device.destroy).toHaveBeenCalledOnce();
+  });
 });
 
 describe('WebGPU device creation lifecycle', () => {

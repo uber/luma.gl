@@ -13,6 +13,7 @@ import {
 import {GPUGeometry, makeGPUGeometry} from '../geometry/gpu-geometry';
 import {Material} from '../material/material';
 import {GPUVectorGeometry} from '../geometry/gpu-vector-geometry';
+import {DISPOSE_SYMBOL} from '../utils/disposal-symbol';
 import {makeGPUVectorGeometryFromGPUGeometry} from '../geometry/gpu-vector-geometry-adapter';
 import {isTextureBindingSource} from '@luma.gl/core/dynamic';
 
@@ -77,6 +78,11 @@ export class Model extends GPUVectorModel {
     super._initializeAttributes();
     // Legacy geometry selects indexed draw counts through vertexCount unless explicitly overridden.
     if (this._gpuGeometry) super.setIndexCount(this.indexCountOverride);
+  }
+
+  /** Releases the model when leaving a using scope. */
+  [DISPOSE_SYMBOL](): void {
+    this.destroy();
   }
 
   override destroy(): void {

@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {ScenegraphNode} from '@luma.gl/engine';
+import {GroupNode, ScenegraphNode} from '@luma.gl/engine';
 import {Matrix4, Vector3} from '@math.gl/core/matrix';
-import {expect, it} from 'vitest';
+import {expect, it, vi} from 'vitest';
 
 const PROPS = {
   display: true,
@@ -28,6 +28,19 @@ it('ScenegraphNode#constructor', () => {
 it('ScenegraphNode#delete', () => {
   const sgNode = new ScenegraphNode();
   expect(() => sgNode.destroy(), 'delete should work').not.toThrow();
+});
+
+it('Disposing a scenegraph root destroys its children', () => {
+  const child = new ScenegraphNode();
+  const destroy = vi.spyOn(child, 'destroy');
+  const root = new GroupNode({children: [child]});
+  {
+    using scopedRoot: ScenegraphNode = root;
+    expect(scopedRoot).toBe(root);
+    expect(destroy).not.toHaveBeenCalled();
+  }
+  expect(destroy).toHaveBeenCalledOnce();
+  expect(root.children).toHaveLength(0);
 });
 
 it('ScenegraphNode#setProps', () => {

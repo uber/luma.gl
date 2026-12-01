@@ -263,6 +263,8 @@ compatibility path.
 
 Releases cached pipeline and shader references and destroys the internal uniform store.
 
+A scope-owned model also supports [scoped cleanup](/docs/api-reference/core/device#scoped-cleanup).
+
 ### `needsRedraw(): false | string`
 
 Returns the current redraw reason and clears the internal redraw flag.

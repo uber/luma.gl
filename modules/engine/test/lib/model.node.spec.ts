@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {expect, it} from 'vitest';
+import {expect, it, vi} from 'vitest';
 import type {Device} from '@luma.gl/core';
 import {Model} from '@luma.gl/engine';
 import {GLSLShaderAssembler, WGSLShaderAssembler, type ShaderAssembler} from '@luma.gl/shaders';
@@ -46,6 +46,18 @@ class TrackingWGSLShaderAssembler extends WGSLShaderAssembler {
     return super.assembleWGSLShader(props);
   }
 }
+
+it('Model releases its resources at scope exit', () => {
+  using device = makeWebGPUDevice();
+  const model = new Model(device, {source: WGSL_SOURCE, vertexCount: 1});
+  const destroy = vi.spyOn(model, 'destroy');
+  {
+    using scopedModel = model;
+    expect(scopedModel).toBe(model);
+    expect(destroy).not.toHaveBeenCalled();
+  }
+  expect(destroy).toHaveBeenCalledOnce();
+});
 
 it('Model preserves explicitly supplied custom WGSL shader assemblers', () => {
   const device = makeWebGPUDevice();

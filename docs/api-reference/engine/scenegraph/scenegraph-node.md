@@ -75,6 +75,8 @@ Base implementation returns `null`.
 
 Base implementation is a no-op.
 
+A scope-owned scenegraph root also supports [scoped cleanup](/docs/api-reference/core/device#scoped-cleanup). A `GroupNode` destroys its children as part of teardown.
+
 ### `delete(): void`
 
 Deprecated alias for `destroy()`.

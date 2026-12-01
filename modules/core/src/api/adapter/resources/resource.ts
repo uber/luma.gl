@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {assert} from '../../utils/assert';
+import {DISPOSE_SYMBOL} from '../../utils/disposal-symbols';
 
 /** A device-independent lifetime with exclusive ownership and deterministic cleanup. */
 export abstract class Resource {
@@ -43,6 +44,11 @@ export abstract class Resource {
       owner?._ownedResources.add(this);
     }
     return this;
+  }
+
+  /** Destroy the resource when leaving a using scope. */
+  [DISPOSE_SYMBOL](): void {
+    this.destroy();
   }
 
   /** Destroy children before this resource. Subclasses implement hooks instead of overriding. */
