@@ -52,6 +52,15 @@ describe('GPU Graph package entry points', () => {
     }
   });
 
+  it('exposes built-in control flow on graph scopes', () => {
+    expect(graph.GPUGraphScope).toBe(coreGraph.GPUGraphScope);
+    expect(new graph.GPUGraph()).toBeInstanceOf(graph.GPUGraphScope);
+    for (const entry of [graph, coreGraph]) {
+      expect(entry).not.toHaveProperty('gpuIf');
+      expect(entry).not.toHaveProperty('gpuLoop');
+    }
+  });
+
   it('retains the two Deck alpha.3 compatibility exports on the public entry point', () => {
     expect(graph.gpuGraph.scalar('uint32')).toEqual({type: 'scalar', format: 'uint32'});
     expect(graph.GPUGraphGroupAggregation).toBeTypeOf('function');

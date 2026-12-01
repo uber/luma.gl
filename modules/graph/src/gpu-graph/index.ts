@@ -230,12 +230,7 @@ export {
   getViewElementOffset
 } from '../gpu-core/graph-data-view-utils';
 
-export {gpuIf, gpuLoop} from '../gpu-core/gpu-control-flow-operation';
-export type {
-  GPUIfProps,
-  GPULoopProps,
-  GPUGraphPredicate
-} from '../gpu-core/gpu-control-flow-operation';
+export type {GPUGraphPredicate} from '../gpu-core/gpu-control-flow-operation';
 export {gpuScalarLiteral} from '../gpu-core/gpu-semantic-state-operation';
 export type {GPUScalarLiteralProps} from '../gpu-core/gpu-semantic-state-operation';
 export {gpuScalarArithmetic, gpuScalarCompare} from '../gpu-core/gpu-semantic-scalar-operation';
@@ -307,3 +302,6 @@ export const gpuGraph = {...valueDescriptors};
 
 /** @deprecated Use `graph.add(gpuGroupAggregate, props)` or `gpuGroupAggregate.bind(props)`. */
 export {GPUGraphGroupAggregation} from '../gpu-core/gpu-semantic-aggregation-operation';
+
+export {GPUGraphScope} from '../gpu-core/gpu-graph-scope';
+export type {GPUGraphIfOptions, GPUGraphLoopOptions} from '../gpu-core/gpu-graph-scope';

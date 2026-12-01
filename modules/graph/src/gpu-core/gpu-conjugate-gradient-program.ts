@@ -3,7 +3,6 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {composite, GPUGraph} from './gpu-graph';
-import {gpuLoop} from './gpu-control-flow-operation';
 import {gpuScalarLiteral} from './gpu-semantic-state-operation';
 import {gpuScalarArithmetic, gpuScalarCompare} from './gpu-semantic-scalar-operation';
 import {gpuDotProduct, gpuMultiplyAdd} from './gpu-semantic-vector-operation';
@@ -174,18 +173,20 @@ export function createGPUConjugateGradientGraph(props: {
     ],
     {id: `${id}-iteration`}
   );
-  program.add(gpuLoop, {
-    id: `${id}-loop`,
-    body,
-    predicate: {
-      id: `${id}-continue`,
-      source: 'gpu',
-      value: active,
-      expression: 'residualSquared > toleranceSquared'
+  program.loop(
+    {
+      id: `${id}-loop`,
+      predicate: {
+        id: `${id}-continue`,
+        source: 'gpu',
+        value: active,
+        expression: 'residualSquared > toleranceSquared'
+      },
+      maximumIterations: props.maxIterations,
+      minimumIterations: 0
     },
-    maximumIterations: props.maxIterations,
-    minimumIterations: 0
-  });
+    scope => scope.add(body)
+  );
   return {
     program,
     matrix,

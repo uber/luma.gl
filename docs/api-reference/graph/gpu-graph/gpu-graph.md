@@ -33,8 +33,8 @@ Existing code can migrate from the deprecated `GPUCompactionOperation` construct
 GPUGraph                       semantic / portable
   GPUGraphOperationInstance
   composite
-  gpuIf
-  gpuLoop
+  if
+  loop
         |
         | GPUGraphCompiler
         v
@@ -55,7 +55,7 @@ A mathematical operation and an executable GPU command are different abstraction
 
 `GPUGraph` therefore owns **what** the application asks the GPU to do. `GPUCommandGraph` owns **how WebGPU work is organized and executed**.
 
-This separation is also compatible with native execution systems such as CUDA Graphs. A semantic `gpuLoop` may lower on WebGPU to a bounded sequence of GPU-gated indirect dispatches, while a CUDA backend could lower the same semantic loop to a native CUDA conditional WHILE graph node.
+This separation is also compatible with native execution systems such as CUDA Graphs. A semantic loop may lower on WebGPU to a bounded sequence of GPU-gated indirect dispatches, while a CUDA backend could lower the same semantic loop to a native CUDA conditional WHILE graph node.
 
 ## External inputs and operation-defined results
 
@@ -70,21 +70,20 @@ ownership, dynamic dimension support, and current boundaries.
 
 ```ts
 const graph = new GPUGraph({id: 'pcg'});
-graph.add([
-  initialize,
-  gpuLoop.bind({
-    id: 'iterations',
-    predicate: residualAboveTolerance,
-    maximumIterations: 256,
-    body: iteration
-  })
-]);
+graph
+  .add(initialize)
+  .loop(
+    {id: 'iterations', predicate: residualAboveTolerance, maximumIterations: 256},
+    scope => scope.add(iteration)
+  );
 
 const compilation = new GPUGraphCompiler(device).compile(graph);
 const commandGraph = compilation.graph;
 ```
 
-Arrays are root-level construction sugar. `composite` preserves semantic grouping.
+Use `graph.if()` and `graph.loop()` to capture nested steps in a `GPUGraphScope`. See
+[GPU Graph control flow](./gpu-control-flow-operation.md) for predicates and iteration bounds.
+Use `composite` to preserve named groups of steps.
 
 Graph values and operation definitions include `GPUGraphScalar`, `GPUGraphVector`, `GPUGraphTexture`, `GPUGraphTextureViewRef`,
 `gpuScalarLiteral`, `gpuScalarArithmetic`, `gpuScalarCompare`, `gpuMultiplyAdd`,

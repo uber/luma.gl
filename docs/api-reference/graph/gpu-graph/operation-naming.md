@@ -105,10 +105,11 @@ and `gpuEffects.bind(props)` when composing a named step.
 
 ## Core operations
 
-Every authoring operation below can be passed directly to `GPUGraph.add`.
+Pass operation definitions to `GPUGraph.add`. Use the built-in `if` and `loop`
+methods for structured control flow.
 `gpuCompact`, `gpuMultiplyAdd`, and `gpuDotProduct` declare fixed scalar and
-vector ports. Configured definitions such as `gpuExpression`, `gpuUpload` and
-`gpuLoop` take typed props. The flat `GPUGraphOperation` type describes both forms. An expression's
+vector ports. Configured definitions such as `gpuExpression` and `gpuUpload` take
+typed props. `GPUGraphOperation` describes both forms. An expression's
 `getContract(props)` derives its reads from the parsed expression. The same
 contract is used for compilation and can be inspected before adding the step:
 
@@ -151,7 +152,7 @@ can be nested in a bounded loop.
 
 | Compiler authoring definition | Configuration type |
 | --- | --- |
-| `gpuIf`, `gpuLoop` | `GPUIfProps`, `GPULoopProps` |
+| `graph.if()`, `graph.loop()` | `GPUGraphIfOptions`, `GPUGraphLoopOptions` |
 | `gpuScalarLiteral` | `GPUScalarLiteralProps` |
 | `gpuScalarArithmetic`, `gpuScalarCompare` | `GPUScalarArithmeticProps`, `GPUScalarCompareProps` |
 | `gpuMultiplyAdd`, `gpuDotProduct` | `GPUMultiplyAddProps`, `GPUDotProductProps`. Both accept named bindings or compiler handles. |
@@ -284,7 +285,7 @@ IDs to preserve their names in diagnostics.
 | Deprecated constructor | Definition |
 | --- | --- |
 | `GPUCompositeOperation` | `composite.bind(steps, {id})` |
-| `GPUConditionalOperation`, `GPULoopOperation` | `gpuIf`, `gpuLoop` |
+| `GPUConditionalOperation`, `GPULoopOperation` | `graph.if()`, `graph.loop()` |
 | `GPUGraphScalarLiteral`, `GPUGraphScalarOperation` | `gpuScalarLiteral`, then choose `gpuScalarArithmetic` or `gpuScalarCompare` for the operator |
 | `GPUGraphSpMV`, `GPUGraphVectorMADD`, `GPUGraphDotProduct` | `gpuSparseMatVec`, `gpuMultiplyAdd`, `gpuDotProduct` |
 | `GPUGraphGroupAggregation`, `GPUGraphReduction` | `gpuGroupAggregate`, `gpuReduce` |

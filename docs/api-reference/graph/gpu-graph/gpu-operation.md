@@ -64,7 +64,7 @@ const selectAgain = bindOperation(selectRows, {
 graph.add(composite, [selectAgain], {id: 'refinement'});
 ```
 
-The bound step can also be used as a `gpuIf` or `gpuLoop` body. Configured definitions
+Use `scope.add(step)` to add a bound step inside an `if` or `loop` body. Configured definitions
 such as `gpuExpression` provide their own `.bind(props)` method.
 
 ## Contract types

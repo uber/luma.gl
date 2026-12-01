@@ -8,7 +8,6 @@ import {
   GPUGraph,
   bindOperation,
   composite,
-  gpuLoop,
   type GPUGraphOperation,
   gpuExpression,
   gpuCompact,
@@ -385,7 +384,7 @@ test('fixed-port definitions lower at the top level and inside composites and lo
     const step = bindOperation(definition, bindings, 'nested');
     bindings.input = 'second';
     graph.add(definition, bindings);
-    graph.add(composite, [gpuLoop.bind({maximumIterations: 2, body: step})]);
+    graph.loop({maximumIterations: 2}, scope => scope.add(composite, [step]));
     const compilation = new GPUGraphCompiler(device).compile(graph);
     try {
       expect(lower.mock.calls.map(([, ports]) => ports.input)).toEqual([

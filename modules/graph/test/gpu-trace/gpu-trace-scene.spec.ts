@@ -13,7 +13,6 @@ import {
 import {GPUGraph} from '../../src/gpu-core/gpu-graph';
 import {gpuExpression} from '../../src/gpu-core/gpu-expression-operation';
 import {gpuGroupAggregate} from '../../src/gpu-core/gpu-semantic-aggregation-operation';
-import {gpuIf} from '../../src/gpu-core/gpu-control-flow-operation';
 import {gpuScalarLiteral} from '../../src/gpu-core/gpu-semantic-state-operation';
 import {GPUSceneDrawGeneration} from '../../src/gpu-core/gpu-scene-draw-generation';
 import {GPUSceneResourceGroups} from '../../src/gpu-core/gpu-scene-resource-groups';
@@ -1602,17 +1601,16 @@ it.for([
   graph
     .add(gpuScalarLiteral, {output: enabled, value: 1})
     .add(gpuExpression, {expression: '2 > durations', output: 'shortSpans'})
-    .add(gpuIf, {
-      predicate: {id: 'trace-window-enabled', source: 'gpu', value: enabled},
-      body: [
-        gpuTraceTimeWindow.bind({
+    .if({id: 'trace-window-enabled', source: 'gpu', value: enabled}, scope =>
+      scope
+        .add(gpuTraceTimeWindow, {
           startTimes: 'starts',
           durations: 'durations',
           selection: 'shortSpans',
           domain: [0, 4],
           output: 'selectedSpans'
-        }),
-        gpuTracePixelMipmap.bind({
+        })
+        .add(gpuTracePixelMipmap, {
           index: {
             startTimes: 'starts',
             durations: 'durations',
@@ -1625,8 +1623,8 @@ it.for([
           selection: 'selectedSpans',
           output: 'representatives',
           validationErrors: 'validation'
-        }),
-        gpuTraceTimeBuckets.bind({
+        })
+        .add(gpuTraceTimeBuckets, {
           startTimes: 'starts',
           durations: 'durations',
           selection: 'selectedSpans',
@@ -1635,8 +1633,7 @@ it.for([
           counts: 'counts',
           clippedDurations: 'clipped'
         })
-      ]
-    });
+    );
   const compiled = graph.compile(device, {
     outputs: {
       representatives: {type: 'vector', format: 'uint32'},
