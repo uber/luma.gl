@@ -52,3 +52,14 @@ unshadowed. Additional spotlights remain unshadowed. Visibility affects only eac
 spotlight's direct PBR contribution, before tone mapping and output encoding.
 Environment lighting, emission, and other light types are unaffected. The original
 `pbr_filterColor` entry point remains equivalent to passing all ones.
+
+### `pbr_sampleBaseColorMap()` and `pbr_sampleMetallicRoughnessMap()`
+
+These helpers exist only in the WGSL shader. Each returns its map's texel at the material's
+UV set and UV transform, or `vec4f(1.0)` when the `HAS_BASECOLORMAP` or `HAS_METALROUGHNESSMAP`
+define is absent or the `baseColorMapEnabled` or `metallicRoughnessMapEnabled` flag is off.
+The base color texel is converted to linear color; multiply it by `baseColorFactor` and the
+vertex color. The metallic-roughness texel holds roughness in green and metallic in blue;
+multiply those channels by `metallicRoughnessValues`. `pbr_filterColor` and
+`pbr_discardMaskedFragment` call these helpers. Custom fragment shaders, such as G-buffer
+passes, should call them as well so that they honor the same flags.
