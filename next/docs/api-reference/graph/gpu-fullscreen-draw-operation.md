@@ -19,7 +19,7 @@ graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
 
 graph.addInput('gain', {type: 'scalar', format: 'float32'});
 
-graph.add(gpuDrawFullscreen.bind({
+graph.add(gpuDrawFullscreen, {
 
   inputs: {imageTexture: 'image'},
 
@@ -49,7 +49,7 @@ fn shade(textureCoordinates: vec2<f32>) -> vec4<f32> {
 
 }`
 
-}));
+});
 
 
 
@@ -94,7 +94,7 @@ As with other texture operations, output targets must have the required render-a
 
 Parameters use existing scalar declarations: `float32`, `sint32`, or `uint32`. The shader reads them as `parameters.field`, with corresponding WGSL `f32`, `i32`, or `u32` types. Supply input scalars in `run({inputs: ...})` or `prepare({inputs: ...})`.
 
-A parameter may also reference a scalar produced by an earlier operation. For example, add `gpuExpression.bind({output: 'effectiveGain', expression: 'gain * 2'})` before the pass, then use `parameters: {gain: 'effectiveGain'}`. Both executors transfer that scalar on the GPU, without readback. Each invocation has independent parameter storage.
+A parameter may also reference a scalar produced by an earlier operation. For example, add `graph.add(gpuExpression, {output: 'effectiveGain', expression: 'gain * 2'})` before the pass, then use `parameters: {gain: 'effectiveGain'}`. Both executors transfer that scalar on the GPU, without readback. Each invocation has independent parameter storage.
 
 GPUGraph lowers parameter transfers to a copy pass and emits a [declarative fullscreen draw](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-command-graph.md#declare-a-fullscreen-draw) for rendering. Both nodes declare their dependencies through graph handles. SimpleGraph encodes the same transfers and render kernel through its own execution scope. Shader passes can be interleaved with expressions and copies in `run()`.
 

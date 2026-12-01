@@ -9,9 +9,9 @@ import {GPUGraph, gpuUpload, gpuCopy, gpuExpression} from '@luma.gl/graph/gpu-gr
 
 const graph = new GPUGraph(); // Or new GPUSimpleGraph() for WebGL/WebGPU.
 
-graph.add([
+graph
 
-  gpuUpload.bind({
+  .add(gpuUpload, {
 
     output: 'positions',
 
@@ -19,13 +19,11 @@ graph.add([
 
     data: new Float32Array([1, 2, 3, 4])
 
-  }),
+  })
 
-  gpuExpression.bind({output: 'scaled', expression: 'positions * 2'}),
+  .add(gpuExpression, {output: 'scaled', expression: 'positions * 2'})
 
-  gpuCopy.bind({input: 'scaled', output: 'result'})
-
-]);
+  .add(gpuCopy, {input: 'scaled', output: 'result'});
 
 const compiledGraph = graph.compile(device);
 

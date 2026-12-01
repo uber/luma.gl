@@ -169,10 +169,10 @@ Existing `GPUSimpleGraphOperation` and `addEvaluator()` remain available for wra
 
 These passes use evaluator recipe mode: construct `new GPUSimpleGraph(device)` and call `compile()` without a device argument. Reusable `compile(device)` expression graphs keep their existing CPU/GPU input, transfer and execution contracts. Render primitives can also contribute their passes to `GPUCommandGraph`.
 
-`gpuRender` (from `@luma.gl/graph/gpu-graph`) contributes ordinary graph render nodes. Add it to a SimpleGraph with `graph.add(operation)`, or add the same operation to a WebGPU `GPUCommandGraph` or an authored `GPUGraph`. Its factory is called for each compilation; create logical resources in the factory and shaders/models in each node's `compile` callback. The full graph sees each pass and its declared resource accesses, rather than an opaque operation that submits another graph.
+`gpuRender` (from `@luma.gl/graph/gpu-graph`) contributes ordinary graph render nodes. Use `graph.add(gpuRender, props)` with SimpleGraph or `GPUGraph`. The returned node definitions also work with `GPUCommandGraph.add()`. The callback runs for each compilation; create logical resources in the factory and shaders/models in each node's `compile` callback. The full graph sees each pass and its declared resource accesses, rather than an opaque operation that submits another graph.
 
 ```
-const clear = gpuRender.bind({
+simpleGraph.add(gpuRender, {
 
   id: 'clear',
 
@@ -206,8 +206,6 @@ const clear = gpuRender.bind({
 
 });
 
-simpleGraph.add(clear);
-
 const compiledGraph = simpleGraph.compile();
 
 compiledGraph.runSync(); // WebGL; asynchronous run() also supports WebGPU
@@ -238,7 +236,7 @@ Render inputs use the same `buffers`, `textures`, and `parameters` fields as ful
 ```
 const graph = new GPUSimpleGraph<{weightsChanged: boolean}>(device);
 
-const operation = gpuRender.bind<{weightsChanged: boolean}>({
+graph.add(gpuRender, {
 
   id: 'aggregate',
 
@@ -258,8 +256,6 @@ const operation = gpuRender.bind<{weightsChanged: boolean}>({
 
 });
 
-graph.add(operation);
-
 const compiledGraph = graph.compile();
 
 await compiledGraph.run({
@@ -273,13 +269,13 @@ await compiledGraph.run({
 });
 ```
 
-Typed parameters are required when the graph declares a non-void parameter type. A render step bound without an explicit parameter type is parameter-independent (`unknown`) and can be mixed with parameterized passes in either graph API. `add()` checks render-operation parameter types through inferred arrays and shared groups created with `composite.bind()`. Keep the inferred group type rather than widening it to the general `GPUGraphOperationInstance` interface, which erases that information. WebGL `runSync(options)` accepts the same bindings and parameters. Conditions are explicit: rebinding a resource does not automatically mark a channel dirty. A skipped producer must leave valid data for any consumer that still runs. Use imported storage for persistent channel results; transient allocation lifetimes do not promise that skipped-pass results survive reuse by other passes.
+When the graph declares a non-void parameter type, pass those parameters to each run. The graph's parameter type also applies to nodes returned by `createNodes`. A render callback that ignores parameters can be used alongside parameterized callbacks. WebGL `runSync(options)` accepts the same bindings and parameters. Conditions are explicit: rebinding a resource does not automatically mark a channel dirty. A skipped producer must leave valid data for any consumer that still runs. Use imported storage for persistent channel results; transient allocation lifetimes do not promise that skipped-pass results survive reuse by other passes.
 
-The same parameterized render step can be added to a compatible full WebGPU graph. No deck.gl migration is part of this API change.
+Use the same render-node definitions when writing a custom WebGPU command graph.
 
 ## CPU callbacks and dynamically sized results[​](#cpu-callbacks-and-dynamically-sized-results "Direct link to CPU callbacks and dynamically sized results")
 
-Reusable SimpleGraph programs accept a step from `cpuCallback.bind(props)`. Import `cpuCallback` from `@luma.gl/graph`. The same operation also runs in `GPUGraph` on WebGPU. SimpleGraph supports CPU execution through `new GPUSimpleGraph().compile(device)`; evaluator recipes are not supported.
+Add a host operation with `graph.add(cpuCallback, props)`. Import `cpuCallback` from `@luma.gl/graph`. The same operation also runs in `GPUGraph` on WebGPU. SimpleGraph supports CPU execution through `new GPUSimpleGraph().compile(device)`; evaluator recipes are not supported.
 
 ```
 import {cpuCallback, gpuExpression} from '@luma.gl/graph/gpu-graph';
@@ -292,7 +288,7 @@ const graph = new GPUSimpleGraph();
 
 graph.addInput('positions', {type: 'vector', format: 'float32x2'});
 
-graph.add(cpuCallback.bind({
+graph.add(cpuCallback, {
 
   id: 'tessellate',
 
@@ -318,9 +314,9 @@ graph.add(cpuCallback.bind({
 
   }
 
-}));
+});
 
-graph.add(gpuExpression.bind({output: 'scaled', expression: 'meshPositions * 2'}));
+graph.add(gpuExpression, {output: 'scaled', expression: 'meshPositions * 2'});
 
 const compiledGraph = graph.compile(device, {outputs: {scaled: {type: 'vector', format: 'float32x2'}, meshIndices: {type: 'vector', format: 'uint32'}}});
 
@@ -346,7 +342,7 @@ CPU boundaries submit preceding GPU work before readback. These programs do not 
 `GPURenderInputs` connects graph resource references to shader names. It is shared by SimpleGraph render operations and render operations lowered from an authored `GPUGraph`. It is exported from `@luma.gl/graph` and `@luma.gl/graph/gpu-graph`.
 
 ```
-const operation = gpuRender.bind({
+graph.add(gpuRender, {
 
   id: 'draw',
 

@@ -27,11 +27,11 @@ For fixed-port operations, the two-argument form accepts a `GPUGraphOperation` d
 
 The single-argument form accepts a step or a nested array of steps.
 
-`GPUGraphStep` is the union of two independent interfaces. Both are exported from `@luma.gl/graph`. The graph binds each definition to a step when you call `add`.
+`GPUGraphStep` is the union of two independent interfaces. Both are exported from `@luma.gl/graph`. The graph configures each definition when you call `add`.
 
 | Step                        | What you supply                                                             | When to use it                                                                                                         |
 | --------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `GPUGraphOperationInstance` | An `id`, a semantic `type`, and optionally metadata and a resource contract | Describe work such as `gpuExpression.bind(props)` and let the compiler lower it.                                       |
+| `GPUGraphOperationInstance` | An `id`, a semantic `type`, and optionally metadata and a resource contract | Add work with `graph.add(gpuExpression, props)` and let the compiler lower it.                                         |
 | `GPUGraphCommandProducer`   | `getCommandNodes(graph)` returning a list of `GPUCommandGraphEntry` values  | Supply explicit commands or compose other producers. The method can use the target graph to declare scratch resources. |
 
 A producer with fixed children can omit the graph argument. Here a single authoring step groups two producers. At compilation the command graph visits their children in order until it reaches concrete compute, render, or copy commands.
@@ -48,7 +48,7 @@ function sequence(first: GPUGraphCommandProducer, second: GPUGraphCommandProduce
 }
 ```
 
-Use `composite.bind(...)` for a named semantic operation that preserves children for inspection. Grouping execution nodes introduces no synchronization boundary.
+Use `graph.createScope({id})` to name a group and `graph.add(scope)` to capture its children for inspection. Dependencies still come from the operations and their lowered resource accesses.
 
 The target convention for public GPU names reserves `GPU<Name>` and `GPU<Name>Props` outside an established family for a graph operation and its configuration. For instance, `GPUCompactProps` configures `gpuCompact`. Shared graph concepts use a family prefix such as `GPUGraph` or `GPUCommand`.
 
@@ -58,7 +58,7 @@ Shared types for operation authors use the `GPUGraphOperation` prefix. For examp
 
 On a `GPUCommandGraph`, the two-argument form of `add` binds concrete graph views and typically takes an `id`. Before compiling, pass that ID and the same definition or query to `graph.getContribution(id, contributor)` to infer the result type and check which contributor produced it. Use `getContribution<Result>(id)` when a generic result needs a more specific type. Consumers use the returned views to declare resource dependencies. Use graph views within the graph that created them. A result returned as a concrete `GPUVector` can be imported into another graph. Encode its producer first and keep the owning compiled graph and any borrowed inputs alive through submission.
 
-A library can offer both forms under the same definition. For example, `gpuEffects` takes named textures on `GPUGraph`. On `GPUCommandGraph`, it takes texture views and can bind temporal history and per-frame uniforms. Use `gpuEffects.commands(props)` when composing a nested command producer, and `gpuEffects.bind(props)` when composing a named step.
+A library can offer both forms under the same definition. For example, `gpuEffects` takes named textures on `GPUGraph`. On `GPUCommandGraph`, it takes texture views and can bind temporal history and per-frame uniforms. Use `gpuEffects.commands(props)` when composing a nested command producer, and `scope.add(gpuEffects, props)` when composing a named scope.
 
 ## Core operations[​](#core-operations "Direct link to Core operations")
 
@@ -72,7 +72,7 @@ const accesses = gpuExpression.getContract(props).values;
 graph.add(gpuExpression, props);
 ```
 
-Here `accesses` contains reads of `x` and `scale` and a write of `scaled`. For a nested body, `gpuExpression.bind(props)` creates the same bound occurrence without adding it to a graph.
+Here `accesses` contains reads of `x` and `scale` and a write of `scaled`. Use `scope.add(gpuExpression, props)` to capture the expression in a detached scope.
 
 ```
 import {GPUGraph, gpuUpload} from '@luma.gl/graph/gpu-graph';
@@ -94,7 +94,7 @@ graph.add(gpuDotProduct, {left: 'x', right: 'y', output: 'total'});
 const compiledGraph = graph.compile(device, {outputs: ['total']});
 ```
 
-Supply `scale` at execution. Multiply-add allocates `y` with the capacity and chunk partition of `x`. Dot product produces a scalar and can consume vectors with different chunk boundaries. Both definitions also accept typed compiler handles. For example, `gpuDotProduct.bind({left: inputVector, right: weightsVector, output: totalScalar})` can be nested in a bounded loop.
+Supply `scale` at execution. Multiply-add allocates `y` with the capacity and chunk partition of `x`. Dot product produces a scalar and can consume vectors with different chunk boundaries. Both definitions also accept typed compiler handles. For example, a bounded loop body can use `scope.add(gpuDotProduct, {left: inputVector, right: weightsVector, output: totalScalar})`.
 
 | `/gpu-graph` definition          | Configuration type                                     |
 | -------------------------------- | ------------------------------------------------------ |
@@ -114,11 +114,11 @@ Supply `scale` at execution. Multiply-add allocates `y` with the capacity and ch
 | `gpuMultiplyAdd`, `gpuDotProduct`         | `GPUMultiplyAddProps`, `GPUDotProductProps`. Both accept named bindings or compiler handles. |
 | `gpuSparseMatVec`                         | `GPUSparseMatVecProps`                                                                       |
 | `gpuRender`                               | `GPURenderProps`                                                                             |
-| `composite`                               | An array of steps and optional `GPUGraphCompositeProps`. Also available from `/gpu-graph`.   |
+| `graph.createScope()`                     | Optional `GPUGraphScopeOptions` for a group ID and diagnostic metadata.                      |
 
-Use `graph.add(definition, props)` for a top-level step in `GPUGraph`. Use `definition.bind(props)` to create a step for a conditional, a loop, a group, or a compatible `GPUSimpleGraph`. Existing constructors with equivalent definitions are deprecated; their returned instance types still describe bound work.
+Use `graph.add(definition, props)` at the top level and `scope.add(definition, props)` within a group, conditional, or loop. Compatible expression and evaluator operations also use `add(definition, props)` on `GPUSimpleGraph`.
 
-Pass operation descriptions directly to `graph.add([...])` to build a sequence. Use `composite.bind(operations, {id, metadata})` when the group needs diagnostic details. Scheduling primitives such as `GPUScan` take concrete resource views and remain in the command API.
+Chain `add()` calls to build a sequence. Create a detached scope with `{id, metadata}` when the group needs diagnostic details. Scheduling primitives such as `GPUScan` take concrete resource views in the command API.
 
 ### When an operation still needs a class[​](#when-an-operation-still-needs-a-class "Direct link to When an operation still needs a class")
 
@@ -253,11 +253,11 @@ The graph manages the intermediate `above` flags. After submission, destroy both
 
 ## Migrating constructor-based programs[​](#migrating-constructor-based-programs "Direct link to Migrating constructor-based programs")
 
-At the top level, use `graph.add(definition, props)`. Inside an array, conditional, or loop, use `definition.bind(props)` to place a step in its parent's body. Keep the original operation IDs to preserve their names in diagnostics.
+Add definitions and props to a graph or scope. Use scopes to group operations for reuse or control flow. Keep operation IDs to preserve their names in diagnostics.
 
 | Deprecated constructor                                                    | Definition                                                                                   |
 | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `GPUCompositeOperation`                                                   | `composite.bind(steps, {id})`                                                                |
+| `GPUCompositeOperation`                                                   | `graph.add(graph.createScope({id}).add(definition, props))`                                  |
 | `GPUConditionalOperation`, `GPULoopOperation`                             | `graph.if()`, `graph.loop()`                                                                 |
 | `GPUGraphScalarLiteral`, `GPUGraphScalarOperation`                        | `gpuScalarLiteral`, then choose `gpuScalarArithmetic` or `gpuScalarCompare` for the operator |
 | `GPUGraphSpMV`, `GPUGraphVectorMADD`, `GPUGraphDotProduct`                | `gpuSparseMatVec`, `gpuMultiplyAdd`, `gpuDotProduct`                                         |

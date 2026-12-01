@@ -31,13 +31,13 @@ graph.addInput('scale', {type: 'scalar', format: 'float32'});
 
 graph.addInput('offset', {type: 'vector', format: 'float32'});
 
-graph.add(gpuExpression.bind({
+graph.add(gpuExpression, {
 
   output: 'transformed',
 
   expression: 'positions * scale + offset'
 
-}));
+});
 
 
 
@@ -88,7 +88,7 @@ The `expression` property accepts a string or the AST returned by math.gl's `par
 ```
 import {parse} from '@math.gl/sql/expressions';
 
-const operation = gpuExpression.bind({
+graph.add(gpuExpression, {
 
   output: 'transformed',
 
@@ -112,15 +112,15 @@ graph.addInput('offsets', {type: 'vector', format: 'float32x3'});
 
 graph.addInput('scale', {type: 'scalar', format: 'float32'});
 
-graph.add(gpuExpression.bind({
+graph.add(gpuExpression, {
 
   output: 'transformed',
 
   expression: 'positions * scale + offsets'
 
-}));
+});
 
-graph.add(gpuExpression.bind({
+graph.add(gpuExpression, {
 
   output: 'indices',
 
@@ -128,7 +128,7 @@ graph.add(gpuExpression.bind({
 
   integerRounding: 'nearest'
 
-}));
+});
 ```
 
 Arithmetic and component-wise math calls operate independently on each component. One-component operands broadcast across the other operand's components; other width mismatches fail at compilation. This includes one-component vector rows: a `float32` vector can supply one weight per row for a `float32x3` vector, with matching row counts and chunk boundaries. Scalar declarations still accept a single numeric binding, which broadcasts across all rows and components.
@@ -148,21 +148,21 @@ Static `.xyzw` selectors choose one to four components per row. `positions.x` re
 ```
 graph.addInput('positions', {type: 'vector', format: 'float32x3'});
 
-graph.add(gpuExpression.bind({
+graph.add(gpuExpression, {
 
   output: 'homogeneous',
 
   expression: 'vec4(positions, 1)'
 
-}));
+});
 
-graph.add(gpuExpression.bind({
+graph.add(gpuExpression, {
 
   output: 'reordered',
 
   expression: 'homogeneous.zyx'
 
-}));
+});
 ```
 
 Constructors infer their component type from their arguments and require matching types. For example, `vec3(ids.xy, uint32(1))` preserves exact uint32 values. Numeric literals are float32, so `vec3(ids.xy, 1)` requires an explicit cast when `ids` is uint32. Existing width-preserving casts apply to constructed rows and selections.
@@ -180,19 +180,19 @@ Use `float32(x)`, `sint32(x)`, and `uint32(x)` for explicit numeric value conver
 ```
 graph.addInput('indices', {type: 'vector', format: 'uint32'});
 
-graph.add(gpuExpression.bind({
+graph.add(gpuExpression, {
 
   output: 'weights',
 
   expression: 'sqrt(float32(indices))'
 
-}));
+});
 ```
 
 Float-to-integer casts default to truncation toward zero and saturate to the destination range. Set `integerRounding: 'nearest'` on an expression operation to round to the nearest integer, with exact half-way ties away from zero, before saturation:
 
 ```
-graph.add(gpuExpression.bind({
+graph.add(gpuExpression, {
 
   output: 'indices',
 
@@ -200,7 +200,7 @@ graph.add(gpuExpression.bind({
 
   integerRounding: 'nearest' // default: 'truncate'
 
-}));
+});
 ```
 
 The option applies to every float-to-integer cast in that operation, including nested casts. Different operations in the same graph can select different modes. It does not change integer-to-integer casts, conversion to float32, or arithmetic. Both backends use the same rounding rule; for example, nearest maps `-1.5` to `-2` and `1.5` to `2` before saturation. Integer-to-integer casts also saturate; they do not reinterpret bits or wrap. Converting integers to float32 may lose precision. Integer input bindings must be integral and in range. Arithmetic and float32 math calls require float32 operands, so `uint32(x) + 1` requires an explicit conversion back to float32 in this initial subset.
@@ -231,15 +231,15 @@ graph.addInput('positions', {type: 'vector', format: 'float32x3'});
 
 graph.addInput('epsilon', {type: 'scalar', format: 'float32'});
 
-graph.add(gpuExpression.bind({output: 'distance', expression: 'length(positions)'}));
+graph.add(gpuExpression, {output: 'distance', expression: 'length(positions)'});
 
-graph.add(gpuExpression.bind({
+graph.add(gpuExpression, {
 
   output: 'direction',
 
   expression: 'positions / (distance + epsilon)'
 
-}));
+});
 ```
 
 The positive `epsilon` keeps the denominator nonzero. The result approaches unit length for positions whose magnitude is large relative to epsilon; zero positions remain zero.
@@ -273,13 +273,13 @@ graph.addInput('selectedId', {type: 'scalar', format: 'uint32'});
 
 graph.addInput('colors', {type: 'vector', format: 'float32x4'});
 
-graph.add(gpuExpression.bind({
+graph.add(gpuExpression, {
 
   output: 'highlighted',
 
   expression: 'select(equalAll(ids, selectedId), vec4(1, 1, 0, 1), colors)'
 
-}));
+});
 ```
 
 Component-wise example: `select(vec3(0, -2, 0.5), vec3(10), vec3(20))` produces `vec3(20, 10, 10)`. Selecting integer branches preserves their type and precision; use `uint32(0)` instead of the float32 literal `0` for an integer fallback.
@@ -331,7 +331,7 @@ const output = graph.compiler.vector('output', 'float32');
 
 const scale = graph.compiler.scalar('scale', 'float32');
 
-graph.add(gpuExpression.bind({output: 'transformed', expression: 'input * scale'}));
+graph.add(gpuExpression, {output: 'transformed', expression: 'input * scale'});
 
 graph.add(gpuMultiplyAdd, {input: transformed, scale, addend: input, output});
 

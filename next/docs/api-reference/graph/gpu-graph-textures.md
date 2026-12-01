@@ -15,7 +15,7 @@ const graph = new GPUGraph();
 
 graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
 
-graph.add(gpuCopy.bind({input: 'image', output: 'result'}));
+graph.add(gpuCopy, {input: 'image', output: 'result'});
 
 
 

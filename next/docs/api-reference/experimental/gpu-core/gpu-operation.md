@@ -43,4 +43,4 @@ Existing graph-bound primitives can be scheduled directly with `graph.add(primit
 
 `graph.if()` and `graph.loop()` capture structured control flow. WebGPU lowers GPU predicates using indirect dispatch and bounded loops using repeated commands; compiler support nodes remain unconditional.
 
-A producer can return child producers or nested arrays from `getCommandNodes(graph)`. Both builders expand these execution nodes in order. Use `composite.bind(...)` to preserve a named semantic hierarchy for inspection.
+A producer can return child producers or nested arrays from `getCommandNodes(graph)`. Both builders expand these execution nodes in order. Use `graph.createScope({id})` and `graph.add(scope)` to preserve a named semantic hierarchy for inspection.

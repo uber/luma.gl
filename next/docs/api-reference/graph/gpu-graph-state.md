@@ -23,13 +23,11 @@ graph.addInput('factor', {type: 'scalar', format: 'float32'});
 
 graph.addState('positions', {type: 'vector', format: 'float32x2'});
 
-graph.add([
+graph
 
-  gpuExpression.bind({output: 'nextPositions', expression: 'positions * factor'}),
+  .add(gpuExpression, {output: 'nextPositions', expression: 'positions * factor'})
 
-  gpuCopy.bind({input: 'nextPositions', target: 'positions'})
-
-]);
+  .add(gpuCopy, {input: 'nextPositions', target: 'positions'});
 
 const compiledGraph = graph.compile(device, {outputs: ['positions']});
 

@@ -24,13 +24,11 @@ graph.addInput('scale', {type: 'scalar', format: 'float32'});
 
 
 
-graph.add([
+graph
 
-  gpuExpression.bind({output: 'scaled', expression: 'positions * scale'}),
+  .add(gpuExpression, {output: 'scaled', expression: 'positions * scale'})
 
-  gpuExpression.bind({output: 'lengths', expression: 'length(scaled)'})
-
-]);
+  .add(gpuExpression, {output: 'lengths', expression: 'length(scaled)'});
 
 
 

@@ -8,7 +8,15 @@ For portable fullscreen image processing on WebGPU, use [`gpuDrawFullscreen`](ht
 
 Built-in reusable operations include [gpuUpload and gpuCopy](https://luma.gl/next/docs/api-reference/graph/gpu-transfer-operations.md), which also work in reusable SimpleGraph, and WebGPU [gpuCompact](https://luma.gl/next/docs/api-reference/graph/gpu-compaction-operation.md), which produces capacity and a GPU logical count.
 
-Existing code can migrate from the deprecated `GPUCompactionOperation` constructor to `graph.add(gpuCompact, props)` or `gpuCompact.bind(props)`.
+Add a compaction with `graph.add(gpuCompact, props)`. The same call works on a child scope.
+
+```
+const filter = graph.createScope({id: 'filter'}).add(gpuCompact, props);
+
+graph.add(filter);
+```
+
+A scope is an ordered group of operations in its graph. `add(scope)` captures the current steps and preserves the group in the operation tree. You can also pass it as an [`if()` or `loop()` body](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-control-flow-operation.md#build-a-body-separately).
 
 ## At a glance
 
@@ -32,7 +40,7 @@ GPUGraph                       semantic / portable
 
   GPUGraphOperationInstance
 
-  composite
+  named scopes
 
   if
 
@@ -246,19 +254,17 @@ graph.addInput('weights', {type: 'vector', format: 'float32'});
 
 graph.addInput('selection', {type: 'vector', format: 'uint32'});
 
-graph.add([
+graph
 
-  gpuGroupAggregate.bind({
+  .add(gpuGroupAggregate, {
 
     keys: 'keys', values: 'weights', mask: 'selection',
 
     output: 'groups', groupCount: 100, operation: 'sum'
 
-  }),
+  })
 
-  gpuReduce.bind({input: 'groups', output: 'domain', operation: 'extent'})
-
-]);
+  .add(gpuReduce, {input: 'groups', output: 'domain', operation: 'extent'});
 
 const compiledGraph = graph.compile(device, {outputs: ['groups', 'domain']});
 

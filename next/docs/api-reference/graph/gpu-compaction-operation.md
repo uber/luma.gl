@@ -54,7 +54,7 @@ compiledGraph.destroy();
 
 The accepted rows occupy one **global prefix** across the output's existing chunks, in source order. A chunk boundary is not a selection boundary. Input and flag chunk partitions may differ. Empty input writes count zero. Unwritten capacity beyond the count is unspecified and must not be treated as valid data.
 
-Use `gpuCompact.bind(props)` when compaction is the body of a conditional or loop. The `GPUCompactionOperation` constructor is deprecated.
+Use `scope.add(gpuCompact, props)` to add compaction to a conditional or loop body.
 
 ## Capacity and logical count[​](#capacity-and-logical-count "Direct link to Capacity and logical count")
 

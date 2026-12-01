@@ -86,7 +86,7 @@ const graph = new GPUSimpleGraph();
 
 graph.addInput('source', {type: 'vector', format: 'float32'});
 
-graph.add(cpuCallback.bind({
+graph.add(cpuCallback, {
 
   id: 'double', inputs: {values: 'source'},
 
@@ -106,7 +106,7 @@ graph.add(cpuCallback.bind({
 
   }
 
-}));
+});
 
 const compiledGraph = graph.compile(device, {
 
@@ -227,17 +227,17 @@ This first API accepts non-null Float32 xy/xyz point rows. Null filtering and li
 
 ## API and lifetime reference[​](#api-and-lifetime-reference "Direct link to API and lifetime reference")
 
-| API                                                                   | Contract                                                                                                                                                                                                                |
-| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `new CPUData({buffer, format, length, ...layout})`                    | Borrow one buffer/view. Supplied byteOffset is relative to the view; stored byteOffset is absolute in its underlying buffer. Optional stride, flattened count, offsets and bitmap describe storage.                     |
-| `new CPUVector({name?, format, data})`                                | Preserve ordered compatible chunks. CPU memory is garbage-collected; no destroy method.                                                                                                                                 |
-| `cpuCallback.bind({id, inputs, outputs, execute})`                    | Named reads and typed results. Callback receives scalars or CPU snapshots with chunks/pack(); returns typed arrays or explicit chunks, synchronously or asynchronously. Dynamic output lengths resolve after execution. |
-| `compile(device, {outputs, outputLocations})`                         | Select escaped results. Omitted location means GPU. Descriptor selections infer CPU result types from the requested locations.                                                                                          |
-| `gpuProjectCoordinates.bind({id, input, output, format, projection})` | Flat Float32 xy/xyz forward projection. Copies inputs and awaits the transform; CRS/loading/axis semantics remain caller-owned.                                                                                         |
-| `new CoordinateProjectionGraph(device, {format, projection})`         | Compile the point preparation pipeline. `run(source)` returns independent `{positions, destroy()}` results.                                                                                                             |
-| `projectArrowCoordinates(pipeline, arrowVector)`                      | Adapt Arrow coordinate chunks into that same pipeline.                                                                                                                                                                  |
-| `makeGPUVectorFromCPUVector(device, source, options?)`                | Explicit transfer preserving metadata/chunks. GPU result owns buffers. Index usage infers compatible uint16/uint32 type; incompatible types are rejected.                                                               |
-| `makeCPUVectorFromGPUVector(source)`                                  | Async explicit readback preserving list offsets and parent validity in returned CPU chunks.                                                                                                                             |
+| API                                                                         | Contract                                                                                                                                                                                            |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `new CPUData({buffer, format, length, ...layout})`                          | Borrow one buffer/view. Supplied byteOffset is relative to the view; stored byteOffset is absolute in its underlying buffer. Optional stride, flattened count, offsets and bitmap describe storage. |
+| `new CPUVector({name?, format, data})`                                      | Preserve ordered compatible chunks. CPU memory is garbage-collected; no destroy method.                                                                                                             |
+| `graph.add(cpuCallback, {id, inputs, outputs, execute})`                    | Named reads and typed results. The callback receives scalars or CPU snapshots with chunks and can return typed arrays or explicit chunks. Dynamic output lengths resolve after execution.           |
+| `compile(device, {outputs, outputLocations})`                               | Select escaped results. Omitted location means GPU. Descriptor selections infer CPU result types from the requested locations.                                                                      |
+| `graph.add(gpuProjectCoordinates, {id, input, output, format, projection})` | Flat Float32 xy/xyz forward projection. Copies inputs and awaits the transform. The caller sets the CRS, loading, and axis conventions.                                                             |
+| `new CoordinateProjectionGraph(device, {format, projection})`               | Compile the point preparation pipeline. `run(source)` returns independent `{positions, destroy()}` results.                                                                                         |
+| `projectArrowCoordinates(pipeline, arrowVector)`                            | Adapt Arrow coordinate chunks into that same pipeline.                                                                                                                                              |
+| `makeGPUVectorFromCPUVector(device, source, options?)`                      | Explicit transfer preserving metadata/chunks. GPU result owns buffers. Index usage infers compatible uint16/uint32 type; incompatible types are rejected.                                           |
+| `makeCPUVectorFromGPUVector(source)`                                        | Async explicit readback preserving list offsets and parent validity in returned CPU chunks.                                                                                                         |
 
 Graph inputs are borrowed. Selected GPU outputs belong to the caller; release them after consumers finish. Unselected GPU intermediates belong to the invocation and are released on success or failure. Destroying a compiled graph does not destroy previously returned selected outputs. An active CPU invocation retains its executor until it settles; concurrent CPU runs and destruction during a run are rejected. Failed callbacks reject the run and permit retry. Destroy each compiled program when it is no longer used.
 
