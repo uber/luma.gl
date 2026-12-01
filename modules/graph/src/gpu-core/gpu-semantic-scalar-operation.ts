@@ -4,7 +4,7 @@
 
 import type {GPUGraphOperation} from './gpu-operation-definition';
 import type {GPUGraphOperationContract} from './gpu-operation-contract';
-import type {GPUGraphOperationInstance, GPUOperationMetadata} from './gpu-operation';
+import type {GPUGraphOperationInstance, GPUGraphOperationMetadata} from './gpu-operation';
 import type {GPUGraphScalar} from './gpu-graph-value';
 import type {
   GPUScalarArithmeticOperation,
@@ -29,7 +29,7 @@ export class GPUGraphScalarOperation implements GPUGraphOperationInstance {
   readonly left: GPUGraphScalar;
   readonly right?: GPUGraphScalar;
   readonly output: GPUGraphScalar;
-  readonly metadata: GPUOperationMetadata;
+  readonly metadata: GPUGraphOperationMetadata;
 
   /** @deprecated Use `gpuScalarArithmetic` or `gpuScalarCompare` with graph.add() or .bind(). */
   constructor(props: {

@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {type GPUCommandGraph, GPUGraphVectorView} from './gpu-command-graph';
-import type {GPUCommandGraphNode, GPUCommandNodeProducer} from './gpu-command-node';
+import type {GPUCommandGraphNode, GPUCommandGraphNodeProducer} from './gpu-command-node';
 import {createTransientView, createTransientVectorView} from './graph-data-view-utils';
 import {GPUAdaptiveSpMV, type GPUAdaptiveSpMVProps} from './gpu-adaptive-spmv';
 import {GPUJacobiPreconditioner} from './gpu-jacobi-preconditioner';
@@ -89,7 +89,7 @@ export class GPUJacobiPCG {
       residualSquared = scalar('residual-squared');
     const active = createGPUScalar(graph, `${this.id}-active`, 'uint32');
     const breakdown = createGPUScalar(graph, `${this.id}-breakdown`, 'uint32');
-    const add = (primitive: GPUCommandNodeProducer<Parameters>, gated = false) => {
+    const add = (primitive: GPUCommandGraphNodeProducer<Parameters>, gated = false) => {
       const commands = primitive.getCommandNodes(graph);
       nodes.push(...(gated ? gateGPUCommandNodes(graph, commands, active) : commands));
     };

@@ -5,7 +5,7 @@
 
 import {
   lowerDispatchCommand,
-  type GPUDispatchNode,
+  type GPUGraphDispatchNode,
   type GPUGraphDispatchBufferBinding
 } from '../gpu-core/gpu-declarative-command';
 import type {GPUGraphDataView} from '../gpu-core/gpu-command-graph-types';
@@ -48,7 +48,7 @@ type GraphAlgorithmPass = {
 /** Keep group-zero binding order consistent with the generated WGSL declarations. */
 export function getGraphAlgorithmDispatch<Parameters>(
   props: GraphAlgorithmPass
-): GPUDispatchNode<Parameters> {
+): GPUGraphDispatchNode<Parameters> {
   const {x, y, z} = props.dispatchLayout;
   return {
     type: 'compute',

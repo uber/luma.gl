@@ -8,7 +8,7 @@ import {GPUDataEvaluator} from './operation/gpu-data-evaluator';
 import {GPUVectorEvaluator} from './operation/gpu-vector-evaluator';
 import {Operation} from './operation/operation';
 import {type GPUEvaluationScope} from './operation/gpu-evaluation-scope';
-import type {GPUGraphOperationInstance, GPUOperationMetadata} from '../gpu-core/gpu-operation';
+import type {GPUGraphOperationInstance, GPUGraphOperationMetadata} from '../gpu-core/gpu-operation';
 import type {GPUSimpleGraphEvaluator} from './gpu-simple-graph-operation';
 
 /** CPU upload recipe. Data is borrowed until the first run; subsequent runs use cached results. */
@@ -30,7 +30,7 @@ export class GPUSimpleGraphUploadOperation implements GPUGraphOperationInstance 
   constructor(readonly props: GPUSimpleGraphUploadProps) {
     this.id = props.id;
   }
-  get metadata(): GPUOperationMetadata {
+  get metadata(): GPUGraphOperationMetadata {
     return {outputs: [{name: this.id, kind: 'vector'}]};
   }
 }
@@ -42,7 +42,7 @@ export class GPUSimpleGraphCopyOperation implements GPUGraphOperationInstance {
   constructor(readonly props: {id: string; input: string}) {
     this.id = props.id;
   }
-  get metadata(): GPUOperationMetadata {
+  get metadata(): GPUGraphOperationMetadata {
     return {
       inputs: [{name: this.props.input, kind: 'vector'}],
       outputs: [{name: this.id, kind: 'vector'}]

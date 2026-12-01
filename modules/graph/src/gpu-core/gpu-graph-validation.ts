@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {GPUGraph} from './gpu-graph';
-import {GPUOperationContracts, resolveGPUGraphDeclarations} from './gpu-graph-declarations';
+import {GPUGraphOperationContracts, resolveGPUGraphDeclarations} from './gpu-graph-declarations';
 import {validateGPUOperationContract} from './gpu-operation-contract';
 import {
   GPUCompositeOperation,
@@ -28,7 +28,7 @@ export function validateGPUGraph(
   program: GPUGraph,
   bindings: GPUGraphBindings = {}
 ): GPUGraphValidationReport {
-  const contracts = new GPUOperationContracts();
+  const contracts = new GPUGraphOperationContracts();
   try {
     program = resolveGPUGraphDeclarations(program, contracts);
   } catch (error) {
@@ -50,7 +50,7 @@ export function validateGPUGraph(
 export function validateResolvedGraph(
   program: GPUGraph,
   bindings: GPUGraphBindings,
-  contracts: GPUOperationContracts
+  contracts: GPUGraphOperationContracts
 ): GPUGraphValidationReport {
   const issues: GPUGraphValidationIssue[] = [];
   for (const scalar of program.scalars) {

@@ -13,7 +13,7 @@ import {
   type GPUCommandGraphComputeNode,
   type GPUCommandGraphContribution,
   type GPUCommandGraphContributor,
-  type GPUCommandNodeProducer,
+  type GPUCommandGraphNodeProducer,
   type GPUCommandGraphRenderNode,
   type GPURenderOperationResources,
   type GPUGraph,
@@ -186,7 +186,7 @@ export const gpuEffects = {
 
 function bindEffectCommands<Frame = void, Options extends readonly unknown[] = readonly unknown[]>(
   props: GraphEffectsProps<Frame, Options>
-): GPUCommandNodeProducer<Frame> {
+): GPUCommandGraphNodeProducer<Frame> {
   return new GPUCommandEffectOperation(props);
 }
 

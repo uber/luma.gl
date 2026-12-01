@@ -4,7 +4,7 @@
 
 import type {GPUGraphOperation} from './gpu-operation-definition';
 import type {GPUGraphOperationContract} from './gpu-operation-contract';
-import type {GPUGraphOperationInstance, GPUOperationMetadata} from './gpu-operation';
+import type {GPUGraphOperationInstance, GPUGraphOperationMetadata} from './gpu-operation';
 import type {GPUGraphVector} from './gpu-graph-value';
 import type {GPUSpMVRowStatistics, GPUSpMVStrategyId} from './gpu-spmv-strategy';
 
@@ -66,7 +66,7 @@ export class GPUGraphSpMV implements GPUGraphOperationInstance {
   }
   readonly type = 'spmv';
   readonly id: string;
-  readonly metadata: GPUOperationMetadata;
+  readonly metadata: GPUGraphOperationMetadata;
   /** @deprecated Use `graph.add(gpuSparseMatVec, props)` or `gpuSparseMatVec.bind(props)`. */
   constructor(readonly props: GPUSparseMatVecProps) {
     this.id = props.id ?? 'gpu-spmv';

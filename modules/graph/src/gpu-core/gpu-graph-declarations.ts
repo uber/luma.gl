@@ -26,7 +26,7 @@ import {
 export const compiledOperationContracts = Symbol();
 
 /** Contracts belong to one compilation, including its later binding-dependent lowering. @internal */
-export class GPUOperationContracts {
+export class GPUGraphOperationContracts {
   private readonly contracts = new Map<GPUGraphStep, GPUGraphOperationContract | undefined>();
 
   get(operation: GPUGraphStep): GPUGraphOperationContract | undefined {
@@ -42,7 +42,7 @@ export class GPUOperationContracts {
 /** Resolve operation-owned logical results without modifying the authored graph. @internal */
 export function resolveGPUGraphDeclarations(
   source: GPUGraph,
-  contracts = new GPUOperationContracts()
+  contracts = new GPUGraphOperationContracts()
 ): GPUGraph {
   const program = source.clone();
   const values = new Map(

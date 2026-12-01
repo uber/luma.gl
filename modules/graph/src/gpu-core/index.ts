@@ -129,8 +129,8 @@ export {
 } from './graph-data-view-utils';
 export type {
   GPUScalarFormat,
-  GraphDataViewBinding,
-  GraphDataViewBindingRange
+  GPUGraphDataViewBinding,
+  GPUGraphDataViewBindingRange
 } from './graph-data-view-utils';
 export {
   getBoundedDispatchLayout,
@@ -569,10 +569,10 @@ export {
   gpuCommandGraphContribution
 } from './gpu-command-node';
 export type {
-  GPUGraphNode,
+  GPUCommandGraphEntry,
   GPUCommandGraphContribution,
   GPUCommandGraphContributor,
-  GPUCommandNodeProducer
+  GPUCommandGraphNodeProducer
 } from './gpu-command-node';
 export {
   getGPUOperationTree,
@@ -581,18 +581,18 @@ export {
 } from './gpu-operation';
 export type {
   GPUGraphOperationInstance,
-  GPUOperationConstraints,
-  GPUOperationLike,
-  GPUOperationMetadata,
-  GPUOperationResource,
-  GPUOperationTree,
-  GPUOperationWorkload,
+  GPUGraphOperationConstraints,
+  GPUGraphOperationLike,
+  GPUGraphOperationMetadata,
+  GPUGraphOperationResource,
+  GPUGraphOperationTree,
+  GPUGraphOperationWorkload,
   GPUGraphStep,
   GPUGraphCommandProducer
 } from './gpu-operation';
 export {gpuIf, gpuLoop, isGPUControlFlowOperation} from './gpu-control-flow-operation';
 export type {GPUIfProps, GPULoopProps} from './gpu-control-flow-operation';
-export type {GPUControlFlowLowering, GPUOperationPredicate} from './gpu-control-flow-operation';
+export type {GPUGraphControlFlowLowering, GPUGraphPredicate} from './gpu-control-flow-operation';
 export {composite, GPUGraph} from './gpu-graph';
 export type {GPUGraphCompositeProps} from './gpu-graph';
 export {
@@ -709,7 +709,7 @@ export type {GPUGroupAggregateProps, GPUReduceProps} from './gpu-semantic-aggreg
 export {GPUCommandGraphSubmissionPacer} from './gpu-command-graph-submission-pacer';
 export type {GPUCommandGraphSubmissionPacerProps} from './gpu-command-graph-submission-pacer';
 
-export type {GPUFullscreenDrawNode} from './gpu-fullscreen-command';
+export type {GPUGraphFullscreenDrawNode} from './gpu-fullscreen-command';
 export {GPURenderInputs} from './gpu-render-inputs';
 export type {GPURenderInputsProps} from './gpu-render-inputs';
 
@@ -733,4 +733,8 @@ export type {
 export {bindOperation} from './gpu-operation-definition';
 export type {GPUGraphOperation, GPUGraphOperationBindings} from './gpu-operation-definition';
 
-export type {GPUCopyRowsNode, GPUCopyTextureNode, GPUDispatchNode} from './gpu-declarative-command';
+export type {
+  GPUGraphCopyRowsNode,
+  GPUGraphCopyTextureNode,
+  GPUGraphDispatchNode
+} from './gpu-declarative-command';

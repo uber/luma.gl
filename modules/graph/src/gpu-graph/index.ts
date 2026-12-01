@@ -115,7 +115,7 @@ export {gpuCommandGraphContribution} from '../gpu-core/gpu-command-node';
 export type {
   GPUCommandGraphContribution,
   GPUCommandGraphContributor,
-  GPUGraphNode
+  GPUCommandGraphEntry
 } from '../gpu-core/gpu-command-node';
 export type {
   GPUGraphStep,
@@ -142,7 +142,7 @@ export type {GPUCPUArray, GPUCPUVector, GPUCPUResult} from '../gpu-core/gpu-cpu-
 
 export {gpuGroupAggregate, gpuReduce} from '../gpu-core/gpu-semantic-aggregation-operation';
 
-export type {GPUFullscreenDrawNode} from '../gpu-core/gpu-fullscreen-command';
+export type {GPUGraphFullscreenDrawNode} from '../gpu-core/gpu-fullscreen-command';
 export {GPURenderInputs} from '../gpu-core/gpu-render-inputs';
 export type {GPURenderInputsProps} from '../gpu-core/gpu-render-inputs';
 
@@ -199,7 +199,7 @@ export {gpuCommand} from '../gpu-core/gpu-command-operation';
 
 export type {GPUCommandProps, GPUCommandContext} from '../gpu-core/gpu-command-operation';
 
-export type {GPUCommandNodeProducer} from '../gpu-core/gpu-command-node';
+export type {GPUCommandGraphNodeProducer} from '../gpu-core/gpu-command-node';
 
 export {GPUGraphFrame, GPUGraphFrameHistory} from '../gpu-core/gpu-graph-frame-history';
 
@@ -232,7 +232,7 @@ export {gpuIf, gpuLoop} from '../gpu-core/gpu-control-flow-operation';
 export type {
   GPUIfProps,
   GPULoopProps,
-  GPUOperationPredicate
+  GPUGraphPredicate
 } from '../gpu-core/gpu-control-flow-operation';
 export {gpuScalarLiteral} from '../gpu-core/gpu-semantic-state-operation';
 export type {GPUScalarLiteralProps} from '../gpu-core/gpu-semantic-state-operation';
@@ -294,7 +294,7 @@ export type {DrawCommandBufferProps} from '../gpu-core/draw-command-buffer';
 export type {DispatchCommandBufferProps} from '../gpu-core/dispatch-command-buffer';
 
 export type {
-  GPUCopyRowsNode,
-  GPUCopyTextureNode,
-  GPUDispatchNode
+  GPUGraphCopyRowsNode,
+  GPUGraphCopyTextureNode,
+  GPUGraphDispatchNode
 } from '../gpu-core/gpu-declarative-command';

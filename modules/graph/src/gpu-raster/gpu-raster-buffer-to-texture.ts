@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUDispatchNode} from '../gpu-core/gpu-declarative-command';
+import type {GPUGraphDispatchNode} from '../gpu-core/gpu-declarative-command';
 import type {
   GPUCommandGraph,
   GPUGraphDataView,
@@ -144,7 +144,7 @@ export class GPURasterBufferToTexture<
       this.height,
       this.id
     );
-    const bindings: GPUDispatchNode['command']['bindings'][number][] = [
+    const bindings: GPUGraphDispatchNode['command']['bindings'][number][] = [
       {name: 'inputValues', buffer: this.input.storage.values, usage: 'storage-read'},
       {name: 'outputTexture', texture: this.output, usage: 'storage-write'}
     ];

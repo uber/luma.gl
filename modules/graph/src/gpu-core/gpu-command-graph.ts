@@ -52,7 +52,7 @@ import {
   gpuCommandGraphContribution,
   type GPUCommandGraphContribution,
   type GPUCommandGraphContributor,
-  type GPUGraphNode
+  type GPUCommandGraphEntry
 } from './gpu-command-node';
 import type {GPUCommandGraphAutotuner} from './gpu-command-graph-autotuner';
 
@@ -948,14 +948,16 @@ export class GPUCommandGraphBuilder<Parameters = void> {
   }
 
   /** Expands groups and primitives, scheduling concrete command nodes in depth-first order. */
-  add(node: GPUGraphNode<Parameters>): this;
+  add(node: GPUCommandGraphEntry<Parameters>): this;
   /** Adds configured work and takes ownership of its contribution. */
   add<Options extends {id: string}>(
     contributor: GPUCommandGraphContributor<Parameters, Options>,
     options: Options
   ): this;
   add<Options extends {id: string}>(
-    ...args: [GPUGraphNode<Parameters>] | [GPUCommandGraphContributor<Parameters, Options>, Options]
+    ...args:
+      | [GPUCommandGraphEntry<Parameters>]
+      | [GPUCommandGraphContributor<Parameters, Options>, Options]
   ): this {
     this.assertMutable();
     if (args.length === 2) {

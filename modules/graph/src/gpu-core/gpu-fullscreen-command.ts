@@ -33,7 +33,7 @@ struct GraphShaderPassVertex {
 type FullscreenFragment = {source: string; entryPoint?: string; shaderLayout?: ShaderLayout};
 
 /** Declare a WebGPU fullscreen triangle using graph-owned attachments and named resource bindings. */
-export type GPUFullscreenDrawNode<Parameters = void> = Pick<
+export type GPUGraphFullscreenDrawNode<Parameters = void> = Pick<
   GPUCommandGraphRenderNode<Parameters>,
   | 'type'
   | 'id'
@@ -67,7 +67,7 @@ export function lowerFullscreenDraw<Parameters>({
   pass,
   attachments: targets,
   ...node
-}: GPUFullscreenDrawNode<Parameters>): GPUCommandGraphRenderNode<Parameters> {
+}: GPUGraphFullscreenDrawNode<Parameters>): GPUCommandGraphRenderNode<Parameters> {
   const attachments = {
     colorAttachments: [...targets.colorAttachments],
     resolveTargets: targets.resolveTargets && [...targets.resolveTargets],

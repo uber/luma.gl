@@ -15,7 +15,7 @@ import type {GPUScalar} from './gpu-scalar';
 import type {GPUGraphOperationInstance} from './gpu-operation';
 import type {GPUGraphOperationContract} from './gpu-operation-contract';
 import type {GPUGraphOperationLoweringContext} from './gpu-graph-lowering';
-import type {GPUGraphNode} from './gpu-command-node';
+import type {GPUCommandGraphEntry} from './gpu-command-node';
 
 export type GPUCommandContext<Parameters = void> = {
   graph: GPUCommandGraph<Parameters>;
@@ -31,7 +31,7 @@ export type GPUCommandProps<Parameters = void> = {
   ports: Readonly<Record<string, string>>;
   contract: GPUGraphOperationContract;
   /** Called for each lowering with this execution's resolved resources. */
-  createNodes(context: GPUCommandContext<Parameters>): GPUGraphNode<Parameters>;
+  createNodes(context: GPUCommandContext<Parameters>): GPUCommandGraphEntry<Parameters>;
 };
 
 /** Adapts command-node producers to the logical value contracts of GPUGraph. */

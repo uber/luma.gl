@@ -39,7 +39,7 @@ export type GPUGraphPortOperation = WithFields<'inputs' | 'outputs' | 'lower'>;
 /** @internal */
 export type GPUGraphConfiguredOperation = WithFields<'bind'>;
 /** @internal Valid authoring forms for graph.add. */
-export type GraphOperationDefinition = GPUGraphPortOperation | GPUGraphConfiguredOperation;
+export type GPUGraphOperationDefinition = GPUGraphPortOperation | GPUGraphConfiguredOperation;
 
 /** Names required by a single use of a declarative operation. */
 export type GPUGraphOperationBindings<Definition extends GPUGraphPortOperation> = Readonly<

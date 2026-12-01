@@ -17,9 +17,9 @@ import type {GPUGraphTextureViewProps} from './gpu-command-graph';
 import {
   GPUCompositeOperation,
   getGPUOperationTree,
-  type GPUOperationLike,
-  type GPUOperationMetadata,
-  type GPUOperationTree,
+  type GPUGraphOperationLike,
+  type GPUGraphOperationMetadata,
+  type GPUGraphOperationTree,
   type GPUGraphStep
 } from './gpu-operation';
 import {
@@ -39,7 +39,7 @@ import {
 
 import {
   bindOperation,
-  type GraphOperationDefinition,
+  type GPUGraphOperationDefinition,
   type GPUGraphOperation,
   type GPUGraphOperationBindings,
   type GPUGraphPortOperation,
@@ -48,7 +48,7 @@ import {
 
 type ConfiguredArguments = [definition: GPUGraphConfiguredOperation, ...configuration: never[]];
 type AddArguments =
-  | [GPUOperationLike]
+  | [GPUGraphOperationLike]
   | [GPUGraphPortOperation, Readonly<Record<string, string>>]
   | ConfiguredArguments;
 
@@ -82,7 +82,7 @@ export class GPUGraph {
     this.id = props.id ?? 'gpu-program';
   }
   /** Add a bound step, bind a port definition, or configure a reusable operation. */
-  add<Operation extends GPUOperationLike | GraphOperationDefinition>(
+  add<Operation extends GPUGraphOperationLike | GPUGraphOperationDefinition>(
     operation: Operation,
     ...configuration: Operation extends GPUGraphConfiguredOperation
       ? Parameters<NoInfer<Operation>['bind']>
@@ -238,21 +238,21 @@ export class GPUGraph {
   get operations(): readonly GPUGraphStep[] {
     return Object.freeze([...this.programOperations]);
   }
-  get operationTree(): readonly GPUOperationTree[] {
+  get operationTree(): readonly GPUGraphOperationTree[] {
     return Object.freeze(this.programOperations.map(getGPUOperationTree));
   }
   private assertValueId(id: string): void {
     if (this.programScalars.has(id) || this.programVectors.has(id) || this.programTextures.has(id))
       throw new Error(`${this.id} value "${id}" already exists`);
   }
-  private addOperationLike(operation: GPUOperationLike): void {
+  private addOperationLike(operation: GPUGraphOperationLike): void {
     if (Array.isArray(operation)) {
       for (const child of operation) this.addOperationLike(child);
       return;
     }
     this.programOperations.push(operation as GPUGraphStep);
   }
-  private assertOperationLike(operation: GPUOperationLike): void {
+  private assertOperationLike(operation: GPUGraphOperationLike): void {
     if (Array.isArray(operation)) {
       for (const child of operation) this.assertOperationLike(child);
       return;
@@ -262,7 +262,7 @@ export class GPUGraph {
   }
 }
 /** Optional diagnostics for a named group of bound steps. */
-export type GPUGraphCompositeProps = {id?: string; metadata?: GPUOperationMetadata};
+export type GPUGraphCompositeProps = {id?: string; metadata?: GPUGraphOperationMetadata};
 
 export const composite = {
   type: 'composite',

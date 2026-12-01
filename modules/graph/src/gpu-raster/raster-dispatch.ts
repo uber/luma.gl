@@ -3,10 +3,10 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
-import type {GPUDispatchNode} from '../gpu-core/gpu-declarative-command';
+import type {GPUGraphDispatchNode} from '../gpu-core/gpu-declarative-command';
 import {assertRasterStorageBindingFits} from './raster-utils';
 
-export type RasterDispatchBinding = GPUDispatchNode['command']['bindings'][number];
+export type RasterDispatchBinding = GPUGraphDispatchNode['command']['bindings'][number];
 
 export type RasterStorageBinding = {
   name: string;
@@ -35,7 +35,7 @@ export function addRasterDispatch<Parameters>(
     return {name, buffer: view, usage};
   });
   const source = makeShader(locations);
-  const command: GPUDispatchNode<Parameters>['command'] =
+  const command: GPUGraphDispatchNode<Parameters>['command'] =
     'buffer' in dispatch
       ? {
           op: 'dispatchIndirect',

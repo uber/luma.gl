@@ -14,7 +14,7 @@ import type {
   GPUGraphTexture,
   GPUGraphTextureViewRef
 } from './gpu-graph-value';
-import type {GPUOperationPredicate} from './gpu-control-flow-operation';
+import type {GPUGraphPredicate} from './gpu-control-flow-operation';
 import type {GPUGraphOperationInstance, GPUGraphStep} from './gpu-operation';
 export type GPUGraphBackendCapabilities = {
   backend: string;
@@ -32,7 +32,7 @@ export type GPUGraphOperationLoweringContext<Parameters = void> = {
   graph: GPUCommandGraph<Parameters>;
   capabilities: GPUGraphBackendCapabilities;
   lower: (operation: GPUGraphStep) => void;
-  lowerConditional: (predicate: GPUOperationPredicate, operation: GPUGraphStep) => void;
+  lowerConditional: (predicate: GPUGraphPredicate, operation: GPUGraphStep) => void;
   resolveScalar: <T extends 'float32' | 'uint32' | 'sint32'>(
     scalar: GPUGraphScalar<T> | string
   ) => GPUScalar<T>;

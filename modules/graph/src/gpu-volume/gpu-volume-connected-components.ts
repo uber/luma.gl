@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {Buffer} from '@luma.gl/core';
-import type {GPUDispatchNode} from '../gpu-core/gpu-declarative-command';
+import type {GPUGraphDispatchNode} from '../gpu-core/gpu-declarative-command';
 import type {
   GPUCommandGraph,
   GPUGraphBufferUsage,
@@ -528,7 +528,7 @@ function addComponentPass<Parameters>(
     return {name, buffer: view, usage};
   });
   const source = makeShader(locations);
-  const command: GPUDispatchNode<Parameters>['command'] =
+  const command: GPUGraphDispatchNode<Parameters>['command'] =
     'buffer' in dispatch
       ? {
           op: 'dispatchIndirect',

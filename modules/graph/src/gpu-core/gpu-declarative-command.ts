@@ -19,7 +19,7 @@ import {encodeTextureCopy} from './gpu-texture-copy';
 import {getViewBinding} from './graph-data-view-utils';
 
 /** Copy equally sized rows between two fixed-width graph views. */
-export type GPUCopyRowsNode<Parameters = void> = Pick<
+export type GPUGraphCopyRowsNode<Parameters = void> = Pick<
   GPUCommandGraphCopyNode<Parameters>,
   'type' | 'id' | 'description' | 'condition' | 'dependsOn' | 'publication' | 'requiresFrame'
 > & {
@@ -34,7 +34,7 @@ export type GPUCopyRowsNode<Parameters = void> = Pick<
 function lowerCopyRows<Parameters>({
   command: {source, destination},
   ...node
-}: GPUCopyRowsNode<Parameters>): GPUCommandGraphCopyNode<Parameters> {
+}: GPUGraphCopyRowsNode<Parameters>): GPUCommandGraphCopyNode<Parameters> {
   const {length, rowByteLength} = source;
   // Both views must describe the same number and format of fixed-width rows.
   assert(
@@ -88,7 +88,10 @@ function lowerCopyRows<Parameters>({
 }
 
 /** Copy the selected mip and layer ranges of compatible texture views. */
-export type GPUCopyTextureNode<Parameters = void> = Omit<GPUCopyRowsNode<Parameters>, 'command'> & {
+export type GPUGraphCopyTextureNode<Parameters = void> = Omit<
+  GPUGraphCopyRowsNode<Parameters>,
+  'command'
+> & {
   readonly command: {
     readonly op: 'copyTexture';
     readonly source: GPUGraphTextureView;
@@ -98,7 +101,7 @@ export type GPUCopyTextureNode<Parameters = void> = Omit<GPUCopyRowsNode<Paramet
 
 /** Normalize copy declarations before compiler scopes apply conditions and resource tracking. */
 export function lowerCopyCommand<Parameters>(
-  node: GPUCopyTextureNode<Parameters> | GPUCopyRowsNode<Parameters>
+  node: GPUGraphCopyTextureNode<Parameters> | GPUGraphCopyRowsNode<Parameters>
 ): GPUCommandGraphCopyNode<Parameters> {
   const {command, ...pass} = node;
   if (command.op === 'copyRows') return lowerCopyRows({...pass, command});
@@ -176,7 +179,7 @@ function getDispatchBindingLayout(binding: DispatchBinding, location: number): B
 }
 
 /** A single WGSL dispatch with direct geometry or a GPU-written indirect record. */
-export type GPUDispatchNode<Parameters = void> = Pick<
+export type GPUGraphDispatchNode<Parameters = void> = Pick<
   GPUCommandGraphComputeNode<Parameters>,
   | 'type'
   | 'id'
@@ -202,7 +205,7 @@ export type GPUDispatchNode<Parameters = void> = Pick<
 export function lowerDispatchCommand<Parameters>({
   command,
   ...node
-}: GPUDispatchNode<Parameters>): GPUCommandGraphComputeNode<Parameters> {
+}: GPUGraphDispatchNode<Parameters>): GPUCommandGraphComputeNode<Parameters> {
   const {source} = command;
   const bindings = command.bindings.map(binding =>
     'data' in binding ? {...binding, data: binding.data.slice()} : {...binding}

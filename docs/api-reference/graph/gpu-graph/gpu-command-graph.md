@@ -124,7 +124,7 @@ class GPUAlgorithm implements GPUGraphCommandProducer {
 graph.add(new GPUAlgorithm());
 ```
 
-Pass a `GPUGraphNode<Parameters>` to `GPUCommandGraph.add()`. A node can be a
+Pass a `GPUCommandGraphEntry<Parameters>` to `GPUCommandGraph.add()`. A node can be a
 concrete command, a producer, a group exposing `getNodes()`, or an array of nodes.
 The command graph passes itself to each producer's `getCommandNodes(graph)` and
 recursively expands the result in depth-first order. Concrete compute, render,

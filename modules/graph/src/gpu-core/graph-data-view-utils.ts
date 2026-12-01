@@ -15,10 +15,10 @@ const UINT32_BYTE_LENGTH = Uint32Array.BYTES_PER_ELEMENT;
 const STORAGE_BINDING_ALIGNMENT = 256;
 
 /** Aligned buffer range that can be bound for a logical graph data view. */
-export type GraphDataViewBinding = {buffer: Buffer; offset: number; size: number};
+export type GPUGraphDataViewBinding = {buffer: Buffer; offset: number; size: number};
 
 /** Aligned byte range occupied by a logical graph data view's storage binding. @internal */
-export type GraphDataViewBindingRange = {offset: number; size: number};
+export type GPUGraphDataViewBindingRange = {offset: number; size: number};
 
 /** Packed 32-bit scalar formats supported by graph-native analysis primitives. @internal */
 export type GPUScalarFormat = 'uint32' | 'sint32' | 'float32';
@@ -61,7 +61,7 @@ export function validatePackedUint32View(view: GPUGraphDataView, name: string): 
 export function getViewBinding(
   view: GPUGraphDataView,
   getBuffer: (view: GPUGraphDataView) => Buffer
-): GraphDataViewBinding {
+): GPUGraphDataViewBinding {
   const range = getViewBindingRange(view);
   const binding = {
     buffer: getBuffer(view),
@@ -76,7 +76,7 @@ export function getViewBinding(
 /** Returns the aligned byte range made available to a logical data view binding. @internal */
 export function getViewBindingRange(
   view: Pick<GPUGraphDataView, 'byteOffset' | 'byteStride' | 'rowByteLength' | 'length'>
-): GraphDataViewBindingRange {
+): GPUGraphDataViewBindingRange {
   const alignedByteOffset =
     Math.floor(view.byteOffset / STORAGE_BINDING_ALIGNMENT) * STORAGE_BINDING_ALIGNMENT;
   const prefixByteLength = view.byteOffset - alignedByteOffset;

@@ -9,7 +9,7 @@ import {valueDescriptors} from './gpu-graph-value';
 import {GPUCPUOperation, type GPUCPUVector, type GPUCPUArray} from './gpu-cpu-operation';
 import {GPUExpressionProgram, type GPUGraphRunBindings} from './gpu-expression-plan';
 import {gpuUpload} from './gpu-transfer-operation';
-import type {GPUOperationContracts} from './gpu-graph-declarations';
+import type {GPUGraphOperationContracts} from './gpu-graph-declarations';
 import type {GPUGraphExecutionBindings} from './gpu-expression-plan';
 
 /** Backend-specific GPU stage; CPU scheduling is shared by both graph executors. */
@@ -20,7 +20,7 @@ export type GPUCPUStage = {
 export type GPUCPUStageCompiler = (
   source: GPUGraph,
   outputs?: readonly string[],
-  contracts?: GPUOperationContracts
+  contracts?: GPUGraphOperationContracts
 ) => GPUCPUStage;
 
 /** Submission boundaries around CPU callbacks; each GPU stage resolves its shapes independently. */

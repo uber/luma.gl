@@ -27,7 +27,7 @@ import {type GPUCommandGraph, GPUGraphVectorView} from './gpu-command-graph';
 import {
   addGPUCommandNodes,
   type GPUCommandGraphNode,
-  type GPUCommandNodeProducer
+  type GPUCommandGraphNodeProducer
 } from './gpu-command-node';
 import {GPUCommandLoweringGraph} from './gpu-command-graph-lowering-scope';
 import {createTransientView} from './graph-data-view-utils';
@@ -56,12 +56,12 @@ import {
   isGPUGraphOperationInstance,
   type GPUGraphStep,
   type GPUGraphOperationInstance,
-  type GPUOperationTree
+  type GPUGraphOperationTree
 } from './gpu-operation';
 import {
   GPUConditionalOperation,
   GPULoopOperation,
-  type GPUOperationPredicate
+  type GPUGraphPredicate
 } from './gpu-control-flow-operation';
 import {
   type GPUGraphOperationLowering,
@@ -70,7 +70,7 @@ import {
 } from './gpu-graph-lowering';
 import {
   compiledOperationContracts,
-  GPUOperationContracts,
+  GPUGraphOperationContracts,
   resolveGPUGraphDeclarations
 } from './gpu-graph-declarations';
 import {validateResolvedGraph, type GPUGraphValidationReport} from './gpu-graph-validation';
@@ -83,7 +83,7 @@ export const invocationTextureAllocations = Symbol();
 export function validateWebGPUOperations<Parameters>(
   operations: readonly GPUGraphStep[],
   compiler: GPUGraphCompiler<Parameters>,
-  contracts: GPUOperationContracts
+  contracts: GPUGraphOperationContracts
 ): void {
   for (const operation of operations) {
     if (operation instanceof GPUCompositeOperation && operation.type === 'composite') {
@@ -105,7 +105,7 @@ export function validateWebGPUOperations<Parameters>(
 function resolveWebGPULowerer<Parameters>(
   operation: GPUGraphOperationInstance,
   compiler: GPUGraphCompiler<Parameters>,
-  contracts: GPUOperationContracts,
+  contracts: GPUGraphOperationContracts,
   loweringId = operation.id
 ) {
   for (const feature of contracts.get(operation)?.requiredFeatures ?? [])
@@ -127,7 +127,7 @@ export type GPUGraphBindings = {
   /** @internal */
   [invocationTextureAllocations]?: ReadonlyMap<string, string>;
   /** @internal */
-  [compiledOperationContracts]?: GPUOperationContracts;
+  [compiledOperationContracts]?: GPUGraphOperationContracts;
   scalars?: Readonly<Record<string, number>>;
   vectors?: Readonly<Record<string, GPUVectorInput>>;
   textures?: Readonly<Record<string, GPUGraphImportedTexture | TextureView>>;
@@ -138,7 +138,7 @@ export type GPUGraphLoweredNode = {
   operationPath: readonly string[];
 };
 export type GPUGraphLoweringReport = {
-  operations: readonly GPUOperationTree[];
+  operations: readonly GPUGraphOperationTree[];
   nodes: readonly GPUGraphLoweredNode[];
   decisions: readonly GPUGraphOperationLoweringDecision[];
 };
@@ -152,11 +152,11 @@ export type GPUGraphCompilation<Parameters = void> = {
   lowering: GPUGraphLoweringReport;
 };
 type LoweringState = {
-  contracts: GPUOperationContracts;
+  contracts: GPUGraphOperationContracts;
   path: string[];
   nodes: GPUGraphLoweredNode[];
   decisions: GPUGraphOperationLoweringDecision[];
-  predicates: GPUOperationPredicate[];
+  predicates: GPUGraphPredicate[];
   scalars: Map<string, GPUScalar>;
   vectors: Map<string, GPUGraphVectorView>;
   textures: Map<string, GPUGraphTextureHandle>;
@@ -209,7 +209,7 @@ export class GPUGraphCompiler<Parameters = void> {
         chunkLengths: data.map(chunk => chunk.length)
       });
     }
-    const contracts = bindings[compiledOperationContracts] ?? new GPUOperationContracts();
+    const contracts = bindings[compiledOperationContracts] ?? new GPUGraphOperationContracts();
     program = resolveGPUGraphDeclarations(program, contracts);
     const transferUsages = new Map<string, number>();
     const addTransferUsage = (name: string, usage: number): void => {
@@ -675,7 +675,7 @@ export class GPUGraphCompiler<Parameters = void> {
   }
   private emitProducer(
     graph: GPUCommandGraph<Parameters>,
-    producer: GPUCommandNodeProducer<Parameters>,
+    producer: GPUCommandGraphNodeProducer<Parameters>,
     dispatches?: [number, number, number][]
   ): void {
     const nodes = producer.getCommandNodes(graph);
