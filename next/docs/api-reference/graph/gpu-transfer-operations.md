@@ -83,11 +83,11 @@ When composing a `GPUCommandGraph`, supply the source and destination `GPUGraphD
 ```
 commandGraph.add({
 
-  type: 'copy',
+  command: 'copyRows',
 
   id: 'copy-selected-rows',
 
-  command: {op: 'copyRows', source, destination}
+  source, destination
 
 });
 ```
