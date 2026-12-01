@@ -9,8 +9,8 @@ import type {
   NumberArray,
   Texture,
   VariableShaderType
-} from '@luma.gl/core';
-import {UniformStore} from '@luma.gl/core';
+} from '@luma.gl/core/api';
+import {UniformStore} from '@luma.gl/core/api';
 import type {AnimationProps} from '@luma.gl/engine';
 import {AnimationLoopTemplate, Geometry, Model, OrbitControls} from '@luma.gl/engine';
 import {

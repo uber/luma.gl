@@ -13,7 +13,7 @@ From v10
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 
 import {Model} from '@luma.gl/engine';
 

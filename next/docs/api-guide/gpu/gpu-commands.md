@@ -194,7 +194,7 @@ Rendering into an `rgba16float` offscreen texture does not automatically produce
 Detect whether the current display advertises high dynamic range, then configure the default canvas when creating the device:
 
 ```
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 

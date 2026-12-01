@@ -26,7 +26,7 @@ For motion, project both current and previous positions without jitter and conve
 Keep construction options in the effect entries. Pass textures and animated uniforms at frame time unless an override belongs to one occurrence. The occurrence's bindings and uniforms take precedence over frame defaults. Effect-defined input routing controls inputs such as source color and named intermediates.
 
 ```
-import type {Texture} from '@luma.gl/core';
+import type {Texture} from '@luma.gl/core/api';
 
 import {EffectRenderer} from '@luma.gl/engine';
 

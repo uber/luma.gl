@@ -48,7 +48,7 @@ The fullscreen resolve uses the compact list while it fits. Overflow is compacte
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 
 import {EffectRenderer} from '@luma.gl/engine';
 

@@ -9,7 +9,7 @@ If you use [`Model`](https://luma.gl/next/docs/api-reference/engine/model.md) or
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {ShaderFactory} from '@luma.gl/core';
+import {ShaderFactory} from '@luma.gl/core/api';
 
 
 

@@ -1,4 +1,4 @@
-# Overview
+# @luma.gl/core/webgpu
 
 ## WebGPU Device Adapter[​](#webgpu-device-adapter "Direct link to WebGPU Device Adapter")
 
@@ -7,7 +7,7 @@ This module contains the WebGPU adapter for the "abstract" luma.gl API (`@luma.g
 The `webgpuAdapter` imported from `@luma.gl/core/webgpu` enables WebGPU devices to be created using `luma.createDevice(props)`: See [`CreateDeviceProps`](https://luma.gl/next/docs/api-reference/core/luma.md#createdeviceprops) for WebGPU prop options.
 
 ```
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 
@@ -107,7 +107,7 @@ Read `device.info.featureLevel` to see the effective level. Use `device.limits` 
 If you are only interested in using WebGPU for compute and not for rendering (or if you want to manually create one or more `CanvasContext`s later), you can also create a WebGPU device without a `CanvasContext`:
 
 ```
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 

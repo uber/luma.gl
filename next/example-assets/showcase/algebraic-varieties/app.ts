@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Device} from '@luma.gl/core';
+import type {Device} from '@luma.gl/core/api';
 import {
   AnimationLoopTemplate,
   ClipSpace,
@@ -11,7 +11,7 @@ import {
   type AnimationProps
 } from '@luma.gl/engine';
 import {GPUCommandGraph, type CompiledGPUCommandGraph} from '@luma.gl/graph/gpu-graph';
-import type {ShaderModule} from '@luma.gl/shaders/assembler';
+import type {ShaderModule} from '@luma.gl/shaders/api';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 import {
   ALGEBRAIC_VARIETIES_WGSL,

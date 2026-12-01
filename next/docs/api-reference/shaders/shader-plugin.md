@@ -41,7 +41,7 @@ The host chooses *where* extension behavior runs. Plugins choose *what* it does.
 ### Provide a callable target[​](#provide-a-callable-target "Direct link to Provide a callable target")
 
 ```
-import type {ShaderPlugin} from '@luma.gl/shaders/assembler';
+import type {ShaderPlugin} from '@luma.gl/shaders/api';
 
 
 
@@ -167,9 +167,9 @@ const model = new Model(device, {
 ## Type[​](#type "Direct link to Type")
 
 ```
-import type {AttributeShaderType} from '@luma.gl/core';
+import type {AttributeShaderType} from '@luma.gl/core/api';
 
-import type {ShaderInjectionTarget, ShaderInjection, ResolvedShaderInjection, ShaderModule} from '@luma.gl/shaders/assembler';
+import type {ShaderInjectionTarget, ShaderInjection, ResolvedShaderInjection, ShaderModule} from '@luma.gl/shaders/api';
 
 
 

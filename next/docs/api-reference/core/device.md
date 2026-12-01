@@ -17,7 +17,7 @@ The `Device` API is intentionally designed to be similar to the WebGPU [`GPUDevi
 Create a new `Device`, auto creating a canvas and a new WebGL 2 context. See [`luma.createDevice()`](https://luma.gl/next/docs/api-reference/core/luma.md#lumacreatedevice).
 
 ```
-import {Device} from '@luma.gl/core';
+import {Device} from '@luma.gl/core/api';
 
 const device = new luma.createDevice({type: 'webgl2', ...});
 ```
@@ -25,7 +25,7 @@ const device = new luma.createDevice({type: 'webgl2', ...});
 Attaching a `Device` to an externally created `WebGL2RenderingContext`.
 
 ```
-import {Device} from '@luma.gl/core';
+import {Device} from '@luma.gl/core/api';
 
 import {Model} from '@luma.gl/engine';
 
@@ -59,7 +59,7 @@ console.error(message);
 Request specific WebGPU device limits (WebGPU only):
 
 ```
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 
 
 

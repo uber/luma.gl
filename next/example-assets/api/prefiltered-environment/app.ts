@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Texture} from '@luma.gl/core';
+import type {Texture} from '@luma.gl/core/api';
 import {
   AnimationLoopTemplate,
   SphereGeometry,

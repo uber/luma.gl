@@ -15,7 +15,7 @@ Note: an adapter may perform asynchronous loading of adapter code, debug librari
 Register the WebGL backend, then create a WebGL2 context, auto creating a canvas
 
 ```
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 

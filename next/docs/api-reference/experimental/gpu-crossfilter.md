@@ -1,4 +1,4 @@
-# GPU Crossfilter
+# @luma.gl/graph/gpu-crossfilter
 
 <!-- -->
 

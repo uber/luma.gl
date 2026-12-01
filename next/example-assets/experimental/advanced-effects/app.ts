@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Device} from '@luma.gl/core';
+import {Device} from '@luma.gl/core/api';
 import type {AnimationProps} from '@luma.gl/engine';
 import {
   type EffectDefinition,
@@ -26,7 +26,7 @@ import {
 import {ComparisonSplitter} from '@luma.gl/engine/experimental-controls';
 import {contactShadows} from '@luma.gl/engine/lighting';
 import {GBuffer, shadow, ShadowMapRenderer, type ShadowShaderProps} from '@luma.gl/anari';
-import type {ShaderModule} from '@luma.gl/shaders/assembler';
+import type {ShaderModule} from '@luma.gl/shaders/api';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 import {type NumberArray3} from '@math.gl/core/types';
 import {

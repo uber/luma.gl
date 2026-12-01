@@ -1,4 +1,4 @@
-# GPU physics
+# @luma.gl/graph/gpu-physics
 
 Loading interactive example…
 

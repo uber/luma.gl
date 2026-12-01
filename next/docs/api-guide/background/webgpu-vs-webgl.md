@@ -7,7 +7,7 @@ Browsers expose two GPU APIs that matter to luma.gl applications: **WebGPU** and
 For most applications, register both backends and let luma.gl choose the best available device. `best-available` selects supported WebGPU before WebGL 2, independently of adapter array order. If the selected adapter fails during device creation, the promise rejects; applications that want to retry with WebGL 2 must do so explicitly.
 
 ```
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 

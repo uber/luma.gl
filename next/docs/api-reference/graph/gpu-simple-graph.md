@@ -1,4 +1,4 @@
-# GPUSimpleGraph
+# @luma.gl/graph/gpu-simple-graph
 
 `@luma.gl/graph/gpu-simple-graph` provides portable expression and transfer execution and the lazy evaluator API on WebGL and WebGPU. Use [GPU Evaluators](https://luma.gl/next/docs/api-reference/graph/gpu-data-evaluator.md) to transform a single data chunk with `GPUDataEvaluator` or apply the same transform to the chunks of a column with `GPUVectorEvaluator`.
 

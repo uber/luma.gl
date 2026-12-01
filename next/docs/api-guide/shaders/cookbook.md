@@ -63,7 +63,7 @@ Pass this assembler to the model through its `shaderAssembler` prop. The applica
 ## Inject source[​](#inject-source "Direct link to Inject source")
 
 ```
-import type {ShaderPlugin} from '@luma.gl/shaders/assembler';
+import type {ShaderPlugin} from '@luma.gl/shaders/api';
 
 
 

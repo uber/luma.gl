@@ -25,7 +25,7 @@ Create device resources through their device. Use the [Device reference](https:/
 Higher-level APIs such as `Model` have their existing lifetime contracts; they do not yet extend this new base. An application can already use it to group device resources:
 
 ```
-import {Resource, Buffer} from '@luma.gl/core';
+import {Resource, Buffer} from '@luma.gl/core/api';
 
 
 

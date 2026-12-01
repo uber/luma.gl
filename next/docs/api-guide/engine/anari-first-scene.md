@@ -41,7 +41,7 @@ Start with an ordinary luma.gl `Device` and wrap it in `ANARIDevice`:
 ```
 import {ANARIDevice} from '@luma.gl/anari';
 
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 
@@ -85,7 +85,7 @@ The following complete scene adds a metallic sphere, floor, directional light, a
 ```
 import {ANARIDevice} from '@luma.gl/anari';
 
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 
@@ -787,7 +787,7 @@ HDR requires all three pieces:
 3. A rendering path that preserves values above SDR white.
 
 ```
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 

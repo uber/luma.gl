@@ -97,7 +97,7 @@ Use a runtime with `Symbol.dispose`, or load its polyfill before importing the g
 Use the same compiled graph and input vector with a new scale. Here a buffer copy stands in for the next consumer in a frame. Both commands use the caller's encoder. When accepting a compiled graph from another component, check `compiledGraph.supportsCallerOwnedEncoding` before preparing it. If false, use `await compiledGraph.run(bindings)` and consume the returned outputs after it resolves.
 
 ```
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 
 
 

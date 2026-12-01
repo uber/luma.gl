@@ -13,9 +13,9 @@ Each platform (GPU, driver, browser etc) has different limitations. To avoid lim
 Access the current `Device` limits using the `device.limits` field
 
 ```
-import type {DeviceLimits} from '@luma.gl/core';
+import type {DeviceLimits} from '@luma.gl/core/api';
 
-import {Device} from '@luma.gl/core';
+import {Device} from '@luma.gl/core/api';
 
 
 

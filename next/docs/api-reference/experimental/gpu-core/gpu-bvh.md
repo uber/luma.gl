@@ -120,7 +120,7 @@ math.gl's [BoxIndex](https://github.com/visgl/math.gl/tree/master/docs/modules/g
 ```
 import {BoxIndex} from '@math.gl/geometry/spatial-index';
 
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 
 import {packGPUBVHBounds} from '@luma.gl/graph/gpu-spatial-index';
 

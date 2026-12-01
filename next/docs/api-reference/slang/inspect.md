@@ -1,4 +1,4 @@
-# Shader inspection
+# @luma.gl/slang/inspect
 
 **Experimental · Available from luma.gl v10.**
 

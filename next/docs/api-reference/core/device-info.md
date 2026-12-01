@@ -7,7 +7,7 @@ The `device.info` field holds a small `DeviceInfo` object that provides informat
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {Device} from '@luma.gl/core';
+import {Device} from '@luma.gl/core/api';
 
 
 

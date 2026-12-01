@@ -1,4 +1,4 @@
-# GPU Raster
+# @luma.gl/graph/gpu-raster
 
 [Overview](https://luma.gl/next/docs/api-reference/experimental/gpu-raster.md)[Concepts](https://luma.gl/next/docs/api-reference/experimental/gpu-raster/concepts.md)[Operations](https://luma.gl/next/docs/api-reference/experimental/gpu-raster/operations.md)
 

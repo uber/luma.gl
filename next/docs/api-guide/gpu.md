@@ -9,7 +9,7 @@ See [WebGPU vs WebGL](https://luma.gl/next/docs/api-guide/background/webgpu-vs-w
 ## Create a device[​](#create-a-device "Direct link to Create a device")
 
 ```
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 
@@ -39,7 +39,7 @@ Here `canvas` is the application's canvas element. Use `best-available` for a re
 The smallest render pass clears the canvas. This example also creates a vertex buffer for subsequent draws. The buffer can survive many passes.
 
 ```
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 
 
 

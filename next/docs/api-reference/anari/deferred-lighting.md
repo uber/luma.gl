@@ -44,7 +44,7 @@ The extra attachment names are conventions at the application boundary; `GBuffer
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 
 import {EffectRenderer} from '@luma.gl/engine';
 

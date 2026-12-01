@@ -21,7 +21,7 @@ It is assumed you've set up your development environment as described in [Setup]
 The complete source for this example is shown below:
 
 ```
-import {Buffer, Framebuffer} from '@luma.gl/core';
+import {Buffer, Framebuffer} from '@luma.gl/core/api';
 
 import {
 

@@ -11,7 +11,7 @@ It describes bytes in GPU memory, not the shader value written in WGSL or GLSL. 
 ## Types[​](#types "Direct link to Types")
 
 ```
-import type {VertexFormat} from '@luma.gl/core';
+import type {VertexFormat} from '@luma.gl/core/api';
 
 
 

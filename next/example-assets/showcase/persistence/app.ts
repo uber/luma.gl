@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import type {NumericArray} from '@math.gl/core/types';
-import {Buffer, Framebuffer, Texture} from '@luma.gl/core';
+import {Buffer, Framebuffer, Texture} from '@luma.gl/core/api';
 import {persistence} from '@luma.gl/engine/effects';
 import {DynamicTexture} from '@luma.gl/core/dynamic';
 import type {AnimationProps} from '@luma.gl/engine';

@@ -15,7 +15,7 @@ These channels are not interchangeable. A device feature can be supported by the
 luma.gl WebGPU devices default to the portable `core` feature level. Request only the optional features an application can use when a targeted configuration is preferable:
 
 ```
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 

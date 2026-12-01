@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Texture, type Device, type Framebuffer, type TextureFormatColor} from '@luma.gl/core';
+import {Texture, type Device, type Framebuffer, type TextureFormatColor} from '@luma.gl/core/api';
 import {bloomEffect, hdrBloom, toneMappingEffect} from '@luma.gl/engine/effects';
 import {
   type EffectDefinition,
@@ -109,7 +109,7 @@ const DEFAULT_SETTINGS: BloomSettings = {
 };
 
 import {BLOOM_BACKGROUND_HTML} from './app-ui';
-import type {ShaderModule} from '@luma.gl/shaders/assembler';
+import type {ShaderModule} from '@luma.gl/shaders/api';
 
 const {sceneShaderModule, SCENE_WGSL, SCENE_FRAGMENT_SHADER} = getShaderSources();
 

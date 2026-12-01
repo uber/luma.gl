@@ -1,4 +1,4 @@
-# Test utilities
+# @luma.gl/core/test-utils
 
 Import test devices and resource helpers from `@luma.gl/core/test-utils`. This optional entry registers the WebGL and WebGPU adapters without importing engine or graph, or creating a device eagerly. It is intended for tests, and is not exported by the core package root.
 

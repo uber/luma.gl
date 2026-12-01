@@ -17,7 +17,7 @@ One or more GPU backend modules must be imported from a corresponding GPU API ba
 Create a WebGL 2 context (throws if WebGL2 not supported)
 
 ```
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 
@@ -43,7 +43,7 @@ To pre-register a device backend, import the corresponding device backend module
 Register the WebGL backend, then create a WebGL2 context, auto creating a canvas
 
 ```
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 
@@ -55,7 +55,7 @@ const webglDevice = luma.createDevice({type: 'webgl', createCanvasContext: {canv
 It is possible to register more than one device to create an application that can work in both WebGL and WebGPU environments (choosing what to use depending on what the current browser supports).
 
 ```
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 
@@ -81,7 +81,7 @@ yarn add @luma.gl/core
 To create a WebGPU device:
 
 ```
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 
 import {webgpuAdapter} from '@luma.gl/core/webgpu';
 
@@ -95,7 +95,7 @@ const device = await luma.createDevice({type: 'webgpu', createCanvasContext: ...
 Pre-register devices
 
 ```
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 

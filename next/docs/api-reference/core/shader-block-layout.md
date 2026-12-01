@@ -21,7 +21,7 @@ layout(std140) uniform matrixBlock {
 ```
 
 ```
-import {makeShaderBlockLayout, ShaderBlockWriter} from '@luma.gl/core';
+import {makeShaderBlockLayout, ShaderBlockWriter} from '@luma.gl/core/api';
 
 
 

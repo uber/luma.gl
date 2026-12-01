@@ -1,4 +1,4 @@
-# GPU Parse
+# @luma.gl/graph/gpu-parse
 
 Experimental, composable WebGPU operations for turning encoded columnar page buffers into packed GPU data without a decode/readback/re-upload round trip.
 

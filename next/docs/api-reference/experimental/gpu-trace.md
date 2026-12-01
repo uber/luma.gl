@@ -1,4 +1,4 @@
-# GPU Trace
+# @luma.gl/graph/gpu-trace
 
 [Overview](https://luma.gl/next/docs/api-reference/experimental/gpu-trace.md)[Algorithms](https://luma.gl/next/docs/api-reference/experimental/gpu-trace-algorithms.md)[Scene](https://luma.gl/next/docs/api-reference/experimental/gpu-trace/scene.md)[Interaction](https://luma.gl/next/docs/api-reference/experimental/gpu-trace/interaction.md)[Picking](https://luma.gl/next/docs/api-reference/experimental/gpu-trace/picking.md)
 

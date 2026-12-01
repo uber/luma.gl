@@ -74,7 +74,7 @@ type GPUTextureHistoryProps<Format extends TextureFormat = TextureFormat> = {
 ## Using retained history with a command graph[​](#using-retained-history-with-a-command-graph "Direct link to Using retained history with a command graph")
 
 ```
-import {Texture} from '@luma.gl/core';
+import {Texture} from '@luma.gl/core/api';
 
 import {GPUCommandGraph, GPUTextureHistory} from '@luma.gl/graph/gpu-graph';
 

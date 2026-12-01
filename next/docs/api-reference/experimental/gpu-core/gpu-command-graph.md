@@ -257,7 +257,7 @@ Declares a caller-owned `Texture` or ready `DynamicTexture`. Texture descriptors
 [`GPUTextureHistory`](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-texture-history.md) owns exactly two descriptor-identical textures. Import their initial roles once, compile the graph, and replace both role bindings when encoding later frames:
 
 ```
-import {Texture} from '@luma.gl/core';
+import {Texture} from '@luma.gl/core/api';
 
 import {GPUCommandGraph, GPUGraphFrame, GPUGraphFrameHistory, GPUTextureHistory} from '@luma.gl/graph/gpu-graph';
 

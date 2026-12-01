@@ -1,4 +1,4 @@
-# GPU Volume Algorithms
+# @luma.gl/graph/gpu-volume
 
 From v10WebGPU requiredExperimental
 

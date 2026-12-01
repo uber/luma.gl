@@ -21,13 +21,13 @@ Callable injection targets act like named functions within shader code. The base
 The complete source for this example is shown below:
 
 ```
-import {Buffer, NumberArray, UniformStore} from '@luma.gl/core';
+import {Buffer, NumberArray, UniformStore} from '@luma.gl/core/api';
 
 import {AnimationLoopTemplate, AnimationProps, Model, makeAnimationLoop} from '@luma.gl/engine';
 
 import {GLSLShaderAssembler} from '@luma.gl/shaders/glsl';
 
-import type {ShaderPlugin} from '@luma.gl/shaders/assembler';
+import type {ShaderPlugin} from '@luma.gl/shaders/api';
 
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 

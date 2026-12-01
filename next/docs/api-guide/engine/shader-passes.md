@@ -29,7 +29,7 @@ Scroll page · Ctrl/⌘ + scroll to interact
 ```
 import {EffectRenderer, type EffectDefinition} from '@luma.gl/engine';
 
-import type {ShaderModule} from '@luma.gl/shaders/assembler';
+import type {ShaderModule} from '@luma.gl/shaders/api';
 
 
 

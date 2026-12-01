@@ -708,7 +708,7 @@ import {
 
 import {GPUCommandGraph, GPUTextureHistory} from '@luma.gl/graph/gpu-graph';
 
-import {Texture} from '@luma.gl/core';
+import {Texture} from '@luma.gl/core/api';
 
 
 

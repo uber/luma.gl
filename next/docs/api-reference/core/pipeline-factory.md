@@ -13,7 +13,7 @@ Pipeline creation involves shader compilation and backend-specific linking work.
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {PipelineFactory} from '@luma.gl/core';
+import {PipelineFactory} from '@luma.gl/core/api';
 
 
 

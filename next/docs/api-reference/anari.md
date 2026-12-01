@@ -1,4 +1,4 @@
-# @luma.gl/anari 🧪
+# @luma.gl/anari
 
 [![ANARI](/img/standards/anari.svg)](https://www.khronos.org/anari/)[![glTF](/img/standards/gltf.svg)](https://www.khronos.org/gltf/)[![OpenUSD](/img/standards/openusd.png)](https://openusd.org/)
 

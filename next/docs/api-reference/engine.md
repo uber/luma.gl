@@ -1,4 +1,4 @@
-# Engine
+# @luma.gl/engine
 
 [Overview](https://luma.gl/next/docs/api-reference/engine.md)[Programming guide](https://luma.gl/next/docs/api-guide/engine.md)[Cookbook](https://luma.gl/next/docs/api-guide/engine/cookbook.md)
 

@@ -1,4 +1,4 @@
-# GPU Vector Search: Similarity, Clustering, and IVF-flat
+# @luma.gl/graph/gpu-vector-search
 
 ## Overview[​](#overview "Direct link to Overview")
 

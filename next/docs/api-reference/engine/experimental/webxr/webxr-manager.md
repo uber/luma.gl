@@ -7,7 +7,7 @@ From v10Experimental API
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import type {Framebuffer} from '@luma.gl/core';
+import type {Framebuffer} from '@luma.gl/core/api';
 
 import {AnimationLoop} from '@luma.gl/engine';
 

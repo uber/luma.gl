@@ -1,4 +1,4 @@
-# WGSL frontend
+# @luma.gl/slang/wgsl
 
 **Experimental · Available from luma.gl v10.**
 

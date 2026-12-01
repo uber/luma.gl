@@ -1,4 +1,4 @@
-# Experimental WebXR
+# @luma.gl/engine/experimental-webxr
 
 From v10Experimental API
 

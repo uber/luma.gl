@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Bindings, BindingsByGroup, RenderBundle, RenderPass} from '@luma.gl/core';
-import {Buffer, Device, normalizeBindingsByGroup} from '@luma.gl/core';
+import type {Bindings, BindingsByGroup, RenderBundle, RenderPass} from '@luma.gl/core/api';
+import {Buffer, Device, normalizeBindingsByGroup} from '@luma.gl/core/api';
 import type {AnimationProps} from '@luma.gl/engine';
 import {AnimationLoopTemplate, CubeGeometry, Model, OrbitControls} from '@luma.gl/engine';
 import {Matrix4, radians} from '@math.gl/core/matrix';

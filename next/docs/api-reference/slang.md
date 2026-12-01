@@ -1,4 +1,4 @@
-# Slang 🧪
+# @luma.gl/slang
 
 ![Slang](/img/standards/slang-light.svg)
 

@@ -19,7 +19,7 @@ The backends share a common API where practical, but they do not have identical 
 For example, an application can prefer WebGPU and fall back to WebGL:
 
 ```
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 

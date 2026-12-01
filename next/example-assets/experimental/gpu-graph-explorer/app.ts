@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {TabbedPanel} from '@deck.gl-community/panels';
-import {Buffer, Texture, type Device} from '@luma.gl/core';
+import {Buffer, Texture, type Device} from '@luma.gl/core/api';
 import {AnimationLoopTemplate, Model, type AnimationProps} from '@luma.gl/engine';
 import {
   decodeGPUIndexPickInfo,

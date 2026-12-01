@@ -1,4 +1,4 @@
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 import {AnimationLoopTemplate, AnimationProps, Computation, Model} from '@luma.gl/engine';
 import {makeGPT2InfoHtml} from './app-ui';
 

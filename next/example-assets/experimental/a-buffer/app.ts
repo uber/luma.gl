@@ -2,7 +2,12 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type Device, type Framebuffer, type RenderPipelineParameters, Texture} from '@luma.gl/core';
+import {
+  type Device,
+  type Framebuffer,
+  type RenderPipelineParameters,
+  Texture
+} from '@luma.gl/core/api';
 import type {AnimationProps} from '@luma.gl/engine';
 import {
   AnimationLoopTemplate,
@@ -24,7 +29,7 @@ import {
   wboit,
   wboitPlugin
 } from '@luma.gl/anari';
-import type {ShaderModule} from '@luma.gl/shaders/assembler';
+import type {ShaderModule} from '@luma.gl/shaders/api';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 import {type SettingsChangeDescriptor, type SettingsSchema} from '@deck.gl-community/panels';
 import {

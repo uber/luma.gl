@@ -1,10 +1,10 @@
-# Core GPU API
+# @luma.gl/core
 
 [Overview](https://luma.gl/next/docs/api-reference/core.md)[Programming guide](https://luma.gl/next/docs/api-guide/gpu.md)[Resource ownership](https://luma.gl/next/docs/api-guide/gpu/resource-ownership.md)
 
 ## Overview[​](#overview "Direct link to Overview")
 
-`@luma.gl/core` is the portable GPU layer. It gives applications one API for devices, resources, pipelines, passes, command submission, presentation, and readback across WebGPU and WebGL 2 adapters.
+`@luma.gl/core` is the portable GPU layer. It gives applications one API for devices, resources, pipelines, passes, command submission, presentation, and readback across WebGPU and WebGL 2 adapters. Import the portable API from `@luma.gl/core/api` and the backend adapters from `@luma.gl/core/webgpu` or `@luma.gl/core/webgl`.
 
 The curated pages explain workflows and portability. The [generated API index](https://luma.gl/next/docs/api-reference/generated/core.md) is the exact, source-linked TypeScript contract.
 

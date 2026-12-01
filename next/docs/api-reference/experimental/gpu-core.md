@@ -1,4 +1,4 @@
-# GPU Core
+# @luma.gl/graph/gpu-primitives
 
 [Overview](https://luma.gl/next/docs/api-reference/experimental/gpu-core.md)[Tutorial](https://luma.gl/next/docs/api-reference/experimental/gpu-core/tutorial.md)[Cookbook](https://luma.gl/next/docs/api-reference/experimental/gpu-core/recipes.md)[Concepts](https://luma.gl/next/docs/api-reference/experimental/gpu-core/concepts.md)
 

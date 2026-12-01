@@ -9,7 +9,7 @@ This is a real-time visual-effects solver rather than a general computational-fl
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {Texture} from '@luma.gl/core';
+import {Texture} from '@luma.gl/core/api';
 
 import {VolumetricFireSimulation} from '@luma.gl/graph/gpu-simulation';
 

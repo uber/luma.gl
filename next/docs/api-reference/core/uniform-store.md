@@ -7,7 +7,7 @@
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {UniformStore} from '@luma.gl/core';
+import {UniformStore} from '@luma.gl/core/api';
 
 
 

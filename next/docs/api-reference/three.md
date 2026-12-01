@@ -1,4 +1,4 @@
-# Three.js 🧪
+# @luma.gl/three
 
 Experimental
 

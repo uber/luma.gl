@@ -25,7 +25,7 @@ The WGSL uses `@binding(auto)`, so shader module bindings are matched by name in
 ```
 import {NumberArray3} from '@math.gl/core/types';
 
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 
 import {
 
@@ -41,7 +41,7 @@ import {
 
 } from '@luma.gl/engine';
 
-import {ShaderModule} from '@luma.gl/shaders/assembler';
+import {ShaderModule} from '@luma.gl/shaders/api';
 
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 

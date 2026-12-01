@@ -13,7 +13,7 @@ For the required and optional `GPUVector` inputs accepted by a model, see [`GPUI
 ## Types[​](#types "Direct link to Types")
 
 ```
-import type {VertexFormat} from '@luma.gl/core';
+import type {VertexFormat} from '@luma.gl/core/api';
 
 import type {FixedSizeList, GPUVectorFormat, VertexList} from '@luma.gl/graph/gpu-data';
 

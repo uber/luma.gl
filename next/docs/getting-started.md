@@ -19,7 +19,7 @@ Use matching versions of the luma.gl packages. Both adapters are included with C
 Replace `src/main.ts` with:
 
 ```
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 
 import {AnimationLoopTemplate, type AnimationProps, makeAnimationLoop, Model} from '@luma.gl/engine';
 

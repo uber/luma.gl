@@ -31,7 +31,7 @@ The complete source for this example is shown below:
 
 
 
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 
 import {
 

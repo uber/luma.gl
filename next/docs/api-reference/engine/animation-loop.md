@@ -37,7 +37,7 @@ Unlike older luma.gl APIs, the current `AnimationLoop` does not take a raw WebGL
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 

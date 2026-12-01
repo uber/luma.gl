@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {NumberArray, VariableShaderType} from '@luma.gl/core';
-import {UniformStore} from '@luma.gl/core';
+import type {NumberArray, VariableShaderType} from '@luma.gl/core/api';
+import {UniformStore} from '@luma.gl/core/api';
 import type {AnimationProps} from '@luma.gl/engine';
 import {AnimationLoopTemplate, Model, PlaneGeometry} from '@luma.gl/engine';
 import {HTMLTexture} from '@luma.gl/engine/experimental-textures';

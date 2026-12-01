@@ -130,7 +130,7 @@ Read `compiledGraph.supportsCallerOwnedEncoding` to choose between `prepare()` a
 `compiledGraph.prepare(bindings)` binds one invocation, resolves dimensions, and allocates its results and scratch. It does not encode commands or submit work. Each prepared execution can be encoded once into a caller-owned encoder:
 
 ```
-import type {CommandEncoder} from '@luma.gl/core';
+import type {CommandEncoder} from '@luma.gl/core/api';
 
 
 

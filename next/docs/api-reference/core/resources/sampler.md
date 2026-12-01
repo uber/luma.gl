@@ -15,7 +15,7 @@ For more information, see [Sampling](https://luma.gl/next/docs/api-guide/gpu/gpu
 Create a new `Sampler`
 
 ```
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 
 const device = await luma.createDevice();
 

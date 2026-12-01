@@ -134,7 +134,7 @@ then reload your browser tab.
 While usually not recommended, it is also possible to activate the developer tools directly. Import the optional registration entry, then call [`luma.createDevice`](https://luma.gl/next/docs/api-reference/core/luma.md#lumacreatedevice) with `debugWebGL: true`:
 
 ```
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 
 import '@luma.gl/core/webgl-debug';
 
@@ -190,7 +190,7 @@ device.lost.then(({message}) => {
 `probe.gl` is a companion framework focused on instrumentation and logging of JavaScript applications. It provides a `Stats` class which can be thought of as a "bag" of different stats (or performance measurements), and luma.gl itself automatically populates `Stats` objects that can be inspected by the application.
 
 ```
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 
 
 
@@ -200,7 +200,7 @@ console.log(luma.stats.getTable());
 Resource allocation and timing stats are collected in these buckets:
 
 ```
-import {luma} from '@luma.gl/core';
+import {luma} from '@luma.gl/core/api';
 
 
 

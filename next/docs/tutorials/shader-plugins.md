@@ -28,7 +28,7 @@ The fill-pattern plugin does not add inputs, so the base shader declares its app
 The plugin installs the [`patternFillFunctions` module](https://luma.gl/next/docs/api-reference/shaders/shader-modules/pattern-fill.md) and injects a fragment helper at `#decl`. The helper translates the example's nine presets and per-triangle dimensions into pattern coordinates, calls `patternFill_getPatternCoverage`, and multiplies the fragment alpha by its result.
 
 ```
-import type {ShaderPlugin} from '@luma.gl/shaders/assembler';
+import type {ShaderPlugin} from '@luma.gl/shaders/api';
 
 import {patternFillFunctions} from '@luma.gl/shaders/modules';
 

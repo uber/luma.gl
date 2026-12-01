@@ -20,7 +20,7 @@ Import these helpers from `@luma.gl/slang/luma`. This separate entry point consu
 The example assumes an existing WebGPU `device`, a compute `source` declaring a `ConstantBuffer<Settings> settings`, and `values` matching that buffer. Bind any remaining resources before dispatch.
 
 ```
-import {Buffer} from '@luma.gl/core';
+import {Buffer} from '@luma.gl/core/api';
 
 import {transpileSlang, packSlangUniforms} from '@luma.gl/slang';
 

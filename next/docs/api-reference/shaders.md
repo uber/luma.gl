@@ -1,4 +1,4 @@
-# Shaders
+# @luma.gl/shaders
 
 [Overview](https://luma.gl/next/docs/api-reference/shaders.md)[Programming guide](https://luma.gl/next/docs/api-guide/shaders.md)[Cookbook](https://luma.gl/next/docs/api-guide/shaders/cookbook.md)
 
@@ -43,14 +43,14 @@ Start with the [Shader Injection guide](https://luma.gl/next/docs/api-guide/shad
 
 ## Package entry points[​](#package-entry-points "Direct link to Package entry points")
 
-| Import path                                                                                                    | Use it for                                                                                                                                                                                   |
-| -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`@luma.gl/shaders/assembler`](https://luma.gl/next/docs/api-reference/shaders/entry-points/assembler.md) | Define modules and plugins and assemble shader programs.                                                                                                                                     |
-| [`@luma.gl/shaders/modules`](https://luma.gl/next/docs/api-reference/shaders/entry-points/modules.md)     | Use built-in shader code for math, color, lighting, and depth filtering.                                                                                                                     |
-| [`@luma.gl/shaders/plugins`](https://luma.gl/next/docs/api-reference/shaders/entry-points/plugins.md)     | Extend host shaders with predefined filtering and clipping plugins.                                                                                                                          |
-| [`@luma.gl/shaders/glsl`](https://luma.gl/next/docs/api-reference/shaders/entry-points/glsl.md)           | Assemble and inspect GLSL.                                                                                                                                                                   |
-| `@luma.gl/shaders/wgsl`                                                                                        | Assemble WGSL with `WGSLShaderAssembler` and inspect bindings with `scanWGSLInterface`. See [WGSL Bindings and Assembly](https://luma.gl/next/docs/api-guide/shaders/wgsl-bindings.md). |
-| [`@luma.gl/shaders/types`](https://luma.gl/next/docs/api-reference/shaders/entry-points/types.md)         | Describe shader types and calculate memory layouts.                                                                                                                                          |
+| Import path                                                                                                | Use it for                                                                                                                                                                                   |
+| ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`@luma.gl/shaders/api`](https://luma.gl/next/docs/api-reference/shaders/entry-points/api.md)         | Define modules and plugins and assemble shader programs.                                                                                                                                     |
+| [`@luma.gl/shaders/modules`](https://luma.gl/next/docs/api-reference/shaders/entry-points/modules.md) | Use built-in shader code for math, color, lighting, and depth filtering.                                                                                                                     |
+| [`@luma.gl/shaders/plugins`](https://luma.gl/next/docs/api-reference/shaders/entry-points/plugins.md) | Extend host shaders with predefined filtering and clipping plugins.                                                                                                                          |
+| [`@luma.gl/shaders/glsl`](https://luma.gl/next/docs/api-reference/shaders/entry-points/glsl.md)       | Assemble and inspect GLSL.                                                                                                                                                                   |
+| `@luma.gl/shaders/wgsl`                                                                                    | Assemble WGSL with `WGSLShaderAssembler` and inspect bindings with `scanWGSLInterface`. See [WGSL Bindings and Assembly](https://luma.gl/next/docs/api-guide/shaders/wgsl-bindings.md). |
+| [`@luma.gl/shaders/types`](https://luma.gl/next/docs/api-reference/shaders/entry-points/types.md)     | Describe shader types and calculate memory layouts.                                                                                                                                          |
 
 Use `@luma.gl/shaders/glsl` for `GLSLShaderAssembler` and GLSL assembly helpers, or `@luma.gl/shaders/wgsl` for `WGSLShaderAssembler`, WGSL assembly, interface scanning and binding diagnostics. The language entries share the abstract `ShaderAssembler` contract and common module logic, while keeping the other assembly backend out of application bundles. See [ShaderAssembler](https://luma.gl/next/docs/api-reference/shaders/shader-assembler.md) for explicit assembler ownership.
 
