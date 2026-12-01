@@ -37,7 +37,7 @@ test.each([
       graph.importBuffer({id: 'output', byteLength: 20, usage: Buffer.COPY_DST}, destinationBuffer),
       {format: 'uint32', length, byteOffset: 4, byteStride: destinationStride}
     );
-    graph.add({op: 'copyRows', id: 'copy', source, destination});
+    graph.add({command: 'copyRows', id: 'copy', source, destination});
     const compiled = graph.compile();
     try {
       expect(compiled.preflight.nodes[0]).toMatchObject({
@@ -87,7 +87,7 @@ test('copyRows rejects incompatible views and participates in inferred copy haza
     ]) {
       expect(() =>
         graph.add({
-          op: 'copyRows',
+          command: 'copyRows',
           id: 'invalid',
           source,
           destination: invalid
@@ -96,13 +96,13 @@ test('copyRows rejects incompatible views and participates in inferred copy haza
     }
     // Reading scratch depends on its writer. Requiring the opposite order creates a cycle.
     graph.add({
-      op: 'copyRows',
+      command: 'copyRows',
       id: 'write',
       dependsOn: ['read'],
       source,
       destination: middle
     });
-    graph.add({op: 'copyRows', id: 'read', source: middle, destination});
+    graph.add({command: 'copyRows', id: 'read', source: middle, destination});
     expect(() => graph.compile()).toThrow(/cycle/);
   } finally {
     graph.destroy();

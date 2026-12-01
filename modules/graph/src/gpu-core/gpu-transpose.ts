@@ -257,7 +257,7 @@ function addGPUTransposePass<Parameters>(
   const source = getGPUTransposeShaderSource(transpose, dispatchLayout, region);
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      op: 'dispatch',
+      command: 'dispatch',
       id: transpose.id,
       workload: {
         operation: 'GPUTranspose',

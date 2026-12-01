@@ -198,7 +198,7 @@ export class GPUVolumeMorphology {
     }
     return [
       lowerDispatchCommand<Parameters>({
-        op: 'dispatch',
+        command: 'dispatch',
         id: this.id,
         source: this.getShaderSource(),
         workgroups: dispatch,

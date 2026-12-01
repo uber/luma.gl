@@ -113,7 +113,7 @@ fn accumulate(index:u32,value:u32){
  accumulate(0u,1u);if(incomplete){accumulate(1u,1u);}
 }`;
   graph.add({
-    op: 'dispatch',
+    command: 'dispatch',
     id,
     description: 'Summarize contacts, solver limits, and simulation failures for diagnostics.',
     source,

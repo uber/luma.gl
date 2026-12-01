@@ -49,11 +49,11 @@ export type GPULoopProps = {
   id?: string;
   /** Steps captured from the scoped body for each iteration. */
   body: GPUGraphStep | readonly GPUGraphStep[];
-  /** Continue condition evaluated at the iteration boundary. Omit it for a counted loop. */
+  /** GPU predicate that gates body steps after the minimum iterations. Omit for a counted loop. */
   predicate?: GPUGraphPredicate;
   /** Positive safe-integer upper bound on the number of iterations. */
   maximumIterations: number;
-  /** Iterations that run before the predicate may stop the loop. Defaults to zero. */
+  /** Number of unconditional iterations before predicate gating starts. Defaults to zero. */
   minimumIterations?: number;
   /** Descriptive metadata for the loop group in inspection reports. */
   metadata?: GPUGraphOperationMetadata;

@@ -174,7 +174,7 @@ function addDecodePass<Parameters>(
 ): void {
   const source = getGPUParquetDictionaryShaderSource(decoder, dispatchLayout);
   graph.add({
-    op: 'dispatch',
+    command: 'dispatch',
     id: decoder.id,
     workload: {
       operation: 'GPUParquetDictionaryDecoder',

@@ -76,10 +76,10 @@ export function addGPUCommandNode<Parameters>(
     | GPUGraphWriteBufferNode<Parameters>
     | GPUGraphFullscreenDrawNode<Parameters>
 ): void {
-  if ('op' in node) {
-    if (node.op === 'dispatch' || node.op === 'dispatchIndirect')
+  if ('command' in node) {
+    if (node.command === 'dispatch' || node.command === 'dispatchIndirect')
       graph.addComputePass(lowerDispatchCommand(node));
-    else if (node.op === 'drawFullscreen') graph.addRenderPass(lowerFullscreenDraw(node));
+    else if (node.command === 'drawFullscreen') graph.addRenderPass(lowerFullscreenDraw(node));
     else graph.addCopyPass(lowerCopyCommand(node));
     return;
   }

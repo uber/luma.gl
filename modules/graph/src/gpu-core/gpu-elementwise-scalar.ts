@@ -101,7 +101,7 @@ fn main(
 `;
     const nodes = [
       lowerDispatchCommand<Parameters>({
-        op: 'dispatch',
+        command: 'dispatch',
         id: this.id,
         workload: {
           operation: 'GPUVectorScalarMADD',

@@ -569,7 +569,7 @@ function addComparisonComputePass<Parameters>(
   }
 ): void {
   graph.add({
-    op: 'dispatch',
+    command: 'dispatch',
     id: props.id,
     source: props.source,
     workgroups: [props.dispatch.x, props.dispatch.y, props.dispatch.z],

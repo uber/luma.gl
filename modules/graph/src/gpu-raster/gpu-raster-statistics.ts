@@ -193,7 +193,7 @@ export class GPURasterStatistics {
 
     graph.add({
       id: `${this.id}-prepare`,
-      op: 'dispatch',
+      command: 'dispatch',
       workgroups: [dispatchSize[0], dispatchSize[1], 1],
       source: this.getPreparationShader(calibratedValues, resolvedValidity),
       bindings
@@ -246,7 +246,7 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
   private addMeanPass<Parameters>(graph: GPUCommandGraph<Parameters>): void {
     graph.add({
       id: `${this.id}-mean`,
-      op: 'dispatch',
+      command: 'dispatch',
       workgroups: [1, 1, 1],
       source: /* wgsl */ `
 @group(0) @binding(0) var<storage, read> countValues: array<u32>;

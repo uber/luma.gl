@@ -64,7 +64,7 @@ export class GPUScalarCompute {
     const source = makeShaderSource(this);
     return [
       lowerDispatchCommand({
-        op: 'dispatch',
+        command: 'dispatch',
         id: this.id,
         workload: {
           operation: 'GPUScalarCompute',

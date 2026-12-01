@@ -220,7 +220,7 @@ const ERROR_OFFSET: u32 = ${getViewElementOffset(query.validationErrors)}u;
 @group(0) @binding(0) var<storage, read_write> errors: array<u32>;
 @compute @workgroup_size(1) fn main() { errors[ERROR_OFFSET] = 0u; }`;
   graph.add({
-    op: 'dispatch',
+    command: 'dispatch',
     id: `${query.id}-clear-validation`,
     workload: {operation: 'GPUTraceMipmapBoundaries', maximumInvocationCount: 1},
     source,
@@ -361,7 +361,7 @@ function addPreparationComputationPass<Parameters>(
     {buffer: query.validationErrors, usage: 'storage-read-write'}
   ];
   graph.add({
-    op: 'dispatch',
+    command: 'dispatch',
     id: `${query.id}-prepare`,
     workload: {
       operation: 'GPUTraceMipmapBoundaries',

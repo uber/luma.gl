@@ -803,7 +803,7 @@ function addGPUConvolutionComputePass<Parameters>(
   const nodes: GPUCommandGraphNode<Parameters>[] = [];
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      op: 'dispatch',
+      command: 'dispatch',
       id: props.id,
       workload: {
         operation: props.operation,

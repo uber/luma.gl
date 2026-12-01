@@ -429,7 +429,7 @@ export class GPUArticulationTree {
         handles.push(coupling.boxes);
       }
       graph.add({
-        op: 'dispatch',
+        command: 'dispatch',
         id: handles[0].id + '-joint-space',
         description: 'Integrate joint-space dynamics and publish articulated link poses.',
         source: getArticulationTreeShader(

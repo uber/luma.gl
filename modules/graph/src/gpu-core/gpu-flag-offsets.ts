@@ -116,7 +116,7 @@ fn main(@builtin(local_invocation_index) localInvocationIndex: u32) {
     : [{name: 'count', view: props.count, usage: 'storage-write' as const}];
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      op: 'dispatch',
+      command: 'dispatch',
       id: `${props.id}-count`,
       workload: {
         operation: 'GPUFlagOffsetsCount',

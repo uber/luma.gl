@@ -80,7 +80,7 @@ export class GPUSegmentedReduction<T extends GPUScalarFormat = GPUScalarFormat> 
     const source = makeShaderSource(this, dispatch);
     nodes.push(
       lowerDispatchCommand<Parameters>({
-        op: 'dispatch',
+        command: 'dispatch',
         id: this.id,
         workload: {
           operation: 'GPUSegmentedReduction',

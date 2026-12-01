@@ -177,7 +177,7 @@ export class GPUElementwise<T extends GPUScalarFormat = GPUScalarFormat> {
 
     nodes.push(
       lowerDispatchCommand<Parameters>({
-        op: 'dispatch',
+        command: 'dispatch',
         id: this.id,
         workload: {
           operation: 'GPUElementwise',

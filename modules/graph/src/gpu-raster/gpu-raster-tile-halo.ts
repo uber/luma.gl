@@ -517,7 +517,7 @@ function addRasterTransferPass<Parameters, Format extends GPURasterScalarFormat>
 
   graph.add({
     id: transfer.id,
-    op: 'dispatch',
+    command: 'dispatch',
     workgroups: [dispatch[0], dispatch[1], 1],
     source: makeTransferShader(transfer),
     bindings

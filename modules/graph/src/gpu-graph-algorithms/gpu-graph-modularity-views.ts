@@ -41,7 +41,7 @@ export type GPUGraphAlgorithmsModularityViews = {
   vertexMask?: GPUGraphDataView<'uint32'>;
   /** Optional inclusion flags indexed by adjacency slot, with zero excluding the slot. */
   adjacencyMask?: GPUGraphDataView<'uint32'>;
-  /** Whether to use directed modularity. Omit for the undirected calculation. */
+  /** Whether to use directed modularity. Defaults to true. */
   directed?: boolean;
   /** Finite non-negative modularity resolution parameter. Defaults to one. */
   resolution?: number;
@@ -130,7 +130,7 @@ fn main(@builtin(workgroup_id) workgroupId: vec3u, @builtin(local_invocation_ind
 }`;
     nodes.push(
       lowerDispatchCommand<Parameters>({
-        op: 'dispatch',
+        command: 'dispatch',
         id: `${id}-expand-csr`,
         source,
         workgroups: [dispatch.x, dispatch.y, dispatch.z],

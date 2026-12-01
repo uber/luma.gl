@@ -48,7 +48,7 @@ export type GPUGraphFullscreenDrawNode<Parameters = void> = Pick<
   'id' | 'condition' | 'dependsOn' | 'publication' | 'description' | 'requiresFrame' | 'workload'
 > & {
   /** Selects one fullscreen triangle drawn into graph-managed attachments. */
-  readonly op: 'drawFullscreen';
+  readonly command: 'drawFullscreen';
   /**
    * Graph-owned attachment references that determine the pass formats, sample count, and
    * render dependencies.
@@ -93,7 +93,7 @@ export type GPUGraphFullscreenDrawNode<Parameters = void> = Pick<
 
 /** Create the executable lazily. The command borrows caller pipelines and owns its generated kernel. */
 export function lowerFullscreenDraw<Parameters>({
-  op: _op,
+  command: _command,
   pipeline,
   fragment: fragmentDescriptor,
   inputs: declarations,

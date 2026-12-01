@@ -300,7 +300,7 @@ function addPass<Parameters>(
 ): void {
   const workgroupCount = Math.ceil(props.length / GPU_PARQUET_DELTA_BYTE_ARRAY_WORKGROUP_SIZE);
   graph.add({
-    op: 'dispatch',
+    command: 'dispatch',
     id: props.id,
     workload: {
       operation: props.operation,

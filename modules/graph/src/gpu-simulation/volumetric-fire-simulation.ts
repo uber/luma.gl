@@ -531,7 +531,7 @@ class VolumetricFireState {
     uniforms: GPUGraphBufferHandle
   ): void {
     graph.add({
-      op: 'dispatch',
+      command: 'dispatch',
       id,
       source: VOLUMETRIC_FIRE_VELOCITY_ADVECTION_SHADER,
       workgroups: getVolumeWorkgroups(this.dimensions),
@@ -566,7 +566,7 @@ class VolumetricFireState {
     uniforms: GPUGraphBufferHandle
   ): void {
     graph.add({
-      op: 'dispatch',
+      command: 'dispatch',
       id,
       source: VOLUMETRIC_FIRE_DIVERGENCE_PRESSURE_CLEAR_SHADER,
       workgroups: getVolumeWorkgroups(this.dimensions),
@@ -595,7 +595,7 @@ class VolumetricFireState {
     uniforms: GPUGraphBufferHandle
   ): void {
     graph.add({
-      op: 'dispatch',
+      command: 'dispatch',
       id,
       source: VOLUMETRIC_FIRE_PRESSURE_JACOBI_SHADER,
       workgroups: getVolumeWorkgroups(this.dimensions),
@@ -634,7 +634,7 @@ class VolumetricFireState {
     uniforms: GPUGraphBufferHandle
   ): void {
     graph.add({
-      op: 'dispatch',
+      command: 'dispatch',
       id,
       source: VOLUMETRIC_FIRE_PRESSURE_PROJECTION_SHADER,
       workgroups: getVolumeWorkgroups(this.dimensions),
@@ -668,7 +668,7 @@ class VolumetricFireState {
     uniforms: GPUGraphBufferHandle
   ): void {
     graph.add({
-      op: 'dispatch',
+      command: 'dispatch',
       id,
       source: VOLUMETRIC_FIRE_COMBUSTION_ADVECTION_SHADER,
       workgroups: getVolumeWorkgroups(this.dimensions),

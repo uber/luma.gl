@@ -165,7 +165,7 @@ function addDecodePass<Parameters>(
 ): void {
   const source = getGPUParquetRleBitPackedShaderSource(decoder, dispatchLayout);
   graph.add({
-    op: 'dispatch',
+    command: 'dispatch',
     id: decoder.id,
     workload: {
       operation: 'GPUParquetRleBitPackedDecoder',

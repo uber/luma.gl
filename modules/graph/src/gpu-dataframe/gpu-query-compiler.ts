@@ -1523,7 +1523,7 @@ fn main(
 }`;
 
   graph.add({
-    op: 'dispatch',
+    command: 'dispatch',
     id: props.id,
     source,
     workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
@@ -2006,7 +2006,7 @@ fn main(
   ${props.main}
 }`;
   graph.add({
-    op: 'dispatch',
+    command: 'dispatch',
     id: props.id,
     source,
     workgroups: [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z],

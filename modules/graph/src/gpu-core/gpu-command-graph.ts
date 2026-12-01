@@ -969,7 +969,7 @@ export class GPUCommandGraphBuilder<Parameters = void> {
       for (const child of node.getNodes()) this.add(child);
     } else if ('getCommandNodes' in node) {
       for (const child of node.getCommandNodes(this)) this.add(child);
-    } else if ('op' in node || 'type' in node) {
+    } else if ('command' in node || 'type' in node) {
       addGPUCommandNode(this, node);
     } else {
       for (const child of node) this.add(child);

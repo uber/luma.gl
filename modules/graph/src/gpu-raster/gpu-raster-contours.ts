@@ -413,7 +413,7 @@ function addContourComputePass<Parameters>(
   }
 ): void {
   graph.add({
-    op: 'dispatch',
+    command: 'dispatch',
     id: props.id,
     source: props.source,
     bindings: props.bindings.map(({name, view, writable}) => ({

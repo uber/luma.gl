@@ -359,7 +359,7 @@ function addMeasurementPass<Parameters>(
   });
   const source = makeShader(locations);
   graph.add({
-    op: 'dispatch',
+    command: 'dispatch',
     id,
     source,
     bindings: operands,

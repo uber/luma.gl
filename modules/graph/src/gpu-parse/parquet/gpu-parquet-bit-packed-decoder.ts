@@ -100,7 +100,7 @@ function addDecodePass<Parameters>(
   const source = getGPUParquetBitPackedShaderSource(props, dispatchLayout);
   const workgroupCount = Math.ceil(props.valueCount / GPU_PARQUET_BIT_PACKED_WORKGROUP_SIZE);
   graph.add({
-    op: 'dispatch',
+    command: 'dispatch',
     id: props.id ?? 'gpu-parquet-bit-packed',
     workload: {
       operation: 'GPUParquetBitPackedDecoder',

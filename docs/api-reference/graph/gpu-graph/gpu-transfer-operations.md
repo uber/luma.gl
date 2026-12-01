@@ -95,7 +95,7 @@ for a single chunk. The graph derives the copy accesses and workload from the vi
 
 ```ts
 commandGraph.add({
-  op: 'copyRows',
+  command: 'copyRows',
   id: 'copy-selected-rows',
   source, destination
 });

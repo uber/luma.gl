@@ -124,7 +124,7 @@ export function createDenseNode<Parameters>(
   }
   const workgroups = props.dispatch.x * props.dispatch.y * props.dispatch.z;
   return lowerDispatchCommand<Parameters>({
-    op: 'dispatch',
+    command: 'dispatch',
     id: props.id,
     workload: {
       operation: props.operation,

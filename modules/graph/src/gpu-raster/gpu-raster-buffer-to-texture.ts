@@ -155,7 +155,7 @@ export class GPURasterBufferToTexture<
       bindings.push({name: 'outputValidity', buffer: this.outputValidity, usage: 'storage-write'});
     }
     graph.add({
-      op: 'dispatch',
+      command: 'dispatch',
       id: this.id,
       source: this.getShaderSource(),
       workgroups: [horizontalCount, verticalCount, 1],

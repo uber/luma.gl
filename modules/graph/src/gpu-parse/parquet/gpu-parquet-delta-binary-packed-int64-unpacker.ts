@@ -151,7 +151,7 @@ function addUnpackPass<Parameters>(
   const source = getGPUParquetDeltaBinaryPackedInt64ShaderSource(props, dispatchLayout);
   const workgroupCount = Math.ceil(props.valueCount / WORKGROUP_SIZE);
   graph.add({
-    op: 'dispatch',
+    command: 'dispatch',
     id: props.id ?? 'gpu-parquet-delta-binary-packed-int64-unpack',
     workload: {
       operation: 'GPUParquetDeltaBinaryPackedInt64Unpacker',

@@ -709,7 +709,7 @@ function addKernelPass<Parameters>(
     : (props.dispatchCount ?? 1);
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      op: 'dispatch',
+      command: 'dispatch',
       id: props.id,
       workload: {
         operation: 'GPUHistogram',

@@ -224,7 +224,7 @@ export class GPURasterNeighborhood {
 
     const node = lowerDispatchCommand<Parameters>({
       id: this.id,
-      op: 'dispatch',
+      command: 'dispatch',
       workgroups: [dispatchSize[0], dispatchSize[1], 1],
       source: this.getShaderSource(),
       bindings

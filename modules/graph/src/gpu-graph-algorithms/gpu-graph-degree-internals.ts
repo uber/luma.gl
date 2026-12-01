@@ -148,7 +148,7 @@ fn main(
 
   return [
     lowerDispatchCommand<Parameters>({
-      op: 'dispatch',
+      command: 'dispatch',
       id,
       source,
       bindings: inputs.map(({name, view, writable}) => ({

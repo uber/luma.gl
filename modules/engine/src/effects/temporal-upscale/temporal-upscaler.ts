@@ -453,7 +453,7 @@ export class TemporalUpscaler {
       samplers: {linearSampler: this.sampler}
     };
     graph.add({
-      op: 'drawFullscreen',
+      command: 'drawFullscreen',
       id: this.id + '/accumulate',
       inputs: shaderInputs,
       attachments: {colorAttachments: [colorHistory.current, auxiliaryHistory.current]},
@@ -461,7 +461,7 @@ export class TemporalUpscaler {
       pipeline: this.accumulatePipeline
     });
     graph.add({
-      op: 'drawFullscreen',
+      command: 'drawFullscreen',
       id: this.id + '/sharpen',
       inputs: {
         ...shaderInputs,

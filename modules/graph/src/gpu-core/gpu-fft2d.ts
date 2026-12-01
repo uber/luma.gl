@@ -222,7 +222,7 @@ function createFFT2DPasses<Parameters>(
     ] as const;
     nodes.push(
       lowerDispatchCommand<Parameters>({
-        op: 'dispatch',
+        command: 'dispatch',
         id: passId,
         workload: {
           commandCount: 1,

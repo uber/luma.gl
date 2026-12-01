@@ -38,7 +38,7 @@ fn main() {
     const buffer = output.arena.buffer;
     return [
       lowerDispatchCommand({
-        op: 'dispatch',
+        command: 'dispatch',
         id: this.id,
         workload: {
           operation: 'GPUScalarLiteral',

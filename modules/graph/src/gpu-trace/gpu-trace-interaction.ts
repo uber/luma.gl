@@ -445,7 +445,7 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
   ];
 
   graph.add({
-    op: 'dispatch',
+    command: 'dispatch',
     id: `${interaction.id}-policy`,
     source,
     workgroups: [dispatch.x, dispatch.y, dispatch.z],

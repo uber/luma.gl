@@ -267,7 +267,7 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
 }`;
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      op: 'dispatch',
+      command: 'dispatch',
       id: `${scatter.id}-initialize`,
       source,
       bindings: [
@@ -372,7 +372,7 @@ ${getSubgroupCoalescedAtomicAddWGSL(
 }`;
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      op: 'dispatchIndirect',
+      command: 'dispatchIndirect',
       id: `${scatter.id}-count`,
       source,
       bindings: [
@@ -422,7 +422,7 @@ fn main() {
 }`;
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      op: 'dispatch',
+      command: 'dispatch',
       id: `${scatter.id}-publish`,
       source,
       bindings: [
@@ -557,7 +557,7 @@ ${
 }`;
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      op: 'dispatchIndirect',
+      command: 'dispatchIndirect',
       id: `${scatter.id}-scatter`,
       source,
       bindings: [

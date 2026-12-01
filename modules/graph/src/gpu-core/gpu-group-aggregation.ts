@@ -1187,7 +1187,7 @@ function addKernelPass<Parameters>(
   const {x, y, z} = props.dispatchSize ?? {x: props.dispatchCount ?? 1, y: 1, z: 1};
   const maximumWorkgroupCount = x * y * z;
   const node = lowerDispatchCommand<Parameters>({
-    op: 'dispatch',
+    command: 'dispatch',
     id: props.id,
 
     workload: {

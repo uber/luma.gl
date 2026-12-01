@@ -740,7 +740,7 @@ function addPixelComputePass<Parameters>(
   }
 ): void {
   graph.add({
-    op: 'dispatch',
+    command: 'dispatch',
     id: props.id,
     workload: {
       operation: props.operation,
@@ -1060,7 +1060,7 @@ fn considerCandidate(position: u32, pixelStart: f32, requireOverlap: bool, curre
     ...(selection ? [{buffer: selection, usage: 'storage-read' as const}] : [])
   ];
   graph.add({
-    op: 'dispatch',
+    command: 'dispatch',
     id: `${mipmap.id}-representatives`,
     workload: {
       operation: 'GPUTracePixelMipmap',

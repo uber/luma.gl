@@ -262,7 +262,7 @@ export class GPURasterContrast {
 
     graph.add({
       id: this.id,
-      op: 'dispatch',
+      command: 'dispatch',
       workgroups: [horizontalCount, verticalCount, 1],
       source: this.getShaderSource(cumulativeHistogram, histogramSummary),
       bindings
@@ -276,7 +276,7 @@ export class GPURasterContrast {
   ): void {
     graph.add({
       id: `${this.id}-histogram-summary`,
-      op: 'dispatch',
+      command: 'dispatch',
       workgroups: [1, 1, 1],
       source: /* wgsl */ `
 const HISTOGRAM_OFFSET: u32 = ${getViewElementOffset(cumulativeHistogram)}u;

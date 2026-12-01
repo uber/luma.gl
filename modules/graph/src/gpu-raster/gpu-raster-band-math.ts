@@ -181,7 +181,7 @@ export class GPURasterBandMath {
 
     const node = lowerDispatchCommand<Parameters>({
       id: this.id,
-      op: 'dispatch',
+      command: 'dispatch',
       workgroups: [horizontalCount, verticalCount, 1],
       source: this.getShaderSource(),
       bindings

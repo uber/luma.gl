@@ -263,7 +263,7 @@ function addPass<Parameters>(
   const workgroupCount = Math.ceil(length / WORKGROUP_SIZE);
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      op: 'dispatch',
+      command: 'dispatch',
       id,
       workload: {
         operation,

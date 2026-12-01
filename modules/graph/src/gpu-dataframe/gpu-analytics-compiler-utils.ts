@@ -257,7 +257,7 @@ export function addGPUAnalyticsComputePass(
 ): void {
   const dispatchLayout = getGPUAnalyticsDispatchLayout(graph, props.length);
   graph.add({
-    op: 'dispatch',
+    command: 'dispatch',
     id: props.id,
     source: props.source,
     workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],

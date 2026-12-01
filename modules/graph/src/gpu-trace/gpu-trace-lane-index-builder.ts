@@ -674,7 +674,7 @@ function addComputationPass<Parameters>(
   }
 ): void {
   graph.add({
-    op: 'dispatch',
+    command: 'dispatch',
     id: props.id,
     workload: {
       operation: props.operation,

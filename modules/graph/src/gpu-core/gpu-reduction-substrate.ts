@@ -92,7 +92,7 @@ function createReductionLevel<Parameters>(
     getGPUShaderSubgroupStrategy(graph.device, {requiresSubgroupId: true}) === 'subgroups';
   const source = makeReductionLevelSource(props, dispatch, usesSubgroups);
   return lowerDispatchCommand<Parameters>({
-    op: 'dispatch',
+    command: 'dispatch',
     id: props.id,
     workload: {
       operation: 'GPUDotProductScalar',

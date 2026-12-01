@@ -55,7 +55,7 @@ export function lowerGPUCopy<Parameters>(
     assert(source.length === destination.length);
     if (!source.length) continue;
     context.graph.add({
-      op: 'copyRows',
+      command: 'copyRows',
       id: `${operation.id}-${index}`,
       source,
       destination
@@ -71,7 +71,7 @@ export function lowerGPUTextureCopy<Parameters>(
   const input = context.resolveTextureView(operation.input);
   const output = context.resolveTextureView(operation.output);
   context.graph.add({
-    op: 'copyTexture',
+    command: 'copyTexture',
     id: operation.id,
     source: input,
     destination: output

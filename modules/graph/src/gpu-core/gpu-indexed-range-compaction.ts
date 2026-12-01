@@ -544,7 +544,7 @@ ${getPartitionSelectionScanShader(compaction.flagEncoding, useSubgroups)}
 }`;
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      op: 'dispatchIndirect',
+      command: 'dispatchIndirect',
       id: `${compaction.id}-partition-${props.partitionIndex}-range-count`,
       source,
       bindings: [
@@ -624,7 +624,7 @@ ${getPartitionSelectionScanShader(compaction.flagEncoding, useSubgroups)}
 }`;
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      op: 'dispatchIndirect',
+      command: 'dispatchIndirect',
       id: `${compaction.id}-partition-${props.partitionIndex}-scatter`,
       source,
       bindings: [
@@ -743,7 +743,7 @@ fn main() {
 }`;
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      op: 'dispatch',
+      command: 'dispatch',
       id: `${compaction.id}-publish-counts`,
       source,
       bindings: [
@@ -792,7 +792,7 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
 }`;
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      op: 'dispatch',
+      command: 'dispatch',
       id: passId,
       source,
       bindings: [{name: 'rangeCounts', buffer: rangeCounts, usage: 'storage-write'}],
@@ -858,7 +858,7 @@ ${getRangeSelectionScanShader(useSubgroups)}
 }`;
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      op: 'dispatchIndirect',
+      command: 'dispatchIndirect',
       id: passId,
       source,
       bindings: [
@@ -979,7 +979,7 @@ fn main(
 }`;
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      op: 'dispatchIndirect',
+      command: 'dispatchIndirect',
       id: passId,
       source,
       bindings: [
@@ -1021,7 +1021,7 @@ fn main() {
 }`;
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      op: 'dispatch',
+      command: 'dispatch',
       id: passId,
       source,
       bindings: [

@@ -143,7 +143,7 @@ function addDecodePass<Parameters>(
 ): void {
   const source = getGPUParquetByteStreamSplitBatchShaderSource(decoder, dispatch);
   graph.add({
-    op: 'dispatch',
+    command: 'dispatch',
     id: decoder.id,
     workload: {
       operation: 'GPUParquetByteStreamSplitBatchDecoder',

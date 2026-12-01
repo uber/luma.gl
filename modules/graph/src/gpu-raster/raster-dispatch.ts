@@ -38,13 +38,13 @@ export function addRasterDispatch<Parameters>(
   const command: GPUGraphDispatchNode<Parameters> =
     'buffer' in dispatch
       ? {
-          op: 'dispatchIndirect',
+          command: 'dispatchIndirect',
           id,
           bindings,
           source,
           buffer: dispatch.buffer,
           byteOffset: dispatch.byteOffset
         }
-      : {op: 'dispatch', id, bindings, source, workgroups: [dispatch[0], dispatch[1], 1]};
+      : {command: 'dispatch', id, bindings, source, workgroups: [dispatch[0], dispatch[1], 1]};
   graph.add(command);
 }

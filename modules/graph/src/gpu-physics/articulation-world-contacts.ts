@@ -102,7 +102,7 @@ export function addArticulationWorldContacts<P>(
     }
     }`;
     graph.add({
-      op: 'dispatch',
+      command: 'dispatch',
       id: id + (gather ? '-gather-boxes' : '-apply-pad-impulses'),
       source,
       workgroups: [Math.ceil(count / (indexed ? 8 : 64)), 1, 1],

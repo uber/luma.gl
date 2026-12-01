@@ -180,7 +180,7 @@ export class GPUShaderPassKernel {
       });
     }
     context.graph.add({
-      op: 'drawFullscreen',
+      command: 'drawFullscreen',
       id: operation.id,
       inputs: {
         textures: Object.fromEntries(

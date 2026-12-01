@@ -34,7 +34,7 @@ type CopyNodeMetadata<Parameters> = Pick<
 /** Copy equally sized rows between two fixed-width graph views. */
 export type GPUGraphCopyRowsNode<Parameters = void> = CopyNodeMetadata<Parameters> & {
   /** Selects a row copy recorded on the command encoder. */
-  readonly op: 'copyRows';
+  readonly command: 'copyRows';
   /** View to read. The backing buffer requires `Buffer.COPY_SRC` usage. */
   readonly source: GPUGraphDataView;
   /**
@@ -46,7 +46,7 @@ export type GPUGraphCopyRowsNode<Parameters = void> = CopyNodeMetadata<Parameter
 
 /** Normalize row copies before scheduling so resource hazards and execution use the same views. */
 function lowerCopyRows<Parameters>({
-  op: _op,
+  command: _command,
   source,
   destination,
   ...node
@@ -107,7 +107,7 @@ function lowerCopyRows<Parameters>({
 /** Copy the selected mip and layer ranges of compatible texture views. */
 export type GPUGraphCopyTextureNode<Parameters = void> = CopyNodeMetadata<Parameters> & {
   /** Selects a texture copy recorded on the command encoder. */
-  readonly op: 'copyTexture';
+  readonly command: 'copyTexture';
   /** Texture subresources to read from a copy-source texture. */
   readonly source: GPUGraphTextureView;
   /**
@@ -120,7 +120,7 @@ export type GPUGraphCopyTextureNode<Parameters = void> = CopyNodeMetadata<Parame
 /** Upload fixed-size bytes derived from the current encoding parameters. */
 export type GPUGraphWriteBufferNode<Parameters = void> = CopyNodeMetadata<Parameters> & {
   /** Selects an encoder-ordered upload of CPU values for this run. */
-  readonly op: 'writeBuffer';
+  readonly command: 'writeBuffer';
   /** Graph buffer to update. It must have `Buffer.COPY_DST` usage. */
   readonly destination: GPUGraphBufferHandle;
   /**
@@ -147,9 +147,9 @@ export function lowerCopyCommand<Parameters>(
     | GPUGraphCopyRowsNode<Parameters>
     | GPUGraphWriteBufferNode<Parameters>
 ): GPUCommandGraphCopyNode<Parameters> {
-  if (node.op === 'copyRows') return lowerCopyRows(node);
-  if (node.op === 'writeBuffer') {
-    const {op: _op, destination, byteOffset = 0, byteLength, getData, ...pass} = node;
+  if (node.command === 'copyRows') return lowerCopyRows(node);
+  if (node.command === 'writeBuffer') {
+    const {command: _command, destination, byteOffset = 0, byteLength, getData, ...pass} = node;
     // Encoder uploads copy a fixed range with four-byte alignment.
     assert(
       Number.isSafeInteger(byteOffset) &&
@@ -180,7 +180,7 @@ export function lowerCopyCommand<Parameters>(
       })
     };
   }
-  const {op: _op, source, destination, ...pass} = node;
+  const {command: _command, source, destination, ...pass} = node;
   return {
     ...pass,
     type: 'copy',
@@ -217,7 +217,7 @@ type DispatchBinding = DispatchBindingSlot &
   (
     | GPUGraphDispatchBufferBinding
     | {
-        /** Caller-owned sampler borrowed by the command. The graph does not destroy it. */
+        /** Device sampler borrowed by the command. The caller retains ownership. */
         readonly sampler: Sampler;
         /**
          * Sampler layout type. Defaults to filtering; specify comparison or non-filtering when the
@@ -316,7 +316,7 @@ export type GPUGraphDispatchNode<Parameters = void> = Pick<
 } & (
     | {
         /** Selects a direct dispatch using the fixed workgroup tuple. */
-        readonly op: 'dispatch';
+        readonly command: 'dispatch';
         /** Fixed workgroup counts along X, Y, and Z, in that order. Direct dispatch uses all three. */
         readonly workgroups: GPUComputeDispatchWorkgroups;
         /** Only present in the other form of this descriptor. */
@@ -326,7 +326,7 @@ export type GPUGraphDispatchNode<Parameters = void> = Pick<
       }
     | {
         /** Selects an indirect dispatch using workgroup counts from the specified GPU buffer. */
-        readonly op: 'dispatchIndirect';
+        readonly command: 'dispatchIndirect';
         /**
          * Graph buffer with `Buffer.INDIRECT` usage containing three consecutive uint32 workgroup
          * counts.
@@ -341,7 +341,7 @@ export type GPUGraphDispatchNode<Parameters = void> = Pick<
 
 /** Materialize one kernel per compiled node and resolve borrowed bindings on each encoding. */
 export function lowerDispatchCommand<Parameters>({
-  op,
+  command,
   source,
   entryPoint,
   bindings: bindingDescriptors,
@@ -358,8 +358,8 @@ export function lowerDispatchCommand<Parameters>({
     if ('texture' in binding) return [{texture: binding.texture, usage: binding.usage}];
     return [];
   });
-  const workgroups = op === 'dispatch' ? ([...declaredWorkgroups] as const) : undefined;
-  const indirect = op === 'dispatchIndirect' ? {buffer, offset: byteOffset ?? 0} : undefined;
+  const workgroups = command === 'dispatch' ? ([...declaredWorkgroups] as const) : undefined;
+  const indirect = command === 'dispatchIndirect' ? {buffer, offset: byteOffset ?? 0} : undefined;
   if (indirect) {
     // One indirect dispatch reads three consecutive uint32 workgroup counts.
     assert(

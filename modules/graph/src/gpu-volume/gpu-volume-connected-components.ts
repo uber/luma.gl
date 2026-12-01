@@ -531,13 +531,13 @@ function addComponentPass<Parameters>(
   const command: GPUGraphDispatchNode<Parameters> =
     'buffer' in dispatch
       ? {
-          op: 'dispatchIndirect',
+          command: 'dispatchIndirect',
           id,
           source,
           bindings: operands,
           buffer: dispatch.buffer,
           byteOffset: dispatch.byteOffset
         }
-      : {op: 'dispatch', id, source, bindings: operands, workgroups: dispatch};
+      : {command: 'dispatch', id, source, bindings: operands, workgroups: dispatch};
   graph.add(command);
 }

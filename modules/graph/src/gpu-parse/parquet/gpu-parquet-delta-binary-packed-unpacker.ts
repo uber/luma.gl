@@ -149,7 +149,7 @@ function addUnpackPass<Parameters>(
     unpacker.valueCount / GPU_PARQUET_DELTA_BINARY_PACKED_WORKGROUP_SIZE
   );
   graph.add({
-    op: 'dispatch',
+    command: 'dispatch',
     id: unpacker.id,
     workload: {
       operation: 'GPUParquetDeltaBinaryPackedUnpacker',

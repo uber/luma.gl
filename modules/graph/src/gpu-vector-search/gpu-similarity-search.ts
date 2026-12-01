@@ -1339,7 +1339,7 @@ function addSearchComputationPass<Parameters>(
   });
   const assembled = assembleComputeKernel(graph.device, {id, source});
   graph.add({
-    op: 'dispatch',
+    command: 'dispatch',
     id,
     source: assembled.source,
     entryPoint: assembled.entryPoint,

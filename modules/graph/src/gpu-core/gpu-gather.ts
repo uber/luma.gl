@@ -147,7 +147,7 @@ export function getGatherCommandNodes<Parameters>(
       });
       nodes.push(
         lowerDispatchCommand<Parameters>({
-          op: 'dispatch',
+          command: 'dispatch',
           id,
           workload: {
             operation,

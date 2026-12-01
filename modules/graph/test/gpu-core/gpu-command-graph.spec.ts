@@ -1948,7 +1948,7 @@ it('executes declarative direct and indirect dispatches on a caller-owned encode
       {name: 'bias', data: bias, usage: 'uniform', group: 2}
     ] as const;
     graph.add({
-      op: 'dispatch',
+      command: 'dispatch',
       id: 'direct',
       source,
       bindings,
@@ -1957,7 +1957,7 @@ it('executes declarative direct and indirect dispatches on a caller-owned encode
     increments.fill(5);
     bias[0] = 3;
     graph.add({
-      op: 'dispatchIndirect',
+      command: 'dispatchIndirect',
       id: 'indirect',
       source,
       bindings,
@@ -2012,7 +2012,7 @@ it('orders per-run uploads and dispatches on a shared encoder', async ({skip}) =
       result
     );
     graph.add({
-      op: 'writeBuffer',
+      command: 'writeBuffer',
       id: 'upload-value',
       destination: settings,
       byteOffset: 4,
@@ -2020,7 +2020,7 @@ it('orders per-run uploads and dispatches on a shared encoder', async ({skip}) =
       getData: ({value}) => Uint32Array.of(value)
     });
     graph.add({
-      op: 'dispatch',
+      command: 'dispatch',
       id: 'append-value',
       source: `
 @group(0) @binding(0) var<uniform> settings: vec4u;
@@ -2063,7 +2063,7 @@ it('releases owned dispatch inputs after a partial compile and a successful retr
   const createGraph = () => {
     const graph = new GPUCommandGraph(device);
     graph.add({
-      op: 'dispatch',
+      command: 'dispatch',
       id: 'constants',
       source: `
         @group(0) @binding(0) var<uniform> left: i32;

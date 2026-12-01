@@ -52,7 +52,7 @@ fn main() {
 }`;
     return [
       lowerDispatchCommand<Parameters>({
-        op: 'dispatch',
+        command: 'dispatch',
         id,
         workload: {
           operation: 'GPUScalarDispatchGate',

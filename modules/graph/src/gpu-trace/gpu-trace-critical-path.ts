@@ -673,7 +673,7 @@ function addCriticalPathPass<Parameters>(
   }
 ): void {
   graph.add({
-    op: 'dispatch',
+    command: 'dispatch',
     id: props.id,
     workload: {
       operation: 'GPUTraceCriticalPath',

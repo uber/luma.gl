@@ -42,7 +42,7 @@ export function getSpatialCommandNodes<Parameters>(
   }
   return [
     lowerDispatchCommand<Parameters>({
-      op: 'dispatch',
+      command: 'dispatch',
       id: props.id,
       source: props.source,
       workgroups: [props.dispatch.x, props.dispatch.y, props.dispatch.z],

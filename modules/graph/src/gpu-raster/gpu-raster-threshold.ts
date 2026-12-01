@@ -206,7 +206,7 @@ export class GPURasterThreshold {
 
     const node = lowerDispatchCommand<Parameters>({
       id: this.id,
-      op: 'dispatch',
+      command: 'dispatch',
       workgroups: [horizontalCount, verticalCount, 1],
       source: this.getShaderSource(gpuThreshold, outputValidityBinding),
       bindings
@@ -382,7 +382,7 @@ export class GPURasterOtsuThreshold {
 
     graph.add({
       id: this.id,
-      op: 'dispatch',
+      command: 'dispatch',
       workgroups: [1, 1, 1],
       source: this.getShaderSource(gpuDomain),
       bindings

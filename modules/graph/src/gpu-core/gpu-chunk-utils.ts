@@ -148,7 +148,7 @@ export function createChunkNode<Parameters>(
   }
   const count = props.dispatch.x * props.dispatch.y * props.dispatch.z;
   return lowerDispatchCommand<Parameters>({
-    op: 'dispatch',
+    command: 'dispatch',
     id: props.id,
     workload: {
       commandCount: 1,

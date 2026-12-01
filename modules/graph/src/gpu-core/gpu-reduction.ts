@@ -704,7 +704,7 @@ function addKernelPass<Parameters>(
   const {x, y, z} = props.dispatchLayout ?? {x: props.dispatchCount ?? 1, y: 1, z: 1};
   return [
     lowerDispatchCommand({
-      op: 'dispatch',
+      command: 'dispatch',
       id: props.id,
       source: props.source,
       workgroups: [x, y, z],

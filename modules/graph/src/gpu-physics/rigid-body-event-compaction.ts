@@ -62,7 +62,7 @@ export function addRigidBodyEventCompaction<Parameters>(
     /** A buffer may serve several stages in the fused entry point. */
     const unique = [...new Map(bindings.map(binding => [binding.name, binding])).values()];
     graph.add({
-      op: 'dispatch',
+      command: 'dispatch',
       id: `${options.id}-${entryPoint}`,
       description,
       entryPoint,

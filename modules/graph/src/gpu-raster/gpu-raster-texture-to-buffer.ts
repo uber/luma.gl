@@ -123,7 +123,7 @@ export class GPURasterTextureToBuffer<
       bindings.push({name: 'sourceValidity', buffer: this.input.validity, usage: 'storage-read'});
     }
     graph.add({
-      op: 'dispatch',
+      command: 'dispatch',
       id: this.id,
       source: this.getShaderSource(),
       workgroups: [horizontalCount, verticalCount, 1],

@@ -167,7 +167,7 @@ function addPass<Parameters>(
 ): void {
   const workgroupCount = Math.ceil(length / WORKGROUP_SIZE);
   graph.add({
-    op: 'dispatch',
+    command: 'dispatch',
     id,
     workload: {
       operation,

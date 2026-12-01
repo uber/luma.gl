@@ -497,7 +497,7 @@ function addGPUFFT1DPass<Parameters>(
   const source = getGPUFFT1DShaderSource(props, dispatchLayout);
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      op: 'dispatch',
+      command: 'dispatch',
       id: props.id,
       workload: {
         operation: props.useSubgroups ? 'GPUFFT1D.subgroups' : 'GPUFFT1D',

@@ -52,7 +52,7 @@ export function addRigidBodyCheckpoint<Parameters>(
       const workgroups = Math.ceil(state.buffer.byteLength / 256);
       const horizontal = Math.min(workgroups, graph.device.limits.maxComputeWorkgroupsPerDimension);
       graph.add({
-        op: 'dispatch',
+        command: 'dispatch',
         id: `${id}-rollback-${index}`,
         description: 'Restore saved simulation state when diagnostics reject the step.',
         dependsOn: index > 0 ? [`${id}-rollback-${index - 1}`] : undefined,
@@ -94,7 +94,7 @@ fn finite(value:vec4f)->bool{return all(abs(value)<=vec4f(3.402823466e38));}
 }`;
     const names = ['positions', 'orientations', 'velocities', 'angularVelocities'];
     graph.add({
-      op: 'dispatch',
+      command: 'dispatch',
       id: `${id}-validate`,
       description: 'Validate body state before publishing the completed simulation step.',
       source,

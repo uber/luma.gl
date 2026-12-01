@@ -328,7 +328,7 @@ fn main(
   ];
   const workgroupCount = Math.ceil(length / WORKGROUP_SIZE);
   graph.add({
-    op: 'dispatch',
+    command: 'dispatch',
     id: props.id,
     workload: {
       operation: 'GPUParquetNestedColumnClassify',

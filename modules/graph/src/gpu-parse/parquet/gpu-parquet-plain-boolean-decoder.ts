@@ -101,7 +101,7 @@ function addDecodePass<Parameters>(
   const source = getGPUParquetPlainBooleanShaderSource(decoder, dispatchLayout);
   const workgroupCount = Math.ceil(decoder.valueCount / GPU_PARQUET_PLAIN_BOOLEAN_WORKGROUP_SIZE);
   graph.add({
-    op: 'dispatch',
+    command: 'dispatch',
     id: decoder.id,
     workload: {
       operation: 'GPUParquetPlainBooleanDecoder',

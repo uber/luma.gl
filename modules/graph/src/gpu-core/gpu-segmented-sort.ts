@@ -350,7 +350,7 @@ ${useSubgroups ? getSubgroupSegmentedBitonicShader(width) : getPortableSegmented
   const identifier = `${sort.id}-bitonic-local-${width}`;
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      op: 'dispatch',
+      command: 'dispatch',
       id: identifier,
       source,
       workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],

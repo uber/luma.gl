@@ -200,7 +200,7 @@ export class GPURasterHistogram<Format extends GPURasterScalarFormat = GPURaster
 
     graph.add({
       id: `${this.id}-resolve-validity`,
-      op: 'dispatch',
+      command: 'dispatch',
       workgroups: [Math.ceil(values.length / RASTER_HISTOGRAM_WORKGROUP_SIZE), 1, 1],
       source: this.getValidityShaderSource(resolvedValidity, noDataValue),
       bindings

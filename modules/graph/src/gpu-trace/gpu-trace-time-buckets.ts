@@ -936,7 +936,7 @@ function getComputationNode<Parameters>(props: {
   const maximumWorkgroupCount =
     props.dispatchLayout.x * props.dispatchLayout.y * props.dispatchLayout.z;
   return lowerDispatchCommand<Parameters>({
-    op: 'dispatch',
+    command: 'dispatch',
     id: props.id,
     workload: {
       operation: props.operation ?? 'GPUTraceTimeBuckets',

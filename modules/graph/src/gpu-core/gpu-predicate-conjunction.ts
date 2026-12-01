@@ -39,7 +39,7 @@ export class GPUPredicateConjunction {
     const source = `${getGPUValueArenaWGSLBinding(0, 0)}\n@compute @workgroup_size(1)fn main(){${getGPUScalarWGSLStore(output, `select(0u,1u,${expression})`)}}`;
     return [
       lowerDispatchCommand<Parameters>({
-        op: 'dispatch',
+        command: 'dispatch',
         id: this.id,
         workload: {
           operation: 'GPUPredicateConjunction',

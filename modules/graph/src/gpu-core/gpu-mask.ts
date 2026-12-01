@@ -190,7 +190,7 @@ fn main(
   const {x, y, z} = props.dispatchLayout;
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      op: 'dispatch',
+      command: 'dispatch',
       id: props.id,
       source,
       workgroups: [x, y, z],

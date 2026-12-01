@@ -257,7 +257,7 @@ fn main(
     {buffer: candidateFlags, usage: 'storage-write'}
   ];
   graph.add({
-    op: 'dispatch',
+    command: 'dispatch',
     id: `${index.id}-query`,
     source,
     workgroups: [dispatch.x, dispatch.y, dispatch.z],
@@ -685,7 +685,7 @@ function addTemporalComputePass<Parameters>(
   }
 ): void {
   graph.add({
-    op: 'dispatch',
+    command: 'dispatch',
     id: props.id,
     source: props.source,
     workgroups: [props.dispatch.x, props.dispatch.y, props.dispatch.z],
@@ -704,7 +704,7 @@ function addTemporalIndirectComputePass<Parameters>(
   }
 ): void {
   graph.add({
-    op: 'dispatchIndirect',
+    command: 'dispatchIndirect',
     id: props.id,
     source: props.source,
     bindings: getDispatchBufferBindings(props.bindings, props.resources),

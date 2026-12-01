@@ -80,7 +80,7 @@ export class GPUSegmentedScan {
     };
     nodes.push(
       lowerDispatchCommand<Parameters>({
-        op: 'dispatch',
+        command: 'dispatch',
         id: this.id,
         kernel: {
           entryPoint: 'main',

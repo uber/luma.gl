@@ -248,7 +248,7 @@ function makeComputeNode<Parameters>(
   writeByteLength: number
 ): GPUCommandGraphNode<Parameters> {
   return lowerDispatchCommand({
-    op: 'dispatch',
+    command: 'dispatch',
     id,
     workload: {
       operation,

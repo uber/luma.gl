@@ -407,7 +407,7 @@ for (const asynchronous of [false, true]) {
         })
       );
     graph.add({
-      op: 'drawFullscreen',
+      command: 'drawFullscreen',
       id: 'fill',
       inputs: {uniforms: {color: {source: color}}},
       attachments: {

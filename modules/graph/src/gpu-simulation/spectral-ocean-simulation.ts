@@ -455,7 +455,7 @@ function contributeOceanStep<Parameters>(
     const [x, y, z] = stats.workgroupCount;
 
     graph.add({
-      op: 'writeBuffer',
+      command: 'writeBuffer',
       id: `${id}-upload-parameters`,
       destination: parameters,
       byteLength: SPECTRAL_OCEAN_UNIFORM_BYTE_LENGTH,
@@ -471,7 +471,7 @@ function contributeOceanStep<Parameters>(
       }
     });
     graph.add({
-      op: 'dispatch',
+      command: 'dispatch',
       id: `${id}-evolve`,
       source: SPECTRAL_OCEAN_EVOLUTION_SHADER,
       workgroups: [x, y, z],
@@ -506,7 +506,7 @@ function contributeOceanStep<Parameters>(
     }
 
     graph.add({
-      op: 'dispatch',
+      command: 'dispatch',
       id: `${id}-assemble`,
       source: SPECTRAL_OCEAN_ASSEMBLY_SHADER,
       workgroups: [x, y, z],

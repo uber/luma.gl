@@ -202,7 +202,7 @@ function addClearCountPass<Parameters>(
 ): readonly GPUCommandGraphNode<Parameters>[] {
   return [
     lowerDispatchCommand({
-      op: 'dispatch',
+      command: 'dispatch',
       id: `${id}-clear-count`,
       source: `const COUNT_OFFSET: u32 = ${getViewElementOffset(count)}u;
 @group(0) @binding(0) var<storage, read_write> outputCount: array<u32>;
@@ -370,7 +370,7 @@ function addCompactionPass<Parameters>(
   const nodes: GPUCommandGraphNode<Parameters>[] = [];
   nodes.push(
     lowerDispatchCommand<Parameters>({
-      op: 'dispatch',
+      command: 'dispatch',
       id: props.id,
       workload: {
         operation: 'GPUCompaction',

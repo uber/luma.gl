@@ -456,14 +456,14 @@ own framebuffer or resolve targets when graph attachments are present.
 
 ### Declare a fullscreen draw
 
-Use `graph.add({op: 'drawFullscreen', ...})` for a WebGPU post-processing pass.
+Use `graph.add({command: 'drawFullscreen', ...})` for a WebGPU post-processing pass.
 The command draws one triangle over the target. Its generated vertex shader supplies UV
 coordinates at `@location(0)` with the origin at the top left. A fragment shader can write
 multiple color attachments by returning outputs at the matching locations.
 
 ```ts
 graph.add({
-  op: 'drawFullscreen',
+  command: 'drawFullscreen',
   id: 'tint',
   attachments: {colorAttachments: [outputView]},
   inputs: {
@@ -550,7 +550,7 @@ readback share one dependency-ordered execution without taking ownership of the 
 
 ### Declare commands
 
-Pass a descriptor to `commandGraph.add()` with an `op`, an `id`, and the fields for that operation.
+Pass a descriptor to `commandGraph.add()` with a `command`, an `id`, and the fields for that operation.
 The operation selects the compute, copy, or render pass. The graph tracks resource accesses
 from the operands, compiles the pipeline once, and resolves the current physical resources
 at each encoding.
@@ -558,7 +558,7 @@ at each encoding.
 | Layer | What you write | Discriminator |
 | --- | --- | --- |
 | Semantic operation | `graph.add(gpuOperation, props)` | An operation definition has a `type` such as `'scan'`. |
-| Command descriptor | `commandGraph.add({op: 'dispatch', id, source, bindings, workgroups})` | The `op` selects the GPU command. |
+| Command descriptor | `commandGraph.add({command: 'dispatch', id, source, bindings, workgroups})` | The `command` selects the GPU command. |
 | Callback pass | `commandGraph.addComputePass({id, resources, compile})` | The lowered node has a pass `type` such as `'compute'`. |
 
 | Operation | Required fields | What it records |
@@ -633,14 +633,14 @@ const values = commandGraph.importBuffer(
 
 commandGraph.add([
   {
-    op: 'writeBuffer',
+    command: 'writeBuffer',
     id: 'upload-gain',
     destination: settings,
     byteLength: 4,
     getData: ({gain}) => Float32Array.of(gain)
   },
   {
-    op: 'dispatch',
+    command: 'dispatch',
     id: 'scale-values',
     source: `
       @group(0) @binding(0) var<storage, read_write> values: array<f32>;
