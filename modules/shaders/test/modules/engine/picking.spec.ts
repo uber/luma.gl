@@ -6,12 +6,8 @@ import {expect, it} from 'vitest';
 import {getWebGLTestDevice} from '@luma.gl/core/test-utils';
 
 import {BufferTransform} from '@luma.gl/engine';
-import {
-  assembleGLSLShaderPair,
-  type PlatformInfo,
-  picking,
-  getShaderModuleUniforms
-} from '@luma.gl/shaders';
+import {assembleGLSLShaderPair, type PlatformInfo, getShaderModuleUniforms} from '@luma.gl/shaders';
+import {picking} from '@luma.gl/shaders/modules';
 
 const TEST_DATA = {
   vertexColorData: new Float32Array([

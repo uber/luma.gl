@@ -1,13 +1,22 @@
 # @luma.gl/shaders
 
-This is the shader module system module for luma.gl.
+Assemble GLSL and WGSL shader programs from reusable modules and plugins.
 
 See [luma.gl](http://luma.gl) for documentation.
+
+## Built-in modules and plugins
+
+Import shader modules and their props types from `@luma.gl/shaders/modules`. Import predefined plugins and their props types from `@luma.gl/shaders/plugins`.
+
+```ts
+import {depthInterval} from '@luma.gl/shaders/modules';
+import {clipPlugin} from '@luma.gl/shaders/plugins';
+```
 
 ## Language-specific assembly
 
 ```ts
-import type {ShaderAssembler} from '@luma.gl/shaders';
+import type {ShaderAssembler} from '@luma.gl/shaders/assembler';
 import {GLSLShaderAssembler} from '@luma.gl/shaders/glsl';
 import {WGSLShaderAssembler} from '@luma.gl/shaders/wgsl';
 ```

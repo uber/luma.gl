@@ -16,7 +16,7 @@ each draw as a `filter` or `sample` pass with a `ShaderModule`.
 Move `CompositeShaderPass` render targets into `resources` and its ordered steps
 into `passes`. Use `EffectRendererProps` and `EffectRenderOptions` for
 construction and frame options. See the
-[declarative effects guide](./api-guide/shaders/declarative-effects.md) for examples.
+[declarative effects guide](./api-guide/engine/declarative-effects.md) for examples.
 
 Built-in effect configuration types use the `EffectOptions` suffix, such as
 `BloomEffectOptions` and `SSREffectOptions`. For G-buffer and clustered lighting
@@ -81,7 +81,7 @@ corresponding example backend and browser tooling.
 
 - The fullscreen effect factories and `configureEffect` were removed. Pass
   the effect definition and its construction options inline as `{effect, options}`.
-  See the [declarative effects guide](api-guide/shaders/declarative-effects.md).
+  See the [declarative effects guide](api-guide/engine/declarative-effects.md).
 
 
 ### Resources and assets

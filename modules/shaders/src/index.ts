@@ -4,11 +4,10 @@
 
 // shaders exports
 
-/**
- * Marks GLSL shaders for syntax highlighting: glsl`...`
- * Install https://marketplace.visualstudio.com/items?itemName=boyswan.glsl-literal
- */
-export type {PlatformInfo} from './lib/shader-assembly/platform-info';
+export type {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  PlatformInfo
+} from './assembler';
 export type {ShaderBindingDebugRow} from './lib/shader-assembly/wgsl-binding-debug';
 export {
   scanWGSLInterface,
@@ -17,46 +16,102 @@ export {
 
 // ShaderModules
 
-export type {ShaderModule} from './lib/shader-module/shader-module';
 export type {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  ShaderModule
+} from './assembler';
+export type {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
   ResolvedShaderPlugins,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
   ResolvedShaderPluginInterStageVariable,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
   ShaderPlugin,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
   ShaderPluginInterStageVariable,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
   ShaderPluginInterStageVariableInterpolation
-} from './lib/shader-plugin';
-export type {ShaderModuleUniformValue, UniformTypes} from './lib/utils/uniform-types';
-
-export {initializeShaderModule, initializeShaderModules} from './lib/shader-module/shader-module';
-export {getShaderModuleUniforms} from './lib/shader-module/shader-module';
-export {getShaderModuleDependencies} from './lib/shader-module/shader-module-dependencies';
-export {checkShaderModuleDeprecations} from './lib/shader-module/shader-module';
-export {mergeShaderPluginModules, resolveShaderPlugins} from './lib/shader-plugin';
+} from './assembler';
 export type {
-  GLSLUniformBlockInfo,
-  ShaderModuleUniformLayoutStage,
-  ShaderModuleUniformLayoutValidationResult
-} from './lib/shader-module/shader-module-uniform-layout';
-export {
-  getGLSLUniformBlocks,
-  getShaderModuleUniformBlockFields,
-  getShaderModuleUniformBlockName,
-  getShaderModuleUniformLayoutValidationResult,
-  validateShaderModuleUniformLayout,
-  warnIfGLSLUniformBlocksAreNotStd140
-} from './lib/shader-module/shader-module-uniform-layout';
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  ShaderModuleUniformValue,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  UniformTypes
+} from './assembler';
 
-export {getShaderModuleSource} from './lib/shader-assembly/assemble-shaders';
+export {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  initializeShaderModule,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  initializeShaderModules
+} from './assembler';
+export {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  getShaderModuleUniforms
+} from './assembler';
+export {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  getShaderModuleDependencies
+} from './assembler';
+export {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  checkShaderModuleDeprecations
+} from './assembler';
+export {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  mergeShaderPluginModules,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  resolveShaderPlugins
+} from './assembler';
+export type {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  GLSLUniformBlockInfo,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  ShaderModuleUniformLayoutStage,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  ShaderModuleUniformLayoutValidationResult
+} from './assembler';
+export {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  getGLSLUniformBlocks,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  getShaderModuleUniformBlockFields,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  getShaderModuleUniformBlockName,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  getShaderModuleUniformLayoutValidationResult,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  validateShaderModuleUniformLayout,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  warnIfGLSLUniformBlocksAreNotStd140
+} from './assembler';
+
+export {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  getShaderModuleSource
+} from './assembler';
 
 export {resolveModules as _resolveModules} from './lib/shader-module/shader-module-dependencies';
 
 // ShaderAssembler
-export {ShaderAssembler, GLSLShaderAssembler, WGSLShaderAssembler} from './lib/shader-assembler';
-export type {ShaderInjectionTarget} from './lib/shader-assembly/shader-injection-targets';
+export {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  ShaderAssembler,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  GLSLShaderAssembler,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  WGSLShaderAssembler
+} from './assembler';
 export type {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
+  ShaderInjectionTarget
+} from './assembler';
+export type {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
   ShaderInjection,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
   ResolvedShaderInjection
-} from './lib/shader-assembly/shader-injections';
+} from './assembler';
 
 // SHADER HELPERS
 
@@ -80,221 +135,337 @@ export {preprocess} from './lib/preprocessor/preprocessor';
 export {assembleGLSLShaderPair} from './lib/shader-assembly/assemble-shaders';
 export {combineInjects} from './lib/shader-assembly/shader-injections';
 
-// data utils
-export {toHalfFloat, fromHalfFloat} from './modules/math/fp16/fp16-utils';
-export {fp64ify, fp64LowPart, fp64ifyMatrix4} from './modules/math/fp64/fp64-utils';
-export {
-  normalizeByteColor3,
-  normalizeByteColor4,
-  resolveUseByteColors
-} from './lib/color/normalize-byte-colors';
-
-export {sketchStroke, type SketchStrokeProps} from './modules/geometry/sketch-stroke/sketch-stroke';
-export {
-  pathDash,
-  type PathDashProps,
-  type PathDashUniforms
-} from './modules/geometry/path-dash/path-dash';
-
-// math libraries
-export {random} from './modules/math/random/random';
-export {volumeRaymarch} from './modules/volume/volume-raymarch';
-
-export {fp32} from './modules/math/fp32/fp32';
-export {fp64, fp64arithmetic} from './modules/math/fp64/fp64';
-export {dggs} from './modules/geospatial/dggs/dggs';
 export type {
-  ColorsProps,
-  ColorsUniforms,
-  FloatColorsProps,
-  FloatColorsUniforms,
-  StorageColorFormat,
-  StorageColorFormatValue,
-  StorageColorsBindings,
-  StorageColorsProps,
-  StorageColorsUniforms
-} from './modules/color/float-colors';
-export {
-  colors,
-  floatColors,
-  STORAGE_COLOR_DEFAULT_BYTE_STRIDES,
-  STORAGE_COLOR_FORMAT,
-  STORAGE_COLOR_FORMAT_BYTE_LENGTHS,
-  storageColors
-} from './modules/color/float-colors';
-
-// engine shader modules
-
-//  projection
-// export type {ProjectionUniforms} from './modules/engine/project/project';
-// export {projection} from './modules/engine/project/project';
-export type {PickingProps, PickingUniforms} from './modules/engine/picking/picking';
-export {picking} from './modules/engine/picking/picking';
-export type {FilterShaderPluginProps} from './modules/engine/filter/filter';
-export {filterShaderPlugin} from './modules/engine/filter/filter';
-export type {ClipShaderPluginProps} from './modules/engine/clip/clip';
-export {clipShaderPlugin} from './modules/engine/clip/clip';
-export type {SkinProps, SkinUniforms} from './modules/engine/skin/skin';
-export {skin, SKIN_MAX_JOINTS} from './modules/engine/skin/skin';
-export type {
-  GPUAnimationBindings,
-  GPUAnimationProps
-} from './modules/engine/gpu-animation/gpu-animation';
-export {gpuAnimation} from './modules/engine/gpu-animation/gpu-animation';
-
-// lighting
-export {
-  type Light,
-  type AmbientLight,
-  type PointLight,
-  type SpotLight,
-  type DirectionalLight,
-  type LightingLightUniform
-} from './modules/lighting/lights/lighting';
-
-export type {LightingProps, LightingUniforms} from './modules/lighting/lights/lighting';
-export {lighting} from './modules/lighting/lights/lighting';
-export type {IBLBindings} from './modules/lighting/ibl/ibl';
-export {ibl} from './modules/lighting/ibl/ibl';
-export {dirlight} from './modules/lighting/no-material/dirlight';
-export {unlitMaterial} from './modules/lighting/unlit-material/unlit-material';
-export type {LambertMaterialProps} from './modules/lighting/lambert-material/lambert-material';
-export {lambertMaterial} from './modules/lighting/lambert-material/lambert-material';
-export type {GouraudMaterialProps} from './modules/lighting/gouraud-material/gouraud-material';
-export {gouraudMaterial} from './modules/lighting/gouraud-material/gouraud-material';
-export type {PhongMaterialProps} from './modules/lighting/phong-material/phong-material';
-export {phongMaterial} from './modules/lighting/phong-material/phong-material';
-export type {
-  WaterMaterialProps,
-  WaterMaterialUniforms
-} from './modules/lighting/water-material/water-material';
-export {waterMaterial} from './modules/lighting/water-material/water-material';
-export type {
-  RiverWaterMaterialProps,
-  RiverWaterMaterialUniforms
-} from './modules/lighting/water-material/river-water-material';
-export {riverWaterMaterial} from './modules/lighting/water-material/river-water-material';
-export type {
-  PBRMaterialBindings,
-  PBRMaterialProps,
-  PBRMaterialUniforms
-} from './modules/lighting/pbr-material/pbr-material';
-export type {
-  PBRSceneBindings,
-  PBRSceneProps,
-  PBRSceneUniforms,
-  PBRToneMapMode
-} from './modules/lighting/pbr-material/pbr-scene';
-export type {PBRProjectionProps} from './modules/lighting/pbr-material/pbr-projection';
-
-export {pbrMaterial} from './modules/lighting/pbr-material/pbr-material';
-export {pbrScene, PBR_TONE_MAP_MODE} from './modules/lighting/pbr-material/pbr-scene';
-
-export {heightFog} from './modules/lighting/height-fog/height-fog';
-export {heightFogFunctions} from './modules/lighting/height-fog/height-fog-functions';
-export type {HeightFogProps, HeightFogUniforms} from './modules/lighting/height-fog/height-fog';
-export {
-  patternFill,
-  type PatternFillProps,
-  type PatternFillUniforms
-} from './modules/geometry/pattern-fill/pattern-fill';
-export {
-  pointGlow,
-  type PointGlowProps,
-  type PointGlowUniforms
-} from './modules/geometry/point-glow/point-glow';
-
-export {precipitation} from './modules/geometry/precipitation/precipitation';
-export type {
-  PrecipitationProps,
-  PrecipitationUniforms
-} from './modules/geometry/precipitation/precipitation';
-
-export type {
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
   ShaderTranspiler,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
   ShaderTranspileProps,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
   ShaderTranspileResult,
+  /** @deprecated Import from @luma.gl/shaders/assembler. */
   ShaderTranspilerEntryPoints
-} from './lib/shader-transpiler/shader-transpiler';
-
-export {valueNoise} from './modules/math/value-noise/value-noise';
-export {clouds, type CloudProps, type CloudUniforms} from './modules/lighting/clouds/clouds';
+} from './assembler';
 
 export {
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  toHalfFloat,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  fromHalfFloat,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  fp64ify,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  fp64LowPart,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  fp64ifyMatrix4,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  normalizeByteColor3,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  normalizeByteColor4,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  resolveUseByteColors,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  sketchStroke,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  pathDash,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  random,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  volumeRaymarch,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  fp32,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  fp64,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  fp64arithmetic,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  dggs,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  colors,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  floatColors,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  STORAGE_COLOR_DEFAULT_BYTE_STRIDES,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  STORAGE_COLOR_FORMAT,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  STORAGE_COLOR_FORMAT_BYTE_LENGTHS,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  storageColors,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  picking,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  depthInterval,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  multisampledDepthInterval,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  skin,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  SKIN_MAX_JOINTS,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  gpuAnimation,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  lighting,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  ibl,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  dirlight,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  unlitMaterial,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  lambertMaterial,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  gouraudMaterial,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  phongMaterial,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  waterMaterial,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  riverWaterMaterial,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  pbrMaterial,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  pbrScene,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PBR_TONE_MAP_MODE,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  heightFog,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  heightFogFunctions,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  patternFill,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  pointGlow,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  precipitation,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  valueNoise,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  clouds,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
   atmosphere,
-  type AtmosphereProps,
-  type AtmosphereUniforms
-} from './modules/lighting/atmosphere/atmosphere';
-export {
+  /** @deprecated Import from @luma.gl/shaders/modules. */
   surfaceWeather,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
   integrateSurfaceWeather,
-  type SurfaceWeatherProps,
-  type SurfaceWeatherUniforms,
-  type SurfaceWeatherState,
-  type SurfaceWeatherRates
-} from './modules/lighting/surface-weather/surface-weather';
-
-export {firefly, type FireflyProps, type FireflyUniforms} from './modules/lighting/firefly/firefly';
-
-export {
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  firefly,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
   globeClouds,
-  type GlobeCloudProps,
-  type GlobeCloudUniforms
-} from './modules/lighting/globe-clouds/globe-clouds';
-
-export {
+  /** @deprecated Import from @luma.gl/shaders/modules. */
   areaLighting,
-  type AreaLight,
-  type AreaLightingProps
-} from './modules/lighting/area-lighting/area-lighting';
-
-export {
+  /** @deprecated Import from @luma.gl/shaders/modules. */
   pbrEnvironmentFilter,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
   PBR_ENVIRONMENT_FRAGMENT_GLSL,
-  PBR_ENVIRONMENT_FRAGMENT_WGSL
-} from './modules/lighting/prefiltered-environment/prefiltered-environment';
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PBR_ENVIRONMENT_FRAGMENT_WGSL,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  shadow,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  pbrShadow,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  pbrSurface,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  contactShadowTrace,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  contactShadowBilateralBlur,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  contactShadowComposite,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  pbrContactShadow,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  clusteredLightGrid,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  pbrAmbientOcclusion,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  lightmapBake,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  lightmapFilter
+} from './modules';
 export type {
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  SketchStrokeProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PathDashProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PathDashUniforms,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  ColorsProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  ColorsUniforms,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  FloatColorsProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  FloatColorsUniforms,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  StorageColorFormat,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  StorageColorFormatValue,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  StorageColorsBindings,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  StorageColorsProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  StorageColorsUniforms,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PickingProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PickingUniforms,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  SkinProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  SkinUniforms,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  GPUAnimationBindings,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  GPUAnimationProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  Light,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  AmbientLight,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PointLight,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  SpotLight,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  DirectionalLight,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  LightingLightUniform,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  LightingProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  LightingUniforms,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  IBLBindings,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  LambertMaterialProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  GouraudMaterialProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PhongMaterialProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  WaterMaterialProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  WaterMaterialUniforms,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  RiverWaterMaterialProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  RiverWaterMaterialUniforms,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PBRMaterialBindings,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PBRMaterialProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PBRMaterialUniforms,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PBRSceneBindings,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PBRSceneProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PBRSceneUniforms,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PBRToneMapMode,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PBRProjectionProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  HeightFogProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  HeightFogUniforms,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PatternFillProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PatternFillUniforms,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PointGlowProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PointGlowUniforms,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PrecipitationProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PrecipitationUniforms,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  CloudProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  CloudUniforms,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  AtmosphereProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  AtmosphereUniforms,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  SurfaceWeatherProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  SurfaceWeatherUniforms,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  SurfaceWeatherState,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  SurfaceWeatherRates,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  FireflyProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  FireflyUniforms,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  GlobeCloudProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  GlobeCloudUniforms,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  AreaLight,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  AreaLightingProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
   PBREnvironmentFilterProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
   PBREnvironmentFilterUniforms,
-  PBREnvironmentFilterBindings
-} from './modules/lighting/prefiltered-environment/prefiltered-environment';
-
-export {shadow} from './modules/lighting/shadow/shadow';
-export type {ShadowBindings, ShadowUniforms} from './modules/lighting/shadow/shadow';
-export type {
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PBREnvironmentFilterBindings,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  ShadowBindings,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  ShadowUniforms,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
   DirectionalShadowLight,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
   SpotShadowLight,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
   PointShadowLight,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
   ShadowProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
   ShadowTexture,
-  ShadowBiasProps
-} from './modules/lighting/shadow/shadow-types';
-
-export {pbrShadow} from './modules/lighting/pbr-shadow/pbr-shadow';
-export type {PBRShadowProps, PBRShadowUniforms} from './modules/lighting/pbr-shadow/pbr-shadow';
-
-export {pbrSurface} from './modules/lighting/pbr-surface/pbr-surface';
-export type {PBRSurfaceProps, PBRSurfaceUniforms} from './modules/lighting/pbr-surface/pbr-surface';
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  ShadowBiasProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PBRShadowProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PBRShadowUniforms,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PBRSurfaceProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PBRSurfaceUniforms,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  ContactTraceUniforms,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  ContactBlurUniforms,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  ContactShadowBindings,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  ContactShadowProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PBRContactShadowProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  PBRAmbientOcclusionProps,
+  /** @deprecated Import from @luma.gl/shaders/modules. */
+  LightmapBakeUniforms
+} from './modules';
 
 export {
-  contactShadowTrace,
-  contactShadowBilateralBlur,
-  contactShadowComposite
-} from './modules/lighting/contact-shadow/contact-shadow';
+  /** @deprecated Import from @luma.gl/shaders/plugins. */
+  filterPlugin,
+  /** @deprecated Import from @luma.gl/shaders/plugins. */
+  clipPlugin
+} from './plugins';
 export type {
-  ContactTraceUniforms,
-  ContactBlurUniforms,
-  ContactShadowBindings,
-  ContactShadowProps
-} from './modules/lighting/contact-shadow/contact-shadow';
-
-export {pbrContactShadow} from './modules/lighting/pbr-contact-shadow/pbr-contact-shadow';
-export type {PBRContactShadowProps} from './modules/lighting/pbr-contact-shadow/pbr-contact-shadow';
-
-export {clusteredLightGrid} from './modules/lighting/clustered-light-grid/clustered-light-grid';
-export {pbrAmbientOcclusion} from './modules/lighting/pbr-ambient-occlusion/pbr-ambient-occlusion';
-export type {PBRAmbientOcclusionProps} from './modules/lighting/pbr-ambient-occlusion/pbr-ambient-occlusion';
-
-export {lightmapBake} from './modules/lighting/lightmap/lightmap';
-export type {LightmapBakeUniforms} from './modules/lighting/lightmap/lightmap';
-export {lightmapFilter} from './modules/lighting/lightmap/lightmap-filter';
+  /** @deprecated Import from @luma.gl/shaders/plugins. */
+  FilterPluginProps,
+  /** @deprecated Import from @luma.gl/shaders/plugins. */
+  ClipPluginProps
+} from './plugins';

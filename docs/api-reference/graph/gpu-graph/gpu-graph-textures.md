@@ -168,7 +168,7 @@ submission, and failure cleanup, returning selected outputs only on success.
   as a result keeps its storage separate. Each prepared execution owns its own temporaries.
 - Input textures and caller-supplied targets are borrowed. Other operation types use separate
   allocations in this reusable path. Each pass still executes, including repeated effects.
-  See [composing effects](/docs/api-guide/shaders/declarative-effects) for the engine adapter.
+  See [composing effects](/docs/api-guide/engine/declarative-effects) for the engine adapter.
 
 The existing low-level `graph.compiler.texture()` and `GPUGraphCompiler` APIs remain available for concrete
 resource descriptors. Their resource and view rules are described in

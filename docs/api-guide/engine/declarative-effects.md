@@ -625,7 +625,7 @@ inputs automatically.
 ## Author an effect
 
 Start with a fullscreen shader that follows the
-[shader pass convention](../../api-reference/shaders/shader-conventions.md).
+[shader module binding conventions](../../api-reference/shaders/shader-conventions.md).
 Declare a pass for each draw and route each shader's inputs to the textures it
 samples. Use `as const satisfies EffectDefinition<...>` to check the definition
 while preserving its literal names and pass structure. This example adjusts

@@ -48,17 +48,16 @@ const MODULE_DETAILS = {
   },
   shaders: {
     label: 'Shaders',
-    purpose: 'Composable shader modules, dependencies, hooks, injections, plugins, passes, and portable assembly.',
+    purpose: 'Composable shader modules, dependencies, hooks, injections, plugins, and portable assembly.',
     apiHref: '/docs/api-reference/generated/shaders',
     guideHref: '/docs/api-guide/shaders',
     cookbookHref: '/docs/api-guide/shaders/cookbook',
-    concepts: ['Modules and dependencies', 'Props and bindings', 'Hooks and injections', 'Assembly', 'Plugins and passes', 'Portability and catalogs'],
+    concepts: ['Modules and dependencies', 'Props and bindings', 'Hooks and injections', 'Assembly', 'Plugins', 'Portability and catalogs'],
     features: [
       {name: 'Modules and dependencies', outcome: 'Package shader behavior once and assemble dependencies in deterministic order.'},
       {name: 'Typed props and bindings', outcome: 'Describe CPU-facing configuration and shader-visible resources together.'},
       {name: 'Hooks and injections', outcome: 'Extend stable shader contracts without copying whole shader programs.'},
       {name: 'Plugins', outcome: 'Bundle modules, bindings, and source changes into configurable rendering features.'},
-      {name: 'Shader passes', outcome: 'Describe reusable fullscreen image operations for postprocessing workflows.'},
       {name: 'WGSL and GLSL paths', outcome: 'Share one feature model while supplying source for WebGPU and WebGL 2.'}
     ]
   }

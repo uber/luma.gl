@@ -273,5 +273,5 @@ sparse grids in later revisions.
   documents graph ownership, hazard inference, and encoding.
 - [GBuffer](/docs/api-reference/anari/g-buffer) provides depth, normal, and velocity
   attachments for depth-aware volume composition.
-- [Shader Passes](/docs/api-guide/shaders/shader-passes) describes composable HDR and temporal
+- [Shader Passes](/docs/api-guide/engine/shader-passes) describes composable HDR and temporal
   rendering pipelines that can consume the simulation textures.

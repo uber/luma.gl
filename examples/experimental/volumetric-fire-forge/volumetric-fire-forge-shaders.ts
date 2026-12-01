@@ -4,7 +4,7 @@
 
 import type {Sampler, Texture} from '@luma.gl/core';
 import type {EffectDefinition} from '@luma.gl/engine';
-import type {ShaderModule} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders/assembler';
 import {Matrix4} from '@math.gl/core/matrix';
 import {type NumberArray3} from '@math.gl/core/types';
 

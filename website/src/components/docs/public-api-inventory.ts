@@ -50,7 +50,7 @@ export const PUBLIC_PACKAGE_API_INVENTORY: readonly PublicPackageDocumentation[]
       kind: 'curated',
       defaultRoute: '/docs/api-reference/effects',
       routesBySourcePrefix: {
-        'passes/postprocessing': '/docs/api-reference/shaders/shader-passes/image-processing',
+        'passes/postprocessing': '/docs/api-reference/effects/passes/image-processing',
         'passes/screen-space': '/docs/api-reference/effects'
       }
     }

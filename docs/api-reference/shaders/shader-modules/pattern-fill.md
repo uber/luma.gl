@@ -4,7 +4,7 @@
 and WGSL, has no Deck dependency, and is intended for fragment shaders.
 
 ```typescript
-import {patternFill} from '@luma.gl/shaders';
+import {patternFill} from '@luma.gl/shaders/modules';
 
 const model = new Model(device, {modules: [patternFill], /* application shaders and geometry */});
 model.shaderInputs.setProps({

@@ -63,7 +63,7 @@ Select at least one adapter from the core backend subpaths when creating a devic
 [anari]: /docs/api-reference/anari
 [shaders]: /docs/api-reference/shaders
 [slang]: /docs/api-reference/slang
-[engine/effects]: /docs/api-guide/shaders/shader-passes
+[engine/effects]: /docs/api-guide/engine/shader-passes
 [graph/gpu-simple-graph]: /docs/api-reference/graph/gpu-evaluation
 [graph]: /docs/api-reference/graph
 [gpu-data]: /docs/api-reference/graph/gpu-data

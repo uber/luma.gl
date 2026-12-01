@@ -226,6 +226,18 @@ process.stdout.write('Verified optional effects subpath and shader-pass identity
 
 // Language entry points must share assembler constructors with the package root.
 const shadersApi = require('../modules/shaders/dist/index.cjs');
+assert.equal(require('@luma.gl/shaders/assembler').ShaderAssembler, shadersApi.ShaderAssembler);
+assert.equal((await import('@luma.gl/shaders/assembler')).ShaderAssembler, (await import('@luma.gl/shaders')).ShaderAssembler);
+for (const subpath of ['modules', 'plugins']) {
+  const commonJsCatalog = require(`@luma.gl/shaders/${subpath}`);
+  const esmCatalog = await import(`@luma.gl/shaders/${subpath}`);
+  const esmRoot = await import('@luma.gl/shaders');
+  assert.deepEqual(Object.keys(commonJsCatalog).sort(), Object.keys(esmCatalog).sort());
+  for (const name of Object.keys(esmCatalog)) {
+    assert.equal(commonJsCatalog[name], shadersApi[name]);
+    assert.equal(esmCatalog[name], esmRoot[name]);
+  }
+}
 const glslShadersApi = require('../modules/shaders/dist/glsl.cjs');
 const wgslShadersApi = require('../modules/shaders/dist/wgsl.cjs');
 assert.equal(shadersApi.GLSLShaderAssembler, glslShadersApi.GLSLShaderAssembler);

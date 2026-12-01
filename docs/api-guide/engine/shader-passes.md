@@ -1,9 +1,6 @@
-import {ShaderLevelDocsTabs} from '@site/src/components/docs/shader-level-docs-tabs';
 import {PostprocessingExample} from '@site/src/examples';
 
 # Shader Passes
-
-<ShaderLevelDocsTabs active="shader-passes" />
 
 A fullscreen shader pass transforms a texture. In `@luma.gl/engine`, an
 `EffectDefinition` describes the ordered passes and resources for an effect,
@@ -13,6 +10,28 @@ executes the chain.
 Choose an effect and adjust its parameters to see a shader pass update the source texture live:
 
 <PostprocessingExample embedded showStats={false} />
+
+## Author a pass
+
+```ts
+import {EffectRenderer, type EffectDefinition} from '@luma.gl/engine';
+import type {ShaderModule} from '@luma.gl/shaders/assembler';
+
+const vignette = {
+  name: 'vignette',
+  source: vignetteWGSL,
+  fs: vignetteGLSL,
+  uniformTypes: {amount: 'f32'}
+} as const satisfies ShaderModule<{amount: number}>;
+
+const effect = {
+  name: 'vignette',
+  passes: [{kind: 'sample', module: vignette}]
+} satisfies EffectDefinition;
+
+const renderer = new EffectRenderer(device, {effects: [effect]});
+renderer.render({sourceTexture, target: null});
+```
 
 ## Execution Model
 
@@ -416,7 +435,7 @@ For descriptor fields, see the [declarative effects guide](./declarative-effects
 For execution methods and routing details, see
 [`EffectRenderer`](/docs/api-reference/engine/passes/effect-renderer).
 The current built-in effect catalog is under
-[Shader Pass Catalog](/docs/api-reference/shaders/shader-passes/image-processing).
+[Shader Pass Catalog](/docs/api-reference/effects/passes/image-processing).
 
 ### Analytic height fog
 

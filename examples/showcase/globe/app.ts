@@ -22,7 +22,7 @@ import {
   phongMaterial,
   type LightingProps,
   waterMaterial
-} from '@luma.gl/shaders';
+} from '@luma.gl/shaders/modules';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 import {
   ColumnPanel,
@@ -48,7 +48,7 @@ import tychoPosyUrl from './tycho-posy.jpg';
 import tychoPoszUrl from './tycho-posz.jpg';
 
 import {GLOBE_DESCRIPTION_HTML} from './app-ui';
-import type {ShaderModule} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders/assembler';
 
 const {
   SKYBOX_SHADER_WGSL,

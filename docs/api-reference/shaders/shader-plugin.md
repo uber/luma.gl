@@ -1,5 +1,3 @@
-import Tabs from '@theme/Tabs';
-import TabItem from '@theme/TabItem';
 import {ShadersDocsTabs} from '@site/src/components/docs/shaders-docs-tabs';
 import {DocumentationContract} from '@site/src/components/docs/foundation-docs';
 
@@ -41,7 +39,7 @@ With no injections its generated function is a no-op.
 ### Provide a callable target
 
 ```ts
-import type {ShaderPlugin} from '@luma.gl/shaders';
+import type {ShaderPlugin} from '@luma.gl/shaders/assembler';
 
 const colorTargets: ShaderPlugin = {
   name: 'color-targets',
@@ -156,7 +154,7 @@ const model = new Model(device, {
 
 ```ts
 import type {AttributeShaderType} from '@luma.gl/core';
-import type {ShaderInjectionTarget, ShaderInjection, ResolvedShaderInjection, ShaderModule} from '@luma.gl/shaders';
+import type {ShaderInjectionTarget, ShaderInjection, ResolvedShaderInjection, ShaderModule} from '@luma.gl/shaders/assembler';
 
 export type ShaderPlugin = {
   name: string;
@@ -311,114 +309,7 @@ fragment struct inputs are rejected with an assembly error.
 `Computation` rejects plugins with `vertexInputs` or `interStageVariables` because compute
 pipelines do not have a render vertex-to-fragment interface.
 
-## `filterShaderPlugin`
-
-`filterShaderPlugin` is a portable scalar inclusive-range filter. It declares
-the `filterValues: 'f32'` vertex input and attaches a `filter` shader module with
-`enabled`, `min`, and `max` props. Defaults are `{enabled: true, min: 0, max: 1}`.
-
-Compatible base shaders register and call the position target:
-
-```ts
-shaderAssembler.addShaderInjectionTarget({name: 'FILTER_POSITION', stage: 'vertex', glsl: {parameters: 'inout vec4 position'}}); // GLSL
-shaderAssembler.addShaderInjectionTarget({name: 'FILTER_POSITION', stage: 'vertex', wgsl: {parameters: 'position: ptr<function, vec4<f32>>'}}); // WGSL
-```
-
-<Tabs groupId="shader-language">
-<TabItem value="glsl" label="GLSL">
-
-```glsl
-FILTER_POSITION(gl_Position);
-```
-
-</TabItem>
-<TabItem value="wgsl" label="WGSL">
-
-```wgsl
-FILTER_POSITION(&outputs.position);
-```
-
-</TabItem>
-</Tabs>
-
-The caller supplies the data and updates only shader inputs when the range
-changes:
-
-```ts
-const model = new Model(device, {
-  plugins: [filterShaderPlugin],
-  shaderAssembler,
-  bufferLayout: [{name: 'filterValues', format: 'float32', stepMode: 'instance'}],
-  attributes: {filterValues: filterValueBuffer}
-});
-
-model.shaderInputs.setProps({filter: {enabled: true, min: 0.2, max: 0.8}});
-```
-
-Rejected vertices are moved outside clip space. This first version does not
-support category filters, filtered-row counts, fp64 values, or storage-buffer
-inputs.
-
-## `clipShaderPlugin`
-
-`clipShaderPlugin` provides coordinate-system-neutral rectangular clipping.
-It declares a smooth `clipCoordinates: vec2<f32>` inter-stage variable and a `clip` shader
-module with these props:
-
-```ts
-export type ClipShaderPluginProps = {
-  enabled?: boolean;
-  bounds?: readonly [number, number, number, number];
-  mode?: 'instance' | 'geometry';
-};
-```
-
-Defaults are `{enabled: true, bounds: [0, 0, 1, 1], mode: 'geometry'}`.
-Lower bounds are inclusive and upper bounds are exclusive. Coordinates and
-bounds must use the same application-defined coordinate system.
-
-Compatible shaders register and call both targets:
-
-<Tabs groupId="shader-language">
-<TabItem value="glsl" label="GLSL">
-
-```glsl
-vs:CLIP_POSITION(
-  inout vec4 position,
-  vec2 instanceCoordinates,
-  vec2 geometryCoordinates
-)
-fs:CLIP_COLOR(inout vec4 color)
-```
-
-</TabItem>
-<TabItem value="wgsl" label="WGSL">
-
-```wgsl
-vs:CLIP_POSITION(
-  position: ptr<function, vec4<f32>>,
-  instanceCoordinates: vec2<f32>,
-  geometryCoordinates: vec2<f32>
-)
-fs:CLIP_COLOR(color: ptr<function, vec4<f32>>)
-```
-
-</TabItem>
-</Tabs>
-
-The vertex target always stores `geometryCoordinates` in the generated inter-stage variable.
-In `instance` mode, an out-of-bounds `instanceCoordinates` value moves the
-complete object outside clip space. In `geometry` mode, the fragment target
-discards pixels whose interpolated coordinates are outside the bounds.
-
-```ts
-model.shaderInputs.setProps({
-  clip: {enabled: true, mode: 'geometry', bounds: [-0.5, -0.5, 0.5, 0.5]}
-});
-```
-
-This update changes only the managed clip uniforms. It does not rebuild the
-model, buffers, shaders, or pipeline.
+See [Shader Plugins](./entry-points/plugins.md) for the built-in descriptors and their import paths.
 
 ## Example
 

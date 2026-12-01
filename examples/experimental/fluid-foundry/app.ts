@@ -20,7 +20,7 @@ import {
 } from '@luma.gl/engine';
 import {hdrBloom, toneMappingEffect} from '@luma.gl/engine/effects';
 import {MLSMPMFluidSimulation, type MLSMPMParticle} from '@luma.gl/graph/gpu-simulation';
-import type {ShaderModule} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders/assembler';
 import {FLUID_FOUNDRY_INFO_HTML} from './app-ui';
 
 const PARTICLE_COUNT = 12_288;

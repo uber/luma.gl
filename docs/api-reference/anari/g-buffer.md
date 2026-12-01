@@ -190,7 +190,7 @@ Destroys the framebuffer and every owned texture.
 
 ## Related pages
 
-- [Shader Passes](/docs/api-guide/shaders/shader-passes) explains the composable render-stack model
+- [Shader Passes](/docs/api-guide/engine/shader-passes) explains the composable render-stack model
   and effect ordering.
 - [Deferred Lighting](/docs/api-reference/anari/deferred-lighting) defines the material
   attachment convention and fullscreen lighting resolve.

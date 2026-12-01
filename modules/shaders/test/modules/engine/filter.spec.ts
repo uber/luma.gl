@@ -5,10 +5,11 @@
 import {expect, it} from 'vitest';
 import {Buffer} from '@luma.gl/core';
 import {Model} from '@luma.gl/engine';
-import {filterShaderPlugin, GLSLShaderAssembler, WGSLShaderAssembler} from '@luma.gl/shaders';
+import {filterPlugin} from '@luma.gl/shaders/plugins';
+import {GLSLShaderAssembler, WGSLShaderAssembler} from '@luma.gl/shaders';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 
-it('filterShaderPlugin#WebGL2 model binds, updates, and draws', async () => {
+it('filterPlugin#WebGL2 model binds, updates, and draws', async () => {
   const device = await getWebGLTestDevice();
   const shaderAssembler = new GLSLShaderAssembler();
   shaderAssembler.addShaderInjectionTarget({
@@ -35,7 +36,7 @@ precision highp float;
 out vec4 fragmentColor;
 void main() { fragmentColor = vec4(1.0); }`,
     shaderAssembler,
-    plugins: [filterShaderPlugin],
+    plugins: [filterPlugin],
     attributes: {filterValues},
     bufferLayout: [{name: 'filterValues', format: 'float32'}]
   });
@@ -54,7 +55,7 @@ void main() { fragmentColor = vec4(1.0); }`,
   void 0;
 });
 
-it('filterShaderPlugin#WebGPU model binds, updates, and draws', async () => {
+it('filterPlugin#WebGPU model binds, updates, and draws', async () => {
   const device = await getWebGPUTestDevice();
   if (!device) {
     void 0;
@@ -90,7 +91,7 @@ fn fragmentMain() -> @location(0) vec4<f32> {
 }
 `,
     shaderAssembler,
-    plugins: [filterShaderPlugin],
+    plugins: [filterPlugin],
     attributes: {filterValues},
     bufferLayout: [{name: 'filterValues', format: 'float32'}]
   });

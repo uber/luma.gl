@@ -27,7 +27,7 @@ import {
   type ShadowRenderView,
   type ShadowShaderProps
 } from '@luma.gl/engine/lighting';
-import type {Light} from '@luma.gl/shaders';
+import type {Light} from '@luma.gl/shaders/modules';
 import {Matrix4} from '@math.gl/core/matrix';
 import {
   ExamplePanelManager,

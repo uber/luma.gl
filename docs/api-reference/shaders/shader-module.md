@@ -45,7 +45,7 @@ source, uniforms, and dependencies that belong to one reusable
 shader feature:
 
 ```typescript
-import type {ShaderModule} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders/assembler';
 
 type MyShaderModuleProps = {
   intensity: number;

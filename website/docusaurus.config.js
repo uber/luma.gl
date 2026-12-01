@@ -48,6 +48,15 @@ const config = getDocusaurusConfig({
       '@docusaurus/plugin-client-redirects',
       {
         redirects: [
+          {from: '/docs/api-reference/shaders/sections/shader-module-catalog', to: '/docs/api-reference/shaders/entry-points/modules'},
+          {from: '/docs/api-reference/shaders/shader-plugins', to: '/docs/api-reference/shaders/entry-points/plugins'},
+          {from: '/docs/api-guide/shaders/shader-passes', to: '/docs/api-guide/engine/shader-passes'},
+          {from: '/docs/api-guide/shaders/scene-effect-attachments', to: '/docs/api-guide/engine/scene-effect-attachments'},
+          {from: '/docs/api-guide/shaders/declarative-effects', to: '/docs/api-guide/engine/declarative-effects'},
+          {from: '/docs/api-reference/shaders/entry-points/root', to: '/docs/api-reference/shaders/entry-points/assembler'},
+          {from: '/docs/api-reference/shaders/sections/shader-pass-catalog', to: '/docs/api-reference/effects'},
+          {from: ['/docs/api-reference/shaders/shader-info', '/docs/api-reference/shadertools/shader-info'], to: '/docs/api-reference/shaders/entry-points/glsl'},
+          {from: ['/docs/api-reference/shaders/wgsl-support', '/docs/api-reference/shadertools/wgsl-support'], to: '/docs/api-reference/shaders/entry-points/wgsl'},
           {from: '/docs/api-reference/graph/foundations', to: '/docs/api-reference/graph'},
           {from: '/docs/api-reference/experimental/lucim', to: '/docs/api-reference/experimental/gpu-volume'},
           {from: '/examples/experimental/lucim-volume-lab', to: '/examples/experimental/gpu-volume-lab'},
@@ -259,6 +268,14 @@ const config = getDocusaurusConfig({
           }
         ],
         createRedirects(existingPath) {
+          if (existingPath.startsWith('/docs/api-reference/effects/passes/')) {
+            return ['shaders', 'shadertools'].map(packageName =>
+              existingPath.replace('effects/passes', packageName + '/shader-passes')
+            );
+          }
+          if (existingPath.startsWith('/docs/api-reference/effects/sections/')) {
+            return [existingPath.replace('effects/sections', 'shaders/sections')];
+          }
           const legacyShaderRoutes = new Set(["/docs/api-reference/shadertools","/docs/api-reference/shadertools/shader-assembler","/docs/api-reference/shadertools/shader-conventions","/docs/api-reference/shadertools/shader-info","/docs/api-reference/shadertools/shader-module","/docs/api-reference/shadertools/shader-modules/dggs","/docs/api-reference/shadertools/shader-modules/dirlight","/docs/api-reference/shadertools/shader-modules/float-colors","/docs/api-reference/shadertools/shader-modules/fp32","/docs/api-reference/shadertools/shader-modules/fp64-arithmetic","/docs/api-reference/shadertools/shader-modules/fp64","/docs/api-reference/shadertools/shader-modules/gouraud-material","/docs/api-reference/shadertools/shader-modules/gpu-picking","/docs/api-reference/shadertools/shader-modules/lambert-material","/docs/api-reference/shadertools/shader-modules/lighting","/docs/api-reference/shadertools/shader-modules/pbr-material","/docs/api-reference/shadertools/shader-modules/phong-material","/docs/api-reference/shadertools/shader-modules/picking","/docs/api-reference/shadertools/shader-modules/project","/docs/api-reference/shadertools/shader-modules/random","/docs/api-reference/shadertools/shader-modules/skin","/docs/api-reference/shadertools/shader-pass","/docs/api-reference/shadertools/shader-passes/bloom","/docs/api-reference/shadertools/shader-passes/brightness-contrast","/docs/api-reference/shadertools/shader-passes/bulge-pinch","/docs/api-reference/shadertools/shader-passes/camera-reprojection-antialiasing","/docs/api-reference/shadertools/shader-passes/clustered-volumetric-lighting","/docs/api-reference/shadertools/shader-passes/color-halftone","/docs/api-reference/shadertools/shader-passes/denoise","/docs/api-reference/shadertools/shader-passes/depth-aware-blur","/docs/api-reference/shadertools/shader-passes/depth-of-field","/docs/api-reference/shadertools/shader-passes/dot-screen","/docs/api-reference/shadertools/shader-passes/edge-work","/docs/api-reference/shadertools/shader-passes/fxaa","/docs/api-reference/shadertools/shader-passes/gaussian-blur","/docs/api-reference/shadertools/shader-passes/gtao","/docs/api-reference/shadertools/shader-passes/hdr-auto-exposure","/docs/api-reference/shadertools/shader-passes/hexagonal-pixelate","/docs/api-reference/shadertools/shader-passes/hue-saturation","/docs/api-reference/shadertools/shader-passes/image-processing","/docs/api-reference/shadertools/shader-passes/ink","/docs/api-reference/shadertools/shader-passes/magnify","/docs/api-reference/shadertools/shader-passes/motion-blur","/docs/api-reference/shadertools/shader-passes/noise","/docs/api-reference/shadertools/shader-passes/outlines","/docs/api-reference/shadertools/shader-passes/persistence","/docs/api-reference/shadertools/shader-passes/screen-space-global-illumination","/docs/api-reference/shadertools/shader-passes/screen-space-reflections","/docs/api-reference/shadertools/shader-passes/sepia","/docs/api-reference/shadertools/shader-passes/ssao","/docs/api-reference/shadertools/shader-passes/swirl","/docs/api-reference/shadertools/shader-passes/temporal-antialiasing","/docs/api-reference/shadertools/shader-passes/tilt-shift","/docs/api-reference/shadertools/shader-passes/tone-mapping","/docs/api-reference/shadertools/shader-passes/triangle-blur","/docs/api-reference/shadertools/shader-passes/vibrance","/docs/api-reference/shadertools/shader-passes/vignette","/docs/api-reference/shadertools/shader-passes/volumetric-fog","/docs/api-reference/shadertools/shader-passes/zoom-blur","/docs/api-reference/shadertools/shader-plugin","/docs/api-reference/shadertools/wgsl-support"]);
           const oldShaderPath = existingPath.replace('/docs/api-reference/shaders', '/docs/api-reference/shadertools');
           if (existingPath.startsWith('/docs/api-reference/shaders') && legacyShaderRoutes.has(oldShaderPath)) {

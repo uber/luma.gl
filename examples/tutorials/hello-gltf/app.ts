@@ -8,7 +8,7 @@ import {load} from '@loaders.gl/core';
 import {GLTFLoader} from '@loaders.gl/scene/gltf';
 import {postProcessGLTF} from '@luma.gl/engine/gltf';
 import {createScenegraphsFromGLTF} from '@luma.gl/engine/gltf';
-import {Light, LightingProps} from '@luma.gl/shaders';
+import {Light, LightingProps} from '@luma.gl/shaders/modules';
 import {Matrix4} from '@math.gl/core/matrix';
 import {INFO_HTML, showError} from './app-ui';
 

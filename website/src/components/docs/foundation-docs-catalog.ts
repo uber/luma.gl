@@ -247,7 +247,6 @@ export const FOUNDATION_DOCS_CATALOG = {
         {id: 'shader-assembly', label: 'Assembly', href: '/docs/api-guide/shaders/shader-assembly'},
         {id: 'shader-injection', label: 'Injection', href: '/docs/api-guide/shaders/shader-injection'},
         {id: 'writing-portable-shaders', label: 'Portability', href: '/docs/api-guide/shaders/writing-portable-shaders'},
-        {id: 'shader-passes', label: 'Passes', href: '/docs/api-guide/shaders/shader-passes'}
       ]
     },
     'guide-techniques': {
@@ -271,8 +270,8 @@ export const FOUNDATION_DOCS_CATALOG = {
       label: 'Assembly and execution',
       tabs: [
         {id: 'shader-assembler', label: 'Shader Assembler', href: '/docs/api-reference/shaders/shader-assembler'},
-        {id: 'shader-info', label: 'Shader parsing', href: '/docs/api-reference/shaders/shader-info'},
-        {id: 'wgsl-support', label: 'WGSL', href: '/docs/api-reference/shaders/wgsl-support'}
+        {id: 'shader-info', label: 'Shader parsing', href: '/docs/api-reference/shaders/entry-points/glsl'},
+        {id: 'wgsl-support', label: 'WGSL', href: '/docs/api-reference/shaders/entry-points/wgsl'}
       ]
     }
   }

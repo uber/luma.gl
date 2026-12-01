@@ -4,7 +4,7 @@
 colored halo. The module supports GLSL and WGSL and does not depend on Deck or a postprocess pass.
 
 ```typescript
-import {pointGlow} from '@luma.gl/shaders';
+import {pointGlow} from '@luma.gl/shaders/modules';
 
 const model = new Model(device, {modules: [pointGlow], /* application shaders and geometry */});
 model.shaderInputs.setProps({pointGlow: {coreRadius: 0.12, haloIntensity: 0.6, falloff: 5}});

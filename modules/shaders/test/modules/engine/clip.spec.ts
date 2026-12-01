@@ -5,8 +5,8 @@
 import {expect, it} from 'vitest';
 import {Buffer, Device, Texture} from '@luma.gl/core';
 import {Model} from '@luma.gl/engine';
+import {clipPlugin} from '@luma.gl/shaders/plugins';
 import {
-  clipShaderPlugin,
   GLSLShaderAssembler,
   WGSLShaderAssembler,
   type ShaderInjectionTarget
@@ -40,7 +40,7 @@ const CLIP_HOOKS: ShaderInjectionTarget[] = [
 const WIDTH = 4;
 const HEIGHT = 4;
 
-it('clipShaderPlugin#WebGL2 clips instances and geometry without rebuilding', async () => {
+it('clipPlugin#WebGL2 clips instances and geometry without rebuilding', async () => {
   const device = await getWebGLTestDevice();
   const shaderAssembler = new GLSLShaderAssembler();
   for (const hook of CLIP_HOOKS) {
@@ -72,7 +72,7 @@ void main() {
   fragmentColor = RETURN_COLOR(fragmentColor);
 }`,
     shaderAssembler,
-    plugins: [clipShaderPlugin]
+    plugins: [clipPlugin]
   });
 
   await testClipModes(device, model, 'WebGL2');
@@ -80,7 +80,7 @@ void main() {
   void 0;
 });
 
-it('clipShaderPlugin#WebGPU clips instances and geometry without rebuilding', async () => {
+it('clipPlugin#WebGPU clips instances and geometry without rebuilding', async () => {
   const device = await getWebGPUTestDevice();
   if (!device) {
     void 0;
@@ -128,7 +128,7 @@ fn fragmentMain(input: VertexOutput) -> @location(0) vec4<f32> {
 }
 `,
     shaderAssembler,
-    plugins: [clipShaderPlugin]
+    plugins: [clipPlugin]
   });
 
   await testClipModes(device, model, 'WebGPU');

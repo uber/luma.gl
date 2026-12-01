@@ -386,17 +386,15 @@
           "api-reference/shaders/shader-conventions",
           "api-guide/shaders/writing-portable-shaders",
           "api-guide/shaders/cookbook",
-          "api-guide/shaders/shader-passes",
-          "api-guide/shaders/scene-effect-attachments",
           "api-guide/shaders/gpu-floating-point-precision"
         ]
       },
       {
         "type": "category",
-        "label": ". (package root)",
+        "label": "/assembler",
         "link": {
           "type": "doc",
-          "id": "api-reference/shaders/entry-points/root"
+          "id": "api-reference/shaders/entry-points/assembler"
         },
         "items": [
           "api-reference/shaders/shader-assembler",
@@ -406,13 +404,14 @@
       },
       {
         "type": "category",
-        "label": "Shader Modules",
+        "label": "/modules",
         "items": [
           {
             "type": "category",
             "label": "Precision and utility",
             "items": [
               "api-reference/shaders/shader-modules/float-colors",
+              "api-reference/shaders/shader-modules/depth-interval",
               "api-reference/shaders/shader-modules/fp32",
               "api-reference/shaders/shader-modules/fp64",
               "api-reference/shaders/shader-modules/fp64-arithmetic",
@@ -462,40 +461,35 @@
         ],
         "link": {
           "type": "doc",
-          "id": "api-reference/shaders/sections/shader-module-catalog"
+          "id": "api-reference/shaders/entry-points/modules"
         }
       },
       {
         "type": "category",
-        "label": "/glsl",
+        "label": "/plugins",
         "link": {
           "type": "doc",
-          "id": "api-reference/shaders/entry-points/glsl"
+          "id": "api-reference/shaders/entry-points/plugins"
         },
         "items": [
-          "api-reference/shaders/shader-info"
+          "api-reference/shaders/shader-plugins/filter",
+          "api-reference/shaders/shader-plugins/clip"
         ]
       },
       {
-        "type": "category",
-        "label": "/wgsl",
-        "link": {
-          "type": "doc",
-          "id": "api-reference/shaders/entry-points/wgsl"
-        },
-        "items": [
-          "api-reference/shaders/wgsl-support"
-        ]
+        "type": "doc",
+        "id": "api-reference/shaders/entry-points/glsl",
+        "label": "/glsl"
+      },
+      {
+        "type": "doc",
+        "id": "api-reference/shaders/entry-points/wgsl",
+        "label": "/wgsl"
       },
       {
         "type": "doc",
         "label": "/types",
         "id": "api-reference/shaders/entry-points/types"
-      },
-      {
-        "type": "link",
-        "label": "Effects",
-        "href": "/docs/api-reference/shaders/sections/shader-pass-catalog"
       }
     ],
     "link": {
@@ -1289,7 +1283,9 @@
             "type": "category",
             "label": "Effects and transparency",
             "items": [
-              "api-guide/shaders/declarative-effects",
+              "api-guide/engine/shader-passes",
+              "api-guide/engine/scene-effect-attachments",
+              "api-guide/engine/declarative-effects",
               "api-guide/shaders/transparency"
             ],
             "link": {
@@ -1438,119 +1434,109 @@
         "items": [
           {
             "type": "category",
-            "label": "Effects",
+            "label": "Color and Tone",
             "items": [
-              {
-                "type": "category",
-                "label": "Color and Tone",
-                "items": [
-                  "api-reference/shaders/shader-passes/image-processing",
-                  "api-reference/shaders/shader-passes/brightness-contrast",
-                  "api-reference/shaders/shader-passes/hue-saturation",
-                  "api-reference/shaders/shader-passes/sepia",
-                  "api-reference/shaders/shader-passes/vibrance",
-                  "api-reference/shaders/shader-passes/tone-mapping",
-                  "api-reference/shaders/shader-passes/hdr-auto-exposure"
-                ],
-                "link": {
-                  "type": "doc",
-                  "id": "api-reference/shaders/sections/color-and-tone"
-                }
-              },
-              {
-                "type": "category",
-                "label": "Blur, Bloom and Focus",
-                "items": [
-                  "api-reference/shaders/shader-passes/bloom",
-                  "api-reference/shaders/shader-passes/gaussian-blur",
-                  "api-reference/shaders/shader-passes/triangle-blur",
-                  "api-reference/shaders/shader-passes/tilt-shift",
-                  "api-reference/shaders/shader-passes/zoom-blur",
-                  "api-reference/shaders/shader-passes/depth-of-field",
-                  "api-reference/shaders/shader-passes/depth-aware-blur"
-                ],
-                "link": {
-                  "type": "doc",
-                  "id": "api-reference/shaders/sections/blur-bloom-and-focus"
-                }
-              },
-              {
-                "type": "category",
-                "label": "Temporal and Antialiasing",
-                "items": [
-                  "api-reference/shaders/shader-passes/persistence",
-                  "api-reference/shaders/shader-passes/fxaa",
-                  "api-reference/shaders/shader-passes/temporal-antialiasing",
-                  "api-reference/shaders/shader-passes/camera-reprojection-antialiasing",
-                  "api-reference/shaders/shader-passes/motion-blur"
-                ],
-                "link": {
-                  "type": "doc",
-                  "id": "api-reference/shaders/sections/temporal-and-antialiasing"
-                }
-              },
-              {
-                "type": "category",
-                "label": "Lighting and Visibility",
-                "items": [
-                  "api-reference/shaders/shader-passes/ssao",
-                  "api-reference/shaders/shader-passes/gtao",
-                  "api-reference/shaders/shader-passes/screen-space-global-illumination",
-                  "api-reference/shaders/shader-passes/screen-space-reflections",
-                  "api-reference/shaders/shader-passes/outlines",
-                  "api-reference/shaders/shader-passes/volumetric-fog",
-                  "api-reference/shaders/shader-passes/clustered-volumetric-lighting"
-                ],
-                "link": {
-                  "type": "doc",
-                  "id": "api-reference/shaders/sections/lighting-and-visibility"
-                }
-              },
-              {
-                "type": "category",
-                "label": "Stylization",
-                "items": [
-                  "api-reference/shaders/shader-passes/color-halftone",
-                  "api-reference/shaders/shader-passes/dot-screen",
-                  "api-reference/shaders/shader-passes/edge-work",
-                  "api-reference/shaders/shader-passes/hexagonal-pixelate"
-                ],
-                "link": {
-                  "type": "doc",
-                  "id": "api-reference/shaders/sections/stylization"
-                }
-              },
-              {
-                "type": "category",
-                "label": "Detail and finishing",
-                "items": [
-                  "api-reference/shaders/shader-passes/ink",
-                  "api-reference/shaders/shader-passes/noise",
-                  "api-reference/shaders/shader-passes/vignette",
-                  "api-reference/shaders/shader-passes/denoise"
-                ],
-                "link": {
-                  "type": "doc",
-                  "id": "api-reference/shaders/sections/detail-and-finishing"
-                }
-              },
-              {
-                "type": "category",
-                "label": "Warp and Lens",
-                "items": [
-                  "api-reference/shaders/shader-passes/bulge-pinch",
-                  "api-reference/shaders/shader-passes/magnify",
-                  "api-reference/shaders/shader-passes/swirl"
-                ],
-                "link": {
-                  "type": "doc",
-                  "id": "api-reference/shaders/sections/warp-and-lens"
-                }
-              }
+              "api-reference/effects/passes/image-processing",
+              "api-reference/effects/passes/brightness-contrast",
+              "api-reference/effects/passes/hue-saturation",
+              "api-reference/effects/passes/sepia",
+              "api-reference/effects/passes/vibrance",
+              "api-reference/effects/passes/tone-mapping",
+              "api-reference/effects/passes/hdr-auto-exposure"
             ],
             "link": {
               "type": "doc",
-              "id": "api-reference/shaders/sections/shader-pass-catalog"
+              "id": "api-reference/effects/sections/color-and-tone"
+            }
+          },
+          {
+            "type": "category",
+            "label": "Blur, Bloom and Focus",
+            "items": [
+              "api-reference/effects/passes/bloom",
+              "api-reference/effects/passes/gaussian-blur",
+              "api-reference/effects/passes/triangle-blur",
+              "api-reference/effects/passes/tilt-shift",
+              "api-reference/effects/passes/zoom-blur",
+              "api-reference/effects/passes/depth-of-field",
+              "api-reference/effects/passes/depth-aware-blur"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/effects/sections/blur-bloom-and-focus"
+            }
+          },
+          {
+            "type": "category",
+            "label": "Temporal and Antialiasing",
+            "items": [
+              "api-reference/effects/passes/persistence",
+              "api-reference/effects/passes/fxaa",
+              "api-reference/effects/passes/temporal-antialiasing",
+              "api-reference/effects/passes/camera-reprojection-antialiasing",
+              "api-reference/effects/passes/motion-blur"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/effects/sections/temporal-and-antialiasing"
+            }
+          },
+          {
+            "type": "category",
+            "label": "Lighting and Visibility",
+            "items": [
+              "api-reference/effects/passes/ssao",
+              "api-reference/effects/passes/gtao",
+              "api-reference/effects/passes/screen-space-global-illumination",
+              "api-reference/effects/passes/screen-space-reflections",
+              "api-reference/effects/passes/outlines",
+              "api-reference/effects/passes/volumetric-fog",
+              "api-reference/effects/passes/clustered-volumetric-lighting"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/effects/sections/lighting-and-visibility"
+            }
+          },
+          {
+            "type": "category",
+            "label": "Stylization",
+            "items": [
+              "api-reference/effects/passes/color-halftone",
+              "api-reference/effects/passes/dot-screen",
+              "api-reference/effects/passes/edge-work",
+              "api-reference/effects/passes/hexagonal-pixelate"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/effects/sections/stylization"
+            }
+          },
+          {
+            "type": "category",
+            "label": "Detail and finishing",
+            "items": [
+              "api-reference/effects/passes/ink",
+              "api-reference/effects/passes/noise",
+              "api-reference/effects/passes/vignette",
+              "api-reference/effects/passes/denoise"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/effects/sections/detail-and-finishing"
+            }
+          },
+          {
+            "type": "category",
+            "label": "Warp and Lens",
+            "items": [
+              "api-reference/effects/passes/bulge-pinch",
+              "api-reference/effects/passes/magnify",
+              "api-reference/effects/passes/swirl"
+            ],
+            "link": {
+              "type": "doc",
+              "id": "api-reference/effects/sections/warp-and-lens"
             }
           }
         ]

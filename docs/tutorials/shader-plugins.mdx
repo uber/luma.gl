@@ -8,7 +8,7 @@ import {TutorialDocsTabs} from '@site/src/components/docs/tutorial-docs-tabs';
 
 <TutorialDocsTabs group="shaders" active="shader-plugins" />
 
-`ShaderPlugin` packages reusable shader behavior that can be attached to a `Model` or `Computation`. This example renders a grid of triangles from one base shader pair. One plugin adds procedural fill patterns, while `clipShaderPlugin` adds portable whole-instance and per-fragment clipping.
+`ShaderPlugin` packages reusable shader behavior that can be attached to a `Model` or `Computation`. This example renders a grid of triangles from one base shader pair. One plugin adds procedural fill patterns, while `clipPlugin` adds portable whole-instance and per-fragment clipping.
 
 <DeviceTabs />
 <ShaderPluginsExample embedded showHeader={false} showStats={false} templateInfoPlacement="page" />
@@ -31,7 +31,7 @@ lifecycle.
 One injection selects the GLSL or WGSL pattern implementation for `fs:#decl`. The base fragment shader calls that implementation without knowing how the GLSL or WGSL source differs.
 
 ```typescript
-import type {ShaderPlugin} from '@luma.gl/shaders';
+import type {ShaderPlugin} from '@luma.gl/shaders/assembler';
 
 const fillPatternPlugin: ShaderPlugin = {
   name: 'fill-pattern-plugin',
@@ -86,7 +86,7 @@ const model = new Model(device, {
   vs: GLSL_VERTEX_SHADER,
   fs: GLSL_FRAGMENT_SHADER,
   shaderAssembler,
-  plugins: [fillPatternPlugin, clipShaderPlugin],
+  plugins: [fillPatternPlugin, clipPlugin],
   bufferLayout: [
     {name: 'position', format: 'float32x2'},
     {name: 'fillPatternType', format: 'float32'},
@@ -107,7 +107,7 @@ const model = new Model(device, {
 
 ## Portable Varyings and Clipping
 
-`clipShaderPlugin` declares `clipCoordinates: vec2<f32>` as a smooth plugin
+`clipPlugin` declares `clipCoordinates: vec2<f32>` as a smooth plugin
 varying. The application supplies each triangle's center and each vertex's
 position to a pair of named injection targets:
 

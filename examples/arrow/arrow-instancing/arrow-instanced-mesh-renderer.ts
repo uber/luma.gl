@@ -22,7 +22,8 @@ import {
   indexPicking,
   type PickingManager
 } from '@luma.gl/engine';
-import {dirlight, ShaderModule} from '@luma.gl/shaders';
+import {ShaderModule} from '@luma.gl/shaders/assembler';
+import {dirlight} from '@luma.gl/shaders/modules';
 import {getGPUDataBuffersForLayout, GPURenderable, GPUTable} from '@luma.gl/graph/gpu-data';
 import {GPUTableModel} from '@luma.gl/engine/tables';
 import {Matrix4} from '@math.gl/core/matrix';

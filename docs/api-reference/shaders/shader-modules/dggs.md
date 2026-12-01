@@ -8,7 +8,7 @@ without first materializing CPU polygons.
 ## Usage
 
 ```ts
-import {dggs} from '@luma.gl/shaders';
+import {dggs} from '@luma.gl/shaders/modules';
 
 const modules = [dggs];
 ```
