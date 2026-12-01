@@ -181,6 +181,15 @@ export type GPUVectorModelProps = Omit<RenderPipelineProps, 'vs' | 'fs' | 'bindi
 
   /** Some applications intentionally supply unused attributes and bindings, and want to disable warnings */
   disableWarnings?: boolean;
+  /**
+   * Opt-in: write only the shader modules whose uniforms changed through
+   * `shaderInputs.setProps()` since the last `updateShaderInputs()`.
+   * Applies to the `ShaderInputs` that the model creates. For a supplied `shaderInputs`,
+   * set the `trackUniformChanges` option of that `ShaderInputs` instead.
+   * Uniform values changed in place in `shaderInputs.getUniformValues()` are then not written.
+   * @default false
+   */
+  trackUniformChanges?: boolean;
 
   /** @internal For use with {@link TransformFeedback}, WebGL only. */
   varyings?: string[];
@@ -283,7 +292,8 @@ export class GPUVectorModel {
     shaderAssembler: undefined!,
 
     debugShaders: undefined!,
-    disableWarnings: undefined!
+    disableWarnings: undefined!,
+    trackUniformChanges: false
   };
 
   /** Device that created this model */
@@ -358,6 +368,8 @@ export class GPUVectorModel {
   shaderInputs: ShaderInputs;
   // @ts-expect-error Assigned in function called by constructor
   _uniformStore: UniformStore;
+  /** Revisions of the shader input modules last written to `_uniformStore`, with `trackUniformChanges`. */
+  private _uniformRevisions: Record<string, number> = {};
 
   _attributeInfos: Record<string, AttributeInfo> = {};
   protected props: Required<GPUVectorModelProps>;
@@ -460,7 +472,10 @@ export class GPUVectorModel {
 
       const shaderInputs =
         props.shaderInputs ||
-        new ShaderInputs(moduleMap, {disableWarnings: this.props.disableWarnings});
+        new ShaderInputs(moduleMap, {
+          disableWarnings: this.props.disableWarnings,
+          trackUniformChanges: this.props.trackUniformChanges
+        });
       if (props.shaderInputs && resolvedPlugins.modules.length > 0) {
         shaderInputs.addModules(resolvedPlugins.modules);
       }
@@ -1328,6 +1343,7 @@ export class GPUVectorModel {
   setShaderInputs(shaderInputs: ShaderInputs): void {
     this.shaderInputs = shaderInputs;
     this._uniformStore = new UniformStore(this.device, this.shaderInputs.modules);
+    this._uniformRevisions = {};
     // Create uniform buffer bindings for all modules that actually have uniforms
     for (const [moduleName, module] of Object.entries(this.shaderInputs.modules)) {
       if (shaderModuleHasUniforms(module) && this._usesManagedUniformBuffer(moduleName)) {
@@ -1347,7 +1363,12 @@ export class GPUVectorModel {
    * subsequent draw commands.
    */
   updateShaderInputs(commandEncoder?: CommandEncoder): void {
-    this._uniformStore.setUniforms(this.shaderInputs.getUniformValues(), commandEncoder);
+    // With `trackUniformChanges`, pass only the modules changed through `setProps()`, so that
+    // unchanged modules skip the flatten, compare and upload work in the uniform store
+    const uniformValues = this.shaderInputs.options.trackUniformChanges
+      ? this.shaderInputs.getChangedUniformValues(this._uniformRevisions)
+      : this.shaderInputs.getUniformValues();
+    this._uniformStore.setUniforms(uniformValues, commandEncoder);
     this.setBindings(this._getShaderInputBindings());
     // TODO - this is already tracked through buffer/texture update times?
     this.setNeedsRedraw('shaderInputs');

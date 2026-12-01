@@ -2,6 +2,8 @@
 
 ## Version 10.0
 
+- **Uniform change tracking.** Opt in with `trackUniformChanges` on [`Model`](./api-reference/engine/model.md) or [`ShaderInputs`](./api-reference/engine/shader-inputs.md#uniform-change-tracking) to skip the compare and upload work for shader modules whose uniforms did not change.
+
 - **Scientific trajectories.** [RK45 tracing](./api-reference/experimental/scientific-flow-tracer.md) adds opt-in conservative mask checks and bounded GPU trajectory history.
 
 - **Font atlas cache capacity.** Use `ensureFontAtlasCacheCapacity()` from `@luma.gl/engine/text-fonts` to grow the shared bitmap and SDF atlas cache while retaining cached atlases.

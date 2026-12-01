@@ -187,6 +187,7 @@ renderPass.end();
 | `attributes?` | `Record<string, Buffer \| DynamicBuffer>` | Buffer-valued attributes. |
 | `constantAttributes?` | `Record<string, TypedArray>` | Constant attributes, primarily for WebGL. |
 | `disableWarnings?` | `boolean` | Suppress warnings for unused attributes and bindings. |
+| `trackUniformChanges?` | `boolean` | Opt-in. Upload only the shader modules whose uniforms changed through `shaderInputs.setProps()`. In-place changes to `shaderInputs.getUniformValues()` are then not uploaded. Applies to the `ShaderInputs` that the model creates. Default `false`. See [ShaderInputs](./shader-inputs.md#uniform-change-tracking). |
 | `varyings?` | `string[]` | WebGL transform-feedback varyings. |
 | `transformFeedback?` | `TransformFeedback` | Optional transform feedback object. |
 | `debugShaders?` | `'never' \| 'errors' \| 'warnings' \| 'always'` | Debug shader output policy. |

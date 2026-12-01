@@ -16,8 +16,22 @@ import type {TextureBindingSource} from '@luma.gl/core/dynamic';
 /** Shader binding accepted by ShaderInputs, including deferred texture binding sources. */
 export type ShaderInputBinding = Binding | TextureBindingSource;
 
+/** Options for {@link ShaderInputs}. */
 export type ShaderInputsOptions = {
+  /** Do not warn about props for modules that are not registered. */
   disableWarnings?: boolean;
+  /**
+   * Opt-in: track uniform changes per module, so that a {@link Model} writes only the modules
+   * whose uniforms changed since its last `updateShaderInputs()`.
+   *
+   * When enabled, `setProps()` compares new values with the stored values, keeps a module's
+   * uniforms object when nothing changed and increments the module's revision when a value
+   * changed. Values changed in place in the object returned by `getUniformValues()` are then not
+   * written. Supply changed values through `setProps()` instead. A value passed to `setProps()`
+   * that is the stored object or array itself always counts as changed.
+   * @default false
+   */
+  trackUniformChanges?: boolean;
 };
 
 export type ShaderInputsProps<
@@ -44,8 +58,10 @@ export class ShaderInputs<
     Record<string, Record<string, unknown>>
   >
 > {
+  /** Resolved options. */
   options: Required<ShaderInputsOptions> = {
-    disableWarnings: false
+    disableWarnings: false,
+    trackUniformChanges: false
   };
 
   /** Registered shader modules, including resolved dependencies. */
@@ -54,6 +70,11 @@ export class ShaderInputs<
 
   /** Stores the uniform values for each module */
   moduleUniforms: Record<keyof ShaderPropsT, Record<string, ShaderModuleUniformValue>>;
+  /**
+   * Revision of each module's uniforms. Incremented each time `setProps()` stores new uniform
+   * values for the module. With `trackUniformChanges`, unchanged values do not increment it.
+   */
+  moduleUniformRevisions: Record<keyof ShaderPropsT, number>;
   /** Stores resource bindings for each module. */
   moduleBindings: Record<keyof ShaderPropsT, Record<string, ShaderInputBinding>>;
   /** Stores shader resource bindings that are not owned by a shader module. */
@@ -92,6 +113,7 @@ export class ShaderInputs<
       Record<string, ShaderModuleUniformValue>
     >;
     this.moduleBindings = {} as Record<keyof ShaderPropsT, Record<string, ShaderInputBinding>>;
+    this.moduleUniformRevisions = {} as Record<keyof ShaderPropsT, number>;
 
     // Initialize the modules
     for (const [name, module] of Object.entries(modules)) {
@@ -129,20 +151,30 @@ export class ShaderInputs<
           log.warn(`Module ${name} not found`)();
         }
       } else {
+        const {trackUniformChanges} = this.options;
         const oldUniforms = this.moduleUniforms[moduleName];
         const oldBindings = this.moduleBindings[moduleName];
+        // With change tracking, `getUniforms` gets a copy of the previous uniforms, so that
+        // fields it sets on that object are seen as changes when they are merged
+        const previousUniforms = trackUniformChanges ? {...oldUniforms} : oldUniforms;
         const uniformsAndBindings =
-          module.getUniforms?.(moduleProps, oldUniforms) || (moduleProps as any);
+          module.getUniforms?.(moduleProps, previousUniforms) || (moduleProps as any);
 
         const {uniforms, bindings} = splitUniformsAndBindings(
           uniformsAndBindings,
           module.uniformTypes as Readonly<Record<string, CompositeShaderType>>
         );
-        this.moduleUniforms[moduleName] = mergeModuleUniforms(
+        const mergedUniforms = mergeModuleUniforms(
           oldUniforms as Record<string, ShaderModuleUniformValue>,
           uniforms,
-          module.uniformTypes as Readonly<Record<string, CompositeShaderType>>
+          module.uniformTypes as Readonly<Record<string, CompositeShaderType>>,
+          trackUniformChanges
         );
+        if (mergedUniforms !== oldUniforms) {
+          this.moduleUniforms[moduleName] = mergedUniforms;
+          this.moduleUniformRevisions[moduleName] =
+            (this.moduleUniformRevisions[moduleName] || 0) + 1;
+        }
         this.moduleBindings[moduleName] = {...oldBindings, ...bindings};
         // this.moduleUniformsChanged ||= moduleName;
       }
@@ -179,6 +211,40 @@ export class ShaderInputs<
     Record<keyof ShaderPropsT, Record<string, ShaderModuleUniformValue>>
   > {
     return this.moduleUniforms;
+  }
+
+  /**
+   * Returns the uniform values of the modules whose revision differs from the revision that
+   * the caller consumed last, and records the current revisions.
+   *
+   * Used by {@link Model} when `trackUniformChanges` is enabled. Each consumer (for example each
+   * uniform store) keeps its own revision record, so consumers that share one `ShaderInputs`
+   * each see every change.
+   * @param consumedRevisions Module revisions already consumed by the caller, updated in place.
+   * @returns The changed modules, or an empty object when no module changed.
+   */
+  getChangedUniformValues(
+    consumedRevisions: Record<string, number>
+  ): Partial<Record<keyof ShaderPropsT, Record<string, ShaderModuleUniformValue>>> {
+    let changedUniforms: Partial<
+      Record<keyof ShaderPropsT, Record<string, ShaderModuleUniformValue>>
+    > | null = null;
+    for (const moduleName in this.moduleUniforms) {
+      if (Object.hasOwn(this.moduleUniforms, moduleName)) {
+        const revision = this.moduleUniformRevisions[moduleName];
+        if (consumedRevisions[moduleName] !== revision) {
+          consumedRevisions[moduleName] = revision;
+          changedUniforms ||= {};
+          changedUniforms[moduleName] = this.moduleUniforms[moduleName];
+        }
+      }
+    }
+    return (
+      changedUniforms ||
+      (NO_CHANGED_UNIFORMS as Partial<
+        Record<keyof ShaderPropsT, Record<string, ShaderModuleUniformValue>>
+      >)
+    );
   }
 
   /** Merges concrete and deferred bindings for the shader from the registered modules. */
@@ -230,24 +296,101 @@ export class ShaderInputs<
       (module.defaultUniforms || {}) as Record<string, ShaderModuleUniformValue>,
       module.uniformTypes as Readonly<Record<string, CompositeShaderType>>
     );
+    this.moduleUniformRevisions[moduleName] = (this.moduleUniformRevisions[moduleName] || 0) + 1;
     this.moduleBindings[moduleName] = {};
   }
 }
 
+/** Shared result of `getChangedUniformValues()` when no module changed. Never written. */
+const NO_CHANGED_UNIFORMS: Readonly<Record<string, never>> = Object.freeze({});
+
+/**
+ * Merges new uniform values into a module's current values.
+ * @param keepUnchanged If `true`, returns `currentUniforms` itself when no value changes.
+ * @returns A new object, or `currentUniforms` if `keepUnchanged` is set and nothing changed.
+ */
 function mergeModuleUniforms(
   currentUniforms: Record<string, ShaderModuleUniformValue> = {},
   nextUniforms: Record<string, ShaderModuleUniformValue> = {},
-  uniformTypes: Readonly<Record<string, CompositeShaderType>> = {}
+  uniformTypes: Readonly<Record<string, CompositeShaderType>> = {},
+  keepUnchanged: boolean = false
 ): Record<string, ShaderModuleUniformValue> {
-  const mergedUniforms = {...currentUniforms};
+  let mergedUniforms = keepUnchanged ? null : {...currentUniforms};
   for (const key in nextUniforms) {
     // Like Object.entries(), skip inherited properties
     const value = Object.hasOwn(nextUniforms, key) ? nextUniforms[key] : undefined;
     if (value !== undefined) {
+      if (keepUnchanged && isModuleUniformValueEqual(currentUniforms[key], value)) {
+        continue;
+      }
+      mergedUniforms ||= {...currentUniforms};
       mergedUniforms[key] = mergeModuleUniformValue(currentUniforms[key], value, uniformTypes[key]);
     }
   }
-  return mergedUniforms;
+  return mergedUniforms || currentUniforms;
+}
+
+/**
+ * Tests if merging `nextValue` into `currentValue` would leave it unchanged.
+ * `undefined` entries of `nextValue` keep the current value, as in `mergeModuleUniformValue`.
+ * An object or array that is the stored value itself counts as changed, because the caller
+ * may have changed it in place.
+ */
+function isModuleUniformValueEqual(
+  currentValue: ShaderModuleUniformValue | undefined,
+  nextValue: ShaderModuleUniformValue
+): boolean {
+  if (typeof nextValue !== 'object' || nextValue === null) {
+    return currentValue === nextValue;
+  }
+  if (currentValue === nextValue || typeof currentValue !== 'object' || currentValue === null) {
+    return false;
+  }
+
+  if (isPackedUniformArrayValue(nextValue)) {
+    if (!isPackedUniformArrayValue(currentValue)) {
+      return false;
+    }
+    const nextArray = nextValue as ArrayLike<number>;
+    const currentArray = currentValue as ArrayLike<number>;
+    if (nextArray.length !== currentArray.length) {
+      return false;
+    }
+    for (let index = 0; index < nextArray.length; index++) {
+      if (nextArray[index] !== currentArray[index]) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  if (Array.isArray(nextValue)) {
+    if (!Array.isArray(currentValue) || isPackedUniformArrayValue(currentValue)) {
+      return false;
+    }
+    for (let index = 0; index < nextValue.length; index++) {
+      const elementValue = nextValue[index] as ShaderModuleUniformValue | undefined;
+      if (
+        elementValue !== undefined &&
+        !isModuleUniformValueEqual(currentValue[index], elementValue)
+      ) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  if (!isPlainUniformObject(nextValue) || !isPlainUniformObject(currentValue)) {
+    return false;
+  }
+  for (const key in nextValue) {
+    // Like Object.entries(), skip inherited properties
+    const fieldValue = Object.hasOwn(nextValue, key) ? nextValue[key] : undefined;
+    if (fieldValue !== undefined && !isModuleUniformValueEqual(currentValue[key], fieldValue)) {
+      return false;
+    }
+  }
+  return true;
 }
 
 function mergeModuleUniformValue(

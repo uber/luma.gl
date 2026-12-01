@@ -43,8 +43,12 @@ see [Core Shader Types](/docs/api-reference/core/shader-types).
 ```ts
 export type ShaderInputsOptions = {
   disableWarnings?: boolean;
+  trackUniformChanges?: boolean;
 };
 ```
+
+- `disableWarnings` - do not warn about props for unknown modules.
+- `trackUniformChanges` (default `false`) - opt-in change tracking. See [Uniform change tracking](#uniform-change-tracking).
 
 ## Properties
 
@@ -55,6 +59,10 @@ Resolved shader modules, including module dependencies.
 ### `moduleUniforms`
 
 Per-module uniform values.
+
+### `moduleUniformRevisions`
+
+Per-module revision of the uniform values. `setProps()` increments the revision of a module when it stores new uniform values for that module.
 
 ### `moduleBindings`
 
@@ -97,6 +105,10 @@ known when the `ShaderInputs` instance is created; subsequent `setProps()`,
 
 Returns the current uniform values grouped by module.
 
+### `getChangedUniformValues(consumedRevisions): Partial<Record<string, Record<string, UniformValue>>>`
+
+Returns the uniform values of the modules whose revision differs from the revision in `consumedRevisions`, and writes the current revisions into `consumedRevisions`. Each consumer keeps its own record. `Model` uses this method when `trackUniformChanges` is enabled.
+
 ### `getBindingValues(): Record<string, Binding | TextureBindingSource>`
 
 Merges all module bindings into a single binding map suitable for a `Model` or `Computation`, including engine texture binding sources such as `DynamicTexture` and `VideoTexture`.
@@ -104,6 +116,21 @@ Merges all module bindings into a single binding map suitable for a `Model` or `
 ### `getDebugTable(): Record<string, Record<string, unknown>>`
 
 Returns a table-like object that is useful with `console.table()` or luma logging.
+
+## Uniform change tracking
+
+By default, `Model.updateShaderInputs()` sends the uniforms of all modules to its uniform store at each draw. The store flattens and compares all values, and it uploads only the blocks that changed. Values that you change in place in the object from `getUniformValues()` are uploaded at the next `updateShaderInputs()`.
+
+With `trackUniformChanges: true`:
+
+- `setProps()` compares the new values with the stored values. If no value changes, it keeps the module's uniforms object and its revision.
+- `Model.updateShaderInputs()` sends only the modules whose revision changed since the last call on that model.
+- Values that you change in place in the object from `getUniformValues()` are not uploaded. Supply changed values with `setProps()`. A value given to `setProps()` that is the stored object or array itself always counts as changed.
+
+```ts
+const model = new Model(device, {vs, fs, modules: [picking, lighting], trackUniformChanges: true});
+// or: new ShaderInputs(modules, {trackUniformChanges: true})
+```
 
 ## Remarks
 
