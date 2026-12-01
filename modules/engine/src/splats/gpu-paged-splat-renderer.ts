@@ -206,7 +206,8 @@ const SCATTER_LAYOUT = {
     {name: 'sourceRecords', type: 'read-only-storage', group: 0, location: 0},
     {name: 'inverseIndices', type: 'read-only-storage', group: 0, location: 1},
     {name: 'outputRecords', type: 'storage', group: 0, location: 2},
-    {name: 'graphUniforms', type: 'uniform', group: 0, location: 3}
+    {name: 'graphUniforms', type: 'uniform', group: 0, location: 3},
+    {name: 'drawCommands', type: 'read-only-storage', group: 0, location: 4}
   ]
 } satisfies ShaderLayout;
 
@@ -321,7 +322,7 @@ export class GPUPagedSplatRenderer {
     return this.sortedValuesBuffer;
   }
 
-  /** Ordered projected segment allocations; no single segment exceeds a storage binding limit. */
+  /** Ordered projected segment allocations. Only the rows counted by each indirect draw are valid. */
   get projectedRecordBuffers(): readonly Buffer[] {
     return this.outputSegments.map(segment => segment.projectedRecordBuffer);
   }
@@ -822,7 +823,13 @@ export class GPUPagedSplatRenderer {
       };
       this.outputSegments.push(outputSegment);
       for (const sourceSegment of this.sourceSegments) {
-        this.addScatterPass(graph, sourceSegment, outputSegment, inverseIndices);
+        this.addScatterPass(
+          graph,
+          sourceSegment,
+          outputSegment,
+          inverseIndices,
+          drawCommandViews.buffer
+        );
       }
       this.addSegmentDrawCountPass(graph, outputSegment, drawCommandViews.buffer);
     }
@@ -1091,7 +1098,8 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
     graph: GPUCommandGraph,
     sourceSegment: SourceSegment,
     outputSegment: OutputSegment,
-    inverseIndices: GPUGraphDataView<'uint32'>
+    inverseIndices: GPUGraphDataView<'uint32'>,
+    drawCommands: GPUGraphBufferHandle
   ): void {
     const shader = /* wgsl */ `
 struct ProjectedSplat {
@@ -1124,14 +1132,20 @@ const DESTINATION_LENGTH: u32 = ${outputSegment.rowCount}u;
 @group(0) @binding(1) var<storage, read> inverseIndices: array<u32>;
 @group(0) @binding(2) var<storage, read_write> outputRecords: array<ProjectedSplat>;
 @group(0) @binding(3) var<uniform> graphUniforms: GraphSplatUniforms;
+@group(0) @binding(4) var<storage, read> drawCommands: array<u32>;
 @compute @workgroup_size(${WORKGROUP_SIZE})
 fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
   let sourceRow = invocation.x;
   if (sourceRow >= graphUniforms.rowCount) {
     return;
   }
+  // Invalid depth keys sort after the visible prefix counted by feature evaluation.
+  let destinationEnd = min(DESTINATION_OFFSET + DESTINATION_LENGTH, drawCommands[1u]);
+  if (destinationEnd <= DESTINATION_OFFSET) {
+    return;
+  }
   let sortedRow = inverseIndices[graphUniforms.batchOffset + sourceRow];
-  if (sortedRow >= DESTINATION_OFFSET && sortedRow < DESTINATION_OFFSET + DESTINATION_LENGTH) {
+  if (sortedRow >= DESTINATION_OFFSET && sortedRow < destinationEnd) {
     outputRecords[sortedRow - DESTINATION_OFFSET] = sourceRecords[sourceRow];
   }
 }`;
@@ -1142,7 +1156,8 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
         {buffer: sourceSegment.graphProjectedRecords, usage: 'storage-read'},
         {buffer: inverseIndices, usage: 'storage-read'},
         {buffer: outputSegment.graphProjectedRecords, usage: 'storage-write'},
-        {buffer: sourceSegment.graphUniforms, usage: 'uniform'}
+        {buffer: sourceSegment.graphUniforms, usage: 'uniform'},
+        {buffer: drawCommands, usage: 'storage-read'}
       ],
       compile: ({device}) => {
         const computation = new Computation(device, {
@@ -1156,7 +1171,8 @@ fn main(@builtin(global_invocation_id) invocation: vec3<u32>) {
               sourceRecords: getBuffer(sourceSegment.graphProjectedRecords),
               inverseIndices: getBuffer(inverseIndices),
               outputRecords: getBuffer(outputSegment.graphProjectedRecords),
-              graphUniforms: getBuffer(sourceSegment.graphUniforms)
+              graphUniforms: getBuffer(sourceSegment.graphUniforms),
+              drawCommands: getBuffer(drawCommands)
             });
             computation.dispatch(
               computePass,
