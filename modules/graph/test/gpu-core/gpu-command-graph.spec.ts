@@ -1,5 +1,5 @@
 import {addGPUCommandNodes} from '../../src/gpu-core/gpu-command-node';
-import {expect, it} from 'vitest';
+import {expect, it, vi} from 'vitest';
 // luma.gl
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
@@ -1935,20 +1935,27 @@ it('executes declarative direct and indirect dispatches on a caller-owned encode
     );
     const source = `
 @group(0) @binding(0) var<storage, read_write> values: array<u32>;
+@group(0) @binding(1) var<storage, read> increments: array<u32>;
 @compute @workgroup_size(1) fn main(@builtin(global_invocation_id) id: vec3u) {
-  values[id.x] += 1u;
+  values[id.x] += increments[id.x];
 }`;
-    const bindings = [{name: 'values', buffer: output, usage: 'storage-read-write'}] as const;
+    const increments = Uint32Array.of(1, 2, 3);
+    const bindings = [
+      {name: 'values', buffer: output, usage: 'storage-read-write'},
+      {name: 'increments', data: increments, usage: 'storage-read'}
+    ] as const;
     graph.add({
       type: 'compute',
       id: 'direct',
       command: {op: 'dispatch', source, bindings, workgroups: [3, 1, 1]}
     });
+    increments.fill(5);
     graph.add({
       type: 'compute',
       id: 'indirect',
       command: {op: 'dispatchIndirect', source, bindings, buffer: indirect, byteOffset: 4}
     });
+    increments.fill(0);
     const compiled = await graph.compileAsync();
     try {
       expect(compiled.preflight.nodes[0]).toMatchObject({
@@ -1962,7 +1969,7 @@ it('executes declarative direct and indirect dispatches on a caller-owned encode
       compiled.encode(encoder, {parameters: undefined});
       device.submit(encoder.finish());
       const bytes = await values.readAsync();
-      expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset, 3))).toEqual([2, 2, 1]);
+      expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset, 3))).toEqual([6, 7, 3]);
     } finally {
       compiled.destroy();
     }
@@ -1971,5 +1978,61 @@ it('executes declarative direct and indirect dispatches on a caller-owned encode
     values.destroy();
     counts.destroy();
     graph.destroy();
+  }
+});
+
+it('releases owned dispatch inputs after a partial compile and a successful retry', async ({
+  skip
+}) => {
+  const device = await getWebGPUTestDevice();
+  if (!device) return skip();
+  const createGraph = () => {
+    const graph = new GPUCommandGraph(device);
+    graph.add({
+      type: 'compute',
+      id: 'constants',
+      command: {
+        op: 'dispatch',
+        source: `
+        @group(0) @binding(0) var<storage, read> left: array<i32>;
+        @group(0) @binding(1) var<storage, read> right: array<f32>;
+        @compute @workgroup_size(1) fn main() { _ = f32(left[0]) + right[0]; }
+      `,
+        bindings: [
+          {name: 'left', data: Int32Array.of(-2), usage: 'storage-read'},
+          {name: 'right', data: Float32Array.of(0.5), usage: 'storage-read'}
+        ],
+        workgroups: [1, 1, 1]
+      }
+    });
+    return graph;
+  };
+  const failingGraph = createGraph();
+  const succeedingGraph = createGraph();
+  const createBuffer = device.createBuffer.bind(device);
+  const allocated: Buffer[] = [];
+  let failAllocation = true;
+  const spy = vi.spyOn(device, 'createBuffer').mockImplementation(props => {
+    if (failAllocation && 'id' in props && props.id === 'constants-right')
+      throw new Error('allocation failed');
+    const buffer = createBuffer(props);
+    if ('id' in props && props.id?.startsWith('constants-')) allocated.push(buffer);
+    return buffer;
+  });
+  try {
+    expect(() => failingGraph.compile()).toThrow('allocation failed');
+    expect(allocated.map(buffer => buffer.destroyed)).toEqual([true]);
+    failAllocation = false;
+    const compiled = succeedingGraph.compile();
+    try {
+      expect(allocated.map(buffer => buffer.destroyed)).toEqual([true, false, false]);
+    } finally {
+      compiled.destroy();
+    }
+    expect(allocated.every(buffer => buffer.destroyed)).toBe(true);
+  } finally {
+    spy.mockRestore();
+    failingGraph.destroy();
+    succeedingGraph.destroy();
   }
 });

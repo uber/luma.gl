@@ -5,9 +5,11 @@
 
 import {GPU_GRID_COORDINATE_WGSL} from '../gpu-core/gpu-grid-coordinate';
 import {addGPUCommandNodes} from '../gpu-core/gpu-command-node';
-import {type Binding} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
-import type {GPUCommandGraph, GraphBufferUse, GraphDataView} from '../gpu-core/gpu-command-graph';
+import {
+  getGraphAlgorithmDispatch,
+  type GraphAlgorithmBinding
+} from './gpu-graph-algorithm-dispatch';
+import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
 import {
   type GPUBoundedDispatchLayout,
   getBoundedDispatchLayout,
@@ -15,11 +17,7 @@ import {
 } from '../gpu-core/gpu-dispatch-utils';
 import {GPUGridIndex} from '../gpu-core/gpu-grid-index';
 import {getGPUGridIndexCommandNodesWithDispatchLimit} from '../gpu-core/gpu-grid-index-internals';
-import {
-  createTransientView,
-  getViewBinding,
-  getViewElementOffset
-} from '../gpu-core/graph-data-view-utils';
+import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import type {GPUGraphAlgorithmsSpatialForceLayout} from './gpu-graph-spatial-force-layout';
 
 const SPATIAL_FORCE_WORKGROUP_SIZE = 256;
@@ -61,17 +59,7 @@ type ImportedSpatialLayout = {
   maxComputeWorkgroupsPerDimension: number;
 };
 
-type SpatialBinding = {
-  view: SpatialDataView;
-  usage: GraphBufferUse['usage'];
-};
-
-type SpatialPassProps = {
-  id: string;
-  source: string;
-  bindings: Record<string, SpatialBinding>;
-  dispatchLayout: GPUBoundedDispatchLayout;
-};
+type SpatialBinding = GraphAlgorithmBinding<SpatialDataView>;
 
 /** Adds honest near-exact/far-monopole force integration with bounded dispatch. @internal */
 export function addGPUGraphAlgorithmsSpatialForceLayoutToGraphWithDispatchLimit<Parameters>(
@@ -246,7 +234,9 @@ fn main(
   positions[positionOffset] = f32(first & 0x00ffffffu) / 16777216.0 * 2.0 - 1.0;
   positions[positionOffset + 1u] = f32(second & 0x00ffffffu) / 16777216.0 * 2.0 - 1.0;
 }`;
-  addSpatialPass(commandGraph, {id: `${state.id}-initialize`, source, bindings, dispatchLayout});
+  commandGraph.add(
+    getGraphAlgorithmDispatch({id: `${state.id}-initialize`, source, bindings, dispatchLayout})
+  );
 }
 
 /** Consumes a one-shot reset request only after every initialization invocation completes. */
@@ -271,7 +261,9 @@ fn main(
   ${getBoundedInvocationIndexSource(dispatchLayout, SPATIAL_FORCE_WORKGROUP_SIZE)}
   if (index == 0u) { reset[RESET_OFFSET] = 0u; }
 }`;
-  addSpatialPass(commandGraph, {id: `${state.id}-clear-reset`, source, bindings, dispatchLayout});
+  commandGraph.add(
+    getGraphAlgorithmDispatch({id: `${state.id}-clear-reset`, source, bindings, dispatchLayout})
+  );
 }
 
 /** Combines exact topology and complete in-domain index status into one portable binding. */
@@ -318,12 +310,14 @@ fn main(
     forwardOverflow[FORWARD_OVERFLOW_OFFSET] == 0u${reverseGuard};
   validity[VALIDITY_OFFSET] = select(0u, 1u, isValid);
 }`;
-  addSpatialPass(commandGraph, {
-    id: `${state.id}-iteration-${props.iteration}-validate`,
-    source,
-    bindings,
-    dispatchLayout
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: `${state.id}-iteration-${props.iteration}-validate`,
+      source,
+      bindings,
+      dispatchLayout
+    })
+  );
 }
 
 /** Computes each exact cell center sequentially without floating-point atomic operations. */
@@ -377,12 +371,14 @@ fn main(
   cellCenters[centerOffset] = center.x;
   cellCenters[centerOffset + 1u] = center.y;
 }`;
-  addSpatialPass(commandGraph, {
-    id: `${state.id}-iteration-${props.iteration}-cell-centers`,
-    source,
-    bindings,
-    dispatchLayout
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: `${state.id}-iteration-${props.iteration}-cell-centers`,
+      source,
+      bindings,
+      dispatchLayout
+    })
+  );
 }
 
 /** Visits every occupied cell, retaining exact near-field and accepted far-field monopoles. */
@@ -488,12 +484,14 @@ fn main(
   velocities[velocityOffset] = velocity.x;
   velocities[velocityOffset + 1u] = velocity.y;
 }`;
-  addSpatialPass(commandGraph, {
-    id: `${state.id}-iteration-${props.iteration}-repulsion`,
-    source,
-    bindings,
-    dispatchLayout
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: `${state.id}-iteration-${props.iteration}-repulsion`,
+      source,
+      bindings,
+      dispatchLayout
+    })
+  );
 }
 
 /** Adds symmetric incident-edge attraction and applies the exact layout's damping and cap. */
@@ -584,12 +582,14 @@ fn main(
   velocities[velocityOffset] = velocity.x;
   velocities[velocityOffset + 1u] = velocity.y;
 }`;
-  addSpatialPass(commandGraph, {
-    id: `${state.id}-iteration-${props.iteration}-attraction`,
-    source,
-    bindings,
-    dispatchLayout
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: `${state.id}-iteration-${props.iteration}-attraction`,
+      source,
+      bindings,
+      dispatchLayout
+    })
+  );
 }
 
 /** Preserves invalid-index and pinned coordinates while publishing bounded velocities. */
@@ -635,12 +635,14 @@ fn main(
   positions[positionOffset] += velocities[velocityOffset] * TIME_STEP;
   positions[positionOffset + 1u] += velocities[velocityOffset + 1u] * TIME_STEP;
 }`;
-  addSpatialPass(commandGraph, {
-    id: `${state.id}-iteration-${props.iteration}-integrate`,
-    source,
-    bindings,
-    dispatchLayout
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: `${state.id}-iteration-${props.iteration}-integrate`,
+      source,
+      bindings,
+      dispatchLayout
+    })
+  );
 }
 
 /** Declares packed uint32 views and float32x2 component arrays in binding order. */
@@ -652,47 +654,6 @@ function getBindingDeclarations(bindings: Record<string, SpatialBinding>): strin
       return `@group(0) @binding(${location}) var<storage, ${access}> ${name}: array<${element}>;`;
     })
     .join('\n');
-}
-
-/** Compiles one bounded pass without floating-point atomics, submission, or readback. */
-function addSpatialPass<Parameters>(
-  commandGraph: GPUCommandGraph<Parameters>,
-  props: SpatialPassProps
-): void {
-  commandGraph.addComputePass({
-    id: props.id,
-    resources: Object.values(props.bindings).map(({view, usage}) => ({buffer: view, usage})),
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id: props.id,
-        source: props.source,
-        shaderLayout: {
-          bindings: Object.keys(props.bindings).map((name, location) => ({
-            name,
-            type: 'storage' as const,
-            group: 0,
-            location
-          }))
-        }
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const bindings: Record<string, Binding> = {};
-          for (const [name, binding] of Object.entries(props.bindings)) {
-            bindings[name] = getViewBinding(binding.view, getBuffer);
-          }
-          const kernelBindings = bindings;
-          kernel.dispatch(computePass, {
-            bindings: kernelBindings,
-            x: props.dispatchLayout.x,
-            y: props.dispatchLayout.y,
-            z: props.dispatchLayout.z
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
-    }
-  });
 }
 
 /** Emits the exact float32 domain literal used by the existing uniform-grid index. */

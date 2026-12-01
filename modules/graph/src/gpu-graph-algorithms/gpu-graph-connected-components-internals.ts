@@ -3,21 +3,19 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuGraph.
 
-import {type Binding} from '@luma.gl/core';
-import {setGPUComputeDispatchWorkgroups} from '../gpu-core/gpu-command-dispatch-metadata';
 import type {GPUComputeCommandNode} from '../gpu-core/gpu-command-node';
-import {Kernel} from '../execution/compute/kernel';
-import type {GPUCommandGraph, GraphBufferUse, GraphDataView} from '../gpu-core/gpu-command-graph';
+import {
+  getGraphAlgorithmComputeNode,
+  getScalarBindingDeclarations,
+  type GraphAlgorithmBinding
+} from './gpu-graph-algorithm-dispatch';
+import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
 import {
   type GPUBoundedDispatchLayout,
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource
 } from '../gpu-core/gpu-dispatch-utils';
-import {
-  getViewBinding,
-  getViewElementOffset,
-  validatePackedUint32View
-} from '../gpu-core/graph-data-view-utils';
+import {getViewElementOffset, validatePackedUint32View} from '../gpu-core/graph-data-view-utils';
 import type {
   GPUGraphAlgorithmsConnectedComponents,
   GPUGraphAlgorithmsConnectedComponentsViews
@@ -39,17 +37,8 @@ type ImportedConnectedComponents = {
   maxComputeWorkgroupsPerDimension: number;
 };
 
-type ConnectedComponentsBinding = {
-  view: GraphDataView<'uint32'>;
-  usage: GraphBufferUse['usage'];
+type ConnectedComponentsBinding = GraphAlgorithmBinding<GraphDataView<'uint32'>> & {
   atomic?: boolean;
-};
-
-type ConnectedComponentsPassProps = {
-  id: string;
-  source: string;
-  bindings: Record<string, ConnectedComponentsBinding>;
-  dispatchLayout: GPUBoundedDispatchLayout;
 };
 
 /** Adds bounded GPU weak-component hooking using an explicit dispatch limit. @internal */
@@ -204,7 +193,7 @@ function getInitializationPass<Parameters>(
 const VERTEX_COUNT: u32 = ${state.vertexCount}u;
 const OUTPUT_OFFSET: u32 = ${getViewElementOffset(state.output)}u;
 ${convergenceOffset}
-${getBindingDeclarations(bindings)}
+${getScalarBindingDeclarations(bindings)}
 
 @compute @workgroup_size(${CONNECTED_COMPONENTS_WORKGROUP_SIZE})
 fn main(
@@ -217,7 +206,7 @@ fn main(
   ${convergenceInitialization}
 }`;
 
-  return getConnectedComponentsPass<Parameters>({
+  return getGraphAlgorithmComputeNode<Parameters>({
     id: `${state.id}-initialize`,
     source,
     bindings,
@@ -242,7 +231,7 @@ function getConvergenceResetPass<Parameters>(props: {
   );
   const source = /* wgsl */ `
 const CONVERGED_OFFSET: u32 = ${getViewElementOffset(converged)}u;
-${getBindingDeclarations(bindings)}
+${getScalarBindingDeclarations(bindings)}
 
 @compute @workgroup_size(${CONNECTED_COMPONENTS_WORKGROUP_SIZE})
 fn main(
@@ -254,7 +243,7 @@ fn main(
   atomicStore(&converged[CONVERGED_OFFSET], select(1u, 0u, (${getOverflowExpression(state)})));
 }`;
 
-  return getConnectedComponentsPass<Parameters>({
+  return getGraphAlgorithmComputeNode<Parameters>({
     id: `${state.id}-iteration-${props.iteration}-reset`,
     source,
     bindings,
@@ -300,7 +289,7 @@ const OFFSETS_OFFSET: u32 = ${getViewElementOffset(state.offsets)}u;
 const NEIGHBORS_OFFSET: u32 = ${getViewElementOffset(state.neighbors)}u;
 const OUTPUT_OFFSET: u32 = ${getViewElementOffset(state.output)}u;
 ${convergenceOffset}
-${getBindingDeclarations(bindings)}
+${getScalarBindingDeclarations(bindings)}
 
 @compute @workgroup_size(${CONNECTED_COMPONENTS_WORKGROUP_SIZE})
 fn main(
@@ -326,7 +315,7 @@ fn main(
   }
 }`;
 
-  return getConnectedComponentsPass<Parameters>({
+  return getGraphAlgorithmComputeNode<Parameters>({
     id: `${state.id}-iteration-${props.iteration}-hook`,
     source,
     bindings,
@@ -363,7 +352,7 @@ function getPointerJumpPass<Parameters>(props: {
 const VERTEX_COUNT: u32 = ${state.vertexCount}u;
 const OUTPUT_OFFSET: u32 = ${getViewElementOffset(state.output)}u;
 ${convergenceOffset}
-${getBindingDeclarations(bindings)}
+${getScalarBindingDeclarations(bindings)}
 
 @compute @workgroup_size(${CONNECTED_COMPONENTS_WORKGROUP_SIZE})
 fn main(
@@ -380,67 +369,12 @@ fn main(
   ${markChanged}
 }`;
 
-  return getConnectedComponentsPass<Parameters>({
+  return getGraphAlgorithmComputeNode<Parameters>({
     id: `${state.id}-iteration-${props.iteration}-jump`,
     source,
     bindings,
     dispatchLayout
   });
-}
-
-/** Declares every storage binding in its exact generated shader-layout order. */
-function getBindingDeclarations(bindings: Record<string, ConnectedComponentsBinding>): string {
-  return Object.entries(bindings)
-    .map(([name, binding], location) => {
-      const access = binding.usage === 'storage-read' ? 'read' : 'read_write';
-      const element = binding.atomic ? 'atomic<u32>' : 'u32';
-      return `@group(0) @binding(${location}) var<storage, ${access}> ${name}: array<${element}>;`;
-    })
-    .join('\n');
-}
-
-/** Compiles one bounded storage-buffer pass without hidden GPU allocation or submission. */
-function getConnectedComponentsPass<Parameters>(
-  props: ConnectedComponentsPassProps
-): GPUComputeCommandNode<Parameters> {
-  const node: GPUComputeCommandNode<Parameters> = {
-    type: 'compute',
-    id: props.id,
-    resources: Object.values(props.bindings).map(({view, usage}) => ({buffer: view, usage})),
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id: props.id,
-        source: props.source,
-        shaderLayout: {
-          bindings: Object.entries(props.bindings).map(([name, binding], location) => ({
-            name,
-            type: binding.usage === 'storage-read' ? 'read-only-storage' : 'storage',
-            group: 0,
-            location
-          }))
-        }
-      });
-
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const bindings: Record<string, Binding> = {};
-          for (const [name, binding] of Object.entries(props.bindings)) {
-            bindings[name] = getViewBinding(binding.view, getBuffer);
-          }
-          const kernelBindings = bindings;
-          kernel.dispatch(computePass, {
-            bindings: kernelBindings,
-            x: props.dispatchLayout.x,
-            y: props.dispatchLayout.y,
-            z: props.dispatchLayout.z
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
-    }
-  };
-  const {x, y, z} = props.dispatchLayout;
-  return setGPUComputeDispatchWorkgroups(node, [x, y, z]);
 }
 
 /** Plans a bounded three-dimensional weak-component vertex or status dispatch. @internal */

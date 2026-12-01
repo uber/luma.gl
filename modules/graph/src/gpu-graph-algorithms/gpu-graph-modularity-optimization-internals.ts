@@ -3,24 +3,17 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuGraph.
 
-import {type Binding} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
-import type {
-  GPUCommandGraph,
-  GraphBufferUse,
-  GraphDataView,
-  GraphVectorView
-} from '../gpu-core/gpu-command-graph';
+import {
+  getGraphAlgorithmDispatch,
+  type GraphAlgorithmBinding
+} from './gpu-graph-algorithm-dispatch';
+import type {GPUCommandGraph, GraphDataView, GraphVectorView} from '../gpu-core/gpu-command-graph';
 import {
   type GPUBoundedDispatchLayout,
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource
 } from '../gpu-core/gpu-dispatch-utils';
-import {
-  createTransientView,
-  getViewBinding,
-  getViewElementOffset
-} from '../gpu-core/graph-data-view-utils';
+import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {GPUGraphAlgorithmsModularity} from './gpu-graph-modularity';
 import type {GPUGraphAlgorithmsModularityOptimization} from './gpu-graph-modularity-optimization';
 
@@ -35,18 +28,7 @@ type OptimizationView =
   | GraphDataView<'uint32x2'>
   | GraphDataView<'float32x4'>;
 
-type OptimizationBinding = {
-  view: OptimizationView;
-  usage: GraphBufferUse['usage'];
-  atomic?: boolean;
-};
-
-type OptimizationPass = {
-  id: string;
-  source: string;
-  bindings: Record<string, OptimizationBinding>;
-  dispatchLayout: GPUBoundedDispatchLayout;
-};
+type OptimizationBinding = GraphAlgorithmBinding<OptimizationView> & {atomic?: boolean};
 
 type ImportedOptimization = {
   id: string;
@@ -297,12 +279,14 @@ fn main() {
   atomicStore(&control[4u], ${INVALID_COMMUNITY}u);
   ${initializeConvergence}
 }`;
-  addOptimizationPass(commandGraph, {
-    id: `${state.id}-initialize-control`,
-    source,
-    bindings,
-    dispatchLayout: {x: 1, y: 1, z: 1}
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: `${state.id}-initialize-control`,
+      source,
+      bindings,
+      dispatchLayout: {x: 1, y: 1, z: 1}
+    })
+  );
 }
 
 /** Copies stable caller-owned assignments or initializes one identity community per vertex. */
@@ -338,12 +322,14 @@ fn main(
     atomicOr(&control[1u], ${INVALID_STATUS}u);
   }
 }`;
-  addOptimizationPass(commandGraph, {
-    id: `${state.id}-initialize-communities`,
-    source,
-    bindings,
-    dispatchLayout
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: `${state.id}-initialize-communities`,
+      source,
+      bindings,
+      dispatchLayout
+    })
+  );
 }
 
 /** Packs one existing CSR neighbor and its optional float weight into a single storage binding. */
@@ -380,12 +366,14 @@ fn main(
     bitcast<u32>(${weight})
   );
 }`;
-  addOptimizationPass(commandGraph, {
-    id: `${props.state.id}-pack-${props.direction}-adjacency`,
-    source,
-    bindings,
-    dispatchLayout
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: `${props.state.id}-pack-${props.direction}-adjacency`,
+      source,
+      bindings,
+      dispatchLayout
+    })
+  );
 }
 
 /** Clears move selection and total volume while preserving sticky invalid and converged states. */
@@ -407,12 +395,14 @@ fn main() {
   atomicStore(&control[3u], ${INVALID_COMMUNITY}u);
   atomicStore(&control[4u], ${INVALID_COMMUNITY}u);
 }`;
-  addOptimizationPass(commandGraph, {
-    id: `${props.state.id}-iteration-${props.iteration}-reset`,
-    source,
-    bindings,
-    dispatchLayout: {x: 1, y: 1, z: 1}
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: `${props.state.id}-iteration-${props.iteration}-reset`,
+      source,
+      bindings,
+      dispatchLayout: {x: 1, y: 1, z: 1}
+    })
+  );
 }
 
 /** Clears four packed float lanes per vertex and validates the current immutable partition. */
@@ -447,12 +437,14 @@ fn main(
     atomicOr(&control[1u], ${INVALID_STATUS}u);
   }
 }`;
-  addOptimizationPass(commandGraph, {
-    id: `${state.id}-iteration-${props.iteration}-initialize-statistics`,
-    source,
-    bindings,
-    dispatchLayout
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: `${state.id}-iteration-${props.iteration}-initialize-statistics`,
+      source,
+      bindings,
+      dispatchLayout
+    })
+  );
 }
 
 /** Marks every occupied stable community, including communities containing only isolates. */
@@ -484,12 +476,14 @@ fn main(
   }
   atomicStore(&control[5u + community], 1u);
 }`;
-  addOptimizationPass(commandGraph, {
-    id: `${state.id}-iteration-${props.iteration}-mark-community-occupancy`,
-    source,
-    bindings,
-    dispatchLayout
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: `${state.id}-iteration-${props.iteration}-mark-community-occupancy`,
+      source,
+      bindings,
+      dispatchLayout
+    })
+  );
 }
 
 /** Selects the globally lowest genuinely unoccupied stable community in linear GPU work. */
@@ -517,12 +511,14 @@ fn main(
     atomicMin(&control[4u], index);
   }
 }`;
-  addOptimizationPass(commandGraph, {
-    id: `${state.id}-iteration-${props.iteration}-select-unused-community`,
-    source,
-    bindings,
-    dispatchLayout
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: `${state.id}-iteration-${props.iteration}-select-unused-community`,
+      source,
+      bindings,
+      dispatchLayout
+    })
+  );
 }
 
 /** Accumulates exact directed degrees and community volumes from one original source chunk. */
@@ -596,12 +592,14 @@ fn main(
   atomicAddFloat(&control[0u], edgeWeight);
   ${symmetricAccumulation}
 }`;
-  addOptimizationPass(commandGraph, {
-    id: `${state.id}-iteration-${props.iteration}-accumulate-chunk-${props.chunkIndex}`,
-    source,
-    bindings,
-    dispatchLayout
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: `${state.id}-iteration-${props.iteration}-accumulate-chunk-${props.chunkIndex}`,
+      source,
+      bindings,
+      dispatchLayout
+    })
+  );
 }
 
 /** Scores neighboring and unused community candidates with at most eight storage bindings. */
@@ -780,12 +778,14 @@ fn main(
     atomicMax(&control[2u], bitcast<u32>(bestGain));
   }
 }`;
-  addOptimizationPass(commandGraph, {
-    id: `${state.id}-iteration-${props.iteration}-evaluate-candidates`,
-    source,
-    bindings,
-    dispatchLayout
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: `${state.id}-iteration-${props.iteration}-evaluate-candidates`,
+      source,
+      bindings,
+      dispatchLayout
+    })
+  );
 }
 
 /** Resolves equal globally maximal positive gains by selecting the smallest stable vertex. */
@@ -815,12 +815,14 @@ fn main(
     atomicMin(&control[3u], index);
   }
 }`;
-  addOptimizationPass(commandGraph, {
-    id: `${state.id}-iteration-${props.iteration}-select-winner`,
-    source,
-    bindings,
-    dispatchLayout
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: `${state.id}-iteration-${props.iteration}-select-winner`,
+      source,
+      bindings,
+      dispatchLayout
+    })
+  );
 }
 
 /** Applies one race-free strictly improving move or records an irreversible local optimum. */
@@ -858,12 +860,14 @@ fn main() {
   communities[${getViewElementOffset(state.output)}u + winner] = candidates[winner].x;
   ${publishUnconverged}
 }`;
-  addOptimizationPass(commandGraph, {
-    id: `${state.id}-iteration-${props.iteration}-apply-winner`,
-    source,
-    bindings,
-    dispatchLayout: {x: 1, y: 1, z: 1}
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: `${state.id}-iteration-${props.iteration}-apply-winner`,
+      source,
+      bindings,
+      dispatchLayout: {x: 1, y: 1, z: 1}
+    })
+  );
 }
 
 /** Publishes sentinel communities for invalid topology, weights, labels, or total edge volume. */
@@ -908,12 +912,14 @@ fn main(
   }
   ${clearConvergence}
 }`;
-  addOptimizationPass(commandGraph, {
-    id: `${state.id}-finalize-failures`,
-    source,
-    bindings,
-    dispatchLayout
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: `${state.id}-finalize-failures`,
+      source,
+      bindings,
+      dispatchLayout
+    })
+  );
 }
 
 /** Exposes packed direction-independent CSR access while preserving existing slice offsets. */
@@ -986,47 +992,6 @@ function getBindingDeclarations(bindings: Record<string, OptimizationBinding>): 
       return `@group(0) @binding(${location}) var<storage, ${access}> ${name}: array<${element}>;`;
     })
     .join('\n');
-}
-
-/** Compiles one bounded GPU graph node without queue submission, mapping, or CPU readback. */
-function addOptimizationPass<Parameters>(
-  commandGraph: GPUCommandGraph<Parameters>,
-  props: OptimizationPass
-): void {
-  commandGraph.addComputePass({
-    id: props.id,
-    resources: Object.values(props.bindings).map(({view, usage}) => ({buffer: view, usage})),
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id: props.id,
-        source: props.source,
-        shaderLayout: {
-          bindings: Object.keys(props.bindings).map((name, location) => ({
-            name,
-            type: 'storage' as const,
-            group: 0,
-            location
-          }))
-        }
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const shaderBindings: Record<string, Binding> = {};
-          for (const [name, binding] of Object.entries(props.bindings)) {
-            shaderBindings[name] = getViewBinding(binding.view, getBuffer);
-          }
-          const kernelBindings = shaderBindings;
-          kernel.dispatch(computePass, {
-            bindings: kernelBindings,
-            x: props.dispatchLayout.x,
-            y: props.dispatchLayout.y,
-            z: props.dispatchLayout.z
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
-    }
-  });
 }
 
 /** Resolves one operation-local multidimensional dispatch using its imported device limit. */

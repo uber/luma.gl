@@ -3,20 +3,19 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuGraph.
 
-import {type Binding} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
-import type {GPUCommandGraph, GraphBufferUse, GraphDataView} from '../gpu-core/gpu-command-graph';
+import {
+  getGraphAlgorithmDispatch,
+  getScalarBindingDeclarations,
+  type GraphAlgorithmBinding
+} from './gpu-graph-algorithm-dispatch';
+import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
 import {
   type GPUBoundedDispatchLayout,
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource
 } from '../gpu-core/gpu-dispatch-utils';
 import {GPUReduction} from '../gpu-core/gpu-reduction';
-import {
-  createTransientView,
-  getViewBinding,
-  getViewElementOffset
-} from '../gpu-core/graph-data-view-utils';
+import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import type {GPUGraphAlgorithmsCoreNumber} from './gpu-graph-core-number';
 
 const CORE_NUMBER_WORKGROUP_SIZE = 256;
@@ -41,18 +40,7 @@ type ImportedCoreNumber = {
   maxComputeWorkgroupsPerDimension: number;
 };
 
-type CoreNumberBinding = {
-  view: GraphDataView<'uint32'>;
-  usage: GraphBufferUse['usage'];
-  atomic?: boolean;
-};
-
-type CoreNumberPassProps = {
-  id: string;
-  source: string;
-  bindings: Record<string, CoreNumberBinding>;
-  dispatchLayout: GPUBoundedDispatchLayout;
-};
+type CoreNumberBinding = GraphAlgorithmBinding<GraphDataView<'uint32'>> & {atomic?: boolean};
 
 /** Adds bounded, exact simple-weak-graph k-core refinement with explicit dispatch limits. */
 export function addGPUGraphAlgorithmsCoreNumberToGraphWithDispatchLimit<Parameters>(
@@ -171,7 +159,7 @@ const OUTPUT_OFFSET: u32 = ${getViewElementOffset(state.output)}u;
 const FORWARD_OVERFLOW_OFFSET: u32 = ${getViewElementOffset(state.forwardOverflow)}u;
 const CONVERGED_OFFSET: u32 = ${getViewElementOffset(state.converged)}u;
 ${state.reverseOverflow ? `const REVERSE_OVERFLOW_OFFSET: u32 = ${getViewElementOffset(state.reverseOverflow)}u;` : ''}
-${getBindingDeclarations(bindings)}
+${getScalarBindingDeclarations(bindings)}
 ${getNeighborhoodFunctions(state)}
 
 @compute @workgroup_size(${CORE_NUMBER_WORKGROUP_SIZE})
@@ -203,7 +191,9 @@ fn main(
   }
   output[OUTPUT_OFFSET + index] = degree;
 }`;
-  addCoreNumberPass(commandGraph, {id: `${state.id}-initialize`, source, bindings, dispatchLayout});
+  commandGraph.add(
+    getGraphAlgorithmDispatch({id: `${state.id}-initialize`, source, bindings, dispatchLayout})
+  );
 }
 
 /** Clears one graph-owned atomic modification flag before the next synchronized round. */
@@ -218,18 +208,20 @@ function addChangeResetPass<Parameters>(
   };
   const source = /* wgsl */ `
 const CHANGED_OFFSET: u32 = ${getViewElementOffset(changed)}u;
-${getBindingDeclarations(bindings)}
+${getScalarBindingDeclarations(bindings)}
 
 @compute @workgroup_size(1)
 fn main() {
   atomicStore(&changed[CHANGED_OFFSET], 0u);
 }`;
-  addCoreNumberPass(commandGraph, {
-    id: `${state.id}-iteration-${iteration}-reset`,
-    source,
-    bindings,
-    dispatchLayout: {x: 1, y: 1, z: 1}
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: `${state.id}-iteration-${iteration}-reset`,
+      source,
+      bindings,
+      dispatchLayout: {x: 1, y: 1, z: 1}
+    })
+  );
 }
 
 /** Computes a monotone, synchronized neighborhood H-index using at most eight storage buffers. */
@@ -261,7 +253,7 @@ const OUTPUT_OFFSET: u32 = ${getViewElementOffset(state.output)}u;
 const SCRATCH_OFFSET: u32 = ${getViewElementOffset(scratch)}u;
 const CHANGED_OFFSET: u32 = ${getViewElementOffset(changed)}u;
 const CONVERGED_OFFSET: u32 = ${getViewElementOffset(state.converged)}u;
-${getBindingDeclarations(bindings)}
+${getScalarBindingDeclarations(bindings)}
 ${getNeighborhoodFunctions(state)}
 
 fn countSupportingNeighbors(vertex: u32, candidate: u32) -> u32 {
@@ -307,12 +299,14 @@ fn main(
   scratch[SCRATCH_OFFSET + index] = lower;
   if (lower != previous) { atomicStore(&changed[CHANGED_OFFSET], 1u); }
 }`;
-  addCoreNumberPass(commandGraph, {
-    id: `${state.id}-iteration-${iteration}-refine`,
-    source,
-    bindings,
-    dispatchLayout
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: `${state.id}-iteration-${iteration}-refine`,
+      source,
+      bindings,
+      dispatchLayout
+    })
+  );
 }
 
 /** Publishes the fully synchronized round without exposing a partially updated neighbor field. */
@@ -333,7 +327,7 @@ const VERTEX_COUNT: u32 = ${state.vertexCount}u;
 const OUTPUT_OFFSET: u32 = ${getViewElementOffset(state.output)}u;
 const SCRATCH_OFFSET: u32 = ${getViewElementOffset(scratch)}u;
 const CONVERGED_OFFSET: u32 = ${getViewElementOffset(state.converged)}u;
-${getBindingDeclarations(bindings)}
+${getScalarBindingDeclarations(bindings)}
 
 @compute @workgroup_size(${CORE_NUMBER_WORKGROUP_SIZE})
 fn main(
@@ -344,12 +338,14 @@ fn main(
   if (index >= VERTEX_COUNT || converged[CONVERGED_OFFSET] != 0u) { return; }
   output[OUTPUT_OFFSET + index] = scratch[SCRATCH_OFFSET + index];
 }`;
-  addCoreNumberPass(commandGraph, {
-    id: `${state.id}-iteration-${iteration}-publish`,
-    source,
-    bindings,
-    dispatchLayout
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: `${state.id}-iteration-${iteration}-publish`,
+      source,
+      bindings,
+      dispatchLayout
+    })
+  );
 }
 
 /** Reports fixed-point convergence while preserving explicit selected-adjacency failure status. */
@@ -372,7 +368,7 @@ const CHANGED_OFFSET: u32 = ${getViewElementOffset(changed)}u;
 const CONVERGED_OFFSET: u32 = ${getViewElementOffset(state.converged)}u;
 const FORWARD_OVERFLOW_OFFSET: u32 = ${getViewElementOffset(state.forwardOverflow)}u;
 ${state.reverseOverflow ? `const REVERSE_OVERFLOW_OFFSET: u32 = ${getViewElementOffset(state.reverseOverflow)}u;` : ''}
-${getBindingDeclarations(bindings)}
+${getScalarBindingDeclarations(bindings)}
 
 @compute @workgroup_size(1)
 fn main() {
@@ -381,12 +377,14 @@ fn main() {
   };
   atomicStore(&converged[CONVERGED_OFFSET], select(0u, 1u, !hasOverflow && changed[CHANGED_OFFSET] == 0u));
 }`;
-  addCoreNumberPass(commandGraph, {
-    id: `${state.id}-iteration-${iteration}-convergence`,
-    source,
-    bindings,
-    dispatchLayout: {x: 1, y: 1, z: 1}
-  });
+  commandGraph.add(
+    getGraphAlgorithmDispatch({
+      id: `${state.id}-iteration-${iteration}-convergence`,
+      source,
+      bindings,
+      dispatchLayout: {x: 1, y: 1, z: 1}
+    })
+  );
 }
 
 /** Emits bounded CSR storage offsets shared by initialization and synchronous refinement. */
@@ -464,58 +462,6 @@ fn isFirstDistinctNeighbor(vertex: u32, direction: u32, slot: u32, candidate: u3
   ${scanReverse}
   return true;
 }`;
-}
-
-/** Declares ordinary or atomic unsigned storage arrays in deterministic binding order. */
-function getBindingDeclarations(bindings: Record<string, CoreNumberBinding>): string {
-  return Object.entries(bindings)
-    .map(([name, binding], location) => {
-      const access = binding.usage === 'storage-read' ? 'read' : 'read_write';
-      const element = binding.atomic ? 'atomic<u32>' : 'u32';
-      return `@group(0) @binding(${location}) var<storage, ${access}> ${name}: array<${element}>;`;
-    })
-    .join('\n');
-}
-
-/** Compiles one portable bounded pass without owning, submitting, or mapping caller buffers. */
-function addCoreNumberPass<Parameters>(
-  commandGraph: GPUCommandGraph<Parameters>,
-  props: CoreNumberPassProps
-): void {
-  commandGraph.addComputePass({
-    id: props.id,
-    resources: Object.values(props.bindings).map(({view, usage}) => ({buffer: view, usage})),
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id: props.id,
-        source: props.source,
-        shaderLayout: {
-          bindings: Object.keys(props.bindings).map((name, location) => ({
-            name,
-            type: 'storage' as const,
-            group: 0,
-            location
-          }))
-        }
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const bindings: Record<string, Binding> = {};
-          for (const [name, binding] of Object.entries(props.bindings)) {
-            bindings[name] = getViewBinding(binding.view, getBuffer);
-          }
-          const kernelBindings = bindings;
-          kernel.dispatch(computePass, {
-            bindings: kernelBindings,
-            x: props.dispatchLayout.x,
-            y: props.dispatchLayout.y,
-            z: props.dispatchLayout.z
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
-    }
-  });
 }
 
 /** Plans a portable one-, two-, or three-dimensional scalar dispatch. */

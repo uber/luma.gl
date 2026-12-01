@@ -3,21 +3,15 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuGraph.
 
-import type {ShaderLayout} from '@luma.gl/core';
+import {lowerDispatchCommand} from '../gpu-core/gpu-declarative-command';
 import type {GPUComputeCommandNode} from '../gpu-core/gpu-command-node';
-import {setGPUComputeDispatchWorkgroups} from '../gpu-core/gpu-command-dispatch-metadata';
-import {Kernel} from '../execution/compute/kernel';
 import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
 import {
   type GPUBoundedDispatchLayout,
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource
 } from '../gpu-core/gpu-dispatch-utils';
-import {
-  getViewBinding,
-  getViewElementOffset,
-  validatePackedUint32View
-} from '../gpu-core/graph-data-view-utils';
+import {getViewElementOffset, validatePackedUint32View} from '../gpu-core/graph-data-view-utils';
 import type {GPUGraphAlgorithmsDegree, GPUGraphAlgorithmsDegreeViews} from './gpu-graph-degree';
 
 const GRAPH_DEGREE_WORKGROUP_SIZE = 256;
@@ -152,38 +146,21 @@ fn main(
   ${count}
 }`;
 
-  const bindings: ShaderLayout['bindings'] = inputs.map(({name, location, writable}) => ({
-    name,
-    group: 0,
-    location,
-    type: writable ? 'storage' : 'read-only-storage'
-  }));
-  const node: GPUComputeCommandNode<Parameters> = {
-    type: 'compute',
-    id,
-    resources: inputs.map(({view, writable}) => ({
-      buffer: view,
-      usage: writable ? 'storage-write' : 'storage-read'
-    })),
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {id, source, shaderLayout: {bindings}});
-      return {
-        encode: ({computePass, getBuffer}) => {
-          kernel.dispatch(computePass, {
-            bindings: Object.fromEntries(
-              inputs.map(({name, view}) => [name, getViewBinding(view, getBuffer)])
-            ),
-            x: dispatchLayout.x,
-            y: dispatchLayout.y,
-            z: dispatchLayout.z
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
-    }
-  };
   return [
-    setGPUComputeDispatchWorkgroups(node, [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z])
+    lowerDispatchCommand<Parameters>({
+      type: 'compute',
+      id,
+      command: {
+        op: 'dispatch',
+        source,
+        bindings: inputs.map(({name, view, writable}) => ({
+          name,
+          buffer: view,
+          usage: writable ? 'storage-write' : 'storage-read'
+        })),
+        workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z]
+      }
+    })
   ];
 }
 
