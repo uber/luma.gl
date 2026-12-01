@@ -4682,7 +4682,8 @@ html.docs-wrapper .navbar-sidebar {
     .theme-doc-sidebar-container + main {
       flex: 1 1 0;
       min-width: 0;
-      max-width: none;
+      /* Override the theme stylesheet’s fixed-width calculation after cascade-layer compilation. */
+      max-width: none !important;
     }
   }
 }
