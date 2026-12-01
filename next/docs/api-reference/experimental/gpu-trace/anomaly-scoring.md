@@ -98,7 +98,7 @@ When the source uses multiple chunks, pass matching interval vectors to `gpuTrac
 
 The per-span outputs remain GPU-resident for rendering, filtering, label priority, or follow-up aggregation. A UI can sample only the four-word summary.
 
-Scoring, summary reduction, and stable maximum selection publish invocation bounds to the command graph. `maximumRowsPerPass` optionally turns each source chunk and full-output reduction into smaller resumable nodes. Applications can combine that with `compiled.createExecution(...)`, submit one bounded step at a time, and cancel between steps without exposing partial results as a completed analysis.
+Scoring, summary reduction, and stable maximum selection publish invocation bounds to the command graph. `maximumRowsPerPass` optionally turns each source chunk and full-output reduction into smaller resumable nodes. Applications can combine that with `compiledGraph.createExecution(...)`, submit one bounded step at a time, and cancel between steps without exposing partial results as a completed analysis.
 
 ## Execution and ownership[​](#execution-and-ownership "Direct link to Execution and ownership")
 

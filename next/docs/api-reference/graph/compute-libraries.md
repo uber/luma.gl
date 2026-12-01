@@ -1,4 +1,4 @@
-# Compute libraries
+# GPU Graph Modules
 
 Use [`/gpu-primitives`](https://luma.gl/next/docs/api-reference/experimental/gpu-core.md) for building blocks such as scans and reductions. Choose a domain library when your input already has a structure the library understands.
 

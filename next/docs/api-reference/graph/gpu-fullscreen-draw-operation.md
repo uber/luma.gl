@@ -101,7 +101,7 @@ GPUGraph lowers parameter transfers to a copy pass and emits a [declarative full
 ## Caller-owned encoding[​](#caller-owned-encoding "Direct link to Caller-owned encoding")
 
 ```
-const execution = compiled.prepare({inputs: {image: sourceTexture, gain: 0.75}});
+const execution = compiledGraph.prepare({inputs: {image: sourceTexture, gain: 0.75}});
 
 const encoder = device.createCommandEncoder();
 

@@ -74,7 +74,7 @@ The contributor initializes one compact state record per span and then uses poin
 
 No submission or readback occurs inside the contributor. Scratch state is graph-owned and may be transiently allocated; all public outputs remain caller-owned.
 
-Every pass publishes a static invocation bound. A caller can therefore use `compiled.createExecution({maximumInvocationCount})` to submit dependency-ordered pieces over multiple frames. `maximumRowsPerPass` optionally divides initialization, pointer-jump, finalization, endpoint, and slack work into smaller graph nodes when an application needs a hard per-submission row bound. Leaving it unset minimizes pipeline count; setting it trades additional compiled nodes for finer queue scheduling.
+Every pass publishes a static invocation bound. A caller can therefore use `compiledGraph.createExecution({maximumInvocationCount})` to submit dependency-ordered pieces over multiple frames. `maximumRowsPerPass` optionally divides initialization, pointer-jump, finalization, endpoint, and slack work into smaller graph nodes when an application needs a hard per-submission row bound. Leaving it unset minimizes pipeline count; setting it trades additional compiled nodes for finer queue scheduling.
 
 ## Capacity, validation, and failure behavior[​](#capacity-validation-and-failure-behavior "Direct link to Capacity, validation, and failure behavior")
 

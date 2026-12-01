@@ -144,8 +144,8 @@ graph.add(new GPUCompaction({
   count: commandViews.instanceCounts
 }));
 
-const compiled = graph.compile();
-compiled.encode(encoder, {parameters: undefined});
+const compiledGraph = graph.compile();
+compiledGraph.encode(encoder, {parameters: undefined});
 drawCommands.draw(renderPass, 0);
 ```
 

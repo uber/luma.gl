@@ -678,7 +678,7 @@ graph.add(gpuEffects, {
 
 
 
-const compiled = graph.compile(device, {outputs: ['filteredColor']});
+const compiledGraph = graph.compile(device, {outputs: ['filteredColor']});
 ```
 
 Call `run` for submission or `prepare` to bind logical textures for a caller-owned command encoder. Other graph operations can consume the named result. Effect options, pass ordering, and compute fallback selection use the same plan as `EffectRenderer`. The graph tracks each draw and dispatch with its texture uses, so effect-local scratch textures can be reused across passes when lifetimes allow. Use the command graph integration below for velocity TAA. Use `gpuEffects` with concrete graph views to bind retained roles on a WebGPU command graph.
@@ -746,7 +746,7 @@ addGraphTAA(graph, {
 
 });
 
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 
 
 
@@ -756,7 +756,7 @@ function renderFrame(frame: TemporalFrame) {
 
   try {
 
-    compiled.encode(encoder, {
+    compiledGraph.encode(encoder, {
 
       parameters: frame,
 
@@ -810,7 +810,7 @@ upscaler.addToGraph(graph, {
 
 
 
-const compiled = graph.compile();
+const compiledGraph = graph.compile();
 
 const history = new GPUGraphFrameHistory<undefined>(
 
@@ -832,7 +832,7 @@ function encodeUpscaledFrame(currentJitter, cameraCut, shouldPresent) {
 
     const previous = history.beginFrame(frame, undefined);
 
-    compiled.encode(frame.commandEncoder, {
+    compiledGraph.encode(frame.commandEncoder, {
 
       parameters: {currentJitter, resetHistory: cameraCut || !previous.valid, sharpness: 0.25},
 

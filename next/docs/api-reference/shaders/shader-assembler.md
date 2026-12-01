@@ -1,6 +1,6 @@
 # ShaderAssembler
 
-[ShaderModule](https://luma.gl/next/docs/api-reference/shaders/shader-module.md)[ShaderPlugin](https://luma.gl/next/docs/api-reference/shaders/shader-plugin.md)[Assembler](https://luma.gl/next/docs/api-reference/shaders/shader-assembler.md)[Conventions](https://luma.gl/next/docs/api-reference/shaders/shader-conventions.md)
+[ShaderModule](https://luma.gl/next/docs/api-reference/shaders/shader-module.md)[ShaderPlugin](https://luma.gl/next/docs/api-reference/shaders/shader-plugin.md)[Shader Assembler](https://luma.gl/next/docs/api-reference/shaders/shader-assembler.md)[Shader Conventions](https://luma.gl/next/docs/api-reference/shaders/shader-conventions.md)
 
 `ShaderAssembler` is the abstract base for stateful shader assembly. Its concrete subclasses combine application shader source with shader modules, callable injection targets, and injections before luma.gl creates shader resources:
 

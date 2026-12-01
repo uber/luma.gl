@@ -402,9 +402,9 @@ const {world, poseMatrices, poseBounds} = graph.getContribution<GPUStepRigidBody
 
 addPoseConsumers(graph, poseMatrices, poseBounds);
 
-using compiled = await graph.compileAsync();
+using compiledGraph = await graph.compileAsync();
 
-compiled.encode(commandEncoder, {parameters: undefined});
+compiledGraph.encode(commandEncoder, {parameters: undefined});
 
 device.submit(commandEncoder.finish());
 ```

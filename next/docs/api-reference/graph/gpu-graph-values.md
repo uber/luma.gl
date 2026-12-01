@@ -61,7 +61,7 @@ graph.addInput('end', point);
 
 The descriptor contains format metadata. Each `addInput` gives that format a name in the graph, and each run supplies the two vectors independently. For images, see [texture values and execution bindings](https://luma.gl/next/docs/api-reference/graph/gpu-graph-textures.md).
 
-Compiler declarations such as `graph.compiler.vector(name, format, ...)` belong to [explicit compiler authoring](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-graph.md#explicit-compiler-declarations). A vector's length and exact chunk boundaries normally come from execution bindings, so the same compiled graph can run on differently sized batches. Optional `{length, chunkLengths}` constraints are checked rather than used to repack inputs.
+Compiler declarations such as `graph.compiler.vector(name, format, ...)` belong to [explicit compiler authoring](https://luma.gl/next/docs/api-reference/graph/gpu-graph-compilation.md#explicit-compiler-declarations). A vector's length and exact chunk boundaries normally come from execution bindings, so the same compiled graph can run on differently sized batches. Optional `{length, chunkLengths}` constraints are checked rather than used to repack inputs.
 
 ## Select results and optionally supply storage[​](#select-results-and-optionally-supply-storage "Direct link to Select results and optionally supply storage")
 
@@ -80,7 +80,7 @@ const compiledGraph = graph.compile(device, {
 
 const {lengths} = await compiledGraph.run({inputs: {positions: positionsVector, scale: 2}});
 
-// lengths is a CPUVector<'float32'> whose arrays can outlive the compiledGraph graph.
+// lengths is a CPUVector<'float32'> whose arrays can outlive the compiled graph.
 
 compiledGraph.destroy();
 ```
@@ -119,7 +119,7 @@ Borrowed inputs, mutable state, caller-owned targets, and selected outputs never
 
 ## Caller-owned encoding[​](#caller-owned-encoding "Direct link to Caller-owned encoding")
 
-Read `compiled.supportsCallerOwnedEncoding` to choose between `prepare()` and `run()`. This boolean describes the program and backend at compilation. An invocation that supplies a `CPUVector` input still requires asynchronous `run()`. JavaScript scalar inputs work with either path. Binding validation and resource lifetime rules apply to both.
+Read `compiledGraph.supportsCallerOwnedEncoding` to choose between `prepare()` and `run()`. This boolean describes the program and backend at compilation. An invocation that supplies a `CPUVector` input still requires asynchronous `run()`. JavaScript scalar inputs work with either path. Binding validation and resource lifetime rules apply to both.
 
 | Compiled program                  | Caller-owned encoding                                                    |
 | --------------------------------- | ------------------------------------------------------------------------ |
@@ -127,14 +127,14 @@ Read `compiled.supportsCallerOwnedEncoding` to choose between `prepare()` and `r
 | Reusable `GPUSimpleGraph`         | Supported on WebGPU for texture-copy and fullscreen shader-pass programs |
 | Evaluator-backed `GPUSimpleGraph` | Use `run()`; evaluator scopes have their own submission API              |
 
-`compiled.prepare(bindings)` binds one invocation, resolves dimensions, and allocates its results and scratch. It does not encode commands or submit work. Each prepared execution can be encoded once into a caller-owned encoder:
+`compiledGraph.prepare(bindings)` binds one invocation, resolves dimensions, and allocates its results and scratch. It does not encode commands or submit work. Each prepared execution can be encoded once into a caller-owned encoder:
 
 ```
 import type {CommandEncoder} from '@luma.gl/core';
 
 
 
-const execution = compiled.prepare({
+const execution = compiledGraph.prepare({
 
   inputs: {positions: positionsVector, scale: 2}
 
@@ -173,7 +173,7 @@ Keep the compiled graph, borrowed bindings, outputs, and prepared execution aliv
 
 An execution cannot be encoded twice, including after a failed encoding attempt. To run again, prepare another execution. Cancellation before encoding uses the same `destroy()` method; allocated outputs still belong to the caller and must also be destroyed when unused.
 
-`await compiled.run(bindings)` is the convenience path over preparation, encoding, submission, and scratch cleanup. On failure it also releases allocated outputs that it could not return; borrowed resources survive. Its promise does not imply GPU completion.
+`await compiledGraph.run(bindings)` is the convenience path over preparation, encoding, submission, and scratch cleanup. On failure it also releases allocated outputs that it could not return; borrowed resources survive. Its promise does not imply GPU completion.
 
 ## Operation-defined results[​](#operation-defined-results "Direct link to Operation-defined results")
 
@@ -226,7 +226,7 @@ const positions = graph.addState('positions', {type: 'vector', format: 'float32x
 An operation updating this value declares `read-write`, or separate read and write uses, in its contract. It must implement safe mutation in its lowering. The state name must not also appear in `contract.outputs`, which is reserved for produced results.
 
 ```
-await compiled.run({
+await compiledGraph.run({
 
   inputs: {deltaTime: 1 / 60},
 
@@ -239,7 +239,7 @@ Supply initialized state on every invocation. Reusing the same vector preserves 
 
 State currently requires vector storage. Represent a single mutable GPU element as a vector with `{length: 1}`; a scalar remains a host numeric input or an operation-produced scalar result, not a persistent GPU scalar binding. Expressions cannot write directly to state. Use `graph.add(gpuCopy, {input: 'nextPositions', target: 'positions'})` after producing an expression result.
 
-For independent owned copies and explicit reset/cleanup, use `compiled.createState(bindings, {copy: true})` and pass the resulting `GPUGraphState` as `state`. Borrowing remains the default. See [Mutable graph state](https://luma.gl/next/docs/api-reference/graph/gpu-graph-state.md) for initialization, reset, ownership, and caller-owned encoding examples.
+For independent owned copies and explicit reset/cleanup, use `compiledGraph.createState(bindings, {copy: true})` and pass the resulting `GPUGraphState` as `state`. Borrowing remains the default. See [Mutable graph state](https://luma.gl/next/docs/api-reference/graph/gpu-graph-state.md) for initialization, reset, ownership, and caller-owned encoding examples.
 
 ## Backend and allocation boundaries[​](#backend-and-allocation-boundaries "Direct link to Backend and allocation boundaries")
 
@@ -255,7 +255,7 @@ Use `graph.compile(device).run(...)` for runtime-sized results. The lower-level 
 
 `GPUGraph` accepts the same `GPUCPUOperation` as [SimpleGraph](https://luma.gl/next/docs/api-reference/graph/gpu-simple-graph.md#cpu-callbacks-and-dynamically-sized-results). Callbacks return typed arrays (or explicit chunks), and execution allocates and uploads GPUVectors using the returned row counts. Multiple outputs can have different lengths, and lengths may change between runs without recompiling the authored graph.
 
-CPU-containing programs use asynchronous `compiled.run()`. GPU stages use the native GPUGraph compiler and submit before a CPU callback reads their outputs. Downstream stages resolve their dimensions only after the callback completes. The shared CPU executor handles readback and uploads; it does not lower CPU work to a GPU command node.
+CPU-containing programs use asynchronous `compiledGraph.run()`. GPU stages use the native GPUGraph compiler and submit before a CPU callback reads their outputs. Downstream stages resolve their dimensions only after the callback completes. The shared CPU executor handles readback and uploads; it does not lower CPU work to a GPU command node.
 
 This initial implementation supports straight-line numeric graphs with `addInput()` and operation-owned vector results. Textures, state, output targets, and caller-controlled `prepare()`/encoding are unsupported. GPU stages and CPU stages execute in authored order; intermediates are retained until the invocation finishes. CPU-to-CPU chains retain CPU results without transfers. Only one CPU-containing invocation may run at a time per compiled graph, and destroying it while a callback is pending is rejected.
 

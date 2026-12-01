@@ -1,6 +1,6 @@
 # GPUSimpleGraph
 
-`@luma.gl/graph/gpu-simple-graph` provides portable expression and transfer execution and the lazy evaluator API on WebGL and WebGPU. Evaluator operations and their fusion/caching behavior remain available.
+`@luma.gl/graph/gpu-simple-graph` provides portable expression and transfer execution and the lazy evaluator API on WebGL and WebGPU. Use [GPU Evaluators](https://luma.gl/next/docs/api-reference/graph/gpu-data-evaluator.md) to transform a single data chunk with `GPUDataEvaluator` or apply the same transform to the chunks of a column with `GPUVectorEvaluator`.
 
 For a reusable WebGPU program that mixes expressions and custom lowerings, see the [GPUGraph walkthrough](https://luma.gl/next/docs/api-reference/graph/getting-started.md).
 
@@ -15,7 +15,7 @@ Use reusable expressions when supplying new input vectors on each run. Use evalu
 
 ## Reusable declaration-based expressions[​](#reusable-declaration-based-expressions "Direct link to Reusable declaration-based expressions")
 
-Use `addInput(name, {type: 'vector', format: 'float32'})` or a scalar descriptor to declare external inputs, add a [`GPUExpressionOperation`](https://luma.gl/next/docs/api-reference/graph/gpu-expression-operation.md), and call `compile(device)`. Expressions and shared [upload/copy operations](https://luma.gl/next/docs/api-reference/graph/gpu-transfer-operations.md) infer their results; callers need not declare intermediates. On WebGPU, reusable programs also support [texture bindings](https://luma.gl/next/docs/api-reference/graph/gpu-graph-textures.md) and [fullscreen shader passes](https://luma.gl/next/docs/api-reference/graph/gpu-fullscreen-draw-operation.md). Texture-copy/shader-pass programs report `compiled.supportsCallerOwnedEncoding === true` and support synchronous `prepare()`; mixed evaluator programs use `run()`. Supply actual inputs with `compiled.run({inputs})`. Vector lengths can change between runs. See [Graph inputs, results, and state](https://luma.gl/next/docs/api-reference/graph/gpu-graph-values.md); use `GPUGraph.addState()` when a program needs persistent mutable vectors. The expression reference documents the shared interface with `GPUGraph`, supported syntax, and caller-owned output results. The evaluator-based APIs below remain available unchanged.
+Use `addInput(name, {type: 'vector', format: 'float32'})` or a scalar descriptor to declare external inputs, add a [`GPUExpressionOperation`](https://luma.gl/next/docs/api-reference/graph/gpu-expression-operation.md), and call `compile(device)`. Expressions and shared [upload/copy operations](https://luma.gl/next/docs/api-reference/graph/gpu-transfer-operations.md) infer their results; callers need not declare intermediates. On WebGPU, reusable programs also support [texture bindings](https://luma.gl/next/docs/api-reference/graph/gpu-graph-textures.md) and [fullscreen shader passes](https://luma.gl/next/docs/api-reference/graph/gpu-fullscreen-draw-operation.md). Texture-copy/shader-pass programs report `compiledGraph.supportsCallerOwnedEncoding === true` and support synchronous `prepare()`; mixed evaluator programs use `run()`. Supply actual inputs with `compiledGraph.run({inputs})`. Vector lengths can change between runs. See [Graph inputs, results, and state](https://luma.gl/next/docs/api-reference/graph/gpu-graph-values.md); use `GPUGraph.addState()` when a program needs persistent mutable vectors. The expression reference documents the shared interface with `GPUGraph`, supported syntax, and caller-owned output results. The evaluator-based APIs below remain available unchanged.
 
 With reusable declarations, each `compile(device, options)` creates an independent program. For example, compile once with `outputs: ['color']` for rendering, then compile the same builder with `outputs: ['color', 'mask']` for inspection. A failed selection can be corrected and retried on that builder. Destroy each compiled program after use.
 
@@ -65,7 +65,7 @@ const chunks = inputVector.data.map(chunk =>
 graph.addValue('scaled', chunks);
 ```
 
-Use `new GPUSimpleGraphValueOperation({id, value})` when composing with operation arrays or shared composite groups. `compiled.outputs` and `addEvaluator()` remain compatibility interfaces for existing evaluator users; new consumers use the GPUVectors returned by `run()`. Evaluator exports remain supported. Evaluator recipes can invalidate changed input contents and rebind render resources without rebuilding; changing evaluator input layouts still requires a new compilation. Use reusable expression mode for per-run named input bindings.
+Use `new GPUSimpleGraphValueOperation({id, value})` when composing with operation arrays or shared composite groups. `compiledGraph.outputs` and `addEvaluator()` remain compatibility interfaces for existing evaluator users; new consumers use the GPUVectors returned by `run()`. Evaluator exports remain supported. Evaluator recipes can invalidate changed input contents and rebind render resources without rebuilding; changing evaluator input layouts still requires a new compilation. Use reusable expression mode for per-run named input bindings.
 
 ## Evaluator recipe upload and copy[​](#evaluator-recipe-upload-and-copy "Direct link to Evaluator recipe upload and copy")
 
@@ -105,7 +105,7 @@ const {result} = await compiledGraph.run(); // GPUVector, no CPU readback
 compiledGraph.destroy();
 ```
 
-Upload inputs use the existing array layout rules: optional `type`, `size`, `normalized`, and byte `offset`/`stride`. Typed arrays are borrowed until materialization; plain arrays are converted during compilation. Compilation allocates no GPU storage. Repeated runs use cached results. After editing a borrowed typed array, call `compiled.invalidate([inputId])` before the next run. Plain arrays are copied at compilation; rebuild for changes to those arrays or to the input layout. Uploads can issue immediate queue writes even inside a scope; cancellation does not undo those writes.
+Upload inputs use the existing array layout rules: optional `type`, `size`, `normalized`, and byte `offset`/`stride`. Typed arrays are borrowed until materialization; plain arrays are converted during compilation. Compilation allocates no GPU storage. Repeated runs use cached results. After editing a borrowed typed array, call `compiledGraph.invalidate([inputId])` before the next run. Plain arrays are copied at compilation; rebuild for changes to those arrays or to the input layout. Uploads can issue immediate queue writes even inside a scope; cancellation does not undo those writes.
 
 Copy inputs name an earlier operation's output. Copies preserve stored bytes and chunk boundaries, use independent output storage, and perform no CPU readback. WebGPU requires `COPY_SRC` on source buffers, `COPY_DST` on destinations, and four-byte aligned copy offsets and sizes. Contiguous rows use one copy; strided rows use one copy per row. Unsupported unaligned copies fail explicitly. Copies to the same buffer are unsupported in this pass.
 
@@ -161,7 +161,7 @@ Await each run before starting another scoped operation. Scope and graph devices
 
 ## Inspection and composition[​](#inspection-and-composition "Direct link to Inspection and composition")
 
-`compiled.nodes` is built from GPGPU's evaluator inspection snapshots, with named output IDs and vector collection nodes added by SimpleGraph. Shared dependencies appear once, formats come from the shared decoder, and inspection never executes or reads back GPU work. `compiled.outputNodes` maps selected names to nodes. `operationTree` retains authored semantic groups; fused evaluator dependencies can differ from that authored tree.
+`compiledGraph.nodes` is built from GPGPU's evaluator inspection snapshots, with named output IDs and vector collection nodes added by SimpleGraph. Shared dependencies appear once, formats come from the shared decoder, and inspection never executes or reads back GPU work. `compiledGraph.outputNodes` maps selected names to nodes. `operationTree` retains authored semantic groups; fused evaluator dependencies can differ from that authored tree.
 
 Existing `GPUSimpleGraphOperation` and `addEvaluator()` remain available for wrapping GPGPU expressions. Semantic scalar literals/arithmetic and vector multiply-add continue to work unchanged. The full GPUCommandGraph semantic operations and GPGPU operation implementations are unchanged. The reusable named-operation mode above provides dynamic bindings and WebGPU texture operations; these do not extend evaluator recipe semantics. Transient texture reuse remains separate work.
 
@@ -223,7 +223,7 @@ Before the first synchronous evaluator run, eagerly register its backend, for ex
 
 ## Input invalidation[​](#input-invalidation "Direct link to Input invalidation")
 
-Publish an input with `addValue('positions', GPUSimpleGraphValue.upload(typedArray))` or `GPUSimpleGraphValue.fromGPUData(chunk)`, then reference that value from your expressions. After changing the original typed array or writing to the borrowed GPU buffer, call `compiled.invalidate(['positions'])`. The next run recomputes only the reachable dependent results. Unrelated cached outputs keep their existing buffers. External semantic vector bindings are addressable by their GPUGraph input IDs too.
+Publish an input with `addValue('positions', GPUSimpleGraphValue.upload(typedArray))` or `GPUSimpleGraphValue.fromGPUData(chunk)`, then reference that value from your expressions. After changing the original typed array or writing to the borrowed GPU buffer, call `compiledGraph.invalidate(['positions'])`. The next run recomputes only the reachable dependent results. Unrelated cached outputs keep their existing buffers. External semantic vector bindings are addressable by their GPUGraph input IDs too.
 
 Invalidation accepts named leaf inputs owned by the compilation, including chunked inputs. Compilation rejects duplicate input names across uploads and semantic bindings. It rejects unknown names, intermediate expressions, and borrowed legacy evaluators without changing their caches. Calls are forbidden during a run or while an evaluation scope is pending. Input lengths, formats, chunk boundaries, and layouts remain fixed; rebuild the graph to change them. Empty invalidation lists do nothing.
 

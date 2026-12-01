@@ -1,6 +1,6 @@
 # ShaderPlugin
 
-[ShaderModule](https://luma.gl/next/docs/api-reference/shaders/shader-module.md)[ShaderPlugin](https://luma.gl/next/docs/api-reference/shaders/shader-plugin.md)[Assembler](https://luma.gl/next/docs/api-reference/shaders/shader-assembler.md)[Conventions](https://luma.gl/next/docs/api-reference/shaders/shader-conventions.md)
+[ShaderModule](https://luma.gl/next/docs/api-reference/shaders/shader-module.md)[ShaderPlugin](https://luma.gl/next/docs/api-reference/shaders/shader-plugin.md)[Shader Assembler](https://luma.gl/next/docs/api-reference/shaders/shader-assembler.md)[Shader Conventions](https://luma.gl/next/docs/api-reference/shaders/shader-conventions.md)
 
 `ShaderPlugin` groups reusable shader assembly contributions that can be attached to [`Model`](https://luma.gl/next/docs/api-reference/engine/model.md) and [`Computation`](https://luma.gl/next/docs/api-reference/engine/compute/computation.md). Prefer plugins as the application-facing optional composition layer when a behavior needs a primary shader module, defines, shader-facing vertex inputs, named injections, portable inter-stage variables, or backend-specific shader source.
 

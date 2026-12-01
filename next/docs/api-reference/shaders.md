@@ -151,7 +151,7 @@ Composable shader modules, dependencies, hooks, injections, plugins, passes, and
 
 The [generated <!-- -->Shaders<!-- --> API index](https://luma.gl/next/docs/api-reference/generated/shaders.md) is the exhaustive, source-linked inventory of every public value and TypeScript export. The curated pages explain how the related families fit together.
 
-Keep the [shader module catalog](https://luma.gl/next/docs/api-reference/shaders/shader-modules/random.md) and [shader pass catalog](https://luma.gl/next/docs/api-reference/shaders/shader-passes/image-processing.md) separate from the teaching path; use them after choosing the relevant descriptor family.
+Browse [Shader Modules](https://luma.gl/next/docs/api-reference/shaders/sections/shader-module-catalog.md) for reusable shader functionality and [Effects](https://luma.gl/next/docs/api-reference/shaders/sections/shader-pass-catalog.md) for image-processing passes.
 
 ## Limits and compatibility[​](#limits-and-compatibility "Direct link to Limits and compatibility")
 

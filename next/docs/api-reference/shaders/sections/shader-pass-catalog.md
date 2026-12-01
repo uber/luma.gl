@@ -1,4 +1,6 @@
-# Shader Pass Catalog
+# Effects
+
+These effects are exported by [`@luma.gl/engine/effects`](https://luma.gl/next/docs/api-reference/effects.md). Choose a category to find an effect and its parameters.
 
 * [Color and Tone](https://luma.gl/next/docs/api-reference/shaders/sections/color-and-tone.md)
 * [Blur, Bloom and Focus](https://luma.gl/next/docs/api-reference/shaders/sections/blur-bloom-and-focus.md)

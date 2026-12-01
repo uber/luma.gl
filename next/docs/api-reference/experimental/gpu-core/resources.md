@@ -105,7 +105,7 @@ const compiler = new GPUGraphCompiler(device);
 const compilation = compiler.compile(program, {textures: {image: applicationTexture}});
 ```
 
-`external: true` means borrowed ordinary texture storage, not a WebGPU `ExternalTexture` image. The compilation binding is an optional default. An operation that uses this texture requires a compatible binding either there or in `compiled.encode(encoder, {parameters, textures: {image: currentTexture}})`. This permits swapping history or application-owned output textures without changing the logical program. Missing or incompatible active imports fail before node recording.
+`external: true` means borrowed ordinary texture storage, not a WebGPU `ExternalTexture` image. The compilation binding is an optional default. An operation that uses this texture requires a compatible binding either there or in `compiledGraph.encode(encoder, {parameters, textures: {image: currentTexture}})`. This permits swapping history or application-owned output textures without changing the logical program. Missing or incompatible active imports fail before node recording.
 
 `compilation.textures` maps IDs to `GPUGraphTextureHandle`s, not physical textures or default views. Custom lowerers use `resolveTexture()` for storage identity and `resolveTextureView()` for an explicit selection (or a whole-texture default view). The compiler rejects foreign program texture objects even when their string IDs match. Views retain their source texture's format type.
 

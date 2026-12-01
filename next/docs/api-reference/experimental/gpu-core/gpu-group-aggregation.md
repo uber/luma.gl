@@ -146,4 +146,4 @@ On subgroup-capable devices, count, minimum, and maximum aggregations with at mo
 
 ## Semantic graph operation[​](#semantic-graph-operation "Direct link to Semantic graph operation")
 
-Use [`GPUGraphGroupAggregation`](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-graph.md#grouped-aggregation-and-scalar-reduction) for named logical inputs and operation-defined results in `GPUGraph`. It lowers to this primitive and preserves its statistics, masks, chunking, and numerical behavior.
+Use [`GPUGraphGroupAggregation`](https://luma.gl/next/docs/api-reference/graph/gpu-graph-cookbook.md#grouped-aggregation-and-scalar-reduction) for named logical inputs and operation-defined results in `GPUGraph`. It lowers to this primitive and preserves its statistics, masks, chunking, and numerical behavior.

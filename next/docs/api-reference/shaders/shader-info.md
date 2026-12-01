@@ -1,6 +1,6 @@
 # Shader Parsing
 
-[Assembler](https://luma.gl/next/docs/api-reference/shaders/shader-assembler.md)[Shader parsing](https://luma.gl/next/docs/api-reference/shaders/shader-info.md)[WGSL](https://luma.gl/next/docs/api-reference/shaders/wgsl-support.md)
+[Shader Assembler](https://luma.gl/next/docs/api-reference/shaders/shader-assembler.md)[Shader parsing](https://luma.gl/next/docs/api-reference/shaders/shader-info.md)[WGSL](https://luma.gl/next/docs/api-reference/shaders/wgsl-support.md)
 
 It is sometimes useful to be able to inspect shader source code
 

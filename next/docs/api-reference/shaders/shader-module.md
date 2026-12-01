@@ -1,10 +1,12 @@
 # ShaderModule
 
-[ShaderModule](https://luma.gl/next/docs/api-reference/shaders/shader-module.md)[ShaderPlugin](https://luma.gl/next/docs/api-reference/shaders/shader-plugin.md)[Assembler](https://luma.gl/next/docs/api-reference/shaders/shader-assembler.md)[Conventions](https://luma.gl/next/docs/api-reference/shaders/shader-conventions.md)
+[ShaderModule](https://luma.gl/next/docs/api-reference/shaders/shader-module.md)[ShaderPlugin](https://luma.gl/next/docs/api-reference/shaders/shader-plugin.md)[Shader Assembler](https://luma.gl/next/docs/api-reference/shaders/shader-assembler.md)[Shader Conventions](https://luma.gl/next/docs/api-reference/shaders/shader-conventions.md)
 
-`ShaderModule` is the reusable shader feature descriptor used by `@luma.gl/shaders`. A module may contribute WGSL and/or GLSL source, shader-facing uniform descriptors, resource bindings, dependencies, and defines.
+`ShaderModule` lets applications define reusable shader functionality. Applications pass shader modules to the [`ShaderAssembler`](https://luma.gl/next/docs/api-reference/shaders/shader-assembler.md) directly or through engine classes such as [`Model`](https://luma.gl/next/docs/api-reference/engine/model.md) and [`Computation`](https://luma.gl/next/docs/api-reference/engine/compute/computation.md).
 
-`ShaderModule`s are used by [`ShaderAssembler`](https://luma.gl/next/docs/api-reference/shaders/shader-assembler.md) and engine classes such as [`Model`](https://luma.gl/next/docs/api-reference/engine/model.md) and [`Computation`](https://luma.gl/next/docs/api-reference/engine/compute/computation.md). The assembler resolves dependencies, prepends module source, and returns assembled source plus a combined uniform getter.
+A shader module can provide WGSL or GLSL source code (or both), shader-facing uniform descriptors, resource bindings, dependencies, and defines.
+
+The assembler resolves dependencies, prepends module source, and returns the assembled source and a combined uniform getter.
 
 For the composition model, see [Shader Assembly](https://luma.gl/next/docs/api-guide/shaders/shader-assembly.md).
 

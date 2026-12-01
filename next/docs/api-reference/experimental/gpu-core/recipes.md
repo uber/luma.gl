@@ -141,9 +141,9 @@ const budget = {
 
 };
 
-const plan = compiled.getExecutionPlan(budget, {latencyPriority: 'background'});
+const plan = compiledGraph.getExecutionPlan(budget, {latencyPriority: 'background'});
 
-const execution = compiled.createExecution(budget, {latencyPriority: 'background'});
+const execution = compiledGraph.createExecution(budget, {latencyPriority: 'background'});
 
 
 

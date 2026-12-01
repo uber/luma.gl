@@ -308,7 +308,7 @@ Assignments, arbitrary calls, logical operators and comparisons other than `>`, 
 
 Multiple vector operands must have equal lengths and matching chunk boundaries, including empty chunks. Outputs preserve that topology. The implementation never merges or repacks input chunks. Execution rejects incompatible boundaries instead of copying them implicitly.
 
-`compile(device, {outputs})` selects the results to retain. For operation-defined results the default selects terminal results. Returned allocated vectors belong to the caller and survive another run or `compiled.destroy()`. Unselected intermediate storage is released after execution. Input vectors remain caller-owned.
+`compile(device, {outputs})` selects the results to retain. For operation-defined results the default selects terminal results. Returned allocated vectors belong to the caller and survive another run or `compiledGraph.destroy()`. Unselected intermediate storage is released after execution. Input vectors remain caller-owned.
 
 To supply output storage, pass `run(bindings, {outputTargets: {transformed: destination}})`. Targets must have the inferred numeric layout and chunk topology. Writable chunks within a target must not overlap. They are borrowed and must not alias inputs or other expression outputs. Results reference the supplied target objects.
 

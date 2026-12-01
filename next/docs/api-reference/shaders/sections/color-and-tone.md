@@ -1,6 +1,6 @@
 # Color and Tone
 
-* [Shader Pass Catalog](https://luma.gl/next/docs/api-reference/shaders/shader-passes/image-processing.md)
+* [Image-processing effects](https://luma.gl/next/docs/api-reference/shaders/shader-passes/image-processing.md)
 * [Brightness and Contrast](https://luma.gl/next/docs/api-reference/shaders/shader-passes/brightness-contrast.md)
 * [Hue and Saturation](https://luma.gl/next/docs/api-reference/shaders/shader-passes/hue-saturation.md)
 * [Sepia](https://luma.gl/next/docs/api-reference/shaders/shader-passes/sepia.md)

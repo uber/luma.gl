@@ -1,6 +1,6 @@
 # WGSL Support
 
-[Assembler](https://luma.gl/next/docs/api-reference/shaders/shader-assembler.md)[Shader parsing](https://luma.gl/next/docs/api-reference/shaders/shader-info.md)[WGSL](https://luma.gl/next/docs/api-reference/shaders/wgsl-support.md)
+[Shader Assembler](https://luma.gl/next/docs/api-reference/shaders/shader-assembler.md)[Shader parsing](https://luma.gl/next/docs/api-reference/shaders/shader-info.md)[WGSL](https://luma.gl/next/docs/api-reference/shaders/wgsl-support.md)
 
 `@luma.gl/shaders` supports WGSL shader assembly in addition to GLSL. For cross-backend authoring guidance, see [Writing Portable Shaders](https://luma.gl/next/docs/api-guide/shaders/writing-portable-shaders.md).
 

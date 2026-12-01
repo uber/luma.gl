@@ -31,9 +31,9 @@ A vector descriptor specifies the stored row format. Its length and chunk bounda
 Compile once. For this example, `values` is a caller-owned `GPUVector` with one chunk containing three float32 rows: `[1, 2, 3]`. The [executable walkthrough](https://github.com/visgl/luma.gl/blob/master/examples/v10/gpu-simple-graph/src/run-and-encode.ts) includes the upload, readback, and cleanup on failure.
 
 ```
-const compiled = graph.compile(device, {outputs: {result: {type: 'vector', format: 'float32'}}});
+const compiledGraph = graph.compile(device, {outputs: {result: {type: 'vector', format: 'float32'}}});
 
-const {result} = await compiled.run({inputs: {values, scale: 2}});
+const {result} = await compiledGraph.run({inputs: {values, scale: 2}});
 
 try {
 
@@ -50,7 +50,7 @@ try {
 }
 ```
 
-On this GPU-only path, `run()` submits the work. Reading the bytes waits for the result. Keep `compiled` and `values` for the second invocation below.
+On this GPU-only path, `run()` submits the work. Reading the bytes waits for the result. Keep `compiledGraph` and `values` for the second invocation below.
 
 ## 3. Understand ownership[​](#3-understand-ownership "Direct link to 3. Understand ownership")
 
@@ -94,7 +94,7 @@ Use a runtime with `Symbol.dispose`, or load its polyfill before importing the g
 
 ## 4. Compose with a frame[​](#4-compose-with-a-frame "Direct link to 4. Compose with a frame")
 
-Use the same compiled graph and input vector with a new scale. Here a buffer copy stands in for the next consumer in a frame. Both commands use the caller's encoder. When accepting a compiled graph from another component, check `compiled.supportsCallerOwnedEncoding` before preparing it. If false, use `await compiled.run(bindings)` and consume the returned outputs after it resolves.
+Use the same compiled graph and input vector with a new scale. Here a buffer copy stands in for the next consumer in a frame. Both commands use the caller's encoder. When accepting a compiled graph from another component, check `compiledGraph.supportsCallerOwnedEncoding` before preparing it. If false, use `await compiledGraph.run(bindings)` and consume the returned outputs after it resolves.
 
 ```
 import {Buffer} from '@luma.gl/core';
@@ -103,7 +103,7 @@ import {Buffer} from '@luma.gl/core';
 
 const readback = device.createBuffer({byteLength: 12, usage: Buffer.MAP_READ | Buffer.COPY_DST});
 
-const execution = compiled.prepare({inputs: {values, scale: 3}});
+const execution = compiledGraph.prepare({inputs: {values, scale: 3}});
 
 const encoder = device.createCommandEncoder();
 
@@ -139,7 +139,7 @@ readback.destroy();
 
 values.destroy();
 
-compiled.destroy();
+compiledGraph.destroy();
 ```
 
 If encoding fails, discard the unsubmitted encoder before releasing execution scratch and the selected output. A prepared execution encodes once. See [values and state](https://luma.gl/next/docs/api-reference/graph/gpu-graph-values.md#caller-owned-encoding) for the detailed lifetime rules and [CPU and GPU data flow](https://luma.gl/next/docs/api-reference/graph/data-flow.md) for programs with asynchronous CPU stages.

@@ -72,7 +72,7 @@ const ticket = ring.tryAcquire();
 
 if (ticket) {
 
-  compiled.encode(commandEncoder, {
+  compiledGraph.encode(commandEncoder, {
 
     parameters,
 

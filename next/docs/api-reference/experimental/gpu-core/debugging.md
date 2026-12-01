@@ -32,7 +32,7 @@ Images support R/RG/RGBA 8-bit normalized and 16/32-bit floating-point formats, 
 Connect a live inspector to the example panel with `{inspector}`. Snapshot-only panels still list resources, but cannot read data. Application renderers must submit their graph command buffers before the UI requests a preview. The data-only inspector exposes the same explicit API:
 
 ```
-const preview = await inspector.readResource(compiled.id, nodeId, resourceIndex);
+const preview = await inspector.readResource(compiledGraph.id, nodeId, resourceIndex);
 ```
 
 `resourceIndex` addresses the node's declared resources in the inspector snapshot. Reads are on demand, capped at 256 buffer bytes or the top-left 32 × 32 pixels of the first selected mip and layer. Raw bytes are always available for supported formats; float32 and uint32 vector buffers also receive a numeric interpretation. Previews show current allocation contents, not historical inputs or outputs at a particular node. They are not continuously refreshed.
@@ -56,13 +56,13 @@ import {GPUCommandGraphInspector} from '@luma.gl/graph/gpu-graph/diagnostics';
 
 const inspector = new GPUCommandGraphInspector({maxSamples: 120});
 
-const observation = inspector.observeGraph(compiled);
+const observation = inspector.observeGraph(compiledGraph);
 
 
 
 // A timestamp pair per node; WebGPU query sets allow at most 8192 entries.
 
-const timestampQueryCount = Math.max(2, compiled.stats.nodeOrder.length * 2);
+const timestampQueryCount = Math.max(2, compiledGraph.stats.nodeOrder.length * 2);
 
 const timestampQuerySet =
 
@@ -86,9 +86,9 @@ device.submit(commandEncoder.finish());
 
 // graphPanel and tracePanel are the mounted example helpers.
 
-graphPanel.update(inspector.getSnapshot(), compiled.id);
+graphPanel.update(inspector.getSnapshot(), compiledGraph.id);
 
-tracePanel.update(encoding.stats, compiled.id);
+tracePanel.update(encoding.stats, compiledGraph.id);
 
 
 
@@ -100,9 +100,9 @@ try {
 
     const report = await observation.recordGPUTimings(encoding);
 
-    graphPanel.update(inspector.getSnapshot(), compiled.id);
+    graphPanel.update(inspector.getSnapshot(), compiledGraph.id);
 
-    tracePanel.update(report, compiled.id);
+    tracePanel.update(report, compiledGraph.id);
 
   }
 

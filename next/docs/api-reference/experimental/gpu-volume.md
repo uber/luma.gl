@@ -131,7 +131,7 @@ const regions = await compiledGraph.run({inputs: {density}});
 
 Threshold validity distinguishes nodata from valid background. Pass it to morphology so missing voxels stay missing. With `noDataPolicy: 'ignore'`, a valid voxel can still use its other neighbors. Inspect `converged` and `overflow` before using the measurements.
 
-Use `compiled.prepare({inputs})` to record the same pipeline into a caller-owned encoder. Add threshold and morphology within a GPU conditional using `scope.add(gpuVolumeThreshold, props)` and `scope.add(gpuVolumeMorphology, props)`. Declare their output values before adding the conditional. Supply an execution binding for any destination that a later pass may read even when the conditional skips its writes.
+Use `compiledGraph.prepare({inputs})` to record the same pipeline into a caller-owned encoder. Add threshold and morphology within a GPU conditional using `scope.add(gpuVolumeThreshold, props)` and `scope.add(gpuVolumeMorphology, props)`. Declare their output values before adding the conditional. Supply an execution binding for any destination that a later pass may read even when the conditional skips its writes.
 
 ### Compose with concrete buffer views[​](#compose-with-concrete-buffer-views "Direct link to Compose with concrete buffer views")
 

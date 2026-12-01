@@ -160,7 +160,7 @@ These are ordinary persistent texture imports. Do not use `importFrameTexture()`
 A temporal renderer can keep radiance and hit metadata in separate texture pairs while encoding one compiled graph:
 
 ```
-compiled.encode(commandEncoder, {
+compiledGraph.encode(commandEncoder, {
 
   parameters,
 

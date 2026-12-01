@@ -88,9 +88,9 @@ graph.addComputePass({
 
 
 
-const compiled = await graph.compileAsync();
+const compiledGraph = await graph.compileAsync();
 
-const encoding = compiled.encode(device.commandEncoder, {parameters: {time}});
+const encoding = compiledGraph.encode(device.commandEncoder, {parameters: {time}});
 
 console.log(encoding.stats.cpuEncodeTimeMilliseconds);
 ```
@@ -411,7 +411,7 @@ graph.addRenderPass({
 
 const externalTexture = device.createExternalTexture({source: videoElement});
 
-compiled.encode(device.commandEncoder, {
+compiledGraph.encode(device.commandEncoder, {
 
   parameters,
 
@@ -682,18 +682,18 @@ commandGraph.add([
 
 
 
-const compiled = commandGraph.compile();
+const compiledGraph = commandGraph.compile();
 
-compiled.encode(encoder, {parameters: {gain: 0.5}});
+compiledGraph.encode(encoder, {parameters: {gain: 0.5}});
 
-compiled.encode(encoder, {parameters: {gain: 0.25}});
+compiledGraph.encode(encoder, {parameters: {gain: 0.25}});
 ```
 
 Here `valueBuffer` is a caller-owned storage buffer of float32 values. Both encodings can share one encoder and submission. Each dispatch sees its own gain because its upload is recorded before it as a buffer copy. Use an inline `data` binding for a value that stays fixed across encodings.
 
 ### Budgeted execution across frames[​](#budgeted-execution-across-frames "Direct link to Budgeted execution across frames")
 
-`compiled.createExecution({maximumInvocationCount})` creates a resumable cursor over one graph invocation. Budgets can additionally cap nodes, commands, bytes read, and bytes written per submission. Each `encodeNext()` call records the next contiguous dependency-ordered range fitting all supplied limits. The graph still does not own submission or animation scheduling: applications submit one returned step when their frame loop admits background work.
+`compiledGraph.createExecution({maximumInvocationCount})` creates a resumable cursor over one graph invocation. Budgets can additionally cap nodes, commands, bytes read, and bytes written per submission. Each `encodeNext()` call records the next contiguous dependency-ordered range fitting all supplied limits. The graph still does not own submission or animation scheduling: applications submit one returned step when their frame loop admits background work.
 
 ```
 const budget = {
@@ -714,7 +714,7 @@ const executionOptions = {
 
 };
 
-const plan = compiled.getExecutionPlan(budget, executionOptions);
+const plan = compiledGraph.getExecutionPlan(budget, executionOptions);
 
 if (plan.oversizedStepCount > 0) {
 
@@ -722,7 +722,7 @@ if (plan.oversizedStepCount > 0) {
 
 }
 
-const execution = compiled.createExecution(budget, executionOptions);
+const execution = compiledGraph.createExecution(budget, executionOptions);
 
 
 
@@ -782,7 +782,7 @@ const controller = new GPUCommandGraphExecutionBudgetController({
 
 
 
-const execution = compiled.createExecution(controller.budget);
+const execution = compiledGraph.createExecution(controller.budget);
 
 while (!execution.completed) {
 
@@ -872,7 +872,7 @@ const report = await inspectorObservation.recordGPUTimings(encoding);
 
 if (report) {
 
-  autotuner.observeTimingReport(report, compiled.preflight);
+  autotuner.observeTimingReport(report, compiledGraph.preflight);
 
   saveApplicationProfile(autotuner.exportProfile());
 
@@ -988,7 +988,7 @@ Reports node order; imported, logical, and physical buffer and texture counts; d
 
 ### Benchmarking protocol[​](#benchmarking-protocol "Direct link to Benchmarking protocol")
 
-Performance comparisons should warm the graph, then record `encoding.stats`, optional `readTimings()` results, and `compiled.stats` without adding readback to the normal frame loop. Use the same adapter and viewport for each run and include:
+Performance comparisons should warm the graph, then record `encoding.stats`, optional `readTimings()` results, and `compiledGraph.stats` without adding readback to the normal frame loop. Use the same adapter and viewport for each run and include:
 
 * empty, one-row, workgroup-boundary, and immediately-over-boundary inputs;
 * the trace viewer's 250,000, 1,000,000, and 4,000,000 span capacities;
@@ -1012,7 +1012,7 @@ import {GPUCommandGraphInspector} from '@luma.gl/graph/gpu-graph/diagnostics';
 
 const inspector = new GPUCommandGraphInspector({maxSamples: 120});
 
-const observation = inspector.observeGraph(compiled);
+const observation = inspector.observeGraph(compiledGraph);
 
 
 
@@ -1058,10 +1058,10 @@ const tracePanel = new GPUTracePanel();
 
 // Include tracePanel.panel in the application's panel collection.
 
-tracePanel.update(await encoding.readTimings(), compiled.id);
+tracePanel.update(await encoding.readTimings(), compiledGraph.id);
 ```
 
-Call `readTimings()` after submission, or reuse the report returned by `observation.recordGPUTimings(encoding)` to avoid an extra read. For a CPU-only preview, `tracePanel.update(encoding.stats, compiled.id)` works before GPU readback completes. The panel retains only the latest report across unmounts, shows separate CPU and GPU clocks, keeps gaps between node spans, and exposes node details on hover and keyboard focus. `GPUTracePanelRenderer` provides the same view directly inside an `HTMLElement` with `update(report, label)` and `destroy()` methods. GPU Trace Viewer, Billion-Point Spatial Atlas, and GPU Spatial Taxi use this panel.
+Call `readTimings()` after submission, or reuse the report returned by `observation.recordGPUTimings(encoding)` to avoid an extra read. For a CPU-only preview, `tracePanel.update(encoding.stats, compiledGraph.id)` works before GPU readback completes. The panel retains only the latest report across unmounts, shows separate CPU and GPU clocks, keeps gaps between node spans, and exposes node details on hover and keyboard focus. `GPUTracePanelRenderer` provides the same view directly inside an `HTMLElement` with `update(report, label)` and `destroy()` methods. GPU Trace Viewer, Billion-Point Spatial Atlas, and GPU Spatial Taxi use this panel.
 
 ### Estimated combined CPU/GPU timeline[​](#estimated-combined-cpugpu-timeline "Direct link to Estimated combined CPU/GPU timeline")
 

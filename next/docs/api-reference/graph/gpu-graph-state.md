@@ -5,7 +5,7 @@ A compiled `GPUGraph` describes a reusable program. Its mutable state is supplie
 Start with a plain binding map when your application already owns the storage:
 
 ```
-await compiled.run({inputs: {factor: 2}, state: {positions}});
+await compiledGraph.run({inputs: {factor: 2}, state: {positions}});
 ```
 
 Reusing `positions` preserves its contents across runs. The compiled graph never destroys it. For explicit initialization, reset, and cleanup, use a `GPUGraphState` instance instead. Both forms use the same declarations and operations.
@@ -68,7 +68,7 @@ Expressions produce results. `gpuCopy` with `target` writes a result into existi
 
 ## Borrowing and ownership[​](#borrowing-and-ownership "Direct link to Borrowing and ownership")
 
-`compiled.createState(bindings, options?)` requires every declared state name and no extra names. Each binding is an initialized `GPUVector` on the compilation device.
+`compiledGraph.createState(bindings, options?)` requires every declared state name and no extra names. Each binding is an initialized `GPUVector` on the compilation device.
 
 | Form                                                     | Storage                              | Initialization                       | Destruction                               |
 | -------------------------------------------------------- | ------------------------------------ | ------------------------------------ | ----------------------------------------- |
@@ -98,7 +98,7 @@ Use `encodeReset(commandEncoder, bindings)` to order resets alongside graph work
 ```
 const encoder = device.createCommandEncoder();
 
-const state = compiled.createState(
+const state = compiledGraph.createState(
 
   {positions: initialPositions},
 
@@ -106,9 +106,9 @@ const state = compiled.createState(
 
 );
 
-const firstStep = compiled.prepare({inputs: {factor: 2}, state});
+const firstStep = compiledGraph.prepare({inputs: {factor: 2}, state});
 
-const secondStep = compiled.prepare({inputs: {factor: 3}, state});
+const secondStep = compiledGraph.prepare({inputs: {factor: 3}, state});
 
 try {
 
