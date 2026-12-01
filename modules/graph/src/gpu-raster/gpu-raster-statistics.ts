@@ -2,14 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Binding, BindingDeclaration} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
-import type {GPUCommandGraph, GraphDataView, GraphResourceUse} from '../gpu-core/gpu-command-graph';
-import {
-  createTransientView,
-  getViewBinding,
-  getViewElementOffset
-} from '../gpu-core/graph-data-view-utils';
+import type {RasterDispatchBinding} from './raster-dispatch';
+import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {GPUReduction} from '../gpu-core/gpu-reduction';
 import {getRasterDeviceLimits} from './raster-device-limits';
 import {
@@ -188,49 +183,22 @@ export class GPURasterStatistics {
     resolvedValidity: GraphDataView<'uint32'>,
     dispatchSize: readonly [number, number]
   ): void {
-    const resources: GraphResourceUse[] = [
-      {buffer: this.input.storage.values, usage: 'storage-read'},
-      {buffer: calibratedValues, usage: 'storage-write'},
-      {buffer: resolvedValidity, usage: 'storage-write'}
+    const bindings: RasterDispatchBinding[] = [
+      {name: 'sourceValues', buffer: this.input.storage.values, usage: 'storage-read'},
+      {name: 'calibratedValues', buffer: calibratedValues, usage: 'storage-write'},
+      {name: 'resolvedValidity', buffer: resolvedValidity, usage: 'storage-write'}
     ];
-    if (this.input.validity) resources.push({buffer: this.input.validity, usage: 'storage-read'});
+    if (this.input.validity)
+      bindings.push({name: 'sourceValidity', buffer: this.input.validity, usage: 'storage-read'});
 
-    graph.addComputePass({
+    graph.add({
       id: `${this.id}-prepare`,
-      resources,
-      compile: ({device}) => {
-        const bindings: BindingDeclaration[] = [
-          {name: 'sourceValues', type: 'read-only-storage', group: 0, location: 0},
-          {name: 'calibratedValues', type: 'storage', group: 0, location: 1},
-          {name: 'resolvedValidity', type: 'storage', group: 0, location: 2}
-        ];
-        if (this.input.validity) {
-          bindings.push({name: 'sourceValidity', type: 'read-only-storage', group: 0, location: 3});
-        }
-        const kernel = new Kernel(device, {
-          id: `${this.id}-prepare`,
-          source: this.getPreparationShader(calibratedValues, resolvedValidity),
-          shaderLayout: {bindings}
-        });
-        return {
-          encode: ({computePass, getBuffer}) => {
-            const resolvedBindings: Record<string, Binding> = {
-              sourceValues: getViewBinding(this.input.storage.values, getBuffer),
-              calibratedValues: getViewBinding(calibratedValues, getBuffer),
-              resolvedValidity: getViewBinding(resolvedValidity, getBuffer)
-            };
-            if (this.input.validity) {
-              resolvedBindings['sourceValidity'] = getViewBinding(this.input.validity, getBuffer);
-            }
-            const kernelBindings = resolvedBindings;
-            kernel.dispatch(computePass, {
-              bindings: kernelBindings,
-              x: dispatchSize[0],
-              y: dispatchSize[1]
-            });
-          },
-          destroy: () => kernel.destroy()
-        };
+      type: 'compute',
+      command: {
+        op: 'dispatch',
+        workgroups: [dispatchSize[0], dispatchSize[1], 1],
+        source: this.getPreparationShader(calibratedValues, resolvedValidity),
+        bindings
       }
     });
   }
@@ -279,17 +247,13 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
   }
 
   private addMeanPass<Parameters>(graph: GPUCommandGraph<Parameters>): void {
-    graph.addComputePass({
+    graph.add({
       id: `${this.id}-mean`,
-      resources: [
-        {buffer: this.count, usage: 'storage-read'},
-        {buffer: this.sum, usage: 'storage-read'},
-        {buffer: this.mean, usage: 'storage-write'}
-      ],
-      compile: ({device}) => {
-        const kernel = new Kernel(device, {
-          id: `${this.id}-mean`,
-          source: /* wgsl */ `
+      type: 'compute',
+      command: {
+        op: 'dispatch',
+        workgroups: [1, 1, 1],
+        source: /* wgsl */ `
 @group(0) @binding(0) var<storage, read> countValues: array<u32>;
 @group(0) @binding(1) var<storage, read> sumValues: array<f32>;
 @group(0) @binding(2) var<storage, read_write> meanValues: array<f32>;
@@ -300,25 +264,11 @@ fn main() {
   let sum = sumValues[${getViewElementOffset(this.sum)}u];
   meanValues[${getViewElementOffset(this.mean)}u] = select(0.0, sum / f32(max(count, 1u)), count > 0u);
 }`,
-          shaderLayout: {
-            bindings: [
-              {name: 'countValues', type: 'read-only-storage', group: 0, location: 0},
-              {name: 'sumValues', type: 'read-only-storage', group: 0, location: 1},
-              {name: 'meanValues', type: 'storage', group: 0, location: 2}
-            ]
-          }
-        });
-        return {
-          encode: ({computePass, getBuffer}) => {
-            const kernelBindings = {
-              countValues: getViewBinding(this.count, getBuffer),
-              sumValues: getViewBinding(this.sum, getBuffer),
-              meanValues: getViewBinding(this.mean, getBuffer)
-            };
-            kernel.dispatch(computePass, {bindings: kernelBindings, x: 1});
-          },
-          destroy: () => kernel.destroy()
-        };
+        bindings: [
+          {name: 'countValues', buffer: this.count, usage: 'storage-read'},
+          {name: 'sumValues', buffer: this.sum, usage: 'storage-read'},
+          {name: 'meanValues', buffer: this.mean, usage: 'storage-write'}
+        ]
       }
     });
   }

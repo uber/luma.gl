@@ -2,19 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type Binding, type BindingDeclaration} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
-import type {
-  GPUCommandGraph,
-  GraphBufferUsage,
-  GraphDataView,
-  GraphResourceUse
-} from '../gpu-core/gpu-command-graph';
-import {
-  createTransientView,
-  getViewBinding,
-  getViewElementOffset
-} from '../gpu-core/graph-data-view-utils';
+import {Buffer} from '@luma.gl/core';
+import {addRasterDispatch, type RasterStorageBinding} from './raster-dispatch';
+import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
   assertRasterStorageBindingFits,
   getRasterDispatchSize,
@@ -49,12 +40,6 @@ export type GPURasterConnectedComponentsProps = {
   connectivity?: GPURasterConnectivity;
   /** Explicit round budget from one through 64; defaults to ceil(log2(pixel count)) + 2. */
   maximumIterations?: number;
-};
-
-type ComponentBinding = {
-  name: string;
-  view: GraphDataView;
-  usage: Extract<GraphBufferUsage, 'storage-read' | 'storage-write' | 'storage-read-write'>;
 };
 
 const MAXIMUM_COMPONENT_ITERATIONS = 64;
@@ -188,7 +173,7 @@ export class GPURasterConnectedComponents {
     commands: GraphDataView<'uint32'>,
     dispatch: readonly [number, number]
   ): void {
-    const bindings: ComponentBinding[] = [
+    const bindings: RasterStorageBinding[] = [
       {name: 'sourceValues', view: this.input.storage.values, usage: 'storage-read'},
       {name: 'parentValues', view: parents, usage: 'storage-write'},
       {name: 'outputValidity', view: this.outputValidity, usage: 'storage-write'},
@@ -202,7 +187,7 @@ export class GPURasterConnectedComponents {
     if (this.iterationCount) {
       bindings.push({name: 'iterationValues', view: this.iterationCount, usage: 'storage-write'});
     }
-    addComponentPass(
+    addRasterDispatch(
       graph,
       `${this.id}-initialize`,
       bindings,
@@ -275,7 +260,7 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
     commands: GraphDataView<'uint32'>,
     iteration: number
   ): void {
-    addComponentPass(
+    addRasterDispatch(
       graph,
       `${this.id}-hook-${iteration}`,
       [
@@ -327,7 +312,6 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
     ${this.connectivity === 8 ? 'if (globalId.x + 1u < WIDTH) { connectPixels(pixelIndex, pixelIndex - WIDTH + 1u); }' : ''}
   }
 }`,
-      undefined,
       commands
     );
   }
@@ -339,7 +323,7 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
     commands: GraphDataView<'uint32'>,
     iteration: number
   ): void {
-    addComponentPass(
+    addRasterDispatch(
       graph,
       `${this.id}-compress-${iteration}`,
       [
@@ -373,7 +357,6 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
     }
   }
 }`,
-      undefined,
       commands
     );
   }
@@ -384,7 +367,7 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
     commands: GraphDataView<'uint32'>,
     iteration: number
   ): void {
-    const bindings: ComponentBinding[] = [
+    const bindings: RasterStorageBinding[] = [
       {name: 'changeValues', view: changed, usage: 'storage-read-write'},
       {name: 'dispatchValues', view: commands, usage: 'storage-read-write'},
       {name: 'convergenceValues', view: this.converged, usage: 'storage-read-write'}
@@ -396,7 +379,7 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
         usage: 'storage-read-write'
       });
     }
-    addComponentPass(
+    addRasterDispatch(
       graph,
       `${this.id}-convergence-${iteration}`,
       bindings,
@@ -441,7 +424,7 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
     parents: GraphDataView<'uint32'>,
     dispatch: readonly [number, number]
   ): void {
-    addComponentPass(
+    addRasterDispatch(
       graph,
       `${this.id}-publish`,
       [
@@ -486,71 +469,4 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
       ...(this.iterationCount ? [this.iterationCount] : [])
     ];
   }
-}
-
-function addComponentPass<Parameters>(
-  graph: GPUCommandGraph<Parameters>,
-  id: string,
-  bindings: readonly ComponentBinding[],
-  makeShader: (locations: ReadonlyMap<string, number>) => string,
-  directDispatch?: readonly [number, number],
-  indirectDispatch?: GraphDataView<'uint32'>
-): void {
-  if (bindings.length > graph.device.limits.maxStorageBuffersPerShaderStage) {
-    throw new Error(`${id} exceeds the device storage binding count`);
-  }
-  const resources: GraphResourceUse[] = [];
-  const declarations: BindingDeclaration[] = [];
-  const locations = new Map<string, number>();
-  for (const [index, binding] of bindings.entries()) {
-    if (binding.view.buffer.graph !== graph) {
-      throw new Error(`${id} resources must belong to the target graph`);
-    }
-    assertRasterStorageBindingFits(graph.device, binding.view, `${id} ${binding.view.buffer.id}`);
-    resources.push({buffer: binding.view, usage: binding.usage});
-    declarations.push({
-      name: binding.name,
-      type: binding.usage === 'storage-read' ? 'read-only-storage' : 'storage',
-      group: 0,
-      location: index
-    });
-    locations.set(binding.name, index);
-  }
-  if (indirectDispatch) {
-    resources.push({buffer: indirectDispatch.buffer, usage: 'indirect'});
-  }
-  graph.addComputePass({
-    id,
-    resources,
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id,
-        source: makeShader(locations),
-        shaderLayout: {bindings: declarations}
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const resolved: Record<string, Binding> = {};
-          for (const binding of bindings) {
-            resolved[binding.name] = getViewBinding(binding.view, getBuffer);
-          }
-          const kernelBindings = resolved;
-          if (indirectDispatch) {
-            kernel.dispatchIndirect(computePass, {
-              bindings: kernelBindings,
-              indirectBuffer: getBuffer(indirectDispatch.buffer),
-              indirectOffset: indirectDispatch.byteOffset
-            });
-          } else if (directDispatch) {
-            kernel.dispatch(computePass, {
-              bindings: kernelBindings,
-              x: directDispatch[0],
-              y: directDispatch[1]
-            });
-          }
-        },
-        destroy: () => kernel.destroy()
-      };
-    }
-  });
 }

@@ -2,14 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Binding, BindingDeclaration} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
-import type {GPUCommandGraph, GraphDataView, GraphResourceUse} from '../gpu-core/gpu-command-graph';
-import {
-  createTransientView,
-  getViewBinding,
-  getViewElementOffset
-} from '../gpu-core/graph-data-view-utils';
+import type {RasterDispatchBinding} from './raster-dispatch';
+import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {GPUHistogram} from '../gpu-core/gpu-histogram';
 import {GPUReduction} from '../gpu-core/gpu-reduction';
 import {getRasterDeviceLimits} from './raster-device-limits';
@@ -195,49 +190,22 @@ export class GPURasterHistogram<Format extends GPURasterScalarFormat = GPURaster
     );
     assertRasterStorageBindingFits(graph.device, resolvedValidity, `${this.id} resolved validity`);
 
-    const resources: GraphResourceUse[] = [
-      {buffer: values, usage: 'storage-read'},
-      {buffer: resolvedValidity, usage: 'storage-write'}
+    const bindings: RasterDispatchBinding[] = [
+      {name: 'sourceValues', buffer: values, usage: 'storage-read'},
+      {name: 'resolvedValidity', buffer: resolvedValidity, usage: 'storage-write'}
     ];
     if (this.input.validity) {
-      resources.push({buffer: this.input.validity, usage: 'storage-read'});
+      bindings.push({name: 'sourceValidity', buffer: this.input.validity, usage: 'storage-read'});
     }
 
-    graph.addComputePass({
+    graph.add({
       id: `${this.id}-resolve-validity`,
-      resources,
-      compile: ({device}) => {
-        const bindings: BindingDeclaration[] = [
-          {name: 'sourceValues', type: 'read-only-storage', group: 0, location: 0},
-          {name: 'resolvedValidity', type: 'storage', group: 0, location: 1}
-        ];
-        if (this.input.validity) {
-          bindings.push({name: 'sourceValidity', type: 'read-only-storage', group: 0, location: 2});
-        }
-
-        const kernel = new Kernel(device, {
-          id: `${this.id}-resolve-validity`,
-          source: this.getValidityShaderSource(resolvedValidity, noDataValue),
-          shaderLayout: {bindings}
-        });
-
-        return {
-          encode: ({computePass, getBuffer}) => {
-            const resolvedBindings: Record<string, Binding> = {
-              sourceValues: getViewBinding(values, getBuffer),
-              resolvedValidity: getViewBinding(resolvedValidity, getBuffer)
-            };
-            if (this.input.validity) {
-              resolvedBindings['sourceValidity'] = getViewBinding(this.input.validity, getBuffer);
-            }
-            const kernelBindings = resolvedBindings;
-            kernel.dispatch(computePass, {
-              bindings: kernelBindings,
-              x: Math.ceil(values.length / RASTER_HISTOGRAM_WORKGROUP_SIZE)
-            });
-          },
-          destroy: () => kernel.destroy()
-        };
+      type: 'compute',
+      command: {
+        op: 'dispatch',
+        workgroups: [Math.ceil(values.length / RASTER_HISTOGRAM_WORKGROUP_SIZE), 1, 1],
+        source: this.getValidityShaderSource(resolvedValidity, noDataValue),
+        bindings
       }
     });
 

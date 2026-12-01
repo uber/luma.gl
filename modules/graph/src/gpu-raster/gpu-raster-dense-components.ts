@@ -2,20 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Binding, BindingDeclaration} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
-import type {
-  GPUCommandGraph,
-  GraphBufferUsage,
-  GraphDataView,
-  GraphResourceUse
-} from '../gpu-core/gpu-command-graph';
+import {addRasterDispatch} from './raster-dispatch';
+import type {GPUCommandGraph, GraphBufferUsage, GraphDataView} from '../gpu-core/gpu-command-graph';
 import {GPUScan} from '../gpu-core/gpu-scan';
-import {
-  createTransientView,
-  getViewBinding,
-  getViewElementOffset
-} from '../gpu-core/graph-data-view-utils';
+import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
   assertRasterStorageBindingFits,
   getRasterDispatchSize,
@@ -182,7 +172,7 @@ export class GPURasterDenseComponents {
     rootFlags: GraphDataView<'uint32'>,
     dispatch: readonly [number, number]
   ): void {
-    addDenseComponentPass(
+    addRasterDispatch(
       graph,
       `${this.id}-mark-roots`,
       [
@@ -222,7 +212,7 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
     rootOffsets: GraphDataView<'uint32'>,
     dispatch: readonly [number, number]
   ): void {
-    addDenseComponentPass(
+    addRasterDispatch(
       graph,
       `${this.id}-scatter`,
       [
@@ -301,7 +291,7 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
         usage: 'storage-write'
       });
     }
-    addDenseComponentPass(
+    addRasterDispatch(
       graph,
       `${this.id}-publish`,
       bindings,
@@ -355,55 +345,4 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
       ...(this.requiredComponentCount ? [this.requiredComponentCount] : [])
     ];
   }
-}
-
-function addDenseComponentPass<Parameters>(
-  graph: GPUCommandGraph<Parameters>,
-  id: string,
-  bindings: readonly DenseComponentBinding[],
-  makeShader: (locations: ReadonlyMap<string, number>) => string,
-  dispatch: readonly [number, number]
-): void {
-  if (bindings.length > graph.device.limits.maxStorageBuffersPerShaderStage) {
-    throw new Error(`${id} exceeds the device storage binding count`);
-  }
-  const resources: GraphResourceUse[] = [];
-  const declarations: BindingDeclaration[] = [];
-  const locations = new Map<string, number>();
-  for (const [index, binding] of bindings.entries()) {
-    if (binding.view.buffer.graph !== graph) {
-      throw new Error(`${id} resources must belong to the target graph`);
-    }
-    assertRasterStorageBindingFits(graph.device, binding.view, `${id} ${binding.view.buffer.id}`);
-    resources.push({buffer: binding.view, usage: binding.usage});
-    declarations.push({
-      name: binding.name,
-      type: binding.usage === 'storage-read' ? 'read-only-storage' : 'storage',
-      group: 0,
-      location: index
-    });
-    locations.set(binding.name, index);
-  }
-  graph.addComputePass({
-    id,
-    resources,
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id,
-        source: makeShader(locations),
-        shaderLayout: {bindings: declarations}
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const resolved: Record<string, Binding> = {};
-          for (const binding of bindings) {
-            resolved[binding.name] = getViewBinding(binding.view, getBuffer);
-          }
-          const kernelBindings = resolved;
-          kernel.dispatch(computePass, {bindings: kernelBindings, x: dispatch[0], y: dispatch[1]});
-        },
-        destroy: () => kernel.destroy()
-      };
-    }
-  });
 }

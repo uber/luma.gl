@@ -2,12 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Binding, BindingDeclaration} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
-import type {GPUCommandGraph, GraphDataView, GraphResourceUse} from '../gpu-core/gpu-command-graph';
+import type {RasterDispatchBinding} from './raster-dispatch';
+import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
 import {
   createTransientView,
-  getViewBinding,
   getViewElementOffset,
   validatePackedUint32View,
   validatePackedView
@@ -240,103 +238,36 @@ export class GPURasterContrast {
       this.addHistogramSummaryPass(graph, cumulativeHistogram, histogramSummary);
     }
 
-    const resources: GraphResourceUse[] = [
-      {buffer: this.input.storage.values, usage: 'storage-read'},
-      {buffer: this.output, usage: 'storage-write'},
-      {buffer: this.outputValidity, usage: 'storage-write'}
+    const bindings: RasterDispatchBinding[] = [
+      {name: 'inputValues', buffer: this.input.storage.values, usage: 'storage-read'},
+      {name: 'outputValues', buffer: this.output, usage: 'storage-write'},
+      {name: 'outputValidity', buffer: this.outputValidity, usage: 'storage-write'}
     ];
     if (this.input.validity) {
-      resources.push({buffer: this.input.validity, usage: 'storage-read'});
+      bindings.push({name: 'inputValidity', buffer: this.input.validity, usage: 'storage-read'});
     }
     if (isRasterContrastDomainView(this.domain)) {
-      resources.push({buffer: this.domain, usage: 'storage-read'});
+      bindings.push({name: 'domainValues', buffer: this.domain, usage: 'storage-read'});
     }
     if (cumulativeHistogram) {
-      resources.push({buffer: cumulativeHistogram, usage: 'storage-read'});
+      bindings.push({
+        name: 'cumulativeHistogram',
+        buffer: cumulativeHistogram,
+        usage: 'storage-read'
+      });
     }
     if (histogramSummary) {
-      resources.push({buffer: histogramSummary, usage: 'storage-read'});
+      bindings.push({name: 'histogramSummary', buffer: histogramSummary, usage: 'storage-read'});
     }
 
-    graph.addComputePass({
+    graph.add({
       id: this.id,
-      resources,
-      compile: ({device}) => {
-        const bindings: BindingDeclaration[] = [
-          {name: 'inputValues', type: 'read-only-storage', group: 0, location: 0},
-          {name: 'outputValues', type: 'storage', group: 0, location: 1},
-          {name: 'outputValidity', type: 'storage', group: 0, location: 2}
-        ];
-        let bindingIndex = bindings.length;
-        if (this.input.validity) {
-          bindings.push({
-            name: 'inputValidity',
-            type: 'read-only-storage',
-            group: 0,
-            location: bindingIndex++
-          });
-        }
-        if (isRasterContrastDomainView(this.domain)) {
-          bindings.push({
-            name: 'domainValues',
-            type: 'read-only-storage',
-            group: 0,
-            location: bindingIndex++
-          });
-        }
-        if (cumulativeHistogram) {
-          bindings.push({
-            name: 'cumulativeHistogram',
-            type: 'read-only-storage',
-            group: 0,
-            location: bindingIndex++
-          });
-        }
-        if (histogramSummary) {
-          bindings.push({
-            name: 'histogramSummary',
-            type: 'read-only-storage',
-            group: 0,
-            location: bindingIndex
-          });
-        }
-
-        const kernel = new Kernel(device, {
-          id: this.id,
-          source: this.getShaderSource(cumulativeHistogram, histogramSummary),
-          shaderLayout: {bindings}
-        });
-        return {
-          encode: ({computePass, getBuffer}) => {
-            const resolvedBindings: Record<string, Binding> = {
-              inputValues: getViewBinding(this.input.storage.values, getBuffer),
-              outputValues: getViewBinding(this.output, getBuffer),
-              outputValidity: getViewBinding(this.outputValidity, getBuffer)
-            };
-            if (this.input.validity) {
-              resolvedBindings['inputValidity'] = getViewBinding(this.input.validity, getBuffer);
-            }
-            if (isRasterContrastDomainView(this.domain)) {
-              resolvedBindings['domainValues'] = getViewBinding(this.domain, getBuffer);
-            }
-            if (cumulativeHistogram) {
-              resolvedBindings['cumulativeHistogram'] = getViewBinding(
-                cumulativeHistogram,
-                getBuffer
-              );
-            }
-            if (histogramSummary) {
-              resolvedBindings['histogramSummary'] = getViewBinding(histogramSummary, getBuffer);
-            }
-            const kernelBindings = resolvedBindings;
-            kernel.dispatch(computePass, {
-              bindings: kernelBindings,
-              x: horizontalCount,
-              y: verticalCount
-            });
-          },
-          destroy: () => kernel.destroy()
-        };
+      type: 'compute',
+      command: {
+        op: 'dispatch',
+        workgroups: [horizontalCount, verticalCount, 1],
+        source: this.getShaderSource(cumulativeHistogram, histogramSummary),
+        bindings
       }
     });
   }
@@ -346,16 +277,13 @@ export class GPURasterContrast {
     cumulativeHistogram: GraphDataView<'uint32'>,
     histogramSummary: GraphDataView<'uint32'>
   ): void {
-    graph.addComputePass({
+    graph.add({
       id: `${this.id}-histogram-summary`,
-      resources: [
-        {buffer: cumulativeHistogram, usage: 'storage-read'},
-        {buffer: histogramSummary, usage: 'storage-write'}
-      ],
-      compile: ({device}) => {
-        const kernel = new Kernel(device, {
-          id: `${this.id}-histogram-summary`,
-          source: /* wgsl */ `
+      type: 'compute',
+      command: {
+        op: 'dispatch',
+        workgroups: [1, 1, 1],
+        source: /* wgsl */ `
 const HISTOGRAM_OFFSET: u32 = ${getViewElementOffset(cumulativeHistogram)}u;
 const SUMMARY_OFFSET: u32 = ${getViewElementOffset(histogramSummary)}u;
 const HISTOGRAM_BIN_COUNT: u32 = ${cumulativeHistogram.length}u;
@@ -382,23 +310,10 @@ fn main() {
   histogramSummary[SUMMARY_OFFSET] = firstCount;
   histogramSummary[SUMMARY_OFFSET + 1u] = totalCount;
 }`,
-          shaderLayout: {
-            bindings: [
-              {name: 'cumulativeHistogram', type: 'read-only-storage', group: 0, location: 0},
-              {name: 'histogramSummary', type: 'storage', group: 0, location: 1}
-            ]
-          }
-        });
-        return {
-          encode: ({computePass, getBuffer}) => {
-            const kernelBindings = {
-              cumulativeHistogram: getViewBinding(cumulativeHistogram, getBuffer),
-              histogramSummary: getViewBinding(histogramSummary, getBuffer)
-            };
-            kernel.dispatch(computePass, {bindings: kernelBindings, x: 1});
-          },
-          destroy: () => kernel.destroy()
-        };
+        bindings: [
+          {name: 'cumulativeHistogram', buffer: cumulativeHistogram, usage: 'storage-read'},
+          {name: 'histogramSummary', buffer: histogramSummary, usage: 'storage-write'}
+        ]
       }
     });
   }

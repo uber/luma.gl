@@ -3,10 +3,9 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {graphDispose} from '../utils/graph-dispose';
-import type {Binding, BindingDeclaration} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
-import type {GPUCommandGraph, GraphDataView, GraphResourceUse} from '../gpu-core/gpu-command-graph';
-import {getViewBinding, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
+import type {RasterDispatchBinding} from './raster-dispatch';
+import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import {getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
   GPURasterTileCache,
   GPURasterTileLease,
@@ -503,50 +502,27 @@ function addRasterTransferPass<Parameters, Format extends GPURasterScalarFormat>
     transfer.height,
     transfer.id
   );
-  const resources: GraphResourceUse[] = [
-    {buffer: transfer.source.storage.values, usage: 'storage-read'},
-    {buffer: transfer.output, usage: 'storage-write'},
-    {buffer: transfer.outputValidity, usage: 'storage-write'}
+  const bindings: RasterDispatchBinding[] = [
+    {name: 'sourceValues', buffer: transfer.source.storage.values, usage: 'storage-read'},
+    {name: 'outputValues', buffer: transfer.output, usage: 'storage-write'},
+    {name: 'outputValidity', buffer: transfer.outputValidity, usage: 'storage-write'}
   ];
   if (transfer.source.validity) {
-    resources.push({buffer: transfer.source.validity, usage: 'storage-read'});
+    bindings.push({
+      name: 'sourceValidity',
+      buffer: transfer.source.validity,
+      usage: 'storage-read'
+    });
   }
 
-  graph.addComputePass({
+  graph.add({
     id: transfer.id,
-    resources,
-    compile: ({device}) => {
-      const bindings: BindingDeclaration[] = [
-        {name: 'sourceValues', type: 'read-only-storage', group: 0, location: 0},
-        {name: 'outputValues', type: 'storage', group: 0, location: 1},
-        {name: 'outputValidity', type: 'storage', group: 0, location: 2}
-      ];
-      if (transfer.source.validity) {
-        bindings.push({name: 'sourceValidity', type: 'read-only-storage', group: 0, location: 3});
-      }
-      const kernel = new Kernel(device, {
-        id: transfer.id,
-        source: makeTransferShader(transfer),
-        shaderLayout: {bindings}
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const resolvedBindings: Record<string, Binding> = {
-            sourceValues: getViewBinding(transfer.source.storage.values, getBuffer),
-            outputValues: getViewBinding(transfer.output, getBuffer),
-            outputValidity: getViewBinding(transfer.outputValidity, getBuffer)
-          };
-          if (transfer.source.validity) {
-            resolvedBindings['sourceValidity'] = getViewBinding(
-              transfer.source.validity,
-              getBuffer
-            );
-          }
-          const kernelBindings = resolvedBindings;
-          kernel.dispatch(computePass, {bindings: kernelBindings, x: dispatch[0], y: dispatch[1]});
-        },
-        destroy: () => kernel.destroy()
-      };
+    type: 'compute',
+    command: {
+      op: 'dispatch',
+      workgroups: [dispatch[0], dispatch[1], 1],
+      source: makeTransferShader(transfer),
+      bindings
     }
   });
 }
