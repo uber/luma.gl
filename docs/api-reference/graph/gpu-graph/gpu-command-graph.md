@@ -554,15 +554,15 @@ readback share one dependency-ordered execution without taking ownership of the 
 ### Declare copy and compute commands
 
 Use `graph.add({type, id, command})` for row copies, texture copies, and single-kernel
-buffer dispatches. The graph derives physical resource accesses from the command, prepares
+dispatches. The graph derives physical resource accesses from the command, prepares
 the kernel at compilation, and resolves the current buffers or texture views at encode time.
 
 | Command | Operands | Encoding |
 | --- | --- | --- |
 | `copyRows` | `source` and `destination` data views | Copies rows at their declared offsets and strides. [Layout requirements](gpu-transfer-operations.md#copying-concrete-row-views) |
 | `copyTexture` | `source` and `destination` texture views | Copies compatible mip and layer ranges, one command per mip. |
-| `dispatch` | WGSL `source`, ordered storage `bindings`, `workgroups: [x, y, z]` | The same exact dimensions drive direct dispatch and GPU-predicate lowering. |
-| `dispatchIndirect` | WGSL `source`, ordered storage `bindings`, indirect `buffer` and optional `byteOffset` | Reads three uint32 counts from an INDIRECT buffer. The offset must be four-byte aligned. |
+| `dispatch` | WGSL `source`, ordered `bindings`, `workgroups: [x, y, z]` | The same exact dimensions drive direct dispatch and GPU-predicate lowering. |
+| `dispatchIndirect` | WGSL `source`, ordered `bindings`, indirect `buffer` and optional `byteOffset` | Reads three uint32 counts from an INDIRECT buffer. The offset must be four-byte aligned. |
 
 ```ts
 graph.add({
@@ -590,8 +590,16 @@ changes between executions. Supported constant inputs are `Uint32Array`, `Int32A
 
 Bindings are consecutive locations in group zero, in array order. Use a buffer handle for
 the whole buffer or a data view for an aligned storage range. A shader consuming a data view
-uses `getViewElementOffset(view)` to index its first row. For additional bind groups,
-sampled textures, uniforms, or several dispatches in one node, use the callback pass API.
+uses `getViewElementOffset(view)` to index its first row. Bind a sampled texture view with
+`{name: 'sourceTexture', texture: sourceView, usage: 'sampled', sampleType: 'unfilterable-float'}`
+for WGSL `textureLoad` on an `r32float` view. For a storage texture, choose
+`'storage-read'`, `'storage-write'`, or `'storage-read-write'` to match the shader and
+device capabilities. The graph derives the shader view dimension and storage format from the
+view and tracks its mip, layer, and aspect range for scheduling. Both direct and indirect
+dispatch resolve the current physical view during encoding.
+
+Use the callback pass API for additional bind groups, samplers, uniforms, or several
+dispatches in one node.
 Direct commands support GPU predicates. An indirect command already takes its geometry from
 GPU memory and can use a CPU condition.
 

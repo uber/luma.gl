@@ -2,19 +2,14 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Binding, Device} from '@luma.gl/core';
-import {Kernel} from '../../execution/compute/kernel';
+import type {Device} from '@luma.gl/core';
 import {GPUCommandGraph, type GraphDataView} from '../../gpu-core/gpu-command-graph';
 import {
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource,
   type GPUBoundedDispatchLayout
 } from '../../gpu-core/gpu-dispatch-utils';
-import {
-  getViewBinding,
-  getViewElementOffset,
-  validatePackedUint32View
-} from '../../gpu-core/graph-data-view-utils';
+import {getViewElementOffset, validatePackedUint32View} from '../../gpu-core/graph-data-view-utils';
 import {PARQUET_DELTA_BINARY_PACKED_DESCRIPTOR_WORDS} from './parquet-delta-binary-packed';
 
 export const GPU_PARQUET_DELTA_BINARY_PACKED_WORKGROUP_SIZE = 256;
@@ -153,7 +148,8 @@ function addUnpackPass<Parameters>(
   const workgroupCount = Math.ceil(
     unpacker.valueCount / GPU_PARQUET_DELTA_BINARY_PACKED_WORKGROUP_SIZE
   );
-  graph.addComputePass({
+  graph.add({
+    type: 'compute',
     id: unpacker.id,
     workload: {
       operation: 'GPUParquetDeltaBinaryPackedUnpacker',
@@ -167,40 +163,15 @@ function addUnpackPass<Parameters>(
           Uint32Array.BYTES_PER_ELEMENT,
       writeByteLength: unpacker.valueCount * Uint32Array.BYTES_PER_ELEMENT
     },
-    resources: [
-      {buffer: unpacker.input, usage: 'storage-read'},
-      {buffer: unpacker.miniBlockDescriptors, usage: 'storage-read'},
-      {buffer: unpacker.outputDeltas, usage: 'storage-write'}
-    ],
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id: unpacker.id,
-        source,
-        shaderLayout: {
-          bindings: [
-            {name: 'inputWords', type: 'read-only-storage', group: 0, location: 0},
-            {name: 'descriptors', type: 'read-only-storage', group: 0, location: 1},
-            {name: 'outputDeltas', type: 'storage', group: 0, location: 2}
-          ]
-        }
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const bindings: Record<string, Binding> = {
-            inputWords: getViewBinding(unpacker.input, getBuffer),
-            descriptors: getViewBinding(unpacker.miniBlockDescriptors, getBuffer),
-            outputDeltas: getViewBinding(unpacker.outputDeltas, getBuffer)
-          };
-          const kernelBindings = bindings;
-          kernel.dispatch(computePass, {
-            bindings: kernelBindings,
-            x: dispatchLayout.x,
-            y: dispatchLayout.y,
-            z: dispatchLayout.z
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
+    command: {
+      op: 'dispatch',
+      source,
+      workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+      bindings: [
+        {name: 'inputWords', buffer: unpacker.input, usage: 'storage-read'},
+        {name: 'descriptors', buffer: unpacker.miniBlockDescriptors, usage: 'storage-read'},
+        {name: 'outputDeltas', buffer: unpacker.outputDeltas, usage: 'storage-write'}
+      ]
     }
   });
 }

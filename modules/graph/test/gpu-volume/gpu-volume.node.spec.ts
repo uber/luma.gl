@@ -19,6 +19,8 @@ import {
   type GPUVolumeBufferChannel,
   type GPUVolumeMetadata
 } from '@luma.gl/graph/gpu-volume';
+import {addGPUCommandNode} from '../../src/gpu-core/gpu-command-node';
+import type {GPUDispatchNode} from '../../src/gpu-core/gpu-declarative-command';
 import {describe, expect, test} from 'vitest';
 
 type GraphOwner = GraphBufferHandle['graph'];
@@ -270,6 +272,9 @@ function makeRecordingGraph(
     },
     passes,
     transientBuffers,
+    add(this: GPUCommandGraph, node: GPUDispatchNode): void {
+      addGPUCommandNode(this, node);
+    },
     addComputePass(pass: GPUCommandGraphComputeNode): void {
       passes.push(pass);
     },

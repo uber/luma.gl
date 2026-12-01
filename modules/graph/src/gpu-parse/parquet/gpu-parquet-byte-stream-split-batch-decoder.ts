@@ -2,15 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Binding, Device} from '@luma.gl/core';
-import {Kernel} from '../../execution/compute/kernel';
+import type {Device} from '@luma.gl/core';
 import {GPUCommandGraph, type GraphDataView} from '../../gpu-core/gpu-command-graph';
 import {GPU_LZ_BYTE_BATCH_JOB_WORDS} from '../../gpu-core/gpu-lz-byte-batch-decompressor';
-import {
-  getViewBinding,
-  getViewElementOffset,
-  validatePackedUint32View
-} from '../../gpu-core/graph-data-view-utils';
+import {getViewElementOffset, validatePackedUint32View} from '../../gpu-core/graph-data-view-utils';
 
 /** Number of final output words restored by one workgroup. */
 export const GPU_PARQUET_BYTE_STREAM_SPLIT_BATCH_WORKGROUP_SIZE = 256;
@@ -147,7 +142,8 @@ function addDecodePass<Parameters>(
   dispatch: BatchDispatch
 ): void {
   const source = getGPUParquetByteStreamSplitBatchShaderSource(decoder, dispatch);
-  graph.addComputePass({
+  graph.add({
+    type: 'compute',
     id: decoder.id,
     workload: {
       operation: 'GPUParquetByteStreamSplitBatchDecoder',
@@ -158,40 +154,15 @@ function addDecodePass<Parameters>(
       readByteLength: decoder.props.outputByteLength,
       writeByteLength: decoder.props.outputByteLength
     },
-    resources: [
-      {buffer: decoder.props.input, usage: 'storage-read'},
-      {buffer: decoder.props.jobs, usage: 'storage-read'},
-      {buffer: decoder.props.output, usage: 'storage-write'}
-    ],
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id: decoder.id,
-        source,
-        shaderLayout: {
-          bindings: [
-            {name: 'inputWords', type: 'read-only-storage', group: 0, location: 0},
-            {name: 'jobs', type: 'read-only-storage', group: 0, location: 1},
-            {name: 'outputWords', type: 'storage', group: 0, location: 2}
-          ]
-        }
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const bindings: Record<string, Binding> = {
-            inputWords: getViewBinding(decoder.props.input, getBuffer),
-            jobs: getViewBinding(decoder.props.jobs, getBuffer),
-            outputWords: getViewBinding(decoder.props.output, getBuffer)
-          };
-          const kernelBindings = bindings;
-          kernel.dispatch(computePass, {
-            bindings: kernelBindings,
-            x: dispatch.x,
-            y: dispatch.y,
-            z: dispatch.z
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
+    command: {
+      op: 'dispatch',
+      source,
+      workgroups: [dispatch.x, dispatch.y, dispatch.z],
+      bindings: [
+        {name: 'inputWords', buffer: decoder.props.input, usage: 'storage-read'},
+        {name: 'jobs', buffer: decoder.props.jobs, usage: 'storage-read'},
+        {name: 'outputWords', buffer: decoder.props.output, usage: 'storage-write'}
+      ]
     }
   });
 }

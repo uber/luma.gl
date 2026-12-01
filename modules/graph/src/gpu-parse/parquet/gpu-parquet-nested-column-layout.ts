@@ -2,8 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type Binding} from '@luma.gl/core';
-import {Kernel} from '../../execution/compute/kernel';
+import {Buffer} from '@luma.gl/core';
 import {
   GPUCommandGraph,
   GraphVectorView,
@@ -13,7 +12,6 @@ import {GPUFlagOffsets} from '../../gpu-core/gpu-flag-offsets';
 import {GPUSegmentOffsets} from '../../gpu-core/gpu-segment-offsets';
 import {
   createTransientView as createGraphTransientView,
-  getViewBinding,
   getViewElementOffset,
   validateMatchingVectorTopology,
   validatePackedUint32View
@@ -329,7 +327,8 @@ fn main(
     {name: 'rowStartFlags', view: props.rowStartFlags, usage: 'storage-write' as const}
   ];
   const workgroupCount = Math.ceil(length / WORKGROUP_SIZE);
-  graph.addComputePass({
+  graph.add({
+    type: 'compute',
     id: props.id,
     workload: {
       operation: 'GPUParquetNestedColumnClassify',
@@ -339,36 +338,11 @@ fn main(
       readByteLength: length * 8,
       writeByteLength: length * (props.validity ? 12 : 8)
     },
-    resources: resources.map(resource => ({buffer: resource.view, usage: resource.usage})),
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id: props.id,
-        source,
-        shaderLayout: {
-          bindings: resources.map((resource, location) => ({
-            name: resource.name,
-            type: resource.usage === 'storage-read' ? 'read-only-storage' : 'storage',
-            group: 0,
-            location
-          }))
-        }
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const bindings: Record<string, Binding> = {};
-          for (const resource of resources) {
-            bindings[resource.name] = getViewBinding(resource.view, getBuffer);
-          }
-          const kernelBindings = bindings;
-          kernel.dispatch(computePass, {
-            bindings: kernelBindings,
-            x: dispatchLayout.x,
-            y: dispatchLayout.y,
-            z: dispatchLayout.z
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
+    command: {
+      op: 'dispatch',
+      source,
+      workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+      bindings: resources.map(({name, view, usage}) => ({name, buffer: view, usage}))
     }
   });
 }

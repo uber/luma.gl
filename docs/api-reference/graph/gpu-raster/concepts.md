@@ -22,8 +22,9 @@ application.
 
 ## Raster commands in a compiled graph
 
-Buffer-backed raster passes declare their WGSL, ordered storage bindings and dispatch geometry
-together. A binding carries the original graph view, including its byte offset and access mode.
+Raster passes declare their WGSL, ordered bindings, and dispatch geometry together. Each buffer
+binding carries its graph view, including byte offset and access mode. The texture conversion
+passes bind a specific mip and layer as a sampled input or storage output.
 The scheduler uses that same declaration to order operations. For example, a global histogram
 merge declares its accumulator as `storage-read-write`, so a subsequent percentile calculation
 reads the accumulated bins.

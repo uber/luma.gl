@@ -3,14 +3,18 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuGraph.
 
-import {lowerDispatchCommand, type GPUDispatchNode} from '../gpu-core/gpu-declarative-command';
+import {
+  lowerDispatchCommand,
+  type GPUDispatchNode,
+  type GPUDispatchBufferBinding
+} from '../gpu-core/gpu-declarative-command';
 import type {GraphDataView} from '../gpu-core/gpu-command-graph-types';
 import type {GPUBoundedDispatchLayout} from '../gpu-core/gpu-dispatch-utils';
 import type {GPUComputeCommandNode} from '../gpu-core/gpu-command-node';
 
 export type GraphAlgorithmBinding<View extends GraphDataView = GraphDataView> = {
   view: View;
-  usage: GPUDispatchNode['command']['bindings'][number]['usage'];
+  usage: GPUDispatchBufferBinding['usage'];
 };
 
 type ScalarStorageBinding = GraphAlgorithmBinding<GraphDataView<'float32' | 'uint32'>> & {

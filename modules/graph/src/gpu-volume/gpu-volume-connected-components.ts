@@ -2,19 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type Binding, type BindingDeclaration} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
-import type {
-  GPUCommandGraph,
-  GraphBufferUsage,
-  GraphDataView,
-  GraphResourceUse
-} from '../gpu-core/gpu-command-graph';
-import {
-  createTransientView,
-  getViewBinding,
-  getViewElementOffset
-} from '../gpu-core/graph-data-view-utils';
+import {Buffer} from '@luma.gl/core';
+import type {GPUDispatchNode} from '../gpu-core/gpu-declarative-command';
+import type {GPUCommandGraph, GraphBufferUsage, GraphDataView} from '../gpu-core/gpu-command-graph';
+import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import type {GPUVolumeBufferChannel} from './types';
 import {
   assertVolumeStorageBindingFits,
@@ -336,7 +327,6 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
   let coordinates = vec3<i32>(globalId);
   ${neighborStatements}
 }`,
-      undefined,
       commands
     );
   }
@@ -383,7 +373,6 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
     }
   }
 }`,
-      undefined,
       commands
     );
   }
@@ -520,65 +509,30 @@ function addComponentPass<Parameters>(
   id: string,
   bindings: readonly ComponentBinding[],
   makeShader: (locations: ReadonlyMap<string, number>) => string,
-  directDispatch?: readonly [number, number, number],
-  indirectDispatch?: GraphDataView<'uint32'>
+  dispatch: readonly [number, number, number] | GraphDataView<'uint32'>
 ): void {
   if (bindings.length > graph.device.limits.maxStorageBuffersPerShaderStage) {
     throw new Error(`${id} exceeds the device storage binding count`);
   }
-  const resources: GraphResourceUse[] = [];
-  const declarations: BindingDeclaration[] = [];
   const locations = new Map<string, number>();
-  for (const [index, binding] of bindings.entries()) {
-    if (binding.view.buffer.graph !== graph) {
+  const operands = bindings.map(({name, view, usage}, location) => {
+    if (view.buffer.graph !== graph) {
       throw new Error(`${id} resources must belong to the target graph`);
     }
-    assertVolumeStorageBindingFits(graph.device, binding.view, `${id} ${binding.view.buffer.id}`);
-    resources.push({buffer: binding.view, usage: binding.usage});
-    declarations.push({
-      name: binding.name,
-      type: binding.usage === 'storage-read' ? 'read-only-storage' : 'storage',
-      group: 0,
-      location: index
-    });
-    locations.set(binding.name, index);
-  }
-  if (indirectDispatch) {
-    resources.push({buffer: indirectDispatch.buffer, usage: 'indirect'});
-  }
-  graph.addComputePass({
-    id,
-    resources,
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id,
-        source: makeShader(locations),
-        shaderLayout: {bindings: declarations}
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const resolved: Record<string, Binding> = {};
-          for (const binding of bindings) {
-            resolved[binding.name] = getViewBinding(binding.view, getBuffer);
-          }
-          const kernelBindings = resolved;
-          if (indirectDispatch) {
-            kernel.dispatchIndirect(computePass, {
-              bindings: kernelBindings,
-              indirectBuffer: getBuffer(indirectDispatch.buffer),
-              indirectOffset: indirectDispatch.byteOffset
-            });
-          } else if (directDispatch) {
-            kernel.dispatch(computePass, {
-              bindings: kernelBindings,
-              x: directDispatch[0],
-              y: directDispatch[1],
-              z: directDispatch[2]
-            });
-          }
-        },
-        destroy: () => kernel.destroy()
-      };
-    }
+    assertVolumeStorageBindingFits(graph.device, view, `${id} ${view.buffer.id}`);
+    locations.set(name, location);
+    return {name, buffer: view, usage};
   });
+  const source = makeShader(locations);
+  const command: GPUDispatchNode<Parameters>['command'] =
+    'buffer' in dispatch
+      ? {
+          op: 'dispatchIndirect',
+          source,
+          bindings: operands,
+          buffer: dispatch.buffer,
+          byteOffset: dispatch.byteOffset
+        }
+      : {op: 'dispatch', source, bindings: operands, workgroups: dispatch};
+  graph.add({type: 'compute', id, command});
 }

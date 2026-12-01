@@ -2,25 +2,15 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandNode, createGPUComputeCommandNode} from './gpu-command-node';
-import {type Binding} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
-import {
-  GPUCommandGraph,
-  GraphVectorView,
-  type GraphBufferUse,
-  type GraphDataView
-} from './gpu-command-graph';
+import {type GPUCommandNode} from './gpu-command-node';
+import {lowerDispatchCommand} from './gpu-declarative-command';
+import {GPUCommandGraph, GraphVectorView, type GraphDataView} from './gpu-command-graph';
 import {
   getBoundedDispatchLayout,
   getBoundedInvocationIndexSource,
   type GPUBoundedDispatchLayout
 } from './gpu-dispatch-utils';
-import {
-  getViewBinding,
-  getViewElementOffset,
-  validatePackedUint32View
-} from './graph-data-view-utils';
+import {getViewElementOffset, validatePackedUint32View} from './graph-data-view-utils';
 import {alignGraphVectorViews} from './graph-vector-view-utils';
 
 const MASK_WORKGROUP_SIZE = 256;
@@ -197,48 +187,23 @@ fn main(
   }
   outputMask[OUTPUT_OFFSET + index] = select(0u, 1u, ${expression});
 }`;
-  const bindings: Record<string, GraphDataView<'uint32'>> = {};
-  const resources: GraphBufferUse[] = [];
-  for (const [inputIndex, input] of props.inputs.entries()) {
-    bindings[`input${inputIndex}`] = input;
-    resources.push({buffer: input, usage: 'storage-read'});
-  }
-  bindings['outputMask'] = props.output;
-  resources.push({buffer: props.output, usage: 'storage-write'});
-
+  const {x, y, z} = props.dispatchLayout;
   nodes.push(
-    createGPUComputeCommandNode<Parameters>({
+    lowerDispatchCommand<Parameters>({
+      type: 'compute',
       id: props.id,
-      resources,
-      compile: ({device}) => {
-        const kernel = new Kernel(device, {
-          id: props.id,
-          source,
-          shaderLayout: {
-            bindings: Object.keys(bindings).map((name, location) => ({
-              name,
-              type: 'storage' as const,
-              group: 0,
-              location
-            }))
-          }
-        });
-        return {
-          encode: ({computePass, getBuffer}) => {
-            const resolvedBindings: Record<string, Binding> = {};
-            for (const [name, view] of Object.entries(bindings)) {
-              resolvedBindings[name] = getViewBinding(view, getBuffer);
-            }
-
-            kernel.dispatch(computePass, {
-              bindings: resolvedBindings,
-              x: props.dispatchLayout.x,
-              y: props.dispatchLayout.y,
-              z: props.dispatchLayout.z
-            });
-          },
-          destroy: () => kernel.destroy()
-        };
+      command: {
+        op: 'dispatch',
+        source,
+        workgroups: [x, y, z],
+        bindings: [
+          ...props.inputs.map((buffer, index) => ({
+            name: `input${index}`,
+            buffer,
+            usage: 'storage-read' as const
+          })),
+          {name: 'outputMask', buffer: props.output, usage: 'storage-write'}
+        ]
       }
     })
   );

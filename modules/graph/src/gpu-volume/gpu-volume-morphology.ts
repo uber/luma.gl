@@ -2,16 +2,13 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Binding, BindingDeclaration} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
-import {setGPUComputeDispatchWorkgroups} from '../gpu-core/gpu-command-dispatch-metadata';
-import {addGPUCommandNodes, createGPUComputeCommandNode} from '../gpu-core/gpu-command-node';
-import type {GPUCommandGraph, GraphDataView, GraphResourceUse} from '../gpu-core/gpu-command-graph';
 import {
-  createTransientView,
-  getViewBinding,
-  getViewElementOffset
-} from '../gpu-core/graph-data-view-utils';
+  lowerDispatchCommand,
+  type GPUDispatchBufferBinding
+} from '../gpu-core/gpu-declarative-command';
+import {addGPUCommandNodes} from '../gpu-core/gpu-command-node';
+import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import type {GPUVolumeBufferChannel} from './types';
 import {
   assertVolumeStorageBindingFits,
@@ -191,53 +188,21 @@ export class GPUVolumeMorphology {
   /** Builds the compute node with its exact three-dimensional dispatch. */
   getCommandNodes<Parameters>(graph: GPUCommandGraph<Parameters>) {
     const dispatch = validateMorphologyGraphResources(graph, this);
-    const resources: GraphResourceUse[] = [
-      {buffer: this.input.values, usage: 'storage-read'},
-      {buffer: this.output, usage: 'storage-write'},
-      {buffer: this.outputValidity, usage: 'storage-write'}
+    const bindings: GPUDispatchBufferBinding[] = [
+      {name: 'sourceValues', buffer: this.input.values, usage: 'storage-read'},
+      {name: 'outputValues', buffer: this.output, usage: 'storage-write'},
+      {name: 'outputValidity', buffer: this.outputValidity, usage: 'storage-write'}
     ];
-    if (this.input.validity) resources.push({buffer: this.input.validity, usage: 'storage-read'});
-
-    const node = createGPUComputeCommandNode<Parameters>({
-      id: this.id,
-      resources,
-      compile: ({device}) => {
-        const bindings: BindingDeclaration[] = [
-          {name: 'sourceValues', type: 'read-only-storage', group: 0, location: 0},
-          {name: 'outputValues', type: 'storage', group: 0, location: 1},
-          {name: 'outputValidity', type: 'storage', group: 0, location: 2}
-        ];
-        if (this.input.validity) {
-          bindings.push({name: 'sourceValidity', type: 'read-only-storage', group: 0, location: 3});
-        }
-        const kernel = new Kernel(device, {
-          id: this.id,
-          source: this.getShaderSource(),
-          shaderLayout: {bindings}
-        });
-        return {
-          encode: ({computePass, getBuffer}) => {
-            const resolvedBindings: Record<string, Binding> = {
-              sourceValues: getViewBinding(this.input.values, getBuffer),
-              outputValues: getViewBinding(this.output, getBuffer),
-              outputValidity: getViewBinding(this.outputValidity, getBuffer)
-            };
-            if (this.input.validity) {
-              resolvedBindings['sourceValidity'] = getViewBinding(this.input.validity, getBuffer);
-            }
-            const kernelBindings = resolvedBindings;
-            kernel.dispatch(computePass, {
-              bindings: kernelBindings,
-              x: dispatch[0],
-              y: dispatch[1],
-              z: dispatch[2]
-            });
-          },
-          destroy: () => kernel.destroy()
-        };
-      }
-    });
-    return [setGPUComputeDispatchWorkgroups(node, dispatch)];
+    if (this.input.validity) {
+      bindings.push({name: 'sourceValidity', buffer: this.input.validity, usage: 'storage-read'});
+    }
+    return [
+      lowerDispatchCommand<Parameters>({
+        type: 'compute',
+        id: this.id,
+        command: {op: 'dispatch', source: this.getShaderSource(), workgroups: dispatch, bindings}
+      })
+    ];
   }
 
   private getShaderSource(): string {

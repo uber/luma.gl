@@ -254,7 +254,7 @@ it('GPURaster composes gathered validity with a GPU-resident masked extent and h
   void 0;
 });
 
-it('GPURaster reads an explicitly selected 2D-array texture layer', async () => {
+it('GPURaster samples a selected mip and array layer on repeated execution', async () => {
   const device = await getWebGPUTestDevice();
   if (!device) {
     void 0;
@@ -266,22 +266,24 @@ it('GPURaster reads an explicitly selected 2D-array texture layer', async () => 
   const texture = device.createTexture({
     id: 'array',
     dimension: '2d-array',
-    width: 1,
-    height: 1,
+    width: 2,
+    height: 2,
     depth: 2,
+    mipLevels: 2,
     format: 'r32float',
     usage: Texture.SAMPLE | Texture.COPY_DST
   });
-  texture.writeData(Float32Array.from([7]), {z: 0, depthOrArrayLayers: 1});
-  texture.writeData(Float32Array.from([13]), {z: 1, depthOrArrayLayers: 1});
+  texture.writeData(Float32Array.of(7), {mipLevel: 1, z: 0, depthOrArrayLayers: 1});
+  texture.writeData(Float32Array.of(13), {mipLevel: 1, z: 1, depthOrArrayLayers: 1});
   const handle = graph.importTexture(
     {
       id: 'layered-input',
       format: 'r32float',
-      width: 1,
-      height: 1,
+      width: 2,
+      height: 2,
       dimension: '2d-array',
       depth: 2,
+      mipLevels: 2,
       usage: texture.props.usage
     },
     texture
@@ -289,6 +291,7 @@ it('GPURaster reads an explicitly selected 2D-array texture layer', async () => 
   const selectedLayer = graph.createTextureView(handle, {
     dimension: '2d',
     baseArrayLayer: 1,
+    baseMipLevel: 1,
     arrayLayerCount: 1,
     mipLevelCount: 1
   });
@@ -304,6 +307,10 @@ it('GPURaster reads an explicitly selected 2D-array texture layer', async () => 
   submitGraph(device, compiled, 'raster-array-layer');
   expect(await readFloat32(outputBuffer, 1), 'the selected array layer is sampled').toEqual([13]);
   expect(await readUint32(outputMaskBuffer, 1), 'selected layers retain validity').toEqual([1]);
+
+  texture.writeData(Float32Array.of(21), {mipLevel: 1, z: 1, depthOrArrayLayers: 1});
+  submitGraph(device, compiled, 'raster-array-layer-replay');
+  expect(await readFloat32(outputBuffer, 1)).toEqual([21]);
 
   compiled.destroy();
   texture.destroy();
@@ -331,15 +338,26 @@ it('GPURaster composes packed buffer-to-texture and texture-to-buffer passes in 
   const intermediateMaskBuffer = createOutputBuffer(device, 6);
   const outputBuffer = createOutputBuffer(device, 6);
   const outputMaskBuffer = createOutputBuffer(device, 6);
-  const texture = createTexture(
-    device,
-    'intermediate',
-    'r32float',
-    3,
-    2,
-    Texture.SAMPLE | Texture.STORAGE
+  const texture = device.createTexture({
+    id: 'intermediate',
+    format: 'r32float',
+    width: 6,
+    height: 4,
+    mipLevels: 2,
+    usage: Texture.SAMPLE | Texture.STORAGE
+  });
+  const textureHandle = graph.importTexture(
+    {
+      id: 'intermediate-texture',
+      format: 'r32float',
+      width: 6,
+      height: 4,
+      mipLevels: 2,
+      usage: texture.props.usage
+    },
+    texture
   );
-  const textureView = importTexture(graph, 'intermediate-texture', texture);
+  const textureView = graph.createTextureView(textureHandle, {baseMipLevel: 1, mipLevelCount: 1});
   const intermediateValidity = importView(
     graph,
     'intermediate-validity',
