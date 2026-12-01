@@ -212,10 +212,13 @@ export function parseGLTF(
       const hasMorphTargets = sourceMesh.primitives.some(primitive =>
         Boolean(primitive.targets?.length)
       );
+      // On WebGPU, uniform writes are queued ahead of the render pass, so every draw of one model
+      // in a pass reads its last values. A mesh drawn from several nodes needs a model per node.
+      // Published transforms are WebGPU only, so this also covers them.
       const mesh =
         nodeLightmap ||
         instancing ||
-        (combinedOptions.publishedTransforms && assignedMeshes.has(sourceMesh.id)) ||
+        (device.type === 'webgpu' && assignedMeshes.has(sourceMesh.id)) ||
         (hasMorphTargets && assignedMorphMeshes.has(sourceMesh.id))
           ? createNodeForGLTFMesh(
               device,
