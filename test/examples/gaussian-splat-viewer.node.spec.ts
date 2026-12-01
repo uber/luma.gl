@@ -434,6 +434,20 @@ describe('published Gaussian splat viewer', () => {
       maxResidentSplatCount: 1_000_000
     });
 
+    const sparklingWater = GAUSSIAN_SPLAT_SOURCE_CATALOG.find(
+      scene => scene.id === 'sparkling-water'
+    );
+    expect(sparklingWater?.label).toBe('Sparkling Water (Degree 4)');
+    installViewerWindow('?scene=sparkling-water');
+    delete window.__lumaGaussianSplatsLoaderBundleUrl;
+    expect(getLocalGaussianSplatLoadersConfiguration()).toMatchObject({
+      loaderMode: 'bundled',
+      sceneId: 'sparkling-water',
+      sourceFormat: 'SPZ',
+      expectedSplatCount: 67_390,
+      expectedBatchCount: 1
+    });
+
     expect(GAUSSIAN_SPLAT_SOURCE_CATALOG.map(scene => scene.id)).toEqual(
       expect.arrayContaining(['train', 'drjohnson', 'playroom', 'truck', 'coit', 'train-github'])
     );

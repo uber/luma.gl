@@ -1088,7 +1088,7 @@ export default class GaussianSplatsAnimationLoopTemplate extends AnimationLoopTe
         {value: 'synthetic', label: 'Synthetic chromatic showcase'},
         ...GAUSSIAN_SPLAT_SOURCE_CATALOG.filter(
           source =>
-            source.id === 'cat' ||
+            source.sourceUrl.endsWith('.spz') ||
             source.id === 'gltf-fixture' ||
             ((hasBundledLoaders || hasLocalLoaders) &&
               (shouldUseLocalLoaders || source.id !== 'fixture'))
