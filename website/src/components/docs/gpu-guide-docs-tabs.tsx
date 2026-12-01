@@ -3,9 +3,9 @@ import {FOUNDATION_DOCS_CATALOG} from './foundation-docs-catalog';
 import {DocsPageTabs} from './docs-page-tabs';
 
 export type GpuGuideDocsTabId =
-  | 'core-guide' | 'initialization' | 'resources' | 'data-processing'
-  | 'rendering' | 'antialiasing' | 'parameters' | 'depth-buffers' | 'stencil-buffers' | 'bindings' | 'attributes'
-  | 'uniforms' | 'textures' | 'video-textures' | 'tabular-data';
+  | 'core-guide' | 'buffers' | 'layouts' | 'resources' | 'data-processing'
+  | 'command-encoding' | 'antialiasing' | 'depth-buffers' | 'stencil-buffers' | 'bindings' | 'attributes'
+  | 'uniforms' | 'textures' | 'tabular-data';
 export type GpuGuideDocsTabGroupId = 'lifecycle' | 'rendering' | 'shader-data';
 
 const GPU_GUIDE_GROUPS = {

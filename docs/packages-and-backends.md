@@ -34,7 +34,7 @@ const device = await luma.createDevice({
 - **Compute pipelines or storage buffers:** request `type: 'webgpu'`. A compatible renderer alone does not guarantee support for a particular computation.
 - **Existing GLSL-only rendering:** request `type: 'webgl'` or add WGSL before enabling both backends.
 
-See the [Core backend comparison](/docs/api-guide/background/webgpu-vs-webgl) for detailed differences. The [capabilities overview](/docs/capabilities) links to two detailed comparisons: the [rendering and visualization matrix](/docs/capabilities/rendering-visualization) and the [GPU data and compute matrix](/docs/capabilities/gpu-data-compute).
+See [Bundling](/docs/developer-guide/bundling) for adapter imports and code splitting. See the [Core backend comparison](/docs/api-guide/background/webgpu-vs-webgl) for detailed differences. The [capabilities overview](/docs/capabilities) links to two detailed comparisons: the [rendering and visualization matrix](/docs/capabilities/rendering-visualization) and the [GPU data and compute matrix](/docs/capabilities/gpu-data-compute).
 
 ## Further reading
 

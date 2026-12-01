@@ -301,6 +301,6 @@ attribute buffer is a valid WGSL storage struct.
 
 - [GPU Memory Layouts](./gpu-memory-layouts)
 - [Attributes](./gpu-attributes)
-- [Storage Buffers](./gpu-storage-buffers)
+- [Storage Buffers](gpu-memory-layouts.md#bind-shader-inputs)
 - [GPU Tables](./gpu-tables)
 - [GPU Table Lifecycle](/docs/api-reference/experimental/gpu-tables/gpu-table-lifecycle)

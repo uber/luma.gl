@@ -7,7 +7,7 @@ import {DocumentationContract} from '@site/src/components/docs/foundation-docs';
 
 Holds a block of GPU memory. The length of a buffer cannot be changed after creation.
 
-See also [Using GPU Buffers](/docs/api-guide/gpu/gpu-buffers) and [GPU Commands](/docs/api-guide/gpu/gpu-commands) for when buffer operations should use direct resource methods versus explicit command encoding.
+See also [Using GPU Buffers](/docs/api-guide/gpu/gpu-memory#storage-and-copies) and [GPU Commands](/docs/api-guide/gpu/gpu-commands) for when buffer operations should use direct resource methods versus explicit command encoding.
 
 <DocumentationContract title="Buffer" rows={[
   {label: 'Creation', value: 'Device.createBuffer() with size or initial data and every required usage flag'},

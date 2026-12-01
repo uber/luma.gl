@@ -45,63 +45,15 @@
           "id": "api-guide/gpu/README"
         },
         "items": [
-          "api-guide/gpu/gpu-initialization",
-          "api-guide/gpu/gpu-resources",
           "api-guide/gpu/resource-ownership",
-          {
-            "type": "category",
-            "label": "Memory and buffers",
-            "items": [
-              "api-guide/gpu/gpu-memory-layouts",
-              "api-guide/gpu/gpu-buffers",
-              "api-guide/gpu/gpu-storage-buffers"
-            ],
-            "link": {
-              "type": "doc",
-              "id": "api-guide/gpu/gpu-memory"
-            }
-          },
-          {
-            "type": "category",
-            "label": "Textures",
-            "items": [
-              "api-guide/gpu/video-textures"
-            ],
-            "link": {
-              "type": "doc",
-              "id": "api-guide/gpu/gpu-textures"
-            }
-          },
-          "api-guide/gpu/cookbook",
-          {
-            "type": "category",
-            "label": "Commands and rendering",
-            "items": [
-              "api-guide/gpu/gpu-rendering",
-              "api-guide/gpu/gpu-antialiasing",
-              "api-guide/gpu/gpu-parameters",
-              "api-guide/gpu/depth-buffers",
-              "api-guide/gpu/stencil-buffers"
-            ],
-            "link": {
-              "type": "doc",
-              "id": "api-guide/gpu/gpu-commands"
-            }
-          },
-          {
-            "type": "category",
-            "label": "Debugging and Performance",
-            "items": [
-              "developer-guide/profiling",
-              "developer-guide/bundling"
-            ],
-            "link": {
-              "type": "doc",
-              "id": "developer-guide/debugging"
-            }
-          },
-          "developer-guide/multiple-canvases",
-          "api-guide/background/webgpu-vs-webgl"
+          "api-guide/gpu/gpu-memory",
+          "api-guide/gpu/gpu-memory-layouts",
+          "api-guide/gpu/gpu-textures",
+          "api-guide/gpu/gpu-commands",
+          "api-guide/gpu/depth-buffers",
+          "api-guide/gpu/stencil-buffers",
+          "api-guide/gpu/gpu-antialiasing",
+          "developer-guide/debugging"
         ]
       },
       {

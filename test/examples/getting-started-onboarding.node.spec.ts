@@ -82,7 +82,7 @@ describe('getting-started onboarding', () => {
     for (const route of [
       'packages-and-backends',
       'tutorials',
-      'api-guide/gpu/gpu-resources',
+      'api-guide/gpu/resource-ownership#create-a-resource',
       'api-guide/shaders/shader-assembly',
       'api-guide/gpu/gpgpu',
       'tutorials/hello-triangle'

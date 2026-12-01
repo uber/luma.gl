@@ -77,7 +77,7 @@ record a particular unit of work.
 
 <FoundationReadingPath module="core" />
 
-The [Core cookbook](/docs/api-guide/gpu/cookbook) has compact recipes for initialization,
+The [Core cookbook](/docs/api-guide/gpu#continue-by-task) has compact recipes for initialization,
 upload, render, compute, readback, resize, and recovery from validation or device errors.
 
 ## API index

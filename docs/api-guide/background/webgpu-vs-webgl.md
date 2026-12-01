@@ -149,11 +149,11 @@ or use another WebGL 1 capable stack.
 
 ## Further Reading
 
-- [GPU Initialization](/docs/api-guide/gpu/gpu-initialization)
+- [GPU Initialization](/docs/api-guide/gpu#create-a-device)
 - [CanvasContext](/docs/api-reference/core/canvas-context)
 - [PresentationContext](/docs/api-reference/core/presentation-context)
 - [GPU Bindings](/docs/api-guide/gpu/gpu-bindings)
 - [Issuing GPU Commands](/docs/api-guide/gpu/gpu-commands)
-- [GPU Storage Buffers](/docs/api-guide/gpu/gpu-storage-buffers)
+- [GPU Storage Buffers](/docs/api-guide/gpu/gpu-memory-layouts#bind-shader-inputs)
 - [GPU Computations](/docs/api-guide/engine/transforms)
 - [Efficiently rendering glTF models](https://toji.dev/webgpu-gltf-case-study/)

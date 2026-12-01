@@ -19,7 +19,7 @@ const MODULE_DETAILS = {
     purpose: 'Portable GPU resources, commands, passes, submission, presentation, and readback.',
     apiHref: '/docs/api-reference/generated/core',
     guideHref: '/docs/api-guide/gpu',
-    cookbookHref: '/docs/api-guide/gpu/cookbook',
+    cookbookHref: '/docs/api-guide/gpu/gpu-commands',
     concepts: ['Device and adapters', 'Resources and ownership', 'Layouts and bindings', 'Pipelines', 'Encoding and submission', 'Presentation and readback'],
     features: [
       {name: 'Portable adapters', outcome: 'Choose WebGPU or WebGL 2 without changing the application-facing device model.'},
@@ -142,7 +142,7 @@ export function FoundationReadingPath({module}: {module: FoundationModuleId}): R
   return (
     <ol className="foundation-reading-path">
       <li><Link to={details.guideHref}>Learn the workflow</Link><span>Build the mental model before choosing classes.</span></li>
-      <li><Link to={details.cookbookHref}>Copy a focused recipe</Link><span>Start from a complete, small task.</span></li>
+      <li><Link to={details.cookbookHref}>{module === 'core' ? 'Record and submit commands' : 'Copy a focused recipe'}</Link><span>Start from a complete, small task.</span></li>
       <li><Link to={details.apiHref}>Check the complete API</Link><span>Confirm exact types, defaults, and ownership.</span></li>
     </ol>
   );
