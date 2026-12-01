@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {gpuGraphOperationConfiguration} from '../../src/gpu-core/gpu-operation-definition';
 import {expect, test, vi} from 'vitest';
 import {Buffer} from '@luma.gl/core';
 import {getWebGLTestDevice, getWebGPUTestDevice} from '@luma.gl/core/test-utils';
@@ -38,16 +39,15 @@ for (const backend of ['webgpu', 'webgpu-simple', 'webgl-simple']) {
       : getWebGPUTestDevice());
     if (!device) return skip();
     const graph = backend === 'webgpu' ? new GPUGraph() : new GPUSimpleGraph();
-    graph.add([
-      gpuUpload.bind({
+    graph
+      .add(gpuUpload, {
         output: 'uploaded',
         format: 'float32x2',
         data: [new Float32Array([1, 2, 3, 4]), new Float32Array(0), new Float32Array([5, 6])]
-      }),
-      gpuCopy.bind({input: 'uploaded', output: 'copied'}),
-      gpuExpression.bind({output: 'scaled', expression: 'copied * 2'}),
-      gpuCopy.bind({input: 'scaled', output: 'result'})
-    ]);
+      })
+      .add(gpuCopy, {input: 'uploaded', output: 'copied'})
+      .add(gpuExpression, {output: 'scaled', expression: 'copied * 2'})
+      .add(gpuCopy, {input: 'scaled', output: 'result'});
     const compiled = graph.compile<Record<'uploaded' | 'result', GPUVector>>(device, {
       outputs: ['uploaded', 'result']
     });
@@ -97,7 +97,7 @@ for (const backend of ['webgpu', 'webgpu-simple', 'webgl-simple']) {
     const target = makeVector([88, 0, 0, 88]);
     const graph = backend === 'webgpu' ? new GPUGraph() : new GPUSimpleGraph();
     graph.addInput('input', {type: 'vector', format: 'uint32'});
-    graph.add(gpuCopy.bind({input: 'input', output: 'result'}));
+    graph.add(gpuCopy, {input: 'input', output: 'result'});
     const compiled = graph.compile(device);
     try {
       const outputs = await compiled.run({inputs: {input}, outputTargets: {result: target}});
@@ -132,11 +132,10 @@ for (const backend of ['webgpu', 'webgpu-simple', 'webgl-simple']) {
     if (!device) return skip();
     const graph = backend === 'webgpu' ? new GPUGraph() : new GPUSimpleGraph();
     graph.compiler.vector('value', 'uint32', 1);
-    graph.add([
-      gpuUpload.bind({output: 'value', format: 'uint32', data: new Uint32Array([1])}),
-      gpuCopy.bind({input: 'value', output: 'snapshot'}),
-      gpuUpload.bind({output: 'value', format: 'uint32', data: new Uint32Array([2])})
-    ]);
+    graph
+      .add(gpuUpload, {output: 'value', format: 'uint32', data: new Uint32Array([1])})
+      .add(gpuCopy, {input: 'value', output: 'snapshot'})
+      .add(gpuUpload, {output: 'value', format: 'uint32', data: new Uint32Array([2])});
     const compiled = graph.compile<Record<'snapshot' | 'value', GPUVector>>(device, {
       outputs: ['snapshot', 'value']
     });
@@ -165,18 +164,17 @@ for (const flags of [[0, 2, 0, 7, 1], [0, 0, 0, 0, 0], [1, 1, 1, 1, 1], []]) {
       new Uint32Array(0),
       new Uint32Array(values.slice(2))
     ];
-    graph.add([
-      gpuUpload.bind({output: 'input', format: 'uint32', data: split(input)}),
-      gpuUpload.bind({output: 'flags', format: 'uint32', data: split(flags)}),
-      gpuCompact.bind({
+    graph
+      .add(gpuUpload, {output: 'input', format: 'uint32', data: split(input)})
+      .add(gpuUpload, {output: 'flags', format: 'uint32', data: split(flags)})
+      .add(gpuCompact, {
         input: 'input',
         flags: 'flags',
         output: 'selected',
         count: 'count'
-      }),
-      gpuCopy.bind({input: 'selected', output: 'copied'}),
-      gpuExpression.bind({output: 'twiceCount', expression: 'float32(count) * 2'})
-    ]);
+      })
+      .add(gpuCopy, {input: 'selected', output: 'copied'})
+      .add(gpuExpression, {output: 'twiceCount', expression: 'float32(count) * 2'});
     const compiled = graph.compile<Record<'copied' | 'count' | 'twiceCount', GPUVector>>(device, {
       outputs: ['copied', 'count', 'twiceCount']
     });
@@ -237,16 +235,15 @@ test('direct compiler transfers preserve bound chunks and legacy transient usage
   graph.compiler.vector('output', 'uint32', 3, {external: true});
   graph.compiler.vector('scratch', 'uint32', 3);
   graph.compiler.vector('intermediate', 'uint32', 3);
-  graph.add([
-    gpuUpload.bind({
+  graph
+    .add(gpuUpload, {
       output: 'scratch',
       format: 'uint32',
       data: [new Uint32Array([1]), new Uint32Array([2, 3])]
-    }),
-    gpuCopy.bind({input: 'scratch', output: 'input'}),
-    gpuCopy.bind({input: 'input', output: 'intermediate'}),
-    gpuCopy.bind({input: 'intermediate', output: 'output'})
-  ]);
+    })
+    .add(gpuCopy, {input: 'scratch', output: 'input'})
+    .add(gpuCopy, {input: 'input', output: 'intermediate'})
+    .add(gpuCopy, {input: 'intermediate', output: 'output'});
   const compilation = new GPUGraphCompiler(device).compile(graph, {vectors: {input, output}});
   expect(compilation.vectors.get('intermediate')!.data.map(chunk => chunk.length)).toEqual([1, 2]);
   const executable = compilation.graph.compile();
@@ -300,7 +297,7 @@ for (const control of ['conditional', 'loop'])
           graph.compiler.vector(name, 'uint32', length, {external: true});
         const count = graph.compiler.scalar('count', 'uint32');
         const active = graph.compiler.scalar('active', 'uint32');
-        const body = gpuCompact.bind({
+        const body = gpuCompact[gpuGraphOperationConfiguration]({
           input: 'input',
           flags: 'flags',
           output: 'output',

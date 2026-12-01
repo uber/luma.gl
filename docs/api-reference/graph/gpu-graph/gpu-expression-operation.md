@@ -33,10 +33,10 @@ const graph = device.type === 'webgpu' ? new GPUGraph() : new GPUSimpleGraph();
 graph.addInput('positions', {type: 'vector', format: 'float32'});
 graph.addInput('scale', {type: 'scalar', format: 'float32'});
 graph.addInput('offset', {type: 'vector', format: 'float32'});
-graph.add(gpuExpression.bind({
+graph.add(gpuExpression, {
   output: 'transformed',
   expression: 'positions * scale + offset'
-}));
+});
 
 const compiledGraph = graph.compile(device, {outputs: {transformed: {type: 'vector', format: 'float32'}}});
 const first = await compiledGraph.run({inputs: {positions, scale: 2, offset}});
@@ -82,7 +82,7 @@ The `expression` property accepts a string or the AST returned by math.gl's `par
 
 ```typescript
 import {parse} from '@math.gl/sql/expressions';
-const operation = gpuExpression.bind({
+graph.add(gpuExpression, {
   output: 'transformed',
   expression: parse('positions * scale + offset')
 });
@@ -108,15 +108,15 @@ number of rows and is supplied at execution; width is not another runtime dimens
 graph.addInput('positions', {type: 'vector', format: 'float32x3'});
 graph.addInput('offsets', {type: 'vector', format: 'float32x3'});
 graph.addInput('scale', {type: 'scalar', format: 'float32'});
-graph.add(gpuExpression.bind({
+graph.add(gpuExpression, {
   output: 'transformed',
   expression: 'positions * scale + offsets'
-}));
-graph.add(gpuExpression.bind({
+});
+graph.add(gpuExpression, {
   output: 'indices',
   expression: 'sint32(transformed)',
   integerRounding: 'nearest'
-}));
+});
 ```
 
 Arithmetic and component-wise math calls operate independently on each component. One-component operands
@@ -150,14 +150,14 @@ count must exactly match the constructor width; there is no implicit padding or 
 
 ```typescript
 graph.addInput('positions', {type: 'vector', format: 'float32x3'});
-graph.add(gpuExpression.bind({
+graph.add(gpuExpression, {
   output: 'homogeneous',
   expression: 'vec4(positions, 1)'
-}));
-graph.add(gpuExpression.bind({
+});
+graph.add(gpuExpression, {
   output: 'reordered',
   expression: 'homogeneous.zyx'
-}));
+});
 ```
 
 Constructors infer their component type from their arguments and require matching types.
@@ -189,10 +189,10 @@ Here the operation infers a float32 result from the cast:
 
 ```typescript
 graph.addInput('indices', {type: 'vector', format: 'uint32'});
-graph.add(gpuExpression.bind({
+graph.add(gpuExpression, {
   output: 'weights',
   expression: 'sqrt(float32(indices))'
-}));
+});
 ```
 
 Float-to-integer casts default to truncation toward zero and saturate to the destination range.
@@ -200,11 +200,11 @@ Set `integerRounding: 'nearest'` on an expression operation to round to the near
 with exact half-way ties away from zero, before saturation:
 
 ```typescript
-graph.add(gpuExpression.bind({
+graph.add(gpuExpression, {
   output: 'indices',
   expression: 'uint32(position)',
   integerRounding: 'nearest' // default: 'truncate'
-}));
+});
 ```
 
 The option applies to every float-to-integer cast in that operation, including nested casts.
@@ -254,11 +254,11 @@ The scalar row result broadcasts in surrounding arithmetic:
 ```typescript
 graph.addInput('positions', {type: 'vector', format: 'float32x3'});
 graph.addInput('epsilon', {type: 'scalar', format: 'float32'});
-graph.add(gpuExpression.bind({output: 'distance', expression: 'length(positions)'}));
-graph.add(gpuExpression.bind({
+graph.add(gpuExpression, {output: 'distance', expression: 'length(positions)'});
+graph.add(gpuExpression, {
   output: 'direction',
   expression: 'positions / (distance + epsilon)'
-}));
+});
 ```
 
 The positive `epsilon` keeps the denominator nonzero. The result approaches unit length
@@ -299,10 +299,10 @@ last. Expression syntax always uses the condition-first order shown above.
 graph.addInput('ids', {type: 'vector', format: 'uint32'});
 graph.addInput('selectedId', {type: 'scalar', format: 'uint32'});
 graph.addInput('colors', {type: 'vector', format: 'float32x4'});
-graph.add(gpuExpression.bind({
+graph.add(gpuExpression, {
   output: 'highlighted',
   expression: 'select(equalAll(ids, selectedId), vec4(1, 1, 0, 1), colors)'
-}));
+});
 ```
 
 Component-wise example: `select(vec3(0, -2, 0.5), vec3(10), vec3(20))` produces
@@ -363,7 +363,7 @@ const input = graph.compiler.vector('input', 'float32');
 const transformed = graph.compiler.vector('transformed', 'float32');
 const output = graph.compiler.vector('output', 'float32');
 const scale = graph.compiler.scalar('scale', 'float32');
-graph.add(gpuExpression.bind({output: 'transformed', expression: 'input * scale'}));
+graph.add(gpuExpression, {output: 'transformed', expression: 'input * scale'});
 graph.add(gpuMultiplyAdd, {input: transformed, scale, addend: input, output});
 const compiledGraph = graph.compile(device, {outputs: {output: {type: 'vector', format: 'float32'}}});
 const results = await compiledGraph.run({input: inputVector, scale: 2, output: outputVector});

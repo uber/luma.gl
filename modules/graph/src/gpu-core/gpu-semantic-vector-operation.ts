@@ -5,7 +5,11 @@
 import {assert} from '@luma.gl/core';
 import {GPUDotProductScalar} from './gpu-dot-product-scalar';
 import {GPUVectorScalarMADD} from './gpu-elementwise-scalar';
-import {bindOperation, type GPUGraphOperation} from './gpu-operation-definition';
+import {
+  createPortOperation,
+  type GPUGraphOperation,
+  gpuGraphOperationConfiguration
+} from './gpu-operation-definition';
 import type {GPUGraphOperationLoweringContext} from './gpu-graph-lowering';
 import type {GPUGraphOperationContract} from './gpu-operation-contract';
 import type {GPUGraphOperationInstance, GPUGraphOperationMetadata} from './gpu-operation';
@@ -31,7 +35,7 @@ export class GPUGraphVectorMADD implements GPUGraphOperationInstance {
   readonly id: string;
   /** Diagnostic workload and resources available for inspection. */
   readonly metadata: GPUGraphOperationMetadata;
-  /** @deprecated Use `graph.add(gpuMultiplyAdd, props)` or `gpuMultiplyAdd.bind(props)`. */
+  /** @deprecated Use `graph.add(gpuMultiplyAdd, props)`. */
   constructor(
     /** Configured operands and destination for this multiply-add occurrence. */
     readonly props: {
@@ -79,7 +83,7 @@ export class GPUGraphDotProduct implements GPUGraphOperationInstance {
   readonly id: string;
   /** Diagnostic workload and resources available for inspection. */
   readonly metadata: GPUGraphOperationMetadata;
-  /** @deprecated Use `graph.add(gpuDotProduct, props)` or `gpuDotProduct.bind(props)`. */
+  /** @deprecated Use `graph.add(gpuDotProduct, props)`. */
   constructor(
     /** Configured vectors and scalar destination for this dot-product occurrence. */
     readonly props: {
@@ -123,11 +127,17 @@ export const gpuMultiplyAdd = {
   /** Float32 vector whose capacity follows the input vector. */
   outputs: {output: {...vector, capacityLike: 'input'}},
   /** Captures named bindings or logical handles for one vector multiply-add. */
-  bind({id, input, scale, addend, output}: GPUMultiplyAddProps): GPUGraphOperationInstance {
+  [gpuGraphOperationConfiguration]({
+    id,
+    input,
+    scale,
+    addend,
+    output
+  }: GPUMultiplyAddProps): GPUGraphOperationInstance {
     if (typeof input === 'string') {
       // Named bindings and compiler handles are separate authoring forms.
       assert(typeof scale === 'string' && typeof addend === 'string' && typeof output === 'string');
-      return bindOperation(
+      return createPortOperation(
         gpuMultiplyAdd,
         {input, scale, addend, output},
         id ?? `${output}-vector-madd`
@@ -174,11 +184,20 @@ export const gpuDotProduct = {
   /** One float32 scalar receiving the sum of the elementwise products. */
   outputs: {output: scalar},
   /** Captures named bindings or logical handles for one vector dot product. */
-  bind({id, left, right, output}: GPUDotProductProps): GPUGraphOperationInstance {
+  [gpuGraphOperationConfiguration]({
+    id,
+    left,
+    right,
+    output
+  }: GPUDotProductProps): GPUGraphOperationInstance {
     if (typeof left === 'string') {
       // Named bindings and compiler handles are separate authoring forms.
       assert(typeof right === 'string' && typeof output === 'string');
-      return bindOperation(gpuDotProduct, {left, right, output}, id ?? `${output}-dot-product`);
+      return createPortOperation(
+        gpuDotProduct,
+        {left, right, output},
+        id ?? `${output}-dot-product`
+      );
     }
     assert(typeof right !== 'string' && typeof output !== 'string');
     return new GPUGraphDotProduct({id, left, right, output});

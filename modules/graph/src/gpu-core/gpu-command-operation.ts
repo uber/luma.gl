@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUGraphOperation} from './gpu-operation-definition';
+import {type GPUGraphOperation, gpuGraphOperationConfiguration} from './gpu-operation-definition';
 import {assert, type TextureFormat} from '@luma.gl/core';
 import type {
   GPUCommandGraph,
@@ -42,7 +42,7 @@ export class GPUCommandOperation<Parameters = void> implements GPUGraphOperation
   readonly contract: GPUGraphOperationContract;
   readonly createNodes: GPUCommandProps<Parameters>['createNodes'];
 
-  /** @deprecated Use `graph.add(gpuCommand, props)` or `gpuCommand.bind(props)`. */
+  /** @deprecated Use `graph.add(gpuCommand, props)`. */
   constructor(props: GPUCommandProps<Parameters>) {
     this.id = props.id;
     this.ports = Object.freeze({...props.ports});
@@ -82,7 +82,9 @@ export const gpuCommand = {
    * Creates a reusable semantic step that invokes the supplied command lowering with resolved
    * graph resources.
    */
-  bind<Parameters = void>(props: GPUCommandProps<Parameters>): GPUCommandOperation<Parameters> {
+  [gpuGraphOperationConfiguration]<Parameters = void>(
+    props: GPUCommandProps<Parameters>
+  ): GPUCommandOperation<Parameters> {
     return new GPUCommandOperation<Parameters>(props);
   }
 } as const satisfies GPUGraphOperation;

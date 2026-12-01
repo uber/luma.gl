@@ -11,7 +11,10 @@ import {
 } from '../gpu-core/gpu-command-node';
 import {validateChunkViews} from '../gpu-core/gpu-chunk-utils';
 import {gpuCommand, type GPUCommandContext} from '../gpu-core/gpu-command-operation';
-import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
+import {
+  type GPUGraphOperation,
+  gpuGraphOperationConfiguration
+} from '../gpu-core/gpu-operation-definition';
 import {lowerDispatchCommand, getDispatchBufferBindings} from '../gpu-core/gpu-declarative-command';
 import {
   GPUCommandGraph,
@@ -272,7 +275,7 @@ export type GPUTraceTimeBucketsContributionProps = Omit<
 /** Produce fixed-size trace buckets from span columns and an optional selection mask. */
 export const gpuTraceTimeBuckets = {
   type: 'trace-time-buckets',
-  bind({
+  [gpuGraphOperationConfiguration]({
     id,
     startTimes,
     durations,
@@ -290,7 +293,7 @@ export const gpuTraceTimeBuckets = {
     assert(counts !== clippedDurations && outputs.every(name => !inputs.has(name)));
     const identifier = id ?? counts + '-trace-time-buckets';
     const domainBinding = typeof domain === 'string' ? domain : ([...domain] as const);
-    return gpuCommand.bind({
+    return gpuCommand[gpuGraphOperationConfiguration]({
       id: identifier,
       ports: Object.fromEntries([...inputs, ...outputs].map(name => [name, name])),
       contract: {
@@ -392,14 +395,21 @@ export type GPUTraceTimeWindowResult<View extends 'data' | 'vector' = 'data'> = 
 /** Select spans with positive overlap against the same domain used by trace time buckets. */
 export const gpuTraceTimeWindow = {
   type: 'trace-time-window',
-  bind({id, startTimes, durations, selection, domain, output}: GPUTraceTimeWindowProps) {
+  [gpuGraphOperationConfiguration]({
+    id,
+    startTimes,
+    durations,
+    selection,
+    domain,
+    output
+  }: GPUTraceTimeWindowProps) {
     const identifier = id ?? output + '-trace-time-window';
     const domainBinding = typeof domain === 'string' ? domain : ([...domain] as const);
     const floatInputs = [startTimes, durations, ...(typeof domain === 'string' ? [domain] : [])];
     const inputs = new Set([...floatInputs, ...(selection === undefined ? [] : [selection])]);
     // The output mask cannot overwrite any span or window input.
     assert(!inputs.has(output));
-    return gpuCommand.bind({
+    return gpuCommand[gpuGraphOperationConfiguration]({
       id: identifier,
       ports: Object.fromEntries([...inputs, output].map(name => [name, name])),
       contract: {

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUGraphOperation} from './gpu-operation-definition';
+import {type GPUGraphOperation, gpuGraphOperationConfiguration} from './gpu-operation-definition';
 import type {GPUCommandGraph} from './gpu-command-graph';
 import type {GPUCommandGraphRenderNode} from './gpu-command-node';
 
@@ -37,7 +37,7 @@ export class GPURenderOperation<Parameters = unknown> {
     graph: GPURenderOperationResources<Parameters>
   ) => readonly GPUCommandGraphRenderNode<Parameters>[];
 
-  /** @deprecated Use `graph.add(gpuRender, props)` or `gpuRender.bind(props)`. */
+  /** @deprecated Use `graph.add(gpuRender, props)`. */
   constructor(props: GPURenderProps<Parameters>) {
     this.id = props.id;
     this.createNodes = props.createNodes;
@@ -56,7 +56,9 @@ export const gpuRender = {
   /** Semantic discriminator for this operation in planning and diagnostics. */
   type: 'render-operation',
   /** Creates a semantic render step with its declared resources and render encoding callback. */
-  bind<Parameters = unknown>(props: GPURenderProps<Parameters>): GPURenderOperation<Parameters> {
+  [gpuGraphOperationConfiguration]<Parameters = unknown>(
+    props: GPURenderProps<Parameters>
+  ): GPURenderOperation<Parameters> {
     return new GPURenderOperation<Parameters>(props);
   }
 } as const satisfies GPUGraphOperation;

@@ -25,10 +25,9 @@ import {GPUGraph, gpuExpression, gpuCopy} from '@luma.gl/graph/gpu-graph';
 const graph = new GPUGraph();
 graph.addInput('factor', {type: 'scalar', format: 'float32'});
 graph.addState('positions', {type: 'vector', format: 'float32x2'});
-graph.add([
-  gpuExpression.bind({output: 'nextPositions', expression: 'positions * factor'}),
-  gpuCopy.bind({input: 'nextPositions', target: 'positions'})
-]);
+graph
+  .add(gpuExpression, {output: 'nextPositions', expression: 'positions * factor'})
+  .add(gpuCopy, {input: 'nextPositions', target: 'positions'});
 const compiledGraph = graph.compile(device, {outputs: ['positions']});
 
 // initialPositions is an initialized GPUVector. Its dimensions supply the state shape.

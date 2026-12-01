@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUGraphOperation} from './gpu-operation-definition';
+import {defineGPUGraphOperationFromClass} from './gpu-operation-definition';
 import {assert} from '@luma.gl/core';
 import {valueDescriptors, type GPUGraphVector} from './gpu-graph-value';
 import type {GPUGraphOperationInstance} from './gpu-operation';
@@ -50,7 +50,7 @@ export class GPUGraphGroupAggregation implements GPUGraphOperationInstance {
   readonly props: Readonly<GPUGroupAggregateProps>;
 
   /** Describe grouped reduction without allocating or reading GPU storage. */
-  /** @deprecated Use `graph.add(gpuGroupAggregate, props)` or `gpuGroupAggregate.bind(props)`. */
+  /** @deprecated Use `graph.add(gpuGroupAggregate, props)`. */
   constructor(props: GPUGroupAggregateProps) {
     // Dense group destinations must have positive integer cardinality.
     assert(
@@ -118,7 +118,7 @@ export class GPUGraphReduction implements GPUGraphOperationInstance {
   readonly props: Readonly<GPUReduceProps>;
 
   /** Describe a scalar reduction without allocating or reading GPU storage. */
-  /** @deprecated Use `graph.add(gpuReduce, props)` or `gpuReduce.bind(props)`. */
+  /** @deprecated Use `graph.add(gpuReduce, props)`. */
   constructor(props: GPUReduceProps) {
     this.id = props.id ?? `${getGPUOperationValueName(props.output)}-reduction`;
     this.props = Object.freeze({...props});
@@ -153,21 +153,10 @@ export class GPUGraphReduction implements GPUGraphOperationInstance {
 }
 
 /** Describe a reduction over a named vector. */
-export const gpuReduce = {
-  /** Semantic discriminator for this operation in planning and diagnostics. */
-  type: 'reduction',
-  /** Captures the input, destination, and reduction settings in a semantic step. */
-  bind(props: GPUReduceProps): GPUGraphReduction {
-    return new GPUGraphReduction(props);
-  }
-} as const satisfies GPUGraphOperation;
+export const gpuReduce = defineGPUGraphOperationFromClass('reduction', GPUGraphReduction);
 
 /** Describe a per-group vector aggregation. */
-export const gpuGroupAggregate = {
-  /** Semantic discriminator for this operation in planning and diagnostics. */
-  type: 'group-aggregation',
-  /** Captures the input, grouping keys, outputs, and aggregation settings in a semantic step. */
-  bind(props: GPUGroupAggregateProps): GPUGraphGroupAggregation {
-    return new GPUGraphGroupAggregation(props);
-  }
-} as const satisfies GPUGraphOperation;
+export const gpuGroupAggregate = defineGPUGraphOperationFromClass(
+  'group-aggregation',
+  GPUGraphGroupAggregation
+);

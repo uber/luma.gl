@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUGraphOperation} from './gpu-operation-definition';
+import {defineGPUGraphOperationFromClass} from './gpu-operation-definition';
 import type {GPUGraphOperationContract} from './gpu-operation-contract';
 import type {GPUGraphOperationInstance, GPUGraphOperationMetadata} from './gpu-operation';
 import type {GPUGraphScalar} from './gpu-graph-value';
@@ -39,7 +39,7 @@ export class GPUGraphScalarOperation implements GPUGraphOperationInstance {
   /** Diagnostic metadata supplied for this scalar operation. */
   readonly metadata: GPUGraphOperationMetadata;
 
-  /** @deprecated Use `gpuScalarArithmetic` or `gpuScalarCompare` with graph.add() or .bind(). */
+  /** @deprecated Use `gpuScalarArithmetic` or `gpuScalarCompare` with graph.add(). */
   constructor(props: {
     /** Optional operation occurrence ID. */
     id?: string;
@@ -79,14 +79,10 @@ export type GPUScalarArithmeticProps = {
 };
 
 /** Semantic operation definition for arithmetic on logical graph scalars. */
-export const gpuScalarArithmetic = {
-  /** Semantic discriminator for this operation in planning and diagnostics. */
-  type: 'scalar-operation',
-  /** Creates a scalar arithmetic step using the configured operator, operands, and destination. */
-  bind(props: GPUScalarArithmeticProps): GPUGraphScalarOperation {
-    return new GPUGraphScalarOperation(props);
-  }
-} as const satisfies GPUGraphOperation;
+export const gpuScalarArithmetic = defineGPUGraphOperationFromClass(
+  'scalar-operation',
+  GPUGraphScalarOperation
+);
 
 /** Configuration for {@link gpuScalarCompare}. */
 export type GPUScalarCompareProps = {
@@ -98,17 +94,10 @@ export type GPUScalarCompareProps = {
 };
 
 /** Semantic operation definition for comparing logical graph scalars. */
-export const gpuScalarCompare = {
-  /** Semantic discriminator for this operation in planning and diagnostics. */
-  type: 'scalar-operation',
-  /**
-   * Creates a scalar comparison step that writes its predicate result to the configured
-   * destination.
-   */
-  bind(props: GPUScalarCompareProps): GPUGraphScalarOperation {
-    return new GPUGraphScalarOperation(props);
-  }
-} as const satisfies GPUGraphOperation;
+export const gpuScalarCompare = defineGPUGraphOperationFromClass(
+  'scalar-operation',
+  GPUGraphScalarOperation
+);
 
 function validateScalarOperation(operation: GPUGraphScalarOperation): void {
   const unary = operation.operation === 'copy' || operation.operation === 'sqrt';

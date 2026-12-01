@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {composite, GPUGraph} from './gpu-graph';
+import {GPUGraph} from './gpu-graph';
 import {gpuScalarLiteral} from './gpu-semantic-state-operation';
 import {gpuScalarArithmetic, gpuScalarCompare} from './gpu-semantic-scalar-operation';
 import {gpuDotProduct, gpuMultiplyAdd} from './gpu-semantic-vector-operation';
 import {GPUGraphCSRMatrix, gpuSparseMatVec} from './gpu-semantic-spmv';
 import type {GPUSpMVRowStatistics} from './gpu-spmv-strategy';
 
-/** Builds a complete backend-independent convergence-controlled conjugate-gradient program. */
+/** Builds a complete backend-independent convergence-controlled conjugate-gradient graph. */
 export function createGPUConjugateGradientGraph(props: {
   id?: string;
   size: number;
@@ -28,16 +28,16 @@ export function createGPUConjugateGradientGraph(props: {
   if (!Number.isFinite(props.toleranceSquared) || !(props.toleranceSquared > 0))
     throw new Error(`${id} toleranceSquared must be positive`);
   const n = props.size,
-    program = new GPUGraph({id});
-  const rowOffsets = program.compiler.vector(`${id}-row-offsets`, 'uint32', n + 1, {
+    graph = new GPUGraph({id});
+  const rowOffsets = graph.compiler.vector(`${id}-row-offsets`, 'uint32', n + 1, {
       external: true
     }),
-    columnIndices = program.compiler.vector(`${id}-column-indices`, 'uint32', props.nonZeros, {
+    columnIndices = graph.compiler.vector(`${id}-column-indices`, 'uint32', props.nonZeros, {
       external: true
     }),
-    values = program.compiler.vector(`${id}-values`, 'float32', props.nonZeros, {external: true}),
-    rhs = program.compiler.vector(`${id}-rhs`, 'float32', n, {external: true}),
-    solution = program.compiler.vector(`${id}-x`, 'float32', n, {external: true});
+    values = graph.compiler.vector(`${id}-values`, 'float32', props.nonZeros, {external: true}),
+    rhs = graph.compiler.vector(`${id}-rhs`, 'float32', n, {external: true}),
+    solution = graph.compiler.vector(`${id}-x`, 'float32', n, {external: true});
   const matrix = new GPUGraphCSRMatrix({
     id: `${id}-matrix`,
     rows: n,
@@ -47,133 +47,129 @@ export function createGPUConjugateGradientGraph(props: {
     values,
     statistics: props.statistics
   });
-  const ax = program.compiler.vector(`${id}-ax`, 'float32', n),
-    residual = program.compiler.vector(`${id}-r`, 'float32', n),
-    search = program.compiler.vector(`${id}-p`, 'float32', n),
-    q = program.compiler.vector(`${id}-q`, 'float32', n);
-  const rr = program.compiler.scalar(`${id}-rr`, 'float32'),
-    pq = program.compiler.scalar(`${id}-pq`, 'float32'),
-    alpha = program.compiler.scalar(`${id}-alpha`, 'float32'),
-    newRR = program.compiler.scalar(`${id}-new-rr`, 'float32'),
-    beta = program.compiler.scalar(`${id}-beta`, 'float32'),
-    negAlpha = program.compiler.scalar(`${id}-neg-alpha`, 'float32'),
-    minusOne = program.compiler.scalar(`${id}-minus-one`, 'float32'),
-    tolerance = program.compiler.scalar(`${id}-tolerance-squared`, 'float32'),
-    active = program.compiler.scalar(`${id}-active`, 'uint32'),
-    zero = program.compiler.scalar(`${id}-zero`, 'float32'),
-    breakdown = program.compiler.scalar(`${id}-breakdown`, 'uint32');
-  program.add([
-    gpuScalarLiteral.bind({output: minusOne, value: -1}),
-    gpuScalarLiteral.bind({output: tolerance, value: props.toleranceSquared}),
-    gpuScalarLiteral.bind({output: zero, value: 0}),
-    gpuScalarLiteral.bind({output: breakdown, value: 0}),
-    gpuSparseMatVec.bind({id: `${id}-initial-spmv`, matrix, vector: solution, output: ax}),
-    gpuMultiplyAdd.bind({
+  const ax = graph.compiler.vector(`${id}-ax`, 'float32', n),
+    residual = graph.compiler.vector(`${id}-r`, 'float32', n),
+    search = graph.compiler.vector(`${id}-p`, 'float32', n),
+    q = graph.compiler.vector(`${id}-q`, 'float32', n);
+  const rr = graph.compiler.scalar(`${id}-rr`, 'float32'),
+    pq = graph.compiler.scalar(`${id}-pq`, 'float32'),
+    alpha = graph.compiler.scalar(`${id}-alpha`, 'float32'),
+    newRR = graph.compiler.scalar(`${id}-new-rr`, 'float32'),
+    beta = graph.compiler.scalar(`${id}-beta`, 'float32'),
+    negAlpha = graph.compiler.scalar(`${id}-neg-alpha`, 'float32'),
+    minusOne = graph.compiler.scalar(`${id}-minus-one`, 'float32'),
+    tolerance = graph.compiler.scalar(`${id}-tolerance-squared`, 'float32'),
+    active = graph.compiler.scalar(`${id}-active`, 'uint32'),
+    zero = graph.compiler.scalar(`${id}-zero`, 'float32'),
+    breakdown = graph.compiler.scalar(`${id}-breakdown`, 'uint32');
+  graph
+    .add(gpuScalarLiteral, {output: minusOne, value: -1})
+    .add(gpuScalarLiteral, {output: tolerance, value: props.toleranceSquared})
+    .add(gpuScalarLiteral, {output: zero, value: 0})
+    .add(gpuScalarLiteral, {output: breakdown, value: 0})
+    .add(gpuSparseMatVec, {id: `${id}-initial-spmv`, matrix, vector: solution, output: ax})
+    .add(gpuMultiplyAdd, {
       id: `${id}-initial-residual`,
       input: ax,
       scale: minusOne,
       addend: rhs,
       output: residual
-    }),
-    gpuMultiplyAdd.bind({
+    })
+    .add(gpuMultiplyAdd, {
       id: `${id}-initial-search`,
       input: ax,
       scale: minusOne,
       addend: rhs,
       output: search
-    }),
-    gpuDotProduct.bind({id: `${id}-rr0`, left: residual, right: residual, output: rr}),
-    gpuScalarCompare.bind({
+    })
+    .add(gpuDotProduct, {id: `${id}-rr0`, left: residual, right: residual, output: rr})
+    .add(gpuScalarCompare, {
       id: `${id}-initial-active`,
       operation: 'greater-than',
       left: rr,
       right: tolerance,
       output: active
+    });
+  const body = graph
+    .createScope({id: `${id}-iteration`})
+    .add(gpuSparseMatVec, {id: `${id}-spmv`, matrix, vector: search, output: q})
+    .add(gpuDotProduct, {id: `${id}-pq`, left: search, right: q, output: pq})
+    .add(gpuScalarCompare, {
+      id: `${id}-breakdown`,
+      operation: 'less-than-or-equal',
+      left: pq,
+      right: zero,
+      output: breakdown
     })
-  ]);
-  const body = composite.bind(
-    [
-      gpuSparseMatVec.bind({id: `${id}-spmv`, matrix, vector: search, output: q}),
-      gpuDotProduct.bind({id: `${id}-pq`, left: search, right: q, output: pq}),
-      gpuScalarCompare.bind({
-        id: `${id}-breakdown`,
-        operation: 'less-than-or-equal',
-        left: pq,
-        right: zero,
-        output: breakdown
-      }),
-      gpuScalarCompare.bind({
-        id: `${id}-curvature-active`,
-        operation: 'greater-than',
-        left: pq,
-        right: zero,
-        output: active
-      }),
-      gpuScalarArithmetic.bind({
-        id: `${id}-alpha`,
-        operation: 'divide',
-        left: rr,
-        right: pq,
-        output: alpha
-      }),
-      gpuMultiplyAdd.bind({
-        id: `${id}-x-update`,
-        input: search,
-        scale: alpha,
-        addend: solution,
-        output: solution
-      }),
-      gpuScalarArithmetic.bind({
-        id: `${id}-neg-alpha`,
-        operation: 'multiply',
-        left: alpha,
-        right: minusOne,
-        output: negAlpha
-      }),
-      gpuMultiplyAdd.bind({
-        id: `${id}-r-update`,
-        input: q,
-        scale: negAlpha,
-        addend: residual,
-        output: residual
-      }),
-      gpuDotProduct.bind({
-        id: `${id}-new-rr`,
-        left: residual,
-        right: residual,
-        output: newRR
-      }),
-      gpuScalarArithmetic.bind({
-        id: `${id}-beta`,
-        operation: 'divide',
-        left: newRR,
-        right: rr,
-        output: beta
-      }),
-      gpuMultiplyAdd.bind({
-        id: `${id}-p-update`,
-        input: search,
-        scale: beta,
-        addend: residual,
-        output: search
-      }),
-      gpuScalarArithmetic.bind({
-        id: `${id}-rr-copy`,
-        operation: 'copy',
-        left: newRR,
-        output: rr
-      }),
-      gpuScalarCompare.bind({
-        id: `${id}-active`,
-        operation: 'greater-than',
-        left: rr,
-        right: tolerance,
-        output: active
-      })
-    ],
-    {id: `${id}-iteration`}
-  );
-  program.loop(
+    .add(gpuScalarCompare, {
+      id: `${id}-curvature-active`,
+      operation: 'greater-than',
+      left: pq,
+      right: zero,
+      output: active
+    })
+    .add(gpuScalarArithmetic, {
+      id: `${id}-alpha`,
+      operation: 'divide',
+      left: rr,
+      right: pq,
+      output: alpha
+    })
+    .add(gpuMultiplyAdd, {
+      id: `${id}-x-update`,
+      input: search,
+      scale: alpha,
+      addend: solution,
+      output: solution
+    })
+    .add(gpuScalarArithmetic, {
+      id: `${id}-neg-alpha`,
+      operation: 'multiply',
+      left: alpha,
+      right: minusOne,
+      output: negAlpha
+    })
+    .add(gpuMultiplyAdd, {
+      id: `${id}-r-update`,
+      input: q,
+      scale: negAlpha,
+      addend: residual,
+      output: residual
+    })
+    .add(gpuDotProduct, {
+      id: `${id}-new-rr`,
+      left: residual,
+      right: residual,
+      output: newRR
+    })
+    .add(gpuScalarArithmetic, {
+      id: `${id}-beta`,
+      operation: 'divide',
+      left: newRR,
+      right: rr,
+      output: beta
+    })
+    .add(gpuMultiplyAdd, {
+      id: `${id}-p-update`,
+      input: search,
+      scale: beta,
+      addend: residual,
+      output: search
+    })
+    .add(gpuScalarArithmetic, {
+      id: `${id}-rr-copy`,
+      operation: 'copy',
+      left: newRR,
+      output: rr
+    })
+    .add(gpuScalarCompare, {
+      id: `${id}-active`,
+      operation: 'greater-than',
+      left: rr,
+      right: tolerance,
+      output: active
+    });
+  graph.loop(
     {
       id: `${id}-loop`,
       predicate: {
@@ -185,10 +181,10 @@ export function createGPUConjugateGradientGraph(props: {
       maximumIterations: props.maxIterations,
       minimumIterations: 0
     },
-    scope => scope.add(body)
+    body
   );
   return {
-    program,
+    program: graph,
     matrix,
     rowOffsets,
     columnIndices,

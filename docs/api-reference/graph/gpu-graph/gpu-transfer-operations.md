@@ -12,15 +12,14 @@ own results. Import them from `@luma.gl/graph`.
 import {GPUGraph, gpuUpload, gpuCopy, gpuExpression} from '@luma.gl/graph/gpu-graph';
 
 const graph = new GPUGraph(); // Or new GPUSimpleGraph() for WebGL/WebGPU.
-graph.add([
-  gpuUpload.bind({
+graph
+  .add(gpuUpload, {
     output: 'positions',
     format: 'float32x2',
     data: new Float32Array([1, 2, 3, 4])
-  }),
-  gpuExpression.bind({output: 'scaled', expression: 'positions * 2'}),
-  gpuCopy.bind({input: 'scaled', output: 'result'})
-]);
+  })
+  .add(gpuExpression, {output: 'scaled', expression: 'positions * 2'})
+  .add(gpuCopy, {input: 'scaled', output: 'result'});
 const compiledGraph = graph.compile(device);
 const {result} = await compiledGraph.run({});
 // Use result, then release it. Each run produces independent storage.

@@ -20,7 +20,7 @@ import {GPUSimpleGraph} from '@luma.gl/graph/gpu-simple-graph';
 const graph = useSimpleGraph ? new GPUSimpleGraph() : new GPUGraph();
 graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
 graph.addInput('gain', {type: 'scalar', format: 'float32'});
-graph.add(gpuDrawFullscreen.bind({
+graph.add(gpuDrawFullscreen, {
   inputs: {imageTexture: 'image'},
   samplers: {imageSampler: {minFilter: 'nearest', magFilter: 'nearest'}},
   parameters: {gain: 'gain'},
@@ -35,7 +35,7 @@ fn shade(textureCoordinates: vec2<f32>) -> vec4<f32> {
   let color = textureSample(imageTexture, imageSampler, textureCoordinates);
   return vec4<f32>(color.rgb * parameters.gain, color.a);
 }`
-}));
+});
 
 const compiledGraph = graph.compile(device, {outputs: {result: {type: 'texture', format: 'rgba8unorm'}}});
 const {result} = await compiledGraph.run({inputs: {image: sourceTexture, gain: 0.5}});
@@ -91,7 +91,7 @@ them as `parameters.field`, with corresponding WGSL `f32`, `i32`, or `u32` types
 scalars in `run({inputs: ...})` or `prepare({inputs: ...})`.
 
 A parameter may also reference a scalar produced by an earlier operation. For example, add
-`gpuExpression.bind({output: 'effectiveGain', expression: 'gain * 2'})` before the pass,
+`graph.add(gpuExpression, {output: 'effectiveGain', expression: 'gain * 2'})` before the pass,
 then use `parameters: {gain: 'effectiveGain'}`. Both executors transfer that scalar on the GPU,
 without readback. Each invocation has independent parameter storage.
 

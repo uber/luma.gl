@@ -55,7 +55,7 @@ for (const [source, message] of [
     graph.compiler.vector('positions', 'float32x3');
     graph.compiler.vector('ids', 'uint32x2');
     graph.compiler.vector('output', 'float32x4');
-    graph.add(gpuExpression.bind({id: 'build-row', output: 'output', expression: source}));
+    graph.add(gpuExpression, {id: 'build-row', output: 'output', expression: source});
     expect(() => new GPUExpressionProgram(graph)).toThrow(message);
     expect(() => new GPUExpressionProgram(graph)).toThrow('build-row:');
   });

@@ -17,7 +17,7 @@ import {GPUGraph, gpuCopy} from '@luma.gl/graph/gpu-graph';
 const graph = new GPUGraph();
 // Alternatively: new GPUSimpleGraph(), imported from @luma.gl/graph/gpu-simple-graph.
 graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
-graph.add(gpuCopy.bind({input: 'image', output: 'result'}));
+graph.add(gpuCopy, {input: 'image', output: 'result'});
 
 const compiledGraph = graph.compile(device, {outputs: {result: {type: 'texture', format: 'rgba8unorm'}}});
 const {result} = await compiledGraph.run({inputs: {image: sourceTexture}});

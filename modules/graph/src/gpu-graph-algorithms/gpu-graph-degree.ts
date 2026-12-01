@@ -3,7 +3,10 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 // SPDX-FileComment: Independently implemented for WebGPU; inspired by NVIDIA RAPIDS cuGraph.
 
-import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
+import {
+  type GPUGraphOperation,
+  gpuGraphOperationConfiguration
+} from '../gpu-core/gpu-operation-definition';
 import {gpuCommand} from '../gpu-core/gpu-command-operation';
 import {assert, type Buffer} from '@luma.gl/core';
 import {DynamicBuffer} from '@luma.gl/core/dynamic';
@@ -199,7 +202,7 @@ export type GPUVertexDegreeProps = {offsets: string; output: string; vertexCount
 /** Count outgoing or incoming edges according to the supplied CSR orientation. */
 export const namedVertexDegree = {
   type: 'vertex-degree',
-  bind({offsets, output, vertexCount}: GPUVertexDegreeProps) {
+  [gpuGraphOperationConfiguration]({offsets, output, vertexCount}: GPUVertexDegreeProps) {
     assert(
       offsets !== output &&
         Number.isSafeInteger(vertexCount) &&
@@ -207,7 +210,7 @@ export const namedVertexDegree = {
         vertexCount < 0xffffffff
     );
     const id = output + '-vertex-degree';
-    return gpuCommand.bind({
+    return gpuCommand[gpuGraphOperationConfiguration]({
       id,
       ports: {offsets, output},
       contract: {

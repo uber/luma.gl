@@ -65,13 +65,11 @@ for (const [backend, getDevice] of [
       graph.compiler.vector('offset', 'float32');
       graph.compiler.vector('transformed', 'float32');
       graph.compiler.vector('output', 'float32');
-      graph.add(
-        gpuExpression.bind({
-          output: 'transformed',
-          expression: 'positions * scale + offset'
-        })
-      );
-      graph.add(gpuExpression.bind({output: 'output', expression: '-transformed / 2 - 1'}));
+      graph.add(gpuExpression, {
+        output: 'transformed',
+        expression: 'positions * scale + offset'
+      });
+      graph.add(gpuExpression, {output: 'output', expression: '-transformed / 2 - 1'});
       const compiled = graph.compile<{output: GPUVector}>(device, {outputs: ['output']});
       expect(compiled.supportsCallerOwnedEncoding).toBe(kind === 'full');
       const createShader = vi.spyOn(device, 'createShader');
@@ -122,7 +120,7 @@ test('expression output feeds a full-graph WebGPU operation in the same submissi
   const transformed = graph.compiler.vector('transformed', 'float32');
   const output = graph.compiler.vector('output', 'float32');
   const scale = graph.compiler.scalar('scale', 'float32');
-  graph.add(gpuExpression.bind({output: 'transformed', expression: 'input * scale'}));
+  graph.add(gpuExpression, {output: 'transformed', expression: 'input * scale'});
   graph.add(new GPUGraphVectorMADD({input: transformed, scale, addend: input, output}));
   const compiled = graph.compile<{output: GPUVector}>(device, {outputs: ['output']});
   const source = makeVector(device, [[1, 2], [3]]);
@@ -150,8 +148,8 @@ for (const kind of ['simple', 'full'] as const) {
     graph.compiler.scalar('scale', 'float32');
     graph.compiler.scalar('factor', 'float32');
     graph.compiler.vector('output', 'float32');
-    graph.add(gpuExpression.bind({output: 'factor', expression: 'scale + 1'}));
-    graph.add(gpuExpression.bind({output: 'output', expression: 'input * factor + offset'}));
+    graph.add(gpuExpression, {output: 'factor', expression: 'scale + 1'});
+    graph.add(gpuExpression, {output: 'output', expression: 'input * factor + offset'});
     const compiled = graph.compile<Record<'factor' | 'output', GPUVector>>(device, {
       outputs: ['factor', 'output']
     });
@@ -193,7 +191,7 @@ for (const kind of ['simple', 'full'] as const) {
     const graph = kind === 'simple' ? new GPUSimpleGraph() : new GPUGraph();
     graph.compiler.vector('input', 'float32');
     graph.compiler.vector('output', 'float32');
-    graph.add(gpuExpression.bind({output: 'output', expression: '-input'}));
+    graph.add(gpuExpression, {output: 'output', expression: '-input'});
     const compiled = graph.compile<Record<string, GPUVector>>(device);
     const input = makeVector(device, [[0, 1]]);
     try {
@@ -215,7 +213,7 @@ test('WebGL scalar output targets preserve prefix bytes and their requested offs
   const graph = new GPUSimpleGraph();
   graph.compiler.scalar('scale', 'float32');
   graph.compiler.scalar('output', 'float32');
-  graph.add(gpuExpression.bind({output: 'output', expression: 'scale + 1'}));
+  graph.add(gpuExpression, {output: 'output', expression: 'scale + 1'});
   const compiled = graph.compile(device);
   const target = makeVector(device, [[0]], 3);
   try {
@@ -240,7 +238,7 @@ test('GPU-produced dot-product scalars feed expressions without dummy input bind
   const total = graph.compiler.scalar('total', 'float32');
   graph.compiler.vector('output', 'float32');
   graph.add(new GPUGraphDotProduct({left: input, right: input, output: total}));
-  graph.add(gpuExpression.bind({output: 'output', expression: 'input * total'}));
+  graph.add(gpuExpression, {output: 'output', expression: 'input * total'});
   const compiled = graph.compile<Record<'total' | 'output', GPUVector>>(device, {
     outputs: ['total', 'output']
   });
@@ -279,7 +277,7 @@ for (const fixed of [false, true]) {
     const intermediate = graph.compiler.vector('intermediate', 'float32', fixed ? 3 : undefined);
     graph.compiler.vector('output', 'float32');
     graph.add(new GPUGraphVectorMADD({input, scale, addend: input, output: intermediate}));
-    graph.add(gpuExpression.bind({output: 'output', expression: 'intermediate + 1'}));
+    graph.add(gpuExpression, {output: 'output', expression: 'intermediate + 1'});
     const compiled = graph.compile<Record<'intermediate' | 'output', GPUVector>>(device, {
       outputs: ['intermediate', 'output']
     });
@@ -308,7 +306,7 @@ for (const kind of ['simple', 'full'] as const) {
     const graph = kind === 'simple' ? new GPUSimpleGraph() : new GPUGraph();
     graph.compiler.vector('input', 'float32');
     graph.compiler.vector('output', 'float32');
-    graph.add(gpuExpression.bind({output: 'output', expression: 'input + 1'}));
+    graph.add(gpuExpression, {output: 'output', expression: 'input + 1'});
     const compiled = graph.compile(device);
     const input = makeVector(device, [
       [1, 2],
@@ -349,7 +347,7 @@ for (const kind of ['simple', 'full'] as const) {
     const graph = kind === 'simple' ? new GPUSimpleGraph() : new GPUGraph();
     graph.compiler.vector('input', 'float32');
     graph.compiler.vector('output', 'float32');
-    graph.add(gpuExpression.bind({output: 'output', expression: 'input + 100000000000000000000'}));
+    graph.add(gpuExpression, {output: 'output', expression: 'input + 100000000000000000000'});
     const compiled = graph.compile<Record<string, GPUVector>>(device);
     const input = makeVector(device, [[0, 1]]);
     try {
@@ -413,7 +411,7 @@ for (const backend of ['webgl-simple', 'webgpu-simple', 'webgpu-full'] as const)
       graph.compiler.vector('input', 'float32');
       graph.compiler.scalar('scale', 'float32');
       graph.compiler.vector('output', 'float32');
-      graph.add(gpuExpression.bind({output: 'output', expression}));
+      graph.add(gpuExpression, {output: 'output', expression});
       const compiled = graph.compile<Record<string, GPUVector>>(device);
       const input = makeVector(device, [[0, 1]]);
       try {

@@ -6,9 +6,11 @@ import {assert, Texture, type TextureFormatColor} from '@luma.gl/core';
 import {
   gpuCommand,
   gpuCommandGraphContribution,
+  gpuGraphOperationConfiguration,
   GPURenderInputs,
   gpuRender,
   type GPUCommandContext,
+  type GPUCommandOperation,
   type GPUCommandGraph,
   type GPUCommandGraphComputeNode,
   type GPUCommandGraphContribution,
@@ -16,6 +18,7 @@ import {
   type GPUCommandGraphNodeProducer,
   type GPUCommandGraphRenderNode,
   type GPURenderOperationResources,
+  type GPURenderOperation,
   type GPUGraph,
   type GPUGraphTextureDescriptor,
   type GPUGraphOperation,
@@ -154,12 +157,12 @@ export type GPUGraphEffectsResult = {
 /** Apply an effect stack in a named graph or a command graph. */
 export const gpuEffects = {
   type: 'effects',
-  bind<Options extends readonly unknown[]>(
+  [gpuGraphOperationConfiguration]<Options extends readonly unknown[]>(
     props: GPUEffectOperationProps<Options>
-  ): ReturnType<typeof gpuCommand.bind<void>> {
+  ): GPUCommandOperation<void> {
     const operation = new GPUEffectOperation({...props});
     const contract = operation.contract;
-    return gpuCommand.bind({
+    return gpuCommand[gpuGraphOperationConfiguration]({
       id: operation.id,
       ports: Object.fromEntries(
         contract.values.map(({value}) => {
@@ -254,10 +257,10 @@ export type EffectRenderOperationProps<Options extends readonly unknown[]> = Pic
 /** Builds a portable render operation using the fragment implementations of the effects. */
 export function createEffectRenderOperation<Options extends readonly unknown[]>(
   props: EffectRenderOperationProps<Options>
-): ReturnType<typeof gpuRender.bind<void>> {
+): GPURenderOperation<void> {
   const {id, input, output, bindings, uniforms, flipY} = props;
   const effects = planEffectOccurrences<Options, Texture>(props.effects);
-  return gpuRender.bind({
+  return gpuRender[gpuGraphOperationConfiguration]<void>({
     id,
     createNodes: graph => {
       const borrowed = new Map<Texture, GPUGraphTextureView>();

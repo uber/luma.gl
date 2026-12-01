@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {gpuGraphOperationConfiguration} from '../../src/gpu-core/gpu-operation-definition';
 import {expect, test} from 'vitest';
 import {Buffer} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
@@ -51,14 +52,14 @@ for (const operation of ['count', 'sum', 'min', 'max', 'mean'] as const) {
     program.addInput('mask', {type: 'vector', format: 'uint32'});
     program.add(
       operation === 'count'
-        ? gpuGroupAggregate.bind({
+        ? gpuGroupAggregate[gpuGraphOperationConfiguration]({
             keys: 'keys',
             mask: 'mask',
             output: 'groups',
             groupCount: 3,
             operation
           })
-        : gpuGroupAggregate.bind({
+        : gpuGroupAggregate[gpuGraphOperationConfiguration]({
             keys: 'keys',
             values: 'weights',
             mask: 'mask',
@@ -67,7 +68,7 @@ for (const operation of ['count', 'sum', 'min', 'max', 'mean'] as const) {
             operation
           })
     );
-    program.add(gpuReduce.bind({input: 'groups', output: 'extent', operation: 'extent'}));
+    program.add(gpuReduce, {input: 'groups', output: 'extent', operation: 'extent'});
     const compiled = program.compile<Record<'groups' | 'extent', GPUVector>>(device, {
       outputs: ['groups', 'extent']
     });
@@ -136,15 +137,14 @@ test('semantic aggregation reuses borrowed destinations and resets them between 
   const program = new GPUGraph();
   program.addInput('keys', {type: 'vector', format: 'uint32'});
   program.addInput('mask', {type: 'vector', format: 'uint32'});
-  program.add([
-    gpuGroupAggregate.bind({
+  program
+    .add(gpuGroupAggregate, {
       keys: 'keys',
       output: 'counts',
       groupCount: 2,
       operation: 'count'
-    }),
-    gpuReduce.bind({input: 'counts', mask: 'mask', output: 'selected', operation: 'sum'})
-  ]);
+    })
+    .add(gpuReduce, {input: 'counts', mask: 'mask', output: 'selected', operation: 'sum'});
   const compiled = program.compile<Record<'counts' | 'selected', GPUVector>>(device, {
     outputs: ['counts', 'selected']
   });
@@ -221,13 +221,17 @@ for (const enabled of [0, 1]) {
       new GPUConditionalOperation({
         predicate: {id: 'enabled', source: 'gpu', value: active},
         body: [
-          gpuGroupAggregate.bind({
+          gpuGroupAggregate[gpuGraphOperationConfiguration]({
             keys: 'keys',
             values: 'values',
             output: 'groups',
             operation: 'sum'
           }),
-          gpuReduce.bind({input: 'groups', output: 'extent', operation: 'extent'})
+          gpuReduce[gpuGraphOperationConfiguration]({
+            input: 'groups',
+            output: 'extent',
+            operation: 'extent'
+          })
         ]
       })
     ]);

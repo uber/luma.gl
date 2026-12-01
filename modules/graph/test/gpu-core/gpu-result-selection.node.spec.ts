@@ -7,11 +7,11 @@ import {NullDevice} from '@luma.gl/core/test-utils';
 import type {Device, Texture, TextureView} from '@luma.gl/core';
 import {
   GPUGraph,
-  bindOperation,
+  defineGPUGraphOperation,
+  gpuGraphOperationConfiguration,
   gpuCompact,
   gpuExpression,
   gpuUpload,
-  composite,
   type GPUGraphOutput,
   type GPUGraphOutputs,
   type GPUGraphResultSelection
@@ -24,7 +24,7 @@ test('checked output selection validates resolved results', () => {
   const graph = new GPUGraph();
   graph.addInput('source', {type: 'vector', format: 'float32x2'});
   graph.addInput('image', {type: 'texture', format: 'rgba8unorm'});
-  graph.add(gpuExpression.bind({output: 'lengths', expression: 'length(source)'}));
+  graph.add(gpuExpression, {output: 'lengths', expression: 'length(source)'});
   const lengths = {type: 'vector', format: 'float32'} as const;
   const image = {type: 'texture', format: 'rgba8unorm'} as const;
   expect(new GPUExpressionProgram(graph, {outputs: {lengths, image}}).outputs).toEqual([
@@ -50,21 +50,22 @@ test('checked output selection validates resolved results', () => {
   ).toThrow(/image/);
 });
 
-test('graph.add binds definitions with no required arguments and preserves bound steps', () => {
+test('graph.add configures definitions with no required arguments and preserves configured steps', () => {
   const graph = new GPUGraph();
-  const parameterless = {
-    type: 'fixed',
-    bind: () => gpuExpression.bind({output: 'fixed', expression: 'input + 1'})
-  };
-  const defaulted = {
-    type: 'defaulted',
-    bind: (expression = 'input + 2') => gpuExpression.bind({output: 'defaulted', expression})
-  };
-  const bound = gpuExpression.bind({output: 'explicit', expression: 'input + 3'});
+  const parameterless = defineGPUGraphOperation('fixed', () =>
+    gpuExpression[gpuGraphOperationConfiguration]({output: 'fixed', expression: 'input + 1'})
+  );
+  const defaulted = defineGPUGraphOperation('defaulted', (expression = 'input + 2') =>
+    gpuExpression[gpuGraphOperationConfiguration]({output: 'defaulted', expression})
+  );
+  const bound = gpuExpression[gpuGraphOperationConfiguration]({
+    output: 'explicit',
+    expression: 'input + 3'
+  });
   graph.add(parameterless).add(defaulted).add(bound);
   expect(graph.operations.map(operation => 'id' in operation && operation.id)).toEqual([
-    parameterless.bind().id,
-    defaulted.bind().id,
+    parameterless[gpuGraphOperationConfiguration]().id,
+    defaulted[gpuGraphOperationConfiguration]().id,
     bound.id
   ]);
   expect(graph.operations[2]).toBe(bound);
@@ -125,7 +126,10 @@ test('each compilation captures one operation contract and supports retrying a s
   const device = new NullDevice({});
   const graph = new GPUSimpleGraph();
   graph.addInput('value', {type: 'scalar', format: 'float32'});
-  const operation = gpuExpression.bind({output: 'scaled', expression: 'value * 2'});
+  const operation = gpuExpression[gpuGraphOperationConfiguration]({
+    output: 'scaled',
+    expression: 'value * 2'
+  });
   const contract = vi.spyOn(operation, 'contract', 'get');
   graph.add(operation);
   try {
@@ -189,11 +193,12 @@ export function checkTargetTypes(
 /** Compile-only assertions for the two-argument authoring form. */
 export function checkCompactionBindingTypes(graph: GPUGraph) {
   graph.add(gpuCompact, {input: 'rows', flags: 'mask', output: 'selected', count: 'length'});
-  bindOperation(gpuCompact, {input: 'rows', flags: 'mask', output: 'rowsOut', count: 'length'});
+  const scope = graph.createScope();
+  scope.add(gpuCompact, {input: 'rows', flags: 'mask', output: 'rowsOut', count: 'length'});
   // @ts-expect-error A nested step requires every output port.
-  bindOperation(gpuCompact, {input: 'rows', flags: 'mask', output: 'rowsOut'});
-  // @ts-expect-error Configured definitions use their own bind method.
-  bindOperation(gpuExpression, {});
+  scope.add(gpuCompact, {input: 'rows', flags: 'mask', output: 'rowsOut'});
+  // @ts-expect-error Configured definitions require their declared props.
+  scope.add(gpuExpression, {});
   // @ts-expect-error count is a required output port
   graph.add(gpuCompact, {input: 'rows', flags: 'mask', output: 'selected'});
   // @ts-expect-error mask is a value name, while flags is the port name
@@ -204,11 +209,13 @@ export function checkCompactionBindingTypes(graph: GPUGraph) {
 
 export function checkConfiguredOperationTypes(graph: GPUGraph) {
   graph.add(gpuExpression, {expression: 'x + 1', output: 'y'});
-  graph.add(composite, [gpuExpression.bind({expression: 'y * 2', output: 'z'})], {id: 'double'});
+  graph.add(
+    graph.createScope({id: 'double'}).add(gpuExpression, {expression: 'y * 2', output: 'z'})
+  );
   // @ts-expect-error Operation exports are definition objects.
   gpuExpression({expression: 'x', output: 'y'});
   // @ts-expect-error Plain factories are not graph definitions.
-  graph.add((output: string) => gpuExpression.bind({expression: 'x', output}), 'y');
+  graph.add((output: string) => output, 'y');
   // @ts-expect-error Upload requires data.
   graph.add(gpuUpload, {output: 'x', format: 'float32'});
   // @ts-expect-error The definition requires its configuration.

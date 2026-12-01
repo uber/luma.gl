@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {GPUGraphOperation} from './gpu-operation-definition';
+import {defineGPUGraphOperationFromClass} from './gpu-operation-definition';
 import {assert, type SamplerProps, type TextureFormatColor} from '@luma.gl/core';
 import {valueDescriptors, type GPUGraphTextureDescriptor} from './gpu-graph-value';
 import type {GPUGraphOperationInstance} from './gpu-operation';
@@ -34,7 +34,7 @@ export class GPUFullscreenDrawOperation implements GPUGraphOperationInstance {
   readonly output: string;
   readonly outputDescriptor: GPUGraphTextureDescriptor<TextureFormatColor>;
 
-  /** @deprecated Use `graph.add(gpuDrawFullscreen, props)` or `gpuDrawFullscreen.bind(props)`. */
+  /** @deprecated Use `graph.add(gpuDrawFullscreen, props)`. */
   constructor(props: GPUDrawFullscreenProps) {
     this.id = props.id ?? `${props.output}-fullscreen-draw`;
     this.fragmentSource = props.fragmentSource;
@@ -105,14 +105,7 @@ export class GPUFullscreenDrawOperation implements GPUGraphOperationInstance {
 }
 
 /** Describe a fullscreen shader pass over graph textures. */
-export const gpuDrawFullscreen = {
-  /** Semantic discriminator for this operation in planning and diagnostics. */
-  type: 'fullscreen-draw',
-  /**
-   * Creates a semantic fullscreen draw with the specified shader, attachment references, and
-   * inputs.
-   */
-  bind(props: GPUDrawFullscreenProps): GPUFullscreenDrawOperation {
-    return new GPUFullscreenDrawOperation(props);
-  }
-} as const satisfies GPUGraphOperation;
+export const gpuDrawFullscreen = defineGPUGraphOperationFromClass(
+  'fullscreen-draw',
+  GPUFullscreenDrawOperation
+);

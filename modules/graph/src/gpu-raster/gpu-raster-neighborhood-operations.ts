@@ -11,7 +11,10 @@ import {
 import type {GPUCommandGraph, GPUGraphDataView} from '../gpu-core/gpu-command-graph';
 import {createTransientView} from '../gpu-core/graph-data-view-utils';
 import type {GPUGraphCommandProducer} from '../gpu-core/gpu-operation';
-import type {GPUGraphOperation} from '../gpu-core/gpu-operation-definition';
+import {
+  type GPUGraphOperation,
+  gpuGraphOperationConfiguration
+} from '../gpu-core/gpu-operation-definition';
 import {
   GPURasterBoxBlur,
   GPURasterGaussianBlur,
@@ -81,7 +84,7 @@ export const gpuRasterSmooth = {
     validateSmoothingRadius(radius, 'raster-smooth');
     return radius;
   },
-  bind(props: GPURasterSmoothProps) {
+  [gpuGraphOperationConfiguration](props: GPURasterSmoothProps) {
     return bindNeighborhood<RasterSmoothingOptions>('raster-smooth', props, bindSmoothingCommands);
   },
   commands: bindSmoothingCommands,
@@ -106,7 +109,7 @@ export const gpuRasterGradient = {
   type: 'raster-gradient',
   /** All supported gradient operators use a 3 by 3 stencil. */
   requiredHalo: 1,
-  bind(props: GPURasterGradientOperationProps) {
+  [gpuGraphOperationConfiguration](props: GPURasterGradientOperationProps) {
     return bindNeighborhood<RasterGradientOptions>('raster-gradient', props, bindGradientCommands);
   },
   commands: bindGradientCommands,

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {gpuGraphOperationConfiguration} from '../../src/gpu-core/gpu-operation-definition';
 import {expect, test} from 'vitest';
 import {Buffer} from '@luma.gl/core';
 import {GPUData, type GPUVector} from '@luma.gl/graph/gpu-data';
@@ -13,7 +14,7 @@ import {GPUExpressionProgram} from '../../src/gpu-core/gpu-expression-plan';
 
 test('upload snapshots typed rows and copy preserves empty chunks', () => {
   const data = new Float32Array([1, 2, 3, 4]);
-  const upload = gpuUpload.bind({
+  const upload = gpuUpload[gpuGraphOperationConfiguration]({
     output: 'uploaded',
     format: 'float32x2',
     data: [data, new Float32Array(0)]
@@ -23,7 +24,10 @@ test('upload snapshots typed rows and copy preserves empty chunks', () => {
   upload.getData()[0].fill(0);
   expect(Array.from(new Float32Array(upload.getData()[0].buffer))).toEqual([1, 2, 3, 4]);
   const graph = new GPUGraph();
-  graph.add([upload, gpuCopy.bind({input: 'uploaded', output: 'copied'})]);
+  graph.add([
+    upload,
+    gpuCopy[gpuGraphOperationConfiguration]({input: 'uploaded', output: 'copied'})
+  ]);
   const program = new GPUExpressionProgram(graph);
   expect(program.outputs).toEqual(['copied']);
   const device = new NullDevice({});
@@ -40,14 +44,22 @@ test('upload snapshots typed rows and copy preserves empty chunks', () => {
 
 test('transfer contracts reject scalar copy, wrong host types and partial rows', () => {
   expect(() =>
-    gpuUpload.bind({output: 'out', format: 'uint32', data: new Float32Array([1])})
+    gpuUpload[gpuGraphOperationConfiguration]({
+      output: 'out',
+      format: 'uint32',
+      data: new Float32Array([1])
+    })
   ).toThrow();
   expect(() =>
-    gpuUpload.bind({output: 'out', format: 'float32x3', data: new Float32Array([1, 2])})
+    gpuUpload[gpuGraphOperationConfiguration]({
+      output: 'out',
+      format: 'float32x3',
+      data: new Float32Array([1, 2])
+    })
   ).toThrow();
   const graph = new GPUGraph();
   graph.addInput('input', {type: 'scalar', format: 'float32'});
-  graph.add(gpuCopy.bind({input: 'input', output: 'copy'}));
+  graph.add(gpuCopy, {input: 'input', output: 'copy'});
   expect(() => new GPUExpressionProgram(graph)).toThrow();
 });
 
@@ -63,7 +75,7 @@ test('compaction declares capacity and GPU count independently', () => {
   const simple = new GPUSimpleGraph();
   simple.addInput('input', {type: 'vector', format: 'uint32'});
   simple.addInput('flags', {type: 'vector', format: 'uint32'});
-  simple.add(gpuCompact.bind({input: 'input', flags: 'flags', output: 'selected', count: 'count'}));
+  simple.add(gpuCompact, {input: 'input', flags: 'flags', output: 'selected', count: 'count'});
   const device = new NullDevice({});
   try {
     expect(() => simple.compile(device)).toThrow('SimpleGraph declarative execution supports');
@@ -90,10 +102,9 @@ test('direct compiler inherits bound partitions through copy chains and adds tra
   const graph = new GPUGraph();
   graph.compiler.vector('input', 'uint32', 3, {external: true});
   graph.compiler.vector('intermediate', 'uint32', 3);
-  graph.add([
-    gpuCopy.bind({input: 'input', output: 'intermediate'}),
-    gpuCopy.bind({input: 'intermediate', output: 'result'})
-  ]);
+  graph
+    .add(gpuCopy, {input: 'input', output: 'intermediate'})
+    .add(gpuCopy, {input: 'intermediate', output: 'result'});
   const compilation = new GPUGraphCompiler(device).compile(graph, {vectors: {input: data}});
   try {
     for (const name of ['intermediate', 'result'])

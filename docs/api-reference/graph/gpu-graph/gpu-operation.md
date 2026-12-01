@@ -22,7 +22,7 @@ WebGPU lowering. The example uses the existing compaction primitive to implement
 stable selection. Each use can bind a different input, mask, output and count.
 
 ```ts
-import {bindOperation, composite, type GPUGraphOperation} from '@luma.gl/graph/gpu-graph';
+import {type GPUGraphOperation} from '@luma.gl/graph/gpu-graph';
 import {GPUCompaction} from '@luma.gl/graph/gpu-primitives';
 
 const rows = {type: 'vector', format: 'uint32'} as const;
@@ -52,20 +52,22 @@ allocates the output with the input's capacity and chunk partition. The GPU writ
 the valid row count during execution. Use `id` for scratch and command names so
 unrolled iterations can allocate distinct resources.
 
-To nest the same fixed-port definition, call `bindOperation(definition, bindings, id?)`.
-It captures the named bindings and derives the same contract as the top-level call. The
-optional ID identifies this occurrence in diagnostics and defaults to the definition's
-type. For example, a named group can select rows from the same input using a second mask:
+To group uses of the same definition, create a scope and add operations with their named
+bindings. Adding the scope preserves the group ID and its children for inspection.
 
 ```ts
-const selectAgain = bindOperation(selectRows, {
-  input: 'ids', flags: 'nextMask', output: 'refined', count: 'refinedLength'
-}, 'refine-selection');
-graph.add(composite, [selectAgain], {id: 'refinement'});
+const refinement = graph.createScope({id: 'refinement'}).add(selectRows, {
+  input: 'ids',
+  flags: 'nextMask',
+  output: 'refined',
+  count: 'refinedLength'
+});
+graph.add(refinement);
 ```
 
-Use `scope.add(step)` to add a bound step inside an `if` or `loop` body. Configured definitions
-such as `gpuExpression` provide their own `.bind(props)` method.
+In an `if` or `loop` body, use the same `scope.add(definition, props)` signature.
+Configuration-dependent operations can use `defineGPUGraphOperation(type, create)` to define
+a typed callback that creates a semantic operation when added to a scope.
 
 ## Contract types
 

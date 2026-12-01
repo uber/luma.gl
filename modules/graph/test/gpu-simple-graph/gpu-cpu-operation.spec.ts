@@ -13,28 +13,24 @@ for (const backend of ['webgl', 'webgpu', 'webgpu-graph']) {
     const device = await (backend === 'webgl' ? getWebGLTestDevice() : getWebGPUTestDevice());
     if (!device) return skip();
     const graph = backend === 'webgpu-graph' ? new GPUGraph() : new GPUSimpleGraph();
-    graph.add(
-      gpuUpload.bind({
-        output: 'source',
-        format: 'float32',
-        data: new Float32Array([1, 2, 3])
-      })
-    );
-    graph.add(gpuExpression.bind({output: 'doubled', expression: 'source * 2'}));
-    graph.add(
-      cpuCallback.bind({
-        id: 'expand',
-        inputs: {source: 'doubled'},
-        outputs: {expanded: {type: 'vector', format: 'float32'}},
-        async execute({inputs}) {
-          const source = inputs.source;
-          if (typeof source === 'number') throw new Error('Expected vector');
-          expect(Array.from(source.pack())).toEqual([2, 4, 6]);
-          return {expanded: new Float32Array([2, 4, 6, 8])};
-        }
-      })
-    );
-    graph.add(gpuExpression.bind({output: 'result', expression: 'expanded + 1'}));
+    graph.add(gpuUpload, {
+      output: 'source',
+      format: 'float32',
+      data: new Float32Array([1, 2, 3])
+    });
+    graph.add(gpuExpression, {output: 'doubled', expression: 'source * 2'});
+    graph.add(cpuCallback, {
+      id: 'expand',
+      inputs: {source: 'doubled'},
+      outputs: {expanded: {type: 'vector', format: 'float32'}},
+      async execute({inputs}) {
+        const source = inputs.source;
+        if (typeof source === 'number') throw new Error('Expected vector');
+        expect(Array.from(source.pack())).toEqual([2, 4, 6]);
+        return {expanded: new Float32Array([2, 4, 6, 8])};
+      }
+    });
+    graph.add(gpuExpression, {output: 'result', expression: 'expanded + 1'});
     const compiled = graph.compile<Record<string, GPUVector>>(device);
     try {
       const outputs = await compiled.run({});
@@ -59,16 +55,14 @@ for (const backend of ['simple', 'graph']) {
     if (!device) return skip();
     const graph = backend === 'graph' ? new GPUGraph() : new GPUSimpleGraph();
     graph.addInput('scale', {type: 'scalar', format: 'float32'});
-    graph.add(gpuExpression.bind({output: 'factor', expression: 'scale * 2'}));
-    graph.add(
-      cpuCallback.bind({
-        id: 'source',
-        inputs: {},
-        outputs: {source: {type: 'vector', format: 'float32'}},
-        execute: () => ({source: new Float32Array([2, 3])})
-      })
-    );
-    graph.add(gpuExpression.bind({output: 'result', expression: 'source * factor'}));
+    graph.add(gpuExpression, {output: 'factor', expression: 'scale * 2'});
+    graph.add(cpuCallback, {
+      id: 'source',
+      inputs: {},
+      outputs: {source: {type: 'vector', format: 'float32'}},
+      execute: () => ({source: new Float32Array([2, 3])})
+    });
+    graph.add(gpuExpression, {output: 'result', expression: 'source * factor'});
     const compiled = graph.compile<Record<string, GPUVector>>(device);
     try {
       const outputs = await compiled.run({inputs: {scale: 3}});
