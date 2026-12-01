@@ -2,18 +2,11 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Binding, BindingDeclaration} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
-import type {
-  GPUCommandGraph,
-  GraphBufferUsage,
-  GraphDataView,
-  GraphResourceUse
-} from '../gpu-core/gpu-command-graph';
+import {addRasterDispatch} from './raster-dispatch';
+import type {GPUCommandGraph, GraphBufferUsage, GraphDataView} from '../gpu-core/gpu-command-graph';
 import {GPUGroupAggregation} from '../gpu-core/gpu-group-aggregation';
 import {
   createTransientView,
-  getViewBinding,
   getViewElementOffset,
   validatePackedView
 } from '../gpu-core/graph-data-view-utils';
@@ -334,7 +327,7 @@ export class GPURasterRegionMeasurements {
     topologyMask: GraphDataView<'uint32'>,
     dispatch: readonly [number, number]
   ): void {
-    addRegionPass(
+    addRasterDispatch(
       graph,
       `${this.id}-prepare-membership`,
       [
@@ -403,7 +396,7 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
     if (this.intensity.validity) {
       bindings.push({name: 'sourceValidity', view: this.intensity.validity, usage: 'storage-read'});
     }
-    addRegionPass(
+    addRasterDispatch(
       graph,
       `${this.id}-prepare-observations`,
       bindings,
@@ -465,7 +458,7 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
     graph: GPUCommandGraph<Parameters>,
     dispatch: number
   ): void {
-    addRegionPass(
+    addRasterDispatch(
       graph,
       `${this.id}-finalize-intensity`,
       [
@@ -499,7 +492,7 @@ fn main(@builtin(global_invocation_id) globalId: vec3<u32>) {
   private addGeometryPass<Parameters>(graph: GPUCommandGraph<Parameters>, dispatch: number): void {
     const [horizontalScale, horizontalShear, , verticalShear, verticalScale] = this.metadata.affine;
     const pixelArea = Math.abs(horizontalScale * verticalScale - horizontalShear * verticalShear);
-    addRegionPass(
+    addRasterDispatch(
       graph,
       `${this.id}-finalize-geometry`,
       [
@@ -599,55 +592,4 @@ export function getRasterRegionWorldCentroid(
     horizontalScale * column + horizontalShear * row + horizontalOrigin,
     verticalShear * column + verticalScale * row + verticalOrigin
   ];
-}
-
-function addRegionPass<Parameters>(
-  graph: GPUCommandGraph<Parameters>,
-  id: string,
-  bindings: readonly RegionBinding[],
-  makeShader: (locations: ReadonlyMap<string, number>) => string,
-  dispatch: readonly [number, number]
-): void {
-  if (bindings.length > graph.device.limits.maxStorageBuffersPerShaderStage) {
-    throw new Error(`${id} exceeds the device storage binding count`);
-  }
-  const resources: GraphResourceUse[] = [];
-  const declarations: BindingDeclaration[] = [];
-  const locations = new Map<string, number>();
-  for (const [index, binding] of bindings.entries()) {
-    if (binding.view.buffer.graph !== graph) {
-      throw new Error(`${id} resources must belong to the target graph`);
-    }
-    assertRasterStorageBindingFits(graph.device, binding.view, `${id} ${binding.view.buffer.id}`);
-    resources.push({buffer: binding.view, usage: binding.usage});
-    declarations.push({
-      name: binding.name,
-      type: binding.usage === 'storage-read' ? 'read-only-storage' : 'storage',
-      group: 0,
-      location: index
-    });
-    locations.set(binding.name, index);
-  }
-  graph.addComputePass({
-    id,
-    resources,
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id,
-        source: makeShader(locations),
-        shaderLayout: {bindings: declarations}
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const resolved: Record<string, Binding> = {};
-          for (const binding of bindings) {
-            resolved[binding.name] = getViewBinding(binding.view, getBuffer);
-          }
-          const kernelBindings = resolved;
-          kernel.dispatch(computePass, {bindings: kernelBindings, x: dispatch[0], y: dispatch[1]});
-        },
-        destroy: () => kernel.destroy()
-      };
-    }
-  });
 }

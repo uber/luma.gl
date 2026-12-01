@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {recordRasterCommand} from './raster-command-recorder';
 import {
   GraphBufferHandle,
   GraphDataView,
@@ -390,6 +391,7 @@ function makeRecordingGraph(
       }
     },
     passes,
+    add: recordRasterCommand,
     addComputePass(pass: GPUCommandGraphComputeNode): void {
       passes.push(pass);
     }

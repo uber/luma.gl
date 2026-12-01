@@ -2,16 +2,11 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Binding, BindingDeclaration} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
-import type {GPUCommandGraph, GraphDataView, GraphResourceUse} from '../gpu-core/gpu-command-graph';
-import {addGPUCommandNodes, createGPUComputeCommandNode} from '../gpu-core/gpu-command-node';
-import {
-  createTransientView,
-  getViewBinding,
-  getViewElementOffset
-} from '../gpu-core/graph-data-view-utils';
-import {setGPUComputeDispatchWorkgroups} from '../gpu-core/gpu-command-dispatch-metadata';
+import type {RasterDispatchBinding} from './raster-dispatch';
+import {lowerDispatchCommand} from '../gpu-core/gpu-declarative-command';
+import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import {addGPUCommandNodes} from '../gpu-core/gpu-command-node';
+import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
   GPURasterNeighborhood,
   type GPURasterBorderMode,
@@ -269,62 +264,30 @@ export class GPURasterGradientMagnitude {
       direction: 'y'
     });
 
-    const resources: GraphResourceUse[] = [
-      {buffer: horizontalValues, usage: 'storage-read'},
-      {buffer: verticalValues, usage: 'storage-read'},
-      {buffer: horizontalValidity, usage: 'storage-read'},
-      {buffer: verticalValidity, usage: 'storage-read'},
-      {buffer: this.output, usage: 'storage-write'},
-      {buffer: this.outputValidity, usage: 'storage-write'}
+    const bindings: RasterDispatchBinding[] = [
+      {name: 'horizontalValues', buffer: horizontalValues, usage: 'storage-read'},
+      {name: 'verticalValues', buffer: verticalValues, usage: 'storage-read'},
+      {name: 'horizontalValidity', buffer: horizontalValidity, usage: 'storage-read'},
+      {name: 'verticalValidity', buffer: verticalValidity, usage: 'storage-read'},
+      {name: 'outputValues', buffer: this.output, usage: 'storage-write'},
+      {name: 'outputValidity', buffer: this.outputValidity, usage: 'storage-write'}
     ];
-    const node = createGPUComputeCommandNode<Parameters>({
+    const node = lowerDispatchCommand<Parameters>({
       id: `${this.id}-magnitude`,
-      resources,
-      compile: ({device}) => {
-        const bindings: BindingDeclaration[] = [
-          {name: 'horizontalValues', type: 'read-only-storage', group: 0, location: 0},
-          {name: 'verticalValues', type: 'read-only-storage', group: 0, location: 1},
-          {name: 'horizontalValidity', type: 'read-only-storage', group: 0, location: 2},
-          {name: 'verticalValidity', type: 'read-only-storage', group: 0, location: 3},
-          {name: 'outputValues', type: 'storage', group: 0, location: 4},
-          {name: 'outputValidity', type: 'storage', group: 0, location: 5}
-        ];
-        const kernel = new Kernel(device, {
-          id: `${this.id}-magnitude`,
-          source: this.getMagnitudeShaderSource(
-            horizontalValues,
-            verticalValues,
-            horizontalValidity,
-            verticalValidity
-          ),
-          shaderLayout: {bindings}
-        });
-        return {
-          encode: ({computePass, getBuffer}) => {
-            const resolvedBindings: Record<string, Binding> = {
-              horizontalValues: getViewBinding(horizontalValues, getBuffer),
-              verticalValues: getViewBinding(verticalValues, getBuffer),
-              horizontalValidity: getViewBinding(horizontalValidity, getBuffer),
-              verticalValidity: getViewBinding(verticalValidity, getBuffer),
-              outputValues: getViewBinding(this.output, getBuffer),
-              outputValidity: getViewBinding(this.outputValidity, getBuffer)
-            };
-            const kernelBindings = resolvedBindings;
-            kernel.dispatch(computePass, {
-              bindings: kernelBindings,
-              x: dispatchSize[0],
-              y: dispatchSize[1]
-            });
-          },
-          destroy: () => kernel.destroy()
-        };
+      type: 'compute',
+      command: {
+        op: 'dispatch',
+        workgroups: [dispatchSize[0], dispatchSize[1], 1],
+        source: this.getMagnitudeShaderSource(
+          horizontalValues,
+          verticalValues,
+          horizontalValidity,
+          verticalValidity
+        ),
+        bindings
       }
     });
-    return [
-      ...horizontal.getCommandNodes(graph),
-      ...vertical.getCommandNodes(graph),
-      setGPUComputeDispatchWorkgroups(node, [dispatchSize[0], dispatchSize[1], 1])
-    ];
+    return [...horizontal.getCommandNodes(graph), ...vertical.getCommandNodes(graph), node];
   }
 
   private getMagnitudeShaderSource(

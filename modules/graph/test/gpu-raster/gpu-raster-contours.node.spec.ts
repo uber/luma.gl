@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
+import {recordRasterCommand} from './raster-command-recorder';
 import {describe, expect, test} from 'vitest';
-import {addGPUCommandNodes, type GPUCommandNodeProducer} from '../../src/gpu-core/gpu-command-node';
 import {
   GraphBufferHandle,
   GraphDataView,
@@ -344,9 +344,7 @@ function makeRecordingGraph(
     },
     passes,
     transientBuffers,
-    add(this: GPUCommandGraph, primitive: GPUCommandNodeProducer): void {
-      addGPUCommandNodes(this, primitive.getCommandNodes(this));
-    },
+    add: recordRasterCommand,
     addComputePass(pass: GPUCommandGraphComputeNode): void {
       passes.push(pass);
     },

@@ -2,10 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Binding, BindingDeclaration} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
 import type {DrawCommandBufferView} from '../gpu-core/draw-command-buffer';
-import type {GPUCommandGraph, GraphDataView, GraphResourceUse} from '../gpu-core/gpu-command-graph';
+import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
 import {GPUScan} from '../gpu-core/gpu-scan';
 import {
   gpuCommandGraphContribution,
@@ -14,7 +12,6 @@ import {
 } from '../gpu-core/gpu-command-node';
 import {
   createTransientView,
-  getViewBinding,
   getViewElementOffset,
   validatePackedUint32View,
   validatePackedView
@@ -187,17 +184,8 @@ export class GPURasterContourClassifier {
       this.height - 1,
       this.id
     );
-    const resources: GraphResourceUse[] = [
-      {buffer: this.input.storage.values, usage: 'storage-read'},
-      {buffer: this.cases, usage: 'storage-write'},
-      {buffer: this.segmentCounts, usage: 'storage-write'}
-    ];
-    if (this.input.validity) resources.push({buffer: this.input.validity, usage: 'storage-read'});
-    if (gpuLevel) resources.push({buffer: gpuLevel, usage: 'storage-read'});
-
     addContourComputePass(graph, {
       id: this.id,
-      resources,
       source: getClassificationShaderSource(this, gpuLevel),
       bindings: [
         {name: 'sourceValues', view: this.input.storage.values, writable: false},
@@ -374,16 +362,8 @@ export class GPURasterContours {
       this.height - 1,
       `${this.id}-scatter`
     );
-    const resources: GraphResourceUse[] = [
-      {buffer: this.input.storage.values, usage: 'storage-read'},
-      {buffer: cases, usage: 'storage-read'},
-      {buffer: segmentOffsets, usage: 'storage-read'},
-      {buffer: this.vertices, usage: 'storage-write'}
-    ];
-    if (gpuLevel) resources.push({buffer: gpuLevel, usage: 'storage-read'});
     addContourComputePass(graph, {
       id: `${this.id}-scatter`,
-      resources,
       source: getScatterShaderSource(this, cases, segmentOffsets, gpuLevel),
       bindings: [
         {name: 'sourceValues', view: this.input.storage.values, writable: false},
@@ -414,10 +394,6 @@ export class GPURasterContours {
     ];
     addContourComputePass(graph, {
       id: `${this.id}-publish`,
-      resources: bindings.map(({view, writable}) => ({
-        buffer: view,
-        usage: writable ? 'storage-write' : 'storage-read'
-      })),
       source: getSummaryShaderSource(this, segmentCounts, segmentOffsets, bindings),
       bindings,
       dispatch: [1, 1]
@@ -431,42 +407,23 @@ function addContourComputePass<Parameters>(
   graph: GPUCommandGraph<Parameters>,
   props: {
     id: string;
-    resources: GraphResourceUse[];
     source: string;
     bindings: ContourBinding[];
     dispatch: readonly [number, number];
   }
 ): void {
-  graph.addComputePass({
+  graph.add({
+    type: 'compute',
     id: props.id,
-    resources: props.resources,
-    compile: ({device}) => {
-      const declarations: BindingDeclaration[] = props.bindings.map((binding, index) => ({
-        name: binding.name,
-        type: binding.writable ? 'storage' : 'read-only-storage',
-        group: 0,
-        location: index
-      }));
-      const kernel = new Kernel(device, {
-        id: props.id,
-        source: props.source,
-        shaderLayout: {bindings: declarations}
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const resolvedBindings: Record<string, Binding> = {};
-          for (const binding of props.bindings) {
-            resolvedBindings[binding.name] = getViewBinding(binding.view, getBuffer);
-          }
-          const kernelBindings = resolvedBindings;
-          kernel.dispatch(computePass, {
-            bindings: kernelBindings,
-            x: props.dispatch[0],
-            y: props.dispatch[1]
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
+    command: {
+      op: 'dispatch',
+      source: props.source,
+      bindings: props.bindings.map(({name, view, writable}) => ({
+        name,
+        buffer: view,
+        usage: writable ? 'storage-write' : 'storage-read'
+      })),
+      workgroups: [props.dispatch[0], props.dispatch[1], 1]
     }
   });
 }

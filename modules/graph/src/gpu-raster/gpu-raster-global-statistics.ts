@@ -2,23 +2,12 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import type {Binding, BindingDeclaration} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
-import type {
-  GPUCommandGraph,
-  GraphBufferUsage,
-  GraphDataView,
-  GraphResourceUse
-} from '../gpu-core/gpu-command-graph';
-import {
-  createTransientView,
-  getViewBinding,
-  getViewElementOffset
-} from '../gpu-core/graph-data-view-utils';
+import {addRasterDispatch, type RasterStorageBinding} from './raster-dispatch';
+import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {GPURasterHistogram} from './gpu-raster-histogram';
 import {GPURasterStatistics} from './gpu-raster-statistics';
 import {
-  assertRasterStorageBindingFits,
   getRasterDispatchSize,
   getRasterFloatLiteral,
   MAXIMUM_RASTER_PIXEL_COUNT,
@@ -76,12 +65,6 @@ export type GPURasterGlobalPercentileProps = {
   output: GraphDataView<'float32'>;
   /** Optional caller-owned validity for the empty, overflowing, or malformed global domain. */
   outputValidity?: GraphDataView<'uint32'>;
-};
-
-type GlobalBinding = {
-  name: string;
-  view: GraphDataView;
-  usage: Extract<GraphBufferUsage, 'storage-read' | 'storage-write' | 'storage-read-write'>;
 };
 
 /** Initializes one caller-owned persistent dataset accumulator through an explicit graph pass. */
@@ -306,7 +289,7 @@ export class GPURasterGlobalHistogramMerge {
     values: GraphDataView<'float32'>,
     validity: GraphDataView<'uint32'>
   ): void {
-    const bindings: GlobalBinding[] = [
+    const bindings: RasterStorageBinding[] = [
       {name: 'sourceValues', view: this.input.storage.values, usage: 'storage-read'},
       {name: 'outputValues', view: values, usage: 'storage-write'},
       {name: 'outputValidity', view: validity, usage: 'storage-write'}
@@ -440,7 +423,7 @@ export class GPURasterGlobalPercentile {
   /** Endpoints are exact; interior estimates choose the center of their first matching bin. */
   addToGraph<Parameters>(graph: GPUCommandGraph<Parameters>): void {
     const {extent, count, histogram, overflow} = this.accumulator;
-    const bindings: GlobalBinding[] = [
+    const bindings: RasterStorageBinding[] = [
       {name: 'extentValues', view: extent, usage: 'storage-read'},
       {name: 'countValues', view: count, usage: 'storage-read'},
       {name: 'histogramValues', view: histogram, usage: 'storage-read'},
@@ -606,50 +589,14 @@ function addGlobalPass<Parameters>(
   id: string,
   width: number,
   height: number,
-  bindings: readonly GlobalBinding[],
+  bindings: readonly RasterStorageBinding[],
   makeShader: (locations: ReadonlyMap<string, number>) => string
 ): void {
-  if (bindings.length > graph.device.limits.maxStorageBuffersPerShaderStage) {
-    throw new Error(`${id} exceeds the device storage binding count`);
-  }
-  const resources: GraphResourceUse[] = [];
-  const declarations: BindingDeclaration[] = [];
-  const locations = new Map<string, number>();
-  for (const [index, binding] of bindings.entries()) {
-    if (binding.view.buffer.graph !== graph) {
-      throw new Error(`${id} resources must belong to the target graph`);
-    }
-    assertRasterStorageBindingFits(graph.device, binding.view, `${id} ${binding.view.buffer.id}`);
-    resources.push({buffer: binding.view, usage: binding.usage});
-    declarations.push({
-      name: binding.name,
-      type: binding.usage === 'storage-read' ? 'read-only-storage' : 'storage',
-      group: 0,
-      location: index
-    });
-    locations.set(binding.name, index);
-  }
-  const dispatch = getRasterDispatchSize(graph.device, width, height, id);
-  graph.addComputePass({
+  addRasterDispatch(
+    graph,
     id,
-    resources,
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id,
-        source: makeShader(locations),
-        shaderLayout: {bindings: declarations}
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const resolved: Record<string, Binding> = {};
-          for (const binding of bindings) {
-            resolved[binding.name] = getViewBinding(binding.view, getBuffer);
-          }
-          const kernelBindings = resolved;
-          kernel.dispatch(computePass, {bindings: kernelBindings, x: dispatch[0], y: dispatch[1]});
-        },
-        destroy: () => kernel.destroy()
-      };
-    }
-  });
+    bindings,
+    makeShader,
+    getRasterDispatchSize(graph.device, width, height, id)
+  );
 }

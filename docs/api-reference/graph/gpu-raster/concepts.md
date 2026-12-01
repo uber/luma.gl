@@ -20,6 +20,22 @@ explains the vocabulary and decisions before the
 [Satellite Raster Lab](/examples/showcase/raster-lab) makes each concept visible in a working
 application.
 
+## Raster commands in a compiled graph
+
+Buffer-backed raster passes declare their WGSL, ordered storage bindings and dispatch geometry
+together. A binding carries the original graph view, including its byte offset and access mode.
+The scheduler uses that same declaration to order operations. For example, a global histogram
+merge declares its accumulator as `storage-read-write`, so a subsequent percentile calculation
+reads the accumulated bins.
+
+Pixel, neighborhood and overview passes dispatch a fixed grid derived from the tile dimensions.
+Connected-component hooking and compression read their workgroup counts from a GPU-written indirect
+record. Once the graph converges, a zero count skips those rounds on subsequent dispatches without
+a CPU readback. Inspect `compiled.preflight.nodes` for direct workgroup bounds and indirect buffer
+dependencies. Graph compilation owns kernels and scratch storage. The application owns the imported
+tile buffers and can re-encode the compiled graph after updating them.
+
+
 ## The execution model in one picture
 
 ```text

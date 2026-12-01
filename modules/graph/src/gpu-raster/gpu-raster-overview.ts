@@ -2,20 +2,14 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type Binding, type BindingDeclaration} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
-import type {GPUCommandGraph, GraphDataView, GraphResourceUse} from '../gpu-core/gpu-command-graph';
-import {
-  createTransientView,
-  getViewBinding,
-  getViewElementOffset
-} from '../gpu-core/graph-data-view-utils';
+import {addRasterDispatch, type RasterStorageBinding} from './raster-dispatch';
+import type {GPUCommandGraph, GraphDataView} from '../gpu-core/gpu-command-graph';
+import {createTransientView, getViewElementOffset} from '../gpu-core/graph-data-view-utils';
 import {
   gpuCommandGraphContribution,
   type GPUCommandGraphContribution
 } from '../gpu-core/gpu-command-node';
 import {
-  assertRasterStorageBindingFits,
   getRasterDispatchSize,
   getRasterFloatLiteral,
   getRasterScalarLiteral,
@@ -181,19 +175,19 @@ export class GPURasterOverview {
 
   /** Registers one bounded GPU pass; no decoded input, GPU buffer, or submission is owned. */
   addToGraph<Parameters>(graph: GPUCommandGraph<Parameters>): void {
-    const bindings: Array<{name: string; view: GraphDataView; readonly: boolean}> = [
-      {name: 'sourceValues', view: this.input.storage.values, readonly: true},
-      {name: 'outputValues', view: this.output, readonly: false},
-      {name: 'outputValidity', view: this.outputValidity, readonly: false},
-      {name: 'outputSums', view: this.sum, readonly: false},
-      {name: 'outputValidCounts', view: this.validCount, readonly: false}
+    const bindings: RasterStorageBinding[] = [
+      {name: 'sourceValues', view: this.input.storage.values, usage: 'storage-read'},
+      {name: 'outputValues', view: this.output, usage: 'storage-write'},
+      {name: 'outputValidity', view: this.outputValidity, usage: 'storage-write'},
+      {name: 'outputSums', view: this.sum, usage: 'storage-write'},
+      {name: 'outputValidCounts', view: this.validCount, usage: 'storage-write'}
     ];
     if (this.input.validity) {
-      bindings.push({name: 'sourceValidity', view: this.input.validity, readonly: true});
+      bindings.push({name: 'sourceValidity', view: this.input.validity, usage: 'storage-read'});
     }
     if (this.inputSum && this.inputValidCount) {
-      bindings.push({name: 'sourceSums', view: this.inputSum, readonly: true});
-      bindings.push({name: 'sourceValidCounts', view: this.inputValidCount, readonly: true});
+      bindings.push({name: 'sourceSums', view: this.inputSum, usage: 'storage-read'});
+      bindings.push({name: 'sourceValidCounts', view: this.inputValidCount, usage: 'storage-read'});
     }
     addOverviewPass(graph, this.id, this.width, this.height, bindings, locations =>
       this.getShaderSource(locations)
@@ -364,16 +358,16 @@ export class GPURasterCategoricalOverview<
 
   /** Adds one bounded exact-native categorical selection pass with explicit graph hazards. */
   addToGraph<Parameters>(graph: GPUCommandGraph<Parameters>): void {
-    const bindings: Array<{name: string; view: GraphDataView; readonly: boolean}> = [
-      {name: 'sourceValues', view: this.input.storage.values, readonly: true},
-      {name: 'outputValues', view: this.output, readonly: false},
-      {name: 'outputValidity', view: this.outputValidity, readonly: false}
+    const bindings: RasterStorageBinding[] = [
+      {name: 'sourceValues', view: this.input.storage.values, usage: 'storage-read'},
+      {name: 'outputValues', view: this.output, usage: 'storage-write'},
+      {name: 'outputValidity', view: this.outputValidity, usage: 'storage-write'}
     ];
     if (this.input.validity) {
-      bindings.push({name: 'sourceValidity', view: this.input.validity, readonly: true});
+      bindings.push({name: 'sourceValidity', view: this.input.validity, usage: 'storage-read'});
     }
     if (this.validCount) {
-      bindings.push({name: 'outputValidCounts', view: this.validCount, readonly: false});
+      bindings.push({name: 'outputValidCounts', view: this.validCount, usage: 'storage-write'});
     }
     addOverviewPass(graph, this.id, this.width, this.height, bindings, locations =>
       this.getShaderSource(locations)
@@ -594,55 +588,16 @@ function addOverviewPass<Parameters>(
   id: string,
   width: number,
   height: number,
-  bindings: readonly {name: string; view: GraphDataView; readonly: boolean}[],
+  bindings: readonly RasterStorageBinding[],
   getShaderSource: (locations: ReadonlyMap<string, number>) => string
 ): void {
-  if (bindings.length > graph.device.limits.maxStorageBuffersPerShaderStage) {
-    throw new Error(`${id} exceeds the device storage binding count`);
-  }
-  const resources: GraphResourceUse[] = [];
-  const declarations: BindingDeclaration[] = [];
-  const locations = new Map<string, number>();
-  for (const [index, binding] of bindings.entries()) {
-    if (binding.view.buffer.graph !== graph) {
-      throw new Error(`${id} resources must belong to the target graph`);
-    }
-    assertRasterStorageBindingFits(graph.device, binding.view, `${id} ${binding.view.buffer.id}`);
-    resources.push({
-      buffer: binding.view,
-      usage: binding.readonly ? 'storage-read' : 'storage-write'
-    });
-    declarations.push({
-      name: binding.name,
-      type: binding.readonly ? 'read-only-storage' : 'storage',
-      group: 0,
-      location: index
-    });
-    locations.set(binding.name, index);
-  }
-  const dispatch = getRasterDispatchSize(graph.device, width, height, id);
-  graph.addComputePass({
+  addRasterDispatch(
+    graph,
     id,
-    resources,
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id,
-        source: getShaderSource(locations),
-        shaderLayout: {bindings: declarations}
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          const resolved: Record<string, Binding> = {};
-          for (const binding of bindings) {
-            resolved[binding.name] = getViewBinding(binding.view, getBuffer);
-          }
-          const kernelBindings = resolved;
-          kernel.dispatch(computePass, {bindings: kernelBindings, x: dispatch[0], y: dispatch[1]});
-        },
-        destroy: () => kernel.destroy()
-      };
-    }
-  });
+    bindings,
+    getShaderSource,
+    getRasterDispatchSize(graph.device, width, height, id)
+  );
 }
 
 function validateContinuousOverviewInput(
