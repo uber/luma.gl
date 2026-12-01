@@ -5,7 +5,7 @@ slug: /api-reference/experimental/gpu-dggs
 import {ExperimentalDocsTabs} from '@site/src/components/docs/experimental-docs-tabs';
 import {DGGSCellProjectionBenchmark} from '@site/src/components/docs/dggs-cell-projection-benchmark';
 
-# GPU DGGS
+# @luma.gl/graph/gpu-dggs
 
 <ExperimentalDocsTabs active="gpu-dggs" />
 

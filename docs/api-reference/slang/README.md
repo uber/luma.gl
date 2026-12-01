@@ -1,5 +1,5 @@
 ---
-title: Slang 🧪
+title: "@luma.gl/slang"
 description: Experimental Slang shader authoring for WebGL 2 and WebGPU, available from luma.gl v10.
 ---
 
@@ -8,7 +8,7 @@ import {SlangShadersExample} from '@site/src/examples';
 
 import {ModuleFeatureCard} from '@site/src/components/docs/foundation-docs';
 
-# Slang 🧪
+# @luma.gl/slang
 
 <div style={{margin: '1rem 0'}}>
   <img className="docs-api-card__logo--on-light" src="/img/standards/slang-light.svg" alt="Slang" width="224" height="70" />

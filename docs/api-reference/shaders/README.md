@@ -1,5 +1,5 @@
 ---
-title: Shaders
+title: "@luma.gl/shaders"
 description: Assemble reusable WGSL and GLSL shader modules, injection targets, injections, plugins, uniforms.
 ---
 
@@ -9,7 +9,7 @@ import {DocumentationExampleCard} from '@site/src/components/docs/documentation-
 import {FoundationAdjacency, FoundationAPIIndex, FoundationFeatureCard, FoundationReadingPath, FoundationTerminology, ShaderAssemblyInspector} from '@site/src/components/docs/foundation-docs';
 import {ShadersDocsTabs} from '@site/src/components/docs/shaders-docs-tabs';
 
-# Shaders
+# @luma.gl/shaders
 
 <ShadersDocsTabs group="starting" active="shaders-reference" />
 

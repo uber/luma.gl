@@ -5,7 +5,7 @@ slug: /api-reference/experimental/gpu-h3
 import {ExperimentalDocsTabs} from '@site/src/components/docs/experimental-docs-tabs';
 import {DGGSCellProjectionBenchmark} from '@site/src/components/docs/dggs-cell-projection-benchmark';
 
-# GPU H3
+# @luma.gl/graph/gpu-h3
 
 <ExperimentalDocsTabs active="gpu-h3" />
 

@@ -1,5 +1,5 @@
 ---
-title: Core GPU API
+title: "@luma.gl/core"
 description: Create portable GPU resources, pipelines, passes, commands, and presentation contexts across WebGPU and WebGL 2.
 ---
 
@@ -9,7 +9,7 @@ import {CoreDocsTabs} from '@site/src/components/docs/core-docs-tabs';
 import {DocumentationExampleCard} from '@site/src/components/docs/documentation-example-card';
 import {CoreResourceLifecycle, FoundationAdjacency, FoundationAPIIndex, FoundationFeatureCard, FoundationReadingPath, FoundationTerminology} from '@site/src/components/docs/foundation-docs';
 
-# Core GPU API
+# @luma.gl/core
 
 <CoreDocsTabs group="starting" active="core-reference" />
 

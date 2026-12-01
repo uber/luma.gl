@@ -1,5 +1,5 @@
 ---
-title: Three.js 🧪
+title: "@luma.gl/three"
 ---
 
 import {ThreeIntegrationDocsExample} from '@site/src/examples';
@@ -7,7 +7,7 @@ import {ClientOnlyLiveExample} from '@site/src/components/docs/client-only-live-
 
 import {ModuleFeatureCard} from '@site/src/components/docs/foundation-docs';
 
-# Three.js 🧪
+# @luma.gl/three
 
 :::caution[Experimental]
 

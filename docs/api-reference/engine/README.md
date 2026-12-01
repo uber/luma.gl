@@ -1,5 +1,5 @@
 ---
-title: Engine
+title: "@luma.gl/engine"
 description: Render models with geometry and shader inputs, manage redraw and interaction, and compose animation, scenes, compute, and passes.
 ---
 
@@ -9,7 +9,7 @@ import {DocumentationExampleCard} from '@site/src/components/docs/documentation-
 import {EngineDocsTabs} from '@site/src/components/docs/engine-docs-tabs';
 import {EngineCoreMapping, FoundationAdjacency, FoundationAPIIndex, FoundationFeatureCard, FoundationReadingPath, FoundationTerminology} from '@site/src/components/docs/foundation-docs';
 
-# Engine
+# @luma.gl/engine
 
 <EngineDocsTabs group="starting" active="engine-reference" />
 

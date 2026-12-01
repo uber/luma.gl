@@ -1,4 +1,4 @@
-# /api
+# @luma.gl/core/api
 
 `@luma.gl/core/api` is the portable interface to the GPU. A `Device` creates buffers, textures, and pipelines and submits work that uses them. Create the device once and pass it to the parts of your application that share GPU resources. A buffer created on one device can only be used on that device.
 

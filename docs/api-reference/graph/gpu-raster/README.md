@@ -6,7 +6,7 @@ import {ExperimentalDocsTabs} from '@site/src/components/docs/experimental-docs-
 import {GPUExampleCard} from '@site/src/components/docs/gpu-example-card';
 import {RasterLabExample} from '@site/src/examples';
 
-# GPU Raster
+# @luma.gl/graph/gpu-raster
 
 <ExperimentalDocsTabs active="gpu-raster" />
 

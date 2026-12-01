@@ -2,7 +2,7 @@
 slug: /api-reference/graph/gpu-pointcloud
 ---
 
-# GPU Point Cloud
+# @luma.gl/graph/gpu-pointcloud
 
 `@luma.gl/graph/gpu-pointcloud` provides experimental WebGPU voxel sampling, radius filtering and additive octree construction
 as operations in a caller-owned `GPUCommandGraph`.

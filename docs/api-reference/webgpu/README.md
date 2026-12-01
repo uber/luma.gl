@@ -1,9 +1,9 @@
 ---
-title: WebGPU adapter
+title: "@luma.gl/core/webgpu"
 description: Use the luma.gl Core API through the WebGPU backend, including native resource and shader-layout integration.
 ---
 
-# Overview
+# @luma.gl/core/webgpu
 
 ## WebGPU Device Adapter
 

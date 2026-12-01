@@ -6,7 +6,7 @@ import {ExperimentalDocsTabs} from '@site/src/components/docs/experimental-docs-
 import {GPUExampleCard} from '@site/src/components/docs/gpu-example-card';
 import {ProjectionBenchmark} from '@site/src/components/docs/projection-benchmark';
 
-# GPU Project
+# @luma.gl/graph/gpu-project
 
 <ExperimentalDocsTabs active="gpu-project" />
 
