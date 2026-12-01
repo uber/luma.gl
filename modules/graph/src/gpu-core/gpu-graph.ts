@@ -81,6 +81,17 @@ export class GPUGraph {
   constructor(props: {id?: string} = {}) {
     this.id = props.id ?? 'gpu-program';
   }
+  /** @deprecated Use `graph.compiler.vector(...)`. Kept for Deck alpha.3 on the 10.0 patch line. */
+  vector<T extends GPUGraphVectorFormat>(
+    id: string,
+    format: T,
+    lengthOrProps?:
+      | number
+      | {length?: number; external?: boolean; chunkLengths?: readonly number[]},
+    props?: {external?: boolean; chunkLengths?: readonly number[]}
+  ): GPUGraphVector<T> {
+    return this.compiler.vector(id, format, lengthOrProps, props);
+  }
   /** Add a bound step, bind a port definition, or configure a reusable operation. */
   add<Operation extends GPUOperationLike | GraphOperationDefinition>(
     operation: Operation,
