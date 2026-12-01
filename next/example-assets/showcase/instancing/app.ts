@@ -17,7 +17,8 @@ import {
   colorPicking,
   indexPicking
 } from '@luma.gl/engine';
-import {dirlight, ShaderModule} from '@luma.gl/shaders';
+import {ShaderModule} from '@luma.gl/shaders/assembler';
+import {dirlight} from '@luma.gl/shaders/modules';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 import {
   ColumnPanel,

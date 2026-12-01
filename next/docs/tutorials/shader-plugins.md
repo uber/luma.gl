@@ -2,7 +2,7 @@
 
 [Modules](https://luma.gl/next/docs/tutorials/shader-modules.md)[Injection](https://luma.gl/next/docs/tutorials/shader-injection.md)[Plugins](https://luma.gl/next/docs/tutorials/shader-plugins.md)[Lighting](https://luma.gl/next/docs/tutorials/lighting.md)
 
-`ShaderPlugin` packages reusable shader behavior that can be attached to a `Model` or `Computation`. This example renders a grid of triangles from one base shader pair. One plugin adds procedural fill patterns, while `clipShaderPlugin` adds portable whole-instance and per-fragment clipping.
+`ShaderPlugin` packages reusable shader behavior that can be attached to a `Model` or `Computation`. This example renders a grid of triangles from one base shader pair. One plugin adds procedural fill patterns, while `clipPlugin` adds portable whole-instance and per-fragment clipping.
 
 <!-- -->
 
@@ -28,7 +28,7 @@ The fill-pattern plugin does not add inputs, so the base shader declares its app
 One injection selects the GLSL or WGSL pattern implementation for `fs:#decl`. The base fragment shader calls that implementation without knowing how the GLSL or WGSL source differs.
 
 ```
-import type {ShaderPlugin} from '@luma.gl/shaders';
+import type {ShaderPlugin} from '@luma.gl/shaders/assembler';
 
 
 
@@ -126,7 +126,7 @@ const model = new Model(device, {
 
   shaderAssembler,
 
-  plugins: [fillPatternPlugin, clipShaderPlugin],
+  plugins: [fillPatternPlugin, clipPlugin],
 
   bufferLayout: [
 
@@ -163,7 +163,7 @@ const model = new Model(device, {
 
 ## Portable Varyings and Clipping[​](#portable-varyings-and-clipping "Direct link to Portable Varyings and Clipping")
 
-`clipShaderPlugin` declares `clipCoordinates: vec2<f32>` as a smooth plugin varying. The application supplies each triangle's center and each vertex's position to a pair of named injection targets:
+`clipPlugin` declares `clipCoordinates: vec2<f32>` as a smooth plugin varying. The application supplies each triangle's center and each vertex's position to a pair of named injection targets:
 
 * GLSL
 * WGSL

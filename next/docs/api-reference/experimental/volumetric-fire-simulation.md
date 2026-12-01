@@ -286,4 +286,4 @@ These boundaries keep memory and work explicit while leaving room for higher-ord
 
 * [GPU Command Graph](https://luma.gl/next/docs/api-reference/experimental/gpu-core/gpu-command-graph.md) documents graph ownership, hazard inference, and encoding.
 * [GBuffer](https://luma.gl/next/docs/api-reference/anari/g-buffer.md) provides depth, normal, and velocity attachments for depth-aware volume composition.
-* [Shader Passes](https://luma.gl/next/docs/api-guide/shaders/shader-passes.md) describes composable HDR and temporal rendering pipelines that can consume the simulation textures.
+* [Shader Passes](https://luma.gl/next/docs/api-guide/engine/shader-passes.md) describes composable HDR and temporal rendering pipelines that can consume the simulation textures.

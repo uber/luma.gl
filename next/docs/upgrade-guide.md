@@ -8,7 +8,7 @@ This section covers upgrades from stable luma.gl 9.x to 10.0. Update the luma.gl
 
 Replace `ShaderPassRenderer` with `EffectRenderer` from `@luma.gl/engine`. Pass effect definitions through the `effects` option. Use definitions from `@luma.gl/engine/effects` for built-in effects.
 
-For custom effects, move `ShaderPass` draws into an `EffectDefinition`. Declare each draw as a `filter` or `sample` pass with a `ShaderModule`. Move `CompositeShaderPass` render targets into `resources` and its ordered steps into `passes`. Use `EffectRendererProps` and `EffectRenderOptions` for construction and frame options. See the [declarative effects guide](https://luma.gl/next/docs/api-guide/shaders/declarative-effects.md) for examples.
+For custom effects, move `ShaderPass` draws into an `EffectDefinition`. Declare each draw as a `filter` or `sample` pass with a `ShaderModule`. Move `CompositeShaderPass` render targets into `resources` and its ordered steps into `passes`. Use `EffectRendererProps` and `EffectRenderOptions` for construction and frame options. See the [declarative effects guide](https://luma.gl/next/docs/api-guide/engine/declarative-effects.md) for examples.
 
 Built-in effect configuration types use the `EffectOptions` suffix, such as `BloomEffectOptions` and `SSREffectOptions`. For G-buffer and clustered lighting bindings, use `getBindings()`. To supply a depth range explicitly, use `ClusteredLightGrid.getUniformsForDepthRange(nearPlane, farPlane)`. The corresponding public types are `GBufferBindings` and `ClusteredLightGridUniforms`.
 
@@ -54,7 +54,7 @@ Use `featureLevel: 'core-max'` where you previously requested `'max'`. Update co
 
 * If application code draws a model’s retained pipeline directly, pass the model’s current draw parameters. Calls through `Model.draw()` do this automatically.
 
-* The fullscreen effect factories and `configureEffect` were removed. Pass the effect definition and its construction options inline as `{effect, options}`. See the [declarative effects guide](https://luma.gl/next/docs/api-guide/shaders/declarative-effects.md).
+* The fullscreen effect factories and `configureEffect` were removed. Pass the effect definition and its construction options inline as `{effect, options}`. See the [declarative effects guide](https://luma.gl/next/docs/api-guide/engine/declarative-effects.md).
 
 ### Resources and assets[​](#resources-and-assets "Direct link to Resources and assets")
 

@@ -31,7 +31,7 @@ Returns the unpremultiplied RGBA color when alpha is greater than zero, otherwis
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {colors, lighting} from '@luma.gl/shaders';
+import {colors, lighting} from '@luma.gl/shaders/modules';
 
 
 
@@ -65,7 +65,7 @@ surfaceColor = colors_premultiplyAlpha(surfaceColor);
 `storageColors` reads packed read-only storage rows in WGSL. It accepts `rgba8unorm`, `rgba16float`, and `rgba32float` rows, represented by `STORAGE_COLOR_FORMAT` numeric tags plus 4-byte aligned `byteOffset` and `byteStride` props.
 
 ```
-import {storageColors} from '@luma.gl/shaders';
+import {storageColors} from '@luma.gl/shaders/modules';
 
 
 

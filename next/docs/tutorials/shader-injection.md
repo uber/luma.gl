@@ -27,7 +27,7 @@ import {AnimationLoopTemplate, AnimationProps, Model, makeAnimationLoop} from '@
 
 import {GLSLShaderAssembler} from '@luma.gl/shaders/glsl';
 
-import type {ShaderPlugin} from '@luma.gl/shaders';
+import type {ShaderPlugin} from '@luma.gl/shaders/assembler';
 
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 

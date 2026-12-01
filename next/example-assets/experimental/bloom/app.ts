@@ -109,7 +109,7 @@ const DEFAULT_SETTINGS: BloomSettings = {
 };
 
 import {BLOOM_BACKGROUND_HTML} from './app-ui';
-import type {ShaderModule} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders/assembler';
 
 const {sceneShaderModule, SCENE_WGSL, SCENE_FRAGMENT_SHADER} = getShaderSources();
 

@@ -5,7 +5,7 @@ The `random` shader module injects a small random-number helper into shaders. It
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {random} from '@luma.gl/shaders';
+import {random} from '@luma.gl/shaders/modules';
 
 
 

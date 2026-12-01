@@ -41,7 +41,7 @@ The host chooses *where* extension behavior runs. Plugins choose *what* it does.
 ### Provide a callable target[​](#provide-a-callable-target "Direct link to Provide a callable target")
 
 ```
-import type {ShaderPlugin} from '@luma.gl/shaders';
+import type {ShaderPlugin} from '@luma.gl/shaders/assembler';
 
 
 
@@ -169,7 +169,7 @@ const model = new Model(device, {
 ```
 import type {AttributeShaderType} from '@luma.gl/core';
 
-import type {ShaderInjectionTarget, ShaderInjection, ResolvedShaderInjection, ShaderModule} from '@luma.gl/shaders';
+import type {ShaderInjectionTarget, ShaderInjection, ResolvedShaderInjection, ShaderModule} from '@luma.gl/shaders/assembler';
 
 
 
@@ -318,113 +318,7 @@ For GLSL, the assembler generates matching vertex `out` and fragment `in` declar
 
 `Computation` rejects plugins with `vertexInputs` or `interStageVariables` because compute pipelines do not have a render vertex-to-fragment interface.
 
-## `filterShaderPlugin`[​](#filtershaderplugin "Direct link to filtershaderplugin")
-
-`filterShaderPlugin` is a portable scalar inclusive-range filter. It declares the `filterValues: 'f32'` vertex input and attaches a `filter` shader module with `enabled`, `min`, and `max` props. Defaults are `{enabled: true, min: 0, max: 1}`.
-
-Compatible base shaders register and call the position target:
-
-```
-shaderAssembler.addShaderInjectionTarget({name: 'FILTER_POSITION', stage: 'vertex', glsl: {parameters: 'inout vec4 position'}}); // GLSL
-
-shaderAssembler.addShaderInjectionTarget({name: 'FILTER_POSITION', stage: 'vertex', wgsl: {parameters: 'position: ptr<function, vec4<f32>>'}}); // WGSL
-```
-
-* GLSL
-* WGSL
-
-```
-FILTER_POSITION(gl_Position);
-```
-
-```
-FILTER_POSITION(&outputs.position);
-```
-
-The caller supplies the data and updates only shader inputs when the range changes:
-
-```
-const model = new Model(device, {
-
-  plugins: [filterShaderPlugin],
-
-  shaderAssembler,
-
-  bufferLayout: [{name: 'filterValues', format: 'float32', stepMode: 'instance'}],
-
-  attributes: {filterValues: filterValueBuffer}
-
-});
-
-
-
-model.shaderInputs.setProps({filter: {enabled: true, min: 0.2, max: 0.8}});
-```
-
-Rejected vertices are moved outside clip space. This first version does not support category filters, filtered-row counts, fp64 values, or storage-buffer inputs.
-
-## `clipShaderPlugin`[​](#clipshaderplugin "Direct link to clipshaderplugin")
-
-`clipShaderPlugin` provides coordinate-system-neutral rectangular clipping. It declares a smooth `clipCoordinates: vec2<f32>` inter-stage variable and a `clip` shader module with these props:
-
-```
-export type ClipShaderPluginProps = {
-
-  enabled?: boolean;
-
-  bounds?: readonly [number, number, number, number];
-
-  mode?: 'instance' | 'geometry';
-
-};
-```
-
-Defaults are `{enabled: true, bounds: [0, 0, 1, 1], mode: 'geometry'}`. Lower bounds are inclusive and upper bounds are exclusive. Coordinates and bounds must use the same application-defined coordinate system.
-
-Compatible shaders register and call both targets:
-
-* GLSL
-* WGSL
-
-```
-vs:CLIP_POSITION(
-
-  inout vec4 position,
-
-  vec2 instanceCoordinates,
-
-  vec2 geometryCoordinates
-
-)
-
-fs:CLIP_COLOR(inout vec4 color)
-```
-
-```
-vs:CLIP_POSITION(
-
-  position: ptr<function, vec4<f32>>,
-
-  instanceCoordinates: vec2<f32>,
-
-  geometryCoordinates: vec2<f32>
-
-)
-
-fs:CLIP_COLOR(color: ptr<function, vec4<f32>>)
-```
-
-The vertex target always stores `geometryCoordinates` in the generated inter-stage variable. In `instance` mode, an out-of-bounds `instanceCoordinates` value moves the complete object outside clip space. In `geometry` mode, the fragment target discards pixels whose interpolated coordinates are outside the bounds.
-
-```
-model.shaderInputs.setProps({
-
-  clip: {enabled: true, mode: 'geometry', bounds: [-0.5, -0.5, 0.5, 0.5]}
-
-});
-```
-
-This update changes only the managed clip uniforms. It does not rebuild the model, buffers, shaders, or pipeline.
+See [Shader Plugins](https://luma.gl/next/docs/api-reference/shaders/entry-points/plugins.md) for the built-in descriptors and their import paths.
 
 ## Example[​](#example "Direct link to Example")
 

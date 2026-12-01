@@ -4,21 +4,20 @@
 
 ## Overview[​](#overview "Direct link to Overview")
 
-`@luma.gl/shaders` assembles reusable shader behavior. It resolves module dependencies, typed props and bindings, injection targets, injections, plugins, and passes into shader source. It does not create a device or compile shaders itself. The generated Shaders API index at `/docs/api-reference/generated/shaders` contains every public descriptor, helper, built-in module, and type with source links.
+`@luma.gl/shaders` assembles reusable shader behavior. It resolves module dependencies, typed props and bindings, injection targets, injections, and plugins into shader source. It does not create a device or compile shaders itself. The generated Shaders API index at `/docs/api-reference/generated/shaders` contains every public descriptor, helper, built-in module, and type with source links.
 
 ## How the pieces fit together[​](#how-the-pieces-fit-together "Direct link to How the pieces fit together")
 
-| Concept                                                                                       | Responsibility                                                                                               | Example                                           |
-| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
-| Shader source                                                                                 | Defines entry points and the algorithm the GPU executes                                                      | A vertex transform and fragment color calculation |
-| `ShaderModule`                                                                                | Packages GLSL or WGSL source, uniforms, bindings, and dependencies                                           | Lighting calculations and material parameters     |
-| `ShaderPlugin`                                                                                | Contributes injection targets, injections, vertex inputs, and inter-stage variables, with an optional module | Clipping, filtering, or tinting                   |
-| [`EffectDefinition`](https://luma.gl/next/docs/api-guide/shaders/declarative-effects.md) | Describes a texture processing effect that Engine executes                                                   | Blur or tone mapping                              |
-| Injection target                                                                              | Declares a callable extension point in the host shader                                                       | `FILTER_COLOR(color)`                             |
-| Injection                                                                                     | Adds language-specific source to a callable target or built-in target                                        | Multiply the color inside `FILTER_COLOR`          |
-| Shader assembler                                                                              | Resolves dependencies and contributions into shader source                                                   | Select WGSL for WebGPU or GLSL for WebGL          |
-| `ShaderInputs`                                                                                | Updates module props and manages their uniform/binding representation                                        | Change a material color between draws             |
-| `Model`                                                                                       | Creates a render pipeline, binds resources, and draws                                                        | Render geometry with optional plugins             |
+| Concept          | Responsibility                                                                                               | Example                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| Shader source    | Defines entry points and the algorithm the GPU executes                                                      | A vertex transform and fragment color calculation |
+| `ShaderModule`   | Packages GLSL or WGSL source, uniforms, bindings, and dependencies                                           | Lighting calculations and material parameters     |
+| `ShaderPlugin`   | Contributes injection targets, injections, vertex inputs, and inter-stage variables, with an optional module | Clipping, filtering, or tinting                   |
+| Injection target | Declares a callable extension point in the host shader                                                       | `FILTER_COLOR(color)`                             |
+| Injection        | Adds language-specific source to a callable target or built-in target                                        | Multiply the color inside `FILTER_COLOR`          |
+| Shader assembler | Resolves dependencies and contributions into shader source                                                   | Select WGSL for WebGPU or GLSL for WebGL          |
+| `ShaderInputs`   | Updates module props and manages their uniform/binding representation                                        | Change a material color between draws             |
+| `Model`          | Creates a render pipeline, binds resources, and draws                                                        | Render geometry with optional plugins             |
 
 A host shader computes a value, calls a callable target, and uses the modified value. A plugin can declare that target, contribute injections to it, or do both. The assembler collects declarations before resolving consumers, selects language variants, and emits a no-op function when a declared target has no injections. Shader code must still call the function: assembly does not infer where behavior belongs.
 
@@ -28,9 +27,18 @@ In GLSL, attributes and varyings can be declared at global scope. WGSL includes 
 
 Start with the [Shader Injection guide](https://luma.gl/next/docs/api-guide/shaders/shader-injection.md) for a provider/consumer example with GLSL and WGSL variants. Then read [ShaderModule](https://luma.gl/next/docs/api-reference/shaders/shader-module.md) for uniform contracts and dependencies, and [Shader Assembly](https://luma.gl/next/docs/api-guide/shaders/shader-assembly.md) for assembly mechanics.
 
-## Language entry points[​](#language-entry-points "Direct link to Language entry points")
+## Package entry points[​](#package-entry-points "Direct link to Package entry points")
 
-Use `@luma.gl/shaders/glsl` for `GLSLShaderAssembler` and GLSL assembly helpers, or `@luma.gl/shaders/wgsl` for `WGSLShaderAssembler`, WGSL assembly, interface scanning and binding diagnostics. The language entries share the abstract `ShaderAssembler` contract and common module logic, while keeping the other assembly backend out of application bundles. Root exports retain constructor identity. See [ShaderAssembler](https://luma.gl/next/docs/api-reference/shaders/shader-assembler.md) for explicit assembler ownership.
+| Import path                                                                                                    | Use it for                                                               |
+| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [`@luma.gl/shaders/assembler`](https://luma.gl/next/docs/api-reference/shaders/entry-points/assembler.md) | Define modules and plugins and assemble shader programs.                 |
+| [`@luma.gl/shaders/modules`](https://luma.gl/next/docs/api-reference/shaders/entry-points/modules.md)     | Use built-in shader code for math, color, lighting, and depth filtering. |
+| [`@luma.gl/shaders/plugins`](https://luma.gl/next/docs/api-reference/shaders/entry-points/plugins.md)     | Extend host shaders with predefined filtering and clipping plugins.      |
+| [`@luma.gl/shaders/glsl`](https://luma.gl/next/docs/api-reference/shaders/entry-points/glsl.md)           | Assemble and inspect GLSL.                                               |
+| [`@luma.gl/shaders/wgsl`](https://luma.gl/next/docs/api-reference/shaders/entry-points/wgsl.md)           | Assemble WGSL and inspect bindings.                                      |
+| [`@luma.gl/shaders/types`](https://luma.gl/next/docs/api-reference/shaders/entry-points/types.md)         | Describe shader types and calculate memory layouts.                      |
+
+Use `@luma.gl/shaders/glsl` for `GLSLShaderAssembler` and GLSL assembly helpers, or `@luma.gl/shaders/wgsl` for `WGSLShaderAssembler`, WGSL assembly, interface scanning and binding diagnostics. The language entries share the abstract `ShaderAssembler` contract and common module logic, while keeping the other assembly backend out of application bundles. See [ShaderAssembler](https://luma.gl/next/docs/api-reference/shaders/shader-assembler.md) for explicit assembler ownership.
 
 ## When to use it[​](#when-to-use-it "Direct link to When to use it")
 
@@ -114,8 +122,6 @@ Loading interactive example…
 
   Compiled shader stages plus fixed GPU state used for rendering or compute work.
 
-The learning spine is: modules and dependencies; uniforms and bindings; targets and injections; assembly; plugins and passes; portability; then the built-in module and pass catalogs.
-
 ## Feature card[​](#feature-card "Direct link to Feature card")
 
 **Modules and dependencies**Package shader behavior once and assemble dependencies in deterministic order.
@@ -126,8 +132,6 @@ The learning spine is: modules and dependencies; uniforms and bindings; targets 
 
 **Plugins**Bundle modules, bindings, and source changes into configurable rendering features.
 
-**Shader passes**Describe reusable fullscreen image operations for postprocessing workflows.
-
 **WGSL and GLSL paths**Share one feature model while supplying source for WebGPU and WebGL 2.
 
 ## Workflows[​](#workflows "Direct link to Workflows")
@@ -136,22 +140,22 @@ The learning spine is: modules and dependencies; uniforms and bindings; targets 
 2. [Copy a focused recipe](https://luma.gl/next/docs/api-guide/shaders/cookbook.md)Start from a complete, small task.
 3. [Check the complete API](https://luma.gl/next/docs/api-reference/generated/shaders.md)Confirm exact types, defaults, and ownership.
 
-The [Shaders cookbook](https://luma.gl/next/docs/api-guide/shaders/cookbook.md) covers authoring modules, exposing props, adding injection targets, injecting source, composing dependencies, creating plugins, and defining passes.
+The [Shaders cookbook](https://luma.gl/next/docs/api-guide/shaders/cookbook.md) covers authoring modules, exposing props, adding injection targets, injecting source, composing dependencies, and creating plugins.
 
 ## API index[​](#api-index "Direct link to API index")
 
-Composable shader modules, dependencies, hooks, injections, plugins, passes, and portable assembly.
+Composable shader modules, dependencies, hooks, injections, plugins, and portable assembly.
 
 * Modules and dependencies
 * Props and bindings
 * Hooks and injections
 * Assembly
-* Plugins and passes
+* Plugins
 * Portability and catalogs
 
 The [generated <!-- -->Shaders<!-- --> API index](https://luma.gl/next/docs/api-reference/generated/shaders.md) is the exhaustive, source-linked inventory of every public value and TypeScript export. The curated pages explain how the related families fit together.
 
-Browse [Shader Modules](https://luma.gl/next/docs/api-reference/shaders/sections/shader-module-catalog.md) for reusable shader functionality and [Effects](https://luma.gl/next/docs/api-reference/shaders/sections/shader-pass-catalog.md) for image-processing passes.
+Browse [Shader Modules](https://luma.gl/next/docs/api-reference/shaders/entry-points/modules.md) for reusable shader code and [Shader Plugins](https://luma.gl/next/docs/api-reference/shaders/entry-points/plugins.md) for ready-made filtering and clipping.
 
 ## Limits and compatibility[​](#limits-and-compatibility "Direct link to Limits and compatibility")
 

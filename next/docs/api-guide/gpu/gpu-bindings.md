@@ -369,7 +369,7 @@ At the engine level, `Model` still primarily works with flat bindings. Grouping 
 ```
 import {Model, ShaderInputs} from '@luma.gl/engine';
 
-import {lighting, pbrMaterial} from '@luma.gl/shaders';
+import {lighting, pbrMaterial} from '@luma.gl/shaders/modules';
 
 
 

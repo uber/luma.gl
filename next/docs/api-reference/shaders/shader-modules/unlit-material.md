@@ -2,10 +2,10 @@
 
 [unlitMaterial](https://luma.gl/next/docs/api-reference/shaders/shader-modules/unlit-material.md)[lighting](https://luma.gl/next/docs/api-reference/shaders/shader-modules/lighting.md)[dirlight](https://luma.gl/next/docs/api-reference/shaders/shader-modules/dirlight.md)[lambertMaterial](https://luma.gl/next/docs/api-reference/shaders/shader-modules/lambert-material.md)[gouraudMaterial](https://luma.gl/next/docs/api-reference/shaders/shader-modules/gouraud-material.md)[phongMaterial](https://luma.gl/next/docs/api-reference/shaders/shader-modules/phong-material.md)[pbrMaterial](https://luma.gl/next/docs/api-reference/shaders/shader-modules/pbr-material.md)
 
-`unlitMaterial` from `@luma.gl/shaders` preserves incoming surface color without lighting. Use it for raster imagery, diagrams, UI surfaces, or baked artwork whose colors should not change with lights or camera position.
+`unlitMaterial` from `@luma.gl/shaders/modules` preserves incoming surface color without lighting. Use it for raster imagery, diagrams, UI surfaces, or baked artwork whose colors should not change with lights or camera position.
 
 ```
-import {unlitMaterial} from '@luma.gl/shaders';
+import {unlitMaterial} from '@luma.gl/shaders/modules';
 
 
 

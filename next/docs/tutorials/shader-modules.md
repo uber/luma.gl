@@ -41,7 +41,7 @@ import {
 
 } from '@luma.gl/engine';
 
-import {ShaderModule} from '@luma.gl/shaders';
+import {ShaderModule} from '@luma.gl/shaders/assembler';
 
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 

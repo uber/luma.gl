@@ -3,7 +3,7 @@
 `patternFill` returns antialiased coverage for hatch, crosshatch, and dot fills. It supports GLSL and WGSL, has no Deck dependency, and is intended for fragment shaders.
 
 ```
-import {patternFill} from '@luma.gl/shaders';
+import {patternFill} from '@luma.gl/shaders/modules';
 
 
 

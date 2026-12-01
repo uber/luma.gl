@@ -59,7 +59,7 @@ Or pass modules directly to `ShaderAssembler`.
 To define a new shader module, create a descriptor that brings together the source, uniforms, and dependencies that belong to one reusable shader feature:
 
 ```
-import type {ShaderModule} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders/assembler';
 
 
 

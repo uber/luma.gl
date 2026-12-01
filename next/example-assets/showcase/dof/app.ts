@@ -26,7 +26,8 @@ import {
   EffectRenderer
 } from '@luma.gl/engine';
 import {depthOfField} from '@luma.gl/engine/effects';
-import {pbrMaterial, type LightingProps, type ShaderModule} from '@luma.gl/shaders';
+import {type ShaderModule} from '@luma.gl/shaders/assembler';
+import {pbrMaterial, type LightingProps} from '@luma.gl/shaders/modules';
 import {GPUTable, type GPUInputSchema} from '@luma.gl/graph/gpu-data';
 import {GPUTableModel} from '@luma.gl/engine/tables';
 import {Matrix4, radians} from '@math.gl/core/matrix';

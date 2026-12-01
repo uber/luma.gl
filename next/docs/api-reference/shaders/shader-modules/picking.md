@@ -4,7 +4,7 @@ Deprecated in v9.1
 
 caution
 
-The `picking` shader module in `@luma.gl/shaders` is deprecated. It is retained as a legacy compatibility path for existing applications such as deck.gl, but it is frozen and will not gain new engine picking features. Applications that need the new index/color backend model should use the picking modules in `@luma.gl/engine`.
+The `picking` shader module in `@luma.gl/shaders/modules` is deprecated. It is retained as a legacy compatibility path for existing applications such as deck.gl, but it is frozen and will not gain new engine picking features. Applications that need the new index/color backend model should use the picking modules in `@luma.gl/engine`.
 
 Provides support for color-based picking.
 
@@ -29,7 +29,7 @@ Highlighting allows application to specify a picking color corresponding to an o
 
 ## Usage[​](#usage "Direct link to Usage")
 
-This page documents the legacy `@luma.gl/shaders` module. For new applications, prefer the `@luma.gl/engine` `picking`, `colorPicking`, and `indexPicking` modules instead.
+This page documents the legacy `@luma.gl/shaders/modules` module. For new applications, prefer the `@luma.gl/engine` `picking`, `colorPicking`, and `indexPicking` modules instead.
 
 In your vertex shader, your inform the picking module what object we are currently rendering by supplying a picking color, perhaps from an attribute.
 

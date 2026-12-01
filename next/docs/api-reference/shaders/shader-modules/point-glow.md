@@ -3,7 +3,7 @@
 `pointGlow` produces linear RGB radiance for a bounded point sprite with a white core and a colored halo. The module supports GLSL and WGSL and does not depend on Deck or a postprocess pass.
 
 ```
-import {pointGlow} from '@luma.gl/shaders';
+import {pointGlow} from '@luma.gl/shaders/modules';
 
 
 

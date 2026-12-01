@@ -294,4 +294,4 @@ renderer.render({
 
 The application still owns geometry, light updates, cluster encoding, shadow-map rendering, camera matrices, and presentation. `GBuffer` standardizes surface attachments, while `EffectRenderer` manages ordered color routing, intermediate targets, and temporal history.
 
-For the underlying execution model, see [Shader Passes](https://luma.gl/next/docs/api-guide/shaders/shader-passes.md). For complete live stacks, compare [Effects: Visualization City](https://luma.gl/next/examples/experimental/advanced-effects) and [Deferred Rendering: Illumination Lab](https://luma.gl/next/examples/experimental/deferred-rendering).
+For the underlying execution model, see [Shader Passes](https://luma.gl/next/docs/api-guide/engine/shader-passes.md). For complete live stacks, compare [Effects: Visualization City](https://luma.gl/next/examples/experimental/advanced-effects) and [Deferred Rendering: Illumination Lab](https://luma.gl/next/examples/experimental/deferred-rendering).

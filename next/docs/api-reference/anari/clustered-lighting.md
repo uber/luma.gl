@@ -175,4 +175,4 @@ Returns a one-pass `EffectDefinition` that resolves the current cluster's point-
 
 * [Deferred Lighting](https://luma.gl/next/docs/api-reference/anari/deferred-lighting.md) documents the shared G-buffer material contract and the fixed 64-light baseline resolve.
 * [GBuffer](https://luma.gl/next/docs/api-reference/anari/g-buffer.md) owns the scene MRT attachments.
-* [Shader Passes](https://luma.gl/next/docs/api-guide/shaders/shader-passes.md) explains ordered fullscreen composition.
+* [Shader Passes](https://luma.gl/next/docs/api-guide/engine/shader-passes.md) explains ordered fullscreen composition.

@@ -9,7 +9,7 @@
 
 Applications construct and pass language-specific assemblers. Models and computations create owned assemblers when none is supplied; share an instance explicitly when several consumers should use the same injection targets, modules, or transpilers.
 
-For the assembly model, see [Shader Assembly](https://luma.gl/next/docs/api-guide/shaders/shader-assembly.md). For extension design, see [Shader Injection](https://luma.gl/next/docs/api-guide/shaders/shader-injection.md). For WGSL binding relocation and conditionals, see [WGSL Support](https://luma.gl/next/docs/api-reference/shaders/wgsl-support.md).
+For the assembly model, see [Shader Assembly](https://luma.gl/next/docs/api-guide/shaders/shader-assembly.md). For extension design, see [Shader Injection](https://luma.gl/next/docs/api-guide/shaders/shader-injection.md). For WGSL binding relocation and conditionals, see [WGSL Support](https://luma.gl/next/docs/api-reference/shaders/entry-points/wgsl.md).
 
 **ShaderAssembler**
 
@@ -41,14 +41,14 @@ For the assembly model, see [Shader Assembly](https://luma.gl/next/docs/api-guid
 
 ## Language entry points[​](#language-entry-points "Direct link to Language entry points")
 
-Import `GLSLShaderAssembler` from `@luma.gl/shaders/glsl` and `WGSLShaderAssembler` from `@luma.gl/shaders/wgsl`. The shared `ShaderAssembler` contract can be imported as a type from the root or either language entry. Each language entry loads its own assembler and assembly backend; shared modules, injection targets, uniforms and transpiler contracts retain their existing behavior. The WGSL entry also retains `scanWGSLInterface` and exports WGSL binding diagnostics.
+Import `GLSLShaderAssembler` from `@luma.gl/shaders/glsl` and `WGSLShaderAssembler` from `@luma.gl/shaders/wgsl`. The shared `ShaderAssembler` contract can be imported as a type from `@luma.gl/shaders/assembler` or either language entry. Each language entry loads its own assembler and assembly backend; shared modules, injection targets, uniforms and transpiler contracts retain their existing behavior. The WGSL entry also retains `scanWGSLInterface` and exports WGSL binding diagnostics.
 
-Root assembler exports remain available and share constructor identity with the subpaths, including for CommonJS. Construct and pass a language-specific assembler; there is no global default factory.
+Construct and pass a language-specific assembler; there is no global default factory.
 
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {resolveShaderPlugins, type ShaderPlugin} from '@luma.gl/shaders';
+import {resolveShaderPlugins, type ShaderPlugin} from '@luma.gl/shaders/assembler';
 
 import {GLSLShaderAssembler} from '@luma.gl/shaders/glsl';
 
@@ -178,7 +178,7 @@ glslShaderAssembler.addShaderInjectionTarget(target);
 wgslShaderAssembler.addShaderInjectionTarget(target);
 ```
 
-Import `ShaderInjectionTarget` from `@luma.gl/shaders`. `stage` is `vertex` or `fragment`. Each language implementation supplies `parameters` without parentheses and optional `header` and `footer` source around injected code. Set `returnType` to a GLSL or WGSL type to return a value. Omit it (or use `void`) for a target with no return value. A value-returning target must provide a default return path in its header/footer. Vertex and fragment injection targets may share a public name, including in WGSL. The assembler emits private stage-specific function names and resolves calls from each entry point. Helpers reached by both stages are specialized when they call a shared-name target. A helper containing such a call must be reachable from a render entry point or target, so its stage can be determined. Injection keys still select the stage (`vs:` or `fs:`). Missing language implementations are skipped. Registration and assembly do not modify descriptors.
+Import `ShaderInjectionTarget` from `@luma.gl/shaders/assembler`. `stage` is `vertex` or `fragment`. Each language implementation supplies `parameters` without parentheses and optional `header` and `footer` source around injected code. Set `returnType` to a GLSL or WGSL type to return a value. Omit it (or use `void`) for a target with no return value. A value-returning target must provide a default return path in its header/footer. Vertex and fragment injection targets may share a public name, including in WGSL. The assembler emits private stage-specific function names and resolves calls from each entry point. Helpers reached by both stages are specialized when they call a shared-name target. A helper containing such a call must be reachable from a render entry point or target, so its stage can be determined. Injection keys still select the stage (`vs:` or `fs:`). Missing language implementations are skipped. Registration and assembly do not modify descriptors.
 
 Injection targets remain `vs:OFFSET_POSITION` and `fs:TARGET_NAME`. Use root-level `injections` on ShaderPlugin, with `glsl` and `wgsl` source on each entry, for language-specific bodies. Shared target names do not translate injection source. Shaders still call the target explicitly, using GLSL `inout` arguments or WGSL pointers as appropriate.
 
@@ -273,7 +273,7 @@ For example, an application using the experimental `@luma.gl/slang` package (ava
 ```
 import {transpileSlang, transpileSlangWGSL} from '@luma.gl/slang';
 
-import {type ShaderTranspiler} from '@luma.gl/shaders';
+import {type ShaderTranspiler} from '@luma.gl/shaders/assembler';
 
 
 
@@ -351,7 +351,7 @@ Slang remains a practical shader-authoring subset with documented limits. The ad
 `ShaderInjectionTarget` and `ShaderInjection` describe extension points and source independently of where they are registered. Register targets with `addShaderInjectionTarget()` or pass them as assembly `injectionTargets` or plugin `injectionTargets`. Pass the same `ShaderInjection[]` to application-level `inject` or plugin `injections`:
 
 ```
-import type {ShaderInjection} from '@luma.gl/shaders';
+import type {ShaderInjection} from '@luma.gl/shaders/assembler';
 
 
 

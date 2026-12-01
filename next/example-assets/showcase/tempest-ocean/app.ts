@@ -20,7 +20,7 @@ import {
   type GPUStepSpectralOceanResult,
   type SpectralOceanSimulationEncodeOptions
 } from '@luma.gl/graph/gpu-simulation';
-import type {ShaderModule} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders/assembler';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 import {
   getTempestOceanSunDirection,

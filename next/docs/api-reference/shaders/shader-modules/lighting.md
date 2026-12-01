@@ -184,7 +184,7 @@ Additional non-ambient lights beyond `5` are truncated and logged as a warning.
 ```
 import {ShaderInputs} from '@luma.gl/engine';
 
-import {lighting, phongMaterial} from '@luma.gl/shaders';
+import {lighting, phongMaterial} from '@luma.gl/shaders/modules';
 
 
 
@@ -267,7 +267,7 @@ Returns the attenuation factor for a spot light, including cone falloff.
 ```
 import {createAreaLightLTCTextures} from '@luma.gl/engine';
 
-import {type Light} from '@luma.gl/shaders';
+import {type Light} from '@luma.gl/shaders/modules';
 
 
 

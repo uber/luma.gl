@@ -1,6 +1,6 @@
 # Writing Portable Shaders
 
-[Assembly](https://luma.gl/next/docs/api-guide/shaders/shader-assembly.md)[Injection](https://luma.gl/next/docs/api-guide/shaders/shader-injection.md)[Portability](https://luma.gl/next/docs/api-guide/shaders/writing-portable-shaders.md)[Passes](https://luma.gl/next/docs/api-guide/shaders/shader-passes.md)
+[Assembly](https://luma.gl/next/docs/api-guide/shaders/shader-assembly.md)[Injection](https://luma.gl/next/docs/api-guide/shaders/shader-injection.md)[Portability](https://luma.gl/next/docs/api-guide/shaders/writing-portable-shaders.md)
 
 luma.gl does not transpile an application shader from WGSL to GLSL or from GLSL to WGSL. A rendering feature that must run on WebGPU and WebGL 2 normally keeps matching shader implementations for both languages and gives them the same application-facing inputs.
 
@@ -66,4 +66,4 @@ Use defines for real source variants, not as a substitute for two clear shader i
 * Keep module uniform descriptors aligned with the shader declarations.
 * Use shader plugins when a reusable behavior needs different GLSL and WGSL source but one application-facing attachment point.
 
-For exact WGSL rules, see [`WGSL Support`](https://luma.gl/next/docs/api-reference/shaders/wgsl-support.md). For render model props, see [`Model`](https://luma.gl/next/docs/api-reference/engine/model.md). For a working dual-backend example, see the [Shader Plugins tutorial](https://luma.gl/next/docs/tutorials/shader-plugins.md).
+For exact WGSL rules, see [`WGSL Support`](https://luma.gl/next/docs/api-reference/shaders/entry-points/wgsl.md). For render model props, see [`Model`](https://luma.gl/next/docs/api-reference/engine/model.md). For a working dual-backend example, see the [Shader Plugins tutorial](https://luma.gl/next/docs/tutorials/shader-plugins.md).

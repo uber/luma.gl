@@ -5,7 +5,7 @@ The `dggs` shader module provides WGSL helpers for compact 64-bit DGGS cell IDs 
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {dggs} from '@luma.gl/shaders';
+import {dggs} from '@luma.gl/shaders/modules';
 
 
 

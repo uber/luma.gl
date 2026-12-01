@@ -35,7 +35,7 @@
 ```
 import {ShaderInputs} from '@luma.gl/engine';
 
-import {picking} from '@luma.gl/shaders';
+import {picking} from '@luma.gl/shaders/modules';
 
 
 

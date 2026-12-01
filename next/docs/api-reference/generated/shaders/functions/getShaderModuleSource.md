@@ -14,7 +14,7 @@ Extracts the source code chunk for the specified shader type from the named shad
 
 ### stage[​](#stage "Direct link to stage")
 
-`"vertex"` | `"fragment"` | `"wgsl"`
+`"wgsl"` | `"vertex"` | `"fragment"`
 
 ### log?[​](#log "Direct link to log?")
 

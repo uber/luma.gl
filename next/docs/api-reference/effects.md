@@ -50,11 +50,21 @@ renderer.destroy();
 
 ## Public API index[​](#public-api-index "Direct link to Public API index")
 
-The [Shader Pass Catalog](https://luma.gl/next/docs/api-reference/shaders/shader-passes/image-processing.md) lists every effect, its inputs, compatibility, and cost. The [Shader Passes guide](https://luma.gl/next/docs/api-guide/shaders/shader-passes.md) explains scene integration and multi-pass composition.
+The [Shader Pass Catalog](https://luma.gl/next/docs/api-reference/effects/passes/image-processing.md) lists every effect, its inputs, compatibility, and cost. The [Shader Passes guide](https://luma.gl/next/docs/api-guide/engine/shader-passes.md) explains scene integration and multi-pass composition.
 
 ## Limits and compatibility[​](#limits-and-compatibility "Direct link to Limits and compatibility")
 
 Simple fullscreen passes support WebGPU and WebGL 2 when both shader variants are provided. Storage-heavy, temporal, or clustered pipelines may require WebGPU and additional attachments. Check the compatibility section on the individual pass page.
+
+## Effect categories[​](#effect-categories "Direct link to Effect categories")
+
+* [Color and Tone](https://luma.gl/next/docs/api-reference/effects/sections/color-and-tone.md)
+* [Blur, Bloom and Focus](https://luma.gl/next/docs/api-reference/effects/sections/blur-bloom-and-focus.md)
+* [Temporal and Antialiasing](https://luma.gl/next/docs/api-reference/effects/sections/temporal-and-antialiasing.md)
+* [Lighting and Visibility](https://luma.gl/next/docs/api-reference/effects/sections/lighting-and-visibility.md)
+* [Stylization](https://luma.gl/next/docs/api-reference/effects/sections/stylization.md)
+* [Detail and finishing](https://luma.gl/next/docs/api-reference/effects/sections/detail-and-finishing.md)
+* [Warp and Lens](https://luma.gl/next/docs/api-reference/effects/sections/warp-and-lens.md)
 
 ## Related modules[​](#related-modules "Direct link to Related modules")
 

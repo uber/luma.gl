@@ -8,7 +8,7 @@ import {
   KeyFrames,
   makeRandomGenerator
 } from '@luma.gl/engine';
-import {dirlight} from '@luma.gl/shaders';
+import {dirlight} from '@luma.gl/shaders/modules';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 import {type SettingsChangeDescriptor} from '@deck.gl-community/panels';
 import {

@@ -63,7 +63,7 @@ Pass this assembler to the model through its `shaderAssembler` prop. The applica
 ## Inject source[​](#inject-source "Direct link to Inject source")
 
 ```
-import type {ShaderPlugin} from '@luma.gl/shaders';
+import type {ShaderPlugin} from '@luma.gl/shaders/assembler';
 
 
 
@@ -109,44 +109,6 @@ const tintPlugin: ShaderPlugin = {
 ```
 
 Attach it with `new Model(device, {...props, plugins: [tintPlugin]})`.
-
-## Author a pass[​](#author-a-pass "Direct link to Author a pass")
-
-```
-import {EffectRenderer, type EffectDefinition} from '@luma.gl/engine';
-
-import type {ShaderModule} from '@luma.gl/shaders';
-
-
-
-const vignette = {
-
-  name: 'vignette',
-
-  source: vignetteWGSL,
-
-  fs: vignetteGLSL,
-
-  uniformTypes: {amount: 'f32'}
-
-} as const satisfies ShaderModule<{amount: number}>;
-
-
-
-const effect = {
-
-  name: 'vignette',
-
-  passes: [{kind: 'sample', module: vignette}]
-
-} satisfies EffectDefinition;
-
-
-
-const renderer = new EffectRenderer(device, {effects: [effect]});
-
-renderer.render({sourceTexture, target: null});
-```
 
 ## Related pages[​](#related-pages "Direct link to Related pages")
 

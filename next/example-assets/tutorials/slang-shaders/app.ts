@@ -5,7 +5,7 @@
 import {Buffer} from '@luma.gl/core';
 import {packSlangUniforms, type SlangTypeLayout} from '@luma.gl/slang';
 import {AnimationLoopTemplate, type AnimationProps, Model} from '@luma.gl/engine';
-import {GLSLShaderAssembler, WGSLShaderAssembler} from '@luma.gl/shaders';
+import {GLSLShaderAssembler, WGSLShaderAssembler} from '@luma.gl/shaders/assembler';
 import {createSlangTranspiler} from './slang-transpiler';
 import {WGSL_EXAMPLES} from './wgsl-examples';
 import {createShaderViewer} from './shader-viewer';

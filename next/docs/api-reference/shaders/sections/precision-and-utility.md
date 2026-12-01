@@ -8,3 +8,4 @@
 * [patternFill](https://luma.gl/next/docs/api-reference/shaders/shader-modules/pattern-fill.md)
 * [sketchStroke](https://luma.gl/next/docs/api-reference/shaders/shader-modules/sketch-stroke.md)
 * [pointGlow](https://luma.gl/next/docs/api-reference/shaders/shader-modules/point-glow.md)
+* [Depth interval filtering](https://luma.gl/next/docs/api-reference/shaders/shader-modules/depth-interval.md)

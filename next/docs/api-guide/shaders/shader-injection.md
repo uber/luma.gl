@@ -1,6 +1,6 @@
 # Shader Injection
 
-[Assembly](https://luma.gl/next/docs/api-guide/shaders/shader-assembly.md)[Injection](https://luma.gl/next/docs/api-guide/shaders/shader-injection.md)[Portability](https://luma.gl/next/docs/api-guide/shaders/writing-portable-shaders.md)[Passes](https://luma.gl/next/docs/api-guide/shaders/shader-passes.md)
+[Assembly](https://luma.gl/next/docs/api-guide/shaders/shader-assembly.md)[Injection](https://luma.gl/next/docs/api-guide/shaders/shader-injection.md)[Portability](https://luma.gl/next/docs/api-guide/shaders/writing-portable-shaders.md)
 
 Shader injection lets an application keep control of its shader source while optional features add code at named locations. A **target** identifies where code can be added; an **injection** supplies the code. A `ShaderPlugin` can declare callable targets, contribute injections, or do both.
 
@@ -19,7 +19,7 @@ For WGSL, the vertex and fragment targets refer to the matching entry points in 
 A shader can also expose a **callable target** such as `vs:OFFSET_POSITION` or `fs:FILTER_COLOR`. Declare its signature and call the generated function in the host shader. The assembler generates an empty function when nothing injects into it, so the host can call it unconditionally.
 
 ```
-import type {ShaderPlugin} from '@luma.gl/shaders';
+import type {ShaderPlugin} from '@luma.gl/shaders/assembler';
 
 
 
@@ -156,7 +156,7 @@ The assembler sorts injections by ascending `order`, which defaults to `0`. The 
 An application calling the assembler directly can add its own injections on top of plugin contributions. The same target can receive both:
 
 ```
-import {resolveShaderPlugins, type ShaderInjection} from '@luma.gl/shaders';
+import {resolveShaderPlugins, type ShaderInjection} from '@luma.gl/shaders/assembler';
 
 
 

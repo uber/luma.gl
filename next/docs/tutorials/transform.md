@@ -41,7 +41,7 @@ import {
 
 } from '@luma.gl/engine';
 
-import {picking} from '@luma.gl/shaders';
+import {picking} from '@luma.gl/shaders/modules';
 
 import {webgl2Adapter} from '@luma.gl/core/webgl';
 

@@ -338,7 +338,7 @@ When `alphaMode` is absent, `getSceneAlphaMode(material)` infers `BLEND` only wh
 The canonical shaders accumulate lighting, environment radiance, emission, and transmission in linear color space. Exposure is applied before tone mapping. Import the named selectors when configuring an output transform:
 
 ```
-import {PBR_TONE_MAP_MODE} from '@luma.gl/shaders';
+import {PBR_TONE_MAP_MODE} from '@luma.gl/shaders/modules';
 
 
 

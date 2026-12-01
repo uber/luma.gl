@@ -2,7 +2,7 @@
 
 GPU picking renders object identities into an offscreen framebuffer, then reads the identity under the pointer. A visible render uses that identity to highlight the selected object.
 
-For new applications, import the picking helpers from `@luma.gl/engine`. The legacy `picking` module in `@luma.gl/shaders` uses an application-supplied color API; see [legacy picking](https://luma.gl/next/docs/api-reference/shaders/shader-modules/picking.md). These instructions describe the current engine API, not every earlier v9 release.
+For new applications, import the picking helpers from `@luma.gl/engine`. The legacy `picking` module in `@luma.gl/shaders/modules` uses an application-supplied color API; see [legacy picking](https://luma.gl/next/docs/api-reference/shaders/shader-modules/picking.md). These instructions describe the current engine API, not every earlier v9 release.
 
 ## Usage[​](#usage "Direct link to Usage")
 

@@ -132,7 +132,7 @@ When a module is declared with both `uniformTypes` and a typed `ShaderModule<Pro
 Example:
 
 ```
-import type {ShaderModule, UniformTypes} from '@luma.gl/shaders';
+import type {ShaderModule, UniformTypes} from '@luma.gl/shaders/assembler';
 
 import {ShaderInputs} from '@luma.gl/engine';
 

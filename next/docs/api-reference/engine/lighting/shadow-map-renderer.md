@@ -5,7 +5,7 @@
 ```
 import {ShadowMapRenderer} from '@luma.gl/engine/lighting';
 
-import {shadow} from '@luma.gl/shaders';
+import {shadow} from '@luma.gl/shaders/modules';
 
 
 

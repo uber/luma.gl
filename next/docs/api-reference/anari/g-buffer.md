@@ -216,7 +216,7 @@ Destroys the framebuffer and every owned texture.
 
 ## Related pages[​](#related-pages "Direct link to Related pages")
 
-* [Shader Passes](https://luma.gl/next/docs/api-guide/shaders/shader-passes.md) explains the composable render-stack model and effect ordering.
+* [Shader Passes](https://luma.gl/next/docs/api-guide/engine/shader-passes.md) explains the composable render-stack model and effect ordering.
 * [Deferred Lighting](https://luma.gl/next/docs/api-reference/anari/deferred-lighting.md) defines the material attachment convention and fullscreen lighting resolve.
 * [`EffectRenderer`](https://luma.gl/next/docs/api-reference/engine/passes/effect-renderer.md) documents routing, named targets, runtime bindings, and temporal history.
 * [`WBOITRenderer`](https://luma.gl/next/docs/api-reference/anari/wboit-renderer.md) and [`ABufferRenderer`](https://luma.gl/next/docs/api-reference/anari/a-buffer-renderer.md) add transparent geometry capture and resolve pipelines.

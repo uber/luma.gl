@@ -19,7 +19,7 @@ If you are looking for `Model`, start with [`@luma.gl/engine`](https://luma.gl/n
 | [`@luma.gl/shaders/glsl`](https://luma.gl/next/docs/api-reference/shaders.md)                        | Optional                | GLSL assembler and assembly helpers.                                                            |
 | [`@luma.gl/shaders/wgsl`](https://luma.gl/next/docs/api-reference/shaders.md)                        | Optional                | WGSL assembler, assembly helpers and interface scanning.                                        |
 | [`@luma.gl/slang`](https://luma.gl/next/docs/api-reference/slang.md)                                 | Experimental (v10)      | Optional TypeScript transpilation of a documented Slang shader subset to GLSL and WGSL.         |
-| [`@luma.gl/engine/effects`](https://luma.gl/next/docs/api-guide/shaders/shader-passes.md)            | Optional                | Composable post-processing effects, screen-space lighting, and reusable shader-pass pipelines.  |
+| [`@luma.gl/engine/effects`](https://luma.gl/next/docs/api-guide/engine/shader-passes.md)             | Optional                | Composable post-processing effects, screen-space lighting, and reusable shader-pass pipelines.  |
 | [`@luma.gl/graph/gpu-simple-graph`](https://luma.gl/next/docs/api-reference/graph/gpu-evaluation.md) | Optional                | Portable GPU evaluation.                                                                        |
 | [`@luma.gl/graph`](https://luma.gl/next/docs/api-reference/graph.md)                                 | Experimental (v10)      | GPU execution graphs, programs, and graph-based processing through explicit subpaths.           |
 | [`@luma.gl/graph/arrow`](https://luma.gl/next/docs/api-reference/arrow.md)                           | Optional / Experimental | Arrow vector and table conversion, upload, readback, analytics and geospatial preparation.      |
@@ -38,7 +38,7 @@ Select at least one adapter from the core backend subpaths when creating a devic
 * [`@luma.gl/core`](https://luma.gl/next/docs/api-reference/core.md) for `Device`, buffers, textures, shaders, render passes, and `RenderPipeline`.
 * [`@luma.gl/shaders`](https://luma.gl/next/docs/api-reference/shaders.md) for shader modules and shader assembly.
 * [`@luma.gl/slang`](https://luma.gl/next/docs/api-reference/slang.md) for experimental Slang shader authoring on WebGL 2 and WebGPU, available from v10.
-* [`@luma.gl/engine/effects`](https://luma.gl/next/docs/api-guide/shaders/shader-passes.md) for reusable image processing, bloom, and supported screen-space effects.
+* [`@luma.gl/engine/effects`](https://luma.gl/next/docs/api-guide/engine/shader-passes.md) for reusable image processing, bloom, and supported screen-space effects.
 * [`@luma.gl/graph/gpu-simple-graph`](https://luma.gl/next/docs/api-reference/graph/gpu-evaluation.md) for portable GPU evaluation; `@luma.gl/graph/gpu-data` for shared GPU data primitives.
 * [`@luma.gl/graph`](https://luma.gl/next/docs/api-reference/graph.md) for `GPUCommandGraph`, `GPUGraph`, GPU tables, and graph-based processing.
 * [GPGPU data](https://luma.gl/next/docs/api-reference/graph/gpu-data.md) for primitive `GPUData`/`GPUVector` APIs, and [Experimental GPU Tables](https://luma.gl/next/docs/api-reference/experimental/gpu-tables.md) for `GPURecordBatch`/`GPUTable` APIs.

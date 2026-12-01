@@ -18,7 +18,7 @@ import {
   type ShadowRenderView,
   type ShadowShaderProps
 } from '@luma.gl/anari';
-import type {ShaderModule} from '@luma.gl/shaders';
+import type {ShaderModule} from '@luma.gl/shaders/assembler';
 import {Matrix4, radians} from '@math.gl/core/matrix';
 import {type NumberArray3} from '@math.gl/core/types';
 import {type Panel, type SettingsSchema} from '@deck.gl-community/panels';

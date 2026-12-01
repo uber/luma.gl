@@ -48,7 +48,7 @@ The Morton-sorted TLAS accelerates object and instance selection, while intersec
 
 ## Compose a ray-traced frame with effects[​](#compose-a-ray-traced-frame-with-effects "Direct link to Compose a ray-traced frame with effects")
 
-Render into a framebuffer whose color texture supports both `Texture.RENDER` and `Texture.SAMPLE`. Bind that texture as the input of a compiled [effect graph](https://luma.gl/next/docs/api-guide/shaders/declarative-effects.md#run-effects-in-a-gpu-graph). Record the scene and effects on the same encoder. The effect graph can reuse temporary textures across separately supplied effects when their lifetimes do not overlap.
+Render into a framebuffer whose color texture supports both `Texture.RENDER` and `Texture.SAMPLE`. Bind that texture as the input of a compiled [effect graph](https://luma.gl/next/docs/api-guide/engine/declarative-effects.md#run-effects-in-a-gpu-graph). Record the scene and effects on the same encoder. The effect graph can reuse temporary textures across separately supplied effects when their lifetimes do not overlap.
 
 ```
 import {GPUGraphFrame} from '@luma.gl/graph/gpu-graph';

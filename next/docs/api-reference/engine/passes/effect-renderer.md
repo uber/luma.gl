@@ -2,7 +2,7 @@
 
 [ClipSpace](https://luma.gl/next/docs/api-reference/engine/clip-space.md)[Background texture](https://luma.gl/next/docs/api-reference/engine/background-texture-model.md)[Effect renderer](https://luma.gl/next/docs/api-reference/engine/passes/effect-renderer.md)
 
-`EffectRenderer` runs fullscreen effects from `@luma.gl/engine`. It allocates each effect’s intermediate textures and keeps history across frames. See the [declarative effects guide](https://luma.gl/next/docs/api-guide/shaders/declarative-effects.md) for authoring, resource routing, and reusable configurations.
+`EffectRenderer` runs fullscreen effects from `@luma.gl/engine`. It allocates each effect’s intermediate textures and keeps history across frames. See the [declarative effects guide](https://luma.gl/next/docs/api-guide/engine/declarative-effects.md) for authoring, resource routing, and reusable configurations.
 
 ```
 import {EffectRenderer} from '@luma.gl/engine';

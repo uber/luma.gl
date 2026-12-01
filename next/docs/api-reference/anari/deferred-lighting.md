@@ -167,5 +167,5 @@ The returned array is padded to `maxLightCount`, allowing one fixed-size GPU buf
 
 * [`GBuffer`](https://luma.gl/next/docs/api-reference/anari/g-buffer.md) owns the MRT attachments and standard depth, normal, and velocity bindings.
 * [Clustered Lighting](https://luma.gl/next/docs/api-reference/anari/clustered-lighting.md) reuses the same material attachments with compute-built light lists for hundreds of local lights.
-* [Shader Passes](https://luma.gl/next/docs/api-guide/shaders/shader-passes.md) explains the ordered composable render stack.
+* [Shader Passes](https://luma.gl/next/docs/api-guide/engine/shader-passes.md) explains the ordered composable render stack.
 * [Advanced Effects](https://luma.gl/next/examples/experimental/advanced-effects) shows the broader scene-aware and temporal effect chain after opaque rendering.

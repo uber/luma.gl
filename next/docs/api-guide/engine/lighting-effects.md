@@ -145,7 +145,7 @@ Start with a short contact-ray distance and modest AO strength. Larger AO radius
 * [Camera surface prepass](https://luma.gl/next/docs/api-reference/engine/lighting/pbr-surface-pass.md).
 * [PBR shadow receiving](https://luma.gl/next/docs/api-reference/engine/lighting/pbr-shadows.md) and [contact shadows](https://luma.gl/next/docs/api-reference/engine/lighting/contact-shadows.md).
 * [Ambient visibility](https://luma.gl/next/docs/api-reference/engine/lighting/ambient-occlusion.md).
-* [SSAO composite](https://luma.gl/next/docs/api-reference/shaders/shader-passes/ssao.md) and [GTAO composite](https://luma.gl/next/docs/api-reference/shaders/shader-passes/gtao.md).
+* [SSAO composite](https://luma.gl/next/docs/api-reference/effects/passes/ssao.md) and [GTAO composite](https://luma.gl/next/docs/api-reference/effects/passes/gtao.md).
 
 ## Baked diffuse lighting[​](#baked-diffuse-lighting "Direct link to Baked diffuse lighting")
 

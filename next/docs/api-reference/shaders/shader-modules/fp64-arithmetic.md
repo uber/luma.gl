@@ -35,7 +35,7 @@ Classic WGSL arithmetic uses these constants for splitting and optimizer workaro
 ## Usage[​](#usage "Direct link to Usage")
 
 ```
-import {fp64arithmetic} from '@luma.gl/shaders';
+import {fp64arithmetic} from '@luma.gl/shaders/modules';
 
 
 

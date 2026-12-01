@@ -20,7 +20,7 @@ import {
   type PBRMaterial,
   type PrefilteredEnvironment
 } from '@luma.gl/engine/lighting';
-import {toHalfFloat} from '@luma.gl/shaders';
+import {toHalfFloat} from '@luma.gl/shaders/modules';
 import {ExamplePanelManager, makeExamplePanelHostHtml} from '../../example-panels';
 import {makeEnvironmentPanel} from './app-ui';
 

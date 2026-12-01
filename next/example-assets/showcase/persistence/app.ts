@@ -18,7 +18,7 @@ import {
 } from '@luma.gl/engine';
 import {Matrix4, Vector3, radians} from '@math.gl/core/matrix';
 import {PERSISTENCE_INFO_HTML} from './app-ui';
-import type {LightingProps} from '@luma.gl/shaders';
+import type {LightingProps} from '@luma.gl/shaders/modules';
 import {createPBRMesh, drawPBRScene} from '../../pbr-scene';
 
 const random = makeRandomGenerator();
