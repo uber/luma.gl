@@ -17,7 +17,6 @@ import type {GPUGraphTextureViewProps} from './gpu-command-graph';
 import {
   GPUCompositeOperation,
   getGPUOperationTree,
-  type GPUGraphOperationLike,
   type GPUGraphOperationMetadata,
   type GPUGraphOperationTree,
   type GPUGraphStep
@@ -37,37 +36,11 @@ import {
   type GPUGraphVectorFormat
 } from './gpu-graph-value';
 
-import {
-  bindOperation,
-  type GPUGraphOperationDefinition,
-  type GPUGraphOperation,
-  type GPUGraphOperationBindings,
-  type GPUGraphPortOperation,
-  type GPUGraphConfiguredOperation
-} from './gpu-operation-definition';
-
-type ConfiguredArguments = [definition: GPUGraphConfiguredOperation, ...configuration: never[]];
-type AddArguments =
-  | [GPUGraphOperationLike]
-  | [GPUGraphPortOperation, Readonly<Record<string, string>>]
-  | ConfiguredArguments;
-
-function isConfiguredOperation(args: AddArguments): args is ConfiguredArguments {
-  const [definition] = args;
-  return (
-    typeof definition === 'object' &&
-    definition !== null &&
-    'type' in definition &&
-    'bind' in definition &&
-    typeof definition.bind === 'function' &&
-    (args.length > 1 || (!('id' in definition) && !('getCommandNodes' in definition)))
-  );
-}
+import type {GPUGraphOperation} from './gpu-operation-definition';
+import {GPUGraphScope} from './gpu-graph-scope';
 
 /** Backend-independent semantic GPU program. */
-export class GPUGraph {
-  readonly id: string;
-  private readonly programOperations: GPUGraphStep[] = [];
+export class GPUGraph extends GPUGraphScope {
   private readonly programScalars = new Map<string, GPUGraphScalar>();
   private readonly programVectors = new Map<string, GPUGraphVector>();
   private readonly programTextures = new Map<string, GPUGraphTexture>();
@@ -79,7 +52,7 @@ export class GPUGraph {
     id => this.assertValueId(id)
   );
   constructor(props: {id?: string} = {}) {
-    this.id = props.id ?? 'gpu-program';
+    super(props.id ?? 'gpu-program');
   }
   /** @deprecated Use `graph.compiler.vector(...)`. Kept for Deck alpha.3 on the 10.0 patch line. */
   vector<T extends GPUGraphVectorFormat>(
@@ -91,33 +64,6 @@ export class GPUGraph {
     props?: {external?: boolean; chunkLengths?: readonly number[]}
   ): GPUGraphVector<T> {
     return this.compiler.vector(id, format, lengthOrProps, props);
-  }
-  /** Add a bound step, bind a port definition, or configure a reusable operation. */
-  add<Operation extends GPUGraphOperationLike | GPUGraphOperationDefinition>(
-    operation: Operation,
-    ...configuration: Operation extends GPUGraphConfiguredOperation
-      ? Parameters<NoInfer<Operation>['bind']>
-      : Operation extends GPUGraphPortOperation
-        ? [bindings: GPUGraphOperationBindings<Operation>]
-        : []
-  ): this;
-  add(...args: AddArguments): this {
-    if (isConfiguredOperation(args)) {
-      const [definition, ...configuration] = args;
-      this.programOperations.push(definition.bind(...configuration));
-      return this;
-    }
-    if (args.length === 2) {
-      const [definition, bindings] = args;
-      this.programOperations.push(
-        bindOperation(definition, bindings, `${definition.type}-${this.programOperations.length}`)
-      );
-      return this;
-    }
-    const [operation] = args;
-    this.assertOperationLike(operation);
-    this.addOperationLike(operation);
-    return this;
   }
   /**
    * Declare a read-only input supplied by name at execution.
@@ -234,7 +180,7 @@ export class GPUGraph {
     for (const [name, value] of this.programScalars) program.programScalars.set(name, value);
     for (const [name, value] of this.programVectors) program.programVectors.set(name, value);
     for (const [name, value] of this.programTextures) program.programTextures.set(name, value);
-    program.programOperations.push(...this.programOperations);
+    program.add(this.operations);
     return program;
   }
   get textures(): readonly GPUGraphTexture[] {
@@ -246,30 +192,12 @@ export class GPUGraph {
   get vectors(): readonly GPUGraphVector[] {
     return Object.freeze([...this.programVectors.values()]);
   }
-  get operations(): readonly GPUGraphStep[] {
-    return Object.freeze([...this.programOperations]);
-  }
   get operationTree(): readonly GPUGraphOperationTree[] {
-    return Object.freeze(this.programOperations.map(getGPUOperationTree));
+    return Object.freeze(this.operations.map(getGPUOperationTree));
   }
   private assertValueId(id: string): void {
     if (this.programScalars.has(id) || this.programVectors.has(id) || this.programTextures.has(id))
       throw new Error(`${this.id} value "${id}" already exists`);
-  }
-  private addOperationLike(operation: GPUGraphOperationLike): void {
-    if (Array.isArray(operation)) {
-      for (const child of operation) this.addOperationLike(child);
-      return;
-    }
-    this.programOperations.push(operation as GPUGraphStep);
-  }
-  private assertOperationLike(operation: GPUGraphOperationLike): void {
-    if (Array.isArray(operation)) {
-      for (const child of operation) this.assertOperationLike(child);
-      return;
-    }
-    if (!operation || typeof operation !== 'object')
-      throw new Error(`${this.id} accepts GPU operations only`);
   }
 }
 /** Optional diagnostics for a named group of bound steps. */

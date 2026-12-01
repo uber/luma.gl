@@ -6,7 +6,6 @@ import {expect, test, vi} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUGraph, gpuUpload, gpuCompact, gpuExpression} from '@luma.gl/graph/gpu-graph';
 import {gpuConnectedComponents, gpuVertexDegree} from '@luma.gl/graph/gpu-graph-algorithms';
-import {gpuIf} from '../../src/gpu-core/gpu-control-flow-operation';
 import {gpuMultiplyAdd, gpuDotProduct} from '../../src/gpu-core/gpu-semantic-vector-operation';
 import {Buffer} from '@luma.gl/core';
 import {gpuAdvanceSpheres, gpuStepSphereWorld, GPUSphereWorld} from '@luma.gl/graph/gpu-physics';
@@ -217,10 +216,9 @@ test('GPU-predicated sphere-plane collision feeds a height mask and stable ID co
         })
     )
   });
-  graph.add(gpuIf, {
-    predicate: {id: 'simulate', source: 'gpu', value: enabled},
-    body: gpuStepSphereWorld.bind({world, positions: 'centers', velocities: 'motion'})
-  });
+  graph.if({id: 'simulate', source: 'gpu', value: enabled}, scope =>
+    scope.add(gpuStepSphereWorld, {world, positions: 'centers', velocities: 'motion'})
+  );
   graph.add(gpuExpression, {output: 'above', expression: 'centers.z > height'});
   graph.add(gpuCompact, {input: 'ids', flags: 'above', output: 'selected', count: 'count'});
   const program = graph.compile<Record<'selected' | 'count', GPUVector<'uint32'>>>(device, {

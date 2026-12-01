@@ -20,7 +20,6 @@ import {
 } from '@luma.gl/graph/gpu-dggs';
 import {GPUCommandGraph, type GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {GPUGraph} from '../../src/gpu-core/gpu-graph';
-import {gpuIf} from '../../src/gpu-core/gpu-control-flow-operation';
 import {gpuScalarLiteral} from '../../src/gpu-core/gpu-semantic-state-operation';
 import {GPUData, GPUVector} from '@luma.gl/graph/gpu-data';
 import {
@@ -219,18 +218,16 @@ it.for([
   const enabled = graph.compiler.scalar('enabled', 'uint32');
   graph
     .add(gpuScalarLiteral, {output: enabled, value: 1})
-    .add(gpuIf, {
-      predicate: {id: 'compute-cells', source: 'gpu', value: enabled},
-      body: [
-        gpuDGGSCellBoundary.bind({family, cells: 'cells', vertices: 'vertices', counts: 'counts'}),
-        gpuDGGSCellProjection.bind({
+    .if({id: 'compute-cells', source: 'gpu', value: enabled}, scope =>
+      scope
+        .add(gpuDGGSCellBoundary, {family, cells: 'cells', vertices: 'vertices', counts: 'counts'})
+        .add(gpuDGGSCellProjection, {
           family,
           cells: 'cells',
           output: 'centers',
           validity: 'validCenters'
         })
-      ]
-    })
+    )
     .add(gpuProjectCoordinates, {input: 'vertices', output: 'projected', program})
     .add(gpuProjectCoordinates, {
       input: 'centers',

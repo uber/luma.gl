@@ -39,7 +39,7 @@ contribute work and a result under a unique ID. Look up its borrowed result with
 The command graph owns the contribution. A `GPUGraph` operation declares logical ports and
 lowers through the program compiler.
 
-`gpuIf` and `gpuLoop` preserve structured control flow. WebGPU lowers GPU
+`graph.if()` and `graph.loop()` capture structured control flow. WebGPU lowers GPU
 predicates using indirect dispatch and bounded loops using repeated commands; compiler support nodes
 remain unconditional.
 

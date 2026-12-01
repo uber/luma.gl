@@ -5,7 +5,7 @@
 import {Buffer} from '@luma.gl/core';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUVector} from '@luma.gl/graph/gpu-data';
-import {GPUGraph, GPUGraphCompiler, gpuLoop, gpuUpload} from '@luma.gl/graph/gpu-graph';
+import {GPUGraph, GPUGraphCompiler, gpuUpload} from '@luma.gl/graph/gpu-graph';
 import {
   GPUGraphAlgorithmsData,
   gpuGraphTopology,
@@ -128,7 +128,7 @@ test('named modularity scores weighted CSR slots with an optional mask and retai
   repeated.compiler.vector('quality', 'float32', 1);
   repeated.compiler.vector('valid', 'uint32', 1);
   repeated.compiler.vector('terms', 'float32', 4);
-  repeated.add(gpuLoop, {maximumIterations: 2, body: scoring});
+  repeated.loop({maximumIterations: 2}, scope => scope.add(scoring));
   const compilation = new GPUGraphCompiler(device).compile(repeated);
   try {
     const expansions = compilation.lowering.nodes.filter(node =>

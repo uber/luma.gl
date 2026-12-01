@@ -5,7 +5,6 @@
 import {Buffer, Texture, type Device, type VertexFormat} from '@luma.gl/core';
 import {GPUCommandGraph, type GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {GPUGraph} from '../../src/gpu-core/gpu-graph';
-import {gpuIf} from '../../src/gpu-core/gpu-control-flow-operation';
 import {gpuScalarLiteral} from '../../src/gpu-core/gpu-semantic-state-operation';
 import {GPUVector} from '@luma.gl/graph/gpu-data';
 import {
@@ -180,16 +179,15 @@ it.for([
     graph.compiler.vector('closed', 'uint32', grid.depth, {external: true});
     const active = graph.compiler.scalar('active', 'uint32');
     graph.add(gpuScalarLiteral, {output: active, value: enabled});
-    graph.add(gpuIf, {
-      predicate: {id: 'active', source: 'gpu', value: active},
-      body: [
-        gpuVolumeThreshold.bind({
+    graph.if({id: 'active', source: 'gpu', value: active}, scope =>
+      scope
+        .add(gpuVolumeThreshold, {
           ...grid,
           input: {values: 'density'},
           threshold: 1,
           output: 'seeds'
-        }),
-        gpuVolumeMorphology.bind({
+        })
+        .add(gpuVolumeMorphology, {
           ...grid,
           input: {values: 'seeds'},
           mode: 'binary',
@@ -199,8 +197,7 @@ it.for([
           output: 'closed',
           outputValidity: 'closed-validity'
         })
-      ]
-    });
+    );
     using compiled = graph.compile(device, {outputs: ['closed']});
     await compiled.run({inputs: {density, closed}});
     expect(await readUint32(published, grid.depth)).toEqual(

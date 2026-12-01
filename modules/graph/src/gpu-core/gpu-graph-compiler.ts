@@ -552,14 +552,12 @@ export class GPUGraphCompiler<Parameters = void> {
       {
         type: 'loop',
         lower: (operation: GPULoopOperation, context) => {
-          if (!operation.predicate || operation.lowering === 'unroll') {
+          if (!operation.predicate) {
             context.recordDecision({
               operationId: operation.id,
               operationType: operation.type,
               lowering: 'bounded-unroll',
-              reason: operation.predicate
-                ? 'explicit unroll preference'
-                : 'loop has no runtime predicate'
+              reason: 'loop has no runtime predicate'
             });
             for (let i = 0; i < operation.maximumIterations; i++)
               for (const child of operation.operations) context.lower(child);

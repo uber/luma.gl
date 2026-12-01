@@ -590,9 +590,8 @@ export type {
   GPUGraphStep,
   GPUGraphCommandProducer
 } from './gpu-operation';
-export {gpuIf, gpuLoop, isGPUControlFlowOperation} from './gpu-control-flow-operation';
-export type {GPUIfProps, GPULoopProps} from './gpu-control-flow-operation';
-export type {GPUGraphControlFlowLowering, GPUGraphPredicate} from './gpu-control-flow-operation';
+export {isGPUControlFlowOperation} from './gpu-control-flow-operation';
+export type {GPUGraphPredicate} from './gpu-control-flow-operation';
 export {composite, GPUGraph} from './gpu-graph';
 export type {GPUGraphCompositeProps} from './gpu-graph';
 export {
@@ -738,3 +737,6 @@ export type {
   GPUGraphCopyTextureNode,
   GPUGraphDispatchNode
 } from './gpu-declarative-command';
+
+export {GPUGraphScope} from './gpu-graph-scope';
+export type {GPUGraphIfOptions, GPUGraphLoopOptions} from './gpu-graph-scope';

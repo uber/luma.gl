@@ -6,7 +6,6 @@ import {expect, it} from 'vitest';
 import {Buffer, type Device} from '@luma.gl/core';
 import {GPUCommandGraph, type GPUGraphDataView} from '../../src/gpu-core/gpu-command-graph';
 import {GPUGraph} from '../../src/gpu-core/gpu-graph';
-import {gpuIf} from '../../src/gpu-core/gpu-control-flow-operation';
 import {gpuScalarLiteral} from '../../src/gpu-core/gpu-semantic-state-operation';
 import {GPUVector} from '@luma.gl/graph/gpu-data';
 import {
@@ -72,18 +71,19 @@ it.for([
   }
   const enabled = graph.compiler.scalar('enabled', 'uint32');
   graph.add(gpuScalarLiteral, {output: enabled, value: 1});
-  graph.add(gpuIf, {
-    id: 'band-math-if',
-    predicate: {id: 'band-math-enabled', source: 'gpu', value: enabled},
-    body: gpuRasterBandMath.bind({
-      ...grid,
-      left: {values: 'nearInfrared', validity: 'validity', noDataValue: 65535, scale: 2},
-      right: {values: 'red'},
-      operation: 'normalized-difference',
-      output: index.values,
-      outputValidity: index.validity
-    })
-  });
+  graph.if(
+    {id: 'band-math-enabled', source: 'gpu', value: enabled},
+    scope =>
+      scope.add(gpuRasterBandMath, {
+        ...grid,
+        left: {values: 'nearInfrared', validity: 'validity', noDataValue: 65535, scale: 2},
+        right: {values: 'red'},
+        operation: 'normalized-difference',
+        output: index.values,
+        outputValidity: index.validity
+      }),
+    {id: 'band-math-if'}
+  );
   if (mode === 'supplied') {
     graph.compiler.vector('cutoff', 'float32', 1, {external: true});
   } else {
@@ -97,17 +97,18 @@ it.for([
       .add(gpuRasterOtsuThreshold, {histogram: 'histogram', domain: 'domain', output: 'cutoff'});
   }
   graph
-    .add(gpuIf, {
-      id: 'threshold-if',
-      predicate: {id: 'threshold-enabled', source: 'gpu', value: enabled},
-      body: gpuRasterThreshold.bind({
-        ...grid,
-        input: index,
-        threshold: 'cutoff',
-        output: 'selected',
-        outputValidity: 'observed'
-      })
-    })
+    .if(
+      {id: 'threshold-enabled', source: 'gpu', value: enabled},
+      scope =>
+        scope.add(gpuRasterThreshold, {
+          ...grid,
+          input: index,
+          threshold: 'cutoff',
+          output: 'selected',
+          outputValidity: 'observed'
+        }),
+      {id: 'threshold-if'}
+    )
     .add(gpuRasterConnectedComponents, {
       ...grid,
       input: {values: 'selected', validity: 'observed'},
@@ -223,20 +224,21 @@ it('composes named smoothing and a conditional gradient across both tile axes', 
     output: 'smooth',
     outputValidity: 'smoothValid'
   });
-  graph.add(gpuIf, {
-    id: 'gradient-if',
-    predicate: {id: 'gradient-enabled', source: 'gpu', value: enabled},
-    body: gpuRasterGradient.bind({
-      ...grid,
-      operator: 'scharr',
-      direction: 'magnitude',
-      scale: 1 / 32,
-      borderMode: 'reflect',
-      input: {values: 'smooth', validity: 'smoothValid'},
-      output: 'gradient',
-      outputValidity: 'gradientValid'
-    })
-  });
+  graph.if(
+    {id: 'gradient-enabled', source: 'gpu', value: enabled},
+    scope =>
+      scope.add(gpuRasterGradient, {
+        ...grid,
+        operator: 'scharr',
+        direction: 'magnitude',
+        scale: 1 / 32,
+        borderMode: 'reflect',
+        input: {values: 'smooth', validity: 'smoothValid'},
+        output: 'gradient',
+        outputValidity: 'gradientValid'
+      }),
+    {id: 'gradient-if'}
+  );
   const flags = new Uint32Array(length).fill(1);
   flags[0] = 0;
   const inputs = {

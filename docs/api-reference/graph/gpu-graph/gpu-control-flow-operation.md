@@ -4,109 +4,65 @@ slug: /api-reference/experimental/gpu-core/gpu-control-flow-operation
 
 import {GPUOperationContract} from '@site/src/components/docs/gpu-operation-contract';
 
-# GPU operation control flow
+# GPU Graph control flow
 
 ## Overview
 
-`gpuIf` and `gpuLoop` add **structured control-flow semantics** to the GPU operation IR.
+Use `graph.if(predicate, body)` to guard a sequence of operations and
+`graph.loop(options, body)` to repeat one. A body receives a `GPUGraphScope` with
+the same `add`, `if`, and `loop` methods as the graph. Return the scope to capture
+its steps. Each control-flow method returns the enclosing graph or scope for chaining.
 
-The important distinction is that an operation describes the program while lowering decides how that program executes.
+```ts
+graph
+  .loop(
+    {id: 'solve', predicate: keepGoing, maximumIterations: 20},
+    scope =>
+      scope.if(hasUpdate, branch =>
+        branch
+          .add(gpuCopy, {input: 'next', target: 'state'})
+          .add(gpuCopy, {input: 'nextMetric', target: 'metric'})
+      )
+  )
+  .add(gpuCopy, {input: 'state', output: 'result'});
+```
+
+Here `state` and `metric` are mutable vectors declared on the enclosing graph.
+`keepGoing` and `hasUpdate` refer to scalar values written by graph operations.
+The body callbacks run once when you add the control flow. During execution, the GPU
+evaluates the predicates and runs the captured steps. Use named resources from the
+enclosing graph inside any nested scope.
 
 <GPUOperationContract operation="gpu-control-flow-operation" />
 
-```text
-gpuLoop
-  predicate: residual² > tolerance²
-  maximumIterations: 256
-  body: PCG iteration
-              │
-              ▼
-      operation-aware lowering
-        ├─ bounded unroll
-        └─ GPU-resident dynamic control
-              │
-              ▼
-       GPUCommandGraph nodes
-```
+## Predicates and iteration bounds
 
-## Why control flow belongs above command nodes
-
-A numerical algorithm such as conjugate gradient is naturally written as a loop:
-
-```text
-while residual > tolerance and iteration < maximumIterations
-    q = A p
-    alpha = rho / dot(p,q)
-    x = x + alpha p
-    r = r - alpha q
-    z = M^-1 r
-    rhoNew = dot(r,z)
-    beta = rhoNew / rho
-    p = z + beta p
-```
-
-Encoding 64 copies of those operations into the semantic IR loses the fact that this is one iterative algorithm. `gpuLoop` preserves that fact.
-
-## Bounded loops
-
-GPU loops always carry `maximumIterations`. This provides a finite static bound for scheduling, workload estimation, diagnostics and safety even when the actual exit condition is GPU-resident.
-
-`minimumIterations` can express algorithms that must perform some work before convergence is tested.
-
-## Predicates
-
-A `GPUGraphPredicate` records semantic intent:
+A `GPUGraphPredicate` references a logical `uint32` scalar. Zero is false and any
+nonzero value is true. An optional `expression` describes the condition in reports.
 
 ```ts
-const active = program.compiler.scalar('active', 'uint32');
-const predicate = {
-  id: 'pcg-active',
+const active = graph.compiler.scalar('active', 'uint32');
+const keepGoing = {
+  id: 'residual-above-tolerance',
   source: 'gpu' as const,
   value: active,
   expression: 'residualSquared > toleranceSquared'
 };
 ```
 
-`value` identifies GPU-produced uint32 state; `expression` is diagnostic text, not executable
-shader source. The predicate intentionally does not contain an indirect-dispatch buffer or workgroup count. Those are properties of a concrete lowering, not of the mathematical program.
+Every loop requires a positive `maximumIterations`. Use `minimumIterations` for
+iterations that must execute before the predicate is tested. Omit the predicate
+to execute the bounded body a fixed number of times. For a convergence loop, update
+the predicate's scalar inside the body so the next iteration can see the new result.
 
-## Lowering
+## Lowering and inspection
 
-The IR supports explicit lowering choices (or `auto` to let the compiler select):
+On WebGPU, fixed-count loops expand into a bounded sequence of commands. For an
+`if` or a loop with a predicate, the compiler gates eligible compute commands with
+GPU-written indirect arguments. Each gated command needs exact dispatch geometry.
+See [WebGPU runtime control](/docs/api-reference/experimental/gpu-core/webgpu-runtime-control)
+for the execution contract.
 
-- `unroll`: duplicate a bounded body into command nodes;
-- `dynamic-gpu`: preserve a GPU predicate and let an operation-aware compiler select a GPU-resident realization.
-
-WebGPU dynamic lowering uses GPU-written indirect dispatch arguments to gate each compute node. Contributors must declare exact dispatch geometry. See [WebGPU runtime control](/docs/api-reference/experimental/gpu-core/webgpu-runtime-control) for the execution contract.
-
-This separation is important:
-
-```text
-semantic loop                  executable realization
--------------                  ----------------------
-condition                      dispatch gates
-maximumIterations      ->      node expansion / control
-body operation tree            concrete compute passes
-```
-
-## Composite hierarchy
-
-Control-flow operations are specialized composites. The inspector can therefore retain:
-
-```text
-PCG
-└─ loop max=256
-   ├─ predicate: residual² > tolerance²
-   └─ iteration
-      ├─ SpMV
-      ├─ reductions
-      ├─ scalar arithmetic
-      ├─ vector updates
-      └─ Jacobi
-```
-
-A loop body remains one semantic subtree even when an unrolled lowering produces many command nodes.
-
-## What this does not imply
-
-Structured control flow does not introduce synchronization by itself, does not choose an execution strategy, and does not require a CPU readback. It gives planners enough semantic information to choose among legal realizations later.
+The graph's operation tree retains the branch or loop and its captured children. The
+lowering report links any expanded command nodes to that semantic path. Set an
+explicit `id` on important branches and loops so reports identify them by name.
