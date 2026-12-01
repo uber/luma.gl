@@ -1,6 +1,6 @@
 # Class: Model
 
-Defined in: [modules/engine/src/model/model.ts:28](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L28)
+Defined in: [modules/engine/src/model/model.ts:29](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L29)
 
 Rendering model with geometry adaptation and material bindings.
 
@@ -18,7 +18,7 @@ Rendering model with geometry adaptation and material bindings.
 
 > **new Model**(`device`, `props`): `Model`
 
-Defined in: [modules/engine/src/model/model.ts:44](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L44)
+Defined in: [modules/engine/src/model/model.ts:45](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L45)
 
 #### Parameters[​](#parameters "Direct link to Parameters")
 
@@ -56,7 +56,7 @@ Defined in: [modules/engine/src/model/gpu-vector-model.ts:362](https://github.co
 
 > **\_gpuGeometry**: [`GPUGeometry`](https://luma.gl/next/docs/api-reference/generated/engine/classes/GPUGeometry.md) | `null`
 
-Defined in: [modules/engine/src/model/model.ts:35](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L35)
+Defined in: [modules/engine/src/model/model.ts:36](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L36)
 
 ***
 
@@ -310,7 +310,7 @@ Use instanced rendering
 
 > **material**: [`Material`](https://luma.gl/next/docs/api-reference/generated/engine/classes/Material.md)<`Partial`<`Record`<`string`, `Record`<`string`, `unknown`>>>, `MaterialBindings`> | `null`
 
-Defined in: [modules/engine/src/model/model.ts:34](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L34)
+Defined in: [modules/engine/src/model/model.ts:35](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L35)
 
 ***
 
@@ -502,7 +502,7 @@ GLSL vertex shader source
 
 > `static` **defaultProps**: `Required`<[`GPUVectorModelProps`](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/GPUVectorModelProps.md)> & `object`
 
-Defined in: [modules/engine/src/model/model.ts:29](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L29)
+Defined in: [modules/engine/src/model/model.ts:30](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L30)
 
 #### Type Declaration[​](#type-declaration "Direct link to Type Declaration")
 
@@ -540,7 +540,7 @@ Defined in: [modules/engine/src/model/gpu-vector-model.ts:393](https://github.co
 
 > **get** **sourceGeometry**(): `Geometry` | [`GPUVectorGeometry`](https://luma.gl/next/docs/api-reference/generated/engine/classes/GPUVectorGeometry.md) | [`GPUGeometry`](https://luma.gl/next/docs/api-reference/generated/engine/classes/GPUGeometry.md) | `null` | `undefined`
 
-Defined in: [modules/engine/src/model/model.ts:40](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L40)
+Defined in: [modules/engine/src/model/model.ts:41](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L41)
 
 Borrowed source geometry, retained for scene adapters such as physics cooking.
 
@@ -554,7 +554,7 @@ Borrowed source geometry, retained for scene adapters such as physics cooking.
 
 > **\_areBindingsLoading**(): `string` | `false`
 
-Defined in: [modules/engine/src/model/model.ts:132](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L132)
+Defined in: [modules/engine/src/model/model.ts:138](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L138)
 
 Check that bindings are loaded. Returns id of first binding that is still loading.
 
@@ -588,7 +588,7 @@ Defined in: [modules/engine/src/model/gpu-vector-model.ts:1798](https://github.c
 
 > **\_getBindGroupCacheKeys**(): `Partial`<`Record`<`number`, `object`>>
 
-Defined in: [modules/engine/src/model/model.ts:155](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L155)
+Defined in: [modules/engine/src/model/model.ts:161](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L161)
 
 #### Returns[​](#returns-5 "Direct link to Returns")
 
@@ -604,7 +604,7 @@ Defined in: [modules/engine/src/model/model.ts:155](https://github.com/visgl/lum
 
 > **\_getBindGroups**(`shaderLayout?`, `bindings?`): `BindingsByGroup`
 
-Defined in: [modules/engine/src/model/model.ts:141](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L141)
+Defined in: [modules/engine/src/model/model.ts:147](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L147)
 
 Groups resolved resource bindings for the current shader layout.
 
@@ -662,7 +662,7 @@ Reflected bindings used to select copied or external texture resolution.
 
 > **\_getBindingsUpdateTimestamp**(): `number`
 
-Defined in: [modules/engine/src/model/model.ts:160](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L160)
+Defined in: [modules/engine/src/model/model.ts:166](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L166)
 
 Get the timestamp of the latest updated bound GPU memory resource (buffer/texture).
 
@@ -816,13 +816,27 @@ Creates or replaces the render pipeline through the backend's asynchronous compi
 
 ***
 
+### \[dispose]\()[​](#dispose "Direct link to \[dispose]()")
+
+> **\[dispose]**(): `void`
+
+Defined in: [modules/engine/src/model/model.ts:84](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L84)
+
+Releases the model when leaving a using scope.
+
+#### Returns[​](#returns-16 "Direct link to Returns")
+
+`void`
+
+***
+
 ### destroy()[​](#destroy "Direct link to destroy()")
 
 > **destroy**(): `void`
 
-Defined in: [modules/engine/src/model/model.ts:82](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L82)
+Defined in: [modules/engine/src/model/model.ts:88](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L88)
 
-#### Returns[​](#returns-16 "Direct link to Returns")
+#### Returns[​](#returns-17 "Direct link to Returns")
 
 `void`
 
@@ -854,7 +868,7 @@ render pass to draw into
 
 Optional dynamic parameters restored after drawing, including on errors.
 
-#### Returns[​](#returns-17 "Direct link to Returns")
+#### Returns[​](#returns-18 "Direct link to Returns")
 
 `boolean`
 
@@ -890,7 +904,7 @@ Draws each aligned physical chunk without taking ownership of input vectors. Eac
 
 [`GPUVectorModelDrawBatchesOptions`](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/GPUVectorModelDrawBatchesOptions.md)<`Inputs`>
 
-#### Returns[​](#returns-18 "Direct link to Returns")
+#### Returns[​](#returns-19 "Direct link to Returns")
 
 `boolean`
 
@@ -924,7 +938,7 @@ Draws one caller-owned WebGPU indirect record in the open pass. The active index
 
 Four-byte-aligned start of the record in a buffer with INDIRECT usage.
 
-#### Returns[​](#returns-19 "Direct link to Returns")
+#### Returns[​](#returns-20 "Direct link to Returns")
 
 `boolean`
 
@@ -944,7 +958,7 @@ Defined in: [modules/engine/src/model/gpu-vector-model.ts:662](https://github.co
 
 Returns WGSL binding debug rows for the assembled shader. Returns an empty array for GLSL models.
 
-#### Returns[​](#returns-20 "Direct link to Returns")
+#### Returns[​](#returns-21 "Direct link to Returns")
 
 readonly `ShaderBindingDebugRow`\[]
 
@@ -962,7 +976,7 @@ Defined in: [modules/engine/src/model/gpu-vector-model.ts:646](https://github.co
 
 Query redraw status. Clears the status.
 
-#### Returns[​](#returns-21 "Direct link to Returns")
+#### Returns[​](#returns-22 "Direct link to Returns")
 
 `string` | `false`
 
@@ -988,7 +1002,7 @@ Updates uniforms and pipeline state before opening a render pass.
 
 Encoder that should own any GPU uploads emitted during draw preparation.
 
-#### Returns[​](#returns-22 "Direct link to Returns")
+#### Returns[​](#returns-23 "Direct link to Returns")
 
 `void`
 
@@ -1024,7 +1038,7 @@ Optional byte offsets, keyed by buffer name, where each buffer's vertex data sta
 
 `boolean`
 
-#### Returns[​](#returns-23 "Direct link to Returns")
+#### Returns[​](#returns-24 "Direct link to Returns")
 
 `void`
 
@@ -1056,7 +1070,7 @@ Replaces supplemental vectors; instanced models default these inputs to instance
 
 `BufferLayout`\[]
 
-#### Returns[​](#returns-24 "Direct link to Returns")
+#### Returns[​](#returns-25 "Direct link to Returns")
 
 `void`
 
@@ -1080,7 +1094,7 @@ Sets bindings (textures, samplers, uniform buffers)
 
 `Record`<`string`, `ModelBinding`>
 
-#### Returns[​](#returns-25 "Direct link to Returns")
+#### Returns[​](#returns-26 "Direct link to Returns")
 
 `void`
 
@@ -1104,7 +1118,7 @@ Updates the buffer layout.
 
 `BufferLayout`\[]
 
-#### Returns[​](#returns-26 "Direct link to Returns")
+#### Returns[​](#returns-27 "Direct link to Returns")
 
 `void`
 
@@ -1138,7 +1152,7 @@ Sets constant attributes
 
 `boolean`
 
-#### Returns[​](#returns-27 "Direct link to Returns")
+#### Returns[​](#returns-28 "Direct link to Returns")
 
 `void`
 
@@ -1172,7 +1186,7 @@ Updates the first indexed/non-indexed draw offsets.
 
 `number`
 
-#### Returns[​](#returns-28 "Direct link to Returns")
+#### Returns[​](#returns-29 "Direct link to Returns")
 
 `void`
 
@@ -1186,7 +1200,7 @@ Updates the first indexed/non-indexed draw offsets.
 
 > **setGeometry**(`geometry`): `void`
 
-Defined in: [modules/engine/src/model/model.ts:90](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L90)
+Defined in: [modules/engine/src/model/model.ts:96](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L96)
 
 Adapts CPU and legacy buffer geometry into the GPU vector geometry API.
 
@@ -1196,7 +1210,7 @@ Adapts CPU and legacy buffer geometry into the GPU vector geometry API.
 
 `Geometry` | [`GPUVectorGeometry`](https://luma.gl/next/docs/api-reference/generated/engine/classes/GPUVectorGeometry.md) | [`GPUGeometry`](https://luma.gl/next/docs/api-reference/generated/engine/classes/GPUGeometry.md) | `null`
 
-#### Returns[​](#returns-29 "Direct link to Returns")
+#### Returns[​](#returns-30 "Direct link to Returns")
 
 `void`
 
@@ -1224,7 +1238,7 @@ Replaces per-vertex mesh vectors while preserving supplemental attributes.
 
 `BufferLayout`\[]
 
-#### Returns[​](#returns-30 "Direct link to Returns")
+#### Returns[​](#returns-31 "Direct link to Returns")
 
 `void`
 
@@ -1252,7 +1266,7 @@ Binds typed columns using caller-resolved layouts, including packed groups.
 
 `BufferLayout`\[]
 
-#### Returns[​](#returns-31 "Direct link to Returns")
+#### Returns[​](#returns-32 "Direct link to Returns")
 
 `void`
 
@@ -1282,7 +1296,7 @@ Binds contiguous borrowed vectors; use drawBatches() for multi-chunk inputs.
 
 [`GPUVectorModelCount`](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/GPUVectorModelCount.md)
 
-#### Returns[​](#returns-32 "Direct link to Returns")
+#### Returns[​](#returns-33 "Direct link to Returns")
 
 `void`
 
@@ -1306,7 +1320,7 @@ Sets the index buffer
 
 `ModelBuffer` | `null`
 
-#### Returns[​](#returns-33 "Direct link to Returns")
+#### Returns[​](#returns-34 "Direct link to Returns")
 
 `void`
 
@@ -1324,7 +1338,7 @@ Sets the index buffer
 
 > **setIndexCount**(`indexCount`): `void`
 
-Defined in: [modules/engine/src/model/model.ts:104](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L104)
+Defined in: [modules/engine/src/model/model.ts:110](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L110)
 
 Updates the indexed draw count override.
 
@@ -1334,7 +1348,7 @@ Updates the indexed draw count override.
 
 `number` | `undefined`
 
-#### Returns[​](#returns-34 "Direct link to Returns")
+#### Returns[​](#returns-35 "Direct link to Returns")
 
 `void`
 
@@ -1358,7 +1372,7 @@ Replaces the borrowed contiguous uint16/uint32 index vector.
 
 [`GPUVectorModelInput`](https://luma.gl/next/docs/api-reference/generated/engine/type-aliases/GPUVectorModelInput.md) | `null`
 
-#### Returns[​](#returns-35 "Direct link to Returns")
+#### Returns[​](#returns-36 "Direct link to Returns")
 
 `void`
 
@@ -1382,7 +1396,7 @@ Updates the instance count (used in draw calls)
 
 `number`
 
-#### Returns[​](#returns-36 "Direct link to Returns")
+#### Returns[​](#returns-37 "Direct link to Returns")
 
 `void`
 
@@ -1400,7 +1414,7 @@ Any attributes with stepMode=instance need to be at least this big
 
 > **setMaterial**(`material`): `void`
 
-Defined in: [modules/engine/src/model/model.ts:109](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L109)
+Defined in: [modules/engine/src/model/model.ts:115](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L115)
 
 #### Parameters[​](#parameters-25 "Direct link to Parameters")
 
@@ -1408,7 +1422,7 @@ Defined in: [modules/engine/src/model/model.ts:109](https://github.com/visgl/lum
 
 [`Material`](https://luma.gl/next/docs/api-reference/generated/engine/classes/Material.md)<`Partial`<`Record`<`string`, `Record`<`string`, `unknown`>>>, `MaterialBindings`> | `null`
 
-#### Returns[​](#returns-37 "Direct link to Returns")
+#### Returns[​](#returns-38 "Direct link to Returns")
 
 `void`
 
@@ -1428,7 +1442,7 @@ Mark the model as needing a redraw
 
 `string`
 
-#### Returns[​](#returns-38 "Direct link to Returns")
+#### Returns[​](#returns-39 "Direct link to Returns")
 
 `void`
 
@@ -1452,7 +1466,7 @@ Set GPU parameters.
 
 `RenderPipelineParameters`
 
-#### Returns[​](#returns-39 "Direct link to Returns")
+#### Returns[​](#returns-40 "Direct link to Returns")
 
 `void`
 
@@ -1480,7 +1494,7 @@ Set the shader inputs
 
 [`ShaderInputs`](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderInputs.md)
 
-#### Returns[​](#returns-40 "Direct link to Returns")
+#### Returns[​](#returns-41 "Direct link to Returns")
 
 `void`
 
@@ -1504,7 +1518,7 @@ Updates the primitive topology ('triangle-list', 'triangle-strip' etc).
 
 `PrimitiveTopology`
 
-#### Returns[​](#returns-41 "Direct link to Returns")
+#### Returns[​](#returns-42 "Direct link to Returns")
 
 `void`
 
@@ -1532,7 +1546,7 @@ Updates optional transform feedback. WebGL only.
 
 `TransformFeedback` | `null`
 
-#### Returns[​](#returns-42 "Direct link to Returns")
+#### Returns[​](#returns-43 "Direct link to Returns")
 
 `void`
 
@@ -1556,7 +1570,7 @@ Updates the vertex count (used in draw calls)
 
 `number`
 
-#### Returns[​](#returns-43 "Direct link to Returns")
+#### Returns[​](#returns-44 "Direct link to Returns")
 
 `void`
 
@@ -1576,7 +1590,7 @@ Any attributes with stepMode=vertex need to be at least this big
 
 Defined in: [modules/engine/src/model/gpu-vector-model.ts:397](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/gpu-vector-model.ts#L397)
 
-#### Returns[​](#returns-44 "Direct link to Returns")
+#### Returns[​](#returns-45 "Direct link to Returns")
 
 `string`
 
@@ -1590,7 +1604,7 @@ Defined in: [modules/engine/src/model/gpu-vector-model.ts:397](https://github.co
 
 > **updateShaderInputs**(`commandEncoder?`): `void`
 
-Defined in: [modules/engine/src/model/model.ts:118](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L118)
+Defined in: [modules/engine/src/model/model.ts:124](https://github.com/visgl/luma.gl/blob/master/modules/engine/src/model/model.ts#L124)
 
 Flushes current shader-input values into managed uniform buffers and resource bindings.
 
@@ -1602,7 +1616,7 @@ Flushes current shader-input values into managed uniform buffers and resource bi
 
 Optional encoder used to order uniform uploads with subsequent draw commands.
 
-#### Returns[​](#returns-45 "Direct link to Returns")
+#### Returns[​](#returns-46 "Direct link to Returns")
 
 `void`
 
@@ -1644,7 +1658,7 @@ Creates a model while allowing the backend to compile its render pipeline asynch
 
 `Props`
 
-#### Returns[​](#returns-46 "Direct link to Returns")
+#### Returns[​](#returns-47 "Direct link to Returns")
 
 `Promise`<`ModelType`>
 

@@ -2,7 +2,7 @@
 
 > **WebGPUFeatureLevel** = `"core"` | `"core-max"` | `"compatibility"` | `"compatibility-max"` | `"best-available"`
 
-Defined in: [modules/core/src/api/adapter/device.ts:91](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L91)
+Defined in: [modules/core/src/api/adapter/device.ts:92](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L92)
 
 WebGPU feature/limit profile requested during device creation.
 

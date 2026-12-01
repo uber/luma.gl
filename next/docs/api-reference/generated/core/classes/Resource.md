@@ -1,6 +1,6 @@
 # Abstract Class: Resource
 
-Defined in: [modules/core/src/api/adapter/resources/resource.ts:8](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L8)
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:9](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L9)
 
 A device-independent lifetime with exclusive ownership and deterministic cleanup.
 
@@ -26,7 +26,7 @@ A device-independent lifetime with exclusive ownership and deterministic cleanup
 
 > **get** **destroyed**(): `boolean`
 
-Defined in: [modules/core/src/api/adapter/resources/resource.ts:26](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L26)
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:27](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L27)
 
 Whether destruction has completed, including when cleanup reported an error.
 
@@ -42,7 +42,7 @@ Whether destruction has completed, including when cleanup reported an error.
 
 > **get** **ownedResources**(): readonly `Resource`\[]
 
-Defined in: [modules/core/src/api/adapter/resources/resource.ts:21](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L21)
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:22](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L22)
 
 A snapshot of this resource's children. Mutating the snapshot cannot change ownership.
 
@@ -58,7 +58,7 @@ readonly `Resource`\[]
 
 > **get** **owner**(): `Resource` | `null`
 
-Defined in: [modules/core/src/api/adapter/resources/resource.ts:16](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L16)
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:17](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L17)
 
 The resource responsible for destroying this resource, or null for caller-managed lifetime.
 
@@ -68,11 +68,25 @@ The resource responsible for destroying this resource, or null for caller-manage
 
 ## Methods[​](#methods "Direct link to Methods")
 
+### \[dispose]\()[​](#dispose "Direct link to \[dispose]()")
+
+> **\[dispose]**(): `void`
+
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:50](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L50)
+
+Destroy the resource when leaving a using scope.
+
+#### Returns[​](#returns-4 "Direct link to Returns")
+
+`void`
+
+***
+
 ### ~~attachResource()~~[​](#attachresource "Direct link to attachresource")
 
 > **attachResource**(`resource`): `void`
 
-Defined in: [modules/core/src/api/adapter/resources/resource.ts:90](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L90)
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:96](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L96)
 
 #### Parameters[​](#parameters "Direct link to Parameters")
 
@@ -80,7 +94,7 @@ Defined in: [modules/core/src/api/adapter/resources/resource.ts:90](https://gith
 
 `Resource`
 
-#### Returns[​](#returns-4 "Direct link to Returns")
+#### Returns[​](#returns-5 "Direct link to Returns")
 
 `void`
 
@@ -94,9 +108,9 @@ Use resource.transferOwnershipTo(this).
 
 > **delete**(): `this`
 
-Defined in: [modules/core/src/api/adapter/resources/resource.ts:84](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L84)
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:90](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L90)
 
-#### Returns[​](#returns-5 "Direct link to Returns")
+#### Returns[​](#returns-6 "Direct link to Returns")
 
 `this`
 
@@ -110,11 +124,11 @@ Use destroy().
 
 > **destroy**(): `void`
 
-Defined in: [modules/core/src/api/adapter/resources/resource.ts:49](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L49)
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:55](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L55)
 
 Destroy children before this resource. Subclasses implement hooks instead of overriding.
 
-#### Returns[​](#returns-6 "Direct link to Returns")
+#### Returns[​](#returns-7 "Direct link to Returns")
 
 `void`
 
@@ -124,7 +138,7 @@ Destroy children before this resource. Subclasses implement hooks instead of ove
 
 > **destroyAttachedResource**(`resource`): `void`
 
-Defined in: [modules/core/src/api/adapter/resources/resource.ts:102](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L102)
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:108](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L108)
 
 #### Parameters[​](#parameters-1 "Direct link to Parameters")
 
@@ -132,7 +146,7 @@ Defined in: [modules/core/src/api/adapter/resources/resource.ts:102](https://git
 
 `Resource`
 
-#### Returns[​](#returns-7 "Direct link to Returns")
+#### Returns[​](#returns-8 "Direct link to Returns")
 
 `void`
 
@@ -146,9 +160,9 @@ Check resource.owner and call resource.destroy().
 
 > **destroyAttachedResources**(): `void`
 
-Defined in: [modules/core/src/api/adapter/resources/resource.ts:109](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L109)
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:115](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L115)
 
-#### Returns[​](#returns-8 "Direct link to Returns")
+#### Returns[​](#returns-9 "Direct link to Returns")
 
 `void`
 
@@ -162,7 +176,7 @@ Destroy individually owned resources, or destroy the owner.
 
 > **detachResource**(`resource`): `void`
 
-Defined in: [modules/core/src/api/adapter/resources/resource.ts:95](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L95)
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:101](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L101)
 
 #### Parameters[​](#parameters-2 "Direct link to Parameters")
 
@@ -170,7 +184,7 @@ Defined in: [modules/core/src/api/adapter/resources/resource.ts:95](https://gith
 
 `Resource`
 
-#### Returns[​](#returns-9 "Direct link to Returns")
+#### Returns[​](#returns-10 "Direct link to Returns")
 
 `void`
 
@@ -184,7 +198,7 @@ Use resource.transferOwnershipTo(null). Only detaches a child owned by this.
 
 > **transferOwnershipTo**(`owner`): `this`
 
-Defined in: [modules/core/src/api/adapter/resources/resource.ts:31](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L31)
+Defined in: [modules/core/src/api/adapter/resources/resource.ts:32](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/resource.ts#L32)
 
 Transfer exclusive ownership, or return lifetime responsibility to the caller with null.
 
@@ -194,6 +208,6 @@ Transfer exclusive ownership, or return lifetime responsibility to the caller wi
 
 `Resource` | `null`
 
-#### Returns[​](#returns-10 "Direct link to Returns")
+#### Returns[​](#returns-11 "Direct link to Returns")
 
 `this`

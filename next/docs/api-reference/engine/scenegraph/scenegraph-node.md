@@ -84,6 +84,8 @@ Base implementation returns `null`.
 
 Base implementation is a no-op.
 
+A scope-owned scenegraph root also supports [scoped cleanup](https://luma.gl/next/docs/api-reference/core/device.md#scoped-cleanup). A `GroupNode` destroys its children as part of teardown.
+
 ### `delete(): void`[​](#delete-void "Direct link to delete-void")
 
 Deprecated alias for `destroy()`.

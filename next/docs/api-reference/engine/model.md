@@ -261,6 +261,8 @@ Creates the model through the device's asynchronous render-pipeline path and res
 
 Releases cached pipeline and shader references and destroys the internal uniform store.
 
+A scope-owned model also supports [scoped cleanup](https://luma.gl/next/docs/api-reference/core/device.md#scoped-cleanup).
+
 ### `needsRedraw(): false | string`[​](#needsredraw-false--string "Direct link to needsredraw-false--string")
 
 Returns the current redraw reason and clears the internal redraw flag.

@@ -2,7 +2,7 @@
 
 > **DeviceTextureFormatCapabilities** = `object`
 
-Defined in: [modules/core/src/api/adapter/device.ts:381](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L381)
+Defined in: [modules/core/src/api/adapter/device.ts:382](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L382)
 
 Texture format capabilities that have been checked against a specific device
 
@@ -12,7 +12,7 @@ Texture format capabilities that have been checked against a specific device
 
 > **blend**: `boolean`
 
-Defined in: [modules/core/src/api/adapter/device.ts:390](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L390)
+Defined in: [modules/core/src/api/adapter/device.ts:391](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L391)
 
 Is the format blendable.
 
@@ -22,7 +22,7 @@ Is the format blendable.
 
 > **create**: `boolean`
 
-Defined in: [modules/core/src/api/adapter/device.ts:384](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L384)
+Defined in: [modules/core/src/api/adapter/device.ts:385](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L385)
 
 Can the format be created and sampled?
 
@@ -32,7 +32,7 @@ Can the format be created and sampled?
 
 > **filter**: `boolean`
 
-Defined in: [modules/core/src/api/adapter/device.ts:388](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L388)
+Defined in: [modules/core/src/api/adapter/device.ts:389](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L389)
 
 Is the format filterable.
 
@@ -42,7 +42,7 @@ Is the format filterable.
 
 > **format**: [`TextureFormat`](https://luma.gl/next/docs/api-reference/generated/core/type-aliases/TextureFormat.md)
 
-Defined in: [modules/core/src/api/adapter/device.ts:382](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L382)
+Defined in: [modules/core/src/api/adapter/device.ts:383](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L383)
 
 ***
 
@@ -50,7 +50,7 @@ Defined in: [modules/core/src/api/adapter/device.ts:382](https://github.com/visg
 
 > **render**: `boolean`
 
-Defined in: [modules/core/src/api/adapter/device.ts:386](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L386)
+Defined in: [modules/core/src/api/adapter/device.ts:387](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L387)
 
 Is the format renderable.
 
@@ -60,6 +60,6 @@ Is the format renderable.
 
 > **store**: `boolean`
 
-Defined in: [modules/core/src/api/adapter/device.ts:392](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L392)
+Defined in: [modules/core/src/api/adapter/device.ts:393](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/device.ts#L393)
 
 Is the format storeable.

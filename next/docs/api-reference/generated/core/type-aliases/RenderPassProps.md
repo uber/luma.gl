@@ -2,7 +2,7 @@
 
 > **RenderPassProps** = [`DeviceResourceProps`](https://luma.gl/next/docs/api-reference/generated/core/type-aliases/DeviceResourceProps.md) & `object`
 
-Defined in: [modules/core/src/api/adapter/resources/render-pass.ts:60](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/render-pass.ts#L60)
+Defined in: [modules/core/src/api/adapter/resources/render-pass.ts:61](https://github.com/visgl/luma.gl/blob/master/modules/core/src/api/adapter/resources/render-pass.ts#L61)
 
 Properties for a RenderPass instance is a required parameter to all draw calls.
 

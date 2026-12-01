@@ -602,11 +602,11 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Abstract Class: CanvasContext](https://luma.gl/next/docs/api-reference/generated/core/classes/CanvasContext.md): Defined in12
 - [Abstract Class: CommandBuffer](https://luma.gl/next/docs/api-reference/generated/core/classes/CommandBuffer.md): Defined in17
 - [Abstract Class: CommandEncoder](https://luma.gl/next/docs/api-reference/generated/core/classes/CommandEncoder.md): Defined in160
-- [Abstract Class: ComputePass](https://luma.gl/next/docs/api-reference/generated/core/classes/ComputePass.md): Defined in21
+- [Abstract Class: ComputePass](https://luma.gl/next/docs/api-reference/generated/core/classes/ComputePass.md): Defined in22
 - [Abstract Class: ComputePipeline](https://luma.gl/next/docs/api-reference/generated/core/classes/ComputePipeline.md): Defined in28
-- [Abstract Class: Device](https://luma.gl/next/docs/api-reference/generated/core/classes/Device.md): Defined in536
-- [Class: DeviceFeatures](https://luma.gl/next/docs/api-reference/generated/core/classes/DeviceFeatures.md): Defined in270
-- [Abstract Class: DeviceLimits](https://luma.gl/next/docs/api-reference/generated/core/classes/DeviceLimits.md): Defined in118
+- [Abstract Class: Device](https://luma.gl/next/docs/api-reference/generated/core/classes/Device.md): Defined in537
+- [Class: DeviceFeatures](https://luma.gl/next/docs/api-reference/generated/core/classes/DeviceFeatures.md): Defined in271
+- [Abstract Class: DeviceLimits](https://luma.gl/next/docs/api-reference/generated/core/classes/DeviceLimits.md): Defined in119
 - [Abstract Class: DeviceResource<Props>](https://luma.gl/next/docs/api-reference/generated/core/classes/DeviceResource.md): Defined in98
 - [Abstract Class: ExternalTexture](https://luma.gl/next/docs/api-reference/generated/core/classes/ExternalTexture.md): Defined in24
 - [Abstract Class: Fence](https://luma.gl/next/docs/api-reference/generated/core/classes/Fence.md): Defined in11
@@ -617,9 +617,9 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Abstract Class: QuerySet](https://luma.gl/next/docs/api-reference/generated/core/classes/QuerySet.md): Defined in28
 - [Abstract Class: RenderBundle](https://luma.gl/next/docs/api-reference/generated/core/classes/RenderBundle.md): Defined in53
 - [Abstract Class: RenderBundleEncoder](https://luma.gl/next/docs/api-reference/generated/core/classes/RenderBundleEncoder.md): Defined in75
-- [Abstract Class: RenderPass](https://luma.gl/next/docs/api-reference/generated/core/classes/RenderPass.md): Defined in114
+- [Abstract Class: RenderPass](https://luma.gl/next/docs/api-reference/generated/core/classes/RenderPass.md): Defined in115
 - [Abstract Class: RenderPipeline](https://luma.gl/next/docs/api-reference/generated/core/classes/RenderPipeline.md): Defined in117
-- [Abstract Class: Resource](https://luma.gl/next/docs/api-reference/generated/core/classes/Resource.md): Defined in8
+- [Abstract Class: Resource](https://luma.gl/next/docs/api-reference/generated/core/classes/Resource.md): Defined in9
 - [Abstract Class: Sampler](https://luma.gl/next/docs/api-reference/generated/core/classes/Sampler.md): Defined in19
 - [Abstract Class: Shader](https://luma.gl/next/docs/api-reference/generated/core/classes/Shader.md): Defined in34
 - [Class: ShaderBlockWriter](https://luma.gl/next/docs/api-reference/generated/core/classes/ShaderBlockWriter.md): Defined in22
@@ -847,7 +847,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Class: MaterialFactory<TModuleProps, TBindings>](https://luma.gl/next/docs/api-reference/generated/engine/classes/MaterialFactory.md): Defined in66
 - [Class: MaterialVariants](https://luma.gl/next/docs/api-reference/generated/engine/classes/MaterialVariants.md): Defined in31
 - [Class: MixerAnimationClip](https://luma.gl/next/docs/api-reference/generated/engine/classes/MixerAnimationClip.md): Defined in104
-- [Class: Model](https://luma.gl/next/docs/api-reference/generated/engine/classes/Model.md): Defined in28
+- [Class: Model](https://luma.gl/next/docs/api-reference/generated/engine/classes/Model.md): Defined in29
 - [Class: ModelNode](https://luma.gl/next/docs/api-reference/generated/engine/classes/ModelNode.md): Defined in28
 - [Class: OrbitControls](https://luma.gl/next/docs/api-reference/generated/engine/classes/OrbitControls.md): Defined in66
 - [Class: PickingManager](https://luma.gl/next/docs/api-reference/generated/engine/classes/PickingManager.md): Defined in105
@@ -858,7 +858,7 @@ A catalog of incubating luma.gl renderers, GPU algorithms, simulations, and WebX
 - [Class: ScenegraphAnimator<TClip>](https://luma.gl/next/docs/api-reference/generated/engine/classes/ScenegraphAnimator.md): Defined in13
 - [Class: ScenegraphGPUAnimationResources](https://luma.gl/next/docs/api-reference/generated/engine/classes/ScenegraphGPUAnimationResources.md): Defined in22
 - [Class: ScenegraphInteractionManager](https://luma.gl/next/docs/api-reference/generated/engine/classes/ScenegraphInteractionManager.md): Defined in54
-- [Class: ScenegraphNode](https://luma.gl/next/docs/api-reference/generated/engine/classes/ScenegraphNode.md): Defined in31
+- [Class: ScenegraphNode](https://luma.gl/next/docs/api-reference/generated/engine/classes/ScenegraphNode.md): Defined in32
 - [Class: SceneMetadata](https://luma.gl/next/docs/api-reference/generated/engine/classes/SceneMetadata.md): Defined in6
 - [Class: ShaderInputs<ShaderPropsT>](https://luma.gl/next/docs/api-reference/generated/engine/classes/ShaderInputs.md): Defined in42
 - [Class: SkinController](https://luma.gl/next/docs/api-reference/generated/engine/classes/SkinController.md): Defined in33
