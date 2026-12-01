@@ -2,14 +2,12 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
-import type {Binding} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
+import {type GPUCommandGraphNode} from './gpu-command-node';
+import {lowerDispatchCommand} from './gpu-declarative-command';
 import {GPUCommandGraph, GPUGraphVectorView, type GPUGraphDataView} from './gpu-command-graph';
 import {getBoundedDispatchLayout} from './gpu-dispatch-utils';
 import {GPUScan, type GPUScanInput} from './gpu-scan';
 import {
-  getViewBinding,
   getViewElementOffset,
   getGraphDataPrefix,
   validatePackedUint32View
@@ -117,7 +115,8 @@ fn main(@builtin(local_invocation_index) localInvocationIndex: u32) {
       ]
     : [{name: 'count', view: props.count, usage: 'storage-write' as const}];
   nodes.push(
-    createGPUComputeCommandNode<Parameters>({
+    lowerDispatchCommand<Parameters>({
+      type: 'compute',
       id: `${props.id}-count`,
       workload: {
         operation: 'GPUFlagOffsetsCount',
@@ -127,36 +126,11 @@ fn main(@builtin(local_invocation_index) localInvocationIndex: u32) {
         readByteLength: hasValues ? 8 : 0,
         writeByteLength: 4
       },
-      resources: resources.map(resource => ({buffer: resource.view, usage: resource.usage})),
-      compile: ({device}) => {
-        const kernel = new Kernel(device, {
-          id: `${props.id}-count`,
-          source,
-          shaderLayout: {
-            bindings: resources.map((resource, location) => ({
-              name: resource.name,
-              type: resource.usage === 'storage-read' ? 'read-only-storage' : 'storage',
-              group: 0,
-              location
-            }))
-          }
-        });
-        return {
-          encode: ({computePass, getBuffer}) => {
-            const bindings: Record<string, Binding> = {};
-            for (const resource of resources) {
-              bindings[resource.name] = getViewBinding(resource.view, getBuffer);
-            }
-
-            kernel.dispatch(computePass, {
-              bindings,
-              x: dispatchLayout.x,
-              y: dispatchLayout.y,
-              z: dispatchLayout.z
-            });
-          },
-          destroy: () => kernel.destroy()
-        };
+      command: {
+        op: 'dispatch',
+        source,
+        workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+        bindings: resources.map(({name, view, usage}) => ({name, buffer: view, usage}))
       }
     })
   );

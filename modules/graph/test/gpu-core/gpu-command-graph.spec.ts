@@ -1936,13 +1936,16 @@ it('executes declarative direct and indirect dispatches on a caller-owned encode
     const source = `
 @group(0) @binding(0) var<storage, read_write> values: array<u32>;
 @group(0) @binding(1) var<storage, read> increments: array<u32>;
+@group(0) @binding(2) var<uniform> bias: u32;
 @compute @workgroup_size(1) fn main(@builtin(global_invocation_id) id: vec3u) {
-  values[id.x] += increments[id.x];
+  values[id.x] += increments[id.x] + bias;
 }`;
     const increments = Uint32Array.of(1, 2, 3);
+    const bias = Uint32Array.of(2);
     const bindings = [
       {name: 'values', buffer: output, usage: 'storage-read-write'},
-      {name: 'increments', data: increments, usage: 'storage-read'}
+      {name: 'increments', data: increments, usage: 'storage-read'},
+      {name: 'bias', data: bias, usage: 'uniform'}
     ] as const;
     graph.add({
       type: 'compute',
@@ -1950,12 +1953,14 @@ it('executes declarative direct and indirect dispatches on a caller-owned encode
       command: {op: 'dispatch', source, bindings, workgroups: [3, 1, 1]}
     });
     increments.fill(5);
+    bias[0] = 3;
     graph.add({
       type: 'compute',
       id: 'indirect',
       command: {op: 'dispatchIndirect', source, bindings, buffer: indirect, byteOffset: 4}
     });
     increments.fill(0);
+    bias[0] = 0;
     const compiled = await graph.compileAsync();
     try {
       expect(compiled.preflight.nodes[0]).toMatchObject({
@@ -1969,7 +1974,7 @@ it('executes declarative direct and indirect dispatches on a caller-owned encode
       compiled.encode(encoder, {parameters: undefined});
       device.submit(encoder.finish());
       const bytes = await values.readAsync();
-      expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset, 3))).toEqual([6, 7, 3]);
+      expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset, 3))).toEqual([11, 12, 5]);
     } finally {
       compiled.destroy();
     }
@@ -1994,12 +1999,12 @@ it('releases owned dispatch inputs after a partial compile and a successful retr
       command: {
         op: 'dispatch',
         source: `
-        @group(0) @binding(0) var<storage, read> left: array<i32>;
+        @group(0) @binding(0) var<uniform> left: i32;
         @group(0) @binding(1) var<storage, read> right: array<f32>;
-        @compute @workgroup_size(1) fn main() { _ = f32(left[0]) + right[0]; }
+        @compute @workgroup_size(1) fn main() { _ = f32(left) + right[0]; }
       `,
         bindings: [
-          {name: 'left', data: Int32Array.of(-2), usage: 'storage-read'},
+          {name: 'left', data: Int32Array.of(-2), usage: 'uniform'},
           {name: 'right', data: Float32Array.of(0.5), usage: 'storage-read'}
         ],
         workgroups: [1, 1, 1]
@@ -2026,6 +2031,9 @@ it('releases owned dispatch inputs after a partial compile and a successful retr
     const compiled = succeedingGraph.compile();
     try {
       expect(allocated.map(buffer => buffer.destroyed)).toEqual([true, false, false]);
+      expect(allocated[1].usage & Buffer.UNIFORM).toBe(Buffer.UNIFORM);
+      expect(allocated[1].byteLength).toBe(Int32Array.BYTES_PER_ELEMENT);
+      expect(allocated[2].usage & Buffer.STORAGE).toBe(Buffer.STORAGE);
     } finally {
       compiled.destroy();
     }

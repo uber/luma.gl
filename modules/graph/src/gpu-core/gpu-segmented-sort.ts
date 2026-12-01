@@ -2,16 +2,11 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
-import type {Binding} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
+import {type GPUCommandGraphNode} from './gpu-command-node';
+import {lowerDispatchCommand} from './gpu-declarative-command';
 import {type GPUCommandGraph, type GPUGraphDataView, GPUGraphVectorView} from './gpu-command-graph';
 import {getBoundedDispatchLayout, type GPUBoundedDispatchLayout} from './gpu-dispatch-utils';
-import {
-  getViewBinding,
-  getViewElementOffset,
-  validatePackedUint32View
-} from './graph-data-view-utils';
+import {getViewElementOffset, validatePackedUint32View} from './graph-data-view-utils';
 import {GPUSort, type GPUSortDirection, getGPUSortCommandNodesWithDispatchLimit} from './gpu-sort';
 import {getGraphVectorData} from './graph-vector-view-utils';
 import {getGraphDataRange, validateChunkViews} from './gpu-chunk-utils';
@@ -353,50 +348,20 @@ fn comes_before(leftIndex: u32, rightIndex: u32, length: u32) -> bool {
 ${useSubgroups ? getSubgroupSegmentedBitonicShader(width) : getPortableSegmentedBitonicShader(width)}
 }`;
   const identifier = `${sort.id}-bitonic-local-${width}`;
-  const bindingViews: Record<string, GPUGraphDataView> = {
-    keys: sort.keys,
-    values: sort.values,
-    outputKeys: sort.outputKeys,
-    outputValues: sort.outputValues
-  };
   nodes.push(
-    createGPUComputeCommandNode<Parameters>({
+    lowerDispatchCommand<Parameters>({
+      type: 'compute',
       id: identifier,
-      resources: [
-        {buffer: sort.keys, usage: 'storage-read'},
-        {buffer: sort.values, usage: 'storage-read'},
-        {buffer: sort.outputKeys, usage: 'storage-write'},
-        {buffer: sort.outputValues, usage: 'storage-write'}
-      ],
-      compile: ({device}) => {
-        const kernel = new Kernel(device, {
-          id: identifier,
-          source,
-          shaderLayout: {
-            bindings: Object.keys(bindingViews).map((name, location) => ({
-              name,
-              type: 'storage' as const,
-              group: 0,
-              location
-            }))
-          }
-        });
-        return {
-          encode: ({computePass, getBuffer}) => {
-            const bindings: Record<string, Binding> = {};
-            for (const [name, view] of Object.entries(bindingViews)) {
-              bindings[name] = getViewBinding(view, getBuffer);
-            }
-
-            kernel.dispatch(computePass, {
-              bindings,
-              x: dispatchLayout.x,
-              y: dispatchLayout.y,
-              z: dispatchLayout.z
-            });
-          },
-          destroy: () => kernel.destroy()
-        };
+      command: {
+        op: 'dispatch',
+        source,
+        workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+        bindings: [
+          {name: 'keys', buffer: sort.keys, usage: 'storage-read'},
+          {name: 'values', buffer: sort.values, usage: 'storage-read'},
+          {name: 'outputKeys', buffer: sort.outputKeys, usage: 'storage-write'},
+          {name: 'outputValues', buffer: sort.outputValues, usage: 'storage-write'}
+        ]
       }
     })
   );

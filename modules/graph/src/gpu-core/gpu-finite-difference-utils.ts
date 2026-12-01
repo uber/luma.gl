@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Kernel} from '../execution/compute/kernel';
+import {lowerDispatchCommand} from './gpu-declarative-command';
 import type {Device} from '@luma.gl/core';
 import {getGPUVectorChunks} from '@luma.gl/graph/gpu-data';
-import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
+import {type GPUCommandGraphNode} from './gpu-command-node';
 import {
   type GPUCommandGraph,
   type GPUGraphDataView,
@@ -17,7 +17,6 @@ import {
   createTransientView,
   doGraphDataViewsOverlap,
   getGraphDataPrefix,
-  getViewBinding,
   getViewBindingRange,
   getViewElementOffset,
   validatePackedView
@@ -248,12 +247,9 @@ function makeComputeNode<Parameters>(
   readByteLength: number,
   writeByteLength: number
 ): GPUCommandGraphNode<Parameters> {
-  return createGPUComputeCommandNode({
+  return lowerDispatchCommand({
+    type: 'compute',
     id,
-    resources: [
-      {buffer: input, usage: 'storage-read'},
-      {buffer: output, usage: 'storage-write'}
-    ],
     workload: {
       operation,
       commandCount: 1,
@@ -262,31 +258,14 @@ function makeComputeNode<Parameters>(
       readByteLength,
       writeByteLength
     },
-    compile: ({device}) => {
-      const kernel = new Kernel(device, {
-        id,
-        source,
-        shaderLayout: {
-          bindings: [
-            {name: 'inputValues', type: 'read-only-storage', group: 0, location: 0},
-            {name: 'outputValues', type: 'storage', group: 0, location: 1}
-          ]
-        }
-      });
-      return {
-        encode: ({computePass, getBuffer}) => {
-          kernel.dispatch(computePass, {
-            bindings: {
-              inputValues: getViewBinding(input, getBuffer),
-              outputValues: getViewBinding(output, getBuffer)
-            },
-            x: layout.x,
-            y: layout.y,
-            z: layout.z
-          });
-        },
-        destroy: () => kernel.destroy()
-      };
+    command: {
+      op: 'dispatch',
+      source,
+      workgroups: [layout.x, layout.y, layout.z],
+      bindings: [
+        {name: 'inputValues', buffer: input, usage: 'storage-read'},
+        {name: 'outputValues', buffer: output, usage: 'storage-write'}
+      ]
     }
   });
 }

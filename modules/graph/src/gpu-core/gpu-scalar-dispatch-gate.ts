@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {Buffer, type Binding} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
+import {Buffer} from '@luma.gl/core';
+import {lowerDispatchCommand} from './gpu-declarative-command';
 import {GPUCommandGraph, type GPUGraphBufferHandle} from './gpu-command-graph';
-import {createGPUComputeCommandNode, type GPUCommandGraphNode} from './gpu-command-node';
+import {type GPUCommandGraphNode} from './gpu-command-node';
 import {
   getGPUComputeDispatchWorkgroups,
   setGPUComputeDispatchWorkgroups
@@ -51,7 +51,8 @@ fn main() {
   dispatch[2] = ${z}u;
 }`;
     return [
-      createGPUComputeCommandNode<Parameters>({
+      lowerDispatchCommand<Parameters>({
+        type: 'compute',
         id,
         workload: {
           operation: 'GPUScalarDispatchGate',
@@ -61,32 +62,14 @@ fn main() {
           readByteLength: 4,
           writeByteLength: 12
         },
-        resources: [
-          {buffer: arenaBuffer, usage: 'storage-read'},
-          {buffer: this.dispatchBuffer, usage: 'storage-write'}
-        ],
-        compile: ({device}) => {
-          const kernel = new Kernel(device, {
-            id,
-            source,
-            shaderLayout: {
-              bindings: [
-                {name: 'gpuValues', type: 'read-only-storage', group: 0, location: 0},
-                {name: 'dispatch', type: 'storage', group: 0, location: 1}
-              ]
-            }
-          });
-          return {
-            encode: ({computePass, getBuffer}) => {
-              const bindings: Record<string, Binding> = {
-                gpuValues: getBuffer(arenaBuffer),
-                dispatch: getBuffer(this.dispatchBuffer)
-              };
-
-              kernel.dispatch(computePass, {bindings, x: 1, y: 1, z: 1});
-            },
-            destroy: () => kernel.destroy()
-          };
+        command: {
+          op: 'dispatch',
+          source,
+          workgroups: [1, 1, 1],
+          bindings: [
+            {name: 'gpuValues', buffer: arenaBuffer, usage: 'storage-read'},
+            {name: 'dispatch', buffer: this.dispatchBuffer, usage: 'storage-write'}
+          ]
         }
       })
     ];

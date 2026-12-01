@@ -151,7 +151,7 @@ type DispatchBinding = (
       readonly name: string;
       /** Read-only contents captured when the command enters the graph. */
       readonly data: Uint32Array | Int32Array | Float32Array;
-      readonly usage: 'storage-read';
+      readonly usage: 'storage-read' | 'uniform';
     }
   | {
       readonly name: string;
@@ -278,7 +278,7 @@ export function lowerDispatchCommand<Parameters>({
         const buffer = device.createBuffer({
           id: `${node.id}-${binding.name}`,
           data: binding.data,
-          usage: Buffer.STORAGE
+          usage: binding.usage === 'uniform' ? Buffer.UNIFORM : Buffer.STORAGE
         });
         ownedBuffers.push(buffer);
         return {name: binding.name, constant: buffer};

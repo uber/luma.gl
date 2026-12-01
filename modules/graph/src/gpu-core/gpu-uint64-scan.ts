@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
-import type {Binding} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
+import {type GPUCommandGraphNode} from './gpu-command-node';
+import {lowerDispatchCommand} from './gpu-declarative-command';
 import {GPUCommandGraph, GPUGraphVectorView, type GPUGraphDataView} from './gpu-command-graph';
 import {getBoundedDispatchLayout, getBoundedInvocationIndexSource} from './gpu-dispatch-utils';
 import {
@@ -12,7 +11,6 @@ import {
   createTransientVectorView,
   doGraphDataViewsOverlap,
   getGraphDataPrefix,
-  getViewBinding,
   getViewElementOffset,
   validatePackedUint32View
 } from './graph-data-view-utils';
@@ -142,7 +140,8 @@ fn main(
   adjustedHigh[OUTPUT_OFFSET + index] = inputHigh[INPUT_HIGH_OFFSET + index] + carry;
 }`;
   nodes.push(
-    createGPUComputeCommandNode<Parameters>({
+    lowerDispatchCommand<Parameters>({
+      type: 'compute',
       id,
       workload: {
         operation: 'GPUScanUint64',
@@ -153,45 +152,18 @@ fn main(
         readByteLength: (length * 2 + (previousLow ? 1 : 0)) * Uint32Array.BYTES_PER_ELEMENT,
         writeByteLength: length * Uint32Array.BYTES_PER_ELEMENT
       },
-      resources: [
-        {buffer: inputHigh, usage: 'storage-read'},
-        {buffer: prefixLow, usage: 'storage-read'},
-        {buffer: adjustedHigh, usage: 'storage-write'},
-        ...(previousLow ? [{buffer: previousLow, usage: 'storage-read' as const}] : [])
-      ],
-      compile: ({device}) => {
-        const kernel = new Kernel(device, {
-          id,
-          source,
-          shaderLayout: {
-            bindings: [
-              {name: 'inputHigh', type: 'read-only-storage', group: 0, location: 0},
-              {name: 'prefixLow', type: 'read-only-storage', group: 0, location: 1},
-              {name: 'adjustedHigh', type: 'storage', group: 0, location: 2},
-              ...(previousLow
-                ? [{name: 'previousLow', type: 'read-only-storage' as const, group: 0, location: 3}]
-                : [])
-            ]
-          }
-        });
-        return {
-          encode: ({computePass, getBuffer}) => {
-            const bindings: Record<string, Binding> = {
-              inputHigh: getViewBinding(inputHigh, getBuffer),
-              prefixLow: getViewBinding(prefixLow, getBuffer),
-              adjustedHigh: getViewBinding(adjustedHigh, getBuffer)
-            };
-            if (previousLow) bindings['previousLow'] = getViewBinding(previousLow, getBuffer);
-
-            kernel.dispatch(computePass, {
-              bindings,
-              x: dispatchLayout.x,
-              y: dispatchLayout.y,
-              z: dispatchLayout.z
-            });
-          },
-          destroy: () => kernel.destroy()
-        };
+      command: {
+        op: 'dispatch',
+        source,
+        workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+        bindings: [
+          {name: 'inputHigh', buffer: inputHigh, usage: 'storage-read'},
+          {name: 'prefixLow', buffer: prefixLow, usage: 'storage-read'},
+          {name: 'adjustedHigh', buffer: adjustedHigh, usage: 'storage-write'},
+          ...(previousLow
+            ? [{name: 'previousLow', buffer: previousLow, usage: 'storage-read' as const}]
+            : [])
+        ]
       }
     })
   );

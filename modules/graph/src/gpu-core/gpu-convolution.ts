@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
-import type {Binding, Device} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
+import {type GPUCommandGraphNode} from './gpu-command-node';
+import type {Device} from '@luma.gl/core';
+import {lowerDispatchCommand} from './gpu-declarative-command';
 import {GPUCommandGraph, type GPUGraphDataView, type GPUGraphVectorView} from './gpu-command-graph';
 import {getGPUVectorChunks} from '@luma.gl/graph/gpu-data';
 import {getGraphVectorData} from './graph-vector-view-utils';
@@ -21,7 +21,6 @@ import {
   getGraphDataPrefix,
   doGraphDataViewsOverlap,
   getViewBindingRange,
-  getViewBinding,
   getViewElementOffset,
   validatePackedView
 } from './graph-data-view-utils';
@@ -802,9 +801,9 @@ function addGPUConvolutionComputePass<Parameters>(
   props: ComputePassProps
 ): readonly GPUCommandGraphNode<Parameters>[] {
   const nodes: GPUCommandGraphNode<Parameters>[] = [];
-  const entries = [...Object.entries(props.bindings), ...Object.entries(props.outputs)];
   nodes.push(
-    createGPUComputeCommandNode<Parameters>({
+    lowerDispatchCommand<Parameters>({
+      type: 'compute',
       id: props.id,
       workload: {
         operation: props.operation,
@@ -819,42 +818,22 @@ function addGPUConvolutionComputePass<Parameters>(
         readByteLength: props.readByteLength,
         writeByteLength: props.writeByteLength
       },
-      resources: [
-        ...Object.values(props.bindings).map(buffer => ({buffer, usage: 'storage-read' as const})),
-        ...Object.values(props.outputs).map(buffer => ({
-          buffer,
-          usage: props.readOutputs ? ('storage-read-write' as const) : ('storage-write' as const)
-        }))
-      ],
-      compile: ({device}) => {
-        const kernel = new Kernel(device, {
-          id: props.id,
-          source: props.source,
-          shaderLayout: {
-            bindings: entries.map(([name], location) => ({
-              name,
-              type: location < Object.keys(props.bindings).length ? 'read-only-storage' : 'storage',
-              group: 0,
-              location
-            }))
-          }
-        });
-        return {
-          encode: ({computePass, getBuffer}) => {
-            const bindings: Record<string, Binding> = {};
-            for (const [name, view] of entries) {
-              bindings[name] = getViewBinding(view, getBuffer);
-            }
-
-            kernel.dispatch(computePass, {
-              bindings,
-              x: props.dispatchLayout.x,
-              y: props.dispatchLayout.y,
-              z: props.dispatchLayout.z
-            });
-          },
-          destroy: () => kernel.destroy()
-        };
+      command: {
+        op: 'dispatch',
+        source: props.source,
+        workgroups: [props.dispatchLayout.x, props.dispatchLayout.y, props.dispatchLayout.z],
+        bindings: [
+          ...Object.entries(props.bindings).map(([name, buffer]) => ({
+            name,
+            buffer,
+            usage: 'storage-read' as const
+          })),
+          ...Object.entries(props.outputs).map(([name, buffer]) => ({
+            name,
+            buffer,
+            usage: props.readOutputs ? ('storage-read-write' as const) : ('storage-write' as const)
+          }))
+        ]
       }
     })
   );

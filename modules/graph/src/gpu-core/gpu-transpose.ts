@@ -2,16 +2,15 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
-import {type GPUCommandGraphNode, createGPUComputeCommandNode} from './gpu-command-node';
-import type {Binding, Device} from '@luma.gl/core';
-import {Kernel} from '../execution/compute/kernel';
+import {type GPUCommandGraphNode} from './gpu-command-node';
+import type {Device} from '@luma.gl/core';
+import {lowerDispatchCommand} from './gpu-declarative-command';
 import {getGPUVectorChunks} from '@luma.gl/graph/gpu-data';
 import {GPUCommandGraph, type GPUGraphDataView, type GPUGraphVectorView} from './gpu-command-graph';
 import {getBoundedDispatchLayout, type GPUBoundedDispatchLayout} from './gpu-dispatch-utils';
 import {
   doGraphDataViewsOverlap,
   getGraphDataPrefix,
-  getViewBinding,
   getViewElementOffset,
   validatePackedView
 } from './graph-data-view-utils';
@@ -257,7 +256,8 @@ function addGPUTransposePass<Parameters>(
   const nodes: GPUCommandGraphNode<Parameters>[] = [];
   const source = getGPUTransposeShaderSource(transpose, dispatchLayout, region);
   nodes.push(
-    createGPUComputeCommandNode<Parameters>({
+    lowerDispatchCommand<Parameters>({
+      type: 'compute',
       id: transpose.id,
       workload: {
         operation: 'GPUTranspose',
@@ -268,37 +268,14 @@ function addGPUTransposePass<Parameters>(
         readByteLength: region.elementCount * Uint32Array.BYTES_PER_ELEMENT,
         writeByteLength: region.elementCount * Uint32Array.BYTES_PER_ELEMENT
       },
-      resources: [
-        {buffer: transpose.input, usage: 'storage-read'},
-        {buffer: transpose.output, usage: 'storage-write'}
-      ],
-      compile: ({device}) => {
-        const kernel = new Kernel(device, {
-          id: transpose.id,
-          source,
-          shaderLayout: {
-            bindings: [
-              {name: 'inputValues', type: 'read-only-storage', group: 0, location: 0},
-              {name: 'outputValues', type: 'storage', group: 0, location: 1}
-            ]
-          }
-        });
-        return {
-          encode: ({computePass, getBuffer}) => {
-            const bindings: Record<string, Binding> = {
-              inputValues: getViewBinding(transpose.input, getBuffer),
-              outputValues: getViewBinding(transpose.output, getBuffer)
-            };
-
-            kernel.dispatch(computePass, {
-              bindings,
-              x: dispatchLayout.x,
-              y: dispatchLayout.y,
-              z: dispatchLayout.z
-            });
-          },
-          destroy: () => kernel.destroy()
-        };
+      command: {
+        op: 'dispatch',
+        source,
+        workgroups: [dispatchLayout.x, dispatchLayout.y, dispatchLayout.z],
+        bindings: [
+          {name: 'inputValues', buffer: transpose.input, usage: 'storage-read'},
+          {name: 'outputValues', buffer: transpose.output, usage: 'storage-write'}
+        ]
       }
     })
   );
