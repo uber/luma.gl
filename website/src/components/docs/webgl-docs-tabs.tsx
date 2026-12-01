@@ -4,11 +4,10 @@ import {DocsPageTabs} from './docs-page-tabs';
 type WebGLDocsTab = {id: WebGLDocsTabId; label: string; href: string};
 
 /** WebGL documentation tab identifiers. */
-export type WebGLDocsTabId = 'overview' | 'constants' | 'webgpu';
+export type WebGLDocsTabId = 'overview' | 'webgpu';
 
 const WEBGL_DOCS_TABS: WebGLDocsTab[] = [
   {id: 'overview', label: 'Overview', href: '/docs/api-reference/webgl'},
-  {id: 'constants', label: 'Constants', href: '/docs/api-reference/webgl/constants'},
   {id: 'webgpu', label: 'WebGPU adapter', href: '/docs/api-reference/webgpu'}
 ];
 

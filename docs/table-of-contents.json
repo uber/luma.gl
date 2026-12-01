@@ -182,36 +182,9 @@
         "id": "api-reference/core/shader-types"
       },
       {
-        "type": "category",
-        "label": "/test-utils",
-        "items": [
-          "api-reference/test-utils/snapshot-test-runner"
-        ],
-        "link": {
-          "type": "doc",
-          "id": "api-reference/test-utils/README"
-        }
-      },
-      {
-        "type": "category",
+        "type": "doc",
         "label": "/webgl",
-        "items": [
-          "api-reference/webgl/constants"
-        ],
-        "link": {
-          "type": "doc",
-          "id": "api-reference/webgl/README"
-        }
-      },
-      {
-        "type": "doc",
-        "id": "api-reference/constants/README",
-        "label": "/webgl-constants"
-      },
-      {
-        "type": "doc",
-        "label": "/webgl-debug",
-        "id": "api-reference/core/entry-points/webgl-debug"
+        "id": "api-reference/webgl/README"
       },
       {
         "type": "category",
@@ -225,14 +198,15 @@
         }
       },
       {
-        "type": "doc",
-        "label": "/wgsl",
-        "id": "api-reference/core/entry-points/wgsl"
-      },
-      {
-        "type": "doc",
-        "label": "/wgsl-binding-scan",
-        "id": "api-reference/core/entry-points/wgsl-binding-scan"
+        "type": "category",
+        "label": "/test-utils",
+        "items": [
+          "api-reference/test-utils/snapshot-test-runner"
+        ],
+        "link": {
+          "type": "doc",
+          "id": "api-reference/test-utils/README"
+        }
       }
     ],
     "link": {

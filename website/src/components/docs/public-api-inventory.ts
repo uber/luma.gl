@@ -41,7 +41,7 @@ export const PUBLIC_PACKAGE_API_INVENTORY: readonly PublicPackageDocumentation[]
   {
     packageName: '@luma.gl/core/webgl-constants',
     entryPoint: 'modules/core/src/webgl-constants/index.ts',
-    documentation: {kind: 'curated', defaultRoute: '/docs/api-reference/constants'}
+    documentation: {kind: 'curated', defaultRoute: '/docs/api-reference/webgl'}
   },
   {
     packageName: '@luma.gl/engine/effects',
