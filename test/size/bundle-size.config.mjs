@@ -106,7 +106,8 @@ export const BUNDLE_SIZE_FIXTURES = [
     // Resnapshotting native state on reattachment adds about 0.15 KB minified.
     // Clip control, depth clamp and polygon offset clamp together measure 142,944 B / 40,366 B gzip.
     // Per-face stencil operations and scoped stencil clears.
-    maximum: {minified: 114_325, gzip: 34_025, brotli: 29_725},
+    // Spelling the external import as @luma.gl/core/api adds 100 B minified and 8 B gzip.
+    maximum: {minified: 114_425, gzip: 34_033, brotli: 29_741},
     targetGzip: 30_000
   },
   {
