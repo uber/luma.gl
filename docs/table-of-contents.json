@@ -385,6 +385,7 @@
           },
           "api-reference/shaders/shader-conventions",
           "api-guide/shaders/writing-portable-shaders",
+          "api-guide/shaders/wgsl-bindings",
           "api-guide/shaders/cookbook",
           "api-guide/shaders/gpu-floating-point-precision"
         ]
@@ -504,21 +505,6 @@
           "api-reference/shaders/shader-plugins/filter",
           "api-reference/shaders/shader-plugins/clip"
         ]
-      },
-      {
-        "type": "doc",
-        "id": "api-reference/shaders/entry-points/glsl",
-        "label": "/glsl"
-      },
-      {
-        "type": "doc",
-        "id": "api-reference/shaders/entry-points/wgsl",
-        "label": "/wgsl"
-      },
-      {
-        "type": "doc",
-        "label": "/types",
-        "id": "api-reference/shaders/entry-points/types"
       }
     ],
     "link": {

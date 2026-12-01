@@ -61,7 +61,7 @@ const config = getDocusaurusConfig({
           {from: '/docs/api-reference/shaders/entry-points/root', to: '/docs/api-reference/shaders/entry-points/assembler'},
           {from: '/docs/api-reference/shaders/sections/shader-pass-catalog', to: '/docs/api-reference/effects'},
           {from: ['/docs/api-reference/shaders/shader-info', '/docs/api-reference/shadertools/shader-info'], to: '/docs/api-reference/shaders/entry-points/glsl'},
-          {from: ['/docs/api-reference/shaders/wgsl-support', '/docs/api-reference/shadertools/wgsl-support'], to: '/docs/api-reference/shaders/entry-points/wgsl'},
+          {from: ['/docs/api-reference/shaders/entry-points/wgsl', '/docs/api-reference/shaders/wgsl-support', '/docs/api-reference/shadertools/wgsl-support'], to: '/docs/api-guide/shaders/wgsl-bindings'},
           {from: '/docs/api-reference/graph/foundations', to: '/docs/api-reference/graph'},
           {from: '/docs/api-reference/experimental/lucim', to: '/docs/api-reference/experimental/gpu-volume'},
           {from: '/examples/experimental/lucim-volume-lab', to: '/examples/experimental/gpu-volume-lab'},

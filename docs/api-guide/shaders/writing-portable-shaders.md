@@ -81,7 +81,7 @@ assignment, so inactive resource declarations do not consume binding slots.
 - Use shader plugins when a reusable behavior needs different GLSL and WGSL
   source but one application-facing attachment point.
 
-For exact WGSL rules, see [`WGSL Support`](/docs/api-reference/shaders/entry-points/wgsl).
+For exact WGSL rules, see [`WGSL Support`](/docs/api-guide/shaders/wgsl-bindings).
 For render model props, see [`Model`](/docs/api-reference/engine/model). For a
 working dual-backend example, see the
 [Shader Plugins tutorial](/docs/tutorials/shader-plugins).

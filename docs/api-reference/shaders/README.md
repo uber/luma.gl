@@ -66,7 +66,7 @@ for a provider/consumer example with GLSL and WGSL variants. Then read
 | [`@luma.gl/shaders/modules`](entry-points/modules.md) | Use built-in shader code for math, color, lighting, and depth filtering. |
 | [`@luma.gl/shaders/plugins`](entry-points/plugins.md) | Extend host shaders with predefined filtering and clipping plugins. |
 | [`@luma.gl/shaders/glsl`](entry-points/glsl.md) | Assemble and inspect GLSL. |
-| [`@luma.gl/shaders/wgsl`](entry-points/wgsl.md) | Assemble WGSL and inspect bindings. |
+| `@luma.gl/shaders/wgsl` | Assemble WGSL with `WGSLShaderAssembler` and inspect bindings with `scanWGSLInterface`. See [WGSL Bindings and Assembly](/docs/api-guide/shaders/wgsl-bindings). |
 | [`@luma.gl/shaders/types`](entry-points/types.md) | Describe shader types and calculate memory layouts. |
 
 Use `@luma.gl/shaders/glsl` for `GLSLShaderAssembler` and GLSL assembly helpers, or

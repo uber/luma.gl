@@ -35,4 +35,4 @@ Here `opacity` starts at word 0 and `tint` at word 4 because a four-component ve
 
 `ShaderLayout` lists a render pipeline's vertex attributes and resource bindings. Each `AttributeDeclaration` describes a named input and its location. A `BindingDeclaration` identifies a resource such as a uniform buffer, storage buffer, texture, or sampler. `ComputeShaderLayout` describes bindings for a compute pipeline.
 
-Use [the WGSL entry point](./wgsl.md) to inspect bindings in WGSL source, or [the assembler](./assembler.md) to compose shader modules and plugins.
+Use `scanWGSLInterface` from `@luma.gl/shaders/wgsl` to inspect bindings in WGSL source, or [the assembler](./assembler.md) to compose shader modules and plugins.

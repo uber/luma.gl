@@ -232,6 +232,12 @@ describe('experimental GPU module naming', () => {
           (item): item is DocumentationCategory =>
             typeof item !== 'string' && item.label.replace(/ 🧪$/, '') === '/' + parent
         );
+        if (moduleName === 'shaders' && ['./glsl', './wgsl', './types'].includes(subpath)) {
+          const overview = readFileSync('docs/api-reference/shaders/README.md', 'utf8');
+          expect(overview).toContain(packageName + subpath.slice(1));
+          expect(section, subpath).toBeUndefined();
+          continue;
+        }
         if (compatibilityImports.has(packageName + subpath.slice(1))) {
           expect(section, subpath).toBeUndefined();
           continue;
