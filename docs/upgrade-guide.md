@@ -78,6 +78,12 @@ corresponding example backend and browser tooling.
   offset by the index element size. Use `firstVertex` for non-indexed draws.
 - If application code draws a model’s retained pipeline directly, pass the model’s
   current draw parameters. Calls through `Model.draw()` do this automatically.
+- The PBR shaders sample the base color, normal, and metallic-roughness textures only when
+  `baseColorMapEnabled`, `normalMapEnabled`, and `metallicRoughnessMapEnabled` are set; these
+  `pbrMaterial` uniforms default to `false`. Code that defines `HAS_BASECOLORMAP`,
+  `HAS_NORMALMAP`, or `HAS_METALROUGHNESSMAP` and binds the texture itself must also set the
+  matching flag. Materials from the glTF parser, `createPBRMaterial()`, and `@luma.gl/anari`
+  already set them from their bindings.
 
 - The fullscreen effect factories and `configureEffect` were removed. Pass
   the effect definition and its construction options inline as `{effect, options}`.

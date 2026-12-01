@@ -377,11 +377,12 @@ vec3 getMappedNormal(sampler2D normalSampler, mat3 tbn, float normalScale, vec2 
 
 vec3 getNormal(mat3 tbn, vec2 uv)
 {
-#ifdef HAS_NORMALMAP
-  vec3 n = getMappedNormal(pbr_normalSampler, tbn, pbrMaterial.normalScale, uv);
-#else
   // The tbn matrix is linearly interpolated, so we need to re-normalize
   vec3 n = normalize(tbn[2].xyz);
+#ifdef HAS_NORMALMAP
+  if (pbrMaterial.normalMapEnabled) {
+    n = getMappedNormal(pbr_normalSampler, tbn, pbrMaterial.normalScale, uv);
+  }
 #endif
 
 #ifdef HAS_BUMPMAP
@@ -1116,12 +1117,12 @@ vec4 pbr_filterColorWithShadows(vec4 vertexColor, float directionalVisibility, v
   );
 
   // The albedo may be defined from a base texture or a flat color
-#ifdef HAS_BASECOLORMAP
-  vec4 baseColor =
-    SRGBtoLINEAR(texture(pbr_baseColorSampler, baseColorUV)) *
-    pbrMaterial.baseColorFactor * vertexColor;
-#else
   vec4 baseColor = pbrMaterial.baseColorFactor * vertexColor;
+#ifdef HAS_BASECOLORMAP
+  if (pbrMaterial.baseColorMapEnabled) {
+    baseColor = SRGBtoLINEAR(texture(pbr_baseColorSampler, baseColorUV)) *
+      pbrMaterial.baseColorFactor * vertexColor;
+  }
 #endif
 
 #ifdef ALPHA_CUTOFF
@@ -1164,9 +1165,11 @@ vec4 pbr_filterColorWithShadows(vec4 vertexColor, float directionalVisibility, v
 #ifdef HAS_METALROUGHNESSMAP
     // Roughness is stored in the 'g' channel, metallic is stored in the 'b' channel.
     // This layout intentionally reserves the 'r' channel for (optional) occlusion map data
-    vec4 mrSample = texture(pbr_metallicRoughnessSampler, metallicRoughnessUV);
-    perceptualRoughness = mrSample.g * perceptualRoughness;
-    metallic = mrSample.b * metallic;
+    if (pbrMaterial.metallicRoughnessMapEnabled) {
+      vec4 mrSample = texture(pbr_metallicRoughnessSampler, metallicRoughnessUV);
+      perceptualRoughness = mrSample.g * perceptualRoughness;
+      metallic = mrSample.b * metallic;
+    }
 #endif
     perceptualRoughness = clamp(perceptualRoughness, c_MinRoughness, 1.0);
     metallic = clamp(metallic, 0.0, 1.0);
@@ -1754,7 +1757,9 @@ void pbr_discardMaskedFragment(vec4 vertexColor) {
 #ifdef ALPHA_CUTOFF
   float alpha = pbrMaterial.baseColorFactor.a * vertexColor.a;
 #ifdef HAS_BASECOLORMAP
-  alpha *= texture(pbr_baseColorSampler, getMaterialUV(pbrMaterial.baseColorUVSet, pbrMaterial.baseColorUVTransform)).a;
+  if (pbrMaterial.baseColorMapEnabled) {
+    alpha *= texture(pbr_baseColorSampler, getMaterialUV(pbrMaterial.baseColorUVSet, pbrMaterial.baseColorUVTransform)).a;
+  }
 #endif
   if (alpha < pbrMaterial.alphaCutoff) {discard;}
 #endif

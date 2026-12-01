@@ -537,13 +537,15 @@ fn getNormal(tbn: mat3x3f, uv: vec2f) -> vec3f
   // The tbn matrix is linearly interpolated, so we need to re-normalize
   var n: vec3f = normalize(tbn[2].xyz);
 #ifdef HAS_NORMALMAP
-  n = getMappedNormal(
-    pbr_normalSampler,
-    pbr_normalSamplerSampler,
-    tbn,
-    pbrMaterial.normalScale,
-    uv
-  );
+  if (pbrMaterial.normalMapEnabled != 0u) {
+    n = getMappedNormal(
+      pbr_normalSampler,
+      pbr_normalSamplerSampler,
+      tbn,
+      pbrMaterial.normalScale,
+      uv
+    );
+  }
 #endif
 
 #ifdef HAS_BUMPMAP
@@ -1338,9 +1340,11 @@ fn pbr_filterColorWithShadows(vertexColor: vec4<f32>, directionalVisibility: f32
   // The albedo may be defined from a base texture or a flat color
   var baseColor: vec4<f32> = pbrMaterial.baseColorFactor * vertexColor;
   #ifdef HAS_BASECOLORMAP
-  baseColor = SRGBtoLINEAR(
-    textureSample(pbr_baseColorSampler, pbr_baseColorSamplerSampler, baseColorUV)
-  ) * pbrMaterial.baseColorFactor * vertexColor;
+  if (pbrMaterial.baseColorMapEnabled != 0u) {
+    baseColor = SRGBtoLINEAR(
+      textureSample(pbr_baseColorSampler, pbr_baseColorSamplerSampler, baseColorUV)
+    ) * pbrMaterial.baseColorFactor * vertexColor;
+  }
   #endif
 
   #ifdef ALPHA_CUTOFF
@@ -1381,13 +1385,15 @@ fn pbr_filterColorWithShadows(vertexColor: vec4<f32>, directionalVisibility: f32
     #ifdef HAS_METALROUGHNESSMAP
     // Roughness is stored in the 'g' channel, metallic is stored in the 'b' channel.
     // This layout intentionally reserves the 'r' channel for (optional) occlusion map data
-    let mrSample = textureSample(
-      pbr_metallicRoughnessSampler,
-      pbr_metallicRoughnessSamplerSampler,
-      metallicRoughnessUV
-    );
-    perceptualRoughness = mrSample.g * perceptualRoughness;
-    metallic = mrSample.b * metallic;
+    if (pbrMaterial.metallicRoughnessMapEnabled != 0u) {
+      let mrSample = textureSample(
+        pbr_metallicRoughnessSampler,
+        pbr_metallicRoughnessSamplerSampler,
+        metallicRoughnessUV
+      );
+      perceptualRoughness = mrSample.g * perceptualRoughness;
+      metallic = mrSample.b * metallic;
+    }
     #endif
     perceptualRoughness = clamp(perceptualRoughness, c_MinRoughness, 1.0);
     metallic = clamp(metallic, 0.0, 1.0);
@@ -2053,7 +2059,9 @@ fn pbr_discardMaskedFragment(vertexColor: vec4f) {
 #ifdef ALPHA_CUTOFF
   var alpha = pbrMaterial.baseColorFactor.a * vertexColor.a;
 #ifdef HAS_BASECOLORMAP
-  alpha *= textureSample(pbr_baseColorSampler, pbr_baseColorSamplerSampler, getMaterialUV(pbrMaterial.baseColorUVSet, pbrMaterial.baseColorUVTransform)).a;
+  if (pbrMaterial.baseColorMapEnabled != 0u) {
+    alpha *= textureSample(pbr_baseColorSampler, pbr_baseColorSamplerSampler, getMaterialUV(pbrMaterial.baseColorUVSet, pbrMaterial.baseColorUVTransform)).a;
+  }
 #endif
   if (alpha < pbrMaterial.alphaCutoff) {discard;}
 #endif
