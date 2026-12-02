@@ -942,6 +942,7 @@ export const GLTFModelExample: React.FC<
     showVariants?: boolean;
   }
 > = ({modelUrl: sourceModelUrl, models, title = 'glTF model', animate = false, materialVariant, showVariants, ...props}) => {
+  const embedded = props.embedded;
   const modelOptions = useMemo(() => getGLTFModelOptions(models, sourceModelUrl), [models, sourceModelUrl]);
   const [selectedModelUrl, setSelectedModelUrl] = useState('');
   const selectedModel = selectGLTFModelOption(modelOptions, selectedModelUrl);
@@ -974,6 +975,9 @@ export const GLTFModelExample: React.FC<
             super(animationProps, {
               modelUrl,
               animate,
+              loaderOptions: embedded && window.matchMedia('(pointer: coarse)').matches
+                ? {gltf: {streamGLB: true, maxTextureDimension: 1024}}
+                : undefined,
               onLoad: loadedScenegraphs => setLoadedModel({modelUrl, scenegraphs: loadedScenegraphs}),
               onUnload: unloadedScenegraphs =>
                 setLoadedModel(current =>
@@ -984,7 +988,7 @@ export const GLTFModelExample: React.FC<
         }
       };
     },
-    [modelUrl, animate]
+    [modelUrl, animate, embedded]
   );
 
   if (!selectedModel) {

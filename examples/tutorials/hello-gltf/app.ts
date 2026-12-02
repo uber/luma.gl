@@ -6,7 +6,7 @@ import {AnimationLoopTemplate, AnimationProps, OrbitControls} from '@luma.gl/eng
 import {ModelNode} from '@luma.gl/engine/scenegraph';
 import {Color, Device, log} from '@luma.gl/core/api';
 import {load} from '@loaders.gl/core';
-import {GLTFLoader} from '@loaders.gl/scene/gltf';
+import {GLTFLoader, type GLTFLoaderOptions} from '@loaders.gl/scene/gltf';
 import {postProcessGLTF} from '@luma.gl/engine/gltf';
 import {createScenegraphsFromGLTF} from '@luma.gl/engine/gltf';
 import {Light, LightingProps} from '@luma.gl/shaders/modules';
@@ -42,6 +42,8 @@ const lightSources = {
 
 export type GLTFViewerOptions = {
   modelUrl?: string;
+  /** Options forwarded when loading the selected glTF asset. */
+  loaderOptions?: GLTFLoaderOptions;
   animate?: boolean;
   materialVariant?: string;
   onLoad?: (scenegraphs: ReturnType<typeof createScenegraphsFromGLTF>) => void;
@@ -115,7 +117,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
       showError();
       canvas.style.opacity = '0.2';
 
-      const gltf = await load(modelUrl, GLTFLoader);
+      const gltf = await load(modelUrl, GLTFLoader, this.viewerOptions.loaderOptions);
       const processedGLTF = postProcessGLTF(gltf);
       const scenegraphsFromGLTF = createScenegraphsFromGLTF(this.device, processedGLTF, {
         lights: true,
