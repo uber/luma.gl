@@ -7,6 +7,8 @@ import {GroupNode} from './group-node';
 
 /** Camera uniforms shared by all placements in a draw. */
 export type ScenegraphView = {
+  /** Stable camera slot. Distinct slots can be drawn before one GPU submission. */
+  id?: string;
   viewProjectionMatrix: Matrix4;
   cameraPosition: [number, number, number];
 };
@@ -43,7 +45,10 @@ class Placement extends GroupNode {
 export class Scenegraph extends Resource {
   /** Transform parent of the scene's placements. */
   readonly root = new GroupNode();
-  private readonly batches = new Map<ScenegraphAsset, {batch: ScenegraphBatch; count: number}>();
+  private readonly batches = new Map<
+    ScenegraphAsset,
+    {slots: Map<string | undefined, ScenegraphBatch>; count: number}
+  >();
   private readonly placementAssets = new Map<GroupNode, ScenegraphAsset>();
 
   /** Place a borrowed asset under the scene root. Destroy the returned group to remove it. */
@@ -51,7 +56,7 @@ export class Scenegraph extends Resource {
     assert(!this.destroyed && !asset.destroyed);
     let entry = this.batches.get(asset);
     if (!entry) {
-      entry = {batch: asset.createBatch().transferOwnershipTo(this), count: 0};
+      entry = {slots: new Map(), count: 0};
       this.batches.set(asset, entry);
     }
     entry.count++;
@@ -76,9 +81,24 @@ export class Scenegraph extends Resource {
     let draws = 0;
     for (const [asset, matrices] of transforms) {
       assert(!asset.destroyed);
-      draws += this.batches.get(asset)!.batch.draw(pass, matrices, view);
+      const slots = this.batches.get(asset)!.slots;
+      let batch = slots.get(view.id);
+      if (!batch) {
+        batch = asset.createBatch().transferOwnershipTo(this);
+        slots.set(view.id, batch);
+      }
+      draws += batch.draw(pass, matrices, view);
     }
     return draws;
+  }
+
+  /** Release a removed view after submitting the last pass that references it. */
+  releaseView(id: string): void {
+    for (const {slots} of this.batches.values()) {
+      const batch = slots.get(id);
+      slots.delete(id);
+      batch?.destroy();
+    }
   }
 
   private releasePlacement(placement: GroupNode): void {
@@ -89,7 +109,7 @@ export class Scenegraph extends Resource {
     const entry = this.batches.get(asset)!;
     if (--entry.count === 0) {
       this.batches.delete(asset);
-      entry.batch.destroy();
+      for (const batch of entry.slots.values()) batch.destroy();
     }
   }
 

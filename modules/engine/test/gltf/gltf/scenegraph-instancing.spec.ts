@@ -3,6 +3,7 @@
 
 import {load} from '@loaders.gl/core';
 import {GLTFLoader} from '@loaders.gl/scene/gltf';
+import {Buffer, Texture} from '@luma.gl/core/api';
 import {getTestDevices} from '@luma.gl/core/test-utils';
 import {Scenegraph} from '@luma.gl/engine/scenegraph';
 import {createScenegraphAssetFromGLTF, postProcessGLTF} from '@luma.gl/engine/gltf';
@@ -76,7 +77,7 @@ it('renders 100 then 50 placements with one shared primitive model', async () =>
       graph.root.remove(replacement);
       graph.destroy();
       graph.destroy();
-      expect(transformBuffers()).toHaveLength(12);
+      expect(transformBuffers()).toHaveLength(8);
       expect(transformBuffers().every(buffer => buffer.destroyed)).toBe(true);
       expect(
         buffers.mock.results.every(result => result.type === 'return' && result.value.destroyed)
@@ -93,5 +94,83 @@ it('renders 100 then 50 placements with one shared primitive model', async () =>
       asset.destroy();
       framebuffer.destroy();
     }
+  }
+});
+
+it('replays independent WebGPU camera slots in either order within one render pass', async context => {
+  const [device] = await getTestDevices(['webgpu']);
+  if (!device) return context.skip();
+  const source = postProcessGLTF(
+    await load('/examples/anari/scenes/public/gltf/SimpleSkin.gltf', GLTFLoader)
+  );
+  const graph = new Scenegraph();
+  const asset = createScenegraphAssetFromGLTF(device, source, {capacity: 2});
+  const target = device.createTexture({
+    width: 64,
+    height: 32,
+    format: 'rgba8unorm',
+    usage: Texture.RENDER | Texture.COPY_SRC
+  });
+  const framebuffer = device.createFramebuffer({
+    width: 64,
+    height: 32,
+    colorAttachments: [target],
+    depthStencilAttachment: 'depth24plus'
+  });
+  const readback = device.createBuffer({
+    byteLength: 64 * 32 * 4,
+    usage: Buffer.COPY_DST | Buffer.MAP_READ
+  });
+  const recordings = vi.spyOn(device, 'createRenderBundleEncoder');
+  try {
+    graph.instantiate(asset);
+    for (const reverse of [false, true]) {
+      const pass = device.beginRenderPass({framebuffer, clearColor: [0, 0, 0, 0], clearDepth: 1});
+      for (const index of reverse ? [1, 0] : [0, 1]) {
+        pass.setParameters({viewport: [index * 32, 0, 32, 32]});
+        const visible = reverse ? index === 1 : index === 0;
+        graph.draw(pass, {
+          id: String(index),
+          viewProjectionMatrix: new Matrix4().translate([visible ? 0 : 10, -0.5, 0.5]),
+          cameraPosition: [0, 0, 4]
+        });
+      }
+      pass.end();
+      device.submit();
+      target.readBuffer({width: 64, height: 32}, readback);
+      const pixels = await readback.readAsync();
+      const covered = [0, 0];
+      for (let pixel = 0; pixel < 64 * 32; pixel++) {
+        if (pixels[pixel * 4 + 3]) covered[Number(pixel % 64 >= 32)]++;
+      }
+      expect(covered[reverse ? 1 : 0]).toBeGreaterThan(0);
+      expect(covered[reverse ? 0 : 1]).toBe(0);
+      expect(recordings).toHaveBeenCalledTimes(2);
+    }
+    graph.instantiate(asset);
+    const resizedPass = device.beginRenderPass({framebuffer});
+    try {
+      expect(
+        graph.draw(resizedPass, {
+          id: '0',
+          viewProjectionMatrix: new Matrix4(),
+          cameraPosition: [0, 0, 4]
+        })
+      ).toBe(1);
+    } finally {
+      resizedPass.end();
+      device.submit();
+    }
+    // A count change invalidates only the slot being drawn.
+    expect(recordings).toHaveBeenCalledTimes(3);
+    graph.releaseView('0');
+    expect(graph.ownedResources).toHaveLength(1);
+  } finally {
+    recordings.mockRestore();
+    graph.destroy();
+    asset.destroy();
+    readback.destroy();
+    framebuffer.destroy();
+    target.destroy();
   }
 });
