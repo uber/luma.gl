@@ -30,6 +30,7 @@ import {GroupNode, ModelNode} from '@luma.gl/engine/scenegraph';
 import {
   emissiveMaterial,
   emissiveMaterialPlugin,
+  encodeLayeredGlass,
   glassMaterial,
   glassMaterialPlugin,
   glassTransmission,
@@ -1419,7 +1420,6 @@ export default class PacketSprayingAnimationLoopTemplate extends AnimationLoopTe
     this.links.model.draw(sceneRenderPass);
     sceneRenderPass.end();
 
-    let outputTexture = this.sceneTexture;
     const sortedGroups = this.sortGlassGroups(uniforms.viewMatrix);
     if (this.canvas) {
       this.canvas.dataset.packetSprayingGlassGroupOrder = sortedGroups
@@ -1427,85 +1427,82 @@ export default class PacketSprayingAnimationLoopTemplate extends AnimationLoopTe
         .join(',');
     }
 
-    for (const group of sortedGroups) {
-      group.backfaces.model.predraw(device.commandEncoder);
-      const backfaceRenderPass = device.beginRenderPass({
-        framebuffer: this.glassBackfaceFramebuffer,
-        clearColor: [0, 0, 0, 0],
-        clearDepth: 0
-      });
-      group.backfaces.model.draw(backfaceRenderPass);
-      backfaceRenderPass.end();
-
-      device.commandEncoder.copyTextureToTexture({
-        sourceTexture: outputTexture,
-        destinationTexture: this.refractionTexture
-      });
-
-      if (this.transparencyMode === 'a-buffer' && this.aBufferRenderer && group.aBuffer) {
-        outputTexture = this.aBufferRenderer.render({
-          sourceTexture: outputTexture,
-          opaqueDepthTexture: this.sceneFramebuffer.depthStencilAttachment!,
-          prepareTranslucent: ({commandEncoder, shaderModuleProps, captureParameters}) => {
-            this.aBufferShaderInputs.setProps({
-              app: uniforms,
-              glassMaterial: glassMaterialProps,
-              glassTransmission: glassTransmissionProps,
-              opticalPointLights: pointLightProps,
-              aBuffer: shaderModuleProps
-            });
-            group.aBuffer?.model.setParameters({...GLASS_PARAMETERS, ...captureParameters});
-            group.aBuffer?.model.predraw(commandEncoder);
-          },
-          drawTranslucent: renderPass => {
-            group.aBuffer?.model.draw(renderPass);
-          }
-        });
-      } else if (
-        this.transparencyMode === 'weighted-blended' &&
-        this.weightedBlendedRenderer &&
-        group.weightedBlended
-      ) {
-        outputTexture = this.weightedBlendedRenderer.render({
-          sourceTexture: outputTexture,
-          prepareOpaqueDepth: commandEncoder => {
-            this.hosts.model.predraw(commandEncoder);
-            this.packets.model.predraw(commandEncoder);
-          },
-          drawOpaqueDepth: renderPass => {
-            this.hosts.model.draw(renderPass);
-            this.packets.model.draw(renderPass);
-          },
-          prepareTranslucent: ({commandEncoder, shaderModuleProps, captureParameters}) => {
-            this.weightedBlendedShaderInputs.setProps({
-              app: uniforms,
-              glassMaterial: glassMaterialProps,
-              glassTransmission: glassTransmissionProps,
-              opticalPointLights: pointLightProps,
-              wboit: shaderModuleProps
-            });
-            group.weightedBlended?.model.setParameters({
-              ...GLASS_PARAMETERS,
-              ...captureParameters
-            });
-            group.weightedBlended?.model.predraw(commandEncoder);
-          },
-          drawTranslucent: renderPass => {
-            group.weightedBlended?.model.draw(renderPass);
-          }
-        });
-      } else {
-        this.sortGlassInstances(group, eye);
-        group.sorted.model.predraw(device.commandEncoder);
-        const glassRenderPass = device.beginRenderPass({
-          framebuffer: this.sceneFramebuffer,
-          clearColor: false,
-          clearDepth: false
-        });
-        group.sorted.model.draw(glassRenderPass);
-        glassRenderPass.end();
+    const outputTexture = encodeLayeredGlass(device.commandEncoder, {
+      layers: sortedGroups,
+      sourceTexture: this.sceneTexture,
+      refractionTexture: this.refractionTexture,
+      backfaceFramebuffer: this.glassBackfaceFramebuffer,
+      prepareBackfaces: (group, encoder) => group.backfaces.model.predraw(encoder),
+      drawBackfaces: (group, pass) => {
+        group.backfaces.model.draw(pass);
+      },
+      compose: (group, sourceTexture) => {
+        if (this.transparencyMode === 'a-buffer' && this.aBufferRenderer && group.aBuffer) {
+          return this.aBufferRenderer.render({
+            sourceTexture,
+            opaqueDepthTexture: this.sceneFramebuffer.depthStencilAttachment!,
+            prepareTranslucent: ({commandEncoder, shaderModuleProps, captureParameters}) => {
+              this.aBufferShaderInputs.setProps({
+                app: uniforms,
+                glassMaterial: glassMaterialProps,
+                glassTransmission: glassTransmissionProps,
+                opticalPointLights: pointLightProps,
+                aBuffer: shaderModuleProps
+              });
+              group.aBuffer?.model.setParameters({...GLASS_PARAMETERS, ...captureParameters});
+              group.aBuffer?.model.predraw(commandEncoder);
+            },
+            drawTranslucent: renderPass => {
+              group.aBuffer?.model.draw(renderPass);
+            }
+          });
+        } else if (
+          this.transparencyMode === 'weighted-blended' &&
+          this.weightedBlendedRenderer &&
+          group.weightedBlended
+        ) {
+          return this.weightedBlendedRenderer.render({
+            sourceTexture,
+            prepareOpaqueDepth: commandEncoder => {
+              this.hosts.model.predraw(commandEncoder);
+              this.packets.model.predraw(commandEncoder);
+            },
+            drawOpaqueDepth: renderPass => {
+              this.hosts.model.draw(renderPass);
+              this.packets.model.draw(renderPass);
+            },
+            prepareTranslucent: ({commandEncoder, shaderModuleProps, captureParameters}) => {
+              this.weightedBlendedShaderInputs.setProps({
+                app: uniforms,
+                glassMaterial: glassMaterialProps,
+                glassTransmission: glassTransmissionProps,
+                opticalPointLights: pointLightProps,
+                wboit: shaderModuleProps
+              });
+              group.weightedBlended?.model.setParameters({
+                ...GLASS_PARAMETERS,
+                ...captureParameters
+              });
+              group.weightedBlended?.model.predraw(commandEncoder);
+            },
+            drawTranslucent: renderPass => {
+              group.weightedBlended?.model.draw(renderPass);
+            }
+          });
+        } else {
+          this.sortGlassInstances(group, eye);
+          group.sorted.model.predraw(device.commandEncoder);
+          const glassRenderPass = device.beginRenderPass({
+            framebuffer: this.sceneFramebuffer,
+            clearColor: false,
+            clearDepth: false
+          });
+          group.sorted.model.draw(glassRenderPass);
+          glassRenderPass.end();
+          return sourceTexture;
+        }
       }
-    }
+    });
 
     this.postprocessingRenderer.renderToScreen({
       sourceTexture: outputTexture,

@@ -47,3 +47,5 @@ export type {
   ReflectiveMaterialUniforms
 } from './reflective-material';
 export {reflectiveMaterial, reflectiveMaterialPlugin} from './reflective-material';
+
+export {encodeLayeredGlass, type LayeredGlassProps} from './layered-glass';
