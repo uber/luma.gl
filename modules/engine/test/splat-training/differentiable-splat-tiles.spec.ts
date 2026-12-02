@@ -503,20 +503,58 @@ it('clips sparse tile bounds, keeps stable depth ties, and clears empty views on
       offsets.handle,
       indices.handle
     );
+    const image = importBuffer('image', new Float32Array(9 * 9 * 4));
+    const gradients = importBuffer('gradients', new Float32Array(4 * 14));
+    addPerspectiveSplatTiles(graph, {
+      width: 9,
+      height: 9,
+      splatCount: 4,
+      entryCount: 16,
+      camera: camera.handle,
+      worldParameters: world.handle,
+      tileOffsets: offsets.handle,
+      splatIndices: indices.handle,
+      image: image.handle,
+      imageGradient: importBuffer('upstream', new Float32Array(9 * 9 * 4).fill(1)).handle,
+      worldGradients: gradients.handle
+    });
     const compiled = graph.compile();
     try {
-      for (const empty of [false, true]) {
-        if (empty)
-          world.buffer.write(new Float32Array(Array.from({length: 4}, () => record(0, -4)).flat()));
+      for (const visible of [2, 1, 0]) {
+        world.buffer.write(
+          new Float32Array([
+            ...record(visible >= 1 ? 0 : 100, 4),
+            ...record(visible === 2 ? 0 : 100, 4),
+            ...record(100, 4),
+            ...record(0, -4)
+          ])
+        );
         compiled.encode(device.commandEncoder, {parameters: undefined});
         device.submit();
         const bytes = await offsets.buffer.readAsync();
-        expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset, 5))).toEqual(
-          empty ? [0, 0, 0, 0, 0] : [0, 2, 2, 2, 2]
-        );
-        if (!empty) {
+        expect(Array.from(new Uint32Array(bytes.buffer, bytes.byteOffset, 5))).toEqual([
+          0,
+          visible,
+          visible,
+          visible,
+          visible
+        ]);
+        if (visible === 2) {
           const pairs = await indices.buffer.readAsync(0, 8);
           expect(Array.from(new Uint32Array(pairs.buffer, pairs.byteOffset, 2))).toEqual([0, 1]);
+        } else {
+          // Four-sigma support is 0.8 pixel, so only the center pixel contributes.
+          const expectedImage = new Float32Array(9 * 9 * 4);
+          const expectedGradients = new Float32Array(4 * 14);
+          if (visible === 1) {
+            expectedImage.set([1, 1, 1, 0], 4 * (4 * 9 + 4));
+            expectedGradients.set([3, 1, 1, 1], 10);
+          }
+          expect(Array.from(await readFloats(image.buffer))).toEqual(Array.from(expectedImage));
+          const actual = await readFloats(gradients.buffer);
+          expect(
+            actual.every((value, index) => Math.abs(value - expectedGradients[index]) < 1e-6)
+          ).toBe(true);
         }
       }
     } finally {
