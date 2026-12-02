@@ -16,7 +16,13 @@ export function createScenegraphAssetFromGLTF(
   assert(
     source.scenes.length === 1 && Number.isSafeInteger(options.capacity) && options.capacity > 0
   );
-  return new GLTFPlacementAsset({device, source, capacity: options.capacity});
+  // Static placements use authored transforms and weights. Selecting even a paused clip
+  // would sample its first key while constructing the shared scene and its actors.
+  return new GLTFPlacementAsset({
+    device,
+    source: {...source, animations: []},
+    capacity: options.capacity
+  });
 }
 
 class GLTFPlacementAsset extends ScenegraphAsset {

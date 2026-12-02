@@ -5,7 +5,11 @@ import {load} from '@loaders.gl/core';
 import {GLTFLoader} from '@loaders.gl/scene/gltf';
 import {getTestDevices} from '@luma.gl/core/test-utils';
 import {Scenegraph} from '@luma.gl/engine/scenegraph';
-import {createScenegraphAssetFromGLTF, postProcessGLTF} from '@luma.gl/engine/gltf';
+import {
+  createScenegraphAssetFromGLTF,
+  GLTFAnimatedCrowd,
+  postProcessGLTF
+} from '@luma.gl/engine/gltf';
 import {Model} from '@luma.gl/engine/api';
 import {Matrix4} from '@math.gl/core/matrix';
 import {it, expect, vi} from 'vitest';
@@ -14,6 +18,8 @@ it('renders 100 then 50 placements with one shared primitive model', async () =>
   const source = postProcessGLTF(
     await load('/examples/anari/scenes/public/gltf/SimpleSkin.gltf', GLTFLoader)
   );
+  // The animated joint starts at identity in the first clip. Author a half turn instead.
+  source.nodes[2].rotation = [0, 0, 1, 0];
   const devices = await getTestDevices(['webgl', 'webgpu']);
   expect(devices.length).toBeGreaterThan(0);
   for (const device of devices) {
@@ -28,6 +34,7 @@ it('renders 100 then 50 placements with one shared primitive model', async () =>
     });
     const textures = vi.spyOn(device, 'createTexture');
     const draw = vi.spyOn(Model.prototype, 'draw');
+    const addActors = vi.spyOn(GLTFAnimatedCrowd.prototype, 'addActors');
     const buffers = vi.spyOn(device, 'createBuffer');
     try {
       const placements = Array.from({length: 100}, (_, index) => {
@@ -47,6 +54,9 @@ it('renders 100 then 50 placements with one shared primitive model', async () =>
         }
       };
       render();
+      const actor = addActors.mock.results[0].value[0];
+      expect(actor.getNode(2)?.matrix[0]).toBeCloseTo(-1);
+      expect(source.animations.length).toBeGreaterThan(0);
       const model = draw.mock.contexts[0];
       expect(model.instanceCount).toBe(100);
       for (const placement of placements.slice(0, 50)) placement.destroy();
@@ -89,6 +99,7 @@ it('renders 100 then 50 placements with one shared primitive model', async () =>
       textures.mockRestore();
       buffers.mockRestore();
       draw.mockRestore();
+      addActors.mockRestore();
       graph.destroy();
       asset.destroy();
       framebuffer.destroy();
