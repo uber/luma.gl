@@ -173,3 +173,25 @@ it('matches pyramid levels in original coordinates within a bounded displacement
   expect(correct.length).toBeGreaterThan(40);
   expect(correct.some(([first]) => Number.isInteger(first[0]))).toBe(true);
 });
+
+it('matches fine features to a coarser level after a twofold zoom', async () => {
+  const device = await getWebGPUTestDevice('core');
+  if (!device) throw new Error('WebGPU required');
+  const {views} = makeImages();
+  const original = views[0].gray;
+  const zoomed = Float32Array.from(
+    {length: width * height},
+    (_, index) =>
+      original[Math.floor(Math.floor(index / width) / 2) * width + Math.floor((index % width) / 2)]
+  );
+  const matches = await matchImagePair(device, width, height, [original, zoomed], {
+    pyramidLevels: 2,
+    maxDisplacementPixels: 180
+  });
+  // Level zero has half-integer centers. Level one has odd integer centers.
+  const crossLevel = matches.filter(
+    ([[leftX, leftY], [rightX, rightY]]) =>
+      !Number.isInteger(leftX) && rightX === 2 * leftX && rightY === 2 * leftY
+  );
+  expect(crossLevel.length).toBeGreaterThan(8);
+});

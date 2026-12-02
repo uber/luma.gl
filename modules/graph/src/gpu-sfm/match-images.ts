@@ -210,8 +210,8 @@ fn randomOffset(seed:u32)->vec2i {
    .map(
      ({columns, rows, scale, offset}) => `{
  let location=vec2f(pixel)*0.5;
- let lower=clamp(vec2i(floor((location-${radius.toFixed(6)})/${cellSize * scale}.)),vec2i(0),vec2i(${columns - 1},${rows - 1}));
- let upper=clamp(vec2i(floor((location+${radius.toFixed(6)})/${cellSize * scale}.)),vec2i(0),vec2i(${columns - 1},${rows - 1}));
+ let lower=clamp(vec2i(floor((location-vec2f(${radius.toFixed(6)}))/${cellSize * scale}.)),vec2i(0),vec2i(${columns - 1},${rows - 1}));
+ let upper=clamp(vec2i(floor((location+vec2f(${radius.toFixed(6)}))/${cellSize * scale}.)),vec2i(0),vec2i(${columns - 1},${rows - 1}));
  for(var row=lower.y;row<=upper.y;row++){for(var column=lower.x;column<=upper.x;column++){
   let other=base+${offset}u+u32(row)*${columns}u+u32(column);
   let candidate=features[other].pixel;
