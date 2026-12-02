@@ -53,6 +53,34 @@ it('keeps evaluation pixels out of initialization and updates, and freezes param
     profile: true
   };
   const first = await trainSplatScene(device, reconstruction, photos, options);
+  const initial = await trainSplatScene(device, reconstruction, photos, {
+    ...options,
+    iterations: 0
+  });
+  expect(first.splats.colors).not.toEqual(initial.splats.colors);
+  expect(first.splats.opacities).not.toEqual(initial.splats.opacities);
+  const slowColor = await trainSplatScene(device, reconstruction, photos, {
+    ...options,
+    iterations: 1,
+    learningRates: {...options.learningRates, color: 0.001, opacity: 0}
+  });
+  const fastColor = await trainSplatScene(device, reconstruction, photos, {
+    ...options,
+    iterations: 1,
+    learningRates: {...options.learningRates, color: 0.01, opacity: 0}
+  });
+  expect(slowColor.splats.opacities).toEqual(initial.splats.opacities);
+  expect(Math.abs(fastColor.splats.colors[0] - initial.splats.colors[0])).toBeCloseTo(
+    10 * Math.abs(slowColor.splats.colors[0] - initial.splats.colors[0]),
+    5
+  );
+  expect(fastColor.splats.colors).not.toEqual(slowColor.splats.colors);
+  const opacityOnly = await trainSplatScene(device, reconstruction, photos, {
+    ...options,
+    learningRates: {...options.learningRates, color: 0, opacity: 0.01}
+  });
+  expect(opacityOnly.splats.colors).toEqual(initial.splats.colors);
+  expect(opacityOnly.splats.opacities).not.toEqual(initial.splats.opacities);
   photos[2].rgba.fill(0);
   const second = await trainSplatScene(device, reconstruction, photos, options);
   expect(first.splats).toEqual(second.splats);
