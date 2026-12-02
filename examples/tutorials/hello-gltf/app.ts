@@ -64,6 +64,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
   isFinalized = false;
   /** Status of the first frame containing a glTF draw, observed by embedded previews. */
   firstFrameStatus: 'loading' | 'ready' | Error = 'loading';
+  private readonly originalCanvasOpacity: string;
 
   constructor({device}: AnimationProps, viewerOptions: GLTFViewerOptions = {}) {
     super();
@@ -71,6 +72,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     this.viewerOptions = viewerOptions;
 
     const canvas = this.device.getDefaultCanvasContext().canvas as HTMLCanvasElement;
+    this.originalCanvasOpacity = canvas.style.opacity;
     this.orbitControls = new OrbitControls(canvas, {
       distance: 2,
       yaw: Math.PI / 4,
@@ -88,6 +90,8 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
 
   onFinalize(): void {
     this.isFinalized = true;
+    const canvas = this.device.getDefaultCanvasContext().canvas as HTMLCanvasElement;
+    canvas.style.opacity = this.originalCanvasOpacity;
     this.orbitControls.destroy();
 
     this.releaseScenegraphs();
@@ -102,7 +106,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
         this.viewerOptions.onUnload?.(scenegraphs);
       }
     } finally {
-      destroyScenegraphs(scenegraphs);
+      scenegraphs?.destroy();
     }
   }
 
@@ -120,6 +124,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
       canvas.style.opacity = '0.2';
 
       const gltf = await load(modelUrl, GLTFLoader, this.viewerOptions.loaderOptions);
+      if (this.isFinalized) return;
       const processedGLTF = postProcessGLTF(gltf);
       const scenegraphsFromGLTF = createScenegraphsFromGLTF(this.device, processedGLTF, {
         lights: true,
@@ -128,7 +133,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
       });
 
       if (this.isFinalized) {
-        destroyScenegraphs(scenegraphsFromGLTF);
+        scenegraphsFromGLTF.destroy();
         return;
       }
 
@@ -150,7 +155,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
         maxDistance: Math.max(this.sceneRadius * 32, 12)
       });
 
-      canvas.style.opacity = '1';
+      canvas.style.opacity = this.originalCanvasOpacity;
       showError();
       this.viewerOptions.onLoad?.(scenegraphsFromGLTF);
     } catch (error) {
@@ -160,7 +165,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
 
       this.firstFrameStatus = error instanceof Error ? error : new Error(String(error));
       log.error('Failed to load tutorial glTF model', error)();
-      canvas.style.opacity = '1';
+      canvas.style.opacity = this.originalCanvasOpacity;
       showError(error);
     }
   }
@@ -229,14 +234,5 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     if (!hasPendingModel && this.firstFrameStatus === 'loading') {
       this.firstFrameStatus = new Error(failureMessage);
     }
-  }
-}
-
-function destroyScenegraphs(scenegraphsFromGLTF?: ReturnType<typeof createScenegraphsFromGLTF>) {
-  for (const scene of scenegraphsFromGLTF?.scenes || []) {
-    scene.traverse(node => {
-      const model = (node as Partial<ModelNode>).model;
-      model?.destroy();
-    });
   }
 }
