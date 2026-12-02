@@ -216,7 +216,11 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
           scenegraphsFromGLTF: this.scenegraphsFromGLTF
         }
       });
-      if (model.draw(renderPass) && !model.pipeline.isPending && !model.pipeline.isErrored) {
+      if (
+        model.draw(renderPass) &&
+        !model.pipeline.isErrored &&
+        (device.type === 'webgl' || !model.pipeline.isPending)
+      ) {
         this.firstFrameStatus = 'ready';
       } else if (this.firstFrameStatus === 'loading') {
         const failure = model.pipeline.isErrored

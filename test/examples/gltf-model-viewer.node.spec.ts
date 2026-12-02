@@ -102,6 +102,12 @@ test('an inline glTF preview waits for a drawable primitive and reports terminal
     viewer.onRender(frame);
     expect(viewer.firstFrameStatus).toBe('ready');
     viewer.firstFrameStatus = 'loading';
+    // Production WebGL skips shader status queries after a successful draw.
+    Object.defineProperty(device, 'type', {value: 'webgl'});
+    pending.pipeline.isPending = true;
+    viewer.onRender(frame);
+    expect(viewer.firstFrameStatus).toBe('ready');
+    viewer.firstFrameStatus = 'loading';
     primitives.pop();
     viewer.onRender(frame);
     expect(viewer.firstFrameStatus).toEqual(
