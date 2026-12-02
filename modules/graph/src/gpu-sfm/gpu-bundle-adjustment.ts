@@ -28,8 +28,12 @@ export async function refineSparseReconstructionOnGPU(
     return trial.value;
   }
   const outputBytes = count * 20 * 4;
-  if (outputBytes > device.limits.maxStorageBufferBindingSize)
-    throw new Error('Bundle Jacobians exceed device storage limit');
+  if (
+    Math.max(outputBytes, input.cameras.length * 64, input.points.length * 16) >
+      device.limits.maxStorageBufferBindingSize ||
+    Math.ceil(count / 64) > device.limits.maxComputeWorkgroupsPerDimension
+  )
+    throw new Error('Bundle window exceeds device compute limits');
   const graph = new GPUCommandGraph(device, {id: 'bundle-projections'});
   const buffers: Buffer[] = [];
   function storage(id: string, byteLength: number) {
