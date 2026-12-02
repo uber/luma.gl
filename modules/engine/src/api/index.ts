@@ -105,7 +105,7 @@ export {
   type StrokePosition
 } from './geometry/stroke-geometry';
 export type {MakeInterleavedGeometryOptions} from './geometry/geometry-utils';
-export {makeInterleavedGeometry} from './geometry/geometry-utils';
+export {makeInterleavedGeometry, makeGeometryWithTangents} from './geometry/geometry-utils';
 export type {
   MeshSimplificationAttribute,
   MeshSimplificationOptions,

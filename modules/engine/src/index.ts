@@ -320,6 +320,7 @@ export {
   makeStrokeGeometry,
   /** @deprecated Import from `@luma.gl/engine/api`. */
   makeInterleavedGeometry,
+  makeGeometryWithTangents,
   /** @deprecated Import from `@luma.gl/engine/api`. */
   simplifyMesh,
   /** @deprecated Import from `@luma.gl/engine/api`. */
