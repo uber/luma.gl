@@ -220,11 +220,13 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
     const renderPass = device.beginRenderPass({clearColor: this.getClearColor(), clearDepth: 1});
 
     if (!this.scenegraphsFromGLTF?.scenes?.length) {
-      this.drawLoadingModel(renderPass, aspect, time);
-      renderPass.end();
-      if (this.scenegraphsFromGLTF && this.firstFrameStatus === 'loading') {
+      if (!this.scenegraphsFromGLTF) {
+        this.drawLoadingModel(renderPass, aspect, time);
+      } else if (this.firstFrameStatus === 'loading') {
+        this.releaseLoadingModel();
         this.firstFrameStatus = new Error('The glTF asset contains no scene to render.');
       }
+      renderPass.end();
       return;
     }
 
