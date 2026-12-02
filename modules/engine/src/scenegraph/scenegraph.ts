@@ -95,8 +95,16 @@ export class Scenegraph extends Resource {
 
   protected override onBeforeDestroy(): void {
     // A detached placement still belongs to this graph until explicitly destroyed.
-    for (const placement of this.placementAssets.keys()) placement.destroy();
+    const errors: unknown[] = [];
+    for (const placement of this.placementAssets.keys()) {
+      try {
+        placement.destroy();
+      } catch (error) {
+        errors.push(error);
+      }
+    }
     this.root.removeAll();
     this.batches.clear();
+    if (errors.length) throw new AggregateError(errors);
   }
 }

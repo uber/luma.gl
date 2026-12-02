@@ -264,8 +264,10 @@ try {
   const second = parkingLot.instantiate(cars);
   second.setMatrix(new Matrix4().translate([4, 0, 0]));
 
-  // In your render loop, pass an open render pass and the application's camera.
+  const renderPass = device.beginRenderPass();
   parkingLot.draw(renderPass, {viewProjectionMatrix, cameraPosition});
+  renderPass.end();
+  device.submit();
   first.destroy(); // Remove this car. The second still uses the shared batch.
 } finally {
   parkingLot.destroy();
@@ -287,6 +289,10 @@ draw ordering are outside this rendering path.
 | `graph.root.remove(placement)` | Detaches the group from traversal. The graph retains lifetime responsibility until the placement or graph is destroyed. |
 | `graph.destroy()` | Releases remaining placements, including detached ones, and graph-owned batches. The application can reuse its asset in another graph. |
 | `asset.destroy()` | Ends the application-owned asset's lifetime. Destroy its placements first. |
+
+Submit draws before destroying the resources they reference. The prototype reuses the
+instance and camera buffers on each draw. Submit the previous draw before drawing the
+same graph with different transforms or a different camera.
 
 Each graph allocates its own batch on the first placement. Placing the asset
 again after its last placement was destroyed creates a fresh batch. For a viewer

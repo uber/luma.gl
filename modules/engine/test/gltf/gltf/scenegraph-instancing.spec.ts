@@ -66,13 +66,17 @@ it('renders 100 then 50 placements with one shared primitive model', async () =>
       placements[99].destroy();
       expect(originalBuffers.every(buffer => buffer.destroyed)).toBe(true);
       expect(graph.ownedResources).toHaveLength(0);
+      graph.instantiate(asset);
+      graph.instantiate(asset);
+      graph.root.destroy();
+      expect(graph.ownedResources).toHaveLength(0);
       const replacement = graph.instantiate(asset);
       render();
       expect(draw.mock.contexts[2].instanceCount).toBe(1);
       graph.root.remove(replacement);
       graph.destroy();
       graph.destroy();
-      expect(transformBuffers()).toHaveLength(8);
+      expect(transformBuffers()).toHaveLength(12);
       expect(transformBuffers().every(buffer => buffer.destroyed)).toBe(true);
       expect(
         buffers.mock.results.every(result => result.type === 'return' && result.value.destroyed)
