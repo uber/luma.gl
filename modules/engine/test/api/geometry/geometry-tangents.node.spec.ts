@@ -48,3 +48,11 @@ it('preserves custom layouts and legacy names and computes mirrored handedness',
     expect(tangent[index * 4 + 3]).toBe(-1);
   }
 });
+
+it('retains authored legacy tangents without requiring generation inputs', () => {
+  const geometry = new Geometry({
+    topology: 'triangle-list',
+    attributes: {tangents: {size: 4, value: Float32Array.of(1, 0, 0, -1)}}
+  });
+  expect(makeGeometryWithTangents(geometry)).toBe(geometry);
+});

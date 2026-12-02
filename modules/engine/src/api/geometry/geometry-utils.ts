@@ -15,7 +15,7 @@ import {Geometry, getGeometryShaderAttributeName, type GeometryAttribute} from '
  * Authored tangents take precedence. Source attributes, indices and custom shader layouts are preserved.
  */
 export function makeGeometryWithTangents(geometry: Geometry): Geometry {
-  if (geometry.attributes['TANGENT']) return geometry;
+  if (geometry.attributes['TANGENT'] || geometry.attributes['tangents']) return geometry;
   const position = geometry.attributes['POSITION'] ?? geometry.attributes['positions'];
   const normal = geometry.attributes['NORMAL'] ?? geometry.attributes['normals'];
   const coordinates = geometry.attributes['TEXCOORD_0'] ?? geometry.attributes['texCoords'];
