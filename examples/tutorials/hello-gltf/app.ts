@@ -207,7 +207,7 @@ export default class AppAnimationLoopTemplate extends AnimationLoopTemplate {
       this.loadingModel.setTime(this.reducedMotion.matches ? 0 : time / 1000);
       this.loadingVisualDrawn =
         this.loadingModel.draw(pass) &&
-        !this.loadingModel.pipeline.isPending &&
+        (this.device.type === 'webgl' || !this.loadingModel.pipeline.isPending) &&
         !this.loadingModel.pipeline.isErrored;
     } catch (error) {
       this.loadingVisualFailed = true;
