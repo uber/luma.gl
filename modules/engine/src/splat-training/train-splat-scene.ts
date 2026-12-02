@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {adaptSplatTopology, type SplatAdaptationOptions} from './splat-topology';
-import {addSphericalHarmonicTraining} from './spherical-harmonic-training';
+import {addSphericalHarmonicTraining, copyAppearanceRows} from './spherical-harmonic-training';
 import type {GPUGraphBufferHandle} from '@luma.gl/graph/gpu-graph';
 import {trainingViews} from './training-order';
 import {Buffer, type Device} from '@luma.gl/core/api';
@@ -463,13 +463,7 @@ export async function trainSplatScene(
                   bytes.byteOffset,
                   bytes.byteLength / 4
                 );
-                const compacted = new Float32Array(previous.length);
-                for (const [slot, source] of update.sourceSlots.entries())
-                  compacted.set(
-                    previous.subarray(source * stride, (source + 1) * stride),
-                    slot * stride
-                  );
-                buffer.write(compacted);
+                buffer.write(copyAppearanceRows(previous, stride, update.sourceSlots));
               }
             }
             world.write(worldValues);

@@ -3,12 +3,16 @@
 // SPDX-FileCopyrightText: Copyright (c) vis.gl contributors
 
 import {expect, it} from 'vitest';
+import {adaptSplatTopology} from '../../src/splat-training/splat-topology';
 import {Buffer, Texture} from '@luma.gl/core/api';
 import {makeGPUSplatData, SplatRenderer} from '@luma.gl/engine/splats';
 import {trainSplatScene} from '@luma.gl/engine/splat-training';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {GPUCommandGraph} from '@luma.gl/graph/gpu-graph';
-import {addSphericalHarmonicTraining} from '../../src/splat-training/spherical-harmonic-training';
+import {
+  addSphericalHarmonicTraining,
+  copyAppearanceRows
+} from '../../src/splat-training/spherical-harmonic-training';
 import {addSplatComputePass} from '../../src/splat-training/splat-compute-pass';
 import {evaluateSplatSphericalHarmonics} from '../../src/splats/splat-spherical-harmonics';
 
@@ -176,20 +180,45 @@ it('renders the trained SH export at the held-out pixel with SplatRenderer', asy
     device.submit();
     texture.readBuffer({width: 1, height: 1}, readback);
     const pixel = await readback.readAsync(0, layout.byteLength);
-    const mse = (pixel[0] ** 2 + pixel[1] ** 2 + pixel[2] ** 2) / (3 * 255 ** 2);
-    expect(
-      Math.abs(mse - result.finalMeanSquaredError.reserved),
-      JSON.stringify({
-        pixel: Array.from(pixel.slice(0, 4)),
-        mse,
-        training: result.finalMeanSquaredError.reserved
-      })
-    ).toBeLessThan(0.004);
+    const expected = evaluateSplatSphericalHarmonics(
+      result.splats.colors,
+      result.splats.sphericalHarmonics!,
+      result.splats.positions,
+      1
+    ).map(value => Math.max(0, value) * result.splats.opacities[0]);
+    expected.forEach((value, channel) =>
+      expect(Math.abs(pixel[channel] / 255 - value)).toBeLessThan(2 / 255)
+    );
+    expect(expected.reduce((sum, value) => sum + value ** 2 / 3, 0)).toBeCloseTo(
+      result.finalMeanSquaredError.reserved,
+      5
+    );
   } finally {
     readback.destroy();
     renderer.destroy();
     data.destroy();
     framebuffer.destroy();
     texture.destroy();
+  }
+});
+
+it('preserves coefficients and Adam rows through pruning and splitting', () => {
+  const parameters = new Float32Array(42);
+  for (let row = 0; row < 3; row++)
+    parameters.set([row, 0, 4, 2, 1, 1, 1, 0, 0, 0, row === 0 ? 0.01 : 0.6, 1, 0, 0], row * 14);
+  const moments = new Float32Array(84);
+  moments[56] = 1;
+  const update = adaptSplatTopology(parameters, moments, 3, {
+    initialSplats: 3,
+    interval: 1,
+    pruneOpacity: 0.1,
+    splitGradient: 0.5
+  });
+  expect(update.sourceSlots).toEqual([1, 2, 2]);
+  for (const stride of [9, 18]) {
+    const rows = Float32Array.from({length: 3 * stride}, (_, index) => index + 1);
+    expect(copyAppearanceRows(rows, stride, update.sourceSlots!)).toEqual(
+      Float32Array.from([...rows.slice(stride), ...rows.slice(2 * stride)])
+    );
   }
 });

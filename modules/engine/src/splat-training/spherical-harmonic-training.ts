@@ -99,3 +99,16 @@ export function addSphericalHarmonicTraining(
 }`
   );
 }
+
+/** Copy appearance rows in topology order, duplicating the parent row for a split. */
+export function copyAppearanceRows(
+  previous: Float32Array,
+  stride: number,
+  sourceSlots: readonly number[]
+): Float32Array {
+  const compacted = new Float32Array(previous.length);
+  for (const [slot, source] of sourceSlots.entries()) {
+    compacted.set(previous.subarray(source * stride, (source + 1) * stride), slot * stride);
+  }
+  return compacted;
+}
