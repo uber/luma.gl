@@ -29,19 +29,24 @@ for (const backend of ['webgpu', 'webgl'] as const) {
     });
     const localColor = device.createTexture({
       width: 2,
-      height: 1,
+      height: 2,
       format: 'rgba8unorm',
-      usage: Texture.RENDER | Texture.SAMPLE
+      usage: Texture.COPY_DST | Texture.SAMPLE,
+      data: new Uint8Array(
+        backend === 'webgpu'
+          ? [255, 0, 0, 255, 0, 255, 0, 255, 255, 255, 255, 255, 0, 0, 0, 255]
+          : [255, 255, 255, 255, 0, 0, 0, 255, 255, 0, 0, 255, 0, 255, 0, 255]
+      )
     });
-    const local = device.createFramebuffer({width: 2, height: 1, colorAttachments: [localColor]});
     const sceneModel = new BackgroundTextureModel(device, {
-      backgroundTexture: local.colorAttachments[0].texture
+      backgroundTexture: localColor,
+      flipY: backend === 'webgpu'
     });
     const renderer = new EffectRenderer(device, {
       effects: [sepiaEffect],
       colorFormat: 'rgba8unorm'
     });
-    const region = {bounds: [1, 0, 2, 1], clip: [2, 0, 4, 4]} as const;
+    const region = {bounds: [1, 0, 2, 2], clip: [2, 0, 4, 4]} as const;
     const commandEncoder = device.createCommandEncoder();
     const buffer = device.createBuffer({
       byteLength: targetTexture.computeMemoryLayout({width: 1, height: 1}).byteLength,
@@ -49,12 +54,12 @@ for (const backend of ['webgpu', 'webgl'] as const) {
     });
     try {
       const topRow = backend === 'webgl' ? 3 : 0;
+      const bottomRow = backend === 'webgl' ? 2 : 1;
       expect(getRenderRegionParameters(device, target, region)).toEqual({
-        viewport: [1, topRow, 2, 1],
-        scissorRect: [2, topRow, 1, 1]
+        viewport: [1, backend === 'webgl' ? bottomRow : topRow, 2, 2],
+        scissorRect: [2, backend === 'webgl' ? bottomRow : topRow, 1, 2]
       });
       commandEncoder.beginRenderPass({framebuffer: target, clearColor: [0, 0, 1, 1]}).end();
-      commandEncoder.beginRenderPass({framebuffer: local, clearColor: [1, 0, 0, 1]}).end();
       sceneModel.predraw(commandEncoder);
       const scenePass = commandEncoder.beginRenderPass({
         framebuffer: target,
@@ -67,7 +72,7 @@ for (const backend of ['webgpu', 'webgl'] as const) {
       scenePass.end();
       expect(
         renderer.renderToRegion({
-          sourceTexture: local.colorAttachments[0].texture,
+          sourceTexture: localColor,
           target,
           region,
           commandEncoder
@@ -80,14 +85,16 @@ for (const backend of ['webgpu', 'webgl'] as const) {
       }
       expect(await readPixel(1, topRow)).toEqual([255, 0, 0, 255]);
       expect(await readPixel(2, 3 - topRow)).toEqual([0, 0, 255, 255]);
+      expect(await readPixel(1, bottomRow)).toEqual([255, 255, 255, 255]);
+      expect(await readPixel(2, bottomRow)).toEqual([0, 0, 0, 255]);
       const adjusted = await readPixel(2, topRow);
-      expect(adjusted[0]).toBeGreaterThan(50);
-      expect(adjusted[1]).toBeGreaterThan(10);
+      // The clip shows the green half of the image while leaving the red half untouched.
+      expect(adjusted[1]).toBeGreaterThan(adjusted[0]);
+      expect(adjusted[1]).toBeGreaterThan(150);
     } finally {
       sceneModel.destroy();
       buffer.destroy();
       renderer.destroy();
-      local.destroy();
       localColor.destroy();
       target.destroy();
       targetTexture.destroy();
