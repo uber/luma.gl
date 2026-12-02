@@ -4,7 +4,7 @@
 
 import {Matrix, SingularValueDecomposition, determinant, solve} from 'ml-matrix';
 import type {Device} from '@luma.gl/core/api';
-import {matchImagePair} from './match-images';
+import {matchImagePair, type ImageMatchingOptions} from './match-images';
 import type {FeatureMatch, PinholeIntrinsics, SparseReconstruction} from './types';
 
 /** Calibrated image identifier before pose estimation. */
@@ -315,8 +315,15 @@ export async function reconstructImagePair(
   device: Device,
   width: number,
   height: number,
-  views: readonly [CameraInput & {gray: Float32Array}, CameraInput & {gray: Float32Array}]
+  views: readonly [CameraInput & {gray: Float32Array}, CameraInput & {gray: Float32Array}],
+  options?: ImageMatchingOptions
 ): Promise<SparseReconstruction> {
-  const matches = await matchImagePair(device, width, height, [views[0].gray, views[1].gray]);
+  const matches = await matchImagePair(
+    device,
+    width,
+    height,
+    [views[0].gray, views[1].gray],
+    options
+  );
   return estimateTwoViewReconstruction(views, matches);
 }

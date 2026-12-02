@@ -6,6 +6,7 @@ import {expect, it} from 'vitest';
 import {getWebGPUTestDevice} from '@luma.gl/core/test-utils';
 import {
   estimateTwoViewReconstruction,
+  matchImagePair,
   reconstructImagePair,
   type FeatureMatch
 } from '@luma.gl/graph/gpu-sfm';
@@ -138,4 +139,59 @@ it('recovers pose from noisy measurements with unequal focal lengths and outlier
       ).toBeLessThanOrEqual(2);
     }
   }
+});
+
+it('matches pyramid levels in original coordinates within a bounded displacement', async () => {
+  const device = await getWebGPUTestDevice('core');
+  if (!device) throw new Error('WebGPU required');
+  const {views} = makeImages();
+  const imageWidth = 319,
+    imageHeight = 237;
+  const cropped = Float32Array.from(
+    {length: imageWidth * imageHeight},
+    (_, index) => views[0].gray[Math.floor(index / imageWidth) * width + (index % imageWidth)]
+  );
+  const shifted = new Float32Array(cropped.length);
+  for (let row = 0; row < imageHeight; row++)
+    shifted.set(
+      cropped.subarray(row * imageWidth, row * imageWidth + imageWidth - 8),
+      row * imageWidth + 8
+    );
+  const bounded = await matchImagePair(device, imageWidth, imageHeight, [cropped, shifted], {
+    pyramidLevels: 3,
+    maxDisplacementPixels: 12
+  });
+  expect(
+    bounded.every(
+      ([first, second]) =>
+        Math.abs(first[0] - second[0]) <= 12 && Math.abs(first[1] - second[1]) <= 12
+    )
+  ).toBe(true);
+  const correct = bounded.filter(
+    ([first, second]) => second[0] - first[0] === 8 && first[1] === second[1]
+  );
+  expect(correct.length).toBeGreaterThan(40);
+  expect(correct.some(([first]) => Number.isInteger(first[0]))).toBe(true);
+});
+
+it('matches fine features to a coarser level after a twofold zoom', async () => {
+  const device = await getWebGPUTestDevice('core');
+  if (!device) throw new Error('WebGPU required');
+  const {views} = makeImages();
+  const original = views[0].gray;
+  const zoomed = Float32Array.from(
+    {length: width * height},
+    (_, index) =>
+      original[Math.floor(Math.floor(index / width) / 2) * width + Math.floor((index % width) / 2)]
+  );
+  const matches = await matchImagePair(device, width, height, [original, zoomed], {
+    pyramidLevels: 2,
+    maxDisplacementPixels: 180
+  });
+  // Level zero has half-integer centers. Level one has odd integer centers.
+  const crossLevel = matches.filter(
+    ([[leftX, leftY], [rightX, rightY]]) =>
+      !Number.isInteger(leftX) && rightX === 2 * leftX && rightY === 2 * leftY
+  );
+  expect(crossLevel.length).toBeGreaterThan(8);
 });
