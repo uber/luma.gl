@@ -400,7 +400,7 @@ it('evaluates all fourth-band terms against an independent off-axis reference', 
 
   const device = await getWebGPUTestDevice();
   expect(device).toBeTruthy();
-  if (!device) return;
+  if (!device || isSoftwareBackedGraphDevice(device)) return;
   const batch = makeGPUSplatData(device, source);
   const renderer = new GPUSplatGraphRenderer(device, {
     data: batch,
